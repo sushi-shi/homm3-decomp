@@ -1,5 +1,8 @@
 --!strict
 local E = require("../api/events")
+local Turn = require("../api/turn")
+local State = require("../api/state")
+local lastPayment = State.record().counter()
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
@@ -7,8 +10,7 @@ local roster = require("./rival_roster")
 
 local maxStock = 2147483647
 local recovery, opening, lessons, restrictDoor = 8, 16, 32, 64
-local supplyHeroes, townStock, replaceDoor = 1, 2, 3
-local fly, dimensionDoor, cure, curse, haste, slow = 6, 8, 37, 42, 53, 54
+local spell = C.spell
 
 -- Starting troops and dwelling stock are separate from daily growth.
 local allowances = {
@@ -43,6 +45,84 @@ local function recoveryLevel(plan: number): number
     return if bit32.btest(plan, recovery) then level(plan) else 0
 end
 
+-- Re-read the hero after experience, since Knowledge or Intelligence
+-- may have increased the number of spell points that fit.
+local function magic(e: E.TurnActor, r: E.TurnActorResult)
+    local h = e.hero
+    local room = math.clamp(math.min(32767, h.maxMana) - h.mana, 0, 32767)
+    r.action = "magic"
+    r.mana = G.measure("power", 0, {rank = level(e.options.ai), level = h.level, high = room})
+    if bit32.btest(e.options.ai, lessons) then
+        r.book = true
+        r.count = 4
+        r.spells[0] = spell.slow
+        r.spells[1] = spell.cure
+        r.spells[2] = spell.curse
+        r.spells[3] = spell.haste
+    end
+end
+
+local function grow(e: E.TurnActor, r: E.TurnActorResult)
+    local c = e.options
+    local row = allowances[level(c.ai) + 1]
+    r.action = "grow"
+    for i, count in ipairs(row.dwelling) do
+        if e.town.dwelling[i - 1] then
+            local room = math.max(0, 32767 - e.town.population[i - 1])
+            r.troops[i - 1] = math.min(room, count + (if c.doubled then 50 else 0))
+        end
+    end
+end
+
+local function ground(e: E.TurnActor, r: E.TurnActorResult)
+    if not e.hero.spells[spell.dimensionDoor] then return end
+    r.action = "exchange"
+    r.forget = spell.dimensionDoor
+    r.count = 1
+    r.spells[0] = spell.fly
+end
+
+local function supply(e: E.TurnActor, r: E.TurnActorResult)
+    if e.cursor ~= 0 then
+        magic(e, r)
+        return
+    end
+    local c = e.options
+    local rank = level(c.ai)
+    local row = allowances[rank + 1]
+    r.action = "supply"
+    local daily = paid(c)
+    local start = c.day == 1 and bit32.btest(c.ai, opening)
+    for i = 0, #e.army - 1 do
+        local stack = e.army[i]
+        if stack.count <= 0 or stack.level < 0 or stack.level >= 7 then continue end
+        local extra = 0
+        if start and stack.level < 2 and stack.count < 100 then
+            extra = row.opening + (if c.doubled then 75 else 0)
+        end
+        if daily and (rank == 5 or c.day % 2 == 0) then
+            extra += G.measure("growth", 0, {
+                rank = rank, level = stack.level + 1, high = math.max(0, maxStock - stack.count - extra),
+            })
+        end
+        Turn.reinforce(e, r, i, extra)
+    end
+    if daily then
+        local limit = if e.levelLimit > 0 then math.min(e.levelLimit, 74) else 74
+        if e.hero.level < limit then
+            r.experience = G.measure("reward", 0, {
+                rank = rank, level = e.hero.level, high = maxStock - math.max(0, e.hero.experience),
+            })
+        end
+        r.cursor = 1
+    end
+end
+
+local turns = Turn.schedule()
+local supplyHeroes = turns.heroes(supply)
+local townStock = turns.towns(grow)
+local replaceDoor = turns.heroes(ground)
+
 local function schedule(e: E.Turn, r: E.TurnResult)
     local settings = e.options.ai
     local doors = bit32.btest(settings, restrictDoor)
@@ -60,16 +140,10 @@ local function schedule(e: E.Turn, r: E.TurnResult)
         actors.publish = true
         actors.ai = bit32.replace(settings, rank, 0, 3)
     end
-    local function pass(towns: boolean, token: number)
-        local entry = actors.passes[actors.count]
-        entry.towns = towns
-        entry.token = token
-        actors.count += 1
-    end
     local dayOne = e.day == 1 and rank > 0 and bit32.btest(settings, opening)
-    if (rank > 0 and e.day >= start) or dayOne then pass(false, supplyHeroes) end
-    if dayOne then pass(true, townStock) end
-    if doors then pass(false, replaceDoor) end
+    if (rank > 0 and e.day >= start) or dayOne then supplyHeroes(r) end
+    if dayOne then townStock(r) end
+    if doors then replaceDoor(r) end
 end
 
 local function aid(e: E.Turn, r: E.TurnResult)
@@ -91,88 +165,18 @@ local function aid(e: E.Turn, r: E.TurnResult)
         return
     end
     if e.subject == "summary" then
-        if e.memory[0] ~= e.day and e.receipts.paid ~= e.day then r.walk = "heroesThenSummary" end
-    elseif e.subject == "hero" and e.memory[0] ~= e.day then
+        if lastPayment.get(e.memory) ~= e.day and e.receipts.paid ~= e.day then r.walk = "heroesThenSummary" end
+    elseif e.subject == "hero" and lastPayment.get(e.memory) ~= e.day then
         r.hero.movement = G.measure("duration", 0, {
             rank = rank, level = e.hero.level, high = maxStock - math.max(0, e.hero.movement),
         })
-        r.memory[0].write = true
-        r.memory[0].value = e.day
+        lastPayment.set(r.memory, e.day)
     elseif e.subject == "afterHeroes" then
         for i = 0, C.resource.gold do
             local amount = if i == C.resource.gold then bonus.gold else bonus.supplies
             r.payment.change[i] = math.min(amount, maxStock - math.max(0, e.wallet.resources[i]))
         end
-        r.memory[0].write = true
-        r.memory[0].value = e.day
-    end
-end
-
--- Re-read the hero after experience, since Knowledge or Intelligence
--- may have increased the number of spell points that fit.
-local function magic(e: E.TurnActor, r: E.TurnActorResult)
-    local h = e.hero
-    local room = math.clamp(math.min(32767, h.maxMana) - h.mana, 0, 32767)
-    r.action = "magic"
-    r.mana = G.measure("power", 0, {rank = level(e.options.ai), level = h.level, high = room})
-    if bit32.btest(e.options.ai, lessons) then
-        r.book = true
-        r.count = 4
-        r.spells[0] = slow
-        r.spells[1] = cure
-        r.spells[2] = curse
-        r.spells[3] = haste
-    end
-end
-
-local function supply(e: E.TurnActor, r: E.TurnActorResult)
-    local c = e.options
-    local rank = level(c.ai)
-    local row = allowances[rank + 1]
-    if e.token == townStock then
-        r.action = "grow"
-        for i, count in ipairs(row.dwelling) do
-            if e.town.dwelling[i - 1] then
-                local room = math.max(0, 32767 - e.town.population[i - 1])
-                r.troops[i - 1] = math.min(room, count + (if c.doubled then 50 else 0))
-            end
-        end
-    elseif e.token == replaceDoor and e.hero.spells[dimensionDoor] then
-        r.action = "exchange"
-        r.forget = dimensionDoor
-        r.count = 1
-        r.spells[0] = fly
-    elseif e.token == supplyHeroes then
-        if e.cursor ~= 0 then
-            magic(e, r)
-            return
-        end
-        r.action = "supply"
-        local daily = paid(c)
-        local start = c.day == 1 and bit32.btest(c.ai, opening)
-        for i = 0, #e.army - 1 do
-            local stack = e.army[i]
-            if stack.count <= 0 or stack.level < 0 or stack.level >= 7 then continue end
-            local extra = 0
-            if start and stack.level < 2 and stack.count < 100 then
-                extra = row.opening + (if c.doubled then 75 else 0)
-            end
-            if daily and (rank == 5 or c.day % 2 == 0) then
-                extra += G.measure("growth", 0, {
-                    rank = rank, level = stack.level + 1, high = maxStock - stack.count - extra,
-                })
-            end
-            r.troops[i] = extra
-        end
-        if daily then
-            local limit = if e.levelLimit > 0 then math.min(e.levelLimit, 74) else 74
-            if e.hero.level < limit then
-                r.experience = G.measure("reward", 0, {
-                    rank = rank, level = e.hero.level, high = maxStock - math.max(0, e.hero.experience),
-                })
-            end
-            r.cursor = 1
-        end
+        lastPayment.set(r.memory, e.day)
     end
 end
 
@@ -223,6 +227,6 @@ local function difficultyNote(e: E.DifficultyMenu, r: E.DifficultyMenuResult)
 end
 
 return table.freeze({
-    aid = aid, supply = supply, extraLevels = extraLevels, officers = officers,
+    aid = aid, supply = turns.apply, extraLevels = extraLevels, officers = officers,
     difficultyNote = difficultyNote, recoveryLevel = recoveryLevel,
 })

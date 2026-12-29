@@ -51,7 +51,25 @@ void describeTown(TurnTown& out, town& city, int index)
     }
 }
 
-bool grow(town& city, const TurnTown& before, const int* gains)
+// Save the actor's private edits after validating the whole proposal and
+// before invoking any game action that can re-enter a rule (notably XP).
+struct ActorMemory {
+    const Listener& listener;
+    const MemoryActor& subject;
+    const int* cells;
+    const MemoryEdit* edits;
+
+    bool commit(int rows = 0) const
+    {
+        PendingMemory pending;
+        if (!prepareMemory(listener, subject, cells, edits, pending, rows))
+            return false;
+        commitMemory(pending);
+        return true;
+    }
+};
+
+bool grow(town& city, const TurnTown& before, const int* gains, const ActorMemory& memory)
 {
     int slots[7], i;
     for (i = 0; i < 7; ++i) {
@@ -62,6 +80,8 @@ bool grow(town& city, const TurnTown& before, const int* gains)
             gains[i] > SHRT_MAX - before.population[i])
             return false;
     }
+    if (!memory.commit())
+        return false;
     for (i = 0; i < 7; ++i)
         if (gains[i])
             city.population[slots[i]] = short(before.population[i] + gains[i]);
@@ -108,16 +128,20 @@ bool validOrder(const TurnActor& e, const TurnActorResult& r, bool supplied)
     return true;
 }
 
-bool grant(hero& h, const TurnActor& e, const TurnActorResult& r)
+bool grant(hero& h, const TurnActor& e, const TurnActorResult& r, const ActorMemory& memory)
 {
     int i;
     switch (r.action) {
     case ActorActionReplace:
+        // A successor is a different hero. Never transfer the founder's state.
+        for (i = 0; i < 16; ++i)
+            if (r.memory[i].write)
+                return false;
         return replaceFounder(h,e,r.successor);
     case ActorActionBless: {
         const int unit = e.army[r.slot].unit;
         if (unit < 0 || !matchesInventory(e.hero.inventory, h) || !matchesArmy(e.army, h.heroArmy) ||
-            !fitsState(!read(PrayerWeek, unit)))
+            !memory.commit(!read(PrayerWeek, unit)))
             return false;
         store(PrayerWeek, unit, (gpGame->get_current_turn() - 1) / 7 + 1);
         return true;
@@ -148,7 +172,7 @@ bool grant(hero& h, const TurnActor& e, const TurnActorResult& r)
         for (i = 0; i < 7; ++i)
             if (growth[i] && !read(GatheredTroops, h.id * 7 + i))
                 ++rows;
-        if (!fitsState(rows))
+        if (!memory.commit(rows))
             return false;
         troops.apply();
         for (i = 0; i < 7; ++i) {
@@ -169,6 +193,8 @@ bool grant(hero& h, const TurnActor& e, const TurnActorResult& r)
     case ActorActionMagic:
         if (h.mana != e.hero.mana || h.mana + r.mana > SHRT_MAX || (r.mana < 0 && h.mana + r.mana < 0))
             return false;
+        if (!memory.commit())
+            return false;
         h.mana = short(h.mana + r.mana);
         if (r.book && !h.IsWieldingArtifact(eArtifactSpellbook))
             h.GiveArtifact(eArtifactSpellbook, false, false);
@@ -178,6 +204,8 @@ bool grant(hero& h, const TurnActor& e, const TurnActorResult& r)
     case ActorActionExchange:
         if (r.count != 1 || r.forget == r.spells[0] || !h.is_in_spellbook(SpellID(r.forget)))
             return false;
+        if (!memory.commit())
+            return false;
         h.ForgetSpell(SpellID(r.forget));
         h.SetSpellAccess(SpellID(r.spells[0]), true, true);
         return true;
@@ -185,6 +213,8 @@ bool grant(hero& h, const TurnActor& e, const TurnActorResult& r)
         for (i = 0; i < 4; ++i)
             if (r.primary[i] && (h.GetStoredPrimarySkill(i) != e.hero.raw[i] || r.primary[i] > e.hero.raw[i]))
                 return false;
+        if (!memory.commit())
+            return false;
         for (i = 0; i < 4; ++i)
             if (r.primary[i])
                 h.AdjustPrimarySkill(i, -r.primary[i]);
@@ -197,9 +227,13 @@ bool grant(hero& h, const TurnActor& e, const TurnActorResult& r)
             if (artifactCopies(&h, r.item, false) != 1 || artifactCopies(&h, r.item, true) ||
                 (r.previous >= 0 && (r.previous < 7 || artifactCopies(&h, r.previous, true) != 1)))
                 return false;
+            if (!memory.commit())
+                return false;
             preferArtifact(&h, r.item, r.previous);
         } else {
             if (artifactCopies(&h, r.item, true) <= r.keep)
+                return false;
+            if (!memory.commit())
                 return false;
             stowWornArtifacts(&h, r.item, r.keep);
         }
@@ -262,6 +296,8 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
                     return;
                 TurnActor view = {0};
                 view.player = owner;
+                view.day = e.day;
+                view.weekday = e.weekday;
                 view.token = row.token;
                 view.cursor = cursor;
                 challenge(view.options);
@@ -280,12 +316,15 @@ void TurnOrder::actors(const Turn& e, const TurnActors& plan)
                     view.subject = ActorSubjectTown;
                     describeTown(view.town, gpGame->townPool[id], id);
                 }
+                const MemoryActor actor = h ? MemoryActor::forHero(id, owner) : MemoryActor::forTown(id, owner);
                 TurnActorResult r = {0};
-                if (!emitOne(handler, view, r) || !current() || !activeListener(handler))
+                if (!readMemory(handler, actor, view.memory) || !emitOne(handler, view, r) ||
+                    !current() || !actor.current() || !activeListener(handler))
                     return;
+                const ActorMemory memory = {handler, actor, view.memory, r.memory};
                 if (!validOrder(view, r, supplied) ||
-                    (r.action != ActorActionPass && !(h ? grant(*h, view, r) :
-                     grow(gpGame->townPool[id], view.town, r.troops)))) {
+                    !(r.action == ActorActionPass ? memory.commit() :
+                      h ? grant(*h, view, r, memory) : grow(gpGame->townPool[id], view.town, r.troops, memory))) {
                     rejectRequest(handler, "invalid actor grant or equipment request");
                     return;
                 }

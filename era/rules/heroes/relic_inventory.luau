@@ -1,5 +1,7 @@
 --!strict
 local E = require("../api/events")
+local State = require("../api/state")
+local lastVisit = State.record().counter()
 
 local spell = require("../api/catalog").spell
 
@@ -31,9 +33,8 @@ end
 
 local function weekly(e: E.Turn, r: E.TurnResult): boolean
     if e.phase ~= "begin" or e.day <= 1 or e.weekday ~= 1 or e.player < 0 then return false end
-    if e.subject == "summary" and e.memory[0] < e.day then
-        r.memory[0].write = true
-        r.memory[0].value = e.day
+    if e.subject == "summary" and lastVisit.get(e.memory) < e.day then
+        lastVisit.set(r.memory, e.day)
         r.walk = "inventories"
     end
     return e.subject == "hero" and e.hero.inspected

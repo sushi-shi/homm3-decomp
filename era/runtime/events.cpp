@@ -422,9 +422,10 @@ void importContext(lua_State* L, EventFrame& frame)
 
 void importCatalog(lua_State* L, const Catalog& catalog)
 {
-    lua_createtable(L, 0, 6);
-    for (const char* kind : {"Creature", "Resource", "Item", "Skill", "Spell", "Effect"}) {
-        const auto& names = catalog.at(kind);
+    lua_createtable(L, 0, int(catalog.size()));
+    for (const auto& [kind, names] : catalog) {
+        if (kind == "Encounter" || kind == "Pool")
+            continue;
         lua_createtable(L, 0, int(names.size()));
         for (size_t i = 0; i < names.size(); ++i) {
             lua_pushinteger(L, int(i));

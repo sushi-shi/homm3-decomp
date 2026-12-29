@@ -1,5 +1,6 @@
 --!strict
 local E = require("../api/events")
+local Turn = require("../api/turn")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local T = require("../api/text")
@@ -199,14 +200,6 @@ local function gifts(e: E.Turn, r: E.TurnResult)
     end
 end
 
-local function calendar(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "day" or e.weekday ~= 1 or e.afterActors or e.subject ~= "summary"
-        or not e.relics[2] or (G.provider("careers") ~= nil) then return end
-    r.walk = "actors"
-    r.actors.scope = "all"
-    r.actors.count = 1
-end
-
 local function prayer(e: E.TurnActor, r: E.TurnActorResult)
     if e.subject ~= "hero" then return end
     local body = e.hero.inventory.body
@@ -224,6 +217,14 @@ local function prayer(e: E.TurnActor, r: E.TurnActorResult)
         return
     end
 end
+
+local schedule = Turn.schedule()
+local calendar = schedule.plan({time = "day", passes = {{
+    run = prayer, weekday = 1,
+    when = function(e: E.Turn): boolean
+        return e.relics[2] and G.provider("careers") == nil
+    end,
+}}})
 
 local function properties(e: E.Artifact, r: E.ArtifactResult)
     if e.id == item.crimsonShieldOfRetribution then
@@ -263,5 +264,5 @@ local function lockGate(e: E.TownCommand, r: E.TownCommandResult)
 end
 
 return table.freeze({
-    gifts = gifts, calendar = calendar, prayer = prayer, properties = properties, recipe = recipe, lockGate = lockGate,
+    gifts = gifts, calendar = calendar, prayer = schedule.apply, properties = properties, recipe = recipe, lockGate = lockGate,
 })

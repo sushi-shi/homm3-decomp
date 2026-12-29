@@ -1,5 +1,7 @@
 --!strict
 local E = require("../api/events")
+local State = require("../api/state")
+local lastHire = State.record().counter()
 local G = require("../api/game")
 local C = require("../api/catalog")
 
@@ -154,7 +156,7 @@ end
 
 local function draft(e: E.Turn, r: E.TurnResult)
     if e.phase ~= "begin" or e.subject ~= "summary" or not computer(e) or e.day <= 1
-        or e.memory[0] == e.day or not e.mapOpen or e.players[e.player].tyrant then return end
+        or lastHire.get(e.memory) == e.day or not e.mapOpen or e.players[e.player].tyrant then return end
     if firstEnabled(drafts) then r.walk = "tavern" end
 end
 
@@ -191,8 +193,7 @@ local function recruit(e: E.TavernOrder, r: E.TavernOrderResult)
     end
     r.hire = true
     if sponsored then r.price = 0 end
-    r.memory[0].write = true
-    r.memory[0].value = e.day
+    lastHire.set(r.memory, e.day)
     r.slot = choice
     r.value = value
     local position = r.insert

@@ -451,16 +451,14 @@ actorSubject = Choice("hero town")
 actorAction = Choice("pass supply magic grow exchange reduce prefer stow replace bless")
 event("TurnActor",dict(subject=actorSubject, player=Range(0,7), token=Range(0,65535),
                        options=challenge, levelLimit=integer, hero=turnHero, army=Array(troopSlot,7),
-                       town=turnTown, cursor=Range(0,128), founders=turnFounders, leader=adventurer),
+                       town=turnTown, cursor=Range(0,128), founders=turnFounders, leader=adventurer,
+                       day=stock, weekday=Range(1,7), memory=memoryCells),
       dict(action=actorAction, troops=Array(stock,7), experience=stock, mana=Range(-32768,32767),
-           join=gift, goods=Array(amount,7), trackGrowth=bool, prompt=prompt,
+           join=gift, goods=Array(amount,7), trackGrowth=bool, prompt=prompt, memory=memoryEdits,
            book=bool, count=Range(0,4), spells=Array(Range(0,69),4), forget=Range(0,69),
            primary=Array(Range(0,255),4), item=Range(0,170), previous=Range(-1,170),
            keep=Range(0,1), cursor=Range(0,128), successor=Range(0,15), slot=Range(0,6)), actions=True)
 
-
-# The sheet never applies a page change. Only level previews may use an
-# offered rank. Every other slot must match a learned rank in the snapshot.
 # A product already named in the visible description needs no second heading.
 artifactRecipe = record("ArtifactRecipe", item=Range(0,170), product=Range(-1,170), named=bool,
                         count=Range(0,12), parts=Array(Range(0,170),12), inventory=inventory)
@@ -496,6 +494,8 @@ commanderBook = record("CommanderBook", available=bool, initial=Range(0,69), tit
 spellChoice = record("SpellChoice", selected=Range(-1,69), sound=Choice("none gold"))
 heroView = Choice("hero preview meeting overview level career details officer")
 heroSlot = record("HeroSlot", skill=Range(-1, 27), rank=Range(0, 5), label=Text(64), grade=Text(36))
+# The sheet never applies a page change. Only level previews may use an
+# offered rank. Every other slot must match a learned rank in the snapshot.
 event("HeroSheet", dict(view=heroView, id=Range(-1, 155), owner=Range(-1, 7), viewer=Range(-1, 7),
                         side=Range(0, 1), places=Range(0, 10), requested=Range(-1, 4), warfare=Range(0, 27),
                         mastery=Array(mastery, 28), ranks=Array(Range(0, 5), 28), order=Array(Range(0, 28), 28),
