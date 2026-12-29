@@ -1764,6 +1764,8 @@ void combatManager::DoVictory(i32 winningGroup)
         RaiseUndead(winningGroup);
         LearnSpellFromEagleEye(winningGroup);
         LootDeadHero(winningGroup, looted_artifacts);
+        if (!gbRetreatWin && !gbSurrenderWin && Heroes[iLastAliveSideIndex])
+            Era::looting(*Heroes[winningGroup], *Heroes[iLastAliveSideIndex], looted_artifacts);
     }
     if (winningGroup != COMBAT_WINNER_NONE) {
         if (Heroes[winningGroup])

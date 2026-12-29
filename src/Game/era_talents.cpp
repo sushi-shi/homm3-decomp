@@ -641,56 +641,6 @@ void talentHit(army& actor, army* target, bool shot)
         castSequence(actor, *target, TalentStepHit, shot);
 }
 
-// The two rosters are settled by this point. Each side sees the bonuses
-// the other side's earlier listeners actually left on the heroes.
-void creatureOmens(combatManager& battle)
-{
-    if (!handles(onBattlePrepare))
-        return;
-    for (int side = 0; side < 2; ++side) {
-        BattlePrepare e = {0};
-        e.stage = PrepareStageAuras;
-        e.side = side;
-        e.continuousAuras = omensReplaced();
-        e.attacker = battle.Heroes[0] ? int(battle.Heroes[0]->id) : -1;
-        e.defender = battle.Heroes[1] ? int(battle.Heroes[1]->id) : -1;
-        e.id = side ? e.defender : e.attacker;
-        e.rival = side ? e.attacker : e.defender;
-        e.human = battle.IsHuman[side];
-        e.enemyHuman = battle.IsHuman[1 - side];
-        for (int i = 0; i < 2; ++i) {
-            const armyGroup* group = battle.ArmyGroups[i ? 1 - side : side];
-            Gift* troops = i ? e.enemy : e.army;
-            for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-                troops[slot].unit = group ? int(group->armies[slot]) : -1;
-                if (troops[slot].unit >= 0)
-                    troops[slot].count = max(0, group->numTroops[slot]);
-            }
-        }
-        Listener listener;
-        for (bool more = firstListener(onBattlePrepare, listener); more; more = nextListener(listener)) {
-            BattlePrepareResult r = {{0}};
-            int team;
-            for (team = 0; team < 2; ++team) {
-                const hero* h = battle.Heroes[team];
-                if (h) {
-                    r.fortune[team].morale = h->moraleBonus;
-                    r.fortune[team].luck = h->luckBonus;
-                }
-            }
-            if (!emitOne(listener, e, r))
-                continue;
-            for (team = 0; team < 2; ++team) {
-                hero* h = battle.Heroes[team];
-                if (h) {
-                    h->moraleBonus = char(r.fortune[team].morale);
-                    h->luckBonus = char(r.fortune[team].luck);
-                }
-            }
-        }
-    }
-}
-
 static void enchantSide(combatManager& battle, int side, const TalentWard& ward)
 {
     const SpellID id = SpellID(ward.spell);

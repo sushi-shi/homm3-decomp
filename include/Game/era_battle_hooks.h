@@ -2,11 +2,13 @@
 #define HOMM3_ERA_BATTLE_HOOKS_H
 
 #include <string>
+#include <vector>
 
 class army;
 class armyGroup;
 class combatManager;
 class hero;
+struct type_artifact;
 struct type_point;
 
 namespace Era {
@@ -44,6 +46,8 @@ void heroFights(const BattleSides& battle, const hero& who, int side);
 void heroFought(const BattleSides& battle, const hero& who, int side, bool won, const armyGroup* before);
 // The side whose fallen the victor's Necromancy raises.
 int raisedSide(const hero& who, int side);
+// The loot is taken. What the rules add to it is shown with the rest.
+void looting(const hero& winner, const hero& loser, std::vector<type_artifact>& trophies);
 
 // Both armies stand on the field, before anybody is moved.
 void battleSetup(combatManager& battle);

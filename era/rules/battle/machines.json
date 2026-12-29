@@ -17,8 +17,7 @@
     "messages": {
       "discard": "Discard {item} (quantity {quantity:int})?"
     },
-    "definitions": {"rules": {"captureMachines": true}},
-    "events": {"HeroCommand": "machine_skills.discard"}
+    "events": {"HeroCommand": "machine_skills.discard", "Looting": "machine_combat.capture"}
   },
   "buy_all": {
     "description": "Recruit affordable town defenders in one purchase, starting at the highest tier. Check the army and the total cost before accepting.",

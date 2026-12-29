@@ -829,7 +829,6 @@ int searchDistance()
 
 bool canLearnInBattle() { return setting(World::SettingEagleEye) != 0; }
 int expertResistance() { return setting(World::SettingExpertResistance); }
-bool captureMachines() { return setting(World::SettingCaptureMachines) != 0; }
 bool plugins() { return running(); }
 
 bool installed()

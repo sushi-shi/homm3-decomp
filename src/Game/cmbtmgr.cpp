@@ -1318,7 +1318,6 @@ void combatManager::InitNonVisualVars()
 
     SetupAdjacencyArray();
     GenerateMap();
-    Era::creatureOmens(*this);
     LoadArmies(IsSurrounded);
 
     CheckNativeTerrain();
@@ -3769,21 +3768,11 @@ void combatManager::LootDeadHero(i32 side,
         if (artifact.type == eArtifactNone || artifact.type == eArtifactHolyGrail
             || artifact.type == eArtifactSpellbook)
             continue;
-        const bool machine = artifact.type == eArtifactBallista
-            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent;
-        if (artifact.type == eArtifactCatapult || (machine && !Era::captureMachines()))
+        if (artifact.type == eArtifactCatapult || artifact.type == eArtifactBallista
+            || artifact.type == eArtifactAmmoCart || artifact.type == eArtifactFirstAidTent)
             continue;
-        if (machine && Era::countsMachines()) {
-            if (Era::captureStock(winningHero, dead, artifact.type))
-                looted_artifacts.push_back(artifact);
-            continue;
-        }
-        if (!winningHero->GiveArtifact(artifact, true, false)) {
-            // A full backpack can still leave room in a machine slot.
-            if (Era::captureMachines())
-                continue;
+        if (!winningHero->GiveArtifact(artifact, true, false))
             return;
-        }
         dead->remove_artifact(TArtifactSlot(slot));
         looted_artifacts.push_back(artifact);
     }

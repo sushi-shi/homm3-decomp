@@ -1,13 +1,15 @@
 --!strict
 local E = require("../api/events")
 local C = require("../api/catalog")
+local G = require("../api/game")
+local W = require("../api/world")
 local Rows = require("./talent_rows")
 local N = require("../api/numbers")
 local unit, spell = C.creature, C.spell
 
-local function holds(e: E.BattlePrepare, id: number): boolean
-    for i = 0, #e.army - 1 do
-        if e.army[i].unit == id then return true end
+local function holds(battle: W.Battle, side: number, id: number): boolean
+    for _, stack in ipairs(battle:stacks(side)) do
+        if stack.slot > 0 and stack.creature == id then return true end
     end
     return false
 end
@@ -18,17 +20,24 @@ end
 
 -- The two sides act in order. A Blood Dragon takes precedence over a
 -- Dracolich. The Baron can only lower the opposing hero's luck to zero.
-local function auras(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage ~= "auras" or e.continuousAuras or e.side < 0 then return end
-    local ours = r.fortune[e.side]
-    local theirs = r.fortune[1 - e.side]
-    if holds(e, unit.supremeArchangel) then ours.morale = signedByte(ours.morale + 1) end
-    if holds(e, unit.ghostBehemoth) then ours.luck = signedByte(ours.luck + 2) end
-    if holds(e, unit.hellBaron) then theirs.luck = math.max(0, theirs.luck - 1) end
-    if holds(e, unit.bloodDragon) then
-        theirs.morale = signedByte(theirs.morale - 2)
-    elseif holds(e, unit.dracolich) then
-        theirs.morale = signedByte(theirs.morale - 1)
+local function auras(e: E.BattleSetup, _: E.BattleSetupResult)
+    -- That option lets the same creatures work during the whole battle.
+    if G.enabled("creature_auras") then return end
+    local battle = e.battle
+    for side = 0, 1 do
+        local ours, theirs = battle:hero(side), battle:hero(1 - side)
+        if ours then
+            if holds(battle, side, unit.supremeArchangel) then ours.moraleBonus = signedByte(ours.moraleBonus + 1) end
+            if holds(battle, side, unit.ghostBehemoth) then ours.luckBonus = signedByte(ours.luckBonus + 2) end
+        end
+        if theirs then
+            if holds(battle, side, unit.hellBaron) then theirs.luckBonus = math.max(0, theirs.luckBonus - 1) end
+            if holds(battle, side, unit.bloodDragon) then
+                theirs.moraleBonus = signedByte(theirs.moraleBonus - 2)
+            elseif holds(battle, side, unit.dracolich) then
+                theirs.moraleBonus = signedByte(theirs.moraleBonus - 1)
+            end
+        end
     end
 end
 

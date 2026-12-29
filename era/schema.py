@@ -862,6 +862,11 @@ event("StackNumber", dict(battle=theBattle, stack=aStack, number=Choice("replies
 # The battle is decided and the survivors still stand. If the player fights
 # it again, what rules did to heroes, players and saved fields is undone.
 event("BattleEnded", dict(battle=theBattle, winner=Range(-1,1), retreat=bool, surrender=bool), dict())
+# The victor has taken the artifacts of a defeated hero who did not get away.
+# The game leaves the war machines behind. "trophies" are artifacts that the
+# player sees among the spoils because a rule handed them over.
+event("Looting", dict(winner=Ref("Hero", always=True), loser=Ref("Hero", always=True)),
+      dict(trophies=Array(Range(-1,170), 4)))
 
 
 
@@ -1555,10 +1560,7 @@ event("ChestCurse", dict(mask=Range(0,15)), dict(spells=Array(Range(0,80),4), du
 
 # System options precede supplies. Route selection follows reseeding.
 # The two effect stages describe one hero at a time, in side order.
-# At auras, army belongs to side, enemy to its rival. Fortune contains
-# the current two heroes' signed bonuses indexed by battle side.
-prepareStage = Choice("supplies effects recruit reserve encounter auras")
-heroFortune = record("HeroFortune", morale=Range(-128,127), luck=Range(-128,127))
+prepareStage = Choice("supplies effects recruit reserve encounter")
 event("BattlePrepare", dict(stage=prepareStage,
                             encounter=battleEncounter, options=challenge,
                             attacker=integer, defender=integer, remote=bool,
@@ -1568,14 +1570,12 @@ event("BattlePrepare", dict(stage=prepareStage,
                             enemyHuman=bool, difficulty=Range(0,4), step=Range(0,2),
                             level=integer, opponentLevel=integer, mana=integer, capacity=integer,
                             scrolls=Array(integer,64), worn=Array(bool,171), power=Array(integer,4),
-                            capacityByKnowledge=Array(stock,256), unsignedStats=bool,
-                            continuousAuras=bool),
+                            capacityByKnowledge=Array(stock,256), unsignedStats=bool),
       dict(prompt=Text(700),
            setEncounter=bool, counter=stock, roll=Range(0,9), seed=stock,
            take=Array(stock,7),
            consume=bool, slot=Range(0,63), more=bool, mana=Range(-32767,32767),
-           change=Array(Range(-512,512),4), borrowed=Range(-32767,32767), artifact=Range(0,170), notice=Text(400),
-           fortune=Array(heroFortune,2)), actions=True)
+           change=Array(Range(-512,512),4), borrowed=Range(-32767,32767), artifact=Range(0,170), notice=Text(400)), actions=True)
 # "spare" reports whether the map excludes Xeron and hero 0 from recruitment.
 # "commanderAbsent" turns off his Commander while keeping the record (CO:E0).
 event("Asmodeus", dict(spare=Array(bool,156), restoring=bool),

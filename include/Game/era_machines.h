@@ -18,7 +18,6 @@ void carryMachines(const hero& source);
 void transferMachines(const hero& source, const hero& recipient, int retained);
 void dropMachine(hero* h, int index);
 bool collectExtraMachine(hero* h, int artifact);
-bool captureStock(hero* winner, hero* loser, int artifact);
 int machineAmount(const hero* h, int index);
 bool setMachines(hero* h, int index, int count);
 bool machineEnabled(const hero& h, int type);

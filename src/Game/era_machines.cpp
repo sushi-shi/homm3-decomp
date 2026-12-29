@@ -251,21 +251,6 @@ bool collectExtraMachine(hero* h, int artifact)
     return setMachines(h,index,machineAmount(h,index)+1);
 }
 
-// Combat already excluded retreats and surrenders. Transfer only surviving
-// copies of real equipment. The winner keeps their own workshop level.
-bool captureStock(hero* winner, hero* loser, int artifact)
-{
-    const int index=artifact-eArtifactBallista;
-    if (!countsMachines() || !captureMachines() || !winner || !loser || winner==loser ||
-        unsigned(index)>=3 || unsigned(winner->playerOwner)>=kNumPlayers)
-        return false;
-    const int held=machineAmount(winner,index), available=machineAmount(loser,index);
-    const int take=min(available,mostMachines()-held);
-    if (take<=0 || !setMachines(winner,index,held+take))
-        return false;
-    return setMachines(loser,index,available-take);
-}
-
 // A negative number brings machines from the second hero to the first.
 bool splitMachine(hero* src, hero* dest, int index, int count)
 {

@@ -55,7 +55,6 @@ bool hasAttackSpace(const army& stack, int target);
 enum Influence { MoraleAura, MoralePenalty, LuckAura, LuckPenalty };
 int influence(const armyGroup* group,Influence kind,int* creature=0);
 bool describeInfluence(const armyGroup* group,Influence kind,std::string& line);
-bool omensReplaced();
 bool expandedEquipment();
 bool checkOwner();
 int levelCap();

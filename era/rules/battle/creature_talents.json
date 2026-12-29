@@ -6,7 +6,7 @@
       "Creature": {"rule": "combat_traits.creature", "priority": 1000},
       "StackTalent": {"rule": "talent_queries.evaluate", "priority": 1000},
       "StackTrigger": {"rule": "talent_triggers.trigger", "priority": 1000},
-      "BattlePrepare": {"rule": "talent_deployment.auras", "priority": 1000}
+      "BattleSetup": {"rule": "talent_deployment.auras", "priority": 10000}
     }
   }
 }

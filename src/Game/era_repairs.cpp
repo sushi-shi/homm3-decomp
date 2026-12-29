@@ -64,9 +64,6 @@ static bool gemOption(const std::string& key)
 void setAura(int kind, int creature, int amount) { s_influence[kind][creature] = static_cast<unsigned char>(amount); }
 void clearAuras() { memset(s_influence, 0, sizeof(s_influence)); }
 
-// gem_fixes.erm 764 switches WoG's bonuses at the start of a battle off, and
-// counts the same creatures wherever morale and luck are counted.
-bool omensReplaced() { return setting(World::SettingLastingAuras) != 0; }
 bool expandedEquipment() { return setting(World::SettingCombinedArtifacts)!=0; }
 bool checkOwner() { return setting(World::SettingOwnerCheck)!=0; }
 

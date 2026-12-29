@@ -132,7 +132,6 @@ bool artifactInfo();
 bool speciesTraining();
 bool singleSlot();
 bool pagedSkills();
-bool captureMachines();
 bool canLearnInBattle();
 int expertResistance();
 // A confirmed proposal to spend the remaining mana on a stronger hit.

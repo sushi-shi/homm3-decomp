@@ -49,7 +49,6 @@ int spellShield(const army* who, int spell, int original, int damage);
 void talentCast(army& actor, army& target, bool after);
 bool canCastAfterHit(const army& actor, const army* target);
 void talentHit(army& actor, army* target, bool shot);
-void creatureOmens(combatManager& battle);
 void creatureStart(combatManager& battle);
 void creatureTurn(army& who);
 void applyLines(combatManager& battle, army& who, int earlier = -1);

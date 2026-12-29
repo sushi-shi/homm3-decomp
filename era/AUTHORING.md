@@ -600,6 +600,7 @@ end
 | `TroopsLost` | Creatures of a stack have died |
 | `SpellCast` | A spell has been cast |
 | `BattleEnded` | The battle is decided, the survivors still stand. `e.battle:offerRematch()` lets the player fight it again |
+| `Looting` | The victor has the artifacts of a defeated hero. `r.trophies` shows what a rule adds to the spoils |
 
 * The computer weighs thousands of blows in a turn. Let `when` pick out the
   calls a rule wants, such as `{"magic": true}` for spells or

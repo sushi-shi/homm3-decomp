@@ -33,7 +33,6 @@
   },
   "creature_auras": {
     "description": "Supreme Archangels and Ghost Behemoths grant morale and luck. Hell Barons, Blood Dragons and Dracoliches penalize the enemy. Use the same effects on the map and in combat.",
-    "definitions": {"rules": {"lastingAuras": true}},
     "events": {"Configuring": "classic_adjustments.auras"},
     "attributes": ["power"], "media": "wog",
     "bindings": [{"rule": "gem_rates.aura", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]

@@ -299,7 +299,6 @@ switch("cheats", "The game accepts cheat codes.", True)
 limit("dwellingGoal", 0, 80, 0, "In a campaign: a kind of dwelling from 1 that wins the scenario only if the player owns them all himself.")
 switch("keepIdleWalk", "A wide creature told to walk to where it stands keeps its turn.")
 switch("restoreGuilds", "On a random map a town that is built up again after its fall gets the mage guild of its faction back.")
-switch("lastingAuras", "Creatures lift and sap morale and luck during the whole battle, not once at its start.")
 command("Rules", "general", [("profession", INT), ("female", BOOL), ("sprite", TEXT)],
         "Draw the heroes of a class with another .def file in battles. Refused without the file.")
 query("Rules", "bred", [("faction", INT), ("dwelling", INT)], INT,
@@ -317,7 +316,6 @@ switch("persistentRanks", "Troops gather experience and keep it.")
 switch("temporaryRanks", "Guards of the map fight with a rank that grows by the week.")
 switch("basicRanks", "Ranks give their basic bonuses only.")
 switch("trainActions", "The troops of a person learn from their own deeds in battle.")
-switch("captureMachines", "The winner of a battle takes the war machines.")
 # The Cover of Darkness and its disguises
 switch("veil", "A town building of one faction covers the land in darkness.")
 limit("veilMorale", 0, 3, 0, "Morale that the attackers of a covered town lose.")

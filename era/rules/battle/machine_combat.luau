@@ -169,6 +169,22 @@ local function settle(e: E.BattleEnded, _: E.BattleEndedResult)
     end
 end
 
+-- The winner takes the machines that survived, as many as there is room for,
+-- and keeps the level of the own workshop.
+local items: {[Machine]: number} = {ballista = C.item.ballista, tent = C.item.firstAidTent, cart = C.item.ammoCart}
+local function capture(e: E.Looting, r: E.LootingResult)
+    local winner, loser, shown = e.winner, e.loser, 0
+    for _, machine in ipairs(order) do
+        local unit = M.creatures[machine]
+        local held, left = winner:machines(unit), loser:machines(unit)
+        local take = math.min(left, W.game.rules.machines - held)
+        if take <= 0 or not winner:setMachines(unit, held + take) then continue end
+        loser:setMachines(unit, left - take)
+        r.trophies[shown] = items[machine]
+        shown += 1
+    end
+end
+
 -- The computer gives the larger army all the equipment.
 local function share(e: E.HeroesMeet, _: E.HeroesMeetResult)
     local hero, other = e.hero, e.other
@@ -374,6 +390,7 @@ local healing = Combat.order({
 })
 
 return table.freeze({
+    capture = capture,
     deploy = deploy, refresh = refresh, settle = settle, share = share,
     hold = hold, power = power, siegecraft = siegecraft,
     critical = critical, ignite = ignite, slow = slow,

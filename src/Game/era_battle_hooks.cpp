@@ -165,6 +165,19 @@ int raisedSide(const hero& who, int side)
     return handles(onRaising) && World::heroHandle(&who) >= 0 && emit(e, r) ? int(r.fallen) : 1 - side;
 }
 
+void looting(const hero& winner, const hero& loser, std::vector<type_artifact>& trophies)
+{
+    Looting e = {World::heroHandle(&winner), World::heroHandle(&loser)};
+    LootingResult r = {{-1, -1, -1, -1}};
+    if (!handles(onLooting) || e.winner < 0 || e.loser < 0)
+        return;
+    const bool answered = emit(e, r);
+    World::settle();
+    for (int i = 0; answered && i < sizeof(r.trophies) / sizeof(r.trophies[0]); ++i)
+        if (unsigned(r.trophies[i]) < kNumArtifactTypes)
+            trophies.push_back(type_artifact(TArtifact(r.trophies[i])));
+}
+
 void battleSetup(combatManager& battle)
 {
     s_waitingFor = -1;
