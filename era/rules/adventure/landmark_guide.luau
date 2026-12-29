@@ -10,7 +10,6 @@ local id = Site.id
 local mushrooms = T.magic_mushrooms
 type Caption = {read name: () -> string, read hint: () -> string}
 local captions: {read [number]: Caption} = {
-    [id.dwelling] = T.mysterious_dwelling,
     [id.merchant] = T.junk_merchant,
     [id.air] = {name = mushrooms.airName, hint = mushrooms.airHint},
     [id.water] = {name = mushrooms.waterName, hint = mushrooms.waterHint},
@@ -50,10 +49,7 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
     local record = view.personal[0]
     local status = ""
     local value = 0
-    if site == id.dwelling then
-        if record < 0 then status = T.mysterious_dwelling.purchased()
-        elseif coins > 0 then value = 1500 end
-    elseif site == id.stones then
+    if site == id.stones then
         if view.state[0] == view.day then status = T.summoning_stones.visited()
         else value = 1000 end
     elseif site == id.academy or site == id.school then

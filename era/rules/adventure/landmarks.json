@@ -238,14 +238,13 @@
       "quote": "{army}\n\nTotal cost of {gold:int} gold.",
       "noRoom": "Make room for this army and return.\n{quote}",
       "shortOfGold": "You need more gold for this army.\n{quote}",
-      "buy": "Buy all seven groups?\n{quote}",
-      "priceChanged": "The price has changed."
+      "buy": "Buy all seven groups?\n{quote}"
     },
     "media": "wog",
     "events": {
-      "Landmark": "landmark_guide.describe",
-      "AdventureQuery": "landmark_guide.inspect",
-      "Visit": "landmark_armies.dwelling"
+      "Looking": "mysterious_dwelling.look",
+      "Weighing": "mysterious_dwelling.weigh",
+      "Visiting": "mysterious_dwelling.visit"
     },
     "attributes": ["limit", "growth"],
     "bindings": [

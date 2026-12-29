@@ -14,7 +14,6 @@ local schools: {read [number]: number?} = {
 }
 
 local owners: {read [number]: string?} = {
-    [sites.dwelling] = "mysterious_dwelling",
     [sites.merchant] = "junk_merchant",
     [sites.stones] = "summoning_stones",
     [sites.academy] = "battle_academy",
