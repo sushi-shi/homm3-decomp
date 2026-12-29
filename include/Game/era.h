@@ -103,12 +103,7 @@ void startTurn(int player);
 int primaryCap();
 int primaryRoom(const hero* who, int primary, int limit = 249);
 int studyBuildings(const town* site, int& guild);
-void prepareRecovery();
-bool restoreMana(int& refillItem);
-void finishRecovery();
-int recoveryBonus(const hero* who, bool display, int ordinary = 0);
-int manaWell(const hero* who);
-int manaRate(const hero* who, int guild, bool well);
+int recoveryBonus(const hero* who, int ordinary);
 // Adds the hint to gText and returns the points of the next night.
 int manaHint(const hero* who, bool map = false);
 int hillFort(int type);

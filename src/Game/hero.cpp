@@ -5241,7 +5241,7 @@ i32 hero::GetMysticismBonus() const
         bonus += 2;
     if (IsWieldingArtifact(eArtifactMysticOrbOfMana))
         bonus += 3;
-    return Era::recoveryBonus(this, false, bonus);
+    return Era::recoveryBonus(this, bonus);
 }
 
 // Retail bug: nothing applies this radius when it grows. A hero who is

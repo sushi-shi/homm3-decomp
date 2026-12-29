@@ -18,7 +18,6 @@ float skillPercent(const hero* h, int skill, float original);
 float skillSpecialty();
 int spellLimit(const hero* who);
 int movementBySpeed(int rank, const type_movement_constants& table, int slowest);
-void meetScholar(hero* h, hero* other);
 int teachLevel(const hero* who);
 int learnLevel(const hero* who);
 int raisedCreature(const hero* h, int original);

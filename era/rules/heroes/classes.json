@@ -412,7 +412,14 @@
       "SkillRules": "career_skills.rules",
       "TerrainCost": "career_skills.terrain",
       "Navigation": "career_skills.navigation",
-      "ManaRecovery": "career_skills.manaRecovery",
+      "HeroNumber": [
+        {"rule": "career_skills.maxMana", "when": {"what": "maxMana"}},
+        {"rule": "career_skills.nightMana", "when": {"what": "nightMana"}}
+      ],
+      "HeroesMeet": "career_skills.meeting",
+      "DayStarted": [
+        {"rule": "career_skills.morning", "priority": 9000}, {"rule": "career_skills.firstMorning", "priority": -9000}
+      ],
       "MapScan": "career_skills.diplomacyScan",
       "MapSite": "career_skills.disposition",
       "OfficerCareer": "career_officers.career",

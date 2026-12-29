@@ -114,7 +114,7 @@
       "revealGuild": "{hero} sees the spells of the completed Mage Guild."
     },
     "events": {
-      "ManaRecovery": "spell_insight.replenish",
+      "HeroNumber": {"rule": "spell_insight.replenish", "when": {"what": "nightMana"}},
       "ScreenCommand": {"rule": "spell_insight.inspect", "priority": 430},
       "TurnStarted": {"rule": "spell_insight.forecast", "priority": 12600}
     },

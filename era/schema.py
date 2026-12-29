@@ -659,25 +659,6 @@ event("Artifact", dict(id=integer), dict(cost=amount, rarity=Range(0, 5), late=b
                                      spell=Range(-1, 69), stats=Array(Range(-20, 20), 4),
                                      freeAttack=bool, backpackIncome=bool, slot=Range(0, 14),
                                      stowDuplicate=Choice("never human always")))
-# For rules, refillItem selects a full morning refill (-1 for none).
-# At ordinary, rate either replaces the base or supplements its skill floor.
-# At a meeting the pair is in encounter order but their last shared day
-# is independent of which hero moved.
-manaPhase = Choice("rate rules before ordinary after display limit meeting")
-manaPartner = record("ManaPartner", hero=Range(0,155), level=integer, mana=integer,
-                     maximum=integer, scholar=Range(0,10000), specialist=bool)
-event("ManaRecovery", dict(maximum=integer, mysticism=advanced, specialist=bool,
-                           charm=bool, talisman=bool, orb=bool, well=bool,
-                           difficulty=Range(0, 4), guild=Range(0, 5), visit=bool,
-                           phase=manaPhase, mana=integer, level=integer, human=bool,
-                           flat=Range(0,10000), percent=Range(0,100), supply=stat,
-                           knowledge=integer, intelligence=Range(0,10000), specialtyRate=Range(0,25),
-                           day=stock, last=stock, pair=Array(manaPartner,2), base=integer),
-      dict(rate=amount, details=Text(420), mapHint=Text(300), mode=Choice("normal adjust replace supplement"),
-           mana=integer, capacity=stock, mark=bool, shared=Array(Range(0,65535),2),
-           refillItem=Range(-1,170)), query=True)
-
-
 # The table covers all four movement masteries. Level -1 is the base
 # table, otherwise mastery is the traveler's actual Pathfinding skill.
 event("TerrainCost", dict(surface=Range(0, 12), level=integer, mastery=mastery,
@@ -1247,8 +1228,10 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
 #                 worked by itself, which it does if this is more than before
 #   movement      movement points for a day on land
 #   sailing       the same at sea
+#   maxMana       spell points that the hero recovers to
+#   nightMana     what one night without a Mage Guild brings back
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
-                    "movement sailing")
+                    "movement sailing maxMana nightMana")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -2981,7 +2964,7 @@ def generate():
                            ("MonsterChange", monsterChange), ("BankStage", bankStage),
                            ("GuardKind", guardKind), ("GuardAction", guardAction),
                            ("HarvestOwner", harvestClaim), ("Contract", contractAction),
-                           ("RecoveryPhase", recoveryPhase), ("ManaStage", manaPhase),
+                           ("RecoveryPhase", recoveryPhase),
                            ("TurnScope", turnScope), ("DoorOrder", doorOrder),
                            ("ActorSubject", actorSubject), ("ActorAction", actorAction), ("TavernStage", tavernStage),
                            ("AIActivity", aiActivity), ("ItemStage", itemStage),

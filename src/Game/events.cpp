@@ -1701,7 +1701,6 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
     }
 
     if (gpGame->OnSameTeam(target_hero->playerOwner, giCurPlayer)) {
-        Era::meetScholar(current_hero, target_hero);
         if (!Era::heroesMeet(*current_hero, *target_hero, human_player))
             return;
         Era::shareMachines(current_hero,target_hero,human_player);
@@ -1892,7 +1891,7 @@ void advManager::DoEventMagicWell(hero* current_hero, NewmapCell* cell,
             NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_WELL],
                          NORMAL_DIALOG_DEFAULT);
         current_hero->flags |= hero::HERO_FLAG_VISITED_MAGIC_WELL;
-        current_hero->mana = Era::manaWell(current_hero);
+        current_hero->mana = static_cast<i16>(cap);
     }
     gpGame->SetInfoFlag(MagicWellInfo, giCurPlayer);
     if (human_player)

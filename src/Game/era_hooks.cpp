@@ -439,4 +439,7 @@ int dailyMovement(const hero& who, bool sailing, int points)
     return heroNumber(sailing ? HeroNumberSailing : HeroNumberMovement, who, points);
 }
 
+int manaLimit(const hero& who, int points) { return max(0, heroNumber(HeroNumberMaxMana, who, points)); }
+int nightMana(const hero& who, int points) { return max(0, heroNumber(HeroNumberNightMana, who, points)); }
+
 }

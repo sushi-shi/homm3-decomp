@@ -416,6 +416,7 @@ get("Hero", "level", INT, "Experience level.")
 get("Hero", "experience", INT, "Experience points.")
 get("Hero", "profession", INT, "The hero class, 0 knight to 17 elementalist.")
 var("Hero", "mana", INT, "Spell points. Assignment accepts 0 to 32767.")
+get("Hero", "maxMana", INT, "The spell points a rested hero has. A hero may hold more.")
 var("Hero", "movement", INT, "Movement points left today. Assignment accepts 0 upward.")
 var("Hero", "moraleBonus", INT, "Morale from events that lasts until the next battle, -128 to 127.")
 var("Hero", "luckBonus", INT, "Luck from events that lasts until the next battle, -128 to 127.")
@@ -468,7 +469,6 @@ command("Hero", "dismiss", [], "Send the hero away for good.")
 query("Hero", "blessed", [("object", INT)], BOOL,
       "Whether the hero still carries the effect of a visit to a kind of map object, such as the Stables "
       "until the week ends or a Magic Well until the day ends.")
-get("Hero", "maxMana", INT, "Spell points of a rested hero.")
 get("Hero", "skillOrder", List(INT),
     "The secondary skills as the hero screen shows them. War machine skills that share a picture count once.")
 command("Hero", "arrangeSkills", [("skills", List(INT))],

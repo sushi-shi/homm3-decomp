@@ -5,15 +5,20 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Weeks = require("../economy/week_forecasts")
+local specialty = require("./hero_armies").specialty
 local text = T.mysticism
 
 -- The daily recovery rule sets a floor based on mastery. Supplement that
 -- rate with the specialist's bonus and the computer player's extra share.
-local function replenish(e: E.ManaRecovery, r: E.ManaRecoveryResult)
-    if G.enabled("advanced_classes") or e.phase ~= "ordinary" or e.mysticism < 1 or e.maximum <= 0 then return end
-    local bonus = if e.specialist then G.measure("power", e.maximum, {level = e.level, high = 32767}) else 0
-    r.mode = "supplement"
-    r.rate = if e.human then bonus else 2 * bonus + e.maximum * e.mysticism // 20
+local function replenish(e: E.HeroNumber, r: E.HeroNumberResult)
+    if G.enabled("advanced_classes") then return end
+    local hero = assert(e.hero)
+    local rank, limit = hero:skill(C.skill.mysticism), hero.maxMana
+    if rank < 1 or limit <= 0 then return end
+    local specialist = hero.specialty == specialty.secondary and hero.specialtySubject == C.skill.mysticism
+    local bonus = if specialist then G.measure("power", limit, {level = hero.level, high = 32767}) else 0
+    local owner = hero.owner
+    r.value += if owner and owner.human then bonus else 2 * bonus + limit * rank // 20
 end
 
 local guildLevels = table.freeze({4, 5, 5, 5, 5, 5, 3, 3, 5})

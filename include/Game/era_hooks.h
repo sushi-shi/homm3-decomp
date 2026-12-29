@@ -92,6 +92,8 @@ bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size)
 bool mustering(const town& site);
 // Numbers of a hero, as the rules leave them. See HeroNumber in era/schema.py.
 int dailyMovement(const hero& who, bool sailing, int points);
+int manaLimit(const hero& who, int points);
+int nightMana(const hero& who, int points);
 }
 
 #endif

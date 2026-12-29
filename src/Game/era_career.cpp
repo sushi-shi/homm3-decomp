@@ -45,6 +45,7 @@
 #include "era_repairs.h"
 #include "bridge.h"
 #include "era_store.h"
+#include "era_hooks.h"
 #include "state.h"
 
 #include <stdio.h>
@@ -135,12 +136,6 @@ int learnLevel(const hero* who)
     return s_rated && rates(rank).learn>=0 ? rates(rank).learn : (rank ? rank+1 : 0);
 }
 
-static bool specializes(const hero* who, int skill)
-{
-    const THeroSpecificAbility& a=akHeroSpecificAbilities[who->id];
-    return a.m_type==eHeroAbilitySecondarySkill && a.m_subject==skill;
-}
-
 // Each equipped kind grants its effect once, even with two equal rings.
 bool wornOnce(const hero* who, int artifact)
 {
@@ -150,27 +145,10 @@ bool wornOnce(const hero* who, int artifact)
     return false;
 }
 
-// The ordinary mana limit remains available to a rule that only changes
-// regeneration. Computing the capacity never calls a refill or a meeting.
+// Computing the capacity never calls a refill or a meeting.
 int spellLimit(const hero* who)
 {
-    if (!who)
-        return 0;
-    const int ordinary=who->GetMaxMana();
-    if (!handles(onManaRecovery) || unsigned(who->id)>=kNumHeroes)
-        return ordinary;
-    ManaRecovery e={0};
-    ManaRecoveryResult r={0};
-    e.phase=ManaStageLimit;
-    e.maximum=ordinary;
-    e.mana=who->mana;
-    e.level=who->Level;
-    e.knowledge=who->GetPrimarySkill(ePriSkillKnowledge);
-    e.intelligence=rates(skillRank(who,eSecSkillIntelligence)).skill[eSecSkillIntelligence];
-    e.specialist=specializes(who,eSecSkillIntelligence);
-    e.specialtyRate=rates(0).specialist;
-    r.capacity=max(0,ordinary);
-    return emit(e,r) ? r.capacity : ordinary;
+    return who ? manaLimit(*who, who->GetMaxMana()) : 0;
 }
 
 // Hero and meeting screens inspect the same current stats and equipment.
@@ -203,54 +181,13 @@ bool showHeroNote(const hero* who, int topic, bool popup)
                 break;
             }
         }
-    } else if (topic==TopicMana)
-        e.amount=recoveryBonus(who,true);
-    else if (topic==TopicGathered)
+    } else if (topic==TopicGathered)
         for (int i=0; i<7; ++i)
             e.counts[i]=read(GatheredTroops,who->id*7+i);
     if (!heroDetail(*who,e,r))
         return false;
     NormalDialog(r.text,popup ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,-1,-1,r.picture,r.item,-1,0,-1,0,-1,0);
     return true;
-}
-
-// Both heroes see the same encounter. Check the two grants against the
-// original mana limits before changing either hero or the pair's date.
-void meetScholar(hero* h, hero* other)
-{
-    if (!handles(onManaRecovery) || !h || !other || h->id==other->id ||
-        unsigned(h->id)>=kNumHeroes || unsigned(other->id)>=kNumHeroes ||
-        unsigned(h->playerOwner)>=kNumPlayers || h->playerOwner!=other->playerOwner ||
-        gpGame->GetHero(THeroID(h->id))!=h || gpGame->GetHero(THeroID(other->id))!=other)
-        return;
-    const int key=min(h->id,other->id)*kNumHeroes+max(h->id,other->id);
-    ManaRecovery e={0};
-    ManaRecoveryResult r={0};
-    e.phase=ManaStageMeeting;
-    e.human=unsigned(giCurPlayer)<kNumPlayers && gpGame->IsHuman(giCurPlayer);
-    e.day=gpGame->get_current_turn()+1;
-    e.last=max(0,read(ScholarDate,key));
-    hero* heroes[2]={h,other};
-    int i;
-    for (i=0; i<2; ++i) {
-        const hero* who=heroes[i];
-        ManaPartner& p=e.pair[i];
-        p.hero=who->id;
-        p.level=who->Level;
-        p.mana=who->mana;
-        p.maximum=min(int(SHRT_MAX),spellLimit(who));
-        p.scholar=skillValue(who,eSecSkillMagicScholar,0);
-        p.specialist=specializes(who,eSecSkillMagicScholar);
-    }
-    if (!emit(e,r))
-        return;
-    for (i=0; i<2; ++i)
-        if (r.shared[i]>max(0,e.pair[i].maximum-e.pair[i].mana))
-            return;
-    if (r.mark)
-        store(ScholarDate,key,e.day);
-    for (i=0; i<2; ++i)
-        heroes[i]->mana=short(e.pair[i].mana+r.shared[i]);
 }
 
 // 5225 and 5311 recheck the choice on opening the list and before raising

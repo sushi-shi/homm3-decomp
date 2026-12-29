@@ -1036,7 +1036,6 @@ void firstDay()
     startCharter(true);
     newDay();
     disguiseHeroes();
-    finishRecovery();
     gbInNewGameSetup = 0;
     ready(false);
 }

@@ -9,6 +9,8 @@ local M = require("./class_machines")
 local W = require("./class_workshop")
 local Magic = require("./class_magic")
 local Calendar = require("./class_calendar")
+local Skills = require("./career_skills")
+local World = require("../api/world")
 
 local function skillSpecialty(e: E.HeroDetail, r: E.DetailNote)
     local training = T.advanced_classes.training
@@ -113,7 +115,7 @@ local function details(e: E.HeroSheet, r: E.DetailNote)
     elseif d.topic == "artifact" then
         A.recipe(d.recipe, r)
     elseif d.topic == "mana" then
-        r.text = training.dailyMana({hero = d.name, mana = d.amount})
+        r.text = training.dailyMana({hero = d.name, mana = Skills.dailyMana(assert(World.game:hero(h.hero)))})
     elseif d.topic == "luck" then
         local rank = h.career.skills[C.skill.luck]
         local luck = rank + d.amount

@@ -35,6 +35,7 @@
 #include "sskilltraits.h"
 #include "text.h"
 #include "bridge.h"
+#include "era_hooks.h"
 #include "state.h"
 
 #include <stdio.h>
@@ -658,178 +659,15 @@ int studyBuildings(const town* site, int& guild)
     return guild + (extra >= 0 && site->HasBuilding(extra, true));
 }
 
-// The new day adjustment precedes income. A replacement instead owns
-// the later outdoor, guild, well and screen calculations together.
-enum RecoveryMode { RecoveryNormal, RecoveryAdjustment, RecoveryReplacement, RecoverySupplement };
-enum RecoveryPhase { RecoveryRate, RecoveryRules, RecoveryBefore, RecoveryOrdinary, RecoveryAfter, RecoveryDisplay };
-
-static int recoveryMode(int* refillItem = NULL)
+// What the hero's own rest brings back overnight.
+int recoveryBonus(const hero* who, int ordinary)
 {
-    ManaRecovery e = {0};
-    e.phase = RecoveryRules;
-    ManaRecoveryResult r = {0};
-    r.refillItem = eArtifactWizardsWell;
-    const bool answered = handles(onManaRecovery) && emit(e,r);
-    if (refillItem)
-        *refillItem = answered ? r.refillItem : eArtifactWizardsWell;
-    return answered ? r.mode : RecoveryNormal;
-}
-
-static bool recovery(const hero* who, int guild, bool well, ManaRecoveryResult& r,
-                     int phase = RecoveryRate, int base = 0)
-{
-    if (!handles(onManaRecovery) || !who || unsigned(who->id) >= kNumHeroes)
-        return false;
-    const THeroSpecificAbility& a = akHeroSpecificAbilities[who->id];
-    ManaRecovery e = {0};
-    e.phase = phase;
-    e.base = base;
-    e.specialist = a.m_type == eHeroAbilitySecondarySkill && a.m_subject == eSecSkillMysticism;
-    e.guild = guild;
-    e.visit = well;
-    if (phase == RecoveryAfter || phase == RecoveryDisplay) {
-        e.maximum = spellLimit(who);
-        e.mysticism = skillRank(who, eSecSkillMysticism);
-        const SkillRulesResult& rank = rates(e.mysticism);
-        e.flat = rank.skill[eSecSkillMysticism];
-        e.percent = rank.manaPercent;
-        e.supply = supplyMana(who);
-        e.charm = wornOnce(who, eArtifactCharmOfMana);
-        e.talisman = wornOnce(who, eArtifactTalismanOfMana);
-        e.orb = wornOnce(who, eArtifactMysticOrbOfMana);
-        e.well = wornOnce(who, eArtifactWizardsWell);
-    } else {
-        e.maximum = who->GetMaxMana();
-        e.mysticism = who->SSLevel[eSecSkillMysticism];
-        e.charm = who->IsWieldingArtifact(eArtifactCharmOfMana);
-        e.talisman = who->IsWieldingArtifact(eArtifactTalismanOfMana);
-        e.orb = who->IsWieldingArtifact(eArtifactMysticOrbOfMana);
-        e.well = who->IsWieldingArtifact(eArtifactWizardsWell);
-    }
-    e.level = who->Level;
-    e.mana = r.mana = who->mana;
-    e.human = unsigned(who->playerOwner) < kNumPlayers && gpGame->IsHuman(who->playerOwner);
-    if (unsigned(who->playerOwner) < kNumPlayers && !e.human)
-        e.difficulty = gpGame->sSetup.difficulty;
-    if (!emit(e,r))
-        return false;
-    if (phase == RecoveryRate)
-        return r.mode == RecoveryReplacement;
-    if (phase == RecoveryBefore)
-        return r.mode == RecoveryAdjustment;
-    if (phase == RecoveryOrdinary)
-        return r.mode == RecoveryReplacement || r.mode == RecoverySupplement;
-    if (phase == RecoveryAfter && (r.mana < e.mana || r.mana > max(e.mana, e.maximum)))
-        return false;
-    return r.mode == RecoverySupplement;
-}
-
-// The regular increment and the complete rate printed on a hero's card.
-int recoveryBonus(const hero* who, bool display, int ordinary)
-{
-    ManaRecoveryResult r = {0};
-    if (display)
-        return recovery(who, 0, false, r, RecoveryDisplay) ? r.rate : 0;
-    if (!who)
-        return ordinary;
-    const bool answered = recovery(who, 0, false, r, RecoveryOrdinary, ordinary);
-    if (answered && r.mode == RecoveryReplacement)
-        return min(int(SHRT_MAX), r.rate);
-    const int base = Rules::recovery(*who, ordinary);
-    return min(int(SHRT_MAX), base + (answered ? r.rate : 0));
-}
-
-// At map start and after normal recovery, including town guilds. A day
-// may start with extra mana. Only a gain below the cap can change it.
-void finishRecovery()
-{
-    if (recoveryMode() != RecoverySupplement)
-        return;
-    for (int id = 0; id < kNumHeroes; ++id) {
-        hero* who = gpGame->GetHero(THeroID(id));
-        if (who->id != id || unsigned(who->playerOwner) >= kNumPlayers)
-            continue;
-        ManaRecoveryResult r = {0};
-        if (recovery(who, 0, false, r, RecoveryAfter) && r.mana > who->mana && r.mana <= SHRT_MAX)
-            who->mana = short(r.mana);
-    }
-}
-
-void prepareRecovery()
-{
-    if (recoveryMode() != RecoveryAdjustment)
-        return;
-    for (int id = 0; id < kNumHeroes; ++id) {
-        hero* who = gpGame->GetHero(THeroID(id));
-        if (unsigned(who->playerOwner) >= kNumPlayers || who->id != id)
-            continue;
-        ManaRecoveryResult r = {0};
-        if (recovery(who,0,false,r,RecoveryBefore) && r.mana >= 0 && r.mana <= SHRT_MAX)
-            who->mana = short(r.mana);
-    }
-}
-
-int manaRate(const hero* who, int guild, bool well)
-{
-    ManaRecoveryResult r = {0};
-    if (recovery(who, guild, well, r))
-        return r.rate;
-    int refillItem;
-    recoveryMode(&refillItem);
-    if (guild || well || (refillItem >= 0 && who->IsWieldingArtifact(TArtifact(refillItem))))
-        return who->GetMaxMana();
-    return who->GetMysticismBonus();
-}
-
-static int restored(const hero* who, int guild, bool well)
-{
-    int limit = who->GetMaxMana();
-    if (who->mana >= limit)
-        return who->mana;
-    int mana = who->mana + manaRate(who, guild, well);
-    return mana < limit ? mana : limit;
-}
-
-int manaWell(const hero* who)
-{
-    return restored(who, 0, true);
-}
-
-bool restoreMana(int& refillItem)
-{
-    if (recoveryMode(&refillItem) != RecoveryReplacement)
-        return false;
-    int guild[kNumHeroes] = {0};
-    int i;
-    for (i = 0; i < gpGame->townPool.size(); ++i) {
-        const town* site = gpGame->GetTown(i);
-        int rank = guildLevel(site);
-        if (site->occupyingHero >= 0)
-            guild[site->occupyingHero] = rank;
-        if (site->garrisonHero >= 0)
-            guild[site->garrisonHero] = rank;
-    }
-    for (i = 0; i < kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(THeroID(i));
-        if (who->id >= 0 && who->id < kNumHeroes)
-            who->mana = static_cast<short>(restored(who, guild[i], false));
-    }
-    return true;
-}
-
-static void formatAmount(std::string& line, const char* key, int amount)
-{
-    char value[16];
-    sprintf(value, "%d", amount);
-    std::string::size_type index = line.find(key);
-    if (index != std::string::npos)
-        line.replace(index, strlen(key), value);
+    return who ? min(int(SHRT_MAX), nightMana(*who, Rules::recovery(*who, ordinary))) : ordinary;
 }
 
 int manaHint(const hero* who, bool map)
 {
-    const bool linked = Rules::available(Rules::Recovery);
-    if (!who || (!linked && !handles(onManaRecovery)))
+    if (!who || !Rules::available(Rules::Recovery))
         return 0;
     int guild = 0;
     for (int i = 0; i < gpGame->townPool.size(); ++i) {
@@ -839,38 +677,17 @@ int manaHint(const hero* who, bool map)
             break;
         }
     }
-    if (linked) {
-        const int cap = who->GetMaxMana();
-        const int rate = manaRate(who, guild, false);
-        char hint[180];
-        const int gain = min(max(0, cap - who->mana), rate);
-        sprintf(hint, "%.*s   %d/%d spell points\nNext morning   +%d", 24, who->name, who->mana, cap, gain);
-        std::string text = map ? "" : std::string(gText) + "\n\n";
-        text += hint;
-        if (text.size() >= sizeof(gText))
-            return 0;
-        strcpy(gText, text.c_str());
-        // Keep the popup visible at full or overfull mana as well.
-        return max(1, rate);
-    }
-    ManaRecoveryResult r = {0};
-    if (!recovery(who, guild, false, r))
+    const int cap = who->GetMaxMana();
+    const int rate = guild ? cap : who->IsWieldingArtifact(eArtifactWizardsWell) ? nightMana(*who, cap) : who->GetMysticismBonus();
+    char hint[180];
+    const int gain = min(max(0, cap - who->mana), rate);
+    sprintf(hint, "%.*s   %d/%d spell points\nNext morning   +%d", 24, who->name, who->mana, cap, gain);
+    std::string text = map ? "" : std::string(gText) + "\n\n";
+    text += hint;
+    if (text.size() >= sizeof(gText))
         return 0;
-    std::string line = map ? r.mapHint : r.details;
-    formatAmount(line, "@currSp@", who->mana);
-    formatAmount(line, "@maxSp@", who->GetMaxMana());
-    formatAmount(line, "@regenSp@", r.rate);
-    std::string::size_type index = line.find("@hero@");
-    if (index != std::string::npos)
-        line.replace(index, 6, who->name);
-    // The original joins the two texts without a break.
-    if (!map)
-        line = std::string(gText) + line;
-    if (line.empty() || line.size() >= sizeof(gText)) {
-        report("mana hint does not fit");
-        return 0;
-    }
-    strcpy(gText, line.c_str());
-    return r.rate;
+    strcpy(gText, text.c_str());
+    // Keep the popup visible at full or overfull mana as well.
+    return max(1, rate);
 }
 }

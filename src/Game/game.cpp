@@ -13,6 +13,7 @@
 #include "era_officers.h"
 #include "era_commanders.h"
 #include "era_henchmen.h"
+#include "era_hooks.h"
 #include "era_career.h"
 #include "era_repairs.h"
 #include "era_town_menu.h"
@@ -6727,7 +6728,6 @@ void game::PerDay()
         }
     }
 
-    Era::prepareRecovery();
     Era::revealSites();
     calculate_production();
     for (i = 0; i < kNumPlayers; ++i) {
@@ -6742,27 +6742,18 @@ void game::PerDay()
     if (sMapHeader.m_victoryCondition.CheckForTotalResources())
         CheckEndGame(END_GAME_FORCE_NONE);
 
-    int refillItem;
-    if (Era::restoreMana(refillItem)) {
-        bGrailAsked = false;
-        return;
-    }
     // Refill up to the normal maximum without losing excess spell points.
     i32 iMaxMana;
     for (i = 0; i < kNumHeroes; ++i) {
         hero& currHero = heroPool[i];
         iMaxMana = currHero.GetMaxMana();
-        if (refillItem >= 0 && currHero.IsWieldingArtifact(TArtifact(refillItem))) {
-            if (iMaxMana > currHero.mana)
-                currHero.mana = iMaxMana;
-        } else {
-            i32 iTempMana = currHero.mana;
-            iTempMana += currHero.GetMysticismBonus();
-            if (iTempMana > iMaxMana)
-                iTempMana = iMaxMana;
-            if (iTempMana > currHero.mana)
-                currHero.mana = iTempMana;
-        }
+        i32 iTempMana = currHero.mana;
+        iTempMana += currHero.IsWieldingArtifact(eArtifactWizardsWell) ? Era::nightMana(currHero, iMaxMana)
+                                                                       : currHero.GetMysticismBonus();
+        if (iTempMana > iMaxMana)
+            iTempMana = iMaxMana;
+        if (iTempMana > currHero.mana)
+            currHero.mana = iTempMana;
     }
 
     for (i = 0; i < townPool.size(); ++i) {
@@ -6783,7 +6774,6 @@ void game::PerDay()
         }
     }
 
-    Era::finishRecovery();
     bGrailAsked = false;
 }
 

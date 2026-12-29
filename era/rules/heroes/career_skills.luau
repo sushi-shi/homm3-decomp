@@ -5,8 +5,9 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local A = require("./career_basics")
+local Careers = require("./careers")
 local specialty = require("./hero_armies").specialty
-local skill = C.skill
+local skill, item = C.skill, C.item
 
 local rankName = {[0] = "", "Basic", "Advanced", "Expert", "Master", "Grandmaster"}
 
@@ -130,6 +131,8 @@ local function necromancy(e: E.HeroCommand, r: E.HeroCommandResult)
     r.choices[6].label = "Cancel"
 end
 
+-- Percent a specialty adds to its skill per hero level.
+local specialtyRate = 3
 local manaPercent = {[0] = 0, 5, 6, 7, 8, 10}
 local manaSupply = {[0] = 0, 2, 5, 20}
 
@@ -155,7 +158,7 @@ local function rules(e: E.SkillRules, r: E.SkillRulesResult)
     local n = e.rank
     for id = 0, #r.skill - 1 do r.skill[id] = rankValue(id, n) end
     if n > 3 then r.grade = rankName[n] end
-    r.specialist = 3
+    r.specialist = specialtyRate
     r.aim = math.max(0, n - 2)
     r.unity = r.aim
     r.manaPercent = manaPercent[n]
@@ -191,65 +194,90 @@ local function rules(e: E.SkillRules, r: E.SkillRulesResult)
     r.learn = if n > 0 then math.min(5, n + 1) else 0
 end
 
+local function specialist(hero: W.Hero, id: number): boolean
+    return hero.specialty == specialty.secondary and hero.specialtySubject == id
+end
+
 -- The two Scholars share the better rank. Both specialties contribute,
 -- even when only one hero needs mana. A full pair still spends this day.
-local function meeting(e: E.ManaRecovery, r: E.ManaRecoveryResult)
-    if not e.human or e.last == e.day then return end
-    local amount = math.max(e.pair[0].scholar, e.pair[1].scholar)
-    if amount == 0 then return end
-    for i = 0, 1 do
-        local hero = e.pair[i]
-        if hero.specialist then amount += 1 + hero.level // 5 end
+local function meeting(e: E.HeroesMeet, _: E.HeroesMeetResult)
+    local hero, other = assert(e.hero), assert(e.other)
+    if hero.owner ~= other.owner or not assert(W.game.current).human then return end
+    local first, second = hero, other
+    if other.id < hero.id then first, second = other, hero end
+    local last = Careers.shared[second.id]
+    if last:get(first) == W.game.day then return end
+    local function strength(who: W.Hero): number
+        return rankValue(skill.scholar, who:rank(skill.scholar))
     end
-    r.mark = true
-    for i = 0, 1 do
-        local hero = e.pair[i]
-        r.shared[i] = math.clamp(amount, 0, math.max(0, hero.maximum - hero.mana))
+    local amount = math.max(strength(hero), strength(other))
+    if amount == 0 then return end
+    for _, who in ipairs({hero, other}) do
+        if specialist(who, skill.scholar) then amount += 1 + who.level // 5 end
+    end
+    last:set(first, W.game.day)
+    for _, who in ipairs({hero, other}) do
+        who.mana += math.clamp(amount, 0, math.max(0, math.min(32767, who.maxMana) - who.mana))
     end
 end
 
--- Ordinary regeneration happens before the guild refill. The supplement
--- comes afterwards, and the tooltip shows their combined daily effect.
-local function manaRecovery(e: E.ManaRecovery, r: E.ManaRecoveryResult)
-    if e.phase == "limit" then
-        -- Round the Intelligence specialty to a whole percent first.
-        local bonus = e.intelligence
-        if e.specialist then bonus += e.level * e.specialtyRate * bonus // 100 end
-        r.capacity = A.percent(e.knowledge * 10, 100 + bonus)
-        return
+-- Ordinary regeneration happens before the guild refill. A mystic counts
+-- on nothing else, not even a Wizard's Well.
+local function ordinaryMana(hero: W.Hero): number
+    local mana = if hero:skill(skill.mysticism) == 0 or specialist(hero, skill.mysticism) then 1 else 0
+    if hero:wears(item.charmOfMana) then mana += 1 end
+    if hero:wears(item.talismanOfMana) then mana += 2 end
+    if hero:wears(item.mysticOrbOfMana) then mana += 3 end
+    return mana
+end
+
+-- The supplement comes after the guild refill. It keeps the workshop's
+-- training even without an ammo cart.
+local function extraMana(hero: W.Hero): number
+    local rank, limit = hero:rank(skill.mysticism), hero.maxMana
+    local training = math.clamp(Careers.machine[3]:get(hero), 0, 3)
+    local mana = 1 + rankValue(skill.mysticism, rank) + A.percent(limit, manaPercent[rank]) + (manaSupply[training] or 0)
+    if hero:equipped(item.charmOfMana) > 0 then mana += 3 end
+    if hero:equipped(item.talismanOfMana) > 0 then mana += 4 end
+    if hero:equipped(item.mysticOrbOfMana) > 0 then mana += 5 end
+    if hero:equipped(item.wizardsWell) > 0 then mana += 200 + limit // 5 end
+    if specialist(hero, skill.mysticism) then mana += hero.level // 2 end
+    if rank > 0 then mana += 1 end
+    return mana
+end
+
+local function nightMana(e: E.HeroNumber, r: E.HeroNumberResult)
+    r.value = ordinaryMana(assert(e.hero))
+end
+
+local function maxMana(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero = assert(e.hero)
+    -- Round the Intelligence specialty to a whole percent first.
+    local bonus = rankValue(skill.intelligence, hero:rank(skill.intelligence))
+    if specialist(hero, skill.intelligence) then bonus += hero.level * specialtyRate * bonus // 100 end
+    r.value = A.percent(hero:primary(3) * 10, 100 + bonus)
+end
+
+local function dailyMana(hero: W.Hero): number
+    return A.amount(extraMana(hero) + ordinaryMana(hero), 1000000)
+end
+
+local function refill()
+    for _, hero in ipairs(W.game.heroes) do
+        if hero.owner then
+            hero.mana = math.max(hero.mana, math.min(32767, hero.maxMana, hero.mana + extraMana(hero)))
+        end
     end
-    if e.phase == "meeting" then
-        meeting(e, r)
-        return
-    end
-    if e.phase == "rate" or e.phase == "before" then return end
-    r.mode = "supplement"
-    if e.phase == "rules" then
-        -- The Wizard's Well contributes to the supplement after guilds.
-        r.refillItem = -1
-        return
-    end
-    local ordinary = if e.mysticism == 0 or e.specialist then 1 else 0
-    if e.charm then ordinary += 1 end
-    if e.talisman then ordinary += 2 end
-    if e.orb then ordinary += 3 end
-    if e.phase == "ordinary" then
-        r.mode = "replace"
-        r.rate = ordinary
-        return
-    end
-    local extra = 1 + e.flat + A.percent(e.maximum, e.percent) + e.supply
-    if e.charm then extra += 3 end
-    if e.talisman then extra += 4 end
-    if e.orb then extra += 5 end
-    if e.well then extra += 200 + e.maximum // 5 end
-    if e.specialist then extra += e.level // 2 end
-    if e.mysticism > 0 then extra += 1 end
-    if e.phase == "display" then
-        r.rate = A.amount(extra + ordinary, 1000000)
-    else
-        r.mana = math.max(e.mana, math.min(32767, e.maximum, e.mana + extra))
-    end
+end
+
+-- A day may start with extra mana. The first day prepares the heroes, so
+-- they rest after everything else. Later mornings begin with the rest.
+local function firstMorning(_: E.DayStarted, _r: E.DayStartedResult)
+    if W.game.day == 1 then refill() end
+end
+
+local function morning(_: E.DayStarted, _r: E.DayStartedResult)
+    if W.game.day > 1 then refill() end
 end
 
 local function terrain(e: E.TerrainCost, r: E.TerrainCostResult)
@@ -284,6 +312,7 @@ return table.freeze({
     rankName = rankName, curves = curves, rankValue = rankValue,
     machineSkills = machineSkills, warfareSkill = warfareSkill, careerSkill = careerSkill, lessonName = lessonName,
     pictures = pictures, relics = relics, machines = machines, necromancy = necromancy, rules = rules,
-    manaRecovery = manaRecovery, terrain = terrain, navigation = navigation,
+    meeting = meeting, maxMana = maxMana, nightMana = nightMana, dailyMana = dailyMana, firstMorning = firstMorning, morning = morning,
+    terrain = terrain, navigation = navigation,
     diplomacyScan = diplomacyScan, disposition = disposition,
 })
