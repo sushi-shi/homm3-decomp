@@ -652,7 +652,6 @@ void endTurn()
     snapshotStock(giCurPlayer);
     if (!end.before(1200))
         return;
-    travelShroud(giCurPlayer);
     if (!end.before(1100))
         return;
     turnClock(giCurPlayer,false);

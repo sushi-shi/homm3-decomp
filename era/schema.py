@@ -185,12 +185,7 @@ event("Window", dict(window=windowKind, action=windowAction, item=integer, steps
 # place to set `game.rules` where a value depends on the scenario. The map
 # and the saved fields are not there yet.
 event("Configuring", dict(loading=bool), dict())
-# With a title the player chooses who sees the whole map, "reveal" is marked at first.
-event("NewGame", dict(players=Array(seat, 8), names=Array(Text(24), 8), colors=Array(Text(32), 8)),
-      dict(bonuses=Array(bonus, 8), reveal=Array(bool, 8), title=Text(128), rows=Array(Text(80), 8)))
 
-event("Save", dict(key=Choice("endTurn S F5"), weekday=Range(1, 7), color=color),
-      dict(slot=Text(48), notice=Text(80)))
 
 # Action tracking covers both sides, using humanTraining for battles
 # with a human participant. Hero awards and daily drills use the owner.
@@ -459,8 +454,6 @@ event("HeroSheet", dict(view=heroView, id=Range(-1, 155), owner=Range(-1, 7), vi
 
 
 chance = Range(0, 99)
-event("StartingTown", dict(owner=Range(-1, 7), human=bool, faction=Range(0, 8)),
-      dict(removeForts=bool))
 
 
 event("TownUpgrade", dict(creature=creatureId, upgrade=creatureId, tier=integer,
@@ -729,6 +722,9 @@ event("DayStarted", dict(), dict())
 # A player's turn begins or ends. "first" marks the first turn of a day.
 event("TurnStarted", dict(player=Ref("Player"), first=bool), dict())
 event("TurnEnded", dict(player=Ref("Player")), dict())
+# The game saves by itself when a person ends the turn. A rule can give the
+# saved game another name than the one the game always uses.
+event("Autosaving", dict(player=Ref("Player")), dict(name=Text(48)))
 # A hero is about to take a step. The land ahead is already seen, the hero
 # still stands on the old square and has not paid for the step. It is not
 # taken if the hero is lost or taken elsewhere here.
@@ -1173,11 +1169,10 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero markedSpell "
                     "movementBar manaBar")
-screenAction = Choice("none consume notice save load edit trainer mode career panel order navigate "
+screenAction = Choice("none consume notice load edit trainer mode career panel order navigate "
                       "banner upgrade inspect surrender research prompt preference cast assign clear study")
 screenPanel = Choice("none difficulty portals enhancements townMenu peons achievements commander messages week")
 screenMove = Choice("none route selectHero dismissHero")
-screenSave = Choice("none S F5")
 screenMode = Choice("none melee ranged magic")
 screenOrder = Choice("none wait defend")
 inspection = record("Inspection", rank=mastery, guild=integer, town=integer, mana=integer,
@@ -1194,7 +1189,7 @@ event("ScreenCommand", dict(screen=screen, device=screenDevice, down=bool, key=s
       localSide=bool, people=bool, actor=creatureId, magicWeek=Range(0,46),
       stockChanges=Array(wrapping,7), enhancements=Range(-1,511), friendly=bool, upgrades=upgradeQuote, sight=inspection,
       followers=followers, spell=Range(-1,69), tactics=bool, cast=bool, unlimited=bool),
-      dict(action=screenAction, panel=screenPanel, move=screenMove, save=screenSave, mode=screenMode, order=screenOrder,
+      dict(action=screenAction, panel=screenPanel, move=screenMove, mode=screenMode, order=screenOrder,
            entry=editCommand, selection=Range(-1,9), selected=Array(bool,14), prompt=prompt,
            notice=Text(768), popup=bool, allowNative=bool, picture=Range(-1,40), item=integer,
            inspect=inspectionCost, pause=bool), actions=True)
@@ -2866,8 +2861,6 @@ event("ChallengePrize",dict(options=challenge,commander=bool,level=integer,exper
            artifact=Range(0,4),text=Text(200)))
 
 
-event("TravelShroud",dict(units=Array(creatureId,7),upgrades=Array(creatureId,197),width=integer),
-      dict(radius=Range(-1,255)))
 event("GroupOrder",dict(options=gemFlags,command=Choice("wait defend"),begin=bool,opposing=bool,
       human=bool,controlled=bool,phase=bool,waited=bool,siege=bool,versus=bool,unit=creatureId),
       dict(order=Choice("cancel skip issue"),question=Text(260)))
@@ -2880,7 +2873,6 @@ event("EnhancementStore",dict(stored=gemFlags,launcher=gemFlags,research=Range(-
       dict(options=Range(0,511),launcher=Range(0,511),defaults=Range(0,511),research=bool))
 
 
-event("CombatPortrait",dict(profession=integer,female=bool),dict(sprite=Text(15)))
 event("ManaVortex",dict(activate=bool,popup=bool,present=bool,human=bool,owned=bool,available=bool,
       name=Text(40),mana=integer,maximum=integer,choosing=bool),dict(action=Choice("normal block confirm"),
       mana=Range(0,32767),text=Text(232),recipient=Choice("visitor governor choose")))
@@ -2973,8 +2965,6 @@ event("TownCommand",dict(city=townContext,origin=townSource,building=integer,npc
      leader=adventurer,plan=workshopPlan,wallet=wallet,skillSheet=Text(16),input="Window"),
      dict(action=townResponse,view="WindowResult",payment=resourceDelta,
           upgrade=rankChange,resumeDemolition=bool,offer=commanderOffer,construction=townConstruction,gate=gateOffer),actions=True)
-event("StackWalk",dict(creature=creatureId,wide=bool,start=integer,goal=integer),
-       dict(cancel=bool))
 
 
 event("FestivalMix",dict(mode=Choice("new saved legacy"),sources=Array(Range(0,8),126)),dict(
@@ -2992,7 +2982,6 @@ event("ArtifactDetails",dict(options=gemFlags),dict(skills=bool,list=bool))
 # Price includes the enemy's surcharges, terrain and caster's discounts.
 event("TacticalSpell",dict(spell=Range(0,69),fire=Range(0,3),known=bool,valid=bool,
       mana=integer,price=integer),dict(berserk=bool))
-event("GuildRestoration",dict(faction=Range(0,8),generated=bool),dict(level=Range(0,5)))
 
 
 # Shared defaults precede generation and individual scenario Creature events.
@@ -3076,7 +3065,7 @@ def generate():
     for prefix, choice in (("Shortcut", controlKey), ("Replace", replacement), ("Hint", hintKind),
                            ("Input", screenDevice), ("Press", screenKey), ("Target", screenRole),
                            ("Request", screenAction), ("Open", screenPanel), ("Navigate", screenMove),
-                           ("WriteSave", screenSave), ("SwitchTo", screenMode), ("OrderAll", screenOrder),
+                           ("SwitchTo", screenMode), ("OrderAll", screenOrder),
                            ("Box", boxKind), ("Prompt", promptKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
                            ("WindowChange", windowOp), ("WindowClose", windowClose), ("Preview", previewKind), ("Visit", visitAction),
                            ("VisitReply", visitReply), ("VisitUnit", visitOperation), ("VisitJob", visitJob),

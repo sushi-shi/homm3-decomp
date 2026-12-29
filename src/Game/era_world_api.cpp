@@ -107,7 +107,10 @@ int owner(int color)
 
 bool watching()
 {
-    return !gbInNewGameSetup && unsigned(giCurPlayer) < kNumPlayers && gpGame->IsLocalHuman(giCurPlayer);
+    // While a new map is set up, whoever sits here answers for all.
+    if (gbInNewGameSetup)
+        return !network() && gpGame->GetLocalPlayer() != NULL;
+    return unsigned(giCurPlayer) < kNumPlayers && gpGame->IsLocalHuman(giCurPlayer);
 }
 
 bool validName(const char* name, unsigned longest)

@@ -83,7 +83,6 @@ struct Book {
         std::map<int, std::array<int,3>> skillRates;
         std::map<int, int> upgrades, fort;
         std::map<int, std::map<std::string,int>> traits;
-        std::array<int,7> endowment{};
     } data;
 
     bool selected(const char* feature) const { return enabled.count(feature) != 0; }

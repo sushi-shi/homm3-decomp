@@ -5,6 +5,7 @@
 #include "kb.h"
 #include "misc.h"
 #include "prefs.h"
+#include "remote.h"
 #include "slider.h"
 #include "soundmgr.h"
 #include "text.h"
@@ -238,6 +239,12 @@ int uiLog(Call& c)
         !gpCombatManager->mainWindow)
         return refuse(c, "no battle is shown");
     gpCombatManager->mainWindow->combat_message(c.text, true, false);
+    return Done;
+}
+
+int uiChat(Call& c)
+{
+    chatMan.QuietMsg(c.text);
     return Done;
 }
 

@@ -16,7 +16,6 @@ void recallEnhancements(bool loading=false);
 // A number in the file with these settings.
 int enhancementSetting(const char* name,int missing);
 bool keepEnhancementSetting(const char* name,int value);
-void travelShroud(int owner);
 bool portalTour(const type_point& point);
 bool orderAll(combatManager& battle,bool wait);
 void nextOrder(combatManager& battle);

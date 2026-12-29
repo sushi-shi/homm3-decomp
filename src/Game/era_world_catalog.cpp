@@ -81,6 +81,12 @@ int creatureName(TCreatureTypeTraits& self, Call& c) { return words(c, self.m_na
 int creaturePlural(TCreatureTypeTraits& self, Call& c) { return words(c, self.m_plural_name); }
 int creatureFaction(TCreatureTypeTraits& self, Call& c) { return number(c, self.townType); }
 int creatureTier(TCreatureTypeTraits& self, Call& c) { return number(c, self.level + 1); }
+int creatureUpgrade(TCreatureTypeTraits&, Call& c)
+{
+    const int next = gpGame->get_upgraded_creature_type(TCreatureType(c.id));
+    return number(c, unitAvailable(next) ? next : -1);
+}
+
 int creatureAttack(TCreatureTypeTraits& self, Call& c) { return number(c, self.attackSkill); }
 int creatureDefense(TCreatureTypeTraits& self, Call& c) { return number(c, self.defenseSkill); }
 int creatureRanged(TCreatureTypeTraits& self, Call& c) { return number(c, (self.attributes & creatureShootingArmy) != 0); }

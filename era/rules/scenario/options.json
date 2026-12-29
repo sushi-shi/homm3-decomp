@@ -8,7 +8,7 @@
     "messages": {
       "choosePlayers": "Who starts with the map revealed?"
     },
-    "events": {"NewGame": "scenario_basics.reveal"}
+    "events": {"MapPrepared": {"rule": "scenario_basics.reveal", "priority": 7400}}
   },
   "nomads": {
     "description": "A player who still has a hero can stay in the game indefinitely without a town.",
@@ -22,7 +22,7 @@
   },
   "unfortified_towns": {
     "description": "Begin the scenario without the usual starting forts. Required scenario buildings stay protected.",
-    "events": {"StartingTown": "scenario_basics.settlements"}
+    "events": {"MapPrepared": {"rule": "scenario_basics.settlements", "priority": 8900}}
   },
   "dwelling_limits": {
     "description": "Each Monday cap town populations at three weeks of growth, including fortifications and horde buildings.",

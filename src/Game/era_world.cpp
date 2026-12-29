@@ -987,41 +987,11 @@ bool loadState(TAbstractFile* in, bool allowModules)
     return true;
 }
 
-void setupTown(town& site)
-{
-    int owner = site.playerOwner;
-    StartingTown e = { owner, owner >= 0 && gpGame->player[owner].IsHuman(), site.townType };
-    StartingTownResult r = {0};
-    if (emit(e, r) && r.removeForts) {
-        // A scenario objective can depend on the exact starting defenses.
-        // Leave those towns and irreplaceable fortifications untouched.
-        const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
-        const LossConditionStruct& lose = gpGame->sMapHeader.m_lossCondition;
-        if ((win.Type == eVCCaptureTown || win.Type == eVCUpgradeTown ||
-             win.Type == eVCBuildHolyGrailStruct || win.Type == eVCTransportArtifact) &&
-            site.mapX == win.TownX && site.mapY == win.TownY && site.mapZ == win.TownZ)
-            return;
-        if (lose.Type == eLCLoseTown && site.mapX == lose.TownX &&
-            site.mapY == lose.TownY && site.mapZ == lose.TownZ)
-            return;
-        if (!site.HasBuilding(CASTLE_FORT_ID, true))
-            return;
-        for (int id = CASTLE_FORT_ID; id <= CASTLE_CASTLE_ID; ++id)
-            if (site.HasBuilding(id, true) && !site.is_legal_building(type_building_id(id)))
-                return;
-        site.demolish(CASTLE_CASTLE_ID);
-        site.demolish(CASTLE_CITADEL_ID);
-        site.demolish(CASTLE_FORT_ID);
-        gpGame->ConvertObject(gpGame->get_cell(site.get_location()));
-    }
-}
-
 // Rules that the original asks about every object, from the first square of
 // the map to the last, before WoGification replaces any of them.
 static void setupObjects(SiteStageNames stage)
 {
     const SiteScan scan(stage);
-    const bool towns = stage == SiteStageReplace && handles(onStartingTown);
     if (stage != SiteStageReplace && scan.empty())
         return;
     int interval[2] = {0};
@@ -1032,14 +1002,7 @@ static void setupObjects(SiteStageNames stage)
                 if (!cell->is_trigger)
                     continue;
                 type_point point(x, y, z);
-                // A visiting hero hides the town's type and pool index,
-                // but the entrance retains its place in the shared scan.
-                if (towns && (cell->type == TOWN || (cell->type == HERO && canUncover(cell) &&
-                        cell->get_map_object() == TOWN && cell->cell_is_trigger()))) {
-                    const unsigned id = cell->get_map_extraInfo();
-                    if (id < gpGame->townPool.size())
-                        setupTown(gpGame->townPool[id]);
-                } else if (stage == SiteStageReplace && (cell->type == RESOURCE || cell->type == CAMPFIRE))
+                if (stage == SiteStageReplace && (cell->type == RESOURCE || cell->type == CAMPFIRE))
                     seedMithril(cell, point, interval);
                 else
                     scan.visit(*cell,point);
@@ -1107,9 +1070,11 @@ static void beginMap()
     // OnAfterErmInited, before the scripts of the first day.
     recallEnhancements();
     startResearch();
-    // First Money and the Tyrant run on OnAfterErmInstructions. The
+    // First Money and the Tyrant run on OnAfterErmInstructions. Rules from
+    // 7300 up may ask who sees the map before the Tyrant is founded. The
     // replacements of script 78 run later, on the first day's timer.
-    newGame();
+    grantStart();
+    rules.before(7300);
     foundKingdom();
     // Option 882 also runs on OnAfterErmInstructions.
     const SiteScan supply(SiteStageStock);

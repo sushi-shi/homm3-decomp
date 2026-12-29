@@ -1,11 +1,11 @@
 #include "era_world_impl.h"
 #include "text.h"
+#include "cmbtmgr.h"
 #include "adventureobjecttype.h"
 #include "creaturetype.h"
 #include "era_cells.h"
 #include "era_sites.h"
 #include "era_changes.h"
-#include "era_options.h"
 #include "era_options.h"
 #include "era_store.h"
 #include "bridge.h"
@@ -34,6 +34,38 @@ int gameCurrent(Call& c) { return number(c, owner(giCurPlayer)); }
 int gameCampaign(Call& c) { return number(c, gbInCampaign != 0); }
 int gameSize(Call& c) { return number(c, MAP_WIDTH); }
 int gameLayers(Call& c) { return number(c, gpGame->GetNumMapLevels()); }
+// The town at the place that a condition of the map names.
+static int townAt(int x, int y, int z)
+{
+    for (unsigned i = 0; i < gpGame->townPool.size(); ++i) {
+        const town& site = gpGame->townPool[i];
+        if (x == site.mapX && y == site.mapY && z == site.mapZ)
+            return i;
+    }
+    return -1;
+}
+
+int gameGoalTown(Call& c)
+{
+    const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
+    const bool names = win.Type == eVCCaptureTown || win.Type == eVCUpgradeTown || win.Type == eVCBuildHolyGrailStruct ||
+        win.Type == eVCTransportArtifact;
+    return number(c, names ? townAt(win.TownX, win.TownY, win.TownZ) : -1);
+}
+
+int gameVitalTown(Call& c)
+{
+    const LossConditionStruct& lose = gpGame->sMapHeader.m_lossCondition;
+    return number(c, lose.Type == eLCLoseTown ? townAt(lose.TownX, lose.TownY, lose.TownZ) : -1);
+}
+
+int gameSave(Call& c)
+{
+    if (gpCombatManager && gpCombatManager->status == baseManager::STATUS_ACTIVE)
+        return refuse(c, "the game cannot be saved in a battle");
+    return watching() && saveGame(c.text) ? Done : refuse(c, "the game was not saved");
+}
+
 int gameRules(Call& c) { return number(c, 0); }
 int gameCampaignNumber(Call& c) { return number(c, currentCampaignId()); }
 int gameChapter(Call& c) { return number(c, gbInCampaign ? gpGame->sCampaign.get_scenario_id() + 1 : 0); }
@@ -234,6 +266,19 @@ int playerResource(playerData& self, Call& c)
 int playerAllied(playerData& self, Call& c)
 {
     return number(c, findPlayer(c.args[0]) && gpGame->OnSameTeam(colorOf(self), c.args[0]));
+}
+
+int playerName(playerData& self, Call& c) { return words(c, gpGame->GetPlayerName(colorOf(self))); }
+int playerColorName(playerData& self, Call& c) { return words(c, gColors[colorOf(self)]); }
+
+int playerShroud(playerData& self, Call& c)
+{
+    const type_point at = squarePoint(c.args[0]);
+    if (c.args[0] < 0 || c.args[1] < 0)
+        return fault(c, "a shroud needs a square and a radius");
+    gpGame->ResetVisibility(at.x, at.y, at.z, colorOf(self), min(c.args[1], int(MAP_WIDTH)));
+    gpGame->ResetAllPlayerVisibility();
+    return Done;
 }
 
 int playerPassage(playerData& self, Call& c)

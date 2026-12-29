@@ -161,6 +161,16 @@ void configuring(bool loading)
     emit(e, r);
 }
 
+std::string autosaving(int player)
+{
+    Autosaving e = { player };
+    AutosavingResult r = {{0}};
+    if (!handles(onAutosaving) || !emit(e, r))
+        return "";
+    std::string name = r.name;
+    return saveName(name) ? name : std::string();
+}
+
 bool visiting(const hero& who, const type_point& at, bool human)
 {
     if (!handles(onVisiting) || !inPlay(who))

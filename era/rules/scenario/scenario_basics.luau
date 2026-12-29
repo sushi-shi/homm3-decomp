@@ -30,19 +30,42 @@ local function campaign(_: E.Configuring, _r: E.ConfiguringResult)
     if hero then hero:portray(prefix .. "S.pcx", prefix .. "L.pcx") end
 end
 
-local function reveal(e: E.NewGame, r: E.NewGameResult)
-    r.title = T.open_map.choosePlayers()
-    for i = 0, #e.players - 1 do
-        local seat = e.players[i]
-        if seat.occupied then
-            r.reveal[i] = seat.human
-            r.rows[i] = e.colors[i] .. "  " .. e.names[i]
+-- The players at this computer choose who sees the whole map.
+local function reveal(_: E.MapPrepared, _r: E.MapPreparedResult)
+    local game = W.game
+    local seats: {W.Player}, rows: {string}, marked: {number} = {}, {}, {}
+    for color = 0, 7 do
+        local player = game:player(color)
+        if player and player.alive then
+            table.insert(seats, player)
+            table.insert(rows, player.colorName .. "  " .. player.name)
+            if player.human then table.insert(marked, #rows) end
+        end
+    end
+    local chosen = W.ui:check(T.open_map.choosePlayers(), rows, marked)
+    for _, row in ipairs(chosen or {}) do
+        for z = 0, game.layers - 1 do
+            local center = game:square(game.size // 2, game.size // 2, z)
+            if center then seats[row]:reveal(center, game.size) end
         end
     end
 end
 
-local function settlements(_: E.StartingTown, r: E.StartingTownResult)
-    r.removeForts = true
+-- Towns that decide the scenario keep their walls, and so does a town that
+-- could not build them again.
+local function settlements(_: E.MapPrepared, _r: E.MapPreparedResult)
+    local game = W.game
+    local walls = {C.building.castle, C.building.citadel, C.building.fort}
+    for _, town in ipairs(game.towns) do
+        if town == game.goalTown or town == game.vitalTown or not town:built(C.building.fort) then continue end
+        local lost = false
+        for _, wall in ipairs(walls) do
+            lost = lost or (town:built(wall) and not town:allowed(wall))
+        end
+        if not lost then
+            for _, wall in ipairs(walls) do town:demolish(wall) end
+        end
+    end
 end
 
 local function storage(e: E.CityCapacity, r: E.CityCapacityResult)

@@ -136,6 +136,11 @@ get("Game", "players", List(Ref("Player")), "The players still in the game, by c
 get("Game", "towns", List(Ref("Town")), "Every town, by number.")
 get("Game", "heroes", List(Ref("Hero")), "Every hero, also those in the pool, in prison and dead.")
 get("Game", "rules", Ref("Rules", always=True), "The switches and limits of the engine.")
+get("Game", "goalTown", Ref("Town"), "The town that the victory condition names, nothing if there is none or any will do.")
+get("Game", "vitalTown", Ref("Town"), "The town whose loss ends the scenario.")
+command("Game", "save", [("name", TEXT)],
+        "Save the game under a name of letters, digits, spaces, - and _. A campaign adds its own ending to the name. "
+        "Refused in a battle, when nobody is watching, or if the file cannot be written.")
 get("Game", "campaignFile", TEXT, "The file name of the campaign, nothing for a single scenario.")
 get("Game", "campaignNumber", INT, "0 to 19 for a campaign of the game, 20 for any other, -1 for a single scenario.")
 get("Game", "chapter", INT, "The scenario's number within the campaign from 1, 0 for a single scenario.")
@@ -213,6 +218,13 @@ switch("levelPortrait", "A click on the portrait in the level window opens the h
 switch("levelCtrl", "Ctrl with a click on a skill in the level window describes it.")
 switch("levelFirst", "The first level that is taken without a window still shows it.")
 # Economy and map
+limit("startingWood", 0, 1000000, 0, "What every player gets of it when a map begins.")
+limit("startingMercury", 0, 1000000, 0, "What every player gets of it when a map begins.")
+limit("startingOre", 0, 1000000, 0, "What every player gets of it when a map begins.")
+limit("startingSulfur", 0, 1000000, 0, "What every player gets of it when a map begins.")
+limit("startingCrystal", 0, 1000000, 0, "What every player gets of it when a map begins.")
+limit("startingGems", 0, 1000000, 0, "What every player gets of it when a map begins.")
+limit("startingGold", 0, 1000000, 0, "What every player gets of it when a map begins.")
 switch("mithril", "Mithril is a resource with a place in the windows.")
 limit("mithrilValue", 0, 1000000, 0, "Gold that one mithril is worth to the computer.")
 switch("transfers", "Players may send each other resources and troops.")
@@ -232,7 +244,11 @@ switch("rejoin", "Troops left on the map can come back to their side.")
 switch("centaurs", "Grand Elves and Centaur Captains unite into Sylvan Centaurs.")
 switch("cheats", "The game accepts cheat codes.", True)
 limit("dwellingGoal", 0, 80, 0, "In a campaign: a kind of dwelling from 1 that wins the scenario only if the player owns them all himself.")
+switch("keepIdleWalk", "A wide creature told to walk to where it stands keeps its turn.")
+switch("restoreGuilds", "On a random map a town that is built up again after its fall gets the mage guild of its faction back.")
 switch("lastingAuras", "Creatures lift and sap morale and luck during the whole battle, not once at its start.")
+command("Rules", "general", [("profession", INT), ("female", BOOL), ("sprite", TEXT)],
+        "Draw the heroes of a class with another .def file in battles. Refused without the file.")
 command("Rules", "aura", [("creature", INT), ("kind", TEXT), ("amount", INT)],
         "Let a kind of creature lift the `morale` or `luck` of its own side, or sap the `enemyMorale` or `enemyLuck`, "
         "by 0 to 5. Refused for a creature this game lacks.")
@@ -286,6 +302,10 @@ get("Player", "towns", List(Ref("Town")), "The towns of this player.")
 get("Player", "heroes", List(Ref("Hero")), "The heroes of this player on the map.")
 get("Player", "allHeroes", List(Ref("Hero")), "Every hero of this player by number, also those inside a town.")
 query("Player", "resource", [("id", INT)], INT, "The stock of one resource.")
+get("Player", "name", TEXT, "The name of the person, or what the game calls the computer.")
+get("Player", "colorName", TEXT, "The name of the color.")
+command("Player", "shroud", [("center", Ref("Square")), ("radius", INT)],
+        "Hide the land around a square from every other team.")
 query("Player", "allied", [("other", Ref("Player"))], BOOL, "On the same team.")
 query("Player", "passage", [("color", INT)], BOOL,
       "Whether the player visited the Keymaster's Tent of a color, the subtype of a border guard.")
@@ -495,6 +515,7 @@ get("Creature", "name", TEXT, "One of them.")
 get("Creature", "plural", TEXT, "Several of them.")
 get("Creature", "faction", INT, "0 Castle to 8 Conflux, -1 neutral.")
 get("Creature", "tier", INT, "1 to 7, more for the strongest creatures of the extensions.")
+get("Creature", "upgrade", Ref("Creature"), "What it can be trained into, nothing for the best of its line.")
 get("Creature", "attack", INT, "Attack skill.")
 get("Creature", "defense", INT, "Defense skill.")
 get("Creature", "ranged", BOOL, "Whether it shoots.")
@@ -554,6 +575,7 @@ command("UI", "popup", [("text", TEXT), ("pictures", List(INT))],
         "Show a text beside the mouse for as long as the right button is down.")
 command("UI", "sound", [("name", TEXT)], "Play a sound of the game or a mod, such as `CHAT.wav`.")
 command("UI", "log", [("text", TEXT)], "Add a line to the battle log. False outside of a battle.")
+command("UI", "chat", [("text", TEXT)], "Show a line where the chat of the adventure map appears.")
 command("UI", "refresh", [], "Draw the screen in front again after a rule changed what it shows.")
 command("UI", "window", [("width", INT), ("height", INT)],
         "Open a window of your own. Put items into it, then wait for clicks. "

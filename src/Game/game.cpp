@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_hooks.h"
 #include "era_bank_rewards.h"
 #include "era_dwelling_types.h"
 #include "era_ranks.h"
@@ -6326,8 +6327,8 @@ void game::saveForTurn(bool endTurnClick)
         return;
     if (gpAdvManager->advWindow)
         gpAdvManager->DrawRolloverText((*GameText)[GENERAL_TEXT_AUTOSAVING]);
-    if (!endTurnClick || !Era::saveGame(Era::Autosave))
-        SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
+    const std::string name = endTurnClick ? Era::autosaving(giCurPlayer) : std::string();
+    SaveGame(name.empty() ? (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME] : name.c_str(), true, false, true, false);
     if (gpAdvManager->advWindow)
         gpAdvManager->DrawRolloverText("");
 }

@@ -4,14 +4,19 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
-local controls = require("./enhancement_controls")
 
-local function darkness(e: E.TravelShroud, r: E.TravelShroudResult)
-    for i = 0, #e.units - 1 do
-        local unit = e.units[i]
-        if unit == C.creature.darknessDragon or (unit >= 0 and unit == e.upgrades[C.creature.darknessDragon]) then
-            r.radius = G.measure("power", 0, {high = math.clamp(e.width, 0, 255)})
-            return
+-- A Darkness Dragon, or what it was trained into, hides the way of its hero.
+local function darkness(e: E.TurnEnded, _: E.TurnEndedResult)
+    local game, player = W.game, e.player
+    local dragon = game:creature(C.creature.darknessDragon)
+    if not player or not dragon then return end
+    local elder = dragon.upgrade
+    for _, hero in ipairs(player.heroes) do
+        local square = game:square(hero.x, hero.y, hero.z)
+        local army = hero.army
+        if not square or not army then continue end
+        if army:count(dragon.id) > 0 or (elder and army:count(elder.id) > 0) then
+            player:shroud(square, G.measure("power", 0, {high = game.size}))
         end
     end
 end
@@ -117,16 +122,8 @@ local function guildCount(e: E.ScreenHint, r: E.ScreenHintResult)
     end
 end
 
-local function restoreGuild(e: E.GuildRestoration, r: E.GuildRestorationResult)
-    if e.generated then r.level = controls.guildLimit(e.faction) end
-end
-
-local function walk(e: E.StackWalk, r: E.StackWalkResult)
-    if e.wide and e.start == e.goal then r.cancel = true end
-end
-
 return table.freeze({
     darkness = darkness, repairs = repairs, alternatives = alternatives, confirmation = confirmation,
     auras = auras, assembly = assembly, tactics = tactics, combat = combat,
-    battles = battles, keymaster = keymaster, guildCount = guildCount, restoreGuild = restoreGuild, walk = walk,
+    battles = battles, keymaster = keymaster, guildCount = guildCount,
 })

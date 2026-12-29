@@ -73,7 +73,10 @@
       "saved": "Quicksaved.",
       "savedDay": "Saved for day {day:int}."
     },
-    "events": {"ScreenCommand": "player_controls.saveKey", "Save": "player_controls.slot"}
+    "events": {
+      "KeyPressed": {"rule": "player_controls.saveKey", "when": {"screen": "adventure"}},
+      "Autosaving": "player_controls.autosave"
+    }
   },
   "random_wallpaper": {
     "description": "Vary the menu, scenario and loading artwork and display the ERA logo where available. This uses a separate cosmetic random sequence.",

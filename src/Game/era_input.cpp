@@ -24,6 +24,7 @@
 #include "era_modes.h"
 #include "era_creatures.h"
 #include "era_hooks.h"
+#include "era_rules.h"
 #include "era_input.h"
 #include "era_hero_view.h"
 #include "era_actor.h"
@@ -335,11 +336,7 @@ static bool selectMapHero(const ScreenCommand& e, const type_point& pos, bool di
 
 bool cancelWalk(const army& stack,int goal)
 {
-    if (!handles(onStackWalk) || goal!=stack.gridIndex)
-        return false;
-    StackWalk e={stack.armyType,stack.Is(creatureDoubleWide),stack.gridIndex,goal};
-    StackWalkResult r={0};
-    return emit(e,r) && r.cancel;
+    return setting(World::SettingKeepIdleWalk) && stack.Is(creatureDoubleWide) && goal==stack.gridIndex;
 }
 
 // Use the same payer as ProcessNextAction. In hot seat the battle's
@@ -591,7 +588,6 @@ bool coherent(const ScreenCommand& e, const ScreenCommandResult& r, bool subject
     }
     return (r.action == RequestPanel) == (r.panel != OpenNone) &&
            (r.action == RequestNavigate) == (r.move != NavigateNone) &&
-           (r.action == RequestSave) == (r.save != WriteSaveNone) &&
            (r.action == RequestMode) == (r.mode != SwitchToNone) &&
            (r.action == RequestOrder) == (r.order != OrderAllNone) &&
            (r.action == RequestEdit || r.action == RequestTrainer) == (r.entry != EditClose) &&
@@ -774,12 +770,9 @@ bool request(const Listener& who, const ScreenCommand& e, const ScreenCommandRes
         if (r.move == NavigateSelectHero)
             return selectMapHero(e, *input.pointer, false);
         break;
-    case RequestSave:
     case RequestLoad:
         if (e.screen != AdventureScreen || !gpCurPlayer || !gpCurPlayer->IsLocalHuman())
             return false;
-        if (r.action == RequestSave)
-            return saveGame(r.save == WriteSaveS ? ShortcutS : ShortcutF5);
         if (input.quickLoad && !network()) {
             *input.quickLoad = true;
             return true;
@@ -882,7 +875,6 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
         return (e.screen == AdventureScreen && e.role == TargetMap && e.hero >= 0 && e.hero == e.mapHero) ||
                (e.screen == BattleScreen && e.role == TargetGeneral && unsigned(e.slot) < 2);
     case RequestNavigate: return e.screen == AdventureScreen && e.role == TargetMap && e.down;
-    case RequestSave:
     case RequestLoad: return e.screen == AdventureScreen;
     default: return false;
     }

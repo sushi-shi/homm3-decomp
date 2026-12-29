@@ -857,58 +857,16 @@ bool badMorale(int score)
 {
     return SRandom(1, setting(World::SettingBadMoraleRoll) ? setting(World::SettingBadMoraleRoll) : 12) <= -moraleLimit(score);
 }
-void newGame()
+void grantStart()
 {
-    if (!handles(onNewGame))
-        return;
-    NewGame event = {{{0}}};
-    NewGameResult result = {{{0}}};
-    int i, j;
-    for (i = 0; i < kNumPlayers; ++i) {
-        event.players[i].occupied = !gpGame->playerDead[i];
-        event.players[i].human = gpGame->player[i].IsHuman();
-        event.players[i].color = i;
-        strncpy(event.names[i], gpGame->GetPlayerName(i), sizeof(event.names[i]) - 1);
-        strncpy(event.colors[i], gColors[i], sizeof(event.colors[i]) - 1);
-    }
-    if (!emit(event, result))
-        return;
-
-    i32 balances[kNumPlayers][NUM_RESOURCES];
-    for (i = 0; i < kNumPlayers; ++i) {
-        const Bonus& b = result.bonuses[i];
-        const int grants[] = { b.wood, b.mercury, b.ore, b.sulfur, b.crystal, b.gems, b.gold };
-        for (j = 0; j < NUM_RESOURCES; ++j) {
-            i32 balance = gpGame->player[i].resources[j];
-            if (balance > INT_MAX - grants[j]) {
-                report("Rejected starting grants for balance overflow");
-                return;
-            }
-            balances[i][j] = balance + grants[j];
+    for (int i = 0; i < kNumPlayers; ++i)
+        for (int j = 0; j < NUM_RESOURCES; ++j) {
+            i32& stock = gpGame->player[i].resources[j];
+            const int grant = setting(World::Setting(World::SettingStartingWood + j));
+            // The player records exist for all eight colors.
+            if (stock <= INT_MAX - grant)
+                stock += grant;
         }
-    }
-    if (result.title[0]) {
-        Box box;
-        BoxResult marked;
-        beginBox(box, BoxCheck, result.title);
-        box.count = kNumPlayers;
-        for (i = 0; i < kNumPlayers; ++i) {
-            strcpy(box.rows[i], result.rows[i]);
-            box.marks[i] = result.reveal[i];
-        }
-        showBox(box, marked);
-        for (i = 0; i < kNumPlayers; ++i)
-            result.reveal[i] = marked.marks[i];
-    }
-    for (i = 0; i < kNumPlayers; ++i) {
-        // The player records exist for all eight colors, even on a two-player map.
-        for (j = 0; j < NUM_RESOURCES; ++j)
-            gpGame->player[i].resources[j] = balances[i][j];
-        if (event.players[i].occupied && result.reveal[i]) {
-            for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
-                gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, z, i, MAP_WIDTH, false);
-        }
-    }
 }
 
 bool allowedSaveSlot(const char* name)
@@ -932,14 +890,8 @@ bool allowedSaveSlot(const char* name)
              (!strnicmp(name, "com", 3) || !strnicmp(name, "lpt", 3)));
 }
 
-static bool localQuickSavings()
-{
-    return !network() && handles(onSave) && gpCurPlayer && gpCurPlayer->IsLocalHuman();
-}
-
-// Campaigns all share .CGM. Use their internal number, or the custom
-// campaign's filename without the installation path or translated title.
-static void campaignSlot(SaveResult& request)
+// Each campaign keeps its own files, since its scenarios share their days.
+static void campaignSlot(std::string& name)
 {
     const int id = currentCampaignId();
     char suffix[24];
@@ -960,41 +912,33 @@ static void campaignSlot(SaveResult& request)
         }
         sprintf(suffix, " Map %08X", value);
     }
-    request.slot[sizeof(request.slot) - strlen(suffix) - 1] = 0;
-    strcat(request.slot, suffix);
+    enum { Longest = 47 };
+    name = name.substr(0, Longest - strlen(suffix)) + suffix;
 }
 
-bool saveGame(SaveKey key)
+bool saveName(std::string& name)
 {
-    if (!localQuickSavings() || gbGameOver)
-        return false;
-    Save event = { key, gpGame->day, giCurPlayer };
-    SaveResult request = {{0}};
-    if (!emit(event, request) || !request.slot[0])
+    if (name.empty())
         return false;
     if (gbInCampaign)
-        campaignSlot(request);
-    if (!allowedSaveSlot(request.slot)) {
-        report("Rejected unsafe save slot");
+        campaignSlot(name);
+    if (allowedSaveSlot(name.c_str()))
+        return true;
+    report("Rejected unsafe save slot");
+    return false;
+}
+
+// Quick Savings:83 skips DemobilizeCurrHero, so a save in the middle of a
+// turn leaves the cursor, the route and the current hero alone. Keep the
+// hero on the saved map even if a different one is selected when it loads.
+bool saveGame(std::string name)
+{
+    if (network() || gbGameOver || !gpCurPlayer || !gpCurPlayer->IsLocalHuman() || !gpAdvManager || !saveName(name))
         return false;
-    }
-    // Quick Savings:83 skips DemobilizeCurrHero so S and F5 leave the
-    // cursor, route and current hero alone. Keep the hero on the saved
-    // map even if a different hero will be selected first when it loads.
-    const bool shortcut = key != Autosave;
-    bool saved;
-    {
-        type_cell_adjuster heroOnMap;
-        if (shortcut && gpAdvManager->bCurHeroMobile)
-            heroOnMap.place_mobile_hero();
-        saved = gpGame->SaveGame(request.slot, true, shortcut, true, false);
-    }
-    // Original bug (era - quick savings.erm, 83-86): even after the
-    // save failed the script announced success. A rejected replacement
-    // keeps the old file, so leave the failure message as the last word.
-    if (saved && request.notice[0])
-        chatMan.QuietMsg(request.notice);
-    return true;
+    type_cell_adjuster heroOnMap;
+    if (gpAdvManager->bCurHeroMobile)
+        heroOnMap.place_mobile_hero();
+    return gpGame->SaveGame(name.c_str(), true, true, true, false);
 }
 
 } // namespace Era

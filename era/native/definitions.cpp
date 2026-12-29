@@ -12,22 +12,6 @@ constexpr SettingRow settingRows[] = {
 };
 static_assert(std::size(settingRows) == World::SettingCount);
 
-void grant(const Book& b, const NewGame& e, NewGameResult& r)
-{
-    for (int i=0; i<8; ++i) {
-        if (!e.players[i].occupied) continue;
-        Bonus& wallet = r.bonuses[i];
-        const auto& amount = b.data.endowment;
-        wallet.wood += amount[0];
-        wallet.mercury += amount[1];
-        wallet.ore += amount[2];
-        wallet.sulfur += amount[3];
-        wallet.crystal += amount[4];
-        wallet.gems += amount[5];
-        wallet.gold += amount[6];
-    }
-}
-
 void construction(const Book& b, const Construction& e, ConstructionResult& r)
 {
     // The construction code consumes the first permit and queries the
@@ -150,9 +134,9 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
             } else if (group=="starting") {
                 const int id=s.id("Resource",key);
                 require(id<7,"starting grant needs a standard resource");
-                const int n=value.integer(1,1000000);
-                require(d.endowment[id]<=1000000-n,"starting grant overflow");
-                d.endowment[id]+=n;
+                int& sum=d.settings[settingRows[World::SettingStartingWood+id].name];
+                sum+=value.integer(1,1000000);
+                require(sum<=1000000,"starting grant overflow");
             } else if (group=="upgrades" || group=="fort") {
                 const int from=s.id("Creature",key), to=s.id("Creature",value.string());
                 require(from!=to,"a creature cannot train into itself");
@@ -200,7 +184,6 @@ void definitions(Book& b)
 {
     const auto& d=b.data;
     if (b.limit("buildings")) b.add("construction",construction);
-    if (std::any_of(d.endowment.begin(),d.endowment.end(),[](int n){return n>0;})) b.add("starting",grant);
     if (!d.skillRates.empty()) b.add("skill_rates",rates);
     if (!d.upgrades.empty() || !d.fort.empty()) b.add("upgrades",upgrade);
     if (!d.traits.empty()) b.add("traits",creatureTraits);

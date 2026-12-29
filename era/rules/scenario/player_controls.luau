@@ -23,26 +23,25 @@ local function mode(e: E.ScreenCommand, r: E.ScreenCommandResult)
     r.mode = modes[e.digit]
 end
 
-local function saveKey(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.screen ~= "adventure" or e.device ~= "keyboard" or not e.down or e.network
-        or e.alt or e.ctrl or e.shift or (e.key ~= "S" and e.key ~= "F5") then return end
-    r.action = "save"
-    r.save = if e.key == "S" then "S" else "F5"
+-- One file per player for a quick save, and one per day of the week for
+-- the S key and for the save at the end of the turn. The names do not
+-- follow the language, so the rotation survives a change of it.
+local function saveKey(e: E.KeyPressed, r: E.KeyPressedResult)
+    local player = e.player
+    if e.alt or e.ctrl or e.shift or not player or (e.key ~= C.key.s and e.key ~= C.key.f5) then return end
+    r.handled = true
+    local game, text = W.game, T.quick_savings
+    local prefix = "P" .. tostring(player.color + 1) .. " "
+    if e.key == C.key.f5 then
+        if game:save(prefix .. "Quick") then W.ui:chat(text.saved()) end
+    elseif game:save(prefix .. "Day " .. tostring(game.weekday)) then
+        W.ui:chat(text.savedDay({day = game.weekday}))
+    end
 end
 
-local playerNumber = {red = 1, blue = 2, tan = 3, green = 4, orange = 5, purple = 6, teal = 7, pink = 8}
-
-local function slot(e: E.Save, r: E.SaveResult)
-    -- Changing the notification language must leave the rotation intact.
-    local player = "P" .. tostring(playerNumber[e.color]) .. " "
-    if e.key == "F5" then
-        r.slot = player .. "Quick"
-        r.notice = T.quick_savings.saved()
-    else
-        local prefix = if e.key == "S" then "Day " else "End "
-        r.slot = player .. prefix .. tostring(e.weekday)
-        if e.key == "S" then r.notice = T.quick_savings.savedDay({day = e.weekday}) end
-    end
+local function autosave(e: E.Autosaving, r: E.AutosavingResult)
+    local player = e.player
+    if player then r.name = "P" .. tostring(player.color + 1) .. " End " .. tostring(W.game.weekday) end
 end
 
 -- Right-click texts of the bars in the hero list.
@@ -176,7 +175,7 @@ local function openMessages(e: E.ScreenCommand, r: E.ScreenCommandResult)
 end
 
 return table.freeze({
-    attackKeys = attackKeys, mode = mode, saveKey = saveKey, slot = slot,     movement = movement, mana = mana, reorder = reorder, readSign = readSign, recallSign = recallSign,
+    attackKeys = attackKeys, mode = mode, saveKey = saveKey, autosave = autosave,     movement = movement, mana = mana, reorder = reorder, readSign = readSign, recallSign = recallSign,
     renameHero = renameHero, renameTown = renameTown, heroNameHint = heroNameHint,
     townNameHint = townNameHint, preferences = preferences,
     messages = messages, options = options, openMessages = openMessages,

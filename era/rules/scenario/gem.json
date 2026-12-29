@@ -1,13 +1,13 @@
 {
   "mobile_darkness": {
     "description": "At turn end, a hero carrying Darkness Dragons hides nearby ground from rival teams in a two-tile radius. Their current sight still applies.",
-    "events": {"TravelShroud": "classic_adjustments.darkness"},
+    "events": {"TurnEnded": {"rule": "classic_adjustments.darkness", "priority": 1150}},
     "attributes": ["power"], "media": "wog",
     "bindings": [{"name": "radius", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]}]
   },
   "gem_fixes": {
     "description": "Combine or split artifacts in an exchange. Correct blocked jumps, revived troops, hero limits and ownership checks. Restore guild limits on random maps and count personal Griffin Towers at Griffin Cliff.",
-    "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "ownerCheck": true, "clearDefense": true, "shipCombat": true, "damageOverflow": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "commanderMelee": true, "foreignTown": true, "swapBounds": true, "skipTactics": true, "gemPlugin": true, "buildingHints": true, "freeDoor": true, "corruptBand": 4095, "smallestBand": 1}},
+    "definitions": {"rules": {"combinedArtifacts": true, "levelCapNotice": true, "ownerCheck": true, "clearDefense": true, "shipCombat": true, "damageOverflow": true, "combatSpeed": 9, "replaySpeed": 3, "multiplayerCheats": true, "commanderMelee": true, "foreignTown": true, "swapBounds": true, "skipTactics": true, "gemPlugin": true, "buildingHints": true, "freeDoor": true, "corruptBand": 4095, "smallestBand": 1, "keepIdleWalk": true, "restoreGuilds": true}},
     "messages": {
       "guilds": "Thieves' Guilds providing information  {count:int} / {maximum:int}",
       "visitedTent": "(Keymaster's Tent visited)",
@@ -20,9 +20,7 @@
       "ScreenControls": "classic_adjustments.confirmation",
       "ArtifactWork": "classic_adjustments.assembly",
       "Looking": "classic_adjustments.keymaster",
-      "ScreenHint": "classic_adjustments.guildCount",
-      "GuildRestoration": "classic_adjustments.restoreGuild",
-      "StackWalk": "classic_adjustments.walk"
+      "ScreenHint": "classic_adjustments.guildCount"
     },
     "attributes": ["cost", "limit"],
     "bindings": [
@@ -92,7 +90,7 @@
   },
   "hero_appearances": {
     "description": "Use battle sprites matched to the hero's class and sex when the extra artwork is installed.",
-    "events": {"CombatPortrait": "battle_commands.portraits"}, "media": "wog"
+    "events": {"Configuring": "battle_commands.portraits"}, "media": "wog"
   },
   "portal_routes": {
     "description": "Ctrl-right-click a monolith to focus an explored link. Entrances list exits, exits show where incoming routes start, and two-way monoliths show their other destinations.",

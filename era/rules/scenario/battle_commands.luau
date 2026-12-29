@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local controls = require("./enhancement_controls")
 
 local function spellBar(e: E.ScreenControls, r: E.ScreenControlsResult)
@@ -69,10 +70,10 @@ local female = {
     "CH09", "CH010b", "CH11", "CH012", "CH012b", "CH014", "CH015", "CH16b", "CH17b",
 }
 
-local function portraits(e: E.CombatPortrait, r: E.CombatPortraitResult)
-    local files = if e.female then female else male
-    local name = files[e.profession + 1]
-    if name then r.sprite = name .. ".def" end
+local function portraits(_: E.Configuring, _r: E.ConfiguringResult)
+    local rules = W.game.rules
+    for i, name in ipairs(male) do rules:general(i - 1, false, name .. ".def") end
+    for i, name in ipairs(female) do rules:general(i - 1, true, name .. ".def") end
 end
 
 return table.freeze({

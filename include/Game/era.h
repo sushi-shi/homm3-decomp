@@ -73,7 +73,6 @@ void animateView(iconWidget* sprite, int creature);
 // View Earth and View Air of today, one more than the skill, 0 without the spell.
 int worldSight(int player, bool air);
 void rememberSight(int player, bool air, int level);
-void setupTown(town& site);
 int upgradedMonster(int type, int ordinary, bool mapSetup);
 void endScenario();
 // A new map reads the profile. A saved map can supply its original choice of scripts instead.
@@ -81,7 +80,8 @@ int currentCampaignId();
 // Shows a hero with two other .pcx files until the scenario ends.
 bool portray(int id, const char* smallName, const char* largeName);
 bool beginScenario(bool loading, const std::string& savedChoice = std::string());
-void newGame();
+// What the features give every player when a map begins.
+void grantStart();
 void configureTraits(bool persistentRanks);
 void lateClasses();
 void describeArtifact(int id);
@@ -247,9 +247,10 @@ int townUpgrade(const town* site, int unit, int ordinary);
 bool necromancyDisabled(int id);
 void countSkills(int player);
 void recountSkills(hero& who);
-enum SaveKey { Autosave, ShortcutS, ShortcutF5 };
 bool allowedSaveSlot(const char* name);
-bool saveGame(SaveKey key);
+// The full name of a saved game, or false for one that is no file name.
+bool saveName(std::string& name);
+bool saveGame(std::string name);
 // People at several computers. Scripts do not run there. They do in a hot seat game.
 bool network();
 bool takeEndTurnClick();

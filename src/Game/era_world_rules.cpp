@@ -1,9 +1,11 @@
 #include "era_world_impl.h"
 #include "era_creatures.h"
+#include "resourcemanager.h"
 #include "era_repairs.h"
 #include "era_rules.h"
 #include "bridge.h"
 
+#include <string>
 #include <string.h>
 
 namespace Era {
@@ -21,6 +23,10 @@ const SettingRow s_rows[] = {
 
 int s_values[World::SettingCount];
 bool s_filled;
+
+// The .def files of the heroes in battles, by class and sex.
+enum { Professions = 18 };
+std::string s_generals[Professions][2];
 
 }
 
@@ -43,6 +49,13 @@ void plainRules()
         s_values[i] = s_rows[i].start;
     s_filled = true;
     clearAuras();
+    for (int k = 0; k < Professions; ++k)
+        s_generals[k][0] = s_generals[k][1] = "";
+}
+
+std::string generalSprite(int profession, bool female)
+{
+    return unsigned(profession) < Professions ? s_generals[profession][female] : std::string();
 }
 
 int* settingValues()
@@ -61,6 +74,16 @@ int assignSetting(Call& c, Setting which)
     if (c.args[0] < row.low || c.args[0] > row.high)
         return fault(c, "the value is out of its range");
     changeSetting(which, c.args[0]);
+    return Done;
+}
+
+int rulesGeneral(Call& c)
+{
+    if (unsigned(c.args[0]) >= Professions)
+        return fault(c, "unknown hero class");
+    if (!ResourceManager::PointToSpriteResource(c.text))
+        return refuse(c, "the picture is missing");
+    s_generals[c.args[0]][c.args[1] != 0] = c.text;
     return Done;
 }
 

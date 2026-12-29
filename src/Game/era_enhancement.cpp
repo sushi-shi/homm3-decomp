@@ -43,6 +43,7 @@
 #include "cmbtmgr.h"
 #include "combatwindow.h"
 #include "spelldefs.h"
+#include "era_rules.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -154,38 +155,6 @@ bool enhancementMenu()
     if (!kept)
         report("Could not save profile preferences");
     return true;
-}
-
-void travelShroud(int owner)
-{
-    if (!handles(onTravelShroud) || unsigned(owner)>=kNumPlayers)
-        return;
-    TravelShroud e={{0}};
-    e.width=MAP_WIDTH;
-    for (int unit=0;unit<kNumCreatureAndSiegeWeaponTypes;++unit)
-        e.upgrades[unit]=unitAvailable(unit) ?
-            gpGame->get_upgraded_creature_type(TCreatureType(unit)) : -1;
-    // A garrison hero is absent from the traveling heroes list.
-    bool changed=false;
-    const playerData& player=gpGame->player[owner];
-    for (int index=0;index<player.numHeroes;++index) {
-        int id=player.heroes[index];
-        if (unsigned(id)>=kNumHeroes)
-            continue;
-        const hero* h=gpGame->GetHero(THeroID(id));
-        if (h->playerOwner!=owner || unsigned(h->mapX)>=MAP_WIDTH ||
-            unsigned(h->mapY)>=MAP_HEIGHT || unsigned(h->mapZ)>=gpGame->GetNumMapLevels())
-            continue;
-        for (int i=0;i<7;++i)
-            e.units[i]=h->heroArmy.numTroops[i]>0 ? h->heroArmy.armies[i] : eCreatureNone;
-        TravelShroudResult r={-1};
-        if (emit(e,r) && r.radius>=0) {
-            gpGame->ResetVisibility(h->mapX,h->mapY,h->mapZ,owner,min(e.width,r.radius));
-            changed=true;
-        }
-    }
-    if (changed)
-        gpGame->ResetAllPlayerVisibility();
 }
 
 static bool portal(int object)
@@ -460,11 +429,8 @@ const char* mapTown(const town& city, const char* castle)
 
 CSprite* combatPortrait(const hero& h)
 {
-    if (!handles(onCombatPortrait))
-        return NULL;
-    CombatPortrait e={h.hero_class,h.get_sex()==eSexFemale};
-    CombatPortraitResult r={0};
-    return emit(e,r) && r.sprite[0] && havePicture("of the battle",r.sprite,true) ? ResourceManager::GetSprite(r.sprite) : NULL;
+    const std::string name = generalSprite(h.hero_class, h.get_sex() == eSexFemale);
+    return name.empty() ? NULL : ResourceManager::GetSprite(name.c_str());
 }
 
 int automaticVortexMana(const town& city,const hero& h)
