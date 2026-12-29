@@ -16,12 +16,12 @@
     "description": "Persistent army ranks, daily training and battle experience.",
     "shared": ["stack_experience", "battle_training", "basic_ranks", "elite_training", "banner_orders", "army_training"],
     "definitions": {
-      "rules": {"persistentRanks": true, "trainHero": true, "trainDaily": true},
+      "rules": {"persistentRanks": true, "trainHero": true},
       "creatures": {"centaur": {"shooter": true, "shots": 0}, "centaurCaptain": {"shots": 12}}
     },
     "events": {
       "TrainingRates": "troop_training.rates",
-      "TrainingBudget": "troop_training.budget",
+      "TurnStarted": {"rule": "troop_training.daily", "priority": 3300},
       "BattleExperience": "troop_training.award"
     }
   },
@@ -77,8 +77,11 @@
       "cancel": "Cancel"
     },
     "events": {
-      "BannerMenu": "army_banners.menu",
-      "BannerOrders": "army_banners.orders"
+      "Clicked": [
+        {"rule": "army_banners.orders", "when": {"screen": "hero", "item": "crest", "right": false, "ctrl": true, "shift": false, "alt": false}},
+        {"rule": "army_banners.orders", "when": {"screen": "adventure", "item": "portrait", "right": false, "ctrl": true, "shift": false, "alt": false}},
+        {"rule": "army_banners.takeOne", "when": {"screen": "hero", "item": "army", "right": true, "ctrl": true}}
+      ]
     },
     "media": "wog"
   },

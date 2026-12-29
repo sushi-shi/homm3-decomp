@@ -312,7 +312,6 @@ switch("temporaryRanks", "Guards of the map fight with a rank that grows by the 
 switch("basicRanks", "Ranks give their basic bonuses only.")
 switch("trainHero", "The troops of a person learn from the hero's experience in battle.")
 switch("trainActions", "The troops of a person learn from their own deeds in battle.")
-switch("trainDaily", "The troops of the computer learn every day.")
 switch("captureMachines", "The winner of a battle takes the war machines.")
 # The Cover of Darkness and its disguises
 switch("veil", "A town building of one faction covers the land in darkness.")
@@ -536,8 +535,6 @@ query("Hero", "summons", [("spell", INT)], List(INT),
       "What an elemental spell of this hero calls: the creature and how many.")
 query("Hero", "knows", [("spell", INT)], BOOL, "Has learned a spell. Spells an item lends do not count.")
 command("Hero", "forget", [("spell", INT)], "Strike a spell from the book. Refused if the hero does not know it.")
-command("Hero", "takeBanner", [("slot", INT)],
-        "Put the banner of the troops in a place from 1 back into the pack. Refused without one or without room.")
 command("Hero", "lend", [("spell", INT)],
         "Let the hero cast a spell until the battle is over. Only a handler of `HeroFights` can do that.")
 command("Hero", "teach", [("spell", INT)], "Write a spell into the book for good. Refused if the hero knows it.")

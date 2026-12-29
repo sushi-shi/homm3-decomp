@@ -8,6 +8,7 @@
 #include "town.h"
 #include "artifact.h"
 #include "creaturetype.h"
+#include "quickherowindow.h"
 #include "mapcell.h"
 #include "text.h"
 #include "kb.h"
@@ -356,6 +357,8 @@ int adventureRole(ScreenCommand& e, int id)
     case Map::SYSTEM_OPTIONS_ID: return TargetSystemOptions;
     case Map::NEXT_HERO_ID: return TargetNextHero;
     case Map::END_TURN_ID: return TargetEndTurn;
+    // The selected hero below the lists.
+    case TQuickHeroWindow::PORTRAIT_ID: return TargetPortrait;
     }
     if (id >= Map::HERO_MOVEMENT_0_ID && id <= Map::HERO_MOVEMENT_4_ID)
         return place(e, TargetMovementBar, id - Map::HERO_MOVEMENT_0_ID);
@@ -375,6 +378,7 @@ int heroRole(ScreenCommand& e, int id)
     typedef THeroScreenWindow Card;
     switch (id) {
     case Card::PORTRAIT_ID: return TargetPortrait;
+    case Card::OWNER_CREST_ID: return TargetCrest;
     case Card::HERO_NAME_ID: return TargetName;
     case Card::HERO_LEVEL_CLASS_ID: return TargetClassLabel;
     case Card::ARTIFACT_SLOT_17_ID: return TargetSpellbook;

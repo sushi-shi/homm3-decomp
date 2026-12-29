@@ -93,8 +93,6 @@ int talentRank(const army& stack);
 int slotRank(armyGroup& group, int slot);
 int bannerKind(const army& stack);
 void bareRank(army& stack);
-bool rankControl(hero* who, int slot, bool right);
-bool bannerOrders(hero* who, int action);
 // Return one equipped copy to its hero when the backpack has room.
 bool takeBanner(hero* who, int slot);
 // The player drops the artifact in the hand on a stack. True when the stack has taken it.

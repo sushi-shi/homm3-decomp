@@ -634,7 +634,7 @@ void startTurn(int player)
     pursueBands(player);
     if (!begin.before(3300))
         return;
-    passTraining(player);
+    repairHeroLists();
     if (!begin.before(3200))
         return;
     // OnEveryDay, from the script with the highest number down.

@@ -4,6 +4,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Preferences = require("./preferences")
+local Banners = require("../battle/army_banners")
 
 local entrance, exit, twoWay = C.object.oneWayEntrance, C.object.oneWayExit, C.object.twoWayMonolith
 
@@ -84,7 +85,7 @@ end
 -- Another rule of the game takes a single banner with the right Control key.
 local function banner(e: E.Clicked, r: E.ClickedResult)
     local hero = e.hero
-    if not hero or hero.owner ~= e.player or not W.ui:pressed(C.key.control) or not hero:takeBanner(e.slot + 1) then return end
+    if not hero or hero.owner ~= e.player or not W.ui:pressed(C.key.control) or not Banners.take(hero, e.slot + 1) then return end
     r.handled = true
     W.ui:sound("Button.wav")
     W.ui:refresh()

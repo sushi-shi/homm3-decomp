@@ -68,7 +68,6 @@ temporaryRanks	mechanic	battle	open	era_ranks.cpp:configureRanks
 basicRanks	mechanic	battle	open	era_ranks.cpp:configureRanks	
 trainHero	mechanic	battle	open	era_ranks.cpp:battleLessons	
 trainActions	mechanic	battle	open	era_ranks.cpp:battleLessons	
-trainDaily	mechanic	battle	open	era_ranks.cpp:rememberTraining,finishTraining	
 captureMachines	mechanic	battle	open	cmbtmgr.cpp:LootDeadHero era_machines.cpp:captureStock,collectMachines	
 veil	mechanic	adventure	open	era_sites.cpp:startSiege,endSiege,hiddenVisitor,hiddenByCover,disguiseHeroes era_visits.cpp:describeCover,commit,adventureHint events.cpp:do_event_hero game.cpp:GrowCoverOfDarkness philai.cpp:value_of_hero_event	
 veilMorale	mechanic	adventure	open	hero.cpp:GetMorale	

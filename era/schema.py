@@ -1064,7 +1064,7 @@ event("StackProfile", dict(creature=creatureId, level=integer, original=creature
                            originalLevel=integer, experience=wrapping),
       dict(steps=Array(amount,12), rank=Range(0,11), single=amount,
            share=Range(0,100)), query=True)
-trainingMode = Choice("set add rank shift offset grant hero drill settle share guard")
+trainingMode = Choice("set add rank shift offset grant hero settle share guard")
 # Settle carries a pending battle award for the survivors at the moment
 # combat ended. Share copies from a live leader, including unsigned XP.
 event("StackTraining", dict(mode=trainingMode,
@@ -1082,13 +1082,7 @@ event("BattleExperience", dict(creature=creatureId, level=integer, troops=stock,
                                rates=training, fight=Array(wrapping,197),
                                profile="StackProfileResult"),
       dict(experience=stock, rank=Range(0,11), notice=Text(80), promoted=bool, value=stock), query=True)
-event("BannerOrders", dict(action=Range(0, 10), equipped=Array(Range(-1, 8), 7),
-                           saved=Array(Range(-1, 8), 7)),
-      dict(options=Array(Range(-1, 8), 7), remember=bool), query=True)
-bannerCommand = Choice("pass message menu take")
-event("BannerMenu", dict(hero=Text(32), equipped=bool, slot=Range(-1,6), right=bool,
-                         ctrl=bool, shift=bool, alt=bool),
-      dict(action=bannerCommand, title=Text(200), options=Array(Text(100),12), selected=Range(0,11)), query=True)
+
 
 
 # Resolve names and flags once for the book, the scroll and the combat log.
@@ -1146,7 +1140,7 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "heroPortrait heroLocator townLocator portrait name classLabel artifact backpack spellbook "
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero "
-                    "movementBar manaBar building date guilds training hall fort income growth scenery")
+                    "movementBar manaBar building date guilds training hall fort income growth scenery crest")
 screenPanel = Choice("none achievements commander")
 screenAction = Choice("none consume notice edit trainer career panel "
                       "inspect research prompt preference study")
@@ -1933,11 +1927,7 @@ event("GuardTraining", dict(object=integer, subtype=integer, human=bool, options
                            owned=bool, townOwned=bool),
       dict(enabled=bool, neutral=bool), query=True)
 event("TrainingRates", dict(difficulty=Range(0,4)), dict(rates=training), query=True)
-# Only the player ending a turn has a training budget. Baselines
-# include unowned tavern candidates so hiring carries no prior gains.
-event("TrainingBudget", dict(player=Range(0,7), human=bool, rates=training, owned=Array(bool,156),
-                             baseline=Array(wrapping,156), current=Array(wrapping,156)),
-      dict(army=Array(stock,156), garrison=stock), query=True)
+
 
 
 # One step of the WoG cheat menu or of TrainerX. The game shows the menu, asks
@@ -2558,7 +2548,6 @@ def generate():
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
                            ("Aim", spellAim), ("BookLine", bookLine), ("PreviewLine", previewLine), ("GuildView", guildView),
                            ("ArmyRole", armyRole), ("Train", trainingMode),
-                           ("BannerCommand", bannerCommand),
                            ("BattleCredit", battleCredit),
                            ("TalentTest", talentTest), ("TalentStep", talentStep),
                            ("TalentScope", talentScope), ("TalentBlock", talentBlock), ("PrepareStage", prepareStage),

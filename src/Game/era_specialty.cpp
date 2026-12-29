@@ -178,8 +178,6 @@ static void clearHistory(int id)
     }
     for (i = 0; i < 8; ++i)
         store(CaveGoods, id*8+i, 0);
-    for (i = 0; i < 7; ++i)
-        store(BannerOrdersSaved, id*7+i, 0);
     resetMachineHistory(id);
     liftFates(gpGame->GetHero(THeroID(id)));
     resetCommander(id);

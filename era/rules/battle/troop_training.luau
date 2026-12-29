@@ -4,32 +4,23 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("../api/numbers")
+local W = require("../api/world")
+local State = require("../api/state")
+local Rates = require("./drill_rates")
+local game = W.game
 local c = C.creature
 local trainingBanner = 5
 
--- Difficulty zero is the normal preset. One row below it disables
--- computer drills while leaving human battles unchanged.
-local function preset(difficulty: number): (number, number, number)
-    if difficulty < 0 then return 0, 0, 0 end
-    if difficulty == 0 then return 100, 10, 50 end
-    return (difficulty + 1) * 100, difficulty * 25, difficulty * 100
-end
+-- The experience of a stack, how many Warlord's Banners it carries and the
+-- order of those banners from 1, 0 without one. An upgrade costs a quarter
+-- of the experience.
+local experience = State.troop("ranks.experience", "average", {upgrade = 75})
+local banners = State.troop("ranks.banners", "total", {limit = 4})
+local banner = State.troop("ranks.banner", "first")
 
-local function rates(e: E.TrainingRates, r: E.TrainingRatesResult)
-    r.rates.army, r.rates.garrison, r.rates.base = preset(e.difficulty)
-    r.rates.human = 100
-end
-
-local function budget(e: E.TrainingBudget, r: E.TrainingBudgetResult)
-    local total = 0
-    for id = 0, #e.owned - 1 do
-        if not e.owned[id] then continue end
-        local delta = e.current[id] - e.baseline[id] + e.rates.base
-        local gain = math.max(0, delta * e.rates.army // 100)
-        r.army[id] = math.min(N.maximum, gain)
-        total += gain
-    end
-    r.garrison = math.min(N.maximum, total * e.rates.garrison // 100)
+local function rates(_: E.TrainingRates, r: E.TrainingRatesResult)
+    local now = Rates.current()
+    r.rates.army, r.rates.garrison, r.rates.base, r.rates.human = now.army, now.garrison, now.base, now.human
 end
 
 -- Some imported stacks have the high bit set in their unsigned XP word.
@@ -59,25 +50,80 @@ local steps = table.freeze({0, 1000, 2000, 3200, 4600, 6200, 8000, 10000, 12200,
 local reserve = table.freeze({12250, 21000, 26250, 28000, 26250, 21000, 12250, 14700})
 local portion = table.freeze({50, 45, 40, 35, 30, 25, 20, 20})
 
-local function profile(e: E.StackProfile, r: E.StackProfileResult)
-    -- A Metamorph keeps its original thresholds in every form. The extra
-    -- reserve at rank ten absorbs recruits without granting new abilities.
-    local current = if advanced(e.creature) then 8 else tierOf(e.level)
-    local tier = if e.original >= 0 and e.originalLevel >= 0 then tierOf(e.originalLevel) else current
+-- What a creature needs and can gain: the limit for rank ten, the most it
+-- can hold, the most from one lesson and its percentage of a lesson. `level`
+-- counts from zero. A Metamorph keeps its original limits in every form. The
+-- extra reserve at rank ten absorbs recruits without granting new abilities.
+type Schedule = {read limit: number, read most: number, read single: number, read share: number}
+
+local function schedule(creature: number, level: number, originalLevel: number?): Schedule
+    local current = if advanced(creature) then 8 else tierOf(level)
+    local tier = if originalLevel then tierOf(originalLevel) else current
     local limit = if tier == 8 then 147000 else tier * steps[11]
-    for i, threshold in ipairs(steps) do
-        r.steps[i - 1] = threshold * limit // steps[11]
-    end
-    r.steps[11] = limit + reserve[tier]
-    r.rank = position(r, points(e.experience))
-    r.single = limit * portion[tier] // 100
-    if e.creature == c.skeleton or e.creature == c.skeletonWarrior then
-        r.share = 50
+    local share = 100
+    if creature == c.skeleton or creature == c.skeletonWarrior then
+        share = 50
     elseif current >= 7 and G.enabled("elite_training") then
-        r.share = G.measure("reward", 100, {of = "elite_training", rank = current, high = 100})
-    else
-        r.share = 100
+        share = G.measure("reward", 100, {of = "elite_training", rank = current, high = 100})
     end
+    return {limit = limit, most = limit + reserve[tier], single = limit * portion[tier] // 100, share = share}
+end
+
+local function profile(e: E.StackProfile, r: E.StackProfileResult)
+    local plan = schedule(e.creature, e.level, if e.original >= 0 and e.originalLevel >= 0 then e.originalLevel else nil)
+    for i, threshold in ipairs(steps) do
+        r.steps[i - 1] = threshold * plan.limit // steps[11]
+    end
+    r.steps[11] = plan.most
+    r.rank = position(r, points(e.experience))
+    r.single = plan.single
+    r.share = plan.share
+end
+
+-- Every stack of an army takes part in the drill. The banner of training
+-- adds a half after the limit of one lesson.
+local function drill(army: W.Army, amount: number)
+    for _, troop in ipairs(army.troops) do
+        local creature = game:creature(troop.creature)
+        if not creature then continue end
+        local plan = schedule(creature.id, creature.tier - 1)
+        local gain = math.min(plan.single, (math.modf(amount * plan.share / 100)))
+        if banner:get(troop) == trainingBanner + 1 then gain += math.modf(gain / 2) end
+        experience:set(troop, math.clamp(experience:get(troop) + gain, 0, plan.most))
+    end
+end
+
+-- The troops of a computer player learn when the next player begins, so
+-- that whatever their heroes learned on the way counts too. The saved game
+-- knows whose turn it was. DaylyAIExperience of WoG, crexpo.cpp 4543.
+local trained = State.game("ranks.trainedPlayer")
+local before = State.hero("ranks.heroExperience")
+
+local function finishTurn(player: W.Player)
+    local rate, total = Rates.current(), 0
+    for _, hero in ipairs(player.allHeroes) do
+        local gain = math.max(0, (hero.experience - before:get(hero) + rate.base) * rate.army // 100)
+        if gain > 0 then drill(hero.army, math.min(N.maximum, gain)) end
+        total += gain
+    end
+    local lesson = math.min(N.maximum, total * rate.garrison // 100)
+    if lesson <= 0 then return end
+    for _, town in ipairs(player.towns) do
+        if not town.garrison and town.army then drill(town.army, lesson) end
+    end
+end
+
+local function daily(e: E.TurnStarted, _: E.TurnStartedResult)
+    local player = e.player
+    if not player then return end
+    local last = if trained:get() > 0 then game:player(trained:get() - 1) else nil
+    if last and not last.human then finishTurn(last) end
+    -- Heroes in the taverns count as well. One who is hired during the turn
+    -- brings no old experience into the lesson.
+    if not player.human then
+        for _, hero in ipairs(game.heroes) do before:set(hero, hero.experience) end
+    end
+    trained:set(player.color + 1)
 end
 
 local function train(e: E.StackTraining, r: E.StackTrainingResult)
@@ -120,10 +166,10 @@ local function train(e: E.StackTraining, r: E.StackTrainingResult)
         end
         if amount <= 0 then return end
         xp += amount
-    elseif e.mode == "hero" or e.mode == "drill" then
-        -- Drill budgets already include their rate. The banner boosts
-        -- the award after the per-battle limit has been applied.
-        local rate = if e.mode == "drill" then 100 elseif e.human then e.rates.human else e.rates.army
+    elseif e.mode == "hero" then
+        -- The banner boosts the award after the per-battle limit has been
+        -- applied.
+        local rate = if e.human then e.rates.human else e.rates.army
         local scaled = math.modf(amount * rate * p.share / 10000)
         local gain = math.min(p.single, scaled)
         xp += gain
@@ -168,9 +214,11 @@ local function settlement(e: E.BattleReward, r: E.BattleRewardResult)
 end
 
 return table.freeze({
-        preset = preset,
+    experience = experience,
+    banners = banners,
+    banner = banner,
     rates = rates,
-    budget = budget,
+    daily = daily,
     points = points,
     tierOf = tierOf,
     profile = profile,

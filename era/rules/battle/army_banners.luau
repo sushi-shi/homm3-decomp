@@ -5,51 +5,73 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("../api/numbers")
 local W = require("../api/world")
+local State = require("../api/state")
+local Training = require("./troop_training")
+type Saved = State.Saved<W.Hero>
 
-local save, recall = 9, 10
+local ui = W.ui
+local banners, order = Training.banners, Training.banner
+local save, recall, cancel = 10, 11, 12
 
-local function menu(e: E.BannerMenu, r: E.BannerMenuResult)
-    if not e.ctrl then return end
-    if e.slot >= 0 then
-        if e.right then r.action = "take" end
-        return
+-- The order that the banner in each place had when the player saved them.
+local saved: {Saved} = {}
+for slot = 1, 7 do saved[slot] = State.hero("banner_orders.saved." .. tostring(slot)) end
+
+-- One banner goes back to its hero. The last one takes its order along.
+local function take(hero: W.Hero, slot: number): boolean
+    for _, troop in ipairs(hero.army.troops) do
+        local count = banners:get(troop)
+        if troop.slot ~= slot or count < 1 then continue end
+        if not hero:stow(C.item.warlordsBanner) then return false end
+        banners:set(troop, count - 1)
+        if count == 1 then order:set(troop, 0) end
+        return true
     end
-    -- Portrait clicks require Ctrl alone. A stack accepts other modifiers.
-    if e.shift or e.alt then return end
-    local text = T.banner_orders
-    if not e.equipped then
-        r.action = "message"
-        r.title = text.unequipped({hero = e.hero})
-        return
-    end
-    r.action = "menu"
-    r.title = text.choose({hero = e.hero})
-    r.selected = 11
-    r.options[0] = text.health()
-    r.options[1] = text.attack()
-    r.options[2] = text.defense()
-    r.options[3] = text.damage()
-    r.options[4] = text.speed()
-    r.options[5] = text.training()
-    r.options[6] = text.piercing()
-    r.options[7] = text.guard()
-    r.options[8] = text.response()
-    r.options[save] = text.save()
-    r.options[recall] = text.recall()
-    r.options[11] = text.cancel()
+    return false
 end
 
-local function orders(e: E.BannerOrders, r: E.BannerOrdersResult)
-    r.remember = e.action == save
-    for i = 0, #e.equipped - 1 do
-        r.options[i] = e.equipped[i]
-        if e.equipped[i] < 0 or r.remember then continue end
-        if e.action == recall then
-            if e.saved[i] >= 0 and e.saved[i] < save then r.options[i] = e.saved[i] end
-        else
-            r.options[i] = e.action
+-- Ctrl with a click on the hero gives one order to all banners. A stack
+-- without a banner has no order, and saving forgets its place.
+local function orders(e: E.Clicked, r: E.ClickedResult)
+    local hero = e.hero
+    if not hero or not e.player or hero.owner ~= e.player then return end
+    r.handled = true
+    local text, bearers = T.banner_orders, {} :: {W.Troop}
+    for _, troop in ipairs(hero.army.troops) do
+        if banners:on(troop) then table.insert(bearers, troop) end
+    end
+    if #bearers == 0 then
+        ui:message(text.unequipped({hero = hero.name}), {C.picture.artifact, C.item.warlordsBanner})
+        return
+    end
+    local row = ui:radio(text.choose({hero = hero.name}), {
+        text.health(), text.attack(), text.defense(), text.damage(), text.speed(), text.training(),
+        text.piercing(), text.guard(), text.response(), text.save(), text.recall(), text.cancel(),
+    }, cancel)
+    if not row or row == cancel then return end
+    if row == save then
+        for _, field in ipairs(saved) do field:set(hero, 0) end
+    end
+    for _, troop in ipairs(bearers) do
+        local kept = saved[troop.slot]
+        if row == save then
+            kept:set(hero, order:get(troop))
+        elseif row ~= recall then
+            order:set(troop, row)
+        elseif kept:on(hero) then
+            order:set(troop, kept:get(hero))
         end
     end
+    ui:refresh()
+end
+
+-- Ctrl with a right click on a stack takes one of its banners off.
+local function takeOne(e: E.Clicked, r: E.ClickedResult)
+    local hero = e.hero
+    if not hero or hero.owner ~= e.player or not take(hero, e.slot + 1) then return end
+    r.handled = true
+    ui:sound("Button.wav")
+    ui:refresh()
 end
 
 -- Draw only from the surviving stacks that came with the army.
@@ -83,4 +105,4 @@ local function fortune(e: E.RoundStarted, _: E.RoundStartedResult)
     end
 end
 
-return table.freeze({menu = menu, orders = orders, fortune = fortune})
+return table.freeze({take = take, orders = orders, takeOne = takeOne, fortune = fortune})

@@ -3316,9 +3316,6 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                 break;
 
             case OWNER_CREST_ID:
-                if (!m_tavernPreview && !rightMouse &&
-                    Era::rankControl(gpHVHero, -1, false))
-                    break;
                 if (!m_tavernPreview && !rightMouse && holding_artifact.type==eArtifactWarlordsBanner &&
                     !(msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) && Era::handBanner(gpHVHero)) {
                     holding_artifact.type = eArtifactNone;
@@ -3434,12 +3431,6 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                                                    mouseManager::DEFAULT_SET);
                     }
                     giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
-                    SetupHeroView();
-                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
-                    break;
-                }
-                if (holding_artifact.type == eArtifactNone &&
-                        Era::rankControl(gpHVHero, slot, rightMouse)) {
                     SetupHeroView();
                     DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                     break;

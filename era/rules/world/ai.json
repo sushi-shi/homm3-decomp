@@ -175,7 +175,6 @@
   },
   "army_training": {
     "events": {
-      "TrainingRates": {"rule": "opponent_settings.rates", "priority": -100},
       "MapRead": {"rule": "opponent_settings.start", "priority": 9500}
     },
     "media": "wog",

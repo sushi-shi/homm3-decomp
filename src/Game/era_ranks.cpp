@@ -127,11 +127,6 @@ static LessonSource battleLessons(bool human)
     return setting(World::SettingTrainActions) ? ActionLessons : setting(World::SettingTrainHero) ? HeroLessons : NoLessons;
 }
 
-static bool dailyLessons(int owner)
-{
-    return g_enabled && unsigned(owner) < kNumPlayers && !gpGame->IsHuman(owner) && setting(World::SettingTrainDaily);
-}
-
 static TSpreadsheetResource* g_sheet;
 void configureRanks(bool playing)
 {
@@ -589,79 +584,6 @@ int settleExperience(hero* who)
     return commanderLevels(who);
 }
 
-// Include tavern candidates in the baseline so a mid-turn hire cannot
-// bring old experience into the current training budget.
-void rememberTraining(int owner)
-{
-    if (!dailyLessons(owner))
-        return;
-    for (int i = 0; i < kNumHeroes; ++i)
-        store(TrainingBaseline, i, gpGame->GetHero(THeroID(i))->experience);
-}
-
-// Only occupied slots can earn the computer's daily award.
-static void drill(armyGroup& group, int value)
-{
-    const int first = firstSlot(group);
-    for (int i = 0; first >= 0 && i < 7; ++i) {
-        const int key = slotKey(group, i);
-        if (key < 0) {
-            Troops::leave(group, i);
-            continue;
-        }
-        Formation f = formation(key, group.armies[i], group.numTroops[i]);
-        if (train(f, TrainDrill, value))
-            save(key, f);
-    }
-}
-
-// Resolve the awarded budgets against the same heroes and unoccupied
-// town garrisons that still belong to the outgoing player.
-void finishTraining(int owner)
-{
-    if (!dailyLessons(owner))
-        return;
-    TrainingBudget e = {owner, gpGame->IsHuman(owner) != 0};
-    trainingRates(e.rates);
-    int i;
-    for (i=0; i<kNumHeroes; ++i) {
-        const hero* who = gpGame->GetHero(THeroID(i));
-        e.owned[i] = who->playerOwner==owner;
-        e.baseline[i] = read(TrainingBaseline, i);
-        e.current[i] = who->experience;
-    }
-    TrainingBudgetResult accepted = {{0}};
-    Listener listener;
-    for (bool more=firstListener(onTrainingBudget,listener); more; more=nextListener(listener)) {
-        TrainingBudgetResult r = accepted;
-        if (!emitOne(listener, e, r))
-            continue;
-        for (i=0; i<kNumHeroes; ++i)
-            if (!e.owned[i] && r.army[i])
-                break;
-        if (i==kNumHeroes)
-            accepted = r;
-        else
-            rejectRequest(listener, "army training belongs to another player");
-    }
-    for (i=0; i<kNumHeroes; ++i) {
-        if (!e.owned[i])
-            continue;
-        hero* who = gpGame->GetHero(THeroID(i));
-        if (who->playerOwner!=owner || who->experience!=e.current[i])
-            continue;
-        store(TrainingBaseline, i, e.current[i]);
-        if (accepted.army[i])
-            drill(who->heroArmy, accepted.army[i]);
-    }
-    if (accepted.garrison)
-        for (i=0; i<gpGame->townPool.size(); ++i) {
-            town& city = gpGame->townPool[i];
-            if (city.playerOwner==owner && city.garrisonHero<0)
-                drill(city.defenders(), accepted.garrison);
-        }
-}
-
 // FixAllDblHeroes (crexpo.cpp 4300, 0x7258DF) runs before the experience
 // options are checked. The records of mobile heroes, taverns and town
 // occupants can disagree after a change of owner.
@@ -772,19 +694,6 @@ void repairHeroLists()
         tile.is_trigger = true;
         city.occupyingHero = eHeroNone;
     }
-}
-
-// DaylyAIExperience (crexpo.cpp 4543): the troops of a computer player gain when the
-// next player begins. What their heroes learn with the movement that is left at the end
-// of the turn counts too. A saved game holds whose turn it was (CrExpoSet::Save).
-void passTraining(int player)
-{
-    repairHeroLists();
-    const int last = read(TrainedPlayer, 0) - 1;
-    if (last >= 0)
-        finishTraining(last);
-    rememberTraining(player);
-    store(TrainedPlayer, 0, player + 1);
 }
 
 static std::string bannerMark(int banners, const font& letters)
@@ -1788,83 +1697,6 @@ bool dropOnStack(hero* who, int slot, int artifact)
     f.standard = 1;
     f.banners = 1;
     save(key, f);
-    return true;
-}
-
-bool bannerOrders(hero* who, int action)
-{
-    if (!g_enabled || !who || !handles(onBannerOrders) || action < 0 || action > 10)
-        return false;
-    int base = firstSlot(who->heroArmy);
-    if (base < 0)
-        return false;
-    BannerOrders e = { action };
-    BannerOrdersResult r = {{0}};
-    int i, count = 0;
-    TroopSlot slots[7];
-    if (!snapshotArmy(slots, *who))
-        return false;
-    for (i = 0; i < 7; ++i) {
-        e.equipped[i] = slots[i].banner;
-        r.options[i] = -1;
-        if (e.equipped[i] >= 0)
-            ++count;
-        // Zero in the save denotes an unconfigured slot. Health is the
-        // first valid order and must round-trip separately from absence.
-        const int saved = read(BannerOrdersSaved, who->id*7+i);
-        e.saved[i] = saved >= 1 && saved <= 9 ? saved - 1 : -1;
-    }
-    if (!count || !emit(e, r))
-        return false;
-    for (i = 0; i < 7; ++i) {
-        if (r.remember)
-            store(BannerOrdersSaved, who->id*7+i, e.equipped[i]+1);
-        if (e.equipped[i] >= 0 && r.options[i] >= 0)
-            Troops::set(base+i, s_standard, r.options[i]+1);
-    }
-    return true;
-}
-
-bool rankControl(hero* who, int slot, bool right)
-{
-    if (!g_enabled || !who || who->playerOwner < 0 || slot >= 7 ||
-        who->playerOwner != gpGame->GetLocalPlayerGamePos() || !handles(onBannerMenu))
-        return false;
-    BannerMenu e = {{0}};
-    BannerMenuResult r = {0};
-    strncpy(e.hero, who->name, sizeof(e.hero)-1);
-    e.slot = max(-1, slot);
-    e.right = right;
-    const int keys = gpInputManager->GetCurrQuals();
-    e.ctrl = (keys & MESSAGE_MODIFIER_CONTROL_KEYS) != 0;
-    e.shift = (keys & MESSAGE_MODIFIER_SHIFT_KEYS) != 0;
-    e.alt = (keys & MESSAGE_MODIFIER_ALT) != 0;
-    TroopSlot slots[7];
-    if (!snapshotArmy(slots, *who))
-        return false;
-    int i;
-    for (i = 0; i < 7; ++i)
-        e.equipped |= slots[i].banners > 0;
-    if (!emit(e, r))
-        return false;
-    if (r.action == BannerCommandMessage) {
-        NormalDialog(r.title, NORMAL_DIALOG_DEFAULT, -1, -1,
-                     RES_ARTIFACT, eArtifactWarlordsBanner, -1, 0, -1, 0, -1, 0);
-        return true;
-    }
-    if (r.action == BannerCommandMenu) {
-        const char* options[12];
-        for (i = 0; i < 12; ++i)
-            options[i] = r.options[i];
-        const int action = askRadio(r.title, options, 12, r.selected);
-        if (action >= 0 && action < 11 && who->playerOwner == gpGame->GetLocalPlayerGamePos() &&
-            matchesArmy(slots, who->heroArmy))
-            bannerOrders(who, action);
-        return true;
-    }
-    if (r.action != BannerCommandTake || slot < 0 || !takeBanner(who, slot))
-        return false;
-    launch_sample("Button.wav");
     return true;
 }
 
