@@ -518,6 +518,8 @@ query("Hero", "rank", [("id", INT)], INT,
       "Effective rank of a secondary skill. Rules can raise an expert to 4 and 5.")
 query("Hero", "equipped", [("artifact", INT)], INT,
       "How many copies of an artifact the hero wears. An assembled one hides its parts.")
+command("Hero", "hasten", [("points", INT), ("days", INT)],
+        "More movement on each of the next mornings. Several gifts add up. Refused when too many effects are at work.")
 query("Hero", "packed", [("artifact", INT)], INT, "How many copies of an artifact lie in the backpack.")
 query("Hero", "canCast", [("spell", INT)], BOOL, "Has a spell in the book or from an item.")
 query("Hero", "mastery", [("spell", INT)], INT, "How well the hero casts a spell here, 0 to 3 expert.")
@@ -574,6 +576,7 @@ entity("Piece", "hero", "An artifact that a hero wears or carries. It names a pl
 get("Piece", "artifact", INT, "The artifact there, -1 once the place is empty.")
 get("Piece", "spell", INT, "The spell of a scroll, -1 for other artifacts.")
 get("Piece", "worn", BOOL, "On the body, not in the backpack.")
+get("Piece", "place", INT, "Its place on the body, 1 to 19, or in the backpack, 1 to 64. War machines and the spell book have 14 to 18.")
 command("Piece", "remove", [], "Take it from the hero. Refused if the place is empty.")
 
 entity("Object", "NewmapCell", "Something on the adventure map, named by its square.")

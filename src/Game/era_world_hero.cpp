@@ -167,6 +167,13 @@ int heroPacked(hero& self, Call& c)
     return number(c, copies);
 }
 
+int heroHasten(hero& self, Call& c)
+{
+    if (c.args[0] <= 0 || c.args[0] > 10000 || c.args[1] <= 0)
+        return fault(c, "1 to 10000 points for a number of days");
+    return startBanner(&self, c.args[0], c.args[1]) ? Done : refuse(c, "too many effects are at work");
+}
+
 int heroBook(hero& self, Call& c) { return number(c, self.IsWieldingArtifact(eArtifactSpellbook)); }
 
 int heroBookSet(hero& self, Call& c)

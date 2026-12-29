@@ -437,11 +437,6 @@ gearDetails=record("GearDetails", present=bool, leader=adventurer, plan=workshop
 artifactControl = record("ArtifactControl", packed=bool, item=Range(-1,170), spell=Range(-1,69),
                          level=integer, name=Text(96), quality=integer, switches=integer, learning=mastery,
                          machines=amount, gear=gearDetails)
-# Training groups offers by listener and title. A quote applies to one
-# copy. Only its author receives the second snapshot after confirmation.
-event("InventoryQuote", dict(hero=Range(0,155), owner=Range(0,7), level=integer,
-                            slot=Range(0,63), artifact=artifactControl, manaRoom=stock, experienceRoom=stock),
-      dict(title=Text(96), label=Text(280), use=itemUse), query=True, preview=True)
 # Only the listener that posed a question receives the answer. Values are
 # recalculated from the same live subject before accepting a final action.
 event("HeroCommand", dict(view=heroView, hero=Range(0, 155), owner=Range(-1, 7), viewer=Range(-1, 7),
@@ -730,6 +725,10 @@ event("SpellCasting", dict(hero=Ref("Hero"), spell=Ref("Spell")), dict(handled=b
 spellNumber = Choice("cost movement damage")
 event("SpellNumber", dict(what=spellNumber, hero=Ref("Hero"), spell=Ref("Spell"), base=integer),
       dict(value=integer), preview=True)
+# A person opens the menu behind a hero's experience icon. A rule with an
+# offer gives it a title. Its ServiceChosen runs when the person picks it.
+event("HeroServices", dict(hero=Ref("Hero")), dict(title=Text(100)), actions=True, preview=True)
+event("ServiceChosen", dict(hero=Ref("Hero")), dict(), actions=True)
 # A hero takes a place in a player's tavern. The troops are already drawn.
 event("HeroOffered", dict(hero=Ref("Hero"), player=Ref("Player")), dict())
 # A hero leaves the service of a player: beaten, dismissed or "fled" to the

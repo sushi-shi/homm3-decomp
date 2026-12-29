@@ -50,6 +50,12 @@ int pieceSpell(hero& self, Call& c)
 
 int pieceWorn(hero&, Call& c) { return number(c, c.id % PiecePlaces < kNumArtifactSlots); }
 
+int piecePlace(hero&, Call& c)
+{
+    const int place = c.id % PiecePlaces;
+    return number(c, place < kNumArtifactSlots ? place + 1 : place - kNumArtifactSlots + 1);
+}
+
 int pieceRemove(hero& self, Call& c)
 {
     const int place = c.id % PiecePlaces;

@@ -72,10 +72,14 @@
       "title": "Sacrifice an artifact",
       "mana": "{artifact} for {mana:int} mana",
       "experience": "{artifact} for {experience:int} XP",
-      "movement": "{artifact} for {movement:int} movement for {days:int} mornings"
+      "movement": "{artifact} for {movement:int} movement for {days:int} mornings",
+      "worn": "Worn {place:int}   {gift}",
+      "packed": "Pack {place:int}   {gift}",
+      "confirm": "Consume this item?\n\n{gift}"
     },
     "events": {
-      "InventoryQuote": "hero_offerings.sacrifice",
+      "HeroServices": "hero_offerings.announce",
+      "ServiceChosen": "hero_offerings.sacrifice",
       "Turn": {"rule": "hero_offerings.provisions", "priority": 2000},
       "BattlePrepare": "hero_offerings.supplies"
     },

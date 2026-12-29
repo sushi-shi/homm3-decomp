@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local spell = require("./hero_spells").id
 local item = C.item
 
@@ -52,24 +53,63 @@ local function exchange(use: E.ItemUse, id: number, quality: number, level: numb
     return true
 end
 
-local function sacrifice(e: E.InventoryQuote, r: E.InventoryQuoteResult)
-    local artifact = e.artifact
-    local id = artifact.item
-    if id == item.spellScroll and (artifact.spell < 0 or artifact.spell > spell.summonAir) then return end
-    local use = r.use
-    local room = if id == item.spellScroll then e.manaRoom else e.experienceRoom
-    if not exchange(use, id, artifact.quality, artifact.level, artifact.learning, e.slot, artifact.packed, 100, room) then
-        return
+type Offer = {read piece: W.Piece, read use: E.ItemUse, read label: string}
+
+local function offer(hero: W.Hero, piece: W.Piece): Offer?
+    local id, place, packed = piece.artifact, piece.place, not piece.worn
+    local artifact = W.game:artifact(id)
+    -- War machines and the spell book stay.
+    if not artifact or (not packed and place >= 14 and place <= 18) then return nil end
+    local scroll = piece.spell
+    if id == item.spellScroll and (scroll < 0 or scroll > spell.summonAir) then return nil end
+    local use: E.ItemUse = {gain = "none", slot = 0, packed = false, amount = 0, days = 0}
+    local room = if id == item.spellScroll then 32767 - hero.mana else hero.experienceRoom
+    local level = if scroll >= 0 then assert(W.game:spell(scroll)).level else 0
+    if not exchange(use, id, 2 ^ artifact.quality, level, hero:skill(C.skill.learning), place - 1, packed, 100, room) then
+        return nil
     end
-    local name = if id == item.spellScroll then artifact.name else G.name("artifact", id)
     local text = T.sacrifice
-    r.title = text.title()
+    local name = if scroll >= 0 then G.name("spell", scroll) else G.name("artifact", id)
+    local gift = if use.gain == "mana" then text.mana({artifact = name, mana = use.amount})
+        elseif use.gain == "experience" then text.experience({artifact = name, experience = use.amount})
+        else text.movement({artifact = name, movement = use.amount, days = use.days})
+    local label = if packed then text.packed({place = place, gift = gift}) else text.worn({place = place, gift = gift})
+    return {piece = piece, use = use, label = label}
+end
+
+-- Every copy the hero can spare.
+local function offers(hero: W.Hero): {Offer}
+    local found: {Offer} = {}
+    for _, items in ipairs({hero.worn, hero.pack}) do
+        for _, piece in ipairs(items) do
+            local gift = offer(hero, piece)
+            if gift then table.insert(found, gift) end
+        end
+    end
+    return found
+end
+
+local function announce(e: E.HeroServices, r: E.HeroServicesResult)
+    if #offers(assert(e.hero)) > 0 then r.title = T.sacrifice.title() end
+end
+
+local function sacrifice(e: E.ServiceChosen, _: E.ServiceChosenResult)
+    local hero = assert(e.hero)
+    local found, rows = offers(hero), {}
+    for i, gift in ipairs(found) do rows[i] = gift.label end
+    if #rows == 0 then return end
+    local row = W.ui:pick("{" .. T.sacrifice.title() .. "}", rows)
+    if not row then return end
+    local gift = found[row]
+    local use = gift.use
+    if not W.ui:ask(T.sacrifice.confirm({gift = gift.label})) then return end
+    -- A full table of effects must not cost a banner.
+    if use.gain == "movement" and not hero:hasten(use.amount, use.days) then return end
+    if not gift.piece:remove() then return end
     if use.gain == "mana" then
-        r.label = text.mana({artifact = name, mana = use.amount})
+        hero.mana += use.amount
     elseif use.gain == "experience" then
-        r.label = text.experience({artifact = name, experience = use.amount})
-    else
-        r.label = text.movement({artifact = name, movement = use.amount, days = use.days})
+        hero:addExperience(use.amount)
     end
 end
 
@@ -148,4 +188,4 @@ local function supplies(e: E.BattlePrepare, r: E.BattlePrepareResult)
     r.mana = gain
 end
 
-return table.freeze({sacrifice = sacrifice, provisions = provisions, supplies = supplies})
+return table.freeze({announce = announce, sacrifice = sacrifice, provisions = provisions, supplies = supplies})
