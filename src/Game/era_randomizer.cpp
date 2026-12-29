@@ -5,31 +5,17 @@
 #include "global.h"
 #include "hero.h"
 #include "herospec.h"
-#include "town.h"
 #include "artifact.h"
 #include "creaturetype.h"
-#include "mapcell.h"
-#include "text.h"
-#include "kb.h"
-#include "winmgr.h"
-#include "misc.h"
 #include "era.h"
-#include "era_balance.h"
-#include "era_cells.h"
-#include "era_fate.h"
 #include "era_randomizer.h"
 #include "spelldefs.h"
 #include "era_creatures.h"
 #include "bridge.h"
-#include "state.h"
 
-#include <stdio.h>
-#include <limits.h>
 #include <string.h>
 
 namespace Era {
-
-extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 
 void startingSkills(hero* who)
 {
@@ -83,101 +69,5 @@ void randomSkills()
         if (who->id == i)
             startingSkills(who);
     }
-}
-
-static void varyTown(town& site)
-{
-    if (site.townType < 0 || site.townType >= kNumTownTypes || gbInCampaign)
-        return;
-    const VictoryConditionStruct& win=gpGame->sMapHeader.m_victoryCondition;
-    if (win.Type==eVCAccumulateCreature ||
-        ((win.Type==eVCUpgradeTown || win.Type==eVCBuildHolyGrailStruct ||
-          win.Type==eVCCaptureTown || win.Type==eVCTransportArtifact) &&
-         (win.TownX<0 || (win.TownX==site.mapX && win.TownY==site.mapY && win.TownZ==site.mapZ))))
-        return;
-    __int64 disabled = 0;
-    int i;
-    for (i = 0; i < MAX_BUILDING_TYPE; ++i)
-        if (!site.is_legal_building(type_building_id(i)))
-            disabled |= bitNumber[i];
-    TownBan e = { site.playerOwner >= 0 && gpGame->IsHuman(site.playerOwner),
-                  gpGame->sSetup.difficulty, site.townType };
-    TownBanResult r = { -1 };
-    if (emit(e, r) && unsigned(r.building)<MAX_BUILDING_TYPE &&
-            !(disabled & bitNumber[r.building]) && !site.HasBuilding(r.building,true))
-        site.set_legal_buildings(disabled | bitNumber[r.building]);
-}
-
-// Repeated restrictions follow the same renewal rules as all other curses.
-static void restrictHero(hero* who)
-{
-    if (gbInCampaign || (who->playerOwner<0 && gpGame->heroAllocInfo[who->id]!=hero::HERO_AVAILABILITY_FREE))
-        return;
-    Hindrance e = { who->playerOwner >= 0 && who->belongs_to_human(), gpGame->sSetup.difficulty };
-    HindranceResult r = {0};
-    if (emit(e, r) && r.kind)
-        setFate(who, r.kind, r.value, r.days);
-}
-
-void restoreGrowth()
-{
-    if (!handles(onVaryGrowth))
-        return;
-    for (int id = 0; id < kNumCreatureAndSiegeWeaponTypes; ++id) {
-        int value = read(Variation, id);
-        if (value >= 1 && value <= 1001 && unitAvailable(id))
-            creatureTable[id].growthRate = value - 1;
-    }
-}
-
-static void varyGrowth()
-{
-    bool paired = false;
-    for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
-        if (!unitAvailable(i))
-            continue;
-        VaryGrowth e = { i, creatureTable[i].growthRate };
-        VaryGrowthResult r = { e.growth };
-        if (emit(e, r)) {
-            store(Variation, i, r.growth + 1);
-            if (r.paired)
-                paired = true;
-        }
-    }
-    if (paired)
-        for (int faction = 0; faction < kNumTownTypes; ++faction)
-            for (int tier = 0; tier < kNumCreatureTypesPerTown; ++tier) {
-                int base = gDwellingType[faction][tier];
-                int upgrade = gDwellingType[faction][tier + kNumCreatureTypesPerTown];
-                if (unitAvailable(base) && unitAvailable(upgrade))
-                    store(Variation, upgrade, read(Variation, base));
-            }
-    restoreGrowth();
-}
-
-// Three rounds of hindrances and forbidden buildings, then paired growth.
-void varyMap()
-{
-    int i, pass;
-    unsigned id;
-    NewmapCell* cell;
-    if (handles(onHindrance))
-        for (pass = 0; pass < 3; ++pass)
-            for (i = 0; i < kNumHeroes; ++i) {
-                hero* who = gpGame->GetHero(THeroID(i));
-                if (who->id == i)
-                    restrictHero(who);
-            }
-    if (handles(onTownBan))
-        for (pass = 0; pass < 3; ++pass) {
-            type_point at(-1, 0, 0);
-            while ((cell = nextObject(TOWN, -1, at)) != NULL) {
-                id = cell->get_map_extraInfo();
-                if (id < gpGame->townPool.size())
-                    varyTown(gpGame->townPool[id]);
-            }
-        }
-    if (handles(onVaryGrowth))
-        varyGrowth();
 }
 }

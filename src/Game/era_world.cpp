@@ -982,7 +982,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     // As on a new map, the base roster precedes variations, charter
     // effects, dated creature bonuses and the current player's discount.
     Rules::loadRosterValues();
-    restoreGrowth();
     configureGear(true);
     applyArtifactRules();
     World::restoreCatalog();
@@ -1115,8 +1114,7 @@ static void beginMap()
     if (handles(onStartingArmy))
         for (int h = 0; h < kNumHeroes; ++h)
             prepareArmy(gpGame->GetHero(THeroID(h)), false);
-    varyMap();                           // 771
-    rules.before(7700);
+    rules.before(7700);                  // 771
     replaceNavigators();                 // 773
     // Night merchants draw after monster loot and before WoG's chests.
     SiteScan(SiteStageScatter).scatter();

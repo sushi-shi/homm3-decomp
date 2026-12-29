@@ -19,9 +19,11 @@
     "group": "Map setup",
     "description": "Vary starting skills, hero hindrances, town building restrictions and paired creature growth. Higher difficulties give human players more hindrances.",
     "events": {
-      "TownBan": "scenario_variation.building",
-      "Hindrance": "scenario_variation.burdens",
-      "VaryGrowth": "scenario_variation.growth"
+      "MapPrepared": [
+        {"rule": "scenario_variation.burdens", "priority": 7740},
+        {"rule": "scenario_variation.buildings", "priority": 7730},
+        {"rule": "scenario_variation.growth", "priority": 7720}
+      ]
     },
     "attributes": ["chance", "duration", "growth"],
     "bindings": [

@@ -7,15 +7,29 @@ local Draw = require("./world_draws")
 local U, S, R = C.creature, C.skill, C.resource
 local game = W.game
 
-local function building(e: E.TownBan, r: E.TownBanResult)
-    if not Draw.succeeds("random_starts", if e.human then 1 else 0, e.difficulty) then return end
-    local pick = G.roll(0, 8)
-    if pick == 0 then
-        r.building = if e.town == 0 then 3 elseif e.town == 6 or e.town == 7 then 2 else 4
-    elseif pick == 1 then
-        r.building = if e.town == 7 then 22 else 15
-    else
-        r.building = 35 + pick
+-- Higher difficulties burden a person more.
+local function burdened(owner: W.Player?): boolean
+    return Draw.succeeds("random_starts", if owner and owner.human then 1 else 0, game.difficulty)
+end
+
+-- Three passes over all towns. A building that stands, or that the town
+-- cannot have anyway, wastes the draw.
+local function buildings(_: E.MapPrepared, _: E.MapPreparedResult)
+    if game.campaign then return end
+    for _ = 1, 3 do
+        for _, object in ipairs(game:objects(C.object.town)) do
+            local town = object.town
+            if not town or town.goal or not burdened(town.owner) then continue end
+            local faction = town.faction
+            local pick = G.roll(0, 8)
+            if pick == 0 then
+                town:forbid(if faction == 0 then 3 elseif faction == 6 or faction == 7 then 2 else 4)
+            elseif pick == 1 then
+                town:forbid(if faction == 7 then 22 else 15)
+            else
+                town:forbid(35 + pick)
+            end
+        end
     end
 end
 
@@ -25,11 +39,15 @@ local curses = {
     39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 50, 51, 52, 53, 55, 56, 57, 58, 59, 60, 61,
 }
 local penalties: {[number]: number} = {[2] = -1, [4] = 50, [6] = 3, [10] = 50}
-local function burdens(e: E.Hindrance, r: E.HindranceResult)
-    if not Draw.succeeds("random_starts", if e.human then 1 else 0, e.difficulty) then return end
-    r.kind = curses[1 + G.roll(0, #curses - 1)]
-    r.value = penalties[r.kind] or 0
-    r.days = G.measure("duration", 0, {low = 1, high = 999})
+local function burdens(_: E.MapPrepared, _: E.MapPreparedResult)
+    if game.campaign then return end
+    for _ = 1, 3 do
+        for _, hero in ipairs(game.heroes) do
+            if not hero.owner and not hero.available or not burdened(hero.owner) then continue end
+            local kind = curses[1 + G.roll(0, #curses - 1)]
+            hero:afflict(kind, penalties[kind] or 0, G.measure("duration", 0, {low = 1, high = 999}))
+        end
+    end
 end
 
 local patrols: {[number]: {{number}}} = {
@@ -63,10 +81,20 @@ local function mines(_: E.MapPrepared, _: E.MapPreparedResult)
     end
 end
 
-local function growth(e: E.VaryGrowth, r: E.VaryGrowthResult)
-    r.paired = true
-    if e.growth >= 3 then
-        r.growth = G.measure("growth", e.growth, {rank = G.roll(0, 10000), low = 1, high = 1000})
+-- An upgraded creature breeds like its basic form.
+local function growth(_: E.MapPrepared, _: E.MapPreparedResult)
+    for id = 0, 196 do
+        local unit = game:creature(id)
+        if unit and unit.growth >= 3 then
+            unit.growth = G.measure("growth", unit.growth, {rank = G.roll(0, 10000), low = 1, high = 1000})
+        end
+    end
+    for faction = 0, 8 do
+        for level = 1, 7 do
+            local basic = game:recruit(faction, level, false)
+            local upgraded = game:recruit(faction, level, true)
+            if basic and upgraded then upgraded.growth = basic.growth end
+        end
     end
 end
 
@@ -112,4 +140,4 @@ local function training(e: E.StartSkills, r: E.StartSkillsResult)
     r.book = r.first == S.scholar or r.second == S.scholar
 end
 
-return table.freeze({building = building, burdens = burdens, mines = mines, growth = growth, training = training})
+return table.freeze({buildings = buildings, burdens = burdens, mines = mines, growth = growth, training = training})

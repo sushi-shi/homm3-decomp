@@ -380,7 +380,7 @@ void configureTraits(bool persistentRanks)
             else
                 unit.attributes &= ~creatureShootingArmy;
         }
-    if (handles(onMachineRules) || handles(onCreature) || handles(onVaryGrowth) || speciesTraining()) {
+    if (handles(onMachineRules) || handles(onCreature) || speciesTraining()) {
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
             if (unitAvailable(i) || (i>=eCreatureCatapult && i<=eCreatureArrowTower))
                 configureCreature(i);

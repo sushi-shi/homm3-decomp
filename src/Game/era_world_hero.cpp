@@ -153,6 +153,13 @@ int heroEquip(hero& self, Call& c)
     return self.GiveArtifact(type_artifact(TArtifact(c.args[0])), false, false) ? Done : refuse(c, "the pack is full");
 }
 
+int heroAfflicted(hero& self, Call& c)
+{
+    if (c.args[0] <= 0 || c.args[0] >= FateKinds)
+        return fault(c, "unknown blessing or curse");
+    return number(c, fated(&self, c.args[0]));
+}
+
 int heroAfflict(hero& self, Call& c)
 {
     if (c.args[0] <= 0 || c.args[0] >= FateKinds || c.args[2] <= 0)

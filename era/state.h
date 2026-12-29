@@ -10,7 +10,7 @@ namespace Era {
 enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peons, MineDays, Mithril,
              AITarget, MonsterLoot, ScholarPool = 11, CarriedScholar, TavernReturn, SiteOwner,
              ScholarSeen, CoverWeek, CoverExpiry, CoverVisitors, CoverKnown, TyrantPlayer, InvaderTeam,
-             Variation = 24, DragonNames = 32, StackType = 40, StackCount, StackXP, StackBanner,
+             DragonNames = 32, StackType = 40, StackCount, StackXP, StackBanner,
              BannerOrdersSaved, BannerCount, Reborn, CarriedReborn, Outlaws, OutlawDay, PriceOnHead,
              WantedNotice, Achievements, NightEvents, AssassinsHired, NeutralOwner, BankNoMorale = 57,
              LandmarkState, PersonalState, BorrowedSkill, LandmarkDay, LandmarkRoll, KarmicBattles,

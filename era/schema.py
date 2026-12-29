@@ -997,13 +997,6 @@ event("RaiderArmy", dict(weeks=amount, tier=Range(0, 6), base=Array(creatureId, 
 event("StartSkills", dict(hero=integer, faction=integer, ability=integer, subject=integer,
                          unit=integer, attack=integer, defense=integer, ranged=bool, schools=integer),
       dict(first=Range(-1, 27), second=Range(-1, 27), book=bool))
-event("Hindrance", dict(human=bool, difficulty=Range(0, 4)),
-      # A blessing or a curse in the numbers of HE:Y, 0 for none.
-      dict(kind=Range(0, 65), value=integer, days=Range(0, 9999)))
-event("TownBan", dict(human=bool, difficulty=Range(0, 4), town=Range(0, 8)),
-      dict(building=Range(-1, 47)))
-event("VaryGrowth", dict(creature=creatureId, growth=stat),
-      dict(growth=stat, paired=bool))
 
 
 # The accepted pass names the new settlement after its entrance has been

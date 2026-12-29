@@ -196,6 +196,7 @@ get("Hero", "specialty", INT, "The kind of specialty: 0 a skill, 1, 4 and 6 a cr
 get("Hero", "specialtySubject", INT, "The skill, creature, resource or spell of the specialty.")
 get("Hero", "army", Ref("Army"), "The hero's troops.")
 query("Hero", "wears", [("artifact", INT)], BOOL, "Whether the hero wears an artifact.")
+query("Hero", "afflicted", [("kind", INT)], BOOL, "Whether a timed blessing or curse lies on the hero.")
 command("Hero", "setSkill", [("id", INT), ("rank", INT)],
         "Set the rank of a secondary skill, 0 to forget it. Refused if no place is free.")
 command("Hero", "equip", [("artifact", INT)],
