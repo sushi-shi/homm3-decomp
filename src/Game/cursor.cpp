@@ -7,6 +7,7 @@
 #include "era_machines.h"
 #include "era_career.h"
 #include "era_field.h"
+#include "era_hooks.h"
 #include "era_charter.h"
 #include "objnames.h"
 
@@ -629,10 +630,11 @@ NewmapCell* advManager::MoveHero(EMapDirection direction, bool standEnd,
     // square and has not paid for the step.
     if (!dazzled && !bIsRemoteMove) {
         Era::conceal(curr);
-        const bool gone = Era::scoutLand(curr);
+        const type_point ahead(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ);
+        const bool gone = !Era::stepping(*curr, ahead);
         if (!gone)
             Era::cartStep(curr);
-        if (gone || Era::scoutStep(curr, type_point(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ))) {
+        if (gone || Era::scoutStep(curr, ahead)) {
             if (bFoughtBattle)
                 *bFoughtBattle = 1;
             return NULL;

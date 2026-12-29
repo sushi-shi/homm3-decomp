@@ -78,11 +78,15 @@ void restoreCatalog()
 
 int creatureId(TCreatureTypeTraits&, Call& c) { return number(c, c.id); }
 int creatureName(TCreatureTypeTraits& self, Call& c) { return words(c, self.m_name); }
+int creaturePlural(TCreatureTypeTraits& self, Call& c) { return words(c, self.m_plural_name); }
 int creatureFaction(TCreatureTypeTraits& self, Call& c) { return number(c, self.townType); }
 int creatureTier(TCreatureTypeTraits& self, Call& c) { return number(c, self.level + 1); }
 int creatureAttack(TCreatureTypeTraits& self, Call& c) { return number(c, self.attackSkill); }
 int creatureDefense(TCreatureTypeTraits& self, Call& c) { return number(c, self.defenseSkill); }
 int creatureRanged(TCreatureTypeTraits& self, Call& c) { return number(c, (self.attributes & creatureShootingArmy) != 0); }
+int creatureFightValue(TCreatureTypeTraits& self, Call& c) { return number(c, self.baseFightValue); }
+int creatureBandLow(TCreatureTypeTraits& self, Call& c) { return number(c, self.wanderingLow); }
+int creatureBandHigh(TCreatureTypeTraits& self, Call& c) { return number(c, self.wanderingHigh); }
 int creatureGrowth(TCreatureTypeTraits& self, Call& c) { return number(c, self.growthRate); }
 int creatureGrowthSet(TCreatureTypeTraits& self, Call& c)
 {

@@ -14,11 +14,9 @@ void counterSpell(combatManager& b);
 army* resumeTurn(army* next);
 void clearResumedTurn();
 void battleSkills(combatManager& b);
-int fightBand(hero* h,int unit,int count);
 // Called when a hero leaves a square, "p" is the next one. True when the hero
 // fell in a battle.
 bool scoutStep(hero* h, const type_point& p);
-bool scoutLand(hero* h);
 struct WanderingPool;
 void describeStrays(WanderingPool& units);
 class FieldSkills {

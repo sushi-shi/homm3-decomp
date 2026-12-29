@@ -89,7 +89,8 @@ int perform(lua_State* L, const Member& m, int subject, int first)
         switch (*shape) {
         case 'i': call.args[call.argc++] = integer(L, at); break;
         case 'b':
-            require(lua_isboolean(L, at), "expected true or false");
+            require(lua_isboolean(L, at) || (m.what != MemberKind::Set && lua_isnoneornil(L, at)),
+                    "expected true or false");
             call.args[call.argc++] = lua_toboolean(L, at);
             break;
         case 'r':

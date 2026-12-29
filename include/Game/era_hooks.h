@@ -11,6 +11,9 @@ namespace Era {
 
 // The map is read, see MapRead in era/schema.py.
 void mapRead();
+// Before a step to the next square is taken. False if the hero was lost
+// or taken elsewhere, so that the step does not happen.
+bool stepping(const hero& who, const type_point& ahead);
 // Before the game's own visit. True if a rule took the visit over.
 bool visiting(const hero& who, const type_point& at, bool human);
 // After the game's own visit, unless the hero was lost in it.

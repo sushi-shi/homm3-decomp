@@ -101,6 +101,21 @@ void mapRead()
     World::settle();
 }
 
+bool stepping(const hero& who, const type_point& ahead)
+{
+    if (!handles(onStepping) || !inPlay(who) || !ahead.is_valid())
+        return true;
+    const type_point here = who.get_location();
+    if (!here.is_valid())
+        return true;
+    const int player = who.playerOwner;
+    Stepping e = { who.id, square(here), square(ahead) };
+    SteppingResult r;
+    emit(e, r);
+    World::settle();
+    return who.playerOwner == player && square(who.get_location()) == square(here);
+}
+
 bool visiting(const hero& who, const type_point& at, bool human)
 {
     if (!handles(onVisiting) || !inPlay(who))

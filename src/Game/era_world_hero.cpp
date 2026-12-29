@@ -8,12 +8,15 @@
 #include "era_career.h"
 #include "era_creatures.h"
 #include "era_fate.h"
+#include "philai.h"
 
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #include <string>
 #include <vector>
+
+void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
 namespace Era {
 namespace World {
@@ -31,9 +34,27 @@ int heroMovement(hero& self, Call& c) { return number(c, self.currMobility); }
 
 int heroManaSet(hero& self, Call& c)
 {
-    if (c.args[0] < 0 || c.args[0] > 9999)
-        return refuse(c, "mana is 0 to 9999");
+    if (c.args[0] < 0 || c.args[0] > SHRT_MAX)
+        return refuse(c, "mana is 0 to 32767");
     self.mana = short(c.args[0]);
+    return Done;
+}
+
+int heroMoraleBonus(hero& self, Call& c) { return number(c, self.moraleBonus); }
+int heroMoraleBonusSet(hero& self, Call& c)
+{
+    if (c.args[0] < SCHAR_MIN || c.args[0] > SCHAR_MAX)
+        return refuse(c, "a morale bonus is -128 to 127");
+    self.moraleBonus = c.args[0];
+    return Done;
+}
+
+int heroLuckBonus(hero& self, Call& c) { return number(c, self.luckBonus); }
+int heroLuckBonusSet(hero& self, Call& c)
+{
+    if (c.args[0] < SCHAR_MIN || c.args[0] > SCHAR_MAX)
+        return refuse(c, "a luck bonus is -128 to 127");
+    self.luckBonus = c.args[0];
     return Done;
 }
 
@@ -65,7 +86,29 @@ int heroAddExperience(hero& self, Call& c)
         return fault(c, "experience cannot be taken away");
     if (unsigned(self.playerOwner) >= kNumPlayers)
         return refuse(c, "the hero serves nobody");
-    self.GiveExperience(c.args[0]);
+    if (self.experience > INT_MAX - c.args[0])
+        return refuse(c, "the hero has too much experience");
+    self.GiveExperience(c.args[0], CHECK_LEVEL_NOW, c.args[1] != 0);
+    return Done;
+}
+
+int heroOfferTroops(hero& self, Call& c)
+{
+    const int unit = c.args[0], count = c.args[1];
+    if (!unitAvailable(unit) || count <= 0)
+        return fault(c, "an offer needs a creature of this game and a positive count");
+    if (unsigned(self.playerOwner) >= kNumPlayers)
+        return refuse(c, "the hero serves nobody");
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
+        if (self.heroArmy.armies[i] == unit && self.heroArmy.numTroops[i] > INT_MAX - count)
+            return refuse(c, "the troop would be too large");
+    if (!gpGame->IsLocalHuman(self.playerOwner)) {
+        AI_join_decision(&self, TCreatureType(unit), short(min(count, int(SHRT_MAX))));
+        return Done;
+    }
+    if (!watching())
+        return refuse(c, "nobody can answer");
+    do_monster_join_dialog(&self, TCreatureType(unit), count);
     return Done;
 }
 

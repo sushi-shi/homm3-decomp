@@ -795,6 +795,10 @@ event("DayStarted", dict(), dict())
 # A player's turn begins or ends. "first" marks the first turn of a day.
 event("TurnStarted", dict(player=Ref("Player"), first=bool), dict())
 event("TurnEnded", dict(player=Ref("Player")), dict())
+# A hero is about to take a step. The land ahead is already seen, the hero
+# still stands on the old square and has not paid for the step. It is not
+# taken if the hero is lost or taken elsewhere here.
+event("Stepping", dict(hero=Ref("Hero"), here=Ref("Square"), ahead=Ref("Square")), dict())
 # The player points at a map object or right-clicks it. The result starts
 # as the game's own text. "hero" is the selected hero of that player.
 event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, text=Text(768)),
@@ -2207,17 +2211,9 @@ openingBonus = record("OpeningBonus", attack=stat, defense=stat, spell=battleSpe
 event("LuckyRanks",dict(leader=fieldMastery,unit=Array(creatureId,7)),dict(bonus=Array(openingBonus,7)))
 event("FieldRescue",dict(leader=fieldMastery,health=Array(stock,7),
       losses=Array(damage,7),hero=Text(16)),dict(slot=Range(-1,6),count=amount,notice=Text(300)))
-# WoG 212: a step on land, the draw of a creature for finds 5, 11 and 12, and their texts.
-finds=Choice("none mana resource recruits morale luck experience movement sight patrol camp")
-event("ScoutLand",dict(rank=mastery,open=bool,human=bool,female=bool,level=integer,
-      owner=Range(0,7),hero=Text(16),water=bool),
-      dict(find=finds,kind=Range(0,6),amount=amount,notice=Text(400)))
 wanderingPool = record("WanderingPool", available=Array(bool,197), tier=Array(integer,197),
                        growth=Array(stock,197), low=Array(stock,197), high=Array(stock,197),
                        fight=Array(stock,197))
-event("Stray",dict(week=stock,find=finds,units=wanderingPool),dict(unit=creatureId,count=stock))
-event("ScoutBand",dict(find=finds,count=stock,hero=Text(16),female=bool,singular=Text(64),plural=Text(64)),
-      dict(notice=Text(600)))
 # A step chooses a find. Recruitment and combat get a second call for their
 # captions. Study sees the available, unknown spells and their levels.
 event("ScoutStep",dict(part=Choice("step recruit patrol prize study"), human=bool, level=integer,

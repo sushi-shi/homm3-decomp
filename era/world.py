@@ -153,6 +153,8 @@ command("Player", "give", [("resource", INT), ("amount", INT)],
         "Add to a resource. Refused if the stock would pass the engine's limit.")
 command("Player", "take", [("resource", INT), ("amount", INT)],
         "Take from a resource. Refused if the player has less.")
+command("Player", "reveal", [("center", Ref("Square")), ("radius", INT)],
+        "Show the land around a square to the player and the allies.")
 
 entity("Town", "town", "A town on the map.")
 get("Town", "id", INT, "The town's number.")
@@ -180,8 +182,10 @@ get("Hero", "owner", Ref("Player"), "Nothing for a prisoner or a hero in the poo
 get("Hero", "level", INT, "Experience level.")
 get("Hero", "experience", INT, "Experience points.")
 get("Hero", "profession", INT, "The hero class, 0 knight to 17 elementalist.")
-var("Hero", "mana", INT, "Spell points. Assignment accepts 0 to 9999.")
+var("Hero", "mana", INT, "Spell points. Assignment accepts 0 to 32767.")
 var("Hero", "movement", INT, "Movement points left today. Assignment accepts 0 upward.")
+var("Hero", "moraleBonus", INT, "Morale from events that lasts until the next battle, -128 to 127.")
+var("Hero", "luckBonus", INT, "Luck from events that lasts until the next battle, -128 to 127.")
 query("Hero", "primary", [("stat", INT)], INT, "Attack 0, defense 1, power 2, knowledge 3, with all bonuses.")
 query("Hero", "skill", [("id", INT)], INT, "Rank of a secondary skill, 0 for none.")
 get("Hero", "captive", BOOL, "Waits in a prison on the map.")
@@ -201,8 +205,10 @@ command("Hero", "afflict", [("kind", INT), ("value", INT), ("days", INT)],
 get("Hero", "x", INT, "Column on the map.")
 get("Hero", "y", INT, "Row on the map.")
 get("Hero", "z", INT, "0 on the surface, 1 underground.")
-command("Hero", "addExperience", [("amount", INT)],
-        "Award experience. Level-ups follow as usual.")
+command("Hero", "addExperience", [("amount", INT), ("tellCap", BOOL)],
+        "Award experience. Level-ups follow as usual. With `tellCap` a person learns why a hero cannot rise further.")
+command("Hero", "offerTroops", [("creature", INT), ("count", INT)],
+        "Creatures ask to join. A person makes room for them in a dialog, the computer decides itself.")
 command("Hero", "fight", [("creature", INT), ("count", INT)],
         "Fight a band where the hero stands. The handler waits for the battle. "
         "True if the hero won and still serves the same player.")
@@ -248,6 +254,7 @@ get("Square", "terrain", INT, "The ground, see the catalog.")
 get("Square", "water", BOOL, "Open water.")
 get("Square", "blocked", BOOL, "Nobody can enter it.")
 get("Square", "entrance", BOOL, "The entrance of an object.")
+get("Square", "open", BOOL, "Ground without an object or an entrance. A hero who stands there does not count.")
 get("Square", "object", Ref("Object"), "What covers it.")
 command("Square", "place", [("kind", INT), ("subtype", INT)],
         "Put an object on open ground, its lower right corner on this square. Refused if something is in the way.")
@@ -270,11 +277,15 @@ command("Troop", "become", [("creature", INT)],
 entity("Creature", "TCreatureTypeTraits", "A kind of creature.")
 get("Creature", "id", INT, "The creature's number.")
 get("Creature", "name", TEXT, "One of them.")
+get("Creature", "plural", TEXT, "Several of them.")
 get("Creature", "faction", INT, "0 Castle to 8 Conflux, -1 neutral.")
 get("Creature", "tier", INT, "1 to 7, more for the strongest creatures of the extensions.")
 get("Creature", "attack", INT, "Attack skill.")
 get("Creature", "defense", INT, "Defense skill.")
 get("Creature", "ranged", BOOL, "Whether it shoots.")
+get("Creature", "fightValue", INT, "The game's estimate of its strength in battle.")
+get("Creature", "bandLow", INT, "The smallest band that wanders the map.")
+get("Creature", "bandHigh", INT, "The largest band that wanders the map.")
 var("Creature", "growth", INT, "How many a dwelling breeds in a week, 0 to 1000.")
 
 entity("Artifact", "TArtifactTraits", "An artifact.")
@@ -478,8 +489,8 @@ def runtime_members():
 
 
 def _argument(t):
-    """A list of numbers may be left out, the rows of a dialog may not."""
-    return _luau(t, False) + ("?" if isinstance(t, List) and t.item != TEXT else "")
+    """A list of numbers or a flag may be left out, the rows of a dialog may not."""
+    return _luau(t, False) + ("?" if t == BOOL or (isinstance(t, List) and t.item != TEXT) else "")
 
 
 def _luau(t, optional=True):

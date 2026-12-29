@@ -269,6 +269,15 @@ or supply a `when` predicate. Up to five passes run in order. Later
 passes see earlier grants. Share one schedule and one `apply` across
 all the [plans of a feature](rules/heroes/class_mornings.luau).
 
+## React to a step
+
+`Stepping` runs as a hero leaves a square for the next one, for people
+and for the computer. `here` is the square behind and `ahead` the next.
+[Trail Finds](rules/adventure/trail_discoveries.luau) uses it for the
+things that scouts find. It can award experience, offer troops with
+`hero:offerTroops` or start a fight. The step is not taken if the hero
+is lost in it.
+
 ## Attach a site
 
 [Sunken Vault](examples/sunken_vault/adventure/vault.luau) adds a

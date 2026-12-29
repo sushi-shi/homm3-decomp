@@ -3,6 +3,10 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
+local words = T.trail_finds
+local gold, ore, wood = C.resource.gold, C.resource.ore, C.resource.wood
+local unit, picture = C.creature, C.picture
 
 -- Preserve the usual 1200, 800 and 600 sided dice. A custom rate can
 -- require a separate roll to keep all twelve finds equally likely.
@@ -15,96 +19,114 @@ local function draw(chance: number): number
     return G.roll(1, 12)
 end
 
-local function find(e: E.ScoutLand, r: E.ScoutLandResult)
-    if e.water or not e.open or e.rank <= 0 then return end
-    local n = draw(G.measure("chance", 0, {rank = math.min(e.rank, 3)}))
-    if n == 0 or n > 12 or (not e.human and n > 10) then return end
-    local text = T.trail_finds
-    local hero = {hero = e.hero}
-    if n == 1 then
-        r.find = "mana"
-        r.amount = 20
-        r.notice = text.magicSpring(hero)
-    elseif n == 2 then
-        r.find = "resource"
-        r.kind = C.resource.gold
-        r.amount = G.roll(1, 25) * 100
-        r.notice = text.buriedPurse(hero)
-    elseif n == 3 or n == 4 then
-        r.find = "resource"
-        r.kind = G.roll(0, 5)
-        local amount = G.roll(1, 3) + (if n == 4 then 3 else 0)
-        r.amount = if r.kind == C.resource.ore or r.kind == C.resource.wood then 2 * amount else amount
-        r.notice = text.abandonedCart(hero)
-    elseif n == 5 then
-        r.find = "recruits"
-    elseif n == 6 then
-        r.find = "morale"
-        r.amount = 1
-        r.notice = text.goodNews(hero)
-    elseif n == 7 then
-        r.find = "luck"
-        r.amount = 1
-        r.notice = text.clover(hero)
-    elseif n == 8 then
-        r.find = "experience"
-        r.amount = (e.level + G.roll(0, 20)) * 50
-        r.notice = text.fieldManual(hero)
-    elseif n == 9 then
-        r.find = "movement"
-        r.amount = 400
-        r.notice = text.shortcut(hero)
-    elseif n == 10 then
-        r.find = "sight"
-        r.amount = 16 + 3 * e.rank
-        r.notice = text.lookout(hero)
-    elseif n == 11 then
-        r.find = "patrol"
-    else
-        r.find = "camp"
-    end
-end
-
 local function excluded(id: number): boolean
-    local unit = C.creature
     return (unit.notUsed1 <= id and id <= unit.notUsed4 and id % 2 == 0)
         or (unit.catapult <= id and id <= unit.arrowTowers)
         or (unit.emissaryOfWar <= id and id <= unit.emissaryOfLore)
         or (unit.paladinA <= id and id <= unit.astralSpiritD)
 end
 
-local function stray(e: E.Stray, r: E.StrayResult)
-    local tier = if e.week < 2 then 2 elseif e.week < 3 then 5 else 6
-    local units = e.units
-    local dragon = units.fight[C.creature.bloodDragon]
-    local ceiling = if dragon > 0 then dragon else 12000
-    local candidates: {number} = {}
-    for id = 0, #units.fight - 1 do
+-- Any creature up to the week's tier that is weaker than a Blood Dragon.
+local function stray(): W.Creature?
+    local game = W.game
+    local week = (game.day - 1) // 7 + 1
+    local tier = if week < 2 then 3 elseif week < 3 then 6 else 7
+    local dragon = game:creature(unit.bloodDragon)
+    local ceiling = if dragon and dragon.fightValue > 0 then dragon.fightValue else 12000
+    local candidates: {W.Creature} = {}
+    for id = unit.pikeman, unit.dracolich do
         if excluded(id) then continue end
-        if units.high[id] > 0 and units.tier[id] >= 0 and units.tier[id] <= tier
-            and units.fight[id] > 0 and units.fight[id] < ceiling then
-            table.insert(candidates, id)
+        local one = game:creature(id)
+        if one and one.bandHigh > 0 and one.tier >= 1 and one.tier <= tier
+            and one.fightValue > 0 and one.fightValue < ceiling then
+            table.insert(candidates, one)
         end
     end
-    if #candidates == 0 then return end
-    local unit = candidates[1 + G.roll(0, #candidates - 1)]
-    if not units.available[unit] then return end
-    r.unit = unit
-    r.count = if e.find == "recruits" then units.growth[unit]
-        elseif e.find == "patrol" then units.low[unit] else units.high[unit]
+    return if #candidates == 0 then nil else candidates[1 + G.roll(0, #candidates - 1)]
 end
 
-local function meeting(e: E.ScoutBand, r: E.ScoutBandResult)
-    if e.count <= 0 then return end
-    local text = T.trail_finds
-    local troops = if e.count == 1 then e.singular else e.plural
-    if e.find == "recruits" then
-        r.notice = text.recruits({count = e.count, hero = e.hero, troops = troops})
-    elseif e.find == "patrol" then
-        r.notice = text.patrol({count = e.count, troops = troops})
-    else
-        r.notice = text.camp({count = e.count, troops = troops})
+-- Finds 5, 11 and 12. The computer's scouts only bring recruits.
+local function meet(hero: W.Hero, human: boolean, scouts: number, n: number)
+    local found = stray()
+    if not found then return end
+    local count = if n == 5 then found.growth elseif n == 11 then found.bandLow else found.bandHigh
+    if count <= 0 then return end
+    local troops = if count == 1 then found.name else found.plural
+    local pictures = {picture.skill, scouts, picture.creature, found.id}
+    if n == 5 then
+        if human then
+            W.ui:message(words.recruits({count = count, hero = hero.name, troops = troops}), pictures)
+        end
+        hero:offerTroops(found.id, count)
+        if human then W.ui:refresh() end
+        return
+    end
+    local text = if n == 11 then words.patrol else words.camp
+    if W.ui:ask(text({count = count, troops = troops}), pictures) then
+        local owner = hero.owner
+        hero:fight(found.id, count)
+        if hero.owner == owner then W.ui:refresh() end
     end
 end
 
-return table.freeze({ find = find, stray = stray, meeting = meeting })
+-- Runs as the hero leaves a square, so the find lies on the ground behind.
+local function find(e: E.Stepping, _: E.SteppingResult)
+    local hero, here = e.hero, e.here
+    if not hero or not here then return end
+    local owner = hero.owner
+    local rank = hero:skill(C.skill.scouting)
+    if not owner or here.terrain == C.terrain.water or not here.open or rank <= 0 then return end
+    local human = owner.human
+    local n = draw(G.measure("chance", 0, {rank = math.min(rank, 3)}))
+    if n == 0 or n > 12 or (not human and n > 10) then return end
+
+    local scouts = 3 * C.skill.scouting + 2 + rank
+    if n == 5 or n > 10 then
+        meet(hero, human, scouts, n)
+        return
+    end
+    local function tell(text: string, kind: number?, number: number?)
+        if not human then return end
+        local pictures = {picture.skill, scouts}
+        if kind and number then
+            table.insert(pictures, kind)
+            table.insert(pictures, number)
+        end
+        W.ui:message(text, pictures)
+    end
+
+    local name = {hero = hero.name}
+    if n == 1 then
+        tell(words.magicSpring(name), picture.mana, 20)
+        hero.mana = math.min(32767, hero.mana + 20)
+    elseif n == 2 then
+        local amount = G.roll(1, 25) * 100
+        tell(words.buriedPurse(name), gold, amount)
+        owner:give(gold, amount)
+    elseif n <= 4 then
+        local kind = G.roll(0, 5)
+        local amount = G.roll(1, 3) + (if n == 4 then 3 else 0)
+        if kind == ore or kind == wood then amount *= 2 end
+        tell(words.abandonedCart(name), kind, amount)
+        owner:give(kind, amount)
+    elseif n == 6 then
+        tell(words.goodNews(name), picture.goodMorale, 1)
+        hero.moraleBonus = math.min(127, hero.moraleBonus + 1)
+    elseif n == 7 then
+        tell(words.clover(name), picture.goodLuck, 1)
+        hero.luckBonus = math.min(127, hero.luckBonus + 1)
+    elseif n == 8 then
+        local amount = (hero.level + G.roll(0, 20)) * 50
+        tell(words.fieldManual(name), picture.experience, amount)
+        hero:addExperience(amount)
+    elseif n == 9 then
+        tell(words.shortcut(name))
+        hero.movement += 400
+    else
+        tell(words.lookout(name))
+        owner:reveal(here, 16 + 3 * rank)
+    end
+    if human then W.ui:refresh() end
+end
+
+return table.freeze({find = find})

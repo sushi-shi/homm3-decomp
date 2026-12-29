@@ -197,5 +197,14 @@ int playerTake(playerData& self, Call& c)
     return adjust(self, c, c.args[0], -c.args[1]);
 }
 
+int playerReveal(playerData& self, Call& c)
+{
+    if (!findSquare(c.args[0]) || unsigned(c.args[1]) > unsigned(MAP_WIDTH))
+        return fault(c, "a view needs a square of this map and a radius");
+    const type_point at = squarePoint(c.args[0]);
+    gpGame->SetVisibility(at.x, at.y, at.z, colorOf(self), c.args[1], false);
+    return Done;
+}
+
 }
 }

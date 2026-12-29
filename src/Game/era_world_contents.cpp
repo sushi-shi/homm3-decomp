@@ -411,6 +411,17 @@ int squareNumber(NewmapCell&, Call& c) { return number(c, c.id); }
 int squareX(NewmapCell&, Call& c) { return number(c, c.id & 255); }
 int squareY(NewmapCell&, Call& c) { return number(c, (c.id >> 8) & 255); }
 int squareZ(NewmapCell&, Call& c) { return number(c, (c.id >> 16) & 1); }
+
+// A hero covers the entrance below and remembers whether there was one.
+int squareOpen(NewmapCell& self, Call& c)
+{
+    if (self.type == HERO) {
+        const hero* who = findHero(self.extraInfo);
+        return number(c, who && !who->obscured_is_trigger());
+    }
+    return number(c, !self.is_trigger && !self.IsBlocked);
+}
+
 int squareObject(NewmapCell& self, Call& c) { return handle(c, self.type != NOTHING ? c.id : -1); }
 
 static bool open(const NewmapCell& cell, bool water)

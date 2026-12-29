@@ -19,11 +19,7 @@
       "patrol": "A patrol of {count:int} {troops} is passing by. Challenge them?",
       "camp": "Scouts report a camp with {count:int} {troops}. Attack?"
     },
-    "events": {
-      "ScoutLand": "trail_discoveries.find",
-      "Stray": "trail_discoveries.stray",
-      "ScoutBand": "trail_discoveries.meeting"
-    },
+    "events": {"Stepping": "trail_discoveries.find"},
     "attributes": ["chance"],
     "bindings": [{"rule": "training_rates.finds", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}]
   },
