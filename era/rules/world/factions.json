@@ -109,7 +109,7 @@
     "events": {
       "Creature": "town_creatures.balance",
       "Description": "town_creatures.doubleShot",
-      "Turn": {"rule": "town_creatures.mature", "priority": 4000},
+      "DayStarted": {"rule": "town_creatures.mature", "priority": 4000},
       "HillFort": "town_creatures.exchanges"
     },
     "attributes": ["health", "cost"],

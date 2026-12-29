@@ -773,8 +773,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     loadCharter();
     loadGarrisons();
     restoreStackRecords();
-    if (!TurnOrder(TurnPhaseRestore, -1, false).finish())
-        return false;
     charterPrices(giCurPlayer);
     loadSpecies();
     loadWeek();

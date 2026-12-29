@@ -638,7 +638,6 @@ void endScenario()
     classTemplates(true);
     if (s_ruleGame.session)
         pluginTables(true);
-    clearCreatureBonuses();
     closeRuntime();
     configureRanks(false);
     configureMovement();

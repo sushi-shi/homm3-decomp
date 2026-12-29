@@ -347,6 +347,7 @@ get("Player", "heroes", List(Ref("Hero")), "The heroes of this player on the map
 get("Player", "allHeroes", List(Ref("Hero")), "Every hero of this player by number, also those inside a town.")
 get("Player", "recruits", List(Ref("Hero")), "The heroes in the taverns of this player.")
 query("Player", "resource", [("id", INT)], INT, "The stock of one resource.")
+query("Player", "spare", [("id", INT)], INT, "What is left of a resource after the wages that rules collect next morning.")
 query("Player", "sees", [("square", Ref("Square"))], BOOL, "Whether the player has explored a square.")
 command("Player", "shroud", [("center", Ref("Square")), ("radius", INT)],
         "Hide the land around a square from every other team.")
@@ -669,7 +670,7 @@ get("Creature", "defense", INT, "Defense skill.")
 get("Creature", "living", BOOL, "Neither undead nor a construct or an elemental.")
 get("Creature", "minDamage", INT, "Least damage.")
 get("Creature", "maxDamage", INT, "Most damage.")
-get("Creature", "health", INT, "Hit points.")
+var("Creature", "health", INT, "Hit points, 1 to 1000000.")
 get("Creature", "speed", INT, "Hexes per turn.")
 get("Creature", "nativeUpgrade", Ref("Creature"),
     "Its upgrade in the game itself, whatever an extension trains it into. Nothing for the best of a kind.")
@@ -686,6 +687,8 @@ get("Creature", "worth", INT, "What the computer thinks of it in all.")
 get("Creature", "usualGrowth", INT, "How many a dwelling breeds in a week, without what the running week adds.")
 query("Creature", "cost", [("resource", INT)], INT, "The price of one.")
 query("Creature", "usualCost", [("resource", INT)], INT, "The price of one on a day without a sale.")
+command("Creature", "raiseCost", [("resource", INT), ("amount", INT)],
+        "Add to the price of one, or take off it. A day of sales halves the new price. Refused below 0 and above 1000000.")
 query("Creature", "is", [("trait", INT)], BOOL, "Whether it has a trait of the catalog.")
 var("Creature", "growth", INT, "How many a dwelling breeds in a week, 0 to 1000.")
 

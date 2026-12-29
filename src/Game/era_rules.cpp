@@ -661,9 +661,7 @@ void startTurn(int player)
     if (!begin.before(1000))
         return;
     bountyTurn(player, true);
-    // Behind the bars of Mithril and the interest of this morning: an ally who is
-    // next is paid only for the bars that he had before.
-    if (!begin.finish() || !settleTurn(first))
+    if (!begin.finish())
         return;
     TurnOrder ready(TurnPhaseReady, player, first, &rules);
     if (!ready.before(2900))

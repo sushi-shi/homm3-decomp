@@ -13,7 +13,6 @@ namespace Era {
 void resetTurnOrder();
 void beginDay();
 bool opensDay();
-bool settleTurn(bool first);
 void snapshotHero(TurnHero& dst, const hero& h, bool inspect = true);
 
 // Keep a cursor only while the same world and active seat own this phase.

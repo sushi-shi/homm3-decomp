@@ -3,6 +3,8 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
+local game = W.game
 local Policy = require("./roster_policy")
 
 local unit, resource = C.creature, C.resource
@@ -124,16 +126,21 @@ local function doubleShot(e: E.Description, r: E.DescriptionResult)
     end
 end
 
-local function mature(e: E.Turn, r: E.TurnResult)
-    if e.subject ~= "summary" or (e.phase ~= "day" and e.phase ~= "restore")
-        or e.day < 1 or G.enabled("enhanced_monsters") then return end
-    local week = 1 + (e.day - 1) // 7
-    local hp = G.measure("health", 0, {rank = week, high = 1000000})
-    local gold = G.measure("cost", 0, {rank = week, high = 1000000})
-    if hp == 0 and gold == 0 then return end
-    r.creature.unit = unit.wyvernMonarch
-    r.creature.hp = hp
-    r.creature.gold = gold
+-- Every Monday the monarchs gain what the week adds to the one before.
+local function mature(_: E.DayStarted, _r: E.DayStartedResult)
+    if game.weekday ~= 1 or G.enabled("enhanced_monsters") then return end
+    local monarch = game:creature(unit.wyvernMonarch)
+    if not monarch then return end
+    local week = 1 + (game.day - 1) // 7
+    local function gain(stat: "health" | "cost"): number
+        local function total(rank: number): number
+            return if rank < 1 then 0 else G.measure(stat, 0, {rank = rank, high = 1000000})
+        end
+        return total(week) - total(week - 1)
+    end
+    local hp, gold = gain("health"), gain("cost")
+    if hp ~= 0 then monarch.health += hp end
+    if gold ~= 0 then monarch:raiseCost(resource.gold, gold) end
 end
 
 local function exchanges(e: E.HillFort, r: E.HillFortResult)

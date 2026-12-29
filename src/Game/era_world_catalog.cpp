@@ -64,6 +64,11 @@ static void restore(const char* column, int id, i32& cell)
 }
 
 static const char* const creatureGrowthColumn = "creature.growth";
+static const char* const creatureHealthColumn = "creature.health";
+static const char* const creatureCostColumns[NUM_RESOURCES] = {
+    "creature.wood", "creature.mercury", "creature.ore", "creature.sulfur", "creature.crystal", "creature.gems",
+    "creature.gold"
+};
 static const char* const artifactQualityColumn = "artifact.quality";
 
 void restoreCatalog()
@@ -71,8 +76,13 @@ void restoreCatalog()
     int id;
     for (id = 0; id < kNumCreatureAndSiegeWeaponTypes; ++id) {
         TCreatureTypeTraits* unit = findCreature(id);
-        if (unit)
-            restore(creatureGrowthColumn, id, unit->growthRate);
+        if (!unit)
+            continue;
+        restore(creatureGrowthColumn, id, unit->growthRate);
+        restore(creatureHealthColumn, id, unit->hitPoints);
+        // The sale of the day comes afterwards, see charterPrices.
+        for (int resource = 0; resource < NUM_RESOURCES; ++resource)
+            restore(creatureCostColumns[resource], id, unit->cost[resource]);
     }
     for (id = 0; id < kNumArtifactTypes; ++id) {
         TArtifactTraits* item = findArtifact(id);
@@ -131,6 +141,35 @@ int creatureBandHigh(TCreatureTypeTraits& self, Call& c) { return number(c, self
 int creatureShots(TCreatureTypeTraits& self, Call& c) { return number(c, self.numShots); }
 int creatureCasts(TCreatureTypeTraits& self, Call& c) { return number(c, self.m_numSpells); }
 int creatureWorth(TCreatureTypeTraits& self, Call& c) { return number(c, self.AI_value); }
+
+int creatureHealthSet(TCreatureTypeTraits& self, Call& c)
+{
+    // Save the lasting part. What the week adds lies on top of it.
+    if (c.args[0] < 1 || c.args[0] > 1000000)
+        return fault(c, "the value is out of range");
+    if (!Store::set(creatureHealthColumn, Store::ScopeRow, c.id, max(1, c.args[0] - weekHealth(c.id)) + 1))
+        return refuse(c, "the saved game is full");
+    self.hitPoints = c.args[0];
+    return Done;
+}
+
+int creatureRaiseCost(TCreatureTypeTraits& self, Call& c)
+{
+    const int resource = c.args[0];
+    if (unsigned(resource) >= NUM_RESOURCES)
+        return fault(c, "unknown resource");
+    const int full = resource == GOLD ? regularPrice(c.id) : self.cost[resource];
+    if (c.args[1] < -full || c.args[1] > 1000000 - full)
+        return refuse(c, "a price is 0 to 1000000");
+    const int price = full + c.args[1];
+    if (!Store::set(creatureCostColumns[resource], Store::ScopeRow, c.id, price + 1))
+        return refuse(c, "the saved game is full");
+    if (resource == GOLD)
+        changePrice(c.id, price);
+    else
+        self.cost[resource] = price;
+    return Done;
+}
 
 int creatureIs(TCreatureTypeTraits& self, Call& c)
 {

@@ -259,15 +259,14 @@ itemSlot = record("ItemSlot", item=Range(-1,170), spell=Range(-1,69))
 inventory = record("Inventory", body=Array(Range(-1,170),19), pack=Array(Range(-1,170),64),
                    bodySpells=Array(Range(-1,69),19), packSpells=Array(Range(-1,69),64), switches=integer)
 
-ally = record("Ally", alive=bool, human=bool, team=integer, localHuman=bool,
-              capacity=Array(stock, 8))
+ally = record("Ally", alive=bool, human=bool, team=integer, localHuman=bool)
 # The Difficulty Mod's options for this map. -1 defers to the launcher's profile.
 # "reward" is the chance worked out at the last edit, "doubled" the mark that the
 # first Monday leaves for the starting troops.
 challenge = record("Challenge", day=stock, ai=integer, guards=integer, neutrals=integer,
                    reward=integer, doubled=bool)
 # Starting belongs to the player before the opening AI turn.
-turnPhase = Choice("day begin settle ready end restore starting")
+turnPhase = Choice("day begin ready end starting")
 turnSubject = Choice("summary hero ranking object afterHeroes")
 turnWalk = Choice("none heroes roster ranking objects heroesThenSummary inventories actors tavern")
 # Each selection normally starts a fresh search in map order. Rows marked
@@ -312,14 +311,12 @@ turnCandidate = record("TurnCandidate", id=integer, level=integer, ability=integ
 turnCandidates = record("TurnCandidates", count=Range(0,20), heroes=Array(turnCandidate,20))
 turnRank = record("TurnRank", slot=Range(0,19), value=integer)
 turnRanking = record("TurnRanking", write=bool, count=Range(0,20), heroes=Array(turnRank,20))
-transfer = record("TurnTransfer", enabled=bool, to=Range(0, 7), amount=Array(stock, 8))
 gift = record("Gift", unit=creatureId, count=stock)
 # The Death Chamber keeps one counter for the rule that owns it.
 guardKind = Choice("none chamber")
 guardAction = Choice("none timer refill")
 guardView = record("GuardView", kind=guardKind, timer=amount, empty=bool)
 guardChange = record("GuardChange", action=guardAction, timer=amount)
-turnCreature = record("TurnCreature", unit=Range(0,196), hp=amount, gold=amount)
 # Zero starts a subject. A positive step asks for another snapshot for
 # this listener after its prompt or its successfully committed action.
 # A notice or a successful action replies 1. Questions reply 1 or 0.
@@ -353,9 +350,9 @@ event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=
                    solo=bool, receipts=turnReceipts, afterActors=bool, mapOpen=bool,
                    contracts=turnContracts),
       dict(step=turnStep, prompt=prompt, walk=turnWalk, payment=resourceDelta, army=Array(troopChange, 7),
-           memory=memoryEdits, transfer=transfer, hero=turnHeroChange, ranking=turnRanking, objects=turnObjects,
+           memory=memoryEdits, hero=turnHeroChange, ranking=turnRanking, objects=turnObjects,
            join=turnJoin, use=itemUse, equip=turnEquip, forecast=turnForecast,
-           refresh=bool, creature=turnCreature, guard=guardChange,
+           refresh=bool, guard=guardChange,
            compare=Range(0,196), chat=Text(300), dailyNotice=bool,
            actors=turnActors, scatter=bool, search=searchPath, resolve=contractAction), actions=True)
 

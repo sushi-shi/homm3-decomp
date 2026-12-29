@@ -14,10 +14,7 @@ void charterMorning(int player);
 void charterPrices(int player);
 // The gold a creature costs without a sale of the day.
 int regularPrice(int unit);
-struct Listener;
-struct TurnCreature;
-void clearCreatureBonuses();
-bool raiseCreature(const Listener& listener, const TurnCreature& target);
+void changePrice(int unit, int full);
 bool showCharter();
 bool changingMines();
 int activeMapRules();

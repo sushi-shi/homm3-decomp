@@ -6439,7 +6439,6 @@ void game::NextPlayer(bool endTurnClick)
         TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
     clear_event_records(static_cast<char>(giCurPlayer));
-    Era::handOver(giCurPlayerSave);
 
     for (i = 0; i < player[giCurPlayer].numHeroes; ++i) {
         hero* temp = &heroPool[player[giCurPlayer].heroes[i]];

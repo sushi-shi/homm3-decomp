@@ -62,32 +62,10 @@ struct Prior {
 };
 static Prior s_prior[kNumCreatureAndSiegeWeaponTypes];
 
-// Changes are cumulative per rule and unit. Rebuild them from the saved
-// date whenever the scenario's creature table returns to its baseline.
-struct CreatureBonus {
-    unsigned listener;
-    TurnCreature total;
-};
-static std::vector<CreatureBonus> s_bonuses;
-
-void clearCreatureBonuses()
-{
-    s_bonuses.clear();
-}
-
 void resetCharter()
 {
     memset(&s_effects,0,sizeof(s_effects));
     if (!s_mask) {
-        // A rematch can restore the same scenario without replacing its
-        // creature table. With no charter snapshot, undo dated grants here.
-        for (unsigned i = 0; i < s_bonuses.size(); ++i) {
-            const TurnCreature& grant = s_bonuses[i].total;
-            TCreatureTypeTraits& t = creatureTable[grant.unit];
-            t.hitPoints -= grant.hp;
-            t.cost[GOLD] -= grant.gold;
-        }
-        clearCreatureBonuses();
         return;
     }
     for (int i=0; i<kNumCreatureAndSiegeWeaponTypes; ++i) {
@@ -98,8 +76,6 @@ void resetCharter()
         t.attributes=p.attributes;
         t.cost[GOLD]=p.price;
     }
-    // The snapshot predates all daily increases, including script 41's.
-    clearCreatureBonuses();
     s_sale=0;
     s_mask=0;
 }
@@ -174,46 +150,11 @@ int regularPrice(int unit)
     return emit(e,r) ? r.price : live;
 }
 
-bool raiseCreature(const Listener& listener, const TurnCreature& target)
+// The new price holds after the sale of today, too.
+void changePrice(int unit, int full)
 {
-    const int unit = target.unit;
-    if (!unitAvailable(unit) || (!target.hp && !target.gold))
-        return false;
-    int hp = target.hp;
-    int gold = target.gold;
-    unsigned i;
-    for (i = 0; i < s_bonuses.size(); ++i) {
-        const CreatureBonus& prior = s_bonuses[i];
-        if (prior.listener == listener.index && prior.total.unit == unit) {
-            hp -= prior.total.hp;
-            gold -= prior.total.gold;
-            break;
-        }
-    }
-
-    // Adjust the full price first so a discount never loses an odd coin.
-    TCreatureTypeTraits& t = creatureTable[unit];
-    const int full = regularPrice(unit);
-    if (hp < 0 || gold < 0 || t.hitPoints > INT_MAX - hp ||
-        (gold && (full < 0 || full > INT_MAX - gold)))
-        return false;
-    if (i == s_bonuses.size()) {
-        CreatureBonus entry;
-        entry.listener = listener.index;
-        entry.total = target;
-        s_bonuses.push_back(entry);
-    } else {
-        s_bonuses[i].total = target;
-    }
-    t.hitPoints += hp;
-    if (gold) {
-        t.cost[GOLD] = full + gold;
-        if (s_sale) {
-            s_prior[unit].fullPrice = t.cost[GOLD];
-            t.cost[GOLD] /= s_sale;
-        }
-    }
-    return true;
+    s_prior[unit].fullPrice = full;
+    creatureTable[unit].cost[GOLD] = s_sale ? full / s_sale : full;
 }
 
 void charterPrices(int player)

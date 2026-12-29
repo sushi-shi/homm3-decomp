@@ -52,7 +52,7 @@ extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 // changes and those of the week never mix.
 //
 //   creatureTable[unit] = lasting value + s_boost[unit]
-enum { WeekStats = 7, WeekGrowth = 6 };
+enum { WeekHealth = 4, WeekGrowth = 6, WeekStats };
 static int s_boost[kNumCreatureAndSiegeWeaponTypes][WeekStats];
 static const char* const s_boostColumns[WeekStats] = {
     "week.attack", "week.defense", "week.min_damage", "week.max_damage", "week.health", "week.speed", "week.growth"
@@ -79,6 +79,11 @@ bool weekBonus(int unit)
 int weekGrowth(int unit)
 {
     return unsigned(unit) < kNumCreatureAndSiegeWeaponTypes ? s_boost[unit][WeekGrowth] : 0;
+}
+
+int weekHealth(int unit)
+{
+    return unsigned(unit) < kNumCreatureAndSiegeWeaponTypes ? s_boost[unit][WeekHealth] : 0;
 }
 
 bool boostCreature(int unit, int stat, int amount)

@@ -2,7 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local W = require("../api/world")
-local roster = require("./rival_roster")
+local State = require("../api/state")
 
 -- The computer's first heroes arrive with experience.
 local function veterans(e: E.TurnStarted, _: E.TurnStartedResult)
@@ -44,27 +44,39 @@ local function scout(e: E.TurnStarted, _: E.TurnStartedResult)
     end
 end
 
--- Top up the first ally who needs help. A player can give only its
--- surplus, so the next ally cannot send the same supplies back.
+-- When the turn of a computer is over and the next player has the income of
+-- the morning, it tops up the first ally who needs help. It gives only what
+-- it can spare, so the next ally cannot send the same supplies back.
 local reserve = {20, 10, 20, 10, 10, 10, 5000, 10}
-local function share(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "settle" or e.subject ~= "summary" or not roster.computer(e) then return end
-    local team = e.players[e.player].team
-    if team < 0 then return end
-    for step = 1, #e.players - 1 do
-        local id = (e.player + step) % #e.players
-        local ally = e.players[id]
-        if not ally.alive or ally.human or ally.team ~= team then continue end
-        for i, minimum in ipairs(reserve) do
-            local stock = 2147483647 - ally.capacity[i - 1]
-            local surplus = e.wallet.resources[i - 1] - minimum
-            if stock >= minimum or surplus <= 0 then continue end
-            r.transfer.amount[i - 1] = math.min(minimum - stock, surplus)
-            r.transfer.enabled = true
-            r.transfer.to = id
+local giver = State.game("team_funds.giver")
+local function finished(e: E.TurnEnded, _: E.TurnEndedResult)
+    giver:set(if e.player then e.player.color + 1 else 0)
+end
+
+local function help(from: W.Player, ally: W.Player): boolean
+    local gave = false
+    for i, minimum in ipairs(reserve) do
+        local id = i - 1
+        local missing = minimum - ally:resource(id)
+        local surplus = math.min(from:resource(id) - minimum, from:spare(id))
+        if missing <= 0 or surplus <= 0 then continue end
+        local amount = math.min(missing, surplus)
+        if from:take(id, amount) then
+            ally:give(id, amount)
+            gave = true
         end
-        if r.transfer.enabled then return end
+    end
+    return gave
+end
+
+local function share(_: E.TurnStarted, _r: E.TurnStartedResult)
+    local from = W.game:player(giver:get() - 1)
+    giver:set(0)
+    if not from or not from.alive or from.human or from.team < 0 then return end
+    for step = 1, 7 do
+        local ally = W.game:player((from.color + step) % 8)
+        if ally and ally.alive and not ally.human and ally:allied(from) and help(from, ally) then return end
     end
 end
 
-return table.freeze({veterans = veterans, covet = covet, scout = scout, share = share})
+return table.freeze({veterans = veterans, covet = covet, scout = scout, finished = finished, share = share})

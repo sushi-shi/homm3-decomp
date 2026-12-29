@@ -95,7 +95,6 @@ int chosenModule(const char* module);
 void changeModuleSetting(const char* module, int value);
 void restoreTraits();
 void endTurn();
-void handOver(int from);
 void startTurn(int player);
 // Permanent gains stop at the displayed maximum. Temporary effects that
 // the game has to reverse may impose a lower ceiling.

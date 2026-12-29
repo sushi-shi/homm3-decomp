@@ -120,7 +120,10 @@
     "description": "Reveal five squares around human and neutral target towns to their computer enemies at the start and each week."
   },
   "team_funds": {
-    "events": {"Turn": "rival_campaign.share"},
+    "events": {
+      "TurnEnded": "rival_campaign.finished",
+      "TurnStarted": {"rule": "rival_campaign.share", "priority": 10001}
+    },
     "description": "A computer may help its next living computer ally cover shortages. Keep local reserves and funds for the donor's next loan payment."
   },
   "trained_ai": {

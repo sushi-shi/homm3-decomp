@@ -18,8 +18,9 @@ bool boostCreature(int unit, int stat, int amount);
 bool weekBonus(int unit);
 // Takes the week's bonus from the tables of creatures, and gives it back with false.
 void liftWeek(bool lift);
-// What the current week adds to the growth of a unit.
+// What the current week adds to the growth and to the health of a unit.
 int weekGrowth(int unit);
+int weekHealth(int unit);
 // The old week ends and the rules choose the creature that breeds more in
 // the new one, -1 for none.
 int drawWeek(int creature);

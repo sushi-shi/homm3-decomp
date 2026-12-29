@@ -45,7 +45,6 @@ void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards)
 namespace Era {
 namespace {
 
-int previousSeat = -1;
 bool firstSeat;
 
 void calendar(Turn& e, int phase, int player, bool first)
@@ -72,13 +71,6 @@ void calendar(Turn& e, int phase, int player, bool first)
         p.human = gpGame->IsHuman(i);
         p.localHuman = gpGame->IsLocalHuman(i);
         p.team = gpGame->GetTeam(i);
-        if (phase == TurnPhaseSettle && p.alive && !p.human &&
-            (gpGame->player[i].numHeroes || gpGame->player[i].numTowns)) {
-            Wallet target = {0};
-            if (snapshotWallet(target, i))
-                for (int j = 0; j <= NUM_RESOURCES; ++j)
-                    p.capacity[j] = INT_MAX - max(0, target.resources[j]);
-        }
         if (p.alive && p.human && firstHuman < 0)
             firstHuman = i;
     }
@@ -174,11 +166,6 @@ struct SiteMatch {
     unsigned object;
 };
 
-bool creatureRequested(const TurnCreature& target)
-{
-    return target.unit || target.hp || target.gold;
-}
-
 bool actorRequested(const TurnActors& plan)
 {
     if (plan.scope || plan.count || plan.claim || plan.publish || plan.ai || plan.doors)
@@ -271,50 +258,6 @@ bool rankingRequested(const TurnRanking& ranking)
         if (ranking.heroes[i].slot || ranking.heroes[i].value)
             return true;
     return false;
-}
-
-bool transferRequested(const TurnTransfer& transfer)
-{
-    if (transfer.enabled || transfer.to)
-        return true;
-    for (int i = 0; i <= NUM_RESOURCES; ++i)
-        if (transfer.amount[i])
-            return true;
-    return false;
-}
-
-void transferFunds(const Listener& listener, const MemoryActor& actor,
-                   const Turn& e, const TurnResult& r)
-{
-    const int from = e.player, to = r.transfer.to;
-    if (e.phase != TurnPhaseSettle || e.subject != TurnSubjectSummary ||
-        !r.transfer.enabled || changeRequested(r) || unsigned(from) >= kNumPlayers ||
-        unsigned(to) >= kNumPlayers || from == to) {
-        rejectRequest(listener, "a transfer requires a separate settlement request");
-        return;
-    }
-    const int team = gpGame->GetTeam(from);
-    Wallet receiver = {0};
-    if (gpGame->IsHuman(from) || gpGame->IsHuman(to) || team < 0 ||
-        gpGame->GetTeam(to) != team || !snapshotWallet(receiver, to)) {
-        rejectRequest(listener, "a transfer requires two surviving computer allies");
-        return;
-    }
-    ResourceDelta debit = {0}, credit = {0};
-    int amount[Rules::Resources];
-    memcpy(amount, r.transfer.amount, sizeof(amount));
-    if (!Rules::limitTransfer(from, amount))
-        return;
-    if (!canTransfer(e.wallet, receiver, amount, debit, credit)) {
-        rejectRequest(listener, "transfer exceeds the available stock or recipient capacity");
-        return;
-    }
-    PendingMemory pending;
-    const int rows = walletRows(e.wallet, debit) + walletRows(receiver, credit);
-    if (!prepareMemory(listener, actor, e.memory, r.memory, pending, rows))
-        return;
-    applyChange(e.wallet, debit);
-    applyChange(receiver, credit);
 }
 
 // Validate the whole group before the first merge. A player can combine
@@ -475,10 +418,6 @@ bool applyRequest(const Listener& listener, const MemoryActor& actor,
                   const Turn& e, const TurnResult& r, int& reply)
 {
     reply = 1;
-    if (transferRequested(r.transfer)) {
-        transferFunds(listener, actor, e, r);
-        return false;
-    }
     if (r.equip.item || r.equip.slot)
         return transformItem(listener, e, r, reply);
     if (prizeRequested(r.hero.prize) || r.use.gain == ItemGainExchange) {
@@ -565,12 +504,12 @@ bool applyRequest(const Listener& listener, const MemoryActor& actor,
 
 bool mapPhase(int phase)
 {
-    return phase == TurnPhaseDay || phase == TurnPhaseRestore;
+    return phase == TurnPhaseDay;
 }
 
 bool localTurn(int phase, int player)
 {
-    return !mapPhase(phase) && phase != TurnPhaseSettle && player == giCurPlayer &&
+    return !mapPhase(phase) && player == giCurPlayer &&
            !gbGoSolo && gpGame->IsLocalHuman(player) && gpGame->GetLocalPlayerGamePos() == player;
 }
 
@@ -589,7 +528,6 @@ bool onRoster(int player, int heroId)
 void resetTurnOrder()
 {
     restoreDimensionDoor();
-    previousSeat = -1;
     firstSeat = false;
 }
 
@@ -603,25 +541,6 @@ bool opensDay()
     const bool first = firstSeat;
     firstSeat = false;
     return first;
-}
-
-// Consume the handoff before any delivery. In particular the last computer
-// player of the previous day has already collected the new day's income.
-bool settleTurn(bool first)
-{
-    const int from = previousSeat;
-    previousSeat = -1;
-    if (unsigned(from) >= kNumPlayers)
-        return true;
-    TurnOrder settlement(TurnPhaseSettle, from, first);
-    return settlement.finish();
-}
-
-void handOver(int from)
-{
-    previousSeat = from;
-    if (gpCurPlayer->IsHuman() && !gpCurPlayer->IsLocalHuman())
-        settleTurn(firstSeat);
 }
 
 TurnOrder::TurnOrder(TurnPhaseNames phase, int player, bool first, Occasion* rules, int base)
@@ -839,9 +758,9 @@ bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_po
     if (!emitOne(m_listener, e, r) || !current())
         return false;
     if (*r.chat || r.dailyNotice || r.compare ||
-        creatureRequested(r.creature) || r.refresh ||
+        r.refresh ||
         r.step || r.prompt.kind != PromptNone || !validPrompt(r.prompt) || walkRequested(r) ||
-        rankingRequested(r.ranking) || changeRequested(r) || transferRequested(r.transfer)) {
+        rankingRequested(r.ranking) || changeRequested(r)) {
         rejectRequest(m_listener, "an object response can change only its current site");
         return false;
     }
@@ -955,7 +874,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             return;
         if (m_phase == TurnPhaseStarting && (r.step || r.prompt.kind != PromptNone ||
             (r.walk != WalkNone && r.walk != WalkActors) || changeRequested(r) ||
-            transferRequested(r.transfer) || rankingRequested(r.ranking))) {
+            rankingRequested(r.ranking))) {
             rejectRequest(m_listener, "the starting phase accepts only an initial actor walk");
             return;
         }
@@ -964,7 +883,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             return;
         }
         if ((r.step || r.prompt.kind != PromptNone) && (r.refresh ||
-            r.compare || creatureRequested(r.creature) || m_phase == TurnPhaseRestore)) {
+            r.compare)) {
             rejectRequest(m_listener, "a turn step cannot include a walk or table change");
             return;
         }
@@ -1001,7 +920,6 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
                 provides(m_listener, "followers") && !r.dailyNotice && !*r.chat &&
                 r.prompt.kind == PromptNone && !walkRequested(r) && !rankingRequested(r.ranking) &&
                 !r.refresh && !r.compare &&
-                !creatureRequested(r.creature) && !transferRequested(r.transfer) &&
                 !gameplayRequested(r) && !memoryRequested(r);
             if (!alone || (r.scatter ? (e.subject != TurnSubjectSummary || searchRequested(r.search)) :
                           (!roster || e.subject != TurnSubjectHero || r.step || !validSearch(r.search)))) {
@@ -1022,9 +940,9 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
         if (r.dailyNotice || *r.chat) {
             if (!e.interactive || e.phase != TurnPhaseBegin || e.subject != TurnSubjectSummary ||
                 r.step || (r.prompt.kind != PromptNone && r.prompt.kind != PromptNotice) ||
-                r.refresh || creatureRequested(r.creature) ||
+                r.refresh ||
                 r.compare || walkRequested(r) || rankingRequested(r.ranking) ||
-                transferRequested(r.transfer) || changeRequested(r) || (r.prompt.kind == PromptNotice && prompts >= 16)) {
+                changeRequested(r) || (r.prompt.kind == PromptNotice && prompts >= 16)) {
                 rejectRequest(m_listener, "a turn announcement requires a separate local human opening request");
                 return;
             }
@@ -1040,7 +958,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
                 rejectRequest(m_listener, "a turn prompt requires an active local human");
                 return;
             }
-            if (walkRequested(r) || rankingRequested(r.ranking) || transferRequested(r.transfer) ||
+            if (walkRequested(r) || rankingRequested(r.ranking) ||
                 changeRequested(r) || (!r.step && r.prompt.kind != PromptNotice)) {
                 rejectRequest(m_listener, "a turn prompt requires a separate request and a step for an answer");
                 return;
@@ -1077,7 +995,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             }
         } else if (r.step) {
             if (afterHeroes || walkRequested(r) || rankingRequested(r.ranking) ||
-                transferRequested(r.transfer) || !gameplayRequested(r)) {
+                !gameplayRequested(r)) {
                 rejectRequest(m_listener, "a turn step requires a prompt or a gameplay change");
                 return;
             }
@@ -1094,15 +1012,6 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
 void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& actor,
                          const TurnCandidates* candidates)
 {
-    if (m_phase == TurnPhaseRestore || creatureRequested(r.creature)) {
-        if ((m_phase != TurnPhaseDay && m_phase != TurnPhaseRestore) || e.subject != TurnSubjectSummary ||
-            r.compare || r.refresh ||
-            walkRequested(r) || rankingRequested(r.ranking) ||
-            changeRequested(r) || transferRequested(r.transfer) ||
-            (creatureRequested(r.creature) && !raiseCreature(m_listener, r.creature)))
-            rejectRequest(m_listener, "a creature bonus requires its own day or restore summary");
-        return;
-    }
     const bool heroWalk = r.walk == WalkHeroes || r.walk == WalkRoster || r.walk == WalkInventories ||
                           r.walk == WalkRanking || r.walk == WalkHeroesThenSummary;
     if (r.refresh && (e.subject != TurnSubjectSummary || (r.walk != WalkHeroes && r.walk != WalkRoster && r.walk != WalkInventories) ||
@@ -1118,18 +1027,18 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
     } else if (rankingRequested(r.ranking)) {
         const bool clear = e.subject == TurnSubjectSummary && !r.ranking.count &&
                            m_phase == TurnPhaseBegin && m_player >= 0 && !gpGame->IsHuman(m_player);
-        if ((!candidates && !clear) || r.walk != WalkNone || changeRequested(r) || transferRequested(r.transfer))
+        if ((!candidates && !clear) || r.walk != WalkNone || changeRequested(r))
             rejectRequest(m_listener, "a ranking requires a separate response to the hero list");
         else
             saveHeroRanking(m_listener, actor, e, r);
     } else if (candidates) {
-        if (r.walk != WalkNone || changeRequested(r) || transferRequested(r.transfer))
+        if (r.walk != WalkNone || changeRequested(r))
             rejectRequest(m_listener, "a hero list accepts only a ranking");
     } else if (r.walk == WalkNone) {
         int reply;
         if (applyRequest(m_listener, actor, e, r, reply) && r.hero.prize.kind == PrizeEncounter)
             resumeBattle(e.day);
-    } else if (e.subject != TurnSubjectSummary || changeRequested(r, heroWalk) || transferRequested(r.transfer)) {
+    } else if (e.subject != TurnSubjectSummary || changeRequested(r, heroWalk)) {
         rejectRequest(m_listener, "a walk requires a separate summary request");
     } else if (r.walk == WalkTavern) {
         tavern(e, r);
