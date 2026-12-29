@@ -32,6 +32,13 @@ class Choice:
     names: str
 
 
+@dataclass(frozen=True)
+class Ref:
+    """A handle to something in the game, see era/world.py. A script reads
+    it as that entity, or as nothing when the game sends a negative number."""
+    entity: str
+
+
 records = {}
 events = {}
 action_events = set()
@@ -773,11 +780,10 @@ event("Workforce", dict(town=integer, owner=Range(0,7), current=stock,
       dict(source=workerSource, title=Text(200),
            offers=Array(record("WorkOffer", wage=stock, label=Text(128)),7),
            memory=memoryEdits), actions=True)
-# Before ownership changes, with the original hall counts and both wallets.
-event("TownClaim", dict(town=integer, name=Text(64), hall=Range(1,4), halls=Array(stat,4),
-                        former=wallet, incoming=wallet, human=bool, visible=bool, difficulty=Range(0,4),
-                        allied=bool, gift=bool, recapture=bool, tyrant=bool, memory=memoryCells),
-      dict(transfer=Array(stock,8), message=Text(140), memory=memoryEdits), actions=True)
+# A town is about to change hands. Both owners are still as before.
+# "gift" is a handover between players, "returned" a giver taking it back.
+event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"),
+                           visible=bool, gift=bool, returned=bool, tyrant=bool), dict())
 event("MineReserve", dict(width=integer, underground=bool), dict(minimum=stock, maximum=stock))
 event("MineInfo", dict(resource=Range(0, 6), remaining=integer), dict(amount=stock))
 
@@ -3189,8 +3195,9 @@ def generate():
                    *(f'        "on{name}",' for name in events), "    };",
                    '    return unsigned(event) < eventCount ? names[event] : "unknown event";', "}", *methods])
     from events import layouts
+    import world
     channels = layouts()
-    manifest = "\n".join(header + channels).encode()
+    manifest = "\n".join(header + channels).encode() + world.manifest()
     # The same marker covers rule snapshots in the VC6 game, the C++17
     # interpreter, the content linker and the public declarations.
     here = Path(__file__).resolve().parent
@@ -3213,7 +3220,9 @@ def generate():
                   for name, (view, result) in events.items()]
     return {f: "\n".join(lines) + "\n" for f, lines in
             (("era_events.h", header), ("rule_names.inc", names), ("event_layouts.inc", channels),
-             ("native_signatures.inc", signatures), ("native_ids.inc", identifiers))}
+             ("native_signatures.inc", signatures), ("native_ids.inc", identifiers),
+             ("era_world.h", world.shared_header()), ("world_members.inc", world.runtime_members()),
+             ("world_dispatch.inc", world.game_dispatch()))}
 
 
 if __name__ == "__main__":

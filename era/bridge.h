@@ -1,6 +1,7 @@
 #ifndef ERA_BRIDGE_H
 #define ERA_BRIDGE_H
 #include "era_events.h"
+#include "era_world.h"
 
 #ifndef _WIN32
 #define __cdecl
@@ -47,7 +48,7 @@ struct NativeGame {
     ListenerAt service;
     Emit combine;
     EmitOne action;
-    void (__cdecl *attach)(void*, Draw, Name, Log);
+    void (__cdecl *attach)(void*, Draw, Name, Log, World::Gate);
     const char* (__cdecl *selected)(void*, unsigned, const char** header);
     const char* (__cdecl *provider)(void*, const char* role);
 };

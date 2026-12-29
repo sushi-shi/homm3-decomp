@@ -1,0 +1,300 @@
+"""The game a rule reads and commands.
+
+A hook hands a script handles to the things involved: a hero, a town, a
+player. A handle has properties to read, some of them writable, and
+commands. Every access goes through one gate into the game, which checks
+it. This table is the whole interface. The game's dispatch, the runtime's
+handles and the Luau declarations are generated from it.
+"""
+from dataclasses import dataclass
+
+INT, BOOL, TEXT = "int", "bool", "text"
+
+
+@dataclass(frozen=True)
+class Ref:
+    """A handle, or nothing when the game has none to give."""
+    entity: str
+
+
+@dataclass(frozen=True)
+class List:
+    """Up to 256 numbers or handles."""
+    item: object
+
+
+@dataclass(frozen=True)
+class Member:
+    entity: str
+    name: str
+    args: tuple      # ((name, type), ...); empty for a property
+    result: object   # None for a command that only succeeds or is refused
+    kind: str        # "get", "set", "query" or "command"
+    doc: str
+
+    @property
+    def op(self):
+        stem = self.name[0].upper() + self.name[1:]
+        return self.entity + stem + ("Set" if self.kind == "set" else "")
+
+    @property
+    def function(self):
+        stem = self.op[len(self.entity):]
+        head = self.entity.lower() if self.entity.isupper() else self.entity[0].lower() + self.entity[1:]
+        return head + stem
+
+
+@dataclass(frozen=True)
+class Entity:
+    name: str
+    cpp: str         # the game's type, empty for a singleton
+    doc: str
+
+
+entities = {}
+members = []
+
+
+def entity(name, cpp, doc):
+    assert name not in entities
+    entities[name] = Entity(name, cpp, doc)
+
+
+def _add(entity_name, name, args, result, kind, doc):
+    assert entity_name in entities, entity_name
+    assert not any(m.entity == entity_name and m.name == name and m.kind == kind for m in members), name
+    assert len(args) <= 8
+    members.append(Member(entity_name, name, tuple(args), result, kind, doc))
+
+
+def get(entity_name, name, result, doc):
+    """A property a script can read: `hero.level`."""
+    _add(entity_name, name, (), result, "get", doc)
+
+
+def var(entity_name, name, result, doc):
+    """A property a script can read and assign: `hero.mana = 10`."""
+    assert result in (INT, BOOL)
+    _add(entity_name, name, (), result, "get", doc)
+    _add(entity_name, name, (("value", result),), None, "set", doc)
+
+
+def query(entity_name, name, args, result, doc):
+    """A question with arguments. Allowed everywhere: `hero:skill(id)`."""
+    _add(entity_name, name, args, result, "query", doc)
+
+
+def command(entity_name, name, args, doc, result=None):
+    """A change to the game. Returns false when the game refuses it.
+    Not available while the game only asks for a hint or an estimate."""
+    _add(entity_name, name, args, result, "command", doc)
+
+
+# ---------------------------------------------------------------- the game
+
+entity("Game", "", "The running scenario.")
+get("Game", "day", INT, "Days since the start, from 1.")
+get("Game", "weekday", INT, "1 to 7.")
+get("Game", "week", INT, "1 to 4.")
+get("Game", "month", INT, "From 1.")
+get("Game", "difficulty", INT, "0 easy to 4 impossible.")
+get("Game", "current", Ref("Player"), "The player whose turn it is.")
+query("Game", "player", [("color", INT)], Ref("Player"), "The player of a color, 0 red to 7 pink.")
+query("Game", "hero", [("id", INT)], Ref("Hero"), "A hero by number.")
+query("Game", "town", [("id", INT)], Ref("Town"), "A town by number.")
+query("Game", "roll", [("low", INT), ("high", INT)], INT,
+      "A number from the game's saved random stream, both ends included.")
+
+entity("Player", "playerData", "A color in the scenario.")
+get("Player", "color", INT, "0 red to 7 pink.")
+get("Player", "human", BOOL, "Played by a person.")
+get("Player", "alive", BOOL, "Still in the game.")
+get("Player", "team", INT, "Players of one team are allies.")
+get("Player", "towns", List(Ref("Town")), "The towns of this player.")
+get("Player", "heroes", List(Ref("Hero")), "The heroes of this player on the map.")
+query("Player", "resource", [("id", INT)], INT, "The stock of one resource.")
+query("Player", "allied", [("other", Ref("Player"))], BOOL, "On the same team.")
+command("Player", "give", [("resource", INT), ("amount", INT)],
+        "Add to a resource. Refused if the stock would pass the engine's limit.")
+command("Player", "take", [("resource", INT), ("amount", INT)],
+        "Take from a resource. Refused if the player has less.")
+
+entity("Town", "town", "A town on the map.")
+get("Town", "id", INT, "The town's number.")
+get("Town", "name", TEXT, "Its name.")
+get("Town", "faction", INT, "0 Castle to 8 Conflux.")
+get("Town", "owner", Ref("Player"), "Nothing for a neutral town.")
+get("Town", "hall", INT, "1 village hall to 4 capitol.")
+get("Town", "fort", INT, "0 none to 3 castle.")
+get("Town", "visitor", Ref("Hero"), "The hero at the gate.")
+get("Town", "garrison", Ref("Hero"), "The hero inside.")
+query("Town", "built", [("building", INT)], BOOL, "Whether a building stands.")
+
+entity("Hero", "hero", "A hero.")
+get("Hero", "id", INT, "The hero's number.")
+get("Hero", "name", TEXT, "The hero's name.")
+get("Hero", "owner", Ref("Player"), "Nothing for a prisoner or a hero in the pool.")
+get("Hero", "level", INT, "Experience level.")
+get("Hero", "experience", INT, "Experience points.")
+get("Hero", "profession", INT, "The hero class, 0 knight to 17 elementalist.")
+var("Hero", "mana", INT, "Spell points. Assignment accepts 0 to 9999.")
+var("Hero", "movement", INT, "Movement points left today. Assignment accepts 0 upward.")
+query("Hero", "primary", [("stat", INT)], INT, "Attack 0, defense 1, power 2, knowledge 3, with all bonuses.")
+query("Hero", "skill", [("id", INT)], INT, "Rank of a secondary skill, 0 for none.")
+command("Hero", "addExperience", [("amount", INT)],
+        "Award experience. Level-ups follow as usual.")
+
+# Pictures are pairs of a kind and a number: a resource 0 to 6 with its
+# amount, 8 an artifact, 9 a spell, 21 a creature with its count.
+entity("UI", "", "Dialogs for the person at this computer during their turn.")
+command("UI", "message", [("text", TEXT), ("pictures", List(INT))],
+        "Show a message and wait for OK. False when nobody is watching.")
+command("UI", "ask", [("text", TEXT), ("pictures", List(INT))],
+        "Ask a yes or no question. False also when nobody can answer.")
+
+
+# ------------------------------------------------------------- generators
+
+def _shape(t):
+    if t is None:
+        return "v"
+    if t == INT:
+        return "i"
+    if t == BOOL:
+        return "b"
+    if t == TEXT:
+        return "t"
+    if isinstance(t, Ref):
+        return "r"
+    if isinstance(t, List):
+        return "L" if isinstance(t.item, Ref) else "l"
+    raise TypeError(t)
+
+
+def _target(t):
+    """The entity a handle result or argument refers to."""
+    if isinstance(t, Ref):
+        return t.entity
+    if isinstance(t, List) and isinstance(t.item, Ref):
+        return t.item.entity
+    return None
+
+
+def shared_header():
+    """Ids and the call record. The game, the DLL and the linker share it."""
+    out = ["// Generated by era/world.py. One gate carries every read and command.",
+           "#ifndef ERA_WORLD_H", "#define ERA_WORLD_H", "#pragma pack(push, 4)",
+           "namespace Era {", "namespace World {",
+           "enum Kind { " + ", ".join("Kind" + name for name in entities) + ", KindCount };",
+           "enum Op {"]
+    out.extend(f"    {m.op}," for m in members)
+    out.extend(["    OpCount", "};",
+                "// The script's feature is borrowed for the call. `reply` carries a text",
+                "// result, or the reason when the game refuses or faults.",
+                "struct Call {",
+                "    int op, id;",
+                "    int args[8];",
+                "    int argc;",
+                "    const char* text;",
+                "    int list[64];",
+                "    int listc;",
+                "    const char* feature;",
+                "    int preview;",
+                "    int out[256];",
+                "    int outc;",
+                "    char reply[4096];",
+                "};",
+                "enum Answer { Fault = -1, Refused = 0, Done = 1 };",
+                "#ifndef _WIN32", "typedef int (*Gate)(Call*);", "#else",
+                "typedef int (__cdecl *Gate)(Call*);", "#endif",
+                "}", "}", "#pragma pack(pop)", "#endif"])
+    return out
+
+
+def game_dispatch():
+    """Prototypes for the game's hand-written members and the switch that
+    finds the subject before calling them."""
+    out = ["// Generated by era/world.py. Included once by src/Game/era_world_api.cpp."]
+    for m in members:
+        cpp = entities[m.entity].cpp
+        subject = f"{cpp}& self, " if cpp else ""
+        out.append(f"static int {m.function}({subject}Call& c);")
+    out.extend(["", "static int dispatchMember(Call& c)", "{", "    switch (c.op) {"])
+    for m in members:
+        cpp = entities[m.entity].cpp
+        if cpp:
+            out.append(f"    case {m.op}: {{ {cpp}* self = find{m.entity}(c.id); "
+                       f"return self ? {m.function}(*self, c) : gone(c, \"{m.entity}\"); }}")
+        else:
+            out.append(f"    case {m.op}: return {m.function}(c);")
+    out.extend(["    default: return fault(c, \"unknown game call\");", "    }", "}"])
+    return out
+
+
+def runtime_members():
+    """What the runtime needs to turn a field access into a call."""
+    out = ["// Generated by era/world.py.",
+           "constexpr const char* kindNames[] = { " + ", ".join(f'"{name}"' for name in entities) + " };",
+           "constexpr Member members[] = {"]
+    kinds = list(entities)
+    for m in members:
+        args = "".join(_shape(t) for _, t in m.args)
+        target = _target(m.result)
+        refs = [str(kinds.index(_target(t))) if _target(t) else "-1" for _, t in m.args]
+        refs += ["-1"] * (8 - len(refs))
+        out.append(f'    {{World::Kind{m.entity}, "{m.name}", World::{m.op}, MemberKind::{m.kind.capitalize()}, '
+                   f'"{args}", \'{_shape(m.result)}\', {kinds.index(target) if target else -1}, '
+                   f'{{{", ".join(refs)}}}}},')
+    out.append("};")
+    return out
+
+
+def _argument(t):
+    """A list argument may be left out."""
+    return _luau(t, False) + ("?" if isinstance(t, List) else "")
+
+
+def _luau(t, optional=True):
+    if t is None:
+        return "boolean"
+    if t == INT:
+        return "number"
+    if t == BOOL:
+        return "boolean"
+    if t == TEXT:
+        return "string"
+    if isinstance(t, Ref):
+        return t.entity + ("?" if optional else "")
+    if isinstance(t, List):
+        return "{" + _luau(t.item, False) + "}"
+    raise TypeError(t)
+
+
+def declarations():
+    """The Luau types of `require("../api/world")`."""
+    out = ["--!strict", "-- Generated by era/world.py. Do not edit.",
+           "-- A handle is valid during the call that received it. Save numbers, not handles."]
+    for name, e in entities.items():
+        out.extend([f"-- {e.doc}", f"export type {name} = {{"])
+        mine = [m for m in members if m.entity == name]
+        writable = {m.name for m in mine if m.kind == "set"}
+        for m in mine:
+            if m.kind == "set":
+                continue
+            out.append(f"    -- {m.doc}")
+            if m.kind == "get":
+                access = "" if m.name in writable else "read "
+                out.append(f"    {access}{m.name}: {_luau(m.result)},")
+            else:
+                args = "".join(f", {arg}: {_argument(t)}" for arg, t in m.args)
+                out.append(f"    read {m.name}: (self: {name}{args}) -> {_luau(m.result)},")
+        out.append("}")
+    out.extend(["export type World = {read game: Game, read ui: UI}",
+                "-- The runtime supplies the implementation in the sandbox.",
+                "return (nil :: unknown) :: World", ""])
+    return "\n".join(out)
+
+
+def manifest():
+    """Everything that changes the compiled interface, for the schema marker."""
+    return "\n".join(shared_header() + runtime_members()).encode()

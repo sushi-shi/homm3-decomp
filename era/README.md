@@ -22,7 +22,7 @@ Network games use Complete rules. A map cannot execute arbitrary code.
 Each feature keeps its description, bindings, event handlers, permissions
 and text in one definition. Follow `file.export` to the Luau function beside
 it. For example, [Town Treasuries](rules/economy/towns.json) subscribes to
-`TownClaim`. [The capture rule](rules/economy/conquest.luau) decides which
+`TownCaptured`. [The capture rule](rules/economy/conquest.luau) decides which
 conquests qualify and how much of each resource changes hands. The game
 confirms the owners and balances, makes the transfer and displays the
 message written by the rule.

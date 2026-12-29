@@ -247,6 +247,8 @@ class Evaluation {
                 importContext(L, frame);
             } else if (name == "catalog") {
                 importCatalog(L, session.catalog);
+            } else if (name == "world") {
+                importWorld(L);
             } else if (name == "text") {
                 importMessages(L, session.game.text);
             } else if (name == "events" || name == "ids") {
@@ -477,6 +479,7 @@ class Evaluation {
         lua_pushcfunction(L, scalarText, "tostring");
         lua_setglobal(L, "tostring");
         openEvents(L);
+        openWorld(L);
         luaL_sandbox(L);
         // Use the globals installed above even for bytecode that Luau
         // normally accelerates by calling the stock library directly.
@@ -561,20 +564,56 @@ public:
         return std::move(result);
     }
 
+    // A handler that asks the game for a dialog or a battle stays on the
+    // stack while the game dispatches other events. Each call has its own
+    // module instances and budget. The outer one resumes unchanged.
     void dispatch(const Handler& h, const void* input, void* draft)
     {
-        require(!frame.handler, "recursive script dispatch");
+        require(depth < 16, "script dispatch nested too deeply");
+        const EventFrame outer = {session, frame.handler, frame.input, frame.draft, frame.executing, frame.preview};
+        std::map<Text, int> outerImports;
+        outerImports.swap(imports);
+        const unsigned outerBudget = instructions;
+        struct Restore {
+            Evaluation& self;
+            const EventFrame& outer;
+            std::map<Text, int>& outerImports;
+            unsigned outerBudget;
+            ~Restore()
+            {
+                if (self.vm)
+                    for (const auto& entry : self.imports)
+                        if (entry.second > 0)
+                            lua_unref(self.vm.get(), entry.second);
+                self.imports.swap(outerImports);
+                self.frame.handler = outer.handler;
+                self.frame.input = outer.input;
+                self.frame.draft = outer.draft;
+                self.frame.executing = outer.executing;
+                self.frame.preview = outer.preview;
+                self.instructions = outerBudget;
+                --self.depth;
+            }
+        } restore{*this, outer, outerImports, outerBudget};
+        ++depth;
         frame.handler = &h;
         frame.input = input;
         frame.draft = draft;
+        frame.executing = false;
+        frame.preview = false;
         evaluate();
-        for (const auto& entry : imports)
-            lua_unref(vm.get(), entry.second);
-        imports.clear();
-        frame.handler = nullptr;
-        frame.input = frame.draft = nullptr;
     }
+
+    unsigned depth = 0;
+    friend const EventFrame& runningFrame(lua_State* L);
 };
+
+const EventFrame& runningFrame(lua_State* L)
+{
+    const auto& frame = Evaluation::get(L).frame;
+    require(frame.executing && frame.handler, "the game is available only to a running event handler");
+    return frame;
+}
 
 void runEvent(const Session& s, const Handler& h, const void* input, void* draft)
 {

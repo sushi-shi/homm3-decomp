@@ -513,6 +513,9 @@
     <ClCompile Include="era_rounds.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="era_world_api.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="era_rule_actions.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

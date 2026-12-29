@@ -13,7 +13,16 @@ struct EventFrame {
     const void* input = nullptr;
     void* draft = nullptr;
     bool executing = false;
+    // A hint or an estimate. It may read the game and must not change it.
+    bool preview = false;
 };
+
+// The innermost handler. A handler that opens a dialog or starts a battle
+// stays on the stack while the game calls other handlers.
+const EventFrame& runningFrame(lua_State* L);
+void openWorld(lua_State* L);
+void importWorld(lua_State* L);
+void pushHandle(lua_State* L, int kind, int id);
 
 void openEvents(lua_State* L);
 void importContext(lua_State* L, EventFrame& frame);

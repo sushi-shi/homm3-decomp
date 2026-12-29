@@ -11,6 +11,7 @@
 #include "expansion.h"
 #include "font.h"
 #include "era.h"
+#include "era_world_api.h"
 #include "misc.h"
 #include "era_random.h"
 #include <objbase.h>
@@ -249,7 +250,7 @@ static bool openRuntime(Rules::Api& api, const char* folder, const std::string& 
         return false;
     }
     if (&api == &s_ruleGame) {
-        api.game->attach(api.session, drawNumber, nameOf, handlerFailed);
+        api.game->attach(api.session, drawNumber, nameOf, handlerFailed, World::gate);
     } else {
         std::string enabled;
         for (unsigned i = 0; ; ++i) {

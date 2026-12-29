@@ -75,6 +75,8 @@ struct Book {
     Draw random = nullptr;
     Name title = nullptr;
     Log report = nullptr;
+    // Every read and command of a running script enters the game here.
+    World::Gate world = nullptr;
 
     struct Data {
         std::map<std::string, int> limits;

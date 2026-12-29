@@ -29,7 +29,7 @@
     "messages": {
       "captured": "After securing {town}, you loot the treasury!"
     },
-    "events": {"TownClaim": "conquest.capture"},
+    "events": {"TownCaptured": "conquest.capture"},
     "attributes": ["reward"],
     "bindings": [
       {"rule": "conquest.difficulty", "at": [{"on": "attribute", "stat": "reward", "allow": {"scale": true}}]}

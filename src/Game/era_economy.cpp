@@ -453,78 +453,17 @@ void treasury(town& site, int newOwner, bool visible)
     // expires on the next real capture, even without the treasury rule.
     if (!gift && givers)
         store(GivenTown, site.id, 0);
-    Listener listener;
-    if (!firstListener(onTownClaim, listener))
-        return;
-    const MemoryActor actor = MemoryActor::forTown(site.id, former, true);
-    if (!actor.current() || &site != &gpGame->townPool[site.id])
-        return;
-    TownClaim e = {0};
+    // The rule reads both treasuries and moves the spoils itself.
+    TownCaptured e = {0};
     e.town = site.id;
-    strncpy(e.name, site.cName.c_str(), sizeof(e.name) - 1);
-    e.hall = hall(site);
-    e.former.player = e.incoming.player = -1;
-    e.difficulty = gpGame->sSetup.difficulty;
+    e.former = unsigned(former) < kNumPlayers ? former : -1;
+    e.incoming = unsigned(newOwner) < kNumPlayers ? newOwner : -1;
     e.visible = visible;
     e.gift = gift;
-    if (former >= 0) {
-        if (!snapshotWallet(e.former, former))
-            return;
-        e.tyrant = read(TyrantPlayer, 0) == former + 1;
-        const playerData& source = gpGame->player[former];
-        for (int i = 0; i < source.numTowns; ++i) {
-            const int id = source.towns[i];
-            if (unsigned(id) >= gpGame->townPool.size() || gpGame->townPool[id].playerOwner != former)
-                return;
-            ++e.halls[hall(gpGame->townPool[id]) - 1];
-        }
-    }
-    if (newOwner >= 0) {
-        if (!snapshotWallet(e.incoming, newOwner))
-            return;
-        e.recapture = (givers & (1 << newOwner)) != 0;
-        e.human = gpGame->IsHuman(newOwner);
-        e.allied = former >= 0 && gpGame->OnSameTeam(former, newOwner);
-    }
-    do {
-        TownClaimResult r = {{0}};
-        if (!actor.current() || !readMemory(listener, actor, e.memory) || !emitOne(listener, e, r))
-            continue;
-
-        // A transfer can only debit the outgoing owner and credit the new one.
-        // Each listener sees the balances left by its predecessors.
-        bool transfer = false;
-        for (int j = 0; j <= NUM_RESOURCES; ++j)
-            transfer = transfer || r.transfer[j] != 0;
-        ResourceDelta debit = {0}, credit = {0};
-        if (transfer && !canTransfer(e.former, e.incoming, r.transfer, debit, credit)) {
-            rejectRequest(listener, "invalid transfer between town owners");
-            continue;
-        }
-        PendingMemory pending;
-        const int rows = transfer ? walletRows(e.former, debit) + walletRows(e.incoming, credit) : 0;
-        if (!prepareMemory(listener, actor, e.memory, r.memory, pending, rows))
-            continue;
-        if (transfer) {
-            applyChange(e.former, debit);
-            applyChange(e.incoming, credit);
-        }
-        commitMemory(pending);
-        if (visible && e.human && r.message[0]) {
-            std::vector<type_dialog_resource> pictures;
-            for (int j = 0; j <= NUM_RESOURCES; ++j)
-                if (r.transfer[j])
-                    addPicture(pictures, j, r.transfer[j]);
-            if (pictures.empty())
-                NormalDialog(r.message, NORMAL_DIALOG_DEFAULT);
-            else
-                showPictures(r.message, pictures, false, EightPictures);
-        }
-        if (!actor.current() || !activeListener(listener) ||
-            (former >= 0 && !snapshotWallet(e.former, former)) ||
-            (newOwner >= 0 && !snapshotWallet(e.incoming, newOwner)))
-            return;
-    } while (nextListener(listener));
+    e.returned = e.incoming >= 0 && (givers & (1 << newOwner)) != 0;
+    e.tyrant = e.former >= 0 && read(TyrantPlayer, 0) == former + 1;
+    TownCapturedResult r;
+    emit(e, r);
 }
 
 int mineLife(int width, bool underground)

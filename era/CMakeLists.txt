@@ -44,13 +44,13 @@ set_source_files_properties("${era_allocator}" TARGET_DIRECTORY Luau.VM PROPERTI
   INCLUDE_DIRECTORIES "${LUAU_SOURCE}/VM/src")
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-  "${CMAKE_CURRENT_SOURCE_DIR}/schema.py" "${CMAKE_CURRENT_SOURCE_DIR}/events.py" "${CMAKE_CURRENT_SOURCE_DIR}/bridge.h" "${CMAKE_CURRENT_SOURCE_DIR}/rule_api.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/schema.py" "${CMAKE_CURRENT_SOURCE_DIR}/events.py" "${CMAKE_CURRENT_SOURCE_DIR}/world.py" "${CMAKE_CURRENT_SOURCE_DIR}/bridge.h" "${CMAKE_CURRENT_SOURCE_DIR}/rule_api.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/rules/catalog.json" "${CMAKE_CURRENT_SOURCE_DIR}/rules/api/game.luau")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/schema.py"
                 "${CMAKE_CURRENT_BINARY_DIR}/generated" COMMAND_ERROR_IS_FATAL ANY)
 
 add_library(EraLuau SHARED runtime/session.cpp runtime/data.cpp runtime/state.cpp
-  runtime/link.cpp runtime/luau.cpp runtime/resolve.cpp runtime/events.cpp)
+  runtime/link.cpp runtime/luau.cpp runtime/resolve.cpp runtime/events.cpp runtime/world.cpp)
 include(native/sources.cmake)
 if(WIN32)
   set_target_properties(EraLuau PROPERTIES PREFIX "")

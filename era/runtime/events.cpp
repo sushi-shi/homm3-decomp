@@ -9,7 +9,7 @@
 
 namespace Era::Rules {
 namespace {
-enum class Kind { Boolean, Integer, Text, Choice, Record };
+enum class Kind { Boolean, Integer, Text, Choice, Record, Ref };
 
 struct Layout;
 struct Field {
@@ -151,6 +151,12 @@ int index(lua_State* L)
         std::memcpy(&value, src, sizeof value);
         if (field->kind == Kind::Boolean) {
             lua_pushboolean(L, value != 0);
+        } else if (field->kind == Kind::Ref) {
+            // The layout's lower bound is the kind of the handle.
+            if (value < 0)
+                lua_pushnil(L);
+            else
+                pushHandle(L, field->low, value);
         } else if (field->kind == Kind::Choice) {
             String options(field->choices);
             for (int i = 0; i < value && !options.empty(); ++i) take(options);
@@ -201,6 +207,8 @@ int assign(lua_State* L)
     }
     case Kind::Record:
         fail("cannot replace a draft record");
+    case Kind::Ref:
+        fail("a handle cannot be assigned");
     }
     std::memcpy(dest, &value, sizeof value);
     return 0;
@@ -451,6 +459,7 @@ void invokeHandler(lua_State* L, EventFrame& frame)
     auto* out = static_cast<Bytes*>(frame.draft);
     pushView(L, {channel.view, nullptr, static_cast<const Bytes*>(frame.input), nullptr});
     pushView(L, {channel.draft, nullptr, out, out});
+    frame.preview = channel.preview;
     frame.executing = true;
     lua_call(L, 2, 0);
     frame.executing = false;

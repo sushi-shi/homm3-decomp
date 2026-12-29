@@ -10,6 +10,7 @@ from compiler import Compiler
 import events
 import messages
 import schema
+import world
 
 ROOT = Path(__file__).resolve().parent / "rules"
 DEVELOPMENT = ROOT.parent / "development"
@@ -363,6 +364,7 @@ def sdk_sources(modules, encounters):
         "ids": types(catalog),
         "catalog": events.catalogue(catalog).encode(),
         "events": events.declarations().encode(),
+        "world": world.declarations().encode(),
         "text": messages.declarations(modules).encode(),
     }
     for name in LIBRARIES:

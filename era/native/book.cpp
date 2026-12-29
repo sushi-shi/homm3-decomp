@@ -7,12 +7,13 @@ Book* book(void* session)
     return session ? &static_cast<Rules::Session*>(session)->game : nullptr;
 }
 
-void __cdecl attach(void* session, Draw rng, Name title, Log notify)
+void __cdecl attach(void* session, Draw rng, Name title, Log notify, World::Gate world)
 {
     if (Book* b = book(session)) {
         b->random = rng;
         b->title = title;
         b->report = notify;
+        b->world = world;
     }
 }
 
