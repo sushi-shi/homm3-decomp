@@ -52,7 +52,6 @@
     },
     "attributes": ["growth", "cost", "power", "reward"],
     "definitions": {
-      "rules": {"neutralTown": true},
       "creatures": {
         "fireMessenger": {"twice": true, "alive": true, "morale": true, "freeAttack": false,
                           "fireImmune": false, "noMeleePenalty": false, "undead": false, "dragon": false},

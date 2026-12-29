@@ -787,7 +787,6 @@ bool generatedMap()
 bool manyCapitols() { return setting(World::SettingManyCapitols) != 0; }
 bool allowTownless() { return setting(World::SettingTownlessPlayers) != 0; }
 
-bool neutralTown() { return setting(World::SettingNeutralTown) != 0; }
 bool hasMithril() { return setting(World::SettingMithril) != 0; }
 int mithrilValue() { return hasMithril() ? setting(World::SettingMithrilValue) : 0; }
 bool transfers() { return Rules::available(Rules::Market) || Rules::available(Rules::Project); }

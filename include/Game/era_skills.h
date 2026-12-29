@@ -13,7 +13,6 @@ struct BattleSides;
 bool hasMithril();
 int mithrilValue();
 bool hasMithril();
-bool neutralTown();
 int protectedDuration(const army* target, int spell, int rounds);
 bool fliesBack(int creature);
 bool warfareMember(int skill);
