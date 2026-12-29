@@ -33,6 +33,7 @@ struct Channel {
     const Layout* view;
     const Layout* draft;
     bool preview;
+    int estimate; // where the event says that this call is only an estimate, or -1
 };
 
 #include "event_layouts.inc"
@@ -326,7 +327,7 @@ int nameOf(lua_State* L)
 int roll(lua_State* L)
 {
     const auto& frame = current(L);
-    require(!channels[frame.handler->channel].preview, "a preview cannot consume the random stream");
+    require(!frame.preview, "a preview cannot consume the random stream");
     const int low = integer(L, 1), high = integer(L, 2);
     require(int64_t(high) - low < INT_MAX, "random range too wide");
     lua_pushinteger(L, frame.session.game.roll(low, high));
@@ -459,7 +460,8 @@ void invokeHandler(lua_State* L, EventFrame& frame)
     auto* out = static_cast<Bytes*>(frame.draft);
     pushView(L, {channel.view, nullptr, static_cast<const Bytes*>(frame.input), nullptr});
     pushView(L, {channel.draft, nullptr, out, out});
-    frame.preview = channel.preview;
+    frame.preview = channel.preview ||
+        (channel.estimate >= 0 && *reinterpret_cast<const int*>(static_cast<const Bytes*>(frame.input) + channel.estimate));
     frame.executing = true;
     lua_call(L, 2, 0);
     frame.executing = false;

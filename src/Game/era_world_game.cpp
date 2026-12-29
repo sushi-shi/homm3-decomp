@@ -215,6 +215,14 @@ int setWareOf(TArtifact* wares, Call& c)
 int gameWare(Call& c) { return wareOf(gpGame->marketArtifacts, c); }
 int gameSetWare(Call& c) { return setWareOf(gpGame->marketArtifacts, c); }
 
+int gameNote(Call& c)
+{
+    char line[1024];
+    sprintf(line, "%.200s: %.800s", c.feature, c.text);
+    report(line);
+    return number(c, 1);
+}
+
 int gameStored(Call& c)
 {
     if (!Store::validName(c.text) || !Store::validOwner(c.args[1], c.args[2]))

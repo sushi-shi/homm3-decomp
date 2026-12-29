@@ -37,6 +37,8 @@ void battleAction(combatManager& battle, ActionStage stage, const army* actor,
 void regroup(combatManager& battle);
 void actionNotice(const army& actor, const char* text, bool frenzy);
 army* transform(army* who, army* victim);
+// Whether a creature has room where the stack stands.
+bool formFits(const army& who, int id);
 void restoreForms(combatManager& battle);
 const char* scrollHint(int spell);
 }

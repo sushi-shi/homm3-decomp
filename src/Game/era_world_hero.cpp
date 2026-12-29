@@ -356,7 +356,9 @@ int heroFight(hero& self, Call& c)
     if (!unitAvailable(c.args[0]) || c.args[1] <= 0)
         return fault(c, "a fight needs a creature of this map and a positive count");
     const int square = squareOf(self.mapX, self.mapY, self.mapZ);
-    if (!gpAdvManager || unsigned(player) >= kNumPlayers || square < 0 || !self.heroArmy.HasCreatures())
+    // Before the map is on the screen, and during another battle, nobody
+    // would run this one.
+    if (!gpAdvManager || gpAdvManager->status != baseManager::STATUS_ACTIVE || unsigned(player) >= kNumPlayers || square < 0 || !self.heroArmy.HasCreatures())
         return refuse(c, "the hero cannot fight here");
     int count = c.args[1];
     const type_point at = squarePoint(square);

@@ -38,6 +38,8 @@ set(era_sources
   era_world_contents.cpp
   era_world_army.cpp
   era_world_catalog.cpp
+  era_world_battle.cpp
+  era_battle_hooks.cpp
   era_hooks.cpp
   era_store.cpp
   era_abyss.cpp

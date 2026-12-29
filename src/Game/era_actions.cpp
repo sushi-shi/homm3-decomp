@@ -310,7 +310,7 @@ void useScrolls(combatManager& battle, const Listener& who, const BattleAction& 
 
 // A stack of side 0 keeps its hex D and needs the one in front of it, F.
 //             side 0   D F ->   <- F D   side 1
-static bool room(const army& who, int id)
+bool formFits(const army& who, int id)
 {
     if (!(akCreatureTypeTraits[id].attributes & creatureDoubleWide))
         return true;
@@ -364,7 +364,7 @@ static bool form(army& who, int phase, int victim, MetamorphResult& result)
         e.hp[i] = t.hitPoints;
         e.high[i] = t.wanderingHigh;
         e.fight[i] = t.baseFightValue;
-        e.room[i] = phase == 2 || room(who,i);
+        e.room[i] = phase == 2 || formFits(who,i);
     }
     // Carry exact losses across earlier forms as whole Metamorphs
     // and a partial wound. The final form is still live in the event.

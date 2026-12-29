@@ -1,0 +1,258 @@
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "game.h"
+#include "global.h"
+#include "hero.h"
+#include "army.h"
+#include "cmbtmgr.h"
+#include "creaturetype.h"
+#include "spelldefs.h"
+#include "era.h"
+#include "era_actions.h"
+#include "era_battle_hooks.h"
+#include "era_battle_memory.h"
+#include "era_strikes.h"
+#include "era_world_impl.h"
+#include "bridge.h"
+
+#include <limits.h>
+
+// A battle hook hands over the battle and its stacks by their numbers.
+// Rules read and change them through src/Game/era_world_battle.cpp.
+namespace Era {
+
+// The attempt whose stacks are on the field.
+static unsigned s_open;
+
+bool battleOpen()
+{
+    return s_open && s_open == BattleStorage::serial() && gpCombatManager;
+}
+
+int stackHandle(const army* stack)
+{
+    if (!stack || stack->armyType == eCreatureNone)
+        return -1;
+    const int id = stackGeneration(*stack);
+    return id > 0 ? id : -1;
+}
+
+// The computer weighs its moves on copies of a stack. The rules see the
+// stack that the copy was made from.
+static int original(const army* stack)
+{
+    if (!stack || !gpCombatManager || unsigned(stack->group) >= 2 ||
+        unsigned(stack->index) >= combatManager::MAX_COMBAT_ARMIES)
+        return -1;
+    return stackHandle(&gpCombatManager->Armies[stack->group][stack->index]);
+}
+
+void battleSetup(combatManager& battle)
+{
+    s_open = &battle == gpCombatManager ? BattleStorage::serial() : 0;
+    if (!battleOpen() || !handles(onBattleSetup))
+        return;
+    BattleSetup e = {0};
+    BattleSetupResult r;
+    emit(e, r);
+}
+
+void battleStart(combatManager&)
+{
+    if (!battleOpen() || !handles(onBattleStarted))
+        return;
+    BattleStarted e = {0};
+    BattleStartedResult r;
+    emit(e, r);
+}
+
+void roundStart(combatManager&)
+{
+    if (!battleOpen())
+        return;
+    World::endTimedChanges();
+    if (!handles(onRoundStarted))
+        return;
+    RoundStarted e = {0};
+    RoundStartedResult r;
+    emit(e, r);
+}
+
+void stackEntered(const army& stack)
+{
+    if (!battleOpen() || !handles(onStackEntered))
+        return;
+    StackEntered e = {0, stackHandle(&stack)};
+    StackEnteredResult r;
+    if (e.stack > 0)
+        emit(e, r);
+}
+
+void stackReady(const army& stack)
+{
+    if (!battleOpen() || !handles(onStackReady))
+        return;
+    StackReady e = {0, stackHandle(&stack)};
+    StackReadyResult r;
+    if (e.stack > 0)
+        emit(e, r);
+}
+
+void stackTurn(combatManager&, const army& stack, bool again)
+{
+    if (!battleOpen() || !handles(onStackTurn))
+        return;
+    StackTurn e = {0, stackHandle(&stack), again};
+    StackTurnResult r;
+    if (e.stack > 0)
+        emit(e, r);
+}
+
+static int spellOf(const combatManager& battle, int order)
+{
+    return order == COMBAT_ACTION_CAST_SPELL && unsigned(battle.giNextActionExtra) < kNumSpellsAndCreatureEffects
+        ? battle.giNextActionExtra : -1;
+}
+
+bool ordering(combatManager& battle)
+{
+    if (!battleOpen() || !handles(onOrdering))
+        return true;
+    const int hex = battle.giNextActionGridIndex;
+    const bool onField = combatManager::ValidHex(hex);
+    Ordering e = {0};
+    e.stack = stackHandle(battle.get_current_army());
+    e.order = battle.giNextAction;
+    e.spell = spellOf(battle, battle.giNextAction);
+    e.hex = onField ? hex : -1;
+    e.target = onField ? stackHandle(battle.cell[hex].get_army()) : -1;
+    e.computer = battle.is_computer_action();
+    OrderingResult r = {0};
+    if (!emit(e, r) || !r.cancel)
+        return true;
+    // The computer would only choose the same order again.
+    battle.giNextAction = e.computer ? COMBAT_ACTION_SKIP_TURN : COMBAT_ACTION_NONE;
+    battle.giNextActionGridIndex = combatManager::INVALID_HEX_INDEX;
+    return false;
+}
+
+void ordered(combatManager& battle, int actor, int order, int hex, int target)
+{
+    if (!battleOpen() || !handles(onOrdered))
+        return;
+    Ordered e = {0};
+    e.stack = World::findStack(actor) ? actor : -1;
+    e.order = order;
+    e.spell = spellOf(battle, order);
+    e.hex = combatManager::ValidHex(hex) ? hex : -1;
+    e.target = World::findStack(target) ? target : -1;
+    OrderedResult r;
+    emit(e, r);
+}
+
+void attacking(const army& source, const army& target, bool ranged)
+{
+    if (!battleOpen() || !handles(onAttacking))
+        return;
+    const StrikeFrame* blow = StrikeFrame::current();
+    Attacking e = {0};
+    e.source = stackHandle(&source);
+    e.target = stackHandle(&target);
+    e.ranged = ranged;
+    e.role = blow ? int(blow->role) : int(StrikeOrdinary);
+    e.strike = blow ? blow->ordinal : 1;
+    AttackingResult r;
+    if (e.source > 0 && e.target > 0)
+        emit(e, r);
+}
+
+bool attacked(const army& source, const army& target, bool ranged, int killed, bool landed)
+{
+    if (!battleOpen() || !handles(onAttacked))
+        return false;
+    const StrikeFrame* blow = StrikeFrame::current();
+    Attacked e = {0};
+    e.source = stackHandle(&source);
+    e.target = stackHandle(&target);
+    e.ranged = ranged;
+    e.role = blow ? int(blow->role) : int(StrikeOrdinary);
+    e.strike = blow ? blow->ordinal : 1;
+    e.killed = max(0, killed);
+    e.landed = landed;
+    AttackedResult r = {0};
+    return e.source > 0 && e.target > 0 && emit(e, r) && r.silence;
+}
+
+int damaging(const army* source, const army& target, const hero* caster, int spell, int base, int amount,
+             bool ranged, bool estimate)
+{
+    if (amount <= 0 || !battleOpen() || !handles(onDamaging))
+        return amount;
+    const StrikeFrame* blow = estimate ? NULL : StrikeFrame::current();
+    Damaging e = {0};
+    e.source = estimate ? original(source) : stackHandle(source);
+    e.target = estimate ? original(&target) : stackHandle(&target);
+    e.hero = caster && World::findHero(caster->id) == caster ? int(caster->id) : -1;
+    e.spell = unsigned(spell) < kNumSpellsAndCreatureEffects ? spell : -1;
+    e.ranged = ranged;
+    // The blast of a shot, a breath or a cloud reaches others than its target.
+    e.beside = blow && blow->source == source && blow->target != &target;
+    e.base = max(0, base);
+    e.estimate = estimate;
+    if (e.target <= 0)
+        return amount;
+    DamagingResult r = {amount};
+    return emit(e, r) ? r.amount : amount;
+}
+
+void troopsLost(const army& stack, int count)
+{
+    if (count <= 0 || !battleOpen() || !handles(onTroopsLost))
+        return;
+    TroopsLost e = {0};
+    e.stack = stackHandle(&stack);
+    e.count = count;
+    // A Fire Shield burns the attacker during its own blow.
+    const StrikeFrame* blow = StrikeFrame::current();
+    e.source = blow ? stackHandle(blow->source == &stack ? blow->target : blow->source) : -1;
+    TroopsLostResult r;
+    if (e.stack > 0)
+        emit(e, r);
+}
+
+void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, int power)
+{
+    if (!battleOpen() || !handles(onSpellCast) || unsigned(spell) >= kNumSpellsAndCreatureEffects)
+        return;
+    const bool creature = kind == combatManager::eCasterCreature;
+    const hero* caster = !creature && unsigned(battle.currControl) < 2 ? battle.Heroes[battle.currControl] : NULL;
+    SpellCast e = {0};
+    e.spell = spell;
+    e.hex = combatManager::ValidHex(hex) ? hex : -1;
+    e.side = battle.currControl;
+    e.caster = kind;
+    e.hero = caster && World::findHero(caster->id) == caster ? int(caster->id) : -1;
+    e.source = creature ? stackHandle(battle.get_current_army()) : -1;
+    e.rank = rank;
+    e.power = max(0, power);
+    SpellCastResult r;
+    emit(e, r);
+}
+
+void battleEnds(combatManager&, int winner, bool retreat, bool surrender)
+{
+    if (!battleOpen())
+        return;
+    if (handles(onBattleEnded)) {
+        BattleEnded e = {0};
+        e.winner = unsigned(winner) < 2 ? winner : -1;
+        e.retreat = retreat;
+        e.surrender = surrender;
+        BattleEndedResult r;
+        emit(e, r);
+    }
+    s_open = 0;
+}
+
+}

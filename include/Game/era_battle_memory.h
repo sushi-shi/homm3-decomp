@@ -1,6 +1,8 @@
 #ifndef HOMM3_ERA_BATTLE_MEMORY_H
 #define HOMM3_ERA_BATTLE_MEMORY_H
 
+#include "era_store.h"
+
 #include <vector>
 
 namespace Era {
@@ -28,6 +30,7 @@ class BattleStorage {
     BattleRow* m_rows;
     BattleTurns* m_turns;
     std::vector<RoundMark> m_marks;
+    Store::BattleValues m_fields;
     unsigned m_id;
 
     void clear();
@@ -46,6 +49,8 @@ public:
     static int marked(const Listener& who, const BattleStack& stack);
     static void mark(const Listener& who, const BattleStack& stack, int flags);
     static std::vector<RoundMark>& marks();
+    // The numbers that rules keep for this battle, NULL outside of one.
+    static Store::BattleValues* fields() { return s_active ? &s_active->m_fields : 0; }
     void retry();
     void takeOpening(BattleStorage& pending);
     bool deferRewards(BattleStorage& pending);

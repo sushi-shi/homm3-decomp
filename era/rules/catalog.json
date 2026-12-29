@@ -214,6 +214,22 @@
     "cloverField2", "cursedGround2", "evilFog", "favorableWinds", "fieryFields", "holyGround",
     "lucidPools", "magicClouds", "magicPlains2", "rocklands"
   ],
+  "Ground": [
+    "coast", "magicPlains", "cursedGround", "holyGround", "evilFog", "cloverField",
+    "lucidPools", "fieryFields", "rocklands", "magicClouds"
+  ],
+  "Stat": [
+    "attack", "defense", "speed", "health", "minDamage", "maxDamage",
+    "shots", "casts", "replies"
+  ],
+  "Trait": [
+    "wide", "flying", "shooter", "breath", "living", "siege",
+    "machine", "king1", "king2", "king3", "mindImmune", "ray",
+    "noMeleePenalty", "unused", "fireImmune", "twoAttacks", "freeAttack", "noMorale",
+    "undead", "manyHeads", "fireball", "fallen", "summoned", "clone",
+    "morale", "waiting", "done", "defending", "noBody", "red",
+    "grey", "dragon"
+  ],
   "Track": [
     "experience", "level", "credit", "practice", "attack", "defense",
     "power", "knowledge"

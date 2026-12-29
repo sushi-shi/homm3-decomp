@@ -96,20 +96,6 @@ void monsterMorning(int player)
     }
 }
 
-// A vulnerability multiplies the damage that survived the normal
-// immunity and resistance checks.
-int exposure(int unit, int spell, int, int damage)
-{
-    if (!handles(onMagicExposure) || damage <= 0)
-        return damage;
-    MagicExposure e = {unit,spell};
-    MagicExposureResult r = {100};
-    if (!emit(e,r) || r.percent==100)
-        return damage;
-    const __int64 value = (__int64)damage*r.percent/100;
-    return value >= INT_MAX ? INT_MAX : int(value);
-}
-
 // Renew a short ward only at a round boundary. Dispelling it creates
 // an opening until then. A hero's stronger or longer spell takes priority.
 static void wards(combatManager& battle)

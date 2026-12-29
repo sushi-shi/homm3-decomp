@@ -29,6 +29,7 @@
 #include "era_commanders.h"
 #include "era_actions.h"
 #include "era_battle.h"
+#include "era_battle_hooks.h"
 #include "era_battle_bars.h"
 #include "era_skills.h"
 #include "era_input.h"
@@ -1666,6 +1667,7 @@ void combatManager::DoVictory(i32 winningGroup)
     Era::volleyLosses(*this);
     Era::castOver(*this);
     Era::collectMachines(*this,winningGroup);
+    Era::battleEnds(*this, winningGroup, gbRetreatWin, gbSurrenderWin);
     Era::restoreForms(*this);
     const bool guest = Era::randomLeader();
     Era::BattleOutcome outcome(winningGroup, Heroes[COMBAT_ATTACKER], guest ? NULL : Heroes[COMBAT_DEFENDER],
@@ -2765,6 +2767,8 @@ army* combatManager::placeArmyAt(ECombatSide iSide, i32 iSlot, TCreatureType iMo
     newArmy->sMonInfo.attributes |= iSetAttributes;
     if (!replaced)
         numArmies[iSide]++;
+    if (!retainedGeneration)
+        Era::stackEntered(*newArmy);
 
     if (!bFizzleItIn || IsQuickCombat())
         return newArmy;

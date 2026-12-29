@@ -9,7 +9,6 @@ void resetPerks();
 void configurePerks();
 void monsterMorning(int player);
 const MonsterPerkResult& perks(int unit);
-int exposure(int unit, int spell, int original, int damage);
 void beginInstinct(combatManager& battle);
 void instinctRound(combatManager& battle);
 void instinctTurn(army& who);

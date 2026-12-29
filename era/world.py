@@ -14,7 +14,8 @@ INT, BOOL, TEXT = "int", "bool", "text"
 @dataclass(frozen=True)
 class Ref:
     """A handle, or nothing when the game has none to give. With `always`
-    the member cannot come back empty, so a script need not check."""
+    the member cannot come back empty, so a script need not check. An
+    `optional` argument may be left out."""
     entity: str
     always: bool = False
     optional: bool = False   # an argument that may be left out
@@ -300,6 +301,8 @@ limit("machinePrice", 0, 100, 0, "Gold that a war machine counts for in the pric
 limit("corruptBand", 0, 4095, 0, "A band of this size is a mistake of the map and is taken away.")
 limit("smallestBand", 0, 4095, 0, "Smaller bands of the map grow to this size.")
 
+query("Game", "note", [("text", TEXT)], BOOL, "Write a line to era.log, to see what a rule does.")
+
 entity("Player", "playerData", "A color in the scenario.")
 get("Player", "color", INT, "0 red to 7 pink.")
 get("Player", "name", TEXT, "The player's name.")
@@ -563,6 +566,97 @@ get("Object", "entrance", Ref("Square"), "The square a visitor steps on.")
 get("Object", "inscription", TEXT, "What a sign or an ocean bottle says, nothing for any other object.")
 command("Object", "inscribe", [("text", TEXT)],
         "Write a new text on a sign or into an ocean bottle. An empty one brings back the game's own line.")
+
+# A battle side is 0 for the attacker and 1 for the defender. A hex is a
+# number from 0 to 186, see era/rules/api/hex.luau.
+entity("Battle", "combatManager", "The battle being fought.")
+get("Battle", "round", INT, "From 1. Nothing has begun at 0, during setup and tactics.")
+get("Battle", "attempt", INT, "1, and one more each time the battle is fought again.")
+get("Battle", "placement", BOOL, "The tactics phase is on.")
+get("Battle", "quick", BOOL, "Fought without pictures.")
+get("Battle", "terrain", INT, "The ground of the field, see the catalog.")
+get("Battle", "ground", INT, "The magical ground, see the catalog. -1 for ordinary ground.")
+get("Battle", "ships", BOOL, "Fought on the decks of two ships.")
+get("Battle", "fort", INT, "The defender's walls: 0 none to 3 castle.")
+get("Battle", "town", Ref("Town"), "The town under siege.")
+get("Battle", "place", Ref("Object"), "The map square of the battle.")
+get("Battle", "control", INT, "The side that gives the current order.")
+get("Battle", "active", Ref("Stack"), "The stack whose turn it is.")
+query("Battle", "hero", [("side", INT)], Ref("Hero"), "The hero of a side.")
+query("Battle", "player", [("side", INT)], Ref("Player"), "The player of a side, nothing for wild monsters.")
+query("Battle", "human", [("side", INT)], BOOL, "A person plays this side.")
+query("Battle", "stacks", [("side", INT)], List(Ref("Stack")), "The stacks of a side, the fallen included.")
+query("Battle", "at", [("hex", INT)], Ref("Stack"), "The living stack on a hex.")
+query("Battle", "free", [("hex", INT)], BOOL, "No stack, obstacle, wall or moat on this hex.")
+command("Battle", "log", [("text", TEXT)], "Add a line to the battle log. False when nobody is watching.")
+command("Battle", "sound", [("file", TEXT)], "Play a .wav file. False when nobody is watching.")
+command("Battle", "summon", [("side", INT), ("creature", INT), ("count", INT), ("hex", INT)],
+        "Put a new stack on a free hex. It does not stay in the army. "
+        "Refused when the hex is taken or the side has no slot left.", result=Ref("Stack"))
+command("Battle", "cast", [("side", INT), ("spell", INT), ("hex", INT), ("rank", INT), ("power", INT)],
+        "The hero of a side casts a spell for free, as an artifact does. Refused without a hero or a target.")
+
+entity("Stack", "army", "A stack in the battle. It keeps its handle while it lies fallen.")
+get("Stack", "id", INT, "The number of this stack. No other stack of the battle gets it.")
+get("Stack", "name", TEXT, "The creature's name, singular for one creature.")
+get("Stack", "creature", INT, "What it is made of.")
+get("Stack", "tier", INT, "The creature's level, 0 to 6.")
+get("Stack", "side", INT, "The side it belongs to.")
+get("Stack", "control", INT, "The side that commands it. Hypnotize changes that.")
+get("Stack", "owner", Ref("Hero"), "The hero it belongs to.")
+get("Stack", "hero", Ref("Hero"), "The hero who commands it.")
+get("Stack", "slot", INT, "Its army slot, 0 to 6. -1 for machines, summons, clones and officers.")
+get("Stack", "alive", BOOL, "At least one creature stands.")
+get("Stack", "disabled", BOOL, "Blinded, petrified or paralyzed.")
+get("Stack", "hex", INT, "Where it stands.")
+get("Stack", "front", INT, "The hex before it that a wide creature fills as well, else the same hex.")
+get("Stack", "life", INT, "The health of all its creatures together.")
+get("Stack", "morale", INT, "-3 to 3.")
+get("Stack", "luck", INT, "-3 to 3.")
+get("Stack", "effects", List(INT), "The spells on it.")
+var("Stack", "count", INT, "How many creatures stand. Assignment accepts 1 to the initial number.")
+var("Stack", "initial", INT, "How many there were. Resurrection stops there.")
+var("Stack", "wound", INT, "The health that the first creature has lost.")
+# The numbers of one creature, with the hero's skills and without spells.
+# An assignment lasts for the rest of the battle.
+var("Stack", "attack", INT, "Attack skill.")
+var("Stack", "defense", INT, "Defense skill.")
+var("Stack", "speed", INT, "Hexes per turn.")
+var("Stack", "health", INT, "Health of one creature.")
+var("Stack", "minDamage", INT, "Least damage of one creature.")
+var("Stack", "maxDamage", INT, "Most damage of one creature.")
+var("Stack", "shots", INT, "Shots left.")
+var("Stack", "casts", INT, "Spells left.")
+var("Stack", "replies", INT, "How often it can still strike back this round.")
+query("Stack", "is", [("trait", INT)], BOOL, "Whether it has a trait of the catalog.")
+query("Stack", "effect", [("spell", INT)], INT, "Rounds left of a spell on it, 0 without it.")
+query("Stack", "effectRank", [("spell", INT)], INT, "The rank of a spell on it, 0 to 3.")
+query("Stack", "accepts", [("spell", INT), ("side", INT)], BOOL,
+      "Whether a side may aim a spell at it: right kind of target and not immune.")
+command("Stack", "resist", [("spell", INT), ("side", INT)],
+        "Try its immunities and magic resistance against a spell of a side. True if it resists.")
+command("Stack", "damage", [("amount", INT), ("source", TEXT)],
+        "Deal damage that can be blocked like a blow. The log names the source, nothing if it is empty. "
+        "How many died, nothing if the stack has already fallen.", result=INT)
+command("Stack", "heal", [("amount", INT)], "Close the wound of its first creature. How much was healed.", result=INT)
+command("Stack", "raise", [("health", INT), ("lasting", BOOL)],
+        "Heal it and bring back creatures up to its initial number, for this battle or for good. "
+        "How many rose.", result=INT)
+command("Stack", "affect", [("spell", INT), ("rounds", INT), ("rank", INT), ("caster", Ref("Hero", optional=True))],
+        "Put the effect of a spell on it, without a cast and without resistance. "
+        "A caster adds what a specialist's spell gains.")
+command("Stack", "dispel", [("spell", INT)], "Take a spell off it. Refused if it has none.")
+command("Stack", "change", [("stat", INT), ("amount", INT), ("rounds", INT)],
+        "Add to a stat of the catalog for some rounds, this one included, or for the battle with 0.")
+command("Stack", "mark", [("trait", INT), ("on", BOOL)], "Give it a trait or take it away for this battle.")
+command("Stack", "cast", [("spell", INT), ("hex", INT), ("rank", INT), ("power", INT)],
+        "It casts a spell at a hex, outside its own turn. False if the target is missing, immune or resists.")
+command("Stack", "strike", [("target", Ref("Stack"))], "One more blow at a neighbor, without an answer.")
+command("Stack", "shoot", [("target", Ref("Stack"))], "One more shot. It costs ammunition.")
+command("Stack", "move", [("hex", INT)], "Go to a hex within its reach.")
+command("Stack", "become", [("creature", INT), ("count", INT)],
+        "Take another shape. Refused if that does not fit where it stands.")
+command("Stack", "show", [("effect", INT)], "Play a picture effect of the catalog on it.")
 
 # Pictures are pairs of a kind and a number: a kind of the catalog's `picture`
 # list, such as a resource with its amount, an artifact, a spell, or a

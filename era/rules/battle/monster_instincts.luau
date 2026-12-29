@@ -71,10 +71,14 @@ local fire = table.freeze({spell.landMine, spell.fireWall, spell.fireball, spell
 local destructive = table.freeze({spell.iceBolt, spell.frostRing, spell.lightningBolt, spell.chainLightning,
     spell.titanBolt, spell.implosion, spell.meteorShower})
 
-local function exposure(e: E.MagicExposure, r: E.MagicExposureResult)
-    if e.unit ~= c.ghost and e.unit ~= c.mummy then return end
-    if table.find(fire, e.spell) or (e.unit == c.ghost and table.find(destructive, e.spell)) then
-        r.percent = G.measure("power", r.percent, {high = 1000})
+-- A vulnerability multiplies the damage that immunity and resistance left.
+local function exposure(e: E.Damaging, r: E.DamagingResult)
+    local target = e.target
+    if e.spell < 0 or not target then return end
+    local ghost = target.creature == c.ghost
+    if not ghost and target.creature ~= c.mummy then return end
+    if table.find(fire, e.spell) or (ghost and table.find(destructive, e.spell)) then
+        r.amount = N.bounded(r.amount * G.measure("power", 100, {high = 1000}) // 100)
     end
 end
 

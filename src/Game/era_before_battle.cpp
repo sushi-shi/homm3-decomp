@@ -144,6 +144,8 @@ void BattleStorage::retry()
 // CombatMonsterEvent splits the guards and calls DoCombat.
 void BattleStorage::takeOpening(BattleStorage& pending)
 {
+    if (m_outer == &pending)
+        m_fields.swap(pending.m_fields);
     if (m_outer == &pending && !m_rows && pending.m_rows) {
         m_rows = pending.m_rows;
         pending.m_rows = NULL;
@@ -157,6 +159,7 @@ bool BattleStorage::deferRewards(BattleStorage& pending)
 {
     if (s_active != this || m_outer != &pending || pending.m_rows)
         return false;
+    pending.m_fields.swap(m_fields);
     pending.m_rows = m_rows;
     m_rows = NULL;
     pending.m_id = ++s_attemptId;

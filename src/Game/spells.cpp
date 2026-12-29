@@ -17,6 +17,7 @@
 #include "era_site_battle.h"
 #include "era_instinct.h"
 #include "era_battle.h"
+#include "era_battle_hooks.h"
 #include "era_henchmen.h"
 #include "era_talents.h"
 #include "era_gear.h"
@@ -1638,6 +1639,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             }
         }
     }
+    Era::spellCast(*this, spellId, targetIndex, bIsMonsterSpell, mastery, power);
 }
 
 // Keep the caller's prompt unless the spell or target provides a more
@@ -3935,7 +3937,7 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
         damage = Era::spellShield(targetArmy, iSpellType, original, damage);
         // OnMagicCorrectedResistance.
         damage = Era::henchDamage(*this,damage);
-        damage = Era::exposure(targetArmy->armyType,iSpellType,original,damage);
+        damage = Era::damaging(NULL, *targetArmy, castingHero, iSpellType, original, damage, false, !real);
         damage = Era::spellImpact(*this, *targetArmy, iSpellType, original, damage, real, castingHero);
         damage = ModifySpellDamageForSpells(damage, iSpellType, targetArmy);
         if (u32(iSpellType) < kNumSpells && (akSpellTraits[iSpellType].m_flags & SPELL_FLAG_DAMAGE)) {

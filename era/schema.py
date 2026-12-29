@@ -44,6 +44,7 @@ events = {}
 action_events = set()
 query_events = set()
 preview_events = set()
+estimate_flags = {}
 
 
 def record(name, /, **fields):
@@ -61,7 +62,12 @@ def event(name, inputs, outputs, *, actions=False, query=False, preview=False):
         action_events.add(name)
     if query:
         query_events.add(name)
-    if preview:
+    # A preview reads and changes nothing. The name of a flag of the event
+    # makes only those calls previews that have it set.
+    if isinstance(preview, str):
+        assert inputs[preview] is bool, name
+        estimate_flags[name] = preview
+    elif preview:
         preview_events.add(name)
 
 
@@ -752,6 +758,52 @@ event("LevelGained", dict(hero=Ref("Hero"), level=integer, setup=bool), dict(not
 # "gift" is a handover, not a conquest.
 event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"),
                            visible=bool, gift=bool, tyrant=bool), dict())
+
+# A battle. "BattleSetup" comes when both armies stand on the field,
+# "BattleStarted" after the tactics phase, before anybody has acted.
+# "StackEntered" is a summons, a clone or a reinforcement.
+event("BattleSetup", dict(battle=Ref("Battle")), dict())
+event("BattleStarted", dict(battle=Ref("Battle")), dict())
+event("RoundStarted", dict(battle=Ref("Battle")), dict())
+event("StackEntered", dict(battle=Ref("Battle"), stack=Ref("Stack")), dict())
+# Once a round a stack's turn comes up. Fear, bad morale or a spell can take
+# it away before "StackTurn", when the stack acts.
+event("StackReady", dict(battle=Ref("Battle"), stack=Ref("Stack")), dict())
+# "again" is a second turn in one round: good morale or the end of a wait.
+event("StackTurn", dict(battle=Ref("Battle"), stack=Ref("Stack"), again=bool), dict())
+# An order is given to a stack and later has been carried out. "target" is
+# who stands on the hex. A rule may take the order back before. The stack
+# then keeps its turn, or loses it if the computer gave the order.
+fieldOrder = Choice("none spell move defend retreat surrender melee shoot wait wall creatureSpell heal skip ability")
+event("Ordering", dict(battle=Ref("Battle"), stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
+                       hex=Range(-1,186), target=Ref("Stack"), computer=bool), dict(cancel=bool))
+event("Ordered", dict(battle=Ref("Battle"), stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
+                      hex=Range(-1,186), target=Ref("Stack")), dict())
+# One blow or volley: "attack" by order, "preempt" before it, "reply" to it
+# or an "extra" one. "strike" counts them. "landed" means it cost health and
+# "silence" keeps the target from striking back.
+blowRole = Choice("attack preempt reply extra")
+event("Attacking", dict(battle=Ref("Battle"), source=Ref("Stack"), target=Ref("Stack"), ranged=bool,
+                        role=blowRole, strike=stock), dict())
+event("Attacked", dict(battle=Ref("Battle"), source=Ref("Stack"), target=Ref("Stack"), ranged=bool,
+                       role=blowRole, strike=stock, killed=stock, landed=bool), dict(silence=bool))
+# Damage of a blow, a shot or a spell, once for each stack it reaches.
+# "beside" is a stack that was not aimed at. "base" is the damage before
+# resistances and "amount" what other rules have made of it. The game also
+# asks for the forecast that a player sees and for the computer's plans.
+# Then "estimate" is set and a rule can neither change anything nor draw.
+event("Damaging", dict(battle=Ref("Battle"), source=Ref("Stack"), target=Ref("Stack"), hero=Ref("Hero"),
+                       spell=Range(-1,80), ranged=bool, beside=bool, base=stock, estimate=bool),
+      dict(amount=stock), preview="estimate")
+# Creatures of a stack have died. The stack has fallen when none is left.
+# "source" is the stack whose blow it was.
+event("TroopsLost", dict(battle=Ref("Battle"), stack=Ref("Stack"), source=Ref("Stack"), count=stock), dict())
+event("SpellCast", dict(battle=Ref("Battle"), spell=Range(0,80), hex=Range(-1,186), side=Range(0,1),
+                        caster=Choice("hero creature artifact scroll"), hero=Ref("Hero"), source=Ref("Stack"),
+                        rank=mastery, power=stock), dict())
+# The battle is decided and the survivors still stand. If the player fights
+# it again, what rules did to heroes, players and saved fields is undone.
+event("BattleEnded", dict(battle=Ref("Battle"), winner=Range(-1,1), retreat=bool, surrender=bool), dict())
 
 
 event("AITown", dict(neutral=bool, human=bool, player=Range(0, 7), rival=bool),
@@ -1975,7 +2027,6 @@ event("MonsterPerk", dict(unit=creatureId, trained=bool),
            spellImmune=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
            revivalTier=Range(0,8)))
 event("TroopLoss", dict(unit=creatureId, count=damage), dict(lost=damage))
-event("MagicExposure", dict(unit=creatureId, spell=integer), dict(percent=Range(0,1000)))
 # Reactions can apply a short influence, cast as the attacker, or just
 # check resistance before applying secondary damage. A hold on a cast
 # requires the chosen target stat to drop. Revival restores at most the

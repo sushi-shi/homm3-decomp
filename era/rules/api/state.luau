@@ -149,4 +149,16 @@ return table.freeze({
     object = function(name: string): Saved<W.Object>
         return saved(name, 4, function(o: W.Object) return o.square end)
     end,
+    -- The next three belong to the current battle and are forgotten when it
+    -- ends. If the player fights it again, those of the battle and of a side
+    -- keep their numbers. The stacks are new ones and begin at zero.
+    battle = function(name: string): Saved<W.Battle>
+        return saved(name, 16, function(_: W.Battle) return 0 end)
+    end,
+    side = function(name: string): Saved<number>
+        return saved(name, 17, function(side: number) return side end)
+    end,
+    stack = function(name: string): Saved<W.Stack>
+        return saved(name, 18, function(s: W.Stack) return s.id end)
+    end,
 })

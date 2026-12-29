@@ -16,6 +16,7 @@
 #include "era_site_battle.h"
 #include "era_repairs.h"
 #include "era_actions.h"
+#include "era_battle_hooks.h"
 #include "era_deploy.h"
 #include "era_garrison.h"
 #include "era_field.h"
@@ -133,6 +134,7 @@ int roundNow()
 // _NoMoreTactic (0x75D04A), then the scripts by the number of their file.
 void endTactics(combatManager& battle)
 {
+    battleStart(battle);
     addSiteTroops(battle, true);
     santaGuards(battle);
     reinforce(battle);
@@ -177,6 +179,7 @@ void battleRound(combatManager& battle)
     BattleTurns& turns = BattleStorage::turns();
     const bool first = !turns.round;
     Rules::startRound(turns.round + 1);
+    roundStart(battle);
     if (first)
         disarmRound(battle);
     battleAction(battle, EnvironmentRound, NULL);
@@ -233,6 +236,7 @@ void actionScripts(combatManager& b)
     int& order=b.giNextAction;
     int& hex=b.giNextActionGridIndex;
     const bool fight=!b.InPlacementPhase;
+    ordering(b);
     if (fight && actor && (strikes(b) || order == COMBAT_ACTION_ARMY_MOVE ||
             order == COMBAT_ACTION_ARMY_WAIT || order == COMBAT_ACTION_ARMY_DEFENSE) &&
         b.is_computer_action())
@@ -314,6 +318,8 @@ void actionEnds(combatManager& b)
     if (action.active && action.order == COMBAT_ACTION_ARMY_SHOOT_ATTACK && gun)
         machineShot(gun, resolveStack(action.target), VolleyDone);
     officerTaught();
+    if (action.active)
+        ordered(b, action.actor.generation, action.order, action.hex, action.target.generation);
     if (action.active)
         battleAction(b, ActedStack, resolveStack(action.actor), action.requested,
                      action.order, action.hex, resolveStack(action.target), action.placement);

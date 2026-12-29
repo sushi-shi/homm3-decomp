@@ -5,6 +5,7 @@
 // era_world_game.cpp, era_world_hero.cpp, era_world_town.cpp,
 // era_world_map.cpp, era_world_contents.cpp, era_world_army.cpp,
 // era_world_catalog.cpp and era_world_rules.cpp, era_world_ui.cpp.
+// era_world_catalog.cpp, era_world_battle.cpp and era_world_ui.cpp.
 // A member checks its arguments against the live game
 // and answers, refuses or reports a fault. It knows no rule.
 #include "platform.h"
@@ -21,6 +22,9 @@
 #include "era_world.h"
 #include "era_rule_settings.h"
 #include "era_world_api.h"
+
+class army;
+class combatManager;
 
 namespace Era {
 struct ScreenButton;
@@ -77,6 +81,11 @@ int owner(int color);
 bool wantedArtifact(int id);
 int readSetting(Call& c, Setting which);
 int assignSetting(Call& c, Setting which);
+// The running battle is number 0. A stack has the number of its spawn.
+combatManager* findBattle(int id);
+army* findStack(int id);
+// Take back the changes of stats whose rounds are over.
+void endTimedChanges();
 // Dialogs belong to the person at this computer during their own turn.
 bool watching();
 // A person plays this color at this computer, whoever has the turn.

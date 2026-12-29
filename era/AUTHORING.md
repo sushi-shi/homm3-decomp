@@ -473,6 +473,48 @@ state. Keep each layout in one module, in declaration order.
 between its passages and rogue encounters. [Fishing Well](rules/adventure/well_catches.luau)
 uses different memos for mutually exclusive offers.
 
+## Follow a battle
+
+A battle hook hands over the battle and its stacks as handles. This rule
+doubles fire damage against Mummies, as [Enhanced
+Monsters](rules/battle/monster_instincts.luau) does:
+
+```luau
+local function exposure(e: E.Damaging, r: E.DamagingResult)
+    local target = e.target
+    if e.spell < 0 or not target or target.creature ~= C.creature.mummy then return end
+    if table.find(fire, e.spell) then r.amount *= 2 end
+end
+```
+
+| Hook | When |
+| --- | --- |
+| `BattleSetup` | Both armies stand on the field |
+| `BattleStarted` | The tactics phase is over, nobody has acted |
+| `RoundStarted` | Every round, the first included |
+| `StackEntered` | A summons, a clone or a reinforcement arrives |
+| `StackReady` | A stack's turn comes up. Fear or bad morale can still take it |
+| `StackTurn` | The stack acts, `again` for a second turn in the round |
+| `Ordering`, `Ordered` | Before and after an order. `r.cancel` takes it back |
+| `Attacking`, `Attacked` | Before and after one blow or volley. `r.silence` prevents the answer |
+| `Damaging` | What a blow, shot or spell does to one stack. Change `r.amount` |
+| `TroopsLost` | Creatures of a stack have died |
+| `SpellCast` | A spell has been cast |
+| `BattleEnded` | The battle is decided, the survivors still stand |
+
+* The game also asks `Damaging` for the forecast a player sees and for
+  the computer's plans. Then `e.estimate` is set: the rule may change
+  `r.amount`, but a command or a random draw ends it with an error.
+* A stack has numbers to read and to assign, such as `stack.attack += 2`
+  for the rest of the battle. `stack:change(C.stat.speed, 3, 2)` ends by
+  itself after two rounds, this one included.
+* `State.battle`, `State.side` and `State.stack` name numbers that are
+  forgotten when the battle ends. If the player fights the battle again,
+  those of the battle and of a side stay, the stacks are new, and heroes,
+  players and other saved fields go back to what they were before it.
+* `require("../api/hex")` knows neighbors, distances and directions.
+* `game:note(text)` writes a line to `era.log` while you test a rule.
+
 ## Replace a progression system
 
 * [Lantern Guild](examples/lantern_guild/heroes/lanterns.luau) implements

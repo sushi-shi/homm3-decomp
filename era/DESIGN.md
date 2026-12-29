@@ -63,8 +63,8 @@ handles and the Luau types are generated from it.
 | Map object | kind, subtype, position, owner, contents by kind | place, remove, replace, set contents, move | built in part |
 | Map square | terrain, road, object, who sees it | change terrain, reveal, show to the player | built in part |
 | Army slot | creature, count | add, remove, replace, upgrade | built in part |
-| Battle | sides, heroes, field, round, hexes | obstacles, scenery, end, replay | planned |
-| Battle stack | creature, count, health, position, stats, flags, spells | damage, heal, kill, raise, summon, effect, stat change, move, act, change type | planned |
+| Battle | sides, heroes, field, round, hexes | obstacles, scenery, end, replay | built in part |
+| Battle stack | creature, count, health, position, stats, flags, spells | damage, heal, kill, raise, summon, effect, stat change, move, act, change type | built in part |
 | Catalog row | creature, spell, artifact, skill, hero type | override a value or a text for this game | built in part |
 | Dialogs | | message, question, choice of pictures, list, check marks, amount, text input, popup, custom window, battle log line, sound | built |
 

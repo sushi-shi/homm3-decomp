@@ -1,6 +1,9 @@
 #ifndef HOMM3_ERA_STORE_H
 #define HOMM3_ERA_STORE_H
 
+#include <map>
+#include <string>
+
 class TAbstractFile;
 
 namespace Era {
@@ -9,12 +12,25 @@ namespace Era {
 // hero, a town, a map square or a row of one of the game's tables. The
 // engine gives the names no meaning, except those it keeps itself for the
 // changed tables. A missing number is zero.
-namespace Store {
 // A career belongs to a hero as well and follows to the next map of a
 // campaign. Luggage holds the careers between two maps. No rule names it.
+//
+// Three more scopes belong to the current battle: the battle itself, a side
+// and a stack. They are forgotten when the battle ends and never saved. When
+// a battle is fought again, the saved numbers go back to what they were before
+// it, and those of the battle and its sides stay. The stacks are new ones.
+namespace Store {
 // Saved with each field. Append new scopes and keep the span.
 enum Scope { ScopeGame, ScopePlayer, ScopeHero, ScopeTown, ScopeSquare, ScopeRow, ScopeCareer, ScopeLuggage,
-             ScopeCount, ScopeSpan = 16 };
+             ScopeCount, ScopeSpan = 16,
+             // Those of a battle come after all that are saved.
+             ScopeBattle = ScopeSpan, ScopeSide, ScopeStack };
+struct BattleKey {
+    std::string name;
+    int scope, owner;
+};
+bool operator<(const BattleKey& a, const BattleKey& b);
+typedef std::map<BattleKey, int> BattleValues;
 bool validName(const char* name);
 bool validOwner(int scope, int owner);
 int get(const char* name, int scope, int owner);

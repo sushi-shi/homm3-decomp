@@ -29,6 +29,7 @@
 #include "era_health_bars.h"
 #include "era_commanders.h"
 #include "era_battle.h"
+#include "era_battle_hooks.h"
 #include "era_actions.h"
 #include "era_rounds.h"
 #include "battle_turns.h"
@@ -198,6 +199,7 @@ int stackDamage(const army* attacker, const army* defender, int damage, bool ran
 {
     damage = combatClamp(damage);
     const int untouched = damage;
+    damage = damaging(attacker, *defender, attacker->get_controller(), -1, untouched, damage, ranged, simulated);
     if (ranged)
         damage = machineDamage(attacker,defender,damage,untouched,simulated);
     if (!simulated && openingShot())

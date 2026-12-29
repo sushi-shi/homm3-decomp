@@ -41,7 +41,9 @@ def layouts():
     out.append("constexpr Channel channels[] = {")
     for event, (view, draft) in schema.events.items():
         preview = "true" if event in schema.preview_events else "false"
-        out.append(f'    {{"{event}", &layout_{view}, &layout_{draft}, {preview}}},')
+        flag = schema.estimate_flags.get(event)
+        estimate = f"int(offsetof(::Era::{view}, {flag}))" if flag else "-1"
+        out.append(f'    {{"{event}", &layout_{view}, &layout_{draft}, {preview}, {estimate}}},')
     out.append("};")
     return out
 
@@ -78,6 +80,8 @@ def declarations():
     for name, fields in schema.records.items():
         if name in schema.preview_events:
             lines.append("-- May be called for a preview. This event cannot draw random numbers.")
+        if name in schema.estimate_flags:
+            lines.append(f"-- With \"{schema.estimate_flags[name]}\" it is only an estimate: no commands and no draws.")
         lines.append(f"export type {name} = {{")
         for key, t in fields.items():
             # A nested record can appear on both sides. The live view also enforces

@@ -4,6 +4,7 @@
 #include "game.h"
 #include "global.h"
 #include "era.h"
+#include "era_battle_memory.h"
 #include "era_store.h"
 
 #include <map>
@@ -125,12 +126,38 @@ bool validOwner(int scope, int owner)
     // A square is x + y * 256 + z * 65536.
     case ScopeSquare: return unsigned(owner) < 0x20000;
     case ScopeRow: return unsigned(owner) < 1024;
+    case ScopeBattle: return BattleStorage::fields() && owner == 0;
+    case ScopeSide: return BattleStorage::fields() && unsigned(owner) < 2;
+    case ScopeStack: return BattleStorage::fields() && owner > 0;
     default: return false;
     }
 }
 
+bool operator<(const BattleKey& a, const BattleKey& b)
+{
+    if (a.scope != b.scope)
+        return a.scope < b.scope;
+    return a.owner != b.owner ? a.owner < b.owner : a.name < b.name;
+}
+
+static BattleKey battleKey(const char* name, int scope, int owner)
+{
+    BattleKey key;
+    key.name = name;
+    key.scope = scope;
+    key.owner = owner;
+    return key;
+}
+
 int get(const char* name, int scope, int owner)
 {
+    if (scope >= ScopeBattle) {
+        if (!validName(name) || !validOwner(scope, owner))
+            return 0;
+        const BattleValues& fields = *BattleStorage::fields();
+        BattleValues::const_iterator found = fields.find(battleKey(name, scope, owner));
+        return found != fields.end() ? found->second : 0;
+    }
     Key key;
     if (!findField(name, scope, owner, false, key))
         return 0;
@@ -140,6 +167,17 @@ int get(const char* name, int scope, int owner)
 
 bool set(const char* name, int scope, int owner, int value)
 {
+    if (scope >= ScopeBattle) {
+        if (!validName(name) || !validOwner(scope, owner))
+            return false;
+        BattleValues& fields = *BattleStorage::fields();
+        const BattleKey at = battleKey(name, scope, owner);
+        if (value)
+            fields[at] = value;
+        else
+            fields.erase(at);
+        return true;
+    }
     Key key;
     if (!findField(name, scope, owner, value != 0, key))
         return value == 0 && validName(name) && validOwner(scope, owner);

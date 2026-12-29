@@ -87,7 +87,7 @@
       "Creature": "monster_roster.stats",
       "MonsterPerk": "monster_instincts.perks",
       "TroopLoss": "monster_instincts.decay",
-      "MagicExposure": "monster_instincts.exposure",
+      "Damaging": "monster_instincts.exposure",
       "Instinct": "monster_instincts.instincts",
       "Description": "monster_instincts.describe"
     },

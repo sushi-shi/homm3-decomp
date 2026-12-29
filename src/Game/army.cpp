@@ -21,6 +21,7 @@
 #include "era_commanders.h"
 #include "era_actions.h"
 #include "era_battle.h"
+#include "era_battle_hooks.h"
 #include "era_skills.h"
 #include "era_achievements.h"
 #include "era_magic.h"
@@ -1116,6 +1117,8 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
 {
     Era::aimAt(armyToAttack);
     const Era::StrikeFrame blow(this, armyToAttack, true, role, ordinal);
+    const i32 standing = armyToAttack->numTroops;
+    Era::attacking(*this, *armyToAttack, true);
     CheckLuck();
     animate_missile(armyToAttack);
     if (!get_owner() || !get_owner()->IsWieldingArtifact(eArtifactAmmoCart)
@@ -1259,6 +1262,7 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
         gpCombatManager->damage_message(GetName(), numTroops, iDamage,
                                         armyToAttack, iKilled);
     }
+    Era::attacked(*this, *armyToAttack, true, standing - armyToAttack->numTroops, landed != 0);
     if (landed)
         Era::instinctHit(*this, *armyToAttack, true, role != Era::StrikeOrdinary);
     if (!blast) {
@@ -1803,6 +1807,7 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
 {
     Era::aimAt(armyToAttack);
     const Era::StrikeFrame blow(this, armyToAttack, false, role, ordinal);
+    Era::attacking(*this, *armyToAttack, false);
     Era::instinctAim(*this);
     bool special = false;
     u32 attackMask;
@@ -1923,6 +1928,8 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
         Era::meleeHit(*this, *armyToAttack);
         Era::lycanthropy(*this, *armyToAttack);
         Era::talentCast(*this, *armyToAttack, true);
+        if (Era::attacked(*this, *armyToAttack, false, iKilled, landed != 0))
+            special = true;
         if (landed && Era::instinctHit(*this, *armyToAttack, false, role != Era::StrikeOrdinary))
             special = true;
         Era::afterHit(this, armyToAttack, false, devoured);
@@ -2907,6 +2914,7 @@ i32 army::Damage(i32 damage)
     numTroops -= killed;
     if (killed > 0)
         Era::rankLoss(*this, killed);
+    Era::troopsLost(*this, killed);
     if (numTroops <= 0)
         bAllUnitsKilled = true;
     CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_DAMAGE);
@@ -4047,6 +4055,7 @@ void army::new_turn()
             }
         }
     }
+    Era::stackReady(*this);
     // A Troll returns wounded after the surviving creatures regenerate.
     Era::instinctActivation(*this);
     if (spellInfluence[eSpellFrenzy] != 0) {

@@ -534,6 +534,12 @@
     <ClCompile Include="era_world_map.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="era_world_battle.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="era_battle_hooks.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="era_world_sites.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

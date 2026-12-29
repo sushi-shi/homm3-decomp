@@ -31,6 +31,7 @@
 #include "era_officers.h"
 #include "era_actions.h"
 #include "era_battle.h"
+#include "era_battle_hooks.h"
 #include "era_battle_bars.h"
 #include "era_skills.h"
 #include "era_landmarks.h"
@@ -1111,6 +1112,7 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::creatureStart(*this);
     Era::actionSetup(*this,map_point);
     Era::putHenchmen(*this);
+    Era::battleSetup(*this);
     Era::beginInstinct(*this);
     Era::guardBattle(*this,map_point);
     Era::castPrayers(*this);
@@ -1845,6 +1847,7 @@ void combatManager::SetNextArmy(ECombatSide group, i32 index)
         // A new shape keeps the actor's slot but loses its spells.
         const TCreatureType before = stack->armyType;
         Era::transform(stack,NULL);
+        Era::stackTurn(*this, *stack, in_second_phase || stack->Is(creatureMorale));
         if (stack->armyType != before)
             currControl = stack->get_controlling_side();
         Era::openingRays(*this);
