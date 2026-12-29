@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "advmgr.h"
 #include "cmbtmgr.h"
 #include "era_battle_hooks.h"
 #include "era_cells.h"

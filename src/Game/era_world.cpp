@@ -830,7 +830,7 @@ static void beginMap()
     gpGame->sMapHeader.m_maxHeroLevel = levelCap();
     mapComplete();
     startHeroes();
-    changeNeutralTowns();
+    rules.before(8700);
     restrictSources();
     organizeSkills();
     replaceSailingLessons();

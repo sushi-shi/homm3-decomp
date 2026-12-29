@@ -178,6 +178,7 @@ get("Game", "generated", BOOL, "The map comes from the random map generator.")
 get("Game", "victory", INT, "The map's special victory condition: 0 an artifact, 1 creatures, 2 a resource, 3 a town "
     "upgrade, 4 the Grail, 5 a hero, 6 a town, 7 a band, 8 every dwelling, 9 every mine, 10 a delivery, -1 none.")
 query("Game", "artifact", [("id", INT)], Ref("Artifact"), "An artifact, nothing if this game lacks it.")
+query("Game", "factionName", [("faction", INT)], TEXT, "The name of a faction, 0 Castle to 8 Conflux.")
 query("Game", "recruit", [("faction", INT), ("level", INT), ("upgraded", BOOL)], Ref("Creature"),
       "What the dwelling of a level, 1 to 7, breeds in the towns of a faction.")
 query("Game", "skill", [("id", INT)], Ref("Skill"), "A secondary skill.")
@@ -401,6 +402,9 @@ query("Town", "has", [("building", INT)], BOOL,
       "a horde building the dwelling it stands on.")
 query("Town", "title", [("building", INT)], TEXT, "What this town calls a building.")
 query("Town", "allowed", [("building", INT)], BOOL, "Whether the map lets the town have a building.")
+command("Town", "become", [("faction", INT)],
+        "Turn a town without an owner into one of another faction. It keeps what the new builders know, its bans and "
+        "its troops, and draws the spells of its guild anew. Refused for a town with an owner.")
 command("Town", "forbid", [("building", INT)],
         "Take a building from the town's plans. Refused if it stands or was forbidden before.")
 command("Town", "build", [("building", INT)],

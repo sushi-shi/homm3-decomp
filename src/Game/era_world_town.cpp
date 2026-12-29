@@ -2,11 +2,13 @@
 #include "adventureobjecttype.h"
 #include "era_sites.h"
 #include "castle.h"
+#include "era_cells.h"
 #include "era_creatures.h"
 #include "era_factions.h"
 #include "era_dialog.h"
 #include "era_options.h"
 #include "era_town_menu.h"
+#include "townmgr.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -112,6 +114,77 @@ int townAllowed(town& self, Call& c)
     if (unsigned(c.args[0]) >= MAX_BUILDING_TYPE)
         return fault(c, "unknown building");
     return number(c, self.is_legal_building(type_building_id(c.args[0])));
+}
+
+// How high a faction builds its guild: Castle four floors, Stronghold and
+// Fortress three, the others five.
+static int guildFloors(int faction)
+{
+    int floors = MAGE_GUILD_LEVELS;
+    while (floors > 1 && !(gTownEligibleBuildMask[faction] & bitNumber[MAGE_GUILD_ID + floors - 1]))
+        --floors;
+    return floors;
+}
+
+int townBecome(town& self, Call& c)
+{
+    const int faction = c.args[0];
+    if (unsigned(faction) >= kNumTownTypes)
+        return fault(c, "a faction is 0 Castle to 8 Conflux");
+    if (self.playerOwner >= 0 || unsigned(self.townType) >= kNumTownTypes || faction == self.townType)
+        return refuse(c, "only a town without an owner can change to another faction");
+    if (gpGame->worldMap.ObjectTypes.size() >= TMapObjectIndex::absent)
+        return refuse(c, "the map has no room for another picture");
+    int i;
+    const int floors = guildFloors(faction);
+    // Retain map restrictions, including a disabled shipyard or Grail
+    // objective. New faction buildings use that faction's legal mask.
+    __int64 disabled = 0;
+    for (i = 0; i < MAX_BUILDING_TYPE; ++i)
+        if (self.is_disabled(type_building_id(i)))
+            disabled |= bitNumber[i];
+    if (self.boatX == town::TOWN_DOCK_SITE_NONE)
+        disabled |= bitNumber[DOCK_ID];
+    TownExtra setup;
+    if (unsigned(self.id) < gpGame->townExtraPool.size()) {
+        const TownExtra& original = gpGame->townExtraPool[self.id];
+        setup.m_fixedSpells = original.m_fixedSpells;
+        if (original.bCustomBuildings)
+            for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; ++i) {
+                const int building = g_eventBuildingIds[faction][i];
+                if (building < MAX_BUILDING_TYPE && (original.BuildingDisabledMask & bitNumber[i]))
+                    disabled |= bitNumber[building];
+            }
+    }
+    const int built = min(int(self.mageLevel),floors);
+    self.townType = static_cast<signed char>(faction);
+    self.set_legal_buildings(disabled);
+    for (i = 0; i < MAX_BUILDING_TYPE; ++i)
+        if (!(gTownEligibleBuildMask[faction] & bitNumber[i]))
+            self.demolish(type_building_id(i));
+    for (i = floors; i < MAGE_GUILD_LEVELS; ++i) {
+        const int floor = MAGE_GUILD_ID + i;
+        self.demolish(type_building_id(floor));
+        self.permit(~bitNumber[floor],0);
+    }
+    if (built > 0)
+        self.mark(type_building_id(MAGE_GUILD_ID + built - 1));
+    self.update_full_building_mask();
+    // The normal guild draw respects both spell ban masks, fixed map
+    // spells, town weights and the Tower's extra slot. Empty pools end
+    // in empty slots without drawing or retrying.
+    self.initialize_spells(&setup);
+
+    // The picture belongs to the gate, also while a hero stands on it.
+    NewmapCell* gate = gpGame->get_cell(self.get_location());
+    if (gate && canUncover(gate)) {
+        const Uncovered bare(gate);
+        if (gate->is_trigger && gate->type == TOWN) {
+            gate->objectIndex = short(faction);
+            gpGame->ConvertObject(gate);
+        }
+    }
+    return Done;
 }
 
 int townForbid(town& self, Call& c)

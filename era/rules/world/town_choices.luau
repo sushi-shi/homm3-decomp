@@ -3,8 +3,11 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
+local State = require("../api/state")
 
-local castle, stronghold, fortress, conflux = 0, 6, 7, 8
+local game, ui = W.game, W.ui
+local castle, conflux = 0, 8
 local resource = C.resource
 
 -- The builder's faction determines which rare resource costs extra.
@@ -72,32 +75,73 @@ local function allowed(mask: number, town: number): boolean
     return bit32.btest(mask, bit32.lshift(1, town))
 end
 
-local function choose(e: E.TownTypes, r: E.TownTypesResult)
-    r.box.kind = "check"
-    r.box.count = #e.names
-    r.box.text = T.neutral_towns.choose()
-    r.deny = T.neutral_towns.noSelection()
-    for i = 0, #e.names - 1 do
-        r.box.marks[i] = e.last < 0 or allowed(e.last, i)
-        r.box.rows[i] = if i == conflux and G.enabled("neutral_town") then T.neutral_town.name() else e.names[i]
+-- The person marks the factions. The answer is offered again next time.
+local kept = State.profile("neutral_towns.allowed", 511)
+local function choose(): number
+    local last = kept:get()
+    while true do
+        local rows: {string}, marked: {number} = {}, {}
+        for faction = castle, conflux do
+            rows[faction + 1] = if faction == conflux and G.enabled("neutral_town") then T.neutral_town.name()
+                else game:factionName(faction)
+            if allowed(last, faction) then table.insert(marked, faction + 1) end
+        end
+        local answer = ui:check(T.neutral_towns.choose(), rows, marked)
+        if not answer then return 0 end
+        local mask = 0
+        for _, row in ipairs(answer) do mask += bit32.lshift(1, row - 1) end
+        if mask > 0 then
+            kept:set(mask)
+            return mask
+        end
+        last = 0
+        ui:message(T.neutral_towns.noSelection())
     end
 end
 
-local function convert(e: E.TownSelection, r: E.TownSelectionResult)
-    if allowed(e.allowed, e.faction) then return end
+-- The tier of a creature and whether it is the upgraded form. The upgrades
+-- of Conflux can have another tier than their dwelling.
+local function rank(faction: number, unit: number): (number, boolean)
+    for _, upgraded in ipairs({false, true}) do
+        for tier = 1, 7 do
+            local recruit = game:recruit(faction, tier, upgraded)
+            if recruit and recruit.id == unit then return tier, upgraded end
+        end
+    end
+    local creature = game:creature(unit)
+    return if creature then creature.tier else 0, false
+end
+
+-- The garrison keeps its numbers, tiers and upgrades.
+local function convert(town: W.Town, mask: number)
+    local before, army = town.faction, town.army
+    if town.owner or allowed(mask, before) or not army then return end
     local choices: {number} = {}
-    for town = castle, conflux do
-        if allowed(e.allowed, town) then table.insert(choices, town) end
+    for faction = castle, conflux do
+        if allowed(mask, faction) then table.insert(choices, faction) end
     end
-    if #choices == 0 then return end
-
     local faction = choices[1 + G.roll(0, #choices - 1)]
-    r.faction = faction
-    for i = 0, #e.tiers - 1 do
-        local tier = e.tiers[i]
-        if tier >= 0 and tier < 7 then r.line[i] = tier end
+    local troops = army.troops
+    local units: {number} = {}
+    for i, troop in ipairs(troops) do
+        local tier, upgraded = rank(before, troop.creature)
+        local recruit = if tier >= 1 and tier <= 7 then game:recruit(faction, tier, upgraded) else nil
+        if not recruit and tier >= 1 and tier <= 7 then return end
+        units[i] = if recruit then recruit.id else troop.creature
     end
-    r.level = if faction == castle then 4 elseif faction == stronghold or faction == fortress then 3 else 5
+    if not town:become(faction) then return end
+    for i, troop in ipairs(troops) do
+        if troop.creature ~= units[i] then troop:become(units[i]) end
+    end
 end
 
-return table.freeze({utopia = utopia, construction = construction, choose = choose, convert = convert})
+local function settle(_: E.MapPrepared, _: E.MapPreparedResult)
+    local mask = choose()
+    if mask == 0 then return end
+    for _, object in ipairs(game:objects(C.object.town)) do
+        local town = object.town
+        if town then convert(town, mask) end
+    end
+end
+
+return table.freeze({utopia = utopia, construction = construction, settle = settle})

@@ -2041,15 +2041,6 @@ event("MapOptions",dict(randomMap=bool,trained=bool,commanders=bool),
       dict(artifacts=Array(Range(-1,1),171),noAssembly=Array(bool,171),
            spells=Array(bool,70),substitute=Array(Range(-1,69),70),boxOrder=Array(Range(0,70),70),
            guild=bool,shrines=bool,scholars=bool,scrolls=bool,starting=bool,extensions=bool))
-# A town that nobody owns, before the first turn. "tiers" are the levels of its troops, -1 for an
-# empty place and 7 above the usual ones. "level" is the level its Mage Guild is said to have.
-# The types that towns without an owner may have, a bit for each: "last" are those of the
-# map before, -1 the first time. "deny" is said after an answer without any.
-event("TownTypes",dict(last=Range(-1,511),names=Array(Text(24),9)),dict(box=box,deny=Text(160)))
-event("TownSelection",dict(faction=Range(0,8),allowed=Range(0,511),tiers=Array(Range(-1,7),7),
-      disabled=Array(bool,70)),
-      dict(faction=Range(-1,8),line=Array(Range(-1,13),7),allowFourth=bool,allowFifth=bool,
-           level=Range(0,5),fourth=Array(Range(-1,69),3),fifth=Array(Range(-1,69),2)))
 event("Construction",dict(built=Range(0,2),difficulty=Range(0,4),ai=bool,
       prices=Array(amount,7)),dict(allowSecond=bool,refund=Array(amount,7)))
 

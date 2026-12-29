@@ -21,9 +21,6 @@ void applyRestrictions(bool loading);
 bool guildBan(int spell);
 bool optionBan(int id);
 void restrictSources();
-// "allowed" has a bit for each type of town that may stand there.
-bool changeNeutralTown(town& city,int allowed);
-void changeNeutralTowns();
 // The trainer watches every construction. WoG 228 counts purchases only.
 void trainerBuilding(town& city);
 void construction(town& city,int building);

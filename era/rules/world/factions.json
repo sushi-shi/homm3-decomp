@@ -80,7 +80,7 @@
       "choose": "Which factions may have unowned towns on this map?",
       "noSelection": "Select at least one faction to continue."
     },
-    "events": {"TownTypes": "town_choices.choose", "TownSelection": "town_choices.convert"}
+    "events": {"MapPrepared": {"rule": "town_choices.settle", "priority": 8800}}
   },
   "rampart_dragons": {
     "description": "Rampart trains Faerie and Diamond Dragons with lower Castle growth. Without Enhanced Monsters, pay 500 gold to upgrade or 1 crystal to retrain. Green Dragons can still become Gold Dragons.",

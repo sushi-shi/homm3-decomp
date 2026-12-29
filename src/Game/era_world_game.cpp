@@ -223,6 +223,13 @@ int gameGossip(Call& c)
     return words(c, cRandomTavernText[Random(0, 255)]);
 }
 
+int gameFactionName(Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumTownTypes)
+        return fault(c, "a faction is 0 Castle to 8 Conflux");
+    return words(c, gTownTypeNames[c.args[0] + 1]);
+}
+
 int gameRecruit(Call& c)
 {
     const int faction = c.args[0], tier = c.args[1] - 1;
