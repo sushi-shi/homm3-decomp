@@ -1,0 +1,67 @@
+{
+  "extension_heroes": {"group": "Map setup", "description": "Open the special hero roster to taverns on standalone maps. Keep prisoners, campaign heroes and the map author's individual reservations.", "builtin": true},
+  "random_starts": {
+    "group": "Map setup",
+    "description": "Vary starting skills, hero hindrances, town building restrictions and paired creature growth. Higher difficulties give human players more hindrances.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "world_rates.setback", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
+      {"rule": "world_rates.variation", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"name": "penalty", "term": {"op": "add", "n": 999}, "at": [{"on": "attribute", "stat": "duration"}]}
+    ]
+  },
+  "mixed_skills": {"group": "Map setup", "description": "Keep a specialty-based starting skill and draw the second from any skill group. Works alone or with random starts.", "builtin": true},
+  "guarded_mines": {
+    "group": "Map setup",
+    "description": "Some unguarded neutral mines of gold or rare resources gain defenders suited to the resource and map size.",
+    "builtin": true,
+    "bindings": [
+      {"name": "defended", "term": {"op": "add", "n": 3000}, "at": [{"on": "attribute", "stat": "chance"}]},
+      {"rule": "world_rates.mine", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]}
+    ]
+  },
+  "no_cartographers": {
+    "group": "Map setup",
+    "description": "Close cartographers' shops. Where the entrance and walls fit, replace them with Covers of Darkness.",
+    "messages": {
+      "closed": "The cartographer has closed up shop."
+    },
+    "builtin": true
+  },
+  "rich_chests": {
+    "group": "Map setup",
+    "description": "Ordinary treasure chests have an 8% chance to hold 2,500 gold and a 2% chance to hold 3,000.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "world_rates.richChance", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
+      {"rule": "world_rates.richGold", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "dragonmaster": {
+    "group": "Map setup",
+    "description": "Give Dragon Utopias four distinct courts worth 25,000 to 100,000 gold. The middle courts require WoG creatures.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "world_rates.courtGuards", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "world_rates.courtGold", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  },
+  "neighboring_recruits": {
+    "group": "Map setup",
+    "description": "Neutral dwellings may offer related creatures alongside their usual recruits. Stronger guests bring extra guards.",
+    "builtin": true,
+    "bindings": [
+      {"rule": "world_rates.guests", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"name": "defenders", "term": {"op": "scale", "n": 30000}, "at": [{"on": "attribute", "stat": "power"}]}
+    ]
+  },
+  "upgraded_dwellings": {
+    "group": "Map setup",
+    "description": "One in four eligible unowned dwellings recruits an upgraded creature. Higher-tier defenders upgrade with it.",
+    "builtin": true,
+    "bindings": [
+      {"name": "promotion", "term": {"op": "add", "n": 2500}, "at": [{"on": "attribute", "stat": "chance"}]},
+      {"name": "strength", "term": {"op": "add", "n": 12000}, "at": [{"on": "attribute", "stat": "limit"}]}
+    ]
+  }
+}

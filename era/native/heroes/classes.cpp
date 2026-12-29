@@ -1,6 +1,6 @@
-#include "book.h"
-#include "../../include/Game/era_classes.h"
-#include "../../include/Game/era_hero_view.h"
+#include "../book.h"
+#include "Game/era_classes.h"
+#include "Game/era_hero_view.h"
 #include <climits>
 #include <cmath>
 #include <iterator>

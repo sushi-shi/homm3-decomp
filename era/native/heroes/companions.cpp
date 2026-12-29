@@ -1,5 +1,5 @@
 #include "companions.h"
-#include "ranks.h"
+#include "../battle/ranks.h"
 #include <climits>
 #include <cmath>
 

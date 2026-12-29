@@ -1,8 +1,8 @@
-#include "book.h"
+#include "../book.h"
 #include "companions.h"
-#include "../../include/Game/era_classes.h"
-#include "../../include/Game/era_hero_view.h"
-#include "../../include/Game/spell_type.h"
+#include "Game/era_classes.h"
+#include "Game/era_hero_view.h"
+#include "Game/spell_type.h"
 
 #include <climits>
 

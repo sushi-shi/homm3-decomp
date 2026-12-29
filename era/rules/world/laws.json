@@ -1,0 +1,34 @@
+{
+  "choose_laws": {
+    "group": "Map setup",
+    "description": "Choose special rules at the start of the map and review them in the Quest Log. With random laws, choose the pool to draw from.",
+    "messages": {
+      "selectLaws": "Choose the laws of this land ({page:int} of 2)"
+    },
+    "builtin": true,
+    "bindings": [
+      {"name": "melee", "term": {"op": "baseRate", "n": 5000}, "at": [{"on": "attribute", "stat": "health"}]},
+      {"rule": "world_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"rule": "world_rates.ambush", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
+      {"rule": "world_rates.raiders", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "world_rates.stolen", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
+      {"rule": "world_rates.gift", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
+    ]
+  },
+  "random_laws": {
+    "group": "Map setup",
+    "description": "Draw two distinct laws for the map. With the law picker enabled, draw from the laws you marked.",
+    "messages": {
+      "selectPool": "Select the pool for two random laws ({page:int} of 2)"
+    },
+    "builtin": true,
+    "bindings": [
+      {"name": "melee", "term": {"op": "baseRate", "n": 5000}, "at": [{"on": "attribute", "stat": "health"}]},
+      {"rule": "world_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
+      {"rule": "world_rates.ambush", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
+      {"rule": "world_rates.raiders", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "world_rates.stolen", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
+      {"rule": "world_rates.gift", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
+    ]
+  }
+}

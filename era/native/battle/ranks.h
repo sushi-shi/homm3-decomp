@@ -1,6 +1,6 @@
 #pragma once
 
-#include "book.h"
+#include "../book.h"
 
 namespace Era::Native {
 // Each training option can stand alone. Neutral-only battles use the

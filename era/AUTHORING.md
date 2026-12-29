@@ -115,7 +115,7 @@ launcher and the in-game rule book. The engine presents the decisions a
 rule offers. A script never needs a dialog handle or a message ID.
 
 When someone needs to see the terms before accepting, put a `receipt`
-beside the binding's `state`. [Market loans](rules/economy/treasury.json)
+beside the binding's `state`. [Market loans](rules/economy/marketplace.json)
 show a private statement to the borrower.
 
 ```json
@@ -231,7 +231,7 @@ a negative fraction rounds toward negative infinity. The resolver uses
 exact integer arithmetic and rejects conflicting bounds. A `scale` of
 5,000 halves the subtotal. A `baseRate` of -5,000 subtracts half the
 original base. Those are different promises when combined. See
-[combat examples](rules/battle/battle.json) and
+[combat examples](rules/battle/abilities.json) and
 [the independent arithmetic check](tests/rule_terms.py).
 
 Use `"side":"defender"` for incoming damage. Damage may draw a term at
@@ -337,12 +337,12 @@ a save. Commit any distinct earlier payment as its own decision.
   has an independent calendar. A troop selection uses either
   `"troops":"all"` or a growth factor and minimum, with `choice` set
   to a creature ID. The ordinary army must remain legal after payment.
-  The [Tower and workforce](rules/economy/troops.json) use both forms.
+  The [Tower](rules/adventure/quests.json) and [workforce](rules/economy/workforce.json) use both forms.
 * A `journey` applies at a subterranean gate or two-way monolith. It
   can change only resources and pools. Native movement owns destination,
   route checks and transfer. An encounter `result` can point to a named
   formation or the outcome of an ordinary monster encounter. See
-  [adventure](rules/adventure/adventure.json) and [aftermath](rules/adventure/afterward.json).
+  [gate tolls](rules/adventure/visits.json) and [defeated camps](rules/adventure/camps.json).
 
 ## Who owns what
 
@@ -365,7 +365,7 @@ The engine stores state by binding and actual owner.
 
 `receipt` can expose selected numeric or enum fields to the holder of a
 player, hero or companion record for consent. See [the two competing
-loan rules](rules/economy/treasury.json). Each state is limited to 4 KiB.
+loan rules](rules/economy/marketplace.json). Each state is limited to 4 KiB.
 The saved runtime payload is bounded at 4 MiB. Battle records, provisional
 writes and their draws are scoped to the current attempt.
 

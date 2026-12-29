@@ -1,5 +1,5 @@
-#include "book.h"
-#include "../ai_profile.h"
+#include "../book.h"
+#include "../../ai_profile.h"
 #include <climits>
 #include <iterator>
 

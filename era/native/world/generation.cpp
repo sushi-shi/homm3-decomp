@@ -1,5 +1,5 @@
-#include "book.h"
-#include "ranks.h"
+#include "../book.h"
+#include "../battle/ranks.h"
 #include <climits>
 #include <iterator>
 

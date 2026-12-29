@@ -1,5 +1,5 @@
-#include "book.h"
-#include "../../include/Game/adventureobjecttype.h"
+#include "../book.h"
+#include "Game/adventureobjecttype.h"
 
 namespace Era::Native {
 namespace {

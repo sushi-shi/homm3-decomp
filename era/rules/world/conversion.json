@@ -1,0 +1,85 @@
+{
+  "wogify_light": {
+    "group": "WoGification",
+    "description": "Replace selected kinds of sites at half the usual rate. Choose which landmarks, dwellings and banks can appear. Keep one of each source.",
+    "builtin": true,
+    "exclusive": "wogification_density",
+    "bindings": [
+      {"name": "density", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "chance"}]}
+    ]
+  },
+  "wogify": {
+    "group": "WoGification",
+    "description": "Replace sites at the usual rate. Choose which landmarks, dwellings and banks can appear. Keep one of each source and preserve entrances.",
+    "builtin": true,
+    "exclusive": "wogification_density"
+  },
+  "wogify_dense": {
+    "group": "WoGification",
+    "description": "Replace selected kinds of sites at one and a half times the usual rate. Keep one of each source and preserve entrances.",
+    "builtin": true,
+    "exclusive": "wogification_density",
+    "bindings": [
+      {"name": "density", "term": {"op": "scale", "n": 15000}, "at": [{"on": "attribute", "stat": "chance"}]}
+    ]
+  },
+  "wild_banks": {
+    "group": "WoGification",
+    "description": "Allow new creature banks on land and Lost Bottles at sea during WoGification or map generation.",
+    "messages": {
+      "note": "Inside you find a salt-stained note.\n\n{message}",
+      "emptyBottle": "The bottle is empty. Throw it back into the sea?"
+    },
+    "builtin": true, "media": "wog"
+  },
+  "wild_dwellings": {"group": "WoGification", "description": "Allow dwellings for new neutral creatures during WoGification or map generation.", "builtin": true, "media": "wog"},
+  "elite_dwellings": {"group": "WoGification", "description": "Allow high-tier dwellings for dragons and the nine tier-eight creatures during WoGification or map generation.", "builtin": true, "media": "wog"},
+  "sphinxes": {"group": "WoGification", "description": "Allow Sphinxes to appear on sand, grass and snow during WoGification or map generation.", "builtin": true, "media": "wog"},
+  "power_stones": {"group": "WoGification", "description": "During WoGification, replace some rare resources and scrolls with Commander power stones when Commanders are active.", "builtin": true, "media": "wog"},
+  "thin_hives": {
+    "group": "WoGification",
+    "description": "Replace some Dragon Fly Hives with windmills, Witch Huts and campfires. This can run without other WoGification changes.",
+    "builtin": true
+  },
+  "wild_monsters": {
+    "group": "WoGification",
+    "description": "Mix new creatures and stronger dragons into wandering armies. The strongest stacks trade numbers for power.",
+    "builtin": true,
+    "media": "wog",
+    "bindings": [
+      {"rule": "world_rates.wilderness", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
+      {"rule": "world_rates.promoted", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]}
+    ]
+  },
+  "wild_ghosts": {
+    "group": "WoGification",
+    "description": "Some tier-three wandering armies become smaller groups of Ghosts.",
+    "builtin": true,
+    "media": "wog",
+    "bindings": [
+      {"name": "haunting", "term": {"op": "add", "n": 500}, "at": [{"on": "attribute", "stat": "chance"}]},
+      {"name": "ghosts", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "power"}]}
+    ]
+  },
+  "wild_relics": {
+    "group": "WoGification",
+    "description": "Scatter rare WoG artifacts, Commander gear and Warlord's Banners among ordinary treasures. Trained armies may also find banners at creature banks.",
+    "builtin": true,
+    "media": "wog",
+    "bindings": [
+      {"name": "banner", "term": {"op": "add", "n": 5000}, "at": [{"on": "attribute", "stat": "chance"}]},
+      {"rule": "world_rates.relicLimit", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
+    ]
+  },
+  "enchanted_terrain": {"group": "WoGification", "description": "Add scattered patches of magical ground to open land and sea on the surface.", "builtin": true},
+  "scroll_treasure": {
+    "group": "WoGification",
+    "description": "Turn unguarded first- and second-level scrolls into gold piles or treasure chests. A few chests contain artifacts.",
+    "builtin": true,
+    "bindings": [
+      {"name": "tier", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "limit"}]},
+      {"rule": "world_rates.scrollChance", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
+      {"rule": "world_rates.scrollGold", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
+    ]
+  }
+}

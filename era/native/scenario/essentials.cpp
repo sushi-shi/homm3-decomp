@@ -1,9 +1,9 @@
-#include "book.h"
-#include "companions.h"
-#include "../../include/Game/era_abyss.h"
-#include "../../include/Game/era_fate.h"
-#include "../../include/Game/era_repairs.h"
-#include "../../include/Game/spell_type.h"
+#include "../book.h"
+#include "../heroes/companions.h"
+#include "Game/era_abyss.h"
+#include "Game/era_fate.h"
+#include "Game/era_repairs.h"
+#include "Game/spell_type.h"
 
 #include <climits>
 #include <iterator>
