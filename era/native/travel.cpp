@@ -44,28 +44,29 @@ void find(const Book& game,const ScoutLand& e,ScoutLandResult& r)
         n=game.roll(1,12);
     }
     if (!e.human && n>10) return;
-    std::string text=e.hero;
+    const auto& text=game.text.trail_finds;
+    std::string notice;
     switch (n) {
     case 1:
-        r.find=Mana; r.amount=20; text+=" finds a spring of magic."; break;
+        r.find=Mana; r.amount=20; notice=text.magicSpring(e.hero); break;
     case 2:
         r.find=Resource; r.kind=resource::gold; r.amount=game.roll(1,25)*100;
-        text+=" discovers a buried purse."; break;
+        notice=text.buriedPurse(e.hero); break;
     case 3: case 4:
         r.find=Resource; r.kind=game.roll(0,5);
         r.amount=game.roll(1,3)+(n==4?3:0);
         if (r.kind==resource::ore || r.kind==resource::wood) r.amount*=2;
-        text+=" recovers supplies from an abandoned cart."; break;
+        notice=text.abandonedCart(e.hero); break;
     case 5: r.find=Recruits; return;
-    case 6: r.find=Morale; r.amount=1; text+="'s scouts bring back good news."; break;
-    case 7: r.find=Luck; r.amount=1; text+=" finds a four-leaf clover."; break;
-    case 8: r.find=Experience; r.amount=(e.level+game.roll(0,20))*50; text+=" discovers an old field manual."; break;
-    case 9: r.find=Movement; r.amount=400; text+=" discovers a shortcut."; break;
-    case 10: r.find=Sight; r.amount=16+3*e.rank; text+=" finds a lookout point."; break;
+    case 6: r.find=Morale; r.amount=1; notice=text.goodNews(e.hero); break;
+    case 7: r.find=Luck; r.amount=1; notice=text.clover(e.hero); break;
+    case 8: r.find=Experience; r.amount=(e.level+game.roll(0,20))*50; notice=text.fieldManual(e.hero); break;
+    case 9: r.find=Movement; r.amount=400; notice=text.shortcut(e.hero); break;
+    case 10: r.find=Sight; r.amount=16+3*e.rank; notice=text.lookout(e.hero); break;
     case 11: r.find=Patrol; return;
     case 12: r.find=Camp; return;
     }
-    label(r.notice,text);
+    label(r.notice,notice);
 }
 void stray(const Book& game,const Stray& e,StrayResult& r)
 {
@@ -81,13 +82,14 @@ void stray(const Book& game,const Stray& e,StrayResult& r)
     }
     if (!candidates.empty()) r.unit=candidates[game.roll(0,int(candidates.size())-1)];
 }
-void meeting(const Book&,const ScoutBand& e,ScoutBandResult& r)
+void meeting(const Book& game,const ScoutBand& e,ScoutBandResult& r)
 {
     if (e.count<=0) return;
-    const std::string group=std::to_string(e.count)+" "+(e.count==1 ? e.singular : e.plural);
-    if (e.find==Recruits) label(r.notice,std::string(e.hero)+" meets "+group+" looking for work.");
-    else if (e.find==Patrol) label(r.notice,"A patrol of "+group+" is passing by. Challenge them?");
-    else label(r.notice,"Scouts report a camp with "+group+". Attack?");
+    const auto& text=game.text.trail_finds;
+    const char* troops=e.count==1 ? e.singular : e.plural;
+    if (e.find==Recruits) label(r.notice,text.recruits(e.count,e.hero,troops));
+    else if (e.find==Patrol) label(r.notice,text.patrol(e.count,troops));
+    else label(r.notice,text.camp(e.count,troops));
 }
 
 int extra(const Book& b,int id,int level,int mastery)
@@ -104,7 +106,7 @@ void enrich(const Book& b,const AdventureQuote& e,AdventureQuoteResult& r)
     else if (g.kind==GoodsPile) {
         r.increase=std::min(g.limit-g.quantity,extra(b,g.resource,e.visit.level,e.sorcery));
         if (r.increase && e.notices && e.visit.human)
-            label(r.notice,"Sorcery reveals "+std::to_string(int64_t(r.increase)*g.unit)+" more "+e.name+".");
+            label(r.notice,b.text.treasure_sense.bonus(int64_t(r.increase)*g.unit,e.name));
     }
 }
 
@@ -113,6 +115,7 @@ void inspect(const Book& b,const AdventureLook& e,AdventureLookResult& r)
     if (e.phase!=LookInspect || !e.visible || !e.sameLevel || e.mastery<=0) return;
     const int reach=b.measure("treasure_sense",Metric::Limit,0,e.mastery,e.level,0,1000);
     if (e.distanceSquared>=reach*reach) return;
+    const auto& text=b.text.treasure_sense;
     switch (e.object) {
     case SHRINE1: case SHRINE2: case SHRINE3: case WITCH_HUT: case TREE_OF_KNOWLEDGE:
     case CREATURE_BANK: case SEPULCHER: case DRAGON_CITY: case DERELICT_SHIP: case SHIPWRECK: case UNIVERSITY:
@@ -126,7 +129,7 @@ void inspect(const Book& b,const AdventureLook& e,AdventureLookResult& r)
             r.action=Visit;
             if (e.flagged) r.radius=3;
             if (!e.human) { r.movement=1; return; }
-            label(r.prompt,std::string("Visit ")+e.name+" from here?");
+            label(r.prompt,text.visit(e.name));
         } else {
             if (!e.human) return;
             r.action=Inspect;
@@ -137,19 +140,19 @@ void inspect(const Book& b,const AdventureLook& e,AdventureLookResult& r)
     }
     }
     if (!e.human) return;
-    std::string message=*e.name ? e.name : "Scouts' report";
+    std::string message=*e.name ? e.name : text.report();
     constexpr int artifact=8, spell=9, experience=17, secondary=20, primary=31;
     const int gold=resource::gold;
     switch (e.object) {
     case SIGN: case OCEAN_BOTTLE:
-        message=*e.text ? e.text : "The message is blank.";
+        message=*e.text ? e.text : text.blank();
         break;
     case FLOTSAM:
         if (e.amount==1) r.pictures[0]={resource::wood,5};
         else if (e.amount==2 || e.amount==3) {
             r.pictures[0]={resource::wood,5*(e.amount-1)};
             r.pictures[1]={gold,100*(e.amount-1)};
-        } else message+=" is empty.";
+        } else message=text.emptySite(message);
         break;
     case TREASURE_CHEST:
         if (e.award==Relic) r.pictures[0]={artifact,e.item};
@@ -166,18 +169,18 @@ void inspect(const Book& b,const AdventureLook& e,AdventureLookResult& r)
         else if (e.award==Secondary) r.pictures[0]={secondary,e.item*3+3+(e.rank<3 ? e.rank : 0)};
         else if (e.award==Spell) {
             r.pictures[0]={spell,e.item};
-            if (*e.label) message+="\n"+std::string(e.label)+(e.known?" (known)":"");
+            if (*e.label) message+="\n"+(e.known ? text.knownSpell(e.label) : std::string(e.label));
         } else if (e.award==Goods) {
             const int scale=e.item==gold && e.object==RESOURCE ? 100 : 1;
             const int added=e.object==RESOURCE ? extra(b,e.item,e.level,e.mastery) : 0;
             r.pictures[0]={e.item,int(std::min<int64_t>(INT_MAX,int64_t(e.amount)*scale))};
-            if (added) message+="\nSorcery adds "+std::to_string(added*scale)+".";
+            if (added) message+="\n"+text.extra(added*scale);
             if (e.object==CAMPFIRE) r.pictures[1]={gold,e.amount*100};
         } else if (e.award==Relic) {
             r.pictures[0]={artifact,e.item};
             if (*e.text) message+="\n"+std::string(e.text);
             if (e.object==SEA_CHEST) r.pictures[1]={gold,1000};
-        } else message+=" is empty.";
+        } else message=text.emptySite(message);
         break;
     default: return;
     }

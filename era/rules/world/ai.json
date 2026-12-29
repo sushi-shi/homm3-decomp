@@ -89,6 +89,14 @@
     "builtin": true,
     "media": "wog",
     "description": "Set computer aid for this map. Choose starting troops, payday, progressive difficulty, daily aid, spells and casualty recovery. Right-click System Options to review or adjust.",
+    "messages": {
+      "aidChanged": "Computer aid is now {level}.",
+      "aid": "Computer aid: {level}",
+      "dailyAid": "Computer aid: {level} from day {first:int}",
+      "increasingAid": "Computer aid: {level} from day {first:int}, increasing on day {rise:int}",
+      "locked": "{summary}. Review again tomorrow.",
+      "changeSettings": "{summary}. Change settings for tomorrow?"
+    },
     "bindings": [
       {"rule": "ai_rates.experience", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
       {"rule": "ai_rates.movement", "at": [{"on": "attribute", "stat": "duration", "allow": {"add": true}}]},
@@ -100,6 +108,17 @@
   "army_training": {
     "builtin": true,
     "media": "wog",
-    "description": "Choose a stack training preset or set independent field, garrison, base and human rates. Right-click System Options to change training for future gains."
+    "description": "Choose a stack training preset or set independent field, garrison, base and human rates. Right-click System Options to change training for future gains.",
+    "messages": {
+      "chooseTraining": "Troop training\nField armies, town garrisons, base points and human battles",
+      "mapDifficulty": "Follow map difficulty",
+      "noDrills": "No computer drills",
+      "normal": "Normal    100% field, 10% garrison, 50 base",
+      "preset": "{field:int}% field, {garrison:int}% garrison, {base:int} base",
+      "custom": "Custom    {field:int}%, {garrison:int}%, {base:int}, {human:int}%",
+      "columns": "Field %   Garrison %   Base XP   Human %",
+      "enterRates": "Enter four integers from 0 to 10000, separated by spaces. Zero disables a rate.",
+      "invalidRates": "Training unchanged. Enter four numbers between 0 and 10000."
+    }
   }
 }

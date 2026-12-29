@@ -5,7 +5,11 @@
       {"rule": "beasts_rates.stare", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
       {"name": "reach", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "limit"}]}
     ],
-    "description": "Hold Shift and point at a living foe to aim a Mighty Gorgon's Death Stare. Range is speed plus one hex. High tiers resist it and the strongest dragons and their peers are immune."
+    "description": "Hold Shift and point at a living foe to aim a Mighty Gorgon's Death Stare. Range is speed plus one hex. High tiers resist it and the strongest dragons and their peers are immune.",
+    "messages": {
+      "forecast": "Death Stare on {target}   {damage:int} damage, {killed:int} killed.",
+      "hint": "Shift-click a living enemy within speed + {range:int} hexes for Death Stare. Blood Dragons and stronger seventh-tier creatures are immune."
+    }
   },
   "devils_sacrifice": {
     "builtin": true,
@@ -14,11 +18,21 @@
       {"name": "donorBudget", "term": {"op": "scale", "n": 11000}, "at": [{"on": "attribute", "stat": "cost"}]},
       {"name": "charges", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "limit"}]}
     ],
-    "description": "Wounded Arch Devils can consume a living allied stack to recover its remaining health, up to their original strength. Arch Devils have one use per battle and Hell Barons have two."
+    "description": "Wounded Arch Devils can consume a living allied stack to recover its remaining health, up to their original strength. Arch Devils have one use per battle and Hell Barons have two.",
+    "messages": {
+      "forecast": "Sacrifice {donor} to restore {health:int} HP to {recipient}.",
+      "hint": "Sacrifice a living ally for its remaining HP. Uses per battle {charges:int}."
+    }
   },
   "elemental_suppression": {
     "builtin": true,
-    "description": "Eagle Eye replaces spell learning with elemental suppression. Each point of advantage from training, specialty and relics takes one rank from all four of the opposing hero's magic schools in combat."
+    "description": "Eagle Eye replaces spell learning with elemental suppression. Each point of advantage from training, specialty and relics takes one rank from all four of the opposing hero's magic schools in combat.",
+    "messages": {
+      "skill": "Elemental Suppression",
+      "training": "{{{rank} Elemental Suppression}}\n\nGrants {points:int} suppression. Each point above the opposing hero lowers all four of their elemental schools by one rank for this battle.",
+      "specialty": "Adds one point of Elemental Suppression.",
+      "artifact": "Elemental Suppression +{points:int}."
+    }
   },
   "interceptors": {
     "builtin": true,
@@ -27,19 +41,47 @@
     "bindings": [
       {"rule": "beasts_rates.intercept", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
     ],
-    "description": "War Zealots under Magic Mirror can intercept hostile spells aimed at a single ally. Each Zealot adds a 1% chance. A successful guard can reflect the spell back at an eligible enemy."
+    "description": "War Zealots under Magic Mirror can intercept hostile spells aimed at a single ally. Each Zealot adds a 1% chance. A successful guard can reflect the spell back at an eligible enemy.",
+    "messages": {
+      "hint": "With Magic Mirror, one War Zealot has a {chance} chance to intercept and possibly reflect a spell aimed at one ally. Larger stacks improve the chance."
+    }
   },
   "creature_relationships": {
     "builtin": true,
     "bindings": [
       {"rule": "beasts_rates.quarrel", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
     ],
-    "description": "Hostile species in a hero's army can quarrel each morning and lower morale for the next battle. Diplomacy and Luck calm rivals. Friendly species can train one another into upgraded troops."
+    "description": "Hostile species in a hero's army can quarrel each morning and lower morale for the next battle. Diplomacy and Luck calm rivals. Friendly species can train one another into upgraded troops.",
+    "messages": {
+      "quarrel": "{hero} could not keep the peace between the {first} and {second}. Morale falls by one for the next battle.",
+      "trained": "{pupils} trained as {veterans}.",
+      "training": "{hero}'s troops trained together."
+    }
   },
   "enhanced_monsters": {
     "builtin": true,
     "media": "wog",
     "description": "Revise troop statistics and costs. Species gain distinctive attacks, counters, speed, wards, vulnerabilities and recovery. Large Ghost armies dwindle each morning.",
+    "messages": {
+      "curse": "The Mummies curse their attackers.",
+      "healed": "Regeneration restores {health:int} HP.",
+      "melee": "Melee {chance:int}% {spell}.",
+      "ranged": "Shots {chance:int}% {spell}.",
+      "elemental": "May gain {boon} or {shield} on activation.",
+      "chill": "10% chance to paralyze living enemies.",
+      "paralyze": "20% chance to paralyze living enemies.",
+      "poison": "20% chance to poison living enemies.",
+      "petrify": "20% chance to petrify enemies.",
+      "ethereal": "Takes half physical damage.",
+      "regenerate": "May regenerate wounds on activation.",
+      "decay": "Vulnerable to destructive spells. Large stacks decay each morning.",
+      "frenzy": "May enter Frenzy in melee.",
+      "mummy": "Curses attackers. Vulnerable to fire.",
+      "troll": "Regenerates one lost Troll on activation.",
+      "extraRetaliation": "One extra retaliation.",
+      "twoRetaliations": "Two extra retaliations.",
+      "reach": "Can reach the entire field."
+    },
     "definitions": {
       "creatures": {
         "stoneGargoyle": {"morale": false}, "obsidianGargoyle": {"morale": false},
@@ -88,11 +130,24 @@
       {"rule": "beasts_rates.metamorph", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
       {"name": "opening", "term": {"op": "cap", "n": 6}, "at": [{"on": "attribute", "stat": "limit"}]}
     ],
-    "description": "Earth Messengers become Metamorphs. They enter combat in a random fitting shape, can take the form of a defeated enemy and return home in their original bodies with losses carried over."
+    "description": "Earth Messengers become Metamorphs. They enter combat in a random fitting shape, can take the form of a defeated enemy and return home in their original bodies with losses carried over.",
+    "messages": {
+      "singleChange": "Metamorph becomes {form}.",
+      "groupChange": "Metamorphs become {form}.",
+      "singular": "Metamorph",
+      "plural": "Metamorphs",
+      "hint": "Assumes a random form on its first turn and can take the form of enemies it kills. Survivors return as Metamorphs."
+    }
   },
   "piercing_shot": {
     "builtin": true,
     "description": "Crossbowmen ignore 10% of Defense. Marksmen trade their second shot for a heavier bolt that ignores 20% plus three Defense and can pierce through to the next enemy. Air Shield stops penetration.",
+    "messages": {
+      "singular": "Crossbowman",
+      "plural": "Crossbowmen",
+      "crossbow": "Shots ignore 10% of Defense.",
+      "marksman": "Shots ignore 20% plus three Defense. Unless stopped by Air Shield the bolt can strike an enemy directly behind the target for half base damage."
+    },
     "definitions": {"creatures": {"marksman": {"twice": false}}},
     "bindings": [
       {"name": "impact", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]},

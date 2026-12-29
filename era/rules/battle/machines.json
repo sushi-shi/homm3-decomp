@@ -1,6 +1,10 @@
 {
   "field_repairs": {
     "description": "After victory, spend gold and movement to repair each lost war machine. Artillery, Ballistics, First Aid and a machine specialty reduce the cost.",
+    "messages": {
+      "hint": "Reduces the price and travel time of field repairs after victory.",
+      "offer": "{hero} can repair the {machine} for {gold:int} gold and {movement:int} movement points. Proceed?"
+    },
     "builtin": true,
     "bindings": [
       {"name": "gold", "rule": "machines_rates.repair", "at": [{"on": "attribute", "stat": "cost", "allow": {"scale": true}}]},
@@ -9,14 +13,49 @@
   },
   "machine_capture": {
     "description": "Take surviving Ballistas, Ammo Carts and First Aid Tents from a defeated hero when your equipment has room. Ctrl-click an installed machine on your hero sheet to discard it after confirmation.",
+    "messages": {
+      "discard": "Discard {item} (quantity {quantity:int})?"
+    },
     "builtin": true
   },
   "buy_all": {
     "description": "Recruit affordable town defenders in one purchase, starting at the highest tier. Check the army and the total cost before accepting.",
+    "messages": {
+      "hint": "Buy all affordable troops",
+      "unaffordable": "{troops} (cannot afford)",
+      "unavailable": "{troops} (no room)",
+      "recruit": "{count:int} {troops}",
+      "noTroops": "No troops available.",
+      "noRoom": "No room for new troops.",
+      "noFunds": "Insufficient resources.",
+      "confirm": "Recruit defenders for {price}?",
+      "confirmFree": "Recruit defenders for free?"
+    },
     "builtin": true
   },
   "machine_upgrades": {
     "description": "Town workshops sell three upgrades per day, up to hero level. Stronger machines slow targets, restore mana, revive troops or throw fire. Click a machine on the hero sheet to change deployment.",
+    "messages": {
+      "durability": "{health:int} HP.",
+      "damage": "{percent:int}% damage.",
+      "slow": "Reduces enemy speed by {points:int}.",
+      "cart": "Restores {mana:int} mana each round.",
+      "tent": "{percent:int}% healing. Can revive fallen soldiers.",
+      "siege": "Targets walls in a siege. Learn Ballistics for open battles.",
+      "catapult": "{shots:int} shots in the field. Sets the target on fire.",
+      "dailyLimit": "The town has used all three upgrades today.",
+      "heroLimit": "The machine has reached the hero's level.",
+      "noGold": "Insufficient gold.",
+      "nextLevel": "Level {level:int} {machine}",
+      "upgrade": "{{{building}}}\n\nUpgrade {hero}'s {machine} to level {level:int} for {gold:int} gold?",
+      "remaining": "{upgrades:int} upgrades remaining today.",
+      "title": "{machine} - level {level:int}",
+      "deploy": "Deploy {hero}'s {machine} in battle?",
+      "leave": "Leave behind {hero}'s {machine} in battle?",
+      "manaLimit": "Restores up to {mana:int} mana.",
+      "slowOne": "{unit} slows down!",
+      "slowMany": "{units} slow down!"
+    },
     "builtin": true,
     "bindings": [
       {"rule": "machines_rates.efficiency", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
@@ -25,6 +64,14 @@
   },
   "field_artillery": {
     "description": "Ballistics brings Catapults into open battles with a chance to crush a soldier. First Aid Tents revive casualties, Ammo Carts improve land movement and Ballistas deal 4 to 6 base damage.",
+    "messages": {
+      "catapult": "Attacks walls in a siege. Can crush a soldier in the field.",
+      "tent": "Heals wounds and revives casualties in surviving groups.",
+      "cart": "Supplies ammunition and returns 10 movement points per step on land.",
+      "critical": "Critical hit! The catapult crushes an enemy.",
+      "openGroundTent": "Brings one First Aid Tent on open ground.",
+      "openGroundBallista": "Brings one Ballista on open ground."
+    },
     "builtin": true,
     "bindings": [
       {"name": "price", "term": {"op": "add", "n": 1000}, "at": [{"on": "attribute", "stat": "cost"}]},
@@ -33,6 +80,10 @@
   },
   "machine_stock": {
     "description": "Buy and transfer stacks of machines. Factories and town workshops receive stock on Mondays. Additional tents improve treatment and carts replenish spell points in battle.",
+    "messages": {
+      "title": "{hero}'s war machines",
+      "inventory": "{hero} has {count:int} {machine}."
+    },
     "builtin": true,
     "bindings": [
       {"name": "monday", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "growth"}]},
@@ -42,6 +93,10 @@
   },
   "warfare": {
     "description": "Learn Artillery, Ballistics and First Aid together as Warfare. The three proficiencies share one skill slot and rank. Click its icon to choose the one displayed.",
+    "messages": {
+      "skill": "Warfare",
+      "explanation": "{{Warfare}}\n\nArtillery, Ballistics and First Aid share one rank and one skill slot. Improving or forgetting any of them affects all three. Choose which icon to display."
+    },
     "builtin": true
   }
 }

@@ -1,6 +1,12 @@
 {
   "dragon_towns": {
     "description": "Rebuild an empty Dragon Utopia as a town of the visiting hero's faction, with a Castle, Tavern and third-level Mage Guild. Construction costs 30,000 gold and supplies. Local games only.",
+    "messages": {
+      "townLimit": "This map already has 48 towns.",
+      "noSpace": "There is no room here for a castle with an accessible entrance.",
+      "rebuild": "Rebuild this Dragon Utopia as a town with a Castle, Tavern and level 3 Mage Guild?",
+      "noSupplies": "You lack the supplies to rebuild this Dragon Utopia."
+    },
     "builtin": true,
     "bindings": [
       {"rule": "factions_rates.construction", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]}
@@ -15,6 +21,17 @@
   },
   "neutral_town": {
     "description": "Play Conflux with seven new lines of troops from Halflings to Rust Dragons. The faction's heroes, external dwellings, garrisons and training routes follow the new roster.",
+    "messages": {
+      "name": "Neutral Town",
+      "fireMessenger": "Attacks twice. Protection from Fire.",
+      "airMessenger": "Flies. Attacks twice. Protection from Air.",
+      "speed": "Speed",
+      "speedBonus": "All troops gain 2 Speed.",
+      "messengers": "Messengers",
+      "messengerBonus": "Fire and Air Messengers gain Attack and Defense as this hero gains levels.",
+      "learning": "Learning",
+      "learningBonus": "Gains {experience:int} experience per day and a 5% bonus per hero level to Learning."
+    },
     "media": "wog",
     "builtin": true,
     "definitions": {
@@ -39,6 +56,10 @@
   },
   "neutral_towns": {
     "description": "Choose the factions allowed for unowned towns at the start of the map. A converted town retains its garrison's tiers, numbers and upgrades. Its Mage Guild follows the new faction.",
+    "messages": {
+      "choose": "Which factions may have unowned towns on this map?",
+      "noSelection": "Select at least one faction to continue."
+    },
     "builtin": true
   },
   "rampart_dragons": {
@@ -56,6 +77,9 @@
   },
   "rebalanced_factions": {
     "description": "Rebalance Inferno, Fortress, Halflings and Phoenixes. Lizard Warriors fire twice. Wyvern Monarchs mature on days 15 and 22 unless Enhanced Monsters sets their stats.",
+    "messages": {
+      "doubleShot": "Shoots twice."
+    },
     "builtin": true,
     "definitions": {"creatures": {"lizardWarrior": {"twice": true}}},
     "bindings": [
@@ -71,6 +95,28 @@
   },
   "rebalanced_heroes": {
     "description": "Revise hero specialties, daily bonuses, opening skills, spells and war machines. Scenario settings and Advanced Classes take priority.",
+    "messages": {
+      "training": "Can upgrade {from} into {to}.",
+      "jointTraining": "Can upgrade {first} and {second} into {to}.",
+      "experience": "Experience",
+      "experienceBonus": "Receives bonus experience each day.",
+      "inteus": "Inteus mastered fire in a troupe of entertainers before following its call to the Conflux.",
+      "thunar": "Thunar studied the armies of Erathia for many years before joining the Conflux.",
+      "defaults": "Hero defaults\n{changes}",
+      "stats": "Attack, Defense, Power and Knowledge {attack:int} {defense:int} {power:int} {knowledge:int}",
+      "removeSkill": "Remove {skill}",
+      "basic": "Basic {skill}",
+      "advanced": "Advanced {skill}",
+      "expert": "Expert {skill}",
+      "ballista": "Ballista",
+      "tent": "First Aid Tent",
+      "forget": "Remove {spell}",
+      "learn": "Learn {spell}",
+      "gold": "+{amount:int} gold per day",
+      "mana": "+{amount:int} spell points per day",
+      "movement": "+{amount:int} movement per day",
+      "dailyExperience": "+{amount:int} experience per day"
+    },
     "builtin": true,
     "bindings": [
       {"rule": "factions_rates.experience", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}

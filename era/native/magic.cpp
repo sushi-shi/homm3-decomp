@@ -241,8 +241,10 @@ void slayer(const Book& game, const BattleDamage& e, BattleDamageResult& r)
     const int extra = finishingBlow(game, e.hit, r.damage);
     if (!extra) return;
     r.damage += extra;
-    label(r.cue.message, std::string(e.hit.impact.source.name) +
-            (e.hit.impact.source.stack.count == 1 ? " strikes" : " strike") + " a finishing blow with Slayer.");
+    const auto& attacker = e.hit.impact.source;
+    const auto& text = game.text.remagic;
+    label(r.cue.message, attacker.stack.count == 1 ? text.singleAttacker(attacker.name)
+                                                   : text.multipleAttackers(attacker.name));
     label(r.cue.sound, "SLAYER.wav");
     r.cue.effect = 28;
     r.cue.delay = 100;
@@ -251,8 +253,7 @@ void slayer(const Book& game, const BattleDamage& e, BattleDamageResult& r)
 void slayerText(const Book& game, const Description& e, DescriptionResult& r)
 {
     if (e.kind == 3 && e.ability == 3 && e.subject == spell::slayer)
-        label(r.text, "Slayer can finish a wounded creature with " + std::to_string(slayerLimit(game, 0)) +
-                      " additional percentage points of health remaining.");
+        label(r.text, game.text.remagic.slayerSpecialty(slayerLimit(game, 0)));
 }
 
 // Use the reserve before payment. Magic terrain affects the ordinary
@@ -273,8 +274,7 @@ void manaArrow(const Book& game, const BattleCast& e, BattleCastResult& r)
     r.charge = int(std::min<int64_t>(INT_MAX, hit));
     r.effect = 64;
     r.flashes = 2;
-    label(r.prompt, "Spend all " + std::to_string(c.mana) + " spell points on a Magic Arrow with " +
-                    std::to_string(r.charge) + " base damage?");
+    label(r.prompt, game.text.mana_arrow.spendReserve(r.charge, c.mana));
 }
 
 void adventureSpells(const Book&, const SpellDefinition& e, SpellDefinitionResult& r)
@@ -294,10 +294,10 @@ void summon(const Book& game, const AdventureMagic& e, AdventureMagicResult& r)
     if (!automatic) r.cost = price(index);
     if (e.purpose == AdventureBook) return;
     r.action = StopCast;
+    const auto& text = game.text.summon_elementals;
     if (e.cursed || e.used) {
         if (!automatic)
-            label(r.notice, e.cursed ? "You cannot summon here on Cursed Ground." :
-                                       "You have already summoned allies this week.");
+            label(r.notice, e.cursed ? text.cursed() : text.used());
         return;
     }
     const auto legal = [&](int i) {
@@ -313,8 +313,8 @@ void summon(const Book& game, const AdventureMagic& e, AdventureMagicResult& r)
         if (index < 0) return;
         r.cost = price(index);
     } else if (!legal(index)) {
-        if (!e.fits[index]) label(r.notice, "There is no room in this army for the summoned allies.");
-        else if (e.mana < r.cost) label(r.notice, "You do not have enough spell points.");
+        if (!e.fits[index]) label(r.notice, text.noRoom());
+        else if (e.mana < r.cost) label(r.notice, text.noMana());
         return;
     }
     r.unit = e.units[index];
@@ -323,10 +323,10 @@ void summon(const Book& game, const AdventureMagic& e, AdventureMagicResult& r)
     r.weekly = 1;
 }
 
-void cardText(const Book&, const Description& e, DescriptionResult& r)
+void cardText(const Book& game, const Description& e, DescriptionResult& r)
 {
     if (e.kind == 1 && e.id == item::cardsOfProphecy)
-        label(r.text, std::string(r.text) + "\n\nDraw a card at the start of battle. It changes your primary skills for that battle.");
+        label(r.text, std::string(r.text) + "\n\n" + game.text.cards_of_prophecy.effect());
 }
 
 using Primary = std::array<int, 4>;
@@ -359,6 +359,7 @@ void prophecy(const Book& game, const BattlePrepare& e, BattlePrepareResult& r)
         initial[i] = e.power[i] > 0 && (!e.unsignedStats || e.power[i] <= limit)
             ? std::min(e.power[i], limit) : int(i >= 2);
     Primary projected = initial;
+    const auto& text = game.text.cards_of_prophecy;
     std::string card;
     const int draw = game.roll(0, e.difficulty <= 1 ? 25 : 29);
     if (draw < 24) {
@@ -366,27 +367,24 @@ void prophecy(const Book& game, const BattlePrepare& e, BattlePrepareResult& r)
         const int face = draw / 4;
         projected[stat] = game.measure("cards_of_prophecy", Metric::Power, initial[stat],
                                        face, 0, int(stat >= 2), limit);
-        card = std::string(faces[face]) + " of " + suits[stat];
+        card = text.suit(faces[face], suits[stat]);
     } else if (draw == 24) {
         projected.fill((initial[0] + initial[1] + initial[2] + initial[3] + 3) / 4);
-        card = "The Hierophant";
+        card = text.hierophant();
     } else if (draw == 25) {
         projected = shuffled(game, initial);
-        card = "The Fool";
+        card = text.fool();
     } else {
         const int sacrificed = draw - 26;
         const int minimum = sacrificed >= 2;
         const int share = game.measure("cards_of_prophecy", Metric::Reward,
                                        initial[sacrificed] - minimum, 0, 0, 0, limit);
         for (int i = 0; i < 4; ++i) projected[i] = i == sacrificed ? minimum : initial[i] + share;
-        card = std::string("Inverted ") + inverted[sacrificed];
+        card = text.inverted(inverted[sacrificed]);
     }
-    std::string note = std::string(e.hero) + " draws {" + card + "}.\n\nFor this battle";
-    static constexpr const char* attributes[]{"Attack", "Defense", "Power", "Knowledge"};
     for (int i = 0; i < 4; ++i) {
         projected[i] = std::clamp(projected[i], int(i >= 2), limit);
         if (projected[i] != initial[i]) r.change[i] = projected[i] - e.power[i];
-        note += std::string("\n") + attributes[i] + "  " + std::to_string(projected[i]);
     }
     float intelligence;
     static_assert(sizeof intelligence == sizeof e.intelligenceBits);
@@ -394,7 +392,8 @@ void prophecy(const Book& game, const BattlePrepare& e, BattlePrepareResult& r)
     const int gained = int(projected[3] * 10 * intelligence) - int(initial[3] * 10 * intelligence);
     r.borrowed = r.mana = std::clamp(gained, -std::max(0, e.mana), SHRT_MAX - e.mana);
     r.artifact = item::cardsOfProphecy;
-    label(r.notice, note);
+    const auto& [attack, defense, power, knowledge] = projected;
+    label(r.notice, text.draw(attack, card, defense, e.hero, knowledge, power));
 }
 
 void eagle(const Book&, const FactionSetup&, FactionSetupResult& r)
@@ -414,7 +413,7 @@ void counterspell(const Book& game, const CounterSpell& e, CounterSpellResult& r
     const int step = chance % 100 ? 1 : 100;
     if (!chance || game.roll(1, 10000 / step) * step > chance) return;
     r.cancel = 1;
-    label(r.log, std::string(e.hero) + " counters " + e.victim + "'s spell with Eagle Eye.");
+    label(r.log, game.text.counterspell.countered(e.hero, e.victim));
 }
 
 void resistance(const Book&, const FactionSetup&, FactionSetupResult& r)
@@ -434,10 +433,10 @@ void disarm(const Book& game, const Disarm& e, DisarmResult& r)
     for (int i = 0; i < limit; ++i) r.replace[order[i]] = 1;
 }
 
-void disarmNotice(const Book&, const DisarmNotice& e, DisarmNoticeResult& r)
+void disarmNotice(const Book& game, const DisarmNotice& e, DisarmNoticeResult& r)
 {
-    const std::string foe = e.defender[0] ? std::string(e.defender) + "'s army" : "the wandering monsters";
-    label(r.message, std::string(e.hero) + " temporarily strips upgrades from " + foe + " with Resistance.");
+    const auto& text = game.text.disarm;
+    label(r.message, e.defender[0] ? text.enemyArmy(e.defender, e.hero) : text.wanderingMonsters(e.hero));
 }
 
 void seal(const Book& game, const SkillClash& e, SkillClashResult& r)
@@ -445,8 +444,7 @@ void seal(const Book& game, const SkillClash& e, SkillClashResult& r)
     if (e.mysticism < 1 || e.mana <= 0) return;
     r.sealed = e.mana - game.measure("mana_seal", Metric::Power, e.mana, e.mysticism, 0, 0, e.mana);
     if (!r.sealed) return;
-    label(r.notice, std::string(e.hero) + " seals " + std::to_string(r.sealed) + " of " +
-                    e.rival + "'s spell points until the battle ends.");
+    label(r.notice, game.text.mana_seal.sealed(e.hero, r.sealed, e.rival));
 }
 
 // The general recovery rule sets the rank-based floor. Add the specialist
@@ -471,7 +469,7 @@ void inspect(const Book& game, const ScreenCommand& e, ScreenCommandResult& r)
         const int cost = game.measure("mysticism", Metric::Cost, 0, 0, 0, 0, SHRT_MAX);
         if (s.mana < cost) return;
         r.inspect.mana = cost;
-        label(r.notice, "Spend " + std::to_string(cost) + " spell points to let " + s.hero + " inspect " + s.subject + "?");
+        label(r.notice, game.text.mysticism.inspectHero(cost, s.hero, s.subject));
     } else if (e.screen == 4 && e.role == TargetGuild) {
         static constexpr int limit[]{4, 5, 5, 5, 5, 5, 3, 3, 5};
         if (unsigned(s.town) >= 9 || s.rank < 2 || s.guild < 1 || s.guild >= limit[s.town] || s.mana < 0)
@@ -479,13 +477,12 @@ void inspect(const Book& game, const ScreenCommand& e, ScreenCommandResult& r)
         r.inspect.mana = s.mana;
         r.inspect.movement = 1;
         r.inspect.levels = limit[s.town];
-        label(r.notice, std::string("Spend all of ") + s.hero + "'s remaining spell points and movement to see the spells of " +
-                        s.subject + "'s completed Mage Guild?");
+        label(r.notice, game.text.mysticism.inspectGuild(s.hero, s.subject));
     } else return;
     r.action = RequestInspect;
 }
 
-void forecast(const Book&, const CalendarPlan& e, CalendarPlanResult& r)
+void forecast(const Book& game, const CalendarPlan& e, CalendarPlanResult& r)
 {
     if (e.phase == CalendarDrawSeer && e.weekday == 2) {
         r.reader = -1;
@@ -495,11 +492,11 @@ void forecast(const Book&, const CalendarPlan& e, CalendarPlanResult& r)
                 return;
             }
     } else if (e.phase == CalendarDrawSample && e.story.requested) {
-        const std::string reader = e.story.hero;
+        const auto& text = game.text.mysticism;
         if (e.story.forecast[0])
-            label(r.message, reader + " foresees the coming week.\n\n" + e.story.forecast);
+            label(r.message, text.predictWeek(e.story.forecast, e.story.hero));
         else
-            label(r.message, reader + " sees the spells of the completed Mage Guild.");
+            label(r.message, text.revealGuild(e.story.hero));
     }
 }
 
@@ -533,14 +530,13 @@ void scroll(const Book& game, const SpellDefinition& e, SpellDefinitionResult& r
     if (e.id > spell::air) return;
     const std::string name = r.text && e.sheetName[0] ? e.sheetName : e.name;
     r.scroll.target = scrollTarget(e, r);
+    const auto& text = game.text.living_scrolls;
     if (!r.scroll.target) {
-        label(r.scroll.description, "{Spell Scroll}\nGrants " + name + " while equipped.");
+        label(r.scroll.description, text.ordinary(name));
         return;
     }
-    label(r.scroll.description, "{Living Scroll}\nGrants " + name +
-          " while equipped. Against wandering monsters, each Living Scroll adds a " +
-          std::to_string(scrollPercent(game)) + "% chance per round of a free cast.");
-    label(r.scroll.failure, name + " found no legal target for its Living Scroll.");
+    label(r.scroll.description, text.living(scrollPercent(game), name));
+    label(r.scroll.failure, text.noTarget(name));
 }
 
 enum { AfterOrder = 3, RoundBegins, Equipment = 6, Aim };

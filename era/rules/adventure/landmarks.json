@@ -1,6 +1,19 @@
 {
   "alms_house": {
     "description": "Once per hero, spend the rest of the day at an Alms House for missing resources, help with weak primary skills and experience for a novice.",
+    "messages": {
+      "name": "Alms House",
+      "hint": "Aid for a hero in need, once in a lifetime.",
+      "served": "Aid already received.",
+      "alreadyServed": "You have already received alms.",
+      "comeBack": "Return with some travel time to spare.",
+      "resource": "{amount:int} {resource}",
+      "training": "+{points:int} {skill}",
+      "experience": "{amount:int} experience",
+      "noNeed": "You have everything you need. Come back in harder times.",
+      "accept": "Spend your remaining {movement:int} movement for these gifts?\n\n{gifts}",
+      "needsChanged": "Your needs have changed."
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -11,6 +24,18 @@
   },
   "arcane_tower": {
     "description": "Each tower permits one visit per week. Trade permanent primary points one for one, with a separate limit for each pair. Spell Power and Knowledge keep at least one point.",
+    "messages": {
+      "name": "Arcane Tower",
+      "hint": "Exchange permanent primary points once a week.",
+      "visited": "Used this week.",
+      "closed": "The Arcane Tower reopens on Monday.",
+      "trade": "{from} to {to} (up to {limit:int})",
+      "unavailable": "No primary points are available to trade.",
+      "tradeChanged": "The exchange has changed.",
+      "another": "Make another exchange or leave.",
+      "chooseTrade": "Trade permanent points. Your first trade reserves this week.",
+      "points": "{trade}\nHow many points?"
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -19,6 +44,23 @@
   },
   "battle_academy": {
     "description": "Buy one benefit each day per hero. Train Attack or Defense, improve the martial skill of the day, or buy today's artifact.",
+    "messages": {
+      "name": "Battle Academy",
+      "hint": "One purchase per day.",
+      "lessonTaken": "Today's lesson taken.",
+      "chooseLesson": "Battle Academy. One purchase per hero each day.",
+      "priced": "{lesson} - {gold:int} gold",
+      "shortOfGold": "{lesson} - {gold:int} gold (short of gold)",
+      "freeLesson": "{lesson} - free",
+      "train": "+{points:int} {skill}",
+      "basic": "Basic {skill}",
+      "advanced": "Advanced {skill}",
+      "expert": "Expert {skill}",
+      "dailyLimit": "You have taken today's lesson.",
+      "noLessons": "No lessons are available to you today.",
+      "cannotAfford": "You cannot afford this purchase.",
+      "warfare": "Warfare"
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -28,6 +70,21 @@
   },
   "junk_merchant": {
     "description": "Trade spare scrolls and neglected artifacts from the backpack for gold, troops, magic and other rewards. The merchant takes one copy of each kind per visit.",
+    "messages": {
+      "name": "Junk Merchant",
+      "hint": "Trade scrolls and spare artifacts.",
+      "troops": "{count:int} {troops}",
+      "learn": "learn {spell}",
+      "power": "+{points:int} Spell Power",
+      "vision": "reveal {radius:int} tiles around the merchant",
+      "mana": "{points:int} spell points",
+      "experience": "{amount:int} experience",
+      "resource": "{amount:int} {resource}",
+      "scroll": "{spell} scroll",
+      "offer": "{item} for {reward}",
+      "noGoods": "There is nothing in your backpack that I can buy.",
+      "chooseTrade": "Choose a trade, or leave with your remaining goods."
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -37,6 +94,38 @@
   },
   "living_skull": {
     "description": "Each Skull offers a free vision every week and a daily search allowance per player. Pay for directions, a map view and delivery of eligible finds for mithril.",
+    "messages": {
+      "name": "Living Skull",
+      "hint": "Find lost artifacts, scrolls and Pandora's Boxes.",
+      "freeVision": "A free vision is available.",
+      "box": "Pandora's Box",
+      "scroll": "{spell} scroll",
+      "vision": "Your free vision reveals {item}.",
+      "noSearches": "Your kingdom has used all searches at this Skull today.",
+      "cost": "A search costs {gold:int} gold.",
+      "artifact": "Artifact",
+      "spellScroll": "Spell scroll",
+      "noArtifact": "No artifact in sight. Your free vision is still available.",
+      "search": "Search for {gold:int} gold. {remaining:int} searches left today.",
+      "whatToFind": "What shall I search for?",
+      "confirm": "Pay {gold:int} gold to search for {item}? A miss also costs {gold:int} gold.",
+      "noTreasure": "The Skull sees no such treasure.",
+      "underground": "{item} lies underground.\nPay {amount:int} {resource} for directions?",
+      "surface": "{item} lies on the surface.\nPay {amount:int} {resource} for directions?",
+      "directionsCost": "You cannot afford the directions.",
+      "west": "{tiles:int} tiles west",
+      "east": "{tiles:int} tiles east",
+      "north": "{tiles:int} tiles north",
+      "south": "{tiles:int} tiles south",
+      "below": "directly below",
+      "above": "directly above",
+      "location": "{item} lies {direction}.",
+      "reveal": "Reveal {item} on the map for {gold:int} gold?",
+      "mapCost": "A map view costs {gold:int} gold.",
+      "deliver": "Bring {item} here for {mithril:int} mithril?",
+      "deliveryCost": "You cannot afford this delivery.",
+      "delivered": "The Skull brings you {item}."
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -47,11 +136,35 @@
   },
   "magic_mushrooms": {
     "description": "Visit a magic mushroom for Expert casting in its school until next Monday. This takes no skill slot and leaves your learned skills intact.",
+    "messages": {
+      "airName": "Air Magic Mushroom",
+      "airHint": "Expert Air Magic until Monday.",
+      "waterName": "Water Magic Mushroom",
+      "waterHint": "Expert Water Magic until Monday.",
+      "earthName": "Earth Magic Mushroom",
+      "earthHint": "Expert Earth Magic until Monday.",
+      "fireName": "Fire Magic Mushroom",
+      "fireHint": "Expert Fire Magic until Monday.",
+      "active": "Expert casting active until Monday.",
+      "stillActive": "The mushroom's magic lasts until Monday.",
+      "alreadyExpert": "You already know this school at Expert level.",
+      "learned": "You cast at Expert {school} until Monday, day {day:int}."
+    },
     "media": "wog",
     "builtin": true
   },
   "market_of_time": {
     "description": "Spend gold and movement to forget a learned secondary skill. With Warfare, forgetting the combined skill removes all three proficiencies.",
+    "messages": {
+      "name": "Market of Time",
+      "hint": "Spend gold and movement to forget a learned skill.",
+      "fee": "Forgetting a skill requires {gold:int} gold and {movement:int} movement.",
+      "warfare": "Warfare",
+      "noSkills": "There are no learned skills to forget.",
+      "skillChanged": "The chosen skill has changed.",
+      "pickSkill": "Choose a skill to forget for {gold:int} gold and {movement:int} movement.",
+      "confirm": "Permanently forget {skill} for {gold:int} gold and {movement:int} movement?"
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -61,11 +174,30 @@
   },
   "mirror": {
     "description": "A Mirror of the Home-Way opens a free Expert Town Portal to an unoccupied friendly town.",
+    "messages": {
+      "name": "Mirror of the Home-Way",
+      "hint": "Travel to a friendly town for free."
+    },
     "media": "wog",
     "builtin": true
   },
   "mysterious_dwelling": {
     "description": "Each hero may buy one surprise army of seven groups from their homeland. The hero's level and the age of the map set the strength of the first offer.",
+    "messages": {
+      "name": "Mysterious Dwelling",
+      "hint": "Buy one home army per hero.",
+      "purchased": "Already purchased.",
+      "alreadyBought": "You have already purchased your homeland's army.",
+      "cannotSupply": "Your homeland cannot supply this army.",
+      "unavailable": "This army is unavailable.",
+      "group": "{count:int} {troops}",
+      "tooCostly": "This army is too costly.",
+      "quote": "{army}\n\nTotal cost of {gold:int} gold.",
+      "noRoom": "Make room for this army and return.\n{quote}",
+      "shortOfGold": "You need more gold for this army.\n{quote}",
+      "buy": "Buy all seven groups?\n{quote}",
+      "priceChanged": "The price has changed."
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -75,6 +207,20 @@
   },
   "palace_of_dreams": {
     "description": "Spend movement to enter and pay gold per spin. Play for resources or artifacts. Three matching symbols win.",
+    "messages": {
+      "name": "Palace of Dreams",
+      "hint": "Play for resources or artifacts.",
+      "entranceFee": "You need {movement:int} movement to enter and {stake:int} gold to play.",
+      "resources": "Resources",
+      "artifacts": "Artifacts",
+      "enter": "Spend {movement:int} movement to enter. Each spin costs {stake:int} gold.",
+      "closed": "The artifact machine has closed.",
+      "spin": "Spin {number:int} of {spins:int} for {stake:int} gold?",
+      "packFull": "Your pack is full. A win pays gold.",
+      "noMatch": "No match this time.",
+      "wonArtifact": "You win {artifact}.",
+      "wonResources": "You win {amount:int} {resource}."
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -86,6 +232,28 @@
   },
   "school_of_wizardry": {
     "description": "Choose a lesson in magic or copy several scrolls with Expert Wisdom. A hero can choose one activity per day. The school also sells spellbooks.",
+    "messages": {
+      "name": "School of Wizardry",
+      "hint": "Study magic or copy scrolls.",
+      "copying": "Copying scrolls today.",
+      "lessonTaken": "Today's lesson taken.",
+      "chooseLesson": "Choose a lesson or copy scrolls with Expert Wisdom. A book is sold separately.",
+      "priced": "{lesson} - {gold:int} gold",
+      "shortOfGold": "{lesson} - {gold:int} gold (short of gold)",
+      "freeLesson": "{lesson} - free",
+      "train": "+{points:int} {skill}",
+      "basic": "Basic {skill}",
+      "advanced": "Advanced {skill}",
+      "expert": "Expert {skill}",
+      "dailyLimit": "You have taken today's lesson.",
+      "noLessons": "No lessons are available to you today.",
+      "cannotAfford": "You cannot afford this purchase.",
+      "buySpellbook": "Buy a spellbook",
+      "learn": "Learn {spell}",
+      "copy": "Copy {spell} and use scroll",
+      "noScrolls": "You have no more scrolls to copy.",
+      "warfare": "Warfare"
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -95,11 +263,45 @@
   },
   "summoning_stones": {
     "description": "Once per day at each set of stones, recruit a stack from any town you own or transfer troops from its garrison.",
+    "messages": {
+      "name": "Summoning Stones",
+      "hint": "Bring troops from a town once a day.",
+      "visited": "Used today.",
+      "alreadyUsed": "The stones have been used today.",
+      "noTown": "You need a town of your own.",
+      "buy": "Buy available recruits",
+      "transfer": "Transfer a garrison stack",
+      "summon": "Summon one group from a town.",
+      "chooseTown": "Choose a town.",
+      "town": "{name} ({faction})",
+      "leave": "Leave",
+      "troops": "{count:int} {troops}",
+      "price": "{amount:int} {resource}",
+      "unaffordable": "{quote} (unaffordable)",
+      "unavailable": "No available group can join this army.",
+      "cannotAfford": "You cannot afford this group.",
+      "transferFrom": "Transfer from {town}",
+      "recruitFrom": "Recruit from {town}"
+    },
     "media": "wog",
     "builtin": true
   },
   "transformation_altar": {
     "description": "Once per week at each altar, transform eligible stacks into other troops of their tier. Spend spell points to choose the odds of a particular faction.",
+    "messages": {
+      "name": "Transformation Altar",
+      "hint": "Transform troops once a week.",
+      "visited": "Used this week.",
+      "closed": "The altar reopens on Monday.",
+      "noTroops": "No stack can be transformed.",
+      "invest": "{mana:int} mana for {mana:int}% per stack",
+      "randomFactions": "No mana for random factions",
+      "transform": "Transform {count:int} eligible stacks at their current tiers?",
+      "noMana": "You no longer have enough mana.",
+      "faction": "{faction} ({count:int} stacks)",
+      "chooseFaction": "Select a faction. Its own troops remain unchanged.",
+      "result": "{count:int} stacks have changed."
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [

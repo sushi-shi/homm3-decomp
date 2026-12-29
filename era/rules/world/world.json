@@ -23,7 +23,15 @@
       {"name": "density", "term": {"op": "scale", "n": 15000}, "at": [{"on": "attribute", "stat": "chance"}]}
     ]
   },
-  "wild_banks": {"group": "WoGification", "description": "Allow new creature banks on land and Lost Bottles at sea during WoGification or map generation.", "builtin": true, "media": "wog"},
+  "wild_banks": {
+    "group": "WoGification",
+    "description": "Allow new creature banks on land and Lost Bottles at sea during WoGification or map generation.",
+    "messages": {
+      "note": "Inside you find a salt-stained note.\n\n{message}",
+      "emptyBottle": "The bottle is empty. Throw it back into the sea?"
+    },
+    "builtin": true, "media": "wog"
+  },
   "wild_dwellings": {"group": "WoGification", "description": "Allow dwellings for new neutral creatures during WoGification or map generation.", "builtin": true, "media": "wog"},
   "elite_dwellings": {"group": "WoGification", "description": "Allow high-tier dwellings for dragons and the nine tier-eight creatures during WoGification or map generation.", "builtin": true, "media": "wog"},
   "sphinxes": {"group": "WoGification", "description": "Allow Sphinxes to appear on sand, grass and snow during WoGification or map generation.", "builtin": true, "media": "wog"},
@@ -121,7 +129,14 @@
       {"rule": "world_rates.mine", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]}
     ]
   },
-  "no_cartographers": {"group": "Map setup", "description": "Close cartographers' shops. Where the entrance and walls fit, replace them with Covers of Darkness.", "builtin": true},
+  "no_cartographers": {
+    "group": "Map setup",
+    "description": "Close cartographers' shops. Where the entrance and walls fit, replace them with Covers of Darkness.",
+    "messages": {
+      "closed": "The cartographer has closed up shop."
+    },
+    "builtin": true
+  },
   "rich_chests": {
     "group": "Map setup",
     "description": "Ordinary treasure chests have an 8% chance to hold 2,500 gold and a 2% chance to hold 3,000.",

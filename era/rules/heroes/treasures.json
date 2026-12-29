@@ -1,6 +1,10 @@
 {
   "backpack": {
     "description": "Income artifacts pay from the backpack. Boots and gloves help on land, the Captain's Hat and Necklace at sea. The Admiral's Hat covers both sea bonuses.",
+    "messages": {
+      "income": "Each copy also pays from the backpack.",
+      "travel": "The travel bonus also works from the backpack, once per effect."
+    },
     "builtin": true,
     "bindings": [
       {"name": "boots_and_necklace", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "duration"}]}
@@ -8,6 +12,10 @@
   },
   "beelzebub": {
     "description": "Combine the four infernal pieces into the Buckler of Beelzebub. It improves every primary skill and grants Dimension Door and attacks without retaliation.",
+    "messages": {
+      "name": "Buckler of Beelzebub",
+      "effect": "{{{artifact}}}\n\nIn addition to the four infernal pieces, gain +{power:int} to each primary skill, Dimension Door and attacks without retaliation."
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -16,6 +24,22 @@
   },
   "enhanced_artifacts": {
     "description": "Pendants and orbs protect armies. Diplomacy regalia improve negotiations. Undead relics and forest armor train troops weekly. The complete forest set attracts reinforcements.",
+    "messages": {
+      "upgrade": "Each week, upgrade {from} to {to}.",
+      "openingSpell": "Your army begins combat with {spell}.",
+      "undeadUpgrades": "Each week, upgrade Skeletons, Walking Dead and Vampires.",
+      "keepSkeletons": "Right-click while equipped to keep ordinary Skeletons.",
+      "stopUpgrades": "{description}\n\nDisable weekly Skeleton upgrades?",
+      "startUpgrades": "{description}\n\nEnable weekly Skeleton upgrades?",
+      "forestSet": "Wear the four forest pieces to attract a company of upgraded troops each week.",
+      "diplomacy": "+1 Diplomacy, up to Expert. Wear all three pieces to triple your apparent army strength.",
+      "pendantOfLife": "Living troops gain extra health based on tier.",
+      "pendantOfDeath": "Undead troops gain +{bonus:int} to Attack and Defense and +1 Speed.",
+      "sphereOfPermanence": "Nonliving troops other than undead gain 10 health.",
+      "orbOfVulnerability": "Enemy living troops begin combat with Disease.",
+      "spellDamage": "+{percent:int}% spell damage.",
+      "ringOfTheMagi": "+50% spell damage in place of its three component bonuses."
+    },
     "builtin": true,
     "bindings": [
       {
@@ -32,6 +56,37 @@
   },
   "artifact_boost": {
     "description": "Equipment grants weekly recruits, training, spells, experience and gold. Trade worn artifacts for lasting benefits or buildings. Right-click a recruiting item to pause its gift.",
+    "messages": {
+      "weeklyRecruits": "Each week, recruit {count:int} {unit}. Right-click while equipped to toggle recruitment.",
+      "wisdomRecruits": "Each week, recruit {count:int} {unit}, plus a bonus for Wisdom. Right-click while equipped to toggle recruitment.",
+      "defenseRecruits": "Each week, recruit {count:int} {unit}, plus a bonus for Defense. Right-click while equipped to toggle recruitment.",
+      "stopRecruitment": "{description}\n\nDisable weekly recruitment?",
+      "startRecruitment": "{description}\n\nEnable weekly recruitment?",
+      "surcoat": "Strengthens the weekly gifts of other artifacts.",
+      "spareBoots": "Each week, stow a spare pair if there is none in the backpack.",
+      "experience": "Gain 1,000 experience per week.",
+      "soldierPay": "Pay gold per soldier each week.",
+      "backpackPay": "Pay gold per soldier each week, including copies in the backpack.",
+      "watchman": "Reveal the surrounding lands each week.",
+      "secondSight": "Upgrade basic missile troops and Air Elementals each week.",
+      "holiness": "Learn one new holy spell each week with a spell book and sufficient Wisdom.",
+      "dispassion": "Gain one point of Knowledge per week.",
+      "freeWill": "Improve Peasants and lesser golems each week.",
+      "boots": "Trade the boots for {movement:int} movement points at the start of a week.",
+      "garniture": "Trade for training in a school of magic at the start of a week.",
+      "ring": "Trade for extra first-tier troops at the start of a week.",
+      "orb": "Trade for a permanent combat ability for an entire creature type.",
+      "shield": "A band of Ogres attacks each week.",
+      "medal": "Visit the town hall to exchange this medal for buildings.",
+      "tradeBoots": "Trade the worn Boots of Polarity for {movement:int} movement points?",
+      "tradeGarniture": "Trade the worn Garniture of Interference for a rank in {skill}?",
+      "tradeRing": "Trade the worn Diplomat's Ring for reinforcements in every first-tier stack?",
+      "tradeDoubleStrike": "Trade the worn Orb of Inhibition to let all {units} strike twice, including enemy troops?",
+      "tradeFreeAttack": "Trade the worn Orb of Inhibition to let all {units} attack without retaliation, including enemy troops?",
+      "ogresArrive": "{count:int} Ogres have come to reclaim their shield!",
+      "tradeGarrisonMedal": "Trade the garrison's Statesman's Medal to construct {count:int} available building(s)?",
+      "tradeVisitorMedal": "Trade the visitor's Statesman's Medal to construct {count:int} available building(s)?"
+    },
     "builtin": true,
     "bindings": [
       {
@@ -50,6 +105,16 @@
   },
   "hourglass": {
     "description": "Summon Asmodeus to lead your attack. Each battle costs one permanent Spell Power. If you cannot pay, lose the Hourglass and face three Devils. Defeat forfeits your army.",
+    "messages": {
+      "name": "Hourglass of Asmodeus",
+      "effect": "{{{artifact}}}\n\nSuppresses good luck. On attack you may summon Asmodeus to lead your army for one battle. He takes one permanent Spell Power or, if you cannot pay, the Hourglass. Victory strengthens him. Retreat or surrender saves your survivors.",
+      "demon": "Asmodeus",
+      "bargain": "Let Asmodeus lead your army? His price is one permanent Spell Power. If you have none to spare, he takes the Hourglass and leaves three Devils to fight. He keeps the spoils. Defeat costs your army, but retreat and surrender spare surviving troops.",
+      "oneImp": "Asmodeus leaves {count:int} Imp with {hero}.",
+      "manyImps": "Asmodeus leaves {count:int} Imps with {hero}.",
+      "payment": "{hero} pays one point of permanent Spell Power. Power without equipment is now {power:int}.",
+      "forfeiture": "Asmodeus takes the Hourglass. Three Devils arrive to collect the balance."
+    },
     "builtin": true,
     "bindings": [
       {"name": "market_value", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "cost"}]},

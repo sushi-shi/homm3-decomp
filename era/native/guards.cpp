@@ -620,7 +620,7 @@ void visitor(const Book& b,const Visitor& e,VisitorResult& r)
     const int chance=b.measure("guard_champions",Metric::Chance,0,0,e.level);
     if (!drawChance(b,chance,100)) return;
     r.commander=e.officer>=0 ? e.officer : b.roll(paladinD,astralSpiritD);
-    label(r.text,"A wandering Commander has come to the guards' aid!");
+    label(r.text,b.text.guard_champions.arrival());
 }
 
 void visitorStats(const Book& b,const VisitorStats& e,VisitorStatsResult& r)
@@ -720,8 +720,7 @@ void prize(const Book& b,const ChallengePrize& e,ChallengePrizeResult& r)
             int(std::min<int64_t>(15000000,int64_t(e.level)*300*scale));
         r.experience=std::min(r.experience,INT_MAX-e.experience);
     }
-    label(r.text,std::string(e.name)+(e.commander?" wins a trophy from the Commander.":
-        " uncovers a reward among the defeated guards."));
+    label(r.text,e.commander ? b.text.guard_champions.trophy(e.name) : b.text.guard_rewards.reward(e.name));
 }
 }
 

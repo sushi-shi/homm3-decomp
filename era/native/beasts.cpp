@@ -45,8 +45,7 @@ void stare(const Book& b, const StackAction& e, StackActionResult& r)
     r.action = Stare;
     r.damage = damage;
     r.rank = INT_MAX - std::max(1,bounded(int64_t(damage) * std::max(1,e.fight) / e.targetHp));
-    const auto text = std::string("Death Stare on ") + e.targetName + "   " +
-                      std::to_string(damage) + " damage, " + std::to_string(deaths) + " killed.";
+    const auto text = b.text.death_stare.forecast(damage,deaths,e.targetName);
     label(r.hover,text);
     label(r.log,text);
 }
@@ -54,9 +53,7 @@ void stare(const Book& b, const StackAction& e, StackActionResult& r)
 void stareInfo(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind == UnitText && e.id == c::mightyGorgon)
-        label(r.text,std::string(r.text)+" Shift-click a living enemy within speed + "+
-              std::to_string(b.measure("death_stare",Metric::Limit,0))+
-              " hexes for Death Stare. Blood Dragons and stronger seventh-tier creatures are immune.");
+        label(r.text,std::string(r.text)+" "+b.text.death_stare.hint(b.measure("death_stare",Metric::Limit,0)));
 }
 
 int charges(const Book& b, int id)
@@ -99,8 +96,7 @@ void sacrifice(const Book& b, const StackAction& e, StackActionResult& r)
     r.action = Sacrifice;
     r.count = int((total+e.hp-1)/e.hp);
     r.lost = int(int64_t(r.count)*e.hp-total);
-    const auto text = std::string("Sacrifice ") + e.targetName + " to restore " +
-                      std::to_string(recovered) + " HP to " + e.name + ".";
+    const auto text = b.text.devils_sacrifice.forecast(e.targetName,recovered,e.name);
     label(r.hover,text);
     label(r.log,text);
 }
@@ -108,8 +104,7 @@ void sacrifice(const Book& b, const StackAction& e, StackActionResult& r)
 void devilInfo(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind == UnitText && charges(b,e.id))
-        label(r.text,std::string(r.text)+" Sacrifice a living ally for its remaining HP. Uses per battle " +
-                     std::to_string(charges(b,e.id)) + ".");
+        label(r.text,std::string(r.text)+" "+b.text.devils_sacrifice.hint(charges(b,e.id)));
 }
 
 void replaceEagleEye(const Book&, const Scenario&, ScenarioResult& r)
@@ -134,19 +129,18 @@ void suppress(const Book&, const BattleDeploy& e, BattleDeployResult& r)
         r.skillChanges[loser*28+id] = -std::min(e.leaders[loser].skills[id],std::abs(margin));
 }
 
-void suppressionInfo(const Book&, const Description& e, DescriptionResult& r)
+void suppressionInfo(const Book& b, const Description& e, DescriptionResult& r)
 {
+    const auto& text = b.text.elemental_suppression;
     if (e.kind == SkillText && e.id == skill::eagleEye) {
-        if (!e.rank) label(r.text,"Elemental Suppression");
-        else label(r.text,std::string("{")+e.rankName+" Elemental Suppression}\n\nGrants "+
-                   std::to_string(e.rank)+" suppression. Each point above the opposing hero lowers all four of their elemental schools by one rank for this battle.");
+        label(r.text,e.rank ? text.training(e.rank,e.rankName) : text.skill());
     } else if (e.kind == SpecialtyText && !e.ability && e.subject == skill::eagleEye) {
-        label(r.text,"Adds one point of Elemental Suppression.");
+        label(r.text,text.specialty());
     } else if (e.kind == ArtifactText && e.id >= item::birdOfPerception && e.id <= item::emblemOfCognizance) {
         const std::string old = r.text;
         const auto title = old.find('}');
         label(r.text,(title == std::string::npos ? std::string() : old.substr(0,title+1)+"\n\n") +
-                     "Elemental Suppression +" + (e.id == item::emblemOfCognizance ? "2." : "1."));
+                     text.artifact(e.id == item::emblemOfCognizance ? 2 : 1));
     }
 }
 
@@ -155,8 +149,7 @@ void guardInfo(const Book& b, const Description& e, DescriptionResult& r)
     if (e.kind == UnitText && e.id == c::warZealot) {
         char chance[16];
         std::snprintf(chance,sizeof chance,"%g%%",b.measure("interceptors",Metric::Chance,0,0,0,0,10000,unitsOf(c::warZealot))/100.0);
-        label(r.text,std::string(r.text)+" With Magic Mirror, one War Zealot has a "+chance+
-              " chance to intercept and possibly reflect a spell aimed at one ally. Larger stacks improve the chance.");
+        label(r.text,std::string(r.text)+" "+b.text.interceptors.hint(chance));
     }
 }
 
@@ -217,9 +210,8 @@ void camp(const Book& b, const CompanyRelations& e, CompanyRelationsResult& r)
         if (e.morale <= -3) return;
         const int risk = b.measure("creature_relationships",Metric::Chance,1400,e.diplomacy,e.luck);
         if (succeeds(b,std::min(10000,risk*(1-std::min(0,e.morale)))))
-            label(r.notes[0],std::string(e.hero)+" could not keep the peace between the "+
-                  b.name(thingUnits,pair.species[0][0])+" and "+b.name(thingUnits,pair.species[1][0])+
-                  ". Morale falls by one for the next battle.");
+            label(r.notes[0],b.text.creature_relationships.quarrel(
+                b.name(thingUnits,pair.species[0][0]),e.hero,b.name(thingUnits,pair.species[1][0])));
         return;
     }
     // A single draw can train either or both sides. The probability is
@@ -232,9 +224,9 @@ void camp(const Book& b, const CompanyRelations& e, CompanyRelationsResult& r)
         const auto& line = pair.species[side];
         for (int i=0; i<7; ++i)
             if (e.troops[i].unit == line[0] && e.troops[i].count > 0) r.units[i] = line[1];
-        note += "\n" + b.name(thingUnits,line[0]) + " trained as " + b.name(thingUnits,line[1]) + ".";
+        note += "\n" + b.text.creature_relationships.trained(b.name(thingUnits,line[0]),b.name(thingUnits,line[1]));
     }
-    if (!note.empty()) label(r.notes[0],std::string(e.hero)+"'s troops trained together."+note);
+    if (!note.empty()) label(r.notes[0],b.text.creature_relationships.training(e.hero)+note);
 }
 
 void reshape(const Book& b, const Metamorph& e, MetamorphResult& r)
@@ -273,17 +265,17 @@ void reshape(const Book& b, const Metamorph& e, MetamorphResult& r)
     if (n <= 0) return;
     r.unit = id;
     r.count = n;
-    label(r.notice,std::string(e.count == 1 ? "Metamorph becomes " : "Metamorphs become ") +
-                   b.name(n == 1 ? thingUnit : thingUnits,id) + ".");
+    const auto form = b.name(n == 1 ? thingUnit : thingUnits,id);
+    label(r.notice,e.count == 1 ? b.text.metamorphs.singleChange(form) : b.text.metamorphs.groupChange(form));
 }
 
-void formInfo(const Book&, const Description& e, DescriptionResult& r)
+void formInfo(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.id != c::earthMessenger) return;
-    if (e.kind == Singular) label(r.text,"Metamorph");
-    else if (e.kind == Plural) label(r.text,"Metamorphs");
+    if (e.kind == Singular) label(r.text,b.text.metamorphs.singular());
+    else if (e.kind == Plural) label(r.text,b.text.metamorphs.plural());
     else if (e.kind == UnitText)
-        label(r.text,"Assumes a random form on its first turn and can take the form of enemies it kills. Survivors return as Metamorphs.");
+        label(r.text,b.text.metamorphs.hint());
 }
 
 void formRanks(const Book& b, const CreatureRanks& e, CreatureRanksResult& r)
@@ -320,14 +312,14 @@ void bolt(const Book&, const Bolt& e, BoltResult& r)
     if (e.unit == c::marksman) r.defense = std::max(0,e.defense-e.defense/5-3);
 }
 
-void boltInfo(const Book&, const Description& e, DescriptionResult& r)
+void boltInfo(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.id == c::archer) {
-        if (e.kind == Singular) label(r.text,"Crossbowman");
-        else if (e.kind == Plural) label(r.text,"Crossbowmen");
-        else if (e.kind == UnitText) label(r.text,"Shots ignore 10% of Defense.");
+        if (e.kind == Singular) label(r.text,b.text.piercing_shot.singular());
+        else if (e.kind == Plural) label(r.text,b.text.piercing_shot.plural());
+        else if (e.kind == UnitText) label(r.text,b.text.piercing_shot.crossbow());
     } else if (e.id == c::marksman && e.kind == UnitText) {
-        label(r.text,"Shots ignore 20% plus three Defense. Unless stopped by Air Shield the bolt can strike an enemy directly behind the target for half base damage.");
+        label(r.text,b.text.piercing_shot.marksman());
     }
 }
 
@@ -565,7 +557,7 @@ void react(const Book& b, const Instinct& e, InstinctResult& r, const Reaction& 
         r.damage = bounded(int64_t(e.count)*10);
         r.effect = 8;
     }
-    if (e.unit == c::mummy) label(r.note,"The Mummies curse their attackers.");
+    if (e.unit == c::mummy) label(r.note,b.text.enhanced_monsters.curse());
 }
 
 struct Element { int base, upgrade, boon, shield; };
@@ -581,7 +573,7 @@ void activate(const Book& b, const Instinct& e, InstinctResult& r)
     if ((e.unit == c::hydra || e.unit == c::chaosHydra) && e.wounds > 0 &&
         succeeds(b,b.measure("enhanced_monsters",Metric::Chance,0))) {
         r.heal = b.measure("enhanced_monsters",Metric::Health,10,0,0,0,e.wounds,unitsOf(e.unit,e.count));
-        label(r.note,"Regeneration restores "+std::to_string(r.heal)+" HP.");
+        label(r.note,b.text.enhanced_monsters.healed(r.heal));
     } else if (e.unit == c::troll && e.count < e.initial) {
         r.revive = 1;
         r.wound = b.roll(1,30);
@@ -627,31 +619,30 @@ void perksInfo(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind != UnitText) return;
     std::string text = r.text;
-    const auto power = [&](const Reaction& p, const char* method) {
-        if (p.unit == e.id)
-            text += std::string(" ")+method+" "+std::to_string(p.chance)+"% "+b.name(thingSpell,p.spell)+".";
-    };
-    for (const auto& p : blows) power(p,"Melee");
-    for (const auto& p : shots) power(p,"Shots");
+    const auto& hint = b.text.enhanced_monsters;
+    for (const auto& p : blows)
+        if (p.unit == e.id) text += " "+hint.melee(p.chance,b.name(thingSpell,p.spell));
+    for (const auto& p : shots)
+        if (p.unit == e.id) text += " "+hint.ranged(p.chance,b.name(thingSpell,p.spell));
     for (const auto& w : wards) if (w.unit == e.id) text += " "+b.name(thingSpell,w.spell)+".";
     for (const auto& el : elements)
         if (el.base == e.id || el.upgrade == e.id)
-            text += " May gain "+b.name(thingSpell,el.boon)+" or "+b.name(thingSpell,el.shield)+" on activation.";
+            text += " "+hint.elemental(b.name(thingSpell,el.boon),b.name(thingSpell,el.shield));
     switch (e.id) {
-    case c::wight: text += " 10% chance to paralyze living enemies."; break;
-    case c::wraith: case c::manticore: text += " 20% chance to paralyze living enemies."; break;
-    case c::greenDragon: text += " 20% chance to poison living enemies."; break;
-    case c::goldDragon: text += " 20% chance to petrify enemies."; break;
-    case c::ghostDragon: text += " Takes half physical damage."; break;
-    case c::hydra: case c::chaosHydra: text += " May regenerate wounds on activation."; break;
-    case c::ghost: text += " Vulnerable to destructive spells. Large stacks decay each morning."; break;
-    case c::boar: text += " May enter Frenzy in melee."; break;
-    case c::mummy: text += " Curses attackers. Vulnerable to fire."; break;
-    case c::troll: text += " Regenerates one lost Troll on activation."; break;
+    case c::wight: text += " "+hint.chill(); break;
+    case c::wraith: case c::manticore: text += " "+hint.paralyze(); break;
+    case c::greenDragon: text += " "+hint.poison(); break;
+    case c::goldDragon: text += " "+hint.petrify(); break;
+    case c::ghostDragon: text += " "+hint.ethereal(); break;
+    case c::hydra: case c::chaosHydra: text += " "+hint.regenerate(); break;
+    case c::ghost: text += " "+hint.decay(); break;
+    case c::boar: text += " "+hint.frenzy(); break;
+    case c::mummy: text += " "+hint.mummy(); break;
+    case c::troll: text += " "+hint.troll(); break;
     case c::behemoth: case c::ancientBehemoth: case c::rustDragon: case c::rogue: case c::gorynych:
-        text += " One extra retaliation."; break;
-    case c::ghostBehemoth: text += " Two extra retaliations."; break;
-    case c::devil: case c::archDevil: case c::hellBaron: text += " Can reach the entire field."; break;
+        text += " "+hint.extraRetaliation(); break;
+    case c::ghostBehemoth: text += " "+hint.twoRetaliations(); break;
+    case c::devil: case c::archDevil: case c::hellBaron: text += " "+hint.reach(); break;
     default: break;
     }
     label(r.text,text);

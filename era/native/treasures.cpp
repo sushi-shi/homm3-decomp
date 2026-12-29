@@ -42,13 +42,13 @@ void travel(const Book& b, const Backpack& e, BackpackResult& r)
         r.movement += b.measure("backpack",Metric::Duration,ordinary,0,0,0,3000 - r.movement);
 }
 
-void pocketText(const Book&, const Description& e, DescriptionResult& r)
+void pocketText(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind != ArtifactText) return;
-    if (income(e.id)) append(r, "Each copy also pays from the backpack.");
+    if (income(e.id)) append(r, b.text.backpack.income());
     if (e.id == a::equestriansGloves || e.id == a::bootsOfSpeed ||
         e.id == a::seaCaptainsHat || e.id == a::necklaceOfOceanGuidance || e.id == a::admiralsHat)
-        append(r, "The travel bonus also works from the backpack, once per effect.");
+        append(r, b.text.backpack.travel());
 }
 
 constexpr int buckler = a::blankShield;
@@ -79,10 +79,10 @@ void shield(const Book& b, const Artifact& e, ArtifactResult& r)
 void shieldText(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.id != buckler) return;
-    if (e.kind == ArtifactName) label(r.text, "Buckler of Beelzebub");
+    const auto& text = b.text.beelzebub;
+    if (e.kind == ArtifactName) label(r.text, text.name());
     if (e.kind == ArtifactText)
-        label(r.text, "{Buckler of Beelzebub}\n\nIn addition to the four infernal pieces, gain +" +
-              std::to_string(shieldPower(b)) + " to each primary skill, Dimension Door and attacks without retaliation.");
+        label(r.text, text.effect(text.name(), shieldPower(b)));
 }
 
 constexpr int keepSkeletons = 1 << 6;
@@ -177,55 +177,57 @@ void magic(const Book&, const HeroBlast& e, HeroBlastResult& r)
 void enhancedText(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind != ArtifactText) return;
+    const auto& text = b.text.enhanced_artifacts;
     for (const auto& p : promotions)
         if (p.relic == e.id)
-            append(r, "Each week, upgrade " + b.name(thingUnits,p.unit) + " to " + b.name(thingUnits,p.upgrade) + ".");
+            append(r, text.upgrade(b.name(thingUnits,p.unit), b.name(thingUnits,p.upgrade)));
     for (const auto& p : protections)
         if (p.relic == e.id)
-            append(r, "Your army begins combat with " + b.name(thingSpell,p.spell) + ".");
+            append(r, text.openingSpell(b.name(thingSpell,p.spell)));
     switch (e.id) {
     case a::deadMansBoots: case a::cloakOfTheUndeadKing:
         if (e.id == a::cloakOfTheUndeadKing)
-            append(r, "Each week, upgrade Skeletons, Walking Dead and Vampires.");
-        append(r, "Right-click while equipped to keep ordinary Skeletons."); break;
+            append(r, text.undeadUpgrades());
+        append(r, text.keepSkeletons()); break;
     case a::centaurAxe: case a::shieldOfTheDwarvenLords:
     case a::breastplateOfPetrifiedWood: case a::helmOfTheAlabasterUnicorn:
-        append(r, "Wear the four forest pieces to attract a company of upgraded troops each week."); break;
+        append(r, text.forestSet()); break;
     case a::statesmansMedal: case a::diplomatsRing: case a::ambassadorsSash:
-        append(r, "+1 Diplomacy, up to Expert. Wear all three pieces to triple your apparent army strength."); break;
-    case a::pendantOfLife: append(r, "Living troops gain extra health based on tier."); break;
-    case a::pendantOfDeath:
-        append(r,"Undead troops gain +" + std::to_string(undeadBonus(b)) + " to Attack and Defense and +1 Speed.");
-        break;
-    case a::sphereOfPermanence: append(r, "Nonliving troops other than undead gain 10 health."); break;
-    case a::orbOfVulnerability: append(r, "Enemy living troops begin combat with Disease."); break;
-    case a::collarOfConjuring: append(r, "+5% spell damage."); break;
-    case a::ringOfConjuring: append(r, "+10% spell damage."); break;
-    case a::capeOfConjuring: append(r, "+15% spell damage."); break;
-    case a::ringOfTheMagi: append(r, "+50% spell damage in place of its three component bonuses."); break;
+        append(r, text.diplomacy()); break;
+    case a::pendantOfLife: append(r, text.pendantOfLife()); break;
+    case a::pendantOfDeath: append(r, text.pendantOfDeath(undeadBonus(b))); break;
+    case a::sphereOfPermanence: append(r, text.sphereOfPermanence()); break;
+    case a::orbOfVulnerability: append(r, text.orbOfVulnerability()); break;
+    case a::collarOfConjuring: append(r, text.spellDamage(5)); break;
+    case a::ringOfConjuring: append(r, text.spellDamage(10)); break;
+    case a::capeOfConjuring: append(r, text.spellDamage(15)); break;
+    case a::ringOfTheMagi: append(r, text.ringOfTheMagi()); break;
     }
 }
 
 // Equipment commands run twice. The host checks possession, the same
 // physical slot and the same preference bit again on confirmation.
-void toggle(const HeroCommand& e, HeroCommandResult& r, int mask, const char* effect)
+// Return true only when the caller must supply the confirmation text.
+bool prepareToggle(const HeroCommand& e, HeroCommandResult& r, int mask)
 {
     enum { HeroView = 0, Meeting = 2, Equipment = 4, Start = 0, Accepted = 1,
            Confirm = 3, Preference = 6 };
     if (e.control != Equipment || !e.right || !e.down || e.held >= 0 || e.artifact.packed ||
         e.owner < 0 || e.owner != e.viewer || (e.view != HeroView && e.view != Meeting) ||
-        (e.phase != Start && e.phase != Accepted)) return;
+        (e.phase != Start && e.phase != Accepted)) return false;
     r.mask = mask;
     r.disable = !(e.artifact.switches & mask);
     r.action = e.phase == Start ? Confirm : Preference;
-    if (e.phase == Start)
-        label(r.prompt, std::string(e.description) + "\n\n" + (r.disable ? "Disable " : "Enable ") + effect + "?");
+    return e.phase == Start;
 }
 
-void skeletons(const Book&, const HeroCommand& e, HeroCommandResult& r)
+void skeletons(const Book& b, const HeroCommand& e, HeroCommandResult& r)
 {
-    if (e.artifact.item == a::deadMansBoots || e.artifact.item == a::cloakOfTheUndeadKing)
-        toggle(e,r,keepSkeletons,"weekly Skeleton upgrades");
+    if (e.artifact.item != a::deadMansBoots && e.artifact.item != a::cloakOfTheUndeadKing) return;
+    if (prepareToggle(e, r, keepSkeletons)) {
+        const auto& text = b.text.enhanced_artifacts;
+        label(r.prompt, r.disable ? text.stopUpgrades(e.description) : text.startUpgrades(e.description));
+    }
 }
 
 int slot(const int (&body)[19], int id)
@@ -275,10 +277,12 @@ constexpr Company companies[] = {
     {a::pendantOfDeath, m::zombie, 12, 1 << 11}
 };
 
-void recruitment(const Book&, const HeroCommand& e, HeroCommandResult& r)
+void recruitment(const Book& b, const HeroCommand& e, HeroCommandResult& r)
 {
+    const auto& text = b.text.artifact_boost;
     for (const auto& c : companies)
-        if (e.artifact.item == c.relic) toggle(e,r,c.mask,"weekly recruitment");
+        if (e.artifact.item == c.relic && prepareToggle(e, r, c.mask))
+            label(r.prompt, r.disable ? text.stopRecruitment(e.description) : text.startRecruitment(e.description));
 }
 
 int companySize(const Book& b, const Company& c, int wisdom, int defense)
@@ -297,35 +301,31 @@ int bootMovement(const Book& b)
 void boostText(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind != ArtifactText) return;
+    const auto& text = b.text.artifact_boost;
     for (const auto& c : companies) {
         if (e.id != c.relic) continue;
         const int base = companySize(b,c,0,0);
-        std::string text = "Each week, recruit " + std::to_string(base) + " " +
-                           b.name(base == 1 ? thingUnit : thingUnits,c.unit);
-        if (c.unit == m::archMage) text += ", plus a bonus for Wisdom";
-        if (c.unit == m::mightyGorgon) text += ", plus a bonus for Defense";
-        append(r, text + ". Right-click while equipped to toggle recruitment.");
+        const auto unit = b.name(base == 1 ? thingUnit : thingUnits,c.unit);
+        if (c.unit == m::archMage) append(r, text.wisdomRecruits(base, unit));
+        else if (c.unit == m::mightyGorgon) append(r, text.defenseRecruits(base, unit));
+        else append(r, text.weeklyRecruits(base, unit));
     }
     switch (e.id) {
-    case a::surcoatOfCounterpoise: append(r,"Strengthens the weekly gifts of other artifacts."); break;
-    case a::deadMansBoots: append(r,"Each week, stow a spare pair if there is none in the backpack."); break;
-    case a::pendantOfTotalRecall: append(r,"Gain 1,000 experience per week."); break;
-    case a::emblemOfCognizance: append(r, b.has("backpack")
-            ? "Pay gold per soldier each week, including copies in the backpack."
-            : "Pay gold per soldier each week."); break;
-    case a::stoicWatchman: append(r,"Reveal the surrounding lands each week."); break;
-    case a::pendantOfSecondSight: append(r,"Upgrade basic missile troops and Air Elementals each week."); break;
-    case a::pendantOfHoliness: append(r,"Learn one new holy spell each week with a spell book and sufficient Wisdom."); break;
-    case a::pendantOfDispassion: append(r,"Gain one point of Knowledge per week."); break;
-    case a::pendantOfFreeWill: append(r,"Improve Peasants and lesser golems each week."); break;
-    case a::bootsOfPolarity:
-        append(r,"Trade the boots for " + std::to_string(bootMovement(b)) + " movement points at the start of a week.");
-        break;
-    case a::garnitureOfInterference: append(r,"Trade for training in a school of magic at the start of a week."); break;
-    case a::diplomatsRing: append(r,"Trade for extra first-tier troops at the start of a week."); break;
-    case a::orbOfInhibition: append(r,"Trade for a permanent combat ability for an entire creature type."); break;
-    case a::targOfTheRampagingOgre: append(r,"A band of Ogres attacks each week."); break;
-    case a::statesmansMedal: append(r,"Visit the town hall to exchange this medal for buildings."); break;
+    case a::surcoatOfCounterpoise: append(r, text.surcoat()); break;
+    case a::deadMansBoots: append(r, text.spareBoots()); break;
+    case a::pendantOfTotalRecall: append(r, text.experience()); break;
+    case a::emblemOfCognizance: append(r, b.has("backpack") ? text.backpackPay() : text.soldierPay()); break;
+    case a::stoicWatchman: append(r, text.watchman()); break;
+    case a::pendantOfSecondSight: append(r, text.secondSight()); break;
+    case a::pendantOfHoliness: append(r, text.holiness()); break;
+    case a::pendantOfDispassion: append(r, text.dispassion()); break;
+    case a::pendantOfFreeWill: append(r, text.freeWill()); break;
+    case a::bootsOfPolarity: append(r, text.boots(bootMovement(b))); break;
+    case a::garnitureOfInterference: append(r, text.garniture()); break;
+    case a::diplomatsRing: append(r, text.ring()); break;
+    case a::orbOfInhibition: append(r, text.orb()); break;
+    case a::targOfTheRampagingOgre: append(r, text.shield()); break;
+    case a::statesmansMedal: append(r, text.medal()); break;
     }
 }
 
@@ -541,9 +541,9 @@ void powers(const Book& b, const Turn& e, TurnResult& r)
             return;
         }
     }
+    const auto& text = b.text.artifact_boost;
     if (order <= Boots && movement > 0) {
-        question(r,a::bootsOfPolarity,BuySteps,"Trade the worn Boots of Polarity for " +
-                 std::to_string(movement) + " movement points?");
+        question(r,a::bootsOfPolarity,BuySteps,text.tradeBoots(movement));
         return;
     }
     if (e.interactive && order <= School && worn(a::garnitureOfInterference)) {
@@ -553,13 +553,12 @@ void powers(const Book& b, const Turn& e, TurnResult& r)
         if (count) {
             const int lesson = pool[b.roll(0,count - 1)];
             question(r,a::garnitureOfInterference,LearnSchool + lesson,
-                     "Trade the worn Garniture of Interference for a rank in " + b.name(thingSkill,lesson) + "?");
+                     text.tradeGarniture(b.name(thingSkill,lesson)));
             return;
         }
     }
     if (e.interactive && order <= Ring && worn(a::diplomatsRing) && firstTier(b,e,factor,nullptr)) {
-        question(r,a::diplomatsRing,BuyTroops,"Trade the worn Diplomat's Ring for reinforcements "
-                 "in every first-tier stack?");
+        question(r,a::diplomatsRing,BuyTroops,text.tradeRing());
         return;
     }
     if (e.interactive && order <= Orb && worn(a::orbOfInhibition)) {
@@ -572,9 +571,9 @@ void powers(const Book& b, const Turn& e, TurnResult& r)
             const int index = pool[b.roll(0,count - 1)], unit = e.army[index].unit;
             const int flags = h.attributes[index] & (twice | freeHit);
             const bool two = flags == freeHit || (!flags && b.roll(0,1));
+            const auto units = b.name(thingUnits,unit);
             question(r,a::orbOfInhibition,(two ? TwoStrikes : Unanswered) + unit,
-                     "Trade the worn Orb of Inhibition to let all " + b.name(thingUnits,unit) +
-                     (two ? " strike twice" : " attack without retaliation") + ", including enemy troops?");
+                     two ? text.tradeDoubleStrike(units) : text.tradeFreeAttack(units));
             return;
         }
     }
@@ -583,12 +582,12 @@ void powers(const Book& b, const Turn& e, TurnResult& r)
         if (e.interactive && order != FaceOgres) {
             r.step = FaceOgres;
             r.prompt.kind = PromptNotice;
-            label(r.prompt.text, std::to_string(count) + " Ogres have come to reclaim their shield!");
+            label(r.prompt.text, text.ogresArrive(count));
         } else r.hero.prize = {PrizeEncounter,m::ogre,count};
     }
 }
 
-void medal(const Book&, const TownCommand& e, TownCommandResult& r)
+void medal(const Book& b, const TownCommand& e, TownCommandResult& r)
 {
     if (e.origin != TownSourceActivate || e.step != TownStepStart || e.building < 10 || e.building > 13) return;
     const int home = slot(e.works.garrison,a::statesmansMedal);
@@ -607,8 +606,8 @@ void medal(const Book&, const TownCommand& e, TownCommandResult& r)
     p.prompt.count = 1;
     p.prompt.pictures[0].kind = 8;
     p.prompt.pictures[0].number = a::statesmansMedal;
-    label(p.prompt.text,"Trade the " + std::string(home >= 0 ? "garrison's" : "visitor's") +
-          " Statesman's Medal to construct " + std::to_string(p.count) + " available building(s)?");
+    const auto& text = b.text.artifact_boost;
+    label(p.prompt.text, home >= 0 ? text.tradeGarrisonMedal(p.count) : text.tradeVisitorMedal(p.count));
 }
 
 void relic(const Book& b, const Artifact& e, ArtifactResult& r)
@@ -618,19 +617,17 @@ void relic(const Book& b, const Artifact& e, ArtifactResult& r)
     r.rarity = 2;
 }
 
-void hourglassText(const Book&, const Description& e, DescriptionResult& r)
+void hourglassText(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.id != a::hourglassOfTheEvilHour) return;
-    if (e.kind == ArtifactName) label(r.text,"Hourglass of Asmodeus");
-    if (e.kind == ArtifactText)
-        label(r.text,"{Hourglass of Asmodeus}\n\nSuppresses good luck. On attack you may summon Asmodeus "
-              "to lead your army for one battle. He takes one permanent Spell Power or, if you cannot "
-              "pay, the Hourglass. Victory strengthens him. Retreat or surrender saves your survivors.");
+    const auto& text = b.text.hourglass;
+    if (e.kind == ArtifactName) label(r.text, text.name());
+    if (e.kind == ArtifactText) label(r.text, text.effect(text.name()));
 }
 
-void demon(const Book&, const Asmodeus&, AsmodeusResult& r)
+void demon(const Book& b, const Asmodeus&, AsmodeusResult& r)
 {
-    label(r.name,"Asmodeus");
+    label(r.name, b.text.hourglass.demon());
     r.profession = 7; // Heretic
     r.level = 31;
     r.experience = 600000;
@@ -643,31 +640,28 @@ void demon(const Book&, const Asmodeus&, AsmodeusResult& r)
         r.spells[spell] = 1;
 }
 
-void bargain(const Book&, const Hourglass& e, HourglassResult& r)
+void bargain(const Book& b, const Hourglass& e, HourglassResult& r)
 {
     if (!e.human || !e.equipped) return;
-    label(r.prompt,"Let Asmodeus lead your army? His price is one permanent Spell Power. "
-          "If you have none to spare, he takes the Hourglass and leaves three Devils to fight. "
-          "He keeps the spoils. Defeat costs your army, but retreat and surrender spare surviving troops.");
+    label(r.prompt, b.text.hourglass.bargain());
 }
 
 void offering(const Book& b, const Offering& e, OfferingResult& r)
 {
+    const auto& text = b.text.hourglass;
     r.increase = e.victory && e.stat < 95;
     r.forfeit = !e.victory && !e.escaped;
     if (e.empty || r.forfeit) {
         r.imps = b.measure("hourglass",Metric::Reward,0,0,0,1,7);
-        label(r.gift,"Asmodeus leaves " + std::to_string(r.imps) + (r.imps == 1 ? " Imp" : " Imps") +
-              " with " + e.name + ".");
+        label(r.gift, r.imps == 1 ? text.oneImp(r.imps, e.name) : text.manyImps(r.imps, e.name));
     }
     if (e.power > 1 && e.power <= 249) {
         r.cost = 1;
-        label(r.notice,std::string(e.name) + " pays one point of permanent Spell Power. "
-              "Power without equipment is now " + std::to_string(e.power - 1) + ".");
+        label(r.notice, text.payment(e.name, e.power - 1));
     } else {
         r.surrenderItem = 1;
         r.devils = 3;
-        label(r.notice,"Asmodeus takes the Hourglass. Three Devils arrive to collect the balance.");
+        label(r.notice, text.forfeiture());
     }
 }
 }

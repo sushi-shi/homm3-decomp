@@ -8,6 +8,10 @@
   },
   "creature_specialists": {
     "description": "Specialist troops gain Attack on odd hero levels and Defense on even ones. Mobile troops gain 1 Speed. This replaces the troop bonuses from Specialization.",
+    "messages": {
+      "ballista": "The Ballista gains one point of Attack or Defense per hero level. At level 5 the bonuses are +{attack:int} Attack and +{defense:int} Defense.",
+      "troops": "These creatures and their upgrades have +1 Speed. They gain one point of Attack or Defense per hero level. At level 5 the bonuses are +{attack:int} Attack and +{defense:int} Defense."
+    },
     "builtin": true,
     "bindings": [
       {"rule":"heroes_rates.attack","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]}
@@ -15,6 +19,10 @@
   },
   "experience_exchange": {
     "description": "Scholars earn teaching credit at every level. When two of your heroes meet they can each spend movement to turn that credit into experience for the pupil.",
+    "messages": {
+      "offer": "{teacher} can teach {student} for {experience:int} experience. Spend {movement:int} movement points from each hero?",
+      "tutoring": "Bank teaching experience on leveling. For example, reaching level 10 adds {credit:int}. At meetings both heroes spend one movement point per {experience:int} experience taught."
+    },
     "builtin": true,
     "bindings": [
       {"rule":"heroes_rates.credit","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
@@ -23,6 +31,12 @@
   },
   "land_navigation": {
     "description": "On land maps, replace Navigation lessons and nautical rewards. On maps with sailing routes, Navigation improves sea movement and reduces the cost of boarding and landing.",
+    "messages": {
+      "logistics": "{{Logistics}}\n\nImproves the Logistics bonus by 5% per hero level.",
+      "sailing": "{{{rank} Navigation}}\n\n{bonus} more movement at sea. Boarding and landing cost {cost:int} movement points.",
+      "seamanship": "+{rank:int} Attack and Defense at sea.",
+      "specialty": "{{Navigation}}\n\nImproves the Navigation bonus by 5% per level and counts as one higher rank when boarding or landing."
+    },
     "builtin": true,
     "bindings": [
       {"rule":"heroes_rates.boarding","at":[{"on":"attribute","stat":"duration","allow":{"add":true}}]},
@@ -31,6 +45,11 @@
   },
   "sacrifice": {
     "description": "Use the hero's experience icon to trade a spell scroll for mana, a banner for three mornings of extra movement, or a spare artifact for experience. Computer heroes can use spare equipment too.",
+    "messages": {
+      "mana": "{artifact} for {mana:int} mana",
+      "experience": "{artifact} for {experience:int} XP",
+      "movement": "{artifact} for {movement:int} movement for {days:int} mornings"
+    },
     "builtin": true,
     "bindings": [
       {"rule":"heroes_rates.sacrifice","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
@@ -40,6 +59,10 @@
   },
   "study_scrolls": {
     "description": "Visiting heroes with a spellbook may study scrolls at a Mage Guild. Learning consumes one scroll and costs five times the square of the spell's base mana cost.",
+    "messages": {
+      "offer": "Study {spell} for {gold:int} gold",
+      "insufficientGold": "You cannot afford this lesson."
+    },
     "builtin": true,
     "bindings": [
       {"rule":"heroes_rates.tuition","at":[{"on":"attribute","stat":"cost","allow":{"add":true}}]}
@@ -47,6 +70,13 @@
   },
   "eagle_eye_lessons": {
     "description": "When a hero with Eagle Eye levels up, choose one of up to two unfamiliar spells within reach of Eagle Eye and Wisdom. Requires a spellbook.",
+    "messages": {
+      "needsBook": "Eagle Eye needs a spellbook to record a new spell.",
+      "noSpells": "No unfamiliar spell is within reach of your current Eagle Eye and Wisdom.",
+      "revealed": "Eagle Eye reveals a new spell.",
+      "chooseSpell": "Choose one spell to learn with Eagle Eye.",
+      "skill": "With a spellbook, choose a new spell on leveling, up to level {level:int} if Wisdom permits."
+    },
     "builtin": true,
     "bindings": [
       {"rule":"heroes_rates.spellLimit","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]}
@@ -54,6 +84,10 @@
   },
   "learning": {
     "description": "Each level gained with Learning has a 20%, 35% or 50% chance of adding one point to a primary skill that can still improve.",
+    "messages": {
+      "granted": "Learning grants +1 {stat}.",
+      "skill": "Each level brings a {chance} chance of an extra primary skill point."
+    },
     "builtin": true,
     "bindings": [
       {"rule":"heroes_rates.learning","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]}
@@ -61,6 +95,10 @@
   },
   "scholar": {
     "description": "Each week a Scholar with a spellbook has a 40%, 50% or 60% chance of discovering a new spell that Scholar and Wisdom allow.",
+    "messages": {
+      "discovery": "{hero} discovers a new spell through weekly research.",
+      "skill": "Each week a Scholar with a spellbook has a {chance} chance to discover an unknown spell up to level {level:int} if Wisdom permits."
+    },
     "builtin": true,
     "bindings": [
       {"rule":"heroes_rates.research","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]},
@@ -69,6 +107,20 @@
   },
   "specialization": {
     "description": "Hero specialties can strengthen troops, grant Commander abilities, change mana, open battle with a spell or cast signature spells for free. Inspect the specialty for current bonuses and odds.",
+    "messages": {
+      "troops": "{creatures} and their upgrades gain +{percent:int}% base Attack and Defense and +1 Speed.",
+      "troopHealth": "+{damage:int} damage and +{health} health.",
+      "freeCast": "On each eligible stack turn, a free {spell} starts at 1 in {frequency:int}. The chance improves until the spell is cast.",
+      "nextCast": "Next chance is 1 in {chance:int}.",
+      "opensOnEnemy": "Opens battle by casting {spell} on enemy troops.",
+      "opensOnAllies": "Opens battle by casting {spell} on allied troops.",
+      "gainMana": "Gains {mana:int} extra mana for the battle.",
+      "drainMana": "The opposing hero loses {mana:int} mana for the battle.",
+      "flight": "First and second tier troops can fly during battle.",
+      "commanderShoots": "The Commander can shoot.",
+      "commanderFlies": "The Commander can fly.",
+      "commanderStare": "The Commander gains Death Stare."
+    },
     "builtin": true,
     "bindings": [
       {"rule":"heroes_rates.damage","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]},

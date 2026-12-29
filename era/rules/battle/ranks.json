@@ -27,6 +27,22 @@
   },
   "banner_orders": {
     "description": "Enable stack ranks. Ctrl-click a hero portrait to set all Warlord's Banners or save and recall orders by army slot. Ctrl-right-click a troop to return one banner.",
+    "messages": {
+      "choose": "{{Warlord's Banners}}\n\nGive an order to all of {hero}'s equipped banners.",
+      "unequipped": "{hero} has no equipped banners.",
+      "health": "Health +2 and double the rank bonus",
+      "attack": "Attack +2 and double the rank bonus",
+      "defense": "Defense +2 and double the rank bonus",
+      "damage": "Damage +1 and double both rank bonuses",
+      "speed": "Speed +1 and double the rank bonus",
+      "training": "Earn 50% more experience",
+      "piercing": "Ignore a quarter of enemy Defense",
+      "guard": "25% chance to block half the damage",
+      "response": "Two extra retaliations",
+      "save": "Save current banner orders by army slot",
+      "recall": "Restore orders for saved slots",
+      "cancel": "Cancel"
+    },
     "builtin": true,
     "media": "wog"
   },

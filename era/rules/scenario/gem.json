@@ -6,6 +6,10 @@
   },
   "gem_fixes": {
     "description": "Combine or split artifacts in an exchange. Correct blocked jumps, revived troops, hero limits and ownership checks. Restore guild limits on random maps and count personal Griffin Towers at Griffin Cliff.",
+    "messages": {
+      "visitedTent": "(Keymaster's Tent visited)",
+      "unvisitedTent": "(Keymaster's Tent not visited)"
+    },
     "builtin": true,
     "bindings": [
       {"name": "generatedLevel", "term": {"op": "add", "n": 74}, "at": [{"on": "attribute", "stat": "limit"}]},
@@ -32,10 +36,26 @@
   },
   "known_sites": {
     "description": "Right-click visited sites for market prices, this week's camp stock, university skills and known guards. Inspect artifact bonuses and combination recipes.",
+    "messages": {
+      "oneArtifact": "Last seen with 1 artifact.",
+      "stock": "Last seen with {count:int} artifacts.",
+      "market": "Black Market",
+      "lastSeen": "Last seen on day {day:int}"
+    },
     "builtin": true, "media": "wog"
   },
   "manual_vortex": {
     "description": "Choose which hero receives a Dungeon Mana Vortex charge. A hero already at double mana leaves the charge intact. Computer heroes use their own vortex on arrival.",
+    "messages": {
+      "capacity": "Once a week the town owner can fill a visiting or garrison hero's mana to {rate:int}% of its normal maximum.",
+      "charged": "The vortex is charged.",
+      "used": "Used this week.",
+      "ownerOnly": "Only the town owner may use this vortex.",
+      "noHero": "A hero must be in town to use the vortex.",
+      "unavailable": "The vortex has already been used this week.",
+      "full": "{hero} cannot gain more mana here.",
+      "confirm": "Give {hero} {mana:int} spell points and use this week's charge?"
+    },
     "builtin": true,
     "bindings": [{"name": "capacity", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "power"}]}]
   },
@@ -49,14 +69,42 @@
   },
   "group_orders": {
     "description": "Alt+W waits with all eligible troops. Alt+D or Alt+Space defends. Orders end as soon as control changes.",
+    "messages": {
+      "waitHint": "Wait with all eligible troops (Alt+W)",
+      "defendHint": "Defend with all eligible troops (Alt+D)",
+      "waitAll": "Wait with all remaining eligible troops?",
+      "defendAll": "Defend with all remaining eligible troops?"
+    },
     "builtin": true
   },
   "town_training": {
     "description": "Hold A over troops to see prices. A-click a stack or portrait to upgrade. The town button offers affordable upgrades for both armies, garrison first. Train Skeletons individually.",
+    "messages": {
+      "upgradeHint": "Upgrade all affordable troops in town",
+      "free": "free",
+      "shortage": "({amount:int} short)",
+      "garrison": "Garrison {slot:int}   {count:int} {unit}",
+      "visitor": "Visitor {slot:int}   {count:int} {unit}",
+      "confirm": "Train the following stacks for {price}?\n{stacks}",
+      "none": "No troop upgrade is available within the town's budget.",
+      "offer": "{count:int} {before} -> {after}   {price}"
+    },
     "builtin": true, "media": "wog"
   },
   "quick_commands": {
     "description": "Alt-right-click for travel costs. Shift-click selects a hero and Alt-Shift-click asks to dismiss one. Ctrl+L loads. Right-click a general or Surrender for details. Ctrl-right-click troops to recover a Banner.",
+    "messages": {
+      "dismiss": "Dismiss {hero}?",
+      "questLog": "Open the quest log.",
+      "backpack": "Open the backpack.",
+      "unreachable": "{hero} cannot reach this destination.",
+      "longJourney": "{hero} needs {cost:int} movement points. The journey takes more than one turn.",
+      "route": "{hero} needs {cost:int} movement points. {remaining:int} remaining.",
+      "surrender": "You have {available:int} gold.\nSurrender costs {cost:int} gold.",
+      "funds": "You have {available:int} gold.",
+      "clockAndBattery": "Local time {time}\nBattery {battery:int}%",
+      "clock": "Local time {time}"
+    },
     "builtin": true
   },
   "veteran_curses": {
@@ -81,6 +129,40 @@
   },
   "spell_research": {
     "description": "Replace a Mage Guild spell once per town per day for 1,000 gold and two of each rare resource per spell level. Finish for free or keep researching. Required spells are protected.",
+    "messages": {
+      "instructions": "{{Mage Guild research}}\n\nClick a scroll to look for alternatives of the same level. Each town may pay for one draw per day. Closing a paid draw leaves the first spell pending. Research one scroll at a time. An unfinished spell cannot be learned. You can finish it for free or pay to draw again on a later day. The chosen spell then becomes permanent.",
+      "details": "Right-click a scroll for details.",
+      "viewRemaining": "View this guild's remaining spells?",
+      "remaining": "Remaining spells",
+      "leave": "Leave the Mage Guild",
+      "level": "Level {level:int}",
+      "permanent": "{spell} is permanent.",
+      "cannotReplace": "{{{spell}}} cannot be replaced.\n",
+      "ownerOnly": "Only the town owner can research here.",
+      "finishOther": "Finish the other spell first.",
+      "noneLeft": "No other spell remains at this level.",
+      "alreadyPaid": "This town already paid for research today.",
+      "insufficient": "Insufficient resources.",
+      "ready": "Ready for research.",
+      "hint": "{spell} - {status}",
+      "pending": "Under research. Finish for free.",
+      "pendingHelp": "Under research. Finish to make this spell available.\n\n",
+      "replaceable": "{{{spell}}} may be replaced.\n",
+      "unavailable": "Heroes cannot learn this spell yet.",
+      "available": "Heroes can learn this spell.",
+      "continueHelp": "Finish for free or pay to draw again.",
+      "beginHelp": "Pay to draw a replacement. Closing a draw keeps the first spell pending.",
+      "payToContinue": "Pay to continue",
+      "payToBegin": "Pay to begin",
+      "finish": "Finish research for free",
+      "cancel": "Cancel",
+      "chooseSpell": "Choose one spell",
+      "onlySpell": "One spell available",
+      "accept": "Keep permanently and teach this spell",
+      "decline": "Keep under research",
+      "cannotBuyBook": "A spellbook costs {cost:int} gold. You have too little gold.",
+      "buyBook": "Buy a spellbook for {cost:int} gold?"
+    },
     "builtin": true, "media": "wog",
     "bindings": [
       {"rule": "gem_rates.research", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
@@ -89,6 +171,9 @@
   },
   "town_services": {
     "description": "Press ~ or use the town button to browse the services available in this town.",
+    "messages": {
+      "openHint": "Open town services (~)"
+    },
     "builtin": true, "media": "wog"
   }
 }

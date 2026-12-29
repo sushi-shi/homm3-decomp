@@ -1,6 +1,9 @@
 {
   "mana_arrow": {
     "description": "When a deep reserve would strengthen Magic Arrow, spend all spell points for a stronger hit. Only learned schools improve the reserve bonus.",
+    "messages": {
+      "spendReserve": "Spend all {mana:int} spell points on a Magic Arrow with {damage:int} base damage?"
+    },
     "builtin": true,
     "bindings": [
       {"rule": "magic_rates.arrow", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}
@@ -8,6 +11,11 @@
   },
   "remagic": {
     "description": "Rebalance spell schools, costs, power, guild odds and starting magic. Summon Messengers, lay extra Quicksand, sustain Force Field and finish wounded foes with Slayer.",
+    "messages": {
+      "singleAttacker": "{attacker} strikes a finishing blow with Slayer.",
+      "multipleAttackers": "{attackers} strike a finishing blow with Slayer.",
+      "slayerSpecialty": "Slayer can finish a wounded creature with {bonus:int} additional percentage points of health remaining."
+    },
     "builtin": true,
     "media": "wog",
     "bindings": [
@@ -19,6 +27,14 @@
   },
   "cards_of_prophecy": {
     "description": "Draw one card when entering battle with the Cards of Prophecy. It can change, balance or rearrange primary skills for that battle. Knowledge changes the available mana.",
+    "messages": {
+      "effect": "Draw a card at the start of battle. It changes your primary skills for that battle.",
+      "suit": "{face} of {suit}",
+      "hierophant": "The Hierophant",
+      "fool": "The Fool",
+      "inverted": "Inverted {card}",
+      "draw": "{hero} draws {{{card}}}.\n\nFor this battle\nAttack  {attack:int}\nDefense  {defense:int}\nPower  {power:int}\nKnowledge  {knowledge:int}"
+    },
     "builtin": true,
     "bindings": [
       {"rule": "magic_rates.suit", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
@@ -27,6 +43,9 @@
   },
   "counterspell": {
     "description": "Each rank of Eagle Eye grants a 10% chance to counter an opponent's helpful spell. Its three relics add 5%, 10% and 15%, plus 20% for the set. The caster still pays.",
+    "messages": {
+      "countered": "{hero} counters {victim}'s spell with Eagle Eye."
+    },
     "builtin": true,
     "bindings": [
       {"rule": "magic_rates.counter", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
@@ -34,6 +53,11 @@
   },
   "living_scrolls": {
     "description": "Equipped Living Scrolls may cast for free against wandering monsters. Each adds a 20% chance to charge each round. Failed attempts raise the odds of a cast after the next order.",
+    "messages": {
+      "ordinary": "{{Spell Scroll}}\nGrants {spell} while equipped.",
+      "living": "{{Living Scroll}}\nGrants {spell} while equipped. Against wandering monsters, each Living Scroll adds a {chance:int}% chance per round of a free cast.",
+      "noTarget": "{spell} found no legal target for its Living Scroll."
+    },
     "builtin": true,
     "bindings": [
       {"name": "perScroll", "term": {"op": "add", "n": 2000}, "at": [{"on": "attribute", "stat": "chance"}]}
@@ -41,6 +65,12 @@
   },
   "mysticism": {
     "description": "Mysticism restores at least 5% mana per rank each morning. Mystics predict special weeks. With Advanced, right-click your Mage Guild to see future spells. With Expert, inspect nearby enemies for 5 mana.",
+    "messages": {
+      "inspectHero": "Spend {cost:int} spell points to let {hero} inspect {subject}?",
+      "inspectGuild": "Spend all of {hero}'s remaining spell points and movement to see the spells of {town}'s completed Mage Guild?",
+      "predictWeek": "{hero} foresees the coming week.\n\n{forecast}",
+      "revealGuild": "{hero} sees the spells of the completed Mage Guild."
+    },
     "builtin": true,
     "bindings": [
       {"rule": "values.meditate", "at": [{"on": "recovery", "skill": "mysticism", "allow": {"floor": true}}]},
@@ -50,6 +80,9 @@
   },
   "mana_seal": {
     "description": "Mysticism seals 20%, 30% or 40% of the opposing hero's spell points until combat ends. Spell points actually spent remain spent.",
+    "messages": {
+      "sealed": "{hero} seals {mana:int} of {rival}'s spell points until the battle ends."
+    },
     "builtin": true,
     "bindings": [
       {"rule": "magic_rates.available", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]}
@@ -57,6 +90,10 @@
   },
   "disarm": {
     "description": "Each rank of Resistance strips one upgrade from wandering monsters for the battle. Stacks with the lowest total upgrade cost lose theirs first.",
+    "messages": {
+      "enemyArmy": "{hero} temporarily strips upgrades from {defender}'s army with Resistance.",
+      "wanderingMonsters": "{hero} temporarily strips upgrades from the wandering monsters with Resistance."
+    },
     "builtin": true,
     "bindings": [
       {"rule": "magic_rates.disarm", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
@@ -64,6 +101,12 @@
   },
   "summon_elementals": {
     "description": "Use a known elemental summoning spell to recruit permanent allies on the adventure map. Pay ten times the spell's combat price. Each hero can summon once a week across all four schools.",
+    "messages": {
+      "cursed": "You cannot summon here on Cursed Ground.",
+      "used": "You have already summoned allies this week.",
+      "noRoom": "There is no room in this army for the summoned allies.",
+      "noMana": "You do not have enough spell points."
+    },
     "builtin": true,
     "bindings": [
       {"name": "travelingArmy", "term": {"op": "scale", "n": 100000}, "at": [{"on": "attribute", "stat": "cost"}]}

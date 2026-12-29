@@ -4,7 +4,7 @@
 namespace Era::Native {
 namespace {
 enum Banner { HealthBanner, AttackBanner, DefenseBanner, DamageBanner, SpeedBanner, TrainingBanner,
-              PiercingBanner, GuardBanner, ResponseBanner, SaveOrders, RecallOrders };
+              PiercingBanner, GuardBanner, ResponseBanner, SaveOrders, RecallOrders, CancelOrders };
 
 void enable(const Book& game, const Scenario&, ScenarioResult& r)
 {
@@ -401,20 +401,22 @@ void bonuses(const Book&, const StackBonuses& e, StackBonusesResult& r)
     if (e.banner == ResponseBanner) out.responses += 2;
 }
 
-void menu(const Book&, const BannerMenu& e, BannerMenuResult& r)
+void menu(const Book& b, const BannerMenu& e, BannerMenuResult& r)
 {
-    static constexpr const char* labels[] = {
-        "Health +2 and double the rank bonus", "Attack +2 and double the rank bonus",
-        "Defense +2 and double the rank bonus", "Damage +1 and double both rank bonuses",
-        "Speed +1 and double the rank bonus", "Earn 50% more experience",
-        "Ignore a quarter of enemy Defense", "25% chance to block half the damage",
-        "Two extra retaliations", "Save current banner orders by army slot",
-        "Restore orders for saved slots", "Cancel"
-    };
-    const std::string hero = e.hero;
-    label(r.title, e.equipped ? "{Warlord's Banners}\n\nGive an order to all of " + hero + "'s equipped banners."
-                              : hero + " has no equipped banners.");
-    for (int i = 0; i < 12; ++i) label(r.options[i], labels[i]);
+    const auto& text = b.text.banner_orders;
+    label(r.title, e.equipped ? text.choose(e.hero) : text.unequipped(e.hero));
+    label(r.options[HealthBanner], text.health());
+    label(r.options[AttackBanner], text.attack());
+    label(r.options[DefenseBanner], text.defense());
+    label(r.options[DamageBanner], text.damage());
+    label(r.options[SpeedBanner], text.speed());
+    label(r.options[TrainingBanner], text.training());
+    label(r.options[PiercingBanner], text.piercing());
+    label(r.options[GuardBanner], text.guard());
+    label(r.options[ResponseBanner], text.response());
+    label(r.options[SaveOrders], text.save());
+    label(r.options[RecallOrders], text.recall());
+    label(r.options[CancelOrders], text.cancel());
 }
 
 void orders(const Book&, const BannerOrders& e, BannerOrdersResult& r)

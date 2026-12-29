@@ -23,6 +23,11 @@
   },
   "commander_class": {
     "description": "Hire Commanders in town for 1,000 gold and choose any of the nine classes. Cancel the offer to keep your gold. Revival always restores the same veteran.",
+    "messages": {
+      "title": "Choose a class for your new Commander",
+      "automatic": "Use the hero's native class",
+      "cancel": "Cancel recruitment"
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -42,6 +47,11 @@
   },
   "enhanced_commanders": {
     "description": "Each Commander begins with a class talent and stronger skills. Some spells have a second effect. Power Stones teach a new talent or improve one of two skills.",
+    "messages": {
+      "stoneMastered": "This Commander has mastered every available lesson. The Power Stone remains here.",
+      "stoneLesson": "{commander} learns {lesson}.",
+      "stoneLessonUnnamed": "Your Commander learns {lesson}."
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -77,11 +87,40 @@
   },
   "commander_gear": {
     "description": "Heroes may wear Commander gear. Each type grants a random primary bonus and, when available, a distinct secondary skill rank. The rank lasts while worn. Expert mastery stays.",
+    "messages": {
+      "hero": "{{{artifact}}}\n\nHero gains +{bonus:int} to {stat}.",
+      "skill": "Lends one rank of {skill}. Expert mastery is permanent.",
+      "commander": "Commander effect\n{effect}",
+      "attack": "Attack",
+      "defense": "Defense",
+      "power": "Power",
+      "knowledge": "Knowledge",
+      "powerAndKnowledge": "Power and Knowledge",
+      "allPrimarySkills": "all primary skills",
+      "axe": "+5 Attack, increasing by one every six battles.",
+      "mail": "+12% Health, increasing by one point per battle.",
+      "sword": "+12% Damage, increasing by one point per battle.",
+      "helm": "Returns to life after falling in battle.",
+      "pendant": "+1 Magic Power, increasing by one every ten battles.",
+      "boots": "+1 Speed, increasing by one every ten battles.",
+      "bow": "Learns to shoot after five battles. Further practice removes wall and distance penalties.",
+      "dragonEye": "Gains a dragon's breath attack.",
+      "shield": "+5 Defense, increasing by one every six battles.",
+      "ring": "Receives at least the second rank bonus in each basic skill."
+    },
     "media": "wog",
     "builtin": true
   },
   "commander_sanctuary": {
     "description": "A sanctuary can revive a fallen Commander for two crystals or two gems. Heroes who lack both offerings receive help for free.",
+    "messages": {
+      "freeRevival": "The sanctuary waives its offering. Revive your Commander for free?",
+      "offerGem": "Offer 1 gem to revive your Commander?",
+      "offerGems": "Offer {cost:int} gems to revive your Commander?",
+      "offerCrystal": "Offer 1 crystal to revive your Commander?",
+      "offerCrystals": "Offer {cost:int} crystals to revive your Commander?",
+      "revived": "Your Commander returns to service."
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -90,6 +129,12 @@
   },
   "commander_witch_huts": {
     "description": "Each Witch Hut subject offers a living Commander a matching skill or talent alongside the hero's lesson. Inspect a known hut to see the next lesson.",
+    "messages": {
+      "popup": "Hero learns {heroLesson}\nCommander learns {commanderLesson}",
+      "hint": "Commander {lesson}",
+      "unavailable": "{lesson} (unavailable)",
+      "learn": "Let your Commander learn {lesson}?"
+    },
     "media": "wog",
     "builtin": true
   },
@@ -116,6 +161,9 @@
   },
   "henchman_settings": {
     "description": "Configure enhanced Henchmen for this map. Set growth, AI rewards, ranks, banners and revival. Ctrl-right-click your hero's crest to review the settings.",
+    "messages": {
+      "growthHint": "Ctrl-right-click the crest to adjust growth."
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [

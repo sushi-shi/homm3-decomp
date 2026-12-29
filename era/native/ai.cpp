@@ -519,7 +519,7 @@ void aid(const Book& game,const Turn& e,TurnResult& r)
     if (!computer(e)) {
         if (e.subject==TurnSubjectSummary && e.interactive && e.receipts.notice!=e.day &&
             (e.day==start || e.day==rise)) {
-            label(r.chat,std::string("Computer aid is now ")+bonus.name+".");
+            label(r.chat,game.text.rival_difficulty.aidChanged(bonus.name));
             r.dailyNotice=1;
         }
         return;
@@ -625,18 +625,16 @@ void officers(const Book&,const OfficerStats& e,OfficerStatsResult& r)
     r.clear=1;
 }
 
-void difficultyNote(const Book&,const DifficultyMenu& e,DifficultyMenuResult& r)
+void difficultyNote(const Book& b,const DifficultyMenu& e,DifficultyMenuResult& r)
 {
     const int plan=e.options.ai;
     const int n=Rivals::level(plan);
-    std::string text=std::string("Computer aid: ")+Rivals::allowance(n).name;
-    if (n) {
-        text+=" from day "+std::to_string(Rivals::payday(plan));
-        if (Rivals::rise(plan)>e.options.day && n<5)
-            text+=", increasing on day "+std::to_string(Rivals::rise(plan));
-    }
-    if (!e.note) text+=e.locked ? ". Review again tomorrow." : ". Change settings for tomorrow?";
-    label(r.text,text);
+    const auto& text=b.text.rival_difficulty;
+    const char* level=Rivals::allowance(n).name;
+    const int first=Rivals::payday(plan), rise=Rivals::rise(plan);
+    const auto summary=!n ? text.aid(level) :
+        rise>e.options.day && n<5 ? text.increasingAid(first,level,rise) : text.dailyAid(first,level);
+    label(r.text,e.note ? summary : e.locked ? text.locked(summary) : text.changeSettings(summary));
 }
 
 void options(const Book&,const ScreenCommand& e,ScreenCommandResult& r)
@@ -655,22 +653,21 @@ void training(const Book&,const TrainingRates& e,TrainingRatesResult& r)
         if (e.saved[i]>=0 && e.saved[i]<=10000) *columns[i]=e.saved[i];
 }
 
-void trainingMenu(const Book&,const TrainingMenu& e,TrainingMenuResult& r)
+void trainingMenu(const Book& b,const TrainingMenu& e,TrainingMenuResult& r)
 {
-    const auto rate=[](int n) { return std::to_string(n)+"%"; };
+    const auto& text=b.text.army_training;
     r.box.kind=BoxRadio;
-    label(r.box.text,"Troop training\nField armies, town garrisons, base points and human battles");
-    label(r.box.rows[0],"Follow map difficulty");
-    label(r.box.rows[1],"No computer drills");
-    label(r.box.rows[2],"Normal    100% field, 10% garrison, 50 base");
+    label(r.box.text,text.chooseTraining());
+    label(r.box.rows[0],text.mapDifficulty());
+    label(r.box.rows[1],text.noDrills());
+    label(r.box.rows[2],text.normal());
     for (int i=3;i<=6;++i)
-        label(r.box.rows[i],rate((i-1)*100)+" field, "+rate((i-2)*25)+" garrison, "+std::to_string((i-2)*100)+" base");
-    label(r.box.rows[7],"Custom    "+rate(e.values[0])+", "+rate(e.values[1])+", "+
-          std::to_string(e.values[2])+", "+rate(e.values[3]));
+        label(r.box.rows[i],text.preset((i-2)*100,(i-1)*100,(i-2)*25));
+    label(r.box.rows[7],text.custom(e.values[2],e.values[0],e.values[1],e.values[3]));
     r.box.count=8;
-    label(r.title,"Field %   Garrison %   Base XP   Human %");
-    label(r.prompts[0],"Enter four integers from 0 to 10000, separated by spaces. Zero disables a rate.");
-    label(r.wrong,"Training unchanged. Enter four numbers between 0 and 10000.");
+    label(r.title,text.columns());
+    label(r.prompts[0],text.enterRates());
+    label(r.wrong,text.invalidRates());
 }
 }
 

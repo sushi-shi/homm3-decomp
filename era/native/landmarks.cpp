@@ -6,7 +6,6 @@
 namespace Era::Native {
 namespace {
 using std::string;
-using std::to_string;
 using resource::gold;
 
 enum Site {
@@ -21,47 +20,58 @@ constexpr const char* towns[]{"Castle","Rampart","Tower","Inferno","Necropolis",
                               "Stronghold","Fortress","Conflux","Neutral"};
 constexpr int floorFor(int stat) { return stat<2 ? 0 : 1; }
 
-struct Place {
-    Site id;
-    const char* name;
-    const char* hint;
-    int school=-1;
-};
-
-constexpr Place places[]{
-    {Dwelling,"Mysterious Dwelling","Buy one home army per hero."},
-    {Merchant,"Junk Merchant","Trade scrolls and spare artifacts."},
-    {Tower,"Arcane Tower","Exchange permanent primary points once a week."},
-    {Air,"Air Magic Mushroom","Expert Air Magic until Monday.",skill::airMagic},
-    {Water,"Water Magic Mushroom","Expert Water Magic until Monday.",skill::waterMagic},
-    {Altar,"Transformation Altar","Transform troops once a week."},
-    {Stones,"Summoning Stones","Bring troops from a town once a day."},
-    {Earth,"Earth Magic Mushroom","Expert Earth Magic until Monday.",skill::earthMagic},
-    {Alms,"Alms House","Aid for a hero in need, once in a lifetime."},
-    {Fire,"Fire Magic Mushroom","Expert Fire Magic until Monday.",skill::fireMagic},
-    {Academy,"Battle Academy","One purchase per day."},
-    {Palace,"Palace of Dreams","Play for resources or artifacts."},
-    {Skull,"Living Skull","Find lost artifacts, scrolls and Pandora's Boxes."},
-    {Market,"Market of Time","Spend gold and movement to forget a learned skill."},
-    {School,"School of Wizardry","Study magic or copy scrolls."},
-    {Mirror,"Mirror of the Home-Way","Travel to a friendly town for free."}
-};
-
-template<Site S> const Place* place(int id)
+int mushroomSchool(int id)
 {
-    if (S!=Air && id!=S) return nullptr;
-    for (const auto& p:places)
-        if (p.id==id && (S!=Air || p.school>=0)) return &p;
-    return nullptr;
+    switch (id) {
+    case Air: return skill::airMagic;
+    case Water: return skill::waterMagic;
+    case Earth: return skill::earthMagic;
+    case Fire: return skill::fireMagic;
+    default: return -1;
+    }
 }
 
-template<Site S> void describe(const Book&,const Landmark& e,LandmarkResult& r)
+template<Site S> bool isSite(int id)
 {
-    if (const auto* p=place<S>(e.id)) {
-        label(r.name,p->name);
-        label(r.hint,p->hint);
-        r.weekly=S==Tower || S==Altar;
+    return S==Air ? mushroomSchool(id)>=0 : id==S;
+}
+
+struct Caption {
+    string name, hint;
+};
+
+Caption describeSite(const Book& b,int id)
+{
+    const auto& t=b.text;
+    auto caption=[](const auto& site) { return Caption{site.name(),site.hint()}; };
+    switch (id) {
+    case Dwelling: return caption(t.mysterious_dwelling);
+    case Merchant: return caption(t.junk_merchant);
+    case Tower: return caption(t.arcane_tower);
+    case Air: return {t.magic_mushrooms.airName(),t.magic_mushrooms.airHint()};
+    case Water: return {t.magic_mushrooms.waterName(),t.magic_mushrooms.waterHint()};
+    case Altar: return caption(t.transformation_altar);
+    case Stones: return caption(t.summoning_stones);
+    case Earth: return {t.magic_mushrooms.earthName(),t.magic_mushrooms.earthHint()};
+    case Alms: return caption(t.alms_house);
+    case Fire: return {t.magic_mushrooms.fireName(),t.magic_mushrooms.fireHint()};
+    case Academy: return caption(t.battle_academy);
+    case Palace: return caption(t.palace_of_dreams);
+    case Skull: return caption(t.living_skull);
+    case Market: return caption(t.market_of_time);
+    case School: return caption(t.school_of_wizardry);
+    case Mirror: return caption(t.mirror);
+    default: throw std::logic_error("unknown landmark");
     }
+}
+
+template<Site S> void describe(const Book& b,const Landmark& e,LandmarkResult& r)
+{
+    if (!isSite<S>(e.id)) return;
+    const auto site=describeSite(b,e.id);
+    label(r.name,site.name);
+    label(r.hint,site.hint);
+    r.weekly=S==Tower || S==Altar;
 }
 
 void refuse(VisitResult& r,const string& reason)
@@ -174,10 +184,17 @@ bool recruit(const Visit& e,VisitStack (&edits)[7],int unit,int count)
     return true;
 }
 
+void appendLine(string& list,const string& line)
+{
+    if (!list.empty()) list+='\n';
+    list+=line;
+}
+
 void charity(const Book& b,const Visit& e,VisitResult& r)
 {
-    if (e.personal[0]) return refuse(r,"You have already received alms.");
-    if (e.movement<=0) return refuse(r,"Return with some travel time to spare.");
+    const auto& text=b.text.alms_house;
+    if (e.personal[0]) return refuse(r,text.alreadyServed());
+    if (e.movement<=0) return refuse(r,text.comeBack());
     if (e.phase && e.choice!=1) { r.reply=VisitReplyCancel; return; }
     string list;
     int gifts=0;
@@ -185,31 +202,31 @@ void charity(const Book& b,const Visit& e,VisitResult& r)
         if (!e.wallet.resources[i]) {
             int amount=i==gold?100:1;
             gifts|=1<<i;
-            list+="\n"+to_string(amount)+" "+goods[i];
+            appendLine(list,text.resource(amount,goods[i]));
             r.payment.change[i]=amount;
         }
     const int training=b.measure("alms_house",Metric::Power,0,0,0,1,99);
     for (int i=0;i<4;++i)
         if (e.base[i]==floorFor(i) && std::max(e.base[i],e.power[i])<=99-training) {
             gifts|=1<<(7+i);
-            list+="\n+"+to_string(training)+" "+primary[i];
+            appendLine(list,text.training(training,primary[i]));
             r.power[i]=training;
         }
     if (e.experience<b.measure("alms_house",Metric::Limit,0)) {
         gifts|=1<<11;
         r.experience=b.measure("alms_house",Metric::Reward,0,0,0,1,INT_MAX-std::max(0,e.experience));
-        list+="\n"+to_string(r.experience)+" experience";
+        appendLine(list,text.experience(r.experience));
     }
-    if (!gifts) return refuse(r,"You have everything you need. Come back in harder times.");
+    if (!gifts) return refuse(r,text.noNeed());
     if (e.human && !e.phase) {
-        ask(r,1,"Spend your remaining "+to_string(e.movement)+" movement for these gifts?\n"+list);
+        ask(r,1,text.accept(list,e.movement));
         r.memo[0]=gifts;
         r.memo[1]=e.movement;
         r.memo[2]=r.experience;
         return;
     }
     if (e.human && (e.memo[0]!=gifts || e.memo[1]!=e.movement || e.memo[2]!=r.experience))
-        return refuse(r,"Your needs have changed.");
+        return refuse(r,text.needsChanged());
     r.movement=0;
     r.personal[0]=1;
     r.refreshFunds=1;
@@ -221,9 +238,10 @@ int pairIndex(int gain,int loss) { return 3*gain+loss-(loss>gain); }
 
 void exchange(const Book& b,const Visit& e,VisitResult& r)
 {
+    const auto& text=b.text.arcane_tower;
     enum { Pair=1, Amount, Continue };
     if (e.state[0]==e.week && !e.memo[2])
-        return refuse(r,"The Arcane Tower reopens on Monday.");
+        return refuse(r,text.closed());
     const int allowance=b.measure("arcane_tower",Metric::Limit,0,0,0,1,31);
     Rows rows;
     for (int gain=0;gain<4;++gain) {
@@ -233,23 +251,22 @@ void exchange(const Book& b,const Visit& e,VisitResult& r)
             const int spent=(e.memo[pair/6]>>(5*(pair%6)))&31;
             int limit=std::min({allowance-spent,e.base[loss]-floorFor(loss),99-e.base[gain],99-e.power[gain]});
             if (limit<=0) continue;
-            rows.push_back({1+gain*4+loss,limit,string(primary[loss])+" to "+primary[gain]+
-                " (up to "+to_string(limit)+")",e.base[loss]-e.base[gain]-1});
+            rows.push_back({1+gain*4+loss,limit,text.trade(primary[loss],limit,primary[gain]),
+                            e.base[loss]-e.base[gain]-1});
         }
     }
-    if (rows.empty()) return refuse(r,"No primary points are available to trade.");
+    if (rows.empty()) return refuse(r,text.unavailable());
     int i=-1;
     if (e.phase==Amount) {
         for (int j=0;j<int(rows.size());++j)
             if (rows[j].id==e.selection.id && rows[j].detail==e.selection.slot) i=j;
-        if (i<0 || e.value<=0 || e.value>rows[i].detail) return refuse(r,"The exchange has changed.");
+        if (i<0 || e.value<=0 || e.value>rows[i].detail) return refuse(r,text.tradeChanged());
     } else {
-        i=pick(e,r,Pair,e.memo[2] ? "Make another exchange or leave." :
-               "Trade permanent points. Your first trade reserves this week.",rows);
+        i=pick(e,r,Pair,e.memo[2] ? text.another() : text.chooseTrade(),rows);
         if (i<0) return;
         if (e.human) {
             r.maximum=rows[i].detail;
-            label(r.prompt,rows[i].text+"\nHow many points?");
+            label(r.prompt,text.points(rows[i].text));
             next(r,Amount,VisitAmount);
             return;
         }
@@ -270,15 +287,15 @@ void exchange(const Book& b,const Visit& e,VisitResult& r)
 
 void mushroom(const Book& b,const Visit& e,VisitResult& r)
 {
-    const int school=place<Air>(e.site)->school;
-    if (e.personal[0]>e.day) return refuse(r,"The mushroom's magic lasts until Monday.");
-    if (e.mastery[school]>=3) return refuse(r,"You already know this school at Expert level.");
+    const auto& text=b.text.magic_mushrooms;
+    const int school=mushroomSchool(e.site);
+    if (e.personal[0]>e.day) return refuse(r,text.stillActive());
+    if (e.mastery[school]>=3) return refuse(r,text.alreadyExpert());
     r.skill=school;
     r.rank=3;
     r.temporary=1;
     r.personal[0]=e.week*7+1;
-    label(r.prompt,"You cast at Expert "+b.name(thingSkill,school)+" until Monday, day "+
-                     to_string(r.personal[0])+".");
+    label(r.prompt,text.learned(r.personal[0],b.name(thingSkill,school)));
     r.pictures[0]={20,3*school+5};
 }
 
@@ -289,18 +306,18 @@ bool machine(int id)
 
 void forget(const Book& b,const Visit& e,VisitResult& r)
 {
+    const auto& text=b.text.market_of_time;
     if (!e.human) { r.reply=VisitReplyRefuse; return; }
     const int price=b.measure("market_of_time",Metric::Cost,0);
     const int movement=b.measure("market_of_time",Metric::Duration,0);
-    const string terms=to_string(price)+" gold and "+to_string(movement)+" movement";
     if (e.movement<movement || e.wallet.resources[gold]<price)
-        return refuse(r,"Forgetting a skill requires "+terms+".");
+        return refuse(r,text.fee(price,movement));
     Rows rows;
     for (int id=0;id<28;++id) {
         if (!e.mastery[id] || (e.warfare && machine(id) && e.warfare!=id)) continue;
-        rows.push_back({id+1,e.mastery[id],e.warfare==id && machine(id) ? "Warfare" : b.name(thingSkill,id)});
+        rows.push_back({id+1,e.mastery[id],e.warfare==id && machine(id) ? text.warfare() : b.name(thingSkill,id)});
     }
-    if (rows.empty()) return refuse(r,"There are no learned skills to forget.");
+    if (rows.empty()) return refuse(r,text.noSkills());
     if (e.phase==2) {
         if (e.choice!=1) { r.reply=VisitReplyCancel; return; }
         for (const auto& row:rows) {
@@ -311,11 +328,11 @@ void forget(const Book& b,const Visit& e,VisitResult& r)
             r.rank=0;
             return;
         }
-        return refuse(r,"The chosen skill has changed.");
+        return refuse(r,text.skillChanged());
     }
-    const int choice=pick(e,r,1,"Choose a skill to forget for "+terms+".",rows);
+    const int choice=pick(e,r,1,text.pickSkill(price,movement),rows);
     if (choice<0) return;
-    ask(r,2,"Permanently forget "+rows[choice].text+" for "+terms+"?");
+    ask(r,2,text.confirm(price,movement,rows[choice].text));
     r.pictures[0]={20,3*(rows[choice].id-1)+rows[choice].detail+2};
 }
 
@@ -393,7 +410,7 @@ struct Lesson {
     ScrollSource source;
 };
 
-void study(const Book& b,const Visit& e,VisitResult& r)
+template<class Messages> void teach(const Book& b,const Visit& e,VisitResult& r,const Messages& text)
 {
     const bool magic=e.site==School;
     const bool copied=magic && e.personal[1]==e.day;
@@ -406,28 +423,29 @@ void study(const Book& b,const Visit& e,VisitResult& r)
     auto offer=[&](Course kind,int subject,int price,const string& name,int score,int stamp,
                    ScrollSource source=ScrollSource{-1,0}) {
         int id=1+int(kind)*200+subject;
-        string cost=price ? to_string(price)+" gold" : "free";
-        rows.push_back({id,stamp,name+" - "+cost+(purse<price?" (short of gold)":""),
-                        purse<price ? 0 : score});
+        const string quote=purse<price ? text.shortOfGold(price,name) :
+                           price ? text.priced(price,name) : text.freeLesson(name);
+        rows.push_back({id,stamp,quote,purse<price ? 0 : score});
         offers.push_back({kind,subject,price,source});
     };
     if (magic && !e.spellbook && e.worn[17]<0)
-        offer(Spellbook,0,250,"Buy a spellbook",100,0);
+        offer(Spellbook,0,250,b.text.school_of_wizardry.buySpellbook(),100,0);
     if (!studied && !copied) {
         const int first=magic?2:0;
         for (int stat=first;stat<first+2;++stat) {
             const int gain=primaryGain(b,stat);
             if (std::max(e.base[stat],e.power[stat])>99-gain) continue;
             const int cost=primaryCost(b,stat,e.base[stat]);
-            offer(Primary,stat,cost,"+"+to_string(gain)+" "+primary[stat],std::max(5,90-cost/100),e.base[stat]);
+            offer(Primary,stat,cost,text.train(gain,primary[stat]),std::max(5,90-cost/100),e.base[stat]);
         }
         const int skillId=catalog&31;
         if (catalog && skillId<28) {
             const int rank=e.mastery[skillId];
             if (rank<3 && (rank>0 || e.freeSlots>0)) {
-                const string title=machine(skillId) && b.has("warfare") ? "Warfare" : b.name(thingSkill,skillId);
-                constexpr const char* ranks[]{"Basic ","Advanced ","Expert "};
-                offer(Secondary,skillId,tuition,ranks[rank]+title,75+rank,rank);
+                const string title=machine(skillId) && b.has("warfare") ? text.warfare() : b.name(thingSkill,skillId);
+                const string lesson=rank==0 ? text.basic(title) :
+                                    rank==1 ? text.advanced(title) : text.expert(title);
+                offer(Secondary,skillId,tuition,lesson,75+rank,rank);
             }
         }
         const int stock=catalog/32-1;
@@ -439,7 +457,7 @@ void study(const Book& b,const Visit& e,VisitResult& r)
         if (magic && unsigned(stock)<70 && e.spellbook && !e.learned[stock] &&
             e.allowed[stock] && wisdom+2>=spellTier(e.day))
             offer(DailySpell,stock,b.measure("school_of_wizardry",Metric::Cost,spellPrices[stock]),
-                  "Learn "+b.name(thingSpell,stock),70,wisdom);
+                  b.text.school_of_wizardry.learn(b.name(thingSpell,stock)),70,wisdom);
     }
     if (magic && !studied && e.spellbook && wisdom>=3) {
         // Use the first packed copy before considering worn scrolls.
@@ -447,7 +465,7 @@ void study(const Book& b,const Visit& e,VisitResult& r)
         auto copy=[&](int spell,int slot,int worn) {
             if (unsigned(spell)>=70 || listed[spell] || e.learned[spell] || !e.allowed[spell]) return;
             listed[spell]=true;
-            offer(Copy,spell,spellPrices[spell],"Copy "+b.name(thingSpell,spell)+" and use scroll",
+            offer(Copy,spell,spellPrices[spell],b.text.school_of_wizardry.copy(b.name(thingSpell,spell)),
                   95,worn ? -1-slot : 1+slot,{slot,worn});
         };
         for (int i=0;i<64;++i) {
@@ -458,16 +476,14 @@ void study(const Book& b,const Visit& e,VisitResult& r)
     }
     if (rows.empty()) {
         if (e.phase==2) return;
-        return refuse(r,studied ? "You have taken today's lesson." :
-            copied ? "You have no more scrolls to copy." : "No lessons are available to you today.");
+        if (studied) return refuse(r,text.dailyLimit());
+        if (copied) return refuse(r,b.text.school_of_wizardry.noScrolls());
+        return refuse(r,text.noLessons());
     }
-    const string title=magic ?
-        "Choose a lesson or copy scrolls with Expert Wisdom. A book is sold separately." :
-        "Battle Academy. One purchase per hero each day.";
-    const int index=pick(e,r,1,title,rows);
+    const int index=pick(e,r,1,text.chooseLesson(),rows);
     if (index<0) return;
     const auto& order=offers[index];
-    if (purse<order.price) return refuse(r,"You cannot afford this purchase.");
+    if (purse<order.price) return refuse(r,text.cannotAfford());
     charge(r,order.price);
     switch (order.course) {
     case Spellbook:
@@ -498,6 +514,12 @@ void study(const Book& b,const Visit& e,VisitResult& r)
     label(r.prompt,rows[index].text);
 }
 
+void study(const Book& b,const Visit& e,VisitResult& r)
+{
+    if (e.site==School) teach(b,e,r,b.text.school_of_wizardry);
+    else teach(b,e,r,b.text.battle_academy);
+}
+
 enum Reward { Materials, Recruits, Artifact, Spell, Power, Vision, Mana, Experience };
 
 struct Trade {
@@ -524,15 +546,16 @@ constexpr Trade trades[]{
 
 string rewardName(const Book& b,const Trade& deal)
 {
+    const auto& text=b.text.junk_merchant;
     switch (deal.reward) {
-    case Recruits: return to_string(deal.amount)+" "+b.name(thingUnits,deal.id);
+    case Recruits: return text.troops(deal.amount,b.name(thingUnits,deal.id));
     case Artifact: return b.name(thingArtifact,deal.id);
-    case Spell: return "learn "+b.name(thingSpell,deal.id);
-    case Power: return "+"+to_string(deal.amount)+" Spell Power";
-    case Vision: return "reveal "+to_string(deal.amount)+" tiles around the merchant";
-    case Mana: return to_string(deal.amount)+" spell points";
-    case Experience: return to_string(deal.amount)+" experience";
-    default: return to_string(deal.amount)+" "+goods[deal.id];
+    case Spell: return text.learn(b.name(thingSpell,deal.id));
+    case Power: return text.power(deal.amount);
+    case Vision: return text.vision(deal.amount);
+    case Mana: return text.mana(deal.amount);
+    case Experience: return text.experience(deal.amount);
+    default: return text.resource(deal.amount,goods[deal.id]);
     }
 }
 
@@ -554,6 +577,7 @@ bool payable(const Visit& e,const Trade& d)
 
 void barter(const Book& b,const Visit& e,VisitResult& r)
 {
+    const auto& text=b.text.junk_merchant;
     Rows rows;
     std::vector<Trade> deals;
     const int cash=b.measure("junk_merchant",Metric::Reward,0,0,0,1);
@@ -571,7 +595,7 @@ void barter(const Book& b,const Visit& e,VisitResult& r)
         if (scroll) {
             if (unsigned(it.scroll)>=70) continue;
             key=200+it.scroll;
-            name=b.name(thingSpell,it.scroll)+" scroll";
+            name=text.scroll(b.name(thingSpell,it.scroll));
         } else {
             auto recipe=std::find_if(std::begin(trades),std::end(trades),[&](const Trade& row){return row.item==it.id;});
             if (recipe==std::end(trades)) continue;
@@ -589,14 +613,14 @@ void barter(const Book& b,const Visit& e,VisitResult& r)
             // A change in the hero's remaining capacity invalidates this quote.
             key=20000+d.amount;
         }
-        rows.push_back({key,slot,name+" for "+rewardName(b,d),1});
+        rows.push_back({key,slot,text.offer(name,rewardName(b,d)),1});
         deals.push_back(d);
     }
     if (rows.empty()) {
-        if (!e.phase) refuse(r,"There is nothing in your backpack that I can buy.");
+        if (!e.phase) refuse(r,text.noGoods());
         return;
     }
-    int index=pick(e,r,1,"Choose a trade, or leave with your remaining goods.",rows);
+    int index=pick(e,r,1,text.chooseTrade(),rows);
     if (index<0) return;
     const auto& d=deals[index];
     r.remove=rows[index].detail;
@@ -618,7 +642,8 @@ void barter(const Book& b,const Visit& e,VisitResult& r)
 
 void dwelling(const Book& b,const Visit& e,VisitResult& r)
 {
-    if (e.personal[0]<0) return refuse(r,"You have already purchased your homeland's army.");
+    const auto& text=b.text.mysterious_dwelling;
+    if (e.personal[0]<0) return refuse(r,text.alreadyBought());
     if (!e.personal[0]) {
         const int level=b.measure("mysterious_dwelling",Metric::Limit,0,0,e.level), age=e.day/14;
         const int best=std::clamp(std::max(level,age),0,6);
@@ -629,7 +654,7 @@ void dwelling(const Book& b,const Visit& e,VisitResult& r)
             const int tier=b.roll(0,best);
             const int slot=tier+((tier<best || elite) && b.roll(0,1) ? 7 : 0);
             if (unsigned(e.roster[slot])>=197 || e.costs[e.roster[slot]]<0)
-                return refuse(r,"Your homeland cannot supply this army.");
+                return refuse(r,text.cannotSupply());
             r.personal[1+i]=1+slot;
         }
         r.personal[0]=1;
@@ -642,26 +667,26 @@ void dwelling(const Book& b,const Visit& e,VisitResult& r)
     for (int i=0;i<7;++i) {
         const int slot=e.personal[1+i]-1;
         if (unsigned(slot)>=14 || unsigned(e.roster[slot])>=197 || e.costs[e.roster[slot]]<0)
-            return refuse(r,"This army is unavailable.");
+            return refuse(r,text.unavailable());
         const int unit=e.roster[slot];
         // An upgraded group has one less recruit. Seven groups may merge.
         const int count=b.measure("mysterious_dwelling",Metric::Growth,0,1+slot%7,0,2,INT_MAX/7)-slot/7;
         price+=int64_t(e.costs[unit])*count;
         if (!recruit(e,r.stacks,unit,count)) fits=false;
-        list+="\n"+to_string(count)+" "+b.name(thingUnits,unit);
+        appendLine(list,text.group(count,b.name(thingUnits,unit)));
     }
-    if (price>INT_MAX) return refuse(r,"This army is too costly.");
-    const string quote=list+"\n\nTotal cost of "+to_string(price)+" gold.";
-    if (!fits) return refuse(r,"Make room for this army and return."+quote);
-    if (e.wallet.resources[gold]<price) return refuse(r,"You need more gold for this army."+quote);
+    if (price>INT_MAX) return refuse(r,text.tooCostly());
+    const string quote=text.quote(list,int(price));
+    if (!fits) return refuse(r,text.noRoom(quote));
+    if (e.wallet.resources[gold]<price) return refuse(r,text.shortOfGold(quote));
     if (e.human) {
         if (e.phase!=2) {
             r.memo[0]=int(price);
-            ask(r,2,"Buy all seven groups?"+quote);
+            ask(r,2,text.buy(quote));
             return;
         }
         if (e.choice!=1) { r.reply=VisitReplyCancel; return; }
-        if (price!=e.memo[0]) return refuse(r,"The price has changed.");
+        if (price!=e.memo[0]) return refuse(r,text.priceChanged());
     }
     charge(r,int(price));
     r.personal[0]=-1;
@@ -670,6 +695,7 @@ void dwelling(const Book& b,const Visit& e,VisitResult& r)
 
 void palace(const Book& b,const Visit& e,VisitResult& r)
 {
+    const auto& text=b.text.palace_of_dreams;
     enum { Machine=1, Ready, Spin };
     const int stake=b.measure("palace_of_dreams",Metric::Cost,0,0,0,1);
     // The automatic visit budget also includes the initial machine choice.
@@ -680,11 +706,10 @@ void palace(const Book& b,const Visit& e,VisitResult& r)
     if (e.phase==0 || e.phase==Machine) {
         const int entry=b.measure("palace_of_dreams",Metric::Duration,0);
         if (e.movement<entry || e.wallet.resources[gold]<stake)
-            return refuse(r,"You need "+to_string(entry)+" movement to enter and "+to_string(stake)+" gold to play.");
-        Rows machines{{1,0,"Resources",1}};
-        if (!pool.empty()) machines.push_back({2,0,"Artifacts",roomInPack(e)?2:1});
-        int i=pick(e,r,Machine,"Spend "+to_string(entry)+" movement to enter. Each spin costs "+
-                   to_string(stake)+" gold.",machines);
+            return refuse(r,text.entranceFee(entry,stake));
+        Rows machines{{1,0,text.resources(),1}};
+        if (!pool.empty()) machines.push_back({2,0,text.artifacts(),roomInPack(e)?2:1});
+        int i=pick(e,r,Machine,text.enter(entry,stake),machines);
         if (i<0) return;
         r.movement=e.movement-entry;
         r.memo[0]=machines[i].id;
@@ -693,11 +718,11 @@ void palace(const Book& b,const Visit& e,VisitResult& r)
         return;
     }
     const bool art=e.memo[0]==2;
-    if (art && pool.empty()) return refuse(r,"The artifact machine has closed.");
+    if (art && pool.empty()) return refuse(r,text.closed());
     if (e.memo[1]>=spins || e.wallet.resources[gold]<stake) return;
     if (e.human && e.phase!=Spin) {
-        ask(r,Spin,"Spin "+to_string(e.memo[1]+1)+" of "+to_string(spins)+" for "+to_string(stake)+" gold?"+
-            (art && !roomInPack(e) ? "\nYour pack is full. A win pays gold." : ""));
+        ask(r,Spin,text.spin(e.memo[1]+1,spins,stake)+
+            (art && !roomInPack(e) ? "\n"+text.packFull() : ""));
         return;
     }
     if (e.human && e.choice!=1) return;
@@ -714,13 +739,13 @@ void palace(const Book& b,const Visit& e,VisitResult& r)
     charge(r,stake);
     ++r.memo[1];
     const bool win=reels[0]==reels[1] && reels[0]==reels[2];
-    string receipt="No match this time.";
+    string receipt=text.noMatch();
     if (win) {
         const int prize=reels[0];
         if (art && roomInPack(e)) {
             r.artifact=prize;
             r.stow=1;
-            receipt="You win "+b.name(thingArtifact,prize)+".";
+            receipt=text.wonArtifact(b.name(thingArtifact,prize));
         } else {
             const int resourceId=art ? int(gold) : prize;
             const int reward=art ? std::max(1000,e.prices[prize]) :
@@ -729,7 +754,7 @@ void palace(const Book& b,const Visit& e,VisitResult& r)
             const auto balance=int64_t(e.wallet.resources[resourceId])+r.payment.change[resourceId];
             int amount=int(std::min<int64_t>({INT_MAX,reward,INT_MAX-balance}));
             r.payment.change[resourceId]+=amount;
-            receipt="You win "+to_string(amount)+" "+goods[resourceId]+".";
+            receipt=text.wonResources(amount,goods[resourceId]);
         }
     }
     for (int i=0;i<3;++i) r.pictures[i]=art ? Picture{8,reels[i]} : Picture{reels[i],0};
@@ -740,8 +765,9 @@ void palace(const Book& b,const Visit& e,VisitResult& r)
 
 string findName(const Book& b,int kind,int id)
 {
-    if (kind==LookupBox) return "Pandora's Box";
-    if (kind==LookupScroll) return b.name(thingSpell,id)+" scroll";
+    const auto& text=b.text.living_skull;
+    if (kind==LookupBox) return text.box();
+    if (kind==LookupScroll) return text.scroll(b.name(thingSpell,id));
     return b.name(thingArtifact,id);
 }
 
@@ -755,6 +781,8 @@ void locate(VisitResult& r,int phase,int kind,int id,int pick=0)
 
 void skull(const Book& b,const Visit& e,VisitResult& r)
 {
+    const auto& text=b.text.living_skull;
+    constexpr int directionsCost=2, viewCost=1000;
     enum { Count=1, Vision, Kind, Catalog, Pay, Search, Answer, Directions, Reveal, View, Offer, Deliver };
     if (!e.human || unsigned(e.player)>=8) { r.reply=VisitReplyRefuse; return; }
     const int used=e.personal[0]==e.day ? e.personal[1] : 0;
@@ -766,20 +794,19 @@ void skull(const Book& b,const Visit& e,VisitResult& r)
         r.state[0]=e.week;
         r.expose=b.measure("living_skull",Metric::Power,0,0,0,1,SHRT_MAX);
         r.look=2000;
-        label(r.prompt,"Your free vision reveals "+findName(b,e.search,e.match)+".");
+        label(r.prompt,text.vision(findName(b,e.search,e.match)));
         next(r,Offer);
         return;
     }
     if (e.phase<=Pay) {
         const int searches=b.measure("living_skull",Metric::Limit,0,0,0,1);
-        if (used>=searches) return refuse(r,"Your kingdom has used all searches at this Skull today.");
+        if (used>=searches) return refuse(r,text.noSearches());
         const int price=b.measure("living_skull",Metric::Cost,0);
-        const string cost=to_string(price)+" gold";
-        if (e.wallet.resources[gold]<price) return refuse(r,"A search costs "+cost+".");
+        if (e.wallet.resources[gold]<price) return refuse(r,text.cost(price));
         if (e.phase<=Kind) {
-            const Rows kinds{{1,0,"Artifact"},{2,0,"Spell scroll"},{3,0,"Pandora's Box"}};
-            const string notice=e.state[0]!=e.week ? "No artifact in sight. Your free vision is still available.\n" : "";
-            int i=pick(e,r,Kind,notice+"Search for "+cost+". "+to_string(searches-used)+" searches left today.",kinds);
+            const Rows kinds{{1,0,text.artifact()},{2,0,text.spellScroll()},{3,0,text.box()}};
+            const string notice=e.state[0]!=e.week ? text.noArtifact()+"\n" : "";
+            int i=pick(e,r,Kind,notice+text.search(price,searches-used),kinds);
             if (i<0) return;
             r.memo[0]=kinds[i].id-1;
         }
@@ -795,12 +822,12 @@ void skull(const Book& b,const Visit& e,VisitResult& r)
                     rows.push_back({j+1,kind,findName(b,kind,j)});
                 }
                 std::sort(rows.begin(),rows.end(),[](const Row& a,const Row& b){return a.text<b.text;});
-                int i=pick(e,r,Catalog,"What shall I search for?",rows);
+                int i=pick(e,r,Catalog,text.whatToFind(),rows);
                 if (i<0) return;
                 id=rows[i].id-1;
             }
             r.memo[1]=id;
-            ask(r,Pay,"Pay "+cost+" to search for "+findName(b,kind,id)+"? A miss also costs "+cost+".");
+            ask(r,Pay,text.confirm(price,findName(b,kind,id)));
             return;
         }
         if (e.choice!=1) { r.reply=VisitReplyCancel; return; }
@@ -814,40 +841,43 @@ void skull(const Book& b,const Visit& e,VisitResult& r)
     }
     if (e.phase==Search) return locate(r,Answer,e.memo[0],e.memo[1]);
     if (!e.found) {
-        label(r.prompt,"The Skull sees no such treasure.");
+        label(r.prompt,text.noTreasure());
         return;
     }
     const string name=findName(b,e.search,e.match);
     if (e.phase==Answer) {
         const int fee=e.memo[2];
-        ask(r,Directions,name+(e.targetZ ? " lies underground." : " lies on the surface.")+
-            "\nPay 2 "+goods[fee]+" for directions?");
+        ask(r,Directions,e.targetZ ? text.underground(directionsCost,name,goods[fee]) :
+                                    text.surface(directionsCost,name,goods[fee]));
         return;
     }
     if (e.phase==Directions) {
         if (e.choice!=1) return;
         const int fee=e.memo[2];
-        if (e.wallet.resources[fee]<2) return refuse(r,"You cannot afford the directions.");
+        if (e.wallet.resources[fee]<directionsCost) return refuse(r,text.directionsCost());
         r.requireTarget=1;
-        r.payment.change[fee]=-2;
+        r.payment.change[fee]=-directionsCost;
         r.refreshFunds=1;
         const int dx=e.targetX-e.x, dy=e.targetY-e.y;
-        string text=name+" lies";
-        if (dx) text+=" "+to_string(std::abs(dx))+(dx<0 ? " tiles west" : " tiles east");
-        if (dy) text+=" "+to_string(std::abs(dy))+(dy<0 ? " tiles north" : " tiles south");
-        if (!dx && !dy) text+=e.targetZ ? " directly below" : " directly above";
-        label(r.prompt,text+".");
+        string direction;
+        if (dx) direction=dx<0 ? text.west(std::abs(dx)) : text.east(dx);
+        if (dy) {
+            if (dx) direction+=" ";
+            direction+=dy<0 ? text.north(std::abs(dy)) : text.south(dy);
+        }
+        if (!dx && !dy) direction=e.targetZ ? text.below() : text.above();
+        label(r.prompt,text.location(direction,name));
         next(r,Reveal);
         return;
     }
     if (e.phase==Reveal) {
-        ask(r,View,"Reveal "+name+" on the map for 1000 gold?");
+        ask(r,View,text.reveal(viewCost,name));
         return;
     }
     if (e.phase==View) {
         if (e.choice!=1) return;
-        if (e.wallet.resources[gold]<1000) return refuse(r,"A map view costs 1000 gold.");
-        charge(r,1000);
+        if (e.wallet.resources[gold]<viewCost) return refuse(r,text.mapCost(viewCost));
+        charge(r,viewCost);
         r.expose=b.measure("living_skull",Metric::Power,0,0,0,1,SHRT_MAX);
         r.look=2000;
         next(r,Offer);
@@ -859,24 +889,25 @@ void skull(const Book& b,const Visit& e,VisitResult& r)
     if (!fee || (!e.mithril && !e.wallet.resources[resource::mithril])) return;
     if (e.phase==Offer) {
         r.memo[2]=fee;
-        ask(r,Deliver,"Bring "+name+" here for "+to_string(fee)+" mithril?");
+        ask(r,Deliver,text.deliver(name,fee));
     } else if (e.phase==Deliver && e.choice==1) {
         if (fee!=e.memo[2] || e.wallet.resources[resource::mithril]<fee)
-            return refuse(r,"You cannot afford this delivery.");
+            return refuse(r,text.deliveryCost());
         r.bring=fee;
         r.payment.change[resource::mithril]=-fee;
         r.refreshFunds=1;
-        label(r.prompt,"The Skull brings you "+name+".");
+        label(r.prompt,text.delivered(name));
     }
 }
 
-void stones(const Book&,const Visit& e,VisitResult& r)
+void stones(const Book& b,const Visit& e,VisitResult& r)
 {
-    if (e.state[0]==e.day) return refuse(r,"The stones have been used today.");
-    if (!e.towns) return refuse(r,"You need a town of your own.");
+    const auto& text=b.text.summoning_stones;
+    if (e.state[0]==e.day) return refuse(r,text.alreadyUsed());
+    if (!e.towns) return refuse(r,text.noTown());
     if (e.phase!=2) {
-        const Rows options{{1,0,"Buy available recruits",1},{2,1,"Transfer a garrison stack"}};
-        const int chosen=pick(e,r,1,"Summon one group from a town.",options);
+        const Rows options{{1,0,text.buy(),1},{2,1,text.transfer()}};
+        const int chosen=pick(e,r,1,text.summon(),options);
         if (chosen<0) return;
         r.memo[1]=options[chosen].detail;
         next(r,2,VisitTown);
@@ -888,36 +919,38 @@ void stones(const Book&,const Visit& e,VisitResult& r)
     r.action=VisitOrder;
 }
 
-void townsForOrder(const Book&,const TownList& e,TownListResult& r)
+void townsForOrder(const Book& b,const TownList& e,TownListResult& r)
 {
     if (!e.human) { r.selected=0; return; }
-    label(r.title,"Choose a town.");
+    const auto& text=b.text.summoning_stones;
+    label(r.title,text.chooseTown());
     const int shown=std::min(e.count,11);
     for (int i=0;i<shown;++i)
-        label(r.labels[i],string(e.names[i])+" ("+towns[e.towns[i]]+")");
-    label(r.labels[shown],"Leave");
+        label(r.labels[i],text.town(towns[e.towns[i]],e.names[i]));
+    label(r.labels[shown],text.leave());
 }
 
-void order(const Book&,const TownOrders& e,TownOrdersResult& r)
+void order(const Book& b,const TownOrders& e,TownOrdersResult& r)
 {
+    const auto& text=b.text.summoning_stones;
     bool any=false;
     for (int i=6;i>=0;--i) {
         if (e.choice>=0 && e.choice!=i) continue;
         const auto& t=e.offers[i];
         if (t.unit<0 || t.count<=0) continue;
         ResourceDelta price{};
-        string text=to_string(t.count)+" "+t.name;
+        string quote=text.troops(t.count,t.name);
         bool affordable=true;
         for (int k=gold;k>=0;--k) {
             if (!t.unitCost[k]) continue;
             const int amount=t.unitCost[k]*t.count;
             price.change[k]=-amount;
             affordable&=amount<=e.wallet.resources[k];
-            text+="  "+to_string(amount)+" "+goods[k];
+            quote+="  "+text.price(amount,goods[k]);
         }
         any=true;
         if (e.human && e.choice<0) {
-            label(r.labels[i],text+(affordable ? "" : " (unaffordable)"));
+            label(r.labels[i],affordable ? quote : text.unaffordable(quote));
             continue;
         }
         if (!affordable) continue;
@@ -925,11 +958,11 @@ void order(const Book&,const TownOrders& e,TownOrdersResult& r)
         r.selected=i;
         return;
     }
-    if (!any) label(r.message,"No available group can join this army.");
-    else if (e.choice>=0) label(r.message,"You cannot afford this group.");
+    if (!any) label(r.message,text.unavailable());
+    else if (e.choice>=0) label(r.message,text.cannotAfford());
     else if (e.human) {
-        label(r.title,string(e.garrison ? "Transfer from " : "Recruit from ")+e.town);
-        label(r.labels[7],"Leave");
+        label(r.title,e.garrison ? text.transferFrom(e.town) : text.recruitFrom(e.town));
+        label(r.labels[7],text.leave());
     }
 }
 
@@ -1004,15 +1037,16 @@ int transform(const Book& b,const Destinations& targets,int chosen,int chance)
 
 void altar(const Book& b,const Visit& e,VisitResult& r)
 {
+    const auto& text=b.text.transformation_altar;
     enum { Investment=1, Faction };
-    if (e.state[0]==e.week) return refuse(r,"The altar reopens on Monday.");
+    if (e.state[0]==e.week) return refuse(r,text.closed());
     std::array<Destinations,7> choices;
     int ready=0;
     for (int i=0;i<7;++i) {
         choices[i]=transformations(b,e,e.troops[i]);
         if (factions(choices[i])>=2) ++ready;
     }
-    if (!ready) return refuse(r,"No stack can be transformed.");
+    if (!ready) return refuse(r,text.noTroops());
     const int limit=b.measure("transformation_altar",Metric::Limit,0,0,0,1,100);
     const int available=std::clamp(e.mana,0,limit);
     int chance=e.memo[0], chosen=-1;
@@ -1021,16 +1055,15 @@ void altar(const Book& b,const Visit& e,VisitResult& r)
         for (int rate:{100,75,66,50,33,25,10,0}) {
             int cost=available*rate/100;
             if (!rows.empty() && rows.back().detail==cost) continue;
-            const string text=cost ? to_string(cost)+" mana for "+to_string(cost)+"% per stack" :
-                                     "No mana for random factions";
+            const string offer=cost ? text.invest(cost) : text.randomFactions();
             const int score=!cost ? 1 : cost>=25 && cost<=e.mana*3/4 ? cost : 0;
-            rows.push_back({cost+1,cost,text,score});
+            rows.push_back({cost+1,cost,offer,score});
         }
-        int i=pick(e,r,Investment,"Transform "+to_string(ready)+" eligible stacks at their current tiers?",rows);
+        int i=pick(e,r,Investment,text.transform(ready),rows);
         if (i<0) return;
         chance=r.memo[0]=rows[i].detail;
     }
-    if (chance<0 || chance>available) return refuse(r,"You no longer have enough mana.");
+    if (chance<0 || chance>available) return refuse(r,text.noMana());
     auto skip=[&](int i,int faction) {
         int current=e.troops[i].faction;
         return factions(choices[i])<2 || (faction>=0 && (current<0 ? 9 : current)==faction);
@@ -1044,10 +1077,10 @@ void altar(const Book& b,const Visit& e,VisitResult& r)
                 if (choices[i][town].empty()) { count=0; break; }
                 ++count;
             }
-            if (count) rows.push_back({town+1,count,string(towns[town])+" ("+to_string(count)+" stacks)",
+            if (count) rows.push_back({town+1,count,text.faction(count,towns[town]),
                                        town==e.town ? 20 : count});
         }
-        int i=pick(e,r,Faction,"Select a faction. Its own troops remain unchanged.",rows);
+        int i=pick(e,r,Faction,text.chooseFaction(),rows);
         if (i<0) return;
         chosen=rows[i].id-1;
     }
@@ -1062,7 +1095,7 @@ void altar(const Book& b,const Visit& e,VisitResult& r)
     r.mana-=chance;
     r.state[0]=e.week;
     r.closed=1;
-    label(r.prompt,to_string(changed)+" stacks have changed.");
+    label(r.prompt,text.result(changed));
     label(r.sound,"TELPTOUT.wav");
 }
 
@@ -1082,21 +1115,20 @@ int lessonValue(const Book& b,const AdventureOffer& e,int stat)
 template<Site S> void inspect(const Book& b,const AdventureQuery& e,AdventureQueryResult& r)
 {
     const auto& view=e.landmark;
-    const auto* p=place<S>(view.site);
-    if (!p) return;
+    if (!isSite<S>(view.site)) return;
     const auto& a=e.offer;
     const auto& v=a.visit;
     const int coins=v.wallet.resources[gold];
     const int record=view.personal[0];
-    string status=p->hint;
+    string status;
     int value=0;
-    switch (p->id) {
+    switch (view.site) {
     case Dwelling:
-        if (record<0) status="Already purchased.";
+        if (record<0) status=b.text.mysterious_dwelling.purchased();
         else if (coins>0) value=1500;
         break;
     case Alms:
-        if (record) status="Aid already received.";
+        if (record) status=b.text.alms_house.served();
         else {
             if (v.level<=1) value=500;
             for (int i=0;i<7;++i)
@@ -1107,8 +1139,9 @@ template<Site S> void inspect(const Book& b,const AdventureQuery& e,AdventureQue
         break;
     case Altar:
     case Tower:
-        if (view.state[0]==view.week) status="Used this week.";
-        else if (p->id==Altar) value=400;
+        if (view.state[0]==view.week)
+            status=view.site==Altar ? b.text.transformation_altar.visited() : b.text.arcane_tower.visited();
+        else if (view.site==Altar) value=400;
         else {
             for (int gain=0;gain<4;++gain)
                 for (int loss=0;loss<4;++loss)
@@ -1116,14 +1149,15 @@ template<Site S> void inspect(const Book& b,const AdventureQuery& e,AdventureQue
         }
         break;
     case Stones:
-        if (view.state[0]==view.day) status="Used today.";
+        if (view.state[0]==view.day) status=b.text.summoning_stones.visited();
         else value=1000;
         break;
     case Academy:
     case School:
-        if (record==view.day) status="Today's lesson taken.";
-        else if (p->id==School && view.personal[1]==view.day) status="Copying scrolls today.";
-        else value=lessonValue(b,a,p->id==Academy ? 0 : 2);
+        if (record==view.day)
+            status=view.site==School ? b.text.school_of_wizardry.lessonTaken() : b.text.battle_academy.lessonTaken();
+        else if (view.site==School && view.personal[1]==view.day) status=b.text.school_of_wizardry.copying();
+        else value=lessonValue(b,a,view.site==Academy ? 0 : 2);
         break;
     case Mirror:
         value=450;
@@ -1136,10 +1170,10 @@ template<Site S> void inspect(const Book& b,const AdventureQuery& e,AdventureQue
             value=100;
         break;
     case Skull:
-        if (view.state[0]!=view.week) status="A free vision is available.";
+        if (view.state[0]!=view.week) status=b.text.living_skull.freeVision();
         break;
     case Air: case Fire: case Water: case Earth:
-        if (record>view.day) status="Expert casting active until Monday.";
+        if (record>view.day) status=b.text.magic_mushrooms.active();
         else if (a.book) value=800;
         break;
     default:
@@ -1149,7 +1183,8 @@ template<Site S> void inspect(const Book& b,const AdventureQuery& e,AdventureQue
         r.value=value;
         r.handled=1;
     } else if (e.purpose==QueryPurposeHint || e.purpose==QueryPurposePopup) {
-        label(r.hint,string(p->name)+"\n\n"+status);
+        const auto site=describeSite(b,view.site);
+        label(r.hint,site.name+"\n\n"+(status.empty() ? site.hint : status));
         r.handled=1;
     }
 }
@@ -1157,7 +1192,7 @@ template<Site S> void inspect(const Book& b,const AdventureQuery& e,AdventureQue
 using Operation=void (*)(const Book&,const Visit&,VisitResult&);
 template<Site S,Operation service> void visit(const Book& b,const Visit& e,VisitResult& r)
 {
-    if (!place<S>(e.site)) return;
+    if (!isSite<S>(e.site)) return;
     r.reply=VisitReplyClaim;
     r.seen=1;
     service(b,e,r);

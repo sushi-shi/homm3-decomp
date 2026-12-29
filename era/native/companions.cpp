@@ -81,9 +81,10 @@ void commanderRules(const Book& b,const CommanderRules& e,CommanderRulesResult& 
     r.limit=b.has("six_commander_skills") ? b.measure("six_commander_skills",Metric::Limit,4,0,0,4,6) : 4;
     if (r.enhanced) r.initialAbilities=innate(e.faction);
     if (r.choose) {
-        label(r.title,"Choose a class for your new Commander");
-        label(r.automatic,"Use the hero's native class");
-        label(r.cancel,"Cancel recruitment");
+        const auto& text=b.text.commander_class;
+        label(r.title,text.title());
+        label(r.automatic,text.automatic());
+        label(r.cancel,text.cancel());
     }
 }
 
@@ -333,8 +334,8 @@ void numbers(const Book& b,const CommanderStats& e,CommanderStatsResult& r)
     r.next=c.level<74 ? levels[c.level+1] : 0;
     label(r.title,roles[role].name);
     if (b.has("field_artillery")) {
-        if (role==Hierophant) label(r.classText,"Brings one First Aid Tent on open ground.");
-        if (role==Ogre) label(r.classText,"Brings one Ballista on open ground.");
+        if (role==Hierophant) label(r.classText,b.text.field_artillery.openGroundTent());
+        if (role==Ogre) label(r.classText,b.text.field_artillery.openGroundBallista());
     }
     std::string learned;
     for (int i=0;i<15;++i)
@@ -481,17 +482,19 @@ void sanctuary(const Book& b,const AdventureUse& e,AdventureUseResult& r)
     const int portrait=creature::paladinA+e.companion.faction;
     r.pictures[0].kind=monsterPicture;
     r.pictures[0].id=65536+portrait;
+    const auto& text=b.text.commander_sanctuary;
     if (!cost || visit.wallet.resources[material]<cost) {
-        label(r.text,"The sanctuary waives its offering. Revive your Commander for free?");
+        label(r.text,text.freeRevival());
     } else {
-        std::string name=material==resource::gems ? "gem" : "crystal";
-        if (cost!=1) name+="s";
-        label(r.text,"Offer "+to_string(cost)+" "+name+" to revive your Commander?");
+        if (material==resource::gems)
+            label(r.text,cost==1 ? text.offerGem() : text.offerGems(cost));
+        else
+            label(r.text,cost==1 ? text.offerCrystal() : text.offerCrystals(cost));
         r.pictures[1].kind=material;
         r.pictures[1].id=cost;
         yes.change.payment.change[material]=-cost;
     }
-    label(yes.after,"Your Commander returns to service.");
+    label(yes.after,text.revived());
     yes.receipt.kind=monsterPicture;
     yes.receipt.id=portrait;
 }
@@ -542,17 +545,18 @@ void lessonHint(const Book& game,const AdventureQuery& e,AdventureQueryResult& r
     const auto& c=e.companion;
     const int topic=e.offer.lesson.topic;
     const auto& lesson=lessons[topic];
+    const auto& words=game.text.commander_witch_huts;
+    auto subject=lesson.name(c);
+    if (c.status!=PupilDisabled && !lesson.available(c,topic)) subject=words.unavailable(subject);
     std::string text=e.hint;
-    if (e.purpose==QueryPurposePopup) text+="\nHero learns "+std::string(e.offer.lesson.name);
-    text+=e.purpose==QueryPurposePopup ? "\nCommander learns " : " / Commander ";
-    text+=lesson.name(c);
-    if (c.status!=PupilDisabled && !lesson.available(c,topic)) text+=" (unavailable)";
+    if (e.purpose==QueryPurposePopup) text+="\n"+words.popup(subject,e.offer.lesson.name);
+    else text+=" / "+words.hint(subject);
     if (e.purpose==QueryPurposeHint && text.size()>=248) return;
     label(r.hint,text);
     r.handled=1;
 }
 
-void teach(const Book&,const AdventureUse& e,AdventureUseResult& r)
+void teach(const Book& game,const AdventureUse& e,AdventureUseResult& r)
 {
     if (!lessonAt(e.offer)) return;
     const int topic=e.offer.lesson.topic;
@@ -562,7 +566,7 @@ void teach(const Book&,const AdventureUse& e,AdventureUseResult& r)
     r.pick=r.options[0].id=1;
     lesson.apply(r.options[0].change);
     if (e.offer.visit.human)
-        label(r.text,"Let your Commander learn "+lesson.name(e.companion)+"?");
+        label(r.text,game.text.commander_witch_huts.learn(lesson.name(e.companion)));
 }
 
 void stone(const Book& game,const AdventureUse& e,AdventureUseResult& r)
@@ -605,15 +609,17 @@ void stone(const Book& game,const AdventureUse& e,AdventureUseResult& r)
                 pool[size++]=i;
             }
         }
+        const auto& text=game.text.enhanced_commanders;
         if (!size) {
-            label(r.text,"This Commander has mastered every available lesson. The Power Stone remains here.");
+            label(r.text,text.stoneMastered());
             return;
         }
         const int topic=pool[game.roll(0,size-1)];
         const Lesson lesson=kind ? rank(topic) : ability(Talent(topic));
         lesson.apply(change);
         change.mark=VisitMarkSpentStone;
-        label(r.text,std::string(c.name[0] ? c.name : "Your Commander")+" learns "+lesson.name(c)+".");
+        const auto subject=lesson.name(c);
+        label(r.text,c.name[0] ? text.stoneLesson(c.name,subject) : text.stoneLessonUnnamed(subject));
     }
     r.mode=AdventureGive;
     r.pick=r.options[0].id=1;
@@ -621,22 +627,23 @@ void stone(const Book& game,const AdventureUse& e,AdventureUseResult& r)
 
 // Assign a shared identity per artifact type at map creation. The game
 // saves these values alongside the distinct loans for each worn slot.
+using GearMessages=decltype(Book::text.commander_gear);
 struct Gear {
     int slot, primary;
-    const char* attribute;
-    const char* effect;
+    Message<> GearMessages::*attribute;
+    Message<> GearMessages::*effect;
 };
 constexpr Gear pieces[]={
-    {4,1,"Attack","+5 Attack, increasing by one every six battles."},
-    {6,2,"Defense","+12% Health, increasing by one point per battle."},
-    {4,1,"Attack","+12% Damage, increasing by one point per battle."},
-    {1,2,"Defense","Returns to life after falling in battle."},
-    {3,4,"Power","+1 Magic Power, increasing by one every ten battles."},
-    {8,8,"Knowledge","+1 Speed, increasing by one every ten battles."},
-    {5,1,"Attack","Learns to shoot after five battles. Further practice removes wall and distance penalties."},
-    {7,12,"Power and Knowledge","Gains a dragon's breath attack."},
-    {5,2,"Defense","+5 Defense, increasing by one every six battles."},
-    {7,15,"all primary skills","Receives at least the second rank bonus in each basic skill."}
+    {4,1,&GearMessages::attack,&GearMessages::axe},
+    {6,2,&GearMessages::defense,&GearMessages::mail},
+    {4,1,&GearMessages::attack,&GearMessages::sword},
+    {1,2,&GearMessages::defense,&GearMessages::helm},
+    {3,4,&GearMessages::power,&GearMessages::pendant},
+    {8,8,&GearMessages::knowledge,&GearMessages::boots},
+    {5,1,&GearMessages::attack,&GearMessages::bow},
+    {7,12,&GearMessages::powerAndKnowledge,&GearMessages::dragonEye},
+    {5,2,&GearMessages::defense,&GearMessages::shield},
+    {7,15,&GearMessages::allPrimarySkills,&GearMessages::ring}
 };
 
 void assignGear(const Book& b,const GearRoll& e,GearRollResult& r)
@@ -661,9 +668,10 @@ void describeGear(const Book& b,const GearText& e,GearTextResult& r)
     const int index=e.item-item::axeOfSmashing;
     if (unsigned(index)>=10) return;
     const Gear& gear=pieces[index];
-    std::string text="{"+b.name(thingArtifact,e.item)+"}\n\nHero gains +"+to_string(e.value)+" to "+gear.attribute+".";
-    if (e.skill[0]) text+=" Lends one rank of "+std::string(e.skill)+". Expert mastery is permanent.";
-    label(r.text,text+"\n\nCommander effect\n"+gear.effect);
+    const auto& words=b.text.commander_gear;
+    std::string text=words.hero(b.name(thingArtifact,e.item),e.value,(words.*gear.attribute)());
+    if (e.skill[0]) text+=" "+words.skill(e.skill);
+    label(r.text,text+"\n\n"+words.commander((words.*gear.effect)()));
 }
 void equip(const Book&,const Equipment& e,EquipmentResult& r)
 {
@@ -723,7 +731,7 @@ void henchTexts(const Book& b,const HenchTexts& e,HenchTextsResult& r)
         "Visit your town to revive a fallen Henchman.";
     if (e.settings.revive) help+=" Right-click the hero crest to revive anywhere.";
     if (e.settings.banners) help+=" Right-click the crest to change a Warlord's Banner.";
-    if (b.has("henchman_settings")) help+=" Ctrl-right-click the crest to adjust growth.";
+    if (b.has("henchman_settings")) help+=" "+b.text.henchman_settings.growthHint();
     label(r.help,help);
     label(r.cannot,"No eligible creature can leave your army.");
     label(r.ask,"Choose one of your troops as your Henchman before battle?\n\n"

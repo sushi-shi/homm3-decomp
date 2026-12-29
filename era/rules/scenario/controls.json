@@ -5,11 +5,23 @@
   },
   "custom_primary": {
     "description": "Bank each primary skill increase. Scholar grants 25%, 50% or 100% more. Shift-click a primary skill to spend whole points. Three-choice levels take precedence.",
+    "messages": {
+      "spendHint": "{points} primary points available\nShift-click a primary skill to spend points.",
+      "limitReached": "This skill has reached its limit.",
+      "insufficient": "{points} primary points available.",
+      "improve": "Improve this primary skill?\n{points} primary points available.",
+      "balance": "{points} primary points available",
+      "chooseAmount": "How many points should be spent? (1-{limit:int})"
+    },
     "builtin": true,
     "bindings": [{"rule": "training_rates.study", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}]
   },
   "disable_necromancy": {
     "description": "Ctrl-click the Necromancy icon on a hero or meeting screen to suspend or resume raising the dead for that hero.",
+    "messages": {
+      "resume": "Resume raising the dead after battle?",
+      "stop": "Stop raising the dead after battle for this hero?"
+    },
     "builtin": true
   },
   "secondary_skills": {
@@ -26,10 +38,20 @@
   },
   "hidden_skills": {
     "description": "Alt-click experience to list extra skills, Shift-click to rotate skill order or Ctrl-click to bring extra skills to the front. Page Up and Page Down browse the full list.",
+    "messages": {
+      "none": "{hero} has no additional skills.",
+      "title": "{{{hero}}}\nAdditional skills",
+      "cannotSwap": "There are no additional skills to bring forward.",
+      "exchange": "Exchange {current} with {replacement}?"
+    },
     "builtin": true
   },
   "quick_savings": {
     "description": "Save immediately with F5. Press S for a rotating weekday slot. With autosave enabled, ending your turn keeps a separate weekday history. Players and campaigns have separate slots.",
+    "messages": {
+      "saved": "Quicksaved.",
+      "savedDay": "Saved for day {day:int}."
+    },
     "builtin": true
   },
   "random_wallpaper": {
@@ -39,10 +61,18 @@
   },
   "movement_bar": {
     "description": "Right-click a hero's movement bar to check remaining movement and whether the hero has visited the Stables this week.",
+    "messages": {
+      "visited": "{{{hero}}}\n\nMovement remaining: {points:int}\nVisited the Stables this week.",
+      "notVisited": "{{{hero}}}\n\nMovement remaining: {points:int}\nHas not visited the Stables this week."
+    },
     "builtin": true
   },
   "mana_bar": {
     "description": "Right-click a hero's mana bar to check remaining spell points and whether the hero has used a Magic Well today.",
+    "messages": {
+      "used": "{{{hero}}}\n\nSpell points remaining: {points:int}\nUsed a Magic Well today.",
+      "unused": "{{{hero}}}\n\nSpell points remaining: {points:int}\nHas not used a Magic Well today."
+    },
     "builtin": true
   },
   "list_reordering": {
@@ -51,15 +81,41 @@
   },
   "message_settings": {
     "description": "In System Options choose which optional reports and Quick Combat prompts to mute for your player. Required decisions remain available.",
+    "messages": {
+      "caption": "Messages",
+      "help": "Choose optional messages to silence for this player.",
+      "title": "Mute for this player",
+      "treasureReports": "Sorcery treasure reports",
+      "prophecyReports": "Cards of Prophecy reports",
+      "quickCombat": "Quick Combat prompt (use normal settings)",
+      "none": "No optional reports are enabled in this game."
+    },
     "builtin": true
   },
   "rename_hero": {
     "description": "Click the name on your hero's sheet to rename that hero. Progress and quests stay with the hero.",
+    "messages": {
+      "hint": "Click to rename your hero.",
+      "title": "Rename {name}",
+      "prompt": "Choose a new name for this hero."
+    },
     "builtin": true
   },
-  "rename_town": {"description": "Click your town's name in the town screen to rename it.", "builtin": true},
+  "rename_town": {
+    "description": "Click your town's name in the town screen to rename it.",
+    "messages": {
+      "hint": "Click to rename your town.",
+      "title": "Rename {name}",
+      "prompt": "Choose a new name for this town."
+    },
+    "builtin": true
+  },
   "signs": {
     "description": "Write a new message when visiting a sign. Right-click a sign your player has read to see its current text again.",
+    "messages": {
+      "ask": "Leave a new message on this sign?",
+      "title": "Write on the sign"
+    },
     "builtin": true
   },
   "skill_text": {

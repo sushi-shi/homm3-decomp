@@ -6,11 +6,33 @@
   },
   "trail_finds": {
     "description": "When leaving open ground, scouts may find reinforcements, nearby patrols, supplies, experience, shortcuts, magic, morale, luck or a lookout. Better scouts find more.",
+    "messages": {
+      "magicSpring": "{hero} finds a spring of magic.",
+      "buriedPurse": "{hero} discovers a buried purse.",
+      "abandonedCart": "{hero} recovers supplies from an abandoned cart.",
+      "goodNews": "{hero}'s scouts bring back good news.",
+      "clover": "{hero} finds a four-leaf clover.",
+      "fieldManual": "{hero} discovers an old field manual.",
+      "shortcut": "{hero} discovers a shortcut.",
+      "lookout": "{hero} finds a lookout point.",
+      "recruits": "{hero} meets {count:int} {troops} looking for work.",
+      "patrol": "A patrol of {count:int} {troops} is passing by. Challenge them?",
+      "camp": "Scouts report a camp with {count:int} {troops}. Attack?"
+    },
     "builtin": true,
     "bindings": [{"rule": "training_rates.finds", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}]
   },
   "treasure_sense": {
     "description": "Sorcery reveals nearby prizes and enriches piles and chests. Expert Sorcery can visit select visible sites from afar.",
+    "messages": {
+      "bonus": "Sorcery reveals {amount:int} more {resource}.",
+      "visit": "Visit {site} from here?",
+      "report": "Scouts' report",
+      "blank": "The message is blank.",
+      "emptySite": "{site} is empty.",
+      "knownSpell": "{spell} (known)",
+      "extra": "Sorcery adds {amount:int}."
+    },
     "builtin": true,
     "bindings": [
       {"rule": "training_rates.reach", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},

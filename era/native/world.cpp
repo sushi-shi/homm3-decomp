@@ -231,11 +231,11 @@ void scan(const Book&, const MapScan& e, MapScanResult& r)
 
 void darkness(const Book&, const MapSite&, MapSiteResult& r) { r.action = SiteActionDarkness; }
 
-void closed(const Book&, const AdventureEnter& e, AdventureEnterResult& r)
+void closed(const Book& b, const AdventureEnter& e, AdventureEnterResult& r)
 {
     if (e.visit.object != Cartographer) return;
     r.block = 1;
-    label(r.text,"The cartographer has closed up shop.");
+    label(r.text,b.text.no_cartographers.closed());
 }
 
 void richChest(const Book& b, const MapSite& e, MapSiteResult& r)
@@ -713,10 +713,10 @@ void scroll(const Book& b, const WorldScroll& e, WorldScrollResult& r)
     }
 }
 
-void bottle(const Book&, const LostBottle& e, LostBottleResult& r)
+void bottle(const Book& b, const LostBottle& e, LostBottleResult& r)
 {
-    label(r.text,*e.message ? std::string("Inside you find a salt-stained note.\n\n")+e.message :
-                              "The bottle is empty. Throw it back into the sea?");
+    const auto& text = b.text.wild_banks;
+    label(r.text,*e.message ? text.note(e.message) : text.emptyBottle());
 }
 
 void banners(const Book& b, const BankBanner& e, BankBannerResult& r)

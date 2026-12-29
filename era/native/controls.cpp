@@ -29,34 +29,34 @@ void saveKey(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
     r.save=e.key==PressS ? WriteSaveS : WriteSaveF5;
 }
 
-void slot(const Book&, const Save& e, SaveResult& r)
+void slot(const Book& b, const Save& e, SaveResult& r)
 {
     // Keep file identifiers independent of notification text and language.
     const std::string player="P"+std::to_string(e.color+1)+" ";
     if (e.key==WriteSaveF5) {
         label(r.slot,player+"Quick");
-        label(r.notice,"Quicksaved.");
+        label(r.notice,b.text.quick_savings.saved());
     } else {
         const std::string day=std::to_string(e.weekday);
         label(r.slot,player+(e.key==WriteSaveS ? "Day " : "End ")+day);
-        if (e.key==WriteSaveS) label(r.notice,"Saved for day "+day+".");
+        if (e.key==WriteSaveS) label(r.notice,b.text.quick_savings.savedDay(e.weekday));
     }
 }
 
 void wallpaper(const Book&, const Scenario&, ScenarioResult& r) { r.wallpapers=1; }
 
-void movement(const Book&, const HeroBar& e, HeroBarResult& r)
+void movement(const Book& b, const HeroBar& e, HeroBarResult& r)
 {
     if (e.spells) return;
-    label(r.text,std::string("{")+e.name+"}\n\nMovement remaining: "+std::to_string(e.points)+
-        (e.visited ? "\nVisited the Stables this week." : "\nHas not visited the Stables this week."));
+    const auto& text=b.text.movement_bar;
+    label(r.text,e.visited ? text.visited(e.name,e.points) : text.notVisited(e.name,e.points));
 }
 
-void mana(const Book&, const HeroBar& e, HeroBarResult& r)
+void mana(const Book& b, const HeroBar& e, HeroBarResult& r)
 {
     if (!e.spells) return;
-    label(r.text,std::string("{")+e.name+"}\n\nSpell points remaining: "+std::to_string(e.points)+
-        (e.visited ? "\nUsed a Magic Well today." : "\nHas not used a Magic Well today."));
+    const auto& text=b.text.mana_bar;
+    label(r.text,e.visited ? text.used(e.name,e.points) : text.unused(e.name,e.points));
 }
 
 void reorder(const Book&, const Reorder& e, ReorderResult& r)
@@ -65,48 +65,49 @@ void reorder(const Book&, const Reorder& e, ReorderResult& r)
     if (e.selected>0) r.action=e.alt ? 1 : e.shift ? 2 : 0;
 }
 
-void sign(const Book&, const SignPost&, SignPostResult& r)
+void sign(const Book& b, const SignPost&, SignPostResult& r)
 {
-    label(r.ask,"Leave a new message on this sign?");
-    label(r.title,"Write on the sign");
+    label(r.ask,b.text.signs.ask());
+    label(r.title,b.text.signs.title());
 }
 
-void renameEntity(const Book&, const Rename& e, RenameResult& r)
+template<class Text>
+void renameEntity(const Text& text, const Rename& e, RenameResult& r)
 {
     if (e.owner<0 || e.owner!=e.player) return;
-    const std::string kind=e.kind==0 ? "hero" : "town";
-    label(r.hint,"Click to rename your "+kind+".");
-    label(r.title,std::string("Rename ")+e.name);
-    label(r.prompt,"Choose a new name for this "+kind+".");
+    label(r.hint,text.hint());
+    label(r.title,text.title(e.name));
+    label(r.prompt,text.prompt());
 }
 void renameHero(const Book& b, const Rename& e, RenameResult& r)
 {
-    if (e.kind==0) renameEntity(b,e,r);
+    if (e.kind==0) renameEntity(b.text.rename_hero,e,r);
 }
 void renameTown(const Book& b, const Rename& e, RenameResult& r)
 {
-    if (e.kind==1) renameEntity(b,e,r);
+    if (e.kind==1) renameEntity(b.text.rename_town,e,r);
 }
 
 void preferences(const Book&, const MapOptions&, MapOptionsResult& r) { r.messages=1; }
 
 void messages(const Book& b, const MessageMenu&, MessageMenuResult& r)
 {
-    label(r.title,"Mute for this player");
-    if (b.selected("treasure_sense")) label(r.rows[0],"Sorcery treasure reports");
-    if (b.selected("cards_of_prophecy")) label(r.rows[1],"Cards of Prophecy reports");
-    if (b.selected("battle_choice")) label(r.rows[2],"Quick Combat prompt (use normal settings)");
+    const auto& text=b.text.message_settings;
+    label(r.title,text.title());
+    if (b.selected("treasure_sense")) label(r.rows[0],text.treasureReports());
+    if (b.selected("cards_of_prophecy")) label(r.rows[1],text.prophecyReports());
+    if (b.selected("battle_choice")) label(r.rows[2],text.quickCombat());
     for (const auto& row:r.rows) if (row[0]) return;
-    label(r.none,"No optional reports are enabled in this game.");
+    label(r.none,text.none());
 }
 
-void options(const Book&, const ScreenControls& e, ScreenControlsResult& r)
+void options(const Book& b, const ScreenControls& e, ScreenControlsResult& r)
 {
     if (e.screen!=Options || e.room<1) return;
     auto& button=r.items[r.count++];
     label(button.name,"messages");
-    label(button.caption,"Messages");
-    label(button.help,"Choose optional messages to silence for this player.");
+    label(button.caption,b.text.message_settings.caption());
+    label(button.help,b.text.message_settings.help());
 }
 
 void openMessages(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
@@ -129,8 +130,6 @@ std::string points(int amount)
     return out;
 }
 
-std::string balance(int amount) { return points(amount)+" primary points available"; }
-
 void bank(const Book& b, const HeroLevel& e, HeroLevelResult& r)
 {
     if (e.phase!=Award || !e.human || e.setup || e.third || e.banked || b.has("third_class")) return;
@@ -141,43 +140,44 @@ void bank(const Book& b, const HeroLevel& e, HeroLevelResult& r)
 void showBalance(const Book& b, const HeroSheet& e, HeroSheetResult& r)
 {
     if (e.view==Level && e.banked && !b.has("third_class"))
-        label(r.primary,balance(e.credit)+"\nShift-click a primary skill to spend points.");
+        label(r.primary,b.text.custom_primary.spendHint(points(e.credit)));
 }
 
 void spend(const Book& b, const HeroCommand& e, HeroCommandResult& r)
 {
     if (e.view!=HeroView || e.control!=Primary || !e.down || e.right || !e.shift ||
         e.held>=0 || e.owner<0 || e.owner!=e.viewer || b.has("third_class")) return;
+    const auto& text=b.text.custom_primary;
     const int limit=std::min(e.credit/point,e.room);
     if (limit<=0) {
         r.action=Notice;
-        label(r.prompt,e.room<=0 ? "This skill has reached its limit." : balance(e.credit)+".");
+        label(r.prompt,e.room<=0 ? text.limitReached() : text.insufficient(points(e.credit)));
         return;
     }
     r.price=point;
     r.amount=limit;
     if (e.phase==Start) {
         r.action=Confirm;
-        label(r.prompt,"Improve this primary skill?\n"+balance(e.credit)+".");
+        label(r.prompt,text.improve(points(e.credit)));
     } else if (e.phase==Accept) {
         r.action=Number;
-        label(r.title,balance(e.credit));
-        label(r.prompt,"How many points should be spent? (1-"+std::to_string(limit)+")");
+        label(r.title,text.balance(points(e.credit)));
+        label(r.prompt,text.chooseAmount(limit));
     } else if (e.phase==Input) {
         r.action=Improve;
         r.amount=std::min(limit,e.amount);
     }
 }
 
-void necromancy(const Book&, const HeroCommand& e, HeroCommandResult& r)
+void necromancy(const Book& b, const HeroCommand& e, HeroCommandResult& r)
 {
     if ((e.view!=HeroView && e.view!=Meeting) || e.control!=SkillIcon || e.part!=0 ||
         e.skill!=skill::necromancy || !e.mastery || e.held>=0 || !e.ctrl || !e.down ||
         e.right || e.owner<0 || e.owner!=e.viewer) return;
     if (e.phase==Start) {
         r.action=Confirm;
-        label(r.prompt,e.disabled ? "Resume raising the dead after battle?" :
-                                    "Stop raising the dead after battle for this hero?");
+        const auto& text=b.text.disable_necromancy;
+        label(r.prompt,e.disabled ? text.resume() : text.stop());
     } else if (e.phase==Accept) r.action=Preference;
     else return;
     r.disable=!e.disabled;
@@ -255,19 +255,20 @@ int picture(const HiddenSkill& e,int id)
     return 3*(id+1)+std::clamp(e.level[id],1,3)-1;
 }
 
-void hidden(const Book&, const HiddenSkill& e, HiddenSkillResult& r)
+void hidden(const Book& b, const HiddenSkill& e, HiddenSkillResult& r)
 {
     // Aliases have already been suppressed by the game. The count here
     // is the number of places on one page, not the total capacity.
+    const auto& text=b.text.hidden_skills;
     Skills ids=learned(e.level,e.order,0);
     const int size=int(ids.size());
     if (e.click==0) {
         if (size<=e.count) {
-            label(r.text,std::string(e.hero)+" has no additional skills.");
+            label(r.text,text.none(e.hero));
             return;
         }
         const int from=e.count+e.step*8;
-        label(r.text,std::string("{")+e.hero+"}\nAdditional skills");
+        label(r.text,text.title(e.hero));
         for (int i=0;i<8 && from+i<size;++i) r.pictures[i]=picture(e,ids[from+i]);
         r.more=from+8<size;
     } else if (e.click==1) {
@@ -277,7 +278,7 @@ void hidden(const Book&, const HiddenSkill& e, HiddenSkillResult& r)
         for (int id:ids) ordered+=e.order[id]>0;
         for (int i=0;i<size;++i) r.order[ids[i]]=i<ordered ? i+1 : 0;
     } else {
-        label(r.text,"There are no additional skills to bring forward.");
+        label(r.text,text.cannotSwap());
         if (e.slot<1 || e.slot>e.count || e.slot>size) return;
         const auto candidate=std::find(ids.begin(),ids.end(),e.step);
         if (candidate==ids.end() || candidate-ids.begin()<e.count) return;
@@ -285,7 +286,7 @@ void hidden(const Book&, const HiddenSkill& e, HiddenSkillResult& r)
         r.other=ids[e.slot-1];
         r.pictures[0]=picture(e,e.step);
         r.pictures[1]=picture(e,r.other);
-        label(r.text,std::string("Exchange ")+e.names[r.other]+" with "+e.names[e.step]+"?");
+        label(r.text,text.exchange(e.names[r.other],e.names[e.step]));
     }
 }
 

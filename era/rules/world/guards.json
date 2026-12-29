@@ -81,6 +81,10 @@
   },
   "guard_champions": {
     "description": "Against heroes of level ten or higher, a wandering Commander may reinforce neutral defenders. Its strength reflects the attacking army. Defeat it to claim a trophy.",
+    "messages": {
+      "arrival": "A wandering Commander has come to the guards' aid!",
+      "trophy": "{hero} wins a trophy from the Commander."
+    },
     "builtin": true,
     "media": "wog",
     "bindings": [
@@ -89,6 +93,9 @@
   },
   "guard_rewards": {
     "description": "Victories over neutral defenders grant extra experience and a chance of treasure, knowledge or skill. Stronger guard settings improve the rewards.",
+    "messages": {
+      "reward": "{hero} uncovers a reward among the defeated guards."
+    },
     "builtin": true,
     "bindings": [
       {"rule": "guards_rates.experience", "at": [{"on": "attribute", "stat": "reward", "allow": {"baseRate": true}}]},

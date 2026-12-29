@@ -20,9 +20,9 @@ void construction(const Book& b, const DragonTown& e, DragonTownResult& r)
         resource::sulfur, resource::crystal, resource::sulfur, resource::mercury
     };
     if (unsigned(e.faction) > Conflux) return;
+    const auto& text = b.text.dragon_towns;
     if (e.towns >= 48 || !e.clear) {
-        label(r.message, e.towns >= 48 ? "This map already has 48 towns." :
-            "There is no room here for a castle with an accessible entrance.");
+        label(r.message, e.towns >= 48 ? text.townLimit() : text.noSpace());
         return;
     }
     r.fort = r.guild = 3;
@@ -32,20 +32,18 @@ void construction(const Book& b, const DragonTown& e, DragonTownResult& r)
         r.price[i] = b.measure("dragon_towns", Metric::Cost, 0, preferred, 0, 0, 1000000, priceOf(i));
         if (e.stock[i] < r.price[i]) r.build = 0;
     }
-    label(r.message, r.build ?
-        "Rebuild this Dragon Utopia as a town with a Castle, Tavern and level 3 Mage Guild?" :
-        "You lack the supplies to rebuild this Dragon Utopia.");
+    label(r.message, r.build ? text.rebuild() : text.noSupplies());
 }
 
 void chooseTowns(const Book& b, const TownTypes& e, TownTypesResult& r)
 {
     r.box.kind = BoxCheck;
     r.box.count = 9;
-    label(r.box.text, "Which factions may have unowned towns on this map?");
-    label(r.deny, "Select at least one faction to continue.");
+    label(r.box.text, b.text.neutral_towns.choose());
+    label(r.deny, b.text.neutral_towns.noSelection());
     for (int i = 0; i < 9; ++i) {
         r.box.marks[i] = e.last < 0 || (e.last & (1 << i));
-        label(r.box.rows[i], i == Conflux && b.has("neutral_town") ? "Neutral Town" : e.names[i]);
+        label(r.box.rows[i], i == Conflux && b.has("neutral_town") ? b.text.neutral_town.name() : e.names[i]);
     }
 }
 
@@ -143,11 +141,11 @@ void neutralTraits(const Book& b, const Creature& e, CreatureResult& r)
     }
 }
 
-void messengers(const Book&, const Description& e, DescriptionResult& r)
+void messengers(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind != 0) return;
-    if (e.id == fireMessenger) label(r.text, "Attacks twice. Protection from Fire.");
-    if (e.id == airMessenger) label(r.text, "Flies. Attacks twice. Protection from Air.");
+    if (e.id == fireMessenger) label(r.text, b.text.neutral_town.fireMessenger());
+    if (e.id == airMessenger) label(r.text, b.text.neutral_town.airMessenger());
 }
 
 void neutralFort(const Book&, const HillFort& e, HillFortResult& r)
@@ -240,18 +238,16 @@ int neutralExperience(const Book& b)
 void neutralHeroes(const Book& b, const Champion& e, ChampionResult& r)
 {
     if (!e.policy.neutral) return;
+    const auto& text = b.text.neutral_town;
     switch (e.hero) {
     case 128: fixed(b, r, werewolf, 2, 1, 2); break;
     case 129: specialty(b, r, skill::estates); break;
     case 130: specialty(b, r, skill::artillery); break;
-    case 131: talent(r, Speed, 2, "Speed", "All troops gain 2 Speed."); break;
+    case 131: talent(r, Speed, 2, text.speed(), text.speedBonus()); break;
     case 132: fixed(b, r, sorceress, 3, 3, 3); break;
     case 133: specialty(b, r, skill::armorer); break;
-    case 134: talent(r, Troops, fireMessenger, "Messengers",
-        "Fire and Air Messengers gain Attack and Defense as this hero gains levels."); break;
-    case 135: talent(r, Skill, skill::learning, "Learning",
-        "Gains " + std::to_string(neutralExperience(b)) +
-        " experience per day and a 5% bonus per hero level to Learning."); break;
+    case 134: talent(r, Troops, fireMessenger, text.messengers(), text.messengerBonus()); break;
+    case 135: talent(r, Skill, skill::learning, text.learning(), text.learningBonus(neutralExperience(b))); break;
     }
 }
 
@@ -393,7 +389,7 @@ void balanceTroops(const Book& b, const Creature& e, CreatureResult& r)
 void doubleShot(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind == 0 && (e.id == lizardWarrior || (e.id == magog && !b.has("enhanced_monsters"))))
-        label(r.text, std::string(r.text) + " Shoots twice.");
+        label(r.text, std::string(r.text) + " " + b.text.rebalanced_factions.doubleShot());
 }
 
 void mature(const Book& b, const Turn& e, TurnResult& r)
@@ -635,10 +631,11 @@ void blessing(const Book& b, const LegacyBonus& e, LegacyBonusResult& r)
 
 void training(const Book& b, ChampionResult& r, int unit, int upgrade, int other = -1)
 {
-    std::string from = b.name(thingUnits, unit);
-    if (other >= 0) from += " and " + b.name(thingUnits, other);
-    const std::string to = b.name(thingUnits, upgrade);
-    talent(r, Train, unit, to, "Can upgrade " + from + " into " + to + ".");
+    const auto& text = b.text.rebalanced_heroes;
+    const auto from = b.name(thingUnits, unit);
+    const auto to = b.name(thingUnits, upgrade);
+    talent(r, Train, unit, to, other < 0 ? text.training(from, to) :
+           text.jointTraining(from, b.name(thingUnits, other), to));
     r.alternate = other < 0 ? unit : other;
     r.upgrade = upgrade;
 }
@@ -667,7 +664,9 @@ void ability(const Book& b, int hero, const FactionPolicy& p, ChampionResult& r)
     case 132: specialty(b,r,skill::intelligence); break;
     case 133: training(b,r,earthElemental,magmaElemental); break;
     case 134: specialty(b,r,skill::offence); break;
-    case 135: talent(r,-1,-1,"Experience","Receives bonus experience each day."); break;
+    case 135:
+        talent(r,-1,-1,b.text.rebalanced_heroes.experience(),b.text.rebalanced_heroes.experienceBonus());
+        break;
     }
 }
 
@@ -679,33 +678,38 @@ void championTraits(const Book& b, const Champion& e, ChampionResult& r)
 void notice(const Book& b, const HeroNote& e, HeroNoteResult& r)
 {
     if (!e.policy.heroes) return;
+    const auto& note = b.text.rebalanced_heroes;
     if (e.hero == 140 && !e.policy.specialty)
-        label(r.biography, "Inteus mastered fire in a troupe of entertainers before following its call to the Conflux.");
+        label(r.biography, note.inteus());
     if (e.hero == 129 && !e.policy.neutral && !e.policy.estates && !e.policy.estatesII)
-        label(r.biography, "Thunar studied the armies of Erathia for many years before joining the Conflux.");
+        label(r.biography, note.thunar());
     const Opening h = opening(e.hero, e.policy);
     ChampionResult c{};
     ability(b, e.hero, e.policy, c);
     std::string text = c.detail;
     if (h.stats[0] >= 0) {
-        text += "\nAttack, Defense, Power and Knowledge";
-        for (int n : h.stats) text += " " + std::to_string(n);
+        const auto& [attack, defense, power, knowledge] = h.stats;
+        text += "\n" + note.stats(attack, defense, knowledge, power);
     }
-    static constexpr const char* ranks[]{"Remove ", "Basic ", "Advanced ", "Expert "};
-    for (const auto& [id,rank] : h.skills) text += "\n" + std::string(ranks[rank]) + b.name(thingSkill, id);
-    if (h.machine >= 0) text += h.machine == 0 ? "\nBallista" : "\nFirst Aid Tent";
-    if (h.remove >= 0) text += "\nRemove " + b.name(thingSpell, h.remove);
-    for (int spell : h.spells) text += "\nLearn " + b.name(thingSpell, spell);
+    for (const auto& [id,rank] : h.skills) {
+        const auto skill = b.name(thingSkill, id);
+        switch (rank) {
+        case 0: text += "\n" + note.removeSkill(skill); break;
+        case 1: text += "\n" + note.basic(skill); break;
+        case 2: text += "\n" + note.advanced(skill); break;
+        case 3: text += "\n" + note.expert(skill); break;
+        }
+    }
+    if (h.machine >= 0) text += "\n" + (h.machine == 0 ? note.ballista() : note.tent());
+    if (h.remove >= 0) text += "\n" + note.forget(b.name(thingSpell, h.remove));
+    for (int spell : h.spells) text += "\n" + note.learn(b.name(thingSpell, spell));
     LegacyBonusResult bonus{};
     daily(b, e.hero, e.policy, bonus);
-    auto describe = [&](int n, const char* what) {
-        if (n) text += "\n+" + std::to_string(n) + " " + what + " per day";
-    };
-    describe(bonus.gold,"gold");
-    describe(bonus.mana,"spell points");
-    describe(bonus.movement,"movement");
-    describe(bonus.experience,"experience");
-    if (!text.empty()) label(r.notice, "Hero defaults\n" + text);
+    if (bonus.gold) text += "\n" + note.gold(bonus.gold);
+    if (bonus.mana) text += "\n" + note.mana(bonus.mana);
+    if (bonus.movement) text += "\n" + note.movement(bonus.movement);
+    if (bonus.experience) text += "\n" + note.dailyExperience(bonus.experience);
+    if (!text.empty()) label(r.notice, note.defaults(text));
 }
 
 void recruitTable(const Book& b, const Recruits& e, RecruitsResult& r)

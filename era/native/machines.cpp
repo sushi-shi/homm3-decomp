@@ -43,21 +43,20 @@ void warfareOffer(const Book&, const HeroLevel& e, HeroLevelResult& r)
             }
 }
 
-void warfareText(const Book&, const WarfareText&, WarfareTextResult& r)
+void warfareText(const Book& b, const WarfareText&, WarfareTextResult& r)
 {
-    label(r.text,"{Warfare}\n\nArtillery, Ballistics and First Aid share one rank and one skill slot. "
-        "Improving or forgetting any of them affects all three. Choose which icon to display.");
+    label(r.text,b.text.warfare.explanation());
 }
 
-void skillName(const Book&, const Description& e, DescriptionResult& r)
+void skillName(const Book& b, const Description& e, DescriptionResult& r)
 {
-    if (e.kind==2 && !e.rank && member(e.id)) label(r.text,"Warfare");
+    if (e.kind==2 && !e.rank && member(e.id)) label(r.text,b.text.warfare.skill());
 }
 
-void repairText(const Book&, const Description& e, DescriptionResult& r)
+void repairText(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind==2 && e.rank && member(e.id))
-        label(r.text,std::string(r.text)+"\nReduces the price and travel time of field repairs after victory.");
+        label(r.text,std::string(r.text)+"\n"+b.text.field_repairs.hint());
 }
 
 // Final settlement takes a new snapshot for every offer. A declined or
@@ -82,8 +81,7 @@ void repairs(const Book& b, const BattleReward& e, BattleRewardResult& r)
     r.payment.change[resource::gold]=-fee;
     if (e.interactive) {
         r.offer=1;
-        label(r.prompt,std::string(e.hero)+" can repair the "+b.name(thingUnit,machine.unit)+
-            " for "+to_string(fee)+" gold and "+to_string(r.time)+" movement points. Proceed?");
+        label(r.prompt,b.text.field_repairs.offer(fee,e.hero,b.name(thingUnit,machine.unit),r.time));
     }
 }
 
@@ -103,21 +101,21 @@ void discard(const Book& b, const HeroCommand& e, HeroCommandResult& r)
     r.use.amount=a.machines;
     r.action=e.phase==Start ? Confirm : ConsumeItem;
     if (e.phase==Start)
-        label(r.prompt,"Discard "+b.name(thingArtifact,a.item)+" (quantity "+to_string(a.machines)+")?");
+        label(r.prompt,b.text.machine_capture.discard(b.name(thingArtifact,a.item),a.machines));
 }
 
-void artilleryText(const Book&, const Description& e, DescriptionResult& r)
+void artilleryText(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind==1 && e.id==item::ballista)
-        label(r.text,"{Ballista}\n\nA hero with Artillery can fire one opening shot. "
-            "It targets the most valuable projected casualties and deals damage multiplied by Artillery rank.");
+        label(r.text,b.text.opening_artillery.hint());
 }
 
 // All seven lines reserve against the same purse. The host has combined
 // compatible residents on a copy, keeping trained groups in their own slots.
-void recruit(const Book&, const BulkOrder& e, BulkOrderResult& r)
+void recruit(const Book& b, const BulkOrder& e, BulkOrderResult& r)
 {
     static constexpr const char* names[]{"wood","mercury","ore","sulfur","crystal","gems","gold"};
+    const auto& text=b.text.buy_all;
     int free=0, spent[7]{};
     std::map<int,int> present;
     for (const auto& t:e.troops) {
@@ -138,19 +136,18 @@ void recruit(const Book&, const BulkOrder& e, BulkOrderResult& r)
         for (int i=0;i<7;++i)
             if (line.cost[i]>0) n=std::min(n,(std::max(0,e.funds[i])-spent[i])/line.cost[i]);
         if (n<=0) {
-            list+="\n"+std::string(line.many)+(space ? " (cannot afford)" : " (no room)");
+            list+="\n"+(space ? text.unaffordable(line.many) : text.unavailable(line.many));
             continue;
         }
         if (!merge) --free;
         present[line.unit]+=n;
         r.purchase[tier]=n;
-        list+="\n"+to_string(n)+" "+(n==1 ? line.one : line.many);
+        list+="\n"+text.recruit(n,n==1 ? line.one : line.many);
         for (int i=0;i<7;++i) spent[i]+=n*line.cost[i];
     }
     const std::string town="{"+std::string(e.town)+"}\n\n";
     if (std::none_of(r.purchase,r.purchase+7,[](int n){ return n>0; })) {
-        label(r.notice,town+(!stock ? "No troops available." :
-            !room ? "No room for new troops." : "Insufficient resources."));
+        label(r.notice,town+(!stock ? text.noTroops() : !room ? text.noRoom() : text.noFunds()));
         return;
     }
     std::string price;
@@ -160,12 +157,12 @@ void recruit(const Book&, const BulkOrder& e, BulkOrderResult& r)
             price+=to_string(spent[i])+" "+names[i];
             if (i!=resource::gold) r.picture=i;
         }
-    label(r.ask,town+"Recruit defenders for "+(price.empty() ? "free" : price)+"?\n"+list);
+    label(r.ask,town+(price.empty() ? text.confirmFree() : text.confirm(price))+"\n"+list);
 }
 
-void recruitHint(const Book&, const TownNote& e, TownNoteResult& r)
+void recruitHint(const Book& b, const TownNote& e, TownNoteResult& r)
 {
-    if (e.kind==3) label(r.message,"Buy all affordable troops");
+    if (e.kind==3) label(r.message,b.text.buy_all.hint());
 }
 
 void supply(const Book&, const Scenario&, ScenarioResult& r) { r.upgradedTent=1; }
@@ -196,12 +193,12 @@ void weapons(const Book&, const Creature& e, CreatureResult& r)
     if (e.id==creature::ammoCart || e.id==creature::firstAidTent) r.hitPoints=150;
 }
 
-void fieldText(const Book&, const Description& e, DescriptionResult& r)
+void fieldText(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind!=0) return;
-    if (e.id==creature::catapult) label(r.text,"Attacks walls in a siege. Can crush a soldier in the field.");
-    if (e.id==creature::firstAidTent) label(r.text,"Heals wounds and revives casualties in surviving groups.");
-    if (e.id==creature::ammoCart) label(r.text,"Supplies ammunition and returns 10 movement points per step on land.");
+    if (e.id==creature::catapult) label(r.text,b.text.field_artillery.catapult());
+    if (e.id==creature::firstAidTent) label(r.text,b.text.field_artillery.tent());
+    if (e.id==creature::ammoCart) label(r.text,b.text.field_artillery.cart());
 }
 
 void reserve(const StockOrder& e, StockOrderResult& r, int slot)
@@ -287,21 +284,22 @@ int ammunition(const Book& b, int rank)
 
 std::string strength(const Book& b, int machine, int level, int hero, int rank)
 {
-    std::string text=to_string(health(b,machine,level,hero,rank))+" HP. ";
+    const auto& hint=b.text.machine_upgrades;
+    std::string text=hint.durability(health(b,machine,level,hero,rank))+" ";
     switch (machine) {
     case Ballista:
-        text+=to_string(efficiency(b,rank,level))+"% damage.";
-        if (rank) text+=" Reduces enemy speed by "+to_string(rank)+".";
+        text+=hint.damage(efficiency(b,rank,level));
+        if (rank) text+=" "+hint.slow(rank);
         break;
     case Cart:
-        text+="Restores "+to_string(level)+" mana each round.";
+        text+=hint.cart(level);
         break;
     case Tent:
-        text+=to_string(efficiency(b,rank,level))+"% healing. Can revive fallen soldiers.";
+        text+=hint.tent(efficiency(b,rank,level));
         break;
     case Catapult:
-        if (!rank) return "Targets walls in a siege. Learn Ballistics for open battles.";
-        text+=to_string(ammunition(b,rank))+" shots in the field. Sets the target on fire.";
+        if (!rank) return hint.siege();
+        text+=hint.catapult(ammunition(b,rank));
         break;
     }
     return text;
@@ -343,35 +341,36 @@ void improve(const Book& b, const StockOrder& e, StockOrderResult& r)
     r.action=OrderActionImprove;
     const int level=offer.level+1;
     r.cost=upgradePrice(offer,level);
+    const auto& text=b.text.machine_upgrades;
     std::string reason;
-    if (!left) reason="The town has used all three upgrades today.";
-    else if (level>e.heroLevel) reason="The machine has reached the hero's level.";
-    else if (gold<r.cost) reason="Insufficient gold.";
+    if (!left) reason=text.dailyLimit();
+    else if (level>e.heroLevel) reason=text.heroLimit();
+    else if (gold<r.cost) reason=text.noGold();
     if (reason.empty()) {
         r.payment.change[resource::gold]=-r.cost;
         r.quantities[e.slot]=1;
     } else if (e.step==OrderStepRepeatOffer) return;
-    const std::string next="Level "+to_string(level)+" "+offer.title;
+    const std::string next=text.nextLevel(level,offer.title);
     label(r.item,next);
     label(r.details,next+"\n\n"+strength(b,e.slot,level,e.heroLevel,offer.skill));
-    label(r.text,"{"+std::string(offer.building)+"}\n\nUpgrade "+e.name+"'s "+offer.title+
-        " to level "+to_string(level)+" for "+to_string(r.cost)+" gold?\n\n"+
-        (reason.empty() ? std::string(r.details)+"\n"+to_string(left)+" upgrades remaining today." : reason));
+    label(r.text,text.upgrade(offer.building,r.cost,e.name,level,offer.title)+"\n\n"+
+        (reason.empty() ? std::string(r.details)+"\n"+text.remaining(left) : reason));
 }
 
 void note(const Book& b, const MachineNote& e, MachineNoteResult& r)
 {
     enum { Hint, Popup, Question, Stack };
     const int level=e.machine==Catapult ? e.skill : e.level;
-    const std::string title=std::string(e.title)+" - level "+to_string(level);
+    const auto& hint=b.text.machine_upgrades;
+    const auto title=hint.title(level,e.title);
     if (e.kind==Hint) {
         label(r.text,title);
     } else if (e.kind==Question) {
-        label(r.text,title+"\n\n"+(e.disabled ? "Deploy " : "Leave behind ")+e.name+"'s "+e.title+" in battle?");
+        label(r.text,title+"\n\n"+(e.disabled ? hint.deploy(e.name,e.title) : hint.leave(e.name,e.title)));
     } else {
         std::string text=e.kind==Popup ? title+"\n\n" : *e.old ? std::string(e.old)+"\n" : "";
         text+=strength(b,e.machine,e.level,e.heroLevel,e.skill);
-        if (e.kind==Stack && e.machine==Cart) text+=" Restores up to "+to_string(e.mana)+" mana.";
+        if (e.kind==Stack && e.machine==Cart) text+=" "+hint.manaLimit(e.mana);
         label(r.text,text);
     }
 }
@@ -383,9 +382,10 @@ void quantities(const Book&, const MachineNumber& e, MachineNumberResult& r)
     r.count=e.amount+std::min(extra,INT_MAX-e.amount);
 }
 
-void counts(const Book&, const MachineCount& e, MachineCountResult& r)
+void counts(const Book& b, const MachineCount& e, MachineCountResult& r)
 {
-    label(r.text,std::string(e.name)+(e.kind ? "'s war machines" : " has "+to_string(e.count)+" "+e.title+"."));
+    const auto& text=b.text.machine_stock;
+    label(r.text,e.kind ? text.title(e.name) : text.inventory(e.count,e.name,e.title));
 }
 
 // One field deployment owns both profiles. An existing formation keeps its
@@ -419,7 +419,7 @@ void critical(const Book& b, const MachineHit& e, MachineHitResult& r)
     const int chance=b.measure("field_artillery",Metric::Chance,base,0,e.level);
     if (chance && b.roll(1,200)*50<=chance) {
         r.slain=1;
-        label(r.note,"Critical hit! The catapult crushes an enemy.");
+        label(r.note,b.text.field_artillery.critical());
     }
 }
 
@@ -428,7 +428,8 @@ void aftermath(const Book& b, const MachineDone& e, MachineDoneResult& r)
     if (e.machine==Catapult) r.fireball=1;
     if (e.machine==Ballista && e.skill>0 && e.speed>1) {
         r.speed=std::max(1,e.speed-e.skill);
-        label(r.note,b.name(e.count==1 ? thingUnit : thingUnits,e.unit)+(e.count==1 ? " slows down!" : " slow down!"));
+        const auto& text=b.text.machine_upgrades;
+        label(r.note,e.count==1 ? text.slowOne(b.name(thingUnit,e.unit)) : text.slowMany(b.name(thingUnits,e.unit)));
     }
 }
 

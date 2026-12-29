@@ -25,7 +25,7 @@ bool enabled(int options, Preference flag)
 }
 
 void imageButton(const ScreenControls& e, ScreenControlsResult& r, const char* name,
-                 const char* image, const char* words, int x, int y, int w, int h, bool menu=false)
+                 const char* image, const string& words, int x, int y, int w, int h, bool menu=false)
 {
     if (r.count>=e.room || x+w>e.width || y+h>e.height) return;
     auto& item=r.items[r.count++];
@@ -148,9 +148,9 @@ void battles(const Book&, const BattlePrepare& e, BattlePrepareResult& r)
         r.route=1;
 }
 
-void keymaster(const Book&, const KeymasterHint& e, KeymasterHintResult& r)
+void keymaster(const Book& b, const KeymasterHint& e, KeymasterHintResult& r)
 {
-    label(r.text,e.visited ? "(Keymaster's Tent visited)" : "(Keymaster's Tent not visited)");
+    label(r.text,e.visited ? b.text.gem_fixes.visitedTent() : b.text.gem_fixes.unvisitedTent());
 }
 
 void restoreGuild(const Book&, const GuildRestoration& e, GuildRestorationResult& r)
@@ -203,7 +203,7 @@ void remember(const Book&, const AdventureEnd& e, AdventureEndResult& r)
         r.task=VisitTaskRemember;
 }
 
-void siteHint(const Book&, const AdventureLook& e, AdventureLookResult& r)
+void siteHint(const Book& b, const AdventureLook& e, AdventureLookResult& r)
 {
     if (!e.seen || (e.phase!=LookPopup && e.phase!=LookHover)) return;
     if (e.object==Market) {
@@ -212,8 +212,8 @@ void siteHint(const Book&, const AdventureLook& e, AdventureLookResult& r)
             int stock=0;
             for (const auto& good:e.items)
                 if (good.label[0]) ++stock;
-            label(r.text,string(e.map ? "\n" : " ")+"Last seen with "+to_string(stock)+
-                (stock==1 ? " artifact." : " artifacts."));
+            const auto& text=b.text.known_sites;
+            label(r.text,string(e.map ? "\n" : " ")+(stock==1 ? text.oneArtifact() : text.stock(stock)));
         }
     } else if (e.popup) {
         if (e.object==Camp && e.quantity>=0) r.show=PreviewCamp;
@@ -222,11 +222,11 @@ void siteHint(const Book&, const AdventureLook& e, AdventureLookResult& r)
     }
 }
 
-void market(const Book&, const Window& e, WindowResult& r)
+void market(const Book& b, const Window& e, WindowResult& r)
 {
     if (e.window!=WindowKindMarket || e.action!=WindowActionOpen) return;
-    change(r,WindowChangeText,36,0,"Black Market");
-    change(r,WindowChangeText,37,0,"Last seen on day "+to_string(e.values[28]));
+    change(r,WindowChangeText,36,0,b.text.known_sites.market());
+    change(r,WindowChangeText,37,0,b.text.known_sites.lastSeen(e.values[28]));
     for (int i=0;i<7;++i) {
         const int widget=5*i+1;
         if (e.values[i]<0) {
@@ -263,8 +263,7 @@ int vortexRate(const Book& b)
 
 string vortexText(const Book& b)
 {
-    return "Once a week the town owner can fill a visiting or garrison hero's mana to "+
-        to_string(vortexRate(b))+"% of its normal maximum.";
+    return b.text.manual_vortex.capacity(vortexRate(b));
 }
 
 void vortexDescription(const Book& b, const Description& e, DescriptionResult& r)
@@ -274,24 +273,24 @@ void vortexDescription(const Book& b, const Description& e, DescriptionResult& r
 
 void vortex(const Book& b, const ManaVortex& e, ManaVortexResult& r)
 {
+    const auto& text=b.text.manual_vortex;
     if (e.popup) {
-        label(r.text,vortexText(b)+(e.available ? "\n\nThe vortex is charged." : "\n\nUsed this week."));
+        label(r.text,vortexText(b)+"\n\n"+(e.available ? text.charged() : text.used()));
         return;
     }
     r.action=1;
     if (!e.activate && e.human) return;
-    if (!e.owned) label(r.text,"Only the town owner may use this vortex.");
-    else if (!e.present) label(r.text,"A hero must be in town to use the vortex.");
-    else if (!e.available) label(r.text,"The vortex has already been used this week.");
+    if (!e.owned) label(r.text,text.ownerOnly());
+    else if (!e.present) label(r.text,text.noHero());
+    else if (!e.available) label(r.text,text.unavailable());
     else {
         const int target=int(std::clamp<int64_t>(int64_t(e.maximum)*vortexRate(b)/100,0,SHRT_MAX));
-        if (e.mana>=target) label(r.text,string(e.name)+" cannot gain more mana here.");
+        if (e.mana>=target) label(r.text,text.full(e.name));
         else {
             r.action=2;
             r.mana=target;
             if (e.activate)
-                label(r.text,"Give "+string(e.name)+" "+to_string(target-e.mana)+
-                    " spell points and use this week's charge?");
+                label(r.text,text.confirm(e.name,target-e.mana));
         }
     }
 }
@@ -304,11 +303,11 @@ void portals(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
     }
 }
 
-void orderButtons(const Book&, const ScreenControls& e, ScreenControlsResult& r)
+void orderButtons(const Book& b, const ScreenControls& e, ScreenControlsResult& r)
 {
     if (e.screen!=CombatView) return;
-    imageButton(e,r,"wait_all","b_allwait.def","Wait with all eligible troops (Alt+W)",735,6,12,12);
-    imageButton(e,r,"defend_all","b_allwait.def","Defend with all eligible troops (Alt+D)",782,6,12,12);
+    imageButton(e,r,"wait_all","b_allwait.def",b.text.group_orders.waitHint(),735,6,12,12);
+    imageButton(e,r,"defend_all","b_allwait.def",b.text.group_orders.defendHint(),782,6,12,12);
 }
 
 void issueOrders(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
@@ -320,7 +319,7 @@ void issueOrders(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
     if (r.order) r.action=RequestOrder;
 }
 
-void groupOrder(const Book&, const GroupOrder& e, GroupOrderResult& r)
+void groupOrder(const Book& b, const GroupOrder& e, GroupOrderResult& r)
 {
     const bool wait=e.command==0;
     // A changed controller ends the queue. An already waiting troop or
@@ -333,16 +332,16 @@ void groupOrder(const Book&, const GroupOrder& e, GroupOrderResult& r)
     }
     r.order=2;
     if (e.begin && (e.versus || enabled(e.options,ConfirmOrders)))
-        label(r.question,wait ? "Wait with all remaining eligible troops?" : "Defend with all remaining eligible troops?");
+        label(r.question,wait ? b.text.group_orders.waitAll() : b.text.group_orders.defendAll());
 }
 
-void trainingButton(const Book&, const ScreenControls& e, ScreenControlsResult& r)
+void trainingButton(const Book& b, const ScreenControls& e, ScreenControlsResult& r)
 {
     if (e.screen==TownView && enabled(e.enhancements,Upgrades))
-        imageButton(e,r,"upgrade_armies","t_upgrall.def","Upgrade all affordable troops in town",304,452,60,30);
+        imageButton(e,r,"upgrade_armies","t_upgrall.def",b.text.town_training.upgradeHint(),304,452,60,30);
 }
 
-string price(const int* costs, const int* funds=nullptr)
+string price(const Book& b, const int* costs, const int* funds=nullptr)
 {
     static const char* names[]={"wood","mercury","ore","sulfur","crystal","gems","gold"};
     string line;
@@ -351,9 +350,9 @@ string price(const int* costs, const int* funds=nullptr)
         if (!line.empty()) line+=", ";
         line+=to_string(costs[i])+" "+names[i];
         if (funds && funds[i]<costs[i])
-            line+=" ("+to_string(int64_t(costs[i])-funds[i])+" short)";
+            line+=" "+b.text.town_training.shortage(int64_t(costs[i])-funds[i]);
     }
-    return line.empty() ? "free" : line;
+    return line.empty() ? b.text.town_training.free() : line;
 }
 
 void training(const Book& b, const ScreenCommand& e, ScreenCommandResult& r)
@@ -392,28 +391,33 @@ void training(const Book& b, const ScreenCommand& e, ScreenCommandResult& r)
         for (int j=0;j<7;++j) total[j]+=offer.price[j];
         r.selected[i]=1;
         any=true;
-        if (all) list+=string(i<7 ? "\nGarrison " : "\nVisitor ")+to_string(i%7+1)+"   "+
-            to_string(offer.count)+" "+b.name(offer.count==1 ? thingUnit : thingUnits,offer.target);
+        if (all) {
+            const auto& text=b.text.town_training;
+            const auto unit=b.name(offer.count==1 ? thingUnit : thingUnits,offer.target);
+            const int slot=i%7+1;
+            list+="\n"+(i<7 ? text.garrison(offer.count,slot,unit) : text.visitor(offer.count,slot,unit));
+        }
     }
     if (any) {
         r.action=RequestUpgrade;
         if (all) {
             r.prompt.kind=PromptQuestion;
-            label(r.prompt.text,"Train the following stacks for "+price(total)+"?\n"+list);
+            label(r.prompt.text,b.text.town_training.confirm(price(b,total),list));
         }
     } else if (all) {
         r.action=RequestNotice;
-        label(r.notice,"No troop upgrade is available within the town's budget.");
+        label(r.notice,b.text.town_training.none());
     }
 }
 
-void trainingHint(const Book&, const ScreenHint& e, ScreenHintResult& r)
+void trainingHint(const Book& b, const ScreenHint& e, ScreenHintResult& r)
 {
     if (e.kind==HintUpgrade && enabled(e.enhancements,Upgrades))
-        label(r.message,to_string(e.offer.count)+" "+e.before+" -> "+e.after+"   "+price(e.offer.price,e.wallet.resources));
+        label(r.message,b.text.town_training.offer(e.after,e.before,e.offer.count,
+            price(b,e.offer.price,e.wallet.resources)));
 }
 
-void shortcuts(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
+void shortcuts(const Book& b, const ScreenCommand& e, ScreenCommandResult& r)
 {
     if (!e.down) return;
     if (e.screen==MapView) {
@@ -432,7 +436,7 @@ void shortcuts(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
             } else if (!e.step) {
                 r.action=RequestPrompt;
                 r.prompt.kind=PromptQuestion;
-                label(r.prompt.text,"Dismiss "+string(e.mapName)+"?");
+                label(r.prompt.text,b.text.quick_commands.dismiss(e.mapName));
             } else if (e.reply==1) {
                 r.action=RequestNavigate;
                 r.move=NavigateDismissHero;
@@ -443,7 +447,7 @@ void shortcuts(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
         else if (e.role==TargetBackpackView || e.role==TargetQuestLog) {
             r.action=RequestNotice;
             r.popup=1;
-            label(r.notice,e.role==TargetQuestLog ? "Open the quest log." : "Open the backpack.");
+            label(r.notice,e.role==TargetQuestLog ? b.text.quick_commands.questLog() : b.text.quick_commands.backpack());
         }
     } else if (e.device==InputRight && e.screen==CombatView) {
         if (e.role==TargetGeneral && enabled(e.enhancements,e.friendly ? Ally : Enemy)) r.action=RequestInspect;
@@ -451,27 +455,20 @@ void shortcuts(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
     }
 }
 
-void estimates(const Book&, const ScreenHint& e, ScreenHintResult& r)
+void estimates(const Book& b, const ScreenHint& e, ScreenHintResult& r)
 {
-    string text;
+    const auto& text=b.text.quick_commands;
     if (e.kind==HintRoute) {
-        text=e.name;
-        if (e.cost<=0) text+=" cannot reach this destination.";
-        else {
-            text+=" needs "+to_string(e.cost)+" movement points. ";
-            if (e.cost>e.available) text+="The journey takes more than one turn.";
-            else text+=to_string(e.available-e.cost)+" remaining.";
-        }
+        if (e.cost<=0) label(r.message,text.unreachable(e.name));
+        else if (e.cost>e.available) label(r.message,text.longJourney(e.cost,e.name));
+        else label(r.message,text.route(e.cost,e.name,e.available-e.cost));
     } else if (e.kind==HintSurrender) {
-        text="You have "+to_string(e.available)+" gold.";
-        if (e.cost>=0) text+="\nSurrender costs "+to_string(e.cost)+" gold.";
+        label(r.message,e.cost>=0 ? text.surrender(e.available,e.cost) : text.funds(e.available));
     } else if (e.kind==HintDate) {
         char time[32];
         std::snprintf(time,sizeof(time),"%02d:%02d:%02d",e.hour,e.minute,e.second);
-        text=string("Local time ")+time;
-        if (e.battery>=0) text+="\nBattery "+to_string(e.battery)+"%";
-    } else return;
-    label(r.message,text);
+        label(r.message,e.battery>=0 ? text.clockAndBattery(e.battery,time) : text.clock(time));
+    }
 }
 
 void curses(const Book& b, const CreatureRanks& e, CreatureRanksResult& r)
@@ -597,21 +594,18 @@ void optionsWindow(const Book& b, const Window& e, WindowResult& r)
     }
 }
 
-void guildLabels(const GuildQuote& e, GuildLabels& r)
+void guildLabels(const Book& b, const GuildQuote& e, GuildLabels& r)
 {
     r.enabled=enabled(e.options,Research);
     r.maximum=guildLimit(e.faction);
-    const string instructions="{Mage Guild research}\n\nClick a scroll to look for alternatives of the same level. "
-        "Each town may pay for one draw per day. Closing a paid draw leaves the first spell pending. "
-        "Research one scroll at a time. "
-        "An unfinished spell cannot be learned. You can finish it for free or pay to draw again on a later day. "
-        "The chosen spell then becomes permanent.";
-    label(r.greeting,instructions+"\n\nRight-click a scroll for details.");
-    label(r.help,instructions+"\n\nView this guild's remaining spells?");
-    label(r.head,"Remaining spells");
-    label(r.leave,"Leave the Mage Guild");
+    const auto& text=b.text.spell_research;
+    const auto instructions=text.instructions()+"\n\n";
+    label(r.greeting,instructions+text.details());
+    label(r.help,instructions+text.viewRemaining());
+    label(r.head,text.remaining());
+    label(r.leave,text.leave());
     for (int level=1;level<=5;++level)
-        label(r.levels[level-1].title,"Level "+to_string(level));
+        label(r.levels[level-1].title,text.level(level));
 }
 
 struct ResearchDraw {
@@ -637,10 +631,10 @@ ResearchDraw researchDraw(const Book& b, const GuildShelf& e)
 
 void quoteShelf(const Book& b, const GuildShelf& e, GuildTerms& r)
 {
-    const string name=e.name;
+    const auto& text=b.text.spell_research;
     if (e.permanent) {
-        label(r.hint,name+" is permanent.");
-        label(r.popup,"{"+name+"} cannot be replaced.\n");
+        label(r.hint,text.permanent(e.name));
+        label(r.popup,text.cannotReplace(e.name));
         return;
     }
     const bool open=e.active==e.slot;
@@ -648,28 +642,27 @@ void quoteShelf(const Book& b, const GuildShelf& e, GuildTerms& r)
     const auto draw=researchDraw(b,e);
     std::copy(draw.cost.begin(),draw.cost.end(),r.price);
     r.offers=draw.offers;
-    const char* status=!e.turn || !e.owned ? "Only the town owner can research here." :
-        e.active>=0 && !open ? "Finish the other spell first." :
-        !e.deck.count ? "No other spell remains at this level." :
-        e.spent ? "This town already paid for research today." :
-        !r.offers ? "Insufficient resources." : "Ready for research.";
-    label(r.hint,name+" - "+(open ? "Under research. Finish for free." : status));
-    label(r.popup,open ? "Under research. Finish to make this spell available.\n\n" :
-        "{"+name+"} may be replaced.\n");
-    label(r.title,open ? "Heroes cannot learn this spell yet." : "Heroes can learn this spell.");
-    label(r.about,open ? "Finish for free or pay to draw again." : "Pay to draw a replacement. Closing a draw keeps the first spell pending.");
+    const auto status=!e.turn || !e.owned ? text.ownerOnly() :
+        e.active>=0 && !open ? text.finishOther() :
+        !e.deck.count ? text.noneLeft() :
+        e.spent ? text.alreadyPaid() :
+        !r.offers ? text.insufficient() : text.ready();
+    label(r.hint,text.hint(e.name,open ? text.pending() : status));
+    label(r.popup,open ? text.pendingHelp() : text.replaceable(e.name));
+    label(r.title,open ? text.unavailable() : text.available());
+    label(r.about,open ? text.continueHelp() : text.beginHelp());
     label(r.notice,status);
-    label(r.pay,open ? "Pay to continue" : "Pay to begin");
-    label(r.finish,"Finish research for free");
-    label(r.cancel,"Cancel");
-    label(r.head,r.offers==2 ? "Choose one spell" : "One spell available");
-    label(r.accept,"Keep permanently and teach this spell");
-    label(r.decline,"Keep under research");
+    label(r.pay,open ? text.payToContinue() : text.payToBegin());
+    label(r.finish,text.finish());
+    label(r.cancel,text.cancel());
+    label(r.head,r.offers==2 ? text.chooseSpell() : text.onlySpell());
+    label(r.accept,text.accept());
+    label(r.decline,text.decline());
 }
 
 void guildQuote(const Book& b, const GuildQuote& e, GuildQuoteResult& r)
 {
-    if (e.view==GuildViewHall) guildLabels(e,r.labels);
+    if (e.view==GuildViewHall) guildLabels(b,e,r.labels);
     else if (e.view==GuildViewShelf) quoteShelf(b,e.shelf,r.terms);
     else if (e.view==GuildViewBook && !e.hasBook && e.hero>=0) {
         // Birth of a Barbarian assigns Yog to Solmyr's hero slot.
@@ -679,8 +672,8 @@ void guildQuote(const Book& b, const GuildQuote& e, GuildQuoteResult& r)
         }
         r.bookPrice=e.cost;
         r.sale=e.gold<e.cost ? 2 : 3;
-        label(r.message,(e.gold<e.cost ? "A spellbook costs " : "Buy a spellbook for ")+
-              to_string(e.cost)+(e.gold<e.cost ? " gold. You have too little gold." : " gold?"));
+        const auto& text=b.text.spell_research;
+        label(r.message,e.gold<e.cost ? text.cannotBuyBook(e.cost) : text.buyBook(e.cost));
     }
 }
 
@@ -753,10 +746,10 @@ void guildCommand(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
     else if (e.device==InputLeft) r.action=RequestResearch;
 }
 
-void menuButton(const Book&, const ScreenControls& e, ScreenControlsResult& r)
+void menuButton(const Book& b, const ScreenControls& e, ScreenControlsResult& r)
 {
     if (e.screen==TownView)
-        imageButton(e,r,"town_services","t_option.def","Open town services (~)",163,387,64,22,true);
+        imageButton(e,r,"town_services","t_option.def",b.text.town_services.openHint(),163,387,64,22,true);
 }
 
 void menuCommand(const Book&, const ScreenCommand& e, ScreenCommandResult& r)

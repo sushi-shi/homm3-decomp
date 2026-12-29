@@ -5,7 +5,6 @@
 namespace Era::Native {
 namespace {
 using std::string;
-using std::to_string;
 using resource::gold;
 using resource::gems;
 using resource::mithril;
@@ -101,33 +100,35 @@ int credit(const Visit& e, int currency, int amount)
 
 string troopName(const Book& game, int unit, int count)
 {
-    return to_string(count) + " " + game.name(count == 1 ? thingUnit : thingUnits, unit);
+    return game.name(count == 1 ? thingUnit : thingUnits, unit);
 }
 
-void shrineName(const Book&, const Landmark& e, LandmarkResult& r)
+void shrineName(const Book& game, const Landmark& e, LandmarkResult& r)
 {
-    if (e.id == Shrine) label(r.name, "Forgotten Shrine");
+    if (e.id == Shrine) label(r.name, game.text.forgotten_shrine.name());
 }
 
 void shrineHint(const Book& game, const AdventureQuery& e, AdventureQueryResult& r)
 {
+    const auto& words = game.text.forgotten_shrine;
     const auto& site = e.landmark;
     if (site.site != Shrine) return;
     const int spell = site.personal[0];
-    hint(e, r, spell ? "Awaiting battle with " + game.name(thingSpell, spell) :
-         "Offer your remaining movement for a blessing in the next battle.", spell ? 0 : 600);
+    hint(e, r, spell ? words.awaiting(game.name(thingSpell, spell)) :
+         words.hint(), spell ? 0 : 600);
 }
 
 void pray(const Book& game, const Visit& e, VisitResult& r)
 {
+    const auto& words = game.text.forgotten_shrine;
     if (!claim(e, r, Shrine)) return;
     if (e.personal[0]) {
-        label(r.prompt, "You already carry " + game.name(thingSpell, e.personal[0]) + " into your next battle.");
+        label(r.prompt, words.alreadyBlessed(game.name(thingSpell, e.personal[0])));
         return;
     }
     const int minimum = game.measure("forgotten_shrine",Metric::Cost,0,0,0,1);
     if (e.movement < minimum) {
-        label(r.prompt, "You need at least " + to_string(minimum) + " movement to pray.");
+        label(r.prompt, words.needMovement(minimum));
         return;
     }
     static constexpr int blessings[]{27,28,29,30,31,32,33,34,36,41,43,44,46,48,49,51,53,55,56,58};
@@ -135,12 +136,12 @@ void pray(const Book& game, const Visit& e, VisitResult& r)
     for (int id : blessings)
         if (e.allowed[id]) available[count++] = id;
     if (!count) {
-        label(r.prompt, "The shrine is silent.");
+        label(r.prompt, words.silent());
         return;
     }
     if (e.human && !e.phase) {
         r.memo[0] = e.movement;
-        ask(r, 1, "Spend all " + to_string(e.movement) + " remaining movement to bless your army for its next battle?");
+        ask(r, 1, words.confirm(e.movement));
         return;
     }
     if (e.human && e.choice != 1) {
@@ -155,22 +156,22 @@ void pray(const Book& game, const Visit& e, VisitResult& r)
     r.personal[0] = spell;
     r.movement = 0;
     r.pictures[0] = {Spell, spell};
-    label(r.prompt, "Your army will receive " + game.name(thingSpell, spell) + " in its next battle.");
+    label(r.prompt, words.blessed(game.name(thingSpell, spell)));
 }
 
 void recall(const Book& game, const PrayerRecall& e, PrayerRecallResult& r)
 {
-    if (e.spell) label(r.message, "Blessing for the next battle\n" + game.name(thingSpell, e.spell));
+    if (e.spell) label(r.message, game.text.forgotten_shrine.recall(game.name(thingSpell, e.spell)));
 }
 
-void blessingNotice(const Book&, const BattlePrepare& e, BattlePrepareResult& r)
+void blessingNotice(const Book& game, const BattlePrepare& e, BattlePrepareResult& r)
 {
     if (e.stage != Blessings || (!e.leftHuman && !e.rightHuman)) return;
     string notice;
     for (const auto& leader : e.leaders) {
         if (leader.id < 0 || !leader.prayer) continue;
         if (!notice.empty()) notice += "\n";
-        notice += string(leader.hero) + " invokes " + leader.spellName + ".";
+        notice += game.text.forgotten_shrine.invoke(leader.hero, leader.spellName);
     }
     label(r.notice, notice);
 }
@@ -198,36 +199,37 @@ constexpr Brew flasks[] = {
     {Venus, "Venus", "Luck and Morale 3", {{Luck,3},{Morale,3},{}}}
 };
 
-void fountainName(const Book&, const Landmark& e, LandmarkResult& r)
+void fountainName(const Book& game, const Landmark& e, LandmarkResult& r)
 {
+    const auto& words = game.text.potion_fountains;
     for (const auto& brew : flasks)
         if (brew.site == e.id)
-            label(r.name, e.id == Hydromel ? "Fountain of Fortune" : string("Fountain of ") + brew.name);
+            label(r.name, e.id == Hydromel ? words.fortune() : words.name(brew.name));
 }
 
-void fountainHint(const Book&, const AdventureQuery& e, AdventureQueryResult& r)
+void fountainHint(const Book& game, const AdventureQuery& e, AdventureQueryResult& r)
 {
     for (const auto& brew : flasks)
         if (e.landmark.site == brew.site) {
             const int left = e.landmark.personal[0];
-            hint(e, r, string(brew.name) + ". " + to_string(left) + " of 3 doses left.", left < 3 ? 900 : 0);
+            hint(e, r, game.text.potion_fountains.doses(brew.name, left), left < 3 ? 900 : 0);
         }
 }
 
-void bottle(const Book&, const Visit& e, VisitResult& r)
+void bottle(const Book& game, const Visit& e, VisitResult& r)
 {
     for (const auto& brew : flasks) {
         if (!claim(e, r, brew.site)) continue;
         r.personal[0] = 3;
         for (int i = 0; i < 3; ++i)
             if (brew.icons[i].kind) r.pictures[i] = brew.icons[i];
-        label(r.prompt, string(e.heroName) + " fills a flask with three doses of " + brew.name +
-            ".\n\nEach dose grants " + brew.effect + " for one battle.");
+        label(r.prompt, game.text.potion_fountains.bottled(brew.name, brew.effect, e.heroName));
     }
 }
 
-void drink(const Book&, const BattlePrepare& e, BattlePrepareResult& r)
+void drink(const Book& game, const BattlePrepare& e, BattlePrepareResult& r)
 {
+    const auto& words = game.text.potion_fountains;
     if (e.stage != Blessings || unsigned(e.step) >= 6) return;
     const auto& brew = flasks[e.step / 2];
     const int side = e.step % 2;
@@ -251,10 +253,9 @@ void drink(const Book&, const BattlePrepare& e, BattlePrepareResult& r)
     }
     if (!leader.human) return;
     std::copy(std::begin(brew.icons), std::end(brew.icons), r.pictures);
-    string prompt = string(leader.hero) + ", drink " + brew.name + " for " + brew.effect +
-        " in this battle?\n\nDoses remaining   " + to_string(remaining);
+    string prompt = words.drink(brew.name, brew.effect, leader.hero, remaining);
     if (brew.site != Venus)
-        prompt += "\nMixing Hydromel and Berserker may cost one point of Power until dawn.";
+        prompt += "\n" + words.mixingRisk();
     label(r.prompt, prompt);
 }
 
@@ -267,7 +268,7 @@ void mixture(const Book& game, const BattleResult& e, BattleResultResult& r)
     if (game.roll(0, 10000 / divisor - 1) < (10000 - chance) / divisor) return;
     r.powerLost = 1;
     if (e.human)
-        label(r.notice, string(e.hero) + " loses one point of Power until dawn after mixing the two brews.");
+        label(r.notice, game.text.potion_fountains.powerLost(e.hero));
 }
 
 // A wager spends the time, the spell and the luck bonus once. A disputed
@@ -321,21 +322,22 @@ int spellCost(const Visit& e)
 
 void prize(const Book& game, const Visit& e, VisitResult& r)
 {
+    const auto& words = game.text.tavern_gambling;
     int amount = r.memo[2], relic = r.memo[3];
-    string gear;
     if (canBuy(e, relic)) {
         if (hasRoom(e)) {
             r.artifact = relic;
             r.stow = 1;
-            gear = " and " + game.name(thingArtifact, relic);
         } else amount += std::min(5000, std::max(0, e.worth[relic] / 4));
     }
     r.payment.change[gold] = credit(e, gold, amount);
-    next(r, Return, "You collect " + to_string(r.payment.change[gold]) + " gold" + gear + ".");
+    next(r, Return, r.stow ? words.collectArtifact(game.name(thingArtifact, relic), r.payment.change[gold])
+                           : words.collect(r.payment.change[gold]));
 }
 
 void play(const Book& game, const Visit& e, VisitResult& r)
 {
+    const auto& words = game.text.tavern_gambling;
     const int players = e.memo[0];
     const int stake = wager(game, players, e.choice == 1 ? 2 : 1);
     const int movement = travel(game);
@@ -356,9 +358,9 @@ void play(const Book& game, const Visit& e, VisitResult& r)
     if (change < 0) {
         const int loss = -change * stake / 2;
         r.payment.change[gold] = -loss;
-        next(r, Return, "You lose " + to_string(loss) + " gold.");
+        next(r, Return, words.lose(loss));
     } else if (!change) {
-        next(r, Return, "A draw. Everyone takes back their stake.");
+        next(r, Return, words.draw());
     } else {
         r.memo[2] = change == 2 ? game.measure("tavern_gambling",Metric::Reward,stake,0,0,0,INT_MAX - 5000) : stake;
         r.memo[3] = -1;
@@ -379,6 +381,7 @@ void play(const Book& game, const Visit& e, VisitResult& r)
 
 void visit(const Book& game, const Visit& e, VisitResult& r)
 {
+    const auto& words = game.text.tavern_gambling;
     if (!claim(e, r, Tavern)) return;
     if (!e.human || e.phase == Return) {
         r.reply = VisitReplyEnterTavern;
@@ -390,13 +393,12 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
         const int low = wager(game, players, 1);
         const int movement = travel(game);
         if (suspicion(e) >= 10) {
-            next(r, Return, "The regulars refuse to play you. Stay away from cards for four days.");
+            next(r, Return, words.refused());
         } else if (e.movement < movement || e.wallet.resources[gold] < low) {
             r.reply = VisitReplyEnterTavern;
         } else {
             r.memo[0] = players;
-            ask(r, Table, "Join " + to_string(players) + " tavern regulars at cards for " + to_string(movement) + " movement?\n"
-                "Minimum wager   " + to_string(low) + " gold\nSuspicion   " + to_string(suspicion(e)) + "/10");
+            ask(r, Table, words.join(movement, players, suspicion(e), low));
         }
         return;
     }
@@ -406,7 +408,7 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
             return;
         }
         if (const int mana = spellCost(e)) {
-            ask(r, CastFortune, "Cast Fortune for " + to_string(mana) + " spell points if you place a bet?");
+            ask(r, CastFortune, words.fortune(mana));
             r.pictures[0] = {Spell, fortune};
             return;
         }
@@ -415,22 +417,22 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
         r.memo[1] = e.phase == CastFortune && e.choice ? spellCost(e) : 0;
         r.action = VisitOffer;
         r.phase = Stake;
-        label(r.prompt, "Choose a wager. Luck modifies your roll by " + to_string(luckBonus(game)) +
-              " per point. A suspicious win can start a brawl.");
-        label(r.choices[0], to_string(wager(game, players, 1)) + " gold");
+        label(r.prompt, words.chooseWager(luckBonus(game)));
+        label(r.choices[0], words.wager(wager(game, players, 1)));
         const int high = wager(game, players, 2);
-        if (e.wallet.resources[gold] >= high) label(r.choices[1], to_string(high) + " gold");
+        if (e.wallet.resources[gold] >= high) label(r.choices[1], words.wager(high));
         return;
     }
     case Stake:
         play(game, e, r);
         return;
-    case Dispute:
-        ask(r, Decision, "Accused of cheating! Fight " + troopName(game, e.memo[1], players) +
-            " for " + to_string(e.memo[2]) + " gold" +
-            (e.memo[3] >= 0 ? " and " + game.name(thingArtifact, e.memo[3]) : "") +
-            "? Declining forfeits the prize.");
+    case Dispute: {
+        const auto opponents = troopName(game, e.memo[1], players);
+        ask(r, Decision, e.memo[3] >= 0
+            ? words.accusedArtifact(game.name(thingArtifact, e.memo[3]), players, e.memo[2], opponents)
+            : words.accused(players, e.memo[2], opponents));
         return;
+    }
     case Decision:
         if (e.choice) fight(r, Brawl, e.memo[1], players);
         else r.reply = VisitReplyEnterTavern;
@@ -443,9 +445,9 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
 }
 
 namespace death {
-void name(const Book&, const Landmark& e, LandmarkResult& r)
+void name(const Book& game, const Landmark& e, LandmarkResult& r)
 {
-    if (e.id == Chamber) label(r.name, "Death Chamber");
+    if (e.id == Chamber) label(r.name, game.text.death_chamber.name());
 }
 
 void found(const Book& game, const SiteStart& e, SiteStartResult& r)
@@ -473,27 +475,28 @@ void day(const Book&, const Turn& e, TurnResult& r)
     }
 }
 
-void query(const Book&, const AdventureQuery& e, AdventureQueryResult& r)
+void query(const Book& game, const AdventureQuery& e, AdventureQueryResult& r)
 {
+    const auto& words = game.text.death_chamber;
     const auto& site = e.landmark;
     if (site.site != Chamber) return;
-    hint(e, r, !site.seen ? "The Undead King waits here." : site.state[1] ?
-        "The court returns in " + to_string(site.state[2]) + " days." : "The court has gathered.");
+    hint(e, r, !site.seen ? words.guarded() : site.state[1] ?
+        words.recovery(site.state[2]) : words.gathered());
 }
 
 void visit(const Book& game, const Visit& e, VisitResult& r)
 {
+    const auto& words = game.text.death_chamber;
     if (!claim(e, r, Chamber)) return;
     if (!e.human || e.state[1]) {
         r.reply = VisitReplyRefuse;
-        if (e.state[1]) label(r.prompt, "This chamber is empty. The Undead King returns in " + to_string(e.state[2]) + " days.");
+        if (e.state[1]) label(r.prompt, words.emptyChamber(e.state[2]));
         return;
     }
     const int strength = std::max(1, e.state[0]) + e.state[2];
     if (e.phase == 0) {
         r.memo[0] = strength;
-        ask(r, 1, "Challenge the Undead King and his court?\n\nStrength   " + to_string(strength) +
-            "\nDefeat the king to stop his curses and reinforcements.");
+        ask(r, 1, words.challenge(strength));
         r.pictures[0] = {Unit, creature::powerLich};
         return;
     }
@@ -517,7 +520,7 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
     r.pictures[0] = {gold, r.payment.change[gold]};
     r.pictures[1] = {Unit, r.joining * 65536 + r.joiner};
     if (e.mithril) r.pictures[2] = {mithril, r.payment.change[mithril]};
-    label(r.prompt, "The Undead King's treasury is yours. The spirits of his fallen guard offer to join you.");
+    label(r.prompt, words.victory());
 }
 
 void deploy(const Book& game, const BattleDeploy& e, BattleDeployResult& r)
@@ -581,7 +584,7 @@ void battle(const Book& game, const BattleAction& e, BattleActionResult& r)
     const auto& acted = court.members[actor];
     if (acted.generation != e.actor.generation || unsigned(acted.hex) >= 187) return;
     int n = 0;
-    label(plan.title, "Undead King");
+    label(plan.title, game.text.death_chamber.king());
     if (actor == King) {
         for (int i = 0; i < std::min(3, d); ++i) {
             const int power = std::min(200, d + std::max(0, d - 3) + i % 2);
@@ -613,10 +616,10 @@ constexpr const char* abilities[] = {
 };
 constexpr int price[]{15,15,10,10,5,25,30,20,10,10,10};
 
-void name(const Book&, const Landmark& e, LandmarkResult& r)
+void name(const Book& game, const Landmark& e, LandmarkResult& r)
 {
     if (e.id != Tower) return;
-    label(r.name, "Emerald Tower");
+    label(r.name, game.text.emerald_tower.name());
     r.monthly = 1;
 }
 
@@ -625,16 +628,18 @@ bool used(int day, int last)
     return last > 0 && (last - 1) / 28 == (day - 1) / 28;
 }
 
-void query(const Book&, const AdventureQuery& e, AdventureQueryResult& r)
+void query(const Book& game, const AdventureQuery& e, AdventureQueryResult& r)
 {
+    const auto& words = game.text.emerald_tower;
     const auto& tower = e.landmark;
     if (tower.site != Tower) return;
-    if (used(tower.day, tower.state[0])) hint(e, r, "The wizard returns next month.");
-    else hint(e, r, "Sacrifice troops and resources to improve their entire species.", 1400);
+    if (used(tower.day, tower.state[0])) hint(e, r, words.unavailable());
+    else hint(e, r, words.hint(), 1400);
 }
 
-void title(const Book&, const SpeciesTitle& e, SpeciesTitleResult& r)
+void title(const Book& game, const SpeciesTitle& e, SpeciesTitleResult& r)
 {
+    const auto& words = game.text.emerald_tower;
     static constexpr const char* titles[][4] = {
         {"Fierce","Mighty","Savage","Ruthless"}, {"Armored","Iron","Steel","Unyielding"},
         {"Vicious","Lethal","Brutal","Merciless"}, {"Stalwart","Tough","Hardy","Enduring"},
@@ -652,8 +657,9 @@ void title(const Book&, const SpeciesTitle& e, SpeciesTitleResult& r)
     string detail;
     for (int id : e.gained) {
         if (id < 1 || id > 11) break;
-        if (detail.empty()) detail = string(e.described ? "\n\n" : "") + "{Emerald Tower}\n";
-        detail += string(id == 6 && e.shooter ? "Shoots twice" : abilities[id - 1]) + ". ";
+        if (detail.empty()) detail = string(e.described ? "\n\n" : "") + "{" + words.name() + "}\n";
+        detail += id == 6 && e.shooter ? words.shootTwice() : abilities[id - 1];
+        detail += ". ";
     }
     label(r.details, detail);
 }
@@ -712,30 +718,31 @@ void measure(const Species& s, SpeciesImprovement& gain)
     }
 }
 
-string offer(const Visit& e, const Species& s, int option, int id)
+string offer(const Book& game, const Visit& e, const Species& s, int option, int id)
 {
+    const auto& words = game.text.emerald_tower;
     SpeciesImprovement gain{};
     measure(s, gain);
     switch (option) {
-    case Might: return "+5 Attack";
-    case Armor: return "+5 Defense";
-    case Damage: return "+" + to_string(gain.steps[0]) + " Damage";
-    case Life: return "+" + to_string(gain.steps[1]) + " Hit points";
-    case Speed: return "+" + to_string(gain.steps[2]) + " Speed";
-    case Growth: if (s.unit != creature::ghost) return "+" + to_string(gain.steps[3]) + " Growth";
+    case Might: return words.attack();
+    case Armor: return words.defense();
+    case Damage: return words.damage(gain.steps[0]);
+    case Life: return words.health(gain.steps[1]);
+    case Speed: return words.speed(gain.steps[2]);
+    case Growth: if (s.unit != creature::ghost) return words.growth(gain.steps[3]);
         break;
     case Shots:
         if (s.shots < 24 && (s.archer || (s.shots > 0 && s.unit != creature::centaur &&
                                                           s.unit != creature::centaurCaptain)))
-            return "Increase ammunition to 24";
+            return words.ammunition();
         break;
-    case Charges: if (e.mithril && gain.steps[4]) return "+1 spell charge";
+    case Charges: if (e.mithril && gain.steps[4]) return words.charge();
         break;
     case Ability:
         if (!e.mithril) break;
         if (id) return canLearn(s, id) ? abilities[id - 1] : "";
         for (int i = 1; i <= 11; ++i)
-            if (canLearn(s, i)) return "Teach an ability";
+            if (canLearn(s, i)) return words.teach();
     }
     return {};
 }
@@ -743,7 +750,7 @@ string offer(const Visit& e, const Species& s, int option, int id)
 void buy(const Book& game, const Visit& e, VisitResult& r, int slot, int option, int id)
 {
     const auto& s = e.species[slot];
-    const string benefit = offer(e, s, option, id);
+    const string benefit = offer(game, e, s, option, id);
     if (benefit.empty() || (option == Ability && !id)) return;
     auto& gain = r.improve;
     measure(s, gain);
@@ -770,16 +777,17 @@ void buy(const Book& game, const Visit& e, VisitResult& r, int slot, int option,
     gain.sacrifice = take(game, s);
     r.closed = r.refreshFunds = 1;
     r.state[0] = e.day;
-    label(r.prompt, "{Emerald Tower}\n\n" + benefit + " for all " + s.many + ", including enemy armies." +
-          "\nSacrifice " + to_string(gain.sacrifice) + " " + (gain.sacrifice == 1 ? s.one : s.many) + ".");
+    label(r.prompt, game.text.emerald_tower.sacrifice(benefit, gain.sacrifice, s.many,
+                                                      gain.sacrifice == 1 ? s.one : s.many));
 }
 
 void visit(const Book& game, const Visit& e, VisitResult& r)
 {
+    const auto& words = game.text.emerald_tower;
     if (!claim(e, r, Tower)) return;
     if (used(e.day, e.state[0])) {
         r.reply = VisitReplyRefuse;
-        label(r.prompt, "The wizard returns next month.");
+        label(r.prompt, words.unavailable());
         return;
     }
     if (e.phase == Arrive) {
@@ -789,7 +797,7 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
             const auto& s = e.species[i];
             const auto count = supply(game, e, i);
             if (!count) continue;
-            if (e.human) row(r, n++, string(s.many) + "   " + to_string(take(game, s)) + " sacrificed", s.unit, i);
+            if (e.human) row(r, n++, words.cost(take(game, s), s.many), s.unit, i);
             else if (count * s.value > value) {
                 best = i;
                 value = count * s.value;
@@ -798,8 +806,8 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
         if (!e.human) {
             if (best >= 0) buy(game, e, r, best, (e.hero + e.day) % 5, 0);
             else r.reply = VisitReplyRefuse;
-        } else if (n) menu(r, Kind, "Which species should the wizard improve for everyone?");
-        else label(r.prompt, "Bring enough troops for the sacrifice and keep at least one survivor. Banner stacks and the creature of the week are exempt.");
+        } else if (n) menu(r, Kind, words.chooseSpecies());
+        else label(r.prompt, words.noTroops());
         return;
     }
     const int slot = e.phase == Kind ? e.selection.slot : e.memo[0];
@@ -811,10 +819,10 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
         r.memo[0] = slot;
         r.memo[1] = chosen;
         r.memo[2] = s.times;
-        menu(r, Study, string("Choose an improvement for ") + s.many + ".");
+        menu(r, Study, words.chooseImprovement(s.many));
         int n = 0;
         for (int i = Might; i <= Ability; ++i) {
-            const auto text = offer(e, s, i, 0);
+            const auto text = offer(game, e, s, i, 0);
             if (!text.empty()) row(r, n++, text, i, slot);
         }
     } else if (e.selection.slot == slot && e.memo[1] == s.unit && e.memo[2] == s.times) {
@@ -822,8 +830,8 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
             int n = 0;
             for (int i = 1; i <= 11; ++i)
                 if (canLearn(s, i))
-                    row(r, n++, string(abilities[i - 1]) + "   " + to_string(price[i - 1]) + " Mithril", i, slot);
-            if (n) menu(r, Power, "Which ability should the wizard teach?");
+                    row(r, n++, words.price(abilities[i - 1], price[i - 1]), i, slot);
+            if (n) menu(r, Power, words.chooseAbility());
         } else if (e.phase == Study || e.phase == Power) {
             buy(game, e, r, slot, e.phase == Study ? chosen : Ability, e.phase == Power ? chosen : 0);
         }
@@ -858,18 +866,18 @@ constexpr Recipe recipes[] = {
     {{37,45},153,5000,5}, {{46,47,48,49,50,51},108,2500,0}, {{79,80,81,82},93,10000,10}
 };
 
-void name(const Book&, const Landmark& e, LandmarkResult& r)
+void name(const Book& game, const Landmark& e, LandmarkResult& r)
 {
+    const auto& words = game.text.artificer;
     if (e.id != Workshop) return;
-    label(r.name, "Artificer");
-    label(r.hint, "A workshop for trading and creating artifacts.");
+    label(r.name, words.name());
+    label(r.hint, words.hint());
 }
 
 void query(const Book& game, const AdventureQuery& e, AdventureQueryResult& r)
 {
     if (e.landmark.site == Workshop)
-        hint(e, r, "Two jobs a day. The second costs double. Each takes up to " +
-             to_string(game.measure("artificer",Metric::Duration,0)) + " movement.", 1200);
+        hint(e, r, game.text.artificer.time(game.measure("artificer", Metric::Duration, 0)), 1200);
 }
 
 int packed(const Visit& e, int id)
@@ -942,17 +950,16 @@ std::vector<Job> jobs(const Book& game, const Visit& e, int service)
 
 string description(const Book& game, const Job& job)
 {
-    string text;
-    if (job.from >= 7) text = game.name(thingArtifact, job.from) + " to ";
-    text += game.name(thingArtifact, job.to);
-    return text;
+    const string result = game.name(thingArtifact, job.to);
+    return job.from >= 7 ? game.text.artificer.exchange(game.name(thingArtifact, job.from), result) : result;
 }
 
 void order(const Book& game, const Visit& e, VisitResult& r, const Job& job)
 {
-    string text = "{Artificer}\n\n" + description(game, job);
+    const auto& words = game.text.artificer;
+    string text = words.order(description(game, job));
     if (job.recipe) {
-        text += "\n\nGive up";
+        text += "\n\n" + words.ingredients();
         for (int part : job.recipe->pieces) {
             if (!part) break;
             text += "\n" + game.name(thingArtifact, part);
@@ -980,22 +987,23 @@ void order(const Book& game, const Visit& e, VisitResult& r, const Job& job)
         if (id >= 7 && id < 171 && id != item::artifactLock && id != item::highlightedSlot &&
             (displace < 0 || e.worth[id] < e.worth[e.worn[displace]])) displace = slot;
     }
-    if (displace >= 0) text += "\nStow " + game.name(thingArtifact, e.worn[displace]) + ".";
+    if (displace >= 0) text += "\n" + words.stow(game.name(thingArtifact, e.worn[displace]));
     r.doff = displace;
     r.artifact = job.to;
     r.payment.change[gold] = -job.cost;
     r.payment.change[mithril] = -job.bars;
     r.movement = std::max(0, e.movement - game.measure("artificer",Metric::Duration,0));
     r.refreshFunds = 1;
-    text += "\nSpend " + to_string(e.movement - r.movement) + " movement.";
+    text += "\n" + words.spend(e.movement - r.movement);
     if (e.human) next(r, Arrive, text);
 }
 
 void display(const Book& game, const Visit& e, VisitResult& r, int service, int offset)
 {
+    const auto& words = game.text.artificer;
     const auto list = jobs(game, e, service);
     if (list.empty()) {
-        next(r, Arrive, "You have no suitable artifacts for that service.");
+        next(r, Arrive, words.noArtifacts());
         return;
     }
     if (offset < 0 || offset >= int(list.size())) offset = 0;
@@ -1004,16 +1012,18 @@ void display(const Book& game, const Visit& e, VisitResult& r, int service, int 
     int n = 0;
     for (int i = offset; i < int(list.size()) && n < 10; ++i) {
         const auto& job = list[i];
-        const string text = service == Sell ? game.name(thingArtifact, job.from) + "   #" + to_string(job.slot + 1)
+        const string text = service == Sell ? words.backpack(game.name(thingArtifact, job.from), job.slot + 1)
                                             : description(game, job);
         row(r, n++, text, job.to, job.slot);
     }
-    if (list.size() > 10) row(r, n, offset + n >= int(list.size()) ? "First page" : "Next page", NextPage);
-    menu(r, Pick, service == Sell ? "Choose a backpack artifact to sell." : "Choose the work to commission.");
+    if (list.size() > 10)
+        row(r, n, offset + n >= int(list.size()) ? words.firstPage() : words.nextPage(), NextPage);
+    menu(r, Pick, service == Sell ? words.chooseSale() : words.chooseJob());
 }
 
 void visit(const Book& game, const Visit& e, VisitResult& r)
 {
+    const auto& words = game.text.artificer;
     if (!claim(e, r, Workshop)) return;
     if (!e.human) {
         long long value = 0;
@@ -1040,12 +1050,12 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
     }
     const int chosen = e.selection.id - 1;
     if (e.phase == Arrive) {
-        menu(r, Service, "The Artificer takes two commissions each day. The second costs double.");
-        row(r, 0, "Improve a worn artifact", Improve);
-        row(r, 1, "Exchange a worn artifact", Exchange);
-        row(r, 2, "Combine artifacts", Combine);
-        row(r, 3, "Craft a new artifact", Craft);
-        row(r, 4, "Sell a backpack artifact", Sell);
+        menu(r, Service, words.commission());
+        row(r, 0, words.improveWorn(), Improve);
+        row(r, 1, words.exchangeWorn(), Exchange);
+        row(r, 2, words.combine(), Combine);
+        row(r, 3, words.craft(), Craft);
+        row(r, 4, words.sell(), Sell);
     } else if (e.phase == Service) {
         display(game, e, r, chosen, 0);
     } else if (e.phase == Pick && chosen == NextPage) {
@@ -1057,16 +1067,16 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
             if (service != Sell) {
                 order(game, e, r, job);
             } else if (e.phase == Pick) {
-                menu(r, Sale, "Sell " + game.name(thingArtifact, job.from) + " for...");
-                label(r.choices[0], to_string(job.cost) + " gold");
-                if (e.mithril) label(r.choices[1], to_string(job.bars) + " Mithril");
+                menu(r, Sale, words.sellItem(game.name(thingArtifact, job.from)));
+                label(r.choices[0], words.goldPrice(job.cost));
+                if (e.mithril) label(r.choices[1], words.mithrilPrice(job.bars));
             } else {
                 const int currency = e.choice == 1 && e.mithril ? mithril : gold;
                 const int amount = currency == gold ? job.cost : job.bars;
                 if (amount <= 0 || amount != credit(e, currency, amount)) return;
                 r.discard[job.slot] = 1;
                 r.payment.change[currency] = amount;
-                next(r, Arrive, "The Artificer buys your " + game.name(thingArtifact, job.from) + ".");
+                next(r, Arrive, words.sold(game.name(thingArtifact, job.from)));
             }
             return;
         }
@@ -1080,16 +1090,16 @@ enum Step {
     Tunnel = 40, Dive, Count, Exit, Treasure, Reward
 };
 
-void name(const Book&, const Landmark& e, LandmarkResult& r)
+void name(const Book& game, const Landmark& e, LandmarkResult& r)
 {
-    if (e.id == Well) label(r.name, "Fishing Well");
+    if (e.id == Well) label(r.name, game.text.fishing_well.name());
 }
 
-void query(const Book&, const AdventureQuery& e, AdventureQueryResult& r)
+void query(const Book& game, const AdventureQuery& e, AdventureQueryResult& r)
 {
+    const auto& words = game.text.fishing_well;
     if (e.landmark.site == Well && e.purpose != QueryPurposeValue)
-        hint(e, r, e.landmark.randomMap ? "Four different catches each month, including a tunnel."
-                                         : "Three different catches each month.");
+        hint(e, r, e.landmark.randomMap ? words.randomMap() : words.fixedMap());
 }
 
 void fill(const Book& game, const SiteStart& e, SiteStartResult& r)
@@ -1146,6 +1156,7 @@ int bid(const Book& game, const Visit& e, int slot)
 
 void catchLine(const Book& game, const Visit& e, VisitResult& r, int slot)
 {
+    const auto& words = game.text.fishing_well;
     const int kind = game.roll(0, 30);
     const int spell = e.state[2];
     if (kind < 18) {
@@ -1153,32 +1164,32 @@ void catchLine(const Book& game, const Visit& e, VisitResult& r, int slot)
             "a lamb chop", "a fistful of mud", "a mossy stone", "a tiny trout", "a bucket with no bottom",
             "a mermaid's comb", "another fishing line", "a worm", "a bottle full of echoes",
             "a dragon's scale", "a sun hat", "an anchor", "an angry duck", "a lost cork", "an electric eel"};
-        label(r.prompt, string("You reel in ") + finds[kind] + ".");
+        label(r.prompt, words.caught(finds[kind]));
     } else if (kind == 18 && e.worn[15] < 0) {
         r.artifact = item::firstAidTent;
-        label(r.prompt, "A waterproof First Aid Tent!");
+        label(r.prompt, words.tent());
     } else if (kind == 21) {
         const int loss = std::min(game.roll(2, 10), std::max(0, e.wallet.resources[gold]));
         r.payment.change[gold] = -loss;
-        label(r.prompt, "You drop " + to_string(loss) + " gold down the well.");
+        label(r.prompt, words.lostGold(loss));
     } else if (kind == 22 || kind == 19) {
         r.morale = kind == 19 ? 1 : -1;
-        label(r.prompt, r.morale > 0 ? "A fine fish supper raises morale." : "A sudden storm dampens morale.");
+        label(r.prompt, r.morale > 0 ? words.supper() : words.storm());
     } else if (kind == 24 && spell >= 0 && e.allowed[spell] && !e.learned[spell] && e.spellbook) {
         r.spell = spell;
         r.pictures[0] = {Spell, spell};
-        label(r.prompt, "A water spirit teaches you " + game.name(thingSpell, spell) + ".");
+        label(r.prompt, words.learnSpell(game.name(thingSpell, spell)));
     } else if (kind >= 25 && kind <= 27) {
         const auto& t = e.troops[slot];
         const int amount = bid(game, e, slot);
         if (!amount) {
-            label(r.prompt, "A gnome eyes your army, then disappears without making an offer.");
+            label(r.prompt, words.noOffer());
             return;
         }
         r.memo[0] = t.unit;
         r.memo[1] = t.count;
         r.memo[2] = amount;
-        ask(r, Trade, "Sell " + troopName(game, t.unit, t.count) + " to a gnome for " + to_string(amount) + " gold?");
+        ask(r, Trade, words.sellTroops(t.count, amount, troopName(game, t.unit, t.count)));
     } else if (kind >= 28) {
         std::vector<int> units;
         for (int unit = 0; unit <= creature::troll; ++unit)
@@ -1186,12 +1197,13 @@ void catchLine(const Book& game, const Visit& e, VisitResult& r, int slot)
         if (units.empty()) return;
         r.joiner = units[game.roll(0, int(units.size()) - 1)];
         r.joining = 1;
-        label(r.prompt, "An unexpected passenger offers to join you.");
-    } else label(r.prompt, "For a moment you think you've caught the Grail. It's a soup bowl.");
+        label(r.prompt, words.passenger());
+    } else label(r.prompt, words.bowl());
 }
 
 void open(const Book& game, const Visit& e, VisitResult& r, int slot)
 {
+    const auto& words = game.text.fishing_well;
     if (e.choice != 1) {
         r.reply = VisitReplyCancel;
         return;
@@ -1203,39 +1215,39 @@ void open(const Book& game, const Visit& e, VisitResult& r, int slot)
         const int more = game.measure("fishing_well",Metric::Growth,t.count,0,0,t.count) - t.count;
         if (!more) return;
         r.stacks[slot] = {VisitUnitAdjust, t.unit, more};
-        label(r.prompt, troopName(game, t.unit, more) + " join their comrades.");
+        label(r.prompt, words.reinforcements(more, troopName(game, t.unit, more)));
     } else if (kind == 3) {
         int currency = e.state[6];
         if (currency == gold) currency = e.mithril ? mithril : gems;
         r.payment.change[currency] = credit(e, currency, amount);
         r.pictures[0] = {currency,r.payment.change[currency]};
-        label(r.prompt, "You recover a cache of resources.");
+        label(r.prompt, words.resources());
     } else if (kind == 4 && canBuy(e, id) && hasRoom(e)) {
         r.artifact = id;
         r.pictures[0] = {Artifact,id};
-        label(r.prompt, "You found " + game.name(thingArtifact, id) + ".");
+        label(r.prompt, words.artifact(game.name(thingArtifact, id)));
     } else if (kind == 5 && t.count > 0 && beforeUpgrade(t.unit) >= 0) {
         const int base = beforeUpgrade(t.unit);
         for (int i = 0; i < 7; ++i)
             if (e.troops[i].unit == t.unit && !e.troops[i].banners)
                 r.stacks[i] = {VisitUnitRetrain,base,e.troops[i].count};
-        label(r.prompt, game.name(thingUnits, t.unit) + " without banners turn into " + game.name(thingUnits, base) + ".");
+        label(r.prompt, words.retrained(game.name(thingUnits, t.unit), game.name(thingUnits, base)));
     } else if (kind == 6) {
         const int loss = std::min(t.count - !otherTroops(e, slot), std::max(1, t.count / 10) * e.state[7]);
         if (loss <= 0) {
-            label(r.prompt, "A dart trap misses everyone.");
+            label(r.prompt, words.trapMiss());
             return;
         }
         if (loss == t.count) r.stacks[slot].kind = VisitUnitDismiss;
         else r.stacks[slot] = {VisitUnitAdjust,t.unit,-loss};
-        label(r.prompt, "Poisoned darts kill " + troopName(game, t.unit, loss) + ".");
+        label(r.prompt, words.trapHit(loss, troopName(game, t.unit, loss)));
     } else if (kind == 7 && scroll >= 0 && e.allowed[scroll] && hasRoom(e)) {
         r.scroll = scroll;
         r.pictures[0] = {Spell,scroll};
-        label(r.prompt, "Inside is a scroll of " + game.name(thingSpell, scroll) + ".");
+        label(r.prompt, words.scroll(game.name(thingSpell, scroll)));
     } else {
         r.payment.change[gold] = credit(e, gold, amount * 100);
-        label(r.prompt, "You recover " + to_string(r.payment.change[gold]) + " gold.");
+        label(r.prompt, words.recoverGold(r.payment.change[gold]));
     }
 }
 
@@ -1246,11 +1258,12 @@ void deadEnd(const Book& game, const Visit& e, VisitResult& r)
     r.memo[1] = game.roll(0, 5);
     r.memo[2] = game.roll(4, 8);
     r.memo[3] = game.roll(2000, 4000);
-    ask(r, Treasure, "A " + game.name(thingUnit, unit) + " guards a hidden hoard in the tunnel. Attack?");
+    ask(r, Treasure, game.text.fishing_well.challenge(game.name(thingUnit, unit)));
 }
 
 void visit(const Book& game, const Visit& e, VisitResult& r)
 {
+    const auto& words = game.text.fishing_well;
     if (!claim(e, r, Well)) return;
     if (!e.human) {
         r.reply = VisitReplyRefuse;
@@ -1260,8 +1273,8 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
     const auto& t = e.troops[slot];
     switch (e.phase) {
     case Arrive:
-        if (e.movement <= 0) label(r.prompt, "You have no movement left for fishing.");
-        else ask(r, CastLine, "Spend up to 5000 movement to fish in the well?");
+        if (e.movement <= 0) label(r.prompt, words.noMovement());
+        else ask(r, CastLine, words.castLine());
         break;
     case CastLine:
         if (e.choice == 1 && e.movement > 0) next(r, Draw);
@@ -1274,17 +1287,17 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
             e.memo[2] > 0 && bid(game, e, slot) == e.memo[2]) {
             r.stacks[slot].kind = VisitUnitDismiss;
             r.payment.change[gold] = e.memo[2];
-            label(r.prompt, "The gnome pays for the troops.");
+            label(r.prompt, words.sold());
         }
         break;
     case Beast: fight(r, Victory, creature::waterElemental, 8, 1); break;
     case Chest:
         r.memo[0] = e.state[0];
         if (e.state[0] == 5 && beforeUpgrade(t.unit) < 0) r.memo[0] = 6;
-        ask(r, Open, "You haul up a sealed chest. Open it despite the risk of a trap?");
+        ask(r, Open, words.openChest());
         break;
     case Open: open(game, e, r, slot); break;
-    case Tunnel: ask(r, Dive, "A passage opens beneath the well. Dive in?"); break;
+    case Tunnel: ask(r, Dive, words.dive()); break;
     case Dive:
         if (e.choice == 1) {
             if (slot > 1) deadEnd(game, e, r);
@@ -1311,7 +1324,7 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
         // dead end. Never redirect the visitor to a different exit.
         if (e.found && e.match == Well && (e.x != e.targetX || e.y != e.targetY || e.z != e.targetZ)) {
             r.action = VisitTravel;
-            label(r.prompt, "The current carries you to another well.");
+            label(r.prompt, words.current());
         } else deadEnd(game, e, r);
         break;
     case Treasure:
@@ -1324,7 +1337,7 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
             r.payment.change[gold] = credit(e, gold, e.memo[3]);
             r.pictures[0] = {e.memo[1],e.memo[2]};
             r.pictures[1] = {gold,e.memo[3]};
-            label(r.prompt, "The guardian's hoard is yours.");
+            label(r.prompt, words.hoard());
         }
     }
 }
@@ -1359,9 +1372,9 @@ constexpr const char* favors[]{"Poison attacks", "Forked Magic Arrow", "Double l
                                "Each round adds Attack, Defense and Speed"};
 constexpr int spells[]{41,53,27,43}, mana[]{15,25,10,10};
 
-void name(const Book&, const Landmark& e, LandmarkResult& r)
+void name(const Book& game, const Landmark& e, LandmarkResult& r)
 {
-    if (e.id == Cave) label(r.name, "Adventure Cave");
+    if (e.id == Cave) label(r.name, game.text.adventure_cave.name());
 }
 
 void generate(const Book& game, int* state)
@@ -1385,15 +1398,16 @@ void found(const Book& game, const SiteStart& e, SiteStartResult& r)
     if (e.site == Cave) generate(game, r.state);
 }
 
-void query(const Book&, const AdventureQuery& e, AdventureQueryResult& r)
+void query(const Book& game, const AdventureQuery& e, AdventureQueryResult& r)
 {
+    const auto& words = game.text.adventure_cave;
     const auto& cave = e.landmark;
     if (cave.site != Cave) return;
-    if (!cave.state[5]) hint(e, r, "The passages are guarded by Infernal Troglodytes.");
+    if (!cave.state[5]) hint(e, r, words.guarded());
     else {
         int n = 0;
         for (int i = 1; i <= 4; ++i) n += cave.state[i] > 0;
-        hint(e, r, n ? "Passages still open   " + to_string(n) : "All the chambers are empty.");
+        hint(e, r, n ? words.openPassages(n) : words.cleared());
     }
 }
 
@@ -1460,20 +1474,20 @@ bool available(const Visit& e, int service)
 
 void rogues(const Book& game, const Visit& e, VisitResult& r, int at, int disposition)
 {
+    const auto& words = game.text.adventure_cave;
     const bool hired = e.personal[5] == e.day;
     if (e.phase == Passage) {
         const bool asleep = game.roll(0, 5) == 5;
         r.memo[1] = asleep ? 100 : 200;
-        menu(r, Bargain, asleep ? "The rogues are asleep. Strike now or wake them to bargain?"
-                               : "The rogues offer one contract per day.");
-        row(r, 0, "Fight " + troopName(game, creature::rogue, r.memo[1]), 4);
-        const string names[] = {"Recruit " + to_string(recruits) + " Rogues", "Seize a rival gold mine",
-            "Ambush " + string(e.victimName) + " next turn", "Steal " + string(e.lootName) + " from " + e.thiefName};
+        menu(r, Bargain, asleep ? words.sleepingRogues() : words.rogueContract());
+        row(r, 0, words.fightRogues(r.memo[1], troopName(game, creature::rogue, r.memo[1])), 4);
+        const string names[] = {words.recruitRogues(recruits), words.seizeMine(),
+            words.orderAmbush(e.victimName), words.orderTheft(e.lootName, e.thiefName)};
         int n = 1;
         if (!hired)
             for (int i = 0; i < 4; ++i)
                 if (available(e, i))
-                    row(r, n++, names[i] + "   " + to_string(fee(game, e, i, disposition)) + " gold", i);
+                    row(r, n++, words.contractPrice(fee(game, e, i, disposition), names[i]), i);
     } else if (e.phase == Bargain) {
         const int order = e.selection.id - 1;
         if (order == 4) {
@@ -1487,7 +1501,7 @@ void rogues(const Book& game, const Visit& e, VisitResult& r, int at, int dispos
         const int amount = fee(game, e, order, disposition);
         if (e.wallet.resources[gold] < amount) {
             r.reply = VisitReplyRefuse;
-            label(r.prompt, "The rogues demand payment in advance.");
+            label(r.prompt, words.advancePayment());
             return;
         }
         r.payment.change[gold] = -amount;
@@ -1500,19 +1514,20 @@ void rogues(const Book& game, const Visit& e, VisitResult& r, int at, int dispos
             r.stacks[slot] = {e.troops[slot].count ? VisitUnitAdjust : VisitUnitRecruit,
                               creature::rogue, recruits};
         }
-        label(r.prompt, "The rogues accept your gold.");
+        label(r.prompt, words.contractSigned());
     } else if (e.phase == RogueVictory && e.victory) {
         r.state[at + 1] = Empty;
         r.payment.change[gold] = credit(e, gold, 2000 + 100 * game.roll(0, 20));
         r.payment.change[gems] = credit(e, gems, game.roll(3, 8));
         r.pictures[0] = {gold,r.payment.change[gold]};
         r.pictures[1] = {gems,r.payment.change[gems]};
-        next(r, Search, "You seize the rogues' purses.");
+        next(r, Search, words.robRogues());
     }
 }
 
 void survivor(const Book& game, const Visit& e, VisitResult& r, int at)
 {
+    const auto& words = game.text.adventure_cave;
     if (e.phase == Search) {
         r.action = VisitFind;
         r.phase = Survivor;
@@ -1520,16 +1535,16 @@ void survivor(const Book& game, const Visit& e, VisitResult& r, int at)
         r.wrapPick = 1;
         r.search = LookupObelisk;
     } else if (e.phase == Survivor && e.found) {
-        ask(r, Fate, "A survivor offers to show you a hidden treasure if you spare him. Accept?");
+        ask(r, Fate, words.survivor());
     } else if (e.phase == Fate && e.found) {
         if (e.choice == 1) {
             r.job = 4;
             r.expose = 3;
             r.look = 1500;
-            label(r.prompt, "Look for the treasure at this obelisk.");
+            label(r.prompt, words.treasureClue());
         } else {
             r.morale = e.hero < 48 ? -2 : e.hero < 96 ? 2 : 0;
-            label(r.prompt, "You leave the rogue to his fate.");
+            label(r.prompt, words.abandoned());
             if (e.hero >= 48 && game.roll(1, 4) == 1) {
                 static constexpr int pockets[]{8,14,20,26,37,45,105,107,56,52};
                 const int item = pockets[game.roll(0, 9)];
@@ -1540,7 +1555,7 @@ void survivor(const Book& game, const Visit& e, VisitResult& r, int at)
                     r.pictures[0] = {Artifact,item};
                 } else {
                     r.personal[7] = item;
-                    label(r.prompt, "You find an artifact. Return to a cave with room in your backpack.");
+                    label(r.prompt, words.foundArtifact());
                 }
             }
         }
@@ -1549,9 +1564,10 @@ void survivor(const Book& game, const Visit& e, VisitResult& r, int at)
 
 void hermit(const Book& game, const Visit& e, VisitResult& r, int at, int subject, int need)
 {
+    const auto& words = game.text.adventure_cave;
     const int known = e.personal[subject];
     if (known >= 3 || e.personal[4] == e.day) {
-        label(r.prompt, known >= 3 ? "You have mastered this discipline." : "You can study again tomorrow.");
+        label(r.prompt, known >= 3 ? words.mastered() : words.studyTomorrow());
         return;
     }
     int gift = -1;
@@ -1566,13 +1582,13 @@ void hermit(const Book& game, const Visit& e, VisitResult& r, int at, int subjec
                 }
         }
         if (gift < 0) {
-            label(r.prompt, "The hermit is ill. Bring Expert First Aid, a tent, a Ring of Vitality, a Ring of Life or a Vial of Lifeblood.");
+            label(r.prompt, words.healHermit());
             return;
         }
     } else if (need == 2) {
         for (int i = 1; i <= e.state[0]; ++i)
             if (e.state[i] > Empty && e.state[i] <= Rogues) {
-                label(r.prompt, "The hermit asks you to defeat the other inhabitants of this cave first.");
+                label(r.prompt, words.clearCave());
                 return;
             }
     } else if (need == 3) {
@@ -1580,7 +1596,7 @@ void hermit(const Book& game, const Visit& e, VisitResult& r, int at, int subjec
         for (int slot : forge::wornSlots) empty &= e.worn[slot] < 0;
         for (const auto& item : e.items) empty &= item.id < 0;
         if (!empty) {
-            label(r.prompt, "The hermit asks you to leave all artifacts behind, except your book and war machines.");
+            label(r.prompt, words.leaveArtifacts());
             return;
         }
     }
@@ -1588,9 +1604,9 @@ void hermit(const Book& game, const Visit& e, VisitResult& r, int at, int subjec
         r.memo[1] = gift;
         r.memo[2] = gift >= 0 ? e.worn[gift] : -1;
         r.memo[3] = known;
-        string text = "Study " + string(lessons[subject]) + " with the hermit? Lesson " + to_string(known + 1) + " of 3.";
-        if (gift >= 0) text += "\nGive the hermit your " + game.name(thingArtifact, e.worn[gift]) + ".";
-        text += "\n\nAt mastery   " + string(mastery[subject]);
+        string text = words.study(known + 1, lessons[subject]);
+        if (gift >= 0) text += "\n" + words.offerGift(game.name(thingArtifact, e.worn[gift]));
+        text += "\n\n" + words.atMastery(mastery[subject]);
         ask(r, Study, text);
     } else if (e.phase == Study && e.choice == 1 && known == e.memo[3] && gift == e.memo[1] &&
                (gift < 0 || e.worn[gift] == e.memo[2])) {
@@ -1601,16 +1617,17 @@ void hermit(const Book& game, const Visit& e, VisitResult& r, int at, int subjec
         if (known == 2) {
             r.state[at + 1] = Empty;
             label(r.prompt, mastery[subject]);
-        } else label(r.prompt, "The hermit will teach you more tomorrow.");
+        } else label(r.prompt, words.lessonComplete());
     }
 }
 
 void monsters(const Book& game, const Visit& e, VisitResult& r, int at, int room, int variant)
 {
+    const auto& words = game.text.adventure_cave;
     const int index = room - 1;
     const int unit = room == Graves && !e.expanded ? creature::wraith : enemies[index];
     if (e.phase == Passage) {
-        ask(r, Battle, "Challenge " + troopName(game, unit, numbers[index]) + " in the " + rooms[room] + "?");
+        ask(r, Battle, words.challenge(numbers[index], rooms[room], troopName(game, unit, numbers[index])));
     } else if (e.phase == Battle && e.choice == 1) {
         fight(r, Won, unit, numbers[index], index + 3 + (variant % 2 ? 10 : 0));
     } else if (e.phase == Won && e.victory) {
@@ -1622,25 +1639,25 @@ void monsters(const Book& game, const Visit& e, VisitResult& r, int at, int room
             const int resource = goods[index];
             r.payment.change[resource] = credit(e, resource, 5);
             r.pictures[1] = {resource,r.payment.change[resource]};
-            label(r.prompt, "You claim the chamber's treasure.");
+            label(r.prompt, words.treasure());
         } else {
             const int item = goods[index];
             ++r.journal.cargo[item];
-            label(r.prompt, "You claim the gold and take the " + string(cargo[item]) + " to trade.");
+            label(r.prompt, words.loot(cargo[item]));
         }
     }
 }
 
 void wonders(const Book& game, const Visit& e, VisitResult& r, int at, int room, int variant)
 {
+    const auto& words = game.text.adventure_cave;
     const int flag = 1 << variant;
     if (room == Pool) {
-        if (e.journal.pools & flag) label(r.prompt, "This pool has already blessed you this week.");
-        else if (!e.allowed[spells[variant]]) label(r.prompt, "The pool is dormant.");
+        if (e.journal.pools & flag) label(r.prompt, words.alreadyBlessed());
+        else if (!e.allowed[spells[variant]]) label(r.prompt, words.dormant());
         else {
             r.journal.pools |= flag;
-            label(r.prompt, "For the rest of the week your troops begin battle with " +
-                  game.name(thingSpell, spells[variant]) + ".");
+            label(r.prompt, words.blessing(game.name(thingSpell, spells[variant])));
         }
     } else if (room == Orb) {
         static constexpr const char* visions[]{"Reveal enemy heroes", "Reveal enemy towns",
@@ -1653,23 +1670,23 @@ void wonders(const Book& game, const Visit& e, VisitResult& r, int at, int room,
         ++r.journal.cargo[4 + variant];
         r.state[at + 1] = Empty;
         if (amount[variant]) r.pictures[0] = {gold,r.payment.change[gold]};
-        label(r.prompt, "You recover " + string(cargo[4 + variant]) + " from the cache.");
+        label(r.prompt, words.hiddenCache(cargo[4 + variant]));
     } else if (room == Altar) {
-        if (e.journal.altars & flag) label(r.prompt, "This power is already active.");
-        else if (e.mana < mana[variant]) label(r.prompt, "The altar requires " + to_string(mana[variant]) + " spell points.");
+        if (e.journal.altars & flag) label(r.prompt, words.alreadyActive());
+        else if (e.mana < mana[variant]) label(r.prompt, words.needMana(mana[variant]));
         else if (e.phase == Passage)
-            ask(r, Worship, string(favors[variant]) + ". Spend " + to_string(mana[variant]) +
-                " spell points for this power until the end of the week?");
+            ask(r, Worship, words.worship(mana[variant], favors[variant]));
         else if (e.phase == Worship && e.choice == 1) {
             r.mana = e.mana - mana[variant];
             r.journal.altars |= flag;
-            label(r.prompt, "The altar accepts your offering.");
+            label(r.prompt, words.offering());
         }
     }
 }
 
 void visit(const Book& game, const Visit& e, VisitResult& r)
 {
+    const auto& words = game.text.adventure_cave;
     if (!claim(e, r, Cave)) return;
     r.closed = 1;
     if (!e.human) return;
@@ -1677,7 +1694,7 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
         if (e.personal[7] >= 7) {
             const int id = e.personal[7];
             if (!hasRoom(e)) {
-                label(r.prompt, "Make room in your backpack to collect the rogue's artifact.");
+                label(r.prompt, words.fullBackpack());
                 return;
             }
             if (canBuy(e, id)) {
@@ -1686,11 +1703,11 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
                 r.pictures[0] = {Artifact,id};
             }
             r.personal[7] = 0;
-            next(r, Door, "You return for the rogue's treasure.");
+            next(r, Door, words.collectTreasure());
         } else if (!e.state[0]) {
             generate(game, r.state);
             next(r, Door);
-        } else if (!e.state[5]) ask(r, Challenge, "Fight 70 Infernal Troglodytes to open the cave?");
+        } else if (!e.state[5]) ask(r, Challenge, words.enter());
         else next(r, Explore);
         return;
     }
@@ -1710,10 +1727,10 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
         for (int i = 0; i < std::min(e.state[0],4); ++i) {
             const int room = e.state[1 + i];
             if (room > Empty && room <= Altar)
-                row(r, n++, "Passage " + to_string(i + 1) + "   " + rooms[room], room, i);
+                row(r, n++, words.passage(i + 1, rooms[room]), room, i);
         }
-        if (n) menu(r, Passage, "Which passage will you explore? You can return for the others.");
-        else label(r.prompt, "The chambers are deserted.");
+        if (n) menu(r, Passage, words.explore());
+        else label(r.prompt, words.deserted());
         return;
     }
     const int at = e.phase == Passage ? e.selection.slot : e.memo[0];
@@ -1742,8 +1759,9 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
     else wonders(game, e, r, at, room, variant);
 }
 
-void enter(const Book&, const AdventureEnter& e, AdventureEnterResult& r)
+void enter(const Book& game, const AdventureEnter& e, AdventureEnterResult& r)
 {
+    const auto& words = game.text.adventure_cave;
     const auto& visit = e.visit;
     if (visit.object == 57) {
         if (visit.human) r.task = EntryTaskTrail;
@@ -1763,9 +1781,9 @@ void enter(const Book&, const AdventureEnter& e, AdventureEnterResult& r)
         r.payment.change[gold] = count * buyer.price;
         if (visit.human) {
             r.ask = 1;
-            label(r.text, "Sell your " + string(cargo[buyer.item]) + " for " + to_string(r.payment.change[gold]) + " gold?");
-            label(r.found, "Your buyer hands you the gold.");
-            label(r.declined, "You keep the goods.");
+            label(r.text, words.sellCargo(r.payment.change[gold], cargo[buyer.item]));
+            label(r.found, words.payment());
+            label(r.declined, words.keptGoods());
         }
         return;
     }
@@ -1773,28 +1791,30 @@ void enter(const Book&, const AdventureEnter& e, AdventureEnterResult& r)
 
 void trail(const Book& game, const CaveTrail& e, CaveTrailResult& r)
 {
+    const auto& words = game.text.adventure_cave;
     if (!e.obelisks || !e.here) return;
     static constexpr int prizes[][10] = {{9,17,22,27,31,38,41,97,69,91},{56,57,63,65,100,107,59,66,67,92}};
     for (int at = 0; at < 4; ++at) {
         if (!(e.leads & (1 << at)) || 1 + at * 7 % e.obelisks != e.here) continue;
         r.leads &= ~(1 << at);
-        if (game.roll(1, 5) == 1) label(r.prompt, "The rogue lied. There is nothing under this stone.");
+        if (game.roll(1, 5) == 1) label(r.prompt, words.falseClue());
         else {
             r.gold = 2500 + 500 * game.roll(0, 5);
             for (int i = 0; i < 2; ++i) r.prizes[i] = prizes[i][game.roll(0, 9)];
-            label(r.prompt, "The rogue spoke the truth! You find a buried treasure.");
+            label(r.prompt, words.trueClue());
         }
         return;
     }
 }
 
-void notes(const Book&, const HeroNotes& e, HeroNotesResult& r)
+void notes(const Book& game, const HeroNotes& e, HeroNotesResult& r)
 {
+    const auto& words = game.text.adventure_cave;
     for (int i = 0; i < 4; ++i)
         if (e.lessons[i])
-            label(r.lines[i], string(lessons[i]) + "   " + to_string(e.lessons[i]) + "/3   " + mastery[i]);
+            label(r.lines[i], words.lessonProgress(mastery[i], e.lessons[i], lessons[i]));
     for (int i = 0; i < 8; ++i)
-        if (e.cargo[i]) label(r.lines[4 + i], to_string(e.cargo[i]) + " lots of " + cargo[i]);
+        if (e.cargo[i]) label(r.lines[4 + i], words.cargo(e.cargo[i], cargo[i]));
 }
 
 void quote(const Book&, const AdventureQuote& e, AdventureQuoteResult& r)
@@ -1805,6 +1825,7 @@ void quote(const Book&, const AdventureQuote& e, AdventureQuoteResult& r)
 
 void morning(const Book& game, const Turn& e, TurnResult& r)
 {
+    const auto& words = game.text.adventure_cave;
     const auto& plans = e.contracts;
     if (e.phase != TurnPhaseBegin || !plans.active) return;
     auto notice = [&](int step, const string& text) {
@@ -1819,7 +1840,7 @@ void morning(const Book& game, const Turn& e, TurnResult& r)
         } else r.walk = WalkHeroesThenSummary;
     } else if (e.subject == TurnSubjectHero && plans.buyer) {
         if (e.interactive && !e.step) {
-            notice(1, string(plans.customer) + " hired rogues to ambush " + e.hero.name + "!");
+            notice(1, words.ambush(plans.customer, e.hero.name));
             return;
         }
         r.resolve = ContractAmbush;
@@ -1832,13 +1853,13 @@ void morning(const Book& game, const Turn& e, TurnResult& r)
                 }
     } else if (e.subject == TurnSubjectHero && plans.stolen) {
         if (e.interactive && e.step != 3) {
-            notice(3, "Rogues stole " + game.name(thingArtifact, plans.stolen) + " from " + e.hero.name + ".");
+            notice(3, words.theft(game.name(thingArtifact, plans.stolen), e.hero.name));
             r.prompt.count = 1;
             r.prompt.pictures[0].kind = Artifact;
             r.prompt.pictures[0].number = plans.stolen;
         } else r.resolve = ContractTheft;
     } else if (e.subject == TurnSubjectAfterHeroes && plans.mine) {
-        if (e.interactive && !e.step) notice(1, "Rogues have seized one of your gold mines!");
+        if (e.interactive && !e.step) notice(1, words.mineSeized());
         else r.resolve = ContractMine;
     }
 }
@@ -1963,7 +1984,7 @@ void deploy(const Book&, const BattleDeploy& e, BattleDeployResult& r)
     } else if (!e.stage) formation(e, r, layout);
 }
 
-void hazards(const BattleAction& e, ScenePlan& plan)
+void hazards(const Book& game, const BattleAction& e, ScenePlan& plan)
 {
     const auto& scene = e.scene;
     const int layout = 1 + (scene.severity - 1) % 10;
@@ -2007,7 +2028,7 @@ void hazards(const BattleAction& e, ScenePlan& plan)
         for (int i = 0; i < SideSlots; ++i)
             if (scene.members[i].generation && scene.members[i].living)
                 plan.effects[n++] = {Influence,0,i,0,71,3,4};
-        if (n) label(plan.message, "Poison seeps from the walls.");
+        if (n) label(plan.message, game.text.adventure_cave.poison());
     }
 }
 
@@ -2045,7 +2066,7 @@ void powers(const BattleAction& e, BattleActionResult& r)
     }
 }
 
-void strike(const Book&, const BattleStrike& e, BattleStrikeResult& r)
+void strike(const Book& game, const BattleStrike& e, BattleStrikeResult& r)
 {
     if (e.stage != 2 || !e.acting || e.battle.placement) return;
     const auto& source = e.impact.source;
@@ -2056,7 +2077,7 @@ void strike(const Book&, const BattleStrike& e, BattleStrikeResult& r)
     if ((attack & Steal) && (target.flying || target.shooting)) {
         r.target.ground = target.flying;
         r.target.disarm = target.shooting;
-        label(r.target.cue.message, string("Voodoo strips ") + target.name + " of special abilities.");
+        label(r.target.cue.message, game.text.adventure_cave.voodoo(target.name));
         label(r.target.cue.sound, "SACRIF1.wav");
         r.target.cue.effect = 51;
         r.target.cue.delay = 100;
@@ -2067,7 +2088,7 @@ void strike(const Book&, const BattleStrike& e, BattleStrikeResult& r)
         r.target.restoreAnswer = 1;
 }
 
-void battle(const Book&, const BattleAction& e, BattleActionResult& r)
+void battle(const Book& game, const BattleAction& e, BattleActionResult& r)
 {
     if (e.battle.placement) return;
     if (e.stage == Round) {
@@ -2075,7 +2096,7 @@ void battle(const Book&, const BattleAction& e, BattleActionResult& r)
         return;
     }
     if (e.stage == Environment) {
-        if (e.scene.site == Cave && e.scene.severity > 0) hazards(e, r.scene);
+        if (e.scene.site == Cave && e.scene.severity > 0) hazards(game, e, r.scene);
         return;
     }
     const int side = e.battle.controller;

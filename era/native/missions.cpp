@@ -19,7 +19,7 @@ int roomForGold(const Wallet& w)
 }
 
 void heroButton(const ScreenControls& e, ScreenControlsResult& r, int x, const char* name,
-                const char* sprite, const char* title, int replace)
+                const char* sprite, const string& title, int replace)
 {
     if (e.screen != HeroScreen || r.count >= e.room || r.count >= 16) return;
     auto& button = r.items[r.count++];
@@ -45,30 +45,65 @@ namespace merits {
 // Keep the order of the saved hero counters and the fifteen pictures.
 enum Kind { Treasure, Collector, Dragonbane, Raider, Wisdom, Inspector, Punisher, Inquisitor,
             Ruffian, Courier, Witcher, Defender, Invader, Slayer, Scholar };
-struct Track {
-    const char* title;
-    const char* goal;
-    int interval, bonus;
-    const char* effect;
-    const char* cue;
-};
+struct Track { int interval, bonus; };
 constexpr Track tracks[] = {
-    {"Treasure Hunter","Open treasure chests",3,500," extra gold or experience from chests.",""},
-    {"Collector","Pick up resource piles",5,25,"% chance of an extra unit per pile. Each full 100% guarantees one.",""},
-    {"Dragonbane","Clear Dragon Utopias",1,1," less enemy dragon Defense and Speed.","Living dragons recoil from the Dragonbane."},
-    {"Raider","Clear creature banks",3,1," extra Speed in creature banks.",""},
-    {"Wisdom Seeker","Learn new shrine spells",3,1," extra Knowledge.",""},
-    {"Inspector","Capture unclaimed mines",2,1," days of extra production from each unclaimed mine.",""},
-    {"Punisher","Defeat good wandering armies by fighting value",20000,2," Attack gained and Defense lost by good wandering troops.","Good troops rage against the Punisher."},
-    {"Inquisitor","Defeat evil wandering armies by fighting value",20000,2," Attack gained and Defense lost by evil wandering troops.","Evil troops rage against the Inquisitor."},
-    {"Ruffian","Defeat neutral wandering armies by fighting value",20000,2," Attack gained and Defense lost by neutral wandering troops.","Neutral troops rage against the Ruffian."},
-    {"Courier","Complete Seer's quests",1,200," extra movement points per day.",""},
-    {"Witcher","Learn skills at Witch Huts",1,10,"% chance to inflict Disease for three rounds.","A Witcher's curse strikes the enemy."},
-    {"Defender","Win battles defending fortified towns",1,5,"% chance of poison with each tower shot.","The arrow tower's poisoned shafts find their mark."},
-    {"Invader","Conquer towns in battle",2,10,"% chance of a second catapult shot each round.","The catapult fires again."},
-    {"Slayer","Defeat enemy heroes without letting them escape",2,1,"% chance to frighten living enemy troops.","The enemy falters before the Slayer."},
-    {"Scholar","Study at new primary skill sites",3,10,"% chance to gain an extra primary skill at a new site.",""}
+    {3,500}, // Treasure
+    {5,25}, // Collector
+    {1,1}, // Dragonbane
+    {3,1}, // Raider
+    {3,1}, // Wisdom
+    {2,1}, // Inspector
+    {20000,2}, // Punisher
+    {20000,2}, // Inquisitor
+    {20000,2}, // Ruffian
+    {1,200}, // Courier
+    {1,10}, // Witcher
+    {1,5}, // Defender
+    {2,10}, // Invader
+    {2,1}, // Slayer
+    {3,10}, // Scholar
 };
+
+string notice(const Book& game, int kind)
+{
+    const auto& words = game.text.achievements;
+    switch (kind) {
+    case Dragonbane: return words.dragonbaneNotice();
+    case Punisher: return words.punisherNotice();
+    case Inquisitor: return words.inquisitorNotice();
+    case Ruffian: return words.ruffianNotice();
+    case Witcher: return words.witcherNotice();
+    case Defender: return words.defenderNotice();
+    case Invader: return words.invaderNotice();
+    case Slayer: return words.slayerNotice();
+    default: return {};
+    }
+}
+
+struct MeritDetail { string title, goal, effect; };
+
+MeritDetail describe(const Book& game, int kind, int amount)
+{
+    const auto& words = game.text.achievements;
+    switch (kind) {
+    case Treasure: return {words.treasureHunter(), words.treasureHunterGoal(), words.treasureHunterBenefit(amount)};
+    case Collector: return {words.collector(), words.collectorGoal(), words.collectorBenefit(amount)};
+    case Dragonbane: return {words.dragonbane(), words.dragonbaneGoal(), words.dragonbaneBenefit(amount)};
+    case Raider: return {words.raider(), words.raiderGoal(), words.raiderBenefit(amount)};
+    case Wisdom: return {words.wisdomSeeker(), words.wisdomSeekerGoal(), words.wisdomSeekerBenefit(amount)};
+    case Inspector: return {words.inspector(), words.inspectorGoal(), words.inspectorBenefit(amount)};
+    case Punisher: return {words.punisher(), words.punisherGoal(), words.punisherBenefit(amount)};
+    case Inquisitor: return {words.inquisitor(), words.inquisitorGoal(), words.inquisitorBenefit(amount)};
+    case Ruffian: return {words.ruffian(), words.ruffianGoal(), words.ruffianBenefit(amount)};
+    case Courier: return {words.courier(), words.courierGoal(), words.courierBenefit(amount)};
+    case Witcher: return {words.witcher(), words.witcherGoal(), words.witcherBenefit(amount)};
+    case Defender: return {words.defender(), words.defenderGoal(), words.defenderBenefit(amount)};
+    case Invader: return {words.invader(), words.invaderGoal(), words.invaderBenefit(amount)};
+    case Slayer: return {words.slayer(), words.slayerGoal(), words.slayerBenefit(amount)};
+    case Scholar: return {words.scholar(), words.scholarGoal(), words.scholarBenefit(amount)};
+    default: return {};
+    }
+}
 
 int target(const Book& game, int kind, int rank)
 {
@@ -114,27 +149,28 @@ void evaluate(const Book& game, const Achievement& e, AchievementResult& r)
     // The action that crosses a threshold resolves at the old rank.
     r.effect = e.kind == Courier ? t.bonus : benefit(game,e.kind,active(game,e.kind,e.progress,!e.human,e.difficulty));
     r.trigger = e.kind >= Witcher && e.kind <= Slayer && e.roll < r.effect;
-    label(r.note,t.cue);
+    label(r.note,notice(game,e.kind));
+    if (r.rank == before && !e.detail) return;
+    const auto& words = game.text.achievements;
+    const auto entry = describe(game,e.kind,r.rank < before ? 0 : benefit(game,e.kind,r.rank));
     if (r.rank < before) {
-        label(r.message,string(e.hero)+" drops to rank "+to_string(r.rank)+" in "+t.title+".");
+        label(r.message,words.demotion(entry.title,e.hero,r.rank));
         return;
     }
-    if (!r.increase && !e.detail) return;
-    label(r.close,"Close");
-    const string heading = string("{")+t.title+"}  "+to_string(r.rank)+"/9\n";
-    const string next = r.rank == 9 ? "Maximum rank" :
-        to_string(r.progress)+" / "+to_string(target(game,e.kind,r.rank+1));
-    label(r.goal,heading+t.goal+".\n"+next);
-    label(r.message,heading+to_string(benefit(game,e.kind,r.rank))+t.effect+"\n"+next);
+    label(r.close,words.close());
+    const string next = r.rank == 9 ? words.maximum() :
+        words.progress(r.progress,target(game,e.kind,r.rank+1));
+    label(r.goal,words.entry(entry.title,entry.goal,next,r.rank));
+    label(r.message,words.entry(entry.title,entry.effect,next,r.rank));
     if (e.detail) {
-        label(r.title,string(e.hero)+" - Achievements");
-        label(r.hint,"Click to see goals and progress");
+        label(r.title,words.panel(e.hero));
+        label(r.hint,words.hint());
     } else {
-        label(r.title,string(e.hero)+" earned a new rank");
+        label(r.title,words.promotion(e.hero));
         r.panel = e.kind == Treasure || e.kind == Collector;
         if (r.panel) {
-            label(r.captions[0],e.kind == Treasure ? e.hero : "+25%");
-            label(r.captions[1],e.kind == Treasure ? "Rank "+to_string(r.rank) : to_string(e.amount));
+            label(r.captions[0],e.kind == Treasure ? e.hero : "+"+to_string(t.bonus)+"%");
+            label(r.captions[1],e.kind == Treasure ? words.rank(r.rank) : to_string(e.amount));
         }
     }
 }
@@ -200,7 +236,7 @@ void visit(const Book& game, const AdventureEnd& e, AdventureEndResult& r)
         r.change.payment.change[id] = amount;
         if (amount && !p.computer) {
             r.picture = {id,amount};
-            label(r.text,string(e.name)+" recovers supplies left at the mine.");
+            label(r.text,game.text.achievements.mineSupplies(e.name));
         }
         break;
     }
@@ -213,7 +249,7 @@ void visit(const Book& game, const AdventureEnd& e, AdventureEndResult& r)
             if (e.room[stat] < 1) return;
             r.change.primary[stat] = 1;
             r.picture = {31+stat,1};
-            if (!p.computer) label(r.text,string(e.name)+" learns an additional lesson.");
+            if (!p.computer) label(r.text,game.text.achievements.extraLesson(e.name));
         }
     }
 }
@@ -466,21 +502,22 @@ void provision(const Book& game, const RogueDay& e, RogueDayResult& r)
     }
 }
 
-void news(const Book&, const BountyNews& e, BountyNewsResult& r)
+void news(const Book& game, const BountyNews& e, BountyNewsResult& r)
 {
-    label(r.close,"Close");
+    const auto& words = game.text.bounty_hunting;
+    label(r.close,words.close());
     if (e.kind == 0) {
-        label(r.lines[0],"Wanted");
+        label(r.lines[0],words.wanted());
         label(r.lines[1],e.hero);
-        label(r.lines[2],"Bounty");
-        label(r.lines[3],to_string(e.reward)+" gold");
+        label(r.lines[2],words.bounty());
+        label(r.lines[3],words.reward(e.reward));
     } else if (e.kind == 1) {
-        label(r.lines[0],"The outlaws have taken a town.");
-        label(r.lines[1],"They now rule a kingdom of their own.");
-    } else label(r.message,"The last outlaw bands have disbanded.");
+        label(r.lines[0],words.townTaken());
+        label(r.lines[1],words.newKingdom());
+    } else label(r.message,words.disbanded());
 }
 
-void claim(const Book&, const BattleReward& e, BattleRewardResult& r)
+void claim(const Book& game, const BattleReward& e, BattleRewardResult& r)
 {
     if (e.stage != FinalRewards || !e.finishHeroes || e.winner < 0 || e.loser < 0 || e.bounty <= 0)
         return;
@@ -492,14 +529,14 @@ void claim(const Book&, const BattleReward& e, BattleRewardResult& r)
     }
     r.payment.change[resource::gold] = std::min(e.bounty,roomForGold(e.wallet));
     if (!e.interactive) return;
+    const auto& words = game.text.bounty_hunting;
     r.offer = captive ? 2 : 3;
-    label(r.title,"Bounty earned");
-    label(r.prompt,captive ? "Recruit this outlaw leader or collect the reward in gold?" :
-                            "The outlaw band has been dispersed. Collect the reward in gold.");
-    label(r.hints[0],"Outlaw leader");
-    label(r.hints[1],"Gold reward");
-    label(r.hints[2],"Recruit the captive");
-    label(r.hints[3],"Take the gold");
+    label(r.title,words.earned());
+    label(r.prompt,captive ? words.chooseReward() : words.collectReward());
+    label(r.hints[0],words.leader());
+    label(r.hints[1],words.gold());
+    label(r.hints[2],words.recruit());
+    label(r.hints[3],words.collect());
 }
 }
 
@@ -680,54 +717,55 @@ void quote(const Book& game, const Freelancers& e, FreelancersResult& r)
 {
     r.count = game.measure("freelancers",Metric::Growth,0,e.day,e.tier+1,1,4095);
     r.cost = int(std::clamp<int64_t>(int64_t(e.price)*r.count/25,1,INT_MAX-100000));
-    label(r.line,to_string(r.count)+" "+(r.count == 1 ? e.one : e.many)+" ("+to_string(r.cost)+" gold)");
+    label(r.line,game.text.freelancers.price(r.count,r.cost,r.count == 1 ? e.one : e.many));
 }
 
-void talk(const Book&, const HirerTalk& e, HirerTalkResult& r)
+void talk(const Book& game, const HirerTalk& e, HirerTalkResult& r)
 {
+    const auto& words = game.text.freelancers;
     enum Topic { Guild, Busy, NoEnemy, Nobody, Offers, Leave, TooPoor, Confirm, Thanks, Whom,
                  Still, Refund, WhichHero, UnknownHero, HeroAway, OwnSelf, OwnHero, HuntHero,
                  WhichPlayer, HuntPlayer, Words, Betrayed };
     switch (e.topic) {
     case Guild:
-        label(r.text,"What business brings you to the Freelancers' Guild?");
-        label(r.names[0],"Sell troops");
-        label(r.details[0],"Trade your troops for resources.");
-        label(r.names[1],"Hire a company");
-        label(r.details[1],"Send a company after a visible enemy hero or a hostile kingdom.");
+        label(r.text,words.welcome());
+        label(r.names[0],words.sell());
+        label(r.details[0],words.sellHint());
+        label(r.names[1],words.hire());
+        label(r.details[1],words.hireHint());
         break;
-    case Busy: label(r.text,"The guild cannot muster a company here today."); break;
-    case NoEnemy: label(r.text,"The guild has no enemy to hunt."); break;
-    case Nobody: label(r.text,"All companies have been hired. Try again on Monday."); break;
+    case Busy: label(r.text,words.busy()); break;
+    case NoEnemy: label(r.text,words.noEnemy()); break;
+    case Nobody: label(r.text,words.soldOut()); break;
     case Offers:
-        label(r.text,"Which company do you want to hire?");
-        label(r.names[0],"Leave");
+        label(r.text,words.chooseCompany());
+        label(r.names[0],words.leave());
         break;
-    case Leave: label(r.text,"The guild will be here if you change your mind."); break;
-    case TooPoor: label(r.text,"You lack the gold to hire that company."); break;
-    case Confirm: label(r.text,"Reserve these troops for the hunt? You pay when they depart."); break;
-    case Thanks: label(r.text,"The company has left the guild."); break;
+    case Leave: label(r.text,words.farewell()); break;
+    case TooPoor: label(r.text,words.tooPoor()); break;
+    case Confirm: label(r.text,words.confirm()); break;
+    case Thanks: label(r.text,words.departed()); break;
     case Whom:
-        label(r.text,"Who should the company hunt? If the target disappears, the company may turn on you.");
-        label(r.names[0],"An enemy hero");
-        label(r.details[0],"Hunt a visible enemy hero, then pursue the rest of that kingdom.");
-        label(r.names[1],"A kingdom");
-        label(r.details[1],"Hunt the nearest hero of a hostile kingdom.");
+        label(r.text,words.target());
+        label(r.names[0],words.hero());
+        label(r.details[0],words.heroHint());
+        label(r.names[1],words.kingdom());
+        label(r.details[1],words.kingdomHint());
         break;
-    case Still: label(r.text,"Choose another target?"); break;
-    case Refund: label(r.text,"The contract is cancelled. Your gold and the company remain available."); break;
-    case WhichHero: label(r.text,"Choose a visible enemy hero."); break;
+    case Still: label(r.text,words.newTarget()); break;
+    case Refund: label(r.text,words.refund()); break;
+    case WhichHero: label(r.text,words.chooseHero()); break;
     case UnknownHero: case HeroAway: case OwnSelf: case OwnHero:
-        label(r.text,"No eligible target is in sight.");
+        label(r.text,words.unavailable());
         break;
-    case HuntHero: label(r.text,string("The company will hunt ")+e.name+"."); break;
-    case WhichPlayer: label(r.text,"Choose a hostile kingdom."); break;
-    case HuntPlayer: label(r.text,string("The company will hunt the heroes of ")+e.name+"."); break;
+    case HuntHero: label(r.text,words.huntHero(e.name)); break;
+    case WhichPlayer: label(r.text,words.chooseKingdom()); break;
+    case HuntPlayer: label(r.text,words.huntKingdom(e.name)); break;
     case Words:
-        label(r.names[0],"Battle cry (optional)");
-        label(r.text,"What should the company tell its prey?");
+        label(r.names[0],words.cry());
+        label(r.text,words.cryPrompt());
         break;
-    case Betrayed: label(r.text,"The company recognizes its employer's colors and disbands."); break;
+    case Betrayed: label(r.text,words.betrayed()); break;
     }
 }
 }
@@ -786,7 +824,7 @@ void notice(HeroAssignmentResult& r, const string& text)
     label(r.box.text,text);
 }
 
-void input(HeroAssignmentResult& r, Step next, const char* prompt, const char* title)
+void input(HeroAssignmentResult& r, Step next, const string& prompt, const string& title)
 {
     r.step = next;
     r.box.kind = BoxLine;
@@ -811,68 +849,69 @@ void row(HeroAssignmentResult& r, int key, const string& text)
 
 void open(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
 {
+    const auto& words = game.text.espionage;
     if (!e.trained) {
-        notice(r,"Gain a level with Scouting to train a new spy.");
+        notice(r,words.recruit());
     } else if (e.waiting) {
-        menu(r,Dispatch,"Where should your spy serve?");
-        row(r,Post,"Infiltrate a discovered town");
-        if (e.scouting >= 3) row(r,Guard,"Protect one of your towns");
+        menu(r,Dispatch,words.post());
+        row(r,Post,words.infiltrate());
+        if (e.scouting >= 3) row(r,Guard,words.protect());
     } else if (remaining(game,e)) {
-        notice(r,"Your spy will reach "+string(e.name)+" in "+to_string(remaining(game,e))+" day(s).");
+        notice(r,words.enRoute(remaining(game,e),e.name));
     } else if (e.home && !e.guarding) {
         r.task = Recall;
-        notice(r,string(e.name)+" is now friendly. Your spy is ready for new orders.");
+        notice(r,words.friendly(e.name));
     } else {
-        menu(r,Mission,"{"+string(e.name)+"}\n"+to_string(e.success)+" successful operations");
-        row(r,Recall,"Withdraw spy");
-        if (allowed(game,e,Report)) row(r,Report,"Request a status report");
-        if (allowed(game,e,Steal)) row(r,Steal,"Steal resources or copy a spell");
-        if (allowed(game,e,Sabotage)) row(r,Sabotage,"Sabotage a building");
-        if (allowed(game,e,Garrison)) row(r,Garrison,"Attack garrison troops");
-        if (allowed(game,e,Dwelling)) row(r,Dwelling,"Attack a dwelling");
+        menu(r,Mission,words.operations(e.success,e.name));
+        row(r,Recall,words.withdraw());
+        if (allowed(game,e,Report)) row(r,Report,words.requestReport());
+        if (allowed(game,e,Steal)) row(r,Steal,words.steal());
+        if (allowed(game,e,Sabotage)) row(r,Sabotage,words.sabotage());
+        if (allowed(game,e,Garrison)) row(r,Garrison,words.attackGarrison());
+        if (allowed(game,e,Dwelling)) row(r,Dwelling,words.attackDwelling());
     }
 }
 
 void answer(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
 {
+    const auto& words = game.text.espionage;
     switch (e.step) {
     case Dispatch:
-        if (e.reply == Guard) input(r,Protect,"Which of your towns needs a counter-spy?","Town name");
-        if (e.reply == Post) input(r,Infiltrate,"Name a discovered enemy or neutral town.","Town name");
+        if (e.reply == Guard) input(r,Protect,words.whichTown(),words.townName());
+        if (e.reply == Post) input(r,Infiltrate,words.whichTarget(),words.townName());
         break;
     case Protect: case Infiltrate: {
         const int job = e.step == Protect ? Guard : Post;
         if (!allowed(game,e,job)) {
-            notice(r,job == Guard ? "Choose one of your towns without a counter-spy." :
-                                   "Your spy cannot infiltrate that town.");
+            notice(r,job == Guard ? words.invalidPost() : words.invalidTarget());
             break;
         }
         r.task = job;
         const int days = job == Guard ? 1 : travel(game);
-        notice(r,"Your spy will reach "+string(e.name)+(days == 1 ? " tomorrow." : " in "+to_string(days)+" days."));
+        notice(r,days == 1 ? words.arriveTomorrow(e.name) : words.arriveLater(days,e.name));
         break;
     }
     case Mission:
         if (!allowed(game,e,e.reply)) break;
         if (e.reply == Steal) {
-            menu(r,Theft,"What should your spy bring back?");
+            menu(r,Theft,words.whichGoods());
             for (int i=0; i<8; ++i) row(r,i+1,goods[i]);
-            row(r,9,"A spell scroll");
+            row(r,9,words.scroll());
         } else if (e.reply == Dwelling) {
-            menu(r,RaidDwelling,"Choose a dwelling to raid.");
-            for (int i=1; i<=7; ++i) row(r,i,"Level "+to_string(i));
+            menu(r,RaidDwelling,words.whichDwelling());
+            for (int i=1; i<=7; ++i) row(r,i,words.level(i));
         } else {
             r.task = e.reply;
-            if (r.task == Recall) notice(r,"Your spy has left "+string(e.name)+".");
+            if (r.task == Recall) notice(r,words.withdrawn(e.name));
         }
         break;
     case Theft:
-        if (e.reply == 9) input(r,Scroll,"Which spell should your spy copy?","Spell name");
+        if (e.reply == 9) input(r,Scroll,words.whichSpell(),words.spellName());
         else if (e.reply >= 1 && e.reply <= 8) { r.task = Steal; r.index = e.reply-1; }
         break;
     case Scroll:
-        if (e.spell < 0) notice(r,"Unknown spell name.");
-        else if (!e.scrollSpace) notice(r,"Make room for a scroll first.");
+        if (e.spell < 0) notice(r,words.unknownSpell());
+        else if (!e.scrollSpace) notice(r,words.noRoom());
         else { r.task = CopySpell; r.index = e.spell; }
         break;
     case RaidDwelling:
@@ -908,6 +947,7 @@ bool vulnerable(const TownTarget& t, int id)
 
 void resolve(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
 {
+    const auto& words = game.text.espionage;
     const TownTarget& t = e.target;
     TownOutcome& o = r.outcome;
     o.success = t.success;
@@ -922,7 +962,7 @@ void resolve(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
     if (o.exposure > threshold) {
         o.lost = 1;
         o.attempts = 0;
-        notice(r,"Your spy was exposed and lost. Gain another level to recruit a replacement.");
+        notice(r,words.exposed());
         return;
     }
     switch (e.task) {
@@ -932,14 +972,14 @@ void resolve(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
     case Steal: {
         int64_t bonus = int64_t(t.success)*(t.index == resource::gold ? 100 : 1);
         o.amount = int(std::min<int64_t>(t.available,(t.available/10+bonus)/2));
-        if (!o.amount) { notice(r,"The spy could not steal anything unnoticed."); return; }
-        notice(r,"Your spy stole "+to_string(o.amount)+" "+goods[t.index]+".");
+        if (!o.amount) { notice(r,words.theftFailed()); return; }
+        notice(r,words.theft(o.amount,goods[t.index]));
         r.box.pictures[0] = {t.index,o.amount};
         break;
     }
     case CopySpell:
-        if (!level) { notice(r,"The spy could not obtain the requested spell."); return; }
-        notice(r,"Your spy sends a scroll of "+game.name(thingSpell,t.spell)+".");
+        if (!level) { notice(r,words.scrollFailed()); return; }
+        notice(r,words.copied(game.name(thingSpell,t.spell)));
         r.box.pictures[0] = {8,item::spellScroll};
         r.box.pictures[1] = {9,t.spell};
         break;
@@ -949,24 +989,24 @@ void resolve(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
         if (count > 1 && rank > 0)
             o.amount = game.measure("espionage",Metric::Power,0,t.success,rank,0,count-1);
         o.left = count-o.amount;
-        if (!o.amount) { notice(r,"Your spy found no safe opportunity in the garrison."); return; }
-        notice(r,"The spy killed "+to_string(o.amount)+" troops in the garrison.");
+        if (!o.amount) { notice(r,words.garrisonFailed()); return; }
+        notice(r,words.garrisonKilled(o.amount));
         r.box.pictures[0] = {21,t.units[o.slot]};
         break;
     }
     case Dwelling:
         o.amount = game.measure("espionage",Metric::Growth,0,t.success,t.index+1,0,t.available);
-        if (!o.amount) { notice(r,"The dwelling raid failed."); return; }
-        notice(r,"The spy eliminated "+to_string(o.amount)+" recruits in the level "+to_string(t.index+1)+" dwelling.");
+        if (!o.amount) { notice(r,words.dwellingFailed()); return; }
+        notice(r,words.dwellingKilled(o.amount,t.index+1));
         break;
     case Sabotage: {
         int targets[44], n = 0;
         if (o.exposure <= 60)
             for (int i=0; i<44; ++i)
                 if (vulnerable(t,i)) targets[n++] = i;
-        if (!n) { notice(r,"Your spy escaped without damaging any buildings."); return; }
+        if (!n) { notice(r,words.sabotageFailed()); return; }
         o.demolish = targets[game.roll(0,n-1)];
-        notice(r,"Your spy sabotaged a building in "+string(e.name)+".");
+        notice(r,words.sabotaged(e.name));
         r.box.pictures[0] = {22+t.town,o.demolish};
         break;
     }
@@ -976,7 +1016,7 @@ void resolve(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
 }
 
 template<size_t N, size_t Width>
-string list(const char (&items)[N][Width])
+string list(const Book& game, const char (&items)[N][Width])
 {
     string text;
     for (const auto& name : items)
@@ -984,44 +1024,44 @@ string list(const char (&items)[N][Width])
             if (!text.empty()) text += ", ";
             text += name;
         }
-    return text.empty() ? "None" : text;
+    return text.empty() ? game.text.espionage.none() : text;
 }
 
-void report(const HeroAssignment& e, HeroAssignmentResult& r)
+void report(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
 {
+    const auto& words = game.text.espionage;
     const auto& p = e.survey;
     const int* v = p.values;
     string text;
     switch (p.kind) {
     case 1:
-        if (!p.revealed) text = "Your spy could not inspect the treasury.";
+        if (!p.revealed) text = words.treasuryFailed();
         else {
-            text = "{Treasury}";
-            for (int i=0; i<8; ++i) text += "\n"+to_string(v[i])+" "+goods[i];
+            text = words.treasury();
+            for (int i=0; i<8; ++i) text += "\n"+words.funds(v[i],goods[i]);
         }
         break;
     case 2:
         if (p.building == 20 || (p.building >= 27 && p.building <= 29)) return;
-        text = "Completed in "+string(e.name);
+        text = words.completed(e.name);
         r.box.pictures[0] = {22+e.town,p.building};
         break;
     case 3:
-        text = "{Mage Guild}";
+        text = words.mageGuild();
         for (int i=0; i<p.guild && i<5; ++i) {
-            text += "\nLevel "+to_string(i+1);
+            text += "\n"+words.level(i+1);
             for (int slot=0; slot<5-i+p.library; ++slot) {
                 const char* spell = p.spells[i*6+slot];
                 text += slot ? ", " : " - ";
-                text += *spell ? spell : "None";
+                text += *spell ? spell : words.none();
             }
         }
         break;
     case 4: case 5:
-        text = string(p.kind == 4 ? "{Garrison hero} " : "{Visiting hero} ")+p.name+
-            ", level "+to_string(v[0])+"\nAttack "+to_string(v[1])+", Defense "+to_string(v[2])+
-            ", Power "+to_string(v[3])+", Knowledge "+to_string(v[4]);
-        label(r.follow[0],"{Secondary skills}\n"+list(p.skills));
-        label(r.follow[1],"{Equipped artifacts}\n"+list(p.items));
+        text = words.hero(p.name,v[0],p.kind == 4 ? words.garrisonHero() : words.visitor(),
+                          words.stats(v[1],v[2],v[4],v[3]));
+        label(r.follow[0],words.skills(list(game,p.skills)));
+        label(r.follow[1],words.artifacts(list(game,p.items)));
         break;
     default: return;
     }
@@ -1035,11 +1075,11 @@ void assignment(const Book& game, const HeroAssignment& e, HeroAssignmentResult&
     case Answer: answer(game,e,r); break;
     case Authorize: r.accept = allowed(game,e,e.task); break;
     case Resolve: resolve(game,e,r); break;
-    case Survey: report(e,r); break;
+    case Survey: report(game,e,r); break;
     }
     if (r.box.kind == BoxRadio) {
         r.box.start = r.box.count;
-        row(r,0,"Cancel");
+        row(r,0,game.text.espionage.cancel());
     }
 }
 }
@@ -1169,7 +1209,7 @@ void describe(const Book& game, const Description& e, DescriptionResult& r)
 {
     if (e.kind != 1 || (e.id != item::speculum && e.id != item::spyglass)) return;
     const int extra = range(game,1)-range(game,0);
-    if (extra > 0) label(r.text,string(r.text)+" Night patrols search "+to_string(extra)+" extra squares.");
+    if (extra > 0) label(r.text,game.text.night_patrols.searchRange(r.text,extra));
 }
 
 int64_t strength(const Company& t)
@@ -1212,15 +1252,16 @@ void card(VisitCards& r, int slot, int kind, int id, const string& caption)
     label(r.captions[slot],caption);
 }
 
-void offer(VisitCards& r, int face, const string& story, const char* question)
+void offer(const Book& game, VisitCards& r, int face, const string& story, const string& question)
 {
+    const auto& words = game.text.night_patrols;
     r.visitor = {-1,face};
     r.look = 1;
     label(r.text,story);
     label(r.question,question);
-    label(r.hints[0],"Accept");
-    label(r.hints[1],"Decline");
-    label(r.hints[2],"Inspect hero");
+    label(r.hints[0],words.accept());
+    label(r.hints[1],words.decline());
+    label(r.hints[2],words.inspect());
 }
 
 bool useful(const SearchParty& p)
@@ -1231,8 +1272,9 @@ bool useful(const SearchParty& p)
     return false;
 }
 
-bool instructor(const Adventure& visit, const SearchParty& p, AdventureUseResult& out)
+bool instructor(const Book& game, const Adventure& visit, const SearchParty& p, AdventureUseResult& out)
 {
+    const auto& words = game.text.night_patrols;
     const auto& s = p.site;
     auto& r = out.cards;
     int slot = select(p,s.subtype,s.variant,s.quantity != 0);
@@ -1249,16 +1291,16 @@ bool instructor(const Adventure& visit, const SearchParty& p, AdventureUseResult
     r.spendMovement = std::max(0,p.movement);
     r.payment.change[resource::gold] = -price;
     out.pick = price <= gold/2 && t.count >= 4*(7-t.level)*(7-t.level);
-    offer(r,10+s.subtype,"An instructor offers to train a company to rank ten. The army will spend the day drilling.",
-          "Pay the instructor and spend today's movement?");
+    offer(game,r,10+s.subtype,words.instructor(),words.instructorPrompt());
     card(r,0,Troop,t.unit,to_string(t.count));
     card(r,1,Experience,0,"+"+to_string(t.tenth-t.experience));
     card(r,2,resource::gold,0,"-"+to_string(price));
     return true;
 }
 
-bool convert(const SearchParty& p, AdventureUseResult& out)
+bool convert(const Book& game, const SearchParty& p, AdventureUseResult& out)
 {
+    const auto& words = game.text.night_patrols;
     using namespace creature;
     static constexpr int undead[][3] = {
         {walkingDead,zombie,mummy}, {wight,wraith,ghost}, {vampire,vampireLord,vampireLord},
@@ -1283,16 +1325,16 @@ bool convert(const SearchParty& p, AdventureUseResult& out)
     r.slot = slot;
     r.amount = int(std::min<int64_t>(std::min(32767,t.count),strength(t)/p.fight[unit]+1));
     out.pick = row >= 2;
-    offer(r,2,"A necromancer offers to make a company of living soldiers stronger in death.",
-          "Transform these troops?");
+    offer(game,r,2,words.necromancer(),words.necromancerPrompt());
     card(r,0,Troop,t.unit,"-"+to_string(t.count));
     card(r,1,Troop,unit,"+"+to_string(r.amount));
-    label(r.done,"By dawn the troops have returned from the cemetery.");
+    label(r.done,words.transformed());
     return true;
 }
 
 bool sell(const Book& game, const Adventure& visit, const SearchParty& p, AdventureUseResult& out)
 {
+    const auto& words = game.text.night_patrols;
     int candidates[64], n = 0;
     bool seen[109]{};
     for (int i=0; i<64; ++i) {
@@ -1317,17 +1359,17 @@ bool sell(const Book& game, const Adventure& visit, const SearchParty& p, Advent
     r.sell = slot;
     r.payment.change[res] = amount;
     out.pick = p.site.quantity >= 100;
-    offer(r,1,"A collector wants an artifact from your backpack and offers the resource you need most.",
-          "Accept this exchange?");
+    offer(game,r,1,words.collector(),words.collectorPrompt());
     r.look = 0;
     card(r,0,Artifact,p.inventory.pack[slot],"-1");
     card(r,1,res,0,"+"+to_string(amount));
-    label(r.done,"The collector's wagon delivers the agreed payment.");
+    label(r.done,words.paid());
     return true;
 }
 
-bool conflict(const Adventure& visit, const SearchParty& p, AdventureUseResult& out)
+bool conflict(const Book& game, const Adventure& visit, const SearchParty& p, AdventureUseResult& out)
 {
+    const auto& words = game.text.night_patrols;
     const auto& s = p.site;
     if (unsigned(s.unit) >= 197 || unsigned(s.other) >= 197 ||
         p.fight[s.unit] <= 0 || p.fight[s.other] <= 0) return false;
@@ -1342,15 +1384,13 @@ bool conflict(const Adventure& visit, const SearchParty& p, AdventureUseResult& 
     if (visit.human) {
         r.guards = s.other;
         r.count = enemies;
-        offer(r,0,string(p.names[1])+" are surrounded by "+p.names[2]+
-              ". Bring them all home and they may join your army. Otherwise each survivor will pay a reward.",
-              "Intervene in the battle?");
+        offer(game,r,0,words.rescue(p.names[1],p.names[2]),words.rescuePrompt());
         r.visitor = {Attack,0};
         card(r,0,Troop,s.unit,to_string(aided));
         card(r,1,Attack,0,"");
         card(r,2,Troop,s.other,to_string(enemies));
-        label(r.partly,"The survivors offer their thanks and a reward.");
-        label(r.done,"Everyone survived. Take the troops or their offered gold.");
+        label(r.partly,words.partialRescue());
+        label(r.done,words.fullRescue());
         return true;
     }
     int64_t own = power(p), danger = int64_t(enemies)*p.fight[s.other];
@@ -1378,6 +1418,7 @@ bool conflict(const Adventure& visit, const SearchParty& p, AdventureUseResult& 
 
 void encounter(const Book& game, const AdventureUse& e, AdventureUseResult& out)
 {
+    const auto& words = game.text.night_patrols;
     const auto& visit = e.offer.visit;
     if (visit.origin != VisitOriginSearch) return;
     const auto& p = e.search;
@@ -1398,12 +1439,12 @@ void encounter(const Book& game, const AdventureUse& e, AdventureUseResult& out)
         if (visit.human) {
             r.guards = s.unit;
             r.count = s.subtype;
-            offer(r,0,"The patrol found a guarded cache near camp.","Fight the guards for the cache?");
+            offer(game,r,0,words.cache(),words.cachePrompt());
             r.visitor = {Troop,s.unit};
             card(r,0,s.resource,0,to_string(s.quantity));
             card(r,1,Troop,s.unit,to_string(s.subtype));
             r.gains[0] = {s.resource,s.quantity};
-            label(r.done,"Your troops bring the cache back to camp.");
+            label(r.done,words.recovered());
         }
         break;
     case HiddenMerchant:
@@ -1411,13 +1452,12 @@ void encounter(const Book& game, const AdventureUse& e, AdventureUseResult& out)
         r.buy = s.subtype;
         r.payment.change[s.resource] = -s.quantity;
         out.pick = useful(p);
-        offer(r,3+s.resource,"A traveling merchant offers an artifact in exchange for supplies.",
-              "Buy the artifact?");
+        offer(game,r,3+s.resource,words.merchant(),words.merchantPrompt());
         card(r,0,Artifact,s.subtype,"+1");
         card(r,1,s.resource,0,"-"+to_string(s.quantity));
         break;
     case HiddenInstructor:
-        if (!instructor(visit,p,out)) return;
+        if (!instructor(game,visit,p,out)) return;
         break;
     case HiddenMentor:
         if (available < s.quantity || unsigned(s.subtype) >= 4) return;
@@ -1427,8 +1467,7 @@ void encounter(const Book& game, const AdventureUse& e, AdventureUseResult& out)
         if (r.spendMovement > p.movement) return;
         r.payment.change[s.resource] = -s.quantity;
         out.pick = s.quantity <= available/2;
-        offer(r,14+s.subtype,"A retired mentor will teach you for supplies and "+
-              to_string(r.spendMovement)+" movement points.","Take the lesson?");
+        offer(game,r,14+s.subtype,words.mentor(r.spendMovement),words.mentorPrompt());
         card(r,0,Attack+s.subtype,0,"+"+to_string(r.points));
         card(r,1,s.resource,0,"-"+to_string(s.quantity));
         break;
@@ -1437,8 +1476,7 @@ void encounter(const Book& game, const AdventureUse& e, AdventureUseResult& out)
         if (p.mana < r.spendMana || (!visit.human && p.mana/2 < r.spendMana)) return;
         out.pick = 1;
         r.large = 1;
-        offer(r,18,"A fading spirit will lead you to a cache in exchange for spell points.",
-              "Give the spirit your magic?");
+        offer(game,r,18,words.spirit(),words.spiritPrompt());
         card(r,0,Mana,0,"-"+to_string(r.spendMana));
         card(r,1,MixedGoods,0,"?");
         for (int i=0; i<(p.mithril ? 8 : 7); ++i) {
@@ -1446,27 +1484,26 @@ void encounter(const Book& game, const AdventureUse& e, AdventureUseResult& out)
             r.payment.change[i] = std::min(amount,INT_MAX-std::max(0,visit.wallet.resources[i]));
             r.gains[i] = {i,r.payment.change[i]};
         }
-        label(r.done,"The spirit reveals a hidden store of supplies.");
+        label(r.done,words.revealed());
         break;
     case HiddenNecromancer:
-        if (!convert(p,out)) return;
+        if (!convert(game,p,out)) return;
         break;
     case HiddenHoarder:
         if (!sell(game,visit,p,out)) return;
         break;
     case HiddenConflict:
-        if (!conflict(visit,p,out)) return;
+        if (!conflict(game,visit,p,out)) return;
         break;
     case HiddenAssassins:
         if (available < (visit.human ? s.quantity : s.quantity/2)) return;
         r.hire = s.subtype;
         r.payment.change[resource::gold] = -(visit.human ? s.quantity : s.quantity/2);
         out.pick = 1;
-        offer(r,0,"A captured company of Assassins offers to join you. They may strike once each round and vanish.",
-              "Buy the company's freedom?");
+        offer(game,r,0,words.captives(),words.captivesPrompt());
         card(r,0,Troop,creature::rogue,to_string(s.subtype));
         card(r,1,resource::gold,0,"-"+to_string(s.quantity));
-        label(r.done,"The Assassins swear allegiance and disappear into the night.");
+        label(r.done,words.freed());
         break;
     default: return;
     }
@@ -1506,17 +1543,19 @@ void ambush(const Book& game, const BattleAction& e, BattleActionResult& r)
     order.low = 5;
     order.high = 7;
     order.speed = 100;
-    label(order.single,"Assassin");
-    label(order.plural,"Assassins");
-    label(order.appear,"Assassins strike from the shadows!");
-    label(order.leave,"The Assassins vanish.");
+    const auto& words = game.text.night_patrols;
+    label(order.single,words.assassin());
+    label(order.plural,words.assassins());
+    label(order.appear,words.strike());
+    label(order.leave,words.vanish());
     // The host commits this mark only after placing the temporary army.
     (e.actor.side ? r.right[0] : r.left[0]) = {1,1};
 }
 
-string company(int count)
+string company(const Book& game, int count)
 {
-    return to_string(count)+(count == 1 ? " Assassin" : " Assassins");
+    const auto& words = game.text.night_patrols;
+    return count == 1 ? words.single(count) : words.company(count);
 }
 
 void capture(const Book& game, const BattleReward& e, BattleRewardResult& r)
@@ -1525,18 +1564,18 @@ void capture(const Book& game, const BattleReward& e, BattleRewardResult& r)
         e.winner < 0 || e.loser < 0 || e.winner == e.loser || e.followers < 1) return;
     if (!e.interactive || e.simulated) { r.followers = 1; return; }
     r.followers = 2;
-    label(r.prompt,"Recruit the defeated Assassins or demand a ransom?");
-    label(r.hints[0],company(e.followers));
+    label(r.prompt,game.text.night_patrols.ransom());
+    label(r.hints[0],company(game,e.followers));
     const int64_t ransom = game.measure("night_patrols",Metric::Reward,0);
     r.payment.change[resource::gold] = int(std::min<int64_t>(roomForGold(e.wallet),e.followers*ransom));
 }
 
-void controls(const Book&, const ScreenControls& e, ScreenControlsResult& r)
+void controls(const Book& game, const ScreenControls& e, ScreenControlsResult& r)
 {
-    heroButton(e,r,522,"assassins","assasins.def","Assassins",ReplaceDismissLabel);
+    heroButton(e,r,522,"assassins","assasins.def",game.text.night_patrols.assassins(),ReplaceDismissLabel);
 }
 
-void orders(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
+void orders(const Book& game, const ScreenCommand& e, ScreenCommandResult& r)
 {
     if (e.screen != HeroScreen || e.device != InputLeft || e.hero < 0) return;
     const auto& p = e.followers;
@@ -1555,10 +1594,10 @@ void orders(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
     prompt.kind = own ? PromptQuestion : PromptNotice;
     prompt.count = 1;
     prompt.pictures[0] = {Troop,creature::rogue};
-    label(prompt.caption,company(p.count));
-    string text = p.count ? "Assassins can ambush enemies once per combat round." :
-                            "This hero commands no Assassins.";
-    if (own) text += p.idle ? "\n\nResume ambushes?" : "\n\nSuspend ambushes?";
+    label(prompt.caption,company(game,p.count));
+    const auto& words = game.text.night_patrols;
+    string text = p.count ? words.ambush() : words.noAssassins();
+    if (own) text += "\n\n"+(p.idle ? words.resume() : words.suspend());
     label(prompt.text,text);
 }
 }

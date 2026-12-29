@@ -5,6 +5,9 @@
   },
   "open_map": {
     "description": "Before the first day, choose which players know the whole map. Only occupied seats receive sight.",
+    "messages": {
+      "choosePlayers": "Who starts with the map revealed?"
+    },
     "builtin": true
   },
   "nomads": {
@@ -71,7 +74,13 @@
     "builtin": true,
     "definitions": {"limits": {"soloSpeed": 3}}
   },
-  "battle_choice": {"description": "Choose whether to use Quick Combat at the start of a human battle.", "builtin": true},
+  "battle_choice": {
+    "description": "Choose whether to use Quick Combat at the start of a human battle.",
+    "messages": {
+      "quickCombat": "Resolve this battle with Quick Combat?"
+    },
+    "builtin": true
+  },
   "siege_mastery": {
     "description": "Defending Ballistics adds 10% per rank to the damage of fortifications.",
     "builtin": true,
@@ -115,6 +124,10 @@
   },
   "first_aid": {
     "description": "Use a tent after victory to save whole soldiers from one uniformly chosen, affordable group of actual casualties.",
+    "messages": {
+      "rescueOne": "{hero} saves 1 soldier.",
+      "rescueMany": "{hero} saves {count:int} soldiers."
+    },
     "builtin": true,
     "bindings": [{"rule": "training_rates.rescue", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
   },

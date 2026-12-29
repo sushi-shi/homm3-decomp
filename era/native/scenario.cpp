@@ -29,9 +29,9 @@ void campaign(const Book&, const Scenario& e, ScenarioResult& r)
     }
 }
 
-void reveal(const Book&, const NewGame& e, NewGameResult& r)
+void reveal(const Book& b, const NewGame& e, NewGameResult& r)
 {
-    label(r.title,"Who starts with the map revealed?");
+    label(r.title,b.text.open_map.choosePlayers());
     for (int i=0;i<8;++i) {
         if (!e.players[i].occupied) continue;
         r.reveal[i]=e.players[i].human;
@@ -111,11 +111,11 @@ void shortcut(const Book&,const BattlePrepare& e,BattlePrepareResult& r)
         r.shortcut=1;
 }
 
-void quick(const Book&,const BattlePrepare& e,BattlePrepareResult& r)
+void quick(const Book& b,const BattlePrepare& e,BattlePrepareResult& r)
 {
     if (e.stage==2 && e.show && !e.shortcut && (e.leftHuman || e.rightHuman)) {
         r.mode=5;
-        label(r.prompt,"Resolve this battle with Quick Combat?");
+        label(r.prompt,b.text.battle_choice.quickCombat());
     }
 }
 
@@ -171,8 +171,8 @@ void rescue(const Book& game,const FieldRescue& e,FieldRescueResult& r)
     if (!count) return;
     r.slot=tickets[game.roll(0,count-1)];
     r.count=std::min(e.losses[r.slot],budget/e.health[r.slot]);
-    label(r.notice,std::string(e.hero)+" saves "+std::to_string(r.count)+
-        (r.count==1?" soldier.":" soldiers."));
+    const auto& text=game.text.first_aid;
+    label(r.notice,r.count==1 ? text.rescueOne(e.hero) : text.rescueMany(r.count,e.hero));
 }
 
 void ownLosses(const Book&,const BattleResult& e,BattleResultResult& r)
