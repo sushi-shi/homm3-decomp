@@ -3,6 +3,8 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
+local Policy = require("./roster_policy")
 
 local unit, skill = C.creature, C.skill
 local text = T.rebalanced_heroes
@@ -48,9 +50,9 @@ local function training(id: number, upgrade: number, other: number?): Talent
     return {kind = C.specialty.upgrade, target = id, alternate = other or id, upgrade = upgrade, title = to, detail = detail}
 end
 
-local function ability(hero: number, p: E.FactionPolicy): Talent?
-    if p.specialty and hero ~= C.hero.thant then return nil end
-    if p.neutral and hero >= C.hero.pasis and hero <= C.hero.kalt then return nil end
+local function ability(hero: number): Talent?
+    if G.enabled("specialization") and hero ~= C.hero.thant then return nil end
+    if Policy.neutralTown() and hero >= C.hero.pasis and hero <= C.hero.kalt then return nil end
     if hero == C.hero.ufretin then return training(unit.dwarf, unit.battleDwarf)
     elseif hero == C.hero.clancy then return fixed(unit.unicorn, 3, 2, 1)
     elseif hero == C.hero.josephine then return training(unit.obsidianGargoyle, unit.ironGolem, unit.stoneGolem)
@@ -78,8 +80,8 @@ local function ability(hero: number, p: E.FactionPolicy): Talent?
 end
 
 local function champion(e: E.Champion, r: E.ChampionResult)
-    if not e.policy.heroes then return end
-    local talent = ability(e.hero, e.policy)
+    if not Policy.heroes() then return end
+    local talent = ability(e.hero)
     if talent then apply(r, talent) end
 end
 
@@ -88,7 +90,7 @@ local function neutralExperience(): number
 end
 
 local function neutral(e: E.Champion, r: E.ChampionResult)
-    if not e.policy.neutral then return end
+    if not Policy.neutralTown() then return end
     local note = T.neutral_town
     local hero = e.hero
     if hero == C.hero.pasis then apply(r, fixed(unit.werewolf, 2, 1, 2))
@@ -106,10 +108,11 @@ local function neutral(e: E.Champion, r: E.ChampionResult)
     end
 end
 
-local function neutralBonus(e: E.LegacyBonus, r: E.LegacyBonusResult)
-    if e.policy.neutral and e.hero == C.hero.kalt then
-        r.experience = math.min(1000000, r.experience + neutralExperience())
-    end
+local daysOfBlessing, gainsExperience = 999, 9
+local function neutralBonus(_: E.MapPrepared, _: E.MapPreparedResult)
+    local kalt = W.game:hero(C.hero.kalt)
+    local daily = neutralExperience()
+    if kalt and daily > 0 and Policy.neutralTown() then kalt:afflict(gainsExperience, daily, daysOfBlessing) end
 end
 
 return table.freeze({

@@ -3,6 +3,8 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
+local Policy = require("./roster_policy")
 
 local unit, skill, resource = C.creature, C.skill, C.resource
 local conflux = 8
@@ -25,10 +27,6 @@ local lines = {
     {basic = unit.gorynych, elite = unit.rustDragon, dwelling = 91, upgraded = 65,
         original = unit.firebird, improved = unit.phoenix, site = 61, altar = -1},
 }
-
-local function setup(e: E.FactionSetup, r: E.FactionSetupResult)
-    r.options.neutral = e.expanded
-end
 
 local function roster(e: E.TownRoster, r: E.TownRosterResult)
     if not e.expanded or e.town ~= conflux then return end
@@ -60,7 +58,7 @@ local function messenger(e: E.Creature, r: E.CreatureResult)
 end
 
 local function traits(e: E.Creature, r: E.CreatureResult)
-    if not e.policy.neutral then return end
+    if not Policy.neutralTown() then return end
     for level, line in ipairs(lines) do
         if e.id ~= line.basic and e.id ~= line.elite then continue end
         r.town = conflux
@@ -101,7 +99,7 @@ local function describe(e: E.Description, r: E.DescriptionResult)
 end
 
 local function fort(e: E.HillFort, r: E.HillFortResult)
-    if not e.policy.neutral or e.mapSetup then return end
+    if not Policy.neutralTown() or e.mapSetup then return end
     for _, line in ipairs(lines) do
         if e.creature == line.basic then r.upgrade = line.elite end
         if e.creature == line.original then r.upgrade = line.improved end
@@ -109,13 +107,13 @@ local function fort(e: E.HillFort, r: E.HillFortResult)
 end
 
 local function outpost(e: E.Settlement, r: E.SettlementResult)
-    if not e.policy.neutral or e.site < 0 then return end
+    if not Policy.neutralTown() or e.site < 0 then return end
     for _, line in ipairs(lines) do
         local forward = e.site == line.site or e.site == line.altar
         -- Messenger dwellings reuse old altars, so they only convert forward.
         if not forward and (line.basic == unit.fireMessenger or
             (e.site ~= line.dwelling and e.site ~= line.upgraded)) then continue end
-        local elite = e.policy.dwellings and G.roll(0, 9999) < G.measure("chance", 0, {of = "upgraded_dwellings"})
+        local elite = G.enabled("upgraded_dwellings") and G.roll(0, 9999) < G.measure("chance", 0, {of = "upgraded_dwellings"})
         if forward then
             r.site = if elite then line.upgraded else line.dwelling
             r.unit = if elite then line.elite else line.basic
@@ -127,36 +125,42 @@ local function outpost(e: E.Settlement, r: E.SettlementResult)
     end
 end
 
-local function recruits(e: E.Recruits, r: E.RecruitsResult)
-    if not e.policy.neutral or e.hero < 128 or e.hero > 143 then return end
-    r.unit[0] = unit.halfling
+local function recruits(e: E.HeroTroops, r: E.HeroTroopsResult)
+    local hero = e.hero
+    if not hero or not Policy.neutralTown() or hero.id < 128 or hero.id > 143 then return end
+    r.creature[0] = unit.halfling
     r.low[0] = 30
     r.high[0] = 45
-    r.unit[1] = unit.boar
+    r.creature[1] = unit.boar
     r.low[1] = 2
     r.high[1] = 6
-    r.unit[2] = -1
+    r.creature[2] = -1
     r.low[2] = 0
     r.high[2] = 0
 end
 
--- Set defaults before individual scenario skills and stacks are applied.
-local function start(e: E.HeroStart, r: E.HeroStartResult)
-    if not e.loading or not e.policy.neutral or e.hero < 128 or e.hero > 143 then return end
-    if e.hero == C.hero.erdamon then
-        r.skill[skill.tactics] = 0
-        r.skill[skill.estates] = 0
-        r.skill[skill.armorer] = 2
-    end
-    for i = 0, #r.unit - 1 do
-        for _, line in ipairs(lines) do
-            if r.unit[i] == line.original then r.unit[i] = line.basic
-            elseif r.unit[i] == line.improved then r.unit[i] = line.elite end
+-- The settings of the map for its heroes follow.
+local function start(_: E.MapRead, _: E.MapReadResult)
+    if not Policy.neutralTown() then return end
+    for id = 128, 143 do
+        local hero = W.game:hero(id)
+        local army = if hero then hero.army else nil
+        if not hero or not army then continue end
+        if id == C.hero.erdamon then
+            hero:setSkill(skill.tactics, 0)
+            hero:setSkill(skill.estates, 0)
+            hero:setSkill(skill.armorer, 2)
+        end
+        for _, troop in ipairs(army.troops) do
+            for _, line in ipairs(lines) do
+                if troop.creature == line.original then troop:become(line.basic)
+                elseif troop.creature == line.improved then troop:become(line.elite) end
+            end
         end
     end
 end
 
 return table.freeze({
-    setup = setup, roster = roster, traits = traits, describe = describe,
+    roster = roster, traits = traits, describe = describe,
     fort = fort, outpost = outpost, recruits = recruits, start = start,
 })

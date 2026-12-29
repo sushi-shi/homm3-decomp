@@ -658,6 +658,11 @@ event("Combination", dict(slot=Range(0, 3)),
 # game's own visit and may take its place. "Visited" comes after it.
 event("Visiting", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict(handled=bool))
 event("Visited", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict())
+# The troops of a hero are about to be drawn for a tavern: three stacks and
+# the least and most of each. A creature of -1 stands for no stack. The army
+# that a hero has when the map begins is not asked for.
+event("HeroTroops", dict(hero=Ref("Hero")), dict(creature=Array(creatureId, 3), low=Array(Range(0, 32767), 3),
+                                                 high=Array(Range(0, 32767), 3)), preview=True)
 # The map is read and nothing is drawn yet: no hero has risen to a level and
 # no tavern shows anybody.
 event("MapRead", dict(), dict())
@@ -1861,20 +1866,10 @@ event("HeroNotes",dict(lessons=Array(integer,4),cargo=Array(stock,8)),dict(lines
 
 
 
-event("Champion",dict(hero=Range(0,155), policy=policy, ability=integer, subject=integer),
+event("Champion",dict(hero=Range(0,155), ability=integer, subject=integer),
       dict(kind=Range(-1,7), target=integer, alternate=creatureId, upgrade=creatureId,
            attack=Range(-20,50), defense=Range(-20,50), damage=Range(-20,50),
            title=Text(66), detail=Text(480), picture=Range(-1,356), afterMap=bool))
-event("Recruits",dict(hero=Range(0,155), policy=policy, day=integer, random=bool),
-      dict(unit=Array(creatureId,3), low=Array(Range(0,32767),3), high=Array(Range(0,32767),3)))
-# Sent twice for each hero: while the scripts load ("loading"), with the map's own settings
-# for him still to follow, and when the map is complete.
-event("HeroStart",dict(hero=Range(0,155), policy=policy, random=bool, owner=integer, loading=bool),
-      dict(primary=Array(Range(-128,127),4), skill=Array(mastery,28), spell=Array(bool,70),
-           machines=Array(bool,3), unit=Array(creatureId,7), count=Array(stock,7)))
-# The blessings (HE:Y) that a hero starts with, for 999 days.
-event("LegacyBonus",dict(hero=Range(0,155), policy=policy),
-      dict(gold=amount, experience=amount, mana=stat, movement=amount))
 # WoG 67. move: the right end of the new object, counted from the old entrance. squares: left of,
 # on and right of that entrance, then the same three one row above.
 event("Settlement",dict(site=integer, policy=policy),

@@ -807,7 +807,6 @@ void readInstructions()
     joinWarfare(false);
     chooseTrainingRates();             // 78 wog, line 539
     assignSiteSpells();                // 35 wog, line 55
-    prepareHeroes(true);
     mapRead();
 }
 

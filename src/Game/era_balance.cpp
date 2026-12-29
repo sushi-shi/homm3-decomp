@@ -224,7 +224,6 @@ void configureBalance(bool loading)
     for (int i=0; i<kNumHeroes; ++i) {
         THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[i];
         Champion event = {i};
-        event.policy = s_policy;
         event.ability = a.m_type;
         event.subject = a.m_subject;
         ChampionResult& changed = s_heroes[i];
@@ -250,123 +249,28 @@ void restoreBalance()
     memset(&s_policy,0,sizeof(s_policy));
 }
 
-// Keep the original table for the initial roll on an authored map. Apply
-// later changes to a local row so reloading never accumulates bonuses.
+// The first troops of all heroes come from the game's own table, before the
+// map begins.
 void recruitTable(int id, THeroTraits& t)
 {
-    if (!s_playing || !handles(onRecruits))
+    if (!s_playing || !handles(onHeroTroops))
         return;
-    Recruits e = {id};
-    e.policy = s_policy;
-    e.day = gpGame->get_current_turn();
-    e.random = generatedMap();
-    RecruitsResult r = {{t.m_1stStack,t.m_2ndStack,t.m_3rdStack},
+    HeroTroops e = {id};
+    HeroTroopsResult r = {{t.m_1stStack,t.m_2ndStack,t.m_3rdStack},
         {t.m_1stStackLow,t.m_2ndStackLow,t.m_3rdStackLow},
         {t.m_1stStackHigh,t.m_2ndStackHigh,t.m_3rdStackHigh}};
-    if (!emit(e,r) || !unitAvailable(r.unit[0]) || !r.low[0])
+    if (!emit(e,r) || !unitAvailable(r.creature[0]) || !r.low[0])
         return;
     for (int i=0; i<3; ++i)
-        if (r.low[i] > r.high[i] || (r.unit[i] >= 0 && !unitAvailable(r.unit[i]) &&
-            r.unit[i] != eCreatureBallista && r.unit[i] != eCreatureFirstAidTent))
+        if (r.low[i] > r.high[i] || (r.creature[i] >= 0 && !unitAvailable(r.creature[i]) &&
+            r.creature[i] != eCreatureBallista && r.creature[i] != eCreatureFirstAidTent))
             return;
-    t.m_1stStack = TCreatureType(r.unit[0]);
-    t.m_2ndStack = TCreatureType(r.unit[1]);
-    t.m_3rdStack = TCreatureType(r.unit[2]);
+    t.m_1stStack = TCreatureType(r.creature[0]);
+    t.m_2ndStack = TCreatureType(r.creature[1]);
+    t.m_3rdStack = TCreatureType(r.creature[2]);
     t.m_1stStackLow = r.low[0]; t.m_1stStackHigh = r.high[0];
     t.m_2ndStackLow = r.low[1]; t.m_2ndStackHigh = r.high[1];
     t.m_3rdStackLow = r.low[2]; t.m_3rdStackHigh = r.high[2];
-}
-
-static void addMachine(hero* who, int machine)
-{
-    const TArtifactSlot slot = TArtifactSlot(eArtifactSlotWarMachine1+machine);
-    if (who->get_artifact(slot).type == eArtifactNone)
-        who->equip_artifact(TArtifact(eArtifactBallista+machine),slot);
-}
-
-static void prepareHero(hero* who, int id, bool loading)
-{
-    HeroStart e = {id};
-    e.loading = loading;
-    e.policy = s_policy;
-    e.random = generatedMap();
-    e.owner = who->playerOwner;
-    HeroStartResult r = {{0}};
-    int i;
-    for (i=0; i<4; ++i)
-        r.primary[i] = who->GetStoredPrimarySkill(i);
-    for (i=0; i<kNumSecSkills; ++i)
-        r.skill[i] = who->SSLevel[i];
-    for (i=0; i<kNumSpells; ++i)
-        r.spell[i] = who->is_in_spellbook(SpellID(i));
-    for (i=0; i<7; ++i) {
-        r.unit[i] = who->heroArmy.armies[i];
-        r.count[i] = who->heroArmy.numTroops[i];
-    }
-    if (!emit(e,r))
-        return;
-    int total = 0;
-    for (i=0; i<7; ++i) {
-        if (r.unit[i] >= 0 && !unitAvailable(r.unit[i]))
-            return;
-        if (r.unit[i] >= 0 && r.count[i])
-            ++total;
-    }
-    if (total || who->playerOwner < 0)
-        for (i=0; i<7; ++i) {
-            who->heroArmy.armies[i] = r.count[i] ? TCreatureType(r.unit[i]) : eCreatureNone;
-            who->heroArmy.numTroops[i] = r.unit[i] >= 0 ? r.count[i] : 0;
-        }
-    for (i=0; i<4; ++i)
-        if (who->GetStoredPrimarySkill(i) != r.primary[i])
-            who->SetPrimarySkill(TPrimarySkill(i),r.primary[i]);
-    // Free removed slots before adding any new ones.
-    for (i=0; i<kNumSecSkills; ++i)
-        if (who->SSLevel[i] && !r.skill[i])
-            setSkill(who,i,0);
-    for (i=0; i<kNumSecSkills; ++i)
-        if (r.skill[i] && who->SSLevel[i] != r.skill[i])
-            setSkill(who,i,r.skill[i]);
-    for (i=0; i<kNumSpells; ++i)
-        if ((r.spell[i] != 0) != who->is_in_spellbook(SpellID(i))) {
-            if (r.spell[i])
-                who->SetSpellAccess(SpellID(i),true,true);
-            else
-                who->ForgetSpell(SpellID(i));
-        }
-    for (i=0; i<3; ++i)
-        if (r.machines[i])
-            addMachine(who,i);
-}
-
-// "41 wog - rebalanced factions.erm", lines 442 to 482, and "11 wog - neutral town.erm", line 475.
-static void bless(hero* who)
-{
-    enum { Days = 999 };
-    LegacyBonus e = {who->id};
-    e.policy = s_policy;
-    LegacyBonusResult r = {0};
-    if (!emit(e,r))
-        return;
-    if (r.mana)
-        addFate(who,GainsMana,r.mana,Days);
-    if (r.experience)
-        addFate(who,GainsExperience,r.experience,Days);
-    if (r.gold)
-        addFate(who,GainsGold,r.gold,Days);
-    if (r.movement)
-        addFate(who,Hastened,r.movement,Days);
-}
-
-void prepareHeroes(bool loading)
-{
-    if (!handles(onHeroStart))
-        return;
-    for (int i=0; i<kNumHeroes; ++i) {
-        hero* who = gpGame->GetHero(THeroID(i));
-        if (who->id == i)
-            prepareHero(who,i,loading);
-    }
 }
 
 void startHeroes()
@@ -377,14 +281,7 @@ void startHeroes()
         for (int i=0; i<kNumHeroes; ++i)
             if (s_heroes[i].afterMap)
                 applyChampion(g_heroSpecificAbilitiesImp[i],s_heroes[i]);
-    prepareHeroes(false);
     grantCommanderSpecialties();
-    if (handles(onLegacyBonus))
-        for (int i=0; i<kNumHeroes; ++i) {
-            hero* who = gpGame->GetHero(THeroID(i));
-            if (who->id == i)
-                bless(who);
-        }
 }
 
 // "41 wog - rebalanced factions.erm", line 705: no hero upgrades a creature to

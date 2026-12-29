@@ -48,10 +48,10 @@
       "HillFort": "neutral_roster.fort",
       "Description": "neutral_roster.describe",
       "Settlement": "neutral_roster.outpost",
-      "Recruits": "neutral_roster.recruits",
-      "HeroStart": "neutral_roster.start",
+      "HeroTroops": "neutral_roster.recruits",
+      "MapRead": {"rule": "neutral_roster.start", "priority": 9000},
       "Champion": "champion_perks.neutral",
-      "LegacyBonus": "champion_perks.neutralBonus"
+      "MapPrepared": {"rule": "champion_perks.neutralBonus", "priority": 9000}
     },
     "attributes": ["growth", "cost", "power", "reward"],
     "definitions": {
@@ -154,8 +154,8 @@
     },
     "events": {
       "FactionSetup": "hero_defaults.policy",
-      "HeroStart": "hero_defaults.prepare",
-      "LegacyBonus": "hero_defaults.blessing",
+      "MapRead": {"rule": "hero_defaults.prepare", "priority": 9000},
+      "MapPrepared": {"rule": "hero_defaults.blessings", "priority": 9000},
       "Champion": "champion_perks.champion",
       "HeroNote": "hero_defaults.notice"
     },
@@ -166,6 +166,9 @@
   },
   "rebalanced_armies": {
     "description": "Adjust starting forces on random maps and the troops that accompany later tavern hires. A random map using Balanced Army keeps that preset.",
-    "events": {"Recruits": "recruiting_armies.recruits", "HeroStart": "recruiting_armies.startingArmy"}
+    "events": {
+      "HeroTroops": "recruiting_armies.recruits",
+      "MapRead": {"rule": "recruiting_armies.startingArmies", "priority": 9000}
+    }
   }
 }

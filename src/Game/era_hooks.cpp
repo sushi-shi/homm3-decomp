@@ -78,6 +78,7 @@ void Occasion::run()
         break;
     }
     default:
+        report("this hook has no steps of the game between its rules");
         break;
     }
     World::settle();

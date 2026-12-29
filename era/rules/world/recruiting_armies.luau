@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local W = require("../api/world")
 
 local unit = C.creature
 
@@ -15,11 +16,11 @@ local rangers = {
     {unit.dwarf, 2, 4}, {unit.grandElf, 1, 1}, {unit.dwarf, 1, 4}, {unit.woodElf, 1, 1},
 }
 
-local function recruits(e: E.Recruits, r: E.RecruitsResult)
-    if e.random and G.enabled("balanced_army") then return end
-    local hero = e.hero
+local function recruits(e: E.HeroTroops, r: E.HeroTroopsResult)
+    if not e.hero or W.game.generated and G.enabled("balanced_army") then return end
+    local hero = e.hero.id
     local function stack(slot: number, id: number, low: number, high: number)
-        r.unit[slot] = id
+        r.creature[slot] = id
         r.low[slot] = low
         r.high[slot] = high
     end
@@ -54,23 +55,22 @@ local function recruits(e: E.Recruits, r: E.RecruitsResult)
     end
 end
 
-local function startingArmy(e: E.HeroStart, r: E.HeroStartResult)
-    if not e.loading or not e.random or G.enabled("balanced_army") then return end
-    local hero = e.hero
+-- What the hero has in the seven places, and what the hero gets.
+type Stack = {unit: number, count: number}
+local function rearm(hero: number, army: {Stack})
     local function put(slot: number, id: number, count: number)
-        r.unit[slot] = id
-        r.count[slot] = count
+        army[slot + 1] = {unit = id, count = count}
     end
 
-    for i = 0, #r.unit - 1 do
-        local id = r.unit[i]
+    for i = 0, 6 do
+        local id, count = army[i + 1].unit, army[i + 1].count
         if hero >= 16 and hero <= 31 then
             if id == unit.dwarf then put(i, if hero == C.hero.ufretin then unit.battleDwarf else unit.centaur, 5) end
             if id == unit.woodElf then put(i, unit.centaur, 10) end
         elseif hero >= 32 and hero <= 47 and id == unit.stoneGolem then
-            if hero == C.hero.josephine then put(i, unit.ironGolem, 2) else r.unit[i] = unit.stoneGargoyle end
-        elseif hero >= 48 and hero <= 63 and e.policy.enhanced and id == unit.gog then
-            r.count[i] = 3
+            if hero == C.hero.josephine then put(i, unit.ironGolem, 2) else put(i, unit.stoneGargoyle, count) end
+        elseif hero >= 48 and hero <= 63 and G.enabled("enhanced_monsters") and id == unit.gog then
+            put(i, unit.gog, 3)
         elseif hero >= 65 and hero <= 79 and id == unit.walkingDead then
             put(i, unit.wight, 3)
         elseif hero == C.hero.bron and id == unit.basilisk then
@@ -100,4 +100,24 @@ local function startingArmy(e: E.HeroStart, r: E.HeroStartResult)
     end
 end
 
-return table.freeze({recruits = recruits, startingArmy = startingArmy})
+-- A hero who would be left without any troops keeps the old ones.
+local function startingArmies(_: E.MapRead, _: E.MapReadResult)
+    if not W.game.generated or G.enabled("balanced_army") then return end
+    for _, hero in ipairs(W.game.heroes) do
+        local army = hero.army
+        if not army then continue end
+        local stacks: {Stack} = {}
+        for i = 1, 7 do stacks[i] = {unit = -1, count = 0} end
+        for _, troop in ipairs(army.troops) do stacks[troop.slot] = {unit = troop.creature, count = troop.count} end
+        local before = table.clone(stacks)
+        rearm(hero.id, stacks)
+        local total = 0
+        for _, stack in ipairs(stacks) do total += stack.count end
+        if total == 0 and hero.owner then continue end
+        for i, stack in ipairs(stacks) do
+            if stack ~= before[i] then army:set(i, stack.unit, stack.count) end
+        end
+    end
+end
+
+return table.freeze({recruits = recruits, startingArmies = startingArmies})

@@ -3,20 +3,13 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
+local Policy = require("./roster_policy")
 local perks = require("./champion_perks")
 
 local skill = C.skill
 local ballista, tent = 0, 2
 local spell = C.spell
-
-local function policy(_e: E.FactionSetup, r: E.FactionSetupResult)
-    local p = r.options
-    p.heroes = not G.enabled("advanced_classes")
-    p.estates = p.estates or G.enabled("town_estates")
-    p.estatesII = p.estatesII or G.enabled("estate_income")
-    p.resistanceII = p.resistanceII or G.enabled("resistance_set")
-    p.learning = p.learning or G.enabled("daily_learning")
-end
 
 -- Skills are listed in portrait order as pairs of skill and mastery.
 -- Rank zero removes the skill before the scenario applies its own choices.
@@ -24,10 +17,10 @@ type Opening = {
     stats: {number}?, skills: {{number}}, spells: {number}, remove: number?, machine: number?,
 }
 
-local function opening(id: number, p: E.FactionPolicy): Opening
+local function opening(id: number): Opening
     local h: Opening = {skills = {}, spells = {}}
-    local ordinary = not p.specialty
-    local estatesChanged = p.estates or p.estatesII
+    local ordinary = not G.enabled("specialization")
+    local estatesChanged, neutral = Policy.estates(), Policy.neutralTown()
     if id >= 136 and id <= 143 then h.stats = {0, 0, 2, 3} end
     if id == C.hero.sylvia or id == C.hero.voy then
         h.skills = {{skill.navigation, 3}}
@@ -46,7 +39,7 @@ local function opening(id: number, p: E.FactionPolicy): Opening
         h.skills = {{skill.wisdom, 0}, {skill.waterMagic, 2}}
         if ordinary then h.spells = {spell.visions, spell.cure} end
     elseif id == C.hero.sanya or id == C.hero.malcom then
-        if not p.eagle and (id == C.hero.malcom or ordinary) then h.skills = {{skill.eagleEye, 3}} end
+        if not Policy.eagleEye() and (id == C.hero.malcom or ordinary) then h.skills = {{skill.eagleEye, 3}} end
     elseif id == C.hero.loynis or id == C.hero.jeddite then
         h.stats = {0, 0, 2, 2}
         if id == C.hero.jeddite then
@@ -54,7 +47,7 @@ local function opening(id: number, p: E.FactionPolicy): Opening
             h.spells = {spell.blind}
         end
     elseif id == C.hero.ufretin or id == C.hero.thorgrim or id == C.hero.clancy then
-        if not p.resistance and not p.resistanceII then
+        if not Policy.resistance() then
             h.skills = {{skill.resistance, if id == C.hero.thorgrim then 3 else 2}}
         end
     elseif id == C.hero.ryland then
@@ -145,13 +138,13 @@ local function opening(id: number, p: E.FactionPolicy): Opening
     elseif id == C.hero.rosic then
         h.spells = {spell.bless}
     elseif id == C.hero.thunar then
-        if not estatesChanged and not p.neutral then h.skills = {{skill.estates, 0}, {skill.tactics, 2}} end
+        if not estatesChanged and not neutral then h.skills = {{skill.estates, 0}, {skill.tactics, 2}} end
     elseif id == C.hero.lacus then
-        if p.neutral then h.stats = {1, 0, 1, 1} end
+        if neutral then h.stats = {1, 0, 1, 1} end
     elseif id == C.hero.monere then
         h.skills = {{skill.logistics, 0}, if ordinary then {skill.intelligence, 1} else {skill.offence, 2}}
     elseif id == C.hero.erdamon then
-        if not estatesChanged and not p.neutral then h.skills = {{skill.estates, 0}, {skill.armorer, 1}} end
+        if not estatesChanged and not neutral then h.skills = {{skill.estates, 0}, {skill.armorer, 1}} end
     elseif id == C.hero.luna then
         if ordinary then h.spells = {spell.visions} end
     elseif id == C.hero.labetha or id == C.hero.grindan then
@@ -168,28 +161,39 @@ local function opening(id: number, p: E.FactionPolicy): Opening
     return h
 end
 
-local function prepare(e: E.HeroStart, r: E.HeroStartResult)
-    if not e.loading or not e.policy.heroes then return end
-    local h = opening(e.hero, e.policy)
-    if h.stats then
-        for i, value in ipairs(h.stats) do r.primary[i - 1] = value end
+-- The settings of the map for its heroes follow.
+local machines = {[ballista] = C.item.ballista, [tent] = C.item.firstAidTent}
+local function prepare(_: E.MapRead, _: E.MapReadResult)
+    if not Policy.heroes() then return end
+    for _, hero in ipairs(W.game.heroes) do
+        local h = opening(hero.id)
+        for i, value in ipairs(h.stats or {}) do hero:setPrimary(i - 1, value) end
+        -- Free the places of lost skills before new ones take them.
+        for _, pair in ipairs(h.skills) do
+            if pair[2] == 0 then hero:setSkill(pair[1], 0) end
+        end
+        for id = 0, 27 do
+            for _, pair in ipairs(h.skills) do
+                if pair[1] == id and pair[2] > 0 then hero:setSkill(id, pair[2]) end
+            end
+        end
+        if h.remove then hero:forget(h.remove) end
+        for _, id in ipairs(h.spells) do hero:teach(id) end
+        if h.machine and not hero:wears(machines[h.machine]) then hero:equip(machines[h.machine]) end
     end
-    for _, pair in ipairs(h.skills) do r.skill[pair[1]] = pair[2] end
-    if h.remove then r.spell[h.remove] = false end
-    for _, id in ipairs(h.spells) do r.spell[id] = true end
-    if h.machine then r.machines[h.machine] = true end
 end
 
 type Bonus = {gold: number, experience: number, mana: number, movement: number}
 
-local function daily(hero: number, p: E.FactionPolicy): Bonus
+local function daily(hero: number): Bonus
+    local neutral = Policy.neutralTown()
     local b = {gold = 0, experience = 0, mana = 0, movement = 0}
     if hero == C.hero.sylvia or hero == C.hero.voy then
         b.gold = 300
         b.movement = 200
     elseif hero == C.hero.coronius then
         b.experience = 200
-    elseif not p.specialty then
+    elseif not G.enabled("specialization") then
         if hero == C.hero.sorsha or hero == C.hero.ryland or hero == C.hero.aeris or hero == C.hero.krellion then
             b.gold = 200
         elseif hero == C.hero.christian or hero == C.hero.xarfax then
@@ -208,34 +212,38 @@ local function daily(hero: number, p: E.FactionPolicy): Bonus
             b.mana = 4
         elseif hero == C.hero.iona then
             b.gold = 100
-        elseif (hero == C.hero.thunar or hero == C.hero.erdamon) and not p.neutral then
+        elseif (hero == C.hero.thunar or hero == C.hero.erdamon) and not neutral then
             b.gold = 150
-        elseif hero == C.hero.kalt and not p.neutral then
-            b.experience = G.measure("reward", 0, {rank = if p.learning then 1 else 0, high = 1000000})
+        elseif hero == C.hero.kalt and not neutral then
+            b.experience = G.measure("reward", 0, {rank = if G.enabled("daily_learning") then 1 else 0, high = 1000000})
         end
     end
     return b
 end
 
-local function blessing(e: E.LegacyBonus, r: E.LegacyBonusResult)
-    if not e.policy.heroes then return end
-    local b = daily(e.hero, e.policy)
-    r.gold = math.min(1000000, r.gold + b.gold)
-    r.experience = math.min(1000000, r.experience + b.experience)
-    r.mana = math.min(1000, r.mana + b.mana)
-    r.movement = math.min(1000000, r.movement + b.movement)
+-- The blessings stay for 999 days.
+local mana, experience, gold, haste = 7, 9, 21, 65
+local function bless(hero: W.Hero, b: Bonus)
+    if b.mana > 0 then hero:afflict(mana, b.mana, 999) end
+    if b.experience > 0 then hero:afflict(experience, b.experience, 999) end
+    if b.gold > 0 then hero:afflict(gold, b.gold, 999) end
+    if b.movement > 0 then hero:afflict(haste, b.movement, 999) end
+end
+
+local function blessings(_: E.MapPrepared, _: E.MapPreparedResult)
+    if not Policy.heroes() then return end
+    for _, hero in ipairs(W.game.heroes) do bless(hero, daily(hero.id)) end
 end
 
 local function notice(e: E.HeroNote, r: E.HeroNoteResult)
-    local p = e.policy
-    if not p.heroes then return end
+    if not Policy.heroes() then return end
     local note = T.rebalanced_heroes
-    if e.hero == C.hero.inteus and not p.specialty then r.biography = note.inteus() end
-    if e.hero == C.hero.thunar and not p.neutral and not p.estates and not p.estatesII then
+    if e.hero == C.hero.inteus and not G.enabled("specialization") then r.biography = note.inteus() end
+    if e.hero == C.hero.thunar and not Policy.neutralTown() and not Policy.estates() then
         r.biography = note.thunar()
     end
-    local h = opening(e.hero, p)
-    local talent = perks.ability(e.hero, p)
+    local h = opening(e.hero)
+    local talent = perks.ability(e.hero)
     local changes = if talent then talent.detail else ""
     local stats = h.stats
     if stats then
@@ -255,7 +263,7 @@ local function notice(e: E.HeroNote, r: E.HeroNoteResult)
     for _, id in ipairs(h.spells) do
         changes ..= "\n" .. note.learn({spell = G.name("spell", id)})
     end
-    local b = daily(e.hero, p)
+    local b = daily(e.hero)
     if b.gold > 0 then changes ..= "\n" .. note.gold({amount = b.gold}) end
     if b.mana > 0 then changes ..= "\n" .. note.mana({amount = b.mana}) end
     if b.movement > 0 then changes ..= "\n" .. note.movement({amount = b.movement}) end
@@ -263,4 +271,4 @@ local function notice(e: E.HeroNote, r: E.HeroNoteResult)
     if changes ~= "" then r.notice = note.defaults({changes = changes}) end
 end
 
-return table.freeze({policy = policy, prepare = prepare, blessing = blessing, notice = notice})
+return table.freeze({prepare = prepare, blessings = blessings, notice = notice})
