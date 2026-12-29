@@ -70,7 +70,7 @@
     }
   },
   "creature_relationships": {
-    "events": {"CompanyRelations": "army_lessons.camp"},
+    "events": {"TurnStarted": {"rule": "army_lessons.camp", "priority": 2350}},
     "attributes": ["chance"],
     "bindings": [
       {"rule": "beasts_rates.quarrel", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
@@ -88,7 +88,7 @@
       "FactionSetup": "monster_roster.enhance",
       "Creature": "monster_roster.stats",
       "MonsterPerk": "monster_instincts.perks",
-      "TroopLoss": "monster_instincts.decay",
+      "TurnStarted": {"rule": "monster_instincts.decay", "priority": 2150},
       "Damaging": "monster_instincts.exposure",
       "BattleSetup": "monster_instincts.guard",
       "RoundStarted": "monster_instincts.renew",

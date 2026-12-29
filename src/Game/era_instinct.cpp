@@ -64,35 +64,4 @@ void configurePerks()
             s_perks[i] = r;
     }
 }
-
-static void decay(armyGroup& group)
-{
-    for (int i=0; i<7; ++i) {
-        if (group.numTroops[i]<=1 || !perks(group.armies[i]).decay)
-            continue;
-        TroopLoss e = {group.armies[i],group.numTroops[i]};
-        TroopLossResult r = {0};
-        if (emit(e,r) && r.lost>0 && r.lost<e.count) {
-            group.numTroops[i] -= r.lost;
-            syncRanks(group);
-        }
-    }
-}
-
-void monsterMorning(int player)
-{
-    if (!handles(onTroopLoss) || unsigned(player)>=8)
-        return;
-    int i;
-    for (i=0; i<kNumHeroes; ++i) {
-        hero* h = gpGame->GetHero(THeroID(i));
-        if (h->playerOwner==player && h->id==i)
-            decay(h->heroArmy);
-    }
-    for (i=0; i<gpGame->townPool.size(); ++i) {
-        town& city = gpGame->townPool[i];
-        if (city.playerOwner==player && city.garrisonHero<0)
-            decay(city.defenders());
-    }
-}
 }

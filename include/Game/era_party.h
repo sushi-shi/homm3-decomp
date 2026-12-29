@@ -3,7 +3,6 @@
 
 class hero;
 namespace Era {
-void relationsMorning(int owner);
 
 // The battlefield borrows a leader. The adventure hero remains in the
 // roster, on the same tile or boat, and owns the army throughout combat.

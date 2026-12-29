@@ -697,15 +697,9 @@ void startTurn(int player)
     // were seeded. The game restocks them itself on later Mondays.
     if (first && gpGame->get_current_turn()==1)
         mithrilWeek();
-    if (!begin.before(2400))
-        return;
-    relationsMorning(player);
     if (!begin.before(2300))
         return;
     weeklyResearch(player);
-    if (!begin.before(2200))
-        return;
-    monsterMorning(player);
     if (!begin.before(2100))
         return;
     machineDay(player);

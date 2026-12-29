@@ -14,7 +14,7 @@ local function stare(stack: W.Stack, target: W.Stack, _computer: boolean): Comba
     local tier, unit = target.tier, W.game:creature(target.creature)
     if not unit or tier < 1 or tier > 7 or not target:is(C.trait.living) or target:is(C.trait.undead) then return nil end
     local strongest = W.game:creature(c.bloodDragon)
-    if tier == 7 and strongest and strongest.fight > 0 and unit.fight >= strongest.fight then return nil end
+    if tier == 7 and strongest and strongest.fightValue > 0 and unit.fightValue >= strongest.fightValue then return nil end
     if H.gap(stack, target) > G.measure("limit", stack.pace) then return nil end
 
     local health, life = target.health, target.life
@@ -23,7 +23,7 @@ local function stare(stack: W.Stack, target: W.Stack, _computer: boolean): Comba
     })
     if damage == 0 then return nil end
     local deaths = target.count - (life - damage + health - 1) // health
-    local value = N.divideProduct(damage, math.max(1, unit.fight), health, 0)
+    local value = N.divideProduct(damage, math.max(1, unit.fightValue), health, 0)
     return {
         hover = T.death_stare.forecast({damage = damage, killed = deaths, target = target.name}),
         value = math.max(1, N.bounded(value)),
@@ -79,7 +79,7 @@ local function sacrifice(devil: W.Stack, donor: W.Stack, computer: boolean): Com
         if count * 10 > initial * 7 or recovered < health or donor.tier >= 7
             or donor.life > G.measure("cost", missing) then return nil end
         local unit = W.game:creature(donor.creature)
-        local cost, rest = N.divideProduct(donor.count, math.max(1, if unit then unit.fight else 0), recovered, 0)
+        local cost, rest = N.divideProduct(donor.count, math.max(1, if unit then unit.fightValue else 0), recovered, 0)
         value = N.maximum - math.min(N.maximum - 1, cost * 1000 + rest * 1000 // recovered)
     end
     local total = life + recovered

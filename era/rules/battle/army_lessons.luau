@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("../api/numbers")
+local W = require("../api/world")
 local Combat = require("../api/combat")
 local c, skill, item = C.creature, C.skill, C.item
 
@@ -124,55 +125,61 @@ local schools: {Pair} = {
     {{c.efreeti, c.efreetSultan, c.fireMessenger}, {c.fireElemental, c.energyElemental, c.fireMessenger}},
 }
 
-local function health(e: E.CompanyRelations, line: Line): (number, number)
+-- The health of a whole line in an army, and of its pupils.
+local function health(army: W.Army, line: Line): (number, number)
     local total, pupils = 0, 0
-    for i = 0, #e.troops - 1 do
-        local troop = e.troops[i]
-        if troop.count > 0 and troop.hp > 0 and table.find(line, troop.unit) then
-            local hp = troop.count * troop.hp
+    for _, troop in ipairs(army.troops) do
+        local unit = W.game:creature(troop.creature)
+        if unit and table.find(line, unit.id) then
+            local hp = troop.count * unit.health
             total += hp
-            if troop.unit == line[1] then pupils += hp end
+            if unit.id == line[1] then pupils += hp end
         end
     end
     return total, pupils
 end
 
-local function teach(e: E.CompanyRelations, r: E.CompanyRelationsResult, line: Line,
-                     pupils: number, teachers: number, roll: number): string
+local function teach(army: W.Army, line: Line, pupils: number, teachers: number, roll: number): string
     if pupils <= 0 or roll > math.clamp(teachers * 5 // pupils, 1, 25) then return "" end
-    for i = 0, #e.troops - 1 do
-        if e.troops[i].unit == line[1] and e.troops[i].count > 0 then r.units[i] = line[2] end
+    for _, troop in ipairs(army.troops) do
+        if troop.creature == line[1] then troop:become(line[2]) end
     end
     return "\n" .. T.creature_relationships.trained({
         pupils = G.name("units", line[1]), veterans = G.name("units", line[2]),
     })
 end
 
-local function camp(e: E.CompanyRelations, r: E.CompanyRelationsResult)
-    local feud = e.pair < #rivals
-    local pair = if feud then rivals[e.pair + 1] else schools[e.pair - #rivals + 1]
-    local first, firstPupils = health(e, pair[1])
-    if first == 0 then return end
-    local second, secondPupils = health(e, pair[2])
-    if second == 0 then return end
-    local text = T.creature_relationships
-    if feud then
-        if e.morale <= -3 then return end
-        local risk = G.measure("chance", 1400, {rank = e.diplomacy, level = e.luck})
-        if N.succeeds(math.min(10000, risk * (1 - math.min(0, e.morale)))) then
-            r.notes[0] = text.quarrel({
-                first = G.name("units", pair[1][1]), second = G.name("units", pair[2][1]), hero = e.hero,
-            })
-        end
-        return
-    end
+local function quarrel(hero: W.Hero, army: W.Army, pair: Pair)
+    local morale = hero.moraleBonus
+    if morale <= -3 or health(army, pair[1]) == 0 or health(army, pair[2]) == 0 then return end
+    local risk = G.measure("chance", 1400, {rank = hero:skill(skill.diplomacy), level = hero:skill(skill.luck)})
+    if not N.succeeds(math.min(10000, risk * (1 - math.min(0, morale)))) then return end
+    hero.moraleBonus = morale - 1
+    W.ui:message(T.creature_relationships.quarrel({
+        first = G.name("units", pair[1][1]), second = G.name("units", pair[2][1]), hero = hero.name,
+    }))
+end
 
+local function study(hero: W.Hero, army: W.Army, pair: Pair)
+    local first, firstPupils = health(army, pair[1])
+    local second, secondPupils = health(army, pair[2])
+    if first == 0 or second == 0 or (firstPupils == 0 and secondPupils == 0) then return end
     -- One roll for both schools. Splitting a stack never changes the odds.
-    if firstPupils == 0 and secondPupils == 0 then return end
     local roll = G.roll(1, 100)
-    local note = teach(e, r, pair[1], firstPupils, second, roll)
-    note ..= teach(e, r, pair[2], secondPupils, first, roll)
-    if note ~= "" then r.notes[0] = text.training({hero = e.hero}) .. note end
+    local note = teach(army, pair[1], firstPupils, second, roll)
+    note ..= teach(army, pair[2], secondPupils, first, roll)
+    if note ~= "" then W.ui:message(T.creature_relationships.training({hero = hero.name}) .. note) end
+end
+
+local function camp(e: E.TurnStarted, _: E.TurnStartedResult)
+    local player = e.player
+    if not player then return end
+    for _, hero in ipairs(W.game.heroes) do
+        local army = hero.army
+        if hero.owner ~= player or not army then continue end
+        for _, pair in ipairs(rivals) do quarrel(hero, army, pair) end
+        for _, pair in ipairs(schools) do study(hero, army, pair) end
+    end
 end
 
 return table.freeze({

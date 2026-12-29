@@ -5,7 +5,6 @@ namespace Era {
 struct MonsterPerkResult;
 void resetPerks();
 void configurePerks();
-void monsterMorning(int player);
 const MonsterPerkResult& perks(int unit);
 }
 #endif

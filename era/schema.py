@@ -1722,11 +1722,6 @@ event("ChestFill", dict(subtype=integer, mines=integer, level=Array(Range(0,5),7
       dict(rolls=Array(integer,9), artifacts=bool))
 event("ChestCurse", dict(mask=Range(0,15)), dict(spells=Array(Range(0,80),4), duration=Range(0,255)))
 
-
-# WoG 47, once for each pair of kinds that hate or teach each other.
-event("CompanyRelations", dict(pair=Range(0,11), hero=Text(16), morale=integer, diplomacy=mastery,
-                               luck=mastery, troops=Array(troop,7)),
-      dict(units=Array(creatureId,7), counts=Array(stock,7), notes=Array(Text(512),3)))
 battleLeader = record("BattleLeader", id=integer, human=bool, hero=Text(32), female=bool,
                       prayer=Range(0,69), spellName=Text(40), supplies=Array(stock,3))
 # System options precede supplies. Route selection follows reseeding.
@@ -2023,9 +2018,8 @@ event("HeroNote",dict(hero=Range(0,155), policy=policy),dict(biography=Text(640)
 # The Orb of Vulnerability suppresses immunity, but innateResistance
 # applies even under the Orb. A zero revivalTier imposes no tier limit.
 event("MonsterPerk", dict(unit=creatureId, trained=bool),
-      dict(penetration=Range(0,100), slowImmune=bool, decay=bool, spellImmune=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
+      dict(penetration=Range(0,100), slowImmune=bool, spellImmune=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
            revivalTier=Range(0,8)))
-event("TroopLoss", dict(unit=creatureId, count=damage), dict(lost=damage))
 
 event("Specialist", dict(ability=integer, subject=integer, level=integer, tier=integer,
                          hp=integer, spellLevel=integer, damage=bool, anyHex=bool),

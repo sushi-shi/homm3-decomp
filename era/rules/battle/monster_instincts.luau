@@ -92,16 +92,32 @@ local function rest(e: E.Ordered, _: E.OrderedResult)
 end
 
 local function perks(e: E.MonsterPerk, r: E.MonsterPerkResult)
-    if e.unit == c.ghost then r.decay = true end
     if e.trained then
         if e.unit == c.ancientBehemoth or e.unit == c.ghostBehemoth then r.penetration = 40 end
         if e.unit == c.nomad then r.slowImmune = true end
     end
 end
 
-local function decay(e: E.TroopLoss, r: E.TroopLossResult)
-    if e.unit == c.ghost and e.count > 100 then
-        r.lost = e.count - G.measure("growth", e.count, {low = 1, high = e.count, creature = e.unit, quantity = e.count})
+-- Large bands of Ghosts dwindle every morning.
+local function fade(army: W.Army?)
+    if not army then return end
+    for _, troop in ipairs(army.troops) do
+        local count = troop.count
+        if troop.creature == c.ghost and count > 100 then
+            local left = G.measure("growth", count, {low = 1, high = count, creature = c.ghost, quantity = count})
+            if left < count then troop.count = left end
+        end
+    end
+end
+
+local function decay(e: E.TurnStarted, _: E.TurnStartedResult)
+    local player = e.player
+    if not player then return end
+    for _, hero in ipairs(W.game.heroes) do
+        if hero.owner == player then fade(hero.army) end
+    end
+    for _, town in ipairs(player.towns) do
+        if not town.garrison then fade(town.army) end
     end
 end
 

@@ -42,46 +42,6 @@
 #include <string.h>
 
 namespace Era {
-static void relations(hero& who, int pair)
-{
-    armyGroup& army = who.heroArmy;
-    CompanyRelations e = {pair, "", who.moraleBonus, who.SSLevel[eSecSkillDiplomacy],
-                          who.SSLevel[eSecSkillLuck]};
-    sprintf(e.hero, "%.15s", who.name);
-    CompanyRelationsResult r = {{0}};
-    int i;
-    for (i = 0; i < 7; ++i) {
-        readCompany(e.troops[i], &who, i);
-        r.units[i] = e.troops[i].unit;
-        r.counts[i] = e.troops[i].count;
-    }
-    if (!emit(e, r))
-        return;
-    // A quarrel lasts until the next fight. A friendly camp changes
-    // the species in its own slot and keeps its training and banner.
-    if (pair < 8) {
-        if (r.notes[0][0] && who.moraleBonus > -3)
-            --who.moraleBonus;
-    } else {
-        for (i = 0; i < 7; ++i)
-            if (e.troops[i].count > 0 && r.units[i] != e.troops[i].unit && unitAvailable(r.units[i]))
-                retrain(army, i, r.units[i]);
-    }
-    if (r.notes[0][0] && gpGame->IsLocalHuman(who.playerOwner))
-        NormalDialog(r.notes[0], NORMAL_DIALOG_DEFAULT);
-}
-
-// Include heroes stationed in towns.
-void relationsMorning(int owner)
-{
-    if (!handles(onCompanyRelations) || unsigned(owner) >= kNumPlayers)
-        return;
-    for (int id = 0; id < kNumHeroes; ++id)
-        if (gpGame->GetHero(THeroID(id))->playerOwner == owner)
-            for (int pair = 0; pair < 12; ++pair)
-                relations(*gpGame->GetHero(THeroID(id)), pair);
-}
-
 // Use the attacking hero's position and player for battlefield queries.
 // Creating a map hero would also allocate a roster slot and a boat, change
 // the tavern pool, and put a permanent character at risk in a campaign.
