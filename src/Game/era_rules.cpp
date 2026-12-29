@@ -637,7 +637,7 @@ void endTurn()
         return;
     Rules::turn(giCurPlayer, false);
     Occasion rules(onTurnEnded, giCurPlayer);
-    TurnOrder end(TurnPhaseEnd, giCurPlayer, false, -1, &rules);
+    TurnOrder end(TurnPhaseEnd, giCurPlayer, false, &rules);
     if (!end.before(1599))
         return;
     aiTurn(giCurPlayer,true);
@@ -668,7 +668,7 @@ void startTurn(int player)
     // The rules on TurnStarted with a priority above 10000 run in this
     // phase, the others once the interest of the morning is paid.
     Occasion rules(onTurnStarted, player, first);
-    TurnOrder begin(TurnPhaseBegin, player, first, -1, &rules, 10000);
+    TurnOrder begin(TurnPhaseBegin, player, first, &rules, 10000);
     const bool later = gpGame->get_current_turn() > 1;
     if (!begin.before(4000))
         return;
@@ -760,7 +760,7 @@ void startTurn(int player)
     // next is paid only for the bars that he had before.
     if (!begin.finish() || !settleTurn(first))
         return;
-    TurnOrder ready(TurnPhaseReady, player, first, -1, &rules);
+    TurnOrder ready(TurnPhaseReady, player, first, &rules);
     if (!ready.before(2900))
         return;
     if (first)

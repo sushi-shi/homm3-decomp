@@ -314,9 +314,8 @@ ally = record("Ally", alive=bool, human=bool, team=integer, localHuman=bool,
 # first Monday leaves for the starting troops.
 challenge = record("Challenge", day=stock, ai=integer, guards=integer, neutrals=integer,
                    reward=integer, doubled=bool)
-# Starting belongs to the player before the opening AI turn. Weekly follows
-# resource substitutions. Defeat uses map memory and names the defeated seat.
-turnPhase = Choice("day begin settle ready end restore starting weekly defeat")
+# Starting belongs to the player before the opening AI turn.
+turnPhase = Choice("day begin settle ready end restore starting")
 turnSubject = Choice("summary hero ranking object stock afterHeroes")
 turnWalk = Choice("none heroes roster ranking objects dwellings heroesThenSummary inventories actors tavern")
 # Counts belong to the two distinct bins at the candidate town.
@@ -420,7 +419,6 @@ event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=
                    wallet=wallet, hero=turnHero, army=Array(troopSlot, 7), memory=memoryCells,
                    generated=bool, candidates=turnCandidates, options=challenge, site=turnSite,
                    magicWeek=Range(0,46), difficulty=Range(0,4), mithril=bool, relics=Array(bool,3),
-                   defeated=Range(-1,7), harvest=harvestView,
                    monster=turnMonster, handicapWeek=stock, policy=policy, guard=guardView,
                    stock=turnStock, solo=bool, receipts=turnReceipts, afterActors=bool, mapOpen=bool,
                    contracts=turnContracts),
@@ -428,7 +426,6 @@ event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=
            memory=memoryEdits, transfer=transfer, hero=turnHeroChange, ranking=turnRanking, objects=turnObjects,
            join=turnJoin, use=itemUse, equip=turnEquip, forecast=turnForecast, monster=turnMonsterChange, claimWeek=bool,
            refresh=bool, creature=turnCreature, guard=guardChange,
-           harvest=harvestChange,
            send=stockOrder, compare=Range(0,196), chat=Text(300), dailyNotice=bool,
            actors=turnActors, scatter=bool, search=searchPath, resolve=contractAction), actions=True)
 

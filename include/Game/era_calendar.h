@@ -10,8 +10,6 @@ struct type_point;
 
 namespace Era {
 void startCalendar();
-void newWeek();
-void playerDefeated(int player);
 void clearWeek();
 void loadWeek();
 bool weekBonus(int unit);

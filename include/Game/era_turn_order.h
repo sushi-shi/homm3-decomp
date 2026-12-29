@@ -22,7 +22,7 @@ void snapshotHero(TurnHero& dst, const hero& h, bool inspect = true);
 // Turn. A hook that covers two phases keeps the first one above `base`.
 class TurnOrder {
     const TurnPhaseNames m_phase;
-    const int m_player, m_seat, m_defeated;
+    const int m_player, m_seat;
     const bool m_first;
     MemoryActor m_actor;
     Listener m_listener;
@@ -49,7 +49,7 @@ class TurnOrder {
     bool visitObject(const Turn& e, NewmapCell& c, const type_point& p, int row, int total,
                      int& replacements, const TurnObjects& request);
 public:
-    TurnOrder(TurnPhaseNames phase, int player, bool first, int defeated = -1, Occasion* rules = NULL, int base = 0);
+    TurnOrder(TurnPhaseNames phase, int player, bool first, Occasion* rules = NULL, int base = 0);
     bool before(int priority) { return advance(priority, false); }
     bool finish() { return advance(0, true); }
 };

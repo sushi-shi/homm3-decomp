@@ -22,7 +22,7 @@
   },
   "harvest_sites": {
     "description": "Flag windmills, water wheels, mystical gardens and warehouses by visiting them. Collect their weekly stock automatically. Allies may take the current stock without changing the flag.",
-    "events": {"Scenario": "holdings.flags", "Turn": "holdings.delivery"}
+    "events": {"Scenario": "holdings.flags", "WeekStarted": "holdings.delivery", "PlayerLost": "holdings.release"}
   },
   "treasury_spoils": {
     "description": "Conquer a town to seize its share of the former owner's resources, weighted by hall size. Harder settings reduce human spoils. Allied transfers, gifts and taking a gift back yield nothing.",

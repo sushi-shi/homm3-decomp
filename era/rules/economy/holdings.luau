@@ -76,22 +76,26 @@ local function harvest(e: E.AdventureUse, r: E.AdventureUseResult)
 end
 
 local weekly = {55, 109, 112, 142} -- Garden, wheel, mill and warehouse.
-local function delivery(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "weekly" and e.phase ~= "defeat" then return end
-    if e.subject == "summary" then
-        r.walk = "objects"
-        for i, kind in ipairs(weekly) do
-            local row = r.objects.rows[i-1]
-            row.kind, row.subtype, row.together = kind, -1, i > 1
-        end
-        r.objects.count = #weekly
-    elseif e.subject == "object" and e.harvest.active and e.harvest.owner >= 0 then
-        if e.harvest.defeated then
-            r.harvest.owner = "release"
-        elseif e.phase == "weekly" and e.harvest.amount > 0 then
-            r.harvest.collect = true
+local function sites(visit: (W.Object, W.Player) -> ())
+    for _, kind in ipairs(weekly) do
+        for _, site in ipairs(W.game:objects(kind)) do
+            local owner = site.owner
+            if owner then visit(site, owner) end
         end
     end
+end
+
+-- A lost player's flag comes down, whoever still flies it.
+local function release(_: E.PlayerLost, _: E.PlayerLostResult)
+    sites(function(site: W.Object, owner: W.Player)
+        if not owner.alive then site:claim(nil) end
+    end)
+end
+
+local function delivery(_: E.WeekStarted, _: E.WeekStartedResult)
+    sites(function(site: W.Object, owner: W.Player)
+        if owner.alive then site:collect(owner) else site:claim(nil) end
+    end)
 end
 
 local function unite(e: E.Tyrant, r: E.TyrantResult)
@@ -175,6 +179,6 @@ end
 
 return table.freeze({
     market = market, reserves = reserves, oreLeft = oreLeft, flags = flags,
-    harvest = harvest, delivery = delivery, unite = unite, gifts = gifts,
+    harvest = harvest, delivery = delivery, release = release, unite = unite, gifts = gifts,
     marketHint = marketHint, transfer = transfer, commonDivisor = commonDivisor,
 })

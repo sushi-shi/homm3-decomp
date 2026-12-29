@@ -2,6 +2,7 @@
 #include "adventureobjecttype.h"
 #include "era_cells.h"
 #include "era_creature_bank.h"
+#include "era_sites.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -47,10 +48,10 @@ int objectGuards(NewmapCell&, Call& c)
 int objectOwner(NewmapCell& self, Call& c)
 {
     MapTarget it;
-    if (self.type == HERO)
-        return number(c, unsigned(self.extraInfo) < kNumHeroes ? owner(gpGame->heroPool[self.extraInfo].playerOwner) : -1);
+    const bool rider = self.type == HERO && unsigned(self.extraInfo) < kNumHeroes;
+    const int lord = rider ? owner(gpGame->heroPool[self.extraInfo].playerOwner) : -1;
     if (!targetAt(squarePoint(c.id), it))
-        return handle(c, -1);
+        return handle(c, lord);
     if (it.kind == SHIPYARD || it.kind == LIGHTHOUSE) {
         ExtraInfoUnion info;
         info.extraInfo = gpGame->get_cell(type_point(it.x, it.y, it.z))->get_map_extraInfo();
@@ -58,15 +59,19 @@ int objectOwner(NewmapCell& self, Call& c)
             return number(c, owner(info.shipyard_info.owner));
         return number(c, info.extraInfo < gpGame->minePool.size() ? owner(gpGame->minePool[info.extraInfo].playerOwner) : -1);
     }
+    if (flaggedSite(it.kind)) {
+        const Uncovered below(&self);
+        return number(c, owner(harvestOwner(&self)));
+    }
     if (it.pool < 0)
-        return handle(c, -1);
+        return handle(c, lord);
     switch (it.kind) {
     case TOWN: return number(c, owner(gpGame->townPool[it.pool].playerOwner));
     case GARRISON: return number(c, owner(gpGame->garrisonPool[it.pool].playerOwner));
     case MINE: return number(c, owner(gpGame->minePool[it.pool].playerOwner));
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4: return number(c, owner(gpGame->generatorPool[it.pool].get_owner()));
-    default: return handle(c, -1);
+    default: return handle(c, lord);
     }
 }
 

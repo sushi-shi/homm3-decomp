@@ -81,6 +81,8 @@ void snapshotHarvest(HarvestView& site, const NewmapCell& cell, int visitor);
 bool harvestEdits(const HarvestChange& order);
 bool checkHarvest(const HarvestView& site, const HarvestChange& order, const NewmapCell& cell,
                   int visitor, int& rows);
+// Hand the stock to a player and leave the site empty until its next week.
+bool collectHarvest(const HarvestView& site, NewmapCell& cell, int receiver);
 void applyHarvest(const HarvestView& site, const HarvestChange& order, NewmapCell& cell, int visitor);
 void reportHarvest(const HarvestView& site, const HarvestChange& order, int kind);
 void revealSites();

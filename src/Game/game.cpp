@@ -7099,7 +7099,6 @@ void game::PerWeek()
     }
 
     Era::mithrilWeek();
-    Era::newWeek();
     SetupNewRumour();
     GiveTroopsToNeutralTowns();
 

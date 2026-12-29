@@ -17,6 +17,7 @@ class Ref:
     the member cannot come back empty, so a script need not check."""
     entity: str
     always: bool = False
+    optional: bool = False   # an argument that may be left out
 
 
 @dataclass(frozen=True)
@@ -285,10 +286,16 @@ command("Object", "replace", [("kind", INT), ("subtype", INT)],
         "except for a dwelling or a bank, which the game stocks. Refused if it does not fit, and for kinds the game "
         "keeps a record for, such as a mine or a town.")
 command("Object", "remove", [], "Take it off the map. Refused for heroes, boats and towns.")
-get("Object", "owner", Ref("Player"), "The player whose flag flies there.")
+get("Object", "owner", Ref("Player"), "The player whose flag flies there. Nothing for an object without a flag.")
 get("Object", "town", Ref("Town"), "The town, if the object is one.")
 get("Object", "guards", Ref("Army"), "The troops that hold a mine, dwelling, garrison, bank or town.")
 
+command("Object", "claim", [("player", Ref("Player", optional=True))],
+        "Fly a player's flag over a mine, dwelling, garrison, lighthouse, shipyard or a mill of Harvest Sites, or no "
+        "flag at all. Refused for other objects.")
+command("Object", "collect", [("player", Ref("Player"))],
+        "Give what waits in a windmill, water wheel, mystical garden or warehouse to a player and leave it empty. "
+        "Refused if nothing waits.")
 query("Object", "ware", [("slot", INT)], INT, "The artifact of a black market in a slot 0 to 6, -1 for an empty one.")
 command("Object", "setWare", [("slot", INT), ("artifact", INT)], "Fill a slot of a black market, -1 empties it.")
 
@@ -539,8 +546,10 @@ def runtime_members():
 
 
 def _argument(t):
-    """A list of numbers or a flag may be left out, the rows of a dialog may not."""
-    return _luau(t, False) + ("?" if t == BOOL or (isinstance(t, List) and t.item != TEXT) else "")
+    """A list of numbers or a flag may be left out, the rows of a dialog may
+    not. A handle may be left out if it says so."""
+    spare = t.optional if isinstance(t, Ref) else t == BOOL or (isinstance(t, List) and t.item != TEXT)
+    return _luau(t, False) + ("?" if spare else "")
 
 
 def _luau(t, optional=True):

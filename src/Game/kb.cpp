@@ -1940,7 +1940,6 @@ void PlayerDead(i32 iWhichPlayer)
     playerData* player = &gpGame->player[iWhichPlayer];
     gpGame->playerDead[iWhichPlayer] = 1;
     // ES_Hook_OnPlayerDefeated (0x4F186D) runs before the shipyards change hands.
-    Era::playerDefeated(iWhichPlayer);
     Era::playerLost(iWhichPlayer);
 
     for (i32 level = 0; level < gpGame->GetNumMapLevels(); level++) {

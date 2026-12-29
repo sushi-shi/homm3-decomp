@@ -569,14 +569,9 @@ bool applyRequest(const Listener& listener, const MemoryActor& actor,
     return true;
 }
 
-bool distribution(int phase)
-{
-    return phase == TurnPhaseWeekly || phase == TurnPhaseDefeat;
-}
-
 bool mapPhase(int phase)
 {
-    return phase == TurnPhaseDay || phase == TurnPhaseRestore || distribution(phase);
+    return phase == TurnPhaseDay || phase == TurnPhaseRestore;
 }
 
 bool localTurn(int phase, int player)
@@ -596,16 +591,6 @@ bool onRoster(int player, int heroId)
 }
 
 } // namespace
-
-void newWeek()
-{
-    TurnOrder(TurnPhaseWeekly, -1, false).finish();
-}
-
-void playerDefeated(int player)
-{
-    TurnOrder(TurnPhaseDefeat, -1, false, player).finish();
-}
 
 void resetTurnOrder()
 {
@@ -645,13 +630,12 @@ void handOver(int from)
         settleTurn(firstSeat);
 }
 
-TurnOrder::TurnOrder(TurnPhaseNames phase, int player, bool first, int defeated, Occasion* rules, int base)
-    : m_phase(phase), m_player(player), m_seat(giCurPlayer), m_defeated(defeated), m_first(first),
+TurnOrder::TurnOrder(TurnPhaseNames phase, int player, bool first, Occasion* rules, int base)
+    : m_phase(phase), m_player(player), m_seat(giCurPlayer), m_first(first),
       m_actor(mapPhase(phase) ? MemoryActor::forMap() : MemoryActor::forPlayer(player)),
       m_rules(m_actor.current() ? rules : NULL), m_base(base), m_state(Inactive)
 {
     if ((mapPhase(phase) ? player == -1 : unsigned(player) < kNumPlayers) &&
-        (phase == TurnPhaseDefeat ? unsigned(defeated) < kNumPlayers && gpGame->playerDead[defeated] : defeated == -1) &&
         firstListener(onTurn, m_listener) && m_actor.current())
         m_state = Pending;
 }
@@ -782,8 +766,8 @@ void TurnOrder::heroes(int walk, bool refresh)
 void TurnOrder::objects(const Turn& e, const TurnResult& r)
 {
     const TurnObjects& request = r.objects;
-    if ((e.phase != TurnPhaseDay && e.phase != TurnPhaseBegin && e.phase != TurnPhaseReady &&
-         !distribution(e.phase)) || !validSelectors(request)) {
+    if ((e.phase != TurnPhaseDay && e.phase != TurnPhaseBegin && e.phase != TurnPhaseReady) ||
+        !validSelectors(request)) {
         rejectRequest(m_listener, "invalid object selection or turn phase");
         return;
     }
@@ -858,10 +842,6 @@ bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_po
     e.site.z = p.z;
     e.site.kind = cell.type;
     e.site.subtype = cell.objectIndex;
-    if (distribution(m_phase)) {
-        snapshotHarvest(e.harvest,cell,-1);
-        e.site.owner = e.harvest.owner;
-    }
     if (cell.type == MONSTER)
         turnMonster(e, cell, p, request.upgrades != 0);
     if (cell.type == MINE && unsigned(cell.extraInfo) < gpGame->minePool.size())
@@ -886,20 +866,6 @@ bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_po
             rankingRequested(r.ranking) || changeRequested(r) || transferRequested(r.transfer)) {
             rejectRequest(m_listener, "an object response can change only its current site");
             return false;
-        }
-        if (harvestEdits(r.harvest)) {
-            int rows = 0;
-            if (!distribution(m_phase) || guardEdits(r.guard) || monsterEdits(r) ||
-                gpGame->get_current_turn() != e.day || !checkHarvest(e.harvest,r.harvest,cell,-1,rows)) {
-                rejectRequest(m_listener,"invalid delivery or changed stock");
-                return false;
-            }
-            PendingMemory pending;
-            if (!prepareMemory(m_listener,m_actor,e.memory,r.memory,pending,rows))
-                return false;
-            applyHarvest(e.harvest,r.harvest,cell,-1);
-            commitMemory(pending);
-            return true;
         }
         if ((request.replace && (guardEdits(r.guard) || (monsterEdits(r) && !r.monster.action))) ||
             (!request.replace && r.monster.action)) {
@@ -936,7 +902,7 @@ bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_po
 static bool isolatedOrder(const TurnResult& r)
 {
     return !*r.chat && !r.dailyNotice && !r.step && r.prompt.kind == PromptNone && validPrompt(r.prompt) && !walkRequested(r) &&
-           !guardEdits(r.guard) && !harvestEdits(r.harvest) && !monsterEdits(r) && !r.claimWeek && !r.refresh && !creatureRequested(r.creature) && !rankingRequested(r.ranking) &&
+           !guardEdits(r.guard) && !monsterEdits(r) && !r.claimWeek && !r.refresh && !creatureRequested(r.creature) && !rankingRequested(r.ranking) &&
            !transferRequested(r.transfer) && !changeRequested(r) && !r.compare;
 }
 
@@ -1085,7 +1051,6 @@ bool TurnOrder::snapshot(Turn& e, const MemoryActor& actor, int heroId, const Tu
                          bool inspect) const
 {
     calendar(e, m_phase, m_player, m_first);
-    e.defeated = m_defeated;
     if (m_player >= 0 && !snapshotWallet(e.wallet, m_player))
         return false;
     if (heroId >= 0) {
@@ -1140,10 +1105,6 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             (r.walk != WalkNone && r.walk != WalkActors) || changeRequested(r) ||
             transferRequested(r.transfer) || rankingRequested(r.ranking))) {
             rejectRequest(m_listener, "the starting phase accepts only an initial actor walk");
-            return;
-        }
-        if (harvestEdits(r.harvest)) {
-            rejectRequest(m_listener, "a harvest requires an object walk");
             return;
         }
         if (guardEdits(r.guard)) {

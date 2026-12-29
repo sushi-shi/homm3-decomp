@@ -1198,7 +1198,7 @@ void newDay()
 {
     beginDay();
     Occasion rules(onDayStarted);
-    TurnOrder day(TurnPhaseDay, -1, true, -1, &rules);
+    TurnOrder day(TurnPhaseDay, -1, true, &rules);
     const bool monday = gpGame->day == 1, later = gpGame->get_current_turn() > 1;
     if (!day.before(5200))
         return;

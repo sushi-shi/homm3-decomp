@@ -1154,15 +1154,20 @@ bool checkHarvest(const HarvestView& e, const HarvestChange& order, const Newmap
 
 void applyHarvest(const HarvestView& e, const HarvestChange& order, NewmapCell& cell, int visitor)
 {
-    if (order.owner != HarvestOwnerKeep)
+    if (order.owner == HarvestOwnerClaim)
         setHarvestOwner(&cell,visitor);
-    if (!order.collect)
-        return;
-    const int receiver = visitor >= 0 ? visitor : e.owner;
+    if (order.collect)
+        collectHarvest(e,cell,visitor);
+}
+
+// The site counts as visited even when the stock does not fit.
+bool collectHarvest(const HarvestView& e, NewmapCell& cell, int receiver)
+{
     if (cell.type == Warehouse) {
-        if (e.resource == NUM_RESOURCES || gpGame->player[receiver].resources[e.resource] <= INT_MAX-e.amount)
-            emptyWarehouse(&cell,receiver);
-        return;
+        if (e.resource != NUM_RESOURCES && gpGame->player[receiver].resources[e.resource] > INT_MAX-e.amount)
+            return false;
+        emptyWarehouse(&cell,receiver);
+        return true;
     }
     if (cell.type == MYSTICAL_GARDEN) {
         if (unsigned(cell.GetItemId()) < 32)
@@ -1171,17 +1176,17 @@ void applyHarvest(const HarvestView& e, const HarvestChange& order, NewmapCell& 
         cell.SetCellVisited(receiver);
     }
     if (!e.amount)
-        return;
+        return true;
     if (e.cached) {
         const int now = read(Mithril,receiver);
         store(MithrilCache,cell.object_type_index,0);
         store(Mithril,receiver,now > INT_MAX-e.amount ? INT_MAX : now+e.amount);
     } else {
         if (unsigned(e.resource) >= NUM_RESOURCES)
-            return;
+            return false;
         i32& stock = gpGame->player[receiver].resources[e.resource];
         if (stock > INT_MAX-e.amount)
-            return;
+            return false;
         stock += e.amount;
     }
     if (cell.type == MYSTICAL_GARDEN)
@@ -1190,6 +1195,7 @@ void applyHarvest(const HarvestView& e, const HarvestChange& order, NewmapCell& 
         cell.set_wheel_gold(0);
     else
         cell.set_windmill(cell.get_windmill_resource(),0);
+    return true;
 }
 
 void reportHarvest(const HarvestView& e, const HarvestChange& order, int kind)
