@@ -545,8 +545,15 @@ var("Object", "steadfast", BOOL, "A band that never flees.")
 var("Object", "grows", BOOL, "A band that grows every week.")
 command("Object", "become", [("creature", INT)],
         "Turn a band into another creature. It keeps its number, temper, treasure and companions.")
-get("Object", "emptied", BOOL, "A creature bank that has been cleared.")
+# The treasure of a creature bank. The guards are its `guards`.
+var("Object", "emptied", BOOL, "A creature bank that has been cleared. Assign false to open it again for everybody.")
+query("Object", "prize", [("resource", INT)], INT, "The goods in a creature bank.")
+command("Object", "setPrize", [("resource", INT), ("amount", INT)], "Change the goods in a creature bank.")
+get("Object", "prizeCreature", INT, "The creature that joins the victor over a bank, -1 for none.")
+var("Object", "prizeCount", INT, "How many of them, 0 to 127.")
 command("Object", "addArtifact", [("artifact", INT)], "Add an artifact to the treasure of a creature bank.")
+command("Object", "clearPrize", [], "Take all goods, creatures and artifacts out of a creature bank.")
+command("Object", "restock", [], "Draw new guards and a new treasure for a creature bank, as on the first day.")
 query("Object", "fits", [("kind", INT), ("subtype", INT)], BOOL,
       "Whether another object could stand here with the same entrance, covering only ground that is closed now.")
 command("Object", "replace", [("kind", INT), ("subtype", INT)],
@@ -585,6 +592,11 @@ query("Object", "recruits", [("slot", INT)], INT, "How many wait for hire in a s
 command("Object", "setRecruits", [("slot", INT), ("count", INT)], "Change how many wait. Refused above 32767.")
 query("Object", "ware", [("slot", INT)], INT, "The artifact of a black market in a slot 0 to 6, -1 for an empty one.")
 command("Object", "setWare", [("slot", INT), ("artifact", INT)], "Fill a slot of a black market, -1 empties it.")
+
+# These tell about the site beneath a hero or a boat. The game's switch lifts
+# the visitor for the call.
+beneath = {"goal", "custom", "amount", "resource", "artifact", "lesson", "spell", "emptied", "prize", "setPrize",
+           "prizeCreature", "prizeCount", "addArtifact", "clearPrize", "restock"}
 
 entity("Square", "NewmapCell", "A square of the map, with or without an object.")
 get("Square", "number", INT, "The number of the square.")
@@ -994,8 +1006,9 @@ def game_dispatch():
             stem = m.name[0].upper() + m.name[1:]
             out.append(f"    case {m.op}: return {verb}(c, Setting{stem});")
         elif cpp:
+            lift = "const Uncovered site(self); " if m.entity == "Object" and m.name in beneath else ""
             out.append(f"    case {m.op}: {{ {cpp}* self = find{m.entity}(c.id); "
-                       f"return self ? {m.function}(*self, c) : gone(c, \"{m.entity}\"); }}")
+                       f"if (!self) return gone(c, \"{m.entity}\"); {lift}return {m.function}(*self, c); }}")
         else:
             out.append(f"    case {m.op}: return {m.function}(c);")
     out.extend(["    default: return fault(c, \"unknown game call\");", "    }", "}"])

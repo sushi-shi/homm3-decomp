@@ -105,9 +105,10 @@
     "description": "Neutral towns, guarded events and creature banks gain troops weekly. Abandoned mines grow daily. Banks also gain treasure and reopen 28 days after defeat.",
     "definitions": {"rules": {"guardGrowth": true}},
     "events": {
-      "ChallengeWeek": "guard_reinforcements.initialBank",
-      "BankGrowth": "guard_reinforcements.bankBonus",
-      "Turn": "guard_reinforcements.day"
+      "DayStarted": [
+        {"rule": "guard_reinforcements.opening", "priority": 3100},
+        "guard_reinforcements.day"
+      ]
     },
     "attributes": ["growth", "reward", "duration"],
     "messages": {

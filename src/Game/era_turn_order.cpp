@@ -833,32 +833,26 @@ bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_po
         e.site.owner = gpGame->minePool[cell.extraInfo].playerOwner;
     if (cell.type == TOWN && unsigned(cell.extraInfo) < gpGame->townPool.size())
         e.site.owner = gpGame->townPool[cell.extraInfo].playerOwner;
-    // A bank refill entitles the same listener to one more pass at this site.
-    for (int pass = 0; pass < 2; ++pass) {
-        if (m_phase == TurnPhaseDay) {
-            memset(&e.guard, 0, sizeof(e.guard));
-            snapshotGuards(e.guard, cell, p);
-            e.guard.fresh = pass != 0;
-        }
-        TurnResult r = {0};
-        if (!emitOne(m_listener, e, r) || !current())
-            return false;
-        if (*r.chat || r.dailyNotice || r.compare ||
-            creatureRequested(r.creature) || r.refresh ||
-            r.step || r.prompt.kind != PromptNone || !validPrompt(r.prompt) || walkRequested(r) ||
-            rankingRequested(r.ranking) || changeRequested(r) || transferRequested(r.transfer)) {
-            rejectRequest(m_listener, "an object response can change only its current site");
-            return false;
-        }
-        if (!guardEdits(r.guard))
-            return true;
-        if (m_phase != TurnPhaseDay || gpGame->get_current_turn() != e.day ||
-            !applyGuards(e.guard, r.guard, cell, p)) {
-            rejectRequest(m_listener, "invalid guards, timer or treasure for this object");
-            return false;
-        }
-        if (e.guard.kind != GuardKindBank || r.guard.action != GuardActionRefill)
-            return true;
+    if (m_phase == TurnPhaseDay) {
+        memset(&e.guard, 0, sizeof(e.guard));
+        snapshotGuards(e.guard, cell, p);
+    }
+    TurnResult r = {0};
+    if (!emitOne(m_listener, e, r) || !current())
+        return false;
+    if (*r.chat || r.dailyNotice || r.compare ||
+        creatureRequested(r.creature) || r.refresh ||
+        r.step || r.prompt.kind != PromptNone || !validPrompt(r.prompt) || walkRequested(r) ||
+        rankingRequested(r.ranking) || changeRequested(r) || transferRequested(r.transfer)) {
+        rejectRequest(m_listener, "an object response can change only its current site");
+        return false;
+    }
+    if (!guardEdits(r.guard))
+        return true;
+    if (m_phase != TurnPhaseDay || gpGame->get_current_turn() != e.day ||
+        !applyGuards(e.guard, r.guard, cell, p)) {
+        rejectRequest(m_listener, "invalid guards or timer for this object");
+        return false;
     }
     return true;
 }

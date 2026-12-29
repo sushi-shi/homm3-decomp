@@ -3,7 +3,6 @@
 class hero;
 class NewmapCell;
 struct type_point;
-class armyGroup;
 namespace Era {
 struct Challenge;
 void challenge(Challenge& options);
@@ -11,13 +10,9 @@ bool difficultyMenu();
 // Choose aid on a new map and restore temporary spell restrictions on load.
 void startOptions();
 void loadOptions();
-void challengeDay();
 struct Listener;
 struct Turn;
 struct TurnResult;
-// The creature that takes the place of this one if all neutral stacks rise a level, or -1.
-int higherTier(int type);
-void bankGrowth(armyGroup& group);
 void restoreDimensionDoor();
 struct TurnActors;
 bool beginActorOrder(const Listener&,const Turn& e,const TurnActors& plan);

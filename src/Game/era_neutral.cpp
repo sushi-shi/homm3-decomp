@@ -14,8 +14,6 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
-#include "era_creature_bank.h"
-#include "era_bank_rewards.h"
 #include "era_commanders.h"
 #include "era_difficulty.h"
 #include "era_creatures.h"
@@ -25,7 +23,6 @@
 #include "era_cells.h"
 #include "era_ranks.h"
 #include "era_sites.h"
-#include "creature_bank.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
@@ -39,261 +36,33 @@
 
 namespace Era {
 
-// Only ownerless armies are available to guard rules. Reacquire the
-// record after dispatch, before accepting any troop or treasure request.
-struct GuardTarget {
-    int kind;
-    int faction;
-    armyGroup* army;
-    type_creature_bank* bank;
-
-    GuardTarget(NewmapCell& c) : kind(GuardKindNone), faction(-1), army(NULL), bank(NULL)
-    {
-        switch (c.type) {
-        case MINE:
-            if (unsigned(c.extraInfo) < gpGame->minePool.size()) {
-                mine& shaft = gpGame->minePool[c.extraInfo];
-                if (shaft.is_abandoned && shaft.playerOwner == NO_PLAYER) {
-                    kind = GuardKindMine;
-                    army = &shaft.m_guards;
-                }
-            }
-            break;
-        case TOWN:
-            if (unsigned(c.extraInfo) < gpGame->townPool.size()) {
-                town& city = gpGame->townPool[c.extraInfo];
-                if (city.playerOwner >= 0 || unsigned(city.townType) >= kNumTownTypes)
-                    break;
-                if (city.garrisonHero >= 0 && (unsigned(city.garrisonHero) >= kNumHeroes ||
-                    gpGame->GetHero(city.garrisonHero)->playerOwner >= 0))
-                    break;
-                kind = GuardKindTown;
-                faction = city.townType;
-                army = &city.defenders();
-            }
-            break;
-        case EVENT:
-        case BLACK_BOX: {
-            const int index = c.event_info.get_index();
-            if (unsigned(index) < gpGame->worldMap.BlackBoxList.size()) {
-                BlackBoxData& box = gpGame->worldMap.BlackBoxList[index];
-                if (box.HasCustomGuardians) {
-                    kind = GuardKindEvent;
-                    army = &box.Guardians;
-                }
-            }
-            break;
-        }
-        case CREATURE_BANK:
-        case DERELICT_SHIP:
-        case DRAGON_CITY:
-        case SEPULCHER:
-        case SHIPWRECK:
-            if (c.creature_bank_info.index < gpGame->creature_banks.size()) {
-                kind = GuardKindBank;
-                bank = &c.get_creature_bank();
-                army = &bank->guards;
-            }
-            break;
-        case PYRAMID:
-            if (c.objectIndex == 15)
-                kind = GuardKindChamber;
-            break;
-        default:
-            break;
-        }
-    }
-};
-
-void snapshotGuards(GuardView& view, NewmapCell& c, const type_point& p)
+// The Death Chamber is guarded or recovers. Its rule keeps the count.
+void snapshotGuards(GuardView& view, const NewmapCell& c, const type_point& p)
 {
-    GuardTarget target(c);
-    if (target.kind == GuardKindNone)
+    if (c.type != PYRAMID || c.objectIndex != 15)
         return;
-    if (target.kind == GuardKindChamber) {
-        view.kind = target.kind;
-        view.empty = !c.pyramid_is_guarded();
-        view.timer = read(LandmarkState, tile(p)*8+2);
-        return;
-    }
-    if (target.bank) {
-        view.empty = c.creature_bank_info.empty != 0;
-        view.timer = read(BankTimer, tile(p));
-        view.dragons = unitAvailable(eCreatureDracolich);
-    }
-    if (!view.empty && !snapshotArmy(view.army, *target.army))
-        return;
-    view.kind = target.kind;
-    if (target.kind == GuardKindMine)
-        view.ghosts = unitAvailable(eCreatureGhost);
-    if (target.kind == GuardKindTown)
-        for (int tier = 0; tier < kNumCreatureTypesPerTown; ++tier) {
-            const int unit = gDwellingType[target.faction][tier];
-            const int upgrade = gDwellingType[target.faction][tier + kNumCreatureTypesPerTown];
-            view.base[tier] = unitAvailable(unit) ? unit : -1;
-            view.upgraded[tier] = unitAvailable(upgrade) ? upgrade : -1;
-            if (view.base[tier] >= 0)
-                view.growth[tier] = max(0, int(akCreatureTypeTraits[unit].growthRate));
-        }
-    if (target.bank && !view.empty) {
-        const type_creature_bank& bank = *target.bank;
-        const bool officers = commandersEnabled();
-        for (int townId = 0; townId < kNumTownTypes; ++townId) {
-            const int id = eCreatureCommanderDefender + townId;
-            view.officers[townId] = officers && unitAvailable(id) ? id : -1;
-        }
-        for (int i = 0; i < NUM_RESOURCES; ++i)
-            view.rewards[i] = max(0, int(bank.resources[i]));
-        view.rewardUnit = bank.reward_creature;
-        view.troops = max(0, int(bank.reward_creatures));
-    }
-}
-
-static bool hasGuards(const GuardChange& r)
-{
-    for (int i = 0; i < 7; ++i)
-        if (r.guards[i].unit || r.guards[i].count)
-            return true;
-    return false;
-}
-
-static bool hasRewards(const GuardChange& r)
-{
-    if (r.rewardUnit || r.troops)
-        return true;
-    for (int i = 0; i < NUM_RESOURCES; ++i)
-        if (r.rewards[i])
-            return true;
-    return false;
-}
-
-static bool hasTreasure(const GuardChange& r)
-{
-    return r.loot || r.quality || r.artifacts || r.reverse;
+    view.kind = GuardKindChamber;
+    view.empty = !c.pyramid_is_guarded();
+    view.timer = read(LandmarkState, tile(p)*8+2);
 }
 
 bool guardEdits(const GuardChange& r)
 {
-    return r.action != GuardActionNone || r.timer || hasGuards(r) || hasRewards(r) || hasTreasure(r);
-}
-
-static bool validGuards(const GuardChange& r, bool allowEmpty)
-{
-    bool occupied = false;
-    for (int i = 0; i < 7; ++i) {
-        const Gift& g = r.guards[i];
-        if (!g.count) {
-            if (g.unit > 0)
-                return false;
-        } else {
-            if (!unitAvailable(g.unit))
-                return false;
-            occupied = true;
-        }
-    }
-    return occupied || allowEmpty;
-}
-
-// The regular bank constructor owns map-specific definitions and rolls.
-// Explicit orders instead supply every guard and the classes of new prizes.
-static bool refill(type_creature_bank& bank, const NewmapCell& c, const GuardChange& r)
-{
-    if (!r.loot) {
-        if (hasGuards(r) || hasTreasure(r))
-            return false;
-        const int kind = c.type == SHIPWRECK ? const_shipwreck_bank :
-            c.type == DERELICT_SHIP ? const_derelict_bank :
-            c.type == DRAGON_CITY ? const_dragon_bank : bankOf(c.type, c.objectIndex);
-        if (kind < 0 || (kind >= 11 && bankTraits(kind).m_name.empty()))
-            return false;
-        bank.artifacts.clear();
-        initialize_creature_bank(bank, kind, c.creature_bank_info.index);
-        return true;
-    }
-    if (!validGuards(r, false) || (r.artifacts ? !r.quality : (r.quality || r.reverse)))
-        return false;
-    bank.guards.Initialize();
-    for (int i = 0; i < 7; ++i) {
-        const Gift& g = r.guards[i];
-        if (g.count)
-            bank.guards.Add(TCreatureType(g.unit), g.count, i);
-    }
-    bank.resources[GOLD] = r.loot;
-    bank.artifacts.resize(r.artifacts);
-    for (int draw = 0; draw < r.artifacts; ++draw) {
-        const int slot = r.reverse ? r.artifacts-draw-1 : draw;
-        bank.artifacts[slot] = gpGame->GetRandomArtifactId(1 << r.quality);
-    }
-    return true;
-}
-
-static bool replaceGuards(GuardTarget& target, const GuardChange& r)
-{
-    if (!target.army || r.timer || hasTreasure(r) || !validGuards(r, true))
-        return false;
-    if (target.bank) {
-        if ((r.rewardUnit >= 0 || r.troops) && !unitAvailable(r.rewardUnit))
-            return false;
-    } else if (hasRewards(r)) {
-        return false;
-    }
-    for (int i = 0; i < 7; ++i) {
-        const Gift& g = r.guards[i];
-        target.army->armies[i] = g.count ? TCreatureType(g.unit) : eCreatureNone;
-        target.army->numTroops[i] = g.count;
-        if (target.bank)
-            target.bank->resources[i] = r.rewards[i];
-    }
-    if (target.bank) {
-        target.bank->reward_creature = TCreatureType(r.rewardUnit);
-        target.bank->reward_creatures = char(r.troops);
-    }
-    if (target.kind == GuardKindTown)
-        syncRanks(*target.army);
-    return true;
+    return r.action != GuardActionNone || r.timer;
 }
 
 bool applyGuards(const GuardView& view, const GuardChange& r, NewmapCell& c, const type_point& p)
 {
-    GuardTarget target(c);
-    if (target.kind == GuardKindNone || target.kind != view.kind)
+    GuardView now = {0};
+    snapshotGuards(now, c, p);
+    if (now.kind != GuardKindChamber || now.kind != view.kind || now.empty != view.empty || now.timer != view.timer ||
+        r.action == GuardActionNone || (r.action == GuardActionRefill && !view.empty))
         return false;
-    if (target.kind == GuardKindChamber) {
-        if (hasGuards(r) || hasRewards(r) || hasTreasure(r) ||
-            view.empty != !c.pyramid_is_guarded() || view.timer != read(LandmarkState, tile(p)*8+2))
-            return false;
-        if (r.action == GuardActionRefill && view.empty) {
-            c.item_id.visited_bits = 0;
-            c.set_pyramid(true, c.get_pyramid_spell());
-        } else if (r.action != GuardActionTimer) {
-            return false;
-        }
-        store(LandmarkState, tile(p)*8+2, r.timer);
-        return true;
+    if (r.action == GuardActionRefill) {
+        c.item_id.visited_bits = 0;
+        c.set_pyramid(true, c.get_pyramid_spell());
     }
-    if (!target.bank)
-        return r.action == GuardActionReplace && replaceGuards(target, r);
-    if (view.empty != (c.creature_bank_info.empty != 0) || view.timer != read(BankTimer, tile(p)))
-        return false;
-    if (view.empty) {
-        if (hasRewards(r))
-            return false;
-        if (r.action == GuardActionTimer && !hasGuards(r) && !hasTreasure(r)) {
-            store(BankTimer, tile(p), r.timer);
-            return true;
-        }
-        if (r.action != GuardActionRefill || !refill(*target.bank, c, r))
-            return false;
-        store(BankTimer, tile(p), r.timer);
-        bankGrowth(target.bank->guards);
-        c.creature_bank_info.empty = 0;
-        updateBankPicture(c);
-    } else if (r.action != GuardActionReplace || !replaceGuards(target, r)) {
-        return false;
-    }
-    c.creature_bank_info.visited_bits = 0;
-    if (unsigned(c.object_type_index) < gpGame->worldMap.Objects.size())
-        gpGame->worldMap.Objects[c.object_type_index].extraInfo = c.extraInfo;
+    store(LandmarkState, tile(p)*8+2, r.timer);
     return true;
 }
 

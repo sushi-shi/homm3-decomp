@@ -1,5 +1,4 @@
 --!strict
-local E = require("../api/events")
 local Combat = require("../api/combat")
 local G = require("../api/game")
 local C = require("../api/catalog")
@@ -36,17 +35,6 @@ local function commander(id: number): boolean
     return id >= U.paladinA and id <= U.astralSpiritD
 end
 
-local function selectSite(r: E.TurnResult, kind: number, exposed: boolean?)
-    r.walk = "objects"
-    local index = r.objects.count
-    local row = r.objects.rows[index]
-    row.kind = kind
-    row.subtype = -1
-    row.exposedOnly = exposed == true
-    row.together = index ~= 0
-    r.objects.count = index + 1
-end
-
 local ordinary = {20, 18, 15, 12, 8, 6, 5, 3}
 local veteran = {40, 35, 30, 25, 20, 15, 10, 8}
 local function headStart(tier: number): number
@@ -64,5 +52,5 @@ end
 
 return table.freeze({
     sites = sites, encounter = encounter, commander = commander, soldier = Combat.soldier,
-    selectSite = selectSite, headStart = headStart, drawChance = drawChance,
+    headStart = headStart, drawChance = drawChance,
 })

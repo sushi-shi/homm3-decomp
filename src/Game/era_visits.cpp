@@ -711,17 +711,6 @@ bool paymentRequested(const ResourceDelta& payment)
             return true;
     return false;
 }
-
-bool onlyGuards(const AdventureEnterResult& r)
-{
-    if (r.task || r.block || r.enemy != -1 || r.count || r.ask || r.item || r.cargo ||
-        r.text[0] || r.found[0] || r.declined[0] || paymentRequested(r.payment))
-        return false;
-    for (int i = 0; i < 16; ++i)
-        if (r.memory[i].write || r.companion[i].write || r.player[i].write)
-            return false;
-    return true;
-}
 }
 
 bool AdventureVisit::enter()
@@ -750,8 +739,6 @@ bool AdventureVisit::enter()
         if (provides(listener,"careers"))
             e.unlock = secretClasses();
         e.mapRules = activeMapRules();
-        if (cell->type == MINE)
-            snapshotGuards(e.guard,*cell,p);
         e.classes = hasCareers() && unsigned(h->hero_class) < kNumHeroClasses;
         e.market = marketplace(*cell);
         const bool contracts = provides(listener,"contracts");
@@ -762,14 +749,6 @@ bool AdventureVisit::enter()
         copyText(e.name,sizeof(e.name),h->name);
         if (!emitOne(listener,e,r))
             continue;
-        if (guardEdits(r.guard)) {
-            if (!refresh(h,cell) || !activeListener(listener))
-                return false;
-            if (e.guard.kind != GuardKindMine || !onlyGuards(r) || gpGame->get_current_turn() != e.visit.day ||
-                !applyGuards(e.guard,r.guard,*cell,p))
-                rejectRequest(listener,"invalid guard change on entry");
-            continue;
-        }
         const bool fight = r.count != 0;
         if ((fight && (r.block || !gpAdvManager || !unitAvailable(r.enemy))) ||
             (!fight && r.enemy != -1) || (r.block && (r.cargo || paymentRequested(r.payment))) ||

@@ -318,18 +318,11 @@ turnRank = record("TurnRank", slot=Range(0,19), value=integer)
 turnRanking = record("TurnRanking", write=bool, count=Range(0,20), heroes=Array(turnRank,20))
 transfer = record("TurnTransfer", enabled=bool, to=Range(0, 7), amount=Array(stock, 8))
 gift = record("Gift", unit=creatureId, count=stock)
-# Guard armies offered to calendar and visit rules have no live owner.
-guardKind = Choice("none town mine event bank chamber")
-guardAction = Choice("none replace timer refill")
-guardView = record("GuardView", kind=guardKind, army=Array(troopSlot,7),
-                   base=Array(creatureId,7), upgraded=Array(creatureId,7), growth=Array(amount,7),
-                   officers=Array(creatureId,9), ghosts=bool, dragons=bool,
-                   rewards=Array(stock,7), rewardUnit=creatureId, troops=Range(0,127),
-                   timer=amount, empty=bool, fresh=bool)
-guardChange = record("GuardChange", action=guardAction, guards=Array(gift,7),
-                     rewards=Array(stock,7), rewardUnit=creatureId, troops=Range(0,127),
-                     timer=amount, loot=amount, quality=Range(0,4),
-                     artifacts=Range(0,7), reverse=bool)
+# The Death Chamber keeps one counter for the rule that owns it.
+guardKind = Choice("none chamber")
+guardAction = Choice("none timer refill")
+guardView = record("GuardView", kind=guardKind, timer=amount, empty=bool)
+guardChange = record("GuardChange", action=guardAction, timer=amount)
 turnCreature = record("TurnCreature", unit=Range(0,196), hp=amount, gold=amount)
 # Zero starts a subject. A positive step asks for another snapshot for
 # this listener after its prompt or its successfully committed action.
@@ -1434,12 +1427,11 @@ adventureOutcome = Choice("normal refused cancelled accepted")
 entryTask = Choice("none trail monsters remember deliver")
 event("AdventureEnter", dict(visit=adventure, memory=memoryCells, companion=memoryCells,
                              obelisk=integer, unlock=stock, mapRules=integer, player=memoryCells,
-                             classes=bool, market=bool, cargo=Array(stock,8), guard=guardView,
+                             classes=bool, market=bool, cargo=Array(stock,8),
                              water=bool, name=Text(32)),
       dict(block=bool, enemy=creatureId, count=amount, text=Text(400), found=Text(300),
            task=entryTask, ask=bool, declined=Text(300), item=Range(0,7), cargo=stock,
-           player=memoryEdits, payment=resourceDelta, memory=memoryEdits, companion=memoryEdits,
-           guard=guardChange), actions=True)
+           player=memoryEdits, payment=resourceDelta, memory=memoryEdits, companion=memoryEdits), actions=True)
 event("AdventureUse", dict(offer=adventureOffer, cache=adventureCache, goods=adventureGoods,
                            companion=companionLesson, harvest=harvestView,
                            catalog=spellCatalog, seed=integer, luck=mastery,
@@ -2558,9 +2550,6 @@ event("BattleResult", dict(stage=Choice("casualties experience screen aftermath 
 
 
 # The first day of a map and each Monday. The new settings go into the save.
-event("ChallengeWeek",dict(options=challenge),
-      dict(promote=bool, armies=bool, doubled=bool, banks=bool, guards=integer, reward=integer))
-event("BankGrowth",dict(options=challenge, tiers=Array(Range(-1,7),7)),dict(extra=Array(stat,7)))
 
 # Resource loading starts with the spreadsheet's four weighted encounters.
 # The two formations use combat hexes, one per army slot on each side.

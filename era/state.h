@@ -21,7 +21,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mit
              CarriedMachine = 98, TavernScore, TavernDate, ContractsWeek, OfferedBand,
              HiredBand, SpyRecord = 107, RejectRogues,
              RuleMask = 110, OriginalItem, GuardedBanner, ConstructionDay, ConstructionCount,
-             PrayerWeek = 117, BankTimer, TrainingBaseline, TrainerState = 123,
+             PrayerWeek = 117, TrainingBaseline = 119, TrainerState = 123,
              MixedFormation, AITownVisit, AIUnsafe, AILith, ScholarDate = 130,
              OfficerUnlock = 133, TreatedUnit, CurrentMagicWeek, PreviousStock,
              ChallengeChoice, MarketTeam = 141, CampTeam,

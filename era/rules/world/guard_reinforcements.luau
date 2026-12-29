@@ -2,26 +2,43 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
-local U = C.creature
+local State = require("../api/state")
+local W = require("../api/world")
 local Guard = require("./guard_helpers")
-local sites = Guard.sites
+local U, sites = C.creature, Guard.sites
+local game = W.game
 
-local function initialBank(e: E.ChallengeWeek, r: E.ChallengeWeekResult)
-    r.banks = e.options.day == 1
+local gold = C.resource.gold
+local vaults = {sites.bank, sites.derelict, sites.utopia, sites.crypt, sites.wreck}
+
+-- The strongest creatures of tier seven count as a tier of their own.
+local function rank(unit: W.Creature): number
+    local blood = game:creature(U.bloodDragon)
+    local tier = unit.tier - 1
+    return if tier == 6 and unit.fightValue >= (if blood then blood.fightValue else 10000) then 7 else tier
 end
 
-local function bankBonus(e: E.BankGrowth, r: E.BankGrowthResult)
-    local slots = 0
-    for i = 0, #e.tiers - 1 do
-        if e.tiers[i] >= 0 then slots += 1 end
+-- Every stack brings its reinforcements, shared evenly among all of them.
+local function reinforce(army: W.Army?)
+    local troops: {W.Troop} = {}
+    for _, troop in ipairs(if army then army.troops else {}) do
+        if not Guard.commander(troop.creature) then table.insert(troops, troop) end
     end
-    if slots == 0 then return end
     local carry = 0
-    for i = 0, #e.tiers - 1 do
-        if e.tiers[i] < 0 then continue end
-        carry += Guard.headStart(e.tiers[i])
-        r.extra[i] = carry // slots
-        carry %= slots
+    for _, troop in ipairs(troops) do
+        local unit = game:creature(troop.creature)
+        if unit then carry += Guard.headStart(rank(unit)) end
+        troop.count = math.min(2147483647, troop.count + carry // #troops)
+        carry %= #troops
+    end
+end
+
+local function opening(_: E.DayStarted, _: E.DayStartedResult)
+    if game.day ~= 1 then return end
+    for _, kind in ipairs(vaults) do
+        for _, vault in ipairs(game:objects(kind)) do
+            if vault.kind == kind and not vault.emptied then reinforce(vault.guards) end
+        end
     end
 end
 
@@ -32,153 +49,168 @@ local function weekly(count: number, veteran: boolean): number
     })
 end
 
-local function fillBank(g: E.GuardView, r: E.GuardChange, kind: number)
-    -- The day after a bank falls is the first day of its recovery.
-    local days = if g.timer > 0 then g.timer else G.measure("duration", 0, {low = 1, high = 1000001})
-    r.timer = days - 1
-    if r.timer > 0 then
-        r.action = "timer"
-        return
+local function furnish(vault: W.Object, posts: {{number}}, loot: number, quality: number, items: number, reverse: boolean)
+    local army = vault.guards
+    if not army then return end
+    for slot = 1, 7 do
+        local post = posts[slot]
+        army:set(slot, if post then post[1] else U.pikeman, if post then post[2] else 0)
     end
-
-    r.action = "refill"
-    local function post(slot: number, unit: number, count: number)
-        r.guards[slot].unit = unit
-        r.guards[slot].count = count
+    vault:clearPrize()
+    vault:setPrize(gold, loot)
+    local drawn: {number} = {}
+    for _ = 1, items do
+        local id = game:drawArtifact(quality)
+        if id then table.insert(drawn, if reverse then 1 else #drawn + 1, id) end
     end
-    if kind == sites.utopia and not G.enabled("dragonmaster") then
-        post(0, U.faerieDragon, 3)
-        post(1, U.rustDragon, 2)
-        post(2, U.crystalDragon, 2)
-        post(3, U.azureDragon, 1)
-        if g.dragons then
-            post(4, U.diamondDragon, 3)
-            post(5, U.darknessDragon, 3)
-        end
-        r.loot = 70000
-        r.quality = 4
-        r.artifacts = 7
-    elseif kind == sites.crypt then
-        post(0, U.skeletonWarrior, 20)
-        post(1, U.zombie, 20)
-        post(2, U.wight, 20)
-        post(3, U.vampire, 10)
-        post(4, U.vampireLord, 6)
-        post(5, U.lich, 3)
-        r.loot = 6000
-        r.quality = 2
-        r.artifacts = 2
-        r.reverse = true
-    end
-    -- Other banks draw their new guards and treasure from the scenario.
+    for _, id in ipairs(drawn) do vault:addArtifact(id) end
 end
 
-local function trainBank(g: E.GuardView, r: E.GuardChange, week: number, veteran: boolean)
-    local first, officer = -1, -1
-    for i = 0, #g.army - 1 do
-        local stack = g.army[i]
-        if stack.count <= 0 or Guard.commander(stack.unit) then continue end
-        if first < 0 then first = i end
-        if officer < 0 and stack.faction >= 0 and stack.faction < #g.officers then
-            officer = g.officers[stack.faction]
-        end
-    end
+-- The day after a bank falls is the first day of its recovery.
+local recovery = State.object("guard_growth.recovery")
+local function reopen(vault: W.Object): boolean
+    local waiting = recovery:get(vault)
+    local days = if waiting > 0 then waiting else G.measure("duration", 0, {low = 1, high = 1000001})
+    recovery:set(vault, days - 1)
+    if days > 1 then return false end
 
-    -- A reopened site catches up once, including a Monday reopening.
-    local start = if g.fresh then 1 else week
-    for i = 0, #r.guards - 1 do
-        local row = r.guards[i]
-        if row.count == 0 and first >= 0 then
-            if i == 6 then
-                if officer >= 0 then
-                    row.unit = officer
-                    row.count = 1
-                end
-            else
-                row.unit = g.army[first].unit
-                row.count = 1 + g.army[first].count // 2
+    if vault.site == sites.utopia and not G.enabled("dragonmaster") then
+        local posts = {{U.faerieDragon, 3}, {U.rustDragon, 2}, {U.crystalDragon, 2}, {U.azureDragon, 1}}
+        if game:creature(U.dracolich) then
+            table.insert(posts, {U.diamondDragon, 3})
+            table.insert(posts, {U.darknessDragon, 3})
+        end
+        furnish(vault, posts, 70000, 4, 7, false)
+    elseif vault.site == sites.crypt then
+        furnish(vault, {
+            {U.skeletonWarrior, 20}, {U.zombie, 20}, {U.wight, 20}, {U.vampire, 10}, {U.vampireLord, 6}, {U.lich, 3},
+        }, 6000, 2, 2, true)
+    else
+        -- Other banks draw their new guards and treasure from the scenario.
+        vault:restock()
+    end
+    reinforce(vault.guards)
+    vault.emptied = false
+    return true
+end
+
+-- Weeks are counted from the start of the game. A bank that has just been
+-- reopened catches up with all of them at once.
+local function train(vault: W.Object, first: number, week: number, veteran: boolean)
+    local army = vault.guards
+    if not army then return end
+    local units: {[number]: number}, counts: {[number]: number} = {}, {}
+    local model, officer: number? = 0, nil
+    for _, troop in ipairs(army.troops) do
+        units[troop.slot], counts[troop.slot] = troop.creature, troop.count
+        if Guard.commander(troop.creature) then continue end
+        if model == 0 then model = troop.slot end
+        local unit = game:creature(troop.creature)
+        if not officer and unit and unit.faction >= 0 then officer = U.paladinD + unit.faction end
+    end
+    for slot = 1, 7 do
+        local unit, count = units[slot], counts[slot] or 0
+        if count == 0 and model > 0 then
+            if slot < 7 then
+                unit, count = units[model], 1 + counts[model] // 2
+            elseif officer and G.provider("commanders") and game:creature(officer) then
+                unit, count = officer, 1
             end
         end
-        if row.count > 0 and not Guard.commander(row.unit) then
-            local count = row.count
-            for _ = start, week do
-                if count >= 500000 then break end
-                count = weekly(count, veteran)
-            end
-            row.count = count
+        if count > 0 and not Guard.commander(unit) then
+            for _ = first, week do count = weekly(count, veteran) end
         end
-        local funds = g.rewards[i]
-        for w = start, week do
-            if funds <= 0 or funds >= 2147483647 then break end
+        if count > 0 then army:set(slot, unit, count) end
+    end
+    for id = 0, 6 do
+        local funds = vault:prize(id)
+        if funds <= 0 then continue end
+        for w = first, week do
+            if funds >= 2147483647 then break end
             funds = G.measure("reward", funds, {low = funds + (if w % 3 == 0 then 1 else 0)})
         end
-        r.rewards[i] = funds
+        vault:setPrize(id, funds)
     end
-    r.rewardUnit = g.rewardUnit
-    r.troops = g.troops
-    if g.rewardUnit >= 0 and g.troops > 0 then
-        r.troops = math.min(127, g.troops + week // 3 - (start - 1) // 3)
+    if vault.prizeCreature >= 0 and vault.prizeCount > 0 then
+        vault.prizeCount = math.min(127, vault.prizeCount + week // 3 - (first - 1) // 3)
     end
 end
 
-local daily = {sites.bank, sites.derelict, sites.utopia, sites.crypt, sites.wreck, sites.mine}
-local mondayOnly = {sites.town, sites.event, sites.pandora}
-local function day(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "day" or e.day <= 1 then return end
-    local monday = e.weekday == 1
-    if e.subject == "summary" then
-        for _, kind in ipairs(daily) do Guard.selectSite(r, kind) end
-        if monday then
-            for _, kind in ipairs(mondayOnly) do Guard.selectSite(r, kind) end
+-- The squatters of an abandoned mine multiply every day.
+local function haunt(army: W.Army)
+    local unit = if game:creature(U.ghost) then U.ghost else U.troglodyte
+    local counts: {[number]: number} = {}
+    for _, troop in ipairs(army.troops) do counts[troop.slot] = troop.count end
+    for slot = 1, 7 do
+        local count = counts[slot] or 0
+        if count < 500000 then
+            local base = math.max(50, count)
+            local extra = math.max(1, base * G.roll(1, 3) // 100)
+            count = math.min(500000, base + extra + G.roll(1, 3))
         end
-        return
+        army:set(slot, unit, count)
     end
-    if e.subject ~= "object" then return end
+end
 
-    local g, out = e.guard, r.guard
-    if g.kind == "bank" and g.empty then
-        fillBank(g, out, e.site.kind)
-        return
-    end
-    if g.kind ~= "mine" and not monday and not g.fresh then return end
-    if g.kind ~= "bank" and g.kind ~= "town" and g.kind ~= "mine" and g.kind ~= "event" then return end
-    out.action = "replace"
-    for i = 0, #out.guards - 1 do
-        out.guards[i].unit = g.army[i].unit
-        out.guards[i].count = g.army[i].count
-    end
-    local veteran = G.enabled("veteran_guards")
-    if g.kind == "bank" then
-        trainBank(g, out, e.week, veteran)
-        return
-    end
-
+-- A town without an owner recruits from its own dwellings.
+local function muster(town: W.Town, week: number, veteran: boolean)
+    local leader = town.garrison
+    if town.owner or leader and leader.owner then return end
+    local army = if leader then leader.army else town.army
+    if not army then return end
+    local units: {[number]: number}, counts: {[number]: number} = {}, {}
+    for _, troop in ipairs(army.troops) do units[troop.slot], counts[troop.slot] = troop.creature, troop.count end
     local added = false
-    for i = 0, #out.guards - 1 do
-        local stack = out.guards[i]
-        if g.kind == "mine" then
-            stack.unit = if g.ghosts then U.ghost else U.troglodyte
-            if stack.count < 500000 then
-                local base = math.max(50, stack.count)
-                local extra = math.max(1, base * G.roll(1, 3) // 100)
-                stack.count = math.min(500000, base + extra + G.roll(1, 3))
-            end
-        elseif g.kind == "event" then
-            if stack.count > 0 and not Guard.commander(stack.unit) then stack.count = weekly(stack.count, false) end
-        elseif g.kind == "town" then
-            local tier = if stack.count > 0 then g.army[i].level else math.min(e.week, i)
-            if stack.count > 0 and not Guard.commander(stack.unit) then stack.count = weekly(stack.count, veteran) end
-            if tier < 0 or tier >= #g.base or g.base[tier] < 0 then continue end
-            if stack.count == 0 and not added and g.growth[tier] > 0 then
-                stack.unit = g.base[tier]
-                stack.count = math.max(1, g.growth[tier] * (if veteran then 4 else 3) // 2)
+    for slot = 1, 7 do
+        local id: number = units[slot] or -1
+        local count: number = counts[slot] or 0
+        local unit = if count > 0 then game:creature(id) else nil
+        local tier = if unit then unit.tier else math.min(week + 1, slot)
+        if count > 0 and not Guard.commander(id) then count = weekly(count, veteran) end
+        local basic = if tier >= 1 and tier <= 7 then game:recruit(town.faction, tier, false) else nil
+        if basic then
+            if count == 0 and not added and basic.growth > 0 then
+                id = basic.id
+                count = math.max(1, basic.growth * (if veteran then 4 else 3) // 2)
                 added = true
             end
-            if stack.count > 0 and stack.unit == g.base[tier] and g.upgraded[tier] >= 0 and G.roll(1, 10) == 1 then
-                stack.unit = g.upgraded[tier]
+            local better = game:recruit(town.faction, tier, true)
+            if count > 0 and id == basic.id and better and G.roll(1, 10) == 1 then id = better.id end
+        end
+        if count > 0 then army:set(slot, id, count) end
+    end
+end
+
+local function day(_: E.DayStarted, _: E.DayStartedResult)
+    if game.day <= 1 then return end
+    local monday = game.weekday == 1
+    local week = (game.month - 1) * 4 + game.week
+    local veteran = G.enabled("veteran_guards")
+    for _, kind in ipairs(vaults) do
+        for _, vault in ipairs(game:objects(kind)) do
+            if vault.emptied then
+                if reopen(vault) then train(vault, 1, week, veteran) end
+            elseif monday then
+                train(vault, week, week, veteran)
+            end
+        end
+    end
+    for _, mine in ipairs(game:objects(sites.mine)) do
+        local army = mine.guards
+        if mine.subtype == 7 and army and not mine.owner then haunt(army) end
+    end
+    if not monday then return end
+    for _, object in ipairs(game:objects(sites.town)) do
+        if object.town then muster(object.town, week, veteran) end
+    end
+    for _, kind in ipairs({sites.event, sites.pandora}) do
+        for _, object in ipairs(game:objects(kind)) do
+            local army = object.guards
+            for _, troop in ipairs(if army then army.troops else {}) do
+                if not Guard.commander(troop.creature) then troop.count = weekly(troop.count, false) end
             end
         end
     end
 end
 
-return table.freeze({initialBank = initialBank, bankBonus = bankBonus, day = day})
+return table.freeze({opening = opening, day = day})

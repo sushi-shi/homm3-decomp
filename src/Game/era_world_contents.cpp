@@ -22,6 +22,7 @@
 #include <limits.h>
 #include <set>
 #include <stdio.h>
+#include <string.h>
 #include <vector>
 
 // What a map object holds, and the commands that put one object in the
@@ -375,6 +376,83 @@ static type_creature_bank* bank(NewmapCell& self)
 }
 
 int objectEmptied(NewmapCell& self, Call& c) { return number(c, bank(self) && self.creature_bank_info.empty); }
+
+int objectEmptiedSet(NewmapCell& self, Call& c)
+{
+    if (!bank(self))
+        return refuse(c, "no bank stands here");
+    if (c.args[0])
+        return self.creature_bank_info.empty ? Done : refuse(c, "only a fight empties a bank");
+    self.creature_bank_info.empty = 0;
+    self.creature_bank_info.visited_bits = 0;
+    updateBankPicture(self);
+    return keep(self);
+}
+
+int objectPrize(NewmapCell& self, Call& c)
+{
+    const type_creature_bank* store = bank(self);
+    if (unsigned(c.args[0]) >= NUM_RESOURCES)
+        return fault(c, "unknown resource");
+    return number(c, store ? max(0, int(store->resources[c.args[0]])) : 0);
+}
+
+int objectSetPrize(NewmapCell& self, Call& c)
+{
+    type_creature_bank* store = bank(self);
+    if (unsigned(c.args[0]) >= NUM_RESOURCES || c.args[1] < 0)
+        return fault(c, "expected a resource and an amount");
+    if (!store)
+        return refuse(c, "no bank stands here");
+    store->resources[c.args[0]] = c.args[1];
+    return Done;
+}
+
+int objectPrizeCreature(NewmapCell& self, Call& c)
+{
+    const type_creature_bank* store = bank(self);
+    return number(c, store && store->reward_creatures > 0 ? int(store->reward_creature) : -1);
+}
+
+int objectPrizeCount(NewmapCell& self, Call& c)
+{
+    const type_creature_bank* store = bank(self);
+    return number(c, store ? max(0, int(store->reward_creatures)) : 0);
+}
+
+int objectPrizeCountSet(NewmapCell& self, Call& c)
+{
+    type_creature_bank* store = bank(self);
+    if (unsigned(c.args[0]) > 127)
+        return fault(c, "a bank rewards up to 127 creatures");
+    if (!store || !unitAvailable(store->reward_creature))
+        return refuse(c, "no creature waits in this bank");
+    store->reward_creatures = char(c.args[0]);
+    return Done;
+}
+
+int objectClearPrize(NewmapCell& self, Call& c)
+{
+    type_creature_bank* store = bank(self);
+    if (!store)
+        return refuse(c, "no bank stands here");
+    memset(store->resources, 0, sizeof(store->resources));
+    store->reward_creature = eCreatureNone;
+    store->reward_creatures = 0;
+    store->artifacts.clear();
+    return Done;
+}
+
+int objectRestock(NewmapCell& self, Call& c)
+{
+    type_creature_bank* store = bank(self);
+    const int row = bankOf(self.type, self.objectIndex);
+    if (!store || row < 0 || (row >= 11 && bankTraits(row).m_name.empty()))
+        return refuse(c, "no bank stands here");
+    store->artifacts.clear();
+    initialize_creature_bank(*store, row, self.creature_bank_info.index);
+    return Done;
+}
 
 int objectAddArtifact(NewmapCell& self, Call& c)
 {

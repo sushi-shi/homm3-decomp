@@ -1022,9 +1022,6 @@ void newDay()
         if (!day.before(3300))
             return;
         festivalDay(false,false);
-        if (!day.before(3200))
-            return;
-        challengeDay();
     }
     day.finish();
 }

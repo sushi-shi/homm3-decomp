@@ -1,6 +1,7 @@
 #include "era_world_impl.h"
 #include "cmbtmgr.h"
 #include "era_battle_hooks.h"
+#include "era_cells.h"
 #include "findpath.h"
 
 #include <stdio.h>
