@@ -17,7 +17,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mit
              ChestHex, AsmodeusHero, GearSeed = 75,
              GearDisabled, TrainedType, HenchState, HenchOverride, CarriedHench, MithrilCache,
              CaveGoods = 83, CaveWeek, RoguePlans, RogueLead, MineShield,
-             CarriedMachine = 98, TavernScore, TavernDate, ContractsWeek,
+             CarriedMachine = 98, ContractsWeek = 101,
              SpyRecord = 107, RejectRogues,
              RuleMask = 110, OriginalItem, GuardedBanner, ConstructionDay, ConstructionCount,
              PrayerWeek = 117, TrainerState = 123,
