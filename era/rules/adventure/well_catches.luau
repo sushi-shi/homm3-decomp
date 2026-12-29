@@ -4,6 +4,29 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local V = require("../api/visit")
+local State = require("../api/state")
+
+local stock = State.slots()
+local prize = stock.counter()
+local troopSlot = stock.counter()
+local fishingSpell = stock.counter()
+local artifact = stock.counter()
+local scrollSpell = stock.counter()
+local quantity = stock.counter()
+local resource = stock.counter()
+local severity = stock.counter()
+
+-- A visit follows one branch. Only the chosen offer crosses its prompt.
+local sale = State.memo()
+local buyerUnit = sale.counter()
+local buyerCount = sale.counter()
+local price = sale.counter()
+local hazard = State.memo().counter()
+local tunnelLoot = State.memo()
+local guard = tunnelLoot.counter()
+local mineral = tunnelLoot.counter()
+local spoils = tunnelLoot.counter()
+local coins = tunnelLoot.counter()
 
 local well = V.sites.well
 local words = T.fishing_well
@@ -50,14 +73,14 @@ local function fill(e: E.SiteStart, r: E.SiteStartResult)
     for id = 7, 158 do
         if e.prices[id] >= 0 and V.tradable(id) then table.insert(gear, id) end
     end
-    r.state[0] = G.roll(1, 7)
-    r.state[1] = G.roll(0, 6)
-    r.state[2] = pick(spells)
-    r.state[3] = pick(gear)
-    r.state[4] = pick(spells)
-    r.state[5] = G.roll(3, 8)
-    r.state[6] = G.roll(0, 6)
-    r.state[7] = G.roll(1, 3)
+    prize.set(r.state, G.roll(1, 7))
+    troopSlot.set(r.state, G.roll(0, 6))
+    fishingSpell.set(r.state, pick(spells))
+    artifact.set(r.state, pick(gear))
+    scrollSpell.set(r.state, pick(spells))
+    quantity.set(r.state, G.roll(3, 8))
+    resource.set(r.state, G.roll(0, 6))
+    severity.set(r.state, G.roll(1, 3))
 end
 
 local original: {[number]: number} = {
@@ -109,7 +132,7 @@ local finds = {
 
 local function catchLine(e: E.Visit, r: E.VisitResult, slot: number)
     local kind = G.roll(0, 30)
-    local spell = e.state[2]
+    local spell = fishingSpell.get(e.state)
     if kind < #finds then
         r.prompt = words.caught({catchName = finds[kind + 1]})
     elseif kind == 18 and e.worn[15] < 0 then
@@ -133,9 +156,9 @@ local function catchLine(e: E.Visit, r: E.VisitResult, slot: number)
             r.prompt = words.noOffer()
             return
         end
-        r.memo[0] = t.unit
-        r.memo[1] = t.count
-        r.memo[2] = amount
+        buyerUnit.set(r.memo, t.unit)
+        buyerCount.set(r.memo, t.count)
+        price.set(r.memo, amount)
         V.ask(r, trade, words.sellTroops({count = t.count, gold = amount, troops = V.troopName(t.unit, t.count)}))
     elseif kind >= 28 then
         local passengers: {number} = {}
@@ -159,8 +182,8 @@ local function open(e: E.Visit, r: E.VisitResult, slot: number)
         return
     end
     local t = e.troops[slot]
-    local id, scroll, amount = e.state[3], e.state[4], math.max(3, e.state[5])
-    local kind = e.memo[0]
+    local id, scroll, amount = artifact.get(e.state), scrollSpell.get(e.state), math.max(3, quantity.get(e.state))
+    local kind = hazard.get(e.memo)
     if kind == 1 and t.count > 0 and t.count < 2147483647 then
         local more = G.measure("growth", t.count, {low = t.count}) - t.count
         if more == 0 then return end
@@ -169,7 +192,7 @@ local function open(e: E.Visit, r: E.VisitResult, slot: number)
         r.stacks[slot].count = more
         r.prompt = words.reinforcements({count = more, troops = V.troopName(t.unit, more)})
     elseif kind == 3 then
-        local currency = e.state[6]
+        local currency = resource.get(e.state)
         if currency == gold then currency = if e.mithril then C.resource.mithril else C.resource.gems end
         r.payment.change[currency] = V.credit(e, currency, amount)
         V.picture(r.pictures[0], currency, r.payment.change[currency])
@@ -190,7 +213,7 @@ local function open(e: E.Visit, r: E.VisitResult, slot: number)
         r.prompt = words.retrained({troops = G.name("units", t.unit), untrained = G.name("units", base)})
     elseif kind == 6 then
         local vulnerable = if otherTroops(e, slot) then t.count else t.count - 1
-        local loss = math.min(vulnerable, math.max(1, t.count // 10) * e.state[7])
+        local loss = math.min(vulnerable, math.max(1, t.count // 10) * severity.get(e.state))
         if loss <= 0 then
             r.prompt = words.trapMiss()
             return
@@ -211,10 +234,10 @@ end
 
 local function deadEnd(e: E.Visit, r: E.VisitResult)
     local unit = if e.expanded then G.roll(creature.supremeArchangel, creature.sacredPhoenix) else creature.blackDragon
-    r.memo[0] = unit
-    r.memo[1] = G.roll(0, 5)
-    r.memo[2] = G.roll(4, 8)
-    r.memo[3] = G.roll(2000, 4000)
+    guard.set(r.memo, unit)
+    mineral.set(r.memo, G.roll(0, 5))
+    spoils.set(r.memo, G.roll(4, 8))
+    coins.set(r.memo, G.roll(2000, 4000))
     V.ask(r, treasure, words.challenge({guardian = G.name("unit", unit)}))
 end
 
@@ -232,7 +255,7 @@ local function visit(e: E.Visit, r: E.VisitResult)
         return
     end
     r.requireArmy = true
-    local slot = math.clamp(e.state[1], 0, 6)
+    local slot = math.clamp(troopSlot.get(e.state), 0, 6)
     local t = e.troops[slot]
     if e.phase == arrive or (e.phase >= pending and e.phase < pending + #catches) then
         collect(e, r, pending, offer)
@@ -257,16 +280,18 @@ local function visit(e: E.Visit, r: E.VisitResult)
     elseif e.phase == trade then
         if e.choice ~= 1 then
             r.reply = "cancel"
-        elseif t.unit == e.memo[0] and t.count == e.memo[1] and e.memo[2] > 0 and bid(e, slot) == e.memo[2] then
+        elseif t.unit == buyerUnit.get(e.memo) and t.count == buyerCount.get(e.memo)
+            and price.get(e.memo) > 0 and bid(e, slot) == price.get(e.memo) then
             r.stacks[slot].kind = "dismiss"
-            r.payment.change[gold] = e.memo[2]
+            r.payment.change[gold] = price.get(e.memo)
             r.prompt = words.sold()
         end
     elseif e.phase == beast then
         V.fight(r, victory, creature.waterElemental, 8, 1)
         r.command = "beast"
     elseif e.phase == chest then
-        r.memo[0] = if e.state[0] == 5 and beforeUpgrade(t.unit) < 0 then 6 else e.state[0]
+        local kind = prize.get(e.state)
+        hazard.set(r.memo, if kind == 5 and beforeUpgrade(t.unit) < 0 then 6 else kind)
         r.hazard = true
         V.ask(r, openChest, words.openChest())
     elseif e.phase == openChest then
@@ -293,13 +318,13 @@ local function visit(e: E.Visit, r: E.VisitResult)
             deadEnd(e, r)
         end
     elseif e.phase == treasure then
-        if e.choice == 1 then V.fight(r, reward, e.memo[0], 1) else r.reply = "cancel" end
+        if e.choice == 1 then V.fight(r, reward, guard.get(e.memo), 1) else r.reply = "cancel" end
     elseif e.phase == reward and e.victory then
-        local currency = e.memo[1]
-        r.payment.change[currency] = V.credit(e, currency, e.memo[2])
-        r.payment.change[gold] = V.credit(e, gold, e.memo[3])
-        V.picture(r.pictures[0], currency, e.memo[2])
-        V.picture(r.pictures[1], gold, e.memo[3])
+        local currency = mineral.get(e.memo)
+        r.payment.change[currency] = V.credit(e, currency, spoils.get(e.memo))
+        r.payment.change[gold] = V.credit(e, gold, coins.get(e.memo))
+        V.picture(r.pictures[0], currency, r.payment.change[currency])
+        V.picture(r.pictures[1], gold, r.payment.change[gold])
         r.prompt = words.hoard()
     end
 end

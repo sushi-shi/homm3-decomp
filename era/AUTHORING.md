@@ -8,6 +8,9 @@ its Luau functions beside it. Choose the simplest way to express the rule.
 | A number, creature trait or starting resource | [A definition or constant](#start-with-one-number) |
 | State, a cost, a reward or a random outcome | [A plan](#add-behavior-only-where-it-matters) |
 | Targeting, reactions, UI or a sequence of choices | [An event handler](#handle-a-game-event) |
+| The hero or town roster at the start of a turn | [A schedule](#schedule-a-turn) |
+| Interactions at a map object | [A site](#attach-a-site) |
+| Hero paths, skill ranks or commander training | [A progression system](#replace-a-progression-system) |
 
 For editor completion run `python3 era/pack.py --sdk --add my_mod` from
 the repository root. This writes the current declarations into
@@ -214,11 +217,107 @@ game applies damage and spends the turn.
   from its own content root. It has no separate launcher entry. This is how
   [common rules](rules/scenario/foundation.json) travel with the shipped
   set. A standalone mod can supply its own.
+* Use a list such as `"shared": ["choose_laws", "random_laws"]` for one
+  [implementation](rules/world/laws.json) selected by several switches.
+  Any one activates the group. Enabling both still registers one set of
+  handlers, modifiers and private state. A shared group can also own
+  an exclusive role, as in [WoG commanders](rules/heroes/companions.json).
 
 For more involved decisions see [treasury shares](rules/economy/conquest.luau),
 [officer training](rules/heroes/career_officers.luau) and
 [Adventure Cave](rules/adventure/quests.json). An event can reuse the
 same modifiers as a plan through [attributes](#adjust-an-ability).
+
+## Schedule a turn
+
+[Turn](rules/api/turn.luau) handles the calendar and actor order. In
+`adventure/patrol.luau` this gives each hero a Pikeman every Monday
+after the first day.
+
+```luau
+--!strict
+local E = require("../api/events")
+local Turn = require("../api/turn")
+local C = require("../api/catalog")
+
+local function patrol(e: E.TurnActor, r: E.TurnActorResult)
+    Turn.join(e, r, C.creature.pikeman, 1)
+end
+
+local schedule = Turn.schedule()
+local start = schedule.plan({fromDay = 2, passes = {{weekday = 1, run = patrol}}})
+return {start = start, apply = schedule.apply}
+```
+
+Register `"events": {"Turn": "patrol.start", "TurnActor": "patrol.apply"}`.
+The default schedule runs when a player starts a turn. Use
+`time = "day"` for the whole map at dawn or `time = "firstPlayer"` for
+the whole map as the first player starts. A pass can set `each = "town"`
+or supply a `when` predicate. Up to five passes run in order. Later
+passes see earlier grants. Share one schedule and one `apply` across
+all the [plans of a feature](rules/heroes/class_mornings.luau).
+
+## Attach a site
+
+[Sunken Vault](examples/sunken_vault/adventure/vault.luau) adds a
+service to every buoy. A visitor can pay for gems or fight for a larger
+reward. [The definition](examples/sunken_vault/adventure/vault.json)
+names the handlers returned by [V.site](rules/api/visit.luau).
+
+```luau
+return V.site({
+    attach = "buoy", name = words.name,
+    describe = describe, value = value, visit = visit,
+})
+```
+
+`name` handles `Landmark`, `query` handles `AdventureQuery` for hints and
+AI valuation, and `visit` handles `Visit`. To initialize a site, supply
+`start` and register `found` for `SiteStart`. Use a named attachment
+for an ordinary map object. The highest-priority service wins. It runs
+after the ordinary visit by default. `replace = true` takes over the
+visit. Magic wells always refill first.
+
+[State](rules/api/state.luau) gives a field a name and a type. The vault
+declares `local refillDay = State.slots().counter()`, reads
+`refillDay.get(e.state)` and proposes `refillDay.set(r.state, e.day + 7)`
+together with the payment. Keep each layout in one module, in declaration
+order. A counter starts at zero and a flag at false.
+
+| Layout | Lifetime |
+| --- | --- |
+| `State.slots()` on `state` | Eight fields at this entrance, shared by visitors |
+| `State.slots()` on `personal` | Eight fields for the hero across copies of this site. Pass a counter as `perEntrance` to keep that field local |
+| `State.memo()` on `memo` | Four fields for a visit that resumes after a choice or battle |
+| `State.record()` | Sixteen fields per feature and actor. `AdventureEnter` has `memory` for the hero, `player` for the owner and `companion` for the current commander |
+
+[Adventure Cave](rules/adventure/cave_journal.luau) shares a single layout
+between its passages and rogue encounters. [Fishing Well](rules/adventure/well_catches.luau)
+uses different memos for mutually exclusive offers.
+
+## Replace a progression system
+
+* [Lantern Guild](examples/lantern_guild/heroes/lanterns.luau) implements
+  the `careers` role. [Career.paths](rules/api/career.luau) calls the same
+  function to show a title and review eligibility. Use `Career.choose`
+  during a review and `Career.promote` to record the path and active
+  rank. The lesson callback grants a primary skill on qualifying levels.
+  Secondary skills still end at Expert. A scenario that offers more
+  skill ranks can set `skillRanks` to four or five.
+* [Field Mentor](examples/field_mentor/heroes/mentor.luau) implements
+  `commanders` and uses WoG media. Pass a total XP curve and a lesson
+  function to [Commander.train](rules/api/commander.luau). The mod saves
+  the last accepted drill in `CommanderProgress`. `CommanderStats` gives
+  the Mentor extra Speed after alternating drills. That record survives
+  revival and ends when the commander is replaced.
+
+Each example directory is a complete content root. Use
+`--source era/examples/lantern_guild --enable lantern_guild` with the
+pack and profile output paths, or use `--add` to combine roots. Enable
+one implementation per exclusive role. For an introductory message,
+subscribe to `Greeting` and fill a notice with a lowercase `key`, `text`
+and an optional creature `unit`. The game remembers each key per feature
+and profile. An empty key repeats the notice on every new map.
 
 ## Write text beside the action
 

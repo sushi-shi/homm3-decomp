@@ -1,6 +1,7 @@
 --!strict
 local E = require("./events")
 local G = require("./game")
+local State = require("./state")
 local C = require("./catalog")
 
 -- These subtypes belong to WoG maps. An ordinary site needs only attach.
@@ -120,6 +121,8 @@ type Entrance = {read id: number, read attach: WoGEntrance?, read replace: nil}
     | {read id: nil, read attach: Attachment, read replace: boolean?}
 export type Site = Entrance & {
     read name: () -> string,
+    -- Personal history normally follows the hero across all copies.
+    read perEntrance: State.Field<number, {number}>?,
     read configure: ((E.Landmark, E.LandmarkResult) -> ())?,
     read start: ((E.SiteStart, E.SiteStartResult) -> ())?,
     read describe: ((E.LandmarkView) -> string)?,
@@ -138,6 +141,7 @@ local function site(def: Site)
         r.name = def.name()
         if def.attach then r.attach = def.attach end
         if def.replace then r.replace = true end
+        if def.perEntrance then r.localSlot = def.perEntrance.slot + 1 end
         if def.configure then def.configure(e, r) end
     end
 

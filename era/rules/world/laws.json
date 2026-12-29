@@ -1,8 +1,17 @@
 {
   "choose_laws": {
     "group": "Map setup",
-    "description": "Choose special rules at the start of the map and review them in the Quest Log. With random laws, choose the pool to draw from.",
+    "description": "Choose special rules at the start of the map and review them in the Quest Log. With random laws, choose the pool to draw from."
+  },
+  "random_laws": {
+    "group": "Map setup",
+    "description": "Draw two distinct laws for the map. With the law picker enabled, draw from the laws you marked."
+  },
+  "map_laws": {
+    "shared": ["choose_laws", "random_laws"],
+    "description": "Compose the chosen and random laws once for the map.",
     "messages": {
+      "selectPool": "Select the pool for two random laws ({page:int} of 2)",
       "selectLaws": "Choose the laws of this land ({page:int} of 2)",
       "groundFlyers": "Fliers walk and cannot be retaliated against.",
       "reverseSpeed": "Slow creatures become fast and fast creatures become slow.",
@@ -35,32 +44,6 @@
       "singleGift": "{hero} earns an artifact.",
       "severalGifts": "{hero} earns several artifacts.",
       "pair": "Another {item} lies nearby."
-    },
-    "events": {
-      "MapCharter": "scenario_charter.charter",
-      "RuleCalendar": "scenario_charter.calendar",
-      "RuleCreature": "scenario_charter.creature",
-      "RuleCompany": "scenario_charter.company",
-      "AdventureEnter": {"rule": "scenario_charter.ambush", "priority": 770},
-      "HeroLevel": {"rule": "scenario_charter.gifts", "priority": 600},
-      "RulePair": "scenario_charter.pair",
-      "RuleBanner": "scenario_charter.banner"
-    },
-    "attributes": ["chance", "health", "growth", "power", "reward", "limit"],
-    "bindings": [
-      {"name": "melee", "term": {"op": "baseRate", "n": 5000}, "at": [{"on": "attribute", "stat": "health"}]},
-      {"rule": "world_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
-      {"rule": "world_rates.ambush", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},
-      {"rule": "world_rates.raiders", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
-      {"rule": "world_rates.stolen", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
-      {"rule": "world_rates.gift", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
-    ]
-  },
-  "random_laws": {
-    "group": "Map setup",
-    "description": "Draw two distinct laws for the map. With the law picker enabled, draw from the laws you marked.",
-    "messages": {
-      "selectPool": "Select the pool for two random laws ({page:int} of 2)"
     },
     "events": {
       "MapCharter": "scenario_charter.charter",

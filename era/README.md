@@ -36,6 +36,19 @@ message written by the rule.
 | [Scenario](rules/scenario) | Scenario settings, controls, training and balance |
 | [World](rules/world) | Map generation, factions, guards and AI |
 
+Start an independent mod from one of these complete content roots.
+
+| Example | What the author controls |
+| --- | --- |
+| [Long Reach](examples/long_reach/battle) | A new combat order, its damage, targeting, hover text and computer ranking |
+| [Sunken Vault](examples/sunken_vault/adventure) | Negotiation, payment, combat and a seven-day refill at each buoy |
+| [Lantern Guild](examples/lantern_guild/heroes) | Hero paths, rank eligibility, titles, choices and level bonuses |
+| [Field Mentor](examples/field_mentor/heroes) | A commander with custom training, saved drills, a sheet and battle talents |
+
+The [authoring guide](AUTHORING.md#schedule-a-turn) shows how to use the
+same helpers in a new pack. A mod can also use the
+[public Luau library](rules/api) directly.
+
 ## How a rule reaches the game
 
 1. [The packer](pack.py) reads strict Luau and JSON from the selected roots.

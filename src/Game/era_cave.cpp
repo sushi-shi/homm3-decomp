@@ -277,7 +277,6 @@ bool caveJob(hero* who, const Visit& e, const VisitResult& r)
     store(CaveWeek,e.hero*3+1,r.journal.pools);
     store(CaveWeek,e.hero*3+2,r.journal.altars);
     // Keep the original save row for older readers.
-    store(HermitWealth,e.hero,r.personal[0]);
     return true;
 }
 

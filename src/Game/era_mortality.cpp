@@ -166,7 +166,7 @@ static void clearHistory(int id)
     }
     static const Field single[] = {RuleCredits, RulePractice, PrimaryCredit, ScholarPool, AssassinsHired, KarmicBattles,
         TavernScore, TavernDate, GearDisabled, WarfareShown,
-        SummonedWeek, HermitWealth, ChestHex};
+        SummonedWeek, ChestHex};
     int i;
     for (i = 0; i < sizeof(single)/sizeof(single[0]); ++i)
         store(single[i], id, 0);

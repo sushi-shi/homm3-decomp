@@ -7,6 +7,7 @@ local V = require("../api/visit")
 local journal = require("./cave_journal")
 local rogues = require("./cave_rogues")
 
+local saved = journal.record
 local step = journal.step
 local words = T.adventure_cave
 local creature = C.creature
@@ -37,24 +38,19 @@ local mana = {15, 25, 10, 10}
 local visions = {"Reveal enemy heroes", "Reveal enemy towns", "Hide your heroes", "Hide your towns"}
 local cacheGold = {2000, 1500, 1000, 0}
 
-local function configure(_: E.Landmark, r: E.LandmarkResult)
-    -- One contract per hero per hideout per day, in personal[5].
-    r.localSlot = 6
-end
-
--- Slots 1..4 store the rooms in passage order. Slot 5 records the entrance,
--- slot 6 the healed hermits and slot 7 four bits of variation for each room.
 local function generate(r: E.SiteStartResult | E.VisitResult)
-    r.state[0] = G.roll(2, 4)
-    r.state[7] = G.roll(1, 1000000)
+    local count = G.roll(2, 4)
+    saved.count.set(r.state, count)
+    saved.variants.set(r.state, G.roll(1, 1000000))
+    local first = G.roll(archers, mirror)
+    saved.passage[0].set(r.state, first)
     local choices = {hideout, hermit, pool, orb, cache, altar}
-    r.state[1] = G.roll(archers, mirror)
     for room = archers, mirror do
-        if room ~= r.state[1] then table.insert(choices, room) end
+        if room ~= first then table.insert(choices, room) end
     end
-    for i = 2, r.state[0] do
-        local chosen = 1 + G.roll(0, #choices - 1)
-        r.state[i] = choices[chosen]
+    for i = 1, count - 1 do
+        local chosen = G.roll(1, #choices)
+        saved.passage[i].set(r.state, choices[chosen])
         table.remove(choices, chosen)
     end
 end
@@ -65,10 +61,10 @@ local function start(_: E.SiteStart, r: E.SiteStartResult)
 end
 
 local function describe(site: E.LandmarkView): string
-    if site.state[5] == 0 then return words.guarded() end
+    if not saved.entered.get(site.state) then return words.guarded() end
     local count = 0
-    for i = 1, 4 do
-        if site.state[i] > empty then count += 1 end
+    for i = 0, 3 do
+        if saved.passage[i].get(site.state) > empty then count += 1 end
     end
     return if count > 0 then words.openPassages({count = count}) else words.cleared()
 end
@@ -93,22 +89,23 @@ local function unburdened(e: E.Visit): boolean
 end
 
 local function lesson(e: E.Visit, r: E.VisitResult, at: number, subject: number, need: number)
-    local known = e.personal[subject]
-    if known >= 3 or e.personal[4] == e.day then
+    local known = saved.studied[subject].get(e.personal)
+    if known >= 3 or saved.lastLesson.get(e.personal) == e.day then
         r.prompt = if known >= 3 then words.mastered() else words.studyTomorrow()
         return
     end
     local gift = -1
     local healed = bit32.lshift(1, at)
-    if need == 1 and bit32.band(e.state[6], healed) == 0 and e.mastery[C.skill.firstAid] < 3 then
+    if need == 1 and bit32.band(saved.healed.get(e.state), healed) == 0 and e.mastery[C.skill.firstAid] < 3 then
         gift = healingGift(e)
         if gift < 0 then
             r.prompt = words.healHermit()
             return
         end
     elseif need == 2 then
-        for i = 1, math.min(4, e.state[0]) do
-            if e.state[i] > empty and e.state[i] <= hideout then
+        for i = 1, math.min(4, saved.count.get(e.state)) do
+            local room = saved.passage[i - 1].get(e.state)
+            if room > empty and room <= hideout then
                 r.prompt = words.clearCave()
                 return
             end
@@ -119,19 +116,19 @@ local function lesson(e: E.Visit, r: E.VisitResult, at: number, subject: number,
     end
     local benefit = journal.mastery[subject + 1]
     if e.phase == step.passage then
-        r.memo[1] = gift
-        r.memo[2] = if gift >= 0 then e.worn[gift] else -1
-        r.memo[3] = known
+        saved.gift.set(r.memo, gift)
+        saved.artifact.set(r.memo, if gift >= 0 then e.worn[gift] else -1)
+        saved.prior.set(r.memo, known)
         local text = words.study({lesson = known + 1, subject = journal.lessons[subject + 1]})
         if gift >= 0 then text ..= "\n" .. words.offerGift({artifact = G.name("artifact", e.worn[gift])}) end
         V.ask(r, step.study, text .. "\n\n" .. words.atMastery({benefit = benefit}))
-    elseif e.phase == step.study and known == e.memo[3] and gift == e.memo[1] and (gift < 0 or e.worn[gift] == e.memo[2]) then
+    elseif e.phase == step.study and known == saved.prior.get(e.memo) and gift == saved.gift.get(e.memo) and (gift < 0 or e.worn[gift] == saved.artifact.get(e.memo)) then
         if gift >= 0 then r.consume[gift] = true end
-        if need == 1 then r.state[6] = bit32.bor(r.state[6], healed) end
-        r.personal[subject] = known + 1
-        r.personal[4] = e.day
+        if need == 1 then saved.healed.set(r.state, bit32.bor(saved.healed.get(e.state), healed)) end
+        saved.studied[subject].set(r.personal, known + 1)
+        saved.lastLesson.set(r.personal, e.day)
         if known == 2 then
-            r.state[at + 1] = empty
+            saved.passage[at].set(r.state, empty)
             r.prompt = benefit
         else
             r.prompt = words.lessonComplete()
@@ -156,7 +153,7 @@ local function encounter(e: E.Visit, r: E.VisitResult, at: number, room: number,
         if room == den then r.command = "basilisks"
         elseif room == graves and e.expanded then r.command = "graves" end
     elseif e.phase == step.won and e.victory then
-        r.state[at + 1] = empty
+        saved.passage[at].set(r.state, empty)
         -- The den and the ghost crypt have their own encounter reward rules.
         if room == den or (room == graves and e.expanded) then return end
         r.payment.change[gold] = V.credit(e, gold, chamber.gold)
@@ -204,7 +201,7 @@ local function wonder(e: E.Visit, r: E.VisitResult, at: number, room: number, va
         local amount = cacheGold[index]
         r.payment.change[gold] = V.credit(e, gold, amount)
         takeCargo(r, 4 + variant)
-        r.state[at + 1] = empty
+        saved.passage[at].set(r.state, empty)
         if amount > 0 then V.picture(r.pictures[0], gold, r.payment.change[gold]) end
         r.prompt = words.hiddenCache({goods = journal.cargo[4 + index]})
     elseif room == altar then
@@ -223,7 +220,7 @@ local function wonder(e: E.Visit, r: E.VisitResult, at: number, room: number, va
 end
 
 local function door(e: E.Visit, r: E.VisitResult)
-    local item = e.personal[7]
+    local item = saved.treasure.get(e.personal)
     if item >= 7 then
         if not V.hasRoom(e) then
             r.prompt = words.fullBackpack()
@@ -234,12 +231,12 @@ local function door(e: E.Visit, r: E.VisitResult)
             r.stow = true
             V.picture(r.pictures[0], V.icon.artifact, item)
         end
-        r.personal[7] = 0
+        saved.treasure.set(r.personal, 0)
         V.again(r, step.door, words.collectTreasure())
-    elseif e.state[0] == 0 then
+    elseif saved.count.get(e.state) == 0 then
         generate(r)
         V.again(r, step.door)
-    elseif e.state[5] == 0 then
+    elseif not saved.entered.get(e.state) then
         V.ask(r, step.challenge, words.enter())
     else
         V.again(r, step.explore)
@@ -248,8 +245,8 @@ end
 
 local function explore(e: E.Visit, r: E.VisitResult)
     local n = 0
-    for i = 1, math.min(4, e.state[0]) do
-        local room = e.state[i]
+    for i = 1, math.min(4, saved.count.get(e.state)) do
+        local room = saved.passage[i - 1].get(e.state)
         if room > empty and room <= altar then
             V.row(r, n, words.passage({number = i, room = rooms[room]}), room, i - 1)
             n += 1
@@ -275,22 +272,22 @@ local function visit(e: E.Visit, r: E.VisitResult)
         end
         return
     elseif e.phase == step.entered and e.victory then
-        r.state[5] = 1
+        saved.entered.set(r.state, true)
         V.again(r, step.explore)
         return
     end
-    if e.state[5] == 0 then return end
+    if not saved.entered.get(e.state) then return end
     if e.phase == step.explore then
         explore(e, r)
         return
     end
-    local at = if e.phase == step.passage then e.selection.slot else e.memo[0]
-    if at < 0 or at >= 4 or at >= e.state[0] then return end
+    local at = if e.phase == step.passage then e.selection.slot else saved.selected.get(e.memo)
+    if at < 0 or at >= 4 or at >= saved.count.get(e.state) then return end
     if e.phase == step.search or e.phase == step.survivor or e.phase == step.fate then
         rogues.survivor(e, r, at)
         return
     end
-    local room = e.state[at + 1]
+    local room = saved.passage[at].get(e.state)
     -- The rogue menu replaces the passage key with its service key.
     local selected = if e.phase == step.bargain or e.phase == step.rogueVictory then hideout else e.selection.id - 1
     if room <= empty or room > altar or room ~= selected then
@@ -301,18 +298,18 @@ local function visit(e: E.Visit, r: E.VisitResult)
         r.reply = "cancel"
         return
     end
-    r.memo[0] = at
-    local variant = bit32.extract(e.state[7], at * 4, 2)
+    saved.selected.set(r.memo, at)
+    local variant = bit32.extract(saved.variants.get(e.state), at * 4, 2)
     if room <= mirror then encounter(e, r, at, room, variant)
     elseif room == hideout then rogues.hideout(e, r, at, variant)
-    elseif room == hermit then lesson(e, r, at, variant, bit32.extract(e.state[7], at * 4 + 2, 2))
+    elseif room == hermit then lesson(e, r, at, variant, bit32.extract(saved.variants.get(e.state), at * 4 + 2, 2))
     else wonder(e, r, at, room, variant) end
 end
 
 return V.site({
     id = cave,
     name = words.name,
-    configure = configure,
+    perEntrance = saved.lastHire,
     start = start,
     describe = describe,
     value = function(_: E.LandmarkView, _visitor: E.Adventure): number return 0 end,

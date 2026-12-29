@@ -2,6 +2,35 @@
 local E = require("../api/events")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local State = require("../api/state")
+
+local site = State.slots()
+local rooms = site.counter()
+local passages = site.counters(4)
+local entered = site.flag()
+local healed = site.counter()
+local variants = site.counter()
+
+-- The contract journal exposes these first four fields as hero lessons.
+local hero = State.slots()
+local studied = hero.counters(4)
+local lastLesson = hero.counter()
+local lastHire = hero.counter()
+local treasure = hero.counter()
+
+-- The current encounter can resume after a prompt or battle.
+local meeting = State.memo()
+local passage = meeting.counter()
+local gift = meeting.counter()
+local artifact = meeting.counter()
+local prior = meeting.counter()
+local record = table.freeze({
+    count = rooms, passage = passages, entered = entered, healed = healed, variants = variants,
+    studied = studied, lastLesson = lastLesson, lastHire = lastHire, treasure = treasure,
+    selected = passage, gift = gift, artifact = artifact, prior = prior,
+    -- The hideout and the hermit are mutually exclusive passages.
+    guards = gift,
+})
 
 local words = T.adventure_cave
 local gold = C.resource.gold
@@ -71,6 +100,6 @@ local function quote(e: E.AdventureQuote, r: E.AdventureQuoteResult)
 end
 
 return table.freeze({
-    enter = enter, notes = notes, quote = quote, step = step,
+    record = record, enter = enter, notes = notes, quote = quote, step = step,
     cargo = cargo, lessons = lessons, mastery = mastery, spells = spells,
 })

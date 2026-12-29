@@ -7,6 +7,7 @@ local V = require("../api/visit")
 local journal = require("./cave_journal")
 
 local words = T.adventure_cave
+local saved = journal.record
 local step = journal.step
 local gold, gems = C.resource.gold, C.resource.gems
 local rogue = C.creature.rogue
@@ -93,11 +94,11 @@ local function available(e: E.Visit, service: number): boolean
 end
 
 local function hideout(e: E.Visit, r: E.VisitResult, at: number, disposition: number)
-    local hired = e.personal[5] == e.day
+    local hired = saved.lastHire.get(e.personal) == e.day
     if e.phase == step.passage then
         local asleep = G.roll(0, 5) == 5
         local count = if asleep then 100 else 200
-        r.memo[1] = count
+        saved.guards.set(r.memo, count)
         V.menu(r, step.bargain, if asleep then words.sleepingRogues() else words.rogueContract())
         V.row(r, 0, words.fightRogues({count = count, troops = V.troopName(rogue, count)}), challenge)
         if hired then return end
@@ -116,7 +117,7 @@ local function hideout(e: E.Visit, r: E.VisitResult, at: number, disposition: nu
     elseif e.phase == step.bargain then
         local order = e.selection.id - 1
         if order == challenge then
-            V.fight(r, step.rogueVictory, rogue, e.memo[1], 2)
+            V.fight(r, step.rogueVictory, rogue, saved.guards.get(e.memo), 2)
             r.settleChoice = "cancel"
             return
         elseif hired or not available(e, order) then
@@ -130,7 +131,7 @@ local function hideout(e: E.Visit, r: E.VisitResult, at: number, disposition: nu
             return
         end
         r.payment.change[gold] = -amount
-        r.personal[5] = e.day
+        saved.lastHire.set(r.personal, e.day)
         if order == recruit then
             -- Reserve a stack with the payment so a full army cannot lose the recruits.
             r.job = "none"
@@ -146,7 +147,7 @@ local function hideout(e: E.Visit, r: E.VisitResult, at: number, disposition: nu
         elseif order == steal then r.job = "steal" end
         r.prompt = words.contractSigned()
     elseif e.phase == step.rogueVictory and e.victory then
-        r.state[at + 1] = 0
+        saved.passage[at].set(r.state, 0)
         r.payment.change[gold] = V.credit(e, gold, 2000 + 100 * G.roll(0, 20))
         r.payment.change[gems] = V.credit(e, gems, G.roll(3, 8))
         V.picture(r.pictures[0], gold, r.payment.change[gold])
@@ -185,7 +186,7 @@ local function survivor(e: E.Visit, r: E.VisitResult, at: number)
                 r.stow = true
                 V.picture(r.pictures[0], V.icon.artifact, item)
             else
-                r.personal[7] = item
+                saved.treasure.set(r.personal, item)
                 r.prompt = words.foundArtifact()
             end
         end

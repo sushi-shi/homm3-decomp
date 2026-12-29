@@ -715,10 +715,10 @@ bool paymentRequested(const ResourceDelta& payment)
 bool onlyGuards(const AdventureEnterResult& r)
 {
     if (r.task || r.block || r.enemy != -1 || r.count || r.ask || r.item || r.cargo ||
-        r.text[0] || r.found[0] || r.declined[0] || r.rememberRaid || paymentRequested(r.payment))
+        r.text[0] || r.found[0] || r.declined[0] || paymentRequested(r.payment))
         return false;
     for (int i = 0; i < 16; ++i)
-        if (r.memory[i].write || r.companion[i].write)
+        if (r.memory[i].write || r.companion[i].write || r.player[i].write)
             return false;
     return true;
 }
@@ -743,13 +743,13 @@ bool AdventureVisit::enter()
         r.enemy = -1;
         const MemoryActor companion = MemoryActor::forCompanion(m_id,m_player);
         if (!snapshot(e.visit,*h,*cell,p,m_human,m_origin) || !readMemory(listener,m_actor,e.memory) ||
-            !readMemory(listener,companion,e.companion))
+            !readMemory(listener,companion,e.companion) ||
+            !readMemory(listener,MemoryActor::forPlayer(m_player),e.player))
             continue;
         e.obelisk = m_kind == OBELISK ? int(cell->extraInfo) : -1;
         if (provides(listener,"careers"))
             e.unlock = secretClasses();
         e.mapRules = activeMapRules();
-        e.lastRaid = read(RogueRaid,m_player);
         if (cell->type == MINE && !depleted(cell->extraInfo))
             snapshotGuards(e.guard,*cell,p);
         e.classes = hasCareers() && unsigned(h->hero_class) < kNumHeroClasses;
@@ -779,7 +779,6 @@ bool AdventureVisit::enter()
             ((r.cargo || r.task == EntryTaskTrail) && !contracts) ||
             (r.task == EntryTaskTrail && (m_kind != OBELISK || !m_human)) ||
             (r.task == EntryTaskMonsters && m_kind != MONSTER) ||
-            (r.rememberRaid && (!fight || e.lastRaid == e.visit.day)) ||
             !canAdjust(e.visit.wallet,r.payment)) {
             rejectRequest(listener,"inconsistent encounter or payment");
             continue;
@@ -808,28 +807,25 @@ bool AdventureVisit::enter()
         const int cargo = m_id*8 + r.item;
         if (gpGame->get_current_turn() != e.visit.day ||
             (r.cargo && (read(CaveGoods,cargo) != e.cargo[r.item] || marketplace(*cell) != (e.market != 0))) ||
-            (r.rememberRaid && read(RogueRaid,m_player) != e.lastRaid) ||
             !canAdjust(e.visit.wallet,r.payment)) {
             rejectRequest(listener,"encounter changed before settlement");
             continue;
         }
         PendingMemory pending;
-        const int rows = walletRows(e.visit.wallet,r.payment) + (r.rememberRaid && !e.lastRaid) -
-            int(r.cargo && r.cargo == e.cargo[r.item]);
-        const MemoryChange visitorEdits = {m_actor,e.memory,r.memory};
-        const MemoryChange companionEdits = {companion,e.companion,r.companion};
-        // A fight may have retired the companion or restarted the battle.
-        // An independent hero settlement still belongs to the survivor.
-        bool train = false;
-        for (int k=0; k<16; ++k)
-            train = train || r.companion[k].write;
-        if (!pending.prepare(listener,visitorEdits,rows,train ? &companionEdits : NULL))
+        const int rows = walletRows(e.visit.wallet,r.payment) - int(r.cargo && r.cargo == e.cargo[r.item]);
+        // A rematch creates a fresh attempt. Settle the original player's
+        // record against the survivor and compare all proposed cells.
+        const MemoryActor player = MemoryActor::forPlayer(m_player);
+        const MemoryChange edits[] = {
+            {m_actor,e.memory,r.memory},
+            {player,e.player,r.player},
+            {companion,e.companion,r.companion}
+        };
+        if (!pending.prepare(listener,edits,sizeof(edits)/sizeof(edits[0]),rows))
             continue;
         if (r.cargo)
             store(CaveGoods,cargo,e.cargo[r.item] - r.cargo);
         applyChange(e.visit.wallet,r.payment);
-        if (r.rememberRaid)
-            store(RogueRaid,m_player,e.visit.day);
         commitMemory(pending);
         if (r.block) {
             refuse();

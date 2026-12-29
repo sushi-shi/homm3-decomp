@@ -555,32 +555,43 @@ bool prepareMemory(const Listener& who, const MemoryActor& actor, const int* cel
                    const MemoryEdit* edits, PendingMemory& pending, int ordinaryDelta)
 {
     const MemoryChange change = {actor,cells,edits};
-    return pending.prepare(who,change,ordinaryDelta);
+    return pending.prepare(who,&change,1,ordinaryDelta);
 }
 
-bool PendingMemory::prepare(const Listener& who, const MemoryChange& primary, int ordinaryDelta,
-                            const MemoryChange* second)
+bool PendingMemory::prepare(const Listener& who, const MemoryChange* changes, int count, int ordinaryDelta)
 {
-    m_edits = 0;
+    m_count = 0;
+    if (count < 1 || count > MaxOwners)
+        return rejectMemory(who,"invalid number of owners");
     unsigned changed = 0;
     int delta = 0;
-    if (second && primary.actor.m_actor == second->actor.m_actor)
-        return rejectMemory(who, "duplicate owner in memory request");
-    for (int group = 0; group < (second ? 2 : 1); ++group) {
-        const MemoryChange& change = group ? *second : primary;
-        int live[16];
+    for (int group = 0; group < count; ++group) {
+        const MemoryChange& change = changes[group];
+        // The primary owner is also the authority for this action. Extra
+        // owners may have left or been replaced during an encounter.
+        if (group > 0) {
+            int field = 0;
+            while (field < Cells && !change.after[field].write)
+                ++field;
+            if (field == Cells)
+                continue;
+            for (int prior = 0; prior < group; ++prior)
+                if (change.actor.m_actor == changes[prior].actor.m_actor)
+                    return rejectMemory(who,"duplicate owner in memory request");
+        }
+        int live[Cells];
         if (!readMemory(who, change.actor, live))
             return false;
-        for (int i = 0; i < 16; ++i) {
+        for (int i = 0; i < Cells; ++i) {
             if (change.before[i] != live[i])
                 return rejectCell(who, "snapshot changed", i);
             const MemoryEdit& edit = change.after[i];
             if (unsigned(edit.write) > 1)
                 return rejectCell(who, "invalid write flag", i);
             if (edit.write && edit.value != live[i]) {
-                const int item = group * 16 + i;
-                changed |= 1u << item;
-                m_values[item] = edit.value;
+                m_keys[changed] = memoryIndex(0,change.actor.m_actor,i);
+                m_values[changed] = edit.value;
+                ++changed;
                 delta += (edit.value != 0) - (live[i] != 0);
             }
         }
@@ -597,21 +608,18 @@ bool PendingMemory::prepare(const Listener& who, const MemoryChange& primary, in
     if (changed) {
         strcpy(m_module, who.module);
         m_slot = slot;
-        for (int cell = 0; cell < (second ? 32 : 16); ++cell)
-            if (changed & (1u << cell)) {
-                const MemoryActor& actor = cell < 16 ? primary.actor : second->actor;
-                m_keys[cell] = key(ModuleValue, memoryIndex(slot, actor.m_actor, cell%16));
-            }
+        for (unsigned cell = 0; cell < changed; ++cell)
+            m_keys[cell] = key(ModuleValue, memoryIndex(slot,0,0) | m_keys[cell]);
         m_revision = s_revision;
-        m_edits = changed;
+        m_count = changed;
     }
     return true;
 }
 
 void commitMemory(PendingMemory& pending)
 {
-    const unsigned changed = pending.m_edits;
-    pending.m_edits = 0;
+    const unsigned changed = pending.m_count;
+    pending.m_count = 0;
     if (!changed || pending.m_revision != s_revision || network() || !running())
         return;
     ++s_revision;
@@ -626,15 +634,13 @@ void commitMemory(PendingMemory& pending)
         }
         s_slots[pending.m_module] = slot;
     }
-    for (int i = 0; i < 32; ++i)
-        if (changed & (1u << i)) {
-            const unsigned id = pending.m_keys[i];
-            int value = pending.m_values[i];
-            if (value)
-                g_state[id] = value;
-            else
-                g_state.erase(id);
-        }
+    for (unsigned i = 0; i < changed; ++i) {
+        const unsigned id = pending.m_keys[i];
+        if (pending.m_values[i])
+            g_state[id] = pending.m_values[i];
+        else
+            g_state.erase(id);
+    }
 }
 
 // The rules' memory before a battle that may be fought again.

@@ -5,7 +5,9 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local Draw = require("./world_draws")
 local U = C.creature
-local L = T.choose_laws
+local L = T.map_laws
+local State = require("../api/state")
+local lastRaid = State.record().counter()
 
 -- This order is part of the saved map. Both the picker and journal use it.
 local titles = {
@@ -17,11 +19,6 @@ local titles = {
 local groundFlyers, reverseSpeed, sundayDiscount, makePlains, strikeTwice, dailyGrowth, boarDwelling = 0, 1, 2, 3, 4, 5, 6
 local heroExperience, doubleArtifacts, darkness, doubleMovement, changeMines, monthlyVisits, manyCapitols = 7, 8, 9, 10, 11, 12, 13
 local eliteUpgrade, levelGift, rogueAmbush, breath, noShooters, everyGrail, townBanners = 14, 15, 16, 17, 18, 19, 20
-
--- The picker owns a combined game. Random laws narrow the chosen pool.
-local function active(): boolean
-    return G.feature() == "choose_laws" or not G.enabled("choose_laws")
-end
 
 local function law(mask: number, index: number): boolean
     return bit32.btest(mask, bit32.lshift(1, index))
@@ -59,7 +56,6 @@ local function apply(mask: number, effects: E.CharterEffects)
 end
 
 local function charter(e: E.MapCharter, r: E.MapCharterResult)
-    if not active() then return end
     if e.phase == "resolve" then
         r.mask = if G.enabled("random_laws") then draw(e.selected) else e.selected
         return
@@ -81,7 +77,7 @@ local function charter(e: E.MapCharter, r: E.MapCharterResult)
     r.prompt = G.enabled("choose_laws")
     r.announce = true
     for page = 0, #r.heading - 1 do
-        r.heading[page] = if random then T.random_laws.selectPool({page = page + 1})
+        r.heading[page] = if random then L.selectPool({page = page + 1})
             else L.selectLaws({page = page + 1})
     end
     for i, title in ipairs(titles) do
@@ -96,7 +92,6 @@ local function charter(e: E.MapCharter, r: E.MapCharterResult)
 end
 
 local function calendar(e: E.RuleCalendar, r: E.RuleCalendarResult)
-    if not active() then return end
     if e.phase == "price" then
         if law(e.mask, sundayDiscount) and e.day > 1 and (not e.human or e.weekday == 7) then
             r.priceDivisor = 2
@@ -120,7 +115,6 @@ local function calendar(e: E.RuleCalendar, r: E.RuleCalendarResult)
 end
 
 local function creature(e: E.RuleCreature, r: E.RuleCreatureResult)
-    if not active() then return end
     if e.divisor > 1 then
         -- Another rule edited the discounted gold price. Restore an odd
         -- coin when doubling the edited total would leave a final four.
@@ -139,7 +133,6 @@ local function creature(e: E.RuleCreature, r: E.RuleCreatureResult)
 end
 
 local function company(e: E.RuleCompany, r: E.RuleCompanyResult)
-    if not active() then return end
     if law(e.mask, dailyGrowth) and e.count > 0 then
         r.quantity = G.measure("growth", e.count, {
             rank = 1, level = e.level, low = e.count, creature = e.creature, quantity = e.count,
@@ -156,17 +149,23 @@ local function company(e: E.RuleCompany, r: E.RuleCompanyResult)
     end
 end
 
+local object = C.object
 local raidSites = {
-    12, 17, 29, 32, 39, 47, 51, 53, 55, 57, 58, 60, 61, 79, 82, 88, 94, 100, 101,
-    102, 104, 105, 107, 109, 112, 113,
+    object.campfire, object.creatureGenerator1, object.flotsam, object.gardenOfRevelation,
+    object.leanTo, object.schoolOfMagic, object.mercenaryCamp, object.mine,
+    object.mysticalGarden, object.obelisk, object.observatory, object.pillarOfFire,
+    object.schoolOfPower, object.resource, object.seaChest, object.shrine1,
+    object.stables, object.learningStone, object.treasureChest, object.treeOfKnowledge,
+    object.university, object.wagon, object.schoolOfWar, object.waterWheel,
+    object.windmill, object.witchHut,
 }
 local function ambush(e: E.AdventureEnter, r: E.AdventureEnterResult)
     local site = e.visit
-    if not active() or not law(e.mapRules, rogueAmbush) or site.origin == "adjacent" or e.lastRaid == site.day then return end
+    if not law(e.mapRules, rogueAmbush) or site.origin == "adjacent" or lastRaid.get(e.player) == site.day then return end
     if not table.find(raidSites, site.object) or not Draw.succeeds(G.feature(), if site.human then 1 else 0) then return end
 
     r.enemy = if e.water then U.waterElemental else U.rogue
-    r.rememberRaid = true
+    lastRaid.set(r.player, site.day)
     r.count = G.measure("power", 0, {rank = (site.day - 1) // 7 + 1, level = site.level, low = 1, high = 1000000})
     if e.water then
         r.text = L.waterRaid({hero = e.name})
@@ -178,7 +177,7 @@ local function ambush(e: E.AdventureEnter, r: E.AdventureEnterResult)
 end
 
 local function gifts(e: E.HeroLevel, r: E.HeroLevelResult)
-    if not active() or e.setup or not law(e.mapRules, levelGift) then return end
+    if e.setup or not law(e.mapRules, levelGift) then return end
     if e.phase ~= (if e.human then "batch" else "enter") then return end
     local count = e.level - e.previous
     if count < 1 or count > #r.qualities then return end
@@ -196,13 +195,12 @@ local function gifts(e: E.HeroLevel, r: E.HeroLevelResult)
 end
 
 local function pair(e: E.RulePair, r: E.RulePairResult)
-    if not active() or e.copies >= 2 then return end
+    if e.copies >= 2 then return end
     r.grant = true
     if e.human then r.text = L.pair({item = e.item}) end
 end
 
 local function banner(e: E.RuleBanner, r: E.RuleBannerResult)
-    if not active() then return end
     local difficulty = e.difficulty
     r.unit = if difficulty > 2 then U.supremeArchangel + e.town
         else e.defenders[5 + difficulty // 2 + (1 - difficulty % 2) * 7]

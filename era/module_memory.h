@@ -12,20 +12,20 @@ struct MemoryChange {
     const MemoryEdit* after;
 };
 
-// A listener can update the visitor and companion in a single transaction.
-// They share a directory entry, a capacity budget and the commit revision.
+// All changed owners share a directory entry, a capacity budget and a
+// revision. No partial state survives a rejected action.
 class PendingMemory {
+    enum { MaxOwners=3, Cells=16 };
     char m_module[65];
-    int m_slot, m_values[32];
-    unsigned m_keys[32];
-    unsigned m_edits, m_revision;
+    int m_slot, m_values[Cells*MaxOwners];
+    unsigned m_keys[Cells*MaxOwners];
+    unsigned m_count, m_revision;
     PendingMemory(const PendingMemory&);
     PendingMemory& operator=(const PendingMemory&);
     friend void commitMemory(PendingMemory&);
 public:
-    PendingMemory() : m_edits(0) {}
-    bool prepare(const Listener& who, const MemoryChange& primary, int ordinaryDelta,
-                 const MemoryChange* second = 0);
+    PendingMemory() : m_count(0) {}
+    bool prepare(const Listener& who, const MemoryChange* changes, int count, int ordinaryDelta);
 };
 
 // Net changes to the ordinary save fields and the module directory

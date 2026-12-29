@@ -3,15 +3,6 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local U = C.creature
 
--- A group of switches shares one decision. Only its first active member
--- spends the draw, even when the host calls each participating feature.
-local function owns(features: {string}): boolean
-    for _, key in ipairs(features) do
-        if G.enabled(key) then return key == G.feature() end
-    end
-    return false
-end
-
 local function succeeds(key: string, rank: number?, level: number?, creature: number?): boolean
     local points = G.measure("chance", 0, {
         of = key, rank = rank, level = level, creature = creature,
@@ -41,4 +32,4 @@ local function elite(unit: number): number?
     return promotions[unit]
 end
 
-return table.freeze({owns = owns, succeeds = succeeds, prizeRank = prizeRank, elite = elite})
+return table.freeze({succeeds = succeeds, prizeRank = prizeRank, elite = elite})

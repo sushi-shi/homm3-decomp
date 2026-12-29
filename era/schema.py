@@ -1406,12 +1406,12 @@ adventureMode = Choice("pass normal refuse give confirm choose select cards")
 adventureOutcome = Choice("normal refused cancelled accepted")
 entryTask = Choice("none trail monsters remember deliver")
 event("AdventureEnter", dict(visit=adventure, memory=memoryCells, companion=memoryCells,
-                             obelisk=integer, unlock=stock, mapRules=integer, lastRaid=integer,
+                             obelisk=integer, unlock=stock, mapRules=integer, player=memoryCells,
                              classes=bool, market=bool, cargo=Array(stock,8), guard=guardView,
                              water=bool, name=Text(32)),
       dict(block=bool, enemy=creatureId, count=amount, text=Text(400), found=Text(300),
            task=entryTask, ask=bool, declined=Text(300), item=Range(0,7), cargo=stock,
-           rememberRaid=bool, payment=resourceDelta, memory=memoryEdits, companion=memoryEdits,
+           player=memoryEdits, payment=resourceDelta, memory=memoryEdits, companion=memoryEdits,
            guard=guardChange), actions=True)
 event("AdventureUse", dict(offer=adventureOffer, cache=adventureCache, goods=adventureGoods,
                            companion=companionLesson, harvest=harvestView,

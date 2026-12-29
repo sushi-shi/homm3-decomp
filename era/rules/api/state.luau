@@ -5,6 +5,7 @@ local E = require("./events")
 -- order in every callback sharing this owner's state. A fresh owner has
 -- zero counters and false flags. Only accepted drafts update the save.
 export type Field<T, Draft> = {
+    read slot: number,
     read get: ({number}) -> T,
     read set: (Draft, T) -> (),
 }
@@ -17,6 +18,7 @@ local function layout<Draft>(capacity: number, store: (Draft, number, number) ->
         assert(slot < capacity, "too many saved fields for this owner")
         nextSlot += 1
         return table.freeze({
+            slot = slot,
             get = function(cells: {number}): number
                 return cells[slot]
             end,
@@ -29,6 +31,7 @@ local function layout<Draft>(capacity: number, store: (Draft, number, number) ->
     local function flag(): Field<boolean, Draft>
         local value = counter()
         return table.freeze({
+            slot = value.slot,
             get = function(cells: {number}): boolean
                 return value.get(cells) ~= 0
             end,
@@ -38,7 +41,14 @@ local function layout<Draft>(capacity: number, store: (Draft, number, number) ->
         })
     end
 
-    return table.freeze({counter = counter, flag = flag})
+    local function counters(count: number): {Field<number, Draft>}
+        assert(count > 0 and count % 1 == 0, "counter count must be a positive integer")
+        local fields: {Field<number, Draft>} = {}
+        for i = 0, count - 1 do fields[i] = counter() end
+        return table.freeze(fields)
+    end
+
+    return table.freeze({counter = counter, counters = counters, flag = flag})
 end
 
 local function record()
@@ -50,10 +60,14 @@ local function record()
 end
 
 -- Sites and personal visit records already carry the last accepted values.
-local function slots()
-    return layout(8, function(draft: {number}, slot: number, value: number)
+local function slots(capacity: number)
+    return layout(capacity, function(draft: {number}, slot: number, value: number)
         draft[slot] = value
     end)
 end
 
-return table.freeze({record = record, slots = slots})
+return table.freeze({
+    record = record,
+    slots = function() return slots(8) end,
+    memo = function() return slots(4) end,
+})
