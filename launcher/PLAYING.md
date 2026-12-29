@@ -105,10 +105,11 @@ again. If the Wine desktop closes early, check the profile log.
 
 Use **Installation → Copy profile path** to locate the active profile.
 Each has its own `era.cfg`, `era.log`, `Games` and `random_maps` as needed.
-A Vanilla profile omits the rule selection. Keep the **same pack and rule
-selection** to resume a modded save. A changed pack, even a change to an
-inactive rule, can invalidate a save. To test a new pack, keep the old
-build folder and start a fresh profile.
+A Vanilla profile omits the rule selection. Keep the **same gameplay
+rules and selection** to resume a modded save. A new translation of the
+descriptions, messages, receipts or choice captions is fine. Changes to
+Luau code or gameplay definitions, even for an inactive rule, can
+invalidate a save. Keep the old build folder when trying new rules.
 
 The launcher keeps profiles in `%LOCALAPPDATA%\H3ERA` on Windows and
 `$XDG_DATA_HOME/h3era` or `~/.local/share/h3era` on Linux. Use a short

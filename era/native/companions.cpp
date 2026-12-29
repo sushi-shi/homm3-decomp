@@ -242,10 +242,10 @@ int summonPower(int rank,int power)
 void bow(CommanderStatsResult& r, GearProgress& gear, int wins, bool archer)
 {
     gear.winsToShoot = archer ? 0 : std::max(0, 5 - wins);
-    gear.winsOverWalls = archer ? 0 : std::max(0, 25 - wins);
+    gear.winsToClearWalls = archer ? 0 : std::max(0, 25 - wins);
     gear.winsToLongShot = std::max(0, (archer ? 25 : 50) - wins);
     r.ranged = !gear.winsToShoot;
-    r.overWalls = !gear.winsOverWalls;
+    r.overWalls = !gear.winsToClearWalls;
     r.longShot = !gear.winsToLongShot;
     if (archer)
         gear.bow = r.longShot ? BowStageArcherTrained : BowStageArcher;

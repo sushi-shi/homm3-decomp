@@ -118,8 +118,9 @@ The launcher sets `H3ERA_PROFILE` to an existing absolute Windows
 directory. Use a short path in the game's Windows code page. A manual
 start without this variable looks for `era.cfg` beside the executable.
 A missing config leaves rules off. An invalid enabled pack prevents
-starting with that profile. A modded save needs the same pack and
-selection. Keep them together. Local hot seat shares the world and
+starting with that profile. A modded save needs the same gameplay and
+feature selection. Editing descriptions, messages, receipts or choice
+captions leaves the rules intact. Local hot seat shares the world and
 keeps player balances separate. Network play uses Complete rules.
 
 ## Install the ERA resources with Nix

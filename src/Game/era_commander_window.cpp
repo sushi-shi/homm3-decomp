@@ -232,12 +232,12 @@ std::string CommanderTexts::gear(int artifact, const GearProgress& progress) con
     case BowStageTrainee:
         row = 246;
         first = progress.winsToShoot;
-        second = progress.winsOverWalls;
+        second = progress.winsToClearWalls;
         third = progress.winsToLongShot;
         break;
     case BowStageRanged:
         row = 247;
-        first = progress.winsOverWalls;
+        first = progress.winsToClearWalls;
         second = progress.winsToLongShot;
         break;
     case BowStageWalls:

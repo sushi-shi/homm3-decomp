@@ -153,6 +153,10 @@ sentences in the same definition. These two examples come from
   line break and `{{` or `}}` for the game's literal highlight braces.
   A value supplied by the game is inserted once. It cannot introduce
   another substitution.
+* Use a short name local to the feature. A larger feature can group
+  related sentences one level deep. In [Advanced Classes](rules/heroes/classes.json),
+  the offer to forget a skill is in `messages.adventure.marketOffer`.
+  Its text stays with the decision even when a translator moves the price.
 * Put a whole sentence in each branch. The scroll offer and the full
   backpack reward need different information. Avoid empty entries,
   sentence fragments and strings that double as an action ID.
@@ -160,6 +164,8 @@ sentences in the same definition. These two examples come from
   derives the built-in call signatures from the shipped definitions.
   A new signature requires rebuilding the native consumer. The linker
   checks the pack against those signatures, including disabled features.
+  Wording can change mid-campaign. A different choice ID, rule, price,
+  saved field or catalog changes which saves the game can read.
 * A mod can define its own choices, labels and receipts. Only built-in
   systems have native message consumers. Common game controls and
   original resource names remain with the engine.
@@ -173,6 +179,13 @@ and call can each put the fields in a different order.
 game.text.treasury_spoils.captured(e.name)
 game.text.deed_chests.chooseScroll(num::gold{gold}, str::spell{spell}, num::mana{mana})
 ```
+
+The installed game can supply a translation through a resource table.
+[WoG](../include/Game/era_wog_text.h) and
+[Commander](../include/Game/era_commander_window.h) readers own those
+file formats. A Commander rule reports training progress, such as the
+wins still needed to shoot over walls. Only the reader knows where the
+corresponding translation is stored.
 
 ## The ten functions
 

@@ -54,6 +54,46 @@ Text featureHeader(const Text& source)
     return source.substr(begin, end - begin);
 }
 
+// Read the identity from the parsed declaration. Formatting, comments and
+// the order of object fields do not affect it. Lists remain ordered.
+uint64_t contentId(uint64_t seed, const Node& node)
+{
+    seed = fingerprint(seed, std::to_string(node.type));
+    if (node.type == Node::String)
+        return fingerprint(seed, node.text);
+    if (node.type != Node::Table)
+        return fingerprint(seed, std::to_string(node.number));
+    seed = fingerprint(seed, std::to_string(node.fields.size()));
+    for (const auto& [key, value] : node.fields)
+        seed = contentId(fingerprint(seed, key), value);
+    seed = fingerprint(seed, std::to_string(node.items.size()));
+    for (const auto& item : node.items)
+        seed = contentId(seed, item);
+    return seed;
+}
+
+// The linker has already consumed and checked the presentation. Only drop
+// wording at these exact positions. A mod's state field named "label" is
+// still gameplay, as are the keys for choices passed to a Luau function.
+uint64_t gameplayId(uint64_t seed, Node feature)
+{
+    feature.fields.erase("messages");
+    if (feature.has("bindings")) {
+        for (auto& binding : feature.fields.at("bindings").items) {
+            binding.fields.erase("receipt");
+            for (auto& trigger : binding.fields.at("at").items) {
+                for (auto key : {"title", "label"})
+                    if (trigger.has(key))
+                        trigger.fields.at(key).text.clear();
+                if (trigger.has("choices"))
+                    for (auto& entry : trigger.fields.at("choices").fields)
+                        entry.second.text.clear();
+            }
+        }
+    }
+    return contentId(seed, feature);
+}
+
 using Dependencies = std::array<std::set<int>, Tracks>;
 
 void visit(Dependencies& graph, int track, std::set<int>& active)
@@ -498,9 +538,11 @@ Session::Session(std::vector<File> files) : game(*this)
     // Saved enum values and map keys use positions in the engine catalog.
     identity = fingerprint(14695981039346656037ULL, schemaMarker);
     for (const auto& f : files) {
-        identity = fingerprint(fingerprint(identity, f.name), *f.source);
-        if (f.enabled)
-            identity = fingerprint(identity, "enabled");
+        identity = fingerprint(identity, f.name);
+        identity = fingerprint(identity, f.feature ? "feature" : "library");
+        identity = fingerprint(identity, f.enabled ? "enabled" : "disabled");
+        if (!f.feature)
+            identity = fingerprint(identity, *f.source);
         try {
             if (f.name == "_encounters") {
                 require(!f.feature, "encounters must be data");
@@ -525,7 +567,7 @@ Session::Session(std::vector<File> files) : game(*this)
         if (!f.feature)
             continue;
         try {
-            const Node data = literal(*f.source);
+            Node data = literal(*f.source);
             data.record({"bindings", "exclusive", "definitions", "builtin", "messages"});
             require(!data.has("messages") || data.has("builtin"), "unexpected built-in messages");
             require(data.has("bindings") || data.has("definitions") || data.has("builtin"), "empty feature");
@@ -578,6 +620,7 @@ Session::Session(std::vector<File> files) : game(*this)
             std::set<int> active;
             for (int i = 0; i < Tracks; ++i)
                 visit(local, i, active);
+            identity = gameplayId(identity, std::move(data));
         } catch (const std::exception& e) {
             fail(f.name + " " + e.what());
         }

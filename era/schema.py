@@ -2183,7 +2183,7 @@ event("OfficerSecret",dict(kind=Choice("kills click clue"), unlock=Range(0,3), n
 # chooses their wording for the artifact already present in the slot.
 bowStage = Choice("ordinary archer archerTrained trainee ranged walls trained")
 gearProgress = record("GearProgress", bonus=stock, nextBonus=stock, winsToNext=stock,
-                      bow=bowStage, winsToShoot=stock, winsOverWalls=stock, winsToLongShot=stock)
+                      bow=bowStage, winsToShoot=stock, winsToClearWalls=stock, winsToLongShot=stock)
 # "next" is the experience for the next level, "classText" what the window tells of the first
 # power of the class when it is not the text of the table.
 # The panel and deployment include a current officer when Advanced Classes
