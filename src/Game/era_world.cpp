@@ -911,7 +911,6 @@ static void beginMap()
     seedChests();
     seedEarlySites();
     rules.before(6900);
-    convertWorld();
     if (hasCareers())
         for (int c=0; c<kNumHeroes; ++c) {
             hero* who=gpGame->GetHero(THeroID(c));

@@ -2,51 +2,21 @@
 #include "terrain.h"
 #include "includes.h"
 #include "game.h"
-#include "advmgr.h"
-#include "adventuremapwindow.h"
 #include "global.h"
-#include "hero.h"
-#include "herospec.h"
-#include "town.h"
-#include "artifact.h"
-#include "creaturetype.h"
-#include "mapcell.h"
-#include "text.h"
-#include "kb.h"
-#include "winmgr.h"
 #include "misc.h"
-#include "era.h"
-#include "era_bank_rewards.h"
-#include "era_creature_bank.h"
-#include "era_dwelling_types.h"
-#include "era_creatures.h"
-#include "era_conversion.h"
-#include "era_rule_sites.h"
-#include "era_rule_host.h"
-#include "era_dialog.h"
-#include "era_options.h"
-#include "era_landmarks.h"
-#include "era_commanders.h"
-#include "era_sites.h"
-#include "era_gear.h"
-#include "era_ranks.h"
-#include "era_window.h"
-#include "era_calendar.h"
-#include "creature_bank.h"
-#include "spelldefs.h"
+#include "mapcell.h"
 #include "resourcemanager.h"
-#include "seerhut.h"
+#include "era.h"
+#include "era_conversion.h"
+#include "era_options.h"
+#include "era_rule_host.h"
+#include "era_sites.h"
 #include "bridge.h"
-#include "state.h"
 
-#include <stdio.h>
-#include <limits.h>
-#include <string.h>
 #include <set>
+#include <vector>
 
 namespace Era {
-
-enum ScrollAction { KeepScroll, ChestScroll, ArtifactScroll, GoldScroll };
 
 // The template of an object and its picture. WoG objects come from the WoG
 // archive. Without it the old object stays, and the log names the new one.
@@ -57,32 +27,10 @@ static bool present(int kind, int subtype)
     return shape && (shape->m_mapTypeId >= 0 || ResourceManager::PointToSpriteResource(shape->ImageName.c_str()));
 }
 
-// Each caller checks the template against the live entrance before
-// allocating a dwelling, bank or custom treasure record.
-static void keepSetup(const NewmapCell& c)
-{
-    if (unsigned(c.object_type_index)<gpGame->worldMap.Objects.size())
-        gpGame->worldMap.Objects[c.object_type_index].extraInfo=c.extraInfo;
-}
-
-static bool replacePickup(NewmapCell* old, const type_point& point, int kind, int subtype)
-{
-    type_point corner;
-    if (!fitsSite(*old,point,kind,subtype,-1,corner) ||
-        !placeSite(old, corner, kind, subtype, -1, 0, EraseAndPlace))
-        return false;
-    keepSetup(*gpGame->get_cell(point));
-    return true;
-}
-
+// A hero hides the object under it.
 static bool ofKind(const NewmapCell* c, int kind, int subtype)
 {
-    // A hero hides the object under it. The original could replace that one
-    // and lose the hero.
-    if (!c->is_trigger || c->type != kind || (subtype >= 0 && c->objectIndex != subtype))
-        return false;
-    // Older saves used the crystal subtype for a cached pile of Mithril.
-    return kind != RESOURCE || subtype != CRYSTAL || !read(MithrilCache, c->object_type_index);
+    return c->is_trigger && c->type == kind && (subtype < 0 || c->objectIndex == subtype);
 }
 
 // Walk the map from its last square to its first.
@@ -118,7 +66,6 @@ static int countKind(int kind, int subtype)
         ++count;
     return count;
 }
-
 
 // Bindings of add-ons can ask for places on a random map. Of every kind of
 // source one stays, and so does every third. The generator with the added
@@ -168,54 +115,6 @@ void scatterSites()
             }
         }
     }
-}
-
-static void replaceScrolls()
-{
-    for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
-        for (int y = 0; y < MAP_HEIGHT; ++y)
-            for (int x = 0; x < MAP_WIDTH; ++x) {
-                NewmapCell* c = gpGame->worldMap.cell(x, y, z);
-                if (!ofKind(c, SPELL_SCROLL, -1))
-                    continue;
-                // Spell scroll templates all have subtype zero. The spell
-                // lives in the setup word, alongside any custom treasure.
-                const bool missing = c->IsCustomized() &&
-                    unsigned(c->get_custom_index()) >= gpGame->worldMap.CustomTreasureList.size();
-                const int spell = c->IsCustomized() ? c->custom_spell_scroll_info.spell : int(c->extraInfo);
-                const bool known = !missing && unsigned(spell) < kNumSpells;
-                WorldScroll e = {known ? spell : eSpellNone, known ? akSpellTraits[spell].m_level : 0,
-                                 !plainPickup(*c)};
-                WorldScrollResult r = {0};
-                if (!emit(e, r) || r.action == KeepScroll)
-                    continue;
-                type_point p(x, y, z);
-                if (r.action == GoldScroll) {
-                    if (!replacePickup(c,p,RESOURCE,GOLD))
-                        continue;
-                    c->custom_resource_info.qty=r.amount;
-                } else {
-                    if (!replacePickup(c,p,TREASURE_CHEST,0))
-                        continue;
-                    const int item=r.action==ArtifactScroll ? randomArtifact(ArtifactClassTreasure) : -1;
-                    c->treasure_info.is_artifact=item>=0;
-                    if (item>=0)
-                        c->treasure_info.artifact=TArtifact(item);
-                    else
-                        c->treasure_info.gold_amount=r.amount;
-                }
-                keepSetup(*c);
-            }
-}
-
-void convertWorld()
-{
-    WorldPlan e = {generatedMap(),MAP_WIDTH};
-    WorldPlanResult plan = {0};
-    if (!emit(e, plan))
-        return;
-    if (plan.scrolls)
-        replaceScrolls();
 }
 
 } // namespace Era

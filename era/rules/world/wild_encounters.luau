@@ -5,12 +5,8 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local U, O = C.creature, C.object
-local ui, game = W.ui, W.game
 local Draw = require("./world_draws")
-
-local function plan(e: E.WorldPlan, r: E.WorldPlanResult)
-    r.scrolls = G.enabled("scroll_treasure")
-end
+local game, ui = W.game, W.ui
 
 -- A band replaces another with a fresh temper. It can flee and grow but
 -- never joins anybody.
@@ -121,19 +117,25 @@ local function grounds(_: E.MapPrepared, _: E.MapPreparedResult)
     end
 end
 
-local function scroll(e: E.WorldScroll, r: E.WorldScrollResult)
-    if e.spell < 0 or e.level < 1 or e.guarded or e.level > G.measure("limit", 0, {high = 5}) then return end
-    local rank = Draw.prizeRank(5)
-    if rank == 0 then return end
-    if rank == 1 then
-        r.action = "gold"
-        local base = G.roll(0, 5) * 100
-        local gold = G.measure("reward", base, {rank = rank, level = e.level, low = 100, high = 1000000})
-        r.amount = math.min(4095, gold // 100)
-    else
-        r.action = if rank == 5 then "artifact" else "chest"
-        -- Even an artifact chest needs a purse when the map bans every item.
-        r.amount = G.measure("reward", 0, {rank = rank, level = e.level, low = 500, high = 7500}) // 500
+local treasureClass = 1
+local function scrolls(_: E.MapPrepared, _: E.MapPreparedResult)
+    for _, scroll in ipairs(game:objects(O.spellScroll)) do
+        local spell = if scroll.kind == O.spellScroll and not scroll.custom then game:spell(scroll.spell) else nil
+        if not spell then continue end
+        local level = spell.level
+        if level < 1 or level > G.measure("limit", 0, {high = 5}) then continue end
+        local rank = Draw.prizeRank(5)
+        if rank == 1 then
+            local base = G.roll(0, 5) * 100
+            local gold = G.measure("reward", base, {rank = rank, level = level, low = 100, high = 1000000})
+            if scroll:replace(O.resource, C.resource.gold) then scroll.amount = math.min(4095, gold // 100) * 100 end
+        elseif rank > 1 then
+            local gold = G.measure("reward", 0, {rank = rank, level = level, low = 500, high = 7500}) // 500
+            if not scroll:replace(O.treasureChest, 0) then continue end
+            -- The purse remains when the map bans every such artifact.
+            local artifact = if rank == 5 then game:drawArtifact(treasureClass) else nil
+            if artifact then scroll.artifact = artifact else scroll.amount = gold * 500 end
+        end
     end
 end
 
@@ -149,4 +151,4 @@ local function bottle(e: E.Visited, _: E.VisitedResult)
     object:remove()
 end
 
-return table.freeze({plan = plan, stacks = stacks, grounds = grounds, scroll = scroll, bottle = bottle})
+return table.freeze({stacks = stacks, grounds = grounds, scrolls = scrolls, bottle = bottle})

@@ -3,7 +3,6 @@
 
 namespace Era {
 void scatterSites();
-void convertWorld();
 void rememberTraining(int owner);
 void repairHeroLists();
 void finishTraining(int owner);
