@@ -6,7 +6,6 @@
 
 class hero;
 namespace Era {
-void classSetup();
 const char* className(const hero* who);
 // A level is a short-lived proposal. Nested awards and inspections have
 // their own virtual ranks, class, rolled primary and secondary offers.

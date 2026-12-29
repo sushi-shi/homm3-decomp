@@ -947,7 +947,6 @@ void readInstructions()
     greetings();
     prepareHeroes(true);
     presetHeroes();
-    classSetup();
     mapRead();
 }
 

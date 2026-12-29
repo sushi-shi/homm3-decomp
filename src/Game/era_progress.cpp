@@ -130,44 +130,18 @@ void returnToTavern(hero* who)
 }
 
 
-static bool identity(const hero* who, ClassIdentityResult& r)
-{
-    if (!handles(onClassIdentity) || !who || who->id < 0 || who->id >= kNumHeroes ||
-        who->hero_class < 0 || who->hero_class >= kNumHeroClasses)
-        return false;
-    const THeroSpecificAbility& a = akHeroSpecificAbilities[who->id];
-    ClassIdentity e = {who->id, who->hero_class, a.m_type, a.m_subject};
-    return emit(e, r);
-}
-
 const char* className(const hero* who)
 {
+    static char names[kNumHeroes][36];
+    if (!who || unsigned(who->id) >= kNumHeroes || unsigned(who->hero_class) >= kNumHeroClasses)
+        return NULL;
     if (hasCareers()) {
         const char* title = occupation(who);
         if (title)
             return title;
     }
-    static char names[kNumHeroes][36];
-    ClassIdentityResult r = {{0}};
-    if (!identity(who, r) || !r.name[0])
-        return NULL;
-    strcpy(names[who->id], r.name);
-    return names[who->id];
-}
-
-// Option 733 takes the book and the spells from the specialists for First Aid. What a map or a
-// campaign gives them comes later and stays.
-void classSetup()
-{
-    if (handles(onClassIdentity))
-        for (int i = 0; i < kNumHeroes; ++i) {
-            hero* who = gpGame->GetHero(THeroID(i));
-            ClassIdentityResult r = {{0}};
-            if (identity(who, r) && r.removeBook) {
-                who->remove_artifact(eArtifactSpellbook);
-                who->clear_spellbook();
-            }
-        }
+    classTitle(*who, names[who->id], sizeof(names[who->id]));
+    return names[who->id][0] ? names[who->id] : NULL;
 }
 
 LevelPlan::LevelPlan(const hero* who, int stat, int last, const bool* bans)
@@ -493,10 +467,7 @@ void runLevel(hero* who, LevelPlan& plan, LevelPhase phase)
         if (plan.learned >= eSecSkillSchoolOfFireMagic && plan.learned <= eSecSkillSchoolOfEarthMagic)
             who->last_magic_school_level = who->Level;
     }
-    ClassIdentityResult c = {{0}};
     const bool choosing = phase == HeroLevelPhasePrepare || phase == HeroLevelPhaseAward;
-    if (choosing)
-        identity(who, c);
     // Each listener gets a new result. Passing leaves the immutable
     // input unchanged, including the spell list and the equipment survey.
     HeroLevel e;
@@ -512,10 +483,8 @@ void runLevel(hero* who, LevelPlan& plan, LevelPhase phase)
                     describeLessons(who, e);
                 describeOfficer(who, e);
             }
-            if (choosing) {
-                e.path = c.path;
+            if (choosing)
                 e.land = landMap();
-            }
             refresh = false;
         }
         HeroLevelResult r = {0};

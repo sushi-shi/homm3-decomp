@@ -732,6 +732,9 @@ event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player
 # Two heroes of one team meet, before they trade spells and troops. "hero"
 # came to "other". "human" says that a person plays them.
 event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict())
+# The name of a hero's class is about to be shown. The text starts empty for
+# the game's own name.
+event("ClassTitle", dict(hero=Ref("Hero")), dict(text=Text(36)), preview=True)
 # A hero has reached a level. The primary skill and the skills to choose
 # from come next. "setup" is a level of the starting experience, before the
 # first day. A note is one more line in the level window.
@@ -1089,10 +1092,6 @@ event("SpellDefinition", dict(id=Range(0, 80), flags=integer, karma=integer, nam
            value=Array(integer, 4), damage=bool, text=Choice("stock scripts classes"), adventure=bool,
            scroll=scrollSpec, caption=spellCaption, sheet=Text(32), rumours=Text(32),
            summon=summonChoices, recast=bool, limits=spellLimits), query=True)
-
-
-event("ClassIdentity", dict(hero=Range(0, 155), profession=Range(0, 17), ability=integer, subject=integer),
-      dict(name=Text(36), path=Range(0, 2), removeBook=bool))
 
 
 # Leaving the decision at "keep" preserves the current hero. A campaign
@@ -2356,7 +2355,7 @@ event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"
                         combat=bool, lastWisdom=integer, lastSchool=integer, third=bool, selected=Range(0,2),
                         career=bool, solo=bool, difficulty=Range(0,4), scholar=mastery, primary=Range(0,3),
                         limit=Range(0,28), levels=Array(mastery,28), ranks=Array(advanced,28),
-                        room=Array(Range(0,255),4), forbidden=Array(bool,28), warfare=bool, land=bool, path=Range(0,2),
+                        room=Array(Range(0,255),4), forbidden=Array(bool,28), warfare=bool, land=bool,
                         options=Array(Range(-2,27),3), learned=Range(-1,27), banked=bool,
                         leader=adventurer, plan=workshopPlan, officer=companion, rival=levelRival),
       dict(action=Choice("pass prepare choices grant review recruit warfare gifts train travel retrain"),

@@ -495,7 +495,8 @@
     },
     "attributes": ["chance"],
     "events": {
-      "ClassIdentity": "career_lessons.identity",
+      "ClassTitle": "career_lessons.classTitle",
+      "MapRead": {"rule": "career_lessons.healers", "priority": 1000},
       "HeroLevel": {"rule": "career_lessons.threeChoices", "priority": 420},
       "HeroSheet": "career_lessons.threeTitles"
     },

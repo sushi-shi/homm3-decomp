@@ -150,6 +150,26 @@ int heroPacked(hero& self, Call& c)
 
 int heroBook(hero& self, Call& c) { return number(c, self.IsWieldingArtifact(eArtifactSpellbook)); }
 
+int heroBookSet(hero& self, Call& c)
+{
+    if ((c.args[0] != 0) == self.IsWieldingArtifact(eArtifactSpellbook))
+        return Done;
+    if (!c.args[0])
+        return self.remove_artifact(eArtifactSpellbook) ? Done : refuse(c, "the book is part of something else");
+    return self.equip_artifact(type_artifact(eArtifactSpellbook), eArtifactSlotSpellbook) ? Done
+                                                                                        : refuse(c, "no room for a book");
+}
+
+int heroForget(hero& self, Call& c)
+{
+    if (!findSpell(c.args[0]))
+        return fault(c, "unknown spell");
+    if (!self.is_in_spellbook(SpellID(c.args[0])))
+        return refuse(c, "the hero does not know this spell");
+    self.ForgetSpell(SpellID(c.args[0]));
+    return Done;
+}
+
 int heroKnows(hero& self, Call& c)
 {
     if (!findSpell(c.args[0]))

@@ -6,6 +6,8 @@ local C = require("../api/catalog")
 local A = require("./career_basics")
 local Paths = require("./career_progression")
 local Skills = require("./career_skills")
+local W = require("../api/world")
+local specialty = require("./hero_armies").specialty
 local S = C.skill
 
 -- Two-offer Adventurers follow their home faction. Each row gives the
@@ -99,17 +101,35 @@ local rates = {
     {1, 1, 3, 3, 2, 4, 6},
 }
 
-local function identity(e: E.ClassIdentity, r: E.ClassIdentityResult)
-    if e.ability == 0 and e.subject >= 0 and e.subject < 28 then
-        r.path = tracks[e.subject]
-    elseif e.ability == 3 then
-        r.path = 2
-    else
-        r.path = if A.oneOf(e.ability, {1, 4, 6, 7}) then 0 else 1
+local fighters = {specialty.troops, specialty.fixedTroops, specialty.promotion, 7}
+
+-- 0 might, 1 travel, 2 magic, by the hero's specialty.
+local function track(hero: W.Hero): number
+    if G.enabled("advanced_classes") and Paths.explorer(hero.id) then return 1 end
+    local kind, subject = hero.specialty, hero.specialtySubject
+    if kind == specialty.secondary and subject >= 0 and subject < 28 then return tracks[subject] end
+    if kind == specialty.spell then return 2 end
+    return if A.oneOf(kind, fighters) then 0 else 1
+end
+
+local function profession(hero: W.Hero)
+    return professions[3 * (hero.profession // 2) + track(hero) + 1]
+end
+
+local function classTitle(e: E.ClassTitle, r: E.ClassTitleResult)
+    r.text = profession(assert(e.hero)).name
+end
+
+-- A specialist for First Aid starts without a book and its spells. What
+-- the map or a campaign gives comes later and stays.
+local function healers(_: E.MapRead, _r: E.MapReadResult)
+    for _, hero in ipairs(W.game.heroes) do
+        if hero.specialty ~= specialty.secondary or hero.specialtySubject ~= S.firstAid then continue end
+        hero.book = false
+        for id = 0, 69 do
+            if hero:knows(id) then hero:forget(id) end
+        end
     end
-    if G.enabled("advanced_classes") and Paths.explorer(e.hero) then r.path = 1 end
-    r.removeBook = e.ability == 0 and e.subject == S.firstAid
-    r.name = professions[3 * (e.profession // 2) + r.path + 1].name
 end
 
 -- Joining machine skills consumes one slot. Keep an existing representative
@@ -159,9 +179,10 @@ local function threeChoices(e: E.HeroLevel, r: E.HeroLevelResult)
     if e.solo or e.third or e.banked or (extended and not e.started and not e.setup) then return end
     local phase = if extended and e.started then "prepare" else "award"
     if e.phase ~= phase then return end
+    local hero = assert(W.game:hero(e.hero))
     local faction = e.profession // 2
-    local profession = professions[3 * faction + e.path + 1]
-    local home, path = rates[faction + 1], rates[10 + e.path]
+    local profession = profession(hero)
+    local home, path = rates[faction + 1], rates[10 + track(hero)]
     local primary: {number} = {}
     local groups: {number} = {}
     for i = 0, 3 do primary[i] = home[i + 1] + path[i + 1] end
@@ -270,5 +291,5 @@ local function prepareCareer(e: E.HeroLevel, r: E.HeroLevelResult)
 end
 
 return table.freeze({
-    prepareCareer = prepareCareer, identity = identity, threeChoices = threeChoices, threeTitles = threeTitles,
+    prepareCareer = prepareCareer, classTitle = classTitle, healers = healers, threeChoices = threeChoices, threeTitles = threeTitles,
 })

@@ -442,4 +442,17 @@ int dailyMovement(const hero& who, bool sailing, int points)
 int manaLimit(const hero& who, int points) { return max(0, heroNumber(HeroNumberMaxMana, who, points)); }
 int nightMana(const hero& who, int points) { return max(0, heroNumber(HeroNumberNightMana, who, points)); }
 
+void classTitle(const hero& who, char* text, unsigned size)
+{
+    text[0] = 0;
+    if (!handles(onClassTitle) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
+        return;
+    ClassTitle e = { who.id };
+    ClassTitleResult r = {{0}};
+    if (!emit(e, r))
+        return;
+    strncpy(text, r.text, size - 1);
+    text[size - 1] = 0;
+}
+
 }
