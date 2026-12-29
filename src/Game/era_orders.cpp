@@ -46,7 +46,10 @@ bool machineMorale()
 
 namespace {
 struct OrderCall { BattleAction event; BattleActionResult reply; };
-enum Replacement { KeepOrder, CancelOrder, DefendInstead, SkipInstead };
+enum Replacement {
+    KeepOrder = BattleActionResultCommandKeep, CancelOrder = BattleActionResultCommandCancel,
+    DefendInstead = BattleActionResultCommandDefend, SkipInstead = BattleActionResultCommandSkip
+};
 
 bool onGrid(combatManager& b, const army& stack)
 {

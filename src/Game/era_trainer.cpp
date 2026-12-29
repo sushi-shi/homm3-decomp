@@ -341,7 +341,7 @@ static bool trainCommander(hero* h,const EditDialogResult& r)
         // The arrows adjust S4 and S6 by the same step. Alt and
         // the wheel set both absolutely (trainer.erm 2905, 3572).
         if (r.index==4)
-            c.resistanceRank = r.mode==1 ? v : max(0,min(5,c.resistanceRank+v-c.skills[4]));
+            c.resistanceRank = r.mode==EditDialogResultModeSet ? v : max(0,min(5,c.resistanceRank+v-c.skills[4]));
         c.skills[r.index]=v;
         break;
     case EditCommandGear:
@@ -595,7 +595,7 @@ static bool creatures(hero* h,const EditDialogResult& r,bool ask)
 {
     armyGroup& group=h->heroArmy;
     int i;
-    if (r.mode==2) {
+    if (r.mode==EditDialogResultModeRemove) {
         for (i=0;i<7;++i)
             if (group.armies[i]==r.index)
                 group.Dismiss(i);
@@ -628,7 +628,7 @@ static bool backpackRoom(const hero* h)
 
 static bool artifacts(hero* h,const EditDialogResult& r,bool ask)
 {
-    if (r.mode==2) {
+    if (r.mode==EditDialogResultModeRemove) {
         removeAll(h,r.index);
         return true;
     }
@@ -647,7 +647,7 @@ static bool skills(hero* h,const EditDialogResult& r)
     int top=skillRanks();
     for (int i=0;i<kNumSecSkills;++i)
         if (r.index<0 || r.index==i) {
-            int rank=max(0,min(top,r.value+(r.mode==0 ? skillRank(h,i) : 0)));
+            int rank=max(0,min(top,r.value+(r.mode==EditDialogResultModeAdd ? skillRank(h,i) : 0)));
             // The eight places of the hero screen are no limit here.
             setRank(h,i,rank);
         }
@@ -658,7 +658,7 @@ static bool primary(hero* h,const EditDialogResult& r)
 {
     for (int i=0;i<4;++i)
         if (r.index==4 || r.index==i) {
-            int value=r.value+(r.mode==0 ? h->GetStoredPrimarySkill(i) : 0);
+            int value=r.value+(r.mode==EditDialogResultModeAdd ? h->GetStoredPrimarySkill(i) : 0);
             h->SetPrimarySkill(i,max(i<2 ? 0 : 1,min(primaryCap(),value)));
         }
     return true;
@@ -1448,7 +1448,7 @@ bool trainerAction(hero* who,town*,const type_point* point,const EditDialogResul
     case EditSpells:
         if (r.amount)
             giveBook(who);
-        if (r.mode==2)
+        if (r.mode==EditDialogResultModeRemove)
             who->ForgetSpell(SpellID(r.index));
         else
             who->AddSpell(r.index);
@@ -1468,7 +1468,7 @@ bool trainerAction(hero* who,town*,const type_point* point,const EditDialogResul
         if (unsigned(r.index)>=7)
             return false;
         bool changed;
-        if (!editTraining(who,r.index,r.mode==2 ? -r.value : r.value,true,r.mode==1,changed))
+        if (!editTraining(who,r.index,r.mode==EditDialogResultModeRemove ? -r.value : r.value,true,r.mode==EditDialogResultModeSet,changed))
             return false;
         s_quiet=!changed;
         return true;

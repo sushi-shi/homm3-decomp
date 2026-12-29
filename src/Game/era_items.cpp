@@ -263,7 +263,7 @@ int duplicateSlot(const hero* who,int item)
     if (unsigned(item)>=kNumArtifactTypes || !g_effects[item].stowDuplicate || !running())
         return -1;
     const int player=unsigned(who->playerOwner)<kNumPlayers ? who->playerOwner : giCurPlayer;
-    if (g_effects[item].stowDuplicate==1 && (unsigned(player)>=kNumPlayers || !gpGame->IsHuman(player)))
+    if (g_effects[item].stowDuplicate==ArtifactResultStowDuplicateHuman && (unsigned(player)>=kNumPlayers || !gpGame->IsHuman(player)))
         return -1;
     for (int i=0; i<kNumArtifactSlots; ++i)
         if (who->get_artifact(TArtifactSlot(i)).type==item)

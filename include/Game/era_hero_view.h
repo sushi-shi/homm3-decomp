@@ -1,6 +1,8 @@
 #ifndef HOMM3_ERA_HERO_VIEW_H
 #define HOMM3_ERA_HERO_VIEW_H
 
+#include "era_choices.h"
+
 class hero;
 namespace Era {
 struct HeroSheet;
@@ -12,16 +14,32 @@ struct ButtonOwner;
 class HeroAuthority;
 hero* selectedHero(const HeroAuthority& authority, const HeroCommand& command);
 
-enum SheetView { SheetHero, SheetPreview, SheetMeeting, SheetOverview, SheetLevel, SheetCareer, SheetDetails, SheetOfficer };
-enum HeroTopic { TopicSpecialty, TopicLuck, TopicMana, TopicDiplomacy, TopicGathered, TopicArtifact,
-                 TopicBlessing, TopicCurses, TopicFate };
-enum HeroControl { ControlSkill, ControlButton, ControlCareer, ControlArtifact, ControlOfficer };
-enum CommandStep { CommandStart, CommandAccept, CommandInput };
+enum SheetView {
+    SheetHero = HeroViewHero, SheetPreview = HeroViewPreview, SheetMeeting = HeroViewMeeting,
+    SheetOverview = HeroViewOverview, SheetLevel = HeroViewLevel, SheetCareer = HeroViewCareer,
+    SheetDetails = HeroViewDetails, SheetOfficer = HeroViewOfficer
+};
+enum HeroTopic {
+    TopicSpecialty = HeroDetailTopicSpecialty, TopicLuck = HeroDetailTopicLuck, TopicMana = HeroDetailTopicMana,
+    TopicDiplomacy = HeroDetailTopicDiplomacy, TopicGathered = HeroDetailTopicGathered,
+    TopicArtifact = HeroDetailTopicArtifact, TopicBlessing = HeroDetailTopicBlessing,
+    TopicCurses = HeroDetailTopicCurses, TopicFate = HeroDetailTopicFate
+};
+enum HeroControl {
+    ControlSkill = HeroCommandControlSkill, ControlButton = HeroCommandControlButton,
+    ControlCareer = HeroCommandControlCareer,
+    ControlArtifact = HeroCommandControlArtifact, ControlOfficer = HeroCommandControlOfficer
+};
+enum CommandStep {
+    CommandStart = HeroCommandPhaseStart, CommandAccept = HeroCommandPhaseAccept,
+    CommandInput = HeroCommandPhaseInput
+};
 // In the order of the actions of HeroCommand in schema.py.
 enum CommandAction {
-    CommandPass, CommandConsume, CommandNotice, CommandConfirm,
-    CommandPreference, CommandChoose, CommandAdvance, CommandAssignment,
-    CommandConsumeItem, CommandStudy
+    CommandPass = HeroActionPass, CommandConsume = HeroActionConsume, CommandNotice = HeroActionNotice,
+    CommandConfirm = HeroActionConfirm, CommandPreference = HeroActionPreference, CommandChoose = HeroActionChoose,
+    CommandAdvance = HeroActionAdvance, CommandAssignment = HeroActionAssignment, CommandConsumeItem = HeroActionConsumeItem,
+    CommandStudy = HeroActionStudy
 };
 void snapshotHeroSheet(HeroSheet& e, const hero& who, int view, int places);
 bool projectHeroSheet(const HeroSheet& e, HeroSheetResult& result, int learned);

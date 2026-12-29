@@ -574,7 +574,10 @@ void BattleOutcome::finishCommanders(combatManager& battle)
     memset(s_officers,0,sizeof(s_officers));
 }
 
-enum CommanderMoment { CommanderNewRound, CommanderStackTurn, CommanderAfterStrike };
+enum CommanderMoment {
+    CommanderNewRound = CommanderActionPhaseRound, CommanderStackTurn = CommanderActionPhaseTurn,
+    CommanderAfterStrike = CommanderActionPhaseStrike
+};
 
 // Only the stack selected by the combat manager may act. A summoned
 // Commander creature can have a turn without its own persistent record.

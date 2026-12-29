@@ -395,8 +395,13 @@ int siteRetaliations(const army& stack)
 }
 
 namespace {
-enum SceneOp { NoEffect, TakeTurn, Influence, Cast, Attempt, Ground };
-enum SceneTiming { AfterEffects, BeforeArrivals, OnArrival };
+enum SceneOp {
+    NoEffect = SceneEffectOpNone, TakeTurn = SceneEffectOpActivate, Influence = SceneEffectOpInfluence,
+    Cast = SceneEffectOpCast, Attempt = SceneEffectOpAttempt, Ground = SceneEffectOpGround
+};
+enum SceneTiming {
+    AfterEffects = ScenePlanTimingAfter, BeforeArrivals = ScenePlanTimingBefore, OnArrival = ScenePlanTimingArrival
+};
 
 bool sceneStage(const BattleAction& e)
 {

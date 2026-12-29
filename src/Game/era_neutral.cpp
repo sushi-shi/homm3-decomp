@@ -36,7 +36,10 @@
 
 namespace Era {
 
-enum { stageSetup, stagePlaced, stageRound, stageJoined };
+enum {
+    stageSetup = GuardForceStageSetup, stagePlaced = GuardForceStagePlaced, stageRound = GuardForceStageRound,
+    stageJoined = GuardForceStageJoined
+};
 
 // What the running battle has told of each side, for the later stages and for
 // stacks that join it.

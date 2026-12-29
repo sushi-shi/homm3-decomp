@@ -1,6 +1,7 @@
 #ifndef HOMM3_ERA_CLASSES_H
 #define HOMM3_ERA_CLASSES_H
 
+#include "era_choices.h"
 #include "secondaryskill.h"
 #include "era_actor.h"
 
@@ -9,15 +10,19 @@ namespace Era {
 const char* className(const hero* who);
 // A level is a short-lived proposal. Nested awards and inspections have
 // their own virtual ranks, class, rolled primary and secondary offers.
-enum LevelPhase {
-    HeroLevelPhasePrepare, HeroLevelPhaseLessons, HeroLevelPhaseAward,
-    HeroLevelPhaseLearned, HeroLevelPhaseBatch, HeroLevelPhaseEnter
-};
+typedef HeroLevelPhaseNames LevelPhase;
 enum LevelAction {
-    HeroLevelActionPass, HeroLevelActionPrepare, HeroLevelActionChoices,
-    HeroLevelActionGrant, HeroLevelActionReview,
-    HeroLevelActionRecruit, HeroLevelActionWarfare, HeroLevelActionGifts, HeroLevelActionTrain,
-    HeroLevelActionTravel, HeroLevelActionRetrain
+    HeroLevelActionPass = HeroLevelResultActionPass,
+    HeroLevelActionPrepare = HeroLevelResultActionPrepare,
+    HeroLevelActionChoices = HeroLevelResultActionChoices,
+    HeroLevelActionGrant = HeroLevelResultActionGrant,
+    HeroLevelActionReview = HeroLevelResultActionReview,
+    HeroLevelActionRecruit = HeroLevelResultActionRecruit,
+    HeroLevelActionWarfare = HeroLevelResultActionWarfare,
+    HeroLevelActionGifts = HeroLevelResultActionGifts,
+    HeroLevelActionTrain = HeroLevelResultActionTrain,
+    HeroLevelActionTravel = HeroLevelResultActionTravel,
+    HeroLevelActionRetrain = HeroLevelResultActionRetrain
 };
 
 struct LevelPlan {

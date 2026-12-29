@@ -87,8 +87,11 @@ struct TimedChange {
 };
 static std::vector<TimedChange> s_changes;
 
-enum Stat { StatAttack, StatDefense, StatSpeed, StatHealth, StatMinDamage, StatMaxDamage, StatShots, StatCasts,
-            StatReplies, StatCount };
+enum Stat {
+    StatAttack = CatalogStatAttack, StatDefense = CatalogStatDefense, StatSpeed = CatalogStatSpeed,
+    StatHealth = CatalogStatHealth, StatMinDamage = CatalogStatMinDamage, StatMaxDamage = CatalogStatMaxDamage,
+    StatShots = CatalogStatShots, StatCasts = CatalogStatCasts, StatReplies = CatalogStatReplies, StatCount = CatalogStatChoices
+};
 
 static int* statOf(army& stack, int stat)
 {

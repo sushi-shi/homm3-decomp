@@ -84,7 +84,11 @@ static void guards(AdventureLook& e, NewmapCell* c)
         strncpy(e.guarded,(*GameText)[GENERAL_TEXT_ARMY_HELP_PREFIX],sizeof(e.guarded)-1);
 }
 
-enum { AwardNone, AwardPrimary, AwardSkill, AwardSpell, AwardResource, AwardArtifact };
+enum {
+    AwardNone = AdventureLookAwardNone, AwardPrimary = AdventureLookAwardPrimary,
+    AwardSkill = AdventureLookAwardSkill, AwardSpell = AdventureLookAwardSpell,
+    AwardResource = AdventureLookAwardResource, AwardArtifact = AdventureLookAwardArtifact
+};
 
 static void holds(AdventureLook& e, int award, int id, int amount)
 {
@@ -257,16 +261,16 @@ static bool validLook(const AdventureLook& e,const AdventureLookResult& r)
 {
     if (r.seen && e.object!=MYSTICAL_GARDEN)
         return false;
-    if (r.action==2 && !e.canReveal)
+    if (r.action==AdventureLookResultActionReveal && !e.canReveal)
         return false;
-    if (r.action==3 && !e.canVisit)
+    if (r.action==AdventureLookResultActionVisit && !e.canVisit)
         return false;
-    if (r.movement && (e.human || r.action!=3))
+    if (r.movement && (e.human || r.action!=AdventureLookResultActionVisit))
         return false;
-    if (r.radius && (r.action!=3 || !e.flagged))
+    if (r.radius && (r.action!=AdventureLookResultActionVisit || !e.flagged))
         return false;
-    const bool dialog=e.human && (r.action==1 || r.action==3);
-    if ((!e.human && r.action==1) || dialog!=(r.prompt[0]!=0))
+    const bool dialog=e.human && (r.action==AdventureLookResultActionInspect || r.action==AdventureLookResultActionVisit);
+    if ((!e.human && r.action==AdventureLookResultActionInspect) || dialog!=(r.prompt[0]!=0))
         return false;
     for (int i=0;i<2;++i) {
         const Picture& icon=r.pictures[i];
@@ -353,7 +357,7 @@ bool inspectAdventure(hero* h,type_point point,bool human)
         return false;
     if (r.seen && unsigned(c->GetItemId())<32)
         gpGame->player[e.player].MysticalGardenFlags|=1UL<<c->GetItemId();
-    if (r.action==2) {
+    if (r.action==AdventureLookResultActionReveal) {
         c->SetCellVisited(e.player);
         // The game's own right click tells the rest.
         return false;
@@ -362,9 +366,9 @@ bool inspectAdventure(hero* h,type_point point,bool human)
         return false;
     const MemoryActor actor=MemoryActor::forHero(e.hero,e.player);
     if (human) {
-        NormalDialog(r.prompt,r.action==3 ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_POPUP,-1,-1,
+        NormalDialog(r.prompt,r.action==AdventureLookResultActionVisit ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_POPUP,-1,-1,
                      r.pictures[0].kind,r.pictures[0].id,r.pictures[1].kind,r.pictures[1].id,-1,0,-1,0);
-        if (r.action!=3 || gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT || !actor.current() ||
+        if (r.action!=AdventureLookResultActionVisit || gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT || !actor.current() ||
             !gpCurPlayer || gpGame->GetCurrHeroId()!=e.hero || giCurPlayer!=e.player)
             return true;
         h=gpGame->GetHero(THeroID(e.hero));

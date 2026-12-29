@@ -319,7 +319,10 @@ static void apply(const Listener& who, army& a, const BattleActor& actor, const 
         BattleStorage::mark(who, actor.stack, BattleStorage::StrikeMark);
 }
 
-enum StrikeStage { Response, After, Contact, Complete };
+enum StrikeStage {
+    Response = BattleStrikeStageResponse, After = BattleStrikeStageAfter, Contact = BattleStrikeStageContact,
+    Complete = BattleStrikeStageComplete
+};
 
 // A creature may put a hostile enchantment on the stack it just hit.
 // Direct damage, summons and spells with a second target use other operations.
@@ -355,8 +358,8 @@ static bool react(const Listener& who, const BattleStrike& e, const BattleStrike
         ((deploy || area) && (edits || r.follow || experience)) || (deploy && (area || r.quote)) ||
         (experience && (officerStack(a.group) != &a || next.credited + r.credit > e.kills ||
                         (r.study && (!e.fired || next.studied)))) ||
-        (r.follow == 1 && (!e.fresh || e.impact.ranged || e.impact.role != StrikeCounter)) ||
-        (r.follow == 2 ? !e.impact.ranged || unsigned(r.followTarget) >= 21 : r.followTarget >= 0) ||
+        (r.follow == BattleStrikeResultFollowCounter && (!e.fresh || e.impact.ranged || e.impact.role != StrikeCounter)) ||
+        (r.follow == BattleStrikeResultFollowShot ? !e.impact.ranged || unsigned(r.followTarget) >= 21 : r.followTarget >= 0) ||
         (r.follow && s_blow && s_blow->depth >= 24) ||
         !permitted(e.impact.source, r.source) || !permitted(e.impact.target, r.target)) {
         rejectRequest(who, "invalid strike changes");
@@ -364,7 +367,7 @@ static bool react(const Listener& who, const BattleStrike& e, const BattleStrike
     }
 
     army* follow = &d;
-    if (r.follow == 2) {
+    if (r.follow == BattleStrikeResultFollowShot) {
         const StrikeCandidate& choice = e.foes[r.followTarget];
         follow = resolveStack(choice.stack);
         if (!follow || follow == &a || follow->group != d.group || follow->numTroops <= 0 ||
@@ -409,8 +412,8 @@ static bool react(const Listener& who, const BattleStrike& e, const BattleStrike
             showCue(d, r.target.cue);
     }
     if (r.follow && resolveStack(e.impact.source.stack) == &a && resolveStack(e.impact.target.stack) == &d &&
-        (r.follow != 2 || resolveStack(e.foes[r.followTarget].stack) == follow))
-        followStrike(a, *follow, r.follow == 2);
+        (r.follow != BattleStrikeResultFollowShot || resolveStack(e.foes[r.followTarget].stack) == follow))
+        followStrike(a, *follow, r.follow == BattleStrikeResultFollowShot);
     return next.step != 0;
 }
 
@@ -503,7 +506,7 @@ static bool deliverStrike(army* a, army* d, bool ranged, StrikeStage stage, int 
             if (!matchesActor(e.impact.source, a) || !matchesActor(e.impact.target, d))
                 return false;
             if (stage == Response) {
-                respond = r.response == 1;
+                respond = r.response == BattleStrikeResultResponseGrant;
                 cells.commit();
             } else if (stage == Contact) {
                 if (!validContact(r.cast, *a, *d)) {

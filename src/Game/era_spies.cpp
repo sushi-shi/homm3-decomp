@@ -104,8 +104,16 @@ void releaseCounterSpies(int city)
 }
 
 namespace {
-enum AssignmentStage { StageOpen, StageAnswer, StageAuthorize, StageResolve, StageSurvey };
-enum SurveyKind { SurveyNone, SurveyTreasury, SurveyBuilding, SurveyGuild, SurveyStationed, SurveyVisiting };
+enum AssignmentStage {
+    StageOpen = HeroAssignmentStageOpen, StageAnswer = HeroAssignmentStageAnswer,
+    StageAuthorize = HeroAssignmentStageAuthorize, StageResolve = HeroAssignmentStageResolve,
+    StageSurvey = HeroAssignmentStageSurvey
+};
+enum SurveyKind {
+    SurveyNone = TownSurveyKindNone, SurveyTreasury = TownSurveyKindTreasury,
+    SurveyBuilding = TownSurveyKindBuilding, SurveyGuild = TownSurveyKindGuild,
+    SurveyStationed = TownSurveyKindGarrison, SurveyVisiting = TownSurveyKindVisitor
+};
 
 int assignedCity(int duty)
 {

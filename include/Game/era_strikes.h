@@ -1,6 +1,8 @@
 #ifndef HOMM3_ERA_STRIKES_H
 #define HOMM3_ERA_STRIKES_H
 
+#include "era_choices.h"
+
 class army;
 
 namespace Era {
@@ -26,7 +28,10 @@ int stackHealth(int count, int hp, int lost);
 bool activeStrike(const army& source, const army& target);
 void resetRoundMarks(const army& stack);
 
-enum StrikeRole { StrikeOrdinary, StrikePreemptive, StrikeCounter, StrikeExtraCounter };
+enum StrikeRole {
+    StrikeOrdinary = BattleImpactRoleOrdinary, StrikePreemptive = BattleImpactRolePreemptive,
+    StrikeCounter = BattleImpactRoleCounter, StrikeExtraCounter = BattleImpactRoleExtraCounter
+};
 
 // One call of the inner melee or ranged attack. A child blow temporarily
 // replaces the contact, independently of whose turn or action it is.

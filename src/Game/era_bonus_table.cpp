@@ -31,7 +31,10 @@
 
 namespace Era {
 
-enum BonusPart { PartTable, PartClass, PartAbility, PartSpell };
+enum BonusPart {
+    PartTable = BonusTablePartTable, PartClass = BonusTablePartClass, PartAbility = BonusTablePartAbility,
+    PartSpell = BonusTablePartSpell
+};
 enum { ShownTexts = 12 };
 
 static bool collect(hero& who, BonusTable& e, int& side)

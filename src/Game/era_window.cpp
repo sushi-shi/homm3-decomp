@@ -1080,6 +1080,7 @@ const Template s_templates[] = {
     { "acm_arts.txt", 570 },
     { "gameop.txt", 271 }
 };
+typedef char CheckTemplates[sizeof(s_templates) / sizeof(*s_templates) == WindowKindChoices ? 1 : -1];
 
 class TemplateWindow : public FrameWindow {
     struct Hint {

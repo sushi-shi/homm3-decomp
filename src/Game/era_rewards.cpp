@@ -64,7 +64,10 @@ BattleRewards::BattleRewards(const hero* left, const hero* right, const town* ci
 
 namespace {
 enum Offer { NoOffer, Question };
-enum Ranks { NoTransfer, Survivors, BothArmies };
+enum Ranks {
+    NoTransfer = BattleRewardResultRanksNone, Survivors = BattleRewardResultRanksSurvivors,
+    BothArmies = BattleRewardResultRanksBoth
+};
 
 hero* participant(int id)
 {
@@ -200,11 +203,26 @@ bool applyReward(const Listener& who, const MemoryActor& actor, const BattleRewa
 
 // Early checkpoints may reward either participant before the winner's
 // final settlement. A continuation always stays with the same listener.
-enum AwardKind { NoAward, OfferTroops, RecoverTroops, RestoreEquipment, RefillMana, GiveGoods,
-                 JoinArmy, GainExperience, KeepArtifact, LearnSpell, RaisePrimary, StowArtifact, AddMovement };
-enum AwardPresentation { SilentAward, MapAward, CoinAward, FindAward, NoticeAward };
-enum AwardContinuation { StopAward, NextAttacker, NextDefender, CreatureList, SpellList, ArtifactDraw };
-enum AwardRequest { DirectAward, CreatureRequest, SpellRequest, ArtifactRequest };
+enum AwardKind {
+    NoAward = FieldAwardKindNone, OfferTroops = FieldAwardKindOffer, RecoverTroops = FieldAwardKindRecover,
+    RestoreEquipment = FieldAwardKindRestore, RefillMana = FieldAwardKindMana, GiveGoods = FieldAwardKindResource,
+    JoinArmy = FieldAwardKindCreature, GainExperience = FieldAwardKindExperience,
+    KeepArtifact = FieldAwardKindArtifact, LearnSpell = FieldAwardKindSpell, RaisePrimary = FieldAwardKindPrimary,
+    StowArtifact = FieldAwardKindStow, AddMovement = FieldAwardKindMovement
+};
+enum AwardPresentation {
+    SilentAward = FieldAwardShowNone, MapAward = FieldAwardShowMap, CoinAward = FieldAwardShowCoins,
+    FindAward = FieldAwardShowFind, NoticeAward = FieldAwardShowNotice
+};
+enum AwardContinuation {
+    StopAward = BattleRewardResultNextStop, NextAttacker = BattleRewardResultNextAttacker,
+    NextDefender = BattleRewardResultNextDefender, CreatureList = BattleRewardResultNextCreatures,
+    SpellList = BattleRewardResultNextSpells, ArtifactDraw = BattleRewardResultNextArtifact
+};
+enum AwardRequest {
+    DirectAward = BattleRewardRequestDirect, CreatureRequest = BattleRewardRequestCreatures,
+    SpellRequest = BattleRewardRequestSpells, ArtifactRequest = BattleRewardRequestArtifact
+};
 
 void describe(BattleReward& b, hero* h, int side, const int* units, const int* counts)
 {
@@ -692,7 +710,7 @@ void BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
             if (!emitOne(who, e, r))
                 break;
             const bool award = r.merits[0].gain || r.merits[1].gain;
-            const bool offer = r.followers == 2;
+            const bool offer = r.followers == BattleRewardResultFollowersOffer;
             const bool edit = edits(r, offer);
             const bool invalidOffer = offer ? !e.interactive || !unitAvailable(r.followerUnit) ||
                 !*r.prompt || !*r.hints[0] || r.payment.change[GOLD] < 0 || !canAdjust(e.wallet, r.payment)

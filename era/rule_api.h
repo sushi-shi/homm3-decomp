@@ -1,6 +1,8 @@
 #ifndef ERA_RULE_API_H
 #define ERA_RULE_API_H
 
+#include "era_choices.h"
+
 // Private game/DLL boundary. Only api/game.luau is visible to an author.
 // The game owns identities, eligibility, costs and the final world projection.
 // The DLL runs pure rules, resolves distributions and owns their typed records.
@@ -39,10 +41,19 @@ enum UnitStat { UnitAttack, UnitDefense, UnitHealth, UnitSpeed, UnitShots, UnitG
                 UnitStats = UnitCost + 7 };
 enum Operation { Resource, Pool, Recruit, Item, Advance, Apply, Fight, Summon, Recover, Act, Operations };
 enum PoolId { Mana, Movement };
-enum Track { Xp, Level, Credit, Practice, AttackPoints, DefensePoints, PowerPoints, KnowledgePoints, Tracks };
-enum Condition { Stunned, Braced, Blessed, Blind, Petrified, Paralyzed, Afraid, FearWard,
-                 Poison, Enraged, Silenced, Berserk, Conditions };
-enum Ability { Bolt, Shot, Pursue, Abilities };
+enum Track {
+    Xp = CatalogTrackExperience, Level = CatalogTrackLevel, Credit = CatalogTrackCredit,
+    Practice = CatalogTrackPractice, AttackPoints = CatalogTrackAttack, DefensePoints = CatalogTrackDefense,
+    PowerPoints = CatalogTrackPower, KnowledgePoints = CatalogTrackKnowledge, Tracks = CatalogTrackChoices
+};
+enum Condition {
+    Stunned = CatalogConditionStunned, Braced = CatalogConditionBraced, Blessed = CatalogConditionBlessed,
+    Blind = CatalogConditionBlind, Petrified = CatalogConditionPetrified, Paralyzed = CatalogConditionParalyzed,
+    Afraid = CatalogConditionAfraid, FearWard = CatalogConditionFearWard, Poison = CatalogConditionPoison,
+    Enraged = CatalogConditionEnraged, Silenced = CatalogConditionSilenced, Berserk = CatalogConditionBerserk,
+    Conditions = CatalogConditionChoices
+};
+enum Ability { Bolt = CatalogAbilityBolt, Shot = CatalogAbilityShot, Pursue = CatalogAbilityPursue, Abilities = CatalogAbilityChoices };
 enum Outcome { Win, Loss, Retreat, Surrender, Peace, Outcomes };
 enum Direction { Bearer, Opponent };
 enum Placement { Crypt, Garden, Treasury, Shrine, Stone, Hut, Windmill, Placements };

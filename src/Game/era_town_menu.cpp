@@ -478,7 +478,7 @@ static bool buildOrder(town& city, const TownCommand& e, const TownConstruction&
 // A listener owns its panel until it closes. Ask again for the state of
 // the town and visitor on every step, in particular after modal dialogs.
 class TownPanel : public WindowDriver {
-    enum { Start, Input, Purchased, Closed };
+    enum { Start = TownStepStart, Input = TownStepInput, Purchased = TownStepPurchased, Closed = TownStepClosed };
     enum { Pass, Panel, Market };
     town& m_city;
     TownCommand& m_event;

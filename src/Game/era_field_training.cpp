@@ -121,7 +121,10 @@ void showLots(army* a,bool good)
 
 // A query can leave the stack's ordinary luck entirely to the game. In
 // particular, unrelated damage listeners must not consume luck or draws.
-enum Fortune { fortuneStock, fortuneGood, fortuneBad };
+enum Fortune {
+    fortuneStock = BattleEstimateResultFortuneStock, fortuneGood = BattleEstimateResultFortuneGood,
+    fortuneBad = BattleEstimateResultFortuneBad
+};
 
 static void proposeLuck(combatManager& b,army* a,army* other,bool shot,bool answer,StrikeLuck& result)
 {
@@ -207,8 +210,16 @@ static int s_shot;
 
 static const int kStageStacks=21;
 // The names and the order of the choices in schema.py.
-enum Moment { momentField, momentVisible, momentDeployed, momentOpening, momentFirst, momentLast, momentSecond, momentReady };
-enum TrainingPhase { trainingPrepare, trainingVolley, trainingRay, trainingShot };
+enum Moment {
+    momentField = BattleStageStageField, momentVisible = BattleStageStageVisible,
+    momentDeployed = BattleStageStageDeployed, momentOpening = BattleStageStageOpening,
+    momentFirst = BattleStageStageFirst, momentLast = BattleStageStageLast, momentSecond = BattleStageStageSecond,
+    momentReady = BattleStageStageReady
+};
+enum TrainingPhase {
+    trainingPrepare = BattleTrainingPhasePrepare, trainingVolley = BattleTrainingPhaseVolley,
+    trainingRay = BattleTrainingPhaseRay, trainingShot = BattleTrainingPhaseShot
+};
 
 // Where the machines of a side stand: the hex that must hold the machine and
 // the hex whose six neighbours its aura reaches.

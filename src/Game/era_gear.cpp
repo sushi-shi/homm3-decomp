@@ -186,7 +186,11 @@ void enableGear(int id)
 // Before the target's resistance. Only for the spell a hero casts in place of a turn's action, not for
 // what artifacts, creatures and scripts cast.
 
-enum RelicMoment { RelicTowers, RelicMorale, RelicSummon, RelicAnswer, RelicStrike, RelicStudy };
+enum RelicMoment {
+    RelicTowers = BattleRelicMomentTowers, RelicMorale = BattleRelicMomentMorale,
+    RelicSummon = BattleRelicMomentSummon, RelicAnswer = BattleRelicMomentAnswer,
+    RelicStrike = BattleRelicMomentStrike, RelicStudy = BattleRelicMomentStudy
+};
 
 static bool battleRelic(const hero* who, RelicMoment moment, int side, BattleRelicResult& result,
                         const army* stack = NULL, const combatManager* battle = NULL)

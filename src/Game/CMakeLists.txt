@@ -190,7 +190,8 @@ set(era_sources
   era_buttons.cpp
   era_dialog.cpp)
 target_sources(Heroes3 PRIVATE ${era_sources})
-set_property(SOURCE ${era_sources} levelupwindow.cpp army.cpp armygrp.cpp spells.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${era_gen}" "${era_root}")
+# Engine files see the names of the choices through the headers of the hooks.
+target_include_directories(Heroes3 PRIVATE "${era_gen}" "${era_root}")
 
 target_sources(Heroes3 PRIVATE
   adventuremapwindow.cpp

@@ -302,7 +302,7 @@ bool feasible(const EditDialogResult& r,hero* who,town* city,const type_point* p
         const type_artifact item=itemOf(r);
         if (item.type==eArtifactCatapult)
             return false;
-        if (r.mode==2)
+        if (r.mode==EditDialogResultModeRemove)
             return hasItem(*who,item);
         return canReceiveArtifact(who,item.type,false) &&
                (item.type!=eArtifactSpellbook || !hasItem(*who,item));
@@ -357,7 +357,7 @@ bool commit(const EditDialog& e,const EditDialogResult& r,hero* who,town* city,c
         return true;
     case EditGear: case EditScroll: {
         const type_artifact item=itemOf(r);
-        if (r.mode==2)
+        if (r.mode==EditDialogResultModeRemove)
             return takeArtifact(who,item,false);
         who->GiveArtifact(item,false,false);
         return true;

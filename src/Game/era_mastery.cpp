@@ -652,7 +652,7 @@ static bool executeEffects(combatManager& b,const BattleEffects& e,const BattleE
     rememberEffects(b,e,r);
     if (!cells.sameAttempt() || gpCombatManager!=&b)
         return false;
-    bool needsBonus=r.morale!=0;
+    bool needsBonus=r.morale!=BattleEffectsResultMoraleNone;
     int i;
     for (i=0; i<r.count; ++i)
         needsBonus|=r.commands[i].op==EffectOpBoost;
@@ -662,7 +662,7 @@ static bool executeEffects(combatManager& b,const BattleEffects& e,const BattleE
             return false;
         if (r.morale && bonus.morale) {
             MasterSide& team=masteryState().team[e.side];
-            if (r.morale==1)
+            if (r.morale==BattleEffectsResultMoraleOwn)
                 team.alliedMorale=bonus.morale;
             else
                 team.enemyMorale=bonus.morale;

@@ -46,8 +46,14 @@
 namespace Era {
 
 enum { kSlots=combatManager::MAX_COMBAT_ARMIES+1 };
-enum { partWeigh, partStrike, partFinish, partIndirect };
-enum { orderNone, orderMove, orderDefend, orderAttack, orderShoot, orderCast, orderOther, orderHero };
+enum {
+    partWeigh = HitPartWeigh, partStrike = HitPartStrike, partFinish = HitPartFinish,
+    partIndirect = HitPartIndirect
+};
+enum {
+    orderNone = HitOrderNone, orderMove = HitOrderMove, orderDefend = HitOrderDefend, orderAttack = HitOrderAttack,
+    orderShoot = HitOrderShoot, orderCast = HitOrderCast, orderOther = HitOrderOther, orderHero = HitOrderHero
+};
 
 // What the scripts keep for one side during a battle.
 struct HitForce {
@@ -1019,7 +1025,7 @@ static int roomForBones(const army& a)
     return INT_MAX-max(a.numTroops,a.origNumTroops);
 }
 
-enum EndPhase { endSettle, endNext };
+enum EndPhase { endSettle = HitOverPhaseSettle, endNext = HitOverPhaseNext };
 
 static void describeEnd(combatManager& b,army& actor,HitOver& e,EndPhase phase)
 {

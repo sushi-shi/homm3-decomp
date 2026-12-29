@@ -75,7 +75,10 @@ static hero* marketVisitor(const town& city)
 //   +----------------------+
 class MarketWindow : public WindowDriver {
     enum { Text=2, Caption, Caption2, Marker, Marker2, Skill=10, Name=20, Places=10, Row=22, Stop=30721, Hit };
-    enum { Welcome, Choose, Blow, Forgotten };
+    enum {
+        Welcome = TimeMarketPhaseWelcome, Choose = TimeMarketPhaseChoose, Blow = TimeMarketPhaseBlow,
+        Forgotten = TimeMarketPhaseForgotten
+    };
     const town& m_city;
     hero* m_who;
     const int m_owner;

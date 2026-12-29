@@ -1,6 +1,7 @@
 #ifndef HOMM3_ERA_INPUT_H
 #define HOMM3_ERA_INPUT_H
 
+#include "era_choices.h"
 #include "platform.h"
 #include <string>
 
@@ -12,9 +13,11 @@ struct type_point;
 
 namespace Era {
 enum Screen {
-    AdventureScreen, BattleScreen, HeroScreen, MeetingScreen, TownScreen,
-    RecruitScreen, HallScreen, KingdomScreen, OptionsScreen, GuildScreen, TownMenuScreen, BattleMarginScreen, SpellbookScreen,
-    DialogScreen
+    AdventureScreen = ScreenAdventure, BattleScreen = ScreenBattle, HeroScreen = ScreenHero,
+    MeetingScreen = ScreenMeeting, TownScreen = ScreenTown, RecruitScreen = ScreenRecruit, HallScreen = ScreenHall,
+    KingdomScreen = ScreenKingdom, OptionsScreen = ScreenOptions, GuildScreen = ScreenGuild,
+    TownMenuScreen = ScreenTownMenu, BattleMarginScreen = ScreenBattleMargin, SpellbookScreen = ScreenSpellbook,
+    DialogScreen = ScreenDialog
 };
 struct Listener;
 struct ScreenCommand;

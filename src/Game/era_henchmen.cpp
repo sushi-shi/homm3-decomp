@@ -43,7 +43,10 @@
 
 namespace Era {
 
-enum { NoHenchman, Declined, Active, Fallen };
+enum {
+    NoHenchman = HenchmanStatusNew, Declined = HenchmanStatusDeclined, Active = HenchmanStatusActive,
+    Fallen = HenchmanStatusDead
+};
 
 // The rule supplies the saved banner number. A carried or already recruited
 // individual always keeps its own record.
@@ -85,7 +88,10 @@ void recordHench(const int* values)
 // owns the dialogs, bounds the entered number and commits accepted edits.
 void configureHenchmen()
 {
-    enum { Close, Show, Edit, Save };
+    enum {
+        Close = HenchMenuActionClose, Show = HenchMenuActionShow, Edit = HenchMenuActionEdit,
+        Save = HenchMenuActionSave
+    };
     HenchTexts e={{0}};
     if (network() || !henchSettings(0,e.settings))
         return;

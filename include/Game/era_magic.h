@@ -1,6 +1,8 @@
 #ifndef HOMM3_ERA_MAGIC_H
 #define HOMM3_ERA_MAGIC_H
 
+#include "era_choices.h"
+
 class hero;
 class combatManager;
 class NewmapCell;
@@ -8,9 +10,14 @@ class army;
 class armyGroup;
 
 namespace Era {
-enum CastStep { CastPrepare, CastQuantity, CastObservation, CastSummon, CastBoost,
-                CastOffer, CastStart, CastResolve, CastSetup, CastVisible,
-                CastRound, CastTurn, CastOpening, CastReflect, CastRemember, CastRecall };
+enum CastStep {
+    CastPrepare = BattleCastStepPrepare, CastQuantity = BattleCastStepQuantity,
+    CastObservation = BattleCastStepWatch, CastSummon = BattleCastStepSummon, CastBoost = BattleCastStepBoost,
+    CastOffer = BattleCastStepOffer, CastStart = BattleCastStepBegin, CastResolve = BattleCastStepResolve,
+    CastSetup = BattleCastStepSetup, CastVisible = BattleCastStepVisible, CastRound = BattleCastStepRound,
+    CastTurn = BattleCastStepTurn, CastOpening = BattleCastStepOpening, CastReflect = BattleCastStepReflect,
+    CastRemember = BattleCastStepRemember, CastRecall = BattleCastStepRecall
+};
 struct Listener;
 struct CastContext;
 struct BattleCast;

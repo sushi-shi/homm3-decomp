@@ -513,8 +513,14 @@ void savedBattleSlot(const char* slot)
 }
 
 namespace {
-enum StartMode { KeepMode, ManualMode, SpellsMode, ConserveMode, MenuMode };
-enum QuickChoice { KeepQuick, ShowQuickly, ShowAll };
+enum StartMode {
+    KeepMode = EngagingResultModeKeep, ManualMode = EngagingResultModeManual,
+    SpellsMode = EngagingResultModeSpells, ConserveMode = EngagingResultModeConserve,
+    MenuMode = EngagingResultModeMenu
+};
+enum QuickChoice {
+    KeepQuick = EngagingResultQuickKeep, ShowQuickly = EngagingResultQuickYes, ShowAll = EngagingResultQuickNo
+};
 
 hero* participant(int id, int owner)
 {

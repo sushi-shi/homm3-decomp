@@ -1,6 +1,7 @@
 #ifndef HOMM3_ERA_BATTLE_HOOKS_H
 #define HOMM3_ERA_BATTLE_HOOKS_H
 
+#include "era_choices.h"
 #include <string>
 #include <vector>
 
@@ -97,7 +98,10 @@ bool volley(const army& stack, int& count, int& percent);
 void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, int power);
 // A number of a stack that the game has just worked out. The names follow
 // the choice in era/schema.py.
-enum StackNumbers { NumberReplies, NumberDefense, NumberRange, NumberRounds };
+enum StackNumbers {
+    NumberReplies = StackNumberNumberReplies, NumberDefense = StackNumberNumberDefense,
+    NumberRange = StackNumberNumberRange, NumberRounds = StackNumberNumberRounds
+};
 int stackNumber(const army& stack, StackNumbers number, int value, const army* other = 0, bool ranged = false,
                 int spell = -1);
 // The battle is decided and the last stacks still stand.

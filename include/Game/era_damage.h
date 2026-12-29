@@ -1,15 +1,25 @@
 #ifndef HOMM3_ERA_DAMAGE_H
 #define HOMM3_ERA_DAMAGE_H
 
+#include "era_choices.h"
+
 class army;
 class combatManager;
 class hero;
 
 namespace Era {
 
-enum DamageStep { MagicDamage, PhysicalAdjustment, PhysicalImpact, SpellQuantity, MagicWard, SpellCorrection, SpellHelp,
-                  SpellChance, StrikeFortune, MagicArtillery, ReflectedFire, BurningStack,
-                  PhysicalContact, PhysicalReaction, PhysicalSecondary, SpellRadius, ActiveSpell, SiegeEstimate };
+enum DamageStep {
+    MagicDamage = DamageContextStepMagic, PhysicalAdjustment = DamageContextStepAdjust,
+    PhysicalImpact = DamageContextStepImpact, SpellQuantity = DamageContextStepQuantity,
+    MagicWard = DamageContextStepWard, SpellCorrection = DamageContextStepCorrection,
+    SpellHelp = DamageContextStepStudy, SpellChance = DamageContextStepChance,
+    StrikeFortune = DamageContextStepFortune, MagicArtillery = DamageContextStepArtillery,
+    ReflectedFire = DamageContextStepShield, BurningStack = DamageContextStepBurn,
+    PhysicalContact = DamageContextStepContact, PhysicalReaction = DamageContextStepReaction,
+    PhysicalSecondary = DamageContextStepSecondary, SpellRadius = DamageContextStepRadius,
+    ActiveSpell = DamageContextStepActiveSpell, SiegeEstimate = DamageContextStepSiege
+};
 struct BattleEstimate;
 struct BattleEstimateResult;
 struct DamageTeam;

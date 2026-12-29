@@ -147,7 +147,11 @@ static void lessons(const hero* who,int* upgrade)
         upgrade[i]=min(1000,max(0,careerValue(who->id,SpellUpgrade+i)));
 }
 
-enum BookView { HeroBook, GuildBook, CommanderSpells, AdventurePrice, CastSummary, TargetHint, TrainingPages };
+enum BookView {
+    HeroBook = SpellBookViewHero, GuildBook = SpellBookViewGuild, CommanderSpells = SpellBookViewCommander,
+    AdventurePrice = SpellBookViewPrice, CastSummary = SpellBookViewSummary, TargetHint = SpellBookViewTarget,
+    TrainingPages = SpellBookViewStudy
+};
 
 // The descriptions of seventy spells occupy more space than the stack
 // of a combat callback. A nested query must not overwrite an open book.

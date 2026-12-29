@@ -876,7 +876,7 @@ bool awardFollowers(const Listener& who, const BattleMemory& cells,
         assassins(e.loser) != e.followers)
         return false;
     bool ransom = false;
-    if (r.followers == 2) {
+    if (r.followers == BattleRewardResultFollowersOffer) {
         NightHero victor(*winner), fallen(*loser);
         int price = r.payment.change[GOLD];
         char amount[24], hint[24];

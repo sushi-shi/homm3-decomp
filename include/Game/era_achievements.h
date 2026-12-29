@@ -1,6 +1,8 @@
 #ifndef HOMM3_ERA_ACHIEVEMENTS_H
 #define HOMM3_ERA_ACHIEVEMENTS_H
 
+#include "era_choices.h"
+
 struct type_point;
 class NewmapCell;
 class hero;
@@ -9,9 +11,11 @@ class combatManager;
 
 namespace Era {
 enum Merit {
-    TreasureHunter, Collector, Dragonbane, Raider, WisdomSeeker, Inspector,
-    Punisher, Inquisitor, Ruffian, Courier, Witcher, Defender, Invader, Slayer,
-    MapScholar, MeritCount
+    TreasureHunter = AchievementTreasure, Collector = AchievementCollector, Dragonbane = AchievementDragonbane,
+    Raider = AchievementRaider, WisdomSeeker = AchievementWisdom, Inspector = AchievementInspector,
+    Punisher = AchievementPunisher, Inquisitor = AchievementInquisitor, Ruffian = AchievementRuffian,
+    Courier = AchievementCourier, Witcher = AchievementWitcher, Defender = AchievementDefender,
+    Invader = AchievementInvader, Slayer = AchievementSlayer, MapScholar = AchievementScholar, MeritCount = AchievementChoices
 };
 // The window of the button in the hero screen.
 void achievements(hero* who);

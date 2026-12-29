@@ -27,8 +27,13 @@
 namespace Era {
 
 namespace {
-enum Stage { FormationStage, CommanderStage, RescueStage, OpeningStage, FieldStage, OpenedStage,
-             ArenaStage, GuardsStage, PlacedStage, ReinforceStage };
+enum Stage {
+    FormationStage = BattleDeployStageFormation, CommanderStage = BattleDeployStageCommander,
+    RescueStage = BattleDeployStageRescue, OpeningStage = BattleDeployStageOpening,
+    FieldStage = BattleDeployStageField, OpenedStage = BattleDeployStageOpened,
+    ArenaStage = BattleDeployStageArena, GuardsStage = BattleDeployStageGuards,
+    PlacedStage = BattleDeployStagePlaced, ReinforceStage = BattleDeployStageReinforce
+};
 enum { Slots = combatManager::MAX_COMBAT_ARMIES + 1 };
 
 void describeLeader(const hero* actor, DeployLeader& leader)

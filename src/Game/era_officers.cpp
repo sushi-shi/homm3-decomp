@@ -216,8 +216,14 @@ bool officerRecord(hero& who,Commander& c,Officer& o)
     return true;
 }
 
-enum { growthKill, growthPick, growthBurst, growthWear, growthCast };
-enum { stepNothing, stepFirst, stepPromotion, stepPassive };
+enum {
+    growthKill = OfficerGrowthKindKill, growthPick = OfficerGrowthKindPick, growthBurst = OfficerGrowthKindBurst,
+    growthWear = OfficerGrowthKindWear, growthCast = OfficerGrowthKindCast
+};
+enum {
+    stepNothing = OfficerStepNothing, stepFirst = OfficerStepFirst, stepPromotion = OfficerStepPromotion,
+    stepPassive = OfficerStepPassive
+};
 
 // 12367 Com_Opt.txt and 36030 Com_Opt2.txt. Each class has a name above its
 // picture and a box below it.

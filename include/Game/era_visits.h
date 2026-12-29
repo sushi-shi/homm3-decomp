@@ -1,6 +1,7 @@
 #ifndef HOMM3_ERA_VISITS_H
 #define HOMM3_ERA_VISITS_H
 
+#include "era_choices.h"
 #include "fixed_ints.h"
 #include "era_actor.h"
 #include "era_wog_text.h"
@@ -23,7 +24,10 @@ struct AdventureCache;
 struct AdventureGoods;
 struct AdventureEnd;
 struct AdventureEndResult;
-enum MonsterOutcome { MonsterPending, MonsterDefeated, MonsterRecruited, MonsterFled };
+enum MonsterOutcome {
+    MonsterPending = AdventureEncounterOutcomePending, MonsterDefeated = AdventureEncounterOutcomeDefeated,
+    MonsterRecruited = AdventureEncounterOutcomeRecruited, MonsterFled = AdventureEncounterOutcomeFled
+};
 void resolveMonsters(MonsterOutcome outcome, const type_point& point);
 
 // One per DispatchEvent or adjacent encounter, including recursion.

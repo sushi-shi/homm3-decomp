@@ -1,5 +1,8 @@
 #ifndef HOMM3_ERA_ACTIONS_H
 #define HOMM3_ERA_ACTIONS_H
+
+#include "era_choices.h"
+
 class army;
 class combatManager;
 struct type_point;
@@ -18,11 +21,23 @@ void startStack(const army& stack);
 int stackGeneration(const army& stack);
 int rankCreature(const army& stack);
 void actionSetup(combatManager& battle, const type_point& point);
-enum ActionStage { BeforeOrder, ResolveOrder, ConcludingOrder, AfterOrder, RoundBegins, TurnBegins,
-                   ScrollEquipment, ScrollAim, RegroupSide, ActivateStack, EnvironmentRound, MeasureOrder,
-                   ReadyStack, OrderModifiers, ActedStack, SelectedStack,
-                   AimHeroSpell, SpentHeroSpell, RedirectSpell };
-enum ScrollCommand { KeepScrolls, EnableScrolls, DisableScrolls, ChargeScrolls, CastScroll, AimScroll };
+enum ActionStage {
+    BeforeOrder = BattleActionStageBefore, ResolveOrder = BattleActionStageOrder,
+    ConcludingOrder = BattleActionStageConcluding, AfterOrder = BattleActionStageAfter,
+    RoundBegins = BattleActionStageRound, TurnBegins = BattleActionStageTurn,
+    ScrollEquipment = BattleActionStageEquipment, ScrollAim = BattleActionStageAim,
+    RegroupSide = BattleActionStageRegroup, ActivateStack = BattleActionStageActivate,
+    EnvironmentRound = BattleActionStageEnvironment, MeasureOrder = BattleActionStageMeasure,
+    ReadyStack = BattleActionStageReady, OrderModifiers = BattleActionStageModifiers,
+    ActedStack = BattleActionStageActed, SelectedStack = BattleActionStageSelected,
+    AimHeroSpell = BattleActionStageAimed, SpentHeroSpell = BattleActionStageSpent,
+    RedirectSpell = BattleActionStageRedirect
+};
+enum ScrollCommand {
+    KeepScrolls = BattleActionResultScrollKeep, EnableScrolls = BattleActionResultScrollEnable,
+    DisableScrolls = BattleActionResultScrollDisable, ChargeScrolls = BattleActionResultScrollCharge,
+    CastScroll = BattleActionResultScrollCast, AimScroll = BattleActionResultScrollAim
+};
 struct Listener;
 struct BattleAction;
 struct BattleActionResult;

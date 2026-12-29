@@ -31,6 +31,25 @@
 // Rules read and change them through src/Game/era_world_battle.cpp.
 namespace Era {
 
+// The rules get these numbers of the engine as they are. A choice of the
+// schema that no longer agrees with them does not compile.
+#define ORDER_AGREES(engine, name) (int(engine) == int(FieldOrder##name))
+typedef char CheckOrders[ORDER_AGREES(COMBAT_ACTION_NONE, None) && ORDER_AGREES(COMBAT_ACTION_CAST_SPELL, Spell) &&
+    ORDER_AGREES(COMBAT_ACTION_ARMY_MOVE, Move) && ORDER_AGREES(COMBAT_ACTION_ARMY_DEFENSE, Defend) &&
+    ORDER_AGREES(COMBAT_ACTION_RETREAT, Retreat) && ORDER_AGREES(COMBAT_ACTION_SURRENDER, Surrender) &&
+    ORDER_AGREES(COMBAT_ACTION_ARMY_MELEE_ATTACK, Melee) && ORDER_AGREES(COMBAT_ACTION_ARMY_SHOOT_ATTACK, Shoot) &&
+    ORDER_AGREES(COMBAT_ACTION_ARMY_WAIT, Wait) && ORDER_AGREES(COMBAT_ACTION_CATAPULT_SHOOT, Wall) &&
+    ORDER_AGREES(COMBAT_ACTION_ARMY_CAST_SPELL, CreatureSpell) &&
+    ORDER_AGREES(COMBAT_ACTION_FIRST_AID_TENT_CURE, Heal) && ORDER_AGREES(COMBAT_ACTION_SKIP_TURN, Skip) &&
+    ORDER_AGREES(COMBAT_ACTION_STACK_ABILITY, Ability) ? 1 : -1];
+#undef ORDER_AGREES
+typedef char CheckCasters[int(combatManager::eCasterHero) == SpellCastCasterHero &&
+    int(combatManager::eCasterCreature) == SpellCastCasterCreature &&
+    int(combatManager::eCasterArtifact) == SpellCastCasterArtifact &&
+    int(combatManager::eCasterScroll) == SpellCastCasterScroll ? 1 : -1];
+typedef char CheckBlows[int(StrikeOrdinary) == BlowRoleAttack && int(StrikePreemptive) == BlowRolePreempt &&
+    int(StrikeCounter) == BlowRoleReply && int(StrikeExtraCounter) == BlowRoleExtra ? 1 : -1];
+
 // The attempt whose stacks are on the field.
 static unsigned s_open;
 
@@ -350,7 +369,8 @@ bool hoverProposal(combatManager& battle, const army* target, std::string& line,
     if (!proposed(battle, target, shiftHeld(), false, r))
         return false;
     line = r.hover;
-    cursor = r.cursor == 2 ? SELECT_FIRST_AID : r.cursor ? SELECT_SACRIFICE : SELECT_CREATURE_SPELL;
+    cursor = r.cursor == ProposingResultCursorHeal ? SELECT_FIRST_AID :
+        r.cursor == ProposingResultCursorSacrifice ? SELECT_SACRIFICE : SELECT_CREATURE_SPELL;
     return true;
 }
 

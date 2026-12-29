@@ -1,5 +1,6 @@
 #ifndef HOMM3_ERA_COMMANDERS_H
 #define HOMM3_ERA_COMMANDERS_H
+#include "era_choices.h"
 #include <string>
 
 #include "fixed_ints.h"
@@ -42,7 +43,11 @@ bool commanderSheet(hero* who);
 bool commanderSheet(const army& actor);
 // CommanderStats.context distinguishes level choices from the hero's panel.
 // Querying a planned deployment never changes the Commander already in battle.
-enum CommanderUse { commanderPlain, commanderWindow, commanderBattle, commanderEstimate, commanderPromotion };
+enum CommanderUse {
+    commanderPlain = CommanderStatsContextPlain, commanderWindow = CommanderStatsContextPanel,
+    commanderBattle = CommanderStatsContextDeployment, commanderEstimate = CommanderStatsContextEstimate,
+    commanderPromotion = CommanderStatsContextPromotion
+};
 bool commanderNumbers(hero* who, const Commander& npc, bool enhanced, CommanderStatsResult& stats,
                       CommanderUse use, Officer* officer=NULL, const Officer* previous=NULL);
 bool commanderStats(hero* who, CommanderStatsResult& stats, CommanderUse use=commanderPlain,

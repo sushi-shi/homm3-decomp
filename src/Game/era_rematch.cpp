@@ -167,8 +167,11 @@ Rematch::~Rematch()
 }
 
 namespace {
-enum DecisionStage { SettleCommander };
-enum CommanderFate { PassCommander, SurviveBattle, ProtectCommander, LoseCommander };
+enum DecisionStage { SettleCommander = BattleResultStageSettle };
+enum CommanderFate {
+    PassCommander = BattleResultResultCommanderPass, SurviveBattle = BattleResultResultCommanderSurvive,
+    ProtectCommander = BattleResultResultCommanderProtect, LoseCommander = BattleResultResultCommanderFall
+};
 
 bool validCommander(const BattleResult& e, const BattleResultResult& r)
 {

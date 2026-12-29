@@ -1,5 +1,8 @@
 #ifndef HOMM3_ERA_HITS_H
 #define HOMM3_ERA_HITS_H
+
+#include "era_choices.h"
+
 class hero;
 class army;
 class combatManager;
@@ -71,7 +74,10 @@ void hitStackInfo(const army* a,HitStack& s);
 void hitNote(const char* text);
 void hitSound(const char* name);
 void hitPicture(int effect,army* a);
-enum { kindMelee, kindShot, kindAround, kindFireball, kindCloud, kindBehind };
+enum {
+    kindMelee = HitKindMelee, kindShot = HitKindShot, kindAround = HitKindAround, kindFireball = HitKindFireball,
+    kindCloud = HitKindCloud, kindBehind = HitKindBehind
+};
 int hitKind(const army* a,bool ranged,bool indirect);
 // The victim of the running blow or shot.
 const army* victimOf();

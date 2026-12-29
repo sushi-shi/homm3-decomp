@@ -58,7 +58,7 @@
 
 namespace Era {
 
-enum { ballista, cart, tent, catapult };
+enum { ballista = MachineBallista, cart = MachineCart, tent = MachineTent, catapult = MachineCatapult };
 static const int s_type[] = {eCreatureBallista,eCreatureAmmoCart,eCreatureFirstAidTent,eCreatureCatapult};
 extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
