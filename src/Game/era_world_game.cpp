@@ -164,6 +164,18 @@ int gameSetTeams(Call& c)
     return Done;
 }
 
+int gameBandAhead(Call& c) { return number(c, WanderingLeader::ahead() != NULL); }
+
+int gameLead(Call& c)
+{
+    const hero* who = findHero(c.args[0]);
+    if (!who || c.args[1] < 1 || c.args[1] > 88 || c.args[2] < 0 || c.args[2] > 99)
+        return fault(c, "expected a hero, a level of 1 to 88 and a boost of 0 to 99");
+    WanderingLeader* fight = WanderingLeader::ahead();
+    return fight && fight->propose(*who, c.args[1], c.args[2], c.list, c.listc) ? Done :
+        refuse(c, "no band is ahead, it has a leader, or the hero is not free");
+}
+
 int gameMinesChange(Call& c) { return number(c, changingMines()); }
 int gameGroundLocked(Call& c) { return number(c, magicPlains()); }
 int gameBands(Call& c)

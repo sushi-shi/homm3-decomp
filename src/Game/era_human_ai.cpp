@@ -100,31 +100,6 @@ void describeRival(const hero& h,HeroLevel& e)
         rival.schools=akSpellTraits[a.m_subject].m_school;
 }
 
-// The normal combat aftermath already raises the dead from the losing army.
-void ArmyRecord::begin(const hero* left,const armyGroup* attack,const hero* right,const armyGroup* defense,bool people)
-{
-    human=people;
-    noted=left && attack && defense;
-    if (!noted) return;
-    army[0]=*attack;
-    army[1]=*defense;
-    id[0]=left->id;
-    owner[0]=left->playerOwner;
-    id[1]=right ? right->id : -1;
-    owner[1]=right ? right->playerOwner : -1;
-    mana=right ? -1 : left->mana;
-}
-
-void ArmyRecord::won(hero* h,int side) const
-{
-    if (!noted || !h || unsigned(side)>=2 || h->id!=id[side] || h->playerOwner!=owner[side] ||
-        unsigned(owner[side])>=kNumPlayers || gpGame->playerDead[owner[side]])
-        return;
-    heroWon(*h,side==0,army[side],unsigned(id[1-side])<kNumHeroes ? gpGame->GetHero(THeroID(id[1-side])) : NULL,
-            owner[1-side],side ? -1 : mana,human);
-    Troops::settle(h->heroArmy);
-}
-
 // -------------------------------------------- artifacts for the Difficulty Mod
 
 int artifactCopies(const hero* h,int id,bool worn)

@@ -659,21 +659,6 @@ event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=int
 # The computer asks what a visit is worth to its hero. "value" and the result
 # start as the game's own estimate. At zero the hero does not go there.
 event("Weighing", dict(hero=Ref("Hero"), object=Ref("Object"), value=integer), dict(value=integer), preview=True)
-# A hero is about to fight, and the adventure map still shows. "foe" and
-# "owner" are the hero and the player of the other side. "leader" is the
-# class of a hero who leads a wandering band for this battle only, -1 for
-# none. "bank" says that the guards hold a creature bank.
-event("BattleAhead", dict(hero=Ref("Hero"), foe=Ref("Hero"), owner=Ref("Player"), leader=Range(-1,17), human=bool,
-                          bank=bool), dict())
-# A hero won a battle and has what is left of the army, also after a battle
-# of two computers that the game only worked out. "creatures" and "counts"
-# tell the seven places before it, -1 for an empty one. "mana" is what an
-# attacker had against troops without a hero, -1 for other battles. "human"
-# says that a person took part. "foe" and "enemy" are the hero and the player
-# of the other side, nothing for wild monsters and the guards of a site.
-event("HeroWon", dict(hero=Ref("Hero"), attacker=bool, human=bool, foe=Ref("Hero"), enemy=Ref("Player"),
-                      creatures=Array(Range(-1,196),7), counts=Array(stock,7),
-                      mana=Range(-1,32767)), dict())
 # A band has grown for the week. "base" is its new size, and "value" starts
 # as what the game makes of it, never more than 4,000 for the first time.
 event("BandGrowth", dict(object=Ref("Object"), base=stock), dict(value=stock), preview=True)
@@ -1555,7 +1540,6 @@ battleEncounter = record("BattleEncounter", unit=creatureId, count=stock, human=
 
 
 
-event("NeutralLeader", dict(options=challenge), dict(lead=bool))
 
 
 event("Coffers", dict(subtype=integer), dict(traps=bool, scrolls=bool))

@@ -200,6 +200,10 @@ command("Game", "setLine", [("faction", INT), ("tier", INT), ("basic", INT), ("u
         "The towns of a faction breed other creatures in a tier 1 to 7. Refused outside of Configuring.")
 command("Game", "slowCastle", [("faction", INT), ("tier", INT), ("less", INT)],
         "A castle adds so many fewer to the weekly growth of a tier. Refused outside of Configuring.")
+get("Game", "bandAhead", BOOL, "The fight that a handler of HeroFights is told about is against a band of the map.")
+command("Game", "lead", [("hero", Ref("Hero")), ("level", INT), ("boost", INT), ("spells", List(INT))],
+        "A likeness of a free hero leads the band in the coming fight, with the opening skills of the class and `boost` "
+        "more of each, the first spell and these. The hero stays free. Refused without a band ahead.")
 command("Game", "drawArtifact", [("quality", INT)],
         "Draw from the game's pool, 1 treasure to 4 relic. Each artifact comes once until its class is used up, and "
         "a class without any gives way to the others. Nothing when the map bans them all.", result=INT)

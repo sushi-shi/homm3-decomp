@@ -5330,13 +5330,15 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     Era::FieldTraining training(leftHero, rightHero, rightTown,
         (leftHero && leftHero->playerOwner >= 0 && gpGame->IsHuman(leftHero->playerOwner)) ||
         (iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer)));
-    Era::WanderingLeader visitor;
+    // A rule may give the band a leader when it hears of the fight.
+    const bool band = leftHero && leftHero->playerOwner >= 0 && gpGame->IsHuman(leftHero->playerOwner) &&
+        !rightHero && !rightTown && iRightPlayer < 0 && rightArmyGroup && encounter &&
+        gpGame->get_cell(point)->type == MONSTER;
+    Era::WanderingLeader visitor(band);
     hero* guest = NULL;
     Era::HourglassBattle hourglass;
     hero* summoner = NULL;
-    bool neutral = false;
     bool abandoned = false;
-    Era::ArmyRecord notes;
     i32 iLeftPlayer = leftHero ? leftHero->playerOwner : NO_PLAYER;
     bool rightHuman;
     bool leftHuman;
@@ -5367,7 +5369,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     i32 spoils = 0;
     const i32 bSaveShowIt = bShowIt;
     const bool people = rightHuman || leftHuman || replay;
-    notes.begin(leftHero, leftArmyGroup, rightHero, rightArmyGroup, people);
     if (preparation.shortcut() != COMBAT_WINNER_NONE) {
         gpCombatManager->winner = preparation.shortcut();
         gpCombatManager->SkeletonsCreated = 0;
@@ -5386,15 +5387,12 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     preparation.effects(leftHero, rightHero);
     if (leftHero && leftArmyGroup == &leftHero->heroArmy)
         Era::askHench(leftHero,leftHuman);
-    neutral = !rightHero && !rightTown && iRightPlayer < 0 && rightArmyGroup;
-    if (leftHuman && neutral && encounter && gpGame->get_cell(point)->type == MONSTER)
-        guest = visitor.choose(*rightArmyGroup);
+    if (band)
+        guest = visitor.take(*rightArmyGroup);
     if (guest)
         rightHero = guest;
     preparation.encounter(leftHero, rightHero, leftHuman, !people && !computers);
     skills.begin(leftHero,rightHero,leftArmyGroup,rightArmyGroup);
-    if (leftHero)
-        Era::battleAhead(*leftHero, guest ? NULL : rightHero, guest ? int(guest->hero_class) : -1, iRightPlayer, leftHuman);
     if (rightArmyGroup)
         Era::joinConflict(*rightArmyGroup);
     encountered.meet(leftHero, rightHero, leftArmyGroup, rightArmyGroup, point, leftHuman || rightHuman);
@@ -5428,7 +5426,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         }
         Era::trainHenchmen(leftHero, rightHero);
         skills.reward(leftHero, rightHero, leftWon ? 0 : 1, false);
-        notes.won(leftWon ? leftHero : rightHero, leftWon ? 0 : 1);
         // A simulated loss dismisses the hero even without bFinishHeroes.
         // ERA disables flight in this route (AI aftermath at 0x426F41).
         const Era::MemoryActor frame = Era::MemoryActor::forMap();
@@ -5715,8 +5712,6 @@ combatFinished:
     }
     Era::trainHenchmen(leftHero, rightHero);
     skills.reward(summoner ? NULL : leftHero, rightHero, leftWon ? 0 : rightWon ? 1 : -1, people);
-    if (!summoner && (leftWon || rightWon))
-        notes.won(leftWon ? leftHero : rightHero, leftWon ? 0 : 1);
     const Era::MemoryActor frame = Era::MemoryActor::forMap();
     rewards.complete(iWinner, false, bFinishHeroes, retreated, surrendered, &training);
     if (bFinishHeroes && !summoner && !leftWon && leftHero && frame.sameMap())

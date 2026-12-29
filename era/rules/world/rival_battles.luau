@@ -69,18 +69,18 @@ end
 -- The winner gets losses back once, before a sacrifice. Field recovery can
 -- fill an empty place again. The aid needs survivors, and only the better
 -- of the two counts.
-local function recover(e: E.HeroWon, hero: W.Hero, army: W.Army)
+local function recover(e: E.HeroFought, hero: W.Hero, army: W.Army)
     local field = G.enabled("rival_recovery")
     local plan = Aid.current()
-    local rank = if e.attacker and plan and plan.recovery then plan.level else 0
-    if e.attacker and e.mana >= 0 and G.enabled("rival_handicaps") then hero.mana = e.mana end
+    local rank = if e.side == 0 and plan and plan.recovery then plan.level else 0
+    if e.side == 0 and not e.opponent and G.enabled("rival_handicaps") then hero.mana = e.mana end
     local now: {[number]: W.Troop} = {}
     for _, troop in ipairs(army.troops) do now[troop.slot] = troop end
     for slot = 1, 7 do
-        local old, troop = game:creature(e.creatures[slot - 1]), now[slot]
+        local old, troop = game:creature(e.army[slot - 1].unit), now[slot]
         if not old or troop and troop.creature ~= old.id then continue end
         local left = if troop then troop.count else 0
-        local lost, back = e.counts[slot - 1] - left, 0
+        local lost, back = e.army[slot - 1].count - left, 0
         if lost <= 0 then continue end
         if field then back = G.measure("health", lost, {of = "rival_recovery", level = old.tier, high = lost}) end
         if rank > 0 and left > 0 then
@@ -90,11 +90,10 @@ local function recover(e: E.HeroWon, hero: W.Hero, army: W.Army)
     end
 end
 
-local function aftermath(e: E.HeroWon, _: E.HeroWonResult)
+local function aftermath(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero = e.hero
-    local army = if hero then hero.army else nil
-    local owner = if hero then hero.owner else nil
-    if not hero or not army or not owner or owner.human or e.human then return end
+    local army, owner = hero.army, hero.owner
+    if not e.won or not army or not owner or owner.human or e.human then return end
     recover(e, hero, army)
     if G.enabled("rival_recovery") then sacrifice(hero, army) end
 end

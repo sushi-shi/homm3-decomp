@@ -52,41 +52,32 @@ namespace Era {
 // Keep the encounter separate from the recruitable hero's inventory,
 // experience and map identity. No player slot is reserved for the guest.
 static const hero* s_leader;
+static WanderingLeader* s_ahead;
 static bool available(int id);
 
-WanderingLeader::WanderingLeader() : m_previous(s_leader), m_guest(NULL)
+WanderingLeader::WanderingLeader(bool band) : m_previous(s_leader), m_outer(s_ahead), m_guest(NULL)
 {
     s_leader=NULL;
+    s_ahead=band ? this : NULL;
 }
 
 WanderingLeader::~WanderingLeader()
 {
     release();
     s_leader=m_previous;
+    s_ahead=m_outer;
 }
 
-hero* WanderingLeader::choose(const armyGroup& troops)
+WanderingLeader* WanderingLeader::ahead() { return s_ahead; }
+
+bool WanderingLeader::propose(const hero& likeness, int level, int boost, const int* spells, int count)
 {
-    if (!handles(onNeutralLeader))
-        return NULL;
-    NeutralLeader e={{0}};
-    challenge(e.options);
-    NeutralLeaderResult r={0};
-    if (!emit(e,r) || !r.lead)
-        return NULL;
-    int pool[kNumHeroes],count=0;
-    for (int id=0;id<kNumHeroes;++id)
-        if (gpGame->heroAllocInfo[id]==hero::HERO_AVAILABILITY_FREE &&
-            gpGame->sMapHeader.m_availableHeroes[id] && gpGame->m_heroPoolMap[id].count() && available(id))
-            pool[count++]=id;
-    if (!count)
-        return NULL;
-    const THeroID selected=THeroID(pool[Random(0,count-1)]);
-    m_guest=new hero(*gpGame->GetHero(selected));
+    if (m_guest || likeness.playerOwner!=NO_PLAYER)
+        return false;
+    m_guest=new hero(likeness);
     hero& h=*m_guest;
     h.playerOwner=NO_PLAYER;
     h.m_mapIdentifier=0;
-    h.heroArmy=troops;
     h.flags=0;
     h.moraleBonus=h.luckBonus=0;
     int i;
@@ -97,17 +88,24 @@ hero* WanderingLeader::choose(const armyGroup& troops)
     memset(h.m_lockedSlotCounts,0,sizeof(h.m_lockedSlotCounts));
     h.setPlace(eArtifactSlotSpellbook,type_artifact(eArtifactSpellbook));
     h.clear_spellbook();
-    const int growth=min(20,(e.options.day-1)/14);
-    h.Level=short(1+growth*2);
+    h.Level=short(level);
     h.experience=0;
     for (i=0;i<kNumPrimarySkills;++i)
-        h.SetPrimarySkill(i,akHeroClassTraits[h.hero_class].m_initialPrimarySkill[i]+growth);
+        h.SetPrimarySkill(i,min(int(SCHAR_MAX),akHeroClassTraits[h.hero_class].m_initialPrimarySkill[i]+boost));
     h.mana=short(min(SHRT_MAX,h.GetMaxMana()));
-    const SpellID spells[]={akHeroTraits[selected].m_startingSpell,eSpellMagicBolt,
-        eSpellShield,eSpellBloodLust,eSpellTailWind,eSpellLightningBolt};
-    for (i=0;i<sizeof(spells)/sizeof(spells[0]);++i)
-        if (unsigned(spells[i])<kNumSpells && !gpGame->m_spellDisabledInfo[spells[i]])
-            h.AddSpell(spells[i]);
+    for (i=-1;i<count;++i) {
+        const int spell=i<0 ? int(akHeroTraits[h.id].m_startingSpell) : spells[i];
+        if (unsigned(spell)<kNumSpells && !gpGame->m_spellDisabledInfo[spell])
+            h.AddSpell(SpellID(spell));
+    }
+    return true;
+}
+
+hero* WanderingLeader::take(const armyGroup& troops)
+{
+    s_ahead=m_outer;
+    if (m_guest)
+        m_guest->heroArmy=troops;
     s_leader=m_guest;
     return m_guest;
 }

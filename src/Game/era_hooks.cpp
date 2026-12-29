@@ -261,33 +261,6 @@ void visited(const hero& who, const type_point& at, bool human)
     World::settle();
 }
 
-void battleAhead(const hero& who, const hero* foe, int leader, int owner, bool human)
-{
-    if (!handles(onBattleAhead) || !inPlay(who))
-        return;
-    BattleAhead e = { who.id, foe ? int(foe->id) : -1, unsigned(owner) < kNumPlayers ? owner : -1, leader, human,
-                      BankFight::active() };
-    BattleAheadResult r;
-    emit(e, r);
-    World::settle();
-}
-
-void heroWon(const hero& who, bool attacker, const armyGroup& before, const hero* foe, int enemy, int mana, bool human)
-{
-    if (!handles(onHeroWon) || !inPlay(who))
-        return;
-    HeroWon e = { who.id, attacker, human, foe ? int(foe->id) : -1, unsigned(enemy) < kNumPlayers ? enemy : -1 };
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        const bool filled = before.numTroops[i] > 0 && unitAvailable(before.armies[i]);
-        e.creatures[i] = filled ? int(before.armies[i]) : -1;
-        e.counts[i] = filled ? before.numTroops[i] : 0;
-    }
-    e.mana = max(-1, mana);
-    HeroWonResult r;
-    emit(e, r);
-    World::settle();
-}
-
 int bandGrowth(const type_point& at, int grown, int size)
 {
     if (!handles(onBandGrowth))

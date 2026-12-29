@@ -9,18 +9,41 @@ local U, game = C.creature, W.game
 local maxStock = 2147483647
 local Guard = require("./guard_helpers")
 
-local function leader(_e: E.NeutralLeader, r: E.NeutralLeaderResult)
-    r.lead = G.enabled("led_neutrals") or Guard.drawChance(G.measure("chance", 0, {of = "wandering_leaders"}), 4)
+-- A person's hero attacks wild creatures.
+local function wild(e: E.HeroFights): boolean
+    return e.side == 0 and e.human and not e.opponent and not e.enemy and not e.bank
+end
+
+-- The class of the hero who leads the band of this battle, plus one.
+local class = State.game("neutral_leadership.class")
+local spell = C.spell
+-- Any hero who still waits for work may lead a band for one battle. He gets
+-- better every two weeks, but no more than twenty times.
+local function leader(e: E.HeroFights, _: E.HeroFightsResult)
+    if e.side == 0 then class:set(0) end
+    local owner = e.hero.owner
+    if not wild(e) or not owner or not game.bandAhead then return end
+    if not G.enabled("led_neutrals") and not Guard.drawChance(G.measure("chance", 0, {of = "wandering_leaders"}), 4) then return end
+    local pool: {W.Hero} = {}
+    for _, hero in ipairs(game.heroes) do
+        if hero.available and hero:recruitable(owner) then table.insert(pool, hero) end
+    end
+    if #pool == 0 then return end
+    local hero = pool[G.roll(1, #pool)]
+    local growth = math.min(20, (game.day - 1) // 14)
+    if game:lead(hero, 1 + 2 * growth, growth, {
+        spell.magicArrow, spell.shield, spell.bloodlust, spell.haste, spell.lightningBolt,
+    }) then class:set(hero.profession + 1) end
 end
 
 -- A wandering Commander who joins the guards, 0 for none.
 local visitor = State.game("guard_champions.visitor")
-local function approach(e: E.BattleAhead, _: E.BattleAheadResult)
+local function approach(e: E.HeroFights, _: E.HeroFightsResult)
     local hero = e.hero
-    visitor:set(0)
-    if not hero or not e.human or e.bank or e.foe or e.owner or hero.level < 10 then return end
+    if e.side == 0 then visitor:set(0) end
+    if not wild(e) or hero.level < 10 then return end
     if not Guard.drawChance(G.measure("chance", 0, {level = hero.level}), 100) then return end
-    local commander = if e.leader >= 0 then U.paladinD + e.leader // 2 else G.roll(U.paladinD, U.astralSpiritD)
+    local commander = if class:get() > 0 then U.paladinD + (class:get() - 1) // 2 else G.roll(U.paladinD, U.astralSpiritD)
     if not game:creature(commander) then return end
     visitor:set(commander)
     W.ui:message(T.guard_champions.arrival(), {C.picture.creature, commander})

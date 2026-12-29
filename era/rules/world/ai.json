@@ -14,7 +14,7 @@
   "rival_losses": {
     "description": "Calculate computer casualty recovery and spell point refunds after a victory.",
     "shared": ["rival_recovery", "rival_handicaps", "rival_difficulty"],
-    "events": {"HeroWon": "rival_battles.aftermath"}
+    "events": {"HeroFought": "rival_battles.aftermath"}
   },
   "rival_targets": {
     "description": "Evaluate towns for computer players and reveal nearby squares.",

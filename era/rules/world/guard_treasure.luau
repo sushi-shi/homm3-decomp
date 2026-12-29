@@ -87,10 +87,10 @@ local function reward(hero: W.Hero, owner: W.Player, commander: boolean)
 end
 
 -- First the trophy of a visiting Commander, then the general reward.
-local function prize(e: E.HeroWon, _: E.HeroWonResult)
+local function prize(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero = e.hero
-    local owner = if hero then hero.owner else nil
-    if not hero or not owner or not owner.human or not e.attacker or not e.human or e.foe or e.enemy then return end
+    local owner = hero.owner
+    if not e.won or e.side ~= 0 or not owner or not owner.human or not e.human or e.opponent or e.enemy then return end
     if visitor:get() > 0 then
         visitor:set(0)
         reward(hero, owner, true)

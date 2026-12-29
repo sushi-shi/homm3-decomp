@@ -39,12 +39,12 @@
   "guard_prizes": {
     "description": "Award a trophy for a defeated commander or treasure for a guard victory.",
     "shared": ["guard_champions", "guard_rewards"],
-    "events": {"HeroWon": "guard_treasure.prize"}
+    "events": {"HeroFought": "guard_treasure.prize"}
   },
   "neutral_leadership": {
     "description": "Decide whether a temporary hero leads the wandering army.",
     "shared": ["wandering_leaders", "led_neutrals"],
-    "events": {"NeutralLeader": "guard_leaders.leader"}
+    "events": {"HeroFights": {"rule": "guard_leaders.leader", "priority": 100}}
   },
   "higher_tiers": {
     "description": "On day one, about one in four eligible wandering bands trades numbers for a creature up to three tiers stronger from the same town. The new force keeps roughly the same fighting strength.",
@@ -160,7 +160,7 @@
       "trophy": "{hero} wins a trophy from the Commander."
     },
     "events": {
-      "BattleAhead": "guard_leaders.approach",
+      "HeroFights": "guard_leaders.approach",
       "BattleSetup": "guard_leaders.reinforce",
       "RoundStarted": "guard_leaders.mirror"
     },

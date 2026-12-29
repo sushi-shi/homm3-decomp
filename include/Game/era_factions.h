@@ -41,13 +41,19 @@ bool handover();
 // A roaming leader exists only during this encounter, including rematches.
 class WanderingLeader {
     const hero* m_previous;
+    WanderingLeader* m_outer;
     hero* m_guest;
     WanderingLeader(const WanderingLeader&);
     void operator=(const WanderingLeader&);
 public:
-    WanderingLeader();
+    // "band" tells that the fight is against a band of the map, which a rule
+    // may give a leader until take() is called.
+    explicit WanderingLeader(bool band);
     ~WanderingLeader();
-    hero* choose(const armyGroup& troops);
+    static WanderingLeader* ahead();
+    bool propose(const hero& likeness, int level, int boost, const int* spells, int count);
+    // The leader with these troops, or none.
+    hero* take(const armyGroup& troops);
     void release();
 };
 bool randomLeader();
