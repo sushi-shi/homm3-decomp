@@ -49,7 +49,7 @@ end
 
 -- Both Scholar and Eagle Eye use the live map's filtered catalogue.
 -- Zero and negative levels mark known or unavailable spells.
-local function candidates(levels: {number}, rank: number, wisdom: number): {number}
+local function candidates(levels: {read [number]: number}, rank: number, wisdom: number): {number}
     local highest = math.min(studyLimit(rank), wisdom + 2)
     local pool: {number} = {}
     for id = 0, #levels - 1 do

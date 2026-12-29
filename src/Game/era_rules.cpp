@@ -165,8 +165,7 @@ static void replaceText(const char*& target, const char* text, const char** defe
 static void description(const char*& target, int kind, int id, int rank = 0,
                         int ability = -1, int subject = -1)
 {
-    Description e = { kind, id, rank, ability, subject, subscribed(onAdventureUse,"scholars"),
-                      gpGame ? gpGame->sSetup.difficulty : 0 };
+    Description e = { kind, id, rank, ability, subject, gpGame ? gpGame->sSetup.difficulty : 0 };
     if ((kind == 2 || kind == 9) && rank >= 1 && rank <= 5) {
         const char* name = rankName(rank);
         if (name)
@@ -215,7 +214,7 @@ void restoreNavigators()
 
 bool fliesBack(int id)
 {
-    return id == eCreatureHarpy || id == eCreatureHarpyHag || id == eCreatureDarknessDragon ||
+    return id == eCreatureHarpy || id == eCreatureHarpyHag ||
            (unsigned(id) < kNumCreatureAndSiegeWeaponTypes && s_flyBack[id]);
 }
 
@@ -238,14 +237,15 @@ static void configureCreature(int id)
     TCreatureTypeTraits& t = creatureTable[id];
     Creature e = { id, t.level, unitAvailable(eCreatureDiamondDragon) };
     e.policy = factionPolicy();
-    int peer = id == eCreatureFireMessenger ? eCreatureGriffin :
-               id == eCreatureAirMessenger ? eCreatureRoyalGriffin :
-               id == eCreatureRustDragon ? eCreatureBlackDragon : id;
-    const TCreatureTypeTraits& source = g_originalCreatures[peer];
-    e.peerFight = source.baseFightValue;
-    e.peerValue = source.AI_value;
-    e.peerGrowth = source.growthRate;
-    e.peerHorde = source.horde_growth_rate;
+    // Reference prices and growth must be independent of visit order.
+    for (int other = 0; other < kNumCreatureAndSiegeWeaponTypes; ++other) {
+        const TCreatureTypeTraits& source = g_originalCreatures[other];
+        CreatureBase& original = e.original[other];
+        original.fight = source.baseFightValue;
+        original.value = source.AI_value;
+        original.growth = source.growthRate;
+        original.horde = source.horde_growth_rate;
+    }
     CreatureResult r = { t.townType, t.growthRate, t.baseFightValue, t.AI_value,
         (t.attributes & creatureAlive) != 0, (t.attributes & creatureNoMorale) == 0,
         t.hitPoints, t.speed, t.attackSkill, t.defenseSkill, t.damageLowBound,
@@ -361,13 +361,12 @@ void configureTraits(bool persistentRanks)
         }
     if (handles(onMachineRules) || handles(onCreature) || handles(onVaryGrowth) || speciesTraining()) {
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
-            if (unitAvailable(i) ||
-                ((handles(onMachineRules) || advancedClasses()) && i>=eCreatureCatapult && i<=eCreatureAmmoCart))
+            if (unitAvailable(i) || (i>=eCreatureCatapult && i<=eCreatureAmmoCart))
                 configureCreature(i);
         configureMachines();
     }
     if (handles(onArtifact) || handles(onCombination) || handles(onGearRoll) || handles(onMapOptions) ||
-        handles(onBattleExperience) || advancedClasses()) {
+        handles(onBattleExperience)) {
         g_originalArtifacts = new TArtifactTraits[kNumArtifactTypes];
         memcpy(g_originalArtifacts, artifactTable, sizeof(artifactTable));
         for (i = 0; i < kNumArtifactTypes; ++i) {
@@ -395,7 +394,7 @@ void configureTraits(bool persistentRanks)
     if (!handles(onDescription))
         return;
     for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
-        if (unitAvailable(i) || ((handles(onMachineRules) || advancedClasses()) && i>=eCreatureCatapult && i<=eCreatureAmmoCart)) {
+        if (unitAvailable(i) || (i>=eCreatureCatapult && i<=eCreatureAmmoCart)) {
             description(creatureTable[i].special_ability, 0, i);
             description(creatureTable[i].m_name, 5, i);
             description(creatureTable[i].m_plural_name, 6, i);
@@ -408,10 +407,9 @@ void configureTraits(bool persistentRanks)
         description(aSecSkillTable[i].m_name, 2, i);
         for (int j = 0; j < kNumMasteries; ++j)
             description(aSecSkillTable[i].m_levelDescriptions[j], 2, i, j + 1);
-        // Other skill handlers use three-entry tables.
-        if (advancedClasses())
-            for (int rank = 4; rank <= 5; ++rank)
-                description(s_masterSkills[i][rank-4], 9, i, rank);
+        // Extra ranks have separate captions from the three stock rows.
+        for (int rank = 4; rank <= 5; ++rank)
+            description(s_masterSkills[i][rank-4], 9, i, rank);
     }
     for (i = 0; i < kNumTownTypes; ++i)
         for (int slot = 0; slot < 11; ++slot)
@@ -549,12 +547,10 @@ int hitPointBonus(const hero* owner, int type, int original)
 
 void tentHealing(const hero* owner, int count, int& low, int& high)
 {
-    // Every tent of a Hierophant adds its share (0x47851C).
-    if (plugins() && count > 1 && !handles(onFirstAid))
-        high *= count;
-    if (!owner || !handles(onFirstAid))
+    if (!handles(onFirstAid))
         return;
-    FirstAid e = { owner->SSLevel[eSecSkillFirstAid], firstAidSpecialist(owner), count };
+    FirstAid e = { owner ? owner->SSLevel[eSecSkillFirstAid] : 0,
+                   owner && firstAidSpecialist(owner), count, owner != NULL };
     FirstAidResult r = { low, high };
     if (emit(e, r) && r.minHeal <= r.maxHeal) {
         low = r.minHeal;
@@ -562,19 +558,25 @@ void tentHealing(const hero* owner, int count, int& low, int& high)
     }
 }
 
-// Advanced Classes counts with the creature the hero specializes in, also for
-// its upgrades (9977).
+// The stack can be an upgrade of the specialty's subject. Expose both
+// sets of base stats so the rule can choose how to scale the bonus.
 bool specialty(int level, int subject, int type, TCreatureTypeTraits& t)
 {
-    if (advancedClasses())
-        type = subject;
+    if (unsigned(type) >= kNumCreatureAndSiegeWeaponTypes)
+        return false;
     CreatureSpecialty e = { level, type, (t.attributes & creatureSiegeWeapon) != 0 };
-    if (unsigned(type)<kNumCreatureAndSiegeWeaponTypes) {
-        const TCreatureTypeTraits& original=akCreatureTypeTraits[type];
-        e.tier=original.level;
-        e.attack=original.attackSkill;
-        e.defense=original.defenseSkill;
-        e.health=t.hitPoints;
+    const TCreatureTypeTraits& original = akCreatureTypeTraits[type];
+    e.tier = original.level;
+    e.attack = original.attackSkill;
+    e.defense = original.defenseSkill;
+    e.health = t.hitPoints;
+    e.subject = -1;
+    if (unsigned(subject) < kNumCreatureAndSiegeWeaponTypes) {
+        const TCreatureTypeTraits& base = akCreatureTypeTraits[subject];
+        e.subject = subject;
+        e.subjectTier = base.level;
+        e.subjectAttack = base.attackSkill;
+        e.subjectDefense = base.defenseSkill;
     }
     CreatureSpecialtyResult r = {0};
     if (!emit(e, r) || !r.replace)

@@ -465,11 +465,12 @@ end
 local function specialty(e: E.CreatureSpecialty, r: E.CreatureSpecialtyResult)
     if e.machine or G.enabled("creature_specialists") then return end
     r.replace = true
-    if e.creature == U.firebird then
+    -- Upgrades inherit the specialty's original tier and combat skills.
+    if e.subject == U.firebird then
         r.health = math.clamp(2 * e.level - 52, 0, 10000000)
         return
     end
-    local training = specialist(e.level, e.tier, e.attack, e.defense)
+    local training = specialist(e.level, e.subjectTier, e.subjectAttack, e.subjectDefense)
     r.attack = training.attack
     r.defense = training.defense
     r.damage = math.min(1000, training.damage)

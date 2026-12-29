@@ -72,7 +72,17 @@ local function necromancy(e: E.HeroCommand, r: E.HeroCommandResult)
     r.disable = not e.disabled
 end
 
+local function disabledLabel(e: E.HeroSheet, r: E.HeroSheetResult)
+    if not e.raisingDisabled or e.owner ~= e.viewer or not r.layout then return end
+    if e.view ~= "hero" and e.view ~= "preview" and e.view ~= "meeting" and e.view ~= "overview" then return end
+    for i = 0, e.places - 1 do
+        if r.slots[i].skill == C.skill.necromancy then
+            r.slots[i].label = T.disable_necromancy.disabled()
+        end
+    end
+end
+
 return table.freeze({
     credits = credits, points = points, bank = bank, showBalance = showBalance, spend = spend,
-    necromancy = necromancy,
+    necromancy = necromancy, disabledLabel = disabledLabel,
 })

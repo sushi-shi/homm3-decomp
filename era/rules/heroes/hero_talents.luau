@@ -137,11 +137,13 @@ local function talent(e: E.Specialist, r: E.SpecialistResult)
         if not bonus then return end
         if bonus.kind == "opening" then
             r.opening = bonus.spell
+            r.openingPower = 5
+            r.openingRank = 3
             if bonus.hostile then r.hostile = true end
         elseif bonus.kind == "commander" then
             r.commander = bonus.mask
         elseif bonus.kind == "flight" then
-            r.flight = true
+            r.flyingTiers = 2
         elseif bonus.kind == "mana" then
             r.mana = bonus.amount
         elseif bonus.kind == "drain" then
@@ -151,6 +153,14 @@ local function talent(e: E.Specialist, r: E.SpecialistResult)
 end
 
 local function frequency(e: E.AutomaticSpell, r: E.AutomaticSpellResult)
+    if e.step == "turn" then
+        -- Every miss improves the odds. A successful turn starts the
+        -- interval over and draws one of the eligible targets at random.
+        r.cast = e.roll == 1
+        r.remaining = if r.cast then e.interval else e.remaining - 1
+        r.target = -1
+        return
+    end
     local turns = 5 * e.level
     if e.spell == spell.magicArrow then
         turns = if e.original == e.spell then 9 else 14
@@ -161,6 +171,7 @@ local function frequency(e: E.AutomaticSpell, r: E.AutomaticSpellResult)
     end
     r.interval = 2 * math.clamp(turns, 7, 25)
     r.side = if e.damage or e.hostile then "enemy" else "own"
+    r.skipDisabled = r.side == "enemy"
 end
 
 local function bonusText(bonus: Bonus): string?
@@ -188,6 +199,8 @@ local function describe(e: E.HeroSheet, r: E.HeroSheetResult)
     local level = math.max(1, e.level)
     local words = T.specialization
     local text = if r.detail.text ~= "" then r.detail.text else detail.base
+    -- A hero without an additional bonus still has a specialty popup.
+    if r.detail.text == "" then r.detail.text = detail.base end
     if detail.ability == specialty.troops and detail.subject ~= unit.ballista then
         if troopRules() or detail.tier < 0 then return end
         text = words.troops({

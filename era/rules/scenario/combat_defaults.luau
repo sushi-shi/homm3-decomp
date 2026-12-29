@@ -3,6 +3,17 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 
+local function creature(e: E.Creature, r: E.CreatureResult)
+    if e.id == C.creature.darknessDragon then r.returnAfterAttack = true end
+end
+
+local function tents(e: E.FirstAid, r: E.FirstAidResult)
+    -- Medicine quotes a complete healing range for the stack.
+    if e.tents > 1 and not G.enabled("medicine") then
+        r.maxHeal = math.min(1000000, r.maxHeal * e.tents)
+    end
+end
+
 local function auras(e: E.Scenario, r: E.ScenarioResult)
     if not e.expanded then return end
     local angel = r.classic.auras[0]
@@ -139,4 +150,7 @@ local function hint(e: E.ScreenHint, r: E.ScreenHintResult)
     if #message < 480 then r.message = message end
 end
 
-return table.freeze({auras = auras, opening = opening, results = results, captions = captions, hint = hint})
+return table.freeze({
+    creature = creature, tents = tents, auras = auras, opening = opening,
+    results = results, captions = captions, hint = hint,
+})

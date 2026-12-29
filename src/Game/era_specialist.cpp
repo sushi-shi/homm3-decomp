@@ -21,6 +21,7 @@
 #include "spelldefs.h"
 #include "era_specialist.h"
 #include "era_hero_view.h"
+#include "era_career.h"
 #include "era_arcana.h"
 #include "bridge.h"
 #include "state.h"
@@ -72,6 +73,7 @@ struct BattleSpecialty {
     int remaining;
     int spell;
     int target;
+    bool skipDisabled;
 };
 static BattleSpecialty s_side[2];
 
@@ -86,48 +88,70 @@ static bool magicWorks(const combatManager& b)
     return true;
 }
 
-static int freeCast(const hero& h, int spell, int& target)
+static AutomaticSpell spellFacts(const hero& h, int spell)
 {
     const TSpellTraits& t = akSpellTraits[spell];
     AutomaticSpell e = {akHeroSpecificAbilities[h.id].m_subject,spell,t.m_level,(t.m_flags&SPELL_FLAG_DAMAGE)!=0,
-        t.m_karma==-1,(t.m_flags&SPELL_FLAG_CALIPH_SPELL)!=0,(t.m_flags&SPELL_FLAG_AI_CAST_AT_ONCE)!=0};
+        t.m_karma==-1,(t.m_flags&SPELL_FLAG_CALIPH_SPELL)!=0,(t.m_flags&SPELL_FLAG_AI_CAST_AT_ONCE)!=0,h.id};
+    return e;
+}
+
+static int freeCast(const hero& h, int spell, int& target, bool* skipDisabled=NULL)
+{
+    const AutomaticSpell e = spellFacts(h,spell);
     AutomaticSpellResult rate = {0};
+    rate.target = -1;
     if (!emit(e,rate))
         return 0;
     target = rate.side;
+    if (skipDisabled)
+        *skipDisabled = rate.skipDisabled != 0;
     return rate.interval;
+}
+
+static bool specialtyDetail(const hero& h, DetailNote& note)
+{
+    if (!handles(onHeroSheet) || unsigned(h.id)>=kNumHeroes)
+        return false;
+    const THeroSpecificAbility& a = akHeroSpecificAbilities[h.id];
+    HeroDetail e = {TopicSpecialty};
+    adventurer(&h,e.leader);
+    strncpy(e.name,h.name,sizeof(e.name)-1);
+    e.female = !h.IsMale();
+    e.ability = a.m_type;
+    e.subject = a.m_subject;
+    e.tier = e.upgrade = e.spell = -1;
+    if ((a.m_type==eHeroAbilityCreature || a.m_type==eHeroAbilityCreatureUniversal) && unitAvailable(a.m_subject)) {
+        const TCreatureTypeTraits& t = akCreatureTypeTraits[a.m_subject];
+        e.tier = t.level;
+        e.attack = t.attackSkill;
+        e.defense = t.defenseSkill;
+        e.upgrade = hillFort(a.m_subject);
+    }
+    SpecialistResult r;
+    if (specialist(h,r) && r.spell>=eSpellFirstCombatSpell && r.spell<kNumSpells) {
+        int target;
+        e.spell = r.spell;
+        e.frequency = freeCast(h,r.spell,target);
+    }
+    e.chance = castInterval(&h);
+    const char* text = a.m_longText ? a.m_longText : "";
+    if (strlen(text)>=sizeof(e.base)) {
+        report("The description of a hero's specialty is too long and stays unchanged");
+        return false;
+    }
+    strcpy(e.base,text);
+    return heroDetail(h,e,note);
 }
 
 const char* specialtyNote(const hero* h)
 {
     static char s_text[sizeof(((DetailNote*)0)->text)];
-    const THeroSpecificAbility& a = akHeroSpecificAbilities[h->id];
-    SpecialistResult r;
-    if (!subscribed(onHeroSheet,"specialization") || !specialist(*h,r))
-        return a.m_longText;
-    HeroDetail e = {TopicSpecialty};
-    strncpy(e.name,h->name,sizeof(e.name)-1);
-    e.female = !h->IsMale();
-    e.ability = a.m_type;
-    e.subject = a.m_subject;
-    e.upgrade = -1;
-    if ((a.m_type==eHeroAbilityCreature || a.m_type==eHeroAbilityCreatureUniversal) && unitAvailable(a.m_subject)) {
-        e.tier = akCreatureTypeTraits[a.m_subject].level;
-        e.upgrade = hillFort(a.m_subject);
-    }
-    e.spell = r.spell;
-    int target;
-    if (r.spell>=eSpellFirstCombatSpell)
-        e.frequency = freeCast(*h,r.spell,target);
-    e.chance = castInterval(h);
-    if (strlen(a.m_longText)>=sizeof(e.base)) {
-        report("The description of a hero's specialty is too long and stays unchanged");
-        return a.m_longText;
-    }
-    strcpy(e.base,a.m_longText);
+    if (!h || unsigned(h->id)>=kNumHeroes)
+        return "";
     DetailNote note;
-    if (!heroDetail(*h,e,note))
-        return a.m_longText;
+    if (!specialtyDetail(*h,note))
+        return akHeroSpecificAbilities[h->id].m_longText;
     strcpy(s_text,note.text);
     return s_text;
 }
@@ -135,9 +159,10 @@ const char* specialtyNote(const hero* h)
 // A right click on a hero in battle.
 bool showSpecialty(const combatManager& b, int side)
 {
-    if (!subscribed(onHeroSheet,"specialization") || !b.Heroes[side])
+    DetailNote note;
+    if (unsigned(side)>=2 || !b.Heroes[side] || !specialtyDetail(*b.Heroes[side],note))
         return false;
-    NormalDialog(specialtyNote(b.Heroes[side]),NORMAL_DIALOG_POPUP);
+    NormalDialog(note.text,NORMAL_DIALOG_POPUP,-1,-1,note.picture,note.item);
     return true;
 }
 
@@ -158,26 +183,26 @@ void startSpecialties(combatManager& b)
         state.start = h->mana;
         delta[side] += r.mana;
         delta[1-side] -= r.drain;
-        if (r.flight)
+        if (r.flyingTiers)
             for (int i=0; i<b.numArmies[side]; ++i) {
                 army& a = b.Armies[side][i];
-                if (a.numTroops>0 && a.GetSpeed()>0 && unsigned(a.sMonInfo.level)<=1)
+                if (a.numTroops>0 && a.GetSpeed()>0 && unsigned(a.sMonInfo.level)<unsigned(r.flyingTiers))
                     a.sMonInfo.attributes |= creatureFlyingArmy;
             }
         if (!magicWorks(b))
             continue;
-        if (r.opening>=eSpellFirstCombatSpell && r.opening<kNumSpells &&
+        if (r.openingPower>0 && r.opening>=eSpellFirstCombatSpell && r.opening<kNumSpells &&
             !gpGame->m_spellDisabledInfo[r.opening] && spellPermitted(h,r.opening)) {
             int target = r.hostile ? 1-side : side;
             for (int i=0; i<b.numArmies[target]; ++i) {
                 army& a = b.Armies[target][i];
                 if (a.numTroops>0 && b.ValidSpellTargetArmy(SpellID(r.opening),side,&a,true,combatManager::eCasterCreature))
-                    a.SetSpellInfluence(r.opening,5,eMasteryExpert,NULL);
+                    a.SetSpellInfluence(r.opening,r.openingPower,TSkillMastery(r.openingRank),NULL);
             }
             b.UpdateArmyLuckAndMorale();
         }
         if (r.spell>=eSpellFirstCombatSpell && r.spell<kNumSpells && !gpGame->m_spellDisabledInfo[r.spell]) {
-            state.interval = state.remaining = freeCast(*h,r.spell,state.target);
+            state.interval = state.remaining = freeCast(*h,r.spell,state.target,&state.skipDisabled);
             state.spell = r.spell;
         }
     }
@@ -234,24 +259,37 @@ void automaticSpell(combatManager& b, int side)
     SpellID spell = SpellID(state.spell);
     const bool hostile = state.target==2;
     const int targetSide = hostile ? 1-side : side;
-    int targets[combatManager::MAX_COMBAT_ARMIES], count=0;
+    AutomaticSpell e = spellFacts(*state.caster,spell);
+    e.step = 1;
+    e.interval = state.interval;
+    e.remaining = state.remaining;
     for (int i=0; i<b.numArmies[targetSide]; ++i) {
         army& a = b.Armies[targetSide][i];
-        if (a.numTroops>0 && b.ValidHex(a.gridIndex) && !(hostile && a.IsIncapacitated()) &&
-            b.ValidSpellTargetArmy(spell,side,&a,true,combatManager::eCasterHero))
-            targets[count++] = a.gridIndex;
+        if (a.numTroops>0 && b.ValidHex(a.gridIndex) && !(state.skipDisabled && a.IsIncapacitated()) &&
+            b.ValidSpellTargetArmy(spell,side,&a,true,combatManager::eCasterHero)) {
+            AutomaticTarget& choice = e.targets[e.count++];
+            choice.unit = a.armyType;
+            choice.count = a.numTroops;
+            choice.hex = a.gridIndex;
+        }
     }
-    if (!count)
+    if (!e.count)
         return;
-    if (state.remaining > 1 && SRandom(1,state.remaining)!=1) {
-        --state.remaining;
+    // Keep both draws on the synchronized battle stream.
+    e.roll = e.remaining == 1 ? 1 : SRandom(1,e.remaining);
+    AutomaticSpellResult r = {0};
+    r.remaining = e.remaining;
+    r.target = -1;
+    if (!emit(e,r) || r.target>=e.count || r.remaining>state.interval)
         return;
-    }
-    state.remaining = state.interval;
+    state.remaining = r.remaining;
+    if (!r.cast)
+        return;
     const ECombatSide control = b.currControl;
     const bool unlimited = b.DebugNoSpellLimit;
     const int cast = b.bSpellsCast[side];
-    const int target = targets[count == 1 ? 0 : SRandom(0,count-1)];
+    const int chosen = r.target>=0 ? r.target : e.count==1 ? 0 : SRandom(0,e.count-1);
+    const int target = e.targets[chosen].hex;
     b.DebugNoSpellLimit = true;
     s_free = spell;
     b.CastSpell(spell,target,combatManager::eCasterHero,-1,eMasteryInvalid,3);

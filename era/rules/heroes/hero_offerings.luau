@@ -52,31 +52,31 @@ local function exchange(use: E.ItemUse, id: number, quality: number, level: numb
     return true
 end
 
-local function sacrifice(e: E.HeroCommand, r: E.HeroCommandResult)
-    if e.control ~= "artifact" or not e.interactive or e.down or e.view ~= "hero"
-        or e.owner < 0 or e.owner ~= e.viewer or e.held >= 0 then return end
+local function sacrifice(e: E.InventoryQuote, r: E.InventoryQuoteResult)
     local artifact = e.artifact
     local id = artifact.item
     if id == item.spellScroll and (artifact.spell < 0 or artifact.spell > spell.air) then return end
     local use = r.use
-    if not exchange(use, id, artifact.quality, artifact.level, artifact.learning, e.slot, artifact.packed, 100, e.room) then
+    local room = if id == item.spellScroll then e.manaRoom else e.experienceRoom
+    if not exchange(use, id, artifact.quality, artifact.level, artifact.learning, e.slot, artifact.packed, 100, room) then
         return
     end
     local name = if id == item.spellScroll then artifact.name else G.name("artifact", id)
     local text = T.sacrifice
+    r.title = text.title()
     if use.gain == "mana" then
-        r.prompt = text.mana({artifact = name, mana = use.amount})
+        r.label = text.mana({artifact = name, mana = use.amount})
     elseif use.gain == "experience" then
-        r.prompt = text.experience({artifact = name, experience = use.amount})
+        r.label = text.experience({artifact = name, experience = use.amount})
     else
-        r.prompt = text.movement({artifact = name, movement = use.amount, days = use.days})
+        r.label = text.movement({artifact = name, movement = use.amount, days = use.days})
     end
-    r.action = "confirm"
 end
 
 -- Spend the smallest scroll that meets the need, or the largest left.
 -- The pre-battle list already excludes every other kind of artifact.
-local function scrollSlot(levels: {number}, rate: number, need: number, pack: {number}?): number
+type Slots = {read [number]: number}
+local function scrollSlot(levels: Slots, rate: number, need: number, pack: Slots?): number
     local best, value = -1, 0
     for slot = 0, #levels - 1 do
         if levels[slot] <= 0 or (pack and pack[slot] ~= item.spellScroll) then continue end

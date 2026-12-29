@@ -45,6 +45,7 @@ local function medicine(e: E.Health, r: E.HealthResult)
 end
 
 local function healing(e: E.FirstAid, r: E.FirstAidResult)
+    if not e.led then return end
     local bonus = G.measure("power", 0, {rank = effectiveRank(e.mastery, e.specialist), high = 10000})
     local count = math.max(0, e.tents)
     r.minHeal = math.min(1000000, (bonus + 1) * count)

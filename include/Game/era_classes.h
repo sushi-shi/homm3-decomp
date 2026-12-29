@@ -40,7 +40,6 @@ struct LevelPlan {
 
 void runLevel(hero* who, LevelPlan& plan, LevelPhase phase);
 bool promotion(hero* who, LevelPlan& plan, bool interactive);
-bool threeSkills();
 int experienceRoom(const hero& h);
 
 int chooseDetails(const char* question, const char* const* options, int count,

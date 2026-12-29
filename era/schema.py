@@ -201,7 +201,7 @@ campaignGoal = record("CampaignGoal", personal=bool, kind=Range(0,255), subtype=
 event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool, humanAI=aiSettings,
                        campaignId=Range(-1,20), generated=bool, expanded=bool),
       dict(portrait=Range(-1, 155), portraitSmall=Text(13), portraitLarge=Text(13),
-           allowTownless=bool, maxHeroes=Range(1, 8), maxSkills=Range(8, 28), tenSkills=bool,
+           allowTownless=bool, maxHeroes=Range(1, 8), maxSkills=Range(8, 28), tenSkills=bool, skillPages=Range(0,4),
            armorBonusPerLevels=Range(0, 100),
            tavernPreview=bool, artifactInfo=bool, singleSlot=bool, speciesTraining=bool,
            captureMachines=bool,
@@ -226,8 +226,9 @@ policy = record("FactionPolicy", neutral=bool, enhanced=bool, specialty=bool, ra
            dwellings=bool, eagle=bool, resistance=bool, resistanceII=bool, estates=bool,
            estatesII=bool, learning=bool, heroes=bool)
 event("FactionSetup", dict(expanded=bool), dict(options=policy))
+creatureBase = record("CreatureBase", fight=integer, value=integer, growth=integer, horde=integer)
 event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=policy,
-                       peerFight=amount, peerValue=amount, peerGrowth=stat, peerHorde=stat),
+                       original=Array(creatureBase,197)),
       dict(town=Range(-1, 8), growth=stat, fight=amount, value=amount, alive=bool,
            morale=bool, hitPoints=amount, speed=stat, attack=stat, defense=stat,
            minDamage=stat, maxDamage=stat, shots=stat, casts=stat,
@@ -241,16 +242,17 @@ event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=polic
 event("HillFort", dict(creature=creatureId, policy=policy, elsewhere=bool, mapSetup=bool),
       dict(upgrade=creatureId, free=bool))
 event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName building mastery"),
-                          id=integer, rank=integer, ability=integer, subject=integer, scholars=bool, difficulty=Range(0, 4),
+                          id=integer, rank=integer, ability=integer, subject=integer, difficulty=Range(0, 4),
                           rankName=Text(48)),
       dict(text=Text(2048), afterQuests=bool))
 event("Health", dict(living=bool, hp=integer, firstAid=mastery, specialist=bool,
                      vitality=bool, life=bool, lifeblood=bool, elixir=bool),
       dict(extra=amount, percent=stat, medicine=stat))
-event("FirstAid", dict(mastery=mastery, specialist=bool, tents=integer),
+event("FirstAid", dict(mastery=mastery, specialist=bool, tents=integer, led=bool),
       dict(minHeal=amount, maxHeal=amount))
 event("CreatureSpecialty", dict(level=integer, creature=creatureId, machine=bool,
-           tier=integer, attack=integer, defense=integer, health=integer),
+           tier=integer, attack=integer, defense=integer, health=integer,
+           subject=creatureId, subjectTier=integer, subjectAttack=integer, subjectDefense=integer),
       dict(replace=bool, attack=stat, defense=stat, speed=stat, health=Range(-100,10000000), damage=stat))
 event("Necromancy", dict(mastery=mastery), dict(percent=Range(0, 100)))
 event("FortificationDamage", dict(source=Choice("tower moat"), ballistics=mastery),
@@ -457,7 +459,8 @@ event("HeroSheet", dict(view=heroView, id=Range(-1, 155), owner=Range(-1, 7), vi
                         count=Range(0, 28), limit=Range(0, 28), hero=Text(32), profession=Text(48),
                         level=integer, cap=integer, primary=Text(48), banked=bool, credit=integer,
                         offers=Range(0, 3), choices=Array(Range(-1, 27), 3), promotions=Array(Range(0, 5), 3),
-                        career=classFacts, detail=heroDetail, study=commanderStudy),
+                        career=classFacts, detail=heroDetail, study=commanderStudy, raisingDisabled=bool,
+                        pageLimit=Range(0,4)),
       dict(layout=bool, page=Range(0, 3), pages=Range(1, 4), total=Range(0, 28), slots=Array(heroSlot, 10),
            news=Text(160), level=Text(80), profession=Text(80), primary=Text(128), offers=Text(120),
            heroHint=Text(160), skillHint=Text(160), career=classInfo, detail=detailNote, book=commanderBook), query=True)
@@ -482,6 +485,11 @@ gearDetails=record("GearDetails", present=bool, leader=adventurer, plan=workshop
 artifactControl = record("ArtifactControl", packed=bool, item=Range(-1,170), spell=Range(-1,69),
                          level=integer, name=Text(96), quality=integer, switches=integer, learning=mastery,
                          machines=amount, gear=gearDetails)
+# Training groups offers by listener and title. A quote applies to one
+# copy. Only its author receives the second snapshot after confirmation.
+event("InventoryQuote", dict(hero=Range(0,155), owner=Range(0,7), level=integer,
+                            slot=Range(0,63), artifact=artifactControl, manaRoom=stock, experienceRoom=stock),
+      dict(title=Text(96), label=Text(280), use=itemUse), query=True)
 # Only the listener that posed a question receives the answer. Values are
 # recalculated from the same live subject before accepting a final action.
 event("HeroCommand", dict(view=heroView, hero=Range(0, 155), owner=Range(-1, 7), viewer=Range(-1, 7),
@@ -718,7 +726,8 @@ event("ShareExperience", dict(teacher=Text(64), student=Text(64), female=bool,
       dict(experience=damage, cost=damage, prompt=Text(440)))
 event("StartingArmy", dict(ability=integer, subject=integer, result=creatureId,
                            tier=integer, siege=mastery, artillery=mastery, aid=mastery,
-                           neutralUpgrades=bool, tavern=bool, day=integer, returnDay=integer, generated=bool),
+                           neutralUpgrades=bool, tavern=bool, day=integer, returnDay=integer, generated=bool,
+                           resultTier=integer, resultFight=integer),
       dict(creatures=Array(creatureId, 3), machines=Array(bool, 3), budget=amount))
 event("ArmyBudget", dict(fight=Array(integer, 3), budget=amount), dict(counts=Array(amount, 3)))
 
@@ -1728,11 +1737,18 @@ event("Instinct", dict(step=instinctStep, unit=creatureId,
 event("Specialist", dict(ability=integer, subject=integer, level=integer, tier=integer,
                          hp=integer, spellLevel=integer, damage=bool, anyHex=bool),
       dict(damage=stat, hp=amount, commander=Range(0,32767), mana=stat, drain=stat,
-           flight=bool, opening=Range(-1,69), hostile=bool, spell=Range(-1,69)))
+           flyingTiers=Range(0,10), opening=Range(-1,69), hostile=bool, spell=Range(-1,69),
+           openingPower=Range(0,1000), openingRank=mastery))
 # hostile, casterSpell and atOnce: the spell's karma and its flags 0x800 and 0x4000.
+# A turn rolls the battle die once and presents only legal targets. Pick a
+# zero-based target index or leave -1 to draw uniformly from that list.
+automaticTarget = record("AutomaticTarget", unit=creatureId, count=stock, hex=Range(0,186))
 event("AutomaticSpell", dict(original=integer, spell=integer, level=integer, damage=bool,
-                             hostile=bool, casterSpell=bool, atOnce=bool),
-      dict(interval=Range(0,100), side=Choice("none own enemy")))
+                             hostile=bool, casterSpell=bool, atOnce=bool, hero=Range(0,155),
+                             step=Choice("plan turn"), interval=Range(0,100), remaining=Range(0,100),
+                             roll=Range(0,100), count=Range(0,21), targets=Array(automaticTarget,21)),
+      dict(interval=Range(0,100), side=Choice("none own enemy"), skipDisabled=bool,
+           remaining=Range(0,100), cast=bool, target=Range(-1,20)))
 
 machine = Choice("ballista cart tent catapult")
 # levels: machines have levels. field: heroes bring catapults to battles in the open. numbers: heroes have

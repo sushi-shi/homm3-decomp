@@ -64,12 +64,13 @@
   "sacrifice": {
     "description": "Use the hero's experience icon to trade a spell scroll for mana, a banner for three mornings of extra movement, or a spare artifact for experience. Computer heroes can use spare equipment too.",
     "messages": {
+      "title": "Sacrifice an artifact",
       "mana": "{artifact} for {mana:int} mana",
       "experience": "{artifact} for {experience:int} XP",
       "movement": "{artifact} for {movement:int} movement for {days:int} mornings"
     },
     "events": {
-      "HeroCommand": "hero_offerings.sacrifice",
+      "InventoryQuote": "hero_offerings.sacrifice",
       "Turn": {"rule": "hero_offerings.provisions", "priority": 2000},
       "BattlePrepare": "hero_offerings.supplies"
     },

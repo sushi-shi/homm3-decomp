@@ -131,7 +131,7 @@ void prepareArmy(hero* who, bool tavern)
     int promoted = a.m_type == eHeroAbilityCreatureUpgrade ? type : -1;
     if (promoted < 0 && tier >= 0) {
         int next = gpGame->get_upgraded_creature_type(TCreatureType(type));
-        if (ordinaryUnit(next) && akCreatureTypeTraits[next].level < 6)
+        if (ordinaryUnit(next))
             promoted = next;
     }
     StartingArmy e = { a.m_type, a.m_subject, promoted, tier,
@@ -140,6 +140,11 @@ void prepareArmy(hero* who, bool tavern)
         who->SSLevel[eSecSkillFirstAid] || who->IsWieldingArtifact(eArtifactFirstAidTent),
         neutralTown(), tavern, gpGame->get_current_turn(),
         read(TavernReturn, who->id), generatedMap() };
+    e.resultTier = -1;
+    if (ordinaryUnit(promoted)) {
+        e.resultTier = akCreatureTypeTraits[promoted].level;
+        e.resultFight = akCreatureTypeTraits[promoted].baseFightValue;
+    }
     StartingArmyResult r = {{0}};
     int i;
     for (i = 0; i < 3; ++i)
@@ -150,11 +155,6 @@ void prepareArmy(hero* who, bool tavern)
     for (i = 0; i < 3; ++i) {
         if (!ordinaryUnit(r.creatures[i]))
             continue;
-        // Keep the specialty when the machine allowance leaves enough
-        // for its basic form but too little for the promotion.
-        if (r.creatures[i] == promoted && tier >= 0 &&
-            akCreatureTypeTraits[promoted].baseFightValue > r.budget)
-            r.creatures[i] = type;
         draw.fight[i] = akCreatureTypeTraits[r.creatures[i]].baseFightValue;
     }
     draw.budget = r.budget;
@@ -193,11 +193,6 @@ void returnToTavern(hero* who)
         store(TavernReturn, who->id, gpGame->get_current_turn());
 }
 
-
-bool threeSkills()
-{
-    return subscribed(onHeroLevel, "third_class") && !gbGoSolo;
-}
 
 static bool identity(const hero* who, ClassIdentityResult& r)
 {
@@ -363,13 +358,15 @@ void improveStats(hero* who, const HeroLevelResult& r)
             who->AdjustPrimarySkill(i, r.gains[i]);
 }
 
-bool grantLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevelResult& r)
+bool grantLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevelResult& r,
+                const Listener& listener)
 {
     const int xp = read(ScholarPool, who->id);
     const int credit = read(PrimaryCredit, who->id);
     if ((r.lessons && (xp < 0 || xp > INT_MAX - r.lessons)) ||
         (r.credit && (!e.human || e.setup || plan.third || plan.banked || credit < 0 ||
-          credit > INT_MAX - r.credit || !subscribed(onHeroCommand, "custom_primary"))))
+          credit > INT_MAX - r.credit || !provides(listener, "primary_credit") ||
+          !subscribed(onHeroCommand, listener.module))))
         return false;
     if (r.lessons)
         store(ScholarPool, who->id, xp + r.lessons);
@@ -496,11 +493,11 @@ bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevel
         return true;
     }
     case HeroLevelActionGrant:
-        return (entering || award || e.phase == HeroLevelPhaseLessons) && grantLevel(who, plan, e, r);
+        return (entering || award || e.phase == HeroLevelPhaseLessons) && grantLevel(who, plan, e, r, listener);
     case HeroLevelActionSpell:
         return entering && studySpell(who, plan, e, r);
     case HeroLevelActionRecruit:
-        return entering && !e.trained && trainSpy(e.hero);
+        return entering && !e.trained && provides(listener, "assignments") && trainSpy(e.hero);
     case HeroLevelActionWarfare:
         if (!entering || !e.warfare || !warfareMember(r.representative) ||
             (e.representative && r.representative != e.representative))
@@ -569,8 +566,9 @@ void runLevel(hero* who, LevelPlan& plan, LevelPhase phase)
             who->last_magic_school_level = who->Level;
     }
     ClassIdentityResult c = {{0}};
-    const bool describeClass = (phase == HeroLevelPhasePrepare || phase == HeroLevelPhaseAward) &&
-                               threeSkills() && identity(who, c);
+    const bool choosing = phase == HeroLevelPhasePrepare || phase == HeroLevelPhaseAward;
+    if (choosing)
+        identity(who, c);
     // Each listener gets a new result. Passing leaves the immutable
     // input unchanged, including the spell list and the equipment survey.
     HeroLevel e;
@@ -585,7 +583,7 @@ void runLevel(hero* who, LevelPlan& plan, LevelPhase phase)
                 describeLessons(who, e);
                 describeOfficer(who, e);
             }
-            if (describeClass) {
+            if (choosing) {
                 e.path = c.path;
                 e.land = landMap();
             }

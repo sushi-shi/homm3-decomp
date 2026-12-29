@@ -3,6 +3,8 @@
     "description": "Common rules when one or more features in this pack are active.",
     "shared": true,
     "events": {
+      "Creature": {"rule": "combat_defaults.creature", "priority": 1000},
+      "FirstAid": {"rule": "combat_defaults.tents", "priority": 1000},
       "Description": "responses.describe",
       "BattleStrike": "responses.defend",
       "FiringEffect": "responses.quiet",
@@ -20,7 +22,7 @@
       "BattleRelic": "dragonheart_summons.relic",
       "Turn": [{"rule": "relic_rituals.calendar", "priority": 4900}, {"rule": "relic_rituals.gifts", "priority": 3500}],
       "TurnActor": {"rule": "relic_rituals.prayer", "priority": 4900},
-      "Scenario": {"rule": "combat_defaults.auras", "priority": 1000},
+      "Scenario": [{"rule": "combat_defaults.auras", "priority": 1000}, {"rule": "hero_skill_pages.policy", "priority": 0}],
       "BattlePrepare": {"rule": "combat_defaults.opening", "priority": 500},
       "BattleResult": {"rule": "combat_defaults.results", "priority": 500},
       "SpellDefinition": {"rule": "combat_defaults.captions", "priority": -500},

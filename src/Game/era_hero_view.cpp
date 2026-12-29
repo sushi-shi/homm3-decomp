@@ -57,7 +57,7 @@ bool SkillCard::current(const hero* who) const
 
 bool pagedSkills()
 {
-    return subscribed(onHeroCommand, "skill_pages");
+    return skillPages() > 1 && handles(onHeroSheet);
 }
 
 void snapshotHeroSheet(HeroSheet& e, const hero& who, int view, int places)
@@ -67,6 +67,8 @@ void snapshotHeroSheet(HeroSheet& e, const hero& who, int view, int places)
     e.owner = unsigned(who.playerOwner) < kNumPlayers ? who.playerOwner : -1;
     int viewer = gpGame ? gpGame->GetLocalPlayerGamePos() : -1;
     e.viewer = unsigned(viewer) < kNumPlayers ? viewer : -1;
+    e.raisingDisabled = e.owner >= 0 && e.owner == e.viewer && necromancyDisabled(e.id);
+    e.pageLimit = skillPages();
     e.places = places;
     e.count = min(who.numSSs, kNumSecSkills);
     e.limit = maxSkills();
@@ -119,7 +121,9 @@ bool validSheet(const HeroSheet& e, const HeroSheetResult& r, int learned)
     if (r.page >= r.pages || (level && r.layout && r.total != e.offers) ||
         (!level && r.total > learned) || (!pages && r.pages != 1))
         return false;
-    if (pages && r.layout && pagedSkills() && (r.total != learned ||
+    if (pages && r.pages > max(1, e.pageLimit))
+        return false;
+    if (pages && r.layout && e.pageLimit > 1 && (!e.places || r.total != learned ||
         r.pages != max(1, (learned + e.places - 1) / e.places)))
         return false;
     const int visible = r.layout ? min(e.places, r.total - r.page * e.places) : 0;
@@ -169,11 +173,6 @@ bool projectHeroSheet(const HeroSheet& e, HeroSheetResult& result, int learned)
                 rejectRequest(who, "invalid skill order or rank");
         }
     } while (nextListener(who));
-    if (e.view <= SheetOverview && e.owner == e.viewer && necromancyDisabled(e.id)) {
-        for (int i = 0; i < e.places; ++i)
-            if (result.slots[i].skill == eSecSkillNecromancy)
-                strcpy(result.slots[i].label, "Necromancy (off)");
-    }
     return e.view == SheetCareer || e.view == SheetDetails || e.view == SheetOfficer || result.layout != 0;
 }
 
@@ -334,7 +333,7 @@ void countSkills(int player)
 
 bool necromancyDisabled(int id)
 {
-    return unsigned(id) < kNumHeroes && subscribed(onHeroCommand, "disable_necromancy") &&
+    return unsigned(id) < kNumHeroes && hasProvider("raising_preference") &&
            read(DisableNecromancy, id) == 1;
 }
 
@@ -355,8 +354,8 @@ bool skillDisabled(const HeroCommand& e)
 
 bool ownsPreference(const Listener& listener, const HeroCommand& e)
 {
-    return e.control == ControlSkill && e.part == SkillPartPicture && e.down && e.ctrl && !e.right &&
-           e.skill == eSecSkillNecromancy && !strcmp(listener.module, "disable_necromancy");
+    return e.control == ControlSkill && e.part == SkillPartPicture && e.down && !e.right &&
+           e.skill == eSecSkillNecromancy && provides(listener, "raising_preference");
 }
 
 } // namespace
@@ -410,8 +409,8 @@ hero* selectedHero(const HeroAuthority& authority, const HeroCommand& command)
 namespace {
 bool priceFits(const Listener& listener, const HeroCommand& e, const HeroCommandResult& r)
 {
-    return e.control == ControlPrimary && e.down && e.shift && !e.right &&
-           !strcmp(listener.module, "custom_primary") && r.amount > 0 && r.amount <= e.room &&
+    return e.control == ControlPrimary && e.down && !e.right &&
+           provides(listener, "primary_credit") && r.amount > 0 && r.amount <= e.room &&
            r.price > 0 && r.amount <= e.credit / r.price;
 }
 
@@ -497,7 +496,7 @@ void finishCommand(const Listener& listener, const HeroAuthority& authority,
         return;
     }
     if (e.control == ControlSkill) {
-        if (answer.action != CommandPreference || answer.disable != offer.disable ||
+        if (answer.action != CommandPreference || !ownsPreference(listener, e) || answer.disable != offer.disable ||
             answer.amount || answer.price || answer.page || answer.prompt[0] || answer.title[0]) {
             rejectRequest(listener, "invalid skill preference");
             return;
@@ -561,9 +560,9 @@ static bool sendCommand(hero* who, HeroCommand& e, const ButtonOwner* owner, boo
     e.viewer = gpGame->GetLocalPlayerGamePos();
     e.held = holding_artifact.type;
     const bool held = e.held != eArtifactNone;
-    const bool browsing = owner && owner->module == "skill_pages" && e.control == ControlButton;
+    const bool pageButton = owner && e.control == ControlButton && e.view == SheetHero && pagedSkills();
     if ((held && (e.control != ControlArtifact || e.view != SheetHero || e.right)) ||
-        (!browsing && (e.owner < 0 || e.owner != e.viewer)) ||
+        (!pageButton && (e.owner < 0 || e.owner != e.viewer)) ||
         (e.view != SheetHero && e.view != SheetMeeting))
         return false;
     if (e.control == ControlArtifact) {
@@ -587,7 +586,10 @@ static bool sendCommand(hero* who, HeroCommand& e, const ButtonOwner* owner, boo
             strncpy(e.description, text, sizeof(e.description) - 1);
     }
     HeroAuthority authority(*who);
-    if (!browsing && !authority.current(e))
+    // A bound button can page through a preview. It never grants control
+    // over a hero who is absent, belongs to another player or cannot act.
+    const bool browsing = e.owner < 0 || e.owner != e.viewer || !authority.current(e);
+    if (browsing && !pageButton)
         return false;
     for (bool more = firstListener(onHeroCommand, listener); more; more = nextListener(listener)) {
         if (owner && (owner->generation != listener.generation || owner->module != listener.module))
@@ -612,7 +614,7 @@ static bool sendCommand(hero* who, HeroCommand& e, const ButtonOwner* owner, boo
                 !r.count && !r.cancel && !r.delay && heroAssignment(authority, e, listener))
                 return true;
         } else if (r.action == CommandPage) {
-            if (browsing && !r.price && !r.amount && !r.disable && !r.prompt[0] && !r.title[0])
+            if (pageButton && !r.price && !r.amount && !r.disable && !r.prompt[0] && !r.title[0])
                 return changeSkillPage(r.page);
         } else if ((r.action == CommandNotice || r.action == CommandConfirm) && validCommandPrompt(listener, e, r)) {
             if (exchange)

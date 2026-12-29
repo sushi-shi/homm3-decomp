@@ -141,7 +141,7 @@ int mastery(const hero& h, int rank)
 
 static bool mayTrain(const hero* who, bool ai)
 {
-    if (!who || (!available(Training) && (ai || !subscribed(onHeroCommand, "sacrifice"))) ||
+    if (!who || (!available(Training) && (ai || !handles(onInventoryQuote))) ||
         unsigned(who->id) >= kNumHeroes ||
         unsigned(who->playerOwner) >= kNumPlayers || who->playerOwner != giCurPlayer ||
         gpGame->GetHero(who->id) != who || gpGame->playerDead[who->playerOwner])
@@ -159,54 +159,74 @@ static Call lesson(int index, const hero& h, const Facts& initial)
     return invoice(index, h, h.id, initial);
 }
 
-struct Sacrifice {
+struct ItemOffer {
     int item, spell;
     ItemUse use;
-    std::string label;
+    std::string title, label;
+};
+
+struct ItemMenu {
+    Listener author;
+    std::vector<ItemOffer> offers;
 };
 
 // Keep ordinary equipment clicks free for moving items. Training offers
 // each copy separately, with the current reward and its actual location.
-static bool quote(const hero& h, const Listener& service, int slot, bool packed, Sacrifice& offer)
+static bool quote(const hero& h, const Listener& service, int slot, bool packed, ItemOffer& offer)
 {
-    HeroCommand e = {0};
-    e.view = SheetHero;
-    e.control = ControlArtifact;
-    e.hero = h.id;
-    e.owner = e.viewer = h.playerOwner;
-    e.held = holding_artifact.type;
-    e.interactive = true;
-    e.slot = slot;
-    e.artifact.packed = packed;
-    if (!artifactControl(h, e))
+    if (holding_artifact.type != eArtifactNone)
         return false;
-    e.room = e.artifact.item == eArtifactSpellScroll ? SHRT_MAX - h.mana : experienceRoom(h);
-    HeroCommandResult r = {0};
-    if (!emitOne(service, e, r) || r.action != CommandConfirm || !r.prompt[0] ||
-        r.use.slot != slot || (r.use.packed != 0) != packed ||
-        !canUseItem(h, r.use, e.artifact.item, e.artifact.spell))
+    HeroCommand item = {0};
+    item.slot = slot;
+    item.artifact.packed = packed;
+    if (!artifactControl(h, item))
         return false;
+    InventoryQuote e = {h.id, h.playerOwner, h.Level, slot};
+    e.artifact = item.artifact;
+    e.manaRoom = SHRT_MAX - h.mana;
+    e.experienceRoom = experienceRoom(h);
+    InventoryQuoteResult r = {0};
+    if (!emitOne(service, e, r) || !useRequested(r.use))
+        return false;
+    if (!r.title[0] || !r.label[0] || r.use.slot != slot || (r.use.packed != 0) != packed ||
+        (r.use.gain == ItemGainExperience && r.use.amount > e.experienceRoom) ||
+        (r.use.gain == ItemGainMana && r.use.amount > e.manaRoom) ||
+        !canUseItem(h, r.use, e.artifact.item, e.artifact.spell)) {
+        rejectRequest(service, "invalid inventory offer or reward");
+        return false;
+    }
     offer.item = e.artifact.item;
     offer.spell = e.artifact.spell;
     offer.use = r.use;
+    offer.title = r.title;
     char position[32];
     sprintf(position, "%s %d   ", packed ? "Pack" : "Worn", slot + 1);
-    offer.label = std::string(position) + r.prompt;
+    offer.label = std::string(position) + r.label;
     return true;
 }
 
-static void sacrifices(const hero& who, Listener& service, std::vector<Sacrifice>& offers)
+// A listener can offer the same slot as another listener, even under the
+// same heading. Keep the exact author, including its subscription index.
+static void inventoryMenus(const hero& who, std::vector<ItemMenu>& menus)
 {
-    if (!firstListener(onHeroCommand, service))
-        return;
-    while (strcmp(service.module, "sacrifice"))
-        if (!nextListener(service))
-            return;
-    for (int i = 0; i < kNumArtifactSlots + HERO_BACKPACK_CAPACITY; ++i) {
-        const bool packed = i >= kNumArtifactSlots;
-        Sacrifice offer;
-        if (quote(who, service, packed ? i - kNumArtifactSlots : i, packed, offer))
-            offers.push_back(offer);
+    Listener service;
+    for (bool more = firstListener(onInventoryQuote, service); more; more = nextListener(service)) {
+        const unsigned first = menus.size();
+        for (int i = 0; i < kNumArtifactSlots + HERO_BACKPACK_CAPACITY; ++i) {
+            const bool packed = i >= kNumArtifactSlots;
+            ItemOffer offer;
+            if (!quote(who, service, packed ? i - kNumArtifactSlots : i, packed, offer))
+                continue;
+            unsigned index = first;
+            while (index < menus.size() && menus[index].offers[0].title != offer.title)
+                ++index;
+            if (index == menus.size()) {
+                ItemMenu group;
+                group.author = service;
+                menus.push_back(group);
+            }
+            menus[index].offers.push_back(offer);
+        }
     }
 }
 
@@ -220,6 +240,7 @@ static bool train(hero& who, bool ai, int skill)
     const THeroID id = who.id;
     const MemoryActor actor = MemoryActor::forHero(id, player);
     const unsigned session = generation();
+    const int day = gpGame->get_current_turn();
     Facts view = {0};
     Wallet wallet;
     if (!actor.current() || !snapshotHero(who, view) || !snapshotDay(player, wallet, view.day))
@@ -257,13 +278,12 @@ static bool train(hero& who, bool ai, int skill)
         }
         menu.add(wallet, c);
     }
-    Listener service;
-    std::vector<Sacrifice> offers;
+    std::vector<ItemMenu> groups;
     if (skill >= 0 && !menu.size())
         return false;
     if (!ai && skill < 0)
-        sacrifices(who, service, offers);
-    if (!menu.size() && offers.empty()) {
+        inventoryMenus(who, groups);
+    if (!menu.size() && groups.empty()) {
         if (!ai)
             NormalDialog((heading + "\n\nNo new training is available.").c_str(), NORMAL_DIALOG_DEFAULT);
         return true;
@@ -273,26 +293,36 @@ static bool train(hero& who, bool ai, int skill)
         std::vector<Option> rows;
         for (int i = 0; i < menu.size(); ++i)
             rows.push_back(menu.option(i));
-        if (!offers.empty())
-            rows.push_back(Option(-1, 0, 0, "Sacrifice an artifact"));
-        selected = !menu.size() ? 0 : selectOption(heading.c_str(), rows);
+        for (unsigned group = 0; group < groups.size(); ++group)
+            rows.push_back(Option(-1, 0, 0, groups[group].offers[0].title.c_str()));
+        selected = !menu.size() && groups.size() == 1 ? 0 : selectOption(heading.c_str(), rows);
     }
-    if (selected < 0 || session != generation() || !actor.current())
+    if (selected < 0 || session != generation() || !actor.current() || day != gpGame->get_current_turn())
         return true;
-    if (selected == menu.size()) {
+    if (selected >= menu.size()) {
+        const unsigned group = selected - menu.size();
+        if (group >= groups.size())
+            return true;
+        const Listener& service = groups[group].author;
+        const std::vector<ItemOffer>& offers = groups[group].offers;
+        if (!activeListener(service))
+            return true;
         std::vector<Option> items;
         for (unsigned i = 0; i < offers.size(); ++i)
             items.push_back(Option(i, 0, 0, offers[i].label.c_str()));
-        int pick = selectOption("{Sacrifice an artifact}", items);
-        if (pick < 0 || session != generation() || !actor.current() || !activeListener(service))
+        const std::string caption = "{" + offers[0].title + "}";
+        int pick = selectOption(caption.c_str(), items);
+        if (unsigned(pick) >= offers.size() || session != generation() || !actor.current() ||
+            day != gpGame->get_current_turn() || !activeListener(service))
             return true;
-        const Sacrifice& offer = offers[pick];
+        const ItemOffer& offer = offers[pick];
         if (!confirm("Consume this item?\n\n" + offer.label) || session != generation() ||
-            !actor.current() || !activeListener(service))
+            !actor.current() || day != gpGame->get_current_turn() || !activeListener(service))
             return true;
         hero& owner = *gpGame->GetHero(id);
-        Sacrifice now;
+        ItemOffer now;
         if (mayTrain(&owner, false) && quote(owner, service, offer.use.slot, offer.use.packed != 0, now) &&
+            activeListener(service) && actor.current() && offer.title == now.title && offer.label == now.label &&
             offer.item == now.item && offer.spell == now.spell && !memcmp(&offer.use, &now.use, sizeof(ItemUse)))
             useItem(owner, offer.use, offer.item, offer.spell);
         return true;

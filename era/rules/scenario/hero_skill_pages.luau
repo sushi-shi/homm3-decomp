@@ -29,6 +29,10 @@ local function pageable(): boolean
     return G.enabled("secondary_skills_scrolling") or G.enabled("hidden_skills") or (limit > 8 and limit ~= 10)
 end
 
+local function policy(_: E.Scenario, r: E.ScenarioResult)
+    if pageable() then r.skillPages = 4 end
+end
+
 local function sheet(e: E.HeroSheet, r: E.HeroSheetResult)
     if r.layout or e.places == 0 or e.view == "career" or e.view == "details" or e.view == "officer" then return end
     local ids: {number} = {}
@@ -42,8 +46,8 @@ local function sheet(e: E.HeroSheet, r: E.HeroSheetResult)
     r.layout = true
     r.total = #ids
     r.pages = 1
-    if (e.view == "hero" or e.view == "preview") and pageable() then
-        r.pages = math.clamp(math.ceil(#ids / e.places), 1, 4)
+    if (e.view == "hero" or e.view == "preview") and e.pageLimit > 1 then
+        r.pages = math.clamp(math.ceil(#ids / e.places), 1, e.pageLimit)
     end
     r.page = e.requested % r.pages
     local offset = r.page * e.places
@@ -139,4 +143,4 @@ local function hidden(e: E.HiddenSkill, r: E.HiddenSkillResult)
     end
 end
 
-return table.freeze({sheet = sheet, arrows = arrows, turnPage = turnPage, hidden = hidden})
+return table.freeze({policy = policy, sheet = sheet, arrows = arrows, turnPage = turnPage, hidden = hidden})

@@ -40,10 +40,11 @@ end
 
 local function messenger(e: E.Creature, r: E.CreatureResult)
     local air = e.id == unit.airMessenger
-    r.fight = e.peerFight
-    r.value = e.peerValue
-    r.growth = e.peerGrowth
-    r.horde = e.peerHorde
+    local griffin = e.original[if air then unit.royalGriffin else unit.griffin]
+    r.fight = griffin.fight
+    r.value = griffin.value
+    r.growth = griffin.growth
+    r.horde = griffin.horde
     r.speed = if air then 8 else 5
     r.attack = if air then 10 else 8
     r.defense = 8
@@ -85,8 +86,9 @@ local function traits(e: E.Creature, r: E.CreatureResult)
             r.speed = 15
             r.cost[resource.mercury] = 5
             r.cost[resource.sulfur] = 0
-            r.fight = G.measure("power", e.peerFight, {high = 1000000})
-            r.value = G.measure("power", e.peerValue, {high = 1000000})
+            local dragon = e.original[unit.blackDragon]
+            r.fight = G.measure("power", dragon.fight, {high = 1000000})
+            r.value = G.measure("power", dragon.value, {high = 1000000})
         end
         return
     end

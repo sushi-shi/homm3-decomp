@@ -27,9 +27,17 @@ local function draft(e: E.StartingArmy, r: E.StartingArmyResult)
     -- forms. The highest tier stays in town for recruitment.
     if troop < 0 or e.tier < 0 or e.tier >= 6 then return end
     local promote = e.tier >= 3 or (e.neutralUpgrades and troop >= unit.enchanter)
-    local form = if promote and e.result >= 0 then e.result else troop
+    local upgrade = e.result >= 0 and e.resultTier < 6
+    local form = if promote and upgrade then e.result else troop
     r.creatures[1] = if e.tier < 3 then form else r.creatures[0]
     r.creatures[2] = form
+    -- If the machines left too little for the promotion, keep the
+    -- specialist's basic troop in every slot that would have used it.
+    if upgrade and e.resultFight > r.budget then
+        for i = 0, #r.creatures - 1 do
+            if r.creatures[i] == e.result then r.creatures[i] = troop end
+        end
+    end
 end
 
 local function distribute(e: E.ArmyBudget, r: E.ArmyBudgetResult)

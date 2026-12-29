@@ -4,6 +4,7 @@
     "events": {"ScreenCommand": "player_controls.mode"}
   },
   "custom_primary": {
+    "exclusive": "primary_credit",
     "description": "Bank each primary skill increase. Scholar grants 25%, 50% or 100% more. Shift-click a primary skill to spend whole points. Three-choice levels take precedence.",
     "messages": {
       "spendHint": "{points} primary points available\nShift-click a primary skill to spend points.",
@@ -23,13 +24,18 @@
     "bindings": [{"rule": "training_rates.study", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}]
   },
   "disable_necromancy": {
+    "exclusive": "raising_preference",
     "description": "Ctrl-click the Necromancy icon on a hero or meeting screen to suspend or resume raising the dead for that hero.",
     "messages": {
+      "disabled": "Necromancy (off)",
       "resume": "Resume raising the dead after battle?",
       "skillHint": "Ctrl-click the skill icon to suspend or resume raising.",
       "stop": "Stop raising the dead after battle for this hero?"
     },
-    "events": {"HeroCommand": {"rule": "hero_points.necromancy", "priority": 300}}
+    "events": {
+      "HeroCommand": {"rule": "hero_points.necromancy", "priority": 300},
+      "HeroSheet": {"rule": "hero_points.disabledLabel", "priority": -200}
+    }
   },
   "secondary_skills": {
     "description": "Allow twelve secondary skills. The largest enabled capacity applies. Use Page Up and Page Down to see skills beyond the first ten.",
