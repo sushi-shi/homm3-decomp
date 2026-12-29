@@ -104,7 +104,7 @@
     },
     "events": {
       "FactionSetup": "hero_education.eaglePolicy",
-      "HeroLevel": "hero_education.eagle",
+      "LevelGained": "hero_education.eagle",
       "Description": "hero_education.eagleText"
     },
     "attributes": ["limit"],

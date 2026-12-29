@@ -39,59 +39,11 @@
 
 namespace Era {
 
-// The menu uses the spells the hero can still learn on this particular map.
+// A spell the hero can still learn on this particular map.
 static int available(const hero* who,int spell)
 {
     return gpGame->m_spellDisabledInfo[spell] || who->is_in_spellbook(SpellID(spell))
         ? -1 : akSpellTraits[spell].m_level;
-}
-
-void describeStudy(const hero* who, HeroLevel& e)
-{
-    e.book=who->IsWieldingArtifact(eArtifactSpellbook);
-    e.vacant=learnedSkills(who)<e.limit;
-    e.female=who->get_sex()!=eSexMale;
-    for (int spell=0; spell<kNumSpells; ++spell)
-        e.spells[spell]=available(who,spell);
-    for (int i=0; i<kNumPrimarySkills; ++i)
-        if (gStatNames[i])
-            strncpy(e.stats[i],gStatNames[i],sizeof(e.stats[i])-1);
-}
-
-bool studySpell(hero* who,LevelPlan& plan,const HeroLevel& e,const HeroLevelResult& r)
-{
-    const int rank=e.ranks[r.studySkill];
-    const bool spells=r.first>=0;
-    if (!rank || e.setup || spells!=(r.second>=0) || (r.retire && spells) ||
-        ((r.retire || spells) && !e.book) ||
-        (spells && (e.spells[r.first]<0 || e.spells[r.second]<0)))
-        return false;
-    int id=r.second;
-    if (e.interactive && r.prompt[0]) {
-        const bool pair=spells && r.first!=r.second;
-        int kind=r.retire ? RES_SECONDARY_SKILL : spells ? RES_SPELL : -1;
-        NormalDialog(r.prompt,pair ? NORMAL_DIALOG_CHOOSE : NORMAL_DIALOG_DEFAULT,-1,-1,
-                     kind,r.retire ? skillOffer(r.studySkill,rank) : r.first,
-                     pair ? RES_SPELL : -1,r.second,-1,0,-1,0);
-        if (!plan.unchanged(who) || !gpGame->IsLocalHuman(e.owner) ||
-            e.book != int(who->IsWieldingArtifact(eArtifactSpellbook)))
-            return true;
-        for (int spell=0; spell<kNumSpells; ++spell)
-            if (e.spells[spell]!=available(who,spell))
-                return true;
-        if (pair) {
-            if (gpWindowManager->dialogReturn==DIALOG_RETURN_CHOICE_1)
-                id=r.first;
-            else if (gpWindowManager->dialogReturn!=DIALOG_RETURN_CHOICE_2)
-                return true;
-        }
-    }
-    if (r.retire) {
-        setSkill(who,r.studySkill,0);
-        plan.readRanks(who);
-    } else if (id>=0)
-        who->AddSpell(id);
-    return true;
 }
 
 static void readMasteries(const hero& who,int* ranks)

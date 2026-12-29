@@ -2368,10 +2368,9 @@ levelStudy = record("LevelStudy", portal=bool, fly=bool, steps=Range(0,48),
 # At each phase every listener receives a fresh proposal against the accepted
 # state of this level. In a native pair -2 leaves the draw to the game.
 # Start the level before evaluating career eligibility. Ranks include any
-# earlier accepted changes. Spell levels are -1 when known or forbidden.
+# earlier accepted changes.
 event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"),
-                        name=Text(32), female=bool, interactive=bool, vacant=bool, book=bool,
-                        spells=Array(Range(-1,5),70), stats=Array(Text(24),4), worn=wornItems,
+                        name=Text(32), interactive=bool, stats=Array(Text(24),4), worn=wornItems,
                         mapRules=integer, trained=bool, representative=Range(0,27),
                         hero=Range(0,155), owner=Range(-1,7), profession=Range(0,17), level=integer,
                         previous=integer, target=integer, human=bool, owned=bool, setup=bool, started=bool,
@@ -2381,9 +2380,8 @@ event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"
                         room=Array(Range(0,255),4), forbidden=Array(bool,28), warfare=bool, land=bool, path=Range(0,2),
                         options=Array(Range(-2,27),3), learned=Range(-1,27), banked=bool,
                         leader=adventurer, plan=workshopPlan, officer=companion, rival=levelRival),
-      dict(action=Choice("pass prepare choices grant review spell recruit warfare gifts train travel retrain"),
-           primary=Range(0,3), gains=Array(Range(0,3),4), note=Text(80), prompt=Text(420),
-           first=Range(-1,69), second=Range(-1,69), retire=bool, studySkill=Range(0,27), representative=Range(0,27),
+      dict(action=Choice("pass prepare choices grant review recruit warfare gifts train travel retrain"),
+           primary=Range(0,3), gains=Array(Range(0,3),4), note=Text(80), representative=Range(0,27),
            qualities=Array(Range(0,4),75), single=Text(160), multiple=Text(160),
            officer=officerLesson, lesson=equipmentLesson,
            options=Array(Range(-2,27),3), selected=Range(0,2),

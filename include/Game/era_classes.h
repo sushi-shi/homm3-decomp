@@ -16,7 +16,7 @@ enum LevelPhase {
 };
 enum LevelAction {
     HeroLevelActionPass, HeroLevelActionPrepare, HeroLevelActionChoices,
-    HeroLevelActionGrant, HeroLevelActionReview, HeroLevelActionSpell,
+    HeroLevelActionGrant, HeroLevelActionReview,
     HeroLevelActionRecruit, HeroLevelActionWarfare, HeroLevelActionGifts, HeroLevelActionTrain,
     HeroLevelActionTravel, HeroLevelActionRetrain
 };

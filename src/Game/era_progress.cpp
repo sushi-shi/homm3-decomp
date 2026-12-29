@@ -254,7 +254,9 @@ void describeLevel(const hero& h, const LevelPlan& plan, int phase, HeroLevel& e
     for (int j = 0; j < kNumPrimarySkills; ++j)
         e.room[j] = min(255, max(0, primaryLimit() - h.GetStoredPrimarySkill(j)));
     if (phase == HeroLevelPhaseEnter)
-        describeStudy(&h, e);
+        for (int stat = 0; stat < kNumPrimarySkills; ++stat)
+            if (gStatNames[stat])
+                strncpy(e.stats[stat], gStatNames[stat], sizeof(e.stats[stat]) - 1);
     for (int slot = 0; slot < 3; ++slot)
         e.options[slot] = plan.options[slot];
 }
@@ -369,7 +371,6 @@ static bool validStudy(const HeroLevel& e, const HeroLevelResult& r)
 
 static void resetAward(HeroLevelResult& r)
 {
-    r.first = r.second = -1;
     r.options[0] = r.options[1] = r.options[2] = -1;
 }
 
@@ -394,8 +395,7 @@ bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevel
         (r.credit && (!grants || !award)) ||
         (r.note[0] && (!grants || (!entering && e.phase != HeroLevelPhaseLessons) || !total)) ||
         (r.notice[0] && r.action != HeroLevelActionPrepare) ||
-        (r.representative && r.action != HeroLevelActionWarfare) ||
-        (r.action != HeroLevelActionSpell && (r.first >= 0 || r.second >= 0 || r.prompt[0] || r.retire)))
+        (r.representative && r.action != HeroLevelActionWarfare))
         return false;
     if (r.action != HeroLevelActionGifts) {
         if (r.single[0] || r.multiple[0])
@@ -427,8 +427,6 @@ bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevel
     }
     case HeroLevelActionGrant:
         return (entering || award || e.phase == HeroLevelPhaseLessons) && grantLevel(who, plan, e, r, listener);
-    case HeroLevelActionSpell:
-        return entering && studySpell(who, plan, e, r);
     case HeroLevelActionRecruit:
         return entering && !e.trained && provides(listener, "assignments") && trainSpy(e.hero);
     case HeroLevelActionWarfare:

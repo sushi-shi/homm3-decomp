@@ -68,9 +68,24 @@ local function studyLimit(rank: number): number
     return G.measure("limit", 0, {rank = rank, high = 4})
 end
 
--- Both Scholar and Eagle Eye use the live map's filtered catalogue.
+-- Eagle Eye draws from the spells this map allows.
+local function candidates(hero: W.Hero, rank: number, wisdom: number): {number}
+    local highest = math.min(studyLimit(rank), wisdom + 2)
+    local pool: {number} = {}
+    local id = 0
+    local s = W.game:spell(id)
+    while s do
+        if s.level >= 1 and s.level <= highest and id ~= spell.titanBolt and not s.banned and not hero:knows(id) then
+            table.insert(pool, id)
+        end
+        id += 1
+        s = W.game:spell(id)
+    end
+    return pool
+end
+
 -- Zero and negative levels mark known or unavailable spells.
-local function candidates(levels: {read [number]: number}, rank: number, wisdom: number): {number}
+local function researchable(levels: {read [number]: number}, rank: number, wisdom: number): {number}
     local highest = math.min(studyLimit(rank), wisdom + 2)
     local pool: {number} = {}
     for id = 0, #levels - 1 do
@@ -93,27 +108,31 @@ local function eaglePolicy(_: E.FactionSetup, r: E.FactionSetupResult)
     r.options.eagle = true
 end
 
-local function eagle(e: E.HeroLevel, r: E.HeroLevelResult)
-    local rank = e.ranks[skill.eagleEye]
-    if e.phase ~= "enter" or e.setup or not e.started or rank < 1 then return end
+local function eagle(e: E.LevelGained, _: E.LevelGainedResult)
+    local hero = assert(e.hero)
+    local rank = hero:rank(skill.eagleEye)
+    local owner = hero.owner
+    if e.setup or not owner or rank < 1 then return end
     local text = T.eagle_eye_lessons
-    r.action = "spell"
-    r.studySkill = skill.eagleEye
-    if not e.book then
-        if e.interactive then r.prompt = text.needsBook() end
+    if not hero.book then
+        owner:message(text.needsBook())
         return
     end
-    local pool = candidates(e.spells, rank, e.ranks[skill.wisdom])
+    local pool = candidates(hero, rank, hero:rank(skill.wisdom))
     if #pool == 0 then
-        if e.interactive then r.prompt = text.noSpells() end
+        owner:message(text.noSpells())
         return
     end
-    r.first = takeOne(pool)
-    -- Equal IDs give one automatic award and show just one icon.
-    r.second = if e.interactive and #pool > 0 then takeOne(pool) else r.first
-    if e.interactive then
-        r.prompt = if r.first == r.second then text.revealed() else text.chooseSpell()
+    local learned = takeOne(pool)
+    if owner.present and #pool > 0 then
+        local second = takeOne(pool)
+        local choice = owner:choose(text.chooseSpell(), {C.picture.spell, learned, C.picture.spell, second})
+        if not choice then return end
+        if choice == 2 then learned = second end
+    else
+        owner:message(text.revealed(), {C.picture.spell, learned})
     end
+    hero:teach(learned)
 end
 
 local function eagleText(e: E.Description, r: E.DescriptionResult)
@@ -129,7 +148,7 @@ end
 local function research(e: E.Research, r: E.ResearchResult)
     local rank = e.ranks[skill.scholar]
     if e.day <= 1 or e.weekday ~= 1 or not e.book or rank < 1 then return end
-    local pool = candidates(e.level, rank, e.ranks[skill.wisdom])
+    local pool = researchable(e.level, rank, e.ranks[skill.wisdom])
     if #pool == 0 or not Chance.succeeds(chance(rank)) then return end
     r.spell = takeOne(pool)
     r.notice = T.scholar.discovery({hero = e.hero})

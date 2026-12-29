@@ -4,11 +4,6 @@ class hero;
 class armyGroup;
 class combatManager;
 namespace Era {
-struct HeroLevel;
-struct HeroLevelResult;
-struct LevelPlan;
-void describeStudy(const hero* who, HeroLevel& level);
-bool studySpell(hero* who, LevelPlan& plan, const HeroLevel& level, const HeroLevelResult& result);
 void weeklyResearch(int owner);
 void disarmVisible(combatManager& battle);
 void disarmRound(combatManager& battle);
