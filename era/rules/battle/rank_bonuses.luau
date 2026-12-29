@@ -20,7 +20,6 @@ end
 -- stats for basic progression. Class summons are handled by their own
 -- combat rules, so the sheet must never cast the same summons again.
 local function abilities(e: E.CreatureRanks, r: E.CreatureRanksResult)
-    if not Training.handles() then return end
     local kept = 0
     for i = 0, #r.rows - 1 do
         local row = r.rows[i]
@@ -88,7 +87,6 @@ end
 -- Report the whole bonus from the original stats. The battle applies only
 -- its change, preserving spent shots, casts and retaliations.
 local function bonuses(e: E.StackBonuses, r: E.StackBonusesResult)
-    if not Training.handles() then return end
     local c = C.creature
     if e.plain and (e.unit == c.arrowTowers or
         (e.original < 0 and e.unit >= c.paladinA and e.unit <= c.astralSpiritD)) then return end

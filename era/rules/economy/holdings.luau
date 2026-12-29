@@ -45,7 +45,6 @@ local function flags(_e: E.Scenario, r: E.ScenarioResult)
 end
 
 local function harvest(e: E.AdventureUse, r: E.AdventureUseResult)
-    if G.feature() == "mithril" and G.enabled("harvest_sites") then return end
     local stock = e.harvest
     if not stock.active then return end
     local visitor = e.offer.visit.wallet.player

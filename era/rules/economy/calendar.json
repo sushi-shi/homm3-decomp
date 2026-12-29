@@ -8,14 +8,25 @@
       {"rule": "calendar_rates.duty", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
     ]
   },
-  "monster_weeks": {
-    "description": "Rotate weeks of creatures, increased resource production and troops from players’ armies. Right-click End Turn to inspect the week and any forecast.",
+  "week_forecasts": {
+    "description": "Weekly rotation, forecasts and bonuses for creatures and resources.",
+    "shared": ["monster_weeks", "wandering_weeks"],
+    "exclusive": "calendar",
     "events": {
       "CalendarPlan": "week_forecasts.schedule",
       "Calendar": "week_forecasts.describe",
       "ScreenCommand": {"rule": "week_forecasts.endTurn", "priority": 600}
     },
     "attributes": ["power", "growth", "limit", "reward"],
+    "bindings": [
+      {"rule": "calendar_rates.bonus", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.placements", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.population", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
+      {"rule": "calendar_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
+    ]
+  },
+  "monster_weeks": {
+    "description": "Rotate weeks of creatures, increased resource production and troops from players’ armies. Right-click End Turn to inspect the week and any forecast.",
     "messages": {
       "first": "No special week has started.",
       "wood": "Wood",
@@ -39,29 +50,9 @@
       "health": "Health +{amount:int}",
       "speed": "Speed +{amount:int}",
       "growth": "Growth +{amount:int}"
-    },
-    "exclusive": "calendar",
-    "bindings": [
-      {"rule": "calendar_rates.bonus", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
-      {"rule": "calendar_rates.placements", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
-      {"rule": "calendar_rates.population", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
-      {"rule": "calendar_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
-    ]
+    }
   },
   "wandering_weeks": {
-    "description": "Use the same weekly rotation, with wandering armies instead of stationary recruits.",
-    "events": {
-      "CalendarPlan": "week_forecasts.schedule",
-      "Calendar": "week_forecasts.describe",
-      "ScreenCommand": {"rule": "week_forecasts.endTurn", "priority": 600}
-    },
-    "attributes": ["power", "growth", "limit", "reward"],
-    "exclusive": "calendar",
-    "bindings": [
-      {"rule": "calendar_rates.bonus", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
-      {"rule": "calendar_rates.placements", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
-      {"rule": "calendar_rates.population", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
-      {"rule": "calendar_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
-    ]
+    "description": "Use the same weekly rotation, with wandering armies instead of stationary recruits."
   }
 }

@@ -10,43 +10,30 @@ local commander = require("../heroes/commander_traits")
 export type Machine = "ballista" | "cart" | "tent" | "catapult"
 local slots = table.freeze({ballista = 0, cart = 1, tent = 2, catapult = 3})
 
--- Resolve deployment and healing once, whichever combination is in play.
-local function handles(): boolean
-    if G.enabled("machine_upgrades") then return G.feature() == "machine_upgrades" end
-    if G.enabled("field_artillery") then return G.feature() == "field_artillery" end
-    return G.feature() == "machine_stock"
-end
-
-local function skills(r: E.MachineRulesResult)
+local function rules(_e: E.MachineRules, r: E.MachineRulesResult)
     r.skills[slots.ballista] = C.skill.artillery
     r.skills[slots.cart] = C.skill.firstAid
     r.skills[slots.tent] = C.skill.firstAid
     r.skills[slots.catapult] = C.skill.ballistics
-end
-
-local function workshops(_e: E.MachineRules, r: E.MachineRulesResult)
-    skills(r)
-    r.levels = true
-    r.dailyLimit = 3
-end
-
-local function inventory(_e: E.MachineRules, r: E.MachineRulesResult)
-    skills(r)
-    r.numbers = true
-    r.firstDelivery = 1
-    r.interval = 7
-    r.prices[slots.ballista] = 1500
-    r.prices[slots.cart] = 750
-    r.prices[slots.tent] = 750
-end
-
-local function field(_e: E.MachineRules, r: E.MachineRulesResult)
-    skills(r)
-    r.field = true
-    r.landMovement[slots.cart] = 10
-    r.extraLimit = 1
-    if not G.enabled("machine_stock") then
-        local price = G.measure("cost", 0, {high = 1000000})
+    if G.enabled("machine_upgrades") then
+        r.levels = true
+        r.dailyLimit = 3
+    end
+    local field = G.enabled("field_artillery")
+    if field then
+        r.field = true
+        r.landMovement[slots.cart] = 10
+        r.extraLimit = 1
+    end
+    if G.enabled("machine_stock") then
+        r.numbers = true
+        r.firstDelivery = 1
+        r.interval = 7
+        r.prices[slots.ballista] = 1500
+        r.prices[slots.cart] = 750
+        r.prices[slots.tent] = 750
+    elseif field then
+        local price = G.measure("cost", 0, {of = "field_artillery", high = 1000000})
         for i = 0, #r.prices - 1 do r.prices[i] = price end
     end
 end
@@ -179,10 +166,7 @@ end
 
 return table.freeze({
     slots = slots,
-    handles = handles,
-    workshops = workshops,
-    inventory = inventory,
-    field = field,
+    rules = rules,
     weapons = weapons,
     fieldHint = fieldHint,
     efficiency = efficiency,

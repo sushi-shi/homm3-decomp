@@ -7,24 +7,7 @@ local N = require("../api/numbers")
 local c = C.creature
 local trainingBanner = 5
 
--- Any of the first six features enables persistent stacks. Neutral-only
--- battles use the same rank sheet without keeping a hero's army records.
-local owners = table.freeze({
-    "stack_experience", "battle_training", "basic_ranks", "elite_training", "banner_orders", "army_training",
-    "neutral_training", "guard_talents", "veteran_guards",
-})
-
-local function handles(): boolean
-    local current = G.feature()
-    for _, name in ipairs(owners) do
-        if current == name then return true end
-        if G.enabled(name) then return false end
-    end
-    return false
-end
-
 local function enable(_e: E.Scenario, r: E.ScenarioResult)
-    if not handles() then return end
     r.persistentRanks = true
     r.initialBanner = 0 -- health
     r.humanTraining.battle = if G.enabled("battle_training") then "actions" else "hero"
@@ -41,13 +24,11 @@ local function preset(difficulty: number): (number, number, number)
 end
 
 local function rates(e: E.TrainingRates, r: E.TrainingRatesResult)
-    if not handles() then return end
     r.rates.army, r.rates.garrison, r.rates.base = preset(e.difficulty)
     r.rates.human = 100
 end
 
 local function budget(e: E.TrainingBudget, r: E.TrainingBudgetResult)
-    if not handles() then return end
     local total = 0
     for id = 0, #e.owned - 1 do
         if not e.owned[id] then continue end
@@ -87,7 +68,6 @@ local reserve = table.freeze({12250, 21000, 26250, 28000, 26250, 21000, 12250, 1
 local portion = table.freeze({50, 45, 40, 35, 30, 25, 20, 20})
 
 local function profile(e: E.StackProfile, r: E.StackProfileResult)
-    if not handles() then return end
     -- A Metamorph keeps its original thresholds in every form. The extra
     -- reserve at rank ten absorbs recruits without granting new abilities.
     local current = if advanced(e.creature) then 8 else tierOf(e.level)
@@ -109,7 +89,6 @@ local function profile(e: E.StackProfile, r: E.StackProfileResult)
 end
 
 local function train(e: E.StackTraining, r: E.StackTrainingResult)
-    if not handles() then return end
     local p, amount = e.profile, e.value
     local limit = p.steps[11]
     local xp = points(e.experience)
@@ -169,7 +148,6 @@ local function lesson(e: E.BattleAction, r: E.BattleActionResult)
 end
 
 local function award(e: E.BattleExperience, r: E.BattleExperienceResult)
-    if not handles() then return end
     if e.stage == "loss" then
         if e.victim >= 0 and e.killed > 0 then r.value = math.max(0, e.fight[e.victim]) end
         return
@@ -198,7 +176,6 @@ local function settlement(e: E.BattleReward, r: E.BattleRewardResult)
 end
 
 return table.freeze({
-    handles = handles,
     enable = enable,
     preset = preset,
     rates = rates,

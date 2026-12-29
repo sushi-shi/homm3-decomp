@@ -156,7 +156,6 @@ local function transfer(e: E.StackChange, r: E.StackChangeResult, i: number)
 end
 
 local function move(e: E.StackChange, r: E.StackChangeResult)
-    if not Training.handles() then return end
     for i = 0, #r.after - 1 do
         local out = r.after[i]
         out.experience = 0

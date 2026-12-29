@@ -41,6 +41,16 @@
     },
     "events": {"BulkOrder": "town_recruitment.recruit", "TownNote": "town_recruitment.hint"}
   },
+  "machine_combat": {
+    "description": "Deployment, damage and First Aid for equipped war machines.",
+    "shared": ["machine_upgrades", "field_artillery", "machine_stock"],
+    "events": {
+      "MachineRules": "machine_profiles.rules",
+      "MachineStack": "machine_combat.stack",
+      "BattleAction": "machine_combat.treatment",
+      "TentNote": "machine_combat.healing"
+    }
+  },
   "machine_upgrades": {
     "description": "Town workshops sell three upgrades per day, up to hero level. Stronger machines slow targets, restore mana, revive troops or throw fire. Click a machine on the hero sheet to change deployment.",
     "messages": {
@@ -65,14 +75,10 @@
       "slowMany": "{units} slow down!"
     },
     "events": {
-      "MachineRules": "machine_profiles.workshops",
       "MachineNumber": "machine_profiles.recovery",
       "StockOrder": "equipment_orders.improve",
       "MachineNote": "machine_profiles.note",
-      "MachineDone": "machine_combat.aftermath",
-      "MachineStack": "machine_combat.stack",
-      "BattleAction": "machine_combat.treatment",
-      "TentNote": "machine_combat.healing"
+      "MachineDone": "machine_combat.aftermath"
     },
     "attributes": ["power", "health"],
     "bindings": [
@@ -91,13 +97,9 @@
       "openGroundBallista": "Brings one Ballista on open ground."
     },
     "events": {
-      "MachineRules": "machine_profiles.field",
       "Creature": "machine_profiles.weapons",
       "Description": "machine_profiles.fieldHint",
-      "MachineHit": "machine_combat.critical",
-      "MachineStack": "machine_combat.stack",
-      "BattleAction": "machine_combat.treatment",
-      "TentNote": "machine_combat.healing"
+      "MachineHit": "machine_combat.critical"
     },
     "attributes": ["cost", "chance"],
     "bindings": [
@@ -114,13 +116,9 @@
     },
     "events": {
       "Scenario": "equipment_orders.supply",
-      "MachineRules": "machine_profiles.inventory",
-      "MachineStack": "machine_combat.stack",
       "StockOrder": "equipment_orders.order",
       "MachineNumber": "machine_profiles.quantities",
-      "MachineCount": "machine_profiles.counts",
-      "BattleAction": "machine_combat.treatment",
-      "TentNote": "machine_combat.healing"
+      "MachineCount": "machine_profiles.counts"
     },
     "attributes": ["growth", "limit", "power"],
     "bindings": [

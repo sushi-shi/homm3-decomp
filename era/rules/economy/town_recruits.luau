@@ -25,14 +25,9 @@ local function mobilize(e: E.Turn, r: E.TurnResult)
 end
 
 local function curriculum(_e: E.FactionSetup, r: E.FactionSetupResult)
-    local rule = G.feature()
-    if rule == "town_estates" then
-        r.options.estates = true
-    elseif rule == "estate_income" then
-        r.options.estatesII = true
-    elseif rule == "daily_learning" then
-        r.options.learning = true
-    end
+    if G.enabled("town_estates") then r.options.estates = true end
+    if G.enabled("estate_income") then r.options.estatesII = true end
+    if G.enabled("daily_learning") then r.options.learning = true end
 end
 
 return table.freeze({ mobilize = mobilize, curriculum = curriculum })

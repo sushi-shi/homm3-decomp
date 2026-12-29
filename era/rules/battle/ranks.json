@@ -1,20 +1,32 @@
 {
-  "stack_experience": {
-    "description": "Troops earn ten ranks, gaining stats and abilities. Your army learns from its hero's battle experience. Recruits dilute training. Equip Warlord's Banners on individual stacks.",
-    "messages": {
-      "promoted": "The troops have gained a rank!"
-    },
+  "stack_ranks": {
+    "description": "Rank thresholds, experience transfers and bonuses for armies and neutral guards.",
+    "shared": [
+      "stack_experience", "battle_training", "basic_ranks", "elite_training", "banner_orders", "army_training",
+      "neutral_training", "guard_talents", "veteran_guards"
+    ],
+    "events": {
+      "StackProfile": "troop_training.profile",
+      "StackTraining": "troop_training.train",
+      "StackChange": "army_transfers.move",
+      "CreatureRanks": "rank_bonuses.abilities",
+      "StackBonuses": "rank_bonuses.bonuses"
+    }
+  },
+  "army_experience": {
+    "description": "Persistent army ranks, daily training and battle experience.",
+    "shared": ["stack_experience", "battle_training", "basic_ranks", "elite_training", "banner_orders", "army_training"],
     "events": {
       "Scenario": "troop_training.enable",
       "TrainingRates": "troop_training.rates",
       "TrainingBudget": "troop_training.budget",
-      "StackChange": "army_transfers.move",
-      "StackTraining": "troop_training.train",
-      "BattleExperience": "troop_training.award",
-      "StackProfile": "troop_training.profile",
-      "CreatureRanks": "rank_bonuses.abilities",
-      "StackBonuses": "rank_bonuses.bonuses",
-      "CreatureDefaults": "generation_roster.defaults"
+      "BattleExperience": "troop_training.award"
+    }
+  },
+  "stack_experience": {
+    "description": "Troops earn ten ranks, gaining stats and abilities. Your army learns from its hero's battle experience. Recruits dilute training. Equip Warlord's Banners on individual stacks.",
+    "messages": {
+      "promoted": "The troops have gained a rank!"
     },
     "media": "wog"
   },
@@ -22,17 +34,7 @@
     "description": "Enable stack ranks and let troops learn as they fight. Melee, shooting, counterattacks and creature spells earn experience from enemy losses. Surviving troops keep their ranks on surrender.",
     "events": {
       "BattleAction": "troop_training.lesson",
-      "BattleReward": "troop_training.settlement",
-      "Scenario": "troop_training.enable",
-      "TrainingRates": "troop_training.rates",
-      "TrainingBudget": "troop_training.budget",
-      "StackChange": "army_transfers.move",
-      "StackTraining": "troop_training.train",
-      "BattleExperience": "troop_training.award",
-      "StackProfile": "troop_training.profile",
-      "CreatureRanks": "rank_bonuses.abilities",
-      "StackBonuses": "rank_bonuses.bonuses",
-      "CreatureDefaults": "generation_roster.defaults"
+      "BattleReward": "troop_training.settlement"
     },
     "attributes": ["reward"],
     "bindings": [
@@ -42,34 +44,10 @@
   },
   "basic_ranks": {
     "description": "Enable stack ranks with bonuses to Attack, Defense, health, damage and speed only. Troops keep their earned experience.",
-    "events": {
-      "Scenario": "troop_training.enable",
-      "TrainingRates": "troop_training.rates",
-      "TrainingBudget": "troop_training.budget",
-      "StackChange": "army_transfers.move",
-      "StackTraining": "troop_training.train",
-      "BattleExperience": "troop_training.award",
-      "StackProfile": "troop_training.profile",
-      "CreatureRanks": "rank_bonuses.abilities",
-      "StackBonuses": "rank_bonuses.bonuses",
-      "CreatureDefaults": "generation_roster.defaults"
-    },
     "media": "wog"
   },
   "elite_training": {
     "description": "Enable stack ranks. Seventh-tier and higher creatures receive half their usual share of earned experience.",
-    "events": {
-      "Scenario": "troop_training.enable",
-      "TrainingRates": "troop_training.rates",
-      "TrainingBudget": "troop_training.budget",
-      "StackChange": "army_transfers.move",
-      "StackTraining": "troop_training.train",
-      "BattleExperience": "troop_training.award",
-      "StackProfile": "troop_training.profile",
-      "CreatureRanks": "rank_bonuses.abilities",
-      "StackBonuses": "rank_bonuses.bonuses",
-      "CreatureDefaults": "generation_roster.defaults"
-    },
     "attributes": ["reward"],
     "bindings": [
       {"name": "share", "term": {"op": "scale", "n": 5000}, "at": [{"on": "attribute", "stat": "reward"}]}
@@ -96,17 +74,7 @@
     },
     "events": {
       "BannerMenu": "army_banners.menu",
-      "BannerOrders": "army_banners.orders",
-      "Scenario": "troop_training.enable",
-      "TrainingRates": "troop_training.rates",
-      "TrainingBudget": "troop_training.budget",
-      "StackChange": "army_transfers.move",
-      "StackTraining": "troop_training.train",
-      "BattleExperience": "troop_training.award",
-      "StackProfile": "troop_training.profile",
-      "CreatureRanks": "rank_bonuses.abilities",
-      "StackBonuses": "rank_bonuses.bonuses",
-      "CreatureDefaults": "generation_roster.defaults"
+      "BannerOrders": "army_banners.orders"
     },
     "media": "wog"
   },

@@ -7,7 +7,7 @@ local M = require("./machine_profiles")
 local N = require("../api/numbers")
 
 local function stack(e: E.MachineStack, r: E.MachineStackResult)
-    if e.away or not M.handles() then return end
+    if e.away then return end
     if e.phase == "profile" then
         -- Slow applies once after the volley. A field catapult casts for each shot.
         r.report = if e.machine == "ballista" then "volley" else "shot"
@@ -87,7 +87,7 @@ end
 -- Resolve the entire tent stack at the start of its turn. The combat
 -- manager keeps this roll through target inspection and hero spellcasting.
 local function treatment(e: E.BattleAction, r: E.BattleActionResult)
-    if e.actor.unit ~= C.creature.firstAidTent or e.actor.count <= 0 or e.battle.placement or not M.handles() then return end
+    if e.actor.unit ~= C.creature.firstAidTent or e.actor.count <= 0 or e.battle.placement then return end
     local stocked = G.enabled("machine_stock")
     if e.stage == "order" and e.order == "melee" and stocked then r.command = "cancel" end
     if e.stage ~= "turn" then return end
@@ -133,7 +133,6 @@ local function range(low: number, high: number): string
 end
 
 local function healing(e: E.TentNote, r: E.TentNoteResult)
-    if not M.handles() then return end
     if e.choose then
         -- Greatest loss wins. Formation order breaks ties.
         local most = 0

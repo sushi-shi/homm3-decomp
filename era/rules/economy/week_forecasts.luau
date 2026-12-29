@@ -4,12 +4,6 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 
--- Both week options use the same calendar. A profile containing both
--- should make just one draw, using the wandering rules.
-local function active(): boolean
-    return G.feature() == "wandering_weeks" or not G.enabled("wandering_weeks")
-end
-
 local function sample(choices: {number}): number
     if #choices == 0 then return -1 end
     return choices[1 + G.roll(0, #choices - 1)]
@@ -76,7 +70,7 @@ local function drawCreature(e: E.CalendarPlan, fromArmy: boolean): number
 end
 
 local function schedule(e: E.CalendarPlan, r: E.CalendarPlanResult)
-    if not active() or e.phase == "seer" or e.story.requested then return end
+    if e.phase == "seer" or e.story.requested then return end
     if e.phase == "sample" then
         r.kind = "monster"
     elseif e.grail then
@@ -154,14 +148,13 @@ local function creatureWeek(e: E.Calendar, r: E.CalendarResult)
     local count = G.measure("reward", growth, {level = e.week, low = 1, high = 4095, creature = e.subtype, quantity = 1})
     r.minimum = count
     r.maximum = count
-    r.wandering = G.feature() == "wandering_weeks"
+    r.wandering = G.enabled("wandering_weeks")
     r.hostility = 4
     r.ceiling = 10
     if e.banner then r.bannerOdds = 10 end
 end
 
 local function describe(e: E.Calendar, r: E.CalendarResult)
-    if not active() then return end
     if e.phase == "notice" then
         local text = if e.first then week.first() else e.report
         if e.seer ~= "" and G.enabled("mysticism") then
@@ -176,7 +169,7 @@ local function describe(e: E.Calendar, r: E.CalendarResult)
 end
 
 local function endTurn(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if active() and e.screen == "adventure" and e.device == "right" and e.down and e.role == "endTurn" then
+    if e.screen == "adventure" and e.device == "right" and e.down and e.role == "endTurn" then
         r.action = "panel"
         r.panel = "week"
     end

@@ -15,9 +15,14 @@
       {"rule": "towns_rates.life", "at": [{"on": "attribute", "stat": "duration", "allow": {"add": true}}]}
     ]
   },
+  "harvest_visits": {
+    "description": "Collect a site's stored resources and claim eligible sites.",
+    "shared": ["harvest_sites", "mithril"],
+    "events": {"AdventureUse": "holdings.harvest"}
+  },
   "harvest_sites": {
     "description": "Flag windmills, water wheels, mystical gardens and warehouses by visiting them. Collect their weekly stock automatically. Allies may take the current stock without changing the flag.",
-    "events": {"Scenario": "holdings.flags", "AdventureUse": "holdings.harvest", "Turn": "holdings.delivery"}
+    "events": {"Scenario": "holdings.flags", "Turn": "holdings.delivery"}
   },
   "treasury_spoils": {
     "description": "Conquer a town to seize its share of the former owner's resources, weighted by hall size. Harder settings reduce human spoils. Allied transfers, gifts and taking a gift back yield nothing.",
@@ -179,8 +184,7 @@
       "Enhance": "improvements.offer",
       "University": "improvements.study",
       "MithrilInfo": "improvements.balance",
-      "AdventureLook": "improvements.hint",
-      "AdventureUse": "holdings.harvest"
+      "AdventureLook": "improvements.hint"
     },
     "attributes": ["cost", "growth", "reward"],
     "media": "wog",
