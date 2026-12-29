@@ -45,7 +45,6 @@ class TurnOrder {
     bool handlerFor(Event event, Listener& handler) const;
     void actors(const Turn& e, const TurnActors& plan);
     void tavern(const Turn& e, const TurnResult& r);
-    void markets(const Turn& summary);
     void dwellings(const Turn& summary, int compare);
     bool visitObject(const Turn& e, NewmapCell& c, const type_point& p, int row, int total,
                      int& replacements, const TurnObjects& request);

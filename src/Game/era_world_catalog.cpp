@@ -99,6 +99,7 @@ int artifactId(TArtifactTraits&, Call& c) { return number(c, c.id); }
 int artifactName(TArtifactTraits& self, Call& c) { return words(c, self.m_name); }
 int artifactGoal(TArtifactTraits&, Call& c) { return number(c, wantedArtifact(c.id)); }
 int artifactBanned(TArtifactTraits&, Call& c) { return number(c, visitArtifactBan(c.id)); }
+int artifactPrice(TArtifactTraits& self, Call& c) { return number(c, self.m_cost); }
 int artifactDisabled(TArtifactTraits& self, Call& c) { return number(c, self.m_disabled); }
 
 // The table keeps the class as one of five bits.

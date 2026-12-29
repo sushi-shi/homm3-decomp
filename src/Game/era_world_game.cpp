@@ -125,6 +125,25 @@ int gameRoll(Call& c)
     return number(c, high == low ? low : Random(low, high));
 }
 
+int wareOf(const TArtifact* wares, Call& c)
+{
+    return unsigned(c.args[0]) < MARKET_ARTIFACT_COUNT ? number(c, wares[c.args[0]])
+        : fault(c, "a merchant has slots 0 to 6");
+}
+
+int setWareOf(TArtifact* wares, Call& c)
+{
+    if (unsigned(c.args[0]) >= MARKET_ARTIFACT_COUNT)
+        return fault(c, "a merchant has slots 0 to 6");
+    if (c.args[1] != eArtifactNone && !findArtifact(c.args[1]))
+        return fault(c, "unknown artifact");
+    wares[c.args[0]] = TArtifact(c.args[1]);
+    return Done;
+}
+
+int gameWare(Call& c) { return wareOf(gpGame->marketArtifacts, c); }
+int gameSetWare(Call& c) { return setWareOf(gpGame->marketArtifacts, c); }
+
 int gameStored(Call& c)
 {
     if (!Store::validName(c.text) || !Store::validOwner(c.args[1], c.args[2]))

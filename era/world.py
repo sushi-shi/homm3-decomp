@@ -135,6 +135,9 @@ command("Game", "drawArtifact", [("quality", INT)],
         "Draw from the game's pool, 1 treasure to 4 relic. Each artifact comes once until its class is used up, and "
         "a class without any gives way to the others. Nothing when the map bans them all.", result=INT)
 command("Game", "gossip", [], "Draw a line of tavern talk.", result=TEXT)
+query("Game", "ware", [("slot", INT)], INT,
+      "The artifact that the merchants of all towns offer in a slot 0 to 6, -1 for an empty one.")
+command("Game", "setWare", [("slot", INT), ("artifact", INT)], "Fill a slot of the towns' merchants, -1 empties it.")
 # Saved numbers. Scripts use them through era/rules/api/state.luau, which
 # gives each field a name, a scope and a type.
 query("Game", "stored", [("name", TEXT), ("scope", INT), ("owner", INT)], INT,
@@ -286,6 +289,9 @@ get("Object", "owner", Ref("Player"), "The player whose flag flies there.")
 get("Object", "town", Ref("Town"), "The town, if the object is one.")
 get("Object", "guards", Ref("Army"), "The troops that hold a mine, dwelling, garrison, bank or town.")
 
+query("Object", "ware", [("slot", INT)], INT, "The artifact of a black market in a slot 0 to 6, -1 for an empty one.")
+command("Object", "setWare", [("slot", INT), ("artifact", INT)], "Fill a slot of a black market, -1 empties it.")
+
 entity("Square", "NewmapCell", "A square of the map, with or without an object.")
 get("Square", "number", INT, "The number of the square.")
 get("Square", "x", INT, "Column.")
@@ -334,6 +340,7 @@ get("Artifact", "id", INT, "The artifact's number.")
 get("Artifact", "name", TEXT, "Its name.")
 get("Artifact", "goal", BOOL, "The victory condition or a quest asks for it, or for a set it belongs to.")
 get("Artifact", "banned", BOOL, "The map forbids it.")
+get("Artifact", "price", INT, "What it is worth in gold.")
 get("Artifact", "disabled", BOOL, "The game never draws it.")
 var("Artifact", "quality", INT, "0 special, 1 treasure, 2 minor, 3 major, 4 relic.")
 

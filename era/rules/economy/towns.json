@@ -1,7 +1,7 @@
 {
   "artifact_market": {
     "description": "On Mondays, refill empty slots at artifact merchants and black markets. Each slot has a four-in-five chance of a treasure and a one-in-five chance of a minor artifact.",
-    "events": {"Turn": "holdings.market"},
+    "events": {"DayStarted": "holdings.market"},
     "attributes": ["chance"],
     "bindings": [
       {"name": "minor", "term": {"op": "add", "n": 2000}, "at": [{"on": "attribute", "stat": "chance"}]}

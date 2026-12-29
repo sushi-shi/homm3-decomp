@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 
 local function commonDivisor(a: number, b: number): number
     while b ~= 0 do
@@ -11,18 +12,33 @@ local function commonDivisor(a: number, b: number): number
     return a
 end
 
-local function market(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "day" or e.weekday ~= 1 then return end
-    if e.subject == "summary" then
-        r.walk = "markets"
-    elseif e.subject == "offer" then
-        if e.offer.attempt == 0 then
-            local minor = G.measure("chance", 0)
-            local step = commonDivisor(minor, 10000)
-            r.offer = if G.roll(1, 10000 // step) * step > 10000 - minor then "minor" else "treasure"
-        elseif e.offer.price > 0 then
-            r.offer = "accept"
-        end
+-- Four in five wares are treasures and the rest minor artifacts.
+local function quality(): number
+    local minor = G.measure("chance", 0)
+    local step = commonDivisor(minor, 10000)
+    return if G.roll(1, 10000 // step) * step > 10000 - minor then 2 else 1
+end
+
+-- A slot stays empty when the map allows no artifact of the quality drawn.
+local function refill(ware: (number) -> number, stock: (number, number) -> boolean)
+    for slot = 0, 6 do
+        if ware(slot) >= 0 then continue end
+        local class = quality()
+        local id = W.game:drawArtifact(class)
+        local item = if id then W.game:artifact(id) else nil
+        if item and item.quality == class and item.price > 0 then stock(slot, item.id) end
+    end
+end
+
+-- The merchants of all towns share one set of wares.
+local function market(_: E.DayStarted, _: E.DayStartedResult)
+    local game = W.game
+    if game.weekday ~= 1 then return end
+    refill(function(slot) return game:ware(slot) end,
+        function(slot, item) return game:setWare(slot, item) end)
+    for _, shop in ipairs(game:objects(C.object.blackMarket)) do
+        refill(function(slot) return shop:ware(slot) end,
+            function(slot, item) return shop:setWare(slot, item) end)
     end
 end
 

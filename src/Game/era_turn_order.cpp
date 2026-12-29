@@ -880,7 +880,7 @@ bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_po
         if (!emitOne(m_listener, e, r) || !current())
             return false;
         const bool quote = r.monster.action == MonsterChangeQuote;
-        if (*r.chat || r.dailyNotice || r.offer || r.send || (r.compare && !quote) ||
+        if (*r.chat || r.dailyNotice || r.send || (r.compare && !quote) ||
             creatureRequested(r.creature) || r.refresh || r.claimWeek ||
             r.step || r.prompt.kind != PromptNone || !validPrompt(r.prompt) || walkRequested(r) ||
             rankingRequested(r.ranking) || changeRequested(r) || transferRequested(r.transfer)) {
@@ -938,88 +938,6 @@ static bool isolatedOrder(const TurnResult& r)
     return !*r.chat && !r.dailyNotice && !r.step && r.prompt.kind == PromptNone && validPrompt(r.prompt) && !walkRequested(r) &&
            !guardEdits(r.guard) && !harvestEdits(r.harvest) && !monsterEdits(r) && !r.claimWeek && !r.refresh && !creatureRequested(r.creature) && !rankingRequested(r.ranking) &&
            !transferRequested(r.transfer) && !changeRequested(r) && !r.compare;
-}
-
-static TArtifact* marketSlot(const TurnOffer& offer)
-{
-    if (offer.market == -1)
-        return &gpGame->marketArtifacts[offer.slot];
-    if (unsigned(offer.market) >= gpGame->BlackMarkets.size())
-        return NULL;
-    return &gpGame->BlackMarkets[offer.market].artifacts[offer.slot];
-}
-
-// Share the map's draw-without-replacement pool. A merchant cannot
-// fall back to another class when this one has no legal, priced item.
-static int marketArtifact(int category)
-{
-    int eligible[kNumArtifacts], fresh[kNumArtifacts];
-    int count = 0, left = 0;
-    for (int i = 0; i < kNumArtifacts; ++i) {
-        const TArtifactTraits& t = akArtifactTraits[i];
-        if (t.m_disabled || !(t.m_class & category) || t.m_cost <= 0 || gpGame->reservedArtifactInfo[i])
-            continue;
-        eligible[count++] = i;
-        if (!gpGame->artifactAllocInfo[i])
-            fresh[left++] = i;
-    }
-    if (!count)
-        return eArtifactNone;
-    if (!left)
-        for (int j = 0; j < count; ++j)
-            gpGame->artifactAllocInfo[eligible[j]] = false;
-    const int id = left ? fresh[Random(0,left-1)] : eligible[Random(0,count-1)];
-    gpGame->artifactAllocInfo[id] = true;
-    return id;
-}
-
-void TurnOrder::markets(const Turn& summary)
-{
-    Turn e = summary;
-    e.interactive = false;
-    e.step = e.reply = 0;
-    e.subject = TurnSubjectOffer;
-    const int count = gpGame->BlackMarkets.size();
-    for (int market = -1; market < count; ++market) {
-        for (int slot = 0; slot < MARKET_ARTIFACT_COUNT; ++slot) {
-            TurnOffer& offer = e.offer;
-            offer.market = market;
-            offer.slot = slot;
-            offer.attempt = offer.price = 0;
-            offer.quality = OfferOrderNone;
-            offer.item = eArtifactNone;
-            const TArtifact* previous = marketSlot(offer);
-            if (!previous || *previous != eArtifactNone)
-                continue;
-            for (;;) {
-                TurnResult r = {0};
-                if (!emitOne(m_listener, e, r) || !current())
-                    return;
-                TArtifact* place = marketSlot(offer);
-                if (!place || *place != eArtifactNone || e.day != gpGame->get_current_turn())
-                    return;
-                if (!isolatedOrder(r) || r.send || (r.offer == OfferOrderAccept && !offer.attempt)) {
-                    rejectRequest(m_listener, "a market order requires a vacant slot and a current offer");
-                    return;
-                }
-                if (r.offer == OfferOrderNone)
-                    break;
-                if (r.offer == OfferOrderAccept) {
-                    *place = TArtifact(offer.item);
-                    break;
-                }
-                if (offer.attempt || r.offer < OfferOrderTreasure || r.offer > OfferOrderRelic)
-                    break;
-                const int item = marketArtifact(1 << r.offer);
-                if (unsigned(item) >= kNumArtifacts)
-                    break;
-                ++offer.attempt;
-                offer.quality = r.offer;
-                offer.item = item;
-                offer.price = akArtifactTraits[item].m_cost;
-            }
-        }
-    }
 }
 
 static bool stockView(TurnStock& s, int player)
@@ -1102,7 +1020,7 @@ void TurnOrder::dwellings(const Turn& summary, int compare)
                     TurnResult r = {0};
                     if (!emitOne(m_listener, e, r) || !current() || e.day != gpGame->get_current_turn())
                         return;
-                    if (!isolatedOrder(r) || r.offer) {
+                    if (!isolatedOrder(r)) {
                         rejectRequest(m_listener, "a stock order can only move the displayed recruits");
                         return;
                     }
@@ -1233,7 +1151,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             return;
         }
         if ((r.step || r.prompt.kind != PromptNone) && (monsterEdits(r) || r.claimWeek || r.refresh ||
-            r.offer || r.send || r.compare || creatureRequested(r.creature) || m_phase == TurnPhaseRestore)) {
+            r.send || r.compare || creatureRequested(r.creature) || m_phase == TurnPhaseRestore)) {
             rejectRequest(m_listener, "a turn step cannot include a walk or table change");
             return;
         }
@@ -1269,7 +1187,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             const bool alone = !e.step && e.phase == TurnPhaseReady && e.player == giCurPlayer && e.day > 1 &&
                 provides(m_listener, "followers") && !r.dailyNotice && !*r.chat &&
                 r.prompt.kind == PromptNone && !walkRequested(r) && !rankingRequested(r.ranking) &&
-                !monsterEdits(r) && !r.claimWeek && !r.refresh && !r.offer && !r.send && !r.compare &&
+                !monsterEdits(r) && !r.claimWeek && !r.refresh && !r.send && !r.compare &&
                 !creatureRequested(r.creature) && !transferRequested(r.transfer) &&
                 !gameplayRequested(r) && !memoryRequested(r);
             if (!alone || (r.scatter ? (e.subject != TurnSubjectSummary || searchRequested(r.search)) :
@@ -1292,7 +1210,7 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             if (!e.interactive || e.phase != TurnPhaseBegin || e.subject != TurnSubjectSummary ||
                 r.step || (r.prompt.kind != PromptNone && r.prompt.kind != PromptNotice) ||
                 monsterEdits(r) || r.claimWeek || r.refresh || creatureRequested(r.creature) ||
-                r.offer || r.send || r.compare || walkRequested(r) || rankingRequested(r.ranking) ||
+                r.send || r.compare || walkRequested(r) || rankingRequested(r.ranking) ||
                 transferRequested(r.transfer) || changeRequested(r) || (r.prompt.kind == PromptNotice && prompts >= 16)) {
                 rejectRequest(m_listener, "a turn announcement requires a separate local human opening request");
                 return;
@@ -1365,7 +1283,7 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
 {
     if (m_phase == TurnPhaseRestore || creatureRequested(r.creature)) {
         if ((m_phase != TurnPhaseDay && m_phase != TurnPhaseRestore) || e.subject != TurnSubjectSummary ||
-            monsterEdits(r) || r.claimWeek || r.offer || r.send || r.compare || r.refresh ||
+            monsterEdits(r) || r.claimWeek || r.send || r.compare || r.refresh ||
             walkRequested(r) || rankingRequested(r.ranking) ||
             changeRequested(r) || transferRequested(r.transfer) ||
             (creatureRequested(r.creature) && !raiseCreature(m_listener, r.creature)))
@@ -1380,8 +1298,8 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
         rejectRequest(m_listener, "a refresh requires a local human's hero walk");
     } else if (monsterEdits(r) || (r.claimWeek && r.walk != WalkObjects)) {
         rejectRequest(m_listener, "object changes require an object walk");
-    } else if (r.offer || r.send || (r.compare && r.walk != WalkDwellings)) {
-        rejectRequest(m_listener, "a market or stock order requires its own subject");
+    } else if (r.send || (r.compare && r.walk != WalkDwellings)) {
+        rejectRequest(m_listener, "a stock order requires its own subject");
     } else if (r.walk != WalkActors && actorRequested(r.actors)) {
         rejectRequest(m_listener, "actor passes require an actor walk");
     } else if (r.walk != WalkObjects && hasSelectors(r.objects)) {
@@ -1408,11 +1326,6 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
         actors(e, r.actors);
     } else if (r.walk == WalkObjects) {
         objects(e, r);
-    } else if (r.walk == WalkMarkets) {
-        if (m_phase == TurnPhaseDay || (m_phase == TurnPhaseReady && m_first))
-            markets(e);
-        else
-            rejectRequest(m_listener, "a market walk requires a map day or its first active player");
     } else if (m_player < 0) {
         rejectRequest(m_listener, "a walk requires a player");
     } else if (r.walk == WalkDwellings) {

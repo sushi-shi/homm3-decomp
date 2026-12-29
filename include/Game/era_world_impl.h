@@ -76,6 +76,10 @@ bool watching();
 // A person plays this color at this computer, whoever has the turn.
 bool present(const playerData& self);
 
+// Seven slots of an artifact merchant, in the towns or in a black market.
+int wareOf(const TArtifact* wares, Call& c);
+int setWareOf(TArtifact* wares, Call& c);
+
 #include "world_prototypes.inc"
 
 }
