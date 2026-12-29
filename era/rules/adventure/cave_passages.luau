@@ -3,7 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local V = require("./quest_visit")
+local V = require("../api/visit")
 local journal = require("./cave_journal")
 local rogues = require("./cave_rogues")
 
@@ -37,9 +37,7 @@ local mana = {15, 25, 10, 10}
 local visions = {"Reveal enemy heroes", "Reveal enemy towns", "Hide your heroes", "Hide your towns"}
 local cacheGold = {2000, 1500, 1000, 0}
 
-local function name(e: E.Landmark, r: E.LandmarkResult)
-    if e.id ~= cave then return end
-    r.name = words.name()
+local function configure(_: E.Landmark, r: E.LandmarkResult)
     -- One contract per hero per hideout per day, in personal[5].
     r.localSlot = 6
 end
@@ -61,24 +59,18 @@ local function generate(r: E.SiteStartResult | E.VisitResult)
     end
 end
 
-local function found(e: E.SiteStart, r: E.SiteStartResult)
-    if e.site ~= cave then return end
+local function start(_: E.SiteStart, r: E.SiteStartResult)
     r.guard = "clear"
     generate(r)
 end
 
-local function query(e: E.AdventureQuery, r: E.AdventureQueryResult)
-    local site = e.landmark
-    if site.site ~= cave then return end
-    if site.state[5] == 0 then
-        V.hint(e, r, words.guarded())
-        return
-    end
+local function describe(site: E.LandmarkView): string
+    if site.state[5] == 0 then return words.guarded() end
     local count = 0
     for i = 1, 4 do
         if site.state[i] > empty then count += 1 end
     end
-    V.hint(e, r, if count > 0 then words.openPassages({count = count}) else words.cleared())
+    return if count > 0 then words.openPassages({count = count}) else words.cleared()
 end
 
 local function healingGift(e: E.Visit): number
@@ -267,7 +259,6 @@ local function explore(e: E.Visit, r: E.VisitResult)
 end
 
 local function visit(e: E.Visit, r: E.VisitResult)
-    if not V.claim(e, r, cave) then return end
     r.closed = true
     r.requireArmy = true
     if not e.human then return end
@@ -318,4 +309,12 @@ local function visit(e: E.Visit, r: E.VisitResult)
     else wonder(e, r, at, room, variant) end
 end
 
-return table.freeze({name = name, found = found, query = query, visit = visit})
+return V.site({
+    id = cave,
+    name = words.name,
+    configure = configure,
+    start = start,
+    describe = describe,
+    value = function(_: E.LandmarkView): number return 0 end,
+    visit = visit,
+})

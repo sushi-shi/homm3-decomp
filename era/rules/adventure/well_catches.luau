@@ -3,7 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local V = require("./quest_visit")
+local V = require("../api/visit")
 
 local well = V.sites.well
 local words = T.fishing_well
@@ -33,17 +33,8 @@ local function collect(e: E.Visit, r: E.VisitResult, start: number, fallback: nu
     r.otherwise = if index == last then fallback else start + index
 end
 
-local function name(e: E.Landmark, r: E.LandmarkResult)
-    if e.id ~= well then return end
-    r.name = words.name()
-    r.attach = "well"
-    r.early = true
-end
-
-local function query(e: E.AdventureQuery, r: E.AdventureQueryResult)
-    if e.landmark.site == well and e.purpose ~= "value" then
-        V.hint(e, r, if e.landmark.randomMap then words.randomMap() else words.fixedMap())
-    end
+local function describe(site: E.LandmarkView): string
+    return if site.randomMap then words.randomMap() else words.fixedMap()
 end
 
 local function pick(list: {number}): number
@@ -51,7 +42,6 @@ local function pick(list: {number}): number
 end
 
 local function fill(e: E.SiteStart, r: E.SiteStartResult)
-    if e.site ~= well then return end
     local spells: {number} = {}
     local gear: {number} = {}
     for id = 0, #e.level - 1 do
@@ -237,7 +227,6 @@ local function findWell(r: E.VisitResult, phase: number)
 end
 
 local function visit(e: E.Visit, r: E.VisitResult)
-    if not V.claim(e, r, well) then return end
     if not e.human then
         r.reply = "refuse"
         return
@@ -315,4 +304,12 @@ local function visit(e: E.Visit, r: E.VisitResult)
     end
 end
 
-return table.freeze({name = name, query = query, fill = fill, visit = visit})
+return V.site({
+    id = well,
+    name = words.name,
+    attach = "well",
+    configure = function(_: E.Landmark, r: E.LandmarkResult) r.early = true end,
+    start = fill,
+    describe = describe,
+    visit = visit,
+})

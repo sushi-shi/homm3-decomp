@@ -243,10 +243,11 @@
     ]
   },
   "fishing_well": {
+    "exclusive": "wellService",
     "events": {
       "Landmark": "well_catches.name",
       "AdventureQuery": "well_catches.query",
-      "SiteStart": "well_catches.fill",
+      "SiteStart": "well_catches.found",
       "Visit": "well_catches.visit"
     },
     "attributes": ["reward", "growth"],

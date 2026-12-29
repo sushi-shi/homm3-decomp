@@ -2,7 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
-local V = require("./quest_visit")
+local V = require("../api/visit")
 
 local words = T.potion_fountains
 local site = V.sites

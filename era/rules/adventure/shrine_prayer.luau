@@ -3,7 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local V = require("./quest_visit")
+local V = require("../api/visit")
 
 local shrine = V.sites.shrine
 local words = T.forgotten_shrine

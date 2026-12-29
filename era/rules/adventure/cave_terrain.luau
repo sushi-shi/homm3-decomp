@@ -1,7 +1,7 @@
 --!strict
 local E = require("../api/events")
 local C = require("../api/catalog")
-local V = require("./quest_visit")
+local V = require("../api/visit")
 local F = require("./quest_field")
 
 -- The fork, the rogue hideout, then the eight monster chambers.
