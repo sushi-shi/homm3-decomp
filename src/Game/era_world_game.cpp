@@ -41,6 +41,7 @@ int gameDay(Call& c) { return number(c, gpGame->get_current_turn()); }
 int gameWeekday(Call& c) { return number(c, gpGame->day); }
 int gameWeek(Call& c) { return number(c, gpGame->week); }
 int gameMonth(Call& c) { return number(c, gpGame->month); }
+int gameSeed(Call& c) { return number(c, scriptSeed()); }
 int gameDifficulty(Call& c) { return number(c, gpGame->sSetup.difficulty); }
 int gameCurrent(Call& c) { return number(c, owner(giCurPlayer)); }
 int gameCampaign(Call& c) { return number(c, gbInCampaign != 0); }

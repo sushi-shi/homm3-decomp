@@ -1503,11 +1503,6 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
         const bool bound = listener.generation != 0;
         if (!proposeStep(listener,who,e,r))
             return bound ? VisitReplyRefuse : VisitReplyPass;
-        if (r.reply == VisitReplyEnterTavern) {
-            if (site != eTavernSite)
-                return refuseStep(listener,"only a tavern may open the tavern window");
-            return r.reply;
-        }
         if (r.reply == VisitReplyCancel)
             return r.reply;
         // The dialog borrows entries from the game's live name tables.
@@ -1726,7 +1721,7 @@ bool AdventureVisit::landmark()
     if (!replace && m_kind == MAGIC_WELL && Rules::visit(*visitor, *cell, point, m_human))
         return false;
     const int site = replace ? serviceSite(m_kind) :
-        m_kind == TAVERN ? eTavernSite : isSphinx(cell) ? m_subtype : subtype(cell);
+        isSphinx(cell) ? m_subtype : subtype(cell);
     if (!site) {
         if (m_kind != PYRAMID || !m_subtype)
             return true;
@@ -1748,10 +1743,8 @@ bool AdventureVisit::landmark()
         (replace && result != VisitReplyClaim)) &&
         m_actor.current() && gpGame->get_current_turn()==m_day)
         store(dayField(site),declinedOffer(m_id,site),m_day);
-    if (result == VisitReplyPass && m_kind == TAVERN)
-        return true;
     m_outcome = result == VisitReplyCancel ? OutcomeCancelled :
         result == VisitReplyPass || result == VisitReplyRefuse ? OutcomeRefused : OutcomeAccepted;
-    return (!replace && m_kind == FOUNTAIN_OF_FORTUNE) || result == VisitReplyEnterTavern;
+    return !replace && m_kind == FOUNTAIN_OF_FORTUNE;
 }
 }

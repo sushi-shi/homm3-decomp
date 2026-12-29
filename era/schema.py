@@ -1478,7 +1478,7 @@ speciesImprovement = record("SpeciesImprovement", slot=Range(-1,6), sacrifice=am
 # Row positions may change after the game resumes. Keep the last quoted
 # identity and optional source slot through confirmation. Zero means no key.
 visitKey = record("VisitKey", id=Range(0,52767), slot=Range(-19,2147483647))
-visitReply = Choice("pass claim refuse cancel enterTavern")
+visitReply = Choice("pass claim refuse cancel")
 # Only an answered riddle may award a duration and one native hero fate.
 sphinxFate = record("SphinxFate", kind=Range(0,65), value=Range(-1,500), days=Range(0,7))
 # The question sheet is localized game data. The rule compares query with

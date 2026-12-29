@@ -359,7 +359,7 @@
     ]
   },
   "tavern_gambling": {
-    "events": {"Visit": "tavern_cards.visit"},
+    "events": {"Visiting": "tavern_cards.visit"},
     "attributes": ["cost", "duration", "power", "reward"],
     "description": "Spend movement and wager gold at a tavern. Luck and Fortune can win a prize, attract suspicion or spark a brawl. Suspicion fades after four days away from the table.",
     "messages": {

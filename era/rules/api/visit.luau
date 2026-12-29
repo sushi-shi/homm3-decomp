@@ -7,7 +7,7 @@ local C = require("./catalog")
 -- These subtypes belong to WoG maps. An ordinary site needs only attach.
 local sites = table.freeze({
     venus = 2, chamber = 15, shrine = 22, hydromel = 30, berserker = 48,
-    well = 49, workshop = 52, cave = 57, sacrifice = 65, tavern = 98,
+    well = 49, workshop = 52, cave = 57, sacrifice = 65,
     dwelling = 3, merchant = 8, tower = 9, air = 14, water = 18, altar = 20,
     stones = 21, earth = 23, alms = 24, fire = 29, academy = 32, palace = 33,
     skull = 50, market = 51, school = 62, mirror = 66,

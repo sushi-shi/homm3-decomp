@@ -163,7 +163,7 @@ static void clearHistory(int id)
     }
     Store::expire(id);
     static const Field single[] = {RuleCredits, RulePractice, PrimaryCredit, AssassinsHired, KarmicBattles,
-        TavernScore, TavernDate, GearDisabled, WarfareShown,
+        GearDisabled, WarfareShown,
         ChestHex};
     int i;
     for (i = 0; i < sizeof(single)/sizeof(single[0]); ++i)

@@ -1,169 +1,140 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local State = require("../api/state")
 local T = require("../api/text")
-local C = require("../api/catalog")
-local V = require("../api/visit")
+local W = require("../api/world")
 
 local words = T.tavern_gambling
-local gold = C.resource.gold
 local item = C.item
-local fortune = 51
+local gold, fortune = C.resource.gold, C.spell.fortune
+local largest = 2147483647
 local patrons = {C.creature.rogue, C.creature.ogre, C.creature.orcChieftain,
     C.creature.swordsman, C.creature.nomad, C.creature.troll}
-local start, join, castFortune, stake, dispute, decision, brawl, leave = 0, 1, 2, 3, 4, 5, 6, 7
+
+-- How far the regulars suspect a hero, 0 to 10, and the day of the last game.
+local suspected = State.hero("tavern_gambling.suspicion")
+local played = State.hero("tavern_gambling.day")
 
 local function wager(players: number, tier: number): number
     -- Five regulars at most. Reserve room for a doubled stake and a cash prize.
-    return players * G.measure("cost", 0, {rank = tier, low = 1, high = (2147483647 - 5000) // 10})
+    return players * G.measure("cost", 0, {rank = tier, low = 1, high = (largest - 5000) // 10})
 end
 
-local function travel(): number
-    return G.measure("duration", 0, {low = 1})
-end
-
-local function bonus(): number
-    return G.measure("power", 0, {high = 100})
-end
-
-local function luck(e: E.Visit): number
-    if V.worn(e, item.hourglassOfTheEvilHour) then return 0 end
-    local points = e.mastery[C.skill.luck] + e.luck
+local function luck(hero: W.Hero): number
+    if hero:equipped(item.hourglassOfTheEvilHour) > 0 then return 0 end
+    local points = hero:skill(C.skill.luck) + hero.luckBonus
     for id = item.stillEyeOfTheDragon, item.ladybirdOfLuck do
-        if V.worn(e, id) then points += 1 end
+        if hero:equipped(id) > 0 then points += 1 end
     end
-    if V.worn(e, item.pendantOfCourage) then points += 3 end
+    if hero:equipped(item.pendantOfCourage) > 0 then points += 3 end
     return points
 end
 
-local function suspicion(e: E.Visit): number
-    local elapsed = math.max(0, e.day - e.personal[1]) // 4
-    return math.clamp(e.personal[0] - elapsed - (if elapsed > 0 then 1 else 0), 0, 10)
+-- One point fades every four days, and one more after the first four.
+local function suspicion(hero: W.Hero): number
+    local elapsed = math.max(0, W.game.day - played:get(hero)) // 4
+    return math.clamp(suspected:get(hero) - elapsed - (if elapsed > 0 then 1 else 0), 0, 10)
 end
 
-local function spellCost(e: E.Visit): number
-    if not e.allowed[fortune] or V.worn(e, item.hourglassOfTheEvilHour) then return 0 end
-    local cost = if e.mastery[C.skill.airMagic] > 0 then 5 else 7
-    if e.mana < cost then return 0 end
-    if e.spellbook and (e.learned[fortune] or V.worn(e, item.tomeOfAirMagic)) then return cost end
-    for i = 0, #e.wornSpells - 1 do
-        if e.wornSpells[i] == fortune then return cost end
+-- What the spell Fortune costs this hero, 0 if it cannot be cast.
+local function spellCost(hero: W.Hero): number
+    local spell = W.game:spell(fortune)
+    if not spell or spell.banned or hero:equipped(item.hourglassOfTheEvilHour) > 0 then return 0 end
+    local cost = if hero:skill(C.skill.airMagic) > 0 then 5 else 7
+    if hero.mana < cost then return 0 end
+    if hero.book and (hero:knows(fortune) or hero:equipped(item.tomeOfAirMagic) > 0) then return cost end
+    for _, piece in ipairs(hero.worn) do
+        if piece.spell == fortune then return cost end
     end
     return 0
 end
 
--- Keep the cash and pendant in the visit until the player collects or
--- forfeits them. A brawl only decides the winnings, the wager is spent once.
-local function prize(e: E.Visit, r: E.VisitResult)
-    local amount, relic = r.memo[2], r.memo[3]
-    if V.canBuy(e, relic) then
-        if V.hasRoom(e) then
-            r.artifact = relic
-            r.stow = true
-        else
-            amount += math.clamp(e.worth[relic] // 4, 0, 5000)
-        end
+local function allowed(id: number): boolean
+    local one = W.game:artifact(id)
+    return one ~= nil and not one.banned and not one.disabled
+end
+
+local function collect(hero: W.Hero, owner: W.Player, amount: number, relic: number?)
+    local taken = relic ~= nil and hero:stow(relic)
+    if relic and not taken then
+        local one = W.game:artifact(relic)
+        amount += math.clamp((if one then one.price else 0) // 4, 0, 5000)
     end
-    local payout = V.credit(e, gold, amount)
-    r.payment.change[gold] = payout
-    V.again(r, leave, if r.stow then words.collectArtifact({artifact = G.name("artifact", relic), gold = payout})
+    local payout = math.min(amount, largest - owner:resource(gold))
+    owner:give(gold, payout)
+    W.ui:refresh()
+    W.ui:message(if relic and taken then words.collectArtifact({artifact = G.name("artifact", relic), gold = payout})
         else words.collect({gold = payout}))
 end
 
-local function play(e: E.Visit, r: E.VisitResult)
-    local bet = wager(e.memo[0], if e.choice == 1 then 2 else 1)
-    local movement = travel()
-    local mana = e.memo[1]
-    local doubt = suspicion(e)
-    if e.choice < 0 or bet > e.wallet.resources[gold] or e.movement < movement
-        or (mana ~= 0 and mana ~= spellCost(e)) or doubt >= 10 then
-        r.reply = "enterTavern"
-        return
-    end
-    local good = luck(e) + (if mana ~= 0 then math.max(1, e.mastery[C.skill.airMagic]) else 0)
-    local roll = G.roll(1, 100) + bonus() * good
-    r.mana = e.mana - mana
-    r.movement = e.movement - movement
-    r.luck = -e.luck
+-- False if the hero lost the brawl and does not get into the tavern.
+local function play(hero: W.Hero, owner: W.Player, players: number, bet: number, mana: number): boolean
+    local ui = W.ui
+    local good = luck(hero) + (if mana ~= 0 then math.max(1, hero:skill(C.skill.airMagic)) else 0)
+    local roll = G.roll(1, 100) + G.measure("power", 0, {high = 100}) * good
+    hero.mana -= mana
+    hero.movement -= G.measure("duration", 0, {low = 1})
+    hero.luckBonus = 0
     local change = if roll <= 30 then -2 elseif roll <= 60 then -1
         elseif roll <= 75 then 0 elseif roll <= 95 then 1 else 2
-    r.personal[0] = math.clamp(doubt + change, 0, 10)
-    r.personal[1] = e.day
-    if change < 0 then
+    suspected:set(hero, math.clamp(suspicion(hero) + change, 0, 10))
+    played:set(hero, W.game.day)
+    if change <= 0 then
         local loss = -change * bet // 2
-        r.payment.change[gold] = -loss
-        V.again(r, leave, words.lose({gold = loss}))
-        return
-    elseif change == 0 then
-        V.again(r, leave, words.draw())
-        return
+        owner:take(gold, loss)
+        ui:refresh()
+        ui:message(if loss > 0 then words.lose({gold = loss}) else words.draw())
+        return true
     end
-    r.memo[2] = if change == 2 then G.measure("reward", bet, {high = 2147483647 - 5000}) else bet
-    r.memo[3] = -1
+
+    local amount = if change == 2 then G.measure("reward", bet, {high = largest - 5000}) else bet
+    local relic: number? = nil
     if change == 2 then
         local prizes: {number} = {}
         for id = item.pendantOfDispassion, item.pendantOfCourage do
-            if V.canBuy(e, id) then table.insert(prizes, id) end
+            if allowed(id) then table.insert(prizes, id) end
         end
-        if #prizes > 0 then r.memo[3] = prizes[1 + G.roll(0, #prizes - 1)] end
+        if #prizes > 0 then relic = prizes[1 + G.roll(0, #prizes - 1)] end
     end
     if roll > 100 and roll + G.roll(0, 50) > 140 then
-        r.memo[1] = patrons[1 + G.roll(0, #patrons - 1)]
-        V.again(r, dispute)
-    else
-        prize(e, r)
+        local patron = patrons[1 + G.roll(0, #patrons - 1)]
+        local terms = {count = players, gold = amount, troops = G.name("units", patron)}
+        local accusation = if relic then words.accusedArtifact({artifact = G.name("artifact", relic),
+            count = terms.count, gold = terms.gold, troops = terms.troops}) else words.accused(terms)
+        ui:refresh()
+        if not ui:ask(accusation) then return true end
+        if not hero:fight(patron, players) then return false end
     end
+    collect(hero, owner, amount, relic)
+    return true
 end
 
-local function visit(e: E.Visit, r: E.VisitResult)
-    if not V.claim(e, r, V.sites.tavern) then return end
-    if not e.human or e.phase == leave then
-        r.reply = "enterTavern"
+-- A game of cards comes before the tavern opens.
+local function visit(e: E.Visiting, r: E.VisitingResult)
+    local hero, tavern = e.hero, e.object
+    if not e.human or not hero or not tavern or tavern.kind ~= C.object.tavern then return end
+    local owner = hero.owner
+    if not owner then return end
+    local ui = W.ui
+    local doubt = suspicion(hero)
+    if doubt >= 10 then
+        ui:message(words.refused())
         return
     end
-    local players = if e.phase == start then 2 + bit32.bxor(e.seed, e.hero + 13 * e.day) % 4 else e.memo[0]
-    if e.phase == start then
-        local low, movement = wager(players, 1), travel()
-        local doubt = suspicion(e)
-        if doubt >= 10 then
-            V.again(r, leave, words.refused())
-        elseif e.movement < movement or e.wallet.resources[gold] < low then
-            r.reply = "enterTavern"
-        else
-            r.memo[0] = players
-            V.ask(r, join, words.join({movement = movement, players = players, suspicion = doubt, wager = low}))
-        end
-    elseif e.phase == join or e.phase == castFortune then
-        if e.phase == join and e.choice == 0 then
-            r.reply = "enterTavern"
-            return
-        end
-        local cost = spellCost(e)
-        if e.phase == join and cost > 0 then
-            V.ask(r, castFortune, words.fortune({mana = cost}))
-            V.picture(r.pictures[0], V.icon.spell, fortune)
-            return
-        end
-        r.memo[1] = if e.phase == castFortune and e.choice ~= 0 then cost else 0
-        r.action = "offer"
-        r.phase = stake
-        r.prompt = words.chooseWager({bonus = bonus()})
-        r.choices[0] = words.wager({gold = wager(players, 1)})
-        local high = wager(players, 2)
-        if e.wallet.resources[gold] >= high then r.choices[1] = words.wager({gold = high}) end
-    elseif e.phase == stake then
-        play(e, r)
-    elseif e.phase == dispute then
-        local troops = V.troopName(e.memo[1], players)
-        local prompt = if e.memo[3] >= 0 then words.accusedArtifact({
-            artifact = G.name("artifact", e.memo[3]), count = players, gold = e.memo[2], troops = troops,
-        }) else words.accused({count = players, gold = e.memo[2], troops = troops})
-        V.ask(r, decision, prompt)
-    elseif e.phase == decision then
-        if e.choice ~= 0 then V.fight(r, brawl, e.memo[1], players) else r.reply = "enterTavern" end
-    elseif e.phase == brawl and e.victory then
-        prize(e, r)
-    end
+    local players = 2 + bit32.bxor(W.game.seed, hero.id + 13 * W.game.day) % 4
+    local low, high = wager(players, 1), wager(players, 2)
+    local movement = G.measure("duration", 0, {low = 1})
+    if hero.movement < movement or owner:resource(gold) < low then return end
+    if not ui:ask(words.join({movement = movement, players = players, suspicion = doubt, wager = low})) then return end
+    local mana = spellCost(hero)
+    if mana > 0 and not ui:ask(words.fortune({mana = mana}), {C.picture.spell, fortune}) then mana = 0 end
+    local rows = {words.wager({gold = low})}
+    if owner:resource(gold) >= high then table.insert(rows, words.wager({gold = high})) end
+    local row = ui:pick(words.chooseWager({bonus = G.measure("power", 0, {high = 100})}), rows)
+    if not row then return end
+    r.handled = not play(hero, owner, players, if row == 2 then high else low, mana)
 end
 
 return table.freeze({visit = visit})
