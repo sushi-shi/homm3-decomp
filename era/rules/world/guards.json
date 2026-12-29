@@ -36,7 +36,7 @@
   "guard_prizes": {
     "description": "Award a trophy for a defeated commander or treasure for a guard victory.",
     "shared": ["guard_champions", "guard_rewards"],
-    "events": {"ChallengePrize": "guard_treasure.prize"}
+    "events": {"HeroWon": "guard_treasure.prize"}
   },
   "neutral_leadership": {
     "description": "Decide whether a temporary hero leads the wandering army.",
@@ -146,7 +146,7 @@
   },
   "guard_enchantments": {
     "description": "Neutral forces begin the first round with two random beneficial spells. Shooters and undead receive spells suited to them.",
-    "events": {"GuardBuffs": "guard_combat.buffs"}
+    "events": {"RoundStarted": "guard_combat.buffs"}
   },
   "silence_guards": {
     "description": "Prevent neutral troops from spending their turns casting support spells. Other attacks and innate abilities remain available."
@@ -158,9 +158,9 @@
       "trophy": "{hero} wins a trophy from the Commander."
     },
     "events": {
-      "Visitor": "guard_leaders.visitor",
-      "VisitorStats": "guard_leaders.visitorStats",
-      "OfficerStats": "guard_leaders.mirror"
+      "BattleAhead": "guard_leaders.approach",
+      "BattleSetup": "guard_leaders.reinforce",
+      "RoundStarted": "guard_leaders.mirror"
     },
     "attributes": ["chance"],
     "media": "wog",

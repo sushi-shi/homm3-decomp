@@ -3,7 +3,10 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local Guard = require("./guard_helpers")
+local visitor = require("./guard_leaders").visitor
+local game, ui = W.game, W.ui
 
 -- One difficulty measure prices both experience and the chance of extra
 -- treasure. Alternative ranks and leader rates never stack.
@@ -30,34 +33,69 @@ local function experience(e: E.BattleResult, r: E.BattleResultResult)
     r.experience = G.measure("reward", e.experience, {level = challenge(), high = e.ceiling})
 end
 
-local function prize(e: E.ChallengePrize, r: E.ChallengePrizeResult)
-    if e.lost or (not e.commander and not G.enabled("guard_rewards")) then return end
-    local chance = if e.commander then 0 else G.measure("chance", 0, {of = "guard_rewards", level = challenge()})
-    if not e.commander and not Guard.drawChance(chance, 100) then return end
-
-    local kind = G.roll(0, if e.commander then 4 elseif chance >= 7500 then 8 elseif chance >= 6000 then 7 else 6)
-    local skill = if e.commander then 2 else 3
-    r.resource = -1
-    r.primary = -1
-    if kind < skill then
-        local base = 1 + e.level // (if e.commander then 5 else 8)
-        r.resource = G.roll(0, 6)
-        local amount = if r.resource == C.resource.gold then base * (if e.commander then 750 else 500) + G.roll(100, 1500)
-            else base + G.roll(0, if e.commander then 4 else 2)
-        r.count = math.clamp(amount, 0, 1000000)
-    elseif kind == skill then
-        r.primary = G.roll(0, 3)
-    elseif kind == 7 and e.book then
-        r.spell = true
-    elseif kind == 8 then
-        r.artifact = if G.roll(1, 3) == 1 then 4 else 2
-    else
-        local scale = if e.level >= 50 then 16 elseif e.level >= 40 then 4 elseif e.level >= 30 then 2 else 1
-        local amount = if e.commander then 3000 + math.min(15000000, e.experience) * 3 // 100
-            else math.min(15000000, e.level * 300 * scale)
-        r.experience = math.clamp(amount, 0, 2147483647 - e.experience)
+local picture = C.picture
+-- Any spell of a level the hero understands and does not know yet.
+local function lesson(hero: W.Hero): number?
+    local choices: {number} = {}
+    for id = 0, 69 do
+        local spell = game:spell(id)
+        if spell and not spell.banned and spell.level >= 1 and spell.level <= math.min(4, hero:skill(C.skill.wisdom) + 2)
+            and not hero:knows(id) then table.insert(choices, id) end
     end
-    r.text = if e.commander then T.guard_champions.trophy({hero = e.name}) else T.guard_rewards.reward({hero = e.name})
+    return if #choices > 0 then choices[G.roll(1, #choices)] else nil
+end
+
+local function reward(hero: W.Hero, owner: W.Player, commander: boolean)
+    local chance = if commander then 0 else G.measure("chance", 0, {of = "guard_rewards", level = challenge()})
+    if not commander and not Guard.drawChance(chance, 100) then return end
+    local text = if commander then T.guard_champions.trophy({hero = hero.name}) else T.guard_rewards.reward({hero = hero.name})
+    local level = hero.level
+    local kind = G.roll(0, if commander then 4 elseif chance >= 7500 then 8 elseif chance >= 6000 then 7 else 6)
+    local skill = if commander then 2 else 3
+    if kind < skill then
+        local base = 1 + level // (if commander then 5 else 8)
+        local id = G.roll(0, 6)
+        local amount = if id == C.resource.gold then base * (if commander then 750 else 500) + G.roll(100, 1500)
+            else base + G.roll(0, if commander then 4 else 2)
+        amount = math.min(amount, 2147483647 - math.max(0, owner:resource(id)))
+        if amount <= 0 then return end
+        owner:give(id, amount)
+        ui:message(text, {id, amount})
+    elseif kind == skill then
+        local stat = G.roll(0, 3)
+        if hero:primaryRoom(stat) < 1 then return end
+        ui:message(text, {picture.attack + stat, 1})
+        hero:improve(stat, 1)
+    elseif kind == 7 and hero.book then
+        local spell = lesson(hero)
+        if not spell then return end
+        ui:message(text, {picture.spell, spell})
+        hero:teach(spell)
+    elseif kind == 8 then
+        local artifact = game:drawArtifact(if G.roll(1, 3) == 1 then 2 else 1)
+        if not artifact then return end
+        ui:message(text, {picture.artifact, artifact})
+        hero:equip(artifact)
+    else
+        local scale = if level >= 50 then 16 elseif level >= 40 then 4 elseif level >= 30 then 2 else 1
+        local amount = if commander then 3000 + math.min(15000000, hero.experience) * 3 // 100
+            else math.min(15000000, level * 300 * scale)
+        amount = math.min(amount, 2147483647 - hero.experience)
+        ui:message(text, {picture.experience, amount})
+        hero:addExperience(amount, false)
+    end
+end
+
+-- First the trophy of a visiting Commander, then the general reward.
+local function prize(e: E.HeroWon, _: E.HeroWonResult)
+    local hero = e.hero
+    local owner = if hero then hero.owner else nil
+    if not hero or not owner or not owner.human or not e.attacker or not e.human or e.foe or e.enemy then return end
+    if visitor:get() > 0 then
+        visitor:set(0)
+        reward(hero, owner, true)
+    end
+    if G.enabled("guard_rewards") and hero.owner == owner then reward(hero, owner, false) end
 end
 
 return table.freeze({experience = experience, prize = prize})

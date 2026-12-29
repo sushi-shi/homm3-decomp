@@ -143,7 +143,7 @@
       "SetupReady": {"rule": "computer_aid.start", "priority": -10},
       "TurnStarted": {"rule": "computer_aid.aid", "priority": 11200},
       "HeroLevel": {"rule": "computer_aid.extraLevels", "priority": 490},
-      "OfficerStats": "computer_aid.officers"
+      "BattleSetup": "computer_aid.officers"
     },
     "attributes": ["duration", "power", "growth", "reward", "health"],
     "media": "wog",

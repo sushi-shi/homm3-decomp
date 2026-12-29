@@ -187,7 +187,6 @@ void battleRound(combatManager& battle)
     trainingRound(battle,first && turns.turn==1);
     regroup(battle);
     if (first) {
-        challengeRound(battle);
         meritNotes();
     }
     nextRound(battle);

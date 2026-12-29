@@ -5405,8 +5405,8 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         rightHero = guest;
     preparation.encounter(leftHero, rightHero, leftHuman, !people && !computers);
     skills.begin(leftHero,rightHero,leftArmyGroup,rightArmyGroup,leftHuman || rightHuman);
-    if (!rightHero || guest)
-        Era::awaitVisitor(leftHero, guest, iRightPlayer, leftHuman);
+    if (leftHero)
+        Era::battleAhead(*leftHero, guest ? NULL : rightHero, guest ? int(guest->hero_class) : -1, iRightPlayer, leftHuman);
     if (rightArmyGroup)
         Era::joinConflict(*rightArmyGroup);
     if (neutral && gpGame->get_cell(point)->type == MONSTER)
@@ -5743,7 +5743,6 @@ combatFinished:
         notes.won(leftWon ? leftHero : rightHero, leftWon ? 0 : 1);
     Era::aiBattleOver(leftHero, !leftWon);
     skeletons.apply(summoner ? NULL : leftHero);
-    Era::challengePrize(leftHero, !summoner && leftHuman && leftWon && iRightPlayer < 0 && !rightHero, false);
     // Resolve the original hero's bounty and followers before succession.
     const Era::MemoryActor frame = Era::MemoryActor::forMap();
     rewards.complete(iWinner, false, bFinishHeroes, retreated, surrendered, &training);

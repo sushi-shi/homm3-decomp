@@ -1129,7 +1129,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::fieldTraining(*this);
     Era::pitchTents(*this, is_surrounded || Era::skipMachines());
     Era::beginChallenge(*this,map_point);
-    Era::trainOfficers(*this);
     Era::battleMerits(*this, map_point);
     Era::joinBattle(*this);
     // OnSetupBattlefield_Quit.

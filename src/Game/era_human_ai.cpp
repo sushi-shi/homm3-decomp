@@ -948,7 +948,8 @@ void ArmyRecord::won(hero* h,int side) const
     if (!noted || !h || unsigned(side)>=2 || h->id!=id[side] || h->playerOwner!=owner[side] ||
         unsigned(owner[side])>=kNumPlayers || gpGame->playerDead[owner[side]])
         return;
-    heroWon(*h,side==0,army[side],side ? -1 : mana,human);
+    heroWon(*h,side==0,army[side],unsigned(id[1-side])<kNumHeroes ? gpGame->GetHero(THeroID(id[1-side])) : NULL,
+            owner[1-side],side ? -1 : mana,human);
     syncRanks(h->heroArmy);
 }
 

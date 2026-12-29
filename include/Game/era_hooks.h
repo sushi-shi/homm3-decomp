@@ -54,10 +54,14 @@ bool visiting(const hero& who, const type_point& at, bool human);
 void visited(const hero& who, const type_point& at, bool human);
 // What a visit is worth to a computer's hero, from the game's own estimate.
 int weighed(const hero& who, const type_point& at, int value);
+// A hero is about to fight, and the adventure map still shows. `foe` leads
+// the other side, `leader` is the class of a hero who only leads a wandering
+// band for this battle, -1 for none, and `owner` the player there.
+void battleAhead(const hero& who, const hero* foe, int leader, int owner, bool human);
 // A hero won a battle, fought or only worked out by the game. `before` is
 // the army that went into it and `mana` what an attacker had against troops
 // without a hero, otherwise -1. `human` says that a person took part.
-void heroWon(const hero& who, bool attacker, const armyGroup& before, int mana, bool human);
+void heroWon(const hero& who, bool attacker, const armyGroup& before, const hero* foe, int enemy, int mana, bool human);
 // The size of a band after a week. `grown` may pass the 4,000 at which the
 // game stops, and `size` is what it makes of that.
 int bandGrowth(const type_point& at, int grown, int size);

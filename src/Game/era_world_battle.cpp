@@ -228,7 +228,7 @@ int battleSummon(combatManager& self, Call& c)
 {
     const int side = c.args[0], unit = c.args[1], count = c.args[2], hex = c.args[3];
     if (!validSide(side) || count < 1 ||
-        (!ordinaryUnit(unit) && (unit < eCreatureCatapult || unit > eCreatureAmmoCart)))
+        (!ordinaryUnit(unit) && !commanderUnit(unit) && (unit < eCreatureCatapult || unit > eCreatureAmmoCart)))
         return fault(c, "a summons needs a side, a creature of this map and a positive count");
     const TCreatureTypeTraits& t = akCreatureTypeTraits[unit];
     if (count > INT_MAX / max(1, int(t.hitPoints)))

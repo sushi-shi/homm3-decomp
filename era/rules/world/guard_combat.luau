@@ -3,7 +3,8 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local U = C.creature
+local W = require("../api/world")
+local U, trait = C.creature, C.trait
 local Guard = require("./guard_helpers")
 local Combat = require("../heroes/commander_combat")
 local Traits = require("../heroes/commander_traits")
@@ -156,23 +157,31 @@ local function talents(e: E.GuardTalent, r: E.GuardTalentResult)
     end
 end
 
-local function buffs(e: E.GuardBuffs, r: E.GuardBuffsResult)
-    if e.stacks <= 0 then return end
-    -- Draw once for the army, then tailor the spell to each stack.
+-- Neutral troops begin the battle under good spells. Draw once for the
+-- army, then fit the spell to each stack.
+local function buffs(e: E.RoundStarted, _: E.RoundStartedResult)
+    local battle = e.battle
+    if battle.round ~= 1 or not battle:hero(0) or battle:player(1) then return end
+    local stacks: {W.Stack} = {}
+    for _, stack in ipairs(battle:stacks(1)) do
+        if stack.alive and not stack:is(trait.summoned) and not stack:is(trait.clone) and not stack:is(trait.siege) then
+            table.insert(stacks, stack)
+        end
+    end
+    if #stacks == 0 then return end
     local deck = {27, 28, 29, 30, 31, 32, 33, 36, 41, 43, 46, 48, 49, 51, 53, 55, 58}
-    r.count = if G.enabled("veteran_guards") then 4 else 2
-    for i = 1, r.count do
+    for i = 1, if G.enabled("veteran_guards") then 4 else 2 do
         local pos = 1 + G.roll(i - 1, #deck - 1)
         deck[i], deck[pos] = deck[pos], deck[i]
-        for s = 0, e.stacks - 1 do
+        for _, stack in ipairs(stacks) do
             local spell = deck[i]
-            if spell == 43 and e.shooter[s] then spell = 44 end
-            if e.undead[s] then
+            if spell == 43 and stack:is(trait.shooter) then spell = 44 end
+            if stack:is(trait.undead) then
                 if spell == 41 then spell = 46 end
                 if spell == 48 then spell = 51 end
                 if spell == 49 then spell = 27 end
             end
-            r.buffs[4 * s + i - 1] = spell
+            stack:affect(spell, 50, 1)
         end
     end
 end

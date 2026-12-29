@@ -135,21 +135,35 @@ local function extraLevels(e: E.HeroLevel, r: E.HeroLevelResult)
     end
 end
 
-local function officers(e: E.OfficerStats, r: E.OfficerStatsResult)
-    local plan = Aid.current()
-    local rank = if plan then plan.level else 0
-    if not e.ai or not e.commander or rank == 0 then return end
-    local divisor = if Aid.paid() > 0 then 1 else 2
+-- The Commanders of the computer, in a battle between two heroes.
+local function strengthen(stack: W.Stack, plan: Aid.Plan)
+    local rank, divisor = plan.level, if Aid.paid() > 0 then 1 else 2
     local function increase(value: number, percent: number): number
-        return math.min(maxStock, value * (100 + percent // divisor) // 100)
+        return math.min(maxStock, math.max(0, value) * (100 + percent // divisor) // 100)
     end
-    local stats = r.stats
-    stats.attack = math.min(maxStock, stats.attack + allowances[rank + 1].attack // divisor)
-    stats.defense = math.min(maxStock, stats.defense + (5 + 5 * rank) // divisor)
-    stats.hp = increase(stats.hp, 50 + 50 * rank)
-    stats.low = increase(stats.low, 25 + 25 * rank)
-    stats.high = increase(stats.high, 25 + 25 * rank)
-    r.clear = true
+    stack.attack = math.min(maxStock, math.max(0, stack.attack) + allowances[rank + 1].attack // divisor)
+    stack.defense = math.min(maxStock, math.max(0, stack.defense) + (5 + 5 * rank) // divisor)
+    stack.health = math.max(1, increase(stack.health, 50 + 50 * rank))
+    stack.maxDamage = increase(stack.maxDamage, 25 + 25 * rank)
+    stack.minDamage = increase(stack.minDamage, 25 + 25 * rank)
+    stack.casts = 0
+end
+
+local function officers(e: E.BattleSetup, _: E.BattleSetupResult)
+    local battle, plan = e.battle, Aid.current()
+    if not plan or plan.level == 0 or not battle:hero(1) then return end
+    for side = 1, 0, -1 do
+        -- A leader without a player counts for the player taking the turn.
+        local player = battle:player(side) or game.current
+        if not player or player.human then continue end
+        local first = if side == 0 then C.creature.paladinA else C.creature.paladinD
+        for _, stack in ipairs(battle:stacks(side)) do
+            if stack.alive and stack.creature >= first and stack.creature < first + 9 then
+                strengthen(stack, plan)
+                break
+            end
+        end
+    end
 end
 
 -- The settings of a new map, and their change from the options button.
