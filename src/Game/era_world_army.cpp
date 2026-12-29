@@ -137,6 +137,23 @@ int armyAdd(armyGroup& self, Call& c)
     return keep(c.id, c);
 }
 
+int armySet(armyGroup& self, Call& c)
+{
+    const int slot = c.args[0] - 1, unit = c.args[1], count = c.args[2];
+    if (unsigned(slot) >= Places || count < 0)
+        return fault(c, "expected a place from 1 to 7 and a count");
+    if (!count) {
+        if (occupied(self, slot))
+            removeStack(self, slot);
+        return keep(c.id, c);
+    }
+    // Banks and events may hold a commander among their guards.
+    if (!unitAvailable(unit) || (!ordinaryUnit(unit) && !commanderUnit(unit)))
+        return refuse(c, "this game lacks the creature");
+    setStack(self, slot, unit, count);
+    return keep(c.id, c);
+}
+
 // ----------------------------------------------------------------- Troop
 
 int troopSlot(armyGroup&, Call& c) { return number(c, (c.id & 7) + 1); }

@@ -460,6 +460,8 @@ command("Hero", "setMachines", [("creature", INT), ("count", INT)],
 query("Hero", "wears", [("artifact", INT)], BOOL, "Whether the hero wears an artifact.")
 query("Hero", "canWear", [("artifact", INT)], BOOL, "Whether the hero has a free place for an artifact and may use it.")
 query("Hero", "afflicted", [("kind", INT)], BOOL, "Whether a timed blessing or curse lies on the hero.")
+query("Hero", "sees", [("object", Ref("Object"))], BOOL, "Whether something lies within the hero's sight.")
+query("Hero", "identifies", [("object", Ref("Object"))], BOOL, "Whether the hero's Visions tell all about it.")
 command("Hero", "setSkill", [("id", INT), ("rank", INT)],
         "Set the rank of a secondary skill, 0 to forget it. Refused if no place is free.")
 command("Hero", "equip", [("artifact", INT)],
@@ -608,6 +610,10 @@ command("Army", "put", [("slot", INT), ("creature", INT), ("count", INT)],
         "Fill a place, 1 to 7, whatever stood there. A count of 0 empties it. Refused if this game lacks the creature.")
 command("Army", "add", [("creature", INT), ("count", INT)],
         "Add troops to a stack of their kind or to a free place. Refused without room or if this game lacks the creature.")
+
+command("Army", "set", [("slot", INT), ("creature", INT), ("count", INT)],
+        "Fill a place, 1 to 7, with fresh troops. A count of 0 clears it. The same creature keeps its training. "
+        "Refused if this game lacks the creature.")
 
 entity("Troop", "armyGroup", "One of the seven places of an army.")
 get("Troop", "slot", INT, "The place, 1 to 7.")

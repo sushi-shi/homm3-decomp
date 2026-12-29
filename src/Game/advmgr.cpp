@@ -1894,7 +1894,9 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
                           lastHoverY * ADV_TILE_SIZE, true);
             break;
         case MONSTER:
-            if (modified || !Era::showMix(currCell,point,true))
+            if (modified || !Era::described(currCell, point,
+                    player->currHero == eHeroNone ? NULL : gpGame->GetHero(player->currHero),
+                    gpGame->GetLocalPlayerGamePos()))
                 MonsterQuickView(currCell, lastHoverX, lastHoverY);
             break;
         default:
@@ -2863,7 +2865,7 @@ void advManager::WriteRollover(NewmapCell* testCell, i32 rx, i32 ry, const type_
         break;
     }
     case MONSTER: {
-        if (testCell->is_trigger && !Era::showMix(testCell, where, false)) {
+        if (testCell->is_trigger) {
             // In ERA a hero with Visions reads the exact number.
             if (Era::plugins() && currHero && currHero->get_identify_level() > eMasteryInvalid
                 && currHero->IsInIdentifyRange(where))

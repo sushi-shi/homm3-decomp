@@ -7,7 +7,7 @@
   "wandering_band_reports": {
     "description": "Describe the visible strength and formation of wandering armies.",
     "shared": ["scouting_reports", "mixed_neutrals", "neutral_growth"],
-    "events": {"MixView": "mixed_patrols.scout"}
+    "events": {"Looking": "mixed_patrols.scout"}
   },
   "temporary_guard_ranks": {
     "description": "Allow temporary troop ranks in battles against guards.",
@@ -77,7 +77,7 @@
   },
   "mixed_neutrals": {
     "description": "Wandering monsters recruit allies into two to seven stacks of similar total strength. The same troops appear in reports, fight and join. Survivors keep their identities and numbers.",
-    "events": {"MixSeed": "mixed_patrols.muster"},
+    "events": {"TurnStarted": {"rule": "mixed_patrols.patrols", "priority": 1850}},
     "attributes": ["limit"],
     "bindings": [
       {"name": "variety", "term": {"op": "cap", "n": 4}, "at": [{"on": "attribute", "stat": "limit"}]}

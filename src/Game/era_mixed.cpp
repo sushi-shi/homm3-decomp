@@ -178,52 +178,6 @@ void reinforceBand(NewmapCell& cell,const type_point& p,int weeklyCount)
         setBandSize(cell,p,next);
 }
 
-void setMixRules(const MixRules& rules)
-{
-    mixTowns(!rules.chosen || (rules.enabled && rules.move));
-}
-
-void seedMixes()
-{
-    if (!handles(onMixSeed))
-        return;
-    MixSeed e={0};
-    for (int i=0;i<kNumCreatureAndSiegeWeaponTypes;++i) {
-        if (!unitAvailable(i))
-            continue;
-        const TCreatureTypeTraits& t=akCreatureTypeTraits[i];
-        e.faction[i]=t.townType;
-        e.tier[i]=t.level;
-        e.fight[i]=t.baseFightValue;
-    }
-    for (int z=0;z<gpGame->GetNumMapLevels();++z)
-        for (int y=0;y<MAP_HEIGHT;++y)
-            for (int x=0;x<MAP_WIDTH;++x) {
-                NewmapCell& cell=*gpGame->worldMap.cell(x,y,z);
-                if (!cell.is_trigger || cell.type!=MONSTER || !unitAvailable(cell.objectIndex) ||
-                    cell.IsCustomized() || cell.monster_info.dont_grow || monsterMood(cell)<=0)
-                    continue;
-                const type_point p(x,y,z);
-                if (leftBehind(p) || read(MixedFormation,formation(p)+Origin))
-                    continue;
-                e.unit=cell.objectIndex;
-                e.count=cell.monster_info.qty;
-                MixSeedResult r={0};
-                if (!emit(e,r) || !r.known || !r.count)
-                    continue;
-                armyGroup group;
-                for (int j=0;j<7;++j) {
-                    const MixShare& s=r.slots[j];
-                    if (s.weight>0 && unitAvailable(s.unit)) {
-                        group.armies[j]=TCreatureType(s.unit);
-                        group.numTroops[j]=s.weight;
-                    }
-                }
-                if (group.HasCreatures())
-                    cell.monster_info.qty=rememberBand(cell,p,group);
-            }
-}
-
 void mixDisposition(NewmapCell* cell,bool left)
 {
     if (!handles(onAdventureQuery) || cell->IsCustomized() || cell->monster_info.dont_grow)
@@ -240,54 +194,6 @@ void mixDisposition(NewmapCell* cell,bool left)
     AdventureQueryResult r={0};
     if (answerQuery(e,r) && r.stay)
         cell->monster_info.never_flee=1;
-}
-
-bool showMix(const NewmapCell* cell,const type_point& p,bool popup)
-{
-    if (!handles(onMixView) || !cell || cell->type!=MONSTER || !unitAvailable(cell->objectIndex))
-        return false;
-    armyGroup troops;
-    const bool saved=bandRoster(*cell,p,troops);
-    const playerData* player=gpGame->GetLocalPlayer();
-    const hero* viewer=player && player->currHero>=0 ? gpGame->GetHero(player->currHero) : NULL;
-    MixView e={cell->objectIndex,cell->monster_info.qty};
-    e.saved=saved;
-    if (viewer && viewer->mapZ==p.z && viewer->playerOwner==gpGame->GetLocalPlayerGamePos()) {
-        e.identified=viewer->get_identify_level()>eMasteryInvalid && viewer->IsInIdentifyRange(p);
-        const int range=viewer->GetVisibility();
-        if (p.DistanceSquared(viewer->get_location())<=range*range)
-            e.scouting=min(5,max(0,int(viewer->SSLevel[eSecSkillScouting])));
-    }
-    e.hint=!popup;
-    e.map=namingMap();
-    if (saved) {
-        e.count=troops.get_creature_total();
-        if (!troops.IsMember(TCreatureType(e.unit)))
-            for (int first=0;first<7;++first)
-                if (troops.numTroops[first]>0) {
-                    e.unit=troops.armies[first];
-                    break;
-                }
-        for (int i=0;i<7;++i) {
-            e.units[i]=troops.armies[i];
-            e.counts[i]=troops.numTroops[i];
-            if (e.counts[i]) {
-                if (e.units[i]!=e.unit)
-                    e.rules.enabled=1;
-                strncpy(e.names[i],GetArmyName(troops.armies[i],e.counts[i]),sizeof(e.names[i])-1);
-            }
-        }
-    }
-    strncpy(e.name,GetArmyName(TCreatureType(e.unit)),sizeof(e.name)-1);
-    MixViewResult r={{0}};
-    if (!emit(e,r) || (!r.text[0] && !r.hide))
-        return false;
-    if (!r.hide) {
-        strcpy(gText,r.text);
-        if (popup)
-            NormalDialog(gText,NORMAL_DIALOG_POPUP,-1,-1,-1,0,-1,0,-1,0,-1,0);
-    }
-    return true;
 }
 
 bool mixedArmy(const armyGroup* army)

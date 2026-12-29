@@ -243,7 +243,7 @@ event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=polic
            cost=Array(amount, 7), freeAttack=bool, returnAfterAttack=bool, twice=bool,
            tier=Range(-1,9), horde=stat, flying=bool, mindImmune=bool, breath=bool, shooter=bool,
            noMeleePenalty=bool, wide=bool, fireImmune=bool, high=amount, low=amount,
-           undead=bool, dragon=bool, king=bool, around=bool, mixTown=Range(-1,8), combat=creatureCombat))
+           undead=bool, dragon=bool, king=bool, around=bool, combat=creatureCombat))
 # MA:U. elsewhere: outside of a visit to a Hill Fort, for example when a wild stack
 # splits. Some upgrades are there for the visit only. The first map scan sees
 # the instructions, before later OnAfterErmInstructions handlers run.
@@ -724,10 +724,12 @@ event("Weighing", dict(hero=Ref("Hero"), object=Ref("Object"), value=integer), d
 # as what the game makes of it, never more than 4,000 for the first time.
 event("BandGrowth", dict(object=Ref("Object"), base=stock), dict(value=stock), preview=True)
 # The player points at a map object or right-clicks it. The result starts
-# as the game's own text. "hero" is the selected hero of that player, and
-# "object" is the entrance where the object has one. A popup can show one
-# picture, a kind and a number as in dialogs, -1 for none.
-event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, text=Text(768)),
+# as the game's own text, or empty where a right click opens a window instead.
+# "hero" is the selected hero of that player, and "object" is the entrance
+# where the object has one. A "label" stands over the map while Alt is held: a
+# first line in braces, then the name. A popup can show one picture, a kind
+# and a number as in dialogs, -1 for none.
+event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, label=bool, text=Text(768)),
       dict(text=Text(768), picture=Range(-1, 64), number=integer), preview=True)
 # Two heroes of one team meet, before they trade spells and troops. "hero"
 # came to "other". "human" says that a person plays them.
@@ -1489,15 +1491,11 @@ adventureAccess = record("AdventureAccess", fates=Array(bool,63), haunted=bool, 
                          garrison=bool, destroyed=integer, destroyer=integer, duration=integer)
 dwellingView = record("DwellingView", site=Text(100), owner=integer, ally=bool, ownerName=Text(96),
                       heroOnSite=bool, recruits=Array(gift,4))
-# The options of the Difficulty Mod for mixed armies, once a map runs with them.
-mixRules = record("MixRules", chosen=bool, enabled=bool, preset=Range(0,4), minimum=Range(0,7), maximum=Range(0,7),
-                  spread=Range(0,5), mapScale=amount, scale=amount, aggression=Range(-10,10), relentless=bool,
-                  byFaction=bool, allied=bool, low=Range(-6,0), high=Range(0,6), exact=bool, regular=bool, move=bool)
 band = record("AdventureBand", count=stock, left=bool, name=Text(96), item=Text(128))
 queryPurpose = Choice("value hint popup experience access join terms upgrade disposition notice")
 event("AdventureQuery", dict(offer=adventureOffer, landmark=landmarkView, purpose=queryPurpose, hint=Text(512), access=adventureAccess,
                              companion=companionLesson, stock=dwellingView, disposition=integer, placedBy=integer,
-                             mastery=mastery, artifacts=Range(0,3), band=band, mix=mixRules,
+                             mastery=mastery, artifacts=Range(0,3), band=band,
                              upgrades=Array(creatureId,7), difficulty=integer, discount=Range(0,90)),
       dict(handled=bool, value=integer, hint=Text(512), picture=picture, blocked=bool, mood=Range(0,31),
            stay=bool, upgrades=Array(bool,7)), query=True)
@@ -2119,18 +2117,6 @@ event("EditDialog",dict(trainer=bool,command=editCommand,slot=Range(-1,6),index=
 
 
 # Weights and reserves are the bits of 32-bit floats, as ERM counts them.
-mixShare = record("MixShare", unit=creatureId, weight=integer, spread=Range(0,5))
-event("MixSeed", dict(unit=creatureId, count=stock, tier=Array(integer,197), faction=Array(integer,197),
-                      fight=Array(stock,197), preset=Range(-1,4), rules=mixRules),
-      dict(known=bool, count=stock, slots=Array(mixShare,7)))
-# "map" asks for the name over the map while Alt is held.
-event("MixView",dict(unit=creatureId, count=stock, full=stock, parts=Array(integer,7), hint=bool, map=bool, name=Text(84),
-                     names=Array(Text(84),7), counts=Array(stock,7), units=Array(creatureId,7), rules=mixRules,
-                     saved=bool, identified=bool, scouting=Range(0,5)),
-      # A title and seven full rows take up to 751 bytes before the terminator.
-      dict(text=Text(768),exact=bool,single=bool,hide=bool))
-
-
 # Human AI actions use ordered game operations. Heroes, artifacts and
 # garrisons retain their normal inventory, experience and ownership rules.
 aiActivity = Choice("morning evening combat meeting town passage")

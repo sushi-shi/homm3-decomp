@@ -69,6 +69,9 @@ bool heroesMeet(const hero& who, const hero& other, bool human);
 // next. `note` is a line for the level window and has room for `size` bytes.
 // The caller checks that the hero still exists.
 void levelGained(const hero& who, char* note, unsigned size);
+// The same for an object whose right click opens a window, such as a band.
+// True if a rule showed its text in place of the window.
+bool described(const NewmapCell* cell, const type_point& at, const hero* who, int player);
 
 // What the player clicked or pressed on a screen of the game. The places
 // have the numbers of `screen` and `screenRole` in era/schema.py.

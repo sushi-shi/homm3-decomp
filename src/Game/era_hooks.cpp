@@ -7,9 +7,11 @@
 #include "town.h"
 #include "mapcell.h"
 #include "message.h"
+#include "kb.h"
 #include "adventureobjecttype.h"
 #include "era.h"
 #include "era_hooks.h"
+#include "era_map_names.h"
 #include "era_occasion.h"
 #include "era_world_api.h"
 #include "era_creatures.h"
@@ -292,6 +294,7 @@ Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, in
     e.hero = who && inPlay(*who) ? who->id : -1;
     e.player = player;
     e.popup = popup;
+    e.label = namingMap();
     strncpy(e.text, text, sizeof(e.text) - 1);
     strncpy(r.text, text, sizeof(r.text) - 1);
     r.picture = -1;
@@ -329,6 +332,16 @@ void levelGained(const hero& who, char* note, unsigned size)
         return;
     strncpy(note, r.note, size - 1);
     note[size - 1] = 0;
+}
+
+bool described(const NewmapCell* cell, const type_point& at, const hero* who, int player)
+{
+    char text[sizeof(((LookingResult*)0)->text)] = "";
+    looking(cell, at, who, player, true, text, sizeof(text));
+    if (!*text)
+        return false;
+    NormalDialog(text, NORMAL_DIALOG_POPUP);
+    return true;
 }
 
 int heroNumber(int what, const hero* who, int value, int base, int id, int amount)

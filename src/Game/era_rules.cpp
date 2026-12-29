@@ -225,20 +225,6 @@ bool fliesBack(int id)
            (unsigned(id) < kNumCreatureAndSiegeWeaponTypes && s_flyBack[id]);
 }
 
-// The Difficulty Mod loads its Mixed Neutrals settings after creature
-// setup. Retain the proposed towns of unaffiliated creatures only, so an
-// explicit town roster or another active mod keeps its own assignments.
-static TTownType s_mixedTowns[kNumCreatureAndSiegeWeaponTypes];
-
-void mixTowns(bool move)
-{
-    if (!handles(onMixSeed))
-        return;
-    for (int i=0; i<kNumCreatureAndSiegeWeaponTypes; ++i)
-        if (s_mixedTowns[i] != eTownNeutral)
-            creatureTable[i].townType = move ? s_mixedTowns[i] : eTownNeutral;
-}
-
 static void configureCreature(int id)
 {
     TCreatureTypeTraits& t = creatureTable[id];
@@ -257,7 +243,6 @@ static void configureCreature(int id)
         (t.attributes & creatureAlive) != 0, (t.attributes & creatureNoMorale) == 0,
         t.hitPoints, t.speed, t.attackSkill, t.defenseSkill, t.damageLowBound,
         t.damageHighBound, t.numShots, t.m_numSpells };
-    r.mixTown = eTownNeutral;
     r.undead = (t.attributes & creatureUndead) != 0;
     r.dragon = (t.attributes & creatureDragon) != 0;
     r.king = (t.attributes & creatureKing1) != 0;
@@ -295,8 +280,6 @@ static void configureCreature(int id)
     for (i = 0; i < NUM_RESOURCES; ++i)
         t.cost[i] = r.cost[i];
     t.townType = TTownType(r.town);
-    if (t.townType == eTownNeutral && r.mixTown >= 0)
-        t.townType = s_mixedTowns[id] = TTownType(r.mixTown);
     if (r.undead) t.attributes |= creatureUndead;
     else t.attributes &= ~creatureUndead;
     if (r.dragon) t.attributes |= creatureDragon;
@@ -360,10 +343,6 @@ bool creatureDefaults(CreatureDefaultsResult& defaults, bool generating, bool ra
 void configureTraits(bool persistentRanks)
 {
     int i;
-    for (i=0; i<kNumCreatureAndSiegeWeaponTypes; ++i)
-        s_mixedTowns[i] = eTownNeutral;
-    const MixRules defaults = {0};
-    setMixRules(defaults);
     g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
     memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
     CreatureDefaultsResult roster = {{0}};
@@ -729,10 +708,6 @@ void startTurn(int player)
         focusAI();
     if (!ready.before(1900))
         return;
-    // Timer 97 runs after the first player's daily handlers and sees the
-    // promoted monsters. Its formations persist for the remaining turns.
-    if (first && !later)
-        seedMixes();
     ready.finish();
 }
 

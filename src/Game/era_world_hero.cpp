@@ -470,6 +470,22 @@ int heroEquip(hero& self, Call& c)
     return self.GiveArtifact(type_artifact(TArtifact(c.args[0])), false, false) ? Done : refuse(c, "the pack is full");
 }
 
+int heroSees(hero& self, Call& c)
+{
+    if (!findObject(c.args[0]))
+        return fault(c, "expected an object");
+    const type_point at = squarePoint(c.args[0]);
+    const int range = self.GetVisibility();
+    return number(c, at.z == self.mapZ && at.DistanceSquared(self.get_location()) <= range * range);
+}
+
+int heroIdentifies(hero& self, Call& c)
+{
+    if (!findObject(c.args[0]))
+        return fault(c, "expected an object");
+    return number(c, self.get_identify_level() > eMasteryInvalid && self.IsInIdentifyRange(squarePoint(c.args[0])));
+}
+
 int heroAfflicted(hero& self, Call& c)
 {
     if (c.args[0] <= 0 || c.args[0] >= FateKinds)
