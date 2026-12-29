@@ -170,28 +170,6 @@ void scatterSites()
     }
 }
 
-static void addBanners()
-{
-    if (akArtifactTraits[eArtifactWarlordsBanner].m_disabled || visitArtifactBan(eArtifactWarlordsBanner))
-        return;
-    static const int kinds[5] = {CREATURE_BANK, DERELICT_SHIP, DRAGON_CITY, SEPULCHER, SHIPWRECK};
-    for (int i = 0; i < 5; ++i)
-        for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
-            for (int y = 0; y < MAP_HEIGHT; ++y)
-                for (int x = 0; x < MAP_WIDTH; ++x) {
-                    NewmapCell* c = gpGame->worldMap.cell(x, y, z);
-                    if (!ofKind(c,kinds[i],-1) || c->creature_bank_info.empty ||
-                        c->creature_bank_info.index>=gpGame->creature_banks.size())
-                        continue;
-                    BankBanner e = {kinds[i]};
-                    BankBannerResult r = {0};
-                    if (!emit(e, r))
-                        return;
-                    for (int j = 0; j < r.banners; ++j)
-                        c->get_creature_bank().artifacts.push_back(eArtifactWarlordsBanner);
-                }
-}
-
 static void replaceScrolls()
 {
     for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
@@ -232,12 +210,10 @@ static void replaceScrolls()
 
 void convertWorld()
 {
-    WorldPlan e = {handles(onBattleExperience),generatedMap(),MAP_WIDTH};
+    WorldPlan e = {generatedMap(),MAP_WIDTH};
     WorldPlanResult plan = {0};
     if (!emit(e, plan))
         return;
-    if (plan.banners)
-        addBanners();
     if (plan.scrolls)
         replaceScrolls();
 }

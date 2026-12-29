@@ -9,7 +9,6 @@ local ui, game = W.ui, W.game
 local Draw = require("./world_draws")
 
 local function plan(e: E.WorldPlan, r: E.WorldPlanResult)
-    r.banners = G.enabled("wild_relics") and e.trained and not G.enabled("no_banners")
     r.scrolls = G.enabled("scroll_treasure")
 end
 

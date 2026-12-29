@@ -7,11 +7,6 @@ local W = require("../api/world")
 local Draw = require("./world_draws")
 local game, O = W.game, C.object
 
-local function banners(e: E.BankBanner, r: E.BankBannerResult)
-    local bonus = if Draw.succeeds("wild_relics") then 1 else 0
-    r.banners = bonus + (if e.object == 25 then 1 else 0)
-end
-
 local function rarities(e: E.Artifact, r: E.ArtifactResult)
     if e.id == I.slavasRingOfPower or e.id == I.crimsonShieldOfRetribution then r.rarity = 3 end
 end
@@ -124,4 +119,21 @@ local function scatter(_: E.MapPrepared, _: E.MapPreparedResult)
     end
 end
 
-return table.freeze({banners = banners, rarities = rarities, scatter = scatter})
+-- One more Warlord's Banner for half of the banks when troops are trained,
+-- and one for every Dragon Utopia.
+local vaults = {O.creatureBank, O.derelictShip, O.dragonUtopia, O.crypt, O.shipwreck}
+local function banners(_: E.MapPrepared, _: E.MapPreparedResult)
+    local banner = game:artifact(I.warlordsBanner)
+    if not G.enabled("army_experience") or G.enabled("no_banners")
+        or not banner or banner.disabled or banner.banned then return end
+    for _, kind in ipairs(vaults) do
+        for _, vault in ipairs(game:objects(kind)) do
+            if vault.kind ~= kind or vault.emptied then continue end
+            local count = if Draw.succeeds("wild_relics") then 1 else 0
+            if kind == O.dragonUtopia then count += 1 end
+            for _ = 1, count do vault:addArtifact(I.warlordsBanner) end
+        end
+    end
+end
+
+return table.freeze({rarities = rarities, scatter = scatter, banners = banners})
