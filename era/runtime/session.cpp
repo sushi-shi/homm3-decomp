@@ -59,7 +59,7 @@ std::unique_ptr<Session> open(const char* path, const Text& selection)
                 (id[0] < '0' || id[0] > '9') &&
                 id.find_first_not_of("abcdefghijklmnopqrstuvwxyz_0123456789") == Text::npos &&
                 files.size() < 1024 && size && size <= 1024 * 1024, "invalid pack index");
-        const auto inserted = sources.emplace(id, Text{});
+        const auto inserted = sources.emplace(kind + ":" + id, Text{});
         require(inserted.second, "duplicate name " + id);
         auto& source = inserted.first->second;
         source.resize(size);

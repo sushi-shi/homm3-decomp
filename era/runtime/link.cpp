@@ -77,7 +77,17 @@ uint64_t contentId(uint64_t seed, const Node& node)
 // still gameplay, as are the keys for choices passed to a Luau function.
 uint64_t gameplayId(uint64_t seed, Node feature)
 {
-    feature.fields.erase("messages");
+    // Keep the callable names and parameter types. Translated prose can
+    // change without invalidating the player's saves.
+    if (feature.has("messages")) {
+        for (auto& [name, group] : feature.fields.at("messages").fields) {
+            if (group.has("fields") && group.at("fields").fields.empty())
+                group.fields.erase("pieces");
+            else
+                for (auto& phrase : group.fields)
+                    phrase.second.fields.erase("pieces");
+        }
+    }
     if (feature.has("bindings")) {
         for (auto& binding : feature.fields.at("bindings").items) {
             binding.fields.erase("receipt");
@@ -532,7 +542,8 @@ Session::Session(std::vector<File> files) : game(*this)
             catalog.at("Ability").size() == Abilities, "inconsistent engine catalogue");
     // A shared module is a pack-local listener group, never a global switch.
     // It accompanies only its own root and gets no entry in the launcher.
-    std::set<Text> selected, unique;
+    std::set<Text> selected;
+    std::set<std::pair<bool,Text>> unique;
     for (const auto& f : files)
         if (f.enabled) selected.insert(f.name);
     for (auto& f : files) {
@@ -544,9 +555,12 @@ Session::Session(std::vector<File> files) : game(*this)
             for (const auto& name : group.at("with").list(512))
                 f.enabled |= selected.count(name.string()) != 0;
         }
-        require(unique.insert(f.name).second, "duplicate module " + f.name);
+        require(unique.emplace(f.feature, f.name).second, "duplicate module " + f.name);
     }
-    std::sort(files.begin(), files.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
+    std::sort(files.begin(), files.end(), [](const auto& a, const auto& b) {
+        return std::tie(a.name, a.feature) < std::tie(b.name, b.feature);
+    });
+    std::map<Text,Node> content;
     // Saved enum values and map keys use positions in the engine catalog.
     identity = fingerprint(14695981039346656037ULL, schemaMarker);
     for (const auto& f : files) {
@@ -561,6 +575,13 @@ Session::Session(std::vector<File> files) : game(*this)
                 formation(*this, literal(*f.source));
             } else if (!f.feature) {
                 programs.emplace(f.name, compile(*f.source));
+            } else {
+                // Both plans and event handlers may import a phrase from a
+                // different feature, including one later in the file order.
+                auto& definition = content[f.name];
+                definition = literal(*f.source);
+                if (definition.has("messages"))
+                    game.text.sections[f.name].read(definition.at("messages"));
             }
         } catch (const std::exception& e) {
             fail(f.name + " " + e.what());
@@ -570,7 +591,7 @@ Session::Session(std::vector<File> files) : game(*this)
     Dependencies graph;
     graph[Xp].insert(Level);
     std::set<Text> keys;
-    std::map<Text, Text> exclusive;
+    auto& exclusive = game.providers;
     std::map<std::pair<int, int>, Text> titles;
     std::map<int, std::set<int>> staged;
     std::vector<Handler> handlers;
@@ -579,7 +600,7 @@ Session::Session(std::vector<File> files) : game(*this)
         if (!f.feature)
             continue;
         try {
-            Node data = literal(*f.source);
+            Node data = std::move(content.at(f.name));
             if (f.shared)
                 data.record({"with", "events", "messages"});
             else
@@ -594,8 +615,6 @@ Session::Session(std::vector<File> files) : game(*this)
                 data.record({"tool"});
                 if (data.at("tool").flag() && f.enabled) game.tools.insert(f.name);
             }
-            if (data.has("messages"))
-                game.text.sections[f.name].read(data.at("messages"));
             if (data.has("setting")) {
                 const int initial = data.at("setting").integer();
                 if (f.enabled) game.options.emplace(f.name, initial);
@@ -607,8 +626,13 @@ Session::Session(std::vector<File> files) : game(*this)
                     require(stats.try_emplace(stat).second, "duplicate attribute");
                 }
             }
-            if (data.has("events"))
+            if (data.has("events")) {
+                const auto begin = handlers.size();
                 bindEvents(*this, f, data.at("events"), handlers);
+                for (auto i = begin; i < handlers.size(); ++i)
+                    if (handlers[i].channel == onPreferences)
+                        data.at("setting").integer(0, (1 << 30) - 1);
+            }
             if (data.has("staged"))
                 require(data.at("staged").flag() && data.has("bindings") && data.has("events"),
                         "staged visit requires a visit rule and event handler");

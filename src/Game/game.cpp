@@ -3609,7 +3609,7 @@ bool game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     Era::chooseTeams();
     Era::startOptions();
     Era::configureHenchmen();
-    Era::chooseClassOptions();          // advanced classes skills, PI line 531
+    Era::chooseRuleSettings();
 
     gbInNewGameSetup = 0;
     if (gbRemoteOn)

@@ -255,7 +255,6 @@ class Evaluation {
             } else if (name == "catalog") {
                 importCatalog(L, session.catalog);
             } else if (name == "text") {
-                require(!rule, "use a receipt for a planned outcome");
                 importMessages(L, session.game.text);
             } else if (name == "events" || name == "ids") {
                 lua_createtable(L, 0, 2);
@@ -456,6 +455,9 @@ class Evaluation {
         lua_pushcfunction(L, load, "require");
         lua_setglobal(L, "require");
         luaL_sandbox(L);
+        // Use the globals installed above even for bytecode that Luau
+        // normally accelerates by calling the stock library directly.
+        lua_setsafeenv(L, LUA_GLOBALSINDEX, false);
         return 0;
     }
 

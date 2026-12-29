@@ -92,6 +92,7 @@ export type Facts = {
 export type Context = {
     read feature: () -> string,
     read enabled: (feature: string) -> boolean,
+    read provider: (role: string) -> string?,
     read setting: (feature: string) -> number,
     read name: (kind: "unit" | "units" | "artifact" | "spell" | "skill", id: number) -> string,
     read roll: (low: number, high: number) -> number,

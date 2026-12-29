@@ -290,6 +290,17 @@ int enabled(lua_State* L)
     return 1;
 }
 
+int findProvider(lua_State* L)
+{
+    const auto& providers = current(L).session.game.providers;
+    const auto it = providers.find(key(L, 1));
+    if (it == providers.end())
+        lua_pushnil(L);
+    else
+        push(L, it->second);
+    return 1;
+}
+
 int setting(lua_State* L)
 {
     lua_pushinteger(L, current(L).session.game.setting(key(L, 1).c_str()));
@@ -420,7 +431,7 @@ void importMessages(lua_State* L, const Native::Messages& messages)
 void importContext(lua_State* L, EventFrame& frame)
 {
     static const struct { const char* name; lua_CFunction call; } methods[] = {
-        {"feature", owner}, {"enabled", enabled}, {"setting", setting}, {"name", nameOf},
+        {"feature", owner}, {"provider", findProvider}, {"enabled", enabled}, {"setting", setting}, {"name", nameOf},
         {"measure", measure}, {"roll", roll}, {"limit", limit}, {"trait", trait},
         {"skillRate", skillRate}, {"fromBits", fromBits}, {"toBits", toBits},
     };
@@ -469,12 +480,17 @@ void invokeHandler(lua_State* L, EventFrame& frame)
 
 void bindEvents(const Session& session, const File& source, const Node& events, std::vector<Handler>& handlers)
 {
+    bool preferences = false;
     for (const Node& binding : events.list(256)) {
         binding.record({"on", "rule", "priority"});
         const auto& channel = binding.at("on").string();
         auto it = std::find_if(std::begin(channels), std::end(channels),
                                [&](const auto& c) { return channel == c.name; });
         require(it != std::end(channels) && channel != "EditDialog", "unknown event " + channel);
+        if (channel == "Preferences") {
+            require(!source.shared && !preferences, "expected one preferences handler per feature");
+            preferences = true;
+        }
         const auto& path = binding.at("rule").string();
         const auto dot = path.find('.');
         require(dot != Text::npos, "expected an exported event function");
@@ -497,13 +513,7 @@ void installEvents(Session& session, const std::vector<Handler>& handlers)
         auto& table = session.game.services[h.channel];
         table.push_back({h.owner, unsigned(channel.view->bytes), unsigned(channel.draft->bytes), h.order,
             [h](const Native::Book& book, const void* input, void* output) {
-                // Commit atomically. An invalid edit, script error or budget
-                // failure cannot leave half a proposal in the caller's object.
-                const size_t size = channels[h.channel].draft->bytes;
-                std::vector<Bytes> draft(size);
-                std::memcpy(draft.data(), output, size);
-                runEvent(book.session, h, input, draft.data());
-                std::memcpy(output, draft.data(), size);
+                runEvent(book.session, h, input, output);
             }});
     }
 }

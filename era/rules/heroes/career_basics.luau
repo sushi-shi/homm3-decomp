@@ -3,7 +3,8 @@ local G = require("../api/game")
 
 -- Map choices use the same persistent mask as the starting options window.
 local function enabled(option: number): boolean
-    return bit32.btest(G.setting("advanced_classes"), option)
+    local owner = G.provider("careers")
+    return owner ~= nil and bit32.btest(G.setting(owner), option)
 end
 
 local function oneOf<T>(value: T, options: {T}): boolean

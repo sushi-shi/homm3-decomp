@@ -67,6 +67,7 @@ struct Book {
 
     using Names = std::set<std::string, std::less<>>;
     Names enabled, tools;
+    std::map<std::string,std::string,std::less<>> providers;
     // The feature supplies its initial value. Saved settings are restored
     // by the host before live play.
     std::map<std::string,int,std::less<>> options;

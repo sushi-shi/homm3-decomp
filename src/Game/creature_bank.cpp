@@ -179,6 +179,9 @@ bool initialize_creature_bank_traits()
 // new stack. Keep searching forward from the last free slot.
 static void split_slot(armyGroup& army_group, i32 slot, i32 groups)
 {
+    // Expansion rows can keep a single guard in a non-leading slot.
+    if (army_group.armies[slot] == eCreatureNone || army_group.numTroops[slot] < 2)
+        return;
     i32 groupsLeft;
     i32 freeSlot = slot;
     for (groupsLeft = groups; groupsLeft > 1; --groupsLeft) {
@@ -253,7 +256,8 @@ void initialize_creature_bank(type_creature_bank& bank,
     }
 
     if (Random(1, 100) <= level->m_upgradeChance) {
-        if (bank.guards.armies[slot] != eCreatureNone && gpGame->is_base_creature_type(bank.guards.armies[slot]))
+        if (bank.guards.armies[slot] != eCreatureNone && bank.guards.numTroops[slot] > 0 &&
+            gpGame->is_base_creature_type(bank.guards.armies[slot]))
             bank.guards.armies[slot] = gpGame->get_upgraded_creature_type(bank.guards.armies[slot]);
     }
 }

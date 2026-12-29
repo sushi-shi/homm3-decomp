@@ -3596,7 +3596,7 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                     const bool icon = skillPart == Era::SkillPartPicture;
                     i32 skill = m_visibleSkills[skillIndex].skill;
                     if ((!rightMouse && icon && skill==eSecSkillNecromancy &&
-                         !(Era::moduleSetting("disable_necromancy") >= 0 &&
+                         !(Era::providerId("raising_preference") &&
                            ((msg.qualifier | gpInputManager->GetCurrQuals()) & MESSAGE_MODIFIER_CONTROL_KEYS)) &&
                          Era::chooseUndead(gpHVHero)) ||
                         (icon && Era::chooseWarfareSkill(gpHVHero, skill, rightMouse))) {

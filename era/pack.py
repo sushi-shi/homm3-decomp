@@ -233,7 +233,6 @@ def collect(roots, *, development=False, locations=None):
             require(local_features, f"{key} has no features to accompany")
             modules[key]["with"] = sorted(local_features)
     require(0 < len(modules) <= 512 and len(modules) + len(programs) + 1 <= 1024, "pack feature limit")
-    require(not programs.keys() & modules.keys(), "use distinct names for features and behaviors")
     return dict(sorted(programs.items())), dict(sorted(modules.items())), dict(sorted(encounters.items()))
 
 
@@ -294,6 +293,27 @@ def bundle(programs, modules, encounters, profiles):
     return bytes(pack)
 
 
+def sdk_sources(modules, encounters):
+    catalog = data(ROOT / "catalog.json")
+    catalog["Encounter"] = list(encounters)
+    files = {
+        "game": read(ROOT / "api/game.luau"),
+        "ids": types(catalog),
+        "catalog": events.catalogue(catalog).encode(),
+        "events": events.declarations().encode(),
+        "text": messages.declarations(modules).encode(),
+    }
+    return catalog, files
+
+
+def write_sdk(roots, files):
+    # Editors resolve imports from the author's source directory. Additional
+    # roots get their own view of the combined pack, leaving stock types alone.
+    for root in roots[1:] or roots:
+        for name, source in files.items():
+            publish(root / "api" / (name + ".luau"), source)
+
+
 def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, development=False):
     roots = [base, *additions]
     if development:
@@ -303,22 +323,8 @@ def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, developm
     programs, modules, encounters = collect(roots, development=development, locations=locations)
     selectable = {name: m for name, m in modules.items() if "with" not in m}
     profiles = presets(base, selectable)
-    catalog = data(ROOT / "catalog.json")
-    catalog["Encounter"] = list(encounters)
-    ids = types(catalog)
-    if sdk:
-        require(not additions and base == ROOT and compiler,
-                "only checked, shipped content may refresh the installed SDK")
-    elif not additions and base == ROOT:
-        require(read(ROOT / "api/ids.luau") == ids, "refresh api/ids.luau with --sdk")
+    catalog, generated = sdk_sources(modules, encounters)
     (staged / "api").mkdir()
-    (staged / "api/game.luau").write_bytes(read(ROOT / "api/game.luau"))
-    generated = {
-        "ids": ids,
-        "catalog": events.catalogue(catalog).encode(),
-        "events": events.declarations().encode(),
-        "text": messages.declarations(modules).encode(),
-    }
     for name, source in generated.items():
         (staged / "api" / (name + ".luau")).write_bytes(source)
     for name, src in programs.items():
@@ -336,9 +342,8 @@ def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, developm
         # set can also introduce cross-feature cycles or inconsistent sites.
         for profile, enabled in [("pack", []), *profiles.items()]:
             compiler.link(checked, profile, enabled)
-    if sdk and not compiler.plan:
-        for name, source in generated.items():
-            publish(ROOT / "api" / (name + ".luau"), source)
+    if sdk and not (compiler and compiler.plan):
+        write_sdk(roots, generated)
     return pack, list(selectable)
 
 
@@ -358,7 +363,8 @@ def main():
     parser.add_argument("--linker", default=str(ROOT.parents[1] / "build/runtime/EraLink"))
     parser.add_argument("--add", action="append", type=Path, default=[], metavar="DIR")
     parser.add_argument("--source", type=Path, default=ROOT)
-    parser.add_argument("--sdk", action="store_true")
+    parser.add_argument("--sdk", action="store_true",
+                        help="write editor declarations to api/ in each --add directory, or --source")
     parser.add_argument("--development", action="store_true", help="include local scenario editor features")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--profile", type=Path)
@@ -369,6 +375,14 @@ def main():
     parser.add_argument("--verbose", action="store_true", help="show build keys and cache hits")
     args = parser.parse_args()
     try:
+        if args.sdk and not (args.output or args.profile or args.preset or args.enable):
+            require(not args.development, "the public SDK excludes editor tools")
+            roots = [args.source.resolve(), *args.add]
+            _, modules, encounters = collect(roots)
+            _, files = sdk_sources(modules, encounters)
+            if not args.plan:
+                write_sdk(roots, files)
+            return
         tools = []
         for cmd in (args.analyzer, args.linker):
             path = shutil.which(cmd)

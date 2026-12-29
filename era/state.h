@@ -34,13 +34,13 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peo
              KeptMachines, TentHealed, BattleOwner, BankFight, EnemyLuck, SharedRank, SkeletonCount,
              MarketHero, LastShot = 187, SpellWard, SpeciesLessons, CatapultDisabled = 191, FactoryOwner,
              TurnStart, MinutesPlayed, ScoutGoods, TownRuin, EasyBuilding, MachinesBefore, ManaArrowHit,
-             RebornDraws, GodsHome, BookClosed, WorldSight, ClassOptions, CommanderDue, TrainedPlayer,
+             RebornDraws, GodsHome, BookClosed, WorldSight, RuleSettings, CommanderDue, TrainedPlayer,
              Fates, PlaceLocks, TrainingBegun, BirthCount, EmissaryPoints, CarriedEmissary, AbyssVisit,
              MarketSpell, MarketVisit, ForestFire, BattleBookmark, TrainingChoices, WarfareShown,
              HermitStudent, BankRewardState, SiteReplay, StartingAlliance, LegacySiteOwner,
              AISearchRadius, ArtifactBans, ModuleName, ModuleValue, CaveTreasure, MachineStockpile = 231,
-             CurseItem, AIGrowthWeek, RuleDawn, RuleDusk, RuleCredits, RulePractice, ArtifactWeek,
-             AsmodeusPower, GuardSight, LocatorOrder, LastField };
+             CurseItem, AIGrowthWeek, RuleDawn, RuleDusk, RuleCredits, RulePractice,
+             AsmodeusPower = 239, GuardSight, LocatorOrder, LastField };
 // Saved ArtifactBans[0] always maps bits 0..26 to IDs 144..170, even if the table grows.
 enum { FirstExtraBan = 144, ExtraBanCount = 27 };
 int tile(const type_point& point);

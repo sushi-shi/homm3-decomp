@@ -29,6 +29,15 @@ const char* __cdecl selected(void* session, unsigned index, const char** header)
     return feature.name.c_str();
 }
 
+const char* __cdecl providerName(void* session, const char* role)
+{
+    const Book* b = book(session);
+    if (!b || !role)
+        return nullptr;
+    auto it = b->providers.find(role);
+    return it == b->providers.end() ? nullptr : it->second.c_str();
+}
+
 int __cdecl handles(void* session, int event)
 {
     const Book* b = book(session);
@@ -47,48 +56,55 @@ const char* __cdecl service(void* session, int event, unsigned index, int* prior
     return entries[index].owner.c_str();
 }
 
-int __cdecl action(void* session, int event, unsigned index, const void* input, unsigned length,
-                   void* output, unsigned capacity, Error* failure)
+// A composed calculation is one proposal. Only publish its complete result,
+// including when a later listener fails after earlier ones have contributed.
+int invoke(void* session, int event, unsigned index, bool compose, const void* input, unsigned length,
+           void* output, unsigned capacity, Error* failure)
 {
     if (!handles(session,event) || !input || !output || !failure)
         return 0;
-    const Book& b = *book(session);
-    if (index >= b.services[event].size())
+    const auto& b = *book(session);
+    const auto& entries = b.services[event];
+    if (index >= entries.size())
         return 0;
-    const auto& entry = b.services[event][index];
     failure->text[0] = 0;
-    if (length != entry.input || capacity != entry.output)
+    const unsigned end = compose ? unsigned(entries.size()) : index + 1;
+    if (length != entries[index].input || capacity != entries[index].output)
         return 0;
     try {
-        entry.run(b,input,output);
+        std::vector<unsigned char> draft(capacity);
+        std::memcpy(draft.data(), output, capacity);
+        for (; index < end; ++index)
+            entries[index].run(b, input, draft.data());
+        std::memcpy(output, draft.data(), capacity);
         return 1;
     } catch (const std::exception& e) {
-        std::snprintf(failure->text, sizeof failure->text, "%s %s: %s",entry.owner.c_str(),
-                      eventLabel(Event(event)),e.what());
+        std::snprintf(failure->text, sizeof failure->text, "%s %s: %s", entries[index].owner.c_str(),
+                      eventLabel(Event(event)), e.what());
     } catch (...) {
-        std::snprintf(failure->text, sizeof failure->text, "%s failed",entry.owner.c_str());
+        std::snprintf(failure->text, sizeof failure->text, "%s failed", entries[index].owner.c_str());
     }
     if (b.report)
         b.report(failure->text);
     return 0;
 }
 
+int __cdecl action(void* session, int event, unsigned index, const void* input, unsigned length,
+                   void* output, unsigned capacity, Error* failure)
+{
+    return invoke(session, event, index, false, input, length, output, capacity, failure);
+}
+
 int __cdecl combine(void* session, int event, const void* input, unsigned length,
                     void* output, unsigned capacity, Error* failure)
 {
-    if (!handles(session,event))
-        return 0;
-    const auto size = book(session)->services[event].size();
-    for (unsigned i = 0; i < size; ++i)
-        if (!action(session,event,i,input,length,output,capacity,failure))
-            return 0;
-    return 1;
+    return invoke(session, event, 0, true, input, length, output, capacity, failure);
 }
 }
 
 const NativeGame* interface()
 {
-    static const NativeGame game{handles,service,combine,action,attach,selected};
+    static const NativeGame game{handles,service,combine,action,attach,selected,providerName};
     return &game;
 }
 

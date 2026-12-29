@@ -880,9 +880,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
         if ((field == RuleDawn || field == RuleDusk) &&
             (!Rules::active() || value < 1 || value > 32767 || (id & 0xffffff) >= kNumPlayers))
             return false;
-        if (field == ArtifactWeek && (!Rules::active() || value < 2 || value > 32767 ||
-            (id & 0xffffff) >= 2*kNumPlayers))
-            return false;
         if (field == AsmodeusPower && (!Rules::active() || value < 1 || value > 82 || (id & 0xffffff)))
             return false;
         if ((field == RuleCredits || field == RulePractice) &&
@@ -922,6 +919,7 @@ bool loadState(TAbstractFile* in, bool allowModules)
     loadMachineStockpiles();
     s_slots.swap(names);
     startMemory();
+    loadRuleSettings();
     restoreSearchDistance();
     // As on a new map, the base roster precedes variations, charter
     // effects, dated creature bonuses and the current player's discount.
@@ -938,7 +936,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     if (!TurnOrder(TurnPhaseRestore, -1, false).finish())
         return false;
     charterPrices(giCurPlayer);
-    loadClassOptions();
     loadSpecies();
     loadWeek();
     loadHeroes();

@@ -42,6 +42,9 @@ void holdSpoils(int player, int artifact);
 int claimSpoils(hero& visitor);
 bool veil();
 int disguiseUnit();
+int disguiseLevel(bool human, bool network);
+int veilTown();
+int veilBuilding();
 void disguiseHeroes();
 int veilMorale();
 bool covered(const hero* who);
@@ -73,6 +76,7 @@ bool dwellingHint(NewmapCell* cell, const type_point& point, hero* selected, int
 struct HarvestView;
 struct HarvestChange;
 bool capturesSites();
+int siteVision();
 void snapshotHarvest(HarvestView& site, const NewmapCell& cell, int visitor);
 bool harvestEdits(const HarvestChange& order);
 bool checkHarvest(const HarvestView& site, const HarvestChange& order, const NewmapCell& cell,

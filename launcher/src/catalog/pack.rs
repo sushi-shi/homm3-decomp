@@ -132,7 +132,7 @@ pub(super) fn parse(mut input: &[u8]) -> Result<Catalog, String> {
         ) else {
             return Err("Invalid module header in era.pack.".into());
         };
-        if names.len() == MAX_FILES || !super::module_name(id) || !names.insert(id) {
+        if names.len() == MAX_FILES || !super::module_name(id) || !names.insert((kind, id)) {
             return Err("Too many modules, invalid ID or duplicate module in era.pack.".into());
         }
         let size = size

@@ -473,6 +473,39 @@ bool nextListener(Listener& who)
     return activeListener(who) && readListener(who.event, who.index + 1, who);
 }
 
+const char* providerId(const char* role)
+{
+    return running() ? s_ruleGame.game->provider(s_ruleGame.session, role) : NULL;
+}
+
+bool nextProvider(const char* role)
+{
+    return s_ruleMenu.session && s_ruleMenu.game->provider(s_ruleMenu.session, role) != NULL;
+}
+
+bool hasProvider(const char* role)
+{
+    return providerId(role) != NULL;
+}
+
+bool provides(const Listener& who, const char* role)
+{
+    const char* owner = providerId(role);
+    return owner && activeListener(who) && !strcmp(owner, who.module);
+}
+
+bool provider(Event event, const char* role, Listener& who)
+{
+    const char* owner = providerId(role);
+    if (!owner || !firstListener(event, who))
+        return false;
+    do {
+        if (!strcmp(owner, who.module))
+            return true;
+    } while (nextListener(who));
+    return false;
+}
+
 bool subscribed(Event event, const char* module)
 {
     if (!s_ruleGame.session || !module)
@@ -741,10 +774,21 @@ bool reMagic() { return g_rules.remagic != 0; }
 bool transfers() { return g_rules.transfers || Rules::available(Rules::Market) || Rules::available(Rules::Project); }
 bool veil() { return g_rules.veil != 0; }
 bool capturesSites() { return g_rules.captureSites != 0; }
+int siteVision() { return g_rules.siteVision; }
+int veilTown() { return g_rules.veilTown; }
+int veilBuilding() { return g_rules.veilBuilding; }
 int disguiseUnit() { return veil() ? g_rules.disguises : -1; }
+int disguiseLevel(bool human, bool network)
+{
+    const DisguiseLevels& levels = g_rules.disguiseLevels;
+    if (network)
+        return human ? levels.networkHuman : levels.networkComputer;
+    return human ? levels.human : levels.computer;
+}
 int veilMorale() { return g_rules.veilMorale; }
 int maxHeroes() { return g_rules.maxHeroes; }
 int maxSkills() { return g_rules.maxSkills; }
+int skillPages() { return max(1, int(g_rules.skillPages)); }
 int shownSkills() { return g_rules.tenSkills ? 10 : kNumSecSkillsPerHero; }
 bool tavernPreview() { return g_rules.tavernPreview != 0; }
 bool artifactInfo() { return g_rules.artifactInfo != 0; }

@@ -1,5 +1,6 @@
 {
   "advanced_classes": {
+    "exclusive": "careers",
     "description": "Choose a career through your skills and equipment. Unlock Master and Grandmaster lessons, train spells and officers, improve war machines and collect sets. Enable Commanders for officer careers.",
     "media": "wog",
     "messages": {
@@ -425,6 +426,7 @@
       "Greeting": "class_controls.introduction",
       "ScreenCommand": {"rule": "class_controls.shortcuts", "priority": 100},
       "BonusTable": "class_bonuses.bonusTable",
+      "Preferences": "class_windows.preferences",
       "Window": "class_windows.classWindow",
       "AdventureEnter": {"rule": "class_adventure.enter", "priority": 100},
       "AdventureEnd": {"rule": "class_adventure.visited", "priority": 1000},

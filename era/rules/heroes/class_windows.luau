@@ -2,15 +2,16 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
+local C = require("../api/catalog")
 local A = require("./class_traits")
 local P = require("./class_panels")
 local Bonuses = require("./class_bonuses")
 
 type Option = {bit: number, name: () -> string, hint: () -> string}
 
-local function options(e: E.Window, r: E.WindowResult)
+local function choices(): {Option}
     local text = T.advanced_classes.guide
-    local choices: {Option} = {
+    return {
         {bit = A.SpellTrainer, name = text.spellTrainer, hint = text.spellTrainerHint},
         {bit = 0, name = text.tenSkills, hint = text.tenSkillsHint},
         {bit = A.EasierClasses, name = text.easierClasses, hint = text.easierClassesHint},
@@ -24,6 +25,33 @@ local function options(e: E.Window, r: E.WindowResult)
         {bit = A.WeakOfficers, name = text.weakerCommanders, hint = text.weakerCommandersHint},
         {bit = A.ClassicDiplomacy, name = text.classicDiplomacy, hint = text.classicDiplomacyHint},
     }
+end
+
+local function preferences(e: E.Preferences, r: E.PreferencesResult)
+    if e.applied then
+        if bit32.btest(bit32.bxor(e.original, e.value), A.SpellTrainer) then
+            local item = C.item
+            for _, id in ipairs({item.collarOfConjuring, item.ringOfConjuring, item.capeOfConjuring, item.ringOfTheMagi}) do
+                r.describe[id] = true
+            end
+        end
+        return
+    end
+    r.title = T.advanced_classes.guide.title()
+    local mask, row = 0, 0
+    for _, option in ipairs(choices()) do
+        if option.bit ~= 0 and not bit32.btest(mask, option.bit) then
+            r.flags[row].bit = option.bit
+            r.flags[row].label = option.name()
+            mask = bit32.bor(mask, option.bit)
+            row += 1
+        end
+    end
+end
+
+local function options(e: E.Window, r: E.WindowResult)
+    local text = T.advanced_classes.guide
+    local choices = choices()
     if e.action == "open" then
         for i, choice in ipairs(choices) do
             P.change(r, i, "picture", 0, "Opt_" .. tostring(i) .. ".pcx")
@@ -195,4 +223,4 @@ local function classWindow(e: E.Window, r: E.WindowResult)
     if e.action == "release" and e.item == 30722 then r.close = "accept" end
 end
 
-return table.freeze({classWindow = classWindow})
+return table.freeze({classWindow = classWindow, preferences = preferences})

@@ -1,5 +1,6 @@
 {
   "adventure_cave": {
+    "exclusive": "contracts",
     "media": "wog",
     "events": {
       "Landmark": "cave_passages.name",

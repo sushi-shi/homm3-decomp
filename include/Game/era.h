@@ -86,6 +86,9 @@ void describeArtifact(int id);
 const char* plainSkillName(int id);
 // The setting of a module, -1 if it does not run. A change lasts until the next
 // map or saved game.
+// Borrowed until the corresponding game or menu closes.
+const char* providerId(const char* role);
+bool nextProvider(const char* role);
 int moduleSetting(const char* module);
 // The same, and between the scenarios the setting for the next one.
 int chosenModule(const char* module);
@@ -143,6 +146,7 @@ int packIncome(const hero* who, int id);
 bool allowTownless();
 int maxHeroes();
 int maxSkills();
+int skillPages();
 // How many secondary skills the window of a hero shows, eight or ten.
 int shownSkills();
 bool tavernPreview();

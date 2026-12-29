@@ -13,3 +13,9 @@ __pycache__/
 # Visual Studio
 /src/.vs/
 *.vcxproj.user
+
+# Editor declarations derived from the event schema and feature definitions.
+/era/rules/api/catalog.luau
+/era/rules/api/events.luau
+/era/rules/api/text.luau
+/era/examples/*/api/

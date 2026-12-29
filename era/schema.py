@@ -1848,6 +1848,12 @@ event("RuleBanner",dict(town=Range(0,8),difficulty=Range(0,4),week=Range(1,4),
       defenders=Array(creatureId,14)),dict(unit=creatureId,grow=bool))
 
 
+# A private flag set belongs to one selectable feature. The game presents
+# the choices, remembers them in the profile and restores them on load.
+optionFlag = record("OptionFlag", bit=Range(0,1<<29), label=Text(128))
+event("Preferences", dict(original=stock, value=stock, applied=bool),
+      dict(title=Text(128), flags=Array(optionFlag,12), describe=Array(bool,171)), actions=True)
+
 # The options that WoG's program reads by itself.
 event("EngineOptions",dict(commanders=bool),
       dict(normalDwellings=bool,towers=bool,leaveTroops=bool,leaveArtifacts=bool,rejoin=bool,

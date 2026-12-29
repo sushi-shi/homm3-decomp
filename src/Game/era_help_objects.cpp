@@ -796,7 +796,7 @@ bool creatureWindow(const HelpObject& creature)
 
 bool previewClassHelp()
 {
-    return !running() && nextSetting("advanced_classes", 0) >= 0;
+    return !running() && nextProvider("careers");
 }
 
 // ModContentPage::RebuildObjects (0x1003b950) skips missing or
