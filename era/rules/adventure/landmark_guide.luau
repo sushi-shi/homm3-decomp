@@ -12,7 +12,6 @@ type Caption = {read name: () -> string, read hint: () -> string}
 local captions: {read [number]: Caption} = {
     [id.dwelling] = T.mysterious_dwelling,
     [id.merchant] = T.junk_merchant,
-    [id.tower] = T.arcane_tower,
     [id.air] = {name = mushrooms.airName, hint = mushrooms.airHint},
     [id.water] = {name = mushrooms.waterName, hint = mushrooms.waterHint},
     [id.altar] = T.transformation_altar,
@@ -33,24 +32,13 @@ local function describe(e: E.Landmark, r: E.LandmarkResult)
     r.name = site.name()
     r.hint = site.hint()
     if e.id == id.market then r.attach = "marketOfTime" end
-    r.weekly = e.id == id.tower or e.id == id.altar
+    r.weekly = e.id == id.altar
     r.playerRecords = e.id == id.skull
     r.filterSpells = e.id == id.merchant or e.id == id.school
     r.lendsMastery = Site.schools[e.id] ~= nil
     r.portal = e.id == id.mirror
     if e.id == id.academy then r.lessons = "early"
     elseif e.id == id.school then r.lessons = "late" end
-end
-
-local function towerValue(view: E.LandmarkView): number
-    for gain = 0, 3 do
-        for loss = 0, 3 do
-            if view.base[gain] < 99 and view.base[loss] - view.base[gain] >= 2 then
-                return 500
-            end
-        end
-    end
-    return 0
 end
 
 -- Map popups and computer priorities must agree about which visits are spent.
@@ -67,12 +55,8 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
     if site == id.dwelling then
         if record < 0 then status = T.mysterious_dwelling.purchased()
         elseif coins > 0 then value = 1500 end
-    elseif site == id.altar or site == id.tower then
-        if view.state[0] == view.week then
-            status = if site == id.altar then T.transformation_altar.visited() else T.arcane_tower.visited()
-        else
-            value = if site == id.altar then 400 else towerValue(view)
-        end
+    elseif site == id.altar then
+        if view.state[0] == view.week then status = T.transformation_altar.visited() else value = 400 end
     elseif site == id.stones then
         if view.state[0] == view.day then status = T.summoning_stones.visited()
         else value = 1000 end

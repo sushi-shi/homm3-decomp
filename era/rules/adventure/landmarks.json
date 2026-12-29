@@ -35,7 +35,6 @@
       "closed": "The Arcane Tower reopens on Monday.",
       "trade": "{from} to {to} (up to {limit:int})",
       "unavailable": "No primary points are available to trade.",
-      "tradeChanged": "The exchange has changed.",
       "another": "Make another exchange or leave.",
       "chooseTrade": "Trade permanent points. Your first trade reserves this week.",
       "points": "{trade}\nHow many points?",
@@ -46,9 +45,9 @@
     },
     "media": "wog",
     "events": {
-      "Landmark": "landmark_guide.describe",
-      "AdventureQuery": "landmark_guide.inspect",
-      "Visit": "landmark_services.exchange"
+      "Looking": "arcane_tower.look",
+      "Weighing": "arcane_tower.weigh",
+      "Visiting": "arcane_tower.visit"
     },
     "attributes": ["limit"],
     "bindings": [

@@ -6,63 +6,6 @@ local T = require("../api/text")
 local Menu = require("./landmark_menu")
 local Site = require("./landmark_sites")
 
--- Twelve directed exchanges, six five-bit counters in each of two memo cells.
-local function counter(gain: number, loss: number): (number, number)
-    local pair = 3 * gain + loss - (if loss > gain then 1 else 0)
-    return pair // 6, 5 * (pair % 6)
-end
-
-local function exchange(e: E.Visit, r: E.VisitResult)
-    if not Site.claim(e, r) then return end
-    local text = T.arcane_tower
-    local pair, quantity, another = 1, 2, 3
-    if e.state[0] == e.week and e.memo[2] == 0 then return Menu.refuse(r, text.closed()) end
-    local allowance = G.measure("limit", 0, {low = 1, high = 31})
-    local rows: {Menu.Row} = {}
-    for gain = 0, 3 do
-        for loss = 0, 3 do
-            if gain == loss then continue end
-            local cell, offset = counter(gain, loss)
-            local spent = bit32.extract(e.memo[cell], offset, 5)
-            local limit = math.min(allowance - spent, e.base[loss] - Site.minimum(loss),
-                99 - e.base[gain], 99 - e.power[gain])
-            if limit <= 0 then continue end
-            local quote = text.trade({from = Site.primary[loss + 1], limit = limit, to = Site.primary[gain + 1]})
-            table.insert(rows, Menu.row(1 + gain * 4 + loss, limit, quote, e.base[loss] - e.base[gain] - 1))
-        end
-    end
-    if #rows == 0 then return Menu.refuse(r, text.unavailable()) end
-
-    local index = if e.phase == quantity then Menu.selected(e, rows)
-        else Menu.pick(e, r, pair, if e.memo[2] ~= 0 then text.another() else text.chooseTrade(), rows)
-    if e.phase == quantity and (not index or e.value <= 0 or e.value > rows[index].detail) then
-        return Menu.refuse(r, text.tradeChanged())
-    end
-    if not index then return end
-    local trade = rows[index]
-    if e.human and e.phase ~= quantity then
-        r.maximum = trade.detail
-        r.prompt = text.points({trade = trade.text})
-        r.action = "amount"
-        r.phase = quantity
-        return
-    end
-    local gain = (trade.id - 1) // 4
-    local loss = (trade.id - 1) % 4
-    local amount = if e.human then e.value else math.min(trade.detail, (e.base[loss] - e.base[gain]) // 2)
-    r.power[gain] = amount
-    r.power[loss] = -amount
-    r.state[0] = e.week
-    r.closed = true
-    r.refresh = "dialog"
-    if e.human then
-        local cell, offset = counter(gain, loss)
-        r.memo[cell] += bit32.lshift(amount, offset)
-        r.memo[2] = 1
-        Menu.again(r, another)
-    end
-end
-
 local function mushroom(e: E.Visit, r: E.VisitResult)
     if not Site.claim(e, r) then return end
     local text = T.magic_mushrooms
@@ -145,7 +88,6 @@ local function portal(e: E.Visit, r: E.VisitResult)
 end
 
 return table.freeze({
-    exchange = exchange,
     mushroom = mushroom,
     forget = forget,
     marketSites = marketSites,

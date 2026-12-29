@@ -450,7 +450,7 @@ query("Hero", "base", [("stat", INT)], INT, "A primary skill without worn artifa
 query("Hero", "primaryRoom", [("stat", INT)], INT, "How much a primary skill can still rise.")
 command("Hero", "setPrimary", [("stat", INT), ("value", INT)], "Set a primary skill without the help of artifacts, 0 to 127.")
 command("Hero", "improve", [("stat", INT), ("amount", INT)],
-        "Raise a primary skill for good. Refused beyond the limit of the game.")
+        "Raise a primary skill for good, or lower it with a negative amount. Refused beyond the limits of the game.")
 query("Hero", "skill", [("id", INT)], INT, "Learned rank of a secondary skill, 0 for none to 3 expert.")
 query("Hero", "rank", [("id", INT)], INT,
       "Effective rank of a secondary skill. Rules can raise an expert to 4 and 5.")

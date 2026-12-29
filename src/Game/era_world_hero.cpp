@@ -133,10 +133,10 @@ int heroSetPrimary(hero& self, Call& c)
 
 int heroImprove(hero& self, Call& c)
 {
-    if (unsigned(c.args[0]) >= kNumPrimarySkills || c.args[1] < 0)
-        return fault(c, "improve a primary skill by a positive amount");
-    if (c.args[1] > statRoom(self, c.args[0]))
-        return refuse(c, "the skill cannot rise that far");
+    if (unsigned(c.args[0]) >= kNumPrimarySkills)
+        return fault(c, "unknown primary skill");
+    if (c.args[1] > statRoom(self, c.args[0]) || c.args[1] < -self.GetStoredPrimarySkill(c.args[0]))
+        return refuse(c, "the skill cannot go that far");
     self.AdjustPrimarySkill(c.args[0], c.args[1]);
     return Done;
 }

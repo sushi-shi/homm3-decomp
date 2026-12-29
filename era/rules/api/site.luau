@@ -26,6 +26,11 @@ local subtypes = table.freeze({
     workshop = 52, cave = 57, school = 62, sacrifice = 65, mirror = 66,
 })
 
+-- Weeks since the start, from 1.
+local function week(): number
+    return (W.game.day - 1) // 7 + 1
+end
+
 -- `feature` names the saved field for the day a computer's hero left
 -- without a deal.
 local function define(feature: string, buildings: {Building})
@@ -80,4 +85,4 @@ local function refuse(text: string): boolean
     return false
 end
 
-return table.freeze({define = define, refuse = refuse, subtypes = subtypes})
+return table.freeze({define = define, refuse = refuse, subtypes = subtypes, week = week})
