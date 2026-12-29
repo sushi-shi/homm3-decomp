@@ -6,11 +6,6 @@ class combatManager;
 struct type_point;
 
 namespace Era {
-struct GuardView;
-struct GuardChange;
-void snapshotGuards(GuardView& view, const NewmapCell& c, const type_point& p);
-bool guardEdits(const GuardChange& r);
-bool applyGuards(const GuardView& view, const GuardChange& r, NewmapCell& c, const type_point& p);
 // Script 21 switches on stack experience before either army takes its place.
 bool guardEncounter(const combatManager& battle,const NewmapCell& cell);
 void startBattleRanks(const combatManager& battle,const type_point& point);

@@ -36,36 +36,6 @@
 
 namespace Era {
 
-// The Death Chamber is guarded or recovers. Its rule keeps the count.
-void snapshotGuards(GuardView& view, const NewmapCell& c, const type_point& p)
-{
-    if (c.type != PYRAMID || c.objectIndex != 15)
-        return;
-    view.kind = GuardKindChamber;
-    view.empty = !c.pyramid_is_guarded();
-    view.timer = read(LandmarkState, tile(p)*8+2);
-}
-
-bool guardEdits(const GuardChange& r)
-{
-    return r.action != GuardActionNone || r.timer;
-}
-
-bool applyGuards(const GuardView& view, const GuardChange& r, NewmapCell& c, const type_point& p)
-{
-    GuardView now = {0};
-    snapshotGuards(now, c, p);
-    if (now.kind != GuardKindChamber || now.kind != view.kind || now.empty != view.empty || now.timer != view.timer ||
-        r.action == GuardActionNone || (r.action == GuardActionRefill && !view.empty))
-        return false;
-    if (r.action == GuardActionRefill) {
-        c.item_id.visited_bits = 0;
-        c.set_pyramid(true, c.get_pyramid_spell());
-    }
-    store(LandmarkState, tile(p)*8+2, r.timer);
-    return true;
-}
-
 enum { stageSetup, stagePlaced, stageRound, stageJoined };
 
 // What the running battle has told of each side, for the later stages and for

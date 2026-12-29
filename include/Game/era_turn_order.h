@@ -4,9 +4,7 @@
 #include "era_occasion.h"
 #include "module_memory.h"
 
-class NewmapCell;
 class hero;
-struct type_point;
 
 namespace Era {
 
@@ -40,11 +38,9 @@ class TurnOrder {
     void visit(int heroId, const TurnCandidates* candidates = NULL, int walk = WalkNone);
     void complete(const Turn& e, const TurnResult& r, const MemoryActor& actor, const TurnCandidates* candidates);
     void heroes(int walk, bool refresh);
-    void objects(const Turn& e, const TurnResult& r);
     bool handlerFor(Event event, Listener& handler) const;
     void actors(const Turn& e, const TurnActors& plan);
     void tavern(const Turn& e, const TurnResult& r);
-    bool visitObject(const Turn& e, NewmapCell& c, const type_point& p, int row);
 public:
     TurnOrder(TurnPhaseNames phase, int player, bool first, Occasion* rules = NULL, int base = 0);
     bool before(int priority) { return advance(priority, false); }

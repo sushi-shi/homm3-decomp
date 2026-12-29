@@ -10,7 +10,6 @@
 #include "creaturetype.h"
 #include "mapcell.h"
 #include "era_cells.h"
-#include "era_neutral.h"
 #include "artifact.h"
 #include "era_creatures.h"
 #include "era_sites.h"
@@ -76,7 +75,6 @@ void calendar(Turn& e, int phase, int player, bool first)
     }
     e.firstHuman = player >= 0 && player == firstHuman;
     challenge(e.options);
-    e.site.owner = -1;
     e.wallet.player = -1;
     e.hero.id = e.hero.faction = e.hero.basic = e.hero.upgraded = -1;
     memset(&e.hero.inventory, -1, sizeof(e.hero.inventory));
@@ -120,51 +118,6 @@ bool canGrant(const Turn& e, const TurnHeroChange& grant)
            (h.currMobility == e.hero.movement && h.currMobility <= INT_MAX - grant.movement);
 }
 
-bool hasSelectors(const TurnObjects& request)
-{
-    if (request.count)
-        return true;
-    for (int i = 0; i < 16; ++i) {
-        const TurnSelection& row = request.rows[i];
-        if (row.kind || row.subtype || row.exposedOnly || row.together)
-            return true;
-    }
-    return false;
-}
-
-bool validSelectors(const TurnObjects& request)
-{
-    if (request.count < 1 || request.count > 16 || request.rows[0].together)
-        return false;
-    int first = 0;
-    for (int i = 0; i < 16; ++i) {
-        const TurnSelection& row = request.rows[i];
-        if (i >= request.count) {
-            if (row.kind || row.subtype || row.exposedOnly || row.together)
-                return false;
-            continue;
-        }
-        if (row.kind <= NOTHING || row.kind >= ADVENTURE_OBJECT_TRAIT_COUNT)
-            return false;
-        if (!row.together)
-            first = i;
-        // A cell cannot belong to two selectors in the same pass.
-        for (int j = first; j < i; ++j) {
-            const TurnSelection& prior = request.rows[j];
-            if (prior.kind == row.kind &&
-                (prior.subtype < 0 || row.subtype < 0 || row.subtype == prior.subtype))
-                return false;
-        }
-    }
-    return true;
-}
-
-struct SiteMatch {
-    type_point point;
-    int row, subtype;
-    unsigned object;
-};
-
 bool actorRequested(const TurnActors& plan)
 {
     if (plan.scope || plan.count)
@@ -177,7 +130,7 @@ bool actorRequested(const TurnActors& plan)
 
 bool walkRequested(const TurnResult& r)
 {
-    return r.walk != WalkNone || hasSelectors(r.objects) || actorRequested(r.actors);
+    return r.walk != WalkNone || actorRequested(r.actors);
 }
 
 bool joinRequested(const TurnJoin& join)
@@ -673,106 +626,6 @@ void TurnOrder::heroes(int walk, bool refresh)
         visit(-1, rank ? &candidates : NULL, walk);
 }
 
-// Each pass snapshots its locations before the first delivery. Later
-// passes see the preceding edits. A moved or removed object is skipped.
-void TurnOrder::objects(const Turn& e, const TurnResult& r)
-{
-    const TurnObjects& request = r.objects;
-    if ((e.phase != TurnPhaseDay && e.phase != TurnPhaseBegin && e.phase != TurnPhaseReady) ||
-        !validSelectors(request)) {
-        rejectRequest(m_listener, "invalid object selection or turn phase");
-        return;
-    }
-    NewfullMap& map = gpGame->worldMap;
-    const int size = map.GetMapSize();
-    if (!NewfullMap::canPlaySize(size) || !map.cell(0, 0, 0))
-        return;
-    std::vector<SiteMatch> points;
-    for (int first = 0; first < request.count; ) {
-        int stop = first + 1;
-        while (stop < request.count && request.rows[stop].together)
-            ++stop;
-        points.clear();
-        for (int z = 0; z < map.GetNumLevels(); ++z)
-            for (int y = 0; y < size; ++y)
-                for (int x = 0; x < size; ++x) {
-                    const NewmapCell& c = *map.cell(x, y, z);
-                    for (int i = first; i < stop; ++i) {
-                        const TurnSelection& s = request.rows[i];
-                        if (matchesObject(c, s.kind, s.subtype, s.exposedOnly != 0)) {
-                            SiteMatch hit;
-                            hit.point = type_point(x, y, z);
-                            hit.row = i;
-                            hit.subtype = c.objectIndex;
-                            hit.object = c.object_type_index;
-                            points.push_back(hit);
-                            break;
-                        }
-                    }
-                }
-        for (unsigned h = 0; h < points.size(); ++h) {
-            if (!current())
-                return;
-            const SiteMatch& site = points[h];
-            const TurnSelection& selector = request.rows[site.row];
-            NewmapCell& cell = *map.cell(site.point);
-            if (unsigned(cell.object_type_index) != site.object ||
-                !matchesObject(cell, selector.kind, site.subtype, selector.exposedOnly != 0))
-                continue;
-            const int row = site.row;
-            if (selector.exposedOnly) {
-                if (!visitObject(e, cell, site.point, row))
-                    return;
-            } else {
-                Uncovered below(&cell);
-                if (!visitObject(e, cell, site.point, row))
-                    return;
-            }
-        }
-        first = stop;
-    }
-}
-
-bool TurnOrder::visitObject(const Turn& summary, NewmapCell& cell, const type_point& p, int row)
-{
-    Turn e = summary;
-    e.subject = TurnSubjectObject;
-    e.interactive = false;
-    e.step = e.reply = 0;
-    e.site.row = row;
-    e.site.x = p.x;
-    e.site.y = p.y;
-    e.site.z = p.z;
-    e.site.kind = cell.type;
-    e.site.subtype = cell.objectIndex;
-    if (cell.type == MINE && unsigned(cell.extraInfo) < gpGame->minePool.size())
-        e.site.owner = gpGame->minePool[cell.extraInfo].playerOwner;
-    if (cell.type == TOWN && unsigned(cell.extraInfo) < gpGame->townPool.size())
-        e.site.owner = gpGame->townPool[cell.extraInfo].playerOwner;
-    if (m_phase == TurnPhaseDay) {
-        memset(&e.guard, 0, sizeof(e.guard));
-        snapshotGuards(e.guard, cell, p);
-    }
-    TurnResult r = {0};
-    if (!emitOne(m_listener, e, r) || !current())
-        return false;
-    if (r.compare ||
-        r.refresh ||
-        r.step || r.prompt.kind != PromptNone || !validPrompt(r.prompt) || walkRequested(r) ||
-        rankingRequested(r.ranking) || changeRequested(r)) {
-        rejectRequest(m_listener, "an object response can change only its current site");
-        return false;
-    }
-    if (!guardEdits(r.guard))
-        return true;
-    if (m_phase != TurnPhaseDay || gpGame->get_current_turn() != e.day ||
-        !applyGuards(e.guard, r.guard, cell, p)) {
-        rejectRequest(m_listener, "invalid guards or timer for this object");
-        return false;
-    }
-    return true;
-}
-
 // Ordinary walks need equipment IDs only. Read the spellbook, artifact
 // tables and army traits only for a listener inspecting the full hero.
 void snapshotHero(TurnHero& dst, const hero& h, bool inspect)
@@ -875,10 +728,6 @@ void TurnOrder::visit(int heroId, const TurnCandidates* candidates, int walk)
             (r.walk != WalkNone && r.walk != WalkActors) || changeRequested(r) ||
             rankingRequested(r.ranking))) {
             rejectRequest(m_listener, "the starting phase accepts only an initial actor walk");
-            return;
-        }
-        if (guardEdits(r.guard)) {
-            rejectRequest(m_listener, "guard changes require an object walk");
             return;
         }
         if ((r.step || r.prompt.kind != PromptNone) && (r.refresh ||
@@ -1009,8 +858,6 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
         rejectRequest(m_listener, "a comparison requires its own subject");
     } else if (r.walk != WalkActors && actorRequested(r.actors)) {
         rejectRequest(m_listener, "actor passes require an actor walk");
-    } else if (r.walk != WalkObjects && hasSelectors(r.objects)) {
-        rejectRequest(m_listener, "object selectors require an object walk");
     } else if (rankingRequested(r.ranking)) {
         const bool clear = e.subject == TurnSubjectSummary && !r.ranking.count &&
                            m_phase == TurnPhaseBegin && m_player >= 0 && !gpGame->IsHuman(m_player);
@@ -1031,8 +878,6 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
         tavern(e, r);
     } else if (r.walk == WalkActors) {
         actors(e, r.actors);
-    } else if (r.walk == WalkObjects) {
-        objects(e, r);
     } else if (m_player < 0) {
         rejectRequest(m_listener, "a walk requires a player");
     } else {

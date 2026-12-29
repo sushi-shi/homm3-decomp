@@ -259,15 +259,8 @@ ally = record("Ally", alive=bool, human=bool, team=integer, localHuman=bool)
 challenge = record("Challenge", day=stock)
 # Starting belongs to the player before the opening AI turn.
 turnPhase = Choice("day begin ready end starting")
-turnSubject = Choice("summary hero ranking object afterHeroes")
-turnWalk = Choice("none heroes roster ranking objects heroesThenSummary inventories actors tavern")
-# Each selection normally starts a fresh search in map order. Rows marked
-# together share the previous search. A subtype of -1 includes every subtype.
-turnSelection = record("TurnSelection", kind=Range(0,231), subtype=Range(-1,65535),
-                       exposedOnly=bool, together=bool)
-turnObjects = record("TurnObjects", count=Range(0,16), rows=Array(turnSelection,16))
-turnSite = record("TurnSite", row=Range(0,15), kind=integer, subtype=integer,
-                  x=integer, y=integer, z=integer, owner=Range(-1,7))
+turnSubject = Choice("summary hero ranking afterHeroes")
+turnWalk = Choice("none heroes roster ranking heroesThenSummary inventories actors tavern")
 # Owners and stock belong to the same entrance. A cached award replaces
 # the visible resource, so a hero can never receive both of them.
 harvestView = record("HarvestView", active=bool, owner=Range(-1,7), defeated=bool, allied=bool,
@@ -304,11 +297,6 @@ turnCandidates = record("TurnCandidates", count=Range(0,20), heroes=Array(turnCa
 turnRank = record("TurnRank", slot=Range(0,19), value=integer)
 turnRanking = record("TurnRanking", write=bool, count=Range(0,20), heroes=Array(turnRank,20))
 gift = record("Gift", unit=creatureId, count=stock)
-# The Death Chamber keeps one counter for the rule that owns it.
-guardKind = Choice("none chamber")
-guardAction = Choice("none timer refill")
-guardView = record("GuardView", kind=guardKind, timer=amount, empty=bool)
-guardChange = record("GuardChange", action=guardAction, timer=amount)
 # Zero starts a subject. A positive step asks for another snapshot for
 # this listener after its prompt or its successfully committed action.
 # A notice or a successful action replies 1. Questions reply 1 or 0.
@@ -333,15 +321,14 @@ event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=
                    day=integer, weekday=integer, week=integer, month=integer,
                    first=bool, firstHuman=bool, player=Range(-1, 7), players=Array(ally, 8),
                    wallet=wallet, hero=turnHero, army=Array(troopSlot, 7), memory=memoryCells,
-                   generated=bool, candidates=turnCandidates, options=challenge, site=turnSite,
+                   generated=bool, candidates=turnCandidates, options=challenge,
                    magicWeek=Range(0,46), difficulty=Range(0,4), mithril=bool, relics=Array(bool,3),
-                   guard=guardView,
                    solo=bool, afterActors=bool, mapOpen=bool,
                    contracts=turnContracts),
       dict(step=turnStep, prompt=prompt, walk=turnWalk, payment=resourceDelta, army=Array(troopChange, 7),
-           memory=memoryEdits, hero=turnHeroChange, ranking=turnRanking, objects=turnObjects,
+           memory=memoryEdits, hero=turnHeroChange, ranking=turnRanking,
            join=turnJoin, use=itemUse, equip=turnEquip, forecast=turnForecast,
-           refresh=bool, guard=guardChange,
+           refresh=bool,
            compare=Range(0,196),
            actors=turnActors, scatter=bool, search=searchPath, resolve=contractAction), actions=True)
 
@@ -2528,7 +2515,6 @@ def generate():
                            ("ItemGain", itemGain), ("Prize", turnPrizeKind),
                            ("SkillContext", skillContext),
                            ("TownNumber", townNumber), ("TurnPhase", turnPhase), ("TurnSubject", turnSubject), ("Walk", turnWalk),
-                           ("GuardKind", guardKind), ("GuardAction", guardAction),
                            ("HarvestOwner", harvestClaim), ("Contract", contractAction),
                            ("TurnScope", turnScope),
                            ("ActorSubject", actorSubject), ("ActorAction", actorAction), ("TavernStage", tavernStage),

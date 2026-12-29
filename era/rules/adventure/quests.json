@@ -157,13 +157,16 @@
   "death_chamber": {
     "media": "wog",
     "events": {
-      "Landmark": "undead_court.name",
-      "SiteStart": "undead_court.found",
-      "Turn": "undead_court.day",
-      "AdventureQuery": "undead_court.query",
-      "Visit": "undead_court.visit",
-      "BattleDeploy": {"rule": "undead_court.deploy", "priority": 295},
-      "BattleAction": {"rule": "undead_court.battle", "priority": 899}
+      "MapPrepared": {"rule": "undead_court.begin", "priority": 9000},
+      "DayStarted": "undead_court.dawn",
+      "Looking": "undead_court.look",
+      "Weighing": "undead_court.weigh",
+      "Visiting": "undead_court.visit",
+      "FieldChosen": {"rule": "undead_court.descend", "priority": -1000},
+      "FieldLaid": {"rule": "undead_court.furnish", "priority": -1000},
+      "BattleSetup": {"rule": "undead_court.assemble", "priority": 295},
+      "RoundStarted": {"rule": "undead_court.reinforce", "priority": 899},
+      "Ordered": {"rule": "undead_court.curse", "priority": 899}
     },
     "attributes": ["reward", "duration", "health", "power", "growth"],
     "description": "Challenge the Undead King and his growing court of liches and ghosts. Claim treasure on victory. The chamber refills after the court recovers.",
@@ -174,8 +177,7 @@
       "gathered": "The court has gathered.",
       "emptyChamber": "This chamber is empty. The Undead King returns in {days:int} days.",
       "challenge": "Challenge the Undead King and his court?\n\nStrength   {strength:int}\nDefeat the king to stop his curses and reinforcements.",
-      "victory": "The Undead King's treasury is yours. The spirits of his fallen guard offer to join you.",
-      "king": "Undead King"
+      "victory": "The Undead King's treasury is yours. The spirits of his fallen guard offer to join you."
     },
     "bindings": [
       {"rule":"quests_rates.treasury","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
