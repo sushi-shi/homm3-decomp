@@ -13,9 +13,11 @@
     "shared": ["monster_weeks", "wandering_weeks"],
     "exclusive": "calendar",
     "events": {
-      "CalendarPlan": "week_forecasts.schedule",
-      "Calendar": "week_forecasts.describe",
-      "ScreenCommand": {"rule": "week_forecasts.endTurn", "priority": 600}
+      "MapPrepared": {"rule": "week_forecasts.prepare", "priority": 9000},
+      "WeekDrawn": "week_forecasts.begin",
+      "WeekAnnounced": "week_forecasts.announce",
+      "MineYield": "week_forecasts.yield",
+      "Clicked": {"rule": "week_forecasts.endTurn", "when": {"screen": "adventure", "item": "endTurn", "right": true}}
     },
     "attributes": ["power", "growth", "limit", "reward"],
     "bindings": [

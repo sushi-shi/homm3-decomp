@@ -102,14 +102,23 @@ int creatureTrainingCost(TCreatureTypeTraits&, Call& c)
 int creatureAttack(TCreatureTypeTraits& self, Call& c) { return number(c, self.attackSkill); }
 int creatureDefense(TCreatureTypeTraits& self, Call& c) { return number(c, self.defenseSkill); }
 int creatureLiving(TCreatureTypeTraits& self, Call& c) { return number(c, (self.attributes & creatureAlive) != 0); }
+int creatureMinDamage(TCreatureTypeTraits& self, Call& c) { return number(c, self.damageLowBound); }
+int creatureMaxDamage(TCreatureTypeTraits& self, Call& c) { return number(c, self.damageHighBound); }
+int creatureHealth(TCreatureTypeTraits& self, Call& c) { return number(c, self.hitPoints); }
+int creatureSpeed(TCreatureTypeTraits& self, Call& c) { return number(c, self.speed); }
+int creatureOrdinary(TCreatureTypeTraits&, Call& c) { return number(c, ordinaryUnit(c.id)); }
+
+int creatureBoost(TCreatureTypeTraits&, Call& c)
+{
+    if (unsigned(c.args[0]) > 6 || c.args[1] < 0)
+        return fault(c, "a boost adds to one of the stats 0 to 6");
+    return boostCreature(c.id, c.args[0], c.args[1]) ? Done : refuse(c, "the value would pass the limit");
+}
+
 int creatureRanged(TCreatureTypeTraits& self, Call& c) { return number(c, (self.attributes & creatureShootingArmy) != 0); }
 int creatureFightValue(TCreatureTypeTraits& self, Call& c) { return number(c, self.baseFightValue); }
 int creatureBandLow(TCreatureTypeTraits& self, Call& c) { return number(c, self.wanderingLow); }
 int creatureBandHigh(TCreatureTypeTraits& self, Call& c) { return number(c, self.wanderingHigh); }
-int creatureHealth(TCreatureTypeTraits& self, Call& c) { return number(c, self.hitPoints); }
-int creatureSpeed(TCreatureTypeTraits& self, Call& c) { return number(c, self.speed); }
-int creatureMinDamage(TCreatureTypeTraits& self, Call& c) { return number(c, self.damageLowBound); }
-int creatureMaxDamage(TCreatureTypeTraits& self, Call& c) { return number(c, self.damageHighBound); }
 int creatureShots(TCreatureTypeTraits& self, Call& c) { return number(c, self.numShots); }
 int creatureCasts(TCreatureTypeTraits& self, Call& c) { return number(c, self.m_numSpells); }
 int creatureWorth(TCreatureTypeTraits& self, Call& c) { return number(c, self.AI_value); }
@@ -136,7 +145,14 @@ int creatureUsualCost(TCreatureTypeTraits& self, Call& c) { return priceOf(self,
 int creatureGrowth(TCreatureTypeTraits& self, Call& c) { return number(c, self.growthRate); }
 int creatureGrowthSet(TCreatureTypeTraits& self, Call& c)
 {
-    return change(c, creatureGrowthColumn, self.growthRate, 0, 1000);
+    // Save the lasting part. What the week adds lies on top of it.
+    const int week = weekGrowth(c.id);
+    if (c.args[0] < 0 || c.args[0] > 1000)
+        return fault(c, "the value is out of range");
+    if (!Store::set(creatureGrowthColumn, Store::ScopeRow, c.id, max(0, c.args[0] - week) + 1))
+        return refuse(c, "the saved game is full");
+    self.growthRate = c.args[0];
+    return Done;
 }
 
 // -------------------------------------------------------------- Artifact

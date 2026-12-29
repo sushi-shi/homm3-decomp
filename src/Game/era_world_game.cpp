@@ -3,6 +3,7 @@
 #include "cmbtmgr.h"
 #include "adventureobjecttype.h"
 #include "creaturetype.h"
+#include "era_calendar.h"
 #include "era_cells.h"
 #include "era_sites.h"
 #include "era_changes.h"
@@ -146,6 +147,8 @@ int gameSetTeams(Call& c)
     setTeams(teams);
     return Done;
 }
+
+int gameRoamers(Call& c) { return number(c, roamers()); }
 
 int gameResourceName(Call& c)
 {

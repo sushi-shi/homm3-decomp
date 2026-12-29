@@ -3,6 +3,7 @@
 #include "adventureobjecttype.h"
 #include "advmgr.h"
 #include "text.h"
+#include "era_calendar.h"
 #include "era_cells.h"
 #include "era_changes.h"
 #include "era_creatures.h"
@@ -161,25 +162,66 @@ static bool slotted(const Call& c)
     return unsigned(c.args[0]) < GENERATOR_CREATURE_SLOTS;
 }
 
-int objectUnit(NewmapCell&, Call& c)
+static bool camp(const NewmapCell& cell)
+{
+    return cell.type == REFUGEE_CAMP && cell.is_trigger;
+}
+
+int objectPopulate(NewmapCell& self, Call& c)
+{
+    const int slot = c.args[0], unit = c.args[1], count = c.args[2];
+    if (!slotted(c) || count < 0)
+        return fault(c, "a dwelling has slots 0 to 3 and no negative stock");
+    if (!unitAvailable(unit) || count > SHRT_MAX)
+        return refuse(c, "this game lacks the creature, or more than 32767 would live here");
+    if (generator* site = dwellingAt(c)) {
+        site->type[slot] = TCreatureType(unit);
+        site->population[slot] = short(count);
+        return Done;
+    }
+    const Uncovered below(&self);
+    if (!camp(self) || slot)
+        return refuse(c, "nobody can live here");
+    self.objectIndex = unit;
+    self.extraInfo = count;
+    return Done;
+}
+
+int objectRoam(NewmapCell& self, Call& c)
+{
+    return letRoam(self) ? Done : refuse(c, "only a band can wander, and not too many of them");
+}
+
+int objectUnit(NewmapCell& self, Call& c)
 {
     const generator* site = dwellingAt(c);
     if (!slotted(c))
         return fault(c, "a dwelling has slots 0 to 3");
+    const Uncovered below(&self);
+    if (camp(self))
+        return number(c, c.args[0] ? -1 : self.objectIndex);
     return number(c, site && unitAvailable(site->type[c.args[0]]) ? site->type[c.args[0]] : -1);
 }
 
-int objectRecruits(NewmapCell&, Call& c)
+int objectRecruits(NewmapCell& self, Call& c)
 {
     const generator* site = dwellingAt(c);
+    const Uncovered below(&self);
+    if (camp(self))
+        return slotted(c) ? number(c, c.args[0] ? 0 : int(self.extraInfo)) : fault(c, "a dwelling has slots 0 to 3");
     return slotted(c) ? number(c, site ? site->population[c.args[0]] : 0) : fault(c, "a dwelling has slots 0 to 3");
 }
 
-int objectSetRecruits(NewmapCell&, Call& c)
+int objectSetRecruits(NewmapCell& self, Call& c)
 {
     generator* site = dwellingAt(c);
     if (!slotted(c) || c.args[1] < 0)
         return fault(c, "a dwelling has slots 0 to 3 and no negative stock");
+    const Uncovered below(&self);
+    if (camp(self) && !c.args[0] && c.args[1] <= SHRT_MAX) {
+        self.extraInfo = c.args[1];
+        return Done;
+    }
     if (!site || !unitAvailable(site->type[c.args[0]]) || c.args[1] > SHRT_MAX)
         return refuse(c, "nobody lives here, or more than 32767 would");
     site->population[c.args[0]] = short(c.args[1]);

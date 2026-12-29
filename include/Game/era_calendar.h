@@ -9,22 +9,28 @@ struct ExtraInfoUnion;
 struct type_point;
 
 namespace Era {
-void startCalendar();
+// Drops what the week added. The rules' saved amounts come back with loadWeek().
 void clearWeek();
 void loadWeek();
+// Adds to attack, defense, least and most damage, health, speed or growth
+// (0 to 6) of a creature until the week ends. False if there is no room.
+bool boostCreature(int unit, int stat, int amount);
 bool weekBonus(int unit);
 // Takes the week's bonus from the tables of creatures, and gives it back with false.
 void liftWeek(bool lift);
 // What the current week adds to the growth of a unit.
 int weekGrowth(int unit);
-bool weekly();
-// Returns only a creature bonus. A resource doubles production instead.
-int advanceWeek();
-int refugee(int fallback);
-int production(int resource, int amount);
-bool weekMessage(char* text);
-// The new week's message with its picture.
-bool showWeek(const char* text);
+// The old week ends and the rules choose the creature that breeds more in
+// the new one, -1 for none.
+int drawWeek(int creature);
+// Whether the rules keep a month without a creature or a plague.
+bool plainMonth();
+// Tells the person at the screen about the new week.
+void announceWeek(const char* text);
+// The bands among the first 48 that wander over the map.
+int roamers();
+// Lets a band wander. False if there is no place left for it.
+bool letRoam(const NewmapCell& band);
 // How high the text of a message may be before it scrolls.
 int messageHeight();
 // Makes room for more of a text in the messages until it goes.
@@ -35,8 +41,6 @@ public:
     explicit TallMessage(int height);
     ~TallMessage();
 };
-bool weekPopup();
-void revealWeek(int player);
 void inspectHero(hero* subject);
 // Expert Mysticism opens an enemy's hero screen for inspection.
 void viewHero(hero* subject);

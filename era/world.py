@@ -133,6 +133,7 @@ get("Game", "current", Ref("Player"), "The player whose turn it is.")
 get("Game", "campaign", BOOL, "The scenario belongs to a campaign.")
 get("Game", "size", INT, "The side of the map in squares.")
 get("Game", "layers", INT, "1, or 2 with an underground.")
+get("Game", "roamers", INT, "How many bands wander over the map. The game keeps track of 48.")
 query("Game", "resourceName", [("id", INT)], TEXT, "What the game calls a resource, 0 wood to 7 mithril.")
 query("Game", "canAlly", [("teams", List(INT))], BOOL,
       "Whether the map can be won with these teams, one for each color from red on, -1 to keep one: a person must "
@@ -512,7 +513,11 @@ command("Object", "claim", [("player", Ref("Player", optional=True))],
 command("Object", "collect", [("player", Ref("Player"))],
         "Give what waits in a windmill, water wheel, mystical garden or warehouse to a player and leave it empty. "
         "Refused if nothing waits.")
-# A dwelling on the map breeds up to four kinds of creatures.
+command("Object", "roam", [], "Let a band wander over the map from now on. Refused if there are too many.")
+# A dwelling on the map breeds up to four kinds of creatures, a refugee
+# camp has one.
+command("Object", "populate", [("slot", INT), ("creature", INT), ("count", INT)],
+        "Let another creature live in a slot of a dwelling or a camp.")
 query("Object", "unit", [("slot", INT)], INT, "The creature in a slot 0 to 3 of a dwelling, -1 for none.")
 query("Object", "recruits", [("slot", INT)], INT, "How many wait for hire in a slot 0 to 3 of a dwelling.")
 command("Object", "setRecruits", [("slot", INT), ("count", INT)], "Change how many wait. Refused above 32767.")
@@ -560,14 +565,17 @@ query("Creature", "trainingCost", [("into", INT), ("resource", INT)], INT,
 get("Creature", "attack", INT, "Attack skill.")
 get("Creature", "defense", INT, "Defense skill.")
 get("Creature", "living", BOOL, "Neither undead nor a construct or an elemental.")
+get("Creature", "minDamage", INT, "Least damage.")
+get("Creature", "maxDamage", INT, "Most damage.")
+get("Creature", "health", INT, "Hit points.")
+get("Creature", "speed", INT, "Hexes per turn.")
+get("Creature", "ordinary", BOOL, "Common troops, no figure of the extensions such as an emissary or a commander.")
+command("Creature", "boost", [("stat", INT), ("amount", INT)],
+        "Add to attack 0, defense 1, least damage 2, most damage 3, health 4, speed 5 or growth 6 until the week ends.")
 get("Creature", "ranged", BOOL, "Whether it shoots.")
 get("Creature", "fightValue", INT, "The game's estimate of its strength in battle.")
 get("Creature", "bandLow", INT, "The smallest band that wanders the map.")
 get("Creature", "bandHigh", INT, "The largest band that wanders the map.")
-get("Creature", "health", INT, "Health.")
-get("Creature", "speed", INT, "Hexes per turn.")
-get("Creature", "minDamage", INT, "Least damage.")
-get("Creature", "maxDamage", INT, "Most damage.")
 get("Creature", "shots", INT, "Shots in a battle.")
 get("Creature", "casts", INT, "Spells in a battle.")
 get("Creature", "worth", INT, "What the computer thinks of it in all.")

@@ -1041,7 +1041,6 @@ static void beginMap()
     startHeroes();
     changeNeutralTowns();
     restrictSources();
-    startCalendar();
     organizeSkills();
     replaceSailingLessons();
     setupObjects(SiteStageReplace);

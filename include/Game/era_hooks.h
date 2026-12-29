@@ -4,6 +4,7 @@
 #include <string>
 
 class hero;
+class mine;
 class town;
 class NewmapCell;
 struct message;
@@ -21,6 +22,18 @@ bool stepping(const hero& who, const type_point& ahead);
 // Everybody is in place and the first day has not begun. The rules may ask
 // questions here, although the map is not on the screen yet.
 void setupReady();
+// The lottery of the week chose this creature, -1 for none. The rules may
+// choose another and keep the month plain.
+int weekDrawn(int creature, bool& plainMonth);
+// How a person is told about the week: the text and a picture above it.
+struct WeekNews {
+    std::string text;
+    char art[16];
+    int frame;
+};
+WeekNews weekAnnounced(int player, const char* text);
+// What a mine brings in a day once the rules have had their say.
+int yieldOf(const mine& source, int resource, int base);
 // A new week, and with it a month if it is the first.
 void weekStarted();
 // A player is out of the game.

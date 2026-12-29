@@ -3744,7 +3744,7 @@ static void RandomizeArtifact(NewmapCell* cell)
 // and again each week.
 static void randomizeRefugeeCamp(NewmapCell* cell)
 {
-    TCreatureType creature = TCreatureType(Era::refugee(gpGame->GetRandomMonster(0, kNumCreatureLevels - 1)));
+    TCreatureType creature = TCreatureType(gpGame->GetRandomMonster(0, kNumCreatureLevels - 1));
     cell->objectIndex = creature;
     cell->extraInfo = akCreatureTypeTraits[creature].growthRate;
 }
@@ -6967,12 +6967,12 @@ void game::PerWeek()
             bonus_creature = TCreatureType(giWeekTypeExtra);
         }
     }
-    // Week of Monsters replaces what the lottery gave.
-    if (Era::weekly()) {
-        const i32 selected = Era::advanceWeek();
-        giWeekType = selected >= 0 ? weekTypeCreature : weekTypeNormal;
-        giWeekTypeExtra = selected >= 0 ? selected : 0;
-        bonus_creature = TCreatureType(selected);
+    // The rules may choose another creature than the lottery.
+    const i32 chosen = Era::drawWeek(bonus_creature);
+    if (chosen != bonus_creature) {
+        giWeekType = chosen >= 0 ? weekTypeCreature : weekTypeNormal;
+        giWeekTypeExtra = chosen >= 0 ? chosen : 0;
+        bonus_creature = TCreatureType(chosen);
     }
 
     for (i = 0; i < townPool.size(); ++i) {
@@ -7139,8 +7139,7 @@ void game::PerMonth()
     } else {
         giMonthType = g_monthEffectPlague;
     }
-    // Week of Monsters has no months.
-    if (Era::weekly()) {
+    if (Era::plainMonth()) {
         giMonthType = g_monthEffectNormal;
         giMonthTypeExtra = 0;
     }
@@ -8804,9 +8803,7 @@ void game::DoNewTurn()
             else
                 strcpy(cSample, "newweek.wav");
 
-            if (Era::weekMessage(gText)) {
-                // The calendar provides the new week's complete description.
-            } else if (week == 1 && giWeekType == weekTypeNormal) {
+            if (week == 1 && giWeekType == weekTypeNormal) {
                 if (giMonthType == g_monthEffectNormal) {
                     sprintf(gText, cNewTurn[2], gMonthNames[giMonthTypeExtra]);
                 } else if (giMonthType == g_monthEffectCreature) {
@@ -8852,8 +8849,7 @@ void game::DoNewTurn()
             gpMouseManager->SetPointer(
                 mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
             gpAdvManager->advWindow->set_background_animation(true);
-            if (!Era::showWeek(gText))
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
+            Era::announceWeek(gText);
             gpAdvManager->advWindow->set_background_animation(false);
         }
     } else {

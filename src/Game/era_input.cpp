@@ -637,7 +637,6 @@ bool openPanel(const ScreenCommand& e, const ScreenCommandResult& r, const Gestu
 {
     switch (r.panel) {
     case OpenDifficulty: return difficultyMenu();
-    case OpenWeek: return weekPopup();
     case OpenCommander: return commander(input.selected, e.device == InputRight);
     case OpenAchievements:
         if (!input.selected)
@@ -755,8 +754,6 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
     case RequestPreference: return true;
     case RequestPanel:
         switch (r.panel) {
-        case OpenWeek:
-            return e.screen == AdventureScreen && e.role == TargetEndTurn && e.down && e.device == InputRight;
         case OpenDifficulty: return e.screen == AdventureScreen;
         case OpenCommander:
         case OpenAchievements: return e.screen == HeroScreen;
@@ -874,12 +871,7 @@ bool deliver(ScreenCommand& e, const Gesture& input)
             continueCommand(who, e, r, input);
             return true;
         }
-        if (request(who, e, r, input))
-            return true;
-        // An unavailable monster forecast leaves the same gesture for
-        // Advanced Classes. No other action shares a committed gesture.
-        if (r.action != RequestPanel || r.panel != OpenWeek)
-            return false;
+        return request(who, e, r, input);
     }
     return e.device == InputRight && e.down && e.role == TargetButton &&
            addedHelp(Screen(e.screen), input.widgetId);

@@ -14,7 +14,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peo
              BannerOrdersSaved, BannerCount, Reborn, CarriedReborn, Outlaws, OutlawDay, PriceOnHead,
              WantedNotice, Achievements, NightEvents, AssassinsHired, NeutralOwner, BankNoMorale = 57,
              LandmarkState, PersonalState, BorrowedSkill, LandmarkDay, LandmarkRoll, KarmicBattles,
-             ScriptSeed, RuneSpell, SummonedWeek, WeekSchedule, WanderingTroops, Coffer, CofferSeed,
+             ScriptSeed, RuneSpell, SummonedWeek, WanderingTroops = 68, Coffer, CofferSeed,
              ChestHex, AsmodeusHero, CommanderState, CarriedCommander, GearSeed,
              GearDisabled, TrainedType, HenchState, HenchOverride, CarriedHench, MithrilCache,
              SpeciesProgress, CaveGoods, CaveWeek, RoguePlans, RogueLead, MineBoost, EnhancedSite = 90,

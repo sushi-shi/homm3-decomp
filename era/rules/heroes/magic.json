@@ -116,7 +116,7 @@
     "events": {
       "ManaRecovery": "spell_insight.replenish",
       "ScreenCommand": {"rule": "spell_insight.inspect", "priority": 430},
-      "CalendarPlan": "spell_insight.forecast"
+      "TurnStarted": {"rule": "spell_insight.forecast", "priority": 12600}
     },
     "attributes": ["power", "cost"],
     "bindings": [

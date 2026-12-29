@@ -24,6 +24,7 @@
 #include "era_frame.h"
 #include "era_window.h"
 #include "era_calendar.h"
+#include "era_hooks.h"
 #include "era_mithril.h"
 #include "era_buttons.h"
 #include "era_options.h"
@@ -145,7 +146,7 @@ void cheatResources(int player)
 
 int mineYield(int id, int resource, int amount)
 {
-    int normal = production(resource,amount);
+    int normal = yieldOf(gpGame->minePool[id],resource,amount);
     if (!handles(onMithrilFind))
         return normal;
     MithrilFind e = {IncomeMine,resource,amount,0,read(MineBoost,id)};

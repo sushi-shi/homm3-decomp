@@ -686,7 +686,6 @@ void startTurn(int player)
     charterMorning(player);
     if (!begin.before(2600))
         return;
-    revealWeek(player);
     if (!begin.before(2500))
         return;
     // Script 42 rolls for the mills and gardens in OnEveryDay. On

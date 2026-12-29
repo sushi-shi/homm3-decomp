@@ -736,6 +736,17 @@ event("Autosaving", dict(player=Ref("Player")), dict(name=Text(48)))
 # still stands on the old square and has not paid for the step. It is not
 # taken if the hero is lost or taken elsewhere here.
 event("Stepping", dict(hero=Ref("Hero"), here=Ref("Square"), ahead=Ref("Square")), dict())
+# The game has drawn a new week and nothing has grown yet. In every town the
+# dwellings of "creature" get five recruits more, or none do at -1. A rule
+# can choose another one. Without "months" a new month brings no creature
+# and no plague.
+event("WeekDrawn", dict(creature=Range(-1,196)), dict(creature=Range(-1,196), months=bool))
+# A person is told about the new week or month. "text" starts as the game's
+# own. "art" is the file of a large picture above it and "frame" one of its frames.
+event("WeekAnnounced", dict(player=Ref("Player"), text=Text(700)),
+      dict(text=Text(700), art=Text(16), frame=integer), preview=True)
+# What a mine brings in a day. "value" starts as the game's own number.
+event("MineYield", dict(mine=Ref("Object"), resource=Range(0,6), base=integer), dict(value=stock), preview=True)
 # A new week, once the towns, dwellings and sites of the map have grown and
 # before its first day dawns. The month is new too if "game.week" is 1.
 event("WeekStarted", dict(), dict())
@@ -1215,12 +1226,12 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "movementBar manaBar building date guilds training hall fort income growth")
 screenAction = Choice("none consume notice edit trainer mode career panel order "
                       "banner inspect surrender research prompt preference study")
-screenPanel = Choice("none difficulty peons achievements commander week")
+screenPanel = Choice("none difficulty peons achievements commander")
 screenMode = Choice("none melee ranged magic")
 screenOrder = Choice("none wait defend")
 inspection = record("Inspection", rank=mastery, guild=integer, town=integer, mana=integer,
                     hero=Text(80), female=bool, subject=Text(140), subjectFemale=bool, dist2=integer, radius=integer)
-inspectionCost = record("InspectionCost", mana=Range(0,32767), movement=bool, levels=Range(0,5))
+inspectionCost = record("InspectionCost", mana=Range(0,32767), movement=bool, levels=Range(0,5), answer=Text(640))
 followers = record("Followers", count=amount, idle=bool, own=bool, held=bool, button=bool)
 # A prompt continues only the claiming listener.
 event("ScreenCommand", dict(screen=screen, device=screenDevice, down=bool, key=screenKey, digit=Range(-1,9),
@@ -1675,30 +1686,6 @@ event("AdventureMagic", dict(spell=Range(-1,69), cursed=bool, power=integer, man
            action=Choice("normal stop recruit"), weekly=bool, movement=stock, sound=Text(32)), query=True)
 
 
-weekKind = Choice("ordinary monster resource player inferno")
-# Each hero has seven entries starting at hero * 7. A value of -1 means
-# an unavailable creature, an unowned hero or an unoccupied slot.
-calendarDraw = Choice("schedule refresh sample seer")
-calendarStory = record("CalendarStory", requested=bool, hero=Text(80), female=bool, forecast=Text(140))
-calendarDecision = Choice("pass keep set")
-event("CalendarPlan", dict(phase=calendarDraw, current=weekKind, subject=Range(-1,196),
-                           previous=weekKind, preceding=Range(-1,196), pending=weekKind, grail=bool,
-                           alive=Array(bool,8), owners=Array(Range(-1,7),156),
-                           troops=Array(Range(-1,196),156*7), values=Array(integer,197),
-                           ordinary=Array(bool,197), wandering=Array(integer,197), levels=Array(integer,197),
-                           weekday=integer, ranks=Array(mastery,8), story=calendarStory),
-      dict(decision=calendarDecision, kind=weekKind, subtype=Range(0,196),
-           reader=Range(-1,8), message=Text(640)), actions=True)
-# Descriptions and right-click reports never draw. "week" counts completed weeks.
-calendarPhase = Choice("describe notice")
-event("Calendar", dict(kind=weekKind, subtype=Range(0,196), width=integer, week=integer,
-                       stats=Array(integer,7), value=integer, dragon=integer, banner=bool,
-                       single=Text(48), plural=Text(48), familiars=Text(48),
-                       phase=calendarPhase, first=bool, report=Text(420), seer=Text(32), next=Text(140)),
-      dict(extra=Array(amount,7), companion=Range(-1,196), refugees=bool, production=Range(0,100),
-           wandering=bool, bannerOdds=Range(0,1000), placements=Range(0,48),
-           minimum=Range(0,4095), maximum=Range(0,4095), hostility=Range(0,10), ceiling=Range(0,10),
-           report=Text(420), forecast=Text(140), text=Text(700)), query=True)
 
 
 event("NeutralLeader", dict(options=challenge), dict(lead=bool))
@@ -3042,8 +3029,6 @@ def generate():
                            ("MachinePhase", machinePhase), ("MachineOrigin", machineOrigin),
                            ("MachineCalc", machineCalc),
                            ("SkillContext", skillContext),
-                           ("CalendarKind", weekKind), ("CalendarDraw", calendarDraw),
-                           ("CalendarDecision", calendarDecision), ("CalendarPhase", calendarPhase),
                            ("TownNumber", townNumber), ("TurnPhase", turnPhase), ("TurnSubject", turnSubject), ("Walk", turnWalk),
                            ("MonsterChange", monsterChange), ("BankStage", bankStage),
                            ("GuardKind", guardKind), ("GuardAction", guardAction),

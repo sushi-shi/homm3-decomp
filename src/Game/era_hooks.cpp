@@ -12,6 +12,7 @@
 #include "era_hooks.h"
 #include "era_occasion.h"
 #include "era_world_api.h"
+#include "era_creatures.h"
 #include "bridge.h"
 
 #include <string.h>
@@ -128,6 +129,52 @@ void setupReady()
         emitOne(who, e, r);
         World::settle();
     }
+}
+
+int weekDrawn(int creature, bool& plainMonth)
+{
+    WeekDrawn e = { creature };
+    WeekDrawnResult r = { creature, true };
+    Listener who;
+    for (bool more = firstListener(onWeekDrawn, who); more; more = nextListener(who)) {
+        emitOne(who, e, r);
+        World::settle();
+    }
+    plainMonth = !r.months;
+    return r.creature < 0 || unitAvailable(r.creature) ? r.creature : creature;
+}
+
+WeekNews weekAnnounced(int player, const char* text)
+{
+    WeekNews news;
+    news.text = text;
+    news.art[0] = 0;
+    news.frame = 0;
+    WeekAnnounced e;
+    if (!handles(onWeekAnnounced) || strlen(text) >= sizeof(e.text))
+        return news;
+    memset(&e, 0, sizeof(e));
+    e.player = player;
+    strcpy(e.text, text);
+    WeekAnnouncedResult r;
+    memset(&r, 0, sizeof(r));
+    strcpy(r.text, text);
+    if (!emit(e, r))
+        return news;
+    r.text[sizeof(r.text) - 1] = r.art[sizeof(r.art) - 1] = 0;
+    news.text = r.text;
+    strcpy(news.art, r.art);
+    news.frame = r.frame;
+    return news;
+}
+
+int yieldOf(const mine& source, int resource, int base)
+{
+    if (!handles(onMineYield))
+        return base;
+    MineYield e = { square(type_point(source.mapX, source.mapY, source.mapZ)), resource, base };
+    MineYieldResult r = { base };
+    return emit(e, r) ? r.value : base;
 }
 
 void weekStarted()

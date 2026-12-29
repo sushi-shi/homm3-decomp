@@ -2,6 +2,9 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
+local C = require("../api/catalog")
+local W = require("../api/world")
+local Weeks = require("../economy/week_forecasts")
 local text = T.mysticism
 
 -- The daily recovery rule sets a floor based on mastery. Supplement that
@@ -32,25 +35,28 @@ local function inspect(e: E.ScreenCommand, r: E.ScreenCommandResult)
         r.inspect.movement = true
         r.inspect.levels = limit
         r.notice = text.inspectGuild({hero = sight.hero, town = sight.subject})
+        r.inspect.answer = text.revealGuild({hero = sight.hero})
     else
         return
     end
     r.action = "inspect"
 end
 
-local function forecast(e: E.CalendarPlan, r: E.CalendarPlanResult)
-    if e.phase == "seer" and e.weekday == 2 then
-        r.reader = -1
-        for slot = 0, #e.ranks - 1 do
-            if e.ranks[slot] > 0 then
-                r.reader = slot + 1
-                return
+-- On the second day of a week the first hero with Mysticism tells what the
+-- next one brings.
+local function forecast(e: E.TurnStarted, _: E.TurnStartedResult)
+    local player = e.player
+    if not player or not player.human or W.game.weekday ~= 2 or not G.provider("calendar") then return end
+    for _, hero in ipairs(player.heroes) do
+        local rank = hero:skill(C.skill.mysticism)
+        if rank > 0 then
+            local week, picture = Weeks.foresee(player, hero)
+            if week then
+                W.ui:message(text.predictWeek({forecast = week, hero = hero.name}),
+                    {20, 3 * C.skill.mysticism + 2 + rank, picture[1], picture[2]})
             end
+            return
         end
-    elseif e.phase == "sample" and e.story.requested then
-        r.message = if e.story.forecast ~= ""
-            then text.predictWeek({forecast = e.story.forecast, hero = e.story.hero})
-            else text.revealGuild({hero = e.story.hero})
     end
 end
 
