@@ -51,7 +51,7 @@
     </ClCompile>
     <Link>
       <!-- nothrownew.obj: operator new returns NULL when the memory runs out, as in Visual C++ 6.0. -->
-      <AdditionalDependencies>version.lib;winmm.lib;mss32.lib;smackw32.lib;ddraw.lib;wsock32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;binkw32.lib;ifc20.lib;dxguid.lib;nothrownew.obj</AdditionalDependencies>
+      <AdditionalDependencies>version.lib;winmm.lib;mss32.lib;smackw32.lib;ddraw.lib;wsock32.lib;kernel32.lib;user32.lib;imm32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;binkw32.lib;ifc20.lib;dxguid.lib;nothrownew.obj</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(Homm3Root)build\vs\retail\imports;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>LIBC;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>false</GenerateDebugInformation>
