@@ -2608,12 +2608,15 @@ event("OfficerSecret",dict(kind=Choice("kills click clue"), unlock=Range(0,3), n
 # Training and bonuses are gameplay facts. The installed Commander sheet
 # chooses their wording for the artifact already present in the slot.
 bowStage = Choice("ordinary archer archerTrained trainee ranged walls trained")
+commanderSheet = Choice("standard custom")
 gearProgress = record("GearProgress", bonus=stock, nextBonus=stock, winsToNext=stock,
                       bow=bowStage, winsToShoot=stock, winsToClearWalls=stock, winsToLongShot=stock)
 # "next" is the experience for the next level, "classText" what the window tells of the first
 # power of the class when it is not the text of the table.
 # The panel and deployment include a current officer when available. During
 # a mid-battle promotion previous is the profile before the change.
+# A custom sheet uses title for the role, classText for its short summary
+# and description for right-click help. Only learned talents appear.
 event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=Range(0,255), heroDefense=Range(0,255),
                              context=Choice("plain panel deployment estimate promotion"), hero=Range(0,155),
                              officer=officer, previous=officer, heroResistance=advanced, axe=stock, boots=stock, shield=stock),
@@ -2625,7 +2628,7 @@ event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=Range(0,25
            wardRounds=stat, wardMastery=mastery, counters=stat, regeneration=bool,
            shots=Range(0,255), spellRank=mastery, mixedSummons=bool, aim=bool,
            absorb=Range(0,100), intercept=bool, heal=bool, poison=bool,
-           fear=bool, undead=bool, next=stock, title=Text(48), description=Text(640), classText=Text(80),
+           fear=bool, undead=bool, next=stock, sheet=commanderSheet, title=Text(48), description=Text(640), classText=Text(80),
            # "share" is the percent of the hero's attack and defense that counts again.
            share=Range(0,100), bribe=Range(0,100), lure=Range(0,100), overWalls=bool, longShot=bool,
            # The window and the creature table show magic power before cast-time modifiers.
@@ -3098,6 +3101,7 @@ def generate():
                            ("VisitTask", visitTask), ("EntryTask", entryTask),
                            ("QueryPurpose", queryPurpose), ("Look", lookPhase),
                            ("LessonGrant", trainingChoice), ("Pupil", pupilStatus), ("BowStage", bowStage),
+                           ("CommanderSheet", commanderSheet),
                            ("TownSource", townSource), ("TownStep", townStep),
                            ("TownResponse", townResponse), ("TownRecruit", townRecruit), ("TownPayer", townPayer),
                            ("SiteStage", siteStage), ("SiteAction", siteAction), ("SiteQuality", siteQuality),

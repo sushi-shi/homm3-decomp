@@ -676,7 +676,6 @@ int commanderXP(hero* who, int amount, bool interactive, bool initial)
     const int gold = paySpoils(who,r.gold);
     e.earned = 0;
     e.initial = false;
-    const int first = e.npc.level;
     bool many = false;
     while (r.remaining && e.npc.level < e.maxLevel) {
         e.phase = TrainCommander;
@@ -685,8 +684,8 @@ int commanderXP(hero* who, int amount, bool interactive, bool initial)
         if (!proposal(e,r,listener))
             break;
         if (r.action == OfferSkills) {
-            if (e.npc.level == first)
-                many = r.automatic != 0;
+            // An automatic lesson can precede the first choice in this award.
+            many = many || r.automatic != 0;
             if (!offerPromotion(listener,who,config,e,r,many) || !proposal(e,r,listener))
                 break;
         }
@@ -919,6 +918,14 @@ bool commanderPanel(hero* who, bool popup)
     CommanderRulesResult config;
     Commander c;
     const bool allowed = rules(who,config) && readCommander(who,config,c);
+    if (popup && allowed && c.status) {
+        CommanderStatsResult stats;
+        if (commanderNumbers(who,c,config.enhanced!=0,stats,commanderWindow) &&
+            stats.sheet == CommanderSheetCustom && stats.description[0]) {
+            showPopup(stats.description);
+            return true;
+        }
+    }
     if (!allowed || !c.status || popup) {
         const std::string text = CommanderTexts::notice(!allowed ? CommanderTexts::Disabled :
                                                         !c.status ? CommanderTexts::NotHired : CommanderTexts::PanelHelp);

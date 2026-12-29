@@ -1,21 +1,15 @@
 --!strict
+local Commander = require("../api/commander")
 local E = require("../api/events")
 
 local class = table.freeze({
     paladin = 0, hierophant = 1, guardian = 2, succubus = 3, soulEater = 4,
     brute = 5, ogre = 6, shaman = 7, spirit = 8,
 })
-local stat = table.freeze({
-    attack = 0, defense = 1, health = 2, damage = 3, magic = 4, speed = 5, resistance = 6,
-})
 local stats = { "Attack", "Defense", "Health", "Damage", "Magic", "Speed" }
 
 -- The fifteen talents correspond to the pairs of basic skills in order.
-local talent = table.freeze({
-    pierce = 0, fear = 1, maximum = 2, freeAttack = 3, shooting = 4,
-    unlimited = 5, adjacent = 6, shield = 7, block = 8, twice = 9,
-    paralyze = 10, regenerate = 11, stare = 12, charge = 13, flight = 14,
-})
+local talent = Commander.talent
 local talents = {
     "Pierce defense", "Fear", "Maximum damage", "No retaliation", "Shooting",
     "Endless retaliation", "Attack all adjacent", "Fire Shield", "Block", "Double strike",
@@ -44,23 +38,11 @@ local function talentName(id: number, enhanced: boolean): string
     return talents[id + 1]
 end
 
-local function has(bits: number, id: number): boolean
-    return bit32.btest(bits, bit32.lshift(1, id))
-end
-
 local function wearing(c: E.Commander, item: number): boolean
     for i = 0, #c.equipment - 1 do
         if c.equipment[i] == item then return true end
     end
     return false
-end
-
-local function trained(skills: {number}, threshold: number): number
-    local count = 0
-    for i = 0, #skills - 1 do
-        if skills[i] >= threshold then count += 1 end
-    end
-    return count
 end
 
 -- The stored level begins at zero, while the sheet displays levels 1 to 75.
@@ -80,7 +62,7 @@ local function nextLevel(level: number): number
 end
 
 return table.freeze({
-    class = class, stat = stat, stats = table.freeze(stats), talent = talent, roles = table.freeze(roles),
-    innate = innate, talentName = talentName, has = has, wearing = wearing,
-    trained = trained, nextLevel = nextLevel, maxLevel = #levels - 1, maxRank = 5,
+    class = class, stat = Commander.skill, stats = table.freeze(stats), talent = talent, roles = table.freeze(roles),
+    innate = innate, talentName = talentName, has = Commander.has, wearing = wearing,
+    trained = Commander.trained, nextLevel = nextLevel, maxLevel = #levels - 1, maxRank = 5,
 })

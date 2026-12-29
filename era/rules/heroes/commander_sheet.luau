@@ -1,5 +1,6 @@
 --!strict
 local C = require("../api/catalog")
+local Commander = require("../api/commander")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
@@ -8,6 +9,7 @@ local Traits = require("./commander_traits")
 local Combat = require("./commander_combat")
 
 local stat = Traits.stat
+local resistance = 6 -- Resistance has its own rank outside the six basic skills.
 local class = Traits.class
 local talent = Traits.talent
 
@@ -41,14 +43,14 @@ local function trainedValues(e: E.CommanderStats, ring: boolean, classes: boolea
         5 + c.stones[1], 5 + c.stones[2], math.max(1, hp + c.healthOffset), math.max(1, damage + c.damageOffset),
         1 + c.stones[0], (if e.enhanced then 5 else 4) + c.stones[3], 5,
     }
-    for i = stat.attack, stat.resistance do
-        local rank = if i == stat.resistance then c.resistanceRank else c.skills[i]
+    for i = stat.attack, resistance do
+        local rank = if i == resistance then c.resistanceRank else c.skills[i]
         if ring then rank = math.max(2, rank) end
         if rank == 0 then continue end
         local curve = if e.enhanced then enhanced[i + 1] else ordinary[i + 1]
         if classes and not e.enhanced then
             if i == stat.attack or i == stat.defense then curve = careerArmor end
-            if i == stat.resistance then curve = careerResistance end
+            if i == resistance then curve = careerResistance end
         end
         grow(values, i, curve[rank])
     end
@@ -150,7 +152,7 @@ local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
     r.high = math.clamp(values[stat.damage + 1], 0, 1000000)
     r.low = if has(talent.maximum) then r.high else r.high // 2
     r.speed = math.clamp(values[stat.speed + 1], 0, 99)
-    r.resistance = math.clamp(values[stat.resistance + 1], 0, 100)
+    r.resistance = math.clamp(values[resistance + 1], 0, 100)
     r.displayPower = math.clamp(values[stat.magic + 1], 0, 1000000)
     r.power = r.displayPower
     if e.enhanced and c.faction == class.spirit then r.power = summonPower(c.skills[stat.magic], r.power) end
@@ -166,32 +168,18 @@ local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
     r.aim = c.faction == class.ogre
     r.breath = Traits.wearing(c, item.dragonEyeRing)
     if c.status == "alive" then
-        local offense = r.speed * (if r.ranged then 2 else 1) * r.high * (r.attack + e.heroAttack)
-        r.worth = math.clamp((offense + r.hp * (r.defense + e.heroDefense)) // 4, 0, 2147483647)
+        r.worth = Commander.worth(e, r)
     end
     r.next = Traits.nextLevel(c.level)
     describe(e, r)
 end
 
 local function button(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if e.screen ~= "hero" or e.room <= r.count or Roster.commanders() ~= G.feature() then return end
-    local p = r.items[r.count]
-    r.count += 1
-    p.name = "Commander"
-    p.sprite = "bttnNPC.def"
-    p.hint = T.commanders.sheetHint()
-    p.x = 316
-    p.y = 17
-    p.width = 90
-    p.height = 40
+    if Roster.commanders() == G.feature() then Commander.button(e, r, T.commanders.sheetHint()) end
 end
 
 local function open(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.screen == "hero" and e.button == "Commander" and e.device ~= "keyboard"
-        and e.down == (e.device == "right") and Roster.commanders() == G.feature() then
-        r.action = "panel"
-        r.panel = "commander"
-    end
+    if Roster.commanders() == G.feature() then Commander.open(e, r) end
 end
 
 return table.freeze({ stats = stats, button = button, open = open })

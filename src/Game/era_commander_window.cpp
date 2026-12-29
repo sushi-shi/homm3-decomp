@@ -202,6 +202,8 @@ std::string CommanderTexts::abbreviations(int abilities) const
 std::string CommanderTexts::battleHint(int faction, int level, int abilities, int casts,
                                       const CommanderStatsResult& stats) const
 {
+    if (stats.sheet == CommanderSheetCustom)
+        return format_string("%s %d  %s", stats.title, level, stats.classText);
     const std::string learned = abbreviations(abilities);
     const std::string power = format_string(cell(196), level, stats.displayPower);
     const std::string traits = format_string(cell(197), power.c_str(), stats.resistance, learned.c_str());
@@ -372,6 +374,8 @@ class CommanderWindow : public HintWindow {
         SkillPicture skill;
         skill.frame = frame;
         m_texts.extra(index, state, skill.hint, skill.text);
+        if (m_view.stats->sheet == CommanderSheetCustom)
+            skill.text = m_classText;
         return skill;
     }
 
@@ -379,7 +383,13 @@ class CommanderWindow : public HintWindow {
     {
         SkillPicture one;
         one.frame = ring ? 36 + skill : skill * Slots + rank;
-        m_texts.basic(skill, rank, ring, one.hint, one.text);
+        if (m_view.stats->sheet == CommanderSheetCustom) {
+            static const int labels[] = {AttackLabel, DefenseLabel, HealthLabel, DamageLabel, PowerLabel, SpeedLabel};
+            static const char* const names[] = {"Attack", "Defense", "Health", "Damage", "Magic", "Speed"};
+            one.hint = format_string("%s %d", dialogText(labels[skill], names[skill]), rank);
+            one.text = m_classText;
+        } else
+            m_texts.basic(skill, rank, ring, one.hint, one.text);
         return one;
     }
 
@@ -410,7 +420,8 @@ class CommanderWindow : public HintWindow {
     void skills()
     {
         const Commander& npc = *m_view.npc;
-        const bool ring = wears(155);
+        const bool standard = m_view.stats->sheet == CommanderSheetStandard;
+        const bool ring = standard && wears(155);
         int i;
         for (i = 0; i < Slots; ++i) {
             m_basic[i] = basic(i, npc.skills[i], ring && npc.skills[i] < 2);
@@ -421,7 +432,8 @@ class CommanderWindow : public HintWindow {
         for (i = 0; i < CommanderExtras; ++i)
             if (npc.abilities & 1 << i)
                 m_extras.push_back(extra(i, 2 * i + 1, CommanderTexts::Standard));
-        for (i = 0; i < CommanderExtras; ++i) {
+        // The pair of basic skills predicts eligibility only in the standard rules.
+        for (i = 0; standard && i < CommanderExtras; ++i) {
             int a, b;
             parents(i, a, b);
             if (!(npc.abilities & 1 << i) && npc.skills[a] && npc.skills[b])
@@ -552,7 +564,7 @@ class CommanderWindow : public HintWindow {
             showPopup(skipHint());
         else if (item == Portrait || item == Name)
             showPopup(m_biography.c_str());
-        else if (item == ClassName)
+        else if (item == ClassName || (item == ClassTitle && m_view.stats->sheet == CommanderSheetCustom))
             showPopup(m_classText.c_str());
         else if (item == ClassSkill || item == ClassSkill + 1)
             showFrame("Dlg_NPC1.def", m_class[item - ClassSkill].frame, m_class[item - ClassSkill].text);
@@ -624,7 +636,9 @@ public:
             text(131, 18, 370, 9, dead, Red, Right);
         }
 
-        m_classText = m_texts.classStory(kind);
+        const bool custom = view.stats->sheet == CommanderSheetCustom;
+        m_classText = custom ? std::string(view.stats->description[0] ? view.stats->description : view.stats->classText)
+                             : m_texts.classStory(kind);
         std::string name;
         view.identity(name, m_biography, m_classText);
         text(131, 18, 370, Name, view.leveled ? m_texts.levelTitle(name, npc.level + 1) : name,
@@ -632,17 +646,23 @@ public:
         hint(Name, dialogText(NameHint, "The Name of your Commander"));
         line(22, 46, 96, LevelValue, dialogText(LevelLabel, "Level:"), format_string("%d", npc.level + 1));
         text(16, 205, 110, 14, dialogText(ClassLabel, "Commander Class:"), Yellow, Middle);
-        text(16, 220, 110, ClassName, m_texts.className(kind), White, Middle);
+        text(16, 220, 110, ClassName, custom ? std::string(view.stats->title) : m_texts.className(kind), White, Middle);
         hint(ClassName, m_texts.hint(CommanderTexts::Class));
         line(128, 46, 192, OwnerValue, dialogText(OwnerLabel, "Hero owner:"), view.who ? view.who->name : "");
         line(330, 46, 284, ExperienceValue, dialogText(ExperienceLabel, "Experience:"), format_string("%d", npc.experience));
         line(330, 68, 284, NextValue, dialogText(NextLevelLabel, "Next Level At:"), format_string("%d", view.stats->next));
-        title(377, 90, 192, ClassTitle, dialogText(ClassSkillsLabel, "Class specific skills"));
+        if (custom) {
+            append(new textWidget(336, 90, 272, 66, view.stats->classText, dialogFont(MediumFont), Yellow,
+                                  ClassTitle, Middle));
+            hint(ClassTitle, view.stats->title);
+        } else {
+            title(377, 90, 192, ClassTitle, dialogText(ClassSkillsLabel, "Class specific skills"));
+            title(133, 246, 366, BasicTitle, dialogText(BasicSkillsLabel, "Basic skills set of your Commander (may have 4 out of 6)"));
+            title(133, 343, 366, ExtraTitle, dialogText(ExtraSkillsLabel, "Extra skills set of your Commander (may have 6 out of 15)"));
+        }
         title(377, 159, 192, GearTitle, dialogText(GearLabel, "Artifacts"));
-        title(133, 246, 366, BasicTitle, dialogText(BasicSkillsLabel, "Basic skills set of your Commander (may have 4 out of 6)"));
-        title(133, 343, 366, ExtraTitle, dialogText(ExtraSkillsLabel, "Extra skills set of your Commander (may have 6 out of 15)"));
         values();
-        for (i = 0; i < 2; ++i) {
+        for (i = 0; !custom && i < 2; ++i) {
             m_class[i].frame = 2 * kind + i;
             m_class[i].hint = m_texts.classAbilityHint(kind, i);
             m_class[i].text = !i && view.stats->classText[0] ? std::string(view.stats->classText)

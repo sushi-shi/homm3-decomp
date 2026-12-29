@@ -1,5 +1,6 @@
 --!strict
 local C = require("../api/catalog")
+local Commander = require("../api/commander")
 local E = require("../api/events")
 local G = require("../api/game")
 local Roster = require("./companion_roster")
@@ -67,13 +68,8 @@ end
 local function prepare(e: E.BattlePrepare, r: E.BattlePrepareResult)
     if e.stage ~= "route" and e.stage ~= "recruit" and e.stage ~= "reserve" then return end
     if (Roster.commanders() or Roster.henchmen()) ~= G.feature() then return end
-    -- Strategic estimates skip both companions. Resolve AI battles on the
-    -- tactical field so they deploy and can survive, fall and earn rewards.
     if e.stage == "route" then
-        if not e.leftHuman and not e.rightHuman and not e.shortcut and e.armies
-            and (e.attacker >= 0 or e.defender >= 0) then
-            r.route = "play"
-        end
+        Commander.prepare(e, r)
     elseif e.stage == "recruit" and e.defendingPlayer < 0 and e.defender < 0 and e.bribe > 0 then
         persuade(e, r, e.bribe)
     elseif e.stage == "reserve" and e.localAttacker and e.rival >= 0 and e.lure > 0 then
@@ -83,24 +79,8 @@ end
 
 local function deploy(e: E.BattleDeploy, r: E.BattleDeployResult)
     if e.stage ~= "commander" or Roster.commanders() ~= G.feature() then return end
-    if e.commanderHex == 0 then
-        local home = if e.side == 0 then 88 else 98
-        local best = math.huge
-        -- Odd rows sit half a hex to the left. Columns 0 and 16 are walls.
-        for hex = 1, 185 do
-            local column = hex % 17
-            if column == 0 or column == 16 or e.blocked[hex] then continue end
-            local row = hex // 17
-            local dy = row - home // 17
-            local dx = 2 * (column - home % 17) + (home // 17) % 2 - row % 2
-            local distance = dx * dx + 3 * dy * dy
-            if distance < best then
-                best = distance
-                r.commanderHex = hex
-            end
-        end
-        if r.commanderHex == 0 then return end
-    end
+    Commander.deploy(e, r)
+    if e.commanderHex == 0 and r.commanderHex == 0 then return end
     if e.support ~= "none" or (e.surrounded and e.limit > 0) then return end
     if e.faction == Traits.class.hierophant then
         r.support = "tent"

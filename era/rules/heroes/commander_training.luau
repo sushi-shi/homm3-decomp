@@ -1,5 +1,6 @@
 --!strict
 local C = require("../api/catalog")
+local Commander = require("../api/commander")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
@@ -99,26 +100,18 @@ local function recruit(e: E.TownCommand, r: E.TownCommandResult)
     end
 end
 
-local function due(level: number, experience: number, maximum: number): boolean
-    local threshold = Traits.nextLevel(level)
-    return level < maximum and threshold > 0 and experience >= threshold
-end
-
-local function credit(e: E.CommanderProgress, r: E.CommanderProgressResult)
+local function award(e: E.CommanderProgress, r: E.CommanderProgressResult): number
     local c = e.npc
     local classes = (G.provider("careers") ~= nil)
     local gain = e.earned
     if c.faction == Traits.class.paladin and (e.initial or not classes) then
         gain = paladinTraining(gain)
     end
-    r.action = "credit"
-    r.experience = math.clamp(c.experience + gain, 0, maxValue)
-    r.refresh = true
-    r.remaining = due(c.level, r.experience, e.maxLevel)
     if c.spoils and c.faction == Traits.class.brute then
         r.consume = true
         if not classes then r.gold = math.max(0, gain // 2) end
     end
+    return gain
 end
 
 -- Fill empty slots in backpack order. A copy already selected for another
@@ -153,21 +146,8 @@ local weights = {
     {15, 10, 20, 30, 5, 20}, {30, 20, 20, 15, 5, 10},
 }
 
-local function promote(e: E.CommanderProgress, r: E.CommanderProgressResult)
+local function lesson(e: E.CommanderProgress): number | {number}
     local c = e.npc
-    if c.status ~= "alive" or Roster.commanders() ~= G.feature() then return end
-    r.learn = -1
-    if e.phase == "equip" then
-        equip(e, r)
-        return
-    end
-    if e.phase == "award" then
-        if e.initial and e.earned == 0 then return end
-        credit(e, r)
-        return
-    end
-    if not due(c.level, c.experience, e.maxLevel) then return end
-
     local known = Traits.trained(c.skills, 1)
     local advanced = Traits.trained(c.skills, 2)
     local weight = weights[e.archetype + 1] or weights[2 * c.faction + 1]
@@ -191,38 +171,37 @@ local function promote(e: E.CommanderProgress, r: E.CommanderProgressResult)
     for a = 0, 4 do
         for b = a + 1, 5 do
             if c.skills[a] >= 4 and c.skills[b] >= 4 and not Traits.has(c.abilities, id) then
-                if first < 0 then first = 6 + id end
-                if #choices < 6 then table.insert(choices, 6 + id) end
+                if first < 0 then first = Commander.unlock(id) end
+                if #choices < 6 then table.insert(choices, Commander.unlock(id)) end
             end
             id += 1
         end
     end
 
-    if e.human and e.phase == "train" then
-        r.action = "offer"
-        r.automatic = due(c.level + 3, c.experience, e.maxLevel)
-        r.offers = #choices
-        for i, choice in ipairs(choices) do r.options[i - 1] = choice end
-        return
-    end
-    if e.human then
-        if e.phase ~= "answer" or (e.choice >= 0 and not table.find(choices, e.choice)) then return end
-        r.learn = e.choice
-    elseif first >= 0 then
-        r.learn = first
-    elseif total > 0 then
+    if e.human then return choices end
+    if first >= 0 then return first end
+    if total > 0 then
         local roll = G.roll(1, total)
         for _, choice in ipairs(choices) do
             roll -= weight[choice + 1]
-            if roll <= 0 then
-                r.learn = choice
-                break
-            end
+            if roll <= 0 then return choice end
         end
     end
-    r.action = "promote"
-    r.resistance = r.learn == Traits.stat.magic and c.resistanceRank < e.maxRank
-    r.remaining = due(c.level + 1, c.experience, e.maxLevel)
+    return -1
+end
+
+local function promote(e: E.CommanderProgress, r: E.CommanderProgressResult)
+    if e.npc.status ~= "alive" or Roster.commanders() ~= G.feature() then return end
+    if e.phase == "equip" then
+        equip(e, r)
+        return
+    end
+    if e.initial and e.earned == 0 then return end
+    local gain = if e.phase == "award" then award(e, r) else nil
+    Commander.train(e, r, Traits.nextLevel, lesson, gain)
+    if r.action == "promote" then
+        r.resistance = r.learn == Traits.stat.magic and e.npc.resistanceRank < e.maxRank
+    end
 end
 
 return table.freeze({ rules = rules, recruit = recruit, promote = promote })
