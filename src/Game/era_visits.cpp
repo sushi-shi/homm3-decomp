@@ -590,7 +590,7 @@ AdventureVisit::AdventureVisit(const hero& h, const NewmapCell& cell, const type
       m_active(plugins() && unsigned(h.id) < kNumHeroes && unsigned(h.playerOwner) < kNumPlayers),
       m_human(human), m_pickup(false), m_phase(Opening), m_flags(0),
       m_mine(-1), m_owner(-1), m_spell(-1), m_skill(-1), m_mastery(0), m_town(-1),
-      m_book(false), m_known(false), m_stocked(false), m_market(false)
+      m_book(false), m_known(false), m_stocked(false)
 {
     s_visit = this;
     if (!m_active)
@@ -600,7 +600,6 @@ AdventureVisit::AdventureVisit(const hero& h, const NewmapCell& cell, const type
         m_count = cell.monster_info.qty;
     }
     m_flags = usedPlaces(h,m_kind);
-    m_market = isMarketOfTime(&cell);
     if (m_kind == DRAGON_CITY || m_kind == CREATURE_BANK) {
         m_stocked = !cell.creature_bank_info.empty;
     } else if (shrineKind(m_kind)) {
@@ -1516,7 +1515,6 @@ void AdventureVisit::finish()
         e.specialist = e.specialty == eSecSkillIntelligence;
         e.lastDay = read(ShrineDay,tile(p));
         e.town = m_town;
-        e.market = m_market;
         e.classes = hasCareers() && unsigned(h->hero_class) < kNumHeroClasses;
         copyText(e.name,sizeof(e.name),h->name);
         e.learning = skillRank(h,eSecSkillLearning);

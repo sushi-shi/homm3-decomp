@@ -55,7 +55,6 @@ struct VisitPrize {
     bool worn;
 };
 bool applyVisit(hero* who, const Visit& e, const VisitResult& r, VisitPrize* prize = 0);
-bool isMarketOfTime(const NewmapCell* cell);
 void describeLandmark(LandmarkView& e, const NewmapCell& cell, const hero* who, const type_point& point);
 bool landmarkValue(i32& value, const hero& visitor, const NewmapCell& cell, const type_point& point);
 bool landmarkHint(char* buffer, const NewmapCell* cell, const hero* who, const char* separator);

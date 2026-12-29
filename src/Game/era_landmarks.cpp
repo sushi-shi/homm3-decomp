@@ -1408,12 +1408,6 @@ void reopenLandmarks()
             }
 }
 
-bool isMarketOfTime(const NewmapCell* cell)
-{
-    const int site = subtype(cell);
-    return site && s_attached[MARKET_OF_TIME] == site;
-}
-
 static void markSite(NewmapCell* cell, int owner, const VisitResult& r)
 {
     if (cell->type != PYRAMID)

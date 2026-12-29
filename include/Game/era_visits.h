@@ -42,7 +42,7 @@ class AdventureVisit {
     Phase m_phase;
     u32 m_flags;
     int m_mine, m_owner, m_spell, m_skill, m_mastery, m_town;
-    bool m_book, m_known, m_stocked, m_market;
+    bool m_book, m_known, m_stocked;
     void readProgress(AdventureEnd& e, const hero& h, NewmapCell& cell) const;
     void readEncounter(AdventureEnd& e, hero& h) const;
     bool validTask(const AdventureEnd& e, const AdventureEndResult& r) const;

@@ -37,11 +37,7 @@
       "unavailable": "No primary points are available to trade.",
       "another": "Make another exchange or leave.",
       "chooseTrade": "Trade permanent points. Your first trade reserves this week.",
-      "points": "{trade}\nHow many points?",
-      "emptyMenu": "Nothing is available.",
-      "changedOffer": "The offer has changed.",
-      "previousPage": "Previous page",
-      "nextPage": "Next page"
+      "points": "{trade}\nHow many points?"
     },
     "media": "wog",
     "events": {
@@ -195,17 +191,15 @@
       "fee": "Forgetting a skill requires {gold:int} gold and {movement:int} movement.",
       "warfare": "Warfare",
       "noSkills": "There are no learned skills to forget.",
-      "skillChanged": "The chosen skill has changed.",
       "pickSkill": "Choose a skill to forget for {gold:int} gold and {movement:int} movement.",
       "confirm": "Permanently forget {skill} for {gold:int} gold and {movement:int} movement?"
     },
     "media": "wog",
     "events": {
-      "Landmark": "landmark_guide.describe",
-      "AdventureQuery": "landmark_guide.inspect",
-      "Visit": "landmark_services.forget",
-      "MapScan": "landmark_services.marketSites",
-      "MapSite": "landmark_services.marketPlacement"
+      "Looking": "market_of_time.look",
+      "Weighing": "market_of_time.weigh",
+      "Visiting": "market_of_time.visit",
+      "MapPrepared": {"rule": "market_of_time.place", "priority": 9000}
     },
     "attributes": ["cost", "duration"],
     "bindings": [

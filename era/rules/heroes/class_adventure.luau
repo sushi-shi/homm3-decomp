@@ -24,7 +24,10 @@ local lessons: {[number]: {number}} = {
 local function visited(e: E.AdventureEnd, r: E.AdventureEndResult)
     if not e.classes or not e.arrived then return end
     local site = e.visit.object
-    if e.market or (e.visit.human and (A.oneOf(site, reviewSites) or (site == sites.town and e.town == C.faction.conflux))) then
+    -- A visit to the Market of Time, a building of WoG or one of the game.
+    local market = G.enabled("market_of_time")
+        and (site == sites.marketOfTime or (site == sites.pyramid and e.visit.subtype == 51))
+    if market or (e.visit.human and (A.oneOf(site, reviewSites) or (site == sites.town and e.town == C.faction.conflux))) then
         r.task = "review"
     end
     if e.learning == 0 or e.progress.flags == e.progress.previousFlags then return end

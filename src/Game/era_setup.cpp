@@ -128,7 +128,6 @@ static bool allowedSiteAction(const MapSite& e, const MapSiteResult& r)
     case SiteStageReplace:
         switch (r.action) {
         case SiteActionDarkness:
-        case SiteActionMarket:
             return e.object == CARTOGRAPHER || e.object == DEFENSE_TOWER ||
                    e.object == RALLY_FLAG || e.object == CREATURE_BANK;
         case SiteActionChest:
@@ -401,13 +400,10 @@ void SiteScan::visit(NewmapCell& cell, const type_point& point) const
     case SiteActionStrength:
         cell.monster_info.qty = r.count;
         break;
-    case SiteActionDarkness:
-    case SiteActionMarket: {
-        const int kind=r.action==SiteActionDarkness ? COVER_OF_DARKNESS : PYRAMID;
-        const int subtype=r.action==SiteActionDarkness ? 0 : 51;
+    case SiteActionDarkness: {
         type_point corner;
-        if (fitsSite(cell,point,kind,subtype,cell.GroundSet,corner))
-            placeSite(&cell,corner,kind,subtype,cell.GroundSet,0,EraseAndPlace);
+        if (fitsSite(cell,point,COVER_OF_DARKNESS,0,cell.GroundSet,corner))
+            placeSite(&cell,corner,COVER_OF_DARKNESS,0,cell.GroundSet,0,EraseAndPlace);
         break;
     }
     case SiteActionScholar: {

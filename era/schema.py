@@ -1281,7 +1281,7 @@ siteStage = Choice("replace seed convert stock settle scatter mood strength dipl
 siteQuality = Choice("none treasure minor major common relic")
 siteMonster = record("SiteMonster", count=Range(0,4095), gold=integer, mood=Range(0,31),
                      tier=integer, locked=bool, fight=integer, comparison=integer, options=challenge)
-siteAction = Choice("none darkness market rune scholar chest artifact dwelling bank encounter mood strength")
+siteAction = Choice("none darkness rune scholar chest artifact dwelling bank encounter mood strength")
 event("MapScan", dict(stage=siteStage, squares=stock, land=bool, options=challenge),
       dict(count=Range(0,4), kinds=Array(Range(0,231),4), scatter=amount,
            attempts=Range(0,100), excluded=Array(bool,171), compare=creatureId), query=True)
@@ -1441,7 +1441,7 @@ event("AdventureEnd", dict(visit=adventure, memory=memoryCells, outcome=adventur
                            beforeMana=integer, mana=integer, knowledge=integer,
                            intelligence=integer, specialist=bool, lastDay=integer,
                            classes=bool, name=Text(36), learning=Range(0,5), specialty=integer,
-                           room=Array(integer,4), town=integer, market=bool, progress=adventureProgress),
+                           room=Array(integer,4), town=integer, progress=adventureProgress),
       dict(change=adventureChange, task=visitTask, forget=bool, merit=achievement, gain=Range(-1,1),
            gift=bool, text=Text(480), picture=picture, held=Text(240)), actions=True)
 # site is a map-authored WoG subtype. Ordinary services use attach instead.

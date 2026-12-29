@@ -9,6 +9,8 @@ local W = require("./world")
 
 export type Building = {
     read subtype: number,
+    -- An object of the game itself that is the same building.
+    read also: number?,
     read name: () -> string,
     read hint: () -> string,
     -- Why this hero gets nothing here now. Shown in place of the hint.
@@ -37,11 +39,11 @@ local function define(feature: string, buildings: {Building})
     local declined = State.hero(feature .. ".declined")
 
     local function find(place: W.Object?): (Building?, W.Object?)
-        if place and place.kind == C.object.pyramid then
-            local subtype = place.subtype
-            for _, one in ipairs(buildings) do
-                if one.subtype == subtype then return one, place end
-            end
+        if not place then return nil, nil end
+        local kind = place.kind
+        local subtype = if kind == C.object.pyramid then place.subtype else -1
+        for _, one in ipairs(buildings) do
+            if one.subtype == subtype or one.also == kind then return one, place end
         end
         return nil, nil
     end

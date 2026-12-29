@@ -1,23 +1,7 @@
 --!strict
 local C = require("../api/catalog")
-local E = require("../api/events")
-local G = require("../api/game")
 
-local V = require("../api/visit")
-local sites = V.sites
-
-local owners: {read [number]: string?} = {
-    [sites.market] = "market_of_time",
-}
-
-local function owns(id: number): boolean
-    return owners[id] == G.feature()
-end
-
-local function claim(e: E.Visit, r: E.VisitResult): boolean
-    return owns(e.site) and V.claim(e, r, e.site)
-end
-
+-- Words and limits that the buildings of WoG share.
 local function minimum(stat: number): number
     return if stat < 2 then 0 else 1
 end
@@ -26,23 +10,13 @@ local function machine(id: number): boolean
     return id == C.skill.ballistics or id == C.skill.artillery or id == C.skill.firstAid
 end
 
-local function allowedItem(e: E.Visit, id: number): boolean
-    return id >= C.item.centaurAxe and id <= C.item.gateKey
-        and id ~= C.item.highlightedSlot and id ~= C.item.artifactLock
-        and not e.banned[id] and e.prices[id] >= 0
-end
-
 return table.freeze({
-    id = sites,
     primary = table.freeze({"Attack", "Defense", "Spell Power", "Knowledge"}),
     goods = table.freeze({"wood", "mercury", "ore", "sulfur", "crystal", "gems", "gold", "mithril"}),
     towns = table.freeze({"Castle", "Rampart", "Tower", "Inferno", "Necropolis", "Dungeon",
         "Stronghold", "Fortress", "Conflux", "Neutral"}),
     maxInt = 2147483647,
-    owns = owns,
-    claim = claim,
+    -- The least a primary skill can be without artifacts.
     minimum = minimum,
     machine = machine,
-    roomInPack = V.hasRoom,
-    allowedItem = allowedItem,
 })
