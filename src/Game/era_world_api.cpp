@@ -105,11 +105,15 @@ int owner(int color)
     return unsigned(color) < kNumPlayers ? color : -1;
 }
 
+static bool s_questions;
+Questions::Questions() { s_questions = true; }
+Questions::~Questions() { s_questions = false; }
+
 bool watching()
 {
     // While a new map is set up, whoever sits here answers for all.
     if (gbInNewGameSetup)
-        return !network() && gpGame->GetLocalPlayer() != NULL;
+        return (s_questions || !network()) && gpGame->GetLocalPlayer() != NULL;
     return unsigned(giCurPlayer) < kNumPlayers && gpGame->IsLocalHuman(giCurPlayer);
 }
 

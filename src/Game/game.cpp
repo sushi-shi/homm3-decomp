@@ -3607,7 +3607,7 @@ bool game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     // OnAfterErmInstructions (9 wog, line 167) precedes PI (new game
     // difficulty, line 4099). The players and their holdings are known,
     // but NewMap has not returned and the adventure map is not drawn yet.
-    Era::chooseTeams();
+    Era::setupReady();
     Era::startOptions();
     Era::configureHenchmen();
     Era::chooseRuleSettings();

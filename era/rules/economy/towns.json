@@ -103,6 +103,7 @@
       "computer": "{color} (computer)",
       "team": "Team {number:int}",
       "confirm": "{teams}\nStart with these teams?",
+      "conflict": "These teams conflict with the map's victory or loss conditions.",
       "red": "Red",
       "blue": "Blue",
       "tan": "Tan",
@@ -112,7 +113,7 @@
       "teal": "Teal",
       "pink": "Pink"
     },
-    "events": {"Alliances": "alliances.arrange"}
+    "events": {"SetupReady": "alliances.arrange"}
   },
   "pass_garrisons": {
     "description": "Choose how often garrisons block mountain passes. Troops grow every week. Face terrain-specific traps and defenders, then collect spoils for clearing each post.",

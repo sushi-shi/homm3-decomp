@@ -134,7 +134,7 @@ bool randomLeader()
 // values remain compatible with the original choices stored in old saves.
 void saveTeams()
 {
-    if (!gpGame || !handles(onAlliances) || gpGame->sMapHeader.numTeams)
+    if (!gpGame || !running() || gpGame->sMapHeader.numTeams)
         return;
     for (int i = 0; i < kNumPlayers; ++i) {
         int team = gpGame->sMapHeader.teamInfo[i];
@@ -156,7 +156,7 @@ void setTeams(const int* teams)
 
 void restoreTeams()
 {
-    if (!handles(onAlliances) || gpGame->sMapHeader.numTeams)
+    if (!running() || gpGame->sMapHeader.numTeams)
         return;
     for (int i = 0; i < kNumPlayers; ++i) {
         int team = read(StartingAlliance, i);
@@ -171,7 +171,7 @@ void restoreTeams()
 // The map already resolved these objectives before the team editor ran.
 // Keep a designated opponent hostile and a protected hero/town on the
 // sole human team. Reject a bad partition before changing any sight.
-static bool playableTeams(const int* teams)
+bool playableTeams(const int* teams)
 {
     const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
     const LossConditionStruct& lose = gpGame->sMapHeader.m_lossCondition;
@@ -203,80 +203,6 @@ static bool playableTeams(const int* teams)
             return false;
     }
     return (mask & (mask-1)) != 0;
-}
-
-// One row for each player that can be marked: a bit in the answer.
-static int askMarks(const AlliancesResult& r)
-{
-    Box box;
-    BoxResult marked;
-    beginBox(box,BoxCheck,r.title);
-    box.count = kNumPlayers;
-    int mask = 0, i;
-    for (i = 0; i < kNumPlayers; ++i)
-        strcpy(box.rows[i],r.options[i]);
-    showBox(box,marked);
-    for (i = 0; i < kNumPlayers; ++i)
-        mask |= marked.marks[i] ? 1 << i : 0;
-    return mask;
-}
-
-void chooseTeams()
-{
-    if (!handles(onAlliances))
-        return;
-    Alliances initial;
-    memset(&initial, 0, sizeof(initial));
-    int i;
-    for (i = 0; i < kNumPlayers; ++i) {
-        initial.active[i] = !gpGame->playerDead[i];
-        initial.human[i] = gpGame->IsHuman(i);
-        initial.teams[i] = -1;
-    }
-    Alliances e = initial;
-    for (;;) {
-        AlliancesResult r;
-        memset(&r, 0, sizeof(r));
-        if (!emit(e,r))
-            return;
-        switch (r.ask) {
-        case 2: {
-            const char* rows[kNumPlayers];
-            for (i = 0; i < kNumPlayers; ++i)
-                rows[i] = r.options[i];
-            e.answer = askRadio(r.title,rows,kNumPlayers,0);
-            if (e.answer < 0 || e.answer >= kNumPlayers || !rows[e.answer][0])
-                return;
-            e.step = 2;
-            break;
-        }
-        case 3:
-            for (i = 0; i < kNumPlayers; ++i)
-                e.teams[i] = r.teams[i];
-            e.total = r.total;
-            e.left = r.left;
-            e.round = r.round;
-            strcpy(e.text, r.text);
-            e.answer = askMarks(r);
-            break;
-        case 4:
-            if (!playableTeams(r.teams)) {
-                NormalDialog("These teams conflict with the map's victory or loss conditions.",NORMAL_DIALOG_DEFAULT);
-                e = initial;
-                break;
-            }
-            NormalDialog(r.title, NORMAL_DIALOG_YESNO);
-            if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-                setTeams(r.teams);
-                return;
-            }
-            // A declined proposal must leave both team labels and sight alone.
-            e = initial;
-            break;
-        default:
-            return;
-        }
-    }
 }
 
 static void changeLord(THeroID id, int recipient, bool visiting)

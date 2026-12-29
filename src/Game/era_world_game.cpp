@@ -6,6 +6,7 @@
 #include "era_cells.h"
 #include "era_sites.h"
 #include "era_changes.h"
+#include "era_factions.h"
 #include "era_options.h"
 #include "era_options.h"
 #include "era_enhancement.h"
@@ -113,6 +114,36 @@ int gameObject(Call& c)
     const int id = squareOf(c.args[0], c.args[1], c.args[2]);
     const NewmapCell* cell = findObject(id);
     return number(c, cell && cell->type != NOTHING ? id : -1);
+}
+
+// -1 keeps the team of a color.
+static bool teamsOf(const Call& c, int* teams)
+{
+    if (c.listc != kNumPlayers)
+        return false;
+    for (int i = 0; i < kNumPlayers; ++i) {
+        if (c.list[i] < -1 || c.list[i] >= kNumPlayers)
+            return false;
+        teams[i] = c.list[i] < 0 ? gpGame->sMapHeader.teamInfo[i] : c.list[i];
+    }
+    return true;
+}
+
+int gameCanAlly(Call& c)
+{
+    int teams[kNumPlayers];
+    return teamsOf(c, teams) ? number(c, playableTeams(teams)) : fault(c, "eight teams of -1 to 7");
+}
+
+int gameSetTeams(Call& c)
+{
+    int teams[kNumPlayers];
+    if (!teamsOf(c, teams))
+        return fault(c, "eight teams of -1 to 7");
+    if (!playableTeams(teams))
+        return refuse(c, "the map cannot be won with these teams");
+    setTeams(teams);
+    return Done;
 }
 
 int gamePlayers(Call& c)

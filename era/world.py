@@ -133,6 +133,10 @@ get("Game", "current", Ref("Player"), "The player whose turn it is.")
 get("Game", "campaign", BOOL, "The scenario belongs to a campaign.")
 get("Game", "size", INT, "The side of the map in squares.")
 get("Game", "layers", INT, "1, or 2 with an underground.")
+query("Game", "canAlly", [("teams", List(INT))], BOOL,
+      "Whether the map can be won with these teams, one for each color from red on, -1 to keep one: a person must "
+      "not be allied with the player to beat, and at least two teams have to fight.")
+command("Game", "setTeams", [("teams", List(INT))], "Put every color on a team. Refused as in `canAlly`.")
 get("Game", "players", List(Ref("Player")), "The players still in the game, by color.")
 get("Game", "towns", List(Ref("Town")), "Every town, by number.")
 get("Game", "heroes", List(Ref("Hero")), "Every hero, also those in the pool, in prison and dead.")

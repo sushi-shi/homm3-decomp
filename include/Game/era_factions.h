@@ -30,7 +30,8 @@ bool randomLeader();
 void setTeams(const int* teams);
 void saveTeams();
 void restoreTeams();
-void chooseTeams();
+// Whether the map's conditions allow these teams, one for each color.
+bool playableTeams(const int* teams);
 // Give a town with its troops and heroes to a player, or to nobody.
 bool handTown(town& city, int recipient);
 void invaders();

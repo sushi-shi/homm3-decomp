@@ -1,78 +1,84 @@
 --!strict
 local E = require("../api/events")
+local W = require("../api/world")
 local words = require("../api/text").custom_alliances
 
 local colors = {words.red(), words.blue(), words.tan(), words.green(),
     words.orange(), words.purple(), words.teal(), words.pink()}
 
-local function arrange(e: E.Alliances, r: E.AlliancesResult)
-    local free = 0
-    for i = 0, #e.active - 1 do
-        r.teams[i] = if e.active[i] then e.teams[i] else -1
-        if e.active[i] and r.teams[i] < 0 then free += 1 end
-    end
-    if e.step == "start" then
-        if free < 2 then return end
-        r.ask, r.title = "one", words.arrange()
-        r.options[0], r.options[1] = words.keep(), words.freeForAll()
-        for i = 2, free - 1 do
-            r.options[i] = words.form({count = i})
-        end
-        return
-    end
-    if e.step ~= "team" or e.answer == 0 then return end
-    if e.round == 0 then
-        r.total = if e.answer == 1 then free else e.answer
-        r.left = r.total
-    else
-        r.total, r.left = e.total, e.left
-        local chosen: {number} = {}
-        for i = 0, #e.active - 1 do
-            if e.active[i] and r.teams[i] < 0 and bit32.extract(e.answer, i) == 1 then
-                table.insert(chosen, i)
-            end
-        end
-        if #chosen > 0 and free - #chosen >= r.left - 1 then
-            for _, seat in ipairs(chosen) do r.teams[seat] = r.total - r.left end
-            free -= #chosen
-            r.left -= 1
-        end
-    end
+-- Nobody has a team yet at -1. Teams count from 0.
+type Teams = {[number]: number}
 
-    -- Leave a player for every remaining team. The last team and a set
-    -- of singletons have no more decisions to make.
-    if r.left > 1 and free > r.left then
-        r.ask = "some"
-        r.round = r.total - r.left + 1
-        r.title = words.chooseMembers({limit = free - r.left + 1, team = r.round})
-        for i = 0, #e.active - 1 do
-            if e.active[i] and r.teams[i] < 0 then
-                local option = {color = colors[i + 1]}
-                r.options[i] = if e.human[i] then words.human(option) else words.computer(option)
-            end
-        end
-        return
-    end
+local function label(seat: W.Player): string
+    local option = {color = colors[seat.color + 1]}
+    return if seat.human then words.human(option) else words.computer(option)
+end
 
-    local nextTeam = r.total - r.left
-    for i = 0, #e.active - 1 do
-        if e.active[i] and r.teams[i] < 0 then
-            r.teams[i] = nextTeam
-            if r.left > 1 then nextTeam += 1 end
+-- Ask for the members of one team after the other, as long as there is a
+-- choice: a player is left for every team to come. Nothing when the person
+-- leaves all boxes empty.
+local function choose(seats: {W.Player}, count: number): Teams?
+    local teams: Teams = {}
+    local free = seats
+    local left = count
+    while left > 1 and #free > left do
+        local rows: {string} = {}
+        for _, seat in ipairs(free) do table.insert(rows, label(seat)) end
+        local limit = #free - left + 1
+        local marked = W.ui:check(words.chooseMembers({limit = limit, team = count - left + 1}), rows)
+        if #marked == 0 then return nil end
+        if #marked > limit then continue end
+        local rest: {W.Player} = {}
+        for row, seat in ipairs(free) do
+            if table.find(marked, row) then teams[seat.color] = count - left else table.insert(rest, seat) end
         end
+        free = rest
+        left -= 1
     end
+    -- The last team takes everybody left, or each of them is a team.
+    local team = count - left
+    for _, seat in ipairs(free) do
+        teams[seat.color] = team
+        if left > 1 then team += 1 end
+    end
+    return teams
+end
+
+local function review(seats: {W.Player}, teams: Teams, count: number): string
     local summary = ""
-    for team = 0, r.total - 1 do
+    for team = 0, count - 1 do
         local members: {string} = {}
-        for i = 0, #e.active - 1 do
-            if e.active[i] and r.teams[i] == team then
-                local color = colors[i + 1]
-                table.insert(members, if e.human[i] then words.human({color = color}) else color)
+        for _, seat in ipairs(seats) do
+            if teams[seat.color] == team then
+                table.insert(members, if seat.human then label(seat) else colors[seat.color + 1])
             end
         end
         summary ..= words.team({number = team + 1}) .. "   " .. table.concat(members, ", ") .. "\n"
     end
-    r.ask, r.title = "confirm", words.confirm({teams = summary})
+    return words.confirm({teams = summary})
+end
+
+local function arrange(_: E.SetupReady, _: E.SetupReadyResult)
+    local game, ui = W.game, W.ui
+    local seats = game.players
+    if #seats < 2 then return end
+    local rows = {words.keep(), words.freeForAll()}
+    for count = 2, #seats - 1 do table.insert(rows, words.form({count = count})) end
+    while true do
+        local choice = ui:pick(words.arrange(), rows)
+        if not choice or choice == 1 then return end
+        local count = if choice == 2 then #seats else choice - 1
+        local teams = choose(seats, count)
+        if not teams then return end
+        local all: {number} = {}
+        for color = 0, 7 do table.insert(all, teams[color] or -1) end
+        if not game:canAlly(all) then
+            ui:message(words.conflict())
+        elseif ui:ask(review(seats, teams, count)) then
+            game:setTeams(all)
+            return
+        end
+    end
 end
 
 return table.freeze({arrange = arrange})

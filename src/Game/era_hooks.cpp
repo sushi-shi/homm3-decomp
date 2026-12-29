@@ -118,6 +118,18 @@ bool stepping(const hero& who, const type_point& ahead)
     return who.playerOwner == player && square(who.get_location()) == square(here);
 }
 
+void setupReady()
+{
+    SetupReady e;
+    SetupReadyResult r;
+    Listener who;
+    const World::Questions open;
+    for (bool more = firstListener(onSetupReady, who); more; more = nextListener(who)) {
+        emitOne(who, e, r);
+        World::settle();
+    }
+}
+
 void weekStarted()
 {
     WeekStarted e;

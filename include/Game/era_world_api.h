@@ -5,6 +5,15 @@
 
 namespace Era {
 namespace World {
+// While it lives, the host of a network game is asked too as the map is set
+// up. The others get the map after the answers.
+class Questions {
+    Questions(const Questions&);
+    Questions& operator=(const Questions&);
+public:
+    Questions();
+    ~Questions();
+};
 // Every read and command of a running script, see era/world.py.
 int __cdecl gate(Call* call);
 // Closes the windows that the rules opened during its life and forgot.

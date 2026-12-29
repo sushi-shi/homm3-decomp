@@ -718,6 +718,9 @@ event("Visited", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict(
 # The map is read and nothing is drawn yet: no hero has risen to a level and
 # no tavern shows anybody.
 event("MapRead", dict(), dict())
+# Everybody has heroes and towns. This is the last moment to ask the person
+# who starts the game how it shall be played. The map is not drawn yet.
+event("SetupReady", dict(), dict())
 # The first day is about to begin. The whole map is in place. The game still
 # prepares things itself between the listeners, see beginMap.
 event("MapPrepared", dict(), dict())
@@ -1698,14 +1701,6 @@ event("Calendar", dict(kind=weekKind, subtype=Range(0,196), width=integer, week=
 
 
 event("NeutralLeader", dict(options=challenge), dict(lead=bool))
-# WoG 69. The questions before the first turn. answer: the row for "one", a bit for each
-# player for "some". The result goes into the next question.
-event("Alliances", dict(step=Choice("start count team"), active=Array(bool,8), human=Array(bool,8),
-                        teams=Array(Range(-1,7),8), total=Range(0,8), left=Range(0,8), round=Range(0,9),
-                        answer=Range(0,255), text=Text(400)),
-      dict(ask=Choice("none pair one some confirm"), teams=Array(Range(-1,7),8), total=Range(0,8),
-           left=Range(0,8), round=Range(0,9), title=Text(440), options=Array(Text(40),8),
-           hints=Array(Text(120),2), text=Text(400)))
 
 
 event("Coffers", dict(subtype=integer), dict(traps=bool, scrolls=bool))
