@@ -8,6 +8,8 @@ struct Commander;
 struct CommanderStats;
 struct CommanderStatsResult;
 struct Officer;
+struct OfficerLessonResult;
+struct Adventurer;
 struct HeroLevel;
 struct HeroLevelResult;
 void forgetOfficer(int heroId);
@@ -37,6 +39,9 @@ void officerWear(hero* who);
 void officerSecrets(hero* const* sides);
 void officerOpal(const hero* who);
 void describeOfficer(hero* who, HeroLevel& level);
+// Both kinds of level-up grant a single, bounded class lesson.
+bool validOfficerLesson(const Commander& npc, const Adventurer& leader, const OfficerLessonResult& lesson);
+void applyOfficerLesson(int heroId, int former, const OfficerLessonResult& lesson);
 bool checkOfficer(const HeroLevel& level, const HeroLevelResult& result);
 void applyOfficer(hero* who, const HeroLevel& level, const HeroLevelResult& result);
 void finishOfficer(int side);

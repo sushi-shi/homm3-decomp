@@ -28,7 +28,10 @@ local function rules(e: E.CommanderRules, r: E.CommanderRulesResult)
     r.limit = if G.enabled("six_commander_skills")
         then G.measure("limit", 4, { of = "six_commander_skills", low = 4, high = 6 })
         else 4
-    if r.enhanced then r.initialAbilities = Traits.innate(e.faction) end
+    if e.starting and r.starts then
+        r.startingFaction = e.faction
+        if r.enhanced then r.initialAbilities = Traits.innate(r.startingFaction) end
+    end
     if r.choose then
         local text = T.commander_class
         r.title = text.title()

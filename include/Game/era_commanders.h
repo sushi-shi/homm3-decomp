@@ -58,8 +58,9 @@ bool giveCommander(hero* who, int item);
 // Querying a planned deployment never changes the Commander already in battle.
 enum CommanderUse { commanderPlain, commanderWindow, commanderBattle, commanderEstimate, commanderPromotion };
 bool commanderNumbers(hero* who, const Commander& npc, bool enhanced, CommanderStatsResult& stats,
-                      CommanderUse use, Officer* officer=NULL);
-bool commanderStats(hero* who, CommanderStatsResult& stats, CommanderUse use=commanderPlain);
+                      CommanderUse use, Officer* officer=NULL, const Officer* previous=NULL);
+bool commanderStats(hero* who, CommanderStatsResult& stats, CommanderUse use=commanderPlain,
+                    const Officer* previous=NULL);
 void beginCommanders();
 bool commanderHasRecord(const army& actor);
 int commanderAbilities(const army* actor, hero* owner);

@@ -1696,24 +1696,33 @@ companion = record("Commander", status=Choice("absent alive dead"), faction=Rang
                    # CO:X2 changes Level before the next level check
                    # refreshes the two stored primary values.
                    healthOffset=integer, damageOffset=integer)
-# A new faction can invalidate a previously selected spell. The saved
-# spell is one-based, with zero meaning the class default.
-event("CommanderRules", dict(hero=integer, faction=Range(0,8), changing=bool, selection=wrapping, purchased=bool),
+# Starting ranks only apply before a hero's first saved Commander. A faction
+# of -1 follows the hero. Resistance -1 follows the initial Magic rank.
+# The saved spell is one-based, with zero meaning the class default.
+event("CommanderRules", dict(hero=integer, faction=Range(0,8), changing=bool, selection=wrapping, purchased=bool,
+                              starting=bool, profession=Range(-1,17)),
       dict(enabled=bool, starts=bool, choose=bool, enhanced=bool, limit=Range(0,6), initialAbilities=Range(0,32767),
+           startingFaction=Range(-1,8), initialSkills=Array(Range(0,5),6), initialResistance=Range(-1,5),
            guards=bool, resurrect=bool, maxLevel=Range(0,74), maxRank=Range(0,5), forgetSpell=bool,
            title=Text(64), automatic=Text(64), cancel=Text(80)), query=True)
-# First valid action owns each award or level. An offer resumes the same
-# listener after the player selects a skill or switches to automatic choices.
+# Both the hero's lesson and the commander's own promotion can train a
+# class. Only newly earned credits draw on the bounded award for the level.
+officerLesson=record("OfficerLessonResult", train=bool, path=officerClass, retained=Range(0,9999), earned=Range(0,6),
+                     inherit=bool, second=Range(0,511))
+# First valid action owns each award or level. Training may promote directly
+# or offer a choice. An offer resumes the same listener after the player
+# selects a skill or switches to automatic choices.
 # Initial XP precedes the map scripts. A replacement starting total can reduce it.
 event("CommanderProgress", dict(npc=companion, hero=Range(0,155), owner=Range(-1,7),
                                 phase=Choice("award train answer equip"), earned=integer, human=bool,
                                 limit=Range(0,6), archetype=Range(0,17), choice=Range(-1,20), initial=bool,
-                                maxLevel=Range(0,74), maxRank=Range(0,5), pack=Array(Range(-1,170),64)),
+                                maxLevel=Range(0,74), maxRank=Range(0,5), pack=Array(Range(-1,170),64),
+                                leader=adventurer, inherited=officerClass, second=Range(0,511)),
       # Choices 0..5 are basic skills, 6..20 the extra abilities.
       dict(action=Choice("pass credit offer promote equip"), experience=stock, refresh=bool,
            consume=bool, gold=stock, remaining=bool, automatic=bool, offers=Range(0,6),
            options=Array(Range(0,20),6), learn=Range(-1,20), resistance=bool,
-           equip=Array(Range(-1,63),6)), actions=True)
+           equip=Array(Range(-1,63),6), officer=officerLesson), actions=True)
 wornItems = Array(Range(0,19),171)
 # A row binds one item to a primary bonus and optional skill. A zero
 # slot leaves it unused. The binding persists across reloads.
@@ -2418,11 +2427,6 @@ event("AdventureQuote", dict(visit=adventure, goods=adventureGoods, leader=adven
 # selected upgrade from its observed rank, at most to rank three.
 rankChange=record("EngineeringChange", index=Range(0,23), expected=mastery, rank=mastery)
 equipmentLesson=record("EquipmentLesson", upgrade=rankChange, note=Text(1100), primary=Range(0,4), praise=Text(200))
-officerClass = Range(0,29)
-# The stored balance may shrink with a change of equipment or path. Only
-# the newly earned part draws on the bounded award for this lesson.
-officerLesson=record("OfficerLessonResult", train=bool, path=officerClass, retained=Range(0,9999), earned=Range(0,6),
-                     inherit=bool, second=Range(0,511))
 # Live computer heroes after the setup pass. A retraining listener gets
 # the hero's own ranks in one fresh view with the equipment removed.
 levelRival = record("LevelRival", active=bool, tyrant=bool, rank=Range(0,20),
@@ -2535,24 +2539,30 @@ event("OfficerCareer",dict(leader=adventurer, npc=companion, ancient=officerBonu
                          opal=stock, pendant=stock, selected=Range(-1,69)),
       dict(maximum=Range(0,9999), master=bool, traits=officerBonus, constant=integer, dwarf=stat, golem=stat, spell=Range(0,69)),
       query=True)
-# A stack defeat or a spell burst can earn a credit. "pick" accepts an
-# offered path. At "wear" each equipped slot sees the item's new win total.
-# The shared HeroLevel lesson handles training with the computer's hero.
+# A defeat, burst or cast can earn a credit. A rule can choose a path
+# directly or request a menu. A pick must match the player's actual answer.
+# At wear each equipped slot sees the item's new win total.
 officerStep=Choice("nothing first promotion passive")
-event("OfficerGrowth",dict(kind=Choice("kill pick burst wear"), step=officerStep, path=officerClass, kills=Range(0,9999),
+event("OfficerGrowth",dict(kind=Choice("kill pick burst wear cast"), step=officerStep, path=officerClass, kills=Range(0,9999),
                          maximum=Range(0,9999), unlock=Range(0,3), answer=Range(-1,29),
                          credits=stock, human=bool, inherited=officerClass,
+                         interactive=bool, leader=adventurer, npc=companion, officer=officer,
                          equipment=Array(Range(-1,155),6), wins=Array(stock,6)),
       dict(path=officerClass, kills=Range(0,9999), counted=bool, gain=Range(-1,7), amount=stat, step=officerStep,
-           inherit=bool, sound=Text(32), battles=Array(Range(0,32767),6)))
+           inherit=bool, second=Range(0,511), sound=Text(32), battles=Array(Range(0,32767),6)))
 # The texts of the windows in which a commander gets its class. Names and hints
 # stand at the number of the class, "offered" marks what may be chosen now. With
 # "about" only the five texts of the window for a right click on this class.
 # "aura" is that of the commander now, the last four are as in StackDescription.
+# Illustrated menus have nine or eighteen places. Zero leaves a place blank.
+# A text-only menu lists the named offers without requiring any portraits.
+officerPlace=record("OfficerPlace", path=officerClass, picture=Range(0,28))
 event("OfficerMenu",dict(step=officerStep, path=officerClass, faction=Range(0,8), unlock=Range(0,3), about=Range(0,29),
-                         aura=integer, chance=stat, distance=stock, summons=integer, spell=Text(64)),
+                         aura=integer, chance=stat, distance=stock, summons=integer, spell=Text(64),
+                         officer=officer, leader=adventurer, npc=companion, proposed=officerClass),
       dict(title=Text(480), info=Text(480), former=Text(200), confirm=Text(80), names=Array(Text(80),30),
            hints=Array(Text(120),30), offered=Array(bool,30), page=Array(Text(480),5),
+           places=Array(officerPlace,18), bases=Array(officerClass,9),
            later=Text(80), question=Text(200)))
 # The two secret classes. "kills" unlock the Fire Mage after a battle, clicks
 # on the classes in the right order the Ancient. "clue" is a riddle.
@@ -2567,11 +2577,11 @@ gearProgress = record("GearProgress", bonus=stock, nextBonus=stock, winsToNext=s
                       bow=bowStage, winsToShoot=stock, winsToClearWalls=stock, winsToLongShot=stock)
 # "next" is the experience for the next level, "classText" what the window tells of the first
 # power of the class when it is not the text of the table.
-# The panel and deployment include a current officer when Advanced Classes
-# is active. Only the estimate uses raw hero skills in place of effective ones.
+# The panel and deployment include a current officer when available. During
+# a mid-battle promotion previous is the profile before the change.
 event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=Range(0,255), heroDefense=Range(0,255),
                              context=Choice("plain panel deployment estimate promotion"), hero=Range(0,155),
-                             officer=officer, heroResistance=advanced, axe=stock, boots=stock, shield=stock),
+                             officer=officer, previous=officer, heroResistance=advanced, axe=stock, boots=stock, shield=stock),
       dict(attack=stat, defense=stat, hp=amount, low=amount, high=amount, speed=Range(0,99),
            resistance=Range(0,100), power=amount, spell=Range(-1,69), casts=Range(0,20),
            additional=Range(-1,69), ranged=bool, flight=bool, twice=bool, freeAttack=bool,
@@ -2585,8 +2595,7 @@ event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=Range(0,25
            share=Range(0,100), bribe=Range(0,100), lure=Range(0,100), overWalls=bool, longShot=bool,
            # The window and the creature table show magic power before cast-time modifiers.
            displayPower=amount, worth=stock, gear=Array(gearProgress,6),
-           enchantmentTurns=stat, enchantmentRank=mastery,
-           slayer=bool, bless=bool, prayer=bool, closeShot=bool), query=True)
+           enchantments=Array(hitCast,3), closeShot=bool, refresh=bool), query=True)
 # A Commander reacts to a new round, a stack's turn or a successful attack.
 # A turn may choose a fixed spell or a range for the battle's own draw.
 event("CommanderAction", dict(phase=Choice("round turn strike"), faction=Range(0,8), hero=Range(-1,155),

@@ -24,6 +24,8 @@
 #include "era_engineering.h"
 #include "era_field_training.h"
 #include "era_hits.h"
+#include "era_actions.h"
+#include "era_strikes.h"
 #include "era_damage.h"
 #include "era_rounds.h"
 #include "era_mastery.h"
@@ -67,8 +69,6 @@ static void message(const char* text)
 // Revival keeps the same career.
 void forgetOfficer(int id)
 {
-    if (!handles(onOfficerCareer) && !handles(onOfficerGrowth))
-        return;
     int i;
     for (i=0; i<kNumSpells; ++i)
         setCareerValue(id,SpellPurchase+i,0);
@@ -207,11 +207,25 @@ void officerOpal(const hero* who)
         countCareer(who->id,OpalVisits,1);
 }
 
+// A progression rule can use the saved path, credits and skill ranks
+// without supplying a separate percentage table.
+static void baseCareer(OfficerCareerResult& r)
+{
+    memset(&r,0,sizeof(r));
+    r.maximum=9999;
+    r.spell=-1;
+    for (int i=0; i<8; ++i)
+        r.traits[i]=100;
+}
+
 static bool career(const hero* h,Commander npc,OfficerCareerResult& r)
 {
-    if (!handles(onOfficerCareer) || !h ||
-        unsigned(h->id)>=kNumHeroes || unsigned(h->hero_class)>=kNumHeroClasses)
+    if (!h || unsigned(h->id)>=kNumHeroes || unsigned(h->hero_class)>=kNumHeroClasses)
         return false;
+    if (!handles(onOfficerCareer)) {
+        baseCareer(r);
+        return handles(onOfficerGrowth) || handles(onOfficerSpell) || handles(onOfficerAura);
+    }
     OfficerCareer e={{0}};
     npc.abilities|=commandAbility(*h);
     adventurer(h,e.leader);
@@ -248,12 +262,14 @@ static void profile(const hero* who,const Commander& npc,const OfficerCareerResu
     memcpy(o.traits,r.traits,sizeof(o.traits));
 }
 
-static bool describe(hero* who,Officer& o)
+static bool describe(hero* who,Officer& o,Commander* npc=NULL)
 {
     Commander c;
     OfficerCareerResult r={0};
     if (!who || !commanderState(who,c) || !c.status || !career(who,c,r))
         return false;
+    if (npc)
+        *npc=c;
     profile(who,c,r,o);
     return true;
 }
@@ -273,7 +289,7 @@ bool officerRecord(hero& who,Commander& c,Officer& o)
     return true;
 }
 
-enum { growthKill, growthPick, growthBurst, growthWear };
+enum { growthKill, growthPick, growthBurst, growthWear, growthCast };
 enum { stepNothing, stepFirst, stepPromotion, stepPassive };
 
 // 12367 Com_Opt.txt and 36030 Com_Opt2.txt. Each class has a name above its
@@ -296,15 +312,18 @@ class PathWindow : public WindowDriver {
 
     bool first() const { return m_question.step==stepFirst; }
     int count() const { return first() ? 9 : 18; }
-    int classOf(int place) const { return first() ? 1+place : 11+place/2+place%2*10; }
+    int classOf(int place) const { return m_words.places[place].path; }
 
     void about(int id, bool former) const
     {
+        if (!id)
+            return;
         static OfficerMenuResult words;
         memset(&words,0,sizeof(words));
         OfficerMenu e=m_question;
         e.about=id;
-        strncpy(e.spell,akSpellTraits[m_officer.spell].m_name,sizeof(e.spell)-1);
+        if (unsigned(m_officer.spell)<kNumSpells)
+            strncpy(e.spell,akSpellTraits[m_officer.spell].m_name,sizeof(e.spell)-1);
         if (former)
             e.step=stepFirst;
         if (!emit(e,words))
@@ -320,8 +339,14 @@ class PathWindow : public WindowDriver {
     {
         for (int i=0; i<count(); ++i) {
             const int id=classOf(i);
+            if (!id) {
+                setVisible(r,1+i,false);
+                setVisible(r,Name+i,false);
+                setVisible(r,Box+i,false);
+                continue;
+            }
             char picture[16];
-            sprintf(picture,"C_Opt%d.pcx",first() ? 1+i : 11+i);
+            sprintf(picture,"C_Opt%d.pcx",m_words.places[i].picture);
             change(r,WindowChangePicture,1+i,0,picture);
             setHint(r,1+i,m_words.hints[id]);
             setText(r,Name+i,m_words.names[id]);
@@ -338,8 +363,10 @@ class PathWindow : public WindowDriver {
 
     void mark(int place, WindowResult& r)
     {
-        launch_sample("Button.wav");
         const int id=classOf(place);
+        if (!id)
+            return;
+        launch_sample("Button.wav");
         m_chosen=m_words.offered[id] && m_chosen!=id ? id : -1;
         for (int i=0; i<count(); ++i)
             setFrame(r,Box+i,classOf(i)==m_chosen);
@@ -357,8 +384,8 @@ public:
         } else if (e.action==WindowActionRight) {
             if (e.item>0 && e.item<=count())
                 about(classOf(e.item-1),false);
-            else if (!first() && e.item>Base && e.item<Base+9)
-                about(e.item-Base,false);
+            else if (!first() && e.item>Base && e.item<=Base+9)
+                about(m_words.bases[e.item-Base-1],false);
             else if (!first() && e.item==Former)
                 about(m_question.path,true);
         } else if (e.action==WindowActionRelease) {
@@ -372,17 +399,22 @@ public:
     }
 };
 
-// Collect a choice without spending credits or changing the officer. In
-// particular, becoming an Arcanist includes choosing a distinct passive.
-static int choosePath(hero* who,int step)
+// Collect a choice without spending credits or changing the officer.
+static int choosePath(hero* who,int step,int proposed=0)
 {
     Officer o={0};
-    if (!describe(who,o) || !handles(onOfficerMenu))
+    Commander npc;
+    if (!handles(onOfficerMenu) || !describe(who,o,&npc))
         return -1;
     const MemoryActor actor=MemoryActor::forHero(who->id,who->playerOwner);
-    static OfficerMenuResult r;
+    std::auto_ptr<OfficerMenuResult> alternatives(new OfficerMenuResult);
+    OfficerMenuResult& r=*alternatives;
     memset(&r,0,sizeof(r));
     OfficerMenu e={step,o.path,o.faction};
+    e.npc=npc;
+    e.officer=o;
+    e.proposed=proposed;
+    adventurer(who,e.leader);
     e.unlock=secretClasses();
     e.aura=o.traits[7];
     // A class preview starts a new career without stacks or distance from a previous battle.
@@ -401,11 +433,39 @@ static int choosePath(hero* who,int step)
             return -1;
         const int second=askRadio(r.title,names,count,0);
         Officer current={0};
-        if (!actor.current() || second<0 || second>=count || !describe(who,current) ||
-            current.path!=o.path || current.faction!=o.faction || current.kills!=o.kills)
+        Commander live;
+        if (!actor.current() || second<0 || second>=count || !describe(who,current,&live) ||
+            memcmp(&live,&npc,sizeof(live)) || memcmp(&o,&current,sizeof(o)))
             return -1;
         return factions[second];
     }
+    // The two screens fix the number of pictures, not the class IDs.
+    // If the pack supplies only names, all of its offers remain reachable.
+    int places[30]={0},paths[29],count=0;
+    bool illustrated=true,available=false;
+    const int size=step==stepFirst ? 9 : 18;
+    int i;
+    for (i=0; i<size; ++i) {
+        const OfficerPlace& place=r.places[i];
+        if (!place.path)
+            continue;
+        if (!place.picture || places[place.path])
+            illustrated=false;
+        places[place.path]=i+1;
+    }
+    for (i=1; i<=29; ++i) {
+        if (r.offered[i]) {
+            if (!r.names[i][0])
+                return -1;
+            available=true;
+            if (!places[i])
+                illustrated=false;
+        }
+        if (r.offered[i] || (step==stepFirst && places[i] && r.names[i][0]))
+            paths[count++]=i;
+    }
+    if (!available)
+        return -1;
     PathWindow driver(o,e,r);
     WindowState state;
     state.player=who->playerOwner;
@@ -413,27 +473,33 @@ static int choosePath(hero* who,int step)
     state.name=who->name;
     const int kind=step==stepFirst ? WindowKindCommanderChoice : WindowKindCommanderPromotion;
     int chosen=-1;
-    if (haveWindow(kind)) {
+    if (illustrated && haveWindow(kind)) {
         if (showWindow(kind,state,&driver))
             chosen=driver.chosen();
     } else {
-        // Preview before accepting. A sequence of first-class selections
-        // can solve the Ancient's riddle even without the illustrated hall.
-        const char* names[10];
-        int paths[9],count=0;
-        for (int i=1; i<=29 && count<9; ++i)
-            if (r.offered[i] || (step==stepFirst && i<=9)) {
-                names[count]=r.names[i];
-                paths[count++]=i;
+        // A radio box can hold twelve rows including next page and cancel.
+        const char* names[12];
+        const bool pages=count>11;
+        int first=0;
+        while (actor.current()) {
+            int n=0;
+            while (first+n<count && n<(pages ? 10 : 11)) {
+                names[n]=r.names[paths[first+n]];
+                ++n;
             }
-        names[count]=r.later;
-        while (count && actor.current()) {
-            int selected=askRadio(r.title,names,count+1,count);
-            if (!actor.current() || selected<0 || selected>=count)
+            if (pages)
+                names[n++]="...";
+            names[n]=r.later;
+            int selected=askRadio(r.title,names,n+1,n);
+            if (!actor.current() || selected<0 || selected>=n)
                 break;
-            const int path=paths[selected];
-            if (step==stepFirst)
-                secret(1,39+path);
+            if (pages && selected==n-1) {
+                first=first+10<count ? first+10 : 0;
+                continue;
+            }
+            const int path=paths[first+selected];
+            if (step==stepFirst && places[path])
+                secret(1,39+places[path]);
             if (!r.offered[path]) {
                 message(r.hints[path]);
                 continue;
@@ -447,10 +513,32 @@ static int choosePath(hero* who,int step)
         }
     }
     Officer current={0};
-    if (!actor.current() || unsigned(chosen)>=30 || !r.offered[chosen] || !describe(who,current) ||
-        current.path!=o.path || current.faction!=o.faction || current.kills!=o.kills)
+    Commander live;
+    if (!actor.current() || unsigned(chosen)>=30 || !r.offered[chosen] || !describe(who,current,&live) ||
+        memcmp(&live,&npc,sizeof(live)) || memcmp(&o,&current,sizeof(o)))
         return -1;
     return chosen;
+}
+
+static bool validPath(int former,int next,int faction,bool inherit,int second);
+
+static void growthFacts(const hero* who,const Commander& npc,const Officer& o,OfficerGrowth& e)
+{
+    e.npc=npc;
+    e.officer=o;
+    adventurer(who,e.leader);
+    e.path=o.path;
+    e.kills=o.kills;
+    e.maximum=o.maximum;
+    e.unlock=secretClasses();
+    e.human=e.leader.human;
+    e.inherited=o.inherited;
+    for (int i=0; i<6; ++i) {
+        e.equipment[i]=npc.equipment[i];
+        const int gear=npc.equipment[i]-eArtifactAxeOfSmashing;
+        if (unsigned(gear)<10)
+            e.wins[i]=max(0,careerValue(who->id,GearWins+gear));
+    }
 }
 
 // A declined invitation waits until the next fight. Earning a credit is
@@ -458,34 +546,36 @@ static int choosePath(hero* who,int step)
 static bool grow(hero* who,OfficerGrowth& e,bool ask)
 {
     Officer o={0};
-    if (!describe(who,o) || !handles(onOfficerGrowth))
+    Commander npc;
+    if (!handles(onOfficerGrowth) || !describe(who,o,&npc))
         return false;
-    e.path=o.path;
-    e.kills=o.kills;
-    e.maximum=o.maximum;
-    e.unlock=secretClasses();
-    e.human=unsigned(who->playerOwner)<kNumPlayers && gpGame->IsHuman(who->playerOwner);
-    e.inherited=o.inherited;
+    growthFacts(who,npc,o,e);
+    e.interactive=ask;
     OfficerGrowthResult r={0};
     r.path=o.path;
     r.kills=o.kills;
     r.gain=-1;
-    if (!emit(e,r) || (r.path!=o.path && (e.kind!=growthPick || r.path!=e.answer)) ||
-        (r.inherit && r.path==o.path) || (r.step==stepPassive && r.path==o.path) ||
-        (e.kind==growthPick && (r.counted || r.step==stepFirst || r.step==stepPromotion)) ||
+    if (!emit(e,r) || !validSample(r.sound,sizeof(r.sound)) ||
+        !validPath(o.path,r.path,o.faction,r.inherit!=0,r.second) ||
+        (r.step==stepPassive && (r.path==o.path || r.second)) ||
+        ((r.step==stepFirst || r.step==stepPromotion) && (e.kind==growthPick || r.path!=o.path)) ||
+        (e.kind==growthPick && (r.counted || r.kills>o.kills || (r.path!=o.path && r.path!=e.answer))) ||
         (r.gain<0 && r.amount) || r.kills>max(o.maximum,o.kills) ||
         r.kills>o.kills+1)
         return false;
     if (r.step==stepPassive) {
-        const int second=ask ? choosePath(who,stepPassive) : -1;
+        const int second=ask ? choosePath(who,stepPassive,r.path) : -1;
         if (second<0)
             return true;
-        setCareerValue(who->id,SecondPassive,1<<second);
+        r.second=1<<second;
     }
-    if (r.path!=o.path)
-        setCareerValue(who->id,InheritedPath,r.inherit ? o.path : 0);
-    setCareerValue(who->id,CommanderPath,r.path);
-    setCareerValue(who->id,CommanderKills,r.kills);
+    OfficerLessonResult change={0};
+    change.train=true;
+    change.path=r.path;
+    change.retained=r.kills;
+    change.inherit=r.inherit;
+    change.second=r.second;
+    applyOfficerLesson(who->id,o.path,change);
     if (r.gain>=0) {
         countCareer(who->id,AncientTraining+r.gain,r.amount);
         countCareer(who->id,AncientTotal,r.amount);
@@ -500,58 +590,68 @@ static bool grow(hero* who,OfficerGrowth& e,bool ask)
             return true;
         OfficerGrowth pick={growthPick,r.step};
         pick.answer=chosen;
+        pick.credits=e.credits;
         return grow(who,pick,true);
     }
     return false;
 }
 
-// The hero's path and credits are already in the shared level snapshot.
+// The same leader facts are useful to a Commander pack running without
+// the hero career or workshop rules.
 void describeOfficer(hero* who, HeroLevel& level)
 {
-    if (!advancedClasses() || !who || unsigned(who->playerOwner)>=kNumPlayers || level.human || !level.owned)
+    if (!who || !level.owned || unsigned(who->playerOwner)>=kNumPlayers)
         return;
     Commander npc;
-    if (commanderState(who,npc))
+    if (commanderState(who,npc)) {
+        if (!level.career)
+            adventurer(who,level.leader);
         level.officer=npc;
-}
-
-bool checkOfficer(const HeroLevel& level, const HeroLevelResult& result)
-{
-    const OfficerLessonResult& proposal=result.officer;
-    if (!proposal.train)
-        return !proposal.path && !proposal.retained && !proposal.earned && !proposal.inherit && !proposal.second;
-    if (level.phase!=HeroLevelPhaseLessons || result.action!=HeroLevelActionTrain ||
-        !level.career || !level.owned || level.human || !level.officer.status || level.leader.hero!=level.hero)
-        return false;
-    // The rank has no class at 10 or 20. A recruit takes a first class.
-    // Later lessons keep the current path or promote it to a higher class.
-    const int path=level.leader.commander;
-    const int next=proposal.path;
-    if (path<0 || path==10 || path==20 || path>29 || !next || next==10 || next==20 ||
-        (path==0 && next>=10) ||
-        (path!=0 && next!=path && (path>=10 || next<10)))
-        return false;
-    // A lesson can keep the former path's ability or grant a single
-    // passive distinct from the native one, only when changing paths.
-    if ((next==path && (proposal.inherit || proposal.second)) ||
-        (proposal.second && ((proposal.second & (proposal.second-1)) ||
-                             (proposal.second & (1<<level.officer.faction)))))
-        return false;
-    return proposal.retained<=level.leader.kills && (path || !proposal.earned) &&
-        proposal.retained+proposal.earned<=9999;
-}
-
-void applyOfficer(hero* who, const HeroLevel& level, const HeroLevelResult& result)
-{
-    if (result.officer.train) {
-        if (result.officer.path!=level.leader.commander) {
-            setCareerValue(who->id,InheritedPath,result.officer.inherit ? level.leader.commander : 0);
-            if (result.officer.second)
-                setCareerValue(who->id,SecondPassive,result.officer.second);
-        }
-        setCareerValue(who->id,CommanderPath,result.officer.path);
-        setCareerValue(who->id,CommanderKills,result.officer.retained+result.officer.earned);
     }
+}
+
+// A change of class can keep the former path and grant one additional
+// faction passive. The progression graph and class numbers belong to the rule.
+static bool validPath(int former,int next,int faction,bool inherit,int second)
+{
+    if (unsigned(former)>29 || unsigned(next)>29 || (former && !next))
+        return false;
+    if (next==former)
+        return !inherit && !second;
+    return (!inherit || former) && !(second & (second-1)) && !(second & (1<<faction));
+}
+
+bool validOfficerLesson(const Commander& npc,const Adventurer& leader,const OfficerLessonResult& lesson)
+{
+    if (!lesson.train)
+        return !lesson.path && !lesson.retained && !lesson.earned && !lesson.inherit && !lesson.second;
+    return npc.status && validPath(leader.commander,lesson.path,npc.faction,lesson.inherit!=0,lesson.second) &&
+        lesson.retained<=leader.kills && lesson.retained+lesson.earned<=9999;
+}
+
+bool checkOfficer(const HeroLevel& level,const HeroLevelResult& result)
+{
+    if (result.officer.train && (level.phase!=HeroLevelPhaseLessons || result.action!=HeroLevelActionTrain ||
+        !level.owned || level.leader.hero!=level.hero))
+        return false;
+    return validOfficerLesson(level.officer,level.leader,result.officer);
+}
+
+void applyOfficerLesson(int heroId,int former,const OfficerLessonResult& lesson)
+{
+    if (!lesson.train)
+        return;
+    if (lesson.path!=former) {
+        setCareerValue(heroId,InheritedPath,lesson.inherit ? former : 0);
+        setCareerValue(heroId,SecondPassive,lesson.second);
+    }
+    setCareerValue(heroId,CommanderPath,lesson.path);
+    setCareerValue(heroId,CommanderKills,lesson.retained+lesson.earned);
+}
+
+void applyOfficer(hero* who,const HeroLevel& level,const HeroLevelResult& result)
+{
+    applyOfficerLesson(who->id,level.leader.commander,result.officer);
 }
 
 // A field stack and a commander's preview share the same ability text.
@@ -602,7 +702,7 @@ const char* stackDescription(const army* a)
 struct OfficerBattle {
     hero* owner;
     army* stack;
-    int type;
+    int type, generation;
     Officer officer;
     bool closeShot, deferred;
     // Aura of Command: whether it can work, which slots it strengthens and by
@@ -620,7 +720,8 @@ static int s_taught;
 
 static bool active(const OfficerBattle& f)
 {
-    return f.owner && f.stack && f.type==f.stack->armyType && f.stack->numTroops>0;
+    return f.owner && f.stack && f.type==f.stack->armyType && f.stack->numTroops>0 &&
+        f.generation && f.generation==stackGeneration(*f.stack);
 }
 
 static OfficerBattle* identify(const army* a)
@@ -649,14 +750,16 @@ static void refresh(OfficerBattle& f)
 
 // A promotion can change the aura and mastery powers before the fight
 // ends. Reapply just those powers, leaving the stack's wounds and charges.
-static void trainOfficer(int side,bool fire)
+static void trainOfficer(int side,int kind)
 {
+    if (unsigned(side)>=2 || !handles(onOfficerGrowth))
+        return;
     OfficerBattle& f=s_force[side];
     if (!f.owner || unsigned(f.owner->playerOwner)>=kNumPlayers)
         return;
     const MemoryActor actor=MemoryActor::forHero(f.owner->id,f.owner->playerOwner);
-    const int path=f.officer.path,master=f.officer.master;
-    OfficerGrowth e={fire ? growthBurst : growthKill};
+    const Officer previous=f.officer;
+    OfficerGrowth e={kind};
     e.credits=s_credits[side];
     e.answer=-1;
     const bool deferred=grow(f.owner,e,!f.deferred && localOfficer(f.owner));
@@ -665,29 +768,34 @@ static void trainOfficer(int side,bool fire)
     f.deferred=f.deferred || deferred;
     s_credits[side]=e.credits;
     refresh(f);
-    if (gpCombatManager && active(f) && (path!=f.officer.path || master!=f.officer.master)) {
+    if (gpCombatManager && active(f) && memcmp(&previous,&f.officer,sizeof(previous))) {
         CommanderStatsResult stats;
-        if (commanderStats(f.owner,stats,commanderBattle)) {
-            if (path==f.officer.path)
-                stats.slayer=0;
+        if (commanderStats(f.owner,stats,commanderBattle,&previous) && stats.refresh && active(f)) {
             joinOfficer(f.stack,f.owner,f.officer,stats);
+            officerAuras(*gpCombatManager,true);
         }
-        officerAuras(*gpCombatManager,true);
     }
 }
 
 // A burst has its own training opportunity even when no stack died.
 void officerLesson(int side)
 {
-    trainOfficer(side,true);
+    trainOfficer(side,growthBurst);
 }
 
 void officerStats(const hero* who,CommanderStats& e)
 {
-    OfficerCareerResult r={0};
-    if (!e.npc.status || !career(who,e.npc,r))
+    if (!e.npc.status)
         return;
+    OfficerCareerResult r={0};
+    // Estimates see only the saved training record. Recomputing a full
+    // hero view while valuing an army would reenter the same estimate.
+    const bool full=e.context==commanderWindow || e.context==commanderBattle;
+    if (!full || !career(who,e.npc,r))
+        baseCareer(r);
     profile(who,e.npc,r,e.officer);
+    if (!full)
+        return;
     e.heroResistance=skillRank(who,eSecSkillMagicResistance);
     e.axe=careerValue(who->id,GearWins);
     e.boots=careerValue(who->id,GearWins+5);
@@ -701,21 +809,22 @@ void joinOfficer(army* stack,hero* who,const Officer& officer,const CommanderSta
     if (!officer.level || !who || officer.hero!=who->id || !stack || unsigned(stack->group)>=2 ||
         !gpCombatManager || gpCombatManager->Heroes[stack->group]!=who)
         return;
-    OfficerBattle& f=s_force[stack->group];
-    f.owner=who;
-    f.officer=officer;
-    f.closeShot=stats.closeShot!=0;
-    f.stack=stack;
-    f.type=stack->armyType;
-    if (!stats.enchantmentTurns)
-        return;
-    const TSkillMastery rank=TSkillMastery(stats.enchantmentRank);
-    if (stats.bless)
-        stack->SetSpellInfluence(eSpellBless,stats.enchantmentTurns,rank,NULL);
-    if (stats.prayer)
-        stack->SetSpellInfluence(eSpellPrayer,stats.enchantmentTurns,rank,NULL);
-    if (stats.slayer)
-        stack->SetSpellInfluence(eSpellSlayer,stats.enchantmentTurns,rank,NULL);
+    const int generation=stackGeneration(*stack);
+    if (handles(onOfficerCareer) || handles(onOfficerGrowth) || handles(onOfficerSpell) ||
+        handles(onOfficerAura) || stats.closeShot) {
+        OfficerBattle& f=s_force[stack->group];
+        f.owner=who;
+        f.officer=officer;
+        f.closeShot=stats.closeShot!=0;
+        f.stack=stack;
+        f.type=stack->armyType;
+        f.generation=generation;
+    }
+    for (int i=0; i<3; ++i) {
+        const HitCast& effect=stats.enchantments[i];
+        if (effect.turns && generation && generation==stackGeneration(*stack))
+            stack->SetSpellInfluence(effect.spell,effect.turns,TSkillMastery(effect.rank),NULL);
+    }
 }
 
 // Wins belong to an item type on this hero. The commander's six equipped
@@ -727,17 +836,22 @@ void officerWear(hero* who)
         return;
     OfficerGrowth e={growthWear};
     OfficerGrowthResult r={0};
+    Officer o={0};
+    OfficerCareerResult traits={0};
+    if (c.status && career(who,c,traits))
+        profile(who,c,traits,o);
+    growthFacts(who,c,o,e);
+    e.answer=-1;
     int won[10]={0};
     int i;
     for (i=0; i<6; ++i)
         if (unsigned(c.equipment[i]-eArtifactAxeOfSmashing)<10)
             ++won[c.equipment[i]-eArtifactAxeOfSmashing];
     for (i=0; i<6; ++i) {
-        e.equipment[i]=c.equipment[i];
         r.battles[i]=c.battles[i];
         const int gear=c.equipment[i]-eArtifactAxeOfSmashing;
         if (unsigned(gear)<10)
-            e.wins[i]=min(INT_MAX-won[gear],max(0,careerValue(who->id,GearWins+gear)))+won[gear];
+            e.wins[i]=min(INT_MAX-won[gear],e.wins[i])+won[gear];
     }
     if (!emit(e,r))
         return;
@@ -1187,7 +1301,7 @@ bool officerCloseShot(const army* a)
 // 11946 one more stack counts for the class.
 void officerCredit(int side)
 {
-    trainOfficer(side,false);
+    trainOfficer(side,growthKill);
 }
 
 // The first automatic action can retire unused casts. Neutral commanders
@@ -1337,6 +1451,6 @@ void officerTaught()
     const int side=s_taught-1;
     s_taught=0;
     if (side>=0)
-        officerCredit(side);
+        trainOfficer(side,growthCast);
 }
 }

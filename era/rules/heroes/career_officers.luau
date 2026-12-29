@@ -6,6 +6,7 @@ local C = require("../api/catalog")
 local A = require("./career_basics")
 local Gear = require("./career_gear")
 local Roles = require("./career_officer_roles")
+local spells = require("./class_influences").spell
 
 local specialists: {[number]: {number}} = {
     [4] = {0, -20, 10, -10, 0, 10, 10},
@@ -92,7 +93,7 @@ local function growth(e: E.OfficerGrowth, r: E.OfficerGrowthResult)
     r.path = e.path
     r.kills = e.kills
     r.gain = -1
-    if e.kind == "kill" or e.kind == "burst" then
+    if e.kind == "kill" or e.kind == "burst" or e.kind == "cast" then
         -- Fire lessons bypass the four ordinary credits and also apply
         -- to an Ancient who inherited the Fire Mage's attack.
         local burst = e.kind == "burst"
@@ -191,10 +192,23 @@ local function menu(e: E.OfficerMenu, r: E.OfficerMenuResult)
     end
     if e.step == "first" then
         r.title = text.firstClass()
+        for i = 0, 8 do
+            r.places[i].path = i + 1
+            r.places[i].picture = i + 1
+        end
     else
         r.title = text.promote()
         r.info = text.promotionEffect()
         r.former = Roles.names[e.path]
+        -- The two branches of each starting class are next to one another.
+        for i = 0, 8 do
+            r.bases[i] = i + 1
+            for branch = 0, 1 do
+                local place = r.places[2 * i + branch]
+                place.path = 11 + i + branch * 10
+                place.picture = 11 + 2 * i + branch
+            end
+        end
     end
     for i = 1, 29 do
         if Roles.names[i] == "" then continue end
@@ -247,11 +261,20 @@ local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
         -- Deployment applies the percentages once to the complete formed stack.
         if o.faction == 7 then r.share = 50 end
         r.closeShot = o.path == 12 and o.master
-        r.slayer = o.path == 11
-        r.bless = o.path == 21 and o.master
-        r.prayer = r.bless
-        r.enchantmentTurns = 1000
-        r.enchantmentRank = 3
+        local old = e.previous
+        r.refresh = old.path ~= o.path or old.master ~= o.master
+        local function enchant(index: number, id: number)
+            local effect = r.enchantments[index]
+            effect.spell = id
+            effect.turns = 1000
+            effect.rank = 3
+        end
+        if o.path == 21 and o.master then
+            enchant(0, spells.bless)
+            enchant(1, spells.prayer)
+        elseif o.path == 11 and old.path ~= o.path then
+            enchant(0, spells.slayer)
+        end
         return
     end
     local v = o.traits

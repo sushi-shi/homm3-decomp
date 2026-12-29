@@ -508,7 +508,7 @@ bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevel
     case HeroLevelActionGifts:
         return grantLevelGifts(who, plan, e, r);
     case HeroLevelActionTrain:
-        if (e.phase != HeroLevelPhaseLessons || !e.career || !e.owned ||
+        if (e.phase != HeroLevelPhaseLessons || (!e.career && !r.officer.train) || !e.owned ||
             (e.setup && e.human) || e.leader.hero != e.hero)
             return false;
         applyOfficer(who, e, r);
@@ -580,8 +580,9 @@ void runLevel(hero* who, LevelPlan& plan, LevelPhase phase)
         if (refresh) {
             memset(&e, 0, sizeof(e));
             describeLevel(*who, plan, phase, e);
-            if (phase == HeroLevelPhaseLessons && e.career && e.owned) {
-                describeLessons(who, e);
+            if (phase == HeroLevelPhaseLessons && e.owned) {
+                if (e.career)
+                    describeLessons(who, e);
                 describeOfficer(who, e);
             }
             if (choosing) {

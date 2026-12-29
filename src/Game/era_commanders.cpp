@@ -64,9 +64,10 @@ static bool commanderRules(const CommanderRules& e, CommanderRulesResult& r)
     if (!handles(onCommanderRules) || !unitAvailable(eCreatureCommanderAttacker))
         return false;
     memset(&r,0,sizeof(r));
-    r.limit = 4;
+    r.limit = 6;
     r.maxLevel = 74;
     r.maxRank = 5;
+    r.startingFaction = r.initialResistance = -1;
     return emit(e,r) && r.enabled;
 }
 
@@ -75,6 +76,8 @@ static bool rules(const hero* who, CommanderRulesResult& r)
     if (!who || unsigned(who->id) >= kNumHeroes)
         return false;
     CommanderRules e = {who->id,faction(who)};
+    e.starting = !read(CommanderState,who->id*32);
+    e.profession = unsigned(who->hero_class)<kNumHeroClasses ? int(who->hero_class) : -1;
     return commanderRules(e,r);
 }
 
@@ -171,6 +174,19 @@ static bool readCommander(const hero* who, const CommanderRulesResult& config, C
         // its roster. Preview the starting Commander without altering a save.
         empty(c,faction(who));
         if (config.starts) {
+            if (config.startingFaction >= 0)
+                c.faction = config.startingFaction;
+            int learned = 0;
+            for (int skill = 0; skill < 6; ++skill) {
+                if (config.initialSkills[skill] > config.maxRank)
+                    return false;
+                c.skills[skill] = config.initialSkills[skill];
+                if (c.skills[skill])
+                    ++learned;
+            }
+            if (learned > config.limit || config.initialResistance > config.maxRank)
+                return false;
+            c.resistanceRank = config.initialResistance < 0 ? c.skills[4] : config.initialResistance;
             c.status = 1;
             c.abilities = config.initialAbilities;
         }
@@ -429,7 +445,7 @@ static int primary(const hero* who, int skill)
 }
 
 bool commanderNumbers(hero* who, const Commander& npc, bool enhanced, CommanderStatsResult& r,
-                      CommanderUse use, Officer* officer)
+                      CommanderUse use, Officer* officer, const Officer* previous)
 {
     if (!who || unsigned(who->id)>=kNumHeroes || !npc.status)
         return false;
@@ -440,12 +456,20 @@ bool commanderNumbers(hero* who, const Commander& npc, bool enhanced, CommanderS
     e.hero = who->id;
     e.heroAttack = use == commanderEstimate ? primary(who,0) : who->GetPrimarySkill(ePriSkillAttack);
     e.heroDefense = use == commanderEstimate ? primary(who,1) : who->GetPrimarySkill(ePriSkillDefense);
-    if (use == commanderWindow || use == commanderBattle)
-        officerStats(who,e);
+    officerStats(who,e);
+    if (previous)
+        e.previous = *previous;
     memset(&r,0,sizeof(r));
     r.spell = r.additional = -1;
     if (!emit(e,r) || r.hp <= 0 || r.speed <= 0 || r.low > r.high)
         return false;
+    for (int i = 0; i < 3; ++i) {
+        const HitCast& effect = r.enchantments[i];
+        if (!effect.turns ? (effect.spell || effect.rank) :
+            (effect.spell < eSpellFirstCombatSpell || effect.spell >= kNumSpells ||
+             !(akSpellTraits[effect.spell].m_flags & SPELL_FLAG_DURATION)))
+            return false;
+    }
     if (!r.displayPower)
         r.displayPower = r.power;
     if (officer)
@@ -472,6 +496,16 @@ static bool viewCommander(hero* who, const CommanderRulesResult& config, const C
 enum ProgressPhase { AwardPoints, TrainCommander, ConfirmPromotion, ChooseEquipment };
 enum ProgressAction { NoTraining, CreditPoints, OfferSkills, PromoteCommander, EquipCommander };
 
+// Training can depend on the hero as well as the Commander. A promotion
+// can change the career observed by the next level of the same award.
+static void describeProgress(const hero* who, CommanderProgress& e)
+{
+    memset(&e.leader,0,sizeof(e.leader));
+    adventurer(who,e.leader);
+    e.inherited=careerValue(e.hero,InheritedPath);
+    e.second=careerValue(e.hero,SecondPassive)&511;
+}
+
 // The script owns prerequisites and weighting. No proposal can overwrite an
 // existing ability, exceed a rank cap or open an extra basic skill slot.
 static bool canLearn(const CommanderProgress& e, int skill)
@@ -491,6 +525,9 @@ static bool canLearn(const CommanderProgress& e, int skill)
 
 static bool validProgress(const CommanderProgress& e, const CommanderProgressResult& r)
 {
+    if ((r.officer.train && r.action != PromoteCommander) ||
+        !validOfficerLesson(e.npc,e.leader,r.officer))
+        return false;
     if (e.phase == ChooseEquipment) {
         if (r.action != EquipCommander || r.experience || r.consume || r.refresh || r.gold ||
             r.remaining || r.offers || r.automatic || r.resistance || r.learn != -1)
@@ -535,10 +572,12 @@ static bool validProgress(const CommanderProgress& e, const CommanderProgressRes
         }
         return true;
     }
+    // A listener can grant a fixed promotion without prompting. Once a
+    // choice was offered, only the player's selection may be learned.
     return r.action == PromoteCommander && !r.offers && !r.automatic &&
-           (!e.human || (e.phase == ConfirmPromotion && r.learn == e.choice)) &&
+           (e.phase == TrainCommander || !e.human || r.learn == e.choice) &&
            (r.learn < 0 || canLearn(e,r.learn)) && (!r.remaining || e.npc.level+1 < e.maxLevel) &&
-           (!r.resistance || (r.learn >= 0 && e.npc.resistanceRank < e.maxRank));
+           (!r.resistance || e.npc.resistanceRank < e.maxRank);
 }
 
 // The first valid listener owns this award or level. An answer must return
@@ -585,6 +624,8 @@ static bool offerPromotion(const Listener& listener, hero*& who, const Commander
     who = gpGame->GetHero(THeroID(e.hero));
     Commander live = {0};
     if (who->hero_class != e.archetype || !gpGame->IsLocalHuman(e.owner) ||
+        e.leader.commander != careerValue(e.hero,CommanderPath) || e.leader.kills != careerValue(e.hero,CommanderKills) ||
+        e.inherited != careerValue(e.hero,InheritedPath) || e.second != (careerValue(e.hero,SecondPassive)&511) ||
         !readCommander(who,config,live) || memcmp(&live,&e.npc,sizeof(live))) {
         rejectRequest(listener,"Commander changed during promotion");
         return false;
@@ -621,6 +662,7 @@ int commanderXP(hero* who, int amount, bool interactive, bool initial)
     e.human = interactive && e.owner >= 0 && gpGame->IsLocalHuman(e.owner);
     e.phase = AwardPoints;
     e.choice = -1;
+    describeProgress(who,e);
     CommanderProgressResult r;
     Listener listener;
     if (!proposal(e,r,listener))
@@ -639,6 +681,7 @@ int commanderXP(hero* who, int amount, bool interactive, bool initial)
     while (r.remaining && e.npc.level < e.maxLevel) {
         e.phase = TrainCommander;
         e.choice = -1;
+        describeProgress(who,e);
         if (!proposal(e,r,listener))
             break;
         if (r.action == OfferSkills) {
@@ -654,6 +697,7 @@ int commanderXP(hero* who, int amount, bool interactive, bool initial)
             ++e.npc.skills[r.learn];
         if (r.resistance)
             ++e.npc.resistanceRank;
+        applyOfficerLesson(e.hero,e.leader.commander,r.officer);
         saveCommander(e.hero,e.npc);
     }
     return gold;
@@ -688,7 +732,7 @@ int commanderLevels(hero* who)
 
 // The specialty and the table of skill bonuses can change between maps.
 struct CommanderValue {
-    int fields[CommanderFields+2];
+    int fields[CommanderFields+6];
     int worth;
 };
 static CommanderValue s_values[kNumHeroes];
@@ -737,11 +781,12 @@ void grantCommanderSpecialties()
     }
 }
 
-bool commanderStats(hero* who, CommanderStatsResult& r, CommanderUse use)
+bool commanderStats(hero* who, CommanderStatsResult& r, CommanderUse use,const Officer* previous)
 {
     CommanderRulesResult config;
     Commander c;
-    return rules(who,config) && readCommander(who,config,c) && c.status && commanderNumbers(who,c,config.enhanced!=0,r,use);
+    return rules(who,config) && readCommander(who,config,c) && c.status &&
+        commanderNumbers(who,c,config.enhanced!=0,r,use,NULL,previous);
 }
 
 static bool carries(const Commander& c, int item)
@@ -776,6 +821,7 @@ void equipCommanders(hero* who)
     e.limit=config.limit;
     e.maxLevel=config.maxLevel;
     e.maxRank=config.maxRank;
+    describeProgress(who,e);
     for (int i=0; i<HERO_BACKPACK_CAPACITY; ++i)
         e.pack[i]=who->get_backpack(i).type;
     CommanderProgressResult r;
@@ -807,6 +853,10 @@ int commanderWorth(const hero* who)
         now.fields[i] = read(CommanderState,who->id*32+i);
     now.fields[CommanderFields] = primary(who,0) | primary(who,1) << 8;
     now.fields[CommanderFields+1] = careerValue(who->id,CommanderPath) << 16 ^ careerValue(who->id,CommanderKills);
+    now.fields[CommanderFields+2] = careerValue(who->id,InheritedPath);
+    now.fields[CommanderFields+3] = careerValue(who->id,SecondPassive);
+    now.fields[CommanderFields+4] = careerValue(who->id,AncientTotal);
+    now.fields[CommanderFields+5] = who->Level;
     CommanderValue& known = s_values[who->id];
     if (known.worth && !memcmp(known.fields,now.fields,sizeof(now.fields)))
         return known.worth;
