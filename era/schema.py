@@ -1256,7 +1256,7 @@ event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(
 siteStage = Choice("convert stock scatter diplomacy")
 siteQuality = Choice("none treasure minor major common relic")
 siteMonster = record("SiteMonster", count=Range(0,4095), gold=integer, mood=Range(0,31))
-siteAction = Choice("none scholar artifact encounter mood")
+siteAction = Choice("none artifact encounter mood")
 event("MapScan", dict(stage=siteStage, squares=stock, land=bool),
       dict(count=Range(0,4), kinds=Array(Range(0,231),4), scatter=amount,
            attempts=Range(0,100), excluded=Array(bool,171)), query=True)
@@ -1265,7 +1265,7 @@ event("MapSite", dict(object=integer, subtype=integer, x=integer, y=integer, z=i
                       stage=siteStage, land=bool,
                       day=amount, artifact=Range(-1,170), rarity=integer, troops=Array(creatureId,126),
                       monster=siteMonster),
-      dict(action=siteAction, lesson=Range(0,31), quality=siteQuality, site=nightSite,
+      dict(action=siteAction, quality=siteQuality, site=nightSite,
            mood=Range(0,15)), actions=True)
 # The displayed skill, the saved rank and the three original proficiencies
 # share a single skill slot. Zero is reserved for an empty slot.
@@ -1323,9 +1323,9 @@ adventure = record("Adventure", object=integer, subtype=integer, x=integer, y=in
                    origin=visitOrigin, human=bool, hero=integer, level=integer,
                    day=integer, week=integer, wallet=wallet, army=Array(troopSlot,7))
 lesson = record("AdventureSpell", id=Range(-1,69), level=integer, known=bool, value=integer, name=Text(96))
-lessonKind = Choice("none primary secondary spell")
+lessonKind = Choice("none secondary")
 siteLesson = record("SiteLesson", kind=lessonKind, topic=Range(-1,69), name=Text(128),
-                    mastery=mastery, full=bool, human=bool, blocked=bool, discount=Range(0,90))
+                    mastery=mastery, full=bool, human=bool)
 adventureOffer = record("AdventureOffer", visit=adventure, used=bool, book=bool, wisdom=integer,
                         lesson=siteLesson,
                         seen=bool, known=bool, remaining=stat,
@@ -1338,7 +1338,7 @@ adventureCache = record("AdventureCache", lessons=Array(integer,4), available=in
                         mineName=Text(60), full=Text(256),
                         spellNames=Array(Text(40),5), skillNames=Array(Text(40),28))
 cachePrize = Choice("none upgrade artifacts skill mine scroll")
-adventureMark = Choice("none seen used today cache pickup lesson stone spentStone weekly")
+adventureMark = Choice("none seen used today cache pickup stone spentStone weekly")
 goodsKind = Choice("none chest pile fire bank")
 adventureGoods = record("AdventureGoods", kind=goodsKind, resource=Range(-1,7),
                         original=stock, quantity=stock, limit=stock, unit=integer,

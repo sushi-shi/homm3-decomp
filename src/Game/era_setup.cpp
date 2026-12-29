@@ -76,10 +76,8 @@ static bool allowedSiteAction(const MapSite& e, const MapSiteResult& r)
     case SiteStageDiplomacy:
         return e.object == MONSTER && r.action == SiteActionMood;
     case SiteStageConvert:
-        if (e.object == MONSTER)
-            return e.artifact < 0 && r.action == SiteActionArtifact &&
-                   r.quality != SiteQualityNone && r.quality != SiteQualityCommon;
-        return e.object == OBELISK && r.action == SiteActionScholar;
+        return e.object == MONSTER && e.artifact < 0 && r.action == SiteActionArtifact &&
+               r.quality != SiteQualityNone && r.quality != SiteQualityCommon;
     case SiteStageStock:
         return e.object == DEAD_GUY && r.action == SiteActionArtifact && r.quality && r.quality <= SiteQualityMajor;
     }
@@ -110,8 +108,6 @@ const MapScanResult* SiteScan::choose(MapSite& site, MapSiteResult& result) cons
 // request another roll. Other encounters never touch the artifact pool.
 static bool validPlacement(const MapSite& e, const MapSiteResult& r)
 {
-    if (r.lesson)
-        return false;
     const NightSite& s = r.site;
     if (r.mood)
         return false;
@@ -238,25 +234,6 @@ void SiteScan::visit(NewmapCell& cell, const type_point& point) const
     case SiteActionMood:
         cell.monster_info.disposition = r.mood;
         break;
-    case SiteActionScholar: {
-        // Preserve the last puzzle visit. At the object limit multiple
-        // physical obelisks can share a single visit bit, so leave those
-        // maps intact. The remaining entrances keep their rune indices.
-        const unsigned slot = cell.extraInfo;
-        if (gpGame->numObelisks <= 1 || gpGame->numObelisks >= MAX_OBELISKS_ON_MAP ||
-            slot >= MAX_OBELISKS_ON_MAP || gpGame->obeliskPool[slot])
-            break;
-        ExtraInfoUnion info;
-        info.extraInfo = 0;
-        bool primary = r.lesson < 4;
-        info.SetScholar(primary ? const_scholar_primary_skill : const_scholar_secondary_skill,
-                        TPrimarySkill(primary ? r.lesson : 0),
-                        TSecondarySkill(primary ? 0 : r.lesson - 4),SpellID(0));
-        if (replaceSite(&cell,point,SCHOLAR,0,info.extraInfo,EraseAndPlace)) {
-            --gpGame->numObelisks;
-        }
-        break;
-    }
     case SiteActionArtifact: {
         const int quality = r.quality == SiteQualityRelic ? ArtifactClassRelic : 1 << r.quality;
         const int id = siteArtifact(quality,request->excluded);

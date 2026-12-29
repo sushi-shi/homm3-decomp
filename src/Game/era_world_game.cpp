@@ -245,6 +245,7 @@ int gameSkill(Call& c) { return handle(c, findSkill(c.args[0]) ? c.args[0] : -1)
 int gameSpell(Call& c) { return handle(c, findSpell(c.args[0]) ? c.args[0] : -1); }
 
 int gameGenerated(Call& c) { return number(c, generatedMap()); }
+int gameDry(Call& c) { return number(c, landMap()); }
 int gameVictory(Call& c) { return number(c, gpGame->sMapHeader.m_victoryCondition.Type); }
 int gameSquare(Call& c) { return handle(c, squareOf(c.args[0], c.args[1], c.args[2])); }
 int gameArtifact(Call& c) { return handle(c, findArtifact(c.args[0]) ? c.args[0] : -1); }

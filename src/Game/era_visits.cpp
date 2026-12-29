@@ -154,56 +154,6 @@ void spellFact(AdventureSpell& out, const hero& visitor, int spell, bool value)
     copyText(out.name, sizeof(out.name), akSpellTraits[spell].m_name);
 }
 
-// A lesson comes from the live object. A right click has an observer but
-// need not have a selected hero, so only expose the subject and seen bit.
-void describeLesson(AdventureOffer& e, const NewmapCell& cell, const hero* visitor)
-{
-    if (!cell.is_trigger || cell.object_type_index < 0)
-        return;
-    SiteLesson& lesson = e.lesson;
-    int id;
-    switch (cell.GetScholarAward()) {
-    case const_scholar_primary_skill:
-        id = cell.GetScholarPrimarySkill();
-        if (unsigned(id) >= kNumPrimarySkills)
-            return;
-        lesson.kind = SubjectPrimary;
-        copyText(lesson.name,sizeof(lesson.name),gStatNames[id]);
-        if (visitor)
-            lesson.full = visitor->GetStoredPrimarySkill(id) >= (archRepairs() ? 255 : 127);
-        break;
-    case const_scholar_secondary_skill:
-        id = cell.GetScholarSecondarySkill();
-        if (unsigned(id) >= kNumSecSkills)
-            return;
-        lesson.kind = SubjectSecondary;
-        copyText(lesson.name,sizeof(lesson.name),akSSkillTraits[id].m_name);
-        if (visitor) {
-            lesson.mastery = visitor->SSLevel[id];
-            lesson.full = visitor->numSSs >= maxSkills();
-        }
-        break;
-    case const_scholar_spell:
-        id = cell.GetScholarSpell();
-        if (unsigned(id) >= kNumSpells)
-            return;
-        lesson.kind = SubjectSpell;
-        copyText(lesson.name,sizeof(lesson.name),akSpellTraits[id].m_name);
-        if (visitor)
-            spellFact(e.spells[0],*visitor,id,false);
-        break;
-    default:
-        return;
-    }
-    lesson.topic = id;
-    e.used = (read(ScholarSeen,cell.object_type_index) & (1 << e.visit.wallet.player)) != 0;
-    if (visitor) {
-        lesson.human = gpGame->IsHuman(visitor->playerOwner);
-        lesson.discount = discount(visitor);
-        lesson.blocked = fated(visitor,ScholarForbidden);
-    }
-}
-
 void describeHut(SiteLesson& lesson, const hero& h, int skill, bool human)
 {
     if (unsigned(skill) >= kNumSecSkills)
@@ -273,29 +223,6 @@ bool prepareCompanion(Commander& result, hero& h, const CompanionLesson& pupil,
     return true;
 }
 
-bool sameLesson(const AdventureOffer& offer, const hero& h, const NewmapCell& cell, const AdventureChange& change)
-{
-    AdventureOffer now = {{0}};
-    now.visit.wallet.player = h.playerOwner;
-    describeLesson(now,cell,&h);
-    const SiteLesson& subject = now.lesson;
-    if (subject.kind == SubjectNone || subject.kind != offer.lesson.kind ||
-        subject.topic != offer.lesson.topic || subject.mastery != offer.lesson.mastery ||
-        subject.full != offer.lesson.full || subject.discount != offer.lesson.discount ||
-        subject.blocked || subject.human != offer.lesson.human ||
-        now.spells[0].level != offer.spells[0].level || now.spells[0].known != offer.spells[0].known)
-        return false;
-    if (change.mark == VisitMarkSeen)
-        return true;
-    if (change.promote != (subject.kind == SubjectSecondary) ||
-        change.teach != (subject.kind == SubjectSpell ? 1 : 0))
-        return false;
-    for (int i=0; i<4; ++i)
-        if (change.primary[i] != int(subject.kind == SubjectPrimary && i == subject.topic))
-            return false;
-    return !change.promote || (subject.mastery < eMasteryExpert && (subject.mastery || !subject.full));
-}
-
 // Engine ratios travel as ten-thousandths. Prices and the points being
 // valued belong to the offer, so changing either needs no new host code.
 int rate(double value)
@@ -337,8 +264,6 @@ bool describe(AdventureOffer& e, const hero& visitor, const NewmapCell& cell,
         e.primary[i] = visitor.GetStoredPrimarySkill(i);
     if (shrineKind(cell.type))
         spellFact(e.spells[0], visitor, cell.GetShrineSpell(), value);
-    if (cell.type == SCHOLAR)
-        describeLesson(e,cell,&visitor);
     if (cell.type == COVER_OF_DARKNESS)
         describeCover(e,cell);
     if (cell.type == WITCH_HUT)
@@ -442,11 +367,6 @@ int show(const AdventureUseResult& r, int type, int special = NORMAL_DIALOG_NO_S
 
 void see(NewmapCell& cell, int player)
 {
-    if (cell.type == SCHOLAR) {
-        const int id = cell.object_type_index;
-        store(ScholarSeen,id,read(ScholarSeen,id) | (1 << player));
-        return;
-    }
     const GlobalInfoFlags flags[] = { Shrine1Info, Shrine2Info, Shrine3Info };
     gpGame->SetInfoFlag(flags[cell.type - SHRINE1], player);
     cell.SetCellVisited(player);
@@ -851,7 +771,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
 
     const type_point p(m_x,m_y,m_z);
     const int index = tile(p);
-    const bool reveal = change.mark == VisitMarkSeen && m_kind == SCHOLAR;
     const bool study = m_kind == WITCH_HUT && (change.promote || change.forgetSkill);
     Commander trained;
     if (study || (m_kind == WITCH_HUT && change.training)) {
@@ -892,12 +811,9 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
         }
     }
     if ((change.duration && !weekly) ||
-        (change.promote && !study && change.mark != VisitMarkLesson) ||
+        (change.promote && !study) ||
         (change.forgetSkill && !study) ||
-        ((reveal || change.mark == VisitMarkLesson) &&
-         (!use || m_kind != SCHOLAR || !sameLesson(offer,*h,*cell,change))) ||
-        (change.teach && m_kind == SCHOLAR && change.mark != VisitMarkLesson) ||
-        ((change.mark == VisitMarkSeen || change.mark == VisitMarkToday) && !reveal && !shrineKind(m_kind)) ||
+        ((change.mark == VisitMarkSeen || change.mark == VisitMarkToday) && !shrineKind(m_kind)) ||
         (change.mark == VisitMarkToday && read(ShrineDay,index) == visit.day) ||
         (change.mark == VisitMarkUsed && (!numbered(*cell) || offer.used ||
                               read(market(*cell) ? MarketVisit : AbyssVisit,abyssVisitKey(*cell, m_id)))) ||
@@ -930,8 +846,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
         if (change.duration)
             rows += !read(CoverWeek,m_instance) + !read(CoverExpiry,m_id);
     }
-    if (reveal && !read(ScholarSeen,cell->object_type_index))
-        ++rows;
     if (change.mark == VisitMarkUsed || (change.mark == VisitMarkToday && !read(ShrineDay,index)))
         ++rows;
     if (change.mark == VisitMarkCache) {
@@ -963,12 +877,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
     if (!prepareMemory(listener,m_actor,memory,change.memory,pending,rows))
         return false;
 
-    if (change.promote && !study && !h->GiveSS(offer.lesson.topic,1)) {
-        rejectRequest(listener,"secondary lesson no longer available");
-        return false;
-    }
-    if (change.mark == VisitMarkLesson)
-        m_pickup = true;
     // Free a sold slot before inserting new rows at the trailer limit.
     if (change.take) {
         const int first = cell->extraInfo * 2;
@@ -1195,7 +1103,7 @@ bool AdventureVisit::offer(bool companion, const Listener* again)
         static const VisitCards none = {{0}};
         if (r.mode == AdventureCards || memcmp(&r.cards,&none,sizeof(none)) ||
             (r.mode != AdventureNormal && !validOffer(r)) ||
-            (r.see && r.mode != AdventureRefuse && m_kind != SCHOLAR)) {
+            (r.see && r.mode != AdventureRefuse)) {
             rejectRequest(listener,"invalid offer, choice ID or picture");
             continue;
         }
@@ -1677,41 +1585,6 @@ i32 adventureValue(const hero& h, const NewmapCell& cell, const type_point& p)
     AdventureQuery e = {{{0}}};
     AdventureQueryResult r = {0};
     return queryAdventure(e,r,&h,cell,p) ? r.value : 0;
-}
-
-bool adventurePopup(const NewmapCell* cell, const type_point& p, int observer)
-{
-    if (!plugins() || !cell || cell->type != SCHOLAR ||
-        !cell->is_trigger || unsigned(observer) >= kNumPlayers)
-        return false;
-    AdventureQuery e = {{{0}}};
-    if (!snapshotWallet(e.offer.visit.wallet,observer))
-        return false;
-    Adventure& v = e.offer.visit;
-    v.object = cell->type;
-    v.subtype = cell->objectIndex;
-    v.x = p.x;
-    v.y = p.y;
-    v.z = p.z;
-    v.hero = -1;
-    v.human = true;
-    v.day = gpGame->get_current_turn();
-    v.week = (gpGame->month - 1) * 4 + gpGame->week;
-    e.offer.spells[0].id = e.offer.spells[1].id = -1;
-    describeLesson(e.offer,*cell,NULL);
-    if (!e.offer.used)
-        return false;
-    e.purpose = QueryPurposePopup;
-    Listener listener;
-    for (bool more = firstListener(onAdventureQuery,listener); more; more = nextListener(listener)) {
-        AdventureQueryResult r = {0};
-        r.picture.kind = -1;
-        if (emitOne(listener,e,r) && r.handled && r.hint[0] && validIcon(r.picture)) {
-            NormalDialog(r.hint,NORMAL_DIALOG_POPUP,-1,-1,r.picture.kind,r.picture.id,-1,0,-1,0,-1,0);
-            return true;
-        }
-    }
-    return false;
 }
 
 // Inspect a known lesson after the ordinary map or Sorcery preview. A

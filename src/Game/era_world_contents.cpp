@@ -205,6 +205,8 @@ int objectSpell(NewmapCell& self, Call& c)
     const Uncovered below(&self);
     if (self.type >= SHRINE1 && self.type <= SHRINE3)
         return number(c, self.GetShrineSpell());
+    if (self.type == SCHOLAR && self.GetScholarAward() == const_scholar_spell)
+        return number(c, unsigned(self.GetScholarSpell()) < kNumSpells ? int(self.GetScholarSpell()) : -1);
     if (self.type != SPELL_SCROLL)
         return number(c, -1);
     // A scroll whose author's record is missing has no known spell.
@@ -228,7 +230,29 @@ int objectSpellSet(NewmapCell& self, Call& c)
 int objectLesson(NewmapCell& self, Call& c)
 {
     const Uncovered below(&self);
-    return number(c, self.type == WITCH_HUT ? int(self.witch_hut_info.skill) : -1);
+    const int skill = self.type == WITCH_HUT ? int(self.witch_hut_info.skill) :
+        self.type == SCHOLAR && self.GetScholarAward() == const_scholar_secondary_skill ?
+        int(self.GetScholarSecondarySkill()) : -1;
+    return number(c, unsigned(skill) < kNumSecSkills ? skill : -1);
+}
+
+int objectTalent(NewmapCell& self, Call& c)
+{
+    const Uncovered below(&self);
+    const int skill = self.type == SCHOLAR && self.GetScholarAward() == const_scholar_primary_skill ?
+        int(self.GetScholarPrimarySkill()) : -1;
+    return number(c, unsigned(skill) < kNumPrimarySkills ? skill : -1);
+}
+
+int objectTalentSet(NewmapCell& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumPrimarySkills)
+        return fault(c, "unknown primary skill");
+    const Uncovered below(&self);
+    if (self.type != SCHOLAR)
+        return refuse(c, "only a scholar teaches a primary skill");
+    self.SetScholar(const_scholar_primary_skill, TPrimarySkill(c.args[0]), TSecondarySkill(0), SpellID(0));
+    return keep(self);
 }
 
 int objectLessonSet(NewmapCell& self, Call& c)
@@ -236,8 +260,12 @@ int objectLessonSet(NewmapCell& self, Call& c)
     if (unsigned(c.args[0]) >= kNumSecSkills)
         return fault(c, "unknown secondary skill");
     const Uncovered below(&self);
+    if (self.type == SCHOLAR) {
+        self.SetScholar(const_scholar_secondary_skill, TPrimarySkill(0), TSecondarySkill(c.args[0]), SpellID(0));
+        return keep(self);
+    }
     if (self.type != WITCH_HUT)
-        return refuse(c, "only a Witch Hut teaches a skill of its own");
+        return refuse(c, "only a Witch Hut or a scholar teaches a skill of its own");
     self.set_witch_skill(TSecondarySkill(c.args[0]));
     return keep(self);
 }
@@ -505,6 +533,7 @@ static bool selfContained(int kind)
     case PYRAMID:
     case RESOURCE:
     case SANCTUARY:
+    case SCHOLAR:
     case SPELL_SCROLL:
     case TAVERN:
     case TREASURE_CHEST:
@@ -568,6 +597,13 @@ int objectReplace(NewmapCell& self, Call& c)
     if (self.type == HERO || self.type == BOAT || !supplied(kind, subtype) ||
         !fitsSite(self, gate, kind, subtype, ground, corner))
         return refuse(c, "the object does not fit here");
+    // Every obelisk but the last can go, as long as nobody has read it. Above
+    // the limit some share the mark of their readers and must all stay.
+    const bool obelisk = self.type == OBELISK;
+    const unsigned stone = self.extraInfo;
+    if (obelisk && (gpGame->numObelisks <= 1 || gpGame->numObelisks >= MAX_OBELISKS_ON_MAP ||
+                    stone >= MAX_OBELISKS_ON_MAP || gpGame->obeliskPool[stone]))
+        return refuse(c, "the puzzle needs this obelisk");
     if (kind == CREATURE_GENERATOR_1) {
         generator next;
         next.genClass = CREATURE_GENERATOR_1;
@@ -588,6 +624,8 @@ int objectReplace(NewmapCell& self, Call& c)
         else
             keep(cell);
     }
+    if (obelisk)
+        --gpGame->numObelisks;
     changed(band);
     return Done;
 }
@@ -671,7 +709,10 @@ int objectRemove(NewmapCell& self, Call& c)
     if (band >= 0)
         releaseBand(band);
     changed(self.type == MONSTER);
-    gpAdvManager->EraseObj(&self, squarePoint(c.id), true);
+    if (c.args[0])
+        gpAdvManager->EraseAndFizzle(&self, squarePoint(c.id), advManager::FIZZLE_SOUND_PICKUP);
+    else
+        gpAdvManager->EraseObj(&self, squarePoint(c.id), true);
     return Done;
 }
 

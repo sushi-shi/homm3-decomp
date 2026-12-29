@@ -622,6 +622,8 @@ int heroIdentifies(hero& self, Call& c)
     return number(c, self.get_identify_level() > eMasteryInvalid && self.IsInIdentifyRange(squarePoint(c.args[0])));
 }
 
+int heroBargain(hero& self, Call& c) { return number(c, discount(&self)); }
+
 int heroAfflicted(hero& self, Call& c)
 {
     if (c.args[0] <= 0 || c.args[0] >= FateKinds)

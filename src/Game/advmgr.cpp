@@ -5461,8 +5461,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
         } else {
             type_cell_adjuster adjuster;
             testCell = adjuster.get_trigger_cell(testCell, cellX, cellY);
-            if (Era::adventurePopup(testCell,type_point(cellX,cellY,map_point.z),iPlayer) ||
-                Era::preview(testCell,map_point,iPlayer,true))
+            if (Era::preview(testCell,map_point,iPlayer,true))
                 return;
             if (testCell->type == ARTIFACT && Era::artifactInfo() && !gpInputManager->GetCurrQuals()) {
                 i32 id = testCell->GetArtifactIndex();

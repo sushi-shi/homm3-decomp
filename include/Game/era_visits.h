@@ -98,7 +98,6 @@ bool queryAdventure(AdventureQuery& e, AdventureQueryResult& r, const hero* visi
 // Map and AI checks can be silent. A town can have no visiting hero.
 bool adventureBlocked(AdventureQuery& e, int player, const hero* visitor, bool notify, Wog::Message fallback);
 i32 adventureValue(const hero& visitor, const NewmapCell& cell, const type_point& point);
-bool adventurePopup(const NewmapCell* cell, const type_point& point, int observer);
 bool hutPopup(const hero* visitor, const NewmapCell* cell, const type_point& point, int observer);
 void adventureHint(const hero* visitor, const NewmapCell* cell, const type_point& point, bool popup, int observer = -1);
 }

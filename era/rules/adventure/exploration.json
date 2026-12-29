@@ -90,10 +90,9 @@
       "lesson": "Study {subject} for {gold:int} gold?"
     },
     "events": {
-      "MapScan": "scholar_lessons.scan",
-      "MapSite": "scholar_lessons.instructor",
-      "AdventureQuery": "scholar_lessons.subject",
-      "AdventureUse": "scholar_lessons.tutor"
+      "MapPrepared": {"rule": "scholars.settle", "priority": 8800},
+      "Visiting": "scholars.visit",
+      "Looking": "scholars.inspect"
     },
     "attributes": ["cost", "chance"],
     "bindings": [
@@ -219,7 +218,7 @@
       "forget": "Ask the witch to erase {skill}? You will lose every rank and free a skill slot.",
       "removed": "The witch has removed {skill}."
     },
-    "events": {"AdventureUse": "scholar_lessons.witch"},
+    "events": {"AdventureUse": "witch_huts.witch"},
     "attributes": ["cost"],
     "bindings": [
       {"name":"advanced","term":{"op":"add","n":3000},"at":[{"on":"attribute","stat":"cost"}]}

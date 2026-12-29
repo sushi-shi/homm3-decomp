@@ -179,6 +179,7 @@ query("Game", "machine", [("id", INT)], Ref("Creature"),
       "The Catapult, Ballista, First Aid Tent or Ammo Cart, by its number among the creatures.")
 query("Game", "square", [("x", INT), ("y", INT), ("z", INT)], Ref("Square"), "A square of the map, nothing beyond its edge.")
 get("Game", "generated", BOOL, "The map comes from the random map generator.")
+get("Game", "dry", BOOL, "A rule keeps everybody off the water.")
 get("Game", "victory", INT, "The map's special victory condition: 0 an artifact, 1 creatures, 2 a resource, 3 a town "
     "upgrade, 4 the Grail, 5 a hero, 6 a town, 7 a band, 8 every dwelling, 9 every mine, 10 a delivery, -1 none.")
 query("Game", "artifact", [("id", INT)], Ref("Artifact"), "An artifact, nothing if this game lacks it.")
@@ -506,6 +507,7 @@ command("Hero", "setMachines", [("creature", INT), ("count", INT)],
         "No more than `game.rules.machines`.")
 query("Hero", "wears", [("artifact", INT)], BOOL, "Whether the hero wears an artifact.")
 query("Hero", "canWear", [("artifact", INT)], BOOL, "Whether the hero has a free place for an artifact and may use it.")
+get("Hero", "bargain", INT, "How many percent the hero saves in the prices of teachers and merchants on the map.")
 query("Hero", "afflicted", [("kind", INT)], BOOL, "Whether a timed blessing or curse lies on the hero.")
 query("Hero", "sees", [("object", Ref("Object"))], BOOL, "Whether something lies within the hero's sight.")
 query("Hero", "identifies", [("object", Ref("Object"))], BOOL, "Whether the hero's Visions tell all about it.")
@@ -624,8 +626,9 @@ get("Object", "name", TEXT, "What the game calls it.")
 command("Object", "close", [], "Shut a mine for good. It loses its owner, and a sign bars the entrance.")
 var("Object", "artifact", INT, "The artifact lying there, hidden in a chest, under a skeleton or carried by a band, -1 for "
     "none.")
-var("Object", "lesson", INT, "The skill a Witch Hut teaches, -1 for other objects.")
-var("Object", "spell", INT, "The spell of a scroll or a shrine, -1 for other objects. Only a shrine can learn another.")
+var("Object", "lesson", INT, "The secondary skill that a Witch Hut or a scholar teaches, -1 for none.")
+var("Object", "talent", INT, "The primary skill that a scholar teaches, -1 for none.")
+var("Object", "spell", INT, "The spell of a scroll, a shrine or a scholar, -1 for none. Only a shrine can learn another.")
 var("Object", "mood", INT, "The temper of a band, 0 joins to 10 always fights.")
 var("Object", "steadfast", BOOL, "A band that never flees.")
 var("Object", "grows", BOOL, "A band that grows every week.")
@@ -652,7 +655,9 @@ query("Object", "roomForTown", [("faction", INT)], BOOL,
 command("Object", "foundTown", [("owner", Ref("Player")), ("faction", INT), ("name", TEXT), ("guild", INT), ("fort", INT)],
         "Raise a town in place of the object, with a tavern, a guild of so many floors and a fort 0 none to 3 castle. "
         "Nothing without room, after 48 towns, or if the owner can hold no more.", result=Ref("Town"))
-command("Object", "remove", [], "Take it off the map. Refused for heroes, boats and towns.")
+command("Object", "remove", [("taken", BOOL)],
+        "Take it off the map. With `taken` it fades with a sound, as something that a hero picks up. "
+        "Refused for heroes, boats and towns.")
 get("Object", "owner", Ref("Player"), "The player whose flag flies there. Nothing for an object without a flag.")
 get("Object", "town", Ref("Town"), "The town, if the object is one.")
 get("Object", "guards", Ref("Army"),
