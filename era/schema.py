@@ -2104,8 +2104,6 @@ event("TerrainPatch",dict(width=amount),
 event("BankBanner",dict(object=integer),dict(banners=Range(0,2)))
 event("WorldScroll",dict(spell=Range(-1,69),level=Range(0,5),guarded=bool),
       dict(action=Choice("keep chest artifact gold"),amount=Range(0,4095)))
-# The question first, and after a yes the text for the message in the bottle.
-event("LostBottle",dict(message=Text(1024)),dict(text=Text(1100)))
 event("TrainingRates", dict(difficulty=Range(0,4), choice=wrapping, custom=bool, saved=Array(wrapping,4)),
       dict(rates=training, custom=bool), query=True)
 # Only the player ending a turn has a training budget. Baselines

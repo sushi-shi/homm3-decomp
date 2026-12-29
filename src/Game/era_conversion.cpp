@@ -663,18 +663,6 @@ static void replaceScrolls()
             }
 }
 
-// The text of the question, or of the message the hero reads.
-bool bottleText(const char* message, std::string& text)
-{
-    LostBottle e = {{0}};
-    strncpy(e.message, message, sizeof(e.message) - 1);
-    LostBottleResult r = {{0}};
-    if (!handles(onLostBottle) || !emit(e, r))
-        return false;
-    text = r.text;
-    return true;
-}
-
 void convertWorld(bool ask)
 {
     WorldPlan e = {handles(onBattleExperience),generatedMap(),MAP_WIDTH};

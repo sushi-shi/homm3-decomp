@@ -177,27 +177,6 @@ void advManager::showPlace(type_point place, i32 wait)
     UpdateScreen();
 }
 
-// WoG 138. A Lost Bottle without guards blocks the way of ships until a hero
-// picks it up.
-void advManager::pickUpBottle(NewmapCell* cell, type_point point)
-{
-    std::string text;
-    if (!cell->creature_bank_info.empty || !Era::bottleText("", text))
-        return;
-    NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-        return;
-    extern const char* cRandomTavernText[256];
-    const char* message = cRandomTavernText[Random(0, 255)];
-    if (Era::bottleText(message ? message : " ", text))
-        NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-    sprintf(gText, "pickup%02d.82M", Random(1, 6));
-    launch_sample(gText);
-    EraseObj(cell, point, true);
-    CompleteDraw(false);
-    UpdateScreen();
-}
-
 void advManager::EraseAndFizzle(NewmapCell* eventCell, type_point point,
                                 i32 fizzleSound)
 {
@@ -3753,8 +3732,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case CREATURE_BANK:
         DoEventCreatureBank(current_hero, cell, point, human_player);
-        if (human_player && cell->type == CREATURE_BANK && cell->objectIndex == 19)
-            pickUpBottle(cell, point);
         break;
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4:

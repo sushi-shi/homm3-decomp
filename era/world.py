@@ -820,7 +820,7 @@ command("UI", "shop", [("hero", Ref("Hero")), ("offers", List(INT))],
         "Open the recruitment window for a hero. Offers are up to four pairs of a creature and how many there are. "
         "The person can choose no more than the player can pay at the price of the creature. Nothing is bought yet: "
         "the answer is the chosen number of each.", result=List(INT))
-command("UI", "sound", [("name", TEXT)], "Play a sound of the game or a mod, such as `CHAT.wav`.")
+command("UI", "sound", [("name", TEXT)], "Play a sound of the game or a mod, such as `CHAT.wav` or `pickup01.82m`.")
 command("UI", "log", [("text", TEXT)], "Add a line to the battle log. False outside of a battle.")
 command("UI", "chat", [("text", TEXT)], "Show a line where the chat of the adventure map appears.")
 get("UI", "clock", TEXT, "The time of day where the player sits, such as 09:41:07.")

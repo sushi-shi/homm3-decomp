@@ -45,7 +45,7 @@
       "note": "Inside you find a salt-stained note.\n\n{message}",
       "emptyBottle": "The bottle is empty. Throw it back into the sea?"
     },
-    "events": {"LostBottle": "wild_encounters.bottle"}, "media": "wog"
+    "events": {"Visited": "wild_encounters.bottle"}, "media": "wog"
   },
   "wild_dwellings": {"group": "WoGification", "description": "Allow dwellings for new neutral creatures during WoGification or map generation.", "setting": 1, "media": "wog"},
   "elite_dwellings": {"group": "WoGification", "description": "Allow high-tier dwellings for dragons and the nine tier-eight creatures during WoGification or map generation.", "setting": 1, "media": "wog"},

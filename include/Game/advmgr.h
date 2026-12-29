@@ -545,7 +545,6 @@ public:
     bool DoSystemOptions();
     void HeroLoses(class hero* who, i32 vanish_sound);
     void InsertSound(i32 x, i32 y, i32 z, i32 soundPriority, i32 soundsType);
-    void pickUpBottle(NewmapCell* cell, type_point point);
     void showPlace(type_point place, i32 wait);
     void EraseAndFizzle(NewmapCell* eventCell, type_point point,
                         i32 fizzleSound);

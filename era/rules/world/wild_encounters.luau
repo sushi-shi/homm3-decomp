@@ -3,7 +3,9 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local U = C.creature
+local W = require("../api/world")
+local U, O = C.creature, C.object
+local ui, game = W.ui, W.game
 local Draw = require("./world_draws")
 
 local function plan(e: E.WorldPlan, r: E.WorldPlanResult)
@@ -110,8 +112,16 @@ local function scroll(e: E.WorldScroll, r: E.WorldScrollResult)
     end
 end
 
-local function bottle(e: E.LostBottle, r: E.LostBottleResult)
-    r.text = if e.message == "" then T.wild_banks.emptyBottle() else T.wild_banks.note({message = e.message})
+-- Once the guards of a Lost Bottle are gone, it blocks the way of ships
+-- until a hero picks it up.
+local bottleBank = 19
+local function bottle(e: E.Visited, _: E.VisitedResult)
+    local object = e.object
+    if not e.human or not object or object.kind ~= O.creatureBank or object.subtype ~= bottleBank
+        or not object.emptied or not ui:ask(T.wild_banks.emptyBottle()) then return end
+    ui:message(T.wild_banks.note({message = game:gossip()}))
+    ui:sound("pickup0" .. G.roll(1, 6) .. ".82m")
+    object:remove()
 end
 
 return table.freeze({plan = plan, stacks = stacks, grounds = grounds, scroll = scroll, bottle = bottle})
