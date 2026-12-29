@@ -2123,8 +2123,7 @@ void townManager::SetCommandAndText(message& msg)
     command = -2;
     switch (code) {
     case TTownScreenWindow::TOWN_NAME_ID:
-        if (!Era::nameHint(Era::TownName, currTown->playerOwner, currTown->cName.c_str(), townText))
-            townText[0] = 0;
+        townText[0] = 0;
         break;
     case DIALOG_RETURN_CLOSE:
         strcpy(townText, cTownCommand[8]);
@@ -4179,20 +4178,6 @@ i32 townManager::Main(message& msg)
                 if (Era::transfers() && msg.codeX == widget::WIDGET_SELECT)
                     Era::Rules::marketplace(*currTown);
                 break;
-            case TTownScreenWindow::TOWN_NAME_ID: {
-                std::string name;
-                town* selected = currTown;
-                const Era::MemoryActor actor = Era::MemoryActor::forTown(selected->id, selected->playerOwner);
-                if (msg.codeX == widget::WIDGET_SELECT && !gpInputManager->GetCurrQuals()
-                    && Era::rename(Era::TownName, selected->playerOwner, selected->cName.c_str(), name)
-                    && actor.current() && currTown == selected) {
-                    currTown->cName = name;
-                    townWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, TTownScreenWindow::TOWN_NAME_ID,
-                                                 reinterpret_cast<i32>(currTown->cName.c_str()));
-                    RedrawTownScreen();
-                }
-                break;
-            }
             case DWELLING_0_ID:
             case DWELLING_1_ID:
             case DWELLING_2_ID:

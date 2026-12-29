@@ -110,6 +110,10 @@ bool watching()
     return !gbInNewGameSetup && unsigned(giCurPlayer) < kNumPlayers && gpGame->IsLocalHuman(giCurPlayer);
 }
 
+bool validName(const char* name, unsigned longest)
+{
+    return name[strspn(name, " \t\r\n")] && strlen(name) <= longest && !strchr(name, '%');
+}
 
 #include "world_dispatch.inc"
 

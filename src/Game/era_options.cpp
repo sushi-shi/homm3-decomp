@@ -442,12 +442,6 @@ void construction(town& city,int building)
                 funds[i]+=r.refund[i];
 }
 
-static bool confirm(const char* body)
-{
-    NormalDialog(body,NORMAL_DIALOG_YESNO,-1,-1,-1,0,-1,0,-1,0,-1,0);
-    return gpWindowManager->dialogReturn==DIALOG_RETURN_ACCEPT;
-}
-
 static void inform(const char* body,bool popup=false)
 {
     NormalDialog(body,popup ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
@@ -600,20 +594,6 @@ bool purchase(town& city,bool ask)
     return true;
 }
 
-bool heroBar(hero* who,bool movement)
-{
-    if (!who || !handles(onHeroBar))
-        return false;
-    HeroBar e = {!movement,movement ? who->currMobility : who->mana,
-                 (who->flags & (movement ? hero::HERO_FLAG_VISITED_STABLES : hero::HERO_FLAG_VISITED_MAGIC_WELL))!=0};
-    strncpy(e.name,who->name,sizeof(e.name)-1);
-    HeroBarResult r = {{0}};
-    if (!emit(e,r) || !*r.text)
-        return false;
-    NormalDialog(r.text,NORMAL_DIALOG_POPUP);
-    return true;
-}
-
 enum { ListSkills, RotateSkills, SwapSkills };
 
 static bool hiddenSkill(const hero* who,int click,int step,int slot,HiddenSkillResult& r)
@@ -717,44 +697,6 @@ bool skillOrder(hero* who,bool shift,bool ctrl,bool ask)
             refreshHero();
         ++slot;
     }
-    return true;
-}
-
-void editSign(NewmapCell* cell,const type_point& p,int owner,bool ask)
-{
-    if (!handles(onSignPost) || unsigned(owner)>=kNumPlayers || !cell ||
-        owner!=giCurPlayer || !gpGame->IsLocalHuman(owner) || cell->extraInfo>=gpGame->signPool.size())
-        return;
-    const MemoryActor reader=MemoryActor::forPlayer(owner);
-    const type_point place=p;
-    const unsigned id=cell->extraInfo;
-    SignPost e = {owner};
-    SignPostResult r = {{0}};
-    if (!reader.current() || !emit(e,r))
-        return;
-    // The visit has happened even if the player declines to write.
-    store(ReadSign,tile(place),read(ReadSign,tile(place))|(1<<owner));
-    if (!ask || !confirm(r.ask) || !reader.current() || owner!=giCurPlayer)
-        return;
-    char line[64];
-    if (!askText("",r.title,line,sizeof(line)) || !line[strspn(line," \t\r\n")] ||
-        !reader.current() || owner!=giCurPlayer || id>=gpGame->signPool.size())
-        return;
-    const NewmapCell* current=gpGame->get_cell(place);
-    if (current->get_map_object()!=SIGN || current->get_map_extraInfo()!=id)
-        return;
-    Sign& sign=gpGame->signPool[id];
-    sign.signText=line;
-    sign.hasText=1;
-}
-
-bool readSign(NewmapCell* cell,const type_point& p,int owner)
-{
-    if (!handles(onSignPost) || unsigned(owner)>=kNumPlayers || !gpGame->IsLocalHuman(owner) ||
-        !cell || cell->extraInfo>=gpGame->signPool.size() ||
-        !(read(ReadSign,tile(p))&(1<<owner)))
-        return false;
-    inform(signLine(*cell,p),true);
     return true;
 }
 

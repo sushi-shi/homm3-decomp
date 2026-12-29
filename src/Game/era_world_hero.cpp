@@ -7,11 +7,13 @@
 #include "secondaryskill.h"
 #include "era_career.h"
 #include "era_classes.h"
+#include "adventureobjecttype.h"
 #include "era_creatures.h"
 #include "era_fate.h"
 #include "philai.h"
 #include "era_landmarks.h"
 #include "era_repairs.h"
+#include "era_dialog.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -160,6 +162,52 @@ int heroTeach(hero& self, Call& c)
 }
 
 int heroExperienceRoom(hero& self, Call& c) { return number(c, experienceRoom(self)); }
+
+int heroBlessed(hero& self, Call& c)
+{
+    static const struct { int object; unsigned flags; } marks[] = {
+        { MAGIC_WELL, hero::HERO_FLAG_VISITED_MAGIC_WELL },
+        { STABLES, hero::HERO_FLAG_VISITED_STABLES },
+        { BUOY, hero::HERO_FLAG_VISITED_BUOY },
+        { CLOVER_FIELD, hero::HERO_FLAG_VISITED_CLOVER_FIELD },
+        { CLOVER_FIELD_2, hero::HERO_FLAG_VISITED_CLOVER_FIELD },
+        { IDOL_OF_FORTUNE, hero::HERO_FLAG_IDOL_LUCK | hero::HERO_FLAG_IDOL_MORALE },
+        { FOUNTAIN_OF_FORTUNE, hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1 | hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1 |
+                    hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2 | hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3 },
+        { WATERING_HOLE, hero::HERO_FLAG_VISITED_WATERING_HOLE },
+        { OASIS, hero::HERO_FLAG_VISITED_OASIS },
+        { TEMPLE, hero::HERO_FLAG_VISITED_TEMPLE },
+        { FAERIE_RING, hero::HERO_FLAG_VISITED_FAERIE_RING },
+        { FOUNTAIN_OF_YOUTH, hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH },
+        { MERMAID, hero::HERO_FLAG_VISITED_MERMAID },
+        { RALLY_FLAG, hero::HERO_FLAG_VISITED_RALLY_FLAG },
+        { SIREN, hero::HERO_FLAG_VISITED_SIRENS },
+        { WARRIOR_TOMB, hero::HERO_FLAG_VISITED_WARRIOR_TOMB }
+    };
+    for (unsigned i = 0; i < sizeof(marks) / sizeof(marks[0]); ++i)
+        if (marks[i].object == c.args[0])
+            return number(c, (self.flags & marks[i].flags) != 0);
+    return fault(c, "a visit to this kind of object leaves no mark on the hero");
+}
+
+int heroRename(hero& self, Call& c)
+{
+    if (!validName(c.text, sizeof(self.name) - 1))
+        return refuse(c, "a hero's name has 1 to 12 characters without %");
+    strcpy(self.name, c.text);
+    refreshDialog();
+    return Done;
+}
+
+int heroRow(hero& self, Call& c)
+{
+    return number(c, findPlayer(self.playerOwner) ? locatorRow(findPlayer(self.playerOwner), false, self.id) + 1 : 0);
+}
+
+int heroRowSet(hero& self, Call& c)
+{
+    return moveLocator(self.playerOwner, false, self.id, c.args[0]) ? Done : refuse(c, "the hero is not in this list");
+}
 
 int heroAddExperience(hero& self, Call& c)
 {

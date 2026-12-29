@@ -158,6 +158,8 @@ get("Player", "heroes", List(Ref("Hero")), "The heroes of this player on the map
 get("Player", "allHeroes", List(Ref("Hero")), "Every hero of this player by number, also those inside a town.")
 query("Player", "resource", [("id", INT)], INT, "The stock of one resource.")
 query("Player", "allied", [("other", Ref("Player"))], BOOL, "On the same team.")
+query("Player", "passage", [("color", INT)], BOOL,
+      "Whether the player visited the Keymaster's Tent of a color, the subtype of a border guard.")
 command("Player", "give", [("resource", INT), ("amount", INT)],
         "Add to a resource. Refused if the stock would pass the engine's limit.")
 command("Player", "take", [("resource", INT), ("amount", INT)],
@@ -210,6 +212,10 @@ query("Town", "unit", [("dwelling", INT)], INT, "The creature of a dwelling 0 to
 query("Town", "recruits", [("dwelling", INT)], INT, "How many wait for hire in a dwelling 0 to 13.")
 command("Town", "setRecruits", [("dwelling", INT), ("count", INT)], "Change how many wait. Refused above 32767.")
 query("Town", "growth", [("dwelling", INT)], INT, "How many a dwelling breeds in a week, 0 if it does not stand.")
+command("Town", "rename", [("name", TEXT)],
+        "Give the town another name of 1 to 63 characters. Refused for a blank name or one with a percent sign.")
+var("Town", "row", INT, "Its row in the owner's list on the adventure map, from 1. Assignment moves it there, "
+    "the others keep their order. 0 for a neutral town.")
 
 entity("Hero", "hero", "A hero.")
 get("Hero", "id", INT, "The hero's number.")
@@ -260,6 +266,15 @@ command("Hero", "addExperience", [("amount", INT), ("tellCap", BOOL)],
         "Award experience. Level-ups follow as usual. With `tellCap` a person learns why a hero cannot rise further.")
 command("Hero", "offerTroops", [("creature", INT), ("count", INT)],
         "Creatures ask to join. A person makes room for them in a dialog, the computer decides itself.")
+query("Hero", "blessed", [("object", INT)], BOOL,
+      "Whether the hero still carries the effect of a visit to a kind of map object, such as the Stables "
+      "until the week ends or a Magic Well until the day ends.")
+command("Hero", "rename", [("name", TEXT)],
+        "Give the hero another name of 1 to 12 characters. Refused for a blank name or one with a percent sign.")
+var("Hero", "row", INT, "The row in the owner's list on the adventure map, from 1. Assignment moves the hero there, "
+    "the others keep their order. 0 for a hero who is not in the list.")
+command("Hero", "addExperience", [("amount", INT)],
+        "Award experience. Level-ups follow as usual.")
 command("Hero", "fight", [("creature", INT), ("count", INT)],
         "Fight a band where the hero stands. The handler waits for the battle. "
         "True if the hero won and still serves the same player.")
@@ -378,6 +393,9 @@ get("Spell", "name", TEXT, "Its name.")
 get("Spell", "level", INT, "1 to 5.")
 get("Spell", "banned", BOOL, "The map forbids it.")
 get("Spell", "schools", INT, "The sum of its schools: 1 air, 2 fire, 4 water, 8 earth.")
+get("Object", "inscription", TEXT, "What a sign or an ocean bottle says, nothing for any other object.")
+command("Object", "inscribe", [("text", TEXT)],
+        "Write a new text on a sign or into an ocean bottle. An empty one brings back the game's own line.")
 
 # Pictures are pairs of a kind and a number: a kind of the catalog's `picture`
 # list, such as a resource with its amount, an artifact, a spell, or a

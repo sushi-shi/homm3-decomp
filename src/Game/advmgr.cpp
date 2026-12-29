@@ -1201,15 +1201,9 @@ i32 advManager::Main(message& msg)
             case widget::WIDGET_RIGHT_SELECT:
                 if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
                     if (msg.codeY >= TAdventureMapWindow::HERO_MOVEMENT_0_ID &&
-                        msg.codeY <= TAdventureMapWindow::HERO_MANA_4_ID) {
-                        bool movement = msg.codeY < TAdventureMapWindow::HERO_MANA_0_ID;
-                        i32 index = advWindow->topHero + msg.codeY -
-                            (movement ? TAdventureMapWindow::HERO_MOVEMENT_0_ID : TAdventureMapWindow::HERO_MANA_0_ID);
-                        playerData* local = gpGame->GetLocalPlayer();
-                        if (index >= 0 && index < local->numHeroes &&
-                            Era::heroBar(gpGame->GetHero(Era::listedHero(local,index)),movement))
-                            return MESSAGE_DISPATCH_CONSUME;
-                    }
+                        msg.codeY <= TAdventureMapWindow::HERO_MANA_4_ID &&
+                        Era::itemPopup(Era::AdventureScreen, msg.codeY, NULL))
+                        return MESSAGE_DISPATCH_CONSUME;
                     if (msg.codeY == TAdventureMapWindow::KINGDOM_OVERVIEW_ID && Era::mithrilInfo(giCurPlayer))
                         return MESSAGE_DISPATCH_CONSUME;
                     if (msg.codeY == TAdventureMapWindow::QUEST_LOG_ID && Era::machineList(gpGame->GetCurrHero()))
@@ -1527,11 +1521,6 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         i32 index = advWindow->topHero + pos;
         if (index >= thisPlayer->numHeroes)
             break;
-        if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
-            Era::reorder(thisPlayer, false, advWindow->topHero, index, gpInputManager->GetCurrQuals())) {
-            advWindow->UpdateHeroLocators(0, true, true);
-            break;
-        }
         THeroID hero_id = Era::listedHero(thisPlayer, index);
         if (hero_id == thisPlayer->currHero) {
             advCommand = ADV_COMMAND_VIEW_HERO;
@@ -1557,11 +1546,6 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
             advWindow->UpdateTownLocators(-1, true, true);
             advWindow->UpdateResourceDisplay(true, true);
             UpdBottomView(true, true, true);
-            break;
-        }
-        if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
-            Era::reorder(thisPlayer, true, advWindow->topTown, index, gpInputManager->GetCurrQuals())) {
-            advWindow->UpdateTownLocators(0, true, true);
             break;
         }
         i32 town_id = Era::listedTown(thisPlayer, index);
@@ -2455,7 +2439,6 @@ void advManager::WriteRollover(NewmapCell* testCell, i32 rx, i32 ry, const type_
         sprintf(gText, "%s %s",
             gBorderGuardColors[testCell->objectIndex],
             gQuickViewText[testCell->type]);
-        Era::keymasterHint(gText,sizeof(gText),testCell->objectIndex,playerbit,false);
         break;
     }
     case BORDER_TENT: {
@@ -5515,8 +5498,6 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             if (Era::adventurePopup(testCell,type_point(cellX,cellY,map_point.z),iPlayer) ||
                 Era::preview(testCell,map_point,iPlayer,true))
                 return;
-            if (testCell->type == SIGN && Era::readSign(testCell,type_point(cellX,cellY,map_point.z),iPlayer))
-                return;
             if (testCell->type == ARTIFACT && Era::artifactInfo() && !gpInputManager->GetCurrQuals()) {
                 i32 id = testCell->GetArtifactIndex();
                 if (id >= 0 && id < kNumArtifacts && akArtifactTraits[id].m_description) {
@@ -5573,7 +5554,6 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 sprintf(gText, "%s %s",
                     gBorderGuardColors[testCell->objectIndex],
                     gQuickViewText[testCell->type]);
-                Era::keymasterHint(gText,sizeof(gText),testCell->objectIndex,playerBit,true);
                 break;
             }
             case BORDER_TENT: {

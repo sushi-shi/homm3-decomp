@@ -220,6 +220,13 @@ int playerAllied(playerData& self, Call& c)
     return number(c, findPlayer(c.args[0]) && gpGame->OnSameTeam(colorOf(self), c.args[0]));
 }
 
+int playerPassage(playerData& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= KEY_COLOR_COUNT)
+        return fault(c, "unknown color of a border guard");
+    return number(c, gpGame->GuardFlags[c.args[0]] >> colorOf(self) & 1);
+}
+
 static int adjust(playerData& self, Call& c, int resource, int change)
 {
     Wallet wallet;

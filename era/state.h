@@ -22,7 +22,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peo
              WorkshopCount, CarriedMachine, TavernScore, TavernDate, ContractsWeek, OfferedBand,
              HiredBand, FortGuard, ExpansionDate, TownInvestment, SpyRecord, RejectRogues,
              RuleMask = 110, OriginalItem, GuardedBanner, ConstructionDay, ConstructionCount,
-             ReadSign, MessageMask, PrayerWeek, BankTimer, TrainingBaseline, TrainerState = 123,
+             MessageMask = 116, PrayerWeek, BankTimer, TrainingBaseline, TrainerState = 123,
              MixedFormation, AITownVisit, AIUnsafe, AILith, CareerState, CarriedCareer, ScholarDate,
              OfficerUnlock = 133, TreatedUnit, CurrentMagicWeek, PreviousStock,
              ChallengeChoice, NeutralCapDay, NeutralExcess, EnhancementOptions, MarketTeam, CampTeam,
@@ -40,8 +40,8 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peo
              HermitStudent, BankRewardState, SiteReplay, StartingAlliance, LegacySiteOwner,
              AISearchRadius, ArtifactBans, ModuleName, ModuleValue, CaveTreasure, MachineStockpile = 231,
              CurseItem, AIGrowthWeek, RuleDawn, RuleDusk, RuleCredits, RulePractice,
-             AsmodeusPower = 239, GuardSight, LocatorOrder,
-             AttachedState, AttachedPersonal, AttachedRoll, AttachedDay, LastField };
+             AsmodeusPower = 239, GuardSight,
+             AttachedState = 242, AttachedPersonal, AttachedRoll, AttachedDay, LastField };
 // Saved ArtifactBans[0] always maps bits 0..26 to IDs 144..170, even if the table grows.
 enum { FirstExtraBan = 144, ExtraBanCount = 27 };
 int tile(const type_point& point);

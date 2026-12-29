@@ -3303,19 +3303,6 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
         case widget::WIDGET_SELECT:
         case widget::WIDGET_RIGHT_SELECT:
             switch (msg.codeY) {
-            case 1: {
-                std::string name;
-                hero* selected = gpHVHero;
-                const Era::MemoryActor actor = Era::MemoryActor::forHero(selected->id, selected->playerOwner);
-                if (!rightMouse && !gpInputManager->GetCurrQuals()
-                    && Era::rename(Era::HeroName, selected->playerOwner, selected->name, name)
-                    && actor.current() && gpHVHero == selected) {
-                    strcpy(gpHVHero->name, name.c_str());
-                    SetupHeroView();
-                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
-                }
-                break;
-            }
             case PRIMARY_SKILL_0_ID:
             case PRIMARY_SKILL_1_ID:
             case PRIMARY_SKILL_2_ID:

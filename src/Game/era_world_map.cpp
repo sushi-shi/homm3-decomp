@@ -3,6 +3,7 @@
 #include "era_cells.h"
 #include "era_creature_bank.h"
 #include "era_sites.h"
+#include "era_options.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -86,6 +87,28 @@ int objectOwner(NewmapCell& self, Call& c)
     case CREATURE_GENERATOR_4: return number(c, owner(gpGame->generatorPool[it.pool].get_owner()));
     default: return handle(c, lord);
     }
+}
+
+// A sign and a bottle keep their text in one pool.
+static Sign* writing(const NewmapCell& self)
+{
+    return (self.type == SIGN || self.type == OCEAN_BOTTLE) && self.extraInfo < gpGame->signPool.size() ?
+        &gpGame->signPool[self.extraInfo] : NULL;
+}
+
+int objectInscription(NewmapCell& self, Call& c)
+{
+    return words(c, writing(self) ? signLine(self, squarePoint(c.id)) : "");
+}
+
+int objectInscribe(NewmapCell& self, Call& c)
+{
+    Sign* sign = writing(self);
+    if (!sign)
+        return refuse(c, "nothing can be written on this object");
+    sign->signText = c.text;
+    sign->hasText = *c.text != 0;
+    return Done;
 }
 
 }

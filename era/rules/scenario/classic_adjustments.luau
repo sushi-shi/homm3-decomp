@@ -131,8 +131,11 @@ local function battles(e: E.BattlePrepare, r: E.BattlePrepareResult)
     end
 end
 
-local function keymaster(e: E.KeymasterHint, r: E.KeymasterHintResult)
-    r.text = if e.visited then T.gem_fixes.visitedTent() else T.gem_fixes.unvisitedTent()
+local function keymaster(e: E.Looking, r: E.LookingResult)
+    local thing, player = e.object, e.player
+    if not thing or not player or (thing.kind ~= C.object.borderGuard and thing.kind ~= C.object.borderGate) then return end
+    r.text ..= (if e.popup then "\n\n" else " ")
+        .. (if player:passage(thing.subtype) then T.gem_fixes.visitedTent() else T.gem_fixes.unvisitedTent())
 end
 
 local function guildCount(e: E.ScreenHint, r: E.ScreenHintResult)

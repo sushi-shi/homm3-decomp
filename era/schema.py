@@ -501,9 +501,6 @@ event("HeroSheet", dict(view=heroView, id=Range(-1, 155), owner=Range(-1, 7), vi
       dict(layout=bool, page=Range(0, 3), pages=Range(1, 4), total=Range(0, 28), slots=Array(heroSlot, 10),
            news=Text(160), level=Text(80), profession=Text(80), primary=Text(128), offers=Text(120),
            heroHint=Text(160), skillHint=Text(160), career=classInfo, detail=detailNote, book=commanderBook), query=True, preview=True)
-event("Rename", dict(kind=Choice("hero town"), name=Text(64),
-                     owner=Range(-1, 7), player=Range(0, 7)),
-      dict(title=Text(120), prompt=Text(128), hint=Text(80)))
 
 
 chance = Range(0, 99)
@@ -541,9 +538,6 @@ event("HeroCommand", dict(view=heroView, hero=Range(0, 155), owner=Range(-1, 7),
            prompt=Text(1400), title=Text(96), amount=stock, price=stock, mask=stock, use=itemUse,
            page=Range(-1, 1), disable=bool, career=classInfo, delay=Range(0,1000),
            count=Range(0,10), cancel=Range(0,9), choices=Array(heroChoice,10), study=spellChoice), actions=True)
-event("Reorder", dict(kind=Choice("hero town"), selected=Range(0, 71),
-                      first=Range(0, 71), shift=bool, alt=bool),
-      dict(action=Choice("none swap first")))
 event("Divest", dict(subtype=integer, multiple=bool, creatures=Array(creatureId, 4)),
       dict(prompt=Text(256), guards=Array(creatureId, 4), counts=Array(amount, 4),
            stock=Array(Range(0, 32767), 4)))
@@ -2315,9 +2309,6 @@ event("HiddenSkill",dict(click=Choice("list rotate swap"),step=Range(0,27),slot=
       order=Array(Range(0,10),28),level=Array(Range(0,3),28),hero=Text(32),names=Array(Text(40),28)),
       dict(text=Text(300),pictures=Array(Range(-1,86),8),more=bool,found=bool,other=Range(-1,27),
            order=Array(Range(0,10),28)))
-event("HeroBar",dict(spells=bool,points=integer,visited=bool,name=Text(32)),
-      dict(text=Text(300),label=Text(64)))
-event("SignPost",dict(owner=Range(0,7)),dict(ask=Text(240),title=Text(80)))
 event("MessageMenu",dict(owner=Range(0,7)),dict(title=Text(80),none=Text(160),rows=Array(Text(100),4)))
 
 
@@ -3049,7 +3040,6 @@ event("ArtifactDetails",dict(options=gemFlags),dict(skills=bool,list=bool))
 # Price includes the enemy's surcharges, terrain and caster's discounts.
 event("TacticalSpell",dict(spell=Range(0,69),fire=Range(0,3),known=bool,valid=bool,
       mana=integer,price=integer),dict(berserk=bool))
-event("KeymasterHint",dict(visited=bool),dict(text=Text(96)))
 event("GuildRestoration",dict(faction=Range(0,8),generated=bool),dict(level=Range(0,5)))
 
 

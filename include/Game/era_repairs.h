@@ -32,7 +32,6 @@ bool blockVisit(const hero& h);
 bool treasureGuard(const NewmapCell& cell,type_point point,type_point& guard);
 int restoredGuildLimit(const town& city);
 void repairMonsters();
-void keymasterHint(char* text,int size,int color,int bit,bool popup);
 bool personalDwellingGoal(int& kind,int& subtype);
 // Only a view of a specific hero can compare gear or color components.
 // Combination prompts already name their result, so they omit the recipe.

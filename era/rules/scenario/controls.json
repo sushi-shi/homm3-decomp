@@ -86,7 +86,7 @@
       "visited": "{{{hero}}}\n\nMovement remaining: {points:int}\nVisited the Stables this week.",
       "notVisited": "{{{hero}}}\n\nMovement remaining: {points:int}\nHas not visited the Stables this week."
     },
-    "events": {"HeroBar": "player_controls.movement"}
+    "events": {"Describing": {"rule": "player_controls.movement", "when": {"item": "movementBar", "popup": true}}}
   },
   "mana_bar": {
     "description": "Right-click a hero's mana bar to check remaining spell points and whether the hero has used a Magic Well today.",
@@ -94,11 +94,11 @@
       "used": "{{{hero}}}\n\nSpell points remaining: {points:int}\nUsed a Magic Well today.",
       "unused": "{{{hero}}}\n\nSpell points remaining: {points:int}\nHas not used a Magic Well today."
     },
-    "events": {"HeroBar": "player_controls.mana"}
+    "events": {"Describing": {"rule": "player_controls.mana", "when": {"item": "manaBar", "popup": true}}}
   },
   "list_reordering": {
     "description": "Shift-click a hero or town in the adventure map list to put it first. Alt-click to exchange it with the first entry. The display order belongs to each player.",
-    "events": {"Reorder": "player_controls.reorder"}
+    "events": {"Clicked": {"rule": "player_controls.reorder", "when": {"screen": "adventure", "right": false}}}
   },
   "message_settings": {
     "description": "In System Options choose which optional reports and Quick Combat prompts to mute for your player. Required decisions remain available.",
@@ -125,7 +125,10 @@
       "title": "Rename {name}",
       "prompt": "Choose a new name for this hero."
     },
-    "events": {"Rename": "player_controls.renameHero"}
+    "events": {
+      "Clicked": {"rule": "player_controls.renameHero", "when": {"screen": "hero", "item": "name", "right": false}},
+      "Describing": {"rule": "player_controls.heroNameHint", "when": {"screen": "hero", "item": "name", "popup": false}}
+    }
   },
   "rename_town": {
     "description": "Click your town's name in the town screen to rename it.",
@@ -134,7 +137,10 @@
       "title": "Rename {name}",
       "prompt": "Choose a new name for this town."
     },
-    "events": {"Rename": "player_controls.renameTown"}
+    "events": {
+      "Clicked": {"rule": "player_controls.renameTown", "when": {"screen": "town", "item": "name", "right": false}},
+      "Describing": {"rule": "player_controls.townNameHint", "when": {"screen": "town", "item": "name", "popup": false}}
+    }
   },
   "signs": {
     "description": "Write a new message when visiting a sign. Right-click a sign your player has read to see its current text again.",
@@ -142,7 +148,7 @@
       "ask": "Leave a new message on this sign?",
       "title": "Write on the sign"
     },
-    "events": {"SignPost": "player_controls.sign"}
+    "events": {"Visited": "player_controls.readSign", "Looking": {"rule": "player_controls.recallSign", "when": {"popup": true}}}
   },
   "skill_and_artifact_descriptions": {
     "description": "Describe secondary skills and artifacts using the active options and rates.",

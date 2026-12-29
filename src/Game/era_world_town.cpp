@@ -1,6 +1,7 @@
 #include "era_world_impl.h"
 #include "era_creatures.h"
 #include "era_factions.h"
+#include "era_dialog.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -170,6 +171,26 @@ int townSetRecruits(town& self, Call& c)
 int townGrowth(town& self, Call& c)
 {
     return dwelling(c) ? number(c, self.get_growth_rate(c.args[0])) : fault(c, "a town has dwellings 0 to 13");
+}
+
+int townRename(town& self, Call& c)
+{
+    enum { Longest = 63 };
+    if (!validName(c.text, Longest))
+        return refuse(c, "a town's name has 1 to 63 characters without %");
+    self.cName = c.text;
+    refreshDialog();
+    return Done;
+}
+
+int townRow(town& self, Call& c)
+{
+    return number(c, findPlayer(self.playerOwner) ? locatorRow(findPlayer(self.playerOwner), true, self.id) + 1 : 0);
+}
+
+int townRowSet(town& self, Call& c)
+{
+    return moveLocator(self.playerOwner, true, self.id, c.args[0]) ? Done : refuse(c, "the town is not in this list");
 }
 
 int townBuilt(town& self, Call& c)

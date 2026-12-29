@@ -4135,7 +4135,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             break;
         if (cell->extraInfo != -1)
             NormalDialog(Era::signLine(*cell,point), NORMAL_DIALOG_DEFAULT);
-        Era::editSign(cell,point,current_hero->playerOwner,true);
         break;
     case SIREN:
         DoEventSiren(current_hero, cell, human_player);

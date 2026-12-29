@@ -85,6 +85,8 @@ int setWareOf(TArtifact* wares, Call& c);
 bool siteStock(NewmapCell& cell, int& resource, int& amount);
 // The mine on the square of a call, also under a hero. No lighthouse.
 mine* mineAt(const Call& c);
+// A name can later become a format string and must not be blank.
+bool validName(const char* name, unsigned longest);
 
 #include "world_prototypes.inc"
 

@@ -373,18 +373,6 @@ void repairMonsters()
             }
 }
 
-void keymasterHint(char* text,int size,int color,int bit,bool popup)
-{
-    if (!handles(onKeymasterHint) || unsigned(color)>=KEY_COLOR_COUNT)
-        return;
-    KeymasterHint e={(gpGame->GuardFlags[color]&bit)!=0};
-    KeymasterHintResult r={0};
-    if (emit(e,r) && r.text[0] && strlen(text)+strlen(r.text)+3<=unsigned(size)) {
-        strcat(text,popup ? "\n\n" : " ");
-        strcat(text,r.text);
-    }
-}
-
 // The plugin of the Game Enhancement Mod keeps the last description it made and
 // the skills for it. Only a box with exactly that description receives the label.
 static std::string s_described, s_skillLine;

@@ -26,6 +26,7 @@
 #include "era_skills.h"
 #include "era_classes.h"
 #include "era_dialog.h"
+#include "era_store.h"
 #include "era_window.h"
 #include "bridge.h"
 #include "state.h"
@@ -209,6 +210,8 @@ void refreshTown()
     if (!gpTownManager || !gpTownManager->currTown || !gpTownManager->townWindow)
         return;
     gpTownManager->townWindow->UpdateTownLocators();
+    gpTownManager->townWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, TTownScreenWindow::TOWN_NAME_ID,
+                                                reinterpret_cast<int>(gpTownManager->currTown->cName.c_str()));
     gpTownManager->RedrawTownScreen();
 }
 
@@ -384,47 +387,66 @@ int showPrompt(const Prompt& prompt)
 }
 
 namespace {
-// A locator records the entity ID plus one. The underlying player arrays
-// retain their order for turn processing and automatic hero selection.
+// The rows of a player's heroes or towns on the adventure map. The player
+// arrays keep their order for turns and for the automatic choice of a hero.
+// A rule that moved a row saved the whole list, one number for each hero or
+// town: its row from 1, plus 256 times the color plus one. An arrival has no
+// number of this player and follows the others in the game's order.
 struct LocatorList {
     int rows[playerData::TOWN_SLOT_COUNT];
-    int count, base;
+    int count;
+    int owner;
+    bool towns;
 
-    LocatorList(const playerData& p, bool towns)
-        : count(0), base((2 * p.color + int(towns)) * playerData::TOWN_SLOT_COUNT)
+    static const char* name() { return "list.row"; }
+    int scope() const { return towns ? Store::ScopeTown : Store::ScopeHero; }
+    int saved(int id) const
     {
+        const int value = Store::get(name(), scope(), id);
+        return value >> 8 == owner + 1 ? value & 255 : 0;
+    }
+
+    LocatorList(const playerData& p, bool ofTowns) : count(0), owner(p.color), towns(ofTowns)
+    {
+        int ranks[playerData::TOWN_SLOT_COUNT];
         const int n = towns ? p.numTowns : p.numHeroes;
         const int limit = towns ? playerData::TOWN_SLOT_COUNT : playerData::HERO_SLOT_COUNT;
         if (n <= 0 || n > limit)
             return;
-        bool owned[256] = {false};
-        int i;
-        for (i = 0; i < n; ++i) {
+        for (int i = 0; i < n; ++i) {
             const int id = towns ? int(p.towns[i]) : int(p.heroes[i]);
-            if (unsigned(id) < 256)
-                owned[id] = true;
-        }
-        // Skip heroes who left and captured towns. New arrivals follow
-        // the surviving list in ordinary acquisition order.
-        for (i = 0; i < limit; ++i) {
-            const int saved = read(LocatorOrder, base + i);
-            if (!saved)
-                break;
-            if (saved > 0 && saved <= 256 && owned[saved - 1]) {
-                rows[count++] = saved - 1;
-                owned[saved - 1] = false;
+            const int rank = saved(id);
+            int at = count++;
+            for (; rank && at > 0 && (!ranks[at - 1] || ranks[at - 1] > rank); --at) {
+                rows[at] = rows[at - 1];
+                ranks[at] = ranks[at - 1];
             }
-        }
-        for (i = 0; i < n; ++i) {
-            const int id = towns ? int(p.towns[i]) : int(p.heroes[i]);
-            if (unsigned(id) < 256 && owned[id]) {
-                rows[count++] = id;
-                owned[id] = false;
-            }
+            rows[at] = id;
+            ranks[at] = rank;
         }
     }
 
+    // Who left the list since it was saved loses the place in it.
+    bool save() const
+    {
+        const int all = towns ? int(gpGame->townPool.size()) : int(kNumHeroes);
+        for (int id = 0; id < all; ++id) {
+            const int row = find(id);
+            if ((row >= 0 || saved(id)) &&
+                !Store::set(name(), scope(), id, row < 0 ? 0 : (owner + 1) << 8 | (row + 1)))
+                return false;
+        }
+        return true;
+    }
+
     int at(int row) const { return unsigned(row) < unsigned(count) ? rows[row] : -1; }
+    int find(int id) const
+    {
+        for (int i = 0; i < count; ++i)
+            if (rows[i] == id)
+                return i;
+        return -1;
+    }
 };
 }
 
@@ -432,7 +454,7 @@ THeroID listedHero(const playerData* player, int row)
 {
     if (!player || unsigned(row) >= playerData::HERO_SLOT_COUNT)
         return eHeroNone;
-    if (!handles(onReorder))
+    if (!plugins())
         return player->heroes[row];
     return THeroID(LocatorList(*player, false).at(row));
 }
@@ -441,68 +463,39 @@ int listedTown(const playerData* player, int row)
 {
     if (!player || unsigned(row) >= playerData::TOWN_SLOT_COUNT)
         return -1;
-    if (!handles(onReorder))
+    if (!plugins())
         return player->towns[row];
     return LocatorList(*player, true).at(row);
 }
 
 int locatorRow(const playerData* player, bool towns, int id)
 {
-    if (!handles(onReorder))
+    if (!plugins())
         return towns ? player->FindTown(id) : player->FindHero(THeroID(id));
-    const LocatorList list(*player, towns);
-    for (int i = 0; i < list.count; ++i)
-        if (list.rows[i] == id)
-            return i;
-    return -1;
+    return LocatorList(*player, towns).find(id);
 }
 
-bool reorder(playerData* player, bool towns, int first, int selected, int modifiers)
+bool moveLocator(int owner, bool towns, int id, int row)
 {
-    if (!handles(onReorder) || !player || !player->IsLocalHuman() || player->color != giCurPlayer)
+    if (!gpGame || unsigned(owner) >= kNumPlayers)
         return false;
-    LocatorList list(*player, towns);
-    if (selected < 0 || selected >= list.count || first < 0 || first >= list.count)
+    LocatorList list(gpGame->player[owner], towns);
+    int at = list.find(id);
+    if (at < 0 || row < 1 || row > list.count)
         return false;
-    Reorder e = { towns, selected, first, (modifiers & MESSAGE_MODIFIER_SHIFT_KEYS) != 0,
-                  (modifiers & MESSAGE_MODIFIER_ALT) != 0 };
-    ReorderResult r = {0};
-    if ((!e.shift && !e.alt) || !emit(e, r) || !r.action)
+    for (--row; at > row; --at)
+        list.rows[at] = list.rows[at - 1];
+    for (; at < row; ++at)
+        list.rows[at] = list.rows[at + 1];
+    list.rows[row] = id;
+    if (!list.save())
         return false;
-    const int entry = list.rows[selected];
-    int i;
-    if (r.action == 1)
-        list.rows[selected] = list.rows[0];
-    else
-        for (i = selected; i > 0; --i)
-            list.rows[i] = list.rows[i-1];
-    list.rows[0] = entry;
-    for (i = 0; i < list.count; ++i)
-        store(LocatorOrder, list.base + i, list.rows[i] + 1);
-    for (; i < playerData::TOWN_SLOT_COUNT && read(LocatorOrder, list.base + i); ++i)
-        store(LocatorOrder, list.base + i, 0);
-    return true;
-}
-
-bool requestName(NameKind kind, int owner, const char* name, RenameResult& result)
-{
-    Rename e = {0};
-    e.player = gpGame->GetLocalPlayerGamePos();
-    if (!handles(onRename) || owner != e.player || owner != giCurPlayer ||
-        unsigned(owner) >= kNumPlayers || !gpGame->IsLocalHuman(owner) || strlen(name) >= sizeof(e.name))
-        return false;
-    e.kind = kind;
-    e.owner = owner;
-    strcpy(e.name, name);
-    return emit(e, result);
-}
-
-bool nameHint(NameKind kind, int owner, const char* name, char* hint)
-{
-    RenameResult result = {{0}};
-    if (!requestName(kind, owner, name, result) || !result.hint[0])
-        return false;
-    strcpy(hint, result.hint);
+    if (owner == giCurPlayer && gpGame->IsLocalHuman(owner) && gpAdvManager && gpAdvManager->advWindow) {
+        if (towns)
+            gpAdvManager->advWindow->UpdateTownLocators(0, true, true);
+        else
+            gpAdvManager->advWindow->UpdateHeroLocators(0, true, true);
+    }
     return true;
 }
 
@@ -598,26 +591,4 @@ int boundedInput(const char* title, const char* prompt, int minimum, int maximum
     }
 }
 
-bool rename(NameKind kind, int owner, const char* name, std::string& result)
-{
-    RenameResult text = {{0}};
-    if (!requestName(kind, owner, name, text) || !text.prompt[0])
-        return false;
-    // The name of a hero has room for twelve signs and loses the rest.
-    char value[64];
-    if (!askText(text.title, text.prompt, value, kind == HeroName ? 13 : sizeof(value)) ||
-        !value[strspn(value," \t\r\n")])
-        return false;
-    // Both names can later become format strings. Keep the old name if
-    // either editor supplies a percent sign.
-    if (strchr(value, '%')) {
-        report("The new name holds the sign %. The old name stays.");
-        return false;
-    }
-    if (!gpGame || owner != giCurPlayer || owner != gpGame->GetLocalPlayerGamePos() ||
-        !gpGame->IsLocalHuman(owner))
-        return false;
-    result = value;
-    return true;
-}
 }
