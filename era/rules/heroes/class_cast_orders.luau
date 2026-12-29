@@ -76,10 +76,10 @@ local function begin(e: E.BattleCast, change: E.CastChange, force: E.CastForce)
             change.sprite = "Implosion.def"
         end
     end
-    if e.order.week == 30 and id == 53 and not force.hastened then
+    if e.order.week == 30 and id == spell.haste and not force.hastened then
         force.hastened = true
         pace(e, change, e.order.side, 1)
-    elseif e.order.week == 29 and id == 54 and not force.slowed then
+    elseif e.order.week == 29 and id == spell.slow and not force.slowed then
         force.slowed = true
         pace(e, change, 1 - e.order.side, -1)
     end

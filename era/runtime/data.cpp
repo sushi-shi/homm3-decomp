@@ -13,7 +13,9 @@ Node readLiteral(AstExpr* expr, int depth, unsigned& budget)
     --budget;
     if (auto* text = expr->as<AstExprConstantString>()) {
         auto s = Text(text->value.data, text->value.size);
-        require(s.size() <= 220 && s.find_first_of("\0\r\n", 0, 3) == Text::npos, "invalid content string");
+        // A fully qualified rule has three 64-byte path components and
+        // a 32-byte export. Domain fields impose their own tighter limits.
+        require(s.size() <= 227 && s.find_first_of("\0\r\n", 0, 3) == Text::npos, "invalid content string");
         return Node(std::move(s));
     }
     if (auto* b = expr->as<AstExprConstantBool>())

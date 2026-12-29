@@ -19,6 +19,26 @@ pub(super) fn read(path: &Path) -> Result<Catalog, String> {
     parse(&bytes)
 }
 
+// Only selectable feature names are profile keys. Behavior paths are
+// private to their package and never become filesystem paths.
+fn record_name(kind: &str, id: &str) -> bool {
+    if kind == "mod" {
+        return super::module_name(id);
+    }
+    if id == "_encounters" {
+        return true;
+    }
+    if let Some(name) = id.strip_prefix("_shared_") {
+        return id.len() <= 64 && super::module_name(name);
+    }
+    let mut parts = id.split('/');
+    matches!(
+        (parts.next(), parts.next(), parts.next(), parts.next()),
+        (Some(package), Some(area), Some(file), None)
+            if super::module_name(package) && super::path_part(area) && super::path_part(file)
+    )
+}
+
 fn header<'a>(input: &mut &'a [u8]) -> Result<&'a str, String> {
     let Some(end) = input.iter().position(|&b| b == b'\n') else {
         return Err("Missing record header in era.pack.".into());
@@ -119,7 +139,7 @@ pub(super) fn parse(mut input: &[u8]) -> Result<Catalog, String> {
     let mut encounters = false;
     while !input.is_empty() {
         let line = header(&mut input)?;
-        if line.len() > 128 {
+        if line.len() > 224 {
             return Err("Invalid module header in era.pack.".into());
         }
         let mut fields = line.split_ascii_whitespace();
@@ -132,7 +152,7 @@ pub(super) fn parse(mut input: &[u8]) -> Result<Catalog, String> {
         ) else {
             return Err("Invalid module header in era.pack.".into());
         };
-        if names.len() == MAX_FILES || !super::module_name(id) || !names.insert((kind, id)) {
+        if names.len() == MAX_FILES || !record_name(kind, id) || !names.insert((kind, id)) {
             return Err("Too many modules, invalid ID or duplicate module in era.pack.".into());
         }
         let size = size

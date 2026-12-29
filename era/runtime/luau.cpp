@@ -77,12 +77,12 @@ struct CheckSyntax : AstVisitor {
     }
 };
 
-Text stringAt(lua_State* L, int at)
+Text stringAt(lua_State* L, int at, size_t limit = 128)
 {
     size_t size;
     require(lua_type(L, at) == LUA_TSTRING, "expected a string");
     const char* data = lua_tolstring(L, at, &size);
-    require(size <= 128 && !std::memchr(data, 0, size), "invalid name or choice");
+    require(size <= limit && !std::memchr(data, 0, size), "invalid name or choice");
     return Text(data, size);
 }
 
@@ -233,17 +233,10 @@ class Evaluation {
             luaL_error(L, "%s", "execution budget exhausted");
     }
 
-    void import(lua_State* L, const Text& path)
+    void import(lua_State* L, const Text& name, bool api = false)
     {
-        const bool api = path.compare(0, 7, "../api/") == 0;
-        // The pack indexes globally unique stems. A relative path may cross
-        // area folders, but it never resolves a filename on the player PC.
-        const auto slash = path.find_last_of('/');
-        require(slash != Text::npos && (path.compare(0, 2, "./") == 0 || path.compare(0, 3, "../") == 0),
-                "expected a relative rule import");
-        const auto name = path.substr(slash + 1);
         int& cached = (api ? sdk : imports)[name];
-        require(cached >= 0, "cyclic rule import " + path);
+        require(cached >= 0, "cyclic rule import " + name);
         if (cached) {
             lua_getref(L, cached);
             return;
@@ -266,14 +259,29 @@ class Evaluation {
             } else fail("unknown SDK module " + name);
         } else {
             auto it = session.programs.find(name);
-            require(it != session.programs.end(), "unknown behavior " + path);
+            require(it != session.programs.end(), "unknown behavior " + name);
             int& chunk = chunks[name];
             if (chunk) {
                 lua_getref(L, chunk);
             } else {
+                // Each chunk gets a frozen require bound to its own location.
+                // A helper imported later from a callback still resolves its
+                // siblings in the add-on that defined it.
+                const int env = lua_gettop(L) + 1;
+                lua_createtable(L, 0, 1);
+                lua_pushlstring(L, name.data(), name.size());
+                lua_pushcclosure(L, load, "require", 1);
+                lua_setfield(L, env, "require");
+                lua_createtable(L, 0, 1);
+                lua_pushvalue(L, LUA_GLOBALSINDEX);
+                lua_setfield(L, -2, "__index");
+                lua_setreadonly(L, -1, true);
+                lua_setmetatable(L, env);
+                lua_setreadonly(L, env, true);
                 const auto& code = it->second;
-                if (luau_load(L, name.c_str(), code.data(), code.size(), 0) != LUA_OK)
+                if (luau_load(L, name.c_str(), code.data(), code.size(), env) != LUA_OK)
                     lua_error(L);
+                lua_remove(L, env);
                 chunk = lua_ref(L, -1);
             }
             // The loaded entry function has no captures. Calling it creates
@@ -287,7 +295,16 @@ class Evaluation {
     static int load(lua_State* L)
     {
         require(lua_gettop(L) == 1, "require takes one argument");
-        get(L).import(L, stringAt(L, 1));
+        const Text caller = lua_tostring(L, lua_upvalueindex(1));
+        const auto path = stringAt(L, 1, 132);
+        if (path.compare(0, 7, "../api/") == 0)
+            get(L).import(L, path.substr(7), true);
+        else if (path.compare(0, 2, "./") == 0)
+            get(L).import(L, caller.substr(0, caller.rfind('/') + 1) + path.substr(2));
+        else if (path.compare(0, 3, "../") == 0)
+            get(L).import(L, caller.substr(0, caller.find('/') + 1) + path.substr(3));
+        else
+            fail("expected a relative rule import");
         return 1;
     }
 
@@ -452,8 +469,6 @@ class Evaluation {
         lua_pushcfunction(L, scalarText, "tostring");
         lua_setglobal(L, "tostring");
         openEvents(L);
-        lua_pushcfunction(L, load, "require");
-        lua_setglobal(L, "require");
         luaL_sandbox(L);
         // Use the globals installed above even for bytecode that Luau
         // normally accelerates by calling the stock library directly.
@@ -467,11 +482,11 @@ class Evaluation {
         lua_settop(L, 0);
         luaL_checkstack(L, 96, "nested rule data");
         if (e.frame.handler) {
-            e.import(L, "./" + e.frame.handler->file);
+            e.import(L, e.frame.handler->file);
             invokeHandler(L, e.frame);
             return 0;
         }
-        e.import(L, "./" + e.rule->file);
+        e.import(L, e.rule->file);
         if (!e.rule->member.empty()) {
             require(lua_istable(L, -1), "expected a rule collection");
             lua_rawgetfield(L, -1, e.rule->member.c_str());

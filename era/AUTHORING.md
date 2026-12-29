@@ -93,8 +93,10 @@ my_mod/
   must agree. See [the definitions](native/definitions.cpp) and
   [creature examples](rules/battle/beasts.json).
 * A binding has `at` and either a named `term` or a `rule`. The latter is a
-  file stem or `stem.member` for a table of rules. Add a distinct `name`
-  to reuse the same behavior in another binding of this feature. All
+  file stem or `stem.member` for a table of rules. A short name resolves
+  in the definition's directory first, then to a unique file elsewhere in
+  the same add-on. Use `battle/orders.attack` to name the folder explicitly.
+  Add a distinct `name` to reuse behavior in a second binding. All
   entries of one binding share its state definition. Each `on` has its
   own filters and `allow` list. A static term grants only itself.
 * Behavior files start with `--!strict`. Require `"../api/game"` for types,
@@ -105,7 +107,10 @@ my_mod/
   exported methods and initial values, including disabled features.
 * Directory names, behavior file stems and feature IDs start with a lowercase ASCII
   letter, followed by lowercase letters, digits or underscores, up to 64
-  characters total. File stems must be unique across areas and add-ons.
+  characters total. Two add-ons can each have `battle/helpers.luau`.
+  Use `require("./helpers")` in that folder or `require("../battle/helpers")`
+  in another folder of the same add-on. The runtime keeps these imports
+  private. Feature and encounter IDs are shared across the pack.
   A file may share a name with its feature. Local
   names for choices, encounter IDs and state fields can use camel case
   up to 32 characters. Treat a rename as a new pack.

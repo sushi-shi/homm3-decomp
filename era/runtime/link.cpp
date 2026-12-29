@@ -464,7 +464,8 @@ void bind(Session& s, const File& file, const Node& row, Dependencies& graph,
             require(identifier(rule.member), "invalid rule member");
         }
         require(s.programs.count(rule.file), "unknown behavior " + path);
-        rule.name = feature + "." + (row.has("name") ? row.at("name").string() : path);
+        const auto local = path.substr(path.rfind('/') + 1);
+        rule.name = feature + "." + (row.has("name") ? row.at("name").string() : local);
     }
     require(!row.has("name") || identifier(row.at("name").string()), "invalid attachment name");
     require(names.insert(rule.name).second, "duplicate attachment " + rule.name);

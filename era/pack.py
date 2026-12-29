@@ -122,7 +122,7 @@ def subscriptions(feature, table):
     return entries
 
 
-def declarations(modules, locations, catalog):
+def declarations(modules, catalog):
     # Check the consumer's narrower choice type against the actual exported
     # function. Optional Rule fields alone would accept a misspelled method.
     checks = []
@@ -130,17 +130,17 @@ def declarations(modules, locations, catalog):
     for name, content in modules.items():
         for event in content.get("events", []):
             path, dot, member = event["rule"].partition(".")
-            require(path in locations and dot and ID.fullmatch(member),
+            require(dot and ID.fullmatch(member),
                     f"{name} unknown event function {event['rule']}")
             needs_events = True
             view, draft = schema.events[event["on"]]
-            checks.extend([f"-- {name}", "do", f'    local source = require("./{locations[path]}")',
+            checks.extend([f"-- {name}", "do", f'    local source = require("./{path.split("/", 1)[1]}")',
                            f'    local _callback: (E.{view}, E.{draft}) -> () = source["{member}"]', "end"])
         for rule in content["bindings"]:
             if "rule" not in rule:
                 continue
             path, dot, member = rule["rule"].partition(".")
-            require(path in locations and (not dot or ID.fullmatch(member)), f"{name} unknown rule {rule['rule']}")
+            require(not dot or ID.fullmatch(member), f"{name} unknown rule {rule['rule']}")
             state = state_type(rule.get("state"), catalog)
             choices = set()
             for at in rule["at"]:
@@ -156,7 +156,7 @@ def declarations(modules, locations, catalog):
                                          ("label" in at and "troops" not in at) for at in rule["at"]):
                 selected += " | nil"
             needs_ids |= "Id." in state or "Id." in selected
-            checks.extend([f"-- {name}", "do", f'    local source = require("./{locations[path]}")',
+            checks.extend([f"-- {name}", "do", f'    local source = require("./{path.split("/", 1)[1]}")',
                            f"    local _contract: G.Rule<{state}, {selected}> = source{dot}{member}", "end"])
     header = ["--!strict"]
     if checks:
@@ -168,14 +168,41 @@ def declarations(modules, locations, catalog):
     return "\n".join(header + checks) + "\n"
 
 
-def collect(roots, *, development=False, locations=None):
+def attach(features, areas, sources):
+    """Link author-facing references inside one add-on. Its root on disk is
+    irrelevant to both the pack and saves, as is the order of --add flags."""
+    scope = min(features)
+    by_name = {}
+    for path in sources:
+        by_name.setdefault(path.split("/")[1], []).append(path)
+    for name, content in features.items():
+        for row in [*content["bindings"], *content.get("events", [])]:
+            if "rule" not in row:
+                continue
+            reference = row["rule"]
+            require(type(reference) is str, f"{name} expected a rule name")
+            path, dot, member = reference.partition(".")
+            if "/" not in path:
+                local = f"{areas[name]}/{path}"
+                if local in sources:
+                    path = local
+                else:
+                    matches = by_name.get(path, [])
+                    require(len(matches) == 1, f"{name} unknown or ambiguous rule {reference}, use area/file")
+                    path = matches[0]
+            require(path in sources, f"{name} unknown rule {reference}")
+            row["rule"] = f"{scope}/{path}{dot}{member}"
+    return scope
+
+
+def collect(roots, *, development=False, packages=None):
     programs, modules, encounters = {}, {}, {}
     for root in roots:
         require(root.is_dir() and not root.is_symlink(), f"expected content directory {root}")
         editor = root.resolve() == DEVELOPMENT
         require(not editor or development, "use --development to include editor tools")
-        # Keep script and feature identities independent of their source folder.
         local_features = []
+        sources, owners = {}, {}
         shared = []
         areas = []
         for area in sorted(root.iterdir()):
@@ -186,14 +213,10 @@ def collect(roots, *, development=False, locations=None):
                 require(FILE.fullmatch(area.name), f"invalid rule directory {area}")
                 areas.append(area)
         for path in (p for area in areas for p in sorted(area.glob("*.luau"))):
-            key = path.stem
-            require(FILE.fullmatch(key) and key not in programs and key not in ("api", "contracts", "ids", "game", "events", "catalog", "text"),
-                    f"invalid or duplicate behavior {path}")
+            require(FILE.fullmatch(path.stem), f"invalid behavior {path}")
             src = read(path)
             require(src.startswith((b"--!strict\n", b"--!strict\r\n")) and b"\0" not in src, f"{path} requires strict Luau")
-            programs[key] = src
-            if locations is not None:
-                locations[key] = f"{path.parent.name}/{key}"
+            sources[f"{path.parent.name}/{path.stem}"] = src
         for path in (p for area in areas for p in sorted(area.glob("*.json"))):
             group = data(path)
             require(type(group) is dict and group, f"{path} must contain named features")
@@ -229,9 +252,17 @@ def collect(roots, *, development=False, locations=None):
                 content.setdefault("group", path.stem.replace("_", " ").capitalize())
                 messages.compile_feature(key, content)
                 modules[key] = content
+                owners[key] = path.parent.name
         for key in shared:
             require(local_features, f"{key} has no features to accompany")
             modules[key]["with"] = sorted(local_features)
+        require(owners or not sources, f"no feature declarations for scripts in {root}")
+        if owners:
+            features = {key: modules[key] for key in owners}
+            scope = attach(features, owners, sources)
+            programs.update({f"{scope}/{path}": src for path, src in sources.items()})
+            if packages is not None:
+                packages[scope] = features
     require(0 < len(modules) <= 512 and len(modules) + len(programs) + 1 <= 1024, "pack feature limit")
     return dict(sorted(programs.items())), dict(sorted(modules.items())), dict(sorted(encounters.items()))
 
@@ -319,19 +350,21 @@ def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, developm
     if development:
         require(base == ROOT and not sdk, "editor tools require the engine source and a separate pack")
         roots.append(DEVELOPMENT)
-    locations = {}
-    programs, modules, encounters = collect(roots, development=development, locations=locations)
+    packages = {}
+    programs, modules, encounters = collect(roots, development=development, packages=packages)
     selectable = {name: m for name, m in modules.items() if "with" not in m}
     profiles = presets(base, selectable)
     catalog, generated = sdk_sources(modules, encounters)
-    (staged / "api").mkdir()
-    for name, source in generated.items():
-        (staged / "api" / (name + ".luau")).write_bytes(source)
+    for scope, features in packages.items():
+        folder = staged / scope
+        (folder / "api").mkdir(parents=True)
+        for name, source in generated.items():
+            (folder / "api" / (name + ".luau")).write_bytes(source)
+        (folder / "contracts.luau").write_text(declarations(features, catalog), encoding="utf-8")
     for name, src in programs.items():
-        path = staged / (locations[name] + ".luau")
+        path = staged / (name + ".luau")
         path.parent.mkdir(exist_ok=True)
         path.write_bytes(src)
-    (staged / "contracts.luau").write_text(declarations(modules, locations, catalog), encoding="utf-8")
     if compiler:
         compiler.analyze(staged)
     pack = bundle(programs, modules, encounters, profiles)

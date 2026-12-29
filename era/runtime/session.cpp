@@ -4,6 +4,7 @@
 #include <cstring>
 #include <fstream>
 #include <sstream>
+#include <string_view>
 
 #ifdef _WIN32
 #define ERA_API extern "C" __declspec(dllexport)
@@ -26,6 +27,33 @@ template<class F> int protect(Error* error, int failure, F operation) noexcept
         std::snprintf(error->text, sizeof error->text, "exception in rule runtime");
     }
     return failure;
+}
+
+bool pathPart(std::string_view part)
+{
+    return !part.empty() && part.size() <= 64 && part.front() >= 'a' && part.front() <= 'z' &&
+           part.find_first_not_of("abcdefghijklmnopqrstuvwxyz_0123456789") == std::string_view::npos;
+}
+
+bool recordName(const Text& kind, std::string_view name)
+{
+    if (kind == "mod")
+        return pathPart(name) && name != "contracts";
+    if (kind != "lib")
+        return false;
+    if (name == "_encounters")
+        return true;
+    if (name.substr(0, 8) == "_shared_")
+        return name.size() <= 64 && pathPart(name.substr(8)) && name.substr(8) != "contracts";
+    // Scripts live at add-on/area/file. Nothing here is resolved on disk.
+    for (int i = 0; i < 2; ++i) {
+        const auto slash = name.find('/');
+        if (slash == std::string_view::npos || !pathPart(name.substr(0, slash)) ||
+            (!i && name.substr(0, slash) == "contracts"))
+            return false;
+        name.remove_prefix(slash + 1);
+    }
+    return pathPart(name);
 }
 
 std::unique_ptr<Session> open(const char* path, const Text& selection)
@@ -54,10 +82,8 @@ std::unique_ptr<Session> open(const char* path, const Text& selection)
         std::istringstream row(line);
         Text id, kind, value, extra;
         unsigned size;
-        require(line.size() <= 128 && (row >> kind >> id >> value >> size) && !(row >> extra) &&
-                (kind == "lib" || kind == "mod") && id.size() <= 64 && id != "contracts" && value == "1" &&
-                (id[0] < '0' || id[0] > '9') &&
-                id.find_first_not_of("abcdefghijklmnopqrstuvwxyz_0123456789") == Text::npos &&
+        require(line.size() <= 224 && (row >> kind >> id >> value >> size) && !(row >> extra) &&
+                recordName(kind, id) && value == "1" &&
                 files.size() < 1024 && size && size <= 1024 * 1024, "invalid pack index");
         const auto inserted = sources.emplace(kind + ":" + id, Text{});
         require(inserted.second, "duplicate name " + id);

@@ -118,9 +118,12 @@ pub struct Script {
 
 // Module identifiers follow the same rules in the pack and in era.cfg.
 pub(crate) fn module_name(id: &str) -> bool {
+    id != "contracts" && path_part(id)
+}
+
+fn path_part(id: &str) -> bool {
     (1..=64).contains(&id.len())
-        && id != "contracts"
-        && !id.as_bytes()[0].is_ascii_digit()
+        && id.as_bytes()[0].is_ascii_lowercase()
         && id
             .bytes()
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_')

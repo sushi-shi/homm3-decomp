@@ -160,7 +160,8 @@ static void chooseFlags(const Listener& who)
         if (showWindow(WindowKindClassOptions, state))
             value = (initial & ~mask) | (state.values[0] & mask);
     } else {
-        for (int row = 0; row < box.count; ++row)
+        int row;
+        for (row = 0; row < box.count; ++row)
             box.marks[row] = (value & choices.flags[row].bit) != 0;
         BoxResult reply = {0};
         if (showBox(box, reply) < 0)

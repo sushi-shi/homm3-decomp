@@ -119,8 +119,8 @@ local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
         r.text = "scripts"
         return
     end
-    if e.id >= spell.fire and e.id <= spell.air then
-        local index = e.id - spell.fire + 1
+    if e.id >= spell.summonFire and e.id <= spell.summonAir then
+        local index = e.id - spell.summonFire + 1
         r.summon.messenger = messengers[index]
         r.summon.orb = orbs[index]
     end
