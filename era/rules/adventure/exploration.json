@@ -1,10 +1,24 @@
 {
   "cover_of_darkness": {
     "description": "Conceal a hero from enemies through tomorrow. Each site recharges weekly. Battle ends concealment. A Necropolis with Cover of Darkness reduces a besieger's morale by one.",
+    "messages": {
+      "morale": "Enemies attacking this Necropolis suffer -1 morale.",
+      "spent": "Another traveler has drawn on the darkness this week.",
+      "alreadyHidden": "The darkness already protects you through tomorrow. The charge remains available.",
+      "concealed": "The darkness conceals you from rival heroes through tomorrow. Entering battle breaks the spell.",
+      "name": "Cover of Darkness",
+      "hint": "Cover of Darkness (one use per week)",
+      "description": "Cover of Darkness\n\nConceals one hero through the following day. Battle breaks cover.",
+      "used": "Spent this week.",
+      "available": "Available."
+    },
     "builtin": true
   },
   "divest_dwellings": {
     "description": "Shift-click an owned dwelling to release it. All waiting recruits become defenders if there is room. Special level-eight dwellings retain their town contracts.",
+    "messages": {
+      "release": "Relinquish this dwelling? All waiting recruits will join its defenders."
+    },
     "builtin": true
   },
   "external_upgrades": {
@@ -23,6 +37,11 @@
   },
   "monster_artifacts": {
     "description": "One in four eligible wandering bands worth at least 1000 gold carries an artifact. Stronger bands carry rarer items. If your pack is full, your troops hold the prize until a hero can receive it.",
+    "messages": {
+      "carrier": "{creature} carries {item}.",
+      "band": "{creatures} carry {item}.",
+      "recover": "{hero} recovers the band's treasure."
+    },
     "builtin": true,
     "bindings": [
       {"name":"loot","term":{"op":"add","n":2500},"at":[{"on":"attribute","stat":"chance"}]}
@@ -30,10 +49,25 @@
   },
   "neutral_exchange": {
     "description": "At six neutral dwellings, trade unbannered Peasants, Halflings, Rogues, Boars or Nomads for local troops. Mixed stacks contribute toward the same exchange.",
+    "messages": {
+      "exchange": "Trade these unbannered troops?\n\n{offered}\n\nReceive {reward}."
+    },
     "builtin": true
   },
   "scholars": {
     "description": "Scholars charge for training and reveal their subject when visited. Some obelisks become scholars, leaving enough puzzle visits to find the Grail.",
+    "messages": {
+      "subject": "Scholar\n\n{subject}",
+      "refused": "The scholar refuses to teach you.",
+      "mastered": "You have already mastered this skill.",
+      "full": "There is no room for another skill.",
+      "bookRequired": "Bring a spellbook to receive this lesson.",
+      "known": "You already know this spell.",
+      "wisdomRequired": "You need more Wisdom to learn this spell.",
+      "maximum": "This attribute cannot be improved further.",
+      "poor": "You lack the gold for this lesson.",
+      "lesson": "Study {subject} for {gold:int} gold?"
+    },
     "builtin": true,
     "bindings": [
       {"rule":"adventure_rates.tuition","at":[{"on":"attribute","stat":"cost","allow":{"scale":true}}]},
@@ -42,6 +76,13 @@
   },
   "skeleton_artifacts": {
     "description": "Search corpses for artifacts guarded by a Skeleton Warrior. Guards grow stronger over time, summon skeletons and gain abilities with the value of the prize.",
+    "messages": {
+      "powers": "No retaliation. Summons skeletons.",
+      "twice": "Strikes twice.",
+      "area": "Attacks all adjacent enemies.",
+      "challenge": "A guardian protects this treasure.\n\n{powers}\n\nChallenge it?",
+      "reinforce": "Skeletons rise to defend the treasure."
+    },
     "builtin": true,
     "bindings": [
       {"rule":"adventure_rates.guardian","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]}
@@ -50,6 +91,14 @@
   "trapped_chests": {
     "media": "wog",
     "description": "Find chests with resources, training or two artifacts. Expert Luck or Intelligence disarms a trap. Otherwise it curses your troops for the next battle.",
+    "messages": {
+      "full": "Two artifacts lie inside. Make room for both before opening this chest.",
+      "disarmed": "You avoid the trap and take both artifacts.",
+      "curse": "You take both artifacts, but trigger a trap. Your troops suffer {condition} in their next battle.",
+      "upgrade": "Keep the gold or upgrade {troops} to {upgrade}?",
+      "cache": "The chest contains a cache of rare resources.",
+      "lesson": "Keep the resources or spend them on a lesson?"
+    },
     "builtin": true,
     "bindings": [
       {"name":"trap","term":{"op":"add","n":625},"at":[{"on":"attribute","stat":"chance"}]},
@@ -60,6 +109,15 @@
   "deed_chests": {
     "media": "wog",
     "description": "Find deeds to unclaimed mines, pairs of skill tomes, or gold with a scroll or spell points. A deed that can no longer be claimed gives a different prize.",
+    "messages": {
+      "claim": "The deed makes you the owner of the {mine}.",
+      "chooseTome": "Choose one tome to improve a skill.\n\n{first}\n\n{second}",
+      "advanced": "Advanced {skill}",
+      "expert": "Expert {skill}",
+      "studied": "Your mastery of {skill} improves.",
+      "chooseScroll": "You find {gold:int} gold. Take a scroll of {spell} or gain {mana:int} spell points?",
+      "gainMana": "You find {gold:int} gold and gain {mana:int} spell points."
+    },
     "builtin": true,
     "bindings": [
       {"name":"deed","term":{"op":"add","n":2000},"at":[{"on":"attribute","stat":"chance"}]},
@@ -69,6 +127,9 @@
   },
   "dwelling_hint": {
     "description": "Right-click an allied dwelling to see its current recruits. Shift-right-click a visiting hero to inspect the dwelling underneath.",
+    "messages": {
+      "owner": "{{{site}}}\n\n{owner}"
+    },
     "builtin": true
   },
   "no_free_joining": {
@@ -77,10 +138,17 @@
   },
   "obelisk_runes": {
     "description": "Obelisks carry a random allowed adventure spell. After viewing the puzzle, cast it for free. Right-click a visited obelisk to see its rune.",
+    "messages": {
+      "cast": "Cast {spell} from the rune without spending spell points?",
+      "rune": "{hint}\n\nRune of {spell}"
+    },
     "builtin": true
   },
   "spellbook": {
     "description": "Spellbooks found on the map teach up to eleven new spells. Luck and Wisdom raise the chance to receive higher-level spells. Banned spells never appear.",
+    "messages": {
+      "found": "You find a spellbook."
+    },
     "builtin": true,
     "bindings": [
       {"rule":"adventure_rates.pages","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]}
@@ -88,6 +156,14 @@
   },
   "witch_huts": {
     "description": "Accept or decline a free Basic lesson, then pay 3000 gold for Advanced. At Advanced or higher, you can ask the witch to erase the skill. Declining a lesson costs nothing.",
+    "messages": {
+      "full": "Make room for another skill before learning {skill}.",
+      "basic": "Learn Basic {skill} from the witch for free?",
+      "poor": "The witch charges {gold:int} gold for Advanced {skill}. Your Basic training remains.",
+      "advanced": "Pay {gold:int} gold to learn Advanced {skill}?",
+      "forget": "Ask the witch to erase {skill}? You will lose every rank and free a skill slot.",
+      "removed": "The witch has removed {skill}."
+    },
     "builtin": true,
     "bindings": [
       {"name":"advanced","term":{"op":"add","n":3000},"at":[{"on":"attribute","stat":"cost"}]}
