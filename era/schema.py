@@ -240,6 +240,29 @@ policy = record("FactionPolicy", neutral=bool, enhanced=bool, specialty=bool, ra
            estatesII=bool, learning=bool, heroes=bool)
 event("FactionSetup", dict(expanded=bool), dict(options=policy))
 creatureBase = record("CreatureBase", fight=integer, value=integer, growth=integer, horde=integer)
+# A creature's battle defaults are chosen alongside the roster. They
+# apply to stacks created with custom traits as well as native troops.
+slayerTarget = Choice("unchanged immune basic advanced expert")
+damageScope = Choice("base total disabled")
+attackRage = Choice("clear existing retainMelee retain")
+hourglassScope = Choice("all positive none")
+strikeSpell = record("StrikeSpell", spell=Range(0,80), die=stat, threshold=stat,
+                     living=bool, armored=bool, preventReply=bool)
+strikeOutcome = Choice("stock drain grow stare lightning acid none")
+strikeReward = record("StrikeReward", kind=strikeOutcome, die=stat, threshold=stat,
+                      growth=stat, ignoreClones=bool)
+# Resurrection supplies HP per troop. A fixed spell can use the whole
+# count for power or roll between (count-1)//divisor and count//divisor.
+combatCaster = record("CombatCaster", resurrection=stat, spell=Range(0,69), rank=mastery,
+                      powerDivisor=stat)
+creatureCombat = record("CreatureCombat", slayer=slayerTarget, critical=damageScope, luck=damageScope,
+                        hourglass=hourglassScope, independentLuck=bool, badLuckRoll=stat,
+                        badLuckPenalty=Range(0,100), shareLuck=bool, rage=attackRage,
+                        ammoPerShot=bool, doubleMelee=bool, readyReplies=bool,
+                        damageFloor=Range(0,100), throughLevel=amount, minimumHit=stat,
+                        flyingChargePenalty=bool, survivorsOnly=bool, teleport=bool, scanArmy=bool,
+                        elementalGuard=Range(0,100), deniesGrowth=bool, contact=strikeSpell,
+                        after=strikeReward, caster=combatCaster)
 event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=policy,
                        original=Array(creatureBase,197)),
       dict(town=Range(-1, 8), growth=stat, fight=amount, value=amount, alive=bool,
@@ -248,7 +271,7 @@ event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=polic
            cost=Array(amount, 7), freeAttack=bool, returnAfterAttack=bool, twice=bool,
            tier=Range(-1,9), horde=stat, flying=bool, mindImmune=bool, breath=bool, shooter=bool,
            noMeleePenalty=bool, wide=bool, fireImmune=bool, high=amount, low=amount,
-           undead=bool, dragon=bool, king=bool, around=bool, mixTown=Range(-1,8)))
+           undead=bool, dragon=bool, king=bool, around=bool, mixTown=Range(-1,8), combat=creatureCombat))
 # MA:U. elsewhere: outside of a visit to a Hill Fort, for example when a wild stack
 # splits. Some upgrades are there for the visit only. The first map scan sees
 # the instructions, before later OnAfterErmInstructions handlers run.
@@ -995,7 +1018,7 @@ talentTest = Choice("armor brave fear rebirth stare blow hatred defense farShot 
                     "charge cheerful shelter returnAttack discount resist preserve shield")
 event("StackTalent", dict(test=talentTest, stack=stackPowers, enemy=creatureId, base=integer,
                           original=integer, fear=bool, spell=integer, level=integer,
-                          schools=integer, friendly=bool),
+                          schools=integer, friendly=bool, clone=bool),
       dict(value=wrapping, active=bool), query=True)
 
 # Resolve one effect before asking for the next. A continuation must move
@@ -1005,17 +1028,22 @@ talentScope = Choice("self allies both")
 talentWard = record("TalentWard", spell=Range(0,80), rank=mastery, turns=Range(0,1000),
                     scope=talentScope, resisted=bool)
 talentBlock = Choice("none full partial")
+# The hit phase samples an ordered list after dropping illegal spells.
+# With no eligible choices the direct spell remains the fallback.
+weightedCast = record("WeightedCast", spell=Range(0,80), weight=stat)
 event("StackTrigger", dict(step=talentStep, cursor=Range(0,42), stack=stackPowers, earlier=Range(-1,10),
                            hp=integer, baseHp=integer, living=bool, summoned=bool, clone=bool, trained=bool,
                            opponent=creatureId, opponentHp=integer, opponents=stock, opponentLiving=bool,
                            active=bool, day=integer, round=integer, human=bool, profession=integer,
                            worn=Array(bool,171), classes=bool, prayer=bool, commanderRegen=bool,
-                           nativeRegen=bool, topHealth=Array(integer,9), damage=integer, multiplier=stock),
+                           nativeRegen=bool, topHealth=Array(integer,9), damage=integer, multiplier=stock,
+                           shot=bool),
       dict(resume=Range(0,42), block=talentBlock, part=rankByte, chance=rankByte, damage=integer, heal=stock,
            rearm=bool, counters=Range(-1,1000), wards=Array(talentWard,3),
            spell=Range(-1,80), rank=mastery, power=stat, turns=Range(0,1000),
            unit=creatureId, count=stock, clone=bool, redraw=bool, copies=Range(0,6), stationary=bool,
-           multiplier=stock, effect=Range(-1,86), note=Text(512)))
+           multiplier=stock, effect=Range(-1,86), note=Text(512),
+           candidates=Array(weightedCast,16), pause=bool))
 
 # Cumulative rank thresholds include zero and the reserve limit (11).
 # Levels are the raw zero-based creature levels. The original form is
@@ -2012,8 +2040,11 @@ event("MachineNote", dict(kind=Choice("hint popup question stack"), machine=mach
                           skill=mastery, name=Text(32), female=bool, disabled=bool, title=Text(48), old=Text(300),
                           mana=integer, maximum=integer, equipped=bool, commander=Range(-1,8)),
       dict(text=Text(1000)))
-# After a shot, while both stacks live. unit, count and speed: of the target.
-event("MachineDone", dict(machine=machine, skill=mastery, unit=creatureId, count=stock, speed=stock),
+# A machine reports either each shot or the completed volley. Both
+# occupants must still be present. Unit, count and speed describe the target.
+machineReport = Choice("shot volley off")
+event("MachineDone", dict(machine=machine, skill=mastery, unit=creatureId, count=stock, speed=stock,
+                          moment=machineReport),
       dict(speed=stock, cue=battleCue, cast=battleSpell))
 # owned: the machine's level. away: the player keeps the hero's own machine out of battles. full: the number
 # that a tent may bring back, if it is not count.
@@ -2028,7 +2059,7 @@ event("MachineStack", dict(machine=machine, level=integer, attack=integer, defen
                             estimate=bool, shot=bool),
       dict(count=stock, full=stock, health=amount, low=stat, high=stat, shots=stat,
            damagePercent=Range(0,20000), penetration=Range(0,100), noRange=bool,
-           mana=stat, value=wrapping), query=True)
+           mana=stat, value=wrapping, report=machineReport), query=True)
 # Sharing uses a signed transfer from left to right. At the end of battle
 # only an explicit return can change the inventory and only survivors fit.
 machinePhase = Choice("deploy share capture round supply settle")
@@ -3104,6 +3135,8 @@ def generate():
                            ("Instinct", instinctStep), ("InstinctBy", instinctCaster), ("InstinctWatch", instinctWatch),
                            ("TalentTest", talentTest), ("TalentStep", talentStep),
                            ("TalentScope", talentScope), ("TalentBlock", talentBlock), ("PrepareStage", prepareStage),
+                           ("SlayerTarget", slayerTarget), ("DamageScope", damageScope), ("AttackRage", attackRage),
+                           ("HourglassScope", hourglassScope), ("StrikeOutcome", strikeOutcome),
                            ("GenerationOrder", generationOrder), ("GenerationMode", generationMode),
                            ("EffectPhase", effectPhase), ("EffectOp", effectOp),
                            ("TemplateSource", templateSource)):

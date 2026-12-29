@@ -1,7 +1,7 @@
 #include "era.h"
 #include "era_rule_battle.h"
 #include "era_wog_text.h"
-#include "era_career.h"
+#include "bridge.h"
 #include "era_attack_choice.h"
 #include "era_henchmen.h"
 #include "era_creatures.h"
@@ -203,9 +203,18 @@ void army::initialize(TCreatureType type, i32 number, const hero* owner,
     numTroops = number;
     iDrawPriority = combatManager::DP_NORMAL;
     sMonInfo = traits ? *traits : akCreatureTypeTraits[type];
-    // Slayer works on everyone, for the computer's choice of spells as well.
-    if (Era::reMagic())
-        sMonInfo.attributes = (sMonInfo.attributes | creatureKing1) & ~(creatureKing2 | creatureKing3);
+    const Era::CreatureCombat& combat = Era::combatTraits(type);
+    if (combat.slayer != Era::SlayerTargetUnchanged) {
+        sMonInfo.attributes &= ~(creatureKing1 | creatureKing2 | creatureKing3);
+        if (combat.slayer == Era::SlayerTargetBasic)
+            sMonInfo.attributes |= creatureKing1;
+        else if (combat.slayer == Era::SlayerTargetAdvanced)
+            sMonInfo.attributes |= creatureKing2;
+        else if (combat.slayer == Era::SlayerTargetExpert)
+            sMonInfo.attributes |= creatureKing3;
+    }
+    if (combat.caster.spell >= eSpellFirstCombatSpell)
+        m_faerieDragonSpell = combat.caster.spell;
     sMonInfo.townType = gpGame->get_creature_alignment(type);
     if (owner != NULL)
         owner->applyCreatureStatBonuses(type, &sMonInfo);
@@ -484,9 +493,10 @@ void army::SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                    const armyGroup* otherGroup, TSpecialTerrainType magicTerrain)
 {
     i32 luck = 0;
+    const i32 hourglass = Era::combatTraits(armyType).hourglass;
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
         // Cursed ground cancels luck.
-    } else if (!Era::plugins()
+    } else if (hourglass == Era::HourglassScopeAll
                && ((ownerHero && ownerHero->IsWieldingArtifact(
                         eArtifactHourglassOfTheEvilHour))
                    || (otherHero && otherHero->IsWieldingArtifact(
@@ -510,8 +520,7 @@ void army::SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
 
         if (armyType == eCreatureHalfling && luck < 1)
             luck = 1;
-        // In ERA the Hourglass takes away good luck only.
-        if (Era::plugins() && luck > 0
+        if (hourglass == Era::HourglassScopePositive && luck > 0
             && ((ownerHero && ownerHero->IsWieldingArtifact(
                      eArtifactHourglassOfTheEvilHour))
                 || (otherHero && otherHero->IsWieldingArtifact(
@@ -1246,8 +1255,7 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
             gpCombatManager->damage_message(GetName(), numTroops, damage, rear, killed);
         }
         gpCombatManager->PowEffect(eSpellEffectNone, 0);
-        castAfterHit(true, armyToAttack);
-        Era::talentHit(*this, armyToAttack);
+        Era::talentHit(*this, armyToAttack, true);
         gpCombatManager->damage_message(GetName(), numTroops, iDamage,
                                         armyToAttack, iKilled);
     }
@@ -1259,9 +1267,8 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
         if (!gpCombatManager->IsQuickCombat())
             WaitSample(SHOOT_SAMPLE);
     }
-    if (armyType!=eCreatureBallista)
-        Era::machineShot(this,armyToAttack);
-    if (Era::plugins())
+    Era::machineShot(this, armyToAttack, Era::ShotDone);
+    if (Era::combatTraits(armyType).shareLuck)
         iLuckStatus = 0;
 }
 
@@ -1283,9 +1290,9 @@ void army::range_attack()
         }
         return;
     }
-    // In ERA only a stack that attacks in rage recovers from it. A rage
-    // caused by the blow it strikes, or by the answer, stays.
+    // Keep the original state separate from rage caused by this attack.
     const bool berserk = spellInfluence[eSpellBerserk] != 0;
+    const Era::CreatureCombat& combat = Era::combatTraits(armyType);
     i32 targetX = gpCombatManager->cell[target->gridIndex].refX;
     i32 ourHex = get_second_grid_index();
     i32 ourX = gpCombatManager->cell[ourHex].refX;
@@ -1304,11 +1311,11 @@ void army::range_attack()
     // stack with one shot left still shoots twice.
     // ERA asks for ammunition again before the second shot.
     if (target->numTroops > 0 && Is(creatureTwoAttacks)
-        && (!Era::plugins() || sMonInfo.numShots > 0))
+        && (!combat.ammoPerShot || sMonInfo.numShots > 0))
         range_attack(target, Era::StrikeOrdinary, ++ordinal);
     if (armyType == eCreatureBallista && target->numTroops > 0 && get_controller()
         && get_controller()->SSLevel[eSecSkillBattlefieldBallistics] > eMasteryBasic
-        && (!Era::plugins() || sMonInfo.numShots > 0))
+        && (!combat.ammoPerShot || sMonInfo.numShots > 0))
         range_attack(target, Era::StrikeOrdinary, ++ordinal);
     while (Era::moreStrikes(this, target, true))
         range_attack(target, Era::StrikeOrdinary, ++ordinal);
@@ -1316,7 +1323,7 @@ void army::range_attack()
         SetupAnimation();
         Turn(true);
     }
-    if (berserk || !Era::plugins())
+    if (combat.rage == Era::AttackRageClear || (berserk && combat.rage != Era::AttackRageRetain))
         CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
     if (Era::strikeResponse(this, target, true)) {
         // Option 350:68-75 and BattleStack_Shoot (9999 era:2818) aim a
@@ -1405,61 +1412,6 @@ void army::do_multi_head_attack(u32 attackMask, i32* damage, i32* killed,
                                     *damage, first_target, *killed);
 }
 
-// ERA: Sorceresses may cast a spell after each shot of their turn and
-// Hell Steeds raise a Fire Wall after each strike of theirs.
-void army::castAfterHit(bool shot, army* target)
-{
-    struct Choice { SpellID spell; i32 weight; };
-    // By the size of the stack: below 10, below 20, below 50 and above.
-    static const Choice spells[4][16] = {
-        {{eSpellWeakness,25},{eSpellDisruptiveRay,25},{eSpellMisfortune,25},{eSpellDisease,25},
-         {eSpellNone,0}},
-        {{eSpellMuckAndMire,20},{eSpellCurse,20},{eSpellDispelHelpful,20},{eSpellMisfortune,10},
-         {eSpellDisruptiveRay,10},{eSpellDisease,10},{eSpellWeakness,10},{eSpellNone,0}},
-        {{eSpellPoison,15},{eSpellSorrow,15},{eSpellAcidBreathDefense,15},{eSpellForgetfulness,15},
-         {eSpellMuckAndMire,8},{eSpellCurse,8},{eSpellDispelHelpful,8},{eSpellMisfortune,8},
-         {eSpellDisruptiveRay,8},{eSpellDisease,8},{eSpellWeakness,8},{eSpellNone,0}},
-        {{eSpellHypnotize,4},{eSpellBlind,4},{eSpellBerserk,4},{eSpellAge,4},{eSpellPoison,11},
-         {eSpellSorrow,11},{eSpellAcidBreathDefense,11},{eSpellForgetfulness,11},{eSpellMuckAndMire,8},
-         {eSpellCurse,8},{eSpellDispelHelpful,8},{eSpellMisfortune,8},{eSpellDisruptiveRay,8},
-         {eSpellDisease,8},{eSpellWeakness,8},{eSpellNone,0}}
-    };
-    if (!Era::canCastAfterHit(*this, target))
-        return;
-    SpellID spell = eSpellNone;
-    const i32 side = get_controlling_side();
-    if (shot && armyType == eCreatureSorceress) {
-        if (numTroops < 40 && Random(1, 100) >= numTroops * 2 + 20)
-            return;
-        const Choice* row = spells[numTroops < 10 ? 0 : numTroops < 20 ? 1 : numTroops < 50 ? 2 : 3];
-        i32 total = 0;
-        i32 i;
-        for (i = 0; row[i].spell != eSpellNone; ++i)
-            if (gpCombatManager->ValidSpellTargetArmy(row[i].spell, side, target, true,
-                                                      combatManager::eCasterCreature))
-                total += row[i].weight;
-        if (!total)
-            return;
-        i32 roll = Random(0, total - 1);
-        for (i = 0; row[i].spell != eSpellNone; ++i)
-            if (gpCombatManager->ValidSpellTargetArmy(row[i].spell, side, target, true,
-                                                      combatManager::eCasterCreature)) {
-                if (roll < row[i].weight) {
-                    spell = row[i].spell;
-                    break;
-                }
-                roll -= row[i].weight;
-            }
-    } else if (!shot && armyType == eCreatureHellSteed) {
-        spell = eSpellFireWall;
-    }
-    if (spell == eSpellNone
-        || !gpCombatManager->SpellCastWorks(spell, side, target, true, combatManager::eCasterCreature))
-        return;
-    target->iPostPowSpellToCast = spell;
-    gpCombatManager->PowEffect(eSpellEffectNone, shot ? 0 : 1);
-}
-
 // Queue a special attack for the impact animation. Return true for
 // blindness, petrification or paralysis to prevent retaliation.
 bool army::check_special_attack(army* target)
@@ -1471,12 +1423,26 @@ bool army::check_special_attack(army* target)
         target->iPostPowSpellToCast = eSpellParalyze;
         return true;
     }
+    const Era::StrikeSpell& contact = Era::combatTraits(armyType).contact;
+    if (contact.spell >= eSpellFirstCombatSpell && contact.spell < kNumSpellsAndCreatureEffects) {
+        if ((contact.living && !target->Is(creatureAlive)) ||
+            (contact.armored && target->sMonInfo.defenseSkill <= 0) ||
+            (contact.die && SRandom(1, contact.die) > contact.threshold) || target->numTroops <= 0)
+            return false;
+        const SpellID id = SpellID(contact.spell);
+        // The direct armor effect uses the Rust Dragon's native path.
+        if (id == eSpellAcidBreathDefense) {
+            if (target->sMonInfo.defenseSkill <= 0)
+                return false;
+        } else if (!gpCombatManager->SpellCastWorks(id, get_controlling_side(), target, true,
+                                                   combatManager::eCasterCreature))
+            return false;
+        target->iPostPowSpellToCast = id;
+        return contact.preventReply != 0;
+    }
     switch (armyType) {
     case eCreatureGhostDragon:
-    case eCreatureBloodDragon:
-        // ERA patches GDMagic at 0x75DE31. The 1..40 draw for Blood Dragons
-        // now survives to the comparison against 20 at 0x440262.
-        if (target->Is(creatureAlive) && SRandom(1, armyType == eCreatureBloodDragon ? 40 : 100) <= 20
+        if (target->Is(creatureAlive) && SRandom(1, 100) <= 20
             && target->numTroops > 0
             && gpCombatManager->SpellCastWorks(eSpellAge,
                                                get_controlling_side(),
@@ -1491,11 +1457,9 @@ bool army::check_special_attack(army* target)
                                                target, true, combatManager::eCasterCreature))
             target->iPostPowSpellToCast = eSpellDisease;
         break;
-    case eCreatureDiamondDragon:
     case eCreatureUnicorn:
     case eCreatureWarUnicorn:
-        // UnicornMagic (0x75DDD9): Diamond Dragons blind half of the time.
-        if (SRandom(1, armyType == eCreatureDiamondDragon ? 40 : 100) <= 20 && target->numTroops > 0
+        if (SRandom(1, 100) <= 20 && target->numTroops > 0
             && gpCombatManager->SpellCastWorks(eSpellBlind,
                                                get_controlling_side(),
                                                target, true, combatManager::eCasterCreature)) {
@@ -1519,13 +1483,11 @@ bool army::check_special_attack(army* target)
                                                target, true, combatManager::eCasterCreature))
             target->iPostPowSpellToCast = eSpellCurse;
         break;
-    case eCreatureHellBaron:
     case eCreatureMedusa:
     case eCreatureMedusaQueen:
     case eCreatureBasilisk:
     case eCreatureGreaterBasilisk:
-        // MedusaMagic (0x75DDFD): Hell Barons petrify half of the time.
-        if (SRandom(1, armyType == eCreatureHellBaron ? 40 : 100) <= 20 && target->numTroops > 0
+        if (SRandom(1, 100) <= 20 && target->numTroops > 0
             && gpCombatManager->SpellCastWorks(eSpellStoneGaze,
                                                get_controlling_side(),
                                                target, true, combatManager::eCasterCreature)) {
@@ -1533,7 +1495,6 @@ bool army::check_special_attack(army* target)
             return true;
         }
         break;
-    case eCreatureHellHydra:
     case eCreatureRustDragon:
         if (target->numTroops > 0 && target->sMonInfo.defenseSkill > 0)
             target->iPostPowSpellToCast = eSpellAcidBreathDefense;
@@ -1642,32 +1603,36 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
         if (stares > 0)
             stare(target, stares);
     }
-    const bool ghosts = armyType == eCreatureGhost;
-    switch (armyType) {
-    case eCreatureBloodDragon:
-        // Blood Dragons drain two times out of five.
-        if (SRandom(1, 100) > 40)
+    const Era::StrikeReward& reward = Era::combatTraits(armyType).after;
+    i32 outcome = reward.kind;
+    if (outcome == Era::StrikeOutcomeStock) {
+        switch (armyType) {
+        case eCreatureNosferatu: outcome = Era::StrikeOutcomeDrain; break;
+        case eCreatureBronzeGorgon: outcome = Era::StrikeOutcomeStare; break;
+        case eCreatureThunderbird: outcome = Era::StrikeOutcomeLightning; break;
+        case eCreatureRustDragon: outcome = Era::StrikeOutcomeAcid; break;
+        }
+    }
+    const bool grows = outcome == Era::StrikeOutcomeGrow;
+    switch (outcome) {
+    case Era::StrikeOutcomeGrow:
+    case Era::StrikeOutcomeDrain: {
+        if (reward.die && SRandom(1, reward.die) > reward.threshold)
             break;
-        // fall through
-    case eCreatureGhost:
-    case eCreatureNosferatu: {
-        if (!target->Is(creatureAlive) && !ghosts)
+        if (!target->Is(creatureAlive) && !grows)
             break;
-        if (Era::plugins() && target->Is(creatureClone))
+        if (reward.ignoreClones && target->Is(creatureClone))
             break;
         i32 damage_recovered = min(iDamage, total_life);
         i32 dead_vampires = 0;
-        if (ghosts) {
-            // ZGhost.txt sets these rates to zero. The remaining rate
-            // is 100%, so the hit already has the desired scale.
+        if (grows) {
             const TCreatureType kind = target->armyType;
-            if (IsSiegeWeapon(kind) || kind == eCreatureGhost ||
-                (kind >= eCreatureEmissaryOfWar && kind <= eCreatureEmissaryOfLore) ||
+            if (IsSiegeWeapon(kind) || Era::combatTraits(kind).deniesGrowth ||
                 damage_recovered <= 0 || sMonInfo.hitPoints <= 0)
                 break;
-            // Each kill opens room for at most one new Ghost. Both
-            // the HP capacity and the rounded-up count can exceed a long.
-            const i32 limit = min(iKilled, INT_MAX - numTroops);
+            // Both the HP capacity and the rounded-up count can exceed a long.
+            const i64 room = i64(max(0, iKilled)) * reward.growth;
+            const i32 limit = room > INT_MAX - numTroops ? INT_MAX - numTroops : i32(room);
             const i64 capacity = i64(limit) * sMonInfo.hitPoints + residualDamage;
             if (capacity < damage_recovered)
                 damage_recovered = i32(capacity);
@@ -1713,7 +1678,7 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
                     result.c_str(), true, false);
                 SAMPLE2 sample = LoadPlaySample(
                     "DrainLif.wav");
-                gpCombatManager->SpellEffect(ghosts ? eSpellEffectGhost : eSpellEffectDrainLife, this,
+                gpCombatManager->SpellEffect(grows ? eSpellEffectGhost : eSpellEffectDrainLife, this,
                     combatManager::DEFAULT_FRAME_DELAY, false);
                 WaitEndSample(sample);
             }
@@ -1721,8 +1686,7 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
         break;
     }
 
-    case eCreatureNightmare:
-    case eCreatureBronzeGorgon: {
+    case Era::StrikeOutcomeStare: {
         i32 stares = 0;
         if (!target->Is(creatureAlive))
             break;
@@ -1738,10 +1702,9 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
         break;
     }
 
-    case eCreatureLordOfThunder:
-    case eCreatureThunderbird:
-        // Lords of Thunder never miss with their lightning.
-        if (target->numTroops > 0 && SRandom(1, armyType == eCreatureLordOfThunder ? 19 : 100) <= 20) {
+    case Era::StrikeOutcomeLightning:
+        if (target->numTroops > 0 && SRandom(1, reward.die ? reward.die : 100) <=
+            (reward.die ? reward.threshold : 20)) {
             if (gpCombatManager->SpellCastWorks(eSpellLightningBolt,
                                                 get_controlling_side(),
                                                 target, true, combatManager::eCasterCreature)) {
@@ -1777,9 +1740,8 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
         }
         break;
 
-    case eCreatureSerpentFly:
-    case eCreatureDragonFly:
-        if (target->numTroops > 0) {
+    case Era::StrikeOutcomeStock:
+        if ((armyType == eCreatureSerpentFly || armyType == eCreatureDragonFly) && target->numTroops > 0) {
             if (gpCombatManager->SpellCastWorks(eSpellDispelHelpful,
                                                 get_controlling_side(),
                                                 target, true, combatManager::eCasterCreature))
@@ -1798,10 +1760,9 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
         }
         break;
 
-    case eCreatureHellHydra:
-    case eCreatureRustDragon:
-        // The acid of Hell Hydras always burns.
-        if (target->numTroops > 0 && SRandom(1, armyType == eCreatureHellHydra ? 19 : 100) <= 20) {
+    case Era::StrikeOutcomeAcid:
+        if (target->numTroops > 0 && SRandom(1, reward.die ? reward.die : 100) <=
+            (reward.die ? reward.threshold : 20)) {
             i32 damage = numTroops * SRandom(sMonInfo.damageLowBound, sMonInfo.damageHighBound) / 2;
             i32 killed;
             if (damage > 0) {
@@ -1829,7 +1790,7 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
         // Other stacks have no post-attack effect here.
         break;
     }
-    if (ghosts)
+    if (grows)
         origNumTroops = numTroops;
 }
 
@@ -1897,7 +1858,7 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
                                             armyToAttack->index);
         if (behind)
             gpCombatManager->MarkCreatureEffect(behind->group, behind->index);
-        if (armyType == eCreatureGhost && !armyToAttack->Is(creatureClone)) {
+        if (Era::combatTraits(armyType).after.kind == Era::StrikeOutcomeGrow && !armyToAttack->Is(creatureClone)) {
             const i64 life = i64(armyToAttack->numTroops) * armyToAttack->sMonInfo.hitPoints
                                  - armyToAttack->residualDamage;
             total_life = life > INT_MAX ? INT_MAX : i32(life);
@@ -1943,8 +1904,7 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
     }
     special = check_special_attack(armyToAttack);
     gpCombatManager->PowEffect(eSpellEffectNone, 0);
-    castAfterHit(false, armyToAttack);
-    Era::talentHit(*this, armyToAttack);
+    Era::talentHit(*this, armyToAttack, false);
     if (!Is(creatureMultiHeaded)) {
         // Retail bug: if a breath attack hits two stacks of the same
         // creature, the message only gives the damage and losses of the
@@ -1957,7 +1917,7 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
             gpCombatManager->damage_message(
                 GetName(), numTroops, iDamage, armyToAttack, iKilled);
     }
-    if (!Era::plugins() || numTroops > 0) {
+    if (!Era::combatTraits(armyType).survivorsOnly || numTroops > 0) {
         do_post_attack(armyToAttack, iDamage, iKilled, total_life, special);
         Era::meleeHit(*this, *armyToAttack);
         Era::lycanthropy(*this, *armyToAttack);
@@ -1970,7 +1930,7 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
     }
     if (armyToAttack->residualBlindness && armyToAttack->blindFactor == 0.0)
         special = true;
-    if (Era::plugins())
+    if (Era::combatTraits(armyType).shareLuck)
         iLuckStatus = 0;
     return special;
 }
@@ -2028,14 +1988,12 @@ void army::do_attack(ECombatDirection direction)
     // A stun on the return blow can already have spent every response.
     if (firstStrike && armyToAttack->retaliationCount > 0 && !Era::siteRetaliations(*armyToAttack))
         armyToAttack->retaliationCount--;
-    // Without ERA a stack that burned to death on a fire shield is
-    // still struck back.
+    const Era::CreatureCombat& combat = Era::combatTraits(armyType);
+    // A fire shield may have killed the attacker before the answer.
     if (!firstStrike && armyToAttack->numTroops > 0
-        && (!Era::plugins() || numTroops > 0)
-        // GEM: neither a war machine nor a stack that the blow left blind,
-        // petrified or paralyzed strikes back.
-        && !(Era::archRepairs() && (armyToAttack->Is(creatureSiegeWeapon)
-                                    || armyToAttack->IsIncapacitated()))
+        && (!combat.survivorsOnly || numTroops > 0)
+        && !(Era::combatTraits(armyToAttack->armyType).readyReplies &&
+             (armyToAttack->Is(creatureSiegeWeapon) || armyToAttack->IsIncapacitated()))
         && (armyToAttack->can_retaliate(*this) || Era::answersAll(armyToAttack)) && !incapacitated) {
         // Game Bug Fixes Extended skips the animation delay at 0x441B25
         // in quick combat, just as it does for the second strike.
@@ -2053,9 +2011,8 @@ void army::do_attack(ECombatDirection direction)
     }
     armyToAttack->residualBlindness = false;
     armyToAttack->residualParalyze = false;
-    // In ERA a commander who shoots also strikes twice hand to hand.
     if (armyToAttack->numTroops > 0
-        && (!Is(creatureShootingArmy) || (Era::plugins() && Era::commanderUnit(armyType)))
+        && (!Is(creatureShootingArmy) || combat.doubleMelee)
         && !IsIncapacitated()
         && numTroops>0 && Is(creatureTwoAttacks)) {
         // 0x441BD6 skips the animation delay in a quick battle. The
@@ -2087,9 +2044,7 @@ void army::do_attack(ECombatDirection direction)
             gpCombatManager->currArmyIndex = savedSlot;
         }
     }
-    // WoG's ResetSpell (0x767379) skips Werewolves after a melee attack.
-    // On a full moon a second bite renews even an existing Berserk spell.
-    if (!Era::plugins() || (berserk && armyType != eCreatureWerewolf))
+    if (combat.rage == Era::AttackRageClear || (berserk && combat.rage == Era::AttackRageExisting))
         CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
     groupToAttack = NO_COMBAT_STACK;
 }
@@ -2191,14 +2146,13 @@ bool army::WalkTo(i32 destIndex, bool restore_facing)
     return succeeded;
 }
 
-// The controller must be a hero. In ERA every stack rolls, and bad luck
-// can halve the strike.
 void army::CheckLuck()
 {
     iLuckStatus = 0;
-    if (!Era::plugins() && !get_controller())
+    const Era::CreatureCombat& combat = Era::combatTraits(armyType);
+    if (combat.luck == Era::DamageScopeDisabled || (!combat.independentLuck && !get_controller()))
         return;
-    if (Era::plugins() && iLuck < 0 && SRandom(1, 12) <= -Era::luckLimit(iLuck)) {
+    if (combat.badLuckRoll && iLuck < 0 && SRandom(1, combat.badLuckRoll) <= -Era::luckLimit(iLuck)) {
         iLuckStatus = -1;
         if (!gpCombatManager->IsQuickCombat()) {
             launch_sample("badluck.82m");
@@ -2314,13 +2268,10 @@ bool is_natural_enemy(TCreatureType attacker, TCreatureType defender)
     switch (attacker) {
     case eCreatureAngel:
     case eCreatureArchangel:
-    case eCreatureSupremeArchangel:
-        return Era::isDevil(defender);
+        return defender == eCreatureDevil || defender == eCreatureArchDevil;
     case eCreatureDevil:
     case eCreatureArchDevil:
-    case eCreatureHellBaron:
-        return defender == eCreatureAngel || defender == eCreatureArchangel
-               || defender == eCreatureSupremeArchangel;
+        return defender == eCreatureAngel || defender == eCreatureArchangel;
     case eCreatureEfreet:
     case eCreatureEfreetSultan:
         return defender == eCreatureGenie
@@ -2330,11 +2281,9 @@ bool is_natural_enemy(TCreatureType attacker, TCreatureType defender)
         return defender == eCreatureEfreet
                || defender == eCreatureEfreetSultan;
     case eCreatureBlackDragon:
-    case eCreatureDarknessDragon:
-        return defender == eCreatureGreaterTitan || defender == eCreatureLordOfThunder;
+        return defender == eCreatureGreaterTitan;
     case eCreatureGreaterTitan:
-    case eCreatureLordOfThunder:
-        return defender == eCreatureBlackDragon || defender == eCreatureDarknessDragon;
+        return defender == eCreatureBlackDragon;
     default:
         return false;
     }
@@ -2532,7 +2481,7 @@ i32 army::ComputeBaseDamage(bool simulate_only) const
 {
     // Retail bug: Forgetfulness should only make half the stack forget how to
     // shoot. It also halves the damage when the stack fights hand to hand.
-    const i32 opening = armyType == eCreatureBallista ? Era::Rules::openingRank(*this) : 0;
+    const i32 opening = Era::Rules::openingRank(*this);
     const i32 adjusted_numTroops = opening ? 1 :
         spellInfluence[eSpellForgetfulness] > 0 && Is(creatureShootingArmy)
             ? max(numTroops / 2, 1)
@@ -2588,9 +2537,9 @@ i32 army::computeAttackerBonus(i32 baseDamage, bool isShooting,
          || Era::commanderCharge(this))
         && defender->armyType != eCreaturePikeman
         && defender->armyType != eCreatureHalberdier
-        && !(Era::plugins() && Is(creatureFlyingArmy)))
+        && !(Era::combatTraits(armyType).flyingChargePenalty && Is(creatureFlyingArmy)))
         bonus += distance * 0.05 * baseDamage;
-    if (iLuckStatus > 0 && !Era::plugins())
+    if (iLuckStatus > 0 && Era::combatTraits(armyType).luck == Era::DamageScopeBase)
         bonus += baseDamage;
 
     i32 attack = get_adjusted_attack(defender, isShooting);
@@ -2689,14 +2638,15 @@ i32 army::ComputeAttackerDamageBonuses(i32 base_damage,
     static const i32 double_chance[kNumMasteries + 1] = { 0, 50, 75, 100 };
     i32 bonus = computeAttackerBonus(base_damage, is_shooting, defender,
                                         simulate_only == 0, distance);
+    const i32 critical = Era::combatTraits(armyType).critical;
+    if (simulate_only || critical == Era::DamageScopeDisabled)
+        return bonus;
     switch (armyType) {
     case eCreatureBallista: {
         i32 mastery = get_controller()->get_secondary_skill(
             eSecSkillBattlefieldBallistics);
-        if (!simulate_only && !Era::advancedClasses()
-            && SRandom(1, 100) <= double_chance[mastery]) {
-            // In ERA double damage includes the bonuses.
-            if (Era::plugins())
+        if (SRandom(1, 100) <= double_chance[mastery]) {
+            if (critical == Era::DamageScopeTotal)
                 bonus *= 2;
             bonus += base_damage;
             if (!gpCombatManager->IsQuickCombat() && !Era::Rules::openingRank(*this)) {
@@ -2712,9 +2662,9 @@ i32 army::ComputeAttackerDamageBonuses(i32 base_damage,
 
     // In ERA other creatures learn the Death Blow with their experience.
     default: {
-        const i32 chance = simulate_only || armyType == eCreatureBallista ? 0 : Era::deathBlow(this);
+        const i32 chance = Era::deathBlow(this);
         if (chance > 0 && SRandom(1, 100) <= chance) {
-            if (Era::plugins())
+            if (critical == Era::DamageScopeTotal)
                 bonus *= 2;
             bonus += base_damage;
             if (!gpCombatManager->IsQuickCombat()) {
@@ -2749,7 +2699,7 @@ i32 army::ComputeDefenderDamageBonuses(i32 base_damage) const
 double army::ComputeAttackerDamageReduction(const army* defender,
                                             bool is_shooting) const
 {
-    double reduction = iLuckStatus < 0 ? 0.5 : 1.0;
+    double reduction = iLuckStatus < 0 ? (100 - Era::combatTraits(armyType).badLuckPenalty) / 100.0 : 1.0;
     i32 attack = get_adjusted_attack(defender, is_shooting);
     i32 defense = defender->get_adjusted_defense(this, true);
     if (is_shooting)
@@ -2764,12 +2714,12 @@ double army::ComputeAttackerDamageReduction(const army* defender,
     if (armyType == eCreaturePsychicElemental
             && defender->Is(creatureImmuneToMindSpells))
         reduction *= 0.5;
-    if (armyType == eCreatureMagicElemental
-            && (defender->armyType == eCreatureMagicElemental
-                || defender->armyType == eCreatureBlackDragon
-                || defender->armyType == eCreatureDiamondDragon
-                || defender->armyType == eCreatureDarknessDragon))
-        reduction *= 0.5;
+    if (armyType == eCreatureMagicElemental) {
+        if (defender->armyType == eCreatureMagicElemental || defender->armyType == eCreatureBlackDragon)
+            reduction *= 0.5;
+        else
+            reduction *= (100 - Era::combatTraits(defender->armyType).elementalGuard) / 100.0;
+    }
     if (is_shooting) {
         i32 hex = gridIndex;
         if (Is(creatureDoubleWide))
@@ -2808,10 +2758,10 @@ double army::ComputeDefenderDamageReduction(bool is_shooting) const
     hero* castingHero = get_controller();
     if (castingHero) {
         double armor = castingHero->GetDefenseFactor();
-        // ArchBugFixes.era (0x4E4580) returns a double directly to the
-        // multiply. Rounding the floor to float would turn 100 damage into 3.
-        if (Era::archRepairs() && castingHero->Level < 868 && armor <= 0.04)
-            armor = 0.04;
+        // Keep the floor as a double until the final damage multiplication.
+        const Era::CreatureCombat& combat = Era::combatTraits(armyType);
+        if (combat.damageFloor && castingHero->Level <= combat.throughLevel)
+            armor = max(armor, combat.damageFloor / 100.0);
         reduction *= armor;
     }
     return reduction;
@@ -2856,8 +2806,7 @@ i32 army::adjust_damage(army* enemy, i32 base_damage, bool bIsShot,
     total_damage += ComputeAttackerDamageBonuses(
         base_damage, bIsShot, enemy, simulated, distance);
     total_damage += enemy->ComputeDefenderDamageBonuses(base_damage);
-    // In ERA a lucky strike doubles the whole damage, bonuses included.
-    if (iLuckStatus > 0 && Era::plugins())
+    if (iLuckStatus > 0 && Era::combatTraits(armyType).luck == Era::DamageScopeTotal)
         total_damage *= 2;
     if (fire_damage) {
         *fire_damage = gpCombatManager->compute_fire_shield_damage(
@@ -2896,7 +2845,8 @@ i32 army::DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
     i32 dealt = adjusted;
     // A completely prevented hit cannot wake a victim or break its
     // mirror image. The original engine still processes ordinary zeroes.
-    lands = lands && (dealt > 0 || !Era::plugins()) && Era::landed(enemy, dealt);
+    const i32 minimum = Era::combatTraits(armyType).minimumHit;
+    lands = lands && (!minimum || dealt >= minimum) && Era::landed(enemy, dealt);
     *iDamage = dealt;
     i32 blind = bIsShot && !indirect && lands && Era::keepBlind(*this,*enemy)
         ? enemy->spellInfluence[eSpellBlind] : 0;
@@ -2928,8 +2878,7 @@ i32 army::DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
         Era::hitSound("BLIND.wav");
         Era::hitPicture(6, enemy);
     }
-    // In ERA the luck of a strike lasts for all its targets.
-    if (!Era::plugins())
+    if (!Era::combatTraits(armyType).shareLuck)
         iLuckStatus = 0;
     return fire_damage;
 }
@@ -3482,10 +3431,8 @@ bool army::simple_move(i32 hex, bool restore_facing)
             FlyTo(targetCellIndex, restore_facing);
             moved = true;
         }
-    } else if (Era::isDevil(armyType)
-               || (armyType >= eCreatureEmissaryOfWar && armyType <= eCreatureEmissaryOfLore)) {
-        // Emissaries appear elsewhere like Devils (0x44571B), but only where they
-        // could have walked to.
+    } else if (armyType == eCreatureDevil || armyType == eCreatureArchDevil ||
+               Era::combatTraits(armyType).teleport) {
         targetCellIndex = hex;
         moved = ValidFlight(targetCellIndex, false);
         if (moved) {
@@ -3659,8 +3606,7 @@ void army::attack_wall(TWallTargetId wall,
 // chosen pose. Apply damage at impact, or immediately in quick combat.
 void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
 {
-    // In ERA every shot at a wall costs ammunition.
-    if (Era::plugins())
+    if (Era::combatTraits(armyType).ammoPerShot)
         sMonInfo.numShots--;
     if (gpCombatManager->IsQuickCombat()) {
         gpCombatManager->DamageWall(wall, levelsDestroyed);
@@ -4152,15 +4098,25 @@ void army::ResetRound()
     }
 }
 
+i32 army::resurrection_power() const
+{
+    if (armyType == eCreatureArchangel)
+        return ARCHANGEL_RESURRECTION_HP;
+    if (armyType == eCreaturePitFoe)
+        return 0;
+    return Era::combatTraits(armyType).caster.resurrection;
+}
+
 i32 army::get_resurrection_size(const army* target) const
 {
-    i32 power = numTroops * PIT_LORD_RESURRECTION_HP;
-    if (armyType == eCreatureArchangel || armyType == eCreatureSupremeArchangel) {
-        power = numTroops * ARCHANGEL_RESURRECTION_HP;
+    const i32 rate = resurrection_power();
+    if (rate > 0) {
+        i32 power = numTroops > INT_MAX / rate ? INT_MAX : numTroops * rate;
         power /= target->sMonInfo.hitPoints;
         power = min(power, target->origNumTroops - target->numTroops);
         return power;
     }
+    i32 power = numTroops * PIT_LORD_RESURRECTION_HP;
     i32 max_hits = target->origNumTroops * target->sMonInfo.hitPoints;
     power = min(max_hits, power);
     power /= akCreatureTypeTraits[eCreatureSingleHornedDemon].hitPoints;
@@ -4252,17 +4208,15 @@ bool army::can_cast_spell(i32 hex) const
     if (!combatManager::ValidHex(hex))
         return false;
     army* target = gpCombatManager->cell[hex].get_army();
-    switch (armyType) {
-    case eCreatureArchangel:
-    case eCreatureSupremeArchangel:
-    case eCreaturePitFoe:
+    if (can_cast_resurrect())
         return can_cast_resurrect(hex);
+    if (Era::combatTraits(armyType).caster.spell >= eSpellFirstCombatSpell)
+        return target && m_faerieDragonSpell >= eSpellFirstCombatSpell && m_faerieDragonSpell < kNumSpells
+            && gpCombatManager->ValidSpellTargetArmy(
+                SpellID(m_faerieDragonSpell), get_controlling_side(), target, true, combatManager::eCasterCreature);
+    switch (armyType) {
     case eCreatureCaliph:
         return target && get_valid_caliph_spells(target) > 0;
-    case eCreatureSantaGremlin:
-        if (!Era::plugins())
-            return false;
-        // They cast like a Faerie Dragon.
     case eCreatureFaerieDragon:
         return target != NULL
             && gpCombatManager->ValidSpellTargetArmy(
@@ -4301,8 +4255,9 @@ void army::cast_resurrect(i32 hex)
     SAMPLE2 sound;
     if (!gpCombatManager->IsQuickCombat())
         sound = LoadPlaySample("Resurect.wav");
-    gpCombatManager->Resurrect(target, numTroops * ARCHANGEL_RESURRECTION_HP,
-                               false);
+    const i32 rate = resurrection_power();
+    const i32 hp = rate > 0 && numTroops > INT_MAX / rate ? INT_MAX : numTroops * rate;
+    gpCombatManager->Resurrect(target, hp, false);
     if (!gpCombatManager->IsQuickCombat())
         WaitEndSample(sound);
 }
@@ -4393,7 +4348,7 @@ static bool isCreatureSpellUsefulOnTarget(i32 spell, const army* target)
 
 // Retail bug: targets never advances. Every iteration checks the first
 // stack on the chosen side. ERA repairs it.
-static bool enchanterSpellHasTarget(i32 spell)
+static bool enchanterSpellHasTarget(i32 spell, bool scanArmy)
 {
     const TSpellTraits& traits = akSpellTraits[spell];
     ECombatSide side = gpCombatManager->currControl;
@@ -4402,7 +4357,7 @@ static bool enchanterSpellHasTarget(i32 spell)
     army* targets = gpCombatManager->Armies[side];
     i32 n = gpCombatManager->numArmies[side];
     while (n-- != 0) {
-        if (isCreatureSpellUsefulOnTarget(spell, targets + (Era::plugins() ? n : 0)))
+        if (isCreatureSpellUsefulOnTarget(spell, targets + (scanArmy ? n : 0)))
             return true;
     }
     return false;
@@ -4456,11 +4411,14 @@ void army::cast_caliph_spell(i32 hex)
 army::SpellStrength army::get_creature_spell_strength() const
 {
     SpellStrength strength;
-    if (armyType == eCreatureSantaGremlin) {
-        // Each Santa after the first contributes half a point of power.
-        strength.mastery = eMasteryNone;
-        strength.minimum = (numTroops - 1) / 2;
-        strength.maximum = numTroops / 2;
+    const Era::CombatCaster& caster = Era::combatTraits(armyType).caster;
+    if (caster.spell >= eSpellFirstCombatSpell) {
+        strength.mastery = TSkillMastery(caster.rank);
+        if (caster.powerDivisor) {
+            strength.minimum = (numTroops - 1) / caster.powerDivisor;
+            strength.maximum = numTroops / caster.powerDivisor;
+        } else
+            strength.minimum = strength.maximum = numTroops;
     } else {
         strength.mastery = eMasteryAdvanced;
         strength.minimum = strength.maximum = Era::commanderUnit(armyType)
@@ -4498,6 +4456,7 @@ static i32 g_enchanterSpells[] = {
 // on this side play the casting animation together.
 bool army::cast_enchanter_spell()
 {
+    const bool scanArmy = Era::combatTraits(armyType).scanArmy != 0;
     if (!gpCombatManager->can_cast_spells(gpCombatManager->currControl,
                                           false))
         return false;
@@ -4507,7 +4466,7 @@ bool army::cast_enchanter_spell()
     i32 spell;
     while (*p >= 0) {
         spell = *p++;
-        if (enchanterSpellHasTarget(spell))
+        if (enchanterSpellHasTarget(spell, scanArmy))
             total += *p;
         p++;
     }
@@ -4518,7 +4477,7 @@ bool army::cast_enchanter_spell()
     p = g_enchanterSpells;
     while (*p >= 0) {
         spell = *p;
-        if (enchanterSpellHasTarget(spell))
+        if (enchanterSpellHasTarget(spell, scanArmy))
             total -= p[1];
         if (total < 0)
             break;
@@ -4549,6 +4508,9 @@ bool army::cast_enchanter_spell()
 void army::cast_spell(i32 hex)
 {
     if (Era::commanderUnit(armyType) && !Era::commanderCanCast(*this, hex))
+        return;
+    const Era::CombatCaster& caster = Era::combatTraits(armyType).caster;
+    if ((caster.resurrection || caster.spell >= eSpellFirstCombatSpell) && !can_cast_spell(hex))
         return;
     const EFacing saved_facing = facing;
     if (!gpCombatManager->IsQuickCombat()) {
@@ -4606,11 +4568,11 @@ void army::cast_spell(i32 hex)
         currFrameIndex = frames - 1;
     }
     sMonInfo.m_numSpells--;
-    switch (armyType) {
-    case eCreatureArchangel:
-    case eCreatureSupremeArchangel:
+    if (resurrection_power() > 0)
         cast_resurrect(hex);
-        break;
+    else if (Era::combatTraits(armyType).caster.spell >= eSpellFirstCombatSpell)
+        cast_dragon_spell(hex);
+    else switch (armyType) {
     case eCreaturePitFoe:
         cast_demonic_resurrect(hex);
         break;
@@ -4618,7 +4580,6 @@ void army::cast_spell(i32 hex)
         cast_caliph_spell(hex);
         break;
     case eCreatureFaerieDragon:
-    case eCreatureSantaGremlin:
         cast_dragon_spell(hex);
         break;
     case eCreatureStormElemental:

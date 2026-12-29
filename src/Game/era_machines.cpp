@@ -1249,13 +1249,18 @@ int machineDamage(const army* a, const army* target, int damage, int base, bool 
     return machineValue(*a,*r,MachineCalcDamage,damage,base,simulated);
 }
 
-void machineShot(army* a, army* target)
+void machineShot(army* a, army* target, MachineMoment moment)
 {
-    const int which = a ? machineIndex(a->armyType) : -1;
-    const hero* h = a ? a->get_controller() : NULL;
-    if (which<0 || !h || !stats(a) || !handles(onMachineDone) || !target || target->numTroops<=0 || a->numTroops<=0)
+    if (!handles(onMachineDone) || !a || !target || target->numTroops <= 0 || a->numTroops <= 0)
         return;
-    MachineDone e = {which,machineSkill(*h,which),target->armyType,target->numTroops,target->sMonInfo.speed};
+    const MachineStackResult* profile = stats(a);
+    if (!profile || profile->report != moment)
+        return;
+    const int which = machineIndex(a->armyType);
+    const hero* h = a->get_controller();
+    if (which < 0 || !h)
+        return;
+    MachineDone e = {which,machineSkill(*h,which),target->armyType,target->numTroops,target->sMonInfo.speed,moment};
     MachineDoneResult r = {e.speed};
     if (e.speed<0 || !emit(e,r) || r.speed>max(1000,e.speed) || !validCue(r.cue))
         return;

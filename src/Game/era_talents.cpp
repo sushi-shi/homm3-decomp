@@ -258,6 +258,7 @@ static StackTalentResult evaluate(const army* who, int test, int base = 0, int o
     StackTalent e = {0};
     e.test = test;
     powers(e.stack, *who, -1, test == TalentTestRebirth);
+    e.clone = who->Is(creatureClone);
     e.base = base;
     e.original = original;
     e.enemy = enemy;
@@ -414,11 +415,12 @@ bool blockedReport(const army* target)
 
 int creatureArmor(const army* attacker, const army* target, int defense)
 {
-    if (!attacker || !target || defense <= 0)
+    if (!attacker || !target || !defense)
         return defense;
     const StackTalentResult r = evaluate(attacker, TalentTestArmor, defense, target->sMonInfo.defenseSkill,
                                          target->armyType);
-    return max(0, min(defense, r.value));
+    // A moat can lower defense below zero. A bypass still yields zero.
+    return defense > 0 ? max(0, min(defense, r.value)) : min(0, max(defense, r.value));
 }
 
 bool braveTalent(const army* who)
@@ -562,7 +564,7 @@ static void castTrigger(combatManager& battle, army& actor, army& target, const 
         return;
     if (onHit) {
         target.iPostPowSpellToCast = id;
-        battle.PowEffect(eSpellEffectNone, 0);
+        battle.PowEffect(eSpellEffectNone, r.pause);
     } else {
         const unsigned attempt = BattleStorage::serial();
         const int generation = stackGeneration(target);
@@ -573,9 +575,38 @@ static void castTrigger(combatManager& battle, army& actor, army& target, const 
     }
 }
 
+// Choose in the order supplied by the rule, excluding illegal targets
+// before spending the draw. Resistance still runs on the chosen spell.
+static int chooseHitSpell(combatManager& battle, const army& actor, army& target,
+                          const StackTriggerResult& r)
+{
+    const int side = actor.get_controlling_side();
+    int total = 0;
+    int i;
+    for (i = 0; i < sizeof r.candidates / sizeof r.candidates[0]; ++i) {
+        const WeightedCast& candidate = r.candidates[i];
+        if (candidate.weight && candidate.spell >= eSpellFirstCombatSpell &&
+            battle.ValidSpellTargetArmy(SpellID(candidate.spell), side, &target, true, combatManager::eCasterCreature))
+            total += candidate.weight;
+    }
+    if (!total)
+        return r.spell;
+    int pick = Random(0, total - 1);
+    for (i = 0; i < sizeof r.candidates / sizeof r.candidates[0]; ++i) {
+        const WeightedCast& candidate = r.candidates[i];
+        if (!candidate.weight || candidate.spell < eSpellFirstCombatSpell ||
+            !battle.ValidSpellTargetArmy(SpellID(candidate.spell), side, &target, true, combatManager::eCasterCreature))
+            continue;
+        if (pick < candidate.weight)
+            return candidate.spell;
+        pick -= candidate.weight;
+    }
+    return eSpellNone;
+}
+
 // Re-read the formation after each cast. Resolving a spell can alter
 // the rank, kill the target or invoke a completely different attack.
-static void castSequence(army& actor, army& target, int step)
+static void castSequence(army& actor, army& target, int step, bool shot = false)
 {
     if (!handles(onStackTrigger) || !gpCombatManager)
         return;
@@ -588,9 +619,12 @@ static void castSequence(army& actor, army& target, int step)
             return;
         StackTrigger e = {0};
         describeTrigger(e, step, actor, &target, cursor);
+        e.shot = shot;
         StackTriggerResult r;
         if (!trigger(e, r))
             return;
+        if (step == TalentStepHit)
+            r.spell = chooseHitSpell(battle, actor, target, r);
         castTrigger(battle, actor, target, r, step == TalentStepHit);
         if (r.resume <= cursor || &battle != gpCombatManager || BattleStorage::serial() != attempt ||
             stackGeneration(actor) != source || stackGeneration(target) != victim)
@@ -604,10 +638,10 @@ void talentCast(army& actor, army& target, bool after)
     castSequence(actor, target, after ? TalentStepAfter : TalentStepBefore);
 }
 
-void talentHit(army& actor, army* target)
+void talentHit(army& actor, army* target, bool shot)
 {
     if (target)
-        castSequence(actor, *target, TalentStepHit);
+        castSequence(actor, *target, TalentStepHit, shot);
 }
 
 // The two rosters are settled by this point. Each side sees the bonuses
@@ -880,8 +914,6 @@ void santaGuards(combatManager& battle)
             StackTriggerResult r;
             if (!trigger(e, r))
                 continue;
-            if (r.spell >= eSpellFirstCombatSpell && r.spell < kNumSpells)
-                leader.m_faerieDragonSpell = r.spell;
             if (!r.multiplier || r.count > INT_MAX / r.multiplier || !fitsStack(r.unit, r.count * r.multiplier))
                 continue;
             for (int n = 0; n < r.copies && s_escortCount < 2 * combatManager::MAX_COMBAT_ARMIES; ++n) {

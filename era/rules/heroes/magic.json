@@ -24,6 +24,8 @@
       "BattleCast": {"rule": "spell_casting.cast", "priority": 726},
       "BattleEstimate": {"rule": "spell_casting.estimate", "priority": -310},
       "BattleDamage": {"rule": "spell_casting.slayer", "priority": -310},
+      "Creature": "spell_casting.slayerTargets",
+      "StackTalent": {"rule": "spell_casting.cloneArmor", "priority": -726},
       "Description": "spell_casting.slayerText"
     },
     "attributes": ["cost", "power", "health", "limit"],

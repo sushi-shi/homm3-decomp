@@ -63,6 +63,12 @@ local function repairs(e: E.Scenario, r: E.ScenarioResult)
     end
 end
 
+local function combat(_e: E.Creature, r: E.CreatureResult)
+    r.combat.readyReplies = true
+    r.combat.damageFloor = 4
+    r.combat.throughLevel = 867
+end
+
 type Influence = "morale" | "enemyMorale" | "luck" | "enemyLuck"
 local function aura(row: E.CreatureAura, unit: number, kind: Influence, amount: number)
     row.unit = unit
@@ -146,6 +152,6 @@ end
 
 return table.freeze({
     darkness = darkness, repairs = repairs, alternatives = alternatives, confirmation = confirmation,
-    auras = auras, assembly = assembly, tactics = tactics,
+    auras = auras, assembly = assembly, tactics = tactics, combat = combat,
     battles = battles, keymaster = keymaster, guildCount = guildCount, restoreGuild = restoreGuild, walk = walk,
 })

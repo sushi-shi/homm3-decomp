@@ -57,6 +57,14 @@ extern TSSkillTraits aSecSkillTable[kNumSecSkills];
 
 namespace Era {
 static bool s_flyBack[kNumCreatureAndSiegeWeaponTypes];
+static CreatureCombat s_combatTraits[kNumCreatureAndSiegeWeaponTypes];
+
+const CreatureCombat& combatTraits(int id)
+{
+    static const CreatureCombat original = {0};
+    return unsigned(id) < kNumCreatureAndSiegeWeaponTypes ? s_combatTraits[id] : original;
+}
+
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 void itemEffects(int id, const ArtifactResult& effects);
 void configureRecipes();
@@ -91,6 +99,7 @@ void restoreTraits()
     resetMachines();
     resetPerks();
     memset(s_flyBack, 0, sizeof(s_flyBack));
+    memset(s_combatTraits, 0, sizeof(s_combatTraits));
     resetRecipes();
     resetGear();
     while (g_textChanges) {
@@ -273,6 +282,18 @@ static void configureCreature(int id)
         r.cost[i] = t.cost[i];
     if (!emit(e, r) || r.maxDamage < r.minDamage || (!r.hitPoints && t.hitPoints > 0))
         return;
+    // The creature-cast command supplies one live army and one hex.
+    // Teleport and Sacrifice need an additional selection.
+    CombatCaster& caster = r.combat.caster;
+    if (caster.spell && (caster.spell < eSpellFirstCombatSpell || caster.spell >= kNumSpells ||
+        caster.spell == eSpellTeleport || caster.spell == eSpellSacrifice ||
+        !SpellTargetsASingleArmy(caster.spell, caster.rank)))
+        caster.spell = 0;
+    s_combatTraits[id] = r.combat;
+    // The keep supplies its own tower stats. It still uses the combat
+    // settings of its creature type when the stack enters the battle.
+    if (id == eCreatureArrowTower)
+        return;
     for (i = 0; i < NUM_RESOURCES; ++i)
         t.cost[i] = r.cost[i];
     t.townType = TTownType(r.town);
@@ -361,7 +382,7 @@ void configureTraits(bool persistentRanks)
         }
     if (handles(onMachineRules) || handles(onCreature) || handles(onVaryGrowth) || speciesTraining()) {
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
-            if (unitAvailable(i) || (i>=eCreatureCatapult && i<=eCreatureAmmoCart))
+            if (unitAvailable(i) || (i>=eCreatureCatapult && i<=eCreatureArrowTower))
                 configureCreature(i);
         configureMachines();
     }

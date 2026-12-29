@@ -6,6 +6,8 @@
 namespace Era {
 struct CreatureDefaultsResult;
 bool creatureDefaults(CreatureDefaultsResult& defaults, bool generating, bool ranks);
+struct CreatureCombat;
+const CreatureCombat& combatTraits(int id);
 
 inline bool isDevil(int id)
 {

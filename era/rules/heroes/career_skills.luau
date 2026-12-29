@@ -87,6 +87,8 @@ end
 
 local function machines(e: E.Creature, r: E.CreatureResult)
     if e.id == C.creature.ballista then
+        -- Class artillery resolves its own bonuses during the hit.
+        r.combat.critical = "disabled"
         r.attack = 6
         r.minDamage = 3
         r.maxDamage = 5

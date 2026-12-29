@@ -59,6 +59,15 @@ local function slayerLimit(base: number): number
     return G.measure("limit", base, {high = 100})
 end
 
+-- Use the lowest Slayer band for every stack, including the AI's forecasts.
+local function slayerTargets(_e: E.Creature, r: E.CreatureResult)
+    r.combat.slayer = "basic"
+end
+
+local function cloneArmor(e: E.StackTalent, r: E.StackTalentResult)
+    if e.test == "armor" and e.clone then r.value = 0 end
+end
+
 local function finishingBlow(hit: E.DamageContext, damage: number): number
     local target = hit.impact.target
     local hp = target.stack.health
@@ -122,4 +131,5 @@ end
 return table.freeze({
     movement = movement, cast = cast, estimate = estimate,
     slayer = slayer, slayerText = slayerText, manaArrow = manaArrow,
+    slayerTargets = slayerTargets, cloneArmor = cloneArmor,
 })

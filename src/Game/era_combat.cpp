@@ -120,11 +120,8 @@ const char* battlefield(combatManager& battle, const type_point& point, const ch
 
 int armor(const army* enemy, const army* target, int defense)
 {
-    if (enemy && enemy->Is(creatureClone) && reMagic())
-        return 0;
     defense = creatureArmor(enemy, target, commanderDefense(enemy, defense));
-    defense = machineArmor(enemy, defense);
-    return defense;
+    return defense == 0 ? 0 : machineArmor(enemy, defense);
 }
 
 // Penetration belongs to this damage calculation, including previews.

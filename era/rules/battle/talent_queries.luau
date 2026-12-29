@@ -8,7 +8,7 @@ local unit, spell = C.creature, C.spell
 -- with the earned reduction applied to the full value, including Frenzy.
 local function armor(e: E.StackTalent, r: E.StackTalentResult)
     local stack = e.stack
-    if stack.commander then return end
+    if stack.commander or e.base <= 0 then return end
     if stack.unit == unit.ghostBehemoth then
         r.value = 0
         return
@@ -31,7 +31,27 @@ local function armor(e: E.StackTalent, r: E.StackTalentResult)
     r.value = math.min(r.value, Rows.whole(whole * (100 - percent) / 100))
 end
 
+local function angels(id: number): boolean
+    return id == unit.angel or id == unit.archangel or id == unit.supremeArchangel
+end
+
+local function devils(id: number): boolean
+    return id == unit.devil or id == unit.archDevil or id == unit.hellBaron
+end
+
+local function rivals(attacker: number, enemy: number): boolean
+    if angels(attacker) then return devils(enemy) end
+    if devils(attacker) then return angels(enemy) end
+    if attacker == unit.blackDragon or attacker == unit.darknessDragon then
+        return enemy == unit.titan or enemy == unit.lordOfThunder
+    elseif attacker == unit.titan or attacker == unit.lordOfThunder then
+        return enemy == unit.blackDragon or enemy == unit.darknessDragon
+    end
+    return false
+end
+
 local function hatred(e: E.StackTalent, r: E.StackTalentResult)
+    if rivals(e.stack.unit, e.enemy) then r.value = 50 end
     for i = 0, #e.stack.rows - 1 do
         local row = e.stack.rows[i]
         if row.kind == string.byte("h") and row.detail == e.enemy then

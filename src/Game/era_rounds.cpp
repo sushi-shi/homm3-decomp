@@ -309,11 +309,10 @@ void actionEnds(combatManager& b)
     if (action.active)
         battleAction(b, ConcludingOrder, resolveStack(action.actor), action.requested,
                      action.order, action.hex, resolveStack(action.target), action.placement);
-    // A Ballista completes its volley here. Other machines report each shot.
+    // Only machines that deferred their report to the whole volley act here.
     army* gun = resolveStack(action.actor);
-    if (action.active && action.order == COMBAT_ACTION_ARMY_SHOOT_ATTACK && gun &&
-        gun->armyType == eCreatureBallista)
-        machineShot(gun, resolveStack(action.target));
+    if (action.active && action.order == COMBAT_ACTION_ARMY_SHOOT_ATTACK && gun)
+        machineShot(gun, resolveStack(action.target), VolleyDone);
     officerTaught();
     if (action.active)
         battleAction(b, ActedStack, resolveStack(action.actor), action.requested,

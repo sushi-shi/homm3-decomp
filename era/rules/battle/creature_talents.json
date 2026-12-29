@@ -3,6 +3,7 @@
     "description": "Creature abilities, rank effects and the influence of armies on their heroes.",
     "shared": true,
     "events": {
+      "Creature": {"rule": "combat_traits.creature", "priority": 1000},
       "StackTalent": {"rule": "talent_queries.evaluate", "priority": 1000},
       "StackTrigger": {"rule": "talent_triggers.trigger", "priority": 1000},
       "BattlePrepare": {"rule": "talent_deployment.auras", "priority": 1000}

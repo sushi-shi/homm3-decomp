@@ -324,6 +324,7 @@ public:
     bool NeedToTurn(ECombatDirection direction) const;
     bool can_cast_resurrect(i32 hex) const;
     bool can_cast_resurrect() const;
+    i32 resurrection_power() const;
     bool can_cast_spell(i32 hex) const;
     bool can_retaliate(const army& attacker) const;
     bool can_shoot(const army* excluded) const;
@@ -336,7 +337,6 @@ private:
 
 public:
     bool check_special_attack(army* target);
-    void castAfterHit(bool shot, army* target);
     void cast_spell(i32 hex);
     ~army();
     void set_dragon_spell();
@@ -545,9 +545,7 @@ private:
 
 inline bool army::can_cast_resurrect() const
     {
-        return (armyType == eCreatureArchangel
-                || armyType == eCreatureSupremeArchangel
-                || armyType == eCreaturePitFoe)
+        return (resurrection_power() > 0 || armyType == eCreaturePitFoe)
                && sMonInfo.m_numSpells > 0;
     }
 

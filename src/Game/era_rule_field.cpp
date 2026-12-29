@@ -158,11 +158,10 @@ static army* selectTarget(combatManager& b, Attempt& battle, army& a, Ability id
         GrantedOrderResult proposal = {0};
         if (!emitOne(who, e, proposal))
             continue;
-        // ComputeBaseDamage supports single-piece scaling only for the
-        // equipped Ballista's opening shot. Other grants can still aim.
+        // Only a deployed machine may scale a single piece's opening shot.
         if (proposal.target || proposal.notice[0] || proposal.decision == GrantChoose ||
             (proposal.multiplier && (proposal.decision != GrantAim || !opening || id != Shot ||
-                !e.equipment || a.armyType != eCreatureBallista || unsigned(proposal.multiplier) > 3))) {
+                !e.equipment || unsigned(proposal.multiplier) > 3))) {
             rejectRequest(who, "invalid granted order preparation");
             continue;
         }
@@ -231,13 +230,14 @@ void grantOrder(army& a, Ability id, bool opening)
         b.giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
         notice(a, selected.notice[0] ? selected.notice : opening ? "Opening shot" : "Extra shot");
         if (opening) {
+            const int source = stackGeneration(a);
             const int target = stackGeneration(*d);
             a.openingShot(d);
             // This order has no actionEnds callback. Finish the volley
             // once, provided that neither slot has been reused.
-            if (battle->openingGun && battle->openingGun == stackGeneration(a) &&
+            if (source && battle == attempt() && source == stackGeneration(a) &&
                 target == stackGeneration(*d) && standing(*d))
-                machineShot(&a, d);
+                machineShot(&a, d, VolleyDone);
         } else
             a.shootAt(d);
     } else if (id == Bolt) {

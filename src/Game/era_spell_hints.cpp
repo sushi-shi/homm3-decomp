@@ -187,7 +187,7 @@ bool revivalHint(const army& actor, int hex, char* text)
     if (!hasSpellDescriptions())
         return false;
     const int side = actor.get_controlling_side();
-    const bool angel = actor.armyType == eCreatureArchangel || actor.armyType == eCreatureSupremeArchangel;
+    const bool angel = actor.resurrection_power() > 0;
     const army* target = angel
         ? gpCombatManager->find_resurrection_target(side,hex,combatManager::eCasterCreature)
         : gpCombatManager->find_demonic_resurrection_target(side,hex);

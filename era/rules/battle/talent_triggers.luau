@@ -66,6 +66,41 @@ local function regenerate(e: E.StackTrigger, r: E.StackTriggerResult)
     r.heal = N.bounded(amount)
 end
 
+-- Ordered pairs of spell and weight. A target's immunities can change
+-- the sum, so each row is sampled only after filtering for this strike.
+local sorcery = {
+    {{spell.weakness,25},{spell.disruptingRay,25},{spell.misfortune,25},{spell.disease,25}},
+    {{spell.slow,20},{spell.curse,20},{spell.dispelHelpful,20},{spell.misfortune,10},
+        {spell.disruptingRay,10},{spell.disease,10},{spell.weakness,10}},
+    {{spell.poison,15},{spell.sorrow,15},{spell.acidBreath,15},{spell.forgetfulness,15},
+        {spell.slow,8},{spell.curse,8},{spell.dispelHelpful,8},{spell.misfortune,8},
+        {spell.disruptingRay,8},{spell.disease,8},{spell.weakness,8}},
+    {{spell.hypnotize,4},{spell.blind,4},{spell.berserk,4},{spell.age,4},{spell.poison,11},
+        {spell.sorrow,11},{spell.acidBreath,11},{spell.forgetfulness,11},{spell.slow,8},
+        {spell.curse,8},{spell.dispelHelpful,8},{spell.misfortune,8},{spell.disruptingRay,8},
+        {spell.disease,8},{spell.weakness,8}},
+}
+
+local function weaponSpell(e: E.StackTrigger, r: E.StackTriggerResult): boolean
+    if e.shot and e.stack.unit == unit.sorceress then
+        local n = e.stack.count
+        if n < 40 and G.roll(1, 100) >= n * 2 + 20 then return false end
+        local tier = if n < 10 then 1 elseif n < 20 then 2 elseif n < 50 then 3 else 4
+        for i, pair in ipairs(sorcery[tier]) do
+            local slot = r.candidates[i - 1]
+            slot.spell = pair[1]
+            slot.weight = pair[2]
+        end
+    elseif not e.shot and e.stack.unit == unit.hellSteed then
+        r.spell = spell.fireWall
+        r.pause = true
+    else
+        return false
+    end
+    if e.stack.rank >= 0 then r.resume = 1 end
+    return true
+end
+
 local function thunderSlot(e: E.StackTrigger): number
     if e.step ~= "after" or not e.classes or not e.trained or e.summoned or e.clone
         or e.stack.unit >= unit.catapult or not e.worn[C.item.titansThunder] then return -1 end
@@ -80,12 +115,15 @@ end
 -- Hits have a single pass and skip the die for guaranteed spells.
 local function cast(e: E.StackTrigger, r: E.StackTriggerResult)
     local hit = e.step == "hit"
+    if hit and e.cursor == 0 and weaponSpell(e, r) then return end
     if e.stack.rank < 0 or (not hit and not e.human) then return end
     local order = if hit then "c" elseif e.step == "after" then "aKk" else "pJj"
     local rows = e.stack.rows
     local free = thunderSlot(e)
     local length = #order * #rows
-    for cursor = e.cursor, length - 1 do
+    -- On impact, cursor zero is reserved for the weapon's own spell.
+    local offset = if hit then 1 else 0
+    for cursor = math.max(0, e.cursor - offset), length - 1 do
         local pass = cursor // #rows
         local index = cursor % #rows
         local row = rows[index]
@@ -101,7 +139,7 @@ local function cast(e: E.StackTrigger, r: E.StackTriggerResult)
         r.spell = id
         r.rank = 3 - pass
         r.power = 3
-        if cursor + 1 < length then r.resume = cursor + 1 end
+        if cursor + 1 < length then r.resume = cursor + 1 + offset end
         return
     end
 end

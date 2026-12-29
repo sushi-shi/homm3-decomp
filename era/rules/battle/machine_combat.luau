@@ -8,6 +8,10 @@ local N = require("../api/numbers")
 
 local function stack(e: E.MachineStack, r: E.MachineStackResult)
     if e.away or not M.handles() then return end
+    if e.phase == "profile" then
+        -- Slow applies once after the volley. A field catapult casts for each shot.
+        r.report = if e.machine == "ballista" then "volley" else "shot"
+    end
     if e.phase == "armor" then
         local ignored = math.modf(r.value * r.penetration / 100)
         r.value -= ignored
@@ -65,11 +69,9 @@ local function critical(e: E.MachineHit, r: E.MachineHitResult)
     end
 end
 
-local fireball = 21
-
 local function aftermath(e: E.MachineDone, r: E.MachineDoneResult)
     if e.machine == "catapult" then
-        r.cast.spell = fireball
+        r.cast.spell = C.spell.fireball
         r.cast.rank = e.skill
         r.cast.power = 3
     elseif e.machine == "ballista" and e.skill > 0 and e.speed > 1 then
@@ -77,7 +79,7 @@ local function aftermath(e: E.MachineDone, r: E.MachineDoneResult)
         r.cue.message = if e.count == 1 then T.machine_upgrades.slowOne({unit = G.name("unit", e.unit)})
             else T.machine_upgrades.slowMany({units = G.name("units", e.unit)})
         r.cue.sound = "muckmire.wav"
-        r.cue.effect = 19
+        r.cue.effect = C.effect.muckAndMire
         r.cue.delay = 100
     end
 end

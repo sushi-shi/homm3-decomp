@@ -119,7 +119,6 @@ end
 
 local function guards(e: E.StackTrigger, r: E.StackTriggerResult)
     if e.stack.unit ~= unit.santaGremlin then return end
-    r.spell = spell.iceBolt
     local id = unit.gremlin
     local count = Rows.single(e.stack.initial)
     if e.profession >= 0 then
