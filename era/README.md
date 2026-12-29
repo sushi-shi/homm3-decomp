@@ -41,7 +41,7 @@ Start an independent mod from one of these complete content roots.
 | Example | What the author controls |
 | --- | --- |
 | [Long Reach](examples/long_reach/battle) | A new combat order, its damage, targeting, hover text and computer ranking |
-| [Sunken Vault](examples/sunken_vault/adventure) | Negotiation, payment, combat and a seven-day refill at each buoy |
+| [Sunken Vault](examples/sunken_vault/adventure) | Negotiation, payment, combat and a seven-day refill at each buoy, on the [new interface](DESIGN.md) |
 | [Lantern Guild](examples/lantern_guild/heroes) | Hero paths, rank eligibility, titles, choices and level bonuses |
 | [Field Mentor](examples/field_mentor/heroes) | A commander with custom training, saved drills, a sheet and battle talents |
 

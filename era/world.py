@@ -102,6 +102,8 @@ get("Game", "current", Ref("Player"), "The player whose turn it is.")
 query("Game", "player", [("color", INT)], Ref("Player"), "The player of a color, 0 red to 7 pink.")
 query("Game", "hero", [("id", INT)], Ref("Hero"), "A hero by number.")
 query("Game", "town", [("id", INT)], Ref("Town"), "A town by number.")
+query("Game", "object", [("x", INT), ("y", INT), ("z", INT)], Ref("Object"),
+      "What stands on a map square, nothing for bare ground.")
 query("Game", "roll", [("low", INT), ("high", INT)], INT,
       "A number from the game's saved random stream, both ends included.")
 # Saved numbers. Scripts use them through era/rules/api/state.luau, which
@@ -147,8 +149,22 @@ var("Hero", "mana", INT, "Spell points. Assignment accepts 0 to 9999.")
 var("Hero", "movement", INT, "Movement points left today. Assignment accepts 0 upward.")
 query("Hero", "primary", [("stat", INT)], INT, "Attack 0, defense 1, power 2, knowledge 3, with all bonuses.")
 query("Hero", "skill", [("id", INT)], INT, "Rank of a secondary skill, 0 for none.")
+get("Hero", "x", INT, "Column on the map.")
+get("Hero", "y", INT, "Row on the map.")
+get("Hero", "z", INT, "0 on the surface, 1 underground.")
 command("Hero", "addExperience", [("amount", INT)],
         "Award experience. Level-ups follow as usual.")
+command("Hero", "fight", [("creature", INT), ("count", INT)],
+        "Fight a band where the hero stands. The handler waits for the battle. "
+        "True if the hero won and still serves the same player.")
+
+entity("Object", "NewmapCell", "Something on the adventure map, named by its square.")
+get("Object", "kind", INT, "The kind of object, see the catalog.")
+get("Object", "subtype", INT, "Which one of that kind.")
+get("Object", "x", INT, "Column on the map.")
+get("Object", "y", INT, "Row on the map.")
+get("Object", "z", INT, "0 on the surface, 1 underground.")
+get("Object", "square", INT, "The number of its square, the owner of a saved field.")
 
 # Pictures are pairs of a kind and a number: a resource 0 to 6 with its
 # amount, 8 an artifact, 9 a spell, 21 a creature with its count.
@@ -157,6 +173,8 @@ command("UI", "message", [("text", TEXT), ("pictures", List(INT))],
         "Show a message and wait for OK. False when nobody is watching.")
 command("UI", "ask", [("text", TEXT), ("pictures", List(INT))],
         "Ask a yes or no question. False also when nobody can answer.")
+command("UI", "pick", [("title", TEXT), ("rows", TEXT)],
+        "Offer a list, one row per line. The row from 1, nothing after Cancel.", result=INT)
 
 
 # ------------------------------------------------------------- generators
@@ -202,6 +220,7 @@ def shared_header():
                 "    int args[8];",
                 "    int argc;",
                 "    const char* text;",
+                "    const char* more;",
                 "    int list[64];",
                 "    int listc;",
                 "    const char* feature;",

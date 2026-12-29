@@ -2,12 +2,10 @@
   "sunken_vault": {
     "description": "Visit a buoy to bargain with the guardians of a sunken vault or fight for a larger share. Each vault refills in seven days.",
     "events": {
-      "Landmark": "vault.name",
-      "AdventureQuery": "vault.query",
-      "Visit": "vault.visit"
+      "Looking": "vault.look",
+      "Visited": "vault.visit"
     },
     "messages": {
-      "name": "Sunken Vault",
       "full": "The guardians of the vault have a fresh supply of gems.",
       "empty": "The vault will refill on day {day:int}.",
       "offer": "A rope trails down from the buoy. You pull it up to find a net of gems. A voice from the water demands a toll.",

@@ -6,6 +6,11 @@
 #include "hero.h"
 #include "town.h"
 #include "mapcell.h"
+#include "advmgr.h"
+#include "cmbtmgr.h"
+#include "creaturetype.h"
+#include "findpath.h"
+#include "adventureobjecttype.h"
 #include "kb.h"
 #include "winmgr.h"
 #include "misc.h"
@@ -13,6 +18,8 @@
 #include "era_changes.h"
 #include "era_dialog.h"
 #include "era_store.h"
+#include "era_creatures.h"
+#include "era_rule_orders.h"
 #include "era_world_api.h"
 #include "bridge.h"
 #include "module_memory.h"
@@ -21,6 +28,7 @@
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
+#include <string>
 #include <vector>
 
 // The game's side of the gate in era/world.py. Each function below is one
@@ -85,6 +93,28 @@ town* findTown(int id)
     return gpGame && unsigned(id) < gpGame->townPool.size() ? &gpGame->townPool[id] : NULL;
 }
 
+// A map object is named by its square: x + y * 256 + z * 65536.
+type_point squarePoint(int id)
+{
+    return type_point(id & 255, (id >> 8) & 255, (id >> 16) & 1);
+}
+
+int squareOf(int x, int y, int z)
+{
+    if (!gpGame || unsigned(x) >= unsigned(MAP_WIDTH) || unsigned(y) >= unsigned(MAP_HEIGHT) ||
+        unsigned(z) >= unsigned(gpGame->GetNumMapLevels()) || x > 255 || y > 255)
+        return -1;
+    return x | (y << 8) | (z << 16);
+}
+
+NewmapCell* findObject(int id)
+{
+    if (id < 0 || id > 0x1ffff)
+        return NULL;
+    const type_point at = squarePoint(id);
+    return squareOf(at.x, at.y, at.z) == id ? gpGame->get_cell(at) : NULL;
+}
+
 int colorOf(const playerData& self)
 {
     return int(&self - gpGame->player);
@@ -114,6 +144,13 @@ int gameCurrent(Call& c) { return number(c, owner(giCurPlayer)); }
 int gamePlayer(Call& c) { return number(c, owner(c.args[0])); }
 int gameHero(Call& c) { return number(c, findHero(c.args[0]) ? c.args[0] : -1); }
 int gameTown(Call& c) { return number(c, findTown(c.args[0]) ? c.args[0] : -1); }
+
+int gameObject(Call& c)
+{
+    const int id = squareOf(c.args[0], c.args[1], c.args[2]);
+    const NewmapCell* cell = findObject(id);
+    return number(c, cell && cell->type != NOTHING ? id : -1);
+}
 
 int gameRoll(Call& c)
 {
@@ -291,6 +328,37 @@ int heroAddExperience(hero& self, Call& c)
     return Done;
 }
 
+int heroX(hero& self, Call& c) { return number(c, self.mapX); }
+int heroY(hero& self, Call& c) { return number(c, self.mapY); }
+int heroZ(hero& self, Call& c) { return number(c, self.mapZ); }
+
+// The band is split like monsters that wait on the map. The engine runs the
+// whole battle, with its own hooks, before this returns.
+int heroFight(hero& self, Call& c)
+{
+    const int player = self.playerOwner;
+    if (!unitAvailable(c.args[0]) || c.args[1] <= 0)
+        return fault(c, "a fight needs a creature of this map and a positive count");
+    const int square = squareOf(self.mapX, self.mapY, self.mapZ);
+    if (!gpAdvManager || unsigned(player) >= kNumPlayers || square < 0 || !self.heroArmy.HasCreatures())
+        return refuse(c, "the hero cannot fight here");
+    int count = c.args[1];
+    const type_point at = squarePoint(square);
+    const int winner = gpAdvManager->CombatMonsterEvent(&self, TCreatureType(c.args[0]), &count, gpGame->get_cell(at),
+        at, eCreatureNone, 0, 0, eCreatureNone, 0, 0);
+    return winner == COMBAT_WINNER_LEFT && self.playerOwner == player ? Done : refuse(c, "the hero did not win");
+}
+
+// ---------------------------------------------------------------- Object
+// The call's id is the square. The cell alone does not know where it lies.
+
+int objectKind(NewmapCell& self, Call& c) { return number(c, self.type); }
+int objectSubtype(NewmapCell& self, Call& c) { return number(c, self.objectIndex); }
+int objectX(NewmapCell&, Call& c) { return number(c, c.id & 255); }
+int objectY(NewmapCell&, Call& c) { return number(c, (c.id >> 8) & 255); }
+int objectZ(NewmapCell&, Call& c) { return number(c, (c.id >> 16) & 1); }
+int objectSquare(NewmapCell&, Call& c) { return number(c, c.id); }
+
 // -------------------------------------------------------------------- UI
 
 // Pairs of a kind and a number. An odd list or an unknown kind is a fault.
@@ -327,6 +395,29 @@ int uiMessage(Call& c)
 }
 
 int uiAsk(Call& c) { return show(c, true); }
+
+int uiPick(Call& c)
+{
+    std::vector<Rules::Option> rows;
+    std::string line;
+    for (const char* p = c.more ? c.more : ""; ; ++p) {
+        if (*p && *p != '\n') {
+            line += *p;
+            continue;
+        }
+        if (!line.empty())
+            rows.push_back(Rules::Option(int(rows.size()), 0, 0, line.c_str()));
+        line.erase();
+        if (!*p)
+            break;
+    }
+    if (rows.empty() || rows.size() > 64)
+        return fault(c, "a list needs 1 to 64 rows");
+    if (!watching())
+        return refuse(c, "nobody can answer");
+    const int row = Rules::selectOption(c.text ? c.text : "", rows);
+    return row >= 0 ? number(c, row + 1) : refuse(c, "cancelled");
+}
 
 }
 

@@ -1,75 +1,63 @@
 --!strict
 local E = require("../api/events")
-local V = require("../api/visit")
 local State = require("../api/state")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local words = require("../api/text").sunken_vault
 
 local gold, gems = C.resource.gold, C.resource.gems
 local toll, small, large, guards = 750, 3, 7, 12
-local offered, won = 1, 2
-local vault = State.slots()
-local refillDay = vault.counter() -- One date per buoy, shared by all players.
-
-local function describe(site: E.LandmarkView): string
-    local ready = refillDay.get(site.state)
-    return if ready > site.day then words.empty({day = ready}) else words.full()
-end
+-- One date per buoy, shared by all players.
+local refill = State.object("sunken_vault.refill")
 
 -- The computer trades surplus gold and never risks its army here.
 local function canTrade(funds: number): boolean
     return funds >= toll + 3000
 end
 
-local function value(site: E.LandmarkView, visitor: E.Adventure): number
-    if refillDay.get(site.state) > site.day then return 0 end
-    return if canTrade(visitor.wallet.resources[gold]) then 300 else 0
+local function look(e: E.Looking, r: E.LookingResult)
+    local buoy = e.object
+    if not buoy or buoy.kind ~= C.object.buoy then return end
+    local ready = refill:get(buoy)
+    local note = if ready > W.game.day then words.empty({day = ready}) else words.full()
+    r.text = r.text .. (if e.popup then "\n\n" else " ") .. note
 end
 
-local function visit(e: E.Visit, r: E.VisitResult)
-    local ready = refillDay.get(e.state)
-    if ready > e.day then
-        r.prompt = words.empty({day = ready})
-        return
-    end
+-- Runs after the buoy's own visit. The handler waits for the answer and
+-- for the battle, then pays out.
+local function visit(e: E.Visited, _: E.VisitedResult)
+    local hero, buoy = e.hero, e.object
+    if not hero or not buoy or buoy.kind ~= C.object.buoy then return end
+    local owner = hero.owner
+    if not owner then return end
+    local game, ui = W.game, W.ui
 
-    local funds = e.wallet.resources[gold]
-    if e.phase == 0 and e.human then
-        V.menu(r, offered, words.offer())
-        r.requireArmy = true
-        r.choices[0] = words.trade({gold = toll, gems = small})
-        r.choices[1] = words.fight({count = guards, gems = large})
-        return
-    end
-    if e.phase == offered and e.choice == 1 then
-        V.fight(r, won, C.creature.waterElemental, guards)
+    local ready = refill:get(buoy)
+    if ready > game.day then
+        ui:message(words.empty({day = ready}))
         return
     end
 
     local reward = small
-    if e.phase == won and e.victory then
-        reward = large
-    elseif (e.phase == offered and e.choice == 0) or (not e.human and canTrade(funds)) then
-        if funds < toll then
-            r.prompt = words.poor({gold = toll})
+    if e.human then
+        local choice = ui:pick(words.offer(), words.trade({gold = toll, gems = small})
+            .. "\n" .. words.fight({count = guards, gems = large}))
+        if choice == 2 then
+            if not hero:fight(C.creature.waterElemental, guards) then return end
+            reward = large
+        elseif choice ~= 1 then
+            return
+        elseif not owner:take(gold, toll) then
+            ui:message(words.poor({gold = toll}))
             return
         end
-        r.payment.change[gold] = -toll
-    else
-        r.reply = "cancel"
+    elseif not canTrade(owner:resource(gold)) or not owner:take(gold, toll) then
         return
     end
 
-    -- The host commits the payment, gems and return date together.
-    r.payment.change[gems] = V.credit(e, gems, reward)
-    refillDay.set(r.state, e.day + 7)
-    r.prompt = words.reward({gems = r.payment.change[gems]})
+    owner:give(gems, reward)
+    refill:set(buoy, game.day + 7)
+    ui:message(words.reward({gems = reward}), {gems, reward})
 end
 
-return V.site({
-    attach = "buoy",
-    name = words.name,
-    describe = describe,
-    value = value,
-    visit = visit,
-})
+return table.freeze({look = look, visit = visit})

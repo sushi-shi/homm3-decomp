@@ -780,6 +780,14 @@ event("Workforce", dict(town=integer, owner=Range(0,7), current=stock,
       dict(source=workerSource, title=Text(200),
            offers=Array(record("WorkOffer", wage=stock, label=Text(128)),7),
            memory=memoryEdits), actions=True)
+# A hero steps onto or against a map object. "Visiting" comes before the
+# game's own visit and may take its place. "Visited" comes after it.
+event("Visiting", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict(handled=bool))
+event("Visited", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict())
+# The player points at a map object or right-clicks it. The result starts
+# as the game's own text. "hero" is the selected hero of that player.
+event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, text=Text(768)),
+      dict(text=Text(768)), preview=True)
 # A town is about to change hands. Both owners are still as before.
 # "gift" is a handover between players, "returned" a giver taking it back.
 event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"),

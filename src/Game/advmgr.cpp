@@ -1,6 +1,7 @@
 #include "era_merit_windows.h"
 #include "era_dwelling_types.h"
 #include "era.h"
+#include "era_hooks.h"
 #include "era_sounds.h"
 #include "era_system_options.h"
 #include "era_map_drag.h"
@@ -3227,6 +3228,7 @@ void advManager::WriteRollover(NewmapCell* testCell, i32 rx, i32 ry, const type_
     Era::siteHint(testCell, iThisPlayer, false);
     Era::adventureHint(currHero, testCell, where, false, iThisPlayer);
     Era::enhancedHint(testCell, false);
+    Era::looking(testCell, where, currHero, iThisPlayer, false, gText, sizeof(gText));
     adjuster.restore_cell();
     Era::tileHint(where.x,where.y,where.z);
 }
@@ -6418,6 +6420,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             Era::siteHint(testCell, iPlayer, true);
             Era::adventureHint(currHero, testCell, map_point, true, iPlayer);
             Era::enhancedHint(testCell, true);
+            Era::looking(testCell, map_point, currHero, iPlayer, true, gText, sizeof(gText));
             if (Era::leaveBehind(gpGame->GetHero(gpCurPlayer->currHero), map_point, gText))
                 return;
         }

@@ -69,7 +69,7 @@ int perform(lua_State* L, const Member& m, int subject, int first)
     call.id = subject;
     call.feature = frame.handler->owner.c_str();
     call.preview = frame.preview;
-    Text words;
+    Text words, more;
     for (const char* shape = m.args; *shape; ++shape) {
         const int at = first + int(shape - m.args);
         const int slot = call.argc;
@@ -106,8 +106,11 @@ int perform(lua_State* L, const Member& m, int subject, int first)
             size_t size;
             const char* bytes = lua_tolstring(L, at, &size);
             require(!std::memchr(bytes, 0, size) && size < 65536, "text is too long or contains a zero byte");
-            words.assign(bytes, size);
-            call.text = words.c_str();
+            // The first text and at most one more.
+            Text& kept = call.text ? more : words;
+            require(!call.more, "too many texts in one call");
+            kept.assign(bytes, size);
+            (call.text ? call.more : call.text) = kept.c_str();
             ++call.argc;
             break;
         }

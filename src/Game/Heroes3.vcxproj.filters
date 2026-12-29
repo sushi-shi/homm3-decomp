@@ -516,6 +516,9 @@
     <ClCompile Include="era_store.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="era_hooks.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="era_world_api.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

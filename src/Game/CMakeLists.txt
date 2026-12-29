@@ -28,6 +28,7 @@ set(era_sources
   era_rule_field.cpp
   era_rule_actions.cpp
   era_world_api.cpp
+  era_hooks.cpp
   era_store.cpp
   era_abyss.cpp
   era.cpp

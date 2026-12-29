@@ -273,28 +273,41 @@ all the [plans of a feature](rules/heroes/class_mornings.luau).
 
 [Sunken Vault](examples/sunken_vault/adventure/vault.luau) adds a
 service to every buoy. A visitor can pay for gems or fight for a larger
-reward. [The definition](examples/sunken_vault/adventure/vault.json)
-names the handlers returned by [V.site](rules/api/visit.luau).
+reward. It is written on the [new interface](DESIGN.md): the handler
+receives the hero and the object as handles, asks, waits for the answer
+or the battle, and pays out.
 
 ```luau
-return V.site({
-    attach = "buoy", name = words.name,
-    describe = describe, value = value, visit = visit,
-})
+local function visit(e: E.Visited, _: E.VisitedResult)
+    local hero, buoy = e.hero, e.object
+    if not hero or not buoy or buoy.kind ~= C.object.buoy then return end
+    ...
+    local choice = ui:pick(words.offer(), trade .. "\n" .. fight)
+    if choice == 2 then
+        if not hero:fight(C.creature.waterElemental, guards) then return end
+        reward = large
+    ...
+    owner:give(gems, reward)
+    refill:set(buoy, game.day + 7)
+end
 ```
 
-`name` handles `Landmark`, `query` handles `AdventureQuery` for hints and
-AI valuation, and `visit` handles `Visit`. To initialize a site, supply
-`start` and register `found` for `SiteStart`. Use a named attachment
-for an ordinary map object. The highest-priority service wins. It runs
-after the ordinary visit by default. `replace = true` takes over the
-visit. Magic wells always refill first.
+`Visited` runs after the game's own visit. `Visiting` runs before it and
+can take it over with `r.handled = true`. `Looking` extends the text the
+player sees when pointing at an object. The computer does not yet value
+such a service when it plans its route.
 
-[State](rules/api/state.luau) gives a field a name and a type. The vault
-declares `local refillDay = State.slots().counter()`, reads
-`refillDay.get(e.state)` and proposes `refillDay.set(r.state, e.day + 7)`
-together with the payment. Keep each layout in one module, in declaration
-order. A counter starts at zero and a flag at false.
+The WoG sites still use [V.site](rules/api/visit.luau) over the older
+`Landmark`, `AdventureQuery` and `Visit` events until they move.
+
+[State](rules/api/state.luau) saves numbers by name. The vault declares
+`local refill = State.object("sunken_vault.refill")`, reads
+`refill:get(buoy)` and writes `refill:set(buoy, game.day + 7)`. Fields
+exist for the game, a player, a hero, a town and a map square. A field
+nobody wrote is zero.
+
+The older layouts below serve the events that still carry their own
+state. Keep each layout in one module, in declaration order.
 
 | Layout | Lifetime |
 | --- | --- |

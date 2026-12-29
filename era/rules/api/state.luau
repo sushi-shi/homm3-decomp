@@ -129,4 +129,8 @@ return table.freeze({
     town = function(name: string): Saved<W.Town>
         return saved(name, 3, function(t: W.Town) return t.id end)
     end,
+    -- One number per map square. It stays with the square when the object goes.
+    object = function(name: string): Saved<W.Object>
+        return saved(name, 4, function(o: W.Object) return o.square end)
+    end,
 })

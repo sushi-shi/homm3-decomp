@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_hooks.h"
 #include "era_rule_battle.h"
 #include "era_rule_travel.h"
 #include "era_rule_sites.h"
@@ -3645,6 +3646,10 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         event == REFUGEE_CAMP;
     Era::Recruitment price(dwelling ? current_hero : NULL);
 
+    if (Era::visiting(*current_hero, point, human_player)) {
+        visit.finish();
+        return;
+    }
     if ((event == RESOURCE || visit.use()) && visit.refresh(current_hero, cell)) switch (event) {
     case ALTAR_OF_SACRIFICE:
         if (!human_player)
@@ -4301,6 +4306,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (event == TREASURE_CHEST)
             current_hero->CheckLevel();
     }
+    Era::visited(*current_hero, point, human_player);
     visit.finish();
 }
 
