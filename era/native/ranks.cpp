@@ -140,7 +140,7 @@ void award(const Book& game, const BattleExperience& e, BattleExperienceResult& 
     r.experience = int(std::min<int64_t>(p.steps[11], e.experience + gain));
     r.rank = position(p, r.experience);
     r.promoted = std::min(10, r.rank) > std::min(10, p.rank);
-    if (r.promoted) label(r.notice, "The troops have gained a rank!");
+    if (r.promoted) label(r.notice, game.text.stack_experience.promoted());
 }
 
 void settlement(const Book&, const BattleReward& e, BattleRewardResult& r)

@@ -24,9 +24,12 @@ void field(const Book& b,const BattleStage& e,BattleStageResult& r,int side)
     if (e.human && w[52] && w[53] && s[3]) {
         scouting=b.roll(1,4);
         bonus=scouting==3?b.roll(3,7)+h.level/7:scouting==4?b.roll(1,2)+h.level/20:b.roll(1,4)+h.level/10;
-        constexpr const char* names[]={"","attack","defense","% health","speed"};
-        if (e.shown) label(r.dialogs[side].text,string(e.names[side])+"'s scouts prepare the army. +"+
-            to_string(bonus)+" "+names[scouting]+".");
+        if (e.shown) {
+            const auto& text=b.text.advanced_classes.battle;
+            const auto& preparation=scouting==1?text.scoutAttack:scouting==2?text.scoutDefense:
+                scouting==3?text.scoutHealth:text.scoutSpeed;
+            label(r.dialogs[side].text,preparation(str::hero{e.names[side]},num::bonus{bonus}));
+        }
     }
     int aid=100+2*s[27]+(h.specialty==27?(h.level+10)/15+1:0);
     int power=100+5*(sets[Soldier].count(w)>=2);
@@ -192,8 +195,8 @@ void firstRound(const Book& b,const BattleStage& e,BattleStageResult& r,int side
         if (i<=10 && f.count && t.speed>1 && (!slowest || t.speed<slowest->speed)) slowest=&t;
         if (led && h.worn[100]) {++t.low; ++t.high;}
     }
-    if (warcry) tell(r.notes,string(e.names[enemy])+"'s war cry reduces enemy health by 10%.");
-    if (peace) tell(r.notes,"Astral Spirit reduces enemy health and damage by "+to_string(100-rate)+"%.");
+    if (warcry) tell(r.notes,b.text.advanced_classes.battle.warCry(e.names[enemy]));
+    if (peace) tell(r.notes,b.text.advanced_classes.battle.astralSpirit(100-rate));
     if (!led) return;
     if (tent) {
         int64_t n=total/50+skillAt(h.career.skills[27],100,250,400,600,1000);
@@ -201,7 +204,7 @@ void firstRound(const Book& b,const BattleStage& e,BattleStageResult& r,int side
         if (e.aided[side] && passive(o,1)) n+=percent(o.level*30,o.traits[6]);
         r.budget[side]=amount(n);
     }
-    if (hybrid(h,Hunter)) tell(r.notes,string(e.names[side])+"'s shooters take the first shot.");
+    if (hybrid(h,Hunter)) tell(r.notes,b.text.advanced_classes.battle.firstShot(e.names[side]));
     if (complete(Light)) enchant(r,3,side,41,50,1);
     if (complete(Basilisk)) {enchant(r,3,enemy,71,2,1); label(r.sound,"POISON.wav");}
     if (complete(Dark)) enchant(r,3,enemy,42,50,1);
@@ -262,8 +265,8 @@ void stage(const Book& b,const BattleStage& e,BattleStageResult& r)
             const auto& seen=e.foresight[side];
             if (seen.spell>0 && e.shown && e.leaders[side].human) {
                 auto& dialog=r.dialogs[side];
-                label(dialog.text,string(e.names[side])+" foresees "+b.name(thingSpell,seen.spell)+
-                    " gaining "+to_string(seen.power)+"% damage.");
+                label(dialog.text,b.text.advanced_classes.magic.vision(str::hero{e.names[side]},
+                    str::spell{b.name(thingSpell,seen.spell)},num::bonus{seen.power}));
                 dialog.picture=9; dialog.item=seen.spell;
             }
             break;

@@ -113,12 +113,14 @@ void equipment(const Book&,const Equipment& e,EquipmentResult& r)
 
 void recipe(const Book& b,const ArtifactRecipe& e,DetailNote& r)
 {
+    const auto& training=b.text.advanced_classes.training;
     string text;
     auto piece=[&](int id) {
         const auto& bag=e.inventory;
         const bool worn=std::find(std::begin(bag.body),std::end(bag.body),id)!=std::end(bag.body);
         const bool packed=std::find(std::begin(bag.pack),std::end(bag.pack),id)!=std::end(bag.pack);
-        text+="\n"+b.name(thingArtifact,id)+(worn?" (worn)":packed?" (backpack)":"");
+        const auto name=b.name(thingArtifact,id);
+        text+="\n"+(worn?training.wornPiece(name):packed?training.packedPiece(name):name);
     };
     for (const auto& set:sets)
         if (set.contains(e.item)) {
@@ -146,6 +148,7 @@ int omen(const Adventurer& h)
 
 void describe(const Book& b,const Description& e,DescriptionResult& r)
 {
+    const auto& training=b.text.advanced_classes.training;
     if ((e.kind==2 || e.kind==9) && unsigned(e.id)<28) {
         const auto& row=curves[e.id];
         const char* name=lessonName(b,e.id);
@@ -181,12 +184,12 @@ void describe(const Book& b,const Description& e,DescriptionResult& r)
                 text+="\nAttack, Defense, Power, Knowledge";
                 for (int n:own.stat) text+=" "+to_string(n);
             }
-        if (e.id==49) text+="\nAdds one point to each career.";
-        if (e.id==139 && enabled(b,SpellTrainer)) text+="\nEnhances spell training.";
+        if (e.id==49) text+="\n"+training.careerPoint();
+        if (e.id==139 && enabled(b,SpellTrainer)) text+="\n"+training.spellTraining();
         for (const auto& set:sets)
-            if (set.contains(e.id)) text+="\nPart of the "+string(set.name)+" set.";
+            if (set.contains(e.id)) text+="\n"+training.setPiece(set.name);
         if (text.size()<640) label(r.text,text);
     } else if (e.kind==8 && e.id==4 && e.subject==21) {
-        label(r.text,"The Necromancy Amplifier increases Necromancy by 5%.");
+        label(r.text,training.amplifier());
     }
 }

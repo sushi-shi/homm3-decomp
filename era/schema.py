@@ -2179,8 +2179,10 @@ event("OfficerMenu",dict(step=officerStep, path=officerClass, faction=Range(0,8)
 event("OfficerSecret",dict(kind=Choice("kills click clue"), unlock=Range(0,3), number=integer,
                          clicks=stat, sum=integer),
       dict(unlock=Range(0,3), clicks=stat, sum=integer, sound=Text(24), music=Text(24), message=Text(420), picture=bool))
-# A row of znpc00.txt and its numeric substitutions, one per Commander artifact.
-commanderGearText = record("CommanderGearText", row=Range(0,249), first=stock, second=stock, third=stock)
+# Training and bonuses are gameplay facts. The installed Commander sheet
+# chooses their wording for the artifact already present in the slot.
+bowStage = Choice("ordinary archer archerTrained trainee ranged walls trained")
+commanderGearText = record("CommanderGearText", bow=bowStage, first=stock, second=stock, third=stock)
 # "next" is the experience for the next level, "classText" what the window tells of the first
 # power of the class when it is not the text of the table.
 # The panel and deployment include a current officer when Advanced Classes
@@ -2611,7 +2613,7 @@ def generate():
                            ("VisitMark", adventureMark), ("Goods", goodsKind),
                            ("VisitTask", visitTask), ("EntryTask", entryTask),
                            ("QueryPurpose", queryPurpose), ("Look", lookPhase),
-                           ("LessonGrant", trainingChoice), ("Pupil", pupilStatus),
+                           ("LessonGrant", trainingChoice), ("Pupil", pupilStatus), ("BowStage", bowStage),
                            ("TownSource", townSource), ("TownStep", townStep),
                            ("TownResponse", townResponse), ("TownRecruit", townRecruit), ("TownPayer", townPayer),
                            ("SiteStage", siteStage), ("SiteAction", siteAction), ("SiteQuality", siteQuality),

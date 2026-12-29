@@ -284,7 +284,7 @@ void specialtyPolicy(const Book&, const FactionSetup&, FactionSetupResult& r)
 
 // Only the elemental specialties switch from a flat bonus to a growing
 // one. Campaign heroes with fixed bonuses retain the map's original law.
-void elementalSpecialists(const Book&, const Champion& e, ChampionResult& r)
+void elementalSpecialists(const Book& b, const Champion& e, ChampionResult& r)
 {
     const int kind = r.kind < 0 ? e.ability : r.kind;
     const int unit = r.kind < 0 ? e.subject : r.target;
@@ -296,7 +296,7 @@ void elementalSpecialists(const Book&, const Champion& e, ChampionResult& r)
     r.target = unit;
     r.attack = r.defense = r.damage = 0;
     r.afterMap = 0;
-    label(r.detail, "This creature and its upgrades gain Attack and Defense as their hero levels up, and +1 Speed.");
+    label(r.detail, b.text.creature_specialists.elemental());
 }
 
 int attackPoints(const Book& b, int level)

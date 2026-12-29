@@ -9,6 +9,7 @@
   "creature_specialists": {
     "description": "Specialist troops gain Attack on odd hero levels and Defense on even ones. Mobile troops gain 1 Speed. This replaces the troop bonuses from Specialization.",
     "messages": {
+      "elemental": "This creature and its upgrades gain Attack and Defense as their hero levels up, and +1 Speed.",
       "ballista": "The Ballista gains one point of Attack or Defense per hero level. At level 5 the bonuses are +{attack:int} Attack and +{defense:int} Defense.",
       "troops": "These creatures and their upgrades have +1 Speed. They gain one point of Attack or Defense per hero level. At level 5 the bonuses are +{attack:int} Attack and +{defense:int} Defense."
     },

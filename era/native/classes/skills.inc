@@ -85,20 +85,22 @@ void necromancy(const Book& b,const HeroCommand& e,HeroCommandResult& r)
 {
     if (e.view!=SheetDetails || e.skill!=skill::necromancy || !e.interactive ||
         !e.mastery || !enabled(b,UndeadChoices)) return;
+    const auto& text=b.text.advanced_classes.training;
     if (e.phase==CommandStart) {
         r.action=CommandChoose;
-        label(r.prompt,"Choose the creature to raise after a victory. A locked choice restores the usual creature.");
+        label(r.prompt,text.chooseUndead());
     } else if (e.phase==CommandInput && e.amount>=1 && e.amount<=6) {
         r.action=CommandPreference;
         if (canRaise(e.mastery,e.amount-1)) r.amount=e.amount-1;
     } else return;
     r.count=7;
     r.cancel=6;
-    label(r.choices[0].label,"Usual - "+b.name(thingUnits,e.value));
+    label(r.choices[0].label,text.usualUndead(b.name(thingUnits,e.value)));
     for (int i=1;i<=5;++i) {
-        string row=b.name(thingUnits,undeadTypes[i])+"  "+to_string(raisingRates[i])+"%";
-        if (!canRaise(e.mastery,i)) row+="  (requires "+string(rankName[std::min(5,i+2)])+")";
-        label(r.choices[i].label,row);
+        const str::creature undead{b.name(thingUnits,undeadTypes[i])};
+        const num::rate rate{raisingRates[i]};
+        label(r.choices[i].label,canRaise(e.mastery,i)?text.raiseUndead(undead,rate):
+            text.lockedUndead(undead,rate,str::rank{rankName[std::min(5,i+2)]}));
     }
     label(r.choices[6].label,"Cancel");
 }

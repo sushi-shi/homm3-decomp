@@ -1,6 +1,7 @@
 // The class and learned spell are saved on the companion's career.
 // Current traits depend on the leader, equipment and confirmed stack credits.
 constexpr int factionSpell[]={37,27,17,21,39,15,43,53,69};
+constexpr int fireMageCredits=125;
 constexpr int officerSchools[][14]={
     {11,13,15,16,17,18,19,20,21,22,23,24,25,26},
     {27,28,29,35,38,39,48,53,54,59,60,62,65,66}
@@ -204,11 +205,12 @@ string officerNumbers(const int* v,int first)
 
 void officerMenu(const Book& b,const OfficerMenu& e,OfficerMenuResult& r)
 {
+    const auto& text=b.text.advanced_classes.officers;
     auto locked=[&](int path){ return (path==9 && !(e.unlock&1)) || (path==29 && !(e.unlock&2)); };
     if (e.about) {
         if (locked(e.about)) {
-            label(r.page[3],"Secret class");
-            label(r.page[0],e.about==9?"Earn 125 credits.":"Solve the obelisk riddle.");
+            label(r.page[3],text.secretClass());
+            label(r.page[0],e.about==9?text.earnCredits(fireMageCredits):text.solveRiddle());
         } else {
             auto values=officerTraits(e.about,0,1,false);
             if (enabled(b,WeakOfficers))
@@ -218,39 +220,40 @@ void officerMenu(const Book& b,const OfficerMenu& e,OfficerMenuResult& r)
             label(r.page[0],abilities[e.about]);
             label(r.page[1],officerNumbers(values.data(),0)+"Resist "+to_string(values[9])+"%");
             label(r.page[2],officerNumbers(values.data(),4)+"Protection "+to_string(values[10])+"%");
-            if (e.about==29) label(r.page[4],"Inherit "+string(officerNames[e.path]));
+            if (e.about==29) label(r.page[4],text.inherit(officerNames[e.path]));
         }
         return;
     }
-    label(r.confirm,"Accept class");
+    label(r.confirm,text.acceptClass());
     if (e.step==3) {
-        label(r.title,"Choose a second passive ability.");
+        label(r.title,text.secondPassive());
         for (int i=0;i<9;++i) label(r.names[i+1],passives[i]);
         return;
     }
-    if (e.step==1) label(r.title,"Choose your commander's first class.");
+    if (e.step==1) label(r.title,text.firstClass());
     else {
-        label(r.title,"Promote the commander");
-        label(r.info,"Promotion opens new abilities and starts a fresh record of defeats.");
+        label(r.title,text.promote());
+        label(r.info,text.promotionEffect());
         label(r.former,officerNames[e.path]);
     }
     for (int i=1;i<=29;++i) {
         if (!i || !*officerNames[i]) continue;
-        label(r.names[i],locked(i)?"Secret class":officerNames[i]);
-        label(r.hints[i],locked(i)?"Locked":abilities[i]);
+        label(r.names[i],locked(i)?text.secretClass():officerNames[i]);
+        label(r.hints[i],locked(i)?text.locked():abilities[i]);
         r.offered[i]=e.step==1 ? i<=9 && !locked(i) : promotionFrom(e.path,i,e.unlock);
     }
 }
 
-void officerSecret(const Book&,const OfficerSecret& e,OfficerSecretResult& r)
+void officerSecret(const Book& b,const OfficerSecret& e,OfficerSecretResult& r)
 {
+    const auto& text=b.text.advanced_classes.officers;
     static constexpr int order[]={44,46,42,40,45,43,41,47,48};
     r.unlock=e.unlock;
     r.clicks=e.clicks;
     r.sum=e.sum;
-    if (e.kind==0 && e.number>=125 && !(e.unlock&1)) {
+    if (e.kind==0 && e.number>=fireMageCredits && !(e.unlock&1)) {
         r.unlock|=1;
-        label(r.message,"The Fire Mage commander class is now available.");
+        label(r.message,text.classUnlocked(officerNames[9]));
     } else if (e.kind==1 && !(e.unlock&2)) {
         if (unsigned(e.clicks)>=9 || e.number!=order[e.clicks]) {
             r.clicks=r.sum=0;
@@ -260,11 +263,10 @@ void officerSecret(const Book&,const OfficerSecret& e,OfficerSecretResult& r)
         r.sum+=e.number;
         if (r.clicks==9) {
             r.unlock|=2;
-            label(r.message,"The Ancient commander class is now available.");
+            label(r.message,text.classUnlocked(officerNames[29]));
         }
     } else if (e.kind==2 && !(e.unlock&2) && unsigned(e.number)<9) {
-        label(r.message,"Riddle of the Ancient\nIn the first class hall, choice "+to_string(e.number+1)+
-            " is "+officerNames[order[e.number]-39]+".");
+        label(r.message,text.ancientClue(num::choice{e.number+1},str::path{officerNames[order[e.number]-39]}));
     }
     if (r.unlock!=e.unlock) {
         label(r.sound,"ULTIMATEARTIFACT.wav");
@@ -357,12 +359,12 @@ void officerSpell(const Book&,const OfficerSpell& e,OfficerSpellResult& r)
     }
 }
 
-void officerBook(const CommanderStudy& s,CommanderBook& book)
+void officerBook(const Book& b,const CommanderStudy& s,CommanderBook& book)
 {
     if (s.path!=14 && s.path!=24) return;
     book.available=1;
     book.initial=factionSpell[s.faction];
-    label(book.title,"Choose your commander's spell.");
+    label(book.title,b.text.advanced_classes.officers.chooseSpell());
     label(book.confirm,"Confirm");
     std::copy_n(officerSchools[s.path==24],14,book.spells);
 }
@@ -373,20 +375,21 @@ void officerStudy(const Book& b,const HeroCommand& e,HeroCommandResult& r)
     if (e.view!=SheetOfficer || !e.interactive || !canStudy(s.path,s.spell)) return;
     const int initial=factionSpell[s.faction];
     if (!s.known && s.spell!=initial) {
+        const auto& text=b.text.advanced_classes.officers;
         static constexpr int credits[]={5,10,20,30,50};
         int index=std::clamp(s.level,1,5)-1;
         int price=b.measure("advanced_classes",Metric::Cost,5000,0,index+1,1);
         if (s.gold<price || s.kills<credits[index]) {
             r.action=CommandNotice;
-            label(r.prompt,"This spell needs "+to_string(credits[index])+" credits and "+to_string(price)+" gold.");
+            label(r.prompt,text.spellRequires(num::credits{credits[index]},num::gold{price}));
             return;
         }
         r.price=price;
         r.amount=credits[index];
         if (e.phase==CommandStart) {
             r.action=CommandConfirm;
-            label(r.prompt,"Learn "+b.name(thingSpell,s.spell)+" for "+to_string(r.price)+" gold? Requires "+
-                to_string(r.amount)+" credits.");
+            label(r.prompt,text.learnSpell(str::spell{b.name(thingSpell,s.spell)},num::gold{r.price},
+                                           num::credits{r.amount}));
             return;
         }
         r.study.sound=1;

@@ -68,15 +68,19 @@ string title(int path,int level)
     return string(rankName[level])+" "+pathName[path];
 }
 
-constexpr const char* careerBenefits[]={
-    "Learn skills to reach a Master threshold. A second Master track opens a mixed class.",
-    "Warriors train stronger troops and gain a chance of physical critical hits.",
-    "Mages get extra casts and reduce incoming spell damage. Grandmasters gain foresight and channeling.",
-    "Battlemages train troops, gain an extra cast and strengthen opening spells.",
-    "Adventurers plunder sites and travel farther. Grandmasters attract recruits each week.",
-    "Hunters combine training and plunder. Their opening volley and spell defenses help against enemy heroes.",
-    "Druids get an extra cast, heal survivors and carry lasting enchantments into the next battle."
-};
+string careerBenefits(const Book& b,int path)
+{
+    const auto& text=b.text.advanced_classes.career;
+    switch (path) {
+    case Warrior: return text.warrior();
+    case Mage: return text.mage();
+    case Battlemage: return text.battlemage();
+    case Explorer: return text.adventurer();
+    case Hunter: return text.hunter();
+    case Druid: return text.druid();
+    default: return text.unchosen();
+    }
+}
 
 struct Standing { int path=0, level=0; };
 Standing standing(int chosen, const int* points, int master, int grand)
@@ -174,16 +178,17 @@ void career(const Book& b,int hero,const char* name,int level,int limit,const in
         }
         if (!manual && preferred && before.level!=5) chosen=preferred;
         if (command->count) {
+            const auto& text=b.text.advanced_classes.career;
             for (int delay:{2,5,1000,1}) {
                 auto& row=command->choices[command->count++];
                 row.delay=delay;
-                label(row.label,delay==1000?"Keep this choice permanently":
-                    delay==1?"Ask next level":"Wait "+to_string(delay)+" levels");
+                label(row.label,delay==1000?text.keepChoice():
+                    delay==1?text.nextLevel():text.waitLevels(delay));
             }
             command->cancel=command->count-1;
             if (answer==0) {
                 command->action=CommandChoose;
-                label(command->prompt,string(name)+", choose a career.");
+                label(command->prompt,text.choose(name));
             } else if (answer>0 && answer<=command->count) {
                 auto& row=command->choices[answer-1];
                 if (row.path) chosen=row.path;
@@ -208,7 +213,7 @@ void career(const Book& b,int hero,const char* name,int level,int limit,const in
     for (int i=0;i<3;++i)
         summary+=string(pathName[1<<i])+" "+to_string(info.points[i])+"  ";
     summary+="\nMaster "+to_string(master)+"   Grandmaster "+to_string(grand);
-    label(info.heading,summary+"\n\n"+careerBenefits[info.path]);
+    label(info.heading,summary+"\n\n"+careerBenefits(b,info.path));
     label(info.notice,summary);
 }
 
@@ -333,16 +338,17 @@ void threeChoices(const Book& b,const HeroLevel& e,HeroLevelResult& r)
     }
 }
 
-void threeTitles(const Book&, const HeroSheet& e, HeroSheetResult& r)
+void threeTitles(const Book& b, const HeroSheet& e, HeroSheetResult& r)
 {
     if (e.view!=SheetLevel || e.places!=3) return;
-    label(r.news,string(e.hero)+" has gained a level!");
-    label(r.level,"Level "+to_string(e.level)+(e.level<e.cap?" / "+to_string(e.cap):""));
+    const auto& text=b.text.third_class;
+    label(r.news,text.levelUp(e.hero));
+    label(r.level,e.level<e.cap?text.levelWithCap(num::level{e.level},num::cap{e.cap}):text.level(e.level));
     label(r.primary,string(e.primary)+" +1");
     label(r.profession,e.profession);
-    label(r.offers,e.offers ? "Choose a skill" : "No available skills");
-    label(r.heroHint,"Right-click for hero details.");
-    label(r.skillHint,"Click to learn. Right-click for details.");
+    label(r.offers,e.offers ? text.chooseSkill() : text.noSkills());
+    label(r.heroHint,text.heroHint());
+    label(r.skillHint,text.skillHint());
 }
 
 void prepareCareer(const Book& b,const HeroLevel& e,HeroLevelResult& r)
@@ -353,7 +359,7 @@ void prepareCareer(const Book& b,const HeroLevel& e,HeroLevelResult& r)
     r.options[0]=r.options[1]=-2; // Both stay with the game unless replaced.
     if (e.hero==25 && e.level==50 && e.room[2]>=2) {
         r.gains[2]=2;
-        label(r.notice,"Uland reaches level 50, gaining two Spell Power and double Cure mastery.");
+        label(r.notice,b.text.advanced_classes.training.uland(num::level{e.level},num::power{r.gains[2]}));
     }
     if (b.has("third_class") && !e.solo) return;
     if (explorer(e.hero) && e.started) {

@@ -1,6 +1,9 @@
 {
   "stack_experience": {
     "description": "Troops earn ten ranks, gaining stats and abilities. Your army learns from its hero's battle experience. Recruits dilute training. Equip Warlord's Banners on individual stacks.",
+    "messages": {
+      "promoted": "The troops have gained a rank!"
+    },
     "builtin": true,
     "media": "wog"
   },

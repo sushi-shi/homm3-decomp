@@ -14,7 +14,7 @@ Odds physicalCritical(const Adventurer& h)
 bool mastery(const Officer& o,int path) {return (o.path==path && o.master) || o.inherited==path;}
 bool gift(int unit,const Officer& o,int town) {return (unit-174)%9==town || (o.second&(1<<town));}
 
-void weigh(const Hit& e,HitResult& r)
+void weigh(const Book& b,const Hit& e,HitResult& r)
 {
     const auto& a=e.attacker; const auto& d=e.target;
     const auto& x=e.sides[a.side]; const auto& y=e.sides[d.side];
@@ -22,7 +22,7 @@ void weigh(const Hit& e,HitResult& r)
     int& n=r.damage;
     if (!e.preview && n>1 && y.present && y.hardened && y.leader.worn[154]) {
         show(r.shown,86); r.hardened=1;
-        tell(r.notes,"Hardened Shield absorbs half the blow.");
+        tell(r.notes,b.text.advanced_classes.battle.hardenedShield());
         n/=2;
     }
     if (n && y.present && y.leader.worn[147] && d.tier==0) n=std::max(1,n-e.constant/2);
@@ -87,7 +87,7 @@ void impact(const Book& b,const Hit& e,HitResult& r)
         if (chance(b,odds.chance)) {
             int extra=percent(n,odds.power)-n;
             if (extra>0) {
-                n+=extra; tell(r.sounds,"slayer.wav"); tell(r.notes,"Critical hit deals "+to_string(extra)+" extra damage.");
+                n+=extra; tell(r.sounds,"slayer.wav"); tell(r.notes,b.text.advanced_classes.battle.criticalHit(extra));
             }
         }
     }
@@ -146,7 +146,7 @@ void impact(const Book& b,const Hit& e,HitResult& r)
     if (usual && fought && y.present) {
         auto w=y.leader.worn;
         if (chance(b,w[97] && w[69] && w[99]?10:3*(w[97]+w[69]))) {
-            tell(r.sounds,"AIRSHELD.wav"); block(); tell(r.notes,"The target dodged.");
+            tell(r.sounds,"AIRSHELD.wav"); block(); tell(r.notes,b.text.advanced_classes.battle.dodge());
         }
     }
     if (oneOf(e.kind,{0,2}) && n>0 && d.living && !oneOf(a.unit,{63,159,154})) {
@@ -169,7 +169,7 @@ void impact(const Book& b,const Hit& e,HitResult& r)
             int resource=b.roll(0,5);
             r.goods[resource]=percent(b.roll(1,2)+o.master,100+o.kills);
             r.chance=std::max(20,x.chance-10);
-            tell(r.notes,"The Prospector found resources.");
+            tell(r.notes,b.text.advanced_classes.battle.prospector());
         }
     }
 }
@@ -195,10 +195,10 @@ void finishHit(const Book& b,const Hit& e,HitResult& r)
     if (e.action && e.guard>0) {
         n=std::min(e.guard,percent(n,std::max(10,95-y.officer.kills/4)));
         if (n==e.guard && e.saver && y.officer.master) {
-            r.saved=1; --n; tell(r.notes,"The Avenger survives with one hit point.");
+            r.saved=1; --n; tell(r.notes,b.text.advanced_classes.battle.avengerSurvives());
         }
         r.transfer=n; n=1;
-        label(r.absorbed,"The Avenger takes "+to_string(r.transfer)+" damage.");
+        label(r.absorbed,b.text.advanced_classes.battle.avengerDamage(r.transfer));
     }
     if (e.action && target && y.present && y.officer.path==7 && chance(b,dodge(d.speed))) {
         tell(r.sounds,"AIRSHELD.wav"); n=0; r.blocked=1;
@@ -210,7 +210,7 @@ void finishHit(const Book& b,const Hit& e,HitResult& r)
 
 void hit(const Book& b,const Hit& e,HitResult& r)
 {
-    if (!e.part) weigh(e,r);
+    if (!e.part) weigh(b,e,r);
     else if (!e.preview) {
         if (e.part==1) impact(b,e,r);
         else finishHit(b,e,r);
@@ -236,7 +236,7 @@ void hitStart(const Book& b,const HitStart& e,HitStartResult& r)
     if (e.action==3 && e.aimed && gift(a.unit,o,3) && !d.steadfast && !d.turns[34] && d.rank[34]<=0) {
         r.charmLimit=amount((int64_t(a.health)+75*o.level)*o.traits[6]/100);
         if (int64_t(d.count)*d.health<r.charmLimit) {
-            r.charm=1; label(r.note,string(e.name)+" charms "+e.foe+".");
+            r.charm=1; label(r.note,b.text.advanced_classes.battle.charm(str::source{e.name},str::target{e.foe}));
         }
     }
     if (e.action==5) {
@@ -259,7 +259,7 @@ void hitOver(const Book& b,const HitOver& e,HitOverResult& r)
             if (slot<0) continue;
             int lost=(e.before-e.after)/(e.shooting?10:5);
             r.slot=slot; r.raised=std::clamp(percent(lost,e.passive),1,e.bones[slot].room);
-            label(r.note,"The Soul Eater raises "+to_string(r.raised)+" skeletons.");
+            label(r.note,b.text.advanced_classes.battle.soulEater(r.raised));
             break;
         }
     }
@@ -267,17 +267,17 @@ void hitOver(const Book& b,const HitOver& e,HitOverResult& r)
     const auto& o=e.side.officer;
     if (o.path==26) {
         if (e.trophy && o.master && e.acting.count>0) {
-            r.cheer=1; label(r.victory,"The General defeats the opposing commander.");
+            r.cheer=1; label(r.victory,b.text.advanced_classes.battle.generalVictory());
         }
         if (oneOf(e.action,{1,2,3})) r.fear=chance(b,o.kills/10+20);
     }
     r.again=o.path==16 && o.master && e.ready && e.action!=0 && e.action!=2;
 }
 
-void hitPrize(const Book&,const HitPrize& e,HitPrizeResult& r)
+void hitPrize(const Book& b,const HitPrize& e,HitPrizeResult& r)
 {
-    if (e.gold) label(r.gold,"The Brute collected "+to_string(e.gold)+" gold.");
-    if (e.experience) label(r.experience,"The Paladin earned "+to_string(e.experience)+" experience.");
+    if (e.gold) label(r.gold,b.text.advanced_classes.battle.bruteGold(e.gold));
+    if (e.experience) label(r.experience,b.text.advanced_classes.battle.paladinExperience(e.experience));
 }
 
 // Select among actual unoccupied neighbors. A mounted or two-hex
@@ -317,7 +317,7 @@ void officerAction(const Book& b,const BattleAction& e,BattleActionResult& r)
         if (o.path==12 && e.actor.count>0) support.reload=1;
         if (e.battle.round>0 && !old[cell::risen] && mastery(o,8) && e.options.revivable && hp>=4) {
             support.revive=hp/4; edits[cell::risen]={1,1};
-            label(support.cue.message,"The commander rises from the dead.");
+            label(support.cue.message,b.text.advanced_classes.battle.commanderRises());
             label(support.cue.sound,"Resurect.wav");
         }
     } else if (e.stage==9 && !e.battle.quick && e.actor.count>0) {
@@ -326,7 +326,7 @@ void officerAction(const Book& b,const BattleAction& e,BattleActionResult& r)
             support.heal=std::min(e.actor.wound,heal);
             support.cue.effect=39; support.cue.delay=100;
             label(support.cue.sound,"Cure.wav");
-            label(support.cue.message,"The commander regenerates "+to_string(support.heal)+" HP.");
+            label(support.cue.message,b.text.advanced_classes.battle.commanderHeals(support.heal));
             edits[cell::regenerated]={1,1};
         }
         if (o.path==15 && old[cell::machines]>0 && !old[cell::machineCalled] &&
@@ -343,15 +343,15 @@ void action(const Book& b,const BattleAction& e,BattleActionResult& r)
     machineOrder(b,e,r);
 }
 
-void weaken(StrikeChange& r,const BattleActor& target,int kind,int cut,int slow,int floor)
+void weaken(const Book& b,StrikeChange& r,const BattleActor& target,int kind,int cut,int slow,int floor)
 {
     const auto& t=target.stack;
     if (oneOf(kind,{0,3,4,6})) r.attack=-std::clamp(t.attack-1,0,cut);
     if (oneOf(kind,{1,3,5,6})) r.defense=-std::clamp(t.defense-1,0,cut);
     if (kind==2 || kind>=4) r.speed=-std::clamp(t.speed-floor,0,slow);
     if (r.attack || r.defense || r.speed) {
-        label(r.cue.message,string(target.name)+" loses "+to_string(-r.attack)+" attack, "+
-            to_string(-r.defense)+" defense and "+to_string(-r.speed)+" speed.");
+        label(r.cue.message,b.text.advanced_classes.battle.weaken(str::target{target.name},
+            num::attack{-r.attack},num::defense{-r.defense},num::speed{-r.speed}));
         label(r.cue.sound,"DWRFDFND.wav"); r.cue.effect=14; r.cue.delay=100;
     }
 }
@@ -411,7 +411,8 @@ void strike(const Book& b,const BattleStrike& e,BattleStrikeResult& r)
                 if (gain) {
                     r.source.restore=gain;
                     auto& cue=r.source.cue;
-                    label(cue.message,string(e.impact.source.name)+" drained "+to_string(gain)+" HP.");
+                    label(cue.message,b.text.advanced_classes.battle.lifeDrain(
+                        str::source{e.impact.source.name},num::health{gain}));
                     label(cue.sound,"DRAINLIF.wav"); cue.effect=74; cue.delay=100;
                 }
             }
@@ -424,14 +425,14 @@ void strike(const Book& b,const BattleStrike& e,BattleStrikeResult& r)
         if (d.count>0 && chief && gift(a.unit,o,7) && (d.attack>1 || d.defense>1 || d.speed>3) &&
             chance(b,percent(o.level/2+40,o.traits[6]))) {
             int cut=2+thresholds(o.level,{30,45,55});
-            weaken(r.target,e.impact.target,b.roll(0,6),cut,o.level>=25?2:1,1);
+            weaken(b,r.target,e.impact.target,b.roll(0,6),cut,o.level>=25?2:1,1);
         }
         r.resume=weapon;
         break;
     case weapon:
         if (d.count>0 && a.controller>=0) {
             auto h=spellLeader(e.teams[a.controller]);
-            if (h.hero>=0 && h.worn[shot?152:146] && chance(b,10)) weaken(r.target,e.impact.target,6,4,1,3);
+            if (h.hero>=0 && h.worn[shot?152:146] && chance(b,10)) weaken(b,r.target,e.impact.target,6,4,1,3);
         }
         if (e.slayer) r.resume=slayer;
         else if (chief && o.path==28) r.resume=summonUndead;

@@ -23,7 +23,7 @@ int flames(const int* skills,int power,bool orb,int upgrade)
     return orb?percent(n,125):n;
 }
 
-void ward(const BattleDamage& e,BattleDamageResult& r)
+void ward(const Book& b,const BattleDamage& e,BattleDamageResult& r)
 {
     const auto& d=e.hit.impact.target;
     if (e.hit.battle.quick || e.hit.spell<10 || r.damage<=0 || d.stack.side<0 || d.summoned ||
@@ -35,7 +35,7 @@ void ward(const BattleDamage& e,BattleDamageResult& r)
     if (taken<=0) return;
     r.targetMark={1,e.targetMark|cell::magicWard};
     r.damage-=taken;
-    label(r.cue.message,"Shield absorbed "+to_string(taken)+" spell damage.");
+    label(r.cue.message,b.text.advanced_classes.magic.spellWard(taken));
     label(r.cue.sound,"CRUSDFND.wav");
 }
 
@@ -73,7 +73,7 @@ void crush(const Book& b,const BattleStrike& e,BattleStrikeResult& r)
     if (oneOf(kind,{1,3,5,6})) out.defense=-std::clamp(d.defense-1,0,5);
     if (kind==2 || kind>=4) out.speed=-std::clamp(d.speed-1,0,3);
     if (!out.attack && !out.defense && !out.speed) return;
-    label(out.cue.message,string(e.impact.target.name)+" suffers a crushing blow.");
+    label(out.cue.message,b.text.advanced_classes.battle.crushingBlow(e.impact.target.name));
     label(out.cue.sound,"DWRFDFND.wav"); out.cue.effect=14; out.cue.delay=100;
 }
 
@@ -81,6 +81,7 @@ void crush(const Book& b,const BattleStrike& e,BattleStrikeResult& r)
 // distinguish spells from a hero from a creature's innate enchantments.
 void reaction(const Book& b,const BattleDamage& event,BattleDamageResult& result)
 {
+    const auto& text=b.text.advanced_classes.battle;
     const auto& hit=event.hit; const auto& impact=hit.impact;
     const auto& a=impact.source.stack; const auto& d=impact.target.stack;
     if (a.side<0 || d.side<0 || hit.battle.controller<0 || impact.kind==5) return;
@@ -100,7 +101,7 @@ void reaction(const Book& b,const BattleDamage& event,BattleDamageResult& result
     int& n=result.damage;
     auto avoid=[&](){
         n=0; result.stop=1;
-        tell(fx.sounds,"AIRSHELD.wav"); tell(fx.notes,"Air Shield deflected the attack.");
+        tell(fx.sounds,"AIRSHELD.wav"); tell(fx.notes,text.airShield());
     };
     if (visible && plain) {
         if (order && other.battle[50] && actor[50] && earthGuard>=4 && impact.target.tier>impact.source.tier) {
@@ -121,7 +122,7 @@ void reaction(const Book& b,const BattleDamage& event,BattleDamageResult& result
             int blocked=std::min(n,capacity(earthGuard,foe.power,spellLeader(foe).worn[39]));
             n-=blocked;
             if (!n) result.stop=1;
-            tell(fx.notes,"Shield absorbed "+to_string(blocked)+" damage.");
+            tell(fx.notes,text.shield(blocked));
             tell(fx.sounds,"CRUSDFND.wav"); mark|=cell::physicalWard;
         }
         if (other.battle[42] && actor[42] && fireGuard>=4) {
@@ -141,8 +142,9 @@ void reaction(const Book& b,const BattleDamage& event,BattleDamageResult& result
                 kind==3?d.speed>3:impact.target.low>1;
             if (loss) {
                 r.steal=kind; r.stolen=loss;
-                constexpr const char* names[]={"","attack","defense","speed","damage"};
-                tell(fx.notes,"Fortune steals "+to_string(loss)+" "+names[kind]+".");
+                const auto& stolen=kind==1?text.stealAttack:kind==2?text.stealDefense:
+                    kind==3?text.stealSpeed:text.stealDamage;
+                tell(fx.notes,stolen(loss));
                 tell(fx.sounds,"MAGCHDRN.wav");
             }
         }
@@ -158,7 +160,7 @@ void reaction(const Book& b,const BattleDamage& event,BattleDamageResult& result
         int rate=own.power+(n>=e.pool && earth==5?15:0);
         r.healing=std::min({std::max(0,impact.source.maximum-impact.source.hp),e.pool,percent(n,rate)});
         if (r.healing) {
-            tell(fx.notes,"Animate Dead drained "+to_string(r.healing)+" HP.");
+            tell(fx.notes,text.animateDrain(r.healing));
             tell(fx.sounds,"ANIMDEAD.wav"); r.healingShown=74;
         }
     }
@@ -198,12 +200,12 @@ void reaction(const Book& b,const BattleDamage& event,BattleDamageResult& result
 void damage(const Book& b,const BattleDamage& e,BattleDamageResult& r)
 {
     switch (e.hit.step) {
-    case 4: ward(e,r); break;
+    case 4: ward(b,e,r); break;
     case 5: r.damage=spellHit(b,e.hit,r.damage,&r); break;
     case 10: reflection(b,e.hit,r); break;
     case 11:
         r.damage=amount(int64_t(r.damage)+e.hit.school.accumulated);
-        label(r.cue.message,"Burning deals "+to_string(r.damage)+" damage.");
+        label(r.cue.message,b.text.advanced_classes.magic.burningDamage(r.damage));
         break;
     case 13: reaction(b,e,r); break;
     case 14: machineDamage(b,e,r); break;

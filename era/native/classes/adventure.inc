@@ -37,7 +37,7 @@ void visited(const Book& b,const AdventureEnd& e,AdventureEndResult& r)
     r.change.primary[stat]=1;
     r.picture.kind=31+stat;
     r.picture.id=1;
-    label(r.text,string(e.name)+" learns an additional lesson.");
+    label(r.text,b.text.advanced_classes.adventure.extraLesson(e.name));
 }
 
 bool vestments(const Adventurer& h) { return sets[Diplomats].count(h.worn)==3; }
@@ -63,10 +63,10 @@ void quote(const Book& b,const AdventureQuote& e,AdventureQuoteResult& r)
     }
     r.increase=std::min(r.increase,g.limit-g.quantity);
     if (g.kind==GoodsChest && r.increase)
-        label(r.prompt,"The chest contains "+to_string(r.increase*g.unit)+" extra gold.");
+        label(r.prompt,b.text.advanced_classes.adventure.extraGold(r.increase*g.unit));
 }
 
-void nobility(const Book&,const Nobility& e,NobilityResult& r)
+void nobility(const Book& b,const Nobility& e,NobilityResult& r)
 {
     static constexpr int growth[][7]={
         {6,4,3,2,1,0,0},{9,5,4,3,2,1,0},{14,6,5,4,3,2,1},{20,10,6,5,4,3,1},{25,15,10,8,6,4,2},
@@ -78,9 +78,9 @@ void nobility(const Book&,const Nobility& e,NobilityResult& r)
         if (h.career.path!=Explorer || h.career.level<4) return;
         row=5+(h.career.level==5);
         r.gold=row==6?15000:8000;
-        label(r.text,string(e.name)+" takes "+to_string(r.gold)+" gold and draws recruits to town.");
+        label(r.text,b.text.advanced_classes.adventure.drawRecruits(str::hero{e.name},num::gold{r.gold}));
     } else if (row<0) return;
-    else if (!e.occasion) label(r.text,string(e.name)+" can attract more recruits here this week. Accept?");
+    else if (!e.occasion) label(r.text,b.text.advanced_classes.adventure.inviteRecruits(e.name));
     for (int i=0;i<7;++i) {
         if (e.units[i]<0) continue;
         int n=growth[row][i];
@@ -119,34 +119,38 @@ Terms appeal(const Adventurer& h)
 
 void timeMarket(const Book& b,const TimeMarket& e,TimeMarketResult& r)
 {
+    const auto& text=b.text.advanced_classes.adventure;
+    constexpr int fee=1000;
     label(r.accept,"Continue");
     label(r.cancel,"Stop");
     if (e.phase==0) {
-        label(r.text,"The Market of Time can make you forget a skill. Each attempt costs 1000 gold and has a one in three chance to remove one rank.");
+        label(r.text,text.marketWelcome(fee));
     } else if (e.phase==1) {
-        label(r.text,"Choose a skill to forget. Inspection is free.");
+        label(r.text,text.marketChoose());
     } else if (e.phase==3) {
-        label(r.text,string(lessonName(b,e.skill))+" has been forgotten.");
+        label(r.text,text.marketForgotten(lessonName(b,e.skill)));
         label(r.accept,"Done");
     } else {
-        const string skillName=string(rankName[e.rank])+" "+lessonName(b,e.skill);
-        if (e.gold<1000) {
-            label(r.text,skillName+"\nYou need 1000 gold for another attempt.");
+        const str::rank rank{rankName[e.rank]};
+        const str::skill skill{lessonName(b,e.skill)};
+        const num::gold gold{fee};
+        if (e.gold<fee) {
+            label(r.text,text.marketPoor(rank,skill,gold));
             return;
         }
         r.go=1;
-        string result=skillName;
         if (e.count>=2) {
-            r.cost=1000;
+            r.cost=fee;
             r.lower=b.roll(1,3)==1;
-            result+=r.lower?" lost a rank.":" is unchanged.";
         }
         if (r.lower && e.rank==1) {
-            label(r.text,result+"\nThis skill is forgotten.");
+            label(r.text,text.marketLastRank(rank,skill));
             label(r.accept,"Done");
         } else {
-            label(r.text,result+"\nSpend 1000 gold for a one in three chance to forget one rank?");
-            label(r.accept,"Pay 1000");
+            if (e.count<2) label(r.text,text.marketOffer(rank,skill,gold));
+            else if (r.lower) label(r.text,text.marketLowered(rank,skill,gold));
+            else label(r.text,text.marketUnchanged(rank,skill,gold));
+            label(r.accept,text.marketPay(fee));
         }
     }
 }
@@ -190,7 +194,7 @@ void morning(const Book& b,const CareerDay& e,CareerDayResult& r)
         r.experience=1000;
         r.picture=17;
         r.item=1000;
-        label(r.text,string(e.name)+" recalls lessons from the past week.");
+        label(r.text,b.text.advanced_classes.adventure.recall(e.name));
         break;
     case 5: {
         static constexpr int kind[]={4,5,1,2,3,0,6,6,6};
@@ -213,7 +217,8 @@ void morning(const Book& b,const CareerDay& e,CareerDayResult& r)
         static constexpr int base[]={10,7,5,3,2,1}, extra[]={13,10,8,6,4,2};
         int tier=e.troops[i].level;
         r.extra[i]=base[tier]+b.roll(0,extra[tier]);
-        label(r.text,string(e.name)+" attracts "+to_string(r.extra[i])+" "+e.names[i]+".");
+        label(r.text,b.text.advanced_classes.adventure.followers(str::hero{e.name},
+            num::count{r.extra[i]},str::troops{e.names[i]}));
         break;
     }
     }
@@ -222,27 +227,28 @@ void morning(const Book& b,const CareerDay& e,CareerDayResult& r)
 void prize(const Book& b,const BattlePrize& e,BattlePrizeResult& r)
 {
     const auto& h=e.leader;
+    const auto& text=b.text.advanced_classes.adventure;
     switch (e.phase) {
     case 0: {
         if (!h.worn[item::cornucopia]) return;
         int n=h.level/10+1;
         r.resource=r.picture=b.roll(0,6);
         r.amount=r.item=r.resource<6 ? n+b.roll(0,3) : n*500+1000+b.roll(0,1500);
-        label(r.text,string(e.name)+" receives a gift from the Cornucopia.");
+        label(r.text,text.cornucopia(e.name));
         break;
     }
     case 1:
         if (sets[Tomes].count(h.worn)!=4) return;
         r.item=r.experience=1000+5*(std::min(e.experience,15000000)/500);
         r.picture=17;
-        label(r.text,"The elemental tomes reveal new lessons.");
+        label(r.text,text.elementalTomes());
         break;
     case 2:
         if (sets[Battle].count(h.worn)!=5 || !chance(b,30)) return;
         r.stat=b.roll(0,3);
         r.picture=31+r.stat;
         r.item=1;
-        label(r.text,"The battle set improves a primary skill.");
+        label(r.text,text.battleSet());
         break;
     case 3:
         if (h.level<20 || !h.human) return;
@@ -254,7 +260,7 @@ void prize(const Book& b,const BattlePrize& e,BattlePrizeResult& r)
                 if (!chance(b,2+(own && h.career.level==5)+h.worn[47])) break;
                 r.relic=r.item=id;
                 r.picture=8;
-                label(r.text,string("A piece of the ")+pathName[1<<i]+" set!");
+                label(r.text,text.regalia(pathName[1<<i]));
                 return;
             }
         }
@@ -263,12 +269,12 @@ void prize(const Book& b,const BattlePrize& e,BattlePrizeResult& r)
         if (!h.worn[item::statesmansMedal]) return;
         r.resource=6;
         r.amount=(1000+200*h.level)*(1+vestments(h));
-        label(r.text,"The Statesman's Medal earns "+to_string(r.amount)+" extra gold.");
+        label(r.text,text.medal(r.amount));
         break;
     case 5:
         if (!h.worn[item::bootsOfPolarity] || !chance(b,25)) return;
         r.movement=250;
-        label(r.text,"The Boots of Polarity restore 250 movement.");
+        label(r.text,text.boots(r.movement));
         break;
     }
 }
@@ -277,15 +283,17 @@ void prize(const Book& b,const BattlePrize& e,BattlePrizeResult& r)
 // before the discovery roll, and the encounter request carries no fake army.
 void scout(const Book& b,const ScoutStep& e,ScoutStepResult& r)
 {
-    const string name=e.name;
+    const auto& text=b.text.advanced_classes.adventure;
     if (e.part==3) {
         r.prize=b.roll(0,4);
-        if (r.prize) label(r.victory,name+" gains a lesson from the patrol.");
+        if (r.prize) label(r.victory,text.patrolLesson(e.name));
         return;
     }
     if (e.part) {
-        label(r.text,name+" discovers "+to_string(e.count)+" "+(e.count==1?e.singular:e.plural)+
-            (e.part==1?". They offer to join.":". Fight them?"));
+        const str::hero hero{e.name};
+        const num::count count{e.count};
+        const str::troops troops{e.count==1?e.singular:e.plural};
+        label(r.text,e.part==1 ? text.scoutAllies(hero,count,troops) : text.scoutPatrol(hero,count,troops));
         return;
     }
     const bool set=sets[Traveler].count(e.worn)>=2;
@@ -300,24 +308,23 @@ void scout(const Book& b,const ScoutStep& e,ScoutStepResult& r)
     if (n==18 && e.lenses<b.roll(1,4)) return;
     if ((n==15 || n==16) && chance(b,50)) n=5;
     const int own=e.specialty;
-    string text;
     switch (n) {
     case 1:
         r.item=r.mana=b.roll(10,20)+own*5;
         r.picture=35;
-        text="a hidden spring";
+        label(r.text,text.scoutSpring(e.name));
         break;
     case 2:
         r.item=r.gold=b.roll(1,e.level+1)*200+500+b.roll(0,1000)+1000*own;
         r.picture=6;
-        text="gold";
+        label(r.text,text.scoutGold(e.name));
         break;
     case 3: case 4:
         r.resource=r.picture=b.roll(0,5);
         r.quantity=(n==3?b.roll(1,4):b.roll(3,8))+2*own;
         if (r.resource==0 || r.resource==2) r.quantity=r.quantity*3/2;
         r.item=r.quantity;
-        text="a supply cache";
+        label(r.text,text.scoutSupplies(e.name));
         break;
     case 5: case 17: {
         int troop=-1;
@@ -342,7 +349,7 @@ void scout(const Book& b,const ScoutStep& e,ScoutStepResult& r)
         r.luck=n==7;
         r.picture=n==6?14:11;
         r.item=1;
-        text="a good omen";
+        label(r.text,text.scoutOmen(e.name));
         break;
     case 8:
         r.experience=150*e.level+b.roll(0,500)+(own?b.roll(0,1000):0);
@@ -350,20 +357,20 @@ void scout(const Book& b,const ScoutStep& e,ScoutStepResult& r)
             if (e.level>level) r.experience*=2;
         r.item=r.experience;
         r.picture=17;
-        text="a hidden archive";
+        label(r.text,text.scoutArchive(e.name));
         break;
     case 9:
         r.movement=400;
         r.picture=22;
         r.item=21;
-        text="a shortcut";
+        label(r.text,text.scoutShortcut(e.name));
         break;
     case 10:
         if (!e.human) return;
         r.radius=10+3*std::min(3,rank)+3*own;
         r.picture=24;
         r.item=21;
-        text="a lookout";
+        label(r.text,text.scoutLookout(e.name));
         break;
     case 11: case 12: case 13: {
         if (!e.human || e.water) return;
@@ -380,30 +387,33 @@ void scout(const Book& b,const ScoutStep& e,ScoutStepResult& r)
         if (!e.mithril) return;
         r.resource=r.picture=7;
         r.item=r.quantity=1+own;
-        text="mithril";
+        label(r.text,text.scoutMithril(e.name));
         break;
     case 15:
         r.event=3;
         r.quality=b.roll(0,2)==2?2:1;
         r.picture=8;
-        text="a treasure";
+        label(r.text,text.scoutTreasure(e.name));
         break;
     case 16:
         if (!e.worn[0]) return;
         r.event=4;
         r.maximum=4;
         r.picture=9;
-        text="a spell";
+        label(r.text,text.scoutSpell(e.name));
         break;
-    case 18: {
-        static constexpr const char* insights[]={"","spell strength","spell damage","spell critical chance",
-            "spell critical damage","physical critical chance","physical critical damage"};
+    case 18:
         r.event=5;
         r.reward=b.roll(1,6);
         r.quantity=oneOf(r.reward,{3,5})?1:2;
-        text=string("a lasting improvement to ")+insights[r.reward];
+        switch (r.reward) {
+        case 1: label(r.text,text.improveSpellStrength(e.name)); break;
+        case 2: label(r.text,text.improveSpellDamage(e.name)); break;
+        case 3: label(r.text,text.improveSpellCriticalChance(e.name)); break;
+        case 4: label(r.text,text.improveSpellCriticalDamage(e.name)); break;
+        case 5: label(r.text,text.improvePhysicalCriticalChance(e.name)); break;
+        case 6: label(r.text,text.improvePhysicalCriticalDamage(e.name)); break;
+        }
         break;
     }
-    }
-    label(r.text,name+" discovers "+text+".");
 }

@@ -71,16 +71,16 @@ void summon(const Book& b,const CastContext& cast,const Adventurer& h,const Cast
     creature=unit; quantity=1+(total-1)/hp;
 }
 
-void officerSummon(const BattleCast& e,BattleCastResult& r)
+void officerSummon(const Book& b,const BattleCast& e,BattleCastResult& r)
 {
     int id=e.cast.spell, side=e.battle.controller;
     if (id<66 || id>69 || side<0) return;
-    if (e.armies>=20) {label(r.notice,"There is no room in this army."); return;}
+    if (e.armies>=20) {label(r.notice,b.text.advanced_classes.magic.armyFull()); return;}
     for (int row=0;row<11;++row) for (int i:{0,1}) {
         int hex=row*17+1+side*13+i;
         if (e.vacant[hex]) r.hexes[r.locations++]=hex;
     }
-    if (!r.locations) { label(r.notice,"There is no space behind the army."); return; }
+    if (!r.locations) { label(r.notice,b.text.advanced_classes.magic.noSummonSpace()); return; }
     int mask=school(id);
     int n=(e.order.officer.magic+1)*((e.cast.terrain&mask)?3:2);
     constexpr int elemental[]={114,113,115,112};
@@ -155,8 +155,10 @@ void castOffer(const Book& b,const BattleCast& e,BattleCastResult& r)
     } else gain=scaling(h,id,boosted)-scaling(h,id,base);
     if (gain>0) {
         r.charge=cost;
-        string unit=direct?" damage":id>=66?" summoned health":stat?" points":"%";
-        label(r.prompt,"Spend "+to_string(cost)+" extra mana for +"+to_string(gain)+unit+"?");
+        const auto& text=b.text.advanced_classes.magic;
+        const auto& offer=direct?text.boostDamage:id>=66?text.boostSummons:
+            stat?text.boostPoints:text.boostPercent;
+        label(r.prompt,offer(num::mana{cost},num::gain{gain}));
     }
 }
 
@@ -208,7 +210,7 @@ void beginCast(const Book& b,const BattleCast& e,BattleCastResult& out)
     if (id==65 && o.humanBattle && e.subject.life==1 && e.health>=2000) {
         int cost=std::min(e.health/2000,std::max(0,r.mana-18));
         r.mana-=cost;
-        if (cost) label(out.notice,string(e.name)+" spent "+to_string(cost)+" extra mana on Clone.");
+        if (cost) label(out.notice,b.text.advanced_classes.magic.cloneCost(str::hero{e.name},num::mana{cost}));
     }
     if (!enabled(b,SpellTrainer) || !h.human || !target(id,0)) return;
     int key=trainingTrack(id);
@@ -243,39 +245,40 @@ void resolveCast(const Book& b,const BattleCast& e,BattleCastResult& out)
         label(m.sound,sound); label(m.text,text);
     };
     bool spent=o.spent!=0;
-    auto recast=[&](const string& reason) {
+    const auto& words=b.text.advanced_classes.magic;
+    auto recast=[&](const string& message) {
         spent=false; r.recast=1; ++f.casts;
-        log("FORTUNE.wav",reason+" grants another cast.");
+        log("FORTUNE.wav",message);
     };
-    if (spent && f.master && !o.elemental) {f.master=0; recast("Master magic");}
-    if (spent && f.grand) {f.grand=0; recast("Grandmaster magic");}
-    if (spent && f.tomes && !f.week && !o.elemental && !f.master) {f.tomes=0; recast("Elemental Tomes");}
+    if (spent && f.master && !o.elemental) {f.master=0; recast(words.masterCast());}
+    if (spent && f.grand) {f.grand=0; recast(words.grandmasterCast());}
+    if (spent && f.tomes && !f.week && !o.elemental && !f.master) {f.tomes=0; recast(words.tomeCast());}
     if (id==15 && h.human && !e.battle.quick && o.arrow && state.arrows<2 && o.arrows<=4*h.level) {
         ++state.arrows; r.arrow=1;
-        log("CLIMAX.wav","Magic Arrow gains 2% damage.");
+        log("CLIMAX.wav",words.arrowImproved());
     }
     if (id==64 && h.human && !e.battle.quick && h.career.skills[14]>=4 && spent && !f.grand &&
-        chance(b,h.primary[2]+30)) recast("Remove Obstacle");
+        chance(b,h.primary[2]+30)) recast(words.obstacleCast());
     if (spent && !e.battle.quick && !f.grand && !f.week && !o.elemental && !f.tomes && !f.master) {
-        if (f.special) {f.special=0; recast("Specialization");}
+        if (f.special) {f.special=0; recast(words.specialistCast());}
         else if (f.expert>0) {
             --f.expert;
-            recast("Spell specialty");
+            recast(words.spellSpecialtyCast());
             if (h.spellSpecialty>=13 && h.spellSpecialty<=39 && id!=h.spellSpecialty)
                 for (int i=10;i<70;++i) if (i!=h.spellSpecialty) r.closed[i]=1;
         } else if (h.specialty==25 && state.sorcery<=thresholds(h.level,{20,40,50,80,100}) &&
             chance(b,h.level+9)) {
-            ++state.sorcery; recast("Sorcery");
+            ++state.sorcery; recast(words.sorceryCast());
             for (int i=10;i<70;++i) if (i>=27 || oneOf(i,{10,12,14})) r.closed[i]=1;
         } else if (h.specialty>=14 && h.specialty<=17 &&
             state.elemental<=thresholds(h.level,{25,40,60,80,100}) && chance(b,h.level+9)) {
-            ++state.elemental; recast("School specialization");
+            ++state.elemental; recast(words.schoolCast());
             if (schoolSkill(school(id))!=h.specialty)
                 for (int i=10;i<70;++i) if (schoolSkill(school(i))!=h.specialty) r.closed[i]=1;
         }
     }
-    if (spent && o.elemental && o.week>=37 && o.week<=40) recast("Week of Magic");
-    if (spent && f.week>0 && !f.grand) {--f.week; recast("Week of Magic");}
+    if (spent && o.elemental && o.week>=37 && o.week<=40) recast(words.weekCast());
+    if (spent && f.week>0 && !f.grand) {--f.week; recast(words.weekCast());}
     if (enabled(b,ShortSpells) && id>=27 && id<=62 && !oneOf(id,{35,37,38,39,40,47,56,57,59}))
         r.turns=duration(b,h);
     if (!enabled(b,SpellTrainer) || !h.human) return;
@@ -284,7 +287,7 @@ void resolveCast(const Book& b,const BattleCast& e,BattleCastResult& out)
     int goal=target(key,p.upgrade[key]);
     if (o.lesson && state.lessons<lessons.quota && goal && p.progress[key]>=goal) {
         ++p.upgrade[key]; ++state.lessons;
-        log("CLIMAX.wav",b.name(thingSpell,id)+" reached lesson "+to_string(p.upgrade[key])+".");
+        log("CLIMAX.wav",words.lessonReached(str::spell{b.name(thingSpell,id)},num::lesson{p.upgrade[key]}));
     }
     int hit=o.hitSpell;
     if (hit<15 || hit>26 || state.lessons>=lessons.quota || !e.subject.life || !chance(b,lessons.probability)) return;
@@ -297,7 +300,7 @@ void resolveCast(const Book& b,const BattleCast& e,BattleCastResult& out)
     if (b.roll(0,10)<=over) return;
     p.progress[hit]+=h.worn[139]?2:1;
     p.upgrade[hit]=p.progress[hit]; ++state.lessons;
-    log("CLIMAX.wav",string(e.name)+" now deals "+to_string(p.upgrade[hit])+"% extra damage.");
+    log("CLIMAX.wav",words.damageImproved(str::spell{e.name},num::bonus{p.upgrade[hit]}));
 }
 
 void watchSpell(const Book& b,const BattleCast& e,BattleCastResult& r)
@@ -310,7 +313,8 @@ void watchSpell(const Book& b,const BattleCast& e,BattleCastResult& r)
     r.learn=1;
     if (h.human) {
         r.lessonPower=pieces==3 && rank?2:1;
-        label(r.notice,string(e.name)+" learned "+b.name(thingSpell,e.cast.spell)+" with Eagle Eye.");
+        label(r.notice,b.text.advanced_classes.magic.eagleEye(str::hero{e.name},
+            str::spell{b.name(thingSpell,e.cast.spell)}));
     }
 }
 
@@ -319,7 +323,7 @@ void battleCast(const Book& b,const BattleCast& e,BattleCastResult& r)
     switch (e.step) {
     case 1: summon(b,e.cast,e.leader,e.order,r.creature,r.quantity,false); break;
     case 2: watchSpell(b,e,r); break;
-    case 3: officerSummon(e,r); break;
+    case 3: officerSummon(b,e,r); break;
     case 4:
         switch (e.cast.spell) {
         case 12: r.bonus.health=e.health/2+e.health%2; r.bonus.damage=std::max(0,e.tier+2); break;

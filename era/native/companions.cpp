@@ -112,17 +112,16 @@ void recruit(const Book& b,const TownCommand& e,TownCommandResult& r)
     const int cost=hire ? 1000 : b.measure(commanderProfile(b),Metric::Cost,0,0,n.level+1);
     p.pictures[0].kind=resource::gold;
     p.pictures[0].number=cost;
+    const auto& text=b.text.commanders;
     if (e.wallet.resources[resource::gold]<cost) {
-        label(p.text,hire ? "You need 1,000 gold to hire a Commander." :
-                            "You need "+to_string(cost)+" gold to revive your Commander.");
+        label(p.text,hire ? text.needHireGold(cost) : text.needRevivalGold(cost));
         return;
     }
     p.kind=PromptQuestion;
     r.payment.change[resource::gold]=-cost;
     if (!hire) {
         offer.operation=TownRecruitRevive;
-        label(p.text,cost ? "Revive your Commander for "+to_string(cost)+" gold?" :
-                            "Revive your Commander for free?");
+        label(p.text,cost ? text.revive(cost) : text.freeRevival());
         auto& icon=p.pictures[cost ? 1 : 0];
         icon.kind=monsterPicture;
         icon.number=creature::paladinA+n.faction;
@@ -131,7 +130,7 @@ void recruit(const Book& b,const TownCommand& e,TownCommandResult& r)
     }
     // The host checks that the price and question survive the class menu.
     // Only the accepted class determines innate powers and starting XP.
-    label(p.text,"Hire a Commander for 1,000 gold?");
+    label(p.text,text.hire(cost));
     offer.operation=TownRecruitHire;
     offer.faction=unsigned(n.choice)<9 ? n.choice :
         n.enhanced && !n.select ? e.city.faction : n.faction;
@@ -242,16 +241,28 @@ int summonPower(int rank,int power)
 
 void bow(CommanderStatsResult& r,CommanderGearText& text,int wins,bool archer)
 {
+    text={};
     r.ranged=archer || wins>=5;
     r.overWalls=archer || wins>=25;
     r.longShot=wins>=(archer ? 25 : 50);
     if (archer) {
-        text.row=r.longShot ? 245 : 244;
+        text.bow=r.longShot ? BowStageArcherTrained : BowStageArcher;
         if (!r.longShot) text.first=25-wins;
-    } else if (r.longShot) text.row=249;
-    else if (r.overWalls) text={248,50-wins,0,0};
-    else if (r.ranged) text={247,25-wins,50-wins,0};
-    else text={246,5-wins,25-wins,50-wins};
+    } else if (r.longShot) {
+        text.bow=BowStageTrained;
+    } else if (r.overWalls) {
+        text.bow=BowStageWalls;
+        text.first=50-wins;
+    } else if (r.ranged) {
+        text.bow=BowStageRanged;
+        text.first=25-wins;
+        text.second=50-wins;
+    } else {
+        text.bow=BowStageTrainee;
+        text.first=5-wins;
+        text.second=25-wins;
+        text.third=50-wins;
+    }
 }
 
 void numbers(const Book& b,const CommanderStats& e,CommanderStatsResult& r)
@@ -284,7 +295,6 @@ void numbers(const Book& b,const CommanderStats& e,CommanderStatsResult& r)
         const int gear=c.equipment[i], won=c.battles[i];
         if (gear<item::axeOfSmashing || gear>item::slavasRingOfPower) continue;
         auto& text=r.gear[i];
-        text.row=226+gear-item::axeOfSmashing;
         if (gear==item::bowOfSeeking) bow(r,text,won,has(c,Shooting));
         static constexpr int growth[][3]={
             {Attack,5,6},{Health,12,1},{Damage,12,1},{-1,0,0},{Magic,1,10},
@@ -343,20 +353,19 @@ void numbers(const Book& b,const CommanderStats& e,CommanderStatsResult& r)
             if (!learned.empty()) learned+=", ";
             learned+=talent(i,e.enhanced);
         }
-    std::snprintf(r.description,sizeof r.description,
-        "{%s   Level %d}\nExperience %d\nAttack %d   Defense %d   Health %d\n"
-        "Damage %d-%d   Speed %d\nPower %d   Resistance %d%%\n%s",
-        r.title,c.level+1,c.experience,r.attack,r.defense,r.hp,r.low,r.high,r.speed,
-        r.displayPower,r.resistance,learned.c_str());
+    label(r.description,b.text.commanders.sheet(str::role{r.title},num::level{c.level+1},
+        num::experience{c.experience},num::attack{r.attack},num::defense{r.defense},num::health{r.hp},
+        num::low{r.low},num::high{r.high},num::speed{r.speed},num::power{r.displayPower},
+        num::resistance{r.resistance},str::talents{learned}));
 }
 
-void button(const Book&,const ScreenControls& e,ScreenControlsResult& r)
+void button(const Book& b,const ScreenControls& e,ScreenControlsResult& r)
 {
     if (e.screen!=2 || e.room<=r.count) return; // Hero screen
     auto& p=r.items[r.count++];
     label(p.name,"Commander");
     label(p.sprite,"bttnNPC.def");
-    label(p.hint,"Open the Commander sheet or give the held artifact to the Commander.");
+    label(p.hint,b.text.commanders.sheetHint());
     p.x=316;
     p.y=17;
     p.width=90;
@@ -578,7 +587,7 @@ void stone(const Book& game,const AdventureUse& e,AdventureUseResult& r)
     if (site.object!=Chest || unsigned(kind)>3 || c.status==PupilDisabled) return;
     r.mode=AdventureRefuse;
     if (c.status!=PupilAlive) {
-        label(r.text,"A living Commander is needed to use this Power Stone.");
+        label(r.text,game.text.commanders.stoneNeedsCommander());
         return;
     }
     auto& change=r.options[0].change;
@@ -586,14 +595,14 @@ void stone(const Book& game,const AdventureUse& e,AdventureUseResult& r)
         constexpr int gains[]={1,2,2,1};
         constexpr Stat skill[]={Magic,Attack,Defense,Speed};
         if (c.stones[kind]>=100000) {
-            label(r.text,"This Commander can no longer benefit from this Power Stone.");
+            label(r.text,game.text.commanders.stoneExhausted());
             return;
         }
         change.training=LessonGrantBoost;
         change.trait=kind;
         change.points=std::min(gains[kind],100000-c.stones[kind]);
         change.mark=VisitMarkStone;
-        label(r.text,"Your Commander gains "+to_string(change.points)+" "+stats[skill[kind]]+".");
+        label(r.text,game.text.commanders.stoneGain(num::points{change.points},str::stat{stats[skill[kind]]}));
     } else {
         // Draw only from legal choices. A full roster may still improve
         // the known member of a pair even when the lower stat is unknown.
@@ -727,33 +736,34 @@ constexpr const char* banners[]={
 };
 void henchTexts(const Book& b,const HenchTexts& e,HenchTextsResult& r)
 {
-    std::string help="Choose one creature from your army to fight beside you. A Henchman starts with "
-        "+1 to minimum damage, +2 to maximum damage and +"+to_string(henchHealth(b,0))+
-        " Health. Fighting, hero levels and days "
-        "add experience. Stronger creatures usually need more experience per level. "
-        "Visit your town to revive a fallen Henchman.";
-    if (e.settings.revive) help+=" Right-click the hero crest to revive anywhere.";
-    if (e.settings.banners) help+=" Right-click the crest to change a Warlord's Banner.";
+    const auto& text=b.text.henchmen;
+    const auto& banner=b.text.enhanced_henchmen;
+    std::string help=text.help(henchHealth(b,0));
+    if (e.settings.revive) help+=" "+b.text.henchman_settings.reviveHint();
+    if (e.settings.banners) help+=" "+banner.bannerHint();
     if (b.has("henchman_settings")) help+=" "+b.text.henchman_settings.growthHint();
     label(r.help,help);
-    label(r.cannot,"No eligible creature can leave your army.");
-    label(r.ask,"Choose one of your troops as your Henchman before battle?\n\n"
-        "Select No to stop reminders. You can always recruit later by clicking your hero's crest.");
-    label(r.choose,"Select a creature to serve as your Henchman");
-    label(r.dismiss,"Dismiss Henchman");
+    label(r.cannot,text.cannotRecruit());
+    label(r.ask,text.offerRecruit());
+    label(r.choose,text.choose());
+    label(r.dismiss,text.dismiss());
     label(r.decline,"Cancel");
-    label(r.poor,"You need more gold to revive this Henchman.");
-    label(r.title,"Henchman's Banner");
-    label(r.give,"Give a Warlord's Banner to your Henchman?");
-    label(r.none,"There is no Warlord's Banner in your backpack.");
-    constexpr const char* effects[]={
-        "+2 Health and double the rank bonus","+2 Attack and double the rank bonus",
-        "+2 Defense and double the rank bonus","+1 Damage and double the rank bonus",
-        "+1 Speed and double the rank bonus","+50% stack experience",
-        "Ignore 25% of enemy Defense","25% chance to block half the damage",
-        "Two extra retaliations","Return banner to the hero","Cancel"
-    };
-    for (int i=0;i<11;++i) label(r.effects[i],effects[i]);
+    label(r.poor,text.needRevivalGold());
+    if (!e.settings.banners) return;
+    label(r.title,banner.bannerTitle());
+    label(r.give,banner.giveBanner());
+    label(r.none,banner.noBanner());
+    label(r.effects[0],banner.health());
+    label(r.effects[1],banner.attack());
+    label(r.effects[2],banner.defense());
+    label(r.effects[3],banner.damage());
+    label(r.effects[4],banner.speed());
+    label(r.effects[5],banner.experience());
+    label(r.effects[6],banner.piercing());
+    label(r.effects[7],banner.blocking());
+    label(r.effects[8],banner.retaliation());
+    label(r.effects[9],banner.returnBanner());
+    label(r.effects[10],r.decline);
 }
 
 bool eligible(int id)
@@ -857,24 +867,24 @@ void henchStats(const Book& b,const HenchStats& e,HenchStatsResult& r)
     if (s.extra && e.spells>0) r.bonusCasts=std::max(0,e.knowledge-1)/s.extra;
     r.bonusDamage=std::max(0,e.power-1)*s.magic;
     r.guards=s.guards && n.unit==creature::santaGremlin ? std::min(1000000,r.level) : 1;
-    std::string info;
+    const auto& text=b.text.henchmen;
+    std::string info=text.sheet(num::level{r.level},num::experience{xp},num::battle{n.experience},
+        num::bonus{xp-n.experience},num::rate{rate},num::remaining{rate-xp%rate},
+        num::attack{e.attack+r.attack},num::defense{e.defense+r.defense},num::health{e.health+r.health},
+        num::low{e.low+r.low},num::high{e.high+r.high},num::speed{e.speed+r.speed});
     if (s.ranks) {
         const auto curve=rankCurve(n.unit,e.tier);
         r.stackXP=bounded(int64_t(n.stackXP)*(e.human ? 1 : e.difficulty+1),curve.maximum+curve.reserve);
-        info+="\nRank "+to_string(e.rank);
-        if (s.banners)
-            info+=std::string("   Banner ")+(n.banner<0 ? "None" : banners[n.banner]);
+        const auto& enhanced=b.text.enhanced_henchmen;
+        if (!s.banners) info+="\n"+enhanced.rank(e.rank);
+        else if (n.banner<0) info+="\n"+enhanced.rankWithoutBanner(e.rank);
+        else info+="\n"+enhanced.rankWithBanner(num::rank{e.rank},str::banner{banners[n.banner]});
     }
-    if (n.status==Fallen) info+="\n{Fallen}";
-    if (e.offer) info+="\n\nChoose a new Henchman?";
-    label(r.hint,"Henchman level "+to_string(r.level));
-    label(r.revive,"Revive your level "+to_string(r.level)+" Henchman for "+to_string(r.price)+" gold?");
-    std::snprintf(r.info,sizeof r.info,
-        "{Henchman level %d}\nExperience %d   Battle %d   Bonus %d\n%d per level   %d to next level\n"
-        "Attack %d   Defense %d   Health %d\nDamage %d-%d   Speed %d%s",
-        r.level,xp,n.experience,xp-n.experience,rate,rate-xp%rate,
-        e.attack+r.attack,e.defense+r.defense,e.health+r.health,e.low+r.low,e.high+r.high,
-        e.speed+r.speed,info.c_str());
+    if (n.status==Fallen) info+="\n"+text.fallen();
+    if (e.offer) info+="\n\n"+text.replace();
+    label(r.hint,text.hint(r.level));
+    label(r.revive,text.revive(num::level{r.level},num::gold{r.price}));
+    label(r.info,info);
 }
 
 void reward(const Book& b,const HenchReward& e,HenchRewardResult& r)

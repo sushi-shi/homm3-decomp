@@ -11,8 +11,8 @@ void studyPages(const Book& b,const SpellBook& e,SpellBookResult& r)
 {
     if (!enabled(b,SpellTrainer)) return;
     const auto lessons=potential(b,e.leader);
-    label(r.pages[4],"Spell training - up to "+to_string(lessons.quota)+" improvements per battle, "+
-        to_string(lessons.probability)+"% chance");
+    const auto& text=b.text.advanced_classes.magic;
+    label(r.pages[4],text.trainingLimit(num::quota{lessons.quota},num::chance{lessons.probability}));
     static constexpr int masks[]={2,8,1,4};
     static constexpr const char* names[]={"Fire","Earth","Air","Water"};
     for (int page=0;page<4;++page) {
@@ -25,26 +25,27 @@ void studyPages(const Book& b,const SpellBook& e,SpellBookResult& r)
         }
         label(r.pages[page],lines);
     }
-    label(r.pages[5],"Elemental protection and summoning each share one rank across all schools.");
+    label(r.pages[5],text.sharedRanks());
 }
 
-string castHelp(const SpellBook& e)
+string castHelp(const Book& b,const SpellBook& e)
 {
     auto& h=e.leader;
     auto& f=e.force;
     auto& p=e.power;
     auto odds=critical(h,nullptr,e.officer,e.week,false);
+    const auto& words=b.text.advanced_classes.magic;
     string text=e.view==5 ? string(e.hint) : string(e.name);
     if (e.view==4) {
         int n=f.master+f.grand+f.tomes+f.week+f.expert+f.special;
-        text+=e.spent?"\nCast spent":"\nCast available";
-        text+=". Extra casts left "+to_string(n)+".";
-        if (grandmage(h) && p.mana>=percent(p.maximum,95)) text+="\nChanneling active.";
-        if (p.foresight.spell>0) text+="\nForesight grants "+string(e.prophecy)+" +"+to_string(p.foresight.power)+"%.";
+        text+="\n"+(e.spent?words.castSpent(n):words.castReady(n));
+        if (grandmage(h) && p.mana>=percent(p.maximum,95)) text+="\n"+words.channeling();
+        if (p.foresight.spell>0)
+            text+="\n"+words.foresight(str::spell{e.prophecy},num::bonus{p.foresight.power});
     }
-    text+="\nCritical chance "+to_string(odds.chance)+"%, damage "+to_string(odds.power)+"%.";
-    text+="\nPiercing "+to_string(piercing(h))+"%. ";
-    return text+(e.ward<0?"No hostile cast yet.":"Resistance "+to_string(e.ward)+"%.");
+    text+="\n"+words.criticalOdds(num::chance{odds.chance},num::damage{odds.power});
+    return text+"\n"+(e.ward<0?words.noHostileSpell(piercing(h)):
+        words.resistance(num::piercing{piercing(h)},num::resistance{e.ward}));
 }
 
 // Spell ranks index the four entries in the engine's table. The hero's
@@ -52,12 +53,13 @@ string castHelp(const SpellBook& e)
 void spellBook(const Book& b,const SpellBook& e,SpellBookResult& r)
 {
     if (e.view==6) {studyPages(b,e,r); return;}
-    if (e.view==4 || e.view==5) {label(r.pages[0],castHelp(e)); return;}
+    if (e.view==4 || e.view==5) {label(r.pages[0],castHelp(b,e)); return;}
     if (e.view==1 || e.view==2) return;
     const auto& h=e.leader;
     static constexpr int surcharge[]={0,5,15,30,50,70,90,110,130,150,170};
     r.cost=h.career.skills[25]+surcharge[std::clamp(e.casts,0,10)];
     if (e.view==3 || b.has("remagic")) return;
+    const auto& words=b.text.advanced_classes.magic;
     int sp=h.primary[2], ms=strength(b,h,e.officer,e.power.mana,e.power.maximum,e.week,e.area,e.boosted);
     for (int id=10;id<70;++id) {
         int grade=bestSchool(h,id,e.terrain), rank=std::min(3,grade);
@@ -68,17 +70,17 @@ void spellBook(const Book& b,const SpellBook& e,SpellBookResult& r)
             int plain=sp*spells[id].power+spells[id].effect[rank];
             r.rank[id]=rank;
             r.effect[id]=id==11?50*upgrade:id==13?35*upgrade:percent(plain,share(h,id,e.power,upgrade))-plain;
-            text+="\nBase damage "+to_string(plain+r.effect[id])+".";
+            text+="\n"+words.baseDamage(plain+r.effect[id]);
             if (grade>=4) {
-                if (id==15) text+=" Successful arrows can increase future damage.";
-                else if (oneOf(id,{16,20})) text+=" Reduces speed by "+to_string(grade-3)+".";
-                else if (oneOf(id,{18,23})) text+=" Reduces Defense by "+to_string(2*(grade-3))+".";
-                else if (oneOf(id,{21,22})) text+=" Sets the target on fire.";
-                else if (oneOf(id,{17,19,57})) text+=" Shock increases critical spell damage and chance.";
+                if (id==15) text+=" "+words.arrowPractice();
+                else if (oneOf(id,{16,20})) text+=" "+words.slowTarget(grade-3);
+                else if (oneOf(id,{18,23})) text+=" "+words.breakArmor(2*(grade-3));
+                else if (oneOf(id,{21,22})) text+=" "+words.igniteTarget();
+                else if (oneOf(id,{17,19,57})) text+=" "+words.shockTarget();
             }
         } else if (id>=66) {
             int total=spiritHealth(b,h,id,ms,upgrade);
-            text+="\nSummon "+to_string(total)+" HP of "+(grade==5?"upgraded ":"")+"elementals.";
+            text+="\n"+(grade==5?words.summonUpgraded(total):words.summon(total));
         } else if (id>=37 && id<=39) {
             int power=id==37?spells[id].power:e.revive[id-38];
             if ((id==38 && sets[Light].count(h.worn)>=5) || (id==39 && sets[Dark].count(h.worn)>=5))
@@ -89,14 +91,13 @@ void spellBook(const Book& b,const SpellBook& e,SpellBookResult& r)
                 if (grade==5) life+=100;
                 if (h.spellSpecialty==37) life*=h.level>=50?4:2;
             }
-            text+="\nRestore "+to_string(life+lessonEffect(id)*upgrade)+" HP.";
+            text+="\n"+words.restore(life+lessonEffect(id)*upgrade);
         } else if (reduction(id) || id==36 || (id>=41 && id<=56) || id==58) {
             int value=effect+statBonus(h,id,ms)+specialtyEffect(h,id)+lessonEffect(id)*upgrade;
-            text+="\nMagic Strength "+to_string(ms)+". ";
-            if (reduction(id)) text+="Reduction "+to_string(100-value)+"%.";
-            else text+="Effect "+to_string(value)+".";
-        } else if (id==60) text+="\nControl up to "+to_string(sp*spells[id].power+effect)+" HP.";
-        else if (id==29) text+="\nReturn fire damage on melee attacks. Magic Strength "+to_string(ms)+".";
+            if (reduction(id)) text+="\n"+words.reduction(num::strength{ms},num::reduction{100-value});
+            else text+="\n"+words.effect(num::strength{ms},num::effect{value});
+        } else if (id==60) text+="\n"+words.hypnotize(sp*spells[id].power+effect);
+        else if (id==29) text+="\n"+words.fireShield(ms);
         else continue;
         if (enabled(b,SpellTrainer)) {
             auto line=lessonInfo(e,id);

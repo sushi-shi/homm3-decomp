@@ -67,8 +67,9 @@ int spellHit(const Book& b,const DamageContext& e,int n,BattleDamageResult* live
     bool present=h.hero>=0, opposed=rival.hero>=0, cast=m.order==7 && id>=10;
     auto guard=home.leader.hero>=0?(d.side==side?&h:&rival):nullptr;
     bool quick=e.battle.quick!=0, reduced=false;
+    const auto& text=b.text.advanced_classes.magic;
     int notes=0;
-    auto note=[&](const string& text){if (live && notes<2) label(live->school.notes[notes++],text);};
+    auto note=[&](const string& line){if (live && notes<2) label(live->school.notes[notes++],line);};
     auto show=[&](int effect,const char* sound=""){
         live->cue.effect=effect; live->cue.delay=100;
         if (*sound) label(live->cue.sound,sound);
@@ -92,7 +93,7 @@ int spellHit(const Book& b,const DamageContext& e,int n,BattleDamageResult* live
             int gain=std::min(1000000-m.gold,percent(std::min(life,shot.damage),o.traits[6]));
             if (gain) {
                 live->school.gold=gain;
-                note("The Brute collected "+to_string(gain)+" gold.");
+                note(b.text.advanced_classes.battle.bruteGold(gain));
             }
         }
         auto attack=commanderDamage(b,h,o,own.mana,share(h,id,m.power,trainer?m.upgrade:0),id,d.unit,guard,live!=nullptr);
@@ -125,11 +126,11 @@ int spellHit(const Book& b,const DamageContext& e,int n,BattleDamageResult* live
         if (a.speed>3) {
             int loss=m.tier<=3?b.roll(1,2):m.tier==4?b.roll(1,3):b.roll(2,5);
             live->school.stride=-std::min(a.speed-3,loss);
-            note("A mine slows the moving stack.");
+            note(text.mineSlows());
         }
         if (m.mines>0 && !b.roll(0,7)) {
             n=amount(int64_t(n)+percent(amount(int64_t(a.count)*a.health),foe.power/2+10)+1500);
-            live->school.mine=1; show(9,"ExplosionMine.wav"); note("A second mine explodes.");
+            live->school.mine=1; show(9,"ExplosionMine.wav"); note(text.secondMine());
         }
     }
     if (live && id==13 && traps && n>0 && a.side==d.side && a.slot==d.slot) {
@@ -147,15 +148,15 @@ int spellHit(const Book& b,const DamageContext& e,int n,BattleDamageResult* live
             if (id==21 || id==22) r.burn=n/(s[14]==5?2:3);
             if (oneOf(id,{16,20}) && s[16]>=4) {
                 r.speed=-std::clamp(d.speed-3,0,s[16]==5?2:1);
-                note("Ice slows the target.");
+                note(text.iceSlows());
             } else if (oneOf(id,{18,23}) && s[17]>=4) {
                 r.defense=-std::clamp(d.defense,0,s[17]==5?4:2);
-                note("Earth magic breaks the target's armor.");
+                note(text.earthBreaksArmor());
             } else if (oneOf(id,{21,22}) && s[14]>=4) {
                 r.influence={21,d.side==0 && d.slot==0?2:1,3};
-                note("The target catches fire.");
+                note(text.targetBurns());
             } else if (oneOf(id,{17,19,57}) && s[15]>=4) {
-                r.influence={19,2,3}; note("Electric shock increases the chance of a critical spell.");
+                r.influence={19,2,3}; note(text.targetShocked());
             }
         }
     }
@@ -164,7 +165,7 @@ int spellHit(const Book& b,const DamageContext& e,int n,BattleDamageResult* live
         if (n>0 && machine(d.unit) && bolt(id)) {
             if (live && own.ward==3 && own.resisted<h.level && n>d.health) {
                 live->school.gains=1;
-                note(string(own.name)+" gained 1% war machine efficiency.");
+                note(b.text.advanced_classes.battle.machineEfficiency(own.name));
             }
             if (guard && home.ward) n/=2;
         }
@@ -212,6 +213,7 @@ void resistance(const BattleEstimate& e,BattleEstimateResult& r)
 void estimate(const Book& b,const BattleEstimate& e,BattleEstimateResult& r)
 {
     const auto& hit=e.hit;
+    const auto& text=b.text.advanced_classes.battle;
     switch (hit.step) {
     case 3: summon(b,e.cast,e.leader,e.order,r.creature,r.quantity,true); break;
     case 5: r.damage=spellHit(b,hit,r.damage,nullptr); break;
@@ -220,13 +222,14 @@ void estimate(const Book& b,const BattleEstimate& e,BattleEstimateResult& r)
         if (side<0) break;
         const auto& own=hit.teams[side];
         if (own.officer.path==24)
-            label(r.help,"Spell effect "+to_string(spellEffect(hit.spell,own.officer.traits[5])));
+            label(r.help,b.text.advanced_classes.magic.commanderEffect(spellEffect(hit.spell,own.officer.traits[5])));
         if (own.officer.path!=14) break;
         auto h=spellLeader(own), rival=spellLeader(hit.teams[1-side]);
         int rate=share(h,hit.spell,hit.school.power,enabled(b,SpellTrainer)?hit.school.upgrade:0);
         auto shot=commanderDamage(b,h,own.officer,own.mana,rate,hit.spell,hit.impact.target.stack.unit,
             rival.hero>=0?&rival:nullptr,false);
-        label(r.help,to_string(shot.damage)+" damage at "+to_string(shot.factor)+"%, "+to_string(shot.cost)+" mana.");
+        label(r.help,b.text.advanced_classes.magic.commanderDamage(num::damage{shot.damage},
+            num::factor{shot.factor},num::mana{shot.cost}));
         break;
     }
     case 7: resistance(e,r); break;
@@ -237,19 +240,19 @@ void estimate(const Book& b,const BattleEstimate& e,BattleEstimateResult& r)
         auto luck=h.hero<0?fortune(e.luck,0,false,0,false):
             fortune(e.luck,h.career.skills[9],h.specialty==9,h.level,sets[Fortune].count(h.worn)==4);
         r.chance=luck.chance; r.damage=std::min(1000,luck.power);
-        if (e.luck) label(r.help,string(hit.impact.source.name)+(e.luck>0?" has good luck.":" has bad luck."));
+        if (e.luck) label(r.help,(e.luck>0?text.goodLuck:text.badLuck)(hit.impact.source.name));
         break;
     }
     case 9: {
         const auto& ray=e.artillery;
         if (ray.blocked) {
             r.damage=0;
-            label(r.help,string(hit.teams[1-ray.side].name)+" blocks magic artillery.");
+            label(r.help,text.blockArtillery(hit.teams[1-ray.side].name));
         } else {
             const auto& h=hit.teams[ray.side];
             r.damage=amount((int64_t(hit.base)+ray.bonus)*ray.multiplier*h.efficiency/100,
                 std::max(0,hit.impact.target.hp-1));
-            label(r.help,string(h.name)+" deals "+to_string(r.damage)+" magic artillery damage.");
+            label(r.help,text.magicArtillery(str::hero{h.name},num::damage{r.damage}));
         }
         break;
     }
@@ -323,7 +326,7 @@ void machineDamage(const Book& b,const BattleDamage& e,BattleDamageResult& r)
         physical.human && !impact.ranged && oneOf(impact.kind,{0,2}) && impact.target.hp>0 && r.damage>=impact.target.hp) {
         int rank=team.leader.hero>=0?team.career.skills[26]:0;
         extra.recoil=amount((int64_t(a.count)*a.health/4+gradeValue(trap,2000,2500,3500))*(100-5*rank)/100);
-        label(extra.cue.message,string(impact.target.name)+" triggered a booby trap.");
+        label(extra.cue.message,b.text.advanced_classes.battle.boobyTrap(impact.target.name));
         label(extra.cue.sound,"ExplosionMine.wav"); extra.cue.effect=9; extra.cue.delay=100;
     }
 }

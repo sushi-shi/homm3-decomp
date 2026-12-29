@@ -30,10 +30,14 @@ void attract(const Book& b,const BattleReward& e,FieldAward& r)
     r.denied=r.cost[6]>e.wallet.resources[6] || units>e.wallet.resources[material];
     if (r.denied) r.compensation=1500;
     constexpr const char* names[]={"wood","mercury","ore","sulfur","crystal","gems"};
-    string price=to_string(r.cost[6])+" gold";
-    if (units) price+=" and "+to_string(units)+" "+names[material];
-    label(r.offer,to_string(n)+" "+h.names[i]+" offer to join you for "+price+". Hire them?");
-    label(r.insult,"You cannot meet their price. The recruits leave you a small gift.");
+    const auto& text=b.text.advanced_classes.adventure;
+    const num::count count{n};
+    const str::troops troops{h.names[i]};
+    const num::gold price{r.cost[6]};
+    if (units) label(r.offer,text.hireWithSupplies(count,troops,price,
+        num::amount{units},str::resource{names[material]}));
+    else label(r.offer,text.hireForGold(count,troops,price));
+    label(r.insult,text.recruitsGift());
 }
 
 int relief(const Adventurer& h,const Engineering& plan,int rank,int base)
@@ -58,8 +62,11 @@ void rescue(const Book& b,const BattleRecipient& e,FieldAward& r)
             int n=std::min(lost,pool/hp);
             healed[slot]+=n;
             r.kind=award::recover; r.slot[i]=slot; r.healed[i]=n;
-            label(r.notes[i],string(e.name)+(i<tent?" used First Aid":" used Druid healing")+
-                " to rescue "+to_string(n)+" "+e.names[slot]+".");
+            const auto& text=b.text.advanced_classes.adventure;
+            const str::hero hero{e.name};
+            const num::count count{n};
+            const str::troops troops{e.names[slot]};
+            label(r.notes[i],i<tent ? text.firstAidRescue(hero,count,troops) : text.druidRescue(hero,count,troops));
             break;
         }
     }
@@ -80,7 +87,7 @@ void estates(const Book& b,const BattleRecipient& e,FieldAward& r)
         r.amount=bonus*250+b.roll(0,rank==1?300:rank==2?400:250);
     } else if (good<6) r.amount=bonus+(rank==1?1:b.roll(rank==2?1:0,2));
     r.kind=award::goods; r.item=good; r.show=e.atTurn?1:0;
-    label(r.text,string(e.name)+" collected proceeds from the estates.");
+    label(r.text,b.text.advanced_classes.adventure.estates(e.name));
 }
 
 void repair(const BattleReward& e,BattleRewardResult& out)
@@ -167,8 +174,8 @@ void goblinFind(const Book& b,const BattleReward& e,BattleRewardResult& out)
         }
     }
     r.show=3;
-    label(r.hint,"Goblin Support");
-    label(r.text,"Your goblins return from the field with a discovery.");
+    label(r.hint,b.text.advanced_classes.adventure.goblinSupport());
+    label(r.text,b.text.advanced_classes.adventure.goblinDiscovery());
 }
 
 void reward(const Book& b,const BattleReward& e,BattleRewardResult& out)
@@ -191,7 +198,7 @@ void reward(const Book& b,const BattleReward& e,BattleRewardResult& out)
             if (active && h.retained && h.seated && rank && h.leader.worn[6] && h.healed>0) {
                 r.kind=award::goods; r.item=6; r.credit=2; r.show=2;
                 r.amount=amount(int64_t(h.healed)*gradeValue(rank,1,3,5));
-                label(r.text,"Your First Aid Tent earned gold for treatment.");
+                label(r.text,b.text.advanced_classes.adventure.treatmentEarnings());
             }
             if (e.step==4) out.next=award::defender;
         }

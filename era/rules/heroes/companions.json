@@ -1,6 +1,18 @@
 {
   "commanders": {
     "description": "Each hero starts with a Commander. Train four skills, combine them into battle talents, wear up to six artifacts and revive fallen veterans at a friendly town.",
+    "messages": {
+      "hire": "Hire a Commander for {gold:int} gold?",
+      "needHireGold": "You need {gold:int} gold to hire a Commander.",
+      "revive": "Revive your Commander for {gold:int} gold?",
+      "freeRevival": "Revive your Commander for free?",
+      "needRevivalGold": "You need {gold:int} gold to revive your Commander.",
+      "sheetHint": "Open the Commander sheet or give the held artifact to the Commander.",
+      "sheet": "{{{role}   Level {level:int}}}\nExperience {experience:int}\nAttack {attack:int}   Defense {defense:int}   Health {health:int}\nDamage {low:int}-{high:int}   Speed {speed:int}\nPower {power:int}   Resistance {resistance:int}%\n{talents}",
+      "stoneNeedsCommander": "A living Commander is needed to use this Power Stone.",
+      "stoneExhausted": "This Commander can no longer benefit from this Power Stone.",
+      "stoneGain": "Your Commander gains {points:int} {stat}."
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -140,6 +152,19 @@
   },
   "henchmen": {
     "description": "Click the crest on a hero's sheet to choose one creature from the army. Your Henchman fights alongside you, grows with time and experience and can be revived in town.",
+    "messages": {
+      "help": "Choose one creature from your army to fight beside you. A Henchman starts with +1 to minimum damage, +2 to maximum damage and +{health:int} Health. Fighting, hero levels and days add experience. Stronger creatures usually need more experience per level. Visit your town to revive a fallen Henchman.",
+      "cannotRecruit": "No eligible creature can leave your army.",
+      "offerRecruit": "Choose one of your troops as your Henchman before battle?\n\nSelect No to stop reminders. You can always recruit later by clicking your hero's crest.",
+      "choose": "Select a creature to serve as your Henchman",
+      "dismiss": "Dismiss Henchman",
+      "needRevivalGold": "You need more gold to revive this Henchman.",
+      "revive": "Revive your level {level:int} Henchman for {gold:int} gold?",
+      "hint": "Henchman level {level:int}",
+      "sheet": "{{Henchman level {level:int}}}\nExperience {experience:int}   Battle {battle:int}   Bonus {bonus:int}\n{rate:int} per level   {remaining:int} to next level\nAttack {attack:int}   Defense {defense:int}   Health {health:int}\nDamage {low:int}-{high:int}   Speed {speed:int}",
+      "fallen": "{{Fallen}}",
+      "replace": "Choose a new Henchman?"
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -150,6 +175,25 @@
   },
   "enhanced_henchmen": {
     "description": "Henchmen grow with victories, keep experience on replacement and gain spell bonuses. With troop ranks enabled, right-click the hero crest to equip or adjust a Warlord's Banner.",
+    "messages": {
+      "rank": "Rank {rank:int}",
+      "rankWithBanner": "Rank {rank:int}   Banner {banner}",
+      "rankWithoutBanner": "Rank {rank:int}   Banner None",
+      "bannerHint": "Right-click the crest to change a Warlord's Banner.",
+      "bannerTitle": "Henchman's Banner",
+      "giveBanner": "Give a Warlord's Banner to your Henchman?",
+      "noBanner": "There is no Warlord's Banner in your backpack.",
+      "health": "+2 Health and double the rank bonus",
+      "attack": "+2 Attack and double the rank bonus",
+      "defense": "+2 Defense and double the rank bonus",
+      "damage": "+1 Damage and double the rank bonus",
+      "speed": "+1 Speed and double the rank bonus",
+      "experience": "+50% stack experience",
+      "piercing": "Ignore 25% of enemy Defense",
+      "blocking": "25% chance to block half the damage",
+      "retaliation": "Two extra retaliations",
+      "returnBanner": "Return banner to the hero"
+    },
     "media": "wog",
     "builtin": true,
     "bindings": [
@@ -162,6 +206,7 @@
   "henchman_settings": {
     "description": "Configure enhanced Henchmen for this map. Set growth, AI rewards, ranks, banners and revival. Ctrl-right-click your hero's crest to review the settings.",
     "messages": {
+      "reviveHint": "Right-click the hero crest to revive anywhere.",
       "growthHint": "Ctrl-right-click the crest to adjust growth."
     },
     "media": "wog",

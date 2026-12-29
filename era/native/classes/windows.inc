@@ -1,41 +1,37 @@
-void options(const Window& e,WindowResult& r)
+void options(const Book& b,const Window& e,WindowResult& r)
 {
-    static constexpr int bits[]={SpellTrainer,0,EasierClasses,ClassicIcons,UndeadChoices,ShortSpells,ChooseCareer,
-                                OpenMastery,OpenMastery,Deployment,WeakOfficers,ClassicDiplomacy};
-    static constexpr const char* names[]={
-        "Spell trainer","Ten skills","Easier classes","Classic icons","Choose undead","Shorter spells",
-        "Choose a career","Open mastery","Class mastery","Tactics","Weaker commanders","Classic diplomacy"
-    };
-    static constexpr const char* hints[]={
-        "Spells improve with practice. Starting Magic Strength is reduced.",
-        "The maximum is set by the selected skill limit.",
-        "Earn up to five extra class points from levels 20 through 30.",
-        "Use the classic class pictures.",
-        "Choose the creature raised by Necromancy.",
-        "Scale spell duration with power, artifacts and mastery.",
-        "Choose a career or postpone the decision when eligible.",
-        "Master and Grandmaster lessons have no class requirement.",
-        "Advanced lessons require a matching career and standing.",
-        "Use Tactics deployment at the start of battle.",
-        "Reduce commander damage, health and spell and passive abilities.",
-        "Diplomacy recruits cost 250% of their usual gold price before discounts."
+    const auto& text=b.text.advanced_classes.guide;
+    struct Option { int bit; const Message<>& name; const Message<>& hint; };
+    const Option choices[]={
+        {SpellTrainer,text.spellTrainer,text.spellTrainerHint},
+        {0,text.tenSkills,text.tenSkillsHint},
+        {EasierClasses,text.easierClasses,text.easierClassesHint},
+        {ClassicIcons,text.classicIcons,text.classicIconsHint},
+        {UndeadChoices,text.chooseUndead,text.chooseUndeadHint},
+        {ShortSpells,text.shorterSpells,text.shorterSpellsHint},
+        {ChooseCareer,text.chooseCareer,text.chooseCareerHint},
+        {OpenMastery,text.openMastery,text.openMasteryHint},
+        {OpenMastery,text.classMastery,text.classMasteryHint},
+        {Deployment,text.tactics,text.tacticsHint},
+        {WeakOfficers,text.weakerCommanders,text.weakerCommandersHint},
+        {ClassicDiplomacy,text.classicDiplomacy,text.classicDiplomacyHint}
     };
     if (e.action==WindowActionOpen) {
-        for (int i=0;i<12;++i) {
+        for (int i=0;i<int(std::size(choices));++i) {
             change(r,i+1,WindowChangePicture,0,"Opt_"+to_string(i+1)+".pcx");
-            writeText(r,20+i,names[i]);
-            change(r,i+1,WindowChangeHint,0,hints[i]);
+            writeText(r,20+i,choices[i].name());
+            change(r,i+1,WindowChangeHint,0,choices[i].hint());
         }
-        writeText(r,60,"Advanced Classes");
-        change(r,30722,WindowChangeHint,0,"Begin the adventure");
-    } else if (e.action==WindowActionRight && e.item>=1 && e.item<=12) {
-        box(r,hints[e.item-1]);
+        writeText(r,60,text.title());
+        change(r,30722,WindowChangeHint,0,text.beginHint());
+    } else if (e.action==WindowActionRight && e.item>=1 && e.item<=int(std::size(choices))) {
+        box(r,choices[e.item-1].hint());
         return;
-    } else if (e.action==WindowActionRelease && e.item>=40 && e.item<=51) {
-        r.values[0]=e.values[0]^bits[e.item-40];
+    } else if (e.action==WindowActionRelease && e.item>=40 && e.item<40+int(std::size(choices))) {
+        r.values[0]=e.values[0]^choices[e.item-40].bit;
     } else return;
-    for (int i=0;i<12;++i)
-        frame(r,40+i,i==1?e.values[1]:((r.values[0]&bits[i])!=0)^(i==8));
+    for (int i=0;i<int(std::size(choices));++i)
+        frame(r,40+i,i==1?e.values[1]:((r.values[0]&choices[i].bit)!=0)^(i==8));
 }
 
 void pointsTable(const Book& b,const Window& e,WindowResult& r)
@@ -44,13 +40,11 @@ void pointsTable(const Book& b,const Window& e,WindowResult& r)
     static constexpr int start[]={41,71,91};
     static constexpr int skills[][10]={{22,23,1,19,6,9,20,10,26,12},{25,24,7,8,18,14,15,16,17,12},{27,0,3,2,4,11,21,13,5,12}};
     if (e.action==WindowActionOpen) {
-        writeText(r,20,"{"+string(e.name)+"}     Master "+to_string(e.values[6])+"     Grandmaster "+to_string(e.values[7]));
+        const auto& text=b.text.advanced_classes.guide;
+        writeText(r,20,text.standing(str::hero{e.name},num::master{e.values[6]},num::grandmaster{e.values[7]}));
         for (int i=0;i<6;++i) writeText(r,11+i,pathName[tracks[i]]);
-        string notes="Career bonuses";
         for (int i=0;i<3;++i) {
             writeText(r,22+i,string(pathName[1<<i])+" "+to_string(e.values[i]));
-            notes+="\n"+string(pathName[1<<i])+" "+to_string(e.values[44+i])+
-                "   Mastery +"+to_string(e.values[47+i]);
             for (int j=0;j<10;++j) {
                 int id=skills[i][j];
                 int item=j==9 && i?59+2*i:start[i]+j;
@@ -63,11 +57,14 @@ void pointsTable(const Book& b,const Window& e,WindowResult& r)
                 writeText(r,item+(j==9 && i?1:10),values);
             }
         }
-        notes+="\nLevels +"+to_string(e.values[50])+"   Badge +"+to_string(e.values[52]);
-        writeText(r,21,notes);
+        writeText(r,21,text.careerBonuses(
+            str::warrior{pathName[Warrior]},num::warriorPoints{e.values[44]},num::warriorMastery{e.values[47]},
+            str::mage{pathName[Mage]},num::magePoints{e.values[45]},num::mageMastery{e.values[48]},
+            str::adventurer{pathName[Explorer]},num::adventurerPoints{e.values[46]},num::adventurerMastery{e.values[49]},
+            num::levels{e.values[50]},num::badge{e.values[52]}));
     } else if (e.action==WindowActionRight) {
         int i=e.item>=26?e.item-26:e.item-11;
-        if (unsigned(i)<std::size(tracks)) box(r,careerBenefits[tracks[i]]);
+        if (unsigned(i)<std::size(tracks)) box(r,careerBenefits(b,tracks[i]));
     }
 }
 
@@ -77,7 +74,7 @@ struct RankPicture {
     const char* lessons[4];
 };
 
-void careerPage(const Window& e,WindowResult& r)
+void careerPage(const Book& b,const Window& e,WindowResult& r)
 {
     const bool promotion=e.window==WindowKindPromotion;
     auto now=standing(e.values[3],e.values,e.values[6],e.values[7]);
@@ -96,9 +93,10 @@ void careerPage(const Window& e,WindowResult& r)
     if (e.action==WindowActionOpen) {
         string heading=title(now.path,now.level);
         if (promotion) {
-            writeText(r,1,string(e.name)+" has been promoted!");
-            writeText(r,2,"Class abilities");
-            writeText(r,3,careerBenefits[now.path]);
+            const auto& text=b.text.advanced_classes.guide;
+            writeText(r,1,text.promoted(e.name));
+            writeText(r,2,text.classAbilities());
+            writeText(r,3,careerBenefits(b,now.path));
             writeText(r,4,heading);
         } else {
             string points;
@@ -125,7 +123,7 @@ void careerPage(const Window& e,WindowResult& r)
         r.box.kind=BoxWindow; r.next=WindowKindClassTable; r.subject=e.subject;
     } else if (e.action==WindowActionRight) {
         if (e.item==45) r.close=WindowCloseAccept;
-        else if (e.item==19 || (e.item>=50 && e.item<=53)) box(r,careerBenefits[now.path]);
+        else if (e.item==19 || (e.item>=50 && e.item<=53)) box(r,careerBenefits(b,now.path));
     }
 }
 
@@ -134,7 +132,7 @@ void collections(const Book& b,const Window& e,WindowResult& r)
     static constexpr int order[]={Fortune,Veil,Dragon,Orbs,Eagle,Angels,Honor,Diplomats,Light,
                                   Tomes,Pegasus,Dark,Basilisk,Magus,Traveler,Soldier,Battle,Devil,Glass,Titan,Magi};
     if (e.action==WindowActionOpen) {
-        writeText(r,500,"Artifact sets");
+        writeText(r,500,b.text.advanced_classes.guide.artifactSets());
         int count=e.subject==1?int(std::size(order)):19;
         for (int i=0;i<count;++i) writeText(r,400+i,sets[order[i]].name);
     } else if (e.action==WindowActionRight && unsigned(e.item-400)<std::size(order)) {
@@ -148,11 +146,11 @@ void collections(const Book& b,const Window& e,WindowResult& r)
 void classWindow(const Book& b,const Window& e,WindowResult& r)
 {
     switch (e.window) {
-    case WindowKindClassOptions: options(e,r); break;
-    case WindowKindPromotion: case WindowKindHeroClass: case WindowKindHeroClassTen: careerPage(e,r); break;
+    case WindowKindClassOptions: options(b,e,r); break;
+    case WindowKindPromotion: case WindowKindHeroClass: case WindowKindHeroClassTen: careerPage(b,e,r); break;
     case WindowKindClassTable: pointsTable(b,e,r); break;
     case WindowKindArtifactSets: collections(b,e,r); break;
-    case WindowKindBonusPage: bonusPage(e,r); break;
+    case WindowKindBonusPage: bonusPage(b,e,r); break;
     default: return;
     }
     if (e.action==WindowActionRelease && e.item==30722) r.close=WindowCloseAccept;

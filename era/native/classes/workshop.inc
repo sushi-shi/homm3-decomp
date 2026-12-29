@@ -179,19 +179,20 @@ void workshopLesson(const Book& b,const HeroLevel& e,EquipmentLesson& r)
 {
     auto levels=e.plan.levels;
     if (e.human) {
+        const auto& text=b.text.advanced_classes.workshop;
         int n=sets[Honor].count(e.leader.worn);
         if (n<2) return;
         if (chance(b,n==4?50:20)) {
             int id=b.roll(0,23), old=levels[id];
             if (!old || (old==1 && chance(b,50))) {
                 r.upgrade={id,old,old+1};
-                label(r.note,string("Champion's Honor granted ")+designs[id].name+" "+to_string(old+1)+
-                    ".\n\n"+designs[id].effect);
+                label(r.note,text.honorUpgrade(str::upgrade{designs[id].name},num::level{old+1},
+                                                str::effect{designs[id].effect}));
             }
         }
         if (n>=3 && chance(b,25)) {
             r.primary=b.roll(1,4);
-            label(r.praise,"Champion's Honor granted an additional primary skill point.");
+            label(r.praise,text.honorSkill());
         }
     } else if (e.level>5 && e.level<=50) {
         for (int i=0;i<e.level;++i) {
@@ -223,18 +224,20 @@ int healing(const Adventurer& h,const Engineering& plan,const Officer* o)
     return percent(n,output(h,plan).efficiency);
 }
 
-string machineCard(const GearDetails& g,int index,const StackDescription* battle)
+string machineCard(const Book& b,const GearDetails& g,int index,const StackDescription* battle)
 {
+    const auto& report=b.text.advanced_classes.workshop;
     auto m=output(g.leader,g.plan);
-    string text="Efficiency {"+to_string(m.efficiency)+"%}";
-    if (!index) text+="   Shots {"+to_string(m.shots)+"}";
-    if (index==1) text+="   Mana after combat +"+to_string(refill(g.leader,g.plan,g.mana,g.maximum));
-    if (index==2) {
+    const num::efficiency efficiency{m.efficiency};
+    string text;
+    if (!index) text=report.ballistaReport(efficiency,num::shots{m.shots});
+    else if (index==1) text=report.cartReport(efficiency,num::mana{refill(g.leader,g.plan,g.mana,g.maximum)});
+    else if (index==2) {
         if (battle) {
             int high=healing(g.leader,g.plan,battle->commanded?&battle->officer:nullptr);
-            text+="   Heals "+to_string(high/2)+"-"+to_string(high)+" HP   Remaining "+to_string(battle->capacity);
-        } else text+="   Healed last battle "+to_string(g.healed)+" HP";
-    }
+            text=report.tentInBattle(efficiency,num::low{high/2},num::high{high},num::remaining{battle->capacity});
+        } else text=report.tentReport(efficiency,num::healed{g.healed});
+    } else text=report.catapultReport(m.efficiency);
     for (int i=0;i<6;++i) {
         int id=index*3+i%3+(i>=3?12:0);
         int level=g.plan.levels[id];
@@ -243,22 +246,24 @@ string machineCard(const GearDetails& g,int index,const StackDescription* battle
     return text;
 }
 
-void inspect(const HeroCommand& e,HeroCommandResult& r)
+void inspect(const Book& b,const HeroCommand& e,HeroCommandResult& r)
 {
     int index=e.slot-13;
     if (e.phase!=CommandStart || !e.right || e.artifact.packed || !e.artifact.gear.present ||
             index<0 || index>3 || e.artifact.item!=(index==3?3:index+4)) return;
     r.action=CommandNotice;
-    label(r.prompt,string(e.description)+"\n\n"+machineCard(e.artifact.gear,index,nullptr));
+    label(r.prompt,string(e.description)+"\n\n"+machineCard(b,e.artifact.gear,index,nullptr));
 }
 
-void describeStack(const Book&,const StackDescription& e,StackDescriptionResult& r)
+void describeStack(const Book& b,const StackDescription& e,StackDescriptionResult& r)
 {
     if (e.commander) {
         const auto& o=e.officer;
         if (o.path<0 || o.path>29) return;
-        string text=string("{")+officerNames[o.path]+(o.master?" - Master}":"}")+"   Credits "+
-            to_string(o.kills)+"/"+to_string(o.maximum)+"\n"+abilities[o.path];
+        const auto& officers=b.text.advanced_classes.officers;
+        const auto& heading=o.master?officers.masterReport:officers.classReport;
+        string text=heading(str::path{officerNames[o.path]},num::credits{o.kills},num::maximum{o.maximum})+
+            "\n"+abilities[o.path];
         if (o.inherited>0 && o.inherited<29) text+="\n"+string(abilities[o.inherited]);
         for (int i=0;i<9;++i) if (passive(o,i)) text+="\n"+string(passives[i]);
         if (e.spell[0]) text+="\n"+string(e.spell);
@@ -267,7 +272,7 @@ void describeStack(const Book&,const StackDescription& e,StackDescriptionResult&
         label(r.text,text);
     } else if (e.gear.present && machine(e.stack.unit)) {
         constexpr int order[]={3,0,2,1};
-        label(r.text,machineCard(e.gear,order[e.stack.unit-145],&e));
+        label(r.text,machineCard(b,e.gear,order[e.stack.unit-145],&e));
     }
 }
 
@@ -292,45 +297,49 @@ void box(WindowResult& v,const string& message,int kind=BoxPopup)
     label(v.box.text,message);
 }
 
-void townServices(const Book&,const ScreenControls& e,ScreenControlsResult& r)
+void townServices(const Book& b,const ScreenControls& e,ScreenControlsResult& r)
 {
     if (e.screen!=10 || e.city.visiting<0 || e.room<3 || r.count>13) return;
-    auto button=[&](const char* key,const char* file,const char* name,const char* help,int w,int h) {
+    const auto& text=b.text.advanced_classes.workshop;
+    auto button=[&](const char* key,const char* file,const string& name,const string& help,int w,int h) {
         auto& control=r.items[r.count++];
         label(control.name,key); label(control.sprite,file); label(control.caption,name);
         label(control.hint,help); label(control.help,help);
         control.width=w; control.height=h;
     };
-    button("ac.smith","upgrsmth.def","Smith","Upgrade war machines.",46,40);
-    button("ac.enchanter","enchant.def","Enchanter","Enchant war machines.",46,40);
-    button("ac.time","avxmktt0.def","Market of Time","Trade away a secondary skill.",64,64);
+    button("ac.smith","upgrsmth.def",text.smith(),text.smithHelp(),46,40);
+    button("ac.enchanter","enchant.def",text.enchanter(),text.enchanterHelp(),46,40);
+    button("ac.time","avxmktt0.def",text.timeMarket(),text.timeMarketHelp(),64,64);
 }
 
 struct WorkshopQuote {
     int shade,sign;
-    const char* error;
+    bool available;
+    string notice;
 };
-WorkshopQuote offer(const TownCommand& e,int id)
+WorkshopQuote offer(const Book& b,const TownCommand& e,int id)
 {
+    const auto& text=b.text.advanced_classes.workshop;
     int rank=e.plan.levels[id], machine=id%12/3;
-    if (rank==3) return {1,0,"Maximum level"};
+    if (rank==3) return {1,0,false,text.maximumLevel()};
     auto worn=e.leader.worn;
     if (!(machine==3?worn[4] && worn[5] && worn[6]:worn[4+machine]))
-        return {2,1,machine==3?"Requires all three machines":"Missing war machine"};
+        return {2,1,false,machine==3?text.requireAll():text.missingMachine()};
     if (rank==2)
         for (int i=id/12*12;i<id/12*12+12;++i)
-            if (e.plan.levels[i]==3) return {3,1,"Only one ultimate upgrade per workshop"};
+            if (e.plan.levels[i]==3) return {3,1,false,text.ultimateLimit()};
     const auto& grade=designs[id].grades[rank];
-    if (!trained(e.leader.career.skills,grade)) return {2,1,"Required skills missing"};
+    if (!trained(e.leader.career.skills,grade)) return {2,1,false,text.missingSkills()};
     for (int i=0;i<7;++i)
-        if (grade.price[i]>e.wallet.resources[i]) return {2,2,"Not enough resources"};
-    return {0,-1,nullptr};
+        if (grade.price[i]>e.wallet.resources[i]) return {2,2,false,text.shortOfResources()};
+    return {0,-1,true,text.purchaseUpgrade()};
 }
 
 void workshop(const Book& b,const TownCommand& e,TownCommandResult& r)
 {
     if ((e.origin!=TownSourceMenu && e.origin!=TownSourceBuilding) || e.city.visiting<0 ||
         e.city.visiting!=e.leader.hero) return;
+    const auto& text=b.text.advanced_classes.workshop;
     auto& v=r.view;
     int& master=v.values[0]; int& page=v.values[1]; int& chosen=v.values[2];
     int& swap=v.values[4]; int& seen=v.values[5];
@@ -364,10 +373,12 @@ void workshop(const Book& b,const TownCommand& e,TownCommandResult& r)
     } else if (action==WindowActionOpen) {
         change(v,0,WindowChangePicture,0,master?"dl_wm_1.pcx":"dl_wm_0.pcx");
         frame(v,50,master);
-        for (int i:{51,52}) writeText(v,i,master?"Enchanter":"Smith");
-        constexpr const char* tabs[]={"Ballista","Ammo Cart","First Aid Tent","All machines"};
-        for (int i=0;i<4;++i) writeText(v,23+i,tabs[i]);
-        writeText(v,27,master?"Smith":"Enchanter"); writeText(v,28,"Exit");
+        const auto smith=text.smith(), enchanter=text.enchanter();
+        for (int i:{51,52}) writeText(v,i,master?enchanter:smith);
+        constexpr const char* tabs[]={"Ballista","Ammo Cart","First Aid Tent"};
+        for (int i=0;i<3;++i) writeText(v,23+i,tabs[i]);
+        writeText(v,26,text.allMachines());
+        writeText(v,27,master?smith:enchanter); writeText(v,28,"Exit");
         if (master) {
             for (int i:{1,2,3,41}) icon(v,i,"wm_ench.def",0);
             icon(v,103,"enchant.def",0); icon(v,104,"upgrsmth.def",0);
@@ -389,11 +400,11 @@ void workshop(const Book& b,const TownCommand& e,TownCommandResult& r)
     } else if (action==WindowActionRelease) {
         if (item>=100 && item<=103) page=item-100;
         else if (item==30722 || item==30723) {
-            if (chosen<0) {box(v,"Choose an upgrade first.",BoxMessage); return;}
+            if (chosen<0) {box(v,text.chooseUpgrade(),BoxMessage); return;}
             int level=e.plan.levels[chosen];
             if (seen==level) {
-                auto q=offer(e,chosen);
-                if (q.error) box(v,q.error,BoxMessage);
+                auto q=offer(b,e,chosen);
+                if (!q.available) box(v,q.notice,BoxMessage);
                 else {
                     r.upgrade={chosen,level,level+1};
                     for (int i=0;i<7;++i) r.payment.change[i]=-designs[chosen].grades[level].price[i];
@@ -408,7 +419,7 @@ void workshop(const Book& b,const TownCommand& e,TownCommandResult& r)
     } else return;
     for (int i=0;i<3;++i) {
         int id=12*master+page*3+i;
-        auto q=offer(e,id);
+        auto q=offer(b,e,id);
         frame(v,1+i,page*3+i); writeText(v,4+i,designs[id].name);
         frame(v,7+i,q.shade); writeText(v,10+i,"Level "+to_string(e.plan.levels[id]));
         visible(v,13+i,q.sign>=0);
@@ -418,9 +429,9 @@ void workshop(const Book& b,const TownCommand& e,TownCommandResult& r)
     for (int i=37;i<=49;++i) visible(v,i,chosen>=0);
     if (chosen<0) return;
     seen=e.plan.levels[chosen];
-    auto q=offer(e,chosen);
+    auto q=offer(b,e,chosen);
     const auto& next=designs[chosen].grades[std::min(2,seen)];
-    writeText(v,49,q.error?q.error:"Purchase upgrade"); frame(v,43,q.shade);
+    writeText(v,49,q.notice); frame(v,43,q.shade);
     frame(v,41,chosen%12); writeText(v,42,designs[chosen].name);
     writeText(v,48,"Level "+to_string(std::min(3,seen+1)));
     string skills,cost;
@@ -494,6 +505,7 @@ void treat(const Book& b,const BattleAction& e,OrderRecovery& r)
     const auto& t=e.target;
     if (e.battle.quick || e.previous.unit!=147 || !a.present || !a.leader.career.skills[27] ||
         a.capacity<=0 || t.count>t.initial || t.initial<=0 || t.health<=0 || (t.count==t.initial && !t.wound)) return;
+    const auto& text=b.text.advanced_classes.workshop;
     int half=healing(a.leader,a.plan,a.commanded?&a.officer:nullptr)/2;
     int n=half+b.roll(0,half);
     int left=std::max(0,a.capacity-n);
@@ -503,12 +515,12 @@ void treat(const Book& b,const BattleAction& e,OrderRecovery& r)
     int raised=amount((excess+t.health-1)/t.health,t.initial-t.count);
     r.count=t.count+raised; r.initial=t.initial;
     r.wound=amount(int64_t(raised)*t.health-excess); r.healed=n; r.improve=-1;
-    label(r.note,"Healed "+to_string(n)+" HP. Restored "+to_string(raised)+" troops.");
+    label(r.note,raised==1?text.restoredOne(n):text.restored(num::hp{n},num::troops{raised}));
     if (left && a.plan.levels[8]==3 && chance(b,50)) {
         constexpr int weights[]={0,0,1,1,2,3,4};
         constexpr const char* names[]={"attack","defense","health","damage","speed"};
         r.improve=weights[b.roll(0,6)];
-        label(r.learned,string("Treatment increased ")+names[r.improve]+".");
+        label(r.learned,text.treatmentBonus(names[r.improve]));
     }
     int over=a.plan.levels[19];
     if (over && left && t.count<t.initial && !a.marked && (t.unit<174 || t.unit>191) &&
@@ -519,11 +531,11 @@ void treat(const Book& b,const BattleAction& e,OrderRecovery& r)
         if (extra && chance(b,odds[a.tier]+gradeValue(over,0,10,25))) {
             r.count+=extra; r.initial+=extra;
             left=amount(left-int64_t(extra)*t.health-100);
-            label(r.extra,"Overheal added "+to_string(extra)+" troops.");
+            label(r.extra,extra==1?text.overhealOne():text.overheal(extra));
         }
     }
     r.capacity=left;
-    if (!left) label(r.empty,string(a.name)+" has exhausted the tent's supplies.");
+    if (!left) label(r.empty,text.suppliesSpent(a.name));
 }
 
 void machineOrder(const Book& b,const BattleAction& e,BattleActionResult& out)
@@ -565,7 +577,7 @@ void machineOrder(const Book& b,const BattleAction& e,BattleActionResult& out)
             edits[cell::orderActor]=edits[cell::extraOrders]={1,0};
             if (e.battle.placement || !a.count || a.generation!=old[cell::orderActor]) return;
             for (int i:{0,1}) r.again[i]=!e.spent[i] && (old[cell::extraOrders]&(1<<i));
-            if (r.again[1]) label(r.note,"Improved Tent grants a second action.");
+            if (r.again[1]) label(r.note,b.text.advanced_classes.workshop.secondAction());
         }
     }
 }

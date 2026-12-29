@@ -58,14 +58,23 @@ def compile_feature(feature, content):
         except ValueError as exc:
             raise ValueError(f"{feature}.{name} {exc}") from exc
 
-    if "messages" in content:
-        entries = content["messages"]
-        if not content.get("builtin") or type(entries) is not dict or not entries or len(entries) > 256:
-            raise ValueError(f"{feature} expected messages owned by a built-in")
-        for key in entries:
+    def group(entries, section=""):
+        if type(entries) is not dict or not entries or len(entries) > 256:
+            raise ValueError(f"{feature}.{section}expected a nonempty group of messages")
+        result = {}
+        for key, value in entries.items():
             if not NAME.fullmatch(key) or key in RESERVED or "__" in key:
                 raise ValueError(f"{feature} invalid message name {key}")
-        content["messages"] = {key: phrase(key, value) for key, value in entries.items()}
+            if not section and type(value) is dict:
+                result[key] = group(value, key + ".")
+            else:
+                result[key] = phrase(section + key, value)
+        return result
+
+    if "messages" in content:
+        if not content.get("builtin"):
+            raise ValueError(f"{feature} expected messages owned by a built-in")
+        content["messages"] = group(content["messages"])
     for rule in content.get("bindings", []):
         if type(rule) is dict and "receipt" in rule:
             rule["receipt"] = phrase("receipt", rule["receipt"])
@@ -75,33 +84,48 @@ def headers(modules):
     """Emit the engine's typed calls and link contracts, never the wording."""
     tags = {"num": set(), "str": set()}
     members, link = ["struct Messages {"], []
+
+    def signature(path, fields):
+        if not fields:
+            return "Message<>"
+        if len(fields) == 1:
+            return "Message<int64_t>" if fields[0].endswith(":int") else "Message<std::string>"
+        args = []
+        for field in fields:
+            name, _, spec = field.partition(":")
+            if name in RESERVED or "__" in name:
+                raise ValueError(f"{path} invalid argument name {name}")
+            tag = "num" if spec else "str"
+            tags[tag].add(name)
+            args.append(f"{tag}::{name}")
+        return f"NamedMessage<{', '.join(args)}>"
+
+    def group(entries, path, source, indent):
+        keys = sorted(entries)
+        names = ", ".join(f'"{key}"' for key in keys)
+        members.append(indent + "struct {")
+        link.append(f'        {source}.record({{{names}}});')
+        for key in keys:
+            target = f"{path}.{key}"
+            node = entries[key]
+            # A compiled sentence has a list of fields. A section can
+            # itself contain a sentence named "fields".
+            if not isinstance(node.get("fields"), list):
+                group(node, target, f'{source}.at("{key}")', indent + "    ")
+                continue
+            fields = node["fields"]
+            members.append(f"{indent}    {signature(target, fields)} {key};")
+            quoted = ", ".join(f'"{field}"' for field in fields)
+            link.append(f'        this->{target}.load({source}, "{key}", {{{quoted}}});')
+        members.append(f"{indent}}} {path.rsplit('.', 1)[-1]};")
+
     for feature, content in sorted(modules.items()):
         if "messages" not in content:
             continue
         if feature in RESERVED or "__" in feature or feature == "load":
             raise ValueError(f"{feature} invalid message owner")
-        patterns = sorted(content["messages"].items())
-        names = ", ".join(f'"{key}"' for key, _ in patterns)
-        members.append("    struct {")
-        link.extend([f'    if (feature == "{feature}") {{', f'        data.record({{{names}}});'])
-        for key, pattern in patterns:
-            fields = pattern["fields"]
-            if len(fields) > 1:
-                args = []
-                for field in fields:
-                    name, _, spec = field.partition(":")
-                    if name in RESERVED or "__" in name:
-                        raise ValueError(f"{feature}.{key} invalid argument name {name}")
-                    tag = "num" if spec else "str"
-                    tags[tag].add(name)
-                    args.append(f"{tag}::{name}")
-                members.append(f"        NamedMessage<{', '.join(args)}> {key};")
-            else:
-                arg = ("int64_t" if fields[0].endswith(":int") else "std::string") if fields else ""
-                members.append(f"        Message<{arg}> {key};")
-            quoted = ", ".join(f'"{field}"' for field in fields)
-            link.append(f'        {feature}.{key}.load(data, "{key}", {{{quoted}}});')
-        members.append(f"    }} {feature};")
+        link.append(f'    if (feature == "{feature}") {{')
+        group(content["messages"], feature, "data", "    ")
         link.extend(["        return;", "    }"])
     members.extend(["    void load(const std::string& feature, const Rules::Node& data);", "};"])
     declarations = []
