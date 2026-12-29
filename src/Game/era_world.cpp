@@ -452,18 +452,12 @@ void clearMapState()
     // Keep only the values captured with its pool of returning heroes.
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
         const unsigned field = it->first >> 24;
-        if (field == CarriedCredit || field == CarriedHench ||
+        if (field == CarriedHench ||
             field == CarriedMachine || field == OfficerUnlock || field == CarriedEmissary)
             ++it;
         else
             g_state.erase(it++);
     }
-}
-
-static void moveCampaignValues(bool arriving, Field live, Field saved, int first, int count)
-{
-    for (int i = first; i < first+count; ++i)
-        store(arriving ? live : saved, i, read(arriving ? saved : live, i));
 }
 
 // The old seat may be vacant for an off-map story hero. The destination
@@ -504,8 +498,6 @@ static void campaignHero(const hero& source, const hero* recipient, int owner)
     }
     if (r.henchman && e.hench.campaign)
         carryHench(e,r.banner != 0);
-    if (r.primary)
-        moveCampaignValues(arriving, PrimaryCredit, CarriedCredit, id, 1);
 }
 
 void carryHero(const hero& source)

@@ -15,12 +15,12 @@ hero* selectedHero(const HeroAuthority& authority, const HeroCommand& command);
 enum SheetView { SheetHero, SheetPreview, SheetMeeting, SheetOverview, SheetLevel, SheetCareer, SheetDetails, SheetOfficer };
 enum HeroTopic { TopicSpecialty, TopicLuck, TopicMana, TopicDiplomacy, TopicGathered, TopicArtifact,
                  TopicBlessing, TopicCurses, TopicFate };
-enum HeroControl { ControlSkill, ControlPrimary, ControlButton, ControlCareer, ControlArtifact, ControlOfficer };
+enum HeroControl { ControlSkill, ControlButton, ControlCareer, ControlArtifact, ControlOfficer };
 enum CommandStep { CommandStart, CommandAccept, CommandInput };
 // In the order of the actions of HeroCommand in schema.py.
 enum CommandAction {
-    CommandPass, CommandConsume, CommandNotice, CommandConfirm, CommandNumber,
-    CommandImprove, CommandPreference, CommandChoose, CommandAdvance, CommandAssignment,
+    CommandPass, CommandConsume, CommandNotice, CommandConfirm,
+    CommandPreference, CommandChoose, CommandAdvance, CommandAssignment,
     CommandConsumeItem, CommandStudy
 };
 void snapshotHeroSheet(HeroSheet& e, const hero& who, int view, int places);
@@ -44,7 +44,6 @@ void sideSkills(hero* who, int side, SkillCard* cards);
 bool heroCommand(hero* who, HeroCommand& e, bool* exchange = NULL);
 bool artifactClick(hero* who, int slot, bool packed, bool right, int modifiers, int side = -1,
                    bool* exchange = NULL);
-bool primaryClick(hero* who, int primary, int modifiers, bool right = false);
 bool skillClick(hero* who, const SkillCard& card, int slot, int part, int modifiers, bool right, int side = -1);
 bool heroButton(hero* who, const ButtonOwner& button, bool down, bool right, int modifiers);
 void levelSkills(hero* who, int primary, const int* offers, int places, SkillCard* cards, HeroSheetResult& words);

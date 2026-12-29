@@ -68,7 +68,7 @@ extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 static const char* const s_levels[]={"machine_upgrades.ballista","machine_upgrades.cart","machine_upgrades.tent"};
 static const char* const s_away[]={"machine_upgrades.ballistaAway","machine_upgrades.cartAway",
                                    "machine_upgrades.tentAway","machine_upgrades.catapultAway"};
-enum { MostLevels = 1000000, MachineSlots = 3*kNumHeroes };
+enum { MostLevels = 1000000 };
 
 static int mostMachines() { return setting(World::SettingMachines); }
 bool countsMachines() { return mostMachines() > 1; }
@@ -121,76 +121,26 @@ static int machineLevel(const hero* h, int index)
 {
     if (unsigned(index)>=3 || unsigned(h->id)>=kNumHeroes)
         return 1;
-    const int extra = Store::get(s_levels[index],Store::ScopeHero,h->id);
+    const int extra = Store::get(s_levels[index],Store::ScopeCareer,h->id);
     return 1+(unsigned(extra)<=MostLevels ? extra : 0);
 }
 
-static bool campaignEquipment(const hero& source, const hero* receiver, int retained,
-                              bool& upgrades, int& copies)
-{
-    CampaignEquipment e = {{0}};
-    const int owner = receiver ? receiver->playerOwner : source.playerOwner;
-    if (!handles(onCampaignEquipment) || !campaignActor(e.actor,source,receiver,owner))
-        return false;
-    e.levels = handles(onMachineNote);
-    e.numbers = countsMachines();
-    int i;
-    for (i=0; i<3; ++i) {
-        e.worn[i] = equipped(&source,i);
-        e.retained[i] = (retained & (1<<i)) != 0;
-        e.equipped[i] = equipped(receiver,i);
-    }
-    CampaignEquipmentResult r = {0};
-    if (!emit(e,r))
-        return false;
-    upgrades = r.upgrades != 0;
-    copies = 0;
-    for (i=0; i<3; ++i) {
-        if (!r.copies[i])
-            continue;
-        // A listener can decline a transfer. It cannot equip a machine
-        // or expand a scenario's artifact mask to create one.
-        if (!e.numbers || !e.worn[i] || (receiver && (!e.retained[i] || !e.equipped[i]))) {
-            report("A campaign rule tried to transfer copies of an unavailable war machine.");
-            return false;
-        }
-        copies |= 1<<i;
-    }
-    if (upgrades && !e.levels) {
-        report("A campaign rule tried to activate disabled war machine upgrades.");
-        return false;
-    }
-    return true;
-}
-
+// Extra copies go with their machine to the next campaign map. "retained" are
+// the machines that the scenario let the hero bring. A machine that waits
+// there in the same place is another one.
 void carryMachines(const hero& source)
 {
-    bool upgrades;
-    int copies;
-    if (!campaignEquipment(source,NULL,0,upgrades,copies))
-        return;
-    const int id = source.id;
-    for (int i=0; i<3; ++i) {
-        const int key = 3*id+i;
-        if (upgrades)
-            store(CarriedMachine,key,Store::get(s_levels[i],Store::ScopeHero,id));
-        store(CarriedMachine,MachineSlots+key,(copies & (1<<i)) ? read(MachineStockpile,key) : 0);
-    }
+    for (int i=0; i<3; ++i)
+        store(CarriedMachine,3*source.id+i,max(0,machineAmount(&source,i)-1));
 }
 
 void transferMachines(const hero& source, const hero& recipient, int retained)
 {
-    bool upgrades;
-    int copies;
-    if (!campaignEquipment(source,&recipient,retained,upgrades,copies))
+    if (!running() || !countsMachines() || recipient.playerOwner<0 || recipient.id!=source.id)
         return;
-    const int id = recipient.id;
     for (int i=0; i<3; ++i) {
-        const int key = 3*id+i;
-        if (upgrades)
-            Store::set(s_levels[i],Store::ScopeHero,id,read(CarriedMachine,key));
-        if (countsMachines())
-            store(MachineStockpile,key,(copies & (1<<i)) ? read(CarriedMachine,MachineSlots+key) : 0);
+        const bool kept = (retained & (1<<i)) && equipped(&recipient,i);
+        store(MachineStockpile,3*recipient.id+i,kept ? read(CarriedMachine,3*source.id+i) : 0);
     }
 }
 

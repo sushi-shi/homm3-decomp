@@ -388,7 +388,7 @@ event("HeroSheet", dict(view=heroView, id=Range(-1, 155), owner=Range(-1, 7), vi
                         side=Range(0, 1), places=Range(0, 10), requested=Range(-1, 4), warfare=Range(0, 27),
                         mastery=Array(mastery, 28), ranks=Array(Range(0, 5), 28), order=Array(Range(0, 28), 28),
                         count=Range(0, 28), limit=Range(0, 28), hero=Text(32), profession=Text(48),
-                        level=integer, cap=integer, primary=Text(48), banked=bool, credit=integer,
+                        level=integer, cap=integer, primary=Text(48), banked=bool,
                         offers=Range(0, 3), choices=Array(Range(-1, 27), 3), promotions=Array(Range(0, 5), 3),
                         career=classFacts, detail=heroDetail, study=commanderStudy, raisingDisabled=bool,
                         pageLimit=Range(0,4)),
@@ -412,14 +412,14 @@ artifactControl = record("ArtifactControl", packed=bool, item=Range(-1,170), spe
 # Only the listener that posed a question receives the answer. Values are
 # recalculated from the same live subject before accepting a final action.
 event("HeroCommand", dict(view=heroView, hero=Range(0, 155), owner=Range(-1, 7), viewer=Range(-1, 7),
-                          side=Range(0, 1), control=Choice("skill primary button career artifact officer"), slot=Range(0, 63),
+                          side=Range(0, 1), control=Choice("skill button career artifact officer"), slot=Range(0, 63),
                           part=Choice("icon name rank"), skill=Range(-1, 27), mastery=Range(0, 5),
                           held=integer, ctrl=bool, shift=bool, alt=bool, right=bool, down=bool,
                           button=Text(64), phase=Choice("start accept input"), amount=stock,
-                          value=integer, credit=integer, room=stock, disabled=bool, description=Text(900),
+                          value=integer, disabled=bool, description=Text(900),
                           name=Text(16), level=integer, limit=Range(0, 28), ranks=Array(advanced,28),
                           career=classFacts, interactive=bool, artifact=artifactControl, study=commanderStudy),
-      dict(action=Choice("pass consume notice confirm input improve preference choose advance assignment consumeItem study"),
+      dict(action=Choice("pass consume notice confirm preference choose advance assignment consumeItem study"),
            prompt=Text(1400), title=Text(96), amount=stock, price=stock, mask=stock, use=itemUse,
            disable=bool, career=classInfo, delay=Range(0,1000),
            count=Range(0,10), cancel=Range(0,9), choices=Array(heroChoice,10), study=spellChoice), actions=True)
@@ -1644,13 +1644,7 @@ event("HenchRules", dict(hero=integer, day=integer, saved=Array(Range(-1,1000000
 campaignActor = record("CampaignActor", hero=Range(0,155), owner=Range(-1,7), human=bool,
                        localPlayer=bool, arriving=bool)
 event("CampaignHero", dict(actor=campaignActor, hench=henchRules, banner=wrapping),
-      dict(primary=bool,
-           henchman=bool, banner=bool), query=True)
-# Equipment arrives after the scenario's own inventory filter. A replacement
-# item can occupy the same slot without being the object that traveled.
-event("CampaignEquipment", dict(actor=campaignActor, levels=bool, numbers=bool,
-                                worn=Array(bool,3), retained=Array(bool,3), equipped=Array(bool,3)),
-      dict(upgrades=bool, copies=Array(bool,3)), query=True)
+      dict(henchman=bool, banner=bool), query=True)
 # Settings edits stay in the local preview until an explicit save. The
 # request starts at row -1. Row -2 redraws after a number was entered.
 henchMenu = record("HenchMenu", title=Text(100), rows=Array(Text(120),10), values=Array(amount,9),
@@ -1906,7 +1900,7 @@ event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"
            qualities=Array(Range(0,4),75), single=Text(160), multiple=Text(160),
            officer=officerLesson, lesson=equipmentLesson,
            options=Array(Range(-2,27),3), selected=Range(0,2),
-           credit=Range(0,1000), notice=Text(120), study=levelStudy), actions=True)
+           banked=bool, notice=Text(120), study=levelStudy), actions=True)
 materialCost=record("MaterialCost", units=Array(stock,6))
 # Luck of an attack: chance and damage in percent. The same numbers stand in
 # the message behind the luck picture of the hero window.

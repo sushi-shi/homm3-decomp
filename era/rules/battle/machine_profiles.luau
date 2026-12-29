@@ -27,9 +27,9 @@ local proficiency: {[Machine]: number} = {
 -- Levels bought beyond the first. They stay with a hero who loses the
 -- machine. The shop and the equipment panel use the same names in C++.
 local bought: {[Machine]: State.Saved<W.Hero>} = {
-    ballista = State.hero("machine_upgrades.ballista"),
-    cart = State.hero("machine_upgrades.cart"),
-    tent = State.hero("machine_upgrades.tent"),
+    ballista = State.career("machine_upgrades.ballista"),
+    cart = State.career("machine_upgrades.cart"),
+    tent = State.career("machine_upgrades.tent"),
 }
 local away: {[Machine]: State.Saved<W.Hero>} = {
     ballista = State.hero("machine_upgrades.ballistaAway"),

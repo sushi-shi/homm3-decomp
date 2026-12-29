@@ -3290,9 +3290,6 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
             case PRIMARY_SKILL_1_ID:
             case PRIMARY_SKILL_2_ID:
             case PRIMARY_SKILL_3_ID:
-                if (Era::primaryClick(gpHVHero, msg.codeY - PRIMARY_SKILL_0_ID,
-                                      msg.qualifier, rightMouse))
-                    break;
                 if (holding_artifact.type == eArtifactNone)
                     gpHVHero->ViewStat(msg.codeY - PRIMARY_SKILL_0_ID,
                                             rightMouse);

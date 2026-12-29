@@ -3,9 +3,13 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local State = require("../api/state")
+local W = require("../api/world")
 
 -- Scholar can add fractions of a primary point. Only whole points may be spent.
+-- The hundredths wait with the hero, also on the way to the next campaign map.
 local point = 100
+local banked = State.career("custom_primary.points")
 
 local function credits(rank: number): number
     return G.measure("reward", point, {of = "custom_primary", rank = math.clamp(rank, 0, 3), low = 1, high = 1000})
@@ -20,40 +24,37 @@ end
 
 local function bank(e: E.HeroLevel, r: E.HeroLevelResult)
     if e.phase ~= "award" or not e.human or e.setup or e.third or e.banked or G.enabled("third_class") then return end
+    local hero = assert(W.game:hero(e.hero))
+    banked:set(hero, banked:get(hero) + credits(e.scholar))
     r.action = "grant"
-    r.credit = credits(e.scholar)
+    r.banked = true
 end
 
 local function showBalance(e: E.HeroSheet, r: E.HeroSheetResult)
-    if e.view == "level" and e.banked and not G.enabled("third_class") then
-        r.primary = T.custom_primary.spendHint({points = points(e.credit)})
+    local hero = W.game:hero(e.id)
+    if e.view == "level" and e.banked and hero and not G.enabled("third_class") then
+        r.primary = T.custom_primary.spendHint({points = points(banked:get(hero))})
     end
 end
 
-local function spend(e: E.HeroCommand, r: E.HeroCommandResult)
-    if e.view ~= "hero" or e.control ~= "primary" or not e.down or e.right or not e.shift
-        or e.held >= 0 or e.owner < 0 or e.owner ~= e.viewer or G.enabled("third_class") then return end
-    local text = T.custom_primary
-    local limit = math.min(e.credit // point, e.room)
-    local balance = {points = points(e.credit)}
+local function spend(e: E.Clicked, r: E.ClickedResult)
+    local hero, ui, text = e.hero, W.ui, T.custom_primary
+    if not hero or not hero.owner or hero.owner ~= e.player or ui.held >= 0 or G.enabled("third_class") then return end
+    r.handled = true
+    local credit, room = banked:get(hero), hero:primaryRoom(e.slot)
+    local limit = math.min(credit // point, room)
+    local balance = {points = points(credit)}
+    local picture = {C.picture.attack + e.slot, math.max(0, limit)}
     if limit <= 0 then
-        r.action = "notice"
-        r.prompt = if e.room == 0 then text.limitReached() else text.insufficient(balance)
+        ui:message(if room == 0 then text.limitReached() else text.insufficient(balance), picture)
         return
     end
-    r.price = point
-    r.amount = limit
-    if e.phase == "start" then
-        r.action = "confirm"
-        r.prompt = text.improve(balance)
-    elseif e.phase == "accept" then
-        r.action = "input"
-        r.title = text.balance(balance)
-        r.prompt = text.chooseAmount({limit = limit})
-    else
-        r.action = "improve"
-        r.amount = math.min(limit, e.amount)
-    end
+    if not ui:ask(text.improve(balance), picture) then return end
+    local amount = ui:amount(text.balance(balance), text.chooseAmount({limit = limit}), 1, limit)
+    if not amount then return end
+    banked:set(hero, credit - amount * point)
+    hero:improve(e.slot, amount)
+    ui:refresh()
 end
 
 local function necromancy(e: E.HeroCommand, r: E.HeroCommandResult)

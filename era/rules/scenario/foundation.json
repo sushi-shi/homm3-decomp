@@ -116,7 +116,6 @@
       "BattleDamage": "responses.reduce",
       "BattleEstimate": "responses.forecast",
       "CampaignHero": "campaign_carryover.hero",
-      "CampaignEquipment": "campaign_carryover.equipment",
       "AdventureEnter": {"rule": "site_offers.enter", "priority": -500},
       "AdventureEnd": {"rule": "site_offers.depart", "priority": -500},
       "AdventureQuery": {"rule": "site_offers.query", "priority": -1000},

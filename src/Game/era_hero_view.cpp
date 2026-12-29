@@ -36,7 +36,7 @@
 namespace Era {
 // The list of actions in era_hero_view.h is written by hand. This line does not
 // compile once it leaves the order of schema.py.
-typedef char actionsInOrder[int(CommandImprove) == int(HeroActionImprove) && int(CommandChoose) == int(HeroActionChoose) &&
+typedef char actionsInOrder[int(CommandConfirm) == int(HeroActionConfirm) && int(CommandChoose) == int(HeroActionChoose) &&
                             int(CommandStudy) == int(HeroActionStudy) ? 1 : -1];
 
 
@@ -272,8 +272,6 @@ void levelSkills(hero* who, int primary, const int* offers, int places, SkillCar
         e.banked = primary < 0;
         if (unsigned(primary) < kNumPrimarySkills && gStatNames[primary])
             strncpy(e.primary, gStatNames[primary], sizeof(e.primary) - 1);
-        if (e.banked && e.id >= 0)
-            e.credit = read(PrimaryCredit, e.id);
         for (int i = 0; i < places && offers[i] >= 0; ++i) {
             ++e.offers;
             e.choices[i] = offeredSkill(offers[i]);
@@ -396,9 +394,6 @@ public:
         hero* h = gpGame->GetHero(THeroID(e.hero));
         if (e.control == ControlArtifact && !currentArtifact(*h, e))
             return NULL;
-        if (e.control == ControlPrimary && (h->GetStoredPrimarySkill(e.slot) != e.value ||
-            primaryRoom(h, e.slot) != e.room || read(PrimaryCredit, e.hero) != e.credit))
-            return NULL;
         if (e.control == ControlSkill && (memcmp(m_order, h->SSOrder, sizeof(m_order)) ||
             skillRank(h, e.skill) != e.mastery || skillDisabled(e) != bool(e.disabled)))
             return NULL;
@@ -412,13 +407,6 @@ hero* selectedHero(const HeroAuthority& authority, const HeroCommand& command)
 }
 
 namespace {
-bool priceFits(const Listener& listener, const HeroCommand& e, const HeroCommandResult& r)
-{
-    return e.control == ControlPrimary && e.down && !e.right &&
-           provides(listener, "primary_credit") && r.amount > 0 && r.amount <= e.room &&
-           r.price > 0 && r.amount <= e.credit / r.price;
-}
-
 bool artifactOffer(const HeroCommand& e, const HeroCommandResult& r)
 {
     if (!e.down || r.title[0] || r.amount || r.price || r.delay || r.count || r.cancel)
@@ -442,8 +430,6 @@ bool validCommandPrompt(const Listener& listener, const HeroCommand& e, const He
         return !r.amount && !r.price && !r.disable;
     if (e.control == ControlArtifact)
         return artifactOffer(e, r);
-    if (e.control == ControlPrimary)
-        return !r.disable && priceFits(listener, e, r);
     return ownsPreference(listener, e) && !r.price && !r.amount && r.disable != e.disabled;
 }
 
@@ -456,9 +442,7 @@ void askCommand(hero& h, const HeroCommand& e, const HeroCommandResult& r)
         const ArtifactControl& view = e.artifact;
         NormalDialog(r.prompt, kind, -1, -1, view.spell >= 0 ? RES_SPELL : RES_ARTIFACT,
                      view.spell >= 0 ? view.spell : view.item);
-    } else if (e.control == ControlPrimary)
-        NormalDialog(r.prompt, kind, -1, -1, RES_PRIMARY_SKILL_ATTACK + e.slot, r.amount);
-    else if (e.skill == eSecSkillNecromancy)
+    } else if (e.skill == eSecSkillNecromancy)
         NormalDialog(r.prompt, kind, -1, -1, RES_MONSTER, h.getNecromancyCreature());
     else
         NormalDialog(r.prompt, kind);
@@ -496,45 +480,14 @@ void finishCommand(const Listener& listener, const HeroAuthority& authority,
             refreshDialog();
         return;
     }
-    if (answer.mask || useRequested(answer.use)) {
-        rejectRequest(listener, "an item requires an equipment click");
+    if (answer.mask || useRequested(answer.use) || e.control != ControlSkill ||
+        answer.action != CommandPreference || !ownsPreference(listener, e) || answer.disable != offer.disable ||
+        answer.amount || answer.price || answer.prompt[0] || answer.title[0]) {
+        rejectRequest(listener, "invalid skill preference");
         return;
     }
-    if (e.control == ControlSkill) {
-        if (answer.action != CommandPreference || !ownsPreference(listener, e) || answer.disable != offer.disable ||
-            answer.amount || answer.price || answer.prompt[0] || answer.title[0]) {
-            rejectRequest(listener, "invalid skill preference");
-            return;
-        }
-        if (authority.current(e)) {
-            store(DisableNecromancy, e.hero, answer.disable);
-            refreshDialog();
-        }
-        return;
-    }
-    if (answer.action != CommandNumber || !answer.prompt[0] || !answer.title[0] ||
-        answer.disable || answer.amount != offer.amount || answer.price != offer.price) {
-        rejectRequest(listener, "invalid skill purchase question");
-        return;
-    }
-    e.amount = numberInput(answer.title, answer.prompt, answer.amount);
-    if (!e.amount || !activeListener(listener) || !authority.current(e))
-        return;
-    e.phase = CommandInput;
-    HeroCommandResult change = {0};
-    if (!emitOne(listener, e, change))
-        return;
-    if (change.action != CommandImprove || change.mask || useRequested(change.use) ||
-        change.price != offer.price || change.amount > offer.amount ||
-        change.amount > e.amount || !priceFits(listener, e, change) || change.disable ||
-        change.prompt[0] || change.title[0]) {
-        rejectRequest(listener, "invalid skill price or quantity");
-        return;
-    }
-    h = authority.current(e);
-    if (h) {
-        store(PrimaryCredit, e.hero, e.credit - change.amount * change.price);
-        h->AdjustPrimarySkill(e.slot, change.amount);
+    if (authority.current(e)) {
+        store(DisableNecromancy, e.hero, answer.disable);
         refreshDialog();
     }
 }
@@ -572,12 +525,6 @@ static bool sendCommand(hero* who, HeroCommand& e, const ButtonOwner* owner, boo
     if (e.control == ControlArtifact) {
         if (!artifactControl(*who, e) || (held && !e.artifact.machines))
             return false;
-    } else if (e.control == ControlPrimary) {
-        if (e.view != SheetHero || unsigned(e.slot) >= kNumPrimarySkills)
-            return false;
-        e.credit = read(PrimaryCredit, e.hero);
-        e.room = primaryRoom(who, e.slot);
-        e.value = who->GetStoredPrimarySkill(e.slot);
     } else if (e.control == ControlSkill) {
         if (!e.mastery || unsigned(e.skill) >= kNumSecSkills ||
             unsigned(e.slot) >= unsigned(e.view == SheetMeeting ? kNumSecSkillsPerHero : shownSkills()))
@@ -650,18 +597,6 @@ bool artifactClick(hero* who, int slot, bool packed, bool right, int modifiers, 
     e.skill = -1;
     qualifiers(e, right, modifiers);
     return heroCommand(who, e, exchange);
-}
-
-bool primaryClick(hero* who, int primary, int modifiers, bool right)
-{
-    HeroCommand e = {0};
-    e.control = ControlPrimary;
-    e.slot = primary;
-    e.skill = -1;
-    if (gpInputManager)
-        modifiers |= gpInputManager->GetCurrQuals();
-    qualifiers(e, right, modifiers);
-    return heroCommand(who, e);
 }
 
 bool skillClick(hero* who, const SkillCard& card, int slot, int part, int modifiers, bool right, int side)

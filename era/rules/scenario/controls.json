@@ -4,7 +4,6 @@
     "definitions": {"rules": {"attackDigits": true}}
   },
   "custom_primary": {
-    "exclusive": "primary_credit",
     "description": "Bank each primary skill increase. Scholar grants 25%, 50% or 100% more. Shift-click a primary skill to spend whole points. Three-choice levels take precedence.",
     "messages": {
       "spendHint": "{points} primary points available\nShift-click a primary skill to spend points.",
@@ -18,7 +17,8 @@
     "events": {
       "HeroLevel": {"rule": "hero_points.bank", "priority": 430},
       "HeroSheet": "hero_points.showBalance",
-      "HeroCommand": {"rule": "hero_points.spend", "priority": 200}
+      "Clicked": {"rule": "hero_points.spend", "priority": 200,
+                  "when": {"screen": "hero", "item": "primary", "shift": true, "right": false}}
     },
     "attributes": ["reward"],
     "bindings": [{"rule": "training_rates.study", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}]

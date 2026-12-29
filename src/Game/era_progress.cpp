@@ -188,23 +188,17 @@ void improveStats(hero* who, const HeroLevelResult& r)
             who->AdjustPrimarySkill(i, r.gains[i]);
 }
 
-bool grantLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevelResult& r,
-                const Listener& listener)
+bool grantLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevelResult& r)
 {
-    const int credit = read(PrimaryCredit, who->id);
-    if (r.credit && (!e.human || e.setup || plan.third || plan.banked || credit < 0 ||
-          credit > INT_MAX - r.credit || !provides(listener, "primary_credit") ||
-          !subscribed(onHeroCommand, listener.module)))
+    if (r.banked && (!e.human || e.setup || plan.third || plan.banked))
         return false;
     improveStats(who, r);
     // The level dialog has one line. A later lesson must leave room for
     // the note that already accompanied an earlier award.
     if (r.note[0] && (e.phase == HeroLevelPhaseEnter || !plan.note[0]))
         strcpy(plan.note, r.note);
-    if (r.credit) {
-        store(PrimaryCredit, who->id, credit + r.credit);
+    if (r.banked)
         plan.banked = true;
-    }
     return true;
 }
 
@@ -324,7 +318,7 @@ bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevel
     }
     if ((total && !grants && r.action != HeroLevelActionPrepare) ||
         total > (preparing ? 2 : e.phase == HeroLevelPhaseLessons ? 4 : 1) ||
-        (r.credit && (!grants || !award)) ||
+        (r.banked && (!grants || !award)) ||
         (r.note[0] && (!grants || (!entering && e.phase != HeroLevelPhaseLessons) || !total)) ||
         (r.notice[0] && r.action != HeroLevelActionPrepare) ||
         (r.representative && r.action != HeroLevelActionWarfare))
@@ -358,7 +352,7 @@ bool acceptLevel(hero* who, LevelPlan& plan, const HeroLevel& e, const HeroLevel
         return true;
     }
     case HeroLevelActionGrant:
-        return (entering || award || e.phase == HeroLevelPhaseLessons) && grantLevel(who, plan, e, r, listener);
+        return (entering || award || e.phase == HeroLevelPhaseLessons) && grantLevel(who, plan, e, r);
     case HeroLevelActionRecruit:
         return entering && !e.trained && provides(listener, "assignments") && trainSpy(e.hero);
     case HeroLevelActionWarfare:
