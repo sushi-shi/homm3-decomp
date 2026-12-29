@@ -36,7 +36,6 @@
 #include "era_display.h"
 #include "era_buttons.h"
 #include "era_commanders.h"
-#include "era_bank.h"
 #include "era_achievements.h"
 #include "soundmgr.h"
 #include "era_ranks.h"
@@ -60,7 +59,6 @@
 #include "state.h"
 
 #include <imm.h>
-#include <map>
 #include <stdio.h>
 #include <limits.h>
 #include <string.h>
@@ -167,11 +165,6 @@ bool windowInput(HWND window, UINT msg, WPARAM value)
     return false;
 }
 
-// Sequences such as the three radar clicks live only with the listener
-// and player that started them. A profile reload starts a new generation.
-static std::map<std::string, int> s_clicks;
-static unsigned s_clickGeneration;
-static int s_clickPlayer = -1;
 // Track the gesture only until the button handler takes it. A canceled
 // movement reminder must never rename a later shortcut or autosave.
 enum EndTurnInput { NoEndTurn, EndTurnKeyDown, EndTurnClick };
@@ -208,18 +201,11 @@ static void notice(const char* line, int picture = -1, int item = 0, bool popup 
                      -1, 0, -1, 0, -1, 0);
 }
 
-void forgetClicks()
-{
-    s_clicks.clear();
-}
-
 void ready(bool loading)
 {
     checkSpeed();
     festivalDay(loading,true);
     s_endTurn = NoEndTurn;
-    forgetClicks();
-    forgetCheats();
     if (loading) {
         loadOptions();
         recallEnhancements(true);
@@ -247,86 +233,6 @@ void ready(bool loading)
         startTrainer(r.trainer!=0,r.coordinates!=0);
         notice(r.notice);
     }
-}
-
-void battleSetup(combatManager& battle, const type_point& pos, int city, bool siege)
-{
-    if (!handles(onBattleSetup))
-        return;
-    BattleSetup e = { pos.x, pos.y, pos.z, battle.Heroes[0] ? battle.Heroes[0]->id : -1,
-        battle.Heroes[1] ? battle.Heroes[1]->id : -1, city, !battle.IsQuickCombat(),
-        pos.is_valid() ? gpGame->get_cell(pos)->GroundSet : -1, siege };
-    BattleSetupResult r = {0};
-    if (emit(e, r) && e.visible)
-        notice(r.notice);
-}
-
-bool chat(std::string& line, bool battle, bool repeatClick)
-{
-    if (!handles(onChatCommand) || network() || line.size() >= 256)
-        return false;
-    ChatCommand e = {0};
-    ChatCommandResult r = {0};
-    e.battle = battle;
-    e.repeatClick = repeatClick;
-    strcpy(e.input, line.c_str());
-    e.x = e.y = e.z = e.object = e.subtype = -1;
-    if (!battle && gpAdvManager && gpGame) {
-        const type_point p = gpAdvManager->last_map_hover;
-        if (unsigned(p.x) < MAP_WIDTH && unsigned(p.y) < MAP_HEIGHT && unsigned(p.z) < gpGame->GetNumMapLevels()) {
-            e.x = p.x;
-            e.y = p.y;
-            e.z = p.z;
-            const int viewer = gpGame->GetLocalPlayerGamePos();
-            if (mapExtra && unsigned(viewer) < kNumPlayers && (GetMapExtra(p) & (1 << viewer))) {
-                const NewmapCell* cell = gpGame->get_cell(p);
-                e.object = cell->type;
-                e.subtype = cell->objectIndex;
-            }
-        }
-    }
-    hero* who = NULL;
-    if (battle) {
-        if (gpCombatManager && unsigned(gpCombatManager->currControl) < 2)
-            who = gpCombatManager->Heroes[gpCombatManager->currControl];
-    } else if (gpCurPlayer)
-        who = gpGame->GetCurrHero();
-    e.hero = who ? who->id : -1;
-    for (int i = 0; i < 7; ++i) {
-        e.units[i] = who ? who->heroArmy.armies[i] : -1;
-        e.amounts[i] = who ? who->heroArmy.numTroops[i] : 0;
-    }
-    if (who) {
-        strncpy(e.name, who->name, sizeof(who->name));
-        e.level = who->Level;
-        e.experience = who->experience;
-        e.mana = who->mana;
-        e.movement = who->currMobility;
-        for (int j = 0; j < 4; ++j)
-            e.primary[j] = who->GetPrimarySkill(j);
-    }
-    if (!emit(e, r) || !r.action)
-        return false;
-    if (r.action == 1) {
-        // Short answers go to the message lines of the screen, as IF:L does.
-        if (strchr(r.notice, '\n'))
-            notice(r.notice);
-        else
-            chatMan.AddChat("%s", r.notice);
-        line.erase();
-        return true;
-    }
-    // Let the game apply the action and mark its normal cheat state.
-    static const char* const codes[] = {
-        "", "", "nwczion", "nwctrinity", "nwclotsofguns", "nwcneo",
-        "nwcnebuchadnezzar", "nwcoracle", "nwcwhatisthematrix",
-        "nwctheconstruct", "nwcthereisnospoon", "nwcagents", "nwcbluepill",
-        "nwcredpill", "nwcfollowthewhiterabbit", "nwcignoranceisbliss",
-        "nwcmorpheus", "gosolo"
-    };
-    if (unsigned(r.action) < sizeof(codes) / sizeof(*codes))
-        line = codes[r.action];
-    return false;
 }
 
 static bool panel(ScreenHint& e)
@@ -532,8 +438,6 @@ int adventureRole(ScreenCommand& e, int id)
     typedef TAdventureMapWindow Map;
     switch (id) {
     case Map::MAP_ID: return TargetMap;
-    case Map::CHAT_TEXT_ID: return TargetMapBack;
-    case Map::RADAR_ID: return TargetRadar;
     case Map::KINGDOM_OVERVIEW_ID: return TargetKingdom;
     case Map::ADVENTURE_OPTIONS_ID: return TargetAdventureOptions;
     case Map::SYSTEM_OPTIONS_ID: return TargetSystemOptions;
@@ -790,19 +694,15 @@ bool openPanel(const ScreenCommand& e, const ScreenCommandResult& r, const Gestu
         achievements(input.selected);
         return true;
     case OpenTownMenu:
-    case OpenPeons:
-    case OpenBank: {
+    case OpenPeons: {
         if (!gpTownManager || !gpTownManager->currTown)
             return false;
         town& city = *gpTownManager->currTown;
         if (r.panel == OpenTownMenu)
             return townMenu(city, e.device == InputKeyboard);
         const int townNumber = city.id;
-        if (r.panel == OpenPeons) {
-            if (!workers(city))
-                return true;
-        } else
-            openBank(city);
+        if (!workers(city))
+            return true;
         if (gpTownManager && gpTownManager->currTown == &city && city.id == townNumber)
             gpTownManager->RedrawTownScreen();
         return true;
@@ -869,19 +769,13 @@ bool request(const Listener& who, const ScreenCommand& e, const ScreenCommandRes
         break;
     case RequestSave:
     case RequestLoad:
-    case RequestRepeatCommand:
         if (e.screen != AdventureScreen || !gpCurPlayer || !gpCurPlayer->IsLocalHuman())
             return false;
         if (r.action == RequestSave)
             return saveGame(r.save == WriteSaveS ? ShortcutS : ShortcutF5);
-        if (r.action == RequestLoad && input.quickLoad && !network()) {
+        if (input.quickLoad && !network()) {
             *input.quickLoad = true;
             return true;
-        }
-        if (r.action == RequestRepeatCommand && e.device != InputKeyboard && e.down &&
-            input.pointer && input.pointer->is_valid()) {
-            std::string line;
-            return chat(line, false, true);
         }
         break;
     }
@@ -946,8 +840,7 @@ bool subjectAction(const ScreenCommand& e, int action)
             (e.screen == AdventureScreen && e.role == TargetEnemyHero));
 }
 
-// Validate the command against the kind of screen before committing
-// its click state or letting it preempt a lower-priority listener.
+// Check that the screen can act on this command before it preempts another listener.
 bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Gesture& input)
 {
     switch (r.action) {
@@ -967,8 +860,7 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
         case OpenCommander:
         case OpenAchievements: return e.screen == HeroScreen;
         case OpenTownMenu:
-        case OpenPeons:
-        case OpenBank: return e.screen == TownScreen;
+        case OpenPeons: return e.screen == TownScreen;
         default: return false;
         }
     case RequestEdit:
@@ -984,8 +876,7 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
                (e.screen == BattleScreen && e.role == TargetGeneral && unsigned(e.slot) < 2);
     case RequestNavigate: return e.screen == AdventureScreen && e.role == TargetMap && e.down;
     case RequestSave:
-    case RequestLoad:
-    case RequestRepeatCommand: return e.screen == AdventureScreen;
+    case RequestLoad: return e.screen == AdventureScreen;
     default: return false;
     }
 }
@@ -993,15 +884,8 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
 bool propose(const Listener& who, ScreenCommand& e, ScreenCommandResult& r, const Gesture* input,
              int previous = PromptNone)
 {
-    if (s_clickGeneration != who.generation || s_clickPlayer != e.player) {
-        forgetClicks();
-        s_clickGeneration = who.generation;
-        s_clickPlayer = e.player;
-    }
     memset(&r, 0, sizeof(r));
     r.picture = -1;
-    std::map<std::string, int>::const_iterator before = s_clicks.find(who.module);
-    e.clicks = r.clicks = before == s_clicks.end() ? 0 : before->second;
     e.followers = followers(who, e);
     if (!emitOne(who, e, r))
         return false;
@@ -1027,8 +911,6 @@ bool propose(const Listener& who, ScreenCommand& e, ScreenCommandResult& r, cons
         rejectRequest(who, "invalid town upgrade order");
         return false;
     }
-    if (r.clicks != e.clicks)
-        s_clicks[who.module] = r.clicks;
     return r.action != RequestNone;
 }
 
@@ -1211,7 +1093,6 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
                   gpCombatManager->IsLocalHuman[gpCombatManager->currControl];
     e.people = screen == BattleScreen && gpCombatManager && gpCombatManager->IsHuman[0] && gpCombatManager->IsHuman[1];
     e.actor = e.localSide ? selectedUnit(*gpCombatManager) : -1;
-    e.cheatMode = read(CheatMode, 0);
     e.network = network();
     e.enhancements = enhancements();
     e.heldA = screen == TownScreen && (GetKeyState('A') & 0x8000) != 0;

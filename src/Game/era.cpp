@@ -40,7 +40,7 @@
 #include "era_translation.h"
 #include "era_wallpaper.h"
 #include "era_sites.h"
-#include "era_bank.h"
+#include "era_market.h"
 #include "era_machines.h"
 #include "artifact.h"
 #include "sskilltraits.h"
@@ -738,9 +738,7 @@ int mithrilValue() { return hasMithril() && handles(onMithrilFind) ? g_rules.mit
 bool mithrilEnhancements() { return hasMithril() && handles(onEnhance); }
 bool upgradedTent() { return g_rules.upgradedTent != 0; }
 bool reMagic() { return g_rules.remagic != 0; }
-bool bank() { return g_rules.bank != 0; }
 bool transfers() { return g_rules.transfers || Rules::available(Rules::Market) || Rules::available(Rules::Project); }
-bool smallLoans() { return !bank() && g_rules.smallLoans != 0; }
 bool veil() { return g_rules.veil != 0; }
 bool capturesSites() { return g_rules.captureSites != 0; }
 int disguiseUnit() { return veil() ? g_rules.disguises : -1; }

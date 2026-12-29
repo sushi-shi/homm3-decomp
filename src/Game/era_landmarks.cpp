@@ -39,7 +39,6 @@
 #include "era_options.h"
 #include "era_night.h"
 #include "era_ranks.h"
-#include "era_bank.h"
 #include "era_repairs.h"
 #include "advmgr.h"
 #include "adventuremapwindow.h"

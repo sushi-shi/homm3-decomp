@@ -30,7 +30,6 @@
 #include "era_fate.h"
 #include "era_conversion.h"
 #include "era_profile.h"
-#include "era_editor.h"
 #include "era_maps.h"
 #include "era_neutral.h"
 #include "era_options.h"
@@ -503,28 +502,6 @@ static bool rejectCell(const Listener& who, const char* reason, int cell)
     return rejectMemory(who, message);
 }
 
-// An existing rule can keep using its original save rows through private
-// cells. No duplicate module value or subscription is needed to load them.
-// A player preference follows the current owner, even on a hero walk.
-struct HeroCell {
-    const char* module;
-    int cell;
-    Field field;
-    unsigned limit;
-    enum Scope { Hero, Owner } scope;
-
-    int index(int actor, int player) const
-    {
-        return scope == Owner ? player : actor - FirstHero;
-    }
-};
-
-static const HeroCell s_heroCells[] = {
-    {"estate_income", 0, EstateChoice, 15, HeroCell::Hero},
-    {"estate_income", 1, EstateGift, 8, HeroCell::Hero},
-    {"estate_income", 2, EstateTold, 1, HeroCell::Owner}
-};
-
 bool readMemory(const Listener& who, const MemoryActor& actor, int* cells)
 {
     memset(cells, 0, 16 * sizeof(*cells));
@@ -537,12 +514,6 @@ bool readMemory(const Listener& who, const MemoryActor& actor, int* cells)
     if (slot >= 0)
         for (int i = 0; i < 16; ++i)
             cells[i] = read(ModuleValue, memoryIndex(slot, actor.m_actor, i));
-    if (actor.m_actor >= FirstHero && actor.m_actor < FirstTown)
-        for (size_t j = 0; j < sizeof(s_heroCells) / sizeof(s_heroCells[0]); ++j) {
-            const HeroCell& row = s_heroCells[j];
-            if (!strcmp(who.module, row.module))
-                cells[row.cell] = read(row.field, row.index(actor.m_actor, actor.m_owner));
-        }
     return true;
 }
 
@@ -573,20 +544,8 @@ bool prepareMemory(const Listener& who, const MemoryActor& actor, const int* cel
             delta += (edits[i].value != 0) - (live[i] != 0);
         }
     }
-    unsigned unbound = changed;
-    if (changed && actor.m_actor >= FirstHero && actor.m_actor < FirstTown)
-        for (size_t j = 0; j < sizeof(s_heroCells) / sizeof(s_heroCells[0]); ++j) {
-            const HeroCell& row = s_heroCells[j];
-            const unsigned bit = 1u << row.cell;
-            if (!(changed & bit) || strcmp(who.module, row.module))
-                continue;
-            if (unsigned(pending.m_values[row.cell]) > row.limit)
-                return rejectCell(who, "value outside the saved field", row.cell);
-            pending.m_keys[row.cell] = key(row.field, row.index(actor.m_actor, actor.m_owner));
-            unbound &= ~bit;
-        }
     int slot = moduleSlot(who.module);
-    if (slot < 0 && unbound) {
+    if (slot < 0 && changed) {
         slot = availableSlot();
         if (slot >= ModuleSlots)
             return rejectMemory(who, "no free module memory slot");
@@ -598,7 +557,7 @@ bool prepareMemory(const Listener& who, const MemoryActor& actor, const int* cel
         strcpy(pending.m_module, who.module);
         pending.m_slot = slot;
         for (int cell = 0; cell < 16; ++cell)
-            if (unbound & (1u << cell))
+            if (changed & (1u << cell))
                 pending.m_keys[cell] = key(ModuleValue, memoryIndex(slot, actor.m_actor, cell));
         pending.m_revision = s_revision;
         pending.m_edits = changed;
@@ -658,33 +617,6 @@ void keepState(bool restore)
         s_beforeNames = s_slots;
         s_haveBattle = true;
     }
-}
-
-void reportPath(char* path,int size)
-{
-    const char* dir=profileDirectory();
-    _snprintf(path,size-1,"%s\\ermvardump.txt",dir ? dir : ".");
-    path[size-1]=0;
-}
-
-// The dump of the cheat menu ("1 wog - cheat menu.erm" 512). The original numbers
-// its lines and writes each variable that is not 0. Here these are the values that
-// the scripts keep in the save, with the number of the field from era/state.h.
-bool exportState()
-{
-    char path[MAX_PATH];
-    reportPath(path,sizeof(path));
-    FILE* out=fopen(path,"wt");
-    if (!out) {
-        report("The dump of the script values could not be written.");
-        return false;
-    }
-    fprintf(out,"[Variable Dump]\n");
-    int line=0;
-    for (State::const_iterator it=g_state.begin();it!=g_state.end();++it)
-        if (it->second && (it->first >> 24) != ModuleName && (it->first >> 24) != ModuleValue)
-            fprintf(out,"%d=s%u[%u] = %d\n",++line,it->first>>24,it->first&0xffffff,it->second);
-    return fclose(out)==0;
 }
 
 void clearState()

@@ -32,7 +32,6 @@
 #include "era_stock.h"
 #include "era_cave.h"
 #include "era_commanders.h"
-#include "era_bank.h"
 #include "castle.h"
 #include "recruit.h"
 #include "exec.h"

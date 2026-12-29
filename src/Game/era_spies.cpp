@@ -23,7 +23,6 @@
 #include "era_hero_view.h"
 #include "era_inventory.h"
 #include "era_changes.h"
-#include "era_bank.h"
 #include "era_dialog.h"
 #include "era_window.h"
 #include "castle.h"

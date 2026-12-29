@@ -2434,13 +2434,10 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCycleTimers();
         break;
 
-    case COMBAT_ACTION_ARMY_MOVE: {
+    case COMBAT_ACTION_ARMY_MOVE:
         any_action_taken = true;
         ResetCyclingCreatures();
-        bool maneuver = !InPlacementPhase && Era::maneuver(currentArmy, giNextActionGridIndex,
-                                                            !is_computer_action());
-        bool reached = currentArmy->move_to(giNextActionGridIndex, true);
-        if (reached)
+        if (currentArmy->move_to(giNextActionGridIndex, true))
             action.finish();
         currentArmy->joustBonus = 0;
         currentArmy->sMonInfo.attributes |= creatureDone;
@@ -2449,18 +2446,10 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             ResetMouse();
             return 2;
         }
-        if (maneuver && reached && currentArmy->numTroops > 0 && !currentArmy->IsIncapacitated()) {
-            currentArmy->eraManeuver = true;
-            currentArmy->sMonInfo.attributes &= ~creatureDone;
-            currentArmy->sMonInfo.attributes |= creatureMorale;
-            UpdateGrid(0, 1);
-        } else {
-            CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
-        }
+        CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         iReturn = 1;
         ResetCycleTimers();
         break;
-    }
 
     case COMBAT_ACTION_ARMY_SHOOT_ATTACK:
         any_action_taken = true;
@@ -2580,10 +2569,6 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 
     case COMBAT_ACTION_ARMY_WAIT:
         currentArmy->sMonInfo.attributes |= creatureWaiting;
-        if (currentArmy->eraManeuver) {
-            currentArmy->eraManeuver = false;
-            currentArmy->sMonInfo.attributes &= ~creatureMorale;
-        }
         if (!InPlacementPhase) {
             std::string message;
             if (currentArmy->numTroops == 1)

@@ -151,7 +151,6 @@ set(era_sources
   era_talents.cpp
   era_rematch.cpp
   era_attack_choice.cpp
-  era_bank.cpp
   era_curses.cpp
   era_emissary.cpp
   era_ten_skills.cpp

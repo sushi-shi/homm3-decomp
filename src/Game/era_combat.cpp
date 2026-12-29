@@ -248,16 +248,6 @@ static int rangeTo(const army* stack, int hex)
     return distance;
 }
 
-bool maneuver(army* who, int destination, bool human)
-{
-    if (!handles(onManeuver) || !who || !human || !combatManager::ValidHex(destination))
-        return false;
-    Maneuver e = { who->armyType, who->Is(creatureShootingArmy),
-        who->Is(creatureTwoAttacks), human, rangeTo(who, destination), who->eraManeuver };
-    ManeuverResult r = {0};
-    return emit(e, r) && r.extra != 0;
-}
-
 static bool option(army* who, army* target, bool computer, bool selected, StackActionResult& r)
 {
     if (!handles(onStackAction) || !who || !target || who == target ||

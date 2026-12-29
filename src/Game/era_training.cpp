@@ -31,7 +31,6 @@
 #include "soundmgr.h"
 #include "spelldefs.h"
 #include "bridge.h"
-#include "state.h"
 
 #include <stdio.h>
 #include <limits.h>
@@ -94,42 +93,6 @@ bool studySpell(hero* who,LevelPlan& plan,const HeroLevel& e,const HeroLevelResu
     return true;
 }
 
-// WoG 205: experience every morning.
-static void learn(hero* who,int players)
-{
-    LearningDay e={who->SSLevel[eSecSkillLearning],players};
-    LearningDayResult r={0};
-    if (emit(e,r) && r.experience>0 && who->experience<=INT_MAX-r.experience &&
-        (!gpGame->sMapHeader.m_maxHeroLevel || who->Level<gpGame->sMapHeader.m_maxHeroLevel))
-        who->GiveExperience(r.experience,1,false);
-}
-
-// WoG 203: resources every week. The hero keeps the kinds from the first time on.
-static void collectEstates(hero* who,bool human)
-{
-    EstateWeek e={who->SSLevel[eSecSkillEstates]};
-    EstateWeekResult r={{0}};
-    int i;
-    for (i=0; i<3; ++i)
-        r.goods[i]=e.goods[i]=read(EstateGoods,who->id*3+i)-1;
-    strncpy(e.hero,who->name,sizeof(e.hero)-1);
-    if (!emit(e,r))
-        return;
-    std::vector<type_dialog_resource> pictures;
-    for (i=0; i<3; ++i) {
-        if (r.goods[i]!=e.goods[i])
-            store(EstateGoods,who->id*3+i,r.goods[i]+1);
-        if (r.amount[i])
-            addPicture(pictures,r.goods[i],r.amount[i]);
-    }
-    if (human)
-        askPictures(r.notice,pictures,NORMAL_DIALOG_DEFAULT,NULL);
-    for (i=0; i<3; ++i)
-        if (r.amount[i])
-            who->GiveResource(EGameResource(r.goods[i]),r.amount[i]);
-}
-
-// WoG 211: a spell every week.
 static void research(hero* who,bool human)
 {
     Research e={who->SSLevel[eSecSkillMagicScholar],who->SSLevel[eSecSkillWisdom],
@@ -149,38 +112,16 @@ static void research(hero* who,bool human)
     }
 }
 
-void skillWeek(hero* who,bool human)
+void weeklyResearch(int owner)
 {
-    if (handles(onEstateWeek) && who->SSLevel[eSecSkillEstates])
-        collectEstates(who,human);
-    if (handles(onResearch) && who->SSLevel[eSecSkillMagicScholar])
-        research(who,human);
-}
-
-// Script 30: every hero of the player learns before the weekly part starts.
-void skillMorning(int owner)
-{
-    if (gpGame->get_current_turn()<=1 || owner<0)
+    if (owner<0 || gpGame->get_current_turn()<=1 || gpGame->day!=1 || !handles(onResearch))
         return;
     const bool human=gpGame->IsLocalHuman(owner);
-    int players=0, i;
-    for (i=0; i<kNumPlayers; ++i)
-        if (!gpGame->playerDead[i])
-            ++players;
-    hero* own[kNumHeroes];
-    int count=0;
-    for (i=0; i<kNumHeroes; ++i) {
+    for (int i=0; i<kNumHeroes; ++i) {
         hero* who=gpGame->GetHero(THeroID(i));
-        if (who->id==i && who->playerOwner==owner)
-            own[count++]=who;
+        if (who->id==i && who->playerOwner==owner && who->SSLevel[eSecSkillMagicScholar])
+            research(who,human);
     }
-    if (handles(onLearningDay))
-        for (i=0; i<count; ++i)
-            if (own[i]->SSLevel[eSecSkillLearning])
-                learn(own[i],players);
-    if (gpGame->day==1)
-        for (i=0; i<count; ++i)
-            skillWeek(own[i],human);
 }
 
 int tacticsSpeed(const hero* who)

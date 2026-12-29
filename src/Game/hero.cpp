@@ -3599,7 +3599,7 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                          !(Era::moduleSetting("disable_necromancy") >= 0 &&
                            ((msg.qualifier | gpInputManager->GetCurrQuals()) & MESSAGE_MODIFIER_CONTROL_KEYS)) &&
                          Era::chooseUndead(gpHVHero)) ||
-                        Era::chooseSkill(gpHVHero, skill, skillPart + 1, rightMouse)) {
+                        (icon && Era::chooseWarfareSkill(gpHVHero, skill, rightMouse))) {
                         SetupHeroView();
                         break;
                     }
@@ -5337,7 +5337,7 @@ i32 hero::GetEstatesBonus() const
     if (SSLevel[eSecSkillEstates] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEstates) {
-            if (Era::plainEstates() || Era::advancedClasses())
+            if (Era::advancedClasses())
                 bonus += bonus * Level * 5 / 100;
             else
                 bonus = bonus * (Level * Era::skillSpecialty() + 1.0f);
@@ -5346,7 +5346,7 @@ i32 hero::GetEstatesBonus() const
     if (akHeroSpecificAbilities[id].m_type == eHeroAbilityResource
         && akHeroSpecificAbilities[id].m_subject == GOLD)
         bonus += 350;
-    return bonus + Era::estateIncome(this);
+    return bonus;
 }
 
 float hero::GetEagleEyeChance() const

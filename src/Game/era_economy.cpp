@@ -20,7 +20,6 @@
 #include "era_ranks.h"
 #include "era_factions.h"
 #include "era_town.h"
-#include "era_bank.h"
 #include "era_cells.h"
 #include "era_dialog.h"
 #include "era_calendar.h"
@@ -228,7 +227,7 @@ bool townRemark(char* buffer, int capacity, TownRemark kind, int owner, int numb
 {
     if (!handles(onTownNote))
         return false;
-    TownNote e = {kind, number, owner, bank() ? LenderBank : smallLoans() ? LenderLoans : LenderNone};
+    TownNote e = {kind, number, owner};
     TownNoteResult r = {{0}};
     if (!emit(e, r) || !r.message[0] || int(strlen(r.message)) >= capacity)
         return false;

@@ -157,7 +157,7 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # comes once after the window is drawn, if it asks for it, and "x" and "y" are
 # the mouse inside the window.
 windowKind = Choice("difficulty guards computer mixed henchmen mixture enhancements town guild research choice spells market trainer commander battlefield "
-                    "merits award wanted kingdom captive execution promotion heroClass heroClassTen classTable level nightTwo nightThree bank bankRate "
+                    "merits award wanted kingdom captive execution promotion heroClass heroClassTen classTable level nightTwo nightThree "
                     "bonusTable commanderClass commanderAbility bonusPage commanderChoice commanderPromotion commanderSpells workshop goblinFind spellTraining timeMarket artifactSets classOptions")
 windowAction = Choice("open press release right wheel key answer move outside shown")
 windowOp = Choice("text frame set clear color sprite picture player x y width height enable hint hotkey")
@@ -212,7 +212,7 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool, human
            townEstates=bool, workers=bool,
            unarmedSpeed=Range(0, 20), searchDistance=Range(0, 65535), searchSlot=Range(0, 3),
            veil=bool, veilMorale=Range(-3, 0), disguises=Range(0, 196), captureSites=bool,
-           bank=bool, transfers=bool, smallLoans=bool,
+           transfers=bool,
            halfSeventh=bool, basicRanks=bool, battleTraining=bool, remagic=bool, mithril=bool, mithrilValue=stock,
            upgradedTent=bool, neutralTown=bool,
            guardGrowth=bool, advanced=bool, wallpapers=bool,
@@ -235,9 +235,6 @@ event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=polic
            tier=Range(-1,9), horde=stat, flying=bool, mindImmune=bool, breath=bool, shooter=bool,
            noMeleePenalty=bool, wide=bool, fireImmune=bool, high=amount, low=amount,
            undead=bool, dragon=bool, king=bool, around=bool, mixTown=Range(-1,8)))
-# The values script 41 changes on the first day, after every other rule.
-event("HardBattle", dict(id=creatureId, level=integer, hitPoints=amount, shots=stat, defense=stat, speed=stat),
-      dict(hitPoints=amount, shots=stat, defense=stat, speed=stat, cost=Array(amount, 7)))
 # MA:U. elsewhere: outside of a visit to a Hill Fort, for example when a wild stack
 # splits. Some upgrades are there for the visit only. The first map scan sees
 # the instructions, before later OnAfterErmInstructions handlers run.
@@ -275,7 +272,7 @@ challenge = record("Challenge", day=stock, ai=integer, guards=integer, neutrals=
 # resource substitutions. Defeat uses map memory and names the defeated seat.
 turnPhase = Choice("day begin settle ready end restore starting weekly defeat")
 turnSubject = Choice("summary hero ranking object offer stock afterHeroes")
-turnWalk = Choice("none heroes roster ranking objects accounts markets dwellings heroesThenSummary inventories actors tavern")
+turnWalk = Choice("none heroes roster ranking objects markets dwellings heroesThenSummary inventories actors tavern")
 # The guild has market -1. A live offer refers to a vacant slot and,
 # after a draw, the item returned by the native artifact pool.
 offerClass = Choice("none treasure minor major relic")
@@ -310,7 +307,6 @@ turnMonster = record("TurnMonster", tier=integer, count=Range(0,4095), growth=in
                      fight=integer, target=creatureId, comparison=integer)
 turnMonsterChange = record("TurnMonsterChange", count=Range(0,4095), upgrade=bool, recordCap=bool,
                            action=monsterChange, keepLoot=bool)
-lender = Choice("none loans bank")
 # The inventory walk reads the current artifact and spell tables for
 # each occupied slot. Other walks need only the IDs in Inventory.
 packDetails = record("PackDetails", quality=Array(integer,64), component=Array(bool,64),
@@ -382,7 +378,7 @@ event("Turn", dict(phase=turnPhase, subject=turnSubject, interactive=bool, step=
                    day=integer, weekday=integer, week=integer, month=integer,
                    first=bool, firstHuman=bool, player=Range(-1, 7), players=Array(ally, 8),
                    wallet=wallet, hero=turnHero, army=Array(troopSlot, 7), memory=memoryCells,
-                   generated=bool, candidates=turnCandidates, options=challenge, site=turnSite, lender=lender,
+                   generated=bool, candidates=turnCandidates, options=challenge, site=turnSite,
                    magicWeek=Range(0,46), difficulty=Range(0,4), mithril=bool, relics=Array(bool,3),
                    defeated=Range(-1,7), harvest=harvestView,
                    monster=turnMonster, handicapWeek=stock, policy=policy, guard=guardView,
@@ -657,9 +653,6 @@ event("ManaRecovery", dict(maximum=integer, mysticism=advanced, specialist=bool,
                            flat=Range(0,10000), percent=Range(0,100), supply=stat),
       dict(rate=amount, details=Text(420), mapHint=Text(300), mode=Choice("normal adjust replace supplement"),
            mana=integer), query=True)
-event("StudyMovement", dict(movement=integer, learning=mastery, inTown=bool, buildings=Range(0, 6),
-                            survivors=Range(0, 8), level=integer, limit=integer),
-      dict(consume=bool, experience=amount))
 
 
 event("TerrainCost", dict(surface=Range(0, 12), pathfinder=integer), dict(cost=Array(Range(0, 1000), 4)))
@@ -711,9 +704,6 @@ event("CityCapacity", dict(tier=Range(0, 6), town=Range(0, 8), growth=stat,
       dict(limit=Range(0, 32767), wages=stock))
 
 
-event("LootReminder", dict(player=integer),
-      dict(prompt=Text(256), enable=Text(128), leave=Text(128)))
-
 event("ShareExperience", dict(teacher=Text(64), student=Text(64), female=bool,
                               mastery=mastery, credit=damage, movement=integer,
                               available=integer, human=bool),
@@ -725,9 +715,6 @@ event("StartingArmy", dict(ability=integer, subject=integer, result=creatureId,
 event("ArmyBudget", dict(fight=Array(integer, 3), budget=amount), dict(counts=Array(amount, 3)))
 
 
-event("Maneuver", dict(creature=creatureId, shooter=bool, twice=bool,
-                       human=bool, distance=integer, spent=bool),
-      dict(extra=bool))
 event("AvoidSpell", dict(creature=creatureId, indirect=bool, disabled=bool),
       dict(evade=bool, log=Text(160)))
 # ECombatAction in game order. Keep the requested order across changes of
@@ -804,7 +791,6 @@ event("BattleAction", dict(stage=Choice("before order concluding after round tur
            change=orderChange, recovery=orderRecovery, raid=raidOrder,
            scroll=Choice("keep enable disable charge cast aim"), chance=Range(0,200),
            index=Range(0,4), target=Range(0,186)), actions=True)
-event("BattleMode", dict(creature=creatureId), dict(toggle=bool))
 event("StackAction", dict(creature=creatureId, name=Text(128), count=damage, initial=damage,
                           health=damage, hp=damage, casts=integer, impaired=bool,
                           speed=stat, distance=integer, alternate=bool, computer=bool,
@@ -856,48 +842,6 @@ event("DragonTown", dict(faction=Range(0, 8), towns=Range(0, 72), clear=bool,
                           stock=Array(integer, 7), used=Range(0, 65535), accepted=bool),
       dict(build=bool, price=Array(amount, 7), name=Text(32), names=Range(0, 65535),
            fort=Range(0, 3), guild=Range(0, 5), message=Text(600)))
-
-
-# One account settlement contains all seven installments. Loan resource 7
-# denotes Mithril in WoG 105. The Leprechaun bank handles resources 0..6.
-accountLines = Array(record("AccountLine", limit=stock, debt=stock, due=stock, divisor=Range(0,100000)), 7)
-settlement = Array(record("Installment", limit=stock, divisor=Range(0,100000), pay=stock, fine=stock), 7)
-event("Account", dict(lender=lender, day=integer, difficulty=Range(0,4), wallet=wallet,
-                      lines=accountLines, debt=stock, resource=Range(-1,7),
-                      silos=Array(stat,9), halls=Array(stat,4), grails=stat, mines=Array(stat,7),
-                      producers=Array(stat,7), estates=stat, items=Array(amount,10), memory=memoryCells),
-      dict(post=bool, payment=resourceDelta, lines=settlement, notice=Text(400), memory=memoryEdits), actions=True)
-# The native side supplies construction facts by building id. One pure
-# quote covers all offers on the seven pages, including early payoff.
-loanQuote = record("LoanQuote", receive=stock, owe=stock, daily=stock)
-creditProject = record("CreditProject", built=bool, available=bool, cost=Array(stock,7))
-event("LoanBook", dict(wallet=wallet, lines=accountLines, projects=Array(creditProject,44)),
-      dict(cash=Array(record("CashOffers", rows=Array(loanQuote,7), payoff=Range(0,100000)),7),
-           targets=Array(record("TargetOffer", ready=bool, building=Range(-1,43),
-                                rows=Array(loanQuote,7)),5)), query=True)
-# Only a release on a listed control can sign the corresponding offer.
-# A project with building -1 is the emergency gold loan.
-bankOrder = Choice("cancel page cash repay target")
-bankButton = record("BankButton", item=integer, order=bankOrder, line=Range(-1,11),
-                    row=Range(0,6), memory=memoryEdits)
-event("BankOffice", dict(town=integer, name=Text(32), faction=Range(0,8),
-                         page=Range(-1,11), clerk=Range(0,11), memory=memoryCells,
-                         book="LoanBook", offers="LoanBookResult"),
-      dict(claimed=bool, clerk=Range(0,11), count=Range(0,21),
-           buttons=Array(bankButton,21), view="WindowResult"), actions=True)
-# The marketplace owns the chosen recipient and rechecks the town and
-# wallet after each question. Replies with choice -1 are cancellations.
-bankStep = Choice("start menu resource recipient amount all borrow terms loan")
-bankQuestion = Choice("finish message menu resources players number")
-event("BankVisit", dict(phase=bankStep, choice=integer, amount=stock, resource=Range(-1,7),
-                        recipient=Range(-1,7), town=integer, faction=integer, market=bool,
-                        lending=bool, mithril=bool, day=integer, wallet=wallet,
-                        debt=stock, debtKind=Range(-1,7), names=Array(Text(24),8),
-                        resources=Array(Text(24),8), memory=memoryCells),
-      dict(claimed=bool, action=bankQuestion, phase=bankStep,
-           prompt=Text(700), title=Text(80), options=Array(Text(80),4),
-           offers=Array(stock,8), pictures=Array(record("BankPicture",kind=integer,id=integer),2),
-           transfer=transfer, receive=stock, debt=stock, memory=memoryEdits), actions=True)
 
 
 # Bound movement endpoints. Two-slot operations use positions 0 and 1.
@@ -1034,13 +978,13 @@ screen = Choice("adventure battle hero meeting town recruit hall kingdom options
 screenDevice = Choice("keyboard left right")
 screenKey = Choice("none A B C D E F G H I J K L M N O P Q R S T U V W X Y Z "
                    "F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 digit space tilde pageUp pageDown other")
-screenRole = Choice("none button map radar mapBack kingdom adventureOptions systemOptions nextHero endTurn "
+screenRole = Choice("none button map kingdom adventureOptions systemOptions nextHero endTurn "
                     "heroPortrait heroLocator townLocator portrait name classLabel artifact backpack spellbook "
                     "backpackArrow backpackView army primary experience experienceIcon mana luck morale specialty "
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero markedSpell")
-screenAction = Choice("none consume notice save load repeatCommand edit trainer mode career panel order navigate "
+screenAction = Choice("none consume notice save load edit trainer mode career panel order navigate "
                       "banner upgrade inspect surrender research prompt preference cast assign clear study")
-screenPanel = Choice("none difficulty portals enhancements townMenu peons achievements bank commander messages week")
+screenPanel = Choice("none difficulty portals enhancements townMenu peons achievements commander messages week")
 screenMove = Choice("none route selectHero dismissHero")
 screenSave = Choice("none S F5")
 screenMode = Choice("none melee ranged magic")
@@ -1055,31 +999,14 @@ event("ScreenCommand", dict(screen=screen, device=screenDevice, down=bool, key=s
       step=Range(0,8), reply=integer, mapHero=integer, mapName=Text(48),
       townShortcut=bool, shift=bool, ctrl=bool, leftCtrl=bool, alt=bool, heldA=bool,
       role=screenRole, slot=Range(-1,29), skillsArea=bool, covered=bool, button=Text(24), hero=integer, player=integer,
-      cheatMode=Range(-1,1), network=bool, clicks=Range(0,3), scanner=bool, tool=Range(0,9),
+      network=bool, scanner=bool, tool=Range(0,9),
       localSide=bool, people=bool, actor=creatureId, magicWeek=Range(0,46),
       stockChanges=Array(wrapping,7), enhancements=Range(-1,511), friendly=bool, upgrades=upgradeQuote, sight=inspection,
       followers=followers, spell=Range(-1,69), tactics=bool, cast=bool, unlimited=bool),
       dict(action=screenAction, panel=screenPanel, move=screenMove, save=screenSave, mode=screenMode, order=screenOrder,
-           entry=editCommand, selection=Range(-1,9), selected=Array(bool,14), clicks=Range(0,3), prompt=prompt,
+           entry=editCommand, selection=Range(-1,9), selected=Array(bool,14), prompt=prompt,
            notice=Text(768), popup=bool, allowNative=bool, picture=Range(-1,40), item=integer,
            inspect=inspectionCost, pause=bool), actions=True)
-# The cheat menu of WoG. The script runs from its start for each step and gets the
-# answers so far: the reply of a box, the number that "find" found or -1, and with
-# "name" and after a line of text the text. "changes" are made before the next box.
-# "kind" selects a list of names. "part" allows words inside a longer name.
-# With a box "words" is the caption below its picture. "uses" counts
-# accepted edits since the map was opened.
-cheatOperation = Choice("switch forget remember reveal hide unit training artifact loss experience report luck morale "
-                        "movement mana spell resource primary skill heroOwner stack townOwner build buildAll level")
-cheatStep = Choice("close box find name")
-cheatList = Choice("creature artifact spell skill building")
-cheatChange = record("CheatChange", operation=cheatOperation, id=integer, value=integer, assign=bool, unit=integer)
-event("CheatMenu", dict(entry=editCommand, index=integer, asked=Range(0,16), replies=Array(integer,16),
-                        lines=Array(Text(64),16), name=Text(64), listed=bool, owner=Range(-1,7), level=integer,
-                        primary=Array(integer,4), slot=Range(-1,6), unit=integer, count=integer, unitName=Text(64),
-                        cheatMode=Range(-1,1), uses=integer, remembered=Array(Range(0,12),3), path=Text(260)),
-      dict(action=cheatStep, box=box, kind=cheatList, words=Text(64), part=bool, id=integer, uses=Range(0,4),
-           count=Range(0,10), changes=Array(cheatChange,10)))
 # Game Enhancement Mod. A negative flag value defers to the launcher's profile.
 gemFlags=Range(-1,511)
 townContext = record("TownContext", town=integer, faction=integer, visiting=integer,
@@ -1113,17 +1040,6 @@ event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(
                          width=integer, height=integer, levels=Range(1, 2), day=integer,
                          difficulty=integer, players=Array(seat, 8)),
       dict(notice=Text(400),trainer=bool,coordinates=bool))
-event("BattleSetup", dict(x=integer, y=integer, z=integer, attacker=integer, defender=integer,
-                          town=integer, visible=bool, terrain=integer, siege=bool),
-      dict(notice=Text(200)))
-event("ChatCommand", dict(battle=bool, input=Text(256), repeatClick=bool,
-                          hero=integer, name=Text(64), level=integer, experience=integer,
-                          mana=integer, movement=integer, primary=Array(integer,4),
-                          units=Array(creatureId,7), amounts=Array(integer,7),
-                          x=integer, y=integer, z=integer, object=integer, subtype=integer),
-      dict(action=Choice("normal message build angels machines levelup moves puzzle show "
-                         "resources spells knights lose win luck hide morale ai"),
-           notice=Text(640)))
 
 
 # Every stage selects its listeners before taking any random draws.
@@ -1153,19 +1069,6 @@ event("Warfare", dict(change=Choice("initialize set cycle choose"),
                       mastery=Array(mastery, 3)),
       dict(representative=Range(-1, 27), level=mastery))
 event("WarfareText", dict(level=mastery), dict(text=Text(1024)))
-# "refuse" shows the prompt alone. "forget" happens when the visitor answers no.
-event("Estates", dict(level=integer, experience=integer, rank=mastery,
-                       specialist=bool, choice=Range(0, 15)),
-      dict(extra=amount))
-# "choice" is the original's w47: 1 to 7 a kind given all the time, 8 the kind of the
-# weekday, 9 to 15 a kind the player chose. The kinds are wood with ore, mercury, sulfur,
-# crystal, gems, gold and mithril. "given" is the kind of the last morning plus one.
-event("EstateView", dict(level=integer, rank=mastery, specialist=bool, weekday=Range(1, 7),
-                         luck=integer, mithril=bool, choice=Range(0, 15), given=Range(0, 8),
-                         experience=integer, base=integer, title=Text(40), area=Range(1, 3),
-                         left=bool, mine=bool),
-      dict(handled=bool, choice=Range(0, 15), text=Text(1200), ask=bool, wood=bool, resource=Range(-1, 7),
-           amount=integer, question=Text(200)))
 event("FieldHospital", dict(rank=mastery, level=integer, specialist=bool,
                             upgraded=bool, equipped=bool),
       dict(tents=Range(0, 1000), cure=mastery, spells=Range(0, 3)))
@@ -1283,23 +1186,17 @@ adventureProgress = record("AdventureProgress", previousFlags=wrapping, flags=wr
 # A visit remembers the actual disposition, including accepted stacks
 # dismissed from a full army. It cannot be inferred from troop counts.
 encounter = record("AdventureEncounter", outcome=Choice("pending defeated recruited fled"),
-                   creature=creatureId, count=stock, hp=integer, price=integer,
-                   name=Text(96), artifact=integer, room=bool, taken=bool, learning=mastery)
-searchChoice = record("SearchChoice", label=Text(160), accept=bool, preference=Range(-1,2))
-searchMode = Choice("pass take skip ask")
-searchOffer = record("SearchOffer", mode=searchMode, prompt=Text(256),
-                     focus=Range(0,3), options=Array(searchChoice,4), cost=amount)
+                   artifact=integer, room=bool, taken=bool)
 visitTask = Choice("none review town monsters passage remember")
 event("AdventureEnd", dict(visit=adventure, memory=memoryCells, outcome=adventureOutcome, choice=Range(0,255),
                            arrived=bool, sameObject=bool, currentPlayer=bool, remaining=integer,
-                           collected=bool, amount=stock, encounter=encounter, movement=integer,
-                           preference=integer, mithril=bool, experienceRoom=stock,
+                           collected=bool, amount=stock, encounter=encounter,
                            beforeMana=integer, mana=integer, knowledge=integer,
                            intelligence=integer, specialist=bool, lastDay=integer,
                            classes=bool, name=Text(36), learning=Range(0,5), specialty=integer,
                            room=Array(integer,4), town=integer, market=bool, progress=adventureProgress),
       dict(change=adventureChange, task=visitTask, forget=bool, merit=achievement, gain=Range(-1,1),
-           search=searchOffer, gift=bool, text=Text(480), picture=picture), actions=True)
+           gift=bool, text=Text(480), picture=picture), actions=True)
 # An unregistered object has site zero. Querying the map never starts a visit.
 landmarkView = record("LandmarkView", site=Range(0,99), state=Array(integer,8), personal=Array(integer,8),
                       day=integer, week=integer, seen=bool, randomMap=bool)
@@ -1841,7 +1738,6 @@ event("HirerTalk",dict(topic=Choice("guild busy noEnemy nobody offers leave tooP
 
 # At the start of a map. "last" is marked at first.
 event("GarrisonPlan",dict(last=Range(0,3)),dict(box=box))
-event("PassSite",dict(width=integer,ordinal=stat),dict(build=bool,antiMagic=bool,reset=bool))
 event("Garrison",dict(terrain=Range(0,7)),dict(wings=creatureId,flanks=stat,center=creatureId,line=stat))
 event("GarrisonWeek",dict(count=Array(amount,7)),dict(add=Array(amount,7)))
 event("GarrisonField",dict(terrain=Range(0,7)),dict(rocks=Array(blocker,19)))
@@ -1867,7 +1763,7 @@ event("TownProject", dict(step=projectStep, town=integer, faction=Range(0,8), sl
       dict(action=projectAction, slot=Range(-1,6), increase=amount, cost=Array(stock,8),
            message=Text(640), memory=memoryEdits), actions=True)
 event("TownNote", dict(kind=Choice("dwellings hall growth castle income marketplace"),
-                       number=amount, owner=Range(-1,7), lender=lender), dict(message=Text(300)), query=True)
+                       number=amount, owner=Range(-1,7)), dict(message=Text(300)), query=True)
 
 
 # HeroCommand can enter a private town assignment. Only the claiming
@@ -1897,10 +1793,7 @@ event("HeroAssignment", dict(stage=Choice("open answer authorize resolve survey"
 
 
 event("DisarmNotice",dict(hero=Text(32),female=bool,defender=Text(32)),dict(message=Text(200)))
-# WoG 30: Learning, Estates and Scholar. "level" is 0 for a known or banned spell.
-event("LearningDay",dict(rank=mastery,players=Range(0,8)),dict(experience=amount))
-event("EstateWeek",dict(rank=mastery,goods=Array(Range(-1,5),3),hero=Text(16)),
-      dict(goods=Array(Range(-1,5),3),amount=Array(stat,3),notice=Text(300)))
+# WoG 30: Scholar. "level" is 0 for a known or banned spell.
 event("Research",dict(scholar=mastery,wisdom=mastery,book=bool,level=Array(Range(0,5),70),hero=Text(16)),
       dict(spell=Range(-1,69),notice=Text(300)))
 event("Disarm",dict(resistance=mastery,loss=Array(damage,7)),
@@ -1917,8 +1810,6 @@ event("SkillClash",dict(mysticism=mastery,mana=amount,hero=Text(16),rival=Text(1
 event("LuckyRanks",dict(luck=mastery,unit=Array(creatureId,7)),dict(fortune=Array(bool,7)))
 event("FieldRescue",dict(rank=mastery,level=integer,ammo=bool,health=Array(amount,7),
       losses=Array(damage,7),hero=Text(16)),dict(slot=Range(-1,6),count=amount,notice=Text(300)))
-event("OpeningShot",dict(artillery=mastery,targets=Array(damage,21)),
-      dict(target=Range(-1,20),factor=Range(0,4),log=Text(160)))
 # WoG 212: a step on land, the draw of a creature for finds 5, 11 and 12, and their texts.
 finds=Choice("none mana resource recruits morale luck experience movement sight patrol camp")
 event("ScoutLand",dict(rank=mastery,open=bool,human=bool,female=bool,level=integer,
@@ -2083,17 +1974,9 @@ event("EditDialog",dict(trainer=bool,command=editCommand,slot=Range(-1,6),index=
 
 # Weights and reserves are the bits of 32-bit floats, as ERM counts them.
 mixShare = record("MixShare", unit=creatureId, weight=integer, spread=Range(0,5))
-mixUnit = record("MixUnit", unit=creatureId, count=stock, fight=stock)
 event("MixSeed", dict(unit=creatureId, count=stock, tier=Array(integer,197), faction=Array(integer,197),
                       fight=Array(stock,197), preset=Range(-1,4), rules=mixRules),
       dict(known=bool, count=Range(0,4095), slots=Array(mixShare,7)))
-# "full" is what a stack of 4000 stands for with the Difficulty Mod, or 0.
-event("MixArmy", dict(unit=creatureId, count=stock, full=stock, fight=stock, x=integer, y=integer, z=integer,
-                      seed=stock, slots=Array(mixShare,7), values=Array(stock,7)),
-      dict(known=bool, units=Array(creatureId,7), counts=Array(stock,7), reserve=integer))
-event("MixResult",dict(unit=creatureId, count=stock, full=stock, x=integer, y=integer, z=integer, reserve=integer,
-                       original=Array(mixUnit,7), survivors=Array(mixUnit,7)),
-      dict(count=Range(0,4095)))
 # "map" asks for the name over the map while Alt is held.
 event("MixView",dict(unit=creatureId, count=stock, full=stock, parts=Array(integer,7), hint=bool, map=bool, name=Text(84),
                      names=Array(Text(84),7), counts=Array(stock,7), units=Array(creatureId,7), rules=mixRules),
@@ -2130,16 +2013,11 @@ event("ArmyRecovery",dict(phase=recoveryPhase, options=challenge, player=Range(0
       dict(restore=Array(stock,7), returnMana=bool), actions=True)
 event("AISacrifice",dict(specialty=integer,demonHP=stock,specialtyUpgrade=creatureId,army=Array(aiStack,7)),
       dict(demons=stock,slot=Range(-1,6),count=stock))
-# The game's factor as the bits of a single-precision number.
-event("AINecromancy",dict(factor=stock,skill=mastery,cloak=bool,enemies=Array(aiStack,7),
-                          health=Array(stock,4)),
-      dict(unit=creatureId,count=stock,improved=stock))
 event("AIItem",dict(hero=integer, town=integer, day=integer, night=bool, battle=bool,
                     id=integer, mod=integer, cost=integer, combination=integer, piece=integer, equipped=integer,
                     skills=Array(mastery,28), worn=Array(integer,19), mana=integer, maximum=integer,
                     dragons=bool, knows=bool, armageddon=bool, refill=Range(0,2)),
       dict(worth=integer, swap=bool, collect=bool))
-event("AIPassage",dict(previous=integer,current=integer,visits=amount),dict(visits=amount,stop=bool))
 
 
 event("Retinue", dict(leader=creatureId, unit=creatureId, originalSlot=integer, hp=stock, shots=stock),
@@ -2468,11 +2346,6 @@ event("TimeMarket",dict(phase=Choice("welcome choose blow forgotten"), skill=Ran
 
 # The right click on the system options: a question, or why it is too early.
 event("DifficultyMenu",dict(options=challenge, note=bool, locked=bool), dict(text=Text(700)))
-# The options of the Difficulty Mod for all maps, from the file in the profile.
-# "launcher" are the settings of the launcher when it was written.
-words = Array(integer,3)
-event("DifficultyStore",dict(options=challenge, loading=bool, stored=bool, words=words, launcher=words),
-      dict(words=words, launcher=words, growing=bool))
 # Relative to the victorious side. A draw, a neutral hero or a missing
 # participant still reaches the local screen with winner or loser set to -1.
 # Settle runs once per deployed Commander after the accepted results window.
@@ -2531,9 +2404,6 @@ event("ChallengePrize",dict(options=challenge,commander=bool,level=integer,exper
 
 event("TravelShroud",dict(units=Array(creatureId,7),upgrade=creatureId,width=integer),
       dict(radius=Range(-1,255)))
-# "count" is how many objects of the target's kind and color the map has.
-event("PortalLink",dict(source=integer,target=integer,sameColor=bool,sameFloor=bool,count=integer,
-      distanceSquared=integer),dict(duration=Range(0,2000)))
 event("GroupOrder",dict(options=gemFlags,command=Choice("wait defend"),begin=bool,opposing=bool,
       human=bool,controlled=bool,phase=bool,waited=bool,siege=bool,versus=bool,unit=creatureId),
       dict(order=Choice("cancel skip issue"),question=Text(260)))
@@ -2633,7 +2503,6 @@ event("StackWalk",dict(creature=creatureId,wide=bool,start=integer,goal=integer)
        dict(cancel=bool))
 
 
-event("Festival",dict(month=Range(1,12),day=Range(1,31)),dict(offer=Text(80)))
 event("FestivalMix",dict(mode=Choice("new saved legacy"),sources=Array(Range(0,8),126)),dict(
       sources=Array(Range(0,8),126),undeadDragons=bool,disarm=creatureId,
       slow=creatureId,speed=Range(0,99),reverseDiscount=bool))
@@ -2651,8 +2520,6 @@ event("TacticalSpell",dict(spell=Range(0,69),fire=Range(0,3),known=bool,valid=bo
       mana=integer,price=integer),dict(berserk=bool))
 event("KeymasterHint",dict(visited=bool),dict(text=Text(96)))
 event("GuildRestoration",dict(faction=Range(0,8),generated=bool),dict(level=Range(0,5)))
-# WoG 67 starts one ordered pass through each of these 23 dwelling subtypes.
-event("SettlementOrder",dict(policy=policy),dict(sites=Array(Range(0,100),23)))
 
 
 # Shared defaults precede generation and individual scenario Creature events.
@@ -2742,7 +2609,7 @@ def generate():
                            ("VisitReply", visitReply), ("VisitUnit", visitOperation),
                            ("VisitOrigin", visitOrigin), ("Adventure", adventureMode), ("Outcome", adventureOutcome), ("Cache", cachePrize),
                            ("VisitMark", adventureMark), ("Goods", goodsKind),
-                           ("VisitTask", visitTask), ("EntryTask", entryTask), ("SearchMode", searchMode),
+                           ("VisitTask", visitTask), ("EntryTask", entryTask),
                            ("QueryPurpose", queryPurpose), ("Look", lookPhase),
                            ("LessonGrant", trainingChoice), ("Pupil", pupilStatus),
                            ("TownSource", townSource), ("TownStep", townStep),
@@ -2764,13 +2631,11 @@ def generate():
                            ("TurnScope", turnScope), ("DoorOrder", doorOrder),
                            ("ActorSubject", actorSubject), ("ActorAction", actorAction), ("TavernStage", tavernStage),
                            ("Aim", spellAim), ("BookLine", bookLine), ("PreviewLine", previewLine), ("GuildView", guildView),
-                           ("Lender", lender), ("OfferOrder", offerOrder), ("StockOrderKind", stockOrder),
+                           ("OfferOrder", offerOrder), ("StockOrderKind", stockOrder),
                            ("ProjectStep", projectStep), ("ProjectAction", projectAction),
                            ("WorkerSource", workerSource),
-                           ("BankOrder", bankOrder), ("BankStep", bankStep), ("BankQuestion", bankQuestion),
                            ("MoveStack", stackMove), ("ArmyRole", armyRole), ("Train", trainingMode),
                            ("Instinct", instinctStep), ("InstinctBy", instinctCaster),
-                           ("Cheat", cheatOperation), ("CheatStep", cheatStep), ("CheatList", cheatList),
                            ("GenerationOrder", generationOrder), ("GenerationMode", generationMode),
                            ("TemplateSource", templateSource)):
         header.append("enum " + prefix + "Names { " + ", ".join(

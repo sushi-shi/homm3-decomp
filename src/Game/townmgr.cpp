@@ -20,7 +20,7 @@
 #include "era_input.h"
 #include "era_buttons.h"
 #include "era_ranks.h"
-#include "era_bank.h"
+#include "era_market.h"
 #include "era_town_marks.h"
 #include "prefs.h"
 #include "text.h"
@@ -4173,12 +4173,12 @@ i32 townManager::Main(message& msg)
                 break;
             switch (code) {
             case TTownScreenWindow::TOWN_BOTTOM_ID:
-                if (!Era::overBank(msg.mouseX, msg.mouseY))
+                if (!Era::overIncome(msg.mouseX, msg.mouseY))
                     break;
                 // fall through
             case TTownScreenWindow::INCOME_TEXT_ID:
                 if (Era::transfers() && msg.codeX == widget::WIDGET_SELECT)
-                    Era::office(*currTown);
+                    Era::Rules::marketplace(*currTown);
                 break;
             case TTownScreenWindow::TOWN_NAME_ID: {
                 std::string name;

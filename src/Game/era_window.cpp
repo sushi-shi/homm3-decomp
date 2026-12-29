@@ -1080,8 +1080,6 @@ const Template s_templates[] = {
     { "opt733.txt", 78 },
     { "opt795_2.txt", 77 },
     { "opt795_3.txt", 77 },
-    { "opt724dl.txt", 70 },
-    { "opt724dl.txt", 71 },
     { "acmlist.txt", 89 },
     { "com_class.txt", 275 },
     { "bonusinfo.txt", 181 },

@@ -186,9 +186,6 @@
     <ClCompile Include="era_balance.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_bank.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_bank_rewards.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1181,7 +1178,7 @@
     <ClInclude Include="..\..\include\Game\era_balance.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_bank.h">
+    <ClInclude Include="..\..\include\Game\era_market.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_bank_rewards.h">

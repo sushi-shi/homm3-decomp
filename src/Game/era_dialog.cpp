@@ -25,7 +25,6 @@
 #include "era.h"
 #include "era_skills.h"
 #include "era_classes.h"
-#include "era_bank.h"
 #include "era_dialog.h"
 #include "era_window.h"
 #include "bridge.h"

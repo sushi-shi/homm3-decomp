@@ -174,7 +174,6 @@ public:
     enum { NO_TROOP_COUNT_OVERRIDE = -1 };
     i32 numTroopsToShowOverride;
     i32 numTroopsBattleResurrected;
-    bool eraManeuver;
     // Damage already taken by the top creature in the stack.
     i32 residualDamage;
     // Original army-group slot, restored by combatManager::UpdateArmyGroup

@@ -42,7 +42,7 @@
 #include "sskilltraits.h"
 #include "spelldefs.h"
 #include "era.h"
-#include "era_bank.h"
+#include "era_market.h"
 #include "era_before_battle.h"
 #include "era_calendar.h"
 #include "era_career.h"

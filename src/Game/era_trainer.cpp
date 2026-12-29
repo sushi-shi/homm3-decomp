@@ -37,7 +37,6 @@
 #include "era_commanders.h"
 #include "era_henchmen.h"
 #include "era_sites.h"
-#include "era_bank.h"
 #include "era_conversion.h"
 #include "era_ranks.h"
 #include "era_calendar.h"
@@ -1345,7 +1344,7 @@ static bool scan(const type_point* point,const EditDialogResult& r,bool ask)
         s_quiet=tile->get_map_object()!=TOWN || unsigned(id)>=gpGame->townPool.size();
         if (!s_quiet) {
             town& city=*gpGame->GetTown(id);
-            editBuildings(city,r.index==7,false);
+            editBuildings(city,r.index==7);
             city.destroy_extra_capitol();
         }
         return true;

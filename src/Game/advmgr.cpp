@@ -1581,8 +1581,6 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         break;
 
     case TAdventureMapWindow::RADAR_ID:
-        if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT) && Era::lootReminder(giCurPlayer))
-            break;
         ProcessRadarSelect(msg);
         break;
 

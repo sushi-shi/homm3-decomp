@@ -6,8 +6,6 @@
 #include "remote.h"
 
 #include "advmgr.h"
-#include "era.h"
-#include "era_input.h"
 #include "armygrp.h"
 #include "csprite.h"
 #include "cspriteframe.h"
@@ -917,17 +915,8 @@ i32 CChatEdit::OnFunctionKey(message msg, i32 toWho)
 
 i32 CChatEdit::OnEnter(message msg)
 {
-    if (Text.length() > 0) {
-        // Triggers.pas Hook_ChatInput (0x554780) runs before the game's
-        // cheat check, including in hot seat. A local reply only clears
-        // the field. The F1-F8 recipient shortcuts bypass this hook.
-        if (Era::plugins()) {
-            std::string line = GetText();
-            if (!Era::chat(line, gbInCombat != 0))
-                SendChat(line.c_str(), NET_MESSAGE_RECIPIENT_ALL);
-        } else
-            SendChat(GetText(), NET_MESSAGE_RECIPIENT_ALL);
-    }
+    if (Text.length() > 0)
+        SendChat(GetText(), NET_MESSAGE_RECIPIENT_ALL);
     SetupDisplayString(
         "", 0);
     UpdateScreen();

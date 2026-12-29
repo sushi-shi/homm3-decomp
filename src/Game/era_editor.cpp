@@ -57,18 +57,6 @@ void markDevelopmentEdit()
         gpGame->sCampaign.set_cheated(true);
 }
 
-static int s_uses;
-
-void forgetCheats()
-{
-    s_uses=0;
-}
-
-int cheatUses()
-{
-    return s_uses;
-}
-
 // Removing a single upgrade leaves the buildings it replaced. The inclusion
 // table also contains their ancestors, so keep only the immediate predecessors.
 static void removeBuilding(town& city,int id)
@@ -104,7 +92,7 @@ static void removeBuilding(town& city,int id)
     }
 }
 
-void editBuilding(town& city,int id,bool build,bool applySpecialEffects)
+static void editBuilding(town& city,int id,bool build)
 {
     const int kind=city.townType;
     if (unsigned(kind)>=kNumTownTypes || unsigned(id)>=MAX_BUILDING_TYPE)
@@ -118,13 +106,13 @@ void editBuilding(town& city,int id,bool build,bool applySpecialEffects)
         (id==DOCK_ID && !city.CanBuildDock()) ||
         (kind==eTownCastle && id==LIGHTHOUSE_ID && !city.HasBuilding(DOCK_ID,true)))
         return;
-    city.BuildBuilding(id,false,applySpecialEffects);
+    city.BuildBuilding(id,false,false);
 }
 
 // Both editors use the game's faction masks. Slot 23 holds a special
 // building or an automatic hall decoration. Only Rampart and Inferno have
 // a second horde (24/25). Upgrading a dwelling upgrades its horde as well.
-void editBuildings(town& city,bool build,bool applySpecialEffects)
+void editBuildings(town& city,bool build)
 {
     if (unsigned(city.townType)>=kNumTownTypes)
         return;
@@ -132,10 +120,10 @@ void editBuildings(town& city,bool build,bool applySpecialEffects)
         // Set up the population before a horde absorbs its dwelling.
         int id;
         for (id=DWELLING_0_ID;id<MAX_BUILDING_TYPE;++id)
-            editBuilding(city,id,true,applySpecialEffects);
+            editBuilding(city,id,true);
         for (id=0;id<DWELLING_0_ID;++id)
             if (id!=HORDE_UPG_ID && id!=HORDE_2_UPG_ID)
-                editBuilding(city,id,true,applySpecialEffects);
+                editBuilding(city,id,true);
     } else {
         city.clearBuildings();
         memset(city.population,0,sizeof(city.population));
@@ -382,9 +370,9 @@ bool commit(const EditDialog& e,const EditDialogResult& r,hero* who,town* city,c
         return true;
     case EditBuilding:
         if (r.index<0)
-            editBuildings(*city,r.value!=0,false);
+            editBuildings(*city,r.value!=0);
         else {
-            editBuilding(*city,r.index,r.value!=0,false);
+            editBuilding(*city,r.index,r.value!=0);
             gpGame->ConvertObject(gpGame->worldMap.cell(city->mapX,city->mapY,city->mapZ));
         }
         city->destroy_extra_capitol();
@@ -514,8 +502,6 @@ bool edit(hero* selected,const type_point* pointer,int entry,int selection)
         NormalDialog("The game could not make this change.",NORMAL_DIALOG_DEFAULT);
         return true;
     }
-    if (s_uses<INT_MAX)
-        ++s_uses;
     if (!battle && seat.current() && gpAdvManager && !gbGameOver) {
         if (who && who->playerOwner==player)
             who->maxMobility=who->GetMobility();

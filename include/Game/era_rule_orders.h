@@ -33,7 +33,6 @@ struct Option {
 bool localTurn(int player);
 int selectOption(const char* question, const std::vector<Option>& rows);
 bool confirm(const std::string& question);
-void marketplace(town& site);
 void turn(int player, bool opening);
 
 }

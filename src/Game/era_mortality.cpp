@@ -165,7 +165,7 @@ static void clearHistory(int id)
         api->expire(api->session, Rules::Companion, id);
     }
     static const Field single[] = {RuleCredits, RulePractice, PrimaryCredit, ScholarPool, AssassinsHired, KarmicBattles,
-        TavernScore, TavernDate, EstateChoice, EstateGift, GearDisabled, WarfareShown,
+        TavernScore, TavernDate, GearDisabled, WarfareShown,
         SummonedWeek, HermitWealth, ChestHex};
     int i;
     for (i = 0; i < sizeof(single)/sizeof(single[0]); ++i)
@@ -174,10 +174,7 @@ static void clearHistory(int id)
         store(Achievements, id*16+i, 0);
     for (i = 0; i < 800; ++i)
         store(PersonalState, id*800+i, 0);
-    // The weekly Estates draws (w5-w8) and mushroom skills (w20-w27)
-    // belong to the old hero. No earlier skill should return on Monday.
-    for (i = 0; i < 3; ++i)
-        store(EstateGoods, id*3+i, 0);
+    // A replacement must not inherit the previous hero's temporary mushroom skills.
     for (i = 0; i < kNumSecSkills; ++i)
         store(BorrowedSkill, id*kNumSecSkills+i, 0);
     store(CaveWeek, id*3, 0);

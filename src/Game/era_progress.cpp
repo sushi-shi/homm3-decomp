@@ -658,21 +658,6 @@ int primaryRoom(const hero* who, int primary, int limit)
     return value >= 0 && value < cap ? cap - value : 0;
 }
 
-bool studyMovement(hero* who, bool inTown, int survivors, int schools)
-{
-    if (who->currMobility <= 0)
-        return false;
-    StudyMovement e = { who->currMobility, who->SSLevel[eSecSkillLearning], inTown,
-        schools, survivors, who->Level, gpGame->sMapHeader.m_maxHeroLevel };
-    StudyMovementResult r = {0};
-    if (!emit(e, r) || !r.consume || who->experience > INT_MAX - r.experience)
-        return false;
-    who->currMobility = 0;
-    if (r.experience)
-        who->GiveExperience(r.experience, true, false);
-    return true;
-}
-
 static int guildLevel(const town* site)
 {
     int rank = 0;
@@ -689,39 +674,6 @@ int studyBuildings(const town* site, int& guild)
     int extra = site->townType == eTownTower ? LIBRARY_ID : site->townType == eTownDungeon ? 23 :
         site->townType == eTownConflux ? MAGIC_UNIVERSITY_ID : -1;
     return guild + (extra >= 0 && site->HasBuilding(extra, true));
-}
-
-// A selected hero temporarily uncovers the entrance while mobile.
-// Study at the end of the turn must work with and without autosave.
-void studyMovement(int player)
-{
-    if (unsigned(player)>=kNumPlayers || !handles(onStudyMovement))
-        return;
-    int alive = 0;
-    int i;
-    for (i = 0; i < kNumPlayers; ++i)
-        if (!gpGame->playerDead[i])
-            ++alive;
-    const playerData& p = gpGame->player[player];
-    for (i = 0; i < p.numTowns; ++i) {
-        const town* site = gpGame->GetTown(p.towns[i]);
-        // With two heroes in a town only the one in the garrison uses its buildings.
-        int id = site->garrisonHero != eHeroNone ? site->garrisonHero : site->occupyingHero;
-        if (id < 0 && unsigned(p.currHero) < kNumHeroes) {
-            const hero* visitor = gpGame->GetHero(p.currHero);
-            if (visitor->playerOwner == player && visitor->get_location() == site->get_location())
-                id = p.currHero;
-        }
-        if (unsigned(id) < kNumHeroes) {
-            hero* student = gpGame->GetHero(THeroID(id));
-            int guild;
-            if (student->playerOwner == player)
-                studyMovement(student, true, alive, studyBuildings(site, guild));
-        }
-    }
-    for (i = 0; i < p.numHeroes; ++i)
-        if (p.heroes[i] >= 0)
-            studyMovement(gpGame->GetHero(p.heroes[i]), false, alive);
 }
 
 // The new day adjustment precedes income. A replacement instead owns

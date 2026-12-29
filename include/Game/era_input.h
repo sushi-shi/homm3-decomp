@@ -6,7 +6,6 @@
 
 class hero;
 class army;
-class combatManager;
 struct message;
 struct type_point;
 
@@ -32,9 +31,5 @@ bool quickHeroScreen(hero* who);
 bool cancelWalk(const army& stack,int goal);
 std::string dateHelp(const char* original);
 void ready(bool loading);
-// The clicks on the small map that open the cheat menu.
-void forgetClicks();
-void battleSetup(combatManager& battle, const type_point& pos, int city, bool siege);
-bool chat(std::string& line, bool battle, bool repeatClick = false);
 }
 #endif

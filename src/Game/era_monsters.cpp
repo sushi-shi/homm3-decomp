@@ -18,8 +18,6 @@
 #include "era_sites.h"
 #include "era_shop.h"
 #include "era_visits.h"
-#include "era_dialog.h"
-#include "era_window.h"
 #include "hillfortwindow.h"
 #include "era_creatures.h"
 #include "bridge.h"
@@ -129,26 +127,6 @@ void announceMonster(NewmapCell* cell, const type_point& point)
     if (queryAdventure(e,r,NULL,*cell,point,giCurPlayer) && r.hint[0])
         NormalDialog(r.hint, NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
                      cell->objectIndex, RES_ARTIFACT, id, -1, 0, -1, 0);
-}
-
-// LootChoice: 0 asks and 1 collects without asking, 2 asks and -1 leaves the
-// resources without asking. 0 and 1 remember a yes, 2 and -1 a no, and that is
-// the row marked at first the next time.
-bool lootReminder(int owner)
-{
-    if (!handles(onLootReminder) || owner < 0 || owner >= kNumPlayers)
-        return false;
-    const int decision = read(LootChoice, owner);
-    if (decision != 1 && decision != -1)
-        return false;
-    LootReminder e = {owner};
-    LootReminderResult r = {{0}};
-    if (!emit(e, r) || !r.prompt[0])
-        return false;
-    const char* labels[2] = { r.enable, r.leave };
-    if (askRadio(r.prompt, labels, 2, 0) == 0)
-        store(LootChoice, owner, decision == 1 ? 0 : 2);
-    return true;
 }
 
 static int g_hiringDiscount;

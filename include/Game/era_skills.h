@@ -23,13 +23,9 @@ void joinWarfare(bool join);
 bool adjustWarfare(hero* who, int skill, int level);
 // The rank of a skill as WoG scripts set it (HE:S). A ninth skill has no place.
 void setSkill(hero* who, int skill, int level);
-// "area" is 1 for the picture, 2 for the name and 3 for the rank of the skill.
-bool chooseSkill(hero* who, int skill, int area, bool right);
+bool chooseWarfareSkill(hero* who, int skill, bool right);
 // An eligible computer visitor takes the ordinary lesson without a prompt.
 void offerHutLesson(hero* who, int skill, const char* prompt);
-int estateIncome(const hero* who);
-// A specialist's gold grows by five percent for each level, whatever other rules say.
-bool plainEstates();
 int tentCount(const hero* who, bool creatureBank);
 // Puts the tents of Field Hospital beside the hero's own or behind all other stacks.
 void pitchTents(combatManager& battle, bool creatureBank);

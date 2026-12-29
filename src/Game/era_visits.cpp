@@ -868,8 +868,7 @@ bool AdventureVisit::enter()
 }
 
 bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offer, const int* memory,
-                            const AdventureChange& change, const AdventureUse* use,
-                            const SearchDecision* search)
+                            const AdventureChange& change, const AdventureUse* use)
 {
     const AdventureCache* cache = use ? &use->cache : NULL;
     PendingArmy troops;
@@ -878,7 +877,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
     const Adventure& visit = offer.visit;
     if (!refresh(h,cell,use || change.mark || change.teach || change.cast) || !activeListener(listener) ||
         gpGame->get_current_turn() != visit.day || h->Level != visit.level ||
-        (search && (read(LootChoice,m_player) != search->before || h->currMobility != search->movement)) ||
         !canAdjust(visit.wallet,change.payment) || !troops.prepare(m_id,m_player,visit.army,change.army) ||
         h->mana > SHRT_MAX - change.mana || h->experience > INT_MAX - change.experience) {
         rejectRequest(listener,"visitor, payment or reward changed");
@@ -969,8 +967,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
     }
 
     int rows = walletRows(visit.wallet,change.payment) - int(change.take);
-    if (search)
-        rows += (search->preference != 0) - (search->before != 0);
     if (harvestEdits(change.harvest) && (!use || change.mark || change.payment.change[NUM_RESOURCES] ||
         !checkHarvest(use->harvest,change.harvest,*cell,m_player,rows))) {
         rejectRequest(listener,"invalid harvest or the owner or stock changed");
@@ -1029,29 +1025,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
     rows += troops.rows();
     if (!prepareMemory(listener,m_actor,memory,change.memory,pending,rows))
         return false;
-
-    if (search) {
-        h->currMobility -= search->cost;
-        if (search->notice) {
-            // The search result shows the spent movement and the old purse.
-            // Revalidate the whole offer after the modal before crediting it.
-            std::vector<type_dialog_resource> pictures;
-            if (change.payment.change[GOLD] > 0)
-                addPicture(pictures,GOLD,change.payment.change[GOLD]);
-            for (int i = 0; i <= NUM_RESOURCES; ++i)
-                if (i != GOLD && change.payment.change[i] > 0)
-                    addPicture(pictures,i,change.payment.change[i]);
-            showPictures(search->notice,pictures,false);
-            if (!refresh(h,cell,false) || h->currMobility != search->movement - search->cost)
-                return false;
-            h->currMobility = search->movement;
-            SearchDecision accepted = *search;
-            accepted.notice = NULL;
-            return commit(listener,offer,memory,change,use,&accepted);
-        }
-        if (search->before != search->preference)
-            store(LootChoice,m_player,search->preference);
-    }
 
     if (change.promote && !study && !h->GiveSS(offer.lesson.topic,1)) {
         rejectRequest(listener,"secondary lesson no longer available");
@@ -1441,28 +1414,13 @@ void AdventureVisit::readProgress(AdventureEnd& e, const hero& h, NewmapCell& ce
 
 void AdventureVisit::readEncounter(AdventureEnd& e, hero& h) const
 {
-    e.movement = h.currMobility;
-    e.preference = read(LootChoice,m_player);
-    e.experienceRoom = INT_MAX - max(0,int(h.experience));
     AdventureEncounter& band = e.encounter;
     band.outcome = m_resolution;
-    band.creature = m_unit;
-    band.count = m_count;
     band.artifact = m_gift;
     band.taken = m_claimed;
-    if (m_resolution == MonsterPending)
-        return;
-    if (m_gift >= eArtifactCentaursAxe && !m_claimed)
+    if (m_resolution != MonsterPending && m_gift >= eArtifactCentaursAxe && !m_claimed)
         band.room = h.get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY ||
             h.can_equip_artifact(TArtifact(m_gift),eArtifactSlotAny);
-    e.mithril = mithrilEnhancements();
-    band.learning = h.SSLevel[eSecSkillLearning];
-    if (unitAvailable(m_unit)) {
-        const TCreatureTypeTraits& type = akCreatureTypeTraits[m_unit];
-        band.hp = type.hitPoints;
-        band.price = type.cost[GOLD];
-        copyText(band.name,sizeof(band.name),GetArmyName(TCreatureType(m_unit),1));
-    }
 }
 
 bool AdventureVisit::validTask(const AdventureEnd& e, const AdventureEndResult& r) const
@@ -1470,8 +1428,6 @@ bool AdventureVisit::validTask(const AdventureEnd& e, const AdventureEndResult& 
     if ((r.text[0] && !validIcon(r.picture)) || (r.gain && !handles(onAchievement)) ||
         (r.gain && r.merit == Collector && (m_kind != RESOURCE || unsigned(m_subtype) > NUM_RESOURCES)) ||
         (r.gift && (m_resolution == MonsterPending || m_claimed || m_gift < eArtifactCentaursAxe)) ||
-        (r.search.mode == SearchModeAsk && (!m_human || !r.search.prompt[0])) ||
-        r.search.cost > max(0,e.movement) ||
         (r.forget && (r.task != VisitTaskMonsters || e.remaining == MONSTER)))
         return false;
     switch (r.task) {
@@ -1481,42 +1437,6 @@ bool AdventureVisit::validTask(const AdventureEnd& e, const AdventureEndResult& 
     case VisitTaskReview: return e.classes != 0;
     default: return true;
     }
-}
-
-// A search is an optional paid offer. Even a declined offer can remember
-// a preference, but must not charge movement or give any part of the loot.
-bool AdventureVisit::settle(const Listener& listener, const AdventureOffer& offer,
-                            const AdventureEnd& e, const AdventureEndResult& r)
-{
-    if (r.search.mode == SearchModePass)
-        return commit(listener,offer,e.memory,r.change);
-    if (r.search.mode == SearchModeSkip)
-        return false;
-    SearchDecision decision = {e.movement,r.search.cost,e.preference,e.preference,NULL};
-    if (r.search.mode == SearchModeAsk) {
-        const char* labels[4];
-        for (int i = 0; i < 4; ++i) {
-            labels[i] = r.search.options[i].label;
-            if (!labels[i][0]) {
-                rejectRequest(listener,"missing search choice");
-                return false;
-            }
-        }
-        const int chosen = askRadio(r.search.prompt,labels,4,r.search.focus);
-        if (unsigned(chosen) >= 4)
-            return false;
-        const SearchChoice& answer = r.search.options[chosen];
-        decision.preference = answer.preference;
-        if (!answer.accept) {
-            AdventureChange none = {{0}};
-            decision.cost = 0;
-            commit(listener,offer,e.memory,none,NULL,&decision);
-            return false;
-        }
-    }
-    if (m_human && r.text[0])
-        decision.notice = r.text;
-    return commit(listener,offer,e.memory,r.change,NULL,&decision);
 }
 
 void AdventureVisit::complete(const AdventureEndResult& r)
@@ -1537,13 +1457,11 @@ void AdventureVisit::complete(const AdventureEndResult& r)
         if (!refresh(h,cell,false))
             return;
     }
-    if (m_human && r.text[0] && r.search.mode == SearchModePass) {
+    if (m_human && r.text[0]) {
         NormalDialog(r.text,NORMAL_DIALOG_DEFAULT,-1,-1,r.picture.kind,r.picture.id);
         if (!refresh(h,cell,false))
             return;
     }
-    if (m_human && r.search.mode != SearchModePass)
-        refreshMapResources();
     if (r.change.experience) {
         h->CheckLevel();
         if (!refresh(h,cell,false))
@@ -1646,7 +1564,7 @@ void AdventureVisit::finish()
             rejectRequest(listener,"invalid post-visit operation");
             continue;
         }
-        if (settle(listener,offer,e,r))
+        if (commit(listener,offer,e.memory,r.change))
             complete(r);
     }
 }

@@ -26,7 +26,6 @@
 #include "era_trainer.h"
 #include "era_commanders.h"
 #include "era_skills.h"
-#include "era_bank.h"
 #include "era_night.h"
 #include "era_ranks.h"
 #include "army.h"

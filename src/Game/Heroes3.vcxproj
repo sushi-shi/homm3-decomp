@@ -120,7 +120,6 @@
     <ClCompile Include="era_arcana.cpp" />
     <ClCompile Include="era_attack_choice.cpp" />
     <ClCompile Include="era_balance.cpp" />
-    <ClCompile Include="era_bank.cpp" />
     <ClCompile Include="era_bank_rewards.cpp" />
     <ClCompile Include="era_battle_bars.cpp" />
     <ClCompile Include="era_battle_keys.cpp" />
@@ -477,7 +476,7 @@
     <ClInclude Include="..\..\include\Game\era_arcana.h" />
     <ClInclude Include="..\..\include\Game\era_attack_choice.h" />
     <ClInclude Include="..\..\include\Game\era_balance.h" />
-    <ClInclude Include="..\..\include\Game\era_bank.h" />
+    <ClInclude Include="..\..\include\Game\era_market.h" />
     <ClInclude Include="..\..\include\Game\era_bank_rewards.h" />
     <ClInclude Include="..\..\include\Game\era_battle.h" />
     <ClInclude Include="..\..\include\Game\era_battle_bars.h" />

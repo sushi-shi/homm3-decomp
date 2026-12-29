@@ -30,7 +30,6 @@
 #include "path.h"
 #include "advmgr.h"
 #include "mousemgr.h"
-#include "era_bank.h"
 #include "era_creature_bank.h"
 #include "era_bank_rewards.h"
 #include "creature_bank.h"

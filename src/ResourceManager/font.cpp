@@ -33,8 +33,7 @@ font::~font()
         delete[] Data;
 }
 
-// Scripts turn the color tags of the original texts into single bytes that
-// take no space. era/scripts/text.luau holds the names in the same order.
+// Color tags in installed ERA text become single nonprinting bytes.
 //
 //     {~Red}no {~Blue}sea{~} here{~}
 //     ^ 0x0e   ^ 0x1e    ^ 0x1f  ^ 0x1f

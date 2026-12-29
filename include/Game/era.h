@@ -52,7 +52,6 @@ int choose(const char* question, const char* const* choices, int count);
 int monsterMood(const NewmapCell& cell);
 void announceMonster(NewmapCell* cell, const type_point& point);
 int monsterGiftAt(const type_point& point);
-bool lootReminder(int owner);
 int discount(const hero* who);
 void bargainMonster(const hero* who, NewmapCell* cell);
 void mapRules(bool loading);
@@ -100,8 +99,6 @@ void startTurn(int player);
 int primaryCap();
 int primaryRoom(const hero* who, int primary, int limit = 249);
 int studyBuildings(const town* site, int& guild);
-void studyMovement(int player);
-bool studyMovement(hero* who, bool inTown, int survivors, int schools = 0);
 void prepareRecovery();
 bool restoreMana();
 void finishRecovery();
@@ -200,7 +197,6 @@ int stackDamage(const army* attacker, const army* defender, int damage, bool ran
 int physicalDamage(const army* attacker, const army* defender, int damage, bool ranged, bool indirect,
                    bool& lands, int* preyHp = NULL, bool* blind = NULL);
 bool avoidSpell(const army* target, bool indirect);
-bool maneuver(army* who, int destination, bool human);
 // A stack order is checked at the cursor and again when it is committed.
 bool stackAction(army* who, army* target, bool computer, bool apply, std::string* hint,
                  int* cursor = NULL);

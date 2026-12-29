@@ -13,6 +13,9 @@ void setMapWait(bool waiting);
 // A caller that owns a local, human action validates its proposal before
 // opening a dialog, then reacquires its subject before using the reply.
 struct Prompt;
+bool textInput(const char* title, const char* prompt, char* output, int capacity);
+int boundedInput(const char* title, const char* prompt, int minimum, int maximum);
+int numberInput(const char* title, const char* prompt, int maximum);
 bool validDialogPicture(int kind, int number);
 bool validPrompt(const Prompt& prompt);
 int showPrompt(const Prompt& prompt);

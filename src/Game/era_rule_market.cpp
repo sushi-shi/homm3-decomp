@@ -25,7 +25,7 @@
 #include <stdio.h>
 #include <limits.h>
 #include <string.h>
-#include "era_bank.h"
+#include "era_market.h"
 #include "era_demolition.h"
 #include "castle.h"
 
@@ -383,6 +383,16 @@ void marketplace(town& site)
     if (confirm(message))
         order.sign();
 }
+}
+
+//   163       227
+//    +---------+ 408
+//    |  gold   |
+//    +---------+ 433
+//    |  +1000  |      the income, a part of the screen of its own
+bool overIncome(int x, int y)
+{
+    return x >= 163 && x < 227 && y >= 408 && y < 433;
 }
 
 bool financeProject(town& site, int building)

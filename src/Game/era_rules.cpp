@@ -26,7 +26,6 @@
 #include "era_magic.h"
 #include "era_skills.h"
 #include "era_creatures.h"
-#include "era_bank.h"
 #include "era_rule_orders.h"
 #include "era_beasts.h"
 #include "era_dwellings.h"
@@ -327,25 +326,6 @@ static void configureCreature(int id)
     t.m_numSpells = r.casts;
 }
 
-// Option 41 changes the creatures after everything else has.
-static void hardBattle(int id)
-{
-    TCreatureTypeTraits& t = creatureTable[id];
-    HardBattle e = { id, t.level, t.hitPoints, t.numShots, t.defenseSkill, t.speed };
-    HardBattleResult r = { e.hitPoints, e.shots, e.defense, e.speed };
-    int i;
-    for (i = 0; i < NUM_RESOURCES; ++i)
-        r.cost[i] = t.cost[i];
-    if (!emit(e, r))
-        return;
-    t.hitPoints = r.hitPoints;
-    t.numShots = r.shots;
-    t.defenseSkill = r.defense;
-    t.speed = r.speed;
-    for (i = 0; i < NUM_RESOURCES; ++i)
-        t.cost[i] = r.cost[i];
-}
-
 bool creatureDefaults(CreatureDefaultsResult& defaults, bool generating, bool ranks)
 {
     const CreatureDefaults input = { generating, ranks };
@@ -379,17 +359,12 @@ void configureTraits(bool persistentRanks)
             else
                 unit.attributes &= ~creatureShootingArmy;
         }
-    if (handles(onMachineRules) || handles(onCreature) || handles(onVaryGrowth) || speciesTraining() ||
-        handles(onHardBattle)) {
+    if (handles(onMachineRules) || handles(onCreature) || handles(onVaryGrowth) || speciesTraining()) {
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
             if (unitAvailable(i) ||
                 ((handles(onMachineRules) || advancedClasses()) && i>=eCreatureCatapult && i<=eCreatureAmmoCart))
                 configureCreature(i);
         configureMachines();
-        if (handles(onHardBattle))
-            for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
-                if (unitAvailable(i))
-                    hardBattle(i);
     }
     if (handles(onArtifact) || handles(onCombination) || handles(onGearRoll) || handles(onMapOptions) ||
         handles(onBattleExperience) || advancedClasses()) {
@@ -721,7 +696,7 @@ void startTurn(int player)
     relationsMorning(player);
     if (!begin.before(2300))
         return;
-    skillMorning(player);
+    weeklyResearch(player);
     if (!begin.before(2200))
         return;
     monsterMorning(player);

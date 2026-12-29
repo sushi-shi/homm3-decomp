@@ -27,7 +27,6 @@
 #include "era_dialog.h"
 #include "era_skills.h"
 #include "era_changes.h"
-#include "era_bank.h"
 #include "era_options.h"
 #include "era_human_ai.h"
 #include "era_relics.h"
@@ -66,7 +65,6 @@ void calendar(Turn& e, int phase, int player, bool first)
         e.relics[item] = relicAvailable(141 + item);
     e.difficulty = gpGame->sSetup.difficulty;
     e.mithril = mithrilEnhancements();
-    e.lender = bank() ? LenderBank : smallLoans() ? LenderLoans : LenderNone;
     const int tyrant = read(TyrantPlayer, 0) - 1;
     int firstHuman = -1;
     for (int i = 0; i < kNumPlayers; ++i) {
@@ -1408,11 +1406,6 @@ void TurnOrder::complete(const Turn& e, const TurnResult& r, const MemoryActor& 
             rejectRequest(m_listener, "a dwelling walk requires the acting owner");
         else
             dwellings(e, r.compare);
-    } else if (r.walk == WalkAccounts) {
-        if (m_phase != TurnPhaseBegin || e.lender == LenderNone || !gpGame->IsHuman(m_player))
-            rejectRequest(m_listener, "account service requires a human borrower at the start of the turn");
-        else
-            bankMorning(m_player, true);
     } else {
         if (r.walk == WalkRanking && (m_phase != TurnPhaseBegin || gpGame->IsHuman(m_player))) {
             rejectRequest(m_listener, "ranking requires a computer player's opening turn");

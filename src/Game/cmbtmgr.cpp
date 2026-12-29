@@ -34,7 +34,6 @@
 #include "era_battle_bars.h"
 #include "era_skills.h"
 #include "era_landmarks.h"
-#include "era_input.h"
 #include "era_night.h"
 #include "era_achievements.h"
 #include "era_mortality.h"
@@ -1120,8 +1119,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::settleMachines(*this, is_surrounded);
     Era::fieldTraining(*this);
     Era::pitchTents(*this, is_surrounded || Era::skipMachines());
-    Era::battleSetup(*this, map_point, combatTown ? combatTown->id : -1,
-                     fortificationLevel > eFortificationNone);
     Era::beginChallenge(*this,map_point);
     Era::trainOfficers(*this);
     Era::battleMerits(*this, map_point);
@@ -1637,11 +1634,6 @@ void combatManager::CheckApplyGoodMorale(ECombatSide group, i32 index)
         return;
     if (stack->Is(creatureDefending))
         return;
-    // The turn after a Grand Maneuver is over: from here on morale counts as usual.
-    if (stack->eraManeuver) {
-        stack->eraManeuver = false;
-        stack->sMonInfo.attributes &= ~creatureMorale;
-    }
     if (stack->Is(creatureMorale))
         return;
     if (!stack->numTroops)

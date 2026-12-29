@@ -34,10 +34,6 @@ class AdventureVisit {
     int m_unit, m_count, m_gift;
     bool m_claimed, m_standardMonster;
     friend void resolveMonsters(MonsterOutcome, const type_point&);
-    struct SearchDecision {
-        int movement, cost, before, preference;
-        const char* notice;
-    };
     int m_id, m_player, m_x, m_y, m_z, m_kind, m_subtype, m_instance, m_number;
     int m_origin, m_outcome, m_choice, m_beforeMana, m_amount, m_day;
     bool m_active, m_human, m_pickup;
@@ -49,16 +45,13 @@ class AdventureVisit {
     void readProgress(AdventureEnd& e, const hero& h, NewmapCell& cell) const;
     void readEncounter(AdventureEnd& e, hero& h) const;
     bool validTask(const AdventureEnd& e, const AdventureEndResult& r) const;
-    bool settle(const Listener& listener, const AdventureOffer& offer,
-                const AdventureEnd& e, const AdventureEndResult& r);
     void complete(const AdventureEndResult& r);
     AdventureVisit(const AdventureVisit&);
     AdventureVisit& operator=(const AdventureVisit&);
     bool same(const NewmapCell& cell) const;
     bool offer(bool companion, const Listener* again);
     bool commit(const Listener& listener, const AdventureOffer& offer, const int* memory,
-                const AdventureChange& change, const AdventureUse* use = 0,
-                const SearchDecision* search = 0);
+                const AdventureChange& change, const AdventureUse* use = 0);
 public:
     AdventureVisit(const hero& visitor, const NewmapCell& cell, const type_point& point,
                    bool human, bool adjacent = false);

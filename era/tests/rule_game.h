@@ -109,14 +109,14 @@ static void projects()
           "market actions attached to a real, legal town");
     selection = "City Hall";
     const std::string empty = saved();
-    Era::office(home);
+    Era::Rules::marketplace(home);
     check(!asked && saved() == empty, "no financing offer at full price");
     const Mutation alter[] = { Abort, Spend, Lose, Occupy, Day };
     for (int j = 0; j < 5; ++j) {
         asked = false;
         mutation = alter[j];
         p.resources[GOLD] = cost[GOLD] - 1000;
-        Era::office(home);
+        Era::Rules::marketplace(home);
         check(asked && saved() == empty && !home.HasBuilding(HALL_CITY_ID, true) &&
               p.resources[GOLD] == cost[GOLD] - 1000 + (mutation == Spend ? 1 : 0),
               "cancellation, changed stock, owner, quota or day leaves no price, building or debt");
@@ -127,12 +127,12 @@ static void projects()
     asked = false;
     mutation = None;
     home.set_legal_buildings(~__int64(0));
-    Era::office(home);
+    Era::Rules::marketplace(home);
     check(!asked && saved() == empty, "disabled project is absent from the marketplace");
     home.set_legal_buildings(~bitNumber[HALL_CITY_ID]);
     Headless::silence();
     Era::startTurn(0);
-    Era::office(home);
+    Era::Rules::marketplace(home);
     check(asked && Headless::heard("outstanding 1250") && Headless::heard("per day 125"),
           "confirmation names the debt and its schedule");
     check(!p.resources[GOLD] && home.HasBuilding(HALL_CITY_ID, true) && home.builtThisTurn && saved() != empty,
@@ -167,12 +167,12 @@ static void lending()
     p.resources[WOOD] = 0;
     selection = "Borrow wood";
     quantity = 6;
-    Era::office(home);
+    Era::Rules::marketplace(home);
     check(!p.resources[WOOD] && !asked, "over-limit loan declined before signing");
     quantity = 4;
-    Era::office(home);
+    Era::Rules::marketplace(home);
     check(asked && p.resources[WOOD] == 4 && Headless::heard("outstanding 6"), "rounded interest on four wood");
-    Era::office(home);
+    Era::Rules::marketplace(home);
     check(p.resources[WOOD] == 4, "only one live account");
     gpGame->day = 2;
     Era::startTurn(0);
@@ -186,7 +186,7 @@ static void lending()
     gpGame->day = 3;
     Era::startTurn(0);
     check(p.resources[WOOD] == 6, "repayment capped at outstanding balance");
-    Era::office(home);
+    Era::Rules::marketplace(home);
     check(p.resources[WOOD] == 10, "new order after final repayment");
 }
 

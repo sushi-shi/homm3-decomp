@@ -40,7 +40,6 @@
 #include "era_night.h"
 #include "era_sites.h"
 #include "era_factions.h"
-#include "era_bank.h"
 #include "era_factions.h"
 #include "era_inventory.h"
 #include "era_randomizer.h"
@@ -6375,7 +6374,6 @@ void game::NextPlayer(bool endTurnClick)
     if (!Era::allowTownless() && gpGame->player[giCurPlayer].iDeathCountDown > 0)
         --gpGame->player[giCurPlayer].iDeathCountDown;
     gpAdvManager->DeactivateCurrTown();
-    Era::studyMovement(giCurPlayer);
     gpAdvManager->DeactivateCurrHero();
 
     last_was_human = player[giCurPlayer].IsHuman();

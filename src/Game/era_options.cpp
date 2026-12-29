@@ -27,7 +27,6 @@
 #include "era_ranks.h"
 #include "era_changes.h"
 #include "era_gear.h"
-#include "era_bank.h"
 #include "era_party.h"
 #include "sskilltraits.h"
 #include "spelldefs.h"

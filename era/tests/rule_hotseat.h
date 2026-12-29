@@ -61,32 +61,32 @@ static void localAccounts()
         seat(0);
         changeSeat = HandOff(step);
         questions = amounts = reviews = 0;
-        Era::office(west);
+        Era::Rules::marketplace(west);
         check(giCurPlayer == 5 && questions == 1 && amounts == (step >= DuringAmount ? 1 : 0) &&
               reviews == (step == DuringReview ? 1 : 0) && !red && !brown && start == saved(),
               "a seat change closes the order before the next prompt or settlement");
     }
     changeSeat = Stay;
     seat(0);
-    Era::office(west);
+    Era::Rules::marketplace(west);
     check(red == 800 && !brown && Headless::heard("outstanding 1000"), "the first local player signs a cash loan");
     const std::string first = saved();
     questions = 0;
     seat(5);
-    Era::office(west);
+    Era::Rules::marketplace(west);
     check(!questions && saved() == first, "another human cannot open the first player's office");
     quantity = 1600;
-    Era::office(east);
+    Era::Rules::marketplace(east);
     check(questions == 1 && balance.find("outstanding 1000") == std::string::npos && red == 800 && brown == 1600,
           "the second account opens with its own balance");
     selection = "Cancel";
-    Era::office(east);
+    Era::Rules::marketplace(east);
     check(balance.find("outstanding 2000") != std::string::npos && balance.find("outstanding 1000") == std::string::npos,
           "show only the second debt while the second player has the screen");
     writeState();
     readState();
     seat(0);
-    Era::office(west);
+    Era::Rules::marketplace(west);
     check(balance.find("outstanding 1000") != std::string::npos && balance.find("outstanding 2000") == std::string::npos,
           "after restoring, the first receipt still belongs to the first person");
     gpGame->day = 2;

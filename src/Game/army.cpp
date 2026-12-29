@@ -183,7 +183,6 @@ void army::InitClean()
     image_height = 0;
     bShowPowEffect = false;
     reset_this_round = false;
-    eraManeuver = false;
     iPostPowSpellToCast = eSpellNone;
     iMirrorSourceIndex = NO_COMBAT_STACK;
     iMirrorDestIndex = NO_COMBAT_STACK;
@@ -292,7 +291,6 @@ void army::changeForm(TCreatureType form, i32 count)
 {
     const u32 flags = sMonInfo.attributes & (creatureDone | creatureWaiting | creatureMorale);
     const bool activated = reset_this_round;
-    const bool maneuver = eraManeuver;
     const i32 replies = retaliationCount;
     const i32 mirror = iMirrorDestIndex;
     const i32 anchor = Is(creatureDoubleWide) && facing != initial_combat_facing(group)
@@ -305,7 +303,6 @@ void army::changeForm(TCreatureType form, i32 count)
     LoadResources();
     sMonInfo.attributes |= flags;
     reset_this_round = activated;
-    eraManeuver = maneuver;
     iMirrorDestIndex = mirror;
     Era::bareRank(*this);
     retaliationCount = replies;
@@ -1304,7 +1301,7 @@ void army::range_attack()
     // Retail bug: The second volley does not ask for another shot, so a
     // stack with one shot left still shoots twice.
     // ERA asks for ammunition again before the second shot.
-    if (!eraManeuver && target->numTroops>0 && Is(creatureTwoAttacks)
+    if (target->numTroops > 0 && Is(creatureTwoAttacks)
         && (!Era::plugins() || sMonInfo.numShots > 0))
         range_attack(target, Era::StrikeOrdinary, ++ordinal);
     if (armyType == eCreatureBallista && target->numTroops > 0 && get_controller()
@@ -4120,7 +4117,6 @@ void army::ResetRound()
     sMonInfo.attributes &= ~(creatureMorale | creatureWaiting | creatureDone);
     reset_this_round = false;
     Era::resetRoundMarks(*this);
-    eraManeuver = false;
     set_retaliation_count();
 
     if (!gpCombatManager->InPlacementPhase) {

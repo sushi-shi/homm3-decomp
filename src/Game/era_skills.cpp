@@ -217,64 +217,11 @@ static bool specializes(const hero* who, int skill)
            akHeroSpecificAbilities[who->id].m_skill == skill;
 }
 
-int estateIncome(const hero* who)
-{
-    if (!handles(onEstates) || !who->SSLevel[eSecSkillEstates])
-        return 0;
-    Estates e = { who->Level, who->experience, who->SSLevel[eSecSkillEstates],
-                  specializes(who, eSecSkillEstates), read(EstateChoice, who->id) };
-    EstatesResult r = {0};
-    return emit(e, r) ? r.extra : 0;
-}
-
-bool plainEstates()
-{
-    return handles(onEstates);
-}
-
-// The left button lets the owner of a hero with Expert Estates choose the daily resource.
-static bool estateView(hero* who, int area, bool right)
-{
-    const int rank = who->SSLevel[eSecSkillEstates];
-    if (!handles(onEstateView) || rank <= 0)
-        return false;
-    EstateView e = { who->Level, rank, specializes(who, eSecSkillEstates), gpGame->day,
-        who->GetLuck(NULL, false, false), mithrilEnhancements(), read(EstateChoice, who->id),
-        read(EstateGift, who->id), who->experience, who->GetEstatesBonus() - estateIncome(who) };
-    strncpy(e.title, gSecondarySkillLevels[rank - 1], sizeof(e.title)-1);
-    e.area = area;
-    e.left = !right;
-    e.mine = gpCurPlayer->IsLocalHuman() && who->playerOwner == giCurPlayer;
-    EstateViewResult r = {0};
-    if (!emit(e, r) || !r.handled)
-        return false;
-    store(EstateChoice, who->id, r.choice);
-    std::vector<type_dialog_resource> pictures;
-    if (r.wood)
-        addPicture(pictures, WOOD, 1);
-    else
-        addPicture(pictures, RES_SECONDARY_SKILL, eSecSkillEstates*3+2+rank);
-    if (r.resource >= 0)
-        addPicture(pictures, r.resource, r.amount);
-    const bool keep = showPictures(r.text, pictures,
-        right ? NORMAL_DIALOG_POPUP : r.ask ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT);
-    if (right || !r.ask || keep)
-        return true;
-    // Wood and ore are one choice with the picture of either.
-    static const int kinds[] = { MERCURY, SULFUR, CRYSTAL, GEMS, GOLD, ABANDONED };
-    Box box;
-    beginBox(box, BoxChooseOrCancel, r.question);
-    box.wide = true;
-    boxPicture(box, randomApart(0,1) ? ORE : WOOD, 1);
-    for (int i = 0; i < (e.mithril ? 6 : 5); ++i)
-        boxPicture(box, kinds[i], kinds[i] == GOLD ? 350 : 1);
-    store(EstateChoice, who->id, 8 + showBox(box));
-    return true;
-}
-
 // Every member shows its own level. The left button picks the one in the hero's slot.
-static bool warfareView(hero* who, int skill, bool right)
+bool chooseWarfareSkill(hero* who, int skill, bool right)
 {
+    if (!warfareMember(skill) || !handles(onWarfareText))
+        return false;
     if (!right && who->playerOwner != gpGame->GetLocalPlayerGamePos())
         return true;
     const int rank = who->SSLevel[skill];
@@ -300,13 +247,6 @@ static bool warfareView(hero* who, int skill, bool right)
         refreshDialog();
     }
     return true;
-}
-
-bool chooseSkill(hero* who, int skill, int area, bool right)
-{
-    if (skill == eSecSkillEstates && estateView(who, area, right))
-        return true;
-    return area==1 && warfareMember(skill) && handles(onWarfareText) && warfareView(who, skill, right);
 }
 
 int protectedDuration(const army* target, int spell, int rounds)

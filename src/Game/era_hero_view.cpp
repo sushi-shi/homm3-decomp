@@ -13,7 +13,6 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_actor.h"
-#include "era_bank.h"
 #include "era_buttons.h"
 #include "era_dialog.h"
 #include "era_window.h"
