@@ -3208,12 +3208,10 @@ static i32 value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
 
 // Estimate a visit to a map object. Some stops also adjust the movement
 // cost passed back to the route search.
-i32 AI_value_of_event(const hero* current_hero, type_point point,
-                      i32& move_cost)
+static i32 valueOfMapEvent(const hero* current_hero, type_point point,
+                           i32& move_cost, NewmapCell* cell)
 {
-    NewmapCell* cell;
     playerData* player = current_hero->get_player();
-    cell = gpAdvManager->GetCell(point);
     if (cell->is_trigger) {
         i32 quoted;
         if (Era::Rules::siteValue(quoted, *current_hero, *cell, point)) {
@@ -3472,6 +3470,25 @@ i32 AI_value_of_event(const hero* current_hero, type_point point,
         }
     }
     return 0;
+}
+
+i32 AI_value_of_event(const hero* current_hero, type_point point, i32& move_cost)
+{
+    NewmapCell* cell = gpAdvManager->GetCell(point);
+    if (cell->is_trigger) {
+        const bool replace = Era::attachedLandmark(cell->type,true);
+        i32 service;
+        if ((replace || Era::attachedLandmark(cell->type,false)) &&
+            Era::landmarkValue(service,*current_hero,*cell,point)) {
+            if (replace && cell->type != MAGIC_WELL)
+                return service;
+            // A well still refills mana when its extra service changes.
+            const i32 ordinary = replace ? get_value_of_well(current_hero,static_cast<u16>(move_cost)) :
+                valueOfMapEvent(current_hero,point,move_cost,cell);
+            return ordinary <= LONG_MAX - service ? ordinary + service : LONG_MAX;
+        }
+    }
+    return valueOfMapEvent(current_hero,point,move_cost,cell);
 }
 
 void AI_examine_map()

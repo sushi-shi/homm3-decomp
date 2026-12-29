@@ -23,6 +23,7 @@
 #include "cmbtmgr.h"
 #include "sskilltraits.h"
 #include "era_mortality.h"
+#include "era_landmarks.h"
 #include "era_rule_host.h"
 #include "era_skills.h"
 #include "era_fate.h"
@@ -171,8 +172,7 @@ static void clearHistory(int id)
         store(single[i], id, 0);
     for (i = 0; i < MeritCount; ++i)
         store(Achievements, id*16+i, 0);
-    for (i = 0; i < 800; ++i)
-        store(PersonalState, id*800+i, 0);
+    clearLandmarkHistory(id);
     // A replacement must not inherit the previous hero's temporary mushroom skills.
     for (i = 0; i < kNumSecSkills; ++i)
         store(BorrowedSkill, id*kNumSecSkills+i, 0);

@@ -307,7 +307,7 @@ end
 return V.site({
     id = well,
     name = words.name,
-    attach = "well",
+    attach = "magicWell",
     configure = function(_: E.Landmark, r: E.LandmarkResult) r.early = true end,
     start = fill,
     describe = describe,

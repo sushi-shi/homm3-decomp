@@ -103,6 +103,7 @@ LandmarkBattle::LandmarkBattle(hero& who,const Visit& e,const VisitResult& r,arm
     memset(&scene,0,sizeof(scene));
     memset(&start,0,sizeof(start));
     scene.site = e.site;
+    scene.attach = e.attach;
     scene.level = who.Level;
     scene.severity = r.severity;
     scene.human = e.human;
@@ -222,6 +223,7 @@ void siteDeployment(BattleDeploy& e)
 {
     LandmarkBattle* field = LandmarkBattle::site();
     e.site = field ? field->scene.site : -1;
+    e.attach = field ? field->scene.attach : SiteAttachNone;
     e.severity = field ? field->scene.severity : 0;
     if (field)
         e.terrain = field->start;
@@ -629,6 +631,7 @@ void perform(combatManager& b, const BattleScene& scene, const SceneEffect& effe
 void snapshotScene(combatManager& b, BattleAction& e)
 {
     e.scene.site = -1;
+    e.scene.attach = SiteAttachNone;
     if (e.battle.placement)
         return;
     if (e.stage == AimHeroSpell || e.stage == SpentHeroSpell) {

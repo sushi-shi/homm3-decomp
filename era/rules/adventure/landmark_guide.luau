@@ -33,7 +33,7 @@ local function describe(e: E.Landmark, r: E.LandmarkResult)
     local site = captions[e.id]
     r.name = site.name()
     r.hint = site.hint()
-    if e.id == id.market then r.attach = "market" end
+    if e.id == id.market then r.attach = "marketOfTime" end
     r.weekly = e.id == id.tower or e.id == id.altar
     r.playerRecords = e.id == id.skull
     r.filterSpells = e.id == id.merchant or e.id == id.school

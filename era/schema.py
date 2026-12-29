@@ -827,10 +827,16 @@ reinforcementHex = record("GuardHex", unit=creatureId, count=amount, hex=Range(0
 sceneMember = record("SceneMember", unit=integer, generation=stock, hex=integer, tier=integer, health=integer,
                      living=bool, fireShield=bool, counterstrike=bool)
 battleStudy = record("BattleStudy", lessons=Array(integer,4), pools=Range(0,15), altars=Range(0,15))
+# Services use the same entrance name from placement through combat.
+siteAttach = Choice("none magicWell fountainOfFortune marketOfTime arena blackMarket buoy marlettoTower "
+                    "faerieRing fountainOfYouth gardenOfRevelation hillFort hutOfMagi idolOfFortune library "
+                    "schoolOfMagic magicSpring mercenaryCamp mermaid mysticalGarden oasis observatory "
+                    "pillarOfFire schoolOfPower rallyFlag stables temple thievesDen tradingPost "
+                    "learningStone treeOfKnowledge university schoolOfWar waterWheel wateringHole windmill")
 battleScene = record("BattleScene", site=Range(-1,99), severity=amount, human=bool, level=integer,
                      seed=integer, place=Array(integer,3), expanded=bool, champion=stock,
                      study=Array(battleStudy,2), mana=integer, spent=bool,
-                     members=Array(sceneMember,42))
+                     members=Array(sceneMember,42), attach=siteAttach)
 sceneEffect = record("SceneEffect", op=Choice("none activate influence cast attempt ground"),
                      source=Range(0,41), target=Range(0,41), hex=Range(0,186),
                      spell=Range(0,80), rank=mastery, power=Range(0,200))
@@ -1300,9 +1306,9 @@ event("ElementalWard", dict(spell=integer, school=integer, harmful=bool, enchant
 # a resource the game can price. An empty bundle size leaves the store idle.
 siteSupply = record("SiteSupply", resource=Range(0,7), bundles=Range(0,1023), size=Range(0,1000),
                     currency=Range(0,6), worth=Range(0,1000), stocked=Text(400), empty=Text(400))
-# A landmark may also attach to one of the game's ordinary visit hooks.
+# A named service can use a lasting map entrance without allocating a
+# Pyramid subtype. Only ordinary visits with an intact trigger are offered.
 # early sites initialize with chests during conversion, in reverse map order.
-siteAttach = Choice("none well fortune market")
 lessonPeriod = Choice("none early late")
 # A localSlot of 1..8 makes that personal cell specific to this entrance
 # and hero. A zero value keeps all personal cells shared across copies.
@@ -1310,11 +1316,13 @@ lessonPeriod = Choice("none early late")
 # Artifact orders are invoiced against the staged service for this site.
 # A prayer or numbered supply uses the first personal cell. penaltySlot
 # names two adjacent cells (one-based) for a day's Power loss and size.
-event("Landmark", dict(id=Range(0,99), object=Range(0,231), subtype=Range(0,65535), mithril=bool),
+event("Landmark", dict(id=Range(0,99), object=Range(0,231), subtype=Range(0,65535), mithril=bool,
+                       attach=siteAttach),
       dict(name=Text(84), hint=Text(240), weekly=bool, monthly=bool, localSlot=Range(0,8),
            riddles=bool, supply=siteSupply, attach=siteAttach, nativeHint=bool, early=bool, species=bool,
            artifactOrders=bool, playerRecords=bool, filterSpells=bool, lendsMastery=bool, portal=bool,
-           lessons=lessonPeriod, prayer=bool, supplySlot=Range(0,3), penaltySlot=Range(0,7)))
+           lessons=lessonPeriod, prayer=bool, supplySlot=Range(0,3), penaltySlot=Range(0,7),
+           replace=bool))
 # One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an
 # artifact, 20 a skill, 21 a creature. A kind of -1 is no icon.
 picture = record("Picture", kind=Range(-1,36), id=integer)
@@ -1432,11 +1440,12 @@ event("AdventureEnd", dict(visit=adventure, memory=memoryCells, outcome=adventur
                            room=Array(integer,4), town=integer, market=bool, progress=adventureProgress),
       dict(change=adventureChange, task=visitTask, forget=bool, merit=achievement, gain=Range(-1,1),
            gift=bool, text=Text(480), picture=picture, held=Text(240)), actions=True)
-# An unregistered object has site zero. Querying the map never starts a visit.
+# site is a map-authored WoG subtype. Ordinary services use attach instead.
+# An unregistered object has site zero and no attachment.
 landmarkView = record("LandmarkView", site=Range(0,99), state=Array(integer,8), personal=Array(integer,8),
                       day=integer, week=integer, seen=bool, guarded=bool, randomMap=bool,
                       backpack=Range(0,64), canTravel=bool, base=Array(integer,4),
-                      mastery=Array(mastery,28), freeSlots=stock)
+                      mastery=Array(mastery,28), freeSlots=stock, attach=siteAttach)
 # Access is queried only for a visitor carrying restrictions or a haunted town.
 # The same answer governs path planning, map passability and entry.
 adventureAccess = record("AdventureAccess", fates=Array(bool,63), haunted=bool, owner=integer,
@@ -1485,7 +1494,7 @@ question = record("VisitQuestion", answers=Array(Text(256),8), more=bool, captio
 visitAction = Choice("finish menu amount portal again battle town input find travel ask offer choose order pick box riddle fate answers stage inspect")
 visitRefresh = Choice("none locators dialog afterMessage")
 visitSettlement = Choice("none cancel refuse")
-event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=integer,
+event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z=integer, terrain=integer,
                     hero=integer, player=integer, human=bool, day=integer, week=integer,
                     level=integer, experience=integer, movement=integer, mana=integer,
                     maxMana=integer, luck=integer, freeSlots=integer, towns=integer, power=Array(integer,4),
@@ -1566,7 +1575,8 @@ event("Lessons", dict(day=integer, site=Range(1,99), level=Array(Range(0,5),70),
       dict(today=integer))
 # The level of a banned spell is 0.
 siteGuard = Choice("keep clear set")
-event("SiteStart", dict(site=Range(1,99), level=Array(Range(0,5),70), prices=Array(integer,171)),
+event("SiteStart", dict(site=Range(0,99), level=Array(Range(0,5),70), prices=Array(integer,171),
+                        attach=siteAttach, x=integer, y=integer, z=integer),
       dict(state=Array(integer,8), guard=siteGuard))
 event("PrayerRecall", dict(spell=Range(0,69)), dict(message=Text(200)))
 event("Prayer", dict(side=Range(0,1), stack=Range(0,20), spell=Range(0,69), cursed=bool,
@@ -1871,7 +1881,7 @@ event("BattleDeploy", dict(stage=Choice("formation commander rescue opening fiel
                            level=integer, faction=integer, limit=amount,
                            commanderHex=Range(0,186), support=support, number=amount,
                            enemy=integer, enemies=stock, groups=Range(0,7), rescueHex=Range(0,186),
-                           left=battleCells, right=battleCells),
+                           left=battleCells, right=battleCells, attach=siteAttach),
       dict(left=battleEdits, right=battleEdits,
            setTerrain=bool, terrain=terrain, arrivals=arrivals,
            positions=Array(Range(0,186),14), commanderHex=Range(0,186), support=support, number=amount,

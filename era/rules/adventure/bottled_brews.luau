@@ -24,7 +24,7 @@ local function name(e: E.Landmark, r: E.LandmarkResult)
             r.supplySlot = slot
             r.name = if e.id == site.hydromel then words.fortune() else words.name({brew = brew.name})
             if e.id == site.hydromel then
-                r.attach = "fortune"
+                r.attach = "fountainOfFortune"
                 r.nativeHint = true
             elseif e.id == site.berserker then
                 r.penaltySlot = 2

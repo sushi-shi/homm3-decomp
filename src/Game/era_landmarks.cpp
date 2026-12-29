@@ -71,13 +71,101 @@ void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards);
 
 namespace Era {
-static LandmarkResult s_places[100];
-static int s_attached[SiteAttachMarket+1];
+// Authored Pyramid subtypes keep their original numbers. Ordinary services
+// have a separate address space indexed by the game's map object type.
+// Keep a full byte per object ID in the save layout as the catalog grows.
+enum { FirstService = 100, ServiceSlots = 256, SiteCount = FirstService+MAX_EVENT_TYPE };
+static LandmarkResult s_places[SiteCount];
+static int s_attached[MAX_EVENT_TYPE];
+static char s_services[MAX_EVENT_TYPE][65];
 static int s_supplies[3], s_prayerSite, s_penaltySite;
 static bool s_lendsMastery;
 
+// These repeatable entrances remain in place after their normal visit.
+// Never offer a guard, a pickup, a vehicle or a transport link here.
+static int objectFor(int attach)
+{
+    switch (attach) {
+    case SiteAttachMagicWell: return MAGIC_WELL;
+    case SiteAttachFountainOfFortune: return FOUNTAIN_OF_FORTUNE;
+    case SiteAttachMarketOfTime: return MARKET_OF_TIME;
+    case SiteAttachArena: return ARENA;
+    case SiteAttachBlackMarket: return BLACK_MARKET;
+    case SiteAttachBuoy: return BUOY;
+    case SiteAttachMarlettoTower: return DEFENSE_TOWER;
+    case SiteAttachFaerieRing: return FAERIE_RING;
+    case SiteAttachFountainOfYouth: return FOUNTAIN_OF_YOUTH;
+    case SiteAttachGardenOfRevelation: return GARDEN_OF_REVELATION;
+    case SiteAttachHillFort: return HILL_FORT;
+    case SiteAttachHutOfMagi: return HUT_OF_MAGI;
+    case SiteAttachIdolOfFortune: return IDOL_OF_FORTUNE;
+    case SiteAttachLibrary: return LIBRARY;
+    case SiteAttachSchoolOfMagic: return MAGIC_SCHOOL;
+    case SiteAttachMagicSpring: return MAGIC_SPRING;
+    case SiteAttachMercenaryCamp: return MERC_CAMP;
+    case SiteAttachMermaid: return MERMAID;
+    case SiteAttachMysticalGarden: return MYSTICAL_GARDEN;
+    case SiteAttachOasis: return OASIS;
+    case SiteAttachObservatory: return OBSERVATORY;
+    case SiteAttachPillarOfFire: return PILLAR_OF_FIRE;
+    case SiteAttachSchoolOfPower: return POWER_SCHOOL;
+    case SiteAttachRallyFlag: return RALLY_FLAG;
+    case SiteAttachStables: return STABLES;
+    case SiteAttachTemple: return TEMPLE;
+    case SiteAttachThievesDen: return THIEVES_DEN;
+    case SiteAttachTradingPost: return TRADING_POST;
+    case SiteAttachLearningStone: return TRAINING_GROUNDS;
+    case SiteAttachTreeOfKnowledge: return TREE_OF_KNOWLEDGE;
+    case SiteAttachUniversity: return UNIVERSITY;
+    case SiteAttachSchoolOfWar: return WAR_SCHOOL;
+    case SiteAttachWaterWheel: return WATER_WHEEL;
+    case SiteAttachWateringHole: return WATERING_HOLE;
+    case SiteAttachWindmill: return WINDMILL;
+    }
+    return NOTHING;
+}
+
+static int serviceSite(int object)
+{
+    return unsigned(object) < MAX_EVENT_TYPE && s_services[object][0] && plugins() ? FirstService+object : 0;
+}
+
+bool attachedLandmark(int object, bool replace)
+{
+    const int site = serviceSite(object);
+    return site && (s_places[site].replace != 0) == replace;
+}
+
+bool ownsAttachment(int attach, const char* module)
+{
+    const int object = objectFor(attach);
+    return object && !strcmp(module,s_services[object]);
+}
+
+static int visitSite(const Visit& e)
+{
+    return e.attach ? FirstService+objectFor(e.attach) : e.site;
+}
+
+static Field stateField(int site)
+{
+    return site < FirstService ? LandmarkState : AttachedState;
+}
+
+static Field rollField(int site)
+{
+    return site < FirstService ? LandmarkRoll : AttachedRoll;
+}
+
+static Field dayField(int site)
+{
+    return site < FirstService ? LandmarkDay : AttachedDay;
+}
+
 static int personal(int heroId, int site)
 {
+    if (site >= FirstService)
+        return (heroId * ServiceSlots + site - FirstService) * 8;
     return (heroId * 100 + site) * 8;
 }
 
@@ -90,8 +178,37 @@ enum { ArrivalRows = kNumHeroes*MAX_TOWNS_ON_MAP, RouteRows = ArrivalRows+kNumHe
 
 static int declinedOffer(int id, int site)
 {
+    if (site >= FirstService)
+        return id*ServiceSlots + site - FirstService;
     return ArrivalRows+id*100+site;
 }
+
+static int localRecord(int heroId, int instance, bool service)
+{
+    return personal(kNumHeroes,service ? FirstService : 0) + instance * kNumHeroes + heroId;
+}
+
+void clearLandmarkHistory(int heroId)
+{
+    for (int i = 0; i < FirstService*8; ++i)
+        store(PersonalState,personal(heroId,0)+i,0);
+    bool local = false;
+    for (int site = FirstService; site < SiteCount; ++site) {
+        if (!s_places[site].name[0])
+            continue;
+        for (int slot = 0; slot < 8; ++slot)
+            store(AttachedPersonal,personal(heroId,site)+slot,0);
+        store(AttachedDay,declinedOffer(heroId,site),0);
+        if (s_places[site].localSlot)
+            local = true;
+    }
+    // The local rows follow the global hero records. Per-player history
+    // and stock belong to the entrance and survive a hero replacement.
+    if (local)
+        for (int instance = 0; instance < gpGame->worldMap.Objects.size(); ++instance)
+            store(AttachedPersonal,localRecord(heroId,instance,true),0);
+}
+
 struct VisitRecord {
     Field field;
     int index;
@@ -99,24 +216,26 @@ struct VisitRecord {
 
 static VisitRecord visitRecord(int heroId, int player, int site, const type_point& point, int i)
 {
-    VisitRecord record = {PersonalState, personal(heroId,site)+i};
+    const bool service = site >= FirstService;
+    VisitRecord record = {service ? AttachedPersonal : PersonalState, personal(heroId,site)+i};
     if (point.x < 0 || point.y < 0)
         return record;
     if (s_places[site].playerRecords && i<2) {
-        record.field = i ? LandmarkRoll : LandmarkDay;
-        record.index = tile(point)*8+player+(i ? 100 : RouteRows);
+        record.field = i ? rollField(site) : dayField(site);
+        const int base = service ? (i ? FirstService+ServiceSlots : kNumHeroes*ServiceSlots) : (i ? 100 : RouteRows);
+        record.index = tile(point)*8 + player + base;
     } else if (s_places[site].localSlot == i + 1) {
         // The extra personal row belongs to this hero at this entrance.
         const int instance = gpGame->get_cell(point)->object_type_index;
         if (instance >= 0)
-            record.index = personal(kNumHeroes,0) + instance * kNumHeroes + heroId;
+            record.index = localRecord(heroId,instance,service);
     }
     return record;
 }
 
 static VisitRecord visitRecord(const Visit& e, int i)
 {
-    return visitRecord(e.hero,e.player,e.site,type_point(e.x,e.y,e.z),i);
+    return visitRecord(e.hero,e.player,visitSite(e),type_point(e.x,e.y,e.z),i);
 }
 
 // Older saves contain just the day and always penalize one point.
@@ -312,10 +431,43 @@ void castPrayers(combatManager& battle)
 }
 
 
+// A single module owns each ordinary service, including its initial
+// state, quotes and all continuations. Listener priority breaks ties.
+static void configureServices()
+{
+    for (int attach = SiteAttachMagicWell; attach <= SiteAttachWindmill; ++attach) {
+        const int object = objectFor(attach);
+        if (!object)
+            continue;
+        Landmark e = {0,object,0,handles(onMithrilFind),attach};
+        Listener listener;
+        for (bool more = firstListener(onLandmark,listener); more; more = nextListener(listener)) {
+            LandmarkResult r = {0};
+            if (!emitOne(listener,e,r) || r.attach != attach || !r.name[0])
+                continue;
+            if (!subscribed(onVisit,listener.module)) {
+                rejectRequest(listener,"attached landmark needs a visit handler");
+                continue;
+            }
+            if (r.weekly || r.monthly || r.lessons || r.riddles || r.species || r.artifactOrders ||
+                r.prayer || r.penaltySlot || r.supplySlot || r.supply.size) {
+                rejectRequest(listener,"this landmark service needs a WoG map subtype");
+                continue;
+            }
+            s_places[FirstService+object] = r;
+            strcpy(s_services[object],listener.module);
+            if (r.lendsMastery)
+                s_lendsMastery = true;
+            break;
+        }
+    }
+}
+
 void configureLandmarks()
 {
     memset(s_places, 0, sizeof(s_places));
     memset(s_attached, 0, sizeof(s_attached));
+    memset(s_services, 0, sizeof(s_services));
     memset(s_supplies, 0, sizeof(s_supplies));
     s_prayerSite = s_penaltySite = 0;
     s_lendsMastery = false;
@@ -323,7 +475,7 @@ void configureLandmarks()
     configureAbyss();
     if (!handles(onLandmark))
         return;
-    for (int i = 1; i < 100; ++i) {
+    for (int i = 1; i < FirstService; ++i) {
         Landmark e = {i, PYRAMID, i, handles(onMithrilFind)};
         emit(e, s_places[i]);
         if (!s_places[i].name[0])
@@ -342,10 +494,12 @@ void configureLandmarks()
             (penalty > 1 || (!place.supplySlot && !place.prayer)) &&
             place.localSlot != penalty && place.localSlot != penalty + 1)
             s_penaltySite = i;
-        const int attachment = s_places[i].attach;
-        if (attachment && !s_attached[attachment])
+        const int attachment = objectFor(place.attach);
+        if ((attachment == MAGIC_WELL || attachment == FOUNTAIN_OF_FORTUNE || attachment == MARKET_OF_TIME) &&
+            !s_attached[attachment])
             s_attached[attachment] = i;
     }
+    configureServices();
 }
 
 bool isSphinx(const NewmapCell* cell)
@@ -391,19 +545,21 @@ void readLandmarks(NewfullMap& map)
 
 static int subtype(const NewmapCell* cell)
 {
-    switch (cell->type) {
-    case MAGIC_WELL: return s_attached[SiteAttachWell];
-    case FOUNTAIN_OF_FORTUNE: return s_attached[SiteAttachFortune];
-    case MARKET_OF_TIME: return s_attached[SiteAttachMarket];
-    }
-    int id = cell->objectIndex;
-    return cell->type == PYRAMID && id > 0 && id < 100 && s_places[id].name[0] ? id : 0;
+    if (!cell)
+        return 0;
+    if (cell->type != PYRAMID)
+        return unsigned(cell->type) < MAX_EVENT_TYPE ? s_attached[cell->type] : 0;
+    const int id = cell->objectIndex;
+    return id > 0 && id < FirstService && s_places[id].name[0] ? id : 0;
 }
 
 void describeLandmark(LandmarkView& e, const NewmapCell& cell, const hero* who, const type_point& point)
 {
-    e.site = subtype(&cell);
-    if (!e.site)
+    const int service = serviceSite(cell.type);
+    const int site = service ? service : subtype(&cell);
+    e.site = service ? 0 : site;
+    e.attach = service ? s_places[service].attach : SiteAttachNone;
+    if (!site)
         return;
     e.randomMap = generatedMap();
     e.day = gpGame->get_current_turn();
@@ -419,9 +575,9 @@ void describeLandmark(LandmarkView& e, const NewmapCell& cell, const hero* who, 
         e.freeSlots = max(0, maxSkills()-learnedSkills(who));
     }
     for (int i = 0; i < 8; ++i) {
-        e.state[i] = point.x < 0 ? 0 : read(LandmarkState, tile(point)*8 + i);
+        e.state[i] = point.x < 0 ? 0 : read(stateField(site), tile(point)*8 + i);
         if (who && unsigned(who->playerOwner) < kNumPlayers) {
-            const VisitRecord record = visitRecord(who->id,who->playerOwner,e.site,point,i);
+            const VisitRecord record = visitRecord(who->id,who->playerOwner,site,point,i);
             e.personal[i] = read(record.field,record.index);
         }
     }
@@ -431,10 +587,11 @@ void describeLandmark(LandmarkView& e, const NewmapCell& cell, const hero* who, 
 // refuses entry, so never plan a fight with imaginary Pyramid guards there.
 bool landmarkValue(i32& value, const hero& visitor, const NewmapCell& cell, const type_point& point)
 {
-    if (!plugins() || cell.type != PYRAMID || !cell.objectIndex || isSphinx(&cell))
+    const int service = serviceSite(cell.type);
+    if (!service && (!plugins() || cell.type != PYRAMID || !cell.objectIndex || isSphinx(&cell)))
         return false;
-    const int site = subtype(&cell);
-    if (!site || read(LandmarkDay,declinedOffer(visitor.id,site))==gpGame->get_current_turn()) {
+    const int site = service ? service : subtype(&cell);
+    if (!site || read(dayField(site),declinedOffer(visitor.id,site))==gpGame->get_current_turn()) {
         value = 0;
         return true;
     }
@@ -444,17 +601,20 @@ bool landmarkValue(i32& value, const hero& visitor, const NewmapCell& cell, cons
         TownChoice destination;
         e.landmark.canTravel = mirrorDestination(visitor,destination);
     }
-    if (!queryAdventure(e,r,&visitor,cell,point))
-        return false;
-    value = r.value;
+    if (!queryAdventure(e,r,&visitor,cell,point)) {
+        value = 0;
+        return service && s_places[site].replace;
+    }
+    value = service ? max(0,r.value) : r.value;
     return true;
 }
 
 bool landmarkHint(char* buffer, const NewmapCell* cell, const hero* who, const char* separator)
 {
-    if (cell && Rules::siteName(buffer, *cell))
+    const int service = cell ? serviceSite(cell->type) : 0;
+    if (!service && cell && Rules::siteName(buffer, *cell))
         return true;
-    const int site = subtype(cell);
+    const int site = service ? service : subtype(cell);
     if (!site || s_places[site].nativeHint || !handles(onLandmark))
         return false;
     NewfullMap& map = gpGame->worldMap;
@@ -845,14 +1005,15 @@ static int orderFromTown(const Listener& listener, AdventureVisit& activation, c
     if (!activation.refresh(who,cell) || !activeListener(service))
         return VisitReplyRefuse;
     const int location = tile(type_point(visit.x,visit.y,visit.z))*8;
+    const Field state = stateField(visitSite(visit));
     if (gpGame->get_current_turn()!=visit.day || visit.state[0]==visit.day ||
-        read(LandmarkState,location)!=visit.state[0])
+        read(state,location)!=visit.state[0])
         return VisitReplyRefuse;
     if (!fulfillOrder(who, selected.resolve(), e, r)) {
         rejectRequest(service,"invalid order or changed recipient, stock or price");
         return VisitReplyRefuse;
     }
-    store(LandmarkState,location,visit.day);
+    store(state,location,visit.day);
     if (human)
         refreshMapLocators();
     return VisitReplyClaim;
@@ -1160,7 +1321,7 @@ struct LandmarkInvoice {
 
     static bool required(const Visit& e, const VisitResult& r)
     {
-        return (s_places[e.site].artifactOrders && r.artifact >= eArtifactCentaursAxe) || r.improve.slot >= 0;
+        return (s_places[visitSite(e)].artifactOrders && r.artifact >= eArtifactCentaursAxe) || r.improve.slot >= 0;
     }
 
     bool quote(const hero& h, const Visit& e, const char* choice,
@@ -1235,15 +1396,16 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
         (r.movement != e.movement && who->currMobility != e.movement) ||
         !canAdjust(e.wallet, r.payment))
         return false;
+    const int site = visitSite(e);
     const int location = tile(type_point(e.x,e.y,e.z)) * 8;
     int i;
     for (i = 0; i < 8; ++i) {
         const VisitRecord record = visitRecord(e,i);
-        if ((r.state[i] != e.state[i] && read(LandmarkState,location+i) != e.state[i]) ||
+        if ((r.state[i] != e.state[i] && read(stateField(site),location+i) != e.state[i]) ||
             (r.personal[i] != e.personal[i] && read(record.field,record.index) != e.personal[i]))
             return false;
     }
-    if (r.daily != e.daily && read(LandmarkRoll,e.site) != e.daily)
+    if (r.daily != e.daily && read(rollField(site),site) != e.daily)
         return false;
     for (i = 0; i < 4; ++i)
         // The game shows 0 or 1 to 99 and keeps what lies outside.
@@ -1252,7 +1414,7 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
             who->GetStoredPrimarySkill(i)+r.power[i] < (archRepairs() ? 0 : SCHAR_MIN))
             return false;
     if (r.improve.slot >= 0) {
-        if (!invoice || !s_places[e.site].species || e.speciesCount < 0 || !r.command[0])
+        if (!invoice || !s_places[site].species || e.speciesCount < 0 || !r.command[0])
             return false;
         for (i=0; i<7; ++i)
             if (r.stacks[i].kind != VisitUnitUnchanged)
@@ -1268,7 +1430,7 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
         (r.skill >= 0 && who->SSLevel[r.skill] != e.mastery[r.skill]) ||
         (r.tear.slot >= 0 && !canCopyScroll(*who,e,r)) ||
         (r.returnPrize && !canReturnPrize(prize,*who,r)) ||
-        (r.masteryUntil && (!s_places[e.site].lendsMastery || r.masteryUntil <= e.day ||
+        (r.masteryUntil && (!s_places[site].lendsMastery || r.masteryUntil <= e.day ||
             unsigned(r.skill-eSecSkillSchoolOfFireMagic)>=4 || r.rank!=eMasteryExpert)) ||
         (r.skill >= 0 && !r.masteryUntil && r.rank && !who->SSLevel[r.skill] && learnedSkills(who) >= maxSkills()))
         return false;
@@ -1290,7 +1452,7 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
                         who->get_artifact(TArtifactSlot(r.doff)).type != e.worn[r.doff]))
         return false;
     if ((r.artifact >= 0 && r.scroll >= 0) || (r.expose && !e.found) ||
-        (invoice && s_places[e.site].artifactOrders && !sameWorkshopStock(*who,e)) ||
+        (invoice && s_places[site].artifactOrders && !sameWorkshopStock(*who,e)) ||
         !fitsExchange(who,e,r) || (r.bring && !deliver(who,e,r)))
         return false;
     if (!caveJob(who,e,r))
@@ -1319,7 +1481,7 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
         if (!who->add_to_backpack(type_artifact(TArtifact(r.artifact))))
             return false;
     } else if (r.artifact >= 0 &&
-        !who->GiveArtifact(TArtifact(r.artifact), s_places[e.site].artifactOrders || (!taken && r.remove < 0), false)) {
+        !who->GiveArtifact(TArtifact(r.artifact), s_places[site].artifactOrders || (!taken && r.remove < 0), false)) {
         for (i=0; i<kNumArtifactSlots; ++i)
             if (r.consume[i])
                 who->equip_artifact(TArtifact(e.worn[i]),TArtifactSlot(i));
@@ -1362,14 +1524,14 @@ static bool commitVisit(hero* who, const Visit& e, const VisitResult& r, VisitPr
     applyChange(e.wallet,r.payment);
     for (i = 0; i < 8; ++i) {
         if (r.state[i] != e.state[i])
-            store(LandmarkState,location+i,r.state[i]);
+            store(stateField(site),location+i,r.state[i]);
         if (r.personal[i] != e.personal[i]) {
             const VisitRecord record = visitRecord(e,i);
             store(record.field,record.index,r.personal[i]);
         }
     }
     if (r.daily != e.daily)
-        store(LandmarkRoll, e.site, r.daily);
+        store(rollField(site), site, r.daily);
     for (i = 0; i < 4; ++i)
         if (r.power[i])
             who->AdjustPrimarySkill(i, r.power[i]);
@@ -1459,11 +1621,12 @@ static int choosePicture(const VisitResult& r)
 // Re-read mutable hero and site state after each choice in the visit.
 static bool snapshotStep(hero* who, Visit& e, VisitResult& r)
 {
+    const int site = visitSite(e);
     const type_point point(e.x,e.y,e.z);
     r.tear.slot = r.target = r.scroll = r.enemy = r.skill = r.spell = r.remove = r.artifact = r.doff = -1;
     r.joiner = r.improve.slot = -1;
     beginBox(r.box, BoxNone, "");
-    e.daily = r.daily = read(LandmarkRoll, e.site);
+    e.daily = r.daily = read(rollField(site), site);
     memcpy(r.memo, e.memo, sizeof(r.memo));
     for (int icon = 0; icon < 3; ++icon)
         r.pictures[icon].kind = -1;
@@ -1480,7 +1643,7 @@ static bool snapshotStep(hero* who, Visit& e, VisitResult& r)
     if (!snapshotWallet(e.wallet,e.player) || !snapshotArmy(e.troops,*who))
         return false;
     e.speciesCount = -1;
-    if (s_places[e.site].species)
+    if (s_places[site].species)
         describeSpecies(e,*who);
     // A trade can return to the same shop. Recheck prices and bans before
     // accepting the previous quote or showing the next offer.
@@ -1496,7 +1659,7 @@ static bool snapshotStep(hero* who, Visit& e, VisitResult& r)
     for (int spell = 0; spell < kNumSpells; ++spell) {
         e.learned[spell] = who->is_in_spellbook(SpellID(spell));
         e.allowed[spell] = !gpGame->m_spellDisabledInfo[spell] &&
-            (!s_places[e.site].filterSpells || !optionBan(spell));
+            (!s_places[site].filterSpells || !optionBan(spell));
     }
     r.mana = e.mana = who->mana;
     e.luck = who->luckBonus;
@@ -1515,7 +1678,7 @@ static bool snapshotStep(hero* who, Visit& e, VisitResult& r)
         e.mastery[i] = who->SSLevel[i];
     for (i = 0; i < 8; ++i) {
         const VisitRecord record = visitRecord(e,i);
-        r.state[i] = e.state[i] = read(LandmarkState, tile(point)*8+i);
+        r.state[i] = e.state[i] = read(stateField(site), tile(point)*8+i);
         r.personal[i] = e.personal[i] = read(record.field,record.index);
     }
     return true;
@@ -1538,6 +1701,8 @@ static bool proposeStep(Listener& listener, hero* who, Visit& e, VisitResult& r)
         return true;
     }
     for (bool more = firstListener(onVisit,listener); more; more = nextListener(listener)) {
+        if (e.attach && !ownsAttachment(e.attach,listener.module))
+            continue;
         VisitResult next = r;
         caveJournal(listener,e,next);
         if (emitOne(listener,e,next) && next.reply != VisitReplyPass) {
@@ -1589,7 +1754,11 @@ void prepareLessons(int period)
 
 static void startSite(int site, NewmapCell* cell, const type_point& p)
 {
-    SiteStart e = {site};
+    SiteStart e = {site < FirstService ? site : 0};
+    e.attach = site < FirstService ? SiteAttachNone : s_places[site].attach;
+    e.x = p.x;
+    e.y = p.y;
+    e.z = p.z;
     SiteStartResult r = {{0}};
     int i;
     for (i = 0; i < kNumSpells; ++i)
@@ -1597,13 +1766,30 @@ static void startSite(int site, NewmapCell* cell, const type_point& p)
             e.level[i] = akSpellTraits[i].m_level;
     for (i = 0; i < kNumArtifactTypes; ++i)
         e.prices[i] = shopPrice(i);
-    if (!emit(e, r))
+    if (e.attach) {
+        Listener listener;
+        bool more = firstListener(onSiteStart,listener);
+        while (more && !ownsAttachment(e.attach,listener.module))
+            more = nextListener(listener);
+        if (!more || !emitOne(listener,e,r))
+            return;
+    } else if (!emit(e, r))
         return;
     if (cell->type == PYRAMID && r.guard != SiteGuardKeep)
         cell->set_pyramid(r.guard == SiteGuardSet, cell->get_pyramid_spell());
     for (i = 0; i < 8; ++i)
         if (r.state[i])
-            store(LandmarkState, tile(p) * 8 + i, r.state[i]);
+            store(stateField(site), tile(p) * 8 + i, r.state[i]);
+}
+
+static void startEntrance(NewmapCell* cell, const type_point& point, bool early)
+{
+    const int service = serviceSite(cell->type);
+    const int site = subtype(cell);
+    if (site && (!service || !s_places[service].replace) && (s_places[site].early != 0) == early)
+        startSite(site,cell,point);
+    if (service && (s_places[service].early != 0) == early)
+        startSite(service,cell,point);
 }
 
 // Conversion visits the last cell first. Other sites draw at day one.
@@ -1612,17 +1798,16 @@ void seedEarlySites()
     if (!handles(onSiteStart))
         return;
     int first = 1;
-    while (first < 100 && !s_places[first].early)
+    while (first < SiteCount && !s_places[first].early)
         ++first;
-    if (first == 100)
+    if (first == SiteCount)
         return;
     for (int z = gpGame->GetNumMapLevels(); z-- > 0;)
         for (int y = MAP_HEIGHT; y-- > 0;)
             for (int x = MAP_WIDTH; x-- > 0;) {
                 NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
-                const int site = cell->is_trigger ? subtype(cell) : 0;
-                if (site && s_places[site].early)
-                    startSite(site, cell, type_point(x, y, z));
+                if (cell->is_trigger)
+                    startEntrance(cell,type_point(x,y,z),true);
             }
 }
 
@@ -1637,9 +1822,8 @@ void startSites()
         for (int y = 0; y < MAP_HEIGHT; ++y)
             for (int x = 0; x < MAP_WIDTH; ++x) {
                 NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
-                int site = cell->is_trigger ? subtype(cell) : 0;
-                if (site && !s_places[site].early)
-                    startSite(site, cell, type_point(x, y, z));
+                if (cell->is_trigger)
+                    startEntrance(cell,type_point(x,y,z),false);
             }
 }
 
@@ -1675,7 +1859,7 @@ void reopenLandmarks()
 bool isMarketOfTime(const NewmapCell* cell)
 {
     const int site = subtype(cell);
-    return site && s_attached[SiteAttachMarket] == site;
+    return site && s_attached[MARKET_OF_TIME] == site;
 }
 
 static void markSite(NewmapCell* cell, int owner, const VisitResult& r)
@@ -1730,7 +1914,8 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
     int questionRow = -1;
     unsigned answerColumn = 1;
     e.enhanced = handles(onGearPower);
-    e.site = site;
+    e.site = site < FirstService ? site : 0;
+    e.attach = site < FirstService ? SiteAttachNone : s_places[site].attach;
     e.x = point.x;
     e.y = point.y;
     e.z = point.z;
@@ -1758,7 +1943,7 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
             ++e.towns;
     int j;
     e.seed = scriptSeed();
-    e.daily = read(LandmarkRoll, e.site);
+    e.daily = read(rollField(site), site);
     for (j = 0; j < 14; ++j)
         e.roster[j] = unsigned(e.town) < kNumTownTypes ? gDwellingType[e.town][j] : -1;
     for (j = 0; j < kNumCreatureAndSiegeWeaponTypes; ++j) {
@@ -1865,7 +2050,7 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
             showMessage(r, NORMAL_DIALOG_YESNO);
             e.choice = gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
         } else if (r.action == VisitAmount) {
-            e.value = numberInput(s_places[e.site].name, r.prompt, r.maximum);
+            e.value = numberInput(s_places[site].name, r.prompt, r.maximum);
             if (!e.value)
                 return VisitReplyCancel;
         } else if (r.action == VisitRiddle) {
@@ -1922,7 +2107,7 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
                 return refuseStep(listener,"missing daily order reservation");
             return orderFromTown(listener,activation,selected,e);
         } else if (r.action == VisitInput) {
-            if (!textInput(s_places[e.site].name, r.prompt, e.query, sizeof(e.query)))
+            if (!textInput(s_places[site].name, r.prompt, e.query, sizeof(e.query)))
                 return VisitReplyCancel;
         } else if (r.action == VisitFind) {
             locate(e, r);
@@ -2003,6 +2188,25 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
     }
 }
 
+// This visit keeps the original outcome and receipt. Resolve the service
+// only if the visitor, turn and entrance survived that entire visit.
+void AdventureVisit::extraService()
+{
+    hero* visitor;
+    NewmapCell* cell;
+    if (!resume(visitor,cell) || !cell->is_trigger || gpGame->get_current_turn() != m_day)
+        return;
+    const int site = serviceSite(m_kind);
+    if (!site || s_places[site].replace)
+        return;
+    CommittedChoice settled = {-1,VisitSettlementNone};
+    int choice = 0;
+    const int result = conductVisit(*this,visitor,cell,type_point(m_x,m_y,m_z),m_human,site,choice,settled);
+    if (!m_human && result != VisitReplyClaim && !settled.applies(result) &&
+        m_actor.current() && gpGame->get_current_turn() == m_day)
+        store(dayField(site),declinedOffer(m_id,site),m_day);
+}
+
 bool AdventureVisit::landmark()
 {
     if (!m_active)
@@ -2016,9 +2220,11 @@ bool AdventureVisit::landmark()
     const type_point point(m_x,m_y,m_z);
     // A well has already offered the ordinary refill. Optional services
     // are a second decision and cannot prevent that native visit.
-    if (m_kind == MAGIC_WELL && Rules::visit(*visitor, *cell, point, m_human))
+    const bool replace = cell->is_trigger && attachedLandmark(m_kind,true);
+    if (!replace && m_kind == MAGIC_WELL && Rules::visit(*visitor, *cell, point, m_human))
         return false;
-    const int site = m_kind == TAVERN ? eTavernSite : isSphinx(cell) ? m_subtype : subtype(cell);
+    const int site = replace ? serviceSite(m_kind) :
+        m_kind == TAVERN ? eTavernSite : isSphinx(cell) ? m_subtype : subtype(cell);
     if (!site) {
         if (m_kind != PYRAMID || !m_subtype)
             return true;
@@ -2036,13 +2242,14 @@ bool AdventureVisit::landmark()
     }
     // A failed purchase or transfer must not immediately attract the
     // same computer hero back to the same unavailable offer.
-    if (!m_human && m_kind==PYRAMID && result==VisitReplyRefuse &&
+    if (!m_human && ((m_kind == PYRAMID && result == VisitReplyRefuse) ||
+        (replace && result != VisitReplyClaim)) &&
         m_actor.current() && gpGame->get_current_turn()==m_day)
-        store(LandmarkDay,declinedOffer(m_id,site),m_day);
+        store(dayField(site),declinedOffer(m_id,site),m_day);
     if (result == VisitReplyPass && m_kind == TAVERN)
         return true;
     m_outcome = result == VisitReplyCancel ? OutcomeCancelled :
         result == VisitReplyPass || result == VisitReplyRefuse ? OutcomeRefused : OutcomeAccepted;
-    return m_kind == FOUNTAIN_OF_FORTUNE || result == VisitReplyEnterTavern;
+    return (!replace && m_kind == FOUNTAIN_OF_FORTUNE) || result == VisitReplyEnterTavern;
 }
 }

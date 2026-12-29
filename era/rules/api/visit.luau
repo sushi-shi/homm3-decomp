@@ -3,8 +3,7 @@ local E = require("./events")
 local G = require("./game")
 local C = require("./catalog")
 
--- Slots on WoG maps. Use the same slot and an exclusive role to replace
--- a site, or assign a new subtype when supplying a map.
+-- These subtypes belong to WoG maps. An ordinary site needs only attach.
 local sites = table.freeze({
     venus = 2, chamber = 15, shrine = 22, hydromel = 30, berserker = 48,
     well = 49, workshop = 52, cave = 57, sacrifice = 65, tavern = 98,
@@ -105,43 +104,62 @@ local function troopName(unit: number, count: number): string
     return if count == 1 then G.name("unit", unit) else G.name("units", unit)
 end
 
--- Bind the returned name, found, query and visit handlers to the events
--- the site needs. Each handler filters the event to this site.
-export type Site = {
-    read id: number,
+-- The host selects an intact entrance and owns the save keys. A service
+-- runs after the ordinary visit unless it explicitly replaces it.
+export type Attachment = "magicWell" | "fountainOfFortune" | "marketOfTime" | "arena" | "blackMarket"
+    | "buoy" | "marlettoTower" | "faerieRing" | "fountainOfYouth" | "gardenOfRevelation"
+    | "hillFort" | "hutOfMagi" | "idolOfFortune" | "library" | "schoolOfMagic"
+    | "magicSpring" | "mercenaryCamp" | "mermaid" | "mysticalGarden" | "oasis"
+    | "observatory" | "pillarOfFire" | "schoolOfPower" | "rallyFlag" | "stables"
+    | "temple" | "thievesDen" | "tradingPost" | "learningStone" | "treeOfKnowledge"
+    | "university" | "schoolOfWar" | "waterWheel" | "wateringHole" | "windmill"
+
+-- Only three WoG buildings also have entrances on ordinary objects.
+type WoGEntrance = "magicWell" | "fountainOfFortune" | "marketOfTime"
+type Entrance = {read id: number, read attach: WoGEntrance?, read replace: nil}
+    | {read id: nil, read attach: Attachment, read replace: boolean?}
+export type Site = Entrance & {
     read name: () -> string,
-    read attach: ("well" | "fortune" | "market")?,
     read configure: ((E.Landmark, E.LandmarkResult) -> ())?,
     read start: ((E.SiteStart, E.SiteStartResult) -> ())?,
     read describe: ((E.LandmarkView) -> string)?,
-    read value: ((E.LandmarkView) -> number)?,
+    read value: ((E.LandmarkView, E.Adventure) -> number)?,
     read visit: (E.Visit, E.VisitResult) -> (),
 }
 
 local function site(def: Site)
+    local function matches(id: number, attach: string): boolean
+        if def.id ~= nil then return id > 0 and id == def.id end
+        return id == 0 and attach == def.attach
+    end
+
     local function name(e: E.Landmark, r: E.LandmarkResult)
-        if e.id ~= def.id then return end
+        if not matches(e.id, e.attach) then return end
         r.name = def.name()
         if def.attach then r.attach = def.attach end
+        if def.replace then r.replace = true end
         if def.configure then def.configure(e, r) end
     end
 
     local function found(e: E.SiteStart, r: E.SiteStartResult)
-        if e.site == def.id and def.start then def.start(e, r) end
+        if matches(e.site, e.attach) and def.start then def.start(e, r) end
     end
 
     local function query(e: E.AdventureQuery, r: E.AdventureQueryResult)
         local view = e.landmark
-        if view.site ~= def.id then return end
+        if not matches(view.site, view.attach) then return end
         if e.purpose == "value" then
-            if def.value then hint(e, r, "", def.value(view)) end
+            if def.value then hint(e, r, "", def.value(view, e.offer.visit)) end
         elseif (e.purpose == "hint" or e.purpose == "popup") and def.describe then
             hint(e, r, def.describe(view))
         end
     end
 
     local function visit(e: E.Visit, r: E.VisitResult)
-        if claim(e, r, def.id) then def.visit(e, r) end
+        if not matches(e.site, e.attach) then return end
+        r.reply = "claim"
+        r.seen = true
+        def.visit(e, r)
     end
 
     return table.freeze({name = name, found = found, query = query, visit = visit})

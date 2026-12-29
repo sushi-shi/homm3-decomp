@@ -1175,6 +1175,9 @@ bool AdventureVisit::use(bool collecting)
         return false;
     if (!m_active || (!collecting && (m_kind == ARTIFACT || m_kind == OBELISK || m_kind == SANCTUARY)))
         return true;
+    // Magic wells always refill first, even when replacing their service.
+    if (!collecting && m_kind != MAGIC_WELL && m_instance >= 0 && attachedLandmark(m_kind,true))
+        return landmark();
     if (!collecting && m_kind != MAGIC_WELL && !shrineKind(m_kind) && Rules::available(Rules::Visit)) {
         hero* current;
         NewmapCell* object;
@@ -1558,6 +1561,9 @@ void AdventureVisit::finish()
         if (commit(listener,offer,e.memory,r.change))
             complete(r);
     }
+    if (arrived && !m_pickup && (m_outcome == OutcomeNormal || m_outcome == OutcomeAccepted) &&
+        attachedLandmark(m_kind,false))
+        extraService();
 }
 
 // Like the Learning Stone visit, the AI and Sorcery ask for the award
@@ -1610,6 +1616,9 @@ bool answerQuery(const AdventureQuery& e, AdventureQueryResult& r)
 {
     Listener listener;
     for (bool more = firstListener(onAdventureQuery,listener); more; more = nextListener(listener)) {
+        if (e.landmark.attach && (e.purpose == QueryPurposeValue || e.purpose == QueryPurposeHint ||
+            e.purpose == QueryPurposePopup) && !ownsAttachment(e.landmark.attach,listener.module))
+            continue;
         AdventureQueryResult answer = {0};
         if (!emitOne(listener,e,answer) || !answer.handled)
             continue;
@@ -1848,6 +1857,10 @@ bool hutPopup(const hero* visitor, const NewmapCell* cell, const type_point& p, 
 void adventureHint(const hero* h, const NewmapCell* cell, const type_point& p, bool popup, int observer)
 {
     if (!plugins() || !cell)
+        return;
+    if (cell->type != MAGIC_WELL && cell->type != MARKET_OF_TIME &&
+        (attachedLandmark(cell->type,false) || attachedLandmark(cell->type,true)) &&
+        landmarkHint(gText,cell,h,popup ? "\n\n" : " "))
         return;
     if (!popup && cell->type == WITCH_HUT) {
         AdventureQueryResult result = {0};

@@ -315,6 +315,6 @@ return V.site({
     configure = configure,
     start = start,
     describe = describe,
-    value = function(_: E.LandmarkView): number return 0 end,
+    value = function(_: E.LandmarkView, _visitor: E.Adventure): number return 0 end,
     visit = visit,
 })
