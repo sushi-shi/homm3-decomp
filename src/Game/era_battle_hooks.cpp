@@ -423,7 +423,11 @@ bool performing(combatManager& battle, const army* target)
         return false;
     Performing e = {0, stackHandle(battle.get_current_army()), stackHandle(target), alternate, computer};
     PerformingResult r = {0};
-    return emit(e, r) && r.done;
+    Listener who;
+    for (bool more = firstListener(onPerforming, who); more; more = nextListener(who))
+        if (emitOne(who, e, r) && r.handled)
+            return true;
+    return false;
 }
 
 void attacking(const army& source, const army& target, bool ranged)

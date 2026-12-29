@@ -1,3 +1,5 @@
+#include "era_hooks.h"
+#include "era_skills.h"
 #include "era_world_impl.h"
 #include "era_creatures.h"
 #include "resourcemanager.h"

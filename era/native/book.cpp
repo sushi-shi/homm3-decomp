@@ -77,8 +77,8 @@ const char* __cdecl service(void* session, int event, unsigned index, int* prior
     return entries[index].owner.c_str();
 }
 
-// A composed calculation is one proposal. Only publish its complete result,
-// including when a later listener fails after earlier ones have contributed.
+// Every listener starts with what the ones before it have made of the result.
+// One that fails is reported and leaves no trace in it, and the rest still run.
 int invoke(void* session, int event, unsigned index, bool compose, const void* input, unsigned length,
            void* output, unsigned capacity, Error* failure)
 {
@@ -92,22 +92,27 @@ int invoke(void* session, int event, unsigned index, bool compose, const void* i
     const unsigned end = compose ? unsigned(entries.size()) : index + 1;
     if (length != entries[index].input || capacity != entries[index].output)
         return 0;
-    try {
-        std::vector<unsigned char> draft(capacity);
-        std::memcpy(draft.data(), output, capacity);
-        for (; index < end; ++index)
+    const auto* start = static_cast<const unsigned char*>(output);
+    std::vector<unsigned char> accepted(start, start + capacity), draft;
+    bool answered = false;
+    for (; index < end; ++index) {
+        try {
+            draft = accepted;
             entries[index].run(b, input, draft.data());
-        std::memcpy(output, draft.data(), capacity);
-        return 1;
-    } catch (const std::exception& e) {
-        std::snprintf(failure->text, sizeof failure->text, "%s %s: %s", entries[index].owner.c_str(),
-                      eventLabel(Event(event)), e.what());
-    } catch (...) {
-        std::snprintf(failure->text, sizeof failure->text, "%s failed", entries[index].owner.c_str());
+            accepted.swap(draft);
+            answered = true;
+            continue;
+        } catch (const std::exception& e) {
+            std::snprintf(failure->text, sizeof failure->text, "%s %s: %s", entries[index].owner.c_str(),
+                          eventLabel(Event(event)), e.what());
+        } catch (...) {
+            std::snprintf(failure->text, sizeof failure->text, "%s failed", entries[index].owner.c_str());
+        }
+        if (b.report)
+            b.report(failure->text);
     }
-    if (b.report)
-        b.report(failure->text);
-    return 0;
+    std::memcpy(output, accepted.data(), capacity);
+    return answered;
 }
 
 int __cdecl action(void* session, int event, unsigned index, const void* input, unsigned length,

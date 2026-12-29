@@ -254,15 +254,29 @@ std::string autosaving(int player)
     return saveName(name) ? name : std::string();
 }
 
+// What a rule can handle in place of the game belongs to the first one that
+// says so. The others are not asked.
+template <class Input, class Result>
+static bool taken(Event hook, const Input& e, Result& r)
+{
+    Listener who;
+    for (bool more = firstListener(hook, who); more; more = nextListener(who)) {
+        r.handled = false;
+        const bool wanted = emitOne(who, e, r) && r.handled;
+        World::settle();
+        if (wanted)
+            return true;
+    }
+    return false;
+}
+
 bool visiting(const hero& who, const type_point& at, bool human)
 {
     if (!handles(onVisiting) || !inPlay(who))
         return false;
     Visiting e = { who.id, square(at), human };
     VisitingResult r = {0};
-    const bool answered = emit(e, r);
-    World::settle();
-    return answered && r.handled;
+    return taken(onVisiting, e, r);
 }
 
 bool taking(const hero& who, const type_point& at, bool human)
@@ -271,9 +285,7 @@ bool taking(const hero& who, const type_point& at, bool human)
         return false;
     Taking e = { who.id, square(at), human };
     TakingResult r = {0};
-    const bool answered = emit(e, r);
-    World::settle();
-    return answered && r.handled;
+    return taken(onTaking, e, r);
 }
 
 void visited(const hero& who, const type_point& at, bool human)
@@ -344,7 +356,7 @@ Encounter* Encounter::s_current;
 
 Encounter::Encounter(const hero* left, const hero* right, armyGroup* attack, armyGroup* defense, int defender,
                      const type_point& at)
-    : m_map(MemoryActor::forMap()), m_square(square(at)), m_human(false), m_bank(BankFight::active()), m_outer(s_current)
+    : m_map(MemoryActor::forMap()), m_object(-1), m_human(false), m_bank(BankFight::active()), m_outer(s_current)
 {
     const hero* leaders[2] = { left, right };
     m_armies[0] = attack;
@@ -362,6 +374,10 @@ Encounter::Encounter(const hero* left, const hero* right, armyGroup* attack, arm
         else if (gpGame->IsHuman(m_players[side]))
             m_human = true;
     }
+    // A fight that comes to the hero is about nothing on the map.
+    const NewmapCell* cell = World::findSquare(square(at));
+    if (cell && cell->type != NOTHING && !(left && cell->type == HERO && cell->GetHeroId() == left->id))
+        m_object = entrance(*cell, at);
     s_current = this;
 }
 
@@ -406,16 +422,15 @@ int Encounter::handle(int side) const
 
 // The common fields of HeroFights and HeroFought.
 template <class Input>
-static void fillFight(Input& e, const int* heroes, const int* players, int side, int place, int foe)
+static void fillFight(Input& e, const int* heroes, const int* players, int side, int object, int foe)
 {
     const int other = 1 - side;
-    const NewmapCell* cell = World::findSquare(place);
     e.hero = heroes[side];
     e.opponent = heroes[other];
     e.player = players[side];
     e.enemy = players[other];
     e.side = side;
-    e.object = cell && cell->type != NOTHING ? entrance(*cell, World::squarePoint(place)) : -1;
+    e.object = object;
     e.foe = foe;
 }
 
@@ -429,7 +444,7 @@ void Encounter::fights(int side, hero* leader)
         return;
     HeroFights e;
     HeroFightsResult r;
-    fillFight(e, m_heroes, m_players, side, m_square, handle(1 - side));
+    fillFight(e, m_heroes, m_players, side, m_object, handle(1 - side));
     e.human = m_human;
     e.bank = m_bank;
     emit(e, r);
@@ -449,7 +464,7 @@ void Encounter::fought(int side, bool won, bool escaped)
         return;
     HeroFought e;
     HeroFoughtResult r;
-    fillFight(e, m_heroes, m_players, side, m_square, handle(1 - side));
+    fillFight(e, m_heroes, m_players, side, m_object, handle(1 - side));
     e.human = m_human;
     e.bank = m_bank;
     e.won = won;
@@ -568,21 +583,6 @@ int heroNumber(int what, const hero* who, int value, int base, int id, int amoun
 static int heroNumber(int what, const hero& who, int value)
 {
     return unsigned(who.id) < kNumHeroes ? heroNumber(what, &who, value, value) : value;
-}
-
-// A click or a key belongs to the first rule that wants it.
-template <class Input, class Result>
-static bool taken(Event hook, const Input& e, Result& r)
-{
-    Listener who;
-    for (bool more = firstListener(hook, who); more; more = nextListener(who)) {
-        r.handled = false;
-        const bool wanted = emitOne(who, e, r) && r.handled;
-        World::settle();
-        if (wanted)
-            return true;
-    }
-    return false;
 }
 
 template <class Input>
@@ -751,9 +751,7 @@ bool spellCasting(const hero& who, int spell)
         return false;
     SpellCasting e = { who.id, spell };
     SpellCastingResult r = {0};
-    const bool handled = emit(e, r) && r.handled;
-    World::settle();
-    return handled;
+    return taken(onSpellCasting, e, r);
 }
 
 static int spellNumber(SpellNumberNames what, const hero& who, int spell, int value)

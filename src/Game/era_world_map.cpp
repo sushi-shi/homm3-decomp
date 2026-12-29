@@ -27,10 +27,30 @@ int objectZ(NewmapCell&, Call& c) { return number(c, (c.id >> 16) & 1); }
 int objectId(NewmapCell&, Call& c) { return number(c, c.id); }
 int objectSquare(NewmapCell&, Call& c) { return handle(c, c.id); }
 
+// Other kinds keep something else in these bits.
+static bool keepsVisitors(const NewmapCell& site)
+{
+    switch (site.type) {
+    case FOUNTAIN_OF_FORTUNE: case PYRAMID: case SHRINE1: case SHRINE2: case SHRINE3: case TREE_OF_KNOWLEDGE:
+    case WAGON: case WARRIOR_TOMB: case WATER_WHEEL: case WINDMILL: case WITCH_HUT: return true;
+    default: return bankOf(site.type, site.objectIndex) >= 0;
+    }
+}
+
+int objectKnown(NewmapCell& self, Call& c)
+{
+    if (self.type == OBELISK)
+        return number(c, findPlayer(c.args[0]) && unsigned(self.extraInfo) < sizeof(gpGame->obeliskPool) &&
+                             (gpGame->obeliskPool[self.extraInfo] & (1 << c.args[0])));
+    return number(c, findPlayer(c.args[0]) && keepsVisitors(self) && self.PlayerKnowsCell(short(c.args[0])));
+}
+
 int objectMarkKnown(NewmapCell& self, Call& c)
 {
     if (!findPlayer(c.args[0]))
         return fault(c, "nobody to remember the place");
+    if (!keepsVisitors(self))
+        return refuse(c, "nobody remembers a visit to this kind of object");
     self.item_id.visited_bits |= 1 << c.args[0];
     return Done;
 }

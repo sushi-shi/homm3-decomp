@@ -86,7 +86,7 @@ class Encounter {
     armyGroup* m_armies[2];
     armyGroup m_before[2];
     hero* m_standIns[2];
-    int m_came[2], m_heroes[2], m_players[2], m_mana[2], m_square;
+    int m_came[2], m_heroes[2], m_players[2], m_mana[2], m_object;
     bool m_human, m_bank;
     Encounter* m_outer;
     static Encounter* s_current;

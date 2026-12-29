@@ -642,7 +642,8 @@ get("Object", "subtype", INT, "Which one of that kind.")
 get("Object", "x", INT, "Column on the map.")
 get("Object", "y", INT, "Row on the map.")
 get("Object", "z", INT, "0 on the surface, 1 underground.")
-command("Object", "markKnown", [("player", Ref("Player"))], "The player knows from now on what it offers.")
+command("Object", "markKnown", [("player", Ref("Player"))], "The player knows from now on what it offers. Refused for a kind that keeps no "
+        "record of visitors.")
 get("Object", "id", INT, "Its number, the owner of a saved field.")
 get("Object", "square", Ref("Square", always=True), "The square it was named by.")
 get("Object", "goal", BOOL, "The victory condition or a quest depends on it.")
@@ -736,8 +737,9 @@ command("Object", "setWare", [("slot", INT), ("artifact", INT)], "Fill a slot of
 
 # These tell about the site beneath a hero or a boat. The game's switch lifts
 # the visitor for the call.
-beneath = {"goal", "custom", "amount", "resource", "artifact", "lesson", "spell", "emptied", "grade", "prize", "setPrize",
-           "prizeCreature", "prizeCount", "prizeArtifacts", "addArtifact", "clearPrize", "restock"}
+beneath = {"goal", "custom", "amount", "resource", "artifact", "lesson", "spell", "emptied", "grade", "prize",
+           "setPrize", "prizeCreature", "prizeCount", "prizeArtifacts", "addArtifact", "clearPrize", "restock", "known",
+           "markKnown"}
 
 entity("Square", "NewmapCell", "A square of the map, with or without an object.")
 get("Square", "id", INT, "Its number, the owner of a saved field.")

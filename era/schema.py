@@ -788,7 +788,7 @@ event("Engaging", dict(attacker=Ref("Hero"), defender=Ref("Hero"), attackingPlay
 # player of the other side, nothing for wild monsters and the guards of a
 # site, and "foe" are its troops. "player" is whose side it is, also after a
 # beaten hero has left the service. "object" is the band, bank or town that is
-# fought over. "human" says that a person takes part and "bank" that the
+# fought over, nothing for a fight that comes to the hero. "human" says that a person takes part and "bank" that the
 # guards hold a creature bank. A guest, see "hero.guest", hears of the fight
 # too, but the leader of a band has left before "HeroFought".
 #
@@ -830,11 +830,11 @@ event("Ordered", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, sp
 # do to a stack that the player points at, "alternate" with Shift held, and
 # for the computer what it could do to every stack. "hover" is the line that
 # describes it, none for no order. The highest "value" is what the computer
-# does. "Performing" carries the order out and says so.
+# does. "Performing" carries the order out and says so with "handled".
 event("Proposing", dict(battle=theBattle, stack=aStack, target=aStack, alternate=bool, computer=bool),
       dict(hover=Text(256), cursor=Choice("cast sacrifice heal"), value=stock), preview=True)
 event("Performing", dict(battle=theBattle, stack=aStack, target=aStack, alternate=bool, computer=bool),
-      dict(done=bool))
+      dict(handled=bool))
 # One blow or volley: "attack" by order, "preempt" before it, "reply" to it
 # or an "extra" one. "strike" counts them and "hex" is where it is aimed.
 # "landed" means it cost health and "base" is the damage that was rolled,

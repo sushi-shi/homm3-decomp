@@ -115,15 +115,6 @@ int objectVariant(NewmapCell& self, Call& c)
     return number(c, self.objectIndex);
 }
 
-int objectKnown(NewmapCell& self, Call& c)
-{
-    const Uncovered below(&self);
-    if (self.type == OBELISK)
-        return number(c, findPlayer(c.args[0]) && unsigned(self.extraInfo) < sizeof(gpGame->obeliskPool) &&
-                             (gpGame->obeliskPool[self.extraInfo] & (1 << c.args[0])));
-    return number(c, findPlayer(c.args[0]) && self.PlayerKnowsCell(short(c.args[0])));
-}
-
 int objectCourse(NewmapCell& self, Call& c)
 {
     const Uncovered below(&self);

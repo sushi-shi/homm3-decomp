@@ -131,7 +131,7 @@
       "sealed": "{hero} seals {mana:int} of {rival}'s spell points until the battle ends.",
       "skillHint": "Seal {rate} of the enemy hero's mana for battle."
     },
-    "events": {"HeroFights": {"rule": "mana_seal.seal", "when": {"side": 1}}, "HeroFought": {"rule": "mana_seal.release", "priority": 20000}},
+    "events": {"HeroFights": {"rule": "mana_seal.seal", "priority": -20000, "when": {"side": 1}}, "HeroFought": {"rule": "mana_seal.release", "priority": 20000}},
     "attributes": ["power"],
     "bindings": [
       {"rule": "magic_rates.available", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]}

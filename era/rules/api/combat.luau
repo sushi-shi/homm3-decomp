@@ -87,10 +87,10 @@ local function order(def: Order)
     end
 
     local function perform(e: E.Performing, r: E.PerformingResult)
-        if r.done then return end
+        if r.handled then return end
         local found = offer(e)
         if not found then return end
-        r.done = true
+        r.handled = true
         if not found.quiet then W.ui:log(found.hover) end
         found.act(e.battle)
     end
