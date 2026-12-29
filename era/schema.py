@@ -1312,14 +1312,13 @@ siteSupply = record("SiteSupply", resource=Range(0,7), bundles=Range(0,1023), si
 # A localSlot of 1..8 makes that personal cell specific to this entrance
 # and hero. A zero value keeps all personal cells shared across copies.
 # Artifact orders are invoiced against the staged service for this site.
-# A prayer or numbered supply uses the first personal cell. penaltySlot
-# names two adjacent cells (one-based) for a day's Power loss and size.
+# A prayer uses the first personal cell.
 event("Landmark", dict(id=Range(0,99), object=Range(0,231), subtype=Range(0,65535), mithril=bool,
                        attach=siteAttach),
       dict(name=Text(84), hint=Text(240), weekly=bool, monthly=bool, localSlot=Range(0,8),
-           riddles=bool, supply=siteSupply, attach=siteAttach, nativeHint=bool, early=bool, species=bool,
+           riddles=bool, supply=siteSupply, attach=siteAttach, early=bool, species=bool,
            artifactOrders=bool,
-           prayer=bool, supplySlot=Range(0,3), penaltySlot=Range(0,7),
+           prayer=bool,
            replace=bool))
 # One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an
 # artifact, 20 a skill, 21 a creature. A kind of -1 is no icon.
@@ -1598,7 +1597,7 @@ event("ChestFill", dict(subtype=integer, mines=integer, level=Array(Range(0,5),7
 event("ChestCurse", dict(mask=Range(0,15)), dict(spells=Array(Range(0,80),4), duration=Range(0,255)))
 
 battleLeader = record("BattleLeader", id=integer, human=bool, hero=Text(32), female=bool,
-                      prayer=Range(0,69), spellName=Text(40), supplies=Array(stock,3))
+                      prayer=Range(0,69), spellName=Text(40))
 # System options precede supplies. Route selection follows reseeding.
 # The two effect stages describe one hero at a time, in side order.
 # At auras, army belongs to side, enemy to its rival. Fortune contains
@@ -1612,15 +1611,13 @@ event("BattlePrepare", dict(stage=prepareStage,
                             localAttacker=bool, defendingPlayer=integer, army=Array(gift,7), enemy=Array(gift,7),
                             bribe=Range(0,100), lure=Range(0,100),
                             side=Range(-1,1), id=integer, hero=Text(16), human=bool, rival=integer,
-                            enemyHuman=bool, difficulty=Range(0,4), step=Range(0,5), leaders=Array(battleLeader,2),
+                            enemyHuman=bool, difficulty=Range(0,4), step=Range(0,2), leaders=Array(battleLeader,2),
                             level=integer, opponentLevel=integer, mana=integer, capacity=integer,
                             scrolls=Array(integer,64), worn=Array(bool,171), power=Array(integer,4),
                             capacityByKnowledge=Array(stock,256), unsignedStats=bool,
                             continuousAuras=bool),
       dict(prompt=Text(700),
            setEncounter=bool, counter=stock, roll=Range(0,9), seed=stock,
-           recipient=Range(0,1), fountain=Range(0,99), pictures=Array(picture,3),
-           morale=Range(0,3), luck=Range(0,3), sealMana=bool,
            take=Array(stock,7),
            consume=bool, slot=Range(0,63), more=bool, mana=Range(-32767,32767),
            change=Array(Range(-512,512),4), borrowed=Range(-32767,32767), artifact=Range(0,170), notice=Text(400),
@@ -2362,17 +2359,15 @@ event("TimeMarket",dict(phase=Choice("welcome choose blow forgotten"), skill=Ran
 # Settle runs once per deployed Commander after the accepted results window.
 # The hero may have leveled since the stacks left. Only survival was captured then.
 # A surviving Commander can earn one battle per occupied equipment slot.
-event("BattleResult", dict(stage=Choice("experience aftermath settle"), options=challenge,
+event("BattleResult", dict(stage=Choice("experience settle"), options=challenge,
                            npc=companion, survived=bool,
-                           subject=Range(-1,1), id=integer, hero=Text(32), human=bool, power=integer,
-                           spent=Array(bool,3),
+                           subject=Range(-1,1), id=integer, hero=Text(32), human=bool,
                            side=Range(-1,1), winner=integer, loser=integer, town=bool, computer=bool,
                            simulated=bool, retreated=bool, surrendered=bool, own=bool,
                            experience=stock, ceiling=stock, attempt=stock,
                            left=battleCells, right=battleCells),
       dict(left=battleEdits, right=battleEdits,
            setExperience=bool, experience=stock,
-           powerLost=Range(0,255), notice=Text(220),
            commander=Choice("pass survive protect fall"), credit=Array(bool,6)), actions=True)
 
 

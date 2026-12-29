@@ -43,7 +43,6 @@ void joinArmy(hero* who, int type, int count, bool human);
 void reopenLandmarks();
 void applyChestCurses(combatManager& battle);
 void castPrayers(combatManager& battle);
-bool recordPowerLoss(const hero& who, int amount);
 int innateSkill(const hero* who, int skill);
 bool visitStep(hero* who, Visit& e, VisitResult& r);
 // Only the awarding visit can ask to give a prize back. The host tracks

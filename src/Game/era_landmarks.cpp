@@ -78,7 +78,7 @@ enum { FirstService = 100, ServiceSlots = 256, SiteCount = FirstService+MAX_EVEN
 static LandmarkResult s_places[SiteCount];
 static int s_attached[MAX_EVENT_TYPE];
 static char s_services[MAX_EVENT_TYPE][65];
-static int s_supplies[3], s_prayerSite, s_penaltySite;
+static int s_prayerSite;
 
 // These repeatable entrances remain in place after their normal visit.
 // Never offer a guard, a pickup, a vehicle or a transport link here.
@@ -234,35 +234,6 @@ static VisitRecord visitRecord(const Visit& e, int i)
 // Older saves contain just the day and always penalize one point.
 // Store only the loss above one in the adjacent cell. Equipment changes
 // and level gains keep their full permanent values during recovery.
-static int penaltyDay(int id)
-{
-    return personal(id,s_penaltySite) + s_places[s_penaltySite].penaltySlot - 1;
-}
-
-bool recordPowerLoss(const hero& who, int amount)
-{
-    if (!s_penaltySite || unsigned(who.id) >= kNumHeroes || amount < 1 || amount > 255)
-        return false;
-    const int key = penaltyDay(who.id);
-    store(PersonalState,key,gpGame->get_current_turn());
-    store(PersonalState,key+1,amount-1);
-    return true;
-}
-
-int dailyPower(const hero* who, int base)
-{
-    if (s_penaltySite && who && base > 1 && gpGame && plugins() && unsigned(who->id) < kNumHeroes &&
-        who == gpGame->GetHero(who->id)) {
-        const int key = penaltyDay(who->id);
-        const int day = read(PersonalState,key);
-        if (day > 0 && day == gpGame->get_current_turn()) {
-            const int extra = read(PersonalState,key+1);
-            return max(1,base - 1 - (unsigned(extra) < 255 ? extra : 0));
-        }
-    }
-    return base;
-}
-
 static int prayerOf(const hero* who)
 {
     int spell = who && s_prayerSite ? read(PersonalState, personal(who->id,s_prayerSite)) : 0;
@@ -276,14 +247,6 @@ void recallPrayer(const hero* who)
     PrayerRecallResult r = {{0}};
     if (handles(onPrayerRecall) && e.spell && emit(e, r) && r.message[0])
         NormalDialog(r.message, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-}
-
-// These are keys in the map's existing personal state. The rules choose
-// which fountain to offer, to whom, and in what order.
-static int charges(int id, int site, bool spent)
-{
-    const int value = spent || !site ? 0 : read(PersonalState, personal(id, site));
-    return max(0,value);
 }
 
 void BattlePreparation::describeBlessings(BattlePrepare& e) const
@@ -304,75 +267,22 @@ void BattlePreparation::describeBlessings(BattlePrepare& e) const
         leader.prayer = prayerOf(h);
         if (leader.prayer)
             strncpy(leader.spellName, akSpellTraits[leader.prayer].m_name, sizeof leader.spellName - 1);
-        for (int slot = 0; slot < SupplySlots; ++slot)
-            leader.supplies[slot] = charges(d.id,s_supplies[slot],d.spent[slot]);
     }
 }
 
-static bool blessingIcon(const Picture& icon)
+bool BattlePreparation::announce(const BattlePrepare& e, const BattlePrepareResult& r)
 {
-    return (icon.kind <= 0 && icon.id == 0) ||
-           ((icon.kind == RES_GOOD_LUCK || icon.kind == RES_GOOD_MORALE ||
-            (icon.kind >= RES_PRIMARY_SKILL_ATTACK && icon.kind <= RES_MANA)) &&
-            icon.id >= 0 && icon.id <= 32767);
-}
-
-bool BattlePreparation::offer(const Listener& listener, const BattlePrepare& e, const BattlePrepareResult& r)
-{
-    if (r.notice[0]) {
-        const int left = e.leaders[0].prayer, right = e.leaders[1].prayer;
-        if (!(e.leftHuman || e.rightHuman) || (!left && !right))
-            return false;
-        NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, left ? left : right,
-                     left && right ? RES_SPELL : -1, right, -1, 0, -1, 0);
+    if (!r.notice[0])
         return true;
-    }
-    if (!r.fountain)
-        return true;
-    const BattleLeader& leader = e.leaders[r.recipient];
-    const int index = s_places[r.fountain].supplySlot - 1;
-    if (unsigned(index) >= SupplySlots || s_supplies[index] != r.fountain || leader.id < 0)
+    const int left = e.leaders[0].prayer, right = e.leaders[1].prayer;
+    if (!(e.leftHuman || e.rightHuman) || (!left && !right))
         return false;
-    Blessing& d = m_blessing[r.recipient];
-    const int count = leader.supplies[index];
-    if (!count || d.id != leader.id || d.spent[index] || d.restored)
-        return false;
-    const Picture* p = r.pictures;
-    if (!blessingIcon(p[0]) || !blessingIcon(p[1]) || !blessingIcon(p[2]))
-        return false;
-    const MemoryActor before = MemoryActor::forHero(d.id, d.owner);
-    if (r.prompt[0]) {
-        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, p[0].kind ? p[0].kind : -1, p[0].id,
-                     p[1].kind ? p[1].kind : -1, p[1].id, -1, 0, p[2].kind ? p[2].kind : -1, p[2].id);
-        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
-            return true;
-    }
-    if (!activeListener(listener) || !before.current() || s_current != this ||
-        charges(d.id, r.fountain, d.spent[index]) != count)
-        return false;
-    hero* h = gpGame->GetHero(THeroID(d.id));
-    if (!h || h->id != d.id || h->playerOwner != d.owner)
-        return false;
-    store(PersonalState, personal(d.id, r.fountain), count - 1);
-    d.spent[index] = true;
-    for (int i = 0; i < 4; ++i) {
-        const int gain = min(r.change[i], max(0, primaryLimit() - h->GetStoredPrimarySkill(i)));
-        d.stats[i] += gain;
-        h->AdjustPrimarySkill(i, gain);
-    }
-    if (r.morale)
-        h->moraleBonus = r.morale;
-    if (r.luck)
-        h->luckBonus = r.luck;
-    if (r.sealMana && d.sealed < 0) {
-        d.sealed = h->mana;
-        h->mana = 0;
-    }
+    NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, left ? left : right,
+                 left && right ? RES_SPELL : -1, right, -1, 0, -1, 0);
     return true;
 }
 
-// Keep new levels and earned mana. Morale and luck use the game's ordinary
-// adventure bonuses, which expire when the battle ends.
+// A battle ends what a prayer or a cursed chest had in store for it.
 void BattlePreparation::restoreBlessing(int side)
 {
     Blessing& d = m_blessing[side];
@@ -382,11 +292,6 @@ void BattlePreparation::restoreBlessing(int side)
     hero* h = gpGame->GetHero(THeroID(d.id));
     if (!h || h->id != d.id || (h->playerOwner >= 0 && h->playerOwner != d.owner))
         return;
-    for (int i = 0; i < 4; ++i)
-        if (d.stats[i])
-            h->AdjustPrimarySkill(i, -d.stats[i]);
-    if (d.sealed >= 0)
-        h->mana = short(min(SHRT_MAX, h->mana + d.sealed));
     if (handles(onChestCurse))
         store(ChestHex, d.id, 0);
     if (handles(onPrayer) && s_prayerSite)
@@ -443,7 +348,7 @@ static void configureServices()
                 continue;
             }
             if (r.weekly || r.monthly || r.riddles || r.species || r.artifactOrders ||
-                r.prayer || r.penaltySlot || r.supplySlot || r.supply.size) {
+                r.prayer || r.supply.size) {
                 rejectRequest(listener,"this landmark service needs a WoG map subtype");
                 continue;
             }
@@ -459,8 +364,7 @@ void configureLandmarks()
     memset(s_places, 0, sizeof(s_places));
     memset(s_attached, 0, sizeof(s_attached));
     memset(s_services, 0, sizeof(s_services));
-    memset(s_supplies, 0, sizeof(s_supplies));
-    s_prayerSite = s_penaltySite = 0;
+    s_prayerSite = 0;
     configureJournal();
     configureAbyss();
     if (!handles(onLandmark))
@@ -471,17 +375,8 @@ void configureLandmarks()
         if (!s_places[i].name[0])
             continue;
         const LandmarkResult& place = s_places[i];
-        if (place.localSlot != 1) {
-            if (place.prayer && !s_prayerSite)
-                s_prayerSite = i;
-            else if (place.supplySlot && !s_supplies[place.supplySlot-1])
-                s_supplies[place.supplySlot-1] = i;
-        }
-        const int penalty = place.penaltySlot;
-        if (penalty && !s_penaltySite &&
-            (penalty > 1 || (!place.supplySlot && !place.prayer)) &&
-            place.localSlot != penalty && place.localSlot != penalty + 1)
-            s_penaltySite = i;
+        if (place.localSlot != 1 && place.prayer && !s_prayerSite)
+            s_prayerSite = i;
         const int attachment = objectFor(place.attach);
         if ((attachment == MAGIC_WELL || attachment == FOUNTAIN_OF_FORTUNE || attachment == MARKET_OF_TIME) &&
             !s_attached[attachment])
@@ -599,7 +494,7 @@ bool landmarkHint(char* buffer, const NewmapCell* cell, const hero* who, const c
     if (!service && cell && Rules::siteName(buffer, *cell))
         return true;
     const int site = service ? service : subtype(cell);
-    if (!site || s_places[site].nativeHint || !handles(onLandmark))
+    if (!site || !handles(onLandmark))
         return false;
     NewfullMap& map = gpGame->worldMap;
     type_point point(-1, -1, 0);
@@ -1383,16 +1278,6 @@ void reopenLandmarks()
 {
     if (!plugins())
         return;
-    // Every accepted power loss expires at dawn, whoever proposed it.
-    const int today = gpGame->get_current_turn();
-    for (int id = 0; s_penaltySite && id < kNumHeroes; ++id) {
-        const int key = penaltyDay(id);
-        const int day = read(PersonalState, key);
-        if (day && day != today) {
-            store(PersonalState, key, 0);
-            store(PersonalState, key+1, 0);
-        }
-    }
     // Every Monday after the first, or only the first one of a month.
     if (!handles(onLandmark) || gpGame->day != 1 || gpGame->get_current_turn() < 2)
         return;

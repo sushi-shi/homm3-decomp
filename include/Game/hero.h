@@ -24,7 +24,6 @@
 class hero;
 namespace Era {
 bool archRepairs();
-i32 dailyPower(const hero* who, i32 base);
 i32 combatPower(const hero* who, i32 base);
 }
 
@@ -663,11 +662,9 @@ inline i32 hero::GetAdventurePrimarySkill(i32 skill) const
         // taken for a skill below zero.
         const i32 value = static_cast<u8>(stats[skill]);
         if (value > 0 && value < 250)
-            return skill == ePriSkillPower ? Era::dailyPower(this, value) : value;
+            return value;
         return skill >= ePriSkillPower ? 1 : 0;
     }
-    if (skill == ePriSkillPower && stats[skill] > 1)
-        return Era::dailyPower(this, stats[skill] > kMaxPrimarySkillLevel ? kMaxPrimarySkillLevel : stats[skill]);
     if (stats[skill] > kMaxPrimarySkillLevel)
         return kMaxPrimarySkillLevel;
     if (stats[skill] > 0)

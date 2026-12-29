@@ -337,11 +337,13 @@
   "potion_fountains": {
     "media": "wog",
     "events": {
-      "Landmark": "bottled_brews.name",
-      "AdventureQuery": "bottled_brews.query",
-      "Visit": "bottled_brews.bottle",
-      "BattlePrepare": {"rule": "bottled_brews.drink", "priority": 446},
-      "BattleResult": {"rule": "bottled_brews.mixture", "priority": 470}
+      "Looking": {"rule": "bottled_brews.look", "when": {"label": false}},
+      "Weighing": "bottled_brews.weigh",
+      "Visiting": "bottled_brews.visit",
+      "HeroFights": {"rule": "bottled_brews.drink", "priority": 446},
+      "BattleEnded": {"rule": "bottled_brews.ended", "priority": 9000},
+      "HeroFought": {"rule": "bottled_brews.mixture", "priority": 470},
+      "DayStarted": {"rule": "bottled_brews.dawn", "priority": 9000}
     },
     "attributes": ["chance"],
     "description": "Bottle three doses at a fountain. Drink Hydromel, Berserker or Venus before combat. Mixing Hydromel and Berserker may cost one point of Power until dawn.",

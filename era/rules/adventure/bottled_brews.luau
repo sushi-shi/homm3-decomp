@@ -1,97 +1,135 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local Site = require("../api/site")
+local State = require("../api/state")
 local T = require("../api/text")
-local V = require("../api/visit")
+local W = require("../api/world")
 
 local words = T.potion_fountains
-local site = V.sites
-local icon = V.icon
-type Brew = {site: number, name: string, effect: string, icons: {{number}}}
--- Each brew is offered to both sides before moving on to the next brew.
-local flasks: {Brew} = {
-    {site = site.hydromel, name = "Hydromel", effect = "+2 Attack and Defense",
-        icons = {{icon.attack, 2}, {icon.defense, 2}, {0, 0}}},
-    {site = site.berserker, name = "Berserker", effect = "+10 Attack, Luck 3 and no spell points",
-        icons = {{icon.attack, 10}, {icon.luck, 3}, {icon.mana, 0}}},
-    {site = site.venus, name = "Venus", effect = "Luck and Morale 3",
-        icons = {{icon.luck, 3}, {icon.morale, 3}, {0, 0}}},
+local attack, defense, power = 0, 1, 2
+local picture = C.picture
+
+type Brew = {
+    subtype: number, also: number?, name: string, effect: string, pictures: {number}, risky: boolean,
+    title: () -> string, doses: State.Saved<W.Hero>, drink: (W.Hero) -> (),
 }
 
-local function name(e: E.Landmark, r: E.LandmarkResult)
-    for slot, brew in ipairs(flasks) do
-        if brew.site == e.id then
-            r.supplySlot = slot
-            r.name = if e.id == site.hydromel then words.fortune() else words.name({brew = brew.name})
-            if e.id == site.hydromel then
-                r.attach = "fountainOfFortune"
-                r.nativeHint = true
-            elseif e.id == site.berserker then
-                r.penaltySlot = 2
-            end
-            return
-        end
-    end
+-- What the brews added for the battle in progress, the spell points that
+-- Berserker holds back until it is over, and how many of the two brews that
+-- do not mix the hero has drunk.
+local addedAttack = State.hero("potion_fountains.attack")
+local addedDefense = State.hero("potion_fountains.defense")
+local withheld = State.hero("potion_fountains.mana")
+local risks = State.hero("potion_fountains.risks")
+-- One more than the day on which the hero lacks a point of Power.
+local weak = State.hero("potion_fountains.weak")
+
+local function strengthen(hero: W.Hero, stat: number, amount: number, added: State.Saved<W.Hero>)
+    local gain = math.min(amount, hero:primaryRoom(stat))
+    if gain > 0 and hero:improve(stat, gain) then added:set(hero, added:get(hero) + gain) end
 end
 
-local function query(e: E.AdventureQuery, r: E.AdventureQueryResult)
-    for _, brew in ipairs(flasks) do
-        if brew.site == e.landmark.site then
-            local left = e.landmark.personal[0]
-            V.hint(e, r, words.doses({brew = brew.name, remaining = left}), if left < 3 then 900 else 0)
-            return
-        end
-    end
-end
+-- Both sides are offered Hydromel first and Venus last.
+local brews: {Brew} = {
+    {
+        subtype = Site.subtypes.hydromel, also = C.object.fountainOfFortune, name = "Hydromel",
+        effect = "+2 Attack and Defense", pictures = {picture.attack, 2, picture.defense, 2}, risky = true,
+        title = words.fortune, doses = State.hero("potion_fountains.hydromel"),
+        drink = function(hero: W.Hero)
+            strengthen(hero, attack, 2, addedAttack)
+            strengthen(hero, defense, 2, addedDefense)
+        end,
+    },
+    {
+        subtype = Site.subtypes.berserker, name = "Berserker",
+        effect = "+10 Attack, Luck 3 and no spell points",
+        pictures = {picture.attack, 10, picture.goodLuck, 3, picture.mana, 0}, risky = true,
+        title = function(): string return words.name({brew = "Berserker"}) end,
+        doses = State.hero("potion_fountains.berserker"),
+        drink = function(hero: W.Hero)
+            strengthen(hero, attack, 10, addedAttack)
+            hero.luckBonus = 3
+            withheld:set(hero, hero.mana)
+            hero.mana = 0
+        end,
+    },
+    {
+        subtype = Site.subtypes.venus, name = "Venus", effect = "Luck and Morale 3",
+        pictures = {picture.goodLuck, 3, picture.goodMorale, 3}, risky = false,
+        title = function(): string return words.name({brew = "Venus"}) end,
+        doses = State.hero("potion_fountains.venus"),
+        drink = function(hero: W.Hero)
+            hero.luckBonus = 3
+            hero.moraleBonus = 3
+        end,
+    },
+}
 
-local function bottle(e: E.Visit, r: E.VisitResult)
-    for _, brew in ipairs(flasks) do
-        if not V.claim(e, r, brew.site) then continue end
-        r.personal[0] = 3
-        for i, picture in ipairs(brew.icons) do
-            if picture[1] ~= 0 then V.picture(r.pictures[i - 1], picture[1], picture[2]) end
-        end
-        r.prompt = words.bottled({brew = brew.name, effect = brew.effect, hero = e.heroName})
+local buildings: {Site.Building} = {}
+for _, brew in ipairs(brews) do
+    table.insert(buildings, {
+        subtype = brew.subtype, also = brew.also, shared = true, name = brew.title,
+        hint = function(): string return words.doses({brew = brew.name, remaining = 0}) end,
+        status = function(hero: W.Hero, _: W.Object): string
+            return words.doses({brew = brew.name, remaining = brew.doses:get(hero)})
+        end,
+        worth = function(hero: W.Hero, _: W.Object): number return if brew.doses:get(hero) < 3 then 900 else 0 end,
+        visit = function(hero: W.Hero, _: W.Object, owner: W.Player): boolean
+            brew.doses:set(hero, 3)
+            owner:message(words.bottled({brew = brew.name, effect = brew.effect, hero = hero.name}), brew.pictures)
+            return true
+        end,
+    })
+end
+local fountains = Site.define("potion_fountains", buildings)
+
+local function offer(hero: W.Hero, brew: Brew)
+    local owner = hero.owner
+    local left = brew.doses:get(hero)
+    if not owner or left == 0 then return end
+    if owner.human then
+        local prompt = words.drink({brew = brew.name, effect = brew.effect, hero = hero.name, remaining = left})
+        if brew.risky then prompt ..= "\n" .. words.mixingRisk() end
+        if not owner:ask(prompt, brew.pictures) then return end
+    elseif brew.subtype == Site.subtypes.berserker then
         return
     end
+    brew.doses:set(hero, left - 1)
+    brew.drink(hero)
+    if brew.risky then risks:set(hero, risks:get(hero) + 1) end
 end
 
-local function drink(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage ~= "blessings" then return end
-    local brew = flasks[1 + e.step // 2]
-    local side = e.step % 2
-    local leader = e.leaders[side]
-    r.more = e.step < 5
-    if leader.id < 0 then return end
-    local remaining = leader.supplies[e.step // 2]
-    if remaining == 0 or (not leader.human and brew.site == site.berserker) then return end
-
-    r.recipient = side
-    r.fountain = brew.site
-    if brew.site == site.hydromel then
-        r.change[0] = 2
-        r.change[1] = 2
-    elseif brew.site == site.venus then
-        r.luck = 3
-        r.morale = 3
-    else
-        r.luck = 3
-        r.change[0] = 10
-        r.sealMana = true
+local function drink(e: E.ArmiesMeet, _: E.ArmiesMeetResult)
+    for _, brew in ipairs(brews) do
+        if e.hero then offer(e.hero, brew) end
+        if e.rival then offer(e.rival, brew) end
     end
-    if not leader.human then return end
-    for i, picture in ipairs(brew.icons) do
-        V.picture(r.pictures[i - 1], picture[1], picture[2])
-    end
-    local prompt = words.drink({brew = brew.name, effect = brew.effect, hero = leader.hero, remaining = remaining})
-    if brew.site ~= site.venus then prompt ..= "\n" .. words.mixingRisk() end
-    r.prompt = prompt
 end
 
-local function mixture(e: E.BattleResult, r: E.BattleResultResult)
-    if e.stage ~= "aftermath" or e.id < 0 or e.side < 0 or e.power <= 1 then return end
-    -- The first two flasks contain Hydromel and Berserker.
-    if not (e.spent[0] and e.spent[1]) then return end
+-- Keep new levels and earned spell points. The game itself ends Morale and
+-- Luck with the battle.
+local function sober(hero: W.Hero)
+    local strength, armor, mana = addedAttack:get(hero), addedDefense:get(hero), withheld:get(hero)
+    if strength > 0 then hero:improve(attack, -strength) end
+    if armor > 0 then hero:improve(defense, -armor) end
+    if mana > 0 then hero.mana = math.min(32767, hero.mana + mana) end
+    addedAttack:set(hero, 0)
+    addedDefense:set(hero, 0)
+    withheld:set(hero, 0)
+end
+
+local function part(e: E.ArmiesPart, _: E.ArmiesPartResult)
+    if e.hero then sober(e.hero) end
+    if e.rival then sober(e.rival) end
+end
+
+local function mixture(e: E.HeroFought, _: E.HeroFoughtResult)
+    local hero = e.hero
+    local drunk = risks:get(hero)
+    risks:set(hero, 0)
+    if drunk < 2 or hero:primary(power) <= 1 then return end
     -- Reduce the fraction so a half chance still uses the original 0..1 draw.
     local chance = G.measure("chance", 0)
     local divisor, rest = 10000, chance
@@ -99,8 +137,22 @@ local function mixture(e: E.BattleResult, r: E.BattleResultResult)
         divisor, rest = rest, divisor % rest
     end
     if G.roll(0, 10000 // divisor - 1) < (10000 - chance) // divisor then return end
-    r.powerLost = 1
-    if e.human then r.notice = words.powerLost({hero = e.hero}) end
+    -- A second mixture on the same day costs nothing more.
+    if weak:get(hero) == 0 and hero:improve(power, -1) then weak:set(hero, W.game.day + 1) end
+    local owner = hero.owner
+    if owner then owner:message(words.powerLost({hero = hero.name}), {picture.power, 0}) end
 end
 
-return table.freeze({name = name, query = query, bottle = bottle, drink = drink, mixture = mixture})
+local function dawn(_: E.DayStarted, _: E.DayStartedResult)
+    for _, hero in ipairs(W.game.heroes) do
+        local day = weak:get(hero)
+        if day == 0 or day > W.game.day then continue end
+        weak:set(hero, 0)
+        hero:improve(power, 1)
+    end
+end
+
+return table.freeze({
+    look = fountains.look, weigh = fountains.weigh, visit = fountains.visit,
+    drink = drink, part = part, mixture = mixture, dawn = dawn,
+})

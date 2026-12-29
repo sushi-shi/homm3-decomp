@@ -61,9 +61,8 @@ public:
     int casualties();
     int experience(int amount);
     void screen();
-    void aftermath(const BattlePreparation& before);
 private:
-    void decide(int stage, const BattlePreparation* before = 0, int subject = -1);
+    void decide(int stage, int subject = -1);
     // Battle stacks disappear before the results window. Keep only the
     // participating identities and the survival decision for this attempt.
     struct Participant { int id, owner, faction; bool survived; };

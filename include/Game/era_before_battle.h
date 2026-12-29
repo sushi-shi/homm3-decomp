@@ -70,17 +70,13 @@ class BattlePreparation {
     struct Loan {
         int id, owner, stats[4], mana;
     } m_loan[2];
-public:
-    enum { SupplySlots = 3 };
-private:
     struct Blessing {
-        int id, owner, stats[4], sealed;
-        bool spent[SupplySlots], restored;
+        int id, owner;
+        bool restored;
     } m_blessing[2];
     void describeBlessings(BattlePrepare& e) const;
-    bool offer(const Listener& listener, const BattlePrepare& e, const BattlePrepareResult& r);
+    static bool announce(const BattlePrepare& e, const BattlePrepareResult& r);
     void restoreBlessing(int side);
-    friend class BattleOutcome;
     struct Reserve {
         int id, owner, type[7], count[7];
     } m_reserve[2];

@@ -11,8 +11,13 @@ export type Building = {
     read subtype: number,
     -- An object of the game itself that is the same building.
     read also: number?,
+    -- The game's own visit to that object goes on afterwards. It keeps its
+    -- hint, and what it is worth to the computer adds to `worth`.
+    read shared: boolean?,
     read name: () -> string,
     read hint: () -> string,
+    -- What the building tells this hero in place of the hint.
+    read status: ((W.Hero, W.Object) -> string)?,
     -- Why this hero gets nothing here now. Shown in place of the hint.
     read spent: ((W.Hero, W.Object) -> string?)?,
     -- What a visit is worth to a computer's hero, from 0.
@@ -50,20 +55,29 @@ local function define(feature: string, buildings: {Building})
 
     local function look(e: E.Looking, r: E.LookingResult)
         local building, place = find(e.object)
-        if not building or not place then return end
+        if not building or not place or (building.shared and place.kind == building.also) then return end
         local hero = e.hero
-        local spent = if hero and building.spent then building.spent(hero, place) else nil
-        r.text = building.name() .. (if e.popup then "\n\n" else " ") .. (spent or building.hint())
+        local text = building.hint()
+        if hero then
+            local spent = if building.spent then building.spent(hero, place) else nil
+            if spent then
+                text = spent
+            elseif building.status then
+                text = building.status(hero, place)
+            end
+        end
+        r.text = building.name() .. (if e.popup then "\n\n" else " ") .. text
     end
 
     local function weigh(e: E.Weighing, r: E.WeighingResult)
         local building, place = find(e.object)
         local hero = e.hero
         if not building or not place or not hero then return end
-        r.value = 0
+        local base = if building.shared and place.kind == building.also then e.value else 0
+        r.value = base
         if not building.worth or declined:get(hero) == W.game.day then return end
         if building.spent and building.spent(hero, place) then return end
-        r.value = building.worth(hero, place)
+        r.value = base + building.worth(hero, place)
     end
 
     local function visit(e: E.Visiting, r: E.VisitingResult)
@@ -71,8 +85,8 @@ local function define(feature: string, buildings: {Building})
         local hero = e.hero
         local owner = if hero then hero.owner else nil
         if not building or not place or not hero or not owner then return end
-        r.handled = true
-        place:markSeen(owner)
+        r.handled = not (building.shared and place.kind == building.also)
+        if r.handled then place:markSeen(owner) end
         if not building.visit(hero, place, owner) and not e.human then
             declined:set(hero, W.game.day)
         end

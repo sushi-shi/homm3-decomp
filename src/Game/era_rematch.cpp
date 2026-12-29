@@ -166,7 +166,7 @@ Rematch::~Rematch()
 }
 
 namespace {
-enum DecisionStage { AwardExperience, Aftermath, SettleCommander };
+enum DecisionStage { AwardExperience, SettleCommander };
 enum CommanderFate { PassCommander, SurviveBattle, ProtectCommander, LoseCommander };
 
 bool validCommander(const BattleResult& e, const BattleResultResult& r)
@@ -211,14 +211,14 @@ void BattleOutcome::settleCommanders()
 {
     for (int side = 0; side < 2; ++side) {
         if (m_commanders[side].id >= 0 && m_scene.current() && !rematchAsked())
-            decide(SettleCommander,NULL,side);
+            decide(SettleCommander,side);
         m_commanders[side].id = -1;
     }
 }
 
-void BattleOutcome::decide(int stage, const BattlePreparation* before, int subject)
+void BattleOutcome::decide(int stage, int subject)
 {
-    Rematch* fight = m_simulated || before ? NULL : s_fight;
+    Rematch* fight = m_simulated ? NULL : s_fight;
     const bool owned = m_winner && unsigned(m_winner->playerOwner) < kNumPlayers;
     const MemoryActor map = MemoryActor::forMap();
     Listener who;
@@ -242,23 +242,6 @@ void BattleOutcome::decide(int stage, const BattlePreparation* before, int subje
             e.survived = p.survived;
             e.human = gpGame->IsHuman(p.owner);
             sprintf(e.hero, "%.31s", h->name);
-        } else if (before) {
-            const BattlePreparation::Blessing& d = before->m_blessing[subject];
-            if (d.id >= 0) {
-                hero* candidate = gpGame->GetHero(THeroID(d.id));
-                // HeroLoses can have removed the loser from the player's
-                // roster. Never apply the old penalty to a new employer.
-                if (candidate && candidate->id == d.id &&
-                    (candidate->playerOwner == d.owner || candidate->playerOwner < 0)) {
-                    h = candidate;
-                    e.id = d.id;
-                    e.human = h->playerOwner >= 0 && gpGame->IsHuman(h->playerOwner);
-                    e.power = h->GetAdventurePrimarySkill(ePriSkillPower);
-                    for (int slot = 0; slot < BattlePreparation::SupplySlots; ++slot)
-                        e.spent[slot] = d.spent[slot];
-                    sprintf(e.hero, "%.31s", h->name);
-                }
-            }
         }
         challenge(e.options);
         e.side = m_side;
@@ -272,14 +255,12 @@ void BattleOutcome::decide(int stage, const BattlePreparation* before, int subje
         e.own = m_own;
         e.experience = m_experience;
         e.ceiling = owned ? INT_MAX - max(0, int(m_winner->experience)) : 0;
-        e.attempt = before ? before->m_attempt : fight ? fight->m_attempt : 1;
+        e.attempt = fight ? fight->m_attempt : 1;
         BattleMemory cells(who, e.left, e.right);
         BattleResultResult r = {{{0}}};
         if (!emitOne(who, e, r))
             continue;
         if (!validCommander(e,r) ||
-            (r.powerLost && (!h || stage != Aftermath || r.powerLost >= e.power)) ||
-            (r.notice[0] && (!r.powerLost || !e.human)) ||
             (r.experience && !r.setExperience) ||
             (r.setExperience && (stage != AwardExperience || r.experience > e.ceiling))) {
             rejectRequest(who, "invalid battle result");
@@ -294,23 +275,7 @@ void BattleOutcome::decide(int stage, const BattlePreparation* before, int subje
         }
         if (r.setExperience)
             m_experience = r.experience;
-        if (r.powerLost) {
-            if (!recordPowerLoss(*h,r.powerLost)) {
-                rejectRequest(who, "no personal record for the Power penalty");
-                continue;
-            }
-            if (r.notice[0])
-                NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_POWER, 0,
-                             -1, 0, -1, 0, -1, 0);
-        }
     }
-}
-
-void BattleOutcome::aftermath(const BattlePreparation& before)
-{
-    // Some rules draw once per side, even when an army has no leader.
-    decide(Aftermath, &before, 0);
-    decide(Aftermath, &before, 1);
 }
 
 int BattleOutcome::casualties()

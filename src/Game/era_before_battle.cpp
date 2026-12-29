@@ -567,20 +567,9 @@ bool allowed(const BattlePrepare& e, const BattlePrepareResult& r)
         for (int i = 0; i < 7; ++i)
             if (r.take[i])
                 return false;
-    bool pictures = false;
-    for (int p = 0; p < 3; ++p)
-        pictures = pictures || r.pictures[p].kind || r.pictures[p].id;
-    const bool dose = pictures || r.fountain || r.recipient || r.morale || r.luck || r.sealMana;
-    if (e.stage == Blessings) {
-        if (r.consume || r.slot || r.mana || r.artifact ||
-            r.borrowed || (r.more && e.step >= 5))
-            return false;
-        if (r.fountain)
-            return !r.notice[0] && (!r.prompt[0] || e.leaders[r.recipient].human);
-        return !dose && !r.prompt[0] && !r.change[0] && !r.change[1] && !r.change[2] && !r.change[3];
-    }
-    if (dose)
-        return false;
+    if (e.stage == Blessings)
+        return !r.consume && !r.slot && !r.mana && !r.artifact && !r.borrowed && !r.more && !r.prompt[0] &&
+            !r.change[0] && !r.change[1] && !r.change[2] && !r.change[3];
     if (r.prompt[0] && !(e.stage == Recruit && e.localAttacker))
         return false;
     const bool effect = r.borrowed || r.change[0] || r.change[1] || r.change[2] || r.change[3] || r.notice[0];
@@ -695,7 +684,7 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
         }
         Listener listener;
         for (bool more = firstListener(onBattlePrepare, listener); more; more = nextListener(listener)) {
-            for (int step = 0; step < (stage == Blessings ? 6 : 3); ++step) {
+            for (int step = 0; step < 3; ++step) {
                 if (!map.current() || !activeListener(listener))
                     return;
                 BattlePrepare e = {0};
@@ -752,8 +741,8 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
                         m_monsters->m_seed = r.seed;
                     }
                 } else if (stage == Blessings) {
-                    if (!offer(listener, e, r)) {
-                        rejectRequest(listener, "invalid or stale battle blessing");
+                    if (!announce(e, r)) {
+                        rejectRequest(listener, "nobody prayed before this battle");
                         break;
                     }
                 } else if (moving) {
@@ -915,7 +904,6 @@ void BattlePreparation::effects(const hero* left, const hero* right)
         if (h && unsigned(h->id) < kNumHeroes && unsigned(h->playerOwner) < kNumPlayers) {
             m_blessing[side].id = h->id;
             m_blessing[side].owner = h->playerOwner;
-            m_blessing[side].sealed = -1;
         }
     }
     phase(Blessings, left, right, NULL, NULL);
