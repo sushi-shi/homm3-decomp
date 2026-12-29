@@ -6,8 +6,8 @@
   },
   "dwelling_residents": {
     "description": "Choose recruits and their guards when settling neutral dwellings.",
-    "shared": ["neighboring_recruits", "upgraded_dwellings"],
-    "events": {"MapScan": "scenario_sites.dwellings", "MapSite": "scenario_sites.residents"}
+    "shared": ["neighboring_recruits", "upgraded_dwellings", "neutral_town"],
+    "events": {"MapPrepared": {"rule": "scenario_sites.residents", "priority": 6890}}
   },
   "utopia_guards": {
     "description": "Suppress morale for Dragon Utopia defenders and reinforcements.",
@@ -50,15 +50,14 @@
       "closed": "The cartographer has closed up shop."
     },
     "events": {
-      "MapScan": "scenario_sites.shops",
-      "MapSite": "scenario_sites.darkness",
+      "MapPrepared": {"rule": "scenario_sites.darkness", "priority": 8600},
       "AdventureEnter": "scenario_sites.closeShop"
     }
   },
   "rich_chests": {
     "group": "Map setup",
     "description": "Ordinary treasure chests have an 8% chance to hold 2,500 gold and a 2% chance to hold 3,000.",
-    "events": {"MapScan": "scenario_sites.chests", "MapSite": "scenario_sites.richChest"},
+    "events": {"MapPrepared": {"rule": "scenario_sites.richChests", "priority": 8590}},
     "attributes": ["chance", "reward"],
     "bindings": [
       {"rule": "world_rates.richChance", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]},

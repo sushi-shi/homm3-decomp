@@ -743,7 +743,7 @@ bool loadState(TAbstractFile* in, bool allowModules)
 }
 
 // Rules that the original asks about every object, from the first square of
-// the map to the last, before WoGification replaces any of them.
+// the map to the last.
 static void setupObjects(SiteStageNames stage)
 {
     const SiteScan scan(stage);
@@ -756,8 +756,7 @@ static void setupObjects(SiteStageNames stage)
                 if (!cell->is_trigger)
                     continue;
                 type_point point(x, y, z);
-                if (stage != SiteStageReplace || (cell->type != RESOURCE && cell->type != CAMPFIRE))
-                    scan.visit(*cell,point);
+                scan.visit(*cell,point);
             }
 }
 
@@ -795,7 +794,6 @@ static void beginMap()
     restrictSources();
     organizeSkills();
     replaceSailingLessons();
-    setupObjects(SiteStageReplace);
     rules.before(8500);
     // ES_OnIterateAllMapObjects follows the WoG pass. Its scholars get
     // their numbers here, between the original monster loot draws.
@@ -840,12 +838,9 @@ static void beginMap()
             if (who->id==c && who->playerOwner>=0)
                 reviewCareer(who,false);
         }
-    if (handles(onMapSite) || handles(onSettlement))
-        setupSettlements();
+    rules.before(6860);
     // Roll every disposition before the first change in strength.
     // The diplomacy rule sees the resulting stacks.
-    setupObjects(SiteStageMood);
-    setupObjects(SiteStageStrength);
     setupObjects(SiteStageDiplomacy);
     rules.finish();
 }

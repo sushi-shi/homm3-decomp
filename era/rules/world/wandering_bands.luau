@@ -69,32 +69,33 @@ local function promote(e: E.TurnStarted, _: E.TurnStartedResult)
     end
 end
 
-local function scan(e: E.MapScan, r: E.MapScanResult)
-    if (e.stage == "mood" and G.enabled("relentless_bands"))
-        or (e.stage == "strength" and (G.enabled("neutral_growth") or G.enabled("double_neutrals"))) then
-        r.count = 1
-        r.kinds[0] = monster
-        r.compare = U.bloodDragon
+-- Bands that the map's author described, that never grow, or that always
+-- join or fight, stay as they are.
+local function open(band: W.Object): boolean
+    return band.grows and not band.custom and band.amount > 0 and band.mood > 0 and band.mood <= 10
+        and Guard.soldier(band.subtype)
+end
+
+local function tempers(_: E.MapPrepared, _r: E.MapPreparedResult)
+    if not G.enabled("relentless_bands") then return end
+    for _, band in ipairs(game:objects(monster)) do
+        if open(band) and band.mood < 10 then band.mood = math.min(10, band.mood + G.roll(1, 3)) end
     end
 end
 
-local function prepare(e: E.MapSite, r: E.MapSiteResult)
-    local m = e.monster
-    if e.object ~= monster or m.locked or m.count == 0
-        or m.mood <= 0 or m.mood > 10 or not Guard.soldier(e.subtype) then return end
-    if e.stage == "mood" and m.mood < 10 then
-        r.action = "mood"
-        r.mood = math.min(10, m.mood + G.roll(1, 3))
-    elseif e.stage == "strength" and m.tier >= 0 and m.count < 4000 then
-        r.action = "strength"
-        local count = m.count
-        if G.enabled("neutral_growth") then
-            local expensive = if m.comparison > 0 then m.comparison else 10000
-            local tier = if m.tier >= 6 and m.fight >= expensive then 7 else m.tier
-            count += Guard.headStart(tier) + G.roll(0, 4)
+-- The strongest creatures of tier seven count as a tier of their own.
+local function strengths(_: E.MapPrepared, _r: E.MapPreparedResult)
+    local growing, doubled = G.enabled("neutral_growth"), G.enabled("double_neutrals")
+    if not growing and not doubled then return end
+    local blood = game:creature(U.bloodDragon)
+    local expensive = if blood then blood.fightValue else 10000
+    for _, band in ipairs(game:objects(monster)) do
+        local unit, count = game:creature(band.subtype), band.amount
+        if not unit or not open(band) or unit.tier < 1 or count >= 4000 then continue end
+        if growing then
+            count += Guard.headStart(if unit.tier >= 7 and unit.fightValue >= expensive then 7 else unit.tier - 1) + G.roll(0, 4)
         end
-        r.count = if G.enabled("double_neutrals") then
-            G.measure("growth", count, {of = "double_neutrals", low = 1, high = 4000})
+        band.amount = if doubled then G.measure("growth", count, {of = "double_neutrals", low = 1, high = 4000})
             else math.min(count, 4000)
     end
 end
@@ -158,6 +159,6 @@ local function wild(e: E.TurnStarted, _: E.TurnStartedResult)
 end
 
 return table.freeze({
-    promote = promote, scan = scan, prepare = prepare, standGround = standGround,
+    promote = promote, tempers = tempers, strengths = strengths, standGround = standGround,
     reinforce = reinforce, training = training, wild = wild,
 })

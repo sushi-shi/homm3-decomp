@@ -274,49 +274,4 @@ int heroUpgrade(int unit, int upgrade)
         return eCreatureNone;
     return upgrade;
 }
-
-// Keep the entrance, pool index and owner. Different templates have
-// different anchors. Only change the stock once the new footprint fits.
-static bool convertSettlement(generator& home, int id)
-{
-    if (home.genClass != CREATURE_GENERATOR_1 || !unitAvailable(home.type[0]) ||
-        home.mapX >= MAP_WIDTH || home.mapY >= MAP_HEIGHT || home.mapZ >= gpGame->GetNumMapLevels())
-        return false;
-    const type_point p(home.mapX,home.mapY,home.mapZ);
-    NewmapCell* cell = gpGame->get_cell(p);
-    Uncovered bare(cell);
-    if (!cell->is_trigger || cell->type != CREATURE_GENERATOR_1 || cell->extraInfo != id ||
-        cell->objectIndex != home.genType)
-        return false;
-    Settlement e = {home.genType};
-    SettlementResult r = {-1,-1};
-    if (!emit(e,r) || !unitAvailable(r.unit) || !dwellingCreatures(CREATURE_GENERATOR_1,r.site) ||
-        !fitsSettlement(*cell,p,CREATURE_GENERATOR_1,r.site) ||
-        !replaceSite(cell,p,CREATURE_GENERATOR_1,r.site,id))
-        return false;
-    home.remove_bonus();
-    home.genType = short(r.site);
-    home.type[0] = TCreatureType(r.unit);
-    // Grow derives both stock and guards from the final creature, even
-    // when an altar sells a messenger instead of its usual elemental.
-    home.Grow(true);
-    home.update_bonus();
-    return true;
-}
-
-void setupSettlements()
-{
-    const SiteScan scan(SiteStageSettle);
-    const bool remap = handles(onSettlement);
-    const bool adjust = scan.selected(CREATURE_GENERATOR_1);
-    // A replacement may itself be a source in the reverse direction.
-    // Visit each original pool entry exactly once.
-    for (unsigned i = 0; i < gpGame->generatorPool.size(); ++i) {
-        generator& home = gpGame->generatorPool[i];
-        if (remap && convertSettlement(home,i))
-            continue;
-        if (adjust)
-            scan.residents(home);
-    }
-}
 }

@@ -9,12 +9,10 @@
 #include "creaturetype.h"
 #include "mapcell.h"
 #include "seerhut.h"
-#include "creature_bank_types.h"
 #include "era.h"
 #include "era_sites.h"
 #include "era_creatures.h"
 #include "era_setup.h"
-#include "era_difficulty.h"
 #include "era_night.h"
 #include "state.h"
 #include "misc.h"
@@ -35,9 +33,6 @@ SiteScan::SiteScan(SiteStageNames stage) : m_stage(stage)
 {
     MapScan e = {stage};
     e.land = landMap();
-    if (stage == SiteStageStrength)
-        challenge(e.options);
-    m_options = e.options;
     if (stage == SiteStageScatter)
         e.squares = MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels();
     Rule rule;
@@ -57,9 +52,6 @@ SiteScan::SiteScan(SiteStageNames stage) : m_stage(stage)
             rejectRequest(query,"a placement pass takes only a bounded number of random squares");
             continue;
         }
-        rule.comparison = -1;
-        if (stage == SiteStageStrength && unitAvailable(rule.request.compare))
-            rule.comparison = akCreatureTypeTraits[rule.request.compare].baseFightValue;
         if (rule.request.count || rule.request.scatter)
             m_rules.push_back(rule);
     }
@@ -73,47 +65,16 @@ bool SiteScan::selected(int kind) const
     return false;
 }
 
-static bool validGuards(const Gift* army, bool requireTroops)
-{
-    int total = 0;
-    for (int i = 0; i < 7; ++i) {
-        if (army[i].unit < 0) {
-            if (army[i].count)
-                return false;
-        } else {
-            if (!unitAvailable(army[i].unit) || !army[i].count || army[i].count > INT_MAX-total)
-                return false;
-            total += army[i].count;
-        }
-    }
-    return total != 0 || !requireTroops;
-}
-
-static bool validResidents(const MapSiteResult& r)
-{
-    if (r.recruits[0].unit < 0 || !validGuards(r.guards,false))
-        return false;
-    for (int i = 0; i < 4; ++i) {
-        const Gift& slot = r.recruits[i];
-        if (slot.count > SHRT_MAX || (slot.unit < 0 ? slot.count != 0 : !unitAvailable(slot.unit)))
-            return false;
-    }
-    return true;
-}
-
 static bool allowedSiteAction(const MapSite& e, const MapSiteResult& r)
 {
     const NightSite& s = r.site;
     if (s.kind || s.resource || s.quantity || s.unit || s.other || s.subtype || s.variant)
         return false;
-    if ((r.count && r.action != SiteActionStrength) || (r.mood && r.action != SiteActionMood))
+    if (r.mood && r.action != SiteActionMood)
         return false;
     switch (e.stage) {
-    case SiteStageMood:
     case SiteStageDiplomacy:
         return e.object == MONSTER && r.action == SiteActionMood;
-    case SiteStageStrength:
-        return e.object == MONSTER && r.action == SiteActionStrength;
     case SiteStageSeed:
         return e.object == OBELISK && r.action == SiteActionRune && r.spell && e.allowed[r.spell];
     case SiteStageConvert:
@@ -123,20 +84,6 @@ static bool allowedSiteAction(const MapSite& e, const MapSiteResult& r)
         return e.object == OBELISK && r.action == SiteActionScholar;
     case SiteStageStock:
         return e.object == DEAD_GUY && r.action == SiteActionArtifact && r.quality && r.quality <= SiteQualityMajor;
-    case SiteStageSettle:
-        return e.object == CREATURE_GENERATOR_1 && r.action == SiteActionDwelling && validResidents(r);
-    case SiteStageReplace:
-        switch (r.action) {
-        case SiteActionDarkness:
-            return e.object == CARTOGRAPHER || e.object == DEFENSE_TOWER ||
-                   e.object == RALLY_FLAG || e.object == CREATURE_BANK;
-        case SiteActionChest:
-            return e.object == TREASURE_CHEST && r.gold > 0 && r.gold % 500 == 0;
-        case SiteActionDwelling:
-            return e.object == CREATURE_GENERATOR_1 && validResidents(r);
-        case SiteActionBank:
-            return e.object == DRAGON_CITY && validGuards(r.guards,true);
-        }
     }
     return false;
 }
@@ -147,7 +94,6 @@ const MapScanResult* SiteScan::choose(MapSite& site, MapSiteResult& result) cons
         const Rule& rule = m_rules[i];
         if (!rule.wants(site.object))
             continue;
-        site.monster.comparison = rule.comparison;
         MapSiteResult r = result;
         if (!emitOne(rule.who,site,r) || r.action == SiteActionNone)
             continue;
@@ -166,14 +112,10 @@ const MapScanResult* SiteScan::choose(MapSite& site, MapSiteResult& result) cons
 // request another roll. Other encounters never touch the artifact pool.
 static bool validPlacement(const MapSite& e, const MapSiteResult& r)
 {
-    if (r.spell || r.lesson || r.gold)
+    if (r.spell || r.lesson)
         return false;
-    for (int i = 0; i < 7; ++i)
-        if (r.guards[i].unit || r.guards[i].count || r.loot[i] ||
-            (i < 4 && (r.recruits[i].unit || r.recruits[i].count)))
-            return false;
     const NightSite& s = r.site;
-    if (r.count || r.mood)
+    if (r.mood)
         return false;
     if (r.action == SiteActionArtifact)
         return e.artifact < 0 && r.quality == SiteQualityCommon && !s.kind && !s.resource &&
@@ -266,120 +208,21 @@ bool scatterSite(const Listener& owner)
     return false;
 }
 
-static void readGuards(Gift* slots, const armyGroup& army)
-{
-    for (int i = 0; i < 7; ++i) {
-        if (army.armies[i] < 0 || !army.numTroops[i])
-            slots[i].unit = -1;
-        else {
-            slots[i].unit = army.armies[i];
-            slots[i].count = army.numTroops[i];
-        }
-    }
-}
-
-static void writeGuards(armyGroup& army, const Gift* slots)
-{
-    for (int i = 0; i < 7; ++i) {
-        army.armies[i] = TCreatureType(slots[i].unit);
-        army.numTroops[i] = slots[i].count;
-    }
-}
-
-// Keep sources of creatures needed for victory or a seer's task.
-static bool requiredRecruit(int base)
-{
-    const VictoryConditionStruct& win=gpGame->sMapHeader.m_victoryCondition;
-    if (win.Type==eVCAccumulateCreature && win.CreatureType==base)
-        return true;
-    const std::vector<type_quest*>& quests=gpGame->worldMap.m_quests;
-    for (int i=0; i<quests.size(); ++i) {
-        if (quests[i]->get_type()!=eQuestBringCreatures)
-            continue;
-        const type_creature_quest* quest=static_cast<const type_creature_quest*>(quests[i]);
-        for (int j=0; j<quest->m_types.size(); ++j)
-            if (quest->m_types[j]==base)
-                return true;
-    }
-    return false;
-}
-
-void SiteScan::residents(generator& home, MapSite& e) const
-{
-    const int base=home.type[0];
-    if (!unitAvailable(base) || home.get_owner()>=0)
-        return;
-    // Resolve the live upgrade after faction changes. Remapped sites have
-    // already had their promotion roll in setupSettlements.
-    e.expanded=unitAvailable(eCreatureDracolich);
-    const int next=upgradedMonster(base,UpgradedCreatureType(TCreatureType(base)),true);
-    e.level=akCreatureTypeTraits[base].level;
-    e.upgrade=unitAvailable(next) && !requiredRecruit(base) ? next : -1;
-    e.upgradeLevel=e.upgrade<0 ? -1 : akCreatureTypeTraits[next].level;
-    e.upgradeFight=e.upgrade<0 ? 0 : akCreatureTypeTraits[next].baseFightValue;
-    MapSiteResult r = {0};
-    int i;
-    for (i = 0; i < 4; ++i) {
-        r.recruits[i].unit = home.type[i];
-        r.recruits[i].count = home.type[i] < 0 ? 0 : home.population[i];
-    }
-    readGuards(r.guards,home.guards);
-    if (!choose(e,r))
-        return;
-    for (i = 0; i < 4; ++i) {
-        home.type[i] = TCreatureType(r.recruits[i].unit);
-        home.population[i] = short(r.recruits[i].count);
-    }
-    writeGuards(home.guards,r.guards);
-}
-
-void SiteScan::residents(generator& home) const
-{
-    if (home.genClass != CREATURE_GENERATOR_1 || !selected(home.genClass))
-        return;
-    MapSite e = {home.genClass,home.genType,home.mapX,home.mapY,home.mapZ,
-                 -1,MAP_WIDTH,gpGame->GetNumMapLevels(),m_stage};
-    residents(home,e);
-}
-
 void SiteScan::visit(NewmapCell& cell, const type_point& point) const
 {
     if (!selected(cell.type))
         return;
-    if (cell.type==TREASURE_CHEST && (cell.objectIndex!=0 || cell.TreasureIsArtifact() ||
-            cell.treasure_info.gold_amount>4))
-        return;
     MapSite e = {cell.type,cell.objectIndex,point.x,point.y,point.z,
                  cell.GroundSet,MAP_WIDTH,gpGame->GetNumMapLevels(),m_stage};
-    if (cell.type == CREATURE_GENERATOR_1) {
-        if (cell.extraInfo < gpGame->generatorPool.size())
-            residents(gpGame->generatorPool[cell.extraInfo],e);
-        return;
-    }
     MapSiteResult r = {0};
-    if (cell.type == DRAGON_CITY) {
-        if (cell.creature_bank_info.empty || cell.creature_bank_info.index >= gpGame->creature_banks.size())
-            return;
-        e.expanded = unitAvailable(eCreatureDracolich);
-        const type_creature_bank& bank = cell.get_creature_bank();
-        readGuards(r.guards,bank.guards);
-        for (int i = 0; i < NUM_RESOURCES; ++i)
-            r.loot[i] = bank.resources[i];
-    }
     if (cell.type == MONSTER) {
         SiteMonster& band = e.monster;
         band.count = cell.monster_info.qty;
         band.mood = monsterMood(cell);
-        band.locked = cell.monster_info.dont_grow ||
-            (cell.IsCustomized() && (m_stage == SiteStageStrength || m_stage == SiteStageMood));
-        band.options = m_options;
-        if (m_stage == SiteStageStrength || m_stage == SiteStageConvert) {
+        if (m_stage == SiteStageConvert) {
             if (!unitAvailable(cell.objectIndex))
                 return;
-            const TCreatureTypeTraits& t = akCreatureTypeTraits[cell.objectIndex];
-            band.gold = t.cost[GOLD];
-            band.fight = t.baseFightValue;
-            band.tier = t.level;
+            band.gold = akCreatureTypeTraits[cell.objectIndex].cost[GOLD];
         }
         e.artifact = eArtifactNone;
         if (m_stage == SiteStageConvert && cell.IsCustomized()) {
@@ -397,15 +240,6 @@ void SiteScan::visit(NewmapCell& cell, const type_point& point) const
     case SiteActionMood:
         cell.monster_info.disposition = r.mood;
         break;
-    case SiteActionStrength:
-        cell.monster_info.qty = r.count;
-        break;
-    case SiteActionDarkness: {
-        type_point corner;
-        if (fitsSite(cell,point,COVER_OF_DARKNESS,0,cell.GroundSet,corner))
-            placeSite(&cell,corner,COVER_OF_DARKNESS,0,cell.GroundSet,0,EraseAndPlace);
-        break;
-    }
     case SiteActionScholar: {
         // Preserve the last puzzle visit. At the object limit multiple
         // physical obelisks can share a single visit bit, so leave those
@@ -426,11 +260,6 @@ void SiteScan::visit(NewmapCell& cell, const type_point& point) const
         }
         break;
     }
-    case SiteActionChest:
-        cell.treasure_info.gold_amount = r.gold / 500;
-        if (unsigned(cell.object_type_index)<gpGame->worldMap.Objects.size())
-            gpGame->worldMap.Objects[cell.object_type_index].extraInfo=cell.extraInfo;
-        break;
     case SiteActionArtifact: {
         const int quality = r.quality == SiteQualityRelic ? ArtifactClassRelic : 1 << r.quality;
         const int id = siteArtifact(quality,request->excluded);
@@ -440,13 +269,6 @@ void SiteScan::visit(NewmapCell& cell, const type_point& point) const
             store(MonsterLoot,tile(point),id+1);
         else
             cell.SetSkeleton(cell.GetItemId(),true,TArtifact(id));
-        break;
-    }
-    case SiteActionBank: {
-        type_creature_bank& bank = cell.get_creature_bank();
-        writeGuards(bank.guards,r.guards);
-        for (int i = 0; i < NUM_RESOURCES; ++i)
-            bank.resources[i] = r.loot[i];
         break;
     }
     }

@@ -675,6 +675,9 @@ command("Object", "pursue", [("sight", INT), ("hero", Ref("Hero", optional=True)
         "after the nearest hero.")
 # A dwelling on the map breeds up to four kinds of creatures, a refugee
 # camp has one.
+command("Object", "resettle", [("dwelling", INT), ("creature", INT)],
+        "Turn a dwelling into another kind with the same entrance and owner, where one creature lives. A new week's "
+        "recruits and guards are there. Refused if it does not fit.")
 command("Object", "populate", [("slot", INT), ("creature", INT), ("count", INT)],
         "Let another creature live in a slot of a dwelling or a camp.")
 query("Object", "unit", [("slot", INT)], INT, "The creature in a slot 0 to 3 of a dwelling, -1 for none.")
@@ -766,6 +769,7 @@ var("Creature", "health", INT, "Hit points, 1 to 1000000.")
 get("Creature", "speed", INT, "Hexes per turn.")
 get("Creature", "nativeUpgrade", Ref("Creature"),
     "Its upgrade in the game itself, whatever an extension trains it into. Nothing for the best of a kind.")
+get("Creature", "goal", BOOL, "The victory condition or a quest asks for it.")
 get("Creature", "ordinary", BOOL, "Common troops, no figure of the extensions such as an emissary or a commander.")
 command("Creature", "boost", [("stat", INT), ("amount", INT)],
         "Add to attack 0, defense 1, least damage 2, most damage 3, health 4, speed 5 or growth 6 until the week ends.")

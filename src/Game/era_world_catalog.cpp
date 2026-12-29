@@ -4,6 +4,7 @@
 #include "recruit.h"
 #include "artifact.h"
 #include "creaturetype.h"
+#include "seerhut.h"
 #include "era_calendar.h"
 #include "era_charter.h"
 #include "era_creatures.h"
@@ -128,6 +129,25 @@ int creatureNativeUpgrade(TCreatureTypeTraits&, Call& c)
     const int better = UpgradedCreatureType(TCreatureType(c.id));
     return handle(c, unitAvailable(better) && better != c.id ? better : -1);
 }
+// The victory condition or the task of a seer asks for the creature.
+static bool wantedCreature(int base)
+{
+    const VictoryConditionStruct& win=gpGame->sMapHeader.m_victoryCondition;
+    if (win.Type==eVCAccumulateCreature && win.CreatureType==base)
+        return true;
+    const std::vector<type_quest*>& quests=gpGame->worldMap.m_quests;
+    for (int i=0; i<quests.size(); ++i) {
+        if (quests[i]->get_type()!=eQuestBringCreatures)
+            continue;
+        const type_creature_quest* quest=static_cast<const type_creature_quest*>(quests[i]);
+        for (int j=0; j<quest->m_types.size(); ++j)
+            if (quest->m_types[j]==base)
+                return true;
+    }
+    return false;
+}
+
+int creatureGoal(TCreatureTypeTraits&, Call& c) { return number(c, wantedCreature(c.id)); }
 int creatureOrdinary(TCreatureTypeTraits&, Call& c) { return number(c, ordinaryUnit(c.id)); }
 
 int creatureBoost(TCreatureTypeTraits&, Call& c)

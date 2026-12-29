@@ -3,21 +3,19 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local U = C.creature
 local Draw = require("./world_draws")
+local Policy = require("./roster_policy")
+local Settlements = require("./settlements")
 
-local cartographer, dwelling, chest = 13, 17, 101
+local cartographer = C.object.cartographer
+local game = W.game
 
-local function scan(stage: string, kind: number): (E.MapScan, E.MapScanResult) -> ()
-    return function(e: E.MapScan, r: E.MapScanResult)
-        if e.stage ~= stage then return end
-        r.kinds[0] = kind
-        r.count = 1
-    end
-end
-
-local function darkness(_e: E.MapSite, r: E.MapSiteResult)
-    r.action = "darkness"
+-- Where the entrance and the walls fit, a Cover of Darkness takes the place
+-- of the shop. The others are closed.
+local function darkness(_: E.MapPrepared, _r: E.MapPreparedResult)
+    for _, shop in ipairs(game:objects(cartographer)) do shop:replace(C.object.coverOfDarkness, 0) end
 end
 
 local function closeShop(e: E.AdventureEnter, r: E.AdventureEnterResult)
@@ -26,13 +24,16 @@ local function closeShop(e: E.AdventureEnter, r: E.AdventureEnterResult)
     r.text = T.no_cartographers.closed()
 end
 
-local function richChest(e: E.MapSite, r: E.MapSiteResult)
-    if e.subtype ~= 0 then return end
-    local rank = Draw.prizeRank(2)
-    if rank == 0 then return end
-    r.action = "chest"
-    -- Each chest stores its purse in four bits, in multiples of 500 gold.
-    r.gold = G.measure("reward", 0, {rank = rank, low = 500, high = 7500}) // 500 * 500
+-- Ordinary chests hold up to 2,000 gold when the map begins.
+local function richChests(_: E.MapPrepared, _r: E.MapPreparedResult)
+    for _, chest in ipairs(game:objects(C.object.treasureChest)) do
+        if chest.subtype ~= 0 or (chest.artifact or -1) >= 0 or chest.amount > 2000 then continue end
+        local rank = Draw.prizeRank(2)
+        if rank > 0 then
+            -- Each chest stores its purse in multiples of 500 gold.
+            chest.amount = G.measure("reward", 0, {rank = rank, low = 500, high = 7500}) // 500 * 500
+        end
+    end
 end
 
 -- A guest's stock and guards use its own creature type, independent of
@@ -48,72 +49,76 @@ local guarded = {
     U.warZealot, U.hellSteed, U.nightmare, U.troll,
 }
 
-local function offers(r: E.MapSiteResult, unit: number): boolean
-    for i = 0, #r.recruits - 1 do
-        if r.recruits[i].unit == unit then return true end
+local function lives(home: W.Object, unit: number): boolean
+    for slot = 0, 3 do
+        if home:unit(slot) == unit then return true end
     end
     return false
 end
 
-local function invite(r: E.MapSiteResult, unit: number)
-    if offers(r, unit) then return end
+-- A relative moves into a free place. The dangerous ones bring guards, who
+-- need a free place among the defenders.
+local function invite(home: W.Object, unit: number)
+    if lives(home, unit) or not game:creature(unit) then return end
     local count = G.measure("growth", 0, {
         of = "neighboring_recruits", creature = unit, quantity = 1, high = 32767,
     })
-    if count == 0 then return end
+    local empty = 0
+    for slot = 3, 1, -1 do
+        if home:unit(slot) == -1 then empty = slot end
+    end
+    if count == 0 or empty == 0 then return end
 
-    local defenders, slot = 0, 0
-    if table.find(guarded, unit) then
+    local army, defenders, place = home.guards, 0, 0
+    if army and table.find(guarded, unit) then
         defenders = G.measure("power", count, {
             of = "neighboring_recruits", creature = unit, quantity = count, high = 32767,
         })
         if defenders > 0 then
-            while slot < #r.guards and r.guards[slot].unit >= 0 do slot += 1 end
-            if slot == #r.guards then return end
+            local taken: {[number]: boolean} = {}
+            for _, troop in ipairs(army.troops) do taken[troop.slot] = true end
+            place = 1
+            while taken[place] do place += 1 end
+            if place > 7 then return end
         end
     end
-    for i = 1, #r.recruits - 1 do
-        local stock = r.recruits[i]
-        if stock.unit >= 0 then continue end
-        r.action = "dwelling"
-        stock.unit = unit
-        stock.count = count
-        if defenders > 0 then
-            r.guards[slot].unit = unit
-            r.guards[slot].count = defenders
-        end
-        return
-    end
+    home:populate(empty, unit, count)
+    if army and place > 0 then army:set(place, unit, defenders) end
 end
 
-local function residents(e: E.MapSite, r: E.MapSiteResult)
-    local current = r.recruits[0].unit
-    if G.enabled("upgraded_dwellings") and e.upgrade >= 0 and not offers(r, e.upgrade)
-        and e.level == e.upgradeLevel and e.upgradeFight < G.measure("limit", 0, {of = "upgraded_dwellings"})
-        and Draw.succeeds("upgraded_dwellings") then
-        r.action = "dwelling"
-        r.recruits[0].unit = e.upgrade
-        if e.level >= 4 then
-            for i = 0, #r.guards - 1 do
-                local guard = r.guards[i]
-                if guard.unit == current and guard.count > 0 then guard.unit = e.upgrade end
-            end
+local function improve(home: W.Object, host: W.Creature): number
+    local better = if Policy.neutralTown() then host.nativeUpgrade else host.upgrade
+    if not better or host.goal or lives(home, better.id) or host.tier ~= better.tier
+        or better.fightValue >= G.measure("limit", 0, {of = "upgraded_dwellings"})
+        or not Draw.succeeds("upgraded_dwellings") then return host.id end
+    home:populate(0, better.id, home:recruits(0) or 0)
+    local army = home.guards
+    if army and host.tier >= 5 then
+        for _, troop in ipairs(army.troops) do
+            if troop.creature == host.id then troop:become(better.id) end
         end
     end
+    return better.id
+end
 
-    local host = r.recruits[0].unit
-    if not G.enabled("neighboring_recruits") or host < 0 then return end
-    for _, family in ipairs(families) do
-        if not table.find(family, host) then continue end
-        for _, unit in ipairs(family) do
-            if e.expanded or unit < U.supremeArchangel then invite(r, unit) end
+-- Dwellings without an owner get other residents. One that has just become
+-- part of the neutral town keeps those of its new kind.
+local function residents(_: E.MapPrepared, _r: E.MapPreparedResult)
+    for _, home in ipairs(game:objects(C.object.creatureGenerator1)) do
+        if Settlements.convert(home) or home.owner then continue end
+        local first = game:creature(home:unit(0) or -1)
+        if not first then continue end
+        local host = first.id
+        if G.enabled("upgraded_dwellings") then host = improve(home, first) end
+        if not G.enabled("neighboring_recruits") then continue end
+        for _, family in ipairs(families) do
+            if not table.find(family, host) then continue end
+            for _, unit in ipairs(family) do invite(home, unit) end
+            break
         end
-        return
     end
 end
 
 return table.freeze({
-    shops = scan("replace", cartographer), darkness = darkness, closeShop = closeShop,
-    chests = scan("replace", chest), richChest = richChest,
-    dwellings = scan("settle", dwelling), residents = residents,
+    darkness = darkness, closeShop = closeShop, richChests = richChests, residents = residents,
 })

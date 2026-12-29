@@ -592,6 +592,30 @@ int objectReplace(NewmapCell& self, Call& c)
     return Done;
 }
 
+int objectResettle(NewmapCell& self, Call& c)
+{
+    const int kind = c.args[0], unit = c.args[1];
+    const type_point gate = squarePoint(c.id);
+    if (!unitAvailable(unit) || !dwellingCreatures(CREATURE_GENERATOR_1, kind))
+        return fault(c, "expected a kind of dwelling and a creature of this game");
+    Uncovered bare(&self);
+    if (self.type != CREATURE_GENERATOR_1 || self.extraInfo >= gpGame->generatorPool.size())
+        return refuse(c, "only a dwelling for one creature can change");
+    generator& home = gpGame->generatorPool[self.extraInfo];
+    if (!fitsSettlement(self, gate, CREATURE_GENERATOR_1, kind) ||
+        !replaceSite(&self, gate, CREATURE_GENERATOR_1, kind, self.extraInfo))
+        return refuse(c, "the other dwelling does not fit here");
+    home.remove_bonus();
+    home.genType = short(kind);
+    for (int slot = 1; slot < GENERATOR_CREATURE_SLOTS; ++slot)
+        home.type[slot] = eCreatureNone;
+    home.type[0] = TCreatureType(unit);
+    home.Grow(true);
+    home.update_bonus();
+    changed(false);
+    return Done;
+}
+
 // The gate G of a new town prefers the square to the west of the old
 // entrance E, then E itself, then the one to the east.
 //

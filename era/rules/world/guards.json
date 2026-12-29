@@ -2,7 +2,10 @@
   "wandering_band_setup": {
     "description": "Set the opening strength and disposition of wandering monsters.",
     "shared": ["neutral_growth", "double_neutrals", "relentless_bands"],
-    "events": {"MapScan": "wandering_bands.scan", "MapSite": "wandering_bands.prepare"}
+    "events": {"MapPrepared": [
+      {"rule": "wandering_bands.tempers", "priority": 6880},
+      {"rule": "wandering_bands.strengths", "priority": 6870}
+    ]}
   },
   "wandering_band_reports": {
     "description": "Describe the visible strength and formation of wandering armies.",

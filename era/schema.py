@@ -1255,24 +1255,20 @@ event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(
 # The shared pass follows entrance coordinates. Settle uses dwelling pool order.
 # Scatter uses free squares instead of map objects. A merchant can ask
 # once for an artifact from the native pool and then quote the rolled item.
-siteStage = Choice("replace seed convert stock settle scatter mood strength diplomacy")
+siteStage = Choice("seed convert stock scatter diplomacy")
 siteQuality = Choice("none treasure minor major common relic")
-siteMonster = record("SiteMonster", count=Range(0,4095), gold=integer, mood=Range(0,31),
-                     tier=integer, locked=bool, fight=integer, comparison=integer, options=challenge)
-siteAction = Choice("none darkness rune scholar chest artifact dwelling bank encounter mood strength")
-event("MapScan", dict(stage=siteStage, squares=stock, land=bool, options=challenge),
+siteMonster = record("SiteMonster", count=Range(0,4095), gold=integer, mood=Range(0,31))
+siteAction = Choice("none rune scholar artifact encounter mood")
+event("MapScan", dict(stage=siteStage, squares=stock, land=bool),
       dict(count=Range(0,4), kinds=Array(Range(0,231),4), scatter=amount,
-           attempts=Range(0,100), excluded=Array(bool,171), compare=creatureId), query=True)
+           attempts=Range(0,100), excluded=Array(bool,171)), query=True)
 event("MapSite", dict(object=integer, subtype=integer, x=integer, y=integer, z=integer,
                       terrain=integer, width=integer, levels=integer,
-                      stage=siteStage, allowed=Array(bool,10), land=bool, expanded=bool,
-                      upgrade=creatureId, level=integer, upgradeLevel=integer, upgradeFight=integer,
+                      stage=siteStage, allowed=Array(bool,10), land=bool,
                       day=amount, artifact=Range(-1,170), rarity=integer, troops=Array(creatureId,126),
                       monster=siteMonster),
-      dict(action=siteAction, spell=Range(0,9), lesson=Range(0,31), gold=Range(0,7500),
-           quality=siteQuality, recruits=Array(gift,4),
-           guards=Array(gift,7), loot=Array(amount,7), site=nightSite,
-           mood=Range(0,15), count=Range(0,4095)), actions=True)
+      dict(action=siteAction, spell=Range(0,9), lesson=Range(0,31), quality=siteQuality, site=nightSite,
+           mood=Range(0,15)), actions=True)
 # The displayed skill, the saved rank and the three original proficiencies
 # share a single skill slot. Zero is reserved for an empty slot.
 event("Warfare", dict(change=Choice("initialize set cycle choose members"),
@@ -1794,11 +1790,6 @@ event("Champion",dict(hero=Range(0,155), ability=integer, subject=integer),
       dict(kind=Range(-1,7), target=integer, alternate=creatureId, upgrade=creatureId,
            attack=Range(-20,50), defense=Range(-20,50), damage=Range(-20,50),
            title=Text(66), detail=Text(480), picture=Range(-1,356), afterMap=bool))
-# WoG 67. move: the right end of the new object, counted from the old entrance. squares: left of,
-# on and right of that entrance, then the same three one row above.
-event("Settlement",dict(site=integer),
-      dict(site=Range(-1,150), unit=creatureId, move=Range(-1,1), guards=bool,
-           squares=Array(Choice("keep free stump"),6)))
 
 
 

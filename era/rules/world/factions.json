@@ -45,7 +45,6 @@
       "Configuring": "neutral_roster.configure",
       "Creature": "neutral_roster.traits",
       "Description": "neutral_roster.describe",
-      "Settlement": "neutral_roster.outpost",
       "HeroTroops": "neutral_roster.recruits",
       "MapRead": {"rule": "neutral_roster.start", "priority": 9000},
       "Champion": "champion_perks.neutral",

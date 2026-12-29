@@ -15,6 +15,5 @@ const char* biography(int id, const char* original);
 void changeBiography(int id, const char* text);
 void recruitTable(int id, THeroTraits& traits);
 bool freePromotion(int type);
-void setupSettlements();
 }
 #endif

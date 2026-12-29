@@ -5,28 +5,10 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Policy = require("./roster_policy")
+local Settlements = require("./settlements")
 
 local unit, skill, resource = C.creature, C.skill, C.resource
 local conflux = 8
-
--- Each line pairs the neutral dwelling and its upgrade with the old
--- Conflux dwelling. An elemental altar also counts as an old dwelling.
-local lines = {
-    {basic = unit.halfling, elite = unit.rogue, dwelling = 73, upgraded = 78,
-        original = unit.pixie, improved = unit.sprite, site = 59, altar = -1},
-    {basic = unit.boar, elite = unit.nomad, dwelling = 75, upgraded = 77,
-        original = unit.airElemental, improved = unit.stormElemental, site = 69, altar = 7},
-    {basic = unit.fireMessenger, elite = unit.airMessenger, dwelling = 16, upgraded = 7,
-        original = unit.waterElemental, improved = unit.iceElemental, site = 72, altar = 47},
-    {basic = unit.werewolf, elite = unit.troll, dwelling = 98, upgraded = 79,
-        original = unit.fireElemental, improved = unit.energyElemental, site = 71, altar = 16},
-    {basic = unit.sorceress, elite = unit.enchanter, dwelling = 97, upgraded = 66,
-        original = unit.earthElemental, improved = unit.magmaElemental, site = 70, altar = 13},
-    {basic = unit.hellSteed, elite = unit.nightmare, dwelling = 99, upgraded = 92,
-        original = unit.psychicElemental, improved = unit.magicElemental, site = 60, altar = -1},
-    {basic = unit.gorynych, elite = unit.rustDragon, dwelling = 91, upgraded = 65,
-        original = unit.firebird, improved = unit.phoenix, site = 61, altar = -1},
-}
 
 -- The towns breed the new lines. The old creatures keep their upgrades.
 local function configure(_: E.Configuring, _r: E.ConfiguringResult)
@@ -35,7 +17,7 @@ local function configure(_: E.Configuring, _r: E.ConfiguringResult)
         local creature = W.game:creature(from)
         if creature then creature:trainInto(into) end
     end
-    for tier, line in ipairs(lines) do
+    for tier, line in ipairs(Settlements.lines) do
         W.game:setLine(conflux, tier, line.basic, line.elite)
         train(line.basic, line.elite)
         train(line.original, line.improved)
@@ -65,7 +47,7 @@ end
 
 local function traits(e: E.Creature, r: E.CreatureResult)
     if not Policy.neutralTown() then return end
-    for level, line in ipairs(lines) do
+    for level, line in ipairs(Settlements.lines) do
         if e.id ~= line.basic and e.id ~= line.elite then continue end
         r.town = conflux
         r.tier = level - 1
@@ -104,25 +86,6 @@ local function describe(e: E.Description, r: E.DescriptionResult)
     elseif e.id == unit.airMessenger then r.text = T.neutral_town.airMessenger() end
 end
 
-local function outpost(e: E.Settlement, r: E.SettlementResult)
-    if not Policy.neutralTown() or e.site < 0 then return end
-    for _, line in ipairs(lines) do
-        local forward = e.site == line.site or e.site == line.altar
-        -- Messenger dwellings reuse old altars, so they only convert forward.
-        if not forward and (line.basic == unit.fireMessenger or
-            (e.site ~= line.dwelling and e.site ~= line.upgraded)) then continue end
-        local elite = G.enabled("upgraded_dwellings") and G.roll(0, 9999) < G.measure("chance", 0, {of = "upgraded_dwellings"})
-        if forward then
-            r.site = if elite then line.upgraded else line.dwelling
-            r.unit = if elite then line.elite else line.basic
-        else
-            r.site = line.site
-            r.unit = if elite then line.improved else line.original
-        end
-        return
-    end
-end
-
 local function recruits(e: E.HeroTroops, r: E.HeroTroopsResult)
     local hero = e.hero
     if not hero or not Policy.neutralTown() or hero.id < 128 or hero.id > 143 then return end
@@ -150,7 +113,7 @@ local function start(_: E.MapRead, _: E.MapReadResult)
             hero:setSkill(skill.armorer, 2)
         end
         for _, troop in ipairs(army.troops) do
-            for _, line in ipairs(lines) do
+            for _, line in ipairs(Settlements.lines) do
                 if troop.creature == line.original then troop:become(line.basic)
                 elseif troop.creature == line.improved then troop:become(line.elite) end
             end
@@ -160,5 +123,5 @@ end
 
 return table.freeze({
     configure = configure, traits = traits, describe = describe,
-    outpost = outpost, recruits = recruits, start = start,
+    recruits = recruits, start = start,
 })
