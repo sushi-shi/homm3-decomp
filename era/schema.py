@@ -756,6 +756,11 @@ event("Mustering", dict(town=Ref("Town", always=True)), dict(handled=bool))
 event("TroopStats", dict(hero=Ref("Hero"), creature=Ref("Creature"), specialty=bool),
       dict(attack=integer, defense=integer, speed=integer, health=integer, low=integer, high=integer, replaced=bool),
       preview=True)
+# A person opens the window of a town's dwelling, where two forms of a
+# creature are for hire, "creature" the better one. A rule can put a third
+# kind into it. "Enlisted" tells how many of that kind were hired.
+event("Enlisting", dict(town=Ref("Town", always=True), creature=creatureId), dict(extra=creatureId, stock=Range(0,32767)))
+event("Enlisted", dict(town=Ref("Town", always=True), creature=creatureId, count=stock), dict())
 # A town is about to change hands. Both owners are still as before.
 # "gift" is a handover, not a conquest. "hero" is the one who takes it.
 event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"), hero=Ref("Hero"),

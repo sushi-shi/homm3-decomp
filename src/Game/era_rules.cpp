@@ -616,9 +616,6 @@ void startTurn(int player)
     beastMorning(player);
     if (!begin.before(3700))
         return;
-    godsMorning(player);
-    if (!begin.before(3600))
-        return;
     emissaryMorning(player);
     if (!begin.before(3500))
         return;

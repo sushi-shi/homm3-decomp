@@ -34,13 +34,6 @@ static void guardFront(armyGroup& guards)
         }
 }
 
-int objectPledged(NewmapCell&, Call& c)
-{
-    MapTarget it;
-    return number(c, targetAt(squarePoint(c.id), it) && it.kind == CREATURE_GENERATOR_1 && unsigned(it.subtype - 80) < 9 &&
-                     plugins() && !setting(World::SettingPlainDwellings));
-}
-
 int objectClaim(NewmapCell& self, Call& c)
 {
     const int player = c.args[0] < 0 ? NO_PLAYER : c.args[0];

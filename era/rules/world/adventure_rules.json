@@ -1,5 +1,20 @@
 {
-  "divine_dwellings": {"group": "Adventure rules", "description": "Tier-eight dwellings supply their owner's towns after capture. Their weekly offers follow changes of ownership.", "definitions": {"rules": {"plainDwellings": false}}, "media": "wog"},
+  "divine_dwellings": {"group": "Adventure rules", "description": "Tier-eight dwellings supply their owner's towns after capture. Their weekly offers follow changes of ownership.", "media": "wog",
+    "messages": {
+      "nobody": "Nobody's home.",
+      "waiting": "Sorry, but God's Creature does not want to wait.\nIf you wish to make a recruitment offer, search for this creature in a more attractive place.",
+      "gone": "The God's Creature is searching for a better place for Providence.",
+      "captured": "Do not keep the God's Creatures waiting. His divine nature is too sensitive."
+    },
+    "events": {
+      "MapPrepared": {"rule": "divine_dwellings.begin", "priority": 20000},
+      "TurnStarted": {"rule": "divine_dwellings.morning", "priority": 13700},
+      "Visiting": "divine_dwellings.visit",
+      "Visited": "divine_dwellings.visited",
+      "Enlisting": "divine_dwellings.offer",
+      "Enlisted": "divine_dwellings.hired"
+    }
+  },
   "tower_training": {"group": "Adventure rules", "description": "A castle's arrow towers gain more archers every week and after a siege. A change of owner resets their training.",
     "events": {
       "DayStarted": {"rule": "tower_training.monday", "priority": 5000},

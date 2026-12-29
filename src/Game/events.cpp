@@ -1218,10 +1218,7 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
             visit.creatures[offer] = currentGenerator->type[offer];
         visit.offer(current_hero, human_player);
     }
-    if (Era::godsHome(current_hero, generatorId, human_player))
-        return;
     RecruitAtDwelling(current_hero, cell, point, human_player, generatorId, generator_name);
-    Era::godsVisited(generatorId, human_player);
 }
 
 // The visit itself, without the rules before and after it.

@@ -818,7 +818,6 @@ static void beginMap()
 void firstDay()
 {
     gbInNewGameSetup = 1;
-    godsStart();
     beginMap();
     newDay();
     disguiseHeroes();

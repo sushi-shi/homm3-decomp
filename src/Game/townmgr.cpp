@@ -4200,7 +4200,7 @@ i32 townManager::Main(message& msg)
                 if (!g_buyCreatureWindow)
                     MemError();
                 {
-                    Era::GodsOffer offer(*currTown, *g_buyCreatureWindow);
+                    Era::ExtraRecruits offer(*currTown, *g_buyCreatureWindow);
                     gpExec->DoDialog(g_buyCreatureWindow);
                 }
                 delete g_buyCreatureWindow;

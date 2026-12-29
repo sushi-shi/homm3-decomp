@@ -5,6 +5,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local State = require("../api/state")
 local W = require("../api/world")
+local Divine = require("../world/divine_dwellings")
 
 -- Who gave a town away, one bit per color. A giver who takes it back is no
 -- conqueror. The memory lasts until somebody takes the town by force.
@@ -53,7 +54,7 @@ local function click(e: E.Clicked, r: E.ClickedResult)
     if town and (town.decisive or (town.garrison and town.garrison.decisive) or (town.visitor and town.visitor.decisive)) then
         ui:message(words.objective())
         return
-    elseif place.pledged then
+    elseif Divine.holds(place) then
         ui:message(words.pledged(), {21, place:unit(0)})
         return
     end

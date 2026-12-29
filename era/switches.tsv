@@ -48,7 +48,6 @@ mithrilValue	mechanic	economy	open	era_landmarks.cpp:mithrilWorth
 captureSites	mechanic	economy	open	era_sites.cpp:harvestOwner,setHarvestOwner,snapshotHarvest,checkHarvest,revealSites,sitePictures,flaggedSite,siteCovers,siteHint era_trainer.cpp:canEditTile,describe	
 siteVision	mechanic	economy	open	era_sites.cpp:revealSites	
 upgradeLoops	limit	-	-	era_balance.cpp:heroUpgrade	Which trainings the game accepts. A feature that swaps two creatures turns the loops off.
-plainDwellings	mechanic	world	open	era_dwellings.cpp:godsStart,godsMorning,godsHome,godsVisited era_world.cpp:divest era_world_sites.cpp:objectPledged	Off means Divine Dwellings, which era_dwellings.cpp carries.
 demolition	mechanic	world	open	era_adventure.cpp:timeMarket era_demolition.cpp:townClick era_town_menu.cpp:snapshotTownCommand,buildingCommand	
 rivalDoors	limit	-	-	era_difficulty.cpp:doorsFor	The computer's own spell. The switch only turns it off.
 cheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode era_editor.cpp:localDevelopment era_input.cpp:editor era_mithril.cpp:cheatResources kb.cpp:HandleAppSpecificMenuCommands	

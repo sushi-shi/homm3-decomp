@@ -3,6 +3,7 @@ local C = require("../api/catalog")
 local E = require("../api/events")
 local W = require("../api/world")
 local words = require("../api/text").divest_dwellings
+local Divine = require("../world/divine_dwellings")
 
 local dwelling = {[C.object.creatureGenerator1] = true, [C.object.creatureGenerator4] = true}
 
@@ -31,7 +32,7 @@ end
 local function release(e: E.Clicked, r: E.ClickedResult)
     local owner, place = e.player, e.object
     if not owner or not place then return end
-    if not dwelling[place.site] or place.owner ~= owner or place.pledged then return end
+    if not dwelling[place.site] or place.owner ~= owner or Divine.holds(place) then return end
     r.handled = true
     local ui = W.ui
     local groups: {Group} = {}
