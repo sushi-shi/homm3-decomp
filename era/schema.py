@@ -718,6 +718,10 @@ event("SpecialtyText", dict(hero=Ref("Hero", always=True)), dict(title=Text(80),
 # The name of a hero's class is about to be shown. The text starts empty for
 # the game's own name.
 event("ClassTitle", dict(hero=Ref("Hero")), dict(text=Text(36)), preview=True)
+# A hero is given experience. "amount" is all of it and "kept" what is left
+# under the level limit of the map. "battle" tells that the hero is in a
+# battle or has just come out of it.
+event("ExperienceEarned", dict(hero=Ref("Hero", always=True), amount=stock, kept=stock, battle=bool), dict())
 # A hero has reached a level. The primary skill and the skills to choose
 # from come next. "setup" is a level of the starting experience, before the
 # first day. A note is one more line in the level window.
@@ -1032,13 +1036,13 @@ event("StackProfile", dict(creature=creatureId, level=integer, original=creature
                            originalLevel=integer, experience=wrapping),
       dict(steps=Array(amount,12), rank=Range(0,11), single=amount,
            share=Range(0,100)), query=True)
-trainingMode = Choice("set add rank shift offset grant hero settle share guard")
+trainingMode = Choice("set add rank shift offset grant settle share guard")
 # Settle carries a pending battle award for the survivors at the moment
 # combat ended. Share copies from a live leader, including unsigned XP.
 event("StackTraining", dict(mode=trainingMode,
                             profile="StackProfileResult", value=wrapping, experience=wrapping,
                             unit=creatureId, count=stock, banner=Range(-1,8),
-                            human=bool, rates=training, initial=wrapping, survivors=stock),
+                            initial=wrapping, survivors=stock),
       dict(experience=wrapping, changedRank=bool), query=True)
 # A loss supplies the victim and fresh kills. Value is per casualty.
 # At award time defeatedShares and defeated are the quotient and

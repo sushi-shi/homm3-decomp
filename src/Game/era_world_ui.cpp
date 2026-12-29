@@ -360,6 +360,16 @@ int uiTurnPage(Call& c)
 
 int uiHeld(Call& c) { return number(c, holding_artifact.type == eArtifactNone ? -1 : int(holding_artifact.type)); }
 
+int uiRelease(Call& c)
+{
+    if (holding_artifact.type == eArtifactNone)
+        return refuse(c, "nothing hangs on the mouse pointer");
+    holding_artifact.type = eArtifactNone;
+    if (gpMouseManager)
+        gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
+    return Done;
+}
+
 int uiLook(Call& c)
 {
     const type_point at = squarePoint(c.args[0]);

@@ -1942,7 +1942,8 @@ static i32 levelAfterExperience(const hero& who)
 // interval before the second skill is selected.
 void hero::CheckLevel(i32* creditedGold)
 {
-    const i32 spoils = Era::settleExperience(this);
+    Era::limitExperience(*this);
+    const i32 spoils = Era::commanderLevels(this);
     if (creditedGold)
         *creditedGold = spoils;
     char cTemp[200];
@@ -3407,14 +3408,8 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
             case ARMY_SLOT_5_ID:
             case ARMY_SLOT_6_ID:
                 slot = msg.codeY - ARMY_SLOT_0_ID;
-                // WoG takes the remaining stack clicks with an artifact in hand (npc.cpp 2629).
+                // Only a rule knows what an artifact in the hand could do there.
                 if (holding_artifact.type != eArtifactNone && Era::plugins()) {
-                    if (!rightMouse && !m_tavernPreview &&
-                        Era::dropOnStack(gpHVHero, slot, holding_artifact.type)) {
-                        holding_artifact.type = eArtifactNone;
-                        gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
-                                                   mouseManager::DEFAULT_SET);
-                    }
                     giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
                     SetupHeroView();
                     DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
@@ -4990,7 +4985,9 @@ i32 hero::GiveExperience(i32 howMuch, i32 bCheckLevel,
     if (maxLevel > MAP_NO_HERO_LEVEL_LIMIT) {
         i32 cap=GetExperience(maxLevel);
         if (static_cast<i64>(experience)+howMuch>cap) {
-            Era::creditExperience(this, howMuch, experience < cap ? cap-experience : 0);
+            const i32 room = experience < cap ? cap-experience : 0;
+            Era::experienceEarned(*this, howMuch, room);
+            Era::commanderEarns(this, room);
             if (experience < cap) {
                 experience = cap;
                 Era::Rules::gainedExperience(*this, beforeExperience);
@@ -5013,7 +5010,8 @@ i32 hero::GiveExperience(i32 howMuch, i32 bCheckLevel,
         howMuch=INT_MAX-experience;
     experience += howMuch;
     Era::limitExperience(*this);
-    Era::creditExperience(this, howMuch, howMuch);
+    Era::experienceEarned(*this, howMuch, howMuch);
+    Era::commanderEarns(this, howMuch);
     Era::Rules::gainedExperience(*this, beforeExperience);
     i32 newLevel = levelAfterExperience(*this);
     if (bCheckLevel)

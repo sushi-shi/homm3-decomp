@@ -105,8 +105,22 @@ bool fieldLaid(const combatManager& battle)
     return r.own != 0;
 }
 
-BattleSides::BattleSides(const ::hero* left, const ::hero* right, int defender) : human(false), bank(BankFight::active())
+static const BattleSides* s_meeting;
+
+BattleSides::~BattleSides() { s_meeting = m_outer; }
+
+bool BattleSides::fights(int who)
 {
+    for (const BattleSides* sides = s_meeting; sides; sides = sides->m_outer)
+        if (who >= 0 && (sides->hero[0] == who || sides->hero[1] == who))
+            return true;
+    return false;
+}
+
+BattleSides::BattleSides(const ::hero* left, const ::hero* right, int defender)
+    : human(false), bank(BankFight::active()), m_outer(s_meeting)
+{
+    s_meeting = this;
     const ::hero* heroes[2] = {left, right};
     player[0] = left ? int(left->playerOwner) : -1;
     player[1] = defender;

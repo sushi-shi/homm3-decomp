@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_troops.h"
 #include "era_factions.h"
 #include "era_hooks.h"
 #include "era_specialist.h"
@@ -470,6 +471,11 @@ int stackControl(army& self, Call& c) { return number(c, self.get_controlling_si
 int stackHero(army& self, Call& c) { return number(c, heroHandle(self.get_controller())); }
 int stackOwner(army& self, Call& c) { return number(c, heroHandle(self.get_owner())); }
 int stackSlot(army& self, Call& c) { return number(c, Rules::permanent(self) ? int(self.origPos) + 1 : 0); }
+int stackTroop(army& self, Call& c)
+{
+    const armyGroup* group = unsigned(self.group) < 2 ? gpCombatManager->ArmyGroups[self.group] : NULL;
+    return handle(c, group && Rules::permanent(self) ? Troops::place(*group, self.origPos) : -1);
+}
 int stackHex(army& self, Call& c) { return number(c, self.gridIndex); }
 int stackAlive(army& self, Call& c) { return number(c, standing(self)); }
 int stackDisabled(army& self, Call& c) { return number(c, self.IsIncapacitated()); }

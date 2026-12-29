@@ -10,6 +10,7 @@
 #include "kb.h"
 #include "adventureobjecttype.h"
 #include "era.h"
+#include "era_battle_hooks.h"
 #include "era_creature_bank.h"
 #include "era_creatures.h"
 #include "creaturetype.h"
@@ -415,6 +416,16 @@ void heroesMet(const hero& who, const hero& other, bool human)
         return;
     HeroesMet e = { who.id, other.id, human };
     HeroesMetResult r;
+    emit(e, r);
+    World::settle();
+}
+
+void experienceEarned(const hero& who, int amount, int kept)
+{
+    if (amount <= 0 || !handles(onExperienceEarned) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
+        return;
+    ExperienceEarned e = { who.id, amount, max(0, kept), BattleSides::fights(who.id) };
+    ExperienceEarnedResult r;
     emit(e, r);
     World::settle();
 }

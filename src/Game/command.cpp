@@ -1741,6 +1741,7 @@ void combatManager::DoVictory(i32 winningGroup)
     UpdateArmyGroup(COMBAT_ATTACKER);
     UpdateArmyGroup(COMBAT_DEFENDER);
     Era::recordVeterans(*this);
+    Era::Troops::comeHome(*this);
     if (Heroes[COMBAT_DEFENDER]) {
         Heroes[COMBAT_DEFENDER]->SetPrimarySkill(ePriSkillAttack, OriginalAttackSkill);
         Heroes[COMBAT_DEFENDER]->SetPrimarySkill(ePriSkillDefense, OriginalDefenseSkill);

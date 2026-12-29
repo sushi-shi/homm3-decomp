@@ -108,6 +108,7 @@ void heroesMet(const hero& who, const hero& other, bool human);
 // A hero has reached a level. Its primary skill and the choice of skills come
 // next. `note` is a line for the level window and has room for `size` bytes.
 // The caller checks that the hero still exists.
+void experienceEarned(const hero& who, int amount, int kept);
 void levelGained(const hero& who, char* note, unsigned size);
 // The same for an object whose right click opens a window, such as a band.
 // True if a rule showed its text in place of the window.

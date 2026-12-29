@@ -118,14 +118,8 @@ static bool g_enabled, g_guardRules;
 // have no map record and the hero's experience does not train the army.
 bool battleRanks() { return g_enabled || s_frame->temporary; }
 
-// Where the troops of a side learn in battle. Only a person's do.
-enum LessonSource { NoLessons, HeroLessons, ActionLessons };
-static LessonSource battleLessons(bool human)
-{
-    if (!g_enabled || !human)
-        return NoLessons;
-    return setting(World::SettingTrainActions) ? ActionLessons : setting(World::SettingTrainHero) ? HeroLessons : NoLessons;
-}
+// The troops of a person learn from their own deeds.
+static bool learnsFromDeeds(bool human) { return g_enabled && human && setting(World::SettingTrainActions); }
 
 static TSpreadsheetResource* g_sheet;
 void configureRanks(bool playing)
@@ -390,7 +384,7 @@ FieldTraining::FieldTraining(hero* left, hero* right, town* city, bool human)
     m_frame = new TrainingFrame;
     memset(m_frame, 0, sizeof(*m_frame));
     m_frame->parent = s_frame;
-    m_frame->watched = battleLessons(human) == ActionLessons;
+    m_frame->watched = learnsFromDeeds(human);
     m_frame->owners[0] = left;
     m_frame->owners[1] = right;
     s_frame = m_frame;
@@ -445,28 +439,11 @@ static bool matchesMerit(const StackMerit& seat, int key, int type)
     return key>=0 && seat.key==key && seat.generation==generation(key) && seat.type==type;
 }
 
-// A fallen stack returns its standards before necromancy can reuse the
-// empty slot. The rematch snapshot includes both the hero and the army.
-static void fallenStack(armyGroup& group, int slot, int first)
-{
-    if (first < 0)
-        return;
-    const int leader = Troops::heroOf(first), banners = Troops::valueOf(Troops::former(first+slot), s_banners);
-    Troops::leave(group, slot);
-    if (leader >= 0 && banners) {
-        hero* who = gpGame->GetHero(THeroID(leader));
-        for (int n=0; n<banners; ++n)
-            if (!who->GiveArtifact(type_artifact(eArtifactWarlordsBanner), false, false))
-                break;
-    }
-}
-
 // Both map armies now contain only permanent survivors. Freeze their
 // counts before raised troops, purchases or recovery enlarge the stacks.
 // The battle award itself still waits for the accepted outcome.
 void recordVeterans(const combatManager& battle)
 {
-    Troops::comeHome(battle);
     if (!g_enabled)
         return;
     for (int side=0; side<2; ++side) {
@@ -476,11 +453,7 @@ void recordVeterans(const combatManager& battle)
             continue;
         for (int i=0; i<7; ++i) {
             const int count = group.numTroops[i], type = group.armies[i];
-            if (count < 1) {
-                fallenStack(group, i, first);
-                continue;
-            }
-            if (!unitAvailable(type))
+            if (count < 1 || !unitAvailable(type))
                 continue;
             const int key = first+i;
             const Formation f = formation(key, type, count);
@@ -537,51 +510,6 @@ void FieldTraining::finish(bool retain, int winner)
             }
         }
     }
-}
-
-// Only an original participant can claim the hero's battle award.
-// Checking levels after a loss still retires empty slots at zero gain.
-void heroTraining(hero* who, int gain)
-{
-    if (!g_enabled || !who || (s_frame->owners[0]!=who && s_frame->owners[1]!=who) ||
-        gain<0 || unsigned(who->playerOwner)>=kNumPlayers)
-        return;
-    StackTraining e = {TrainHero};
-    e.human = who->belongs_to_human();
-    const LessonSource source = battleLessons(e.human != 0);
-    if (source == NoLessons)
-        return;
-    armyGroup& group = who->heroArmy;
-    e.value = gain;
-    if (source == HeroLessons)
-        trainingRates(e.rates);
-    for (int i = 0; i < 7; ++i) {
-        int key = slotKey(group, i);
-        if (key < 0) {
-            fallenStack(group, i, firstSlot(group));
-            continue;
-        }
-        // The training policy still applies after measurement closes.
-        // A later hero award cannot pay the same battle to the troops again.
-        Formation f = formation(key, group.armies[i], group.numTroops[i]);
-        if (source == ActionLessons || train(f, e))
-            save(key, f);
-    }
-}
-
-// A map level limit caps the hero and Commander together. Troops train
-// from the full battle award even when their hero has reached the limit.
-void creditExperience(hero* who, int award, int credited)
-{
-    heroTraining(who, award);
-    commanderEarns(who, credited);
-}
-
-int settleExperience(hero* who)
-{
-    limitExperience(*who);
-    heroTraining(who, 0);
-    return commanderLevels(who);
 }
 
 // FixAllDblHeroes (crexpo.cpp 4300, 0x7258DF) runs before the experience
@@ -1670,34 +1598,6 @@ bool returnBanner(const RankSubject& subject, bool upgraded)
         return false;
     return before.current(subject.group, subject.slot) && matchesInventory(inventory, *who) &&
            takeBanner(who, subject.slot);
-}
-
-// DropArt2Stack of WoG's engine (crexpo.cpp 4200).
-bool dropOnStack(hero* who, int slot, int artifact)
-{
-    enum { NoExperience = 357, WrongArtifact, HasBanner };
-    if (!who || unsigned(slot) >= 7)
-        return false;
-    if (!g_enabled) {
-        NormalDialog(rankText(NoExperience).c_str(), NORMAL_DIALOG_DEFAULT);
-        return false;
-    }
-    if (artifact != eArtifactWarlordsBanner) {
-        NormalDialog(rankText(WrongArtifact).c_str(), NORMAL_DIALOG_DEFAULT);
-        return false;
-    }
-    const int key = slotKey(who->heroArmy, slot);
-    if (key < 0)
-        return false;
-    Formation f = formation(key, who->heroArmy.armies[slot], who->heroArmy.numTroops[slot]);
-    if (f.standard) {
-        NormalDialog(rankText(HasBanner).c_str(), NORMAL_DIALOG_DEFAULT);
-        return false;
-    }
-    f.standard = 1;
-    f.banners = 1;
-    save(key, f);
-    return true;
 }
 
 } // namespace Era

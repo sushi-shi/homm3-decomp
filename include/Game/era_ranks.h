@@ -16,9 +16,6 @@ void trainingRates(TrainingPolicy& rates);
 // Option 900, including a temporary activation for a fight with guards.
 bool battleRanks();
 void resetRanks();
-void heroTraining(hero* who,int gain);
-void creditExperience(hero* who, int award, int credited);
-int settleExperience(hero* who);
 // A battle between two armies runs from here to the end of the scope. Stacks
 // learn with their hero only then.
 struct TrainingFrame;
@@ -95,7 +92,5 @@ int bannerKind(const army& stack);
 void bareRank(army& stack);
 // Return one equipped copy to its hero when the backpack has room.
 bool takeBanner(hero* who, int slot);
-// The player drops the artifact in the hand on a stack. True when the stack has taken it.
-bool dropOnStack(hero* who, int slot, int artifact);
 }
 #endif

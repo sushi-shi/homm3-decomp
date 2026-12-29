@@ -16,12 +16,15 @@
     "description": "Persistent army ranks, daily training and battle experience.",
     "shared": ["stack_experience", "battle_training", "basic_ranks", "elite_training", "banner_orders", "army_training"],
     "definitions": {
-      "rules": {"persistentRanks": true, "trainHero": true},
+      "rules": {"persistentRanks": true},
       "creatures": {"centaur": {"shooter": true, "shots": 0}, "centaurCaptain": {"shots": 12}}
     },
     "events": {
       "TrainingRates": "troop_training.rates",
       "TurnStarted": {"rule": "troop_training.daily", "priority": 3300},
+      "ExperienceEarned": "troop_training.follow",
+      "BattleEnded": "troop_training.fallen",
+      "Clicked": {"rule": "army_banners.hoist", "when": {"screen": "hero", "item": "army", "right": false}},
       "BattleExperience": "troop_training.award"
     }
   },

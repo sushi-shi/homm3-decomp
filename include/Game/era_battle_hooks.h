@@ -30,6 +30,13 @@ struct BattleSides {
     int hero[2], player[2], mana[2];
     bool human, bank;
     BattleSides(const ::hero* left, const ::hero* right, int defender);
+    ~BattleSides();
+    // One of the heroes who fight now, also around a battle within a battle.
+    static bool fights(int hero);
+private:
+    const BattleSides* m_outer;
+    BattleSides(const BattleSides&);
+    void operator=(const BattleSides&);
 };
 // A hero goes into a battle and has come out of it. `before` is the army at
 // the beginning, NULL if the troops were not the hero's own.

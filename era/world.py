@@ -190,6 +190,9 @@ query("Game", "spell", [("id", INT)], Ref("Spell"), "A spell.")
 query("Game", "primaryName", [("stat", INT)], TEXT, "The name of a primary skill, 0 attack to 3 knowledge.")
 query("Game", "phrase", [("row", INT), ("values", List(TEXT))], TEXT,
       "A row of the game's general texts. The values take the places of its %s and %d in turn.")
+query("Game", "cell", [("sheet", TEXT), ("row", INT), ("column", INT)], TEXT,
+      "A cell of a spreadsheet that the mods bring, such as `crexpbon.txt`, both counted from 0. Nothing past the end or "
+      "without the file.")
 query("Game", "roll", [("low", INT), ("high", INT)], INT,
       "A number from the game's saved random stream, both ends included.")
 # These tables are for a rule on Configuring, which comes again when a saved
@@ -313,7 +316,6 @@ command("Rules", "aura", [("creature", INT), ("kind", TEXT), ("amount", INT)],
 switch("persistentRanks", "Troops gather experience and keep it.")
 switch("temporaryRanks", "Guards of the map fight with a rank that grows by the week.")
 switch("basicRanks", "Ranks give their basic bonuses only.")
-switch("trainHero", "The troops of a person learn from the hero's experience in battle.")
 switch("trainActions", "The troops of a person learn from their own deeds in battle.")
 switch("captureMachines", "The winner of a battle takes the war machines.")
 # The Cover of Darkness and its disguises
@@ -740,6 +742,7 @@ command("Army", "set", [("slot", INT), ("creature", INT), ("count", INT)],
 entity("Troop", "armyGroup", "One of the seven places of an army.")
 get("Troop", "id", INT, "The number of the place, the owner of a saved field.")
 get("Troop", "slot", INT, "The place, 1 to 7.")
+get("Troop", "hero", Ref("Hero"), "The hero in whose army it stands, nothing in any other army.")
 get("Troop", "creature", INT, "The creature, -1 for an empty place.")
 get("Troop", "free", BOOL,
     "Nothing would be lost if it were dismissed: it carries no number that belongs to a stack as a whole.")
@@ -900,6 +903,9 @@ get("Stack", "control", INT, "The side that commands it. Hypnotize changes that.
 get("Stack", "owner", Ref("Hero"), "The hero it belongs to.")
 get("Stack", "hero", Ref("Hero"), "The hero who commands it.")
 get("Stack", "slot", INT, "Its place in the army, 1 to 7. 0 for machines, summons, clones and officers.")
+get("Stack", "troop", Ref("Troop"),
+    "The place in an army that its creatures come from and go home to. Nothing for machines, summons, clones and officers, "
+    "and for a band.")
 get("Stack", "alive", BOOL, "At least one creature stands.")
 get("Stack", "disabled", BOOL, "Blinded, petrified or paralyzed.")
 get("Stack", "hex", INT, "Where it stands.")
@@ -1020,6 +1026,7 @@ get("UI", "battery", INT, "The charge of the computer's battery in percent, -1 w
 query("UI", "pressed", [("key", INT)], BOOL, "Whether a key of the catalog is held down.")
 command("UI", "turnPage", [("step", INT)], "Turn the pages of skills on the open hero screen forwards by 1 or back by -1.")
 get("UI", "held", INT, "The artifact that hangs on the mouse pointer, -1 for none.")
+command("UI", "release", [], "Take the artifact off the mouse pointer. It is gone. Refused if none hangs there.")
 command("UI", "look", [("square", Ref("Square")), ("time", INT)],
         "Move the view of the adventure map to a square and stay there for a time in milliseconds, 0 to 5000.")
 command("UI", "refresh", [], "Draw the screen in front again after a rule changed what it shows.")

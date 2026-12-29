@@ -323,8 +323,6 @@ Load look(const armyGroup& group, int slot)
     return read(place(group, slot), group.armies[slot], group.numTroops[slot]);
 }
 
-Load former(int place) { return noted(place); }
-
 bool burdened(const armyGroup& group, int slot) { return burdened(look(group, slot)); }
 
 Load trained(const Load& before, int unit)
@@ -539,9 +537,13 @@ void comeHome(const combatManager& battle)
             const int here = place(*group, i);
             if (here < 0)
                 break;
+            if (group->numTroops[i] <= 0) {
+                leave(*group, i);
+                continue;
+            }
             // A stack that comes home in another shape is still the same.
             Load load = noted(here);
-            if (!load.count || group->numTroops[i] <= 0 || !unitAvailable(group->armies[i]))
+            if (!load.count || !unitAvailable(group->armies[i]))
                 continue;
             load.unit = group->armies[i];
             resize(load, group->numTroops[i]);

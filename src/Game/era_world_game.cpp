@@ -23,11 +23,14 @@
 #include "text.h"
 #include "era_store.h"
 #include "era_troops.h"
+#include "expansion.h"
+#include "resourcemanager.h"
 #include "bridge.h"
 #include "module_memory.h"
 #include "state.h"
 
 #include <limits.h>
+#include <map>
 #include <stdio.h>
 #include <string.h>
 #include <string>
@@ -376,6 +379,22 @@ int gameNote(Call& c)
     sprintf(line, "%.200s: %.800s", c.feature, c.text);
     report(line);
     return number(c, 1);
+}
+
+// The files of a mod do not change while the game runs.
+int gameCell(Call& c)
+{
+    typedef std::map<std::string, TSpreadsheetResource*> Sheets;
+    static Sheets s_sheets;
+    if (!Store::validName(c.text) || c.args[1] < 0 || c.args[2] < 0)
+        return fault(c, "a cell has the name of its file, a row and a column from 0");
+    const Sheets::iterator known = s_sheets.find(c.text);
+    TSpreadsheetResource* sheet = known != s_sheets.end() ? known->second : ResourceManager::ExpansionSheet(c.text);
+    if (known == s_sheets.end())
+        s_sheets[c.text] = sheet;
+    if (!sheet || c.args[1] >= sheet->GetNumberOfRows() || c.args[2] >= sheet->GetNumberOfColumns(c.args[1]))
+        return refuse(c, "the sheet has no such cell");
+    return words(c, sheet->GetRow(c.args[1])[c.args[2]]);
 }
 
 int gameStored(Call& c)

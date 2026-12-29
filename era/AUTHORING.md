@@ -527,7 +527,9 @@ Set `r.handled` to take the place of what the game does there. The
 this way, at a map object through `Visiting`, and to the computer when a
 turn begins or ends.
 
-Two hooks tell what happens to heroes. `LevelGained` runs when a hero
+Three hooks tell what happens to heroes. `ExperienceEarned` runs when a
+hero is given experience, with `battle` set if it comes from a battle the
+hero takes part in. `LevelGained` runs when a hero
 reaches a level, before the primary skill and the skills to choose from.
 Its `note` is one more line in the level window. `HeroesMeet` runs when
 two heroes of a team meet, before they trade spells and troops, and
@@ -614,6 +616,8 @@ end
   players and other saved fields go back to what they were before it.
 * `stack:wait()` and `stack:defend()` give an order in place of the player
   while `stack.awaits` is set, from a click as well as from `StackTurn`.
+* `stack.troop` is the place in the army that a stack came from. A number
+  of `State.troop` is read and written there, also during the battle.
 * `require("../api/hex")` knows neighbors, distances and directions.
 * `game:note(text)` writes a line to `era.log` while you test a rule.
 

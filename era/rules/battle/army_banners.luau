@@ -17,6 +17,11 @@ local save, recall, cancel = 10, 11, 12
 local saved: {Saved} = {}
 for slot = 1, 7 do saved[slot] = State.hero("banner_orders.saved." .. tostring(slot)) end
 
+-- The texts of WoG are in the second column of its table.
+local function refusal(row: number): string
+    return W.game:cell("zcrexp.txt", row, 1) or ""
+end
+
 -- One banner goes back to its hero. The last one takes its order along.
 local function take(hero: W.Hero, slot: number): boolean
     for _, troop in ipairs(hero.army.troops) do
@@ -65,6 +70,30 @@ local function orders(e: E.Clicked, r: E.ClickedResult)
     ui:refresh()
 end
 
+-- The banner that hangs on the mouse pointer goes to the stack that the
+-- player clicks. A stack can bear one kind of order only, so a second banner
+-- comes just with other troops.
+local function hoist(e: E.Clicked, r: E.ClickedResult)
+    local hero, held = e.hero, ui.held
+    if held < 0 or not hero or hero.owner ~= e.player then return end
+    r.handled = true
+    if held ~= C.item.warlordsBanner then
+        ui:message(refusal(358))
+        return
+    end
+    for _, troop in ipairs(hero.army.troops) do
+        if troop.slot ~= e.slot + 1 then continue end
+        if banners:on(troop) then
+            ui:message(refusal(359))
+        elseif ui:release() then
+            banners:set(troop, 1)
+            order:set(troop, 1)
+            ui:refresh()
+        end
+        return
+    end
+end
+
 -- Ctrl with a right click on a stack takes one of its banners off.
 local function takeOne(e: E.Clicked, r: E.ClickedResult)
     local hero = e.hero
@@ -105,4 +134,4 @@ local function fortune(e: E.RoundStarted, _: E.RoundStartedResult)
     end
 end
 
-return table.freeze({take = take, orders = orders, takeOne = takeOne, fortune = fortune})
+return table.freeze({take = take, orders = orders, hoist = hoist, takeOne = takeOne, fortune = fortune})

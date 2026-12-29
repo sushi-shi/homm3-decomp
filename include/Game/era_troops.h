@@ -43,8 +43,6 @@ void newOccupants();
 
 Load look(const armyGroup& group, int slot);
 int valueOf(const Load& load, const char* name);
-// What the last stack carried that the place knows of, also when it is gone.
-Load former(int place);
 // What would become of a stack as it becomes a better kind.
 Load trained(const Load& before, int unit);
 

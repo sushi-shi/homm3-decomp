@@ -80,14 +80,14 @@ local function profile(e: E.StackProfile, r: E.StackProfileResult)
     r.share = plan.share
 end
 
--- Every stack of an army takes part in the drill. The banner of training
--- adds a half after the limit of one lesson.
-local function drill(army: W.Army, amount: number)
+-- Every stack of an army learns the same lesson, `rate` is a percentage. The
+-- banner of training adds a half after the limit of one lesson.
+local function teach(army: W.Army, amount: number, rate: number)
     for _, troop in ipairs(army.troops) do
         local creature = game:creature(troop.creature)
         if not creature then continue end
         local plan = schedule(creature.id, creature.tier - 1)
-        local gain = math.min(plan.single, (math.modf(amount * plan.share / 100)))
+        local gain = math.min(plan.single, (math.modf(amount * rate * plan.share / 10000)))
         if banner:get(troop) == trainingBanner + 1 then gain += math.modf(gain / 2) end
         experience:set(troop, math.clamp(experience:get(troop) + gain, 0, plan.most))
     end
@@ -103,13 +103,37 @@ local function finishTurn(player: W.Player)
     local rate, total = Rates.current(), 0
     for _, hero in ipairs(player.allHeroes) do
         local gain = math.max(0, (hero.experience - before:get(hero) + rate.base) * rate.army // 100)
-        if gain > 0 then drill(hero.army, math.min(N.maximum, gain)) end
+        if gain > 0 then teach(hero.army, math.min(N.maximum, gain), 100) end
         total += gain
     end
     local lesson = math.min(N.maximum, total * rate.garrison // 100)
     if lesson <= 0 then return end
     for _, town in ipairs(player.towns) do
-        if not town.garrison and town.army then drill(town.army, lesson) end
+        if not town.garrison and town.army then teach(town.army, lesson, 100) end
+    end
+end
+
+-- The troops of a person learn from everything their hero earns in a
+-- battle, also when the hero has reached the last level. With Battle
+-- Training they learn from their own deeds instead.
+local function follow(e: E.ExperienceEarned, _: E.ExperienceEarnedResult)
+    local owner = e.hero.owner
+    if not e.battle or not owner or not owner.human or G.enabled("battle_training") then return end
+    teach(e.hero.army, e.amount, Rates.current().human)
+end
+
+-- A stack that falls leaves its banners to its hero before anything else
+-- can take its place. One that was only raised for this battle falls too.
+local function fallen(e: E.BattleEnded, _: E.BattleEndedResult)
+    for side = 0, 1 do
+        for _, stack in ipairs(e.battle:stacks(side)) do
+            local troop = stack.troop
+            local hero = if troop then troop.hero else nil
+            if not troop or not hero or (stack.alive and stack.count > stack.borrowed) then continue end
+            for _ = 1, banners:get(troop) do
+                if not hero:equip(C.item.warlordsBanner) then break end
+            end
+        end
     end
 end
 
@@ -166,14 +190,6 @@ local function train(e: E.StackTraining, r: E.StackTrainingResult)
         end
         if amount <= 0 then return end
         xp += amount
-    elseif e.mode == "hero" then
-        -- The banner boosts the award after the per-battle limit has been
-        -- applied.
-        local rate = if e.human then e.rates.human else e.rates.army
-        local scaled = math.modf(amount * rate * p.share / 10000)
-        local gain = math.min(p.single, scaled)
-        xp += gain
-        if e.banner == trainingBanner then xp += math.modf(gain / 2) end
     end
     r.experience = math.clamp(xp, 0, limit)
 end
@@ -219,6 +235,8 @@ return table.freeze({
     banner = banner,
     rates = rates,
     daily = daily,
+    follow = follow,
+    fallen = fallen,
     points = points,
     tierOf = tierOf,
     profile = profile,
