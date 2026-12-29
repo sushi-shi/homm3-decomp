@@ -45,7 +45,7 @@
 #include "era_creatures.h"
 #include "era_dialog.h"
 #include "era_frame.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_lang.h"
 #include "era_shop.h"
 #include "era_window.h"
@@ -53,6 +53,7 @@
 #include "era_visits.h"
 #include "era_map_names.h"
 #include "era_commanders.h"
+#include "era_commander_window.h"
 #include "era_magic.h"
 #include "module_memory.h"
 #include "state.h"
@@ -1237,13 +1238,13 @@ bool AdventureVisit::offer(bool companion, const Listener* again)
         if (pupil.status != PupilAlive) {
             // QuickDialog (wog native dialogs.era+EFB2) shows Text3 as caption
             // and keeps Pic1Hint for a right click.
-            const int row = (pupil.status == PupilDead ? 206 : 214) + stone;
-            notes[0] = wogText(row);
-            notes[1] = wogText(row+4);
-            notes[2] = wogText(205);
+            const bool dead = pupil.status == PupilDead;
+            notes[0] = Wog::powerStoneNotice(stone,dead);
+            notes[1] = Wog::powerStoneHint(stone,dead);
+            notes[2] = wogText(Wog::PowerStoneCaption);
         } else if (!pupil.enhanced) {
-            notes[0] = colorTags(commanderText(251+stone).c_str());
-            notes[1] = notes[2] = colorTags(commanderText(256).c_str());
+            CommanderTexts(CommanderTexts::Expansion).stone(stone, notes[0], notes[1]);
+            notes[2] = notes[1];
         }
     }
     Listener listener;
@@ -1636,15 +1637,15 @@ bool answerQuery(const AdventureQuery& e, AdventureQueryResult& r)
     return false;
 }
 
-bool adventureBlocked(AdventureQuery& e, int player, const hero* visitor, int message)
+bool adventureBlocked(AdventureQuery& e, int player, const hero* visitor, bool notify, Wog::Message fallback)
 {
     e.purpose = QueryPurposeAccess;
     inspectVisitor(e,player,visitor);
     AdventureQueryResult r = {0};
     if (!answerQuery(e,r) || !r.blocked)
         return false;
-    if (message)
-        NormalDialog(r.hint[0] ? r.hint : wogText(message),NORMAL_DIALOG_DEFAULT);
+    if (notify)
+        NormalDialog(r.hint[0] ? r.hint : wogText(fallback),NORMAL_DIALOG_DEFAULT);
     return true;
 }
 

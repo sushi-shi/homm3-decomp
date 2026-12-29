@@ -18,7 +18,7 @@
 #include "misc.h"
 #include "era.h"
 #include "era_language.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_beasts.h"
 #include "era_changes.h"
 #include "era_ranks.h"
@@ -532,7 +532,7 @@ bool uniteElves(hero* who, int slot)
     TroopSlot before[7];
     if (pairs<=0 || !snapshotArmy(before, group))
         return false;
-    NormalDialog(wogText(234), NORMAL_DIALOG_YESNO, -1, -1,
+    NormalDialog(wogText(Wog::CombineSylvanCentaurs), NORMAL_DIALOG_YESNO, -1, -1,
                  RES_MONSTER, eCreatureEliteCentaur, RES_MONSTER, eCreatureGrandElf, -1, 0,
                  RES_MONSTER, eCreatureSylvanCentaur);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT || !matchesArmy(before,group))

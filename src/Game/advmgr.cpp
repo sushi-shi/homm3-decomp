@@ -32,7 +32,7 @@
 #include "era_sites.h"
 #include "era_fate.h"
 #include "era_visits.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_charter.h"
 #include "era_town_marks.h"
 #include "terrain.h"
@@ -2034,7 +2034,7 @@ void set_pyramid_help(
     if (Era::landmarkHint(buffer, cell, current_hero, separator))
         return;
     const char* name = Era::plugins() && cell->type == PYRAMID && !cell->objectIndex
-        ? Era::wogText(194) : "";
+        ? Era::wogText(Era::Wog::PyramidName) : "";
     strcpy(buffer, *name ? name : gQuickViewText[PYRAMID]);
     if (!cell->is_trigger)
         return;

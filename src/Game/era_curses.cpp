@@ -14,7 +14,7 @@
 #include "era.h"
 #include "era_language.h"
 #include "era_curses.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_emissary.h"
 #include "era_fate.h"
 #include "era_frame.h"
@@ -26,14 +26,12 @@
 #include <vector>
 
 namespace Era {
-// FillCurseStruct (0x754F71) skips ten rows after curse 40. Its
-// permanent marker uses the original length to recognize 9999.
+// The permanent marker uses the original length to recognize 9999.
 std::string FateLine::hint() const
 {
-    const int row = kind + (kind > 40 ? 90 : 80);
-    const std::string duration = permanent ? std::string(wogText(72))
-        : fillText(wogText(71), numberText(value), numberText(days));
-    return std::string("{") + wogText(row) + "}\n(" + duration + ")";
+    const std::string duration = permanent ? std::string(wogText(Wog::PermanentCurse))
+        : fillText(wogText(Wog::CurseDuration), numberText(value), numberText(days));
+    return std::string("{") + Wog::curseName(kind) + "}\n(" + duration + ")";
 }
 
 namespace {
@@ -124,19 +122,19 @@ bool openCup(const hero* who, Cup cup, bool popup)
     if (cup == GodCup) {
         const int god = emissary(who);
         if (god < 0) {
-            NormalDialog(wogText(53), type);
+            NormalDialog(wogText(Wog::NoBlessing), type);
             return true;
         }
         // BlessesDescr (0x754D69) uses the name of the skill from the
         // same zmess00.txt table as the message around it.
-        const std::string text = fillText(wogText(54), wogText(55 + god), numberText(emissaryPoints(who)));
+        const std::string text = fillText(wogText(Wog::EmissaryBlessing), Wog::emissarySkill(god), numberText(emissaryPoints(who)));
         NormalDialog(text.c_str(), type);
         return true;
     }
     std::vector<FateLine> all;
     listFates(who, all);
     if (all.empty()) {
-        NormalDialog(wogText(70), type);
+        NormalDialog(wogText(Wog::NoCurses), type);
         return true;
     }
     // The right button opens the same window, and it stays open.

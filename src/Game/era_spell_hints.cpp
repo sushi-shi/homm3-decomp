@@ -18,7 +18,7 @@
 #include "era_buttons.h"
 #include "bridge.h"
 #include "era_commanders.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_magic.h"
 #include "era_damage.h"
 #include "era_talents.h"
@@ -29,8 +29,7 @@
 
 namespace Era {
 
-// The two blocks of SpDescr.txt have the same order. WoG chooses the
-// language by the first character of ZMESS00.TXT (0x703F43-0x703F9A).
+// The two blocks of SpDescr.txt have the same order.
 enum SpellLine {
     NoLine, HitLine, RiseLine, HealLine, LossLine, SacrificeLine,
     DamageInBook = 7, HealInBook, HypnotizeInBook, MineInBook, RiseInBook,
@@ -46,7 +45,7 @@ static bool hasSpellDescriptions()
         if (!ResourceManager::PointToBitmapResource("SpDescr.txt"))
             return false;
         TTextResource* table = ResourceManager::GetText("SpDescr.txt");
-        const int offset = wogText(0)[0] == 'R' ? 17 : 0;
+        const int offset = Wog::russianSpellDescriptions() ? 17 : 0;
         if (table && table->GetNumberOfStrings() >= offset + SpellLines)
             for (int i = 0; i < SpellLines; ++i)
                 s_spellLines.push_back((*table)[offset + i]);

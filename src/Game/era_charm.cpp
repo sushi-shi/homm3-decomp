@@ -13,6 +13,7 @@
 #include "creaturetype.h"
 #include "era.h"
 #include "era_commanders.h"
+#include "era_commander_window.h"
 #include "era_before_battle.h"
 #include "module_memory.h"
 #include "era_landmarks.h"
@@ -122,7 +123,7 @@ bool BattlePreparation::transfer(const Listener& listener, const BattlePrepare& 
             // The creatures window permits partial acceptance and slot changes.
             const MemoryActor before = MemoryActor::forHero(actor.id, actor.playerOwner);
             // Native dialogs use the Commander message as their default title.
-            s_guestTitle = r.prompt[0] ? std::string(r.prompt) : commanderText(172);
+            s_guestTitle = r.prompt[0] ? std::string(r.prompt) : CommanderTexts::notice(CommanderTexts::WonOver);
             do_monster_join_dialog(&actor, guests, true);
             s_guestTitle = "";
             if (!activeListener(listener) || !before.current() || s_current != this ||

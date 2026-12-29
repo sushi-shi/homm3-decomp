@@ -35,6 +35,7 @@
 #include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_commanders.h"
+#include "era_commander_window.h"
 #include "era_actions.h"
 #include "era_party.h"
 #include "era_calendar.h"
@@ -5717,7 +5718,7 @@ combatFinished:
 
     // The Brute's gold appears like a pile of gold on the map (0x10003120).
     if (spoils && advWindow && gpGame->IsLocalHuman(iSavePlayer))
-        BVResMsg(Era::commanderText(175).c_str(),GOLD,spoils);
+        BVResMsg(Era::CommanderTexts::notice(Era::CommanderTexts::BruteSpoils).c_str(),GOLD,spoils);
     if (bFinishHeroes) {
         switch (iWinner) {
         case COMBAT_WINNER_LEFT:

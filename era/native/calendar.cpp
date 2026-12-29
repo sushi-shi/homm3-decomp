@@ -80,7 +80,8 @@ void describe(const Book& b,const Calendar& e,CalendarResult& r)
 {
     if (e.phase==CalendarPhaseNotice) {
         std::string text=e.first ? "No special week has started." : e.report;
-        if (*e.seer) text+="\n\n"+std::string(e.seer)+" predicts "+e.next+".";
+        if (*e.seer && b.has("mysticism"))
+            text+="\n\n"+b.text.mysticism.weekReminder(str::hero{e.seer},str::forecast{e.next});
         label(r.text,text);
         return;
     }

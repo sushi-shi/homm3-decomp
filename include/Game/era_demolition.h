@@ -11,8 +11,6 @@ bool demolition();
 bool hasHall(const town& city);
 // The Yes button of a question. GEM gives those of the demolition a bursting castle.
 const char* yesButton();
-// A line of WoG's zmess00.txt.
-const char* wogText(int row);
 // A click on the town screen, before the game answers it. True ends the click.
 // "info" is the game's description of the building.
 bool townClick(town& city, int code, bool right, const char* info);

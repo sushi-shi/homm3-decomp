@@ -13,7 +13,7 @@
 #include "kb.h"
 #include "misc.h"
 #include "era.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_commanders.h"
 #include "era_fate.h"
 #include "era_visits.h"
@@ -469,7 +469,7 @@ bool VisitCurses::blocked(const hero& visitor, const NewmapCell& cell, const typ
     site.x = place ? int(place->x) : -1;
     site.y = place ? int(place->y) : -1;
     site.z = place ? int(place->z) : -1;
-    return adventureBlocked(e,visitor.playerOwner,&visitor,notify ? 124 : 0);
+    return adventureBlocked(e,visitor.playerOwner,&visitor,notify,Wog::VisitForbidden);
 }
 
 bool barred(const hero* who, const NewmapCell* cell, bool notify, const type_point* place)
@@ -482,7 +482,7 @@ bool acceptsFollowers(const hero* who, bool notify)
     if (!fated(who, NoFollowers))
         return true;
     if (notify)
-        NormalDialog(wogText(125), NORMAL_DIALOG_DEFAULT);
+        NormalDialog(wogText(Wog::FollowersForbidden), NORMAL_DIALOG_DEFAULT);
     return false;
 }
 }

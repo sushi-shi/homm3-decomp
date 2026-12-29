@@ -27,6 +27,7 @@
 #include "era_career.h"
 #include "era_classes.h"
 #include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_visits.h"
 #include "era_dialog.h"
 #include "era_forest.h"
@@ -80,12 +81,33 @@ const char* entry(TSpreadsheetResource* table,int row,int column)
         ? table->GetRow(row)[column] : "";
 }
 
-const char* text(int row)
+const char* messageRow(int row)
 {
     static TSpreadsheetResource* table;
     return entry(sheet(table,"zmess00.txt"),row,0);
 }
 
+}
+
+const char* wogText(Wog::Message message) { return messageRow(message); }
+
+namespace Wog {
+const char* emissarySkill(int kind) { return messageRow(55 + kind); }
+
+// FillCurseStruct (0x754F71) skips ten rows after curse 40.
+const char* curseName(int kind) { return messageRow(kind + (kind > 40 ? 90 : 80)); }
+
+const char* powerStoneName(int subtype) { return messageRow(PyramidName + subtype); }
+
+// Each block holds four notices followed by the corresponding right-click hints.
+const char* powerStoneNotice(int stone, bool dead) { return messageRow((dead ? 206 : 214) + stone); }
+const char* powerStoneHint(int stone, bool dead) { return messageRow((dead ? 210 : 218) + stone); }
+
+// ZMESS00.TXT selects the matching block of SpDescr.txt (0x703F43-0x703F9A).
+bool russianSpellDescriptions() { return messageRow(0)[0] == 'R'; }
+}
+
+namespace {
 // The columns of a building: six resources that are left over, then these.
 enum { CostColumn=9, NeededColumn, ExperienceColumn, ArmyColumn };
 const char* building(int townType,int code,int column)
@@ -136,10 +158,10 @@ i32& gold() { return gpGame->player[giCurPlayer].resources[GOLD]; }
 bool paid(int price)
 {
     if (gold()<price) {
-        show(text(10),NORMAL_DIALOG_DEFAULT,GOLD,price);
+        show(wogText(Wog::NotEnoughGold),NORMAL_DIALOG_DEFAULT,GOLD,price);
         return false;
     }
-    if (!agreed(text(9),GOLD,price))
+    if (!agreed(wogText(Wog::ConfirmPayment),GOLD,price))
         return false;
     gold()-=price;
     return true;
@@ -213,17 +235,17 @@ bool emptied(town& city,hero* who,int level)
     const TCreatureType kind=gDwellingType[city.townType][level-1];
     const int price=count*leaveCost(level-1), picture=MAKELONG(kind,count);
     if (gold()<price)
-        show(text(10),NORMAL_DIALOG_DEFAULT,GOLD,price,RES_MONSTER,picture);
-    else if (agreed(text(8),GOLD,price,RES_MONSTER,picture)) {
+        show(wogText(Wog::NotEnoughGold),NORMAL_DIALOG_DEFAULT,GOLD,price,RES_MONSTER,picture);
+    else if (agreed(wogText(Wog::PayInhabitants),GOLD,price,RES_MONSTER,picture)) {
         gold()-=price;
         inside=0;
         return true;
     }
-    if (!agreed(text(11),RES_MONSTER,picture))
+    if (!agreed(wogText(Wog::FightInhabitants),RES_MONSTER,picture))
         return false;
     const int lost=trainingOption(Builder) ? 0 : common(3,1);
     if (who->currMobility<lost) {
-        say(text(18));
+        say(wogText(Wog::NotEnoughMovement));
         return false;
     }
     who->currMobility=max(0,who->currMobility-lost);
@@ -232,7 +254,7 @@ bool emptied(town& city,hero* who,int level)
             gpTownManager->RebuildStrips();
             refreshTown();
         }
-        say(text(13));
+        say(wogText(Wog::InhabitantsWon));
         return false;
     }
     inside=0;
@@ -256,13 +278,13 @@ void leftOver(int townType,int code)
             waiting=i;
             amount=credit;
         } else {
-            show(text(more ? 15 : 12),NORMAL_DIALOG_DEFAULT,waiting,amount,i,credit);
+            show(wogText(more ? Wog::MoreSalvage : Wog::Salvage),NORMAL_DIALOG_DEFAULT,waiting,amount,i,credit);
             more=true;
             waiting=-1;
         }
     }
     if (waiting>=0)
-        show(text(more ? 15 : 12),NORMAL_DIALOG_DEFAULT,waiting,amount);
+        show(wogText(more ? Wog::MoreSalvage : Wog::Salvage),NORMAL_DIALOG_DEFAULT,waiting,amount);
 }
 
 // The Grail goes into the hero's backpack.
@@ -270,13 +292,13 @@ void leftOver(int townType,int code)
 int dismantle(hero* who,int extra)
 {
     const int price=common(4,1);
-    if (!agreed(text(31),GOLD,price,RES_ARTIFACT,eArtifactHolyGrail))
+    if (!agreed(wogText(Wog::RecoverGrail),GOLD,price,RES_ARTIFACT,eArtifactHolyGrail))
         return 0;
     int place=0;
     while (place<HERO_BACKPACK_CAPACITY && who->get_backpack(place).type!=eArtifactNone)
         ++place;
     if (place==HERO_BACKPACK_CAPACITY) {
-        say(text(32));
+        say(wogText(Wog::BackpackFull));
         return -1;
     }
     if (!paid(price+extra))
@@ -298,11 +320,11 @@ void hireGhosts(town& city,hero* who)
 {
     const int count=ruin(city,Ghosts);
     if (!count) {
-        say(text(7));
+        say(wogText(Wog::NoGhosts));
         return;
     }
     if (gpGame->get_current_turn()-ruin(city,Destroyed)<GhostDays) {
-        say(text(4));
+        say(wogText(Wog::GhostsNotReady));
         return;
     }
     short left=static_cast<short>(count);
@@ -396,7 +418,7 @@ int newKind(const town& city,const hero* who)
             return kind;
     } else if (who->hero_class/2!=kind) {
         const int own=who->hero_class/2;
-        if (show(text(14),NORMAL_DIALOG_CHOOSE,RES_BUILDING_TT_0+kind,HALL_VILLAGE_ID,
+        if (show(wogText(Wog::ChooseFaction),NORMAL_DIALOG_CHOOSE,RES_BUILDING_TT_0+kind,HALL_VILLAGE_ID,
                  RES_BUILDING_TT_0+own,HALL_VILLAGE_ID)!=DIALOG_RETURN_CHOICE_1)
             kind=own;
     }
@@ -414,18 +436,18 @@ bool demolish(town& city,int code,const char* info)
     if (restore) {
         if (ruin(city,Ghosts)) {
             if (today-ruin(city,Destroyed)>=GhostDays)
-                show(text(3),NORMAL_DIALOG_DEFAULT,RES_MONSTER,eCreatureGhost);
+                show(wogText(Wog::RemoveGhosts),NORMAL_DIALOG_DEFAULT,RES_MONSTER,eCreatureGhost);
             else
-                say(text(4));
+                say(wogText(Wog::GhostsNotReady));
             return true;
         }
-        if (!agreed(text(5),RES_BUILDING_TT_0+type,HALL_VILLAGE_ID))
+        if (!agreed(wogText(Wog::RestoreHall),RES_BUILDING_TT_0+type,HALL_VILLAGE_ID))
             return true;
         if (who)
             kind=newKind(city,who);
         if (kind<0)
             return true;
-        question=text(6);
+        question=wogText(Wog::ConfirmRestoration);
     } else {
         if (code == HALL_VILLAGE_ID && city.garrisonHero >= 0) {
             const char* message = findModText("wog.demolition.garrison");
@@ -439,23 +461,23 @@ bool demolish(town& city,int code,const char* info)
             if (needed[i]=='1' && city.HasBuilding(i,false))
                 return false;
         question=info;
-        question+=text(1);
-        question+=text(2);
+        question+=wogText(Wog::DemolitionWarning);
+        question+=wogText(Wog::ConfirmDemolition);
     }
     if (!agreed(question.c_str(),RES_BUILDING_TT_0+type,code))
         return true;
 
     if (!who) {
-        say(text(17));
+        say(wogText(Wog::VisitorRequired));
         return true;
     }
     const int before=ruin(city,Date)==today ? ruin(city,Count) : 0;
     if (!trainingOption(Builder) && before>=common(1,1)) {
-        say(text(16));
+        say(wogText(Wog::DailyDemolitionLimit));
         return true;
     }
     if (who->experience<demand(type,code,ExperienceColumn)) {
-        say(text(30));
+        say(wogText(Wog::HeroTooInexperienced));
         return true;
     }
     __int64 health=0;
@@ -463,7 +485,7 @@ bool demolish(town& city,int code,const char* info)
         if (who->heroArmy.armies[i]!=eCreatureNone)
             health+=__int64(akCreatureTypeTraits[who->heroArmy.armies[i]].hitPoints)*who->heroArmy.numTroops[i];
     if (health<demand(type,code,ArmyColumn)) {
-        say(text(19));
+        say(wogText(Wog::ArmyTooWeak));
         return true;
     }
 
@@ -549,7 +571,7 @@ bool closedFor(const town& city,int player,const hero* visitor = NULL,bool notif
     e.access.destroyed = ruin(city,Destroyed);
     e.access.destroyer = ruin(city,Player);
     e.access.duration = GhostDays;
-    return adventureBlocked(e,player,visitor,notify ? 33 : 0);
+    return adventureBlocked(e,player,visitor,notify,Wog::RuinBlocked);
 }
 }
 
@@ -565,7 +587,6 @@ bool demolition() { return plugins() && engine().demolition; }
 
 // The picture comes with GEM.
 const char* yesButton() { return s_asking && archRepairs() ? "iDemo.def" : "iOkay.def"; }
-const char* wogText(int row) { return text(row); }
 bool homeFight() { return s_homeFight; }
 
 // CastleSkipDemolition
@@ -698,7 +719,7 @@ void leaveTowns()
             continue;
         const bool open=gpGame->get_current_turn()-ruin(city,Destroyed)>=GhostDays;
         if (!told)
-            say(text(open ? 23 : 22));
+            say(wogText(open ? Wog::RuinOpen : Wog::RuinClosed));
         told=true;
         city.Deallocate();
         if (!open)

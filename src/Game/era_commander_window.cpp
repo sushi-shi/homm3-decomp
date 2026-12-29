@@ -48,14 +48,21 @@ void CommanderView::identity(std::string& name, std::string& biography, const st
         biography = classText;
         return;
     }
-    TSpreadsheetResource* people = ResourceManager::ExpansionSheet("znpc01.txt");
-    const int id = who->id;
-    if (people && id >= 0 && id < people->GetNumberOfRows() && people->GetNumberOfColumns(id) > 1) {
-        name = std::string(people->GetSpreadsheet(id, 0)).substr(0, 31);
-        biography = people->GetSpreadsheet(id, 1);
-    } else
-        report("The name of a commander is missing");
-    delete people;
+    name = CommanderTexts::personalName(who->id, &biography).substr(0, 31);
+}
+
+// An extra skill is indexed by the pair of basic skills it requires.
+static void parents(int index, int& a, int& b)
+{
+    for (a = 0; index >= CommanderSkills - 1 - a; ++a)
+        index -= CommanderSkills - 1 - a;
+    b = a + 1 + index;
+}
+
+CommanderTexts::CommanderTexts(Source source) : m_shared(source == Trainer)
+{
+    m_sheet = m_shared ? ResourceManager::GetSpreadsheet("znpc00.txt")
+                       : ResourceManager::ExpansionSheet("znpc00.txt");
 }
 
 CommanderTexts::CommanderTexts(bool enhanced) : m_shared(false)
@@ -79,18 +86,110 @@ CommanderTexts::~CommanderTexts()
         delete m_sheet;
 }
 
-const char* CommanderTexts::raw(int row, int column) const
+const char* CommanderTexts::cell(int row, int column) const
 {
-    if (!m_sheet || row >= m_sheet->GetNumberOfRows() || column >= m_sheet->GetNumberOfColumns(row))
+    if (!m_sheet || row < 0 || row >= m_sheet->GetNumberOfRows() ||
+        column < 0 || column >= m_sheet->GetNumberOfColumns(row))
         return "";
-    const char* cell = m_sheet->GetSpreadsheet(row, column);
-    return cell ? cell : "";
+    const char* text = m_sheet->GetSpreadsheet(row, column);
+    return text ? text : "";
+}
+
+std::string CommanderTexts::required(int row) const
+{
+    const char* text = cell(row);
+    if (!text[0])
+        report(format_string("znpc00.txt has no text in row %d", row).c_str());
+    return text;
+}
+
+std::string CommanderTexts::notice(Notice which)
+{
+    return CommanderTexts(Expansion).required(which);
+}
+
+std::string CommanderTexts::guildRequirement(int level) const
+{
+    return required(183 + level - 1);
+}
+
+void CommanderTexts::stone(int kind, std::string& title, std::string& hint) const
+{
+    title = colorTags(required(251 + kind).c_str());
+    hint = colorTags(required(256).c_str());
+}
+
+std::string CommanderTexts::personalName(int heroId, std::string* biography)
+{
+    TSpreadsheetResource* people = ResourceManager::ExpansionSheet("znpc01.txt");
+    std::string name;
+    if (people && heroId >= 0 && heroId < people->GetNumberOfRows() &&
+        people->GetNumberOfColumns(heroId) >= (biography ? 2 : 1)) {
+        name = people->GetSpreadsheet(heroId, 0);
+        if (biography)
+            *biography = people->GetSpreadsheet(heroId, 1);
+    }
+    delete people;
+    if (name.empty())
+        report(format_string("znpc01.txt has no text in row %d", heroId).c_str());
+    return name;
+}
+
+std::string CommanderTexts::hint(Hint which) const
+{
+    return colorTags(cell(which));
+}
+
+std::string CommanderTexts::className(int faction) const
+{
+    return colorTags(cell(216 + faction));
+}
+
+std::string CommanderTexts::classStory(int faction) const
+{
+    return colorTags(cell(186 + faction));
+}
+
+const char* CommanderTexts::classAbility(int faction, int index) const
+{
+    return cell(19 + faction, index + 1);
+}
+
+std::string CommanderTexts::classAbilityHint(int faction, int index) const
+{
+    return colorTags(cell(10 + faction, index + 1));
+}
+
+std::string CommanderTexts::levelTitle(const std::string& name, int level) const
+{
+    return format_string(cell(195), name.c_str(), level);
+}
+
+void CommanderTexts::basic(int skill, int rank, bool ring, std::string& hint, std::string& text) const
+{
+    const int offset = skill * CommanderSkills + (ring ? 2 : rank);
+    hint = colorTags(cell(100 + offset));
+    text = colorTags(cell(ring ? 236 + skill : 136 + offset));
+}
+
+void CommanderTexts::extra(int index, ExtraHint state, std::string& hint, std::string& text) const
+{
+    if (unsigned(index) >= CommanderExtras) {
+        hint.clear();
+        text.clear();
+        return;
+    }
+    int a, b;
+    parents(index, a, b);
+    const int pair = a * CommanderSkills + b;
+    hint = colorTags(cell(28 + pair, state == Available ? 2 : 1));
+    text = colorTags(cell(64 + pair));
 }
 
 std::string CommanderTexts::abbreviations(int abilities) const
 {
     static const int skills[] = {2,10,11,5,13,9,0,3,1,4,6,7,8,12,14};
-    const std::string letters = raw(199);
+    const std::string letters = cell(199);
     std::string learned;
     for (size_t i = 0; i < sizeof(skills) / sizeof(skills[0]) && i < letters.size(); ++i)
         if (abilities & (1 << skills[i]))
@@ -98,12 +197,60 @@ std::string CommanderTexts::abbreviations(int abilities) const
     return learned;
 }
 
+// NPC::ToHint builds a level line, adds resistance and learned skills,
+// then appends the class spell and remaining casts.
+std::string CommanderTexts::battleHint(int faction, int level, int abilities, int casts,
+                                      const CommanderStatsResult& stats) const
+{
+    const std::string learned = abbreviations(abilities);
+    const std::string power = format_string(cell(196), level, stats.displayPower);
+    const std::string traits = format_string(cell(197), power.c_str(), stats.resistance, learned.c_str());
+    return format_string(cell(198), traits.c_str(), cell(1 + faction), casts);
+}
+
 // Only numbered values belong to these captions. Localized text can
 // contain both a plain percent sign and an escaped one.
-std::string CommanderTexts::gear(const CommanderGearText& caption) const
+std::string CommanderTexts::gear(int artifact, const GearProgress& progress) const
 {
-    const std::string text = fillText(raw(caption.row), numberText(caption.first),
-                                      numberText(caption.second), numberText(caption.third));
+    if (artifact < eArtifactAxeOfSmashing || artifact >= eArtifactWarlordsBanner)
+        return "";
+    int row = 226 + artifact - eArtifactAxeOfSmashing;
+    int first = 0, second = 0, third = 0;
+    switch (progress.bow) {
+    case BowStageOrdinary:
+        first = progress.bonus;
+        second = progress.nextBonus;
+        third = progress.winsToNext;
+        break;
+    case BowStageArcher:
+        row = 244;
+        first = progress.winsToLongShot;
+        break;
+    case BowStageArcherTrained:
+        row = 245;
+        break;
+    case BowStageTrainee:
+        row = 246;
+        first = progress.winsToShoot;
+        second = progress.winsOverWalls;
+        third = progress.winsToLongShot;
+        break;
+    case BowStageRanged:
+        row = 247;
+        first = progress.winsOverWalls;
+        second = progress.winsToLongShot;
+        break;
+    case BowStageWalls:
+        row = 248;
+        first = progress.winsToLongShot;
+        break;
+    case BowStageTrained:
+        row = 249;
+        break;
+    default:
+        return "";
+    }
+    const std::string text = fillText(cell(row), numberText(first), numberText(second), numberText(third));
     return colorTags(text.c_str());
 }
 
@@ -142,14 +289,6 @@ struct SkillPicture {
     std::string text;
 };
 
-// Extra skill "index" comes from the basic skills a and b.
-void parents(int index, int& a, int& b)
-{
-    for (a = 0; index >= CommanderSkills - 1 - a; ++a)
-        index -= CommanderSkills - 1 - a;
-    b = a + 1 + index;
-}
-
 //   +----------------------------------------------+
 //   | name                                         |
 //   | +----+ Level       owner        Experience   |   20 to 120 the commander behind
@@ -170,7 +309,15 @@ class CommanderWindow : public HintWindow {
         FirstValue = 30, ClassSkill = 46, Gear = 48, Basic = 54, Extra = 60, ChoiceTitle = 66, Choice = 67,
         Back = 220, Forward, Skip
     };
-    enum { Slots = 6, DoubleClick = 300, AutoClose = 2000 };
+    // The dialog language table is separate from the Commander spreadsheets.
+    enum DialogLabel {
+        DismissLabel = 52, AttackLabel = 53, DefenseLabel = 54, HealthLabel = 55, SpeedLabel = 56,
+        DamageLabel = 57, PowerLabel = 58, ResistanceLabel = 59, ShotsLabel = 60, ConfirmDismissal = 61,
+        ClassLabel = 64, DeadLabel = 65, LevelLabel = 66, OwnerLabel = 67, BasicSkillsLabel = 68,
+        ExtraSkillsLabel = 69, ExperienceLabel = 70, NextLevelLabel = 71, ImproveSkillLabel = 72,
+        NameHint = 73, ClassSkillsLabel = 76, GearLabel = 77, ConfirmTransfer = 78
+    };
+    enum { Slots = CommanderSkills, DoubleClick = 300, AutoClose = 2000 };
     const CommanderView& m_view;
     CommanderTexts m_texts;
     iconWidget* m_creature;
@@ -185,8 +332,6 @@ class CommanderWindow : public HintWindow {
     int m_number;
 
     static int heightFor(const CommanderView& view) { return view.count ? 600 : 505; }
-
-    std::string words(int row, int column = 1) const { return colorTags(m_texts.raw(row, column)); }
 
     void text(int x, int y, int w, int id, const std::string& line, font::TColor color, unsigned align)
     {
@@ -222,23 +367,19 @@ class CommanderWindow : public HintWindow {
         return false;
     }
 
-    SkillPicture extra(int index, int frame, int column) const
+    SkillPicture extra(int index, int frame, CommanderTexts::ExtraHint state) const
     {
-        int a, b;
-        parents(index, a, b);
         SkillPicture skill;
         skill.frame = frame;
-        skill.hint = words(28 + a * Slots + b, column);
-        skill.text = words(64 + a * Slots + b);
+        m_texts.extra(index, state, skill.hint, skill.text);
         return skill;
     }
 
-    SkillPicture basic(int skill, int rank) const
+    SkillPicture basic(int skill, int rank, bool ring = false) const
     {
         SkillPicture one;
-        one.frame = skill * Slots + rank;
-        one.hint = words(100 + skill * Slots + rank);
-        one.text = words(136 + skill * Slots + rank);
+        one.frame = ring ? 36 + skill : skill * Slots + rank;
+        m_texts.basic(skill, rank, ring, one.hint, one.text);
         return one;
     }
 
@@ -247,17 +388,17 @@ class CommanderWindow : public HintWindow {
         const CommanderStatsResult& s = *m_view.stats;
         const int attack = m_view.modifiedPrimary(ePriSkillAttack);
         const int defense = m_view.modifiedPrimary(ePriSkillDefense);
-        pair(128, 69, 192, FirstValue, dialogText(53, "Attack:"), format_string("%d (%d)", s.attack, attack));
-        pair(128, 91, 192, FirstValue + 2, dialogText(54, "Defense:"), format_string("%d (%d)", s.defense, defense));
-        pair(128, 113, 192, FirstValue + 4, dialogText(55, "Hit Points:"), format_string("%d", s.hp));
-        pair(128, 135, 192, FirstValue + 6, dialogText(57, "Damage:"), format_string("%d - %d", s.low, s.high));
-        pair(128, 157, 192, FirstValue + 8, dialogText(58, "Magic Power:"), format_string("%d", s.displayPower));
-        pair(128, 179, 192, FirstValue + 10, dialogText(59, "Magic Resistance:"), format_string("%d%%", s.resistance));
+        pair(128, 69, 192, FirstValue, dialogText(AttackLabel, "Attack:"), format_string("%d (%d)", s.attack, attack));
+        pair(128, 91, 192, FirstValue + 2, dialogText(DefenseLabel, "Defense:"), format_string("%d (%d)", s.defense, defense));
+        pair(128, 113, 192, FirstValue + 4, dialogText(HealthLabel, "Hit Points:"), format_string("%d", s.hp));
+        pair(128, 135, 192, FirstValue + 6, dialogText(DamageLabel, "Damage:"), format_string("%d - %d", s.low, s.high));
+        pair(128, 157, 192, FirstValue + 8, dialogText(PowerLabel, "Magic Power:"), format_string("%d", s.displayPower));
+        pair(128, 179, 192, FirstValue + 10, dialogText(ResistanceLabel, "Magic Resistance:"), format_string("%d%%", s.resistance));
         // wog native dialogs.era places the Shots value at x=128 (0x10009BAD)
         // and its label at x=129 (0x10009C17).
-        pair(128, 201, 192, FirstValue + 12, dialogText(60, "Shots:"),
+        pair(128, 201, 192, FirstValue + 12, dialogText(ShotsLabel, "Shots:"),
              s.ranged ? "24" : "0", 1);
-        pair(128, 223, 192, FirstValue + 14, dialogText(56, "Speed:"), format_string("%d", s.speed));
+        pair(128, 223, 192, FirstValue + 14, dialogText(SpeedLabel, "Speed:"), format_string("%d", s.speed));
     }
 
     void title(int x, int y, int w, int id, const char* label)
@@ -272,24 +413,19 @@ class CommanderWindow : public HintWindow {
         const bool ring = wears(155);
         int i;
         for (i = 0; i < Slots; ++i) {
-            m_basic[i] = basic(i, npc.skills[i]);
-            if (ring && npc.skills[i] < 2) {
-                m_basic[i].frame = 36 + i;
-                m_basic[i].hint = words(100 + i * Slots + 2);
-                m_basic[i].text = words(236 + i);
-            }
+            m_basic[i] = basic(i, npc.skills[i], ring && npc.skills[i] < 2);
             picture(40 + i * 96, 270, 70, Basic + i, "Dlg_NPC2.def", m_basic[i].frame);
             hint(Basic + i, m_basic[i].hint);
         }
         // First the extra skills it has, then the ones it could learn.
         for (i = 0; i < CommanderExtras; ++i)
             if (npc.abilities & 1 << i)
-                m_extras.push_back(extra(i, 2 * i + 1, 1));
+                m_extras.push_back(extra(i, 2 * i + 1, CommanderTexts::Standard));
         for (i = 0; i < CommanderExtras; ++i) {
             int a, b;
             parents(i, a, b);
             if (!(npc.abilities & 1 << i) && npc.skills[a] && npc.skills[b])
-                m_extras.push_back(extra(i, 2 * i + 2, 2));
+                m_extras.push_back(extra(i, 2 * i + 2, CommanderTexts::Available));
         }
         for (i = 0; i < Slots; ++i)
             picture(57 + i * 93, 367, 46, Extra + i, "Dlg_NPC3.def", 0);
@@ -335,7 +471,7 @@ class CommanderWindow : public HintWindow {
     {
         if (!m_view.count)
             return;
-        text(133, 422, 366, ChoiceTitle, dialogText(72, "Choose a skill to improve:"), Yellow, Middle);
+        text(133, 422, 366, ChoiceTitle, dialogText(ImproveSkillLabel, "Choose a skill to improve:"), Yellow, Middle);
         for (int i = 0; i < m_view.count; ++i) {
             const int skill = m_view.choices[i];
             // Right click uses DlgNPC.Next even when the window marks
@@ -344,7 +480,7 @@ class CommanderWindow : public HintWindow {
                 m_choices[i] = basic(skill, m_view.npc->skills[skill] + 1);
             else {
                 const int index = skill - CommanderSkills;
-                m_choices[i] = extra(index, 72 + 2 * index, 1);
+                m_choices[i] = extra(index, 72 + 2 * index, CommanderTexts::Standard);
             }
             picture(40 + i * 96, 445, 70, Choice + i, "Dlg_NPC2.def", 0);
             hint(Choice + i, m_choices[i].hint);
@@ -388,7 +524,7 @@ class CommanderWindow : public HintWindow {
     {
         const int gear = item - Gear, choice = item - Choice;
         if (unsigned(gear) < Slots && !m_view.leveled && m_view.commands) {
-            if (!agrees(m_gear[gear] + "\n\n" + dialogText(78, "Pass this Artifact to the Hero? "
+            if (!agrees(m_gear[gear] + "\n\n" + dialogText(ConfirmTransfer, "Pass this Artifact to the Hero? "
                                         "Warning: Incremental bonuses (if any) will be LOST!"), m_view.npc->equipment[gear]))
                 return false;
             m_reply = CommanderGives;
@@ -477,47 +613,49 @@ public:
         append(new button(564, buttons, 51, 35, Dismiss, "Dlg_NPCdel.def", 0, 1, false, KEYCODE_DELETE));
         if (npc.status != 1 || !view.commands)
             GetWidget(Dismiss)->enable(false);
-        hint(Dismiss, dialogText(52, "Dismiss Commander"));
+        hint(Dismiss, dialogText(DismissLabel, "Dismiss Commander"));
         append(new textWidget(20, 70, 100, 130, "", dialogFont(MediumFont), White, Portrait, Middle));
-        hint(Portrait, words(215));
+        hint(Portrait, m_texts.hint(CommanderTexts::Portrait));
         append(new bitmapBackedTextWidget(8, height - 26, width - 16, 18, "", dialogFont(SmallFont), "AdRollvr.pcx", White,
                                           Line, Middle, widget::TEXT_WIDGET));
         if (npc.status == 2) {
-            text(131, 18, 370, 8, dialogText(65, "!!! DEAD !!!"), Red, Left);
-            text(131, 18, 370, 9, dialogText(65, "!!! DEAD !!!"), Red, Right);
+            const char* dead = dialogText(DeadLabel, "!!! DEAD !!!");
+            text(131, 18, 370, 8, dead, Red, Left);
+            text(131, 18, 370, 9, dead, Red, Right);
         }
 
-        m_classText = words(186 + kind);
+        m_classText = m_texts.classStory(kind);
         std::string name;
         view.identity(name, m_biography, m_classText);
-        text(131, 18, 370, Name, view.leveled ? format_string(m_texts.raw(195), name.c_str(), npc.level + 1) : name,
+        text(131, 18, 370, Name, view.leveled ? m_texts.levelTitle(name, npc.level + 1) : name,
              Yellow, Middle);
-        hint(Name, dialogText(73, "The Name of your Commander"));
-        line(22, 46, 96, LevelValue, dialogText(66, "Level:"), format_string("%d", npc.level + 1));
-        text(16, 205, 110, 14, dialogText(64, "Commander Class:"), Yellow, Middle);
-        text(16, 220, 110, ClassName, words(216 + kind), White, Middle);
-        hint(ClassName, words(242));
-        line(128, 46, 192, OwnerValue, dialogText(67, "Hero owner:"), view.who ? view.who->name : "");
-        line(330, 46, 284, ExperienceValue, dialogText(70, "Experience:"), format_string("%d", npc.experience));
-        line(330, 68, 284, NextValue, dialogText(71, "Next Level At:"), format_string("%d", view.stats->next));
-        title(377, 90, 192, ClassTitle, dialogText(76, "Class specific skills"));
-        title(377, 159, 192, GearTitle, dialogText(77, "Artifacts"));
-        title(133, 246, 366, BasicTitle, dialogText(68, "Basic skills set of your Commander (may have 4 out of 6)"));
-        title(133, 343, 366, ExtraTitle, dialogText(69, "Extra skills set of your Commander (may have 6 out of 15)"));
+        hint(Name, dialogText(NameHint, "The Name of your Commander"));
+        line(22, 46, 96, LevelValue, dialogText(LevelLabel, "Level:"), format_string("%d", npc.level + 1));
+        text(16, 205, 110, 14, dialogText(ClassLabel, "Commander Class:"), Yellow, Middle);
+        text(16, 220, 110, ClassName, m_texts.className(kind), White, Middle);
+        hint(ClassName, m_texts.hint(CommanderTexts::Class));
+        line(128, 46, 192, OwnerValue, dialogText(OwnerLabel, "Hero owner:"), view.who ? view.who->name : "");
+        line(330, 46, 284, ExperienceValue, dialogText(ExperienceLabel, "Experience:"), format_string("%d", npc.experience));
+        line(330, 68, 284, NextValue, dialogText(NextLevelLabel, "Next Level At:"), format_string("%d", view.stats->next));
+        title(377, 90, 192, ClassTitle, dialogText(ClassSkillsLabel, "Class specific skills"));
+        title(377, 159, 192, GearTitle, dialogText(GearLabel, "Artifacts"));
+        title(133, 246, 366, BasicTitle, dialogText(BasicSkillsLabel, "Basic skills set of your Commander (may have 4 out of 6)"));
+        title(133, 343, 366, ExtraTitle, dialogText(ExtraSkillsLabel, "Extra skills set of your Commander (may have 6 out of 15)"));
         values();
         for (i = 0; i < 2; ++i) {
             m_class[i].frame = 2 * kind + i;
-            m_class[i].hint = words(10 + kind, i + 1);
-            m_class[i].text = !i && view.stats->classText[0] ? std::string(view.stats->classText) : words(19 + kind, i + 1);
+            m_class[i].hint = m_texts.classAbilityHint(kind, i);
+            m_class[i].text = !i && view.stats->classText[0] ? std::string(view.stats->classText)
+                : colorTags(m_texts.classAbility(kind, i));
             picture(i ? 504 : 395, 113, 43, ClassSkill + i, "Dlg_NPC1.def", m_class[i].frame);
             hint(ClassSkill + i, m_class[i].hint);
         }
         for (i = 0; i < Slots; ++i) {
             if (npc.equipment[i] < 0)
                 continue;
-            m_gear[i] = m_texts.gear(view.stats->gear[i]);
+            m_gear[i] = m_texts.gear(npc.equipment[i], view.stats->gear[i]);
             picture(330 + i * 48, 184, 45, Gear + i, "artifact.def", npc.equipment[i]);
-            hint(Gear + i, words(225));
+            hint(Gear + i, m_texts.hint(CommanderTexts::Artifact));
         }
         skills();
         choices();
@@ -546,7 +684,7 @@ public:
             if (msg.codeY == DIALOG_RETURN_OK)
                 return leave(msg, CommanderClosed, m_marked);
             if (msg.codeY == Dismiss) {
-                if (agrees(dialogText(61, "Do you really want to dismiss this perfect Commander?")))
+                if (agrees(dialogText(ConfirmDismissal, "Do you really want to dismiss this perfect Commander?")))
                     return leave(msg, CommanderDismissed, -1);
             } else if (msg.codeY == Back || msg.codeY == Forward) {
                 scroll(m_first + (msg.codeY == Back ? -1 : 1));
@@ -585,12 +723,9 @@ std::string commanderExtras(const army* actor, hero* owner, std::vector<RankAbil
     skillPictures(enhancedCommanders());
     for (int i = 0; i < CommanderExtras; ++i)
         if (abilities & 1 << i) {
-            int a, b;
-            parents(i, a, b);
             RankAbility one;
             one.picture = 2 * i + 1;
-            one.hint = colorTags(texts.raw(28 + a * CommanderSkills + b));
-            one.text = colorTags(texts.raw(64 + a * CommanderSkills + b));
+            texts.extra(i, CommanderTexts::Standard, one.hint, one.text);
             skills.push_back(one);
         }
     return texts.abbreviations(abilities);

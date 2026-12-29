@@ -81,7 +81,8 @@
   "opening_artillery": {
     "description": "After deployment, the hero's Ballista fires once at the most valuable projected casualties. Artillery rank multiplies this shot's damage.",
     "messages": {
-      "hint": "{{Ballista}}\n\nA hero with Artillery can fire one opening shot. It targets the most valuable projected casualties and deals damage multiplied by Artillery rank."
+      "hint": "{{Ballista}}\n\nA hero with Artillery can fire one opening shot. It targets the most valuable projected casualties and deals damage multiplied by Artillery rank.",
+      "skillHint": "The ballista can fire before the first turn."
     },
     "builtin": true,
     "bindings": [{"rule": "field.ballista", "at": [{"on": "deploy", "creature": "ballista", "skill": "artillery", "worn": "ballista", "allow": {"act": ["shot"]}}]}]

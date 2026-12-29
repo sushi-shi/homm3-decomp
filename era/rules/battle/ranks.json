@@ -51,6 +51,9 @@
   },
   "lucky_troops": {
     "description": "Each Luck rank selects one different troop at battle start. Each has a 10% chance per rank to gain +2 Attack, +2 Defense and Fortune for the battle.",
+    "messages": {
+      "skillHint": "Up to {stacks:int} allied stacks each have a {chance} chance of +2 Attack, +2 Defense and Fortune in the first round."
+    },
     "builtin": true,
     "bindings": [
       {"rule": "ranks_rates.stacks", "at": [{"on": "attribute", "stat": "limit", "allow": {"cap": true}}]},

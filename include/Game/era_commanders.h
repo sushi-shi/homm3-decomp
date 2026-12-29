@@ -35,8 +35,6 @@ int commanderLevels(hero* who);
 bool commandersEnabled();
 bool enhancedCommanders();
 bool isPowerStone(const NewmapCell* cell);
-std::string commanderText(int row);
-std::string commanderName(int heroId);
 void foundCommanders(bool loading=false);
 void grantCommanderSpecialties();
 void welcomeBack(int winner);

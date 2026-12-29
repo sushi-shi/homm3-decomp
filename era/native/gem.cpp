@@ -530,13 +530,13 @@ void preferences(const Book&, const EnhancementStore& e, EnhancementStoreResult&
         r.options=(r.defaults&~Research) | (e.research ? Research : 0);
 }
 
-void optionsButton(const Book&, const ScreenControls& e, ScreenControlsResult& r)
+void optionsButton(const Book& b, const ScreenControls& e, ScreenControlsResult& r)
 {
     if (e.screen!=OptionsView || !e.room) return;
     auto& button=r.items[r.count++];
     label(button.name,"preferences");
-    label(button.caption,"Game enhancements");
-    label(button.help,"Change shortcuts and hints. Guild research choices take effect on the next map.");
+    label(button.caption,b.text.gem_settings.title());
+    label(button.help,b.text.gem_settings.openHint());
 }
 
 void optionsCommand(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
@@ -550,32 +550,34 @@ void optionsCommand(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
 void optionsWindow(const Book& b, const Window& e, WindowResult& r)
 {
     if (e.window!=WindowKindEnhancements) return;
-    static constexpr struct { const char* feature; const char* name; const char* help; } options[]={
-        {"town_training","Town upgrades","Hold A to check prices and train a stack or an entire army. The town button trains both armies."},
-        {"spell_research","Spell research (next map)","Set up research decks when a map starts. Changing this preference leaves the current map unchanged."},
-        {"group_orders","Confirm group orders","Ask before issuing a group order. Battles between two human players always ask."},
-        {"group_orders","Skip siege weapons","Skip war machines during group orders."},
-        {"quick_commands","Inspect friendly hero","Right-click your general in combat to inspect the hero."},
-        {"quick_commands","Inspect opposing hero","Right-click the opposing general in combat to inspect the hero."},
-        {"known_sites","Artifact bonuses","Include primary skill bonuses in artifact descriptions."},
-        {"known_sites","Combination recipes","List the parts of a combination artifact and show which ones the hero owns."},
-        {nullptr,"Map labels","Hold Alt on the adventure map to see names of explored objects."}
+    // The settings panel also explains options whose feature is unavailable.
+    const auto& text=b.text.gem_settings;
+    const struct { const char* feature; const Message<>& name; const Message<>& help; } options[]={
+        {"town_training",text.upgrades,text.upgradesHint},
+        {"spell_research",text.research,text.researchHint},
+        {"group_orders",text.confirmOrders,text.confirmOrdersHint},
+        {"group_orders",text.skipSiege,text.skipSiegeHint},
+        {"quick_commands",text.inspectAlly,text.inspectAllyHint},
+        {"quick_commands",text.inspectEnemy,text.inspectEnemyHint},
+        {"known_sites",text.bonuses,text.bonusesHint},
+        {"known_sites",text.recipes,text.recipesHint},
+        {nullptr,text.mapLabels,text.mapLabelsHint}
     };
     const auto active=[&](int i) { return !options[i].feature || b.has(options[i].feature); };
     const auto help=[&](int i) {
-        string line=options[i].help;
-        if (!active(i)) line+=" This feature is not installed for this map.";
-        else if (i==1) line+=e.values[9] ? " Research is active here." : " Research is off here.";
+        string line=options[i].help();
+        if (!active(i)) line+=" "+text.unavailable();
+        else if (i==1) line+=" "+(e.values[9] ? text.researchOn() : text.researchOff());
         return line;
     };
     if (e.action==WindowActionOpen) {
         change(r,WindowChangePlayer,30000,e.player);
         change(r,WindowChangeHotkey,30722,1);
-        change(r,WindowChangeText,0,0,"Game enhancements");
+        change(r,WindowChangeText,0,0,text.title());
         for (int i=0;i<9;++i) {
             change(r,WindowChangeFrame,i+1,active(i) && e.values[i]);
             change(r,WindowChangeHint,i+1,0,help(i));
-            change(r,WindowChangeText,i+11,0,options[i].name);
+            change(r,WindowChangeText,i+11,0,options[i].name());
             change(r,WindowChangeHint,i+11,0,help(i));
             if (!active(i)) change(r,WindowChangeEnable,i+1,0);
         }

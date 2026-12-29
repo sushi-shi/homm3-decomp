@@ -7,6 +7,7 @@
     "description": "Bank each primary skill increase. Scholar grants 25%, 50% or 100% more. Shift-click a primary skill to spend whole points. Three-choice levels take precedence.",
     "messages": {
       "spendHint": "{points} primary points available\nShift-click a primary skill to spend points.",
+      "scholarHint": "Earn {points} primary points per level.",
       "limitReached": "This skill has reached its limit.",
       "insufficient": "{points} primary points available.",
       "improve": "Improve this primary skill?\n{points} primary points available.",
@@ -20,6 +21,7 @@
     "description": "Ctrl-click the Necromancy icon on a hero or meeting screen to suspend or resume raising the dead for that hero.",
     "messages": {
       "resume": "Resume raising the dead after battle?",
+      "skillHint": "Ctrl-click the skill icon to suspend or resume raising.",
       "stop": "Stop raising the dead after battle for this hero?"
     },
     "builtin": true

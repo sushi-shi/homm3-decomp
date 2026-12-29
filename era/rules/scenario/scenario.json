@@ -35,6 +35,9 @@
   },
   "terrain_costs": {
     "description": "Pathfinding reduces terrain penalties by one third per rank. Roads keep their fixed speeds.",
+    "messages": {
+      "skillHint": "Reduce terrain penalties by {rank:int}/3."
+    },
     "builtin": true,
     "bindings": [
       {
@@ -45,6 +48,9 @@
   },
   "marching": {
     "description": "On land, treat a slow army as having at least speed 6, 7 or 8 at each Pathfinding rank. Faster troops keep their speed.",
+    "messages": {
+      "skillHint": "Minimum army speed for land travel: {speed:int}."
+    },
     "builtin": true,
     "bindings": [
       {
@@ -55,17 +61,27 @@
   },
   "seamanship": {
     "description": "When fighting at sea, add one Attack and Defense per rank of Navigation, including reinforcements.",
+    "messages": {
+      "skillHint": "At sea, Attack and Defense +{bonus:int}."
+    },
     "builtin": true,
     "bindings": [{"rule": "training_rates.rank", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
   },
   "resistance_set": {
     "description": "Resistance uses 10%, 20% and 30%. The Garniture, Surcoat and Boots together grant another 20% unless either hero has the Orb of Vulnerability.",
+    "messages": {
+      "skillHint": "The Garniture, Surcoat and Boots together add {bonus:int}% without the Orb of Vulnerability.",
+      "artifactHint": "Wear the Garniture, Surcoat and Boots together for +{bonus:int}% resistance unless either hero has the Orb of Vulnerability."
+    },
     "builtin": true,
     "definitions": {"skillRates": {"resistance": [1000, 2000, 3000]}},
     "bindings": [{"name": "set", "term": {"op": "add", "n": 2000}, "at": [{"on": "attribute", "stat": "chance"}]}]
   },
   "forced_march": {
     "description": "Tactics gives a speed bonus equal to its rank in place of deployment before combat.",
+    "messages": {
+      "skillHint": "Army speed +{speed:int} instead of deployment."
+    },
     "builtin": true,
     "bindings": [{"rule": "training_rates.rank", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
   },
@@ -83,6 +99,9 @@
   },
   "siege_mastery": {
     "description": "Defending Ballistics adds 10% per rank to the damage of fortifications.",
+    "messages": {
+      "skillHint": "Defending fortifications deal {rate} of normal damage."
+    },
     "builtin": true,
     "bindings": [
       {
@@ -93,6 +112,10 @@
   },
   "life_relics": {
     "description": "The Rings of Vitality and Life each add 5% health to living troops. The Vial of Lifeblood adds 10%. The assembled Elixir grants 25% instead.",
+    "messages": {
+      "componentHint": "Add {gain:int}% health to living troops.",
+      "elixirHint": "Add {gain:int}% health to living troops in place of its components."
+    },
     "builtin": true,
     "bindings": [
       {
@@ -103,6 +126,9 @@
   },
   "medicine": {
     "description": "First Aid raises health for living troops. A trained specialist counts one extra rank. Each tent heals up to 25 more points per effective rank.",
+    "messages": {
+      "skillHint": "Living troops gain {health:int} HP. Specialists count one extra rank."
+    },
     "builtin": true,
     "bindings": [
       {"rule": "training_rates.rank", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
@@ -114,6 +140,9 @@
   },
   "field_hospital": {
     "description": "Skilled healers deploy additional tents and give them Cure. Specialists also receive healing spells according to rank.",
+    "messages": {
+      "skillHint": "Deploy additional tents and cast Cure when healing."
+    },
     "builtin": true,
     "bindings": [
       {
@@ -126,6 +155,7 @@
     "description": "Use a tent after victory to save whole soldiers from one uniformly chosen, affordable group of actual casualties.",
     "messages": {
       "rescueOne": "{hero} saves 1 soldier.",
+      "skillHint": "A tent can rescue casualties after victory.",
       "rescueMany": "{hero} saves {count:int} soldiers."
     },
     "builtin": true,
@@ -133,6 +163,9 @@
   },
   "fallen_allies": {
     "description": "Necromancy raises skeletons from your own casualties at 15%, 30% or 50%, before hero and equipment bonuses.",
+    "messages": {
+      "skillHint": "Raise {rate:int}% of your own casualties."
+    },
     "builtin": true,
     "bindings": [
       {

@@ -1,5 +1,5 @@
 #include "era.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_repairs.h"
 #include "era_commanders.h"
 #include "era_career.h"
@@ -1375,7 +1375,7 @@ std::string armyGroup::get_luck_description(
     }
 
     if (creature == eCreatureHalfling && currentLuck < 1) {
-        result += format_string(Era::plugins() ? Era::wogText(37) : "%s are always lucky",
+        result += format_string(Era::plugins() ? Era::wogText(Era::Wog::HalflingLuck) : "%s are always lucky",
                                 GetArmyName(creature));
         currentLuck = 1;
     }

@@ -1,6 +1,6 @@
 #include "era.h"
 #include "era_rule_battle.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_career.h"
 #include "era_attack_choice.h"
 #include "era_henchmen.h"
@@ -4224,7 +4224,7 @@ void army::set_dragon_spell()
         && gpCombatManager->IsHuman[get_controlling_side()]) {
         const char* fmt;
         if (Era::plugins())
-            fmt = Era::wogText(numTroops == 1 ? 35 : 34);
+            fmt = Era::wogText(numTroops == 1 ? Era::Wog::SpellReadyOne : Era::Wog::SpellReadyMany);
         else if (numTroops == 1)
             fmt = "The %s readies %s (press F to cast)";
         else

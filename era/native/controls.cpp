@@ -321,18 +321,24 @@ void skillInfo(const Book& b, const Description& e, DescriptionResult& r)
     switch (e.id) {
     case skill::pathfinding:
         replace|=b.has("terrain_costs");
-        brief=b.has("terrain_costs") ? "Reduce terrain penalties by "+rank+"/3." :
+        brief=b.has("terrain_costs") ? b.text.terrain_costs.skillHint(n) :
               "Reduce the terrain movement penalty by "+rate(n*25)+".";
-        extra("marching","Minimum army speed for land travel: "+std::to_string(b.measure("marching",Metric::Limit,0,n,0,0,20))+".");
+        if (b.has("marching"))
+            additions+="\n"+b.text.marching.skillHint(b.measure("marching",Metric::Limit,0,n,0,0,20));
         break;
     case skill::archery: brief="Ranged damage +"+rate(n==1 ? 10 : n==2 ? 25 : 50)+"."; break;
     case skill::logistics: brief="Land movement +"+rate(10*n)+"."; break;
     case skill::scouting:
         brief="Sight radius +"+rank+".";
         extra("scouts","Recruit "+std::to_string(2*n-1)+" Rogues daily after day one, plus one per Speculum or Spyglass. Ctrl-click Scouting to toggle recruitment.");
-        extra("espionage","Gain a spy on leveling. Click Scouting to deploy spies to visible rival towns for reports and theft."
-            +std::string(n>=2 ? " Sabotage buildings." : "")+(n>=3 ? " Raid garrisons and dwellings or defend a town." : ""));
-        extra("night_patrols","Night patrols search "+std::to_string(4*n)+" more sectors.");
+        if (b.has("espionage")) {
+            const auto& text=b.text.espionage;
+            additions+="\n"+text.scoutingHint();
+            if (n>=2) additions+=" "+text.sabotageHint();
+            if (n>=3) additions+=" "+text.raidHint();
+        }
+        if (b.has("night_patrols"))
+            additions+="\n"+b.text.night_patrols.scoutingHint(4*n);
         break;
     case skill::diplomacy:
         brief="Negotiate with weaker armies. Surrender cost -"+rate(20*n)+".";
@@ -340,7 +346,8 @@ void skillInfo(const Book& b, const Description& e, DescriptionResult& r)
         break;
     case skill::navigation:
         brief="Sea movement +"+rate(50*n)+".";
-        extra("seamanship","At sea, Attack and Defense +"+std::to_string(b.measure("seamanship",Metric::Power,0,n,0,0,3))+".");
+        if (b.has("seamanship"))
+            additions+="\n"+b.text.seamanship.skillHint(b.measure("seamanship",Metric::Power,0,n,0,0,3));
         break;
     case skill::leadership:
         brief="Morale +"+rank+".";
@@ -352,17 +359,17 @@ void skillInfo(const Book& b, const Description& e, DescriptionResult& r)
         if (b.selected("meditation") || b.has("mysticism"))
             additions+="\nRecover at least "+rate(5*n)+" of maximum mana daily.";
         if (b.has("mysticism")) {
-            std::string insight="Forecast the coming week.";
-            if (n>=2) insight+=" Spend all mana and movement to preview guild spells.";
+            const auto& text=b.text.mysticism;
+            additions+="\n"+text.forecastHint();
+            if (n>=2) additions+=" "+text.guildHint();
             if (n==3) {
                 const int cost=b.measure("mysticism",Metric::Cost,0,0,0,0,SHRT_MAX);
-                insight+=" Inspect nearby enemy heroes for "+std::to_string(cost)+" mana.";
+                additions+=" "+text.inspectHint(cost);
             }
-            extra("mysticism",insight);
         }
         if (b.has("mana_seal")) {
             const int available=b.measure("mana_seal",Metric::Power,10000,n,0,0,10000);
-            extra("mana_seal","Seal "+percentage(10000-available)+" of the enemy hero's mana for battle.");
+            additions+="\n"+b.text.mana_seal.skillHint(percentage(10000-available));
         }
         break;
     case skill::luck:
@@ -370,28 +377,26 @@ void skillInfo(const Book& b, const Description& e, DescriptionResult& r)
         if (b.has("lucky_troops")) {
             const int count=b.measure("lucky_troops",Metric::Limit,7,n,0,0,7);
             const int chance=b.measure("lucky_troops",Metric::Chance,0,n);
-            extra("lucky_troops","Up to "+std::to_string(count)+" allied stacks each have a "+percentage(chance)+
-                  " chance of +2 Attack, +2 Defense and Fortune in the first round.");
+            additions+="\n"+b.text.lucky_troops.skillHint(num::stacks{count},str::chance{percentage(chance)});
         }
         break;
     case skill::ballistics:
         brief=n==1 ? "Aim one catapult shot." : "Aim two catapult shots.";
         if (b.has("siege_mastery"))
-            extra("siege_mastery","Defending fortifications deal "+
-                  percentage(b.measure("siege_mastery",Metric::Power,10000,n))+" of normal damage.");
+            additions+="\n"+b.text.siege_mastery.skillHint(percentage(b.measure("siege_mastery",Metric::Power,10000,n)));
         break;
     case skill::eagleEye:
         brief=rate(30+10*n)+" chance to learn enemy spells through level "+std::to_string(n+1)+".";
         if (b.has("counterspell"))
-            extra("counterspell",percentage(b.measure("counterspell",Metric::Chance,0,n))+
-                " chance to counter helpful enemy magic, before artifact bonuses.");
+            additions+="\n"+b.text.counterspell.skillHint(percentage(b.measure("counterspell",Metric::Chance,0,n)));
         break;
     case skill::necromancy:
         replace|=b.has("fallen_allies");
         if (b.has("fallen_allies"))
-            brief="Raise "+std::to_string(b.measure("fallen_allies",Metric::Power,0,n,0,0,100))+"% of your own casualties.";
+            brief=b.text.fallen_allies.skillHint(b.measure("fallen_allies",Metric::Power,0,n,0,0,100));
         else brief="Raise "+rate(10*n)+" of enemy casualties.";
-        extra("disable_necromancy","Ctrl-click the skill icon to suspend or resume raising.");
+        if (b.has("disable_necromancy"))
+            additions+="\n"+b.text.disable_necromancy.skillHint();
         break;
     case skill::estates:
         brief="Receive "+std::to_string(125<<(n-1))+" gold daily.";
@@ -403,17 +408,19 @@ void skillInfo(const Book& b, const Description& e, DescriptionResult& r)
         break;
     case skill::scholar:
         brief="Exchange spells through level "+std::to_string(n+1)+".";
-        if (!b.has("third_class")) extra("custom_primary","Earn "+points(credits(b,n))+" primary points per level.");
+        if (!b.has("third_class") && b.has("custom_primary"))
+            additions+="\n"+b.text.custom_primary.scholarHint(points(credits(b,n)));
         break;
     case skill::tactics:
         replace|=b.has("forced_march");
-        brief=b.has("forced_march") ? "Army speed +"+std::to_string(b.measure("forced_march",Metric::Power,0,n,0,0,3))+" instead of deployment." :
+        brief=b.has("forced_march") ? b.text.forced_march.skillHint(b.measure("forced_march",Metric::Power,0,n,0,0,3)) :
               "Rearrange troops within "+std::to_string(2*n+1)+" hexes of the edge.";
         break;
     case skill::artillery:
         brief=std::string(n==1 ? "Aim one" : "Aim two")+" ballista shots. "+rate(25+25*n)+
               " chance to double damage. Aim arrow towers.";
-        extra("opening_artillery","The ballista can fire before the first turn.");
+        if (b.has("opening_artillery"))
+            additions+="\n"+b.text.opening_artillery.skillHint();
         break;
     case skill::learning:
         brief="Experience +"+rate(5*n)+".";
@@ -425,16 +432,19 @@ void skillInfo(const Book& b, const Description& e, DescriptionResult& r)
     case skill::sorcery:
         brief="Spell damage +"+rate(5*n)+".";
         extra("critical_sorcery",std::to_string(10*n)+"% chance to add half the spell's base damage.");
-        extra("treasure_sense",std::string("Inspect nearby treasure.")+(n>=2 ? " Increase resource rewards." : ""));
+        if (b.has("treasure_sense")) {
+            additions+="\n"+b.text.treasure_sense.inspectHint();
+            if (n>=2) additions+=" "+b.text.treasure_sense.rewardHint();
+        }
         break;
     case skill::resistance:
         brief="Magic resistance "+rate(5<<(n-1))+".";
         extra("magic_resistance","Prevent "+std::to_string(5*n)+"% of base spell damage.");
-        extra("resistance_set","The Garniture, Surcoat and Boots together add "+
-              std::to_string(b.measure("resistance_set",Metric::Chance,0)/100)+"% without the Orb of Vulnerability.");
+        if (b.has("resistance_set"))
+            additions+="\n"+b.text.resistance_set.skillHint(b.measure("resistance_set",Metric::Chance,0)/100);
         if (b.has("disarm")) {
             const int stacks=b.measure("disarm",Metric::Limit,0,n,0,0,7);
-            extra("disarm","Downgrade up to "+std::to_string(stacks)+" wandering monster stacks.");
+            additions+="\n"+b.text.disarm.skillHint(stacks);
         }
         break;
     case skill::firstAid:
@@ -444,10 +454,10 @@ void skillInfo(const Book& b, const Description& e, DescriptionResult& r)
             const int hp=b.measure("medicine",Metric::Health,0,n,0,0,100);
             brief="Control the tent. Heal up to "+std::to_string(25+heal)+" HP.";
             replace=true;
-            extra("medicine","Living troops gain "+std::to_string(hp)+" HP. Specialists count one extra rank.");
+            additions+="\n"+b.text.medicine.skillHint(hp);
         }
-        extra("first_aid","A tent can rescue casualties after victory.");
-        extra("field_hospital","Deploy additional tents and cast Cure when healing.");
+        if (b.has("first_aid")) additions+="\n"+b.text.first_aid.skillHint();
+        if (b.has("field_hospital")) additions+="\n"+b.text.field_hospital.skillHint();
         break;
     default: return;
     }
@@ -467,9 +477,12 @@ void descriptions(const Book& b, const Description& e, DescriptionResult& r)
     // Keep artifact names stable for quest setup. Item systems supply
     // their own changes. Include effects attached by the ordinary rules.
     std::string text=r.text;
-    const auto extra=[&](const char* key,const std::string& note) {
-        if (b.selected(key) && text.find(note)==std::string::npos && text.size()+1+note.size()<=639)
+    const auto append=[&](const std::string& note) {
+        if (text.find(note)==std::string::npos && text.size()+1+note.size()<=639)
             text+="\n"+note;
+    };
+    const auto extra=[&](const char* key,const std::string& note) {
+        if (b.selected(key)) append(note);
     };
     switch (e.id) {
     case item::emblemOfCognizance: extra("weekly_dividend","Weekly income of 15 gold per permanent soldier, up to 10,000."); break;
@@ -477,15 +490,16 @@ void descriptions(const Book& b, const Description& e, DescriptionResult& r)
         extra("mana_artifacts","Daily restoration of at least "+std::to_string(3*(e.id-item::charmOfMana+1))+"% of maximum mana."); break;
     case item::statesmansMedal: extra("diplomatic_prices","Adventure prices -10%."); break;
     case item::garnitureOfInterference: case item::surcoatOfCounterpoise: case item::bootsOfPolarity:
-        extra("resistance_set","Wear the Garniture, Surcoat and Boots together for +"+
-              std::to_string(b.measure("resistance_set",Metric::Chance,0)/100)+"% resistance unless either hero has the Orb of Vulnerability.");
+        if (b.has("resistance_set"))
+            append(b.text.resistance_set.artifactHint(b.measure("resistance_set",Metric::Chance,0)/100));
         if (e.id==item::surcoatOfCounterpoise) extra("elemental_ward","Halve incoming spell damage.");
         break;
     case item::ringOfVitality: case item::ringOfLife: case item::vialOfLifeblood: case item::elixirOfLife: {
+        if (!b.has("life_relics")) break;
         const int weight=e.id==item::elixirOfLife?5:e.id==item::vialOfLifeblood?2:1;
         const int gain=b.measure("life_relics",Metric::Health,0,weight,0,0,100);
-        extra("life_relics","Add "+std::to_string(gain)+"% health to living troops"+
-              (weight==5?" in place of its components.":"."));
+        const auto& relics=b.text.life_relics;
+        append(weight==5 ? relics.elixirHint(gain) : relics.componentHint(gain));
         break;
     }
     case item::badgeOfCourage: extra("careers","Can supply a missing point for a career while equipped."); break;

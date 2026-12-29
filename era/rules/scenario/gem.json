@@ -125,6 +125,31 @@
   },
   "gem_settings": {
     "description": "Open Game enhancements in System Options to change hints, group orders and shortcuts for this profile. A research change starts with your next map.",
+    "messages": {
+      "title": "Game enhancements",
+      "openHint": "Change shortcuts and hints. Guild research choices take effect on the next map.",
+      "upgrades": "Town upgrades",
+      "upgradesHint": "Hold A to check prices and train a stack or an entire army. The town button trains both armies.",
+      "research": "Spell research (next map)",
+      "researchHint": "Set up research decks when a map starts. Changing this preference leaves the current map unchanged.",
+      "researchOn": "Research is active here.",
+      "researchOff": "Research is off here.",
+      "confirmOrders": "Confirm group orders",
+      "confirmOrdersHint": "Ask before issuing a group order. Battles between two human players always ask.",
+      "skipSiege": "Skip siege weapons",
+      "skipSiegeHint": "Skip war machines during group orders.",
+      "inspectAlly": "Inspect friendly hero",
+      "inspectAllyHint": "Right-click your general in combat to inspect the hero.",
+      "inspectEnemy": "Inspect opposing hero",
+      "inspectEnemyHint": "Right-click the opposing general in combat to inspect the hero.",
+      "bonuses": "Artifact bonuses",
+      "bonusesHint": "Include primary skill bonuses in artifact descriptions.",
+      "recipes": "Combination recipes",
+      "recipesHint": "List the parts of a combination artifact and show which ones the hero owns.",
+      "mapLabels": "Map labels",
+      "mapLabelsHint": "Hold Alt on the adventure map to see names of explored objects.",
+      "unavailable": "This feature is not installed for this map."
+    },
     "builtin": true, "media": "wog"
   },
   "spell_research": {

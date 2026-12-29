@@ -13,8 +13,6 @@
 #include "text.h"
 #include "kb.h"
 #include "winmgr.h"
-#include "ResourceManager/expansion.h"
-#include "ResourceManager/textresource.h"
 #include "misc.h"
 #include "era.h"
 #include "era_actions.h"
@@ -53,33 +51,6 @@
 #include <string>
 
 namespace Era {
-
-// Read a message from one of WoG's tables. The first row has number zero.
-static std::string wogText(const char* file, int row, int column)
-{
-    std::string text;
-    TSpreadsheetResource* sheet = ResourceManager::ExpansionSheet(file);
-    if (sheet && row < sheet->GetNumberOfRows() && column < sheet->GetNumberOfColumns(row))
-        text = sheet->GetRow(row)[column];
-    delete sheet;
-    if (text.empty()) {
-        char message[80];
-        sprintf(message,"%s has no text in row %d",file,row);
-        report(message);
-    }
-    return text;
-}
-
-std::string commanderText(int row)
-{
-    return wogText("znpc00.txt",row,1);
-}
-
-// Every Commander has a name of its own, which goes with the hero.
-std::string commanderName(int heroId)
-{
-    return wogText("znpc01.txt",heroId,0);
-}
 
 static int faction(const hero* who)
 {
@@ -264,7 +235,7 @@ bool describeCompanion(CompanionLesson& pupil, const hero* h, Commander& c)
         pupil.stones[j] = c.stones[j];
     pupil.faction = c.faction;
     if (pupil.enhanced && c.status == 1)
-        strncpy(pupil.name,commanderName(h->id).c_str(),sizeof(pupil.name)-1);
+        strncpy(pupil.name,CommanderTexts::personalName(h->id).c_str(),sizeof(pupil.name)-1);
     pupil.limit = config.limit;
     pupil.abilities = c.abilities;
     pupil.lessons = c.lessons;
@@ -364,9 +335,11 @@ bool commanderTown(hero* who, town* city, bool human)
     e.npc.select = config.choose;
     e.npc.choice = -1;
     e.npc.mapRules = activeMapRules();
-    if (prior.status == 2)
+    if (prior.status == 2) {
+        const CommanderTexts texts(CommanderTexts::Expansion);
         for (int i = 0; i < 3; ++i)
-            strncpy(e.npc.guild[i],commanderText(183+i).c_str(),sizeof(e.npc.guild[i])-1);
+            strncpy(e.npc.guild[i],texts.guildRequirement(i + 1).c_str(),sizeof(e.npc.guild[i])-1);
+    }
 
     // TownCommand can describe an entire screen. Keep that result off the game's stack.
     std::auto_ptr<TownCommandResult> storage(new TownCommandResult);
@@ -817,13 +790,15 @@ bool giveCommander(hero* who, int item)
     // RealClickNPC (0x76E8BB) checks availability before the held item.
     const bool allowed = commanderState(who,c);
     if (!allowed || !c.status) {
-        say(commanderText(allowed ? 181 : 182));
+        say(CommanderTexts::notice(allowed ? CommanderTexts::NotHired : CommanderTexts::Disabled));
         return false;
     }
     const int slot = freeSlot(c);
-    const int refusal = item < 146 || item > 155 ? 210 : carries(c,item) ? 243 : slot < 0 ? 212 : 0;
-    if (refusal) {
-        say(commanderText(refusal));
+    const bool wearable = item >= eArtifactAxeOfSmashing && item < eArtifactWarlordsBanner;
+    const bool duplicate = wearable && carries(c,item);
+    if (!wearable || duplicate || slot < 0) {
+        say(CommanderTexts::notice(!wearable ? CommanderTexts::WrongArtifact :
+                                   duplicate ? CommanderTexts::AlreadyEquipped : CommanderTexts::SlotsFull));
         return false;
     }
     c.equipment[slot] = item;
@@ -839,7 +814,8 @@ bool commanderPanel(hero* who, bool popup)
     Commander c;
     const bool allowed = rules(who,config) && readCommander(who,config,c);
     if (!allowed || !c.status || popup) {
-        const std::string text = commanderText(!allowed ? 182 : !c.status ? 181 : 180);
+        const std::string text = CommanderTexts::notice(!allowed ? CommanderTexts::Disabled :
+                                                        !c.status ? CommanderTexts::NotHired : CommanderTexts::PanelHelp);
         if (popup)
             showPopup(text.c_str());
         else
@@ -863,7 +839,7 @@ bool commanderPanel(hero* who, bool popup)
             c.battles[slot] = 0;
             saveCommander(who->id,c);
         } else
-            say(commanderText(214));
+            say(CommanderTexts::notice(CommanderTexts::BackpackFull));
     }
 }
 }
@@ -945,12 +921,9 @@ enum { SpecialPowers = creatureShootingArmy | creatureNoMeleePenalty | creatureF
 static void battleHint(BattleCommander& o)
 {
     const CommanderTexts texts(o.enhanced);
-    const std::string learned = texts.abbreviations(o.abilities);
     const int faction = (o.type-eCreatureCommanderAttacker)%kNumTownTypes;
-    const std::string level = format_string(texts.raw(196),o.level+1,o.stats.displayPower);
-    const std::string stats = format_string(texts.raw(197),level.c_str(),o.stats.resistance,learned.c_str());
     TCreatureTypeTraits& t = o.unit->sMonInfo;
-    const std::string hint = format_string(texts.raw(198),stats.c_str(),texts.raw(1+faction),int(t.m_numSpells));
+    const std::string hint = texts.battleHint(faction,o.level+1,o.abilities,int(t.m_numSpells),o.stats);
     strncpy(o.hint,hint.c_str(),sizeof(o.hint)-1);
     o.hint[sizeof(o.hint)-1] = 0;
     t.special_ability = o.hint;
@@ -1273,7 +1246,7 @@ bool commanderBlock(army* recipient)
     if (gpCombatManager && !gpCombatManager->IsQuickCombat()) {
         gpCombatManager->SpellEffect(eSpellEffectOfficerBlock,recipient,combatManager::DEFAULT_FRAME_DELAY,false);
         if (gpCombatManager->mainWindow)
-            gpCombatManager->mainWindow->combat_message(commanderText(250).c_str(),true,false);
+            gpCombatManager->mainWindow->combat_message(CommanderTexts::notice(CommanderTexts::Blocked).c_str(),true,false);
     }
     return true;
 }

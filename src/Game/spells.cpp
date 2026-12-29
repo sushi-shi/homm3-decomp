@@ -1,6 +1,6 @@
 #include "era.h"
 #include "era_rule_battle.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_festival.h"
 #include "era_mastery.h"
 #include "era_arcana.h"
@@ -1552,7 +1552,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT],
                     previous_skill - target->sMonInfo.defenseSkill);
             mainWindow->combat_message(
-                format_string(Era::plugins() ? Era::wogText(36)
+                format_string(Era::plugins() ? Era::wogText(Era::Wog::AcidBreath)
                                              : "Acid breath reduces the defense of the %s by %i",
                               target->GetName(),
                               previous_skill - target->sMonInfo.defenseSkill)

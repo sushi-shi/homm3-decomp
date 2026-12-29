@@ -44,7 +44,8 @@
   "counterspell": {
     "description": "Each rank of Eagle Eye grants a 10% chance to counter an opponent's helpful spell. Its three relics add 5%, 10% and 15%, plus 20% for the set. The caster still pays.",
     "messages": {
-      "countered": "{hero} counters {victim}'s spell with Eagle Eye."
+      "countered": "{hero} counters {victim}'s spell with Eagle Eye.",
+      "skillHint": "{chance} chance to counter helpful enemy magic, before artifact bonuses."
     },
     "builtin": true,
     "bindings": [
@@ -67,8 +68,12 @@
     "description": "Mysticism restores at least 5% mana per rank each morning. Mystics predict special weeks. With Advanced, right-click your Mage Guild to see future spells. With Expert, inspect nearby enemies for 5 mana.",
     "messages": {
       "inspectHero": "Spend {cost:int} spell points to let {hero} inspect {subject}?",
+      "forecastHint": "Forecast the coming week.",
+      "guildHint": "Spend all mana and movement to preview guild spells.",
+      "inspectHint": "Inspect nearby enemy heroes for {cost:int} mana.",
       "inspectGuild": "Spend all of {hero}'s remaining spell points and movement to see the spells of {town}'s completed Mage Guild?",
       "predictWeek": "{hero} foresees the coming week.\n\n{forecast}",
+      "weekReminder": "{hero} predicts {forecast}.",
       "revealGuild": "{hero} sees the spells of the completed Mage Guild."
     },
     "builtin": true,
@@ -81,7 +86,8 @@
   "mana_seal": {
     "description": "Mysticism seals 20%, 30% or 40% of the opposing hero's spell points until combat ends. Spell points actually spent remain spent.",
     "messages": {
-      "sealed": "{hero} seals {mana:int} of {rival}'s spell points until the battle ends."
+      "sealed": "{hero} seals {mana:int} of {rival}'s spell points until the battle ends.",
+      "skillHint": "Seal {rate} of the enemy hero's mana for battle."
     },
     "builtin": true,
     "bindings": [
@@ -92,6 +98,7 @@
     "description": "Each rank of Resistance strips one upgrade from wandering monsters for the battle. Stacks with the lowest total upgrade cost lose theirs first.",
     "messages": {
       "enemyArmy": "{hero} temporarily strips upgrades from {defender}'s army with Resistance.",
+      "skillHint": "Downgrade up to {stacks:int} wandering monster stacks.",
       "wanderingMonsters": "{hero} temporarily strips upgrades from the wandering monsters with Resistance."
     },
     "builtin": true,

@@ -41,7 +41,7 @@
 #include "era_talents.h"
 #include "era_sites.h"
 #include "era_creature_bank.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "DC_precompiledheaders.h"
 
 #include <limits.h>
@@ -1706,7 +1706,7 @@ bool combatManager::check_fear(army* selected)
                 (*GameText)[GENERAL_TEXT_COMBAT_FEAR_FORMAT],
                 // "Fear causes the ... to freeze in panic", as others than Azure
                 // Dragons can cause it.
-                Era::plugins() ? Era::wogText(121) : GetArmyName(eCreatureAzureDragon, azureDragons),
+                Era::plugins() ? Era::wogText(Era::Wog::Fear) : GetArmyName(eCreatureAzureDragon, azureDragons),
                 selected->GetName());
         mainWindow->combat_message(gText, true, false);
         SpellEffect(eSpellEffectFear, selected, DEFAULT_FRAME_DELAY, true);

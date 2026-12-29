@@ -120,6 +120,7 @@
     "description": "Discover hidden bargains and rescue missions overnight. Scouting and looking glasses extend patrols. Hire Assassins for ambushes, or take an enemy company's ransom after victory.",
     "messages": {
       "searchRange": "{description} Night patrols search {squares:int} extra squares.",
+      "scoutingHint": "Night patrols search {sectors:int} more sectors.",
       "accept": "Accept",
       "decline": "Decline",
       "inspect": "Inspect hero",
@@ -171,6 +172,9 @@
     "description": "Scouts recruit a spy on leveling. Click Scouting to infiltrate a known town, gather reports or steal. Advanced spies sabotage buildings. Experts raid troops and defend their own towns.",
     "messages": {
       "recruit": "Gain a level with Scouting to train a new spy.",
+      "scoutingHint": "Gain a spy on leveling. Click Scouting to deploy spies to visible rival towns for reports and theft.",
+      "sabotageHint": "Sabotage buildings.",
+      "raidHint": "Raid garrisons and dwellings or defend a town.",
       "post": "Where should your spy serve?",
       "infiltrate": "Infiltrate a discovered town",
       "protect": "Protect one of your towns",

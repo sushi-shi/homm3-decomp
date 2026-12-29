@@ -2182,7 +2182,8 @@ event("OfficerSecret",dict(kind=Choice("kills click clue"), unlock=Range(0,3), n
 # Training and bonuses are gameplay facts. The installed Commander sheet
 # chooses their wording for the artifact already present in the slot.
 bowStage = Choice("ordinary archer archerTrained trainee ranged walls trained")
-commanderGearText = record("CommanderGearText", bow=bowStage, first=stock, second=stock, third=stock)
+gearProgress = record("GearProgress", bonus=stock, nextBonus=stock, winsToNext=stock,
+                      bow=bowStage, winsToShoot=stock, winsOverWalls=stock, winsToLongShot=stock)
 # "next" is the experience for the next level, "classText" what the window tells of the first
 # power of the class when it is not the text of the table.
 # The panel and deployment include a current officer when Advanced Classes
@@ -2199,7 +2200,7 @@ event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=Range(0,25
            # "share" is the percent of the hero's attack and defense that counts again.
            share=Range(0,100), bribe=Range(0,100), lure=Range(0,100), overWalls=bool, longShot=bool,
            # The window and the creature table show magic power before cast-time modifiers.
-           displayPower=amount, worth=stock, gear=Array(commanderGearText,6),
+           displayPower=amount, worth=stock, gear=Array(gearProgress,6),
            slayer=bool, bless=bool, prayer=bool, closeShot=bool), query=True)
 # A commander preview can have no field slot. For a live inspection,
 # reserve is this listener's own side and the stack includes current stats.

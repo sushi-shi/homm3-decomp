@@ -619,8 +619,10 @@ class CommanderTrainer : public TrainerWindow {
     // The two abilities of a class, the texts of ZNPC00.TXT below their pictures.
     static void explainClass(int kind)
     {
-        TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet("znpc00.txt");
-        if (!sheet || sheet->GetNumberOfRows() < 28) {
+        const CommanderTexts texts(CommanderTexts::Trainer);
+        const char* first = texts.classAbility(kind, 0);
+        const char* second = texts.classAbility(kind, 1);
+        if (!first[0] && !second[0]) {
             report("ZNPC00.TXT has no texts for the commander classes");
             return;
         }
@@ -629,10 +631,9 @@ class CommanderTrainer : public TrainerWindow {
         text += akCreatureTypeTraits[eCreatureCommanderAttacker + kind].m_name;
         text += std::string(EndOfColour) + "\n\n\n" + font::PictureText("dlg_npc1.def", 0, kind * 2) + "    "
             + font::PictureText("dlg_npc1.def", 0, kind * 2 + 1) + "\n\n\n";
-        text += sheet->GetSpreadsheet(19 + kind, 1);
+        text += first;
         text += "\n\n";
-        text += sheet->GetSpreadsheet(19 + kind, 2);
-        ResourceManager::Dispose(sheet);
+        text += second;
         Box box;
         beginBox(box, BoxPopup, text.c_str());
         showBox(box);

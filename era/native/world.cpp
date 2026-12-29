@@ -353,9 +353,8 @@ void charter(const Book& b, const MapCharter& e, MapCharterResult& r)
     const bool random = b.has("random_laws");
     r.prompt = b.has("choose_laws");
     r.announce = 1;
-    const std::string heading = random ? "Select the pool for two random laws" : "Choose the laws of this land";
-    label(r.heading[0], heading + " (1 of 2)");
-    label(r.heading[1], heading + " (2 of 2)");
+    for (int page = 0; page < 2; ++page)
+        label(r.heading[page],random ? b.text.random_laws.selectPool(page+1) : b.text.choose_laws.selectLaws(page+1));
     for (int i = 0; i < CharterLaws; ++i) {
         r.eligible[i] = (i != EveryGrail || !e.conflux) && (i != TownBanners || e.banner);
         label(r.title[i],std::string(laws[i]) + (r.eligible[i] ? "" : " (unavailable)"));

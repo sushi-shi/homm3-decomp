@@ -13,7 +13,7 @@
 #include "resourcemanager.h"
 #include "textresource.h"
 #include "era.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_fate.h"
 #include "era_sphinx.h"
 #include "bridge.h"
@@ -52,7 +52,7 @@ bool solve(const TSpreadsheetResource& riddles, int number)
 {
     char answer[64];
     const TSpreadsheetResource::TStringVector& row = riddles.GetRow(number);
-    if (row.empty() || !askText(row[0], wogText(122), answer, sizeof(answer), false) ||
+    if (row.empty() || !askText(row[0], wogText(Wog::AnswerRiddle), answer, sizeof(answer), false) ||
         sameWords(answer, ""))
         return false;
     for (unsigned i = 1; i < row.size(); ++i)

@@ -46,7 +46,7 @@
 #include "era_mithril.h"
 #include "era_machines.h"
 #include "era_commanders.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "seerhut.h"
 #include "events.h"
 #include "textresource.h"
@@ -1414,9 +1414,9 @@ void siteHint(const NewmapCell* cell, int player, bool popup)
     // The Pyramid gets its name before set_pyramid_help appends the visit status.
     if (cell && plugins()) {
         if (isPowerStone(cell))
-            strcpy(gText, wogText(194 + cell->objectIndex));
+            strcpy(gText, Wog::powerStoneName(cell->objectIndex));
         else if (isSphinx(cell))
-            strcpy(gText, wogText(196));
+            strcpy(gText, wogText(Wog::SphinxName));
         else if (player >= 0 && player < kNumPlayers)
             abyssHint(gText, cell, gpGame->GetHero(gpGame->player[player].currHero), player, popup);
     }

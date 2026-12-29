@@ -28,6 +28,8 @@
       "bonus": "Sorcery reveals {amount:int} more {resource}.",
       "visit": "Visit {site} from here?",
       "report": "Scouts' report",
+      "inspectHint": "Inspect nearby treasure.",
+      "rewardHint": "Increase resource rewards.",
       "blank": "The message is blank.",
       "emptySite": "{site} is empty.",
       "knownSpell": "{spell} (known)",

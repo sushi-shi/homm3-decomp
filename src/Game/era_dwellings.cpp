@@ -11,7 +11,7 @@
 #include "kb.h"
 #include "recruit.h"
 #include "era.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_dwellings.h"
 #include "era_options.h"
 #include "era_repairs.h"
@@ -147,9 +147,9 @@ static void reveal(const generator& home)
         gpGame->SetVisibility(home.mapX,home.mapY,home.mapZ,player,1,false);
 }
 
-static void tell(int row, int kind)
+static void tell(Wog::Message message, int kind)
 {
-    NormalDialog(wogText(row),NORMAL_DIALOG_DEFAULT,-1,-1,RES_MONSTER,FirstGod+kind);
+    NormalDialog(wogText(message),NORMAL_DIALOG_DEFAULT,-1,-1,RES_MONSTER,FirstGod+kind);
 }
 
 // ResetDwellings (0x70F30F): the dwellings that have an owner when the map starts.
@@ -202,7 +202,8 @@ bool godsHome(const hero* who, int id, bool human)
         const bool captured = known(id,HomeDay) == gpGame->get_current_turn();
         if (!human || (captured && home.population[0]))
             return false;
-        tell(captured ? 43 : (known(id,HomeStock) ? 41 : 44),kind);
+        tell(captured ? Wog::DwellingClaimedToday :
+             known(id,HomeStock) ? Wog::DwellingStocked : Wog::DwellingEmpty,kind);
         return true;
     }
     // An ally shares the existing dwelling under ordinary recruitment rules.
@@ -230,7 +231,7 @@ void godsVisited(int id, bool human)
     keep(id,HomeStock,0);
     store(GodsHome,HomeWeek+id,stockWeek());
     if (home.population[0] && human)
-        tell(42,kind);
+        tell(Wog::DwellingCaptured,kind);
     // "game bug fixes extended.dll" (0x70DB3C) no longer shows the place to everybody.
 }
 

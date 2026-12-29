@@ -20,7 +20,7 @@
 #include "spelldefs.h"
 #include "textresource.h"
 #include "era.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_actions.h"
 #include "era_rounds.h"
 #include "era_beasts.h"
@@ -999,7 +999,7 @@ void lycanthropy(army& actor, army& target)
     const unsigned flags = target.sMonInfo.attributes & (creatureWaiting | creatureDone | creatureDefending);
     const int hex = target.gridIndex, slot = target.origPos;
     const ECombatSide side = target.group;
-    std::string text = format_string(wogText(actor.numTroops == 1 ? 235 : 236),
+    std::string text = format_string(wogText(actor.numTroops == 1 ? Wog::WerewolfBiteOne : Wog::WerewolfBiteMany),
         actor.GetName(), target.GetName(), GetArmyName(eCreatureWerewolf, count));
     target.sMonInfo.m_numSpells = 0;
     target.Damage(health + 1);

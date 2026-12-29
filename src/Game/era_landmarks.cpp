@@ -33,7 +33,7 @@
 #include "cmbtmgr.h"
 #include "era_sites.h"
 #include "era_sphinx.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_skills.h"
 #include "era_career.h"
 #include "era_options.h"
@@ -1701,7 +1701,7 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
             if (r.seen && cell->type == PYRAMID)
                 cell->item_id.visited_bits |= 1 << e.player;
             if (human && e.riddles && r.action == VisitRiddle)
-                NormalDialog(wogText(18), NORMAL_DIALOG_DEFAULT);
+                NormalDialog(wogText(Wog::NotEnoughMovement), NORMAL_DIALOG_DEFAULT);
             else if (human && r.prompt[0])
                 showMessage(e.site, r, NORMAL_DIALOG_DEFAULT);
             return r.reply;
@@ -1761,7 +1761,7 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
             if (!answered || !awardFate(who,r.fate))
                 return refuseStep(listener,"invalid Sphinx fate or missing answer");
             if (human && activeListener(listener) && activation.refresh(who,cell))
-                NormalDialog(wogText(e.choice ? 190 : 191), NORMAL_DIALOG_DEFAULT);
+                NormalDialog(wogText(e.choice ? Wog::CorrectAnswer : Wog::WrongAnswer), NORMAL_DIALOG_DEFAULT);
             if (gpAdvManager && activeListener(listener) && activation.refresh(who,cell))
                 gpAdvManager->CompleteDraw(true);
             return VisitReplyClaim;

@@ -1619,6 +1619,9 @@
     <ClInclude Include="..\..\include\Game\era_window.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\Game\era_wog_text.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\event_record.h">
       <Filter>Header Files</Filter>
     </ClInclude>

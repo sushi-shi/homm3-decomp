@@ -13,7 +13,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
-#include "era_demolition.h"
+#include "era_wog_text.h"
 #include "era_emissary.h"
 #include "era_ranks.h"
 #include "state.h"
@@ -21,10 +21,6 @@
 namespace Era {
 namespace {
 enum { Gods = 4, FirstBank = 13, Best = 99 };
-// zmess00.txt
-enum Words {
-    HasAnother = 45, Greeting, Joined, TooLate, Dismissal, OnlyHeroes, OnlyOne, LosesPoints, Peaceful = 59
-};
 // An entry exists also with 0 points.
 enum { Entry = 1 << 16 };
 
@@ -192,18 +188,18 @@ GodVisit::GodVisit(hero* who, const NewmapCell& bank, bool human)
     m_who = who;
     if (bank.creature_bank_info.empty) {
         if (human)
-            NormalDialog(wogText(TooLate), NORMAL_DIALOG_DEFAULT);
+            NormalDialog(wogText(Wog::EmissaryGone), NORMAL_DIALOG_DEFAULT);
         return;
     }
     const int unit = eCreatureEmissaryOfWar + kind, other = emissary(who);
     if (human)
-        NormalDialog(wogText(Greeting), NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER, unit);
+        NormalDialog(wogText(Wog::EmissaryGreeting), NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER, unit);
     if (other < 0) {
         m_entered = true;
         return;
     }
     if (human)
-        NormalDialog(wogText(HasAnother), NORMAL_DIALOG_DEFAULT, -1, -1,
+        NormalDialog(wogText(Wog::EmissaryAlreadyPresent), NORMAL_DIALOG_DEFAULT, -1, -1,
                      RES_MONSTER, eCreatureEmissaryOfWar + other, RES_MONSTER, unit);
 }
 
@@ -218,9 +214,9 @@ GodVisit::~GodVisit()
     const int gain = bless(m_who, kind);
     if (m_human) {
         if (gain)
-            NormalDialog(wogText(Joined), NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_ATTACK + kind, gain);
+            NormalDialog(wogText(Wog::EmissaryJoined), NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_ATTACK + kind, gain);
         else
-            NormalDialog(wogText(Joined), NORMAL_DIALOG_DEFAULT);
+            NormalDialog(wogText(Wog::EmissaryJoined), NORMAL_DIALOG_DEFAULT);
     }
 }
 
@@ -240,10 +236,10 @@ EmissaryMove::EmissaryMove(armyGroup& from, int slot, armyGroup& to, int other)
     const hero* taker = leader(*m_group[1 - giver]);
     m_allowed = false;
     if (!taker || blessed(taker)) {
-        NormalDialog(wogText(taker ? OnlyOne : OnlyHeroes), NORMAL_DIALOG_DEFAULT);
+        NormalDialog(wogText(taker ? Wog::OneEmissaryPerHero : Wog::EmissaryNeedsHero), NORMAL_DIALOG_DEFAULT);
         return;
     }
-    NormalDialog(wogText(LosesPoints), NORMAL_DIALOG_YESNO);
+    NormalDialog(wogText(Wog::LoseEmissaryPoints), NORMAL_DIALOG_YESNO);
     if (!agrees())
         return;
     m_allowed = true;
@@ -274,7 +270,7 @@ bool dismissTroops(armyGroup& group, int slot)
     if (who) {
         const StackSelection before(&group, slot);
         const int points = entry(who, kind);
-        NormalDialog(wogText(Dismissal), NORMAL_DIALOG_YESNO, -1, -1, RES_PRIMARY_SKILL_ATTACK + kind,
+        NormalDialog(wogText(Wog::DismissEmissary), NORMAL_DIALOG_YESNO, -1, -1, RES_PRIMARY_SKILL_ATTACK + kind,
                      points ? points - Entry : 0);
         if (!agrees() || !before.current(&group, slot) || leader(group) != who || entry(who, kind) != points)
             return false;
@@ -340,7 +336,7 @@ void emissaryOrder(combatManager& battle)
     if (battle.giNextAction != COMBAT_ACTION_ARMY_MELEE_ATTACK)
         return;
     if (!s_told)
-        NormalDialog(wogText(Peaceful), NORMAL_DIALOG_DEFAULT);
+        NormalDialog(wogText(Wog::PeacefulEmissary), NORMAL_DIALOG_DEFAULT);
     s_told = true;
     int x, y, enemyX, enemyY;
     if (!place(who->gridIndex, x, y) || !place(battle.giNextActionGridIndex, enemyX, enemyY)) {

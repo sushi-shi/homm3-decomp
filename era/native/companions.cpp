@@ -239,30 +239,22 @@ int summonPower(int rank,int power)
     return value;
 }
 
-void bow(CommanderStatsResult& r,CommanderGearText& text,int wins,bool archer)
+void bow(CommanderStatsResult& r, GearProgress& gear, int wins, bool archer)
 {
-    text={};
-    r.ranged=archer || wins>=5;
-    r.overWalls=archer || wins>=25;
-    r.longShot=wins>=(archer ? 25 : 50);
-    if (archer) {
-        text.bow=r.longShot ? BowStageArcherTrained : BowStageArcher;
-        if (!r.longShot) text.first=25-wins;
-    } else if (r.longShot) {
-        text.bow=BowStageTrained;
-    } else if (r.overWalls) {
-        text.bow=BowStageWalls;
-        text.first=50-wins;
-    } else if (r.ranged) {
-        text.bow=BowStageRanged;
-        text.first=25-wins;
-        text.second=50-wins;
-    } else {
-        text.bow=BowStageTrainee;
-        text.first=5-wins;
-        text.second=25-wins;
-        text.third=50-wins;
-    }
+    gear.winsToShoot = archer ? 0 : std::max(0, 5 - wins);
+    gear.winsOverWalls = archer ? 0 : std::max(0, 25 - wins);
+    gear.winsToLongShot = std::max(0, (archer ? 25 : 50) - wins);
+    r.ranged = !gear.winsToShoot;
+    r.overWalls = !gear.winsOverWalls;
+    r.longShot = !gear.winsToLongShot;
+    if (archer)
+        gear.bow = r.longShot ? BowStageArcherTrained : BowStageArcher;
+    else if (r.longShot)
+        gear.bow = BowStageTrained;
+    else if (r.overWalls)
+        gear.bow = BowStageWalls;
+    else
+        gear.bow = r.ranged ? BowStageRanged : BowStageTrainee;
 }
 
 void numbers(const Book& b,const CommanderStats& e,CommanderStatsResult& r)
@@ -294,17 +286,17 @@ void numbers(const Book& b,const CommanderStats& e,CommanderStatsResult& r)
     for (int i=0;i<6;++i) {
         const int gear=c.equipment[i], won=c.battles[i];
         if (gear<item::axeOfSmashing || gear>item::slavasRingOfPower) continue;
-        auto& text=r.gear[i];
-        if (gear==item::bowOfSeeking) bow(r,text,won,has(c,Shooting));
+        auto& progress=r.gear[i];
+        if (gear==item::bowOfSeeking) bow(r,progress,won,has(c,Shooting));
         static constexpr int growth[][3]={
             {Attack,5,6},{Health,12,1},{Damage,12,1},{-1,0,0},{Magic,1,10},
             {Speed,1,10},{-1,0,0},{-1,0,0},{Defense,5,6},{-1,0,0}};
         const auto& bonus=growth[gear-item::axeOfSmashing];
         if (bonus[0]<0) continue;
-        text.first=bonus[1]+won/bonus[2];
-        text.second=text.first+1;
-        text.third=bonus[2]-won%bonus[2];
-        grow(bonus[0],text.first);
+        progress.bonus=bonus[1]+won/bonus[2];
+        progress.nextBonus=progress.bonus+1;
+        progress.winsToNext=bonus[2]-won%bonus[2];
+        grow(bonus[0],progress.bonus);
     }
     r.attack=bounded(value[Attack],1000);
     r.defense=bounded(value[Defense],1000);

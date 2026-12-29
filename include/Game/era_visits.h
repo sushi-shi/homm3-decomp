@@ -3,6 +3,7 @@
 
 #include "fixed_ints.h"
 #include "era_actor.h"
+#include "era_wog_text.h"
 
 class hero;
 class NewmapCell;
@@ -93,8 +94,8 @@ int adventureExperience(const hero& visitor, const NewmapCell& cell, const type_
 bool answerQuery(const AdventureQuery& e, AdventureQueryResult& r);
 bool queryAdventure(AdventureQuery& e, AdventureQueryResult& r, const hero* visitor,
                     const NewmapCell& cell, const type_point& point, int observer = -1);
-// Message zero is a silent map or AI check. A town can have no visiting hero.
-bool adventureBlocked(AdventureQuery& e, int player, const hero* visitor, int message);
+// Map and AI checks can be silent. A town can have no visiting hero.
+bool adventureBlocked(AdventureQuery& e, int player, const hero* visitor, bool notify, Wog::Message fallback);
 i32 adventureValue(const hero& visitor, const NewmapCell& cell, const type_point& point);
 bool adventurePopup(const NewmapCell* cell, const type_point& point, int observer);
 bool hutPopup(const hero* visitor, const NewmapCell* cell, const type_point& point, int observer);

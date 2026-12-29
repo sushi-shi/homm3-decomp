@@ -19,7 +19,6 @@
 #include "era_enhancement.h"
 #include "csprite.h"
 #include "resourcemanager.h"
-#include "era_demolition.h"
 #include "era_frame.h"
 #include "era_language.h"
 #include "era_commanders.h"
@@ -66,18 +65,18 @@ AttackOrderRows::AttackOrderRows(int type, bool talent, bool casts) : kind(None)
     // The commander's weapon type is independent of the chosen order.
     if (akCreatureTypeTraits[type].attributes & creatureShootingArmy) {
         kind = Weapon;
-        labels[count++] = 228;
+        labels[count++] = Wog::Melee;
         if (talent)
-            labels[count++] = 229;
-        labels[count++] = 230;
+            labels[count++] = Wog::MeleeAndReturn;
+        labels[count++] = Wog::Shoot;
     } else if (fliesBack(type) || talent) {
         kind = Return;
-        labels[count++] = 231;
-        labels[count++] = 232;
+        labels[count++] = Wog::StrikeAndReturn;
+        labels[count++] = Wog::StrikeAndStay;
     } else if (casts) {
         kind = Spell;
-        labels[count++] = 228;
-        labels[count++] = 233;
+        labels[count++] = Wog::Melee;
+        labels[count++] = Wog::CastSpell;
     }
 }
 
@@ -105,7 +104,7 @@ public:
           m_rows(rows), m_choice(-1)
     {
         frame(gpGame->GetLocalPlayerGamePos(), false);
-        append(new textWidget(20, 20, width - 40, 46, wogText(227), "medfont2.fnt", font::PRIMARY, 3,
+        append(new textWidget(20, 20, width - 40, 46, wogText(Wog::ChooseAttackOrder), "medfont2.fnt", font::PRIMARY, 3,
                               font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
         for (int i = 0; i < rows.count; ++i) {
             const int top = 70 + Row * i;

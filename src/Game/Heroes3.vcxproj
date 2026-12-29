@@ -623,6 +623,7 @@
     <ClInclude Include="..\..\include\Game\era_visits.h" />
     <ClInclude Include="..\..\include\Game\era_wallpaper.h" />
     <ClInclude Include="..\..\include\Game\era_window.h" />
+    <ClInclude Include="..\..\include\Game\era_wog_text.h" />
     <ClInclude Include="..\..\include\Game\event_record.h" />
     <ClInclude Include="..\..\include\Game\events.h" />
     <ClInclude Include="..\..\include\Game\exceptions.h" />

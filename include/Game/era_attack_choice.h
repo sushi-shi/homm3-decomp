@@ -1,5 +1,6 @@
 #ifndef HOMM3_ERA_ATTACK_CHOICE_H
 #define HOMM3_ERA_ATTACK_CHOICE_H
+#include "era_wog_text.h"
 class army;
 class combatManager;
 namespace Era {
@@ -7,7 +8,8 @@ namespace Era {
 struct AttackOrderRows {
     enum { First = 10 };
     enum Kind { None, Weapon, Return, Spell } kind;
-    int labels[3], count;
+    Wog::Message labels[3];
+    int count;
     AttackOrderRows(int type, bool talent, bool casts);
     int row(int buttonId) const;
 };
