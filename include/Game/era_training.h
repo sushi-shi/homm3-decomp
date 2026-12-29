@@ -4,7 +4,6 @@ class hero;
 class armyGroup;
 class combatManager;
 namespace Era {
-void weeklyResearch(int owner);
 void disarmVisible(combatManager& battle);
 void disarmRound(combatManager& battle);
 int battleSpeed(const hero& who, int unit, int speed);

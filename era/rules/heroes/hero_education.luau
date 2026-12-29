@@ -68,7 +68,7 @@ local function studyLimit(rank: number): number
     return G.measure("limit", 0, {rank = rank, high = 4})
 end
 
--- Eagle Eye draws from the spells this map allows.
+-- Both Scholar and Eagle Eye draw from the spells this map allows.
 local function candidates(hero: W.Hero, rank: number, wisdom: number): {number}
     local highest = math.min(studyLimit(rank), wisdom + 2)
     local pool: {number} = {}
@@ -80,18 +80,6 @@ local function candidates(hero: W.Hero, rank: number, wisdom: number): {number}
         end
         id += 1
         s = W.game:spell(id)
-    end
-    return pool
-end
-
--- Zero and negative levels mark known or unavailable spells.
-local function researchable(levels: {read [number]: number}, rank: number, wisdom: number): {number}
-    local highest = math.min(studyLimit(rank), wisdom + 2)
-    local pool: {number} = {}
-    for id = 0, #levels - 1 do
-        if levels[id] >= 1 and levels[id] <= highest and id ~= spell.titanBolt then
-            table.insert(pool, id)
-        end
     end
     return pool
 end
@@ -145,13 +133,18 @@ local function chance(rank: number): number
     return G.measure("chance", 0, {rank = rank})
 end
 
-local function research(e: E.Research, r: E.ResearchResult)
-    local rank = e.ranks[skill.scholar]
-    if e.day <= 1 or e.weekday ~= 1 or not e.book or rank < 1 then return end
-    local pool = researchable(e.level, rank, e.ranks[skill.wisdom])
-    if #pool == 0 or not Chance.succeeds(chance(rank)) then return end
-    r.spell = takeOne(pool)
-    r.notice = T.scholar.discovery({hero = e.hero})
+local function research(e: E.TurnStarted, _: E.TurnStartedResult)
+    local player = assert(e.player)
+    if W.game.day <= 1 or W.game.weekday ~= 1 then return end
+    for _, hero in ipairs(player.allHeroes) do
+        local rank = hero:skill(skill.scholar)
+        if not hero.book or rank < 1 then continue end
+        local pool = candidates(hero, rank, hero:skill(skill.wisdom))
+        if #pool == 0 or not Chance.succeeds(chance(rank)) then continue end
+        local learned = takeOne(pool)
+        hero:teach(learned)
+        W.ui:message(T.scholar.discovery({hero = hero.name}), {C.picture.spell, learned})
+    end
 end
 
 local function scholarText(e: E.Description, r: E.DescriptionResult)

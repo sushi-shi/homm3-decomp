@@ -39,48 +39,10 @@
 
 namespace Era {
 
-// A spell the hero can still learn on this particular map.
-static int available(const hero* who,int spell)
-{
-    return gpGame->m_spellDisabledInfo[spell] || who->is_in_spellbook(SpellID(spell))
-        ? -1 : akSpellTraits[spell].m_level;
-}
-
 static void readMasteries(const hero& who,int* ranks)
 {
     for (int id=0; id<kNumSecSkills; ++id)
         ranks[id]=min(3,int(who.SSLevel[id]));
-}
-
-static void research(hero* who,bool human)
-{
-    Research e={gpGame->get_current_turn(),gpGame->day};
-    readMasteries(*who,e.ranks);
-    e.book=who->IsWieldingArtifact(eArtifactSpellbook);
-    for (int spell=0; spell<kNumSpells; ++spell)
-        e.level[spell]=max(0,available(who,spell));
-    strncpy(e.hero,who->name,sizeof(e.hero)-1);
-    ResearchResult r={-1};
-    if (!emit(e,r) || r.spell<0 || !e.book || !e.level[r.spell])
-        return;
-    who->AddSpell(r.spell);
-    if (human) {
-        std::vector<type_dialog_resource> pictures;
-        addPicture(pictures,RES_SPELL,r.spell);
-        askPictures(r.notice,pictures,NORMAL_DIALOG_DEFAULT,NULL);
-    }
-}
-
-void weeklyResearch(int owner)
-{
-    if (unsigned(owner)>=kNumPlayers || !handles(onResearch))
-        return;
-    const bool human=gpGame->IsLocalHuman(owner);
-    for (int i=0; i<kNumHeroes; ++i) {
-        hero* who=gpGame->GetHero(THeroID(i));
-        if (who->id==i && who->playerOwner==owner)
-            research(who,human);
-    }
 }
 
 // What the rules add to the speed of a creature.

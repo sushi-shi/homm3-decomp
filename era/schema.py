@@ -2075,10 +2075,6 @@ event("HeroAssignment", dict(stage=Choice("open answer authorize resolve survey"
 
 
 event("DisarmNotice",dict(hero=Text(32),female=bool,defender=Text(32)),dict(message=Text(200)))
-# At the start of the player's turn, level is zero for known or banned spells.
-event("Research",dict(day=integer,weekday=integer,ranks=Array(mastery,28),book=bool,
-                      level=Array(Range(0,5),70),hero=Text(16)),
-      dict(spell=Range(-1,69),notice=Text(300)))
 # One temporary substitution per occupied slot. A base must upgrade
 # directly to that slot's original creature. -1 leaves it unchanged.
 event("Disarm",dict(ranks=Array(mastery,28),unit=Array(creatureId,7),count=Array(stock,7),

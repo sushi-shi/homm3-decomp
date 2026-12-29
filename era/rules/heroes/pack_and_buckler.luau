@@ -17,7 +17,6 @@ end
 -- Count each effect once. A packed Admiral's Hat supplies only the
 -- missing components. A worn hat already supplies both.
 local function travel(e: E.HeroNumber, r: E.HeroNumberResult)
-    if e.what ~= "movement" and e.what ~= "sailing" then return end
     local hero = assert(e.hero)
     local water = e.what == "sailing"
     if water and hero:wears(item.admiralsHat) then return end

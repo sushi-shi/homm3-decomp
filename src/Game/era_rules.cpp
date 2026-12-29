@@ -686,9 +686,6 @@ void startTurn(int player)
     charterMorning(player);
     if (!begin.before(2600))
         return;
-    if (!begin.before(2300))
-        return;
-    weeklyResearch(player);
     if (!begin.before(2100))
         return;
     machineDay(player);

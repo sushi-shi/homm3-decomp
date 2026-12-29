@@ -130,7 +130,7 @@
       "discovery": "{hero} discovers a new spell through weekly research.",
       "skill": "Each week a Scholar with a spellbook has a {chance} chance to discover an unknown spell up to level {level:int} if Wisdom permits."
     },
-    "events": {"Research": "hero_education.research", "Description": "hero_education.scholarText"},
+    "events": {"TurnStarted": {"rule": "hero_education.research", "priority": 12300}, "Description": "hero_education.scholarText"},
     "attributes": ["chance", "limit"],
     "bindings": [
       {"rule":"heroes_rates.research","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]},
