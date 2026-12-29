@@ -70,7 +70,7 @@ local brews: {Brew} = {
 local buildings: {Site.Building} = {}
 for _, brew in ipairs(brews) do
     table.insert(buildings, {
-        subtype = brew.subtype, also = brew.also, shared = true, name = brew.title,
+        subtype = brew.subtype, also = brew.also, shared = {first = true, hint = false}, name = brew.title,
         hint = function(): string return words.doses({brew = brew.name, remaining = 0}) end,
         status = function(hero: W.Hero, _: W.Object): string
             return words.doses({brew = brew.name, remaining = brew.doses:get(hero)})

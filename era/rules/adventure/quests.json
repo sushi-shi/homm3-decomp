@@ -242,13 +242,13 @@
   "fishing_well": {
     "exclusive": "wellService",
     "events": {
-      "Landmark": "well_catches.name",
-      "AdventureQuery": "well_catches.query",
-      "SiteStart": "well_catches.found",
-      "Visit": "well_catches.visit"
+      "MapPrepared": {"rule": "well_catches.begin", "priority": 9100},
+      "Looking": "well_catches.look",
+      "Weighing": "well_catches.weigh",
+      "Visiting": "well_catches.visit",
+      "Visited": "well_catches.follow"
     },
     "attributes": ["reward", "growth"],
-    "staged": true,
     "description": "Fish after refilling spell points. Each cast spends up to 5000 movement. Draw an odd catch, a chest or a battle once per well per month. Generated maps also have tunnels.",
     "messages": {
       "name": "Fishing Well",
@@ -282,25 +282,7 @@
       "current": "The current carries you to another well.",
       "hoard": "The guardian's hoard is yours."
     },
-    "encounters": {"undertow": {"waterElemental": 8}},
-    "bindings": [{
-      "name": "catch", "rule": "fishing",
-      "owner": "site",
-      "state": {"record": {
-        "month": {"int": [0, 2147483647]},
-        "deck": {"array": ["oddity", "beast", "chest", "tunnel"], "limit": 4},
-        "pending": ["none", "oddity", "beast", "chest", "tunnel"]
-      }},
-      "at": [
-        {
-          "on": "visit", "object": "magicWell", "title": "Fishing Well",
-          "choices": {"cast":"Cast a line", "explore":"Cast a line in unknown waters",
-                      "oddity":"Examine the catch", "beast":"Defend the party", "chest":"Haul up the chest", "tunnel":"Explore the tunnel"},
-          "allow": {"draw":true, "save":true, "pool":["movement"], "fight":["undertow"]}
-        },
-        {"on": "result", "allow": {"save":true, "resource":["gold"]}}
-      ]
-    },
+    "bindings": [
       {"name":"troop_bid","term":{"op":"scale","n":30000},"at":[{"on":"attribute","stat":"reward"}]},
       {"rule":"quests_rates.comrades","at":[{"on":"attribute","stat":"growth","allow":{"add":true}}]}
     ]
