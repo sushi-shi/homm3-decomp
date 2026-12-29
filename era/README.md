@@ -1,7 +1,7 @@
 # ERA Rules
 
 Use the [player guide](../launcher/PLAYING.md) to start a new game or
-[write your own rule](AUTHORING.md). The shipped [content](rules/content)
+[write your own rule](AUTHORING.md). The shipped [content](rules)
 contains 335 selectable features. The [four profiles](../launcher/PLAYING.md#choose-a-profile)
 include Vanilla, which leaves the runtime off. Two [author examples](examples)
 exercise the same public interface outside the shipped pack.
@@ -9,7 +9,7 @@ exercise the same public interface outside the shipped pack.
 The [migration table](migration.tsv) covers all 255 earlier modules.
 `review` records the original design recommendation. `decision` describes
 the implemented mechanic. Find each space-separated feature ID in the
-[content files](rules/content) or [development tools](development/content).
+[content files](rules) or [development tools](development/content).
 The five additional rules `brood`, `careers`, `club_of_havoc`, `momentum`
 and `surplus_trade` are independent examples in the regular pack.
 
@@ -22,7 +22,7 @@ profile when moving from the earlier scripting system.
 
 ## How a rule reaches the game
 
-1. A mod supplies content and, optionally, a pure [Luau behavior](rules/behaviors).
+1. A mod supplies content and, optionally, a pure [Luau behavior](rules/adventure/cave.luau).
    Its binding declares what the rule may see, own and propose. The
    [SDK](rules/api/game.luau) describes ten optional functions. A rule
    commonly implements just one.

@@ -12,7 +12,7 @@ and [worked examples](#check-the-example-as-a-developer). The interface is exper
 ## Start with one number
 
 This is the entire [Short Map](examples/short_map) mod. Put the file in
-`my_mod/content/lessons.json`. It limits a Learning Stone to 2,000 base
+`my_mod/adventure/lessons.json`. It limits a Learning Stone to 2,000 base
 experience. The hero's ordinary Learning bonus still applies.
 
 ```json
@@ -55,8 +55,8 @@ local function graduate(progress: G.Gain, graduated: boolean): G.Step<boolean, G
 end
 ```
 
-See [the full strict file](examples/field_notes/behaviors/notebook.luau)
-and [its three attachments](examples/field_notes/content/research.json).
+See [the full strict file](examples/field_notes/study/notebook.luau)
+and [its three attachments](examples/field_notes/study/research.json).
 `acted` can grant practice, `use` can also debit two pools, and `gain`
 can store the flag and grant Knowledge. A jump from four to six counts.
 A rematch discards the first attempt. Two different mods can earn the
@@ -66,12 +66,15 @@ same practice. Each keeps its own private graduation state.
 
 ```text
 my_mod/
-  content/lessons.json
-  behaviors/notebook.luau
+  adventure/lessons.json
+  study/research.json
+  study/notebook.luau
   profiles.json
 ```
 
-* Supply one or more `content/*.json` files. Each top-level key is a
+* Put related definitions and strict Luau files side by side, one
+  directory below the pack root. You can choose the folder names.
+  The SDK reserves `api`. Each top-level key in a JSON file is a
   unique feature ID. The feature needs a description and at least one of
   `definitions` and `bindings`. `group` defaults to the filename, `media` can be
   `"wog"`, and `exclusive` names a role only one enabled feature may fill.
@@ -80,7 +83,7 @@ my_mod/
   ordinary or Hill Fort upgrades and creature traits. Starting grants
   add up. The highest skill capacity wins. Other competing assignments
   must agree. See [the definitions](native/definitions.cpp) and
-  [creature examples](rules/content/beasts.json). Only the game ships
+  [creature examples](rules/battle/beasts.json). Only the game ships
   `builtin` services.
 * A binding has `at` and either a named `term` or a `rule`. The latter is a
   file stem or `stem.member` for a table of rules. Add a distinct `name`
@@ -149,7 +152,7 @@ a negative fraction rounds toward negative infinity. The resolver uses
 exact integer arithmetic and rejects conflicting bounds. A `scale` of
 5,000 halves the subtotal. A `baseRate` of -5,000 subtracts half the
 original base. Those are different promises when combined. See
-[combat examples](rules/content/battle.json) and
+[combat examples](rules/battle/battle.json) and
 [the independent arithmetic check](tests/rule_terms.py).
 
 Use `"side":"defender"` for incoming damage. Damage may draw a term at
@@ -181,8 +184,8 @@ The adjustment applies when both features are enabled. Chances are in
 basis points. Attributes can read the supplied facts and return a
 deterministic term. They have no state, random draws or effects.
 
-For example, [wages](rules/behaviors/calendar_rates.luau) use
-`q.creature` and `q.quantity`. [Guild prices](rules/behaviors/gem_rates.luau)
+For example, [wages](rules/economy/calendar_rates.luau) use
+`q.creature` and `q.quantity`. [Guild prices](rules/scenario/gem_rates.luau)
 use `q.resource` and the spell's `q.level`. An absent identity is `nil`.
 An unused rank, level or quantity is zero.
 
@@ -232,7 +235,7 @@ an ungranted operation. The engine can decline the whole proposal when
 one branch cannot be delivered. Signed loans have definite terms.
 `fight` must be the sole effect of a definite, uncharged visit without
 a save. Commit any distinct earlier payment as its own decision.
-[The fishing well](rules/behaviors/fishing.luau) demonstrates this.
+[The fishing well](rules/adventure/fishing.luau) demonstrates this.
 
 ## Offers and costs
 
@@ -255,12 +258,12 @@ a save. Commit any distinct earlier payment as its own decision.
   has an independent calendar. A troop selection uses either
   `"troops":"all"` or a growth factor and minimum, with `choice` set
   to a creature ID. The ordinary army must remain legal after payment.
-  The [Tower and workforce](rules/content/troops.json) use both forms.
+  The [Tower and workforce](rules/economy/troops.json) use both forms.
 * A `journey` applies at a subterranean gate or two-way monolith. It
   can change only resources and pools. Native movement owns destination,
   route checks and transfer. An encounter `result` can point to a named
   formation or the outcome of an ordinary monster encounter. See
-  [adventure](rules/content/adventure.json) and [aftermath](rules/content/afterward.json).
+  [adventure](rules/adventure/adventure.json) and [aftermath](rules/adventure/afterward.json).
 
 ## Who owns what
 
@@ -283,7 +286,7 @@ The engine stores state by binding and actual owner.
 
 `receipt` can expose selected numeric or enum fields to the holder of a
 player, hero or companion record for consent. See [the two competing
-loan rules](rules/content/treasury.json). Each state is limited to 4 KiB.
+loan rules](rules/economy/treasury.json). Each state is limited to 4 KiB.
 The saved runtime payload is bounded at 4 MiB. Battle records, provisional
 writes and their draws are scoped to the current attempt.
 

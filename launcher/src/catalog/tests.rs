@@ -153,12 +153,18 @@ fn installed_pack_matches_checked_in_catalog() {
     let installed = Catalog::read(&pack).unwrap();
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../era/rules");
     let mut contents = BTreeMap::new();
-    for entry in fs::read_dir(root.join("content")).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_some_and(|ext| ext == "json") {
-            let rows: BTreeMap<String, serde_json::Value> =
-                serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
-            contents.extend(rows);
+    for folder in fs::read_dir(&root).unwrap() {
+        let folder = folder.unwrap().path();
+        if !folder.is_dir() || folder.ends_with("api") {
+            continue;
+        }
+        for entry in fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_some_and(|ext| ext == "json") {
+                let rows: BTreeMap<String, serde_json::Value> =
+                    serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+                contents.extend(rows);
+            }
         }
     }
     assert_eq!(contents.len(), installed.scripts.len());

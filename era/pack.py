@@ -105,7 +105,7 @@ def state_type(shape, catalog):
                            for k, v in shape["record"].items()) + "}"
 
 
-def declarations(modules, programs, catalog):
+def declarations(modules, locations, catalog):
     # Check the consumer's narrower choice type against the actual exported
     # function. Optional Rule fields alone would accept a misspelled method.
     checks = []
@@ -115,7 +115,7 @@ def declarations(modules, programs, catalog):
             if "rule" not in rule:
                 continue
             path, dot, member = rule["rule"].partition(".")
-            require(path in programs and (not dot or ID.fullmatch(member)), f"{name} unknown rule {rule['rule']}")
+            require(path in locations and (not dot or ID.fullmatch(member)), f"{name} unknown rule {rule['rule']}")
             state = state_type(rule.get("state"), catalog)
             choices = set()
             for at in rule["at"]:
@@ -131,7 +131,7 @@ def declarations(modules, programs, catalog):
                                          ("label" in at and "troops" not in at) for at in rule["at"]):
                 selected += " | nil"
             needs_ids |= "Id." in state or "Id." in selected
-            checks.extend([f"-- {name}", "do", f'    local source = require("./behaviors/{path}")',
+            checks.extend([f"-- {name}", "do", f'    local source = require("./{locations[path]}")',
                            f"    local _contract: G.Rule<{state}, {selected}> = source{dot}{member}", "end"])
     header = ["--!strict"]
     if checks:
@@ -141,22 +141,31 @@ def declarations(modules, programs, catalog):
     return "\n".join(header + checks) + "\n"
 
 
-def collect(roots, *, development=False):
+def collect(roots, *, development=False, locations=None):
     programs, modules, encounters = {}, {}, {}
     for root in roots:
         require(root.is_dir() and not root.is_symlink(), f"expected content directory {root}")
         editor = root.resolve() == DEVELOPMENT
         require(not editor or development, "use --development to include editor tools")
-        for folder in ("behaviors", "content"):
-            require(not (root / folder).is_symlink(), f"expected local {folder} in {root}")
-        for path in sorted((root / "behaviors").glob("*.luau")):
+        # Keep script and feature identities independent of their source folder.
+        areas = []
+        for area in sorted(root.iterdir()):
+            if area.name == "api" or area.name.startswith("."):
+                continue
+            require(not area.is_symlink(), f"expected local files in {root}")
+            if area.is_dir():
+                require(FILE.fullmatch(area.name), f"invalid rule directory {area}")
+                areas.append(area)
+        for path in (p for area in areas for p in sorted(area.glob("*.luau"))):
             key = path.stem
             require(FILE.fullmatch(key) and key not in programs and key not in ("api", "contracts", "ids", "game"),
                     f"invalid or duplicate behavior {path}")
             src = read(path)
             require(src.startswith((b"--!strict\n", b"--!strict\r\n")) and b"\0" not in src, f"{path} requires strict Luau")
             programs[key] = src
-        for path in sorted((root / "content").glob("*.json")):
+            if locations is not None:
+                locations[key] = f"{path.parent.name}/{key}"
+        for path in (p for area in areas for p in sorted(area.glob("*.json"))):
             group = data(path)
             require(type(group) is dict and group, f"{path} must contain named features")
             for key, content in group.items():
@@ -306,7 +315,8 @@ def stage(staged, additions=(), *, analyzer=None, linker=None, base=ROOT, sdk=Fa
     if development:
         require(base == ROOT and not sdk, "editor tools require the engine source and a separate pack")
         roots.append(DEVELOPMENT)
-    programs, modules, encounters = collect(roots, development=development)
+    locations = {}
+    programs, modules, encounters = collect(roots, development=development, locations=locations)
     profiles = presets(base, modules)
     catalog = data(ROOT / "catalog.json")
     catalog["Encounter"] = list(encounters)
@@ -317,12 +327,13 @@ def stage(staged, additions=(), *, analyzer=None, linker=None, base=ROOT, sdk=Fa
     elif not additions and base == ROOT:
         require(read(ROOT / "api/ids.luau") == ids, "refresh api/ids.luau with --sdk")
     (staged / "api").mkdir()
-    (staged / "behaviors").mkdir()
     (staged / "api/game.luau").write_bytes(read(ROOT / "api/game.luau"))
     (staged / "api/ids.luau").write_bytes(ids)
     for name, src in programs.items():
-        (staged / "behaviors" / (name+".luau")).write_bytes(src)
-    (staged / "contracts.luau").write_text(declarations(modules, programs, catalog), encoding="utf-8")
+        path = staged / (locations[name] + ".luau")
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(src)
+    (staged / "contracts.luau").write_text(declarations(modules, locations, catalog), encoding="utf-8")
     if analyzer:
         analyze(analyzer, staged, store)
     pack = bundle(programs, modules, encounters, profiles)

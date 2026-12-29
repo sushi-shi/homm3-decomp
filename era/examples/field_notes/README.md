@@ -21,8 +21,8 @@ a separate copy of the game bundle for each pack. Keep the matching
 DLL and executable together, and keep the original bundle to resume
 existing saves.
 
-Read [the three attachments](content/research.json) beside
-[the behavior](behaviors/notebook.luau).
+Read [the three attachments](study/research.json) beside
+[the behavior](study/notebook.luau).
 
 * `castOrder` handles a spell cast by a hero or the hero's army. It can
   request practice. The game holds the points until battle settlement.

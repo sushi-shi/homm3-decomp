@@ -26,8 +26,8 @@ def main():
         root = Path(work)
         mod = root / "notes"
         shutil.copytree(EXAMPLE, mod)
-        script = mod / "behaviors/notebook.luau"
-        table = mod / "content/research.json"
+        script = mod / "study/notebook.luau"
+        table = mod / "study/research.json"
         original, declaration = script.read_bytes(), table.read_bytes()
         pack, profile = root / "era.pack", root / "era.cfg"
         cli = [sys.executable, ERA / "pack.py", "--linker", linker, "--analyzer", args.analyzer,
@@ -110,7 +110,7 @@ def main():
         records["seminar"] = {"description": "Training aid", "bindings": [{
             "rule": "seminar_rule", "at": [{"on": "gain", "track": "knowledge",
                                             "allow": {"advance": ["practice"]}}]}]}
-        (mod / "behaviors/seminar_rule.luau").write_text('''--!strict
+        (mod / "study/seminar_rule.luau").write_text('''--!strict
 local G = require("../api/game")
 local function gain(_: G.Gain): G.Step<nil, G.Advance>
     return {effects = {{op = "advance", id = "practice", amount = 1}}}
@@ -125,7 +125,8 @@ return rule
             {"name": "rest", "term": {"op": "add", "n": 2}, "at": [{"on": "recovery"}]}]}}
         table.write_text(json.dumps(records))
         (mod / "profiles.json").unlink()
-        shutil.rmtree(mod / "behaviors")
+        script.unlink()
+        (mod / "study/seminar_rule.luau").unlink()
         run(*solo, "--enable", "notes")
         require(b"lib notebook" not in pack.read_bytes(), "static content required a behavior")
         print(f"{checked} pack and profile checks passed")
