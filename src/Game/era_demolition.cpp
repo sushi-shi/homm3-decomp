@@ -81,33 +81,6 @@ const char* entry(TSpreadsheetResource* table,int row,int column)
         ? table->GetRow(row)[column] : "";
 }
 
-const char* messageRow(int row)
-{
-    static TSpreadsheetResource* table;
-    return entry(sheet(table,"zmess00.txt"),row,0);
-}
-
-}
-
-const char* wogText(Wog::Message message) { return messageRow(message); }
-
-namespace Wog {
-const char* emissarySkill(int kind) { return messageRow(55 + kind); }
-
-// FillCurseStruct (0x754F71) skips ten rows after curse 40.
-const char* curseName(int kind) { return messageRow(kind + (kind > 40 ? 90 : 80)); }
-
-const char* powerStoneName(int subtype) { return messageRow(PyramidName + subtype); }
-
-// Each block holds four notices followed by the corresponding right-click hints.
-const char* powerStoneNotice(int stone, bool dead) { return messageRow((dead ? 206 : 214) + stone); }
-const char* powerStoneHint(int stone, bool dead) { return messageRow((dead ? 210 : 218) + stone); }
-
-// ZMESS00.TXT selects the matching block of SpDescr.txt (0x703F43-0x703F9A).
-bool russianSpellDescriptions() { return messageRow(0)[0] == 'R'; }
-}
-
-namespace {
 // The columns of a building: six resources that are left over, then these.
 enum { CostColumn=9, NeededColumn, ExperienceColumn, ArmyColumn };
 const char* building(int townType,int code,int column)

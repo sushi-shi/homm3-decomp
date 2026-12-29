@@ -219,15 +219,15 @@ void talent(ChampionResult& r, int kind, int subject, const std::string& title,
 void specialty(const Book& b, ChampionResult& r, int subject)
 {
     const std::string name = b.name(thingSkill, subject);
-    talent(r, Skill, subject, name, "Gains a 5% bonus per hero level to " + name + ".");
+    talent(r, Skill, subject, name, b.text.rebalanced_heroes.skillBonus(name));
 }
 
 void fixed(const Book& b, ChampionResult& r, int unit, int attack, int defense, int damage)
 {
     const std::string name = b.name(thingUnits, unit);
-    talent(r, Fixed, unit, name, name + " and their upgrades gain +" +
-        std::to_string(attack) + " Attack, +" + std::to_string(defense) + " Defense and +" +
-        std::to_string(damage) + " damage.", attack, defense, damage);
+    const auto detail = b.text.rebalanced_heroes.troopBonus(str::troops{name}, num::attack{attack},
+                                                           num::defense{defense}, num::damage{damage});
+    talent(r, Fixed, unit, name, detail, attack, defense, damage);
 }
 
 int neutralExperience(const Book& b)

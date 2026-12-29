@@ -56,8 +56,8 @@ set(message_headers "${CMAKE_CURRENT_BINARY_DIR}/generated/native_messages.inc"
 add_custom_command(OUTPUT ${message_headers}
   COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/messages.py" "${CMAKE_CURRENT_BINARY_DIR}/generated"
   DEPENDS messages.py pack.py ${rule_definitions} VERBATIM)
-add_library(EraLuau SHARED ${message_headers} vm/rules/runtime.cpp vm/rules/data.cpp vm/rules/state.cpp
-  vm/rules/link.cpp vm/rules/luau.cpp vm/rules/resolve.cpp)
+add_library(EraLuau SHARED ${message_headers} runtime/session.cpp runtime/data.cpp runtime/state.cpp
+  runtime/link.cpp runtime/luau.cpp runtime/resolve.cpp)
 include(native/sources.cmake)
 if(WIN32)
   set_target_properties(EraLuau PROPERTIES PREFIX "")
@@ -69,7 +69,7 @@ target_link_libraries(EraLuau PRIVATE Luau.Compiler Luau.Ast Luau.VM)
 target_include_directories(EraLuau PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(EraLuau PRIVATE cxx_std_17)
 
-add_executable(EraLink vm/rules/check.cpp)
+add_executable(EraLink runtime/linker_main.cpp)
 target_link_libraries(EraLink PRIVATE EraLuau)
 target_compile_features(EraLink PRIVATE cxx_std_17)
 if(MINGW)

@@ -175,8 +175,8 @@ void CommanderTexts::basic(int skill, int rank, bool ring, std::string& hint, st
 void CommanderTexts::extra(int index, ExtraHint state, std::string& hint, std::string& text) const
 {
     if (unsigned(index) >= CommanderExtras) {
-        hint.clear();
-        text.clear();
+        hint = "";
+        text = "";
         return;
     }
     int a, b;

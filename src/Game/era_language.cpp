@@ -7,6 +7,7 @@
 #include "misc.h"
 #include "era.h"
 #include "era_language.h"
+#include "era_wog_text.h"
 #include "era_options_window.h"
 #include "era_profile.h"
 #include "era_window.h"
@@ -21,6 +22,41 @@
 #include <string.h>
 
 namespace Era {
+namespace {
+const char* messageRow(int row)
+{
+    static TSpreadsheetResource* messages;
+    if (!messages) {
+        messages = ResourceManager::ExpansionSheet("zmess00.txt");
+        if (!messages) {
+            report("The installed WoG message table zmess00.txt is missing.");
+            return "";
+        }
+    }
+    if (row < 0 || row >= messages->GetNumberOfRows() || !messages->GetNumberOfColumns(row))
+        return "";
+    return messages->GetRow(row)[0];
+}
+}
+
+const char* wogText(Wog::Message message) { return messageRow(message); }
+
+namespace Wog {
+const char* emissarySkill(int kind) { return messageRow(55 + kind); }
+
+// FillCurseStruct (0x754F71) skips ten rows after curse 40.
+const char* curseName(int kind) { return messageRow(kind + (kind > 40 ? 90 : 80)); }
+
+const char* powerStoneName(int subtype) { return messageRow(PyramidName + subtype); }
+
+// Each block holds four notices followed by the corresponding right-click hints.
+const char* powerStoneNotice(int stone, bool dead) { return messageRow((dead ? 206 : 214) + stone); }
+const char* powerStoneHint(int stone, bool dead) { return messageRow((dead ? 210 : 218) + stone); }
+
+// ZMESS00.TXT selects the matching block of SpDescr.txt (0x703F43-0x703F9A).
+bool russianSpellDescriptions() { return messageRow(0)[0] == 'R'; }
+}
+
 namespace {
 
 typedef std::map<std::string, std::string> Texts;

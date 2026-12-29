@@ -22,22 +22,30 @@ profile when moving from the earlier scripting system.
 
 ## Where to edit a rule
 
-Each area keeps its definitions, player-facing text and strict Luau behavior
-together. Follow the `rule` of a binding to the file and optional member.
+Open the gameplay area in [rules](rules). Each feature keeps its
+description, choices, text, state and permissions together. Strict Luau
+behaviors sit beside the definitions that call them. Follow the `rule` of a binding to the file and optional member.
 For example, [treasury spoils](rules/economy/towns.json) names
 [`towns_rates.capture`](rules/economy/towns_rates.luau).
 Its `captured` message receives the actual town name after a transfer.
 See [writing text](AUTHORING.md#write-text-beside-the-action) for the
 substitution rules and an example of a private loan statement.
 
-| Area | Includes |
-| --- | --- |
-| [Adventure](rules/adventure) | Visits, caves, treasure, travel and missions |
-| [Battle](rules/battle) | Creature abilities, combat orders, machines and ranks |
-| [Economy](rules/economy) | Towns, income, credit, work and the calendar |
-| [Heroes](rules/heroes) | Classes, companions, skills, spells and artifacts |
-| [Scenario](rules/scenario) | Scenario settings, controls, training and balance |
-| [World](rules/world) | Map generation, factions, guards and AI |
+| Definitions and Luau | Built-in mechanics | Includes |
+| --- | --- | --- |
+| [Adventure](rules/adventure) | [Adventure](native/adventure) | Visits, caves, treasure, travel and missions |
+| [Battle](rules/battle) | [Battle](native/battle) | Creature abilities, combat orders, machines and ranks |
+| [Economy](rules/economy) | [Economy](native/economy) | Towns, income, credit, work and the calendar |
+| [Heroes](rules/heroes) | [Heroes](native/heroes) | Classes, companions, skills, spells and artifacts |
+| [Scenario](rules/scenario) | [Scenario](native/scenario) | Scenario settings, controls, training and balance |
+| [World](rules/world) | [World](native/world) | Map generation, factions, guards and AI |
+
+The public [Luau types](rules/api/game.luau) describe the extension
+points. The [runtime](runtime) links a pack, evaluates its proposals
+and records state. [Native systems](native) implement the mechanics
+that still need game support. The [private game interface](schema.py)
+carries facts and decisions between the DLL and the game. It is internal
+to the two C++ builds.
 
 ## How a rule reaches the game
 
@@ -50,7 +58,7 @@ substitution rules and an example of a private loan statement.
    with the native runtime. The launcher reads feature metadata. It
    never evaluates a script.
 3. [The game](../src/Game/era_rule_host.cpp) sends immutable facts to
-   [the runtime](vm/rules). The runtime combines terms and enumerates
+   [the runtime](runtime). The runtime combines terms and enumerates
    possible outcomes. The game checks every outcome against live
    resources, slots, targets and action limits before making an offer.
    Humans and AI draw from the same legal options. AI scores depend on

@@ -96,6 +96,8 @@
   "rebalanced_heroes": {
     "description": "Revise hero specialties, daily bonuses, opening skills, spells and war machines. Scenario settings and Advanced Classes take priority.",
     "messages": {
+      "skillBonus": "Gains a 5% bonus per hero level to {skill}.",
+      "troopBonus": "{troops} and their upgrades gain +{attack:int} Attack, +{defense:int} Defense and +{damage:int} damage.",
       "training": "Can upgrade {from} into {to}.",
       "jointTraining": "Can upgrade {first} and {second} into {to}.",
       "experience": "Experience",

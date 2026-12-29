@@ -1,8 +1,8 @@
 #pragma once
 
-#include "../../bridge.h"
-#include "../../rule_api.h"
-#include "../../native/book.h"
+#include "../bridge.h"
+#include "../rule_api.h"
+#include "../native/book.h"
 
 #include <algorithm>
 #include <array>

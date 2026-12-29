@@ -1,5 +1,5 @@
-#include "../../bridge.h"
-#include "../../rule_api.h"
+#include "../bridge.h"
+#include "../rule_api.h"
 
 #include <cstdio>
 #include <cstring>

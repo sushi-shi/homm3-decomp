@@ -370,9 +370,7 @@ void lessons(const Book& game, const RebornSkills& e, RebornSkillsResult& r)
     if (count) r.skill[r.skill[0] >= 0] = choices[game.roll(0,count-1)];
 }
 
-constexpr const char* curses[] = {
-    "halves Attack", "halves Defense", "forces minimum damage", "halves Speed"
-};
+enum Curse { WeakenAttack, WeakenDefense, MinimumDamage, SlowArmies, CurseCount };
 
 const char* owner(const Book& game)
 {
@@ -386,40 +384,55 @@ int spellDamage(const Book& game, int base, int level)
 
 void describe(const Book& game, const RebornText& e, RebornTextResult& r)
 {
+    const auto& text = game.text.mortal_heroes;
     string title = e.names[0], detail;
     switch (e.ability) {
-    case Skill: detail = "Starts with Advanced "+title+" and specializes in this skill."; break;
-    case Creature: detail = "Improves the fighting ability of "+title+" as the hero levels up."; break;
-    case Supply: detail = "Provides "+(e.subject == resource::gold ? string("350 ") : string("1 "))+title+" per day."; break;
+    case Skill: detail = text.skill(title); break;
+    case Creature: detail = text.creature(title); break;
+    case Supply:
+        detail = text.income(num::amount{e.subject == resource::gold ? 350 : 1}, str::resource{title});
+        break;
     case Upgrade:
         title = e.names[2];
-        detail = string("Can train ")+e.names[0]+" and "+e.names[1]+" into "+title+".";
+        detail = text.upgrade(str::first{e.names[0]}, str::second{e.names[1]}, str::troops{title});
         break;
     case Spell:
-        if (unsigned(e.subject) < 4) {
-            title = "Aura of Curse";
-            detail = string("The aura ")+curses[e.subject]+" for both armies.";
-        } else detail = "Adds "+to_string(spellDamage(game,100,1)-100)+"% damage per hero level to "+title+".";
+        if (unsigned(e.subject) < CurseCount) {
+            title = text.aura();
+            switch (e.subject) {
+            case WeakenAttack: detail = text.attackCurse(); break;
+            case WeakenDefense: detail = text.defenseCurse(); break;
+            case MinimumDamage: detail = text.damageCurse(); break;
+            case SlowArmies: detail = text.speedCurse(); break;
+            }
+        } else {
+            detail = text.spell(num::bonus{spellDamage(game,100,1)-100}, str::spell{title});
+        }
         break;
     }
     label(r.title,title);
-    label(r.text,"{"+title+"}\n\n"+detail+"\n\n{Reborn hero}");
+    label(r.text,text.specialty(str::title{title}, str::detail{detail}));
 }
 
-void announce(const Book&, const AuraNotice& e, AuraNoticeResult& r)
+void announce(const Book& game, const AuraNotice& e, AuraNoticeResult& r)
 {
-    if (unsigned(e.aura) < 4)
-        label(r.text,string(e.hero)+"'s curse "+curses[e.aura]+" for both armies.");
+    const auto& text = game.text.mortal_heroes;
+    switch (e.aura) {
+    case WeakenAttack: label(r.text,text.attackNotice(e.hero)); break;
+    case WeakenDefense: label(r.text,text.defenseNotice(e.hero)); break;
+    case MinimumDamage: label(r.text,text.damageNotice(e.hero)); break;
+    case SlowArmies: label(r.text,text.speedNotice(e.hero)); break;
+    }
 }
 
 void aura(const Book&, const BattleTraits& e, BattleTraitsResult& r)
 {
     if (e.unit == creature::arrowTowers) return;
     switch (e.aura) {
-    case 0: if (r.attack > 0) r.attack /= 2; break;
-    case 1: if (r.defense > 0) r.defense /= 2; break;
-    case 2: r.high = r.low; break;
-    case 3: if (r.speed >= 2) r.speed /= 2; break;
+    case WeakenAttack: if (r.attack > 0) r.attack /= 2; break;
+    case WeakenDefense: if (r.defense > 0) r.defense /= 2; break;
+    case MinimumDamage: r.high = r.low; break;
+    case SlowArmies: if (r.speed >= 2) r.speed /= 2; break;
     }
 }
 
@@ -427,7 +440,7 @@ void amplify(const Book& game, const DamageContext& hit, int& damage)
 {
     const auto& mage = hit.caster;
     if (!hit.step && damage > 0 && mage.hero >= 0 && mage.reborn &&
-        hit.spell >= 4 && hit.spell == mage.spellSpecialty)
+        hit.spell >= CurseCount && hit.spell == mage.spellSpecialty)
         damage = spellDamage(game,damage,mage.level);
 }
 

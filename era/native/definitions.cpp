@@ -1,4 +1,4 @@
-#include "../vm/rules/internal.h"
+#include "../runtime/internal.h"
 
 namespace Era::Native {
 namespace {

@@ -1,14 +1,12 @@
 """Build a closed, strictly typed rule pack. Use the same linker as the DLL."""
 import argparse
 import json
-import os
 from pathlib import Path
 import re
 import shutil
-import subprocess
 import tempfile
 
-import check_store
+from compiler import Compiler
 import messages
 import schema
 
@@ -262,33 +260,6 @@ def profile_text(names):
             + "".join(f"# {name}\n" for name in names)).encode()
 
 
-def analyze(analyzer, staged, store):
-    def run():
-        check = subprocess.run([analyzer, "--mode=strict", "."], cwd=staged, text=True,
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        output = check.stdout.replace(str(staged) + os.sep, "")
-        require(not check.returncode, output or "Luau analysis failed")
-        if output:
-            print(output.rstrip())
-    store.check("strict Luau", ["luau-analyze", "--mode=strict", "."],
-                {"analyzer": check_store.tool(analyzer), "sources": staged}, run)
-
-
-def linked_profile(linker, checked, profile, enabled, store):
-    selected = "".join(name + "\n" for name in sorted(enabled))
-
-    def run():
-        environment = os.environ.copy()
-        if os.name != "nt":
-            environment["LD_LIBRARY_PATH"] = str(linker.parent)
-        linked = subprocess.run([linker, checked, selected], capture_output=True, text=True, env=environment)
-        reason = linked.stderr.strip() or "native rule link failed"
-        require(not linked.returncode, f"{profile} {reason}")
-
-    inputs = {**check_store.runtime(linker), "pack": checked, "selection": selected}
-    store.check("link " + profile, ["EraLink", "pack", "selection"], inputs, run)
-
-
 def bundle(programs, modules, encounters, profiles):
     header = schema.generate()["era_events.h"]
     version = int(re.search(r"schemaId = 0x([0-9a-f]+)", header)[1], 16)
@@ -310,9 +281,7 @@ def bundle(programs, modules, encounters, profiles):
     return bytes(pack)
 
 
-def stage(staged, additions=(), *, analyzer=None, linker=None, base=ROOT, sdk=False, store=None, development=False):
-    if store is None:
-        store = check_store.Store()
+def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, development=False):
     roots = [base, *additions]
     if development:
         require(base == ROOT and not sdk, "editor tools require the engine source and a separate pack")
@@ -324,7 +293,7 @@ def stage(staged, additions=(), *, analyzer=None, linker=None, base=ROOT, sdk=Fa
     catalog["Encounter"] = list(encounters)
     ids = types(catalog)
     if sdk:
-        require(not additions and base == ROOT and analyzer and linker,
+        require(not additions and base == ROOT and compiler,
                 "only checked, shipped content may refresh the installed SDK")
     elif not additions and base == ROOT:
         require(read(ROOT / "api/ids.luau") == ids, "refresh api/ids.luau with --sdk")
@@ -336,17 +305,17 @@ def stage(staged, additions=(), *, analyzer=None, linker=None, base=ROOT, sdk=Fa
         path.parent.mkdir(exist_ok=True)
         path.write_bytes(src)
     (staged / "contracts.luau").write_text(declarations(modules, locations, catalog), encoding="utf-8")
-    if analyzer:
-        analyze(analyzer, staged, store)
+    if compiler:
+        compiler.analyze(staged)
     pack = bundle(programs, modules, encounters, profiles)
-    if linker:
+    if compiler:
         checked = staged / "era.pack"
         checked.write_bytes(pack)
         # Opening a disabled pack checks individual bindings. The selected
         # set can also introduce cross-feature cycles or inconsistent sites.
         for profile, enabled in [("pack", []), *profiles.items()]:
-            linked_profile(linker, checked, profile, enabled, store)
-    if sdk and not store.plan:
+            compiler.link(checked, profile, enabled)
+    if sdk and not compiler.plan:
         publish(ROOT / "api/ids.luau", ids)
     return pack, list(modules)
 
@@ -374,16 +343,16 @@ def main():
     parser.add_argument("--preset", choices=PRESETS, help="write a playable --profile instead of a commented template")
     parser.add_argument("--enable", default=[], action="append", metavar="FEATURE",
                         help="include one feature in --profile, alone or with a preset, repeatable")
-    parser.add_argument("--plan", action="store_true", help="show pending checks without running or publishing")
-    parser.add_argument("--show-checks", action="store_true", help="show check keys and cache hits")
+    parser.add_argument("--plan", action="store_true", help="show pending build steps without running or publishing")
+    parser.add_argument("--verbose", action="store_true", help="show build keys and cache hits")
     args = parser.parse_args()
-    store = check_store.Store(plan=args.plan, report=check_store.report if args.plan or args.show_checks else None)
     try:
         tools = []
         for cmd in (args.analyzer, args.linker):
             path = shutil.which(cmd)
             require(path, f"missing {cmd}")
             tools.append(Path(path).resolve())
+        compiler = Compiler(*tools, plan=args.plan, verbose=args.verbose)
         require(not args.output or not args.profile or args.output.resolve() != args.profile.resolve(),
                 "output and profile need separate paths")
         for path in (args.output, args.profile):
@@ -392,8 +361,8 @@ def main():
         require(not (args.preset or args.enable) or args.profile, "selection needs a --profile destination")
         require(all(FILE.fullmatch(key) for key in args.enable), "invalid feature name")
         with tempfile.TemporaryDirectory() as tmp:
-            pack, modules = stage(Path(tmp), args.add, analyzer=tools[0], linker=tools[1],
-                                  base=args.source.resolve(), sdk=args.sdk, store=store, development=args.development)
+            pack, modules = stage(Path(tmp), args.add, compiler=compiler, base=args.source.resolve(),
+                                  sdk=args.sdk, development=args.development)
             template = profile_text(modules)
             if args.preset or args.enable:
                 enabled = list(args.enable)
@@ -404,9 +373,9 @@ def main():
                 require(len(set(enabled)) == len(enabled), "duplicate feature selection")
                 require(not set(enabled).difference(modules), "unknown feature selection")
                 if args.enable:
-                    linked_profile(tools[1], Path(tmp) / "era.pack", "profile", enabled, store)
+                    compiler.link(Path(tmp) / "era.pack", "profile", enabled)
                 template = "".join(f"{name} 1\n" for name in sorted(enabled)).encode()
-        if store.plan:
+        if compiler.plan:
             return
         if args.profile:
             publish(args.profile, template)

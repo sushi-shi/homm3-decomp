@@ -111,6 +111,23 @@
   },
   "mortal_heroes": {
     "description": "Defeated heroes leave the hiring pool to fresh successors with new specialties and starting skills. Retreat and surrender keep a hero's career intact.",
+    "messages": {
+      "specialty": "{{{title}}}\n\n{detail}\n\n{{Reborn hero}}",
+      "skill": "Starts with Advanced {skill} and specializes in this skill.",
+      "creature": "Improves the fighting ability of {troops} as the hero levels up.",
+      "income": "Provides {amount:int} {resource} per day.",
+      "upgrade": "Can train {first} and {second} into {troops}.",
+      "spell": "Adds {bonus:int}% damage per hero level to {spell}.",
+      "aura": "Aura of Curse",
+      "attackCurse": "The aura halves Attack for both armies.",
+      "defenseCurse": "The aura halves Defense for both armies.",
+      "damageCurse": "The aura forces minimum damage for both armies.",
+      "speedCurse": "The aura halves Speed for both armies.",
+      "attackNotice": "{hero}'s curse halves Attack for both armies.",
+      "defenseNotice": "{hero}'s curse halves Defense for both armies.",
+      "damageNotice": "{hero}'s curse forces minimum damage for both armies.",
+      "speedNotice": "{hero}'s curse halves Speed for both armies."
+    },
     "builtin": true,
     "bindings": [
       {"rule": "missions_rates.specialty", "at": [{"on": "attribute", "stat": "power", "allow": {"baseRate": true}}]}

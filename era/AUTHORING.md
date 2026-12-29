@@ -294,7 +294,7 @@ can reinforce only a kind already present. `"living":true` narrows eligible
 opponents or a party. `permanent` excludes temporary formations. `skill`,
 `worn`, `creature`, `companion` and `encounter` restrict bearers where the
 view has one. A learned skill supplies its own rank. The
-[linker](vm/rules/link.cpp) checks these combinations.
+[linker](runtime/link.cpp) checks these combinations.
 
 To request chance, grant `"draw":true` and return a distribution in place
 of one step or term. The following has a 1 in 5 chance of applying stun.
