@@ -773,7 +773,6 @@ void describeRival(const hero& h,HeroLevel& e)
         return;
     LevelRival& rival=e.rival;
     rival.active=true;
-    rival.tyrant=read(TyrantPlayer,0)==e.owner+1;
     challenge(rival.options);
     if (e.phase!=HeroLevelPhaseLearned)
         return;
@@ -1160,7 +1159,6 @@ bool describeFounders(const hero& h, TurnActor& e)
         return false;
     TurnFounders& f=e.founders;
     f.active=true;
-    f.tyrant=read(TyrantPlayer,0)==e.player+1;
     specialty(f.current,h.id);
     // The candidates of the two classes share a single faction pool.
     const int first=h.hero_class/2*16;

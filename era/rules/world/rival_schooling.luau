@@ -1,5 +1,6 @@
 --!strict
 local E = require("../api/events")
+local Tyranny = require("../economy/tyranny")
 local G = require("../api/game")
 local C = require("../api/catalog")
 
@@ -27,7 +28,7 @@ end
 
 local function retrain(e: E.HeroLevel, r: E.HeroLevelResult)
     local hero = e.rival
-    if e.phase ~= "learned" or not hero.active or hero.tyrant or hero.rank < 1 or hero.rank > 2 then return end
+    if e.phase ~= "learned" or not hero.active or Tyranny.leads(e.owner) or hero.rank < 1 or hero.rank > 2 then return end
     r.action = "retrain"
     if not hero.bare then return end
 
@@ -93,7 +94,7 @@ local function retrain(e: E.HeroLevel, r: E.HeroLevelResult)
 end
 
 local function travel(e: E.HeroLevel, r: E.HeroLevelResult)
-    if e.phase ~= "lessons" or not e.rival.active or e.rival.tyrant then return end
+    if e.phase ~= "lessons" or not e.rival.active or Tyranny.leads(e.owner) then return end
     local first = G.measure("limit", 0, {rank = 1, low = 1})
     if e.level < first then return end
     r.action = "travel"

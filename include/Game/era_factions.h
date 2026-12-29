@@ -8,10 +8,21 @@ class town;
 struct type_point;
 
 namespace Era {
-// Pass -1 when no Tyrant has claimed a town.
-void offerExtensionHeroes(int tyrant);
-void foundKingdom();
-void tyrantNotice(int player);
+// Heroes of the extensions that the map neither places nor names. With the
+// option for them every tavern may offer them.
+bool unplacedExtensionHero(int id);
+void offerExtensionHeroes();
+// Leaves one of them to the taverns of a single player.
+bool offerHero(int id, int player);
+// Whether the taverns of a player may offer this hero now.
+bool canRecruit(int id, int player);
+// A vacant color joins the game without allies. It may last some days
+// without a town, -1 for any time.
+bool enterPlayer(int color, int days);
+// Takes a town as in a conquest.
+bool captureTown(town& site, int player);
+// Puts a free hero at the gate, in the service of the town's owner.
+bool stationHero(town& site, hero& who);
 // A script moves a town to another player, which is no capture.
 bool handover();
 // A roaming leader exists only during this encounter, including rematches.

@@ -174,10 +174,9 @@ void applyRestrictions(bool loading)
                 bans |= 1u << i;
         store(ArtifactBans, 0, bans);
     }
-    // 1000 es, lines 65-70. The Tyrant gets the first chance to take
-    // these heroes before option 100 releases them to all taverns.
-    if (!loading && !handles(onTyrant))
-        offerExtensionHeroes(-1);
+    // 1000 es, lines 65-70. Option 100 releases them to all taverns.
+    if (!loading)
+        offerExtensionHeroes();
 }
 
 // Prefer the same level. On a restricted map take the nearest available

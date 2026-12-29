@@ -734,7 +734,6 @@ void startTurn(int player)
     tavernArmies(player);
     if (!ready.before(2500))
         return;
-    tyrantNotice(player);
     if (!ready.before(2400))
         return;
     capTowns(player);

@@ -65,7 +65,6 @@ void calendar(Turn& e, int phase, int player, bool first)
         e.relics[item] = relicAvailable(141 + item);
     e.difficulty = gpGame->sSetup.difficulty;
     e.mithril = hasMithril();
-    const int tyrant = read(TyrantPlayer, 0) - 1;
     int firstHuman = -1;
     for (int i = 0; i < kNumPlayers; ++i) {
         Ally& p = e.players[i];
@@ -73,7 +72,6 @@ void calendar(Turn& e, int phase, int player, bool first)
         p.human = gpGame->IsHuman(i);
         p.localHuman = gpGame->IsLocalHuman(i);
         p.team = gpGame->GetTeam(i);
-        p.tyrant = i == tyrant;
         if (phase == TurnPhaseSettle && p.alive && !p.human &&
             (gpGame->player[i].numHeroes || gpGame->player[i].numTowns)) {
             Wallet target = {0};

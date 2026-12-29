@@ -41,7 +41,10 @@
     "messages": {
       "united": "The {color} Tyrant has united the neutral towns under one banner."
     },
-    "events": {"Tyrant": "holdings.unite"},
+    "events": {
+      "MapPrepared": {"rule": "tyranny.unite", "priority": 7100},
+      "TurnStarted": {"rule": "tyranny.proclaim", "priority": 2500}
+    },
     "attributes": ["limit", "reward"],
     "bindings": [
       {"rule": "towns_rates.roster", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},

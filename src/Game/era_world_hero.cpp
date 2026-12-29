@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_factions.h"
 #include "advmgr.h"
 #include "cmbtmgr.h"
 #include "creaturetype.h"
@@ -300,6 +301,14 @@ int heroOfferTroops(hero& self, Call& c)
         return refuse(c, "nobody can answer");
     do_monster_join_dialog(&self, TCreatureType(unit), count);
     return Done;
+}
+
+int heroUnused(hero& self, Call& c) { return number(c, unplacedExtensionHero(self.id)); }
+int heroRecruitable(hero& self, Call& c) { return number(c, findPlayer(c.args[0]) && canRecruit(self.id, c.args[0])); }
+
+int heroOffer(hero& self, Call& c)
+{
+    return findPlayer(c.args[0]) && offerHero(self.id, c.args[0]) ? Done : refuse(c, "the map has a use for this hero");
 }
 
 int heroDecisive(hero& self, Call& c)

@@ -1,7 +1,6 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
-local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
@@ -117,22 +116,7 @@ local function delivery(_: E.WeekStarted, _: E.WeekStartedResult)
     end)
 end
 
-local function unite(e: E.Tyrant, r: E.TyrantResult)
-    if e.towns <= 0 or e.limit <= 0 then return end
-    r.take, r.taverns, r.mines, r.unguarded = true, true, true, true
-    r.heroes = G.measure("limit", 0, {rank = e.difficulty, low = 1, high = e.limit})
-    local function endowment(base: number): number
-        return G.measure("reward", base, {rank = e.difficulty + e.towns, high = 1000000})
-    end
-    local supplies, scarce = endowment(5), endowment(3)
-    r.resources.wood, r.resources.ore = supplies, supplies
-    r.resources.mercury, r.resources.sulfur = scarce, scarce
-    r.resources.crystal, r.resources.gems = scarce, scarce
-    r.resources.gold = endowment(10000)
-    r.message = T.tyrant.united({color = e.name})
-end
-
 return table.freeze({
     market = market, dig = dig, oreLeft = oreLeft,
-    harvest = harvest, delivery = delivery, release = release, unite = unite, commonDivisor = commonDivisor,
+    harvest = harvest, delivery = delivery, release = release, commonDivisor = commonDivisor,
 })

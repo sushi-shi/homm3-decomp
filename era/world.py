@@ -141,6 +141,8 @@ query("Game", "canAlly", [("teams", List(INT))], BOOL,
       "Whether the map can be won with these teams, one for each color from red on, -1 to keep one: a person must "
       "not be allied with the player to beat, and at least two teams have to fight.")
 command("Game", "setTeams", [("teams", List(INT))], "Put every color on a team. Refused as in `canAlly`.")
+get("Game", "vacancy", Ref("Player"), "A color nobody plays that a rule can bring into the game.")
+get("Game", "maxHeroes", INT, "How many heroes a player can have on the map.")
 get("Game", "players", List(Ref("Player")), "The players still in the game, by color.")
 get("Game", "towns", List(Ref("Town")), "Every town, by number.")
 get("Game", "heroes", List(Ref("Hero")), "Every hero, also those in the pool, in prison and dead.")
@@ -316,6 +318,10 @@ query("Game", "note", [("text", TEXT)], BOOL, "Write a line to era.log, to see w
 entity("Player", "playerData", "A color in the scenario.")
 get("Player", "color", INT, "0 red to 7 pink.")
 get("Player", "name", TEXT, "The player's name.")
+get("Player", "colorName", TEXT, "The name of the color.")
+command("Player", "enter", [("days", INT)],
+        "Bring a vacant color into the game as a computer player without allies and without a stock. It may last some "
+        "days without a town, -1 for any time. Refused if somebody plays the color or all teams are taken.")
 get("Player", "human", BOOL, "Played by a person.")
 get("Player", "present", BOOL, "A person plays this color at this computer.")
 get("Player", "alive", BOOL, "Still in the game.")
@@ -324,7 +330,6 @@ get("Player", "towns", List(Ref("Town")), "The towns of this player.")
 get("Player", "heroes", List(Ref("Hero")), "The heroes of this player on the map.")
 get("Player", "allHeroes", List(Ref("Hero")), "Every hero of this player by number, also those inside a town.")
 query("Player", "resource", [("id", INT)], INT, "The stock of one resource.")
-get("Player", "colorName", TEXT, "The name of the color.")
 query("Player", "sees", [("square", Ref("Square"))], BOOL, "Whether the player has explored a square.")
 command("Player", "shroud", [("center", Ref("Square")), ("radius", INT)],
         "Hide the land around a square from every other team.")
@@ -361,6 +366,10 @@ get("Town", "y", INT, "Row of the entrance.")
 get("Town", "z", INT, "0 on the surface, 1 underground.")
 get("Town", "goal", BOOL, "The map's victory condition depends on this town, or may depend on any town.")
 get("Town", "decisive", BOOL, "Losing or taking this very town ends the scenario.")
+command("Town", "capture", [("player", Ref("Player"))], "Take the town for a player as in a conquest. Its troops are gone.")
+command("Town", "station", [("hero", Ref("Hero"))],
+        "Put a hero from the pool at the gate, in the service of the town's owner. Refused if somebody stands there "
+        "or the owner has too many heroes.")
 command("Town", "transfer", [("player", Ref("Player", optional=True))],
         "Hand the town over with its troops, the hero inside and the visitor, or to nobody, which dismisses both "
         "heroes. Refused if the player has no room.")
@@ -413,6 +422,9 @@ var("Hero", "luckBonus", INT, "Luck from events that lasts until the next battle
 get("Hero", "book", BOOL, "Carries a spell book.")
 get("Hero", "experienceRoom", INT, "Experience the hero can still gain before the level limit of the map.")
 query("Hero", "primary", [("stat", INT)], INT, "Attack 0, defense 1, power 2, knowledge 3, with all bonuses.")
+get("Hero", "unused", BOOL, "A hero of the extensions that this map neither places nor names.")
+query("Hero", "recruitable", [("player", Ref("Player"))], BOOL, "Whether the taverns of a player may offer the hero now.")
+command("Hero", "offer", [("player", Ref("Player"))], "Leave an unused hero to the taverns of this player alone.")
 get("Hero", "decisive", BOOL, "Losing or beating this very hero ends the scenario.")
 get("Hero", "captive", BOOL, "Waits in a prison on the map.")
 get("Hero", "available", BOOL, "May appear in a tavern.")

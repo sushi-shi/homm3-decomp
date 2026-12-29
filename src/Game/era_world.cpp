@@ -842,8 +842,7 @@ static bool validStateValue(Field field, int value)
         // One byte per unclaimed trail artifact, stored as its index plus one.
         return (value & 255) <= kNumArtifactTypes && (unsigned(value) >> 8) <= kNumArtifactTypes;
     // Player and hero references are one-based. A missing entry denotes
-    // none. Old saves can also announce a newly founded kingdom.
-    case TyrantPlayer:
+    // none.
     case Outlaws:
     case InvaderTeam:
         return value >= 1 && value <= kNumPlayers;
@@ -1062,12 +1061,11 @@ static void beginMap()
     plantTrees();
     // OnAfterErmInited, before the scripts of the first day.
     startResearch();
-    // First Money and the Tyrant run on OnAfterErmInstructions. Rules from
-    // 7300 up may ask who sees the map before the Tyrant is founded. The
-    // replacements of script 78 run later, on the first day's timer.
+    // First Money and the Tyrant run on OnAfterErmInstructions, the question
+    // who sees the map before the Tyrant. The replacements of script 78 run
+    // later, on the first day's timer.
     grantStart();
-    rules.before(7300);
-    foundKingdom();
+    rules.before(7090);
     // Option 882 also runs on OnAfterErmInstructions.
     const SiteScan supply(SiteStageStock);
     if (supply.selected(DEAD_GUY)) {

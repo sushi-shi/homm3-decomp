@@ -68,6 +68,19 @@ int townDecisive(town& self, Call& c)
                      (win.Type == eVCCaptureTown && self.id == gpGame->GetTownId(win.TownX, win.TownY, win.TownZ)));
 }
 
+int townCapture(town& self, Call& c)
+{
+    if (!findPlayer(c.args[0]) || gpGame->playerDead[c.args[0]])
+        return refuse(c, "the player is out of the game");
+    return self.playerOwner != c.args[0] && captureTown(self, c.args[0]) ? Done : refuse(c, "the town is theirs already");
+}
+
+int townStation(town& self, Call& c)
+{
+    hero* who = findHero(c.args[0]);
+    return who && stationHero(self, *who) ? Done : refuse(c, "the hero is not free or finds no place");
+}
+
 int townTransfer(town& self, Call& c)
 {
     const int player = c.args[0] < 0 ? NO_PLAYER : c.args[0];

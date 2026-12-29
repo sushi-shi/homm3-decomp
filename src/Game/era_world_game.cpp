@@ -160,6 +160,9 @@ int gameResourceName(Call& c)
     return words(c, c.args[0] == NUM_RESOURCES ? "Mithril" : gResourceNames[c.args[0]]);
 }
 
+int gameVacancy(Call& c) { return handle(c, vacantColor()); }
+int gameMaxHeroes(Call& c) { return number(c, maxHeroes()); }
+
 int gamePlayers(Call& c)
 {
     for (int i = 0; i < kNumPlayers; ++i)
@@ -287,6 +290,15 @@ int gameStore(Call& c)
 
 int playerColor(playerData& self, Call& c) { return number(c, colorOf(self)); }
 int playerName(playerData& self, Call& c) { return words(c, gpGame->GetPlayerName(colorOf(self))); }
+int playerColorName(playerData& self, Call& c) { return words(c, gColors[colorOf(self)]); }
+
+int playerEnter(playerData& self, Call& c)
+{
+    if (c.args[0] < -1 || c.args[0] > 127)
+        return fault(c, "a player lasts -1 to 127 days without a town");
+    return enterPlayer(colorOf(self), c.args[0]) ? Done : refuse(c, "the color or a team is not free");
+}
+
 int playerHuman(playerData& self, Call& c) { return number(c, gpGame->IsHuman(colorOf(self))); }
 
 bool present(const playerData& self)
@@ -343,8 +355,6 @@ int playerAllied(playerData& self, Call& c)
 {
     return number(c, findPlayer(c.args[0]) && gpGame->OnSameTeam(colorOf(self), c.args[0]));
 }
-
-int playerColorName(playerData& self, Call& c) { return words(c, gColors[colorOf(self)]); }
 
 int playerSees(playerData& self, Call& c)
 {

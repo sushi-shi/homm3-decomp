@@ -241,7 +241,6 @@ void treasury(town& site, int newOwner, bool visible)
     e.incoming = unsigned(newOwner) < kNumPlayers ? newOwner : -1;
     e.visible = visible;
     e.gift = handover();
-    e.tyrant = e.former >= 0 && read(TyrantPlayer, 0) == former + 1;
     TownCapturedResult r;
     emit(e, r);
 }

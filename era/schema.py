@@ -264,7 +264,7 @@ inventory = record("Inventory", body=Array(Range(-1,170),19), pack=Array(Range(-
                    bodySpells=Array(Range(-1,69),19), packSpells=Array(Range(-1,69),64), switches=integer)
 
 ally = record("Ally", alive=bool, human=bool, team=integer, localHuman=bool,
-              capacity=Array(stock, 8), tyrant=bool)
+              capacity=Array(stock, 8))
 # The Difficulty Mod's options for this map. -1 defers to the launcher's profile.
 # "reward" is the chance worked out at the last edit, "doubled" the mark that the
 # first Monday leaves for the starting troops.
@@ -395,7 +395,7 @@ turnTown = record("TurnTown", id=integer, faction=integer, dwelling=Array(bool,7
 # A starting replacement needs only the specialty, never a hero's
 # equipment or a speculative change to a prospective recruit.
 turnSpecialty = record("TurnSpecialty", id=Range(0,155), ability=integer, subject=integer)
-turnFounders = record("TurnFounders", active=bool, tyrant=bool, current=turnSpecialty,
+turnFounders = record("TurnFounders", active=bool, current=turnSpecialty,
                       count=Range(0,16), choices=Array(turnSpecialty,16))
 actorSubject = Choice("hero town")
 actorAction = Choice("pass supply magic grow exchange reduce prefer stow replace bless")
@@ -780,7 +780,7 @@ event("Mustering", dict(town=Ref("Town", always=True)), dict(handled=bool))
 # A town is about to change hands. Both owners are still as before.
 # "gift" is a handover, not a conquest.
 event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"),
-                           visible=bool, gift=bool, tyrant=bool), dict())
+                           visible=bool, gift=bool), dict())
 
 # Two computers are about to fight. The game only estimates such a battle.
 # A rule whose creatures or heroes change it asks for a real one, unseen.
@@ -993,10 +993,6 @@ event("Reinforce", dict(hp=damage, charges=stat), dict(creature=creatureId,
                          count=amount, radius=Range(0, 19), notice=Text(128)))
 
 
-event("Tyrant", dict(difficulty=Range(0, 4), towns=Range(0, 72),
-                     limit=Range(1, 8), name=Text(48)),
-      dict(take=bool, taverns=bool, mines=bool, unguarded=bool, heroes=Range(0, 8),
-           resources=bonus, message=Text(256)))
 event("Raid", dict(day=integer, human=bool, neutral=bool, fort=bool, difficulty=Range(0, 4), roll=chance),
       dict(invade=bool, chance=chance, resources=bonus, days=Range(0, 128), experience=amount,
            spells=Range(0, 10), maxLevel=Range(0, 5), equipment=bool,
@@ -2387,7 +2383,7 @@ rankChange=record("EngineeringChange", index=Range(0,23), expected=mastery, rank
 equipmentLesson=record("EquipmentLesson", upgrade=rankChange, note=Text(1100), primary=Range(0,4), praise=Text(200))
 # Live computer heroes after the setup pass. A retraining listener gets
 # the hero's own ranks in one fresh view with the equipment removed.
-levelRival = record("LevelRival", active=bool, tyrant=bool, rank=Range(0,20),
+levelRival = record("LevelRival", active=bool, rank=Range(0,20),
                     ability=integer, subject=integer, schools=integer, bare=bool,
                     skills=Array(mastery,28), options=challenge)
 levelStudy = record("LevelStudy", portal=bool, fly=bool, steps=Range(0,48),

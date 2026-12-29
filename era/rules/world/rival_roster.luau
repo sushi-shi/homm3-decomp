@@ -1,5 +1,6 @@
 --!strict
 local E = require("../api/events")
+local Tyranny = require("../economy/tyranny")
 local State = require("../api/state")
 local lastHire = State.record().counter()
 local G = require("../api/game")
@@ -71,7 +72,7 @@ local function ranking(e: E.Turn, r: E.TurnResult)
     end
     if e.phase ~= "begin" or not computer(e) then return end
     if e.subject == "summary" then
-        if e.players[e.player].tyrant then r.ranking.write = true else r.walk = "ranking" end
+        if Tyranny.leads(e.player) then r.ranking.write = true else r.walk = "ranking" end
     elseif e.subject == "ranking" then
         local order: {Entry} = {}
         for i = 0, e.candidates.count - 1 do
@@ -91,7 +92,7 @@ end
 
 local function founder(e: E.TurnActor, r: E.TurnActorResult)
     local f = e.founders
-    if not f.active or f.tyrant or specialty(f.current.ability, f.current.subject) >= 100 then return end
+    if not f.active or Tyranny.leads(e.player) or specialty(f.current.ability, f.current.subject) >= 100 then return end
     local best = 99
     for i = 0, f.count - 1 do
         local candidate = f.choices[i]
@@ -137,7 +138,7 @@ end
 
 local function draft(e: E.Turn, r: E.TurnResult)
     if e.phase ~= "begin" or e.subject ~= "summary" or not computer(e) or e.day <= 1
-        or lastHire.get(e.memory) == e.day or not e.mapOpen or e.players[e.player].tyrant then return end
+        or lastHire.get(e.memory) == e.day or not e.mapOpen or Tyranny.leads(e.player) then return end
     r.walk = "tavern"
 end
 

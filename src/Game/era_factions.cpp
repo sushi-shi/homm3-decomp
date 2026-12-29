@@ -548,23 +548,6 @@ void settleHero(hero& who, int owner, type_point point)
         gpGame->player[owner].currHero = who.id;
 }
 
-// The day's first message for each human player: who the tyrant is.
-void tyrantNotice(int player)
-{
-    int color = read(TyrantPlayer, 0) - 1;
-    if (!handles(onTyrant) || color < 0 || gpGame->get_current_turn() != 1 || !gpGame->player[player].IsLocalHuman())
-        return;
-    Tyrant e = { gpGame->sSetup.difficulty, 1, maxHeroes() };
-    if (gColors[color])
-        strncpy(e.name, gColors[color], sizeof(e.name) - 1);
-    TyrantResult r = {0};
-    if (!emit(e, r) || !r.message[0])
-        return;
-    launch_sample("Graveyard.wav");
-    NormalDialog(r.message, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, color,
-                 -1, 0, -1, 0, -1, 0);
-}
-
 // Standalone maps normally exclude the whole special roster. A map that
 // enabled particular special heroes has made its own selection.
 static bool defaultExtensionMask()
@@ -577,7 +560,7 @@ static bool defaultExtensionMask()
     return true;
 }
 
-static bool unplacedExtensionHero(int id)
+bool unplacedExtensionHero(int id)
 {
     const NewSMapHeader& map = gpGame->sMapHeader;
     const THeroID which = THeroID(id);
@@ -592,125 +575,70 @@ static bool unplacedExtensionHero(int id)
         akHeroTraits[id].m_special && defaultExtensionMask();
 }
 
-void offerExtensionHeroes(int tyrant)
+void offerExtensionHeroes()
 {
-    const bool everyone = extensionHeroes();
-    if (!everyone && unsigned(tyrant)>=kNumPlayers)
-        return;
-    for (int id=eHeroSirMullich; id<kNumHeroes; ++id) {
-        if (!unplacedExtensionHero(id))
-            continue;
-        if (!everyone) {
-            gpGame->m_heroPoolMap[id].reset();
-            gpGame->m_heroPoolMap[id].set(tyrant);
-        }
-        gpGame->heroAllocInfo[id]=hero::HERO_AVAILABILITY_FREE;
-    }
+    if (extensionHeroes())
+        for (int id=eHeroSirMullich; id<kNumHeroes; ++id)
+            if (unplacedExtensionHero(id))
+                gpGame->heroAllocInfo[id]=hero::HERO_AVAILABILITY_FREE;
 }
 
-void foundKingdom()
+bool offerHero(int id, int player)
 {
-    if (!handles(onTyrant))
-        return;
-    const int color = vacantColor();
+    if (!unplacedExtensionHero(id))
+        return false;
+    gpGame->m_heroPoolMap[id].reset();
+    gpGame->m_heroPoolMap[id].set(player);
+    gpGame->heroAllocInfo[id]=hero::HERO_AVAILABILITY_FREE;
+    return true;
+}
+
+bool canRecruit(int id, int player)
+{
+    return freeFor(id,-1,player);
+}
+
+bool enterPlayer(int color, int days)
+{
     const int team = freeTeam();
-    if (color < 0 || team < 0) {
-        offerExtensionHeroes(-1);
-        return;
-    }
-    Tyrant e = { gpGame->sSetup.difficulty, 0, maxHeroes() };
-    if (gColors[color])
-        strncpy(e.name, gColors[color], sizeof(e.name) - 1);
-    int i;
-    // Reserve actual neutral holdings before reviving a seat. A covered
-    // gate or a town with a resident hero cannot host a starting leader.
-    int towns[playerData::TOWN_SLOT_COUNT];
-    bool tavern = false;
-    for (i = 0; i < gpGame->townPool.size(); ++i) {
-        const town& site = gpGame->townPool[i];
-        if (site.playerOwner != NO_PLAYER || site.garrisonHero >= 0 || site.occupyingHero >= 0 ||
-            site.id != i || !site.get_location().is_valid())
-            continue;
-        const NewmapCell& gate = *gpGame->get_cell(site.get_location());
-        if (!gate.is_trigger || gate.type != TOWN || gate.extraInfo != i)
-            continue;
-        if (e.towns == playerData::TOWN_SLOT_COUNT) {
-            offerExtensionHeroes(-1);
-            return;
-        }
-        towns[e.towns++] = i;
-        if (site.HasBuilding(TAVERN_ID,false) || site.can_build(TAVERN_ID))
-            tavern = true;
-    }
-    // Prefer eligible extension heroes. A map without them can still
-    // support the new faction using ordinary heroes legal for that seat.
-    int queue[kNumHeroes];
-    int waiting = 0;
-    for (i = 0; i < eHeroSirMullich; ++i)
-        if (freeFor(i,-1,color))
-            queue[waiting++] = i;
-    const int ordinary = waiting;
-    for (i = eHeroSirMullich; i < kNumHeroes; ++i)
-        if (unplacedExtensionHero(i))
-            queue[waiting++] = i;
-    TyrantResult r = {0};
-    playerData& p = gpGame->player[color];
-    if (!tavern || !waiting || !emit(e,r) || !r.take || !r.taverns || r.heroes <= 0) {
-        offerExtensionHeroes(-1);
-        return;
-    }
-    activate(color,team,r.resources,-1);
-    store(TyrantPlayer, 0, color + 1);
-    for (int n = 0; n < e.towns; ++n) {
-        const int place = towns[n];
-        town& site = gpGame->townPool[place];
-        // CA:O goes the way of a conquest: the troops that held the town are gone.
-        // At map start the game suppresses capture records. The CA:O
-        // receiver still puts each transfer in the other players' replay.
-        if (gbInNewGameSetup)
-            gpGame->record_claim_town(place, color);
-        gpGame->ClaimTown(place, color, false, false);
-        site.builtThisTurn = 0;
-        if (!site.HasBuilding(TAVERN_ID, false)) {
-            if (!site.can_build(TAVERN_ID))
-                continue;
-            site.create_building(TAVERN_ID);
-        }
-        if (p.numHeroes >= r.heroes || p.numHeroes >= playerData::HERO_SLOT_COUNT || !waiting)
-            continue;
-        const int pick = Random(waiting > ordinary ? ordinary : 0,waiting-1);
-        const int id = queue[pick];
-        queue[pick] = queue[--waiting];
-        hero* who = gpGame->GetHero(THeroID(id));
-        if (!who->heroArmy.HasCreatures())
-            gpGame->SetRandomHeroArmies(THeroID(id), false, false);
-        // HE:P/O puts the hero in the roster without changing the map's
-        // starting hero count or recording a hire. Sight is updated below.
-        who->assignMapPosition(color, site.get_location(), true);
-        site.occupyingHero = who->id;
-    }
-    p.currTown = towns[0];
-    if (p.numHeroes)
-        p.currHero = p.heroes[0];
-    if (r.mines)
-        for (i = 0; i < gpGame->minePool.size(); ++i) {
-            mine& source = gpGame->minePool[i];
-            const type_point at(source.mapX,source.mapY,source.mapZ);
-            if (source.playerOwner != NO_PLAYER || unsigned(source.type) >= NUM_RESOURCES ||
-                source.is_abandoned || source.m_guards.HasCreatures() || !at.is_valid())
-                continue;
-            const NewmapCell* gate = gpGame->get_cell(at);
-            if (gate->get_map_object() == MINE && gate->get_map_extraInfo() == i)
-                source.playerOwner = color;
-        }
-    if (r.unguarded)
-        for (i = 0; i < gpGame->generatorPool.size(); ++i) {
-            generator& site = gpGame->generatorPool[i];
-            if (site.get_owner() == NO_PLAYER && !site.guards.HasCreatures())
-                site.set_owner(color);
-        }
-    offerExtensionHeroes(color);
-    gpGame->ResetAllPlayerVisibility();
+    if (color != vacantColor() || team < 0)
+        return false;
+    Bonus nothing = {0};
+    activate(color,team,nothing,days);
+    return true;
+}
+
+bool captureTown(town& site, int player)
+{
+    // CA:O goes the way of a conquest: the troops that held the town are gone.
+    // At map start the game suppresses capture records. The CA:O
+    // receiver still puts each transfer in the other players' replay.
+    if (gbInNewGameSetup)
+        gpGame->record_claim_town(site.id, player);
+    gpGame->ClaimTown(site.id, player, false, false);
+    site.builtThisTurn = 0;
+    playerData& p = gpGame->player[player];
+    if (p.currTown < 0)
+        p.currTown = site.id;
+    return site.playerOwner == player;
+}
+
+bool stationHero(town& site, hero& who)
+{
+    const int player = site.playerOwner;
+    if (unsigned(player) >= kNumPlayers || site.occupyingHero >= 0 || !available(who.id) ||
+        gpGame->player[player].numHeroes >= playerData::HERO_SLOT_COUNT)
+        return false;
+    if (!who.heroArmy.HasCreatures())
+        gpGame->SetRandomHeroArmies(who.id, false, false);
+    // HE:P/O puts the hero in the roster without changing the map's
+    // starting hero count or recording a hire.
+    who.assignMapPosition(player, site.get_location(), true);
+    site.occupyingHero = who.id;
+    gpGame->SetVisibility(who.mapX,who.mapY,who.mapZ,player,who.GetVisibility(),false);
+    if (gpGame->player[player].currHero < 0)
+        gpGame->player[player].currHero = who.id;
+    return true;
 }
 
 static bool openField(const NewmapCell& c)
