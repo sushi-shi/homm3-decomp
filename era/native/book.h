@@ -88,7 +88,6 @@ struct Book {
     struct Data {
         std::map<std::string, int> limits, settings;
         std::map<int, std::array<int,3>> skillRates;
-        std::map<int, int> upgrades, fort;
         std::map<int, std::map<std::string,int>> traits;
         Content content;
     } data;

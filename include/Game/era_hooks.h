@@ -46,6 +46,7 @@ int growthOf(const town& site, int dwelling, int base);
 int conquestOf(const town& site, const hero& who, int base);
 // The switches and limits of the engine are set. The rules may change them.
 void configuring(bool loading);
+bool beingConfigured();
 // The name for the automatic save of this player, empty for the usual one.
 std::string autosaving(int player);
 // Before the game's own visit. True if a rule took the visit over.

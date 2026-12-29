@@ -42,4 +42,12 @@ inline bool ordinaryUnit(int id)
     return unitAvailable(id) && !(id >= 160 && id <= 163) && !(id >= 174 && id <= 191);
 }
 }
+namespace Era {
+// The upgrades of the definitions, before the rules add theirs.
+void configureUpgrades();
+// The creature can become another one everywhere.
+void trainInto(int unit, int next);
+// Only a Hill Fort offers it. False if there is an upgrade already.
+bool retrain(int unit, int next, bool free);
+}
 #endif

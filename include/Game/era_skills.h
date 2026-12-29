@@ -50,6 +50,10 @@ public:
 void leaveHospital();
 void configureRoster();
 void restoreRoster();
+// While the game is configured: a town breeds other creatures in a tier from
+// 0, or its castle adds fewer to the growth.
+void changeLine(int town, int tier, int basic, int upgraded);
+void slowCastle(int town, int tier, int less);
 int originalDwelling(int town,int slot);
 int castleGrowth(int faction, int unit, int growth);
 }

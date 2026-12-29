@@ -5,6 +5,7 @@
 #include "era_calendar.h"
 #include "era_charter.h"
 #include "era_creatures.h"
+#include "era_hooks.h"
 #include "era_landmarks.h"
 #include "era_options.h"
 #include "era_skills.h"
@@ -169,6 +170,24 @@ int creatureRaiseCost(TCreatureTypeTraits& self, Call& c)
     else
         self.cost[resource] = price;
     return Done;
+}
+
+int creatureTrainInto(TCreatureTypeTraits&, Call& c)
+{
+    if (!findCreature(c.args[0]))
+        return fault(c, "this game lacks the creature");
+    if (!beingConfigured())
+        return refuse(c, "the upgrades are ready");
+    trainInto(c.id, c.args[0]);
+    return Done;
+}
+
+int creatureRetrain(TCreatureTypeTraits&, Call& c)
+{
+    if (!findCreature(c.args[0]))
+        return fault(c, "this game lacks the creature");
+    return beingConfigured() && retrain(c.id, c.args[0], c.args[1] != 0) ? Done :
+        refuse(c, "it has an upgrade, or the upgrades are ready");
 }
 
 int creatureIs(TCreatureTypeTraits& self, Call& c)

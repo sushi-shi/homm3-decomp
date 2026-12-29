@@ -216,13 +216,18 @@ int incomeOf(const town& site, int base) { return numberOf(site, TownNumberIncom
 int growthOf(const town& site, int dwelling, int base) { return numberOf(site, TownNumberGrowth, dwelling, base); }
 int conquestOf(const town& site, const hero& who, int base) { return numberOf(site, TownNumberConquest, who.id, base); }
 
+static bool s_configuring;
+bool beingConfigured() { return s_configuring; }
+
 void configuring(bool loading)
 {
     if (!handles(onConfiguring))
         return;
     Configuring e = { loading };
     ConfiguringResult r;
+    s_configuring = true;
     emit(e, r);
+    s_configuring = false;
 }
 
 std::string autosaving(int player)

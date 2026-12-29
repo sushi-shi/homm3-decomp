@@ -188,6 +188,12 @@ query("Game", "phrase", [("row", INT), ("values", List(TEXT))], TEXT,
       "A row of the game's general texts. The values take the places of its %s and %d in turn.")
 query("Game", "roll", [("low", INT), ("high", INT)], INT,
       "A number from the game's saved random stream, both ends included.")
+# The two tables of a town are for a rule on Configuring, which comes again
+# when a saved game is loaded.
+command("Game", "setLine", [("faction", INT), ("tier", INT), ("basic", INT), ("upgraded", INT)],
+        "The towns of a faction breed other creatures in a tier 1 to 7. Refused outside of Configuring.")
+command("Game", "slowCastle", [("faction", INT), ("tier", INT), ("less", INT)],
+        "A castle adds so many fewer to the weekly growth of a tier. Refused outside of Configuring.")
 command("Game", "drawArtifact", [("quality", INT)],
         "Draw from the game's pool, 1 treasure to 4 relic. Each artifact comes once until its class is used up, and "
         "a class without any gives way to the others. Nothing when the map bans them all.", result=INT)
@@ -690,6 +696,10 @@ query("Creature", "usualCost", [("resource", INT)], INT, "The price of one on a 
 command("Creature", "raiseCost", [("resource", INT), ("amount", INT)],
         "Add to the price of one, or take off it. A day of sales halves the new price. Refused below 0 and above 1000000.")
 query("Creature", "is", [("trait", INT)], BOOL, "Whether it has a trait of the catalog.")
+command("Creature", "trainInto", [("creature", INT)],
+        "It can become another creature wherever troops are upgraded. Refused outside of Configuring.")
+command("Creature", "retrain", [("creature", INT), ("free", BOOL)],
+        "Only a Hill Fort makes it another creature. Refused if it has an upgrade, and outside of Configuring.")
 var("Creature", "growth", INT, "How many a dwelling breeds in a week, 0 to 1000.")
 
 entity("Artifact", "TArtifactTraits", "An artifact.")

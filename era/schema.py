@@ -240,11 +240,6 @@ event("Creature", dict(id=creatureId, level=integer, expanded=bool,
            tier=Range(-1,9), horde=stat, flying=bool, mindImmune=bool, breath=bool, shooter=bool,
            noMeleePenalty=bool, wide=bool, fireImmune=bool, high=amount, low=amount,
            undead=bool, dragon=bool, king=bool, around=bool, combat=creatureCombat))
-# MA:U. elsewhere: outside of a visit to a Hill Fort, for example when a wild stack
-# splits. Some upgrades are there for the visit only. The first map scan sees
-# the instructions, before later OnAfterErmInstructions handlers run.
-event("HillFort", dict(creature=creatureId, elsewhere=bool, mapSetup=bool),
-      dict(upgrade=creatureId, free=bool))
 event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName building mastery"),
                           id=integer, rank=integer, ability=integer, subject=integer, difficulty=Range(0, 4),
                           rankName=Text(48)),
@@ -1301,8 +1296,7 @@ event("FieldHospital", dict(skills=Array(mastery,28), level=integer, specialty=R
                             upgraded=bool, equipped=bool, bank=bool, deployed=stock),
       dict(tents=Range(0,1000), spells=Range(0,3), lessons=Array(Range(0,69),3),
            spell=Range(0,69), mastery=mastery, power=stock))
-event("TownRoster", dict(town=Range(0,8), tier=Range(0,6), expanded=bool),
-      dict(basic=creatureId, upgrade=creatureId, castleReduction=Range(0, 50)))
+
 
 
 event("ElementalWard", dict(spell=integer, school=integer, harmful=bool, enchantment=bool,

@@ -58,18 +58,6 @@ void rates(const Book& b, const SkillRules& e, SkillRulesResult& r)
         r.rate[id] = row[std::min(e.rank,3)-1];
 }
 
-void upgrade(const Book& b, const HillFort& e, HillFortResult& r)
-{
-    const auto& d = b.data;
-    const auto local = d.fort.find(e.creature);
-    if (!e.mapSetup && !e.elsewhere && local != d.fort.end()) {
-        r.upgrade = local->second;
-        return;
-    }
-    const auto usual = d.upgrades.find(e.creature);
-    if (usual != d.upgrades.end()) r.upgrade = usual->second;
-}
-
 // "traits" holds the numbers that only rules give a meaning.
 constexpr std::initializer_list<std::string_view> creatureFields = {
     "traits","faction","alive","morale","freeAttack","returnAfterAttack","undead","dragon","twice","fireImmune",
@@ -237,7 +225,9 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
             } else if (group=="upgrades" || group=="fort") {
                 const int from=s.id("Creature",key), to=s.id("Creature",value.string());
                 require(from!=to,"a creature cannot train into itself");
-                assign(group=="upgrades"?d.upgrades:d.fort,from,to,key);
+                std::string& cell=d.content.rows[group].rows[std::to_string(from)].text;
+                require(cell.empty() || cell==std::to_string(to),"conflicting definition for "+key);
+                cell=std::to_string(to);
             } else if (group=="creatures") {
                 const int id=s.id("Creature",key);
                 value.record(creatureFields);
@@ -283,7 +273,6 @@ void definitions(Book& b)
     const auto& d=b.data;
     if (b.limit("buildings")) b.add("construction",construction);
     if (!d.skillRates.empty()) b.add("skill_rates",rates);
-    if (!d.upgrades.empty() || !d.fort.empty()) b.add("upgrades",upgrade);
     if (!d.traits.empty()) b.add("traits",creatureTraits);
 }
 }

@@ -401,23 +401,64 @@ void describeArtifact(int id)
         description(artifactTable[id].m_description, 1, id);
 }
 
-static int upgradeAt(int type, int original, bool elsewhere, bool mapSetup = false)
+// What a creature can become. `usual` comes from the definitions and holds
+// from the first look at the map. The rules add the others at the start.
+struct Training {
+    int usual, anywhere, fort;
+    bool free;
+};
+static Training s_training[kNumCreatureAndSiegeWeaponTypes];
+static bool s_trained;
+
+static int definedUpgrade(const char* table, int unit)
 {
-    if (!unitAvailable(type) || read(LostUpgrade, type))
-        return eCreatureNone;
-    HillFort e = { type };
-    e.elsewhere = elsewhere;
-    e.mapSetup = mapSetup;
-    HillFortResult r = { original };
-    if (!emit(e, r) || !unitAvailable(r.upgrade) || r.upgrade == type)
-        return original;
-    return r.upgrade;
+    const char* next = contentRow(table, unit);
+    if (next)
+        s_trained = true;
+    return next ? atoi(next) : eCreatureNone;
 }
 
-// GetUpgradedMonster (9999 era - stdlib.erm:3042) calls FOH_UpgradeTo
-// directly. For a disabled upgrade, game bug fixes extended.dll keeps
-// -2 through the ordinary fallback test (0x74ED27) and changes it to
-// -1 on return (0x74ED5C). The raw MA:U query still reads -2.
+void configureUpgrades()
+{
+    s_trained = false;
+    for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
+        Training& t = s_training[i];
+        t.usual = t.anywhere = definedUpgrade("upgrades", i);
+        t.fort = definedUpgrade("fort", i);
+        t.free = false;
+    }
+}
+
+void trainInto(int unit, int next)
+{
+    s_trained = true;
+    s_training[unit].anywhere = s_training[unit].fort = next;
+}
+
+bool retrain(int unit, int next, bool free)
+{
+    Training& t = s_training[unit];
+    if (t.fort >= 0 || t.anywhere >= 0)
+        return false;
+    s_trained = true;
+    t.fort = next;
+    t.free = free;
+    return true;
+}
+
+// A Hill Fort has offers of its own. "elsewhere" is any other place, for
+// example when a wild stack splits.
+static int upgradeAt(int type, int original, bool elsewhere, bool mapSetup = false)
+{
+    if (!unitAvailable(type))
+        return eCreatureNone;
+    if (!s_trained)
+        return original;
+    const Training& t = s_training[type];
+    const int next = mapSetup ? t.usual : !elsewhere && t.fort >= 0 ? t.fort : t.anywhere;
+    return unitAvailable(next) && next != type ? next : original;
+}
+
 int upgradedMonster(int type, int ordinary, bool mapSetup)
 {
     return upgradeAt(type, ordinary, true, mapSetup);
@@ -432,21 +473,19 @@ int hillFort(int type)
 // FOH_CanBeUpgraded in the engine).
 int upgradeOf(int type, int original)
 {
-    return handles(onHillFort) ? upgradeAt(type, original, true) : original;
+    return s_trained ? upgradeAt(type, original, true) : original;
 }
 
 int upgradeEntry(int type)
 {
-    return unitAvailable(type) && read(LostUpgrade, type) ? -2 : upgradeAt(type, -1, true);
+    return upgradeAt(type, -1, true);
 }
 
 bool upgradable(int type, bool original)
 {
-    if (!handles(onHillFort))
+    if (!s_trained)
         return original;
-    if (!unitAvailable(type) || read(LostUpgrade, type))
-        return false;
-    return original || upgradeAt(type, eCreatureNone, true) >= 0;
+    return unitAvailable(type) && (original || upgradeAt(type, eCreatureNone, true) >= 0);
 }
 
 // A level, Scouting or a scope can reveal land during hero setup too.
@@ -486,11 +525,7 @@ bool specialCreature(int subject, int unit)
 
 bool freePromotion(int type)
 {
-    if (!handles(onHillFort) || !unitAvailable(type))
-        return false;
-    HillFort e = {type};
-    HillFortResult r = {-1};
-    return emit(e,r) && r.free;
+    return s_trained && unitAvailable(type) && s_training[type].free;
 }
 
 // The items add to the hit points that the hero's skills have raised.

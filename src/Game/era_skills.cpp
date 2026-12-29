@@ -446,24 +446,40 @@ void leaveHospital()
 
 static TCreatureType s_roster[kNumTownTypes][TOWN_DWELLING_SLOTS];
 static int s_less[kNumTownTypes][kNumCreatureTypesPerTown];
-static bool s_swapped;
+static bool s_swapped, s_changed;
+
+struct TownLine {
+    int basic, upgraded, less;
+};
+static TownLine s_lines[kNumTownTypes][kNumCreatureTypesPerTown];
+
+void changeLine(int town, int tier, int basic, int upgraded)
+{
+    s_lines[town][tier].basic = basic;
+    s_lines[town][tier].upgraded = upgraded;
+    s_changed = true;
+}
+
+void slowCastle(int town, int tier, int less)
+{
+    s_lines[town][tier].less = less;
+    s_changed = true;
+}
 
 void configureRoster()
 {
     configureGroup();
-    if (!handles(onTownRoster))
+    if (!s_changed)
         return;
     memcpy(s_roster, gDwellingType, sizeof(s_roster));
     s_swapped = true;
     for (int t = 0; t < kNumTownTypes; ++t)
         for (int i = 0; i < kNumCreatureTypesPerTown; ++i) {
-            int up = i + kNumCreatureTypesPerTown;
-            TownRoster e = { t, i, unitAvailable(eCreatureDiamondDragon) };
-            TownRosterResult r = { s_roster[t][i], s_roster[t][up] };
-            if (emit(e, r) && unitAvailable(r.basic) && unitAvailable(r.upgrade)) {
-                gDwellingType[t][i] = TCreatureType(r.basic);
-                gDwellingType[t][up] = TCreatureType(r.upgrade);
-                s_less[t][i] = r.castleReduction;
+            const TownLine& line = s_lines[t][i];
+            s_less[t][i] = line.less;
+            if (line.basic || line.upgraded) {
+                gDwellingType[t][i] = TCreatureType(line.basic);
+                gDwellingType[t][i + kNumCreatureTypesPerTown] = TCreatureType(line.upgraded);
             }
         }
 }
@@ -471,6 +487,8 @@ void configureRoster()
 void restoreRoster()
 {
     s_rankSkill = 0;
+    memset(s_lines, 0, sizeof(s_lines));
+    s_changed = false;
     if (s_swapped) {
         memcpy(gDwellingType, s_roster, sizeof(s_roster));
         memset(s_less, 0, sizeof(s_less));

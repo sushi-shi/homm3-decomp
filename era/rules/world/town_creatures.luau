@@ -10,18 +10,34 @@ local Policy = require("./roster_policy")
 local unit, resource = C.creature, C.resource
 local rampart, conflux = 1, 8
 
-local function birdGrowth(e: E.TownRoster, r: E.TownRosterResult)
-    if e.town == conflux and e.tier == 6 and r.basic == unit.firebird and r.upgrade == unit.phoenix
-        and not G.enabled("enhanced_monsters") then
-        r.castleReduction = G.measure("growth", 0, {high = 50})
+-- A Castle adds fewer of the strongest than the usual two.
+local function birds(_: E.Configuring, _r: E.ConfiguringResult)
+    if Policy.birds() and not G.enabled("enhanced_monsters") then
+        game:slowCastle(conflux, 7, G.measure("growth", 0, {high = 50}))
     end
 end
 
-local function dragonRoster(e: E.TownRoster, r: E.TownRosterResult)
-    if not e.expanded or e.town ~= rampart or e.tier ~= 6 then return end
-    r.basic = unit.faerieDragon
-    r.upgrade = unit.diamondDragon
-    r.castleReduction = G.measure("growth", 0, {high = 50})
+-- A Hill Fort also trains the dragons back. Doing it everywhere would let
+-- upgrades run in a circle.
+local function dragons(_: E.Configuring, _r: E.ConfiguringResult)
+    if not Policy.rampartDragons() then return end
+    game:setLine(rampart, 7, unit.faerieDragon, unit.diamondDragon)
+    game:slowCastle(rampart, 7, G.measure("growth", 0, {high = 50}))
+    local diamond = game:creature(unit.diamondDragon)
+    if diamond and not G.enabled("enhanced_monsters") then diamond:retrain(unit.faerieDragon, false) end
+end
+
+-- What a Hill Fort offers for creatures that have no upgrade.
+local function exchanges(_: E.Configuring, _r: E.ConfiguringResult)
+    if Policy.neutralTown() then return end
+    local function offer(from: number, into: number, free: boolean)
+        local creature = game:creature(from)
+        if creature and game:creature(into) then creature:retrain(into, free) end
+    end
+    offer(unit.masterGremlin, unit.halfling, false)
+    if Policy.rampartDragons() then return end
+    offer(unit.crystalDragon, unit.faerieDragon, true)
+    offer(unit.faerieDragon, unit.rustDragon, true)
 end
 
 local function dragonTraits(e: E.Creature, r: E.CreatureResult)
@@ -42,15 +58,6 @@ local function dragonTraits(e: E.Creature, r: E.CreatureResult)
         else
             r.cost[i] = 0
         end
-    end
-end
-
--- Allow the reverse exchange only at the two training venues. Adding it
--- to the world's upgrade paths would create a cycle.
-local function dragonFort(e: E.HillFort, r: E.HillFortResult)
-    if Policy.rampartDragons() and not e.mapSetup and not e.elsewhere and not G.enabled("enhanced_monsters")
-        and e.creature == unit.diamondDragon then
-        r.upgrade = unit.faerieDragon
     end
 end
 
@@ -143,18 +150,7 @@ local function mature(_: E.DayStarted, _r: E.DayStartedResult)
     if gold ~= 0 then monarch:raiseCost(resource.gold, gold) end
 end
 
-local function exchanges(e: E.HillFort, r: E.HillFortResult)
-    if e.mapSetup or e.elsewhere or Policy.neutralTown() or r.upgrade >= 0 then return end
-    if e.creature == unit.masterGremlin then r.upgrade = unit.halfling end
-    if Policy.rampartDragons() then return end
-    if e.creature == unit.crystalDragon or e.creature == unit.faerieDragon then
-        r.upgrade = if e.creature == unit.crystalDragon then unit.faerieDragon else unit.rustDragon
-        r.free = true
-    end
-end
-
 return table.freeze({
-    birdGrowth = birdGrowth, dragonRoster = dragonRoster,
-    dragonTraits = dragonTraits, dragonFort = dragonFort, dragonExchange = dragonExchange,
+    birds = birds, dragons = dragons, dragonTraits = dragonTraits, dragonExchange = dragonExchange,
     balance = balance, doubleShot = doubleShot, mature = mature, exchanges = exchanges,
 })

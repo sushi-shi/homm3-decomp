@@ -639,6 +639,7 @@ void endScenario()
     if (s_ruleGame.session)
         pluginTables(true);
     closeRuntime();
+    configureUpgrades();
     configureRanks(false);
     configureMovement();
 
@@ -737,6 +738,7 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     if (!loading)
         s_ruleGame.start(s_ruleGame.session, unsigned(lastSeed()));
     s_ruleGame.game->settings(s_ruleGame.session, settingValues());
+    configureUpgrades();
     configuring(loading);
     if (!loading) {
         store(ClassPicture, 0, setting(World::SettingClassPicture));

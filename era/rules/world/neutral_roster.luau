@@ -28,12 +28,18 @@ local lines = {
         original = unit.firebird, improved = unit.phoenix, site = 61, altar = -1},
 }
 
-local function roster(e: E.TownRoster, r: E.TownRosterResult)
-    if not e.expanded or e.town ~= conflux then return end
-    local line = lines[e.tier + 1]
-    r.basic = line.basic
-    r.upgrade = line.elite
-    r.castleReduction = 0
+-- The towns breed the new lines. The old creatures keep their upgrades.
+local function configure(_: E.Configuring, _r: E.ConfiguringResult)
+    if not Policy.neutralTown() then return end
+    local function train(from: number, into: number)
+        local creature = W.game:creature(from)
+        if creature then creature:trainInto(into) end
+    end
+    for tier, line in ipairs(lines) do
+        W.game:setLine(conflux, tier, line.basic, line.elite)
+        train(line.basic, line.elite)
+        train(line.original, line.improved)
+    end
 end
 
 local function messenger(e: E.Creature, r: E.CreatureResult)
@@ -98,14 +104,6 @@ local function describe(e: E.Description, r: E.DescriptionResult)
     elseif e.id == unit.airMessenger then r.text = T.neutral_town.airMessenger() end
 end
 
-local function fort(e: E.HillFort, r: E.HillFortResult)
-    if not Policy.neutralTown() or e.mapSetup then return end
-    for _, line in ipairs(lines) do
-        if e.creature == line.basic then r.upgrade = line.elite end
-        if e.creature == line.original then r.upgrade = line.improved end
-    end
-end
-
 local function outpost(e: E.Settlement, r: E.SettlementResult)
     if not Policy.neutralTown() or e.site < 0 then return end
     for _, line in ipairs(lines) do
@@ -161,6 +159,6 @@ local function start(_: E.MapRead, _: E.MapReadResult)
 end
 
 return table.freeze({
-    roster = roster, traits = traits, describe = describe,
-    fort = fort, outpost = outpost, recruits = recruits, start = start,
+    configure = configure, traits = traits, describe = describe,
+    outpost = outpost, recruits = recruits, start = start,
 })
