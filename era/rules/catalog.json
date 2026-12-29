@@ -224,5 +224,31 @@
   ],
   "Ability": [
     "bolt", "shot", "pursue"
+  ],
+  "Picture": [
+    "wood", "mercury", "ore", "sulfur", "crystal", "gems", "gold",
+    "mithril", "artifact", "spell", "flag", "goodLuck", "neutralLuck",
+    "badLuck", "goodMorale", "neutralMorale", "badMorale", "experience",
+    "hero", "namedArtifact", "skill", "creature", "castleBuilding",
+    "rampartBuilding", "towerBuilding", "infernoBuilding",
+    "necropolisBuilding", "dungeonBuilding", "strongholdBuilding",
+    "fortressBuilding", "confluxBuilding", "attack", "defense", "power",
+    "knowledge", "mana", "smallGold", "town", "smallWood",
+    "smallMercury", "smallOre", "smallSulfur", "smallCrystal",
+    "smallGems", "smallGoldCoin", "smallMithril", "commanderSkill"
+  ],
+  "Key": [
+    "none", "escape", "digit1", "digit2", "digit3", "digit4", "digit5",
+    "digit6", "digit7", "digit8", "digit9", "digit0", "minus", "equals",
+    "backspace", "tab", "q", "w", "e", "r", "t", "y", "u", "i", "o",
+    "p", "leftBracket", "rightBracket", "enter", "control", "a", "s",
+    "d", "f", "g", "h", "j", "k", "l", "semicolon", "apostrophe",
+    "tilde", "leftShift", "backslash", "z", "x", "c", "v", "b", "n",
+    "m", "comma", "period", "slash", "rightShift", "keypadStar", "alt",
+    "space", "capsLock", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8",
+    "f9", "f10", "numLock", "scrollLock", "home", "up", "pageUp",
+    "keypadMinus", "left", "keypad5", "right", "keypadPlus", "endKey",
+    "down", "pageDown", "insert", "delete", "sysRq", "unused1",
+    "unused2", "f11", "f12"
   ]
 }

@@ -54,6 +54,15 @@ int integer(lua_State* L, int at)
     return int(n);
 }
 
+Text line(lua_State* L, int at)
+{
+    require(lua_type(L, at) == LUA_TSTRING, "expected text");
+    size_t size;
+    const char* bytes = lua_tolstring(L, at, &size);
+    require(!std::memchr(bytes, 0, size) && size < 65536, "text is too long or contains a zero byte");
+    return Text(bytes, size);
+}
+
 // The game answers Done or Refused. A fault is the script's mistake, such
 // as a stale handle or an id out of range, and ends the handler.
 int perform(lua_State* L, const Member& m, int subject, int first)
@@ -101,15 +110,24 @@ int perform(lua_State* L, const Member& m, int subject, int first)
                 lua_pop(L, 1);
             }
             break;
-        case 't': {
-            require(lua_type(L, at) == LUA_TSTRING, "expected text");
-            size_t size;
-            const char* bytes = lua_tolstring(L, at, &size);
-            require(!std::memchr(bytes, 0, size) && size < 65536, "text is too long or contains a zero byte");
+        case 't': case 'T': {
             // The first text and at most one more.
             Text& kept = call.text ? more : words;
             require(!call.more, "too many texts in one call");
-            kept.assign(bytes, size);
+            if (*shape == 't') {
+                kept = line(L, at);
+            } else {
+                // The rows of a list travel as one text with a line for each.
+                require(lua_istable(L, at), "expected a list of texts");
+                for (int n = lua_objlen(L, at), i = 1; i <= n; ++i) {
+                    lua_rawgeti(L, at, i);
+                    const Text row = line(L, -1);
+                    lua_pop(L, 1);
+                    require(row.find('\n') == Text::npos, "a row cannot hold a line break");
+                    kept += i > 1 ? "\n" + row : row;
+                }
+                require(kept.size() < 65536, "the list is too long");
+            }
             (call.text ? call.more : call.text) = kept.c_str();
             ++call.argc;
             break;

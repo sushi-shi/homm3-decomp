@@ -1,12 +1,7 @@
 #include "era_world_impl.h"
-#include "kb.h"
-#include "winmgr.h"
-#include "misc.h"
 #include "adventureobjecttype.h"
 #include "era_changes.h"
-#include "era_dialog.h"
 #include "era_store.h"
-#include "era_rule_orders.h"
 #include "bridge.h"
 #include "module_memory.h"
 #include "state.h"
@@ -135,67 +130,6 @@ int playerTake(playerData& self, Call& c)
     if (c.args[1] < 0)
         return fault(c, "take a positive amount, or use give");
     return adjust(self, c, c.args[0], -c.args[1]);
-}
-
-
-// -------------------------------------------------------------------- UI
-
-// Pairs of a kind and a number. An odd list or an unknown kind is a fault.
-static bool pictures(Call& c, std::vector<type_dialog_resource>& out)
-{
-    if (c.listc % 2 || c.listc > 16)
-        return false;
-    for (int i = 0; i < c.listc; i += 2) {
-        if (c.list[i] < 0 || c.list[i] > 64)
-            return false;
-        addPicture(out, c.list[i], c.list[i + 1]);
-    }
-    return true;
-}
-
-static int show(Call& c, bool ask)
-{
-    std::vector<type_dialog_resource> shown;
-    if (!pictures(c, shown))
-        return fault(c, "pictures are up to eight pairs of a kind and a number");
-    if (!watching())
-        return refuse(c, "nobody is watching");
-    const char* text = c.text ? c.text : "";
-    if (!shown.empty())
-        return showPictures(text, shown, ask, EightPictures) ? Done : Refused;
-    NormalDialog(text, ask ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT);
-    return !ask || gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT ? Done : Refused;
-}
-
-int uiMessage(Call& c)
-{
-    const int answer = show(c, false);
-    return answer == Refused && watching() ? Done : answer;
-}
-
-int uiAsk(Call& c) { return show(c, true); }
-
-int uiPick(Call& c)
-{
-    std::vector<Rules::Option> rows;
-    std::string line;
-    for (const char* p = c.more ? c.more : ""; ; ++p) {
-        if (*p && *p != '\n') {
-            line += *p;
-            continue;
-        }
-        if (!line.empty())
-            rows.push_back(Rules::Option(int(rows.size()), 0, 0, line.c_str()));
-        line.erase();
-        if (!*p)
-            break;
-    }
-    if (rows.empty() || rows.size() > 64)
-        return fault(c, "a list needs 1 to 64 rows");
-    if (!watching())
-        return refuse(c, "nobody can answer");
-    const int row = Rules::selectOption(c.text ? c.text : "", rows);
-    return row >= 0 ? number(c, row + 1) : refuse(c, "cancelled");
 }
 
 }

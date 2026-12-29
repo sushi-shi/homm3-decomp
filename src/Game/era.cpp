@@ -436,6 +436,7 @@ bool dispatch(Event event, const void* input, unsigned inputSize, void* output, 
     Error first;
     if (!handles(event))
         return false;
+    const World::WindowScope windows;
     return s_ruleGame.game->combine(s_ruleGame.session, event, input, inputSize, output, outputSize, &first) != 0;
 }
 
@@ -527,6 +528,7 @@ bool dispatchOne(Event expected, const Listener& who, const void* input, unsigne
     if (who.event != expected || !activeListener(who))
         return false;
     Error first;
+    const World::WindowScope windows;
     return s_ruleGame.game->action(s_ruleGame.session, expected, who.index, input, inputSize, output, outputSize, &first) != 0;
 }
 

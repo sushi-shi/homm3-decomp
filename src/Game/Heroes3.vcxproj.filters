@@ -528,6 +528,9 @@
     <ClCompile Include="era_world_town.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="era_world_ui.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="era_world_map.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

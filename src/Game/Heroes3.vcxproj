@@ -233,6 +233,7 @@
     <ClCompile Include="era_world_api.cpp" />
     <ClCompile Include="era_world_map.cpp" />
     <ClCompile Include="era_world_town.cpp" />
+    <ClCompile Include="era_world_ui.cpp" />
     <ClCompile Include="era_world_hero.cpp" />
     <ClCompile Include="era_world_game.cpp" />
     <ClCompile Include="era_hooks.cpp" />

@@ -2,8 +2,8 @@
 #define HOMM3_ERA_WORLD_IMPL_H
 
 // Shared by the files that implement the members of era/world.py:
-// era_world_game.cpp, era_world_hero.cpp, era_world_town.cpp and
-// era_world_map.cpp. A member checks its arguments against the live game
+// era_world_game.cpp, era_world_hero.cpp, era_world_town.cpp,
+// era_world_map.cpp and era_world_ui.cpp. A member checks its arguments against the live game
 // and answers, refuses or reports a fault. It knows no rule.
 #include "platform.h"
 #include "terrain.h"
@@ -34,6 +34,10 @@ hero* findHero(int id);
 town* findTown(int id);
 // A map object is named by its square: x + y * 256 + z * 65536.
 NewmapCell* findObject(int id);
+class ScriptWindow;
+struct WindowItem;
+ScriptWindow* findWindow(int id);
+WindowItem* findItem(int id);
 type_point squarePoint(int id);
 int squareOf(int x, int y, int z);
 int colorOf(const playerData& self);

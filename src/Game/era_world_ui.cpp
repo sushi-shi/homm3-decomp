@@ -1,0 +1,935 @@
+#include "era_world_impl.h"
+#include "cmbtmgr.h"
+#include "combatwindow.h"
+#include "inputmgr.h"
+#include "kb.h"
+#include "misc.h"
+#include "prefs.h"
+#include "slider.h"
+#include "soundmgr.h"
+#include "text.h"
+#include "textntry.h"
+#include "textwdgt.h"
+#include "era_dialog.h"
+#include "era_frame.h"
+#include "era_rule_orders.h"
+#include "era_strikes.h"
+#include "era_window.h"
+#include "bridge.h"
+
+#include <limits.h>
+#include <memory>
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+#include <vector>
+
+namespace Era {
+namespace World {
+namespace {
+
+// Dialogs hold texts of fixed size.
+void copyText(char* out, unsigned size, const char* text)
+{
+    strncpy(out, text ? text : "", size - 1);
+    out[size - 1] = 0;
+}
+
+void splitRows(const char* text, std::vector<std::string>& rows)
+{
+    rows.clear();
+    if (!text || !*text)
+        return;
+    for (;;) {
+        const char* end = strchr(text, '\n');
+        rows.push_back(end ? std::string(text, end - text) : std::string(text));
+        if (!end)
+            return;
+        text = end + 1;
+    }
+}
+
+// Pairs of a kind and a number. False for an odd list or an unknown picture.
+bool pictures(const Call& c, std::vector<type_dialog_resource>& out)
+{
+    if (c.listc % 2 || c.listc > 16)
+        return false;
+    for (int i = 0; i < c.listc; i += 2) {
+        const int kind = c.list[i], number = c.list[i + 1];
+        const bool building = kind >= RES_BUILDING_TT_0 && kind <= RES_BUILDING_TT_8;
+        const bool other = (kind == RES_COLOR && unsigned(number) <= kNumPlayers) ||
+            (kind == RES_HERO && unsigned(number) < kNumHeroes) ||
+            (kind == RES_TOWN_ICON && unsigned(number) < kNumTownTypes) ||
+            (building && unsigned(number) <= DWELLING_6_UPG_ID) ||
+            (kind >= RES_SMALL_GOLD && kind != RES_TOWN_ICON && kind <= RES_COMMANDER_SKILL && number >= 0);
+        if (!other && !validDialogPicture(kind, number))
+            return false;
+        addPicture(out, kind, number);
+    }
+    return true;
+}
+
+const char badPictures[] = "pictures are up to eight pairs of a kind and a number, see the catalog";
+
+int show(Call& c, bool ask)
+{
+    std::vector<type_dialog_resource> shown;
+    if (!pictures(c, shown))
+        return fault(c, badPictures);
+    if (!watching())
+        return refuse(c, "nobody is watching");
+    const char* text = c.text ? c.text : "";
+    if (!shown.empty())
+        return showPictures(text, shown, ask, EightPictures) || !ask ? Done : Refused;
+    NormalDialog(text, ask ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT);
+    return !ask || gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT ? Done : Refused;
+}
+
+}
+
+// -------------------------------------------------------------- UI, dialogs
+
+int uiMessage(Call& c) { return show(c, false); }
+int uiAsk(Call& c) { return show(c, true); }
+
+int uiChoose(Call& c)
+{
+    std::vector<type_dialog_resource> shown;
+    if (!pictures(c, shown) || shown.empty())
+        return fault(c, badPictures);
+    if (!watching())
+        return refuse(c, "nobody can answer");
+    std::auto_ptr<Box> box(new Box);
+    if (strlen(c.text) >= sizeof(box->text))
+        return fault(c, "the text is too long");
+    beginBox(*box, c.args[2] ? BoxChooseOrCancel : BoxChoose, c.text);
+    box->wide = true;
+    for (unsigned i = 0; i < shown.size(); ++i)
+        boxPicture(*box, shown[i].resource, shown[i].qualifier);
+    const int answer = showBox(*box);
+    return answer > 0 ? number(c, answer) : refuse(c, "cancelled");
+}
+
+int uiPick(Call& c)
+{
+    std::vector<std::string> lines;
+    splitRows(c.more, lines);
+    if (lines.empty() || lines.size() > 64)
+        return fault(c, "a list needs 1 to 64 rows");
+    if (!watching())
+        return refuse(c, "nobody can answer");
+    std::vector<Rules::Option> rows;
+    for (unsigned i = 0; i < lines.size(); ++i)
+        rows.push_back(Rules::Option(i, 0, 0, lines[i].c_str()));
+    const int row = Rules::selectOption(c.text, rows);
+    return row >= 0 ? number(c, row + 1) : refuse(c, "cancelled");
+}
+
+int uiCheck(Call& c)
+{
+    std::auto_ptr<Box> box(new Box);
+    std::vector<std::string> rows;
+    int i;
+    splitRows(c.more, rows);
+    const int most = sizeof(box->rows) / sizeof(box->rows[0]);
+    if (rows.empty() || int(rows.size()) > most)
+        return fault(c, "a list with check marks needs 1 to 12 rows");
+    if (strlen(c.text) >= sizeof(box->text))
+        return fault(c, "the text is too long");
+    if (!watching())
+        return refuse(c, "nobody can answer");
+    beginBox(*box, BoxCheck, c.text);
+    box->count = rows.size();
+    for (i = 0; i < box->count; ++i)
+        copyText(box->rows[i], sizeof(box->rows[i]), rows[i].empty() ? " " : rows[i].c_str());
+    for (i = 0; i < c.listc; ++i) {
+        if (c.list[i] < 1 || c.list[i] > box->count)
+            return fault(c, "a mark belongs to a row of the list");
+        box->marks[c.list[i] - 1] = true;
+    }
+    BoxResult result;
+    showBox(*box, result);
+    for (i = 0; i < box->count; ++i)
+        if (result.marks[i])
+            append(c, i + 1);
+    return Done;
+}
+
+// Both write into the line of WoG's own window, IF:D, below the text.
+int uiAmount(Call& c)
+{
+    const int low = c.args[2], high = c.args[3];
+    if (low < 0 || high < low)
+        return fault(c, "an amount needs a range from 0 upward");
+    if (!watching())
+        return refuse(c, "nobody can answer");
+    for (;;) {
+        char line[64];
+        if (!askText(c.text, c.more, line, sizeof(line)))
+            return refuse(c, "cancelled");
+        const unsigned long amount = strtoul(line, NULL, 10);
+        if (*line && !line[strspn(line, "0123456789")] && amount >= unsigned(low) && amount <= unsigned(high))
+            return number(c, amount);
+    }
+}
+
+int uiInput(Call& c)
+{
+    char line[64];
+    if (c.args[2] < 1 || c.args[2] >= int(sizeof(line)))
+        return fault(c, "a line holds 1 to 63 characters");
+    if (!watching())
+        return refuse(c, "nobody can answer");
+    return askText(c.text, c.more, line, c.args[2] + 1) ? words(c, line) : refuse(c, "cancelled");
+}
+
+int uiPopup(Call& c)
+{
+    std::vector<type_dialog_resource> shown;
+    if (!pictures(c, shown))
+        return fault(c, badPictures);
+    if (shown.empty())
+        NormalDialog(c.text, NORMAL_DIALOG_POPUP);
+    else
+        showPictures(c.text, shown, int(NORMAL_DIALOG_POPUP), EightPictures);
+    return Done;
+}
+
+int uiSound(Call& c)
+{
+    if (!*c.text || !validSample(c.text, strlen(c.text) + 1))
+        return fault(c, "a sound is the name of a .wav file without a folder");
+    if (gpCombatManager && gpCombatManager->IsQuickCombat())
+        return refuse(c, "the battle is not shown");
+    launch_sample(c.text);
+    return Done;
+}
+
+int uiLog(Call& c)
+{
+    if (!gpCombatManager || gpCombatManager->status != baseManager::STATUS_ACTIVE || gpCombatManager->IsQuickCombat() ||
+        !gpCombatManager->mainWindow)
+        return refuse(c, "no battle is shown");
+    gpCombatManager->mainWindow->combat_message(c.text, true, false);
+    return Done;
+}
+
+int uiRefresh(Call& c)
+{
+    if (!watching())
+        return refuse(c, "nobody is watching");
+    refreshDialog();
+    return Done;
+}
+
+// -------------------------------------------------------- a window of a rule
+
+// One item is one or more widgets of the game, numbered from
+// First + number * Parts:
+//
+//   text, picture, icon, button, outline   Main
+//   label, entry                           Main and the line around it, Edge
+//   list                                   Edge, Mark, Slider and the rows
+//
+//   +-Edge------------+-+
+//   | row             |^|
+//   |+-Mark----------+| |   RowPixels for each row. The slider is there
+//   || marked row    ||#|   only when more rows exist than are in sight.
+//   |+---------------+|v|
+//   +-----------------+-+
+struct WindowItem {
+    enum Type { Text, Label, Entry, Picture, Icon, Button, List, Outline };
+    enum { First = 1000, Parts = 40, Main = 0, Edge = 1, Mark = 2, Slider = 3, Row = 4, MostRows = Parts - Row,
+           RowPixels = 20, SliderPixels = 16 };
+    ScriptWindow* window;
+    int number;
+    Type type;
+    std::string help, picture;
+    int x, y, width, height, color;
+    bool clickable, visible, enabled;
+    // Of a list. `marked` counts from 1, `top` is the first row in sight.
+    std::vector<std::string> rows;
+    int marked, top;
+
+    int id(int part) const { return First + number * Parts + part; }
+    int inSight() const { return min(height / int(RowPixels), int(MostRows)); }
+    int highestTop() const { return max(0, int(rows.size()) - inSight()); }
+};
+
+// The window stays on the screen between two waits. DoDialog runs the
+// message loop of each wait without a window of its own, which puts all
+// windows to sleep, so this one wakes itself up for the time of the loop.
+class ScriptWindow : public FrameWindow {
+    std::vector<WindowItem*> m_items;
+    std::auto_ptr<ArrowCursor> m_cursor;
+    WindowItem* m_clicked;
+    bool m_changed, m_asleep, m_cancel;
+    static ScriptWindow* s_waiting;
+
+    static int relay(message& msg)
+    {
+        ScriptWindow& self = *s_waiting;
+        if (self.m_asleep)
+            self.Sleep(self.m_asleep = false);
+        msg.window = &self;
+        if (msg.id != MESSAGE_MOUSE_MOVE || gbSendMouseMoveMessages) {
+            if (self.BroadcastMessage(msg) == MESSAGE_DISPATCH_CONSUME)
+                return MESSAGE_DISPATCH_CONSUME;
+            msg.window = &self;
+        }
+        const int answer = self.handle_message(msg);
+        if (answer == MESSAGE_DISPATCH_FORWARD)
+            self.Sleep(self.m_asleep = true);
+        return answer;
+    }
+
+    static void scrolled(int state, heroWindow* window)
+    {
+        ScriptWindow& self = *static_cast<ScriptWindow*>(window);
+        for (unsigned i = 0; i < self.m_items.size(); ++i) {
+            WindowItem& item = *self.m_items[i];
+            slider* bar = item.type == WindowItem::List ?
+                static_cast<slider*>(self.GetWidget(item.id(WindowItem::Slider))) : NULL;
+            if (bar && bar->currentState != item.top)
+                self.scroll(item, bar->currentState);
+        }
+        self.DrawWindow(true);
+    }
+
+    WindowItem* itemOf(int id)
+    {
+        const unsigned at = unsigned(id - WindowItem::First) / WindowItem::Parts;
+        return id >= WindowItem::First && at < m_items.size() ? m_items[at] : NULL;
+    }
+
+    void scroll(WindowItem& item, int top)
+    {
+        item.top = max(0, min(top, item.highestTop()));
+        for (int i = 0; i < item.inSight(); ++i) {
+            textWidget* row = static_cast<textWidget*>(GetWidget(item.id(WindowItem::Row + i)));
+            const unsigned at = item.top + i;
+            row->SetText(at < item.rows.size() ? item.rows[at].c_str() : "");
+        }
+        widget* mark = GetWidget(item.id(WindowItem::Mark));
+        const int line = item.marked - 1 - item.top;
+        const bool shown = item.visible && item.marked && unsigned(line) < unsigned(item.inSight());
+        if (shown)
+            mark->y = short(item.y + 1 + line * WindowItem::RowPixels);
+        mark->set_visible(shown);
+        m_changed = true;
+    }
+
+    int finishWait(message& msg, WindowItem* item)
+    {
+        m_clicked = item;
+        return finish(msg, DIALOG_RETURN_OK);
+    }
+
+public:
+    const int serial;
+
+    ScriptWindow(int w, int h, int number)
+        : FrameWindow(-1, -1, w, h), m_clicked(NULL), m_changed(false), m_asleep(true), m_cancel(false), serial(number)
+    {
+        frame(gpGame->GetLocalPlayerGamePos(), false);
+    }
+
+    virtual ~ScriptWindow()
+    {
+        if (status == VISIBLE)
+            gpWindowManager->RemoveWindow(this);
+        for (unsigned i = 0; i < m_items.size(); ++i)
+            delete m_items[i];
+    }
+
+    WindowItem* item(unsigned number) { return number < m_items.size() ? m_items[number] : NULL; }
+    void changed() { m_changed = true; }
+
+    WindowItem* add(WindowItem::Type type, int x, int y, int w, int h)
+    {
+        if (m_items.size() >= MostItems)
+            return NULL;
+        WindowItem* item = new WindowItem;
+        item->window = this;
+        item->number = m_items.size();
+        item->type = type;
+        item->x = x;
+        item->y = y;
+        item->width = w;
+        item->height = h;
+        item->color = font::PRIMARY;
+        item->clickable = type == WindowItem::Label || type == WindowItem::Button || type == WindowItem::List;
+        item->visible = item->enabled = true;
+        item->marked = item->top = 0;
+        m_items.push_back(item);
+        m_changed = true;
+        return item;
+    }
+
+    void part(widget* one) { append(one); }
+    void edge(const WindowItem& item)
+    {
+        outline(item.x, item.y, item.width, item.height, item.id(WindowItem::Edge), dull());
+    }
+    void thin(const WindowItem& item)
+    {
+        outline(item.x, item.y, item.width, item.height, item.id(WindowItem::Main), dull());
+    }
+
+    // The rows are widgets for as long as the window lives. Only the
+    // slider comes and goes with the number of rows.
+    void buildList(WindowItem& item)
+    {
+        edge(item);
+        const int span = item.width - WindowItem::SliderPixels;
+        outline(item.x + 1, item.y + 1, span - 2, WindowItem::RowPixels, item.id(WindowItem::Mark), yellow());
+        for (int i = 0; i < item.inSight(); ++i)
+            append(new textWidget(item.x + 6, item.y + 1 + i * WindowItem::RowPixels, span - 10, WindowItem::RowPixels, "",
+                                  "smalfont.fnt", font::PRIMARY, item.id(WindowItem::Row + i),
+                                  font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+        slider* bar = new slider(item.x + item.width - WindowItem::SliderPixels, item.y, WindowItem::SliderPixels,
+                                 item.height, item.id(WindowItem::Slider), 1, scrolled, slider::BROWN);
+        append(bar);
+        fillList(item);
+    }
+
+    void fillList(WindowItem& item)
+    {
+        slider* bar = static_cast<slider*>(GetWidget(item.id(WindowItem::Slider)));
+        bar->SetResolution(item.highestTop() + 1);
+        bar->set_visible(item.visible && item.highestTop() > 0);
+        if (item.marked > int(item.rows.size()))
+            item.marked = 0;
+        scroll(item, item.top);
+        bar->SetState(item.top);
+    }
+
+    void markRow(WindowItem& item, int row)
+    {
+        item.marked = row;
+        int top = item.top;
+        if (row && row - 1 < top)
+            top = row - 1;
+        else if (row && row > top + item.inSight())
+            top = row - item.inSight();
+        scroll(item, top);
+        static_cast<slider*>(GetWidget(item.id(WindowItem::Slider)))->SetState(item.top);
+    }
+
+    widget* find(const WindowItem& item, int part) { return GetWidget(item.id(part)); }
+
+    void place(WindowItem& item, int x, int y)
+    {
+        for (int i = 0; i < WindowItem::Parts; ++i)
+            if (widget* one = find(item, i)) {
+                one->x = short(one->x + x - item.x);
+                one->y = short(one->y + y - item.y);
+            }
+        item.x = x;
+        item.y = y;
+        m_changed = true;
+    }
+
+    void reveal(WindowItem& item, bool shown)
+    {
+        item.visible = shown;
+        for (int i = 0; i < WindowItem::Parts; ++i)
+            if (widget* one = find(item, i))
+                one->set_visible(shown);
+        if (item.type == WindowItem::List)
+            fillList(item);
+        m_changed = true;
+    }
+
+    void enableItem(WindowItem& item, bool on)
+    {
+        item.enabled = on;
+        for (int i = 0; i < WindowItem::Parts; ++i)
+            if (widget* one = find(item, i))
+                one->enable(on);
+        m_changed = true;
+    }
+
+    void cancelButton() { m_cancel = true; }
+
+    virtual int handle_message(message& msg)
+    {
+        if (const int steps = takeWheel()) {
+            int mouseX, mouseY;
+            gpMouseManager->MouseCoords(mouseX, mouseY);
+            WindowItem* list = itemOf(findWidget(mouseX, mouseY));
+            if (list && list->type == WindowItem::List) {
+                scroll(*list, list->top - steps);
+                static_cast<slider*>(find(*list, WindowItem::Slider))->SetState(list->top);
+                DrawWindow(true);
+            }
+        }
+        if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_ESCAPE && !m_cancel)
+            return finishWait(msg, NULL);
+        WindowItem* item = msg.id == MESSAGE_WIDGET ? itemOf(msg.codeY) : NULL;
+        if (!item)
+            return MESSAGE_DISPATCH_CONSUME;
+        if (msg.codeX == widget::WIDGET_RIGHT_SELECT && !item->help.empty()) {
+            NormalDialog(item->help.c_str(), NORMAL_DIALOG_POPUP);
+            return MESSAGE_DISPATCH_CONSUME;
+        }
+        if (msg.codeX != widget::WIDGET_DESELECT || !item->clickable || !item->enabled)
+            return MESSAGE_DISPATCH_CONSUME;
+        if (item->type == WindowItem::List) {
+            const int part = msg.codeY - item->id(WindowItem::Row);
+            const int row = item->top + part + 1;
+            if (part < 0 || row > int(item->rows.size()))
+                return MESSAGE_DISPATCH_CONSUME;
+            markRow(*item, row);
+        }
+        if (item->type == WindowItem::List || item->type == WindowItem::Label)
+            clickSound();
+        return finishWait(msg, item);
+    }
+
+    // The item that was clicked, NULL after Escape.
+    WindowItem* wait()
+    {
+        if (status != VISIBLE) {
+            m_cursor = std::auto_ptr<ArrowCursor>(new ArrowCursor);
+            gpWindowManager->AddWindow(this, APPEND_PRIORITY, true);
+        } else if (m_changed) {
+            DrawWindow(true);
+        }
+        m_changed = false;
+        m_clicked = NULL;
+        m_asleep = true;
+        takeWheel();
+        ScriptWindow* outer = s_waiting;
+        s_waiting = this;
+        gpWindowManager->DoDialog(NULL, relay);
+        s_waiting = outer;
+        return m_clicked;
+    }
+
+    enum { MostItems = 200 };
+};
+
+ScriptWindow* ScriptWindow::s_waiting;
+
+namespace {
+enum { MostWindows = 8, ItemBase = 256 };
+std::vector<ScriptWindow*> s_windows;
+int s_serial;
+
+int given(Call& c, const WindowItem* item)
+{
+    return item ? number(c, item->window->serial * ItemBase + item->number) : fault(c, "a window holds at most 200 items");
+}
+
+bool inside(const ScriptWindow& self, int x, int y, int w, int h)
+{
+    return x >= 0 && y >= 0 && w > 0 && h > 0 && w <= self.width && h <= self.height &&
+        x <= self.width - w && y <= self.height - h;
+}
+
+const char outside[] = "the item does not fit into the window";
+
+bool isSprite(const char* name)
+{
+    const int size = strlen(name);
+    return size > 4 && !stricmp(name + size - 4, ".def");
+}
+
+// The name of a file without a folder.
+bool plainName(const char* name)
+{
+    return *name && strlen(name) < 16 && !strpbrk(name, "\\/:*?\"<>|");
+}
+
+const unsigned middle = font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED;
+
+int addButton(ScriptWindow& self, Call& c, const char* name, int key)
+{
+    CSprite* sprite = ResourceManager::GetSprite(name);
+    const int w = sprite->GetWidth(), h = sprite->GetHeight();
+    ResourceManager::Dispose(sprite);
+    if (!inside(self, c.args[0], c.args[1], w, h))
+        return fault(c, outside);
+    WindowItem* item = self.add(WindowItem::Button, c.args[0], c.args[1], w, h);
+    if (item) {
+        item->picture = name;
+        self.part(new button(item->x, item->y, w, h, item->id(WindowItem::Main), name, button::eButtonNormal,
+                             button::eButtonSelected, false, key));
+        if (key == KEYCODE_ESCAPE)
+            self.cancelButton();
+    }
+    return given(c, item);
+}
+
+}
+
+WindowScope::WindowScope() : m_open(s_windows.size()) {}
+
+WindowScope::~WindowScope()
+{
+    while (s_windows.size() > m_open) {
+        delete s_windows.back();
+        s_windows.pop_back();
+    }
+}
+
+ScriptWindow* findWindow(int id)
+{
+    for (unsigned i = 0; i < s_windows.size(); ++i)
+        if (s_windows[i]->serial == id)
+            return s_windows[i];
+    return NULL;
+}
+
+WindowItem* findItem(int id)
+{
+    ScriptWindow* window = findWindow(id / ItemBase);
+    return window ? window->item(id % ItemBase) : NULL;
+}
+
+int uiWindow(Call& c)
+{
+    enum { Least = 128 };
+    if (c.args[0] < Least || c.args[1] < Least || c.args[0] > SCREEN_WIDTH || c.args[1] > SCREEN_HEIGHT)
+        return fault(c, "a window has at least 128 by 128 pixels and at most 800 by 600");
+    if (!watching())
+        return refuse(c, "nobody is watching");
+    if (s_windows.size() >= MostWindows)
+        return refuse(c, "too many windows are open");
+    ScriptWindow* window = new ScriptWindow(c.args[0], c.args[1], ++s_serial);
+    s_windows.push_back(window);
+    return number(c, window->serial);
+}
+
+int windowWidth(ScriptWindow& self, Call& c) { return number(c, self.width); }
+int windowHeight(ScriptWindow& self, Call& c) { return number(c, self.height); }
+
+int windowText(ScriptWindow& self, Call& c)
+{
+    if (!inside(self, c.args[0], c.args[1], c.args[2], c.args[3]))
+        return fault(c, outside);
+    WindowItem* item = self.add(WindowItem::Text, c.args[0], c.args[1], c.args[2], c.args[3]);
+    if (item)
+        self.part(new textWidget(item->x, item->y, item->width, item->height, c.text, "medfont.fnt", font::PRIMARY,
+                                 item->id(WindowItem::Main), middle));
+    return given(c, item);
+}
+
+int windowPicture(ScriptWindow& self, Call& c)
+{
+    if (!plainName(c.text))
+        return fault(c, "a picture is the name of a file without a folder");
+    const bool sprite = isSprite(c.text);
+    if (!havePicture("of a rule", c.text, sprite))
+        return refuse(c, "the picture is missing");
+    widget* one = sprite ? static_cast<widget*>(new iconWidget(0, 0, 0, 0, 0, c.text))
+        : new PictureItem(0, 0, 0, 0, 0, c.text, widget::BITMAP_BORDER);
+    int w = one->GetRealWidth(), h = one->GetRealHeight();
+    if (const ModPicture* picture = sprite ? NULL : ResourceManager::GetModPicture(c.text)) {
+        w = picture->width;
+        h = picture->height;
+    }
+    if (!inside(self, c.args[0], c.args[1], w, h)) {
+        delete one;
+        return fault(c, outside);
+    }
+    WindowItem* item = self.add(sprite ? WindowItem::Icon : WindowItem::Picture, c.args[0], c.args[1], w, h);
+    if (!item) {
+        delete one;
+        return given(c, item);
+    }
+    item->picture = c.text;
+    one->id = short(item->id(WindowItem::Main));
+    one->x = short(item->x);
+    one->y = short(item->y);
+    one->width = short(w);
+    one->height = short(h);
+    self.part(one);
+    return given(c, item);
+}
+
+int windowIcon(ScriptWindow& self, Call& c)
+{
+    std::vector<type_dialog_resource> shown;
+    c.list[0] = c.args[2];
+    c.list[1] = c.args[3];
+    c.listc = 2;
+    if (!pictures(c, shown))
+        return fault(c, "this picture is not in the catalog");
+    type_dialog_icon icon;
+    icon.set(shown[0].resource, shown[0].qualifier);
+    if (!havePicture("of a rule", icon.m_spriteName.c_str(), true))
+        return refuse(c, "the picture is missing");
+    iconWidget* one = new iconWidget(c.args[0], c.args[1], 0, 0, 0, icon.m_spriteName.c_str(), icon.m_spriteFrameIndex);
+    const int w = one->GetRealWidth(), h = one->GetRealHeight();
+    WindowItem* item = NULL;
+    const bool fits = inside(self, c.args[0], c.args[1], w, h);
+    if (fits)
+        item = self.add(WindowItem::Icon, c.args[0], c.args[1], w, h);
+    if (!item) {
+        delete one;
+        return fits ? given(c, item) : fault(c, outside);
+    }
+    item->picture = icon.m_spriteName;
+    one->id = short(item->id(WindowItem::Main));
+    one->width = short(w);
+    one->height = short(h);
+    self.part(one);
+    return given(c, item);
+}
+
+int windowButton(ScriptWindow& self, Call& c)
+{
+    if (!plainName(c.text) || !isSprite(c.text))
+        return fault(c, "a button is drawn by a .def file");
+    if (c.args[3] < 0 || c.args[3] > KEYCODE_F12)
+        return fault(c, "unknown key, see the catalog");
+    if (!havePicture("of a rule", c.text, true))
+        return refuse(c, "the picture is missing");
+    return addButton(self, c, c.text, c.args[3]);
+}
+
+int windowOkay(ScriptWindow& self, Call& c) { return addButton(self, c, "iOkay.def", KEYCODE_ENTER); }
+int windowCancel(ScriptWindow& self, Call& c) { return addButton(self, c, "iCancel.def", KEYCODE_ESCAPE); }
+
+int windowLabel(ScriptWindow& self, Call& c)
+{
+    enum { Height = 22 };
+    if (!inside(self, c.args[0], c.args[1], c.args[2], Height))
+        return fault(c, outside);
+    WindowItem* item = self.add(WindowItem::Label, c.args[0], c.args[1], c.args[2], Height);
+    if (item) {
+        self.edge(*item);
+        self.part(new bitmapBackedTextWidget(item->x + 1, item->y + 1, item->width - 2, Height - 2, c.text, "smalfont.fnt",
+                                             "AdRollvr.pcx", font::PRIMARY, item->id(WindowItem::Main), middle,
+                                             widget::TEXT_WIDGET));
+    }
+    return given(c, item);
+}
+
+int windowList(ScriptWindow& self, Call& c)
+{
+    enum { Narrowest = 64, MostRows = 1000 };
+    std::vector<std::string> rows;
+    splitRows(c.text, rows);
+    if (!inside(self, c.args[0], c.args[1], c.args[2], c.args[3]) || c.args[2] < Narrowest ||
+        c.args[3] < WindowItem::RowPixels)
+        return fault(c, outside);
+    if (rows.size() > MostRows)
+        return fault(c, "a list has at most 1000 rows");
+    WindowItem* item = self.add(WindowItem::List, c.args[0], c.args[1], c.args[2], c.args[3]);
+    if (item) {
+        item->rows.swap(rows);
+        self.buildList(*item);
+    }
+    return given(c, item);
+}
+
+int windowEntry(ScriptWindow& self, Call& c)
+{
+    enum { Height = 20, Narrowest = 32, Longest = 250 };
+    if (!inside(self, c.args[0], c.args[1], c.args[2], Height) || c.args[2] < Narrowest)
+        return fault(c, outside);
+    if (c.args[3] < 1 || c.args[3] > Longest)
+        return fault(c, "a line holds 1 to 250 characters");
+    WindowItem* item = self.add(WindowItem::Entry, c.args[0], c.args[1], c.args[2], Height);
+    if (item) {
+        self.edge(*item);
+        textEntryWidget* field = new textEntryWidget(item->x + 2, item->y + 1, item->width - 4, Height - 2, c.args[3] + 1,
+                                                     "", "medfont.fnt", font::PRIMARY,
+                                                     font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, NULL, 0,
+                                                     item->id(WindowItem::Main), 0, textEntryWidget::READ_TYPE_INSET, 0, 0);
+        field->type = textEntryWidget::DISPLAY_TYPE_SCROLLED;
+        self.part(field);
+        self.SetFocus(item->id(WindowItem::Main));
+        field->SetAutoDraw(true);
+    }
+    return given(c, item);
+}
+
+int windowOutline(ScriptWindow& self, Call& c)
+{
+    if (!inside(self, c.args[0], c.args[1], c.args[2], c.args[3]))
+        return fault(c, outside);
+    WindowItem* item = self.add(WindowItem::Outline, c.args[0], c.args[1], c.args[2], c.args[3]);
+    if (item)
+        self.thin(*item);
+    return given(c, item);
+}
+
+int windowWait(ScriptWindow& self, Call& c)
+{
+    if (!watching())
+        return refuse(c, "nobody is watching");
+    if (s_windows.back() != &self)
+        return fault(c, "a newer window is open, close it first");
+    WindowItem* clicked = self.wait();
+    return clicked ? given(c, clicked) : refuse(c, "the player left the window");
+}
+
+int windowClose(ScriptWindow& self, Call&)
+{
+    // A window that was opened later lies over this one.
+    for (;;) {
+        ScriptWindow* top = s_windows.back();
+        const bool last = top == &self;
+        s_windows.pop_back();
+        delete top;
+        if (last)
+            return Done;
+    }
+}
+
+// ----------------------------------------------------------- items in a window
+
+static textWidget* textOf(WindowItem& self)
+{
+    return self.type == WindowItem::Text || self.type == WindowItem::Label || self.type == WindowItem::Entry ?
+        static_cast<textWidget*>(self.window->find(self, WindowItem::Main)) : NULL;
+}
+
+int itemText(WindowItem& self, Call& c)
+{
+    if (self.type == WindowItem::List) {
+        std::string all;
+        for (unsigned i = 0; i < self.rows.size(); ++i)
+            all += (i ? "\n" : "") + self.rows[i];
+        return words(c, all.c_str());
+    }
+    const textWidget* text = textOf(self);
+    return text ? words(c, text->Text.c_str()) : fault(c, "this item has no text");
+}
+
+int itemTextSet(WindowItem& self, Call& c)
+{
+    if (self.type == WindowItem::List) {
+        splitRows(c.text, self.rows);
+        self.window->fillList(self);
+        return Done;
+    }
+    textWidget* text = textOf(self);
+    if (!text)
+        return fault(c, "this item has no text");
+    text->SetText(c.text);
+    self.window->changed();
+    return Done;
+}
+
+int itemFrame(WindowItem& self, Call& c)
+{
+    if (self.type != WindowItem::Icon)
+        return fault(c, "only a .def picture has frames");
+    return number(c, static_cast<iconWidget*>(self.window->find(self, WindowItem::Main))->Frame);
+}
+
+int itemFrameSet(WindowItem& self, Call& c)
+{
+    if (self.type != WindowItem::Icon && self.type != WindowItem::Button)
+        return fault(c, "only a .def picture has frames");
+    CSprite* sprite = ResourceManager::GetSprite(self.picture.c_str());
+    const int frames = sprite->GetNumFrames();
+    ResourceManager::Dispose(sprite);
+    if (unsigned(c.args[0]) >= unsigned(frames))
+        return fault(c, "the picture has no such frame");
+    widget* one = self.window->find(self, WindowItem::Main);
+    if (self.type == WindowItem::Icon)
+        static_cast<iconWidget*>(one)->SetIconFrame(c.args[0]);
+    else
+        static_cast<button*>(one)->SetFrames(c.args[0], min(c.args[0] + 1, frames - 1));
+    self.window->changed();
+    return Done;
+}
+
+int itemPicture(WindowItem& self, Call& c) { return words(c, self.picture.c_str()); }
+
+int itemPictureSet(WindowItem& self, Call& c)
+{
+    if (self.type != WindowItem::Icon && self.type != WindowItem::Picture)
+        return fault(c, "this item is no picture");
+    if (!plainName(c.text) || isSprite(c.text) != (self.type == WindowItem::Icon))
+        return fault(c, "a picture keeps its type, .def or .pcx");
+    if (!havePicture("of a rule", c.text, self.type == WindowItem::Icon))
+        return refuse(c, "the picture is missing");
+    self.picture = c.text;
+    self.window->find(self, WindowItem::Main)->send_message(self.type == WindowItem::Icon ? widget::WIDGET_SET_ICON_NAME
+        : widget::WIDGET_SET_IMAGE, reinterpret_cast<int>(self.picture.c_str()));
+    self.window->changed();
+    return Done;
+}
+
+int itemX(WindowItem& self, Call& c) { return number(c, self.x); }
+int itemY(WindowItem& self, Call& c) { return number(c, self.y); }
+
+int itemXSet(WindowItem& self, Call& c)
+{
+    if (!inside(*self.window, c.args[0], self.y, self.width, self.height))
+        return fault(c, outside);
+    self.window->place(self, c.args[0], self.y);
+    return Done;
+}
+
+int itemYSet(WindowItem& self, Call& c)
+{
+    if (!inside(*self.window, self.x, c.args[0], self.width, self.height))
+        return fault(c, outside);
+    self.window->place(self, self.x, c.args[0]);
+    return Done;
+}
+
+int itemColor(WindowItem& self, Call& c) { return number(c, self.color); }
+
+int itemColorSet(WindowItem& self, Call& c)
+{
+    textWidget* text = textOf(self);
+    if (!text || c.args[0] < 0 || c.args[0] > 255)
+        return fault(c, "only a text has a color from 0 to 255");
+    self.color = c.args[0];
+    text->SetColor(font::TColor(c.args[0]));
+    self.window->changed();
+    return Done;
+}
+
+int itemVisible(WindowItem& self, Call& c) { return number(c, self.visible); }
+int itemVisibleSet(WindowItem& self, Call& c)
+{
+    self.window->reveal(self, c.args[0] != 0);
+    return Done;
+}
+
+int itemEnabled(WindowItem& self, Call& c) { return number(c, self.enabled); }
+int itemEnabledSet(WindowItem& self, Call& c)
+{
+    self.window->enableItem(self, c.args[0] != 0);
+    return Done;
+}
+
+int itemClickable(WindowItem& self, Call& c) { return number(c, self.clickable); }
+int itemClickableSet(WindowItem& self, Call& c)
+{
+    self.clickable = c.args[0] != 0;
+    return Done;
+}
+
+int itemRow(WindowItem& self, Call& c)
+{
+    return self.type == WindowItem::List ? number(c, self.marked) : fault(c, "only a list has rows");
+}
+
+int itemRowSet(WindowItem& self, Call& c)
+{
+    if (self.type != WindowItem::List || unsigned(c.args[0]) > self.rows.size())
+        return fault(c, "this item has no such row");
+    self.window->markRow(self, c.args[0]);
+    return Done;
+}
+
+int itemHelp(WindowItem& self, Call& c) { return words(c, self.help.c_str()); }
+int itemHelpSet(WindowItem& self, Call& c)
+{
+    self.help = c.text;
+    return Done;
+}
+
+}
+}

@@ -40,8 +40,8 @@ local function visit(e: E.Visited, _: E.VisitedResult)
 
     local reward = small
     if e.human then
-        local choice = ui:pick(words.offer(), words.trade({gold = toll, gems = small})
-            .. "\n" .. words.fight({count = guards, gems = large}))
+        local choice = ui:pick(words.offer(), {words.trade({gold = toll, gems = small}),
+            words.fight({count = guards, gems = large})})
         if choice == 2 then
             if not hero:fight(C.creature.waterElemental, guards) then return end
             reward = large

@@ -13,13 +13,16 @@ INT, BOOL, TEXT = "int", "bool", "text"
 
 @dataclass(frozen=True)
 class Ref:
-    """A handle, or nothing when the game has none to give."""
+    """A handle, or nothing when the game has none to give. With `always`
+    the member cannot come back empty, so a script need not check."""
     entity: str
+    always: bool = False
 
 
 @dataclass(frozen=True)
 class List:
-    """Up to 256 numbers or handles."""
+    """Up to 256 numbers or handles. As an argument up to 64 numbers, or the
+    rows of a list as texts."""
     item: object
 
 
@@ -74,7 +77,7 @@ def get(entity_name, name, result, doc):
 
 def var(entity_name, name, result, doc):
     """A property a script can read and assign: `hero.mana = 10`."""
-    assert result in (INT, BOOL)
+    assert result in (INT, BOOL, TEXT)
     _add(entity_name, name, (), result, "get", doc)
     _add(entity_name, name, (("value", result),), None, "set", doc)
 
@@ -166,15 +169,87 @@ get("Object", "y", INT, "Row on the map.")
 get("Object", "z", INT, "0 on the surface, 1 underground.")
 get("Object", "square", INT, "The number of its square, the owner of a saved field.")
 
-# Pictures are pairs of a kind and a number: a resource 0 to 6 with its
-# amount, 8 an artifact, 9 a spell, 21 a creature with its count.
+# Pictures are pairs of a kind and a number: a kind of the catalog's `picture`
+# list, such as a resource with its amount, an artifact, a spell, or a
+# creature, whose number is its id plus 65536 times the count.
 entity("UI", "", "Dialogs for the person at this computer during their turn.")
 command("UI", "message", [("text", TEXT), ("pictures", List(INT))],
         "Show a message and wait for OK. False when nobody is watching.")
 command("UI", "ask", [("text", TEXT), ("pictures", List(INT))],
         "Ask a yes or no question. False also when nobody can answer.")
-command("UI", "pick", [("title", TEXT), ("rows", TEXT)],
-        "Offer a list, one row per line. The row from 1, nothing after Cancel.", result=INT)
+command("UI", "choose", [("text", TEXT), ("pictures", List(INT)), ("cancel", BOOL)],
+        "Let the player mark one of up to eight pictures. Its number from 1. Nothing after Cancel, "
+        "which the dialog offers only with `cancel`.", result=INT)
+command("UI", "pick", [("title", TEXT), ("rows", List(TEXT))],
+        "Offer a list. The row from 1, nothing after Cancel.", result=INT)
+command("UI", "check", [("title", TEXT), ("rows", List(TEXT)), ("marked", List(INT))],
+        "Offer up to twelve rows with check marks, `marked` at first. The marked rows, from 1.",
+        result=List(INT))
+command("UI", "amount", [("text", TEXT), ("prompt", TEXT), ("low", INT), ("high", INT)],
+        "Ask for a number from `low` to `high`, with `prompt` above the line. Nothing after Cancel.", result=INT)
+command("UI", "input", [("text", TEXT), ("prompt", TEXT), ("limit", INT)],
+        "Ask for a line of up to `limit` characters, at most 63, with `prompt` above it. Nothing after Cancel.",
+        result=TEXT)
+command("UI", "popup", [("text", TEXT), ("pictures", List(INT))],
+        "Show a text beside the mouse for as long as the right button is down.")
+command("UI", "sound", [("name", TEXT)], "Play a sound of the game or a mod, such as `CHAT.wav`.")
+command("UI", "log", [("text", TEXT)], "Add a line to the battle log. False outside of a battle.")
+command("UI", "refresh", [], "Draw the screen in front again after a rule changed what it shows.")
+command("UI", "window", [("width", INT), ("height", INT)],
+        "Open a window of your own. Put items into it, then wait for clicks. "
+        "It closes with `close`, or when the handler ends.", result=Ref("Window"))
+
+# A window is laid out in pixels from its upper left corner. The player sees
+# it from the first `wait`, and every change of an item with the next one.
+#
+#     local w = ui:window(320, 180)
+#     local note = w:text(20, 20, 280, 60, "Nobody was here yet.")
+#     local more = w:label(20, 90, 280, "Count")
+#     w:okay(128, 130)
+#     while w:wait() == more do note.text = "..." end
+entity("Window", "ScriptWindow", "A window a rule opened.")
+_item = Ref("Item", always=True)
+get("Window", "width", INT, "Width in pixels.")
+get("Window", "height", INT, "Height in pixels.")
+command("Window", "text", [("x", INT), ("y", INT), ("width", INT), ("height", INT), ("text", TEXT)],
+        "A text in the middle of its rectangle.", result=_item)
+command("Window", "picture", [("x", INT), ("y", INT), ("name", TEXT)],
+        "A picture: a .pcx file, or a .def file with `frame` to choose the frame. Nothing without the file.",
+        result=Ref("Item"))
+command("Window", "icon", [("x", INT), ("y", INT), ("kind", INT), ("number", INT)],
+        "One picture of the kinds that dialogs show, without its name.", result=Ref("Item"))
+command("Window", "button", [("x", INT), ("y", INT), ("name", TEXT), ("key", INT)],
+        "A button drawn by a .def file, pressed with a click or a key of the catalog, 0 for no key. "
+        "Nothing without the file.", result=Ref("Item"))
+command("Window", "label", [("x", INT), ("y", INT), ("width", INT), ("text", TEXT)],
+        "A button with a text, 22 pixels high.", result=_item)
+command("Window", "okay", [("x", INT), ("y", INT)], "The OK button, 64 by 30 pixels, with the Enter key.",
+        result=_item)
+command("Window", "cancel", [("x", INT), ("y", INT)], "The Cancel button, 64 by 30 pixels, with the Escape key.",
+        result=_item)
+command("Window", "list", [("x", INT), ("y", INT), ("width", INT), ("height", INT), ("rows", List(TEXT))],
+        "Rows of 20 pixels to click, with a slider when they need more room.", result=_item)
+command("Window", "entry", [("x", INT), ("y", INT), ("width", INT), ("limit", INT)],
+        "A line to write in, 20 pixels high. Its `text` is what the player typed.", result=_item)
+command("Window", "outline", [("x", INT), ("y", INT), ("width", INT), ("height", INT)],
+        "A thin frame.", result=_item)
+command("Window", "wait", [],
+        "Show the window until the player clicks a button, a row of a list or another item with `clickable`. "
+        "Nothing after Escape in a window without a Cancel button.", result=Ref("Item"))
+command("Window", "close", [], "Take the window away.")
+
+entity("Item", "WindowItem", "Something in a window a rule opened.")
+var("Item", "text", TEXT, "The text of a text, a label or a line to write in. The rows of a list, one per line.")
+var("Item", "frame", INT, "The frame of a .def file.")
+var("Item", "picture", TEXT, "The file of a picture. A new one has to be of the same type and keeps the size.")
+var("Item", "x", INT, "Left edge in the window.")
+var("Item", "y", INT, "Upper edge in the window.")
+var("Item", "color", INT, "The color of a text: 1 white, 2 yellow, or another of the game's text colors.")
+var("Item", "visible", BOOL, "Drawn and clickable.")
+var("Item", "enabled", BOOL, "A disabled button is gray and dead.")
+var("Item", "clickable", BOOL, "Whether a click ends `wait`. At first true for buttons, labels and lists.")
+var("Item", "row", INT, "The marked row of a list from 1, 0 for none.")
+var("Item", "help", TEXT, "What a right click on it explains.")
 
 
 # ------------------------------------------------------------- generators
@@ -191,7 +266,7 @@ def _shape(t):
     if isinstance(t, Ref):
         return "r"
     if isinstance(t, List):
-        return "L" if isinstance(t.item, Ref) else "l"
+        return "L" if isinstance(t.item, Ref) else "T" if t.item == TEXT else "l"
     raise TypeError(t)
 
 
@@ -280,8 +355,8 @@ def runtime_members():
 
 
 def _argument(t):
-    """A list argument may be left out."""
-    return _luau(t, False) + ("?" if isinstance(t, List) else "")
+    """A list of numbers may be left out, the rows of a dialog may not."""
+    return _luau(t, False) + ("?" if isinstance(t, List) and t.item != TEXT else "")
 
 
 def _luau(t, optional=True):
@@ -294,7 +369,7 @@ def _luau(t, optional=True):
     if t == TEXT:
         return "string"
     if isinstance(t, Ref):
-        return t.entity + ("?" if optional else "")
+        return t.entity + ("?" if optional and not t.always else "")
     if isinstance(t, List):
         return "{" + _luau(t.item, False) + "}"
     raise TypeError(t)

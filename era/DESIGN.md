@@ -66,7 +66,7 @@ handles and the Luau types are generated from it.
 | Battle | sides, heroes, field, round, hexes | obstacles, scenery, end, replay | planned |
 | Battle stack | creature, count, health, position, stats, flags, spells | damage, heal, kill, raise, summon, effect, stat change, move, act, change type | planned |
 | Catalog row | creature, spell, artifact, skill, hero type | override a value or a text for this game | planned |
-| Dialogs | | message, question, pictures, choice, list, checklist, amount, text input, custom window, battle log line, sound, effect | built in part |
+| Dialogs | | message, question, choice of pictures, list, check marks, amount, text input, popup, custom window, battle log line, sound | built |
 
 ## Hooks
 

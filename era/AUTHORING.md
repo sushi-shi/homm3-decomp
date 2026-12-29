@@ -282,7 +282,7 @@ local function visit(e: E.Visited, _: E.VisitedResult)
     local hero, buoy = e.hero, e.object
     if not hero or not buoy or buoy.kind ~= C.object.buoy then return end
     ...
-    local choice = ui:pick(words.offer(), trade .. "\n" .. fight)
+    local choice = ui:pick(words.offer(), {trade, fight})
     if choice == 2 then
         if not hero:fight(C.creature.waterElemental, guards) then return end
         reward = large
@@ -296,6 +296,49 @@ end
 can take it over with `r.handled = true`. `Looking` extends the text the
 player sees when pointing at an object. The computer does not yet value
 such a service when it plans its route.
+
+### Ask the player
+
+A handler asks through `W.ui` and waits for the answer. Every question
+returns nothing, or `false`, after Cancel and when nobody at this
+computer can answer, so the same handler serves the computer players.
+
+| Call | Shows | Returns |
+| --- | --- | --- |
+| `ui:message(text, pictures)` | A text with up to eight pictures | |
+| `ui:ask(text, pictures)` | The same with Yes and No | `true` or `false` |
+| `ui:choose(text, pictures, cancel)` | Pictures to mark one of | Its number |
+| `ui:pick(title, {rows})` | A list | The row |
+| `ui:check(title, {rows}, {marked})` | Rows with check marks | The marked rows |
+| `ui:amount(text, prompt, low, high)` | A line for a number | The number |
+| `ui:input(text, prompt, limit)` | A line for a text | The text |
+
+`pictures` is a list of pairs, a kind from `C.picture` and a number:
+`{C.picture.artifact, C.item.centaurAxe, C.picture.gold, 500}`.
+`ui:popup` shows a text while the right button is down, `ui:sound` plays
+a sound and `ui:log` writes into the battle log.
+
+When these do not fit, `ui:window(width, height)` opens a window of the
+rule's own. Put items into it, wait for a click, change items, and wait
+again:
+
+```luau
+local w = ui:window(320, 200)
+if not w then return end
+local visits = 0
+local note = w:text(20, 20, 280, 60, "Nobody was here yet.")
+local count = w:label(20, 100, 280, "Count")
+w:okay(128, 140)
+while w:wait() == count do
+    visits += 1
+    note.text = tostring(visits)
+end
+```
+
+An item has `text`, `frame`, `visible`, `enabled` and more to read and
+assign. `help` is what a right click on it explains. A list tells its
+marked row in `row`. The window closes with `w:close()`, or when the
+handler ends. [world.py](world.py) lists every member.
 
 The WoG sites still use [V.site](rules/api/visit.luau) over the older
 `Landmark`, `AdventureQuery` and `Visit` events until they move.
