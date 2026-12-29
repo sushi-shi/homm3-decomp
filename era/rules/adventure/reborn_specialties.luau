@@ -222,8 +222,8 @@ local function renew(hero: W.Hero): boolean
 end
 
 -- Outlaws are successors too. Only Mortal Heroes lets a beaten hero go.
-local function beaten(e: E.HeroBeaten, _: E.HeroBeatenResult)
-    if not e.escaped and G.enabled("mortal_heroes") then renew(e.hero) end
+local function beaten(e: E.HeroFought, _: E.HeroFoughtResult)
+    if G.enabled("mortal_heroes") then renew(e.hero) end
 end
 
 -- The next map of a campaign can forbid what a specialty is about.

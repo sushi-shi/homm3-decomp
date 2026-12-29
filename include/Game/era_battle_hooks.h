@@ -27,23 +27,6 @@ bool battleSettles();
 // The number of a stack in the rules, -1 for one that is not in the battle.
 int stackHandle(const army* stack);
 
-// Who meets in a battle, noted before anything is spent on it.
-struct BattleSides {
-    int hero[2], player[2], mana[2];
-    bool human, bank;
-    BattleSides(const ::hero* left, const ::hero* right, int defender);
-    ~BattleSides();
-    // One of the heroes who fight now, also around a battle within a battle.
-    static bool fights(int hero);
-private:
-    const BattleSides* m_outer;
-    BattleSides(const BattleSides&);
-    void operator=(const BattleSides&);
-};
-// A hero goes into a battle and has come out of it. `before` is the army at
-// the beginning, NULL if the troops were not the hero's own.
-void heroFights(const BattleSides& battle, const hero& who, int side);
-void heroFought(const BattleSides& battle, const hero& who, int side, bool won, const armyGroup* before);
 // The side whose fallen the victor's Necromancy raises.
 int raisedSide(const hero& who, int side);
 // The loot is taken. What the rules add to it is shown with the rest.

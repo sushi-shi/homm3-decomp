@@ -18,13 +18,12 @@ local function insight(hero: E.DeployLeader): number
     return points
 end
 
-local function tactical(e: E.BattleWeighed, r: E.BattleWeighedResult)
-    local hero = e.hero
-    if not hero then return end
-    if hero:skill(skill.eagleEye) > 0 or (hero.specialty == C.specialty.skill and hero.specialtySubject == skill.eagleEye)
+local tactical = Combat.played(function(hero: W.Hero?, _: W.Army): boolean
+    return hero ~= nil and (hero:skill(skill.eagleEye) > 0
+        or (hero.specialty == C.specialty.skill and hero.specialtySubject == skill.eagleEye)
         or hero:wears(item.birdOfPerception) or hero:wears(item.stoicWatchman)
-        or hero:wears(item.emblemOfCognizance) then r.tactical = true end
-end
+        or hero:wears(item.emblemOfCognizance))
+end)
 
 local function suppress(e: E.BattleDeploy, r: E.BattleDeployResult)
     if e.stage ~= "opening" or e.leaders[0].id < 0 or e.leaders[1].id < 0 then return end

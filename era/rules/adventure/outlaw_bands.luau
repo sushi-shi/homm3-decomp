@@ -386,10 +386,11 @@ end
 -- ------------------------------------------------------------- the reward
 
 -- A beaten leader can enter the service of the victor who caught him.
-local function claim(e: E.HeroBeaten, _: E.HeroBeatenResult)
-    local hero, victor, square = e.hero, e.victor, e.square
+local function claim(e: E.HeroFought, _: E.HeroFoughtResult)
+    local hero, victor = e.hero, e.opponent
     local reward, winner = price:get(hero), if victor then victor.owner else nil
-    if reward == 0 or not victor or not winner then return end
+    if reward == 0 or hero.owner or not victor or not winner then return end
+    local square = W.game:square(hero.x, hero.y, hero.z)
     price:set(hero, 0)
     local captive = not e.escaped and square ~= nil and square.clear and hero.available
         and #winner.heroes < W.game.maxHeroes

@@ -1,11 +1,11 @@
 #ifndef HOMM3_ERA_HOOKS_H
 #define HOMM3_ERA_HOOKS_H
 
+#include "armygrp.h"
 #include "era_actor.h"
 
 #include <string>
 
-class armyGroup;
 class hero;
 class mine;
 class town;
@@ -76,38 +76,44 @@ struct Glance {
 };
 Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
                char* text, unsigned size);
-// Two armies from the moment they meet until the survivors are back on the
-// map, with a battle or the computer's estimate of one in between.
+// Two armies from the moment they meet until all that their fight brings is
+// settled, with a battle or the computer's estimate of one in between.
+//
+//   Encounter -- fights(0) -- fights(1) -- the fight -- fought(victor) -- fought(beaten)
+//                                                    leave(side): its guest is gone
 class Encounter {
     MemoryActor m_map;
     armyGroup* m_armies[2];
+    armyGroup m_before[2];
     hero* m_standIns[2];
-    int m_heroes[2], m_handles[2], m_object;
-    bool m_human, m_open;
+    int m_came[2], m_heroes[2], m_players[2], m_mana[2], m_square;
+    bool m_human, m_bank;
     Encounter* m_outer;
-    template <class Input> void fill(Input& e) const
-    {
-        e.hero = m_heroes[0];
-        e.rival = m_heroes[1];
-        e.army = m_handles[0];
-        e.foe = m_handles[1];
-        e.object = m_object;
-        e.human = m_human;
-    }
+    static Encounter* s_current;
+    int handle(int side) const;
     Encounter(const Encounter&);
     void operator=(const Encounter&);
 public:
-    Encounter();
+    Encounter(const hero* left, const hero* right, armyGroup* attack, armyGroup* defense, int defender,
+              const type_point& at);
     ~Encounter();
-    void meet(hero* who, hero* rival, armyGroup* army, armyGroup* foe, const type_point& at, bool human);
-    // `winner` is 0, 1 or -1.
-    void part(int winner);
+    // Both armies are complete and `leader` goes into the fight for a side.
+    void fights(int side, hero* leader);
+    // A hero who led a side for this battle only is gone.
+    void leave(int side);
+    // Who led a side has come out of the fight. A beaten hero has `escaped`
+    // to the tavern, or is off the map for good.
+    void fought(int side, bool won, bool escaped);
     // An army of the encounter that is under way, none outside of one.
     static armyGroup* army(int side);
+    // Its handle for the rules.
+    static int troops(int side) { return s_current ? s_current->handle(side) : -1; }
     // A hero who exists for this battle only: who leads a band, or fights in
     // the place of another. Their handles follow those of the map's heroes.
     static hero* standIn(int side);
     static int sideOf(const hero* who);
+    // One of the map's heroes who fight now, also around a fight within a fight.
+    static bool fighting(int hero);
 };
 // Two heroes of one team meet, before the game trades spells and troops.
 // False if one of them is gone afterwards.
@@ -157,9 +163,6 @@ void bandStrikes(const type_point& at, const hero& prey, bool human);
 // The words for a specialty that a rule gave to a hero. `title` holds the
 // name of its subject.
 void specialtyText(const hero& who, char* title, unsigned titleSize, char* text, unsigned textSize);
-// Everything a battle brings is paid. A beaten hero of `player` has left the
-// map and serves nobody. `winner` is the color of the other side, -1 for none.
-void heroBeaten(const hero& who, int player, const hero* victor, int winner, const town* site, bool escaped, bool human);
 int castingRank(const hero& who, int school);
 // The name of a hero's class by the rules, or an empty text.
 void classTitle(const hero& who, char* text, unsigned size);

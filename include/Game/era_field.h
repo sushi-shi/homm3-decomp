@@ -13,15 +13,12 @@ void keepTurn(army* stack);
 // The stack for the next turn: the one just chosen, or the one that keeps its turn.
 army* resumeTurn(army* next);
 void clearResumedTurn();
-struct BattleSides;
 class FieldSkills {
     hero* owners[2];
     armyGroup* groups[2];
     int units[2][7],quantity[2][7];
-    const BattleSides& m_sides;
-    void returned(const hero& who,int side,bool won) const;
 public:
-    explicit FieldSkills(const BattleSides& sides);
+    FieldSkills();
     void begin(hero* left,hero* right,armyGroup* attack,armyGroup* defense);
     // Once the battle and its victims are dealt with.
     void reward(hero* left,hero* right,int winner,bool human);

@@ -5,7 +5,7 @@
     "attributes": ["power"],
     "events": {
       "Preferences": "long_reach.options",
-      "BattleWeighed": "long_reach.simulate",
+      "Engaging": "long_reach.simulate",
       "Proposing": "long_reach.offer",
       "Performing": "long_reach.thrust",
       "Description": "long_reach.describe"

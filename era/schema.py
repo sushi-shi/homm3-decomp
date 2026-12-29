@@ -682,16 +682,6 @@ event("BandGrowth", dict(object=Ref("Object"), base=stock), dict(value=stock), p
 # and a number as in dialogs, -1 for none.
 event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, label=bool, text=Text(768)),
       dict(text=Text(768), picture=Range(-1, 64), number=integer), preview=True)
-# Two armies are about to fight, in a battle or in the estimate that the game
-# makes for two computer players. They still stand on the map, and "object"
-# is the band, bank or town that is fought over. "human" says that a person
-# takes part. "ArmiesPart" follows when the fight is over and the survivors
-# are back, before anybody gains a level. "winner" is 0 for the side that
-# came, 1 for the other and -1 for neither.
-twoArmies = dict(hero=Ref("Hero"), rival=Ref("Hero"), army=Ref("Army", always=True), foe=Ref("Army", always=True),
-                 object=Ref("Object"), human=bool)
-event("ArmiesMeet", twoArmies, dict())
-event("ArmiesPart", dict(twoArmies, winner=Range(-1,1)), dict())
 # Two heroes of one team meet, before they trade spells and troops. "hero"
 # came to "other". "human" says that a person plays them.
 event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict())
@@ -717,13 +707,6 @@ event("HeroOffered", dict(hero=Ref("Hero"), player=Ref("Player")), dict())
 event("HeroLeft", dict(hero=Ref("Hero"), player=Ref("Player"), fled=bool), dict())
 # A band that wanders over the map has reached a hero and attacks now.
 event("BandStrikes", dict(object=Ref("Object", always=True), hero=Ref("Hero", always=True), human=bool), dict())
-# A battle is over, everything it brings is paid and a beaten hero of "player"
-# has left the map for good or, "escaped", for the tavern. "victor" and
-# "winner" are the hero and the player of the other side, "square" is where
-# the hero stood last and "town" the town that was fought over. The game also
-# works out battles between computers on paper and calls this for them.
-event("HeroBeaten", dict(hero=Ref("Hero", always=True), player=Ref("Player"), victor=Ref("Hero"), winner=Ref("Player"),
-                         square=Ref("Square"), town=Ref("Town"), escaped=bool, human=bool), dict())
 # A hero got another specialty from a rule. Its title starts as the name of
 # the skill, spell, creature or resource it is about, and its text is empty.
 event("SpecialtyText", dict(hero=Ref("Hero", always=True)), dict(title=Text(80), text=Text(420)), preview=True)
@@ -773,10 +756,6 @@ event("Enlisted", dict(town=Ref("Town", always=True), creature=creatureId, count
 event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"), hero=Ref("Hero"),
                            visible=bool, gift=bool), dict())
 
-# Two computers are about to fight. The game only estimates such a battle.
-# A rule whose creatures or heroes change it asks for a real one, unseen.
-# The game asks for each side, with the creatures in its seven places.
-event("BattleWeighed", dict(hero=Ref("Hero"), units=Array(Range(-1,196),7)), dict(tactical=bool), preview=True)
 # A battle. "BattleSetup" comes when both armies stand on the field,
 # "BattleStarted" after the tactics phase, before anybody has acted.
 # "StackEntered" is a summons, a clone or a reinforcement.
@@ -798,25 +777,38 @@ event("FieldLaid", dict(battle=theBattle), dict(own=bool, tactics=bool))
 # "mode" is how the person's side starts: "manual", quickly with the hero's
 # "spells" or to "conserve" the mana, or a "menu" that asks. It begins as the
 # player's own setting in "preference". "quick" overrides only whether the
-# battle is shown. The game works out a battle between computers on paper
-# unless a rule sets "play", and "decided" gives it to the side with troops.
+# battle is shown. "army" are the attacker's troops and "foe" the defender's.
+# The game works out a battle between computers on paper. A rule whose
+# creatures or heroes would change it sets "play" for a real one, unseen.
+# "decided" gives a battle against nobody to the side with troops.
 event("Engaging", dict(attacker=Ref("Hero"), defender=Ref("Hero"), attackingPlayer=Ref("Player"),
-                       defendingPlayer=Ref("Player"), people=Range(0,2), empty=bool, tutorial=bool,
+                       defendingPlayer=Ref("Player"), army=Ref("Army", always=True),
+                       foe=Ref("Army", always=True), people=Range(0,2), empty=bool, tutorial=bool,
                        remote=bool, preference=Choice("keep manual spells conserve menu")),
       dict(mode=Choice("keep manual spells conserve menu"), quick=Choice("keep yes no"), play=bool, decided=bool))
-# A hero goes into a battle, before anything is spent on it, and has come out
-# of it. The game works out some battles between computers on paper and calls
-# both for them as well, for each hero on either side. "side" is 0 for the
-# attacker, "opponent" and "enemy" are the hero and the player of the other
-# side, nothing for wild monsters and the guards of a site. "human" says that
-# a person takes part and "bank" that the guards hold a creature bank. "army"
-# is what stood in the hero's seven places at the beginning and "mana" what
-# the hero had then.
-event("HeroFights", dict(hero=Ref("Hero", always=True), opponent=Ref("Hero"), enemy=Ref("Player"),
-                         side=Range(0,1), human=bool, bank=bool), dict())
-event("HeroFought", dict(hero=Ref("Hero", always=True), opponent=Ref("Hero"), enemy=Ref("Player"),
-                         side=Range(0,1), human=bool, bank=bool, won=bool, mana=stock,
-                         army=Array(gift,7)), dict())
+# A hero goes into a fight, when both armies are complete and the map still
+# shows, and has come out of it. This is the only pair around a fight. It is
+# called for the attacker and then for the defender, in a battle and also when
+# the game works a fight between computers out on paper. A fight that a rule
+# of "Engaging" decides has no "HeroFights".
+#
+# "side" is 0 for the attacker. "opponent" and "enemy" are the hero and the
+# player of the other side, nothing for wild monsters and the guards of a
+# site, and "foe" are its troops. "player" is whose side it is, also after a
+# beaten hero has left the service. "object" is the band, bank or town that is
+# fought over. "human" says that a person takes part and "bank" that the
+# guards hold a creature bank. A guest, see "hero.guest", hears of the fight
+# too, but the leader of a band has left before "HeroFought".
+#
+# "HeroFought" comes when the survivors are back on the map. The victor hears
+# of it first. A beaten hero hears of it when all that the fight brings is
+# paid, and then serves nobody and has "escaped" to a tavern or is off the map
+# for good. "army" is what stood in the hero's seven places before the fight
+# and "mana" what the hero had then.
+aFight = dict(hero=Ref("Hero", always=True), opponent=Ref("Hero"), player=Ref("Player"), enemy=Ref("Player"),
+              side=Range(0,1), object=Ref("Object"), foe=Ref("Army", always=True), human=bool, bank=bool)
+event("HeroFights", aFight, dict())
+event("HeroFought", dict(aFight, won=bool, escaped=bool, mana=stock, army=Array(gift,7)), dict())
 # Necromancy looks for the fallen after a victory. "fallen" is the side whose
 # losses it raises, at first the other one.
 event("Raising", dict(hero=Ref("Hero", always=True), side=Range(0,1)), dict(fallen=Range(0,1)), preview=True)

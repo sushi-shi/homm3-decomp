@@ -26,28 +26,24 @@ local function lock(hero: W.Hero, rival: W.Hero, first: W.Hero, second: W.Hero)
     if points <= 0 then return end
     tell(first, second, T.mana_seal.sealed({hero = hero.name, mana = points, rival = rival.name}),
         {C.picture.skill, 3 * mysticism + 2 + rank})
-    sealed:set(rival, points)
+    if not rival.guest then sealed:set(rival, points) end
     rival.mana = mana - points
 end
 
-local function seal(e: E.ArmiesMeet, _: E.ArmiesMeetResult)
-    local hero, rival = e.hero, e.rival
-    if not hero or not rival then return end
-    lock(hero, rival, hero, rival)
-    lock(rival, hero, hero, rival)
+-- The defender hears of the fight last, so both leaders are known.
+local function seal(e: E.HeroFights, _: E.HeroFightsResult)
+    local attacker, defender = e.opponent, e.hero
+    if not attacker then return end
+    lock(attacker, defender, attacker, defender)
+    lock(defender, attacker, attacker, defender)
 end
 
-local function free(hero: W.Hero?)
-    if not hero then return end
+local function release(e: E.HeroFought, _: E.HeroFoughtResult)
+    local hero = e.hero
     local points = sealed:get(hero)
     if points == 0 then return end
     hero.mana = math.min(32767, hero.mana + points)
     sealed:set(hero, 0)
-end
-
-local function release(e: E.ArmiesPart, _: E.ArmiesPartResult)
-    free(e.hero)
-    free(e.rival)
 end
 
 return table.freeze({seal = seal, release = release})

@@ -78,7 +78,7 @@ end
 local keepsTent = State.hero("hospital.tent")
 local function lessons(e: E.HeroFights, _r: E.HeroFightsResult)
     local hero = e.hero
-    if not healer(hero) then return end
+    if hero.guest or not healer(hero) then return end
     for i = 1, math.clamp(hero:skill(C.skill.firstAid), 1, #healingSpells) do hero:lend(healingSpells[i]) end
     keepsTent:set(hero, if hero:wears(C.item.firstAidTent) then 1 else 0)
 end
@@ -87,7 +87,7 @@ local function packing(e: E.HeroFought, _r: E.HeroFoughtResult)
     local hero = e.hero
     if keepsTent:get(hero) == 0 then return end
     keepsTent:set(hero, 0)
-    if not hero:wears(C.item.firstAidTent) then hero:equip(C.item.firstAidTent) end
+    if hero.owner and not hero:wears(C.item.firstAidTent) then hero:equip(C.item.firstAidTent) end
 end
 
 -- The tents cast Cure on whom they are about to heal.

@@ -92,7 +92,7 @@
     "events": {
       "Description": "machine_skills.artilleryHint",
       "BattleStarted": "machine_skills.volley",
-      "BattleWeighed": "machine_skills.volleyBattle"
+      "Engaging": "machine_skills.volleyBattle"
     }
   },
   "demonic_rage": {

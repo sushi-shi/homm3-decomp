@@ -486,7 +486,7 @@ var("Town", "row", INT, "Its row in the owner's list on the adventure map, from 
     "the others keep their order. 0 for a neutral town.")
 
 # A hero who exists for one battle only, such as the leader of a band, has a
-# handle of its own until ArmiesPart, and the number of the hero it is like.
+# handle of its own until HeroFought, and the number of the hero it is like.
 entity("Hero", "hero", "A hero.")
 get("Hero", "id", INT, "The hero's number.")
 get("Hero", "name", TEXT, "The hero's name.")
@@ -523,6 +523,7 @@ command("Hero", "specialize", [("kind", INT), ("subject", INT), ("other", INT), 
         "Refused for what this game lacks.")
 command("Hero", "offer", [("player", Ref("Player"))], "Leave an unused hero to the taverns of this player alone.")
 get("Hero", "decisive", BOOL, "Losing or beating this very hero ends the scenario.")
+get("Hero", "guest", BOOL, "Leads one side of a single battle and is gone after it, such as the leader of a band.")
 get("Hero", "captive", BOOL, "Waits in a prison on the map.")
 get("Hero", "available", BOOL, "May appear in a tavern.")
 get("Hero", "authored", BOOL, "The map's author chose the secondary skills.")

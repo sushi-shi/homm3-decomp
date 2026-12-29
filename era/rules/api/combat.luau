@@ -15,17 +15,23 @@ local function soldier(id: number): boolean
         and not table.find(excluded, id)
 end
 
--- Force a tactical battle only when a participating army can use the order.
-local function tactical(units: {number}, computer: (() -> boolean)?)
-    return function(e: E.BattleWeighed, r: E.BattleWeighedResult)
-        if r.tactical or (computer and not computer()) then return end
-        for i = 0, #e.units - 1 do
-            if table.find(units, e.units[i]) then
-                r.tactical = true
-                return
-            end
-        end
+-- The game works out a battle between computers on paper, where nobody gives
+-- a special order. Ask for a real one if a side passes the test.
+local function played(test: (hero: W.Hero?, army: W.Army) -> boolean)
+    return function(e: E.Engaging, r: E.EngagingResult)
+        if e.people == 0 and not r.play then r.play = test(e.attacker, e.army) or test(e.defender, e.foe) end
     end
+end
+
+-- The same if a side brings one of these creatures.
+local function tactical(units: {number}, computer: (() -> boolean)?)
+    return played(function(_: W.Hero?, army: W.Army): boolean
+        if computer and not computer() then return false end
+        for _, troop in ipairs(army.troops) do
+            if table.find(units, troop.creature) then return true end
+        end
+        return false
+    end)
 end
 
 -- What an order would do: the line that describes it, how much the computer
@@ -116,4 +122,4 @@ local function damage(adjust: Modifier, cue: ((E.DamageContext, E.BattleCue) -> 
     return table.freeze({apply = apply, estimate = estimate})
 end
 
-return table.freeze({order = order, tactical = tactical, damage = damage, soldier = soldier})
+return table.freeze({order = order, played = played, tactical = tactical, damage = damage, soldier = soldier})

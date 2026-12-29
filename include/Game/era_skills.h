@@ -9,7 +9,6 @@ class town;
 class combatManager;
 
 namespace Era {
-struct BattleSides;
 bool hasMithril();
 int mithrilValue();
 bool hasMithril();
@@ -32,16 +31,17 @@ void offerHutLesson(hero* who, int skill, const char* prompt);
 void pitchTents(combatManager& battle);
 // The spells that rules lend to the heroes of one battle, see `hero:lend`.
 //
-//   SpellLoans: heroFights -> lend ...   the fight   end -> again -> the fight   end
+//   SpellLoans -> lend ... -> close   the fight   end -> again -> the fight   end
 class SpellLoans {
     struct Loan { hero* who; SpellID spell; bool known, available; };
     std::vector<Loan> m_loans;
     bool m_open, m_lent;
 public:
-    SpellLoans(const BattleSides& sides, hero* left, hero* right);
+    SpellLoans();
     ~SpellLoans();
     // False when the battle has begun.
     bool lend(hero& who, SpellID spell);
+    void close() { m_open = false; }
     void end();
     // The heroes have the spells again when the battle starts anew.
     void again();

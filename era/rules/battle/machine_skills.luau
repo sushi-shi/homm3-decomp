@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local N = require("../api/numbers")
 local H = require("../api/hex")
 local W = require("../api/world")
@@ -149,9 +150,7 @@ local function volley(e: E.BattleStarted, _: E.BattleStartedResult)
     end
 end
 
-local function volleyBattle(e: E.BattleWeighed, r: E.BattleWeighedResult)
-    if equipped(e.hero) > 0 then r.tactical = true end
-end
+local volleyBattle = Combat.played(function(hero: W.Hero?, _: W.Army): boolean return equipped(hero) > 0 end)
 
 return table.freeze({
     warfare = warfare,

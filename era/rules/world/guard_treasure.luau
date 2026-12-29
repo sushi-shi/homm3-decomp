@@ -89,7 +89,7 @@ end
 local function prize(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero = e.hero
     local owner = hero.owner
-    if not e.won or e.side ~= 0 or not owner or not owner.human or not e.human or e.opponent or e.enemy then return end
+    if not e.won or hero.guest or e.side ~= 0 or not owner or not owner.human or not e.human or e.opponent or e.enemy then return end
     if visitor:get() > 0 then
         visitor:set(0)
         reward(hero, owner, true)

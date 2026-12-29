@@ -73,7 +73,7 @@ army* resumeTurn(army* next)
     return stack;
 }
 
-FieldSkills::FieldSkills(const BattleSides& sides) : m_sides(sides)
+FieldSkills::FieldSkills()
 {
     owners[0]=owners[1]=NULL;
     groups[0]=groups[1]=NULL;
@@ -92,7 +92,7 @@ void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defe
         clearCare();
     if (handles(onBattleTraining) || handles(onBattleReward))
         battleOwners(left,right);
-    if (!handles(onHeroFought) && !handles(onBattleReward))
+    if (!handles(onBattleReward))
         return;
     owners[0]=left;
     owners[1]=right;
@@ -109,26 +109,9 @@ void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defe
     }
 }
 
-void FieldSkills::returned(const hero& who,int side,bool won) const
-{
-    armyGroup before;
-    const bool own=groups[side]==&who.heroArmy;
-    for (int i=0; own && i<7; ++i) {
-        before.armies[i]=TCreatureType(units[side][i]);
-        before.numTroops[i]=quantity[side][i];
-    }
-    heroFought(m_sides,who,side,won,own ? &before : NULL);
-}
-
 void FieldSkills::reward(hero* left,hero* right,int winner,bool human)
 {
     hero* sides[2]={left,right};
-    // The victor first.
-    for (int i=0; i<2; ++i) {
-        const int side=winner==1 ? 1-i : i;
-        if (sides[side] && unsigned(sides[side]->playerOwner)<kNumPlayers)
-            returned(*sides[side],side,side==winner);
-    }
     spoils(sides,units,quantity,winner,human);
 }
 

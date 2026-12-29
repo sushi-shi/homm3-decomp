@@ -526,6 +526,7 @@ int heroDecisive(hero& self, Call& c)
                      (win.Type == eVCDefeatHero && win.HeroID == self.id));
 }
 
+int heroGuest(hero&, Call& c) { return number(c, c.id >= kNumHeroes); }
 int heroCaptive(hero& self, Call& c) { return number(c, gpGame->heroAllocInfo[self.id] == hero::HERO_AVAILABILITY_PRISON); }
 int heroAvailable(hero& self, Call& c) { return number(c, gpGame->heroAllocInfo[self.id] == hero::HERO_AVAILABILITY_FREE); }
 int heroAuthored(hero& self, Call& c) { return number(c, gpGame->heroExtraPool[self.id].bCustomSecondarySkills); }

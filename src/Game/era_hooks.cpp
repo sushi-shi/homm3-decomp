@@ -348,31 +348,44 @@ Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, in
     return shown;
 }
 
-static Encounter* s_encounter;
+Encounter* Encounter::s_current;
 
-Encounter::Encounter() : m_map(MemoryActor::forMap()), m_object(-1), m_human(false), m_open(false), m_outer(NULL)
+Encounter::Encounter(const hero* left, const hero* right, armyGroup* attack, armyGroup* defense, int defender,
+                     const type_point& at)
+    : m_map(MemoryActor::forMap()), m_square(square(at)), m_human(false), m_bank(BankFight::active()), m_outer(s_current)
 {
+    const hero* leaders[2] = { left, right };
+    m_armies[0] = attack;
+    m_armies[1] = defense;
+    m_players[0] = left ? int(left->playerOwner) : -1;
+    m_players[1] = defender;
     for (int side = 0; side < 2; ++side) {
-        m_armies[side] = NULL;
         m_standIns[side] = NULL;
-        m_heroes[side] = m_handles[side] = -1;
+        m_came[side] = m_heroes[side] = World::heroHandle(leaders[side]);
+        m_mana[side] = leaders[side] ? max(0, int(leaders[side]->mana)) : 0;
+        if (m_armies[side])
+            m_before[side] = *m_armies[side];
+        if (unsigned(m_players[side]) >= kNumPlayers)
+            m_players[side] = -1;
+        else if (gpGame->IsHuman(m_players[side]))
+            m_human = true;
     }
+    s_current = this;
 }
 
 Encounter::~Encounter()
 {
-    if (m_open)
-        s_encounter = m_outer;
+    s_current = m_outer;
 }
 
 armyGroup* Encounter::army(int side)
 {
-    return s_encounter && unsigned(side) < 2 && s_encounter->m_map.sameMap() ? s_encounter->m_armies[side] : NULL;
+    return s_current && unsigned(side) < 2 && s_current->m_map.sameMap() ? s_current->m_armies[side] : NULL;
 }
 
 hero* Encounter::standIn(int side)
 {
-    return s_encounter && unsigned(side) < 2 ? s_encounter->m_standIns[side] : NULL;
+    return s_current && unsigned(side) < 2 ? s_current->m_standIns[side] : NULL;
 }
 
 int Encounter::sideOf(const hero* who)
@@ -383,51 +396,81 @@ int Encounter::sideOf(const hero* who)
     return -1;
 }
 
-void Encounter::meet(hero* who, hero* rival, armyGroup* army, armyGroup* foe, const type_point& at, bool human)
+bool Encounter::fighting(int hero)
 {
-    if (!gpGame || !running() || m_open || !army || !foe)
+    for (const Encounter* one = s_current; one; one = one->m_outer)
+        if (hero >= 0 && (one->m_came[0] == hero || one->m_came[1] == hero))
+            return true;
+    return false;
+}
+
+// The army of its hero, or one that only this fight knows.
+int Encounter::handle(int side) const
+{
+    const hero* leader = m_standIns[side] ? NULL : World::findHero(m_heroes[side]);
+    return leader && m_armies[side] == &leader->heroArmy ? World::armyOf(World::HeldByHero, m_heroes[side]) :
+        World::armyOf(World::HeldByFighter, side);
+}
+
+// The common fields of HeroFights and HeroFought.
+template <class Input>
+static void fillFight(Input& e, const int* heroes, const int* players, int side, int place, int foe)
+{
+    const int other = 1 - side;
+    const NewmapCell* cell = World::findSquare(place);
+    e.hero = heroes[side];
+    e.opponent = heroes[other];
+    e.player = players[side];
+    e.enemy = players[other];
+    e.side = side;
+    e.object = cell && cell->type != NOTHING ? entrance(*cell, World::squarePoint(place)) : -1;
+    e.foe = foe;
+}
+
+void Encounter::fights(int side, hero* leader)
+{
+    m_standIns[side] = leader && World::findHero(leader->id) != leader ? leader : NULL;
+    m_heroes[side] = World::heroHandle(leader);
+    if (m_standIns[side])
+        m_mana[side] = max(0, int(leader->mana));
+    if (m_heroes[side] < 0 || !handles(onHeroFights) || !gpGame || !running())
         return;
-    hero* leaders[2] = { who, rival };
-    armyGroup* armies[2] = { army, foe };
-    for (int side = 0; side < 2; ++side) {
-        hero* leader = leaders[side];
-        m_armies[side] = armies[side];
-        m_standIns[side] = leader && World::findHero(leader->id) != leader ? leader : NULL;
-        m_handles[side] = leader && !m_standIns[side] && armies[side] == &leader->heroArmy ?
-            World::armyOf(World::HeldByHero, leader->id) : World::armyOf(World::HeldByFighter, side);
-    }
-    const NewmapCell* cell = gpGame->get_cell(at);
-    m_object = cell && cell->type != NOTHING ? entrance(*cell, at) : -1;
-    m_human = human;
-    m_map = MemoryActor::forMap();
-    m_open = true;
-    m_outer = s_encounter;
-    s_encounter = this;
-    for (int i = 0; i < 2; ++i)
-        m_heroes[i] = World::heroHandle(leaders[i]);
-    if (!handles(onArmiesMeet))
-        return;
-    ArmiesMeet e;
-    ArmiesMeetResult r;
-    fill(e);
+    HeroFights e;
+    HeroFightsResult r;
+    fillFight(e, m_heroes, m_players, side, m_square, handle(1 - side));
+    e.human = m_human;
+    e.bank = m_bank;
     emit(e, r);
     World::settle();
 }
 
-void Encounter::part(int winner)
+void Encounter::leave(int side)
 {
-    if (!m_open)
+    m_standIns[side] = NULL;
+    m_heroes[side] = -1;
+}
+
+void Encounter::fought(int side, bool won, bool escaped)
+{
+    const hero* who = m_map.sameMap() ? World::findHero(m_heroes[side]) : NULL;
+    if (!who || !handles(onHeroFought) || !running())
         return;
-    if (m_map.sameMap() && handles(onArmiesPart)) {
-        ArmiesPart e;
-        ArmiesPartResult r;
-        fill(e);
-        e.winner = winner;
-        emit(e, r);
-        World::settle();
+    HeroFought e;
+    HeroFoughtResult r;
+    fillFight(e, m_heroes, m_players, side, m_square, handle(1 - side));
+    e.human = m_human;
+    e.bank = m_bank;
+    e.won = won;
+    e.escaped = escaped && !won;
+    e.mana = m_mana[side];
+    const bool own = m_armies[side] == &who->heroArmy;
+    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        const bool filled = own && m_before[side].armies[slot] != eCreatureNone && m_before[side].numTroops[slot] > 0;
+        e.army[slot].unit = filled ? int(m_before[side].armies[slot]) : -1;
+        e.army[slot].count = filled ? int(m_before[side].numTroops[slot]) : 0;
     }
-    s_encounter = m_outer;
-    m_open = false;
+    emit(e, r);
+    World::settle();
 }
 
 bool heroesMeet(const hero& who, const hero& other, bool human)
@@ -456,7 +499,7 @@ void experienceEarned(const hero& who, int amount, int kept)
 {
     if (amount <= 0 || !handles(onExperienceEarned) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
         return;
-    ExperienceEarned e = { who.id, amount, max(0, kept), BattleSides::fights(who.id) };
+    ExperienceEarned e = { who.id, amount, max(0, kept), Encounter::fighting(who.id) };
     ExperienceEarnedResult r;
     emit(e, r);
     World::settle();
@@ -710,19 +753,6 @@ void bandStrikes(const type_point& at, const hero& prey, bool human)
         return;
     BandStrikes e = { square(at), prey.id, human };
     BandStrikesResult r;
-    emit(e, r);
-    World::settle();
-}
-
-void heroBeaten(const hero& who, int player, const hero* victor, int winner, const town* site, bool escaped, bool human)
-{
-    if (!handles(onHeroBeaten) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes || who.playerOwner >= 0)
-        return;
-    const type_point at = who.get_location();
-    HeroBeaten e = { who.id, unsigned(player) < kNumPlayers ? player : -1, victor && inPlay(*victor) ? int(victor->id) : -1,
-                     unsigned(winner) < kNumPlayers ? winner : -1, World::squareOf(at.x, at.y, at.z),
-                     site ? int(site->id) : -1, escaped, human };
-    HeroBeatenResult r;
     emit(e, r);
     World::settle();
 }

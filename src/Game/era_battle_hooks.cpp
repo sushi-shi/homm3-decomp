@@ -105,59 +105,6 @@ bool fieldLaid(const combatManager& battle)
     return r.own != 0;
 }
 
-static const BattleSides* s_meeting;
-
-BattleSides::~BattleSides() { s_meeting = m_outer; }
-
-bool BattleSides::fights(int who)
-{
-    for (const BattleSides* sides = s_meeting; sides; sides = sides->m_outer)
-        if (who >= 0 && (sides->hero[0] == who || sides->hero[1] == who))
-            return true;
-    return false;
-}
-
-BattleSides::BattleSides(const ::hero* left, const ::hero* right, int defender)
-    : human(false), bank(BankFight::active()), m_outer(s_meeting)
-{
-    s_meeting = this;
-    const ::hero* heroes[2] = {left, right};
-    player[0] = left ? int(left->playerOwner) : -1;
-    player[1] = defender;
-    for (int side = 0; side < 2; ++side) {
-        hero[side] = World::heroHandle(heroes[side]);
-        mana[side] = heroes[side] ? max(0, int(heroes[side]->mana)) : 0;
-        if (unsigned(player[side]) >= kNumPlayers)
-            player[side] = -1;
-        else if (gpGame->IsHuman(player[side]))
-            human = true;
-    }
-}
-
-void heroFights(const BattleSides& battle, const hero& who, int side)
-{
-    HeroFights e = {who.id, battle.hero[1 - side], battle.player[1 - side], side, battle.human, battle.bank};
-    HeroFightsResult r;
-    if (handles(onHeroFights) && World::heroHandle(&who) >= 0 && emit(e, r))
-        World::settle();
-}
-
-void heroFought(const BattleSides& battle, const hero& who, int side, bool won, const armyGroup* before)
-{
-    if (!handles(onHeroFought) || World::heroHandle(&who) < 0)
-        return;
-    HeroFought e = {who.id, battle.hero[1 - side], battle.player[1 - side], side, battle.human, battle.bank, won,
-                    battle.hero[side] == who.id ? battle.mana[side] : max(0, int(who.mana))};
-    HeroFoughtResult r;
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        const bool filled = before && before->armies[slot] != eCreatureNone && before->numTroops[slot] > 0;
-        e.army[slot].unit = filled ? int(before->armies[slot]) : -1;
-        e.army[slot].count = filled ? int(before->numTroops[slot]) : 0;
-    }
-    if (emit(e, r))
-        World::settle();
-}
-
 int raisedSide(const hero& who, int side)
 {
     Raising e = {who.id, side};

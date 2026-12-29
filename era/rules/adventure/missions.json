@@ -101,7 +101,7 @@
     },
     "events": {
       "TurnStarted": {"rule": "outlaw_bands.morning", "priority": 10999},
-      "HeroBeaten": "outlaw_bands.claim"
+      "HeroFought": {"rule": "outlaw_bands.claim", "when": {"won": false}}
     },
     "attributes": ["reward", "growth", "duration"], "media": "wog",
     "bindings": [
@@ -144,7 +144,7 @@
     "description": "Specialties, training and combat effects for successors and recruited outlaws.",
     "shared": ["mortal_heroes", "bounty_hunting"],
     "events": {
-      "HeroBeaten": {"rule": "reborn_specialties.beaten", "priority": -5000},
+      "HeroFought": {"rule": "reborn_specialties.beaten", "priority": -5000, "when": {"won": false, "escaped": false}},
       "MapPrepared": {"rule": "reborn_specialties.arrive", "priority": 9000},
       "SpecialtyText": "reborn_specialties.describe",
       "RoundStarted": {"rule": "reborn_specialties.aura", "priority": -5000},

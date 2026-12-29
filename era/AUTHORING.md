@@ -159,7 +159,7 @@ alongside other features with `--add era/examples/long_reach`.
 ```json
 "events": {
   "Preferences": "long_reach.options",
-  "BattleWeighed": "long_reach.simulate",
+  "Engaging": "long_reach.simulate",
   "Proposing": "long_reach.offer",
   "Performing": "long_reach.thrust",
   "Description": "long_reach.describe"
@@ -209,8 +209,8 @@ local reach = Combat.order({
 })
 ```
 
-`BattleWeighed` tells the strategic AI when this army needs a tactical
-battle. `Proposing` asks what the stack could do to the stack under the
+The game works out a battle between computers on paper. The handler of
+`Engaging` asks for a real one when a side brings one of the units. `Proposing` asks what the stack could do to the stack under the
 mouse, and for the computer what it could do to every stack. The highest
 value wins. `Performing` asks once more, carries the order out and spends
 the turn. A target that is gone by then cancels the order.
@@ -602,7 +602,8 @@ end
 
 | Hook | When |
 | --- | --- |
-| `HeroFights`, `HeroFought` | A hero goes into a battle and has come out of it, for each hero on either side, also when the computer only works the battle out. `enemy`, `human` and `bank` tell whom the hero meets, `army` and `mana` what there was before. `hero:lend(spell)` in the first lasts until the second |
+| `HeroFights` | Both armies are complete and the map still shows. It is called for the attacking hero, then for the defending one, also when the computer only works the fight out. `foe` are the troops of the other side. `hero:lend(spell)` lasts until the fight is over |
+| `HeroFought` | The survivors are back on the map. The victor hears of it first, a beaten hero once everything is paid. `army` and `mana` tell what the hero had before |
 | `Raising` | Necromancy looks for the fallen. `r.fallen` is the side it takes them from |
 | `Engaging` | Whether and how two armies fight: by hand, quickly, on paper or not at all |
 | `BattleSetup` | Both armies stand on the field |

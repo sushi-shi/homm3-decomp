@@ -7,6 +7,7 @@
 #include "era_battle_keys.h"
 #include "era_commanders.h"
 #include "era_difficulty.h"
+#include "era_hooks.h"
 #include "era_rewards.h"
 #include "state.h"
 #include "era_language.h"
@@ -512,7 +513,6 @@ void savedBattleSlot(const char* slot)
 }
 
 namespace {
-enum PrepareStage { Effects, Recruit, ReserveTroops, Encounter };
 enum StartMode { KeepMode, ManualMode, SpellsMode, ConserveMode, MenuMode };
 enum QuickChoice { KeepQuick, ShowQuickly, ShowAll };
 
@@ -532,7 +532,7 @@ void describeHero(BattlePrepare& e, const hero& h, const hero* rival)
     e.enemyHuman = rival && person(rival->playerOwner);
     e.mana = h.mana;
     sprintf(e.hero, "%.15s", h.name);
-    if (e.stage == Effects) {
+    if (e.stage == PrepareStageEffects) {
         for (int item = 0; item < kNumArtifactTypes && item < sizeof(e.worn)/sizeof(e.worn[0]); ++item)
             e.worn[item] = h.IsWieldingArtifact(TArtifact(item));
         for (int i = 0; i < 4; ++i)
@@ -550,20 +550,20 @@ void describeHero(BattlePrepare& e, const hero& h, const hero* rival)
 bool allowed(const BattlePrepare& e, const BattlePrepareResult& r)
 {
     if (r.setEncounter) {
-        if (e.stage != Encounter || e.attacker < 0 || (!r.roll && r.seed))
+        if (e.stage != PrepareStageEncounter || e.attacker < 0 || (!r.roll && r.seed))
             return false;
     } else if (r.counter || r.roll || r.seed)
         return false;
-    if (e.stage != Recruit && e.stage != ReserveTroops)
+    if (e.stage != PrepareStageRecruit && e.stage != PrepareStageReserve)
         for (int i = 0; i < 7; ++i)
             if (r.take[i])
                 return false;
-    if (r.prompt[0] && !(e.stage == Recruit && e.localAttacker))
+    if (r.prompt[0] && !(e.stage == PrepareStageRecruit && e.localAttacker))
         return false;
     const bool effect = r.borrowed || r.change[0] || r.change[1] || r.change[2] || r.change[3] || r.notice[0];
-    if (effect && e.stage != Effects)
+    if (effect && e.stage != PrepareStageEffects)
         return false;
-    if (r.mana && (e.stage != Effects || e.mana + r.mana > SHRT_MAX ||
+    if (r.mana && (e.stage != PrepareStageEffects || e.mana + r.mana > SHRT_MAX ||
                    (r.mana < 0 && e.mana + r.mana < 0)))
         return false;
     return r.borrowed >= min(0, r.mana) && r.borrowed <= max(0, r.mana);
@@ -647,11 +647,11 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
     const int id[2] = {left ? int(left->id) : -1, right ? int(right->id) : -1};
     const int owner[2] = {left ? int(left->playerOwner) : -1, right ? int(right->playerOwner) : -1};
     const MemoryActor map = MemoryActor::forMap();
-    const bool moving = stage == Recruit || stage == ReserveTroops;
-    const bool individual = moving || stage == Effects;
+    const bool moving = stage == PrepareStageRecruit || stage == PrepareStageReserve;
+    const bool individual = moving || stage == PrepareStageEffects;
     if (moving && (!a || !b || a == b))
         return;
-    for (int side = 0; side < (individual && stage != Recruit ? 2 : 1); ++side) {
+    for (int side = 0; side < (individual && stage != PrepareStageRecruit ? 2 : 1); ++side) {
         hero* lead = participant(id[side], owner[side]);
         if (individual && !lead)
             continue;
@@ -697,7 +697,7 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
                 e.bribe = bribe;
                 e.lure = lure;
             }
-            if (stage == Encounter) {
+            if (stage == PrepareStageEncounter) {
                 m_monsters->describe(e.encounter);
                 challenge(e.options);
             }
@@ -708,7 +708,7 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
                 rejectRequest(listener, "invalid battle preparation or phase");
                 continue;
             }
-            if (stage == Encounter) {
+            if (stage == PrepareStageEncounter) {
                 if (r.setEncounter && map.current() && activeListener(listener) && left &&
                     left->id == e.attacker && left->playerOwner == owner[0]) {
                     store(KarmicBattles, e.attacker, r.counter);
@@ -720,14 +720,14 @@ void BattlePreparation::phase(int stage, const hero* left, const hero* right,
                 hero* h = participant(e.id, owner[side]);
                 hero* rival = participant(id[1-side], owner[1-side]);
                 if (!h || !transfer(listener, e, r, *h, rival, side ? *b : *a, side ? *a : *b,
-                                    stage == ReserveTroops))
+                                    stage == PrepareStageReserve))
                     rejectRequest(listener, "invalid or stale transfer of combat troops");
             } else {
                 hero* h = participant(e.id, owner[side]);
                 if (!h || h->mana != e.mana)
                     return;
                 h->mana = short(h->mana + r.mana);
-                if (stage == Effects && (r.borrowed || r.change[0] || r.change[1] ||
+                if (stage == PrepareStageEffects && (r.borrowed || r.change[0] || r.change[1] ||
                                          r.change[2] || r.change[3])) {
                     Loan& loan = m_loan[side];
                     loan.id = e.id;
@@ -757,6 +757,8 @@ void BattlePreparation::engage(const hero* left, const hero* right, const armyGr
     e.defender = right ? int(right->id) : -1;
     e.attackingPlayer = unsigned(m_attacker) < kNumPlayers ? m_attacker : -1;
     e.defendingPlayer = unsigned(m_defender) < kNumPlayers ? m_defender : -1;
+    e.army = Encounter::troops(0);
+    e.foe = Encounter::troops(1);
     e.people = attacks + defends;
     e.empty = a && b && (!a->HasCreatures() || !b->HasCreatures());
     e.tutorial = gpGame->is_tutorial;
@@ -804,7 +806,7 @@ void BattlePreparation::encounter(const hero* left, const hero* right, bool huma
     m_monsters->m_human = human;
     m_monsters->m_simulated = simulated;
     m_monsters->m_counter = read(KarmicBattles, left->id);
-    phase(Encounter, left, right, NULL, NULL);
+    phase(PrepareStageEncounter, left, right, NULL, NULL);
 }
 
 bool BattlePreparation::wandering(BattleEncounter& out)
@@ -841,12 +843,12 @@ bool MonsterEncounter::settle(bool won, bool human)
 
 void BattlePreparation::supplies(const hero* left, const hero* right, armyGroup* a, armyGroup* b)
 {
-    phase(Recruit, left, right, a, b);
+    phase(PrepareStageRecruit, left, right, a, b);
 }
 
 void BattlePreparation::reserves(const hero* left, const hero* right, armyGroup* a, armyGroup* b)
 {
-    phase(ReserveTroops, left, right, a, b);
+    phase(PrepareStageReserve, left, right, a, b);
 }
 
 void BattlePreparation::route(const hero* left, const hero* right, armyGroup* a, armyGroup* b)
@@ -871,7 +873,7 @@ void BattlePreparation::effects(const hero* left, const hero* right)
             m_blessing[side].owner = h->playerOwner;
         }
     }
-    phase(Effects, left, right, NULL, NULL);
+    phase(PrepareStageEffects, left, right, NULL, NULL);
 }
 
 void BattlePreparation::restore()

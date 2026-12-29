@@ -5328,10 +5328,9 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     Era::BattleGear gear;
     preparation.supplies(leftHero, rightHero, leftArmyGroup, rightArmyGroup);
     Era::startSiege(leftHero, rightTown);
-    const Era::BattleSides meeting(leftHero, rightHero, iRightPlayer);
-    Era::SpellLoans loans(meeting, leftHero, rightHero);
-    Era::Encounter encountered;
-    Era::FieldSkills skills(meeting);
+    Era::Encounter encountered(leftHero, rightHero, leftArmyGroup, rightArmyGroup, iRightPlayer, point);
+    Era::SpellLoans loans;
+    Era::FieldSkills skills;
     Era::BattleRewards rewards(leftHero, rightHero, rightTown);
 
     rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
@@ -5368,15 +5367,18 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     preparation.effects(leftHero, rightHero);
     if (leftHero && leftArmyGroup == &leftHero->heroArmy)
         Era::askHench(leftHero,leftHuman);
+    preparation.encounter(leftHero, rightHero, leftHuman, !people && !computers);
+    if (rightArmyGroup)
+        Era::joinConflict(*rightArmyGroup);
+    encountered.fights(COMBAT_ATTACKER, leftHero);
+    // A rule may just have given the band a leader.
     if (band)
         guest = visitor.take(*rightArmyGroup);
     if (guest)
         rightHero = guest;
-    preparation.encounter(leftHero, rightHero, leftHuman, !people && !computers);
+    encountered.fights(COMBAT_DEFENDER, rightHero);
+    loans.close();
     skills.begin(leftHero,rightHero,leftArmyGroup,rightArmyGroup);
-    if (rightArmyGroup)
-        Era::joinConflict(*rightArmyGroup);
-    encountered.meet(leftHero, rightHero, leftArmyGroup, rightArmyGroup, point, leftHuman || rightHuman);
     preparation.reserves(leftHero, rightHero, leftArmyGroup, rightArmyGroup);
     if (computers)
         gConfig.QuickCombat = 1;
@@ -5390,7 +5392,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
             leftHero, rightHero, *rightArmyGroup, rightTown, target);
         if (Era::plugins() && gpCombatManager)
             gpCombatManager->winner = leftWon ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
-        encountered.part(leftWon ? 0 : 1);
         preparation.restore();
         const i32 winningPlayer = leftWon ? iLeftPlayer : iRightPlayer;
         const hero* loser = leftWon ? rightHero : leftHero;
@@ -5405,17 +5406,13 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
             Era::fieldRewards(Era::FieldDefeat, sides, 1, false, NULL, NULL, NULL, true);
         }
         Era::trainHenchmen(leftHero, rightHero);
+        encountered.fought(leftWon ? COMBAT_ATTACKER : COMBAT_DEFENDER, true, false);
         skills.reward(leftHero, rightHero, leftWon ? 0 : 1, false);
         // A simulated loss dismisses the hero even without bFinishHeroes.
         // ERA disables flight in this route (AI aftermath at 0x426F41).
-        const Era::MemoryActor frame = Era::MemoryActor::forMap();
         rewards.complete(leftWon ? COMBAT_ATTACKER : COMBAT_DEFENDER, true, true, false, false, NULL);
         ruleBattle.settle();
-        const hero* beaten = leftWon ? rightHero : leftHero;
-        const hero* victor = leftWon ? leftHero : rightHero;
-        if (frame.sameMap() && beaten && beaten != guest)
-            Era::heroBeaten(*beaten, leftWon ? iRightPlayer : iLeftPlayer, victor != guest ? victor : NULL,
-                            winningPlayer, rightTown, false, false);
+        encountered.fought(leftWon ? COMBAT_DEFENDER : COMBAT_ATTACKER, false, false);
         return leftWon ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
     }
 
@@ -5541,10 +5538,10 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
             gpMouseManager->ShowPointer(true);
         }
     }
-    encountered.part(gpCombatManager->winner == COMBAT_WINNER_LEFT ? 0 : gpCombatManager->winner == COMBAT_WINNER_RIGHT ? 1 : -1);
     Era::finishRescue();
     preparation.restore();
     if (guest) {
+        encountered.leave(COMBAT_DEFENDER);
         visitor.release();
         rightHero = guest = NULL;
     }
@@ -5687,15 +5684,17 @@ combatFinished:
         Era::fieldRewards(Era::FieldDefeat, sides, rightWon ? 1 : -1, leftHuman);
     }
     Era::trainHenchmen(leftHero, rightHero);
+    // The victor hears of it first, the beaten hero once everything is paid.
+    if (leftWon)
+        encountered.fought(COMBAT_ATTACKER, true, false);
+    if (rightWon)
+        encountered.fought(COMBAT_DEFENDER, true, false);
     skills.reward(summoner ? NULL : leftHero, rightHero, leftWon ? 0 : rightWon ? 1 : -1, people);
-    const Era::MemoryActor frame = Era::MemoryActor::forMap();
     rewards.complete(iWinner, false, bFinishHeroes, retreated, surrendered, &training);
-    if (bFinishHeroes && !summoner && !leftWon && leftHero && frame.sameMap())
-        Era::heroBeaten(*leftHero, iLeftPlayer, rightWon ? rightHero : NULL, rightWon ? iRightPlayer : -1,
-                        rightTown, escaped, people);
-    if (bFinishHeroes && !rightWon && rightHero && frame.sameMap())
-        Era::heroBeaten(*rightHero, iRightPlayer, leftWon ? leftHero : NULL, leftWon ? iLeftPlayer : -1,
-                        rightTown, escaped, people);
+    if (!leftWon)
+        encountered.fought(COMBAT_ATTACKER, false, escaped);
+    if (!rightWon)
+        encountered.fought(COMBAT_DEFENDER, false, escaped);
     if (summoner)
         hourglass.settle(summoner, leftWon, escaped);
     // A reward or an Hourglass debt can start another fight.

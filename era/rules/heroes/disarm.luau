@@ -31,9 +31,9 @@ end
 
 type Downgrade = {troop: W.Troop, base: number, high: number, low: number}
 
-local function strip(e: E.ArmiesMeet, _: E.ArmiesMeetResult)
+local function strip(e: E.HeroFights, _: E.HeroFightsResult)
     local hero, band = e.hero, e.object
-    if not hero or not band or band.kind ~= C.object.monster then return end
+    if not band or band.kind ~= C.object.monster then return end
     for _, field in ipairs(stripped) do field:set(hero, 0) end
     local rank = hero:skill(C.skill.resistance)
     if rank < 1 then return end
@@ -78,9 +78,8 @@ local function reveal(e: E.BattleStarted, _: E.BattleStartedResult)
 end
 
 -- The survivors get their training back before the map counts them.
-local function restore(e: E.ArmiesPart, _: E.ArmiesPartResult)
+local function restore(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero = e.hero
-    if not hero then return end
     for _, troop in ipairs(e.foe.troops) do
         local original = stripped[troop.slot]:get(hero) - 1
         local unit = W.game:creature(troop.creature)

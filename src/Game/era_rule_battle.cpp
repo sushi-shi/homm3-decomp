@@ -203,19 +203,6 @@ bool attach(std::vector<Call>& calls, int index, const hero* h, const army* bear
     return true;
 }
 
-// An encounter may use a garrison or a temporary formation instead of
-// the leader's own army, so the rules get the actual participants.
-static bool needsBattle(const hero* h, const armyGroup* army)
-{
-    if (!handles(onBattleWeighed))
-        return false;
-    BattleWeighed e = {World::heroHandle(h)};
-    for (int i = 0; i < ArmySize; ++i)
-        e.units[i] = army && unsigned(army->armies[i]) < Creatures && army->numTroops[i] > 0 ? int(army->armies[i]) : -1;
-    BattleWeighedResult r = {0};
-    return emit(e, r) && r.tactical;
-}
-
 // Equipped machines are deployed outside the seven troop slots. The
 // inventory order differs from the creature catalogue for tent and cart.
 static bool equipped(const hero& h, int creature)
@@ -231,8 +218,6 @@ bool tactical(const hero* h, const armyGroup* army)
 {
     if (!attempt())
         return false;
-    if (needsBattle(h, army))
-        return true;
     const Api* api = active();
     Facts view = {0};
     const bool present = h && snapshotHero(*h, view);
