@@ -120,10 +120,10 @@ static void wards(combatManager& battle)
         for (int i=0; i<battle.numArmies[side]; ++i) {
             army& a = battle.Armies[side][i];
             const MonsterPerkResult& p = perks(a.armyType);
-            if (a.numTroops <= 0 || p.spell < eSpellFirstCombatSpell || !p.rank)
+            if (a.numTroops <= 0 || p.spell < eSpellFirstCombatSpell || !p.rank || !p.duration)
                 continue;
-            if (a.get_spell_time(SpellID(p.spell)) < 2)
-                a.SetSpellInfluence(p.spell,2,TSkillMastery(p.rank),NULL);
+            if (a.get_spell_time(SpellID(p.spell)) < p.duration)
+                a.SetSpellInfluence(p.spell,p.duration,TSkillMastery(p.rank),NULL);
         }
 }
 
@@ -154,10 +154,10 @@ void instinctTurn(army& who)
 int instinctSpeed(const army& who)
 {
     const int speed = who.sMonInfo.speed;
-    const int reach = perks(who.armyType).reach;
-    if (reach && who.numTroops > 0 && speed < 30 && BattleStorage::turns().leaper &&
+    const MonsterPerkResult& p = perks(who.armyType);
+    if (p.reach && who.numTroops > 0 && speed < p.reachBelow && BattleStorage::turns().leaper &&
         BattleStorage::turns().leaper == stackGeneration(who))
-        return speed+reach;
+        return speed+p.reach;
     return speed;
 }
 
@@ -195,6 +195,7 @@ static bool reaction(int step, const army& source, const army& target, InstinctR
     e.initial = source.origNumTroops;
     e.wounds = source.residualDamage;
     e.living = target.Is(creatureAlive) && !target.Is(creatureUndead);
+    e.defense = target.sMonInfo.defenseSkill;
     memset(&r,0,sizeof(r));
     r.spell = r.effect = -1;
     return emit(e,r);
@@ -212,9 +213,8 @@ static bool apply(const InstinctResult& r, army& source, army& target)
     const bool direct = r.by == InstinctByTouch;
     const int health = stackHealth(target.numTroops,target.sMonInfo.hitPoints,target.residualDamage);
     const int defense = target.sMonInfo.defenseSkill;
-    // At zero defense there is no reduction to cast or observe. Resolve
-    // resistance here before allowing the acid's damage.
-    const bool cast = !direct && (id != eSpellAcidBreathDefense || defense > 0);
+    // A resistance-only request still needs a legal, non-immune target.
+    const bool cast = !direct && r.by != InstinctByResist;
     // Area spells check each recipient. Advanced Classes checks every
     // creature cast. A short influence needs its own resistance roll.
     if (cast && (advancedClasses() || !SpellTargetsASingleArmy(id,r.rank))) {
@@ -230,7 +230,7 @@ static bool apply(const InstinctResult& r, army& source, army& target)
         stackGeneration(target) != spawn || target.numTroops <= 0)
         return false;
     // A resisted cast cannot grant a free attack or secondary damage.
-    if (cast && r.hold && (id == eSpellAcidBreathDefense
+    if (cast && r.hold && (r.watch == InstinctWatchDefense
             ? target.sMonInfo.defenseSkill >= defense
             : stackHealth(target.numTroops,target.sMonInfo.hitPoints,target.residualDamage) >= health))
         return false;
@@ -254,7 +254,7 @@ static bool apply(const InstinctResult& r, army& source, army& target)
 void instinctAim(army& source)
 {
     InstinctResult r;
-    if (source.armyType == eCreatureBoar && reaction(InstinctAim,source,source,r))
+    if (reaction(InstinctAim,source,source,r))
         apply(r,source,source);
 }
 
@@ -274,7 +274,7 @@ bool instinctHit(army& source, army& target, bool ranged, bool answer)
         held = apply(r,source,target);
     if (blow->sourceGeneration != stackGeneration(source) || blow->targetGeneration != stackGeneration(target))
         return held;
-    if (target.armyType == eCreatureMummy && reaction(InstinctCurse,target,source,r))
+    if (reaction(InstinctCurse,target,source,r))
         apply(r,target,source);
     return held || target.IsIncapacitated();
 }
@@ -290,7 +290,7 @@ void instinctActivation(army& who)
         show(r.note);
     }
     if (r.revive && who.numTroops < who.origNumTroops) {
-        ++who.numTroops;
+        who.numTroops += min(r.revive, who.origNumTroops - who.numTroops);
         who.residualDamage = min(r.wound,max(0,int(who.sMonInfo.hitPoints)-1));
         woundSeen(who);
     }

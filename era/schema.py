@@ -932,6 +932,37 @@ event("StackBonuses", dict(unit=creatureId, rank=Range(0,10), previous=Range(-1,
                            keepAbilities=bool, plain=bool, original=integer, base=stackStats, rows=rankRows),
       dict(gain=stackStats, traits=Array(Range(-1,1),14)), query=True)
 
+# The current form and the lines it actually uses can differ, particularly
+# for guards, transformed stacks and commanders. A rank of -1 has no lines.
+activeTalent = record("ActiveTalent", kind=rankByte, detail=rankByte, level=rankByte, previous=rankByte)
+stackPowers = record("StackPowers", unit=creatureId, count=stock, initial=stock, rank=Range(-1,10),
+                     banner=Range(-1,8), commander=bool, rows=Array(activeTalent,14))
+talentTest = Choice("armor brave fear rebirth stare blow hatred defense farShot pastWalls closeShot "
+                    "charge cheerful shelter returnAttack discount resist preserve shield")
+event("StackTalent", dict(test=talentTest, stack=stackPowers, enemy=creatureId, base=integer,
+                          original=integer, fear=bool, spell=integer, level=integer,
+                          schools=integer, friendly=bool),
+      dict(value=wrapping, active=bool), query=True)
+
+# Resolve one effect before asking for the next. A continuation must move
+# forward, so even nested casts and summons have a bounded number of steps.
+talentStep = Choice("block regenerate deploy turn enchant guard before after hit impact")
+talentScope = Choice("self allies both")
+talentWard = record("TalentWard", spell=Range(0,80), rank=mastery, turns=Range(0,1000),
+                    scope=talentScope, resisted=bool)
+talentBlock = Choice("none full partial")
+event("StackTrigger", dict(step=talentStep, cursor=Range(0,42), stack=stackPowers, earlier=Range(-1,10),
+                           hp=integer, baseHp=integer, living=bool, summoned=bool, clone=bool, trained=bool,
+                           opponent=creatureId, opponentHp=integer, opponents=stock, opponentLiving=bool,
+                           active=bool, day=integer, round=integer, human=bool, profession=integer,
+                           worn=Array(bool,171), classes=bool, prayer=bool, commanderRegen=bool,
+                           nativeRegen=bool, topHealth=Array(integer,9), damage=integer, multiplier=stock),
+      dict(resume=Range(0,42), block=talentBlock, part=rankByte, chance=rankByte, damage=integer, heal=stock,
+           rearm=bool, counters=Range(-1,1000), wards=Array(talentWard,3),
+           spell=Range(-1,80), rank=mastery, power=stat, turns=Range(0,1000),
+           unit=creatureId, count=stock, clone=bool, redraw=bool, copies=Range(0,6), stationary=bool,
+           multiplier=stock, effect=Range(-1,86), note=Text(512)))
+
 # Cumulative rank thresholds include zero and the reserve limit (11).
 # Levels are the raw zero-based creature levels. The original form is
 # absent when the stack has not changed shape.
@@ -1488,7 +1519,11 @@ battleLeader = record("BattleLeader", id=integer, human=bool, hero=Text(32), fem
                       hydromel=Range(0,3), berserker=Range(0,3))
 # System options precede supplies. Route selection follows reseeding.
 # The two effect stages describe one hero at a time, in side order.
-event("BattlePrepare", dict(stage=Choice("opening supplies route effects recruit reserve blessings encounter"),
+# At auras, army belongs to side, enemy to its rival. Fortune contains
+# the current two heroes' signed bonuses indexed by battle side.
+prepareStage = Choice("opening supplies route effects recruit reserve blessings encounter auras")
+heroFortune = record("HeroFortune", morale=Range(-128,127), luck=Range(-128,127))
+event("BattlePrepare", dict(stage=prepareStage,
                             encounter=battleEncounter, options=challenge,
                             attacker=integer, defender=integer, leftHuman=bool, rightHuman=bool,
                             tutorial=bool, remote=bool, preference=Choice("manual spells conserve menu"),
@@ -1500,14 +1535,16 @@ event("BattlePrepare", dict(stage=Choice("opening supplies route effects recruit
                             enemyHuman=bool, difficulty=Range(0,4), step=Range(0,5), leaders=Array(battleLeader,2),
                             level=integer, opponentLevel=integer, mana=integer, capacity=integer,
                             scrolls=Array(integer,64), worn=Array(bool,171), power=Array(integer,4),
-                            mysticism=mastery, capacityByKnowledge=Array(stock,256), unsignedStats=bool),
+                            mysticism=mastery, capacityByKnowledge=Array(stock,256), unsignedStats=bool,
+                            continuousAuras=bool),
       dict(mode=Choice("keep manual spells conserve menu confirm"), prompt=Text(700),
            setEncounter=bool, counter=stock, roll=Range(0,9), seed=stock,
            recipient=Range(0,1), fountain=Range(0,99), pictures=Array(picture,3),
            morale=Range(0,3), luck=Range(0,3), sealMana=bool,
            route=Choice("keep play estimate"), shortcut=bool, take=Array(stock,7),
            consume=bool, slot=Range(0,63), more=bool, mana=Range(-32767,32767),
-           change=Array(Range(-512,512),4), borrowed=Range(-32767,32767), artifact=Range(0,170), notice=Text(400)), actions=True)
+           change=Array(Range(-512,512),4), borrowed=Range(-32767,32767), artifact=Range(0,170), notice=Text(400),
+           fortune=Array(heroFortune,2)), actions=True)
 # "spare" reports whether the map excludes Xeron and hero 0 from recruitment.
 # "commanderAbsent" turns off his Commander while keeping the record (CO:E0).
 event("Asmodeus", dict(spare=Array(bool,156), restoring=bool),
@@ -1765,20 +1802,23 @@ event("HeroNote",dict(hero=Range(0,155), policy=policy),dict(biography=Text(640)
 
 event("MonsterPerk", dict(unit=creatureId, trained=bool),
       dict(spell=Range(-1,80), rank=mastery, counters=stat, reach=stat,
-           penetration=Range(0,100), slowImmune=bool, decay=bool))
+           penetration=Range(0,100), slowImmune=bool, decay=bool, duration=stat, reachBelow=stat))
 event("TroopLoss", dict(unit=creatureId, count=damage), dict(lost=damage))
 event("MagicExposure", dict(unit=creatureId, spell=integer), dict(percent=Range(0,1000)))
-# What creatures do around an action: before it, at each harm it does, after it,
-# in the answer of its target, and when the next stack is up. The abilities are
-# those of the stack that suffers: "ward" is its Anti-Magic.
+# Reactions can apply a short influence, cast as the attacker, or just
+# check resistance before applying secondary damage. A hold on a cast
+# requires the chosen target stat to drop. Revival restores at most the
+# missing creatures and leaves the stated wound on the leading one.
 instinctStep = Choice("aim shot harm blow answer curse rest")
-instinctCaster = Choice("current attacker touch")
+instinctCaster = Choice("current attacker touch resist")
+instinctWatch = Choice("health defense")
 event("Instinct", dict(step=instinctStep, unit=creatureId,
       other=creatureId, kind=creatureId, count=damage, initial=damage, wounds=damage, ward=Range(0,4),
-      living=bool, fireproof=bool, mindproof=bool, begun=bool, roll=Range(0,99), luck=Range(0,9)),
+      living=bool, fireproof=bool, mindproof=bool, begun=bool, roll=Range(0,99), luck=Range(0,9),
+      defense=integer),
       dict(spell=Range(-1,80), rank=mastery, power=damage, by=instinctCaster,
-           hold=bool, damage=damage, effect=Range(-1,100), always=bool, heal=stat,
-           revive=bool, wound=stat, halve=bool, note=Text(200)))
+           hold=bool, damage=damage, effect=Range(-1,86), always=bool, heal=stat,
+           revive=stock, wound=stat, halve=bool, note=Text(200), watch=instinctWatch))
 
 
 event("Specialist", dict(ability=integer, subject=integer, level=integer, tier=integer,
@@ -2873,7 +2913,9 @@ def generate():
                            ("TrainingFrom", trainingBattle), ("BannerCommand", bannerCommand),
                            ("BattleCredit", battleCredit),
                            ("Grant", grantDecision),
-                           ("Instinct", instinctStep), ("InstinctBy", instinctCaster),
+                           ("Instinct", instinctStep), ("InstinctBy", instinctCaster), ("InstinctWatch", instinctWatch),
+                           ("TalentTest", talentTest), ("TalentStep", talentStep),
+                           ("TalentScope", talentScope), ("TalentBlock", talentBlock), ("PrepareStage", prepareStage),
                            ("GenerationOrder", generationOrder), ("GenerationMode", generationMode),
                            ("TemplateSource", templateSource)):
         header.append("enum " + prefix + "Names { " + ", ".join(

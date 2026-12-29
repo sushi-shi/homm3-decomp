@@ -4,9 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("./battle_numbers")
-local c = C.creature
-
-local spell = C.spell
+local c, spell = C.creature, C.spell
 
 type Ward = {spell: number, rank: number}
 local wards: {[number]: Ward} = {
@@ -45,6 +43,7 @@ local function perks(e: E.MonsterPerk, r: E.MonsterPerkResult)
     if ward then
         r.spell = ward.spell
         r.rank = ward.rank
+        r.duration = 2
     end
     if e.unit == c.ghostBehemoth then
         r.counters = 2
@@ -52,6 +51,7 @@ local function perks(e: E.MonsterPerk, r: E.MonsterPerkResult)
         r.counters = 1
     elseif longReach(e.unit) then
         r.reach = 30
+        r.reachBelow = 30
     elseif e.unit == c.ghost then
         r.decay = true
     end
@@ -108,7 +108,8 @@ local function react(e: E.Instinct, r: E.InstinctResult, reaction: Reaction?)
     r.spell = reaction.spell
     r.rank = 1
     r.hold = reaction.hold == true
-    r.by = if factor ~= 0 or reaction.spell == spell.acidBreath or reaction.spell == spell.dispelHelpful then "attacker" else "touch"
+    r.by = if factor ~= 0 or reaction.spell == spell.acidBreath or reaction.spell == spell.dispelHelpful
+        then "attacker" else "touch"
     if factor > 0 then
         r.power = N.bounded(e.count * factor)
     elseif factor < 0 then
@@ -117,6 +118,10 @@ local function react(e: E.Instinct, r: E.InstinctResult, reaction: Reaction?)
         r.power = G.measure("duration", 1, {rank = 1, low = 1, high = 255})
     end
     if e.unit == c.blackDragon then
+        -- Acid needs to lower defense first. At zero defense the only
+        -- remaining check before damage is spell resistance.
+        r.watch = "defense"
+        if e.defense <= 0 then r.by = "resist" end
         r.damage = N.bounded(e.count * 15)
     elseif e.unit == c.wyvern then
         r.damage = N.bounded(e.count * 10)
@@ -138,7 +143,7 @@ local function activate(e: E.Instinct, r: E.InstinctResult)
         r.heal = G.measure("health", 10, {creature = e.unit, quantity = e.count, high = math.min(1000, e.wounds)})
         r.note = T.enhanced_monsters.healed({health = r.heal})
     elseif e.unit == c.troll and e.count < e.initial then
-        r.revive = true
+        r.revive = 1
         r.wound = G.roll(1, 30)
     else
         for _, element in ipairs(elements) do
