@@ -1,28 +1,27 @@
-# The rule interface: where it is going
+# The rule interface
 
-This page describes the interface that replaces the 313 snapshot events.
-It is the plan the port follows. [AUTHORING.md](AUTHORING.md) still
-describes the old events until a mechanic has moved.
+This page describes the interface between the game and its rules, what is
+built of it and why it looks like this. [AUTHORING.md](AUTHORING.md) teaches
+it to an author. [PORTING.md](PORTING.md) says how the remaining mechanics
+move to it, and [port.tsv](port.tsv) lists them.
 
-## Why it changes
+## Why there is a new one
 
 A rule could only read a snapshot record and fill in a result record. So
 every mechanic needed its own pair of records and a C++ file that built
-one and interpreted the other.
+one and interpreted the other. The interface grew with every mechanic, and
+nobody could add a mechanic without C++.
 
-| Measured on 29 December 2026 | Count |
-| --- | ---: |
-| Events | 313 |
-| Events with exactly one subscribing feature | 227 |
-| Generated records and fields | 926 and 6,747 |
-| Events whose C++ adapter contains the mechanic itself | 139 |
-| Events whose flow is cut into phases around a dialog or battle | 57 |
-| Lines of C++ in per-mechanic adapters | about 65,000 |
-| Lines of Luau | 32,600 |
+| | 29 December 2026, before | When this page was last revised |
+| --- | ---: | ---: |
+| Events of the old kind | 313 | 96 |
+| Hooks | 0 | 71 |
+| Members of the handles, without the switches | 0 | 661 |
+| Lines of C++ in `src/Game/era_*.cpp` | 93,000 | 81,000 |
+| Lines of Luau in `era/rules` | 32,600 | 39,800 |
 
-An inventory of all 313 events against a draft of this interface found
-that 136 fit it unchanged, 122 need one more general primitive, 35 are
-content tables, 15 are engine features and 5 are dead.
+The C++ still holds the adapters of the old events, the members of the
+handles and the engine features named [below](#what-does-not-become-a-hook).
 
 ## The contract
 
@@ -46,74 +45,180 @@ content tables, 15 are engine features and 5 are dead.
 7. **The engine knows no mechanic by name.** Commander, Henchman, stack
    experience, Mithril, careers and officers are libraries over handles,
    saved fields, dialogs and battle commands. WoG gets no private entry.
-8. **Order is stated.** Listeners of one hook run by priority, then by
-   feature name. A random draw happens where the script asks for it.
+8. **Order is stated**, see the next section. A random draw happens where
+   the script asks for it.
 
-## What a rule can reach
+## The order of listeners
+
+1. Listeners of one hook run from the highest priority to the lowest.
+   Without one it is 0. Listeners of equal priority run by the name of
+   their feature, those of one feature in the order of its list. The order
+   of the profile does not matter.
+2. Each listener starts with the result as the ones before it have left it,
+   and sees every change they made to the game.
+3. Where a rule can take the place of what the game does, the first one that
+   sets `handled` takes it, and the rest are not asked: `Visiting`,
+   `Taking`, `SpellCasting`, `Clicked`, `KeyPressed`, `Performing`.
+4. A listener that fails is logged and its result is dropped. Commands that
+   it had already issued stay. The rest run.
+5. `MapRead`, `MapPrepared`, `DayStarted`, `TurnStarted` and `TurnEnded` have
+   steps of the game between their listeners, and the priority is the place
+   among them. The steps and their numbers stand in `beginMap`, `newDay`
+   and `startTurn`.
+6. A hook for two sides runs for the attacker first, then for the defender.
+   `HeroFought` runs for the victor first.
+
+## Hooks
+
+Every hook of the interface has a row here, or the build stops. Add one
+only for an occasion or a kind of number that no row covers.
+[schema.py](schema.py) explains the fields. A hook marked *asks* reads and
+cannot change anything.
+
+| Scenario and time | When |
+| --- | --- |
+| `Configuring` | The switches and limits of the engine are set. There is no map yet. Also after a load |
+| `MapRead` | The map is read and nothing on it is drawn |
+| `SetupReady` | Everybody has heroes and towns. The last moment to ask how to play |
+| `MapPrepared` | The whole map is in place, before the first day |
+| `Ready` | The place to change the game's tables for this scenario. Also after a load |
+| `WeekDrawn` | The creature of the week is drawn, nothing has grown |
+| `WeekStarted` | Towns and sites have grown for the week |
+| `WeekAnnounced` | *Asks* for the text and the picture that tell a person of the week |
+| `DayStarted` | A day dawns |
+| `TurnStarted`, `TurnEnded` | A player's turn |
+| `Autosaving` | The game saves at the end of a turn. A rule can name the file |
+| `PlayerLost` | A player is out of the game |
+
+| The map | When |
+| --- | --- |
+| `Stepping` | A hero is about to take a step |
+| `Visiting`, `Visited` | A hero comes to an object, before and after the game's own visit |
+| `Taking` | A hero picks up an artifact, after its guards and its price |
+| `Looking` | *Asks* for the text of an object under the mouse or the right button |
+| `Weighing` | *Asks* what a visit is worth to a computer's hero |
+| `BandStrikes` | A band that wanders attacks a hero |
+| `HeroesMeet`, `HeroesMet` | Two heroes of a team, before and after they trade |
+| `SpellCasting` | A person's hero casts a spell on the map |
+
+| Heroes and towns | When |
+| --- | --- |
+| `HeroTroops` | *Asks* for the troops of a hero for a tavern |
+| `HeroOffered` | A hero takes a place in a tavern |
+| `HeroLeft` | A hero leaves the service of a player, whatever the reason |
+| `ExperienceEarned` | A hero is given experience |
+| `Learned` | The game looks whether a hero has reached another level |
+| `LevelGained` | A hero has reached a level, before the choice of skills |
+| `HeroText` | *Asks* for the words of a class or a specialty |
+| `HeroServices`, `ServiceChosen` | The menu behind the experience icon, and a row of it chosen |
+| `TownCaptured` | A town is about to change hands |
+| `Constructed` | A town has paid for a building |
+| `Enlisting`, `Enlisted` | The window of a dwelling opens, and what was hired there |
+| `TrainingOffered` | *Asks* what a creature can be trained into in a town |
+
+| Numbers, all *ask* | What |
+| --- | --- |
+| `HeroNumber` | Twenty-six numbers of a hero, from movement to necromancy |
+| `TownNumber` | Income, growth, worth of a conquest |
+| `ObjectNumber` | The yield of a mine, the growth of a band |
+| `StackNumber` | Answers in a round, defense, range, rounds of a spell |
+| `SpellNumber` | Cost and damage of a hero's spell |
+| `TroopStats` | What a hero makes of a kind of creature |
+
+| Fights | When |
+| --- | --- |
+| `Engaging` | Two armies are about to fight: by hand, quickly, on paper or not at all |
+| `HeroFights` | Both armies are complete. For each hero |
+| `Looting` | The victor has the artifacts of a defeated hero |
+| `VictoryExperience` | *Asks* for the experience that a victory brings |
+| `HeroFought` | The fight is over and settled. For each hero |
+
+| In a battle | When |
+| --- | --- |
+| `BattleSetup` | Both armies stand on the field |
+| `FieldChosen` | *Asks* for the picture and the magical ground of the field |
+| `FieldLaid` | The field is about to get its obstacles |
+| `BattleStarted` | The tactics phase is over, nobody has acted |
+| `RoundStarted` | Every round, the first included |
+| `StackEntered` | A summons, a clone or a reinforcement arrives |
+| `StackReady`, `StackTurn` | A stack's turn comes up, and it acts |
+| `Ordering`, `Aiming`, `Ordered` | An order can be taken back, can only be aimed, is carried out |
+| `Proposing`, `Performing` | *Asks* for a special order, and carries it out |
+| `Attacking`, `Attacked` | One blow or volley |
+| `Damaging` | The damage to one stack. Sometimes it only *asks* |
+| `TroopsLost` | Creatures of a stack have died |
+| `SpellCast` | A spell has been cast |
+| `BattleEnded` | The battle is decided, the survivors still stand |
+
+| Screens | When |
+| --- | --- |
+| `ScreenOpened` | A screen is being put together |
+| `Clicked`, `KeyPressed` | Before the game acts on a click or a key |
+| `Describing` | *Asks* for the line or the box that explains an item |
+
+### Around a fight
+
+`HeroFights` and `HeroFought` are the only pair around a fight. They run in
+a battle and also when the game works a fight between computers out on paper,
+where no battle hook runs.
+
+```text
+ Engaging - HeroFights - HeroFights - [ BattleSetup ... BattleEnded ] - HeroFought - HeroFought
+            attacker     defender       only in a real battle           victor       beaten
+```
+
+Everything a fight changes for its length is done in the first and undone in
+the second. The victor hears of the end first. A beaten hero hears of it when
+all that the fight brings is paid, and has left the map by then. A hero who
+leads one side for this fight only is a `guest`: rules can read and equip
+one, but whatever would touch the map's hero of that number is refused.
+
+## Handles
 
 [world.py](world.py) is the whole list. The game's dispatch, the runtime's
 handles and the Luau types are generated from it.
 
-| Handle | Reads | Commands | State |
-| --- | --- | --- | --- |
-| Game | day, week, month, difficulty, map size, current player, rules and limits of the scenario, bans | set a rule or limit, ban a spell, artifact or skill, draw an artifact from the pool, save the game | built in part |
-| Player | color, human, team, resources, towns, heroes | give and take resources, set team, activate a vacant seat | built |
-| Hero | stats, skills, spells, worn and packed artifacts, army, position, movement, mana, level, class, owner | experience, stat, skill rank, spell, artifact, troops, movement, mana, teleport, dismiss, hire, rename | built in part |
-| Town | faction, buildings, garrison, visitor, dwellings, owner | build, demolish, add stock, change owner or faction, allow or forbid a building | built in part |
-| Map object | kind, subtype, position, owner, contents by kind | place, remove, replace, set contents, move | built in part |
-| Map square | terrain, road, object, who sees it | change terrain, reveal, show to the player | built in part |
-| Army slot | creature, count | add, remove, replace, upgrade | built in part |
-| Battle | sides, heroes, field, round, hexes | obstacles, scenery, end, replay | built in part |
-| Battle stack | creature, count, health, position, stats, flags, spells | damage, heal, kill, raise, summon, effect, stat change, move, act, change type | built in part |
-| Catalog row | creature, spell, artifact, skill, hero type | override a value or a text for this game | built in part |
-| Dialogs | | message, question, choice of pictures, list, check marks, amount, text input, popup, custom window, battle log line, sound | built |
+| Handle | Reads | Changes |
+| --- | --- | --- |
+| Game | Calendar, players, towns, heroes, objects by kind, tables, texts, random draws, saved fields | Teams, the merchants' wares, a leader for a band, a sale, the saved game |
+| Rules | Switches and limits of the engine, what towns breed | The same, speeds, traits and auras of creatures. None of it is saved |
+| Player | Color, team, resources, towns, heroes, tavern, what is explored | Resources, view, joining the game. Messages and questions to that person |
+| Town | Faction, buildings, dwellings, garrison, visitor, conditions of the map | Buildings, stock, owner, faction, troops and heroes for hire |
+| Hero | Stats, skills, spells, specialty, artifacts, army, place, movement, mana | All of these, travel, service, a fight |
+| Piece | An artifact that a hero wears or carries | Wear, stow, pass on, remove |
+| Object | Kind, owner, contents by one set of names, guards, dwelling, bank | Contents, owner, replacement, a band's temper and way |
+| Square | Terrain, magic, what covers it | A new object, a gate |
+| Army, Troop | The seven places | Add, set, move, turn into another creature |
+| Creature, Artifact, Skill, Spell | A row of the game's tables | Growth, health, price and quality, saved with the game |
+| Battle | Sides, heroes, field, round, targets of a spell | Obstacles, summons, spells, pictures, a rematch |
+| Stack | Creature, count, numbers, effects, orders | All of these, damage, healing, blows, shape |
+| UI, Window, Button, Item | | Messages, questions, lists, windows and buttons of a rule |
 
-## Hooks
-
-About forty hooks replace the events. The count is how many of today's
-events each family carries.
-
-| Family | Hooks | Old events |
-| --- | --- | ---: |
-| Scenario | game start, load, map prepared, player lost, campaign hand-over | 63 |
-| Time | turn start, turn end, week, month | 39 |
-| Adventure | step, passable, visit, visited, look, map click, heroes meet, object restocked, adventure spell | 60 |
-| Hero | hired, level, experience, item equipped, army changed | 13 |
-| Town | captured, built, building used, recruit, upgrade offered, screen | 8 |
-| Battle | setup, start, stack enters, round, stack turn, order, attack before, damage, attack after, stack killed, spell, end | 155 |
-| Numbers | one hook for a number being computed: stat, movement, mana, cost, price, income, growth, luck, morale, chance | 37 |
-| Interface | `ScreenOpened`, `Clicked`, `KeyPressed`, `Describing` | 46 |
-| Computer player | what something is worth | 9 |
-
-An event that served several hooks is counted in each.
+* A property has the same name on every handle: `id` is the number that
+  a saved field belongs to, for a player the `color`. `square` is where the
+  thing is, `x`, `y` and `z` its place in numbers. `owner` is a player.
+* A count by a number is a `query`, such as `town:recruits(dwelling)`, and
+  its command has `set` before it.
+* There is one member for one thing. Before adding one, look for it on the
+  other handles too: `player:sees(square)` answers what
+  `square:seen(player)` would.
+* C++ takes the numbers of a choice from the generated `era_choices.h`. An
+  enum of the game's own has them as its values, so a choice that changes
+  cannot leave a wrong number behind.
 
 ## What does not become a hook
 
-- **Content tables, 35 events.** Creature rows, bank levels, hero start
-  data and similar tables are read from the feature definitions.
-- **Engine features, 15 events.** The developer tools, the map
-  generator's windows and the interface options stay C++ behind a switch.
-- **Dead, 2 events.** Piercing and Legion have no caller or no
-  subscriber. Legion is the growth of bands beyond 4,000 that Neutral
-  Growth describes, so it was ported, not dropped.
+- **Content tables.** Creature rows, bank levels, hero start data and similar
+  tables are read from the feature definitions.
+- **Engine features.** The developer tools, the map generator's windows and
+  the interface options stay C++ behind a switch. [switches.tsv](switches.tsv)
+  lists every switch and tells which of them still hide a mechanic.
 
-## Order of work
+## What is left
 
-Each step is built with both compilers and run in the game before the
-next one starts.
+1. The events that [port.tsv](port.tsv) lists as open, the largest first by
+   subscribers: visits, turns, battle preparation, rewards and training.
+2. The switches of kind `mechanic` in [switches.tsv](switches.tsv).
+3. The calls from engine files into `Era::`, which the hook points replace.
 
-1. **Core.** Handles, the gate, waiting handlers, saved fields. Done:
-   Town Treasuries runs on it.
-2. **Reference ports.** One mechanic of each kind, written as the pattern
-   the others copy: a visit with a choice, a payment and a fight; a
-   battle number; a mechanic with state shared between rules; a custom
-   window.
-3. **The six areas.** Adventure, battle, economy, heroes, scenario and
-   world, one worker each, deleting the adapter and the events of each
-   mechanic as it moves.
-4. **The engine side.** Replace the feature calls in the 82 engine files
-   by the forty hook points.
-
-Progress is measured by what is left: events in [schema.py](schema.py),
-lines in `src/Game/era_*.cpp` that are not engine features, and `Era::`
-references in engine files. Feature counts say nothing about it.
+Progress is measured by what is left. Feature counts say nothing about it.

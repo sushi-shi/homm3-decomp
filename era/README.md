@@ -22,10 +22,10 @@ Network games use Complete rules. A map cannot execute arbitrary code.
 Each feature keeps its description, bindings, event handlers, permissions
 and text in one definition. Follow `file.export` to the Luau function beside
 it. For example, [Town Treasuries](rules/economy/towns.json) subscribes to
-`TownCaptured`. [The capture rule](rules/economy/conquest.luau) decides which
-conquests qualify and how much of each resource changes hands. The game
-confirms the owners and balances, makes the transfer and displays the
-message written by the rule.
+`TownCaptured`. [The capture rule](rules/economy/conquest.luau) reads the
+town and both players, decides which conquests qualify, takes each resource
+from the one and gives it to the other, and shows its message. The game
+checks every one of these commands.
 
 | Area | Decisions in Luau |
 | --- | --- |
@@ -41,11 +41,11 @@ Start an independent mod from one of these complete content roots.
 | Example | What the author controls |
 | --- | --- |
 | [Long Reach](examples/long_reach/battle) | A new combat order, its damage, targeting, hover text and computer ranking |
-| [Sunken Vault](examples/sunken_vault/adventure) | Negotiation, payment, combat and a seven-day refill at each buoy, on the [new interface](DESIGN.md) |
+| [Sunken Vault](examples/sunken_vault/adventure) | Negotiation, payment, combat and a seven-day refill at each buoy |
 | [Lantern Guild](examples/lantern_guild/heroes) | Hero paths, rank eligibility, titles, choices and level bonuses |
 | [Field Mentor](examples/field_mentor/heroes) | A companion of every hero with levels, drills to choose from, a sheet and battle talents, on the [new interface](DESIGN.md) |
 
-The [authoring guide](AUTHORING.md#schedule-a-turn) shows how to use the
+The [authoring guide](AUTHORING.md) shows how to use the
 same helpers in a new pack. A mod can also use the
 [public Luau library](rules/api) directly.
 
@@ -53,15 +53,15 @@ same helpers in a new pack. A mod can also use the
 
 1. [The packer](pack.py) reads strict Luau and JSON from the selected roots.
    It derives the SDK from [game types](rules/api/game.luau),
-   [event records](schema.py), [catalogs](rules/catalog.json) and each
+   [hooks and events](schema.py), [handles](world.py), [catalogs](rules/catalog.json) and each
    feature's messages. Add-ons use the same paths and permissions as WoG.
 2. [The runtime](runtime) links the selected features. A plan returns terms
    or possible outcomes over immutable facts and typed state. The game
    evaluates the alternatives before accepting effects and saved changes.
-3. [Event handlers](AUTHORING.md#handle-a-game-event) receive a read-only
-   snapshot and a bounded draft. For an order, the game checks its
-   authority and live target before committing. For a combined calculation,
-   multiple handlers contribute to one result.
+3. [Handlers](AUTHORING.md#write-a-handler) run on hooks. They read the game
+   through handles and change it with commands, which the game checks one by
+   one. [DESIGN.md](DESIGN.md) describes this interface. The mechanics that
+   have not moved to it still receive a snapshot and fill in a draft.
 4. The host owns the world, rendering, persistence and execution. The
    [native adapters](native) read definitions, bind text, dispatch events
    and support the separate editor tools. The game and runtime share a

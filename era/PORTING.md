@@ -47,16 +47,22 @@ Add a hook or a member only when no existing one can express the need.
 - **A hook** tells what happened and to whom, with handles. It carries
   no field that only one mechanic reads. Name it for the occasion:
   `Visited`, `TownCaptured`. Declare it in schema.py and fire it from
-  era_hooks.cpp. One call site in the engine per occasion.
+  era_hooks.cpp. One call site in the engine per occasion. Give it a row in
+  the tables of [DESIGN.md](DESIGN.md#hooks), or the build stops. A number
+  that the game works out is not a hook of its own but a choice of
+  `HeroNumber`, `TownNumber`, `ObjectNumber`, `StackNumber` or `SpellNumber`.
+  A click is a `Clicked`, and a fight has `HeroFights` and `HeroFought`.
 - **A member** is a property or a command of a handle in
   [world.py](world.py), implemented once in `src/Game/era_world_*.cpp`.
   Name a property with a noun and a command with a verb. A member is
   about the game, never about a mechanic: `hero:teach(spell)` is one,
-  `hero:commanderLevel()` is not.
+  `hero:commanderLevel()` is not. Look on the other handles first, whether
+  one tells the same under another name.
 - **A command checks everything itself.** It returns `Refused` for what
   the game cannot do now (no room, not enough gold) and `Fault` for a
   call that is wrong (an id out of range). It never trusts an earlier
-  read.
+  read. A command that would look a hero up in the game's list belongs into
+  `resident` of world.py, because a guest of a battle is not in it.
 - **Ids come from the catalog.** `C.resource.gold`, not `6`.
 - **A WoG concept is a library.** Commanders, henchmen, stack
   experience, Mithril, careers and officers keep their state in saved

@@ -13,7 +13,7 @@ map generation, equipment, companions, hero careers and adventure sites.
 The [migration table](era/migration.tsv) maps each of the 255 earlier modules
 to its intent, required information, design review and implementation.
 Strict Luau scripts choose mechanics, offers, targeting, progression and
-AI preferences through the same [public interface](era/AUTHORING.md#handle-a-game-event)
+AI preferences through the same [public interface](era/AUTHORING.md#write-a-handler)
 available to add-ons. The engine provides world snapshots, validates actions
 and owns storage, random draws and execution. Start a new game with the
 matching executable, DLL and pack.
