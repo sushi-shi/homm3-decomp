@@ -1,5 +1,6 @@
 #ifndef HOMM3_ERA_REMATCH_H
 #define HOMM3_ERA_REMATCH_H
+#include "armygrp.h"
 #include "era_actor.h"
 class combatManager;
 class hero;
@@ -21,7 +22,8 @@ private:
     hero* m_leadersBefore[2];
     armyGroup* m_armies[3];
     armyGroup* m_armiesBefore[3];
-    int m_players[2], m_gold[2], m_speed;
+    int m_players[2], m_speed;
+    i32 m_resources[2][NUM_RESOURCES];
     Rematch* m_outer;
     int m_attempt, m_ground;
     bool m_ready, m_offered, m_asked;

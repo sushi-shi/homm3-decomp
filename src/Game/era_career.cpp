@@ -74,7 +74,11 @@ float skillPercent(const hero* who, int skill, float original)
 {
     if (!s_rated || !who || unsigned(skill)>=kNumSecSkills)
         return original;
-    const SkillRulesResult& rules=rates(skillRank(who,skill));
+    // Ordinary percentage tables end at Expert. Asking for an effective
+    // career rank here would need a fresh hero snapshot, including max mana
+    // and therefore this same Intelligence percentage.
+    const int rank = advancedClasses() ? skillRank(who, skill) : who->SSLevel[skill];
+    const SkillRulesResult& rules = rates(rank);
     if (rules.factor[skill]) {
         float value;
         memcpy(&value,&rules.factor[skill],sizeof(value));

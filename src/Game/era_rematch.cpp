@@ -16,6 +16,7 @@
 #include "bridge.h"
 #include <limits.h>
 #include <stdio.h>
+#include <string.h>
 #include "era_rematch.h"
 #include "era_editor.h"
 #include "era_window.h"
@@ -98,7 +99,6 @@ Rematch::Rematch(hero* left, armyGroup* leftArmy, int rightPlayer, town* city, h
     int i, humans = 0;
     for (i = 0; i < 2; ++i) {
         m_leadersBefore[i] = NULL;
-        m_gold[i] = 0;
         humans += m_players[i] >= 0 && m_players[i] < kNumPlayers && gpGame->IsHuman(m_players[i]);
     }
     for (i = 0; i < 3; ++i)
@@ -111,7 +111,7 @@ Rematch::Rematch(hero* left, armyGroup* leftArmy, int rightPlayer, town* city, h
         if (m_leaders[i])
             m_leadersBefore[i] = new hero(*m_leaders[i]);
         if (m_players[i] >= 0 && m_players[i] < kNumPlayers)
-            m_gold[i] = gpGame->player[m_players[i]].resources[GOLD];
+            memcpy(m_resources[i], gpGame->player[m_players[i]].resources, sizeof(m_resources[i]));
     }
     for (i = 0; i < 3; ++i)
         if (m_armies[i])
@@ -131,7 +131,7 @@ bool Rematch::again()
         if (m_leaders[i])
             *m_leaders[i] = *m_leadersBefore[i];
         if (m_players[i] >= 0 && m_players[i] < kNumPlayers)
-            gpGame->player[m_players[i]].resources[GOLD] = m_gold[i];
+            memcpy(gpGame->player[m_players[i]].resources, m_resources[i], sizeof(m_resources[i]));
     }
     for (i = 0; i < 3; ++i)
         if (m_armies[i])

@@ -122,7 +122,7 @@ static bool connected(const hero& h, int player, const type_point& start, const 
     if (a.kind == UNDERGROUND_GATE)
         return gpGame->get_underground_gate_exit(gpGame->get_cell(a.point)) == b.point &&
                gpGame->get_underground_gate_exit(gpGame->get_cell(b.point)) == a.point;
-    if (a.kind != LITH_TWOWAY || a.variant != b.variant || unsigned(a.variant) >= MONOLITH_POOL_COUNT)
+    if (a.kind != LITH_TWOWAY || a.variant != b.variant)
         return false;
     const std::vector<type_point>& list = gpGame->get_liths(a.variant);
     return a.link < list.size() && b.link < list.size() && list[a.link] == a.point && list[b.link] == b.point;
