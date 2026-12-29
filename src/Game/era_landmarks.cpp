@@ -1935,7 +1935,6 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
     e.expanded = unitAvailable(eCreatureDracolich);
     e.mithril = hasMithril();
     e.choice = -1;
-    e.town = who->hero_class / 2;
     TownChoice selected = {-1};
     VisitPrize prize = {-1};
     for (int index = 0; index < gpGame->townPool.size(); ++index)
@@ -1944,16 +1943,10 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
     int j;
     e.seed = scriptSeed();
     e.daily = read(rollField(site), site);
-    for (j = 0; j < 14; ++j)
-        e.roster[j] = unsigned(e.town) < kNumTownTypes ? gDwellingType[e.town][j] : -1;
     for (j = 0; j < kNumCreatureAndSiegeWeaponTypes; ++j) {
-        e.faction[j] = unitAvailable(j) ? akCreatureTypeTraits[j].townType : -1;
-        e.fight[j] = unitAvailable(j) ? akCreatureTypeTraits[j].baseFightValue : 0;
         e.costs[j] = unitAvailable(j) ? akCreatureTypeTraits[j].cost[GOLD] : -1;
         e.health[j] = unitAvailable(j) ? akCreatureTypeTraits[j].hitPoints : 0;
     }
-    for (j = 0; j < kNumTownTypes * 7; ++j)
-        e.basic[j] = gDwellingType[j / 7][j % 7];
     for (j = 0; j < kNumArtifactTypes; ++j) {
         e.rarity[j] = akArtifactTraits[j].m_class;
         e.worth[j] = akArtifactTraits[j].m_cost;
@@ -1995,7 +1988,7 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
         // Only a decision resets the limit. A script that emits "again"
         // indefinitely cannot spin forever or freeze the adventure map.
         const bool question = r.action == VisitMenu || r.action == VisitOffer || r.action == VisitBox ||
-            r.action == VisitAsk || r.action == VisitAmount || r.action == VisitInput ||
+            r.action == VisitAsk || r.action == VisitInput ||
             r.action == VisitChoose || r.action == VisitPick || r.box.kind == BoxQuestion ||
             r.box.kind == BoxRadio || r.box.kind == BoxChoose || r.box.kind == BoxChooseOrCancel;
         if (question && !human)
@@ -2049,10 +2042,6 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
         } else if (r.action == VisitAsk) {
             showMessage(r, NORMAL_DIALOG_YESNO);
             e.choice = gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
-        } else if (r.action == VisitAmount) {
-            e.value = numberInput(s_places[site].name, r.prompt, r.maximum);
-            if (!e.value)
-                return VisitReplyCancel;
         } else if (r.action == VisitRiddle) {
             if (answered || (!r.prompt[0] && r.riddle >= e.riddles) || r.movement < 0 || r.movement > e.movement ||
                 who->currMobility != e.movement)
@@ -2151,8 +2140,6 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
                 if (r.returnView)
                     gpAdvManager->showPlace(point, 0);
             }
-            if (human && r.sound[0])
-                launch_sample(r.sound);
             if (r.action == VisitChoose || r.action == VisitPick)
                 e.choice = choosePicture(r);
             else if (human && r.box.kind != BoxNone)

@@ -1527,7 +1527,7 @@ sphinxFate = record("SphinxFate", kind=Range(0,65), value=Range(-1,500), days=Ra
 # its accepted answers, requesting another page only while more is true.
 question = record("VisitQuestion", answers=Array(Text(256),8), more=bool, caption=Text(128),
                   refused=Text(512), right=Text(512), wrong=Text(512))
-visitAction = Choice("finish menu amount portal again battle town input find travel ask offer choose order pick box riddle fate answers stage inspect")
+visitAction = Choice("finish menu portal again battle town input find travel ask offer choose order pick box riddle fate answers stage inspect")
 visitRefresh = Choice("none locators dialog afterMessage")
 visitSettlement = Choice("none cancel refuse")
 event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z=integer, terrain=integer,
@@ -1536,16 +1536,15 @@ event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z
                     maxMana=integer, luck=integer, freeSlots=integer, towns=integer, power=Array(integer,4),
                     base=Array(integer,4), mastery=Array(mastery,28), wallet=wallet,
                     state=Array(integer,8), personal=Array(integer,8),
-                    phase=integer, choice=integer, selection=visitKey, value=integer, riddles=stock, question=question,
+                    phase=integer, choice=integer, selection=visitKey, riddles=stock, question=question,
                     expanded=bool, mithril=bool,
-                    town=integer, warfare=Range(0,27), daily=integer, spellbook=bool,
-                    troops=Array(troopSlot,7), roster=Array(creatureId,14),
+                    warfare=Range(0,27), daily=integer, spellbook=bool,
+                    troops=Array(troopSlot,7),
                     # A site offering species lessons gets its current roster.
                     # Other sites have speciesCount = -1.
                     species=Array(species,7), speciesCount=Range(-1,197),
                     costs=Array(integer,197), health=Array(integer,197),
                     items=Array(itemInPack,64), prices=Array(integer,171),
-                    faction=Array(integer,197), fight=Array(integer,197), basic=Array(creatureId,63),
                     learned=Array(bool,70), allowed=Array(bool,70), rarity=Array(integer,171),
                     randomMap=bool, victory=bool, guarded=bool, hazard=bool, difficulty=Range(0,4),
                     contracts=bool, journal=caveJournal, mine=integer, victim=integer, thief=integer, loot=integer,
@@ -1590,7 +1589,7 @@ event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z
            settleChoice=visitSettlement, returnView=bool, requireArmy=bool, hazard=bool, moraleLimit=Range(0,127),
            waitForView=bool, hideArtifactNames=bool, refresh=visitRefresh,
            joiner=creatureId, joining=stock, stow=bool, look=Range(0,5000), pictures=Array(picture,3), choices=Array(Text(114),11),
-           sound=Text(16), phase=Range(0,10000), maximum=amount, state=Array(integer,8), personal=Array(integer,8),
+           phase=Range(0,10000), state=Array(integer,8), personal=Array(integer,8),
            payment=resourceDelta, power=Array(Range(-99,99),4), experience=stock,
            mana=integer, movement=integer, skill=Range(-1,27), rank=mastery, masteryUntil=stock,
            stacks=Array(visitStack,7), improve=speciesImprovement, refreshFunds=bool, remove=Range(-1,63),
