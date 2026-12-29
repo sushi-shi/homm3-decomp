@@ -102,6 +102,7 @@ void heroLeft(const hero& who, int player, bool fled);
 // Before the game's own adventure spell. True if a rule took it over.
 bool spellCasting(const hero& who, int spell);
 int spellCost(const hero& who, int spell, int points);
+int spellDamage(const hero& who, int spell, int damage);
 int spellMovement(const hero& who, int spell, int points);
 }
 

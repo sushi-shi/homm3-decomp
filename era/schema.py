@@ -735,9 +735,10 @@ event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict(
 # A person's hero casts a spell on the map. A rule can take it over with
 # "handled". The hero has the spell and enough mana for the price in the book.
 event("SpellCasting", dict(hero=Ref("Hero"), spell=Ref("Spell")), dict(handled=bool))
-# A number of a spell that a hero casts on the map: "cost" in spell points,
-# "movement" in movement points. The value passes through every rule.
-spellNumber = Choice("cost movement")
+# A number of a hero's spell. On the map "cost" is in spell points and
+# "movement" in movement points. In a battle "damage" is what one stack
+# would take before its resistances. The value passes through every rule.
+spellNumber = Choice("cost movement damage")
 event("SpellNumber", dict(what=spellNumber, hero=Ref("Hero"), spell=Ref("Spell"), base=integer),
       dict(value=integer), preview=True)
 # A hero takes a place in a player's tavern. The troops are already drawn.
@@ -1746,7 +1747,6 @@ event("Equipment", dict(phase=equipmentPhase, hero=integer, owner=integer, human
       saved=bool, chosen=careerPath),
       dict(stats=Array(Range(-50,50),4), morale=Range(-2,2), luck=Range(-1,1), extraPower=Range(0,249),
            rank=equipmentRank, skill=Range(0,27), review=bool), actions=True)
-event("HeroBlast", dict(worn=wornItems, damage=damage), dict(damage=damage))
 # A tower consults the defender first. A volley of -1 passes to the next
 # participant. Relics identifies the expanded versions of the last three
 # Complete artifacts. A positive summoning budget buys at least one unit.

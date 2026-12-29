@@ -258,16 +258,6 @@ i32 renown(const hero* who,i32 strength)
 
 // Before the target's resistance. Only for the spell a hero casts in place of a turn's action, not for
 // what artifacts, creatures and scripts cast.
-i32 heroBlast(const combatManager& battle,const hero* caster,i32 damage)
-{
-    if (!handles(onHeroBlast) || !caster || damage<=0 || battle.giNextAction!=COMBAT_ACTION_CAST_SPELL)
-        return damage;
-    HeroBlast e = {{0}};
-    wear(e.worn,caster);
-    e.damage = damage;
-    HeroBlastResult r = {damage};
-    return emit(e,r) ? r.damage : damage;
-}
 
 enum RelicMoment { RelicTowers, RelicMorale, RelicSummon, RelicAnswer, RelicStrike, RelicStudy };
 

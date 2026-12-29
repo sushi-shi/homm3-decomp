@@ -57,7 +57,7 @@
       "Artifact": "relic_enchantments.rarity",
       "GearPower": "relic_enchantments.power",
       "GearAuras": "relic_enchantments.aura",
-      "HeroBlast": "relic_enchantments.magic",
+      "SpellNumber": {"rule": "relic_enchantments.magic", "when": {"what": "damage"}},
       "Description": "relic_enchantments.describe",
       "Turn": {"rule": "relic_enchantments.promote", "priority": 4100},
       "HeroCommand": {"rule": "relic_enchantments.skeletons", "priority": 490}

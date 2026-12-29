@@ -22,7 +22,6 @@ int gearBonus(int item,int skill);
 void gearPower(const hero* who,int unit,TCreatureTypeTraits& stats);
 int negotiate(const hero* who);
 i32 renown(const hero* who,i32 strength);
-i32 heroBlast(const combatManager& battle,const hero* caster,i32 damage);
 bool gearLessons();
 // Battle-only equipment must not teach skills. Loot is a lasting transfer.
 class BattleGear {

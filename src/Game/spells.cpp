@@ -5,7 +5,7 @@
 #include "era_mastery.h"
 #include "era_arcana.h"
 #include "era_relics.h"
-#include "era_gear.h"
+#include "era_hooks.h"
 #include "era_field_training.h"
 #include "era_hits.h"
 #include "era_engineering.h"
@@ -3926,8 +3926,9 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
             SpellID(iSpellType), damage, charged ? NULL : targetArmy);
     if (targetArmy) {
         // OnMagicBasicResistance, in the order of the files.
-        if (Era::Cast::active(iSpellType))
-            damage = Era::heroBlast(*this, Era::Cast::source(), damage);
+        const hero* wearer = Era::Cast::active(iSpellType) ? Era::Cast::source() : NULL;
+        if (wearer && damage > 0 && giNextAction == COMBAT_ACTION_CAST_SPELL)
+            damage = Era::spellDamage(*wearer, iSpellType, damage);
         if (real)
             damage = Era::wardImpact(*this, *targetArmy, iSpellType, damage);
         const i32 original = damage;

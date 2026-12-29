@@ -502,4 +502,6 @@ int spellMovement(const hero& who, int spell, int points)
     return max(0, spellNumber(SpellNumberMovement, who, spell, points));
 }
 
+int spellDamage(const hero& who, int spell, int damage) { return max(0, spellNumber(SpellNumberDamage, who, spell, damage)); }
+
 }

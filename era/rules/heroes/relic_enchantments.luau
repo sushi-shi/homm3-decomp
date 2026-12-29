@@ -96,16 +96,17 @@ local function aura(e: E.GearAuras, r: E.GearAurasResult)
     end
 end
 
-local function magic(e: E.HeroBlast, r: E.HeroBlastResult)
+local function magic(e: E.SpellNumber, r: E.SpellNumberResult)
+    local hero = assert(e.hero)
     local bonus = 0
-    if e.worn[a.ringOfTheMagi] > 0 then
+    if hero:equipped(a.ringOfTheMagi) > 0 then
         bonus = 50
     else
         for _, piece in ipairs(conjuring) do
-            if e.worn[piece.relic] > 0 then bonus += piece.percent end
+            if hero:equipped(piece.relic) > 0 then bonus += piece.percent end
         end
     end
-    r.damage = math.min(2147483647, r.damage + e.damage * bonus // 100)
+    r.value = math.min(2147483647, r.value + e.base * bonus // 100)
 end
 
 local function describe(e: E.Description, r: E.DescriptionResult)
