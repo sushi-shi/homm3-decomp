@@ -1,6 +1,7 @@
 #include "era_world_impl.h"
 #include "era_sites.h"
 #include "adventureobjecttype.h"
+#include "tradpost.h"
 #include "recruit.h"
 #include "artifact.h"
 #include "creaturetype.h"
@@ -398,6 +399,11 @@ int artifactBanned(TArtifactTraits&, Call& c) { return number(c, visitArtifactBa
 int artifactPrice(TArtifactTraits& self, Call& c) { return number(c, self.m_cost); }
 int artifactSet(TArtifactTraits& self, Call& c) { return number(c, self.m_comboType); }
 int artifactPart(TArtifactTraits& self, Call& c) { return number(c, self.m_targetCombo); }
+int artifactOffer(TArtifactTraits&, Call& c)
+{
+    return unsigned(c.args[0]) < NUM_RESOURCES ? number(c, artifactOfferPrice(TArtifact(c.id), c.args[0], ADVENTURE_MARKET_COUNT))
+        : fault(c, "unknown resource");
+}
 int artifactDisabled(TArtifactTraits& self, Call& c) { return number(c, self.m_disabled); }
 int artifactPlaces(TArtifactTraits& self, Call& c) { return number(c, int(self.getAllowableSlots().count())); }
 int artifactGoesOn(TArtifactTraits& self, Call& c)

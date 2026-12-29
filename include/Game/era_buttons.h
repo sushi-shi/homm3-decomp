@@ -15,13 +15,6 @@ bool spaceConfirms(int id, int hotkey, const char* image);
 void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height,
                 bool* backpackArrows = 0, const hero* who = 0);
 void removeButton(const widget& item);
-struct ScreenHint;
-std::string screenHint(ScreenHint& event);
-struct AdventureLook;
-struct AdventureLookResult;
-bool coherentLook(const AdventureLook& e, const AdventureLookResult& r);
-// Prefixes belong to the adjusted trigger, suffixes to the restored cell.
-void decorateMapHint(const AdventureLook& event, char* text, unsigned capacity);
 // The button of a rule that a key presses while Alt is held, NULL for none.
 const char* altButton(Screen screen, int key);
 // The recorder uses the name even while an underlying window is asleep.

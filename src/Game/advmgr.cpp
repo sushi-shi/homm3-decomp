@@ -3175,8 +3175,6 @@ void advManager::WriteRollover(NewmapCell* testCell, i32 rx, i32 ry, const type_
     }
     }
 
-    if (testCell && testCell->type==BLACK_MARKET)
-        Era::preview(testCell,where,iThisPlayer,false);
     Era::siteHint(testCell, iThisPlayer, false);
     Era::adventureHint(currHero, testCell, where, false, iThisPlayer);
     Era::looking(testCell, where, currHero, iThisPlayer, false, gText, sizeof(gText));
@@ -5460,8 +5458,6 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
         } else {
             type_cell_adjuster adjuster;
             testCell = adjuster.get_trigger_cell(testCell, cellX, cellY);
-            if (Era::preview(testCell,map_point,iPlayer,true))
-                return;
             if (testCell->type == ARTIFACT && Era::artifactInfo() && !gpInputManager->GetCurrQuals()) {
                 i32 id = testCell->GetArtifactIndex();
                 if (id >= 0 && id < kNumArtifacts && akArtifactTraits[id].m_description) {

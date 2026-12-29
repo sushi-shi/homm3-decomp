@@ -276,7 +276,6 @@
     <ClCompile Include="era_town_marks.cpp" />
     <ClCompile Include="era_town_menu.cpp" />
     <ClCompile Include="era_trainer.cpp" />
-    <ClCompile Include="era_trainer_window.cpp" />
     <ClCompile Include="era_training.cpp" />
     <ClCompile Include="era_translation.cpp" />
     <ClCompile Include="era_turn_actor.cpp" />
@@ -549,6 +548,7 @@
     <ClInclude Include="..\..\include\Game\era_landmarks.h" />
     <ClInclude Include="..\..\include\Game\era_lang.h" />
     <ClInclude Include="..\..\include\Game\era_language.h" />
+    <ClInclude Include="..\..\include\Game\era_layout.h" />
     <ClInclude Include="..\..\include\Game\era_language_window.h" />
     <ClInclude Include="..\..\include\Game\era_level_window.h" />
     <ClInclude Include="..\..\include\Game\era_levels.h" />
@@ -621,7 +621,6 @@
     <ClInclude Include="..\..\include\Game\era_town_marks.h" />
     <ClInclude Include="..\..\include\Game\era_town_menu.h" />
     <ClInclude Include="..\..\include\Game\era_trainer.h" />
-    <ClInclude Include="..\..\include\Game\era_trainer_window.h" />
     <ClInclude Include="..\..\include\Game\era_training.h" />
     <ClInclude Include="..\..\include\Game\era_translation.h" />
     <ClInclude Include="..\..\include\Game\era_turn_order.h" />

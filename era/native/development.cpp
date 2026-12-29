@@ -13,76 +13,10 @@ using std::string;
 using std::string_view;
 using std::to_string;
 
-constexpr int adventureScreen = 0, battleScreen = 1;
-
-bool singlePlayer(const WorldReady& e)
-{
-    int humans = 0;
-    for (const auto& seat : e.players)
-        humans += seat.occupied && seat.human;
-    return humans == 1;
-}
-
-void enableEditor(const Book&, const WorldReady& e, WorldReadyResult& r)
-{
-    r.trainer = singlePlayer(e);
-}
-
-void enableHints(const Book&, const WorldReady& e, WorldReadyResult& r)
-{
-    r.coordinates = singlePlayer(e);
-}
-
-void hintKey(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
-{
-    if (!e.network && e.down && e.screen == adventureScreen && e.device == InputKeyboard &&
-        e.shift && !e.alt && !e.ctrl && e.key == PressF6) {
-        r.action = RequestTrainer;
-        r.entry = EditTools;
-        r.selection = -1;
-    }
-}
-
 string point(int x, int y, int z, int object, int subtype)
 {
     return "(" + to_string(x) + "," + to_string(y) + "," + to_string(z) + ")  Object " +
            to_string(object) + "/" + to_string(subtype);
-}
-
-void tile(const Book&, const AdventureLook& e, AdventureLookResult& r)
-{
-    if (e.phase != LookSuffix || e.popup || !e.visible || e.active != 1) return;
-    string text = "  " + point(e.x, e.y, e.z, e.object, e.subtype);
-    if (e.hero >= 0) text += "  Hero #" + to_string(e.hero);
-    if (e.city >= 0) text += "  Town #" + to_string(e.city);
-    label(r.suffix, text);
-}
-
-void openEditor(const Book&, const ScreenCommand& e, ScreenCommandResult& r)
-{
-    if (!e.down || e.network || e.people || e.ctrl || e.shift || e.step) return;
-    if (e.device == InputKeyboard && !e.alt) {
-        if (e.screen == battleScreen && e.localSide && e.key == PressF3)
-            r.entry = EditBattle;
-        else if (e.screen == adventureScreen && e.key == PressF2)
-            r.entry = EditRoster;
-        else if (e.screen == adventureScreen && e.key == PressF3)
-            r.entry = EditScanner;
-        else if (e.screen == adventureScreen && e.key == PressF6)
-            r.entry = EditSelectHero;
-        else return;
-        r.action = RequestTrainer;
-        r.selection = -1;
-    } else if (e.screen == adventureScreen && e.device == InputLeft && e.alt) {
-        switch (e.role) {
-        case TargetHeroLocator: case TargetHeroPortrait: r.entry = EditHero; break;
-        case TargetTownLocator: r.entry = EditTown; break;
-        case TargetMap: r.entry = EditHero; break;
-        default: return;
-        }
-        r.selection = e.role == TargetMap ? -1 : e.slot;
-        r.action = RequestEdit;
-    }
 }
 
 // This table is both the grammar's dispatch list and the in-game reference.
@@ -537,17 +471,7 @@ void command(const Book& b, const EditDialog& e, EditDialogResult& r)
 
 void development(Book& b)
 {
-    if (b.tools.count("development_editor")) {
-        b.add("development_editor",enableEditor);
-        b.add("development_editor",openEditor);
+    if (b.tools.count("development_editor"))
         b.add("development_editor",command);
-    }
-    if (b.tools.count("development_tiles")) {
-        b.add("development_tiles",enableHints);
-        b.add("development_tiles",hintKey);
-        b.add("development_tiles",tile);
-    }
-    b.priority("development_editor",onScreenCommand,500);
-    b.priority("development_tiles",onScreenCommand,500);
 }
 }

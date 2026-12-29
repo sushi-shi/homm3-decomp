@@ -43,6 +43,7 @@
 #include "era_profile.h"
 #include "era_window.h"
 #include "era_frame.h"
+#include "era_layout.h"
 #include "bridge.h"
 
 #include <map>
@@ -653,15 +654,10 @@ void placeAtMouse(int width, int height, int& x, int& y)
 }
 
 // gem_GetRectCenter (gem_functions.erm 65-80) uses CM:A, the click itself.
-// Only the Black Market then calls DL_Coords, which also fits the shadow.
-void placeObjectPreview(int kind, int width, int height, int& x, int& y)
+void placeAtClick(int width, int height, int& x, int& y)
 {
-    x = min(max(8, s_dialogMouseX - width / 2), SCREEN_WIDTH - width);
-    y = min(max(8, s_dialogMouseY - height / 2), SCREEN_HEIGHT - height);
-    if (kind == PreviewMarket) {
-        x = max(0, min(x, SCREEN_WIDTH - width - 8));
-        y = max(0, min(y, SCREEN_HEIGHT - height - 8));
-    }
+    x = max(0, min(max(8, s_dialogMouseX - width / 2), SCREEN_WIDTH - width - 8));
+    y = max(0, min(max(8, s_dialogMouseY - height / 2), SCREEN_HEIGHT - height - 8));
 }
 
 typedef std::map<std::pair<int, int>, std::pair<std::string, std::string> > Words;
@@ -717,9 +713,7 @@ static int nativeBox(const Box& box, int type)
         s_zeros = false;
     }
     CalculateNormalDialogSize(info);
-    if (box.pinned)
-        placeObjectPreview(PreviewGuards, info.width, info.height, info.x, info.y);
-    else if (box.kind == BoxPopup && !box.wide)
+    if (box.kind == BoxPopup && !box.wide)
         placePopup(info);
     const bool choose = type == NORMAL_DIALOG_CHOOSE || type == NORMAL_DIALOG_CHOOSE_OPTIONAL;
     s_firstPicture = choose ? box.start : -1;
@@ -1061,20 +1055,11 @@ struct Template {
 
 // In the order of windowKind in era/schema.py.
 const Template s_templates[] = {
-    { "diff_set.txt", 13 },
-    { "diff_neu.txt", 44 },
-    { "diff_her.txt", 45 },
-    { "mix_neu.txt", 47 },
-    { "hen_set.txt", 168 },
-    { "mixneutr.txt", 1313909032, Template::Popup },
     { "gem_town_menu", 500, Template::Flat | Template::Placed | Template::Follows, 0, 222 },
     { "srm_gm_rebuild", 506, Template::Flat | Template::Greets },
     { "srm_gm_ask", 507 },
     { "srm_gm_choice", 508 },
     { "gavspdlg.txt", 509 },
-    { "gem_blmr.txt", 510, Template::Popup },
-    { "trainer.txt", 550 },
-    { "trainer.txt", 551 },
     { "custom_bf.txt", 448 },
     { "opt760_1.txt", 79 },
     { "opt760_2.txt", 79 },
@@ -1098,31 +1083,6 @@ const Template s_templates[] = {
     { "ss_popup.txt", 233 },
     { "acm_arts.txt", 570 },
     { "gameop.txt", 271 }
-};
-
-// A template is one block of rows in a tab separated sheet:
-//
-//   note  #       id  x  y  w  h  items  color/hint  back.pcx  hint item
-//   note  Pcx     id  x  y  w  h  file  style                          hint
-//   note  Def     id  x  y  w  h  file  frame  style                   hint
-//   note  Button  id  x  y  w  h  file  hot key                        hint
-//   note  Text    id  x  y  w  h  text  font  color  back  align style hint
-//   note  Scroll  id  x  y  w  h  text  font  color  bar               hint
-//   note  Edit    id  x  y  w  h  text  font                           hint
-//
-// Only the first letter of the kind counts. A block ends at the next #.
-class SheetRow {
-    const TSpreadsheetResource* m_sheet;
-    int m_row;
-
-public:
-    SheetRow(const TSpreadsheetResource* sheet, int row) : m_sheet(sheet), m_row(row) {}
-    const char* text(int column) const
-    {
-        const char* cell = column < m_sheet->GetNumberOfColumns(m_row) ? m_sheet->GetSpreadsheet(m_row, column) : NULL;
-        return cell ? cell : "";
-    }
-    int number(int column) const { return atoi(text(column)); }
 };
 
 class TemplateWindow : public FrameWindow {
@@ -1163,43 +1123,6 @@ class TemplateWindow : public FrameWindow {
             if (m_hints[i].item == item)
                 return m_hints[i].text.c_str();
         return "";
-    }
-
-    // Column after the last one of the row, which holds the hint.
-    int build(const SheetRow& row, int id)
-    {
-        const int left = row.number(3);
-        const int top = row.number(4);
-        const int w = row.number(5);
-        const int h = row.number(6);
-        const char* name = row.text(7);
-        switch (*row.text(1)) {
-        case 'P':
-            if (havePicture(m_template.sheet, name, false))
-                append(new PictureItem(left, top, w, h, id, name, row.number(8)));
-            return 9;
-        case 'D':
-            if (havePicture(m_template.sheet, name, true))
-                append(new iconWidget(left, top, w, h, id, name, row.number(8), 0, false, 0, row.number(9)));
-            return 10;
-        case 'B':
-            if (havePicture(m_template.sheet, name, true))
-                append(new button(left, top, w, h, id, name, button::eButtonNormal, button::eButtonSelected, false, row.number(8)));
-            return 9;
-        case 'T':
-            append(new textWidget(left, top, w, h, name, row.text(8), font::TColor(row.number(9)), id,
-                                  row.number(11), row.number(10), row.number(12)));
-            return 13;
-        case 'S':
-            append(new type_text_scroller(name, left, top, w, h, row.text(8), font::TColor(row.number(9)),
-                                          slider::EGraphics(row.number(10))));
-            return 11;
-        case 'E':
-            append(new textEntryWidget(left, top, w, h, 10, name, row.text(8), 4, 5, NULL, 0, id, 0,
-                                       textEntryWidget::READ_TYPE_INSET, 0, 0));
-            return 9;
-        }
-        return 0;
     }
 
     void apply(const WindowChange& change)
@@ -1305,30 +1228,22 @@ public:
     void load(const TSpreadsheetResource* sheet, int at)
     {
         const SheetRow head(sheet, at);
-        const char* back = head.text(9);
-        if (!*back) {
-            oldFrame(head.number(8) != 0);
-        } else if (havePicture(m_template.sheet, back, false)) {
-            PictureItem* picture = new PictureItem(0, 0, width, height, 0, back, widget::BITMAP_BORDER);
-            const int color = head.number(8);
-            if (picture->borderBitmap)
-                picture->SetPlayerPaletteColors(color < 0 ? max(0, int(giCurPlayer)) : color);
-            append(picture);
-        } else {
-            oldFrame(false);
-        }
+        background(m_template.sheet, head.text(9), head.number(8));
         m_hintItem = head.number(10);
         for (int i = at + 1; i < sheet->GetNumberOfRows(); ++i) {
             const SheetRow row(sheet, i);
-            if (*row.text(1) == '#')
+            if (row.kind() == '#')
                 break;
-            const int id = templateItemId(m_event.window, *row.text(1), row.number(2), row.text(7));
-            const int column = build(row, id);
-            if (column && *row.text(column))
-                setHint(id, row.text(column));
+            const int id = templateItemId(m_event.window, row.kind(), row.number(2), row.text(7));
+            if (*layoutHint(row))
+                setHint(id, layoutHint(row));
+            widget* item = layoutWidget(m_template.sheet, row, id);
+            if (!item)
+                continue;
+            append(item);
             // Below the end of a window that was cut at the height of the screen.
-            if (column && row.number(4) + row.number(6) > height && height == SCREEN_HEIGHT)
-                Widgets.back()->set_visible(false);
+            if (row.number(4) + row.number(6) > height && height == SCREEN_HEIGHT)
+                item->set_visible(false);
         }
     }
 
@@ -1484,6 +1399,64 @@ public:
 
 TemplateWindow* TemplateWindow::s_driven;
 
+int layoutRow(const TSpreadsheetResource* sheet, int window)
+{
+    for (int at = 0; at < sheet->GetNumberOfRows(); ++at) {
+        const SheetRow row(sheet, at);
+        if (row.kind() == '#' && row.number(2) == window)
+            return at;
+    }
+    return -1;
+}
+
+widget* layoutWidget(const char* file, const SheetRow& row, int id)
+{
+    const int left = row.number(3), top = row.number(4), w = row.number(5), h = row.number(6);
+    const char* name = row.text(7);
+    const char kind = row.kind();
+    if ((kind == 'P' || kind == 'D' || kind == 'B') && !havePicture(file, name, kind != 'P'))
+        return NULL;
+    switch (kind) {
+    case 'P': return new PictureItem(left, top, w, h, id, name, row.number(8));
+    case 'D': return new iconWidget(left, top, w, h, id, name, row.number(8), 0, false, 0, row.number(9));
+    case 'B':
+        return new button(left, top, w, h, id, name, button::eButtonNormal, button::eButtonSelected, false, row.number(8));
+    case 'T':
+        return new textWidget(left, top, w, h, name, row.text(8), font::TColor(row.number(9)), id, row.number(11),
+                              row.number(10), row.number(12));
+    case 'S':
+        return new type_text_scroller(name, left, top, w, h, row.text(8), font::TColor(row.number(9)),
+                                      slider::EGraphics(row.number(10)));
+    case 'E':
+        return new textEntryWidget(left, top, w, h, 10, name, row.text(8), 4, 5, NULL, 0, id, 0,
+                                   textEntryWidget::READ_TYPE_INSET, 0, 0);
+    default: return NULL;
+    }
+}
+
+const char* layoutHint(const SheetRow& row)
+{
+    switch (row.kind()) {
+    case 'P': case 'B': case 'E': return row.text(9);
+    case 'D': return row.text(10);
+    case 'S': return row.text(11);
+    case 'T': return row.text(13);
+    default: return "";
+    }
+}
+
+void FrameWindow::background(const char* file, const char* picture, int color)
+{
+    if (!*picture || !havePicture(file, picture, false)) {
+        oldFrame(!*picture && color != 0);
+        return;
+    }
+    PictureItem* back = new PictureItem(0, 0, width, height, 0, picture, widget::BITMAP_BORDER);
+    if (back->borderBitmap)
+        back->SetPlayerPaletteColors(color < 0 ? max(0, int(giCurPlayer)) : color);
+    append(back);
+}
+
 void change(WindowResult& r, int op, int item, int value, const char* text)
 {
     if (r.count >= sizeof(r.changes) / sizeof(r.changes[0]))
@@ -1586,15 +1559,9 @@ bool showWindow(int kind, WindowState& state, WindowDriver* driver)
     const Template& one = s_templates[kind];
     char line[160];
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(one.sheet);
-    int at = 0;
-    while (at < sheet->GetNumberOfRows()) {
-        const SheetRow row(sheet, at);
-        if (*row.text(1) == '#' && row.number(2) == one.id)
-            break;
-        ++at;
-    }
+    const int at = layoutRow(sheet, one.id);
     bool accepted = false;
-    if (at < sheet->GetNumberOfRows()) {
+    if (at >= 0) {
         const SheetRow row(sheet, at);
         const int w = row.number(5);
         // "advanced classes skills.erm" 36046: no window is higher than the screen.
@@ -1604,8 +1571,6 @@ bool showWindow(int kind, WindowState& state, WindowDriver* driver)
         if (one.style & Template::Placed) {
             x = (SCREEN_WIDTH - 800) / 2 + one.x;
             y = (SCREEN_HEIGHT - 600) / 2 + one.y;
-        } else if (kind == WindowKindMarket) {
-            placeObjectPreview(PreviewMarket, w, h, x, y);
         } else if (one.style & Template::Popup) {
             // Its middle is under the mouse, moved so that all of it is on the screen.
             placeAtMouse(w, h, x, y);

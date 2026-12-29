@@ -825,15 +825,9 @@ class GuildDriver : public WindowDriver {
                     setHint(r,row*10+col,"Under research");
                     continue;
                 }
-                ScreenHint hint={HintGuild};
-                hint.screen=GuildScreen;
-                hint.player=giCurPlayer;
-                strcpy(hint.name,e.name);
-                strcpy(hint.original,one.hint);
-                const std::string text=screenHint(hint);
-                setHint(r,row*10+col+(e.permanent ? Cover : 0),text.c_str());
+                setHint(r,row*10+col+(e.permanent ? Cover : 0),one.hint);
                 if (e.slot==open)
-                    setHint(r,Orb,text.c_str());
+                    setHint(r,Orb,one.hint);
             }
         setHint(r,Exit,m_rules.leave);
     }

@@ -195,6 +195,7 @@ query("Game", "cell", [("file", TEXT), ("row", INT), ("column", INT), ("values",
 query("Game", "wording", [("place", TEXT)], TEXT,
       "A text of the chosen translation by its place, such as `wnd.level_up_dlg.skip_hint`, or `dialogs.52` for a row of "
       "the texts of WoG's windows. Nothing if no file has it.")
+query("Game", "crowd", [("count", INT)], TEXT, "How the game tells a number of creatures without counting: Pack (5-9).")
 query("Game", "roll", [("low", INT), ("high", INT)], INT,
       "A number from the game's saved random stream, both ends included.")
 # These tables are for a rule on Configuring, which comes again when a saved
@@ -455,6 +456,7 @@ query("Town", "growth", [("dwelling", INT)], INT, "How many a dwelling breeds in
 var("Town", "vortex", BOOL, "The Mana Vortex is charged. It is once a week.")
 query("Town", "training", [("creature", INT)], Ref("Creature"),
       "What the town trains a creature into today, nothing if it cannot.")
+var("Town", "busy", BOOL, "It has built today and takes no other order. A rule that assigns false allows one more.")
 command("Town", "rename", [("name", TEXT)],
         "Give the town another name of 1 to 63 characters. Refused for a blank name or one with a percent sign.")
 var("Town", "row", INT, "Its row in the owner's list on the adventure map, from 1. Assignment moves it there, "
@@ -676,6 +678,8 @@ get("Object", "guards", Ref("Army"),
 
 get("Object", "variant", INT, "Like `subtype`, but of the `site` below a hero or a boat.")
 query("Object", "known", [("player", Ref("Player"))], BOOL, "Whether a player knows what it offers, such as the spell of a shrine.")
+command("Object", "peek", [("hero", Ref("Hero"))],
+        "Show a hero what a university teaches, beside the mouse for as long as the right button is down.")
 query("Object", "course", [("slot", INT)], INT, "The skill a university teaches in a slot 0 to 3, -1 for none.")
 command("Object", "fill", [("resource", INT), ("amount", INT)],
         "Put other goods into a campfire, a windmill, a water wheel or a mystical garden, or Mithril into a pile. "
@@ -843,6 +847,7 @@ get("Artifact", "places", INT, "How many places on the body are made for it.")
 query("Artifact", "goesOn", [("place", INT)], BOOL, "Whether it can be worn in a place on the body, see `Piece.place`.")
 get("Artifact", "set", INT, "The number of the set that it is, -1 for others.")
 get("Artifact", "part", INT, "The number of the set that it belongs to, -1 for none.")
+query("Artifact", "offer", [("resource", INT)], INT, "How much of a resource a black market asks for it.")
 get("Artifact", "disabled", BOOL, "The game never draws it.")
 var("Artifact", "quality", INT, "0 special, 1 treasure, 2 minor, 3 major, 4 relic.")
 
@@ -1047,6 +1052,8 @@ command("UI", "numbers", [("text", TEXT), ("prompt", TEXT), ("values", List(INT)
         "for any other answer.", result=List(INT))
 command("UI", "popup", [("text", TEXT), ("pictures", List(INT)), ("captions", List(TEXT, True))],
         "Show a text beside the mouse for as long as the right button is down.")
+command("UI", "creature", [("creature", INT), ("count", INT)],
+        "Show a creature beside the mouse with its price and how many there are, for as long as the right button is down.")
 command("UI", "shop", [("hero", Ref("Hero")), ("offers", List(INT))],
         "Open the recruitment window for a hero. Offers are up to four pairs of a creature and how many there are. "
         "The person can choose no more than the player can pay at the price of the creature. Nothing is bought yet: "
@@ -1078,6 +1085,10 @@ command("UI", "row", [("name", TEXT), ("caption", TEXT)],
 command("UI", "window", [("width", INT), ("height", INT)],
         "Open a window of your own. Put items into it, then wait for clicks. "
         "It closes with `close`, or when the handler ends.", result=Ref("Window"))
+command("UI", "layout", [("file", TEXT), ("number", INT), ("flat", BOOL)],
+        "Open a window that a mod has laid out in a table: the name of the file and the number of the window in it. "
+        "Its items answer to their numbers in the file, see `window:part`. A flat one casts no shadow. Refused if the "
+        "file is not installed.", result=Ref("Window"))
 
 # A window is laid out in pixels from its upper left corner. The player sees
 # it from the first `wait`, and every change of an item with the next one.
@@ -1121,6 +1132,11 @@ get("Window", "doubled", BOOL, "The click that ended the last `wait` came right 
 command("Window", "wait", [],
         "Show the window until the player clicks a button, a row of a list or another item with `clickable`. "
         "Nothing after Escape in a window without a Cancel button.", result=Ref("Item"))
+get("Window", "right", BOOL, "The item that `wait` gave was clicked with the right button.")
+query("Window", "part", [("number", INT)], Ref("Item"),
+      "The item of a layout with this number, nothing if there is none or its picture is missing.")
+command("Window", "peek", [],
+        "Show the window beside the mouse for as long as the right button is down, in place of `wait`.")
 command("Window", "close", [], "Take the window away.")
 
 entity("Button", "ScreenButton", "A button that a rule adds to a screen while it opens.")
@@ -1137,12 +1153,15 @@ var("Item", "frame", INT, "The frame of a .def file.")
 var("Item", "picture", TEXT, "The file of a picture. A new one has to be of the same type and keeps the size.")
 var("Item", "x", INT, "Left edge in the window.")
 var("Item", "y", INT, "Upper edge in the window.")
+get("Item", "width", INT, "Its width.")
+var("Item", "height", INT, "Its height. A list keeps the one it has.")
 var("Item", "centered", BOOL, "Whether a text stands in the middle of its rectangle, as at first, or at the left.")
 var("Item", "color", INT, "The color of a text: 1 white, 2 yellow, or another of the game's text colors.")
 var("Item", "size", INT, "The size of the letters of a text: 1 small, 2 as at first, 3 large.")
 var("Item", "visible", BOOL, "Drawn and clickable.")
 var("Item", "enabled", BOOL, "A disabled button is gray and dead.")
 var("Item", "clickable", BOOL, "Whether a click ends `wait`. At first true for buttons, labels and lists.")
+var("Item", "inspectable", BOOL, "Whether a right click ends `wait` too, see `window.right`.")
 var("Item", "row", INT, "The marked row of a list from 1, 0 for none.")
 var("Item", "help", TEXT, "What a right click on it explains.")
 var("Item", "pictured", BOOL, "Whether that explanation shows the picture of the item above its text.")

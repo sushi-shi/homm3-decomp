@@ -59,10 +59,8 @@ static void parents(int index, int& a, int& b)
     b = a + 1 + index;
 }
 
-CommanderTexts::CommanderTexts(Source source) : m_shared(source == Trainer)
+CommanderTexts::CommanderTexts() : m_sheet(ResourceManager::ExpansionSheet("znpc00.txt")), m_shared(false)
 {
-    m_sheet = m_shared ? ResourceManager::GetSpreadsheet("znpc00.txt")
-                       : ResourceManager::ExpansionSheet("znpc00.txt");
 }
 
 CommanderTexts::CommanderTexts(bool enhanced) : m_shared(false)
@@ -105,7 +103,7 @@ std::string CommanderTexts::required(int row) const
 
 std::string CommanderTexts::notice(Notice which)
 {
-    return CommanderTexts(Expansion).required(which);
+    return CommanderTexts().required(which);
 }
 
 std::string CommanderTexts::guildRequirement(int level) const

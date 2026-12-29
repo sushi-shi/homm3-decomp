@@ -20,7 +20,6 @@ bool optionBan(int id);
 void restrictSources();
 // The trainer watches every construction. WoG 228 counts purchases only.
 void trainerBuilding(town& city);
-void construction(town& city,int building);
 // Recruits go into the garrison. The seven basic dwellings come first, then
 // the upgraded ones.
 int recruitRoom(town& city,int unit);

@@ -15,7 +15,7 @@
 #include "text.h"
 #include "textresource.h"
 #include "era.h"
-#include "era_buttons.h"
+#include "era_language.h"
 #include "bridge.h"
 #include "era_commanders.h"
 #include "era_wog_text.h"
@@ -63,35 +63,37 @@ static bool writeHint(char* text, const std::string& line)
     return true;
 }
 
-// SpDescr supplies the selected language. ScreenHint receives the live
-// numbers in full, including a clone's single hit point. A donor names
-// the offering while the health and count describe the recipient.
-static std::string preview(SpellLine row, PreviewLineNames line, int spell, int player,
-                           const army* stack, int first, int last = 0, const char* donor = NULL)
+static std::string amount(int value)
 {
-    ScreenHint hint = {HintSpell};
-    hint.screen = line == PreviewLineBook ? SpellbookScreen : BattleScreen;
-    hint.player = player;
-    if (unsigned(spell) < kNumSpells && akSpellTraits[spell].m_name)
-        strncpy(hint.name, akSpellTraits[spell].m_name, sizeof(hint.name)-1);
-    SpellPreview& p = hint.preview;
-    p.spell = spell;
-    p.line = line;
-    p.low = first;
-    p.high = line == PreviewLineHit ? last : first;
-    if (s_spellLines[row].size() >= sizeof(p.pattern))
-        return std::string();
-    strcpy(p.pattern, s_spellLines[row].c_str());
-    if (stack) {
-        strncpy(p.unit, donor ? donor : stack->GetName(), sizeof(p.unit)-1);
-        p.count = stack->numTroops;
-        p.start = stack->origNumTroops;
-        p.health = stack->sMonInfo.hitPoints;
-        p.total = p.count ? stack->get_total_hit_points(false) : 0;
-        p.wound = p.count ? stack->residualDamage : 0;
-    }
-    return screenHint(hint);
+    return value >= 10000000 ? numberText(value / 1000000) + "M" : value >= 10000 ? numberText(value / 1000) + "k"
+                                                                                  : numberText(value);
 }
+
+static std::string interval(int low, int high)
+{
+    return low == high ? amount(low) : amount(low) + "-" + amount(high);
+}
+
+static int piles(int health, int each) { return (health + each - 1) / each; }
+
+// The live numbers of the stack a spell aims at, in full: a clone has a single
+// hit point.
+struct Aim {
+    std::string unit;
+    int count, lost, each, total, wound;
+
+    explicit Aim(const army& stack)
+        : unit(stack.GetName()), count(stack.numTroops), lost(stack.origNumTroops - stack.numTroops),
+          each(max(1, stack.sMonInfo.hitPoints)), total(count ? stack.get_total_hit_points(false) : 0),
+          wound(count ? stack.residualDamage : 0) {}
+    // How many a hit kills, and how many a revival raises once the wound of
+    // the first creature is healed.
+    int killed(int damage) const { return damage >= total ? count : count - piles(total - damage, each); }
+    int missing() const { return (count + lost) * each - total; }
+    int raised(int health) const { return health >= missing() ? lost : piles(max(0, health - wound), each); }
+};
+
+static std::string spellName(int spell) { return akSpellTraits[spell].m_name; }
 
 bool sacrificeHint(combatManager& battle, int hex, bool first, char* text)
 {
@@ -101,8 +103,10 @@ bool sacrificeHint(combatManager& battle, int hex, bool first, char* text)
     const ECombatSide side = battle.currControl;
     if (first) {
         const army* target = battle.find_spell_target(eSpellSacrifice, side, hex, true, combatManager::eCasterHero);
-        return target && writeHint(text, preview(LossLine, PreviewLineLoss, eSpellSacrifice,
-                                                 battle.iPlayer[side], target, 0));
+        if (!target)
+            return false;
+        const Aim aim(*target);
+        return writeHint(text, fillText(s_spellLines[LossLine], aim.unit, amount(aim.missing()), amount(aim.lost)));
     }
 
     const combatManager::SacrificeTargets targets = battle.sacrifice_targets(
@@ -112,8 +116,9 @@ bool sacrificeHint(combatManager& battle, int hex, bool first, char* text)
     const TSkillMastery mastery = battle.Heroes[side]->get_spell_level(eSpellSacrifice, battle.m_magicTerrain);
     // A festival prank rolls at execution only. Show the ordinary gift.
     const int gift = battle.sacrifice_amount(*targets.donor, battle.iSideSpellPower[side], mastery);
-    return writeHint(text, preview(SacrificeLine, PreviewLineSacrifice, eSpellSacrifice,
-                                   battle.iPlayer[side], targets.recipient, gift, 0, targets.donor->GetName()));
+    const Aim aim(*targets.recipient);
+    return writeHint(text, fillText(s_spellLines[SacrificeLine], targets.donor->GetName(), amount(gift),
+                                    amount(aim.missing()), amount(aim.raised(gift)), amount(aim.lost)));
 }
 
 // The aiming line must not roll combat chances or apply on-hit effects.
@@ -163,15 +168,18 @@ static bool estimate(const combatManager& battle, int spell, const army* target,
         strength.minimum = strength.maximum = caster ? battle.iSideSpellPower[side] : 1;
         strength.mastery = caster ? caster->get_spell_level(SpellID(spell),battle.m_magicTerrain) : eMasteryNone;
     }
-    const int amount = previewAmount(battle, spell, target, actor, strength.minimum, strength.mastery);
+    const int health = previewAmount(battle, spell, target, actor, strength.minimum, strength.mastery);
+    const Aim aim(*target);
     if (kind == AimCure)
-        return writeHint(text, preview(HealLine, PreviewLineHeal, spell, battle.iPlayer[side], target, amount));
+        return writeHint(text, fillText(s_spellLines[HealLine], aim.unit, amount(min(health, aim.wound))));
     if (kind == AimDamage) {
-        const int upper = strength.minimum == strength.maximum ? amount :
+        const int upper = strength.minimum == strength.maximum ? health :
             previewAmount(battle, spell, target, actor, strength.maximum, strength.mastery);
-        return writeHint(text, preview(HitLine, PreviewLineHit, spell, battle.iPlayer[side], target, amount, upper));
+        return writeHint(text, fillText(s_spellLines[HitLine], spellName(spell), aim.unit, interval(health, upper),
+                                        interval(aim.killed(health), aim.killed(upper)), ""));
     }
-    return writeHint(text, preview(RiseLine, PreviewLineRise, spell, battle.iPlayer[side], target, amount));
+    return writeHint(text, fillText(s_spellLines[RiseLine], spellName(spell), aim.unit, amount(health),
+                                    amount(aim.raised(health)), ""));
 }
 
 bool creatureSpellHint(const combatManager& battle, const army& target, char* text)
@@ -193,8 +201,8 @@ bool revivalHint(const army& actor, int hex, char* text)
         : gpCombatManager->find_demonic_resurrection_target(side,hex);
     if (!target)
         return false;
-    return writeHint(text, preview(angel ? AngelsLine : DemonsLine, PreviewLineRaise, -1,
-                                   gpCombatManager->iPlayer[side], target, actor.get_resurrection_size(target)));
+    return writeHint(text, fillText(s_spellLines[angel ? AngelsLine : DemonsLine],
+                                    amount(actor.get_resurrection_size(target)), target->GetName()));
 }
 
 // 0x100015C0 takes the place of the whole function 0x5A89A0.
@@ -245,24 +253,21 @@ bool bookNote(const hero& who, int spell, int mastery, std::string& text)
         NoLine, NoLine, DamageInBook, HealInBook, HypnotizeInBook, MineInBook,
         RiseInBook, ChainInBook, SummonInBook
     };
-    int amount;
+    int points;
     if (note == BookLineSummon) {
         if (spell < eSpellSummonFireElemental || spell > eSpellSummonAirElemental)
             return false;
         int creature = get_elemental_type(SpellID(spell));
-        amount = elemental(&who, spell, who.GetPrimarySkill(ePriSkillPower), mastery, creature);
+        points = elemental(&who, spell, who.GetPrimarySkill(ePriSkillPower), mastery, creature);
     } else {
         const TSpellTraits& traits = akSpellTraits[spell];
-        amount = traits.m_power_factor*who.GetPrimarySkill(ePriSkillPower) + traits.m_mastery_bonus[mastery];
+        points = traits.m_power_factor*who.GetPrimarySkill(ePriSkillPower) + traits.m_mastery_bonus[mastery];
         if (traits.m_flags & SPELL_FLAG_DAMAGE)
-            amount = who.modify_spell_damage(SpellID(spell),amount,NULL);
+            points = who.modify_spell_damage(SpellID(spell),points,NULL);
         else
-            amount += who.GetHeroSpellBonus(SpellID(spell),0,amount);
+            points += who.GetHeroSpellBonus(SpellID(spell),0,points);
     }
-    const std::string line = preview(lines[note], PreviewLineBook, spell, who.playerOwner, NULL, amount);
-    if (line.empty())
-        return false;
-    text += line;
+    text += fillText(s_spellLines[lines[note]], numberText(points));
     return true;
 }
 

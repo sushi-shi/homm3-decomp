@@ -140,21 +140,20 @@ strikeChange = record("StrikeChange", endTurn=bool, clearAnswers=bool, attack=in
 strikeArea = record("StrikeArea", spell=Range(0,69), quantity=stock, rank=mastery, hostile=bool)
 
 color = Choice("red blue tan green orange purple teal pink")
-seat = record("Seat", occupied=bool, human=bool, color=color)
 # A window ERM opens with IF, drawn by src/Game/era_window.cpp. "pictures" are
 # the pictures of IF:N by their numbers there, none is -1. "start" is the row
 # or picture that is marked at first, "images" are .pcx, .jpg or .bmp files with
 # "hints" for the line below. A line of text has "title" above it, and buttons of
 # its window have "caption". "wide" marks
 # a message, question or popup of IF:N; without it they are those of IF:M and IF:Q.
-# A "pinned" one has its middle at the mouse. One with "zeros" writes "0" before the
+# One with "zeros" writes "0" before the
 # name of a creature without a number.
 boxKind = Choice("none message question popup choose chooseOrCancel radio check line image creature window")
 boxItem = record("BoxItem", kind=Range(-1, 64), number=integer)
 box = record("Box", kind=boxKind, text=Text(1600), pictures=Array(boxItem, 8), start=Range(-1, 11),
              title=Text(128), caption=Text(128), line=Text(64), images=Array(Text(16), 4),
              hints=Array(Text(80), 4),
-             rows=Array(Text(128), 12), marks=Array(bool, 12), count=Range(0, 12), cancel=bool, wide=bool, pinned=bool, zeros=bool)
+             rows=Array(Text(128), 12), marks=Array(bool, 12), count=Range(0, 12), cancel=bool, wide=bool, zeros=bool)
 # A prompt owns exactly count pictures, starting at index zero. Amounts
 # use an inclusive range, an optional title and no pictures.
 promptKind = Choice("none notice question amount")
@@ -172,7 +171,7 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # mouse in a window that follows it, "outside" a click beside the window, "shown"
 # comes once after the window is drawn, if it asks for it, and "x" and "y" are
 # the mouse inside the window.
-windowKind = Choice("difficulty guards computer mixed henchmen mixture town guild research choice spells market trainer commander battlefield "
+windowKind = Choice("town guild research choice spells battlefield "
                     "merits award promotion heroClass heroClassTen classTable level nightTwo nightThree "
                     "bonusTable commanderClass commanderAbility bonusPage commanderChoice commanderPromotion commanderSpells workshop goblinFind spellTraining timeMarket artifactSets classOptions")
 windowAction = Choice("open press release right wheel key answer move outside shown")
@@ -742,6 +741,9 @@ event("LevelGained", dict(hero=Ref("Hero"), level=integer, setup=bool), dict(not
 # map replaces what the hero had. "setup" is before the first day.
 # "LevelGained" follows for each new level.
 event("Learned", dict(hero=Ref("Hero", always=True), gained=integer, setup=bool), dict())
+# A town has paid for a building, which stands now. Neither a boat nor what
+# the map or a rule gives a town counts.
+event("Constructed", dict(town=Ref("Town", always=True), building=integer), dict())
 # The person at this computer clicks a building of a town that stands. "hero"
 # is the one at the gate. "handled" takes the place of what the game does.
 event("BuildingUsed", dict(town=Ref("Town", always=True), hero=Ref("Hero"), building=integer), dict(handled=bool))
@@ -1140,7 +1142,7 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild guildSpell enemyHero "
                     "movementBar manaBar building date guilds training hall fort income growth scenery crest")
 screenPanel = Choice("none achievements")
-screenAction = Choice("none consume notice edit trainer career panel "
+screenAction = Choice("none consume notice career panel "
                       "inspect research prompt preference study")
 inspection = record("Inspection", rank=mastery, guild=integer, town=integer, mana=integer,
                     hero=Text(80), female=bool, subject=Text(140), subjectFemale=bool, dist2=integer, radius=integer)
@@ -1151,12 +1153,12 @@ event("ScreenCommand", dict(screen=screen, device=screenDevice, down=bool, key=s
       step=Range(0,8), reply=integer,
       townShortcut=bool, shift=bool, ctrl=bool, alt=bool,
       role=screenRole, slot=Range(-1,29), skillsArea=bool, covered=bool, button=Text(24), hero=integer, player=integer,
-      network=bool, scanner=bool, tool=Range(0,9),
+      network=bool,
       localSide=bool, people=bool, actor=creatureId, magicWeek=Range(0,46),
       stockChanges=Array(wrapping,7), friendly=bool, sight=inspection,
       followers=followers, spell=Range(-1,69), tactics=bool, cast=bool, unlimited=bool),
       dict(action=screenAction, panel=screenPanel,
-           entry=editCommand, selection=Range(-1,9), prompt=prompt,
+           selection=Range(-1,9), prompt=prompt,
            notice=Text(768), popup=bool, allowNative=bool, picture=Range(-1,40), item=integer,
            inspect=inspectionCost, pause=bool), actions=True)
 # Game Enhancement Mod. A negative flag value defers to the launcher's profile.
@@ -1250,20 +1252,6 @@ event("ScreenControls", dict(screen=screen, player=integer,
                              width=Range(0,4096), height=Range(0,4096), room=Range(0,16), city=townContext,
                              sprite=Text(64)),
       dict(count=Range(0, 16), items=Array(screenControl, 16), backpackArrows=bool), query=True, preview=True)
-# The first message replaces the base text. Suffixes follow in listener order.
-hintKind = Choice("status help guild spell")
-previewLine = Choice("none book hit rise heal loss sacrifice raise")
-spellPreview = record("SpellPreview", line=previewLine, pattern=Text(320), spell=Range(-1,80), unit=Text(96),
-                      low=integer, high=integer, count=integer, start=integer, health=integer, total=integer, wound=integer)
-event("ScreenHint",dict(kind=hintKind, screen=screen, player=integer, module=Text(65),
-      button=Text(24), original=Text(480), name=Text(48),
-      slot=Range(-1,29),
-      preview=spellPreview),
-      dict(message=Text(480), suffix=Text(128)),query=True, preview=True)
-event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
-                         width=integer, height=integer, levels=Range(1, 2), day=integer,
-                         difficulty=integer, players=Array(seat, 8)),
-      dict(notice=Text(400),trainer=bool,coordinates=bool))
 
 
 # Every stage selects its listeners before taking any random draws.
@@ -1380,7 +1368,7 @@ adventureOption = record("AdventureOption", id=Range(0,255), change=adventureCha
                          proceed=bool, again=bool, after=Text(400), denied=Text(256), receipt=picture)
 adventureMode = Choice("pass normal refuse give confirm choose select cards")
 adventureOutcome = Choice("normal refused cancelled accepted")
-entryTask = Choice("none trail monsters remember deliver")
+entryTask = Choice("none trail monsters deliver")
 event("AdventureEnter", dict(visit=adventure, memory=memoryCells,
                              obelisk=integer, unlock=stock, player=memoryCells,
                              classes=bool, market=bool, cargo=Array(stock,8),
@@ -1407,7 +1395,7 @@ adventureProgress = record("AdventureProgress", previousFlags=wrapping, flags=wr
 # dismissed from a full army. It cannot be inferred from troop counts.
 encounter = record("AdventureEncounter", outcome=Choice("pending defeated recruited fled"),
                    artifact=integer, room=bool, taken=bool)
-visitTask = Choice("none review monsters remember")
+visitTask = Choice("none review monsters")
 event("AdventureEnd", dict(visit=adventure, memory=memoryCells, outcome=adventureOutcome, choice=Range(0,255),
                            arrived=bool, sameObject=bool, currentPlayer=bool, remaining=integer,
                            collected=bool, amount=stock, encounter=encounter,
@@ -1533,11 +1521,6 @@ event("SiteStart", dict(site=Range(0,99), level=Array(Range(0,5),70), prices=Arr
       dict(state=Array(integer,8), guard=siteGuard))
 
 
-# Defense and any secondary target apply to the current shot only.
-event("Piercing", dict(hits=bool, attack=integer, defense=integer, count=stock, hero=bool, archery=mastery,
-                       bow=bool, string=bool, arrows=bool, bless=Range(-1,3),
-                       curse=Range(-1,3), shield=Range(-1,3), frontShield=Range(-1,3)),
-      dict(percent=stat, damage=stock))
 # The map encounter survives a rematch. The rolled seed belongs to this
 # encounter only. The roster and board are read afresh after placement.
 battleEncounter = record("BattleEncounter", unit=creatureId, count=stock, human=bool,
@@ -1815,8 +1798,6 @@ optionFlag = record("OptionFlag", bit=Range(0,1<<29), label=Text(128))
 event("Preferences", dict(original=stock, value=stock, applied=bool),
       dict(title=Text(128), flags=Array(optionFlag,12), describe=Array(bool,171)), actions=True, preview=True)
 
-event("Construction",dict(built=Range(0,2),difficulty=Range(0,4),ai=bool,
-      prices=Array(amount,7)),dict(allowSecond=bool,refund=Array(amount,7)))
 
 
 # Option 231 can turn on stack experience just for this battle. These
@@ -2239,16 +2220,6 @@ event("BattleResult", dict(stage=Choice("experience settle"), options=challenge,
 
 # The first day of a map and each Monday. The new settings go into the save.
 
-# Resource loading starts with the spreadsheet's four weighted encounters.
-# The two formations use combat hexes, one per army slot on each side.
-bankLevel = record("BankLevel", chance=Range(0,100), upgrade=Range(0,100),
-                   guards=Array(gift,7), resources=Array(stock,7), rewardUnit=creatureId,
-                   troops=Range(0,127), artifacts=Array(Range(0,127),4))
-bankHexes = Array(Range(0,186),7)
-event("BankDefinition", dict(kind=Range(0,32767), named=bool),
-      dict(install=bool, name=Text(96), levels=Array(bankLevel,4), surrounded=bool,
-           attackers=bankHexes, defenders=bankHexes), query=True)
-
 # "owned" marks the entries of the list of 30 abilities that the creature has by
 # itself, "room" is the number of free lines. A pick counts from one.
 event("GuardTalent",dict(options=challenge,unit=creatureId,object=integer,subtype=integer,shots=stat,casts=stat,owned=stock,
@@ -2258,30 +2229,17 @@ event("GuardTalent",dict(options=challenge,unit=creatureId,object=integer,subtyp
 
 
 
-stockItem=record("PreviewItem",label=Text(64))
-# How a right click shows the object: the window "market" with "values" of seven
-# artifacts and their costs, the game's window of the university, the guards as
-# pictures, or the quick view of the creatures of a camp.
-previewKind=Choice("text market school guards camp")
-# Inspect a trigger from the adventure map or an AI destination. Hover and
-# popup supply known stock only. Prefix and suffix compose the visible hint.
-# A remote visit needs the same live target again after any confirmation.
-lookPhase=Choice("inspect hover popup prefix suffix routes")
-routePoint=record("RoutePoint",x=Range(0,255),y=Range(0,255),z=Range(0,1))
-routePage=record("RoutePage",incoming=bool,first=stock,count=Range(0,10),total=stock,
-                 places=Array(routePoint,10))
+# A person right-clicks a map object, or a computer's hero considers it. A
+# remote visit needs the same target again after the question.
 siteDefender=record("SiteDefender",unit=creatureId,count=stock,name=Text(41))
-event("AdventureLook",dict(phase=lookPhase,object=integer,subtype=integer,x=integer,y=integer,z=integer,
-      player=integer,hero=integer,city=integer,active=Range(-1,1),locked=bool,improved=bool,popup=bool,
-      seen=bool,map=bool,available=bool,quantity=integer,title=Text(96),items=Array(stockItem,7),
+event("AdventureLook",dict(object=integer,subtype=integer,x=integer,y=integer,z=integer,
+      player=integer,hero=integer,available=bool,
       level=integer,skills=Array(mastery,28),sameLevel=bool,distanceSquared=integer,visible=bool,human=bool,
       canReveal=bool,canVisit=bool,flagged=bool,owner=integer,award=Choice("none primary skill spell resource artifact"),
       item=integer,amount=integer,rarity=integer,rank=integer,known=bool,
-      name=Text(80),label=Text(120),text=Text(900),guarded=Text(60),guards=Array(siteDefender,7),routes=routePage),
-      dict(prefix=Text(20),suffix=Text(112),text=Text(612),show=previewKind,
-           action=Choice("none inspect reveal visit"),seen=bool,prompt=Text(1600),pictures=Array(picture,2),
-           movement=Range(0,1),radius=Range(0,3),caption=Text(168),destinations=Array(Text(96),10),
-           previous=Text(64),next=Text(64)),query=True)
+      name=Text(80),label=Text(120),text=Text(900),guarded=Text(60),guards=Array(siteDefender,7)),
+      dict(action=Choice("none inspect reveal visit"),seen=bool,prompt=Text(1600),pictures=Array(picture,2),
+           movement=Range(0,1),radius=Range(0,3)),query=True)
 
 
 guildSpell=Range(-1,69)
@@ -2360,18 +2318,19 @@ def generate():
               "#ifndef ERA_EVENTS_H", "#define ERA_EVENTS_H", "#pragma pack(push, 4)",
               "namespace Era {"]
     # The editor's command list is shared with the host's dispatch switch.
-    for prefix, choice in (("Shortcut", controlKey), ("SpellNumber", spellNumber), ("Replace", replacement), ("Hint", hintKind),
+    for prefix, choice in (("Shortcut", controlKey), ("SpellNumber", spellNumber), ("Replace", replacement), 
                            ("Input", screenDevice), ("Press", screenKey), ("HeroNumber", heroNumber), ("Target", screenRole),
                            ("Request", screenAction), ("Open", screenPanel),
+                           ("HeroAction", records["HeroCommandResult"]["action"]),
                            ("Box", boxKind), ("Prompt", promptKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
-                           ("WindowChange", windowOp), ("WindowClose", windowClose), ("Preview", previewKind), ("Visit", visitAction),
+                           ("WindowChange", windowOp), ("WindowClose", windowClose), ("Visit", visitAction),
                            ("VisitReply", visitReply), ("VisitUnit", visitOperation), ("VisitJob", visitJob),
                            ("SiteGuard", siteGuard), ("SiteAttach", siteAttach), ("ContractSubject", contractSubject),
                            ("VisitRefresh", visitRefresh), ("VisitSettlement", visitSettlement),
                            ("VisitOrigin", visitOrigin), ("Adventure", adventureMode), ("Outcome", adventureOutcome), ("Cache", cachePrize),
                            ("VisitMark", adventureMark), ("Goods", goodsKind),
                            ("VisitTask", visitTask), ("EntryTask", entryTask),
-                           ("QueryPurpose", queryPurpose), ("Look", lookPhase),
+                           ("QueryPurpose", queryPurpose),
                            ("BowStage", bowStage), ("CommanderSheet", commanderSheet),
                            ("TownSource", townSource), ("TownStep", townStep),
                            ("TownResponse", townResponse), ("TownPayer", townPayer),
@@ -2387,7 +2346,7 @@ def generate():
                            ("TurnScope", turnScope),
                            ("ActorSubject", actorSubject), ("ActorAction", actorAction),
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
-                           ("Aim", spellAim), ("BookLine", bookLine), ("PreviewLine", previewLine), ("GuildView", guildView),
+                           ("Aim", spellAim), ("BookLine", bookLine), ("GuildView", guildView),
                            ("ArmyRole", armyRole), ("Train", trainingMode),
                            ("BattleCredit", battleCredit),
                            ("TalentTest", talentTest), ("TalentStep", talentStep),

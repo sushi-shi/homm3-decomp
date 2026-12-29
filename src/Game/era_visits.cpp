@@ -664,7 +664,6 @@ bool AdventureVisit::enter()
             m_unit = cell->objectIndex;
             m_count = cell->monster_info.qty;
             break;
-        case EntryTaskRemember: rememberSite(*h,cell,p); break;
         case EntryTaskDeliver: {
             // Only the host can take a real item from the player's reserve.
             // One visit can deliver at most one, even across listeners.
@@ -1179,9 +1178,6 @@ void AdventureVisit::complete(const AdventureEndResult& r)
     case VisitTaskMonsters:
         if (r.forget && refresh(h,cell,false) && cell->type != MONSTER)
             forgetTroops(p);
-        break;
-    case VisitTaskRemember:
-        rememberSite(*h,cell,p);
         break;
     }
 }

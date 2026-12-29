@@ -103,6 +103,14 @@ int townRecruit(town& self, Call& c)
     return hireHero(self, *who, c.args[1]) ? Done : refuse(c, "the hero cannot come here");
 }
 
+int townBusy(town& self, Call& c) { return number(c, self.builtThisTurn != 0); }
+
+int townBusySet(town& self, Call& c)
+{
+    self.builtThisTurn = c.args[0] != 0;
+    return Done;
+}
+
 int townRoom(town& self, Call& c)
 {
     if (!findCreature(c.args[0]))

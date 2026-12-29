@@ -44,11 +44,78 @@ void spells(Book::Content& to,const Rules::Session& s,const Node& root)
     }
 }
 
-void construction(const Book& b, const Construction& e, ConstructionResult& r)
+// The banks with guards. The counts, chances and prizes of a bank without
+// `levels` are those of zcrbank.txt.
+//   kind                  its number in the table of the game
+//   name                  the title, unless zcrbank.txt has one
+//   guards                the creatures of the seven places in turn, "none" for nobody
+//   prize                 the creature that joins the winner
+//   open                  the armies start as in the open field
+//   attackers, defenders  seven hexes each for a bank that is not open
+//   levels                four times the chance in percent, that of an upgraded stack, `counts` for the
+//                         places of the guards, `troops` that join, `resources` and `artifacts`
+constexpr const char* artifactClasses[] = {"treasure","minor","major","relic"};
+
+int hexes(Book::Content& to,const Node& row,std::set<int>& taken)
 {
-    // The construction code consumes the first permit and queries the
-    // extra permit. Both human and computer players pay the posted price.
-    r.allowSecond = b.limit("buildings",1)==2 && !e.built;
+    int place=0;
+    for (const Node& hex : row.list(7,7)) {
+        const int at=hex.integer(0,186);
+        require(at%17>=1 && at%17<=15 && taken.insert(at).second,"a hex of a bank is outside the field or taken");
+        to.rows[std::to_string(place++)].text=std::to_string(at);
+    }
+    return place;
+}
+
+void guards(Book::Content& to,const Rules::Session& s,const Node& row)
+{
+    int place=0;
+    for (const Node& name : row.list(7))
+        to.rows[std::to_string(place++)].text=std::to_string(name.string()=="none" ? -1 : s.id("Creature",name.string()));
+}
+
+void banks(Book::Content& to,const Rules::Session& s,const Node& root)
+{
+    for (const auto& [key,row] : root.fields) {
+        row.record({"kind","name","guards","prize","open","attackers","defenders","levels"});
+        const std::string kind=std::to_string(row.at("kind").integer(11,31));
+        Book::Content& bank=to.rows["banks"].rows[kind];
+        require(bank.rows.empty(),"another bank has the number of "+key);
+        const auto put=[](Book::Content& at,const char* cell,int number) { at.rows[cell].text=std::to_string(number); };
+        guards(bank.rows["guards"],s,row.at("guards"));
+        put(bank,"prize",row.has("prize") ? s.id("Creature",row.at("prize").string()) : -1);
+        if (row.has("name")) bank.rows["name"].text=row.at("name").string();
+        if (row.has("open")) put(bank,"open",row.at("open").flag());
+        std::set<int> taken;
+        for (const char* side : {"attackers","defenders"})
+            if (row.has(side)) hexes(bank.rows[side],row.at(side),taken);
+        if (!row.has("levels")) continue;
+        int number=0, chances=0;
+        for (const Node& level : row.at("levels").list(4,4)) {
+            level.record({"chance","upgrade","guards","counts","troops","resources","artifacts"});
+            Book::Content& at=bank.rows["levels"].rows[std::to_string(number++)];
+            const int chance=level.at("chance").integer(0,100);
+            chances+=chance;
+            put(at,"chance",chance);
+            put(at,"upgrade",level.has("upgrade") ? level.at("upgrade").integer(0,100) : 0);
+            put(at,"troops",level.has("troops") ? level.at("troops").integer(0,127) : 0);
+            guards(at.rows["guards"],s,level.has("guards") ? level.at("guards") : row.at("guards"));
+            int place=0, total=0;
+            for (const Node& count : level.at("counts").list(7)) {
+                total+=count.integer(0,1000000);
+                put(at.rows["counts"],std::to_string(place++).c_str(),count.number);
+            }
+            require(total || !chance,"nobody guards a level of "+key);
+            if (level.has("resources"))
+                for (const auto& [name,amount] : level.at("resources").fields)
+                    put(at.rows["resources"],std::to_string(s.id("Resource",name)).c_str(),amount.integer(1,1000000));
+            if (level.has("artifacts"))
+                for (const auto& [name,amount] : level.at("artifacts").fields)
+                    put(at.rows["artifacts"],std::to_string(Rules::lookup(artifactClasses,name,"class of artifacts")).c_str(),
+                        amount.integer(1,127));
+        }
+        require(chances==100,"the chances of "+key+" do not add up to 100");
+    }
 }
 
 void rates(const Book& b, const SkillRules& e, SkillRulesResult& r)
@@ -137,12 +204,6 @@ const Book::Content* Book::content(std::string_view path) const
     return at;
 }
 
-int Book::limit(const char* field,int fallback) const
-{
-    const auto it=data.limits.find(field);
-    return it==data.limits.end() ? fallback : it->second;
-}
-
 int Book::trait(int unit,const char* field,int fallback) const
 {
     const auto it=data.traits.find(unit);
@@ -166,7 +227,7 @@ void Book::settings(int* values) const
 // number, a switch belongs to the first that moves it, and grants add up.
 void Book::read(const Rules::Session& s,const Node& root,bool enabled)
 {
-    root.record({"content","artifacts","spells","limits","rules","skillRates","upgrades","fort","creatures"});
+    root.record({"content","artifacts","spells","banks","rules","skillRates","upgrades","fort","creatures"});
     Data isolated;
     Data& d=enabled ? data : isolated;
     for (const auto& [group,map] : fields(root)) {
@@ -191,11 +252,12 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
             spells(d.content,s,map);
             continue;
         }
+        if (group=="banks") {
+            banks(d.content,s,map);
+            continue;
+        }
         for (const auto& [key,value] : fields(map)) {
-            if (group=="limits") {
-                require(key=="buildings","unknown limit "+key);
-                assign(d.limits,key,value.integer(1,2),key);
-            } else if (group=="rules") {
+            if (group=="rules") {
                 const auto row=std::find_if(std::begin(settingRows),std::end(settingRows),
                                             [&](const auto& r) { return key==r.name; });
                 require(row!=std::end(settingRows),"unknown setting "+key);
@@ -267,7 +329,6 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
 void definitions(Book& b)
 {
     const auto& d=b.data;
-    if (b.limit("buildings")) b.add("construction",construction);
     if (!d.skillRates.empty()) b.add("skill_rates",rates);
     if (!d.traits.empty()) b.add("traits",creatureTraits);
 }

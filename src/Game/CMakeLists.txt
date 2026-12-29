@@ -89,7 +89,6 @@ set(era_sources
   era_human_ai.cpp
   era_mixed.cpp
   era_trainer.cpp
-  era_trainer_window.cpp
   era_editor.cpp
   era_conversion.cpp
   era_neutral.cpp

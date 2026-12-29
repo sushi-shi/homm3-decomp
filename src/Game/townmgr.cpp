@@ -5430,7 +5430,7 @@ void townManager::BuildObj(i32 buildingId)
     // Only the confirmed Hall order has charged the player. A boat,
     // a Grail or an artifact can use this same panorama animation.
     if (objToBuild == buildingId)
-        Era::construction(*currTown,buildingId);
+        Era::constructed(*currTown, buildingId);
 
     i32 i;
     for (i = 0; i < numObjects; i++) {

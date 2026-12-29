@@ -219,7 +219,7 @@
   },
   "construction": {
     "description": "Construct up to two buildings in a town per day. Each player pays the posted cost for both.",
-    "definitions": {"limits": {"buildings": 2}}
+    "events": {"Constructed": "scenario_basics.construct"}
   },
   "armorer": {
     "description": "Armorer prevents 10%, 15% or 20% of physical damage.",

@@ -99,7 +99,7 @@ local function prize(e: E.AdventureLook, r: E.AdventureLookResult, message: stri
 end
 
 local function inspect(e: E.AdventureLook, r: E.AdventureLookResult)
-    if e.phase ~= "inspect" or not e.visible or not e.sameLevel then return end
+    if not e.visible or not e.sameLevel then return end
     local rank = e.skills[C.skill.sorcery]
     if rank <= 0 then return end
     local reach = G.measure("limit", 0, {rank = rank, level = e.level, high = 1000})

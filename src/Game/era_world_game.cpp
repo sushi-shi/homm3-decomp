@@ -451,6 +451,11 @@ int gameWording(Call& c)
     return hasModText(c.text) ? words(c, modText(c.text)) : refuse(c, "no file has this text");
 }
 
+int gameCrowd(Call& c)
+{
+    return c.args[0] > 0 ? words(c, armyGroup::GetArmySizeName(c.args[0], ARMY_SIZE_MONSTER)) : fault(c, "nobody is there");
+}
+
 int gameNote(Call& c)
 {
     char line[1024];

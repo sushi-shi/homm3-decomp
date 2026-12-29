@@ -12,11 +12,13 @@ void describeEditor(EditDialog& e,hero* who,town* city,const type_point* pointer
 bool canEditTile(const type_point& point,const EditDialogResult& change);
 struct Henchman;
 enum TrainerOption { Coordinates, ShowEvents, Passability, Builder, Scanner, Multicast };
-void startTrainer(bool active,bool hints);
-bool trainerShortcut(unsigned key);
+// The tools belong to a local game of one person, see era/README.md.
+void startTrainer(bool active);
+// F2, F3 and F6, and a click with Alt held, on the adventure map or in a battle. True if a tool took it.
+bool developerKey(int screen,int key,int modifiers,const type_point* pointer);
+bool developerClick(int item,int slot,const type_point* pointer);
 bool trainingOption(TrainerOption option);
 void trainerAfterCast(combatManager& battle);
-int currentTool();
 void tileHint(int x,int y,int z);
 class TrainerOverlay {
     int m_level, m_playerBit;
@@ -26,7 +28,6 @@ public:
     void showMapFlags(int x,int y,int left,int top) const;
 };
 void saveHenchman(int id,const Henchman& teammate);
-bool train(const type_point* pointer,int entry,int selection);
 bool trainerAction(hero* who,town* city,const type_point* point,const EditDialogResult& change,bool ask,int owner=-1);
 }
 

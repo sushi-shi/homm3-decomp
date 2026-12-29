@@ -1,3 +1,4 @@
+#include "era_hooks.h"
 #include "era_sorcery.h"
 #include "era_options.h"
 #include "era.h"
@@ -1510,7 +1511,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
         current_town->BuildBuilding(best_building, true, true);
         for (resource = 0; resource < NUM_RESOURCES; ++resource)
             player->resources[resource] -= cost[resource];
-        Era::construction(*current_town,best_building);
+        Era::constructed(*current_town, best_building);
         purchaser.set(current_town);
         purchaser.do_purchase(&current_hero->heroArmy, morale,
                               &current_town->get_army(), player->resources,

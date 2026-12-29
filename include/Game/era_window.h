@@ -104,8 +104,8 @@ widget* newPicture(int x, int y, int w, int h, int id, const char* name);
 
 // The University and Mixed Neutrals use the current mouse position.
 void placeAtMouse(int width, int height, int& x, int& y);
-// GEM pins camp, guard and market windows to the original right click.
-void placeObjectPreview(int kind, int width, int height, int& x, int& y);
+// The same around the last click, which a popup of a map object belongs to.
+void placeAtClick(int width, int height, int& x, int& y);
 
 // Other names below the creatures, artifacts and flags of the next box, and other texts
 // for a right click on them, unless they are empty. The original writes them

@@ -1,4 +1,5 @@
 #include "era_battle_hooks.h"
+#include "recruit.h"
 #include "era_world_impl.h"
 #include "townmgr.h"
 #include "advmgr.h"
@@ -23,6 +24,7 @@
 #include "era_window.h"
 #include "era_draft.h"
 #include "era_frame.h"
+#include "era_layout.h"
 #include "era_rule_orders.h"
 #include "era_strikes.h"
 #include "era_town_menu.h"
@@ -277,6 +279,19 @@ int uiPopup(Call& c)
     return Done;
 }
 
+int uiCreature(Call& c)
+{
+    if (!findCreature(c.args[0]) || c.args[1] < 0 || c.args[1] > SHRT_MAX)
+        return fault(c, "expected a creature of this game and a count up to 32767");
+    if (!watching())
+        return refuse(c, "nobody is watching");
+    i16 count = short(c.args[1]);
+    int x, y;
+    placeAtClick(RECRUIT_QUICK_WIDTH, RECRUIT_QUICK_HEIGHT, x, y);
+    QuickViewRecruit(TCreatureType(c.args[0]), &count, x, y);
+    return Done;
+}
+
 int uiShop(Call& c)
 {
     hero* buyer = findHero(c.args[0]);
@@ -517,7 +532,7 @@ int buttonBesideSet(ScreenButton& self, Call& c)
 //   |+---------------+|v|
 //   +-----------------+-+
 struct WindowItem {
-    enum Type { Text, Label, Entry, Picture, Icon, Button, List, Outline, Figure, HintLine };
+    enum Type { Text, Label, Entry, Picture, Icon, Button, List, Outline, Figure, HintLine, Scroller };
     enum { First = 1000, Parts = 40, Main = 0, Edge = 1, Mark = 2, Slider = 3, Row = 4, MostRows = Parts - Row,
            RowPixels = 20, SliderPixels = 16 };
     ScriptWindow* window;
@@ -525,7 +540,8 @@ struct WindowItem {
     Type type;
     std::string help, hint, picture;
     int x, y, width, height, color, letters, flag;
-    bool clickable, visible, enabled, pictured;
+    int layout;      // its number in a layout, -1 for an item of the rule
+    bool clickable, inspectable, visible, enabled, pictured;
     std::vector<int> keys;
     // Of a list. `marked` counts from 1, `top` is the first row in sight.
     std::vector<std::string> rows;
@@ -550,7 +566,7 @@ class ScriptWindow : public FrameWindow {
     // The item of the last click and when it came.
     WindowItem* m_recent;
     u32 m_recently;
-    bool m_changed, m_asleep, m_cancel, m_doubled;
+    bool m_changed, m_asleep, m_cancel, m_doubled, m_right;
     static ScriptWindow* s_waiting;
 
     static int relay(message& msg)
@@ -606,7 +622,19 @@ class ScriptWindow : public FrameWindow {
         m_changed = true;
     }
 
-    int finishWait(message& msg, WindowItem* item, bool mouse = true)
+    static WindowItem::Type typeOf(char kind)
+    {
+        switch (kind) {
+        case 'P': return WindowItem::Picture;
+        case 'D': return WindowItem::Icon;
+        case 'B': return WindowItem::Button;
+        case 'E': return WindowItem::Entry;
+        case 'S': return WindowItem::Scroller;
+        default: return WindowItem::Text;
+        }
+    }
+
+    int finishWait(message& msg, WindowItem* item, bool mouse = true, bool right = false)
     {
         enum { DoubleClick = 300 };
         const u32 now = GameTime::Get();
@@ -614,6 +642,7 @@ class ScriptWindow : public FrameWindow {
         m_recent = mouse ? item : NULL;
         m_recently = now;
         m_clicked = item;
+        m_right = right;
         return finish(msg, DIALOG_RETURN_OK);
     }
 
@@ -658,10 +687,43 @@ public:
 
     ScriptWindow(int w, int h, int number, const playerData* whose)
         : FrameWindow(-1, -1, w, h), m_clicked(NULL), m_hovered(NULL), m_line(NULL), m_recent(NULL), m_recently(0),
-          m_changed(false), m_asleep(true), m_cancel(false), m_doubled(false), serial(number),
+          m_changed(false), m_asleep(true), m_cancel(false), m_doubled(false), m_right(false), serial(number),
           player(whose)
     {
         frame(gpGame->GetLocalPlayerGamePos(), false);
+    }
+
+    // No window is higher than the screen. What lies below its end is hidden.
+    ScriptWindow(const char* file, const TSpreadsheetResource* sheet, int at, bool shadow, int number)
+        : FrameWindow(SheetRow(sheet, at).number(3), SheetRow(sheet, at).number(4), SheetRow(sheet, at).number(5),
+                      min(SheetRow(sheet, at).number(6), int(SCREEN_HEIGHT)), shadow),
+          m_clicked(NULL), m_hovered(NULL), m_line(NULL), m_recent(NULL), m_recently(0),
+          m_changed(false), m_asleep(true), m_cancel(false), m_doubled(false), m_right(false), serial(number),
+          player(NULL)
+    {
+        const SheetRow head(sheet, at);
+        background(file, head.text(9), head.number(8));
+        for (int i = at + 1; i < sheet->GetNumberOfRows() && m_items.size() < MostLaidOut; ++i) {
+            const SheetRow row(sheet, i);
+            if (row.kind() == '#')
+                break;
+            widget* one = layoutWidget(file, row, WindowItem::First + m_items.size() * WindowItem::Parts);
+            if (!one)
+                continue;
+            WindowItem* item = add(typeOf(row.kind()), row.number(3), row.number(4), row.number(5), row.number(6));
+            item->layout = row.number(2);
+            item->hint = layoutHint(row);
+            if (item->type == WindowItem::Text)
+                item->color = row.number(9);
+            else
+                item->picture = row.text(7);
+            append(one);
+            if (item->y + item->height > height && height == SCREEN_HEIGHT)
+                reveal(*item, false);
+        }
+        m_line = head.number(10) > 0 ? laidOut(head.number(10)) : NULL;
+        if (m_line && m_line->type != WindowItem::Text)
+            m_line = NULL;
     }
 
     virtual ~ScriptWindow()
@@ -673,6 +735,14 @@ public:
     }
 
     WindowItem* item(unsigned number) { return number < m_items.size() ? m_items[number] : NULL; }
+    WindowItem* laidOut(int number)
+    {
+        for (unsigned i = 0; i < m_items.size(); ++i)
+            if (m_items[i]->layout == number)
+                return m_items[i];
+        return NULL;
+    }
+    bool rightClicked() const { return m_right; }
     void changed() { m_changed = true; }
     bool doubled() const { return m_doubled; }
     void figure(WindowItem* item) { m_figures.push_back(item); }
@@ -683,10 +753,11 @@ public:
             tellHint();
         m_changed = true;
     }
+    bool shown() const { return status == VISIBLE; }
 
     WindowItem* add(WindowItem::Type type, int x, int y, int w, int h)
     {
-        if (m_items.size() >= MostItems)
+        if (m_items.size() >= MostLaidOut)
             return NULL;
         WindowItem* item = new WindowItem;
         item->window = this;
@@ -700,6 +771,8 @@ public:
         item->letters = 2;
         item->clickable = type == WindowItem::Label || type == WindowItem::Button || type == WindowItem::List;
         item->visible = item->enabled = true;
+        item->inspectable = false;
+        item->layout = -1;
         item->marked = item->top = 0;
         item->flag = -1;
         item->pictured = false;
@@ -821,6 +894,8 @@ public:
         WindowItem* item = msg.id == MESSAGE_WIDGET ? itemOf(msg.codeY) : NULL;
         if (!item)
             return MESSAGE_DISPATCH_CONSUME;
+        if (msg.codeX == widget::WIDGET_RIGHT_SELECT && item->inspectable)
+            return finishWait(msg, item, true, true);
         if (msg.codeX == widget::WIDGET_RIGHT_SELECT && !item->help.empty()) {
             explain(*item);
             return MESSAGE_DISPATCH_CONSUME;
@@ -859,19 +934,28 @@ public:
         return m_clicked;
     }
 
-    enum { MostItems = 200 };
+    // Beside the mouse, for as long as the right button is down.
+    void peek()
+    {
+        placeAtClick(width, height, x, y);
+        gpWindowManager->DoQuickView(this);
+        m_changed = false;
+    }
+
+    // The numbers of widgets end below those of the frame, see WindowItem::id.
+    enum { MostLaidOut = 700 };
 };
 
 ScriptWindow* ScriptWindow::s_waiting;
 
 namespace {
-enum { MostWindows = 8, ItemBase = 256 };
+enum { MostWindows = 8, ItemBase = 1024 };
 std::vector<ScriptWindow*> s_windows;
 int s_serial;
 
 int given(Call& c, const WindowItem* item)
 {
-    return item ? number(c, item->window->serial * ItemBase + item->number) : fault(c, "a window holds at most 200 items");
+    return item ? number(c, item->window->serial * ItemBase + item->number) : fault(c, "a window holds at most 700 items");
 }
 
 bool inside(const ScriptWindow& self, int x, int y, int w, int h)
@@ -956,6 +1040,44 @@ static int openWindow(Call& c, const playerData* player)
 
 int uiWindow(Call& c) { return openWindow(c, NULL); }
 int playerWindow(playerData& self, Call& c) { return openWindow(c, &self); }
+
+int uiLayout(Call& c)
+{
+    if (!plainName(c.text))
+        return fault(c, "a layout is the name of a file without a folder");
+    if (!watching())
+        return refuse(c, "nobody is watching");
+    if (s_windows.size() >= MostWindows)
+        return refuse(c, "too many windows are open");
+    if (!ResourceManager::PointToBitmapResource(c.text))
+        return refuse(c, "the file is not installed");
+    TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(c.text);
+    const int at = layoutRow(sheet, c.args[1]);
+    ScriptWindow* window = at < 0 ? NULL : new ScriptWindow(c.text, sheet, at, c.args[2] == 0, ++s_serial);
+    ResourceManager::Dispose(sheet);
+    if (!window)
+        return fault(c, "the file has no window with this number");
+    s_windows.push_back(window);
+    return number(c, window->serial);
+}
+
+int windowPart(ScriptWindow& self, Call& c)
+{
+    WindowItem* item = self.laidOut(c.args[0]);
+    return handle(c, item ? self.serial * ItemBase + item->number : -1);
+}
+
+int windowRight(ScriptWindow& self, Call& c) { return number(c, self.rightClicked()); }
+
+int windowPeek(ScriptWindow& self, Call& c)
+{
+    if (!watching())
+        return refuse(c, "nobody is watching");
+    if (s_windows.back() != &self || self.shown())
+        return fault(c, "only a new window can be a popup");
+    self.peek();
+    return Done;
+}
 
 int windowWidth(ScriptWindow& self, Call& c) { return number(c, self.width); }
 int windowHeight(ScriptWindow& self, Call& c) { return number(c, self.height); }
@@ -1349,6 +1471,26 @@ int itemRowSet(WindowItem& self, Call& c)
     if (self.type != WindowItem::List || unsigned(c.args[0]) > self.rows.size())
         return fault(c, "this item has no such row");
     self.window->markRow(self, c.args[0]);
+    return Done;
+}
+
+int itemInspectable(WindowItem& self, Call& c) { return number(c, self.inspectable); }
+int itemInspectableSet(WindowItem& self, Call& c)
+{
+    self.inspectable = c.args[0] != 0;
+    return Done;
+}
+
+int itemWidth(WindowItem& self, Call& c) { return number(c, self.width); }
+int itemHeight(WindowItem& self, Call& c) { return number(c, self.height); }
+
+int itemHeightSet(WindowItem& self, Call& c)
+{
+    if (self.type == WindowItem::List || !inside(*self.window, self.x, self.y, self.width, c.args[0]))
+        return fault(c, outside);
+    self.height = c.args[0];
+    self.window->find(self, WindowItem::Main)->height = short(self.height);
+    self.window->changed();
     return Done;
 }
 

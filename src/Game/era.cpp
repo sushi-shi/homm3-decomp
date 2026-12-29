@@ -620,7 +620,7 @@ void endScenario()
     s_patchSource = SELECTED_PROFILE;
     s_failures.clear();
     s_told = 0;
-    startTrainer(false,false);
+    startTrainer(false);
     clearWeek();
     endSale();
     Rules::resetRosterValues();

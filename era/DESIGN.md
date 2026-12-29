@@ -93,10 +93,9 @@ An event that served several hooks is counted in each.
   data and similar tables are read from the feature definitions.
 - **Engine features, 15 events.** The developer tools, the map
   generator's windows and the interface options stay C++ behind a switch.
-- **Dead, 3 events.** Piercing, Construction and
-  Legion have no caller or no subscriber. Legion is the growth of bands
-  beyond 4,000 that Neutral Growth describes, so it is ported, not
-  dropped.
+- **Dead, 2 events.** Piercing and Legion have no caller or no
+  subscriber. Legion is the growth of bands beyond 4,000 that Neutral
+  Growth describes, so it was ported, not dropped.
 
 ## Order of work
 

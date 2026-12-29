@@ -97,7 +97,6 @@ export type Context = {
     read name: (kind: "unit" | "units" | "artifact" | "spell" | "skill", id: number) -> string,
     read roll: (low: number, high: number) -> number,
     read measure: (stat: Attribute, base: number, facts: Facts?) -> number,
-    read limit: (key: string, fallback: number?) -> number,
     read trait: (unit: number, key: string, fallback: number?) -> number,
     read skillRate: (id: number, rank: number, fallback: number) -> number,
 }

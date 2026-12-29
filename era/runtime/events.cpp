@@ -334,12 +334,6 @@ int roll(lua_State* L)
     return 1;
 }
 
-int limit(lua_State* L)
-{
-    lua_pushinteger(L, current(L).session.game.limit(key(L, 1).c_str(), optional(L, 2)));
-    return 1;
-}
-
 int trait(lua_State* L)
 {
     const auto& b = current(L).session.game;
@@ -418,7 +412,7 @@ void importContext(lua_State* L, EventFrame& frame)
 {
     static const struct { const char* name; lua_CFunction call; } methods[] = {
         {"feature", owner}, {"provider", findProvider}, {"enabled", enabled}, {"setting", setting}, {"name", nameOf},
-        {"measure", measure}, {"roll", roll}, {"limit", limit}, {"trait", trait},
+        {"measure", measure}, {"roll", roll}, {"trait", trait},
         {"skillRate", skillRate},
     };
     lua_createtable(L, 0, int(std::size(methods)));

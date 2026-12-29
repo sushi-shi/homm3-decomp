@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local State = require("../api/state")
 local Labor = require("../economy/town_labor")
 
 type Portrait = {hero: number, art: string, maps: number}
@@ -163,7 +164,17 @@ local function endow(_: E.MapPrepared, _r: E.MapPreparedResult)
     end
 end
 
+-- The first building of a day leaves the town free for another one.
+local builtOn = State.town("construction.day")
+local function construct(e: E.Constructed, _: E.ConstructedResult)
+    local town, today = e.town, W.game.day
+    if builtOn:get(town) == today then return end
+    builtOn:set(town, today)
+    town.busy = false
+end
+
 return table.freeze({
+    construct = construct,
     endow = endow,
     campaign = campaign, reveal = reveal, settlements = settlements, storage = storage, upgrade = upgrade, roads
     = roads, marching = marching, sailing = sailing, ringSet = ringSet,

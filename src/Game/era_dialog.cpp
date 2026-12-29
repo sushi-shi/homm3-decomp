@@ -308,6 +308,7 @@ int askPictures(const char* text, const std::vector<type_dialog_resource>& pictu
         }
     }
     CalculateNormalDialogSize(info);
+    placePopup(info);
     DoNormalDialog(info);
     return gpWindowManager->dialogReturn;
 }

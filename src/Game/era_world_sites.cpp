@@ -1,5 +1,8 @@
 #include "era_world_impl.h"
 #include "era_roamers.h"
+#include "era_creature_bank.h"
+#include "creature_bank.h"
+#include "university_window.h"
 #include "era_rules.h"
 #include "adventureobjecttype.h"
 #include "advmgr.h"
@@ -128,6 +131,17 @@ int objectCourse(NewmapCell& self, Call& c)
     if (unsigned(c.args[0]) >= 4)
         return fault(c, "a university has slots 0 to 3");
     return number(c, school ? school->skills[c.args[0]] : -1);
+}
+
+int objectPeek(NewmapCell& self, Call& c)
+{
+    const Uncovered below(&self);
+    hero* who = findHero(c.args[0]);
+    if (self.type != UNIVERSITY || !who || !watching())
+        return refuse(c, "only a university shows what it teaches, to somebody who watches");
+    type_university_window window(who, self.get_university(), false);
+    window.QuickView();
+    return Done;
 }
 
 // The packed goods of a mill, a garden or a fire have no room for Mithril.
@@ -305,7 +319,7 @@ int objectName(NewmapCell& self, Call& c)
     if (const generator* site = dwellingAt(c))
         return words(c, dwellingName(site->genClass, site->genType));
     const Uncovered below(&self);
-    return words(c, kindName(&self));
+    return words(c, self.type == CREATURE_BANK ? bankTraits(self.objectIndex).m_name.c_str() : kindName(&self));
 }
 
 int objectUnit(NewmapCell& self, Call& c)

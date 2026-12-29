@@ -255,7 +255,7 @@ static bool remoteSite(int object)
 
 static bool validLook(const AdventureLook& e,const AdventureLookResult& r)
 {
-    if (!coherentLook(e,r) || (r.seen && e.object!=MYSTICAL_GARDEN))
+    if (r.seen && e.object!=MYSTICAL_GARDEN)
         return false;
     if (r.action==2 && !e.canReveal)
         return false;
@@ -287,7 +287,7 @@ static bool requestLook(const AdventureLook& e,AdventureLookResult& r)
 {
     Listener who;
     for (bool more=firstListener(onAdventureLook,who);more;more=nextListener(who)) {
-        AdventureLookResult proposal={{0}};
+        AdventureLookResult proposal={0};
         proposal.pictures[0].kind=proposal.pictures[1].kind=-1;
         if (!emitOne(who,e,proposal))
             continue;
@@ -325,7 +325,6 @@ bool inspectAdventure(hero* h,type_point point,bool human)
     const int x=h->mapX,y=h->mapY;
     const int dx=x-point.x,dy=y-point.y;
     AdventureLook e={0};
-    e.phase=LookInspect;
     e.object=c->type;
     e.subtype=c->objectIndex;
     e.player=h->playerOwner;
@@ -339,7 +338,6 @@ bool inspectAdventure(hero* h,type_point point,bool human)
     e.distanceSquared=dx*dx+dy*dy;
     e.visible=true;
     e.human=human;
-    e.popup=human;
     e.flagged=flaggedSite(c->type);
     e.x=point.x;
     e.y=point.y;
@@ -350,7 +348,7 @@ bool inspectAdventure(hero* h,type_point point,bool human)
     if (name)
         strncpy(e.name,name,sizeof(e.name)-1);
     look(h,c,point,e);
-    AdventureLookResult r={{0}};
+    AdventureLookResult r={0};
     if (!requestLook(e,r))
         return false;
     if (r.seen && unsigned(c->GetItemId())<32)

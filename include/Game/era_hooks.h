@@ -169,6 +169,8 @@ bool spellCasting(const hero& who, int spell);
 int spellCost(const hero& who, int spell, int points);
 int spellDamage(const hero& who, int spell, int damage);
 int spellMovement(const hero& who, int spell, int points);
+// A town has paid for a building, whoever ordered it.
+void constructed(const town& site, int building);
 // A click on a building that stands. True if a rule has answered.
 bool buildingUsed(const town& site, int building);
 int diplomacy(const hero& who);

@@ -25,6 +25,7 @@
 #include "era_profile.h"
 #include "era_window.h"
 #include "era_rules.h"
+#include "era_rule_host.h"
 #include "bridge.h"
 #include <map>
 #include <limits.h>
@@ -126,118 +127,121 @@ bool askLair(const char* text, const armyGroup& guards, bool empty)
     return gpWindowManager->dialogReturn != DIALOG_RETURN_DECLINE;
 }
 
-// The spreadsheet supplies the counts. Its creature columns are names,
-// so the profile resolves the corresponding types before the map starts.
-static void readLevel(BankLevel& out, const type_creature_bank_level& row, bool loaded)
+static int cell(const std::string& path, int missing = 0)
 {
-    int slot;
-    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        out.guards[slot].unit = eCreatureNone;
-        if (loaded && slot < CREATURE_BANK_GUARD_TYPE_COUNT)
-            out.guards[slot].count = row.m_guards.numTroops[slot];
-    }
-    out.rewardUnit = eCreatureNone;
-    if (!loaded)
-        return;
-    out.troops = row.m_rewardCreatures;
-    out.chance = row.m_chance;
-    out.upgrade = row.m_upgradeChance;
-    out.artifacts[0] = row.m_treasureArtifacts;
-    out.artifacts[1] = row.m_minorArtifacts;
-    out.artifacts[2] = row.m_majorArtifacts;
-    out.artifacts[3] = row.m_relicArtifacts;
-    for (int i = 0; i < NUM_RESOURCES; ++i)
-        out.resources[i] = row.m_resources[i];
+    const char* text = menuContent(path);
+    return text && *text ? atoi(text) : missing;
 }
 
-static bool validDefinition(const BankDefinitionResult& r)
+static std::string at(const std::string& path, int number)
 {
-    // The two outer columns are not playable. No two positions on
-    // either side can occupy the same hex.
-    bool occupied[COMBAT_GRID_CELLS] = {false};
+    char part[16];
+    sprintf(part, ".%d", number);
+    return path + part;
+}
+
+// The hexes of one side. A bank without its own keeps the game's.
+static void readPlaces(int* places, const std::string& path)
+{
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
+        places[i] = cell(at(path, i), places[i]);
+}
+
+// The creatures of the places in turn: with two of them the first guards the
+// places 0, 2, 4 and 6.
+static TCreatureType guardOf(const std::string& guards, int place)
+{
+    int kinds = 1;
+    while (menuContent(at(guards, kinds)))
+        ++kinds;
+    return TCreatureType(cell(at(guards, place % kinds), eCreatureNone));
+}
+
+static void readLevel(type_creature_bank_level& row, const std::string& path)
+{
     int i;
-    for (int side = 0; side < 2; ++side)
-        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            const int hex = side ? r.defenders[i] : r.attackers[i];
-            const int column = hex % COMBAT_GRID_ROW_STRIDE;
-            if (unsigned(hex) >= COMBAT_GRID_CELLS || occupied[hex] ||
-                column < COMBAT_GRID_FIRST_PLAYABLE_COLUMN || column > COMBAT_GRID_LAST_PLAYABLE_COLUMN)
-                return false;
-            occupied[hex] = true;
-        }
-
-    int weight = 0;
-    for (i = 0; i < CREATURE_BANK_LEVEL_COUNT; ++i) {
-        const BankLevel& level = r.levels[i];
-        if (level.troops && !unitAvailable(level.rewardUnit))
-            return false;
-        int total = 0;
-        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            const Gift& guard = level.guards[slot];
-            if (guard.unit == eCreatureNone && !guard.count)
-                continue;
-            if (!unitAvailable(guard.unit) || guard.count <= 0 || total > INT_MAX - guard.count)
-                return false;
-            total += guard.count;
-        }
-        if (level.chance && !total)
-            return false;
-        weight += level.chance;
-    }
-    return weight == 100;
-}
-
-static void installLevel(type_creature_bank_level& row, const BankLevel& level)
-{
     row.m_guards.Initialize();
-    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        row.m_guards.armies[slot] = TCreatureType(level.guards[slot].unit);
-        row.m_guards.numTroops[slot] = level.guards[slot].count;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        row.m_guards.numTroops[i] = cell(at(path + ".counts", i));
+        if (row.m_guards.numTroops[i])
+            row.m_guards.armies[i] = guardOf(path + ".guards", i);
     }
-    row.m_rewardCreature = level.troops ? TCreatureType(level.rewardUnit) : eCreatureNone;
-    row.m_rewardCreatures = static_cast<i8>(level.troops);
-    row.m_chance = static_cast<i8>(level.chance);
-    row.m_upgradeChance = static_cast<i8>(level.upgrade);
-    row.m_treasureArtifacts = static_cast<i8>(level.artifacts[0]);
-    row.m_minorArtifacts = static_cast<i8>(level.artifacts[1]);
-    row.m_majorArtifacts = static_cast<i8>(level.artifacts[2]);
-    row.m_relicArtifacts = static_cast<i8>(level.artifacts[3]);
-    for (int i = 0; i < NUM_RESOURCES; ++i)
-        row.m_resources[i] = level.resources[i];
+    row.m_chance = static_cast<i8>(cell(path + ".chance"));
+    row.m_upgradeChance = static_cast<i8>(cell(path + ".upgrade"));
+    row.m_rewardCreatures = static_cast<i8>(cell(path + ".troops"));
+    row.m_treasureArtifacts = static_cast<i8>(cell(path + ".artifacts.0"));
+    row.m_minorArtifacts = static_cast<i8>(cell(path + ".artifacts.1"));
+    row.m_majorArtifacts = static_cast<i8>(cell(path + ".artifacts.2"));
+    row.m_relicArtifacts = static_cast<i8>(cell(path + ".artifacts.3"));
+    for (i = 0; i < NUM_RESOURCES; ++i)
+        row.m_resources[i] = cell(at(path + ".resources", i));
 }
 
+// zcrbank.txt has the counts of its four stacks, but the creatures only by
+// their names.
+static void nameGuards(type_creature_bank_level& row, const std::string& path)
+{
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        const TCreatureType unit = guardOf(path + ".guards", i);
+        if (i >= CREATURE_BANK_GUARD_TYPE_COUNT || unit == eCreatureNone)
+            row.m_guards.numTroops[i] = 0;
+        row.m_guards.armies[i] = row.m_guards.numTroops[i] > 0 ? unit : eCreatureNone;
+    }
+}
+
+// Whether this game can play the level: a mod may lack one of the creatures.
+static bool playable(const type_creature_bank_level& row)
+{
+    if (row.m_rewardCreatures && !unitAvailable(row.m_rewardCreature))
+        return false;
+    bool guarded = false;
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        const int count = row.m_guards.numTroops[i];
+        if (count < 0 || (count && !unitAvailable(row.m_guards.armies[i])))
+            return false;
+        guarded = guarded || count;
+    }
+    return guarded || !row.m_chance;
+}
+
+// The definitions of the features, see `banks` in era/native/definitions.cpp.
 void expansionBank(int kind, type_creature_bank_traits& bank)
 {
-    BankDefinition e = {kind,!bank.m_name.empty()};
-    BankDefinitionResult r = {0};
-    BankFormation& positions = bankFormation(kind);
-    r.surrounded = positions.isBank;
-    int i;
-    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        r.attackers[i] = positions.attackers[i];
-        r.defenders[i] = positions.defenders[i];
-    }
-    for (i = 0; i < CREATURE_BANK_LEVEL_COUNT; ++i)
-        readLevel(r.levels[i],bank.m_levels[i],e.named != 0);
-
-    const bool install = queryMenu(e,r) && r.install;
-    if (!install || (!e.named && !r.name[0]) || !validDefinition(r)) {
-        // A spreadsheet row without creature IDs cannot enter the map.
-        // An empty title also keeps the unfinished row out of translation.
+    const std::string path = at("banks", kind);
+    const char* name = menuContent(path + ".name");
+    if (name)
+        bank.m_name = name;
+    // A row without creatures cannot enter the map. An empty title also keeps
+    // the unfinished row out of translation.
+    if (!menuContent(path) || bank.m_name.empty()) {
         bank.m_name.erase();
-        if (install)
-            report("Invalid bank definition or combat formation");
         return;
     }
-    if (r.name[0])
-        bank.m_name = r.name;
-    for (i = 0; i < CREATURE_BANK_LEVEL_COUNT; ++i)
-        installLevel(bank.m_levels[i],r.levels[i]);
-    positions.isBank = r.surrounded != 0;
-    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        positions.attackers[i] = r.attackers[i];
-        positions.defenders[i] = r.defenders[i];
+    const bool listed = menuContent(path + ".levels") != NULL;
+    int chances = 0;
+    bool valid = true;
+    for (int i = 0; i < CREATURE_BANK_LEVEL_COUNT; ++i) {
+        type_creature_bank_level& row = bank.m_levels[i];
+        if (listed)
+            readLevel(row, at(path + ".levels", i));
+        else
+            nameGuards(row, path);
+        const int prize = cell(path + ".prize", eCreatureNone);
+        if (prize == eCreatureNone)
+            row.m_rewardCreatures = 0;
+        row.m_rewardCreature = row.m_rewardCreatures ? TCreatureType(prize) : eCreatureNone;
+        chances += row.m_chance;
+        valid = valid && playable(row);
     }
+    if (!valid || chances != 100) {
+        bank.m_name.erase();
+        report("Invalid bank definition or combat formation");
+        return;
+    }
+    BankFormation& positions = bankFormation(kind);
+    positions.isBank = !cell(path + ".open");
+    readPlaces(positions.attackers, path + ".attackers");
+    readPlaces(positions.defenders, path + ".defenders");
 }
 
 // CreatureBankData stores the rows between the Dragon Fly Hive

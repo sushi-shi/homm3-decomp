@@ -278,34 +278,6 @@ void trainerBuilding(town& city)
         city.builtThisTurn=0;
 }
 
-// Called only after a successful purchase. Town events and grants
-// neither spend an order nor refund the value of a free structure.
-void construction(town& city,int building)
-{
-    if (!handles(onConstruction) || building==DOCK_WITH_BOAT_ID ||
-        city.id<0 || unsigned(city.playerOwner)>=kNumPlayers)
-        return;
-    int day=gpGame->get_current_turn();
-    int count=read(ConstructionDay,city.id)==day ? read(ConstructionCount,city.id) : 0;
-    if (count>=2)
-        return;
-    Construction e = {count,gpGame->sSetup.difficulty,!gpGame->IsHuman(city.playerOwner)};
-    if (e.ai && count)
-        city.get_build_cost(type_building_id(building),e.prices);
-    ConstructionResult r = {0};
-    if (!emit(e,r))
-        return;
-    store(ConstructionDay,city.id,day);
-    store(ConstructionCount,city.id,count+1);
-    if (r.allowSecond && !count)
-        city.builtThisTurn=0;
-    i32* funds=gpGame->player[city.playerOwner].resources;
-    if (e.ai && count)
-        for (int i=0; i<NUM_RESOURCES; ++i)
-            if (r.refund[i]<=e.prices[i] && funds[i]<=INT_MAX-r.refund[i])
-                funds[i]+=r.refund[i];
-}
-
 // The garrison with one more stack of recruits. Ordinary residents of one
 // kind join if that makes the room. Separate standards and trained troops
 // stay as they are. -1 if the recruits do not fit.

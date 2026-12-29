@@ -654,9 +654,6 @@
     <ClCompile Include="era_trainer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_trainer_window.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_training.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1397,6 +1394,9 @@
     <ClInclude Include="..\..\include\Game\era_language.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\include\Game\era_layout.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_language_window.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1611,9 +1611,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_trainer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_trainer_window.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_training.h">

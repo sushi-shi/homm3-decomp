@@ -1115,7 +1115,7 @@ void town::finishBuildingPurchase(type_building_id building)
 {
     Era::restoreRuin(*this);
     BuildBuilding(building, true, true);
-    Era::construction(*this, building);
+    Era::constructed(*this, building);
 }
 
 bool town::CanBuildDock() const

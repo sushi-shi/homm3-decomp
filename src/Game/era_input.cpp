@@ -212,28 +212,7 @@ void ready(bool loading)
     if (loading) {
         restoreTeams();
     }
-    startTrainer(false,false);
-    if (!handles(onWorldReady))
-        return;
-    WorldReady e = {0};
-    WorldReadyResult r = {{0}};
-    e.loading = loading;
-    e.generated = generatedMap();
-    e.campaign = gbInCampaign;
-    strncpy(e.name, gpGame->sMapHeader.Name.c_str(), sizeof(e.name) - 1);
-    e.width = e.height = gpGame->sMapHeader.Size;
-    e.levels = gpGame->sMapHeader.HasTwoLayers ? 2 : 1;
-    e.day = gpGame->get_current_turn();
-    e.difficulty = gpGame->sSetup.difficulty;
-    for (int i = 0; i < kNumPlayers; ++i) {
-        e.players[i].occupied = !gpGame->playerDead[i];
-        e.players[i].human = gpGame->player[i].IsHuman();
-        e.players[i].color = i;
-    }
-    if (emit(e, r)) {
-        startTrainer(r.trainer!=0,r.coordinates!=0);
-        notice(r.notice);
-    }
+    startTrainer(true);
 }
 
 std::string dateHelp(const char* original)
@@ -279,13 +258,10 @@ int catalogKey(int scan);
 // on Alt+Space outside a local battle with group orders enabled.
 bool altShortcut(unsigned key)
 {
-    if (!gpWindowManager || !gpWindowManager->lastActive || !handles(onScreenCommand))
+    if (!gpWindowManager || !gpWindowManager->lastActive || !gpCombatManager)
         return false;
     heroWindow* top = gpWindowManager->lastActive;
-    if (gpAdvManager && top == gpAdvManager->advWindow)
-        return gpCurPlayer && gpCurPlayer->IsLocalHuman() && gpAdvManager->advWindow->chatEdit &&
-               !gpAdvManager->advWindow->chatEdit->focus && trainerShortcut(key);
-    if (gpCombatManager && top == gpCombatManager->mainWindow &&
+    if (top == gpCombatManager->mainWindow &&
         altButton(BattleScreen, catalogKey(MapVirtualKeyA(key, 0)))) {
         combatManager& battle = *gpCombatManager;
         return unsigned(battle.currControl) < 2 && battle.IsLocalHuman[battle.currControl] &&
@@ -517,79 +493,10 @@ bool coherent(const ScreenCommand& e, const ScreenCommandResult& r, bool subject
         return false;
     }
     return (r.action == RequestPanel) == (r.panel != OpenNone) &&
-           (r.action == RequestEdit || r.action == RequestTrainer) == (r.entry != EditClose) &&
-           (r.action == RequestEdit || r.action == RequestTrainer || r.action == RequestCareer || !r.selection) &&
+           (r.action == RequestCareer || !r.selection) &&
            ((r.action == RequestPrompt) == (r.prompt.kind != PromptNone)) &&
            validPrompt(r.prompt) &&
            validNotice(r, inspect);
-}
-
-bool validEditor(const ScreenCommand& e, const ScreenCommandResult& r, const Gesture& input)
-{
-    if (r.action == RequestTrainer) {
-        if (e.screen == BattleScreen)
-            return e.localSide && r.selection == -1 && (r.entry == EditBattle || (r.entry == EditTerrain && !e.people));
-        if (e.screen != AdventureScreen)
-            return false;
-        switch (r.entry) {
-        case EditMap:
-            return e.scanner && input.pointer && input.pointer->is_valid() &&
-                   unsigned(input.pointer->z) < gpGame->GetNumMapLevels();
-        case EditChooseTool: return e.scanner && r.selection >= 0;
-        case EditRoster:
-        case EditSelectHero:
-        case EditTools:
-        case EditScanner: return r.selection == -1;
-        default: return false;
-        }
-    }
-    if (e.screen == AdventureScreen) {
-        switch (r.entry) {
-        case EditHero:
-            if (r.selection == -1)
-                return input.pointer != NULL;
-            // fall through
-        case EditTown: return unsigned(r.selection) < 5 && gpAdvManager && gpAdvManager->advWindow;
-        case EditToggle:
-        case EditReveal:
-        case EditHide: return r.selection == 0;
-        default: return false;
-        }
-    }
-    if (e.screen != HeroScreen || !input.selected)
-        return false;
-    switch (r.entry) {
-    case EditPrimary: return unsigned(r.selection) < kNumPrimarySkills;
-    case EditSlot: return unsigned(r.selection) < 7;
-    case EditSpells:
-    case EditGear:
-    case EditLuck:
-    case EditMorale:
-    case EditMana:
-    case EditExperience:
-    case EditSkills: return r.selection == -1;
-    default: return false;
-    }
-}
-
-bool editor(const ScreenCommand& e, const ScreenCommandResult& r, const Gesture& input)
-{
-    if (network() || cheatsDisabled() || !gpCurPlayer || (!e.localSide && !gpCurPlayer->IsLocalHuman()))
-        return false;
-    const bool applied = r.action == RequestTrainer ?
-        train(input.pointer, r.entry, r.selection) : edit(input.selected, input.pointer, r.entry, r.selection);
-    if (!applied)
-        return false;
-    if (e.screen == AdventureScreen && gpAdvManager) {
-        gpAdvManager->ForceNewHover();
-        gpAdvManager->RedrawAdvScreen(true, true);
-    }
-    // UN:R3 at the end of the menu in the window of a hero.
-    if (e.screen == HeroScreen && heroWin) {
-        heroWin->SetupHeroView();
-        heroWin->DrawWindow(true, 0, 32767);
-    }
-    return true;
 }
 
 bool openPanel(const ScreenCommand& e, const ScreenCommandResult& r, const Gesture& input)
@@ -617,8 +524,6 @@ bool request(const Listener& who, const ScreenCommand& e, const ScreenCommandRes
                gpWindowManager->lastActive != previous || giCurPlayer != e.player;
     }
     case RequestPanel: return openPanel(e, r, input);
-    case RequestEdit:
-    case RequestTrainer: return editor(e, r, input);
     case RequestCareer:
         return selected && (e.screen == HeroScreen || e.screen == MeetingScreen) && r.selection >= 0 &&
                careerInfo(selected, r.selection, e.device == InputRight);
@@ -685,8 +590,6 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
         case OpenAchievements: return e.screen == HeroScreen;
         default: return false;
         }
-    case RequestEdit:
-    case RequestTrainer: return validEditor(e, r, input);
     case RequestCareer: return (e.screen == HeroScreen || e.screen == MeetingScreen) && r.selection >= 0;
     default: return false;
     }
@@ -924,6 +827,18 @@ bool offerInput(const ScreenCommand& e, const message& msg, hero* selected, cons
 }
 }
 
+// The tools of a developer come after every rule.
+static bool developerInput(const ScreenCommand& e, const message& msg, const type_point* pointer)
+{
+    if (!e.down)
+        return false;
+    if (e.device == InputKeyboard)
+        return developerKey(e.screen, catalogKey(msg.codeX & 255), msg.qualifier, pointer);
+    return e.screen == AdventureScreen && e.device == InputLeft && (msg.qualifier & MESSAGE_MODIFIER_ALT) &&
+           !(msg.qualifier & (MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_SHIFT_KEYS)) &&
+           developerClick(e.role, e.slot, pointer);
+}
+
 static bool describeItem(Screen screen, int id, hero* selected, bool popup, char* text, unsigned size)
 {
     if (!handles(onDescribing) || !gpGame)
@@ -1024,8 +939,6 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     Gesture input(msg.id == MESSAGE_WIDGET ? msg.codeY : -1, selected, pointer, quickLoad);
     const bool general = handles(onClicked) || handles(onKeyPressed);
     if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP) {
-        if (!general && !handles(onScreenCommand) && !setting(World::SettingAttackDigits))
-            return false;
         e.down = msg.id == MESSAGE_KEY_DOWN;
         screenKey(e, MapVirtualKeyA(msg.codeX & 255, 1) & 255);
     } else if (msg.id == MESSAGE_WIDGET && (msg.codeX == widget::WIDGET_SELECT ||
@@ -1041,8 +954,6 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
                 return true;
             e.role = TargetButton;
         } else {
-            if (!general && !handles(onScreenCommand))
-                return false;
             e.role = roleOf(e, msg);
         }
     } else
@@ -1057,13 +968,13 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
         !(msg.qualifier & (MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT)) &&
         switchMode(*gpCombatManager, e.digit))
         return true;
+    if (developerInput(e, msg, input.pointer))
+        return true;
     if (!handles(onScreenCommand))
         return false;
     screenModifiers(e, msg.qualifier);
     e.hero = selected ? selected->id : -1;
     e.player = giCurPlayer;
-    e.scanner = trainingOption(Scanner);
-    e.tool = currentTool();
     e.localSide = screen == BattleScreen && gpCombatManager && unsigned(gpCombatManager->currControl) < 2 &&
                   gpCombatManager->IsLocalHuman[gpCombatManager->currControl];
     e.people = screen == BattleScreen && gpCombatManager && gpCombatManager->IsHuman[0] && gpCombatManager->IsHuman[1];

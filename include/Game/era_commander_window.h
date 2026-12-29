@@ -35,7 +35,7 @@ enum CommanderReply {
 CommanderReply showCommander(const CommanderView& view, int& number);
 
 // Window texts follow the active class and enhanced variants. Adventure
-// notices always use the expansion archive. The trainer uses its live table.
+// notices always use the expansion archive.
 class CommanderTexts {
     TSpreadsheetResource* m_sheet;
     bool m_shared;
@@ -45,8 +45,7 @@ class CommanderTexts {
     std::string required(int row) const;
 
 public:
-    enum Source { Expansion, Trainer };
-    explicit CommanderTexts(Source source);
+    CommanderTexts();
     explicit CommanderTexts(bool enhanced);
     ~CommanderTexts();
 

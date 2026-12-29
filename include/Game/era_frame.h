@@ -131,6 +131,11 @@ protected:
         }
     }
 
+    // Behind the items of a layout: a picture in the colors of a player, of
+    // the one whose turn it is below 0, or without one the old frame, with a
+    // line for hints unless `color` is 0.
+    void background(const char* file, const char* picture, int color);
+
     void outline(int x, int y, int w, int h, int id, int color)
     {
         append(new coloredBorderFrame(x, y, w, h, id, color, widget::COLORED_BORDER));

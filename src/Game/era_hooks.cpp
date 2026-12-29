@@ -615,6 +615,16 @@ bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size)
     return true;
 }
 
+void constructed(const town& site, int building)
+{
+    if (!handles(onConstructed) || building == DOCK_WITH_BOAT_ID || unsigned(site.playerOwner) >= kNumPlayers)
+        return;
+    Constructed e = { site.id, building };
+    ConstructedResult r;
+    emit(e, r);
+    World::settle();
+}
+
 bool buildingUsed(const town& site, int building)
 {
     if (!handles(onBuildingUsed) || unsigned(building) >= MAX_BUILDING_TYPE || !site.HasBuilding(building, false))

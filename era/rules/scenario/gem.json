@@ -62,10 +62,10 @@
     },
     "definitions": {"rules": {"bankPictures": true}},
     "events": {
-      "AdventureEnter": {"rule": "remembered_sites.seeGuards", "priority": -500},
-      "AdventureEnd": {"rule": "remembered_sites.remember", "priority": -500},
-      "AdventureLook": "remembered_sites.siteHint",
-      "Window": "remembered_sites.display",
+      "Visiting": {"rule": "remembered_sites.approach", "priority": -500},
+      "Visited": {"rule": "remembered_sites.leave", "priority": -500},
+      "Looking": "remembered_sites.describe",
+      "Clicked": {"rule": "remembered_sites.show", "when": {"screen": "adventure", "item": "map", "right": true}},
       "Configuring": "remembered_sites.artifactHint"
     }, "media": "wog"
   },

@@ -102,6 +102,9 @@ my_mod/
   game, see [restrictions.json](rules/world/restrictions.json). A banned
   spell names the one a hero starts with instead. `spells.only` limits the
   bans to one source: `guilds`, `shrines`, `scholars`, `scrolls` or `heroes`.
+* `banks` in `definitions` describes creature banks: the guards, where
+  they stand, and four levels with their prizes, see
+  [foundation.json](rules/scenario/foundation.json).
 * `content` in `definitions` lists rows of tables that the game reads, such
   as [the objects of the map generator](rules/world/generation.json). `place`
   is the path of a row, the other fields are its cells. Features add rows to
@@ -424,6 +427,15 @@ An item has `text`, `frame`, `visible`, `enabled` and more to read and
 assign. `help` is what a right click on it explains. A list tells its
 marked row in `row`. The window closes with `w:close()`, or when the
 handler ends. [world.py](world.py) lists every member.
+
+A mod can also lay a window out in a table, as WoG and its mods do.
+`ui:layout("gem_blmr.txt", 510, false)` opens the window with the number
+510 of that file, or gives nothing if the file is not installed. Its
+items keep their numbers: `w:part(36)` finds one. An item that is
+`inspectable` ends `wait` with a right click too, and `w.right` tells
+which button it was. `w:peek()` shows the window beside the mouse for as
+long as the right button is down. See
+[the known sites](rules/scenario/remembered_sites.luau).
 
 ## Change the map or keep time
 

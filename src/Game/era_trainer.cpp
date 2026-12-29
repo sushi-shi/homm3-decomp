@@ -31,7 +31,6 @@
 #include "era_undressed.h"
 #include "era_trainer.h"
 #include "era_buttons.h"
-#include "era_trainer_window.h"
 #include "era_window.h"
 #include "era_factions.h"
 #include "era_commanders.h"
@@ -72,21 +71,16 @@ static int s_problem;
 // The change worked, but the original plays no sound for it.
 static bool s_quiet;
 
-void startTrainer(bool active,bool hints)
+void startTrainer(bool active)
 {
-    s_trainer=active && subscribed(onEditDialog,"development_editor") && localDevelopment();
+    active=active && localDevelopment();
+    s_trainer=active && subscribed(onEditDialog,"development_editor");
     // Inspection preferences live for this session, never in the saved game.
-    s_coordinates=hints && subscribed(onAdventureLook,"development_tiles") && localDevelopment();
+    s_coordinates=active && moduleSetting("development_tiles")>0;
     if (s_trainer) {
         store(TrainerState,ShowEvents,0);
         store(TrainerState,Passability,0);
     }
-}
-
-bool trainerShortcut(unsigned)
-{
-    // Commands use plain function keys. No Alt system key is reserved.
-    return false;
 }
 
 bool trainingOption(TrainerOption option)
@@ -97,23 +91,20 @@ bool trainingOption(TrainerOption option)
            (option==Multicast || giCurPlayer==gpGame->GetLocalPlayerGamePos()) && read(TrainerState,option)>0;
 }
 
-int currentTool()
+static int currentTool()
 {
     int tool=read(TrainerState,ToolChoice);
     return unsigned(tool)<10 ? tool : 9;
 }
 
-static void inspectTile(const type_point& point,AdventureLook& e)
+struct TileView { int object, subtype, hero, city; };
+
+static TileView inspectTile(const type_point& point)
 {
     NewmapCell* tile=gpGame->get_cell(point);
-    e.x=point.x;
-    e.y=point.y;
-    e.z=point.z;
     // A mobile hero is temporarily absent from the cell. An obscuring
     // hero leaves the subtype in place and retains the underlying type.
-    e.object=tile->get_map_object();
-    e.subtype=tile->objectIndex;
-    e.city=e.hero=-1;
+    TileView e={ tile->get_map_object(), tile->objectIndex, -1, -1 };
     if (tile->type==HERO)
         e.hero=tile->extraInfo;
     else if (gpCurPlayer && gpGame->GetCurrHero() && gpGame->GetCurrHero()->get_location()==point)
@@ -123,6 +114,18 @@ static void inspectTile(const type_point& point,AdventureLook& e)
         if (gate && gate->get_map_object()==TOWN && gate->get_map_extraInfo()<gpGame->townPool.size())
             e.city=gate->get_map_extraInfo();
     }
+    return e;
+}
+
+// Who stands there: "  Hero #12  Town #3".
+static std::string tilePeople(const TileView& tile)
+{
+    std::string text;
+    if (tile.hero>=0)
+        text+=format_string("  Hero #%d",tile.hero);
+    if (tile.city>=0)
+        text+=format_string("  Town #%d",tile.city);
+    return text;
 }
 
 void tileHint(int x,int y,int z)
@@ -131,13 +134,9 @@ void tileHint(int x,int y,int z)
         !mapExtra || unsigned(x)>=MAP_WIDTH || unsigned(y)>=MAP_HEIGHT ||
         unsigned(z)>=gpGame->GetNumMapLevels() || !(::GetMapExtra(x,y,z)&(1<<giCurPlayer)))
         return;
-    AdventureLook e={0};
-    e.phase=LookSuffix;
-    e.player=giCurPlayer;
-    e.active=1;
-    e.visible=true;
-    inspectTile(type_point(x,y,z),e);
-    decorateMapHint(e,gText,sizeof(gText));
+    const TileView tile=inspectTile(type_point(x,y,z));
+    const std::string text=format_string("  (%d,%d,%d)  Object %d/%d",x,y,z,tile.object,tile.subtype)+tilePeople(tile);
+    strncat(gText,text.c_str(),sizeof(gText)-1-strlen(gText));
 }
 
 // "TrainerX Native.era" draws over each revealed square after its shroud.
@@ -375,7 +374,7 @@ static bool trainHench(hero* h,const EditDialogResult& r)
     return true;
 }
 
-bool ownsItem(const hero* h,int item)
+static bool ownsItem(const hero* h,int item)
 {
     int i;
     for (i=0;i<kNumArtifactSlots;++i)
@@ -406,7 +405,7 @@ static void giveBook(hero* h)
 
 // trainer.erm 639-705. A page has 18 places. Free places repeat Magic Arrow
 // and Visions; Titan's Lightning Bolt closes the page of Air.
-int trainerSpell(int page,int place)
+static int trainerSpell(int page,int place)
 {
     static const TSpellSchool schools[]={eSchoolAir,eSchoolFire,eSchoolWater,eSchoolEarth};
     int count=0;
@@ -1511,26 +1510,6 @@ static void copy(char* target,const char* text,int size)
     target[size-1]=0;
 }
 
-static void modifiers(EditDialog& e)
-{
-    int now=gpInputManager->GetCurrQuals();
-    e.shift=(now & MESSAGE_MODIFIER_SHIFT_KEYS)!=0;
-    e.ctrl=(now & MESSAGE_MODIFIER_CONTROL_KEYS)!=0;
-    e.alt=(now & MESSAGE_MODIFIER_ALT)!=0;
-}
-
-static void step(EditDialog& e,int command,int index)
-{
-    e.command=command;
-    e.index=index;
-    e.asked=false;
-    e.answer[0]=0;
-    e.agreed=-1;
-    e.found=-2;
-    e.name[0]=0;
-    e.owned=false;
-}
-
 static void listNames(EditDialog& e,const hero* who)
 {
     int i;
@@ -1667,295 +1646,60 @@ void describeEditor(EditDialog& e,hero* who,town* city,const type_point* pointer
     copy(e.name,city ? city->cName.c_str() : "",sizeof(e.name));
     e.names[0][0]=0;
     if (pointer) {
-        AdventureLook tile={0};
-        inspectTile(*pointer,tile);
-        e.x=tile.x;
-        e.y=tile.y;
-        e.z=tile.z;
+        const TileView tile=inspectTile(*pointer);
+        e.x=pointer->x;
+        e.y=pointer->y;
+        e.z=pointer->z;
         e.object=tile.object;
         e.subtype=tile.subtype;
-        if (tile.hero>=0)
-            sprintf(e.names[0],"  Hero #%d",tile.hero);
-        if (tile.city>=0)
-            sprintf(e.names[0]+strlen(e.names[0]),"  Town #%d",tile.city);
+        copy(e.names[0],tilePeople(tile).c_str(),sizeof(e.names[0]));
     }
 }
 
-// What the script wants to know about the thing it found or was given.
-static void know(EditDialog& e,const hero* who,int command,int id,bool plural)
+static bool openTool(int screen,hero* who,const type_point* pointer,int entry,int selection)
 {
-    static const int machines[]={eArtifactBallista,eArtifactFirstAidTent,eArtifactAmmoCart};
-    const bool machine=command==EditTroops && id>=eCreatureBallista && id<=eCreatureAmmoCart;
-    e.found=id;
-    copy(e.name,entryName(command,id,plural && !machine),sizeof(e.name));
-    e.owned=false;
-    if (!who)
-        return;
-    if (command==EditSpells)
-        e.owned=who->is_in_spellbook(SpellID(id));
-    else if (command==EditGear)
-        e.owned=ownsItem(who,id);
-    else if (machine)
-        // Alt gives every missing machine.
-        e.owned=e.index>=0 && e.alt && !e.ctrl && !e.shift ?
-            ownsItem(who,eArtifactBallista) && ownsItem(who,eArtifactAmmoCart) && ownsItem(who,eArtifactFirstAidTent) :
-            ownsItem(who,machines[id-eCreatureBallista]);
-}
-
-// Opens the box of the script with its pictures and their own words.
-static bool showText(const EditDialogResult& r,const char* text,int kind,BoxResult& answer)
-{
-    Box box;
-    PictureWords words;
-    beginBox(box,kind,text);
-    for (int i=0;i<r.count;++i) {
-        const Caption& one=r.pictures[i];
-        if (one.own)
-            words.add(one.kind,one.id,one.name,one.text);
-        boxPicture(box,one.kind,one.id);
-    }
-    return showBox(box,answer)>0;
-}
-
-static bool showText(const EditDialogResult& r,const char* text,int kind)
-{
-    BoxResult answer;
-    return showText(r,text,kind,answer);
-}
-
-// trainer.erm 4002. A town shows its garrison hero, another object the hero at
-// its entrance, then any hero of the owner. Without an owner the name is asked.
-static bool clickedHero(const type_point& point,hero*& who,int& player)
-{
-    type_point p=point;
-    NewmapCell* tile=gpGame->get_cell(point);
-    NewmapCell* gate=entrance(p);
-    if (tile->type==HERO) {
-        who=gpGame->GetHero(tile->GetHeroId());
-        player=who->playerOwner;
-        return true;
-    }
-    int owner=GetFlaggedObjectOwner(gate);
-    if (unsigned(owner)>=kNumPlayers)
+    if (!s_trainer || !edit(who,pointer,entry,selection))
         return false;
-    player=owner;
-    who=NULL;
-    if (gate->get_map_object()==TOWN) {
-        THeroID inside=gpGame->GetTown(gate->get_map_extraInfo())->garrisonHero;
-        if (inside>=0)
-            who=gpGame->GetHero(inside);
+    if (screen==AdventureScreen && gpAdvManager) {
+        gpAdvManager->ForceNewHover();
+        gpAdvManager->RedrawAdvScreen(true,true);
     }
-    if (!who)
-        who=gate->type==HERO ? gpGame->GetHero(gate->GetHeroId()) : activeHero(owner,true);
     return true;
 }
 
-Trainer::Trainer(const type_point* pointer)
-    : m_pointer(pointer),m_booked(false),who(NULL),player(giCurPlayer),level(0),commandLevel(0)
+bool developerKey(int screen,int key,int modifiers,const type_point* pointer)
 {
-    memset(&e,0,sizeof(e));
-    e.trainer=true;
-    e.slot=e.choice=e.town=-1;
-    step(e,EditClose,-1);
-}
-
-void Trainer::look()
-{
-    describe(e,who,player,m_pointer);
-    e.book=who && ownsItem(who,eArtifactSpellbook) ? 1 : m_booked ? 2 : 0;
-}
-
-bool Trainer::pick(const EditDialogResult& r,int row)
-{
-    if (row<0 || row>=10) {
-        step(e,r.back,-1);
+    if (!localDevelopment() || (screen!=AdventureScreen && screen!=BattleScreen))
         return false;
-    }
-    int found=e.found;
-    step(e,r.options[row],r.ids[row]);
-    if (e.command==EditSkillTable)
-        e.found=found;
-    e.choice=row;
-    return true;
-}
-
-// Asks the script about the command and does what it answers. False ends it.
-bool Trainer::advance()
-{
-    look();
-    if (level)
-        e.level=level;
-    if (commandLevel && !e.popup)
-        e.commander.level=commandLevel;
-    EditDialogResult r={0};
-    if (!emit(e,r))
+    const bool shift=(modifiers & MESSAGE_MODIFIER_SHIFT_KEYS)!=0;
+    if (modifiers & (MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT))
         return false;
-    int next=r.back;
-    BoxResult answer;
-    switch (r.action) {
-    case 1: {   // round buttons
-        const char* rows[10];
-        int count=0;
-        while (count<10 && r.labels[count][0]) {
-            rows[count]=r.labels[count];
-            ++count;
-        }
-        int row=count ? askRadio(r.title,rows,count,r.value) : -1;
-        if (e.command==EditMap && e.index<0)
-            store(TrainerState,ToolChoice,row<0 ? 9 : r.ids[row]);
-        if (pick(r,row))
-            modifiers(e);
+    if (shift) {
+        if (screen!=AdventureScreen || key!=KEYCODE_F6 || moduleSetting("development_tiles")<=0)
+            return false;
+        toggleOption(Coordinates);
+        gpAdvManager->ForceNewHover();
+        gpAdvManager->RedrawAdvScreen(true,true);
         return true;
     }
-    case 6:   // one of several pictures
-        showText(r,r.title,BoxChooseOrCancel,answer);
-        if (!pick(r,answer.reply-1))
-            step(e,EditClose,-1);
-        return true;
-    case 2: {
-        Box box;
-        beginBox(box,BoxLine,r.title);
-        copy(box.title,r.prompt,sizeof(box.title));
-        e.asked=showBox(box,answer)>0;
-        copy(e.answer,e.asked ? answer.line : "",sizeof(e.answer));
-        if (e.asked)
-            return true;
-        break;
-    }
-    case 4: {
-        int id=identify(r.command,r.target);
-        e.asked=false;
-        e.answer[0]=0;
-        e.found=-1;
-        if (id>=0)
-            know(e,who,r.command,id,r.command==EditTroops);
-        return true;
-    }
-    case 5:
-        e.agreed=showText(r,r.title,BoxQuestion);
-        if (e.command==EditSpells && e.index<4)
-            m_booked=true;
-        return true;
-    case 3: {
-        bool done=true;
-        s_problem=-1;
-        s_quiet=false;
-        if (r.command==EditSelectHero) {
-            int id=r.target[0] ? identify(EditSelectHero,r.target) : -1;
-            done=!r.target[0] || id>=0;
-            s_problem=0;
-            if (done) {
-                who=id<0 ? activeHero(giCurPlayer,true) : gpGame->GetHero(THeroID(id));
-                player=id<0 ? giCurPlayer : int(who->playerOwner);
-                next=EditRoster;
-            }
-        } else if (r.command==EditMap && r.index==0) {
-            if (m_pointer && m_pointer->is_valid())
-                next=clickedHero(*m_pointer,who,player) ? EditRoster : EditSelectHero;
-        } else if (r.command==EditLevels && r.index!=3) {
-            level=r.level;
-        } else if (r.command==EditCommandLevel && commandLevel) {
-            commandLevel=r.value;
-        } else {
-            done=trainerAction(who,NULL,m_pointer,r,true,player);
-            if (who)
-                player=who->playerOwner;
-            if (done && r.command==EditClearSkills)
-                level=1;
-        }
-        if (done) {
-            if (r.sound[0] && !s_quiet)
-                launch_sample(r.sound);
-            if (r.notice[0] && r.log)
-                chatMan.AddChat("%s",r.notice);
-            else if (r.notice[0])
-                showText(r,r.notice,BoxMessage);
-        } else {
-            if (s_problem>=0 && r.command==EditMap && r.index==4)
-                chatMan.AddChat("%s",r.failures[s_problem]);
-            else
-                showText(r,s_problem>=0 ? r.failures[s_problem] :
-                         "The game cannot make this change here.",BoxMessage);
-            // Never repeat a step that opens by itself.
-            if (next==e.command)
-                next=EditClose;
-        }
-        break;
-    }
-    default:
-        if (r.title[0])
-            showText(r,r.title,BoxMessage);
-    }
-    step(e,next,-1);
-    e.shift=e.ctrl=e.alt=false;
-    return true;
+    int entry=EditClose;
+    if (screen==BattleScreen)
+        entry=key==KEYCODE_F3 ? EditBattle : EditClose;
+    else
+        entry=key==KEYCODE_F2 ? EditRoster : key==KEYCODE_F3 ? EditScanner : key==KEYCODE_F6 ? EditSelectHero : EditClose;
+    return entry!=EditClose && openTool(screen,gpCurPlayer ? gpGame->GetCurrHero() : NULL,pointer,entry,-1);
 }
 
-void Trainer::run()
-{
-    while (e.command!=EditClose && e.command!=EditRoster && advance())
-        ;
-}
-
-void Trainer::perform(int command,int index,int found)
-{
-    step(e,command,index);
-    modifiers(e);
-    if (found>=0)
-        know(e,who,command,found,false);
-    run();
-}
-
-void Trainer::explain(int command,int index,int value)
-{
-    step(e,command,index);
-    look();
-    e.popup=true;
-    e.uses=value;
-    EditDialogResult r={0};
-    if (emit(e,r) && r.action==7)
-        showText(r,r.title,BoxPopup);
-    e.popup=false;
-}
-
-void Trainer::words(int index,EditDialogResult& r)
-{
-    step(e,EditReport,index);
-    look();
-    memset(&r,0,sizeof(r));
-    if (!emit(e,r))
-        report("The trainer has no words for its window");
-}
-
-bool Trainer::giveLevel()
-{
-    if (!who)
-        return false;
-    const bool raised=who->playerOwner==giCurPlayer && min(level,74)>who->Level;
-    perform(EditLevels,3);
-    level=who->Level;
-    return raised;
-}
-
-void Trainer::giveCommandLevel()
-{
-    Commander c;
-    if (player==giCurPlayer && commanderState(who,c) && c.level+1!=commandLevel) {
-        EditDialogResult r={0};
-        r.command=EditCommandLevel;
-        r.value=commandLevel;
-        trainCommander(who,r);
-    }
-    commandLevel=0;
-}
-
-bool train(const type_point* pointer,int entry,int selection)
+bool developerClick(int item,int slot,const type_point* pointer)
 {
     if (!localDevelopment())
         return false;
-    if (entry==EditTools)
-        return subscribed(onAdventureLook,"development_tiles") && giCurPlayer==gpGame->GetLocalPlayerGamePos() &&
-               toggleOption(Coordinates);
-    return s_trainer && edit(gpCurPlayer ? gpGame->GetCurrHero() : NULL,pointer,entry,selection);
+    switch (item) {
+    case TargetMap: return pointer && openTool(AdventureScreen,NULL,pointer,EditHero,-1);
+    case TargetHeroLocator:
+    case TargetHeroPortrait: return openTool(AdventureScreen,NULL,NULL,EditHero,slot);
+    case TargetTownLocator: return openTool(AdventureScreen,NULL,NULL,EditTown,slot);
+    default: return false;
+    }
 }
 } // namespace Era

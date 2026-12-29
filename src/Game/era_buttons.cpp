@@ -246,94 +246,6 @@ int shortcut(int key)
     default: return 0;
     }
 }
-
-std::string hintText(const ButtonOwner& owner, Screen screen, int kind, const std::string& original)
-{
-    ScreenHint hint = {0};
-    hint.kind = kind;
-    hint.screen = screen;
-    hint.player = giCurPlayer;
-    strcpy(hint.module, owner.module.c_str());
-    strcpy(hint.button, owner.name.c_str());
-    strncpy(hint.original, original.c_str(), kind == HintStatus ? 199 : sizeof(hint.original) - 1);
-    return screenHint(hint);
-}
-}
-
-std::string screenHint(ScreenHint& event)
-{
-    std::string base = event.original;
-    std::string suffix;
-    bool replaced = false;
-    const unsigned limit = event.kind == HintStatus ? 200 : sizeof(event.original);
-    Listener who;
-    for (bool more = firstListener(onScreenHint, who); more; more = nextListener(who)) {
-        ScreenHintResult reply = {{0}};
-        if (!emitOne(who, event, reply))
-            continue;
-        const bool replace = !replaced && reply.message[0];
-        const unsigned length = replace ? strlen(reply.message) : base.size();
-        if (length + suffix.size() + strlen(reply.suffix) >= limit) {
-            rejectRequest(who, "screen hint too long for the control");
-            continue;
-        }
-        if (replace) {
-            base = reply.message;
-            replaced = true;
-        }
-        suffix += reply.suffix;
-    }
-    return base + suffix;
-}
-
-bool coherentLook(const AdventureLook& e, const AdventureLookResult& r)
-{
-    if (e.phase == LookInspect)
-        return !r.show && !r.text[0] && !r.prefix[0] && !r.suffix[0];
-    if (r.action || r.seen || r.prompt[0] || r.movement || r.radius)
-        return false;
-    for (int i = 0; i < 2; ++i)
-        if (r.pictures[i].kind || r.pictures[i].id)
-            return false;
-    switch (e.phase) {
-    case LookHover: return !r.show && !r.prefix[0] && !r.suffix[0];
-    case LookPopup: return !r.prefix[0] && !r.suffix[0] && (!r.show || !r.text[0]);
-    case LookPrefix: return !r.show && !r.text[0] && !r.suffix[0];
-    case LookSuffix: return !r.show && !r.text[0] && !r.prefix[0];
-    default: return false;
-    }
-}
-
-void decorateMapHint(const AdventureLook& event, char* text, unsigned capacity)
-{
-    const bool prefix = event.phase == LookPrefix;
-    if (!prefix && event.phase != LookSuffix)
-        return;
-    const unsigned size = strlen(text);
-    std::string added;
-    Listener who;
-    for (bool more = firstListener(onAdventureLook, who); more; more = nextListener(who)) {
-        AdventureLookResult r = {{0}};
-        if (!emitOne(who, event, r))
-            continue;
-        const char* part = prefix ? r.prefix : r.suffix;
-        if (!coherentLook(event, r)) {
-            rejectRequest(who, "inconsistent map hint");
-            continue;
-        }
-        if (!*part)
-            continue;
-        if (size + added.size() + strlen(part) >= capacity) {
-            rejectRequest(who, "map hint too long for the status line");
-            continue;
-        }
-        added += part;
-    }
-    if (added.empty())
-        return;
-    if (prefix)
-        memmove(text + added.size(), text, size + 1);
-    memcpy(text + (prefix ? 0 : size), added.c_str(), added.size() + (prefix ? 0 : 1));
 }
 
 // Only existing confirmation controls may gain a second shortcut. Space
@@ -435,7 +347,7 @@ std::vector<OptionButton> optionButtons()
         row.module = one.owner.module;
         row.generation = one.owner.generation;
         row.caption = expandNames(one.item.caption);
-        row.help = hintText(row, OptionsScreen, HintHelp, expandNames(one.item.help));
+        row.help = expandNames(one.item.help);
         buttons.push_back(row);
     }
     return buttons;
@@ -507,7 +419,7 @@ bool hasControl(Screen screen, const char* module, const char* name)
 std::string addedHint(int id)
 {
     const Added* one = binding(id);
-    return one && activeListener(one->origin) ? hintText(*one, one->screen, HintStatus, one->hint) : "";
+    return one && activeListener(one->origin) ? one->hint : std::string();
 }
 
 // The town screen shows the help of a button in a window with OK, the others as a popup.
@@ -516,10 +428,9 @@ bool addedHelp(Screen screen, int id)
     const Added* one = binding(id);
     if (!one || one->screen != screen)
         return false;
-    const std::string text = hintText(*one, screen, HintHelp, one->help);
-    if (!text.empty()) {
+    if (!one->help.empty()) {
         Box box;
-        beginBox(box, screen == TownScreen ? BoxMessage : BoxPopup, text.c_str());
+        beginBox(box, screen == TownScreen ? BoxMessage : BoxPopup, one->help.c_str());
         showBox(box);
     }
     return true;
