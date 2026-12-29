@@ -242,36 +242,91 @@ static void battles(const char* pack)
 
 static void places(const char* pack)
 {
-    Game g(pack, "adventure_cave\nartificer\n");
-    Call enter = g.call("adventure_cave.cave", Visit, 1026);
-    Offer choose(g, {enter});
-    check(choose.only().op == Fight && !std::strcmp(g.encounters[choose.only().id].name, "fork"), "one prepared encounter");
-    enter.view.day.choice = 1;
-    Offer early(g, {enter}, false);
-    check(!*error.text, "declining an alternative is ordinary");
-    Call result = g.call("adventure_cave.cave", EncounterEnd, 1026);
-    result.view.outcome = Win;
-    check(Offer(g, {result}).commit() == 0 && Offer(g, {enter}).only().op == Fight, "fork opens after settlement");
-    ++enter.owner;
-    Offer nextSite(g, {enter}, false);
-    check(Offer(g, {result}).only().amount == 500, "final treasure");
+    Game g(pack, "adventure_cave\nemerald_tower\n");
+    auto choose = [&](Call visit, const char* name) {
+        const auto& t = g.triggers[visit.trigger];
+        int& choice = visit.view.day.choice;
+        while (choice < t.choiceCount && std::strcmp(t.choices[choice], name)) ++choice;
+        check(choice < t.choiceCount, name);
+        return Offer(g, {visit});
+    };
+    const auto fresh = g.saved();
+    Call enter = g.call("adventure_cave.rooms", Visit);
+    enter.subject = 1026;
+    for (const char* passage : {"fork", "basilisks", "graves"}) {
+        Offer challenge = choose(enter, passage);
+        const auto& fight = challenge.only();
+        check(fight.op == Fight && !std::strcmp(g.encounters[fight.id].name, passage) &&
+              challenge.commit() == 0 && g.saved() == fresh, "entering a chamber does not award treasure");
+    }
+    Call den = g.call("adventure_cave.cave.den", EncounterEnd, enter.subject);
+    Call crypt = g.call("adventure_cave.cave.crypt", EncounterEnd, enter.subject);
+    den.view.outcome = Loss;
+    check(Offer(g, {den}).commit() == 0 && g.saved() == fresh, "a loss leaves the den unclaimed");
+    den.view.outcome = crypt.view.outcome = Win;
+    enum { Mercury = 1, Sulfur = 3, Crystal = 4, Gems = 5, Gold = 6 };
+    auto claim = [&](Call room, int gold, int material) {
+        Offer prize(g, {room});
+        const auto& result = prize.branches[0];
+        check(result.count == 2 && result.effects[0].op == Resource && result.effects[0].id == Gold &&
+              result.effects[0].amount == gold && result.effects[1].op == Resource &&
+              result.effects[1].id == material && result.effects[1].amount == 5 && prize.commit() == 0,
+              "victory settles the correct chamber");
+        check(!Offer(g, {room}).branches[0].count, "each chamber pays once at this cave");
+    };
+    claim(den, 7000, Mercury);
+    claim(crypt, 3000, Crystal);
+    ++den.owner;
+    claim(den, 7000, Mercury);
+
+    Call invoice = g.call("emerald_tower.invoice", Visit);
+    invoice.view.day.price[Gems] = g.triggers[invoice.trigger].bill[Gems];
+    Offer attack = choose(invoice, "attack");
+    const auto& fee = attack.only();
+    check(invoice.view.day.price[Gems] == 7 && fee.op == Resource && fee.id == Sulfur && fee.amount == -15,
+          "an attack lesson adds sulfur to the standing gem bill");
+    ++attack.inputs[0].view.day.price[Gems];
+    check(attack.commit() == Stale, "an altered invoice expires the quote");
+    check(!choose(invoice, "ability").branches[0].count, "an ability adds no fee to the standing bill");
 }
 
 static void troopTrades(const char* pack)
 {
-    Game g(pack, "emerald_tower\nworkforce\nbattle_extender\n");
-    Call lesson = g.call("emerald_tower.tower", Visit, 5);
+    Game workforce(pack, "workforce\n");
+    Call retire = workforce.call("workforce.workers", Training, 2);
+    retire.view.hero = 1;
+    retire.view.day.choice = 5;
+    retire.view.day.quantity = retire.view.party.troops[5] = 3;
+    Offer hire(workforce, {retire});
+    Call payday = workforce.call("workforce.workers", Income, 2);
+    check(hire.commit() == 0 && Offer(workforce, {payday}).only().amount == 3,
+          "retiring a selected troop kind earns daily wages");
+
+    // A mod can keep a species-wide bonus in script state. Tower upgrades
+    // use the game's own creature records and only quote a lesson fee.
+    TestPack fixture;
+    Game g(fixture.write(R"(return {
+        initial=0,
+        use=function(q, bonus) return {save=bonus + q.quantity} end,
+        value=function(_, bonus) return {op="add",n=bonus} end
+    })", R"(return {bindings={
+        {rule="policy", owner="species", state={int={0,255}}, at={
+            {on="visit", object="magicWell", title="Drill", label="Train", troops={growth=1}, allow={save=true}},
+            {on="roster", stat="attack", allow={add=true}}}},
+        {name="armor", term={op="add", n=1}, at={{on="roster", stat="defense"}}}
+    }})"), "choice");
+    Call lesson = g.call("choice.policy", Visit, 5);
     lesson.view.hero = 1;
     lesson.view.day.choice = 5;
     lesson.view.day.quantity = 3;
     lesson.view.party.troops[5] = 20;
-    Call stat = g.call("emerald_tower.tower", Roster, 5);
+    Call stat = g.call("choice.policy", Roster, 5);
     stat.view.base = 10;
     Batch values{&stat, 1, 0, 255};
     int number = -1;
     const auto before = g.saved();
     Offer draft(g, {lesson});
-    check(g.project(g.session, &draft, 0, &values, &number, &error) && number == 15 &&
+    check(g.project(g.session, &draft, 0, &values, &number, &error) && number == 13 &&
           Offer(g, {stat}).branches[0].value == 10 && g.saved() == before, "preview the proposed state in isolation");
     check(!g.project(g.session, &draft, 1, &values, &number, &error) &&
           !g.project(g.session, &draft, 0, &draft.batch, &number, &error), "project only real outcomes onto derived values");
@@ -279,7 +334,7 @@ static void troopTrades(const char* pack)
     Batch twice{same, 2, 0, 255};
     check(!g.project(g.session, &draft, 0, &twice, &number, &error) &&
           std::strstr(error.text, "duplicate"), "a projection cannot count the same source twice");
-    Call defense = g.call("battle_extender.armor", Roster);
+    Call defense = g.call("choice.armor", Roster);
     defense.view.base = stat.view.base;
     Offer mixed(g, {stat, defense}, false);
     check(std::strstr(error.text, "mixed quantities"), "equal starting numbers do not fuse Attack and Defense");
@@ -290,17 +345,11 @@ static void troopTrades(const char* pack)
     check(g.project(g.session, &draft, 0, &values, &number, &error) && number == 10, "another species is unchanged");
     stat.owner = 5;
     check(draft.commit() == 0 && !g.project(g.session, &draft, 0, &values, &number, &error) &&
-          Offer(g, {stat}).branches[0].value == 15, "the preview becomes the new base for future decisions once");
+          Offer(g, {stat}).branches[0].value == 13, "the preview becomes the new base for future decisions once");
     const auto after = g.saved();
-    Offer reject(g, {lesson}, false);
-    check(!*error.text, "same species is not eligible until next week");
-    lesson.view.day.day = 8;
-    Offer waiting(g, {lesson}, false);
-    check(!*error.text, "the first tower is closed for the rest of the month");
-    ++lesson.subject;
     Offer again(g, {lesson});
-    check(again.branches[0].count == 6 && g.project(g.session, &again, 0, &values, &number, &error) &&
-          number == 20 && g.saved() == after, "later lessons require full payment and project the cumulative effect");
+    check(g.project(g.session, &again, 0, &values, &number, &error) &&
+          number == 16 && g.saved() == after, "a later offer projects the cumulative effect");
     check(g.restore(before) && !g.project(g.session, &again, 0, &values, &number, &error), "restore expires a pending forecast");
     lesson.view.day.quantity = 21;
     Offer over(g, {lesson}, false);
@@ -363,6 +412,8 @@ static void aftermath(const char* pack)
     }
     final.view.outcome = Peace;
     check(Offer(g, {final}).commit() == 0, "the native army fled");
+    Offer exhausted(g, {search}, false);
+    search.view.party.movement = 100;
     Offer claim(g, {search});
     check(claim.branches[0].count == 2 && claim.branches[0].effects[0].amount == -100 &&
           claim.branches[0].effects[1].amount == 200, "a search costs movement and halves loot before rounding");
