@@ -330,6 +330,11 @@ int heroNumber(int what, const hero* who, int value, int base, int id, int amoun
     return emit(e, r) ? r.value : value;
 }
 
+static int heroNumber(int what, const hero& who, int value)
+{
+    return unsigned(who.id) < kNumHeroes ? heroNumber(what, &who, value, value) : value;
+}
+
 // A click or a key belongs to the first rule that wants it.
 template <class Input, class Result>
 static bool taken(Event hook, const Input& e, Result& r)
@@ -427,6 +432,11 @@ bool mustering(const town& site)
     Mustering e = { site.id };
     MusteringResult r = {0};
     return emit(e, r) && r.handled;
+}
+
+int dailyMovement(const hero& who, bool sailing, int points)
+{
+    return heroNumber(sailing ? HeroNumberSailing : HeroNumberMovement, who, points);
 }
 
 }

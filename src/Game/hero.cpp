@@ -5547,7 +5547,7 @@ i32 hero::GetMobility(bool sea_movement) const
         if (gpGame->player[playerOwner].personality == AI_PERSONALITY_EXPLORER)
             mobility += 50;
     }
-    return Era::travelAllowance(mobility + Era::packMobility(this, sea_movement));
+    return Era::travelAllowance(Era::dailyMovement(*this, sea_movement, mobility));
 }
 
 i32 hero::GetMobility() const

@@ -131,7 +131,6 @@ void treasury(town& site, int newOwner, bool visible);
 int artifactSpell(int id);
 int artifactBonus(int id, int skill);
 bool freeAttack(const hero* who);
-int packMobility(const hero* who, bool sea);
 int packIncome(const hero* who, int id);
 bool allowTownless();
 int maxHeroes();

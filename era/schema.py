@@ -692,9 +692,6 @@ event("SailingSkill", dict(known=Array(mastery, 28), university=bool), dict(repl
 
 event("Combination", dict(slot=Range(0, 3)),
       dict(product=Range(-1, 170), count=Range(0, 12), parts=Array(Range(0, 170), 12)))
-event("Backpack", dict(water=bool, inventory=inventory), dict(movement=Range(0, 3000)), query=True)
-
-
 # A hero steps onto or against a map object. "Visiting" comes before the
 # game's own visit and may take its place. "Visited" comes after it.
 event("Visiting", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict(handled=bool))
@@ -1248,7 +1245,10 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
 #   moatDamage    the same for the moat
 #   vortexMana    the spell points a hero has after the Mana Vortex of the town "id"
 #                 worked by itself, which it does if this is more than before
-heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana")
+#   movement      movement points for a day on land
+#   sailing       the same at sea
+heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
+                    "movement sailing")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's

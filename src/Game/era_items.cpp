@@ -193,11 +193,9 @@ bool useItem(hero& h, const ItemUse& use, int item, int spell)
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 extern TArtifactComboTraits (&recipeTable)[kNumCombinationArtifacts];
 static ArtifactResult g_effects[kNumArtifactTypes];
-static bool g_backpack;
 
 void resetRecipes()
 {
-    g_backpack = false;
     memset(g_effects, 0, sizeof(g_effects));
     int i;
     for (i = 0; i < kNumArtifactTypes; ++i)
@@ -252,7 +250,6 @@ static void install(int slot, const CombinationResult& r)
 
 void configureRecipes()
 {
-    g_backpack = handles(onBackpack);
     for (int i = kNumStockCombinations; i < kNumCombinationArtifacts; ++i) {
         Combination e = { i - kNumStockCombinations };
         CombinationResult r = { -1 };
@@ -305,13 +302,4 @@ int packIncome(const hero* who, int id)
     return count;
 }
 
-int packMobility(const hero* who, bool sea)
-{
-    if (!g_backpack)
-        return 0;
-    Backpack e = { sea };
-    snapshotInventory(e.inventory,*who);
-    BackpackResult r = {0};
-    return emit(e, r) ? r.movement : 0;
-}
 }

@@ -16,20 +16,22 @@ end
 
 -- Count each effect once. A packed Admiral's Hat supplies only the
 -- missing components. A worn hat already supplies both.
-local function travel(e: E.Backpack, r: E.BackpackResult)
-    local body, pack = e.inventory.body, e.inventory.pack
-    local function available(id: number, together: boolean): boolean
-        return Inventory.slot(body, id) < 0 and (together or Inventory.slot(pack, id) >= 0)
+local function travel(e: E.HeroNumber, r: E.HeroNumberResult)
+    if e.what ~= "movement" and e.what ~= "sailing" then return end
+    local hero = assert(e.hero)
+    local water = e.what == "sailing"
+    if water and hero:wears(item.admiralsHat) then return end
+    local admiral = water and hero:packed(item.admiralsHat) > 0
+    local function available(id: number): boolean
+        return not hero:wears(id) and (admiral or hero:packed(id) > 0)
     end
-    if e.water and Inventory.slot(body, item.admiralsHat) >= 0 then return end
-    local admiral = e.water and Inventory.slot(pack, item.admiralsHat) >= 0
-    local ordinary = if e.water then 500 else 300
-    local minor = available(if e.water then item.seaCaptainsHat else item.equestriansGloves, admiral)
-    local major = available(if e.water then item.necklaceOfOceanGuidance else item.bootsOfSpeed, admiral)
-    if minor then r.movement = math.min(3000, r.movement + ordinary) end
-    if major then
-        r.movement += G.measure("duration", ordinary, { high = 3000 - r.movement })
+    local ordinary = if water then 500 else 300
+    local bonus = 0
+    if available(if water then item.seaCaptainsHat else item.equestriansGloves) then bonus = ordinary end
+    if available(if water then item.necklaceOfOceanGuidance else item.bootsOfSpeed) then
+        bonus += G.measure("duration", ordinary, { high = 3000 - bonus })
     end
+    r.value += bonus
 end
 
 local function pocketText(e: E.Description, r: E.DescriptionResult)

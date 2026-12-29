@@ -90,6 +90,8 @@ bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size)
 // The person at this computer asks for all recruits of a town at once. True
 // if a rule has answered.
 bool mustering(const town& site);
+// Numbers of a hero, as the rules leave them. See HeroNumber in era/schema.py.
+int dailyMovement(const hero& who, bool sailing, int points);
 }
 
 #endif

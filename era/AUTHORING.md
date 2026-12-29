@@ -493,6 +493,18 @@ owner: `owner:message`, `owner:ask` and `owner:choose` answer whenever a
 person plays that color at this computer. `ui` only speaks during the own
 turn.
 
+`HeroNumber` passes a number of a hero through every rule, for example the
+movement points for a day. `what` names the number and `value` is what the
+rules before this one made of it. The game asks often and for estimates,
+so the handler may only read, and a feature should name the number it
+wants: `"HeroNumber": {"rule": "travel", "when": {"what": "movement"}}`.
+
+```luau
+local function travel(e: E.HeroNumber, r: E.HeroNumberResult)
+    if assert(e.hero):packed(C.item.bootsOfSpeed) > 0 then r.value += 600 end
+end
+```
+
 The older layouts below serve the events that still carry their own
 state. Keep each layout in one module, in declaration order.
 
