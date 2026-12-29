@@ -14,7 +14,6 @@ local captions: {read [number]: Caption} = {
     [id.skull] = T.living_skull,
     [id.market] = T.market_of_time,
     [id.school] = T.school_of_wizardry,
-    [id.mirror] = T.mirror,
 }
 
 local function describe(e: E.Landmark, r: E.LandmarkResult)
@@ -25,7 +24,6 @@ local function describe(e: E.Landmark, r: E.LandmarkResult)
     if e.id == id.market then r.attach = "marketOfTime" end
     r.playerRecords = e.id == id.skull
     r.filterSpells = e.id == id.merchant or e.id == id.school
-    r.portal = e.id == id.mirror
     if e.id == id.academy then r.lessons = "early"
     elseif e.id == id.school then r.lessons = "late" end
 end
@@ -51,8 +49,6 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
         else
             value = Lessons.value(offer, view, if site == id.academy then 0 else 2)
         end
-    elseif site == id.mirror then
-        if view.canTravel then value = 450 end
     elseif site == id.merchant then
         if view.backpack > 0 then value = 250 end
     elseif site == id.skull then

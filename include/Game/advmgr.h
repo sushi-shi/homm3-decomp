@@ -935,7 +935,8 @@ public:
     void Disguise(TSkillMastery level);
     void WaterWalk(TSkillMastery level);
     enum GateResult { GateUnavailable, GateCancelled, GateArrived };
-    GateResult TownGate(TSkillMastery level, const Era::AdventureVisit* mirror = 0);
+    // A free gate costs no movement or mana. The computer names its town.
+    GateResult TownGate(TSkillMastery level, bool free = false, i32 wanted = -1);
     void TeleportTo(hero* who, type_point destination, const char* sample_name,
                     bool bIsRemoteMove, bool draw_changes,
                     bool is_replay);

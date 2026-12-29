@@ -1325,7 +1325,7 @@ event("Landmark", dict(id=Range(0,99), object=Range(0,231), subtype=Range(0,6553
                        attach=siteAttach),
       dict(name=Text(84), hint=Text(240), weekly=bool, monthly=bool, localSlot=Range(0,8),
            riddles=bool, supply=siteSupply, attach=siteAttach, nativeHint=bool, early=bool, species=bool,
-           artifactOrders=bool, playerRecords=bool, filterSpells=bool, portal=bool,
+           artifactOrders=bool, playerRecords=bool, filterSpells=bool,
            lessons=lessonPeriod, prayer=bool, supplySlot=Range(0,3), penaltySlot=Range(0,7),
            replace=bool))
 # One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an
@@ -1450,7 +1450,7 @@ event("AdventureEnd", dict(visit=adventure, memory=memoryCells, outcome=adventur
 # An unregistered object has site zero and no attachment.
 landmarkView = record("LandmarkView", site=Range(0,99), state=Array(integer,8), personal=Array(integer,8),
                       day=integer, week=integer, seen=bool, guarded=bool, randomMap=bool,
-                      backpack=Range(0,64), canTravel=bool, base=Array(integer,4),
+                      backpack=Range(0,64), base=Array(integer,4),
                       mastery=Array(mastery,28), freeSlots=stock, attach=siteAttach)
 # Access is queried only for a visitor carrying restrictions or a haunted town.
 # The same answer governs path planning, map passability and entry.
@@ -1493,7 +1493,7 @@ sphinxFate = record("SphinxFate", kind=Range(0,65), value=Range(-1,500), days=Ra
 # its accepted answers, requesting another page only while more is true.
 question = record("VisitQuestion", answers=Array(Text(256),8), more=bool, caption=Text(128),
                   refused=Text(512), right=Text(512), wrong=Text(512))
-visitAction = Choice("finish menu portal again battle town input find travel ask offer choose order pick box riddle fate answers stage inspect")
+visitAction = Choice("finish menu again battle town input find travel ask offer choose order pick box riddle fate answers stage inspect")
 visitRefresh = Choice("none locators dialog afterMessage")
 visitSettlement = Choice("none cancel refuse")
 event("Visit", dict(site=Range(0,99), attach=siteAttach, x=integer, y=integer, z=integer, terrain=integer,

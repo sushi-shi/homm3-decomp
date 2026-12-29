@@ -171,15 +171,15 @@ static int personal(int heroId, int site)
 // Most visits belong to a hero across all copies of the building.
 // Player records instead belong to a player at a particular entrance.
 // The first 100 LandmarkRoll keys are reserved for shared stock. The
-// first LandmarkDay rows track the AI's free Town Portal destinations
-// and the offers its heroes could not take today.
-enum { ArrivalRows = kNumHeroes*MAX_TOWNS_ON_MAP, RouteRows = ArrivalRows+kNumHeroes*100 };
+// first LandmarkDay rows track the offers a computer's heroes could not
+// take today.
+enum { RouteRows = kNumHeroes*100 };
 
 static int declinedOffer(int id, int site)
 {
     if (site >= FirstService)
         return id*ServiceSlots + site - FirstService;
-    return ArrivalRows+id*100+site;
+    return id*100+site;
 }
 
 static int localRecord(int heroId, int instance, bool service)
@@ -591,10 +591,6 @@ bool landmarkValue(i32& value, const hero& visitor, const NewmapCell& cell, cons
     }
     AdventureQuery e = {{{0}}};
     AdventureQueryResult r = {0};
-    if (s_places[site].portal) {
-        TownChoice destination;
-        e.landmark.canTravel = mirrorDestination(visitor,destination);
-    }
     if (!queryAdventure(e,r,&visitor,cell,point)) {
         value = 0;
         return service && s_places[site].replace;
@@ -783,39 +779,6 @@ bool TownChoice::before(const TownChoice& other) const
     if (z != other.z)
         return z < other.z;
     return y != other.y ? y < other.y : x < other.x;
-}
-
-// A free portal cannot improve a route to a town this hero already
-// reached for free today. Prefer home towns with recruits available.
-bool mirrorDestination(const hero& who, TownChoice& chosen)
-{
-    if (who.flags & hero::HERO_FLAG_IN_BOAT)
-        return false;
-    int best=-1;
-    for (int i=0; i<gpGame->townPool.size(); ++i) {
-        const town& t=gpGame->townPool[i];
-        if (t.occupyingHero!=eHeroNone || !gpGame->OnSameTeam(who.playerOwner,t.playerOwner) ||
-            read(LandmarkDay,who.id*MAX_TOWNS_ON_MAP+i)==gpGame->get_current_turn())
-            continue;
-        int score=0;
-        if (who.playerOwner==t.playerOwner) {
-            ++score;
-            for (int tier=0; tier<7; ++tier)
-                if (t.population[tier]>0 || t.population[tier+7]>0)
-                    score+=tier+1;
-        }
-        if (score>best) {
-            TownChoice offer={i,t.mapX,t.mapY,t.mapZ,t.townType,t.playerOwner};
-            chosen=offer;
-            best=score;
-        }
-    }
-    return best>=0;
-}
-
-void mirrorArrival(const hero& who, int townId)
-{
-    store(LandmarkDay,who.id*MAX_TOWNS_ON_MAP+townId,gpGame->get_current_turn());
 }
 
 static void ownTowns(int player, std::vector<TownChoice>& towns)
@@ -2031,15 +1994,6 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
             if (gpAdvManager && activeListener(listener) && activation.refresh(who,cell))
                 gpAdvManager->CompleteDraw(true);
             return VisitReplyClaim;
-        } else if (r.action == VisitPortal) {
-            if (!gpAdvManager)
-                return VisitReplyRefuse;
-            if (human)
-                setMapWait(false);
-            const advManager::GateResult gate = gpAdvManager->TownGate(eMasteryExpert, &activation);
-            if (gate == advManager::GateCancelled)
-                return VisitReplyCancel;
-            return gate == advManager::GateArrived ? VisitReplyClaim : VisitReplyRefuse;
         } else if (r.action == VisitBattle) {
             if (!siteFight(who, point, e, r)) {
                 if (human && r.prompt[0] && activeListener(listener))

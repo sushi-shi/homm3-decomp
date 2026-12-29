@@ -389,6 +389,20 @@ int heroAddExperience(hero& self, Call& c)
     return Done;
 }
 
+int heroSailing(hero& self, Call& c) { return number(c, (self.flags & hero::HERO_FLAG_IN_BOAT) != 0); }
+
+int heroTownPortal(hero& self, Call& c)
+{
+    if (!gpAdvManager || gpGame->GetCurrHeroId() != self.id || self.playerOwner != giCurPlayer)
+        return refuse(c, "only the hero on the move can travel");
+    if (!findTown(c.args[0]) && !watching())
+        return refuse(c, "nobody can choose a town");
+    if (watching())
+        setMapWait(false);
+    return gpAdvManager->TownGate(eMasteryExpert, true, c.args[0]) == advManager::GateArrived
+        ? Done : refuse(c, "the hero did not travel");
+}
+
 int heroOfferTroops(hero& self, Call& c)
 {
     const int unit = c.args[0], count = c.args[1];

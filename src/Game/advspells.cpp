@@ -374,24 +374,17 @@ void advManager::DimensionDoor(TSkillMastery level)
 // With advanced Town Portal the player chooses an unoccupied allied
 // town. At lower levels, choose the nearest allied town in the map
 // plane and only then check whether another hero is there.
-advManager::GateResult advManager::TownGate(TSkillMastery level, const Era::AdventureVisit* mirror)
+advManager::GateResult advManager::TownGate(TSkillMastery level, bool free, i32 wanted)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellPortal];
     const i32 movement_cost[kNumMasteries + 1] = {
         TELEPORT_MOVE_COST, TELEPORT_MOVE_COST,
         TELEPORT_MOVE_COST, EXPERT_TELEPORT_MOVE_COST
     };
-    // Only the Mirror visit that opened this window waives the price.
-    // A nested spell has its own caller and still pays the normal cost.
     hero* who = gpGame->GetCurrHero();
-    NewmapCell* source;
-    if (mirror && (!mirror->refresh(who,source) || !who || who->id != gpGame->GetCurrHeroId()))
-        return GateUnavailable;
-    const i32 day = mirror ? gpGame->get_current_turn() : 0;
-    Era::TownChoice chosen = {-1};
     i32 selectedTown = NO_TOWN_ID;
 
-    if (!mirror && who->currMobility < movement_cost[level]) {
+    if (!free && who->currMobility < movement_cost[level]) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NEEDS_MOVEMENT],
                          NORMAL_DIALOG_DEFAULT);
@@ -420,34 +413,23 @@ advManager::GateResult advManager::TownGate(TSkillMastery level, const Era::Adve
         return GateUnavailable;
     }
 
-    const bool automatic = mirror && !gpGame->IsHuman(who->playerOwner);
+    const bool automatic = u32(wanted) < gpGame->townPool.size();
     if (automatic) {
-        if (!Era::mirrorDestination(*who, chosen))
+        if (!gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[wanted].playerOwner))
             return GateUnavailable;
-        selectedTown = chosen.id;
+        selectedTown = wanted;
     } else if (level >= eMasteryAdvanced) {
-        std::vector<Era::TownChoice> offered;
         TTownGateWindow TGWindow(true);
         for (u32 i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
                 i32 townId = i;
                 if (gpGame->GetTown(townId)->occupyingHero == eHeroNone) {
                     TGWindow.AddTown(townId);
-                    if (mirror) {
-                        const town& t = gpGame->townPool[i];
-                        Era::TownChoice option = {townId,t.mapX,t.mapY,t.mapZ,t.townType,t.playerOwner};
-                        offered.push_back(option);
-                    }
                 }
             }
         }
         TGWindow.DoModal();
         selectedTown = gpWindowManager->dialogReturn;
-        if (mirror) {
-            for (u32 j = 0; j < offered.size(); ++j)
-                if (offered[j].id == selectedTown)
-                    chosen = offered[j];
-        }
     } else {
         i32 closest_town = NO_TOWN_ID;
         i32 closest_distance_2 = (std::numeric_limits<i32>::max)();
@@ -469,10 +451,6 @@ advManager::GateResult advManager::TownGate(TSkillMastery level, const Era::Adve
 
     if (selectedTown == NO_TOWN_ID)
         return GateCancelled;
-    if (mirror && (!mirror->refresh(who,source) || day != gpGame->get_current_turn() ||
-        who->id != gpGame->GetCurrHeroId() || (who->flags & hero::HERO_FLAG_IN_BOAT) ||
-        !chosen.resolve() || !gpGame->OnSameTeam(who->playerOwner, chosen.owner)))
-        return GateUnavailable;
 
     town* destination = gpGame->GetTown(selectedTown);
     if (destination->occupyingHero != eHeroNone) {
@@ -484,22 +462,13 @@ advManager::GateResult advManager::TownGate(TSkillMastery level, const Era::Adve
     }
 
     // ReMagic charges a person a part of the hero's whole movement.
-    i32 move = mirror ? 0 : Era::spellMovement(*who, eSpellPortal, movement_cost[level]);
+    i32 move = free ? 0 : Era::spellMovement(*who, eSpellPortal, movement_cost[level]);
     const type_point arrival = destination->get_location();
     TeleportTo(who, arrival, traits.m_sample, false, !automatic, false);
-    if (mirror) {
-        if (!mirror->refresh(who,source,false) || !chosen.resolve())
-            return GateUnavailable;
-        destination = gpGame->GetTown(selectedTown);
-        if (automatic)
-            Era::mirrorArrival(*who, selectedTown);
-    }
     // "game bug fixes extended.dll" (0x41D9E3): the hero who arrives learns the
     // spells of the guild, without it the one who was there.
     destination->GiveSpells(Era::plugins() ? who : NULL);
-    if (mirror && !mirror->refresh(who,source,false))
-        return GateUnavailable;
-    if (!mirror) {
+    if (!free) {
         who->currMobility -= move;
         who->currMobility = ::max(who->currMobility, 0);
         who->UseSpell(who->GetManaCost(eSpellPortal));

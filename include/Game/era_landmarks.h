@@ -67,8 +67,6 @@ struct TownChoice {
     town* resolve() const;
     bool before(const TownChoice& other) const;
 };
-bool mirrorDestination(const hero& who, TownChoice& chosen);
-void mirrorArrival(const hero& who, int townId);
 bool isMarketOfTime(const NewmapCell* cell);
 void describeLandmark(LandmarkView& e, const NewmapCell& cell, const hero* who, const type_point& point);
 bool landmarkValue(i32& value, const hero& visitor, const NewmapCell& cell, const type_point& point);

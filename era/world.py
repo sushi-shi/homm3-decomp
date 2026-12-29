@@ -527,6 +527,10 @@ get("Hero", "y", INT, "Row on the map.")
 get("Hero", "z", INT, "0 on the surface, 1 underground.")
 command("Hero", "addExperience", [("amount", INT), ("tellCap", BOOL)],
         "Award experience. Level-ups follow as usual. With `tellCap` a person learns why a hero cannot rise further.")
+get("Hero", "sailing", BOOL, "Aboard a boat.")
+command("Hero", "townPortal", [("town", Ref("Town", optional=True))],
+        "Travel to an own or allied town as with expert Town Portal, without its price. "
+        "A person chooses the town unless one is given. False if nobody travelled.")
 command("Hero", "offerTroops", [("creature", INT), ("count", INT)],
         "Creatures ask to join. A person makes room for them in a dialog, the computer decides itself.")
 command("Hero", "teleport", [("square", Ref("Square"))],

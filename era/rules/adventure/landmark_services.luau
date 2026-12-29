@@ -68,13 +68,8 @@ local function marketPlacement(e: E.MapSite, r: E.MapSiteResult)
     if eligible and G.roll(1, 10) == 1 then r.action = "market" end
 end
 
-local function portal(e: E.Visit, r: E.VisitResult)
-    if Site.claim(e, r) then r.action = "portal" end
-end
-
 return table.freeze({
     forget = forget,
     marketSites = marketSites,
     marketPlacement = marketPlacement,
-    portal = portal,
 })

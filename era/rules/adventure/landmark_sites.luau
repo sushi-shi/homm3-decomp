@@ -13,7 +13,6 @@ local owners: {read [number]: string?} = {
     [sites.skull] = "living_skull",
     [sites.market] = "market_of_time",
     [sites.school] = "school_of_wizardry",
-    [sites.mirror] = "mirror",
 }
 
 local function owns(id: number): boolean
