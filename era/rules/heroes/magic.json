@@ -18,7 +18,6 @@
       "slayerSpecialty": "Slayer can finish a wounded creature with {bonus:int} additional percentage points of health remaining."
     },
     "events": {
-      "Scenario": "spell_ledger.scenario",
       "SpellDefinition": "spell_ledger.define",
       "HeroPreset": {"rule": "spell_ledger.startingMagic", "priority": -726},
       "AdventureMagic": {"rule": "spell_casting.movement", "priority": 726},

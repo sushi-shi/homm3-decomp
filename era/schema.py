@@ -1056,12 +1056,18 @@ spellCaption = record("SpellCaption", aim=spellAim, book=bookLine)
 # The source call chooses the mounted text sheets. The subsequent calls
 # resolve every row against the names in the chosen sheet.
 summonChoices = record("SummonChoices", messenger=creatureId, greater=creatureId, orb=Range(-1,170))
+# A ward is a worn artifact subject to the Orb of Vulnerability. Hidden
+# traps require surprise. Hostile traps can also hit enemies who see them.
+spellRecipient = Choice("any living undead nonliving")
+spellTrap = Choice("ordinary hidden hostile")
+spellLimits = record("SpellLimits", ward=Range(-1,170), recipient=spellRecipient, trap=spellTrap,
+                     creatureResistance=bool, mixedSummons=bool, fullArmyWarning=bool)
 event("SpellDefinition", dict(id=Range(0, 80), flags=integer, karma=integer, name=Text(40), sheetName=Text(40), source=bool),
       dict(level=Range(0, 5), schools=Range(0, 15), cost=Array(stat, 4), power=integer,
            effect=Array(integer, 4), probability=Array(Range(0, 100), 9),
            value=Array(integer, 4), damage=bool, text=Choice("stock scripts classes"), adventure=bool,
            scroll=scrollSpec, caption=spellCaption, sheet=Text(32), rumours=Text(32),
-           summon=summonChoices, recast=bool), query=True)
+           summon=summonChoices, recast=bool, limits=spellLimits), query=True)
 
 
 event("ClassIdentity", dict(hero=Range(0, 155), profession=Range(0, 17), ability=integer, subject=integer),
@@ -1912,9 +1918,13 @@ event("Settlement",dict(site=integer, policy=policy),
 event("HeroNote",dict(hero=Range(0,155), policy=policy),dict(biography=Text(640), notice=Text(720)))
 
 
+# The Orb of Vulnerability suppresses immunity, but innateResistance
+# applies even under the Orb. A zero revivalTier imposes no tier limit.
 event("MonsterPerk", dict(unit=creatureId, trained=bool),
       dict(spell=Range(-1,80), rank=mastery, counters=stat, reach=stat,
-           penetration=Range(0,100), slowImmune=bool, decay=bool, duration=stat, reachBelow=stat))
+           penetration=Range(0,100), slowImmune=bool, decay=bool, duration=stat, reachBelow=stat,
+           spellImmune=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
+           revivalTier=Range(0,8)))
 event("TroopLoss", dict(unit=creatureId, count=damage), dict(lost=damage))
 event("MagicExposure", dict(unit=creatureId, spell=integer), dict(percent=Range(0,1000)))
 # Reactions can apply a short influence, cast as the attacker, or just
@@ -3056,6 +3066,7 @@ def generate():
                            ("ActorSubject", actorSubject), ("ActorAction", actorAction), ("TavernStage", tavernStage),
                            ("AIActivity", aiActivity), ("ItemStage", itemStage),
                            ("CharterPhase", charterPhase), ("RuleTime", ruleTime),
+                           ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
                            ("Aim", spellAim), ("BookLine", bookLine), ("PreviewLine", previewLine), ("GuildView", guildView),
                            ("OfferOrder", offerOrder), ("StockOrderKind", stockOrder),
                            ("ProjectStep", projectStep), ("ProjectAction", projectAction),

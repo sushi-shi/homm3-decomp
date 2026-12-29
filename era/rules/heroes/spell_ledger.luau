@@ -4,10 +4,6 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local spell = require("./hero_spells").id
 
-local function scenario(_: E.Scenario, r: E.ScenarioResult)
-    r.remagic = true
-end
-
 type SpellRow = {
     level: number, schools: number, power: number,
     effect: {number}?, probability: {number}, value: {number},
@@ -119,8 +115,11 @@ local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
         r.text = "scripts"
         return
     end
+    if e.id == spell.deathRipple then r.limits.recipient = "living" end
     if e.id >= spell.summonFire and e.id <= spell.summonAir then
         local index = e.id - spell.summonFire + 1
+        r.limits.mixedSummons = true
+        r.limits.fullArmyWarning = true
         r.summon.messenger = messengers[index]
         r.summon.orb = orbs[index]
     end
@@ -183,4 +182,4 @@ local function startingMagic(e: E.HeroPreset, r: E.HeroPresetResult)
     r.mana = r.primary[3] * 10
 end
 
-return table.freeze({scenario = scenario, define = define, startingMagic = startingMagic})
+return table.freeze({define = define, startingMagic = startingMagic})

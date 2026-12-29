@@ -102,7 +102,14 @@ local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
         return
     end
     if table.find(renew, e.id) then r.recast = true end
-    if e.id >= 66 and e.id <= 69 then r.summon.greater = greater[e.id - 65] end
+    -- These combat rules also apply when another mod supplies the sheet.
+    if e.id >= C.spell.quicksand then r.limits.creatureResistance = true end
+    if r.limits.ward == C.item.badgeOfCourage then r.limits.ward = -1 end
+    if e.id == C.spell.landMine then r.limits.trap = "hostile" end
+    if e.id >= C.spell.summonFire and e.id <= C.spell.summonAir then
+        r.limits.mixedSummons = true
+        r.summon.greater = greater[e.id - C.spell.summonFire + 1]
+    end
     if e.id >= 70 or G.enabled("remagic") then return end
     local entry = spells[e.id]
     r.level = entry.level

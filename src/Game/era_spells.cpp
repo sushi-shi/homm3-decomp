@@ -8,6 +8,7 @@
 #include "herospec.h"
 #include "artifact.h"
 #include "spells.h"
+#include "spelldefs.h"
 #include "dialogbox.h"
 #include "kb.h"
 #include "message.h"
@@ -242,6 +243,48 @@ static ScrollSpec s_scrolls[kNumSpells];
 static SpellCaption s_captions[kNumSpells];
 static SummonChoices s_summons[kNumSpells];
 static bool s_recast[kNumSpells];
+static SpellLimits s_limits[kNumSpellsAndCreatureEffects];
+static TSpellTraits* g_spells;
+
+// Seed the draft with Complete's restrictions. Creature effects have
+// their own rows even when they cannot appear in a hero's spellbook.
+static const SpellLimits& ordinaryLimits(int spell)
+{
+    static const SpellLimits ordinary = {-1};
+    static const SpellLimits mind = {eArtifactBadgeOfCourage};
+    static const SpellLimits mine = {-1,SpellRecipientAny,SpellTrapHidden};
+    if (spell == eSpellLandMine)
+        return mine;
+    return unsigned(spell)<kNumSpellsAndCreatureEffects && IsMindSpell(spell) ? mind : ordinary;
+}
+
+const SpellLimits& spellLimits(int spell)
+{
+    return g_spells && unsigned(spell)<kNumSpellsAndCreatureEffects
+        ? s_limits[spell] : ordinaryLimits(spell);
+}
+
+bool canLayTrap(int spell,bool enemyNative)
+{
+    return !enemyNative || spellLimits(spell).trap!=SpellTrapHidden;
+}
+
+bool acceptsSpellTarget(int spell,unsigned attributes)
+{
+    switch (spellLimits(spell).recipient) {
+    case SpellRecipientLiving:    return (attributes & creatureAlive)!=0;
+    case SpellRecipientUndead:    return (attributes & creatureUndead)!=0;
+    case SpellRecipientNonliving: return (attributes & creatureAlive)==0;
+    default:                      return true;
+    }
+}
+
+bool spellWard(int spell,const hero* defender)
+{
+    const int artifact=spellLimits(spell).ward;
+    return defender && unsigned(artifact)<kNumArtifactTypes &&
+           defender->IsWieldingArtifact(TArtifact(artifact));
+}
 
 bool recast(const hero* who,int spell)
 {
@@ -260,7 +303,6 @@ const ScrollSpec& scrollSpec(int spell)
     return unsigned(spell) < kNumSpells ? s_scrolls[spell] : empty;
 }
 
-static TSpellTraits* g_spells;
 static TSpreadsheetResource* g_spellText;
 static const char* g_rumours[RANDOM_TAVERN_RUMOUR_COUNT];
 static TSpreadsheetResource* g_rumourText;
@@ -311,6 +353,8 @@ void configureSpells()
         return;
     g_spells = new TSpellTraits[kNumSpellsAndCreatureEffects];
     memcpy(g_spells, g_spellTraitsImp, sizeof(g_spellTraitsImp));
+    for (int spell=0; spell<kNumSpellsAndCreatureEffects; ++spell)
+        s_limits[spell]=ordinaryLimits(spell);
     SpellDefinition source = {0};
     source.source = true;
     SpellDefinitionResult files = {0};
@@ -337,6 +381,7 @@ void configureSpells()
         if (hasRow)
             strncpy(e.sheetName,g_spellText->GetSpreadsheet(row,0),sizeof(e.sheetName)-1);
         SpellDefinitionResult r = {t.m_level, t.m_school};
+        r.limits = s_limits[id];
         r.summon.messenger = r.summon.greater = r.summon.orb = -1;
         r.power = t.m_power_factor;
         r.damage = (t.m_flags & SPELL_FLAG_DAMAGE) != 0;
@@ -351,6 +396,7 @@ void configureSpells()
             r.probability[i] = t.m_townGetsItChance[i];
         if (!emit(e, r))
             continue;
+        s_limits[id] = r.limits;
         t.m_level = r.level;
         t.m_school = TSpellSchool(r.schools);
         t.m_power_factor = r.power;

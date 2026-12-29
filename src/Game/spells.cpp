@@ -22,6 +22,7 @@
 #include "era_gear.h"
 #include "era_commanders.h"
 #include "era_magic.h"
+#include "era_events.h"
 #include "era_repairs.h"
 #include "era_spell_hints.h"
 #include "era_battle_bars.h"
@@ -239,12 +240,8 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
 #endif
     switch (spellToCast) {
     case eSpellQuicksand:
-        giNextAction = COMBAT_ACTION_CAST_SPELL;
-        giNextActionExtra = spellToCast;
-        break;
-
     case eSpellLandMine:
-        if (OnNativeTerrain[opposite_combat_side(currControl)] && !Era::advancedClasses()) {
+        if (!Era::canLayTrap(spellToCast, OnNativeTerrain[opposite_combat_side(currControl)])) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
                          NORMAL_DIALOG_DEFAULT);
         } else {
@@ -456,7 +453,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         if (AbleToSummonElemental(spellToCast, currControl)) {
             giNextAction = COMBAT_ACTION_CAST_SPELL;
             giNextActionExtra = spellToCast;
-        } else if (Era::reMagic() && numArmies[currControl] >= MAX_COMBAT_ARMIES) {
+        } else if (Era::spellLimits(spellToCast).fullArmyWarning && numArmies[currControl] >= MAX_COMBAT_ARMIES) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET], NORMAL_DIALOG_DEFAULT);
         } else {
             sprintf(gText, (*GameText)[GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT],
@@ -539,9 +536,9 @@ bool combatManager::check_landmine(i32 hex, army* current_army,
 
     TObstacle* obstacle = &GetObstacle(hex);
 
-    // With Advanced Classes native creatures see the mines and step on them.
-    if (Era::advancedClasses() ? obstacle->owner == current_army->get_owning_side()
-                               : obstacle->IsVisible(current_army->get_owning_side()))
+    const i32 side = current_army->get_owning_side();
+    if (Era::spellLimits(eSpellLandMine).trap == Era::SpellTrapHostile
+            ? obstacle->owner == side : obstacle->IsVisible(side))
         return false;
 
     if (SpellCastWorkChance(eSpellLandMine, obstacle->owner, current_army,
@@ -780,8 +777,7 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
 
     bool spellWorks;
     i32 damage;
-    // With Advanced Classes the spells of creatures can fail as well.
-    if ((bIsMonsterSpell == eCasterCreature && !Era::advancedClasses()) || !target)
+    if (!target || (bIsMonsterSpell == eCasterCreature && !Era::spellLimits(spellId).creatureResistance))
         spellWorks = true;
     else
         spellWorks = SpellCastWorks(spellId, currControl, target, redirected,
@@ -3376,14 +3372,12 @@ void combatManager::SetMassSpellInfluence(const hero* casting_hero, SpellID spel
     for (i32 side = 0; side < NUM_SIDES; side++) {
         for (i32 i = 0; i < numArmies[side]; i++) {
             army* target = &Armies[side][i];
+            const int minimum = Era::perks(target->armyType).massThreshold;
             if (!target->spellInfluence[eSpellHypnotize]
                 && SpellCastWorks(spell, casting_side, target, false,
                                   creature_spell)
-                // NoMagic (0x5A6A5C): the roll of Diamond and Darkness Dragons is
-                // always the worst one.
-                && !(Era::plugins()
-                     && (target->armyType == eCreatureDiamondDragon || target->armyType == eCreatureDarknessDragon)
-                     && SpellCastWorkChance(spell, casting_side, target, false, true, creature_spell) < 1.0f)) {
+                && (!minimum || SpellCastWorkChance(spell, casting_side, target, false, true, creature_spell)
+                    >= minimum / 100.0)) {
                 target->SetSpellInfluence(spell, power, level, casting_hero);
                 ArmyEffected[side][i] = true;
             }
@@ -4152,6 +4146,8 @@ double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
     hero* targetHero = target_army->get_controller();
     TCreatureType target_army_type = target_army->armyType;
     const TSpellTraits& spell_traits = akSpellTraits[spellId];
+    if (!Era::acceptsSpellTarget(spellId,target_army->sMonInfo.attributes))
+        return 0.0f;
 
     if (m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
         i32 maxLevel = MAX_SPELL_LEVEL_ON_CURSED_GROUND;
@@ -4250,10 +4246,6 @@ double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
             return 0.0f;
         break;
     }
-    case eSpellDeathRipple:
-        if (Era::reMagic() && !target_army->Is(creatureAlive))
-            return 0.0f;
-        break;
     case eSpellFirestorm:
         if (targetHero
             && targetHero->IsWieldingArtifact(eArtifactArmageddonsBlade))
@@ -4279,14 +4271,14 @@ double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
         i32 value;
         if (creature_spell == eCasterCreature) {
             const army* caster = get_current_army();
-            // The Soul Eater can raise creatures up to tier five. The
-            // selection outline is gone during resolution and quick battles.
-            if (Era::plugins() && target_army->sMonInfo.level > 4 &&
-                (caster->armyType == eCreatureCommanderAttacker + eTownNecropolis ||
-                 caster->armyType == eCreatureCommanderDefender + eTownNecropolis))
+            // The same limits apply when the selection outline is gone,
+            // including resolution and quick battles. Levels start at zero.
+            const int tier = Era::perks(caster->armyType).revivalTier;
+            if (tier && target_army->sMonInfo.level >= tier)
                 return 0.0f;
-            if (caster->armyType == eCreatureArchangel || caster->armyType == eCreatureSupremeArchangel)
-                value = caster->numTroops * ARCHANGEL_RESURRECTION_HP;
+            const i32 power = caster->resurrection_power();
+            if (power > 0)
+                value = caster->numTroops > INT_MAX / power ? INT_MAX : caster->numTroops * power;
             else
                 value = caster->numTroops * PIT_LORD_RESURRECTION_HP;
         } else {
@@ -4572,7 +4564,7 @@ bool combatManager::AbleToSummonElemental(SpellID spell, i32 side)
     // can be summoned, although AddArmy could reuse a dead one's slot.
     if (numArmies[side] >= MAX_COMBAT_ARMIES)
         return false;
-    if (Era::advancedClasses() || Era::reMagic() || SummonedElemental[side] == eCreatureNone)
+    if (Era::spellLimits(spell).mixedSummons || SummonedElemental[side] == eCreatureNone)
         return true;
     return get_elemental_type(spell) == SummonedElemental[side];
 }

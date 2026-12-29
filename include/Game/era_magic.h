@@ -32,7 +32,11 @@ public:
     bool collect();
 };
 void snapshotCast(CastContext& cast, const hero* caster, int spell, int power, int mastery);
-bool reMagic();
+struct SpellLimits;
+const SpellLimits& spellLimits(int spell);
+bool canLayTrap(int spell, bool enemyNative);
+bool acceptsSpellTarget(int spell, unsigned attributes);
+bool spellWard(int spell, const hero* defender);
 bool reflectsSpell(const army* target, int spell, int side);
 void reflectMagic(combatManager& battle);
 void assignSiteSpells();

@@ -226,7 +226,7 @@ static bool cast(combatManager& b, SpellID spell, const Listener& who, const Bat
             return false;
         landing = hexes[Random(0,count-1)];
     } else if (mode == 5) {
-        if (spell == eSpellLandMine && b.OnNativeTerrain[COMBAT_DEFENDER] && !advancedClasses())
+        if (!canLayTrap(spell,b.OnNativeTerrain[COMBAT_DEFENDER]))
             return false;
         for (int hex = 0; hex < COMBAT_GRID_CELLS; ++hex)
             if (freeHex(b,hex) && !b.cell[hex].iBodiesInHex) {

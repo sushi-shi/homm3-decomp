@@ -35,6 +35,7 @@
     },
     "events": {
       "Creature": {"rule": "combat_defaults.creature", "priority": 1000},
+      "MonsterPerk": {"rule": "combat_defaults.magic", "priority": 1000},
       "FirstAid": {"rule": "combat_defaults.tents", "priority": 1000},
       "BankDefinition": {"rule": "bank_definitions.load", "priority": 1000},
       "BankEncounter": {"rule": "bank_encounters.challenge", "priority": 1000},

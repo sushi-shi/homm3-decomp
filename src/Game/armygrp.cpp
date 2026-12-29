@@ -3,6 +3,9 @@
 #include "era_repairs.h"
 #include "era_commanders.h"
 #include "era_career.h"
+#include "era_magic.h"
+#include "era_instinct.h"
+#include "era_events.h"
 #include "era_talents.h"
 #include "era_field_training.h"
 #include "era_field.h"
@@ -365,6 +368,10 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
     const TCreatureTypeTraits* creatureRec = &akCreatureTypeTraits[target_army_type];
     // With ERA a stack in battle counts with what it is now.
     u32 attrs = target_army && Era::plugins() ? target_army->sMonInfo.attributes : creatureRec->attributes;
+    // Battle targeting already applied this rule to the live stack.
+    // An off-field estimate has only the creature's ordinary traits.
+    if (!target_army && !Era::acceptsSpellTarget(spell,attrs))
+        return 0.0f;
     const TSpellTraits* spellRec = &akSpellTraits[spell];
     const bool friendly = !hostile && spellRec->m_karma > 0;
     float chance;
@@ -479,17 +486,15 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         // Continue with creature and hero resistance.
         break;
     }
+    const Era::MonsterPerkResult& magic = Era::perks(target_army_type);
     chance = 1.0f;
     if (!(casting_hero
             && casting_hero->IsWieldingArtifact(eArtifactOrbOfVulnerability))
         && !(target_hero
             && target_hero->IsWieldingArtifact(eArtifactOrbOfVulnerability))) {
-        if (IsMindSpell(spell)) {
-            if ((attrs & creatureImmuneToMindSpells)
-                || (target_hero && !Era::advancedClasses()
-                    && target_hero->IsWieldingArtifact(eArtifactBadgeOfCourage)))
-                return 0.0f;
-        }
+        if (magic.spellImmune || (IsMindSpell(spell) && (attrs & creatureImmuneToMindSpells))
+            || Era::spellWard(spell,target_hero))
+            return 0.0f;
         if ((attrs & creatureImmuneToFireSpells)
             && (spellRec->m_school & eSchoolFire))
             return 0.0f;
@@ -531,13 +536,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
                 return 0.0f;
             break;
         case eCreatureBlackDragon:
-        case eCreatureDiamondDragon:
-        case eCreatureDarknessDragon:
         case eCreatureMagicElemental:
-        case eCreatureEmissaryOfWar:
-        case eCreatureEmissaryOfPeace:
-        case eCreatureEmissaryOfMana:
-        case eCreatureEmissaryOfLore:
             return 0.0f;
         default:
             // Other creatures use the standard resistance chance.
@@ -556,10 +555,10 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
     if (friendly) {
         return 1.0f;
     }
-    // The Dracolich resists even under an Orb. Its innate bonus is also
-    // known to the AI when it has only a creature type to work with.
-    if (target_army_type == eCreatureDracolich && Era::plugins())
-        chance -= 0.2f;
+    // This part of resistance survives either Orb and applies to
+    // off-field estimates that only know the creature type.
+    if (magic.innateResistance)
+        chance -= magic.innateResistance / 100.0f;
     if (chance < 0.0f)
         chance = 0.0f;
     return chance;

@@ -215,9 +215,9 @@ static bool apply(const InstinctResult& r, army& source, army& target)
     const int defense = target.sMonInfo.defenseSkill;
     // A resistance-only request still needs a legal, non-immune target.
     const bool cast = !direct && r.by != InstinctByResist;
-    // Area spells check each recipient. Advanced Classes checks every
-    // creature cast. A short influence needs its own resistance roll.
-    if (cast && (advancedClasses() || !SpellTargetsASingleArmy(id,r.rank))) {
+    // Let CastSpell roll exactly once when it handles resistance itself.
+    // Area spells make that roll separately for each recipient.
+    if (cast && (spellLimits(id).creatureResistance || !SpellTargetsASingleArmy(id,r.rank))) {
         if (!b.ValidSpellTargetArmy(id,side,&target,true,combatManager::eCasterCreature))
             return false;
     } else if (!b.SpellCastWorks(id,side,&target,false,combatManager::eCasterCreature))
