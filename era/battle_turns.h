@@ -14,45 +14,39 @@ struct ActionRecord {
     bool active, placement, morale;
 };
 
-// What the scripts keep for one stack.
+// Undo the exact increment, even if the hero's Power or spell changes.
+struct TimedStat {
+    int spell, amount;
+};
+
+// Each spell mark belongs to the current occupant of this slot.
 struct MasterStack {
-    int rays;           // Disrupting Rays of a Master on it
-    int physical, shield; // Last reflected blow and the shield bearer's generation
-    int burn;           // more fire from arrows
-    int wallHealth, wallDamage; // actual increments from an adjacent Force Field
-    int place;          // hex before a Teleport
-    int berserk;        // turns of Berserk before the action
-    int stone, rage, pace; // first-round bonuses still applied to this stack
-    int weakness;       // one on the round of the cast
-    bool servant;       // successful Animate Dead, leech still available
-    bool blessed, precise;
-    bool fireShield;    // a hero has cast it
+    SpellMarks marks;
+    int physical, shield, reflectSpell, burn;
+    int wallHealth, wallDamage;
+    TimedStat attack, defense, speed;
 };
 
 struct MasterSide {
-    bool battle[70], round[70];
-    bool summoned, water, earth, animated, sacrificed;
+    SpellHistory history;
     int alliedMorale, enemyMorale;
-    int called[4];      // round of the last elementals: fire, earth, water, air
 };
 
-// The order whose end the scripts wait for.
+// A duration or a matching target does not prove that the order landed.
+// Actual application and cancellation callbacks supply those facts.
 struct MasterOrder {
-    int side, order, hex, extra, pending;
-    int rageStack, donor, life, obstacles;
-    bool affected[42], blind[42];
+    int side, order, hex, spell, actor, donor, life, obstacles;
+    int removal, previousHex[42], before[42], removed[42];
+    bool pending, affected[42];
 };
 
-// A fresh encounter has no spell history and no pending trap. Store the
-// trap hex plus one, and identify a Mirth recipient by spawn generation.
+// Index plus one distinguishes the first obstacle or hex from absence.
 struct BattleMastery {
     MasterStack stack[42];
     MasterSide team[2];
     MasterOrder order;
-    int mines, incinerate;
-    bool berserk, spread, called[4];
-    int wall[187]; // obstacle index plus one, by anchor hex
-    int walls, mirth, mirthRound, trap;
+    int mines, incinerate, probe, trap;
+    int wall[187], walls;
 };
 
 struct BattleTurns {

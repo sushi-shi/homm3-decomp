@@ -25,6 +25,7 @@
 #include "era_arcana.h"
 #include "era_career.h"
 #include "era_hits.h"
+#include "era_strikes.h"
 #include "era_damage.h"
 #include "era_mastery.h"
 #include "era_magic.h"
@@ -37,15 +38,10 @@
 #include "battle_turns.h"
 #include "state.h"
 
-#include <stdio.h>
 #include <limits.h>
+#include <memory>
 #include <string.h>
 
-extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
-
-// The spells of a Master or Grandmaster of a magic school, "advanced classes
-// skills.erm" 20245 to 25170. The script numbers the stacks of both sides from
-// 0 to 41, and many of its rules mean only some of them.
 namespace Era {
 
 enum { kSlots=combatManager::MAX_COMBAT_ARMIES+1, kStacks=2*kSlots };
@@ -73,24 +69,6 @@ static MasterStack* slot(const army* a)
 {
     const int number=numberOf(a);
     return number<0 || !gpCombatManager || &gpCombatManager->Armies[a->group][a->index]!=a ? NULL : &masteryState().stack[number];
-}
-
-// The rank of a school, 4 for a Master and 5 for a Grandmaster.
-static int school(const hero* h,int skill)
-{
-    return h ? skillRank(h,skill) : 0;
-}
-
-static int skillOf(int spell)
-{
-    const int mask=akSpellTraits[spell].m_school;
-    return mask&eSchoolFire ? eSecSkillSchoolOfFireMagic : mask&eSchoolAir ? eSecSkillSchoolOfAirMagic :
-        mask&eSchoolWater ? eSecSkillSchoolOfWaterMagic : eSecSkillSchoolOfEarthMagic;
-}
-
-static int powerOf(const hero* h)
-{
-    return h ? h->GetPrimarySkill(ePriSkillPower) : 0;
 }
 
 static bool active(const army* a,int spell)
@@ -121,11 +99,6 @@ static army* standing(combatManager& b,int hex)
     return a && a->numTroops>0 ? a : NULL;
 }
 
-static bool machine(const army* a)
-{
-    return a->armyType>=eCreatureCatapult && a->armyType<=eCreatureArrowTower;
-}
-
 static int obstacles(combatManager& b,int hex)
 {
     return b.cell[hex].attributes&0x3F;
@@ -136,31 +109,24 @@ static void give(army* a,int spell,int turns,int rank)
     a->SetSpellInfluence(SpellID(spell),turns,TSkillMastery(rank),NULL);
 }
 
-static bool human(const hero* h)
-{
-    return h && unsigned(h->playerOwner)<kNumPlayers && gpGame->IsHuman(h->playerOwner);
-}
-
-// New occupants do not inherit the previous stack's wards or modifiers.
+// A replacement can arrive before an order finishes. Drop the old
+// generation's observations as well as its marks and applied modifiers.
 void masterStack(const army& a)
 {
-    if (!advancedClasses())
-        return;
     MasterStack* m=slot(&a);
     if (!m)
         return;
     memset(m,0,sizeof(*m));
     MasterOrder& order=masteryState().order;
     const int number=numberOf(&a);
-    order.affected[number]=order.blind[number]=false;
-    if (order.rageStack==number)
-        order.rageStack=-1;
+    order.affected[number]=false;
+    order.previousHex[number]=order.before[number]=order.removed[number]=0;
+    if (order.actor==number)
+        order.actor=-1;
     if (order.donor==number)
         order.donor=-1;
 }
 
-// MasterMemory from older saves is obsolete. All of these effects belong
-// to one battle, including the first attempt before a replay.
 void clearMastery()
 {
     BattleMastery& state=masteryState();
@@ -179,7 +145,8 @@ int masterMines()
 
 void spendMine()
 {
-    --masteryState().mines;
+    if (masteryState().mines>0)
+        --masteryState().mines;
 }
 
 void incinerate(int damage)
@@ -187,7 +154,6 @@ void incinerate(int damage)
     masteryState().incinerate=damage;
 }
 
-// Fire arrows make every later fire on this stack hotter.
 void burnStack(army& a,int damage)
 {
     MasterStack* m=slot(&a);
@@ -200,14 +166,6 @@ int trapHex()
     return masteryState().trap-1;
 }
 
-// 20253 Berserk reaches one hex further only for an Expert.
-int berserkReach(int mastery,int reach)
-{
-    return advancedClasses() ? mastery==eMasteryExpert : reach;
-}
-
-// 22892 and 32157. A lethal hit is followed by BM:F and one more BM:K
-// so the body vanishes and even a Phoenix stays dead.
 void burnDamage(army& a,int damage)
 {
     a.Damage(min(damage,lifeOf(&a)));
@@ -217,89 +175,61 @@ void burnDamage(army& a,int damage)
     }
 }
 
-// 22764 and 22869 whoever stands in the flames of a Fireball or an Inferno
-// burns at the start of a round, with all that fire arrows have added.
-static void burning(combatManager& b)
-{
-    BattleMastery& state=masteryState();
-    const int fire=state.incinerate;
-    state.incinerate=0;
-    if (b.IsQuickCombat())
-        return;
-    army* found[kStacks];
-    int n=0,i;
-    for (i=0; i<kStacks; ++i) {
-        army* a=stackAt(i);
-        if (a && a->numTroops>0 && a->armyType!=eCreatureArrowTower && a->spellInfluence[eSpellSpontaneousCombustion]>0)
-            found[n++]=a;
-    }
-    if (!n)
-        return;
-    // 22911 omits the last slot of each side from its forty-byte mask.
-    bool shown[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES]={{false}};
-    for (i=0; i<n; ++i) {
-        army& a=*found[i];
-        if (a.index<combatManager::MAX_COMBAT_ARMIES)
-            shown[a.group][a.index]=true;
-        burnImpact(a,fire,state.stack[numberOf(&a)].burn);
-    }
-    launch_sample("Fireblst.wav");
-    b.ShowMassSpell(shown,eSpellEffectDeathRipple,true);
-    b.PowEffect(eSpellEffectNone,1);
-}
-
-// The recipient is known when the engine actually applies an effect.
-// A resisted cast, another caster's spell or a matching duration is insufficient.
+// A real application is distinct from a resisted cast, another caster's
+// spell and a pre-existing effect with a matching duration.
 void masterApplied(army& a,int spell,const hero* caster)
 {
-    if (!caster || !advancedClasses() || !slot(&a))
+    if (!caster || !slot(&a))
         return;
-    BattleMastery& state=masteryState();
-    if (state.order.pending!=spell || caster!=gpCombatManager->Heroes[state.order.side])
-        return;
-    state.order.affected[numberOf(&a)]=true;
+    MasterOrder& order=masteryState().order;
+    if (order.pending && order.spell==spell && caster==gpCombatManager->Heroes[order.side])
+        order.affected[numberOf(&a)]=true;
+}
+
+static int adjust(int value,int amount,int minimum)
+{
+    return max(minimum,whole(__int64(value)+amount));
 }
 
 static void withdraw(army& a,MasterStack& m,int spell)
 {
     TCreatureTypeTraits& t=a.sMonInfo;
-    if (m.stone && (spell<0 || spell==eSpellToughSkin)) {
-        t.defenseSkill=max(0,t.defenseSkill-m.stone);
-        m.stone=0;
+    if (m.defense.amount && (spell<0 || spell==m.defense.spell)) {
+        t.defenseSkill=adjust(t.defenseSkill,-m.defense.amount,0);
+        m.defense.amount=0;
     }
-    if (m.rage && (spell<0 || spell==eSpellBloodLust)) {
-        t.attackSkill=max(0,t.attackSkill-m.rage);
-        m.rage=0;
+    if (m.attack.amount && (spell<0 || spell==m.attack.spell)) {
+        t.attackSkill=adjust(t.attackSkill,-m.attack.amount,0);
+        m.attack.amount=0;
     }
-    if (m.pace && (spell<0 || spell==(m.pace>0 ? eSpellTailWind : eSpellMuckAndMire))) {
-        t.speed=max(1,t.speed-m.pace);
-        m.pace=0;
+    if (m.speed.amount && (spell<0 || spell==m.speed.spell)) {
+        t.speed=adjust(t.speed,-m.speed.amount,1);
+        m.speed.amount=0;
     }
 }
 
 void masterCanceled(army& a,int spell)
 {
-    if (!advancedClasses())
-        return;
-    BattleMastery& state=masteryState();
     MasterStack* m=slot(&a);
-    if (!m)
+    if (!m || unsigned(spell)>=kNumSpellsAndCreatureEffects)
         return;
+    MasterOrder& order=masteryState().order;
     withdraw(a,*m,spell);
-    if (spell==eSpellWeakness)
-        m->weakness=0;
-    if (spell==state.order.pending)
-        state.order.affected[numberOf(&a)]=false;
-    if (spell==eSpellBlind && a.spell_level[spell]==eMasteryExpert &&
-        state.order.order==COMBAT_ACTION_CAST_SPELL && (state.order.extra==eSpellDispel || state.order.extra==eSpellCure))
-        state.order.blind[numberOf(&a)]=true;
+    if (m->marks.expire && spell==m->marks.expire)
+        m->marks.value[spell]=0;
+    if (order.pending && spell==order.spell)
+        order.affected[numberOf(&a)]=false;
+    if (order.removal && spell==order.removal && unsigned(a.spell_level[spell])<=eMasteryExpert) {
+        int& previous=order.removed[numberOf(&a)];
+        previous=max(previous,1+int(a.spell_level[spell]));
+    }
 }
 
 // The engine recalculates morale after every action and when inspecting a
 // stack. Include the same round modifier on each calculation.
 int masterMorale(const army& a)
 {
-    if (!advancedClasses() || !slot(&a) || !a.Is(creatureAlive) || a.numTroops<1)
+    if (!slot(&a) || !a.Is(creatureAlive) || a.numTroops<1)
         return 0;
     BattleMastery& state=masteryState();
     return state.team[a.group].alliedMorale+state.team[1-a.group].enemyMorale;
@@ -307,7 +237,7 @@ int masterMorale(const army& a)
 
 // A boost changes the current recipients of a cast, or one stack
 // entering a wall's aura. Reversals use the applied amount.
-static bool spellBonus(combatManager& b, int spell, int rage, const army* stack, CastBonus& bonus)
+static bool spellBonus(combatManager& b, int spell, int expertEffect, const army* stack, CastBonus& bonus)
 {
     BattleMastery& state=masteryState();
     Listener listener;
@@ -316,8 +246,8 @@ static bool spellBonus(combatManager& b, int spell, int rage, const army* stack,
         BattleCast& e=call.input;
         const hero* source=stack ? NULL : b.Heroes[state.order.side];
         snapshotCast(e.cast,source,spell,source ? source->GetPrimarySkill(ePriSkillPower) : 0,0);
-        if (spell==eSpellBloodLust)
-            e.cast.effect[eMasteryExpert]=rage;
+        if (source)
+            e.cast.effect[eMasteryExpert]=expertEffect;
         e.hex=stack ? stack->gridIndex : state.order.hex;
         snapshotStack(e.subject,stack);
         if (stack) {
@@ -342,463 +272,32 @@ static bool spellBonus(combatManager& b, int spell, int rage, const army* stack,
     return false;
 }
 
-// 22955. Keep the actual increment so removal cannot depend on the
-// caster's current Power, equipment or spell training.
-static bool pulse(combatManager& b,int spell,int rage)
+static bool trapSite(combatManager& b,int hex)
 {
-    BattleMastery& state=masteryState();
-    CastBonus r;
-    if (!spellBonus(b,spell,rage,NULL,r))
-        return false;
-    if (r.morale) {
-        MasterSide& caster=state.team[state.order.side];
-        if (r.morale>0)
-            caster.alliedMorale=r.morale;
-        else
-            caster.enemyMorale=r.morale;
-        b.UpdateArmyLuckAndMorale();
-        return true;
-    }
-    bool any=false;
-    for (int i=0; i<kStacks; ++i) {
-        army* a=stackAt(i);
-        if (!state.order.affected[i] || !a || a->numTroops<1 || !active(a,spell))
-            continue;
-        MasterStack& m=state.stack[i];
-        TCreatureTypeTraits& t=a->sMonInfo;
-        if (r.defense) {
-            m.stone=r.defense;
-            t.defenseSkill+=m.stone;
-        }
-        if (r.attack) {
-            m.rage=r.attack;
-            t.attackSkill+=m.rage;
-        }
-        if (r.speed && !a->Is(creatureSiegeWeapon) && (r.speed>0 || t.speed>1)) {
-            m.pace=r.speed;
-            t.speed+=m.pace;
-        }
-        any=true;
-    }
-    return any;
+    return combatManager::ValidHex(hex) && !combatManager::InInvisibleColumn(hex) &&
+        !obstacles(b,hex) && !b.cell[hex].HasArmy() && !b.cell[hex].iBodiesInHex;
 }
 
-static void settle(combatManager& b)
+static void placeTrap(combatManager& b,army* by,int spell,int hex,int rank,int power,bool draw)
 {
-    BattleMastery& state=masteryState();
-    for (int i=0; i<kStacks; ++i) {
-        army* a=stackAt(i);
-        if (!a)
-            continue;
-        MasterStack& m=state.stack[i];
-        withdraw(*a,m,-1);
-        if (m.weakness)
-            m.weakness=min(26,m.weakness+1);
-        const int own=side(i);
-        const hero* h=b.Heroes[own];
-        // The elementals of a Master grow for one more round.
-        static const int kinds[4][2]={
-            {eCreatureFireElemental,eCreatureEnergyElemental},{eCreatureEarthElemental,eCreatureMagmaElemental},
-            {eCreatureWaterElemental,eCreatureIceElemental},{eCreatureAirElemental,eCreatureStormElemental}};
-        static const int skills[4]={eSecSkillSchoolOfFireMagic,eSecSkillSchoolOfEarthMagic,eSecSkillSchoolOfWaterMagic,eSecSkillSchoolOfAirMagic};
-        for (int j=0; j<4; ++j) {
-            if (!state.called[j] || !state.team[own].summoned || a->numTroops<1 || !a->Is(creatureSummoned))
-                continue;
-            const bool grand=school(h,skills[j])==5;
-            if (a->armyType!=kinds[j][grand] || roundNow()>state.team[own].called[j]+1)
-                continue;
-            const __int64 n=__int64(a->numTroops)*(powerOf(h)/2+(grand ? 120 : 110))/100;
-            a->numTroops=a->origNumTroops=whole(n);
-        }
-    }
-}
-
-// 20359 a Master's Protection may shake off the harmful spells of its school.
-static void cleanse(combatManager& b)
-{
-    static const int spells[4][5]={
-        {eSpellHypnotize},{eSpellCurse,eSpellMisfortune,eSpellBerserk,eSpellBlind},
-        {eSpellWeakness,eSpellForgetfulness},{eSpellSorrow,eSpellMuckAndMire}};
-    // The loops of the scripts count through all numbers and roll for each.
-    static const int range[4][2]={{60,60},{42,62},{45,62},{50,62}};
-    static const int skills[4]={eSecSkillSchoolOfAirMagic,eSecSkillSchoolOfFireMagic,eSecSkillSchoolOfWaterMagic,eSecSkillSchoolOfEarthMagic};
-    for (int team=0; team<2; ++team) {
-        int j;
-        bool any=false;
-        for (j=0; j<4; ++j)
-            any|=masteryState().team[team].battle[eSpellProtectionFromAir+j];
-        const hero* h=b.Heroes[team];
-        if (!any || !h)
-            continue;
-        for (int i=team*kSlots; i<(team+1)*kSlots; ++i) {
-            army* a=stackAt(i);
-            if (!a)
-                continue;
-            for (j=0; j<4; ++j) {
-                const int guard=eSpellProtectionFromAir+j;
-                const int rank=school(h,skills[j]);
-                if (a->spellInfluence[guard]<=0 || a->spell_level[guard]!=eMasteryExpert || rank<4)
-                    continue;
-                const int chance=min(75,powerOf(h)/2+(rank==5 ? 30 : 10));
-                for (int id=range[j][0]; id<=range[j][1]; ++id) {
-                    const int roll=SRandom(0,99);
-                    for (int k=0; k<5 && spells[j][k]; ++k)
-                        if (spells[j][k]==id && a->spellInfluence[id]>0 && roll<chance) {
-                            a->spellInfluence[id]=1;
-                            hitSound("CURE.wav");
-                        }
-                }
-            }
-        }
-    }
-}
-
-void masterRound(combatManager& b)
-{
-    if (!advancedClasses() || b.InPlacementPhase)
+    if (!by || by->numTroops<1 || !trapSite(b,hex))
         return;
     BattleMastery& state=masteryState();
-    const bool first=!roundNow();
-    bool morale=false;
-    for (int j=0; j<2; ++j) {
-        MasterSide& f=state.team[j];
-        morale|=f.alliedMorale!=0 || f.enemyMorale!=0;
-        f.alliedMorale=f.enemyMorale=0;
-    }
-    if (morale)
-        b.UpdateArmyLuckAndMorale();
-    if (!b.IsQuickCombat()) {
-        int i;
-        if (!first)
-            settle(b);
-        state.spread=false;
-        static const int spells[]={eSpellMuckAndMire,eSpellTailWind,eSpellBless,eSpellToughSkin,eSpellBloodLust,
-            eSpellDeathRipple,eSpellSacredBreath};
-        for (int team=0; team<2; ++team)
-            for (i=0; i<int(sizeof(spells)/sizeof(spells[0])); ++i)
-                state.team[team].round[spells[i]]=false;
-    }
-    if (!first) {
-        cleanse(b);
-        burning(b);
-    }
-}
-
-// One hex of quicksand or a land mine, as BM:Q places it for a stack.
-void layTrap(combatManager& b,army* by,int spell,int hex,bool draw)
-{
-    BattleMastery& state=masteryState();
-    if (!by || by->numTroops<1 || !combatManager::ValidHex(hex) || combatManager::InInvisibleColumn(hex) ||
-        obstacles(b,hex) || b.cell[hex].HasArmy() || b.cell[hex].iBodiesInHex)
-        return;
     const int quick=gConfig.QuickCombat;
     if (!draw)
         gConfig.QuickCombat=1;
     const int previous=state.trap;
     state.trap=hex+1;
-    castAs(*by,spell,hex,eMasteryExpert,3,false);
+    castAs(*by,spell,hex,rank,power,false);
     state.trap=previous;
     gConfig.QuickCombat=quick;
 }
 
-// 22687 spells on a side with a Master's Magic Mirror come back, once for
-// each of its stacks that wears one.
-static void reflect(combatManager& b,int spell)
+void layTrap(combatManager& b,army* by,int spell,int hex,bool draw)
 {
-    BattleMastery& state=masteryState();
-    static const int spells[]={42,45,50,52,54,59,61};
-    int i,count=0;
-    bool found=false;
-    for (i=0; i<int(sizeof(spells)/sizeof(spells[0])); ++i)
-        found|=spell==spells[i];
-    const int own=state.order.side,foe=1-own;
-    const hero* h=b.Heroes[foe];
-    if (!found || !state.team[foe].battle[eSpellBacklash] || school(h,eSecSkillSchoolOfAirMagic)<4)
-        return;
-    for (i=foe*kSlots; i<(foe+1)*kSlots; ++i)
-        count+=stackAt(i) && stackAt(i)->numTroops>0 && stackAt(i)->spellInfluence[eSpellBacklash]>0;
-    army* choice[kSlots];
-    int goals=0;
-    for (i=0; i<kSlots; ++i) {
-        army* a=stackAt(own*kSlots+i);
-        if (a && a->numTroops>0 && !machine(a))
-            choice[goals++]=a;
-    }
-    if (!goals)
-        return;
-    while (count-->0)
-        give(choice[SRandom(0,goals-1)],spell,powerOf(h),eMasteryExpert);
+    placeTrap(b,by,spell,hex,eMasteryExpert,3,draw);
 }
 
-// 20455 and the other handlers before an action.
-void masterOrder(combatManager& b,army* actor,int order,int hex,int extra)
-{
-    if (!advancedClasses() || b.InPlacementPhase || unsigned(b.currControl)>1)
-        return;
-    BattleMastery& state=masteryState();
-    const int own=b.currControl;
-    MasterOrder& o=state.order;
-    memset(&o,0,sizeof(o));
-    o.rageStack=o.donor=-1;
-    o.side=own;
-    o.order=order;
-    o.hex=hex;
-    o.extra=extra;
-    const bool cast=order==COMBAT_ACTION_CAST_SPELL && unsigned(extra)<kNumSpells;
-    const int spell=cast ? extra : 0;
-    army* aim=standing(b,hex);
-    // 27224
-    if (spell==eSpellFireShield && aim)
-        state.stack[numberOf(aim)].fireShield=true;
-    if (b.IsQuickCombat())
-        return;
-    const hero* h=b.Heroes[own];
-    MasterSide& f=state.team[own];
-    int i;
-    if (spell>=10 && human(h)) {
-        const int skill=skillOf(spell);
-        bool master=school(h,skill)>=4;
-        if (spell==eSpellMagicBolt)
-            master=false;
-        if (master && spell!=eSpellDispel && spell!=eSpellFrenzy && spell!=eSpellAntiMagic &&
-            (spell!=eSpellSacrifice || !f.sacrificed))
-            o.pending=spell;
-        if (master)
-            switch (spell) {
-            case eSpellMirth: case eSpellProtectionFromAir: case eSpellProtectionFromFire: case eSpellProtectionFromWater:
-            case eSpellProtectionFromEarth: case eSpellPrayer: case eSpellSorrow: case eSpellWeakness: case eSpellCurse:
-            case eSpellShield: case eSpellMisfortune: case eSpellFortune:
-                f.battle[spell]=true;
-                break;
-            case eSpellSummonFireElemental: case eSpellSummonEarthElemental: case eSpellSummonWaterElemental:
-            case eSpellSummonAirElemental:
-                f.summoned=true;
-                break;
-            case eSpellLandMine:
-                ++state.mines;
-                break;
-            case eSpellStoneWall:
-                o.obstacles=int(b.Obstacles.size());
-                break;
-            case eSpellTeleport:
-                for (i=0; i<kStacks; ++i)
-                    state.stack[i].place=stackAt(i) ? stackAt(i)->gridIndex : 0;
-                if (school(h,eSecSkillSchoolOfFireMagic)>=4)
-                    ++state.mines;
-                break;
-            case eSpellFirestorm:
-                // 24792 the own troops stand in the Armageddon better.
-                for (i=own*kSlots; i<(own+1)*kSlots; ++i)
-                    if (stackAt(i))
-                        give(stackAt(i),eSpellProtectionFromFire,1,eMasteryExpert);
-                break;
-            case eSpellBerserk:
-                state.berserk=true;
-                break;
-            case eSpellAnimateDead:
-                o.life=lifeOf(aim);
-                break;
-            case eSpellSacrifice:
-                o.donor=numberOf(standing(b,b.giNextActionGridIndex2));
-                break;
-            }
-    }
-    const int acting=numberOf(actor);
-    const bool turn=actor && actor->group==own;
-    // 22160 Bloodlust waits for a stack to kill in this blow.
-    if (f.round[eSpellBloodLust] && order==COMBAT_ACTION_ARMY_MELEE_ATTACK && turn && active(actor,eSpellBloodLust) &&
-        school(h,eSecSkillSchoolOfFireMagic)>=4 && aim)
-        o.rageStack=acting;
-    if (state.berserk)
-        for (i=0; i<kStacks; ++i)
-            state.stack[i].berserk=stackAt(i) ? stackAt(i)->spellInfluence[eSpellBerserk] : 0;
-    // 22457
-    if (turn && active(actor,eSpellMirth) && school(h,eSecSkillSchoolOfWaterMagic)>=4 && actor->Is(creatureMorale)) {
-        state.mirth=stackGeneration(*actor);
-        state.mirthRound=roundNow();
-    }
-    if (cast)
-        reflect(b,spell);
-}
-
-// 23255. Only the donor consumed by this cast may become a martyr.
-static void martyr(combatManager& b)
-{
-    BattleMastery& state=masteryState();
-    const int own=state.order.side;
-    army* a=stackAt(state.order.donor);
-    if (!a || a->group!=own || !a->Is(creatureSacrificed) || !unitAvailable(a->armyType) ||
-        !combatManager::ValidHex(a->gridIndex) || b.cell[a->gridIndex].HasArmy() ||
-        b.numArmies[own]>=combatManager::MAX_COMBAT_ARMIES)
-        return;
-    const int start=max(1,int(a->origNumTroops));
-    army* raised=b.AddArmy(ECombatSide(own),a->armyType,1,a->gridIndex,0,1);
-    if (!raised)
-        return;
-    TCreatureTypeTraits& t=raised->sMonInfo;
-    const __int64 life=__int64(t.hitPoints)*start/3,strength=__int64(t.damageHighBound)*start;
-    t.hitPoints=raised->origHitPoints=max(1,whole(life));
-    t.damageHighBound=whole(strength);
-    give(raised,eSpellSacrifice,10,eMasteryExpert);
-    give(raised,eSpellTailWind,3,eMasteryExpert);
-    state.team[own].sacrificed=true;
-}
-
-// 20773 behind the improved spell of a human.
-static void improve(combatManager& b,int spell,int rage)
-{
-    BattleMastery& state=masteryState();
-    const int own=state.order.side,foe=1-own;
-    const hero* h=b.Heroes[own];
-    MasterSide& f=state.team[own];
-    MasterSide& g=state.team[foe];
-    army* aim=standing(b,state.order.hex);
-    int i;
-    switch (spell) {
-    case eSpellToughSkin:
-        f.battle[spell]=true;
-    case eSpellBloodLust: case eSpellTailWind: case eSpellMuckAndMire:
-        if (!f.round[spell])
-            f.round[spell]=pulse(b,spell,rage);
-        if (spell==eSpellTailWind)
-            g.round[eSpellMuckAndMire]=false;
-        if (spell==eSpellMuckAndMire)
-            g.round[eSpellTailWind]=false;
-        break;
-    case eSpellStoneWall: {
-        const int hex=state.order.hex;
-        if (!combatManager::ValidHex(hex) || !(b.cell[hex].attributes&hexcell::IS_STONEWALL))
-            break;
-        const int id=b.cell[hex].obstacleIndex;
-        if (id>=state.order.obstacles && unsigned(id)<b.Obstacles.size() &&
-            b.Obstacles[id].owner==own && b.Obstacles[id].grid_index==hex) {
-            if (!state.wall[hex])
-                ++state.walls;
-            state.wall[hex]=id+1;
-        }
-        break;
-    }
-    case eSpellWeakness:
-        for (i=0; i<kStacks; ++i)
-            if (state.order.affected[i])
-                state.stack[i].weakness=1;
-        break;
-    case eSpellCure:
-        g.round[eSpellMuckAndMire]=false;
-        break;
-    case eSpellCurse:
-        g.round[eSpellBless]=false;
-        break;
-    case eSpellBless:
-        f.round[spell]=true;
-    case eSpellPrecision:
-        for (i=own*kSlots; i<(own+1)*kSlots; ++i)
-            (spell==eSpellBless ? state.stack[i].blessed : state.stack[i].precise)=true;
-        break;
-    case eSpellAirShield: case eSpellBacklash: case eSpellCounterstroke: case eSpellSlayer:
-        f.battle[spell]=true;
-        break;
-    case eSpellDeathRipple: case eSpellSacredBreath:
-        if (!f.round[spell])
-            f.round[spell]=pulse(b,spell,rage);
-        break;
-    // 23230 leaves the HP write disabled. Shield's two wards absorb damage instead.
-    case eSpellShield:
-        break;
-    case eSpellSummonFireElemental: case eSpellSummonEarthElemental: case eSpellSummonWaterElemental:
-    case eSpellSummonAirElemental:
-        state.called[spell-eSpellSummonFireElemental]=true;
-        f.called[spell-eSpellSummonFireElemental]=roundNow();
-        break;
-    case eSpellClone:
-        for (i=0; i<kStacks; ++i) {
-            army* a=stackAt(i);
-            if (a && a->Is(creatureClone) && a->numTroops>0) {
-                const __int64 n=(__int64(a->numTroops)*(school(h,eSecSkillSchoolOfWaterMagic)==5 ? 135 : 125)+99)/100;
-                a->numTroops=whole(n);
-            }
-        }
-        break;
-    case eSpellResurrection: {
-        static const int gifts[]={27,28,29,30,31,32,33,36,41,43,44,46,48,49,51,53,55,58};
-        const int gift=gifts[SRandom(0,17)];
-        if (aim)
-            give(aim,gift,2,eMasteryExpert);
-        break;
-    }
-    case eSpellDisruptiveRay:
-        if (!aim)
-            break;
-        ++state.stack[numberOf(aim)].rays;
-        if (aim->spellInfluence[eSpellToughSkin])
-            aim->CancelIndividualSpell(eSpellToughSkin);
-        break;
-    case eSpellForgetfulness:
-        // 24409
-        for (i=0; i<kStacks; ++i) {
-            army* a=stackAt(i);
-            const int rank=school(h,eSecSkillSchoolOfWaterMagic);
-            if (a && active(a,eSpellForgetfulness) && rank>=4 &&
-                SRandom(0,99)<powerOf(h)/5+(rank==5 ? 10 : 5))
-                give(a,eSpellBerserk,1,eMasteryExpert);
-        }
-        break;
-    case eSpellSacrifice:
-        martyr(b);
-        break;
-    case eSpellQuicksand:
-        // 24613
-        for (i=own*kSlots; i<(own+1)*kSlots; ++i) {
-            army* a=stackAt(i);
-            if (a && a->Is(creatureShootingArmy))
-                layTrap(b,a,eSpellQuicksand,GetAdjacentCellIndexNoArmy(a->get_second_grid_index(),
-                    ECombatDirection(own ? 4 : 1)));
-        }
-        break;
-    case eSpellTeleport: {
-        // 24649
-        army* by=&b.Armies[b.currArmyGroup][b.currArmyIndex];
-        const int last=own ? kStacks-2 : 10;
-        for (i=own*kSlots; i<=last; ++i) {
-            army* a=stackAt(i);
-            if (!a || a->gridIndex==state.stack[i].place)
-                continue;
-            int dir;
-            for (dir=0; dir<6; ++dir)
-                layTrap(b,by,eSpellLandMine,GetAdjacentCellIndexNoArmy(a->gridIndex,ECombatDirection(dir)));
-            if (a->Is(creatureDoubleWide))
-                for (dir=0; dir<6; ++dir)
-                    layTrap(b,by,eSpellLandMine,GetAdjacentCellIndexNoArmy(a->gridIndex+(own ? -1 : 1),ECombatDirection(dir)));
-        }
-        break;
-    }
-    case eSpellEarthquake:
-        // 24744. The quake shakes the opposing army.
-        for (i=foe*kSlots; i<(foe+1)*kSlots; ++i) {
-            army* a=stackAt(i);
-            if (!a || a->numTroops<1)
-                continue;
-            const int shots=a->sMonInfo.numShots;
-            if (SRandom(0,99)<min(30,powerOf(h)*3/10+15))
-                give(a,eSpellParalyze,1,eMasteryNone);
-            if (shots>0 && SRandom(0,1)==1) {
-                a->sMonInfo.numShots=max(0,shots-3);
-                hitPicture(48,a);
-            }
-        }
-        break;
-    case eSpellAnimateDead:
-        // The spell ends on the same hex even when it brings back a corpse.
-        if (!f.animated && aim && aim->group==own && aim->Is(creatureUndead) && lifeOf(aim)>state.order.life) {
-            state.stack[numberOf(aim)].servant=true;
-            f.animated=true;
-        }
-        break;
-    }
-}
-
-// 24502. Either occupied hex can touch any segment of a Master's field.
-// Count the bonus once even when several fields meet.
 static bool byWall(combatManager& b,int hex)
 {
     for (int dir=0; dir<COMBAT_DIRECTION_COUNT; ++dir) {
@@ -815,150 +314,545 @@ static bool byWall(combatManager& b,int hex)
     return false;
 }
 
-static void entrench(combatManager& b)
+// Only a wall newly created by this order, with this anchor and owner,
+// can be registered. A neighboring hex can belong to any of its segments.
+static int createdWall(combatManager& b,const MasterOrder& order)
+{
+    const int hex=order.hex;
+    if (!combatManager::ValidHex(hex) || !(b.cell[hex].attributes&hexcell::IS_STONEWALL))
+        return -1;
+    const int id=b.cell[hex].obstacleIndex;
+    return id>=order.obstacles && unsigned(id)<b.Obstacles.size() &&
+        b.Obstacles[id].owner==order.side && b.Obstacles[id].grid_index==hex ? id : -1;
+}
+
+static bool canReturn(combatManager& b,const army* donor,int own)
+{
+    return donor && donor->group==own && donor->Is(creatureSacrificed) && unitAvailable(donor->armyType) &&
+        combatManager::ValidHex(donor->gridIndex) && !b.cell[donor->gridIndex].HasArmy() &&
+        b.numArmies[own]<combatManager::MAX_COMBAT_ARMIES;
+}
+
+struct EffectPacket {
+    BattleEffects input;
+    BattleEffectsResult result;
+};
+
+// One input per batch. A resumed listener sees the result of earlier
+// commands, including cancellations, deaths and newly occupied hexes.
+static void snapshotMembers(combatManager& b,BattleEffects& e,BattleEffectsResult& r)
+{
+    const BattleMastery& state=masteryState();
+    for (int i=0; i<kStacks; ++i) {
+        EffectMember& m=e.members[i];
+        const army* a=stackAt(i);
+        snapshotActor(m.actor,a);
+        if (!m.actor.stack.generation || !a)
+            continue;
+        snapshotEffects(m.spells,*a);
+        const MasterStack& s=state.stack[i];
+        r.marks[i]=s.marks;
+        m.originalHealth=a->origHitPoints;
+        m.boosted=s.attack.amount || s.defense.amount || s.speed.amount;
+        m.wide=a->Is(creatureDoubleWide);
+        m.second=a->get_second_grid_index();
+        m.previousHex=state.order.previousHex[i];
+        m.affected=state.order.affected[i];
+        m.before=state.order.before[i];
+        m.removed=state.order.removed[i];
+        m.fortified=s.wallHealth || s.wallDamage;
+        m.nearWall=state.walls && standing(b,a->gridIndex)==a &&
+            (byWall(b,a->gridIndex) || (m.wide && combatManager::ValidHex(m.second) && byWall(b,m.second)));
+    }
+}
+
+static void snapshotBoard(combatManager& b,EffectPacket& data,int phase,int step,
+                          int actor,int spell,int expertEffect,bool returned)
+{
+    memset(&data,0,sizeof(data));
+    BattleEffects& e=data.input;
+    BattleEffectsResult& r=data.result;
+    const BattleMastery& state=masteryState();
+    const MasterOrder& order=state.order;
+    const bool action=phase==EffectPhaseOrder || phase==EffectPhaseResolve;
+    snapshotBattle(e.battle,b);
+    e.phase=phase;
+    e.step=step;
+    e.fire=state.incinerate;
+    e.returned=returned;
+    e.actor=action ? order.actor : actor;
+    e.side=action ? order.side : actor>=0 ? side(actor) : max(0,e.battle.controller);
+    e.aim=e.donor=-1;
+    if (action) {
+        e.battle.hex=order.hex;
+        e.order=order.order;
+        e.pending=order.pending;
+        spell=order.spell;
+        e.life=order.life;
+        e.aim=numberOf(standing(b,order.hex));
+        e.donor=order.donor;
+        const army* donor=stackAt(e.donor);
+        e.returnable=canReturn(b,donor,e.side);
+        e.bodies=combatManager::ValidHex(order.hex) && !b.cell[order.hex].HasArmy() &&
+            b.cell[order.hex].iBodiesInHex>0;
+        e.wall=createdWall(b,order)>=0;
+    }
+    if (unsigned(spell)<kNumSpells) {
+        const hero* h=b.Heroes[e.side];
+        snapshotCast(e.cast,h,spell,h ? h->GetPrimarySkill(ePriSkillPower) : 0,0);
+        if (phase==EffectPhaseResolve)
+            e.expert=expertEffect;
+        e.schools=akSpellTraits[spell].m_school&eSchoolAll;
+    } else {
+        e.cast.hero=e.cast.spellSpecialty=e.cast.messenger=e.cast.elemental=e.cast.greater=-1;
+    }
+    r.probe=state.probe;
+    for (int team=0; team<2; ++team) {
+        snapshotDamageTeam(e.teams[team],team,&b);
+        r.history[team]=state.team[team].history;
+    }
+    snapshotMembers(b,e,r);
+    for (int hex=0; hex<COMBAT_GRID_CELLS; ++hex) {
+        EffectCell& cell=e.hexes[hex];
+        cell.open=trapSite(b,hex);
+        for (int dir=0; dir<COMBAT_DIRECTION_COUNT; ++dir)
+            cell.adjacent[dir]=GetAdjacentCellIndexNoArmy(hex,ECombatDirection(dir));
+    }
+}
+
+static bool influence(int id)
+{
+    return id>=eSpellFirstCombatSpell && id<kNumSpellsAndCreatureEffects &&
+        ((akSpellTraits[id].m_flags&SPELL_FLAG_DURATION) || id==eSpellParalyze);
+}
+
+static bool validReturn(combatManager& b,const BattleEffects& e,const EffectReturn& a)
+{
+    if (!a.count) {
+        static const EffectReturn empty={0};
+        return memcmp(&a,&empty,sizeof(a))==0;
+    }
+    if (e.phase!=EffectPhaseResolve || !e.pending || !e.returnable || e.returned || e.donor<0 ||
+        !canReturn(b,resolveStack(e.members[e.donor].actor.stack),e.side) ||
+        !a.health.times || !a.health.divisor || !a.damage.divisor)
+        return false;
+    for (int i=0; i<2; ++i) {
+        const HitCast& gift=a.spells[i];
+        // A sacrificed stack can carry the spell that consumed it as
+        // a marker. Ordinary influences must have a duration.
+        if (!gift.turns ? gift.spell || gift.rank :
+            !influence(gift.spell) && !(gift.spell==eSpellSacrifice && gift.spell==e.cast.spell))
+            return false;
+    }
+    return true;
+}
+
+static bool validCommand(combatManager& b,const BattleEffects& e,const EffectCommand& c)
+{
+    const EffectMember& m=e.members[c.target];
+    const army* a=resolveStack(m.actor.stack);
+    if (!a || !slot(a) || c.visual>=kNumSpellEffects || !validSample(c.sound,sizeof(c.sound)))
+        return false;
+    if (c.spell && c.spell<eSpellFirstCombatSpell)
+        return false;
+    switch (c.op) {
+    case EffectOpInfluence:
+        return influence(c.spell) && c.value<=1000;
+    case EffectOpDuration:
+        return c.spell && c.value && a->spellInfluence[c.spell]>=c.value;
+    case EffectOpCancel:
+        return c.spell && active(a,c.spell);
+    case EffectOpHeal:
+        return a->numTroops>0 && a->origNumTroops>0 && a->sMonInfo.hitPoints>0;
+    case EffectOpCount:
+    case EffectOpGrow:
+        return a->numTroops>0 && c.value>0;
+    case EffectOpSpeed:
+        return a->sMonInfo.speed<=INT_MAX-c.value;
+    case EffectOpAttack:
+        return a->sMonInfo.attackSkill<=INT_MAX-c.value;
+    case EffectOpShots:
+        return c.value<=a->sMonInfo.numShots;
+    case EffectOpTrap:
+        return (c.spell==eSpellQuicksand || c.spell==eSpellLandMine) && c.value<=1000 &&
+            a->numTroops>0 && e.hexes[c.hex].open && trapSite(b,c.hex);
+    case EffectOpBurn:
+        return e.phase==EffectPhaseRound && c.spell && c.value<=e.fire && a->numTroops>0 &&
+            a->spellInfluence[c.spell]>0;
+    case EffectOpWithdraw:
+        return m.boosted;
+    case EffectOpBoost:
+        return e.phase==EffectPhaseResolve && e.pending && m.affected && c.spell==e.cast.spell &&
+            a->numTroops>0 && active(a,c.spell);
+    case EffectOpFortify:
+        return c.spell && c.spell<kNumSpells && m.nearWall && !m.fortified &&
+            a->origHitPoints>0 && standing(b,a->gridIndex)==a;
+    case EffectOpRelease:
+        return !m.nearWall && m.fortified;
+    }
+    return false;
+}
+
+// Validate the complete plan before consuming any private cell or applying
+// even the first command. A generation of zero never authorizes a write.
+static bool validEffects(combatManager& b,const BattleEffects& e,const BattleEffectsResult& r)
+{
+    if ((r.resume && r.resume<=e.step) || r.massEffect>=kNumSpellEffects ||
+        !validSample(r.massSound,sizeof(r.massSound)) || !validReturn(b,e,r.arrival) ||
+        ((r.track || r.watch || r.removal || r.mines) && e.phase!=EffectPhaseOrder) ||
+        ((r.track || r.mines) && (e.order!=COMBAT_ACTION_CAST_SPELL || e.cast.spell<eSpellFirstCombatSpell)) ||
+        (r.wall && (e.phase!=EffectPhaseResolve || !e.pending || !e.wall || createdWall(b,masteryState().order)<0)) ||
+        (r.morale && (e.phase!=EffectPhaseResolve || !e.pending)) ||
+        ((r.resetMorale || r.clearFire) && e.phase!=EffectPhaseRound) ||
+        (r.probe && (r.probe<eSpellFirstCombatSpell || r.probe>=kNumSpells)))
+        return false;
+    static const SpellMarks empty={{0}};
+    int i;
+    for (i=0; i<kStacks; ++i) {
+        const BattleActor& a=e.members[i].actor;
+        if (a.stack.generation ? !matchesActor(a,stackAt(i)) :
+            memcmp(&r.marks[i],&empty,sizeof(empty))!=0)
+            return false;
+    }
+    bool traps[COMBAT_GRID_CELLS]={false};
+    bool boosted[kStacks]={false}, walls[kStacks]={false}, burned[kStacks]={false};
+    bool mass=false;
+    for (i=0; i<r.count; ++i) {
+        const EffectCommand& c=r.commands[i];
+        if (!validCommand(b,e,c))
+            return false;
+        if (c.op==EffectOpTrap) {
+            if (traps[c.hex])
+                return false;
+            traps[c.hex]=true;
+        } else if (c.op==EffectOpBoost) {
+            if (boosted[c.target])
+                return false;
+            boosted[c.target]=true;
+        } else if (c.op==EffectOpFortify || c.op==EffectOpRelease) {
+            if (walls[c.target])
+                return false;
+            walls[c.target]=true;
+        } else if (c.op==EffectOpBurn) {
+            if (burned[c.target])
+                return false;
+            burned[c.target]=mass=true;
+        }
+    }
+    return mass || (!r.massEffect && !r.massSound[0]);
+}
+
+static void rememberEffects(combatManager& b,const BattleEffects& e,const BattleEffectsResult& r)
 {
     BattleMastery& state=masteryState();
-    for (int i=0; i<kStacks; ++i) {
-        army* a=stackAt(i);
-        if (!a)
-            continue;
-        MasterStack& m=state.stack[i];
-        const bool present=state.walls && a->armyType!=eCreatureNone && a->numTroops>0 && standing(b,a->gridIndex)==a &&
-            (byWall(b,a->gridIndex) || (a->Is(creatureDoubleWide) && byWall(b,a->get_second_grid_index())));
-        if (present==(m.wallHealth>0 || m.wallDamage>0))
-            continue;
-        TCreatureTypeTraits& t=a->sMonInfo;
-        if (present) {
-            CastBonus r;
-            if (a->origHitPoints<1 || !spellBonus(b,eSpellStoneWall,0,a,r))
-                continue;
-            m.wallHealth=min(r.health,INT_MAX-a->origHitPoints);
-            m.wallDamage=min(r.damage,INT_MAX-max(0,max(t.damageLowBound,t.damageHighBound)));
-            a->origHitPoints+=m.wallHealth;
-            t.damageLowBound+=m.wallDamage;
-            t.damageHighBound+=m.wallDamage;
-            hitSound("MAGCHDRN.wav");
-            hitPicture(77,a);
-        } else {
-            a->origHitPoints=max(1,a->origHitPoints-m.wallHealth);
-            t.damageLowBound=max(0,t.damageLowBound-m.wallDamage);
-            t.damageHighBound=max(0,t.damageHighBound-m.wallDamage);
-            m.wallHealth=m.wallDamage=0;
-        }
-        a->adjust_hitpoints();
+    MasterOrder& order=state.order;
+    int i;
+    for (i=0; i<2; ++i)
+        state.team[i].history=r.history[i];
+    for (i=0; i<kStacks; ++i)
+        if (e.members[i].actor.stack.generation)
+            state.stack[i].marks=r.marks[i];
+    state.probe=r.probe;
+    if (r.clearFire)
+        state.incinerate=0;
+    state.mines=min(1000,increase(state.mines,r.mines));
+    if (r.track)
+        order.pending=true;
+    if (r.watch) {
+        for (i=0; i<kStacks; ++i)
+            order.before[i]=e.members[i].spells.turns[r.watch];
     }
+    if (r.removal)
+        order.removal=r.removal;
+    if (r.wall) {
+        const int id=createdWall(b,order);
+        if (!state.wall[order.hex])
+            ++state.walls;
+        state.wall[order.hex]=id+1;
+    }
+    if (r.resetMorale) {
+        bool changed=false;
+        for (i=0; i<2; ++i) {
+            MasterSide& team=state.team[i];
+            changed|=team.alliedMorale!=0 || team.enemyMorale!=0;
+            team.alliedMorale=team.enemyMorale=0;
+        }
+        if (changed)
+            b.UpdateArmyLuckAndMorale();
+    }
+}
+
+static int boostStat(TimedStat& applied,int spell,int before,int delta,int minimum)
+{
+    const int after=adjust(before,delta,minimum);
+    applied.spell=spell;
+    applied.amount=after-before;
+    return after;
+}
+
+static void boost(army& a,MasterStack& m,int spell,const CastBonus& bonus)
+{
+    TCreatureTypeTraits& t=a.sMonInfo;
+    if (bonus.defense)
+        t.defenseSkill=boostStat(m.defense,spell,t.defenseSkill,bonus.defense,0);
+    if (bonus.attack)
+        t.attackSkill=boostStat(m.attack,spell,t.attackSkill,bonus.attack,0);
+    if (bonus.speed)
+        t.speed=boostStat(m.speed,spell,t.speed,bonus.speed,1);
+}
+
+static bool fortification(combatManager& b,army& a,MasterStack& m,const EffectCommand& c)
+{
+    TCreatureTypeTraits& t=a.sMonInfo;
+    if (c.op==EffectOpFortify) {
+        BattleStack recipient;
+        CastBonus bonus;
+        if (!snapshotStack(recipient,&a) || !spellBonus(b,c.spell,0,&a,bonus) ||
+            gpCombatManager!=&b || resolveStack(recipient)!=&a || slot(&a)!=&m || a.origHitPoints<1)
+            return false;
+        m.wallHealth=min(bonus.health,INT_MAX-a.origHitPoints);
+        m.wallDamage=min(bonus.damage,INT_MAX-max(0,max(t.damageLowBound,t.damageHighBound)));
+        a.origHitPoints+=m.wallHealth;
+        t.damageLowBound+=m.wallDamage;
+        t.damageHighBound+=m.wallDamage;
+    } else {
+        a.origHitPoints=max(1,a.origHitPoints-m.wallHealth);
+        t.damageLowBound=max(0,t.damageLowBound-m.wallDamage);
+        t.damageHighBound=max(0,t.damageHighBound-m.wallDamage);
+        m.wallHealth=m.wallDamage=0;
+    }
+    return true;
+}
+
+static bool returnDonor(combatManager& b,const BattleEffects& e,const EffectReturn& r)
+{
+    army* donor=resolveStack(e.members[e.donor].actor.stack);
+    if (!canReturn(b,donor,e.side))
+        return false;
+    army* a=b.AddArmy(ECombatSide(e.side),donor->armyType,r.count,donor->gridIndex,0,1);
+    BattleStack recipient;
+    if (!a || gpCombatManager!=&b || !snapshotStack(recipient,a))
+        return false;
+    TCreatureTypeTraits& t=a->sMonInfo;
+    const __int64 health=__int64(t.hitPoints)*r.health.times/r.health.divisor;
+    t.hitPoints=a->origHitPoints=min(INT_MAX/r.count,max(1,whole(health)));
+    t.damageHighBound=whole(__int64(t.damageHighBound)*r.damage.times/r.damage.divisor);
+    for (int i=0; i<2; ++i) {
+        const HitCast& gift=r.spells[i];
+        if (gift.turns && resolveStack(recipient)==a)
+            give(a,gift.spell,gift.turns,gift.rank);
+    }
+    return true;
+}
+
+static bool executeEffects(combatManager& b,const BattleEffects& e,const BattleEffectsResult& r,
+                           const BattleMemory& cells,bool& returned)
+{
+    rememberEffects(b,e,r);
+    if (!cells.sameAttempt() || gpCombatManager!=&b)
+        return false;
+    bool needsBonus=r.morale!=0;
+    int i;
+    for (i=0; i<r.count; ++i)
+        needsBonus|=r.commands[i].op==EffectOpBoost;
+    CastBonus bonus={0};
+    if (needsBonus && spellBonus(b,e.cast.spell,e.expert,NULL,bonus)) {
+        if (!cells.sameAttempt() || gpCombatManager!=&b)
+            return false;
+        if (r.morale && bonus.morale) {
+            MasterSide& team=masteryState().team[e.side];
+            if (r.morale==1)
+                team.alliedMorale=bonus.morale;
+            else
+                team.enemyMorale=bonus.morale;
+            b.UpdateArmyLuckAndMorale();
+        }
+    }
+    // The animation mask has one fewer slot per side than the battlefield.
+    bool shown[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES]={{false}};
+    bool burned=false;
+    for (i=0; i<r.count; ++i) {
+        if (!cells.sameAttempt() || gpCombatManager!=&b)
+            return false;
+        const EffectCommand& c=r.commands[i];
+        const BattleStack& target=e.members[c.target].actor.stack;
+        army* a=resolveStack(target);
+        // Earlier commands may have removed an occupant or its influence.
+        if (!a || !validCommand(b,e,c))
+            continue;
+        MasterStack& m=masteryState().stack[c.target];
+        switch (c.op) {
+        case EffectOpInfluence:
+            give(a,c.spell,c.value,c.rank);
+            break;
+        case EffectOpDuration:
+            a->spellInfluence[c.spell]=c.value;
+            break;
+        case EffectOpCancel:
+            a->CancelIndividualSpell(SpellID(c.spell));
+            break;
+        case EffectOpHeal:
+            nourish(*a,a->numTroops,a->residualDamage,c.value);
+            break;
+        case EffectOpCount:
+            a->numTroops=c.value;
+            break;
+        case EffectOpGrow:
+            a->numTroops=a->origNumTroops=c.value;
+            break;
+        case EffectOpSpeed:
+            a->sMonInfo.speed+=c.value;
+            break;
+        case EffectOpAttack:
+            a->sMonInfo.attackSkill+=c.value;
+            break;
+        case EffectOpShots:
+            a->sMonInfo.numShots=c.value;
+            break;
+        case EffectOpTrap:
+            placeTrap(b,a,c.spell,c.hex,c.rank,c.value,true);
+            break;
+        case EffectOpBurn:
+            if (a->index<combatManager::MAX_COMBAT_ARMIES)
+                shown[a->group][a->index]=true;
+            burned=true;
+            burnImpact(*a,c.spell,c.value,m.burn);
+            break;
+        case EffectOpWithdraw:
+            withdraw(*a,m,-1);
+            break;
+        case EffectOpBoost:
+            boost(*a,m,c.spell,bonus);
+            break;
+        case EffectOpFortify:
+        case EffectOpRelease:
+            if (!fortification(b,*a,m,c))
+                continue;
+            break;
+        }
+        if (!cells.sameAttempt() || gpCombatManager!=&b)
+            return false;
+        if (resolveStack(target)!=a)
+            continue;
+        if (c.sound[0])
+            hitSound(c.sound);
+        if (c.visual)
+            hitPicture(c.visual,a);
+        if (c.op==EffectOpFortify || c.op==EffectOpRelease)
+            a->adjust_hitpoints();
+    }
+    if (burned && !b.IsQuickCombat()) {
+        if (r.massSound[0])
+            launch_sample(r.massSound);
+        if (r.massEffect) {
+            b.ShowMassSpell(shown,r.massEffect,true);
+            b.PowEffect(eSpellEffectNone,1);
+        }
+    }
+    if (r.arrival.count && cells.sameAttempt() && gpCombatManager==&b)
+        returned=returnDonor(b,e,r.arrival);
+    return cells.sameAttempt() && gpCombatManager==&b;
+}
+
+static void battleEffects(combatManager& b,int phase,const army* actor=NULL,int spell=-1,int expertEffect=0)
+{
+    Listener who;
+    if (gpCombatManager!=&b || !firstListener(onBattleEffects,who))
+        return;
+    BattleStack original;
+    if (actor && !snapshotStack(original,actor))
+        return;
+    std::auto_ptr<EffectPacket> data(new EffectPacket);
+    do {
+        int step=0;
+        bool returned=false;
+        do {
+            if (gpCombatManager!=&b || (actor && resolveStack(original)!=actor))
+                return;
+            snapshotBoard(b,*data,phase,step,numberOf(actor),spell,expertEffect,returned);
+            BattleEffects& e=data->input;
+            BattleEffectsResult& r=data->result;
+            BattleMemory cells(who,e.left,e.right);
+            if (!emitOne(who,e,r) || !cells.current() || gpCombatManager!=&b)
+                break;
+            if (!validEffects(b,e,r)) {
+                rejectRequest(who,"invalid spell effects or changed battlefield");
+                break;
+            }
+            if (!cells.prepare(r.left,r.right))
+                break;
+            cells.commit();
+            if (!executeEffects(b,e,r,cells,returned))
+                return;
+            step=r.resume;
+        } while (step);
+    } while (nextListener(who));
+}
+
+void masterOrder(combatManager& b,army* actor,int order,int hex,int extra)
+{
+    if (b.InPlacementPhase || unsigned(b.currControl)>1 ||
+        !(handles(onBattleEffects) || handles(onBattleDamage) || handles(onBattleEstimate)))
+        return;
+    MasterOrder& o=masteryState().order;
+    memset(&o,0,sizeof(o));
+    o.side=b.currControl;
+    o.order=unsigned(order)<=COMBAT_ACTION_STACK_ABILITY ? order : COMBAT_ACTION_NONE;
+    o.hex=hex;
+    o.spell=order==COMBAT_ACTION_CAST_SPELL && unsigned(extra)<kNumSpells ? extra : -1;
+    o.actor=numberOf(actor);
+    o.donor=numberOf(standing(b,b.giNextActionGridIndex2));
+    o.life=lifeOf(standing(b,hex));
+    o.obstacles=int(b.Obstacles.size());
+    for (int i=0; i<kStacks; ++i) {
+        const army* a=stackAt(i);
+        if (a)
+            o.previousHex[i]=a->gridIndex;
+    }
+    battleEffects(b,EffectPhaseOrder);
+}
+
+void masterDone(combatManager& b,int expertEffect)
+{
+    if (b.InPlacementPhase)
+        return;
+    const unsigned attempt=BattleStorage::serial();
+    battleEffects(b,EffectPhaseResolve,NULL,-1,expertEffect);
+    if (gpCombatManager==&b && attempt==BattleStorage::serial()) {
+        MasterOrder& o=masteryState().order;
+        memset(&o,0,sizeof(o));
+        o.actor=o.donor=o.spell=-1;
+    }
+}
+
+void masterRound(combatManager& b)
+{
+    if (!b.InPlacementPhase)
+        battleEffects(b,EffectPhaseRound);
+}
+
+void masterTurn(const army& actor)
+{
+    if (slot(&actor))
+        battleEffects(*gpCombatManager,EffectPhaseTurn,&actor);
+}
+
+void elementalCalled(army* a,int spell)
+{
+    if (slot(a) && unsigned(spell)<kNumSpells)
+        battleEffects(*gpCombatManager,EffectPhaseSummoned,a,spell);
 }
 
 void masterWallRemoved(combatManager& b,int index,int hex)
 {
-    if (!advancedClasses() || !combatManager::ValidHex(hex))
+    if (!combatManager::ValidHex(hex) || index<0)
         return;
     BattleMastery& state=masteryState();
     if (state.wall[hex]!=index+1)
         return;
     state.wall[hex]=0;
     --state.walls;
-    entrench(b);
-}
-
-// 24823 AC_Function_99 the exhaustion behind Berserk, and its infection.
-static void exhaust(combatManager& b)
-{
-    BattleMastery& state=masteryState();
-    army* aim=standing(b,state.order.hex);
-    for (int i=0; i<kStacks; ++i) {
-        army* a=stackAt(i);
-        if (i%kSlots>=(i<kSlots ? 10 : 9) || !a || a->spellInfluence[eSpellBerserk] || state.stack[i].berserk<=0 || a->numTroops<1)
-            continue;
-        give(a,eSpellMuckAndMire,2,eMasteryExpert);
-        hitPicture(19,a);
-        if (!aim || state.spread || machine(aim) || aim->spellInfluence[eSpellBerserk])
-            continue;
-        if (SRandom(0,5)==1) {
-            give(aim,eSpellBerserk,2,eMasteryExpert);
-            hitPicture(35,aim);
-            state.spread=true;
-        }
-    }
-}
-
-// The handlers behind an action, in the order of their lines. "rage" is the
-// Attack of the Bloodlust that has just been cast.
-void masterDone(combatManager& b,int rage)
-{
-    if (!advancedClasses() || b.InPlacementPhase)
-        return;
-    BattleMastery& state=masteryState();
-    const int own=state.order.side,foe=1-own;
-    const bool quick=b.IsQuickCombat();
-    int i;
-    if (!quick && state.order.pending)
-        improve(b,state.order.pending,rage);
-    // 21285. A Master's Cure also raises fallen allies.
-    if (!quick && state.order.pending==eSpellCure) {
-        const hero* caster=b.Heroes[own];
-        __int64 heal=__int64(powerOf(caster))*g_spellTraitsImp[eSpellCure].m_power_factor
-            +g_spellTraitsImp[eSpellCure].m_mastery_bonus[3];
-        if (school(caster,eSecSkillSchoolOfWaterMagic)==5)
-            heal+=100;
-        if (caster) {
-            const THeroSpecificAbility& a=akHeroSpecificAbilities[caster->id];
-            if (a.m_type==eHeroAbilitySpell && a.m_subject==eSpellCure)
-                heal*=caster->Level>=50 ? 4 : 2;
-        }
-        for (i=own*kSlots; i<(own+1)*kSlots; ++i) {
-            army* a=stackAt(i);
-            if (!a || a->numTroops<1 || a->origNumTroops<1 || a->sMonInfo.hitPoints<1 ||
-                (a->numTroops==a->origNumTroops && !a->residualDamage) || a->Is(creatureClone) || a->Is(creatureSummoned))
-                continue;
-            nourish(*a,a->numTroops,a->residualDamage,whole(heal));
-        }
-    }
-    // A real Cure or Dispel can remove an Expert Blind only one rank at a time.
-    if (!quick && school(b.Heroes[foe],eSecSkillSchoolOfFireMagic)>=4)
-        for (i=0; i<kStacks; ++i) {
-            army* a=stackAt(i);
-            if (state.order.blind[i] && a && a->numTroops>0 && !active(a,eSpellBlind))
-                give(a,eSpellBlind,1,eMasteryAdvanced);
-        }
-    // 22198. Only the current melee order can earn the kill bonus.
-    const int hex=state.order.hex;
-    if (state.order.rageStack>=0 && state.order.order==COMBAT_ACTION_ARMY_MELEE_ATTACK &&
-        combatManager::ValidHex(hex) && !b.cell[hex].HasArmy() && b.cell[hex].iBodiesInHex>0) {
-        army* a=stackAt(state.order.rageStack);
-        if (a)
-            a->sMonInfo.attackSkill+=3;
-        hitSound("BLOODLUS.wav");
-    }
-    if (state.walls)
-        entrench(b);
-    if (!quick && state.berserk)
-        exhaust(b);
-    memset(&state.order,0,sizeof(state.order));
-}
-
-static void force(int team,SpellHistory& f)
-{
-    BattleMastery& state=masteryState();
-    for (int i=0; i<kNumSpells; ++i) {
-        f.battle[i]=state.team[team].battle[i];
-        f.round[i]=state.team[team].round[i];
-    }
-    f.water=state.team[team].water;
-    f.earth=state.team[team].earth;
-}
-
-// 22481 Fire Elementals on the first free hex next to the shield.
-static void kindle(combatManager& b,const army* shield,int count)
-{
-    for (int dir=0; dir<6; ++dir) {
-        const int hex=GetAdjacentCellIndexNoArmy(shield->gridIndex,ECombatDirection(dir));
-        if (!combatManager::ValidHex(hex) || b.cell[hex].HasArmy() || obstacles(b,hex))
-            continue;
-        b.AddArmy(ECombatSide(shield->group),eCreatureFireElemental,count,hex,0,1);
-        hitSound("SUMNELM.wav");
-        return;
-    }
+    battleEffects(b,EffectPhaseTerrain);
 }
 
 // 25017. A wide stack can occupy two neighbors of the impact hex.
@@ -984,39 +878,49 @@ static void scatter(combatManager& b,const army* target,int damage)
     }
 }
 
-// The combat order may already be showing a spell or a secondary victim.
-// Keep the original attack separate from the current striker and victim.
-void snapshotReaction(DamageContext& hit, const army& a, const army& d)
+static void snapshotHistory(ReactionFacts& out)
 {
-    if (!advancedClasses())
-        return;
-    BattleMastery& state=masteryState();
+    const BattleMastery& state=masteryState();
+    out.controller=state.order.side;
+    out.casting=state.order.order==COMBAT_ACTION_CAST_SPELL;
+    out.casts[0]=state.team[0].history;
+    out.casts[1]=state.team[1].history;
+}
+
+void snapshotWard(DamageContext& hit,const army& target)
+{
+    snapshotEffects(hit.physical.target,target);
+    ReactionFacts& facts=hit.physical.reaction;
+    snapshotHistory(facts);
+    const MasterStack* stack=slot(&target);
+    if (stack)
+        facts.target=stack->marks;
+}
+
+// The original order and target need not be the current striker and victim.
+void snapshotReaction(DamageContext& hit,const army& a,const army& d)
+{
+    const BattleMastery& state=masteryState();
     PhysicalFacts& p=hit.physical;
     p.order=state.order.order==COMBAT_ACTION_ARMY_MELEE_ATTACK ? 1 :
         state.order.order==COMBAT_ACTION_ARMY_SHOOT_ATTACK ? 2 : 0;
     if (hit.step!=PhysicalReaction || !slot(&a) || !slot(&d))
         return;
     combatManager& b=*gpCombatManager;
-    const MasterStack& from=*slot(&a);
     ReactionFacts& facts=p.reaction;
-    for (int i=0; i<2; ++i)
-        force(i,facts.casts[i]);
-    facts.rays=min(1000,slot(&d)->rays);
-    facts.blessed=from.blessed;
-    facts.precise=from.precise;
-    facts.mirth=state.mirth && state.mirth==hit.impact.source.stack.generation && state.mirthRound==roundNow();
+    snapshotHistory(facts);
+    facts.source=slot(&a)->marks;
+    facts.target=slot(&d)->marks;
+    facts.aimed=&d==standing(b,state.order.hex);
     const army* aim=victimOf();
     if (snapshotStack(facts.aim,aim) && slot(aim)) {
-        facts.flame=slot(aim)->fireShield && aim->spellInfluence[eSpellFireShield]>0 &&
-            aim->armyType!=eCreatureFireElemental;
-        facts.crowded=b.numArmies[aim->group]>=20;
+        facts.aimMarks=slot(aim)->marks;
+        snapshotEffects(facts.aimSpells,*aim);
+        snapshotFormation(facts.formation,*aim);
     }
-    facts.weakRounds=max(0,from.weakness-1);
-    if (from.servant && hit.impact.source.active && a.group==state.order.side && p.order==1 &&
-        d.Is(creatureAlive) && &d==standing(b,state.order.hex))
-        facts.pool=hit.impact.target.hp;
-    if (facts.casts[a.group].battle[eSpellFortune] && a.spellInfluence[eSpellFortune])
-        facts.vulnerable=b.SpellCastWorkChance(eSpellFortune,a.group,&d,false,true,
+    facts.probe=state.probe;
+    if (facts.probe && facts.casts[a.group].battle[facts.probe] && active(&a,facts.probe))
+        facts.vulnerable=b.SpellCastWorkChance(SpellID(facts.probe),a.group,&d,false,true,
                                                combatManager::eCasterCreature,true)>0;
 }
 
@@ -1031,19 +935,28 @@ bool validReaction(const DamageContext& hit,const PhysicalEffects& effect)
     static const ReactionEffects empty={0};
     if (!memcmp(&r,&empty,sizeof(empty)))
         return true;
-    if (hit.step!=PhysicalReaction || !advancedClasses())
+    if (hit.step!=PhysicalReaction)
         return false;
     const ReactionFacts& p=hit.physical.reaction;
     const BattleActor& a=hit.impact.source;
     const BattleActor& d=hit.impact.target;
-    if ((!r.reflection.write && r.reflection.value) ||
+    if (!resolveStack(a.stack) || !resolveStack(d.stack) ||
+        (!r.reflection.write && (r.reflection.value || r.reflectSpell)) ||
         r.sourceShown>=kNumSpellEffects || r.healingShown>=kNumSpellEffects ||
         (r.healingShown && !r.healing) || (r.healing && !r.leech) ||
-        (r.leech && (!p.pool || r.healing>p.pool || r.healing>max(0,a.maximum-a.hp))) ||
-        (r.mirth && !p.mirth) || (r.blessed && !p.blessed) || (r.precise && !p.precise) ||
-        (r.splash && !r.precise) || (r.fire && (!p.flame || p.crowded || !resolveStack(p.aim))) ||
+        (r.leech && (!p.source.value[r.leech] || !a.hp || !d.hp || !p.aimed ||
+                     r.healing>d.hp || r.healing>max(0,a.maximum-a.hp))) ||
+        (r.consume[0] && !p.source.value[r.consume[0]]) || (r.consume[1] && !p.source.value[r.consume[1]]) ||
+        (r.scatter && !p.source.value[r.scatter]) || (r.splash && !r.scatter) ||
         (r.reflection.write && (hit.impact.ranged || r.reflection.value<0 || r.reflection.value>d.hp)) ||
-        bool(r.steal)!=bool(r.stolen))
+        bool(r.steal)!=bool(r.stolen) || !validSample(r.sound,sizeof(r.sound)))
+        return false;
+    if (r.summon) {
+        const army* owner=resolveStack(p.aim);
+        if (!owner || !p.aimMarks.value[r.summon] || p.aimSpells.turns[r.summon]<=0 ||
+            !p.formation.room || !validArrival(*owner,r.arrival))
+            return false;
+    } else if (wantsArrival(r.arrival) || r.sound[0])
         return false;
     switch (r.steal) {
     case 1: return transferable(a.stack.attack,d.stack.attack,effect.attack,r.stolen);
@@ -1056,7 +969,7 @@ bool validReaction(const DamageContext& hit,const PhysicalEffects& effect)
 
 void applyReaction(const DamageContext& hit,const PhysicalEffects& effect,army& source,army& target)
 {
-    if (!advancedClasses() || !slot(&source) || !slot(&target))
+    if (!slot(&source) || !slot(&target))
         return;
     const ReactionEffects& r=effect.reaction;
     const BattleStack& aim=hit.physical.reaction.aim;
@@ -1064,6 +977,7 @@ void applyReaction(const DamageContext& hit,const PhysicalEffects& effect,army& 
     if (r.reflection.write) {
         from.physical=r.reflection.value;
         from.shield=aim.generation;
+        from.reflectSpell=r.reflectSpell;
     }
     TCreatureTypeTraits& t=target.sMonInfo;
     TCreatureTypeTraits& u=source.sMonInfo;
@@ -1088,100 +1002,87 @@ void applyReaction(const DamageContext& hit,const PhysicalEffects& effect,army& 
         break;
     }
     if (r.leech) {
-        from.servant=false;
+        from.marks.value[r.leech]=0;
         if (r.healing) {
             nourish(source,source.numTroops,source.residualDamage,r.healing);
             hitPicture(r.healingShown,&source);
         }
     }
-    if (r.mirth)
-        masteryState().mirth=0;
-    if (r.fire) {
-        const army* shield=resolveStack(aim);
-        if (shield)
-            kindle(*gpCombatManager,shield,r.fire);
+    if (r.consume[0])
+        from.marks.value[r.consume[0]]=0;
+    if (r.summon) {
+        const army* owner=resolveStack(aim);
+        if (owner && callReinforcement(*owner,r.arrival))
+            hitSound(r.sound);
     }
     if (resolveStack(hit.impact.source.stack)!=&source || resolveStack(hit.impact.target.stack)!=&target)
         return;
-    if (r.blessed)
-        from.blessed=false;
-    if (r.precise) {
-        from.precise=false;
+    if (r.consume[1])
+        from.marks.value[r.consume[1]]=0;
+    if (r.scatter) {
+        from.marks.value[r.scatter]=0;
         scatter(*gpCombatManager,&target,r.splash);
     }
 }
 
-// The recipient's current Shield and the opposing order must both be real.
-bool protectedFromCast(const army& target)
+// Read-only engine questions share the same history and resistance facts as
+// real impacts. These hooks identify the spell queried by the game.
+static bool activeSpell(const army* a,int spell,bool resistance=false)
 {
-    BattleMastery& state=masteryState();
-    return slot(&target) && state.order.order==COMBAT_ACTION_CAST_SPELL &&
-        unsigned(state.order.side)<2 && state.team[1-state.order.side].battle[eSpellShield] &&
-        active(&target,eSpellShield);
+    if (!handles(onBattleEstimate) || !gpCombatManager || !a || unsigned(a->group)>1 ||
+        a->armyType==eCreatureNone || (!resistance && !slot(a)))
+        return false;
+    combatManager& b=*gpCombatManager;
+    BattleEstimate e={{{0}}};
+    BattleEstimateResult r={0};
+    DamageContext& hit=e.hit;
+    snapshotBattle(hit.battle,b);
+    snapshotActor(hit.impact.target,a);
+    hit.step=ActiveSpell;
+    hit.spell=spell;
+    snapshotWard(hit,*a);
+    ReactionFacts& facts=hit.physical.reaction;
+    if (resistance) {
+        facts.probe=spell;
+        facts.vulnerable=b.SpellCastWorkChance(SpellID(spell),1-a->group,a,false,true,
+                                               combatManager::eCasterCreature,true)>0;
+    }
+    return estimateBattle(e,r) && r.applies;
 }
 
-// 22595. The combatant must still have the spell supplied by its side.
 bool masterSlayer(const army* a)
 {
-    return advancedClasses() && slot(a) && masteryState().team[a->group].battle[eSpellSlayer] && active(a,eSpellSlayer);
+    return activeSpell(a,eSpellSlayer);
 }
 
-// 27116 a shield does not burn whoever could not get one from an enemy.
 bool flameProof(const army* a)
 {
-    if (!advancedClasses() || !gpCombatManager || !a)
-        return false;
-    return gpCombatManager->SpellCastWorkChance(eSpellFireShield,1-a->group,a,false,true,
-                                                combatManager::eCasterCreature,true)<=0;
+    return activeSpell(a,eSpellFireShield,true);
 }
 
-// 27045 the stack burns that has struck at a Fire Shield.
+int berserkReach(int mastery,int reach)
+{
+    if (!handles(onBattleEstimate) || unsigned(mastery)>eMasteryExpert)
+        return reach;
+    BattleEstimate e={{{0}}};
+    BattleEstimateResult r={0};
+    if (gpCombatManager)
+        snapshotBattle(e.hit.battle,*gpCombatManager);
+    e.hit.step=SpellRadius;
+    e.hit.spell=eSpellBerserk;
+    snapshotCast(e.cast,NULL,e.hit.spell,0,mastery);
+    r.radius=min(2,max(0,reach));
+    return estimateBattle(e,r) ? r.radius : reach;
+}
+
 int shieldBurn(const army* burned,int damage)
 {
     const army* aim=victimOf();
-    if (!advancedClasses())
-        return damage;
     const MasterStack* from=slot(burned);
     if (!from || !slot(aim) || !from->shield || from->shield!=stackGeneration(*aim))
         return damage;
-    return reflectImpact(*aim,*burned,damage,from->physical,slot(aim)->fireShield);
-}
-
-// 27315 what a new elemental brings, and 27417 for those of a commander.
-void elementalCalled(army* a,int spell)
-{
-    if (!a || !advancedClasses())
-        return;
-    MasterSide& f=masteryState().team[a->group];
-    if (spell==eSpellSummonWaterElemental)
-        f.water=true;
-    else if (spell==eSpellSummonEarthElemental)
-        f.earth=true;
-    else if (spell==eSpellSummonFireElemental)
-        give(a,eSpellFireShield,99,eMasteryExpert);
-    else if (spell==eSpellSummonAirElemental)
-        ++a->sMonInfo.speed;
-}
-
-// 27611 before the turn of a stack: do the Water and Earth Elementals live?
-void masterTurn(const army& actor)
-{
-    if (!advancedClasses() || gpCombatManager->IsQuickCombat() || unsigned(actor.group)>1 || !gpCombatManager->Heroes[actor.group])
-        return;
-    BattleMastery& state=masteryState();
-    if (!state.team[0].water && !state.team[0].earth && !state.team[1].water && !state.team[1].earth)
-        return;
-    int i;
-    for (i=0; i<2; ++i)
-        state.team[i].water=state.team[i].earth=false;
-    for (i=0; i<kStacks; ++i) {
-        const army* a=stackAt(i);
-        if (!a || !a->numTroops || !a->Is(creatureSummoned))
-            continue;
-        MasterSide& f=state.team[side(i)];
-        f.earth|=a->armyType==eCreatureEarthElemental || a->armyType==eCreatureMagmaElemental;
-        f.water|=a->armyType==eCreatureWaterElemental || a->armyType==eCreatureIceElemental;
-    }
+    const bool cast=from->reflectSpell && slot(aim)->marks.value[from->reflectSpell];
+    return reflectImpact(*aim,*burned,damage,from->physical,cast);
 }
 
 // Only occupied stacks, bodies and actual terrain obstacles block a call.
@@ -1191,11 +1092,10 @@ static bool freeForSummon(combatManager& b, int hex)
            !obstacles(b,hex);
 }
 
-// The commander uses the original battlefield random stream. The script
-// supplies the eligible locations in the order used by its roll.
+// A summon listener chooses a single legal landing from the supplied board.
 bool officerCall(army& a,int spell)
 {
-    if (!advancedClasses() || spell<eSpellSummonFireElemental || spell>eSpellSummonAirElemental)
+    if (!gpCombatManager || !handles(onBattleCast) || unsigned(spell)>=kNumSpells)
         return false;
     combatManager& b=*gpCombatManager;
     const int own=b.currControl;
@@ -1221,17 +1121,14 @@ bool officerCall(army& a,int spell)
         if (!call.send(listener))
             continue;
         const BattleCastResult& r=call.result;
-        bool valid=true;
+        bool valid=validSample(r.summonSound,sizeof(r.summonSound)) &&
+            gpCombatManager==&b && resolveStack(e.subject)==&a && b.currControl==own && b.Heroes[own]==h;
         if (!r.quantity)
-            valid=valid && r.creature==-1 && !r.locations;
+            valid=valid && r.creature==-1 && !r.locations && !r.summonSound[0];
         else
-            valid=valid && r.locations && !r.notice[0] && unitAvailable(r.creature) &&
-                  e.armies<combatManager::MAX_COMBAT_ARMIES;
-        for (i=0; valid && i<r.locations; ++i) {
-            const int hex=r.hexes[i];
-            valid=e.vacant[hex];
-            e.vacant[hex]=false;
-        }
+            valid=valid && r.locations==1 && !r.notice[0] && unitAvailable(r.creature) &&
+                  b.numArmies[own]<combatManager::MAX_COMBAT_ARMIES && e.vacant[r.hexes[0]] &&
+                  freeForSummon(b,r.hexes[0]);
         if (!valid) {
             rejectRequest(listener,"invalid creature, count or placement for a summon");
             continue;
@@ -1242,14 +1139,13 @@ bool officerCall(army& a,int spell)
             hitNote(r.notice);
             return false;
         }
-        const int chosen=r.locations>1 ? SRandom(0,r.locations-1) : 0;
-        // 27411 fades the new stack in before marking it as summoned.
-        army* added=b.AddArmy(ECombatSide(own),TCreatureType(r.creature),r.quantity,r.hexes[chosen],0,1);
+        army* added=b.AddArmy(ECombatSide(own),TCreatureType(r.creature),r.quantity,r.hexes[0],0,1);
         if (!added)
             return false;
         added->sMonInfo.attributes|=creatureSummoned;
         elementalCalled(added,spell);
-        hitSound("SUMNELM.wav");
+        if (r.summonSound[0])
+            hitSound(r.summonSound);
         return true;
     }
     return false;

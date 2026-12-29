@@ -18,16 +18,14 @@ local function officerSummon(e: E.BattleCast, r: E.BattleCastResult)
         return
     end
     -- The two columns behind the army run from top to bottom on both sides.
+    local choices: {number} = {}
     for row = 0, 10 do
         for offset = 0, 1 do
             local hex = row * 17 + 1 + side * 13 + offset
-            if e.vacant[hex] and r.locations < #r.hexes then
-                r.hexes[r.locations] = hex
-                r.locations += 1
-            end
+            if e.vacant[hex] then table.insert(choices, hex) end
         end
     end
-    if r.locations == 0 then
+    if #choices == 0 then
         r.notice = words.noSummonSpace()
         return
     end
@@ -35,6 +33,9 @@ local function officerSummon(e: E.BattleCast, r: E.BattleCastResult)
     local count = (e.order.officer.magic + 1) * (if bit32.btest(e.cast.terrain, mask) then 3 else 2)
     r.quantity = if e.leader.worn[Magic.orb(mask)] then A.percent(count, 125) else count
     r.creature = elemental[id - 65]
+    r.locations = 1
+    r.hexes[0] = choices[if #choices == 1 then 1 else G.roll(0, #choices - 1) + 1]
+    r.summonSound = "SUMNELM.wav"
 end
 
 local function specialtyLevel(hero: number): number

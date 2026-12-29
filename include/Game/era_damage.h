@@ -9,7 +9,7 @@ namespace Era {
 
 enum DamageStep { MagicDamage, PhysicalAdjustment, PhysicalImpact, SpellQuantity, MagicWard, SpellCorrection, SpellHelp,
                   SpellChance, StrikeFortune, MagicArtillery, ReflectedFire, BurningStack,
-                  PhysicalContact, PhysicalReaction, PhysicalSecondary };
+                  PhysicalContact, PhysicalReaction, PhysicalSecondary, SpellRadius, ActiveSpell, SiegeEstimate };
 struct BattleEstimate;
 struct BattleEstimateResult;
 struct DamageTeam;
@@ -28,7 +28,7 @@ int wardImpact(const combatManager& battle, const army& target, int spell, int a
 
 // A reflected melee hit and a later fire tick have different sources.
 int reflectImpact(const army& shield, const army& target, int amount, int physical, bool cast);
-void burnImpact(army& target, int amount, int accumulated);
+void burnImpact(army& target, int spell, int amount, int accumulated);
 
 // After creature resistance and before school protection. Estimates can
 // supply a proposed caster instead of using the current combat order.

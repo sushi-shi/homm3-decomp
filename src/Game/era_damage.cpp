@@ -14,6 +14,7 @@
 #include "spelldefs.h"
 #include "spelleffect_type.h"
 #include "era.h"
+#include "era_actions.h"
 #include "era_battle_memory.h"
 #include "era_career.h"
 #include "era_damage.h"
@@ -74,12 +75,9 @@ void snapshotDamageTeam(DamageTeam& out, int side, const combatManager* battle)
     strncpy(out.name, who->name, sizeof(out.name) - 1);
     out.power = who->GetPrimarySkill(ePriSkillPower);
     out.mana = who->mana;
-    out.maximum = advancedClasses() ? spellLimit(who) : who->GetMaxMana();
+    out.maximum = spellLimit(who);
     out.efficiency = 100;
     getCareer(who, out.career);
-    if (!advancedClasses())
-        return;
-
     if (battle == gpCombatManager)
         officerState(side, out.officer);
     const int id = who->id;
@@ -138,6 +136,8 @@ static void snapshotDamage(DamageContext& hit, const combatManager& b, const arm
         snapshotLeader(hit.guard, NULL);
     if (pass.step == SpellCorrection)
         snapshotSchool(hit, target, pass.source);
+    else if (pass.step == MagicWard)
+        snapshotWard(hit, target);
     else if (pass.step == ReflectedFire) {
         hit.school.cast = pass.cast;
         hit.school.guarded = target.get_spell_time(eSpellProtectionFromFire) > 0;
@@ -251,7 +251,8 @@ bool estimateBattle(BattleEstimate& e, BattleEstimateResult& result)
         if (!emitOne(who, e, next) || !cells.current())
             continue;
         const int step = e.hit.step;
-        if ((step == SpellHelp || step == SpellChance) && next.damage != result.damage) {
+        if ((step == SpellHelp || step == SpellChance || step == SpellRadius || step == ActiveSpell) &&
+            next.damage != result.damage) {
             rejectRequest(who, "spell information cannot change damage");
             continue;
         }
@@ -261,6 +262,13 @@ bool estimateBattle(BattleEstimate& e, BattleEstimateResult& result)
         }
         if (next.chance != result.chance && step != SpellChance && step != StrikeFortune) {
             rejectRequest(who, "unexpected chance for a damage estimate");
+            continue;
+        }
+        if ((next.roundChance != result.roundChance && step != SpellChance) ||
+            (next.fortune != result.fortune && step != StrikeFortune) ||
+            (next.radius != result.radius && step != SpellRadius) ||
+            (next.applies != result.applies && step != ActiveSpell)) {
+            rejectRequest(who, "unexpected effect for a battle estimate");
             continue;
         }
         if ((step == StrikeFortune && next.damage > 1000) ||
@@ -312,7 +320,7 @@ float spellGuard(const combatManager& b, int side, const army* d, int spell, flo
     BattleEstimateResult result = {0};
     const int initial = int((1.0f - chance) * 100.0f + 0.5f);
     result.chance = min(100, max(0, initial));
-    if (!estimateBattle(e, result) || (!advancedClasses() && result.chance == initial))
+    if (!estimateBattle(e, result) || (!result.roundChance && result.chance == initial))
         return chance;
     return (100 - result.chance) / 100.0f;
 }
@@ -394,8 +402,8 @@ static int damagePass(const combatManager& b, const army& target, DamagePass& pa
 
 int wardImpact(const combatManager& b, const army& target, int spell, int amount)
 {
-    if (!advancedClasses() || gpCombatManager != &b || !protectedFromCast(target) ||
-        unsigned(spell) >= kNumSpells || amount <= 0)
+    if (gpCombatManager != &b || unsigned(spell) >= kNumSpells || amount <= 0 ||
+        !handles(onBattleDamage) || !stackGeneration(target))
         return amount;
     DamagePass ward = { MagicWard, spell, amount, unsigned(b.currControl) < 2 ? b.Heroes[b.currControl] : NULL,
                         NULL, -1 };
@@ -410,14 +418,19 @@ int reflectImpact(const army& shield, const army& target, int amount, int physic
     return damagePass(b, target, pass, amount, true);
 }
 
-void burnImpact(army& target, int amount, int accumulated)
+void burnImpact(army& target, int spell, int amount, int accumulated)
 {
-    DamagePass pass = { BurningStack, eSpellSpontaneousCombustion, amount, NULL, NULL, -1 };
+    BattleStack recipient;
+    if (!snapshotStack(recipient, &target))
+        return;
+    DamagePass pass = { BurningStack, spell, amount, NULL, NULL, -1 };
     pass.accumulated = accumulated;
     // The damage can remove the corpse. Print its messages after the hit,
     // before the one mass effect covering all the burning stacks.
     std::vector<std::string> reports;
     amount = damagePass(*gpCombatManager, target, pass, amount, true, &reports);
+    if (resolveStack(recipient) != &target)
+        return;
     burnDamage(target, amount);
     for (size_t i = 0; i < reports.size(); ++i)
         hitNote(reports[i].c_str());
@@ -426,7 +439,7 @@ void burnImpact(army& target, int amount, int accumulated)
 int spellImpact(const combatManager& b, const army& target, int spell, int base,
                 int amount, bool live, const hero* caster, const army* source)
 {
-    if (advancedClasses() && gpCombatManager == &b && !b.InPlacementPhase &&
+    if (handles(live ? onBattleDamage : onBattleEstimate) && gpCombatManager == &b && !b.InPlacementPhase &&
         unsigned(b.currControl) < 2 && unsigned(b.currArmyGroup) < 2 &&
         unsigned(target.group) < 2 && unsigned(target.index) <= combatManager::MAX_COMBAT_ARMIES &&
         unsigned(spell) < kNumSpells) {

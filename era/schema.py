@@ -582,7 +582,7 @@ event("BattleCast", dict(step=Choice("prepare quantity watch summon boost offer 
       afterMorale=bool, afterTactics=bool, savedSlots=Range(0,255)),
       dict(charge=stock, effect=Range(0,86), flashes=Range(0,8), prompt=Text(300),
            quantity=stock, creature=creatureId, learn=bool, lessonPower=Range(0,2),
-           notice=Text(220), locations=Range(0,22), hexes=Array(Range(0,186),22),
+           notice=Text(220), locations=Range(0,22), hexes=Array(Range(0,186),22), summonSound=Text(32),
            bonus=castBonus, practice=spellPractice, change=castChange, finish=castFinish,
            force=castForce, opening=Range(0,69), gift=spellGift, openingRounds=stat, openingMastery=mastery,
            openingTargets=Array(bool,21), target=Range(-1,20), strike=battleSpell, memory=castMemory), actions=True)
@@ -635,13 +635,18 @@ spellState = record("SpellState", turns=Array(integer,81), rank=Array(integer,81
 # A live physical reaction sees the original action and the spell
 # history of each side. The current impact can be only one of its hits.
 spellHistory = record("SpellHistory", battle=Array(bool,70), round=Array(bool,70), water=bool, earth=bool)
-reactionFacts = record("ReactionFacts", casts=Array(spellHistory,2), rays=stat, blessed=bool, precise=bool,
-                       mirth=bool, vulnerable=bool, flame=bool, aim=battleStack, crowded=bool,
-                       pool=stock, weakRounds=Range(0,25))
+# A mark follows a single occupant. A rule can tie its lifetime to the
+# cancellation of one influence or consume it on a physical reaction.
+spellMark = Range(0,80)
+spellMarks = record("SpellMarks", value=Array(stock,81), expire=spellMark)
+reactionFacts = record("ReactionFacts", casts=Array(spellHistory,2), source=spellMarks, target=spellMarks,
+                       controller=Range(0,1), casting=bool, aimed=bool, probe=spellMark, vulnerable=bool,
+                       aim=battleStack, aimMarks=spellMarks, aimSpells=spellState, formation=formation)
 reactionEffects = record("ReactionEffects", sourceShown=Range(0,86), healingShown=Range(0,86),
                          steal=Choice("none attack defense speed damage"), stolen=stock,
-                         leech=bool, healing=stock, mirth=bool, fire=stat, blessed=bool,
-                         precise=bool, splash=stock, reflection=memoryEdit)
+                         leech=spellMark, healing=stock, consume=Array(spellMark,2),
+                         summon=spellMark, arrival=arrival, sound=Text(32),
+                         scatter=spellMark, splash=stock, reflection=memoryEdit, reflectSpell=spellMark)
 physicalFacts = record("PhysicalFacts", source=spellState, target=spellState, guard=battleActor,
                        opening=bool, shield=bool, bloodlust=bool, block=bool, luck=integer,
                        aimed=bool, fortunate=bool, order=Choice("none attack shoot"), reaction=reactionFacts,
@@ -663,7 +668,7 @@ secondaryImpact=record("SecondaryImpact", radius=Range(0,2), nearby=stock, effec
 # a stopped blow can still have a reported amount. Zero alone is a contact.
 damageContext = record("DamageContext", battle=battleContext, impact=battleImpact,
                        caster=damageHero, guard=damageHero, spell=integer, selection=integer, base=damage,
-                       step=Choice("magic adjust impact quantity ward correction study chance fortune artillery shield burn contact reaction secondary"), slayer=integer, stopped=bool,
+                       step=Choice("magic adjust impact quantity ward correction study chance fortune artillery shield burn contact reaction secondary radius activeSpell siege"), slayer=integer, stopped=bool,
                        teams=Array(damageTeam, 2), school=schoolImpact, physical=physicalFacts)
 event("BattleDamage", dict(hit=damageContext, left=battleCells, right=battleCells, targetMark=wrapping),
       dict(damage=damage, cue=battleCue, pose=bool, stop=bool, consume=bool, school=schoolEffects, physical=physicalEffects,
@@ -673,10 +678,11 @@ event("BattleDamage", dict(hit=damageContext, left=battleCells, right=battleCell
 # the Ammo Cart, Ballista and Tent on their own side of the battlefield.
 spellResistance = record("SpellResistance", friendly=bool, shooter=bool, antiMagic=bool, posts=Array(bool,3))
 artillery = record("Artillery", side=Range(0,1), blocked=bool, bonus=stock, multiplier=Range(0,20))
-event("BattleEstimate", dict(hit=damageContext, cast=castContext, leader=adventurer, order=castOrder,
+event("BattleEstimate", dict(hit=damageContext, cast=castContext, leader=adventurer, order=castOrder, answer=bool,
                              left=battleCells, right=battleCells,
                              resistance=spellResistance, luck=integer, artillery=artillery),
-      dict(damage=damage, quantity=stock, creature=creatureId, help=Text(400), chance=Range(0,100)), query=True, preview=True)
+      dict(damage=damage, quantity=stock, creature=creatureId, help=Text(400), chance=Range(0,100),
+           roundChance=bool, fortune=Choice("stock good bad"), radius=Range(0,2), applies=bool), query=True, preview=True)
 
 
 event("Artifact", dict(id=integer), dict(cost=amount, rarity=Range(0, 5), late=bool, disabled=bool,
@@ -799,6 +805,31 @@ scenePlan = record("ScenePlan", effects=Array(sceneEffect,24), title=Text(40), r
                    focus=Range(0,41), cue=battleCue, stacks=Array(reinforcementHex,15),
                    clear=bool, message=Text(160), timing=Choice("after before arrival"),
                    groups=Array(sceneGroup,2), echo=Array(bool,21), loan=Range(0,100), refresh=bool)
+# Effects run in request order. Resume requests fresh stack identities and
+# active spells after the preceding batch has finished. The history is public
+# combat state, while left and right are private to the listener.
+effectPhase = Choice("order resolve round turn summoned terrain")
+effectOp = Choice("none influence duration cancel heal count grow speed attack shots trap burn withdraw boost fortify release")
+effectCommand = record("EffectCommand", op=effectOp, target=Range(0,41), spell=spellMark,
+                       rank=mastery, value=stock, hex=Range(0,186), visual=Range(0,86), sound=Text(32))
+effectMember = record("EffectMember", actor=battleActor, spells=spellState, affected=bool,
+                      previousHex=integer, before=integer, removed=Range(0,4),
+                      wide=bool, second=integer, nearWall=bool, fortified=bool,
+                      originalHealth=integer, boosted=bool)
+effectCell = record("EffectCell", adjacent=Array(integer,6), open=bool)
+effectScale = record("EffectScale", times=stock, divisor=stock)
+effectReturn = record("EffectReturn", count=Range(0,10000), health=effectScale, damage=effectScale, spells=Array(hitCast,2))
+event("BattleEffects", dict(phase=effectPhase, step=Range(0,5), battle=battleContext,
+      order=battleOrder, side=Range(0,1), actor=Range(-1,41), aim=Range(-1,41), donor=Range(-1,41),
+      cast=castContext, schools=Range(0,15), expert=integer, pending=bool, life=stock, bodies=bool,
+      wall=bool, fire=stock, returned=bool, returnable=bool,
+      teams=Array(damageTeam,2), members=Array(effectMember,42), hexes=Array(effectCell,187),
+      left=battleCells, right=battleCells),
+      dict(resume=Range(0,5), history=Array(spellHistory,2), marks=Array(spellMarks,42),
+           track=bool, watch=spellMark, removal=spellMark, probe=spellMark,
+           wall=bool, mines=Range(0,1), clearFire=bool, resetMorale=bool, morale=Choice("none own foe"),
+           arrival=effectReturn, count=Range(0,400), commands=Array(effectCommand,400),
+           massEffect=Range(0,86), massSound=Text(32), left=battleEdits, right=battleEdits), actions=True)
 battleReadiness = record("BattleReadiness", commander=bool, heals=bool, revivable=bool,
                          officer=officer, formation=formation)
 battleSupport = record("BattleSupport", heal=stock, revive=stock, reload=Range(0,255),
@@ -2936,6 +2967,7 @@ def generate():
                            ("TalentTest", talentTest), ("TalentStep", talentStep),
                            ("TalentScope", talentScope), ("TalentBlock", talentBlock), ("PrepareStage", prepareStage),
                            ("GenerationOrder", generationOrder), ("GenerationMode", generationMode),
+                           ("EffectPhase", effectPhase), ("EffectOp", effectOp),
                            ("TemplateSource", templateSource)):
         header.append("enum " + prefix + "Names { " + ", ".join(
             prefix + item[0].upper() + item[1:] for item in choice.names.split()) + " };")

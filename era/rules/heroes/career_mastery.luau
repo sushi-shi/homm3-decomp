@@ -7,6 +7,7 @@ local A = require("./class_traits")
 local cell = require("./class_cells")
 local Magic = require("./class_magic")
 local Hits = require("./class_spell_hits")
+local spell = require("./class_influences").spell
 local skill = C.skill
 
 local function writeMark(result: E.BattleDamageResult, mask: number)
@@ -30,6 +31,9 @@ end
 
 local function ward(e: E.BattleDamage, r: E.BattleDamageResult)
     local target = e.hit.impact.target
+    local facts = e.hit.physical.reaction
+    if not facts.casting or not facts.casts[1 - facts.controller].battle[spell.shield]
+        or e.hit.physical.target.turns[spell.shield] == 0 then return end
     if e.hit.battle.quick or e.hit.spell < 10 or r.damage <= 0 or target.stack.side < 0
         or target.summoned or bit32.btest(e.targetMark, cell.magicWard) then return end
     local team = e.hit.teams[target.stack.side]
@@ -115,6 +119,7 @@ local function reaction(event: E.BattleDamage, result: E.BattleDamageResult)
     local p, e = hit.physical, hit.physical.reaction
     local fx, r = result.physical, result.physical.reaction
     local actor, victim = p.source.turns, p.target.turns
+    local marks, aimMarks = e.source.value, e.aimMarks.value
     local cast, other, against = e.casts[source.side], e.casts[1 - source.side], e.casts[target.side]
     local own, foe = hit.teams[source.side], hit.teams[target.side]
     local air, water, earth = rank(own, skill.airMagic), rank(own, skill.waterMagic), rank(own, skill.earthMagic)
@@ -144,7 +149,7 @@ local function reaction(event: E.BattleDamage, result: E.BattleDamageResult)
             if after > 0 then damage = after end
         end
         if victim[47] ~= 0 and air >= 4 then
-            damage = A.amount(damage + source.count * e.rays * (if air == 5 then 2 else 1))
+            damage = A.amount(damage + source.count * e.target.value[spell.ray] * (if air == 5 then 2 else 1))
         end
         if against.battle[46] and victim[46] ~= 0 and earthGuard >= 4 then
             if bit32.btest(mark, cell.stoneHit) then
@@ -157,8 +162,9 @@ local function reaction(event: E.BattleDamage, result: E.BattleDamageResult)
         if order and cast.battle[48] and actor[48] ~= 0 and water >= 4 and impact.target.undead then
             damage = A.percent(damage, math.min(125, own.power * 2 // 5 + (if water == 5 then 105 else 100)))
         end
-        if e.weakRounds > 0 and actor[45] ~= 0 and waterGuard >= 4 and damage > 0 then
-            damage = math.max(1, A.percent(damage, 100 - 4 * e.weakRounds))
+        local weakRounds = marks[spell.weakness] - 1
+        if weakRounds > 0 and actor[45] ~= 0 and waterGuard >= 4 and damage > 0 then
+            damage = math.max(1, A.percent(damage, 100 - 4 * weakRounds))
         end
         if other.battle[27] and victim[27] ~= 0 and not bit32.btest(mark, cell.physicalWard)
             and not impact.target.summoned and earthGuard >= 4 then
@@ -185,7 +191,8 @@ local function reaction(event: E.BattleDamage, result: E.BattleDamageResult)
             r.sourceShown = 48
         end
         if order and cast.battle[51] and actor[51] ~= 0 and air >= 4 and not A.siegeUnit(source.unit)
-            and not A.siegeUnit(target.unit) and e.vulnerable and A.chance(own.power // 2 + (if air == 5 then 30 else 20)) then
+            and not A.siegeUnit(target.unit) and e.probe == spell.fortune and e.vulnerable
+            and A.chance(own.power // 2 + (if air == 5 then 30 else 20)) then
             steal(impact.target, fx)
         end
     end
@@ -197,11 +204,14 @@ local function reaction(event: E.BattleDamage, result: E.BattleDamageResult)
         local mastery = rank(controller, skill.airMagic)
         if mastery >= 4 then fx.blind = A.chance(controller.power + (if mastery == 5 then 40 else 20)) end
     end
-    if e.pool > 0 and impact.kind == "melee" and own.leader.hero >= 0 then
-        r.leech = true
-        local rate = own.power + (if damage >= e.pool and earth == 5 then 15 else 0)
+    local pool = impact.target.hp
+    if marks[spell.animate] > 0 and impact.source.active and e.controller == source.side
+        and p.order == "attack" and impact.target.living and e.aimed and pool > 0
+        and impact.kind == "melee" and own.leader.hero >= 0 then
+        r.leech = spell.animate
+        local rate = own.power + (if damage >= pool and earth == 5 then 15 else 0)
         local missing = math.max(0, impact.source.maximum - impact.source.hp)
-        r.healing = math.min(missing, e.pool, A.percent(damage, rate))
+        r.healing = math.min(missing, pool, A.percent(damage, rate))
         if r.healing > 0 then
             A.tell(fx.notes, text.animateDrain({health = r.healing}))
             A.tell(fx.sounds, "ANIMDEAD.wav")
@@ -209,28 +219,42 @@ local function reaction(event: E.BattleDamage, result: E.BattleDamageResult)
         end
     end
     if visible then
-        if plain and order and cast.battle[49] and actor[49] ~= 0 and water >= 4 and e.mirth then
+        if plain and order and cast.battle[49] and actor[49] ~= 0 and water >= 4
+            and marks[spell.mirth] == hit.battle.round + 2 then
             damage = A.percent(damage, own.power // 2 + (if water == 5 then 110 else 100))
-            r.mirth = true
+            r.consume[0] = spell.mirth
         end
-        if melee and e.flame and e.aim.side >= 0 and not e.crowded then
+        if melee and aimMarks[spell.fireShield] > 0 and e.aimSpells.turns[spell.fireShield] > 0
+            and e.aim.unit ~= C.creature.fireElemental and e.aim.side >= 0 and e.formation.room then
             local team = hit.teams[e.aim.side]
             local fire = rank(team, skill.fireMagic)
             local rate = math.min(if fire == 5 then 65 else 50, team.power // 2 + (if fire == 5 then 20 else 10))
-            if fire >= 4 and A.chance(rate) then r.fire = math.clamp(team.power, 0, 1000) end
+            if fire >= 4 and A.chance(rate) and team.power > 0 then
+                for dir = 0, #e.formation.spaces - 1 do
+                    local space = e.formation.spaces[dir]
+                    if space.open then
+                        r.summon = spell.fireShield
+                        r.arrival.unit = C.creature.fireElemental
+                        r.arrival.count = math.min(team.power, 1000)
+                        r.arrival.hex = space.hex
+                        r.sound = "SUMNELM.wav"
+                        break
+                    end
+                end
+            end
         end
         if shot and p.order == "shoot" and against.battle[28] and victim[28] ~= 0 and airGuard >= 4
             and A.chance(foe.power // 10 + (if airGuard == 5 then 8 else 5)) then
             avoid()
         end
     end
-    if plain and cast.round[41] and e.blessed and actor[41] ~= 0 and own.leader.hero >= 0 and own.mana > 0 then
+    if plain and cast.round[41] and marks[spell.bless] > 0 and actor[41] ~= 0 and own.leader.hero >= 0 and own.mana > 0 then
         damage = A.amount(damage + own.mana)
-        r.blessed = true
+        r.consume[1] = spell.bless
     end
-    if shot and p.order == "shoot" and air >= 4 and actor[44] ~= 0 and e.precise then
+    if shot and p.order == "shoot" and air >= 4 and actor[44] ~= 0 and marks[spell.precision] > 0 then
         A.show(fx.shown, 53)
-        r.precise = true
+        r.scatter = spell.precision
         r.splash = A.percent(damage, own.power // 5 + 20)
     end
     if reply and direct and melee then
@@ -245,6 +269,7 @@ local function reaction(event: E.BattleDamage, result: E.BattleDamageResult)
     if melee and not impact.ranged then
         r.reflection.write = true
         r.reflection.value = math.min(damage, impact.target.hp)
+        r.reflectSpell = spell.fireShield
     end
     if plain and order then
         if against.earth then damage = A.percent(damage, 95) end

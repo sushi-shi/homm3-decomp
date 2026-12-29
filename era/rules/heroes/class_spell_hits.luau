@@ -7,6 +7,7 @@ local M = require("./class_machines")
 local Magic = require("./class_magic")
 local Power = require("./class_spell_power")
 local Ballista = require("./class_ballista")
+local Effects = require("./class_effects")
 local words = T.advanced_classes.magic
 local battle = T.advanced_classes.battle
 local percent = A.percent
@@ -246,6 +247,7 @@ local adjacent = {
 }
 
 local function resistance(e: E.BattleEstimate, r: E.BattleEstimateResult)
+    r.roundChance = true
     local hit, check = e.hit, e.resistance
     local d = hit.impact.target.stack
     if d.side < 0 then return end
@@ -277,7 +279,9 @@ end
 
 local function estimate(e: E.BattleEstimate, r: E.BattleEstimateResult)
     local hit = e.hit
-    if hit.step == "quantity" then
+    if hit.step == "radius" or hit.step == "activeSpell" then
+        Effects.query(e, r)
+    elseif hit.step == "quantity" then
         Power.summon(e.cast, e.leader, e.order, r, true)
     elseif hit.step == "correction" then
         r.damage = spellHit(hit, r.damage, nil)

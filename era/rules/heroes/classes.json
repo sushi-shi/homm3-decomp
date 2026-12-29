@@ -420,6 +420,7 @@
       "CommanderStats": {"rule": "career_officers.stats", "priority": -1},
       "OfficerSpell": "career_officers.spell",
       "BattleDamage": "career_mastery.damage",
+      "BattleEffects": "class_effects.effects",
       "Turn": {"rule": "class_calendar.forecast", "priority": 1700},
       "SpellDefinition": "class_spell_table.define",
       "SpellShare": "class_magic.spellShare",
