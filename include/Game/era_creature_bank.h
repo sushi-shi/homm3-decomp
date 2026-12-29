@@ -7,15 +7,15 @@ class NewmapCell;
 struct type_creature_bank_traits;
 
 namespace Era {
-// Assign guards to WoG spreadsheet rows and fill the extra bank types.
+// Install profile rows after the spreadsheet provides its encounter sizes.
 void expansionBank(int kind, type_creature_bank_traits& bank);
 
 // Four map objects have their own types but share the creature bank
 // table. All four use subtype zero in the configuration.
 int bankObject(int kind);
 int bankOf(int type, int subtype);
-// The base table has gaps at 22 and 23. Mods can fill those or define
-// higher subtypes. Only a declared, usable extra row can enter a map.
+// The base table has gaps at 22 and 23. Mods can fill those with a
+// definition or declare extra rows, including higher subtypes.
 bool extraBanksLoaded();
 type_creature_bank_traits* addedBank(int kind);
 
@@ -48,7 +48,7 @@ std::string bankMessage(const NewmapCell& cell, BankMessage kind, const char* te
                         const char* guards = "", const char* reward = "");
 bool askBank(const NewmapCell& cell, const char* text);
 // The same for a crypt, a shipwreck and a derelict ship.
-bool askLair(const char* text, const armyGroup& guards, bool empty);
+bool askLair(const char* text, const armyGroup& guards, bool empty, const NewmapCell* source = 0);
 // Between the name of a creature bank and the rest of its right-click text.
 const char* bankSeparator();
 }

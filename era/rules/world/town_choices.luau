@@ -20,6 +20,31 @@ local function utopia(e: E.AdventureEnd, r: E.AdventureEndResult)
     end
 end
 
+local names = T.dragon_towns.names
+local towns = {
+    names.orb, names.bone, names.fang, names.tail, names.eye, names.liver, names.sinew, names.tongue,
+    names.spine, names.heart, names.heel, names.scales, names.claw, names.blood, names.wing, names.paw,
+}
+
+-- A first unused name is ready if the placement succeeds. Only a built
+-- town spends a draw, from the first group with any unused names.
+local function townName(e: E.DragonTown): string
+    local taken: {[string]: boolean} = {}
+    for i = 0, e.towns - 1 do taken[e.existing[i]] = true end
+    for _, suffix in ipairs({"", " II", " III"}) do
+        local choices: {string} = {}
+        for _, name in ipairs(towns) do
+            local candidate = name() .. suffix
+            if not taken[candidate] then table.insert(choices, candidate) end
+        end
+        if #choices > 0 then
+            local pick = if e.accepted and #choices > 1 then G.roll(0, #choices - 1) else 0
+            return choices[1 + pick]
+        end
+    end
+    return ""
+end
+
 local function construction(e: E.DragonTown, r: E.DragonTownResult)
     local text = T.dragon_towns
     if e.towns >= 48 or not e.clear then
@@ -27,6 +52,8 @@ local function construction(e: E.DragonTown, r: E.DragonTownResult)
         return
     end
 
+    r.name = townName(e)
+    if e.accepted then return end
     r.fort = 3
     r.guild = 3
     r.build = true

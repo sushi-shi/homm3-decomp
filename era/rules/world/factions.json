@@ -3,6 +3,12 @@
     "description": "Rebuild an empty Dragon Utopia as a town of the visiting hero's faction, with a Castle, Tavern and third-level Mage Guild. Construction costs 30,000 gold and supplies. Local games only.",
     "messages": {
       "townLimit": "This map already has 48 towns.",
+      "names": {
+        "orb": "Dragonorb", "bone": "Dragonbone", "fang": "Dragonfang", "tail": "Dragontail",
+        "eye": "Dragoneye", "liver": "Dragonliver", "sinew": "Dragonsinew", "tongue": "Dragontongue",
+        "spine": "Dragonspine", "heart": "Dragonheart", "heel": "Dragonheel", "scales": "Dragonscales",
+        "claw": "Dragonclaw", "blood": "Dragonblood", "wing": "Dragonwing", "paw": "Dragonpaw"
+      },
       "noSpace": "There is no room here for a castle with an accessible entrance.",
       "rebuild": "Rebuild this Dragon Utopia as a town with a Castle, Tavern and level 3 Mage Guild?",
       "noSupplies": "You lack the supplies to rebuild this Dragon Utopia."

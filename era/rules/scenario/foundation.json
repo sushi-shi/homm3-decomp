@@ -2,9 +2,18 @@
   "foundation": {
     "description": "Common rules when one or more features in this pack are active.",
     "shared": true,
+    "messages": {
+      "banks": {
+        "sanctuary": "Beholders' Sanctuary", "mansion": "Mansion", "spit": "Spit",
+        "redTower": "Red Tower", "blackTower": "Black Tower", "ivoryTower": "Ivory Tower",
+        "churchyard": "Churchyard", "shop": "Experimental Shop", "picket": "Wolf Raider Picket"
+      }
+    },
     "events": {
       "Creature": {"rule": "combat_defaults.creature", "priority": 1000},
       "FirstAid": {"rule": "combat_defaults.tents", "priority": 1000},
+      "BankDefinition": {"rule": "bank_definitions.load", "priority": 1000},
+      "BankEncounter": {"rule": "bank_encounters.challenge", "priority": 1000},
       "Description": "responses.describe",
       "BattleStrike": "responses.defend",
       "FiringEffect": "responses.quiet",

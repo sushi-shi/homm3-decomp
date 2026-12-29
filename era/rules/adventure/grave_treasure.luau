@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local Site = require("./site_codes")
+local minor, major = 4, 8
 
 local function scan(e: E.MapScan, r: E.MapScanResult)
     if e.stage ~= "stock" then return end
@@ -30,8 +31,8 @@ local function sentinel(e: E.Guardian, r: E.GuardianResult)
     r.counters = 3 * scale // 100
     r.spells = math.min(r.counters, 5)
     r.free = true
-    r.twice = e.quality >= 2
-    r.around = e.quality >= 3
+    r.twice = e.quality == minor or e.quality == major
+    r.around = e.quality == major
 
     local text = T.skeleton_artifacts
     local powers = text.powers()
@@ -45,6 +46,7 @@ local function reinforce(e: E.Reinforce, r: E.ReinforceResult)
     if e.charges <= 0 or e.hp < 5 then return end
     r.creature = C.creature.skeleton
     r.count = e.hp // 5
+    r.radius = 10
     r.notice = T.skeleton_artifacts.reinforce()
 end
 

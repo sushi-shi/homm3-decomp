@@ -188,6 +188,8 @@ aiSettings = record("HumanAISettings", present=bool, radius=Range(0,65535), lite
 # snapshot sparse. Only the game expands it to a per-creature lookup.
 creatureAura = record("CreatureAura", unit=Range(0,196),
                       kind=Choice("morale enemyMorale luck enemyLuck"), amount=Range(0,5))
+disguiseLevels = record("DisguiseLevels", human=mastery, computer=mastery,
+                        networkHuman=mastery, networkComputer=mastery)
 classicRules = record("ClassicRules", equipment=bool, limit=Range(0,74), oneNotice=bool,
                       ownerCheck=bool, clearDefense=bool, shipCombat=bool,
                       warMachinePrice=Range(0,100), overflow=bool, speed=Range(0,9), replay=Range(0,4),
@@ -211,7 +213,9 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool, human
            disableEagleEye=bool, expertResistance=Range(0, 100),
            townEstates=bool, workers=bool,
            unarmedSpeed=Range(0, 20), searchDistance=Range(0, 65535), searchSlot=Range(0, 3),
-           veil=bool, veilMorale=Range(-3, 0), disguises=Range(0, 196), captureSites=bool,
+           veil=bool, veilMorale=Range(-3, 0), veilTown=Range(0, 8), veilBuilding=Range(0, 43),
+           disguises=Range(0, 196), disguiseLevels=disguiseLevels,
+           captureSites=bool, siteVision=Range(0, 12),
            transfers=bool,
            halfSeventh=bool, basicRanks=bool, battleTraining=bool, remagic=bool, mithril=bool, mithrilValue=stock,
            upgradedTent=bool, neutralTown=bool,
@@ -841,12 +845,12 @@ event("StackAction", dict(creature=creatureId, name=Text(128), count=damage, ini
            rank=damage, cursor=integer, hover=Text(256), log=Text(280)))
 
 
-event("Guardian", dict(quality=Range(1, 3), difficulty=integer, day=integer),
+event("Guardian", dict(artifact=integer, quality=integer, difficulty=integer, day=integer),
       dict(monster=creatureId, attack=stat, defense=stat, hp=amount, speed=stat,
            minimum=amount, maximum=amount, spells=stat, counters=stat, free=bool,
            twice=bool, around=bool, prompt=Text(420), description=Text(200)))
 event("Reinforce", dict(hp=damage, charges=stat), dict(creature=creatureId,
-                         count=amount, notice=Text(128)))
+                         count=amount, radius=Range(0, 19), notice=Text(128)))
 
 
 event("Tyrant", dict(difficulty=Range(0, 4), towns=Range(0, 72),
@@ -877,9 +881,11 @@ event("VaryGrowth", dict(creature=creatureId, growth=stat),
       dict(growth=stat, paired=bool))
 
 
+# The accepted pass names the new settlement after its entrance has been
+# placed. The host keeps the original bill and buildings from the quote.
 event("DragonTown", dict(faction=Range(0, 8), towns=Range(0, 72), clear=bool,
-                          stock=Array(integer, 7), used=Range(0, 65535), accepted=bool),
-      dict(build=bool, price=Array(amount, 7), name=Text(32), names=Range(0, 65535),
+                          stock=Array(integer, 7), existing=Array(Text(32),72), accepted=bool),
+      dict(build=bool, price=Array(amount, 7), name=Text(32),
            fort=Range(0, 3), guild=Range(0, 5), message=Text(600)))
 
 
@@ -1210,7 +1216,7 @@ adventureOption = record("AdventureOption", id=Range(0,255), change=adventureCha
                          proceed=bool, again=bool, after=Text(400), denied=Text(256), receipt=picture)
 adventureMode = Choice("pass normal refuse give confirm choose select cards")
 adventureOutcome = Choice("normal refused cancelled accepted")
-entryTask = Choice("none clue opal trail monsters remember")
+entryTask = Choice("none clue opal trail monsters remember deliver")
 event("AdventureEnter", dict(visit=adventure, memory=memoryCells, mapRules=integer, lastRaid=integer,
                              classes=bool, market=bool, cargo=Array(stock,8), guard=guardView,
                              water=bool, name=Text(32)),
@@ -1246,7 +1252,7 @@ event("AdventureEnd", dict(visit=adventure, memory=memoryCells, outcome=adventur
                            classes=bool, name=Text(36), learning=Range(0,5), specialty=integer,
                            room=Array(integer,4), town=integer, market=bool, progress=adventureProgress),
       dict(change=adventureChange, task=visitTask, forget=bool, merit=achievement, gain=Range(-1,1),
-           gift=bool, text=Text(480), picture=picture), actions=True)
+           gift=bool, text=Text(480), picture=picture, held=Text(240)), actions=True)
 # An unregistered object has site zero. Querying the map never starts a visit.
 landmarkView = record("LandmarkView", site=Range(0,99), state=Array(integer,8), personal=Array(integer,8),
                       day=integer, week=integer, seen=bool, randomMap=bool)
@@ -2534,6 +2540,25 @@ event("Legion",dict(options=challenge, tier=Range(-1,7), count=Range(0,4095), ca
       dict(each=amount, grown=bool, total=stock, name=Text(80)))
 event("BankGrowth",dict(options=challenge, tiers=Array(Range(-1,7),7)),dict(extra=Array(stat,7)))
 
+# Resource loading starts with the spreadsheet's four weighted encounters.
+# The two formations use combat hexes, one per army slot on each side.
+bankLevel = record("BankLevel", chance=Range(0,100), upgrade=Range(0,100),
+                   guards=Array(gift,7), resources=Array(stock,7), rewardUnit=creatureId,
+                   troops=Range(0,127), artifacts=Array(Range(0,127),4))
+bankHexes = Array(Range(0,186),7)
+event("BankDefinition", dict(kind=Range(0,32767), named=bool),
+      dict(install=bool, name=Text(96), levels=Array(bankLevel,4), surrounded=bool,
+           attackers=bankHexes, defenders=bankHexes), query=True)
+
+# The chosen state identifies this encounter even if an earlier listener
+# changed its treasure. Each replacement covers all guards and resources.
+event("BankStock", dict(kind=Range(0,32767), object=integer, state=Range(0,3),
+                        available=Array(bool,197)),
+      dict(replace=bool, guards=Array(gift,7), resources=Array(stock,7)), actions=True)
+bankStage = Choice("battle challenge lair")
+event("BankEncounter", dict(object=integer, subtype=integer, growing=bool, stage=bankStage, empty=bool),
+      dict(pictures=bool, listGuards=bool, skipEmpty=bool, noMorale=bool), query=True)
+
 
 guardStats=record("GuardStats",attack=stock,defense=stock,low=stock,high=stock,hp=stock,speed=stock)
 # Before a battle: may a Commander lead the neutral army? "officer" is the type
@@ -2786,7 +2811,7 @@ def generate():
                            ("CalendarKind", weekKind), ("CalendarDraw", calendarDraw),
                            ("CalendarDecision", calendarDecision), ("CalendarPhase", calendarPhase),
                            ("TurnPhase", turnPhase), ("TurnSubject", turnSubject), ("Walk", turnWalk),
-                           ("MonsterChange", monsterChange),
+                           ("MonsterChange", monsterChange), ("BankStage", bankStage),
                            ("GuardKind", guardKind), ("GuardAction", guardAction),
                            ("HarvestOwner", harvestClaim), ("Contract", contractAction),
                            ("RecoveryPhase", recoveryPhase), ("ManaStage", manaPhase),

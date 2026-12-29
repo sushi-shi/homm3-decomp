@@ -26,7 +26,7 @@
 #include "era_creature_bank.h"
 #include "era_creatures.h"
 #include "era_options.h"
-#include "era_rule_host.h"
+#include "bridge.h"
 #include "era_bank_rewards.h"
 #include "era_config_export.h"
 #include "state.h"
@@ -199,38 +199,59 @@ void exportBankPrizes(ExportRecord& row, int kind, int state, const int* resourc
     }
 }
 
-// The selected Utopia row remains authoritative even if another feature
-// has scaled the gold. Regenerating a bank rolls a fresh court and prizes.
-static void dragonCourt(type_creature_bank& bank, int state)
+// A bank keeps its rolled state even when a listener replaces the guards
+// or scales the treasure. Validate the whole proposal before changing it.
+static bool validStock(const BankStockResult& r)
 {
-    static const TCreatureType dragons[4][4] = {
-        {eCreatureBlackDragon,eCreatureGoldDragon,eCreatureRedDragon,eCreatureGreenDragon},
-        {eCreatureDarknessDragon,eCreatureDiamondDragon,eCreatureBlackDragon,eCreatureGoldDragon},
-        {eCreatureDracolich,eCreatureBloodDragon,eCreatureGhostDragon,eCreatureBoneDragon},
-        {eCreatureAzureDragon,eCreatureCrystalDragon,eCreatureRustDragon,eCreatureFaerieDragon}
-    };
-    // Resolve the entire court before replacing any part of the bank.
-    int counts[4];
-    for (int i=0; i<4; ++i) {
-        if (!unitAvailable(dragons[state][i]))
-            return;
-        counts[i]=Rules::measure("dragonmaster",Rules::Power,Rules::unitsOf(dragons[state][i]),0,0,state+1,0,SHRT_MAX);
-        if (counts[i]<=0)
-            return;
+    int total = 0;
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        const Gift& stack = r.guards[i];
+        if (stack.unit == eCreatureNone && !stack.count)
+            continue;
+        if (!unitAvailable(stack.unit) || stack.count <= 0 || total > INT_MAX - stack.count)
+            return false;
+        total += stack.count;
     }
-    const int gold=Rules::measure("dragonmaster",Rules::Reward,Rules::priceOf(GOLD),0,0,state+1);
-    bank.guards.Initialize();
-    for (int slot=0; slot<4; ++slot)
-        bank.guards.Add(dragons[state][slot],counts[slot],slot);
-    bank.resources[GOLD] = gold;
+    return total > 0;
+}
+
+static void stockBank(type_creature_bank& bank, int kind, int state)
+{
+    Listener who;
+    if (!firstListener(onBankStock,who))
+        return;
+    BankStock e = {kind,bankObject(kind),state};
+    int i;
+    for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
+        e.available[i] = unitAvailable(i);
+    do {
+        BankStockResult r = {0};
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+            r.guards[i].unit = bank.guards.armies[i];
+            r.guards[i].count = bank.guards.numTroops[i];
+        }
+        std::copy(bank.resources,bank.resources + NUM_RESOURCES,r.resources);
+        if (!emitOne(who,e,r) || !r.replace)
+            continue;
+        if (!validStock(r)) {
+            rejectRequest(who,"bank stock requires a valid defending army");
+            continue;
+        }
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+            bank.guards.armies[i] = TCreatureType(r.guards[i].unit);
+            bank.guards.numTroops[i] = r.guards[i].count;
+        }
+        std::copy(r.resources,r.resources + NUM_RESOURCES,bank.resources);
+    } while (nextListener(who));
 }
 
 void rollBankPrizes(type_creature_bank& bank, int kind, int state, int index)
 {
-    if (kind==const_dragon_bank && unsigned(state)<4 && moduleSetting("dragonmaster")>0)
-        dragonCourt(bank,state);
-    if (unsigned(index) >= BankCount || unsigned(kind) > SHRT_MAX ||
-        unsigned(state) >= CREATURE_BANK_LEVEL_COUNT || bankOf(CREATURE_BANK, kind) < 0)
+    if (unsigned(kind) > SHRT_MAX || unsigned(state) >= CREATURE_BANK_LEVEL_COUNT ||
+        bankOf(CREATURE_BANK, kind) < 0)
+        return;
+    stockBank(bank,kind,state);
+    if (unsigned(index) >= BankCount)
         return;
     const int row = kind * CREATURE_BANK_LEVEL_COUNT + state;
     const PrizeTable::const_iterator at = g_prizes.find(row);

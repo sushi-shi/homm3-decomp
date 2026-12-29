@@ -48,15 +48,22 @@ local function advertise(e: E.AdventureQuery, r: E.AdventureQueryResult)
         else loot.band({creatures = band.name, item = band.item})
 end
 
+-- Offer a held prize before the visitor can start another encounter.
+local function deliver(e: E.AdventureEnter, r: E.AdventureEnterResult)
+    r.task = "deliver"
+    if e.visit.human then r.text = T.monster_artifacts.delivered() end
+end
+
 local function spoils(e: E.AdventureEnd, r: E.AdventureEndResult)
     local band = e.encounter
     if not e.arrived or e.visit.object ~= Site.monster or band.outcome == "pending"
         or band.taken or band.artifact < C.item.centaurAxe then return end
     r.gift = true
+    r.held = T.monster_artifacts.held()
     if band.room then
         A.picture(r.picture, A.artifact, band.artifact)
         r.text = T.monster_artifacts.recover({hero = e.name})
     end
 end
 
-return table.freeze({ hiring = hiring, scan = scan, equip = equip, advertise = advertise, spoils = spoils })
+return table.freeze({ hiring = hiring, scan = scan, equip = equip, advertise = advertise, deliver = deliver, spoils = spoils })

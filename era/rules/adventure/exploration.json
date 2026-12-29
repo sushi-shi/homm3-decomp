@@ -46,12 +46,15 @@
     "messages": {
       "carrier": "{creature} carries {item}.",
       "band": "{creatures} carry {item}.",
-      "recover": "{hero} recovers the band's treasure."
+      "recover": "{hero} recovers the band's treasure.",
+      "held": "Your troops will deliver the artifact at your next visit with room to carry it.",
+      "delivered": "Your troops deliver a recovered artifact."
     },
     "events": {
       "MapScan": "wandering_loot.scan",
       "MapSite": "wandering_loot.equip",
       "AdventureQuery": "wandering_loot.advertise",
+      "AdventureEnter": {"rule": "wandering_loot.deliver", "priority": 1000},
       "AdventureEnd": "wandering_loot.spoils"
     },
     "attributes": ["chance"],

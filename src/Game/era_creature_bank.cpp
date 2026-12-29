@@ -16,6 +16,9 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_creature_bank.h"
+#include "era_creatures.h"
+#include "era_neutral.h"
+#include "cmbtmgr.h"
 #include "era_lang.h"
 #include "misc.h"
 #include "era_abyss.h"
@@ -94,126 +97,149 @@ std::string bankMessage(const NewmapCell& cell, BankMessage kind, const char* te
 
 const char* bankSeparator() { return running() ? "\n\n" : "\n"; }
 
-bool askBank(const NewmapCell& cell, const char* text)
+static bool askEncounter(const BankEncounter& e, std::string question, const armyGroup* guards)
 {
-    std::string question = bankMessage(cell, BankChallenge, text);
-    if (running()) {
-        const armyGroup& guards = cell.get_creature_bank().guards;
-        question += "\n\n";
-        question += getArmyHelpText(&guards, true);
-        if (moduleSetting("known_sites")>=0)
-            return askWithPictures(question.c_str(), guards);
+    BankEncounterResult r = {0};
+    if (guards && emit(e,r)) {
+        if (e.empty && r.skipEmpty)
+            return true;
+        if (r.listGuards) {
+            question += "\n\n";
+            question += getArmyHelpText(guards, true);
+        }
+        if (r.pictures)
+            return askWithPictures(question.c_str(), *guards);
     }
     NormalDialog(question.c_str(), NORMAL_DIALOG_YESNO);
-    return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
+    return e.stage == BankStageLair ? gpWindowManager->dialogReturn != DIALOG_RETURN_DECLINE
+                                    : gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
 
-// 0x1000BCD0: pictures without the list in words, and no question any more when
-// the guards are gone.
-bool askLair(const char* text, const armyGroup& guards, bool empty)
+bool askBank(const NewmapCell& cell, const char* text)
 {
-    if (running())
-        return empty || askWithPictures(text, guards);
-    NormalDialog(text, NORMAL_DIALOG_YESNO);
-    return gpWindowManager->dialogReturn != DIALOG_RETURN_DECLINE;
+    BankEncounter e = {cell.type, cell.objectIndex, guardGrowth(), BankStageChallenge,
+                       cell.creature_bank_info.empty != 0};
+    return askEncounter(e,bankMessage(cell,BankChallenge,text),running() ? &cell.get_creature_bank().guards : NULL);
 }
 
-// The WoG spreadsheet leaves the guard and prize creature columns as
-// names. The loader reads its counts. Match the names to native types once,
-// before a visit or any random draw. No runtime rule owns the bank table.
+bool askLair(const char* text, const armyGroup& guards, bool empty, const NewmapCell* source)
+{
+    BankEncounter e = {source ? source->type : -1, source ? source->objectIndex : -1,
+                       guardGrowth(), BankStageLair, empty};
+    return askEncounter(e,text,running() ? &guards : NULL);
+}
+
+// The spreadsheet supplies the counts. Its creature columns are names,
+// so the profile resolves the corresponding types before the map starts.
+static void readLevel(BankLevel& out, const type_creature_bank_level& row, bool loaded)
+{
+    int slot;
+    for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        out.guards[slot].unit = eCreatureNone;
+        if (loaded && slot < CREATURE_BANK_GUARD_TYPE_COUNT)
+            out.guards[slot].count = row.m_guards.numTroops[slot];
+    }
+    out.rewardUnit = eCreatureNone;
+    if (!loaded)
+        return;
+    out.troops = row.m_rewardCreatures;
+    out.chance = row.m_chance;
+    out.upgrade = row.m_upgradeChance;
+    out.artifacts[0] = row.m_treasureArtifacts;
+    out.artifacts[1] = row.m_minorArtifacts;
+    out.artifacts[2] = row.m_majorArtifacts;
+    out.artifacts[3] = row.m_relicArtifacts;
+    for (int i = 0; i < NUM_RESOURCES; ++i)
+        out.resources[i] = row.m_resources[i];
+}
+
+static bool validDefinition(const BankDefinitionResult& r)
+{
+    // The two outer columns are not playable. No two positions on
+    // either side can occupy the same hex.
+    bool occupied[COMBAT_GRID_CELLS] = {false};
+    int i;
+    for (int side = 0; side < 2; ++side)
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+            const int hex = side ? r.defenders[i] : r.attackers[i];
+            const int column = hex % COMBAT_GRID_ROW_STRIDE;
+            if (unsigned(hex) >= COMBAT_GRID_CELLS || occupied[hex] ||
+                column < COMBAT_GRID_FIRST_PLAYABLE_COLUMN || column > COMBAT_GRID_LAST_PLAYABLE_COLUMN)
+                return false;
+            occupied[hex] = true;
+        }
+
+    int weight = 0;
+    for (i = 0; i < CREATURE_BANK_LEVEL_COUNT; ++i) {
+        const BankLevel& level = r.levels[i];
+        if (level.troops && !unitAvailable(level.rewardUnit))
+            return false;
+        int total = 0;
+        for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+            const Gift& guard = level.guards[slot];
+            if (guard.unit == eCreatureNone && !guard.count)
+                continue;
+            if (!unitAvailable(guard.unit) || guard.count <= 0 || total > INT_MAX - guard.count)
+                return false;
+            total += guard.count;
+        }
+        if (level.chance && !total)
+            return false;
+        weight += level.chance;
+    }
+    return weight == 100;
+}
+
+static void installLevel(type_creature_bank_level& row, const BankLevel& level)
+{
+    row.m_guards.Initialize();
+    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        row.m_guards.armies[slot] = TCreatureType(level.guards[slot].unit);
+        row.m_guards.numTroops[slot] = level.guards[slot].count;
+    }
+    row.m_rewardCreature = level.troops ? TCreatureType(level.rewardUnit) : eCreatureNone;
+    row.m_rewardCreatures = static_cast<i8>(level.troops);
+    row.m_chance = static_cast<i8>(level.chance);
+    row.m_upgradeChance = static_cast<i8>(level.upgrade);
+    row.m_treasureArtifacts = static_cast<i8>(level.artifacts[0]);
+    row.m_minorArtifacts = static_cast<i8>(level.artifacts[1]);
+    row.m_majorArtifacts = static_cast<i8>(level.artifacts[2]);
+    row.m_relicArtifacts = static_cast<i8>(level.artifacts[3]);
+    for (int i = 0; i < NUM_RESOURCES; ++i)
+        row.m_resources[i] = level.resources[i];
+}
+
 void expansionBank(int kind, type_creature_bank_traits& bank)
 {
-    if (kind >= const_creature_bank_types && kind < const_wog_creature_bank_types) {
-        if (bank.m_name.empty())
-            return;
-        static const TCreatureType roster[][3] = {
-            { eCreatureTreefolk, eCreatureWoodElf, eCreatureNone },
-            { eCreatureIronGolem, eCreatureMasterGremlin, eCreatureNone },
-            { eCreatureFireMessenger, eCreatureFireMessenger, eCreatureEmissaryOfWar },
-            { eCreatureEarthMessenger, eCreatureEarthMessenger, eCreatureEmissaryOfPeace },
-            { eCreatureAirMessenger, eCreatureAirMessenger, eCreatureEmissaryOfMana },
-            { eCreatureWaterMessenger, eCreatureWaterMessenger, eCreatureEmissaryOfLore },
-            { eCreatureVampire, eCreatureNone, eCreatureNosferatu },
-            { eCreatureVampire, eCreatureNone, eCreatureNosferatu },
-            { eCreatureCaliph, eCreatureNone, eCreatureCaliph },
-            { eCreatureHarpyHag, eCreatureEvilEye, eCreatureNone }
-        };
-        const TCreatureType* row = roster[kind - const_creature_bank_types];
-        for (int i = 0; i < CREATURE_BANK_LEVEL_COUNT; ++i) {
-            type_creature_bank_level& level = bank.m_levels[i];
-            for (int slot = 0; slot < CREATURE_BANK_GUARD_TYPE_COUNT; ++slot)
-                level.m_guards.armies[slot] = level.m_guards.numTroops[slot] ? row[slot % 2] : eCreatureNone;
-            if (level.m_rewardCreatures)
-                level.m_rewardCreature = row[2];
-        }
+    BankDefinition e = {kind,!bank.m_name.empty()};
+    BankDefinitionResult r = {0};
+    BankFormation& positions = bankFormation(kind);
+    r.surrounded = positions.isBank;
+    int i;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        r.attackers[i] = positions.attackers[i];
+        r.defenders[i] = positions.defenders[i];
+    }
+    for (i = 0; i < CREATURE_BANK_LEVEL_COUNT; ++i)
+        readLevel(r.levels[i],bank.m_levels[i],e.named != 0);
+
+    const bool install = queryMenu(e,r) && r.install;
+    if (!install || (!e.named && !r.name[0]) || !validDefinition(r)) {
+        // A spreadsheet row without creature IDs cannot enter the map.
+        // An empty title also keeps the unfinished row out of translation.
+        bank.m_name.erase();
+        if (install)
+            report("Invalid bank definition or combat formation");
         return;
     }
-
-    // The remaining expansion banks do not have spreadsheet rows. Keep
-    // difficulty, placement and loot together. The Black Tower's one
-    // dragon occupies slot 1 and must stay there when the army is split.
-    struct Variant {
-        int count, gold, rare, troops;
-        int tier;
-    };
-    struct Place {
-        int kind;
-        const char* name;
-        TCreatureType unit, prize;
-        int first, last, upgrade;
-        Variant level[4];
-    };
-    static const Place places[] = {
-        {21, "Beholders' Sanctuary", eCreatureBeholder, eCreatureNone, 0, 4, 50,
-            {{10,3000,0,0,1}, {15,5000,0,0,1}, {20,6000,0,0,2}, {30,9000,0,0,3}}},
-        {24, "Mansion", eCreatureNosferatu, eCreatureNone, 0, 4, 0,
-            {{8,2500,2,0,2}, {12,5000,3,0,2}, {16,7500,4,0,2}, {20,10000,5,0,2}}},
-        {25, "Spit", eCreatureBasilisk, eCreatureNone, 0, 3, 0,
-            {{4,3000}, {6,4500}, {8,6000}, {12,9000}}},
-        {26, "Red Tower", eCreatureFireElemental, eCreatureFirebird, 0, 4, 50,
-            {{7,0,0,1}, {14,0,0,2}, {21,0,0,3}, {28,0,0,4}}},
-        {27, "Black Tower", eCreatureNone, eCreatureNone, 1, 1, 0,
-            {{1,2000,0,0,1}, {1,2250,0,0,1}, {1,3500,0,0,1}, {1,3750,0,0,1}}},
-        {28, "Ivory Tower", eCreatureArchMage, eCreatureEnchanter, 0, 4, 0,
-            {{7,0,0,3}, {10,0,0,6}, {13,0,0,9}, {16,0,0,12}}},
-        {29, "Churchyard", eCreatureZombieLord, eCreatureNone, 0, 5, 0,
-            {{15,2500,0,0,1}}},
-        {30, "Experimental Shop", eCreatureIronGolem, eCreatureLesserTitan, 0, 4, 0,
-            {{8,0,0,1}, {16,0,0,2}, {24,0,0,3}, {32,0,0,4}}},
-        {31, "Wolf Raider Picket", eCreatureHobgoblinWolfRider, eCreatureCyclops, 0, 4, 0,
-            {{10,0,0,4}, {15,0,0,6}, {20,0,0,8}, {30,0,0,12}}}
-    };
-    static const TCreatureType dragons[] = {
-        eCreatureGreenDragon, eCreatureGoldDragon, eCreatureRedDragon, eCreatureBlackDragon
-    };
-    for (unsigned j = 0; j < sizeof(places) / sizeof(*places); ++j) {
-        const Place& p = places[j];
-        if (p.kind != kind)
-            continue;
-        bank.m_name = p.name;
-        for (int difficulty = 0; difficulty < CREATURE_BANK_LEVEL_COUNT; ++difficulty) {
-            const Variant& v = p.level[difficulty];
-            type_creature_bank_level& level = bank.m_levels[difficulty];
-            level.m_guards.Initialize();
-            if (v.count)
-                for (int slot = p.first; slot <= p.last; ++slot) {
-                    level.m_guards.armies[slot] = kind == 27 ? dragons[difficulty] : p.unit;
-                    level.m_guards.numTroops[slot] = v.count;
-                }
-            level.m_chance = !v.count ? 0 : !p.level[1].count ? 100 : difficulty == 3 ? 10 : 30;
-            level.m_upgradeChance = static_cast<i8>(p.upgrade);
-            level.m_rewardCreature = v.troops ? p.prize : eCreatureNone;
-            level.m_rewardCreatures = static_cast<i8>(v.troops);
-            level.m_treasureArtifacts = 0;
-            level.m_minorArtifacts = v.tier == 1;
-            level.m_majorArtifacts = v.tier == 2;
-            level.m_relicArtifacts = v.tier == 3;
-            memset(level.m_resources, 0, sizeof(level.m_resources));
-            level.m_resources[GOLD] = v.gold;
-            level.m_resources[MERCURY] = level.m_resources[SULFUR] =
-                level.m_resources[CRYSTAL] = level.m_resources[GEMS] = v.rare;
-        }
-        return;
+    if (r.name[0])
+        bank.m_name = r.name;
+    for (i = 0; i < CREATURE_BANK_LEVEL_COUNT; ++i)
+        installLevel(bank.m_levels[i],r.levels[i]);
+    positions.isBank = r.surrounded != 0;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        positions.attackers[i] = r.attackers[i];
+        positions.defenders[i] = r.defenders[i];
     }
 }
 
@@ -231,7 +257,9 @@ int bankObject(int kind)
 int bankOf(int type, int subtype)
 {
     if (type == CREATURE_BANK) {
-        if (unsigned(subtype) < const_expanded_creature_bank_types && subtype != 22 && subtype != 23)
+        if (unsigned(subtype) < const_creature_bank_types)
+            return subtype;
+        if (unsigned(subtype) < const_expanded_creature_bank_types && !bankTraits(subtype).m_name.empty())
             return subtype;
         return addedBank(subtype) ? subtype : -1;
     }
@@ -255,28 +283,13 @@ bool BankFight::active() { return g_fight >= 0; }
 
 bool guardingBank() { return g_fight >= 0; }
 
-// "troopPlacement.isBank": the dragon of a Black Tower and the hero's army stand
-// at the two edges of the field.
 bool BankFight::surrounded() const
 {
     return g_fight < 0 || bankFormation(g_fight).isBank;
 }
 
-// "troopPlacement.defenders". The hero's army A is that of every bank; the seven
-// numbers are the stacks of guards.
-//
-//    Spit                     Churchyard
-//    .......2......4          .3.....4......0
-//    ...............          ...............
-//    ...............          ...............
-//    .....A...A.....          .....A...A.....
-//    ...............          ...............
-//    .1..A..A..A...0          ....A..A..A...6
-//    ...............          ...............
-//    .....A...A.....          .....A...A.....
-//    ...............          ...............
-//    ...............          ...............
-//    .6.....3......5          .2.....5......1
+// The game's ordinary placement is also the starting point for profile
+// definitions and map-specific placement overrides.
 static const BankFormation g_standard = {
     true, { 57, 61, 90, 93, 96, 125, 129 }, { 15, 185, 172, 2, 100, 87, 8 }
 };
@@ -288,11 +301,6 @@ struct BankFormations {
     {
         for (int i = 0; i < const_expanded_creature_bank_types; ++i)
             rows[i] = g_standard;
-        static const int spit[] = {100, 87, 8, 178, 15, 185, 172};
-        static const int churchyard[] = {15, 185, 172, 2, 8, 178, 100};
-        memcpy(rows[25].defenders, spit, sizeof(spit));
-        memcpy(rows[29].defenders, churchyard, sizeof(churchyard));
-        rows[27].isBank = false;
     }
 };
 

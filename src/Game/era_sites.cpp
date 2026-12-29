@@ -69,8 +69,8 @@ static const hero* g_intruder;
 
 void startSiege(hero* attacker, const town* site)
 {
-    g_intruder = veil() && site && site->townType == eTownNecropolis &&
-        site->HasBuilding(SPECIAL_BUILDING_ID, false) ? attacker : NULL;
+    g_intruder = veil() && site && site->townType == veilTown() &&
+        unsigned(veilBuilding()) < MAX_BUILDING_TYPE && site->HasBuilding(veilBuilding(), false) ? attacker : NULL;
 }
 
 void endSiege(hero* attacker, hero* defender)
@@ -110,19 +110,20 @@ bool hiddenVisitor(const NewmapCell* cell, int observer)
            hiddenByCover(gpGame->GetHero(cell->GetHeroId()),observer);
 }
 
-// Darkness Dragons disguise the army of a computer hero each morning. Human
-// heroes get it in network games only, as computer players are not deceived.
 void disguiseHeroes()
 {
-    if (disguiseUnit() <= 0)
+    const int unit = disguiseUnit();
+    const int computer = disguiseLevel(false, gbRemoteOn != 0);
+    const int human = disguiseLevel(true, gbRemoteOn != 0);
+    if ((!computer && !human) || !unitAvailable(unit))
         return;
     for (int i = 0; i < kNumHeroes; ++i) {
         hero* who = gpGame->GetHero(THeroID(i));
-        if (who->id != i || who->playerOwner < 0 ||
-            (gpGame->IsHuman(who->playerOwner) && !gbRemoteOn) ||
-            who->heroArmy.get_creature_total(TCreatureType(disguiseUnit())) <= 0)
+        if (who->id != i || unsigned(who->playerOwner) >= kNumPlayers)
             continue;
-        who->disguiseLevel = eMasteryExpert;
+        const int level = gpGame->IsHuman(who->playerOwner) ? human : computer;
+        if (level > 0 && level <= eMasteryExpert && who->heroArmy.get_creature_total(TCreatureType(unit)) > 0)
+            who->disguiseLevel = TSkillMastery(level);
     }
 }
 
@@ -556,30 +557,6 @@ bool fitsSettlement(const NewmapCell& old, const type_point& gate, int kind, int
     return true;
 }
 
-// The live names include map-authored towns and renames. Fewer than 48
-// towns exist at this point, so one of these three sets always has room.
-static std::string dragonTownName()
-{
-    static const char* const names[] = {
-        "Dragonorb", "Dragonbone", "Dragonfang", "Dragontail", "Dragoneye", "Dragonliver",
-        "Dragonsinew", "Dragontongue", "Dragonspine", "Dragonheart", "Dragonheel",
-        "Dragonscales", "Dragonclaw", "Dragonblood", "Dragonwing", "Dragonpaw"
-    };
-    static const char* const suffix[] = {""," II"," III"};
-    std::string choices[16];
-    int count = 0;
-    for (int round = 0; round < 3 && !count; ++round)
-        for (int i = 0; i < 16; ++i) {
-            const std::string candidate = std::string(names[i]) + suffix[round];
-            unsigned city = 0;
-            while (city < gpGame->townPool.size() && gpGame->townPool[city].cName != candidate)
-                ++city;
-            if (city == gpGame->townPool.size())
-                choices[count++] = candidate;
-        }
-    return choices[count > 1 ? Random(0,count-1) : 0];
-}
-
 void addTown(const type_point& gate,const TownExtra& setup)
 {
     int id=gpGame->townPool.size();
@@ -627,7 +604,7 @@ bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask, t
         return false;
     const int owner = who->playerOwner, visitor = who->id, object = cell->object_type_index;
     const int faction = who->hero_class / 2, id = gpGame->townPool.size();
-    if (unsigned(who->hero_class) >= 2 * kNumTownTypes ||
+    if (unsigned(who->hero_class) >= 2 * kNumTownTypes || id > playerData::TOWN_SLOT_COUNT ||
         unsigned(object) >= gpGame->worldMap.Objects.size())
         return false;
     const MemoryActor actor = MemoryActor::forHero(visitor,owner);
@@ -644,6 +621,8 @@ bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask, t
     DragonTown e = {faction,id,i <= 1};
     for (i = 0; i < NUM_RESOURCES; ++i)
         e.stock[i] = gpGame->player[owner].resources[i];
+    for (i = 0; i < id; ++i)
+        strncpy(e.existing[i],gpGame->townPool[i].cName.c_str(),sizeof(e.existing[i])-1);
     DragonTownResult r = {0};
     if (!emit(e,r) || !r.message[0])
         return false;
@@ -663,7 +642,7 @@ bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask, t
     }
     // A modal encounter can replace the map. Validate the visitor, bank,
     // funds and the complete projected footprint again before committing.
-    if (!r.build || !actor.current() || giCurPlayer != owner || gpGame->townPool.size() != id)
+    if (!r.build || !r.name[0] || !actor.current() || giCurPlayer != owner || gpGame->townPool.size() != id)
         return false;
     who = gpGame->GetHero(THeroID(visitor));
     cell = gpGame->get_cell(point);
@@ -678,10 +657,14 @@ bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask, t
             return false;
     if (!replaceSite(cell,gate,TOWN,faction,id))
         return false;
-    const std::string name = dragonTownName();
+    // Placement consumes the object's animation roll. Only now let the
+    // builder choose the final name. A declined quote never draws one.
+    e.accepted = true;
+    DragonTownResult naming = r;
+    const char* name = emit(e,naming) && naming.name[0] ? naming.name : r.name;
     for (i = 0; i < NUM_RESOURCES; ++i)
         p.resources[i] -= r.price[i];
-    addTown(gate,faction,owner,name.c_str(),r.guild,r.fort);
+    addTown(gate,faction,owner,name,r.guild,r.fort);
     startResearch(gpGame->townPool[id]);
     if (everyGrail() && faction != eTownConflux)
         gpGame->townPool[id].BuildBuilding(HOLY_GRAIL_ID,false,false);
@@ -698,7 +681,7 @@ bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask, t
 // clears it. Looking at or declining an offer leaves the same stack eligible.
 void ownNeutrals(const type_point& point, int player)
 {
-    if (unsigned(player) < kNumPlayers && subscribed(onAdventureQuery,"no_free_joining"))
+    if (unsigned(player) < kNumPlayers && handles(onAdventureQuery))
         store(NeutralOwner, tile(point), player + 1);
 }
 
@@ -808,8 +791,6 @@ bool dwellingHint(NewmapCell* cell, const type_point& point, hero* selected, int
                   int mouseX, int mouseY, bool underlying)
 {
     DwellingStock stock;
-    if (underlying && !subscribed(onAdventureQuery,"dwelling_hint"))
-        return false;
     if (underlying && cell && cell->type == HERO) {
         // Shift selects the entrance under the occupant. Restore the
         // hero before opening the modal inspection.
@@ -845,9 +826,7 @@ bool skeleton(hero* who, NewmapCell* cell, const type_point& point, bool human)
     int item = cell->GetSkeletonArtifact();
     if (item < 0 || item >= kNumArtifacts)
         return true;
-    int kind = akArtifactTraits[item].m_class;
-    int quality = kind == ArtifactClassMajor ? 3 : kind == ArtifactClassMinor ? 2 : 1;
-    Guardian e = { quality, gpGame->sSetup.difficulty, gpGame->get_current_turn() };
+    Guardian e = { item, akArtifactTraits[item].m_class, gpGame->sSetup.difficulty, gpGame->get_current_turn() };
     GuardianResult r = { -1 };
     if (!emit(e, r) || !unitAvailable(r.monster) || !r.hp || r.minimum > r.maximum)
         return true;
@@ -884,12 +863,12 @@ static void abilities(army& stack)
 
 static bool s_quietBank;
 
-// WoG 53, line 70: nobody in a Dragon Utopia has morale, whatever its guards
-// are. The option for growing banks does the same.
 void enterBank(const type_point& point)
 {
-    s_quietBank = (moduleSetting("dragonmaster")>0 || guardGrowth()) &&
-        gpGame->get_cell(point)->get_map_object() == DRAGON_CITY;
+    const NewmapCell& cell = *gpGame->get_cell(point);
+    BankEncounter e = {cell.get_map_object(),cell.objectIndex,guardGrowth(),BankStageBattle,false};
+    BankEncounterResult r = {0};
+    s_quietBank = emit(e,r) && r.noMorale;
 }
 
 void leaveBank()
@@ -930,7 +909,7 @@ void reinforce(army* who)
     combatManager& battle = *gpCombatManager;
     // Reserve a real hex before consuming a charge. A mirror would
     // manufacture a death and invoke unrelated casualty effects.
-    const int hex = summonPosition(battle,who->gridIndex,COMBAT_DEFENDER,r.creature,10);
+    const int hex = summonPosition(battle,who->gridIndex,COMBAT_DEFENDER,r.creature,r.radius);
     if (hex < 0)
         return;
     army* added = battle.AddArmy(COMBAT_DEFENDER,TCreatureType(r.creature),r.count,hex,creatureSummoned,1);
@@ -1223,11 +1202,11 @@ void reportHarvest(const HarvestView& e, const HarvestChange& order, int kind)
                     e.amount,std::vector<type_dialog_resource>(),false);
 }
 
-// Option 879, lines 314 to 342: owners see their mills and gardens again each
-// day, after the Cover of Darkness has grown.
+// Refresh owners' sight after the Cover of Darkness has grown.
 void revealSites()
 {
-    if (!capturesSites())
+    const int radius = siteVision();
+    if (!capturesSites() || radius <= 0)
         return;
     for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
         for (int y = 0; y < MAP_HEIGHT; ++y)
@@ -1237,7 +1216,7 @@ void revealSites()
                     continue;
                 const int owner = read(SiteOwner, cell->object_type_index) - 1;
                 if (owner >= 0 && owner < kNumPlayers)
-                    gpGame->SetVisibility(x, y, z, owner, 3, false);
+                    gpGame->SetVisibility(x, y, z, owner, radius, false);
             }
 }
 

@@ -63,6 +63,7 @@
       "AdventureEnter": {"rule": "remembered_sites.seeGuards", "priority": -500},
       "AdventureEnd": {"rule": "remembered_sites.remember", "priority": -500},
       "AdventureLook": "remembered_sites.siteHint",
+      "BankEncounter": "bank_encounters.pictures",
       "Window": "remembered_sites.display",
       "ArtifactDetails": "remembered_sites.artifactHint"
     }, "media": "wog"

@@ -744,18 +744,7 @@ bool AdventureVisit::enter()
     if (!m_active)
         return true;
     const type_point p(m_x,m_y,m_z);
-    if (moduleSetting("monster_artifacts") > 0) {
-        hero* h;
-        NewmapCell* cell;
-        if (!refresh(h,cell))
-            return false;
-        const int item = claimSpoils(*h);
-        if (item != eArtifactNone && m_human && refresh(h,cell))
-            NormalDialog("Your troops deliver a recovered artifact.",NORMAL_DIALOG_DEFAULT,
-                         DIALOG_CENTER,DIALOG_CENTER,RES_ARTIFACT,item);
-        if (!refresh(h,cell))
-            return false;
-    }
+    bool delivered = false;
     Listener listener;
     for (bool more = firstListener(onAdventureEnter, listener); more; more = nextListener(listener)) {
         hero* h;
@@ -792,6 +781,7 @@ bool AdventureVisit::enter()
             (!fight && r.enemy != -1) || (r.block && (r.cargo || paymentRequested(r.payment))) ||
             (r.ask && (fight || r.block || !r.text[0])) || r.cargo > e.cargo[r.item] ||
             (r.task && (fight || r.block)) ||
+            (r.task == EntryTaskDeliver && (delivered || r.ask || r.cargo || paymentRequested(r.payment))) ||
             ((r.task == EntryTaskClue || r.task == EntryTaskTrail) && (m_kind != OBELISK || !m_human)) ||
             (r.task == EntryTaskMonsters && m_kind != MONSTER) ||
             ((r.task == EntryTaskClue || r.task == EntryTaskOpal) && !e.classes) ||
@@ -862,6 +852,17 @@ bool AdventureVisit::enter()
             m_count = cell->monster_info.qty;
             break;
         case EntryTaskRemember: rememberSite(*h,cell,p); break;
+        case EntryTaskDeliver: {
+            // Only the host can take a real item from the player's reserve.
+            // One visit can deliver at most one, even across listeners.
+            delivered = true;
+            const int item = claimSpoils(*h);
+            if (item != eArtifactNone && m_human && r.text[0] && refresh(h,cell))
+                NormalDialog(r.text,NORMAL_DIALOG_DEFAULT,DIALOG_CENTER,DIALOG_CENTER,RES_ARTIFACT,item);
+            if (!refresh(h,cell))
+                return false;
+            break;
+        }
         }
     }
     m_phase = AtSite;
@@ -1450,9 +1451,8 @@ void AdventureVisit::complete(const AdventureEndResult& r)
         m_claimed = true;
         if (!h->GiveArtifact(type_artifact(TArtifact(m_gift)),true,true)) {
             holdSpoils(m_player,m_gift);
-            if (m_human)
-                NormalDialog("Your troops will deliver the artifact at your next visit with room to carry it.",
-                             NORMAL_DIALOG_DEFAULT,DIALOG_CENTER,DIALOG_CENTER,RES_ARTIFACT,m_gift);
+            if (m_human && r.held[0])
+                NormalDialog(r.held,NORMAL_DIALOG_DEFAULT,DIALOG_CENTER,DIALOG_CENTER,RES_ARTIFACT,m_gift);
             return;
         }
         if (!refresh(h,cell,false))

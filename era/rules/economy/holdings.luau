@@ -41,6 +41,7 @@ end
 
 local function flags(_e: E.Scenario, r: E.ScenarioResult)
     r.captureSites = true
+    r.siteVision = 3
 end
 
 local function harvest(e: E.AdventureUse, r: E.AdventureUseResult)

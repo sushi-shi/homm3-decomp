@@ -3,20 +3,14 @@ local E = require("../api/events")
 local C = require("../api/catalog")
 local fates = require("./visit_fates")
 
-local monster, market, camp, twoWay = 54, 7, 78, 45
-local crypt, derelict, shipwreck = 84, 24, 85
+local monster, twoWay = 54, 45
 local abyss, colosseum, gazebo, spellMarket = 144, 2, 6, 12
 local tuition, lesson, spellPrice = 1000, 2000, 2000
 local spellPicture, experiencePicture = 9, 17
 local gold = C.resource.gold
 
 local function enter(e: E.AdventureEnter, r: E.AdventureEnterResult)
-    local object = e.visit.object
-    if object == monster then
-        r.task = "monsters"
-    elseif object == crypt or object == derelict or object == shipwreck then
-        r.task = "remember"
-    end
+    if e.visit.object == monster then r.task = "monsters" end
 end
 
 local function depart(e: E.AdventureEnd, r: E.AdventureEndResult)
@@ -27,8 +21,6 @@ local function depart(e: E.AdventureEnd, r: E.AdventureEndResult)
         r.forget = e.remaining ~= monster
     elseif object == twoWay and not e.visit.human then
         r.task = "passage"
-    elseif object == market or object == camp then
-        r.task = "remember"
     end
 end
 
