@@ -255,20 +255,29 @@ int place(const armyGroup& group, int slot)
     return army < 0 ? -1 : army * 8 + slot;
 }
 
-bool keeps(int place)
+// The armies that are about to fight have names of their own for a while.
+// Their numbers belong to the hero, the town or the site behind them.
+static int home(int name)
 {
-    return place >= 0 && World::holderOf(place >> 3) != World::HeldByBand && World::findTroop(place);
+    const armyGroup* group = World::findTroop(name);
+    return group ? place(*group, name & 7) : -1;
 }
 
-int heroOf(int place)
+bool keeps(int name) { return home(name) >= 0; }
+
+int heroOf(int name)
 {
-    return place >= 0 && World::holderOf(place >> 3) == World::HeldByHero ? World::holderIndex(place >> 3) : -1;
+    const int here = home(name);
+    return here >= 0 && World::holderOf(here >> 3) == World::HeldByHero ? World::holderIndex(here >> 3) : -1;
 }
 
-static Load at(int place)
+static Load at(int name)
 {
-    const armyGroup* group = keeps(place) ? World::findTroop(place) : NULL;
-    return group ? read(place, group->armies[place & 7], group->numTroops[place & 7]) : bare(eCreatureNone, 0);
+    const int here = home(name);
+    if (here < 0)
+        return bare(eCreatureNone, 0);
+    const armyGroup& group = *World::findTroop(here);
+    return read(here, group.armies[here & 7], group.numTroops[here & 7]);
 }
 
 int valueOf(const Load& load, const char* name)
@@ -297,7 +306,7 @@ bool set(int place, const char* name, int value)
         if (addsUp(fields[i].share) && fields[i].share.limit && value > fields[i].share.limit)
             return false;
         load.values[i] = value;
-        return write(place, load);
+        return write(home(place), load);
     }
     return !value;
 }

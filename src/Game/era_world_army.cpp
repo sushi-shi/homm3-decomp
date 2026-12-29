@@ -197,7 +197,7 @@ int armySet(armyGroup& self, Call& c)
 int troopId(armyGroup&, Call& c) { return number(c, c.id); }
 int troopSlot(armyGroup&, Call& c) { return number(c, (c.id & 7) + 1); }
 
-int troopHero(armyGroup&, Call& c) { return handle(c, (c.id >> 23) == HeldByHero ? holderIndex(c.id >> 3) : -1); }
+int troopHero(armyGroup&, Call& c) { return handle(c, Troops::heroOf(c.id)); }
 
 int troopCreature(armyGroup& self, Call& c)
 {
