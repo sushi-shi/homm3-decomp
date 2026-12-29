@@ -1,15 +1,14 @@
 #pragma once
 
-#include <cstdint>
+#include <map>
 #include <string>
-#include <tuple>
 #include <vector>
 
 namespace Era::Rules { struct Node; }
 
 namespace Era::Native {
-// Calls and receipts share a format. Literal spans never get parsed again,
-// so a town named "{gold}" cannot introduce a second substitution.
+// Calls and receipts share a format. A value never gets parsed as template
+// text, even when a town or player name contains braces.
 class Pattern {
     struct Field {
         std::string before;
@@ -20,29 +19,17 @@ class Pattern {
 public:
     void bind(const Rules::Node&, const std::vector<std::string>& signature);
     std::string render(const std::vector<std::string>& values) const;
-protected:
-    void load(const Rules::Node&, const char* name, const std::vector<std::string>& signature);
-    static const std::string& value(const std::string& s) { return s; }
-    static std::string value(int64_t n) { return std::to_string(n); }
 };
 
-template<class... Args> class Message : private Pattern {
-public:
-    using Pattern::load;
-    std::string operator()(const Args&... args) const { return render({value(args)...}); }
+struct Phrase {
+    struct Parameter { std::string name; bool number; };
+    std::vector<Parameter> arguments;
+    Pattern pattern;
 };
 
-// Calls with several fields supply each name exactly once. Look them up by
-// type so changing their word order cannot swap e.g. gold and mana.
-template<class... Fields> class NamedMessage : private Pattern {
-public:
-    using Pattern::load;
-    template<class... Args> std::string operator()(const Args&... args) const {
-        static_assert(sizeof...(Args) == sizeof...(Fields), "wrong number of message fields");
-        const auto supplied = std::tie(args...);
-        return render({value(std::get<const Fields&>(supplied).value)...});
-    }
+struct Messages {
+    std::map<std::string, Messages, std::less<>> sections;
+    std::map<std::string, Phrase, std::less<>> phrases;
+    void read(const Rules::Node& data, unsigned depth = 0);
 };
-
-#include "native_messages.inc"
 }

@@ -105,11 +105,6 @@ std::string Book::name(int kind, int id) const
     return text && *text ? text : std::to_string(id);
 }
 
-void Book::configure(const char* feature,int initial)
-{
-    if (has(feature)) options.emplace(feature,initial);
-}
-
 int Book::setting(const char* feature) const
 {
     if (!feature) return -1;
@@ -124,19 +119,12 @@ void Book::priority(const char* feature,Event stage,int order)
         if (service.owner==feature) service.order=order;
 }
 
-void Book::metrics(const char* feature, std::initializer_list<Metric> names)
-{
-    auto& fields=attributes[feature];
-    for (Metric name : names)
-        fields.try_emplace(name);
-}
-
 void Book::attach(const std::string& feature, Metric stat, int trigger)
 {
     const auto found=attributes.find(feature);
     if (found==attributes.end() || !found->second.count(stat))
         throw std::logic_error("undeclared attribute on "+feature);
-    if (trigger < 0 || !has(feature.c_str())) return;
+    if (trigger < 0 || !selected(feature.c_str())) return;
     auto& rules=found->second.at(stat).rules;
     Rules::require(rules.size()<Rules::MaxCalls,"too many terms on "+feature);
     rules.push_back(trigger);
@@ -180,65 +168,15 @@ int Book::measure(const char* feature, Metric stat, int base, int rank, int leve
     return value;
 }
 
-void scenario(Book&);
 void definitions(Book&);
-void calendar(Book&);
-void travel(Book&);
-void workforce(Book&);
-void ranks(Book&);
-void essentials(Book&);
-void generation(Book&);
-void heroes(Book&);
-void beasts(Book&);
-void factions(Book&);
-void world(Book&);
-void ai(Book&);
-void towns(Book&);
-void guards(Book&);
-void adventure(Book&);
-void landmarks(Book&);
-void quests(Book&);
-void companions(Book&);
-void treasures(Book&);
-void machines(Book&);
-void magic(Book&);
-void missions(Book&);
-void controls(Book&);
-void gem(Book&);
-void classes(Book&);
 void development(Book&);
 
 void Book::link()
 {
-    scenario(*this);
     definitions(*this);
-    calendar(*this);
-    travel(*this);
-    workforce(*this);
-    ranks(*this);
-    essentials(*this);
-    generation(*this);
-    heroes(*this);
-    beasts(*this);
-    factions(*this);
-    world(*this);
-    ai(*this);
-    towns(*this);
-    guards(*this);
-    adventure(*this);
-    landmarks(*this);
-    quests(*this);
-    companions(*this);
-    treasures(*this);
-    machines(*this);
-    magic(*this);
-    missions(*this);
-    controls(*this);
-    gem(*this);
-    classes(*this);
     development(*this);
-    // The host interleaves native work with world transitions at fixed
-    // priorities. Equal priorities preserve the engine's declared order.
+    // Highest priority first. Ties follow stable feature identity and
+    // declaration order, independent of how the user sorted a profile.
     for (auto& entries:services)
         std::stable_sort(entries.begin(),entries.end(),
             [](const Computation& a,const Computation& b){ return a.order>b.order; });

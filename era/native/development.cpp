@@ -537,9 +537,16 @@ void command(const Book& b, const EditDialog& e, EditDialogResult& r)
 
 void development(Book& b)
 {
-    b.system("development_editor",enableEditor,openEditor,command);
-    b.system("development_tiles",enableHints,hintKey,tile);
-    b.system("development_arena");
+    if (b.tools.count("development_editor")) {
+        b.add("development_editor",enableEditor);
+        b.add("development_editor",openEditor);
+        b.add("development_editor",command);
+    }
+    if (b.tools.count("development_tiles")) {
+        b.add("development_tiles",enableHints);
+        b.add("development_tiles",hintKey);
+        b.add("development_tiles",tile);
+    }
     b.priority("development_editor",onScreenCommand,500);
     b.priority("development_tiles",onScreenCommand,500);
 }

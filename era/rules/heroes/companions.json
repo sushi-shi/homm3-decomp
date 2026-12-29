@@ -14,7 +14,19 @@
       "stoneGain": "Your Commander gains {points:int} {stat}."
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "CommanderRules": "commander_training.rules",
+      "TownCommand": "commander_training.recruit",
+      "CommanderProgress": "commander_training.promote",
+      "CommanderStats": "commander_sheet.stats",
+      "ScreenControls": "commander_sheet.button",
+      "ScreenCommand": "commander_sheet.open",
+      "BattlePrepare": "companion_battles.prepare",
+      "BattleDeploy": "companion_battles.deploy",
+      "BattleResult": "companion_battles.settle",
+      "AdventureUse": "commander_visits.stone"
+    },
+    "attributes": ["cost", "reward", "health", "power"],
     "bindings": [
       {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
       {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
@@ -25,7 +37,19 @@
   "hire_commanders": {
     "description": "Start without a Commander. Recruit one for 1,000 gold at a town you own. A fallen Commander keeps their class, skills, equipment and battle credits.",
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "CommanderRules": "commander_training.rules",
+      "TownCommand": "commander_training.recruit",
+      "CommanderProgress": "commander_training.promote",
+      "CommanderStats": "commander_sheet.stats",
+      "ScreenControls": "commander_sheet.button",
+      "ScreenCommand": "commander_sheet.open",
+      "BattlePrepare": "companion_battles.prepare",
+      "BattleDeploy": "companion_battles.deploy",
+      "BattleResult": "companion_battles.settle",
+      "AdventureUse": "commander_visits.stone"
+    },
+    "attributes": ["cost", "reward", "health", "power"],
     "bindings": [
       {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
       {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
@@ -41,7 +65,19 @@
       "cancel": "Cancel recruitment"
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "CommanderRules": "commander_training.rules",
+      "TownCommand": "commander_training.recruit",
+      "CommanderProgress": "commander_training.promote",
+      "CommanderStats": "commander_sheet.stats",
+      "ScreenControls": "commander_sheet.button",
+      "ScreenCommand": "commander_sheet.open",
+      "BattlePrepare": "companion_battles.prepare",
+      "BattleDeploy": "companion_battles.deploy",
+      "BattleResult": "companion_battles.settle",
+      "AdventureUse": "commander_visits.stone"
+    },
+    "attributes": ["cost", "reward", "health", "power"],
     "bindings": [
       {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
       {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
@@ -52,7 +88,7 @@
   "six_commander_skills": {
     "description": "Allow your Commanders to learn all six basic skills. Combine with any Commander profile.",
     "media": "wog",
-    "builtin": true,
+    "attributes": ["limit"],
     "bindings": [
       {"name": "skills", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "limit"}]}
     ]
@@ -65,7 +101,19 @@
       "stoneLessonUnnamed": "Your Commander learns {lesson}."
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "CommanderRules": "commander_training.rules",
+      "TownCommand": "commander_training.recruit",
+      "CommanderProgress": "commander_training.promote",
+      "CommanderStats": "commander_sheet.stats",
+      "ScreenControls": "commander_sheet.button",
+      "ScreenCommand": "commander_sheet.open",
+      "BattlePrepare": "companion_battles.prepare",
+      "BattleDeploy": "companion_battles.deploy",
+      "BattleResult": "companion_battles.settle",
+      "AdventureUse": "commander_visits.stone"
+    },
+    "attributes": ["cost", "reward", "health", "power"],
     "bindings": [
       {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
       {"rule": "companions_rates.endurance", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
@@ -75,7 +123,19 @@
   },
   "officers": {
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "CommanderRules": "commander_training.rules",
+      "TownCommand": "commander_training.recruit",
+      "CommanderProgress": "commander_training.promote",
+      "CommanderStats": "commander_sheet.stats",
+      "ScreenControls": "commander_sheet.button",
+      "ScreenCommand": "commander_sheet.open",
+      "BattlePrepare": "companion_battles.prepare",
+      "BattleDeploy": "companion_battles.deploy",
+      "BattleResult": "companion_battles.settle",
+      "AdventureUse": "commander_visits.stone"
+    },
+    "attributes": ["cost", "reward", "health", "power"],
     "description": "A Commander earns up to four credits per battle against permanent troops. At 30 credits choose a Seer who casts an opening bolt or a Warden who takes half physical damage.",
     "bindings": [
       {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
@@ -121,7 +181,11 @@
       "ring": "Receives at least the second rank bonus in each basic skill."
     },
     "media": "wog",
-    "builtin": true
+    "events": {
+      "GearRoll": "commander_equipment.assign",
+      "GearText": "commander_equipment.describe",
+      "Equipment": "commander_equipment.equip"
+    }
   },
   "commander_sanctuary": {
     "description": "A sanctuary can revive a fallen Commander for two crystals or two gems. Heroes who lack both offerings receive help for free.",
@@ -134,7 +198,8 @@
       "revived": "Your Commander returns to service."
     },
     "media": "wog",
-    "builtin": true,
+    "events": {"AdventureUse": "commander_visits.sanctuary"},
+    "attributes": ["cost"],
     "bindings": [
       {"name": "offering", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "cost"}]}
     ]
@@ -148,7 +213,7 @@
       "learn": "Let your Commander learn {lesson}?"
     },
     "media": "wog",
-    "builtin": true
+    "events": {"AdventureQuery": "commander_visits.hint", "AdventureUse": "commander_visits.teach"}
   },
   "henchmen": {
     "description": "Click the crest on a hero's sheet to choose one creature from the army. Your Henchman fights alongside you, grows with time and experience and can be revived in town.",
@@ -166,7 +231,15 @@
       "replace": "Choose a new Henchman?"
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "HenchRules": "henchman_recruitment.rules",
+      "HenchTexts": "henchman_recruitment.texts",
+      "HenchSelect": "henchman_recruitment.enroll",
+      "HenchStats": "henchman_growth.stats",
+      "HenchReward": "henchman_growth.reward",
+      "BattlePrepare": "companion_battles.prepare"
+    },
+    "attributes": ["cost", "health", "limit"],
     "bindings": [
       {"rule": "companions_rates.henchmanRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
       {"name": "stamina", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "health"}]},
@@ -195,7 +268,15 @@
       "returnBanner": "Return banner to the hero"
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "HenchRules": "henchman_recruitment.rules",
+      "HenchTexts": "henchman_recruitment.texts",
+      "HenchSelect": "henchman_recruitment.enroll",
+      "HenchStats": "henchman_growth.stats",
+      "HenchReward": "henchman_growth.reward",
+      "BattlePrepare": "companion_battles.prepare"
+    },
+    "attributes": ["cost", "health", "limit", "reward"],
     "bindings": [
       {"rule": "companions_rates.henchmanRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
       {"name": "stamina", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "health"}]},
@@ -210,7 +291,15 @@
       "growthHint": "Ctrl-right-click the crest to adjust growth."
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "HenchRules": "henchman_recruitment.rules",
+      "HenchTexts": "henchman_recruitment.texts",
+      "HenchSelect": "henchman_recruitment.enroll",
+      "HenchStats": "henchman_growth.stats",
+      "HenchReward": "henchman_growth.reward",
+      "BattlePrepare": "companion_battles.prepare"
+    },
+    "attributes": ["cost", "health", "limit", "reward"],
     "bindings": [
       {"rule": "companions_rates.henchmanRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
       {"name": "stamina", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "health"}]},

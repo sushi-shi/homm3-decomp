@@ -98,14 +98,25 @@
   },
   "first_strike": {
     "description": "A Gnoll Marauder that would retaliate can strike first in melee. Two such defenders use normal order.",
-    "definitions": {"creatures": {"gnollMarauder": {"firstStrike": true, "fightRate": 500}}}
+    "definitions": {"creatures": {"gnollMarauder": {"traits": {"firstStrike": true}, "fightRate": 500}}},
+    "messages": {
+      "hint": "Strikes first when able to retaliate."
+    }
   },
   "return_fire": {
     "description": "Lizard Warriors can retaliate against shots while a response is available.",
-    "definitions": {"creatures": {"lizardWarrior": {"returnShot": true, "fightRate": 500}}}
+    "definitions": {"creatures": {"lizardWarrior": {"traits": {"returnShot": true}, "fightRate": 500}}},
+    "messages": {
+      "hint": "Can answer a ranged attack."
+    }
   },
   "elusive_halflings": {
     "description": "Halflings evade secondary physical blows and indirect spell hits. Direct attacks remain effective.",
-    "definitions": {"creatures": {"halfling": {"avoidArea": true, "fightRate": 500}}}
+    "definitions": {"creatures": {"halfling": {"traits": {"avoidArea": true}, "fightRate": 500}}},
+    "messages": {
+      "hint": "Avoids indirect blows and area spells.",
+      "dodgeSpell": "The troops evade the area spell.",
+      "dodgeBlow": "The troops evade the secondary blow."
+    }
   }
 }

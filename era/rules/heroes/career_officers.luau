@@ -1,0 +1,314 @@
+--!strict
+local E = require("../api/events")
+local G = require("../api/game")
+local T = require("../api/text")
+local A = require("./career_basics")
+local Gear = require("./career_gear")
+local Roles = require("./career_officer_roles")
+
+local specialists: {[number]: {number}} = {
+    [4] = {0, -20, 10, -10, 0, 10, 10},
+    [36] = {10, 0, -10, -20, 0, 10, 10},
+    [105] = {10, 10, -10, -10, 0, 0, 10},
+    [128] = {-10, -10, 10, 10, 0, 10, 0},
+}
+local fireMageCredits = 125
+local weakerTraits = {2, 3, 5, 6}
+local regalia = {Gear.sets.Soldier, Gear.sets.Magus, Gear.sets.Traveler}
+
+-- Rebuild the live percentages from the career and confirmed stack credits.
+local function career(e: E.OfficerCareer, r: E.OfficerCareerResult)
+    local h, npc = e.leader, e.npc
+    local path, level = h.commander, npc.level + 1
+    r.spell = if Roles.canStudy(path, e.selected) then e.selected else Roles.factionSpell[npc.faction]
+    r.maximum = Roles.creditCap(h, npc)
+    r.master = h.kills > (if path == 29 then 100 else (3 * level + 17) // 2)
+    local values = Roles.traits(path, h.kills, level, r.master)
+    local all = 0
+    if path == 29 then
+        for i = 0, 7 do values[i] += e.ancient[i] end
+        if e.inherited == 5 then values[6] += 20 end
+    elseif r.master and A.oneOf(path, {18, 19, 28}) then
+        all = 20
+    end
+    local opal = 5 * math.clamp(e.opal, 0, 10000)
+    values[5] += opal
+    values[6] += opal
+    local change = specialists[h.hero]
+    if change then
+        for i, n in ipairs(change) do values[i - 1] += n end
+        values[8] += h.level // 20 + 1
+    end
+    if A.enabled(A.WeakOfficers) then
+        for _, i in ipairs(weakerTraits) do values[i] -= 25 end
+    end
+    if h.worn[151] then
+        values[5] += 25
+        values[6] += 25
+    end
+    for _, id in ipairs({155, 153, 161, 163, 166, 54}) do
+        if h.worn[id] then all += 10 end
+    end
+    if h.worn[50] then all += 15 end
+    for _, set in ipairs(regalia) do
+        if Gear.count(set, h.worn) >= 2 then all += 10 end
+    end
+    for i = 0, #npc.equipment - 1 do
+        local id = npc.equipment[i]
+        if id == 150 then
+            values[5] += 15 + e.pendant // 2
+        elseif A.oneOf(id, {152, 153, 155}) then
+            all += 10
+        end
+    end
+    if path ~= 12 and bit32.btest(npc.abilities, bit32.lshift(1, 9)) then
+        values[0] -= 15
+        values[2] -= 15
+    end
+    if Roles.shoots(path) and bit32.btest(npc.abilities, bit32.lshift(1, 4)) then values[2] += 10 end
+    for i = 0, 7 do
+        local n = values[i] + all
+        if i == 6 and path == 25 then n = n // 2 end
+        local minimum = if i == 4 or i == 7 then 0 else 1
+        r.traits[i] = math.clamp(n, minimum, 50000)
+    end
+    r.constant = values[8]
+    r.dwarf = values[9]
+    r.golem = values[10]
+end
+
+local function growth(e: E.OfficerGrowth, r: E.OfficerGrowthResult)
+    r.path = e.path
+    r.kills = e.kills
+    r.gain = -1
+    if e.kind == "kill" then
+        if e.credits >= 4 then return end
+        if e.kills < e.maximum then
+            r.counted = true
+            r.kills += 1
+            if e.path == 29 then
+                r.gain = G.roll(0, 7)
+                r.amount = if e.kills > 100 then 4 else 2
+            end
+        end
+        -- A canceled promotion becomes available again in the next battle.
+        if e.credits == 0 and e.path == 0 and r.kills > 0 then
+            r.step = "first"
+        elseif e.path >= 1 and e.path <= 9 and r.kills >= 30 and (e.credits == 0 or r.kills == 30)
+            and (e.path ~= 9 or bit32.btest(e.unlock, 2)) then
+            r.step = "promotion"
+        end
+    elseif e.step == "first" and e.answer >= 1 and e.answer <= 9
+        and (e.answer ~= 9 or bit32.btest(e.unlock, 1)) then
+        r.path = e.answer
+    elseif e.step == "promotion" and Roles.promotionFrom(e.path, e.answer, e.unlock) then
+        r.path = e.answer
+        r.kills = 0
+        if r.path == 25 then r.step = "passive" end
+    end
+end
+
+local firstClasses = {1, 2, 3, 6, 7, 8, 9}
+local function lesson(e: E.HeroLevel, r: E.OfficerLessonResult)
+    if e.human or e.officer.status == "absent" or e.level < 6 or e.level > 50 then return end
+    local old = e.leader.commander
+    r.train = true
+    r.path = old
+    if old == 0 then
+        r.path = firstClasses[1 + G.roll(0, 6)]
+    elseif old < 10 and e.level >= 20 and e.leader.kills >= 30 and A.chance(50) then
+        local choices: {boolean} = {}
+        for id = 11, 29 do choices[id] = Roles.promotionFrom(old, id, 2) end
+        r.path = A.weighted(choices, 30)
+        r.kills = 0
+        return
+    end
+    local gain = if old ~= 0 then G.roll(1, 6) else 0
+    r.kills = math.min(e.leader.kills + gain, Roles.creditCap(e.leader, e.officer))
+end
+
+local function menu(e: E.OfficerMenu, r: E.OfficerMenuResult)
+    local text = T.advanced_classes.officers
+    local function locked(path: number): boolean
+        return (path == 9 and not bit32.btest(e.unlock, 1)) or (path == 29 and not bit32.btest(e.unlock, 2))
+    end
+    local about = e.about
+    if about ~= 0 then
+        if locked(about) then
+            r.page[3] = text.secretClass()
+            r.page[0] = if about == 9 then text.earnCredits({credits = fireMageCredits}) else text.solveRiddle()
+        else
+            local values = Roles.traits(about, 0, 1, false)
+            if A.enabled(A.WeakOfficers) then
+                for _, i in ipairs(weakerTraits) do values[i] = math.max(1, values[i] - 25) end
+            end
+            if about == 25 then values[6] = values[6] // 2 end
+            r.page[3] = Roles.names[about]
+            r.page[0] = Roles.abilities[about]
+            r.page[1] = Roles.numbers(values, 0) .. "Resist " .. tostring(values[9]) .. "%"
+            r.page[2] = Roles.numbers(values, 4) .. "Protection " .. tostring(values[10]) .. "%"
+            if about == 29 then r.page[4] = text.inherit({path = Roles.names[e.path]}) end
+        end
+        return
+    end
+    r.confirm = text.acceptClass()
+    if e.step == "passive" then
+        r.title = text.secondPassive()
+        for i = 0, 8 do r.names[i + 1] = Roles.passives[i] end
+        return
+    end
+    if e.step == "first" then
+        r.title = text.firstClass()
+    else
+        r.title = text.promote()
+        r.info = text.promotionEffect()
+        r.former = Roles.names[e.path]
+    end
+    for i = 1, 29 do
+        if Roles.names[i] == "" then continue end
+        local hidden = locked(i)
+        r.names[i] = if hidden then text.secretClass() else Roles.names[i]
+        r.hints[i] = if hidden then text.locked() else Roles.abilities[i]
+        r.offered[i] = if e.step == "first" then i <= 9 and not hidden else Roles.promotionFrom(e.path, i, e.unlock)
+    end
+end
+
+local order = {44, 46, 42, 40, 45, 43, 41, 47, 48}
+local function secret(e: E.OfficerSecret, r: E.OfficerSecretResult)
+    local text = T.advanced_classes.officers
+    r.unlock = e.unlock
+    r.clicks = e.clicks
+    r.sum = e.sum
+    if e.kind == "kills" and e.number >= fireMageCredits and not bit32.btest(e.unlock, 1) then
+        r.unlock = bit32.bor(e.unlock, 1)
+        r.message = text.classUnlocked({path = Roles.names[9]})
+    elseif e.kind == "click" and not bit32.btest(e.unlock, 2) then
+        if e.clicks >= #order or e.number ~= order[e.clicks + 1] then
+            r.clicks = 0
+            r.sum = 0
+            return
+        end
+        r.clicks += 1
+        r.sum += e.number
+        if r.clicks == #order then
+            r.unlock = bit32.bor(e.unlock, 2)
+            r.message = text.classUnlocked({path = Roles.names[29]})
+        end
+    elseif e.kind == "clue" and not bit32.btest(e.unlock, 2) and e.number >= 0 and e.number < #order then
+        r.message = text.ancientClue({choice = e.number + 1, path = Roles.names[order[e.number + 1] - 39]})
+    end
+    if r.unlock ~= e.unlock then
+        r.sound = "ULTIMATEARTIFACT.wav"
+        r.picture = true
+    end
+end
+
+local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
+    local o = e.officer
+    if o.level == 0 or (e.context ~= "panel" and e.context ~= "deployment") then return end
+    r.spell = o.spell
+    if e.context == "deployment" then
+        -- Deployment applies the percentages once to the complete formed stack.
+        if o.faction == 7 then r.share = 50 end
+        r.closeShot = o.path == 12 and o.master
+        r.slayer = o.path == 11
+        r.bless = o.path == 21 and o.master
+        r.prayer = r.bless
+        return
+    end
+    local v = o.traits
+    r.attack = A.amount((r.attack + e.heroAttack) * v[0] // 100 - e.heroAttack, 1000)
+    r.defense = A.amount((r.defense + e.heroDefense) * v[1] // 100 - e.heroDefense, 1000)
+    r.hp = math.clamp(A.percent(r.hp, v[3]), 1, 1000000)
+    r.high = math.min(1000000, A.percent(r.high, v[2]))
+    r.low = if bit32.btest(e.npc.abilities, 4) then r.high else r.high // 2
+    r.speed = math.clamp(A.percent(r.speed, v[4]) + o.constant, 1, 99)
+    r.resistance = Roles.protection(o, e.heroResistance)
+    if o.path ~= 0 then r.title = Roles.names[o.path] end
+    r.description = r.title .. "  Level " .. tostring(o.level) .. "\nExperience " .. tostring(e.npc.experience)
+        .. "\nHP " .. tostring(r.hp) .. "   Damage " .. tostring(r.low) .. "-" .. tostring(r.high) .. "\n"
+        .. Roles.numbers(v, 4) .. "Resistance " .. tostring(r.resistance) .. "%"
+end
+
+local function aura(e: E.OfficerAura, r: E.OfficerAuraResult)
+    local o = e.officer
+    if o.path ~= 6 and not e.helm and o.inherited ~= 6 then return end
+    r.active = true
+    r.strength = math.min(1000, 4 * o.traits[7] // 100)
+    r.speed = 2 * o.traits[7] // 100
+    r.radius = if o.path == 6 and o.master then 3 else 2
+end
+
+local healing = {[0] = 85, 100, 150, 200, 250, 350}
+local function spell(e: E.OfficerSpell, r: E.OfficerSpellResult)
+    local o = e.officer
+    local id, power = e.casting, o.traits[5]
+    r.effect = Roles.spellEffect(id, power)
+    r.scaled = r.effect ~= 0
+    r.flat = A.oneOf(id, {38, 39, 60})
+    if e.target then
+        r.charge = (o.faction == 1 and id == 27) or (o.faction == 6 and id == 43)
+        if o.faction == 4 then
+            r.heal = A.percent(healing[o.magic], power)
+        elseif o.faction == 7 then
+            local haste = r.haste
+            for _, limit in ipairs({125, 175, 250, 350, 500}) do
+                if power >= limit then haste += 1 end
+            end
+            r.haste = math.min(1000, haste)
+        end
+    end
+    if o.faction == 8 then
+        local level = o.level
+        local factor = if level >= 55 then 25 elseif level >= 50 then 20 elseif level >= 30 then 10 else 5
+        local hp = A.percent((30 + factor * level) * o.magic, power)
+        if o.hero == 88 or o.hero == 129 then hp = A.percent(hp, 3 * level + 122) end
+        if e.scroll then hp += 1000 end
+        r.summonedHP = math.clamp(hp, 1, 1000000)
+        r.low = math.clamp((level + 2) * o.magic * power // 150, 1, 1000000)
+        r.high = math.clamp((level + 8) * o.magic * power // 100, 1, 1000000)
+    end
+end
+
+local function book(study: E.CommanderStudy, result: E.CommanderBook)
+    local school = Roles.schools[study.path]
+    if not school then return end
+    result.available = true
+    result.initial = Roles.factionSpell[study.faction]
+    result.title = T.advanced_classes.officers.chooseSpell()
+    result.confirm = "Confirm"
+    for i, id in ipairs(school) do result.spells[i - 1] = id end
+end
+
+local costs = {5, 10, 20, 30, 50}
+local function study(e: E.HeroCommand, r: E.HeroCommandResult)
+    local s = e.study
+    if e.view ~= "officer" or not e.interactive or not Roles.canStudy(s.path, s.spell) then return end
+    local initial = Roles.factionSpell[s.faction]
+    if not s.known and s.spell ~= initial then
+        local text = T.advanced_classes.officers
+        local level = math.clamp(s.level, 1, 5)
+        local credits = costs[level]
+        local price = G.measure("cost", 5000, {level = level, low = 1})
+        if s.gold < price or s.kills < credits then
+            r.action = "notice"
+            r.prompt = text.spellRequires({credits = credits, gold = price})
+            return
+        end
+        r.price = price
+        r.amount = credits
+        if e.phase == "start" then
+            r.action = "confirm"
+            r.prompt = text.learnSpell({spell = G.name("spell", s.spell), gold = price, credits = credits})
+            return
+        end
+        r.study.sound = "gold"
+    end
+    r.action = "study"
+    r.study.selected = if not s.mark then s.current elseif s.current == s.spell then initial else s.spell
+end
+
+return table.freeze({
+    career = career, growth = growth, lesson = lesson, menu = menu, secret = secret,
+    stats = stats, aura = aura, spell = spell, book = book, study = study,
+})

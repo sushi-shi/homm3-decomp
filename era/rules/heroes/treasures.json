@@ -5,7 +5,12 @@
       "income": "Each copy also pays from the backpack.",
       "travel": "The travel bonus also works from the backpack, once per effect."
     },
-    "builtin": true,
+    "events": {
+      "Artifact": "pack_and_buckler.pocket",
+      "Backpack": "pack_and_buckler.travel",
+      "Description": "pack_and_buckler.pocketText"
+    },
+    "attributes": ["duration"],
     "bindings": [
       {"name": "boots_and_necklace", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "duration"}]}
     ]
@@ -17,7 +22,12 @@
       "effect": "{{{artifact}}}\n\nIn addition to the four infernal pieces, gain +{power:int} to each primary skill, Dimension Door and attacks without retaliation."
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Combination": "pack_and_buckler.recipe",
+      "Artifact": "pack_and_buckler.shield",
+      "Description": "pack_and_buckler.shieldText"
+    },
+    "attributes": ["power"],
     "bindings": [
       {"name": "primary_skills", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]}
     ]
@@ -40,7 +50,16 @@
       "spellDamage": "+{percent:int}% spell damage.",
       "ringOfTheMagi": "+50% spell damage in place of its three component bonuses."
     },
-    "builtin": true,
+    "events": {
+      "Artifact": "relic_enchantments.rarity",
+      "GearPower": "relic_enchantments.power",
+      "GearAuras": "relic_enchantments.aura",
+      "HeroBlast": "relic_enchantments.magic",
+      "Description": "relic_enchantments.describe",
+      "Turn": {"rule": "relic_enchantments.promote", "priority": 4100},
+      "HeroCommand": {"rule": "relic_enchantments.skeletons", "priority": 490}
+    },
+    "attributes": ["health", "power", "duration"],
     "bindings": [
       {
         "rule": "treasures.forest",
@@ -87,7 +106,14 @@
       "tradeGarrisonMedal": "Trade the garrison's Statesman's Medal to construct {count:int} available building(s)?",
       "tradeVisitorMedal": "Trade the visitor's Statesman's Medal to construct {count:int} available building(s)?"
     },
-    "builtin": true,
+    "events": {
+      "Scenario": "relic_gifts.training",
+      "Turn": {"rule": "relic_week.powers", "priority": 3100},
+      "HeroCommand": {"rule": "relic_gifts.recruitment", "priority": 480},
+      "TownCommand": {"rule": "relic_gifts.medal", "priority": 310},
+      "Description": "relic_gifts.describe"
+    },
+    "attributes": ["growth", "limit", "reward", "duration"],
     "bindings": [
       {
         "rule": "treasures.recall",
@@ -115,7 +141,14 @@
       "payment": "{hero} pays one point of permanent Spell Power. Power without equipment is now {power:int}.",
       "forfeiture": "Asmodeus takes the Hourglass. Three Devils arrive to collect the balance."
     },
-    "builtin": true,
+    "events": {
+      "Artifact": "asmodeus_bargain.relic",
+      "Description": "asmodeus_bargain.describe",
+      "Asmodeus": "asmodeus_bargain.demon",
+      "Hourglass": "asmodeus_bargain.bargain",
+      "Offering": "asmodeus_bargain.offering"
+    },
+    "attributes": ["cost", "reward"],
     "bindings": [
       {"name": "market_value", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "cost"}]},
       {"name": "replacement_imps", "term": {"op": "add", "n": 3}, "at": [{"on": "attribute", "stat": "reward"}]}

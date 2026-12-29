@@ -1,7 +1,8 @@
 {
   "higher_tiers": {
     "description": "On day one, about one in four eligible wandering bands trades numbers for a creature up to three tiers stronger from the same town. The new force keeps roughly the same fighting strength.",
-    "builtin": true,
+    "events": {"Turn": "wandering_bands.promote"},
+    "attributes": ["chance", "limit"],
     "bindings": [
       {"name": "promotion", "term": {"op": "add", "n": 2500}, "at": [{"on": "attribute", "stat": "chance"}]},
       {"name": "tiers", "term": {"op": "cap", "n": 3}, "at": [{"on": "attribute", "stat": "limit"}]}
@@ -9,7 +10,14 @@
   },
   "neutral_growth": {
     "description": "Wandering bands start larger, grow faster and may upgrade each week. Their numbers can exceed 4,000. Lower tiers grow faster and have higher limits.",
-    "builtin": true,
+    "events": {
+      "StackGrowth": "wandering_bands.reinforce",
+      "Turn": "wandering_bands.training",
+      "MapScan": "wandering_bands.scan",
+      "MapSite": "wandering_bands.prepare",
+      "MixView": "mixed_patrols.scout"
+    },
+    "attributes": ["growth", "limit"],
     "bindings": [
       {"rule": "guards_rates.reinforcements", "at": [{"on": "attribute", "stat": "growth", "allow": {"baseRate": true}}]},
       {"rule": "guards_rates.capacity", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
@@ -17,29 +25,62 @@
   },
   "double_neutrals": {
     "description": "Double the opening population of eligible wandering monsters, up to 4,000 per band. This applies after the extra troops from Neutral Growth.",
-    "builtin": true,
+    "events": {"MapScan": "wandering_bands.scan", "MapSite": "wandering_bands.prepare"},
+    "attributes": ["growth"],
     "bindings": [
       {"name": "population", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "growth"}]}
     ]
   },
   "relentless_bands": {
     "description": "Ordinary roaming troops start more hostile and stand their ground when outnumbered. Friendly troops and troops left by heroes keep their orders.",
-    "builtin": true
+    "events": {
+      "AdventureQuery": "wandering_bands.standGround",
+      "MapScan": "wandering_bands.scan",
+      "MapSite": "wandering_bands.prepare"
+    }
   },
   "mixed_neutrals": {
     "description": "Wandering monsters recruit allies into two to seven stacks of similar total strength. The same troops appear in reports, fight and join. Survivors keep their identities and numbers.",
-    "builtin": true,
+    "events": {"MixSeed": "mixed_patrols.muster", "MixView": "mixed_patrols.scout"},
+    "attributes": ["limit"],
     "bindings": [
       {"name": "variety", "term": {"op": "cap", "n": 4}, "at": [{"on": "attribute", "stat": "limit"}]}
     ]
   },
   "scouting_reports": {
     "description": "Within sight of the selected hero, Advanced Scouting reveals exact numbers. Expert Scouting or Visions reveals the whole formation on right click. At a distance, scouts report an estimate.",
-    "builtin": true
+    "events": {"MixView": "mixed_patrols.scout"},
+    "messages": {
+      "few": "A few",
+      "several": "Several",
+      "pack": "A pack of",
+      "lots": "Lots of",
+      "horde": "A horde of",
+      "throng": "A throng of",
+      "swarm": "A swarm of",
+      "zounds": "Zounds of",
+      "legion": "A legion of",
+      "fourThousand": "4,000+",
+      "tenThousand": "10,000+",
+      "twentyThousand": "20,000+",
+      "led": "troops led by {unit}"
+    }
   },
   "guard_growth": {
     "description": "Neutral towns, guarded events and creature banks gain troops weekly. Abandoned mines grow daily. Banks also gain treasure and reopen 28 days after defeat.",
-    "builtin": true,
+    "events": {
+      "Scenario": "guard_reinforcements.growth",
+      "ChallengeWeek": "guard_reinforcements.initialBank",
+      "BankGrowth": "guard_reinforcements.bankBonus",
+      "Turn": "guard_reinforcements.day",
+      "GuardTraining": "guard_combat.training",
+      "GuardForce": "guard_combat.forces",
+      "BattlePrepare": "guard_combat.tactical"
+    },
+    "attributes": ["growth", "reward", "duration"],
+    "messages": {
+      "abilities": "Abilities"
+    },
     "bindings": [
       {"name": "reinforcements", "term": {"op": "baseRate", "n": 1000}, "at": [{"on": "attribute", "stat": "growth"}]},
       {"name": "treasure", "term": {"op": "baseRate", "n": 1000}, "at": [{"on": "attribute", "stat": "reward"}]},
@@ -48,7 +89,16 @@
   },
   "neutral_training": {
     "description": "Neutral guards gain temporary combat ranks as days pass. Low tiers train faster. Map difficulty and the attacking hero's level limit the rank.",
-    "builtin": true,
+    "events": {
+      "StackProfile": "troop_training.profile",
+      "CreatureRanks": "rank_bonuses.abilities",
+      "StackBonuses": "rank_bonuses.bonuses",
+      "Scenario": "guard_combat.ranks",
+      "GuardTraining": "guard_combat.training",
+      "GuardForce": "guard_combat.forces",
+      "BattlePrepare": "guard_combat.tactical"
+    },
+    "attributes": ["duration"],
     "media": "wog",
     "bindings": [
       {"rule": "guards_rates.training", "at": [{"on": "attribute", "stat": "duration", "allow": {"add": true}}]}
@@ -56,7 +106,16 @@
   },
   "veteran_guards": {
     "description": "Guards start at rank ten. Other guard options grant stronger reinforcements, faster combat bonuses and up to four talents or enchantments per stack.",
-    "builtin": true,
+    "events": {
+      "StackProfile": "troop_training.profile",
+      "CreatureRanks": "rank_bonuses.abilities",
+      "StackBonuses": "rank_bonuses.bonuses",
+      "Scenario": "guard_combat.ranks",
+      "GuardTraining": "guard_combat.training",
+      "GuardForce": "guard_combat.forces",
+      "BattlePrepare": "guard_combat.tactical"
+    },
+    "attributes": ["growth"],
     "media": "wog",
     "bindings": [
       {"name": "reinforcements", "term": {"op": "baseRate", "n": 2000}, "at": [{"on": "attribute", "stat": "growth"}]}
@@ -64,20 +123,37 @@
   },
   "hardened_guards": {
     "description": "Guards gain Attack, Defense, health and eventually speed as time passes. Living troops receive Bless, shooters gain Precision and certain creatures gain wards or immunities.",
-    "builtin": true
+    "events": {
+      "GuardTraining": "guard_combat.training",
+      "GuardForce": "guard_combat.forces",
+      "BattlePrepare": "guard_combat.tactical"
+    }
   },
   "guard_talents": {
     "description": "Each defending neutral stack learns up to two temporary combat abilities. The draw respects existing talents and available space. A rematch keeps the same abilities.",
-    "builtin": true,
+    "events": {
+      "StackProfile": "troop_training.profile",
+      "CreatureRanks": "rank_bonuses.abilities",
+      "StackBonuses": "rank_bonuses.bonuses",
+      "GuardTalent": "guard_combat.talents",
+      "Scenario": "guard_combat.ranks",
+      "GuardTraining": "guard_combat.training",
+      "GuardForce": "guard_combat.forces",
+      "BattlePrepare": "guard_combat.tactical"
+    },
     "media": "wog"
   },
   "guard_enchantments": {
     "description": "Neutral forces begin the first round with two random beneficial spells. Shooters and undead receive spells suited to them.",
-    "builtin": true
+    "events": {"GuardBuffs": "guard_combat.buffs", "BattlePrepare": "guard_combat.tactical"}
   },
   "silence_guards": {
     "description": "Prevent neutral troops from spending their turns casting support spells. Other attacks and innate abilities remain available.",
-    "builtin": true
+    "events": {
+      "GuardTraining": "guard_combat.training",
+      "GuardForce": "guard_combat.forces",
+      "BattlePrepare": "guard_combat.tactical"
+    }
   },
   "guard_champions": {
     "description": "Against heroes of level ten or higher, a wandering Commander may reinforce neutral defenders. Its strength reflects the attacking army. Defeat it to claim a trophy.",
@@ -85,7 +161,13 @@
       "arrival": "A wandering Commander has come to the guards' aid!",
       "trophy": "{hero} wins a trophy from the Commander."
     },
-    "builtin": true,
+    "events": {
+      "Visitor": "guard_leaders.visitor",
+      "VisitorStats": "guard_leaders.visitorStats",
+      "OfficerStats": "guard_leaders.mirror",
+      "ChallengePrize": "guard_treasure.prize"
+    },
+    "attributes": ["chance"],
     "media": "wog",
     "bindings": [
       {"rule": "guards_rates.champion", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
@@ -96,7 +178,12 @@
     "messages": {
       "reward": "{hero} uncovers a reward among the defeated guards."
     },
-    "builtin": true,
+    "events": {
+      "BattleResult": "guard_treasure.experience",
+      "ChallengePrize": "guard_treasure.prize",
+      "BattlePrepare": "guard_combat.tactical"
+    },
+    "attributes": ["reward", "chance"],
     "bindings": [
       {"rule": "guards_rates.experience", "at": [{"on": "attribute", "stat": "reward", "allow": {"baseRate": true}}]},
       {"rule": "guards_rates.treasure", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
@@ -104,13 +191,14 @@
   },
   "wandering_leaders": {
     "description": "One in four wandering armies facing a human hero seeks a temporary hero from the available roster. The leader gains strength over time and can cast spells.",
-    "builtin": true,
+    "events": {"NeutralLeader": "guard_leaders.leader"},
+    "attributes": ["chance"],
     "bindings": [
       {"name": "leader", "term": {"op": "add", "n": 2500}, "at": [{"on": "attribute", "stat": "chance"}]}
     ]
   },
   "led_neutrals": {
     "description": "Whenever a human hero fights a wandering army, an available hero leads its defense. This replaces the usual one-in-four chance from Wandering Leaders.",
-    "builtin": true
+    "events": {"NeutralLeader": "guard_leaders.leader"}
   }
 }

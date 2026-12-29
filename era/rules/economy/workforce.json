@@ -8,7 +8,15 @@
       "noGroup": "Town workforce   {wages:int} gold/day\nNo eligible group. Heroes need troops and banners must be removed first.",
       "confirm": "Town workforce   {wages:int} gold/day\nPermanently retire the selected troops here?"
     },
-    "builtin": true,
+    "events": {
+      "Scenario": "town_labor.open",
+      "ScreenControls": "town_labor.button",
+      "ScreenCommand": "town_labor.manage",
+      "Workforce": "town_labor.hire",
+      "TownIncome": {"rule": "town_labor.income", "priority": 300},
+      "CityCapacity": {"rule": "town_labor.surplus", "priority": -100}
+    },
+    "attributes": ["reward", "growth"],
     "bindings": [
       {
         "rule": "workers", "owner": "player",

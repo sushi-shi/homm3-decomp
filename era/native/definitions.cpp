@@ -93,63 +93,6 @@ void creatureTraits(const Book& b, const Creature& e, CreatureResult& r)
         r.fight = int(std::clamp<int64_t>(int64_t(r.fight)*(10000+bonus)/10000,1,INT_MAX));
 }
 
-// A defender spends the normal response, including the usual restrictions
-// on a second retaliation. The host checks both formations a second time.
-void reply(const Book& b,const BattleStrike& e,BattleStrikeResult& r)
-{
-    if (e.stage!=0 || r.response) return;
-    const auto& hit=e.impact;
-    const auto& a=hit.source;
-    const auto& d=hit.target;
-    if (a.stack.life!=1 || d.stack.life!=1 || d.disabled || d.retaliations<=0) return;
-    if (hit.ranged) {
-        if (b.trait(d.stack.unit,"returnShot") && (!a.freeAttack || d.hero>=0))
-            r.response=1;
-    } else if (b.trait(d.stack.unit,"firstStrike") && !b.trait(a.stack.unit,"firstStrike") &&
-               !a.freeAttack && !a.siege)
-        r.response=1;
-}
-
-void quiet(const Book& b,const FiringEffect& e,FiringEffectResult& r)
-{
-    if (e.hero>=0 && e.blind>0 && b.trait(e.unit,"quietShot")) r.preserveBlind=1;
-}
-void sidestep(const Book& b, const AvoidSpell& e, AvoidSpellResult& r)
-{
-    if (e.indirect && b.trait(e.creature,"avoidArea")) {
-        r.evade = 1;
-        label(r.log,"The troops evade the area spell.");
-    }
-}
-
-void impact(const Book& b,const BattleDamage& e,BattleDamageResult& r)
-{
-    const auto& hit=e.hit.impact;
-    if (e.hit.step==2 && !hit.direct && b.trait(hit.target.stack.unit,"avoidArea")) {
-        r.damage=0;
-        label(r.cue.message,"The troops evade the secondary blow.");
-    }
-}
-void forecast(const Book& b,const BattleEstimate& e,BattleEstimateResult& r)
-{
-    const auto& hit=e.hit.impact;
-    if (e.hit.step==2 && !hit.direct && b.trait(hit.target.stack.unit,"avoidArea"))
-        r.damage=0;
-}
-
-void describe(const Book& b,const Description& e,DescriptionResult& r)
-{
-    if (e.kind!=0 || !b.data.traits.count(e.id)) return;
-    std::string text=r.text;
-    if (b.trait(e.id,"quietShot")) text+=" A shot from a commanded army leaves Blind in place.";
-    if (b.trait(e.id,"firstStrike")) text+=" Strikes first when able to retaliate.";
-    if (b.trait(e.id,"returnShot")) text+=" Can answer a ranged attack.";
-    if (b.trait(e.id,"avoidArea")) text+=" Avoids indirect blows and area spells.";
-    if (b.trait(e.id,"returnAfterAttack")) text+=" Returns after attacking.";
-    if (b.trait(e.id,"freeAttack")) text+=" Prevents retaliation.";
-    label(r.text,text);
-}
-
 const auto& fields(const Node& n)
 {
     require(n.type==Node::Table && n.items.empty() && !n.fields.empty(),"expected a nonempty definition map");
@@ -218,12 +161,25 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
             } else if (group=="creatures") {
                 const int id=s.id("Creature",key);
                 value.record({"faction","alive","morale","freeAttack","returnAfterAttack",
-                              "firstStrike","returnShot","avoidArea","quietShot","fightRate",
+                              "traits","fightRate",
                               "undead","dragon","twice","fireImmune","noMeleePenalty"});
                 for (const auto& [field,attribute] : fields(value)) {
                     static const char* const towns[]={"castle","rampart","tower","inferno","necropolis",
                                                       "dungeon","stronghold","fortress","conflux","neutral"};
                     int next;
+                    if (field=="traits") {
+                        // Custom tags have no engine behavior. Only a listening
+                        // rule can give meaning to a declared rank or condition.
+                        for (const auto& [tag,n] : fields(attribute)) {
+                            require(tag != "faction" && tag != "fightRate" && tag != "alive" &&
+                                    tag != "morale" && tag != "freeAttack" && tag != "returnAfterAttack" &&
+                                    tag != "undead" && tag != "dragon" && tag != "twice" &&
+                                    tag != "fireImmune" && tag != "noMeleePenalty",
+                                    "use the engine field for " + tag);
+                            assign(d.traits[id],tag,n.type == Node::Boolean ? n.number : n.integer(),key+"."+tag);
+                        }
+                        continue;
+                    }
                     if (field=="faction") {
                         next=Rules::lookup(towns,attribute.string(),"faction");
                         if (next==9) next=-1;
@@ -249,21 +205,6 @@ void definitions(Book& b)
     if (std::any_of(d.endowment.begin(),d.endowment.end(),[](int n){return n>0;})) b.add("starting",grant);
     if (!d.skillRates.empty()) b.add("skill_rates",rates);
     if (!d.upgrades.empty() || !d.fort.empty()) b.add("upgrades",upgrade);
-    if (!d.traits.empty()) {
-        b.add("traits",creatureTraits);
-        b.add("traits",describe);
-        const auto any=[&](const char* key){
-            for (const auto& entry:d.traits)
-                if (b.trait(entry.first,key)) return true;
-            return false;
-        };
-        if (any("quietShot")) b.add("shots",quiet);
-        if (any("returnShot") || any("firstStrike")) b.add("defenders",reply);
-        if (any("avoidArea")) {
-            b.add("evasion",sidestep);
-            b.add("evasion",impact);
-            b.add("evasion",forecast);
-        }
-    }
+    if (!d.traits.empty()) b.add("traits",creatureTraits);
 }
 }

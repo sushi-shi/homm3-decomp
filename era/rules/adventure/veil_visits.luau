@@ -1,0 +1,48 @@
+--!strict
+local E = require("../api/events")
+local C = require("../api/catalog")
+local T = require("../api/text")
+local Site = require("./site_codes")
+local A = require("./site_offers")
+
+local function darkness(_e: E.Scenario, r: E.ScenarioResult)
+    r.veil = true
+    r.veilMorale = -1
+    r.disguises = C.creature.darknessDragon
+end
+
+local function shroud(e: E.Description, r: E.DescriptionResult)
+    if e.kind == "building" and e.id == 4 and e.subject == 17 then
+        r.text = T.cover_of_darkness.morale()
+    end
+end
+
+local function shelter(e: E.AdventureUse, r: E.AdventureUseResult)
+    local site = e.offer
+    if site.visit.object ~= Site.cover then return end
+    local change = A.offer(r, "give")
+    change.mark = "weekly"
+    if site.used then
+        r.text = T.cover_of_darkness.spent()
+    elseif site.remaining >= 2 then
+        r.text = T.cover_of_darkness.alreadyHidden()
+    else
+        change.duration = 2
+        r.text = T.cover_of_darkness.concealed()
+    end
+end
+
+local function hint(e: E.AdventureQuery, r: E.AdventureQueryResult)
+    local site = e.offer
+    if site.visit.object ~= Site.cover or (e.purpose ~= "hint" and e.purpose ~= "popup") then return end
+    local cover = T.cover_of_darkness
+    local text = if not site.known then cover.name()
+        elseif e.purpose == "popup" then cover.description() else cover.hint()
+    if site.seen then
+        text ..= " " .. (if site.used then cover.used() else cover.available())
+    end
+    r.handled = true
+    r.hint = text
+end
+
+return table.freeze({ darkness = darkness, shroud = shroud, shelter = shelter, hint = hint })

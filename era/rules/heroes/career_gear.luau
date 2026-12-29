@@ -1,0 +1,298 @@
+--!strict
+local E = require("../api/events")
+local G = require("../api/game")
+local T = require("../api/text")
+local C = require("../api/catalog")
+local A = require("./career_basics")
+local Skills = require("./career_skills")
+local I = C.item
+
+-- Each threshold adds its four primary bonuses to the earlier tiers.
+-- Slots 161 through 170 hold the class regalia in this pack.
+export type Collection = {name: string, items: {number}, tiers: {[number]: {number}}}
+local function collection(name: string, items: {number}, tiers: {[number]: {number}}?): Collection
+    return {name = name, items = items, tiers = tiers or {}}
+end
+
+local sets = table.freeze({
+    Dark = collection("Darkness", 
+        {I.pendantOfDeath, I.shieldOfTheYawningDead, I.skullHelmet, I.ribCage, I.blackshardOfTheDeadKnight,
+        I.deadMansBoots}, {
+        [3] = {0, 0, 3, 3},
+        [4] = {2, 0, 0, 0},
+        [5] = {2, 2, 2, 2},
+        [6] = {4, 4, 4, 4},
+    }),
+    Light = collection("Light", 
+        {I.pendantOfLife, I.shieldOfTheDwarvenLords, I.crownOfTheSupremeMagi, I.breastplateOfPetrifiedWood,
+        I.greaterGnollsFlail, I.bootsOfSpeed}, {
+        [3] = {0, 0, 3, 3},
+        [5] = {2, 2, 2, 2},
+        [6] = {4, 4, 4, 4},
+    }),
+    Dragon = collection("Dragon", 
+        {I.dragonboneGreaves, I.dragonWingTabard, I.necklaceOfDragonteeth, I.crownOfDragontooth,
+        I.dragonScaleShield, I.dragonScaleArmor}, {
+        [3] = {0, 0, 3, 3},
+        [4] = {4, 1, 1, 1},
+        [5] = {1, 4, 1, 1},
+        [6] = {2, 2, 2, 2},
+    }),
+    Devil = collection("Devil", 
+        {I.swordOfHellfire, I.shieldOfTheDamned, I.hellstormHelmet, I.breastplateOfBrimstone,
+        I.pendantOfSecondSight}, {
+        [3] = {1, 1, 1, 1},
+        [4] = {2, 2, 0, 0},
+    }),
+    Battle = collection("Battle", {I.centaurAxe, I.targOfTheRampagingOgre, I.pendantOfDispassion, I.tunicOfTheCyclopsKing, I.helmOfChaos}, {
+        [3] = {2, 2, 0, 0},
+        [4] = {1, 1, 1, 1},
+        [5] = {2, 2, 2, 2},
+    }),
+    Honor = collection("Honor", {I.badgeOfCourage, I.crestOfValor, I.glyphOfGallantry, I.pendantOfCourage}),
+    Orbs = collection("Elemental Orbs", {I.orbOfTheFirmament, I.orbOfSilt, I.orbOfTempestuousFire, I.orbOfDrivingRain}),
+    Fortune = collection("Fortune", {I.stillEyeOfTheDragon, I.cloverOfFortune, I.cardsOfProphecy, I.ladybirdOfLuck}),
+    Basilisk = collection("Basilisk", 
+        {I.ogresClubOfHavoc, I.bucklerOfTheGnollKing, I.helmOfTheAlabasterUnicorn,
+        I.scalesOfTheGreaterBasilisk}, {
+        [2] = {0, 0, 0, 2},
+        [3] = {2, 2, 2, 2},
+        [4] = {3, 3, 3, 3},
+    }),
+    Tomes = collection("Tomes", {I.tomeOfFireMagic, I.tomeOfAirMagic, I.tomeOfWaterMagic, I.tomeOfEarthMagic}, {
+        [2] = {0, 0, 3, 3},
+        [3] = {0, 0, 5, 0},
+    }),
+    Traveler = collection("Adventurer", {164, 166, 167}, {
+        [3] = {3, 3, 3, 3},
+    }),
+    Magus = collection("Mage", {163, 168, 165}, {
+        [3] = {3, 3, 3, 3},
+    }),
+    Soldier = collection("Warrior", {161, 162, 169}, {
+        [3] = {3, 3, 3, 3},
+    }),
+    Pegasus = collection("Pegasus", {I.necklaceOfSwiftness, I.ringOfTheWayfarer, I.capeOfVelocity}),
+    Veil = collection("Veil", {I.garnitureOfInterference, I.surcoatOfCounterpoise, I.bootsOfPolarity}),
+    Diplomats = collection("Vestments of Authority", {I.statesmansMedal, I.diplomatsRing, I.ambassadorsSash}),
+    Eagle = collection("Vision of the Eagle", {I.birdOfPerception, I.stoicWatchman, I.emblemOfCognizance}),
+    Glass = collection("Looking Glass", {I.speculum, I.spyglass}, {
+        [2] = {1, 1, 1, 1},
+    }),
+    Titan = collection("Titan", {I.titansGladius, I.sentinelsShield, I.thunderHelmet, I.titansCuirass}),
+    Angels = collection("Angels", 
+        {I.armorOfWonder, I.sandalsOfTheSaint, I.celestialNecklaceOfBliss, I.lionsShieldOfCourage,
+        I.swordOfJudgement, I.helmOfHeavenlyEnlightenment}, {
+        [6] = {2, 2, 2, 2},
+    }),
+    Magi = collection("Magi", {I.collarOfConjuring, I.ringOfConjuring, I.capeOfConjuring}),
+})
+
+-- Keep the display order stable, including when a piece belongs to more than one set.
+local collections: {Collection} = {
+    sets.Dark, sets.Light, sets.Dragon, sets.Devil, sets.Battle, sets.Honor,
+    sets.Orbs, sets.Fortune, sets.Basilisk, sets.Tomes, sets.Traveler, sets.Magus,
+    sets.Soldier, sets.Pegasus, sets.Veil, sets.Diplomats, sets.Eagle, sets.Glass,
+    sets.Titan, sets.Angels, sets.Magi,
+}
+
+local regalia = {[0] = sets.Soldier.items, sets.Magus.items, sets.Traveler.items}
+local personal: {[number]: {number}} = {
+    [I.surcoatOfCounterpoise] = {0, 2, 0, 0},
+    [I.titansThunder] = {3, 3, 2, 2},
+    [I.wizardsWell] = {0, 0, 5, 0},
+    [161] = {1, 1, 1, 1},
+    [162] = {6, -3, -3, -3},
+    [163] = {0, 2, 0, 0},
+    [164] = {1, 0, 1, 0},
+    [165] = {-1, -1, 6, 0},
+    [166] = {1, 1, 1, 1},
+    [167] = {-1, -1, -1, -1},
+    [169] = {1, 1, 0, 0},
+    [170] = {0, 0, 3, 3},
+    [I.axeOfSmashing] = {4, 0, 0, 0},
+    [I.mithrilMail] = {0, 4, 0, 0},
+    [I.swordOfSharpness] = {4, 0, 0, 0},
+    [I.helmOfImmortality] = {1, 1, 1, 1},
+    [I.bootsOfHaste] = {0, 0, 3, 0},
+    [I.bowOfSeeking] = {3, 0, 0, 0},
+    [I.hardenedShield] = {0, 3, 0, 0},
+    [I.slavasRingOfPower] = {0, 0, 3, 0},
+}
+
+local function count(set: Collection, worn: {boolean}): number
+    local pieces = 0
+    for _, id in ipairs(set.items) do
+        if worn[id] then pieces += 1 end
+    end
+    return pieces
+end
+
+local function efficiencyBonus(h: E.Adventurer): number
+    local pieces = count(sets.Honor, h.worn)
+    return if pieces >= 4 then 40 elseif pieces == 3 then 10 else 0
+end
+
+local function omen(h: E.Adventurer): number
+    local n = if count(sets.Fortune, h.worn) >= 3 then 1 else 0
+    for _, id in ipairs({I.cardsOfProphecy, I.shieldOfTheYawningDead, I.birdOfPerception}) do
+        if h.worn[id] then n += 1 end
+    end
+    return math.min(3, n)
+end
+
+local slots = {4, 6, 4, 1, 3, 8, 2, 7, 5, 7}
+local function artifact(e: E.Artifact, r: E.ArtifactResult)
+    local id = e.id
+    r.cost = A.amount(r.cost + 1000, 1000000)
+    if id == 112 or id == 114 then
+        r.rarity = 1
+    elseif A.oneOf(id, {49, 78, 97, 103, 68, 116, 117, 109, 111, 113, 110, 66, 57, 71, 142}) then
+        r.rarity = 2
+    elseif A.oneOf(id, {22, 38, 98, 70, 59, 115, 123, 141, 143, 160}) then
+        r.rarity = 3
+    elseif id == 108 then
+        r.rarity = 4
+    end
+    if id >= 146 and id <= 155 then r.slot = slots[id - 145] end
+    if A.oneOf(id, sets.Tomes.items) then
+        r.stowDuplicate = "always"
+    elseif A.oneOf(id, {45, 46, 47, 48, 49, 50, 51, 63, 64, 65, 164, 165}) then
+        r.stowDuplicate = "human"
+    end
+end
+
+-- Individual bonuses stack with every copy. Collections require distinct
+-- pieces, so only membership affects their thresholds.
+local function contribution(e: E.Equipment, changed: number?)
+    local worn: {boolean} = {}
+    local stats = {0, 0, 0, 0}
+    local function add(id: number)
+        if id < 0 then return end
+        worn[id] = true
+        local bonus = personal[id]
+        if bonus then
+            for i, n in ipairs(bonus) do stats[i] += n end
+        end
+    end
+    for slot = 0, #e.inventory.body - 1 do
+        if slot ~= e.slot then add(e.inventory.body[slot]) end
+    end
+    if changed then add(changed) end
+    for _, set in ipairs(collections) do
+        for threshold = 2, count(set, worn) do
+            local bonus = set.tiers[threshold]
+            if bonus then
+                for i, n in ipairs(bonus) do stats[i] += n end
+            end
+        end
+    end
+    local luck = if worn[168] then 1 else 0
+    local morale = luck + (if count(sets.Angels, worn) >= 5 then 1 else 0)
+    return {stats = stats, morale = morale, luck = luck}
+end
+
+local function equipment(e: E.Equipment, r: E.EquipmentResult)
+    local base = contribution(e, nil)
+    if e.phase == "combat" then
+        if e.week == 35 then r.extraPower = math.clamp(e.nativePower + base.stats[3], 0, 249) end
+    elseif e.phase == "restore" then
+        r.morale = base.morale
+        r.luck = base.luck
+    elseif e.changed.item >= 0 then
+        local plus = contribution(e, e.changed.item)
+        local sign = if e.phase == "equip" then 1 else -1
+        for i = 1, 4 do
+            r.stats[i - 1] = sign * (plus.stats[i] - base.stats[i])
+        end
+        r.morale = sign * (plus.morale - base.morale)
+        r.luck = sign * (plus.luck - base.luck)
+    end
+end
+
+local function contains(slotsById: {number}, id: number): boolean
+    for i = 0, #slotsById - 1 do
+        if slotsById[i] == id then return true end
+    end
+    return false
+end
+
+local function recipe(e: E.ArtifactRecipe, r: E.DetailNote)
+    local text = T.advanced_classes.training
+    local function piece(id: number): string
+        local name = G.name("artifact", id)
+        if contains(e.inventory.body, id) then return text.wornPiece({artifact = name}) end
+        if contains(e.inventory.pack, id) then return text.packedPiece({artifact = name}) end
+        return name
+    end
+
+    for _, set in ipairs(collections) do
+        if A.oneOf(e.item, set.items) then
+            local list = "\n\n{" .. set.name .. "}"
+            for _, id in ipairs(set.items) do list ..= "\n" .. piece(id) end
+            r.text = list
+            return
+        end
+    end
+    if e.product >= 0 and e.count > 0 then
+        local list = if e.named then "" else "\n\n{" .. G.name("artifact", e.product) .. "}"
+        for i = 0, e.count - 1 do list ..= "\n" .. piece(e.parts[i]) end
+        r.text = list
+    end
+end
+
+local function skillText(id: number, rank: number): string
+    local name = Skills.lessonName(id)
+    if rank <= 0 then return name end
+    local heading = "{" .. Skills.rankName[math.min(5, rank)] .. " " .. name .. "}\n"
+    if Skills.warfareSkill(id) and G.enabled("warfare") then
+        for _, machine in ipairs(Skills.machineSkills) do
+            local curve = Skills.curves[machine]
+            heading ..= "\n" .. curve.name .. " " .. tostring(Skills.rankValue(machine, rank)) .. "  " .. curve.effect
+        end
+        return heading
+    end
+    local value = Skills.rankValue(id, rank)
+    local description = heading .. "\n" .. Skills.curves[id].effect
+    if value ~= 0 then description ..= "\nRank value " .. tostring(value) end
+    return description
+end
+
+local names = {
+    "Commander's Full Helmet", "Precious Longsword", "Commander's Round Shield", "Noble Ring of Quicksand",
+    "Crystal Ring of Magic", "King's Necklace", "Royal Armor", "Glittering Surcoat of Quicksand",
+    "Heavy Boots of Quicksand", "Horn of Magic Energy",
+}
+
+local function describe(e: E.Description, r: E.DescriptionResult)
+    local training = T.advanced_classes.training
+    local id = e.id
+    if (e.kind == "skill" or e.kind == "mastery") and id >= 0 and id < 28 then
+        r.text = skillText(id, e.rank)
+    elseif e.kind == "artifactName" then
+        if id >= 161 and id <= 170 then r.text = names[id - 160] end
+        if id == 142 then r.text = "Ballista Arrow" end
+        if id == 143 then r.text = "Summoning Scroll" end
+    elseif e.kind == "artifact" then
+        local text = if id >= 161 and id <= 170 then G.name("artifact", id) else r.text
+        local stats = personal[id]
+        if stats then
+            text ..= "\nAttack, Defense, Power, Knowledge"
+            for _, n in ipairs(stats) do text ..= " " .. tostring(n) end
+        end
+        if id == I.badgeOfCourage then text ..= "\n" .. training.careerPoint() end
+        if id == I.ringOfTheMagi and A.enabled(A.SpellTrainer) then text ..= "\n" .. training.spellTraining() end
+        for _, set in ipairs(collections) do
+            if A.oneOf(id, set.items) then text ..= "\n" .. training.setPiece({set = set.name}) end
+        end
+        if #text < 640 then r.text = text end
+    elseif e.kind == "building" and id == 4 and e.subject == 21 then
+        r.text = training.amplifier()
+    end
+end
+
+return table.freeze({
+    artifact = artifact, equipment = equipment, describe = describe, recipe = recipe,
+    sets = sets, collections = collections, regalia = regalia, count = count,
+    efficiencyBonus = efficiencyBonus, omen = omen,
+})

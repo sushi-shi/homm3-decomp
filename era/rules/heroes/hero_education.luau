@@ -1,0 +1,169 @@
+--!strict
+local E = require("../api/events")
+local G = require("../api/game")
+local T = require("../api/text")
+local C = require("../api/catalog")
+local Chance = require("./hero_chances")
+local spell = require("./hero_spells").id
+local skill = C.skill
+
+local function credit(rank: number, level: number): number
+    return G.measure("reward", 0, {rank = rank, level = level})
+end
+
+local function lessonSize(rank: number): number
+    return G.measure("power", 0, {rank = rank, low = 1})
+end
+
+local function award(e: E.HeroLevel, r: E.HeroLevelResult)
+    if e.phase ~= "award" or e.scholar <= 0 or e.level <= 0 then return end
+    r.action = "grant"
+    r.lessons = credit(e.scholar, e.level)
+end
+
+local function teach(e: E.ShareExperience, r: E.ShareExperienceResult)
+    if e.mastery < 1 then return end
+    -- Each hero spends one movement point per whole lesson. Unused
+    -- credit stays with the tutor even after a change in rank.
+    local size = lessonSize(e.mastery)
+    r.cost = math.max(0, math.min(e.movement, e.available, e.credit // size))
+    r.experience = r.cost * size
+    if e.human and r.cost > 0 then
+        r.prompt = T.experience_exchange.offer({
+            teacher = e.teacher, student = e.student, experience = r.experience, movement = r.cost,
+        })
+    end
+end
+
+local function tutoringText(e: E.Description, r: E.DescriptionResult)
+    if e.kind == "skill" and e.id == skill.scholar and e.rank ~= 0 then
+        r.text ..= "\n" .. T.experience_exchange.tutoring({
+            credit = credit(e.rank, 10), experience = lessonSize(e.rank),
+        })
+    end
+end
+
+local function studyLimit(rank: number): number
+    return G.measure("limit", 0, {rank = rank, high = 4})
+end
+
+-- Both Scholar and Eagle Eye use the live map's filtered catalogue.
+-- Zero and negative levels mark known or unavailable spells.
+local function candidates(levels: {number}, rank: number, wisdom: number): {number}
+    local highest = math.min(studyLimit(rank), wisdom + 2)
+    local pool: {number} = {}
+    for id = 0, #levels - 1 do
+        if levels[id] >= 1 and levels[id] <= highest and id ~= spell.titanBolt then
+            table.insert(pool, id)
+        end
+    end
+    return pool
+end
+
+local function takeOne(pool: {number}): number
+    local index = 1 + G.roll(0, #pool - 1)
+    local id = pool[index]
+    pool[index] = pool[#pool]
+    table.remove(pool)
+    return id
+end
+
+local function eaglePolicy(_: E.FactionSetup, r: E.FactionSetupResult)
+    r.options.eagle = true
+end
+
+local function eagle(e: E.HeroLevel, r: E.HeroLevelResult)
+    local rank = e.ranks[skill.eagleEye]
+    if e.phase ~= "enter" or not e.started or rank < 1 then return end
+    local text = T.eagle_eye_lessons
+    r.action = "spell"
+    if not e.book then
+        if e.interactive then r.prompt = text.needsBook() end
+        return
+    end
+    local pool = candidates(e.spells, rank, e.ranks[skill.wisdom])
+    if #pool == 0 then
+        if e.interactive then r.prompt = text.noSpells() end
+        return
+    end
+    r.first = takeOne(pool)
+    -- Equal IDs give one automatic award and show just one icon.
+    r.second = if e.interactive and #pool > 0 then takeOne(pool) else r.first
+    if e.interactive then
+        r.prompt = if r.first == r.second then text.revealed() else text.chooseSpell()
+    end
+end
+
+local function eagleText(e: E.Description, r: E.DescriptionResult)
+    if e.kind == "skill" and e.id == skill.eagleEye and e.rank ~= 0 then
+        r.text ..= "\n" .. T.eagle_eye_lessons.skill({level = studyLimit(e.rank)})
+    end
+end
+
+local function chance(rank: number): number
+    return G.measure("chance", 0, {rank = rank})
+end
+
+local function research(e: E.Research, r: E.ResearchResult)
+    if not e.book or e.scholar < 1 then return end
+    local pool = candidates(e.level, e.scholar, e.wisdom)
+    if #pool == 0 or not Chance.succeeds(chance(e.scholar)) then return end
+    r.spell = takeOne(pool)
+    r.notice = T.scholar.discovery({hero = e.hero})
+end
+
+local function scholarText(e: E.Description, r: E.DescriptionResult)
+    if e.kind == "skill" and e.id == skill.scholar and e.rank ~= 0 then
+        r.text ..= "\n" .. T.scholar.skill({
+            chance = Chance.percentage(chance(e.rank)), level = studyLimit(e.rank),
+        })
+    end
+end
+
+local function learn(e: E.HeroLevel, r: E.HeroLevelResult)
+    local rank = e.ranks[skill.learning]
+    if e.phase ~= "enter" or not e.started or rank < 1 then return end
+    local eligible: {number} = {}
+    for stat = 0, #e.room - 1 do
+        if e.room[stat] > 0 then table.insert(eligible, stat) end
+    end
+    if #eligible == 0 or not Chance.succeeds(chance(rank)) then return end
+    local chosen = eligible[1 + G.roll(0, #eligible - 1)]
+    r.action = "grant"
+    r.gains[chosen] = 1
+    r.note = T.learning.granted({stat = e.stats[chosen]})
+end
+
+local function learningText(e: E.Description, r: E.DescriptionResult)
+    if e.kind == "skill" and e.id == skill.learning and e.rank ~= 0 then
+        r.text ..= "\n" .. T.learning.skill({chance = Chance.percentage(chance(e.rank))})
+    end
+end
+
+local function guild(e: E.ScreenCommand, r: E.ScreenCommandResult)
+    if e.role == "guild" and e.device == "left" and not e.down and e.localSide and e.hero >= 0 then
+        r.action = "study"
+    end
+end
+
+local function tuition(e: E.GuildQuote, r: E.GuildQuoteResult)
+    local id = e.shelf.spell
+    if e.view ~= "scroll" or e.hero < 0 or not e.hasBook or id < 0 or id >= #e.student.spells then return end
+    local scroll = e.student.spells[id]
+    if scroll.slot == 0 or scroll.known or scroll.level < 1 or scroll.level > e.student.guild then return end
+    if scroll.mana < 0 or 5 * scroll.mana * scroll.mana > 2147483647 then return end
+    local offer = r.lesson
+    offer.offer = true
+    offer.spell = id
+    offer.price = G.measure("cost", scroll.mana)
+    offer.ask = T.study_scrolls.offer({gold = offer.price, spell = G.name("spell", id)})
+    offer.insufficient = T.study_scrolls.insufficientGold()
+end
+
+return table.freeze({
+    award = award, teach = teach, tutoringText = tutoringText,
+    eaglePolicy = eaglePolicy, eagle = eagle, eagleText = eagleText,
+    research = research, scholarText = scholarText,
+    learn = learn, learningText = learningText,
+    guild = guild, tuition = tuition,
+})

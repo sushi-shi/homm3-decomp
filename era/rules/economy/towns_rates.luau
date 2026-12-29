@@ -7,12 +7,6 @@ local function seam(q: G.Value): G.Term
     return {op = "add", n = 10 * q.rank}
 end
 
--- Apply difficulty to a human conqueror's share before splitting the
--- former owner's resources. The poorest town weighs one hall unit.
-local function spoils(q: G.Value): G.Term
-    return {op = "scale", n = 10000 - 2000 * math.clamp(q.rank, 0, 4)}
-end
-
 local function leaders(q: G.Value): G.Term
     return {op = "add", n = 2 + q.rank}
 end
@@ -48,7 +42,6 @@ local function dwelling(q: G.Value): G.Term
 end
 
 local life: G.Rule = {initial = nil, value = seam}
-local capture: G.Rule = {initial = nil, value = spoils}
 local roster: G.Rule = {initial = nil, value = leaders}
 local assets: G.Rule = {initial = nil, value = treasury}
 local hall: G.Rule = {initial = nil, value = reserve}
@@ -57,6 +50,6 @@ local pile: G.Rule = {initial = nil, value = foundBars}
 local upgrade: G.Rule = {initial = nil, value = dwelling}
 
 return table.freeze({
-    life = life, capture = capture, roster = roster, assets = assets,
+    life = life, roster = roster, assets = assets,
     hall = hall, growth = growth, pile = pile, upgrade = upgrade,
 })

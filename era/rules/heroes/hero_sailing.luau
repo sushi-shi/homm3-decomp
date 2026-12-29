@@ -1,0 +1,69 @@
+--!strict
+local E = require("../api/events")
+local G = require("../api/game")
+local T = require("../api/text")
+local C = require("../api/catalog")
+local Chance = require("./hero_chances")
+local specialty = require("./hero_armies").specialty
+local spell = require("./hero_spells").id
+local skill, item = C.skill, C.item
+
+local function boarding(rank: number): number
+    return G.measure("duration", 600, {rank = rank, high = 20000})
+end
+
+local function navigationRate(): number
+    return G.measure("power", 100, {high = 200})
+end
+
+local function sailing(e: E.Navigation, r: E.NavigationResult)
+    -- Advanced Classes uses Navigation's skill slot for Nobility.
+    if G.enabled("advanced_classes") then return end
+    r.board = boarding(e.mastery + (if e.specialist then 1 else 0))
+    r.seaPercent = navigationRate()
+end
+
+local function travel(e: E.MapRules, r: E.MapRulesResult)
+    if G.enabled("advanced_classes") or e.surface <= 0 or e.water > 0 then return end
+    r.land = true
+    r.disableSkills[skill.navigation] = true
+    for _, id in ipairs({item.necklaceOfOceanGuidance, item.bootsOfLevitation, item.seaCaptainsHat, item.admiralsHat}) do
+        r.disableArtifacts[id] = true
+    end
+    for _, id in ipairs({spell.summonBoat, spell.scuttleBoat, spell.waterWalk}) do
+        r.disableSpells[id] = true
+    end
+    r.logisticsText = T.land_navigation.logistics()
+end
+
+local function school(e: E.SailingSkill, r: E.SailingSkillResult)
+    -- Forbidden subjects are marked as known. Prefer fresh travel skills.
+    for _, id in ipairs({skill.logistics, skill.pathfinding, skill.scouting, skill.learning}) do
+        if e.known[id] == 0 then
+            r.replace = id
+            return
+        end
+    end
+    for id = 0, #e.known - 1 do
+        if id ~= skill.navigation and e.known[id] == 0 then
+            r.replace = id
+            return
+        end
+    end
+end
+
+local function describe(e: E.Description, r: E.DescriptionResult)
+    if G.enabled("advanced_classes") then return end
+    local text = T.land_navigation
+    if e.kind == "skill" and e.id == skill.navigation and e.rank ~= 0 then
+        local description = text.sailing({
+            bonus = Chance.percentage(e.rank * 50 * navigationRate()), cost = boarding(e.rank), rank = e.rankName,
+        })
+        if G.enabled("seamanship") then description ..= "\n" .. text.seamanship({rank = e.rank}) end
+        r.text = description
+    elseif e.kind == "specialty" and e.ability == specialty.secondary and e.subject == skill.navigation then
+        r.text = text.specialty()
+    end
+end
+
+return table.freeze({sailing = sailing, travel = travel, school = school, describe = describe})

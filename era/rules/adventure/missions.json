@@ -67,7 +67,14 @@
       "mineSupplies": "{hero} recovers supplies left at the mine.",
       "extraLesson": "{hero} learns an additional lesson."
     },
-    "builtin": true, "media": "wog",
+    "events": {
+      "Achievement": "hero_merits.evaluate",
+      "ScreenCommand": "hero_merits.open",
+      "AdventureQuote": "hero_merits.quote",
+      "AdventureEnd": "hero_merits.visit",
+      "BattleReward": "hero_merits.victory"
+    },
+    "attributes": ["limit", "chance", "reward"], "media": "wog",
     "bindings": [
       {"rule": "missions_rates.combatMilestone", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
       {"name": "trigger", "rule": "missions_rates.perRank", "at": [{"on": "attribute", "stat": "chance", "allow": {"scale": true}}]},
@@ -92,7 +99,24 @@
       "recruit": "Recruit the captive",
       "collect": "Take the gold"
     },
-    "builtin": true, "media": "wog",
+    "events": {
+      "BountyBoard": "outlaw_bands.board",
+      "Bounty": "outlaw_bands.recruit",
+      "RogueKit": "outlaw_bands.kit",
+      "RogueGift": "outlaw_bands.gift",
+      "RogueArmy": "outlaw_bands.army",
+      "RogueDay": "outlaw_bands.provision",
+      "BountyNews": "outlaw_bands.news",
+      "BattleReward": "outlaw_bands.claim",
+      "Rebirth": "reborn_specialties.choose",
+      "RebornSkills": "reborn_specialties.lessons",
+      "RebornText": "reborn_specialties.describe",
+      "AuraNotice": "reborn_specialties.announce",
+      "BattleTraits": "reborn_specialties.aura",
+      "BattleDamage": "reborn_specialties.damage",
+      "BattleEstimate": "reborn_specialties.estimate"
+    },
+    "attributes": ["reward", "growth", "duration", "power"], "media": "wog",
     "bindings": [
       {"rule": "missions_rates.bounty", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]},
       {"rule": "missions_rates.outlawRecruits", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
@@ -102,7 +126,8 @@
   },
   "hidden_enemies": {
     "description": "From month two, raiding parties may appear outside towns on Mondays. Unfortified settlements run twice the risk. The invaders bring larger armies as time passes.",
-    "builtin": true,
+    "events": {"Raid": "monday_raids.invade", "RaiderArmy": "monday_raids.muster"},
+    "attributes": ["chance", "growth", "reward"],
     "bindings": [
       {"rule": "missions_rates.raidChance", "at": [{"on": "attribute", "stat": "chance", "allow": {"scale": true}}]},
       {"rule": "missions_rates.muster", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
@@ -128,7 +153,16 @@
       "damageNotice": "{hero}'s curse forces minimum damage for both armies.",
       "speedNotice": "{hero}'s curse halves Speed for both armies."
     },
-    "builtin": true,
+    "events": {
+      "Rebirth": "reborn_specialties.choose",
+      "RebornSkills": "reborn_specialties.lessons",
+      "RebornText": "reborn_specialties.describe",
+      "AuraNotice": "reborn_specialties.announce",
+      "BattleTraits": "reborn_specialties.aura",
+      "BattleDamage": "reborn_specialties.damage",
+      "BattleEstimate": "reborn_specialties.estimate"
+    },
+    "attributes": ["power"],
     "bindings": [
       {"rule": "missions_rates.specialty", "at": [{"on": "attribute", "stat": "power", "allow": {"baseRate": true}}]}
     ]
@@ -178,7 +212,19 @@
       "resume": "Resume ambushes?",
       "suspend": "Suspend ambushes?"
     },
-    "builtin": true, "media": "wog",
+    "events": {
+      "MapScan": "patrol_routes.scatter",
+      "MapSite": "patrol_routes.seed",
+      "Turn": "patrol_routes.search",
+      "AdventureUse": "patrol_encounters.encounter",
+      "BattleDeploy": "patrol_encounters.rescue",
+      "BattleAction": "assassin_company.ambush",
+      "BattleReward": "assassin_company.capture",
+      "ScreenControls": "assassin_company.controls",
+      "ScreenCommand": "assassin_company.orders",
+      "Description": "patrol_routes.describe"
+    },
+    "attributes": ["limit", "duration", "reward"], "media": "wog",
     "bindings": [
       {"rule": "missions_rates.patrol", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
       {"rule": "missions_rates.lesson", "at": [{"on": "attribute", "stat": "duration", "allow": {"add": true}}]},
@@ -243,9 +289,22 @@
       "stats": "Attack {attack:int}, Defense {defense:int}, Power {power:int}, Knowledge {knowledge:int}",
       "skills": "{{Secondary skills}}\n{skills}",
       "artifacts": "{{Equipped artifacts}}\n{artifacts}",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "wood": "Wood",
+      "mercury": "Mercury",
+      "ore": "Ore",
+      "sulfur": "Sulfur",
+      "crystal": "Crystal",
+      "gems": "Gems",
+      "gold": "Gold",
+      "mithril": "Mithril"
     },
-    "builtin": true,
+    "events": {
+      "HeroLevel": "spy_missions.train",
+      "HeroCommand": "spy_missions.orders",
+      "HeroAssignment": "spy_missions.assignment"
+    },
+    "attributes": ["power", "growth", "duration"],
     "bindings": [
       {"rule": "missions_rates.garrison", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
       {"rule": "missions_rates.dwelling", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
@@ -286,21 +345,36 @@
       "cryPrompt": "What should the company tell its prey?",
       "betrayed": "The company recognizes its employer's colors and disbands."
     },
-    "builtin": true,
+    "events": {
+      "Contracts": "guild_contracts.roster",
+      "Freelancers": "guild_contracts.quote",
+      "HirerTalk": "guild_contracts.talk"
+    },
+    "attributes": ["growth"],
     "bindings": [
       {"rule": "missions_rates.company", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
     ]
   },
   "karmic_battles": {
     "description": "Wandering monsters may call in reinforcements. Their strength grows with each hero's victories and resets on defeat.",
-    "builtin": true,
+    "events": {
+      "BattlePrepare": "karmic_reinforcements.prepare",
+      "BattleDeploy": "karmic_reinforcements.deploy",
+      "BattleReward": "karmic_reinforcements.settle"
+    },
+    "attributes": ["reward"],
     "bindings": [
       {"rule": "missions_rates.karma", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
     ]
   },
   "tougher_karma": {
     "description": "Play Karmic Battles with double reinforcements and double the computer's compensating experience. This includes the normal rule and replaces its strength.",
-    "builtin": true,
+    "events": {
+      "BattlePrepare": "karmic_reinforcements.prepare",
+      "BattleDeploy": "karmic_reinforcements.deploy",
+      "BattleReward": "karmic_reinforcements.settle"
+    },
+    "attributes": ["growth", "reward"],
     "bindings": [
       {"name": "reinforcements", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "growth"}]},
       {"rule": "missions_rates.tougherKarma", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}

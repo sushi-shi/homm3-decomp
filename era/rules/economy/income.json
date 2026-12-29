@@ -18,7 +18,8 @@
           }
         ]
       }
-    ]
+    ],
+    "events": {"FactionSetup": "town_recruits.curriculum"}
   },
   "estate_income": {
     "description": "Estates provides income from experience and a daily delivery. At level ten deliveries rotate. Expert stewards can choose their produce at Training. Supports Mithril.",
@@ -59,7 +60,8 @@
           }
         ]
       }
-    ]
+    ],
+    "events": {"FactionSetup": "town_recruits.curriculum"}
   },
   "daily_learning": {
     "description": "After the first day, gain 100 experience per Learning rank each morning while two or more players remain. Respects the map level limit.",
@@ -68,6 +70,7 @@
         "rule": "payday.daily",
         "at": [{"on": "service", "skill": "learning", "allow": {"advance": ["experience"]}}]
       }
-    ]
+    ],
+    "events": {"FactionSetup": "town_recruits.curriculum"}
   }
 }

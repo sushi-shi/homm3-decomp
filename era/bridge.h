@@ -37,8 +37,8 @@ bool subscribed(Event event, const char* module);
 void rejectRequest(const Listener& who, const char* reason);
 typedef int (__cdecl *Emit)(void* runtime, int event, const void* input, unsigned inputSize,
                            void* result, unsigned resultSize, Error* error);
-// Private seam between the VC6 game and the compiled C++17 game systems.
-// Pure Luau rules never see these records, function pointers or the RNG.
+// The host enumerates listeners, then validates and commits each draft.
+// Native dispatch and scripted rules share this ABI. The VM owns no game pointers.
 struct NativeGame {
     Handles handles;
     ListenerAt service;

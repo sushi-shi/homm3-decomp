@@ -1,7 +1,8 @@
 {
   "mobile_darkness": {
     "description": "At turn end, a hero carrying Darkness Dragons hides nearby ground from rival teams in a two-tile radius. Their current sight still applies.",
-    "builtin": true, "media": "wog",
+    "events": {"TravelShroud": "classic_adjustments.darkness"},
+    "attributes": ["power"], "media": "wog",
     "bindings": [{"name": "radius", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]}]
   },
   "gem_fixes": {
@@ -10,7 +11,14 @@
       "visitedTent": "(Keymaster's Tent visited)",
       "unvisitedTent": "(Keymaster's Tent not visited)"
     },
-    "builtin": true,
+    "events": {
+      "Scenario": "classic_adjustments.repairs",
+      "ArtifactWork": "classic_adjustments.assembly",
+      "KeymasterHint": "classic_adjustments.keymaster",
+      "GuildRestoration": "classic_adjustments.restoreGuild",
+      "StackWalk": "classic_adjustments.walk"
+    },
+    "attributes": ["cost", "limit"],
     "bindings": [
       {"name": "generatedLevel", "term": {"op": "add", "n": 74}, "at": [{"on": "attribute", "stat": "limit"}]},
       {"name": "machineValue", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "cost"}]}
@@ -18,21 +26,27 @@
   },
   "creature_auras": {
     "description": "Supreme Archangels and Ghost Behemoths grant morale and luck. Hell Barons, Blood Dragons and Dracoliches penalize the enemy. Use the same effects on the map and in combat.",
-    "builtin": true, "media": "wog",
+    "events": {"Scenario": "classic_adjustments.auras"},
+    "attributes": ["power"], "media": "wog",
     "bindings": [{"rule": "gem_rates.aura", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}]
   },
   "computer_battles": {
     "description": "Resolve computer battles through actual combat, including spells and unit abilities.",
-    "builtin": true
+    "events": {"BattlePrepare": {"rule": "classic_adjustments.battles", "priority": 460}}
   },
   "tactical_berserk": {
     "description": "An AI caster with Advanced Fire Magic or better may replace a Fireball, Inferno or Meteor Shower with Berserk if the spell is known, legal and affordable.",
-    "builtin": true,
+    "events": {"TacticalSpell": "classic_adjustments.tactics"},
+    "attributes": ["chance"],
     "bindings": [{"rule": "gem_rates.berserk", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}]
   },
   "spell_bar": {
     "description": "Pin ten combat spells in the battle margin. Assign with a click, clear with Ctrl-click, inspect with right-click and cast with keys 1 through 0.",
-    "builtin": true
+    "events": {
+      "ScreenControls": "battle_commands.spellBar",
+      "ScreenCommand": "battle_commands.markedSpell",
+      "ScreenHint": "battle_commands.spellHint"
+    }
   },
   "known_sites": {
     "description": "Right-click visited sites for market prices, this week's camp stock, university skills and known guards. Inspect artifact bonuses and combination recipes.",
@@ -42,7 +56,13 @@
       "market": "Black Market",
       "lastSeen": "Last seen on day {day:int}"
     },
-    "builtin": true, "media": "wog"
+    "events": {
+      "AdventureEnter": {"rule": "remembered_sites.seeGuards", "priority": -500},
+      "AdventureEnd": {"rule": "remembered_sites.remember", "priority": -500},
+      "AdventureLook": "remembered_sites.siteHint",
+      "Window": "remembered_sites.display",
+      "ArtifactDetails": "remembered_sites.artifactHint"
+    }, "media": "wog"
   },
   "manual_vortex": {
     "description": "Choose which hero receives a Dungeon Mana Vortex charge. A hero already at double mana leaves the charge intact. Computer heroes use their own vortex on arrival.",
@@ -56,16 +76,17 @@
       "full": "{hero} cannot gain more mana here.",
       "confirm": "Give {hero} {mana:int} spell points and use this week's charge?"
     },
-    "builtin": true,
+    "events": {"ManaVortex": "town_shortcuts.vortex", "Description": "town_shortcuts.vortexDescription"},
+    "attributes": ["power"],
     "bindings": [{"name": "capacity", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "power"}]}]
   },
   "hero_appearances": {
     "description": "Use battle sprites matched to the hero's class and sex when the extra artwork is installed.",
-    "builtin": true, "media": "wog"
+    "events": {"CombatPortrait": "battle_commands.portraits"}, "media": "wog"
   },
   "portal_routes": {
     "description": "Ctrl-right-click a monolith to focus an explored link. Entrances list exits, exits show where incoming routes start, and two-way monoliths show their other destinations.",
-    "builtin": true
+    "events": {"ScreenCommand": {"rule": "screen_shortcuts.portals", "priority": 400}}
   },
   "group_orders": {
     "description": "Alt+W waits with all eligible troops. Alt+D or Alt+Space defends. Orders end as soon as control changes.",
@@ -75,7 +96,11 @@
       "waitAll": "Wait with all remaining eligible troops?",
       "defendAll": "Defend with all remaining eligible troops?"
     },
-    "builtin": true
+    "events": {
+      "ScreenControls": "battle_commands.orderButtons",
+      "ScreenCommand": "battle_commands.issueOrders",
+      "GroupOrder": "battle_commands.groupOrder"
+    }
   },
   "town_training": {
     "description": "Hold A over troops to see prices. A-click a stack or portrait to upgrade. The town button offers affordable upgrades for both armies, garrison first. Train Skeletons individually.",
@@ -87,9 +112,20 @@
       "visitor": "Visitor {slot:int}   {count:int} {unit}",
       "confirm": "Train the following stacks for {price}?\n{stacks}",
       "none": "No troop upgrade is available within the town's budget.",
-      "offer": "{count:int} {before} -> {after}   {price}"
+      "offer": "{count:int} {before} -> {after}   {price}",
+      "wood": "wood",
+      "mercury": "mercury",
+      "ore": "ore",
+      "sulfur": "sulfur",
+      "crystal": "crystal",
+      "gems": "gems",
+      "gold": "gold"
     },
-    "builtin": true, "media": "wog"
+    "events": {
+      "ScreenControls": "town_shortcuts.trainingButton",
+      "ScreenCommand": {"rule": "town_shortcuts.training", "priority": 200},
+      "ScreenHint": "town_shortcuts.trainingHint"
+    }, "media": "wog"
   },
   "quick_commands": {
     "description": "Alt-right-click for travel costs. Shift-click selects a hero and Alt-Shift-click asks to dismiss one. Ctrl+L loads. Right-click a general or Surrender for details. Ctrl-right-click troops to recover a Banner.",
@@ -105,11 +141,15 @@
       "clockAndBattery": "Local time {time}\nBattery {battery:int}%",
       "clock": "Local time {time}"
     },
-    "builtin": true
+    "events": {
+      "ScreenCommand": {"rule": "screen_shortcuts.shortcuts", "priority": 200},
+      "ScreenHint": "screen_shortcuts.estimates"
+    }
   },
   "veteran_curses": {
     "description": "Veteran Magogs and Hell Steeds gain Curse and Liches and Nightmares gain Sorrow in place of area spells. Veteran Cyclopes lose their melee penalty.",
-    "builtin": true, "media": "wog",
+    "events": {"CreatureRanks": {"rule": "creature_variants.curses", "priority": -50}},
+    "attributes": ["limit", "chance"], "media": "wog",
     "bindings": [
       {"name": "cyclopsRank", "term": {"op": "add", "n": 4}, "at": [{"on": "attribute", "stat": "limit"}]},
       {"rule": "gem_rates.curse", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
@@ -117,7 +157,8 @@
   },
   "april_chaos": {
     "description": "Shuffle every tier of every town for the whole map. Dragons become undead, Grand Elves lose their bows, Skeletons slow down, spell discounts reverse and attacks sometimes go astray.",
-    "builtin": true, "media": "wog",
+    "events": {"FestivalMix": "creature_variants.mix", "FestivalAction": "creature_variants.prank"},
+    "attributes": ["power", "chance"], "media": "wog",
     "bindings": [
       {"name": "skeletonSpeed", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "power"}]},
       {"rule": "gem_rates.prank", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
@@ -150,7 +191,13 @@
       "mapLabelsHint": "Hold Alt on the adventure map to see names of explored objects.",
       "unavailable": "This feature is not installed for this map."
     },
-    "builtin": true, "media": "wog"
+    "events": {
+      "EnhancementStore": "enhancement_menu.preferences",
+      "ScreenControls": "enhancement_menu.button",
+      "ScreenCommand": "enhancement_menu.command",
+      "Window": "enhancement_menu.window"
+    },
+    "setting": 507, "media": "wog"
   },
   "spell_research": {
     "description": "Replace a Mage Guild spell once per town per day for 1,000 gold and two of each rare resource per spell level. Finish for free or keep researching. Required spells are protected.",
@@ -188,7 +235,12 @@
       "cannotBuyBook": "A spellbook costs {cost:int} gold. You have too little gold.",
       "buyBook": "Buy a spellbook for {cost:int} gold?"
     },
-    "builtin": true, "media": "wog",
+    "events": {
+      "GuildQuote": "guild_research.quote",
+      "GuildAction": "guild_research.action",
+      "ScreenCommand": {"rule": "guild_research.command", "priority": 40}
+    },
+    "attributes": ["cost", "limit"], "media": "wog",
     "bindings": [
       {"rule": "gem_rates.research", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
       {"rule": "gem_rates.draw", "at": [{"on": "attribute", "stat": "limit", "allow": {"cap": true}}]}
@@ -199,6 +251,6 @@
     "messages": {
       "openHint": "Open town services (~)"
     },
-    "builtin": true, "media": "wog"
+    "events": {"ScreenControls": "town_shortcuts.menuButton", "ScreenCommand": "town_shortcuts.menuCommand"}, "media": "wog"
   }
 }

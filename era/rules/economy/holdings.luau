@@ -1,0 +1,127 @@
+--!strict
+local E = require("../api/events")
+local G = require("../api/game")
+local T = require("../api/text")
+local C = require("../api/catalog")
+
+local function commonDivisor(a: number, b: number): number
+    while b ~= 0 do
+        a, b = b, a % b
+    end
+    return a
+end
+
+local function market(e: E.Turn, r: E.TurnResult)
+    if e.phase ~= "day" or e.weekday ~= 1 then return end
+    if e.subject == "summary" then
+        r.walk = "markets"
+    elseif e.subject == "offer" then
+        if e.offer.attempt == 0 then
+            local minor = G.measure("chance", 0)
+            local step = commonDivisor(minor, 10000)
+            r.offer = if G.roll(1, 10000 // step) * step > 10000 - minor then "minor" else "treasure"
+        elseif e.offer.price > 0 then
+            r.offer = "accept"
+        end
+    end
+end
+
+local function reserves(e: E.MineReserve, r: E.MineReserveResult)
+    local depth = math.max(1, e.width // 36) + (if e.underground then 1 else 0)
+    r.minimum = G.measure("duration", 0, {rank = depth, low = 1, high = 1073741823})
+    r.maximum = r.minimum * 2
+end
+
+local function oreLeft(e: E.MineInfo, r: E.MineInfoResult)
+    local resource = C.resource
+    local rate = if e.resource == resource.gold then 1000
+        elseif e.resource == resource.wood or e.resource == resource.ore then 2 else 1
+    r.amount = math.clamp(e.remaining * rate, 0, 2147483647)
+end
+
+local function flags(_e: E.Scenario, r: E.ScenarioResult)
+    r.captureSites = true
+end
+
+local function harvest(e: E.AdventureUse, r: E.AdventureUseResult)
+    if G.feature() == "mithril" and G.enabled("harvest_sites") then return end
+    local stock = e.harvest
+    if not stock.active then return end
+    local visitor = e.offer.visit.wallet.player
+    local claim = G.enabled("harvest_sites") and stock.owner ~= visitor
+        and (stock.owner < 0 or stock.defeated or not stock.allied)
+    if not claim and not stock.cached then return end
+    local option = r.options[0]
+    option.id, r.pick = 1, 1
+    option.change.harvest.owner = if claim then "claim" else "keep"
+    option.change.harvest.collect = stock.cached
+    option.proceed = not stock.cached
+    r.mode = "give"
+end
+
+local weekly = {55, 109, 112, 142} -- Garden, wheel, mill and warehouse.
+local function delivery(e: E.Turn, r: E.TurnResult)
+    if e.phase ~= "weekly" and e.phase ~= "defeat" then return end
+    if e.subject == "summary" then
+        r.walk = "objects"
+        for i, kind in ipairs(weekly) do
+            local row = r.objects.rows[i-1]
+            row.kind, row.subtype, row.together = kind, -1, i > 1
+        end
+        r.objects.count = #weekly
+    elseif e.subject == "object" and e.harvest.active and e.harvest.owner >= 0 then
+        if e.harvest.defeated then
+            r.harvest.owner = "release"
+        elseif e.phase == "weekly" and e.harvest.amount > 0 then
+            r.harvest.collect = true
+        end
+    end
+end
+
+local function unite(e: E.Tyrant, r: E.TyrantResult)
+    if e.towns <= 0 or e.limit <= 0 then return end
+    r.take, r.taverns, r.mines, r.unguarded = true, true, true, true
+    r.heroes = G.measure("limit", 0, {rank = e.difficulty, low = 1, high = e.limit})
+    local function endowment(base: number): number
+        return G.measure("reward", base, {rank = e.difficulty + e.towns, high = 1000000})
+    end
+    local supplies, scarce = endowment(5), endowment(3)
+    r.resources.wood, r.resources.ore = supplies, supplies
+    r.resources.mercury, r.resources.sulfur = scarce, scarce
+    r.resources.crystal, r.resources.gems = scarce, scarce
+    r.resources.gold = endowment(10000)
+    r.message = T.tyrant.united({color = e.name})
+end
+
+local function gifts(_e: E.Scenario, r: E.ScenarioResult)
+    r.transfers = true
+end
+
+local function marketHint(e: E.TownNote, r: E.TownNoteResult)
+    if e.kind == "income" then r.message = T.market_gifts.hint() end
+end
+
+local transferable = {[98]=true, [53]=true, [42]=true, [33]=true, [219]=true, [17]=true, [20]=true}
+
+local function transfer(e: E.Transfer, r: E.TransferResult)
+    if e.owner ~= e.player then return end
+    if not transferable[e.object] and not (e.capture and table.find(weekly, e.object)) then return end
+    local words = T.transfer_owner
+    r.allow, r.neutral = true, true
+    r.neutralName, r.prompt = words.release(), words.chooseOwner()
+    for i = 0, #e.active - 1 do
+        r.recipient[i] = i ~= e.player and e.active[i]
+    end
+    if e.object ~= 98 then return end
+    r.full = words.noRoom()
+    local heroes: {string} = {}
+    if e.resident ~= "" then table.insert(heroes, words.garrison({hero = e.resident})) end
+    if e.visitor ~= "" then table.insert(heroes, words.visitor({hero = e.visitor})) end
+    if #heroes > 0 then r.dismiss = words.confirmRelease({heroes = table.concat(heroes, "\n")}) end
+end
+
+return table.freeze({
+    market = market, reserves = reserves, oreLeft = oreLeft, flags = flags,
+    harvest = harvest, delivery = delivery, unite = unite, gifts = gifts,
+    marketHint = marketHint, transfer = transfer, commonDivisor = commonDivisor,
+})

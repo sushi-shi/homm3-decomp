@@ -44,20 +44,13 @@ set_source_files_properties("${era_allocator}" TARGET_DIRECTORY Luau.VM PROPERTI
   INCLUDE_DIRECTORIES "${LUAU_SOURCE}/VM/src")
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-  "${CMAKE_CURRENT_SOURCE_DIR}/schema.py" "${CMAKE_CURRENT_SOURCE_DIR}/bridge.h" "${CMAKE_CURRENT_SOURCE_DIR}/rule_api.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/schema.py" "${CMAKE_CURRENT_SOURCE_DIR}/events.py" "${CMAKE_CURRENT_SOURCE_DIR}/bridge.h" "${CMAKE_CURRENT_SOURCE_DIR}/rule_api.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/rules/catalog.json" "${CMAKE_CURRENT_SOURCE_DIR}/rules/api/game.luau")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/schema.py"
                 "${CMAKE_CURRENT_BINARY_DIR}/generated" COMMAND_ERROR_IS_FATAL ANY)
-# Wording stays in the pack. Restat the generated headers so editing
-# prose without changing a signature does not rebuild the DLL.
-file(GLOB rule_definitions CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/rules/*/*.json")
-set(message_headers "${CMAKE_CURRENT_BINARY_DIR}/generated/native_messages.inc"
-                    "${CMAKE_CURRENT_BINARY_DIR}/generated/native_messages_link.inc")
-add_custom_command(OUTPUT ${message_headers}
-  COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/messages.py" "${CMAKE_CURRENT_BINARY_DIR}/generated"
-  DEPENDS messages.py pack.py ${rule_definitions} VERBATIM)
-add_library(EraLuau SHARED ${message_headers} runtime/session.cpp runtime/data.cpp runtime/state.cpp
-  runtime/link.cpp runtime/luau.cpp runtime/resolve.cpp)
+
+add_library(EraLuau SHARED runtime/session.cpp runtime/data.cpp runtime/state.cpp
+  runtime/link.cpp runtime/luau.cpp runtime/resolve.cpp runtime/events.cpp)
 include(native/sources.cmake)
 if(WIN32)
   set_target_properties(EraLuau PROPERTIES PREFIX "")

@@ -488,30 +488,42 @@ void treasury(town& site, int newOwner, bool visible)
     }
     do {
         TownClaimResult r = {{0}};
-        if (!readMemory(listener, actor, e.memory) || !emitOne(listener, e, r) || !r.transfer.enabled)
+        if (!actor.current() || !readMemory(listener, actor, e.memory) || !emitOne(listener, e, r))
             continue;
+
+        // A transfer can only debit the outgoing owner and credit the new one.
+        // Each listener sees the balances left by its predecessors.
+        bool transfer = false;
+        for (int j = 0; j <= NUM_RESOURCES; ++j)
+            transfer = transfer || r.transfer[j] != 0;
         ResourceDelta debit = {0}, credit = {0};
-        if (e.gift || e.tyrant || e.allied || e.recapture || r.transfer.to != newOwner ||
-            !canTransfer(e.former, e.incoming, r.transfer.amount, debit, credit)) {
-            rejectRequest(listener, "spoils must move available stock from the defeated owner to the conqueror");
+        if (transfer && !canTransfer(e.former, e.incoming, r.transfer, debit, credit)) {
+            rejectRequest(listener, "invalid transfer between town owners");
             continue;
         }
         PendingMemory pending;
-        const int rows = walletRows(e.former, debit) + walletRows(e.incoming, credit);
+        const int rows = transfer ? walletRows(e.former, debit) + walletRows(e.incoming, credit) : 0;
         if (!prepareMemory(listener, actor, e.memory, r.memory, pending, rows))
             continue;
-        applyChange(e.former, debit);
-        applyChange(e.incoming, credit);
+        if (transfer) {
+            applyChange(e.former, debit);
+            applyChange(e.incoming, credit);
+        }
         commitMemory(pending);
         if (visible && e.human && r.message[0]) {
             std::vector<type_dialog_resource> pictures;
             for (int j = 0; j <= NUM_RESOURCES; ++j)
-                if (r.transfer.amount[j])
-                    addPicture(pictures, j, r.transfer.amount[j]);
-            if (!pictures.empty())
+                if (r.transfer[j])
+                    addPicture(pictures, j, r.transfer[j]);
+            if (pictures.empty())
+                NormalDialog(r.message, NORMAL_DIALOG_DEFAULT);
+            else
                 showPictures(r.message, pictures, false, EightPictures);
         }
-        return;
+        if (!actor.current() || !activeListener(listener) ||
+            (former >= 0 && !snapshotWallet(e.former, former)) ||
+            (newOwner >= 0 && !snapshotWallet(e.incoming, newOwner)))
+            return;
     } while (nextListener(listener));
 }
 

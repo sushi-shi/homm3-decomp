@@ -12,18 +12,24 @@
       "used": "Spent this week.",
       "available": "Available."
     },
-    "builtin": true
+    "events": {
+      "Scenario": "veil_visits.darkness",
+      "Description": "veil_visits.shroud",
+      "AdventureUse": "veil_visits.shelter",
+      "AdventureQuery": "veil_visits.hint"
+    }
   },
   "divest_dwellings": {
     "description": "Shift-click an owned dwelling to release it. All waiting recruits become defenders if there is room. Special level-eight dwellings retain their town contracts.",
     "messages": {
       "release": "Relinquish this dwelling? All waiting recruits will join its defenders."
     },
-    "builtin": true
+    "events": {"Divest": "dwelling_visits.release"}
   },
   "external_upgrades": {
     "description": "Train visiting troops at dwellings that recruit their upgraded form. Gold prices depend on difficulty and bargaining. Computer heroes train for free.",
-    "builtin": true,
+    "events": {"AdventureQuery": "dwelling_visits.train"},
+    "attributes": ["cost"],
     "bindings": [
       {"rule":"adventure_rates.training","at":[{"on":"attribute","stat":"cost","allow":{"baseRate":true}}]}
     ]
@@ -42,7 +48,13 @@
       "band": "{creatures} carry {item}.",
       "recover": "{hero} recovers the band's treasure."
     },
-    "builtin": true,
+    "events": {
+      "MapScan": "wandering_loot.scan",
+      "MapSite": "wandering_loot.equip",
+      "AdventureQuery": "wandering_loot.advertise",
+      "AdventureEnd": "wandering_loot.spoils"
+    },
+    "attributes": ["chance"],
     "bindings": [
       {"name":"loot","term":{"op":"add","n":2500},"at":[{"on":"attribute","stat":"chance"}]}
     ]
@@ -52,7 +64,7 @@
     "messages": {
       "exchange": "Trade these unbannered troops?\n\n{offered}\n\nReceive {reward}."
     },
-    "builtin": true
+    "events": {"AdventureUse": "dwelling_visits.barter"}
   },
   "scholars": {
     "description": "Scholars charge for training and reveal their subject when visited. Some obelisks become scholars, leaving enough puzzle visits to find the Grail.",
@@ -68,7 +80,13 @@
       "poor": "You lack the gold for this lesson.",
       "lesson": "Study {subject} for {gold:int} gold?"
     },
-    "builtin": true,
+    "events": {
+      "MapScan": "scholar_lessons.scan",
+      "MapSite": "scholar_lessons.instructor",
+      "AdventureQuery": "scholar_lessons.subject",
+      "AdventureUse": "scholar_lessons.tutor"
+    },
+    "attributes": ["cost", "chance"],
     "bindings": [
       {"rule":"adventure_rates.tuition","at":[{"on":"attribute","stat":"cost","allow":{"scale":true}}]},
       {"name":"convert","term":{"op":"add","n":2500},"at":[{"on":"attribute","stat":"chance"}]}
@@ -83,7 +101,13 @@
       "challenge": "A guardian protects this treasure.\n\n{powers}\n\nChallenge it?",
       "reinforce": "Skeletons rise to defend the treasure."
     },
-    "builtin": true,
+    "events": {
+      "MapScan": "grave_treasure.scan",
+      "MapSite": "grave_treasure.burial",
+      "Guardian": "grave_treasure.sentinel",
+      "Reinforce": "grave_treasure.reinforce"
+    },
+    "attributes": ["power"],
     "bindings": [
       {"rule":"adventure_rates.guardian","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]}
     ]
@@ -97,9 +121,19 @@
       "curse": "You take both artifacts, but trigger a trap. Your troops suffer {condition} in their next battle.",
       "upgrade": "Keep the gold or upgrade {troops} to {upgrade}?",
       "cache": "The chest contains a cache of rare resources.",
-      "lesson": "Keep the resources or spend them on a lesson?"
+      "lesson": "Keep the resources or spend them on a lesson?",
+      "disease": "Disease",
+      "poison": "Poison",
+      "weakness": "Weakness",
+      "slow": "Slow"
     },
-    "builtin": true,
+    "events": {
+      "Coffers": "treasure_coffers.enable",
+      "ChestFill": "treasure_coffers.fill",
+      "AdventureUse": "treasure_coffers.treasure",
+      "ChestCurse": "treasure_coffers.curse"
+    },
+    "attributes": ["chance", "reward", "limit"],
     "bindings": [
       {"name":"trap","term":{"op":"add","n":625},"at":[{"on":"attribute","stat":"chance"}]},
       {"rule":"adventure_rates.purse","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
@@ -118,7 +152,12 @@
       "chooseScroll": "You find {gold:int} gold. Take a scroll of {spell} or gain {mana:int} spell points?",
       "gainMana": "You find {gold:int} gold and gain {mana:int} spell points."
     },
-    "builtin": true,
+    "events": {
+      "Coffers": "deed_coffers.enable",
+      "ChestFill": "deed_coffers.fill",
+      "AdventureUse": "deed_coffers.documents"
+    },
+    "attributes": ["chance", "reward", "power"],
     "bindings": [
       {"name":"deed","term":{"op":"add","n":2000},"at":[{"on":"attribute","stat":"chance"}]},
       {"name":"gold","term":{"op":"add","n":300},"at":[{"on":"attribute","stat":"reward"}]},
@@ -130,11 +169,11 @@
     "messages": {
       "owner": "{{{site}}}\n\n{owner}"
     },
-    "builtin": true
+    "events": {"AdventureQuery": "dwelling_visits.stock"}
   },
   "no_free_joining": {
     "description": "Wandering troops may offer paid service. Only troops left behind by your own player can join you for free.",
-    "builtin": true
+    "events": {"AdventureQuery": "wandering_loot.hiring"}
   },
   "obelisk_runes": {
     "description": "Obelisks carry a random allowed adventure spell. After viewing the puzzle, cast it for free. Right-click a visited obelisk to see its rune.",
@@ -142,14 +181,20 @@
       "cast": "Cast {spell} from the rune without spending spell points?",
       "rune": "{hint}\n\nRune of {spell}"
     },
-    "builtin": true
+    "events": {
+      "MapScan": "rune_magic.scan",
+      "MapSite": "rune_magic.carve",
+      "AdventureUse": "rune_magic.cast",
+      "AdventureQuery": "rune_magic.readRune"
+    }
   },
   "spellbook": {
     "description": "Spellbooks found on the map teach up to eleven new spells. Luck and Wisdom raise the chance to receive higher-level spells. Banned spells never appear.",
     "messages": {
       "found": "You find a spellbook."
     },
-    "builtin": true,
+    "events": {"AdventureUse": "rune_magic.book"},
+    "attributes": ["limit"],
     "bindings": [
       {"rule":"adventure_rates.pages","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]}
     ]
@@ -164,7 +209,8 @@
       "forget": "Ask the witch to erase {skill}? You will lose every rank and free a skill slot.",
       "removed": "The witch has removed {skill}."
     },
-    "builtin": true,
+    "events": {"AdventureUse": "scholar_lessons.witch"},
+    "attributes": ["cost"],
     "bindings": [
       {"name":"advanced","term":{"op":"add","n":3000},"at":[{"on":"attribute","stat":"cost"}]}
     ]

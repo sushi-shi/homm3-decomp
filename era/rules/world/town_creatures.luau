@@ -1,0 +1,160 @@
+--!strict
+local E = require("../api/events")
+local G = require("../api/game")
+local T = require("../api/text")
+local C = require("../api/catalog")
+
+local unit, resource = C.creature, C.resource
+local rampart, conflux = 1, 8
+
+local function birds(e: E.FactionSetup, r: E.FactionSetupResult)
+    r.options.conflux = not (e.expanded and G.enabled("neutral_town"))
+end
+
+local function birdGrowth(e: E.TownRoster, r: E.TownRosterResult)
+    if e.town == conflux and e.tier == 6 and r.basic == unit.firebird and r.upgrade == unit.phoenix
+        and not G.enabled("enhanced_monsters") then
+        r.castleReduction = G.measure("growth", 0, {high = 50})
+    end
+end
+
+local function dragons(e: E.FactionSetup, r: E.FactionSetupResult)
+    r.options.rampart = e.expanded
+end
+
+local function dragonRoster(e: E.TownRoster, r: E.TownRosterResult)
+    if not e.expanded or e.town ~= rampart or e.tier ~= 6 then return end
+    r.basic = unit.faerieDragon
+    r.upgrade = unit.diamondDragon
+    r.castleReduction = G.measure("growth", 0, {high = 50})
+end
+
+local function dragonTraits(e: E.Creature, r: E.CreatureResult)
+    if not e.policy.rampart or (e.id ~= unit.faerieDragon and e.id ~= unit.diamondDragon) then return end
+    r.tier = 6
+    if e.id == unit.faerieDragon then r.cost[resource.gems] = 0 end
+    if e.policy.enhanced then
+        if e.id == unit.faerieDragon then r.cost[resource.crystal] = 8 end
+        return
+    end
+
+    -- Only positive differences are charged, so each direction can cost
+    -- a different resource.
+    local grade = if e.id == unit.faerieDragon then 1 else 2
+    for i = 0, #r.cost - 1 do
+        if i == resource.crystal or i == resource.gold then
+            r.cost[i] = G.measure("cost", 0, {rank = grade, resource = i, creature = e.id, low = 1, high = 1000000})
+        else
+            r.cost[i] = 0
+        end
+    end
+end
+
+-- Allow the reverse exchange only at the two training venues. Adding it
+-- to the world's upgrade paths would create a cycle.
+local function dragonFort(e: E.HillFort, r: E.HillFortResult)
+    if e.policy.rampart and not e.mapSetup and not e.elsewhere and not e.policy.enhanced
+        and e.creature == unit.diamondDragon then
+        r.upgrade = unit.faerieDragon
+    end
+end
+
+local function dragonExchange(e: E.TownUpgrade, r: E.TownUpgradeResult)
+    if r.target < 0 and e.creature == unit.diamondDragon and e.town == rampart
+        and e.upgradedDwelling and not G.enabled("enhanced_monsters") then
+        r.target = unit.faerieDragon
+    end
+end
+
+-- Inferno Muster already supplies the shared changes when enabled.
+local function balance(e: E.Creature, r: E.CreatureResult)
+    local inferno = not G.enabled("inferno_muster")
+    local enhanced = e.policy.enhanced
+    local id = e.id
+    local gold = resource.gold
+    if id == unit.halfling then
+        if e.policy.neutral then return end
+        r.defense = math.min(1000, r.defense + 2)
+        r.shots = math.max(0, r.shots - 10)
+        r.speed = math.min(1000, r.speed + 1)
+        r.maxDamage = math.max(r.minDamage, r.maxDamage - 1)
+    elseif id == unit.imp or id == unit.familiar then
+        if inferno and not enhanced then r.growth = math.min(1000, r.growth + 5) end
+    elseif id == unit.gog or id == unit.magog then
+        if enhanced then return end
+        r.defense = math.min(1000, r.defense + 1)
+        r.hitPoints = math.min(1000000, r.hitPoints + 2)
+        if id == unit.gog then
+            r.cost[gold] = math.min(1000000, r.cost[gold] + 10)
+        else
+            r.maxDamage = math.min(1000, r.maxDamage + 1)
+            r.twice = true
+        end
+    elseif id == unit.hellHound or id == unit.cerberus then
+        if inferno then r.growth = math.min(1000, r.growth + 1) end
+    elseif id == unit.hornedDemon then
+        if enhanced then return end
+        r.hitPoints = math.min(1000000, r.hitPoints + 5)
+        r.maxDamage = math.min(1000, r.maxDamage + 1)
+        r.cost[gold] = math.min(1000000, r.cost[gold] + 20)
+    elseif id == unit.pitLord or id == unit.archDevil then
+        if inferno and not enhanced then
+            local discount = if id == unit.pitLord then 25 else 600
+            r.cost[gold] = math.max(0, r.cost[gold] - discount)
+        end
+    elseif id == unit.efreetSultan then
+        if not inferno then return end
+        r.defense = math.min(1000, r.defense + 1)
+        r.hitPoints = math.min(1000000, r.hitPoints + 10)
+        r.cost[gold] = math.min(1000000, r.cost[gold] + 50)
+    elseif id == unit.lizardWarrior then
+        r.maxDamage = math.max(r.minDamage, r.maxDamage - 2)
+    elseif id == unit.wyvernMonarch then
+        if enhanced then return end
+        r.attack = math.min(1000, r.attack + 2)
+        r.defense = math.min(1000, r.defense + 1)
+    elseif id == unit.chaosHydra then
+        if enhanced then return end
+        r.attack = math.min(1000, r.attack + 2)
+        r.hitPoints = math.min(1000000, r.hitPoints + 50)
+        r.speed = math.min(1000, r.speed + 2)
+        r.cost[gold] = math.min(1000000, r.cost[gold] + 500)
+    elseif id == unit.phoenix and not enhanced and not e.policy.conflux then
+        r.hitPoints = math.max(1, r.hitPoints - 50)
+    end
+end
+
+local function doubleShot(e: E.Description, r: E.DescriptionResult)
+    if e.kind == "creature" and (e.id == unit.lizardWarrior or
+        (e.id == unit.magog and not G.enabled("enhanced_monsters"))) then
+        r.text ..= " " .. T.rebalanced_factions.doubleShot()
+    end
+end
+
+local function mature(e: E.Turn, r: E.TurnResult)
+    if e.subject ~= "summary" or (e.phase ~= "day" and e.phase ~= "restore")
+        or e.day < 1 or e.policy.enhanced then return end
+    local week = 1 + (e.day - 1) // 7
+    local hp = G.measure("health", 0, {rank = week, high = 1000000})
+    local gold = G.measure("cost", 0, {rank = week, high = 1000000})
+    if hp == 0 and gold == 0 then return end
+    r.creature.unit = unit.wyvernMonarch
+    r.creature.hp = hp
+    r.creature.gold = gold
+end
+
+local function exchanges(e: E.HillFort, r: E.HillFortResult)
+    if e.mapSetup or e.elsewhere or e.policy.neutral or r.upgrade >= 0 then return end
+    if e.creature == unit.masterGremlin then r.upgrade = unit.halfling end
+    if e.policy.rampart then return end
+    if e.creature == unit.crystalDragon or e.creature == unit.faerieDragon then
+        r.upgrade = if e.creature == unit.crystalDragon then unit.faerieDragon else unit.rustDragon
+        r.free = true
+    end
+end
+
+return table.freeze({
+    birds = birds, birdGrowth = birdGrowth, dragons = dragons, dragonRoster = dragonRoster,
+    dragonTraits = dragonTraits, dragonFort = dragonFort, dragonExchange = dragonExchange,
+    balance = balance, doubleShot = doubleShot, mature = mature, exchanges = exchanges,
+})

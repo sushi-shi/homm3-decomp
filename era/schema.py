@@ -1,7 +1,7 @@
-"""Generate the private C records shared by the VC6 game and native rules.
+"""Define the bounded game records used by the engine, runtime and Luau SDK.
 
-Integers and choices have the same layout on either side of the DLL.
-Ranges document native conventions. Script authors use rules/api/game.luau.
+A game event consists of a snapshot and a proposed result. Both the DLL
+and the Luau declarations derive each field and its bounds from here.
 """
 from dataclasses import dataclass
 from pathlib import Path
@@ -488,11 +488,11 @@ event("HeroCommand", dict(view=heroView, hero=Range(0, 155), owner=Range(-1, 7),
                           part=Choice("icon name rank"), skill=Range(-1, 27), mastery=Range(0, 5),
                           held=integer, ctrl=bool, shift=bool, alt=bool, right=bool, down=bool,
                           estatesBonus=stock, button=Text(64), phase=Choice("start accept input"), amount=stock,
-                          value=integer, credit=integer, room=Range(0, 249), disabled=bool, description=Text(900),
+                          value=integer, credit=integer, room=stock, disabled=bool, description=Text(900),
                           name=Text(16), level=integer, limit=Range(0, 28), ranks=Array(advanced,28),
                           career=classFacts, interactive=bool, artifact=artifactControl, study=commanderStudy),
       dict(action=Choice("pass consume notice confirm input improve preference page choose advance assignment consumeItem study"),
-           prompt=Text(1400), title=Text(96), amount=Range(0, 249), price=stock, mask=stock, use=itemUse,
+           prompt=Text(1400), title=Text(96), amount=stock, price=stock, mask=stock, use=itemUse,
            page=Range(-1, 1), disable=bool, career=classInfo, delay=Range(0,1000),
            count=Range(0,10), cancel=Range(0,9), choices=Array(heroChoice,10), study=spellChoice), actions=True)
 event("Reorder", dict(kind=Choice("hero town"), selected=Range(0, 71),
@@ -544,7 +544,7 @@ event("BattleCast", dict(step=Choice("prepare quantity watch summon boost offer 
       cast=castContext, hex=integer, leader=adventurer, name=Text(40), known=bool,
       subject=battleStack, armies=Range(0,21), vacant=Array(bool,187), health=stock, tier=integer,
       order=castOrder),
-      dict(charge=amount, effect=Range(0,86), flashes=Range(0,8), prompt=Text(300),
+      dict(charge=stock, effect=Range(0,86), flashes=Range(0,8), prompt=Text(300),
            quantity=stock, creature=creatureId, learn=bool, lessonPower=Range(0,2),
            notice=Text(220), locations=Range(0,22), hexes=Array(Range(0,186),22),
            bonus=castBonus, practice=spellPractice, change=castChange, finish=castFinish,
@@ -690,9 +690,9 @@ event("Workforce", dict(town=integer, owner=Range(0,7), current=stock,
 event("TownClaim", dict(town=integer, name=Text(64), hall=Range(1,4), halls=Array(stat,4),
                         former=wallet, incoming=wallet, human=bool, visible=bool, difficulty=Range(0,4),
                         allied=bool, gift=bool, recapture=bool, tyrant=bool, memory=memoryCells),
-      dict(transfer=transfer, message=Text(140), memory=memoryEdits), actions=True)
-event("MineReserve", dict(width=integer, underground=bool), dict(minimum=stat, maximum=stat))
-event("MineInfo", dict(resource=Range(0, 6), remaining=integer), dict(amount=amount))
+      dict(transfer=Array(stock,8), message=Text(140), memory=memoryEdits), actions=True)
+event("MineReserve", dict(width=integer, underground=bool), dict(minimum=stock, maximum=stock))
+event("MineInfo", dict(resource=Range(0, 6), remaining=integer), dict(amount=stock))
 
 
 event("AIStart", dict(difficulty=Range(0, 4), level=integer), dict(experience=amount))
@@ -1234,7 +1234,7 @@ speciesImprovement = record("SpeciesImprovement", slot=Range(-1,6), sacrifice=am
                             growth=amount, shots=amount, charges=stat, value=stock)
 # Row positions may change after the game resumes. Keep the last quoted
 # identity and optional source slot through confirmation. Zero means no key.
-visitKey = record("VisitKey", id=Range(0,255), slot=Range(-1,63))
+visitKey = record("VisitKey", id=Range(0,52767), slot=Range(-19,2147483647))
 visitReply = Choice("pass claim refuse cancel enterTavern")
 # Only an answered riddle may award a duration and one native hero fate.
 sphinxFate = record("SphinxFate", kind=Range(0,65), value=Range(-1,500), days=Range(0,7))
@@ -1286,7 +1286,7 @@ event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=
            riddle=stock, fate=sphinxFate,
            joiner=creatureId, joining=stock, stow=bool, look=Range(0,5000), pictures=Array(picture,3), choices=Array(Text(114),11),
            sound=Text(16), phase=Range(0,10000), maximum=amount, state=Array(integer,8), personal=Array(integer,8),
-           payment=resourceDelta, power=Array(Range(-99,99),4), experience=Range(0, 100000000),
+           payment=resourceDelta, power=Array(Range(-99,99),4), experience=stock,
            mana=integer, movement=integer, skill=Range(-1,27), rank=mastery, temporary=bool,
            stacks=Array(visitStack,7), improve=speciesImprovement, refreshFunds=bool, remove=Range(-1,63),
            artifact=Range(-1,170), spell=Range(-1,69), reveal=Range(0,60),
@@ -1296,7 +1296,7 @@ event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=
            journal=caveJournal, job=Choice("none takeMine attack steal trail revealHeroes revealTowns hideHeroes hideTowns"),
            # "tear" consumes the exact scroll teaching "spell". "returnPrize" gives back the last award. "hire" opens the window in which the
            # player moves these stacks into the army. "daily" goes back to the site.
-           tear=scrollSource, returnPrize=bool, hire=Array(creatureId,7), hired=Array(stock,7), daily=integer, expose=Range(0,60), bring=Range(0,100), scroll=Range(-1,69), consume=Array(bool,19), discard=Array(bool,64), doff=Range(-1,18),
+           tear=scrollSource, returnPrize=bool, hire=Array(creatureId,7), hired=Array(stock,7), daily=integer, expose=Range(0,32767), bring=Range(0,100), scroll=Range(-1,69), consume=Array(bool,19), discard=Array(bool,64), doff=Range(-1,18),
            morale=Range(-3,3), luck=integer, seen=bool, closed=bool), actions=True)
 
 
@@ -1747,7 +1747,7 @@ event("GarrisonFight",dict(terrain=Range(0,7),round=amount),
            fields=Array(Range(0,186),9),cold=Array(hexSpell,4),forget=bool))
 event("GarrisonLoot",dict(terrain=Range(0,7)),
       dict(first=Range(0,7),firstCount=stat,second=Range(-1,7),secondCount=stat,
-           gold=Range(0,2500),artifact=Range(-1,143),message=Text(160)))
+           gold=stock,artifact=Range(-1,143),message=Text(160)))
 
 
 # The town, its owner and the seven upgraded dwelling tiers are fixed
@@ -1976,7 +1976,7 @@ event("EditDialog",dict(trainer=bool,command=editCommand,slot=Range(-1,6),index=
 mixShare = record("MixShare", unit=creatureId, weight=integer, spread=Range(0,5))
 event("MixSeed", dict(unit=creatureId, count=stock, tier=Array(integer,197), faction=Array(integer,197),
                       fight=Array(stock,197), preset=Range(-1,4), rules=mixRules),
-      dict(known=bool, count=Range(0,4095), slots=Array(mixShare,7)))
+      dict(known=bool, count=stock, slots=Array(mixShare,7)))
 # "map" asks for the name over the map while Alt is held.
 event("MixView",dict(unit=creatureId, count=stock, full=stock, parts=Array(integer,7), hint=bool, map=bool, name=Text(84),
                      names=Array(Text(84),7), counts=Array(stock,7), units=Array(creatureId,7), rules=mixRules),
@@ -2373,7 +2373,7 @@ event("ChallengeWeek",dict(options=challenge),
       dict(promote=bool, armies=bool, doubled=bool, banks=bool, guards=integer, reward=integer))
 event("StackGrowth",dict(options=challenge, unit=creatureId, tier=Range(0,7),
                          count=Range(0,4095), capDay=stock, upgrade=creatureId, upgrades=amount, monsters=amount),
-      dict(unit=creatureId, count=Range(0,4095), capDay=stock))
+      dict(unit=creatureId, count=stock, capDay=stock))
 # How far a stack of 4000 has grown. "slots" is 0 for the name on the map and
 # -1 for the number itself.
 event("Legion",dict(options=challenge, tier=Range(-1,7), count=Range(0,4095), capDay=stock, slots=Range(-1,7)),
@@ -2679,7 +2679,9 @@ def generate():
                    "inline const char* eventLabel(Event event) {", "    static const char* const names[] = {",
                    *(f'        "on{name}",' for name in events), "    };",
                    '    return unsigned(event) < eventCount ? names[event] : "unknown event";', "}", *methods])
-    manifest = "\n".join(header).encode()
+    from events import layouts
+    channels = layouts()
+    manifest = "\n".join(header + channels).encode()
     # The same marker covers rule snapshots in the VC6 game, the C++17
     # interpreter, the content linker and the public declarations.
     here = Path(__file__).resolve().parent
@@ -2694,14 +2696,14 @@ def generate():
     # Keep a readable compatibility marker in each binary for offline bundling.
     header.extend([f"const unsigned schemaId = 0x{version}u;",
                    f'const char schemaMarker[] = "H3ERA-SCHEMA:{int(version,16)}";', "}", "#pragma pack(pop)", "#endif"])
-    # Resolve each native C++ computation from its types. No pack can name
-    # a native message, choose a priority or obtain a pointer to a record.
+    # Declarative engine settings and the optional development tools share
+    # the same typed dispatch as script-owned decisions.
     identifiers = ["namespace " + k.lower() + " { enum { " + ", ".join(values) + " }; }"
                    for k, values in catalog.items() if k in {"Creature", "Skill", "Resource", "Item"}]
     signatures = [f"template<> struct Stage<{view}, {result}> {{ static constexpr Event key = on{name}; }};"
                   for name, (view, result) in events.items()]
     return {f: "\n".join(lines) + "\n" for f, lines in
-            (("era_events.h", header), ("rule_names.inc", names),
+            (("era_events.h", header), ("rule_names.inc", names), ("event_layouts.inc", channels),
              ("native_signatures.inc", signatures), ("native_ids.inc", identifiers))}
 
 

@@ -4,7 +4,8 @@
     "messages": {
       "spendReserve": "Spend all {mana:int} spell points on a Magic Arrow with {damage:int} base damage?"
     },
-    "builtin": true,
+    "events": {"BattleCast": "spell_casting.manaArrow"},
+    "attributes": ["power"],
     "bindings": [
       {"rule": "magic_rates.arrow", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]}
     ]
@@ -16,7 +17,17 @@
       "multipleAttackers": "{attackers} strike a finishing blow with Slayer.",
       "slayerSpecialty": "Slayer can finish a wounded creature with {bonus:int} additional percentage points of health remaining."
     },
-    "builtin": true,
+    "events": {
+      "Scenario": "spell_ledger.scenario",
+      "SpellDefinition": "spell_ledger.define",
+      "HeroPreset": {"rule": "spell_ledger.startingMagic", "priority": -726},
+      "AdventureMagic": {"rule": "spell_casting.movement", "priority": 726},
+      "BattleCast": {"rule": "spell_casting.cast", "priority": 726},
+      "BattleEstimate": {"rule": "spell_casting.estimate", "priority": -310},
+      "BattleDamage": {"rule": "spell_casting.slayer", "priority": -310},
+      "Description": "spell_casting.slayerText"
+    },
+    "attributes": ["cost", "power", "health", "limit"],
     "media": "wog",
     "bindings": [
       {"rule": "magic_rates.spellCost", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
@@ -33,9 +44,27 @@
       "hierophant": "The Hierophant",
       "fool": "The Fool",
       "inverted": "Inverted {card}",
-      "draw": "{hero} draws {{{card}}}.\n\nFor this battle\nAttack  {attack:int}\nDefense  {defense:int}\nPower  {power:int}\nKnowledge  {knowledge:int}"
+      "draw": "{hero} draws {{{card}}}.\n\nFor this battle\nAttack  {attack:int}\nDefense  {defense:int}\nPower  {power:int}\nKnowledge  {knowledge:int}",
+      "invertedAce": "Inverted Ace",
+      "ace": "Ace",
+      "page": "Page",
+      "knight": "Knight",
+      "queen": "Queen",
+      "king": "King",
+      "swords": "Swords",
+      "pentacles": "Pentacles",
+      "wands": "Wands",
+      "cups": "Cups",
+      "emperor": "Emperor",
+      "empress": "Empress",
+      "magician": "Magician",
+      "hermit": "Hermit"
     },
-    "builtin": true,
+    "events": {
+      "BattlePrepare": {"rule": "prophecy_draw.draw", "priority": 440},
+      "Description": "prophecy_draw.describe"
+    },
+    "attributes": ["power", "reward"],
     "bindings": [
       {"rule": "magic_rates.suit", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
       {"rule": "magic_rates.share", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
@@ -47,7 +76,8 @@
       "countered": "{hero} counters {victim}'s spell with Eagle Eye.",
       "skillHint": "{chance} chance to counter helpful enemy magic, before artifact bonuses."
     },
-    "builtin": true,
+    "events": {"FactionSetup": "hero_education.eaglePolicy", "CounterSpell": "spell_resistance.counterspell"},
+    "attributes": ["chance"],
     "bindings": [
       {"rule": "magic_rates.counter", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
     ]
@@ -59,7 +89,11 @@
       "living": "{{Living Scroll}}\nGrants {spell} while equipped. Against wandering monsters, each Living Scroll adds a {chance:int}% chance per round of a free cast.",
       "noTarget": "{spell} found no legal target for its Living Scroll."
     },
-    "builtin": true,
+    "events": {
+      "SpellDefinition": {"rule": "spell_parchments.scroll", "priority": -450},
+      "BattleAction": {"rule": "spell_parchments.action", "priority": 450}
+    },
+    "attributes": ["chance"],
     "bindings": [
       {"name": "perScroll", "term": {"op": "add", "n": 2000}, "at": [{"on": "attribute", "stat": "chance"}]}
     ]
@@ -76,7 +110,12 @@
       "weekReminder": "{hero} predicts {forecast}.",
       "revealGuild": "{hero} sees the spells of the completed Mage Guild."
     },
-    "builtin": true,
+    "events": {
+      "ManaRecovery": "spell_insight.replenish",
+      "ScreenCommand": {"rule": "spell_insight.inspect", "priority": 430},
+      "CalendarPlan": "spell_insight.forecast"
+    },
+    "attributes": ["power", "cost"],
     "bindings": [
       {"rule": "values.meditate", "at": [{"on": "recovery", "skill": "mysticism", "allow": {"floor": true}}]},
       {"rule": "magic_rates.specialist", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]},
@@ -89,7 +128,8 @@
       "sealed": "{hero} seals {mana:int} of {rival}'s spell points until the battle ends.",
       "skillHint": "Seal {rate} of the enemy hero's mana for battle."
     },
-    "builtin": true,
+    "events": {"SkillClash": "spell_resistance.seal"},
+    "attributes": ["power"],
     "bindings": [
       {"rule": "magic_rates.available", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]}
     ]
@@ -101,7 +141,12 @@
       "skillHint": "Downgrade up to {stacks:int} wandering monster stacks.",
       "wanderingMonsters": "{hero} temporarily strips upgrades from the wandering monsters with Resistance."
     },
-    "builtin": true,
+    "events": {
+      "FactionSetup": "spell_resistance.resistance",
+      "Disarm": "spell_resistance.disarm",
+      "DisarmNotice": "spell_resistance.notice"
+    },
+    "attributes": ["limit"],
     "bindings": [
       {"rule": "magic_rates.disarm", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
     ]
@@ -114,7 +159,11 @@
       "noRoom": "There is no room in this army for the summoned allies.",
       "noMana": "You do not have enough spell points."
     },
-    "builtin": true,
+    "events": {
+      "SpellDefinition": "spell_recruitment.allow",
+      "AdventureMagic": {"rule": "spell_recruitment.summon", "priority": 74}
+    },
+    "attributes": ["cost"],
     "bindings": [
       {"name": "travelingArmy", "term": {"op": "scale", "n": 100000}, "at": [{"on": "attribute", "stat": "cost"}]}
     ]

@@ -4,15 +4,6 @@ namespace Era::Native {
 using Rules::Node;
 using Rules::require;
 
-void Pattern::load(const Node& data, const char* name, const std::vector<std::string>& signature)
-{
-    try {
-        bind(data.at(name), signature);
-    } catch (const std::exception& e) {
-        Rules::fail(std::string(name) + " " + e.what());
-    }
-}
-
 void Pattern::bind(const Node& source, const std::vector<std::string>& signature)
 {
     source.record({"fields", "pieces"});
@@ -51,9 +42,31 @@ std::string Pattern::render(const std::vector<std::string>& values) const
     return result;
 }
 
-void Messages::load(const std::string& feature, const Node& data)
+void Messages::read(const Node& data, unsigned depth)
 {
-#include "native_messages_link.inc"
-    require(data.type == Node::Nil, "unexpected built-in messages");
+    require(data.type == Node::Table && data.items.empty() && !data.fields.empty() && data.fields.size() <= 256,
+            "expected named messages");
+    for (const auto& [key, value] : data.fields) {
+        if (!value.has("pieces") || value.get("pieces").type != Node::Table ||
+                !value.get("pieces").fields.empty()) {
+            require(depth == 0, "expected a message in " + key);
+            sections[key].read(value, depth + 1);
+            continue;
+        }
+        auto& phrase = phrases[key];
+        std::vector<std::string> signature;
+        for (const auto& argument : value.at("fields").list(16, 0)) {
+            const auto& spec = argument.string();
+            auto split = spec.find(':');
+            std::string name = spec.substr(0, split);
+            const bool number = split != std::string::npos;
+            require(Rules::identifier(name) && (!number || spec.substr(split) == ":int") &&
+                    (phrase.arguments.empty() || phrase.arguments.back().name < name),
+                    "invalid message arguments for " + key);
+            phrase.arguments.push_back({std::move(name), number});
+            signature.push_back(spec);
+        }
+        phrase.pattern.bind(value, signature);
+    }
 }
 }

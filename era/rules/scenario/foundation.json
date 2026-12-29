@@ -1,0 +1,31 @@
+{
+  "foundation": {
+    "description": "Common rules when one or more features in this pack are active.",
+    "shared": true,
+    "events": {
+      "Description": "responses.describe",
+      "BattleStrike": "responses.defend",
+      "FiringEffect": "responses.quiet",
+      "AvoidSpell": "responses.sidestep",
+      "BattleDamage": "responses.reduce",
+      "BattleEstimate": "responses.forecast",
+      "GenerationDwelling": "generation_roster.residents",
+      "CampaignHero": "campaign_carryover.hero",
+      "CampaignEquipment": "campaign_carryover.equipment",
+      "AdventureEnter": {"rule": "site_offers.enter", "priority": -500},
+      "AdventureEnd": {"rule": "site_offers.depart", "priority": -500},
+      "AdventureQuery": {"rule": "site_offers.query", "priority": -1000},
+      "AdventureUse": {"rule": "site_offers.use", "priority": -1000},
+      "Visit": {"rule": "visit_fates.sphinx", "priority": -1000},
+      "BattleRelic": "dragonheart_summons.relic",
+      "Turn": [{"rule": "relic_rituals.calendar", "priority": 4900}, {"rule": "relic_rituals.gifts", "priority": 3500}],
+      "TurnActor": {"rule": "relic_rituals.prayer", "priority": 4900},
+      "Scenario": {"rule": "combat_defaults.auras", "priority": 1000},
+      "BattlePrepare": {"rule": "combat_defaults.opening", "priority": 500},
+      "BattleResult": {"rule": "combat_defaults.results", "priority": 500},
+      "SpellDefinition": {"rule": "combat_defaults.captions", "priority": -500},
+      "ScreenHint": {"rule": "combat_defaults.hint", "priority": -500},
+      "HeroSheet": {"rule": "hero_skill_pages.sheet", "priority": -100}
+    }
+  }
+}

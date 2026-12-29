@@ -1,0 +1,170 @@
+--!strict
+local E = require("../api/events")
+local G = require("../api/game")
+local spell = require("./hero_spells").id
+
+local function scenario(_: E.Scenario, r: E.ScenarioResult)
+    r.remagic = true
+end
+
+type SpellRow = {
+    level: number, schools: number, power: number,
+    effect: {number}?, probability: {number}, value: {number},
+}
+
+local function row(level: number, schools: number, power: number,
+    effect: {number}?, probability: {number}, value: {number}): SpellRow
+    return {
+        level = level, schools = schools, power = power,
+        effect = effect, probability = probability, value = value,
+    }
+end
+
+-- ReMagic, in spellbook order. A nil effect uses the common power curve.
+-- School flags are Air 1, Fire 2, Water 4 and Earth 8. Guild probabilities
+-- follow the nine towns. Effects and values run from untrained to Expert.
+local sheet = table.freeze({
+    row(1, 4, 0, {40, 60, 80, 100}, {7, 7, 4, 2, 5, 2, 3, 5, 4}, {10, 10, 10, 10}), -- Summon Boat
+    row(1, 4, 0, {40, 60, 80, 100}, {7, 7, 4, 2, 5, 2, 3, 5, 4}, {1, 1, 1, 1}), -- Scuttle Boat
+    row(2, 1, 0, {1, 2, 3, 4}, {7, 5, 11, 5, 5, 4, 7, 6, 6}, {1, 1, 1, 1}), -- Visions
+    row(1, 8, 0, {0, 0, 0, 0}, {4, 7, 4, 5, 9, 7, 5, 6, 5}, {1, 1, 1, 1}), -- View Earth
+    row(2, 1, 0, {0, 0, 0, 0}, {7, 5, 11, 5, 5, 4, 7, 6, 6}, {1, 1, 1, 1}), -- Disguise
+    row(1, 1, 0, {0, 0, 0, 0}, {5, 3, 8, 4, 3, 3, 5, 4, 4}, {1, 1, 1, 1}), -- View Air
+    row(4, 1, 0, {20, 40, 60, 80}, {10, 5, 14, 7, 6, 5, 0, 0, 8}, {10, 20, 30, 40}), -- Fly
+    row(4, 4, 0, {40, 60, 80, 100}, {12, 13, 7, 4, 8, 3, 0, 0, 8}, {5, 10, 15, 20}), -- Water Walk
+    row(5, 4, 0, {1, 2, 3, 4}, {0, 19, 10, 6, 11, 5, 0, 0, 12}, {15, 30, 45, 60}), -- Dimension Door
+    row(5, 8, 0, {100, 80, 60, 40}, {0, 19, 13, 15, 27, 20, 0, 0, 13}, {5, 5, 60, 60}), -- Town Portal
+    row(1, 8, 0, {0, 0, 0, 0}, {4, 7, 4, 5, 9, 7, 5, 6, 5}, {1, 1, 1, 1}), -- Quicksand
+    row(1, 2, 10, {15, 30, 45, 60}, {2, 1, 2, 7, 2, 6, 5, 3, 5}, {10, 15, 20, 25}), -- Land Mine
+    row(2, 8, 2, {4, 3, 3, 2}, {5, 9, 6, 7, 11, 10, 8, 8, 6}, {1, 1, 1, 1}), -- Force Field
+    row(2, 2, 15, nil, {4, 2, 3, 10, 3, 9, 6, 4, 7}, {10, 15, 20, 25}), -- Fire Wall
+    row(2, 8, 1, {1, 2, 3, 4}, {5, 9, 6, 7, 11, 10, 8, 8, 6}, {1, 1, 1, 1}), -- Earthquake
+    row(1, 15, 15, nil, {10, 10, 10, 10, 10, 10, 10, 10, 10}, {10, 15, 20, 25}), -- Magic Arrow
+    row(2, 4, 30, nil, {9, 9, 5, 3, 8, 2, 4, 7, 7}, {20, 25, 30, 35}), -- Ice Bolt
+    row(3, 1, 40, nil, {10, 6, 14, 7, 10, 5, 10, 7, 9}, {30, 35, 40, 45}), -- Lightning Bolt
+    row(5, 8, 60, nil, {0, 19, 13, 15, 30, 20, 0, 0, 13}, {50, 55, 60, 65}), -- Implosion
+    row(4, 1, 45, nil, {10, 5, 14, 7, 6, 5, 0, 0, 8}, {40, 45, 50, 55}), -- Chain Lightning
+    row(3, 4, 20, nil, {12, 12, 7, 4, 8, 3, 5, 10, 9}, {30, 35, 40, 45}), -- Frost Ring
+    row(3, 2, 20, nil, {4, 2, 5, 13, 4, 12, 9, 6, 9}, {30, 35, 40, 45}), -- Fireball
+    row(4, 2, 30, nil, {4, 2, 4, 13, 4, 12, 0, 0, 10}, {40, 45, 50, 55}), -- Inferno
+    row(4, 8, 30, nil, {11, 20, 12, 14, 23, 20, 0, 0, 12}, {40, 45, 50, 55}), -- Meteor Shower
+    row(3, 8, 20, nil, {0, 0, 0, 0, 15, 0, 0, 0, 0}, {30, 35, 40, 45}), -- Death Ripple
+    row(3, 1, 20, nil, {10, 6, 14, 7, 0, 5, 10, 7, 9}, {30, 35, 40, 45}), -- Destroy Undead
+    row(5, 2, 40, nil, {0, 3, 6, 19, 6, 18, 0, 0, 0}, {50, 55, 60, 65}), -- Armageddon
+    row(1, 8, 0, {90, 80, 70, 70}, {4, 7, 4, 5, 9, 7, 5, 6, 5}, {5, 10, 15, 30}), -- Shield
+    row(1, 1, 0, {90, 80, 70, 70}, {5, 3, 8, 4, 3, 3, 5, 4, 4}, {5, 10, 15, 30}), -- Air Shield
+    row(4, 2, 0, {15, 30, 45, 60}, {4, 2, 4, 13, 4, 12, 0, 0, 10}, {15, 30, 45, 60}), -- Fire Shield
+    row(1, 1, 0, {75, 50, 25, 25}, {5, 3, 8, 4, 3, 3, 5, 4, 4}, {5, 5, 5, 10}), -- Protection from Air
+    row(1, 2, 0, {75, 50, 25, 25}, {2, 1, 2, 7, 2, 6, 5, 3, 5}, {5, 5, 5, 10}), -- Protection from Fire
+    row(1, 4, 0, {75, 50, 25, 25}, {7, 7, 4, 2, 5, 2, 3, 5, 4}, {5, 5, 5, 10}), -- Protection from Water
+    row(1, 8, 0, {75, 50, 25, 25}, {4, 7, 4, 5, 9, 7, 5, 6, 5}, {5, 5, 5, 10}), -- Protection from Earth
+    row(3, 8, 0, {3, 4, 5, 6}, {11, 20, 12, 14, 15, 20, 15, 16, 9}, {15, 20, 25, 30}), -- Anti-Magic
+    row(2, 4, 0, {0, 0, 0, 0}, {9, 9, 5, 3, 8, 2, 4, 7, 7}, {5, 10, 15, 30}), -- Dispel
+    row(2, 1, 0, {20, 40, 60, 80}, {8, 5, 11, 5, 5, 4, 7, 6, 6}, {5, 10, 15, 20}), -- Magic Mirror
+    row(1, 4, 15, {30, 60, 90, 90}, {7, 7, 4, 2, 5, 2, 3, 5, 4}, {5, 10, 15, 30}), -- Cure
+    row(4, 8, 60, nil, {11, 20, 13, 14, 0, 20, 0, 0, 10}, {40, 50, 80, 90}), -- Resurrection
+    row(4, 8, 60, nil, {0, 0, 0, 0, 23, 0, 0, 0, 0}, {60, 70, 80, 90}), -- Animate Dead
+    row(2, 2, 1, {0, 3, 6, 9}, {4, 2, 4, 13, 4, 12, 0, 0, 10}, {1, 1, 1, 1}), -- Sacrifice
+    row(2, 4, 0, {0, 0, 1, 1}, {10, 9, 5, 3, 0, 2, 4, 7, 6}, {10, 15, 20, 40}), -- Bless
+    row(2, 2, 0, {0, 0, 1, 1}, {0, 2, 3, 10, 3, 9, 6, 4, 6}, {10, 15, 20, 40}), -- Curse
+    row(1, 2, 0, {2, 4, 6, 6}, {2, 1, 2, 7, 2, 6, 5, 3, 5}, {5, 10, 15, 30}), -- Bloodlust
+    row(1, 1, 0, {2, 4, 6, 6}, {5, 3, 8, 4, 3, 3, 5, 4, 4}, {5, 10, 15, 30}), -- Precision
+    row(2, 4, 0, {3, 6, 9, 9}, {9, 9, 5, 3, 8, 2, 4, 7, 6}, {10, 15, 20, 40}), -- Weakness
+    row(2, 8, 0, {3, 6, 9, 9}, {5, 9, 6, 7, 11, 10, 8, 8, 6}, {10, 15, 20, 40}), -- Stone Skin
+    row(4, 1, 0, {8, 12, 16, 20}, {10, 5, 14, 7, 6, 5, 0, 0, 8}, {15, 30, 45, 60}), -- Disrupting Ray
+    row(5, 4, 0, {4, 5, 6, 6}, {0, 19, 10, 0, 0, 5, 0, 0, 12}, {25, 30, 35, 70}), -- Prayer
+    row(1, 4, 0, {1, 2, 3, 3}, {7, 7, 4, 2, 0, 2, 3, 5, 4}, {5, 10, 15, 30}), -- Mirth
+    row(1, 8, 0, {1, 2, 3, 3}, {4, 7, 4, 5, 9, 7, 5, 6, 5}, {5, 10, 15, 30}), -- Sorrow
+    row(1, 1, 0, {1, 2, 3, 3}, {5, 3, 8, 4, 3, 3, 5, 4, 4}, {5, 10, 15, 30}), -- Fortune
+    row(1, 2, 0, {1, 2, 3, 3}, {2, 1, 2, 7, 2, 6, 5, 3, 5}, {5, 10, 15, 30}), -- Misfortune
+    row(3, 1, 0, {1, 2, 3, 3}, {10, 6, 14, 7, 10, 5, 10, 7, 9}, {10, 20, 30, 60}), -- Haste
+    row(3, 8, 0, {90, 80, 70, 70}, {11, 20, 12, 14, 14, 20, 15, 15, 9}, {10, 20, 30, 60}), -- Slow
+    row(3, 2, 0, {20, 30, 40, 50}, {5, 2, 3, 10, 3, 9, 6, 4, 6}, {10, 15, 20, 25}), -- Slayer
+    row(2, 2, 0, {50, 100, 150, 200}, {4, 2, 3, 10, 3, 9, 6, 4, 6}, {10, 15, 20, 25}), -- Frenzy
+    row(5, 1, 0, {1000, 1000, 1000, 1000}, {0, 0, 0, 0, 0, 0, 0, 0, 0}, {100, 100, 100, 100}), -- Titan's Lightning Bolt
+    row(2, 1, 0, {1, 2, 3, 3}, {8, 5, 11, 5, 5, 4, 7, 6, 6}, {10, 15, 20, 40}), -- Counterstrike
+    row(5, 2, 0, {0, 0, 1, 2}, {0, 3, 6, 25, 6, 18, 0, 0, 26}, {40, 40, 55, 70}), -- Berserk
+    row(5, 1, 60, nil, {0, 9, 21, 10, 10, 7, 0, 0, 12}, {40, 50, 60, 70}), -- Hypnotize
+    row(3, 4, 0, {0, 0, 0, 0}, {12, 12, 7, 4, 8, 3, 5, 10, 9}, {10, 15, 20, 25}), -- Forgetfulness
+    row(3, 2, 0, {75, 50, 25, 0}, {4, 2, 4, 13, 4, 12, 8, 6, 9}, {35, 40, 45, 50}), -- Blind
+    row(3, 4, 0, {0, 0, 0, 0}, {12, 12, 7, 4, 8, 3, 5, 10, 9}, {20, 20, 20, 20}), -- Teleport
+    row(1, 2, 0, {0, 0, 0, 0}, {2, 1, 2, 7, 2, 6, 5, 3, 5}, {1, 1, 1, 1}), -- Remove Obstacle
+    row(4, 4, 0, {4, 5, 6, 7}, {12, 13, 7, 4, 8, 3, 0, 0, 8}, {22, 33, 44, 55}), -- Clone
+    row(4, 2, 120, {240, 360, 480, 600}, {4, 2, 4, 13, 4, 12, 8, 6, 10}, {12, 24, 36, 48}), -- Summon: Fire Messenger
+    row(5, 8, 150, {300, 450, 600, 750}, {5, 9, 6, 7, 11, 10, 8, 8, 7}, {15, 30, 45, 60}), -- Summon: Earth Messenger
+    row(3, 4, 90, {180, 270, 360, 450}, {12, 13, 7, 4, 8, 3, 0, 0, 8}, {9, 18, 27, 36}), -- Summon: Water Messenger
+    row(2, 1, 60, {120, 180, 240, 300}, {0, 9, 21, 10, 10, 7, 0, 0, 12}, {6, 12, 18, 24}), -- Summon: Air Messenger
+    row(3, 0, 0, {0, 0, 0, 0}, {12, 13, 12, 13, 12, 13, 12, 13, 13}, {1, 1, 1, 1}), -- Stone Gaze
+    row(0, 0, 0, {0, 0, 0, 0}, {12, 13, 12, 13, 12, 13, 12, 13, 13}, {1, 1, 1, 1}), -- Poison
+    row(0, 0, 0, {0, 0, 0, 0}, {12, 13, 12, 13, 12, 13, 12, 13, 13}, {1, 1, 1, 1}), -- Bind
+    row(2, 0, 0, {0, 0, 0, 0}, {12, 13, 12, 13, 12, 13, 12, 13, 13}, {1, 1, 1, 1}), -- Disease
+    row(4, 0, 0, {0, 0, 0, 0}, {12, 13, 12, 13, 12, 13, 12, 13, 13}, {1, 1, 1, 1}), -- Paralyze
+    row(5, 0, 0, {0, 0, 0, 0}, {12, 13, 12, 13, 12, 13, 12, 13, 13}, {1, 1, 1, 1}), -- Age
+    row(0, 0, 0, {0, 0, 0, 0}, {12, 13, 12, 13, 12, 13, 12, 13, 13}, {1, 1, 1, 1}), -- Death Cloud
+    row(0, 0, 0, {0, 0, 0, 0}, {12, 13, 12, 13, 12, 13, 12, 13, 13}, {1, 1, 1, 1}), -- Thunderbolt
+    row(0, 0, 0, {0, 0, 0, 0}, {1, 1, 1, 1, 1, 1, 1, 1, 1}, {1, 1, 1, 1}), -- Dispel Helpful Spells
+    row(0, 0, 0, {0, 0, 0, 0}, {1, 1, 1, 1, 1, 1, 1, 1, 1}, {1, 1, 1, 1}), -- Death Stare
+    row(0, 0, 0, {0, 0, 0, 0}, {1, 1, 1, 1, 1, 1, 1, 1, 1}, {1, 1, 1, 1}), -- Acid Breath
+})
+
+local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
+    local rule = sheet[e.id + 1]
+    if not rule then return end
+    r.level = rule.level
+    r.schools = rule.schools
+    r.power = rule.power
+    local fixed = rule.effect
+    for rank = 0, 3 do
+        if e.id > spell.air or e.id == spell.titanBolt then
+            r.cost[rank] = 0
+        else
+            r.cost[rank] = G.measure("cost", r.cost[rank], {rank = rank, level = rule.level, low = 1, high = 1000})
+        end
+        r.effect[rank] = if fixed then fixed[rank + 1] else G.measure("power", rule.power, {rank = rank})
+        r.value[rank] = rule.value[rank + 1]
+    end
+    for town = 0, 8 do r.probability[town] = rule.probability[town + 1] end
+    if e.id == spell.landMine or e.id == spell.fireWall then r.damage = true end
+    r.text = "remagic"
+end
+
+-- Attack, Defense, Power and Knowledge by hero.
+local presets: {[number]: {number}} = table.freeze({
+    [11] = {0, 0, 2, 3},
+    [14] = {0, 0, 1, 4},
+    [24] = {0, 0, 2, 3},
+    [34] = {0, 1, 2, 3},
+    [37] = {0, 1, 2, 3},
+    [40] = {0, 0, 1, 4},
+    [45] = {0, 0, 1, 4},
+    [57] = {0, 0, 1, 4},
+    [59] = {1, 0, 2, 2},
+    [60] = {0, 0, 2, 3},
+    [62] = {0, 1, 2, 2},
+    [63] = {0, 0, 2, 3},
+    [64] = {1, 0, 2, 3},
+    [65] = {1, 1, 2, 2},
+    [66] = {1, 0, 2, 3},
+    [72] = {0, 0, 2, 3},
+    [73] = {0, 0, 1, 4},
+    [74] = {0, 0, 2, 3},
+    [76] = {0, 0, 1, 4},
+    [88] = {0, 0, 1, 4},
+    [91] = {0, 0, 1, 4},
+    [92] = {0, 0, 2, 3},
+    [93] = {0, 0, 1, 4},
+    [106] = {0, 0, 2, 3},
+    [107] = {1, 0, 1, 3},
+    [109] = {1, 0, 1, 3},
+    [122] = {0, 0, 2, 3},
+    [155] = {0, 0, 2, 3},
+})
+
+local function startingMagic(e: E.HeroPreset, r: E.HeroPresetResult)
+    local primary = presets[e.hero]
+    if not primary then return end
+    for stat = 0, 3 do r.primary[stat] = primary[stat + 1] end
+    r.mana = r.primary[3] * 10
+end
+
+return table.freeze({scenario = scenario, define = define, startingMagic = startingMagic})

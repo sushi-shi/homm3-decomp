@@ -1,0 +1,171 @@
+--!strict
+local C = require("../api/catalog")
+local E = require("../api/events")
+local G = require("../api/game")
+local T = require("../api/text")
+local Inventory = require("./relic_inventory")
+
+local a, m, spell = C.item, C.creature, Inventory.spell
+local keepSkeletons = bit32.lshift(1, 6)
+local promotions = {
+    { relic = a.deadMansBoots, unit = m.skeleton, upgrade = m.skeletonWarrior, undead = true },
+    { relic = a.vampiresCowl, unit = m.vampire, upgrade = m.vampireLord, undead = true },
+    { relic = a.amuletOfTheUndertaker, unit = m.walkingDead, upgrade = m.zombie, undead = true },
+    { relic = a.centaurAxe, unit = m.centaur, upgrade = m.centaurCaptain, undead = false },
+    { relic = a.shieldOfTheDwarvenLords, unit = m.dwarf, upgrade = m.battleDwarf, undead = false },
+    { relic = a.breastplateOfPetrifiedWood, unit = m.dendroidGuard, upgrade = m.dendroidSoldier, undead = false },
+    { relic = a.helmOfTheAlabasterUnicorn, unit = m.unicorn, upgrade = m.warUnicorn, undead = false },
+}
+local protections = {
+    { relic = a.pendantOfDispassion, spell = spell.bloodlust },
+    { relic = a.pendantOfSecondSight, spell = spell.airShield },
+    { relic = a.pendantOfHoliness, spell = spell.bless },
+    { relic = a.pendantOfFreeWill, spell = spell.stoneSkin },
+    { relic = a.pendantOfTotalRecall, spell = spell.precision },
+    { relic = a.orbOfTheFirmament, spell = spell.protectAir },
+    { relic = a.orbOfSilt, spell = spell.protectEarth },
+    { relic = a.orbOfTempestuousFire, spell = spell.protectFire },
+    { relic = a.orbOfDrivingRain, spell = spell.protectWater },
+}
+local diplomacy = { a.statesmansMedal, a.diplomatsRing, a.ambassadorsSash }
+local conjuring = {
+    { relic = a.collarOfConjuring, percent = 5 },
+    { relic = a.ringOfConjuring, percent = 10 },
+    { relic = a.capeOfConjuring, percent = 15 },
+}
+
+local function rarity(e: E.Artifact, r: E.ArtifactResult)
+    local id = e.id
+    if table.find(diplomacy, id) or id == a.ringOfLife then
+        r.rarity = 1
+    elseif id == a.vialOfLifeblood or id == a.pendantOfDispassion or id == a.pendantOfSecondSight
+        or id == a.pendantOfFreeWill or id == a.pendantOfTotalRecall then
+        r.rarity = 2
+    elseif id == a.pendantOfLife or id == a.pendantOfDeath or id == a.pendantOfHoliness then
+        r.rarity = 3
+        if id == a.pendantOfLife then r.cost = 5000 end
+        if id == a.pendantOfDeath then r.cost = 4000 end
+    else
+        return
+    end
+    r.late = true
+end
+
+local function undeadBonus(): number
+    return G.measure("power", 0, { high = 1000 })
+end
+
+local function power(e: E.GearPower, r: E.GearPowerResult)
+    if e.unit < 0 then
+        local points = 0
+        for _, id in ipairs(diplomacy) do
+            if e.worn[id] > 0 then points += 1 end
+        end
+        r.diplomacy = math.min(3, r.diplomacy + points)
+        if points == 3 then r.strength = 3 end
+    elseif e.undead then
+        if e.worn[a.pendantOfDeath] > 0 then
+            local bonus = undeadBonus()
+            r.attack = math.min(1000, r.attack + bonus)
+            r.defense = math.min(1000, r.defense + bonus)
+            r.speed = math.min(1000, r.speed + 1)
+        end
+    elseif e.living then
+        if e.worn[a.pendantOfLife] > 0 then
+            local bonus = G.measure("health", 0, { rank = e.level + 1, high = 1000000 })
+            r.health = math.min(1000000, r.health + bonus)
+        end
+    elseif e.worn[a.sphereOfPermanence] > 0 then
+        r.health = math.min(1000000, r.health + 10)
+    end
+end
+
+local function aura(e: E.GearAuras, r: E.GearAurasResult)
+    local count = 0
+    for _, effect in ipairs(protections) do
+        if e.worn[effect.relic] > 0 then
+            r.friendly[count] = effect.spell
+            count += 1
+        end
+    end
+    local disease = e.worn[a.orbOfVulnerability] > 0
+    if disease then r.hostile[0] = spell.disease end
+    if count > 0 or disease then
+        r.duration = G.measure("duration", 0, { high = 100 })
+        r.mastery = 0
+    end
+end
+
+local function magic(e: E.HeroBlast, r: E.HeroBlastResult)
+    local bonus = 0
+    if e.worn[a.ringOfTheMagi] > 0 then
+        bonus = 50
+    else
+        for _, piece in ipairs(conjuring) do
+            if e.worn[piece.relic] > 0 then bonus += piece.percent end
+        end
+    end
+    r.damage = math.min(2147483647, r.damage + e.damage * bonus // 100)
+end
+
+local function describe(e: E.Description, r: E.DescriptionResult)
+    if e.kind ~= "artifact" then return end
+    local id = e.id
+    local text = T.enhanced_artifacts
+    local append = Inventory.append
+    for _, p in ipairs(promotions) do
+        if p.relic == id then
+            append(r, text.upgrade({ from = G.name("units", p.unit), to = G.name("units", p.upgrade) }))
+            if not p.undead then append(r, text.forestSet()) end
+        end
+    end
+    for _, effect in ipairs(protections) do
+        if effect.relic == id then append(r, text.openingSpell({ spell = G.name("spell", effect.spell) })) end
+    end
+    for _, piece in ipairs(conjuring) do
+        if piece.relic == id then append(r, text.spellDamage({ percent = piece.percent })) end
+    end
+    if id == a.deadMansBoots or id == a.cloakOfTheUndeadKing then
+        if id == a.cloakOfTheUndeadKing then append(r, text.undeadUpgrades()) end
+        append(r, text.keepSkeletons())
+    elseif table.find(diplomacy, id) then
+        append(r, text.diplomacy())
+    elseif id == a.pendantOfLife then
+        append(r, text.pendantOfLife())
+    elseif id == a.pendantOfDeath then
+        append(r, text.pendantOfDeath({ bonus = undeadBonus() }))
+    elseif id == a.sphereOfPermanence then
+        append(r, text.sphereOfPermanence())
+    elseif id == a.orbOfVulnerability then
+        append(r, text.orbOfVulnerability())
+    elseif id == a.ringOfTheMagi then
+        append(r, text.ringOfTheMagi())
+    end
+end
+
+local function skeletons(e: E.HeroCommand, r: E.HeroCommandResult)
+    if e.artifact.item ~= a.deadMansBoots and e.artifact.item ~= a.cloakOfTheUndeadKing then return end
+    if Inventory.toggle(e, r, keepSkeletons) then
+        local text = T.enhanced_artifacts
+        local args = { description = e.description }
+        r.prompt = if r.disable then text.stopUpgrades(args) else text.startUpgrades(args)
+    end
+end
+
+local function promote(e: E.Turn, r: E.TurnResult)
+    if not Inventory.weekly(e, r) then return end
+    local bag = e.hero.inventory
+    local cloak = Inventory.slot(bag.body, a.cloakOfTheUndeadKing) >= 0
+    for _, p in ipairs(promotions) do
+        if not (cloak and p.undead) and Inventory.slot(bag.body, p.relic) < 0 then continue end
+        if p.unit == m.skeleton and bit32.btest(bag.switches, keepSkeletons) then continue end
+        for i = 0, #e.army - 1 do
+            if e.army[i].unit == p.unit and e.army[i].count > 0 then Inventory.upgrade(r.army[i], p.upgrade) end
+        end
+    end
+end
+
+return table.freeze({
+    rarity = rarity, power = power, aura = aura, magic = magic,
+    describe = describe, skeletons = skeletons, promote = promote,
+})

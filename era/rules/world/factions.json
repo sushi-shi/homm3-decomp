@@ -7,14 +7,16 @@
       "rebuild": "Rebuild this Dragon Utopia as a town with a Castle, Tavern and level 3 Mage Guild?",
       "noSupplies": "You lack the supplies to rebuild this Dragon Utopia."
     },
-    "builtin": true,
+    "events": {"AdventureEnd": "town_choices.utopia", "DragonTown": "town_choices.construction"},
+    "attributes": ["cost"],
     "bindings": [
       {"rule": "factions_rates.construction", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]}
     ]
   },
   "conflux_birds": {
     "description": "A Castle adds one Firebird or Phoenix per week to the usual two. The neutral replacement roster and the slower Enhanced Monsters growth keep their own rates.",
-    "builtin": true,
+    "events": {"FactionSetup": "town_creatures.birds", "TownRoster": "town_creatures.birdGrowth"},
+    "attributes": ["growth"],
     "bindings": [
       {"name": "castleReduction", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "growth"}]}
     ]
@@ -33,7 +35,19 @@
       "learningBonus": "Gains {experience:int} experience per day and a 5% bonus per hero level to Learning."
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "FactionSetup": "neutral_roster.setup",
+      "TownRoster": "neutral_roster.roster",
+      "Creature": "neutral_roster.traits",
+      "HillFort": "neutral_roster.fort",
+      "Description": "neutral_roster.describe",
+      "Settlement": "neutral_roster.outpost",
+      "Recruits": "neutral_roster.recruits",
+      "HeroStart": "neutral_roster.start",
+      "Champion": "champion_perks.neutral",
+      "LegacyBonus": "champion_perks.neutralBonus"
+    },
+    "attributes": ["growth", "cost", "power", "reward"],
     "definitions": {
       "creatures": {
         "fireMessenger": {"twice": true, "alive": true, "morale": true, "freeAttack": false,
@@ -60,12 +74,19 @@
       "choose": "Which factions may have unowned towns on this map?",
       "noSelection": "Select at least one faction to continue."
     },
-    "builtin": true
+    "events": {"TownTypes": "town_choices.choose", "TownSelection": "town_choices.convert"}
   },
   "rampart_dragons": {
     "description": "Rampart trains Faerie and Diamond Dragons with lower Castle growth. Without Enhanced Monsters, pay 500 gold to upgrade or 1 crystal to retrain. Green Dragons can still become Gold Dragons.",
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "FactionSetup": "town_creatures.dragons",
+      "TownRoster": "town_creatures.dragonRoster",
+      "Creature": "town_creatures.dragonTraits",
+      "HillFort": "town_creatures.dragonFort",
+      "TownUpgrade": "town_creatures.dragonExchange"
+    },
+    "attributes": ["growth", "cost"],
     "definitions": {
       "upgrades": {"greenDragon": "goldDragon", "faerieDragon": "diamondDragon"},
       "creatures": {"faerieDragon": {"faction": "rampart"}, "diamondDragon": {"faction": "rampart"}}
@@ -80,7 +101,13 @@
     "messages": {
       "doubleShot": "Shoots twice."
     },
-    "builtin": true,
+    "events": {
+      "Creature": "town_creatures.balance",
+      "Description": "town_creatures.doubleShot",
+      "Turn": {"rule": "town_creatures.mature", "priority": 4000},
+      "HillFort": "town_creatures.exchanges"
+    },
+    "attributes": ["health", "cost"],
     "definitions": {"creatures": {"lizardWarrior": {"twice": true}}},
     "bindings": [
       {"rule": "factions_rates.monarchHealth", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
@@ -119,13 +146,20 @@
       "movement": "+{amount:int} movement per day",
       "dailyExperience": "+{amount:int} experience per day"
     },
-    "builtin": true,
+    "events": {
+      "FactionSetup": "hero_defaults.policy",
+      "HeroStart": "hero_defaults.prepare",
+      "LegacyBonus": "hero_defaults.blessing",
+      "Champion": "champion_perks.champion",
+      "HeroNote": "hero_defaults.notice"
+    },
+    "attributes": ["reward"],
     "bindings": [
       {"rule": "factions_rates.experience", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
     ]
   },
   "rebalanced_armies": {
     "description": "Adjust starting forces on random maps and the troops that accompany later tavern hires. A random map using Balanced Army keeps that preset.",
-    "builtin": true
+    "events": {"Recruits": "recruiting_armies.recruits", "HeroStart": "recruiting_armies.startingArmy"}
   }
 }

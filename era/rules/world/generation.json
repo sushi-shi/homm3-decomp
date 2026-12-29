@@ -2,6 +2,17 @@
   "world_generation": {
     "description": "Generate WoG maps with the selected adventure sites, banks and dwellings. Set object limits and prices in Generation Settings, and choose starting heroes for each player.",
     "media": "wog",
-    "builtin": true
+    "events": {
+      "GenerationProfile": "generation_objects.profile",
+      "GenerationTemplate": "generation_objects.picture",
+      "GenerationHeroes": "generation_roster.heroes",
+      "GenerationSeat": "generation_roster.seat",
+      "GenerationSelection": "generation_roster.selection",
+      "GenerationSpells": "generation_roster.spells",
+      "GenerationOffer": "generation_settings.offer",
+      "GenerationRow": "generation_settings.row",
+      "GenerationEdit": "generation_settings.edit",
+      "CreatureDefaults": "generation_roster.defaults"
+    }
   }
 }

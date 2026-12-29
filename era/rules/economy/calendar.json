@@ -1,7 +1,8 @@
 {
   "military_duty": {
     "description": "Each Sunday, send recruits from outlying dwellings to the first suitable town. A filled town leaves the recruits at their dwelling.",
-    "builtin": true,
+    "events": {"Turn": {"rule": "town_recruits.mobilize", "priority": 2000}},
+    "attributes": ["duration", "limit"],
     "bindings": [
       {"name": "weekday", "term": {"op": "add", "n": 7}, "at": [{"on": "attribute", "stat": "duration"}]},
       {"rule": "calendar_rates.duty", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
@@ -9,7 +10,36 @@
   },
   "monster_weeks": {
     "description": "Rotate weeks of creatures, increased resource production and troops from players’ armies. Right-click End Turn to inspect the week and any forecast.",
-    "builtin": true,
+    "events": {
+      "CalendarPlan": "week_forecasts.schedule",
+      "Calendar": "week_forecasts.describe",
+      "ScreenCommand": {"rule": "week_forecasts.endTurn", "priority": 600}
+    },
+    "attributes": ["power", "growth", "limit", "reward"],
+    "messages": {
+      "first": "No special week has started.",
+      "wood": "Wood",
+      "mercury": "Mercury",
+      "ore": "Ore",
+      "sulfur": "Sulfur",
+      "crystal": "Crystal",
+      "gems": "Gems",
+      "gold": "Gold",
+      "resource": "Week of {resource}",
+      "usual": "Mines producing this resource keep their usual output.",
+      "double": "Mines producing this resource double their output.",
+      "multiply": "Mines producing this resource yield {factor:int} times their usual output.",
+      "supplies": "New supplies appear on the map.",
+      "creature": "Week of the {creature}",
+      "companions": "and {familiars}",
+      "attack": "Attack +{amount:int}",
+      "defense": "Defense +{amount:int}",
+      "minDamage": "Min damage +{amount:int}",
+      "maxDamage": "Max damage +{amount:int}",
+      "health": "Health +{amount:int}",
+      "speed": "Speed +{amount:int}",
+      "growth": "Growth +{amount:int}"
+    },
     "exclusive": "calendar",
     "bindings": [
       {"rule": "calendar_rates.bonus", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
@@ -20,7 +50,12 @@
   },
   "wandering_weeks": {
     "description": "Use the same weekly rotation, with wandering armies instead of stationary recruits.",
-    "builtin": true,
+    "events": {
+      "CalendarPlan": "week_forecasts.schedule",
+      "Calendar": "week_forecasts.describe",
+      "ScreenCommand": {"rule": "week_forecasts.endTurn", "priority": 600}
+    },
+    "attributes": ["power", "growth", "limit", "reward"],
     "exclusive": "calendar",
     "bindings": [
       {"rule": "calendar_rates.bonus", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},

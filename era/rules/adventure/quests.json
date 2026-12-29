@@ -1,7 +1,23 @@
 {
   "adventure_cave": {
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "cave_passages.name",
+      "SiteStart": "cave_passages.found",
+      "AdventureQuery": "cave_passages.query",
+      "Visit": "cave_passages.visit",
+      "RogueTarget": "cave_rogues.target",
+      "AdventureEnter": {"rule": "cave_journal.enter", "priority": 480},
+      "CaveTrail": "cave_rogues.trail",
+      "Turn": {"rule": "cave_rogues.morning", "priority": 2700},
+      "HeroNotes": "cave_journal.notes",
+      "AdventureQuote": {"rule": "cave_journal.quote", "priority": 480},
+      "BattleDeploy": {"rule": "cave_terrain.deploy", "priority": 300},
+      "BattleAction": {"rule": "cave_powers.battle", "priority": 900},
+      "BattleStrike": {"rule": "cave_powers.strike", "priority": 930}
+    },
+    "attributes": ["cost"],
+    "staged": true,
     "description": "Defeat the entrance guards and explore a cave one passage at a time. Meet rogues and hermits, fight prepared ambushes, uncover treasure and carry new powers into battle.",
     "messages": {
       "name": "Adventure Cave",
@@ -100,7 +116,13 @@
   },
   "artificer": {
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "forge_orders.name",
+      "AdventureQuery": "forge_orders.query",
+      "Visit": "forge_orders.visit"
+    },
+    "attributes": ["reward", "cost", "duration"],
+    "staged": true,
     "description": "Upgrade, exchange or combine artifacts, commission a new one or sell backpack items for gold or Mithril. The Artificer takes two jobs a day. The second costs double.",
     "messages": {
       "name": "Artificer",
@@ -144,7 +166,16 @@
   },
   "death_chamber": {
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "undead_court.name",
+      "SiteStart": "undead_court.found",
+      "Turn": "undead_court.day",
+      "AdventureQuery": "undead_court.query",
+      "Visit": "undead_court.visit",
+      "BattleDeploy": {"rule": "undead_court.deploy", "priority": 295},
+      "BattleAction": {"rule": "undead_court.battle", "priority": 899}
+    },
+    "attributes": ["reward", "duration", "health", "power", "growth"],
     "description": "Challenge the Undead King and his growing court of liches and ghosts. Claim treasure on victory. The chamber refills after the court recovers.",
     "messages": {
       "name": "Death Chamber",
@@ -166,7 +197,14 @@
   },
   "emerald_tower": {
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "tower_sacrifice.name",
+      "AdventureQuery": "tower_sacrifice.query",
+      "Visit": "tower_sacrifice.visit",
+      "SpeciesTitle": "tower_sacrifice.title"
+    },
+    "attributes": ["cost"],
+    "staged": true,
     "description": "Sacrifice troops and resources to improve their species everywhere, including enemy armies. Each tower acts once per month. Repeat lessons cost extra. Mithril unlocks special abilities.",
     "messages": {
       "name": "Emerald Tower",
@@ -204,7 +242,14 @@
     ]
   },
   "fishing_well": {
-    "builtin": true,
+    "events": {
+      "Landmark": "well_catches.name",
+      "AdventureQuery": "well_catches.query",
+      "SiteStart": "well_catches.fill",
+      "Visit": "well_catches.visit"
+    },
+    "attributes": ["reward", "growth"],
+    "staged": true,
     "description": "Fish after refilling spell points. Each cast spends up to 5000 movement. Draw an odd catch, a chest or a battle once per well per month. Generated maps also have tunnels.",
     "messages": {
       "name": "Fishing Well",
@@ -263,7 +308,15 @@
   },
   "forgotten_shrine": {
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "shrine_prayer.name",
+      "AdventureQuery": "shrine_prayer.query",
+      "Visit": "shrine_prayer.pray",
+      "PrayerRecall": "shrine_prayer.recall",
+      "BattlePrepare": {"rule": "shrine_prayer.announce", "priority": 448},
+      "Prayer": "shrine_prayer.bless"
+    },
+    "attributes": ["cost", "duration"],
     "description": "Offer the rest of the hero's movement to receive a blessing for the next battle.",
     "messages": {
       "name": "Forgotten Shrine",
@@ -284,7 +337,14 @@
   },
   "potion_fountains": {
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "bottled_brews.name",
+      "AdventureQuery": "bottled_brews.query",
+      "Visit": "bottled_brews.bottle",
+      "BattlePrepare": {"rule": "bottled_brews.drink", "priority": 446},
+      "BattleResult": {"rule": "bottled_brews.mixture", "priority": 470}
+    },
+    "attributes": ["chance"],
     "description": "Bottle three doses at a fountain. Drink Hydromel, Berserker or Venus before combat. Mixing Hydromel and Berserker may cost one point of Power until dawn.",
     "messages": {
       "fortune": "Fountain of Fortune",
@@ -300,7 +360,8 @@
     ]
   },
   "tavern_gambling": {
-    "builtin": true,
+    "events": {"Visit": "tavern_cards.visit"},
+    "attributes": ["cost", "duration", "power", "reward"],
     "description": "Spend movement and wager gold at a tavern. Luck and Fortune can win a prize, attract suspicion or spark a brawl. Suspicion fades after four days away from the table.",
     "messages": {
       "collect": "You collect {gold:int} gold.",

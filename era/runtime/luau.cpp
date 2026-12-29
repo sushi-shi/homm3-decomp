@@ -1,4 +1,4 @@
-#include "internal.h"
+#include "events.h"
 #include "syntax.h"
 #include "Luau/BytecodeBuilder.h"
 #include "Luau/Compiler.h"
@@ -14,12 +14,13 @@ namespace {
 using namespace Luau;
 
 // No conversion of VM addresses to strings and no iteration over a hash
-// table. Local mutation is harmless because we instantiate on each call.
+// table. Module locals are instantiated afresh on each call.
 struct CheckSyntax : AstVisitor {
     bool visit(AstExprGlobal* expr) override
     {
         static constexpr const char* globals[] = {
-            "require", "ipairs", "math", "bit32", "table", "assert", "error", "type", "typeof", "select"
+            "require", "ipairs", "math", "bit32", "table", "assert", "error", "type", "typeof",
+            "select", "string", "tonumber", "tostring"
         };
         lookup(globals, expr->name.value, "global");
         return true;
@@ -169,12 +170,35 @@ void sequence(lua_State* L, const char* key, const Names& names)
     lua_setfield(L, -2, key);
 }
 
+// Only scalar values have a stable textual representation. Neither a
+// closure nor a host view can expose its address through a log or an order.
+int scalarText(lua_State* L)
+{
+    switch (lua_type(L, 1)) {
+    case LUA_TNUMBER: case LUA_TSTRING:
+        lua_settop(L, 1);
+        lua_tostring(L, 1);
+        break;
+    case LUA_TBOOLEAN:
+        lua_pushstring(L, lua_toboolean(L, 1) ? "true" : "false");
+        break;
+    case LUA_TNIL:
+        lua_pushliteral(L, "nil");
+        break;
+    default:
+        fail("only scalar values can be printed");
+    }
+    return 1;
+}
+}
+
 class Evaluation {
     const Session& session;
-    const Binding& rule;
-    const Call* call;
-    const Node& prior;
-    std::map<Text, int> imports;
+    const Binding* rule = nullptr;
+    const Call* call = nullptr;
+    const Node* prior = nullptr;
+    EventFrame frame;
+    std::map<Text, int> imports, chunks, sdk;
     unsigned instructions = 50000;
     size_t allocated = 0;
     Node result;
@@ -189,7 +213,8 @@ class Evaluation {
             std::free(old);
             return nullptr;
         }
-        if (size > 4 * 1024 * 1024 - used)
+        const size_t limit = (self.rule ? 4u : 32u) * 1024 * 1024;
+        if (used > limit || size > limit - used)
             return nullptr;
         void* p = std::realloc(old, size);
         if (p)
@@ -208,29 +233,52 @@ class Evaluation {
             luaL_error(L, "%s", "execution budget exhausted");
     }
 
-    void import(lua_State* L, const Text& name)
+    void import(lua_State* L, const Text& path)
     {
-        int& cached = imports[name];
-        require(cached >= 0, "cyclic rule import " + name);
+        const bool api = path.compare(0, 7, "../api/") == 0;
+        // The pack indexes globally unique stems. A relative path may cross
+        // area folders, but it never resolves a filename on the player PC.
+        const auto slash = path.find_last_of('/');
+        require(slash != Text::npos && (path.compare(0, 2, "./") == 0 || path.compare(0, 3, "../") == 0),
+                "expected a relative rule import");
+        const auto name = path.substr(slash + 1);
+        int& cached = (api ? sdk : imports)[name];
+        require(cached >= 0, "cyclic rule import " + path);
         if (cached) {
             lua_getref(L, cached);
             return;
         }
         cached = -1;
-        if (name == "../api/game" || name == "../api/ids") {
-            lua_createtable(L, 0, 2);
-            if (name == "../api/ids") {
-                sequence(L, "skills", session.catalog.at("Skill"));
-                sequence(L, "creatures", session.catalog.at("Creature"));
-            }
-            lua_setreadonly(L, -1, true);
+        if (api) {
+            if (name == "game") {
+                importContext(L, frame);
+            } else if (name == "catalog") {
+                importCatalog(L, session.catalog);
+            } else if (name == "text") {
+                require(!rule, "use a receipt for a planned outcome");
+                importMessages(L, session.game.text);
+            } else if (name == "events" || name == "ids") {
+                lua_createtable(L, 0, 2);
+                if (name == "ids") {
+                    sequence(L, "skills", session.catalog.at("Skill"));
+                    sequence(L, "creatures", session.catalog.at("Creature"));
+                }
+                lua_setreadonly(L, -1, true);
+            } else fail("unknown SDK module " + name);
         } else {
-            require(name.compare(0, 2, "./") == 0, "expected a local rule import");
-            auto it = session.programs.find(name.substr(2));
-            require(it != session.programs.end(), "unknown behavior " + name);
-            const auto& code = it->second;
-            if (luau_load(L, name.c_str(), code.data(), code.size(), 0) != LUA_OK)
-                lua_error(L);
+            auto it = session.programs.find(name);
+            require(it != session.programs.end(), "unknown behavior " + path);
+            int& chunk = chunks[name];
+            if (chunk) {
+                lua_getref(L, chunk);
+            } else {
+                const auto& code = it->second;
+                if (luau_load(L, name.c_str(), code.data(), code.size(), 0) != LUA_OK)
+                    lua_error(L);
+                chunk = lua_ref(L, -1);
+            }
+            // The loaded entry function has no captures. Calling it creates
+            // fresh local tables, helper functions and upvalues per proposal.
             lua_call(L, 0, 1);
             require(lua_istable(L, -1) || lua_isfunction(L, -1), "expected a table or helper function");
         }
@@ -373,18 +421,23 @@ class Evaluation {
         lua_setreadonly(L, -1, true);
     }
 
-    static int invoke(lua_State* L)
+    static int initialize(lua_State* L)
     {
-        auto& e = get(L);
         lua_settop(L, 0);
         luaL_checkstack(L, 96, "nested rule data");
-        for (auto open : {luaopen_base, luaopen_table, luaopen_math, luaopen_bit32}) {
+        for (auto open : {luaopen_base, luaopen_table, luaopen_math, luaopen_bit32, luaopen_string}) {
             lua_pushcfunction(L, open, nullptr);
             lua_call(L, 0, 0);
         }
         lua_getglobal(L, "table");
         lua_pushnil(L);
         lua_setfield(L, -2, "foreach");
+        lua_pop(L, 1);
+        lua_getglobal(L, "string");
+        for (auto key : {"format", "match", "gmatch", "gsub", "pack", "unpack", "packsize"}) {
+            lua_pushnil(L);
+            lua_setfield(L, -2, key);
+        }
         lua_pop(L, 1);
         lua_getglobal(L, "math");
         for (auto key : {"random", "randomseed", "noise"}) {
@@ -397,13 +450,29 @@ class Evaluation {
             lua_pushnil(L);
             lua_setglobal(L, name);
         }
+        lua_pushcfunction(L, scalarText, "tostring");
+        lua_setglobal(L, "tostring");
+        openEvents(L);
         lua_pushcfunction(L, load, "require");
         lua_setglobal(L, "require");
         luaL_sandbox(L);
-        e.import(L, "./" + e.rule.file);
-        if (!e.rule.member.empty()) {
+        return 0;
+    }
+
+    static int invoke(lua_State* L)
+    {
+        auto& e = get(L);
+        lua_settop(L, 0);
+        luaL_checkstack(L, 96, "nested rule data");
+        if (e.frame.handler) {
+            e.import(L, "./" + e.frame.handler->file);
+            invokeHandler(L, e.frame);
+            return 0;
+        }
+        e.import(L, "./" + e.rule->file);
+        if (!e.rule->member.empty()) {
             require(lua_istable(L, -1), "expected a rule collection");
-            lua_rawgetfield(L, -1, e.rule.member.c_str());
+            lua_rawgetfield(L, -1, e.rule->member.c_str());
         }
         require(lua_istable(L, -1), "expected a Rule");
         unsigned budget = 65536;
@@ -419,38 +488,81 @@ class Evaluation {
                 }
                 lua_pop(L, 1);
             }
-            require(found == e.rule.methods, e.rule.name + " method declarations differ from its exports");
+            require(found == e.rule->methods, e.rule->name + " method declarations differ from its exports");
             lua_rawgetfield(L, -1, "initial");
         } else {
             const Trigger& t = e.session.triggers.at(e.call->trigger);
             lua_rawgetfield(L, -1, methods[t.moment]);
             e.snapshot(L, t, e.call->view);
-            push(L, e.prior);
+            push(L, *e.prior);
             lua_call(L, 2, 1);
         }
         e.result = read(L, -1, 0, budget);
         return 0;
     }
 
-public:
-    Evaluation(const Session& s, const Binding& r, const Call* c, const Node& prior)
-        : session(s), rule(r), call(c), prior(prior) {}
-
-    Node execute()
+    void protectedCall(lua_CFunction entry)
     {
-        vm.reset(lua_newstate(allocate, this));
-        if (!vm)
-            fail("cannot allocate rule VM");
         lua_State* L = vm.get();
-        lua_callbacks(L)->userdata = this;
-        lua_callbacks(L)->interrupt = interrupt;
-        if (lua_cpcall(L, invoke, nullptr) != LUA_OK) {
+        if (lua_cpcall(L, entry, nullptr) != LUA_OK) {
             const char* reason = lua_tostring(L, -1);
-            fail(rule.name + " " + (reason ? reason : "rule execution failed"));
+            const auto context = rule ? rule->name : frame.handler->file + "." + frame.handler->member;
+            fail(context + " " + (reason ? reason : "rule execution failed"));
         }
+    }
+
+    void evaluate()
+    {
+        instructions = rule ? 50000 : 250000;
+        if (!vm) {
+            vm.reset(lua_newstate(allocate, this));
+            require(vm != nullptr, "cannot allocate rule VM");
+            lua_callbacks(vm.get())->userdata = this;
+            lua_callbacks(vm.get())->interrupt = interrupt;
+            protectedCall(initialize);
+        }
+        protectedCall(invoke);
+    }
+
+public:
+    explicit Evaluation(const Session& s) : session(s), frame{s} {}
+
+    Node plan(const Binding& binding, const Call* request, const Node& state)
+    {
+        rule = &binding;
+        call = request;
+        prior = &state;
+        evaluate();
         return std::move(result);
     }
+
+    void dispatch(const Handler& h, const void* input, void* draft)
+    {
+        require(!frame.handler, "recursive script dispatch");
+        frame.handler = &h;
+        frame.input = input;
+        frame.draft = draft;
+        evaluate();
+        for (const auto& entry : imports)
+            lua_unref(vm.get(), entry.second);
+        imports.clear();
+        frame.handler = nullptr;
+        frame.input = frame.draft = nullptr;
+    }
 };
+
+void runEvent(const Session& s, const Handler& h, const void* input, void* draft)
+{
+    if (!s.listeners) s.listeners = std::make_shared<Evaluation>(s);
+    const auto machine = s.listeners;
+    try {
+        machine->dispatch(h, input, draft);
+    } catch (...) {
+        // A failed call may still own Lua references to its temporary views.
+        // Destroy that VM before another listener receives the event.
+        s.listeners.reset();
+        throw;
+    }
 }
 
 Text compile(const Text& source)
@@ -465,6 +577,6 @@ Text compile(const Text& source)
 
 Node run(const Session& s, const Binding& b, const Call* call, const Node& state)
 {
-    return Evaluation(s, b, call, state).execute();
+    return Evaluation(s).plan(b, call, state);
 }
 }

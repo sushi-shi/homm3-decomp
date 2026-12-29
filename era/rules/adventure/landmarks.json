@@ -15,7 +15,12 @@
       "needsChanged": "Your needs have changed."
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_services.charity"
+    },
+    "attributes": ["limit", "power", "reward"],
     "bindings": [
       {"name": "novice", "term": {"op": "add", "n": 200}, "at": [{"on": "attribute", "stat": "limit"}]},
       {"name": "training", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "power"}]},
@@ -34,10 +39,19 @@
       "tradeChanged": "The exchange has changed.",
       "another": "Make another exchange or leave.",
       "chooseTrade": "Trade permanent points. Your first trade reserves this week.",
-      "points": "{trade}\nHow many points?"
+      "points": "{trade}\nHow many points?",
+      "emptyMenu": "Nothing is available.",
+      "changedOffer": "The offer has changed.",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_services.exchange"
+    },
+    "attributes": ["limit"],
     "bindings": [
       {"name": "allowance", "term": {"op": "add", "n": 30}, "at": [{"on": "attribute", "stat": "limit"}]}
     ]
@@ -62,7 +76,13 @@
       "warfare": "Warfare"
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_lessons.study",
+      "Lessons": "landmark_lessons.daily"
+    },
+    "attributes": ["cost", "power"],
     "bindings": [
       {"rule": "landmarks_rates.academy", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true, "scale": true}}]},
       {"name": "training", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "power"}]}
@@ -86,7 +106,12 @@
       "chooseTrade": "Choose a trade, or leave with your remaining goods."
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_merchant.barter"
+    },
+    "attributes": ["reward", "power"],
     "bindings": [
       {"name": "buyout", "term": {"op": "add", "n": 500}, "at": [{"on": "attribute", "stat": "reward"}]},
       {"name": "mana", "term": {"op": "add", "n": 60}, "at": [{"on": "attribute", "stat": "power"}]}
@@ -127,7 +152,12 @@
       "delivered": "The Skull brings you {item}."
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_skull.search"
+    },
+    "attributes": ["cost", "limit", "power"],
     "bindings": [
       {"name": "search", "term": {"op": "add", "n": 100}, "at": [{"on": "attribute", "stat": "cost"}]},
       {"name": "searches", "term": {"op": "add", "n": 3}, "at": [{"on": "attribute", "stat": "limit"}]},
@@ -151,7 +181,11 @@
       "learned": "You cast at Expert {school} until Monday, day {day:int}."
     },
     "media": "wog",
-    "builtin": true
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_services.mushroom"
+    }
   },
   "market_of_time": {
     "description": "Spend gold and movement to forget a learned secondary skill. With Warfare, forgetting the combined skill removes all three proficiencies.",
@@ -166,7 +200,14 @@
       "confirm": "Permanently forget {skill} for {gold:int} gold and {movement:int} movement?"
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_services.forget",
+      "MapScan": "landmark_services.marketSites",
+      "MapSite": "landmark_services.marketPlacement"
+    },
+    "attributes": ["cost", "duration"],
     "bindings": [
       {"name": "fee", "term": {"op": "add", "n": 2000}, "at": [{"on": "attribute", "stat": "cost"}]},
       {"name": "travel", "term": {"op": "add", "n": 500}, "at": [{"on": "attribute", "stat": "duration"}]}
@@ -179,7 +220,11 @@
       "hint": "Travel to a friendly town for free."
     },
     "media": "wog",
-    "builtin": true
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_services.portal"
+    }
   },
   "mysterious_dwelling": {
     "description": "Each hero may buy one surprise army of seven groups from their homeland. The hero's level and the age of the map set the strength of the first offer.",
@@ -199,7 +244,12 @@
       "priceChanged": "The price has changed."
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_armies.dwelling"
+    },
+    "attributes": ["limit", "growth"],
     "bindings": [
       {"rule": "landmarks_rates.tier", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
       {"rule": "landmarks_rates.group", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]}
@@ -222,7 +272,12 @@
       "wonResources": "You win {amount:int} {resource}."
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_palace.play"
+    },
+    "attributes": ["duration", "cost", "limit", "reward"],
     "bindings": [
       {"name": "entry", "term": {"op": "add", "n": 300}, "at": [{"on": "attribute", "stat": "duration"}]},
       {"name": "stake", "term": {"op": "add", "n": 100}, "at": [{"on": "attribute", "stat": "cost"}]},
@@ -255,7 +310,13 @@
       "warfare": "Warfare"
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_lessons.study",
+      "Lessons": "landmark_lessons.daily"
+    },
+    "attributes": ["cost", "power"],
     "bindings": [
       {"rule": "landmarks_rates.wizardry", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true, "scale": true}}]},
       {"name": "training", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "power"}]}
@@ -284,7 +345,13 @@
       "recruitFrom": "Recruit from {town}"
     },
     "media": "wog",
-    "builtin": true
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_armies.stones",
+      "TownList": "landmark_armies.towns",
+      "TownOrders": "landmark_armies.order"
+    }
   },
   "transformation_altar": {
     "description": "Once per week at each altar, transform eligible stacks into other troops of their tier. Spend spell points to choose the odds of a particular faction.",
@@ -303,7 +370,12 @@
       "result": "{count:int} stacks have changed."
     },
     "media": "wog",
-    "builtin": true,
+    "events": {
+      "Landmark": "landmark_guide.describe",
+      "AdventureQuery": "landmark_guide.inspect",
+      "Visit": "landmark_altar.transform"
+    },
+    "attributes": ["limit"],
     "bindings": [
       {"name": "mana", "term": {"op": "add", "n": 100}, "at": [{"on": "attribute", "stat": "limit"}]}
     ]

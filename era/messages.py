@@ -1,19 +1,8 @@
-"""Compile feature text to literal spans and typed substitutions for the native linker."""
-from pathlib import Path
+"""Compile feature text to literal spans and typed substitutions for scripts and receipts."""
 import re
 from string import Formatter
 
 NAME = re.compile(r"[a-z][a-zA-Z0-9_]{0,31}")
-# Message names are also member names in the C++17 consumer.
-RESERVED = frozenset("""
-alignas alignof and and_eq asm auto bitand bitor bool break case catch char char16_t char32_t
-class compl const constexpr const_cast continue decltype default delete do double dynamic_cast
-else enum explicit export extern false float for friend goto if inline int long mutable namespace
-new noexcept not not_eq nullptr operator or or_eq private protected public register reinterpret_cast
-return short signed sizeof static static_assert static_cast struct switch template this thread_local
-throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t while
-xor xor_eq
-""".split())
 
 
 def compile_text(source):
@@ -63,7 +52,7 @@ def compile_feature(feature, content):
             raise ValueError(f"{feature}.{section}expected a nonempty group of messages")
         result = {}
         for key, value in entries.items():
-            if not NAME.fullmatch(key) or key in RESERVED or "__" in key:
+            if not NAME.fullmatch(key) or "__" in key:
                 raise ValueError(f"{feature} invalid message name {key}")
             if not section and type(value) is dict:
                 result[key] = group(value, key + ".")
@@ -72,73 +61,33 @@ def compile_feature(feature, content):
         return result
 
     if "messages" in content:
-        if not content.get("builtin"):
-            raise ValueError(f"{feature} expected messages owned by a built-in")
         content["messages"] = group(content["messages"])
     for rule in content.get("bindings", []):
         if type(rule) is dict and "receipt" in rule:
             rule["receipt"] = phrase("receipt", rule["receipt"])
 
 
-def headers(modules):
-    """Emit the engine's typed calls and link contracts, never the wording."""
-    tags = {"num": set(), "str": set()}
-    members, link = ["struct Messages {"], []
+def declarations(modules):
+    """Emit the exact signatures the Lua author calls, without embedding translations."""
+    from events import field
 
-    def signature(path, fields):
-        if not fields:
-            return "Message<>"
-        if len(fields) == 1:
-            return "Message<int64_t>" if fields[0].endswith(":int") else "Message<std::string>"
-        args = []
-        for field in fields:
-            name, _, spec = field.partition(":")
-            if name in RESERVED or "__" in name:
-                raise ValueError(f"{path} invalid argument name {name}")
-            tag = "num" if spec else "str"
-            tags[tag].add(name)
-            args.append(f"{tag}::{name}")
-        return f"NamedMessage<{', '.join(args)}>"
+    lines = ["--!strict", "-- Generated from the selected content roots.", "export type Messages = {"]
 
-    def group(entries, path, source, indent):
-        keys = sorted(entries)
-        names = ", ".join(f'"{key}"' for key in keys)
-        members.append(indent + "struct {")
-        link.append(f'        {source}.record({{{names}}});')
-        for key in keys:
-            target = f"{path}.{key}"
-            node = entries[key]
-            # A compiled sentence has a list of fields. A section can
-            # itself contain a sentence named "fields".
-            if not isinstance(node.get("fields"), list):
-                group(node, target, f'{source}.at("{key}")', indent + "    ")
+    def group(entries, indent):
+        for name, value in sorted(entries.items()):
+            prefix = indent + "read " + field(name) + ": "
+            if not isinstance(value.get("fields"), list):
+                lines.append(prefix + "{")
+                group(value, indent + "    ")
+                lines.append(indent + "},")
                 continue
-            fields = node["fields"]
-            members.append(f"{indent}    {signature(target, fields)} {key};")
-            quoted = ", ".join(f'"{field}"' for field in fields)
-            link.append(f'        this->{target}.load({source}, "{key}", {{{quoted}}});')
-        members.append(f"{indent}}} {path.rsplit('.', 1)[-1]};")
+            args = []
+            for decl in value["fields"]:
+                key, _, tag = decl.partition(":")
+                args.append("read " + field(key) + (": number" if tag else ": string"))
+            argument = "{" + ", ".join(args) + "}" if args else ""
+            lines.append(prefix + "(" + argument + ") -> string,")
 
-    for feature, content in sorted(modules.items()):
-        if "messages" not in content:
-            continue
-        if feature in RESERVED or "__" in feature or feature == "load":
-            raise ValueError(f"{feature} invalid message owner")
-        link.append(f'    if (feature == "{feature}") {{')
-        group(content["messages"], feature, "data", "    ")
-        link.extend(["        return;", "    }"])
-    members.extend(["    void load(const std::string& feature, const Rules::Node& data);", "};"])
-    declarations = []
-    for tag, value in (("num", "int64_t"), ("str", "std::string")):
-        declarations.append(f"namespace {tag} {{")
-        declarations.extend(f"struct {name} {{ {value} value; }};" for name in sorted(tags[tag]))
-        declarations.append("}")
-    return {"native_messages.inc": declarations + members, "native_messages_link.inc": link}
-
-
-if __name__ == "__main__":
-    import sys
-    from pack import ROOT, collect, publish
-    _, modules, _ = collect([ROOT])
-    for filename, lines in headers(modules).items():
-        publish(Path(sys.argv[1]) / filename, ("\n".join(lines) + "\n").encode())
+    group({k: v["messages"] for k, v in modules.items() if "messages" in v}, "    ")
+    lines += ["}", "", "return (nil :: unknown) :: Messages"]
+    return "\n".join(lines) + "\n"

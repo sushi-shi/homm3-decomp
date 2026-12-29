@@ -1,7 +1,8 @@
 {
   "balanced_army": {
     "description": "On random maps, new heroes spend 4,000 fight value on starting troops and war machines. Specialty troops get first pick. Fleeing or surrendering will not reroll the army.",
-    "builtin": true,
+    "events": {"StartingArmy": "hero_armies.draft", "ArmyBudget": "hero_armies.distribute"},
+    "attributes": ["limit"],
     "bindings": [
       {"name":"budget","term":{"op":"add","n":4000},"at":[{"on":"attribute","stat":"limit"}]}
     ]
@@ -13,7 +14,12 @@
       "ballista": "The Ballista gains one point of Attack or Defense per hero level. At level 5 the bonuses are +{attack:int} Attack and +{defense:int} Defense.",
       "troops": "These creatures and their upgrades have +1 Speed. They gain one point of Attack or Defense per hero level. At level 5 the bonuses are +{attack:int} Attack and +{defense:int} Defense."
     },
-    "builtin": true,
+    "events": {
+      "Champion": "hero_talents.elementals",
+      "CreatureSpecialty": "hero_talents.growth",
+      "Description": "hero_talents.troops"
+    },
+    "attributes": ["power"],
     "bindings": [
       {"rule":"heroes_rates.attack","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]}
     ]
@@ -24,7 +30,12 @@
       "offer": "{teacher} can teach {student} for {experience:int} experience. Spend {movement:int} movement points from each hero?",
       "tutoring": "Bank teaching experience on leveling. For example, reaching level 10 adds {credit:int}. At meetings both heroes spend one movement point per {experience:int} experience taught."
     },
-    "builtin": true,
+    "events": {
+      "HeroLevel": "hero_education.award",
+      "ShareExperience": "hero_education.teach",
+      "Description": "hero_education.tutoringText"
+    },
+    "attributes": ["reward", "power"],
     "bindings": [
       {"rule":"heroes_rates.credit","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
       {"rule":"heroes_rates.lesson","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]}
@@ -38,7 +49,13 @@
       "seamanship": "+{rank:int} Attack and Defense at sea.",
       "specialty": "{{Navigation}}\n\nImproves the Navigation bonus by 5% per level and counts as one higher rank when boarding or landing."
     },
-    "builtin": true,
+    "events": {
+      "Navigation": "hero_sailing.sailing",
+      "MapRules": "hero_sailing.travel",
+      "SailingSkill": "hero_sailing.school",
+      "Description": "hero_sailing.describe"
+    },
+    "attributes": ["duration", "power"],
     "bindings": [
       {"rule":"heroes_rates.boarding","at":[{"on":"attribute","stat":"duration","allow":{"add":true}}]},
       {"name":"seaBonus","term":{"op":"scale","n":2000},"at":[{"on":"attribute","stat":"power"}]}
@@ -51,7 +68,12 @@
       "experience": "{artifact} for {experience:int} XP",
       "movement": "{artifact} for {movement:int} movement for {days:int} mornings"
     },
-    "builtin": true,
+    "events": {
+      "HeroCommand": "hero_offerings.sacrifice",
+      "Turn": {"rule": "hero_offerings.provisions", "priority": 2000},
+      "BattlePrepare": "hero_offerings.supplies"
+    },
+    "attributes": ["reward", "power", "duration"],
     "bindings": [
       {"rule":"heroes_rates.sacrifice","at":[{"on":"attribute","stat":"reward","allow":{"add":true}}]},
       {"rule":"heroes_rates.scrollMana","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]},
@@ -64,7 +86,8 @@
       "offer": "Study {spell} for {gold:int} gold",
       "insufficientGold": "You cannot afford this lesson."
     },
-    "builtin": true,
+    "events": {"ScreenCommand": "hero_education.guild", "GuildQuote": "hero_education.tuition"},
+    "attributes": ["cost"],
     "bindings": [
       {"rule":"heroes_rates.tuition","at":[{"on":"attribute","stat":"cost","allow":{"add":true}}]}
     ]
@@ -78,7 +101,12 @@
       "chooseSpell": "Choose one spell to learn with Eagle Eye.",
       "skill": "With a spellbook, choose a new spell on leveling, up to level {level:int} if Wisdom permits."
     },
-    "builtin": true,
+    "events": {
+      "FactionSetup": "hero_education.eaglePolicy",
+      "HeroLevel": "hero_education.eagle",
+      "Description": "hero_education.eagleText"
+    },
+    "attributes": ["limit"],
     "bindings": [
       {"rule":"heroes_rates.spellLimit","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]}
     ]
@@ -89,7 +117,8 @@
       "granted": "Learning grants +1 {stat}.",
       "skill": "Each level brings a {chance} chance of an extra primary skill point."
     },
-    "builtin": true,
+    "events": {"HeroLevel": "hero_education.learn", "Description": "hero_education.learningText"},
+    "attributes": ["chance"],
     "bindings": [
       {"rule":"heroes_rates.learning","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]}
     ]
@@ -100,7 +129,8 @@
       "discovery": "{hero} discovers a new spell through weekly research.",
       "skill": "Each week a Scholar with a spellbook has a {chance} chance to discover an unknown spell up to level {level:int} if Wisdom permits."
     },
-    "builtin": true,
+    "events": {"Research": "hero_education.research", "Description": "hero_education.scholarText"},
+    "attributes": ["chance", "limit"],
     "bindings": [
       {"rule":"heroes_rates.research","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]},
       {"rule":"heroes_rates.spellLimit","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]}
@@ -122,7 +152,14 @@
       "commanderFlies": "The Commander can fly.",
       "commanderStare": "The Commander gains Death Stare."
     },
-    "builtin": true,
+    "events": {
+      "FactionSetup": "hero_talents.policy",
+      "Champion": "hero_talents.elementals",
+      "Specialist": "hero_talents.talent",
+      "AutomaticSpell": "hero_talents.frequency",
+      "HeroSheet": "hero_talents.describe"
+    },
+    "attributes": ["power", "health", "reward"],
     "bindings": [
       {"rule":"heroes_rates.damage","at":[{"on":"attribute","stat":"power","allow":{"add":true}}]},
       {"rule":"heroes_rates.health","at":[{"on":"attribute","stat":"health","allow":{"scale":true}}]},

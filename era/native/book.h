@@ -29,9 +29,6 @@ template<class Request, class Response> struct Stage;
 
 using Metric = Rules::Metric;
 
-using Rules::unitsOf;
-using Rules::priceOf;
-
 struct Book;
 struct Computation {
     std::string owner;
@@ -64,15 +61,14 @@ struct Book {
         mutable std::map<std::array<int,8>,int> amounts;
     };
     std::map<std::string,std::map<Metric,Attribute>,std::less<>> attributes;
-    void metrics(const char* feature, std::initializer_list<Metric> names);
     void attach(const std::string& feature, Metric stat, int trigger);
     int measure(const char* feature, Metric stat, int base, int rank=0, int level=0,
                 int low=0, int high=INT_MAX, Rules::Amount amount={}) const;
 
     using Names = std::set<std::string, std::less<>>;
-    Names installed, available, enabled;
-    // Values reflect game-owned, saved options. Only compiled services
-    // with an explicit default can receive updates from a game dialog.
+    Names enabled, tools;
+    // The feature supplies its initial value. Saved settings are restored
+    // by the host before live play.
     std::map<std::string,int,std::less<>> options;
     std::array<std::vector<Computation>, eventCount> services;
     Draw random = nullptr;
@@ -87,9 +83,7 @@ struct Book {
         std::array<int,7> endowment{};
     } data;
 
-    bool has(const char* feature) const { return installed.count(feature) != 0; }
     bool selected(const char* feature) const { return enabled.count(feature) != 0; }
-    void configure(const char* feature,int initial);
     int setting(const char* feature) const;
     void priority(const char* feature,Event stage,int order);
     int roll(int low, int high) const;
@@ -99,14 +93,8 @@ struct Book {
     void read(const Rules::Session& s, const Rules::Node&, bool enabled);
     void link();
 
-    // A built-in is executable game code. It can only be selected by
-    // name. A pack cannot install a computation or change its order.
-    template<class... Operations> void system(const char* name, Operations... operations)
-    {
-        available.insert(name);
-        if (has(name))
-            (add(name,operations), ...);
-    }
+    // Only shared engine definitions and the separate editor use native
+    // operations. Ordinary features subscribe through the pack.
     template<class In, class Out> void add(const char* name, void (*operation)(const Book&,const In&,Out&))
     {
         auto& table = services[Stage<In, Out>::key];

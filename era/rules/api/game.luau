@@ -1,6 +1,6 @@
 --!strict
 -- A bound rule reads one snapshot and its own stored value.
--- Tables here are values. There are no calls back into the game.
+-- Snapshots and plans are values. Event handlers may also use the context below.
 local Id = require("./ids")
 
 export type Wallet = {read [Id.Resource]: number?}
@@ -82,4 +82,26 @@ export type Rule<S = nil, C = nil> = {
     read gain: PlanFn<Gain, S, Advance>?,
 }
 
-return table.freeze({})
+-- Optional context for event handlers. Formula and plan evaluations have no
+-- access to a live turn, its random stream or another feature's mutable state.
+export type Attribute = "cost" | "reward" | "power" | "chance" | "limit" | "duration" | "growth" | "health"
+export type Facts = {
+    read of: string?, read rank: number?, read level: number?, read low: number?, read high: number?,
+    read creature: number?, read resource: number?, read quantity: number?,
+}
+export type Context = {
+    read feature: () -> string,
+    read enabled: (feature: string) -> boolean,
+    read setting: (feature: string) -> number,
+    read name: (kind: "unit" | "units" | "artifact" | "spell" | "skill", id: number) -> string,
+    read roll: (low: number, high: number) -> number,
+    read measure: (stat: Attribute, base: number, facts: Facts?) -> number,
+    read limit: (key: string, fallback: number?) -> number,
+    read trait: (unit: number, key: string, fallback: number?) -> number,
+    read skillRate: (id: number, rank: number, fallback: number) -> number,
+    read fromBits: (bits: number) -> number,
+    read toBits: (value: number) -> number,
+}
+
+-- The runtime supplies the implementation in the sandbox.
+return (nil :: unknown) :: Context

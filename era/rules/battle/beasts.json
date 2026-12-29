@@ -1,6 +1,7 @@
 {
   "death_stare": {
-    "builtin": true,
+    "events": {"StackAction": "creature_orders.stare", "Description": "creature_orders.stareHint"},
+    "attributes": ["power", "limit"],
     "bindings": [
       {"rule": "beasts_rates.stare", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
       {"name": "reach", "term": {"op": "add", "n": 1}, "at": [{"on": "attribute", "stat": "limit"}]}
@@ -12,7 +13,12 @@
     }
   },
   "devils_sacrifice": {
-    "builtin": true,
+    "events": {
+      "Creature": "creature_orders.devilCasts",
+      "StackAction": "creature_orders.sacrifice",
+      "Description": "creature_orders.sacrificeHint"
+    },
+    "attributes": ["health", "limit", "cost"],
     "bindings": [
       {"rule": "beasts_rates.sacrifice", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
       {"name": "donorBudget", "term": {"op": "scale", "n": 11000}, "at": [{"on": "attribute", "stat": "cost"}]},
@@ -25,7 +31,11 @@
     }
   },
   "elemental_suppression": {
-    "builtin": true,
+    "events": {
+      "Scenario": "army_lessons.replaceEagleEye",
+      "BattleDeploy": {"rule": "army_lessons.suppress", "priority": 320},
+      "Description": "army_lessons.suppressionHint"
+    },
     "description": "Eagle Eye replaces spell learning with elemental suppression. Each point of advantage from training, specialty and relics takes one rank from all four of the opposing hero's magic schools in combat.",
     "messages": {
       "skill": "Elemental Suppression",
@@ -35,7 +45,8 @@
     }
   },
   "interceptors": {
-    "builtin": true,
+    "events": {"Description": "army_lessons.guardHint"},
+    "attributes": ["chance"],
     "media": "wog",
     "definitions": {"creatures": {"warZealot": {"fightRate": 500}}},
     "bindings": [
@@ -47,7 +58,8 @@
     }
   },
   "creature_relationships": {
-    "builtin": true,
+    "events": {"CompanyRelations": "army_lessons.camp"},
+    "attributes": ["chance"],
     "bindings": [
       {"rule": "beasts_rates.quarrel", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
     ],
@@ -59,7 +71,16 @@
     }
   },
   "enhanced_monsters": {
-    "builtin": true,
+    "events": {
+      "FactionSetup": "monster_roster.enhance",
+      "Creature": "monster_roster.stats",
+      "MonsterPerk": "monster_instincts.perks",
+      "TroopLoss": "monster_instincts.decay",
+      "MagicExposure": "monster_instincts.exposure",
+      "Instinct": "monster_instincts.instincts",
+      "Description": "monster_instincts.describe"
+    },
+    "attributes": ["growth", "chance", "health", "power", "duration"],
     "media": "wog",
     "description": "Revise troop statistics and costs. Species gain distinctive attacks, counters, speed, wards, vulnerabilities and recovery. Large Ghost armies dwindle each morning.",
     "messages": {
@@ -120,11 +141,16 @@
     ]
   },
   "masters_of_life": {
-    "builtin": true,
+    "events": {"Turn": {"rule": "army_lessons.trainRecruits", "priority": 2800}},
     "description": "Starting on day two, heroes train their peasants and native first-tier recruits into upgraded first-tier troops each morning. Necropolis and the neutral town are excluded."
   },
   "metamorphs": {
-    "builtin": true,
+    "events": {
+      "Metamorph": "metamorph_forms.reshape",
+      "Description": "metamorph_forms.describe",
+      "CreatureRanks": {"rule": "metamorph_forms.abilities", "priority": 1100}
+    },
+    "attributes": ["limit", "power"],
     "media": "wog",
     "bindings": [
       {"rule": "beasts_rates.metamorph", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
@@ -140,7 +166,12 @@
     }
   },
   "piercing_shot": {
-    "builtin": true,
+    "events": {
+      "Creature": "creature_orders.crossbow",
+      "Bolt": "creature_orders.bolt",
+      "Description": "creature_orders.boltHint"
+    },
+    "attributes": ["power"],
     "description": "Crossbowmen ignore 10% of Defense. Marksmen trade their second shot for a heavier bolt that ignores 20% plus three Defense and can pierce through to the next enemy. Air Shield stops penetration.",
     "messages": {
       "singular": "Crossbowman",

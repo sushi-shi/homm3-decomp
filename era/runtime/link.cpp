@@ -201,13 +201,9 @@ void filter(const Session& session, const Node& n, Trigger& t)
             "roster and attribute terms must name a stat");
     require(t.source == Attribute || !n.has("of"), "only an attribute can target another ability");
     if (t.source == Attribute) {
-        static constexpr const char* names[] = {
-            "cost", "reward", "power", "chance", "limit", "duration", "growth", "health"
-        };
-        static_assert(std::size(names) == Metrics);
         n.record({"on", "stat", "of", "allow"});
         require(t.owner == Stateless, "an ability attribute cannot read private state");
-        t.stat = lookup(names, n.at("stat").string(), "ability attribute");
+        t.stat = lookup(attributes, n.at("stat").string(), "ability attribute");
     } else if (t.source == Roster) {
         const auto& stat = n.at("stat");
         if (stat.type == Node::String) {
@@ -534,6 +530,22 @@ Session::Session(std::vector<File> files) : game(*this)
             catalog.at("Skill").size() == Skills && catalog.at("Resource").size() == Resources &&
             catalog.at("Track").size() == Tracks && catalog.at("Condition").size() == Conditions &&
             catalog.at("Ability").size() == Abilities, "inconsistent engine catalogue");
+    // A shared module is a pack-local listener group, never a global switch.
+    // It accompanies only its own root and gets no entry in the launcher.
+    std::set<Text> selected, unique;
+    for (const auto& f : files)
+        if (f.enabled) selected.insert(f.name);
+    for (auto& f : files) {
+        if (!f.feature && f.name.compare(0, 8, "_shared_") == 0) {
+            f.name.erase(0, 8);
+            require(!f.name.empty(), "missing shared module name");
+            f.shared = f.feature = true;
+            const auto group = literal(*f.source);
+            for (const auto& name : group.at("with").list(512))
+                f.enabled |= selected.count(name.string()) != 0;
+        }
+        require(unique.insert(f.name).second, "duplicate module " + f.name);
+    }
     std::sort(files.begin(), files.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
     // Saved enum values and map keys use positions in the engine catalog.
     identity = fingerprint(14695981039346656037ULL, schemaMarker);
@@ -561,23 +573,45 @@ Session::Session(std::vector<File> files) : game(*this)
     std::map<Text, Text> exclusive;
     std::map<std::pair<int, int>, Text> titles;
     std::map<int, std::set<int>> staged;
-    std::set<Text> builtins;
+    std::vector<Handler> handlers;
     std::vector<Modifier> modifiers;
     for (const auto& f : files) {
         if (!f.feature)
             continue;
         try {
             Node data = literal(*f.source);
-            data.record({"bindings", "exclusive", "definitions", "builtin", "messages"});
-            require(!data.has("messages") || data.has("builtin"), "unexpected built-in messages");
-            require(data.has("bindings") || data.has("definitions") || data.has("builtin"), "empty feature");
-            if (data.has("builtin")) {
-                require(data.at("builtin").flag(), "invalid built-in marker");
-                game.text.load(f.name, data.get("messages"));
-                builtins.insert(f.name);
-                if (f.enabled)
-                    game.installed.insert(f.name);
+            if (f.shared)
+                data.record({"with", "events", "messages"});
+            else
+                data.record({"bindings", "exclusive", "definitions", "events", "attributes",
+                             "messages", "setting", "staged", "tool"});
+            require(data.has("bindings") || data.has("definitions") || data.has("events") ||
+                    data.has("setting") || data.has("attributes") || data.has("tool"), "empty feature");
+            const bool editor = f.name == "development_arena" || f.name == "development_tiles" ||
+                                f.name == "development_editor";
+            require(editor == data.has("tool"), "developer tool name mismatch");
+            if (editor) {
+                data.record({"tool"});
+                if (data.at("tool").flag() && f.enabled) game.tools.insert(f.name);
             }
+            if (data.has("messages"))
+                game.text.sections[f.name].read(data.at("messages"));
+            if (data.has("setting")) {
+                const int initial = data.at("setting").integer();
+                if (f.enabled) game.options.emplace(f.name, initial);
+            }
+            if (data.has("attributes")) {
+                auto& stats = game.attributes[f.name];
+                for (const Node& name : data.at("attributes").list(Metrics)) {
+                    const Metric stat = Metric(lookup(attributes, name.string(), "attribute"));
+                    require(stats.try_emplace(stat).second, "duplicate attribute");
+                }
+            }
+            if (data.has("events"))
+                bindEvents(*this, f, data.at("events"), handlers);
+            if (data.has("staged"))
+                require(data.at("staged").flag() && data.has("bindings") && data.has("events"),
+                        "staged visit requires a visit rule and event handler");
             if (data.has("definitions"))
                 game.read(*this, data.at("definitions"), f.enabled);
             if (data.has("exclusive")) {
@@ -597,7 +631,7 @@ Session::Session(std::vector<File> files) : game(*this)
                 for (size_t j = installed; j < triggers.size(); ++j) {
                     auto& t = triggers[j];
                     if (t.source == Visit) {
-                        if (data.has("builtin")) {
+                        if (data.has("staged")) {
                             auto& sites = staged[t.object];
                             require(sites.empty() || (t.subtype >= 0 && !sites.count(-1) && !sites.count(t.subtype)),
                                     "ambiguous staged visit at " + Text(t.title));
@@ -609,7 +643,9 @@ Session::Session(std::vector<File> files) : game(*this)
                     }
                 }
                 graph = local;
-                features.push_back({f.name, featureHeader(*f.source)});
+                game.enabled.insert(f.name);
+                if (!f.shared)
+                    features.push_back({f.name, featureHeader(*f.source)});
             } else {
                 // Check the whole pack at link time, even when the profile
                 // picks a different provider. Keep only the selected rules.
@@ -625,16 +661,9 @@ Session::Session(std::vector<File> files) : game(*this)
             fail(f.name + " " + e.what());
         }
     }
-    for (const auto& feature : features)
-        game.enabled.insert(feature.name);
-    game.link();
-    for (const auto& m : modifiers) {
-        require(builtins.count(m.target), "unknown ability " + m.target);
+    for (const auto& m : modifiers)
         game.attach(m.target, m.stat, m.trigger);
-    }
-    for (const auto& id : builtins)
-        require(game.available.count(id), "unsupported built-in " + id);
-    for (const auto& id : game.enabled)
-        require(!game.available.count(id) || builtins.count(id), "reserved built-in name " + id);
+    installEvents(*this, handlers);
+    game.link();
 }
 }

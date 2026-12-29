@@ -3,9 +3,48 @@
     "group": "Map setup",
     "description": "Choose special rules at the start of the map and review them in the Quest Log. With random laws, choose the pool to draw from.",
     "messages": {
-      "selectLaws": "Choose the laws of this land ({page:int} of 2)"
+      "selectLaws": "Choose the laws of this land ({page:int} of 2)",
+      "groundFlyers": "Fliers walk and cannot be retaliated against.",
+      "reverseSpeed": "Slow creatures become fast and fast creatures become slow.",
+      "sundayDiscount": "Recruitment costs half as much gold on Sundays. Computers pay half from day two.",
+      "makePlains": "Heroes leave Magic Plains in their wake each morning.",
+      "strikeTwice": "Creatures attack twice.",
+      "dailyGrowth": "Each army stack grows by 4% daily up to 100,000 troops.",
+      "boarDwelling": "Dwellings also offer Boars or Air Elementals.",
+      "heroExperience": "Starting heroes and tavern recruits begin with at least 5,000 experience.",
+      "doubleArtifacts": "Find a second copy of artifacts lying on the map.",
+      "darkness": "Darkness closes over explored land.",
+      "doubleMovement": "Heroes have twice the usual movement.",
+      "changeMines": "Mines change production each week.",
+      "monthlyVisits": "Training sites can be visited again each month.",
+      "manyCapitols": "Every town can build a Capitol.",
+      "eliteUpgrade": "Heroes' upgraded tier seven troops rise to tier eight.",
+      "levelGift": "Each level gained earns an artifact.",
+      "rogueAmbush": "Rogues and Water Elementals ambush travellers.",
+      "breath": "All creatures have a breath attack in melee.",
+      "noShooters": "Shooters lose ranged attacks and gain 50% health.",
+      "everyGrail": "Every town starts with a Grail building.",
+      "townBanners": "Towns fly a Warlord's Banner. Neutral towns guard it.",
+      "journal": "{{Laws of this land}}",
+      "openLog": "Open the Quest Log?",
+      "unavailable": "{law} (unavailable)",
+      "waterRaid": "{hero} is surrounded by Water Elementals!",
+      "landRaid": "{hero} is ambushed by Rogues!",
+      "raidChest": "The Rogues left a chest of stolen gold.",
+      "singleGift": "{hero} earns an artifact.",
+      "severalGifts": "{hero} earns several artifacts.",
+      "pair": "Another {item} lies nearby."
     },
-    "builtin": true,
+    "events": {
+      "MapCharter": "scenario_charter.charter",
+      "RuleCreature": "scenario_charter.creature",
+      "RuleCompany": "scenario_charter.company",
+      "AdventureEnter": {"rule": "scenario_charter.ambush", "priority": 770},
+      "HeroLevel": {"rule": "scenario_charter.gifts", "priority": 600},
+      "RulePair": "scenario_charter.pair",
+      "RuleBanner": "scenario_charter.banner"
+    },
+    "attributes": ["chance", "health", "growth", "power", "reward", "limit"],
     "bindings": [
       {"name": "melee", "term": {"op": "baseRate", "n": 5000}, "at": [{"on": "attribute", "stat": "health"}]},
       {"rule": "world_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
@@ -21,7 +60,16 @@
     "messages": {
       "selectPool": "Select the pool for two random laws ({page:int} of 2)"
     },
-    "builtin": true,
+    "events": {
+      "MapCharter": "scenario_charter.charter",
+      "RuleCreature": "scenario_charter.creature",
+      "RuleCompany": "scenario_charter.company",
+      "AdventureEnter": {"rule": "scenario_charter.ambush", "priority": 770},
+      "HeroLevel": {"rule": "scenario_charter.gifts", "priority": 600},
+      "RulePair": "scenario_charter.pair",
+      "RuleBanner": "scenario_charter.banner"
+    },
+    "attributes": ["chance", "health", "growth", "power", "reward", "limit"],
     "bindings": [
       {"name": "melee", "term": {"op": "baseRate", "n": 5000}, "at": [{"on": "attribute", "stat": "health"}]},
       {"rule": "world_rates.growth", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},

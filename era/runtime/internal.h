@@ -130,8 +130,10 @@ struct Grant {
 struct File {
     Text name;
     const Text* source;
-    bool feature, enabled;
+    bool feature, enabled, shared = false;
 };
+
+class Evaluation;
 
 struct Session {
     Catalog catalog;
@@ -140,6 +142,8 @@ struct Session {
     };
     std::vector<Feature> features;
     Native::Book game;
+    // The event VM caches module code. Each delivery starts with fresh exports.
+    mutable std::shared_ptr<Evaluation> listeners;
     std::vector<Encounter> encounters;
     std::map<Text, Text> programs;
     std::vector<Binding> bindings;
@@ -158,6 +162,11 @@ struct Session {
     Memory restore(const Text& bytes) const;
     Plan evaluate(const Call& call, int index, const Memory& state) const;
 };
+
+inline constexpr const char* attributes[] = {
+    "cost", "reward", "power", "chance", "limit", "duration", "growth", "health"
+};
+static_assert(std::size(attributes) == Metrics);
 
 inline constexpr const char* methods[] = {
     "value", "use", "dawn", "dusk", "deploy", "round", "hit", "acted", "result", "gain"
@@ -178,6 +187,17 @@ int lookup(const char* const (&names)[N], const Text& key, const char* what)
         fail("unknown " + Text(what) + " " + key);
     return int(it - std::begin(names));
 }
+
+// Every listener is linked to exactly one channel and one exported function.
+struct Handler {
+    Text owner, file, member;
+    Event channel;
+    int order;
+};
+
+void bindEvents(const Session& session, const File& source, const Node& events,
+                std::vector<Handler>& handlers);
+void installEvents(Session& session, const std::vector<Handler>& handlers);
 
 bool identifier(const Text& name);
 void checkOwner(Owner scope, unsigned id);

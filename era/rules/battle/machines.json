@@ -5,7 +5,8 @@
       "hint": "Reduces the price and travel time of field repairs after victory.",
       "offer": "{hero} can repair the {machine} for {gold:int} gold and {movement:int} movement points. Proceed?"
     },
-    "builtin": true,
+    "events": {"BattleReward": "machine_skills.repairs", "Description": "machine_skills.repairHint"},
+    "attributes": ["cost", "duration"],
     "bindings": [
       {"name": "gold", "rule": "machines_rates.repair", "at": [{"on": "attribute", "stat": "cost", "allow": {"scale": true}}]},
       {"name": "travel", "rule": "machines_rates.repair", "at": [{"on": "attribute", "stat": "duration", "allow": {"scale": true}}]}
@@ -16,7 +17,7 @@
     "messages": {
       "discard": "Discard {item} (quantity {quantity:int})?"
     },
-    "builtin": true
+    "events": {"Scenario": "machine_skills.capture", "HeroCommand": "machine_skills.discard"}
   },
   "buy_all": {
     "description": "Recruit affordable town defenders in one purchase, starting at the highest tier. Check the army and the total cost before accepting.",
@@ -29,9 +30,16 @@
       "noRoom": "No room for new troops.",
       "noFunds": "Insufficient resources.",
       "confirm": "Recruit defenders for {price}?",
-      "confirmFree": "Recruit defenders for free?"
+      "confirmFree": "Recruit defenders for free?",
+      "wood": "wood",
+      "mercury": "mercury",
+      "ore": "ore",
+      "sulfur": "sulfur",
+      "crystal": "crystal",
+      "gems": "gems",
+      "gold": "gold"
     },
-    "builtin": true
+    "events": {"BulkOrder": "town_recruitment.recruit", "TownNote": "town_recruitment.hint"}
   },
   "machine_upgrades": {
     "description": "Town workshops sell three upgrades per day, up to hero level. Stronger machines slow targets, restore mana, revive troops or throw fire. Click a machine on the hero sheet to change deployment.",
@@ -56,7 +64,16 @@
       "slowOne": "{unit} slows down!",
       "slowMany": "{units} slow down!"
     },
-    "builtin": true,
+    "events": {
+      "MachineRules": "machine_profiles.workshops",
+      "StockOrder": "equipment_orders.improve",
+      "MachineNote": "machine_profiles.note",
+      "MachineDone": "machine_combat.aftermath",
+      "MachineStack": "machine_combat.stack",
+      "BattleAction": "machine_combat.treatment",
+      "TentNote": "machine_combat.healing"
+    },
+    "attributes": ["power", "health"],
     "bindings": [
       {"rule": "machines_rates.efficiency", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
       {"rule": "machines_rates.catapult", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]}
@@ -72,7 +89,16 @@
       "openGroundTent": "Brings one First Aid Tent on open ground.",
       "openGroundBallista": "Brings one Ballista on open ground."
     },
-    "builtin": true,
+    "events": {
+      "MachineRules": "machine_profiles.field",
+      "Creature": "machine_profiles.weapons",
+      "Description": "machine_profiles.fieldHint",
+      "MachineHit": "machine_combat.critical",
+      "MachineStack": "machine_combat.stack",
+      "BattleAction": "machine_combat.treatment",
+      "TentNote": "machine_combat.healing"
+    },
+    "attributes": ["cost", "chance"],
     "bindings": [
       {"name": "price", "term": {"op": "add", "n": 1000}, "at": [{"on": "attribute", "stat": "cost"}]},
       {"rule": "machines_rates.critical", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}
@@ -82,9 +108,19 @@
     "description": "Buy and transfer stacks of machines. Factories and town workshops receive stock on Mondays. Additional tents improve treatment and carts replenish spell points in battle.",
     "messages": {
       "title": "{hero}'s war machines",
-      "inventory": "{hero} has {count:int} {machine}."
+      "inventory": "{hero} has {count:int} {machine}.",
+      "healing": "Heal {health} HP. Revive {count}."
     },
-    "builtin": true,
+    "events": {
+      "Scenario": "equipment_orders.supply",
+      "MachineRules": "machine_profiles.inventory",
+      "StockOrder": "equipment_orders.order",
+      "MachineNumber": "machine_profiles.quantities",
+      "MachineCount": "machine_profiles.counts",
+      "BattleAction": "machine_combat.treatment",
+      "TentNote": "machine_combat.healing"
+    },
+    "attributes": ["growth", "limit", "power"],
     "bindings": [
       {"name": "monday", "term": {"op": "add", "n": 2}, "at": [{"on": "attribute", "stat": "growth"}]},
       {"name": "capacity", "term": {"op": "cap", "n": 150}, "at": [{"on": "attribute", "stat": "limit"}]},
@@ -97,6 +133,11 @@
       "skill": "Warfare",
       "explanation": "{{Warfare}}\n\nArtillery, Ballistics and First Aid share one rank and one skill slot. Improving or forgetting any of them affects all three. Choose which icon to display."
     },
-    "builtin": true
+    "events": {
+      "Warfare": "machine_skills.warfare",
+      "HeroLevel": "machine_skills.offer",
+      "WarfareText": "machine_skills.explanation",
+      "Description": "machine_skills.skillName"
+    }
   }
 }

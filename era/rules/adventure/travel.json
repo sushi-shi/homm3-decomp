@@ -1,7 +1,7 @@
 {
   "battlefields": {
     "description": "Choose among installed battlefield images by terrain, magical ground and site. A location keeps its image across reloads.",
-    "builtin": true,
+    "events": {"Battlefield": "battle_scenery.backdrop", "Backdrop": "battle_scenery.variant"},
     "media": "wog"
   },
   "trail_finds": {
@@ -19,7 +19,12 @@
       "patrol": "A patrol of {count:int} {troops} is passing by. Challenge them?",
       "camp": "Scouts report a camp with {count:int} {troops}. Attack?"
     },
-    "builtin": true,
+    "events": {
+      "ScoutLand": "trail_discoveries.find",
+      "Stray": "trail_discoveries.stray",
+      "ScoutBand": "trail_discoveries.meeting"
+    },
+    "attributes": ["chance"],
     "bindings": [{"rule": "training_rates.finds", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}]
   },
   "treasure_sense": {
@@ -35,7 +40,11 @@
       "knownSpell": "{spell} (known)",
       "extra": "Sorcery adds {amount:int}."
     },
-    "builtin": true,
+    "events": {
+      "AdventureLook": {"rule": "sorcery_scouting.inspect", "priority": 550},
+      "AdventureQuote": {"rule": "sorcery_scouting.enrich", "priority": 550}
+    },
+    "attributes": ["limit", "reward"],
     "bindings": [
       {"rule": "training_rates.reach", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]},
       {"rule": "training_rates.cargo", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}

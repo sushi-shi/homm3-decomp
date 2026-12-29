@@ -43,7 +43,11 @@
       "state": ["ready", "used"],
       "at": [{"on": "melee", "creature": "dragonFly", "living": true,
               "allow": {"save": true, "draw": true, "apply": {"target": ["berserk"]}}}]
-    }]
+    }],
+    "messages": {
+      "returns": "Returns after attacking.",
+      "free": "Prevents retaliation."
+    }
   },
   "critical_sorcery": {
     "description": "Each rank of Sorcery gives a 10% chance to add half the spell's base damage.",
@@ -84,7 +88,7 @@
       "hint": "{{Ballista}}\n\nA hero with Artillery can fire one opening shot. It targets the most valuable projected casualties and deals damage multiplied by Artillery rank.",
       "skillHint": "The ballista can fire before the first turn."
     },
-    "builtin": true,
+    "events": {"Description": "machine_skills.artilleryHint"},
     "bindings": [{"rule": "field.ballista", "at": [{"on": "deploy", "creature": "ballista", "skill": "artillery", "worn": "ballista", "allow": {"act": ["shot"]}}]}]
   },
   "demonic_rage": {

@@ -7,6 +7,7 @@ import shutil
 import tempfile
 
 from compiler import Compiler
+import events
 import messages
 import schema
 
@@ -104,12 +105,37 @@ def state_type(shape, catalog):
                            for k, v in shape["record"].items()) + "}"
 
 
+def subscriptions(feature, table):
+    """Expand short event bindings to one unambiguous representation in the pack."""
+    require(type(table) is dict and table, f"{feature} needs named events")
+    entries = []
+    for channel, binding in table.items():
+        require(channel in schema.events and channel != "EditDialog", f"{feature} invalid event {channel}")
+        for value in (binding if type(binding) is list else [binding]):
+            row = {"rule": value} if type(value) is str else value
+            require(type(row) is dict and "rule" in row and row.keys() <= {"rule", "priority"},
+                    f"{feature} invalid {channel} listener")
+            require(type(row["rule"]) is str and type(row.get("priority", 0)) is int,
+                    f"{feature} expected an event function and integer priority")
+            entries.append({"on": channel, **row})
+    require(0 < len(entries) <= 256, f"{feature} invalid event count")
+    return entries
+
+
 def declarations(modules, locations, catalog):
     # Check the consumer's narrower choice type against the actual exported
     # function. Optional Rule fields alone would accept a misspelled method.
     checks = []
-    needs_ids = False
+    needs_ids = needs_events = False
     for name, content in modules.items():
+        for event in content.get("events", []):
+            path, dot, member = event["rule"].partition(".")
+            require(path in locations and dot and ID.fullmatch(member),
+                    f"{name} unknown event function {event['rule']}")
+            needs_events = True
+            view, draft = schema.events[event["on"]]
+            checks.extend([f"-- {name}", "do", f'    local source = require("./{locations[path]}")',
+                           f'    local _callback: (E.{view}, E.{draft}) -> () = source["{member}"]', "end"])
         for rule in content["bindings"]:
             if "rule" not in rule:
                 continue
@@ -135,6 +161,8 @@ def declarations(modules, locations, catalog):
     header = ["--!strict"]
     if checks:
         header.append('local G = require("./api/game")')
+    if needs_events:
+        header.append('local E = require("./api/events")')
     if needs_ids:
         header.append('local Id = require("./api/ids")')
     return "\n".join(header + checks) + "\n"
@@ -147,6 +175,8 @@ def collect(roots, *, development=False, locations=None):
         editor = root.resolve() == DEVELOPMENT
         require(not editor or development, "use --development to include editor tools")
         # Keep script and feature identities independent of their source folder.
+        local_features = []
+        shared = []
         areas = []
         for area in sorted(root.iterdir()):
             if area.name == "api" or area.name.startswith("."):
@@ -157,7 +187,7 @@ def collect(roots, *, development=False, locations=None):
                 areas.append(area)
         for path in (p for area in areas for p in sorted(area.glob("*.luau"))):
             key = path.stem
-            require(FILE.fullmatch(key) and key not in programs and key not in ("api", "contracts", "ids", "game"),
+            require(FILE.fullmatch(key) and key not in programs and key not in ("api", "contracts", "ids", "game", "events", "catalog", "text"),
                     f"invalid or duplicate behavior {path}")
             src = read(path)
             require(src.startswith((b"--!strict\n", b"--!strict\r\n")) and b"\0" not in src, f"{path} requires strict Luau")
@@ -171,16 +201,26 @@ def collect(roots, *, development=False, locations=None):
                 require(FILE.fullmatch(key) and key not in modules and key != "contracts", f"invalid or duplicate feature {key}")
                 require(type(content) is dict and "description" in content
                         and content.keys() <= {"description", "bindings", "exclusive", "encounters", "media", "group",
-                                              "builtin", "definitions", "messages"}, f"{key} feature fields")
+                                              "definitions", "messages", "events", "attributes", "setting",
+                                              "staged", "shared", "tool"}, f"{key} feature fields")
                 require(key.startswith("development_") == editor, "reserved editor feature " + key)
-                if "builtin" in content:
-                    require(content["builtin"] is True and (root.resolve() == ROOT or editor),
-                            f"{key} built-in systems belong to the game")
+                if "tool" in content:
+                    require(editor and content["tool"] is True, "only developer tools may open the editor")
+                if "events" in content:
+                    content["events"] = subscriptions(key, content["events"])
+                if "shared" in content:
+                    require(content.pop("shared") is True and "events" in content and len(key) <= 56
+                            and content.keys() <= {"description", "messages", "events"},
+                            f"{key} shared listeners need an event table")
+                    shared.append(key)
+                else:
+                    local_features.append(key)
                 if "definitions" in content:
                     require(type(content["definitions"]) is dict and content["definitions"], f"{key} empty definitions")
                 if "bindings" in content:
                     require(type(content["bindings"]) is list and content["bindings"], f"{key} empty bindings")
-                require(content.get("bindings") or content.get("definitions") or content.get("builtin"),
+                require(content.get("bindings") or content.get("definitions") or content.get("events")
+                        or content.get("tool") or "setting" in content or "attributes" in content,
                         f"{key} feature fields")
                 content.setdefault("bindings", [])
                 for name, battle in content.pop("encounters", {}).items():
@@ -189,6 +229,9 @@ def collect(roots, *, development=False, locations=None):
                 content.setdefault("group", path.stem.replace("_", " ").capitalize())
                 messages.compile_feature(key, content)
                 modules[key] = content
+        for key in shared:
+            require(local_features, f"{key} has no features to accompany")
+            modules[key]["with"] = sorted(local_features)
     require(0 < len(modules) <= 512 and len(modules) + len(programs) + 1 <= 1024, "pack feature limit")
     require(not programs.keys() & modules.keys(), "use distinct names for features and behaviors")
     return dict(sorted(programs.items())), dict(sorted(modules.items())), dict(sorted(encounters.items()))
@@ -242,8 +285,11 @@ def bundle(programs, modules, encounters, profiles):
     for name, src in programs.items():
         append("lib", name, src)
     for name, mod in modules.items():
+        linked = {k: v for k, v in mod.items() if k not in ("description", "media", "group") and v != []}
+        if "with" in linked:
+            append("lib", "_shared_" + name, ("--!strict\nreturn " + literal(linked) + "\n").encode())
+            continue
         info = metadata(name, mod, profiles)
-        linked = {k: v for k, v in mod.items() if k in ("bindings", "exclusive", "definitions", "builtin", "messages") and v != []}
         append("mod", name, ("--!strict\n" + info + "\nreturn " + literal(linked) + "\n").encode())
     return bytes(pack)
 
@@ -255,7 +301,8 @@ def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, developm
         roots.append(DEVELOPMENT)
     locations = {}
     programs, modules, encounters = collect(roots, development=development, locations=locations)
-    profiles = presets(base, modules)
+    selectable = {name: m for name, m in modules.items() if "with" not in m}
+    profiles = presets(base, selectable)
     catalog = data(ROOT / "catalog.json")
     catalog["Encounter"] = list(encounters)
     ids = types(catalog)
@@ -266,7 +313,14 @@ def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, developm
         require(read(ROOT / "api/ids.luau") == ids, "refresh api/ids.luau with --sdk")
     (staged / "api").mkdir()
     (staged / "api/game.luau").write_bytes(read(ROOT / "api/game.luau"))
-    (staged / "api/ids.luau").write_bytes(ids)
+    generated = {
+        "ids": ids,
+        "catalog": events.catalogue(catalog).encode(),
+        "events": events.declarations().encode(),
+        "text": messages.declarations(modules).encode(),
+    }
+    for name, source in generated.items():
+        (staged / "api" / (name + ".luau")).write_bytes(source)
     for name, src in programs.items():
         path = staged / (locations[name] + ".luau")
         path.parent.mkdir(exist_ok=True)
@@ -283,8 +337,9 @@ def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, developm
         for profile, enabled in [("pack", []), *profiles.items()]:
             compiler.link(checked, profile, enabled)
     if sdk and not compiler.plan:
-        publish(ROOT / "api/ids.luau", ids)
-    return pack, list(modules)
+        for name, source in generated.items():
+            publish(ROOT / "api" / (name + ".luau"), source)
+    return pack, list(selectable)
 
 
 def publish(path, data):
