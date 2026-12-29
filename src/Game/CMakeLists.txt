@@ -168,7 +168,6 @@ set(era_sources
   era_wallpaper.cpp
   era_fate.cpp
   era_sphinx.cpp
-  era_randomizer.cpp
   era_factions.cpp
   era_setup.cpp
   era_sites.cpp

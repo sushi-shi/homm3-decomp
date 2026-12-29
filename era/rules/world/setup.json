@@ -2,7 +2,7 @@
   "starting_skills": {
     "description": "Choose starting skills from the hero's specialty and the selected skill pools.",
     "shared": ["random_starts", "mixed_skills"],
-    "events": {"StartSkills": "scenario_variation.training"}
+    "events": {"MapRead": "scenario_variation.training"}
   },
   "dwelling_residents": {
     "description": "Choose recruits and their guards when settling neutral dwellings.",

@@ -219,7 +219,6 @@
     <ClCompile Include="era_profile.cpp" />
     <ClCompile Include="era_progress.cpp" />
     <ClCompile Include="era_quest_log.cpp" />
-    <ClCompile Include="era_randomizer.cpp" />
     <ClCompile Include="era_rank_window.cpp" />
     <ClCompile Include="era_ranks.cpp" />
     <ClCompile Include="era_relics.cpp" />
@@ -584,7 +583,6 @@
     <ClInclude Include="..\..\include\Game\era_profile.h" />
     <ClInclude Include="..\..\include\Game\era_quest_log.h" />
     <ClInclude Include="..\..\include\Game\era_random.h" />
-    <ClInclude Include="..\..\include\Game\era_randomizer.h" />
     <ClInclude Include="..\..\include\Game\era_occasion.h" />
     <ClInclude Include="..\..\include\Game\era_rank_window.h" />
     <ClInclude Include="..\..\include\Game\era_ranks.h" />

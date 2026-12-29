@@ -42,7 +42,6 @@
 #include "era_factions.h"
 #include "era_factions.h"
 #include "era_inventory.h"
-#include "era_randomizer.h"
 #include "era_maps.h"
 #include "era_map_selection.h"
 #include "era_skills.h"

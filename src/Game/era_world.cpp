@@ -60,7 +60,6 @@
 #include "era_sites.h"
 #include "era_cells.h"
 #include "era_ranks.h"
-#include "era_randomizer.h"
 #include "era_hooks.h"
 #include "era_occasion.h"
 #include "era_world_api.h"
@@ -1070,7 +1069,6 @@ void readInstructions()
     prepareHeroes(true);
     presetHeroes();
     classSetup();
-    randomSkills();
     mapRead();
 }
 

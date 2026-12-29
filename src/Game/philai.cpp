@@ -3,7 +3,6 @@
 #include "era_balance.h"
 #include "era_sites.h"
 #include "era_visits.h"
-#include "era_randomizer.h"
 #include "era_shop.h"
 #include "era_machines.h"
 #include "era_ranks.h"

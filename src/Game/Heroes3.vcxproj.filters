@@ -483,9 +483,6 @@
     <ClCompile Include="era_quest_log.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_randomizer.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_rank_window.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1500,9 +1497,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_random.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_randomizer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_occasion.h">

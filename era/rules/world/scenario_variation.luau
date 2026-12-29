@@ -111,33 +111,71 @@ local function draw(pool: {number}, faction: number): number
     return skill
 end
 
-local function training(e: E.StartSkills, r: E.StartSkillsResult)
+-- The skill that suits a creature specialist, by what the creature does best.
+local function drill(id: number): number
+    if id == U.ballista then return S.artillery end
+    if id == U.firstAidTent then return S.firstAid end
+    local unit = game:creature(id)
+    if not unit or unit.attack == unit.defense and not unit.ranged then return S.tactics end
+    return if unit.ranged then S.archery elseif unit.attack > unit.defense then S.offence else S.armorer
+end
+
+local function study(id: number, faction: number): number
+    local spell = game:spell(id)
+    local schools = if spell then spell.schools else 0
+    return if bit32.btest(schools, 4) then S.waterMagic
+        elseif bit32.btest(schools, 2) then S.fireMagic
+        elseif bit32.btest(schools, 1) then S.airMagic
+        elseif bit32.btest(schools, 8) then S.earthMagic else draw(magical, faction)
+end
+
+local function banned(id: number): boolean
+    local skill = game:skill(id)
+    return skill == nil or skill.banned
+end
+
+local function train(hero: W.Hero)
+    local faction, kind, subject = hero.profession // 2, hero.specialty, hero.specialtySubject
     local pool = general
-    if e.ability == 0 and e.subject >= 0 and e.subject < 28 then
-        r.first = e.subject
+    local first: number
+    if kind == 0 and game:skill(subject) then
+        first = subject
         for _, group in ipairs(pools) do
-            if table.find(group, e.subject) then pool = group end
+            if table.find(group, subject) then pool = group end
         end
-        if e.subject == S.necromancy then pool = magical end
-    elseif e.ability == 1 or e.ability == 4 or e.ability == 6 then
+        if subject == S.necromancy then pool = magical end
+    elseif kind == 1 or kind == 4 or kind == 6 then
         pool = military
-        r.first = if e.unit == U.ballista then S.artillery
-            elseif e.unit == U.firstAidTent then S.firstAid
-            elseif e.ranged then S.archery
-            elseif e.attack > e.defense then S.offence
-            elseif e.attack < e.defense then S.armorer else S.tactics
-    elseif e.ability == 3 then
+        first = drill(subject)
+    elseif kind == 3 then
         pool = magical
-        r.first = if bit32.btest(e.schools, 4) then S.waterMagic
-            elseif bit32.btest(e.schools, 2) then S.fireMagic
-            elseif bit32.btest(e.schools, 1) then S.airMagic
-            elseif bit32.btest(e.schools, 8) then S.earthMagic else draw(magical, e.faction)
+        first = study(subject, faction)
     else
-        r.first = draw(general, e.faction)
+        first = draw(general, faction)
     end
     if G.enabled("mixed_skills") then pool = pools[1 + G.roll(0, 2)] end
-    r.second = draw(pool, e.faction)
-    r.book = r.first == S.scholar or r.second == S.scholar
+    local second = draw(pool, faction)
+
+    -- A banned skill gives way to the other one. Twice the same is Advanced.
+    if banned(first) then first = second end
+    if banned(first) then return end
+    if banned(second) then second = first end
+    for id = 0, 27 do
+        if hero:skill(id) > 0 then hero:setSkill(id, 0) end
+    end
+    local rank = if first == second then 2 else 1
+    hero:setSkill(first, rank)
+    hero:setSkill(second, rank)
+    if (first == S.scholar or second == S.scholar) and not hero:wears(C.item.spellBook) then
+        hero:equip(C.item.spellBook)
+    end
+end
+
+local function training(_: E.MapRead, _: E.MapReadResult)
+    if game.campaign then return end
+    for _, hero in ipairs(game.heroes) do
+        if not hero.authored and not hero.captive then train(hero) end
+    end
 end
 
 return table.freeze({buildings = buildings, burdens = burdens, mines = mines, growth = growth, training = training})

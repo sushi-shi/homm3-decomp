@@ -994,9 +994,6 @@ event("RaiderArmy", dict(weeks=amount, tier=Range(0, 6), base=Array(creatureId, 
       dict(creatures=Array(creatureId, 7), counts=Array(amount, 7)))
 
 
-event("StartSkills", dict(hero=integer, faction=integer, ability=integer, subject=integer,
-                         unit=integer, attack=integer, defense=integer, ranged=bool, schools=integer),
-      dict(first=Range(-1, 27), second=Range(-1, 27), book=bool))
 
 
 # The accepted pass names the new settlement after its entrance has been
