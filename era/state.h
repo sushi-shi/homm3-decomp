@@ -28,7 +28,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mit
              LevelNotice = 150, Preparation, StepStart, GatheredTroops, PrayerGroup,
               RobbedMine = 156, StackPace = 160, LastAnswer,
               AlternateAttack, LastEscape = 164, AssassinsIdle = 168, TownGate,
-             TowerTraining, LeftTroops, ClassPicture, SpellDrift, CastPending, DruidDraw, MasterMemory,
+              LeftTroops = 171, ClassPicture, SpellDrift, CastPending, DruidDraw, MasterMemory,
              KeptMachines, TentHealed, BattleOwner, BankFight, EnemyLuck, SharedRank, SkeletonCount,
              MarketHero, LastShot = 187, SpellWard, TurnStart = 193, MinutesPlayed, ScoutGoods, TownRuin, EasyBuilding, MachinesBefore, ManaArrowHit,
              GodsHome = 201, BookClosed, WorldSight, RuleSettings, UnsettledExperience,

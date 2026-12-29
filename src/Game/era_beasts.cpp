@@ -49,41 +49,6 @@
 
 namespace Era {
 
-// Arrow towers (casdem.cpp, 0x70CE31). Each Monday, and with each battle for
-// the town, the towers of a castle win archers. A new owner starts again.
-enum { TOWER_CENTER, TOWER_SIDE, TOWER_OWNER, TOWER_FIELDS, NO_TOWER_OWNER = 0, FIRST_TOWER_OWNER = 2 };
-
-// Training used to wrap at 32768. Ignore negative counters from older games.
-static int trainedArchers(int key, int count)
-{
-    const int bonus = max(0, read(TowerTraining, key));
-    return bonus > INT_MAX - count ? INT_MAX : count + bonus;
-}
-
-static void trainTowers(const town* city)
-{
-    if (!plugins() || !setting(World::SettingTowers) || !city)
-        return;
-    const int key = city->id * TOWER_FIELDS;
-    const int owner = city->playerOwner, last = read(TowerTraining, key+TOWER_OWNER);
-    if (owner < 0 || (last != NO_TOWER_OWNER && last != owner+FIRST_TOWER_OWNER) ||
-        !city->HasBuilding(CASTLE_CASTLE_ID, false)) {
-        store(TowerTraining, key+TOWER_CENTER, 0);
-        store(TowerTraining, key+TOWER_SIDE, 0);
-    } else {
-        store(TowerTraining, key+TOWER_CENTER, trainedArchers(key+TOWER_CENTER, 5));
-        store(TowerTraining, key+TOWER_SIDE, trainedArchers(key+TOWER_SIDE, 3));
-    }
-    store(TowerTraining, key+TOWER_OWNER, owner+FIRST_TOWER_OWNER);
-}
-
-// An estimated battle never enters the combat manager. Its combatTown can
-// still refer to the previous siege, even if this fight was in the open.
-void trainBesieged(const town* city)
-{
-    trainTowers(city);
-}
-
 static bool s_blocked;
 
 // The Gold Tower Arrow of the besieger silences the towers. The player who
@@ -96,30 +61,7 @@ void towersBlocked(const combatManager& battle)
     NormalDialog("##### blockedes Towers.", NORMAL_DIALOG_DEFAULT);
 }
 
-void veteranTowers(combatManager& battle)
-{
-    s_blocked = false;
-    if (!plugins() || !setting(World::SettingTowers) || !battle.combatTown)
-        return;
-    const int key = battle.combatTown->id * TOWER_FIELDS;
-    for (int i = 0; i < battle.numArmies[COMBAT_DEFENDER]; ++i) {
-        army& tower = battle.Armies[COMBAT_DEFENDER][i];
-        if (tower.armyType != eCreatureArrowTower || tower.numTroops <= 0)
-            continue;
-        const int position = tower.gridIndex == combatManager::MAIN_BUILDING_GRIDINDEX ? TOWER_CENTER : TOWER_SIDE;
-        tower.numTroops = trainedArchers(key + position, tower.numTroops);
-    }
-}
-
-// The start of a day, before the first player's turn.
-void beastDay()
-{
-    if (!plugins())
-        return;
-    if (gpGame->day == 1 && gpGame->get_current_turn() > 1)
-        for (int i = 0; i < gpGame->townPool.size(); ++i)
-            trainTowers(&gpGame->townPool[i]);
-}
+void towersFree() { s_blocked = false; }
 
 // CalcHideArea (0x7544BF). A hero with mana to spare pays for the darkness at
 // the start of the turn.

@@ -5407,7 +5407,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         MobilizeCurrHero();
         // G2B_After follows the whole estimate too. Human AI (AMER)
         // restores losses before 725 can hire a defeated hero.
-        Era::trainBesieged(rightTown);
         if (!leftWon && leftHero) {
             hero* sides[] = { leftHero, rightHero };
             Era::fieldRewards(Era::FieldDefeat, sides, 1, false, NULL, NULL, NULL, true);
@@ -5690,7 +5689,6 @@ combatFinished:
     // the scripts come last: the potions, then the numbered files from the highest number
     // down, then the others by name.
     const bool leftWon = iWinner == COMBAT_WINNER_LEFT, rightWon = iWinner == COMBAT_WINNER_RIGHT;
-    Era::trainBesieged(rightTown);
     if (bFinishHeroes && !escaped && !summoner && !leftWon && leftHero) {
         hero* sides[] = { leftHero, rightHero };
         Era::fieldRewards(Era::FieldDefeat, sides, rightWon ? 1 : -1, leftHuman);

@@ -796,7 +796,7 @@ void creatureStart(combatManager& battle)
             renew(battle, who, TalentStepDeploy);
             applyLines(battle, who);
         }
-    veteranTowers(battle);
+    towersFree();
 }
 
 // An escort may be pinned until the stack it protects has fallen.

@@ -1,6 +1,12 @@
 {
   "divine_dwellings": {"group": "Adventure rules", "description": "Tier-eight dwellings supply their owner's towns after capture. Their weekly offers follow changes of ownership.", "definitions": {"rules": {"plainDwellings": false}}, "media": "wog"},
-  "tower_training": {"group": "Adventure rules", "description": "A castle's arrow towers gain more archers after defending a siege. A change of owner resets their training.", "definitions": {"rules": {"towers": true}}},
+  "tower_training": {"group": "Adventure rules", "description": "A castle's arrow towers gain more archers every week and after a siege. A change of owner resets their training.",
+    "events": {
+      "DayStarted": {"rule": "tower_training.monday", "priority": 5000},
+      "HeroFought": "tower_training.siege",
+      "BattleSetup": "tower_training.man"
+    }
+  },
   "leave_troops": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave a detachment from your army.", "definitions": {"rules": {"leaveTroops": true}}},
   "loyal_troops": {"group": "Adventure rules", "description": "Leave troops on adjacent land with Ctrl. The detachment can rejoin its original side.", "definitions": {"rules": {"leaveTroops": true, "rejoin": true}}},
   "leave_artifacts": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave an artifact or scroll from your backpack.", "definitions": {"rules": {"leaveArtifacts": true}}},

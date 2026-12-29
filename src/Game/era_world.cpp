@@ -863,9 +863,6 @@ void newDay()
     if (!day.before(5100))
         return;
     planBands();
-    if (!day.before(5000))
-        return;
-    beastDay();
     if (!day.before(4800))
         return;
     gateDay();
