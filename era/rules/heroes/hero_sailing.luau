@@ -16,11 +16,21 @@ local function navigationRate(): number
     return G.measure("power", 100, {high = 200})
 end
 
-local function sailing(e: E.Navigation, r: E.NavigationResult)
-    -- Advanced Classes uses Navigation's skill slot for Nobility.
+-- Advanced Classes uses Navigation's skill slot for Nobility. The specialty
+-- adds its own percentage in full.
+local function sailing(e: E.HeroNumber, r: E.HeroNumberResult)
     if G.enabled("advanced_classes") then return end
-    r.board = boarding(e.mastery + (if e.specialist then 1 else 0))
-    r.seaPercent = navigationRate()
+    r.value -= assert(e.hero):skill(skill.navigation) * 50 * (100 - navigationRate()) // 100
+end
+
+-- The skill makes up for the time that boarding and landing take. A
+-- specialist counts one rank more.
+local function board(e: E.HeroNumber, r: E.HeroNumberResult)
+    if G.enabled("advanced_classes") then return end
+    local hero = assert(e.hero)
+    local rank = hero:skill(skill.navigation)
+    if hero.specialty == specialty.secondary and hero.specialtySubject == skill.navigation then rank += 1 end
+    r.value = math.max(0, hero.movement - boarding(rank))
 end
 
 local function travel(e: E.MapRules, r: E.MapRulesResult)
@@ -66,4 +76,4 @@ local function describe(e: E.Description, r: E.DescriptionResult)
     end
 end
 
-return table.freeze({sailing = sailing, travel = travel, school = school, describe = describe})
+return table.freeze({sailing = sailing, board = board, travel = travel, school = school, describe = describe})

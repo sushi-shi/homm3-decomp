@@ -21,8 +21,6 @@ namespace Era {
 // opening a profile and use the same entries for movement and AI planning.
 static TerrainCostResult g_costs[13];
 static bool g_costSet[13];
-static NavigationResult g_sea[4][2];
-static bool g_seaSet[4][2];
 static MapRulesResult g_water;
 
 bool landMap() { return g_water.land != 0; }
@@ -41,14 +39,6 @@ void configureMovement()
         g_costSet[i] = handles(onTerrainCost) && emit(e, g_costs[i]);
         s_guide[i] = e;
         s_guideCosts[i] = g_costs[i];
-    }
-    for (int rank = 0; rank <= 3; ++rank) {
-        for (int spec = 0; spec < 2; ++spec) {
-            Navigation e = { rank, spec };
-            NavigationResult r = { -1, 100, 100 };
-            g_seaSet[rank][spec] = handles(onNavigation) && emit(e, r);
-            g_sea[rank][spec] = r;
-        }
     }
 }
 
@@ -74,27 +64,6 @@ int terrainCost(int surface, int mastery, int ordinary, const hero* traveler)
     }
     int cost = table->cost[mastery];
     return cost || !ordinary ? cost : ordinary;
-}
-
-int seaMovement(int rank, int ordinary, int base, int specialty)
-{
-    const int spec = specialty != 0;
-    if (unsigned(rank) >= 4 || !g_seaSet[rank][spec])
-        return ordinary + specialty;
-    const NavigationResult& rule = g_sea[rank][spec];
-    return ordinary - (ordinary - base) * (100 - rule.seaPercent) / 100 +
-           specialty * rule.specialtyPercent / 100;
-}
-
-int board(const hero* who)
-{
-    const THeroSpecificAbility& a = akHeroSpecificAbilities[who->id];
-    int spec = a.m_type == eHeroAbilitySecondarySkill && a.m_skill == eSecSkillNavigation;
-    const int rank = who->SSLevel[eSecSkillNavigation];
-    if (unsigned(rank) >= 4 || !g_seaSet[rank][spec])
-        return 0;
-    int cost = g_sea[rank][spec].board;
-    return cost >= 0 && who->currMobility > cost ? who->currMobility - cost : 0;
 }
 
 static bool storyArtifact(int item)

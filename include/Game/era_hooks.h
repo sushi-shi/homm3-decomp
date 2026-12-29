@@ -173,6 +173,8 @@ int renown(const hero& who, int strength);
 // The troops of a hero, before the hero's own skills. True if a rule takes
 // the place of the specialty that grows with the level.
 bool troopStats(const hero& who, int creature, bool specialty, TCreatureTypeTraits& stats);
+int navigationBonus(const hero& who, int percent);
+int boardingMovement(const hero& who);
 }
 
 #endif

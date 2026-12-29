@@ -412,11 +412,11 @@
       "Description": "career_gear.describe",
       "SkillRules": "career_skills.rules",
       "TerrainCost": "career_skills.terrain",
-      "Navigation": "career_skills.navigation",
       "MapRead": {"rule": "career_roster.preset", "priority": 3000},
       "HeroNumber": [
         {"rule": "career_skills.maxMana", "when": {"what": "maxMana"}},
-        {"rule": "career_skills.nightMana", "when": {"what": "nightMana"}}
+        {"rule": "career_skills.nightMana", "when": {"what": "nightMana"}},
+        {"rule": "career_skills.navigation", "when": {"what": "navigation"}}
       ],
       "HeroesMeet": "career_skills.meeting",
       "DayStarted": [

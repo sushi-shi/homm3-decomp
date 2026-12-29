@@ -271,7 +271,7 @@ void advManager::DoEventAnchor(hero* current_hero, bool human_player)
                 current_hero->currMobility =
                     oldMovePoints * current_hero->maxMobility / oldMaxMovePoints;
             } else {
-                current_hero->currMobility = Era::board(current_hero);
+                current_hero->currMobility = Era::boardingMovement(*current_hero);
             }
             advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
         }
@@ -986,7 +986,7 @@ void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
             current_hero->currMobility =
                 oldMovePoints * current_hero->maxMobility / oldMaxMovePoints;
         } else {
-            current_hero->currMobility = Era::board(current_hero);
+            current_hero->currMobility = Era::boardingMovement(*current_hero);
         }
         advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
     }

@@ -283,9 +283,8 @@ end
 
 -- Nobility occupies the Navigation slot. Sailing uses the base distance,
 -- before bonuses from lighthouses and equipment.
-local function navigation(_e: E.Navigation, r: E.NavigationResult)
-    r.seaPercent = 0
-    r.specialtyPercent = 0
+local function navigation(_: E.HeroNumber, r: E.HeroNumberResult)
+    r.value = 0
 end
 
 local function diplomacyScan(e: E.MapScan, r: E.MapScanResult)

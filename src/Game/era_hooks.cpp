@@ -735,4 +735,7 @@ bool troopStats(const hero& who, int creature, bool specialty, TCreatureTypeTrai
     return r.replaced != 0;
 }
 
+int navigationBonus(const hero& who, int percent) { return max(0, heroNumber(HeroNumberNavigation, who, percent)); }
+int boardingMovement(const hero& who) { return max(0, heroNumber(HeroNumberBoarding, who, 0)); }
+
 }

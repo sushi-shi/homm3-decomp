@@ -624,8 +624,6 @@ event("TerrainCost", dict(surface=Range(0, 12), level=integer, mastery=mastery,
 event("MapRules", dict(surface=amount, water=amount),
       dict(land=bool, disableArtifacts=Array(bool, 144), disableSpells=Array(bool, 70),
            disableSkills=Array(bool, 28), logisticsText=Text(256)))
-event("Navigation", dict(mastery=mastery, specialist=bool),
-      dict(board=Range(-1, 20000), seaPercent=Range(0, 200), specialtyPercent=Range(0,200)))
 event("SailingSkill", dict(known=Array(mastery, 28), university=bool), dict(replace=Range(-1, 27)))
 
 
@@ -1231,9 +1229,11 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
 #   diplomacy     the rank that monsters respect
 #   renown        the strength that others see in the hero's army
 #   officerGifts  talents that the Commander gets from this hero, a sum of 2 ^ talent
+#   navigation    percentage that the skill adds to the movement at sea
+#   boarding      movement left after boarding or landing, by itself none
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
-                    "sacrifice mastery diplomacy renown officerGifts")
+                    "sacrifice mastery diplomacy renown officerGifts navigation boarding")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's

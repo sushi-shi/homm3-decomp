@@ -5433,8 +5433,11 @@ i32 hero::GetNavigationFactor() const
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNavigation)
             specialty = move_constants.m_sea[0] * Level / 20;
     }
-    return Era::seaMovement(SSLevel[eSecSkillNavigation],
-        move_constants.m_sea[SSLevel[eSecSkillNavigation]], move_constants.m_sea[0], specialty);
+    const i32 base = move_constants.m_sea[0];
+    const i32 ordinary = move_constants.m_sea[SSLevel[eSecSkillNavigation]] + specialty;
+    const i32 percent = base > 0 ? (ordinary - base) * 100 / base : 0;
+    const i32 bonus = Era::navigationBonus(*this, percent);
+    return bonus == percent ? ordinary : base + base * bonus / 100;
 }
 
 double hero::GetSorceryFactor() const

@@ -63,8 +63,6 @@ void restoreNavigators();
 void changeNavigation(int id, const char* text);
 void landSkills(hero* who);
 int terrainCost(int surface, int mastery, int ordinary, const hero* traveler = NULL);
-int seaMovement(int rank, int ordinary, int base, int specialty);
-int board(const hero* who);
 void newDay();
 void updateExchange();
 // The creature of the next window that a held right button shows moves.
