@@ -29,3 +29,7 @@ target_sources(EraLuau PRIVATE
   native/classes.cpp
   native/development.cpp
 )
+
+# Only these services include game headers, which use the game include root.
+set_property(SOURCE native/classes.cpp native/essentials.cpp native/heroes.cpp native/travel.cpp
+  APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/../include")

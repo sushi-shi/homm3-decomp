@@ -12,7 +12,7 @@ class TestPack {
     fs::path directory;
     string name;
 
-    static string entry(const char* type, const string& source)
+    static string entry(const string& type, const string& source)
     {
         const string body = "--!strict\n" + source + "\n";
         return string(type) + " 1 " + std::to_string(body.size()) + "\n" + body;
@@ -32,22 +32,23 @@ public:
         fs::remove(directory);
     }
     const char* write(const string& code, const string& declaration = "return {bindings={{rule='policy',"
-                      "owner='player',state={int={0,5}},at={{on='income',allow={save=true,resource={'gold'}}}}}}}")
+                      "owner='player',state={int={0,5}},at={{on='income',allow={save=true,resource={'gold'}}}}}}}",
+                      const string& feature = "choice")
     {
         std::ofstream out(name, std::ios::binary);
         out << "ERA-LUAU-2 " << Era::schemaId << '\n'
             << entry("lib _encounters", "return {undertow={waterElemental=8}}")
             << entry("lib policy", code)
-            << entry("mod choice", declaration);
+            << entry("mod " + feature, declaration);
         out.close();
         check(bool(out), "write rule fixture");
         return name.c_str();
     }
 
-    void reject(const char* reason, const string& code, const string& declaration)
+    void reject(const char* reason, const string& code, const string& declaration, const string& feature = "choice")
     {
         Api unused{};
-        check(!EraOpenRulesV2(Era::schemaId, sizeof(Api), write(code, declaration), "", 0, &unused, &error) &&
+        check(!EraOpenRulesV2(Era::schemaId, sizeof(Api), write(code, declaration, feature), "", 0, &unused, &error) &&
               !unused.session && std::strstr(error.text, reason), reason);
     }
 
@@ -154,6 +155,17 @@ static void admission()
     visitIntervals(pack);
     const string grants = "return {bindings={{rule='policy',at={{on='income',allow={resource={'gold'}}}}}}}";
     const string valid = "return {initial=nil,dawn=function() return nil end}";
+    // The disabled pack also binds every message. The hand-built input
+    // must not change the arguments, leave one unused or invent a slot.
+    const string claim = "return {builtin=true,messages={captured={fields={'town'},pieces=";
+    pack.reject("unused argument", valid, claim + "{'treasury'}}}}", "treasury_spoils");
+    pack.reject("integer out of bounds", valid, claim + "{1}}}}", "treasury_spoils");
+    pack.reject("expected message argument town", valid,
+                "return {builtin=true,messages={captured={fields={'gold:int'},pieces={0}}}}", "treasury_spoils");
+    pack.reject("unexpected built-in messages", valid, "return {messages={},bindings={}}");
+    pack.reject("invalid receipt field", valid,
+                "return {bindings={{rule='policy',owner='player',state={record={gold={int={0,7}}}},"
+                "receipt={fields={'gold'},pieces={0}},at={{on='income',allow={save=true}}}}}}");
     pack.reject("unexpected field", valid, "return {bindings={{rule='policy',priority=500}}}");
     pack.reject("literal", valid, "local x = {} return x");
     pack.reject("duplicate field", valid, "return {bindings={},bindings={}}");
@@ -171,9 +183,9 @@ static void admission()
         "at={{on='income',allow={save=true}}}}}}");
     pack.reject("no writable state", valid,
         "return {bindings={{rule='policy',at={{on='income',allow={save=true}}}}}}");
-    pack.reject("creature stat", valid,
+    pack.reject("roster and attribute terms must name a stat", valid,
         "return {bindings={{rule='policy',at={{on='roster',allow={add=true}}}}}}");
-    pack.reject("creature stat", valid,
+    pack.reject("roster and attribute terms must name a stat", valid,
         "return {bindings={{rule='policy',at={{on='physical',stat='attack',allow={add=true}}}}}}");
     pack.reject("not a recruitment price", valid,
         "return {bindings={{rule='policy',at={{on='roster',stat={cost='mithril'},allow={add=true}}}}}}");

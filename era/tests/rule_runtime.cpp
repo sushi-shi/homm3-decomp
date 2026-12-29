@@ -81,6 +81,45 @@ struct Offer : Quote {
 
 #include "rule_admission.h"
 
+static void messages(const char* pack)
+{
+    Game g(pack, "treasury_spoils\ndeed_chests\ncommander_class\n");
+    const auto apply = [&](int event, const auto& input, auto& out) {
+        return g.game->combine(g.session, event, &input, sizeof input, &out, sizeof out, &error);
+    };
+
+    Era::TownClaim town{};
+    town.hall = town.halls[0] = town.incoming.player = town.human = town.visible = 1;
+    town.former.resources[6] = 100;
+    std::strcpy(town.name, "Fair {town}");
+    Era::TownClaimResult seized{};
+    check(apply(Era::onTownClaim, town, seized) && seized.transfer.amount[6] == 100 &&
+          std::strstr(seized.message, town.name), "town names are literal values, never parsed as templates");
+
+    Era::AdventureUse chest{};
+    chest.offer.visit.object = 101;
+    chest.offer.visit.subtype = 5;
+    chest.cache.rolls[0] = 3; // scroll
+    chest.cache.rolls[2] = 12;
+    chest.cache.rolls[8] = 475;
+    chest.cache.available = 1;
+    std::strcpy(chest.cache.spellNames[0], "Frost Ring");
+    Era::AdventureUseResult offer{};
+    check(apply(Era::onAdventureUse, chest, offer) && offer.options[0].change.prize == Era::CacheScroll &&
+          offer.options[1].change.mana == 30 && std::strstr(offer.text, "475") &&
+          std::strstr(offer.text, "Frost Ring") && std::strstr(offer.text, "30"),
+          "the scroll choice shows the actual gold, spell and mana");
+    chest.cache.available = 0;
+    offer = {};
+    check(apply(Era::onAdventureUse, chest, offer) && offer.options[0].change.mana == 30 &&
+          !std::strstr(offer.text, "Frost Ring") && std::strstr(offer.text, "30"),
+          "a full backpack removes the scroll choice");
+
+    Era::CommanderRulesResult roles{};
+    check(apply(Era::onCommanderRules, Era::CommanderRules{}, roles) && roles.choose &&
+          *roles.title && *roles.automatic && *roles.cancel, "commander class actions have captions");
+}
+
 static void accounts(const char* pack)
 {
     Game g(pack, "project_credit\nscouts\n");
@@ -346,6 +385,7 @@ int main(int argc, char** argv)
     check(!EraOpenRulesV2(Era::schemaId, sizeof(Api), argv[1], conflict.c_str(), unsigned(conflict.size()), &unused, &error) &&
           std::strstr(error.text, "lender"), "reject rival account providers");
     admission();
+    messages(argv[1]);
     accounts(argv[1]);
     battles(argv[1]);
     places(argv[1]);

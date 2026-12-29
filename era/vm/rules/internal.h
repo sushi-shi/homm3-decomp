@@ -105,7 +105,7 @@ struct Plan {
     unsigned total = 0;
 };
 
-struct Receipt {
+struct ReceiptFormat {
     Native::Pattern text;
     Names fields;
 };
@@ -115,7 +115,7 @@ struct Binding {
     Owner owner = Stateless;
     Shape shape;
     Text initial;
-    std::optional<Receipt> receipt;
+    std::optional<ReceiptFormat> receipt;
     std::optional<Term> constant;
     std::set<Moment> methods;
 };

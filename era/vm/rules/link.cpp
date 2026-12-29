@@ -365,12 +365,12 @@ void receiptRecords(const Shape& state, std::vector<const Shape*>& records)
     }
 }
 
-Receipt receipt(const Shape& state, const Node& source)
+ReceiptFormat receipt(const Shape& state, const Node& source)
 {
     std::vector<const Shape*> records;
     receiptRecords(state.type == Shape::Map ? state.parts.front() : state, records);
     require(!records.empty(), "receipt needs a record");
-    Receipt result;
+    ReceiptFormat result;
     Names signature;
     for (const Node& item : source.at("fields").list(6)) {
         const Text& field = item.string();
