@@ -13,8 +13,11 @@ namespace Era {
 struct Commander;
 struct CommanderStatsResult;
 struct Officer;
-// Each hero has a block of 32 fields in the saved roster.
-enum { CommanderSpoils = 24, CommanderStoneRow, CommanderResistance = CommanderStoneRow+4, CommanderFields };
+// The places in the record of a hero's Commander.
+enum { CommanderStatus, CommanderFaction, CommanderLevel, CommanderExperience, CommanderAbilities, CommanderLessons,
+       CommanderRanks, CommanderGear = CommanderRanks+6, CommanderBattles = CommanderGear+6,
+       CommanderSpoils = CommanderBattles+6, CommanderStoneRow, CommanderResistance = CommanderStoneRow+4,
+       CommanderFields };
 struct CommanderRulesResult;
 struct CompanionLesson;
 bool describeCompanion(CompanionLesson& pupil, const hero* h, Commander& c);

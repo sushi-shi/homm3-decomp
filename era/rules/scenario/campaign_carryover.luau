@@ -2,17 +2,11 @@
 local E = require("../api/events")
 local G = require("../api/game")
 
-local function commanders(): boolean
-    return G.provider("commanders") ~= nil
-end
-
 local function hero(e: E.CampaignHero, r: E.CampaignHeroResult)
     -- A hero reserved for a later chapter can still be waiting for an owner.
     local arriving = e.actor.arriving
     if arriving and e.actor.owner < 0 then return end
     r.primary = G.enabled("custom_primary") and not G.enabled("third_class")
-    r.mastery = G.enabled("advanced_classes")
-    r.commander = commanders()
     r.reborn = not arriving and (G.enabled("mortal_heroes") or G.enabled("bounty_hunting"))
     local hench = e.hench
     r.henchman = hench.campaign

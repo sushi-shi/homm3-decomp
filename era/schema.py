@@ -1803,7 +1803,7 @@ event("HenchRules", dict(hero=integer, day=integer, saved=Array(Range(-1,1000000
 campaignActor = record("CampaignActor", hero=Range(0,155), owner=Range(-1,7), human=bool,
                        localPlayer=bool, arriving=bool)
 event("CampaignHero", dict(actor=campaignActor, hench=henchRules, banner=wrapping),
-      dict(primary=bool, mastery=bool, commander=bool, reborn=bool,
+      dict(primary=bool, reborn=bool,
            henchman=bool, banner=bool), query=True)
 # Equipment arrives after the scenario's own inventory filter. A replacement
 # item can occupy the same slot without being the object that traveled.

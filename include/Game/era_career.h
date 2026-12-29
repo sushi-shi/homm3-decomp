@@ -63,7 +63,6 @@ void spoils(hero* const* sides,const int units[2][7],const int counts[2][7],int 
 int careerValue(int id, int field);
 void setCareerValue(int id, int field, int n);
 void countCareer(int id, int field, int n);
-void moveCareer(int id, bool restore);
 void resetCareer(int id);
 void careerRates();
 void classTemplates(bool restore);

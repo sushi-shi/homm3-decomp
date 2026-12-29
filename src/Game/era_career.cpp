@@ -44,6 +44,7 @@
 #include "cmbtmgr.h"
 #include "era_repairs.h"
 #include "bridge.h"
+#include "era_store.h"
 #include "state.h"
 
 #include <stdio.h>
@@ -293,16 +294,46 @@ float raisingFactor(const hero* h, float power)
 
 // Expert remains the highest rank in the original tables, icon sheets,
 // campaign records and save format. Save the two higher ranks separately.
+// They go on to the next map of a campaign (38880 to 38938). Class, lessons,
+// upgrades of the machines and all counters begin anew. A rule opens a
+// number by name, such as State.hero("careers.path").
+static const Store::Run s_runs[] = {
+    {0, kNumSecSkills, "careers.rank"}, {ChosenPath, 1, "careers.path"}, {DelayedChoice, 1, "careers.delay"},
+    {ActivePath, 1, "careers.shownPath"}, {ActiveLevel, 1, "careers.shownLevel"},
+    {CommanderPath, 1, "careers.officer"}, {CommanderKills, 1, "careers.credits"},
+    {NecroTarget, 1, "careers.undead"}, {AncientTraining, 8, "careers.ancient"},
+    {InheritedPath, 1, "careers.formerOfficer"}, {OfficerSpellId, 1, "careers.officerSpell"},
+    {SecondPassive, 1, "careers.secondPassive"}, {SpellPurchase, kNumSpells, "careers.officerBook"},
+    {MachineUpgrades, 24, "careers.machine"}, {ServiceBonus, 1, "careers.service"},
+    {ResistanceBonus, 1, "careers.resistance"}, {RelicClaims, 1, "careers.relics"},
+    {SetVictories, 3, "careers.setVictories"}, {Discoveries, 6, "careers.discoveries"},
+    {SpellProgress, kNumSpells, "careers.practice"}, {SpellUpgrade, kNumSpells, "careers.mastery"},
+    {ArrowWins, 1, "careers.arrowWins"}, {BattlesWon, 1, "careers.battlesWon"},
+    {HeroesDefeated, 1, "careers.heroesDefeated"}, {RingWins, 1, "careers.ringWins"},
+    {AncientTotal, 1, "careers.ancientTotal"}, {GearWins, 10, "careers.gearWins"},
+    {DruidRecord, 49, "careers.druid"}, {GoblinGold, 1, "careers.goblinGold"},
+    {TreatmentGold, 1, "careers.treatmentGold"}, {ChambersTaken, 1, "careers.chambersTaken"},
+    {ScoutingGold, 1, "careers.scoutingGold"}, {BruteGold, 1, "careers.bruteGold"},
+    {EstateGold, 1, "careers.estateGold"}, {WeaponDamage, 1, "careers.weaponDamage"},
+    {SpellDamage, 1, "careers.spellDamage"}, {ScoutLimit, 1, "careers.scoutLimit"},
+    {TentCapacity, 1, "careers.tentCapacity"}, {CharmLimit, 1, "careers.charmLimit"},
+};
+static const Store::Record s_record(s_runs, sizeof(s_runs) / sizeof(s_runs[0]));
+
+static int careerScope(int field)
+{
+    return field < kNumSecSkills ? Store::ScopeCareer : Store::ScopeHero;
+}
+
 int careerValue(int id, int field)
 {
-    return unsigned(id)<kNumHeroes && unsigned(field)<CareerSize ?
-        read(CareerState,id*512+field) : 0;
+    return unsigned(id)<kNumHeroes ? s_record.get(careerScope(field),id,field) : 0;
 }
 
 void setCareerValue(int id, int field, int n)
 {
-    if (unsigned(id)<kNumHeroes && unsigned(field)<CareerSize)
-        store(CareerState,id*512+field,n);
+    if (unsigned(id)<kNumHeroes)
+        s_record.set(careerScope(field),id,field,n);
 }
 
 void countCareer(int id, int field, int n)
@@ -313,20 +344,8 @@ void countCareer(int id, int field, int n)
 
 void resetCareer(int id)
 {
-    if (unsigned(id)<kNumHeroes)
-        for (int i=0; i<CareerSize; ++i)
-            if (careerValue(id,i))
-                setCareerValue(id,i,0);
-}
-
-// 38880 to 38938: only the Master and Grandmaster ranks go on to the next map of a
-// campaign. Class, lessons, upgrades of the machines and all counters begin anew.
-void moveCareer(int id, bool restore)
-{
-    if (unsigned(id)>=kNumHeroes)
-        return;
-    for (int i=id*512; i<id*512+kNumSecSkills; ++i)
-        store(restore ? CareerState : CarriedCareer,i,read(restore ? CarriedCareer : CareerState,i));
+    for (int i=0; i<s_record.size(); ++i)
+        setCareerValue(id,i,0);
 }
 
 // Only an uninterrupted Expert rank may carry Master or Grandmaster.

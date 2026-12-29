@@ -42,6 +42,7 @@
 #include "era_frame.h"
 #include "era_window.h"
 #include "bridge.h"
+#include "era_store.h"
 #include "state.h"
 
 #include <stdio.h>
@@ -55,6 +56,28 @@ namespace Era {
 static int faction(const hero* who)
 {
     return unsigned(who->hero_class) < kNumHeroClasses ? who->hero_class/2 : 0;
+}
+
+// The Commander's record goes along to the next map of a campaign. A rule
+// opens a number of it by name, such as State.career("commander.level").
+static const Store::Run s_runs[] = {
+    {CommanderStatus, 1, "commander.status"}, {CommanderFaction, 1, "commander.faction"},
+    {CommanderLevel, 1, "commander.level"}, {CommanderExperience, 1, "commander.experience"},
+    {CommanderAbilities, 1, "commander.abilities"}, {CommanderLessons, 1, "commander.lessons"},
+    {CommanderRanks, 6, "commander.skill"}, {CommanderGear, 6, "commander.gear"},
+    {CommanderBattles, 6, "commander.battles"}, {CommanderSpoils, 1, "commander.spoils"},
+    {CommanderStoneRow, 4, "commander.stone"}, {CommanderResistance, 1, "commander.resistance"},
+};
+static const Store::Record s_record(s_runs, sizeof(s_runs) / sizeof(s_runs[0]));
+
+static int recorded(int heroId, int place)
+{
+    return s_record.get(Store::ScopeCareer,heroId,place);
+}
+
+static void record(int heroId, int place, int value)
+{
+    s_record.set(Store::ScopeCareer,heroId,place,value);
 }
 
 // A class selector or a modifier may subscribe even when the map has
@@ -76,7 +99,7 @@ static bool rules(const hero* who, CommanderRulesResult& r)
     if (!who || unsigned(who->id) >= kNumHeroes)
         return false;
     CommanderRules e = {who->id,faction(who)};
-    e.starting = !read(CommanderState,who->id*32);
+    e.starting = !recorded(who->id,CommanderStatus);
     e.profession = unsigned(who->hero_class)<kNumHeroClasses ? int(who->hero_class) : -1;
     return commanderRules(e,r);
 }
@@ -110,15 +133,14 @@ void resetCommander(int heroId)
 {
     forgetTraining(heroId);
     for (int i = 0; i < CommanderFields; ++i)
-        store(CommanderState,heroId*32+i,0);
+        record(heroId,i,0);
 }
 
 void saveCommander(int heroId, const Commander& c)
 {
     if (!c.status)
         forgetOfficer(heroId);
-    int key = heroId*32;
-    if (read(CommanderState,key+1)!=c.faction && unsigned(c.faction)<kNumTownTypes) {
+    if (recorded(heroId,CommanderFaction)!=c.faction && unsigned(c.faction)<kNumTownTypes) {
         CommanderRules e={heroId,c.faction};
         CommanderRulesResult config;
         e.changing=true;
@@ -128,21 +150,21 @@ void saveCommander(int heroId, const Commander& c)
         if (e.selection && commanderRules(e,config) && config.forgetSpell)
             setCareerValue(heroId,OfficerSpellId,0);
     }
-    store(CommanderState,key,c.status+1);
-    store(CommanderState,key+1,c.faction);
-    store(CommanderState,key+2,c.level);
-    store(CommanderState,key+3,c.experience);
-    store(CommanderState,key+4,c.abilities);
-    store(CommanderState,key+5,c.lessons);
+    record(heroId,CommanderStatus,c.status+1);
+    record(heroId,CommanderFaction,c.faction);
+    record(heroId,CommanderLevel,c.level);
+    record(heroId,CommanderExperience,c.experience);
+    record(heroId,CommanderAbilities,c.abilities);
+    record(heroId,CommanderLessons,c.lessons);
     for (int i = 0; i < 6; ++i) {
-        store(CommanderState,key+6+i,c.skills[i]);
-        store(CommanderState,key+12+i,c.equipment[i]+1);
-        store(CommanderState,key+18+i,c.battles[i]);
+        record(heroId,CommanderRanks+i,c.skills[i]);
+        record(heroId,CommanderGear+i,c.equipment[i]+1);
+        record(heroId,CommanderBattles+i,c.battles[i]);
     }
     for (int j = 0; j < 4; ++j)
-        store(CommanderState,key+CommanderStoneRow+j,c.stones[j]);
-    store(CommanderState,key+CommanderSpoils,c.spoils);
-    store(CommanderState,key+CommanderResistance,c.resistanceRank);
+        record(heroId,CommanderStoneRow+j,c.stones[j]);
+    record(heroId,CommanderSpoils,c.spoils);
+    record(heroId,CommanderResistance,c.resistanceRank);
 }
 
 static void empty(Commander& c, int type)
@@ -163,8 +185,8 @@ static void dismiss(hero* who, Commander& c)
 
 static bool readCommander(const hero* who, const CommanderRulesResult& config, Commander& c)
 {
-    int key = who->id*32;
-    int status = read(CommanderState,key);
+    const int id = who->id;
+    const int status = recorded(id,CommanderStatus);
     if (!status) {
         // A newly created hero can be inspected before the first change to
         // its roster. Preview the starting Commander without altering a save.
@@ -189,27 +211,27 @@ static bool readCommander(const hero* who, const CommanderRulesResult& config, C
         return true;
     }
     c.status = status-1;
-    c.faction = read(CommanderState,key+1);
-    c.level = read(CommanderState,key+2);
-    c.experience = read(CommanderState,key+3);
-    c.abilities = read(CommanderState,key+4);
-    c.lessons = read(CommanderState,key+5);
+    c.faction = recorded(id,CommanderFaction);
+    c.level = recorded(id,CommanderLevel);
+    c.experience = recorded(id,CommanderExperience);
+    c.abilities = recorded(id,CommanderAbilities);
+    c.lessons = recorded(id,CommanderLessons);
     for (int i = 0; i < 6; ++i) {
-        c.skills[i] = read(CommanderState,key+6+i);
-        c.equipment[i] = read(CommanderState,key+12+i)-1;
-        c.battles[i] = read(CommanderState,key+18+i);
+        c.skills[i] = recorded(id,CommanderRanks+i);
+        c.equipment[i] = recorded(id,CommanderGear+i)-1;
+        c.battles[i] = recorded(id,CommanderBattles+i);
         if (unsigned(c.skills[i]) > 5 || c.equipment[i] < -1 ||
             (c.equipment[i] >= 0 && (c.equipment[i] < 146 || c.equipment[i] > 155)) ||
             unsigned(c.battles[i]) > 32767)
             return false;
     }
     for (int j = 0; j < 4; ++j) {
-        c.stones[j] = read(CommanderState,key+CommanderStoneRow+j);
+        c.stones[j] = recorded(id,CommanderStoneRow+j);
         if (unsigned(c.stones[j]) > 100000)
             return false;
     }
-    c.spoils = read(CommanderState,key+CommanderSpoils) != 0;
-    c.resistanceRank = read(CommanderState,key+CommanderResistance);
+    c.spoils = recorded(id,CommanderSpoils) != 0;
+    c.resistanceRank = recorded(id,CommanderResistance);
     return unsigned(c.status) <= 2 && unsigned(c.faction) < kNumTownTypes &&
         unsigned(c.level) <= 74 && c.experience >= -INT_MAX && unsigned(c.abilities) <= 32767 &&
         unsigned(c.resistanceRank) <= 5;
@@ -392,7 +414,7 @@ bool commanderTown(hero* who, town* city, bool human)
         next.status = 1;
         next.abilities |= r.offer.abilities;
         PendingMemory pending;
-        if (!prepareMemory(listener,subject,e.npc.memory,r.offer.memory,pending,CommanderFields))
+        if (!prepareMemory(listener,subject,e.npc.memory,r.offer.memory,pending))
             return false;
         applyChange(e.wallet,r.payment);
         commitMemory(pending);
@@ -726,7 +748,7 @@ int commanderLevels(hero* who)
     // NPC_AddExpo (npc.cpp:1202-1209) still checks an existing Commander
     // at zero gain. CO:X1 can leave promotions pending, just as CO:X2
     // can leave the primary values to refresh.
-    if (!due && !read(CommanderState,who->id*32))
+    if (!due && !recorded(who->id,CommanderStatus))
         return 0;
     store(CommanderDue,who->id,0);
     return commanderXP(who,due,!gbInNewGameSetup);
@@ -751,7 +773,7 @@ void foundCommanders(bool loading)
     for (int id = 0; id < kNumHeroes; ++id) {
         if (!loading)
             store(CommanderDue,id,0);
-        if (read(CommanderState,id*32))
+        if (recorded(id,CommanderStatus))
             continue;
         hero* who = gpGame->GetHero(THeroID(id));
         CommanderRulesResult config;
@@ -857,7 +879,7 @@ int commanderWorth(const hero* who)
         return 0;
     CommanderValue now = {{0}};
     for (int i = 0; i < CommanderFields; ++i)
-        now.fields[i] = read(CommanderState,who->id*32+i);
+        now.fields[i] = recorded(who->id,i);
     now.fields[CommanderFields] = primary(who,0) | primary(who,1) << 8;
     now.fields[CommanderFields+1] = careerValue(who->id,CommanderPath) << 16 ^ careerValue(who->id,CommanderKills);
     now.fields[CommanderFields+2] = careerValue(who->id,InheritedPath);

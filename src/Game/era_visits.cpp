@@ -1022,8 +1022,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
             --rows;
     }
     PendingMemory pending;
-    if (change.training)
-        rows += CommanderFields;
     rows += troops.rows();
     if (!prepareMemory(listener,m_actor,memory,change.memory,pending,rows))
         return false;

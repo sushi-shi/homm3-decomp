@@ -614,10 +614,9 @@ void clearMapState()
     // A campaign can change maps in memory or save after the victory screen.
     // Keep only the values captured with its pool of returning heroes.
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
-        if ((it->first >> 24) == CarriedCredit || (it->first >> 24) == CarriedReborn || (it->first >> 24) == CarriedCommander ||
-            (it->first >> 24) == CarriedHench || (it->first >> 24) == CarriedMachine ||
-            (it->first >> 24) == CarriedCareer || (it->first >> 24) == OfficerUnlock ||
-            (it->first >> 24) == CarriedEmissary)
+        const unsigned field = it->first >> 24;
+        if (field == CarriedCredit || field == CarriedReborn || field == CarriedHench ||
+            field == CarriedMachine || field == OfficerUnlock || field == CarriedEmissary)
             ++it;
         else
             g_state.erase(it++);
@@ -668,12 +667,8 @@ static void campaignHero(const hero& source, const hero* recipient, int owner)
         if (r.reborn)
             store(CarriedReborn, id, read(RebornDraws, id));
     }
-    if (r.mastery)
-        moveCareer(id,arriving);
     if (r.henchman && e.hench.campaign)
         carryHench(e,r.banner != 0);
-    if (r.commander)
-        moveCampaignValues(arriving, CommanderState, CarriedCommander, id*32, CommanderFields);
     if (r.primary)
         moveCampaignValues(arriving, PrimaryCredit, CarriedCredit, id, 1);
 }

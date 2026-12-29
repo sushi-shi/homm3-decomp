@@ -3,6 +3,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 class TAbstractFile;
 
@@ -48,6 +49,23 @@ void expire(int hero);
 void keep(bool restore);
 bool write(TAbstractFile* out);
 bool read(TAbstractFile* in);
+
+// A hero's record whose C++ readers have not moved yet. They find a number
+// by its place, the rules by its name. A run of more than one number adds
+// its index: "careers.machine.0", "careers.machine.1".
+struct Run {
+    int first, count;
+    const char* name;
+};
+class Record {
+    std::vector<std::string> m_names;
+public:
+    Record(const Run* runs, int count);
+    int size() const { return int(m_names.size()); }
+    // A place without a name reads as zero and keeps nothing.
+    int get(int scope, int hero, int place) const;
+    void set(int scope, int hero, int place, int value) const;
+};
 }
 }
 

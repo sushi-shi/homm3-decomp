@@ -8,6 +8,7 @@
 #include "era_store.h"
 
 #include <map>
+#include <stdio.h>
 #include <string>
 #include <string.h>
 #include <vector>
@@ -288,6 +289,33 @@ bool read(TAbstractFile* in)
     s_names.swap(nextNames);
     s_values.swap(nextValues);
     return true;
+}
+
+Record::Record(const Run* runs, int count)
+{
+    for (int i = 0; i < count; ++i) {
+        const Run& run = runs[i];
+        if (m_names.size() < size_t(run.first + run.count))
+            m_names.resize(run.first + run.count);
+        for (int j = 0; j < run.count; ++j) {
+            char index[16] = "";
+            if (run.count > 1)
+                sprintf(index, ".%d", j);
+            m_names[run.first + j] = std::string(run.name) + index;
+        }
+    }
+}
+
+int Record::get(int scope, int hero, int place) const
+{
+    return unsigned(place) < m_names.size() && !m_names[place].empty() ?
+        Store::get(m_names[place].c_str(), scope, hero) : 0;
+}
+
+void Record::set(int scope, int hero, int place, int value) const
+{
+    if (unsigned(place) < m_names.size() && !m_names[place].empty())
+        Store::set(m_names[place].c_str(), scope, hero, value);
 }
 
 }
