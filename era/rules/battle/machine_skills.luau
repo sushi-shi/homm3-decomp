@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local N = require("./battle_numbers")
 local skill, creature, gold = C.skill, C.creature, C.resource.gold
 local proficiencies = table.freeze({skill.ballistics, skill.artillery, skill.firstAid})
 
@@ -105,6 +106,43 @@ local function artilleryHint(e: E.Description, r: E.DescriptionResult)
     if e.kind == "artifact" and e.id == C.item.ballista then r.text = T.opening_artillery.hint() end
 end
 
+-- The deployment rule grants the shot. Use one equipped machine even if
+-- another Ballista is present among the hero's seven troop stacks.
+local function volley(e: E.GrantedOrder, r: E.GrantedOrderResult)
+    if not e.opening or e.ability ~= "shot" or e.actor.unit ~= creature.ballista then return end
+    if e.stage == "prepare" then
+        if not e.equipment or e.skills[skill.artillery] == 0 then
+            r.decision = "cancel"
+            return
+        end
+        r.decision = "aim"
+        r.multiplier = e.skills[skill.artillery]
+        return
+    end
+
+    -- Maximize fight value lost. Break ties by distance and then formation
+    -- order. Keep the high and low parts exact even for a very large army.
+    local best, high, low, distance = -1, -1, 0, 0
+    for i = 0, #e.targets - 1 do
+        local target = e.targets[i]
+        local stack = target.stack
+        if stack.generation == 0 or stack.health <= 0 or target.value <= 0 then continue end
+        local losses = math.min(stack.count, (target.damage + stack.wound) // stack.health)
+        if losses <= 0 then continue end
+        local upper, lower = N.divideProduct(losses, target.value, 65536, 0)
+        if upper > high or (upper == high and (lower > low or (lower == low and target.distance < distance))) then
+            best, high, low, distance = i, upper, lower, target.distance
+        end
+    end
+    if best < 0 then
+        r.decision = "cancel"
+        return
+    end
+    r.decision = "choose"
+    r.target = best
+    r.notice = T.opening_artillery.shot()
+end
+
 return table.freeze({
     warfare = warfare,
     offer = offer,
@@ -115,4 +153,5 @@ return table.freeze({
     capture = capture,
     discard = discard,
     artilleryHint = artilleryHint,
+    volley = volley,
 })

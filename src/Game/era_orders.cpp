@@ -11,7 +11,7 @@
 #include "soundmgr.h"
 #include "spelleffect_type.h"
 #include "era.h"
-#include "era_rule_host.h"
+#include "bridge.h"
 #include "era_actions.h"
 #include "era_battle.h"
 #include "misc.h"
@@ -377,7 +377,67 @@ bool valid(combatManager& b, const BattleAction& e, const BattleActionResult& r)
         (e.order != COMBAT_ACTION_ARMY_MELEE_ATTACK && e.order != COMBAT_ACTION_ARMY_SHOOT_ATTACK &&
          e.order != COMBAT_ACTION_ARMY_MOVE && e.order != COMBAT_ACTION_ARMY_WAIT)))
         return false;
-    return !r.redirect && !r.through && !r.reflect && !r.destination;
+    return !r.redirect && !r.through && !r.reflect && !r.destination && !r.redirectCue.message[0] &&
+           !r.redirectCue.sound[0] && !r.redirectCue.effect && !r.redirectCue.delay;
+}
+
+bool canGuard(combatManager& b, const army& target, const army& guard, SpellID spell,
+              int side, combatManager::TSpellCasterType source)
+{
+    return &guard != &target && onGrid(b, guard) && !guard.IsIncapacitated() &&
+           guard.get_controlling_side() != side && b.ValidSpellTargetArmy(spell, side, &guard, true, source);
+}
+
+bool canReceive(combatManager& b, const army& receiver, SpellID spell, int side,
+                combatManager::TSpellCasterType source)
+{
+    return receiver.armyType != eCreatureArrowTower && onGrid(b, receiver) &&
+           receiver.get_controlling_side() == side &&
+           b.SpellCastWorkChance(spell, side, &receiver, true, true, source) > 0.0;
+}
+
+// Redirection is a continuation of a committed spell. It can select a
+// guard and a reflection destination, but cannot issue another order.
+bool validRedirect(const BattleAction& e, const BattleActionResult& r)
+{
+    BattleActionResult choice = {{{0}}};
+    if (r.redirect) {
+        if (unsigned(r.through) > combatManager::MAX_COMBAT_ARMIES ||
+            !e.guards[r.through].generation || !validCue(r.redirectCue))
+            return false;
+        choice.redirect = true;
+        choice.through = r.through;
+        choice.redirectCue = r.redirectCue;
+        if (r.reflect) {
+            if (unsigned(r.destination) > combatManager::MAX_COMBAT_ARMIES || !e.receivers[r.destination])
+                return false;
+            choice.reflect = true;
+            choice.destination = r.destination;
+        }
+    }
+    return !memcmp(&choice, &r, sizeof r);
+}
+
+bool stillAvailable(combatManager& b, const army& target, const BattleAction& e,
+                    const BattleActionResult& r, combatManager::TSpellCasterType source)
+{
+    const int side = e.battle.controller;
+    if (gpCombatManager != &b || b.bBattleOver || b.currControl != side || resolveStack(e.target) != &target ||
+        !onGrid(b, target) || target.get_controlling_side() == side || b.giNextActionGridIndex != e.battle.hex ||
+        b.cell[e.battle.hex].get_army() != &target || r.through >= b.numArmies[1-side])
+        return false;
+    const army& guard = b.Armies[1-side][r.through];
+    const RedirectStack& saved = e.guards[r.through];
+    const SpellID id = SpellID(e.spell);
+    if (stackGeneration(guard) != saved.generation || guard.armyType != saved.unit ||
+        guard.numTroops != saved.count || !canGuard(b, target, guard, id, side, source))
+        return false;
+    if (!r.reflect)
+        return true;
+    if (r.destination >= b.numArmies[side])
+        return false;
+    const army& receiver = b.Armies[side][r.destination];
+    return stackGeneration(receiver) == e.receivers[r.destination] && canReceive(b, receiver, id, side, source);
 }
 } // namespace
 
@@ -388,45 +448,79 @@ army* interceptSpell(combatManager& b, army& target, int spell, int caster, int&
     const int side = b.currControl;
     const SpellID id = SpellID(spell);
     const combatManager::TSpellCasterType source = combatManager::TSpellCasterType(caster);
-    if (moduleSetting("interceptors") <= 0 || CasterSide::depth() != 1 ||
+    Listener who;
+    if (CasterSide::depth() != 1 || gpCombatManager != &b || b.bBattleOver ||
         reflection != combatManager::INVALID_HEX_INDEX || unsigned(side) > 1 ||
         !combatManager::ValidHex(b.giNextActionGridIndex) ||
         b.cell[b.giNextActionGridIndex].get_army() != &target ||
         (source == combatManager::eCasterHero && b.giNextActionExtra != spell) ||
         target.group == side || target.get_controlling_side() == side ||
-        target.armyType == eCreatureWarZealot || !onGrid(b,target) ||
-        !b.ValidSpellTargetArmy(id,side,&target,true,source))
+        !onGrid(b, target) || !firstListener(onBattleAction, who) ||
+        !b.ValidSpellTargetArmy(id, side, &target, true, source))
         return &target;
 
-    // Resolve competing guards in formation order. Each stack, including
-    // both hexes of a wide formation, has exactly one entry in this list.
-    for (int i=0; i<b.numArmies[1-side]; ++i) {
-        army& guard = b.Armies[1-side][i];
-        if (guard.armyType != eCreatureWarZealot || !onGrid(b,guard) || guard.IsIncapacitated() ||
-            guard.get_controlling_side() == side || !guard.get_spell_time(eSpellBacklash) ||
-            !b.ValidSpellTargetArmy(id,side,&guard,true,source))
+    std::auto_ptr<OrderCall> call(new OrderCall);
+    BattleAction& e = call->event;
+    memset(&e, 0, sizeof e);
+    snapshotBattle(e.battle, b);
+    if (!snapshotStack(e.target, &target))
+        return &target;
+    snapshotStack(e.actor, source == combatManager::eCasterCreature ? b.get_current_army() : NULL);
+    e.stage = RedirectSpell;
+    e.requested = e.order = b.giNextAction;
+    e.spell = spell;
+    e.attacker = b.Heroes[0] ? int(b.Heroes[0]->id) : -1;
+    e.defender = b.Heroes[1] ? int(b.Heroes[1]->id) : -1;
+    e.human = b.IsHuman[0] || b.IsHuman[1];
+
+    // Both halves of a wide formation share a single position in this list.
+    int i, count = 0;
+    for (i = 0; i < b.numArmies[1-side] && i <= combatManager::MAX_COMBAT_ARMIES; ++i) {
+        const army& guard = b.Armies[1-side][i];
+        if (!stackGeneration(guard) || !canGuard(b, target, guard, id, side, source))
             continue;
-        const int odds = Rules::measure("interceptors",Rules::Chance,Rules::unitsOf(guard.armyType,guard.numTroops),0);
-        if (odds <= 0 || (odds % 100 ? SRandom(1,10000) > odds : SRandom(1,100) > odds/100))
-            continue;
-        if (SRandom(1,100) <= guard.get_backlash_chance()) {
-            int destinations[combatManager::MAX_COMBAT_ARMIES+1], count=0;
-            for (int j=0; j<b.numArmies[side]; ++j) {
-                army& recipient = b.Armies[side][j];
-                if (recipient.armyType != eCreatureArrowTower && onGrid(b,recipient) &&
-                    recipient.get_controlling_side() == side &&
-                    b.SpellCastWorkChance(id,side,&recipient,true,true,source) > 0.0f)
-                    destinations[count++] = recipient.gridIndex;
-            }
-            if (count)
-                reflection = destinations[count == 1 ? 0 : SRandom(0,count-1)];
-        }
-        if (!b.IsQuickCombat() && b.mainWindow) {
-            launch_sample("MIRRORIM.wav");
-            b.SpellEffect(eSpellEffectMagicChannel_Suck, &guard, 100, false);
-        }
-        return &guard;
+        RedirectStack& entry = e.guards[i];
+        entry.generation = stackGeneration(guard);
+        entry.unit = guard.armyType;
+        entry.count = guard.numTroops;
+        entry.mirror = guard.get_spell_time(eSpellBacklash) != 0;
+        if (entry.mirror)
+            entry.chance = max(0, min(100, guard.get_backlash_chance()));
+        ++count;
     }
+    if (!count)
+        return &target;
+    for (i = 0; i < b.numArmies[side] && i <= combatManager::MAX_COMBAT_ARMIES; ++i) {
+        const army& receiver = b.Armies[side][i];
+        if (canReceive(b, receiver, id, side, source))
+            e.receivers[i] = stackGeneration(receiver);
+    }
+
+    const MemoryActor map = MemoryActor::forMap();
+    do {
+        if (!readMemory(who, map, e.memory))
+            continue;
+        BattleMemory cells(who, e.left, e.right);
+        BattleActionResult& r = call->reply;
+        memset(&r, 0, sizeof r);
+        if (!emitOne(who, e, r))
+            continue;
+        if (!validRedirect(e, r)) {
+            rejectRequest(who, "invalid spell redirection");
+            continue;
+        }
+        if (!r.redirect)
+            continue;
+        if (!cells.current() || !map.current() || !stillAvailable(b, target, e, r, source))
+            return &target;
+        army& guard = b.Armies[1-side][r.through];
+        showCue(guard, r.redirectCue);
+        if (!cells.current() || !map.current() || !stillAvailable(b, target, e, r, source))
+            return &target;
+        if (r.reflect)
+            reflection = b.Armies[side][r.destination].gridIndex;
+        return &guard;
+    } while (nextListener(who));
     return &target;
 }
 
@@ -482,7 +576,7 @@ void battleAction(combatManager& b, ActionStage stage, const army* actor, int re
         snapshotStack(e.actor, acting);
         snapshotStack(e.target, resolveStack(aim));
         snapshotScene(b, e);
-        if (stage == ReadyStack && !strcmp(who.module, "night_patrols"))
+        if (stage == ReadyStack && provides(who, "followers"))
             snapshotRaid(b, e);
         if (acting)
             readiness(b, *acting, e);
@@ -497,7 +591,7 @@ void battleAction(combatManager& b, ActionStage stage, const army* actor, int re
         memset(&r, 0, sizeof(r));
         if (!emitOne(who, e, r))
             continue;
-        if (!valid(b, e, r)) {
+        if ((r.raid.strike && !provides(who, "followers")) || !valid(b, e, r)) {
             rejectRequest(who, "invalid battle action or unavailable stack");
             continue;
         }

@@ -11,13 +11,17 @@ local function replaceEagleEye(_e: E.Scenario, r: E.ScenarioResult)
     r.disableEagleEye = true
 end
 
-local function insight(hero: E.DeployLeader): number
+local function insight(hero: E.DeployLeader | E.BattleSimulation): number
     local points = hero.skills[skill.eagleEye]
     if hero.specialty == skill.eagleEye then points += 1 end
     if hero.worn[item.birdOfPerception] then points += 1 end
     if hero.worn[item.stoicWatchman] then points += 1 end
     if hero.worn[item.emblemOfCognizance] then points += 2 end
     return points
+end
+
+local function tactical(e: E.BattleSimulation, r: E.BattleSimulationResult)
+    if insight(e) > 0 then r.tactical = true end
 end
 
 local function suppress(e: E.BattleDeploy, r: E.BattleDeployResult)
@@ -48,6 +52,35 @@ local function guardHint(e: E.Description, r: E.DescriptionResult)
     if e.kind == "creature" and e.id == c.warZealot then
         local chance = G.measure("chance", 0, {creature = c.warZealot, quantity = 1})
         r.text ..= " " .. T.interceptors.hint({chance = tostring(chance / 100) .. "%"})
+    end
+end
+
+-- Each eligible stack gets one attempt in formation order. The first
+-- success absorbs the spell even if its mirror finds no legal recipient.
+local function intercept(e: E.BattleAction, r: E.BattleActionResult)
+    if e.stage ~= "redirect" or e.target.unit == c.warZealot then return end
+    for i = 0, #e.guards - 1 do
+        local guard = e.guards[i]
+        if guard.generation == 0 or guard.unit ~= c.warZealot or not guard.mirror then continue end
+        local chance = G.measure("chance", 0, {creature = guard.unit, quantity = guard.count})
+        if chance <= 0 or not N.succeeds(chance) then continue end
+        r.redirect = true
+        r.through = i
+        r.redirectCue.sound = "MIRRORIM.wav"
+        r.redirectCue.effect = 75
+        r.redirectCue.delay = 100
+        if G.roll(1, 100) <= guard.chance then
+            local choices: {number} = {}
+            for slot = 0, #e.receivers - 1 do
+                if e.receivers[slot] > 0 then table.insert(choices, slot) end
+            end
+            if #choices > 0 then
+                r.reflect = true
+                local pick = if #choices == 1 then 1 else 1 + G.roll(0, #choices - 1)
+                r.destination = choices[pick]
+            end
+        end
+        return
     end
 end
 
@@ -148,9 +181,11 @@ end
 
 return table.freeze({
     replaceEagleEye = replaceEagleEye,
+    tactical = tactical,
     suppress = suppress,
     suppressionHint = suppressionHint,
     guardHint = guardHint,
+    intercept = intercept,
     trainRecruits = trainRecruits,
     camp = camp,
 })

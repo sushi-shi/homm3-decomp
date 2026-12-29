@@ -720,6 +720,8 @@ event("AvoidSpell", dict(creature=creatureId, indirect=bool, disabled=bool),
 # ECombatAction in game order. Keep the requested order across changes of
 # controller and carry the selected action through the end of its turn.
 battleOrder = Choice("none spell move defend retreat surrender melee shoot wait catapult cast cure skip ability")
+# A committed hostile spell can change target once. The host offers only
+# valid stacks in formation order. A zero generation marks a missing choice.
 redirectStack = record("RedirectStack", generation=stock, unit=integer, count=stock,
                     mirror=bool, chance=Range(0,100))
 battleAid = record("BattleAid", level=integer, skill=mastery, specialist=bool,
@@ -775,22 +777,39 @@ raidParty = record("RaidParty", count=amount, idle=bool, targets=Array(raidTarge
 raidOrder = record("RaidOrder", strike=bool, slot=Range(0,20), hex=Range(0,186), unit=creatureId,
                    attack=stat, defense=stat, hp=stat, low=stat, high=stat, speed=stat,
                    single=Text(24), plural=Text(24), appear=Text(80), leave=Text(80))
-event("BattleAction", dict(stage=Choice("before order concluding after round turn equipment aim regroup activate environment measure ready modifiers acted selected aimed spent"),
+event("BattleAction", dict(stage=Choice("before order concluding after round turn equipment aim regroup activate environment measure ready modifiers acted selected aimed spent redirect"),
                            battle=battleContext, actor=battleStack, target=battleStack,
                            requested=battleOrder, order=battleOrder, spell=integer,
-                           attacker=integer, defender=integer, guards=Array(redirectStack,20),
-                           receivers=Array(stock,20), aid=battleAid, treatment=battleTreatment,
+                           attacker=integer, defender=integer, guards=Array(redirectStack,21),
+                           receivers=Array(stock,21), aid=battleAid, treatment=battleTreatment,
                            hand=battleScrolls, scene=battleScene, memory=memoryCells, training=bool, options=battleReadiness, raid=raidParty,
                            previous=battleStack, human=bool, army=orderArmy, spent=Array(bool,2), allies=Array(orderAlly,21),
                            left=battleCells, right=battleCells),
       dict(left=battleEdits, right=battleEdits,
            attack=Range(-10000,10000), defense=Range(-10000,10000), frenzy=bool,
            notice=Text(256), command=Choice("keep cancel defend skip"),
-           redirect=bool, through=Range(0,19), reflect=bool, destination=Range(0,19),
+           redirect=bool, through=Range(0,20), reflect=bool, destination=Range(0,20), redirectCue=battleCue,
            prepare=bool, treatment=battleTreatment, scene=scenePlan, memory=memoryEdits, measure=bool, support=battleSupport,
            change=orderChange, recovery=orderRecovery, raid=raidOrder,
            scroll=Choice("keep enable disable charge cast aim"), chance=Range(0,200),
            index=Range(0,4), target=Range(0,186)), actions=True)
+
+# Each side may need tactical resolution for abilities the strategic
+# estimate cannot simulate. Troops reflect this encounter's actual army.
+event("BattleSimulation", dict(hero=integer, specialty=integer, skills=Array(integer,28),
+                               worn=Array(bool,171), army=bool, troops=Array(stock,197)),
+      dict(tactical=bool), query=True)
+
+# A field or action rule has already granted an order. Its target can be
+# chosen only from the legal enemies in the second snapshot. An opening
+# machine shot can use a single piece with a bounded damage multiplier.
+orderTarget = record("OrderTarget", stack=battleStack, value=integer, distance=stock, damage=stock)
+grantDecision = Choice("pass cancel aim choose")
+event("GrantedOrder", dict(stage=Choice("prepare target"), battle=battleContext, actor=battleStack,
+                           opening=bool, equipment=bool, ability=Choice("bolt shot pursue"),
+                           skills=Array(mastery,28), targets=Array(orderTarget,21)),
+      dict(decision=grantDecision, multiplier=mastery, target=Range(0,20), notice=Text(120)), actions=True)
+
 event("StackAction", dict(creature=creatureId, name=Text(128), count=damage, initial=damage,
                           health=damage, hp=damage, casts=integer, impaired=bool,
                           speed=stat, distance=integer, alternate=bool, computer=bool,
@@ -2644,6 +2663,7 @@ def generate():
                            ("ProjectStep", projectStep), ("ProjectAction", projectAction),
                            ("WorkerSource", workerSource),
                            ("MoveStack", stackMove), ("ArmyRole", armyRole), ("Train", trainingMode),
+                           ("Grant", grantDecision),
                            ("Instinct", instinctStep), ("InstinctBy", instinctCaster),
                            ("GenerationOrder", generationOrder), ("GenerationMode", generationMode),
                            ("TemplateSource", templateSource)):

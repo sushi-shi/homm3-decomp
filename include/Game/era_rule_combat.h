@@ -18,7 +18,7 @@ struct Attempt {
     ExperienceAccount earned[2];
     int companion[2];
     int generated;
-    int openingGun;
+    int openingGun, openingMultiplier;
 };
 Attempt* attempt();
 bool companions();

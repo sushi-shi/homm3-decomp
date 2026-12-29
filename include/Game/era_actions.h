@@ -22,7 +22,7 @@ void actionSetup(combatManager& battle, const type_point& point);
 enum ActionStage { BeforeOrder, ResolveOrder, ConcludingOrder, AfterOrder, RoundBegins, TurnBegins,
                    ScrollEquipment, ScrollAim, RegroupSide, ActivateStack, EnvironmentRound, MeasureOrder,
                    ReadyStack, OrderModifiers, ActedStack, SelectedStack,
-                   AimHeroSpell, SpentHeroSpell };
+                   AimHeroSpell, SpentHeroSpell, RedirectSpell };
 enum ScrollCommand { KeepScrolls, EnableScrolls, DisableScrolls, ChargeScrolls, CastScroll, AimScroll };
 struct Listener;
 struct BattleAction;

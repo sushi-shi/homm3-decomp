@@ -79,42 +79,31 @@ int openingRank(const army& source)
     const Attempt* battle = attempt();
     if (!battle || !battle->openingGun || battle->openingGun != stackGeneration(source))
         return 0;
-    const hero* h = source.get_controller();
-    return h ? h->SSLevel[eSecSkillBattlefieldBallistics] : 0;
+    return battle->openingMultiplier;
 }
 
-// Score only real targets. A tie goes to the nearer group, then the
-// earlier formation position. There is no random target search.
+static bool legalOpponent(combatManager& b, int side, const army* source, int action, int status, army& d)
+{
+    if (!standing(d) || d.get_controlling_side() == side || d.Is(creatureSiegeWeapon) ||
+        (status >= 0 && !susceptible(d, Condition(status))))
+        return false;
+    if (action == Pursue && source->get_attack_direction(&d) == COMBAT_DIRECTION_NONE)
+        return false;
+    return action != Bolt || b.ValidSpellTargetArmy(eSpellMagicBolt, side, &d, true, combatManager::eCasterCreature);
+}
+
+// Default for effects that leave targeting to the engine.
 static army* opponent(combatManager& b, int side, const army* source, int action, int status)
 {
     __int64 best = -1;
     int distance = INT_MAX;
     army* target = NULL;
     const int anchor = source ? source->gridIndex : home(side);
-    const bool volley = action == Shot && source && openingRank(*source);
-    const int base = volley ? source->ComputeBaseDamage(true) : 0;
     for (int i = 0; i < b.numArmies[1-side]; ++i) {
         army& d = b.Armies[1-side][i];
-        if (!standing(d) || d.get_controlling_side() == side || d.Is(creatureSiegeWeapon) ||
-            (status >= 0 && !susceptible(d, Condition(status))))
+        if (!legalOpponent(b, side, source, action, status, d))
             continue;
-        if (action == Pursue && source->get_attack_direction(&d) == COMBAT_DIRECTION_NONE)
-            continue;
-        if (action == Bolt && !b.ValidSpellTargetArmy(eSpellMagicBolt, side, &d, true, combatManager::eCasterCreature))
-            continue;
-        int losses = d.numTroops;
-        if (volley) {
-            if (d.sMonInfo.hitPoints <= 0 || d.sMonInfo.baseFightValue <= 0 ||
-                b.cell[d.gridIndex].get_army() != &d)
-                continue;
-            const int damage = source->adjust_damage(&d, base, true, true, source->joustBonus, NULL);
-            const __int64 killed = (__int64(damage) + d.residualDamage) / d.sMonInfo.hitPoints;
-            if (killed <= 0)
-                continue;
-            if (killed < losses)
-                losses = int(killed);
-        }
-        const __int64 value = __int64(max(1, d.sMonInfo.baseFightValue)) * losses;
+        const __int64 value = __int64(max(1, d.sMonInfo.baseFightValue)) * d.numTroops;
         int range = b.get_distance(anchor, d.gridIndex);
         if (value > best || (value == best && range < distance)) {
             target = &d;
@@ -123,6 +112,90 @@ static army* opponent(combatManager& b, int side, const army* source, int action
         }
     }
     return target;
+}
+
+// Forecast only the legal opponents. A continuation can choose one of
+// these slots or give up the action. It cannot grant an additional order.
+static void forecast(combatManager& b, army& a, Ability id, GrantedOrder& e)
+{
+    const int side = a.group;
+    const int base = id == Bolt ? 0 : a.ComputeBaseDamage(true);
+    for (int i = 0; i < b.numArmies[1-side] && i < Slots; ++i) {
+        army& d = b.Armies[1-side][i];
+        if (!legalOpponent(b, side, &a, id, -1, d) || d.sMonInfo.hitPoints <= 0 ||
+            b.cell[d.gridIndex].get_army() != &d)
+            continue;
+        OrderTarget& choice = e.targets[i];
+        snapshotStack(choice.stack, &d);
+        choice.value = d.sMonInfo.baseFightValue;
+        choice.distance = b.get_distance(a.gridIndex, d.gridIndex);
+        const int forecastDamage = id == Bolt ?
+            b.ComputeSpellDamage(eSpellMagicBolt, max(1, min(100, a.numTroops)), eMasteryBasic,
+                leader(b, &a), leader(b, &d), &d, combatManager::EstimateDamage) :
+            a.adjust_damage(&d, base, id == Shot, true, a.joustBonus, NULL);
+        choice.damage = max(0, forecastDamage);
+    }
+}
+
+static army* selectTarget(combatManager& b, Attempt& battle, army& a, Ability id, bool opening,
+                          GrantedOrderResult& selected)
+{
+    Listener who;
+    if (!firstListener(onGrantedOrder, who))
+        return opponent(b, a.group, &a, id, -1);
+    GrantedOrder e = {0};
+    snapshotBattle(e.battle, b);
+    if (!snapshotStack(e.actor, &a))
+        return NULL;
+    e.opening = opening;
+    e.equipment = deployedMachine(a);
+    e.ability = id;
+    const hero* h = leader(b, &a);
+    if (h)
+        for (int i = 0; i < Skills; ++i)
+            e.skills[i] = max(0, min(3, h->SSLevel[i]));
+    do {
+        GrantedOrderResult proposal = {0};
+        if (!emitOne(who, e, proposal))
+            continue;
+        // ComputeBaseDamage supports single-piece scaling only for the
+        // equipped Ballista's opening shot. Other grants can still aim.
+        if (proposal.target || proposal.notice[0] || proposal.decision == GrantChoose ||
+            (proposal.multiplier && (proposal.decision != GrantAim || !opening || id != Shot ||
+                !e.equipment || a.armyType != eCreatureBallista || unsigned(proposal.multiplier) > 3))) {
+            rejectRequest(who, "invalid granted order preparation");
+            continue;
+        }
+        if (proposal.decision == GrantPass)
+            continue;
+        if (proposal.decision != GrantAim)
+            return NULL;
+        if (proposal.multiplier) {
+            battle.openingGun = e.actor.generation;
+            battle.openingMultiplier = proposal.multiplier;
+        }
+        e.stage = 1;
+        forecast(b, a, id, e);
+        if (!activeListener(who) || !emitOne(who, e, selected))
+            return NULL;
+        if (selected.decision == GrantCancel && !selected.target && !selected.multiplier && !selected.notice[0])
+            return NULL;
+        if (selected.decision != GrantChoose || selected.multiplier || unsigned(selected.target) >= Slots ||
+            !e.targets[selected.target].stack.generation) {
+            rejectRequest(who, "invalid granted order target");
+            return NULL;
+        }
+        const Era::BattleStack& saved = e.targets[selected.target].stack;
+        army* d = resolveStack(saved);
+        if (attempt() != &battle || gpCombatManager != &b || b.bBattleOver || resolveStack(e.actor) != &a ||
+            !standing(a) || a.numTroops != e.actor.count || a.gridIndex != e.actor.hex ||
+            a.get_controlling_side() != a.group || (proposal.multiplier && !deployedMachine(a)) ||
+            !d || d->numTroops != saved.count || d->gridIndex != saved.hex ||
+            b.cell[saved.hex].get_army() != d || !legalOpponent(b, a.group, &a, id, -1, *d))
+            return NULL;
+        return d;
+    } while (nextListener(who));
+    return opponent(b, a.group, &a, id, -1);
 }
 
 // Run one native attack. Its hits can trigger other reactions, but
@@ -138,16 +211,10 @@ void grantOrder(army& a, Ability id, bool opening)
     if ((id == Shot && !a.can_shoot(NULL)) || (id == Bolt && (silenced(a) ||
         !b.can_cast_spells(ECombatSide(a.group), false))) || (id == Pursue && a.Is(creatureSiegeWeapon)))
         return;
-    if (opening && id == Shot && a.armyType == eCreatureBallista && moduleSetting("opening_artillery")>0) {
-        // A troop slot can contain a second Ballista. Only the deployed
-        // equipment gets the opening order.
-        if (!deployedMachine(a))
-            return;
-        battle->openingGun = stackGeneration(a);
-    }
-    army* d = opponent(b, a.group, &a, id, -1);
+    GrantedOrderResult selected = {0};
+    army* d = selectTarget(b, *battle, a, id, opening, selected);
     if (!d) {
-        battle->openingGun = 0;
+        battle->openingGun = battle->openingMultiplier = 0;
         return;
     }
 
@@ -162,7 +229,7 @@ void grantOrder(army& a, Ability id, bool opening)
     b.giNextActionExtra = 0;
     if (id == Shot) {
         b.giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
-        notice(a, opening ? "Opening shot" : "Extra shot");
+        notice(a, selected.notice[0] ? selected.notice : opening ? "Opening shot" : "Extra shot");
         if (opening) {
             const int target = stackGeneration(*d);
             a.openingShot(d);
@@ -176,11 +243,13 @@ void grantOrder(army& a, Ability id, bool opening)
     } else if (id == Bolt) {
         b.giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
         b.giNextActionExtra = eSpellMagicBolt;
+        if (selected.notice[0])
+            notice(a, selected.notice);
         b.CastSpell(eSpellMagicBolt, d->gridIndex, combatManager::eCasterCreature, -1,
                     eMasteryBasic, max(1, min(100, a.numTroops)));
     } else if (id == Pursue) {
         b.giNextAction = COMBAT_ACTION_ARMY_MELEE_ATTACK;
-        notice(a, "Follow-up strike");
+        notice(a, selected.notice[0] ? selected.notice : "Follow-up strike");
         a.followUp(d);
     }
     b.currArmyGroup = group;
@@ -190,7 +259,7 @@ void grantOrder(army& a, Ability id, bool opening)
     b.giNextActionExtra = extra;
     b.giNextActionGridIndex = first;
     b.giNextActionGridIndex2 = second;
-    battle->openingGun = 0;
+    battle->openingGun = battle->openingMultiplier = 0;
     --battle->generated;
 }
 

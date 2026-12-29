@@ -1,6 +1,10 @@
 {
   "death_stare": {
-    "events": {"StackAction": "creature_orders.stare", "Description": "creature_orders.stareHint"},
+    "events": {
+      "BattleSimulation": "field_requirements.stare",
+      "StackAction": "creature_orders.stare",
+      "Description": "creature_orders.stareHint"
+    },
     "attributes": ["power", "limit"],
     "bindings": [
       {"rule": "beasts_rates.stare", "at": [{"on": "attribute", "stat": "power", "allow": {"add": true}}]},
@@ -14,6 +18,7 @@
   },
   "devils_sacrifice": {
     "events": {
+      "BattleSimulation": "field_requirements.sacrifice",
       "Creature": "creature_orders.devilCasts",
       "StackAction": "creature_orders.sacrifice",
       "Description": "creature_orders.sacrificeHint"
@@ -33,6 +38,7 @@
   "elemental_suppression": {
     "events": {
       "Scenario": "army_lessons.replaceEagleEye",
+      "BattleSimulation": "army_lessons.tactical",
       "BattleDeploy": {"rule": "army_lessons.suppress", "priority": 320},
       "Description": "army_lessons.suppressionHint"
     },
@@ -45,7 +51,11 @@
     }
   },
   "interceptors": {
-    "events": {"Description": "army_lessons.guardHint"},
+    "events": {
+      "BattleSimulation": "field_requirements.intercept",
+      "BattleAction": "army_lessons.intercept",
+      "Description": "army_lessons.guardHint"
+    },
     "attributes": ["chance"],
     "media": "wog",
     "definitions": {"creatures": {"warZealot": {"fightRate": 500}}},
@@ -72,6 +82,7 @@
   },
   "enhanced_monsters": {
     "events": {
+      "BattleSimulation": "field_requirements.monsters",
       "FactionSetup": "monster_roster.enhance",
       "Creature": "monster_roster.stats",
       "MonsterPerk": "monster_instincts.perks",
@@ -146,6 +157,7 @@
   },
   "metamorphs": {
     "events": {
+      "BattleSimulation": "field_requirements.transform",
       "Metamorph": "metamorph_forms.reshape",
       "Description": "metamorph_forms.describe",
       "CreatureRanks": {"rule": "metamorph_forms.abilities", "priority": 1100}
@@ -167,6 +179,7 @@
   },
   "piercing_shot": {
     "events": {
+      "BattleSimulation": "field_requirements.pierce",
       "Creature": "creature_orders.crossbow",
       "Bolt": "creature_orders.bolt",
       "Description": "creature_orders.boltHint"

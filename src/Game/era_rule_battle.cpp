@@ -202,26 +202,59 @@ bool attach(std::vector<Call>& calls, int index, const hero* h, const army* bear
     return true;
 }
 
+// An encounter may use a garrison or a temporary formation instead of
+// the leader's own army. Ask each listener about the actual participants.
+static bool needsBattle(const hero* h, const armyGroup* army)
+{
+    Listener who;
+    if (!firstListener(onBattleSimulation, who))
+        return false;
+    BattleSimulation e = {0};
+    e.hero = e.specialty = -1;
+    int i;
+    if (h) {
+        e.hero = h->id;
+        if (unsigned(h->id) < kNumHeroes) {
+            const THeroSpecificAbility& ability = akHeroSpecificAbilities[h->id];
+            if (ability.m_type == eHeroAbilitySecondarySkill)
+                e.specialty = ability.m_subject;
+        }
+        for (i = 0; i < Skills; ++i)
+            e.skills[i] = h->SSLevel[i];
+        for (i = 0; i < Items; ++i)
+            e.worn[i] = h->IsWieldingArtifact(TArtifact(i));
+    }
+    e.army = army != NULL;
+    if (army)
+        for (i = 0; i < ArmySize; ++i) {
+            const int unit = army->armies[i];
+            if (unsigned(unit) < Creatures && army->numTroops[i] > 0)
+                e.troops[unit] += min(army->numTroops[i], INT_MAX - e.troops[unit]);
+        }
+    do {
+        BattleSimulationResult r = {0};
+        if (emitOne(who, e, r) && r.tactical)
+            return true;
+    } while (nextListener(who));
+    return false;
+}
+
+// Equipped machines are deployed outside the seven troop slots. The
+// inventory order differs from the creature catalogue for tent and cart.
+static bool equipped(const hero& h, int creature)
+{
+    static const TArtifact gear[] = {
+        eArtifactCatapult, eArtifactBallista, eArtifactFirstAidTent, eArtifactAmmoCart
+    };
+    return creature >= eCreatureCatapult && creature <= eCreatureAmmoCart &&
+           h.IsWieldingArtifact(gear[creature - eCreatureCatapult]);
+}
+
 bool tactical(const hero* h, const armyGroup* army)
 {
     if (!attempt())
         return false;
-    // The strategic estimator has neither activations nor spell targets.
-    // Run the real battle for the same formations a player could direct.
-    if (h && moduleSetting("elemental_suppression") > 0 &&
-        (h->SSLevel[eSecSkillEagleEye] || h->IsWieldingArtifact(eArtifactBirdOfPerception) ||
-         h->IsWieldingArtifact(eArtifactStoicWatchman) || h->IsWieldingArtifact(eArtifactEmblemOfCognizance) ||
-         (unsigned(h->id) < kNumHeroes && akHeroSpecificAbilities[h->id].m_type == eHeroAbilitySecondarySkill &&
-          akHeroSpecificAbilities[h->id].m_subject == eSecSkillEagleEye)))
-        return true;
-    if (army && (moduleSetting("enhanced_monsters") > 0 ||
-        (army->get_creature_total(eCreatureBronzeGorgon) && moduleSetting("death_stare") > 0) ||
-        ((army->get_creature_total(eCreatureArchDevil) || army->get_creature_total(eCreatureHellBaron)) &&
-            moduleSetting("devils_sacrifice") > 0) ||
-        (army->get_creature_total(eCreatureWarZealot) && moduleSetting("interceptors") > 0) ||
-        (army->get_creature_total(eCreatureEarthMessenger) && moduleSetting("metamorphs") > 0) ||
-        ((army->get_creature_total(eCreatureLightCrossbowman) || army->get_creature_total(eCreatureHeavyCrossbowman)) &&
-            moduleSetting("piercing_shot") > 0)))
+    if (needsBattle(h, army))
         return true;
     const Api* api = active();
     Facts view = {0};
@@ -237,7 +270,7 @@ bool tactical(const hero* h, const armyGroup* army)
             continue;
         if (t.creature < 0 ||
             (army && army->get_creature_total(TCreatureType(t.creature)) > 0) ||
-            (present && t.creature == eCreatureBallista && h->IsWieldingArtifact(eArtifactBallista)))
+            (present && equipped(*h, t.creature)))
             return true;
     }
     return false;
