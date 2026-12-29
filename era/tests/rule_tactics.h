@@ -7,6 +7,9 @@ static bool localFight, replay;
 static int answers;
 
 struct EngineTurns {
+    void point(int, mouseManager::EPointerSet) {}
+    void show(bool) {}
+
     // Replace the graphics / message pump only. The ordinary battlefield,
     // order selection, damage, casualties and victory settlement run here.
     void drive(baseManager* manager)
@@ -84,8 +87,8 @@ static void engineTurns()
     gpSoundManager = &sound;
     gbInPollSound = true;
     replaceMember(&executive::CallManager, &EngineTurns::drive);
-    replaceMember(&mouseManager::SetPointer, &Stage::point);
-    replaceMember(&mouseManager::ShowPointer, &Stage::show);
+    replaceMember(&mouseManager::SetPointer, &EngineTurns::point);
+    replaceMember(&mouseManager::ShowPointer, &EngineTurns::show);
     replaceMember(&game::ShowComputerScreen, &EngineTurns::map);
     replaceMember(&game::TurnOnAIMusic, &EngineTurns::map);
     Headless::replace(CheckEndGame, noEnd);

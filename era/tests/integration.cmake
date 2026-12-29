@@ -1,25 +1,12 @@
 # Reuse the game's compiled units. Delay loading the optional media and
 # force-feedback imports in this console test only.
-set(wog_config "${era_root}/tests/wog.cfg")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${wog_config}")
-file(READ "${wog_config}" wog_preset)
-string(REPLACE "\n" "\\n\"\n\"" wog_preset "${wog_preset}")
-file(GENERATE OUTPUT "${era_gen}/wog_preset.h"
-  CONTENT "static const char wogPreset[] =\n\"${wog_preset}\";\n")
-
-set(era_cases "${era_root}/tests/reference/suite.py")
-set(era_reference "${era_gen}/era_reference.h")
-add_custom_command(OUTPUT "${era_reference}"
-  COMMAND "${Python3_EXECUTABLE}" "${era_cases}" "${era_reference}"
-  DEPENDS "${era_cases}" "${era_root}/ports.tsv" "${era_root}/tests/reference/era-2.306.tsv"
-  VERBATIM)
 set(rule_groups "${era_gen}/rule_groups.h")
 add_custom_command(OUTPUT "${rule_groups}"
   COMMAND "${Python3_EXECUTABLE}" "${era_root}/rule_groups.py" "${rule_groups}"
   DEPENDS "${era_root}/rule_groups.py"
   VERBATIM)
-add_executable(EraIntegration EXCLUDE_FROM_ALL "${era_reference}" "${rule_groups}"
-  "${era_root}/tests/integration.cpp" $<TARGET_OBJECTS:Heroes3>)
+add_executable(EraIntegration EXCLUDE_FROM_ALL "${rule_groups}"
+  "${era_root}/tests/rule_integration.cpp" $<TARGET_OBJECTS:Heroes3>)
 set_target_properties(EraIntegration PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/integration"
   OUTPUT_NAME "EraIntegration" SUFFIX ".exe")
