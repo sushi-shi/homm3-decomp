@@ -41,36 +41,6 @@ bool recruitFree(generator& home, int slot, armyGroup& group)
     return true;
 }
 
-// 0x760BDB. The growth sets both numbers anew.
-void growDwelling(generator& home)
-{
-    // ERA disables DaylySG at 0x760D6D and removes the exception at
-    // 0x760C56. Santa Gremlins follow ordinary weekly growth.
-    short stock[GENERATOR_CREATURE_SLOTS];
-    const armyGroup guards = home.guards;
-    int i;
-    for (i = 0; i < GENERATOR_CREATURE_SLOTS; ++i)
-        stock[i] = home.population[i];
-    home.Grow(false);
-    if (!plugins())
-        return;
-    // GEM's "accumulate_8lv_creatures.bin" removes the exception of WoG for
-    // creatures of level 8.
-    if (setting(World::SettingGatherCreatures) &&
-        (archRepairs() || home.type[0] < FirstGod || home.type[0] > LastGod))
-        for (i = 0; i < GENERATOR_CREATURE_SLOTS; ++i)
-            if (home.type[i]!=eCreatureNone && stock[i]>0)
-                home.population[i] = short(min(SHRT_MAX,home.population[i]+stock[i]));
-    // A changed guard template replaces the old slot, including its count.
-    if (setting(World::SettingGatherGuards))
-        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            int& count = home.guards.numTroops[i];
-            if (count > 0 && home.guards.armies[i] != eCreatureNone &&
-                home.guards.armies[i] == guards.armies[i] && guards.numTroops[i] > 0)
-                count += min(INT_MAX-count, guards.numTroops[i]);
-        }
-}
-
 // What WoG's table (0x836EC8) keeps of each of these dwellings: the owner it
 // knows, the day of the capture, and the creature that waits in a town.
 enum { HomeOwner, HomeDay, HomeStock, HOME_FIELDS };

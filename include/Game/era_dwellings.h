@@ -7,7 +7,6 @@ class recruitUnit;
 class town;
 namespace Era {
 // The weekly growth of a dwelling on the map, with WoG's options 7 and 8.
-void growDwelling(generator& home);
 bool recruitFree(generator& home, int slot, armyGroup& group);
 // The dwellings of the level 8 creatures (map objects 17/80 to 17/88) have rules
 // of their own, unless WoG's option 0 makes them like all others.

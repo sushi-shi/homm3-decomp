@@ -488,73 +488,13 @@ bool scatterTroops(const hero* who, const NewmapCell& cell, const type_point& po
 // The start of a player's turn (0x705457).
 void beastMorning(int player)
 {
-    int i, j;
     if (!plugins() || player < 0 || player >= kNumPlayers)
         return;
-    // WoG's option 9, on by default. Heroes without an owner count as well.
-    for (i = 0; i < kNumHeroes && setting(World::SettingCentaurs); ++i) {
-        hero* who = gpGame->GetHero(THeroID(i));
-        if (who->playerOwner >= 0 && who->playerOwner < kNumPlayers && gpGame->IsHuman(who->playerOwner))
-            continue;
-        for (j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; ++j)
-            if (who->heroArmy.armies[j] == eCreatureGrandElf)
-                who->heroArmy.armies[j] = eCreatureSylvanCentaur;
-    }
-    for (i = 0; i < kNumHeroes; ++i) {
+    for (int i = 0; i < kNumHeroes; ++i) {
         hero* who = gpGame->GetHero(THeroID(i));
         if (who->playerOwner == player && dark(who))
             cover(who, who->mapX, who->mapY, true);
     }
 }
 
-// A click with Ctrl on Grand Elves or Centaur Captains in the hero window
-// (0x74F7DE, WoG's option 9). As many of each become Sylvan Centaurs as there
-// are pairs; the rest stays.
-bool uniteElves(hero* who, int slot)
-{
-    if (!plugins() || !setting(World::SettingCentaurs) || !who || unsigned(who->playerOwner) >= kNumPlayers ||
-            !gpGame->player[who->playerOwner].isLocal)
-        return false;
-    if (unsigned(slot)>=armyGroup::ARMY_GROUP_SLOT_COUNT)
-        return false;
-    armyGroup& group = who->heroArmy;
-    TCreatureType partner = eCreatureNone;
-    if (group.armies[slot] == eCreatureEliteCentaur)
-        partner = eCreatureGrandElf;
-    if (group.armies[slot] == eCreatureGrandElf)
-        partner = eCreatureEliteCentaur;
-    if (partner == eCreatureNone)
-        return false;
-    int i, pairs = 0;
-    for (i=0; i<armyGroup::ARMY_GROUP_SLOT_COUNT && pairs<group.numTroops[slot]; ++i)
-        if (group.armies[i] == partner)
-            pairs += min(group.numTroops[i], group.numTroops[slot]-pairs);
-    TroopSlot before[7];
-    if (pairs<=0 || !snapshotArmy(before, group))
-        return false;
-    NormalDialog(wogText(Wog::CombineSylvanCentaurs), NORMAL_DIALOG_YESNO, -1, -1,
-                 RES_MONSTER, eCreatureEliteCentaur, RES_MONSTER, eCreatureGrandElf, -1, 0,
-                 RES_MONSTER, eCreatureSylvanCentaur);
-    if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT || !matchesArmy(before,group))
-        return false;
-    armyGroup after = group;
-    if (pairs != group.numTroops[slot]) {
-        after.numTroops[slot] -= pairs;
-        for (i=0; i<armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
-            if (group.armies[i] == partner)
-                after.armies[i] = eCreatureSylvanCentaur;
-    } else {
-        after.armies[slot] = eCreatureSylvanCentaur;
-        for (i=0; i<armyGroup::ARMY_GROUP_SLOT_COUNT && pairs; ++i) {
-            if (group.armies[i] != partner)
-                continue;
-            const int used = min(pairs, group.numTroops[i]);
-            after.numTroops[i] -= used;
-            pairs -= used;
-            if (!after.numTroops[i])
-                after.armies[i] = eCreatureNone;
-        }
-    }
-    return Troops::reform(group, after);
-}
 }

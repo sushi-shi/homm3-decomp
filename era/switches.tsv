@@ -49,15 +49,12 @@ siteVision	mechanic	economy	open	era_sites.cpp:revealSites
 upgradeLoops	limit	-	-	era_balance.cpp:heroUpgrade	Which trainings the game accepts. A feature that swaps two creatures turns the loops off.
 neutralTown	mechanic	world	open	era.cpp:beginScenario era_charter.cpp:company era_turn_order.cpp:calendar	
 plainDwellings	mechanic	world	open	era_dwellings.cpp:godsStart,godsMorning,godsHome,godsVisited era_world.cpp:divest era_world_sites.cpp:objectPledged	Off means Divine Dwellings, which era_dwellings.cpp carries.
-gatherCreatures	mechanic	world	open	era_dwellings.cpp:growDwelling	
-gatherGuards	mechanic	world	open	era_dwellings.cpp:growDwelling	
 towers	mechanic	world	open	era_beasts.cpp:trainTowers,veteranTowers	
 demolition	mechanic	world	open	era_adventure.cpp:timeMarket era_demolition.cpp:townClick era_town_menu.cpp:snapshotTownCommand,buildingCommand	
 leaveTroops	mechanic	world	open	era_beasts.cpp:leaveBehind	
 leaveArtifacts	mechanic	world	open	era_beasts.cpp:leaveBehind	
 rejoin	mechanic	world	open	era_beasts.cpp:leaveBehind	
 rivalDoors	limit	-	-	era_difficulty.cpp:doorsFor	The computer's own spell. The switch only turns it off.
-centaurs	mechanic	world	open	era_beasts.cpp:beastMorning,uniteElves era_options.cpp:configureOptions	
 cheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode era_editor.cpp:localDevelopment era_input.cpp:editor era_mithril.cpp:cheatResources kb.cpp:HandleAppSpecificMenuCommands	
 dwellingGoal	mechanic	scenario	open	era.cpp:personalDwellingGoal	
 keepIdleWalk	mechanic	scenario	open	command.cpp:Main	Repairs a mistake of the engine.

@@ -492,36 +492,6 @@ void put(armyGroup& group, int slot, int type, int count)
     group.numTroops[slot] = count;
 }
 
-bool reform(armyGroup& group, const armyGroup& after)
-{
-    const bool kept = plugins() && place(group, 0) >= 0;
-    Loads before, next;
-    int i;
-    for (i = 0; kept && i < Places; ++i) {
-        before.push_back(look(group, i));
-        Load load = before[i];
-        const int unit = after.armies[i], count = max(0, after.numTroops[i]);
-        if (!count) {
-            if (burdened(load))
-                return false;
-            load = bare(eCreatureNone, 0);
-        } else if (load.unit == unit) {
-            resize(load, count);
-        } else {
-            for (size_t f = 0; f < load.values.size(); ++f)
-                if (!whole(shared(f)))
-                    load.values[f] = 0;
-            load.unit = unit;
-            load.count = count;
-        }
-        next.push_back(load);
-    }
-    for (i = 0; kept && i < Places; ++i)
-        change(place(group, i), before[i], next[i]);
-    group = after;
-    return true;
-}
-
 void settle(armyGroup& group)
 {
     if (!plugins() || Store::sharedFields().empty() || World::armyNumber(group) < 0)

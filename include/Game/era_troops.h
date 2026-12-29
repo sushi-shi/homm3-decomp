@@ -70,9 +70,6 @@ bool train(armyGroup& group, int slot, int type);
 void become(armyGroup& group, int slot, int type, int count = 0);
 // Other troops, or more or fewer of the same kind.
 void put(armyGroup& group, int slot, int type, int count);
-// Stacks that change their kind start anew but keep what belongs to the
-// stack as a whole. A stack that has something of that kind cannot vanish.
-bool reform(armyGroup& group, const armyGroup& after);
 
 // The game has changed the army directly. A kind that nobody announced is
 // either a better one or stands for other troops.

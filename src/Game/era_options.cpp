@@ -63,8 +63,6 @@ void resetOptions()
 
 void configureOptions()
 {
-    if (!unitAvailable(eCreatureSylvanCentaur))
-        changeSetting(World::SettingCentaurs, 0);
     for (int i=0; i<kNumSpells; ++i) {
         const char* instead=contentRow("spells.ban",i);
         s_banned[i]=instead ? atoi(instead) : -1;

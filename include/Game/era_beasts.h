@@ -13,7 +13,6 @@ void beastDay();
 void beastMorning(int player);
 void darken(hero* who, int x, int y);
 void changeMessengers(const NewmapCell& cell, const type_point& point);
-bool uniteElves(hero* who, int slot);
 bool leftBehind(const type_point& point);
 void forgetTroops(const type_point& point);
 void moveTroops(const type_point& from, const type_point& to);

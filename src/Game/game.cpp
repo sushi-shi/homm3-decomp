@@ -6986,7 +6986,7 @@ void game::PerWeek()
     set_recruits();
 
     for (i = 0; i < generatorPool.size(); ++i)
-        Era::growDwelling(generatorPool[i]);
+        generatorPool[i].Grow(false);
 
     obscuring_hero = NULL;
     for (z = 0; z < GetNumMapLevels(); ++z) {

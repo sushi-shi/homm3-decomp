@@ -3238,18 +3238,6 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                 return MESSAGE_DISPATCH_CONSUME;
         }
 
-        // WoG Native Dialogs (0x1000A54B) asks about Sylvan Centaurs before
-        // checking for a held artifact. A refusal lets the click continue.
-        if (!rightMouse && (msg.qualifier & MESSAGE_MODIFIER_CONTROL) &&
-            (msg.codeX == widget::WIDGET_SELECT || msg.codeX == widget::WIDGET_DESELECT ||
-             msg.codeX == widget::WIDGET_RIGHT_SELECT) &&
-            msg.codeY >= ARMY_SLOT_0_ID && msg.codeY <= ARMY_SLOT_6_ID &&
-            Era::uniteElves(gpHVHero, msg.codeY - ARMY_SLOT_0_ID)) {
-            SetupHeroView();
-            DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
-            return MESSAGE_DISPATCH_CONSUME;
-        }
-
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
             if (!rightMouse) {
