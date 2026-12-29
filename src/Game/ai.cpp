@@ -167,7 +167,8 @@ i32 combatManager::retreatValue(ECombatSide side) const
 // skips the check for enough gold to surrender and rehire the hero.
 bool combatManager::AICheckRetreat()
 {
-    if (!Heroes[currControl])
+    // A hero who leads a band serves nobody and has no town to flee to.
+    if (!Heroes[currControl] || Heroes[currControl]->playerOwner < 0)
         return false;
     if (!IsHuman[currControl]) {
         if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY)
