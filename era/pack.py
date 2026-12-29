@@ -125,6 +125,11 @@ def declarations(modules, programs, catalog):
             if any("troops" in at for at in rule["at"]):
                 require(not choices, f"{name} cannot mix party and named choices")
                 selected = "Id.Creature"
+            # A single use method can serve both menus and plain commands.
+            # Other stages, such as mastery, never call that method.
+            if selected != "nil" and any(at.get("on") == "journey" or
+                                         ("label" in at and "troops" not in at) for at in rule["at"]):
+                selected += " | nil"
             needs_ids |= "Id." in state or "Id." in selected
             checks.extend([f"-- {name}", "do", f'    local source = require("./behaviors/{path}")',
                            f"    local _contract: G.Rule<{state}, {selected}> = source{dot}{member}", "end"])

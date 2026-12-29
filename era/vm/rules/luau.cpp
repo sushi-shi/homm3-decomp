@@ -33,6 +33,8 @@ struct CheckSyntax : AstVisitor {
         if (name && std::strcmp(name->name.value, "math") == 0 &&
             (key == "random" || key == "randomseed" || key == "noise"))
             fail("math." + Text(key) + " is unavailable in rules, return a weighted draw");
+        if (name && std::strcmp(name->name.value, "table") == 0 && key == "foreach")
+            fail("table.foreach is unavailable in rules, use ipairs on an ordered list");
     }
 
     bool visit(AstExprIndexName* expr) override
@@ -380,6 +382,10 @@ class Evaluation {
             lua_pushcfunction(L, open, nullptr);
             lua_call(L, 0, 0);
         }
+        lua_getglobal(L, "table");
+        lua_pushnil(L);
+        lua_setfield(L, -2, "foreach");
+        lua_pop(L, 1);
         lua_getglobal(L, "math");
         for (auto key : {"random", "randomseed", "noise"}) {
             lua_pushnil(L);

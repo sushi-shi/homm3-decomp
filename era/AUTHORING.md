@@ -238,8 +238,10 @@ a save. Commit any distinct earlier payment as its own decision.
 ## Offers and costs
 
 * Give a command a `label` or a `choices` map from IDs to labels.
-  The selected ID becomes `view.choice`. An unlabeled route already has
-  a destination. Market `quantity` names the first and last lot sizes.
+  The selected ID becomes `view.choice`. For a route or a label alone,
+  `view.choice` is `nil`. Include `nil` in the choice type if the same
+  rule also serves commands with named choices or troop selections.
+  Market `quantity` names the first and last lot sizes.
   Offer consecutive whole lots starting at the first size. The engine
   quotes that size to decide availability and finds the current maximum
   using the same snapshot. Use separate choices for disjoint offers.
