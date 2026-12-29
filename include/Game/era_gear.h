@@ -35,7 +35,6 @@ struct Listener;
 struct Turn;
 struct TurnResult;
 bool turnPrize(const Listener& listener, const MemoryActor& actor, const Turn& e, const TurnResult& r);
-void gearAuras(combatManager& battle);
 bool prayedFor(int unit);
 bool answersAll(const army* target);
 bool extraBlow(const army* actor, const army* target);

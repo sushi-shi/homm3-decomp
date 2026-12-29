@@ -1713,8 +1713,6 @@ event("BattleRelic", dict(moment=Choice("towers morale summon answer strike stud
                           level=Range(-32768,32767), ballistics=mastery, terrain=integer, magic=integer,
                           relics=Array(bool,3), unit=creatureId, dragon=bool, undead=bool, shooting=bool),
       dict(shots=Range(-1,5), cheerful=bool, unit=creatureId, health=stock, retaliate=bool, extraStrike=bool, study=bool))
-event("GearAuras", dict(worn=wornItems), dict(friendly=Array(Range(-1,80),12),
-      hostile=Array(Range(-1,80),12), duration=Range(0,100), mastery=mastery))
 
 
 henchRules = record("HenchSettings", enhanced=bool, minimum=amount, maximum=amount,

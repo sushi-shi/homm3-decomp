@@ -60,7 +60,7 @@
         {"rule": "relic_enchantments.regalia", "when": {"what": "renown"}}
       ],
       "TroopStats": {"rule": "relic_enchantments.power", "priority": 300},
-      "GearAuras": "relic_enchantments.aura",
+      "BattleSetup": "relic_enchantments.aura",
       "SpellNumber": {"rule": "relic_enchantments.magic", "when": {"what": "damage"}},
       "Description": "relic_enchantments.describe",
       "Turn": {"rule": "relic_enchantments.promote", "priority": 4100},

@@ -1118,11 +1118,10 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::creatureStart(*this);
     Era::actionSetup(*this,map_point);
     Era::putHenchmen(*this);
-    Era::battleSetup(*this);
     Era::guardBattle(*this,map_point);
     Era::castPrayers(*this);
     Era::deploySite(*this);
-    Era::gearAuras(*this);
+    Era::battleSetup(*this);
     Era::describeMachines(*this);
     Era::fieldTraining(*this);
     // The guards of a creature bank leave no room for more tents.

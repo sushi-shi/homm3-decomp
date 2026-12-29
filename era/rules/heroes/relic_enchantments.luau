@@ -87,19 +87,25 @@ local function power(e: E.TroopStats, r: E.TroopStatsResult)
     end
 end
 
-local function aura(e: E.GearAuras, r: E.GearAurasResult)
-    local count = 0
-    for _, effect in ipairs(protections) do
-        if e.worn[effect.relic] > 0 then
-            r.friendly[count] = effect.spell
-            count += 1
+-- Pendants and orbs protect the hero's own side. The Orb of Vulnerability
+-- weakens the living of the other one.
+local function aura(e: E.BattleSetup, _: E.BattleSetupResult)
+    local battle, rounds = e.battle, G.measure("duration", 0, { high = 100 })
+    if rounds == 0 then return end
+    for side = 0, 1 do
+        local hero = battle:hero(side)
+        if not hero then continue end
+        local function lay(group: number, id: number, livingOnly: boolean)
+            for _, stack in ipairs(battle:stacks(group)) do
+                if stack.alive and (not livingOnly or stack:is(C.trait.living)) and stack:accepts(id, side) then
+                    stack:affect(id, rounds, 0)
+                end
+            end
         end
-    end
-    local disease = e.worn[a.orbOfVulnerability] > 0
-    if disease then r.hostile[0] = spell.disease end
-    if count > 0 or disease then
-        r.duration = G.measure("duration", 0, { high = 100 })
-        r.mastery = 0
+        for _, effect in ipairs(protections) do
+            if hero:equipped(effect.relic) > 0 then lay(side, effect.spell, false) end
+        end
+        if hero:equipped(a.orbOfVulnerability) > 0 then lay(1 - side, spell.disease, true) end
     end
 end
 

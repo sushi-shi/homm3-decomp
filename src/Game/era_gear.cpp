@@ -401,40 +401,6 @@ bool prayedFor(int unit)
         read(PrayerWeek,unit)==(gpGame->get_current_turn()-1)/7+1;
 }
 
-void gearAuras(combatManager& battle)
-{
-    if (!handles(onGearAuras))
-        return;
-    for (int side = 0; side < 2; ++side) {
-        if (!battle.Heroes[side])
-            continue;
-        GearAuras e = {0};
-        wear(e.worn,battle.Heroes[side]);
-        GearAurasResult r = {{0}};
-        int i;
-        for (i = 0; i < 12; ++i)
-            r.hostile[i] = r.friendly[i] = -1;
-        if (!emit(e,r) || !r.duration)
-            continue;
-        for (int group = 0; group < 2; ++group) {
-            int* spells = group==side ? r.friendly : r.hostile;
-            for (int j = 0; j < battle.numArmies[group]; ++j) {
-                army& a = battle.Armies[group][j];
-                if (a.armyType < 0 || a.numTroops < 1)
-                    continue;
-                for (i = 0; i < 12; ++i) {
-                    int spell = spells[i];
-                    if (spell < eSpellShield || spell > eSpellDisease ||
-                        (spell == eSpellDisease && !a.Is(creatureAlive)) ||
-                        !battle.ValidSpellTargetArmy(SpellID(spell),side,&a,true,combatManager::eCasterCreature))
-                        continue;
-                    a.SetSpellInfluence(spell,r.duration,TSkillMastery(r.mastery),NULL);
-                }
-            }
-        }
-    }
-}
-
 // A prize can stand alone or be bought with one displayed artifact.
 // Validate the whole exchange before any slot, rank or saved flag changes.
 static int trainingFlag(int kind)
