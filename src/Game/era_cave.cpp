@@ -430,27 +430,6 @@ bool settleContract(const Turn& e, const TurnResult& r)
     return true;
 }
 
-// The papyrus messages survive in the hero's lessons and cargo. The bundled
-// quest dialog neither displays these notes nor enables its button for them.
-int heroNotes(int id, std::vector<std::string>& lines)
-{
-    if (!handles(onHeroNotes) || unsigned(id) >= kNumHeroes)
-        return 0;
-    HeroNotes e = {{0}};
-    journalLessons(id,e.lessons);
-    int i;
-    if (hasProvider("contracts"))
-        for (i = 0; i < 8; ++i)
-            e.cargo[i] = max(0,read(CaveGoods,id * 8 + i));
-    HeroNotesResult r = {{{0}}};
-    if (!emit(e, r))
-        return 0;
-    for (i = 0; i < 12; ++i)
-        if (r.lines[i][0])
-            lines.push_back(r.lines[i]);
-    return lines.size();
-}
-
 void describeStudies(const hero& who, BattleStudy& facts)
 {
     if (unsigned(who.id) >= kNumHeroes || !hasProvider("contracts"))

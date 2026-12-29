@@ -1843,7 +1843,6 @@ event("CaveTrail",dict(obelisks=amount, here=amount, leads=Range(0,15), hero=int
                        allowed=Array(bool,171), goldLimit=stock),
       dict(leads=Range(0,15),gold=stock,prizes=Array(Range(-1,170),2),prompt=Text(400)), actions=True)
 # Lines for the quest log about one hero.
-event("HeroNotes",dict(lessons=Array(integer,4),cargo=Array(stock,8)),dict(lines=Array(Text(100),12)))
 
 
 

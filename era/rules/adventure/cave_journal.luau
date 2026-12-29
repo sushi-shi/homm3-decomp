@@ -80,19 +80,6 @@ local function enter(e: E.AdventureEnter, r: E.AdventureEnterResult)
     end
 end
 
-local function notes(e: E.HeroNotes, r: E.HeroNotesResult)
-    for i, subject in ipairs(lessons) do
-        local progress = e.lessons[i - 1]
-        if progress ~= 0 then
-            r.lines[i - 1] = words.lessonProgress({benefit = mastery[i], progress = progress, subject = subject})
-        end
-    end
-    for i, goods in ipairs(cargo) do
-        local count = e.cargo[i - 1]
-        if count ~= 0 then r.lines[4 + i - 1] = words.cargo({count = count, goods = goods}) end
-    end
-end
-
 local function quote(e: E.AdventureQuote, r: E.AdventureQuoteResult)
     if e.lessons[0] >= 3 and e.goods.kind == "chest" then
         r.increase = math.max(0, math.min(e.goods.quantity, e.goods.limit - e.goods.quantity))
@@ -100,6 +87,6 @@ local function quote(e: E.AdventureQuote, r: E.AdventureQuoteResult)
 end
 
 return table.freeze({
-    record = record, enter = enter, notes = notes, quote = quote, step = step,
+    record = record, enter = enter, quote = quote, step = step,
     cargo = cargo, lessons = lessons, mastery = mastery, spells = spells,
 })
