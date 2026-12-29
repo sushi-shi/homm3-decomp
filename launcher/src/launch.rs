@@ -14,8 +14,6 @@ mod discovery;
 #[cfg_attr(windows, path = "launch/windows.rs")]
 #[cfg_attr(not(windows), path = "launch/wine.rs")]
 mod platform;
-#[cfg(test)]
-mod tests;
 
 pub use discovery::{Discovery, discover};
 

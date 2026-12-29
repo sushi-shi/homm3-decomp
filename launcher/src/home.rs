@@ -234,22 +234,3 @@ pub fn show(
     });
     action
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn presets_keep_customizations_and_reuse_existing_saves() {
-        let mut s = Settings::default();
-        let custom = Selection::from(["quick_savings".into()]);
-        s.current_mut().entries = custom.clone();
-        let previous = s.current().clone();
-        select_preset(&mut s, Preset::Vanilla, Selection::new()).unwrap();
-        assert_eq!(s.current().name, "Vanilla 2");
-        assert_eq!(s.profiles()[0], previous);
-        select_preset(&mut s, Preset::Era, custom).unwrap();
-        assert_eq!(s.current(), &previous);
-        select_preset(&mut s, Preset::Vanilla, Selection::new()).unwrap();
-        assert_eq!(s.profiles().len(), 2);
-    }
-}

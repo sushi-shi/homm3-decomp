@@ -38,8 +38,3 @@ The practice track belongs to the hero. Another mod that grants practice
 also contributes to this threshold. The graduation flag belongs only to
 this attachment. To try a change, raise the threshold in both comparisons
 in `graduate`, update the description and rebuild the pack.
-
-With the matching integration executable, tables, DLL and either pack
-in an isolated game directory, run `EraIntegration.exe rule_field_notes`.
-The group exercises refusal, stale confirmation, exact payment, retry,
-abandonment, save and reload, a skipped threshold and a second hero.

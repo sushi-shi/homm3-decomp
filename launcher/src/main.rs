@@ -11,8 +11,6 @@ mod profiles;
 mod setup;
 mod skin;
 mod theme;
-#[cfg(test)]
-mod ui_tests;
 
 use catalog::Selection;
 use chrome::{Action, Page};

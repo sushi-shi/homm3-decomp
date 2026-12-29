@@ -7,7 +7,7 @@ change. The game makes the offer, checks it again and applies it.
 
 [Build the tools](README.md#build-from-the-repository-root) once.
 Use the [public types](rules/api/game.luau), [generated IDs](rules/api/ids.luau)
-and [worked examples](#check-the-example-as-a-developer). The interface is experimental.
+and [worked examples](#combine-the-examples). The interface is experimental.
 
 ## Start with one number
 
@@ -232,7 +232,7 @@ exact integer arithmetic and rejects conflicting bounds. A `scale` of
 5,000 halves the subtotal. A `baseRate` of -5,000 subtracts half the
 original base. Those are different promises when combined. See
 [combat examples](rules/battle/abilities.json) and
-[the independent arithmetic check](tests/rule_terms.py).
+[the arithmetic resolver](runtime/resolve.cpp).
 
 Use `"side":"defender"` for incoming damage. Damage may draw a term at
 delivery. Other quantities must be deterministic and no quantity may
@@ -378,31 +378,19 @@ The linker rejects conflicting providers, unknown bindings and progression
 cycles. Do not use global mutable data or assume load order. Each evaluation
 runs in a bounded fresh environment. Use `ipairs` on ordered lists.
 
-## Check the example as a developer
+## Combine the examples
 
-Run [the integration setup](README.md#verification-without-the-game-ui)
-first. Use a named check for the example you changed. It assembles a
-private pack with the relevant abilities and helpers.
-
-```sh
-nix run .#era-check -- --plan rule_field_notes
-nix run .#era-check -- rule_field_notes
-```
-
-The other example is `rule_short_map`. If you specifically want to
-exercise both add-ons installed together, build the combined pack in a
-separate folder. The direct commands below bypass the result cache.
+[Field Notes](examples/field_notes) teaches a hero through practice.
+[Short Map](examples/short_map) limits a Learning Stone's reward. Each
+uses its own directory. Build a single profile that enables both alongside
+Veteran Students.
 
 ```sh
 python3 era/pack.py --add era/examples/field_notes --add era/examples/short_map \
-  --output build/addon/era.pack --profile build/addon/era.cfg --enable field_notes
-cp build/integration/EraIntegration.exe build/integration/EraLuau.dll build/addon/
-ln -s ../integration/Tables build/addon/Tables
-(cd build/addon && wine EraIntegration.exe rule_field_notes && wine EraIntegration.exe rule_short_map)
+  --output build/addon/era.pack --profile build/addon/era.cfg \
+  --enable field_notes --enable short_lessons --enable veteran_students
 ```
 
-Try [Field Notes as a standalone pack](examples/field_notes/README.md)
-as well. Test refusal, replay, loss of eligibility, changed funds,
-a second owner and save/load alongside a successful action. Add native
-[admission cases](tests/rule_admission.h) for restrictions that must
-hold even when a pack bypasses the developer tools.
+Use the new pack and profile with the matching executable and DLL in a
+separate game folder. To see the files a standalone mod needs, open
+[Field Notes](examples/field_notes/README.md).

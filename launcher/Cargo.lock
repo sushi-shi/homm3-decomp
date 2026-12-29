@@ -839,7 +839,6 @@ dependencies = [
  "rfd",
  "serde",
  "serde_json",
- "tempfile",
  "wgpu",
  "windows-sys 0.61.2",
 ]

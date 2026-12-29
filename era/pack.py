@@ -194,39 +194,6 @@ def collect(roots, *, development=False, locations=None):
     return dict(sorted(programs.items())), dict(sorted(modules.items())), dict(sorted(encounters.items()))
 
 
-# Tests run exactly this smaller pack. Omitting unrelated features from
-# the *key* alone would be unsound, since even disabled records are linked.
-def focused(programs, modules, encounters, names):
-    selected = {name: modules[name] for name in sorted(set(names))}
-    rules = [b for mod in selected.values() for b in mod["bindings"]]
-    pending = {b["rule"].split(".")[0] for b in rules if "rule" in b}
-    needed = set()
-    while pending:
-        name = pending.pop()
-        if name in needed:
-            continue
-        needed.add(name)
-        src = programs[name]
-        imports = re.findall(rb"""\brequire\s*\(\s*(['"])(\.\.?/[^\\'"]+)\1\s*\)""", src)
-        if len(imports) != len(re.findall(rb"\brequire\b", src)):
-            # An alias or a computed import can see any local helper.
-            needed = set(programs)
-            break
-        for _, path in imports:
-            if path.startswith(b"./"):
-                pending.add(path[2:].decode("utf-8"))
-    fights = set()
-    for b in rules:
-        if '"Encounter"' in json.dumps(b.get("state")):
-            fights.update(encounters)
-        for t in b["at"]:
-            fights.update(t.get("allow", {}).get("fight", []))
-            if "encounter" in t:
-                fights.add(t["encounter"])
-    return ({key: programs[key] for key in sorted(needed)}, selected,
-            {key: encounters[key] for key in sorted(fights)})
-
-
 def presets(base, modules):
     result = {}
     if (base / "profiles.json").exists():

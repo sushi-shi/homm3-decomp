@@ -96,28 +96,11 @@ Each other profile stores its selection in that file. Keep the matching
 build and pack for saved games. The launcher and runtime both require
 an `ERA-LUAU-2` pack. Selections are sets of enabled rule IDs.
 
-## Verify and package
+## Package the game
 
-```sh
-cd launcher
-cargo test --locked
-cargo clippy --locked --all-targets -- -D warnings
-```
-
-The tests drive egui with mouse and keyboard events in temporary installations.
-They check profiles, conflicting roles, missing media and menu layout,
-including checkbox spacing at 830×560, 1024×640 and 1280×800.
-After the [integration build](../era/README.md#verification-without-the-game-ui),
-run `cargo test --locked -- --include-ignored` on Linux. The tests
-read the installed pack, validate individual selections and presets with
-`EraLink`, and exercise
-`EraIntegration.exe --check-profile --check-media` under Wine with
-synthetic Complete archives and expanded creature portraits.
-
-To assemble a local ZIP, build the release launcher for the selected
-platform and run the matching command from the repository root. Packaging
-reads Cargo's local dependency cache for license notices. Run the package
-checks from the same directory with `python3 -m unittest discover -s launcher/tests`.
+Build the release launcher for the selected platform and run the matching
+command from the repository root. Packaging reads Cargo's local dependency
+cache for license notices.
 
 ```sh
 python3 launcher/bundle.py --platform linux --output build/H3ERA-Linux.zip

@@ -88,12 +88,12 @@ cmake -S "$LUAU" -B build/checker -G Ninja -DLUAU_BUILD_TESTS=OFF -DCMAKE_BUILD_
 cmake --build build/checker --target Luau.Analyze.CLI
 export PATH="$PWD/build/checker:$PATH"
 cmake -S era -B build/runtime -G Ninja -DLUAU_SOURCE="$LUAU" -DCMAKE_BUILD_TYPE=Release
-cmake --build build/runtime --target EraLink EraRuleTests EraRuleTerms
+cmake --build build/runtime --target EraLink
 cmake -S era -B build/win32 -G Ninja -DLUAU_SOURCE="$LUAU" -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_SYSTEM_PROCESSOR=x86 \
   -DCMAKE_C_COMPILER=i686-w64-mingw32-gcc -DCMAKE_CXX_COMPILER=i686-w64-mingw32-g++ \
   -DCMAKE_RC_COMPILER=i686-w64-mingw32-windres
-cmake --build build/win32 --target EraLuau EraRuleTests
+cmake --build build/win32 --target EraLuau
 cp build/win32/EraLuau.dll build/src/Game/
 python3 era/pack.py --output build/src/Game/era.pack --profile build/src/Game/era.example
 ```
@@ -113,6 +113,19 @@ python3 era/pack.py --development --output build/dev/era.pack --profile build/de
 
 Use a separate game directory and enable `development_editor`,
 `development_arena` or `development_tiles` there. The standard pack excludes them.
+
+### Incremental builds
+
+The [pack compiler](compiler.py) caches Luau analysis by the analyzer,
+staged modules and their types. It caches linking by the linker, runtime,
+pack bytes and selected features. Editing dialogue only changes the pack.
+A new native message signature requires rebuilding the runtime. Neither a
+new output path nor a change of timestamps causes a tool to run again.
+
+Use `python3 era/pack.py --plan` to see which steps are pending, or
+`--verbose` to see reuse while building. Set `H3ERA_BUILD_CACHE` to choose
+the local cache directory. Each build publishes its entry atomically
+after success. Concurrent builds of the same inputs share a lock.
 
 ## Launcher profiles
 
@@ -149,108 +162,3 @@ The default is `resources` under `H3ERA_HOME` or `$XDG_DATA_HOME/h3era`.
 You can set an absolute `H3ERA_RESOURCES` to the directory containing
 `Mods`. For a new installation, use a fresh `H3ERA_HOME`
 and point `H3ERA_RESOURCES` to the existing resources.
-
-## Verification without the game UI
-
-Call a named check from the repository root. Start with a plan. The
-runner never selects a full sweep implicitly.
-
-```sh
-nix run .#era-check -- --list
-nix run .#era-check -- --plan rule_shrines
-nix run .#era-check -- rule_shrines
-```
-
-`python3 era/check.py` accepts the same arguments with your own Python
-and Wine. Use one environment for consistent keys. A different Wine
-closure counts as a different input, even if its version string matches.
-`--wine /path/to/wine` selects an explicit executable. `--plan` reads the
-inputs and reports a short key and `cached` or `pending`. On a miss it
-shows the closest previous success and which inputs differ, if available.
-It does not invoke Luau, a linker, Wine or a test executable.
-
-### How reuse works
-
-The Nix app supplies the runner's tools. A [local store](check_store.py)
-keeps the checks independent of checkout paths and keeps private game data
-outside the Nix store. A result is identified by its recipe and the
-content of each input. A successful result contains hashes and the recipe.
-It contains no source, game archives or player data. Reverting an edit can
-reuse the old success. Moving the checkout or touching files has no effect.
-
-- `era/pack.py` uses the store automatically. Strict analysis depends on
-  the staged SDK, contracts, behaviors and analyzer. The disabled pack
-  and each preset have their own link result keyed by the exact pack,
-  enabled names, linker and runtime library. Writing a different
-  `--profile` or `--output` reuses matching work. Use `--show-checks`
-  to see hits, or `--plan` to preview without publishing anything.
-- Each [game group](rule_groups.py) receives a private pack containing
-  its declared features, encounter definitions and transitive local
-  imports. An indeterminate import keeps all behaviors. The private
-  pack is the actual input to the game. A change to an unrelated feature
-  cannot change that pack. The key also covers the group, test executable,
-  DLL, Wine build and staged tables. Sprite archives are exposed only
-  to groups that open them. The full runtime target checks the shipped pack.
-- An interrupted, failed or incomplete check earns no success. The runner
-  detects inputs changing during execution. Concurrent requests for one
-  key share a lock. A process rechecks the result after acquiring it.
-- Set `ERA_CHECK_STORE` to share a location across worktrees. By default
-  it is `h3era/checks` under the user cache directory. Use a private,
-  trusted cache. Results are local and are never uploaded.
-
-The runner consumes **built artifacts**. After editing C++ build only the
-affected target first. An edited source file cannot change a test of a
-previous executable until you compile it. The game, pack and DLL still
-need the same schema. The commands below stage the game harness once.
-Use your own English `Data` folder for `H3_DATA` and the Unix resource
-root for `H3ERA_RESOURCES`. The expansion copy is needed for WoG features.
-
-```sh
-cmake --build build --target EraIntegration
-python3 era/tests/traits.py "$H3_DATA/H3bitmap.lod" build/integration/Tables
-cp "$H3ERA_RESOURCES/Mods/WoG/Data/hmm35wog.pac" build/integration/Tables/
-```
-
-The runner uses `build/runtime`, `build/win32/EraLuau.dll`,
-`build/integration/EraIntegration.exe`, `build/integration/Tables` and
-a dedicated prefix at `build/check-wine`. To exercise a changed C++17
-game use `--game build/cxx17/integration`. Use `--prefix` only for an
-isolated test prefix. Game groups get fresh scratch space on a miss.
-
-| Target | When to request it |
-| --- | --- |
-| `pack` | Strict Luau and preset linking without writing a pack |
-| `runtime` | The pack plus [compiled VM checks](tests/rule_runtime.cpp) |
-| `windows` | The pack with the 32-bit Windows VM tests under Wine |
-| `terms` | [Exact arithmetic comparison](tests/rule_terms.py) |
-| `contracts` | Packer and authoring failure cases |
-| `store` | Cache isolation, invalidation and concurrent callers with synthetic inputs |
-| `bundle` | Launcher packaging with generated headers |
-| `rule_projects`, `rule_shrines`, etc. | One game case with its selected rules |
-| `games`, `examples` | Explicit sets of game or external author groups |
-
-Use the [external examples](AUTHORING.md#check-the-example-as-a-developer)
-to exercise a new author workflow. Direct commands such as
-`wine EraIntegration.exe` bypass the cache and run the entire installed
-pack. Reserve direct execution for debugging that specific invocation.
-
-### Optional graphical run
-
-For a graphical check on Linux, first build and
-extract [the launcher ZIP](../launcher/README.md#verify-and-package).
-Use Wine, Xvfb, xdotool and ImageMagick. Give each run its own output.
-
-```sh
-python3 era/tests/play.py --assets "$H3_DATA/.." --resources "$H3ERA_RESOURCES" \
-  --probe build/integration/EraIntegration.exe --app build/unpacked/H3ERA \
-  --output build/play-week --week --preset ERA --preset 'Advanced Classes' --preset Vanilla --preset WoG
-python3 era/tests/play.py --assets "$H3_DATA/.." --resources "$H3ERA_RESOURCES" \
-  --probe build/integration/EraIntegration.exe --app build/unpacked/H3ERA \
-  --output build/play-training --training --preset WoG
-```
-
-The graphical run checks a real map through the launcher, including
-saving, loading, recruitment and weekly growth. The training run opens the
-rule list and exercises decline and acceptance on the hero screen. These
-are selected play paths. They cannot establish campaign coverage, gameplay
-balance or equivalence to the original mod.

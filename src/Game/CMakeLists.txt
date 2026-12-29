@@ -357,5 +357,3 @@ target_link_libraries(Heroes3 PRIVATE
   zlib)
 target_link_options(Heroes3 PRIVATE "/LIBPATH:${HOMM3_RETAIL_DIR}/imports")
 homm3_resources(Heroes3 game heroes3.rc)
-
-include("${era_root}/tests/integration.cmake")

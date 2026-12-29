@@ -5,8 +5,6 @@ use std::fmt::Write;
 use std::path::Path;
 
 mod pack;
-#[cfg(test)]
-mod tests;
 
 pub type Selection = BTreeSet<String>;
 

@@ -47,7 +47,7 @@ branch began; nothing is carried along it any more.
 | [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | The reconstruction of Complete 4.0, the English version that GOG sells, with its evidence and tools. The game is identical to the original. |
 | [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | The same source without the tools. It still builds the identical game. It is the repository's default branch. |
 | [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
-| `review/era-luau-rules` | Single-player and hot seat ERA rules, game integration, launcher and tests with separate saves. |
+| `review/era-luau-rules` | Single-player and hot seat ERA rules, game integration and launcher with separate saves. |
 | [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and the port to Windows, Linux, the Mac and the browser |
 | [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The reconstruction of Shadow of Death 3.1, the Simplified Chinese version from July 2000. It helped to find the source of Complete. The work on it has ended. |
 | [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) | The reconstruction of the map editor in Loki's Linux version. It is identical to the original. |
@@ -59,7 +59,7 @@ A change starts on the branch that owns it and follows the solid arrows from the
 
 | Folder | Contents |
 | --- | --- |
-| [era](era) | Typed Luau modules, the runtime and tests |
+| [era](era) | Feature definitions, typed Luau, native mechanics and the runtime |
 | [launcher](launcher) | Profiles, script selection and game startup |
 | [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
 | [src/Editor](src/Editor) | The map editor and the [random map generator](src/Editor/rmg.cpp) |
@@ -188,8 +188,8 @@ to `H3ERA.EXE` before installing it alongside the original game. The
 ## Contributing
 
 Send changes to the Luau rules, mod interface and launcher to the ERA
-branch. Follow the [verification guide](era/README.md#verification-without-the-game-ui)
-to check script behavior and the game code that applies it.
+branch. Start with the [author guide](era/AUTHORING.md) and
+[the rule directory](era/README.md#where-to-edit-a-rule).
 
 Small, compatible C++ improvements belong on `engine-complete-4.0`.
 Preserve Complete's default behavior and random draws. Use `#if HOMM3_FIX_BUGS`

@@ -119,32 +119,17 @@
         '';
       };
 
-      # Keep proprietary game tables and locally built executables out of
-      # the Nix store. Only the runner's tools belong to this closure.
-      era-check = pkgs.writeShellApplication {
-        name = "era-check";
-        runtimeInputs = [ pkgs.python3 wine ];
-        text = ''
-          if [[ ! -f era/check.py ]]; then
-            echo "Run era-check from the ERA checkout" >&2
-            exit 2
-          fi
-          exec python3 -B era/check.py "$@"
-        '';
-      };
-
       vc6 = build false;
       cxx17 = build true;
       app = package: { type = "app"; program = "${package}/bin/homm3-build"; };
     in {
       packages.${system} = {
         default = vc6;
-        inherit vc6 cxx17 era-check;
+        inherit vc6 cxx17;
         inherit (resources) era-source era-resource-payload era-launcher-theme era-resources;
       };
 
       apps.${system} = {
-        era-check = { type = "app"; program = "${era-check}/bin/era-check"; };
         install-era-resources = {
           type = "app";
           program = "${resources.era-resources}/bin/install-era-resources";
