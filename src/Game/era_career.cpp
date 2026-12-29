@@ -88,11 +88,8 @@ float skillPercent(const hero* who, int skill, float original)
     // and therefore this same Intelligence percentage.
     const int rank = advancedClasses() ? skillRank(who, skill) : who->SSLevel[skill];
     const SkillRulesResult& rules = rates(rank);
-    if (rules.factor[skill]) {
-        float value;
-        memcpy(&value,&rules.factor[skill],sizeof(value));
-        return value;
-    }
+    if (rules.rate[skill])
+        return rules.rate[skill] / 10000.0f;
     return unsigned(rank)<6 && (s_rates[rank].overrides & (1u<<skill)) ? rules.skill[skill]/100.0f : original;
 }
 
@@ -354,7 +351,7 @@ int skillRank(const hero* who, int skill)
     // Master and Grandmaster have one saved rank regardless of which
     // proficiency the player chose to display.
     if (warfareMember(skill) && handles(onWarfare))
-        skill=eSecSkillBattlefieldBallistics;
+        skill=warfareRankSkill();
     int extra=careerValue(who->id,skill);
     return extra==1 || extra==2 ? ordinary+extra : ordinary;
 }
@@ -365,7 +362,7 @@ void setRank(hero* who, int skill, int level)
         return;
     setSkill(who,skill,min(level,3));
     if (warfareMember(skill) && handles(onWarfare))
-        skill=eSecSkillBattlefieldBallistics;
+        skill=warfareRankSkill();
     if (advancedClasses())
         setCareerValue(who->id,skill,level>3 && who->SSLevel[skill]==3 ? level-3 : 0);
 }

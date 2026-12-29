@@ -67,7 +67,7 @@ local function intercept(e: E.BattleAction, r: E.BattleActionResult)
         r.redirect = true
         r.through = i
         r.redirectCue.sound = "MIRRORIM.wav"
-        r.redirectCue.effect = 75
+        r.redirectCue.effect = C.effect.magicChannelSuck
         r.redirectCue.delay = 100
         if G.roll(1, 100) <= guard.chance then
             local choices: {number} = {}

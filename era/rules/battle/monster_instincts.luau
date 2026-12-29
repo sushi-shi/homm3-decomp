@@ -6,36 +6,30 @@ local C = require("../api/catalog")
 local N = require("./battle_numbers")
 local c = C.creature
 
-local spell = table.freeze({
-    mine = 11, fireWall = 13, arrow = 15, iceBolt = 16, lightning = 17, implosion = 18, chain = 19,
-    frostRing = 20, fireball = 21, inferno = 22, meteor = 23, armageddon = 26,
-    shield = 27, airShield = 28, fireShield = 29, airWard = 30, fireWard = 31, waterWard = 32, earthWard = 33,
-    mirror = 36, bless = 41, curse = 42, bloodlust = 43, weakness = 45, stoneSkin = 46, sorrow = 50,
-    haste = 53, slayer = 55, frenzy = 56, thunder = 57, poison = 71, disease = 73, dispel = 78, acid = 80,
-})
+local spell = C.spell
 
 type Ward = {spell: number, rank: number}
 local wards: {[number]: Ward} = {
     [c.firebird] = {spell = spell.fireShield, rank = 1},
     [c.phoenix] = {spell = spell.fireShield, rank = 1},
-    [c.giant] = {spell = spell.airWard, rank = 2},
-    [c.titan] = {spell = spell.airWard, rank = 2},
-    [c.lordOfThunder] = {spell = spell.airWard, rank = 2},
-    [c.thunderbird] = {spell = spell.airWard, rank = 2},
-    [c.devil] = {spell = spell.fireWard, rank = 2},
-    [c.archDevil] = {spell = spell.fireWard, rank = 2},
-    [c.hellBaron] = {spell = spell.fireWard, rank = 2},
-    [c.angel] = {spell = spell.waterWard, rank = 2},
-    [c.archangel] = {spell = spell.waterWard, rank = 2},
-    [c.supremeArchangel] = {spell = spell.waterWard, rank = 2},
-    [c.behemoth] = {spell = spell.earthWard, rank = 2},
-    [c.ancientBehemoth] = {spell = spell.earthWard, rank = 2},
-    [c.ghostBehemoth] = {spell = spell.earthWard, rank = 2},
+    [c.giant] = {spell = spell.protectAir, rank = 2},
+    [c.titan] = {spell = spell.protectAir, rank = 2},
+    [c.lordOfThunder] = {spell = spell.protectAir, rank = 2},
+    [c.thunderbird] = {spell = spell.protectAir, rank = 2},
+    [c.devil] = {spell = spell.protectFire, rank = 2},
+    [c.archDevil] = {spell = spell.protectFire, rank = 2},
+    [c.hellBaron] = {spell = spell.protectFire, rank = 2},
+    [c.angel] = {spell = spell.protectWater, rank = 2},
+    [c.archangel] = {spell = spell.protectWater, rank = 2},
+    [c.supremeArchangel] = {spell = spell.protectWater, rank = 2},
+    [c.behemoth] = {spell = spell.protectEarth, rank = 2},
+    [c.ancientBehemoth] = {spell = spell.protectEarth, rank = 2},
+    [c.ghostBehemoth] = {spell = spell.protectEarth, rank = 2},
     [c.battleDwarf] = {spell = spell.slayer, rank = 3},
     [c.champion] = {spell = spell.shield, rank = 1},
     [c.silverPegasus] = {spell = spell.airShield, rank = 1},
-    [c.unicorn] = {spell = spell.mirror, rank = 1},
-    [c.warUnicorn] = {spell = spell.mirror, rank = 1},
+    [c.unicorn] = {spell = spell.magicMirror, rank = 1},
+    [c.warUnicorn] = {spell = spell.magicMirror, rank = 1},
 }
 
 local function extraCounter(id: number): boolean
@@ -73,9 +67,9 @@ local function decay(e: E.TroopLoss, r: E.TroopLossResult)
     end
 end
 
-local fire = table.freeze({spell.mine, spell.fireWall, spell.fireball, spell.inferno, spell.armageddon, spell.fireShield})
-local destructive = table.freeze({spell.iceBolt, spell.frostRing, spell.lightning, spell.chain,
-    spell.thunder, spell.implosion, spell.meteor})
+local fire = table.freeze({spell.landMine, spell.fireWall, spell.fireball, spell.inferno, spell.armageddon, spell.fireShield})
+local destructive = table.freeze({spell.iceBolt, spell.frostRing, spell.lightningBolt, spell.chainLightning,
+    spell.titanBolt, spell.implosion, spell.meteorShower})
 
 local function exposure(e: E.MagicExposure, r: E.MagicExposureResult)
     if e.unit ~= c.ghost and e.unit ~= c.mummy then return end
@@ -91,9 +85,9 @@ local blows: {[number]: Reaction} = {
     [c.walkingDead] = {spell = spell.disease, chance = 20, living = true},
     [c.redDragon] = {spell = spell.fireball, chance = 20, factor = 1, hold = true},
     [c.azureDragon] = {spell = spell.iceBolt, chance = 20, factor = 4, hold = true},
-    [c.crystalDragon] = {spell = spell.arrow, chance = 20, factor = 6, hold = true},
-    [c.giant] = {spell = spell.lightning, chance = 20, factor = 1, hold = true},
-    [c.blackDragon] = {spell = spell.acid, chance = 20, hold = true},
+    [c.crystalDragon] = {spell = spell.magicArrow, chance = 20, factor = 6, hold = true},
+    [c.giant] = {spell = spell.lightningBolt, chance = 20, factor = 1, hold = true},
+    [c.blackDragon] = {spell = spell.acidBreath, chance = 20, hold = true},
     [c.wyvern] = {spell = spell.poison, chance = 20, living = true, hold = true},
     [c.boneDragon] = {spell = spell.sorrow, chance = 20, hold = true},
 }
@@ -102,7 +96,7 @@ local shots: {[number]: Reaction} = {
     [c.evilEye] = {spell = spell.weakness, chance = 20},
     [c.lizardman] = {spell = spell.disease, chance = 10, living = true},
     [c.lizardWarrior] = {spell = spell.disease, chance = 20, living = true},
-    [c.arcticSharpshooter] = {spell = spell.dispel, chance = 100},
+    [c.arcticSharpshooter] = {spell = spell.dispelHelpful, chance = 100},
     [c.lavaSharpshooter] = {spell = spell.fireball, chance = 100, factor = -2},
 }
 local mummy: Reaction = {spell = spell.curse, chance = 100}
@@ -114,7 +108,7 @@ local function react(e: E.Instinct, r: E.InstinctResult, reaction: Reaction?)
     r.spell = reaction.spell
     r.rank = 1
     r.hold = reaction.hold == true
-    r.by = if factor ~= 0 or reaction.spell == spell.acid or reaction.spell == spell.dispel then "attacker" else "touch"
+    r.by = if factor ~= 0 or reaction.spell == spell.acidBreath or reaction.spell == spell.dispelHelpful then "attacker" else "touch"
     if factor > 0 then
         r.power = N.bounded(e.count * factor)
     elseif factor < 0 then
@@ -126,7 +120,7 @@ local function react(e: E.Instinct, r: E.InstinctResult, reaction: Reaction?)
         r.damage = N.bounded(e.count * 15)
     elseif e.unit == c.wyvern then
         r.damage = N.bounded(e.count * 10)
-        r.effect = 8
+        r.effect = C.effect.deathRipple
     elseif e.unit == c.mummy then
         r.note = T.enhanced_monsters.curse()
     end
@@ -135,7 +129,7 @@ end
 local elements = table.freeze({
     {base = c.airElemental, upgrade = c.stormElemental, boon = spell.haste, shield = spell.airShield},
     {base = c.fireElemental, upgrade = c.energyElemental, boon = spell.bloodlust, shield = spell.fireShield},
-    {base = c.waterElemental, upgrade = c.iceElemental, boon = spell.bless, shield = spell.mirror},
+    {base = c.waterElemental, upgrade = c.iceElemental, boon = spell.bless, shield = spell.magicMirror},
     {base = c.earthElemental, upgrade = c.magmaElemental, boon = spell.stoneSkin, shield = spell.shield},
 })
 

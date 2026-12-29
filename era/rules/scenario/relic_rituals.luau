@@ -153,7 +153,7 @@ local wands: {Wand} = {
 }
 
 local function wand(e: E.Turn): Wand?
-    if not e.relics[0] or G.enabled("advanced_classes") then return nil end
+    if not e.relics[0] or (G.provider("careers") ~= nil) then return nil end
     for _, pair in ipairs(wands) do
         if e.hero.inventory.body[pair.position] == item.magicWand then return pair end
     end
@@ -200,7 +200,7 @@ end
 
 local function calendar(e: E.Turn, r: E.TurnResult)
     if e.phase ~= "day" or e.weekday ~= 1 or e.afterActors or e.subject ~= "summary"
-        or not e.relics[2] or G.enabled("advanced_classes") then return end
+        or not e.relics[2] or (G.provider("careers") ~= nil) then return end
     r.walk = "actors"
     r.actors.scope = "all"
     r.actors.count = 1

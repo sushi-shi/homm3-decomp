@@ -9,7 +9,7 @@ local Bonuses = require("./class_bonuses")
 
 type Option = {bit: number, name: () -> string, hint: () -> string}
 
-local function choices(): {Option}
+local function classChoices(): {Option}
     local text = T.advanced_classes.guide
     return {
         {bit = A.SpellTrainer, name = text.spellTrainer, hint = text.spellTrainerHint},
@@ -39,7 +39,7 @@ local function preferences(e: E.Preferences, r: E.PreferencesResult)
     end
     r.title = T.advanced_classes.guide.title()
     local mask, row = 0, 0
-    for _, option in ipairs(choices()) do
+    for _, option in ipairs(classChoices()) do
         if option.bit ~= 0 and not bit32.btest(mask, option.bit) then
             r.flags[row].bit = option.bit
             r.flags[row].label = option.name()
@@ -51,7 +51,7 @@ end
 
 local function options(e: E.Window, r: E.WindowResult)
     local text = T.advanced_classes.guide
-    local choices = choices()
+    local choices = classChoices()
     if e.action == "open" then
         for i, choice in ipairs(choices) do
             P.change(r, i, "picture", 0, "Opt_" .. tostring(i) .. ".pcx")

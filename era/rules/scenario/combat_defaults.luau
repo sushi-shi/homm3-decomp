@@ -62,7 +62,7 @@ local function captions(e: E.SpellDefinition, r: E.SpellDefinitionResult)
         caption.aim = "plain"
     end
 
-    if G.enabled("advanced_classes") then
+    if (G.provider("careers") ~= nil) then
         caption.book = "stock"
     elseif id == mine then
         caption.book = "mine"

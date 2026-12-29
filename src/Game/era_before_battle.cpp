@@ -539,13 +539,18 @@ void describeHero(BattlePrepare& e, const hero& h, const hero* rival)
                 e.scrolls[i] = akSpellTraits[item.spell].m_level;
         }
     } else if (e.stage == Effects) {
-        e.cards = h.IsWieldingArtifact(eArtifactCardsOfProphecy);
+        for (int item = 0; item < kNumArtifactTypes && item < sizeof(e.worn)/sizeof(e.worn[0]); ++item)
+            e.worn[item] = h.IsWieldingArtifact(TArtifact(item));
         e.show = gpGame->IsLocalHuman(h.playerOwner) && showMessage(h.playerOwner, CardsNotice);
         for (int i = 0; i < 4; ++i)
             e.power[i] = h.GetStoredPrimarySkill(i);
         e.unsignedStats = archRepairs();
         const float factor = h.GetIntelligenceFactor();
-        memcpy(&e.intelligenceBits, &factor, sizeof factor);
+        // Use the same single-precision rounding for every proposed change.
+        for (int n = 0; n < sizeof(e.capacityByKnowledge)/sizeof(e.capacityByKnowledge[0]); ++n) {
+            const float capacity = n * 10 * factor;
+            e.capacityByKnowledge[n] = int(capacity);
+        }
         if (rival && handles(onSkillClash))
             e.mysticism = rival->SSLevel[eSecSkillMysticism];
     }

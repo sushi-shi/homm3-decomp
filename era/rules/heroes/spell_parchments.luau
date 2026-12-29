@@ -28,7 +28,7 @@ local function percent(): number
 end
 
 local function scroll(e: E.SpellDefinition, r: E.SpellDefinitionResult)
-    if e.id > spell.air then return end
+    if e.id > spell.summonAir then return end
     local name = if r.text ~= "stock" and e.sheetName ~= "" then e.sheetName else e.name
     local target = aim(e, r.damage)
     r.scroll.target = target

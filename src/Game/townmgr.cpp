@@ -2547,14 +2547,12 @@ TThievesGuildWindow::TThievesGuildWindow(i32 num_guilds)
     SetWinText(this, WIN_TEXT_THIEVES_GUILD);
     SetupThievesGuild(num_guilds);
 
-    // GEM 0x100089A2 checks the display height before installing 0x100086B0.
-    // Even a Den of Thieves reports the local player's own guild count.
-    if (Era::displayHeight() > 607 && Era::plugins() && Era::chosenModule("gem_fixes") >= 0) {
-        const char* text = Era::findModText("gem_plugin.thieves_guild_dlg.displayed_info.text_format");
+    // A Den of Thieves shows the local player's own guilds too.
+    if (Era::displayHeight() > 607 && Era::plugins()) {
+        const int player = gpGame->GetLocalPlayerGamePos();
+        const std::string label = Era::guildProgress(player, gpGame->GetNumThievesGuilds(player));
         widget* line = GetWidget(ROLLOVER_TEXT_ID);
-        if (text && line) {
-            const i32 guilds = gpGame->GetNumThievesGuilds(gpGame->GetLocalPlayerGamePos());
-            const std::string label = Era::fillText(text, Era::numberText(max(0, min(guilds, 5))), "5");
+        if (!label.empty() && line) {
             textWidget* count = new textWidget(line->x, height - 45, line->width, 20, label.c_str(),
                 "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
             Widgets.push_back(count);

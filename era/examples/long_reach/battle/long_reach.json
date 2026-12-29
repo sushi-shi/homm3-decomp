@@ -1,0 +1,19 @@
+{
+  "long_reach": {
+    "description": "Hold Shift to strike a living enemy exactly two hexes away with Pikemen or Halberdiers. A thrust spends the stack's action.",
+    "setting": 1,
+    "attributes": ["power"],
+    "events": {
+      "Preferences": "long_reach.options",
+      "BattleSimulation": "long_reach.simulate",
+      "StackAction": "long_reach.thrust",
+      "Description": "long_reach.describe"
+    },
+    "messages": {
+      "title": "Long reach",
+      "allowAI": "Let computer armies use the thrust",
+      "hint": "Hold Shift to thrust at a living foe two hexes away.",
+      "strike": "{attacker} thrust at {defender} for {damage:int} damage."
+    }
+  }
+}

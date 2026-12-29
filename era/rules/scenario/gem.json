@@ -8,6 +8,7 @@
   "gem_fixes": {
     "description": "Combine or split artifacts in an exchange. Correct blocked jumps, revived troops, hero limits and ownership checks. Restore guild limits on random maps and count personal Griffin Towers at Griffin Cliff.",
     "messages": {
+      "guilds": "Thieves' Guilds providing information  {count:int} / {maximum:int}",
       "visitedTent": "(Keymaster's Tent visited)",
       "unvisitedTent": "(Keymaster's Tent not visited)"
     },
@@ -17,6 +18,7 @@
       "ScreenControls": "classic_adjustments.confirmation",
       "ArtifactWork": "classic_adjustments.assembly",
       "KeymasterHint": "classic_adjustments.keymaster",
+      "ScreenHint": "classic_adjustments.guildCount",
       "GuildRestoration": "classic_adjustments.restoreGuild",
       "StackWalk": "classic_adjustments.walk"
     },

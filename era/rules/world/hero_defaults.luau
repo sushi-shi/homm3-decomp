@@ -7,15 +7,11 @@ local perks = require("./champion_perks")
 
 local skill = C.skill
 local ballista, tent = 0, 2
-local spell = {
-    summonBoat = 0, visions = 2, viewAir = 5, forceField = 12, arrow = 15,
-    lightning = 17, cure = 37, resurrection = 38, animateDead = 39,
-    bless = 41, stoneSkin = 46, disruptingRay = 47, blind = 62,
-}
+local spell = C.spell
 
 local function policy(_e: E.FactionSetup, r: E.FactionSetupResult)
     local p = r.options
-    p.heroes = not G.enabled("advanced_classes")
+    p.heroes = G.provider("careers") == nil
     p.estates = p.estates or G.enabled("town_estates")
     p.estatesII = p.estatesII or G.enabled("estate_income")
     p.resistanceII = p.resistanceII or G.enabled("resistance_set")
@@ -84,7 +80,7 @@ local function opening(id: number, p: E.FactionPolicy): Opening
         h.skills = {{skill.artillery, 1}, {skill.mysticism, 0}}
     elseif id == 40 then
         h.skills = {{skill.wisdom, 1}, {skill.airMagic, 1}}
-        h.spells = {spell.lightning}
+        h.spells = {spell.lightningBolt}
     elseif id == 45 then
         h.stats = {0, 0, 1, 3}
         h.skills = {{skill.sorcery, 0}, {skill.wisdom, 2}}
@@ -95,14 +91,14 @@ local function opening(id: number, p: E.FactionPolicy): Opening
         h.machine = ballista
     elseif id == 57 then
         h.skills = {{skill.scholar, 0}, {skill.fireMagic, 1}}
-        h.spells = {spell.arrow}
+        h.spells = {spell.magicArrow}
         h.stats = {1, 1, 1, 2}
     elseif id == 59 then
         h.skills = {{skill.waterMagic, 1}, {skill.ballistics, 0}, {skill.wisdom, 0}, {skill.leadership, 1}}
     elseif id == 63 then
         if ordinary then
             h.skills = {{skill.wisdom, 2}, {skill.leadership, 2}}
-            h.spells = {spell.arrow, spell.visions}
+            h.spells = {spell.magicArrow, spell.visions}
         end
         h.stats = {1, 1, 1, 2}
     elseif id == 65 then

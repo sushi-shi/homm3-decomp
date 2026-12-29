@@ -59,7 +59,7 @@ local function signature(e: E.Specialist): number
     if id == spell.precision then return spell.airShield end
     if id == spell.resurrection or id == spell.animateDead then return spell.slow end
     if id == spell.deathRipple then return spell.magicArrow end
-    if id < spell.quicksand or id > spell.air then return -1 end
+    if id < spell.quicksand or id > spell.summonAir then return -1 end
     if e.damage and (e.spellLevel > 2 or e.anyHex) then return spell.magicArrow end
     if e.anyHex or id == spell.sacrifice or id == spell.teleport or id >= spell.removeObstacle then
         return spell.slow
@@ -76,7 +76,7 @@ local function extraHealth(hp: number, level: number): number
 end
 
 local function troopRules(): boolean
-    return G.enabled("creature_specialists") or G.enabled("advanced_classes")
+    return G.enabled("creature_specialists") or (G.provider("careers") ~= nil)
 end
 
 local function gainsHealth(id: number): boolean

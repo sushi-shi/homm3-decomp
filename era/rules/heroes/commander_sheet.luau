@@ -136,7 +136,7 @@ local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
     if Roster.commanders() ~= G.feature() then return end
     local c = e.npc
     local role = Traits.roles[c.faction + 1]
-    local classes = G.enabled("advanced_classes")
+    local classes = (G.provider("careers") ~= nil)
     local ring = Traits.wearing(c, item.slavasRingOfPower)
     local values = trainedValues(e, ring, classes)
     equipment(c, r, values)

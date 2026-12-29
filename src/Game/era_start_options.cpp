@@ -126,7 +126,7 @@ static void applyFlags(const Listener& who, int original, int value)
 static void chooseFlags(const Listener& who)
 {
     const int initial = moduleSetting(who.module);
-    if (initial < 0 || initial >= 1 << 30)
+    if (initial < 0 || initial >= (1 << 30))
         return;
     Preferences e = {initial, initial, false};
     PreferencesResult choices = {0};

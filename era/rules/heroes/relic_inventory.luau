@@ -1,13 +1,7 @@
 --!strict
 local E = require("../api/events")
 
-local spell = table.freeze({
-    dimensionDoor = 8, fireWall = 13, fireball = 21, inferno = 22, destroyUndead = 25,
-    armageddon = 26, airShield = 28, fireShield = 29, protectAir = 30, protectFire = 31,
-    protectWater = 32, protectEarth = 33, cure = 37, resurrection = 38, sacrifice = 40,
-    bless = 41, bloodlust = 43, precision = 44, stoneSkin = 46, prayer = 48, berserk = 59,
-    disease = 73,
-})
+local spell = require("../api/catalog").spell
 
 local function append(r: E.DescriptionResult, note: string)
     local text = r.text

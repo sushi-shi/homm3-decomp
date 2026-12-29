@@ -129,6 +129,13 @@ local function keymaster(e: E.KeymasterHint, r: E.KeymasterHintResult)
     r.text = if e.visited then T.gem_fixes.visitedTent() else T.gem_fixes.unvisitedTent()
 end
 
+local function guildCount(e: E.ScreenHint, r: E.ScreenHintResult)
+    if e.kind == "guildCount" then
+        local levels = 5
+        r.message = T.gem_fixes.guilds({count = math.clamp(e.available, 0, levels), maximum = levels})
+    end
+end
+
 local function restoreGuild(e: E.GuildRestoration, r: E.GuildRestorationResult)
     if e.generated then r.level = controls.guildLimit(e.faction) end
 end
@@ -140,5 +147,5 @@ end
 return table.freeze({
     darkness = darkness, repairs = repairs, alternatives = alternatives, confirmation = confirmation,
     auras = auras, assembly = assembly, tactics = tactics,
-    battles = battles, keymaster = keymaster, restoreGuild = restoreGuild, walk = walk,
+    battles = battles, keymaster = keymaster, guildCount = guildCount, restoreGuild = restoreGuild, walk = walk,
 })

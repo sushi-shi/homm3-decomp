@@ -198,10 +198,10 @@ end
 
 local curses = {words.attackCurse, words.defenseCurse, words.damageCurse, words.speedCurse}
 local notices = {
-    {text = words.attackNotice, sound = "WEAKNESS", effect = 56},
-    {text = words.defenseNotice, sound = "DISRUPTR", effect = 14},
-    {text = words.damageNotice, sound = "CURSE", effect = 40},
-    {text = words.speedNotice, sound = "MUCKMIRE", effect = 19},
+    {text = words.attackNotice, sound = "WEAKNESS", effect = C.effect.weakness},
+    {text = words.defenseNotice, sound = "DISRUPTR", effect = C.effect.disruptiveRayBurst},
+    {text = words.damageNotice, sound = "CURSE", effect = C.effect.curse},
+    {text = words.speedNotice, sound = "MUCKMIRE", effect = C.effect.muckAndMire},
 }
 
 local function describe(e: E.RebornText, r: E.RebornTextResult)

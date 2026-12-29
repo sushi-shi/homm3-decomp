@@ -55,7 +55,7 @@ end
 local function sacrifice(e: E.InventoryQuote, r: E.InventoryQuoteResult)
     local artifact = e.artifact
     local id = artifact.item
-    if id == item.spellScroll and (artifact.spell < 0 or artifact.spell > spell.air) then return end
+    if id == item.spellScroll and (artifact.spell < 0 or artifact.spell > spell.summonAir) then return end
     local use = r.use
     local room = if id == item.spellScroll then e.manaRoom else e.experienceRoom
     if not exchange(use, id, artifact.quality, artifact.level, artifact.learning, e.slot, artifact.packed, 100, room) then

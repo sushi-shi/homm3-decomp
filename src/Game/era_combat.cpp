@@ -131,11 +131,11 @@ int armor(const army* enemy, const army* target, int defense)
 // No change to a defender survives into a different hit or a counter.
 int shotDefense(const army& shooter, const army& target, int defense)
 {
-    if (!handles(onBolt) || defense <= 0 ||
-        (shooter.armyType != eCreatureLightCrossbowman && shooter.armyType != eCreatureHeavyCrossbowman))
+    if (!handles(onBolt) || defense <= 0)
         return defense;
-    Bolt e = {shooter.armyType,shooter.gridIndex,target.gridIndex,defense};
-    BoltResult r = {-1,defense};
+    Bolt e = {shooter.armyType, shooter.gridIndex, target.gridIndex, defense,
+              target.get_spell_time(eSpellAirShield) != 0};
+    BoltResult r = {0, defense};
     return emit(e,r) ? max(0,min(defense,r.defense)) : defense;
 }
 
@@ -146,13 +146,19 @@ int shotDefense(const army& shooter, const army& target, int defense)
 //      . .             . .  R
 //     A . T R         A . T T
 //      . .             . .  .
-army* piercingTarget(combatManager& b, const army& shooter, const army& target)
+army* piercingTarget(combatManager& b, const army& shooter, const army& target, int& percent)
 {
-    if (shooter.armyType != eCreatureHeavyCrossbowman || !handles(onBolt) ||
-        target.get_spell_time(eSpellAirShield) || !combatManager::ValidHex(shooter.gridIndex) ||
+    percent = 0;
+    if (!handles(onBolt) || !combatManager::ValidHex(shooter.gridIndex) ||
         !combatManager::ValidHex(target.gridIndex) || shooter.get_controlling_side() == target.group ||
         shooter.get_controlling_side() == target.get_controlling_side())
         return NULL;
+    Bolt e = {shooter.armyType, shooter.gridIndex, target.gridIndex, 0,
+              target.get_spell_time(eSpellAirShield) != 0};
+    BoltResult r = {0};
+    if (!emit(e, r) || r.pierce < 1 || r.pierce > 100)
+        return NULL;
+    percent = r.pierce;
     int hex = b.giNextActionGridIndex;
     if (!combatManager::ValidHex(hex) || b.cell[hex].get_army() != &target)
         hex = target.gridIndex;
@@ -248,7 +254,15 @@ static int rangeTo(const army* stack, int hex)
     return distance;
 }
 
-static bool option(army* who, army* target, bool computer, bool selected, StackActionResult& r)
+bool hasStackOrders()
+{
+    return handles(onStackAction);
+}
+
+// One order, one author. The action word keeps the selected listener,
+// operation and modifier through targeting, networking and execution.
+static bool option(army* who, army* target, bool computer, int selection,
+                   StackActionResult& result, int* choice)
 {
     if (!handles(onStackAction) || !who || !target || who == target ||
         who->numTroops <= 0 || target->numTroops <= 0 || !unitAvailable(who->armyType) ||
@@ -278,10 +292,8 @@ static bool option(army* who, army* target, bool computer, bool selected, StackA
         if (back < e.distance)
             e.distance = back;
     }
-    // Shift selects a single order. Once selected, releasing the key
-    // before execution must not turn it into an ordinary attack.
-    e.alternate = selected || computer ||
-        (gpInputManager && (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS));
+    e.alternate = selection >= 0 ? (selection & 4) != 0 :
+        computer || (gpInputManager && (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS));
     e.computer = computer;
     e.enemy = target->group != gpCombatManager->currControl &&
               target->get_controlling_side() != gpCombatManager->currControl;
@@ -293,24 +305,44 @@ static bool option(army* who, army* target, bool computer, bool selected, StackA
     e.machine = target->Is(creatureSiegeWeapon);
     e.tier = target->sMonInfo.level;
     e.fight = target->sMonInfo.baseFightValue;
-    e.bloodDragon = akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue;
+    for (int id = 0; id < kNumCreatureAndSiegeWeaponTypes && id < sizeof(e.baseFight)/sizeof(e.baseFight[0]); ++id)
+        e.baseFight[id] = akCreatureTypeTraits[id].baseFightValue;
     e.targetHp = target->sMonInfo.hitPoints;
     e.remaining = remaining(target);
     e.number = target->numTroops;
-    if (!emit(e, r) || !e.hp || !e.targetHp || !e.remaining)
+    Listener handler;
+    if (!e.hp || !e.targetHp || !e.remaining || !firstListener(onStackAction, handler))
         return false;
-    if (r.action == 1)
-        return e.enemy && r.damage > 0;
-    return r.action == 2 && !e.enemy && !e.summoned && target->group == who->group &&
-           !who->Is(creatureSummoned) && !target->get_spell_time(eSpellHypnotize) &&
-           e.casts > 0 && r.count > 0 && r.count <= e.initial &&
-           r.lost >= 0 && r.lost < e.hp;
+    do {
+        if (selection >= 0 && handler.index != unsigned(selection) >> 3)
+            continue;
+        StackActionResult r = {0};
+        if (!emitOne(handler, e, r) || !r.action)
+            continue;
+        if (selection >= 0 && r.action != (selection & 3))
+            return false;
+        const bool validDamage = r.action == 1 && e.enemy && r.damage > 0;
+        const bool validSacrifice = r.action == 2 && !e.enemy && !e.summoned && target->group == who->group &&
+            !who->Is(creatureSummoned) && !target->get_spell_time(eSpellHypnotize) &&
+            e.casts > 0 && r.count > 0 && r.count <= e.initial && r.lost >= 0 && r.lost < e.hp &&
+            (__int64)r.count * e.hp - r.lost > e.health;
+        if ((!validDamage && !validSacrifice) || !validCue(r.cue)) {
+            rejectRequest(handler, "unavailable stack order");
+            continue;
+        }
+        if (choice)
+            *choice = (handler.index << 3) | (e.alternate ? 4 : 0) | r.action;
+        result = r;
+        return true;
+    } while (nextListener(handler));
+    return false;
 }
 
-bool stackAction(army* who, army* target, bool computer, bool apply, std::string* hint, int* cursor)
+bool stackAction(army* who, army* target, bool computer, bool apply, std::string* hint, int* cursor, int* selection)
 {
     StackActionResult r = {0};
-    if (!option(who, target, computer, apply, r))
+    const int chosen = apply && gpCombatManager ? gpCombatManager->giNextActionExtra : -1;
+    if ((apply && chosen < 0) || !option(who, target, computer, chosen, r, selection))
         return false;
     if (hint)
         *hint = r.hover;
@@ -320,7 +352,7 @@ bool stackAction(army* who, army* target, bool computer, bool apply, std::string
         return true;
     combatManager& b = *gpCombatManager;
     if (r.action == 1) {
-        show(target, r.log, eSpellEffectDeathStare, "deathstr.wav");
+        showCue(*target, r.cue);
         target->Damage(min(r.damage,remaining(target)));
         b.PowEffect(eSpellEffectNone, 0);
         b.checkRebirth();
@@ -334,7 +366,7 @@ bool stackAction(army* who, army* target, bool computer, bool apply, std::string
         woundSeen(*who);
         --who->sMonInfo.m_numSpells;
         b.PowEffect(eSpellEffectSacrifice_Slay, 1);
-        show(who, r.log, eSpellEffectResurrection, "RESURECT.wav");
+        showCue(*who, r.cue);
     }
     return true;
 }
@@ -343,27 +375,28 @@ bool stackAction(army* who, army* target, bool computer, bool apply, std::string
 // consumption then take the same path as a player's click.
 bool autoAction(army* who)
 {
-    if (!handles(onStackAction) || !who || !gpCombatManager ||
-        (who->armyType != eCreatureBronzeGorgon && who->armyType != eCreatureArchDevil &&
-         who->armyType != eCreatureHellBaron))
+    if (!hasStackOrders() || !who || !gpCombatManager)
         return false;
     combatManager& b = *gpCombatManager;
-    const int side = who->armyType == eCreatureBronzeGorgon ? 1-who->group : who->group;
-    int score = INT_MAX;
+    int score = INT_MAX, chosen = -1;
     army* best = NULL;
-    for (int i = 0; i < b.numArmies[side]; ++i) {
-        army* candidate = &b.Armies[side][i];
-        StackActionResult r = {0};
-        if (option(who, candidate, true, true, r) && r.rank < score) {
-            best = candidate;
-            score = r.rank;
+    for (int side = 0; side < combatManager::NUM_SIDES; ++side) {
+        for (int i = 0; i < b.numArmies[side]; ++i) {
+            army* candidate = &b.Armies[side][i];
+            StackActionResult r = {0};
+            int selection;
+            if (option(who, candidate, true, -1, r, &selection) && (!best || r.rank < score)) {
+                best = candidate;
+                score = r.rank;
+                chosen = selection;
+            }
         }
     }
     if (!best)
         return false;
     b.giNextAction = COMBAT_ACTION_STACK_ABILITY;
     b.giNextActionGridIndex = best->gridIndex;
-    b.giNextActionExtra = -1;
+    b.giNextActionExtra = chosen;
     return true;
 }
 

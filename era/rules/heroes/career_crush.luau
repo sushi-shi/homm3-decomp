@@ -22,7 +22,7 @@ local function crush(e: E.BattleStrike, r: E.BattleStrikeResult)
     if out.attack == 0 and out.defense == 0 and out.speed == 0 then return end
     out.cue.message = T.advanced_classes.battle.crushingBlow({target = target.name})
     out.cue.sound = "DWRFDFND.wav"
-    out.cue.effect = 14
+    out.cue.effect = C.effect.disruptiveRayBurst
     out.cue.delay = 100
 end
 

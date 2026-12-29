@@ -55,11 +55,8 @@ void construction(const Book& b, const Construction& e, ConstructionResult& r)
 void rates(const Book& b, const SkillRules& e, SkillRulesResult& r)
 {
     if (e.rank < 1) return;
-    for (const auto& [id,row] : b.data.skillRates) {
-        const float fraction = row[std::min(e.rank,3)-1]/10000.0f;
-        static_assert(sizeof fraction == sizeof r.factor[id]);
-        std::memcpy(&r.factor[id], &fraction, sizeof fraction);
-    }
+    for (const auto& [id, row] : b.data.skillRates)
+        r.rate[id] = row[std::min(e.rank,3)-1];
 }
 
 void upgrade(const Book& b, const HillFort& e, HillFortResult& r)

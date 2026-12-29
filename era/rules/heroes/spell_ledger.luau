@@ -115,7 +115,7 @@ local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
     r.power = rule.power
     local fixed = rule.effect
     for rank = 0, 3 do
-        if e.id > spell.air or e.id == spell.titanBolt then
+        if e.id > spell.summonAir or e.id == spell.titanBolt then
             r.cost[rank] = 0
         else
             r.cost[rank] = G.measure("cost", r.cost[rank], {rank = rank, level = rule.level, low = 1, high = 1000})

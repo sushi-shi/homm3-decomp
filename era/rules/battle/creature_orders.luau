@@ -19,7 +19,8 @@ local function stare(e: E.StackAction, r: E.StackActionResult)
     if e.creature ~= c.mightyGorgon or not (e.computer or e.alternate) or e.impaired then return end
     if not e.enemy or not e.living or e.machine or not soldier(e.target) then return end
     if e.tier < 0 or e.tier > 6 or e.count <= 0 or e.remaining <= 0 or e.targetHp <= 0 then return end
-    if e.tier == 6 and e.bloodDragon > 0 and e.fight >= e.bloodDragon then return end
+    local threshold = e.baseFight[c.bloodDragon]
+    if e.tier == 6 and threshold > 0 and e.fight >= threshold then return end
     if e.distance > G.measure("limit", e.speed) then return end
 
     local damage = G.measure("power", e.targetHp, {
@@ -29,12 +30,15 @@ local function stare(e: E.StackAction, r: E.StackActionResult)
     local left = e.remaining - damage
     local deaths = e.number - (left + e.targetHp - 1) // e.targetHp
     local value = N.divideProduct(damage, math.max(1, e.fight), e.targetHp, 0)
-    r.action = "stare"
+    r.action = "damage"
     r.damage = damage
     r.rank = N.maximum - math.max(1, N.bounded(value))
     local forecast = T.death_stare.forecast({damage = damage, killed = deaths, target = e.targetName})
     r.hover = forecast
-    r.log = forecast
+    r.cue.message = forecast
+    r.cue.effect = C.effect.deathStare
+    r.cue.delay = 100
+    r.cue.sound = "deathstr.wav"
 end
 
 local function stareHint(e: E.Description, r: E.DescriptionResult)
@@ -81,7 +85,10 @@ local function sacrifice(e: E.StackAction, r: E.StackActionResult)
     r.lost = r.count * e.hp - total
     local forecast = T.devils_sacrifice.forecast({donor = e.targetName, health = recovered, recipient = e.name})
     r.hover = forecast
-    r.log = forecast
+    r.cue.message = forecast
+    r.cue.effect = C.effect.resurrection
+    r.cue.delay = 100
+    r.cue.sound = "RESURECT.wav"
 end
 
 local function sacrificeHint(e: E.Description, r: E.DescriptionResult)
@@ -97,6 +104,7 @@ local function crossbow(e: E.Creature, r: E.CreatureResult)
 end
 
 local function bolt(e: E.Bolt, r: E.BoltResult)
+    if e.unit == c.marksman and not e.shielded then r.pierce = 50 end
     if e.defense <= 0 then return end
     if e.unit == c.archer then
         r.defense = e.defense - e.defense // 10

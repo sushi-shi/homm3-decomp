@@ -84,11 +84,10 @@ void configureTraits(bool persistentRanks);
 void lateClasses();
 void describeArtifact(int id);
 const char* plainSkillName(int id);
-// The setting of a module, -1 if it does not run. A change lasts until the next
-// map or saved game.
 // Borrowed until the corresponding game or menu closes.
 const char* providerId(const char* role);
 bool nextProvider(const char* role);
+// A missing feature reads as -1. A change lasts for this map.
 int moduleSetting(const char* module);
 // The same, and between the scenarios the setting for the next one.
 int chosenModule(const char* module);
@@ -137,7 +136,6 @@ void drainMines();
 bool depleted(int index);
 bool mineHint(int index);
 int mineLife(int width, bool underground);
-int armorBonus(int level);
 int artifactSpell(int id);
 int artifactBonus(int id, int skill);
 bool freeAttack(const hero* who);
@@ -145,6 +143,7 @@ int packMobility(const hero* who, bool sea);
 int packIncome(const hero* who, int id);
 bool allowTownless();
 int maxHeroes();
+std::string guildProgress(int player, int guilds);
 int maxSkills();
 int skillPages();
 // How many secondary skills the window of a hero shows, eight or ten.
@@ -203,7 +202,8 @@ int physicalDamage(const army* attacker, const army* defender, int damage, bool 
 bool avoidSpell(const army* target, bool indirect);
 // A stack order is checked at the cursor and again when it is committed.
 bool stackAction(army* who, army* target, bool computer, bool apply, std::string* hint,
-                 int* cursor = NULL);
+                 int* cursor = NULL, int* selection = NULL);
+bool hasStackOrders();
 bool autoAction(army* who);
 void afterHit(army* attacker, army* defender, bool ranged, int devoured = 0);
 bool strikeResponse(army* attacker, army* defender, bool ranged);

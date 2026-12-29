@@ -4905,7 +4905,7 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
 {
     bool human_player = current_hero->belongs_to_human();
     if (human_player) {
-        if (!Era::askLair(question_text, cell->get_creature_bank().guards, cell->creature_bank_info.empty))
+        if (!Era::askLair(question_text, cell->get_creature_bank().guards, cell->creature_bank_info.empty, cell))
             return;
     } else if (AI_value_of_event(current_hero, point) <= 0) {
         return;

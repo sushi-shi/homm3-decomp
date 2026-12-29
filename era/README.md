@@ -3,7 +3,7 @@
 Use the [player guide](../launcher/PLAYING.md) to start a new game or
 [write your own rule](AUTHORING.md). The shipped [content](rules)
 contains 335 selectable features. The [four profiles](../launcher/PLAYING.md#choose-a-profile)
-include Vanilla, which leaves the runtime off. Two [author examples](examples)
+include Vanilla, which leaves the runtime off. The [author examples](examples)
 exercise the same public interface outside the shipped pack.
 
 The [migration table](migration.tsv) covers all 255 earlier modules.
@@ -13,61 +13,46 @@ the implemented mechanic. Find each space-separated feature ID in the
 The five additional rules `brood`, `careers`, `club_of_havoc`, `momentum`
 and `surplus_trade` are independent examples in the regular pack.
 
-Some features need only definitions or a constant. Others use strict Luau,
-native mechanics or both. The game manages persistent army identities,
-equipment, targeting and transactions. A map cannot execute arbitrary code.
-Do not start a long campaign expecting custom progress to transfer.
-Keep older builds with their saves. Start a new game with a separate
-profile when moving from the earlier scripting system.
+Use a fresh profile and a matching game, DLL and pack. Save data belongs
+to the gameplay definitions and feature selection that created it.
+Network games use Complete rules. A map cannot execute arbitrary code.
 
 ## Where to edit a rule
 
-Open the gameplay area in [rules](rules). Each feature keeps its
-description, choices, text, state and permissions together. Strict Luau
-behaviors sit beside the definitions that call them. Follow the `rule` of a binding to the file and optional member.
-For example, [treasury spoils](rules/economy/towns.json) names
-[`towns_rates.capture`](rules/economy/towns_rates.luau).
-Its `captured` message receives the actual town name after a transfer.
-See [writing text](AUTHORING.md#write-text-beside-the-action) for the
-substitution rules and an example of a private loan statement.
+Each feature keeps its description, bindings, event handlers, permissions
+and text in one definition. Follow `file.export` to the Luau function beside
+it. For example, [Town Treasuries](rules/economy/towns.json) subscribes to
+`TownClaim`. [The capture rule](rules/economy/conquest.luau) decides which
+conquests qualify and how much of each resource changes hands. The game
+confirms the owners and balances, makes the transfer and displays the
+message written by the rule.
 
-| Definitions and Luau | Built-in mechanics | Includes |
-| --- | --- | --- |
-| [Adventure](rules/adventure) | [Adventure](native/adventure) | Visits, caves, treasure, travel and missions |
-| [Battle](rules/battle) | [Battle](native/battle) | Creature abilities, combat orders, machines and ranks |
-| [Economy](rules/economy) | [Economy](native/economy) | Towns, income, credit, work and the calendar |
-| [Heroes](rules/heroes) | [Heroes](native/heroes) | Classes, companions, skills, spells and artifacts |
-| [Scenario](rules/scenario) | [Scenario](native/scenario) | Scenario settings, controls, training and balance |
-| [World](rules/world) | [World](native/world) | Map generation, factions, guards and AI |
-
-The public [Luau types](rules/api/game.luau) describe the extension
-points. The [runtime](runtime) links a pack, evaluates its proposals
-and records state. [Native systems](native) implement the mechanics
-that still need game support. The [private game interface](schema.py)
-carries facts and decisions between the DLL and the game. It is internal
-to the two C++ builds.
+| Area | Decisions in Luau |
+| --- | --- |
+| [Adventure](rules/adventure) | Visits, caves, treasure, travel and missions |
+| [Battle](rules/battle) | Creature abilities, combat orders, machines and ranks |
+| [Economy](rules/economy) | Towns, income, credit, work and the calendar |
+| [Heroes](rules/heroes) | Classes, companions, skills, spells and artifacts |
+| [Scenario](rules/scenario) | Scenario settings, controls, training and balance |
+| [World](rules/world) | Map generation, factions, guards and AI |
 
 ## How a rule reaches the game
 
-1. A mod supplies content and, optionally, a pure [Luau behavior](rules/adventure/cave.luau).
-   Its binding declares what the rule may see, own and propose. The
-   [SDK](rules/api/game.luau) describes ten optional functions. A rule
-   commonly implements just one.
-2. [The packer](pack.py) generates finite identifiers and binding checks,
-   type-checks strict Luau, and links the entire pack and its presets
-   with the native runtime. The launcher reads feature metadata. It
-   never evaluates a script.
-3. [The game](../src/Game/era_rule_host.cpp) sends immutable facts to
-   [the runtime](runtime). The runtime combines terms and enumerates
-   possible outcomes. The game checks every outcome against live
-   resources, slots, targets and action limits before making an offer.
-   Humans and AI draw from the same legal options. AI scores depend on
-   the particular action. Some decisions are deliberately human-only.
-4. Approval requires fresh matching facts and the same session. Only
-   acceptance can spend, draw or write state. Battles hold proposals
-   in an attempt. A retry rewinds the attempt. A completed encounter can
-   then deliver its result. The game writes bounded state into the save.
-   See [the concrete host responsibilities](AUTHORING.md#who-owns-what).
+1. [The packer](pack.py) reads strict Luau and JSON from the selected roots.
+   It derives the SDK from [game types](rules/api/game.luau),
+   [event records](schema.py), [catalogs](rules/catalog.json) and each
+   feature's messages. Add-ons use the same paths and permissions as WoG.
+2. [The runtime](runtime) links the selected features. A plan returns terms
+   or possible outcomes over immutable facts and typed state. The game
+   evaluates the alternatives before accepting effects and saved changes.
+3. [Event handlers](AUTHORING.md#handle-a-game-event) receive a read-only
+   snapshot and a bounded draft. For an order, the game checks its
+   authority and live target before committing. For a combined calculation,
+   multiple handlers contribute to one result.
+4. The host owns the world, rendering, persistence and execution. The
+   [native adapters](native) read definitions, bind text, dispatch events
+   and support the separate editor tools. The game and runtime share a
+   generated record layout.
 
 ## Build from the repository root
 
@@ -119,8 +104,8 @@ Use a separate game directory and enable `development_editor`,
 The [pack compiler](compiler.py) caches Luau analysis by the analyzer,
 staged modules and their types. It caches linking by the linker, runtime,
 pack bytes and selected features. Editing dialogue only changes the pack.
-A new native message signature requires rebuilding the runtime. Neither a
-new output path nor a change of timestamps causes a tool to run again.
+A new message signature changes the staged Luau types. Changing only
+the output path or timestamps reuses the existing results.
 
 Use `python3 era/pack.py --plan` to see which steps are pending, or
 `--verbose` to see reuse while building. Set `H3ERA_BUILD_CACHE` to choose
@@ -140,7 +125,7 @@ directory. Use a short path in the game's Windows code page. A manual
 start without this variable looks for `era.cfg` beside the executable.
 A missing config leaves rules off. An invalid enabled pack prevents
 starting with that profile. A modded save needs the same gameplay and
-feature selection. Editing descriptions, messages, receipts or choice
+feature selection. Editing descriptions, message wording, receipts or choice
 captions leaves the rules intact. Local hot seat shares the world and
 keeps player balances separate. Network play uses Complete rules.
 

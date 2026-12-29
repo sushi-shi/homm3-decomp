@@ -142,7 +142,7 @@ local function strike(e: E.BattleStrike, r: E.BattleStrikeResult)
         r.target.disarm = target.shooting
         r.target.cue.message = words.voodoo({target = target.name})
         r.target.cue.sound = "SACRIF1.wav"
-        r.target.cue.effect = 51
+        r.target.cue.effect = C.effect.sacrificeSlay
         r.target.cue.delay = 100
     end
     local unit = target.stack.unit

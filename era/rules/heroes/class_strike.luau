@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
@@ -66,7 +67,7 @@ local function officerAction(e: E.BattleAction, r: E.BattleActionResult)
         if e.options.heals and old[cell.regenerated] == 0 and e.actor.wound > 0 then
             local heal = if o.hero == 4 then A.percent(hp, o.level // 2 + 5) + 20 else A.percent(hp, 5) + 50
             support.heal = math.min(e.actor.wound, heal)
-            support.cue.effect = 39
+            support.cue.effect = C.effect.cure
             support.cue.delay = 100
             support.cue.sound = "Cure.wav"
             support.cue.message = text.commanderHeals({health = support.heal})
@@ -93,7 +94,7 @@ local function weaken(r: E.StrikeChange, target: E.BattleActor, kind: number, cu
     if r.attack ~= 0 or r.defense ~= 0 or r.speed ~= 0 then
         r.cue.message = text.weaken({target = target.name, attack = -r.attack, defense = -r.defense, speed = -r.speed})
         r.cue.sound = "DWRFDFND.wav"
-        r.cue.effect = 14
+        r.cue.effect = C.effect.disruptiveRayBurst
         r.cue.delay = 100
     end
 end
@@ -127,7 +128,7 @@ local function drain(e: E.BattleStrike, r: E.BattleStrikeResult)
     local cue = r.source.cue
     cue.message = text.lifeDrain({source = e.impact.source.name, health = gain})
     cue.sound = "DRAINLIF.wav"
-    cue.effect = 74
+    cue.effect = C.effect.drainLife
     cue.delay = 100
 end
 
@@ -151,7 +152,7 @@ local function strike(e: E.BattleStrike, r: E.BattleStrikeResult)
             if h.worn[10] and A.chance(if A.count(A.sets.Basilisk, h.worn) == 4 then 12 else 6) then
                 r.target.endTurn = true
                 r.target.clearAnswers = true
-                r.target.cue.effect = 49
+                r.target.cue.effect = C.effect.lightningDust
                 r.target.cue.delay = 100
                 r.target.cue.sound = "wood vs metal01l.wav"
             end

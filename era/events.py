@@ -36,7 +36,8 @@ def layouts():
                     f'{{"{name}", sizeof(::Era::{name}), fields_{name}, {len(fields)}}};'])
     out.append("constexpr Channel channels[] = {")
     for event, (view, draft) in schema.events.items():
-        out.append(f'    {{"{event}", &layout_{view}, &layout_{draft}}},')
+        preview = "true" if event in schema.preview_events else "false"
+        out.append(f'    {{"{event}", &layout_{view}, &layout_{draft}, {preview}}},')
     out.append("};")
     return out
 
@@ -68,6 +69,8 @@ def declarations():
              "-- Engine slots are indexed from 0 to #slots - 1. Drafts accept leaf edits only."]
     inputs = {v for v, _ in schema.events.values()}
     for name, fields in schema.records.items():
+        if name in schema.preview_events:
+            lines.append("-- May be called for a preview. This event cannot draw random numbers.")
         lines.append(f"export type {name} = {{")
         for key, t in fields.items():
             # A nested record can appear on both sides. The live view also enforces
@@ -87,7 +90,7 @@ def declarations():
 
 def catalogue(catalog):
     lines = ["--!strict", "-- Numeric identities for the indexed engine views.", "return table.freeze({"]
-    for kind in ("Skill", "Creature", "Resource", "Item"):
+    for kind in ("Skill", "Creature", "Resource", "Item", "Spell", "Effect"):
         lines.append(f"    {kind.lower()} = table.freeze({{")
         lines.extend(f'        ["{key}"] = {i},' for i, key in enumerate(catalog[kind]))
         lines.append("    }),")

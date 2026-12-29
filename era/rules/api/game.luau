@@ -100,8 +100,6 @@ export type Context = {
     read limit: (key: string, fallback: number?) -> number,
     read trait: (unit: number, key: string, fallback: number?) -> number,
     read skillRate: (id: number, rank: number, fallback: number) -> number,
-    read fromBits: (bits: number) -> number,
-    read toBits: (value: number) -> number,
 }
 
 -- The runtime supplies the implementation in the sandbox.

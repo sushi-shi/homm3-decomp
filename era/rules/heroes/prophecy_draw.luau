@@ -61,14 +61,8 @@ local function project(initial: {number}, limit: number, draw: number): ({number
     return result, words.inverted({card = inverted[sacrificed]()})
 end
 
-local function mana(knowledge: number, intelligence: number): number
-    -- Capacity is rounded to single precision before dropping the fraction.
-    local value = G.fromBits(G.toBits(knowledge * 10 * intelligence))
-    return (math.modf(value))
-end
-
 local function draw(e: E.BattlePrepare, r: E.BattlePrepareResult)
-    if e.stage ~= "effects" or not e.cards or e.remote then return end
+    if e.stage ~= "effects" or not e.worn[C.item.cardsOfProphecy] or e.remote then return end
     local limit = if e.unsignedStats then 249 else 99
     local initial: {number} = {}
     for stat = 1, 4 do
@@ -86,8 +80,7 @@ local function draw(e: E.BattlePrepare, r: E.BattlePrepareResult)
 
     -- The draw happens once per encounter. An opposing mana seal releases
     -- its own share before this Knowledge loan is settled.
-    local intelligence = G.fromBits(e.intelligenceBits)
-    local gained = mana(projected[4], intelligence) - mana(initial[4], intelligence)
+    local gained = e.capacityByKnowledge[projected[4]] - e.capacityByKnowledge[initial[4]]
     r.mana = math.clamp(gained, -math.max(0, e.mana), 32767 - e.mana)
     r.borrowed = r.mana
     r.artifact = C.item.cardsOfProphecy

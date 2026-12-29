@@ -107,7 +107,7 @@ local function identity(e: E.ClassIdentity, r: E.ClassIdentityResult)
     else
         r.path = if A.oneOf(e.ability, {1, 4, 6, 7}) then 0 else 1
     end
-    if G.enabled("advanced_classes") and Paths.explorer(e.hero) then r.path = 1 end
+    if (G.provider("careers") ~= nil) and Paths.explorer(e.hero) then r.path = 1 end
     r.removeBook = e.ability == 0 and e.subject == S.firstAid
     r.name = professions[3 * (e.profession // 2) + r.path + 1].name
 end

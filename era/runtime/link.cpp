@@ -81,7 +81,7 @@ uint64_t gameplayId(uint64_t seed, Node feature)
     // change without invalidating the player's saves.
     if (feature.has("messages")) {
         for (auto& [name, group] : feature.fields.at("messages").fields) {
-            if (group.has("fields") && group.at("fields").fields.empty())
+            if (group.has("pieces") && group.at("pieces").fields.empty())
                 group.fields.erase("pieces");
             else
                 for (auto& phrase : group.fields)

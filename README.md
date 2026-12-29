@@ -12,9 +12,11 @@ The pack has **335 selectable features**, including towns, neutral armies,
 map generation, equipment, companions, hero careers and adventure sites.
 The [migration table](era/migration.tsv) maps each of the 255 earlier modules
 to its intent, required information, design review and implementation.
-The native engine owns legal actions, choices, AI, random draws, state and
-application. Content defines when rules apply. Pure Luau describes their
-outcomes. Start a new game with the matching executable, DLL and pack.
+Strict Luau scripts choose mechanics, offers, targeting, progression and
+AI preferences through the same [public interface](era/AUTHORING.md#handle-a-game-event)
+available to add-ons. The engine provides world snapshots, validates actions
+and owns storage, random draws and execution. Start a new game with the
+matching executable, DLL and pack.
 
 Use a new profile for these rules. Saves, settings and scripts from the
 [earlier port](https://github.com/sushi-shi/homm3-decomp/blob/772133413ce5e3b56b22355746394cb24fb4d9f0/era/REFERENCE_PORT.md)
@@ -59,7 +61,7 @@ A change starts on the branch that owns it and follows the solid arrows from the
 
 | Folder | Contents |
 | --- | --- |
-| [era](era) | Feature definitions, typed Luau, native mechanics and the runtime |
+| [era](era) | Feature definitions, Luau gameplay, author SDK and runtime |
 | [launcher](launcher) | Profiles, script selection and game startup |
 | [src/Game](src/Game) | The game: adventure map, towns, combat, computer players, campaigns, network play |
 | [src/Editor](src/Editor) | The map editor and the [random map generator](src/Editor/rmg.cpp) |

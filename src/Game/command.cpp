@@ -757,10 +757,9 @@ i32 combatManager::ProcessCombatMsg(message& msg)
                 }
                 if (!InPlacementPhase && ValidHex(lastCellIndex) &&
                     Era::stackAction(get_current_army(), cell[lastCellIndex].get_army(),
-                                     false, false, NULL)) {
+                                     false, false, NULL, NULL, &giNextActionExtra)) {
                     giNextAction = COMBAT_ACTION_STACK_ABILITY;
                     giNextActionGridIndex = lastCellIndex;
-                    giNextActionExtra = -1;
                 } else {
                     DoCommand(combatCommand);
                 }
@@ -1010,7 +1009,7 @@ i32 combatManager::ProcessCombatMsg(message& msg)
     case MESSAGE_KEY_UP:
         if ((msg.codeX == KEYCODE_LEFT_SHIFT || msg.codeX == KEYCODE_RIGHT_SHIFT) &&
             gbThisNetHasControl && !InPlacementPhase && giNextAction == COMBAT_ACTION_NONE &&
-            Era::moduleSetting("death_stare") > 0 && get_current_army()->armyType == eCreatureBronzeGorgon)
+            Era::hasStackOrders())
             ResetMouse();
         break;
 
@@ -1018,7 +1017,7 @@ i32 combatManager::ProcessCombatMsg(message& msg)
         switch (msg.codeX) {
         case KEYCODE_LEFT_SHIFT: case KEYCODE_RIGHT_SHIFT:
             if (gbThisNetHasControl && !InPlacementPhase && giNextAction == COMBAT_ACTION_NONE &&
-                Era::moduleSetting("death_stare") > 0 && get_current_army()->armyType == eCreatureBronzeGorgon)
+                Era::hasStackOrders())
                 ResetMouse();
             break;
         case KEYCODE_F5:
@@ -2428,8 +2427,7 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         // stack does not end its turn. The blinded stack still acts.
         if (currentArmy->numTroops <= 0)
             iReturn = 1;
-        if (!IsQuickCombat() && (Era::archRepairs() || Era::moduleSetting("attack_modes") >= 0 ||
-                                 Era::attackChoice() != Era::AnyAttack))
+        if (!IsQuickCombat() && Era::plugins())
             Era::offerAttacks(*this, true);
         ResetCycleTimers();
         break;

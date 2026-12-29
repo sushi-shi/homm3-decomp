@@ -36,6 +36,7 @@ records = {}
 events = {}
 action_events = set()
 query_events = set()
+preview_events = set()
 
 
 def record(name, /, **fields):
@@ -44,7 +45,7 @@ def record(name, /, **fields):
     return name
 
 
-def event(name, inputs, outputs, *, actions=False, query=False):
+def event(name, inputs, outputs, *, actions=False, query=False, preview=False):
     assert name not in events
     if actions and query:
         raise ValueError(f"{name} cannot be both an action and a query")
@@ -53,6 +54,8 @@ def event(name, inputs, outputs, *, actions=False, query=False):
         action_events.add(name)
     if query:
         query_events.add(name)
+    if preview:
+        preview_events.add(name)
 
 
 integer = Range(-2147483647, 2147483647)
@@ -204,7 +207,6 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool, human
                        campaignId=Range(-1,20), generated=bool, expanded=bool),
       dict(portrait=Range(-1, 155), portraitSmall=Text(13), portraitLarge=Text(13),
            allowTownless=bool, maxHeroes=Range(1, 8), maxSkills=Range(8, 28), tenSkills=bool, skillPages=Range(0,4),
-           armorBonusPerLevels=Range(0, 100),
            tavernPreview=bool, artifactInfo=bool, singleSlot=bool, speciesTraining=bool,
            captureMachines=bool,
            moraleMin=Range(-12, 0), moraleMax=Range(0, 24),
@@ -248,7 +250,7 @@ event("HillFort", dict(creature=creatureId, policy=policy, elsewhere=bool, mapSe
 event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName building mastery"),
                           id=integer, rank=integer, ability=integer, subject=integer, difficulty=Range(0, 4),
                           rankName=Text(48)),
-      dict(text=Text(2048), afterQuests=bool))
+      dict(text=Text(2048), afterQuests=bool), preview=True)
 event("Health", dict(living=bool, hp=integer, firstAid=mastery, specialist=bool,
                      vitality=bool, life=bool, lifeblood=bool, elixir=bool),
       dict(extra=amount, percent=stat, medicine=stat))
@@ -467,7 +469,7 @@ event("HeroSheet", dict(view=heroView, id=Range(-1, 155), owner=Range(-1, 7), vi
                         pageLimit=Range(0,4)),
       dict(layout=bool, page=Range(0, 3), pages=Range(1, 4), total=Range(0, 28), slots=Array(heroSlot, 10),
            news=Text(160), level=Text(80), profession=Text(80), primary=Text(128), offers=Text(120),
-           heroHint=Text(160), skillHint=Text(160), career=classInfo, detail=detailNote, book=commanderBook), query=True)
+           heroHint=Text(160), skillHint=Text(160), career=classInfo, detail=detailNote, book=commanderBook), query=True, preview=True)
 event("Rename", dict(kind=Choice("hero town"), name=Text(64),
                      owner=Range(-1, 7), player=Range(0, 7)),
       dict(title=Text(120), prompt=Text(128), hint=Text(80)))
@@ -493,7 +495,7 @@ artifactControl = record("ArtifactControl", packed=bool, item=Range(-1,170), spe
 # copy. Only its author receives the second snapshot after confirmation.
 event("InventoryQuote", dict(hero=Range(0,155), owner=Range(0,7), level=integer,
                             slot=Range(0,63), artifact=artifactControl, manaRoom=stock, experienceRoom=stock),
-      dict(title=Text(96), label=Text(280), use=itemUse), query=True)
+      dict(title=Text(96), label=Text(280), use=itemUse), query=True, preview=True)
 # Only the listener that posed a question receives the answer. Values are
 # recalculated from the same live subject before accepting a final action.
 event("HeroCommand", dict(view=heroView, hero=Range(0, 155), owner=Range(-1, 7), viewer=Range(-1, 7),
@@ -652,7 +654,7 @@ artillery = record("Artillery", side=Range(0,1), blocked=bool, bonus=stock, mult
 event("BattleEstimate", dict(hit=damageContext, cast=castContext, leader=adventurer, order=castOrder,
                              left=battleCells, right=battleCells,
                              resistance=spellResistance, luck=integer, artillery=artillery),
-      dict(damage=damage, quantity=stock, creature=creatureId, help=Text(400), chance=Range(0,100)), query=True)
+      dict(damage=damage, quantity=stock, creature=creatureId, help=Text(400), chance=Range(0,100)), query=True, preview=True)
 
 
 event("Artifact", dict(id=integer), dict(cost=amount, rarity=Range(0, 5), late=bool, disabled=bool,
@@ -822,7 +824,7 @@ event("BattleAction", dict(stage=Choice("before order concluding after round tur
 # estimate cannot simulate. Troops reflect this encounter's actual army.
 event("BattleSimulation", dict(hero=integer, specialty=integer, skills=Array(integer,28),
                                worn=Array(bool,171), army=bool, troops=Array(stock,197)),
-      dict(tactical=bool), query=True)
+      dict(tactical=bool), query=True, preview=True)
 
 # A field or action rule has already granted an order. Its target can be
 # chosen only from the legal enemies in the second snapshot. An opening
@@ -839,10 +841,10 @@ event("StackAction", dict(creature=creatureId, name=Text(128), count=damage, ini
                           speed=stat, distance=integer, alternate=bool, computer=bool,
                           enemy=bool, target=creatureId, targetName=Text(128),
                           living=bool, summoned=bool, machine=bool, tier=integer,
-                          fight=integer, bloodDragon=integer, targetHp=damage,
+                          fight=integer, baseFight=Array(integer,197), targetHp=damage,
                           remaining=damage, number=damage),
-      dict(action=Choice("none stare sacrifice"), damage=damage, count=damage, lost=damage,
-           rank=damage, cursor=integer, hover=Text(256), log=Text(280)))
+      dict(action=Choice("none damage sacrifice"), damage=damage, count=damage, lost=damage,
+           rank=damage, hover=Text(256), cue=battleCue), actions=True, preview=True)
 
 
 event("Guardian", dict(artifact=integer, quality=integer, difficulty=integer, day=integer),
@@ -1080,9 +1082,9 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
 event("ScreenControls", dict(screen=screen, player=integer, enhancements=Range(-1, 511),
                              width=Range(0,4096), height=Range(0,4096), room=Range(0,16), city=townContext,
                              sprite=Text(64)),
-      dict(count=Range(0, 16), items=Array(screenControl, 16), spellBar=bool, confirmSpace=bool), query=True)
+      dict(count=Range(0, 16), items=Array(screenControl, 16), spellBar=bool, confirmSpace=bool), query=True, preview=True)
 # The first message replaces the base text. Suffixes follow in listener order.
-hintKind = Choice("date route surrender status help guild upgrade markedSpell spell")
+hintKind = Choice("date route surrender status help guild upgrade markedSpell spell guildCount")
 previewLine = Choice("none book hit rise heal loss sacrifice raise")
 spellPreview = record("SpellPreview", line=previewLine, pattern=Text(320), spell=Range(-1,80), unit=Text(96),
                       low=integer, high=integer, count=integer, start=integer, health=integer, total=integer, wound=integer)
@@ -1091,7 +1093,7 @@ event("ScreenHint",dict(kind=hintKind, screen=screen, player=integer, module=Tex
       enhancements=Range(-1, 511), offer=upgradeOffer, wallet=wallet, before=Text(96), after=Text(96),
       hour=Range(0,23), minute=Range(0,59), second=Range(0,60), battery=Range(-1,100), slot=Range(-1,29),
       preview=spellPreview),
-      dict(message=Text(480), suffix=Text(128)),query=True)
+      dict(message=Text(480), suffix=Text(128)),query=True, preview=True)
 event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
                          width=integer, height=integer, levels=Range(1, 2), day=integer,
                          difficulty=integer, players=Array(seat, 8)),
@@ -1375,8 +1377,8 @@ event("Backdrop", dict(variants=Range(1,101), tile=Range(0,255)),
       dict(index=Range(0,100)))
 # Defense and any secondary target apply to the current shot only.
 event("Bolt", dict(unit=creatureId, source=Range(0,186), target=Range(0,186),
-                   defense=integer),
-      dict(hex=integer, defense=integer))
+                   defense=integer, shielded=bool),
+      dict(pierce=Range(0,100), defense=integer), preview=True)
 event("Piercing", dict(hits=bool, attack=integer, defense=integer, count=stock, hero=bool, archery=mastery,
                        bow=bool, string=bool, arrows=bool, bless=Range(-1,3),
                        curse=Range(-1,3), shield=Range(-1,3), frontShield=Range(-1,3)),
@@ -1468,8 +1470,8 @@ event("BattlePrepare", dict(stage=Choice("opening supplies route effects recruit
                             side=Range(-1,1), id=integer, hero=Text(16), human=bool, rival=integer,
                             enemyHuman=bool, difficulty=Range(0,4), step=Range(0,5), leaders=Array(battleLeader,2),
                             level=integer, opponentLevel=integer, mana=integer, capacity=integer,
-                            scrolls=Array(integer,64), cards=bool, power=Array(integer,4),
-                            mysticism=mastery, intelligenceBits=wrapping, unsignedStats=bool),
+                            scrolls=Array(integer,64), worn=Array(bool,171), power=Array(integer,4),
+                            mysticism=mastery, capacityByKnowledge=Array(stock,256), unsignedStats=bool),
       dict(mode=Choice("keep manual spells conserve menu confirm"), prompt=Text(700),
            setEncounter=bool, counter=stock, roll=Range(0,9), seed=stock,
            recipient=Range(0,1), fountain=Range(0,99), pictures=Array(picture,3),
@@ -1958,7 +1960,7 @@ event("RuleBanner",dict(town=Range(0,8),difficulty=Range(0,4),week=Range(1,4),
 # the choices, remembers them in the profile and restores them on load.
 optionFlag = record("OptionFlag", bit=Range(0,1<<29), label=Text(128))
 event("Preferences", dict(original=stock, value=stock, applied=bool),
-      dict(title=Text(128), flags=Array(optionFlag,12), describe=Array(bool,171)), actions=True)
+      dict(title=Text(128), flags=Array(optionFlag,12), describe=Array(bool,171)), actions=True, preview=True)
 
 # Battle digits name the actions a stack can select by keyboard. Shift
 # reserves a declared digit over a pinned spell. The command itself still
@@ -2149,12 +2151,12 @@ event("HeroTemplate",dict(hero=Range(0,155)),
            unit=Array(creatureId,3), low=Array(Range(0,32767),3), high=Array(Range(0,32767),3),
            expansion=bool, special=bool))
 
-# Cached per rank after initial map movement. A nonzero factor holds the
-# exact positive binary32 fraction (up to 1.0). Zero keeps the usual rate.
+# Cached per rank after initial map movement. Rates are in basis points.
+# A nonzero rate takes precedence over the whole percentage in skill.
 # A skill value of -1 keeps the game's own value, including any specialty.
 # Zero is an explicit replacement. Teach and learn use the same convention.
 event("SkillRules",dict(rank=advanced),dict(
-    skill=Array(Range(-1,10000),28), factor=Array(Range(0,0x3f800000),28),
+    skill=Array(Range(-1,10000),28), rate=Array(Range(0,50000),28),
     speed=Array(Range(0,20),21), seaAttack=mastery, seaDefense=mastery,
     setPieces=Array(Range(0,170),3), suppressor=Range(0,170), setBonus=chance,
     specialist=Range(0,25), manaPercent=Range(0,100), movementSupplies=stat, manaSupplies=stat,

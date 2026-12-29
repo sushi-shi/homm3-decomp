@@ -76,6 +76,39 @@
     "blankSword", "blankShield", "blankHornedRing", "blankGemmedRing", "blankNeckBroach", "blankArmor",
     "blankSurcoat", "blankBoots", "blankHorn"
   ],
+  "Spell": [
+    "summonBoat", "scuttleBoat", "visions", "viewEarth", "disguise", "viewAir",
+    "fly", "waterWalk", "dimensionDoor", "townPortal", "quicksand", "landMine",
+    "forceField", "fireWall", "earthquake", "magicArrow", "iceBolt", "lightningBolt",
+    "implosion", "chainLightning", "frostRing", "fireball", "inferno", "meteorShower",
+    "deathRipple", "destroyUndead", "armageddon", "shield", "airShield", "fireShield",
+    "protectAir", "protectFire", "protectWater", "protectEarth", "antiMagic", "dispel",
+    "magicMirror", "cure", "resurrection", "animateDead", "sacrifice", "bless",
+    "curse", "bloodlust", "precision", "weakness", "stoneSkin", "disruptingRay",
+    "prayer", "mirth", "sorrow", "fortune", "misfortune", "haste",
+    "slow", "slayer", "frenzy", "titanBolt", "counterstrike", "berserk",
+    "hypnotize", "forgetfulness", "blind", "teleport", "removeObstacle", "clone",
+    "summonFire", "summonEarth", "summonWater", "summonAir", "stoneGaze", "poison",
+    "bind", "disease", "paralyze", "age", "deathCloud", "thunderBolt",
+    "dispelHelpful", "deathStare", "acidBreath"
+  ],
+  "Effect": [
+    "prayer", "lightningBolt", "airShield", "backlash", "animateDead", "antiMagic",
+    "blind", "counterstroke", "deathRipple", "fireblast", "decay", "fireShield",
+    "firestorm", "disruptiveRayRay", "disruptiveRayBurst", "fear", "meteorShower", "frenzy",
+    "fortune", "muckAndMire", "mirth", "hypnotize", "protectionFromAir", "protectionFromWater",
+    "protectionFromFire", "precision", "protectionFromEarth", "shield", "slayer", "sacredBreath",
+    "sorrow", "tailWind", "forcefield2", "forcefield3", "removeObstacle", "berserk",
+    "bless", "chainLightningBolt", "chainLightningDust", "cure", "curse", "dispel",
+    "forgetfulness", "firewall2", "firewall3", "frostRing", "iceRayBurst", "landMine",
+    "misfortune", "lightningDust", "resurrection", "sacrificeSlay", "sacrificeResurrect", "spontaneousCombustion",
+    "toughSkin", "quicksand", "weakness", "landMineExplosion", "dispelQuicksand", "dispelLandMine",
+    "dispelForcefield2", "dispelForcefield3", "dispelFirewall2", "dispelFirewall3", "magicBoltBurst", "firewall1",
+    "dispelFirewall1", "poison", "bind", "disease", "paralyze", "age",
+    "deathCloud", "deathBlow", "drainLife", "magicChannelSuck", "magicChannelSpew", "magicDrain",
+    "magicResistance", "regenerate", "deathStare", "acidBreath", "poof", "ghost",
+    "officerBlock", "block", "partialBlock"
+  ],
   "Track": [
     "experience", "level", "credit", "practice", "attack", "defense",
     "power", "knowledge"

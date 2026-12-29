@@ -5,7 +5,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstring>
-#include <limits>
 #include <new>
 
 namespace Era::Rules {
@@ -33,6 +32,7 @@ struct Channel {
     const char* name;
     const Layout* view;
     const Layout* draft;
+    bool preview;
 };
 
 #include "event_layouts.inc"
@@ -318,6 +318,7 @@ int nameOf(lua_State* L)
 int roll(lua_State* L)
 {
     const auto& frame = current(L);
+    require(!channels[frame.handler->channel].preview, "a preview cannot consume the random stream");
     const int low = integer(L, 1), high = integer(L, 2);
     require(int64_t(high) - low < INT_MAX, "random range too wide");
     lua_pushinteger(L, frame.session.game.roll(low, high));
@@ -378,30 +379,6 @@ int measure(lua_State* L)
     return 1;
 }
 
-// A few Complete records store their fractional skill factors as IEEE-754
-// binary32 words in the shared integer layout. These are value conversions.
-int fromBits(lua_State* L)
-{
-    const int bits = integer(L, 1);
-    float value;
-    static_assert(sizeof bits == sizeof value);
-    std::memcpy(&value, &bits, sizeof value);
-    require(std::isfinite(value), "invalid floating point factor");
-    lua_pushnumber(L, value);
-    return 1;
-}
-
-int toBits(lua_State* L)
-{
-    require(lua_type(L, 1) == LUA_TNUMBER, "expected a skill factor");
-    const double n = lua_tonumber(L, 1);
-    require(std::abs(n) <= std::numeric_limits<float>::max(), "invalid floating point factor");
-    const float value = float(n);
-    int bits;
-    std::memcpy(&bits, &value, sizeof bits);
-    lua_pushinteger(L, bits);
-    return 1;
-}
 }
 
 void openEvents(lua_State* L)
@@ -433,7 +410,7 @@ void importContext(lua_State* L, EventFrame& frame)
     static const struct { const char* name; lua_CFunction call; } methods[] = {
         {"feature", owner}, {"provider", findProvider}, {"enabled", enabled}, {"setting", setting}, {"name", nameOf},
         {"measure", measure}, {"roll", roll}, {"limit", limit}, {"trait", trait},
-        {"skillRate", skillRate}, {"fromBits", fromBits}, {"toBits", toBits},
+        {"skillRate", skillRate},
     };
     lua_createtable(L, 0, int(std::size(methods)));
     for (const auto& method : methods) {
@@ -445,8 +422,8 @@ void importContext(lua_State* L, EventFrame& frame)
 
 void importCatalog(lua_State* L, const Catalog& catalog)
 {
-    lua_createtable(L, 0, 4);
-    for (const char* kind : {"Creature", "Resource", "Item", "Skill"}) {
+    lua_createtable(L, 0, 6);
+    for (const char* kind : {"Creature", "Resource", "Item", "Skill", "Spell", "Effect"}) {
         const auto& names = catalog.at(kind);
         lua_createtable(L, 0, int(names.size()));
         for (size_t i = 0; i < names.size(); ++i) {

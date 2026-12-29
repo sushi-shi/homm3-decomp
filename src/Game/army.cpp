@@ -1236,11 +1236,13 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
         i32 iKilled;
         // Capture the shield and occupied hexes before a lethal hit can
         // tear down the front stack's spell influences and grid entry.
-        army* rear = Era::piercingTarget(*gpCombatManager, *this, *armyToAttack);
+        int piercing = 0;
+        army* rear = Era::piercingTarget(*gpCombatManager, *this, *armyToAttack, piercing);
         DamageEnemy(armyToAttack, &iDamage, &iKilled, true, false, NULL, &landed);
         if (landed && rear && rear->numTroops > 0) {
             i32 damage, killed;
-            DamageEnemy(rear, &damage, &killed, true, true, NULL, NULL, max(1,landed/2));
+            const int extra = int((__int64(landed) * piercing) / 100);
+            DamageEnemy(rear, &damage, &killed, true, true, NULL, NULL, max(1, extra));
             gpCombatManager->damage_message(GetName(), numTroops, damage, rear, killed);
         }
         gpCombatManager->PowEffect(eSpellEffectNone, 0);

@@ -4813,7 +4813,7 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
 
     const bool updateSpells = changeComponents(*this, artifact.type, EquipParts);
     for (i32 skill = 0; skill < kNumPrimarySkills; skill++)
-        AdjustPrimarySkill(skill, Era::wornBonus(artifact.type, skill, Level));
+        AdjustPrimarySkill(skill, Era::wornBonus(artifact.type, skill));
 
     Era::changeEquipment(this,slot,artifact,true);
     if (updateSpells
@@ -4835,7 +4835,7 @@ void hero::remove_artifact(TArtifactSlot slot)
     const bool updateSpells = changeComponents(*this, artifact.type, RemoveParts);
     equipped[slot] = eArtifactNone;
     for (i32 skill = 0; skill < kNumPrimarySkills; skill++)
-        AdjustPrimarySkill(skill, -Era::wornBonus(artifact.type, skill, Level));
+        AdjustPrimarySkill(skill, -Era::wornBonus(artifact.type, skill));
     Era::changeEquipment(this,slot,artifact,false);
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)

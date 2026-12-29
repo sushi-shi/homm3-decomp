@@ -13,7 +13,7 @@ int armor(const army* enemy, const army* target, int defense);
 // WOG_CheckIfHexIsFree of script 9000: no stack, obstacle, wall or moat.
 bool openHex(combatManager& battle, int hex);
 int shotDefense(const army& shooter, const army& target, int defense);
-army* piercingTarget(combatManager& battle, const army& shooter, const army& target);
+army* piercingTarget(combatManager& battle, const army& shooter, const army& target, int& percent);
 army* interceptSpell(combatManager& battle, army& target, int spell, int caster, int& reflection);
 }
 #endif

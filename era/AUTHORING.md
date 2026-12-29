@@ -1,13 +1,21 @@
 # Write a rule
 
-A feature is something a player can turn on. A binding attaches a
-behavior or a constant to one or more points in the game. Your code
-receives one small view and its own state. It returns a value or a proposed
-change. The game makes the offer, checks it again and applies it.
+A feature is one option a player can enable. Define it in JSON and place
+its Luau functions beside it. Choose the simplest way to express the rule.
 
-[Build the tools](README.md#build-from-the-repository-root) once.
-Use the [public types](rules/api/game.luau), [generated IDs](rules/api/ids.luau)
-and [worked examples](#combine-the-examples). The interface is experimental.
+| What changes | Start with |
+| --- | --- |
+| A number, creature trait or starting resource | [A definition or constant](#start-with-one-number) |
+| State, a cost, a reward or a random outcome | [A plan](#add-behavior-only-where-it-matters) |
+| Targeting, reactions, UI or a sequence of choices | [An event handler](#handle-a-game-event) |
+
+For editor completion run `python3 era/pack.py --sdk --add my_mod` from
+the repository root. This writes the current declarations into
+`my_mod/api/` using Python alone. Without `--add` the destination is
+`era/rules/api/`. Edit the feature definitions and [game types](rules/api/game.luau)
+at their source. The packer regenerates an SDK for the selected content
+each time it stages a pack. [Build the tools](README.md#build-from-the-repository-root)
+to package the mod.
 
 ## Start with one number
 
@@ -75,16 +83,15 @@ my_mod/
 * Put related definitions and strict Luau files side by side, one
   directory below the pack root. You can choose the folder names.
   The SDK reserves `api`. Each top-level key in a JSON file is a
-  unique feature ID. The feature needs a description and at least one of
-  `definitions` and `bindings`. `group` defaults to the filename, `media` can be
+  unique feature ID. Supply a description and its `definitions`, `bindings`,
+  `events`, `attributes` or `setting`. `group` defaults to the filename, `media` can be
   `"wog"`, and `exclusive` names a role only one enabled feature may fill.
   `encounters` names formations such as `{"watch":{"pikeman":12}}`.
 * Use `definitions` for starting resources, game limits, skill rates,
   ordinary or Hill Fort upgrades and creature traits. Starting grants
   add up. The highest skill capacity wins. Other competing assignments
   must agree. See [the definitions](native/definitions.cpp) and
-  [creature examples](rules/battle/beasts.json). Only the game ships
-  `builtin` services.
+  [creature examples](rules/battle/beasts.json).
 * A binding has `at` and either a named `term` or a `rule`. The latter is a
   file stem or `stem.member` for a table of rules. Add a distinct `name`
   to reuse the same behavior in another binding of this feature. All
@@ -98,7 +105,8 @@ my_mod/
   exported methods and initial values, including disabled features.
 * Directory names, behavior file stems and feature IDs start with a lowercase ASCII
   letter, followed by lowercase letters, digits or underscores, up to 64
-  characters total. Give features and behaviors distinct names. Local
+  characters total. File stems must be unique across areas and add-ons.
+  A file may share a name with its feature. Local
   names for choices, encounter IDs and state fields can use camel case
   up to 32 characters. Treat a rename as a new pack.
 * `--add DIR` extends the base pack. Repeat it for more directories.
@@ -107,6 +115,105 @@ my_mod/
   Add-ons cannot silently change those presets. `--enable` names one
   extra feature per flag. The packer checks the requested combination.
   With no output paths it just checks the pack.
+
+## Handle a game event
+
+[Long Reach](examples/long_reach/battle) gives Pikemen a thrust at exactly
+two hexes. A Halberdier deals twice as much damage. One handler handles
+hover, computer targeting, the click and the final order. Try the entire
+mod in its own pack with `--source era/examples/long_reach` or include it
+alongside other features with `--add era/examples/long_reach`.
+
+```json
+"events": {
+  "Preferences": "long_reach.options",
+  "BattleSimulation": "long_reach.simulate",
+  "StackAction": "long_reach.thrust",
+  "Description": "long_reach.describe"
+}
+```
+
+The [source](examples/long_reach/battle/long_reach.luau) uses four imports.
+
+| Import | Use |
+| --- | --- |
+| `../api/events` | Typed event inputs and drafts generated from the [engine records](schema.py) |
+| `../api/game` | The current feature, settings, named stats, game names and random draws. Also the types for plans and effects |
+| `../api/catalog` | Named indices such as `C.creature.pikeman`, `C.item.collarOfConjuring` and `C.spell.resurrection` |
+| `../api/text` | A typed function per message in each feature |
+
+Here is the decision at the center of the thrust. The caller supplies
+`e` and `r`. Returning early without an edit leaves the order available
+to other handlers.
+
+```luau
+local function thrust(e: E.StackAction, r: E.StackActionResult)
+    if not e.alternate or e.impaired or e.distance ~= 2 then return end
+    if not e.enemy or not e.living or e.machine then return end
+    if e.computer and G.setting(G.feature()) == 0 then return end
+
+    local strength = reach(e.creature)
+    if strength == 0 then return end
+    local damage = G.measure("power", math.min(e.remaining, e.count * strength), {
+        creature = e.creature, quantity = e.count, high = e.remaining,
+    })
+    if damage == 0 then return end
+    r.action = "damage"
+    r.damage = damage
+    r.rank = e.remaining - damage
+    r.hover = text.strike({attacker = e.name, defender = e.targetName, damage = damage})
+    r.cue.message = r.hover
+end
+```
+
+`BattleSimulation` tells the strategic AI when this army needs a tactical
+battle. The AI compares valid thrusts by rank, lowest first. The game
+keeps the original actor, target, handler and modifier through execution.
+A missing target or a rejected second proposal cancels the order. The
+game applies damage and spends the turn.
+
+### Editing a draft
+
+* Read facts from `e`. Write a scalar or one slot on `r`. A nested record
+  can be aliased locally, as in `local cue = r.cue` followed by
+  `cue.effect = C.effect.deathStare`. Assign booleans and named choices
+  directly. Integer ranges and string capacities are in the generated types.
+* Engine arrays use `0` through `#slots - 1`. Iterate them with a numeric
+  loop. Ordinary local lists and the effects returned by plan functions
+  start at one and support `ipairs`. Views expire when the function returns.
+* One event can have several listeners. Use an array for several handlers
+  or `{"rule": "file.export", "priority": 50}` to run a handler before
+  priority zero. Ties use feature ID and then declaration order. Combined
+  queries share one draft. A failed callback discards that entire draft.
+  For actions, the game can request separate offers and commit each
+  independently. A stack can execute only one order, so the first legal
+  proposal wins for a given target.
+* Keep previews deterministic. Use `G.roll(low, high)` only during an
+  actual resolution. Its inclusive draw uses the game's random sequence.
+  A cancelled prompt must never have taken a draw. Plans express a
+  distribution and leave drawing to acceptance.
+* Set `"setting"` for a feature's initial integer. A `Preferences`
+  handler can offer up to twelve distinct single-bit flags with labels.
+  The game remembers the selection in the profile and in the map.
+  `G.feature()` is the current feature, including inside imported helpers.
+  `G.provider("careers")` returns the selected owner of a shared role or
+  `nil`. Use `exclusive` only when two implementations would contend for
+  the same saved resource, such as a hero's standing orders.
+* Some action snapshots include private `memory` cells. The owner is the
+  current actor of that feature, for example the player in a turn summary.
+  [Weekly artifact effects](rules/heroes/relic_inventory.luau) record the
+  day before the first hero visit. A nested battle cannot grant them twice.
+  Use a binding with a typed state record for accounts, progression and
+  other structured data.
+* A listener group with `"shared": true` accompanies any enabled feature
+  from its own content root. It has no separate launcher entry. This is how
+  [common rules](rules/scenario/foundation.json) travel with the shipped
+  set. A standalone mod can supply its own.
+
+For more involved decisions see [treasury shares](rules/economy/conquest.luau),
+[officer training](rules/heroes/career_officers.luau) and
+[Adventure Cave](rules/adventure/quests.json). An event can reuse the
+same modifiers as a plan through [attributes](#adjust-an-ability).
 
 ## Write text beside the action
 
@@ -130,8 +237,7 @@ from the owner's record. Only a player, hero or companion can own one.
 The statement comes from the proposed state during confirmation and
 from the saved state when the owner reads it later.
 
-Built-in features that receive a result from the engine keep their
-sentences in the same definition. These two examples come from
+Event handlers use sentences from their feature definition. These two examples come from
 [town treasuries](rules/economy/towns.json) and
 [treasure chests](rules/adventure/exploration.json).
 
@@ -160,24 +266,16 @@ sentences in the same definition. These two examples come from
 * Put a whole sentence in each branch. The scroll offer and the full
   backpack reward need different information. Avoid empty entries,
   sentence fragments and strings that double as an action ID.
-* Repack after changing wording. The [message compiler](messages.py)
-  derives the built-in call signatures from the shipped definitions.
-  A new signature requires rebuilding the native consumer. The linker
-  checks the pack against those signatures, including disabled features.
-  Wording can change mid-campaign. A different choice ID, rule, price,
-  saved field or catalog changes which saves the game can read.
-* A mod can define its own choices, labels and receipts. Only built-in
-  systems have native message consumers. Common game controls and
-  original resource names remain with the engine.
+* The [message compiler](messages.py) derives call signatures from
+  each feature. Repack after translating a sentence or changing its
+  arguments. New messages and signatures require no engine edits.
+  Rewording a sentence preserves the save identity. Changing a signature,
+  rule, price, saved field or catalog changes that identity.
 
-For engine contributors, a single value fits on the call itself. When a
-sentence takes several values, pass each by name, in any order. The
-compiler requires all of them exactly once. The declaration, translation
-and call can each put the fields in a different order.
-
-```cpp
-game.text.treasury_spoils.captured(e.name)
-game.text.deed_chests.chooseScroll(num::gold{gold}, str::spell{spell}, num::mana{mana})
+```luau
+local T = require("../api/text")
+r.message = T.treasury_spoils.captured({town = e.name})
+local offer = T.deed_chests.chooseScroll({spell = name, mana = mana, gold = gold})
 ```
 
 The installed game can supply a translation through a resource table.
@@ -187,7 +285,7 @@ file formats. A Commander rule reports training progress, such as the
 wins still needed to shoot over walls. Only the reader knows where the
 corresponding translation is stored.
 
-## The ten functions
+## The ten plan functions
 
 All functions take `(view, state)`. Omit unused functions. A `nil` return
 declines the command or contributes nothing. Content chooses among the
@@ -244,7 +342,7 @@ does not change all purchases in Complete.
 
 ### Adjust an ability
 
-An `attribute` supplies one number to a native ability. A second feature
+An `attribute` supplies one number to a script through `G.measure`. A second feature
 can adjust that same number using `of`. For example, this binding
 reduces the gold cost of Field Repairs by 20% without changing its
 movement cost.
@@ -369,14 +467,13 @@ loan rules](rules/economy/marketplace.json). Each state is limited to 4 KiB.
 The saved runtime payload is bounded at 4 MiB. Battle records, provisional
 writes and their draws are scoped to the current attempt.
 
-The engine owns identity, storage, turn timing, routing, targeting, slot
-selection, immunity, legal movement, AI scoring, presentation and random
-streams. Scripts choose mechanics within those bounds. A script cannot
-patch functions, read another mod's state, open dialogs, invent a creature
-ID, force a movement destination, roll randomness or mutate a view.
+The engine owns identities, storage, timing, legal targets, application,
+rendering and random streams. Scripts can propose effects, rank targets
+and supply prompts. They cannot patch functions, mutate input snapshots,
+read another mod's private state or keep a reference to a live game object.
 The linker rejects conflicting providers, unknown bindings and progression
-cycles. Do not use global mutable data or assume load order. Each evaluation
-runs in a bounded fresh environment. Use `ipairs` on ordered lists.
+cycles. The runtime shares immutable bytecode and SDK tables. Each call
+gets fresh module locals. Use a saved record for facts needed later.
 
 ## Combine the examples
 

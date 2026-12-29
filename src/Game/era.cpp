@@ -758,11 +758,6 @@ bool generatedMap()
     return stricmp(gpGame->sSetup.m_path, "random_maps") == 0;
 }
 
-int armorBonus(int level)
-{
-    return g_rules.armorBonusPerLevels ? level / g_rules.armorBonusPerLevels : 0;
-}
-
 bool allowTownless() { return g_rules.allowTownless != 0; }
 
 bool neutralTown() { return g_rules.neutralTown != 0; }
@@ -787,6 +782,15 @@ int disguiseLevel(bool human, bool network)
 }
 int veilMorale() { return g_rules.veilMorale; }
 int maxHeroes() { return g_rules.maxHeroes; }
+std::string guildProgress(int player, int guilds)
+{
+    ScreenHint e = {HintGuildCount};
+    e.player = player;
+    e.available = guilds;
+    ScreenHintResult r = {0};
+    return emit(e,r) ? r.message : "";
+}
+
 int maxSkills() { return g_rules.maxSkills; }
 int skillPages() { return max(1, int(g_rules.skillPages)); }
 int shownSkills() { return g_rules.tenSkills ? 10 : kNumSecSkillsPerHero; }

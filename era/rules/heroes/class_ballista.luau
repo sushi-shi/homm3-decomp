@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
@@ -107,7 +108,7 @@ local function machineDamage(e: E.BattleDamage, r: E.BattleDamageResult)
         local cue = r.secondary.cue
         cue.message = T.advanced_classes.battle.boobyTrap({target = impact.target.name})
         cue.sound = "ExplosionMine.wav"
-        cue.effect = 9
+        cue.effect = C.effect.fireblast
         cue.delay = 100
     end
 end

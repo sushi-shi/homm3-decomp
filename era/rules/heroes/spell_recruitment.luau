@@ -33,7 +33,7 @@ local function summon(e: E.AdventureMagic, r: E.AdventureMagicResult)
     if e.purpose == "movement" then return end
     local automatic = e.purpose == "automatic"
     if not automatic and not Spells.elemental(e.spell) then return end
-    local index = e.spell - Spells.id.fire
+    local index = e.spell - Spells.id.summonFire
     if not automatic then r.cost = price(e, index) end
     if e.purpose == "book" then return end
 
