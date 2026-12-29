@@ -12,6 +12,7 @@
 #include "era_actions.h"
 #include "era_battle_hooks.h"
 #include "era_battle_memory.h"
+#include "era_rule_combat.h"
 #include "era_strikes.h"
 #include "era_world_impl.h"
 #include "bridge.h"
@@ -28,6 +29,13 @@ static unsigned s_open;
 bool battleOpen()
 {
     return s_open && s_open == BattleStorage::serial() && gpCombatManager;
+}
+
+static bool s_settles;
+
+bool battleSettles()
+{
+    return s_settles && battleOpen();
 }
 
 int stackHandle(const army* stack)
@@ -53,6 +61,16 @@ void battleSetup(combatManager& battle)
     s_open = &battle == gpCombatManager ? BattleStorage::serial() : 0;
     if (!battleOpen())
         return;
+    // What came with the army keeps its ranks through any change of shape.
+    for (int home = 0; home < 2; ++home)
+        for (int place = 0; place < battle.numArmies[home]; ++place) {
+            const army& stack = battle.Armies[home][place];
+            BattleOrigin* origin = battleOrigin(stack);
+            if (origin && Rules::permanent(stack)) {
+                origin->type = stack.armyType;
+                origin->slot = stack.origPos;
+            }
+        }
     // The stacks were counted out before the rules could see them.
     if (handles(onStackNumber))
         for (int side = 0; side < 2; ++side)
@@ -266,7 +284,9 @@ void battleEnds(combatManager&, int winner, bool retreat, bool surrender)
         e.retreat = retreat;
         e.surrender = surrender;
         BattleEndedResult r;
+        s_settles = true;
         emit(e, r);
+        s_settles = false;
     }
     s_open = 0;
 }

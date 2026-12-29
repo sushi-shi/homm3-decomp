@@ -8,8 +8,7 @@ namespace Era {
 // The formation and wounds belong to this occupant of a battle slot.
 // A fresh summon has no claim on the previous occupant's original form.
 struct BattleOrigin {
-    int generation, type, count, slot;
-    __int64 lostHealth;
+    int generation, type, slot;
     bool temporaryStrike;
 };
 BattleOrigin* battleOrigin(const army& stack);
@@ -36,10 +35,8 @@ void battleAction(combatManager& battle, ActionStage stage, const army* actor,
                   bool placement = false);
 void regroup(combatManager& battle);
 void actionNotice(const army& actor, const char* text, bool frenzy);
-army* transform(army* who, army* victim);
 // Whether a creature has room where the stack stands.
 bool formFits(const army& who, int id);
-void restoreForms(combatManager& battle);
 const char* scrollHint(int spell);
 }
 #endif

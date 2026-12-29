@@ -1844,7 +1844,6 @@ void combatManager::SetNextArmy(ECombatSide group, i32 index)
         Era::groundDevil(*stack);
         // A new shape keeps the actor's slot but loses its spells.
         const TCreatureType before = stack->armyType;
-        Era::transform(stack,NULL);
         Era::stackTurn(*this, *stack, in_second_phase || stack->Is(creatureMorale));
         if (stack->armyType != before)
             currControl = stack->get_controlling_side();

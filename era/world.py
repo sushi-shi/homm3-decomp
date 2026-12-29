@@ -540,6 +540,15 @@ get("Creature", "ranged", BOOL, "Whether it shoots.")
 get("Creature", "fightValue", INT, "The game's estimate of its strength in battle.")
 get("Creature", "bandLow", INT, "The smallest band that wanders the map.")
 get("Creature", "bandHigh", INT, "The largest band that wanders the map.")
+get("Creature", "health", INT, "Health.")
+get("Creature", "speed", INT, "Hexes per turn.")
+get("Creature", "minDamage", INT, "Least damage.")
+get("Creature", "maxDamage", INT, "Most damage.")
+get("Creature", "shots", INT, "Shots in a battle.")
+get("Creature", "casts", INT, "Spells in a battle.")
+get("Creature", "worth", INT, "What the computer thinks of it in all.")
+query("Creature", "cost", [("resource", INT)], INT, "The price of one.")
+query("Creature", "is", [("trait", INT)], BOOL, "Whether it has a trait of the catalog.")
 var("Creature", "growth", INT, "How many a dwelling breeds in a week, 0 to 1000.")
 
 entity("Artifact", "TArtifactTraits", "An artifact.")
@@ -617,6 +626,7 @@ get("Stack", "effects", List(INT), "The spells on it.")
 var("Stack", "count", INT, "How many creatures stand. Assignment accepts 1 to the initial number.")
 var("Stack", "initial", INT, "How many there were. Resurrection stops there.")
 var("Stack", "wound", INT, "The health that the first creature has lost.")
+var("Stack", "borrowed", INT, "How many of its creatures were raised for this battle only.")
 # The numbers of one creature, with the hero's skills and without spells.
 # An assignment lasts for the rest of the battle.
 var("Stack", "attack", INT, "Attack skill.")
@@ -628,6 +638,7 @@ var("Stack", "maxDamage", INT, "Most damage of one creature.")
 var("Stack", "shots", INT, "Shots left.")
 var("Stack", "casts", INT, "Spells left.")
 var("Stack", "replies", INT, "How often it can still strike back this round.")
+query("Stack", "fits", [("creature", INT)], BOOL, "Whether that creature has room where the stack stands.")
 query("Stack", "is", [("trait", INT)], BOOL, "Whether it has a trait of the catalog.")
 query("Stack", "effect", [("spell", INT)], INT, "Rounds left of a spell on it, 0 without it.")
 query("Stack", "effectRank", [("spell", INT)], INT, "The rank of a spell on it, 0 to 3.")
@@ -656,6 +667,9 @@ command("Stack", "shoot", [("target", Ref("Stack"))], "One more shot. It costs a
 command("Stack", "move", [("hex", INT)], "Go to a hex within its reach.")
 command("Stack", "become", [("creature", INT), ("count", INT)],
         "Take another shape. Refused if that does not fit where it stands.")
+command("Stack", "settle", [("creature", INT), ("count", INT), ("initial", INT)],
+        "Say what of it goes home and what it had been, for casualties, experience and necromancy. "
+        "Only while the battle ends, for the fallen too.")
 command("Stack", "show", [("effect", INT)], "Play a picture effect of the catalog on it.")
 
 # Pictures are pairs of a kind and a number: a kind of the catalog's `picture`

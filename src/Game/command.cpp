@@ -1668,7 +1668,6 @@ void combatManager::DoVictory(i32 winningGroup)
     Era::castOver(*this);
     Era::collectMachines(*this,winningGroup);
     Era::battleEnds(*this, winningGroup, gbRetreatWin, gbSurrenderWin);
-    Era::restoreForms(*this);
     const bool guest = Era::randomLeader();
     Era::BattleOutcome outcome(winningGroup, Heroes[COMBAT_ATTACKER], guest ? NULL : Heroes[COMBAT_DEFENDER],
                                combatTown != NULL, false, gbRetreatWin, gbSurrenderWin);

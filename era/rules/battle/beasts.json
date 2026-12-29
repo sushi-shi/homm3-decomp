@@ -165,7 +165,10 @@
   "metamorphs": {
     "events": {
       "BattleSimulation": "field_requirements.transform",
-      "Metamorph": "metamorph_forms.reshape",
+      "BattleSetup": "metamorph_forms.gather",
+      "StackTurn": {"rule": "metamorph_forms.open", "priority": 1000},
+      "Attacked": {"rule": "metamorph_forms.devour", "priority": -1000},
+      "BattleEnded": "metamorph_forms.restore",
       "Description": "metamorph_forms.describe",
       "CreatureRanks": {"rule": "metamorph_forms.abilities", "priority": 1100}
     },

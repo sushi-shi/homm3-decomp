@@ -16,6 +16,8 @@ namespace Era {
 
 // Rules reach the battle and its stacks from battleSetup to battleEnds.
 bool battleOpen();
+// The battle is decided and battleEnds asks the rules.
+bool battleSettles();
 // The number of a stack in the rules, -1 for one that is not in the battle.
 int stackHandle(const army* stack);
 

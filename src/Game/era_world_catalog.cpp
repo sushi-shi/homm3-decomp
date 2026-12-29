@@ -94,6 +94,28 @@ int creatureRanged(TCreatureTypeTraits& self, Call& c) { return number(c, (self.
 int creatureFightValue(TCreatureTypeTraits& self, Call& c) { return number(c, self.baseFightValue); }
 int creatureBandLow(TCreatureTypeTraits& self, Call& c) { return number(c, self.wanderingLow); }
 int creatureBandHigh(TCreatureTypeTraits& self, Call& c) { return number(c, self.wanderingHigh); }
+int creatureHealth(TCreatureTypeTraits& self, Call& c) { return number(c, self.hitPoints); }
+int creatureSpeed(TCreatureTypeTraits& self, Call& c) { return number(c, self.speed); }
+int creatureMinDamage(TCreatureTypeTraits& self, Call& c) { return number(c, self.damageLowBound); }
+int creatureMaxDamage(TCreatureTypeTraits& self, Call& c) { return number(c, self.damageHighBound); }
+int creatureShots(TCreatureTypeTraits& self, Call& c) { return number(c, self.numShots); }
+int creatureCasts(TCreatureTypeTraits& self, Call& c) { return number(c, self.m_numSpells); }
+int creatureWorth(TCreatureTypeTraits& self, Call& c) { return number(c, self.AI_value); }
+
+int creatureCost(TCreatureTypeTraits& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= NUM_RESOURCES)
+        return fault(c, "unknown resource");
+    return number(c, self.cost[c.args[0]]);
+}
+
+int creatureIs(TCreatureTypeTraits& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= 32)
+        return fault(c, "unknown trait");
+    return number(c, (self.attributes >> c.args[0]) & 1);
+}
+
 int creatureGrowth(TCreatureTypeTraits& self, Call& c) { return number(c, self.growthRate); }
 int creatureGrowthSet(TCreatureTypeTraits& self, Call& c)
 {

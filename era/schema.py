@@ -1770,13 +1770,6 @@ event("Offering", dict(victory=bool, escaped=bool, stat=integer, power=integer, 
            devils=Range(0,7), gift=Text(420), notice=Text(420)))
 
 
-event("Metamorph", dict(phase=Choice("turn kill end"), origin=creatureId, unit=creatureId,
-                         initial=stock, current=stock, count=stock, victim=creatureId, hero=integer,
-                         level=Array(integer,197), hp=Array(integer,197), high=Array(integer,197),
-                         fight=Array(integer,197), room=Array(bool,197),
-                         lost=stock, wound=stock),
-      dict(unit=creatureId, count=stock, notice=Text(128)), actions=True)
-
 
 # The level counts from 0. Only the trainer counts from 1, as the scripts do.
 companion = record("Commander", status=Choice("absent alive dead"), faction=Range(0,8),

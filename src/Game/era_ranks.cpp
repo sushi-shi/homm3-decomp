@@ -1251,7 +1251,6 @@ void FieldTraining::retry()
         for (int i=0; i<=combatManager::MAX_COMBAT_ARMIES; ++i) {
             BattleOrigin& origin = m_frame->origins[side][i];
             origin.type = origin.slot = -1;
-            origin.lostHealth = 0;
         }
     prepared();
 }

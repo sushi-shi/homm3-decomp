@@ -559,8 +559,6 @@ void afterHit(army* attacker, army* defender, bool ranged, int devoured)
     if (!source || !target || stackGeneration(*attacker)!=source || stackGeneration(*defender)!=target)
         return;
     deliverStrike(attacker, defender, ranged, After, devoured, drain);
-    if (stackGeneration(*attacker)==source && stackGeneration(*defender)==target)
-        transform(attacker, defender);
 }
 
 }

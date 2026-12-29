@@ -46,7 +46,7 @@ void startStack(const army& stack)
     if (!slot)
         return;
     sequence = sequence==INT_MAX ? 1 : sequence+1;
-    const BattleOrigin fresh = {sequence,-1,0,-1,0,false};
+    const BattleOrigin fresh = {sequence,-1,-1,false};
     *slot = fresh;
     Rules::born(stack);
 }
@@ -86,19 +86,6 @@ void actionSetup(combatManager& battle, const type_point& point)
 {
     BattleScrolls& hand = BattleStorage::turns().hand;
     memset(&hand,0,sizeof(hand));
-    if (handles(onMetamorph))
-        for (int side = 0; side < 2; ++side)
-            for (int i = 0; i < battle.numArmies[side]; ++i) {
-                army& stack = battle.Armies[side][i];
-                BattleOrigin* base = battleOrigin(stack);
-                if (!base || stack.armyType != eCreatureEarthMessenger ||
-                    stack.Is(creatureClone | creatureSummoned) || unsigned(stack.origPos) >= 7)
-                    continue;
-                base->type = stack.armyType;
-                base->count = stack.origNumTroops;
-                base->slot = stack.origPos;
-                base->lostHealth = 0;
-            }
     hero* caster = battle.Heroes[0];
     if (!caster || !handles(onSpellDefinition))
         return;
@@ -323,124 +310,10 @@ bool formFits(const army& who, int id)
                                     : openHex(battle,front));
 }
 
-// Script 22 leaves before EA:O (line 244). CrExpBon::MakeCur still uses the
-// rank table that StartAllBF copied for the original occupant of this slot.
+// A changed shape keeps the ranks of the creature that came with the army.
 int rankCreature(const army& who)
 {
     const BattleOrigin* base = battleOrigin(who);
-    return base && base->type==eCreatureEarthMessenger && base->slot==who.origPos ? base->type : who.armyType;
-}
-
-// A new shape cannot mint health, occupy a blocked hex or replace an
-// unrelated slot. Restoration is limited to the originating formation.
-static bool validForm(const Metamorph& e, const MetamorphResult& r)
-{
-    if (!ordinaryUnit(r.unit) || !r.count || !e.room[r.unit] || e.hp[r.unit] <= 0)
-        return false;
-    if (e.phase == 2)
-        return r.unit == e.origin && r.count <= e.initial;
-    return r.unit != e.unit && (__int64)r.count * e.hp[r.unit] <= (__int64)e.count * e.hp[e.unit];
-}
-
-static bool form(army& who, int phase, int victim, MetamorphResult& result)
-{
-    if (unsigned(who.group) > 1 || unsigned(who.index) >= combatManager::MAX_COMBAT_ARMIES ||
-        who.numTroops <= 0 || !unitAvailable(who.armyType))
-        return false;
-    const BattleOrigin* original = battleOrigin(who);
-    if (!original || !original->generation || original->slot!=who.origPos)
-        return false;
-    const BattleOrigin& base = *original;
-    if (base.type != eCreatureEarthMessenger || (!phase && who.armyType != base.type))
-        return false;
-    const hero* owner = gpCombatManager->Heroes[who.group];
-    Metamorph e = {phase,base.type,who.armyType,base.type < 0 ? 0 : base.count,
-                   who.origNumTroops,who.numTroops,victim,owner ? owner->id : -1};
-    for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
-        if (!unitAvailable(i))
-            continue;
-        const TCreatureTypeTraits& t = akCreatureTypeTraits[i];
-        e.level[i] = t.level;
-        e.hp[i] = t.hitPoints;
-        e.high[i] = t.wanderingHigh;
-        e.fight[i] = t.baseFightValue;
-        e.room[i] = phase == 2 || formFits(who,i);
-    }
-    // Carry exact losses across earlier forms as whole Metamorphs
-    // and a partial wound. The final form is still live in the event.
-    const int hp = e.hp[eCreatureEarthMessenger];
-    if (phase != 2 && who.sMonInfo.hitPoints > 0) {
-        e.wound = int((__int64)who.residualDamage * e.hp[e.unit] / who.sMonInfo.hitPoints);
-    } else if (hp > 0 && base.lostHealth > 0) {
-        e.lost = int(base.lostHealth / hp);
-        e.wound = int(base.lostHealth % hp);
-    }
-    Listener listener;
-    for (bool more = firstListener(onMetamorph, listener); more; more = nextListener(listener)) {
-        MetamorphResult r = {-1};
-        if (!emitOne(listener, e, r) || (r.unit == -1 && !r.count && !r.notice[0]))
-            continue;
-        if (!validForm(e, r)) {
-            rejectRequest(listener, "invalid Metamorph placement or troop count");
-            continue;
-        }
-        result = r;
-        return true;
-    }
-    return false;
-}
-
-army* transform(army* who, army* victim)
-{
-    if (!handles(onMetamorph) || !who || !gpCombatManager || gpCombatManager->InPlacementPhase ||
-        !combatManager::ValidHex(who->gridIndex) || gpCombatManager->cell[who->gridIndex].get_army() != who ||
-        who->Is(creatureClone | creatureSummoned) || who->numTroopsBattleResurrected > 0 ||
-        (victim && (victim->numTroops > 0 || who != turnStack() || who->group == victim->group ||
-                    victim->Is(creatureClone | creatureSummoned))))
-        return who;
-    MetamorphResult r = {0};
-    if (!form(*who,victim ? 1 : 0,victim ? victim->armyType : -1,r))
-        return who;
-    combatManager& b = *gpCombatManager;
-    BattleOrigin& base = *battleOrigin(*who);
-    const int fallen = max(0, who->origNumTroops - who->numTroops);
-    const __int64 lost = (__int64)fallen * akCreatureTypeTraits[who->armyType].hitPoints;
-
-    who->changeForm(TCreatureType(r.unit),r.count);
-    if (lost > 0) {
-        const __int64 initial = (__int64)base.count * akCreatureTypeTraits[base.type].hitPoints;
-        const __int64 total = base.lostHealth + lost;
-        base.lostHealth = total < initial ? total : initial;
-    }
-    if (r.notice[0] && b.mainWindow && !b.IsQuickCombat())
-        b.mainWindow->combat_message(r.notice,true,false);
-    return who;
-}
-
-void restoreForms(combatManager& battle)
-{
-    if (!handles(onMetamorph))
-        return;
-    for (int side = 0; side < 2; ++side)
-        for (int i = 0; i < battle.numArmies[side]; ++i) {
-            army& a = battle.Armies[side][i];
-            BattleOrigin* original = battleOrigin(a);
-            if (!original || original->type!=eCreatureEarthMessenger || original->slot!=a.origPos)
-                continue;
-            BattleOrigin& base = *original;
-            MetamorphResult r = {0};
-            // Return losses in the original species before the game
-            // settles temporary resurrection, experience and necromancy.
-            const int temporary = min(a.numTroops,a.numTroopsBattleResurrected);
-            a.numTroops -= temporary;
-            a.numTroopsBattleResurrected = 0;
-            if (form(a,2,-1,r))
-                a.numTroops = r.count;
-            else if (!a.numTroops && temporary)
-                a.numTroops = a.numTroopsBattleResurrected = 1;
-            a.origNumTroops = base.count;
-            a.armyType = TCreatureType(base.type);
-            base.type = -1;
-        }
+    return base && base->type>=0 && base->slot==who.origPos ? base->type : who.armyType;
 }
 }

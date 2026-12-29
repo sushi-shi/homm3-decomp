@@ -5,50 +5,101 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local Combat = require("../api/combat")
 local N = require("../api/numbers")
+local State = require("../api/state")
+local W = require("../api/world")
 local original = C.creature.earthMessenger
 
-local function bodies(e: E.Metamorph, unit: number): number
-    if not Combat.soldier(unit) or unit == e.unit or unit == original or not e.room[unit]
-        or e.high[unit] < 1 or e.hp[unit] < 1 then return 0 end
-    local count = N.divideProduct(e.count, e.hp[e.unit], e.hp[unit], -e.wound)
-    if count > N.maximum or count < 1 then return 0 end
-    return count
+-- What came with the army, and what its shapes have lost since, in health.
+local home = State.stack("metamorphs.home")
+local lost = State.stack("metamorphs.lost")
+
+local function gather(e: E.BattleSetup, _: E.BattleSetupResult)
+    for side = 0, 1 do
+        for _, stack in ipairs(e.battle:stacks(side)) do
+            if stack.creature == original and stack.slot >= 0 then home:set(stack, stack.initial) end
+        end
+    end
 end
 
-local function reshape(e: E.Metamorph, r: E.MetamorphResult)
-    if e.origin ~= original or e.count < 1 or not Combat.soldier(e.unit)
-        or e.hp[e.unit] < 1 or e.hp[original] < 1 then return end
-    if e.phase == "end" then
-        -- Assuming a form rounds down for free. Round combined losses only
-        -- once, when converting the casualties back to Metamorphs.
-        local fallen = math.max(0, e.current - e.count)
-        local hp = e.hp[original]
-        local losses = N.divideProduct(fallen, e.hp[e.unit], hp, e.wound + hp - 1)
-        r.unit = original
-        r.count = math.max(1, e.initial - e.lost - losses)
-        return
-    end
+-- A new shape cannot gain health. It rounds down for free.
+local function bodies(stack: W.Stack, from: W.Creature, to: W.Creature): number
+    if to.id == from.id or to.id == original or not Combat.soldier(to.id)
+        or to.bandHigh < 1 or to.health < 1 or not stack:fits(to.id) then return 0 end
+    local wound = stack.wound * from.health // stack.health
+    local count = N.divideProduct(stack.count, from.health, to.health, -wound)
+    return if count > N.maximum or count < 1 then 0 else count
+end
 
-    local unit = e.victim
-    if e.phase == "turn" then
-        if e.unit ~= original then return end
-        local available: {number} = {}
-        local limit = G.measure("limit", 7, {high = 7})
-        for id = 0, #e.level - 1 do
-            if e.level[id] >= 1 and e.level[id] < limit and e.fight[id] > 0 and bodies(e, id) > 0 then
-                table.insert(available, id)
-            end
-        end
-        if #available == 0 then return end
-        unit = available[1 + G.roll(0, #available - 1)]
-    end
-    local count = bodies(e, unit)
+local function assume(battle: W.Battle, stack: W.Stack, from: W.Creature, to: W.Creature)
+    local count, before = bodies(stack, from, to), stack.count
     if count == 0 then return end
-    r.unit = unit
-    r.count = count
-    local form = if count == 1 then G.name("unit", unit) else G.name("units", unit)
-    r.notice = if e.count == 1 then T.metamorphs.singleChange({form = form})
-        else T.metamorphs.groupChange({form = form})
+    local fallen = math.max(0, stack.initial - before) * from.health
+    if not stack:become(to.id, count) then return end
+    local body = W.game:creature(original)
+    if fallen > 0 and body then
+        lost:set(stack, math.min(lost:get(stack) + fallen, home:get(stack) * body.health, N.maximum))
+    end
+    local form = if count == 1 then G.name("unit", to.id) else G.name("units", to.id)
+    battle:log(if before == 1 then T.metamorphs.singleChange({form = form})
+        else T.metamorphs.groupChange({form = form}))
+end
+
+-- Only its own body can change, not a copy or one with borrowed creatures.
+local function free(stack: W.Stack): W.Creature?
+    if not home:on(stack) or not stack.alive or stack.slot < 0 or stack.borrowed > 0 then return nil end
+    return W.game:creature(stack.creature)
+end
+
+local function open(e: E.StackTurn, _: E.StackTurnResult)
+    local stack = e.stack
+    if stack.creature ~= original then return end
+    local from = free(stack)
+    if not from then return end
+    local available: {W.Creature} = {}
+    local limit = G.measure("limit", 7, {high = 7})
+    for id = 0, C.creature.dracolich do
+        local to = W.game:creature(id)
+        if to and to.tier > 1 and to.tier <= limit and to.fightValue > 0 and bodies(stack, from, to) > 0 then
+            table.insert(available, to)
+        end
+    end
+    if #available > 0 then
+        assume(e.battle, stack, from, available[1 + G.roll(0, #available - 1)])
+    end
+end
+
+-- It takes the form of whom it kills in its own turn.
+local function devour(e: E.Attacked, _: E.AttackedResult)
+    local stack, victim = e.source, e.target
+    if victim.alive or e.battle.active ~= stack or stack.side == victim.side
+        or victim:is(C.trait.clone) or victim:is(C.trait.summoned) then return end
+    local from, to = free(stack), W.game:creature(victim.creature)
+    if from and to then assume(e.battle, stack, from, to) end
+end
+
+-- Losses return as Metamorphs before the game counts casualties. All of
+-- them are rounded up once, together.
+local function restore(e: E.BattleEnded, _: E.BattleEndedResult)
+    local body = W.game:creature(original)
+    if not body then return end
+    for side = 0, 1 do
+        for _, stack in ipairs(e.battle:stacks(side)) do
+            local initial = home:get(stack)
+            if initial == 0 then continue end
+            local borrowed = math.min(stack.count, stack.borrowed)
+            local count = stack.count - borrowed
+            stack.borrowed = 0
+            local form = W.game:creature(stack.creature)
+            if count > 0 and form then
+                local earlier, hp = lost:get(stack), body.health
+                local fallen = math.max(0, stack.initial - count)
+                local losses = N.divideProduct(fallen, form.health, hp, earlier % hp + hp - 1)
+                count = math.max(1, initial - earlier // hp - losses)
+            end
+            stack:settle(original, if count == 0 and borrowed > 0 then 1 else count, initial)
+            if count == 0 and borrowed > 0 then stack.borrowed = 1 end
+        end
+    end
 end
 
 local function describe(e: E.Description, r: E.DescriptionResult)
@@ -89,4 +140,4 @@ local function abilities(e: E.CreatureRanks, r: E.CreatureRanksResult)
     replace(r, string.byte("p"), 67, string.byte("r"), 75, 30)
 end
 
-return table.freeze({reshape = reshape, describe = describe, abilities = abilities})
+return table.freeze({gather = gather, open = open, devour = devour, restore = restore, describe = describe, abilities = abilities})

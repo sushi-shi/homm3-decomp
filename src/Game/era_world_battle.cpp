@@ -165,7 +165,7 @@ int battleActive(combatManager& self, Call& c)
 {
     if (!validSide(self.currArmyGroup) || unsigned(self.currArmyIndex) >= combatManager::MAX_COMBAT_ARMIES)
         return number(c, -1);
-    return number(c, stackHandle(self.get_current_army()));
+    return number(c, stackHandle(turnStack()));
 }
 
 int battleHero(combatManager& self, Call& c)
@@ -352,6 +352,21 @@ int stackWoundSet(army& self, Call& c)
     self.residualDamage = c.args[0];
     woundSeen(self);
     return Done;
+}
+
+int stackBorrowed(army& self, Call& c) { return number(c, max(0, int(self.numTroopsBattleResurrected))); }
+
+int stackBorrowedSet(army& self, Call& c)
+{
+    if (c.args[0] < 0 || c.args[0] > max(0, int(self.numTroops)))
+        return refuse(c, "no more than the present creatures can be borrowed");
+    self.numTroopsBattleResurrected = c.args[0];
+    return Done;
+}
+
+int stackFits(army& self, Call& c)
+{
+    return number(c, unitAvailable(c.args[0]) && combatManager::ValidHex(self.gridIndex) && formFits(self, c.args[0]));
 }
 
 static int readStat(army& self, Call& c, int stat) { return number(c, *statOf(self, stat)); }
@@ -607,6 +622,19 @@ int stackBecome(army& self, Call& c)
     if (!standing(self) || self.Is(creatureSiegeWeapon) || !formFits(self, unit))
         return refuse(c, "the new shape does not fit here");
     self.changeForm(TCreatureType(unit), count);
+    return Done;
+}
+
+int stackSettle(army& self, Call& c)
+{
+    const int unit = c.args[0], count = c.args[1], initial = c.args[2];
+    if (!ordinaryUnit(unit) || count < 0 || initial < count || initial < 1)
+        return fault(c, "settling needs a creature, a count and at least as many before");
+    if (!battleSettles())
+        return refuse(c, "the battle is not over");
+    self.armyType = TCreatureType(unit);
+    self.numTroops = count;
+    self.origNumTroops = initial;
     return Done;
 }
 
