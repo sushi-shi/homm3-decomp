@@ -35,8 +35,10 @@ static void scatter()
     Era::Rules::scatterSites();
     check(lastSeed() == seed && map.Objects.size() == 12 && map.cell(27,8,0)->type == MYSTICAL_GARDEN,
           "authored maps consume no draw or site");
+    // The shipped sites belong to the normal map conversion pass.
+    // Only independent site definitions opt into scatter explicitly.
     strcpy(gpGame->sSetup.m_path, "random_maps");
-    Era::Rules::scatterSites();
+    Era::convertWorld(false);
     int caves = 0, workshops = 0, stayed[3] = {0};
     for (j = 0; j < 3; ++j)
         for (int i = 0; i < 4; ++i) {

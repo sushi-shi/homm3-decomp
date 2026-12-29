@@ -165,7 +165,7 @@ static void lending()
     town& home = city(0);
     playerData& p = gpGame->player[0];
     p.resources[WOOD] = 0;
-    selection = "Wood";
+    selection = "Borrow wood";
     quantity = 6;
     Era::office(home);
     check(!p.resources[WOOD] && !asked, "over-limit loan declined before signing");

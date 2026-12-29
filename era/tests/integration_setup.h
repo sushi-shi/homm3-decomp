@@ -249,9 +249,8 @@ static bool prepare(bool useSprites)
     return failures == 0;
 }
 
-static void testProfile(const char* modules, void (*run)(), bool requireChecks)
+static void testProfile(const char* modules, void (*run)(), bool useSprites)
 {
-    Era::endScenario();
     char dir[MAX_PATH];
     if (!Headless::profileFolder(dir)) {
         check(false,"create temporary rule profile");
@@ -264,18 +263,18 @@ static void testProfile(const char* modules, void (*run)(), bool requireChecks)
         fclose(config);
     }
     SetEnvironmentVariableA("H3ERA_PROFILE",dir);
-    bool ok = config && Era::setupProfile() && Era::preflightProfile();
+    // Load the expansion under the active profile before parsing the
+    // object templates. An adjacent era.cfg is never required in the lab.
+    const bool ok = config && prepare(useSprites) && Era::preflightProfile();
     check(ok,modules);
     if (ok) {
         Era::beginScenario(false);
         firstDay();
         const int before = checks;
         run();
-        if (requireChecks) {
-            printf("%d gameplay checks\n", checks - before);
-            if (checks == before)
-                check(false, "the group ran no gameplay checks");
-        }
+        printf("%d gameplay checks\n", checks - before);
+        if (checks == before)
+            check(false, "the group ran no gameplay checks");
         Era::endScenario();
     }
     SetEnvironmentVariableA("H3ERA_PROFILE",NULL);

@@ -34,7 +34,7 @@ GAME = {
     "rule_flock": ("flock", "berserker_flies"),
     "rule_sorcery": ("sorcery", "critical_sorcery magic_resistance elemental_ward"),
     "rule_ghosts": ("ghosts", "spectral_guard"),
-    "rule_placement": ("scatter", "adventure_cave artificer"),
+    "rule_placement": ("scatter", "adventure_cave artificer wogify"),
     "rule_workshop": ("workshop", "artificer"),
     "rule_caves": ("caves", "adventure_cave"),
     "rule_monoliths": ("monoliths", "gate_tolls"),

@@ -230,6 +230,7 @@
       "recoverGold": "You recover {gold:int} gold.",
       "challenge": "A {guardian} guards a hidden hoard in the tunnel. Attack?",
       "noMovement": "You have no movement left for fishing.",
+      "emptyWell": "The well is fished out until next month.",
       "castLine": "Spend up to 5000 movement to fish in the well?",
       "sold": "The gnome pays for the troops.",
       "openChest": "You haul up a sealed chest. Open it despite the risk of a trap?",

@@ -20,6 +20,25 @@ Do not start a long campaign expecting custom progress to transfer.
 Keep older builds with their saves. Start a new game with a separate
 profile when moving from the earlier scripting system.
 
+## Where to edit a rule
+
+Each area keeps its definitions, player-facing text and strict Luau behavior
+together. Follow the `rule` of a binding to the file and optional member.
+For example, [treasury spoils](rules/economy/towns.json) names
+[`towns_rates.capture`](rules/economy/towns_rates.luau).
+Its `captured` message receives the actual town name after a transfer.
+See [writing text](AUTHORING.md#write-text-beside-the-action) for the
+substitution rules and an example of a private loan statement.
+
+| Area | Includes |
+| --- | --- |
+| [Adventure](rules/adventure) | Visits, caves, treasure, travel and missions |
+| [Battle](rules/battle) | Creature abilities, combat orders, machines and ranks |
+| [Economy](rules/economy) | Towns, income, credit, work and the calendar |
+| [Heroes](rules/heroes) | Classes, companions, skills, spells and artifacts |
+| [Scenario](rules/scenario) | Scenario settings, controls, training and balance |
+| [World](rules/world) | Map generation, factions, guards and AI |
+
 ## How a rule reaches the game
 
 1. A mod supplies content and, optionally, a pure [Luau behavior](rules/adventure/cave.luau).

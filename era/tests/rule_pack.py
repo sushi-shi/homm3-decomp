@@ -9,11 +9,29 @@ import tempfile
 
 ERA = Path(__file__).resolve().parents[1]
 EXAMPLE = ERA / "examples/field_notes"
+sys.path.insert(0, str(ERA))
+import messages
 
 
 def require(condition, reason):
     if not condition:
         raise AssertionError(reason)
+
+
+def text_contracts():
+    original = messages.compile_text("Spend {gold:int} gold to learn {spell}?")
+    rewrite = messages.compile_text("{{{spell}}}\nLearn {spell} for {gold:int} gold?")
+    require(original["fields"] == rewrite["fields"] == ["gold:int", "spell"],
+            "a wording change altered the native signature")
+    values = ["1250", "Magic Arrow"]
+    rendered = "".join(values[p] if isinstance(p, int) else p or "\n" for p in rewrite["pieces"])
+    require(rendered == "{Magic Arrow}\nLearn Magic Arrow for 1250 gold?", "literal braces or reordering")
+    for value in ("", " ", "{0}", "{spell", "{hero.name}", "{count:float}", "{who} {who:int}", "{a!r}"):
+        try:
+            messages.compile_text(value)
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted invalid message {value!r}")
 
 
 def main():
@@ -22,6 +40,7 @@ def main():
     parser.add_argument("--linker", type=Path, default=ERA.parent / "build/runtime/EraLink")
     args = parser.parse_args()
     linker = args.linker.resolve()
+    text_contracts()
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
         mod = root / "notes"
@@ -67,7 +86,7 @@ def main():
         run(*solo, "--enable", "not_installed", error="unknown feature")
         run(*solo, "--preset", "Era", "--enable", "field_notes", error="duplicate feature")
         run(*addon, *addon, error="duplicate behavior")
-        run("--preset", "WoG", "--enable", "market_loans", error="conflicting lender")
+        run("--preset", "WoG", "--enable", "project_credit", error="conflicting lender")
         run(*solo, "--output", profile, error="separate paths")
         run(*solo, "--output", script, error="overwrite source")
         run(*solo, "--enable", "field_notes\nother", error="invalid feature name")
@@ -99,6 +118,8 @@ def main():
             (b'"state": "boolean"', b'"state": {"int":[1,2]}', "number"),
             (b'"at": [', b'"onclick": "function","at": [', "unexpected field"),
             (b'"description":', b'"media":"misc","description":', "media"),
+            (b'"description":', b'"messages":{"fake":"Fake"},"description":', "owned by a built-in"),
+            (b'"owner":', b'"receipt":"{gold:int}","owner":', "receipt needs a record"),
         ]:
             require(old in declaration, f"obsolete fixture {old}")
             table.write_bytes(declaration.replace(old, new))

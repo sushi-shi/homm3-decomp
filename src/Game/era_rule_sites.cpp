@@ -469,16 +469,22 @@ static bool command(hero& h, const type_point& point, const char* choice,
     return false;
 }
 
-int fish(hero& h, const type_point& point, bool generated)
+int takeCatch(hero& h, const type_point& point, bool generated)
 {
-    // The accepted cast pays for exactly one draw. If the hero left a
-    // catch behind, only that catch is available until the month ends.
-    command(h,point,generated ? "explore" : "cast");
+    // A catch already paid for can be collected even with no movement.
+    // The encounter stays pending until challenge() settles it.
     static const char* const catches[] = {"oddity","beast","chest","tunnel"};
     for (int i = 0; i < (generated ? 4 : 3); ++i)
         if (command(h,point,catches[i],NULL,i == 1))
             return (i+1)*10;
     return 0;
+}
+
+int fish(hero& h, const type_point& point, bool generated)
+{
+    if (!command(h,point,generated ? "explore" : "cast"))
+        return 0;
+    return takeCatch(h,point,generated);
 }
 
 bool challenge(hero& h, const type_point& point, bool human, const char* choice, int unit, int count)

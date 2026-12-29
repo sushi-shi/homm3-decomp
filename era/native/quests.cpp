@@ -1280,6 +1280,7 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
         if (e.choice == 1 && e.movement > 0) next(r, Draw);
         else r.reply = VisitReplyCancel;
         break;
+    case Draw: label(r.prompt, words.emptyWell()); break;
     case Oddity: catchLine(game, e, r, slot); break;
     case Trade:
         if (e.choice != 1) r.reply = VisitReplyCancel;

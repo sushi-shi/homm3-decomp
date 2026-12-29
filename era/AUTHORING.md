@@ -96,7 +96,7 @@ my_mod/
   stateless rule. The packer supplies the SDK, generates an exact contract
   for each binding and checks every module. The linker checks the
   exported methods and initial values, including disabled features.
-* File stems for behaviors and feature IDs start with a lowercase ASCII
+* Directory names, behavior file stems and feature IDs start with a lowercase ASCII
   letter, followed by lowercase letters, digits or underscores, up to 64
   characters total. Give features and behaviors distinct names. Local
   names for choices, encounter IDs and state fields can use camel case
@@ -107,6 +107,65 @@ my_mod/
   Add-ons cannot silently change those presets. `--enable` names one
   extra feature per flag. The packer checks the requested combination.
   With no output paths it just checks the pack.
+
+## Write text beside the action
+
+Keep menu names in `label`, `choices` and `title`. Use `description` for the
+launcher and the in-game rule book. The engine presents the decisions a
+rule offers. A script never needs a dialog handle or a message ID.
+
+When someone needs to see the terms before accepting, put a `receipt`
+beside the binding's `state`. [Market loans](rules/economy/treasury.json)
+show a private statement to the borrower.
+
+```json
+"receipt": "{asset} outstanding {owed:int}, next collection day {nextDay:int}"
+```
+
+The account stores a resource, an integer balance and an integer date.
+The linker checks each substitution against that record. A cleared
+account has no statement. A map of accounts gets one line per entry,
+headed by its key. A receipt can show up to six integer or enum fields
+from the owner's record. Only a player, hero or companion can own one.
+The statement comes from the proposed state during confirmation and
+from the saved state when the owner reads it later.
+
+Built-in features that receive a result from the engine keep their
+sentences in the same definition. These two examples come from
+[town treasuries](rules/economy/towns.json) and
+[treasure chests](rules/adventure/exploration.json).
+
+```json
+"messages": {
+  "captured": "After securing {town}, you loot the treasury!"
+}
+```
+
+```json
+"messages": {
+  "chooseScroll": "You find {gold:int} gold. Take a scroll of {spell} or gain {mana:int} spell points?",
+  "gainMana": "You find {gold:int} gold and gain {mana:int} spell points."
+}
+```
+
+* Use `{name}` for text and `{amount:int}` for a whole number. Names are
+  local to the sentence. Reorder or repeat them freely. Use `\n` for a
+  line break and `{{` or `}}` for the game's literal highlight braces.
+  A value supplied by the game is inserted once. It cannot introduce
+  another substitution.
+* Put a whole sentence in each branch. The scroll offer and the full
+  backpack reward need different information. Avoid empty entries,
+  sentence fragments and strings that double as an action ID.
+* Repack after changing wording. The [message compiler](messages.py)
+  derives the built-in call signatures from the shipped definitions.
+  Native callers use `game.text.treasury_spoils.captured(e.name)`.
+  Their arguments follow field names in alphabetical order, independent
+  of word order. A changed built-in signature requires rebuilding the
+  native consumer. The linker checks the pack against those signatures,
+  including disabled features.
+* A mod can define its own choices, labels and receipts. Only built-in
+  systems have native message consumers. Common game controls and
+  original resource names remain with the engine.
 
 ## The ten functions
 

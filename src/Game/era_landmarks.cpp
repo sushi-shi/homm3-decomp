@@ -1685,6 +1685,8 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
                 refuseStep(listener,"landmark visitor, turn or entrance changed") : VisitReplyRefuse;
         VisitResult r = {0};
         const bool bound = listener.generation != 0;
+        if (!bound && site == 49 && human)
+            e.phase = Rules::takeCatch(*who,point,e.randomMap != 0);
         if (!proposeStep(listener,who,e,r))
             return bound ? VisitReplyRefuse : VisitReplyPass;
         if (r.reply == VisitReplyEnterTavern) {
@@ -1812,11 +1814,8 @@ static int conductVisit(AdventureVisit& activation, hero* who, NewmapCell* cell,
         } else {
             if (e.site == 49 && r.action == VisitAgain && r.phase == 2) {
                 e.phase = Rules::fish(*who,point,e.randomMap != 0);
-                if (!e.phase) {
-                    if (human)
-                        NormalDialog("The well is fished out until next month.", NORMAL_DIALOG_DEFAULT);
-                    return VisitReplyClaim;
-                }
+                if (!e.phase)
+                    e.phase = r.phase; // The draw was unavailable. Let the well explain why.
                 settled = chosen;
                 continue;
             } else if (human && LandmarkInvoice::required(e,r)) {

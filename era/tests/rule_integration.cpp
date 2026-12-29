@@ -47,6 +47,7 @@
 #include "era_calendar.h"
 #include "era_career.h"
 #include "era_choice.h"
+#include "era_conversion.h"
 #include "era_creatures.h"
 #include "era_generation.h"
 #include "era_profile.h"
@@ -98,8 +99,7 @@ static int runGroups(const char* name, bool child)
     const Headless::Group& group = groups[i];
     Headless::install();
     Headless::startWatch();
-    if (prepare(group.run == RuleTests::scatter || group.run == RuleTests::campAi))
-        testProfile(group.modules, group.run, true);
+    testProfile(group.modules, group.run, group.run == RuleTests::scatter || group.run == RuleTests::campAi);
     printf("%d/%d checks of %s passed\n", checks - failures, checks, name);
     return failures ? 1 : 0;
 }
