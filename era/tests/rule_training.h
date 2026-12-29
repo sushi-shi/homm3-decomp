@@ -16,6 +16,10 @@ static void careers()
     seat(0);
     hero& h = *gpGame->GetHero(THeroID(0));
     h.playerOwner = 0;
+    Era::mapComplete();
+    h.SSLevel[eSecSkillIntelligence] = eMasteryExpert;
+    check(h.GetMaxMana() == h.GetPrimarySkill(ePriSkillKnowledge) * 20,
+          "Expert Intelligence with another skill curve can snapshot a hero before career selection");
     warrior(h);
     selection = "Warrior";
     const std::string start = saved();

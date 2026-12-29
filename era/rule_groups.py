@@ -40,7 +40,7 @@ GAME = {
     "rule_monoliths": ("monoliths", "gate_tolls"),
     "rule_gates": ("gates", "gate_tolls"),
     "rule_learning": ("stone", "veteran_students"),
-    "rule_careers": ("careers", "careers"),
+    "rule_careers": ("careers", "careers armorer"),
     "rule_recruitment": ("recruitment", "scouts"),
     "rule_thresholds": ("thresholds", "damned_armor"),
     "rule_projects": ("projects", "project_credit"),

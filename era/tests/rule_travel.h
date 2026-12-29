@@ -114,10 +114,11 @@ static void monoliths()
     destination = gate(there);
     NewmapCell* other = gate(elsewhere);
     source->type = destination->type = other->type = LITH_TWOWAY;
-    source->objectIndex = destination->objectIndex = 1;
+    const int extraColor = MONOLITH_POOL_COUNT;
+    source->objectIndex = destination->objectIndex = extraColor;
     other->objectIndex = 2;
     gpGame->RandomizeEvents();
-    check(gpGame->get_liths(1).size() == 2 && gpGame->get_liths(2).size() == 1,
+    check(gpGame->get_liths(extraColor).size() == 2 && gpGame->get_liths(2).size() == 1,
           "native map scan groups the monoliths by colour");
     Headless::replace(Era::Rules::confirm, changeExit);
     hero& h = traveler(0, here);

@@ -5,6 +5,7 @@ namespace RuleTests {
 static int fields, turns;
 static bool localFight, replay;
 static int answers;
+static int keptMana;
 
 struct EngineTurns {
     void point(int, mouseManager::EPointerSet) {}
@@ -18,6 +19,8 @@ struct EngineTurns {
         if (localFight) {
             check(!Era::unseenBattle() && Era::rematchOffered() && board.Heroes[0]->playerOwner == 0,
                   "local encounters still offer the owner's replay");
+            if (replay)
+                check(board.Heroes[0]->mana == 18, "both attempts start with the mana brought to the graves");
             gConfig.QuickCombat = 1;
         } else {
             check(manager == &board && Era::unseenBattle() && board.IsQuickCombat(),
@@ -63,12 +66,15 @@ struct EngineTurns {
         gpCombatManager->SkeletonsCreated = 0;
         if (replay && Era::battleAttempt() == 1) {
             gpGame->player[0].resources[GOLD] = 9;
+            gpGame->player[0].resources[WOOD] += 3;
             gpCombatManager->Heroes[0]->mana = 0;
             Era::answerResults(Era::FightAgain);
             check(Era::rematchAsked(), "the first attempt was rejected");
         } else if (replay) {
-            check(Era::battleAttempt() == 2 && gpGame->player[0].resources[GOLD] == 700 &&
-                  gpCombatManager->Heroes[0]->mana == 18, "the second attempt started at the original entry");
+            check(Era::battleAttempt() == 2, "the second attempt is a rematch");
+            check(gpGame->player[0].resources[GOLD] == 700, "a rematch refunds discarded gold payments");
+            check(gpGame->player[0].resources[WOOD] == 11, "a rematch removes discarded material gains");
+            keptMana = gpCombatManager->Heroes[0]->mana;
         }
     }
 
