@@ -57,24 +57,6 @@ static bool present(int kind, int subtype)
     return shape && (shape->m_mapTypeId >= 0 || ResourceManager::PointToSpriteResource(shape->ImageName.c_str()));
 }
 
-static bool usable(int kind, int subtype)
-{
-    if (present(kind, subtype))
-        return true;
-    static std::set<int> known;
-    if (known.insert(kind * 256 + subtype).second) {
-        char text[100];
-        sprintf(text, "WoGification cannot place object %d/%d: its template or picture is missing", kind, subtype);
-        report(text);
-    }
-    return false;
-}
-
-static NewmapCell* onMap(int x, int y, int z)
-{
-    return x < 0 || y < 0 || x >= MAP_WIDTH || y >= MAP_HEIGHT ? NULL : gpGame->worldMap.cell(x, y, z);
-}
-
 // Each caller checks the template against the live entrance before
 // allocating a dwelling, bank or custom treasure record.
 static void keepSetup(const NewmapCell& c)
@@ -188,48 +170,6 @@ void scatterSites()
     }
 }
 
-// Four offset patches on the surface. The two large grounds need one.
-//     . B . D
-//     A . C .
-static bool openGround(const CObjectType& shape, int x, int y, bool water)
-{
-    for (int dx=0; dx<shape.Width; ++dx)
-        for (int dy=0; dy<shape.Height; ++dy) {
-            const unsigned bit=CObjectType::_getBitPos(dx,dy);
-            if (!shape.PassableMask[bit] || shape.TriggerMask[bit])
-                return false;
-            if (!shape.PlacementMask[bit] && (dx || dy))
-                continue;
-            const NewmapCell* c=onMap(x-dx,y-dy,0);
-            if (!c || c->IsBlocked || c->is_trigger || c->type==EVENT || c->type==HERO ||
-                c->type==BOAT || (c->GroundSet==eTerrainWater)!=water)
-                return false;
-        }
-    return true;
-}
-
-static void addTerrain(int count)
-{
-    TerrainPatch e = {MAP_WIDTH};
-    for (int i=0; i<count; ++i) {
-        TerrainPatchResult r={0};
-        if (!emit(e,r))
-            return;
-        const NewmapCell* c=onMap(r.x,r.y,0);
-        if (!c)
-            continue;
-        const bool water=c->GroundSet==eTerrainWater;
-        const TAdventureObjectType kind=TAdventureObjectType(water ? r.water : r.land);
-        if (!usable(kind,0))
-            continue;
-        const CObjectType& shape=*gpGame->worldMap.get_type(kind,0);
-        const int patches=r.single && !water ? 1 : 4;
-        for (int j=0; j<patches; ++j)
-            if (openGround(shape,r.x+j,r.y-j%2,water))
-                gpGame->InsertObject(r.x+j,r.y-j%2,0,kind,0,0);
-    }
-}
-
 static void addBanners()
 {
     if (akArtifactTraits[eArtifactWarlordsBanner].m_disabled || visitArtifactBan(eArtifactWarlordsBanner))
@@ -296,8 +236,6 @@ void convertWorld()
     WorldPlanResult plan = {0};
     if (!emit(e, plan))
         return;
-    if (plan.patches)
-        addTerrain(plan.patches);
     if (plan.banners)
         addBanners();
     if (plan.scrolls)

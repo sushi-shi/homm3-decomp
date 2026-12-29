@@ -9,7 +9,6 @@ local ui, game = W.ui, W.game
 local Draw = require("./world_draws")
 
 local function plan(e: E.WorldPlan, r: E.WorldPlanResult)
-    if G.enabled("enchanted_terrain") then r.patches = math.min(256, e.width // 9) end
     r.banners = G.enabled("wild_relics") and e.trained and not G.enabled("no_banners")
     r.scrolls = G.enabled("scroll_treasure")
 end
@@ -97,14 +96,30 @@ local function stacks(_: E.MapPrepared, _: E.MapPreparedResult)
     end
 end
 
-local fields = {222, 21, 224, 226, 227, 228, 229, 46, 231}
-local function grounds(e: E.TerrainPatch, r: E.TerrainPatchResult)
-    if e.width < 4 then return end
-    r.x = G.roll(0, math.min(255, e.width - 4))
-    r.y = G.roll(1, math.min(255, e.width - 1))
-    r.land = fields[1 + G.roll(0, #fields - 1)]
-    r.single = r.land == 21 or r.land == 46
-    r.water = 225
+-- Four offset patches on the surface. The two large grounds need one.
+--     . B . D
+--     A . C .
+local fields = {
+    O.cloverField2, O.cursedGround, O.evilFog, O.fieryFields, O.holyGround,
+    O.lucidPools, O.magicClouds, O.magicPlains, O.rocklands,
+}
+local function grounds(_: E.MapPrepared, _: E.MapPreparedResult)
+    local width = game.size
+    for _ = 1, math.min(256, width // 9) do
+        local x = G.roll(0, math.min(255, width - 4))
+        local y = G.roll(1, math.min(255, width - 1))
+        local field = fields[1 + G.roll(0, #fields - 1)]
+        local base = game:square(x, y, 0)
+        if not base then continue end
+        local water = base.water
+        local single = not water and (field == O.cursedGround or field == O.magicPlains)
+        for j = 0, if single then 0 else 3 do
+            local square = game:square(x + j, y - j % 2, 0)
+            if square and square.water == water then
+                square:place(if water then O.favorableWinds else field, 0)
+            end
+        end
+    end
 end
 
 local function scroll(e: E.WorldScroll, r: E.WorldScrollResult)

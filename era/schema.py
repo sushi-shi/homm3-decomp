@@ -2077,9 +2077,7 @@ event("GuardTraining", dict(object=integer, subtype=integer, human=bool, options
                            owned=bool, townOwned=bool),
       dict(enabled=bool, neutral=bool), query=True)
 event("WorldPlan",dict(trained=bool,generated=bool,width=amount),
-      dict(patches=Range(0,256),banners=bool,scrolls=bool))
-event("TerrainPatch",dict(width=amount),
-      dict(x=Range(0,255),y=Range(0,255),land=Range(0,231),single=bool,water=Range(0,231)))
+      dict(banners=bool,scrolls=bool))
 event("BankBanner",dict(object=integer),dict(banners=Range(0,2)))
 event("WorldScroll",dict(spell=Range(-1,69),level=Range(0,5),guarded=bool),
       dict(action=Choice("keep chest artifact gold"),amount=Range(0,4095)))

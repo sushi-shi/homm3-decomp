@@ -96,7 +96,7 @@
       {"rule": "world_rates.relicLimit", "at": [{"on": "attribute", "stat": "limit", "allow": {"add": true}}]}
     ]
   },
-  "enchanted_terrain": {"group": "WoGification", "description": "Add scattered patches of magical ground to open land and sea on the surface.", "events": {"TerrainPatch": "wild_encounters.grounds"}},
+  "enchanted_terrain": {"group": "WoGification", "description": "Add scattered patches of magical ground to open land and sea on the surface.", "events": {"MapPrepared": {"rule": "wild_encounters.grounds", "priority": 6908}}},
   "scroll_treasure": {
     "group": "WoGification",
     "description": "Turn unguarded first- and second-level scrolls into gold piles or treasure chests. A few chests contain artifacts.",
