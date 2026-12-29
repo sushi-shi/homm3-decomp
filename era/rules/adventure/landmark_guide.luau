@@ -14,7 +14,6 @@ local captions: {read [number]: Caption} = {
     [id.merchant] = T.junk_merchant,
     [id.air] = {name = mushrooms.airName, hint = mushrooms.airHint},
     [id.water] = {name = mushrooms.waterName, hint = mushrooms.waterHint},
-    [id.altar] = T.transformation_altar,
     [id.stones] = T.summoning_stones,
     [id.earth] = {name = mushrooms.earthName, hint = mushrooms.earthHint},
     [id.fire] = {name = mushrooms.fireName, hint = mushrooms.fireHint},
@@ -32,7 +31,6 @@ local function describe(e: E.Landmark, r: E.LandmarkResult)
     r.name = site.name()
     r.hint = site.hint()
     if e.id == id.market then r.attach = "marketOfTime" end
-    r.weekly = e.id == id.altar
     r.playerRecords = e.id == id.skull
     r.filterSpells = e.id == id.merchant or e.id == id.school
     r.lendsMastery = Site.schools[e.id] ~= nil
@@ -55,8 +53,6 @@ local function inspect(e: E.AdventureQuery, r: E.AdventureQueryResult)
     if site == id.dwelling then
         if record < 0 then status = T.mysterious_dwelling.purchased()
         elseif coins > 0 then value = 1500 end
-    elseif site == id.altar then
-        if view.state[0] == view.week then status = T.transformation_altar.visited() else value = 400 end
     elseif site == id.stones then
         if view.state[0] == view.day then status = T.summoning_stones.visited()
         else value = 1000 end

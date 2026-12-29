@@ -369,9 +369,9 @@
     },
     "media": "wog",
     "events": {
-      "Landmark": "landmark_guide.describe",
-      "AdventureQuery": "landmark_guide.inspect",
-      "Visit": "landmark_altar.transform"
+      "Looking": "transformation_altar.look",
+      "Weighing": "transformation_altar.weigh",
+      "Visiting": "transformation_altar.visit"
     },
     "attributes": ["limit"],
     "bindings": [
