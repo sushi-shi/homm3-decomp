@@ -441,12 +441,17 @@ artifactRecipe = record("ArtifactRecipe", item=Range(0,170), product=Range(-1,17
                         count=Range(0,12), parts=Array(Range(0,170),12), inventory=inventory)
 # An inspected specialty. Base is the current localized text. The spell
 # fields describe WoG's free cast and its current battle interval.
-heroDetail = record("HeroDetail", topic=Choice("specialty luck mana diplomacy gathered artifact"), leader=adventurer,
+# For blessings subject is the emissary and amount its accumulated points.
+# Curses supplies the number of active effects. For a single fate, subject
+# is its icon, amount is its value and base is the localized duration.
+heroDetail = record("HeroDetail", topic=Choice("specialty luck mana diplomacy gathered artifact blessing curses fate"), leader=adventurer,
                     name=Text(64), female=bool, ability=integer, subject=integer,
                     tier=integer, upgrade=creatureId, attack=integer, defense=integer,
                     spell=Range(-1,69), frequency=integer, chance=integer, base=Text(700),
-                    amount=integer, grail=bool, counts=Array(integer,7), recipe=artifactRecipe)
-detailNote = record("DetailNote", text=Text(1400), picture=Range(-1,36), item=Range(0,200))
+                    amount=integer, grail=bool, counts=Array(integer,7), recipe=artifactRecipe,
+                    days=integer, permanent=bool)
+detailNote = record("DetailNote", text=Text(1400), picture=Range(-1,36), item=Range(0,200),
+                    cup=Range(0,6), showFates=bool)
 classFacts = record("ClassFacts", profession=Range(0,17), human=bool, chosen=careerPath,
                     wait=bool, equipped=Array(Range(0,19),171), commander=integer, kills=stock,
                     path=careerPath, standing=advanced)
@@ -695,8 +700,7 @@ event("SailingSkill", dict(known=Array(mastery, 28), university=bool), dict(repl
 
 event("Combination", dict(slot=Range(0, 3)),
       dict(product=Range(-1, 170), count=Range(0, 12), parts=Array(Range(0, 170), 12)))
-event("Backpack", dict(water=bool, gloves=bool, boots=bool, admiral=bool,
-                       captain=bool, necklace=bool), dict(movement=Range(0, 3000)))
+event("Backpack", dict(water=bool, inventory=inventory), dict(movement=Range(0, 3000)), query=True)
 
 
 # A town receives the accumulated wages of all stacks sent to work.
@@ -1561,25 +1565,32 @@ event("CommanderProgress", dict(npc=companion, hero=Range(0,155), owner=Range(-1
            options=Array(Range(0,20),6), learn=Range(-1,20), resistance=bool,
            equip=Array(Range(-1,63),6)), actions=True)
 wornItems = Array(Range(0,19),171)
-event("GearRoll", dict(available=Array(bool,28), warfare=bool),
-      dict(slots=Array(Range(0,9),10), values=Array(Range(0,5),10),
+# A row binds one item to a primary bonus and optional skill. A zero
+# slot leaves it unused. The binding persists across reloads.
+event("GearRoll", dict(available=Array(bool,28), warfare=bool, present=Array(bool,171)),
+      dict(items=Array(Range(-1,170),10), enable=Array(bool,10),
+           slots=Array(Range(0,9),10), values=Array(Range(0,5),10),
            mask=Array(Range(0,15),10), lessons=Array(Range(-1,27),10)))
-event("GearText", dict(item=Range(146,155), value=Range(1,5), skill=Text(40)), dict(text=Text(500)))
+event("GearText", dict(item=Range(0,170), value=Range(1,5), skill=Text(40)), dict(text=Text(500)))
 # The inventory is the final layout. A removal also reports the former occupant of slot.
 # A loan is a skill ID, -1 for no grant or -2 for a legacy save without a slot record.
+# Only a saved slot can request a review by the provider of hero careers.
 equipmentPhase = Choice("remove equip restore combat")
 equipmentRank = Choice("none lend teach release")
 event("Equipment", dict(phase=equipmentPhase, hero=integer, owner=integer, human=bool,
       inventory=inventory, slot=Range(-1,18), changed=itemSlot, temporary=bool, skills=Array(mastery,28),
-      assigned=Range(-1,27), loan=Range(-2,27), week=Range(0,46), nativePower=integer),
+      assigned=Range(-1,27), loan=Range(-2,27), week=Range(0,46), nativePower=integer,
+      saved=bool, chosen=careerPath),
       dict(stats=Array(Range(-50,50),4), morale=Range(-2,2), luck=Range(-1,1), extraPower=Range(0,249),
-           rank=equipmentRank, skill=Range(0,27)), actions=True)
+           rank=equipmentRank, skill=Range(0,27), review=bool), actions=True)
 event("HeroBlast", dict(worn=wornItems, damage=damage), dict(damage=damage))
-# A worn relic can change a tower volley, grant good morale or raise allies.
-# A positive health budget buys at least one unit. Magic terrain -1 is ordinary ground.
-event("BattleRelic", dict(moment=Choice("towers morale summon"), item=Range(0,170), defending=bool, level=Range(-32768,32767),
-                          ballistics=mastery, terrain=integer, magic=integer, dragon=bool),
-      dict(shots=Range(0,5), cheerful=bool, unit=creatureId, health=stock))
+# A tower consults the defender first. A volley of -1 passes to the next
+# participant. Relics identifies the expanded versions of the last three
+# Complete artifacts. A positive summoning budget buys at least one unit.
+event("BattleRelic", dict(moment=Choice("towers morale summon answer strike study"), worn=wornItems, defending=bool,
+                          level=Range(-32768,32767), ballistics=mastery, terrain=integer, magic=integer,
+                          relics=Array(bool,3), unit=creatureId, dragon=bool, undead=bool, shooting=bool),
+      dict(shots=Range(-1,5), cheerful=bool, unit=creatureId, health=stock, retaliate=bool, extraStrike=bool, study=bool))
 event("GearPower", dict(worn=wornItems, diplomacy=mastery, unit=creatureId,
                         level=integer, living=bool, undead=bool),
       dict(diplomacy=mastery, strength=Range(1,10), attack=stat, defense=stat, health=amount, speed=stat))
@@ -2246,13 +2257,14 @@ event("HeroLevel", dict(phase=Choice("prepare lessons award learned batch enter"
 materialCost=record("MaterialCost", units=Array(stock,6))
 # Luck of an attack: chance and damage in percent. The same numbers stand in
 # the message behind the luck picture of the hero window.
-# Recovery, trophies and supplies each start at the attacker. A listener
+# Recovery, spoils, trophies and supplies each start at the attacker. A listener
 # can advance to either participant up to five times. Each step reads the
 # actor again. An extra creature, spell or artifact request resumes that
 # same step once. Human means either combatant is human, interactive means
 # the current player is local. A defeated hero can still recover equipment.
 recipient = record("BattleRecipient", side=Range(0,1), id=integer, owner=integer,
                    retained=bool, atTurn=bool, seated=bool, leader=adventurer, name=Text(36),
+                   selected=bool, guarding=bool, experience=stock, claimed=stock, rings=stock,
                    plan=workshopPlan, materials=Array(materialCost,7), troops=Array(troop,7),
                    mithril=bool, lost=Array(stock,7), vitality=Array(stock,7), crowd=Array(stock,7),
                    names=Array(Text(64),7), vacant=Array(bool,3), healed=stock,
@@ -2262,16 +2274,22 @@ recipient = record("BattleRecipient", side=Range(0,1), id=integer, owner=integer
 # Restore bits address slots 13, 14 and 15. Credit names the gold counter
 # that tracks a resource award. The artifact pool reserves the first draw
 # before the second call. A zero quality there keeps the reserved item.
-fieldAward = record("FieldAward", kind=Choice("none offer recover restore mana resource creature experience artifact spell primary"),
+# Stow grants a specific item without a draw. A nonzero token (1..31)
+# marks its bit in claimed only when the item entered the backpack.
+# The careers provider owns the tokens and may advance each progress
+# field once per retained participant in spoils.
+fieldProgress = record("FieldProgress", sets=Array(bool,3), ring=bool, chamber=bool, battle=bool, duel=bool)
+fieldAward = record("FieldAward", kind=Choice("none offer recover restore mana resource creature experience artifact spell primary stow movement"),
                     recruit=Range(-1,6), count=amount, cost=Array(stock,7), denied=bool, compensation=amount,
                     offer=Text(480), insult=Text(420), slot=Array(Range(-1,6),3),
                     healed=Array(stock,3), notes=Array(Text(200),3), mana=integer, restore=Range(0,7),
                     time=amount, service=stat, credit=Choice("none estates treatment loot"),
-                    item=integer, amount=stock, quality=Range(0,16), show=Choice("none map coins find"),
+                    item=integer, amount=stock, quality=Range(0,16), show=Choice("none map coins find notice"),
+                    token=Range(0,31), progress=fieldProgress,
                     hint=Text(200), text=Text(300))
 # Final runs after recovery. Outcomes there use the original participants
 # even after a hire. The wallet and army are the winning map hero's.
-event("BattleReward", dict(stage=Choice("final recovery trophies supplies earnings defeat adventure"), recipient=recipient,
+event("BattleReward", dict(stage=Choice("final recovery trophies supplies earnings defeat adventure spoils"), recipient=recipient,
                            encounter=battleEncounter, options=challenge,
                            request=Choice("direct creatures spells artifact"), simulated=bool, finishHeroes=bool, surrendered=bool, retreated=bool,
                            town=bool, fortified=bool, side=Range(-1, 1),
@@ -2478,12 +2496,6 @@ event("OfficerSpell",dict(officer=officer, casting=Range(0,69), target=bool, wor
            summon=creatureId, speed=Range(0,99), mark=Range(0,69), turns=stat, markRank=mastery))
 
 
-# After a battle, for one of its heroes, in the order of the scripts. "claimed"
-# are the class artifacts this hero has found. The goods belong to this hero's player.
-event("BattlePrize",dict(phase=Choice("cornucopia tomes trophy relic medal boots summoner"), leader=adventurer, name=Text(36),
-                         experience=stock, claimed=Range(0,511)),
-      dict(resource=Range(-1,6), amount=amount, experience=stock, stat=Range(-1,3), relic=Range(-1,169),
-           movement=amount, text=Text(260), picture=Range(-1,48), item=amount, unit=creatureId, recruits=amount))
 # The morning of a hero from the second day on. "supplies" are the artifacts 109
 # to 117 and the Cornucopia: how many the hero wears and has at all.
 event("CareerDay",dict(phase=Choice("growth firebird estates statue pendant stores glyph"), leader=adventurer, name=Text(36),
@@ -2692,9 +2704,9 @@ event("GuildAction",dict(stage=Choice("seed library choose"),faction=Range(0,8),
 # The Commander offer belongs to the arriving, visiting or garrison hero in
 # leader. The same listener receives the selected class in input (9 = default).
 # Its private cells belong to that hero and commit only with a paid offer.
-townSource=Choice("menu building commander activate")
+townSource=Choice("menu building commander activate arrival")
 townStep=Choice("start input purchased closed")
-townResponse=Choice("none panel timeMarket offer construct")
+townResponse=Choice("none panel timeMarket offer construct secure")
 townRecruit=Choice("none hire revive")
 candidate=record("TownCandidate",status=Choice("absent alive dead"),faction=Range(0,8),
      level=Range(0,74),mage=Range(0,5),guild=Array(Text(300),3),bonus=Range(0,32767),
@@ -2708,12 +2720,17 @@ townWorks=record("TownWorks", available=Array(bool,44), garrison=Array(Range(-1,
 townPayer=Choice("none garrison visitor")
 townConstruction=record("TownConstruction", payer=townPayer, slot=Range(0,18), count=Range(0,4),
                         buildings=Array(Range(0,43),4), prompt=prompt)
+# An arrival can pledge one equipped item. Locked days run first, then
+# the recovery period. Zero days is a notice and never takes the item.
+townArrival=record("TownArrival", inventory=inventory, locked=stock, recovery=stock)
+gateOffer=record("GateOffer", slot=Range(0,18), building=Range(0,43), text=Text(420),
+                 days=Range(0,365), recovery=Range(0,365))
 event("TownCommand",dict(city=townContext,origin=townSource,building=integer,npc=candidate,works=townWorks,
-     demolition=bool,built=Array(bool,44),
+     demolition=bool,built=Array(bool,44),arrival=townArrival,
      key=Text(24),step=townStep,
      leader=adventurer,plan=workshopPlan,wallet=wallet,skillSheet=Text(16),input="Window"),
      dict(action=townResponse,view="WindowResult",payment=resourceDelta,
-          upgrade=rankChange,resumeDemolition=bool,offer=commanderOffer,construction=townConstruction),actions=True)
+          upgrade=rankChange,resumeDemolition=bool,offer=commanderOffer,construction=townConstruction,gate=gateOffer),actions=True)
 event("StackWalk",dict(creature=creatureId,wide=bool,start=integer,goal=integer),
        dict(cancel=bool))
 

@@ -1,5 +1,4 @@
-// The cups of the hero screen and the window with a hero's curses. The engine
-// of WoG has them in every game, whatever the scripts do.
+// The two hero status controls use the installed WoG graphics and language.
 #include "platform.h"
 #include "terrain.h"
 #include "includes.h"
@@ -14,6 +13,7 @@
 #include "era.h"
 #include "era_language.h"
 #include "era_curses.h"
+#include "era_hero_view.h"
 #include "era_wog_text.h"
 #include "era_emissary.h"
 #include "era_fate.h"
@@ -22,16 +22,27 @@
 #include "bridge.h"
 
 #include <stdio.h>
+#include <string.h>
 #include <string>
 #include <vector>
 
 namespace Era {
-// The permanent marker uses the original length to recognize 9999.
-std::string FateLine::hint() const
+std::string FateLine::hint(const hero& who) const
 {
     const std::string duration = permanent ? std::string(wogText(Wog::PermanentCurse))
         : fillText(wogText(Wog::CurseDuration), numberText(value), numberText(days));
-    return std::string("{") + Wog::curseName(kind) + "}\n(" + duration + ")";
+    HeroDetail e = {0};
+    e.topic = TopicFate;
+    e.subject = kind;
+    e.amount = value;
+    e.days = days;
+    e.permanent = permanent;
+    strncpy(e.name, Wog::curseName(kind), sizeof(e.name)-1);
+    strncpy(e.base, duration.c_str(), sizeof(e.base)-1);
+    DetailNote note;
+    if (heroDetail(who, e, note))
+        return note.text;
+    return std::string(e.name) + "\n" + duration;
 }
 
 namespace {
@@ -48,7 +59,7 @@ class CurseWindow : public HintWindow {
     enum { Line = 2, Rule = 3, First = 11, Row = 13, Step = 45, Margin = 18, Width = 620 };
 
 public:
-    explicit CurseWindow(const std::vector<FateLine>& all)
+    CurseWindow(const hero& who, const std::vector<FateLine>& all)
         : HintWindow(Width, 92 + Step * ((all.size() + Row - 1) / Row), Line)
     {
         frame(gpGame->GetLocalPlayerGamePos(), false);
@@ -60,7 +71,7 @@ public:
             const FateLine& one = all[i];
             append(new iconWidget(Margin + int(i % Row) * Step, Margin + int(i / Row) * Step, 44, 44,
                                   First + i, "WoGCurse.def", one.kind));
-            hint(First + i, one.hint());
+            hint(First + i, one.hint(who));
         }
         okay(520, height - 53, DIALOG_RETURN_OK, "iOkay.def", KEYCODE_ENTER);
         static_cast<button*>(GetWidget(DIALOG_RETURN_OK))->set_hotkey(KEYCODE_ESCAPE);
@@ -84,7 +95,7 @@ public:
 bool cupsShown()
 {
     static int s_there = -1;
-    if (!plugins())
+    if (!handles(onHeroSheet))
         return false;
     if (s_there < 0)
         s_there = havePicture("of a hero", "ZGodBon.def", true);
@@ -106,40 +117,51 @@ widget* newCup(Cup cup, int id)
     return new iconWidget(x, moved ? 171 : 180, 44, 44, id, "ZGodBon.def");
 }
 
+static bool cupDetails(const hero& who, Cup cup, DetailNote& note, std::vector<FateLine>& all)
+{
+    HeroDetail e = {0};
+    if (cup == GodCup) {
+        e.topic = TopicBlessing;
+        e.subject = emissary(&who);
+        e.amount = emissaryPoints(&who);
+        if (e.subject >= 0) {
+            strncpy(e.name, Wog::emissarySkill(e.subject), sizeof(e.name)-1);
+            const std::string text = fillText(wogText(Wog::EmissaryBlessing), e.name, numberText(e.amount));
+            strncpy(e.base, text.c_str(), sizeof(e.base)-1);
+        } else {
+            strncpy(e.base, wogText(Wog::NoBlessing), sizeof(e.base)-1);
+        }
+    } else {
+        listFates(&who, all);
+        e.topic = TopicCurses;
+        e.amount = int(all.size());
+        strncpy(e.base, wogText(Wog::NoCurses), sizeof(e.base)-1);
+    }
+    return heroDetail(who, e, note);
+}
+
 int cupFrame(const hero* who, Cup cup)
 {
-    if (cup == CurseCup)
-        return 5;
-    const int god = emissary(who);
-    return god < 0 ? 6 : god;
+    DetailNote note;
+    std::vector<FateLine> all;
+    return who && cupDetails(*who, cup, note, all) ? note.cup : 6;
 }
 
 bool openCup(const hero* who, Cup cup, bool popup)
 {
-    if (!cupsShown())
+    if (!who || !cupsShown())
         return false;
-    const int type = popup ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT;
-    if (cup == GodCup) {
-        const int god = emissary(who);
-        if (god < 0) {
-            NormalDialog(wogText(Wog::NoBlessing), type);
-            return true;
-        }
-        // BlessesDescr (0x754D69) uses the name of the skill from the
-        // same zmess00.txt table as the message around it.
-        const std::string text = fillText(wogText(Wog::EmissaryBlessing), Wog::emissarySkill(god), numberText(emissaryPoints(who)));
-        NormalDialog(text.c_str(), type);
-        return true;
-    }
+    DetailNote note;
     std::vector<FateLine> all;
-    listFates(who, all);
-    if (all.empty()) {
-        NormalDialog(wogText(Wog::NoCurses), type);
+    if (!cupDetails(*who, cup, note, all))
+        return false;
+    if (!note.showFates || all.empty()) {
+        NormalDialog(note.text, popup ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT);
         return true;
     }
     // The right button opens the same window, and it stays open.
     if (havePicture("of the curses", "WoGCurse.def", true)) {
-        CurseWindow window(all);
+        CurseWindow window(*who, all);
         window.open();
     }
     return true;

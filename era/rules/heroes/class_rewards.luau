@@ -271,13 +271,18 @@ local function reward(e: E.BattleReward, out: E.BattleRewardResult)
             end
             if e.step == 4 then out.next = "defender" end
         end
+    elseif e.stage == "spoils" then
+        D.spoils(e, out)
     elseif e.stage == "trophies" and h.retained then
         r.kind = "mana"
         r.mana = h.mana + M.refill(h.leader, h.plan, h.mana, h.maximum)
     elseif e.stage == "supplies" then
         if e.step < 2 then
+            D.supplies(e, r)
+            out.next = "attacker"
+        elseif e.step < 4 then
             repair(e, out)
-            if e.step == 0 then
+            if e.step == 2 then
                 out.next = "defender"
             elseif e.human and e.interactive then
                 out.next = "attacker"

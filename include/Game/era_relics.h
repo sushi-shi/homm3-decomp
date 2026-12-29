@@ -11,7 +11,7 @@ void snapshotInventory(Inventory& inventory,const hero& who);
 bool matchesInventory(const Inventory& inventory,const hero& who);
 
 // The primary skill bonus of the item itself, before combination and set effects.
-int wornBonus(int item,int skill,int level);
+int wornBonus(int item,int skill);
 // The sum applied by equip_artifact, including locked combination pieces.
 int equippedBonus(const hero& who,int skill);
 
@@ -43,8 +43,5 @@ bool relicList(const hero* h,int item,std::string& text);
 bool eagleSet(const hero* h);
 void battleOwners(const hero* attacker,const hero* defender);
 bool keptOwner(const hero* h,int side);
-void setPrizes(hero* const* sides,bool human,int winner);
-void setWins(hero* h);
-void bankPrizes(hero* h,bool human,int winner);
 }
 #endif

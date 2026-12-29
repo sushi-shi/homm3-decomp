@@ -16,6 +16,7 @@
 #include "era.h"
 #include "era_creatures.h"
 #include "era_dialog.h"
+#include "era_town_menu.h"
 #include "era_gear.h"
 #include "era_changes.h"
 #include "era_inventory.h"
@@ -40,6 +41,7 @@
 #include "state.h"
 
 #include <vector>
+#include <memory>
 #include <stdio.h>
 #include <limits.h>
 #include <string.h>
@@ -66,23 +68,26 @@ static void wear(int (&worn)[kNumArtifactTypes],const hero* who)
     }
 }
 
-// WoG 143 turns a relic for commanders into a minor artifact when it places
-// the first one. The save keeps that.
+// The original save used row zero for the ten commander items. New
+// conversions can change any named artifact, using the following rows.
 static void restoreMinor()
 {
-    int items = read(MinorArtifacts, 0);
-    for (int i = 0; i < 10; ++i)
-        if (items & (1 << i))
-            artifactTable[eArtifactAxeOfSmashing + i].m_class = ArtifactClassMinor;
+    const int legacy = read(MinorArtifacts, 0);
+    for (int item = 0; item < kNumArtifactTypes; ++item) {
+        const int i = item - eArtifactAxeOfSmashing;
+        if ((unsigned(i) < 10 && (legacy & (1 << i))) ||
+            (read(MinorArtifacts, 1 + item / 30) & (1 << (item % 30))))
+            artifactTable[item].m_class = ArtifactClassMinor;
+    }
 }
 
 void makeMinor(int item)
 {
-    int i = item - eArtifactAxeOfSmashing;
-    if (unsigned(i) >= 10)
+    if (unsigned(item) >= kNumArtifactTypes || !artifactTable[item].m_name)
         return;
-    store(MinorArtifacts, 0, read(MinorArtifacts, 0) | (1 << i));
-    restoreMinor();
+    const int row = 1 + item / 30;
+    store(MinorArtifacts, row, read(MinorArtifacts, row) | (1 << (item % 30)));
+    artifactTable[item].m_class = ArtifactClassMinor;
 }
 
 void configureGear(bool loading)
@@ -97,42 +102,59 @@ void configureGear(bool loading)
         }
     }
     resetGear();
-    if (!handles(onGearRoll) || !artifactTable[eArtifactAxeOfSmashing].m_name ||
-        !artifactTable[eArtifactAxeOfSmashing].m_name[0])
+    if (!handles(onGearRoll))
         return;
     GearRollResult& r = s_assignment;
-    if (loading && read(GearSeed,0)) {
+    const int version = loading ? read(GearSeed,0) : 0;
+    if (version) {
         for (int i = 0; i < 10; ++i) {
             unsigned value = read(GearSeed,i+1);
+            r.items[i] = version == 1 ? eArtifactAxeOfSmashing + i : int(value >> 17 & 255) - 1;
+            r.enable[i] = version == 1 || (value & (1 << 25)) != 0;
             r.slots[i] = value & 15;
             r.values[i] = value >> 4 & 7;
             r.mask[i] = value >> 8 & 15;
-            r.lessons[i] = int(value >> 12)-1;
+            r.lessons[i] = int(value >> 12 & 31)-1;
         }
     } else {
         GearRoll e = {{0}};
         int i;
         for (i = 0; i < kNumSecSkills; ++i)
             e.available[i] = !gpGame->m_ssDisabled[i];
+        for (i = 0; i < kNumArtifactTypes; ++i)
+            e.present[i] = artifactTable[i].m_name && artifactTable[i].m_name[0];
         e.warfare = handles(onWarfare);
         for (i = 0; i < 10; ++i)
-            r.lessons[i] = -1;
-        if (!emit(e,r))
+            r.items[i] = r.lessons[i] = -1;
+        if (!emit(e,r)) {
+            resetGear();
             return;
-        store(GearSeed,0,1);
+        }
+        store(GearSeed,0,2);
         for (i = 0; i < 10; ++i)
-            store(GearSeed,i+1,r.slots[i] | r.values[i]<<4 | r.mask[i]<<8 | (r.lessons[i]+1)<<12);
+            store(GearSeed,i+1,r.slots[i] | r.values[i]<<4 | r.mask[i]<<8 | (r.lessons[i]+1)<<12 |
+                  (r.items[i]+1)<<17 | r.enable[i]<<25);
     }
+    bool assigned[kNumArtifactTypes] = {false};
     for (int i = 0; i < 10; ++i) {
-        TArtifactTraits& t = artifactTable[eArtifactAxeOfSmashing+i];
-        if (!t.m_name || !t.m_name[0] || !r.slots[i] || r.slots[i] > 9 || !r.values[i] ||
-            r.values[i] > 5 || r.lessons[i] < -1 || r.lessons[i] >= kNumSecSkills) {
+        const int id = r.items[i];
+        if (id < eArtifactCentaursAxe || id >= kNumArtifactTypes || assigned[id] ||
+            (id >= kNumArtifacts && id < eArtifactAxeOfSmashing)) {
             r.slots[i] = 0;
             continue;
         }
+        TArtifactTraits& t = artifactTable[id];
+        if (!t.m_name || !t.m_name[0] || !r.slots[i] || r.slots[i] > 9 || !r.values[i] ||
+            r.values[i] > 5 || r.lessons[i] < -1 || r.lessons[i] >= kNumSecSkills ||
+            ((t.m_comboType >= 0 || t.m_targetCombo >= 0) && r.slots[i] != t.m_allowableSlotMask)) {
+            r.slots[i] = 0;
+            continue;
+        }
+        assigned[id] = true;
         t.m_allowableSlotMask = r.slots[i];
-        t.m_disabled = false;
-        GearText e = {eArtifactAxeOfSmashing+i,r.values[i]};
+        if (r.enable[i])
+            t.m_disabled = false;
+        GearText e = {id,r.values[i]};
         // A map can leave fewer than ten eligible skills. Remaining
         // pieces still grant their primary bonus without a duplicate loan.
         if (r.lessons[i] >= 0)
@@ -145,11 +167,18 @@ void configureGear(bool loading)
     }
 }
 
+static int gearRow(int item)
+{
+    for (int i=0; i<10; ++i)
+        if (s_assignment.slots[i] && s_assignment.items[i]==item)
+            return i;
+    return -1;
+}
+
 int gearBonus(int item,int skill)
 {
-    int i = item-eArtifactAxeOfSmashing;
-    return unsigned(i)<10 && s_assignment.slots[i] && (s_assignment.mask[i] & (1<<skill))
-        ? s_assignment.values[i] : 0;
+    const int i=gearRow(item);
+    return i>=0 && (s_assignment.mask[i] & (1<<skill)) ? s_assignment.values[i] : 0;
 }
 
 BattleGear::BattleGear(Phase phase) : m_previous(s_temporary)
@@ -167,8 +196,8 @@ bool temporaryEquipment() { return s_temporary; }
 
 int gearLesson(int item)
 {
-    const int i = item-eArtifactAxeOfSmashing;
-    return unsigned(i)<10 && s_assignment.slots[i] ? s_assignment.lessons[i] : -1;
+    const int i=gearRow(item);
+    return i>=0 ? s_assignment.lessons[i] : -1;
 }
 
 // A hero who starts anew has all weekly effects switched on (stdlib line 205).
@@ -240,61 +269,70 @@ i32 heroBlast(const combatManager& battle,const hero* caster,i32 damage)
     return emit(e,r) ? r.damage : damage;
 }
 
-// The last three Complete IDs have different meanings in the WoG
-// expansion sheet. Only that sheet can supply these relics.
-static bool activeRelic(int id)
-{
-    // Advanced Classes takes their Wake of Gods effects away (590-595). A ban does not.
-    return relicAvailable(id) && !advancedClasses();
-}
+enum RelicMoment { RelicTowers, RelicMorale, RelicSummon, RelicAnswer, RelicStrike, RelicStudy };
 
-enum RelicMoment { RelicTowers, RelicMorale, RelicSummon };
+static bool battleRelic(const hero* who, RelicMoment moment, int side, BattleRelicResult& result,
+                        const army* stack = NULL, const combatManager* battle = NULL)
+{
+    if (!who || !handles(onBattleRelic))
+        return false;
+    BattleRelic e = {moment};
+    wear(e.worn,who);
+    e.defending = side == COMBAT_DEFENDER;
+    e.level = who->Level;
+    e.ballistics = who->SSLevel[eSecSkillSiegeBallistics];
+    e.terrain = battle && battle->EventCell ? battle->EventCell->GroundSet : -1;
+    e.magic = battle ? battle->m_magicTerrain : -1;
+    // The last three Complete IDs have different meanings in the expansion sheet.
+    for (int i=0; i<3; ++i)
+        e.relics[i] = relicAvailable(kNumArtifacts - 3 + i);
+    e.unit = -1;
+    if (stack) {
+        if (unsigned(stack->armyType)<kNumCreatureAndSiegeWeaponTypes)
+            e.unit = stack->armyType;
+        e.dragon = stack->Is(creatureDragon);
+        e.undead = stack->Is(creatureUndead);
+        e.shooting = stack->Is(creatureShootingArmy);
+    }
+    memset(&result,0,sizeof(result));
+    result.shots = result.unit = -1;
+    return emit(e,result);
+}
 
 int towerShots(const combatManager& battle)
 {
-    if (!activeRelic(142) || !handles(onBattleRelic))
-        return 1;
-    // The towers follow their own Arrow first.
     for (int side=1; side>=0; --side) {
-        const hero* who=battle.Heroes[side];
-        if (!who || !who->IsWieldingArtifact(TArtifact(142)))
-            continue;
-        BattleRelic e={RelicTowers,142,side,who->Level,who->SSLevel[eSecSkillSiegeBallistics]};
-        BattleRelicResult r={1,0,-1};
-        return emit(e,r) ? r.shots : 1;
+        BattleRelicResult r;
+        if (battleRelic(battle.Heroes[side],RelicTowers,side,r,NULL,&battle) && r.shots>=0)
+            return r.shots;
     }
     return 1;
 }
 
 bool relicMorale(const hero* who,const army& unit)
 {
-    if (!who || !plugins() || !handles(onBattleRelic) || !who->IsWieldingArtifact(eArtifactDragonheart))
-        return false;
-    BattleRelic e={RelicMorale,eArtifactDragonheart,unit.group==COMBAT_DEFENDER,who->Level};
-    e.dragon=unit.Is(creatureDragon) && !unit.Is(creatureUndead);
-    BattleRelicResult r={1,0,-1};
-    return emit(e,r) && r.cheerful;
+    BattleRelicResult r;
+    return battleRelic(who,RelicMorale,unit.group,r,&unit) && r.cheerful;
 }
 
-static bool wears(const army* a,TArtifact item)
+bool eagleSet(const hero* who)
 {
-    const hero* who=plugins() ? a->get_controller() : NULL;
-    return who && who->IsWieldingArtifact(item);
+    BattleRelicResult r;
+    return battleRelic(who,RelicStudy,0,r) && r.study;
 }
 
-// HasArt157 (0x441AFF): the Crimson Shield of Retribution lets an army answer
-// also those who cannot be struck back.
 bool answersAll(const army* target)
 {
-    return wears(target,eArtifactCrimsonShieldOfRetribution) && target->retaliationCount>0 &&
-        !target->spellInfluence[eSpellStoneGaze];
+    BattleRelicResult r;
+    return handles(onBattleRelic) && target->retaliationCount>0 && !target->spellInfluence[eSpellStoneGaze] &&
+        battleRelic(target->get_controller(),RelicAnswer,target->group,r,target) && r.retaliate;
 }
 
-// HasArt158 (0x441C01): one more blow with the Barbarian Lord's Axe of Ferocity.
 bool extraBlow(const army* actor,const army* target)
 {
-    return target->numTroops>0 && actor->numTroops>0 && !actor->Is(creatureShootingArmy) &&
-        !actor->IsIncapacitated() && wears(actor,eArtifactBarbarianLordsAxeOfFerocity);
+    BattleRelicResult r;
+    return handles(onBattleRelic) && target->numTroops>0 && actor->numTroops>0 && !actor->IsIncapacitated() &&
+        battleRelic(actor->get_controller(),RelicStrike,actor->group,r,actor) && r.extraStrike;
 }
 
 static int s_dragonCount;
@@ -307,14 +345,10 @@ int dragonCount()
 // replace the elemental the hero can call later.
 void dragonheart(combatManager& battle,hero* who)
 {
-    if (!who || !plugins() || !handles(onBattleRelic) || !who->IsWieldingArtifact(eArtifactDragonheart))
-        return;
     const int side=battle.currControl;
-    BattleRelic e={RelicSummon,eArtifactDragonheart,side,who->Level};
-    e.terrain=battle.EventCell ? battle.EventCell->GroundSet : -1;
-    e.magic=battle.m_magicTerrain;
-    BattleRelicResult r={1,0,-1};
-    if (!emit(e,r) || r.health<=0 || r.unit<0 || !unitAvailable(r.unit))
+    BattleRelicResult r;
+    if (unsigned(side)>=2 || !battleRelic(who,RelicSummon,side,r,NULL,&battle) ||
+        r.health<=0 || r.unit<0 || !unitAvailable(r.unit))
         return;
     const TCreatureType before=battle.SummonedElemental[side];
     const int saved=s_dragonCount;
@@ -324,76 +358,129 @@ void dragonheart(combatManager& battle,hero* who)
     battle.SummonedElemental[side]=before;
 }
 
-// The state of a town's gate: days locked, days until the key returns and the
-// hero who gets it.
-enum { GateLocked, GateHeld, GateHero, GATE_FIELDS=4 };
+// The fourth row holds the pledged item plus one. In older saves every
+// existing pledge was a Gate Key and this row was empty.
+enum { GateLocked, GateHeld, GateHero, GateItem, GATE_FIELDS=4 };
 
 bool gateLocked(const NewmapCell& cell)
 {
-    return plugins() && cell.type==TOWN && cell.is_trigger && read(TownGate,cell.extraInfo*GATE_FIELDS+GateLocked)>0;
+    return running() && cell.type==TOWN && cell.is_trigger && read(TownGate,cell.extraInfo*GATE_FIELDS+GateLocked)>0;
 }
 
-// CloseCastleGate: the Gate Key locks a town of a player at this computer. The
-// computer never uses it.
+static bool validGateOffer(const TownCommand& e,const TownCommandResult& r)
+{
+    const GateOffer& offer=r.gate;
+    const CommanderOffer empty={0};
+    if (r.action!=TownResponseSecure || !offer.text[0] || constructionRequested(r) ||
+        r.resumeDemolition || r.view.count || r.view.box.kind || memcmp(&r.offer,&empty,sizeof(empty)) ||
+        r.upgrade.rank || r.upgrade.index || r.upgrade.expected)
+        return false;
+    for (int i=0; i<=NUM_RESOURCES; ++i)
+        if (r.payment.change[i])
+            return false;
+    const int item=e.arrival.inventory.body[offer.slot];
+    if (item<eArtifactCentaursAxe || (item>=kNumArtifacts && item<eArtifactAxeOfSmashing) ||
+        (offer.slot>=eArtifactSlotWarMachine1 && offer.slot<=eArtifactSlotSpellbook))
+        return false;
+    if (!offer.days)
+        return !offer.recovery;
+    return !e.arrival.locked && !e.arrival.recovery && offer.recovery>0;
+}
+
 void offerGateKey(hero* who,town* city)
 {
-    if (!plugins() || !who || !city || city->playerOwner!=who->playerOwner ||
-        !gpGame->IsLocalHuman(who->playerOwner))
+    Listener listener;
+    if (!who || !city || !firstListener(onTownCommand,listener) ||
+        unsigned(who->playerOwner)>=kNumPlayers || unsigned(who->id)>=kNumHeroes ||
+        city->playerOwner!=who->playerOwner || !gpGame->IsLocalHuman(who->playerOwner) ||
+        unsigned(city->id)>=gpGame->townPool.size() || &gpGame->townPool[city->id]!=city ||
+        unsigned(city->townType)>=kNumTownTypes || gpGame->GetHero(THeroID(who->id))!=who)
         return;
-    int slot=-1;
-    for (int i=0; i<kNumArtifactSlots; ++i)
-        if (who->get_artifact(TArtifactSlot(i)).type==eArtifactGateKey)
-            slot=i;
+
+    const MemoryActor visitor=MemoryActor::forHero(who->id,who->playerOwner);
+    const MemoryActor townOwner=MemoryActor::forTown(city->id,city->playerOwner);
     const int key=city->id*GATE_FIELDS;
-    if (slot<0 || read(TownGate,key+GateLocked))
+    const int day=gpGame->get_current_turn();
+    TownCommand e={{0}};
+    if (!visitor.current() || !townOwner.current() || !snapshotTownCommand(e,*city,who->playerOwner,who))
         return;
-    const int held=read(TownGate,key+GateHeld), building=RES_BUILDING_TT_0+city->townType;
-    if (held) {
-        NormalDialog(format_string("This town may not be locked for another %i days",held).c_str(),
-                     NORMAL_DIALOG_DEFAULT,-1,-1,building,7,RES_ARTIFACT,eArtifactGateKey,-1,0,-1,0);
+    e.origin=TownSourceArrival;
+    e.arrival.locked=read(TownGate,key+GateLocked);
+    e.arrival.recovery=read(TownGate,key+GateHeld);
+    snapshotInventory(e.arrival.inventory,*who);
+
+    std::auto_ptr<TownCommandResult> storage(new TownCommandResult);
+    TownCommandResult& r=*storage;
+    do {
+        memset(&r,0,sizeof(r));
+        if (!emitOne(listener,e,r) || !r.action)
+            continue;
+        if (!validGateOffer(e,r)) {
+            rejectRequest(listener,"invalid town lock or pledged item");
+            continue;
+        }
+        const GateOffer& offer=r.gate;
+        const int item=e.arrival.inventory.body[offer.slot];
+        NormalDialog(offer.text,offer.days ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT,-1,-1,
+                     RES_BUILDING_TT_0+city->townType,offer.building,RES_ARTIFACT,item,-1,0,-1,0);
+        if (!offer.days || gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT)
+            return;
+        if (!visitor.current() || !townOwner.current() || !activeListener(listener) ||
+            day!=gpGame->get_current_turn() || city->townType!=e.city.faction ||
+            read(TownGate,key+GateLocked) || read(TownGate,key+GateHeld) ||
+            !matchesInventory(e.arrival.inventory,*who)) {
+            rejectRequest(listener,"town, hero or equipment changed during the offer");
+            return;
+        }
+        const int rows=2+int(!read(TownGate,key+GateItem))+
+                       int(who->id && !read(TownGate,key+GateHero));
+        if (!fitsState(rows)) {
+            rejectRequest(listener,"no room for the town lock");
+            return;
+        }
+        store(TownGate,key+GateLocked,offer.days);
+        store(TownGate,key+GateHeld,offer.recovery);
+        store(TownGate,key+GateHero,who->id);
+        store(TownGate,key+GateItem,item+1);
+        gpAdvManager->GetCell(city->get_location())->IsBlocked=1;
+        who->remove_artifact(TArtifactSlot(offer.slot));
         return;
-    }
-    NormalDialog("You may Lock a Town gate for 5 days.\n\nDo you want to do it?",
-                 NORMAL_DIALOG_YESNO,-1,-1,building,7,RES_ARTIFACT,eArtifactGateKey,-1,0,-1,0);
-    if (gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT)
-        return;
-    store(TownGate,key+GateLocked,5);
-    store(TownGate,key+GateHeld,5);
-    store(TownGate,key+GateHero,who->id);
-    who->remove_artifact(TArtifactSlot(slot));
-    gpAdvManager->GetCell(city->get_location())->IsBlocked=1;
+    } while (nextListener(listener));
 }
 
-// Each town's key has its own cooldown. A full backpack delays the
-// return for that hero without delaying any other town.
+// A full backpack delays the return for this town alone.
 void gateDay()
 {
-    if (!plugins())
+    if (!running())
         return;
     for (int i=0; i<int(gpGame->townPool.size()); ++i) {
         town& city=gpGame->townPool[i];
         const int key=city.id*GATE_FIELDS;
         const int locked=read(TownGate,key+GateLocked), held=read(TownGate,key+GateHeld);
-        if (locked) {
+        if (locked>0) {
             store(TownGate,key+GateLocked,locked-1);
             if (locked==1)
                 gpAdvManager->GetCell(city.get_location())->IsBlocked=0;
-        } else if (held) {
+        } else if (held>0) {
             if (held==1) {
                 const int id=read(TownGate,key+GateHero);
-                if (unsigned(id)>=kNumHeroes ||
-                    !gpGame->GetHero(THeroID(id))->add_to_backpack(type_artifact(eArtifactGateKey),-1))
+                const int saved=read(TownGate,key+GateItem);
+                const int item=saved ? saved-1 : eArtifactGateKey;
+                hero* h=unsigned(id)<kNumHeroes ? gpGame->GetHero(THeroID(id)) : NULL;
+                if (!canReceiveArtifact(h,item,true) || !h->add_to_backpack(type_artifact(TArtifact(item)),-1))
                     continue;
+                store(TownGate,key+GateHero,0);
+                store(TownGate,key+GateItem,0);
             }
             store(TownGate,key+GateHeld,held-1);
         }
     }
 }
 
-// The creatures that a hero's Monster's Power has chosen for this week.
+// The weekly blessing is granted by a validated TurnActor order.
 bool prayedFor(int unit)
 {
-    return activeRelic(143) && unitAvailable(unit) &&
+    return running() && unitAvailable(unit) &&
         read(PrayerWeek,unit)==(gpGame->get_current_turn()-1)/7+1;
 }
 

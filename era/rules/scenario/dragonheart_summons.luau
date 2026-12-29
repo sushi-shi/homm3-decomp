@@ -65,15 +65,20 @@ local function dragon(terrain: number, magic: number): number
 end
 
 local function relic(e: E.BattleRelic, r: E.BattleRelicResult)
-    if e.item == C.item.goldTowerArrow and e.moment == "towers" then
-        r.shots = if e.defending then 2 + e.ballistics else 0
-    elseif e.item == C.item.dragonheart then
-        if e.moment == "morale" then
-            r.cheerful = e.dragon
-        elseif e.moment == "summon" then
-            r.unit = dragon(e.terrain, e.magic)
-            r.health = math.max(1, e.level * 100)
+    local worn, item = e.worn, C.item
+    if e.moment == "towers" then
+        if e.relics[1] and worn[item.goldTowerArrow] > 0 and not G.enabled("advanced_classes") then
+            r.shots = if e.defending then 2 + e.ballistics else 0
         end
+    elseif e.moment == "answer" and worn[item.crimsonShieldOfRetribution] > 0 then
+        r.retaliate = true
+    elseif e.moment == "strike" and not e.shooting and worn[item.barbarianLordsAxeOfFerocity] > 0 then
+        r.extraStrike = true
+    elseif e.moment == "morale" and worn[item.dragonheart] > 0 and e.dragon and not e.undead then
+        r.cheerful = true
+    elseif e.moment == "summon" and worn[item.dragonheart] > 0 then
+        r.unit = dragon(e.terrain, e.magic)
+        r.health = math.max(1, e.level * 100)
     end
 end
 

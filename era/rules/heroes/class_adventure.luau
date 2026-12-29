@@ -270,7 +270,7 @@ local function morning(e: E.CareerDay, r: E.CareerDayResult)
     end
 end
 
-local function findRegalia(e: E.BattlePrize, r: E.BattlePrizeResult)
+local function findRegalia(e: E.BattleRecipient, r: E.FieldAward)
     local h = e.leader
     if h.level < 20 or not h.human then return end
     local fortune = A.count(A.sets.Fortune, h.worn) >= 4
@@ -283,54 +283,89 @@ local function findRegalia(e: E.BattlePrize, r: E.BattlePrizeResult)
         if h.worn[C.item.cardsOfProphecy] then chance += 1 end
         -- Only the first missing piece of each eligible set gets a roll.
         for _, id in ipairs(A.regalia[i]) do
-            if bit32.band(e.claimed, bit32.lshift(1, id - 161)) ~= 0 then continue end
+            local token = id - C.item.blankHelmet + 1
+            if bit32.btest(e.claimed, bit32.lshift(1, token - 1)) then continue end
             if not A.chance(chance) then break end
-            r.relic = id
+            r.kind = "stow"
+            r.token = token
             r.item = id
-            r.picture = 8
+            r.show = "map"
             r.text = T.advanced_classes.adventure.regalia({path = A.pathName[path]})
             return
         end
     end
 end
 
-local function prize(e: E.BattlePrize, r: E.BattlePrizeResult)
-    local h, text = e.leader, T.advanced_classes.adventure
-    if e.phase == "cornucopia" then
+-- Both surviving bearers get a draw before the attacking hero opens the
+-- tomes. Each following award sees the new level and current equipment.
+local function spoils(e: E.BattleReward, out: E.BattleRewardResult)
+    local hero, r = e.recipient, out.field
+    local h, text = hero.leader, T.advanced_classes.adventure
+    if e.human then
+        if e.step == 0 then out.next = "defender"
+        elseif e.step < 5 then out.next = "attacker" end
+    end
+    if not hero.retained then return end
+    if e.step == 5 or not e.human then
+        r.progress.battle = true
+        r.progress.duel = e.defender >= 0
+        r.progress.chamber = e.side == 0 and hero.guarding
+        for i = 0, 2 do
+            if h.victories[i] >= h.level then continue end
+            local complete = true
+            for _, item in ipairs(A.regalia[i]) do
+                if not h.worn[item] then complete = false end
+            end
+            r.progress.sets[i] = complete
+        end
+    elseif e.step < 2 then
+        r.progress.ring = hero.side == e.side and h.worn[C.item.ringOfTheMagi] and hero.rings < h.level
         if not h.worn[C.item.cornucopia] then return end
         local n = h.level // 10 + 1
-        r.resource = G.roll(0, 6)
-        r.picture = r.resource
-        r.amount = if r.resource < 6 then n + G.roll(0, 3) else n * 500 + 1000 + G.roll(0, 1500)
-        r.item = r.amount
-        r.text = text.cornucopia({hero = e.name})
-    elseif e.phase == "tomes" then
+        r.kind = "resource"
+        r.item = G.roll(0, C.resource.gold)
+        r.amount = if r.item < C.resource.gold then n + G.roll(0, 3) else n * 500 + 1000 + G.roll(0, 1500)
+        r.show = if h.human then "map" else "none"
+        r.text = text.cornucopia({hero = hero.name})
+    elseif e.step == 2 then
         if A.count(A.sets.Tomes, h.worn) ~= 4 then return end
-        r.experience = 1000 + 5 * (math.min(e.experience, 15000000) // 500)
-        r.item = r.experience
-        r.picture = 17
+        r.kind = "experience"
+        r.amount = 1000 + 5 * (math.min(hero.experience, 15000000) // 500)
+        r.show = "map"
         r.text = text.elementalTomes()
-    elseif e.phase == "trophy" then
+    elseif e.step == 3 then
         if A.count(A.sets.Battle, h.worn) ~= 5 or not A.chance(30) then return end
-        r.stat = G.roll(0, 3)
-        r.picture = 31 + r.stat
-        r.item = 1
+        r.kind = "primary"
+        r.item = G.roll(0, 3)
+        r.show = "map"
         r.text = text.battleSet()
-    elseif e.phase == "relic" then
-        findRegalia(e, r)
-    elseif e.phase == "medal" then
-        if not h.worn[C.item.statesmansMedal] then return end
-        r.resource = C.resource.gold
+    elseif e.step == 4 and hero.atTurn then
+        findRegalia(hero, r)
+    end
+end
+
+local function supplies(e: E.BattleReward, r: E.FieldAward)
+    local hero, text = e.recipient, T.advanced_classes.adventure
+    local h = hero.leader
+    if not hero.retained then return end
+    if e.step == 0 then
+        if e.side ~= 0 or not hero.guarding or not h.worn[C.item.statesmansMedal] then return end
+        r.kind = "resource"
+        r.item = C.resource.gold
         r.amount = (1000 + 200 * h.level) * (if vestments(h) then 2 else 1)
+        r.show = if e.human and hero.seated then "notice" else "none"
         r.text = text.medal({gold = r.amount})
-    elseif e.phase == "boots" then
+    elseif hero.selected then
         if not h.worn[C.item.bootsOfPolarity] or not A.chance(25) then return end
-        r.movement = 250
-        r.text = text.boots({movement = r.movement})
+        r.kind = "movement"
+        r.amount = 250
+        r.show = if e.human then "notice" else "none"
+        r.text = text.boots({movement = r.amount})
     end
 end
 
 return table.freeze({
     enter = enter, visited = visited, quote = quote, nobility = nobility, timeMarket = timeMarket,
-    morning = morning, prize = prize, growthRank = growthRank, appeal = appeal, diplomacyPrice = diplomacyPrice,
+    morning = morning, spoils = spoils, supplies = supplies,
+    growthRank = growthRank, appeal = appeal, diplomacyPrice = diplomacyPrice,
 })

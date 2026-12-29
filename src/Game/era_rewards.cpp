@@ -25,6 +25,8 @@
 #include "era_rewards.h"
 #include "era_career.h"
 #include "era_creatures.h"
+#include "era_creature_bank.h"
+#include "era_inventory.h"
 #include "era_engineering.h"
 #include "era_field.h"
 #include "era_relics.h"
@@ -259,8 +261,8 @@ bool applyReward(const Listener& who, const MemoryActor& actor, const BattleRewa
 // Early checkpoints may reward either participant before the winner's
 // final settlement. A continuation always stays with the same listener.
 enum AwardKind { NoAward, OfferTroops, RecoverTroops, RestoreEquipment, RefillMana, GiveGoods,
-                 JoinArmy, GainExperience, KeepArtifact, LearnSpell, RaisePrimary };
-enum AwardPresentation { SilentAward, MapAward, CoinAward, FindAward };
+                 JoinArmy, GainExperience, KeepArtifact, LearnSpell, RaisePrimary, StowArtifact, AddMovement };
+enum AwardPresentation { SilentAward, MapAward, CoinAward, FindAward, NoticeAward };
 enum AwardContinuation { StopAward, NextAttacker, NextDefender, CreatureList, SpellList, ArtifactDraw };
 enum AwardRequest { DirectAward, CreatureRequest, SpellRequest, ArtifactRequest };
 
@@ -275,9 +277,14 @@ void describe(BattleReward& b, hero* h, int side, const int* units, const int* c
     if (snapshotWallet(b.wallet, h->playerOwner)) {
         e.owner = h->playerOwner;
         e.atTurn = e.owner == giCurPlayer;
+        e.selected = e.atTurn && gpGame->player[e.owner].currHero == e.id;
         e.seated = gpGame->IsLocalHuman(e.owner) && e.owner == gpGame->GetLocalPlayerGamePos();
         e.retained = keptOwner(h, side);
     }
+    e.guarding = guardingBank();
+    e.experience = max(0, int(h->experience));
+    e.claimed = max(0, careerValue(e.id, RelicClaims));
+    e.rings = max(0, careerValue(e.id, RingWins));
     adventurer(h, e.leader);
     engineering(h, e.plan);
     strncpy(e.name, h->name, sizeof(e.name) - 1);
@@ -322,8 +329,38 @@ void describe(BattleReward& b, hero* h, int side, const int* units, const int* c
     }
 }
 
+// Each counter records participation at most once in the accepted battle.
+// The choice of equipment, thresholds and eligible sides belongs to the rule.
+enum { GearTrack0, GearTrack1, GearTrack2, RingTrack, BankTrack, BattleTrack, DuelTrack, NumTracks };
+int progressBits(const FieldProgress& p)
+{
+    return (p.sets[0] << GearTrack0) | (p.sets[1] << GearTrack1) | (p.sets[2] << GearTrack2) |
+           (p.ring << RingTrack) | (p.chamber << BankTrack) | (p.battle << BattleTrack) | (p.duel << DuelTrack);
+}
+
+const int progressFields[NumTracks] = {SetVictories, SetVictories+1, SetVictories+2,
+                                       RingWins, ChambersTaken, BattlesWon, HeroesDefeated};
+
+bool roomForProgress(const BattleRecipient& h, int bits, int token)
+{
+    int rows = token && !h.claimed;
+    for (int i = 0; i < NumTracks; ++i)
+        if ((bits & (1 << i)) && !careerValue(h.id, progressFields[i]))
+            ++rows;
+    return fitsState(rows);
+}
+
+void advanceProgress(int id, int bits)
+{
+    for (int i = 0; i < NumTracks; ++i)
+        if (bits & (1 << i))
+            countCareer(id, progressFields[i], 1);
+}
+
 bool allowed(hero* h, const BattleReward& b, const FieldAward& r)
 {
+    if (r.token && (r.kind != StowArtifact || (b.recipient.claimed & (1 << (r.token - 1)))))
+        return false;
     if (!r.kind)
         return true;
     const BattleRecipient& e = b.recipient;
@@ -359,6 +396,12 @@ bool allowed(hero* h, const BattleReward& b, const FieldAward& r)
         return unitAvailable(r.item);
     case KeepArtifact:
         return b.request == ArtifactRequest && (!r.quality || r.quality == 8 || r.quality == 16);
+    case StowArtifact:
+        return r.item >= eArtifactCentaursAxe && r.item < kNumArtifactTypes &&
+               (r.item < kNumArtifacts || r.item >= eArtifactAxeOfSmashing) &&
+               akArtifactTraits[r.item].m_name && akArtifactTraits[r.item].m_name[0] && !r.quality;
+    case AddMovement:
+        return r.amount > 0 && r.amount <= 1000000;
     case LearnSpell:
         return b.request == SpellRequest && unsigned(r.item) < kNumSpells && e.spells[r.item] &&
                e.leader.worn[eArtifactSpellbook];
@@ -463,7 +506,13 @@ struct AwardActor {
             return;
         }
         int item = r.item, count = r.amount;
-        if (r.kind == KeepArtifact) {
+        if (r.kind == StowArtifact) {
+            if (!canReceiveArtifact(h, item, true) ||
+                !h->add_to_backpack(type_artifact(TArtifact(item))) || !current())
+                return;
+            if (r.token)
+                setCareerValue(id, RelicClaims, b.recipient.claimed | (1 << (r.token - 1)));
+        } else if (r.kind == KeepArtifact) {
             item = r.quality ? randomArtifact(r.quality) : reserved;
             if (unsigned(item) >= kNumArtifacts) {
                 report("No artifact remains for this battle reward.");
@@ -506,10 +555,12 @@ struct AwardActor {
         else if (r.kind == RaisePrimary) {
             icon = RES_PRIMARY_SKILL_ATTACK + item;
             number = 1;
-        } else {
-            icon = r.kind == KeepArtifact ? RES_ARTIFACT : RES_SPELL;
+        } else if (r.kind != AddMovement) {
+            icon = r.kind == LearnSpell ? RES_SPELL : RES_ARTIFACT;
             number = item;
         }
+        if (r.show == NoticeAward)
+            icon = -1;
         const bool show = r.show == CoinAward ? b.recipient.seated : r.show && b.interactive;
         if (show) {
             NormalDialog(r.text, NORMAL_DIALOG_DEFAULT, -1, -1, icon, number, -1, 0, -1, 0, -1, 0);
@@ -527,6 +578,10 @@ struct AwardActor {
                 countCareer(id, counters[r.credit], grant.change[item]);
             if (show)
                 refreshMapResources();
+        } else if (r.kind == AddMovement) {
+            h->currMobility = min(INT_MAX - count, int(h->currMobility)) + count;
+            if (show)
+                refreshDialog();
         } else if (r.kind == GainExperience)
             h->GiveExperience(min(count, INT_MAX - max(0, int(h->experience))), true, false);
         else if (r.kind == LearnSpell)
@@ -552,6 +607,7 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
     std::auto_ptr<FieldDelivery> call(new FieldDelivery);
     const int ids[2] = {sides[0] ? int(sides[0]->id) : -1, sides[1] ? int(sides[1]->id) : -1};
     const int owners[2] = {sides[0] ? int(sides[0]->playerOwner) : -1, sides[1] ? int(sides[1]->playerOwner) : -1};
+    int posted[2] = {0, 0};
     Listener who;
     for (bool more = firstListener(onBattleReward, who); more; more = nextListener(who)) {
         int side = 0, step = 0, request = DirectAward, reserved = -1;
@@ -595,7 +651,11 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
             if (!emitOne(who, e, r))
                 break;
             const bool ask = r.next >= CreatureList;
-            if ((r.setCounter && (stage != FieldDefeat || unsigned(e.attacker) >= kNumHeroes)) ||
+            const int progress = progressBits(r.field.progress);
+            if (((progress || r.field.token) && (stage != FieldSpoils || !provides(who,"careers") ||
+                 !e.recipient.retained || ask || (posted[side] & progress) ||
+                 !roomForProgress(e.recipient, progress, r.field.token))) ||
+                (r.setCounter && (stage != FieldDefeat || unsigned(e.attacker) >= kNumHeroes)) ||
                 (r.counter && !r.setCounter) || (stage == FieldDefeat && (r.next || r.field.kind)) ||
                 edits(r) || r.followers || r.followerUnit || r.ranks || r.more || r.merits[0].gain || r.merits[1].gain ||
                 (ask && (request != DirectAward || r.field.kind || e.recipient.owner < 0)) ||
@@ -616,6 +676,10 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
             cells.commit();
             if (r.setCounter)
                 store(KarmicBattles, e.attacker, r.counter);
+            if (progress) {
+                advanceProgress(actor.id, progress);
+                posted[side] |= progress;
+            }
             if (r.field.kind)
                 actor.apply(e, r.field, reserved);
             if (!actor.current())
@@ -708,7 +772,8 @@ bool BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
                 rejectRequest(who, "invalid follower transfer or payment");
                 break;
             }
-            if (r.setCounter || r.counter || r.next || r.field.kind || (step == 3 && r.more) || int(award) + int(edit) + int(r.ranks != NoTransfer) > 1 ||
+            if (r.setCounter || r.counter || r.next || r.field.kind || r.field.token || progressBits(r.field.progress) ||
+                (step == 3 && r.more) || int(award) + int(edit) + int(r.ranks != NoTransfer) > 1 ||
                 (r.ranks && !training) || (award && (e.winner < 0 || !handles(onAchievement)))) {
                 rejectRequest(who, "incompatible battle rewards or too many steps");
                 break;

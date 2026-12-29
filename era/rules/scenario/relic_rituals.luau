@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local T = require("../api/text")
 
 local item = C.item
 
@@ -224,4 +225,43 @@ local function prayer(e: E.TurnActor, r: E.TurnActorResult)
     end
 end
 
-return table.freeze({gifts = gifts, calendar = calendar, prayer = prayer})
+local function properties(e: E.Artifact, r: E.ArtifactResult)
+    if e.id == item.crimsonShieldOfRetribution then
+        r.stats[1] = math.min(20, r.stats[1] + 2)
+    end
+end
+
+local axeParts = {
+    item.ogresClubOfHavoc, item.targOfTheRampagingOgre, item.crownOfTheSupremeMagi, item.tunicOfTheCyclopsKing,
+}
+
+local function recipe(e: E.Combination, r: E.CombinationResult)
+    if e.slot ~= 0 or r.product >= 0 then return end
+    r.product = item.barbarianLordsAxeOfFerocity
+    r.count = #axeParts
+    for i, id in ipairs(axeParts) do r.parts[i - 1] = id end
+end
+
+local function lockGate(e: E.TownCommand, r: E.TownCommandResult)
+    if e.origin ~= "arrival" or e.arrival.locked > 0 then return end
+    local body = e.arrival.inventory.body
+    for slot = #body - 1, 0, -1 do
+        if body[slot] ~= item.gateKey then continue end
+        r.action = "secure"
+        local gate = r.gate
+        gate.slot = slot
+        gate.building = 7
+        if e.arrival.recovery > 0 then
+            gate.text = T.foundation.gate.recovering({days = e.arrival.recovery})
+        else
+            gate.days = 5
+            gate.recovery = 5
+            gate.text = T.foundation.gate.lock({days = gate.days})
+        end
+        return
+    end
+end
+
+return table.freeze({
+    gifts = gifts, calendar = calendar, prayer = prayer, properties = properties, recipe = recipe, lockGate = lockGate,
+})

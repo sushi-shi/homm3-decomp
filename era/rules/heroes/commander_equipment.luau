@@ -7,20 +7,22 @@ local T = require("../api/text")
 -- One assignment per artifact type for the entire map. The hero's slot
 -- records a separate loan whenever a copy is worn.
 local words = T.commander_gear
+local I = C.item
 local pieces = {
-    { slot = 4, primary = 1, attribute = words.attack, effect = words.axe },
-    { slot = 6, primary = 2, attribute = words.defense, effect = words.mail },
-    { slot = 4, primary = 1, attribute = words.attack, effect = words.sword },
-    { slot = 1, primary = 2, attribute = words.defense, effect = words.helm },
-    { slot = 3, primary = 4, attribute = words.power, effect = words.pendant },
-    { slot = 8, primary = 8, attribute = words.knowledge, effect = words.boots },
-    { slot = 5, primary = 1, attribute = words.attack, effect = words.bow },
-    { slot = 7, primary = 12, attribute = words.powerAndKnowledge, effect = words.dragonEye },
-    { slot = 5, primary = 2, attribute = words.defense, effect = words.shield },
-    { slot = 7, primary = 15, attribute = words.allPrimarySkills, effect = words.ring },
+    { id = I.axeOfSmashing, slot = 4, primary = 1, attribute = words.attack, effect = words.axe },
+    { id = I.mithrilMail, slot = 6, primary = 2, attribute = words.defense, effect = words.mail },
+    { id = I.swordOfSharpness, slot = 4, primary = 1, attribute = words.attack, effect = words.sword },
+    { id = I.helmOfImmortality, slot = 1, primary = 2, attribute = words.defense, effect = words.helm },
+    { id = I.pendantOfSorcery, slot = 3, primary = 4, attribute = words.power, effect = words.pendant },
+    { id = I.bootsOfHaste, slot = 8, primary = 8, attribute = words.knowledge, effect = words.boots },
+    { id = I.bowOfSeeking, slot = 5, primary = 1, attribute = words.attack, effect = words.bow },
+    { id = I.dragonEyeRing, slot = 7, primary = 12, attribute = words.powerAndKnowledge, effect = words.dragonEye },
+    { id = I.hardenedShield, slot = 5, primary = 2, attribute = words.defense, effect = words.shield },
+    { id = I.slavasRingOfPower, slot = 7, primary = 15, attribute = words.allPrimarySkills, effect = words.ring },
 }
 
 local function assign(e: E.GearRoll, r: E.GearRollResult)
+    if not e.present[I.axeOfSmashing] then return end
     local pool: {number} = {}
     local skill = C.skill
     for id = 0, #e.available - 1 do
@@ -29,6 +31,8 @@ local function assign(e: E.GearRoll, r: E.GearRollResult)
     end
     for i, piece in ipairs(pieces) do
         local index = i - 1
+        r.items[index] = piece.id
+        r.enable[index] = true
         r.slots[index] = piece.slot
         r.mask[index] = piece.primary
         r.values[index] = G.roll(1, 5)
@@ -42,11 +46,13 @@ local function assign(e: E.GearRoll, r: E.GearRollResult)
 end
 
 local function describe(e: E.GearText, r: E.GearTextResult)
-    local piece = pieces[e.item - C.item.axeOfSmashing + 1]
-    if not piece then return end
-    local text = words.hero({ artifact = G.name("artifact", e.item), bonus = e.value, stat = piece.attribute() })
-    if e.skill ~= "" then text ..= " " .. words.skill({ skill = e.skill }) end
-    r.text = text .. "\n\n" .. words.commander({ effect = piece.effect() })
+    for _, piece in ipairs(pieces) do
+        if e.item ~= piece.id then continue end
+        local text = words.hero({ artifact = G.name("artifact", e.item), bonus = e.value, stat = piece.attribute() })
+        if e.skill ~= "" then text ..= " " .. words.skill({ skill = e.skill }) end
+        r.text = text .. "\n\n" .. words.commander({ effect = piece.effect() })
+        return
+    end
 end
 
 local function equip(e: E.Equipment, r: E.EquipmentResult)

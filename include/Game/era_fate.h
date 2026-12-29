@@ -23,7 +23,7 @@ struct FateLine {
     int value;
     int days;
     bool permanent;
-    std::string hint() const;
+    std::string hint(const hero& who) const;
 };
 
 // Flag 1 of HE:Y: the value and the days replace those of an entry of the same kind.

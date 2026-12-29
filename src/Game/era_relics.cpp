@@ -34,10 +34,9 @@
 
 namespace Era {
 
-int wornBonus(int item,int skill,int level)
+int wornBonus(int item,int skill)
 {
-    return g_artifactPrimarySkillBonuses[item][skill] + artifactBonus(item,skill) + gearBonus(item,skill)
-        + (item==eArtifactArmorOfTheDamned ? armorBonus(level) : 0);
+    return g_artifactPrimarySkillBonuses[item][skill] + artifactBonus(item,skill) + gearBonus(item,skill);
 }
 
 static ItemSlot position(const type_artifact& artifact)
@@ -70,19 +69,14 @@ bool matchesInventory(const Inventory& inventory,const hero& who)
     return !memcmp(&inventory,&live,sizeof(live));
 }
 
-static int copies(const hero* h,int item,int exclude)
-{
-    int n=0;
-    for (int i=0; i<kNumArtifactSlots; ++i)
-        if (i!=exclude && h->get_artifact(TArtifactSlot(i)).type==item)
-            ++n;
-    return n;
-}
-
 int carried(const hero* h,int item)
 {
-    int n=copies(h,item,-1);
-    for (int i=0; i<HERO_BACKPACK_CAPACITY; ++i)
+    int n=0;
+    int i;
+    for (i=0; i<kNumArtifactSlots; ++i)
+        if (h->get_artifact(TArtifactSlot(i)).type==item)
+            ++n;
+    for (i=0; i<HERO_BACKPACK_CAPACITY; ++i)
         if (h->get_backpack(i).type==item)
             ++n;
     return n;
@@ -97,7 +91,7 @@ int equippedBonus(const hero& who,int skill)
         const int id=who.get_artifact(TArtifactSlot(slot)).type;
         if (unsigned(id)>=kNumArtifactTypes)
             continue;
-        bonus+=wornBonus(id,skill,who.Level);
+        bonus+=wornBonus(id,skill);
         const int combo=akArtifactTraits[id].m_comboType;
         if (combo!=NO_ARTIFACT_COMBINATION) {
             const std::bitset<kNumArtifactTypes>& pieces=g_combinationArtifacts[combo].m_components;
@@ -149,7 +143,7 @@ static int equipmentPower(const hero* who)
         EquipmentResult r={{0}};
         if (!emitOne(listener,e,r) || !activeListener(listener))
             continue;
-        if (altersStats(r) || r.morale || r.luck || r.rank!=EquipmentRankNone) {
+        if (altersStats(r) || r.morale || r.luck || r.rank!=EquipmentRankNone || r.review) {
             rejectRequest(listener,"a combat equipment query permits only temporary Power");
             continue;
         }
@@ -219,16 +213,21 @@ static void applyEquipment(hero& who,int slot,const type_artifact& item,Equipmen
     const int grant=saved ? read(GearSeed,key) : 0;
     const int loan=phase!=EquipmentPhaseRemove ? -1 : !grant ? -2 :
                    grant>0 && grant<=kNumSecSkills ? grant-1 : -1;
-    bool claimed=false;
+    bool claimed=false, review=false;
     int lent=-1;
     do {
         Equipment e={0};
         equipmentView(e,who,phase,slot,item,loan);
+        e.saved=saved;
+        if (saved) {
+            const int path=careerValue(who.id,ChosenPath);
+            e.chosen=unsigned(path)<=6 ? path : 0;
+        }
         EquipmentResult r={{0}};
         if (!emitOne(listener,e,r) || !activeListener(listener))
             continue;
         if (who.id!=e.hero || who.playerOwner!=e.owner || !matchesInventory(e.inventory,who) ||
-            !validEquipment(e,r,who,claimed)) {
+            !validEquipment(e,r,who,claimed) || (r.review && (!saved || !provides(listener,"careers")))) {
             rejectRequest(listener,"equipment request exceeds its current slot, grant or phase");
             continue;
         }
@@ -244,12 +243,13 @@ static void applyEquipment(hero& who,int slot,const type_artifact& item,Equipmen
                 who.AdjustPrimarySkill(i,r.stats[i]);
         who.moraleBonus+=r.morale;
         who.luckBonus+=r.luck;
+        if (r.review)
+            review=true;
     } while (nextListener(listener));
     if (saved && (grant || claimed || gearLesson(item.type)>=0))
         store(GearSeed,key,phase==EquipmentPhaseRemove ? 0 : lent>=0 ? lent+1 : -1);
-    // Refresh a chosen path when its last qualifying piece changes. A
-    // temporary undressing or an AI copy cannot commit a class decision.
-    if (saved && advancedClasses() && careerValue(who.id,ChosenPath))
+    // Review the final layout, including loans issued by later listeners.
+    if (review)
         reviewCareer(&who,false);
 }
 
@@ -298,12 +298,6 @@ bool relicList(const hero* h,int item,std::string& text)
     return true;
 }
 
-bool eagleSet(const hero* h)
-{
-    return advancedClasses() && h && h->IsWieldingArtifact(eArtifactBirdOfPerception) &&
-        h->IsWieldingArtifact(eArtifactStoicWatchman) && h->IsWieldingArtifact(eArtifactEmblemOfCognizance);
-}
-
 // The AI estimate skips battlefield setup. Capture both sides before
 // that branch, including battles against an unled army.
 void battleOwners(const hero* attacker,const hero* defender)
@@ -316,110 +310,6 @@ bool keptOwner(const hero* h,int side)
 {
     return h && unsigned(h->id)<kNumHeroes && unsigned(h->playerOwner)<kNumPlayers &&
         h->playerOwner==read(BattleOwner,side);
-}
-
-// The names and the order of the choices in schema.py.
-enum { prizeCornucopia, prizeTomes, prizeTrophy, prizeRelic, prizeMedal, prizeBoots, prizeSummoner };
-
-static void prize(hero* h,int phase,bool show)
-{
-    // An adventurer is too large for the game's stack.
-    static BattlePrize e;
-    static BattlePrizeResult r;
-    memset(&e,0,sizeof(e));
-    memset(&r,0,sizeof(r));
-    e.phase=phase;
-    adventurer(h,e.leader);
-    strncpy(e.name,h->name,sizeof(e.name)-1);
-    e.experience=max(0,h->experience);
-    e.claimed=careerValue(h->id,RelicClaims)&511;
-    r.resource=r.stat=r.relic=r.picture=r.unit=-1;
-    const int owner=h->playerOwner;
-    if (unsigned(owner)>=kNumPlayers || !emit(e,r) || owner!=h->playerOwner)
-        return;
-    if (r.relic>=161) {
-        if (!h->add_to_backpack(type_artifact(TArtifact(r.relic))))
-            return;
-        setCareerValue(h->id,RelicClaims,e.claimed|(1<<(r.relic-161)));
-    }
-    if (r.text[0] && show)
-        NormalDialog(r.text,NORMAL_DIALOG_DEFAULT,-1,-1,r.picture,r.item,-1,0,-1,0,-1,0);
-    if (r.resource>=0) {
-        i32& stock=gpGame->player[owner].resources[r.resource];
-        stock=min(i32(INT_MAX-r.amount),stock)+r.amount;
-        if (phase==prizeCornucopia && owner==giCurPlayer && gpGame->IsLocalHuman(owner))
-            refreshMapResources();
-    }
-    if (r.stat>=0)
-        h->AdjustPrimarySkill(r.stat,1);
-    if (r.unit>=0 && unitAvailable(r.unit)) {
-        addStack(h->heroArmy,r.unit,r.recruits,-1);
-    }
-    if (r.movement) {
-        h->currMobility=min(INT_MAX-r.movement,h->currMobility)+r.movement;
-        if (show)
-            refreshDialog(); // Boots of Polarity, 19578
-    }
-    if (r.experience)
-        h->GiveExperience(min(r.experience,INT_MAX-h->experience),true,false);
-}
-
-// Lines 14205 to 16434. "left" is missing if another hero led the attack.
-void setPrizes(hero* const* sides,bool human,int winner)
-{
-    hero* left=sides[0];
-    const bool local=human && gpGame->IsLocalHuman(giCurPlayer);
-    int side;
-    enum { Thunar=129 };
-    hero* thunar=gpGame->GetHero(THeroID(Thunar));
-    if (human && thunar && thunar->id==Thunar && thunar->playerOwner>=0)
-        prize(thunar,prizeSummoner,false);
-    if (human) {
-        for (side=0; side<2; ++side) {
-            hero* h=sides[side];
-            if (!keptOwner(h,side))
-                continue;
-            if (side==winner && wornOnce(h,eArtifactRingOfTheMagi)) {
-                const int wins=careerValue(h->id,RingWins);
-                if (wins<h->Level)
-                    setCareerValue(h->id,RingWins,wins+1);
-            }
-            // The Cornucopia rewards either surviving owner.
-            prize(h,prizeCornucopia,local && gpGame->IsHuman(h->playerOwner));
-        }
-        if (keptOwner(left,0)) {
-            prize(left,prizeTomes,local);
-            prize(left,prizeTrophy,local);
-        }
-    }
-    if (human && keptOwner(left,0) && left->playerOwner==giCurPlayer && gpGame->IsHuman(giCurPlayer))
-        prize(left,prizeRelic,local);
-}
-
-// 16637. A full set of class artifacts grows with the battles of the attacker.
-void setWins(hero* h)
-{
-    static const int items[3][3]={{161,162,169},{163,168,165},{164,166,167}};
-    if (!keptOwner(h,0))
-        return;
-    for (int i=0; i<3; ++i) {
-        const int wins=careerValue(h->id,SetVictories+i);
-        if (copies(h,items[i][0],-1) && copies(h,items[i][1],-1) && copies(h,items[i][2],-1) && wins<h->Level)
-            setCareerValue(h->id,SetVictories+i,wins+1);
-    }
-}
-
-// 19374 to 19581.
-void bankPrizes(hero* h,bool human,int winner)
-{
-    if (!keptOwner(h,0))
-        return;
-    if (winner==0 && guardingBank()) {
-        prize(h,prizeMedal,human && gpGame->IsLocalHuman(h->playerOwner));
-        setCareerValue(h->id,ChambersTaken,careerValue(h->id,ChambersTaken)+1);
-    }
-    if (h->playerOwner==giCurPlayer && gpGame->player[giCurPlayer].currHero==h->id)
-        prize(h,prizeBoots,human);
 }
 
 // ACM_Arts.txt assigns each portrait its artifact number. The template loader
@@ -437,13 +327,10 @@ public:
 
 bool artifactSets()
 {
-    if (!advancedClasses())
+    if (!handles(onWindow))
         return false;
     SetsWindow driver;
     WindowState state;
-    if (haveWindow(WindowKindArtifactSets))
-        return showWindow(WindowKindArtifactSets,state,&driver);
-
     Window e={0};
     e.window=WindowKindArtifactSets;
     e.subject=1; // The text list also has space for the two sets without portraits.
@@ -462,6 +349,8 @@ bool artifactSets()
     }
     if (!count)
         return false;
+    if (haveWindow(WindowKindArtifactSets))
+        return showWindow(WindowKindArtifactSets,state,&driver);
     std::auto_ptr<WindowResult> detail(new WindowResult);
     int first=0;
     for (;;) {

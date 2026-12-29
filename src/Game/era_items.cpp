@@ -253,13 +253,6 @@ static void install(int slot, const CombinationResult& r)
 void configureRecipes()
 {
     g_backpack = handles(onBackpack);
-    // BuildUpNewComboArts: the Barbarian Lord's Axe of Ferocity has four parts.
-    if (plugins()) {
-        CombinationResult axe = {eArtifactBarbarianLordsAxeOfFerocity, 4,
-            {eArtifactOgresClubOfHavoc, eArtifactTargOfTheRampagingOgre,
-             eArtifactCrownOfTheSupremeMagi, eArtifactTunicOfTheCyclopsKing}};
-        install(kNumStockCombinations, axe);
-    }
     for (int i = kNumStockCombinations; i < kNumCombinationArtifacts; ++i) {
         Combination e = { i - kNumStockCombinations };
         CombinationResult r = { -1 };
@@ -288,9 +281,6 @@ int artifactSpell(int id)
 
 int artifactBonus(int id, int skill)
 {
-    // BuildUpNewComboArts: the Crimson Shield of Retribution defends as well.
-    if (id == eArtifactCrimsonShieldOfRetribution && skill == ePriSkillDefense && plugins())
-        return g_effects[id].stats[skill]+2;
     return g_effects[id].stats[skill];
 }
 
@@ -320,25 +310,7 @@ int packMobility(const hero* who, bool sea)
     if (!g_backpack)
         return 0;
     Backpack e = { sea };
-    for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i) {
-        TArtifact id = who->get_backpack(i).type;
-        switch (id) {
-        case eArtifactEquestriansGloves: e.gloves = !who->IsWieldingArtifact(id); break;
-        case eArtifactBootsOfSpeed: e.boots = !who->IsWieldingArtifact(id); break;
-        case eArtifactAdmiralsHat: e.admiral = !who->IsWieldingArtifact(id); break;
-        case eArtifactSeaCaptainsHat: e.captain = !who->IsWieldingArtifact(id); break;
-        case eArtifactNecklaceOfOceanGuidance: e.necklace = !who->IsWieldingArtifact(id); break;
-        default: break;
-        }
-    }
-    // A packed Admiral's Hat fills only missing sea bonuses. An equipped
-    // part has already contributed through the normal mobility formula.
-    if (e.admiral) {
-        e.captain = !who->IsWieldingArtifact(eArtifactSeaCaptainsHat);
-        e.necklace = !who->IsWieldingArtifact(eArtifactNecklaceOfOceanGuidance);
-    }
-    if (!e.gloves && !e.boots && !e.captain && !e.necklace)
-        return 0;
+    snapshotInventory(e.inventory,*who);
     BackpackResult r = {0};
     return emit(e, r) ? r.movement : 0;
 }

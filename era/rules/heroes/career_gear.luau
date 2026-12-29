@@ -63,13 +63,13 @@ local sets = table.freeze({
         [2] = {0, 0, 3, 3},
         [3] = {0, 0, 5, 0},
     }),
-    Traveler = collection("Adventurer", {164, 166, 167}, {
+    Traveler = collection("Adventurer", {I.blankHornedRing, I.blankNeckBroach, I.blankArmor}, {
         [3] = {3, 3, 3, 3},
     }),
-    Magus = collection("Mage", {163, 168, 165}, {
+    Magus = collection("Mage", {I.blankShield, I.blankSurcoat, I.blankGemmedRing}, {
         [3] = {3, 3, 3, 3},
     }),
-    Soldier = collection("Warrior", {161, 162, 169}, {
+    Soldier = collection("Warrior", {I.blankHelmet, I.blankSword, I.blankBoots}, {
         [3] = {3, 3, 3, 3},
     }),
     Pegasus = collection("Pegasus", {I.necklaceOfSwiftness, I.ringOfTheWayfarer, I.capeOfVelocity}),
@@ -101,15 +101,15 @@ local personal: {[number]: {number}} = {
     [I.surcoatOfCounterpoise] = {0, 2, 0, 0},
     [I.titansThunder] = {3, 3, 2, 2},
     [I.wizardsWell] = {0, 0, 5, 0},
-    [161] = {1, 1, 1, 1},
-    [162] = {6, -3, -3, -3},
-    [163] = {0, 2, 0, 0},
-    [164] = {1, 0, 1, 0},
-    [165] = {-1, -1, 6, 0},
-    [166] = {1, 1, 1, 1},
-    [167] = {-1, -1, -1, -1},
-    [169] = {1, 1, 0, 0},
-    [170] = {0, 0, 3, 3},
+    [I.blankHelmet] = {1, 1, 1, 1},
+    [I.blankSword] = {6, -3, -3, -3},
+    [I.blankShield] = {0, 2, 0, 0},
+    [I.blankHornedRing] = {1, 0, 1, 0},
+    [I.blankGemmedRing] = {-1, -1, 6, 0},
+    [I.blankNeckBroach] = {1, 1, 1, 1},
+    [I.blankArmor] = {-1, -1, -1, -1},
+    [I.blankBoots] = {1, 1, 0, 0},
+    [I.blankHorn] = {0, 0, 3, 3},
     [I.axeOfSmashing] = {4, 0, 0, 0},
     [I.mithrilMail] = {0, 4, 0, 0},
     [I.swordOfSharpness] = {4, 0, 0, 0},
@@ -141,23 +141,36 @@ local function omen(h: E.Adventurer): number
     return math.min(3, n)
 end
 
+local function study(e: E.BattleRelic, r: E.BattleRelicResult)
+    if e.moment ~= "study" then return end
+    for _, piece in ipairs(sets.Eagle.items) do
+        if e.worn[piece] == 0 then return end
+    end
+    r.study = true
+end
+
 local slots = {4, 6, 4, 1, 3, 8, 2, 7, 5, 7}
 local function artifact(e: E.Artifact, r: E.ArtifactResult)
     local id = e.id
     r.cost = A.amount(r.cost + 1000, 1000000)
-    if id == 112 or id == 114 then
+    if id == I.inexhaustibleCartOfOre or id == I.inexhaustibleCartOfLumber then
         r.rarity = 1
-    elseif A.oneOf(id, {49, 78, 97, 103, 68, 116, 117, 109, 111, 113, 110, 66, 57, 71, 142}) then
+    elseif A.oneOf(id, {I.badgeOfCourage, I.capeOfConjuring, I.necklaceOfSwiftness, I.pendantOfLife,
+        I.ambassadorsSash, I.endlessBagOfGold, I.endlessPurseOfGold, I.everflowingCrystalCloak,
+        I.everpouringVialOfMercury, I.eversmokingRingOfSulfur, I.ringOfInfiniteGems, I.statesmansMedal,
+        I.garnitureOfInterference, I.necklaceOfOceanGuidance, I.goldTowerArrow}) then
         r.rarity = 2
-    elseif A.oneOf(id, {22, 38, 98, 70, 59, 115, 123, 141, 143, 160}) then
+    elseif A.oneOf(id, {I.crownOfTheSupremeMagi, I.redDragonFlameTongue, I.bootsOfSpeed, I.equestriansGloves,
+        I.bootsOfPolarity, I.endlessSackOfGold, I.seaCaptainsHat, I.magicWand, I.monstersPower, I.gateKey}) then
         r.rarity = 3
-    elseif id == 108 then
+    elseif id == I.pendantOfCourage then
         r.rarity = 4
     end
-    if id >= 146 and id <= 155 then r.slot = slots[id - 145] end
+    if id >= I.axeOfSmashing and id <= I.slavasRingOfPower then r.slot = slots[id - I.axeOfSmashing + 1] end
     if A.oneOf(id, sets.Tomes.items) then
         r.stowDuplicate = "always"
-    elseif A.oneOf(id, {45, 46, 47, 48, 49, 50, 51, 63, 64, 65, 164, 165}) then
+    elseif A.oneOf(id, sets.Fortune.items) or A.oneOf(id, sets.Eagle.items) or
+        A.oneOf(id, {I.badgeOfCourage, I.crestOfValor, I.glyphOfGallantry, I.blankHornedRing, I.blankGemmedRing}) then
         r.stowDuplicate = "human"
     end
 end
@@ -187,13 +200,14 @@ local function contribution(e: E.Equipment, changed: number?)
             end
         end
     end
-    local luck = if worn[168] then 1 else 0
+    local luck = if worn[I.blankSurcoat] then 1 else 0
     local morale = luck + (if count(sets.Angels, worn) >= 5 then 1 else 0)
     return {stats = stats, morale = morale, luck = luck}
 end
 
 local function equipment(e: E.Equipment, r: E.EquipmentResult)
     local base = contribution(e, nil)
+    if e.saved and e.chosen > 0 then r.review = true end
     if e.phase == "combat" then
         if e.week == 35 then r.extraPower = math.clamp(e.nativePower + base.stats[3], 0, 249) end
     elseif e.phase == "restore" then
@@ -270,11 +284,11 @@ local function describe(e: E.Description, r: E.DescriptionResult)
     if (e.kind == "skill" or e.kind == "mastery") and id >= 0 and id < 28 then
         r.text = skillText(id, e.rank)
     elseif e.kind == "artifactName" then
-        if id >= 161 and id <= 170 then r.text = names[id - 160] end
-        if id == 142 then r.text = "Ballista Arrow" end
-        if id == 143 then r.text = "Summoning Scroll" end
+        if id >= I.blankHelmet and id <= I.blankHorn then r.text = names[id - I.blankHelmet + 1] end
+        if id == I.goldTowerArrow then r.text = "Ballista Arrow" end
+        if id == I.monstersPower then r.text = "Summoning Scroll" end
     elseif e.kind == "artifact" then
-        local text = if id >= 161 and id <= 170 then G.name("artifact", id) else r.text
+        local text = if id >= I.blankHelmet and id <= I.blankHorn then G.name("artifact", id) else r.text
         local stats = personal[id]
         if stats then
             text ..= "\nAttack, Defense, Power, Knowledge"
@@ -292,7 +306,7 @@ local function describe(e: E.Description, r: E.DescriptionResult)
 end
 
 return table.freeze({
-    artifact = artifact, equipment = equipment, describe = describe, recipe = recipe,
+    artifact = artifact, equipment = equipment, describe = describe, recipe = recipe, study = study,
     sets = sets, collections = collections, regalia = regalia, count = count,
     efficiencyBonus = efficiencyBonus, omen = omen,
 })

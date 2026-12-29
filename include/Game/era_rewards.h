@@ -9,10 +9,10 @@ namespace Era {
 class FieldTraining;
 struct BattleEncounter;
 
-// Checkpoints on either side of the prize and bank callbacks.
+// Checkpoints for each participant, in the order of the rules.
 // Only recovery has an original army for casualty comparisons.
 enum RewardStage { FieldRecovery = 1, FieldTrophies, FieldSupplies, FieldEarnings,
-                   FieldDefeat, FieldAdventure };
+                   FieldDefeat, FieldAdventure, FieldSpoils };
 bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
                   const int units[2][7] = 0, const int counts[2][7] = 0,
                   const BattleEncounter* encounter = 0, bool simulated = false);

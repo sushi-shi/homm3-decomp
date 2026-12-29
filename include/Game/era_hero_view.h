@@ -13,7 +13,8 @@ class HeroAuthority;
 hero* selectedHero(const HeroAuthority& authority, const HeroCommand& command);
 
 enum SheetView { SheetHero, SheetPreview, SheetMeeting, SheetOverview, SheetLevel, SheetCareer, SheetDetails, SheetOfficer };
-enum HeroTopic { TopicSpecialty, TopicLuck, TopicMana, TopicDiplomacy, TopicGathered, TopicArtifact };
+enum HeroTopic { TopicSpecialty, TopicLuck, TopicMana, TopicDiplomacy, TopicGathered, TopicArtifact,
+                 TopicBlessing, TopicCurses, TopicFate };
 enum HeroControl { ControlSkill, ControlPrimary, ControlButton, ControlCareer, ControlArtifact, ControlOfficer };
 enum CommandStep { CommandStart, CommandAccept, CommandInput };
 enum CommandAction {

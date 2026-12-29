@@ -14,12 +14,18 @@ local function pocket(e: E.Artifact, r: E.ArtifactResult)
     if income(e.id) then r.backpackIncome = true end
 end
 
--- The inventory has already deducted effects from worn gear, including
--- both components of the Admiral's Hat. Each travel effect applies once.
+-- Count each effect once. A packed Admiral's Hat supplies only the
+-- missing components. A worn hat already supplies both.
 local function travel(e: E.Backpack, r: E.BackpackResult)
+    local body, pack = e.inventory.body, e.inventory.pack
+    local function available(id: number, together: boolean): boolean
+        return Inventory.slot(body, id) < 0 and (together or Inventory.slot(pack, id) >= 0)
+    end
+    if e.water and Inventory.slot(body, item.admiralsHat) >= 0 then return end
+    local admiral = e.water and Inventory.slot(pack, item.admiralsHat) >= 0
     local ordinary = if e.water then 500 else 300
-    local minor = if e.water then e.captain else e.gloves
-    local major = if e.water then e.necklace else e.boots
+    local minor = available(if e.water then item.seaCaptainsHat else item.equestriansGloves, admiral)
+    local major = available(if e.water then item.necklaceOfOceanGuidance else item.bootsOfSpeed, admiral)
     if minor then r.movement = math.min(3000, r.movement + ordinary) end
     if major then
         r.movement += G.measure("duration", ordinary, { high = 3000 - r.movement })

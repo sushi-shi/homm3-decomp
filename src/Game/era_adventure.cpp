@@ -532,38 +532,23 @@ void careerMorning(int player)
 // The original's handlers after a battle, in their order.
 void spoils(hero* const* sides,const int units[2][7],const int counts[2][7],int winner,bool human)
 {
-    if (!handles(onBattleReward) ||
-        !fieldRewards(FieldRecovery,sides,winner,human,units,counts))
+    if (!fieldRewards(FieldRecovery,sides,winner,human,units,counts))
         return;
-    if (!advancedClasses()) {
-        if (fieldRewards(FieldTrophies,sides,winner,human))
-            fieldRewards(FieldSupplies,sides,winner,human);
-        return;
-    }
-    hero* left=sides[0];
     if (human) {
         // 8993. Only the accepted fight counts, after the losing hero has lost its owner.
         rememberMagic(sides);
     }
-    payHits();
-    setPrizes(sides,human,winner);
-    const bool kept=active(left) && keptOwner(left,0);
-    if (kept) {
-        officerWear(left);
-        setWins(left);
-    }
+    if (handles(onHitPrize))
+        payHits();
+    if (!fieldRewards(FieldSpoils,sides,winner,human))
+        return;
+    if (keptOwner(sides[0],0))
+        officerWear(sides[0]);
     if (!fieldRewards(FieldTrophies,sides,winner,human))
         return;
-    bankPrizes(left,human,winner);
     if (!fieldRewards(FieldSupplies,sides,winner,human))
         return;
     if (human)
         officerSecrets(sides);
-    // 35014. The fights the hero has survived, for the table of bonuses.
-    if (kept) {
-        setCareerValue(left->id,BattlesWon,careerValue(left->id,BattlesWon)+1);
-        if (sides[1])
-            setCareerValue(left->id,HeroesDefeated,careerValue(left->id,HeroesDefeated)+1);
-    }
 }
 }

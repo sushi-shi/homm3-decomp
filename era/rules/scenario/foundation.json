@@ -7,6 +7,11 @@
         "sanctuary": "Beholders' Sanctuary", "mansion": "Mansion", "spit": "Spit",
         "redTower": "Red Tower", "blackTower": "Black Tower", "ivoryTower": "Ivory Tower",
         "churchyard": "Churchyard", "shop": "Experimental Shop", "picket": "Wolf Raider Picket"
+      },
+      "fate": "{{{name}}}\n({duration})",
+      "gate": {
+        "recovering": "This town may not be locked for another {days:int} days.",
+        "lock": "You may lock the town gate for {days:int} days.\n\nDo you want to do it?"
       }
     },
     "events": {
@@ -29,6 +34,9 @@
       "AdventureUse": {"rule": "site_offers.use", "priority": -1000},
       "Visit": {"rule": "visit_fates.sphinx", "priority": -1000},
       "BattleRelic": "dragonheart_summons.relic",
+      "Artifact": "relic_rituals.properties",
+      "Combination": "relic_rituals.recipe",
+      "TownCommand": "relic_rituals.lockGate",
       "Turn": [{"rule": "relic_rituals.calendar", "priority": 4900}, {"rule": "relic_rituals.gifts", "priority": 3500}],
       "TurnActor": {"rule": "relic_rituals.prayer", "priority": 4900},
       "Scenario": [{"rule": "combat_defaults.auras", "priority": 1000}, {"rule": "hero_skill_pages.policy", "priority": 0}],
@@ -36,7 +44,10 @@
       "BattleResult": {"rule": "combat_defaults.results", "priority": 500},
       "SpellDefinition": {"rule": "combat_defaults.captions", "priority": -500},
       "ScreenHint": {"rule": "combat_defaults.hint", "priority": -500},
-      "HeroSheet": {"rule": "hero_skill_pages.sheet", "priority": -100}
+      "HeroSheet": [
+        {"rule": "hero_conditions.details", "priority": 1000},
+        {"rule": "hero_skill_pages.sheet", "priority": -100}
+      ]
     }
   }
 }
