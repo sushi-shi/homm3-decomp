@@ -355,6 +355,12 @@ command("Town", "transfer", [("player", Ref("Player", optional=True))],
         "Hand the town over with its troops, the hero inside and the visitor, or to nobody, which dismisses both "
         "heroes. Refused if the player has no room.")
 get("Town", "army", Ref("Army"), "The troops stationed there without a hero.")
+query("Town", "room", [("creature", INT)], INT,
+      "How many of a creature fit into the garrison. Untrained stacks of one kind join to make room.")
+query("Town", "quarters", [("stacks", INT)], BOOL,
+      "Whether that many new kinds of troops fit into the garrison, after untrained stacks of one kind have joined.")
+command("Town", "hire", [("dwelling", INT), ("count", INT)],
+        "The owner buys recruits of a dwelling 0 to 13 into the garrison. Refused without enough of them, room or resources.")
 query("Town", "built", [("building", INT)], BOOL, "Whether a building stands.")
 query("Town", "has", [("building", INT)], BOOL,
       "Whether the town has the use of a building, also as a part of a larger one. A castle has a citadel, and "

@@ -70,6 +70,9 @@ int heroNumber(int what, const hero* who, int value, int base = 0, int id = -1, 
 // The line below a screen or, with `popup`, the box beside the mouse.
 // True if a rule wrote into `text`, which holds the game's own.
 bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size);
+// The person at this computer asks for all recruits of a town at once. True
+// if a rule has answered.
+bool mustering(const town& site);
 }
 
 #endif

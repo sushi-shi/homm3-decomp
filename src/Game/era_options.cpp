@@ -447,150 +447,97 @@ static void inform(const char* body,bool popup=false)
     NormalDialog(body,popup ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
 }
 
-// Plan against a copy of the seven slots. Neither XP nor the original
-// formations change before consent, even for an order that needs merging.
-bool purchase(town& city,bool ask)
+// The garrison with one more stack of recruits. Ordinary residents of one
+// kind join if that makes the room. Separate standards and trained troops
+// stay as they are. -1 if the recruits do not fit.
+//
+//   P P S . . . .   +  A   ->   P . S A   (P 5, P 7 joined to P 12)
+static int quarter(const armyGroup& group,int unit,armyGroup& after,RankMerge& ranks)
 {
-    if (!handles(onBulkOrder) || unsigned(city.townType)>=kNumTownTypes ||
-        unsigned(city.playerOwner)>=kNumPlayers || city.playerOwner!=giCurPlayer ||
-        (ask && !gpGame->IsLocalHuman(city.playerOwner)))
-        return false;
-    armyGroup& group=city.defenders();
-    i32* resources=gpGame->player[city.playerOwner].resources;
     TroopSlot before[7];
-    if (!snapshotArmy(before, group))
-        return false;
-    const int player=city.playerOwner, faction=city.townType;
-    short stock[14];
-    for (int k=0; k<14; ++k)
-        stock[k]=city.population[k];
-    int slot[7], target[7];
-    BulkOrder e;
-    memset(&e,0,sizeof(e));
-    strncpy(e.town,city.cName.c_str(),sizeof(e.town)-1);
-    int i;
-    for (i=0; i<7; ++i) {
-        e.funds[i]=resources[i];
-        const TroopSlot& resident=before[i];
-        target[i]=i;
-        e.troops[i].unit=resident.unit;
-        e.troops[i].count=resident.count;
-        // The basket may use a slot freed by merging ordinary residents.
-        // Keep separate standards and trained groups intact.
-        if (resident.count && !resident.experience && !resident.banners)
-            for (int prior=0; prior<i; ++prior) {
-                if (e.troops[prior].unit!=resident.unit || before[prior].experience || before[prior].banners ||
-                    e.troops[prior].count>INT_MAX-resident.count)
-                    continue;
-                target[i]=prior;
-                e.troops[prior].count+=resident.count;
-                e.troops[i].unit=eCreatureNone;
-                e.troops[i].count=0;
-                break;
-            }
-        slot[i]=city.population[7+i]>0 ? 7+i : i;
-        RecruitmentLine& line=e.lines[i];
-        line.unit=gDwellingType[city.townType][slot[i]];
-        if (unitAvailable(line.unit) && city.population[slot[i]]>0) {
-            line.stock=city.population[slot[i]];
-            strncpy(line.one,GetArmyName(TCreatureType(line.unit),1),sizeof(line.one)-1);
-            strncpy(line.many,GetArmyName(TCreatureType(line.unit),2),sizeof(line.many)-1);
-            for (int j=0; j<NUM_RESOURCES; ++j) {
-                line.cost[j]=akCreatureTypeTraits[line.unit].cost[j];
-                if (line.cost[j]<0)
-                    return false;
-            }
-        }
-    }
-    e.funds[7]=read(Mithril,city.playerOwner);
-    BulkOrderResult r;
-    memset(&r,0,sizeof(r));
-    r.picture=-1;
-    if (!emit(e,r))
-        return false;
-
-    int kind[7], total[7], price[7]={0};
-    for (i=0; i<7; ++i) {
-        kind[i]=e.troops[i].unit;
-        total[i]=e.troops[i].count;
-    }
-    bool any=false;
-    for (i=6; i>=0; --i) {
-        int count=r.purchase[i];
-        if (!count)
+    if (!snapshotArmy(before,group))
+        return -1;
+    after=group;
+    int i, dest=-1;
+    for (i=0; i<7 && dest<0; ++i)
+        if (group.numTroops[i]>0 && group.armies[i]==unit)
+            dest=i;
+    for (i=0; i<7 && dest<0; ++i)
+        if (group.armies[i]==eCreatureNone || group.numTroops[i]<=0)
+            dest=i;
+    if (dest>=0)
+        return dest;
+    for (i=1; i<7; ++i) {
+        if (before[i].experience || before[i].banners)
             continue;
-        RecruitmentLine& line=e.lines[i];
-        if (count<0 || count>line.stock)
-            return false;
-        int dest=-1;
-        int j;
-        for (j=0; j<7; ++j) {
-            if (kind[j]==line.unit) {
-                dest=j;
-                break;
-            }
-            if (kind[j]<0 && dest<0)
-                dest=j;
+        for (int prior=0; prior<i; ++prior) {
+            if (after.numTroops[prior]<=0 || before[prior].unit!=before[i].unit || before[prior].experience ||
+                before[prior].banners || after.numTroops[prior]>INT_MAX-before[i].count)
+                continue;
+            ranks.combine(prior,i);
+            after.numTroops[prior]+=before[i].count;
+            after.armies[i]=eCreatureNone;
+            after.numTroops[i]=0;
+            return i;
         }
-        if (dest<0 || total[dest]>INT_MAX-count)
-            return false;
-        kind[dest]=line.unit;
-        total[dest]+=count;
-        for (j=0; j<NUM_RESOURCES; ++j) {
-            __int64 cost=__int64(count)*line.cost[j]+price[j];
-            if (cost>0 && cost>resources[j])
-                return false;
-            price[j]=int(cost);
-        }
-        any=true;
     }
-    if (!any) {
-        if (ask && *r.notice)
-            inform(r.notice);
-        return true;
-    }
-    if (ask) {
-        std::vector<type_dialog_resource> pictures;
-        addPicture(pictures,GOLD,price[GOLD]);
-        if (r.picture>=0)
-            addPicture(pictures,r.picture,price[r.picture]);
-        if (!showPictures(r.ask,pictures,true))
-            return true;
-    }
-    // A modal confirmation can outlive the offer. Recheck the garrison,
-    // funds, prices and both dwelling stocks before writing any orders.
-    if (city.playerOwner!=player || city.townType!=faction || player!=giCurPlayer ||
-        &city.defenders()!=&group || !matchesArmy(before,group))
-        return true;
+    return -1;
+}
+
+int recruitRoom(town& city,int unit)
+{
+    armyGroup after;
     RankMerge ranks;
-    armyGroup after=group;
-    for (i=0; i<7; ++i) {
-        if (e.funds[i]!=resources[i] || stock[i]!=city.population[i] || stock[i+7]!=city.population[i+7])
-            return true;
-        if (r.purchase[i]) {
-            if (e.lines[i].unit!=gDwellingType[faction][slot[i]])
-                return true;
-            for (int j=0; j<NUM_RESOURCES; ++j)
-                if (e.lines[i].cost[j]!=akCreatureTypeTraits[e.lines[i].unit].cost[j])
-                    return true;
-        }
-        if (target[i]!=i)
-            ranks.combine(target[i], i);
-        after.armies[i]=TCreatureType(kind[i]);
-        after.numTroops[i]=total[i];
+    const int slot=quarter(city.defenders(),unit,after,ranks);
+    return slot<0 ? 0 : after.armies[slot]==unit ? INT_MAX-after.numTroops[slot] : INT_MAX;
+}
+
+// Free places, and those that untrained stacks of one kind would leave.
+int recruitPlaces(town& city)
+{
+    const armyGroup& group=city.defenders();
+    TroopSlot before[7];
+    if (!snapshotArmy(before,group))
+        return 0;
+    int places=0;
+    for (int i=0; i<7; ++i) {
+        bool gone=group.armies[i]==eCreatureNone || group.numTroops[i]<=0;
+        for (int prior=0; !gone && prior<i; ++prior)
+            gone=!before[i].experience && !before[i].banners && before[prior].unit==before[i].unit &&
+                 !before[prior].experience && !before[prior].banners;
+        places+=gone;
     }
+    return places;
+}
+
+bool recruitAt(town& city,int dwelling,int count)
+{
+    if (unsigned(city.townType)>=kNumTownTypes || unsigned(city.playerOwner)>=kNumPlayers ||
+        unsigned(dwelling)>=14 || count<1)
+        return false;
+    const int unit=gDwellingType[city.townType][dwelling];
+    i32* funds=gpGame->player[city.playerOwner].resources;
+    if (!unitAvailable(unit) || count>city.population[dwelling] || count>recruitRoom(city,unit))
+        return false;
+    const i32* cost=akCreatureTypeTraits[unit].cost;
+    int i;
+    for (i=0; i<NUM_RESOURCES; ++i)
+        if (cost[i]>0 && __int64(cost[i])*count>funds[i])
+            return false;
+    armyGroup& group=city.defenders();
+    armyGroup after;
+    RankMerge ranks;
+    const int slot=quarter(group,unit,after,ranks);
+    after.numTroops[slot]=count+(after.armies[slot]==unit ? max(0,int(after.numTroops[slot])) : 0);
+    after.armies[slot]=TCreatureType(unit);
     if (!ranks.commit(group,after))
-        return true;
+        return false;
     group=after;
     for (i=0; i<NUM_RESOURCES; ++i)
-        resources[i]-=price[i];
-    for (i=6; i>=0; --i)
-        if (r.purchase[i]) {
-            // The order comes off the basic and the upgraded kind of the level.
-            for (int kindOf=i; kindOf<14; kindOf+=7)
-                city.population[kindOf]=city.population[kindOf]>r.purchase[i] ?
-                    short(city.population[kindOf]-r.purchase[i]) : 0;
-        }
+        funds[i]-=max(0,int(cost[i]))*count;
+    // The order comes off the basic and the upgraded kind of the level.
+    for (int kind=dwelling%7; kind<14; kind+=7)
+        city.population[kind]=city.population[kind]>count ? short(city.population[kind]-count) : 0;
     return true;
 }
 

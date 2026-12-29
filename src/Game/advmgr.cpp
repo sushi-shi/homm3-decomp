@@ -1542,7 +1542,7 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
             break;
         if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
             (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) &&
-            Era::purchase(*gpGame->GetTown(Era::listedTown(thisPlayer, index)),true)) {
+            Era::mustering(*gpGame->GetTown(Era::listedTown(thisPlayer, index)))) {
             advWindow->UpdateTownLocators(-1, true, true);
             advWindow->UpdateResourceDisplay(true, true);
             UpdBottomView(true, true, true);

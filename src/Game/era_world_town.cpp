@@ -2,6 +2,7 @@
 #include "era_creatures.h"
 #include "era_factions.h"
 #include "era_dialog.h"
+#include "era_options.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -70,6 +71,22 @@ int townTransfer(town& self, Call& c)
     if (player >= 0 && gpGame->playerDead[player])
         return refuse(c, "the player is out of the game");
     return self.playerOwner != player && handTown(self, player) ? Done : refuse(c, "the player has no room for the town");
+}
+
+int townRoom(town& self, Call& c)
+{
+    if (!findCreature(c.args[0]))
+        return fault(c, "this game lacks the creature");
+    return number(c, recruitRoom(self, c.args[0]));
+}
+
+int townQuarters(town& self, Call& c) { return number(c, recruitPlaces(self) >= c.args[0]); }
+
+int townHire(town& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= 14 || c.args[1] < 1)
+        return fault(c, "hiring needs a dwelling 0 to 13 and a positive count");
+    return recruitAt(self, c.args[0], c.args[1]) ? Done : refuse(c, "too few recruits, resources or places");
 }
 
 int townAllowed(town& self, Call& c)

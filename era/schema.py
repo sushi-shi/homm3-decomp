@@ -762,6 +762,9 @@ event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict(
 # from come next. "setup" is a level of the starting experience, before the
 # first day. A note is one more line in the level window.
 event("LevelGained", dict(hero=Ref("Hero"), level=integer, setup=bool), dict(note=Text(80)))
+# The player asks for all recruits at once: a click on the fort in the town
+# screen or, with Ctrl, on the town in the list.
+event("Mustering", dict(town=Ref("Town", always=True)), dict(handled=bool))
 # A town is about to change hands. Both owners are still as before.
 # "gift" is a handover, not a conquest.
 event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"),
@@ -1342,8 +1345,7 @@ event("MapSite", dict(object=integer, subtype=integer, x=integer, y=integer, z=i
 event("Warfare", dict(change=Choice("initialize set cycle choose members"),
                       current=integer, skill=integer, level=mastery,
                       mastery=Array(mastery, 3)),
-      dict(representative=Range(-1, 27), level=mastery, members=Array(Range(0, 27), 3)))
-event("WarfareText", dict(level=mastery), dict(text=Text(1024)))
+      dict(representative=Range(-1, 27), level=mastery, members=Array(Range(0, 27), 3), prompt=Text(1024)))
 event("FieldHospital", dict(skills=Array(mastery,28), level=integer, specialty=Range(-1,27),
                             upgraded=bool, equipped=bool, bank=bool, deployed=stock),
       dict(tents=Range(0,1000), spells=Range(0,3), lessons=Array(Range(0,69),3),
@@ -2252,10 +2254,6 @@ event("TownSelection",dict(faction=Range(0,8),allowed=Range(0,511),tiers=Array(R
            level=Range(0,5),fourth=Array(Range(-1,69),3),fifth=Array(Range(-1,69),2)))
 event("Construction",dict(built=Range(0,2),difficulty=Range(0,4),ai=bool,
       prices=Array(amount,7)),dict(allowSecond=bool,refund=Array(amount,7)))
-orderLine=record("RecruitmentLine",unit=creatureId,stock=Range(0,32767),cost=Array(stock,8),
-      one=Text(40),many=Text(40))
-event("BulkOrder",dict(town=Text(64),funds=Array(integer,8),lines=Array(orderLine,7),troops=Array(gift,7)),
-      dict(purchase=Array(Range(0,32767),7),notice=Text(240),ask=Text(900),picture=Range(-1,5)))
 # One step of a click on the experience of a hero. "order" is the place of a skill on the screen,
 # 0 for a hidden one. "list" asks for a page of hidden skills, "swap" what the hidden skill "step"
 # could take the place of, where "slot" is the next place that was not offered yet.

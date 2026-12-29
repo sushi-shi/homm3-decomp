@@ -40,7 +40,7 @@
       "gems": "gems",
       "gold": "gold"
     },
-    "events": {"BulkOrder": "town_recruitment.recruit", "TownNote": "town_recruitment.hint"}
+    "events": {"Mustering": "town_recruitment.recruit", "TownNote": "town_recruitment.hint"}
   },
   "machine_combat": {
     "description": "Deployment, damage and First Aid for equipped war machines.",
@@ -138,7 +138,6 @@
     "events": {
       "Warfare": "machine_skills.warfare",
       "HeroLevel": "machine_skills.offer",
-      "WarfareText": "machine_skills.explanation",
       "Description": "machine_skills.skillName"
     }
   }

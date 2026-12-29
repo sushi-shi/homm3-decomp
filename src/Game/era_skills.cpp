@@ -41,6 +41,9 @@ namespace Era {
 static int s_war[3];
 static int s_rankSkill;
 
+// What the choice of a picture for the three skills says.
+static std::string s_prompt;
+
 static void configureGroup()
 {
     if (s_rankSkill || !handles(onWarfare))
@@ -63,6 +66,7 @@ static void configureGroup()
     if (represented) {
         memcpy(s_war, r.members, sizeof(s_war));
         s_rankSkill = r.representative;
+        s_prompt = r.prompt;
     }
 }
 
@@ -246,24 +250,20 @@ int learnedSkills(const hero* who)
 // Every member shows its own level. The left button picks the one in the hero's slot.
 bool chooseWarfareSkill(hero* who, int skill, bool right)
 {
-    if (!warfareMember(skill) || !handles(onWarfareText))
+    if (!warfareMember(skill))
         return false;
     if (!right && who->playerOwner != gpGame->GetLocalPlayerGamePos())
         return true;
     const int rank = who->SSLevel[skill];
-    WarfareText e = { rank };
-    WarfareTextResult r = {0};
-    if (!emit(e, r))
-        return true;
     if (right) {
         std::vector<type_dialog_resource> pictures;
         for (int i = 0; i < 3; ++i)
             addPicture(pictures, RES_SECONDARY_SKILL, s_war[i]*3+2+rank);
-        showPictures(r.text, pictures, NORMAL_DIALOG_POPUP);
+        showPictures(s_prompt.c_str(), pictures, NORMAL_DIALOG_POPUP);
         return true;
     }
     Box box;
-    beginBox(box, BoxChooseOrCancel, r.text);
+    beginBox(box, BoxChooseOrCancel, s_prompt.c_str());
     box.wide = true;
     for (int i = 0; i < 3; ++i)
         boxPicture(box, RES_SECONDARY_SKILL, s_war[i]*3+2+rank);

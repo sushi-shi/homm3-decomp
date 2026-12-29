@@ -358,4 +358,14 @@ bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size)
     return true;
 }
 
+bool mustering(const town& site)
+{
+    if (!handles(onMustering) || !gpGame || !running() || site.playerOwner != giCurPlayer ||
+        !gpGame->IsLocalHuman(site.playerOwner))
+        return false;
+    Mustering e = { site.id };
+    MusteringResult r = {0};
+    return emit(e, r) && r.handled;
+}
+
 }

@@ -1,4 +1,5 @@
 #include "era_demolition.h"
+#include "era_hooks.h"
 #include "era_emissary.h"
 #include "era_dwellings.h"
 #include "era_arcana.h"
@@ -4623,7 +4624,7 @@ buildingPopup:
                 }
                 break;
             case TTownScreenWindow::CASTLE_ICON_ID:
-                if (!rightClick && Era::purchase(*currTown,true)) {
+                if (!rightClick && Era::mustering(*currTown)) {
                     RedrawTownScreen();
                     break;
                 }

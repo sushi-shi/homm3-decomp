@@ -17,6 +17,7 @@ local function warfare(e: E.Warfare, r: E.WarfareResult)
     if e.change == "members" then
         for i, id in ipairs(proficiencies) do r.members[i - 1] = id end
         r.representative = skill.artillery
+        r.prompt = T.warfare.explanation()
         return
     end
     r.level = if e.change == "set" then e.level else math.max(e.mastery[0], e.mastery[1], e.mastery[2])
@@ -46,10 +47,6 @@ local function offer(e: E.HeroLevel, r: E.HeroLevelResult)
             end
         end
     end
-end
-
-local function explanation(_e: E.WarfareText, r: E.WarfareTextResult)
-    r.text = T.warfare.explanation()
 end
 
 local function skillName(e: E.Description, r: E.DescriptionResult)
@@ -159,7 +156,6 @@ end
 return table.freeze({
     warfare = warfare,
     offer = offer,
-    explanation = explanation,
     skillName = skillName,
     repairHint = repairHint,
     repairs = repairs,
