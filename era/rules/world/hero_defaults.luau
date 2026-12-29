@@ -11,7 +11,7 @@ local spell = C.spell
 
 local function policy(_e: E.FactionSetup, r: E.FactionSetupResult)
     local p = r.options
-    p.heroes = G.provider("careers") == nil
+    p.heroes = not G.enabled("advanced_classes")
     p.estates = p.estates or G.enabled("town_estates")
     p.estatesII = p.estatesII or G.enabled("estate_income")
     p.resistanceII = p.resistanceII or G.enabled("resistance_set")

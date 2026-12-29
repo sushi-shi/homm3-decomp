@@ -451,7 +451,7 @@
       "BonusTable": "class_bonuses.bonusTable",
       "Preferences": "class_windows.preferences",
       "Window": "class_windows.classWindow",
-      "AdventureEnter": {"rule": "class_adventure.enter", "priority": 100},
+      "AdventureEnter": {"rule": "career_officers.enter", "priority": 100},
       "AdventureEnd": {"rule": "class_adventure.visited", "priority": 1000},
       "AdventureQuote": {"rule": "class_adventure.quote", "priority": 100},
       "TownRecruits": "class_adventure.nobility",

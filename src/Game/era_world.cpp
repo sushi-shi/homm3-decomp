@@ -305,26 +305,29 @@ static unsigned key(Field field, int index)
     return (unsigned(field) << 24) | unsigned(index);
 }
 
-// Optional v43 trailer. IDs are unsigned because field numbers use all
-// eight high bits. A name and a value use the same twelve-bit module slot.
+// Module slots are local to the save. An actor names the map, a player,
+// hero, town or the current companion of a hero.
 //
-//  31      24 23        12 11      4 3   0
+//  31      24 23        13 12      4 3   0
 // +----------+------------+---------+-----+
 // |ModuleName|    slot    | length  |word |
 // |ModuleVal |    slot    | actor   |cell |
 // +----------+------------+---------+-----+
-enum { Signature = 0x4c415245, Version = 1, RulesVersion = 2, MaxEntries = 524288,
-       ModuleSlots = 4096, FirstPlayer = 1, FirstHero = 9, FirstTown = 165, TownLimit = 72 };
+enum { Signature = 0x4c415245, Version = 1, RulesVersion = 3, MaxEntries = 524288,
+       ModuleSlots = 2048, FirstPlayer = 1, FirstHero = 9, FirstTown = 165, TownLimit = 72,
+       FirstCompanion = FirstTown + TownLimit, ActorLimit = FirstCompanion + kNumHeroes };
 typedef char CheckMemoryLayout[sizeof(int) == 4 && sizeof(unsigned) == 4 &&
     ModuleName == 227 && ModuleValue == 228 && LastField <= 256 &&
     FirstPlayer + kNumPlayers == FirstHero && FirstHero + kNumHeroes == FirstTown &&
-    FirstTown + TownLimit <= 256 ? 1 : -1];
+    ActorLimit <= 512 ? 1 : -1];
 
 typedef std::map<std::string, int> ModuleSlotsByName;
 static ModuleSlotsByName s_slots;
 static State s_beforeBattle;
 static ModuleSlotsByName s_beforeNames;
-static unsigned s_mapEpoch, s_epoch, s_revision;
+static unsigned s_mapEpoch, s_epoch, s_revision, s_individual[kNumHeroes];
+
+unsigned memoryRevision() { return s_revision; }
 static bool s_memoryReady, s_haveBattle;
 
 static void resetMemory()
@@ -361,7 +364,7 @@ static int nameLength(const char* name)
 
 static int memoryIndex(int slot, int actor, int cell)
 {
-    return (slot << 12) | (actor << 4) | cell;
+    return (slot << 13) | (actor << 4) | cell;
 }
 
 // The trailer is sorted. Reconstruct the directory from complete names,
@@ -375,8 +378,8 @@ static bool directory(const State& data, ModuleSlotsByName& names, bool allow)
         return false;
     unsigned char seen[ModuleSlots] = {0};
     while (it != data.end() && (it->first >> 24) == ModuleName) {
-        const int slot = (it->first >> 12) & 4095;
-        const int length = (it->first >> 4) & 255;
+        const int slot = (it->first >> 13) & (ModuleSlots-1);
+        const int length = (it->first >> 4) & 511;
         if (!length || length > 64 || seen[slot])
             return false;
         char name[65];
@@ -398,10 +401,10 @@ static bool directory(const State& data, ModuleSlotsByName& names, bool allow)
         seen[slot] = 1;
     }
     for (; it != data.end() && (it->first >> 24) == ModuleValue; ++it) {
-        const int actor = (it->first >> 4) & 255;
-        if (!seen[(it->first >> 12) & 4095] || actor >= FirstTown + TownLimit)
+        const int actor = (it->first >> 4) & 511;
+        if (!seen[(it->first >> 13) & (ModuleSlots-1)] || actor >= ActorLimit)
             return false;
-        if (actor >= FirstTown && unsigned(actor - FirstTown) >= gpGame->townPool.size())
+        if (actor >= FirstTown && actor < FirstCompanion && unsigned(actor - FirstTown) >= gpGame->townPool.size())
             return false;
     }
     return true;
@@ -409,9 +412,10 @@ static bool directory(const State& data, ModuleSlotsByName& names, bool allow)
 
 MemoryActor::MemoryActor(int actor, int owner)
     : m_actor(actor), m_owner(owner), m_x(-1), m_y(-1), m_z(-1),
-      m_mapEpoch(s_mapEpoch), m_epoch(s_epoch)
+      m_mapEpoch(s_mapEpoch), m_epoch(s_epoch),
+      m_individual(actor >= FirstCompanion ? s_individual[actor-FirstCompanion] : 0)
 {
-    if (actor >= FirstTown && gpGame && unsigned(actor - FirstTown) < gpGame->townPool.size()) {
+    if (actor >= FirstTown && actor < FirstCompanion && gpGame && unsigned(actor - FirstTown) < gpGame->townPool.size()) {
         const town& site = gpGame->townPool[actor - FirstTown];
         m_x = site.mapX;
         m_y = site.mapY;
@@ -434,6 +438,24 @@ MemoryActor MemoryActor::forHero(int id, int owner)
     return MemoryActor(unsigned(id) < kNumHeroes && unsigned(owner) < kNumPlayers ? FirstHero + id : -1, owner);
 }
 
+MemoryActor MemoryActor::forCompanion(int id, int owner)
+{
+    const bool eligible = owner == -1 || unsigned(owner) < kNumPlayers;
+    return MemoryActor(eligible && unsigned(id) < kNumHeroes ? FirstCompanion + id : -1, owner);
+}
+
+void forgetCompanionMemory(int heroId)
+{
+    if (unsigned(heroId) >= kNumHeroes)
+        return;
+    ++s_individual[heroId];
+    ++s_revision;
+    for (ModuleSlotsByName::const_iterator it=s_slots.begin(); it!=s_slots.end(); ++it) {
+        const unsigned first = key(ModuleValue, memoryIndex(it->second, FirstCompanion+heroId, 0));
+        g_state.erase(g_state.lower_bound(first),g_state.lower_bound(first+16));
+    }
+}
+
 MemoryActor MemoryActor::forTown(int id, int owner, bool neutral)
 {
     const bool authorized = unsigned(owner) < kNumPlayers || (neutral && owner == -1);
@@ -453,7 +475,12 @@ const char* MemoryActor::problem() const
         return "invalid module memory actor or owner";
     if (m_owner >= 0 && gpGame->playerDead[m_owner])
         return "module memory owner is no longer active";
-    if (m_actor >= FirstTown) {
+    if (m_actor >= FirstCompanion) {
+        const int id = m_actor - FirstCompanion;
+        const hero* h = gpGame->GetHero(THeroID(id));
+        if (!h || h->id != id || h->playerOwner != m_owner || s_individual[id] != m_individual)
+            return "module memory companion or owner changed";
+    } else if (m_actor >= FirstTown) {
         int id = m_actor - FirstTown;
         if (unsigned(id) >= gpGame->townPool.size())
             return "module memory town is missing";
@@ -481,7 +508,7 @@ static int availableSlot()
     int slot = 0;
     for (State::const_iterator it = g_state.lower_bound(key(ModuleName, 0));
          it != g_state.end() && (it->first >> 24) == ModuleName; ++it) {
-        int used = (it->first >> 12) & 4095;
+        int used = (it->first >> 13) & (ModuleSlots-1);
         if (used > slot)
             break;
         slot = used + 1;
@@ -527,21 +554,35 @@ bool fitsState(int ordinaryDelta, int memoryDelta)
 bool prepareMemory(const Listener& who, const MemoryActor& actor, const int* cells,
                    const MemoryEdit* edits, PendingMemory& pending, int ordinaryDelta)
 {
-    pending.m_edits = 0;
-    int live[16];
-    if (!readMemory(who, actor, live))
-        return false;
+    const MemoryChange change = {actor,cells,edits};
+    return pending.prepare(who,change,ordinaryDelta);
+}
+
+bool PendingMemory::prepare(const Listener& who, const MemoryChange& primary, int ordinaryDelta,
+                            const MemoryChange* second)
+{
+    m_edits = 0;
     unsigned changed = 0;
     int delta = 0;
-    for (int i = 0; i < 16; ++i) {
-        if (cells[i] != live[i])
-            return rejectCell(who, "snapshot changed", i);
-        if (unsigned(edits[i].write) > 1)
-            return rejectCell(who, "invalid write flag", i);
-        if (edits[i].write && edits[i].value != live[i]) {
-            changed |= 1u << i;
-            pending.m_values[i] = edits[i].value;
-            delta += (edits[i].value != 0) - (live[i] != 0);
+    if (second && primary.actor.m_actor == second->actor.m_actor)
+        return rejectMemory(who, "duplicate owner in memory request");
+    for (int group = 0; group < (second ? 2 : 1); ++group) {
+        const MemoryChange& change = group ? *second : primary;
+        int live[16];
+        if (!readMemory(who, change.actor, live))
+            return false;
+        for (int i = 0; i < 16; ++i) {
+            if (change.before[i] != live[i])
+                return rejectCell(who, "snapshot changed", i);
+            const MemoryEdit& edit = change.after[i];
+            if (unsigned(edit.write) > 1)
+                return rejectCell(who, "invalid write flag", i);
+            if (edit.write && edit.value != live[i]) {
+                const int item = group * 16 + i;
+                changed |= 1u << item;
+                m_values[item] = edit.value;
+                delta += (edit.value != 0) - (live[i] != 0);
+            }
         }
     }
     int slot = moduleSlot(who.module);
@@ -554,13 +595,15 @@ bool prepareMemory(const Listener& who, const MemoryActor& actor, const int* cel
     if (!fitsState(ordinaryDelta, delta))
         return rejectMemory(who, "module memory would exceed the saved game capacity");
     if (changed) {
-        strcpy(pending.m_module, who.module);
-        pending.m_slot = slot;
-        for (int cell = 0; cell < 16; ++cell)
-            if (changed & (1u << cell))
-                pending.m_keys[cell] = key(ModuleValue, memoryIndex(slot, actor.m_actor, cell));
-        pending.m_revision = s_revision;
-        pending.m_edits = changed;
+        strcpy(m_module, who.module);
+        m_slot = slot;
+        for (int cell = 0; cell < (second ? 32 : 16); ++cell)
+            if (changed & (1u << cell)) {
+                const MemoryActor& actor = cell < 16 ? primary.actor : second->actor;
+                m_keys[cell] = key(ModuleValue, memoryIndex(slot, actor.m_actor, cell%16));
+            }
+        m_revision = s_revision;
+        m_edits = changed;
     }
     return true;
 }
@@ -583,7 +626,7 @@ void commitMemory(PendingMemory& pending)
         }
         s_slots[pending.m_module] = slot;
     }
-    for (int i = 0; i < 16; ++i)
+    for (int i = 0; i < 32; ++i)
         if (changed & (1u << i)) {
             const unsigned id = pending.m_keys[i];
             int value = pending.m_values[i];
@@ -1005,13 +1048,10 @@ static void setupObjects(SiteStageNames stage)
 void readInstructions()
 {
     joinWarfare(false);
-    // Numbered instructions run highest first, then the unnumbered
-    // Advanced Classes greetings (lines 110 and 119) and portraits.
     chooseTrainingRates();             // 78 wog, line 539
     postGuards();                      // 36 wog, line 860
     assignSiteSpells();                // 35 wog, line 55
     greetings();
-    chooseClassPictures();
     prepareHeroes(true);
     presetHeroes();
     classSetup();

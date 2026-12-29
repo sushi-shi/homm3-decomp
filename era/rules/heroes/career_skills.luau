@@ -70,8 +70,13 @@ local function lessonName(id: number): string
     return curves[id].name
 end
 
-local function scenario(_e: E.Scenario, r: E.ScenarioResult)
+local function scenario(e: E.Scenario, r: E.ScenarioResult)
     r.classMedia = true
+    if not e.loading then
+        r.classPictures[0] = G.roll(1, 10)
+        r.classPictures[1] = G.roll(1, 6)
+    end
+    r.skillRanks = 5
     r.moraleTop = 6
     r.moraleMax = math.max(6, r.moraleMax)
     r.moraleRoll = 33

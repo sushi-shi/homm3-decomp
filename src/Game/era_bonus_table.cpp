@@ -77,7 +77,6 @@ static bool collect(hero& who, BonusTable& e, int& side)
         officerScore(side, note);
     e.distance = note.distance;
     e.chance = note.chance;
-    e.unlock = secretClasses();
     if (unsigned(giCurPlayer) < kNumPlayers)
         for (i = 0; i < 7; ++i)
             e.goods[i] = read(ScoutGoods, giCurPlayer * 7 + i);

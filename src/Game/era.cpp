@@ -698,8 +698,13 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     }
     // Each map starts with the normal movement limit, even after a game
     // whose scripts had extended or restricted the computer's search.
+    g_rules.skillRanks = 3;
     g_rules.searchDistance = 32000;
     emit(scenario, g_rules);
+    if (!loading)
+        for (int face=0; face<2; ++face)
+            if (g_rules.classPictures[face])
+                store(ClassPicture,face,g_rules.classPictures[face]);
     if (!loading && g_rules.searchSlot)
         store(AISearchRadius, g_rules.searchSlot, g_rules.searchDistance + 1);
     ResourceManager::ShowClassPictures(classMedia());
@@ -798,6 +803,7 @@ bool tavernPreview() { return g_rules.tavernPreview != 0; }
 bool artifactInfo() { return g_rules.artifactInfo != 0; }
 bool speciesTraining() { return g_rules.speciesTraining != 0; }
 bool hasCareers() { return hasProvider("careers"); }
+int skillRanks() { return max(3, int(g_rules.skillRanks)); }
 bool classMedia() { return running() && g_rules.classMedia != 0; }
 bool guardGrowth() { return g_rules.guardGrowth!=0; }
 void setGuardGrowth(bool on) { g_rules.guardGrowth=on; }

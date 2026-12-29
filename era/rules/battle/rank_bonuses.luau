@@ -1,4 +1,5 @@
 --!strict
+local G = require("../api/game")
 local E = require("../api/events")
 local C = require("../api/catalog")
 local Training = require("./troop_training")
@@ -30,7 +31,7 @@ local function abilities(e: E.CreatureRanks, r: E.CreatureRanksResult)
                 if kept ~= i then copy(row, r.rows[kept]) end
                 kept += 1
             end
-        elseif e.classes and row.detail >= 66 and row.detail <= 69 and string.find("Jacjps", kind, 1, true) then
+        elseif G.enabled("advanced_classes") and row.detail >= 66 and row.detail <= 69 and string.find("Jacjps", kind, 1, true) then
             clear(row)
         end
     end

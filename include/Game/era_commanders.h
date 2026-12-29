@@ -13,10 +13,8 @@ namespace Era {
 struct Commander;
 struct CommanderStatsResult;
 struct Officer;
-// Each hero has 32 slots. The last three store differences from
-// the usual magic resistance, base health and base damage.
-enum { CommanderSpoils = 24, CommanderStoneRow, CommanderResistance = CommanderStoneRow+4,
-       CommanderHealth, CommanderDamage, CommanderFields };
+// Each hero has a block of 32 fields in the saved roster.
+enum { CommanderSpoils = 24, CommanderStoneRow, CommanderResistance = CommanderStoneRow+4, CommanderFields };
 struct CommanderRulesResult;
 struct CompanionLesson;
 bool describeCompanion(CompanionLesson& pupil, const hero* h, Commander& c);

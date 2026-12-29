@@ -37,7 +37,6 @@ void officerTurn(combatManager& battle);
 // The battles a hero has won with the items of the commander.
 void officerWear(hero* who);
 void officerSecrets(hero* const* sides);
-void officerOpal(const hero* who);
 void describeOfficer(hero* who, HeroLevel& level);
 // Both kinds of level-up grant a single, bounded class lesson.
 bool validOfficerLesson(const Commander& npc, const Adventurer& leader, const OfficerLessonResult& lesson);
@@ -54,14 +53,11 @@ int officerQuantity(int spell,int raw);
 // The spell an Arch Mage or a Warden casts.
 bool studySpell(hero* who,bool battle);
 void resetSecretClasses();
-// The secret classes this player has found, 1 the Fire Mage and 2 the Ancient.
+// The active career provider owns the meaning of its profile flags.
 int secretClasses();
-// The messages for the first game with Advanced Classes.
-void greetings();
 bool officerSpells(combatManager& battle,int hex);
 // The words for a right click on a commander, side -1 outside a battle.
 bool officerNote(hero* who,int side,int speed,char* text);
 const char* stackDescription(const army* a);
-void officerClue(int number);
 }
 #endif

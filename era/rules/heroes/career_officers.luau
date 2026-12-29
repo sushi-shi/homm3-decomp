@@ -6,6 +6,8 @@ local C = require("../api/catalog")
 local A = require("./career_basics")
 local Gear = require("./career_gear")
 local Roles = require("./career_officer_roles")
+local State = require("../api/state")
+local opals = State.record().counter()
 local spells = require("./class_influences").spell
 
 local specialists: {[number]: {number}} = {
@@ -33,7 +35,7 @@ local function career(e: E.OfficerCareer, r: E.OfficerCareerResult)
     elseif r.master and A.oneOf(path, {18, 19, 28}) then
         all = 20
     end
-    local opal = 5 * math.clamp(e.opal, 0, 10000)
+    local opal = 5 * math.clamp(opals.get(e.memory), 0, 10000)
     values[5] += opal
     values[6] += opal
     local change = specialists[h.hero]
@@ -220,31 +222,37 @@ local function menu(e: E.OfficerMenu, r: E.OfficerMenuResult)
 end
 
 local order = {44, 46, 42, 40, 45, 43, 41, 47, 48}
+local function enter(e: E.AdventureEnter, r: E.AdventureEnterResult)
+    if not e.classes then return end
+    if e.visit.object == C.object.treasureChest and e.visit.subtype == 7 then
+        opals.set(r.companion, math.min(10000, opals.get(e.companion) + 1))
+    elseif e.visit.human and e.visit.object == C.object.obelisk and not bit32.btest(e.unlock, 2) then
+        local n = e.obelisk + 1
+        if n >= 1 and n <= #order then
+            r.text = T.advanced_classes.officers.ancientClue({choice = n, path = Roles.names[order[n] - 39]})
+        end
+    end
+end
+
 local function secret(e: E.OfficerSecret, r: E.OfficerSecretResult)
     local text = T.advanced_classes.officers
     r.unlock = e.unlock
-    r.clicks = e.clicks
-    r.sum = e.sum
+    r.progress = e.progress
     if e.kind == "kills" and e.number >= fireMageCredits and not bit32.btest(e.unlock, 1) then
         r.unlock = bit32.bor(e.unlock, 1)
         r.message = text.classUnlocked({path = Roles.names[9]})
     elseif e.kind == "click" and (e.number < 40 or e.number > 48) then
-        r.clicks = 0
-        r.sum = 0
+        r.progress = 0
     elseif e.kind == "click" and not bit32.btest(e.unlock, 2) then
-        if e.clicks >= #order or e.number ~= order[e.clicks + 1] then
-            r.clicks = 0
-            r.sum = 0
+        if e.progress >= #order or e.number ~= order[e.progress + 1] then
+            r.progress = 0
             return
         end
-        r.clicks += 1
-        r.sum += e.number
-        if r.clicks == #order then
+        r.progress += 1
+        if r.progress == #order then
             r.unlock = bit32.bor(e.unlock, 2)
             r.message = text.classUnlocked({path = Roles.names[29]})
         end
-    elseif e.kind == "clue" and not bit32.btest(e.unlock, 2) and e.number >= 0 and e.number < #order then
-        r.message = text.ancientClue({choice = e.number + 1, path = Roles.names[order[e.number + 1] - 39]})
     end
     if r.unlock ~= e.unlock then
         r.sound = "ULTIMATEARTIFACT.wav"
@@ -390,6 +398,6 @@ local function study(e: E.HeroCommand, r: E.HeroCommandResult)
 end
 
 return table.freeze({
-    career = career, growth = growth, lesson = lesson, menu = menu, secret = secret,
+    enter = enter, career = career, growth = growth, lesson = lesson, menu = menu, secret = secret,
     stats = stats, aura = aura, spell = spell, book = book, study = study,
 })

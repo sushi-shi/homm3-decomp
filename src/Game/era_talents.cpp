@@ -115,7 +115,7 @@ static bool validRows(const RankRow* rows, const RankRow* before)
 static void projectTalents(int unit, bool basic)
 {
     const MonsterPerkResult& p = perks(unit);
-    const CreatureRanks e = {unit, basic, hasCareers(), p.penetration, p.slowImmune};
+    const CreatureRanks e = {unit, basic, p.penetration, p.slowImmune};
     Talent* lines = g_talents[unit];
     CreatureRanksResult accepted;
     snapshotTalents(accepted.rows, lines);
@@ -298,7 +298,6 @@ static void describeTrigger(StackTrigger& e, int step, const army& who, const ar
     e.active = &who == turnStack();
     e.day = (gpGame->week - 1) * 7 + gpGame->day;
     e.round = roundNow();
-    e.classes = hasCareers();
     e.human = gpCombatManager->IsHuman[0] || gpCombatManager->IsHuman[1];
     e.profession = -1;
     const hero* owner = unsigned(who.group) < 2 ? gpCombatManager->Heroes[who.group] : NULL;

@@ -718,7 +718,7 @@ bool onlyGuards(const AdventureEnterResult& r)
         r.text[0] || r.found[0] || r.declined[0] || r.rememberRaid || paymentRequested(r.payment))
         return false;
     for (int i = 0; i < 16; ++i)
-        if (r.memory[i].write)
+        if (r.memory[i].write || r.companion[i].write)
             return false;
     return true;
 }
@@ -741,8 +741,13 @@ bool AdventureVisit::enter()
         AdventureEnter e = {{0}};
         AdventureEnterResult r = {0};
         r.enemy = -1;
-        if (!snapshot(e.visit,*h,*cell,p,m_human,m_origin) || !readMemory(listener,m_actor,e.memory))
+        const MemoryActor companion = MemoryActor::forCompanion(m_id,m_player);
+        if (!snapshot(e.visit,*h,*cell,p,m_human,m_origin) || !readMemory(listener,m_actor,e.memory) ||
+            !readMemory(listener,companion,e.companion))
             continue;
+        e.obelisk = m_kind == OBELISK ? int(cell->extraInfo) : -1;
+        if (provides(listener,"careers"))
+            e.unlock = secretClasses();
         e.mapRules = activeMapRules();
         e.lastRaid = read(RogueRaid,m_player);
         if (cell->type == MINE && !depleted(cell->extraInfo))
@@ -772,9 +777,8 @@ bool AdventureVisit::enter()
             (r.task && (fight || r.block)) ||
             (r.task == EntryTaskDeliver && (delivered || r.ask || r.cargo || paymentRequested(r.payment))) ||
             ((r.cargo || r.task == EntryTaskTrail) && !contracts) ||
-            ((r.task == EntryTaskClue || r.task == EntryTaskTrail) && (m_kind != OBELISK || !m_human)) ||
+            (r.task == EntryTaskTrail && (m_kind != OBELISK || !m_human)) ||
             (r.task == EntryTaskMonsters && m_kind != MONSTER) ||
-            ((r.task == EntryTaskClue || r.task == EntryTaskOpal) && !e.classes) ||
             (r.rememberRaid && (!fight || e.lastRaid == e.visit.day)) ||
             !canAdjust(e.visit.wallet,r.payment)) {
             rejectRequest(listener,"inconsistent encounter or payment");
@@ -812,7 +816,14 @@ bool AdventureVisit::enter()
         PendingMemory pending;
         const int rows = walletRows(e.visit.wallet,r.payment) + (r.rememberRaid && !e.lastRaid) -
             int(r.cargo && r.cargo == e.cargo[r.item]);
-        if (!prepareMemory(listener,m_actor,e.memory,r.memory,pending,rows))
+        const MemoryChange visitorEdits = {m_actor,e.memory,r.memory};
+        const MemoryChange companionEdits = {companion,e.companion,r.companion};
+        // A fight may have retired the companion or restarted the battle.
+        // An independent hero settlement still belongs to the survivor.
+        bool train = false;
+        for (int k=0; k<16; ++k)
+            train = train || r.companion[k].write;
+        if (!pending.prepare(listener,visitorEdits,rows,train ? &companionEdits : NULL))
             continue;
         if (r.cargo)
             store(CaveGoods,cargo,e.cargo[r.item] - r.cargo);
@@ -833,9 +844,12 @@ bool AdventureVisit::enter()
         }
         if (r.ask && m_human && paymentRequested(r.payment))
             refreshMapResources();
+        if (!r.task && !r.ask && !fight && m_human && r.text[0]) {
+            NormalDialog(r.text,NORMAL_DIALOG_DEFAULT);
+            if (!refresh(h,cell) || !activeListener(listener))
+                return false;
+        }
         switch (r.task) {
-        case EntryTaskClue: officerClue(cell->extraInfo); break;
-        case EntryTaskOpal: officerOpal(h); break;
         case EntryTaskTrail: caveTrail(h,p); break;
         case EntryTaskMonsters:
             m_unit = cell->objectIndex;

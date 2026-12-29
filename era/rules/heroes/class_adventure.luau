@@ -8,12 +8,6 @@ local State = require("../api/state")
 
 local sites = C.object
 
-local function enter(e: E.AdventureEnter, r: E.AdventureEnterResult)
-    if not e.classes then return end
-    if e.visit.human and e.visit.object == sites.obelisk then r.task = "clue" end
-    if e.visit.object == sites.treasureChest and e.visit.subtype == 7 then r.task = "opal" end
-end
-
 local reviewSites = {sites.pandorasBox, sites.event, sites.scholar, sites.seerHut, sites.university, sites.witchHut}
 local lessonOdds = {25, 28, 33, 35, 40}
 local lessons: {[number]: {number}} = {
@@ -312,7 +306,7 @@ local function supplies(e: E.BattleReward, r: E.FieldAward)
 end
 
 return table.freeze({
-    enter = enter, visited = visited, quote = quote, nobility = nobility, timeMarket = timeMarket,
+    visited = visited, quote = quote, nobility = nobility, timeMarket = timeMarket,
     spoils = spoils, supplies = supplies,
     growthRank = growthRank, appeal = appeal, diplomacyPrice = diplomacyPrice,
 })

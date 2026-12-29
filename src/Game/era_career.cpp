@@ -73,7 +73,7 @@ int skillValue(const hero* who, int skill, int original)
 {
     if (!s_rated || !who || unsigned(skill)>=kNumSecSkills)
         return original;
-    const int rank=hasCareers() ? skillRank(who,skill) : who->SSLevel[skill];
+    const int rank=skillRanks() > 3 ? skillRank(who,skill) : who->SSLevel[skill];
     if (unsigned(rank)>=6 || !(s_rates[rank].overrides & (1u<<skill)))
         return original;
     return rates(rank).skill[skill];
@@ -86,7 +86,7 @@ float skillPercent(const hero* who, int skill, float original)
     // Ordinary percentage tables end at Expert. Asking for an effective
     // career rank here would need a fresh hero snapshot, including max mana
     // and therefore this same Intelligence percentage.
-    const int rank = hasCareers() ? skillRank(who, skill) : who->SSLevel[skill];
+    const int rank = skillRanks() > 3 ? skillRank(who, skill) : who->SSLevel[skill];
     const SkillRulesResult& rules = rates(rank);
     if (rules.rate[skill])
         return rules.rate[skill] / 10000.0f;
@@ -332,7 +332,7 @@ void moveCareer(int id, bool restore)
 // Only an uninterrupted Expert rank may carry Master or Grandmaster.
 void changeSkillLevel(const hero* who, int skill, int level)
 {
-    if (!hasCareers() || !who || unsigned(skill)>=kNumSecSkills ||
+    if (skillRanks() <= 3 || !who || unsigned(skill)>=kNumSecSkills ||
         (level>=eMasteryExpert && who->SSLevel[skill]==eMasteryExpert))
         return;
     if (gpGame && unsigned(who->id)<kNumHeroes && gpGame->GetHero(THeroID(who->id))==who && careerValue(who->id,skill))
@@ -346,24 +346,24 @@ int skillRank(const hero* who, int skill)
     int ordinary=who->SSLevel[skill];
     if (ordinary != eMasteryExpert)
         return ordinary;
-    if (!hasCareers())
+    if (skillRanks() <= 3)
         return Rules::mastery(*who, ordinary);
     // Master and Grandmaster have one saved rank regardless of which
     // proficiency the player chose to display.
     if (warfareMember(skill) && handles(onWarfare))
         skill=warfareRankSkill();
     int extra=careerValue(who->id,skill);
-    return extra==1 || extra==2 ? ordinary+extra : ordinary;
+    return extra>0 && extra<=skillRanks()-ordinary ? ordinary+extra : ordinary;
 }
 
 void setRank(hero* who, int skill, int level)
 {
-    if (!who || unsigned(skill)>=kNumSecSkills || unsigned(level)>5)
+    if (!who || unsigned(skill)>=kNumSecSkills || unsigned(level)>unsigned(skillRanks()))
         return;
     setSkill(who,skill,min(level,3));
     if (warfareMember(skill) && handles(onWarfare))
         skill=warfareRankSkill();
-    if (hasCareers())
+    if (skillRanks() > 3)
         setCareerValue(who->id,skill,level>3 && who->SSLevel[skill]==3 ? level-3 : 0);
 }
 
@@ -591,20 +591,6 @@ void adventurer(const hero* who, Adventurer& info)
 static bool localHero(const hero* h)
 {
     return !gbInNewGameSetup && unsigned(h->playerOwner)<kNumPlayers && gpGame->IsLocalHuman(h->playerOwner);
-}
-
-// This draw belongs to the map, after the introductory messages.
-void chooseClassPictures()
-{
-    if (!handles(onGreeting))
-        return;
-    Greeting e={{0}};
-    GreetingResult r={{0}};
-    e.phase=1;
-    if (emit(e,r))
-        for (int i=0; i<2; ++i)
-            if (r.portraits[i])
-                store(ClassPicture,i,r.portraits[i]);
 }
 
 static void showClass(const hero* h, int window, const ClassInfo& r)
@@ -895,7 +881,7 @@ void prepareLevel(hero* who, LevelPlan& plan)
         if (!evaluate(who, r))
             return;
         for (int i=0; i<kNumSecSkills; ++i)
-            if (r.permitted[i])
+            if (r.permitted[i] && skillRanks()>3 && skillRank(who,i)<skillRanks())
                 plan.levels[i]=2;
         review(who, true, r);
         if (!plan.unchanged(who))
@@ -963,7 +949,7 @@ static int askSkill(hero* who, const LevelPlan& plan, const int* skills, int n)
 
 bool careerPromotion(hero* who, LevelPlan& plan, int first, int second)
 {
-    if (!eligible(who) || gbInNewGameSetup || who->playerOwner<0)
+    if (skillRanks()<=3 || !eligible(who) || gbInNewGameSetup || who->playerOwner<0)
         return false;
     int options[3]={first,second,eSecSkillNone};
     int i;
@@ -975,7 +961,7 @@ bool careerPromotion(hero* who, LevelPlan& plan, int first, int second)
     int n=0;
     for (i=0; i<3; ++i) {
         const int sk=options[i];
-        if (sk<0 || plan.levels[sk]>=3 || skillRank(who,sk)>=5 ||
+        if (sk<0 || plan.levels[sk]>=3 || skillRank(who,sk)>=skillRanks() ||
             (!plan.levels[sk] && (plan.forbidden[sk] || learnedSkills(who)>=maxSkills())))
             continue;
         int j;

@@ -252,7 +252,7 @@ local function picture(e: E.GenerationTemplate, r: E.GenerationTemplateResult)
 end
 
 local function profile(e: E.GenerationProfile, r: E.GenerationProfileResult)
-    r.expansionHeroes = G.enabled("extension_heroes") or (G.provider("careers") ~= nil)
+    r.expansionHeroes = G.enabled("extension_heroes") or G.enabled("advanced_classes")
     r.blocked[62] = true -- Prison
     r.mapLimit = e.mapLimit
     r.zoneLimit = e.zoneLimit

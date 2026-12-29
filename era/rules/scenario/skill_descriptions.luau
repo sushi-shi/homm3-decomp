@@ -16,7 +16,7 @@ end
 
 local function skillInfo(e: E.Description, r: E.DescriptionResult)
     local n, id = e.rank, e.id
-    if n < 1 or n > 3 or (G.provider("careers") ~= nil) then return end
+    if n < 1 or n > 3 or G.enabled("advanced_classes") then return end
     local skill = C.skill
     if G.enabled("warfare") and (id == skill.artillery or id == skill.ballistics or id == skill.firstAid) then return end
 

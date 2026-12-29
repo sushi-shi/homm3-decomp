@@ -228,7 +228,8 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool, human
            basicRanks=bool, humanTraining=trainingSources, computerTraining=trainingSources, initialBanner=Range(0,8),
            mithril=bool, mithrilValue=stock,
            upgradedTent=bool, neutralTown=bool,
-           guardGrowth=bool, classMedia=bool, wallpapers=bool,
+           guardGrowth=bool, classMedia=bool, classPictures=Array(Range(0,255),2),
+           skillRanks=Range(3,5), wallpapers=bool,
            persistentRanks=bool, temporaryRanks=bool, dwellingGoal=campaignGoal,
            classic=classicRules, levelDialog=levelDialog))
 
@@ -1004,7 +1005,7 @@ event("StackChange", dict(kind=stackMove, slots=Range(1,14), before=Array(stackP
 rankByte = Range(0,255)
 rankRow = record("RankRow", kind=rankByte, detail=rankByte, level=Array(rankByte,11))
 rankRows = Array(rankRow,14)
-event("CreatureRanks", dict(unit=creatureId, basic=bool, classes=bool,
+event("CreatureRanks", dict(unit=creatureId, basic=bool,
                             penetration=Range(0,100), slowImmune=bool),
       dict(rows=rankRows), query=True)
 # Stat gains are relative to the original values. Each flag request
@@ -1042,7 +1043,7 @@ event("StackTrigger", dict(step=talentStep, cursor=Range(0,42), stack=stackPower
                            hp=integer, baseHp=integer, living=bool, summoned=bool, clone=bool, trained=bool,
                            opponent=creatureId, opponentHp=integer, opponents=stock, opponentLiving=bool,
                            active=bool, day=integer, round=integer, human=bool, profession=integer,
-                           worn=Array(bool,171), classes=bool, prayer=bool, commanderRegen=bool,
+                           worn=Array(bool,171), prayer=bool, commanderRegen=bool,
                            nativeRegen=bool, topHealth=Array(integer,9), damage=integer, multiplier=stock,
                            shot=bool),
       dict(resume=Range(0,42), block=talentBlock, part=rankByte, chance=rankByte, damage=integer, heal=stock,
@@ -1403,13 +1404,15 @@ adventureOption = record("AdventureOption", id=Range(0,255), change=adventureCha
                          proceed=bool, again=bool, after=Text(400), denied=Text(256), receipt=picture)
 adventureMode = Choice("pass normal refuse give confirm choose select cards")
 adventureOutcome = Choice("normal refused cancelled accepted")
-entryTask = Choice("none clue opal trail monsters remember deliver")
-event("AdventureEnter", dict(visit=adventure, memory=memoryCells, mapRules=integer, lastRaid=integer,
+entryTask = Choice("none trail monsters remember deliver")
+event("AdventureEnter", dict(visit=adventure, memory=memoryCells, companion=memoryCells,
+                             obelisk=integer, unlock=stock, mapRules=integer, lastRaid=integer,
                              classes=bool, market=bool, cargo=Array(stock,8), guard=guardView,
                              water=bool, name=Text(32)),
       dict(block=bool, enemy=creatureId, count=amount, text=Text(400), found=Text(300),
            task=entryTask, ask=bool, declined=Text(300), item=Range(0,7), cargo=stock,
-           rememberRaid=bool, payment=resourceDelta, memory=memoryEdits, guard=guardChange), actions=True)
+           rememberRaid=bool, payment=resourceDelta, memory=memoryEdits, companion=memoryEdits,
+           guard=guardChange), actions=True)
 event("AdventureUse", dict(offer=adventureOffer, cache=adventureCache, goods=adventureGoods,
                            companion=companionLesson, harvest=harvestView,
                            catalog=spellCatalog, seed=integer, luck=mastery,
@@ -1728,13 +1731,7 @@ companion = record("Commander", status=Choice("absent alive dead"), faction=Rang
                    stones=Array(Range(0,100000),4),
                    # The next experience after a survived battle pays a Brute.
                    spoils=bool,
-                   # CO:S6 is the hidden Magic Resistance rank. Natural
-                   # promotions raise it with Magic (S4), but scripts
-                   # can set the two values independently.
-                   resistanceRank=Range(0,5),
-                   # CO:X2 changes Level before the next level check
-                   # refreshes the two stored primary values.
-                   healthOffset=integer, damageOffset=integer)
+                   resistanceRank=Range(0,5))
 # Starting ranks only apply before a hero's first saved Commander. A faction
 # of -1 follows the hero. Resistance -1 follows the initial Magic rank.
 # The saved spell is one-based, with zero meaning the class default.
@@ -1752,16 +1749,16 @@ officerLesson=record("OfficerLessonResult", train=bool, path=officerClass, retai
 # or offer a choice. An offer resumes the same listener after the player
 # selects a skill or switches to automatic choices.
 # Initial XP precedes the map scripts. A replacement starting total can reduce it.
-event("CommanderProgress", dict(npc=companion, hero=Range(0,155), owner=Range(-1,7),
+event("CommanderProgress", dict(npc=companion, hero=Range(0,155), owner=Range(-1,7), memory=memoryCells,
                                 phase=Choice("award train answer equip"), earned=integer, human=bool,
                                 limit=Range(0,6), archetype=Range(0,17), choice=Range(-1,20), initial=bool,
                                 maxLevel=Range(0,74), maxRank=Range(0,5), pack=Array(Range(-1,170),64),
                                 leader=adventurer, inherited=officerClass, second=Range(0,511)),
       # Choices 0..5 are basic skills, 6..20 the extra abilities.
-      dict(action=Choice("pass credit offer promote equip"), experience=stock, refresh=bool,
+      dict(action=Choice("pass credit offer promote equip"), experience=stock,
            consume=bool, gold=stock, remaining=bool, automatic=bool, offers=Range(0,6),
            options=Array(Range(0,20),6), learn=Range(-1,20), resistance=bool,
-           equip=Array(Range(-1,63),6), officer=officerLesson), actions=True)
+           equip=Array(Range(-1,63),6), officer=officerLesson, memory=memoryEdits), actions=True)
 wornItems = Array(Range(0,19),171)
 # A row binds one item to a primary bonus and optional skill. A zero
 # slot leaves it unused. The binding persists across reloads.
@@ -2579,18 +2576,18 @@ event("BattleTraining",dict(leader=adventurer, specialtyKind=integer, specialtyS
 # (attack, defense, damage, health, speed, spell, passive, aura), the constant
 # speed and the two kinds of magic resistance. "inherited" is the class an
 # Ancient had before, "second" the added passive abilities as bits by town,
-# "opal" the visited opals and "pendant" the battles with a Pendant of Sorcery.
+# "memory" the current companion record and "pendant" the battles with a Pendant of Sorcery.
 # Only a purchased selection overrides the current faction spell. Otherwise selected is -1.
 event("OfficerCareer",dict(leader=adventurer, npc=companion, ancient=officerBonus, inherited=officerClass,
-                         opal=stock, pendant=stock, selected=Range(-1,69)),
+                         memory=memoryCells, pendant=stock, selected=Range(-1,69)),
       dict(maximum=Range(0,9999), master=bool, traits=officerBonus, constant=integer, dwarf=stat, golem=stat, spell=Range(0,69)),
-      query=True)
+      actions=True, preview=True)
 # A defeat, burst or cast can earn a credit. A rule can choose a path
 # directly or request a menu. A pick must match the player's actual answer.
 # At wear each equipped slot sees the item's new win total.
 officerStep=Choice("nothing first promotion passive")
 event("OfficerGrowth",dict(kind=Choice("kill pick burst wear cast"), step=officerStep, path=officerClass, kills=Range(0,9999),
-                         maximum=Range(0,9999), unlock=Range(0,3), answer=Range(-1,29),
+                         maximum=Range(0,9999), unlock=stock, answer=Range(-1,29),
                          credits=stock, human=bool, inherited=officerClass,
                          interactive=bool, leader=adventurer, npc=companion, officer=officer,
                          equipment=Array(Range(-1,155),6), wins=Array(stock,6)),
@@ -2603,19 +2600,18 @@ event("OfficerGrowth",dict(kind=Choice("kill pick burst wear cast"), step=office
 # Illustrated menus have nine or eighteen places. Zero leaves a place blank.
 # A text-only menu lists the named offers without requiring any portraits.
 officerPlace=record("OfficerPlace", path=officerClass, picture=Range(0,28))
-event("OfficerMenu",dict(step=officerStep, path=officerClass, faction=Range(0,8), unlock=Range(0,3), about=Range(0,29),
+event("OfficerMenu",dict(step=officerStep, path=officerClass, faction=Range(0,8), unlock=stock, about=Range(0,29),
                          aura=integer, chance=stat, distance=stock, summons=integer, spell=Text(64),
                          officer=officer, leader=adventurer, npc=companion, proposed=officerClass),
       dict(title=Text(480), info=Text(480), former=Text(200), confirm=Text(80), names=Array(Text(80),30),
            hints=Array(Text(120),30), offered=Array(bool,30), page=Array(Text(480),5),
            places=Array(officerPlace,18), bases=Array(officerClass,9),
            later=Text(80), question=Text(200)))
-# The two secret classes. "kills" unlock the Fire Mage after a battle, clicks
-# on the classes in the right order the Ancient. "clue" is a riddle.
-event("OfficerSecret",dict(kind=Choice("kills click clue"), unlock=Range(0,3), number=integer,
-                         clicks=stat, sum=integer),
-      dict(unlock=Range(0,3), clicks=stat, sum=integer, sound=Text(24), music=Text(24), message=Text(420), picture=bool,
-           unit=Range(0,196)))
+# The career owner can award permanent profile flags. The partial progress
+# toward another discovery is saved with the current game.
+event("OfficerSecret",dict(kind=Choice("kills click"), unlock=stock, number=integer, progress=stock),
+      dict(unlock=stock, progress=stock, sound=Text(24), message=Text(420), picture=bool, unit=Range(0,196)),
+      actions=True)
 # Training and bonuses are gameplay facts. The installed Commander sheet
 # chooses their wording for the artifact already present in the slot.
 bowStage = Choice("ordinary archer archerTrained trainee ranged walls trained")
@@ -2628,7 +2624,7 @@ gearProgress = record("GearProgress", bonus=stock, nextBonus=stock, winsToNext=s
 # a mid-battle promotion previous is the profile before the change.
 # A custom sheet uses title for the role, classText for its short summary
 # and description for right-click help. Only learned talents appear.
-event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=Range(0,255), heroDefense=Range(0,255),
+event("CommanderStats", dict(npc=companion, memory=memoryCells, enhanced=bool, heroAttack=Range(0,255), heroDefense=Range(0,255),
                              context=Choice("plain panel deployment estimate promotion"), hero=Range(0,155),
                              officer=officer, previous=officer, heroResistance=advanced, axe=stock, boots=stock, shield=stock),
       dict(attack=stat, defense=stat, hp=amount, low=amount, high=amount, speed=Range(0,99),
@@ -2644,7 +2640,7 @@ event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=Range(0,25
            share=Range(0,100), bribe=Range(0,100), lure=Range(0,100), overWalls=bool, longShot=bool,
            # The window and the creature table show magic power before cast-time modifiers.
            displayPower=amount, worth=stock, gear=Array(gearProgress,6),
-           enchantments=Array(hitCast,3), closeShot=bool, refresh=bool), query=True)
+           enchantments=Array(hitCast,3), closeShot=bool, refresh=bool), actions=True, preview=True)
 # A Commander reacts to a new round, a stack's turn or a successful attack.
 # A turn may choose a fixed spell or a range for the battle's own draw.
 event("CommanderAction", dict(phase=Choice("round turn strike"), faction=Range(0,8), hero=Range(-1,155),
@@ -2672,8 +2668,7 @@ event("GuardForce",dict(day=amount,difficulty=Range(0,4),heroLevel=integer,objec
 # reserve is this listener's own side and the stack includes current stats.
 event("StackDescription",dict(stack=battleStack, commander=bool, gear=gearDetails,
                               commanded=bool, officer=officer, capacity=stock,
-                              distance=stock, chance=stat, reserve=battleCells, spell=Text(64),
-                              unlock=Range(0,3)),
+                              distance=stock, chance=stat, reserve=battleCells, spell=Text(64)),
       dict(text=Text(1400)), query=True)
 # Aura of Command. "helm" is the Helm of Immortality on the hero, "leading" the
 # attacking side and "first" the time when the battle opens.
@@ -2780,10 +2775,10 @@ event("SpellBook", dict(view=Choice("hero guild commander price summary target s
       dict(cost=stat, effect=Array(integer,70), rank=Array(mastery,70),
            text=Array(Text(700),70), places=Array(Range(0,15),70), pages=Array(Text(700),6),
            labels=Array(Text(40),5)), query=True)
-# The profile stores which introductory messages have been shown. The map
-# stores its two class portraits independently of the profile.
-event("Greeting",dict(shown=Array(bool,2), phase=Choice("messages portraits")),
-      dict(text=Array(Text(1600),2), unit=Array(creatureId,2), portraits=Array(Range(0,255),2)))
+# Named notices are shown once per feature and profile. Empty keys repeat.
+notice = record("Notice", key=Text(64), text=Text(1600), unit=creatureId)
+event("Greeting",dict(campaignId=Range(-1,20), generated=bool),
+      dict(notices=Array(notice,8)), actions=True, preview=True)
 # The table of all bonuses of a hero, by the numbers of its fields from 1, the
 # window about the class of the commander, and that about the ability it has by
 # its town. "hint" 0 is that of the button. "limit" is the last chance to find
@@ -2796,7 +2791,7 @@ event("Greeting",dict(shown=Array(bool,2), phase=Choice("messages portraits")),
 event("BonusTable",dict(part=Choice("table class ability spell"), side=hitSide, commanded=bool, plan=workshopPlan, power=spellPower,
                         upgrade=Array(stat,70), week=Range(0,46), area=integer, boosted=bool, specialtyKind=integer,
                         specialtySubject=integer, necromancy=integer, limit=integer, capacity=integer, threshold=integer,
-                        distance=stock, chance=stat, reserve=battleCells, unlock=Range(0,3), spell=Text(64),
+                        distance=stock, chance=stat, reserve=battleCells, spell=Text(64),
                         goods=Array(integer,7), found=Array(integer,5), battles=integer, heroes=integer, chambers=integer,
                         weapons=integer, spells=integer, minutes=integer),
       dict(text=Array(Text(480),13), hint=Array(Text(80),13), more=Text(700), plain=bool))

@@ -102,7 +102,7 @@ local function weaponSpell(e: E.StackTrigger, r: E.StackTriggerResult): boolean
 end
 
 local function thunderSlot(e: E.StackTrigger): number
-    if e.step ~= "after" or not e.classes or not e.trained or e.summoned or e.clone
+    if e.step ~= "after" or not G.enabled("advanced_classes") or not e.trained or e.summoned or e.clone
         or e.stack.unit >= unit.catapult or not e.worn[C.item.titansThunder] then return -1 end
     for i = 0, #e.stack.rows - 1 do
         if e.stack.rows[i].kind == 0 then return i end

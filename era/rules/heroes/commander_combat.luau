@@ -8,7 +8,7 @@ local talent, class = Traits.talent, Traits.class
 -- A bank captain has ordinary talents and no hero. An officer trained in
 -- Advanced Classes resolves blocking, healing and resistance in that career.
 local function talents(bits: number, owned: boolean, enhanced: boolean, r: E.CommanderStatsResult)
-    local classes = (G.provider("careers") ~= nil)
+    local classes = G.enabled("advanced_classes")
     local officer = owned and classes
     local function has(id: number): boolean
         return Traits.has(bits, id)
@@ -41,7 +41,7 @@ end
 
 local intelligence = {125, 150, 200}
 local function restore(e: E.CommanderAction, r: E.CommanderActionResult)
-    if e.faction ~= class.guardian or e.hero < 0 or (G.provider("careers") ~= nil) then return end
+    if e.faction ~= class.guardian or e.hero < 0 or G.enabled("advanced_classes") then return end
     local lost = e.previous - e.mana
     if lost <= 0 then
         r.remember = true
@@ -55,7 +55,7 @@ local function restore(e: E.CommanderAction, r: E.CommanderActionResult)
 end
 
 local function turn(e: E.CommanderAction, r: E.CommanderActionResult)
-    if not G.enabled("enhanced_commanders") or (G.provider("careers") ~= nil) then return end
+    if not G.enabled("enhanced_commanders") or G.enabled("advanced_classes") then return end
     -- This belongs to the individual stack, including its last spent charge.
     if e.faction == class.guardian then
         r.spell = 48 -- Prayer
@@ -69,7 +69,7 @@ local function strike(e: E.CommanderAction, r: E.CommanderActionResult)
     local kills = (e.level + 1) // math.max(1, e.tier + 1)
     if not e.enhanced then
         if not e.paralyzed then r.kills = math.min(kills, e.count) end
-    elseif G.provider("careers") == nil then
+    elseif not G.enabled("advanced_classes") then
         -- With Advanced Classes poison resolves after the action instead.
         if e.paralyzed or kills > 0 then r.poison = 50 end
         r.clearEffect = true

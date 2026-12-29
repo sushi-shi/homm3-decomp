@@ -142,11 +142,7 @@ void saveCommander(int heroId, const Commander& c)
     for (int j = 0; j < 4; ++j)
         store(CommanderState,key+CommanderStoneRow+j,c.stones[j]);
     store(CommanderState,key+CommanderSpoils,c.spoils);
-    // Older saves used Magic's rank for both. Their missing row reads
-    // as a zero difference, just like a normally promoted Commander.
-    store(CommanderState,key+CommanderResistance,c.resistanceRank-c.skills[4]);
-    store(CommanderState,key+CommanderHealth,c.healthOffset);
-    store(CommanderState,key+CommanderDamage,c.damageOffset);
+    store(CommanderState,key+CommanderResistance,c.resistanceRank);
 }
 
 static void empty(Commander& c, int type)
@@ -213,21 +209,10 @@ static bool readCommander(const hero* who, const CommanderRulesResult& config, C
             return false;
     }
     c.spoils = read(CommanderState,key+CommanderSpoils) != 0;
-    const int difference = read(CommanderState,key+CommanderResistance);
-    if (difference < -c.skills[4] || difference > 5-c.skills[4])
-        return false;
-    c.resistanceRank = c.skills[4]+difference;
-    c.healthOffset = read(CommanderState,key+CommanderHealth);
-    c.damageOffset = read(CommanderState,key+CommanderDamage);
-    // Old TrainerX saves subtracted exactly the level gain in both stats
-    // until the next level check. Keep unrelated custom adjustments.
-    if (unsigned(c.level) <= 74 && c.healthOffset % 20 == 0 &&
-        c.healthOffset / 5 == c.damageOffset && unsigned(c.level + c.healthOffset / 20) <= 74)
-        c.healthOffset = c.damageOffset = 0;
+    c.resistanceRank = read(CommanderState,key+CommanderResistance);
     return unsigned(c.status) <= 2 && unsigned(c.faction) < kNumTownTypes &&
         unsigned(c.level) <= 74 && c.experience >= -INT_MAX && unsigned(c.abilities) <= 32767 &&
-        c.healthOffset >= -1000000 && c.healthOffset <= 1000000 &&
-        c.damageOffset >= -1000000 && c.damageOffset <= 1000000;
+        unsigned(c.resistanceRank) <= 5;
 }
 
 bool commanderState(hero* who, Commander& c, CommanderRulesResult& config)
@@ -410,12 +395,12 @@ bool commanderTown(hero* who, town* city, bool human)
         if (!prepareMemory(listener,subject,e.npc.memory,r.offer.memory,pending,CommanderFields))
             return false;
         applyChange(e.wallet,r.payment);
+        commitMemory(pending);
         // ResetNPCExp (npc.cpp:2319,2345) discards deferred awards earned before the visit.
         store(CommanderDue,e.leader.hero,0);
         if (r.offer.operation == TownRecruitHire)
             forgetTraining(e.leader.hero);
         saveCommander(e.leader.hero,next);
-        commitMemory(pending);
         return true;
     }
     return false;
@@ -461,7 +446,8 @@ bool commanderNumbers(hero* who, const Commander& npc, bool enhanced, CommanderS
         e.previous = *previous;
     memset(&r,0,sizeof(r));
     r.spell = r.additional = -1;
-    if (!emit(e,r) || r.hp <= 0 || r.speed <= 0 || r.low > r.high)
+    if (!companionQuery(onCommanderStats,MemoryActor::forCompanion(who->id,who->playerOwner),e,r) ||
+        r.hp <= 0 || r.speed <= 0 || r.low > r.high)
         return false;
     for (int i = 0; i < 3; ++i) {
         const HitCast& effect = r.enchantments[i];
@@ -529,7 +515,7 @@ static bool validProgress(const CommanderProgress& e, const CommanderProgressRes
         !validOfficerLesson(e.npc,e.leader,r.officer))
         return false;
     if (e.phase == ChooseEquipment) {
-        if (r.action != EquipCommander || r.experience || r.consume || r.refresh || r.gold ||
+        if (r.action != EquipCommander || r.experience || r.consume || r.gold ||
             r.remaining || r.offers || r.automatic || r.resistance || r.learn != -1)
             return false;
         Commander next=e.npc;
@@ -558,7 +544,7 @@ static bool validProgress(const CommanderProgress& e, const CommanderProgressRes
         return r.action == CreditPoints && !r.offers && !r.automatic && !r.resistance && r.learn == -1 &&
                (!r.remaining || e.npc.level < e.maxLevel) && (!r.consume || e.npc.spoils) &&
                (!r.gold || (r.consume && r.gold <= e.earned));
-    if (e.npc.level >= e.maxLevel || r.experience || r.consume || r.refresh || r.gold)
+    if (e.npc.level >= e.maxLevel || r.experience || r.consume || r.gold)
         return false;
     if (r.action == OfferSkills) {
         if (e.phase != TrainCommander || !e.human || r.remaining || r.learn != -1 || r.resistance)
@@ -582,8 +568,9 @@ static bool validProgress(const CommanderProgress& e, const CommanderProgressRes
 
 // The first valid listener owns this award or level. An answer must return
 // to the same module, even when it hands the next choices to the computer.
-static bool proposal(const CommanderProgress& e, CommanderProgressResult& r, Listener& listener)
+static bool proposal(CommanderProgress& e, CommanderProgressResult& r, Listener& listener)
 {
+    const MemoryActor actor = MemoryActor::forCompanion(e.hero,e.owner);
     const bool answer = e.phase == ConfirmPromotion;
     for (bool more = answer || firstListener(onCommanderProgress,listener);
          more; more = !answer && nextListener(listener)) {
@@ -591,11 +578,29 @@ static bool proposal(const CommanderProgress& e, CommanderProgressResult& r, Lis
         r.learn = -1;
         for (int i=0; i<6; ++i)
             r.equip[i]=-1;
-        if (!emitOne(listener,e,r) || (!answer && r.action == NoTraining))
+        memset(e.memory,0,sizeof(e.memory));
+        if ((actor.current() && !readMemory(listener,actor,e.memory)) ||
+            !emitOne(listener,e,r) || (!answer && r.action == NoTraining))
             continue;
-        if (validProgress(e,r))
-            return true;
-        rejectRequest(listener,"invalid Commander progress");
+        if (!validProgress(e,r)) {
+            rejectRequest(listener,"invalid Commander progress");
+            continue;
+        }
+        // Offers only start a dialogue. The reply owns the saved change.
+        bool writes = false;
+        for (int i=0; i<16; ++i)
+            writes = writes || r.memory[i].write;
+        if (writes && r.action == OfferSkills) {
+            rejectRequest(listener,"an unconfirmed lesson cannot change companion memory");
+            continue;
+        }
+        if (writes && r.action != EquipCommander) {
+            PendingMemory pending;
+            if (!prepareMemory(listener,actor,e.memory,r.memory,pending))
+                continue;
+            commitMemory(pending);
+        }
+        return true;
     }
     return false;
 }
@@ -617,7 +622,7 @@ static bool offerPromotion(const Listener& listener, hero*& who, const Commander
     for (int i = 0; i < r.offers; ++i)
         view.choices[i] = r.options[i];
     int pick = -1;
-    const MemoryActor actor = MemoryActor::forHero(e.hero,e.owner);
+    const MemoryActor actor = MemoryActor::forCompanion(e.hero,e.owner);
     const CommanderReply reply = showCommander(view,pick);
     if (!activeListener(listener) || !actor.current())
         return false;
@@ -668,8 +673,6 @@ int commanderXP(hero* who, int amount, bool interactive, bool initial)
     if (!proposal(e,r,listener))
         return 0;
     e.npc.experience = r.experience;
-    if (r.refresh)
-        e.npc.healthOffset = e.npc.damageOffset = 0;
     if (r.consume)
         e.npc.spoils = false;
     saveCommander(e.hero,e.npc);
@@ -732,6 +735,7 @@ int commanderLevels(hero* who)
 // The specialty and the table of skill bonuses can change between maps.
 struct CommanderValue {
     int fields[CommanderFields+6];
+    unsigned revision;
     int worth;
 };
 static CommanderValue s_values[kNumHeroes];
@@ -831,6 +835,10 @@ void equipCommanders(hero* who)
     for (int j=0; j<6; ++j)
         if (r.equip[j]>=0 && who->get_backpack(r.equip[j]).type!=e.pack[r.equip[j]])
             return;
+    PendingMemory pending;
+    if (!prepareMemory(listener,MemoryActor::forCompanion(e.hero,e.owner),e.memory,r.memory,pending))
+        return;
+    commitMemory(pending);
     for (int slot=0; slot<6; ++slot) {
         const int index=r.equip[slot];
         if (index<0)
@@ -857,7 +865,8 @@ int commanderWorth(const hero* who)
     now.fields[CommanderFields+4] = careerValue(who->id,AncientTotal);
     now.fields[CommanderFields+5] = who->Level;
     CommanderValue& known = s_values[who->id];
-    if (known.worth && !memcmp(known.fields,now.fields,sizeof(now.fields)))
+    now.revision = memoryRevision();
+    if (known.worth && known.revision == now.revision && !memcmp(known.fields,now.fields,sizeof(now.fields)))
         return known.worth;
     hero* owner = gpGame->GetHero(who->id);
     CommanderRulesResult config;

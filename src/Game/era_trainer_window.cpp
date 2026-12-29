@@ -191,7 +191,7 @@ class HeroTrainer : public TrainerWindow {
     {
         // Nothing, basic, advanced, expert, master and grandmaster.
         static const char marks[] = { 0, 2, 3, 1, 4, 5 };
-        const int top = hasCareers() ? 5 : 3;
+        const int top = skillRanks();
         for (int i = 0; i < kNumSecSkills; ++i) {
             const int rank = max(0, min(5, skillRank(who(), i)));
             setFrame(r, SkillMark + i, marks[rank]);
@@ -272,7 +272,7 @@ class HeroTrainer : public TrainerWindow {
         const bool owner = unsigned(m_trainer.player) < kNumPlayers;
         setOwner(r, m_trainer.player);
         setHint(r, SchoolFrame, words.labels[2]);
-        if (hasCareers()) {
+        if (classMedia()) {
             setHint(r, Skills + eSecSkillNavigation, words.labels[3]);
             setHint(r, Skills + eSecSkillBattleTactics, words.labels[4]);
         }

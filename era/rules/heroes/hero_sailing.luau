@@ -18,13 +18,13 @@ end
 
 local function sailing(e: E.Navigation, r: E.NavigationResult)
     -- Advanced Classes uses Navigation's skill slot for Nobility.
-    if (G.provider("careers") ~= nil) then return end
+    if G.enabled("advanced_classes") then return end
     r.board = boarding(e.mastery + (if e.specialist then 1 else 0))
     r.seaPercent = navigationRate()
 end
 
 local function travel(e: E.MapRules, r: E.MapRulesResult)
-    if (G.provider("careers") ~= nil) or e.surface <= 0 or e.water > 0 then return end
+    if G.enabled("advanced_classes") or e.surface <= 0 or e.water > 0 then return end
     r.land = true
     r.disableSkills[skill.navigation] = true
     for _, id in ipairs({item.necklaceOfOceanGuidance, item.bootsOfLevitation, item.seaCaptainsHat, item.admiralsHat}) do
@@ -53,7 +53,7 @@ local function school(e: E.SailingSkill, r: E.SailingSkillResult)
 end
 
 local function describe(e: E.Description, r: E.DescriptionResult)
-    if (G.provider("careers") ~= nil) then return end
+    if G.enabled("advanced_classes") then return end
     local text = T.land_navigation
     if e.kind == "skill" and e.id == skill.navigation and e.rank ~= 0 then
         local description = text.sailing({

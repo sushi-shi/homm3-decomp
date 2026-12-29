@@ -39,7 +39,7 @@ local function trainedValues(e: E.CommanderStats, ring: boolean, classes: boolea
     local hp = G.measure("health", 40, { level = c.level + 1, low = 1, high = 1000000 })
     local damage = G.measure("power", 12, { level = c.level + 1, low = 1, high = 1000000 })
     local values = {
-        5 + c.stones[1], 5 + c.stones[2], math.max(1, hp + c.healthOffset), math.max(1, damage + c.damageOffset),
+        5 + c.stones[1], 5 + c.stones[2], hp, damage,
         1 + c.stones[0], (if e.enhanced then 5 else 4) + c.stones[3], 5,
     }
     for i = stat.attack, resistance do
@@ -136,7 +136,7 @@ end
 local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
     local c = e.npc
     local role = Traits.roles[c.faction + 1]
-    local classes = (G.provider("careers") ~= nil)
+    local classes = G.enabled("advanced_classes")
     local ring = Traits.wearing(c, item.slavasRingOfPower)
     local values = trainedValues(e, ring, classes)
     equipment(c, r, values)

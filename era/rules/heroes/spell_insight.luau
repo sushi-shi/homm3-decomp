@@ -7,7 +7,7 @@ local text = T.mysticism
 -- The daily recovery rule sets a floor based on mastery. Supplement that
 -- rate with the specialist's bonus and the computer player's extra share.
 local function replenish(e: E.ManaRecovery, r: E.ManaRecoveryResult)
-    if (G.provider("careers") ~= nil) or e.phase ~= "ordinary" or e.mysticism < 1 or e.maximum <= 0 then return end
+    if G.enabled("advanced_classes") or e.phase ~= "ordinary" or e.mysticism < 1 or e.maximum <= 0 then return end
     local bonus = if e.specialist then G.measure("power", e.maximum, {level = e.level, high = 32767}) else 0
     r.mode = "supplement"
     r.rate = if e.human then bonus else 2 * bonus + e.maximum * e.mysticism // 20

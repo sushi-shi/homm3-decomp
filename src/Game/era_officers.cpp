@@ -15,7 +15,7 @@
 #include "misc.h"
 #include "era.h"
 #include "era_commanders.h"
-#include "era_actor.h"
+#include "module_memory.h"
 #include "era_changes.h"
 #include "era_hero_view.h"
 #include "era_inventory.h"
@@ -75,7 +75,7 @@ void forgetOfficer(int id)
     for (i=0; i<8; ++i)
         setCareerValue(id,AncientTraining+i,0);
     setCareerValue(id,AncientTotal,0);
-    setCareerValue(id,OpalVisits,0);
+    forgetCompanionMemory(id);
     setCareerValue(id,OfficerSpellId,0);
     setCareerValue(id,CommanderKills,0);
     setCareerValue(id,CommanderPath,0);
@@ -83,98 +83,57 @@ void forgetOfficer(int id)
     setCareerValue(id,SecondPassive,0);
 }
 
-// Existing profiles store the two unlock bits under these legacy section
-// names. The rules decide which paths an unlock makes available.
-static const char* s_secrets[2]={"Fire Mage","Ancient"};
-
-static void unlockFile(char* path)
+static std::string progressFile()
 {
-    const char* dir=profileDirectory();
-    sprintf(path,"%s\\WoG.ini",dir && strlen(dir)+10<MAX_PATH ? dir : ".");
+    const char* folder = profileDirectory();
+    return std::string(folder ? folder : ".") + "\\EraProgress.ini";
 }
 
-// The two section names and values are part of the WoG.ini file format.
-void greetings()
-{
-    static const char* const versions[2]={"ACM Update 1.07","ACM Update 1.09"};
-    static const char* const marks[2]={"message shown","message shown2"};
-    if (!handles(onGreeting))
-        return;
-    char path[MAX_PATH],value[32];
-    unlockFile(path);
-    Greeting e={{0}};
-    static GreetingResult r;
-    memset(&r,0,sizeof(r));
-    int i;
-    for (i=0; i<2; ++i) {
-        e.shown[i]=GetPrivateProfileStringA(versions[i],"1","",value,sizeof(value),path)!=0;
-        r.unit[i]=-1;
-    }
-    if (!emit(e,r))
-        return;
-    for (i=0; i<2; ++i) {
-        if (!r.text[i][0])
-            continue;
-        if (r.unit[i]>=0)
-            NormalDialog(r.text[i],NORMAL_DIALOG_DEFAULT,-1,-1,RES_MONSTER,r.unit[i],-1,0,-1,0,-1,0);
-        else
-            message(r.text[i]);
-        if (!WritePrivateProfileStringA(versions[i],"1",marks[i],path))
-            report("The greeting cannot be marked as shown in WoG.ini");
-    }
-}
-
-// OnGameEnter (34794) checks the profile again, including on loading a
-// game saved before the player unlocked a class in another game.
-static int s_knownClasses=-1;
+static int s_knownClasses = -1;
 
 void resetSecretClasses()
 {
-    s_knownClasses=-1;
+    s_knownClasses = -1;
 }
 
 int secretClasses()
 {
-    if (s_knownClasses<0) {
-        char path[MAX_PATH],value[16];
-        unlockFile(path);
-        s_knownClasses=0;
-        for (int i=0; i<2; ++i)
-            if (GetPrivateProfileStringA(s_secrets[i],"1","",value,sizeof(value),path))
-                s_knownClasses|=1<<i;
+    if (s_knownClasses < 0) {
+        Listener owner;
+        if (!provider(onOfficerSecret,"careers",owner))
+            return 0;
+        s_knownClasses = GetPrivateProfileIntA(owner.module,"unlocks",0,progressFile().c_str()) & INT_MAX;
     }
-    int bits=(read(OfficerUnlock,0)|s_knownClasses)&3;
-    if (bits!=read(OfficerUnlock,0))
-        store(OfficerUnlock,0,bits);
-    return bits;
+    return (read(OfficerUnlock,0) | s_knownClasses) & INT_MAX;
 }
 
 static void secret(int kind,int number)
 {
-    OfficerSecret e={kind};
-    OfficerSecretResult r={0};
-    if (!handles(onOfficerSecret))
+    Listener owner;
+    if (!provider(onOfficerSecret,"careers",owner))
         return;
+    OfficerSecret e={kind};
     e.unlock=secretClasses();
     e.number=number;
-    e.clicks=read(OfficerUnlock,1);
-    e.sum=read(OfficerUnlock,2);
+    e.progress=max(0,read(OfficerUnlock,1));
+    OfficerSecretResult r={0};
     r.unlock=e.unlock;
-    r.clicks=e.clicks;
-    r.sum=e.sum;
-    if (!emit(e,r) || (r.unlock&e.unlock)!=e.unlock)
+    r.progress=e.progress;
+    if (!emitOne(owner,e,r))
         return;
-    store(OfficerUnlock,1,r.clicks);
-    store(OfficerUnlock,2,r.sum);
-    if (r.music[0])
-        launch_sample(r.music);
-    if (r.unlock!=e.unlock) {
-        store(OfficerUnlock,0,r.unlock);
-        char path[MAX_PATH];
-        unlockFile(path);
-        for (int i=0; i<2; ++i)
-            if ((r.unlock&~e.unlock&1<<i) && !WritePrivateProfileStringA(s_secrets[i],"1","Unlocked",path))
-                report("The unlocked commander class cannot be written to WoG.ini");
+    if ((r.unlock&e.unlock)!=e.unlock) {
+        rejectRequest(owner,"a discovery cannot remove an existing unlock");
+        return;
+    }
+    store(OfficerUnlock,1,r.progress);
+    store(OfficerUnlock,0,r.unlock);
+    if (r.unlock!=s_knownClasses) {
+        char value[16];
+        sprintf(value,"%d",r.unlock);
+        if (WritePrivateProfileStringA(owner.module,"unlocks",value,progressFile().c_str()))
+            s_knownClasses=r.unlock;
+        else
+            report("Could not save career unlocks in EraProgress.ini");
     }
     if (r.sound[0])
         launch_sample(r.sound);
@@ -182,12 +141,6 @@ static void secret(int kind,int number)
         NormalDialog(r.message,NORMAL_DIALOG_DEFAULT,-1,-1,RES_MONSTER,1<<16|r.unit,-1,0,-1,0,-1,0);
     else
         message(r.message);
-}
-
-// 34886 a riddle of the Ancient stands on every obelisk.
-void officerClue(int number)
-{
-    secret(2,number);
 }
 
 // 34785 after a battle.
@@ -198,13 +151,6 @@ void officerSecrets(hero* const* sides)
     for (int i=0; i<2; ++i)
         if (localOfficer(sides[i]))
             secret(0,careerValue(sides[i]->id,CommanderKills));
-}
-
-// 18547 a crystal of opal.
-void officerOpal(const hero* who)
-{
-    if (who && handles(onOfficerCareer))
-        countCareer(who->id,OpalVisits,1);
 }
 
 // A progression rule can use the saved path, credits and skill ranks
@@ -233,11 +179,10 @@ static bool career(const hero* h,Commander npc,OfficerCareerResult& r)
     for (int i=0; i<8; ++i)
         e.ancient[i]=min(50000,max(0,careerValue(h->id,AncientTraining+i)));
     e.inherited=careerValue(h->id,InheritedPath);
-    e.opal=careerValue(h->id,OpalVisits);
     e.pendant=careerValue(h->id,GearWins+4);
     const int chosen=careerValue(h->id,OfficerSpellId);
     e.selected=chosen>0 && chosen<=kNumSpells && careerValue(h->id,SpellPurchase+chosen-1) ? chosen-1 : -1;
-    return emit(e,r);
+    return companionQuery(onOfficerCareer,MemoryActor::forCompanion(h->id,h->playerOwner),e,r);
 }
 
 static void profile(const hero* who,const Commander& npc,const OfficerCareerResult& r,Officer& o)

@@ -19,7 +19,7 @@ local function rules(e: E.CommanderRules, r: E.CommanderRulesResult)
     r.maxRank = Traits.maxRank
     -- Older saves can store a faction's free spell as an explicit choice.
     -- Purchased spells survive a change of faction.
-    if e.changing and e.selection ~= 0 and (G.provider("careers") ~= nil) then
+    if e.changing and e.selection ~= 0 and G.enabled("advanced_classes") then
         r.forgetSpell = not e.purchased
     end
     r.choose = G.enabled("commander_class")
@@ -100,7 +100,7 @@ end
 
 local function award(e: E.CommanderProgress, r: E.CommanderProgressResult): number
     local c = e.npc
-    local classes = (G.provider("careers") ~= nil)
+    local classes = G.enabled("advanced_classes")
     local gain = e.earned
     if c.faction == Traits.class.paladin and (e.initial or not classes) then
         gain = paladinTraining(gain)

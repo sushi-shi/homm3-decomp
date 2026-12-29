@@ -107,7 +107,7 @@ local function identity(e: E.ClassIdentity, r: E.ClassIdentityResult)
     else
         r.path = if A.oneOf(e.ability, {1, 4, 6, 7}) then 0 else 1
     end
-    if (G.provider("careers") ~= nil) and Paths.explorer(e.hero) then r.path = 1 end
+    if G.enabled("advanced_classes") and Paths.explorer(e.hero) then r.path = 1 end
     r.removeBook = e.ability == 0 and e.subject == S.firstAid
     r.name = professions[3 * (e.profession // 2) + r.path + 1].name
 end
@@ -155,8 +155,9 @@ end
 -- allow any track on the last pass. Empty pools consume no random draw.
 local priority = {{2, 1, 0, -1}, {1, 0, 2, -1}, {0, 1, 2, -1}}
 local function threeChoices(e: E.HeroLevel, r: E.HeroLevelResult)
-    if e.solo or e.third or e.banked or (e.career and not e.started and not e.setup) then return end
-    local phase = if e.career and e.started then "prepare" else "award"
+    local extended = G.enabled("advanced_classes")
+    if e.solo or e.third or e.banked or (extended and not e.started and not e.setup) then return end
+    local phase = if extended and e.started then "prepare" else "award"
     if e.phase ~= phase then return end
     local faction = e.profession // 2
     local profession = professions[3 * faction + e.path + 1]
@@ -170,7 +171,7 @@ local function threeChoices(e: E.HeroLevel, r: E.HeroLevelResult)
     local function allowed(id: number): boolean
         if not draw.legal(id) then return false end
         if e.ranks[id] > 0 then return true end
-        if id == excluded or (id == S.navigation and e.land and not e.career) then return false end
+        if id == excluded or (id == S.navigation and e.land and not extended) then return false end
         if id == S.necromancy and faction ~= 4 then return false end
         if id == S.leadership and faction == 4 then return false end
         return true

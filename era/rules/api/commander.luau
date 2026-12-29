@@ -52,7 +52,6 @@ local function train(e: E.CommanderProgress, r: E.CommanderProgressResult, curve
     if e.phase == "award" then
         r.action = "credit"
         r.experience = math.clamp(c.experience + (gain or e.earned), 0, 2147483647)
-        r.refresh = true
         r.remaining = due(c.level, r.experience)
         return
     end

@@ -1,10 +1,14 @@
 --!strict
 local E = require("../api/events")
 local M = require("../api/commander")
+local State = require("../api/state")
 local words = require("../api/text").field_mentor
 
 local skill, talent = M.skill, M.talent
 local promotions = 10
+local training = State.record()
+local previous = training.counter()
+local balanced = training.flag()
 
 local function rules(e: E.CommanderRules, r: E.CommanderRulesResult)
     r.enabled = true
@@ -31,6 +35,12 @@ end
 
 local function progress(e: E.CommanderProgress, r: E.CommanderProgressResult)
     M.train(e, r, nextLevel, lesson)
+    if r.action ~= "promote" or (r.learn ~= skill.attack and r.learn ~= skill.defense) then return end
+    -- Only a confirmed drill changes the streak. A talent leaves it intact.
+    local last = previous.get(e.memory)
+    local drill = r.learn + 1
+    balanced.set(r.memory, last > 0 and last ~= drill)
+    previous.set(r.memory, drill)
 end
 
 local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
@@ -45,7 +55,7 @@ local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
     r.hp = 40 + 12 * c.level + 30 * c.skills[skill.health]
     r.low = 6 + c.level
     r.high = 10 + c.level
-    r.speed = 6
+    r.speed = if balanced.get(e.memory) then 7 else 6
     r.twice = M.has(c.abilities, talent.twice)
     r.freeAttack = M.has(c.abilities, talent.freeAttack)
     r.worth = M.worth(e, r)

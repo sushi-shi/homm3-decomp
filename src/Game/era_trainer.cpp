@@ -645,7 +645,7 @@ static bool artifacts(hero* h,const EditDialogResult& r,bool ask)
 
 static bool skills(hero* h,const EditDialogResult& r)
 {
-    int top=hasCareers() ? 5 : 3;
+    int top=skillRanks();
     for (int i=0;i<kNumSecSkills;++i)
         if (r.index<0 || r.index==i) {
             int rank=max(0,min(top,r.value+(r.mode==0 ? skillRank(h,i) : 0)));
@@ -1609,7 +1609,7 @@ static void describe(EditDialog& e,hero* who,int player,const type_point* pointe
     e.mithril=mithrilEnhancements();
     e.veterans=handles(onBattleExperience);
     e.mills=capturesSites();
-    e.top=hasCareers() ? 5 : 3;
+    e.top=skillRanks();
     copy(e.color,unsigned(player)<kNumPlayers ? gColors[player] : "",sizeof(e.color));
     for (i=0;i<8;++i)
         e.stocks[i]=unsigned(player)>=kNumPlayers ? 0 :

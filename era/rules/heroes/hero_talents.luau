@@ -76,7 +76,7 @@ local function extraHealth(hp: number, level: number): number
 end
 
 local function troopRules(): boolean
-    return G.enabled("creature_specialists") or (G.provider("careers") ~= nil)
+    return G.enabled("creature_specialists") or G.enabled("advanced_classes")
 end
 
 local function gainsHealth(id: number): boolean

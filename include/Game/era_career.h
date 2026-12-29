@@ -35,7 +35,7 @@ enum CareerField {
     Discoveries=SetVictories+3, SpellProgress=Discoveries+6, SpellUpgrade=SpellProgress+70,
     // 15 free numbers behind the lessons.
     ArrowWins=SpellUpgrade+85, BattlesWon, HeroesDefeated, RingWins,
-    OpalVisits, AncientTotal, GearWins,
+    AncientTotal, GearWins,
     // Marks, then for 16 stacks the creature and the ranks of its spells.
     DruidRecord=GearWins+10,
     GoblinGold=DruidRecord+49, TreatmentGold, ChambersTaken, ScoutingGold, BruteGold, EstateGold,
@@ -46,6 +46,7 @@ enum CareerField {
     ScoutLimit, TentCapacity, CharmLimit, CareerSize
 };
 bool hasCareers();
+int skillRanks();
 bool classMedia();
 bool wornOnce(const hero* who,int artifact);
 int volleyRange(const hero* who);
@@ -82,7 +83,6 @@ const char* skillText(const hero* who, int skill);
 void getCareer(const hero* who, Career& state);
 void reviewCareer(hero* who, bool interactive);
 // The portraits of the classes on this map.
-void chooseClassPictures();
 const char* occupation(const hero* who);
 bool careerInfo(hero* who, int view, bool popup=false);
 bool showHeroNote(const hero* who, int topic, bool popup);

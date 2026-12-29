@@ -175,16 +175,14 @@ local function levelUp(e: E.HeroLevel, r: E.HeroLevelResult)
     end
 end
 
-local function introduction(e: E.Greeting, r: E.GreetingResult)
-    if e.phase == "portraits" then
-        r.portraits[0] = 1 + G.roll(0, 9)
-        r.portraits[1] = 1 + G.roll(0, 5)
-        return
-    end
-    r.unit[0] = C.creature.faerieDragon
-    r.unit[1] = C.creature.faerieDragon
-    if not e.shown[0] then r.text[0] = T.advanced_classes.career.introduction() end
-    if not e.shown[1] then r.text[1] = T.advanced_classes.training.introduction() end
+local function introduction(_e: E.Greeting, r: E.GreetingResult)
+    local overview, training = r.notices[0], r.notices[1]
+    overview.key = "careers"
+    overview.unit = C.creature.faerieDragon
+    overview.text = T.advanced_classes.career.introduction()
+    training.key = "training"
+    training.unit = C.creature.faerieDragon
+    training.text = T.advanced_classes.training.introduction()
 end
 
 local resourceNames = {"Wood", "Mercury", "Ore", "Sulfur", "Crystal", "Gems", "Gold"}
