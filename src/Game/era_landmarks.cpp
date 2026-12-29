@@ -442,7 +442,7 @@ static void configureServices()
         Landmark e = {0,object,0,handles(onMithrilFind),attach};
         Listener listener;
         for (bool more = firstListener(onLandmark,listener); more; more = nextListener(listener)) {
-            LandmarkResult r = {0};
+            LandmarkResult r = {{0}};
             if (!emitOne(listener,e,r) || r.attach != attach || !r.name[0])
                 continue;
             if (!subscribed(onVisit,listener.module)) {

@@ -37,7 +37,8 @@ void greetings()
     Greeting e = {currentCampaignId(), generatedMap()};
     Listener who;
     for (bool more=firstListener(onGreeting,who); more; more=nextListener(who)) {
-        GreetingResult r = {0};
+        GreetingResult r;
+        memset(&r, 0, sizeof r);
         const int count = sizeof(r.notices)/sizeof(r.notices[0]);
         for (int i=0; i<count; ++i)
             r.notices[i].unit = -1;
@@ -160,7 +161,7 @@ static void applyFlags(const Listener& who, int original, int value)
     if (provides(who, "careers"))
         careerRates();
     Preferences e = {original, value, true};
-    PreferencesResult redraw = {0};
+    PreferencesResult redraw = {{0}};
     if (emitOne(who, e, redraw)) {
         for (int id = 0; id < kNumArtifactTypes && id < sizeof(redraw.describe)/sizeof(redraw.describe[0]); ++id)
             if (redraw.describe[id])
@@ -174,7 +175,7 @@ static void chooseFlags(const Listener& who)
     if (initial < 0 || initial >= (1 << 30))
         return;
     Preferences e = {initial, initial, false};
-    PreferencesResult choices = {0};
+    PreferencesResult choices = {{0}};
     if (!emitOne(who, e, choices) || !*choices.title || !choices.flags[0].bit)
         return;
     Box box;

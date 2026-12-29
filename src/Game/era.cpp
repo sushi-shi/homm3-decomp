@@ -791,7 +791,7 @@ std::string guildProgress(int player, int guilds)
     ScreenHint e = {HintGuildCount};
     e.player = player;
     e.available = guilds;
-    ScreenHintResult r = {0};
+    ScreenHintResult r = {{0}};
     return emit(e,r) ? r.message : "";
 }
 

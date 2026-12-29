@@ -1201,8 +1201,9 @@ bool canEditTile(const type_point& point,const EditDialogResult& change)
     case ARTIFACT: case RESOURCE: case SPELL_SCROLL: case TREASURE_CHEST: case MONSTER:
     case CAMPFIRE: case FLOTSAM: case SEA_CHEST: case SHIPWRECK_SURVIVOR: case OCEAN_BOTTLE:
         return true;
+    default:
+        return false;
     }
-    return false;
 }
 
 // trainer.erm 4065. The hero lands on the clicked cell itself.

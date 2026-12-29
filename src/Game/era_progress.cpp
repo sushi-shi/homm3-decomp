@@ -700,7 +700,7 @@ int specialtyAmount(const hero& who, int base, int ordinary, int targetLevel)
         if (unsigned(item) < kNumArtifactTypes)
             e.worn[item] = true;
     }
-    SkillRulesResult r = {0};
+    SkillRulesResult r = {{0}};
     r.specialtyAmount = ordinary;
     if (!emit(e, r))
         return ordinary;

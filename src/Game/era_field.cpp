@@ -82,7 +82,7 @@ float resistanceSet(const hero* target,const hero* caster,float chance)
     fieldSkills(*target,e);
     if (caster)
         wornItems(*caster,e.opposing);
-    SkillRulesResult r={0};
+    SkillRulesResult r={{0}};
     return emit(e,r) ? max(0.0f,chance-r.resistance/100.0f) : chance;
 }
 
@@ -95,7 +95,7 @@ void sail(army& stack)
     SkillRules e={0,SkillContextArrival};
     e.unit=stack.armyType;
     fieldSkills(*who,e);
-    SkillRulesResult r={0};
+    SkillRulesResult r={{0}};
     if (emit(e,r)) {
         stack.sMonInfo.attackSkill=min(INT_MAX-r.stackAttack,stack.sMonInfo.attackSkill)+r.stackAttack;
         stack.sMonInfo.defenseSkill=min(INT_MAX-r.stackDefense,stack.sMonInfo.defenseSkill)+r.stackDefense;
@@ -352,7 +352,7 @@ void battleSkills(combatManager& b)
             eligible[a.origPos]=&a;
             e.unit[a.origPos]=a.armyType;
         }
-        LuckyRanksResult r={0};
+        LuckyRanksResult r={{{0}}};
         if (!emit(e,r))
             continue;
         for (i=0; i<7; ++i) {

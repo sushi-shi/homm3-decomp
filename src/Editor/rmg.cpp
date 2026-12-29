@@ -9956,7 +9956,7 @@ void type_random_map_generator::describe(char* description) const
 static std::string descriptionNumber(i32 value)
 {
     char digits[16];
-    sprintf(digits, "%ld", value);
+    sprintf(digits, "%ld", long(value));
     return digits;
 }
 

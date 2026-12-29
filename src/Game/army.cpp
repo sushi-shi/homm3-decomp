@@ -1611,6 +1611,7 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
         case eCreatureBronzeGorgon: outcome = Era::StrikeOutcomeStare; break;
         case eCreatureThunderbird: outcome = Era::StrikeOutcomeLightning; break;
         case eCreatureRustDragon: outcome = Era::StrikeOutcomeAcid; break;
+        default: break;
         }
     }
     const bool grows = outcome == Era::StrikeOutcomeGrow;

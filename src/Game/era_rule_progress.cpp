@@ -185,7 +185,7 @@ static bool quote(const hero& h, const Listener& service, int slot, bool packed,
     e.artifact = item.artifact;
     e.manaRoom = SHRT_MAX - h.mana;
     e.experienceRoom = experienceRoom(h);
-    InventoryQuoteResult r = {0};
+    InventoryQuoteResult r = {{0}};
     if (!emitOne(service, e, r) || !useRequested(r.use))
         return false;
     if (!r.title[0] || !r.label[0] || r.use.slot != slot || (r.use.packed != 0) != packed ||
