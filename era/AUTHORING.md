@@ -380,9 +380,12 @@ computer can answer, so the same handler serves the computer players.
 | `ui:check(title, {rows}, {marked})` | Rows with check marks | The marked rows |
 | `ui:amount(text, prompt, low, high)` | A line for a number | The number |
 | `ui:input(text, prompt, limit)` | A line for a text | The text |
+| `ui:shop(hero, {creature, count, ...})` | The recruitment window with up to four pages | How many of each |
 
 `pictures` is a list of pairs, a kind from `C.picture` and a number:
-`{C.picture.artifact, C.item.centaurAxe, C.picture.gold, 500}`.
+`{C.picture.artifact, C.item.centaurAxe, C.picture.gold, 500}`. After them
+`message`, `ask` and `popup` take a list of captions, a text for each
+picture. An empty one keeps the text that the game shows there.
 `ui:popup` shows a text while the right button is down, `ui:sound` plays
 a sound and `ui:log` writes into the battle log.
 
@@ -483,6 +486,12 @@ exist for the game, a player, a hero, a town and a map square. A field
 nobody wrote is zero. `State.career` is a hero's field too, and the hero
 takes it along to the next map of a campaign. A battle that is fought
 again starts from the numbers it found.
+
+`BuildingUsed` comes when a person clicks a building in the town screen.
+Set `r.handled` to take the place of what the game does there. The
+[war machine shop](rules/battle/machine_shop.luau) sells at the smithy
+this way, at a map object through `Visiting`, and to the computer when a
+turn begins or ends.
 
 Two hooks tell what happens to heroes. `LevelGained` runs when a hero
 reaches a level, before the primary skill and the skills to choose from.

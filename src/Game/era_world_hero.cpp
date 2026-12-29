@@ -1,4 +1,5 @@
 #include "era_machines.h"
+#include "era_rules.h"
 #include "era_world_impl.h"
 #include "era_factions.h"
 #include "advmgr.h"
@@ -433,8 +434,8 @@ int heroSetMachines(hero& self, Call& c)
     const int slot = machineSlot(c.args[0]);
     if (slot < 0 || c.args[1] < 0)
         return fault(c, "setting machines needs a Ballista, Ammo Cart or First Aid Tent and a count");
-    if (c.args[1] > 1 && !countsMachines())
-        return refuse(c, "no rule counts machines");
+    if (c.args[1] > setting(World::SettingMachines))
+        return refuse(c, "more than a hero may own");
     return setMachines(&self, slot, c.args[1]) ? Done : refuse(c, "the hero has no place for them");
 }
 
@@ -445,13 +446,21 @@ int heroStored(hero& self, Call& c)
     return number(c, self.GetStoredPrimarySkill(c.args[0]));
 }
 
-int heroManaLimit(hero& self, Call& c) { return number(c, self.GetMaxMana()); }
-
 int heroWears(hero& self, Call& c)
 {
     if (unsigned(c.args[0]) >= kNumArtifactTypes)
         return fault(c, "unknown artifact");
     return number(c, self.IsWieldingArtifact(TArtifact(c.args[0])));
+}
+
+int heroCanWear(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumArtifactTypes)
+        return fault(c, "unknown artifact");
+    for (int slot = 0; slot < kNumArtifactSlots; ++slot)
+        if (self.can_equip_artifact(TArtifact(c.args[0]), TArtifactSlot(slot)))
+            return number(c, true);
+    return number(c, false);
 }
 
 int heroEquip(hero& self, Call& c)

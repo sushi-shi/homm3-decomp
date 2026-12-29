@@ -18,9 +18,11 @@ extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 
 namespace World {
 
+bool warMachine(int id) { return id >= eCreatureCatapult && id <= eCreatureAmmoCart; }
+
 TCreatureTypeTraits* findCreature(int id)
 {
-    return id < kNumCreatureAndSiegeWeaponTypes && unitAvailable(id) ? &creatureTable[id] : NULL;
+    return warMachine(id) || (id < kNumCreatureAndSiegeWeaponTypes && unitAvailable(id)) ? &creatureTable[id] : NULL;
 }
 
 TArtifactTraits* findArtifact(int id)

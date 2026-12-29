@@ -12,7 +12,6 @@ struct message;
 struct type_point;
 
 namespace Era {
-void resetMachines();
 void resetMachineHistory(int id);
 void configureMachines();
 void carryMachines(const hero& source);
@@ -30,20 +29,11 @@ bool countsMachines();
 textWidget* machineLabel(int x, int y, int side, int index);
 void labelMachines(heroWindow* window, int side, const hero* h);
 bool machineList(const hero* h);
-bool factoryStock(const NewmapCell* cell);
-bool blacksmith(town* site, hero* h, int creature);
-bool factory(hero* h, const type_point& point, bool human);
-void machineDay(int owner);
-void machineEvening(int owner);
-void mondayMachines();
-void firstMachines(int townId);
-void cartStep(hero* h);
 int extraMachineLimit();
 int addMachines(combatManager& battle, hero* h, int side, int index, int type, int number, bool bank);
 bool fieldCatapult(const army* a);
 void describeMachines(combatManager& battle);
 void machineHover(const combatManager& battle, int hex, char* text);
-void machineVisit(hero* h, town* site);
 void machineStart(combatManager& battle);
 }
 #endif

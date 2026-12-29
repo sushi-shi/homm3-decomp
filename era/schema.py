@@ -750,6 +750,9 @@ event("ClassTitle", dict(hero=Ref("Hero")), dict(text=Text(36)), preview=True)
 # from come next. "setup" is a level of the starting experience, before the
 # first day. A note is one more line in the level window.
 event("LevelGained", dict(hero=Ref("Hero"), level=integer, setup=bool), dict(note=Text(80)))
+# The person at this computer clicks a building of a town that stands. "hero"
+# is the one at the gate. "handled" takes the place of what the game does.
+event("BuildingUsed", dict(town=Ref("Town", always=True), hero=Ref("Hero"), building=integer), dict(handled=bool))
 # The player asks for all recruits at once: a click on the fort in the town
 # screen or, with Ctrl, on the town in the list.
 event("Mustering", dict(town=Ref("Town", always=True)), dict(handled=bool))
@@ -1927,26 +1930,6 @@ event("AutomaticSpell", dict(original=integer, spell=integer, level=integer, dam
            remaining=Range(0,100), cast=bool, target=Range(-1,20)))
 
 machine = Choice("ballista cart tent catapult")
-# levels: machines have levels. field: heroes bring catapults to battles in the open. numbers: heroes have
-# any number of a machine. The three options of WoG can be on together.
-event("MachineRules", dict(expanded=bool), dict(levels=bool, field=bool, numbers=bool,
-      landMovement=Array(stat,3), waterMovement=Array(stat,3), prices=Array(amount,3), extraLimit=stat,
-      skills=Array(Range(-1,27),4), dailyLimit=amount, firstDelivery=amount, interval=amount))
-# A source offers equipment slots 13–15. A town has one or two counters.
-# A factory offers all three. No state keys or mutable inventory cross the boundary.
-orderPhase = Choice("click visit morning evening weekly founded")
-orderStep = Choice("open repeatOffer selection")
-orderAction = Choice("pass improve browse deliver refill")
-orderCounter = Choice("none smithy yard factory")
-stockOffer = record("StockOffer", machine=machine, counter=orderCounter, built=bool,
-                    stock=Range(0,32767), owned=amount, room=amount, level=stock, skill=mastery,
-                    price=Array(stock,7), title=Text(64), building=Text(96), selected=Range(0,32767))
-event("StockOrder", dict(phase=orderPhase, step=orderStep, day=stock, town=integer, owner=Range(-1,7),
-                         hero=integer, human=bool, garrison=bool, visitor=bool, heroLevel=integer,
-                         name=Text(32), wallet=wallet, used=stock, slot=Range(-1,2), offers=Array(stockOffer,3),
-                         dailyLimit=amount),
-      dict(action=orderAction, quantities=Array(Range(0,32767),3), payment=resourceDelta,
-           cost=stock, text=Text(500), item=Text(100), details=Text(500), ceiling=Range(0,1000001)), actions=True)
 # The number of machines in a popup. title: the machine's name.
 event("MachineCount", dict(kind=Choice("hero kingdom"), name=Text(32), count=integer, title=Text(48)),
       dict(text=Text(200)))
@@ -2888,8 +2871,6 @@ def generate():
                            ("Subject", lessonKind), ("Lookup", caveSearch),
                            ("EquipmentPhase", equipmentPhase), ("EquipmentRank", equipmentRank),
                            ("ItemGain", itemGain), ("Prize", turnPrizeKind),
-                           ("OrderPhase", orderPhase), ("OrderStep", orderStep), ("OrderAction", orderAction),
-                           ("OrderCounter", orderCounter),
                            ("SkillContext", skillContext),
                            ("TownNumber", townNumber), ("TurnPhase", turnPhase), ("TurnSubject", turnSubject), ("Walk", turnWalk),
                            ("MonsterChange", monsterChange), ("BankStage", bankStage),

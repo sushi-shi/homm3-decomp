@@ -72,6 +72,7 @@ int armyOf(Holder holder, int index);
 armyGroup* findArmy(int id);
 armyGroup* findTroop(int id);
 NewmapCell* findSquare(int id);
+bool warMachine(int id);
 TCreatureTypeTraits* findCreature(int id);
 TArtifactTraits* findArtifact(int id);
 const TSSkillTraits* findSkill(int id);

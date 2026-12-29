@@ -9,40 +9,33 @@
 #include "exec.h"
 #include "misc.h"
 #include "kb.h"
-#include "bridge.h"
 #include "era_stock.h"
 
 #include <limits.h>
 
 namespace Era {
 
-StockSelection::StockSelection(const StockOrder& quote) : m_quote(quote)
+void StockSelection::add(int unit, int count)
 {
-    for (int i=0; i<3; ++i) {
-        const StockOffer& offer = quote.offers[i];
-        int count = offer.stock < offer.room ? offer.stock : offer.room;
-        if (!offer.built || (quote.slot>=0 && quote.slot!=i))
-            count = 0;
-        m_initial[i] = left[i] = short(count < SHRT_MAX ? count : SHRT_MAX);
-    }
+    m_units[m_pages] = unit;
+    m_initial[m_pages] = left[m_pages] = short(min(count, int(SHRT_MAX)));
+    ++m_pages;
 }
 
-int StockSelection::available(int slot) const
+int StockSelection::available(int page, const playerData& payer) const
 {
-    if (unsigned(slot)>=3)
-        return 0;
-    int count = left[slot];
-    for (int resource=0; resource<NUM_RESOURCES; ++resource) {
-        const int price = m_quote.offers[slot].price[resource];
-        if (!price)
+    int count = left[page];
+    for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
+        const int price = akCreatureTypeTraits[m_units[page]].cost[resource];
+        if (price <= 0)
             continue;
-        __int64 balance = m_quote.wallet.resources[resource];
-        for (int i=0; i<3; ++i)
-            balance -= __int64(chosen(i))*m_quote.offers[i].price[resource];
-        if (balance<=0)
+        __int64 balance = payer.resources[resource];
+        for (int i = 0; i < m_pages; ++i)
+            balance -= __int64(chosen(i)) * akCreatureTypeTraits[m_units[i]].cost[resource];
+        if (balance <= 0)
             return 0;
-        if (balance/price<count)
-            count = int(balance/price);
+        if (balance / price < count)
+            count = int(balance / price);
     }
     return count;
 }
@@ -52,9 +45,11 @@ namespace {
 struct ActivePanel {
     const recruitUnit* window;
     const StockSelection& selection;
+    const playerData& payer;
     ActivePanel* previous;
     static ActivePanel* current;
-    ActivePanel(const recruitUnit* w, const StockSelection& s) : window(w), selection(s), previous(current)
+    ActivePanel(const recruitUnit* w, const StockSelection& s, const playerData& p)
+        : window(w), selection(s), payer(p), previous(current)
     {
         current = this;
     }
@@ -65,32 +60,35 @@ ActivePanel* ActivePanel::current;
 
 bool selectingStock(const recruitUnit* window)
 {
-    return ActivePanel::current && ActivePanel::current->window==window;
+    return ActivePanel::current && ActivePanel::current->window == window;
 }
 
 int stockLimit(const recruitUnit* window)
 {
     if (selectingStock(window)) {
         const StockSelection& selection = ActivePanel::current->selection;
-        for (int i=0; i<3; ++i)
-            if (window->numAvail==&selection.left[i])
-                return selection.available(i);
+        for (int page = 0; page < selection.pages(); ++page)
+            if (window->numAvail == &selection.left[page])
+                return selection.available(page, ActivePanel::current->payer);
     }
     return 0;
 }
 
-void chooseStock(hero* buyer, const StockOrder& quote, const int* types, StockSelection& selection)
+void chooseStock(hero& buyer, const playerData& payer, StockSelection& selection)
 {
-    const int first = quote.slot<0 ? 0 : quote.slot;
-    const bool all = quote.slot<0;
-    recruitUnit* window = new recruitUnit(buyer,TCreatureType(types[first]),&selection.left[first],
-        all ? TCreatureType(types[1]) : eCreatureNone, all ? &selection.left[1] : NULL,
-        all ? TCreatureType(types[2]) : eCreatureNone, all ? &selection.left[2] : NULL,
-        eCreatureNone,NULL);
+    TCreatureType units[StockSelection::Pages];
+    short* left[StockSelection::Pages];
+    for (int page = 0; page < StockSelection::Pages; ++page) {
+        const bool used = page < selection.pages();
+        units[page] = used ? TCreatureType(selection.unit(page)) : eCreatureNone;
+        left[page] = used ? &selection.left[page] : NULL;
+    }
+    recruitUnit* window = new recruitUnit(&buyer, units[0], left[0], units[1], left[1], units[2], left[2],
+                                          units[3], left[3]);
     if (!window)
         MemError();
     {
-        ActivePanel active(window,selection);
+        ActivePanel active(window, selection, payer);
         gpExec->DoDialog(window);
     }
     delete window;

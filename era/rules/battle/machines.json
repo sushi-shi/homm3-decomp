@@ -46,7 +46,6 @@
     "description": "Deployment, damage and First Aid for equipped war machines.",
     "shared": ["machine_upgrades", "field_artillery", "machine_stock"],
     "events": {
-      "MachineRules": "machine_profiles.rules",
       "BattleSetup": "machine_combat.deploy",
       "RoundStarted": "machine_combat.refresh",
       "BattleEnded": {"rule": "machine_combat.settle", "priority": 1000},
@@ -83,7 +82,9 @@
       "slowMany": "{units} slow down!"
     },
     "events": {
-      "StockOrder": "equipment_orders.improve",
+      "BuildingUsed": "machine_shop.forge",
+      "TurnStarted": {"rule": "machine_shop.morning", "priority": 2050},
+      "Visited": {"rule": "machine_shop.upgrade", "when": {"human": false}},
       "MachineNote": "machine_profiles.note",
       "Attacked": {"rule": "machine_combat.ignite", "when": {"ranged": true}},
       "Ordered": {"rule": "machine_combat.slow", "when": {"order": "shoot"}}
@@ -104,7 +105,10 @@
       "openGroundTent": "Brings one First Aid Tent on open ground.",
       "openGroundBallista": "Brings one Ballista on open ground."
     },
+    "definitions": {"rules": {"extraMachines": 1}},
     "events": {
+      "Configuring": "machine_profiles.prices",
+      "Stepping": "machine_profiles.haul",
       "Creature": "machine_profiles.weapons",
       "Description": "machine_profiles.fieldHint",
       "Damaging": {"rule": "machine_combat.critical", "when": {"ranged": true, "estimate": false}}
@@ -122,9 +126,16 @@
       "inventory": "{hero} has {count:int} {machine}.",
       "healing": "Heal {health} HP. Revive {count}."
     },
-    "definitions": {"rules": {"upgradedTent": true}},
+    "definitions": {"rules": {
+      "upgradedTent": true, "machines": 1000000, "ballistaPrice": 1500, "cartPrice": 750, "tentPrice": 750
+    }},
     "events": {
-      "StockOrder": "equipment_orders.order",
+      "DayStarted": {"rule": "machine_shop.monday", "priority": 3550},
+      "BuildingUsed": "machine_shop.trade",
+      "Visiting": "machine_shop.factory",
+      "Visited": {"rule": "machine_shop.supply", "when": {"human": false}},
+      "TurnEnded": {"rule": "machine_shop.evening", "priority": 1450},
+      "Clicked": {"rule": "machine_shop.inspect", "when": {"screen": "adventure", "item": "map", "right": true}},
       "MachineCount": "machine_profiles.counts"
     },
     "attributes": ["growth", "limit", "power"],

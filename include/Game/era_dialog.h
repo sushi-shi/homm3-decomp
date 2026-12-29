@@ -26,8 +26,9 @@ bool askLine(const char* title, const char* prompt, char* output, int capacity);
 // captions replace the text below each picture. Kind 7 represents mithril or
 // several resources without a number. The result is the dialog's answer.
 enum PictureLayout { ThreePictures, EightPictures };
+// "captions" has a text for each picture or NULL for the game's own.
 int askPictures(const char* text, const std::vector<type_dialog_resource>& pictures, int type,
-                const char (*captions)[24], PictureLayout layout = ThreePictures);
+                const char* const* captions, PictureLayout layout = ThreePictures);
 // With ask, return whether the player chose Yes. A notice returns false.
 // Only IF:N selects the eight-picture layout, regardless of button count.
 bool showPictures(const char* text, const std::vector<type_dialog_resource>& pictures, bool ask,

@@ -879,9 +879,10 @@ bool awardFollowers(const Listener& who, const BattleMemory& cells,
     if (r.followers == 2) {
         NightHero victor(*winner), fallen(*loser);
         int price = r.payment.change[GOLD];
-        char captions[2][24];
-        sprintf(captions[0], "%d", price);
-        sprintf(captions[1], "%.23s", r.hints[0]);
+        char amount[24], hint[24];
+        sprintf(amount, "%d", price);
+        sprintf(hint, "%.23s", r.hints[0]);
+        const char* const captions[] = {amount, hint};
         std::vector<type_dialog_resource> pictures;
         addPicture(pictures, GOLD, price);
         addPicture(pictures, RES_MONSTER, r.followerUnit);

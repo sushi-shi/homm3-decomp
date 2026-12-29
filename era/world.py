@@ -25,8 +25,10 @@ class Ref:
 @dataclass(frozen=True)
 class List:
     """Numbers or handles, up to `results` of them. The game faults on more.
-    As an argument up to 64 numbers, or the rows of a list as texts."""
+    As an argument up to 64 numbers, or the rows of a list as texts. Numbers
+    may be left out, texts only if they are `optional`."""
     item: object
+    optional: bool = False
 
 
 @dataclass(frozen=True)
@@ -167,7 +169,10 @@ query("Game", "object", [("x", INT), ("y", INT), ("z", INT)], Ref("Object"),
       "What stands on a map square, nothing for bare ground.")
 query("Game", "objects", [("kind", INT)], List(Ref("Object")),
       "Every object of a kind, level by level and row by row. One under a hero or a boat counts.")
-query("Game", "creature", [("id", INT)], Ref("Creature"), "A creature, nothing if this game lacks it.")
+query("Game", "creature", [("id", INT)], Ref("Creature"),
+      "A creature, nothing if this game lacks it and for war machines.")
+query("Game", "machine", [("id", INT)], Ref("Creature"),
+      "The Catapult, Ballista, First Aid Tent or Ammo Cart, by its number among the creatures.")
 query("Game", "square", [("x", INT), ("y", INT), ("z", INT)], Ref("Square"), "A square of the map, nothing beyond its edge.")
 get("Game", "generated", BOOL, "The map comes from the random map generator.")
 get("Game", "victory", INT, "The map's special victory condition: 0 an artifact, 1 creatures, 2 a resource, 3 a town "
@@ -209,6 +214,11 @@ limit("skillPages", 0, 4, 0, "Pages of secondary skills on the hero screen.")
 limit("skillRanks", 3, 5, 3, "Ranks of a secondary skill. Above 3 needs a career system.")
 limit("levelCap", 0, 74, 0, "Highest level of a hero, 0 for the scenario's own.")
 switch("levelCapNotice", "A hero at the level limit says so once and gains no more experience.")
+limit("machines", 1, 1000000, 1, "How many of each war machine a hero may own. Above 1 the screens count them.")
+limit("extraMachines", 0, 1000, 0, "Machines of one kind that an officer may add in a battle.")
+limit("ballistaPrice", 0, 1000000, 0, "The gold for a Ballista, 0 for the game's own price.")
+limit("cartPrice", 0, 1000000, 0, "The gold for an Ammo Cart, 0 for the game's own price.")
+limit("tentPrice", 0, 1000000, 0, "The gold for a First Aid Tent, 0 for the game's own price.")
 switch("eagleEye", "Heroes learn spells with Eagle Eye during a battle.", True)
 switch("speciesTraining", "Troops of a species learn for good from the victories of their hero.")
 limit("expertResistance", 0, 100, 20, "Percentage for Expert Resistance.")
@@ -388,6 +398,7 @@ query("Town", "built", [("building", INT)], BOOL, "Whether a building stands.")
 query("Town", "has", [("building", INT)], BOOL,
       "Whether the town has the use of a building, also as a part of a larger one. A castle has a citadel, and "
       "a horde building the dwelling it stands on.")
+query("Town", "title", [("building", INT)], TEXT, "What this town calls a building.")
 query("Town", "allowed", [("building", INT)], BOOL, "Whether the map lets the town have a building.")
 command("Town", "forbid", [("building", INT)],
         "Take a building from the town's plans. Refused if it stands or was forbidden before.")
@@ -427,8 +438,8 @@ var("Hero", "movement", INT, "Movement points left today. Assignment accepts 0 u
 var("Hero", "moraleBonus", INT, "Morale from events that lasts until the next battle, -128 to 127.")
 var("Hero", "luckBonus", INT, "Luck from events that lasts until the next battle, -128 to 127.")
 var("Hero", "book", BOOL, "Carries a spell book. The learned spells stay with the hero.")
-query("Hero", "stored", [("stat", INT)], INT, "A primary skill without what artifacts add.")
-get("Hero", "manaLimit", INT, "Spell points after a full rest.")
+query("Hero", "stored", [("stat", INT)], INT,
+      "A primary skill as the game keeps it, artifacts included, without the limits that `primary` applies.")
 get("Hero", "experienceRoom", INT, "Experience the hero can still gain before the level limit of the map.")
 query("Hero", "primary", [("stat", INT)], INT, "Attack 0, defense 1, power 2, knowledge 3, with all bonuses.")
 get("Hero", "unused", BOOL, "A hero of the extensions that this map neither places nor names.")
@@ -445,8 +456,9 @@ get("Hero", "army", Ref("Army", always=True), "The hero's troops.")
 query("Hero", "machines", [("creature", INT)], INT, "How many of a war machine the hero brings, by its creature.")
 command("Hero", "setMachines", [("creature", INT), ("count", INT)],
         "Set the number of Ballistas, Ammo Carts or First Aid Tents, 0 to lose them. "
-        "More than one needs a rule that counts machines.")
+        "No more than `game.rules.machines`.")
 query("Hero", "wears", [("artifact", INT)], BOOL, "Whether the hero wears an artifact.")
+query("Hero", "canWear", [("artifact", INT)], BOOL, "Whether the hero has a free place for an artifact and may use it.")
 query("Hero", "afflicted", [("kind", INT)], BOOL, "Whether a timed blessing or curse lies on the hero.")
 command("Hero", "setSkill", [("id", INT), ("rank", INT)],
         "Set the rank of a secondary skill, 0 to forget it. Refused if no place is free.")
@@ -779,11 +791,12 @@ command("Stack", "show", [("effect", INT)], "Play a picture effect of the catalo
 
 # Pictures are pairs of a kind and a number: a kind of the catalog's `picture`
 # list, such as a resource with its amount, an artifact, a spell, or a
-# creature, whose number is its id plus 65536 times the count.
+# creature, whose number is its id plus 65536 times the count. A caption takes
+# the place of the game's own text below a picture, unless it is empty.
 entity("UI", "", "Dialogs for the person at this computer during their turn.")
-command("UI", "message", [("text", TEXT), ("pictures", List(INT))],
+command("UI", "message", [("text", TEXT), ("pictures", List(INT)), ("captions", List(TEXT, True))],
         "Show a message and wait for OK. False when nobody is watching.")
-command("UI", "ask", [("text", TEXT), ("pictures", List(INT))],
+command("UI", "ask", [("text", TEXT), ("pictures", List(INT)), ("captions", List(TEXT, True))],
         "Ask a yes or no question. False also when nobody can answer.")
 command("UI", "choose", [("text", TEXT), ("pictures", List(INT)), ("cancel", BOOL)],
         "Let the player mark one of up to eight pictures. Its number from 1. Nothing after Cancel, "
@@ -801,8 +814,12 @@ command("UI", "amount", [("text", TEXT), ("prompt", TEXT), ("low", INT), ("high"
 command("UI", "input", [("text", TEXT), ("prompt", TEXT), ("limit", INT)],
         "Ask for a line of up to `limit` characters, at most 63, with `prompt` above it. Nothing after Cancel.",
         result=TEXT)
-command("UI", "popup", [("text", TEXT), ("pictures", List(INT))],
+command("UI", "popup", [("text", TEXT), ("pictures", List(INT)), ("captions", List(TEXT, True))],
         "Show a text beside the mouse for as long as the right button is down.")
+command("UI", "shop", [("hero", Ref("Hero")), ("offers", List(INT))],
+        "Open the recruitment window for a hero. Offers are up to four pairs of a creature and how many there are. "
+        "The person can choose no more than the player can pay at the price of the creature. Nothing is bought yet: "
+        "the answer is the chosen number of each.", result=List(INT))
 command("UI", "sound", [("name", TEXT)], "Play a sound of the game or a mod, such as `CHAT.wav`.")
 command("UI", "log", [("text", TEXT)], "Add a line to the battle log. False outside of a battle.")
 command("UI", "chat", [("text", TEXT)], "Show a line where the chat of the adventure map appears.")
@@ -1019,8 +1036,8 @@ def runtime_members():
 
 def _argument(t):
     """A list of numbers or a flag may be left out, the rows of a dialog may
-    not. A handle may be left out if it says so."""
-    spare = t.optional if isinstance(t, Ref) else t == BOOL or (isinstance(t, List) and t.item != TEXT)
+    not. A handle or a list of texts may be left out if it says so."""
+    spare = t == BOOL or (isinstance(t, (Ref, List)) and t.optional) or (isinstance(t, List) and t.item != TEXT)
     return _luau(t, False) + ("?" if spare else "")
 
 

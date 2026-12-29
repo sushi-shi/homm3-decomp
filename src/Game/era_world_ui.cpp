@@ -15,6 +15,7 @@
 #include "textntry.h"
 #include "textwdgt.h"
 #include "era_dialog.h"
+#include "era_stock.h"
 #include "era_draft.h"
 #include "era_frame.h"
 #include "era_rule_orders.h"
@@ -68,6 +69,18 @@ bool pictures(const Call& c, std::vector<type_dialog_resource>& out)
 
 const char badPictures[] = "pictures are up to eight pairs of a kind and a number, see the catalog";
 
+// The pictures of a call with the captions that follow its text.
+int present(Call& c, const std::vector<type_dialog_resource>& shown, int type)
+{
+    std::vector<std::string> lines;
+    splitRows(c.more, lines);
+    const char* captions[8] = {0};
+    for (unsigned i = 0; i < lines.size() && i < 8; ++i)
+        if (!lines[i].empty())
+            captions[i] = lines[i].c_str();
+    return askPictures(c.text ? c.text : "", shown, type, captions, EightPictures);
+}
+
 int show(Call& c, bool ask, bool seen)
 {
     std::vector<type_dialog_resource> shown;
@@ -76,8 +89,10 @@ int show(Call& c, bool ask, bool seen)
     if (!seen)
         return refuse(c, "nobody is watching");
     const char* text = c.text ? c.text : "";
-    if (!shown.empty())
-        return showPictures(text, shown, ask, EightPictures) || !ask ? Done : Refused;
+    if (!shown.empty()) {
+        const int answer = present(c, shown, ask ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT);
+        return !ask || answer == DIALOG_RETURN_ACCEPT ? Done : Refused;
+    }
     NormalDialog(text, ask ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT);
     return !ask || gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT ? Done : Refused;
 }
@@ -219,7 +234,27 @@ int uiPopup(Call& c)
     if (shown.empty())
         NormalDialog(c.text, NORMAL_DIALOG_POPUP);
     else
-        showPictures(c.text, shown, int(NORMAL_DIALOG_POPUP), EightPictures);
+        present(c, shown, NORMAL_DIALOG_POPUP);
+    return Done;
+}
+
+int uiShop(Call& c)
+{
+    hero* buyer = findHero(c.args[0]);
+    if (!buyer || c.listc < 2 || c.listc % 2 || c.listc > 2 * StockSelection::Pages)
+        return fault(c, "a shop needs a hero and up to four pairs of a creature and a count");
+    StockSelection choice;
+    for (int i = 0; i < c.listc; i += 2) {
+        if (!findCreature(c.list[i]) || c.list[i + 1] < 0)
+            return fault(c, "an offer is a creature of this game and a count");
+        choice.add(c.list[i], c.list[i + 1]);
+    }
+    const playerData* payer = findPlayer(buyer->playerOwner);
+    if (!payer || !watching())
+        return refuse(c, "nobody can choose");
+    chooseStock(*buyer, *payer, choice);
+    for (int page = 0; page < choice.pages(); ++page)
+        append(c, choice.chosen(page));
     return Done;
 }
 

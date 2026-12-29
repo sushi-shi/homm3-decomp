@@ -1,6 +1,7 @@
 #include "era_world_impl.h"
 #include "adventureobjecttype.h"
 #include "era_sites.h"
+#include "castle.h"
 #include "era_creatures.h"
 #include "era_factions.h"
 #include "era_dialog.h"
@@ -130,6 +131,12 @@ int townForbid(town& self, Call& c)
 int townHas(town& self, Call& c)
 {
     return unsigned(c.args[0]) < MAX_BUILDING_TYPE ? number(c, self.HasBuilding(c.args[0], true))
+        : fault(c, "unknown building");
+}
+
+int townTitle(town& self, Call& c)
+{
+    return unsigned(c.args[0]) < MAX_BUILDING_TYPE ? words(c, GetBuildingName(self.GetTownType(), c.args[0]))
         : fault(c, "unknown building");
 }
 

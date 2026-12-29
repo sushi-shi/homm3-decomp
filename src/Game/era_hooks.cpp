@@ -425,6 +425,18 @@ bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size)
     return true;
 }
 
+bool buildingUsed(const town& site, int building)
+{
+    if (!handles(onBuildingUsed) || unsigned(building) >= MAX_BUILDING_TYPE || !site.HasBuilding(building, false))
+        return false;
+    const int visitor = site.occupyingHero;
+    BuildingUsed e = { site.id, unsigned(visitor) < kNumHeroes ? visitor : -1, building };
+    BuildingUsedResult r = {0};
+    const bool answered = emit(e, r);
+    World::settle();
+    return answered && r.handled;
+}
+
 bool mustering(const town& site)
 {
     if (!handles(onMustering) || !gpGame || !running() || site.playerOwner != giCurPlayer ||

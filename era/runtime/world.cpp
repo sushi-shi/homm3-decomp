@@ -116,7 +116,11 @@ int perform(lua_State* L, const Member& m, int subject, int first)
             }
             break;
         case 't': case 'T': {
-            // The first text and at most one more.
+            // The first text and at most one more. A list may be left out.
+            if (*shape == 'T' && lua_isnoneornil(L, at)) {
+                ++call.argc;
+                break;
+            }
             Text& kept = call.text ? more : words;
             require(!call.more, "too many texts in one call");
             if (*shape == 't') {

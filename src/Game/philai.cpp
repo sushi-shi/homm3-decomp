@@ -162,8 +162,8 @@ static void check_for_town(hero* current_hero)
         return;
     town* currentTown = gpGame->GetTown(townId);
     AI_enter_town(current_hero, currentTown);
-    if (Era::countsMachines())
-        Era::machineVisit(current_hero, currentTown);
+    // For the rules this is a visit like any other.
+    Era::visited(*current_hero, current_hero->get_location(), false);
 }
 
 void AI_enter_garrison(hero* current_hero, garrison* our_garrison)

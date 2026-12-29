@@ -47,31 +47,24 @@ local function absent(hero: W.Hero, machine: Machine): boolean
     return G.enabled("machine_upgrades") and away[machine]:on(hero)
 end
 
-local function rules(_e: E.MachineRules, r: E.MachineRulesResult)
-    r.skills[slots.ballista] = C.skill.artillery
-    r.skills[slots.cart] = C.skill.firstAid
-    r.skills[slots.tent] = C.skill.firstAid
-    r.skills[slots.catapult] = C.skill.ballistics
-    if G.enabled("machine_upgrades") then
-        r.levels = true
-        r.dailyLimit = 3
-    end
-    local field = G.enabled("field_artillery")
-    if field then
-        r.field = true
-        r.landMovement[slots.cart] = 10
-        r.extraLimit = 1
-    end
-    if G.enabled("machine_stock") then
-        r.numbers = true
-        r.firstDelivery = 1
-        r.interval = 7
-        r.prices[slots.ballista] = 1500
-        r.prices[slots.cart] = 750
-        r.prices[slots.tent] = 750
-    elseif field then
-        local price = G.measure("cost", 0, {of = "field_artillery", high = 1000000})
-        for i = 0, #r.prices - 1 do r.prices[i] = price end
+local function raise(hero: W.Hero, machine: Machine)
+    bought[machine]:set(hero, bought[machine]:get(hero) + 1)
+end
+
+-- Counted machines have prices of their own.
+local function prices(_e: E.Configuring, _: E.ConfiguringResult)
+    if G.enabled("machine_stock") then return end
+    local rules, price = W.game.rules, G.measure("cost", 0, {of = "field_artillery", high = 1000000})
+    rules.ballistaPrice = price
+    rules.cartPrice = price
+    rules.tentPrice = price
+end
+
+-- The cart pays back a part of each step on land, before it is paid.
+local function haul(e: E.Stepping, _: E.SteppingResult)
+    local hero, here = e.hero, e.here
+    if hero and here and here.terrain ~= C.terrain.water and hero:machines(C.creature.ammoCart) > 0 then
+        hero.movement += 10
     end
 end
 
@@ -167,7 +160,9 @@ return table.freeze({
     proficiency = proficiency,
     level = level,
     absent = absent,
-    rules = rules,
+    raise = raise,
+    prices = prices,
+    haul = haul,
     weapons = weapons,
     fieldHint = fieldHint,
     efficiency = efficiency,

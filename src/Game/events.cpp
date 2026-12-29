@@ -4164,10 +4164,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case TOWN: {
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
-        town* visited = gpGame->GetTown(gpGame->GetTownId(point.x, point.y, point.z));
         TownEvent(cell, point, human_player);
-        if (!human_player)
-            Era::machineVisit(current_hero, visited);
         break;
     }
     case TRADING_POST:
@@ -4236,8 +4233,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventWagon(current_hero, cell, human_player);
         break;
     case WAR_MACHINE_FACTORY:
-        if (Era::factory(current_hero,point,human_player))
-            break;
         if (!human_player) {
             AI_visit_war_factory(current_hero);
             break;

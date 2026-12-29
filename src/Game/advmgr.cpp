@@ -1866,8 +1866,6 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
         const i32 keys = msg.qualifier | (gpInputManager ? gpInputManager->GetCurrQuals() : 0);
         const bool modified = (keys & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS |
                                        MESSAGE_MODIFIER_ALT)) != 0;
-        if (gpCurPlayer == player && Era::factoryStock(currCell))
-            return;
         const bool entrance = currCell->type == HERO && (keys & MESSAGE_MODIFIER_SHIFT_KEYS) &&
                               !(keys & (MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT));
         if ((!modified || entrance) && gpCurPlayer == player &&

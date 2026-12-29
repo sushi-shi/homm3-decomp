@@ -668,7 +668,6 @@ bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask, t
     startResearch(gpGame->townPool[id]);
     if (everyGrail() && faction != eTownConflux)
         gpGame->townPool[id].BuildBuilding(HOLY_GRAIL_ID,false,false);
-    firstMachines(id);
     gpGame->ConvertObject(gpGame->get_cell(gate));
     if (entrance)
         *entrance = gate;

@@ -1005,7 +1005,6 @@ void newDay()
         startSites();                    // 48, Adventure Cave
     if (!day.before(3600))
         return;
-    mondayMachines();
     if (!day.before(3500))
         return;
     if (!day.before(3400))

@@ -3697,8 +3697,6 @@ void DoBlacksmith(THeroID heroID, TTownType type)
         return;
     }
 
-    if (Era::blacksmith(gpTownManager->currTown,gpGame->GetHero(heroID),g_blacksmithMachines[type]))
-        return;
     g_blacksmithBuyWindow = new TBlacksmithWindow(heroID, type);
     if (!g_blacksmithBuyWindow)
         MemError();
@@ -4169,6 +4167,10 @@ i32 townManager::Main(message& msg)
             }
             if (!rightClick && Era::activateBuilding(*currTown, code))
                 break;
+            if (!rightClick && Era::buildingUsed(*currTown, code)) {
+                townBank->Update(true, true);
+                break;
+            }
             switch (code) {
             case TTownScreenWindow::TOWN_BOTTOM_ID:
                 if (!Era::overIncome(msg.mouseX, msg.mouseY))

@@ -277,7 +277,7 @@ static void useBars(type_dialog_icon& icon, int number)
 
 // IF:Q uses Request3Pic (0x4F6C00), IF:N uses Display8Dialog (0x4F7D20).
 int askPictures(const char* text, const std::vector<type_dialog_resource>& pictures, int type,
-                const char (*captions)[24], PictureLayout layout)
+                const char* const* captions, PictureLayout layout)
 {
     TNormalDialogInfo info;
     info.dialog_text = text;
@@ -300,10 +300,11 @@ int askPictures(const char* text, const std::vector<type_dialog_resource>& pictu
             useBars(icon, number);
         else
             icon.set(pictures[i].resource, number);
-        if (captions) {
+        if (captions && captions[i]) {
             icon.m_text = captions[i];
             icon.m_textWidth = max(icon.m_spriteWidth, 50);
-            icon.m_textHeight = captions[i][0] ? smallFont->fs.height : 0;
+            icon.m_textHeight = 0;
+            icon.fitText();
         }
     }
     CalculateNormalDialogSize(info);
@@ -378,7 +379,8 @@ int showPrompt(const Prompt& prompt)
         addPicture(pictures,prompt.pictures[i].kind,prompt.pictures[i].number);
     if (prompt.caption[0]) {
         const int type=prompt.kind==PromptQuestion ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT;
-        const int answer=askPictures(prompt.text,pictures,type,&prompt.caption);
+        const char* caption=prompt.caption;
+        const int answer=askPictures(prompt.text,pictures,type,&caption);
         return prompt.kind==PromptNotice || answer==DIALOG_RETURN_ACCEPT ? 1 : 0;
     }
     bool yes=showPictures(prompt.text,pictures,prompt.kind==PromptQuestion,

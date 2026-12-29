@@ -96,7 +96,6 @@ void lateClasses()
 
 void restoreTraits()
 {
-    resetMachines();
     memset(s_flyBack, 0, sizeof(s_flyBack));
     memset(s_combatTraits, 0, sizeof(s_combatTraits));
     resetRecipes();
@@ -378,12 +377,12 @@ void configureTraits(bool persistentRanks)
             else
                 unit.attributes &= ~creatureShootingArmy;
         }
-    if (handles(onMachineRules) || handles(onCreature) || speciesTraining()) {
+    if (handles(onCreature) || speciesTraining()) {
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
             if (unitAvailable(i) || (i>=eCreatureCatapult && i<=eCreatureArrowTower))
                 configureCreature(i);
-        configureMachines();
     }
+    configureMachines();
     if (handles(onArtifact) || handles(onCombination) || handles(onGearRoll) || handles(onMapOptions) ||
         handles(onBattleExperience)) {
         g_originalArtifacts = new TArtifactTraits[kNumArtifactTypes];
@@ -620,7 +619,6 @@ void endTurn()
     aiTurn(giCurPlayer,true);
     if (!end.before(1500))
         return;
-    machineEvening(giCurPlayer);
     if (!end.before(1300))
         return;
     snapshotStock(giCurPlayer);
@@ -685,7 +683,6 @@ void startTurn(int player)
         return;
     if (!begin.before(2100))
         return;
-    machineDay(player);
     if (!begin.before(1800))
         return;
     // The scripts without a number follow by name.

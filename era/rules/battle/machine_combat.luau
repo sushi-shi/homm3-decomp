@@ -133,7 +133,7 @@ local function refresh(e: E.RoundStarted, _: E.RoundStartedResult)
         if G.enabled("machine_upgrades") then
             for _, cart in ipairs(battle:stacks(side)) do
                 if cart.creature ~= C.creature.ammoCart or not cart.alive then continue end
-                local missing = math.min(mana:get(side), hero.manaLimit) - hero.mana
+                local missing = math.min(mana:get(side), hero.maxMana) - hero.mana
                 if missing <= 0 then continue end
                 hero.mana += math.min(math.clamp(M.level(hero, "cart"), 0, 1000), missing)
                 W.ui:sound("MagChFil.wav")

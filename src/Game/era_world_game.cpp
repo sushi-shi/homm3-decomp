@@ -197,7 +197,11 @@ int gameObjects(Call& c)
     return Done;
 }
 
-int gameCreature(Call& c) { return handle(c, findCreature(c.args[0]) ? c.args[0] : -1); }
+int gameCreature(Call& c)
+{
+    return handle(c, findCreature(c.args[0]) && !warMachine(c.args[0]) ? c.args[0] : -1);
+}
+int gameMachine(Call& c) { return handle(c, warMachine(c.args[0]) ? c.args[0] : -1); }
 int gameSkill(Call& c) { return handle(c, findSkill(c.args[0]) ? c.args[0] : -1); }
 int gameSpell(Call& c) { return handle(c, findSpell(c.args[0]) ? c.args[0] : -1); }
 
