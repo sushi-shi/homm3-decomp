@@ -795,6 +795,10 @@ event("PlayerLost", dict(player=Ref("Player")), dict())
 townNumber = Choice("income growth")
 event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=integer),
       dict(value=integer), preview=True)
+# A person clicks a square of the map that has been explored. "object" is
+# what covers it. The game does nothing more with a click a rule handled.
+event("MapClicked", dict(player=Ref("Player"), square=Ref("Square"), object=Ref("Object"), right=bool,
+                         shift=bool, ctrl=bool, alt=bool), dict(handled=bool))
 # The player points at a map object or right-clicks it. The result starts
 # as the game's own text. "hero" is the selected hero of that player. A
 # popup can show one picture, a kind and a number as in dialogs, -1 for none.
@@ -808,9 +812,9 @@ event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict(
 # first day. A note is one more line in the level window.
 event("LevelGained", dict(hero=Ref("Hero"), level=integer, setup=bool), dict(note=Text(80)))
 # A town is about to change hands. Both owners are still as before.
-# "gift" is a handover between players, "returned" a giver taking it back.
+# "gift" is a handover, not a conquest.
 event("TownCaptured", dict(town=Ref("Town"), former=Ref("Player"), incoming=Ref("Player"),
-                           visible=bool, gift=bool, returned=bool, tyrant=bool), dict())
+                           visible=bool, gift=bool, tyrant=bool), dict())
 
 
 event("AITown", dict(neutral=bool, human=bool, player=Range(0, 7), rival=bool),
@@ -1670,10 +1674,6 @@ event("Alliances", dict(step=Choice("start count team"), active=Array(bool,8), h
       dict(ask=Choice("none pair one some confirm"), teams=Array(Range(-1,7),8), total=Range(0,8),
            left=Range(0,8), round=Range(0,9), title=Text(440), options=Array(Text(40),8),
            hints=Array(Text(120),2), text=Text(400)))
-event("Transfer", dict(object=integer, subtype=integer, owner=Range(-1, 7), player=Range(0, 7),
-                       capture=bool, active=Array(bool, 8), visitor=Text(13), resident=Text(13)),
-      dict(allow=bool, recipient=Array(bool, 8), neutral=bool, neutralName=Text(24), prompt=Text(180),
-           refusal=Text(180), creature=creatureId, dismiss=Text(240), full=Text(140)))
 
 
 event("Coffers", dict(subtype=integer), dict(traps=bool, scrolls=bool))

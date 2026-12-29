@@ -148,6 +148,7 @@ command("Game", "store", [("name", TEXT), ("scope", INT), ("owner", INT), ("valu
 
 entity("Player", "playerData", "A color in the scenario.")
 get("Player", "color", INT, "0 red to 7 pink.")
+get("Player", "name", TEXT, "The player's name.")
 get("Player", "human", BOOL, "Played by a person.")
 get("Player", "present", BOOL, "A person plays this color at this computer.")
 get("Player", "alive", BOOL, "Still in the game.")
@@ -186,6 +187,10 @@ get("Town", "x", INT, "Column of the entrance.")
 get("Town", "y", INT, "Row of the entrance.")
 get("Town", "z", INT, "0 on the surface, 1 underground.")
 get("Town", "goal", BOOL, "The map's victory condition depends on this town, or may depend on any town.")
+get("Town", "decisive", BOOL, "Losing or taking this very town ends the scenario.")
+command("Town", "transfer", [("player", Ref("Player", optional=True))],
+        "Hand the town over with its troops, the hero inside and the visitor, or to nobody, which dismisses both "
+        "heroes. Refused if the player has no room.")
 get("Town", "army", Ref("Army"), "The troops stationed there without a hero.")
 query("Town", "built", [("building", INT)], BOOL, "Whether a building stands.")
 query("Town", "has", [("building", INT)], BOOL,
@@ -220,6 +225,7 @@ var("Hero", "luckBonus", INT, "Luck from events that lasts until the next battle
 get("Hero", "book", BOOL, "Carries a spell book.")
 get("Hero", "experienceRoom", INT, "Experience the hero can still gain before the level limit of the map.")
 query("Hero", "primary", [("stat", INT)], INT, "Attack 0, defense 1, power 2, knowledge 3, with all bonuses.")
+get("Hero", "decisive", BOOL, "Losing or beating this very hero ends the scenario.")
 get("Hero", "captive", BOOL, "Waits in a prison on the map.")
 get("Hero", "available", BOOL, "May appear in a tavern.")
 get("Hero", "authored", BOOL, "The map's author chose the secondary skills.")
@@ -293,6 +299,7 @@ get("Object", "owner", Ref("Player"), "The player whose flag flies there. Nothin
 get("Object", "town", Ref("Town"), "The town, if the object is one.")
 get("Object", "guards", Ref("Army"), "The troops that hold a mine, dwelling, garrison, bank or town.")
 
+get("Object", "pledged", BOOL, "A level-eight dwelling that belongs to a town and changes hands only with it.")
 command("Object", "claim", [("player", Ref("Player", optional=True))],
         "Fly a player's flag over a mine, dwelling, garrison, lighthouse, shipyard or a mill of Harvest Sites, or no "
         "flag at all. Refused for other objects.")
@@ -380,6 +387,9 @@ command("UI", "ask", [("text", TEXT), ("pictures", List(INT))],
 command("UI", "choose", [("text", TEXT), ("pictures", List(INT)), ("cancel", BOOL)],
         "Let the player mark one of up to eight pictures. Its number from 1. Nothing after Cancel, "
         "which the dialog offers only with `cancel`.", result=INT)
+command("UI", "flag", [("text", TEXT), ("nobody", TEXT), ("colors", List(INT))],
+        "Offer the flags of players, and a neutral one unless its name is empty. The color, -1 for nobody, nothing "
+        "after Cancel.", result=INT)
 command("UI", "pick", [("title", TEXT), ("rows", List(TEXT))],
         "Offer a list. The row from 1, nothing after Cancel.", result=INT)
 command("UI", "check", [("title", TEXT), ("rows", List(TEXT)), ("marked", List(INT))],

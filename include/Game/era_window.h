@@ -90,7 +90,10 @@ bool askText(const char* text, const char* title, char* line, int capacity, bool
 // with a name for it, the grey one first. Returns the player, -1 for the grey
 // flag and "me" after Cancel.
 enum { EnemyFlags = -1, AllFlags, FriendlyFlags };
-int askPlayer(const char* text, int me, int which = AllFlags, const char* neutral = 0);
+int askPlayer(const char* text, int me, int which = AllFlags);
+// The flags of these colors, after a neutral one if it has a name. The color,
+// -1 for the neutral flag and -2 after Cancel.
+int askFlag(const char* text, const int* colors, int count, const char* neutral);
 
 // The amount of a resource as the original writes it: 9999, 12 345, 1.23M.
 std::string amountText(int amount);

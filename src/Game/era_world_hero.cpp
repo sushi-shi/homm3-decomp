@@ -185,6 +185,14 @@ int heroOfferTroops(hero& self, Call& c)
     return Done;
 }
 
+int heroDecisive(hero& self, Call& c)
+{
+    const LossConditionStruct& loss = gpGame->sMapHeader.m_lossCondition;
+    const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
+    return number(c, (loss.Type == eLCLoseHero && loss.HeroID == self.id) ||
+                     (win.Type == eVCDefeatHero && win.HeroID == self.id));
+}
+
 int heroCaptive(hero& self, Call& c) { return number(c, gpGame->heroAllocInfo[self.id] == hero::HERO_AVAILABILITY_PRISON); }
 int heroAvailable(hero& self, Call& c) { return number(c, gpGame->heroAllocInfo[self.id] == hero::HERO_AVAILABILITY_FREE); }
 int heroAuthored(hero& self, Call& c) { return number(c, gpGame->heroExtraPool[self.id].bCustomSecondarySkills); }

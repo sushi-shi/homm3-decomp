@@ -1,5 +1,6 @@
 #include "era_world_impl.h"
 #include "era_creatures.h"
+#include "era_factions.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -52,6 +53,22 @@ int townGoal(town& self, Call& c)
     default:
         return number(c, 0);
     }
+}
+
+int townDecisive(town& self, Call& c)
+{
+    const LossConditionStruct& loss = gpGame->sMapHeader.m_lossCondition;
+    const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
+    return number(c, (loss.Type == eLCLoseTown && self.id == gpGame->GetTownId(loss.TownX, loss.TownY, loss.TownZ)) ||
+                     (win.Type == eVCCaptureTown && self.id == gpGame->GetTownId(win.TownX, win.TownY, win.TownZ)));
+}
+
+int townTransfer(town& self, Call& c)
+{
+    const int player = c.args[0] < 0 ? NO_PLAYER : c.args[0];
+    if (player >= 0 && gpGame->playerDead[player])
+        return refuse(c, "the player is out of the game");
+    return self.playerOwner != player && handTown(self, player) ? Done : refuse(c, "the player has no room for the town");
 }
 
 int townAllowed(town& self, Call& c)

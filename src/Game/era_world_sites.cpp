@@ -6,6 +6,7 @@
 #include "era_changes.h"
 #include "era_creatures.h"
 #include "era_mithril.h"
+#include "era_options.h"
 #include "era_sites.h"
 #include "bridge.h"
 
@@ -26,6 +27,13 @@ static void guardFront(armyGroup& guards)
             guards.Swap(i, &guards, 0);
             return;
         }
+}
+
+int objectPledged(NewmapCell&, Call& c)
+{
+    MapTarget it;
+    return number(c, targetAt(squarePoint(c.id), it) && it.kind == CREATURE_GENERATOR_1 && unsigned(it.subtype - 80) < 9 &&
+                     plugins() && !engine().normalDwellings);
 }
 
 int objectClaim(NewmapCell& self, Call& c)

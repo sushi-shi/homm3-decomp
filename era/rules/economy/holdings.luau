@@ -182,27 +182,8 @@ local function marketHint(e: E.TownNote, r: E.TownNoteResult)
     orders.count += 1
 end
 
-local transferable = {[98]=true, [53]=true, [42]=true, [33]=true, [219]=true, [17]=true, [20]=true}
-
-local function transfer(e: E.Transfer, r: E.TransferResult)
-    if e.owner ~= e.player then return end
-    if not transferable[e.object] and not (e.capture and table.find(weekly, e.object)) then return end
-    local words = T.transfer_owner
-    r.allow, r.neutral = true, true
-    r.neutralName, r.prompt = words.release(), words.chooseOwner()
-    for i = 0, #e.active - 1 do
-        r.recipient[i] = i ~= e.player and e.active[i]
-    end
-    if e.object ~= 98 then return end
-    r.full = words.noRoom()
-    local heroes: {string} = {}
-    if e.resident ~= "" then table.insert(heroes, words.garrison({hero = e.resident})) end
-    if e.visitor ~= "" then table.insert(heroes, words.visitor({hero = e.visitor})) end
-    if #heroes > 0 then r.dismiss = words.confirmRelease({heroes = table.concat(heroes, "\n")}) end
-end
-
 return table.freeze({
     market = market, dig = dig, oreLeft = oreLeft, flags = flags,
     harvest = harvest, delivery = delivery, release = release, unite = unite, gifts = gifts,
-    marketHint = marketHint, transfer = transfer, commonDivisor = commonDivisor,
+    marketHint = marketHint, commonDivisor = commonDivisor,
 })

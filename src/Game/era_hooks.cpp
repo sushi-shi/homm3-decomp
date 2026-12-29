@@ -172,6 +172,29 @@ void visited(const hero& who, const type_point& at, bool human)
     World::settle();
 }
 
+bool mapClicked(const type_point& at, bool right, bool shift, bool ctrl, bool alt)
+{
+    if (!handles(onMapClicked) || unsigned(giCurPlayer) >= kNumPlayers || gpCurPlayer != gpGame->GetLocalPlayer())
+        return false;
+    NewmapCell* cell = gpGame->get_cell(at);
+    NewmapCell* entrance = cell->get_trigger_cell();
+    MapClicked e = { giCurPlayer, square(at), -1, right, shift, ctrl, alt };
+    if (entrance || cell->type != NOTHING) {
+        const int index = int((entrance ? entrance : cell) - gpGame->worldMap.cell(0, 0, 0));
+        const int side = gpGame->worldMap.GetMapSize();
+        e.object = square(type_point(index % side, index / side % side, index / side / side));
+    }
+    MapClickedResult r = {0};
+    Listener who;
+    // The first rule that takes the click keeps it.
+    for (bool more = firstListener(onMapClicked, who); more && !r.handled; more = nextListener(who)) {
+        r.handled = false;
+        emitOne(who, e, r);
+        World::settle();
+    }
+    return r.handled != 0;
+}
+
 Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
                char* text, unsigned size)
 {

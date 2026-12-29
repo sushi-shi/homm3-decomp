@@ -3,13 +3,14 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local W = require("../api/world")
+local Handover = require("./handover")
 
 -- The conqueror takes the town's share of the former owner's treasury.
 -- Towns weigh by hall size. Mithril, resource 7, counts like the others.
 local function capture(e: E.TownCaptured, _: E.TownCapturedResult)
     local town, former, incoming = e.town, e.former, e.incoming
     if not town or not former or not incoming or former == incoming then return end
-    if e.gift or e.returned or e.tyrant or former:allied(incoming) then return end
+    if e.gift or Handover.returned(town, incoming) or e.tyrant or former:allied(incoming) then return end
 
     local total = 0
     for _, other in ipairs(former.towns) do

@@ -202,8 +202,15 @@
       "noRoom": "The recipient has no room for this town or its visiting hero.",
       "garrison": "Garrison   {hero}",
       "visitor": "Visitor   {hero}",
+      "releaseEmpty": "Release this town and its troops to neutral?",
+      "confirmGift": "Give this town, its troops and all resident heroes to {player}?",
+      "objective": "This town or one of its heroes is a scenario objective.",
+      "pledged": "A level-eight dwelling pledged to a town cannot be transferred.",
+      "dwelling": "What should happen to this dwelling?",
+      "give": "Transfer ownership",
+      "divest": "Divest and leave guards",
       "confirmRelease": "Releasing this town dismisses these heroes and their troops.\n{heroes}\n\nGive up the town?"
     },
-    "events": {"Transfer": "holdings.transfer"}
+    "events": {"MapClicked": {"rule": "handover.click", "priority": 1000}, "TownCaptured": {"rule": "handover.captured", "priority": -1000}}
   }
 }

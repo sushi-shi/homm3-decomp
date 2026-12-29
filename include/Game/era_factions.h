@@ -31,8 +31,8 @@ void setTeams(const int* teams);
 void saveTeams();
 void restoreTeams();
 void chooseTeams();
-bool offerTransfer(NewmapCell* cell);
-bool transferOwner(NewmapCell* cell, int player, int recipient);
+// Give a town with its troops and heroes to a player, or to nobody.
+bool handTown(town& city, int recipient);
 void invaders();
 // WantedNotice stores hero + 1 or KingdomNotice minus the new kingdom's seat.
 enum { KingdomNotice = -10 };

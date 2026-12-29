@@ -447,20 +447,13 @@ void treasury(town& site, int newOwner, bool visible)
     const int former = site.playerOwner;
     if (newOwner == former)
         return;
-    const bool gift = handover();
-    const int givers = read(GivenTown, site.id);
-    // Keep every giver through a series of handovers. Their protection
-    // expires on the next real capture, even without the treasury rule.
-    if (!gift && givers)
-        store(GivenTown, site.id, 0);
     // The rule reads both treasuries and moves the spoils itself.
     TownCaptured e = {0};
     e.town = site.id;
     e.former = unsigned(former) < kNumPlayers ? former : -1;
     e.incoming = unsigned(newOwner) < kNumPlayers ? newOwner : -1;
     e.visible = visible;
-    e.gift = gift;
-    e.returned = e.incoming >= 0 && (givers & (1 << newOwner)) != 0;
+    e.gift = handover();
     e.tyrant = e.former >= 0 && read(TyrantPlayer, 0) == former + 1;
     TownCapturedResult r;
     emit(e, r);

@@ -162,6 +162,7 @@ int gameStore(Call& c)
 // ---------------------------------------------------------------- Player
 
 int playerColor(playerData& self, Call& c) { return number(c, colorOf(self)); }
+int playerName(playerData& self, Call& c) { return words(c, gpGame->GetPlayerName(colorOf(self))); }
 int playerHuman(playerData& self, Call& c) { return number(c, gpGame->IsHuman(colorOf(self))); }
 
 bool present(const playerData& self)

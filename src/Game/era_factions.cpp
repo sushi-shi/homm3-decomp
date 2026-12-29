@@ -278,85 +278,6 @@ void chooseTeams()
     }
 }
 
-static bool queryTransfer(NewmapCell* cell, int player, Transfer& e, TransferResult& r)
-{
-    if (!handles(onTransfer) || !cell || !canUncover(cell) || player < 0 || player >= kNumPlayers ||
-        gpGame->playerDead[player])
-        return false;
-    e.object = cell->get_map_object();
-    e.subtype = cell->objectIndex;
-    e.capture = capturesSites();
-    e.player = player;
-    int id = cell->get_map_extraInfo();
-    switch (e.object) {
-    case TOWN: {
-        if (id < 0 || id >= gpGame->townPool.size())
-            return false;
-        const town& city = *gpGame->GetTown(id);
-        e.owner = city.playerOwner;
-        const LossConditionStruct& loss = gpGame->sMapHeader.m_lossCondition;
-        const VictoryConditionStruct& win = gpGame->sMapHeader.m_victoryCondition;
-        const bool protectedTown =
-            (loss.Type == eLCLoseTown && id == gpGame->GetTownId(loss.TownX,loss.TownY,loss.TownZ)) ||
-            (win.Type == eVCCaptureTown && id == gpGame->GetTownId(win.TownX,win.TownY,win.TownZ));
-        const bool protectedHero = (loss.Type == eLCLoseHero && unsigned(loss.HeroID) < kNumHeroes &&
-            (city.garrisonHero == loss.HeroID || city.occupyingHero == loss.HeroID)) ||
-            (win.Type == eVCDefeatHero && unsigned(win.HeroID) < kNumHeroes &&
-            (city.garrisonHero == win.HeroID || city.occupyingHero == win.HeroID));
-        if (e.owner == player && (protectedTown || protectedHero)) {
-            strcpy(r.refusal,"This town or one of its heroes is a scenario objective.");
-            r.creature = eCreatureNone;
-            return true;
-        }
-        if ((city.garrisonHero != eHeroNone && unsigned(city.garrisonHero) >= kNumHeroes) ||
-            (city.occupyingHero != eHeroNone && unsigned(city.occupyingHero) >= kNumHeroes))
-            return false;
-        if (city.garrisonHero >= 0) {
-            const hero* guard = gpGame->GetHero(city.garrisonHero);
-            strncpy(e.resident, guard->name[0] ? guard->name : "Unnamed hero", sizeof(e.resident)-1);
-        }
-        if (city.occupyingHero >= 0) {
-            const hero* guest = gpGame->GetHero(city.occupyingHero);
-            strncpy(e.visitor, guest->name[0] ? guest->name : "Unnamed hero", sizeof(e.visitor)-1);
-        }
-        break;
-    }
-    case MINE: case LIGHTHOUSE:
-        if (id < 0 || id >= gpGame->minePool.size())
-            return false;
-        e.owner = gpGame->GetMine(id)->playerOwner;
-        break;
-    case CREATURE_GENERATOR_1: case CREATURE_GENERATOR_4:
-        if (id < 0 || id >= gpGame->generatorPool.size())
-            return false;
-        e.owner = gpGame->generatorPool[id].get_owner();
-        e.subtype = gpGame->generatorPool[id].genType;
-        if (e.owner == player && e.object == CREATURE_GENERATOR_1 && e.subtype >= 80 &&
-            e.subtype <= 88 && plugins() && !engine().normalDwellings) {
-            strcpy(r.refusal,"A level-eight dwelling pledged to a town cannot be transferred.");
-            r.creature = 150 + e.subtype-80;
-            return true;
-        }
-        break;
-    case GARRISON: case GARRISON2:
-        if (id < 0 || id >= gpGame->garrisonPool.size())
-            return false;
-        e.owner = gpGame->GetGarrison(id)->playerOwner;
-        break;
-    case MYSTICAL_GARDEN: case WATER_WHEEL: case WINDMILL: case Warehouse:
-        if (!e.capture || cell->object_type_index < 0)
-            return false;
-        e.owner = harvestOwner(cell);
-        break;
-    default:
-        return false;
-    }
-    for (int i = 0; i < kNumPlayers; ++i)
-        e.active[i] = !gpGame->playerDead[i];
-    r.creature = eCreatureNone;
-    return emit(e,r);
-}
-
 static void changeLord(THeroID id, int recipient, bool visiting)
 {
     if (id < 0)
@@ -503,44 +424,17 @@ bool assignHero(hero& who, int owner)
 
 // A garrison hero belongs to the town and occupies no field slot. A visitor
 // must fit the recipient's roster before anything about the town can change.
-static bool giveTown(int id, int giver, int recipient, const TransferResult& offer)
+bool handTown(town& city, int recipient)
 {
-    const THeroID resident = gpGame->GetTown(id)->garrisonHero;
-    const THeroID visitor = gpGame->GetTown(id)->occupyingHero;
-    std::string warning;
-    if (recipient == NO_PLAYER)
-        warning = (resident >= 0 || visitor >= 0) ? offer.dismiss : "Release this town and its troops to neutral?";
-    else {
-        warning = "Give this town, its troops and all resident heroes to ";
-        warning += gpGame->GetPlayerName(recipient);
-        warning += "?";
-        if (resident >= 0) warning += std::string("\nGarrison   ") + gpGame->GetHero(resident)->name;
-        if (visitor >= 0) warning += std::string("\nVisitor   ") + gpGame->GetHero(visitor)->name;
-    }
-    if (warning.empty())
-        return false;
-    NormalDialog(warning.c_str(),NORMAL_DIALOG_YESNO);
-    if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT || giCurPlayer != giver ||
-        !handles(onTransfer) || gpGame->playerDead[giver] || id >= gpGame->townPool.size() ||
-        (recipient >= 0 && gpGame->playerDead[recipient]))
-        return false;
-    town& city = *gpGame->GetTown(id);
-    if (city.id != id || city.playerOwner != giver || city.garrisonHero != resident ||
-        city.occupyingHero != visitor || gpGame->player[giver].FindTown(id) < 0)
-        return false;
-    hero* guard = gpGame->GetHero(resident);
-    hero* guest = gpGame->GetHero(visitor);
-    if ((guard && (guard->playerOwner != giver || guard == guest)) ||
-        (guest && guest->playerOwner != giver))
+    const int id = city.id, giver = city.playerOwner;
+    hero* guard = gpGame->GetHero(city.garrisonHero);
+    hero* guest = gpGame->GetHero(city.occupyingHero);
+    if ((guard && (guard->playerOwner != giver || guard == guest)) || (guest && guest->playerOwner != giver))
         return false;
     if (recipient != NO_PLAYER) {
         const playerData& to = gpGame->player[recipient];
-        if (to.numTowns >= playerData::TOWN_SLOT_COUNT ||
-            (guest && to.numHeroes >= maxHeroes())) {
-            if (offer.full[0])
-                NormalDialog(offer.full, NORMAL_DIALOG_DEFAULT);
+        if (to.numTowns >= playerData::TOWN_SLOT_COUNT || (guest && to.numHeroes >= maxHeroes()))
             return false;
-        }
     }
     if (guest && !assignHero(*guest, recipient))
         return false;
@@ -549,14 +443,13 @@ static bool giveTown(int id, int giver, int recipient, const TransferResult& off
     // hero when present. The town's own guards are a separate army.
     armyGroup& defenders = city.get_army();
     const armyGroup guards = defenders;
-    store(GivenTown, id, read(GivenTown, id) | 1 << giver);
     s_handover = true;
     gpGame->ClaimTown(id, recipient, false, false);
     s_handover = false;
     defenders = guards;
     if (guard) {
         guard->playerOwner = char(recipient);
-        gpGame->heroAllocInfo[resident] = char(recipient);
+        gpGame->heroAllocInfo[guard->id] = char(recipient);
         if (recipient == NO_PLAYER)
             guard->Deallocate(true,false);
     }
@@ -570,85 +463,6 @@ static bool giveTown(int id, int giver, int recipient, const TransferResult& off
         Uncovered uncovered(gpGame->get_cell(city.get_location()));
         city.destroy_extra_capitol();
     }
-    return true;
-}
-
-bool transferOwner(NewmapCell* cell, int player, int recipient)
-{
-    Transfer e = {0};
-    TransferResult r = {0};
-    if (!queryTransfer(cell,player,e,r) || !r.allow || recipient < -1 || recipient >= kNumPlayers ||
-        recipient == player || (recipient < 0 ? !r.neutral :
-            (!r.recipient[recipient] || !e.active[recipient])))
-        return false;
-    int id = cell->get_map_extraInfo();
-    switch (e.object) {
-    case TOWN:
-        return giveTown(id,player,recipient,r);
-    case MINE: case LIGHTHOUSE: {
-        armyGroup& defenders = gpGame->GetMine(id)->m_guards;
-        if (recipient == -1 && e.object == MINE && defenders.armies[0] == eCreatureNone)
-            for (int i = 1; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
-                if (defenders.armies[i] != eCreatureNone && defenders.numTroops[i] > 0) {
-                    defenders.Swap(i,&defenders,0);
-                    break;
-                }
-        gpGame->ClaimMine(id,recipient,const_normal_action);
-        break;
-    }
-    case CREATURE_GENERATOR_1: case CREATURE_GENERATOR_4:
-        gpGame->ClaimGenerator(id,recipient);
-        break;
-    case GARRISON: case GARRISON2: {
-        gpGame->ClaimGarrison(id,recipient);
-        break;
-    }
-    default:
-        setHarvestOwner(cell,recipient);
-        break;
-    }
-    return true;
-}
-
-bool offerTransfer(NewmapCell* cell)
-{
-    if (!handles(onTransfer) || !cell || gpCurPlayer != gpGame->GetLocalPlayer())
-        return false;
-    NewmapCell* trigger = cell->get_trigger_cell();
-    if (!trigger)
-        trigger = cell;
-    Transfer e = {0};
-    TransferResult r = {0};
-    if (!queryTransfer(trigger,giCurPlayer,e,r))
-        return false;
-    if (*r.refusal) {
-        std::vector<type_dialog_resource> pictures;
-        if (r.creature >= 0)
-            addPicture(pictures,RES_MONSTER,r.creature);
-        showPictures(r.refusal,pictures,false);
-        return true;
-    }
-    if (!r.allow)
-        return false;
-    // The chooser can run nested handlers. Only transfer the same object
-    // under the same player's control after returning to the map.
-    NewmapCell* base = gpGame->worldMap.cell(0,0,0);
-    int index = int(trigger - base);
-    u32 id = trigger->get_map_extraInfo();
-    if (handles(onDivest) && (trigger->type == CREATURE_GENERATOR_1 || trigger->type == CREATURE_GENERATOR_4)) {
-        const char* actions[] = {"Transfer ownership", "Divest and leave guards"};
-        const int action = choose("What should happen to this dwelling?",actions,2);
-        if (giCurPlayer != e.player || gpGame->worldMap.cell(0,0,0) != base || action < 0)
-            return true;
-        if (action == 1)
-            return false; // Continue to the ordinary divest command for this click.
-    }
-    const int recipient = askPlayer(r.prompt,giCurPlayer,AllFlags,r.neutral ? r.neutralName : NULL);
-    if (recipient == e.player || giCurPlayer != e.player || gpGame->worldMap.cell(0,0,0) != base)
-        return true;
-    trigger = gpGame->worldMap.cell(0,0,0) + index;
-    if (canUncover(trigger) && trigger->get_map_object() == e.object && trigger->get_map_extraInfo() == id)
-        transferOwner(trigger,e.player,recipient);
     return true;
 }
 

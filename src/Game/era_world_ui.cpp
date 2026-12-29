@@ -124,6 +124,19 @@ int uiChoose(Call& c)
     return answer > 0 ? number(c, answer) : refuse(c, "cancelled");
 }
 
+int uiFlag(Call& c)
+{
+    if (c.listc > kNumPlayers)
+        return fault(c, "a scenario has eight colors");
+    for (int i = 0; i < c.listc; ++i)
+        if (unsigned(c.list[i]) >= kNumPlayers)
+            return fault(c, "a color is 0 red to 7 pink");
+    if (!watching())
+        return refuse(c, "nobody can answer");
+    const int color = askFlag(c.text ? c.text : "", c.list, c.listc, c.more && *c.more ? c.more : NULL);
+    return color >= -1 ? number(c, color) : refuse(c, "cancelled");
+}
+
 int uiPick(Call& c)
 {
     std::vector<std::string> lines;

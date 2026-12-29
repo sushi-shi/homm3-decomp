@@ -849,9 +849,9 @@ bool askText(const char* text, const char* title, char* line, int capacity, bool
     return answered;
 }
 
-int askPlayer(const char* text, int me, int which, const char* neutral)
+int askFlag(const char* text, const int* colors, int count, const char* neutral)
 {
-    int players[kNumPlayers], n = 0;
+    int players[kNumPlayers + 1], n = 0;
     Box box;
     PictureWords words;
     beginBox(box, BoxChooseOrCancel, text);
@@ -861,17 +861,27 @@ int askPlayer(const char* text, int me, int which, const char* neutral)
         boxPicture(box, RES_COLOR, kNumPlayers);
         players[n++] = -1;
     }
+    for (int i = 0; i < count && n < kNumPlayers; ++i) {
+        boxPicture(box, RES_COLOR, colors[i]);
+        players[n++] = colors[i];
+    }
+    const int answer = showBox(box);
+    return answer > 0 ? players[answer - 1] : -2;
+}
+
+int askPlayer(const char* text, int me, int which)
+{
+    int colors[kNumPlayers], n = 0;
     for (int i = 0; i < kNumPlayers; ++i) {
         if (i == me || gpGame->playerDead[i])
             continue;
         const bool friendly = gpGame->sMapHeader.teamInfo[i] == gpGame->sMapHeader.teamInfo[me];
         if (which && friendly != (which == FriendlyFlags))
             continue;
-        boxPicture(box, RES_COLOR, i);
-        players[n++] = i;
+        colors[n++] = i;
     }
-    const int answer = showBox(box);
-    return answer > 0 ? players[answer - 1] : me;
+    const int answer = askFlag(text, colors, n, NULL);
+    return answer >= 0 ? answer : me;
 }
 
 // ------------------------------------------------------------ colours in a text

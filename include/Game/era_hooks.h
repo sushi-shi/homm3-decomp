@@ -27,6 +27,8 @@ int growthOf(const town& site, int dwelling, int base);
 bool visiting(const hero& who, const type_point& at, bool human);
 // After the game's own visit, unless the hero was lost in it.
 void visited(const hero& who, const type_point& at, bool human);
+// A person clicks an explored square of the map. True if a rule took it.
+bool mapClicked(const type_point& at, bool right, bool shift, bool ctrl, bool alt);
 // The status bar or the right-click text of a map object, for the rules
 // to extend. `text` is the game's own, with room for `size` bytes.
 struct Glance {
