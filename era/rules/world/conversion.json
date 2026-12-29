@@ -2,7 +2,12 @@
   "landmark_conversion": {
     "description": "Choose replacement sites for each WoGification pass and apply the selected density.",
     "shared": ["wogify", "wogify_light", "wogify_dense", "thin_hives"],
-    "events": {"ConversionPass": "landmark_conversion.convert"}
+    "events": {
+      "MapPrepared": [
+        {"rule": "landmark_conversion.sites", "priority": 6945},
+        {"rule": "landmark_conversion.remains", "priority": 6930}
+      ]
+    }
   },
   "wilderness_plan": {
     "description": "Select the wandering armies, treasures and terrain to change on this map.",

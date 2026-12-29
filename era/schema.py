@@ -2076,23 +2076,8 @@ event("Construction",dict(built=Range(0,2),difficulty=Range(0,4),ai=bool,
 event("GuardTraining", dict(object=integer, subtype=integer, human=bool, options=challenge,
                            owned=bool, townOwned=bool),
       dict(enabled=bool, neutral=bool), query=True)
-# WoGification. One pass replaces some objects of up to eight kinds by a
-# random entry of one table. The footprint says which ground the old object
-# fills around its entrance E: "single" E, "left" #E, "right" E#, "both" #E#.
-# A Dragon Utopia is larger than its replacements, "dreams" and "academy" say
-# which gaps to fill.
-conversionSite=record("ConversionSite",object=Range(0,231),subtype=Range(0,255),
-      footprint=Choice("single left right both dreams academy"),terrain=Range(-1,9),
-      wall=Range(0,2),dx=Range(0,7),dy=Range(0,5),firstResource=Range(0,5),lastResource=Range(0,5),
-      low=Range(0,15),high=Range(0,15),excluded=Array(bool,28))
-conversionSource=record("ConversionSource",object=Range(0,231),subtype=Range(-1,255),chance=Range(0,100),
-                        keep=Range(0,255))
-# placed: a random map, whose generator has placed the objects already.
-event("ConversionPass",dict(step=amount,stones=bool,placed=bool),
-      dict(run=bool,seedChests=bool,sources=Array(conversionSource,8),sites=Array(conversionSite,16)))
 event("WorldPlan",dict(trained=bool,generated=bool,width=amount),
-      dict(monsters=bool,artifacts=bool,patches=Range(0,256),banners=bool,scrolls=bool,
-           before=box,after=box,scatterLimit=Range(0,255),retain=Range(0,255)))
+      dict(monsters=bool,artifacts=bool,patches=Range(0,256),banners=bool,scrolls=bool))
 event("WorldItems",dict(count=amount,copies=Array(amount,171)),dict(counters=Array(stock,8)))
 event("WorldItem",dict(id=Range(0,170),quality=integer,custom=bool,banned=bool,commanders=bool,
       available=Array(bool,171)),dict(id=Range(-1,170),minor=bool,counters=Array(stock,8)))

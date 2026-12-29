@@ -11,7 +11,6 @@
     "description": "Generate WoG maps with the selected adventure sites, banks and dwellings. Set object limits and prices in Generation Settings, and choose starting heroes for each player.",
     "media": "wog",
     "events": {
-      "WorldPlan": "landmark_conversion.generated",
       "GenerationProfile": "generation_objects.profile",
       "GenerationTemplate": "generation_objects.picture",
       "GenerationHeroes": "generation_roster.heroes",

@@ -903,8 +903,15 @@ static void beginMap()
         while ((cell = nextObject(DEAD_GUY, -1, at)) != NULL)
             supply.visit(*cell,at);
     }
-    convertWorld(true);
+    rules.before(6950);
+    // WoGification. The new chests and sites get their contents before the
+    // passes over treasures and scrolls.
+    scatterSites();
+    rules.before(6940);
+    seedChests();
+    seedEarlySites();
     rules.before(6900);
+    convertWorld();
     if (hasCareers())
         for (int c=0; c<kNumHeroes; ++c) {
             hero* who=gpGame->GetHero(THeroID(c));

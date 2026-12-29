@@ -46,7 +46,6 @@
 
 namespace Era {
 
-enum Footprint { Single, Left, Right, Both, Dreams, Academy };
 enum ScrollAction { KeepScroll, ChestScroll, ArtifactScroll, GoldScroll };
 
 // The template of an object and its picture. WoG objects come from the WoG
@@ -76,69 +75,6 @@ static NewmapCell* onMap(int x, int y, int z)
     return x < 0 || y < 0 || x >= MAP_WIDTH || y >= MAP_HEIGHT ? NULL : gpGame->worldMap.cell(x, y, z);
 }
 
-// Ground beyond the edge counts as red, water never does.
-static bool red(const type_point& p, int dx, int dy)
-{
-    const NewmapCell* c = onMap(p.x + dx, p.y + dy, p.z);
-    return !c || (c->IsBlocked && c->GroundSet != eTerrainWater);
-}
-
-static bool sailable(int x, int y, int z)
-{
-    const NewmapCell* c = onMap(x, y, z);
-    return c && c->GroundSet == eTerrainWater && !c->IsBlocked;
-}
-
-// A ship can take a Sea Chest E from any side, but a Lost Bottle only from
-// the sides and below. If water above E leads to the chest, one side must be
-// open, and that side must connect to the row above.
-//
-//     0 1 2
-//     L E R
-static bool bottleFits(const type_point& p)
-{
-    if (gpGame->get_cell(p)->GroundSet != eTerrainWater)
-        return false;
-    if (!p.y)
-        return true;
-    bool above[3];
-    int i;
-    for (i = 0; i < 3; ++i)
-        above[i] = sailable(p.x + i - 1, p.y - 1, p.z);
-    if (!above[0] && !above[1] && !above[2])
-        return true;
-    for (i = 0; i < 3; i += 2)
-        if (sailable(p.x + i - 1, p.y, p.z) && (above[1] || above[i]))
-            return true;
-    return false;
-}
-
-// Squares that must be red behind the entrance E. The Junk Merchant (wall 2)
-// needs J instead.
-//
-//   single     left      right      both
-//     #        # #        # #      # # #
-//     E          E        E          E      J . E
-static bool suits(const type_point& p, int source, const ConversionSite& site)
-{
-    int ground = gpGame->get_cell(p)->GroundSet;
-    if (site.terrain >= 0 && site.terrain != ground)
-        return false;
-    if (source == DRAGON_CITY && ground == eTerrainWater)
-        return false;
-    if (source == SEA_CHEST && !bottleFits(p))
-        return false;
-    if (site.wall == 2)
-        return red(p, -2, 0);
-    if (!site.wall)
-        return true;
-    if (!red(p, 0, -1))
-        return false;
-    bool left = site.footprint == Left || site.footprint == Both;
-    bool right = site.footprint == Right || site.footprint == Both;
-    return (!left || red(p, -1, -1)) && (!right || red(p, 1, -1));
-}
-
 // Each caller checks the template against the live entrance before
 // allocating a dwelling, bank or custom treasure record.
 static void keepSetup(const NewmapCell& c)
@@ -147,124 +83,14 @@ static void keepSetup(const NewmapCell& c)
         gpGame->worldMap.Objects[c.object_type_index].extraInfo=c.extraInfo;
 }
 
-static int witchLessons(const ConversionSite& site,int* skills)
-{
-    int count=0;
-    for (int id=0; id<kNumSecSkills; ++id)
-        if (!site.excluded[id] && !gpGame->m_ssDisabled[id])
-            skills[count++]=id;
-    return count;
-}
-
-static bool build(NewmapCell* old, const type_point& corner, int kind, int subtype, int terrain,
-                  const ConversionSite* site=NULL)
-{
-    const type_point gate = siteEntrance(corner, kind, subtype, terrain);
-    int skills[kNumSecSkills];
-    const int lessons=kind==WITCH_HUT && site ? witchLessons(*site,skills) : 0;
-    if (!gate.is_valid() || (kind==WITCH_HUT && !lessons))
-        return false;
-    if ((kind==WINDMILL || kind==CAMPFIRE) &&
-        (!site || site->firstResource>site->lastResource || site->low>site->high || !site->low))
-        return false;
-    if (kind == CREATURE_GENERATOR_1) {
-        const TCreatureType* types=dwellingCreatures(kind, subtype);
-        if (!types || !unitAvailable(types[0]))
-            return false;
-        generator next;
-        next.genClass = CREATURE_GENERATOR_1;
-        next.genType = short(subtype);
-        next.mapX = gate.x;
-        next.mapY = gate.y;
-        next.mapZ = gate.z;
-        next.Initialize(-1);
-        if (!placeSite(old, corner, kind, subtype, terrain, gpGame->generatorPool.size(), EraseAndPlace))
-            return false;
-        gpGame->generatorPool.push_back(next);
-        return true;
-    }
-    if (kind == CREATURE_BANK) {
-        const int row=bankOf(kind,subtype);
-        if (row<0 || (row>=11 && bankTraits(row).m_name.empty()))
-            return false;
-        if (!placeSite(old, corner, kind, subtype, terrain, 0, EraseAndPlace))
-            return false;
-        fillPlacedBank(*gpGame->get_cell(gate), row);
-        return true;
-    }
-    if (!placeSite(old, corner, kind, subtype, terrain, 0, EraseAndPlace))
-        return false;
-    NewmapCell* cell = gpGame->get_cell(gate);
-    switch (kind) {
-    case WINDMILL: case CAMPFIRE: {
-        const int goods=Random(site->firstResource,site->lastResource);
-        const int quantity=site->low==site->high ? site->low : site->low+Random(0,site->high-site->low);
-        if (kind==WINDMILL)
-            cell->set_windmill(EGameResource(goods),short(quantity));
-        else
-            cell->extraInfo=quantity<<4 | goods;
-        break;
-    }
-    case WITCH_HUT: {
-        cell->set_witch_skill(TSecondarySkill(skills[Random(0,lessons-1)]));
-        break;
-    }
-    }
-    keepSetup(*cell);
-    return true;
-}
-
 static bool replacePickup(NewmapCell* old, const type_point& point, int kind, int subtype)
 {
     type_point corner;
-    return fitsSite(*old,point,kind,subtype,-1,corner) &&
-        build(old,corner,kind,subtype,-1);
-}
-
-// Logs and stumps on the ground of a Dragon Utopia that its replacement
-// leaves open. E is the entrance.
-//
-//     dreams             academy
-//     . . + . + +        . . + . + +
-//     + + . . . .        + . . . . .
-//     . . . . E .        . . + . E .
-static const signed char gaps[2][5][2] = {
-    {{-4,-1}, {-3,-1}, {-2,-2}, {0,-2}, {1,-2}},
-    {{-4,-1}, {-2,0}, {-2,-2}, {0,-2}, {1,-2}},
-};
-
-static int coveredGaps(const type_point& p, bool academy)
-{
-    int covered=0;
-    for (int i=0; i<5; ++i) {
-        const NewmapCell* c=onMap(p.x+gaps[academy][i][0],p.y+gaps[academy][i][1],p.z);
-        if (c && c->IsBlocked && !c->is_trigger)
-            covered|=1<<i;
-    }
-    return covered;
-}
-
-static void fillGaps(const type_point& p, bool academy, int covered)
-{
-    for (int i=0; i<5; ++i) {
-        if (!(covered & (1<<i)))
-            continue;
-        const int x=p.x+gaps[academy][i][0], y=p.y+gaps[academy][i][1];
-        const NewmapCell* c=onMap(x,y,p.z);
-        if (!c || c->IsBlocked || c->is_trigger || c->type==EVENT || c->type==HERO || c->type==BOAT)
-            continue;
-        const TAdventureObjectType kind=Random(0,1) ? TERRAIN_STUMP : TERRAIN_LOG;
-        if (!present(kind,0))
-            continue;
-        const CObjectType& shape=*gpGame->worldMap.get_type(kind,0);
-        bool safe=shape.TriggerMask.none();
-        for (int dy=0; dy<shape.Height; ++dy)
-            for (int dx=0; dx<shape.Width; ++dx)
-                if ((dx || dy) && !shape.PassableMask[CObjectType::_getBitPos(dx,dy)])
-                    safe=false;
-        if (safe)
-            gpGame->InsertObject(x,y,p.z,kind,0,0);
-    }
+    if (!fitsSite(*old,point,kind,subtype,-1,corner) ||
+        !placeSite(old, corner, kind, subtype, -1, 0, EraseAndPlace))
+        return false;
+    keepSetup(*gpGame->get_cell(point));
+    return true;
 }
 
 static bool ofKind(const NewmapCell* c, int kind, int subtype)
@@ -275,48 +101,6 @@ static bool ofKind(const NewmapCell* c, int kind, int subtype)
         return false;
     // Older saves used the crystal subtype for a cached pile of Mithril.
     return kind != RESOURCE || subtype != CRYSTAL || !read(MithrilCache, c->object_type_index);
-}
-
-static void replaceSource(const type_point& p, int source, int chance, const ConversionSite* sites, int count)
-{
-    NewmapCell* from=gpGame->get_cell(p);
-    const VictoryConditionStruct& win=gpGame->sMapHeader.m_victoryCondition;
-    if (source==RESOURCE && win.Type==eVCAccumulateResource && win.ResourceType==from->objectIndex)
-        return;
-    if ((source==RESOURCE || source==SPELL_SCROLL) && from->IsCustomized() &&
-        (unsigned(from->get_custom_index())>=gpGame->worldMap.CustomTreasureList.size() || !plainPickup(*from)))
-        return;
-    if (source==TREASURE_CHEST && (from->TreasureIsArtifact() || from->treasure_info.gold_amount>4))
-        return;
-    if (source==SEA_CHEST && from->GetSeaChestReward()==const_sea_chest_artifact)
-        return;
-    if (Random(0,99)>=chance)
-        return;
-    // Draw from the legal candidates. A single missing pack or a different
-    // wall shape does not prevent other conversions on this square.
-    int choices[16], valid=0;
-    type_point corners[16];
-    for (int i=0; i<count; ++i) {
-        const ConversionSite& site=sites[i];
-        if (site.object==CREATURE_GENERATOR_1 && win.Type==eVCFlagAllCreatureGenerators)
-            continue;
-        if (suits(p,source,site) &&
-            fitsSite(*from,p,site.object,site.subtype,from->GroundSet,corners[i]))
-            choices[valid++]=i;
-    }
-    while (valid) {
-        const int slot=Random(0,valid-1);
-        const int pick=choices[slot];
-        choices[slot]=choices[--valid];
-        const ConversionSite& site=sites[pick];
-        const bool academy=site.footprint==Academy;
-        const int covered=academy || site.footprint==Dreams ? coveredGaps(p,academy) : 0;
-        if (!build(from,corners[pick],site.object,site.subtype,from->GroundSet,&site))
-            continue;
-        if (covered)
-            fillGaps(p,academy,covered);
-        return;
-    }
 }
 
 // Walk the map from its last square to its first.
@@ -354,20 +138,22 @@ static int countKind(int kind, int subtype)
 }
 
 
-namespace Rules {
-
-static void scatterSites(const WorldPlanResult& plan)
+// Bindings of add-ons can ask for places on a random map. Of every kind of
+// source one stays, and so does every third. The generator with the added
+// templates has already placed the sites itself.
+void scatterSites()
 {
-    const Api* api = active();
-    if (!api || !generatedMap() || !plan.scatterLimit)
+    enum { Retained = 1, Limit = 2 };
+    const Rules::Api* api = Rules::active();
+    if (!api || !generatedMap() || handles(onGenerationRow))
         return;
-    const int kind[Placements] = {SEPULCHER, MYSTICAL_GARDEN, CREATURE_BANK, SHRINE1,
+    const int kind[Rules::Placements] = {SEPULCHER, MYSTICAL_GARDEN, CREATURE_BANK, SHRINE1,
                                   TRAINING_GROUNDS, WITCH_HUT, WINDMILL};
-    const int subtype[Placements] = {0, 0, 1, -1, -1, -1, -1};
-    for (int k = 0; k < Placements; ++k) {
+    const int subtype[Rules::Placements] = {0, 0, 1, -1, -1, -1, -1};
+    for (int k = 0; k < Rules::Placements; ++k) {
         std::set<int> distinct;
         for (unsigned i = 0; i < api->triggerCount; ++i) {
-            const Trigger& t = api->triggers[i];
+            const Rules::Trigger& t = api->triggers[i];
             if ((t.scatter & (1u << k)) && present(PYRAMID, t.subtype))
                 distinct.insert(t.subtype);
         }
@@ -377,11 +163,11 @@ static void scatterSites(const WorldPlanResult& plan)
         for (std::set<int>::const_iterator pos = distinct.begin(); pos != distinct.end(); ++pos)
             choices.push_back(*pos);
         // Rotate the first candidate after each successful placement.
-        int left = countKind(kind[k], subtype[k]) - plan.retain;
+        int left = countKind(kind[k], subtype[k]) - Retained;
         unsigned next = unsigned(lastSeed()) % choices.size();
         int changed = 0;
         for (Backward at; left > 0 && at.find(kind[k], subtype[k]); --left) {
-            if (changed == plan.scatterLimit) {
+            if (changed == Limit) {
                 changed = 0;
                 continue;
             }
@@ -399,40 +185,6 @@ static void scatterSites(const WorldPlanResult& plan)
                 }
             }
         }
-    }
-}
-
-}
-
-static void convertBuildings(const WorldPlanResult& plan)
-{
-    Rules::scatterSites(plan);
-    bool seeded = false;
-    if (handles(onConversionPass)) {
-        ConversionPass e = {0, commandersEnabled(), generatedMap()};
-        for (;e.step<256; ++e.step) {
-            ConversionPassResult r = {0};
-            if (!emit(e, r) || !r.run)
-                break;
-            int count = 0;
-            while (count < 16 && r.sites[count].object)
-                ++count;
-            for (int i = 0; i < 8 && r.sources[i].object && count; ++i) {
-                const ConversionSource& source = r.sources[i];
-                int left = countKind(source.object, source.subtype) - source.keep;
-                for (Backward at; left > 0 && at.find(source.object, source.subtype); --left)
-                    replaceSource(at.point(), source.object, source.chance, r.sites, count);
-            }
-            if (r.seedChests) {
-                seedChests();
-                seedEarlySites();
-                seeded = true;
-            }
-        }
-    }
-    if (!seeded) {
-        seedChests();
-        seedEarlySites();
     }
 }
 
@@ -663,43 +415,20 @@ static void replaceScrolls()
             }
 }
 
-void convertWorld(bool ask)
+void convertWorld()
 {
     WorldPlan e = {handles(onBattleExperience),generatedMap(),MAP_WIDTH};
     WorldPlanResult plan = {0};
-    // Standalone scatter bindings also work without a conversion plan.
-    plan.scatterLimit=2;
-    plan.retain=1;
-    beginBox(plan.before, BoxNone, "");
-    beginBox(plan.after, BoxNone, "");
-    bool more = handles(onWorldPlan) && emit(e, plan) &&
-        (plan.before.kind || plan.after.kind || plan.artifacts || plan.monsters ||
-         plan.patches || plan.banners || plan.scrolls);
-    // Script 78 selects the hourglass on PI and again after the
-    // opening message (491-492, 565-566), through the closing message.
-    if (more && ask) {
-        setMapWait(true);
-        if (plan.before.kind) {
-            showBox(plan.before);
-            setMapWait(true);
-        }
-    }
-    convertBuildings(plan);
-    if (!more)
+    if (!emit(e, plan))
         return;
     if (plan.artifacts)
         convertItems();
     if (plan.monsters)
-        convertStacks(ask);
+        convertStacks(true);
     if (plan.patches)
         addTerrain(plan.patches);
     if (plan.banners)
         addBanners();
-    if (ask) {
-        if (plan.after.kind)
-            showBox(plan.after);
-        setMapWait(false);
-    }
     if (plan.scrolls)
         replaceScrolls();
 }

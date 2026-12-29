@@ -2,7 +2,8 @@
 #define HOMM3_ERA_CONVERSION_H
 
 namespace Era {
-void convertWorld(bool ask);
+void scatterSites();
+void convertWorld();
 void rememberTraining(int owner);
 void repairHeroLists();
 void finishTraining(int owner);
