@@ -1860,16 +1860,6 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
         Reseed(0,0);
         return;
     }
-    const bool shift = !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
-                       (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS);
-    if (shift && Era::divest(currCell)) {
-        advWindow->UpdateHeroLocators(-1, true, true);
-        // The press completes this interaction. Resume tracking wherever
-        // the pointer left the dialog without another action on release.
-        ForceNewHover();
-        Reseed(0,0);
-        return;
-    }
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         // The adventure map's border keeps only the right button in the
         // message. Both 54 wog:22 and mix - main:163 check the held keys.

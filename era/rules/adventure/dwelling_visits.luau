@@ -6,14 +6,6 @@ local C = require("../api/catalog")
 local Site = require("./site_codes")
 local A = require("./site_offers")
 
-local function release(e: E.Divest, r: E.DivestResult)
-    -- The host reserves room in the guard army before asking.
-    for i = 0, #r.stock - 1 do
-        if r.stock[i] < 0 or (r.stock[i] > 0 and e.creatures[i] < 0) then return end
-    end
-    r.prompt = T.divest_dwellings.release()
-end
-
 local function train(e: E.AdventureQuery, r: E.AdventureQueryResult)
     if e.purpose ~= "upgrade" then return end
     local visit = e.offer.visit
@@ -98,4 +90,4 @@ local function barter(e: E.AdventureUse, r: E.AdventureUseResult)
     r.options[1].proceed = true
 end
 
-return table.freeze({ release = release, train = train, stock = stock, barter = barter })
+return table.freeze({ train = train, stock = stock, barter = barter })

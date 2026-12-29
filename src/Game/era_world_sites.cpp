@@ -7,6 +7,7 @@
 #include "era_cells.h"
 #include "era_changes.h"
 #include "era_creatures.h"
+#include "era_dwelling_types.h"
 #include "era_mithril.h"
 #include "era_options.h"
 #include "era_sites.h"
@@ -231,13 +232,6 @@ int objectLight(NewmapCell& self, Call& c)
     return Done;
 }
 
-int objectName(NewmapCell& self, Call& c)
-{
-    const mine* source = mineAt(c);
-    const Uncovered below(&self);
-    return words(c, source ? gMineDescriptions[source->type] : kindName(&self));
-}
-
 int objectYield(NewmapCell&, Call& c)
 {
     const mine* source = mineAt(c);
@@ -311,6 +305,16 @@ int objectPopulate(NewmapCell& self, Call& c)
 int objectRoam(NewmapCell& self, Call& c)
 {
     return letRoam(self) ? Done : refuse(c, "only a band can wander, and not too many of them");
+}
+
+int objectName(NewmapCell& self, Call& c)
+{
+    if (const mine* source = mineAt(c))
+        return words(c, gMineDescriptions[source->type]);
+    if (const generator* site = dwellingAt(c))
+        return words(c, dwellingName(site->genClass, site->genType));
+    const Uncovered below(&self);
+    return words(c, kindName(&self));
 }
 
 int objectUnit(NewmapCell& self, Call& c)

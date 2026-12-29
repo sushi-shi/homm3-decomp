@@ -220,7 +220,6 @@ int listedTown(const playerData* player, int row);
 int locatorRow(const playerData* player, bool towns, int id);
 // Moves a hero or a town to a row from 1 of its owner's list.
 bool moveLocator(int owner, bool towns, int id, int row);
-bool divest(NewmapCell* cell);
 int townUpgrade(const town* site, int unit, int ordinary);
 bool necromancyDisabled(int id);
 void countSkills(int player);

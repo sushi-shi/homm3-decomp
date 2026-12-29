@@ -322,6 +322,7 @@ get("Player", "colorName", TEXT, "The name of the color.")
 command("Player", "enter", [("days", INT)],
         "Bring a vacant color into the game as a computer player without allies and without a stock. It may last some "
         "days without a town, -1 for any time. Refused if somebody plays the color or all teams are taken.")
+get("Player", "banner", TEXT, "What the game writes on this player's property, such as `Owned by the Red Player`.")
 get("Player", "human", BOOL, "Played by a person.")
 get("Player", "present", BOOL, "A person plays this color at this computer.")
 get("Player", "alive", BOOL, "Still in the game.")

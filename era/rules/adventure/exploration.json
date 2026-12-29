@@ -22,9 +22,15 @@
   "divest_dwellings": {
     "description": "Shift-click an owned dwelling to release it. All waiting recruits become defenders if there is room. Special level-eight dwellings retain their town contracts.",
     "messages": {
-      "release": "Relinquish this dwelling? All waiting recruits will join its defenders."
+      "release": "Relinquish this dwelling? All waiting recruits will join its defenders.",
+      "crowded": "The defending army has no room for all waiting recruits."
     },
-    "events": {"Divest": "dwelling_visits.release"}
+    "events": {
+      "Clicked": {
+        "rule": "divest_dwellings.release",
+        "when": {"screen": "adventure", "item": "map", "right": false, "shift": true}
+      }
+    }
   },
   "external_upgrades": {
     "description": "Train visiting troops at dwellings that recruit their upgraded form. Gold prices depend on difficulty and bargaining. Computer heroes train for free.",

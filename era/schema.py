@@ -490,9 +490,6 @@ event("HeroCommand", dict(view=heroView, hero=Range(0, 155), owner=Range(-1, 7),
            prompt=Text(1400), title=Text(96), amount=stock, price=stock, mask=stock, use=itemUse,
            page=Range(-1, 1), disable=bool, career=classInfo, delay=Range(0,1000),
            count=Range(0,10), cancel=Range(0,9), choices=Array(heroChoice,10), study=spellChoice), actions=True)
-event("Divest", dict(subtype=integer, multiple=bool, creatures=Array(creatureId, 4)),
-      dict(prompt=Text(256), guards=Array(creatureId, 4), counts=Array(amount, 4),
-           stock=Array(Range(0, 32767), 4)))
 
 
 damage = Range(0, 2147483647)

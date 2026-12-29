@@ -299,6 +299,7 @@ int playerEnter(playerData& self, Call& c)
     return enterPlayer(colorOf(self), c.args[0]) ? Done : refuse(c, "the color or a team is not free");
 }
 
+int playerBanner(playerData& self, Call& c) { return words(c, gOwnedByColor[colorOf(self)]); }
 int playerHuman(playerData& self, Call& c) { return number(c, gpGame->IsHuman(colorOf(self))); }
 
 bool present(const playerData& self)
