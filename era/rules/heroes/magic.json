@@ -79,7 +79,7 @@
       "castSpent": "One creature cast spent.",
       "skillHint": "{chance} chance to counter helpful enemy magic, before artifact bonuses."
     },
-    "events": {"CounterSpell": "spell_resistance.counterspell"},
+    "events": {"Ordering": "spell_resistance.counterspell"},
     "attributes": ["chance"],
     "bindings": [
       {"rule": "magic_rates.counter", "at": [{"on": "attribute", "stat": "chance", "allow": {"add": true}}]}

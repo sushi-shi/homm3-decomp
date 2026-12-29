@@ -14,6 +14,9 @@
 #include "era_battle_hooks.h"
 #include "era_creature_bank.h"
 #include "era_battle_memory.h"
+#include "era_field.h"
+#include "widget.h"
+#include "combatwindow.h"
 #include "era_rule_combat.h"
 #include "era_strikes.h"
 #include "era_world_impl.h"
@@ -257,8 +260,16 @@ bool ordering(combatManager& battle)
     OrderingResult r = {0};
     if (!emit(e, r) || !r.cancel)
         return true;
-    // The computer would only choose the same order again.
-    battle.giNextAction = e.computer ? COMBAT_ACTION_SKIP_TURN : COMBAT_ACTION_NONE;
+    if (e.order == COMBAT_ACTION_CAST_SPELL && unsigned(battle.currControl) < 2) {
+        battle.bSpellsCast[battle.currControl] = 1;
+        battle.giNextAction = COMBAT_ACTION_SKIP_TURN;
+        keepTurn(battle.get_current_army());
+        if (!battle.IsQuickCombat() && battle.mainWindow)
+            battle.mainWindow->WidgetSetStatus(TCombatWindow::COMBAT_CAST_SPELL_ID,
+                                               widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
+    } else
+        // The computer would only choose the same order again.
+        battle.giNextAction = e.computer || r.lose ? COMBAT_ACTION_SKIP_TURN : COMBAT_ACTION_NONE;
     battle.giNextActionGridIndex = combatManager::INVALID_HEX_INDEX;
     return false;
 }

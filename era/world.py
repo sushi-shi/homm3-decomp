@@ -775,6 +775,7 @@ get("Spell", "banned", BOOL, "The map forbids it.")
 get("Spell", "sold", BOOL, "Shops, schools and scrolls may offer it. Neither the map nor an option of this game forbids it.")
 get("Spell", "barred", BOOL, "An option keeps it out of scrolls and shrines, whether or not the map forbids it.")
 query("Spell", "effect", [("mastery", INT)], INT, "The number in the spell table for a mastery, 0 to 3.")
+get("Spell", "helpful", BOOL, "Meant for friends.")
 get("Spell", "schools", INT, "The sum of its schools: 1 air, 2 fire, 4 water, 8 earth.")
 get("Spell", "harmful", BOOL, "Meant for enemies.")
 get("Spell", "enchants", BOOL, "Lies on a stack for a number of rounds.")
@@ -821,6 +822,9 @@ command("Battle", "obstruct", [("kind", INT), ("hex", INT)],
         "Lay an obstacle of the game's list, its lower left corner on this hex. For a handler of `FieldLaid`.")
 command("Battle", "show", [("effect", INT), ("stacks", List(INT))],
         "Play a picture effect of the catalog on several stacks at once, named by their numbers.")
+query("Battle", "spellCost", [("side", INT), ("spell", INT)], INT,
+      "The spell points that a spell takes from the hero of a side in this battle.")
+command("Battle", "showAt", [("effect", INT), ("hex", INT)], "Play a picture effect of the catalog at a hex.")
 command("Battle", "summon", [("side", INT), ("creature", INT), ("count", INT), ("hex", INT)],
         "Put a new stack on a free hex. It does not stay in the army. "
         "Refused when the hex is taken or the side has no slot left.", result=Ref("Stack"))

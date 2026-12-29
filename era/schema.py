@@ -829,8 +829,10 @@ event("StackReady", dict(battle=theBattle, stack=aStack), dict())
 # "again" is a second turn in one round: good morale or the end of a wait.
 event("StackTurn", dict(battle=theBattle, stack=aStack, again=bool), dict())
 # An order is given to a stack and later has been carried out. "target" is
-# who stands on the hex. A rule may take the order back before. The stack
-# then keeps its turn, or loses it if the computer gave the order.
+# who stands on the hex. A rule may take the order back before with
+# "cancel". The stack then keeps its turn, or loses it if the computer gave
+# the order or if the rule sets "lose". A hero's spell that is taken back
+# still was the hero's spell for this round, and the stack always goes on.
 #
 # "Aiming" comes when nothing can take the order back any more. A rule can
 # turn a shot to another stack, whose number it writes into "aim", or put
@@ -838,7 +840,7 @@ event("StackTurn", dict(battle=theBattle, stack=aStack, again=bool), dict())
 # game ignores a spell that the hero could not cast there.
 fieldOrder = Choice("none spell move defend retreat surrender melee shoot wait wall creatureSpell heal skip ability")
 event("Ordering", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
-                       hex=Range(-1,186), target=Ref("Stack"), computer=bool), dict(cancel=bool))
+                       hex=Range(-1,186), target=Ref("Stack"), computer=bool), dict(cancel=bool, lose=bool))
 event("Aiming", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
                      hex=Range(-1,186), target=Ref("Stack")), dict(aim=integer, spell=Range(-1,80)))
 event("Ordered", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
@@ -1924,12 +1926,6 @@ event("HeroAssignment", dict(stage=Choice("open answer authorize resolve survey"
 
 
 
-fieldMastery = record("FieldMastery", level=integer, skills=Array(mastery,28), worn=Array(bool,171))
-# The responding hero sees a legal cast before the original caster pays.
-event("CounterSpell",dict(caster=Range(0,1), hero=Text(64), victim=Text(64),
-      leader=fieldMastery, heroSpell=bool, spell=integer,
-      target=Range(-1,1), karma=integer, cost=stock),
-      dict(cancel=bool, resume=bool, log=Text(300)))
 wanderingPool = record("WanderingPool", available=Array(bool,197), tier=Array(integer,197),
                        growth=Array(stock,197), low=Array(stock,197), high=Array(stock,197),
                        fight=Array(stock,197))

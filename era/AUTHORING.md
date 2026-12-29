@@ -568,7 +568,7 @@ end
 | `StackEntered` | A summons, a clone or a reinforcement arrives |
 | `StackReady` | A stack's turn comes up. Fear or bad morale can still take it |
 | `StackTurn` | The stack acts, `again` for a second turn in the round |
-| `Ordering`, `Ordered` | Before and after an order. `r.cancel` takes it back |
+| `Ordering`, `Ordered` | Before and after an order. `r.cancel` takes it back, with `r.lose` the turn is gone as well |
 | `Aiming` | Nothing can take the order back any more. `r.aim` turns a shot to another stack, `r.spell` changes the hero's spell |
 | `Attacking`, `Attacked` | Before and after one blow or volley. `r.silence` prevents the answer |
 | `Damaging` | What a blow, shot or spell does to one stack. Change `r.amount` |

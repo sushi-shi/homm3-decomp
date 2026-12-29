@@ -279,6 +279,7 @@ int spellEffect(const TSpellTraits& self, Call& c)
                                                  : fault(c, "a mastery is 0 to 3");
 }
 
+int spellHelpful(const TSpellTraits& self, Call& c) { return number(c, self.m_karma == 1); }
 int spellSchools(const TSpellTraits& self, Call& c) { return number(c, self.m_school); }
 int spellHarmful(const TSpellTraits& self, Call& c) { return number(c, self.m_karma < 0); }
 int spellEnchants(const TSpellTraits& self, Call& c) { return number(c, (self.m_flags & SPELL_FLAG_AI_ENCHANTMENT) != 0); }

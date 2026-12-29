@@ -57,14 +57,6 @@ static void wornItems(const hero& h, int* worn)
     }
 }
 
-static void fieldMastery(const hero& h, FieldMastery& leader)
-{
-    leader.level=h.Level;
-    for (int i=0; i<kNumSecSkills; ++i)
-        leader.skills[i]=h.SSLevel[i];
-    wornItems(h,leader.worn);
-}
-
 static void fieldSkills(const hero& h, SkillRules& e)
 {
     for (int i=0; i<kNumSecSkills; ++i)
@@ -102,90 +94,7 @@ void sail(army& stack)
 // The stack that keeps its turn after the spell of its hero was countered.
 static army* s_resumed;
 
-// Only a legal order may be countered. The original caster pays once.
-void counterSpell(combatManager& b)
-{
-    if (b.InPlacementPhase || !handles(onCounterSpell))
-        return;
-    const bool magic=b.giNextAction==COMBAT_ACTION_CAST_SPELL;
-    if (!magic && b.giNextAction!=COMBAT_ACTION_ARMY_CAST_SPELL)
-        return;
-    const int side=b.currControl, other=1-side, hex=b.giNextActionGridIndex;
-    if (unsigned(side)>1 || unsigned(b.currArmyGroup)>1 ||
-        unsigned(b.currArmyIndex)>=unsigned(b.numArmies[b.currArmyGroup]) ||
-        !b.Heroes[other])
-        return;
-    army* caster=b.get_current_army();
-    hero* owner=b.Heroes[side];
-    const SpellID spell=SpellID(b.giNextActionExtra);
-    army* target=b.ValidHex(hex) ? b.cell[hex].get_army() : NULL;
-    int cost=0;
-    if (magic) {
-        if (!owner || unsigned(spell)>=kNumSpells ||
-            (b.bSpellsCast[side] && !b.DebugNoSpellLimit) || !b.can_cast_spells(b.currControl,true) ||
-            !spellVisible(*owner,spell,false))
-            return;
-        cost=owner->GetManaCost(spell,b.ArmyGroups[other],b.m_magicTerrain);
-        if (cost<0 || cost>owner->mana)
-            return;
-        const TSkillMastery school=owner->get_spell_level(spell,b.m_magicTerrain);
-        if (SpellTargetsASingleArmy(spell,school)) {
-            if (!b.ValidSpellTarget(spell,school,hex,side,true,combatManager::eCasterHero))
-                return;
-            if (spell==eSpellSacrifice &&
-                !b.sacrifice_targets(hex,b.giNextActionGridIndex2,combatManager::eCasterHero).valid())
-                return;
-            if (spell==eSpellTeleport && (!target || !b.ValidHex(b.giNextActionGridIndex2) ||
-                !b.is_valid_teleport(target,b.giNextActionGridIndex2,school)))
-                return;
-            if (spell==eSpellClone && b.numArmies[side]>=combatManager::MAX_COMBAT_ARMIES)
-                return;
-        } else if (!b.HasValidSpellTarget(spell,school,side,true,combatManager::eCasterHero))
-            return;
-    } else {
-        // The last body of the hex, for creatures that raise the dead.
-        if (!target && b.ValidHex(hex) && b.cell[hex].iBodiesInHex>0)
-            target=b.cell[hex].get_dead_army(b.cell[hex].iBodiesInHex-1);
-        if (!target || caster->sMonInfo.m_numSpells<=0 || !caster->can_cast_spell(hex))
-            return;
-    }
-    CounterSpell e={side};
-    const hero& defender=*b.Heroes[other];
-    fieldMastery(defender,e.leader);
-    e.heroSpell=magic;
-    e.spell=spell;
-    e.target=target ? target->group : -1;
-    e.karma=magic ? akSpellTraits[spell].m_karma : 0;
-    e.cost=cost;
-    strncpy(e.hero,defender.name,sizeof(e.hero)-1);
-    strncpy(e.victim,magic ? owner->name : caster->GetName(),sizeof(e.victim)-1);
-    CounterSpellResult r={0};
-    if (!emit(e,r) || !r.cancel)
-        return;
-    const bool visible=!b.IsQuickCombat() && b.mainWindow;
-    if (visible) {
-        launch_sample("telptin.82m");
-        b.SpellEffect(eSpellEffectForcefield_2,target ? target : caster,combatManager::DEFAULT_FRAME_DELAY,false);
-    }
-    if (magic) {
-        owner->UseSpell(cost);
-        b.bSpellsCast[side]=1;
-        b.giNextAction=COMBAT_ACTION_SKIP_TURN;
-        s_resumed=r.resume ? caster : NULL;
-        if (visible) {
-            b.mainWindow->WidgetSetStatus(TCombatWindow::COMBAT_CAST_SPELL_ID,
-                                          widget::WIDGET_DIMMED|widget::WIDGET_UPDATE);
-            b.SpellEffect(eSpellEffectMagicChannel_Spew,side ? 16 : 0,100,false);
-        }
-    } else {
-        --caster->sMonInfo.m_numSpells;
-        b.giNextAction=COMBAT_ACTION_SKIP_TURN;
-        if (visible)
-            b.SpellEffect(eSpellEffectMagicChannel_Spew,caster,combatManager::DEFAULT_FRAME_DELAY,false);
-    }
-    if (visible && r.log[0])
-        b.mainWindow->combat_message(r.log,true,false);
-}
+void keepTurn(army* stack) { s_resumed=stack; }
 
 army* resumeTurn(army* next)
 {

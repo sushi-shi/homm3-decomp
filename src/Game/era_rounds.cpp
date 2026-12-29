@@ -233,7 +233,6 @@ void actionScripts(combatManager& b)
     action.requested = order;
     action.placement = b.InPlacementPhase;
     action.active = true;
-    counterSpell(b);
     if (fight && order == COMBAT_ACTION_CAST_SPELL)
         reflectMagic(b);
     battleAction(b, BeforeOrder, actor, action.requested);

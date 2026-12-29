@@ -268,6 +268,26 @@ int battleObstruct(combatManager& self, Call& c)
         : fault(c, "an obstacle needs a number of the game's list and a hex");
 }
 
+int battleSpellCost(combatManager& self, Call& c)
+{
+    const int side = c.args[0], spell = c.args[1];
+    if (!validSide(side) || !combatSpell(spell))
+        return fault(c, "expected a side and a battle spell");
+    if (!self.Heroes[side])
+        return refuse(c, "no hero can cast it");
+    return number(c, self.Heroes[side]->GetManaCost(SpellID(spell), self.ArmyGroups[1 - side], self.m_magicTerrain));
+}
+
+int battleShowAt(combatManager& self, Call& c)
+{
+    if (c.args[0] < 0 || c.args[0] >= kNumSpellEffects || !combatManager::ValidHex(c.args[1]))
+        return fault(c, "expected a picture effect and a hex");
+    if (!visible(self))
+        return refuse(c, "nobody is watching");
+    self.SpellEffect(c.args[0], c.args[1], combatManager::DEFAULT_FRAME_DELAY, false);
+    return Done;
+}
+
 int battleShow(combatManager& self, Call& c)
 {
     if (c.args[0] < 0 || c.args[0] >= kNumSpellEffects)

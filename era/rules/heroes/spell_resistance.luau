@@ -4,20 +4,34 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("../api/numbers")
+local W = require("../api/world")
 
-local function counterspell(e: E.CounterSpell, r: E.CounterSpellResult)
-    if r.cancel then return end
-    -- Heroes cast helpful spells by kind. A creature helps its own side.
-    if e.heroSpell then
-        if e.karma ~= 1 then return end
-    elseif e.target ~= e.caster then
-        return
+-- Heroes cast helpful spells by kind. A creature helps its own side, also
+-- by raising the dead on a hex.
+local function helps(e: E.Ordering, side: number): boolean
+    if e.order == "spell" then
+        local spell = W.game:spell(e.spell)
+        return spell ~= nil and spell.helpful
     end
-    local rank = e.leader.skills[C.skill.eagleEye]
+    local target = e.target
+    if target then return target.side == side end
+    for _, stack in ipairs(e.battle:stacks(side)) do
+        if not stack.alive and stack.hex == e.hex then return true end
+    end
+    return false
+end
+
+local function counterspell(e: E.Ordering, r: E.OrderingResult)
+    local battle, caster = e.battle, e.stack
+    if r.cancel or battle.placement or not caster or (e.order ~= "spell" and e.order ~= "creatureSpell") then return end
+    local side = battle.control
+    local hero, owner = battle:hero(1 - side), battle:hero(side)
+    if not hero or not helps(e, side) then return end
+    local rank = hero:skill(C.skill.eagleEye)
     if rank <= 0 then return end
-    local bird = e.leader.worn[C.item.birdOfPerception]
-    local watchman = e.leader.worn[C.item.stoicWatchman]
-    local emblem = e.leader.worn[C.item.emblemOfCognizance]
+    local bird = hero:wears(C.item.birdOfPerception)
+    local watchman = hero:wears(C.item.stoicWatchman)
+    local emblem = hero:wears(C.item.emblemOfCognizance)
     local relics = 0
     if bird then relics += 500 end
     if watchman then relics += 1000 end
@@ -26,10 +40,21 @@ local function counterspell(e: E.CounterSpell, r: E.CounterSpellResult)
     local chance = G.measure("chance", relics, {rank = rank})
     if chance == 0 or not N.succeeds(chance) then return end
     r.cancel = true
-    r.resume = e.heroSpell
-    local text = T.counterspell
-    r.log = text.countered({hero = e.hero, victim = e.victim}) .. "  "
-        .. (if e.heroSpell then text.manaSpent({cost = e.cost}) else text.castSpent())
+    r.lose = true
+    local text, effect = T.counterspell, C.effect
+    if not battle.quick then W.ui:sound("telptin.82m") end
+    local target = e.target or caster
+    target:show(effect.forcefield2)
+    if e.order == "spell" and owner then
+        local cost = battle:spellCost(side, e.spell) or 0
+        owner.mana = math.max(0, owner.mana - cost)
+        battle:showAt(effect.magicChannelSpew, if side == 1 then 16 else 0)
+        W.ui:log(text.countered({hero = hero.name, victim = owner.name}) .. "  " .. text.manaSpent({cost = cost}))
+    else
+        caster.casts -= 1
+        caster:show(effect.magicChannelSpew)
+        W.ui:log(text.countered({hero = hero.name, victim = caster.name}) .. "  " .. text.castSpent())
+    end
 end
 
 return table.freeze({counterspell = counterspell})
