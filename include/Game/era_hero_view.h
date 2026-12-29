@@ -17,9 +17,10 @@ enum HeroTopic { TopicSpecialty, TopicLuck, TopicMana, TopicDiplomacy, TopicGath
                  TopicBlessing, TopicCurses, TopicFate };
 enum HeroControl { ControlSkill, ControlPrimary, ControlButton, ControlCareer, ControlArtifact, ControlOfficer };
 enum CommandStep { CommandStart, CommandAccept, CommandInput };
+// In the order of the actions of HeroCommand in schema.py.
 enum CommandAction {
     CommandPass, CommandConsume, CommandNotice, CommandConfirm, CommandNumber,
-    CommandImprove, CommandPreference, CommandPage, CommandChoose, CommandAdvance, CommandAssignment,
+    CommandImprove, CommandPreference, CommandChoose, CommandAdvance, CommandAssignment,
     CommandConsumeItem, CommandStudy
 };
 void snapshotHeroSheet(HeroSheet& e, const hero& who, int view, int places);
