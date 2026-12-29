@@ -1,0 +1,70 @@
+# Moving a mechanic to the rule interface
+
+[DESIGN.md](DESIGN.md) says where the interface is going. This page says
+how one mechanic gets there. [port.tsv](port.tsv) lists every old event
+with its owning area and whether it is still open.
+
+## What "moved" means
+
+A mechanic has moved when all of this is true:
+
+1. Its rule is Luau that reads handles and issues commands. See
+   [Town Treasuries](rules/economy/conquest.luau) and
+   [Sunken Vault](examples/sunken_vault/adventure/vault.luau).
+2. Its events are gone from [schema.py](schema.py), unless another
+   mechanic still subscribes to them.
+3. Its C++ adapter is gone: the code that built the snapshot, validated
+   the result and applied it. What remains in C++ is general: a hook
+   point in [era_hooks.cpp](../src/Game/era_hooks.cpp) and members in
+   `src/Game/era_world_*.cpp`.
+4. Its saved state is in named fields of [State](rules/api/state.luau),
+   and its entries in the `Field` enum of [state.h](state.h) are retired.
+5. Its row in port.tsv says `moved`, with the hook it uses now.
+6. Both compilers build, the pack builds, and the game was run with the
+   mechanic switched on. The commit message says what was seen in play
+   and what was not tried.
+
+A mechanic whose decisions are in Luau while its flow is still in a C++
+adapter has not moved.
+
+## Adding to the interface
+
+Add a hook or a member only when no existing one can express the need.
+
+- **A hook** tells what happened and to whom, with handles. It carries
+  no field that only one mechanic reads. Name it for the occasion:
+  `Visited`, `TownCaptured`. Declare it in schema.py and fire it from
+  era_hooks.cpp. One call site in the engine per occasion.
+- **A member** is a property or a command of a handle in
+  [world.py](world.py), implemented once in `src/Game/era_world_*.cpp`.
+  Name a property with a noun and a command with a verb. A member is
+  about the game, never about a mechanic: `hero:teach(spell)` is one,
+  `hero:commanderLevel()` is not.
+- **A command checks everything itself.** It returns `Refused` for what
+  the game cannot do now (no room, not enough gold) and `Fault` for a
+  call that is wrong (an id out of range). It never trusts an earlier
+  read.
+- **Ids come from the catalog.** `C.resource.gold`, not `6`.
+- **A WoG concept is a library.** Commanders, henchmen, stack
+  experience, Mithril, careers and officers keep their state in saved
+  fields and export functions from a Luau module. Other rules require
+  that module. The engine gets no entry for them.
+
+## What not to do
+
+- Do not add an event with a snapshot and a result record.
+- Do not keep a phase, step or memo to continue after a dialog or a
+  battle. Ask or fight inside the handler.
+- Do not copy one mechanic's state into another mechanic's hook in C++.
+- Do not test a feature's name in C++.
+- Do not leave a mechanic half moved. If it cannot move yet, leave it
+  as it was and write in port.tsv what primitive it waits for.
+- Do not change what a player notices: numbers, odds, prices, limits,
+  texts. If the old code has a bug, keep it and note it in the commit.
+
+## Order within an area
+
+Start with mechanics whose events have one subscriber and no pause.
+Leave the large shared events (Visit, Turn, BattlePrepare, BattleDeploy,
+Scenario, HeroLevel) for last: move their subscribers off one by one,
+and delete the event when the last one has left.
