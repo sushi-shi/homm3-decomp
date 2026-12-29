@@ -789,6 +789,13 @@ event("BattleWeighed", dict(hero=Ref("Hero"), units=Array(Range(-1,196),7)), dic
 # "StackEntered" is a summons, a clone or a reinforcement.
 theBattle, aStack = Ref("Battle", always=True), Ref("Stack", always=True)
 event("BattleSetup", dict(battle=theBattle), dict())
+# The place of a battle is known, and its picture is about to be chosen.
+# "rival" is the hero who defends, and "town" is under siege. "ground" is the
+# magical ground, -1 for none. "picture" is a .pcx file to show in place of
+# the game's own, which an empty text keeps.
+event("FieldChosen", dict(square=Ref("Square", always=True), rival=Ref("Hero"), town=Ref("Town"),
+                          terrain=Range(0,9), ground=Range(-1,9), quick=bool),
+      dict(ground=Range(-1,9), picture=Text(24)), preview=True)
 # The field is about to get its obstacles. With "own" the rules have laid it
 # themselves and the game adds none. Without "tactics" nobody arranges the
 # troops before the battle.
@@ -1563,10 +1570,6 @@ event("SiteStart", dict(site=Range(0,99), level=Array(Range(0,5),70), prices=Arr
       dict(state=Array(integer,8), guard=siteGuard))
 
 
-event("Battlefield", dict(object=integer, subtype=integer, terrain=integer, magic=integer,
-                          opponent=bool, siege=bool, quick=bool), dict(stem=Text(7)))
-event("Backdrop", dict(variants=Range(1,101), tile=Range(0,255)),
-      dict(index=Range(0,100)))
 # Defense and any secondary target apply to the current shot only.
 event("Piercing", dict(hits=bool, attack=integer, defense=integer, count=stock, hero=bool, archery=mastery,
                        bow=bool, string=bool, arrows=bool, bless=Range(-1,3),

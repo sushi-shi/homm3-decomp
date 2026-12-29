@@ -1,6 +1,8 @@
 #include "era_world_impl.h"
 #include "era_roamers.h"
 #include "textresource.h"
+#include "kb.h"
+#include "modpicture.h"
 #include "text.h"
 #include "cmbtmgr.h"
 #include "era_charter.h"
@@ -16,6 +18,7 @@
 #include "era_factions.h"
 #include "era_options.h"
 #include "era_rule_world.h"
+#include "era_battle.h"
 #include "era_enhancement.h"
 #include "text.h"
 #include "era_store.h"
@@ -41,6 +44,11 @@ int gameDay(Call& c) { return number(c, gpGame->get_current_turn()); }
 int gameWeekday(Call& c) { return number(c, gpGame->day); }
 int gameWeek(Call& c) { return number(c, gpGame->week); }
 int gameMonth(Call& c) { return number(c, gpGame->month); }
+int gameHasPicture(Call& c)
+{
+    return number(c, c.text && *c.text && strlen(c.text) < 24 &&
+                         (bitmapAvailable(c.text) || ResourceManager::HasModPicture(c.text)));
+}
 int gameSeed(Call& c) { return number(c, scriptSeed()); }
 int gameDifficulty(Call& c) { return number(c, gpGame->sSetup.difficulty); }
 int gameCurrent(Call& c) { return number(c, owner(giCurPlayer)); }

@@ -1,7 +1,7 @@
 {
   "battlefields": {
     "description": "Choose among installed battlefield images by terrain, magical ground and site. A location keeps its image across reloads.",
-    "events": {"Battlefield": "battle_scenery.backdrop", "Backdrop": "battle_scenery.variant"},
+    "events": {"FieldChosen": "battle_scenery.choose"},
     "media": "wog"
   },
   "trail_finds": {

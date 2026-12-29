@@ -15,6 +15,8 @@
 #include "era_creature_bank.h"
 #include "era_battle_memory.h"
 #include "era_field.h"
+#include "era_factions.h"
+#include "town.h"
 #include "widget.h"
 #include "combatwindow.h"
 #include "era_rule_combat.h"
@@ -64,6 +66,27 @@ static int original(const army* stack)
         return -1;
     return stackHandle(&gpCombatManager->Armies[stack->group][stack->index]);
 }
+
+static char s_picture[24];
+
+// The picture is loaded a little later, so it stays here.
+void fieldChosen(combatManager& battle, const type_point& at)
+{
+    s_picture[0] = 0;
+    if (!handles(onFieldChosen) || !at.is_valid())
+        return;
+    const int terrain = gpGame->get_cell(at)->GroundSet;
+    FieldChosen e = { World::squareOf(at.x, at.y, at.z), randomLeader() ? -1 : World::heroHandle(battle.Heroes[1]),
+                      battle.combatTown ? int(battle.combatTown->id) : -1, terrain,
+                      battle.m_magicTerrain, battle.IsQuickCombat() };
+    FieldChosenResult r = { battle.m_magicTerrain };
+    if (!emit(e, r))
+        return;
+    battle.m_magicTerrain = TSpecialTerrainType(r.ground);
+    strncpy(s_picture, r.picture, sizeof(s_picture) - 1);
+}
+
+const char* fieldPicture(const char* standard) { return s_picture[0] ? s_picture : standard; }
 
 static bool s_laying, s_noTactics;
 

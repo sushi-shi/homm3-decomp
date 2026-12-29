@@ -83,36 +83,6 @@ void actionNotice(const army& actor, const char* text, bool frenzy)
     show(&actor, text, frenzy ? eSpellEffectFrenzy : eSpellEffectNone, frenzy ? "FRENZY.wav" : NULL);
 }
 
-const char* battlefield(combatManager& battle, const type_point& point, const char* standard)
-{
-    if (!handles(onBattlefield) || !point.is_valid() || siteFog())
-        return standard;
-    NewmapCell* tile = gpGame->get_cell(point);
-    Battlefield e = {tile->get_map_object(), tile->objectIndex, tile->GroundSet, battle.m_magicTerrain,
-                     battle.Heroes[1] != NULL && !randomLeader(), battle.combatTown != NULL, battle.IsQuickCombat()};
-    BattlefieldResult r = {0};
-    if (!emit(e,r) || !r.stem[0] || strspn(r.stem, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") != strlen(r.stem))
-        return standard;
-    static char files[101][13];
-    int count = 0;
-    for (int i = -1; i < 100; ++i) {
-        char file[20];
-        if (i < 0)
-            sprintf(file, "Bk%s.pcx", r.stem);
-        else
-            sprintf(file, "Bk%s%d.pcx", r.stem, i);
-        if (bitmapAvailable(file) || ResourceManager::HasModPicture(file))
-            strcpy(files[count++], file);
-    }
-    if (!count)
-        return standard;
-    Backdrop choice = { count, tile->GroundIndex & 255 };
-    BackdropResult pick = {0};
-    if (!emit(choice,pick) || pick.index >= count)
-        return standard;
-    return files[pick.index];
-}
-
 int armor(const army* enemy, const army* target, int defense)
 {
     return creatureArmor(enemy, target, commanderDefense(enemy, defense));

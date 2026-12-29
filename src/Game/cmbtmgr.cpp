@@ -1210,6 +1210,8 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
         m_magicTerrain = MAGIC_TERRAIN_EVIL_FOG;
     else if (Era::rematchTerrain())
         m_magicTerrain = TSpecialTerrainType(Era::rematchTerrain());
+    else
+        Era::fieldChosen(*this, map_point);
     IsSurrounded = is_surrounded;
     cBkgName = GetBackgroundName();
 }
@@ -1552,7 +1554,7 @@ const char* combatManager::GetBackgroundName()
     combatFringe = -1;
     if (Era::rematchTerrain())
         return background;
-    return Era::battlefield(*this, map_point, Era::arenaPicture(background));
+    return Era::fieldPicture(Era::arenaPicture(background));
 }
 
 i32 combatManager::GetGridIndex(i32 x, i32 y) const

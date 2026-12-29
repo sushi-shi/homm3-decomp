@@ -1,31 +1,43 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
-local Site = require("./site_codes")
+local W = require("../api/world")
 
-local ground: {[number]: string?} = {
-    [1] = "Magi", [2] = "Curs", [3] = "Holy", [4] = "Evil",
-    [5] = "Clov", [6] = "Luci", [7] = "Fier", [9] = "Clou",
+local ground = C.ground
+local magical: {[number]: string} = {
+    [ground.magicPlains] = "Magi", [ground.cursedGround] = "Curs", [ground.holyGround] = "Holy",
+    [ground.evilFog] = "Evil", [ground.cloverField] = "Clov", [ground.lucidPools] = "Luci",
+    [ground.fieryFields] = "Fier", [ground.magicClouds] = "Clou",
 }
+local water = 8
 
-local function backdrop(e: E.Battlefield, r: E.BattlefieldResult)
-    if e.quick or e.siege or e.object == Site.town or e.terrain < 0 or e.terrain >= 9 then return end
-    if e.terrain == 8 and e.opponent then return end
-    local site = if e.opponent then Site.hero else e.object
-    if site == Site.dragonCity then
-        r.stem = "BnUt"
-    elseif site == Site.bank then
-        r.stem = "BnNg"
-    elseif site == Site.sepulcher then
-        r.stem = "BnCr"
-    elseif site == Site.mine and e.subtype == 7 then
-        r.stem = "GrMn"
-    else
-        r.stem = ground[e.magic] or ("Gr" .. tostring(e.terrain))
+-- The name that a set of pictures shares, for what the armies meet at.
+local function set(e: E.FieldChosen): string?
+    local place = e.square.object
+    local site = if place then place.site else 0
+    if e.quick or e.town or site == C.object.town or e.terrain > water then return nil end
+    if not e.rival and place then
+        if site == C.object.dragonUtopia then return "BnUt" end
+        if site == C.object.creatureBank then return "BnNg" end
+        if site == C.object.crypt then return "BnCr" end
+        if site == C.object.mine and place.variant == 7 then return "GrMn" end
+    elseif e.terrain == water then
+        return nil
     end
+    return magical[e.ground] or "Gr" .. tostring(e.terrain)
 end
 
-local function variant(e: E.Backdrop, r: E.BackdropResult)
-    if e.variants > 0 then r.index = e.tile % e.variants end
+-- A set has a picture without a number and up to a hundred with one. The
+-- ground of the place picks one, so a place keeps its picture.
+local function choose(e: E.FieldChosen, r: E.FieldChosenResult)
+    local name = set(e)
+    if not name then return end
+    local files: {string} = {}
+    for i = -1, 99 do
+        local file = "Bk" .. name .. (if i < 0 then "" else tostring(i)) .. ".pcx"
+        if W.game:hasPicture(file) then table.insert(files, file) end
+    end
+    if #files > 0 then r.picture = files[1 + e.square.tile % #files] end
 end
 
-return table.freeze({ backdrop = backdrop, variant = variant })
+return table.freeze({choose = choose})

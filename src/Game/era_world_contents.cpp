@@ -654,6 +654,7 @@ int objectRemove(NewmapCell& self, Call& c)
 // --------------------------------------------------------------- Square
 
 int squareTerrain(NewmapCell& self, Call& c) { return number(c, self.GroundSet); }
+int squareTile(NewmapCell& self, Call& c) { return number(c, self.GroundIndex & 255); }
 int squareWater(NewmapCell& self, Call& c) { return number(c, self.GroundSet == eTerrainWater); }
 int squareMagic(NewmapCell& self, Call& c) { return number(c, self.get_special_terrain()); }
 int squareBlocked(NewmapCell& self, Call& c) { return number(c, self.IsBlocked || !self.Passable); }

@@ -8,7 +8,6 @@ struct type_point;
 
 namespace Era {
 bool bitmapAvailable(const char* name);
-const char* battlefield(combatManager& battle, const type_point& point, const char* standard);
 int armor(const army* enemy, const army* target, int defense);
 // WOG_CheckIfHexIsFree of script 9000: no stack, obstacle, wall or moat.
 bool openHex(combatManager& battle, int hex);

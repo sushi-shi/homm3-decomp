@@ -7,12 +7,13 @@ class army;
 class armyGroup;
 class combatManager;
 class hero;
+struct type_point;
 
 namespace Era {
 // The general hook points of a battle, see era/DESIGN.md. They say what
 // happens and to which stacks. None of them knows a mechanic.
 //
-//   battleSetup | fieldLaid | placement | battleStart | roundStart | stackTurn ...
+//   fieldChosen | battleSetup | fieldLaid | placement | battleStart | roundStart | stackTurn ...
 //                                                          ^------------- next round
 //   ordering | attacking  damaging  attacked | ordered | ... | battleEnds
 //              ^---- each blow or shot ----^
@@ -39,6 +40,10 @@ int raisedSide(const hero& who, int side);
 
 // Both armies stand on the field, before anybody is moved.
 void battleSetup(combatManager& battle);
+// The place of the battle is known. Rules may change its magical ground and
+// name another picture for it.
+void fieldChosen(combatManager& battle, const type_point& at);
+const char* fieldPicture(const char* standard);
 // The field is about to get its obstacles. True if the rules laid it.
 bool fieldLaid(const combatManager& battle);
 bool layingField();
