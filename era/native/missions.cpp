@@ -154,14 +154,16 @@ void evaluate(const Book& game, const Achievement& e, AchievementResult& r)
     const auto& words = game.text.achievements;
     const auto entry = describe(game,e.kind,r.rank < before ? 0 : benefit(game,e.kind,r.rank));
     if (r.rank < before) {
-        label(r.message,words.demotion(entry.title,e.hero,r.rank));
+        label(r.message,words.demotion(str::achievement{entry.title}, str::hero{e.hero}, num::rank{r.rank}));
         return;
     }
     label(r.close,words.close());
     const string next = r.rank == 9 ? words.maximum() :
-        words.progress(r.progress,target(game,e.kind,r.rank+1));
-    label(r.goal,words.entry(entry.title,entry.goal,next,r.rank));
-    label(r.message,words.entry(entry.title,entry.effect,next,r.rank));
+        words.progress(num::current{r.progress}, num::target{target(game,e.kind,r.rank+1)});
+    label(r.goal,words.entry(str::achievement{entry.title},
+        str::detail{entry.goal}, str::progress{next}, num::rank{r.rank}));
+    label(r.message,words.entry(str::achievement{entry.title},
+        str::detail{entry.effect}, str::progress{next}, num::rank{r.rank}));
     if (e.detail) {
         label(r.title,words.panel(e.hero));
         label(r.hint,words.hint());
@@ -717,7 +719,8 @@ void quote(const Book& game, const Freelancers& e, FreelancersResult& r)
 {
     r.count = game.measure("freelancers",Metric::Growth,0,e.day,e.tier+1,1,4095);
     r.cost = int(std::clamp<int64_t>(int64_t(e.price)*r.count/25,1,INT_MAX-100000));
-    label(r.line,game.text.freelancers.price(r.count,r.cost,r.count == 1 ? e.one : e.many));
+    label(r.line,game.text.freelancers.price(num::count{r.count},
+        num::gold{r.cost}, str::unit{r.count == 1 ? e.one : e.many}));
 }
 
 void talk(const Book& game, const HirerTalk& e, HirerTalkResult& r)
@@ -857,12 +860,12 @@ void open(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
         row(r,Post,words.infiltrate());
         if (e.scouting >= 3) row(r,Guard,words.protect());
     } else if (remaining(game,e)) {
-        notice(r,words.enRoute(remaining(game,e),e.name));
+        notice(r,words.enRoute(num::days{remaining(game,e)}, str::town{e.name}));
     } else if (e.home && !e.guarding) {
         r.task = Recall;
         notice(r,words.friendly(e.name));
     } else {
-        menu(r,Mission,words.operations(e.success,e.name));
+        menu(r,Mission,words.operations(num::count{e.success}, str::town{e.name}));
         row(r,Recall,words.withdraw());
         if (allowed(game,e,Report)) row(r,Report,words.requestReport());
         if (allowed(game,e,Steal)) row(r,Steal,words.steal());
@@ -888,7 +891,7 @@ void answer(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
         }
         r.task = job;
         const int days = job == Guard ? 1 : travel(game);
-        notice(r,days == 1 ? words.arriveTomorrow(e.name) : words.arriveLater(days,e.name));
+        notice(r,days == 1 ? words.arriveTomorrow(e.name) : words.arriveLater(num::days{days}, str::town{e.name}));
         break;
     }
     case Mission:
@@ -973,7 +976,7 @@ void resolve(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
         int64_t bonus = int64_t(t.success)*(t.index == resource::gold ? 100 : 1);
         o.amount = int(std::min<int64_t>(t.available,(t.available/10+bonus)/2));
         if (!o.amount) { notice(r,words.theftFailed()); return; }
-        notice(r,words.theft(o.amount,goods[t.index]));
+        notice(r,words.theft(num::amount{o.amount}, str::resource{goods[t.index]}));
         r.box.pictures[0] = {t.index,o.amount};
         break;
     }
@@ -997,7 +1000,7 @@ void resolve(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
     case Dwelling:
         o.amount = game.measure("espionage",Metric::Growth,0,t.success,t.index+1,0,t.available);
         if (!o.amount) { notice(r,words.dwellingFailed()); return; }
-        notice(r,words.dwellingKilled(o.amount,t.index+1));
+        notice(r,words.dwellingKilled(num::count{o.amount}, num::level{t.index+1}));
         break;
     case Sabotage: {
         int targets[44], n = 0;
@@ -1038,7 +1041,7 @@ void report(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
         if (!p.revealed) text = words.treasuryFailed();
         else {
             text = words.treasury();
-            for (int i=0; i<8; ++i) text += "\n"+words.funds(v[i],goods[i]);
+            for (int i=0; i<8; ++i) text += "\n"+words.funds(num::amount{v[i]}, str::resource{goods[i]});
         }
         break;
     case 2:
@@ -1058,8 +1061,10 @@ void report(const Book& game, const HeroAssignment& e, HeroAssignmentResult& r)
         }
         break;
     case 4: case 5:
-        text = words.hero(p.name,v[0],p.kind == 4 ? words.garrisonHero() : words.visitor(),
-                          words.stats(v[1],v[2],v[4],v[3]));
+        text = words.hero(str::hero{p.name}, num::level{v[0]},
+            str::role{p.kind == 4 ? words.garrisonHero() : words.visitor()},
+                          str::stats{words.stats(num::attack{v[1]}, num::defense{v[2]},
+                              num::knowledge{v[4]}, num::power{v[3]})});
         label(r.follow[0],words.skills(list(game,p.skills)));
         label(r.follow[1],words.artifacts(list(game,p.items)));
         break;
@@ -1209,7 +1214,7 @@ void describe(const Book& game, const Description& e, DescriptionResult& r)
 {
     if (e.kind != 1 || (e.id != item::speculum && e.id != item::spyglass)) return;
     const int extra = range(game,1)-range(game,0);
-    if (extra > 0) label(r.text,game.text.night_patrols.searchRange(r.text,extra));
+    if (extra > 0) label(r.text,game.text.night_patrols.searchRange(str::description{r.text}, num::squares{extra}));
 }
 
 int64_t strength(const Company& t)
@@ -1384,7 +1389,7 @@ bool conflict(const Book& game, const Adventure& visit, const SearchParty& p, Ad
     if (visit.human) {
         r.guards = s.other;
         r.count = enemies;
-        offer(game,r,0,words.rescue(p.names[1],p.names[2]),words.rescuePrompt());
+        offer(game,r,0,words.rescue(str::allies{p.names[1]}, str::enemies{p.names[2]}),words.rescuePrompt());
         r.visitor = {Attack,0};
         card(r,0,Troop,s.unit,to_string(aided));
         card(r,1,Attack,0,"");

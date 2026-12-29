@@ -86,14 +86,16 @@ void lesson(const Book& b, const ShareExperience& e, ShareExperienceResult& r)
     r.cost = std::max(0, std::min({e.movement, e.available, e.credit / size}));
     r.experience = r.cost * size;
     if (e.human && r.cost)
-        label(r.prompt, b.text.experience_exchange.offer(r.experience, r.cost, e.student, e.teacher));
+        label(r.prompt, b.text.experience_exchange.offer(num::experience{r.experience},
+            num::movement{r.cost}, str::student{e.student}, str::teacher{e.teacher}));
 }
 
 void tutoringText(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind == SkillText && e.id == skill::scholar && e.rank)
         label(r.text, std::string(r.text) + "\n" +
-              b.text.experience_exchange.tutoring(teachingAward(b, e.rank, 10), lessonSize(b, e.rank)));
+              b.text.experience_exchange.tutoring(num::credit{teachingAward(b, e.rank, 10)},
+                  num::experience{lessonSize(b, e.rank)}));
 }
 
 int studyLimit(const Book& b, const char* feature, int rank)
@@ -190,7 +192,8 @@ void scholarText(const Book& b, const Description& e, DescriptionResult& r)
 {
     if (e.kind == SkillText && e.id == skill::scholar && e.rank)
         label(r.text, std::string(r.text) + "\n" + b.text.scholar.skill(
-              percentage(b.measure("scholar", Metric::Chance, 0, e.rank)), studyLimit(b, "scholar", e.rank)));
+              str::chance{percentage(b.measure("scholar", Metric::Chance, 0, e.rank))},
+                  num::level{studyLimit(b, "scholar", e.rank)}));
 }
 
 void learn(const Book& b, const HeroLevel& e, HeroLevelResult& r)
@@ -266,7 +269,7 @@ void sailingText(const Book& b, const Description& e, DescriptionResult& r)
     if (!b.services[onNobility].empty()) return;
     if (e.kind == SkillText && e.id == skill::navigation && e.rank) {
         std::string text = b.text.land_navigation.sailing(
-            percentage(e.rank * 50 * navigationRate(b)), boarding(b, e.rank), e.rankName);
+            str::bonus{percentage(e.rank * 50 * navigationRate(b))}, num::cost{boarding(b, e.rank)}, str::rank{e.rankName});
         if (b.has("seamanship"))
             text += "\n" + b.text.land_navigation.seamanship(e.rank);
         label(r.text, text);
@@ -317,7 +320,8 @@ void troopText(const Book& b, const Description& e, DescriptionResult& r)
     if (e.kind != SpecialtyText || e.ability != Troops) return;
     const int attack = attackPoints(b, 5);
     const auto& text = b.text.creature_specialists;
-    label(r.text, e.subject == creature::ballista ? text.ballista(attack, 5 - attack) : text.troops(attack, 5 - attack));
+    label(r.text, e.subject == creature::ballista ? text.ballista(num::attack{attack},
+        num::defense{5 - attack}) : text.troops(num::attack{attack}, num::defense{5 - attack}));
 }
 
 int signatureSpell(const Specialist& e)
@@ -398,11 +402,12 @@ void talentText(const Book& b, const HeroSheet& h, HeroSheetResult& r)
     if (e.ability == Troops && e.subject != creature::ballista) {
         if (!b.services[onCreatureSpecialty].empty() || e.tier < 0) return;
         const int percent = 5 * (level / (e.tier + 1));
-        text = words.troops(b.name(thingUnits, e.subject), percent);
+        text = words.troops(str::creatures{b.name(thingUnits, e.subject)}, num::percent{percent});
         if (e.subject != creature::skeleton && e.subject != creature::vampire)
-            text += "\n" + words.troopHealth(damageBoost(b, e.tier), percentage(extraHealth(b, 10000, level)));
+            text += "\n" + words.troopHealth(num::damage{damageBoost(b, e.tier)},
+                str::health{percentage(extraHealth(b, 10000, level))});
     } else if (e.ability == Spell && e.frequency > 0) {
-        text += "\n\n" + words.freeCast(e.frequency, b.name(thingSpell, e.spell));
+        text += "\n\n" + words.freeCast(num::frequency{e.frequency}, str::spell{b.name(thingSpell, e.spell)});
         if (e.chance > 0) text += " " + words.nextCast(e.chance);
     } else {
         SpecialistResult bonus = {};
@@ -442,7 +447,7 @@ void tuition(const Book& b, const GuildQuote& e, GuildQuoteResult& r)
     offer.offer = 1;
     offer.spell = id;
     offer.price = b.measure("study_scrolls", Metric::Cost, scroll.mana);
-    label(offer.ask, b.text.study_scrolls.offer(offer.price, b.name(thingSpell, id)));
+    label(offer.ask, b.text.study_scrolls.offer(num::gold{offer.price}, str::spell{b.name(thingSpell, id)}));
     label(offer.insufficient, b.text.study_scrolls.insufficientGold());
 }
 
@@ -501,9 +506,10 @@ void sacrifice(const Book& b, const HeroCommand& e, HeroCommandResult& r)
     if (!r.use.gain) return;
     const auto& text = b.text.sacrifice;
     const auto name = a.item == item::spellScroll ? std::string(a.name) : b.name(thingArtifact, a.item);
-    if (r.use.gain == ItemGainMana) label(r.prompt, text.mana(name, r.use.amount));
-    else if (r.use.gain == ItemGainExperience) label(r.prompt, text.experience(name, r.use.amount));
-    else label(r.prompt, text.movement(name, r.use.days, r.use.amount));
+    if (r.use.gain == ItemGainMana) label(r.prompt, text.mana(str::artifact{name}, num::mana{r.use.amount}));
+    else if (r.use.gain == ItemGainExperience) label(r.prompt, text.experience(str::artifact{name},
+        num::experience{r.use.amount}));
+    else label(r.prompt, text.movement(str::artifact{name}, num::days{r.use.days}, num::movement{r.use.amount}));
     r.action = CommandConfirm;
 }
 

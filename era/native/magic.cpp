@@ -274,7 +274,7 @@ void manaArrow(const Book& game, const BattleCast& e, BattleCastResult& r)
     r.charge = int(std::min<int64_t>(INT_MAX, hit));
     r.effect = 64;
     r.flashes = 2;
-    label(r.prompt, game.text.mana_arrow.spendReserve(r.charge, c.mana));
+    label(r.prompt, game.text.mana_arrow.spendReserve(num::damage{r.charge}, num::mana{c.mana}));
 }
 
 void adventureSpells(const Book&, const SpellDefinition& e, SpellDefinitionResult& r)
@@ -367,7 +367,7 @@ void prophecy(const Book& game, const BattlePrepare& e, BattlePrepareResult& r)
         const int face = draw / 4;
         projected[stat] = game.measure("cards_of_prophecy", Metric::Power, initial[stat],
                                        face, 0, int(stat >= 2), limit);
-        card = text.suit(faces[face], suits[stat]);
+        card = text.suit(str::face{faces[face]}, str::suit{suits[stat]});
     } else if (draw == 24) {
         projected.fill((initial[0] + initial[1] + initial[2] + initial[3] + 3) / 4);
         card = text.hierophant();
@@ -393,7 +393,8 @@ void prophecy(const Book& game, const BattlePrepare& e, BattlePrepareResult& r)
     r.borrowed = r.mana = std::clamp(gained, -std::max(0, e.mana), SHRT_MAX - e.mana);
     r.artifact = item::cardsOfProphecy;
     const auto& [attack, defense, power, knowledge] = projected;
-    label(r.notice, text.draw(attack, card, defense, e.hero, knowledge, power));
+    label(r.notice, text.draw(num::attack{attack}, str::card{card}, num::defense{defense},
+        str::hero{e.hero}, num::knowledge{knowledge}, num::power{power}));
 }
 
 void eagle(const Book&, const FactionSetup&, FactionSetupResult& r)
@@ -413,7 +414,7 @@ void counterspell(const Book& game, const CounterSpell& e, CounterSpellResult& r
     const int step = chance % 100 ? 1 : 100;
     if (!chance || game.roll(1, 10000 / step) * step > chance) return;
     r.cancel = 1;
-    label(r.log, game.text.counterspell.countered(e.hero, e.victim));
+    label(r.log, game.text.counterspell.countered(str::hero{e.hero}, str::victim{e.victim}));
 }
 
 void resistance(const Book&, const FactionSetup&, FactionSetupResult& r)
@@ -436,7 +437,8 @@ void disarm(const Book& game, const Disarm& e, DisarmResult& r)
 void disarmNotice(const Book& game, const DisarmNotice& e, DisarmNoticeResult& r)
 {
     const auto& text = game.text.disarm;
-    label(r.message, e.defender[0] ? text.enemyArmy(e.defender, e.hero) : text.wanderingMonsters(e.hero));
+    label(r.message, e.defender[0] ? text.enemyArmy(str::defender{e.defender},
+        str::hero{e.hero}) : text.wanderingMonsters(e.hero));
 }
 
 void seal(const Book& game, const SkillClash& e, SkillClashResult& r)
@@ -444,7 +446,7 @@ void seal(const Book& game, const SkillClash& e, SkillClashResult& r)
     if (e.mysticism < 1 || e.mana <= 0) return;
     r.sealed = e.mana - game.measure("mana_seal", Metric::Power, e.mana, e.mysticism, 0, 0, e.mana);
     if (!r.sealed) return;
-    label(r.notice, game.text.mana_seal.sealed(e.hero, r.sealed, e.rival));
+    label(r.notice, game.text.mana_seal.sealed(str::hero{e.hero}, num::mana{r.sealed}, str::rival{e.rival}));
 }
 
 // The general recovery rule sets the rank-based floor. Add the specialist
@@ -469,7 +471,7 @@ void inspect(const Book& game, const ScreenCommand& e, ScreenCommandResult& r)
         const int cost = game.measure("mysticism", Metric::Cost, 0, 0, 0, 0, SHRT_MAX);
         if (s.mana < cost) return;
         r.inspect.mana = cost;
-        label(r.notice, game.text.mysticism.inspectHero(cost, s.hero, s.subject));
+        label(r.notice, game.text.mysticism.inspectHero(num::cost{cost}, str::hero{s.hero}, str::subject{s.subject}));
     } else if (e.screen == 4 && e.role == TargetGuild) {
         static constexpr int limit[]{4, 5, 5, 5, 5, 5, 3, 3, 5};
         if (unsigned(s.town) >= 9 || s.rank < 2 || s.guild < 1 || s.guild >= limit[s.town] || s.mana < 0)
@@ -477,7 +479,7 @@ void inspect(const Book& game, const ScreenCommand& e, ScreenCommandResult& r)
         r.inspect.mana = s.mana;
         r.inspect.movement = 1;
         r.inspect.levels = limit[s.town];
-        label(r.notice, game.text.mysticism.inspectGuild(s.hero, s.subject));
+        label(r.notice, game.text.mysticism.inspectGuild(str::hero{s.hero}, str::town{s.subject}));
     } else return;
     r.action = RequestInspect;
 }
@@ -494,7 +496,7 @@ void forecast(const Book& game, const CalendarPlan& e, CalendarPlanResult& r)
     } else if (e.phase == CalendarDrawSample && e.story.requested) {
         const auto& text = game.text.mysticism;
         if (e.story.forecast[0])
-            label(r.message, text.predictWeek(e.story.forecast, e.story.hero));
+            label(r.message, text.predictWeek(str::forecast{e.story.forecast}, str::hero{e.story.hero}));
         else
             label(r.message, text.revealGuild(e.story.hero));
     }
@@ -535,7 +537,7 @@ void scroll(const Book& game, const SpellDefinition& e, SpellDefinitionResult& r
         label(r.scroll.description, text.ordinary(name));
         return;
     }
-    label(r.scroll.description, text.living(scrollPercent(game), name));
+    label(r.scroll.description, text.living(num::chance{scrollPercent(game)}, str::spell{name}));
     label(r.scroll.failure, text.noTarget(name));
 }
 

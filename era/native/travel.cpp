@@ -87,9 +87,9 @@ void meeting(const Book& game,const ScoutBand& e,ScoutBandResult& r)
     if (e.count<=0) return;
     const auto& text=game.text.trail_finds;
     const char* troops=e.count==1 ? e.singular : e.plural;
-    if (e.find==Recruits) label(r.notice,text.recruits(e.count,e.hero,troops));
-    else if (e.find==Patrol) label(r.notice,text.patrol(e.count,troops));
-    else label(r.notice,text.camp(e.count,troops));
+    if (e.find==Recruits) label(r.notice,text.recruits(num::count{e.count}, str::hero{e.hero}, str::troops{troops}));
+    else if (e.find==Patrol) label(r.notice,text.patrol(num::count{e.count}, str::troops{troops}));
+    else label(r.notice,text.camp(num::count{e.count}, str::troops{troops}));
 }
 
 int extra(const Book& b,int id,int level,int mastery)
@@ -106,7 +106,7 @@ void enrich(const Book& b,const AdventureQuote& e,AdventureQuoteResult& r)
     else if (g.kind==GoodsPile) {
         r.increase=std::min(g.limit-g.quantity,extra(b,g.resource,e.visit.level,e.sorcery));
         if (r.increase && e.notices && e.visit.human)
-            label(r.notice,b.text.treasure_sense.bonus(int64_t(r.increase)*g.unit,e.name));
+            label(r.notice,b.text.treasure_sense.bonus(num::amount{int64_t(r.increase)*g.unit}, str::resource{e.name}));
     }
 }
 

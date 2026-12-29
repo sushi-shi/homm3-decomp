@@ -81,7 +81,8 @@ void repairs(const Book& b, const BattleReward& e, BattleRewardResult& r)
     r.payment.change[resource::gold]=-fee;
     if (e.interactive) {
         r.offer=1;
-        label(r.prompt,b.text.field_repairs.offer(fee,e.hero,b.name(thingUnit,machine.unit),r.time));
+        label(r.prompt,b.text.field_repairs.offer(num::gold{fee}, str::hero{e.hero},
+            str::machine{b.name(thingUnit,machine.unit)}, num::movement{r.time}));
     }
 }
 
@@ -101,7 +102,7 @@ void discard(const Book& b, const HeroCommand& e, HeroCommandResult& r)
     r.use.amount=a.machines;
     r.action=e.phase==Start ? Confirm : ConsumeItem;
     if (e.phase==Start)
-        label(r.prompt,b.text.machine_capture.discard(b.name(thingArtifact,a.item),a.machines));
+        label(r.prompt,b.text.machine_capture.discard(str::item{b.name(thingArtifact,a.item)}, num::quantity{a.machines}));
 }
 
 void artilleryText(const Book& b, const Description& e, DescriptionResult& r)
@@ -142,7 +143,7 @@ void recruit(const Book& b, const BulkOrder& e, BulkOrderResult& r)
         if (!merge) --free;
         present[line.unit]+=n;
         r.purchase[tier]=n;
-        list+="\n"+text.recruit(n,n==1 ? line.one : line.many);
+        list+="\n"+text.recruit(num::count{n}, str::troops{n==1 ? line.one : line.many});
         for (int i=0;i<7;++i) spent[i]+=n*line.cost[i];
     }
     const std::string town="{"+std::string(e.town)+"}\n\n";
@@ -350,10 +351,11 @@ void improve(const Book& b, const StockOrder& e, StockOrderResult& r)
         r.payment.change[resource::gold]=-r.cost;
         r.quantities[e.slot]=1;
     } else if (e.step==OrderStepRepeatOffer) return;
-    const std::string next=text.nextLevel(level,offer.title);
+    const std::string next=text.nextLevel(num::level{level}, str::machine{offer.title});
     label(r.item,next);
     label(r.details,next+"\n\n"+strength(b,e.slot,level,e.heroLevel,offer.skill));
-    label(r.text,text.upgrade(offer.building,r.cost,e.name,level,offer.title)+"\n\n"+
+    label(r.text,text.upgrade(str::building{offer.building}, num::gold{r.cost},
+        str::hero{e.name}, num::level{level}, str::machine{offer.title})+"\n\n"+
         (reason.empty() ? std::string(r.details)+"\n"+text.remaining(left) : reason));
 }
 
@@ -362,11 +364,12 @@ void note(const Book& b, const MachineNote& e, MachineNoteResult& r)
     enum { Hint, Popup, Question, Stack };
     const int level=e.machine==Catapult ? e.skill : e.level;
     const auto& hint=b.text.machine_upgrades;
-    const auto title=hint.title(level,e.title);
+    const auto title=hint.title(num::level{level}, str::machine{e.title});
     if (e.kind==Hint) {
         label(r.text,title);
     } else if (e.kind==Question) {
-        label(r.text,title+"\n\n"+(e.disabled ? hint.deploy(e.name,e.title) : hint.leave(e.name,e.title)));
+        label(r.text,title+"\n\n"+(e.disabled ? hint.deploy(str::hero{e.name},
+            str::machine{e.title}) : hint.leave(str::hero{e.name}, str::machine{e.title})));
     } else {
         std::string text=e.kind==Popup ? title+"\n\n" : *e.old ? std::string(e.old)+"\n" : "";
         text+=strength(b,e.machine,e.level,e.heroLevel,e.skill);
@@ -385,7 +388,8 @@ void quantities(const Book&, const MachineNumber& e, MachineNumberResult& r)
 void counts(const Book& b, const MachineCount& e, MachineCountResult& r)
 {
     const auto& text=b.text.machine_stock;
-    label(r.text,e.kind ? text.title(e.name) : text.inventory(e.count,e.name,e.title));
+    label(r.text,e.kind ? text.title(e.name) : text.inventory(num::count{e.count},
+        str::hero{e.name}, str::machine{e.title}));
 }
 
 // One field deployment owns both profiles. An existing formation keeps its

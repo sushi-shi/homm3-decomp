@@ -82,7 +82,7 @@ void shieldText(const Book& b, const Description& e, DescriptionResult& r)
     const auto& text = b.text.beelzebub;
     if (e.kind == ArtifactName) label(r.text, text.name());
     if (e.kind == ArtifactText)
-        label(r.text, text.effect(text.name(), shieldPower(b)));
+        label(r.text, text.effect(str::artifact{text.name()}, num::power{shieldPower(b)}));
 }
 
 constexpr int keepSkeletons = 1 << 6;
@@ -180,7 +180,7 @@ void enhancedText(const Book& b, const Description& e, DescriptionResult& r)
     const auto& text = b.text.enhanced_artifacts;
     for (const auto& p : promotions)
         if (p.relic == e.id)
-            append(r, text.upgrade(b.name(thingUnits,p.unit), b.name(thingUnits,p.upgrade)));
+            append(r, text.upgrade(str::from{b.name(thingUnits,p.unit)}, str::to{b.name(thingUnits,p.upgrade)}));
     for (const auto& p : protections)
         if (p.relic == e.id)
             append(r, text.openingSpell(b.name(thingSpell,p.spell)));
@@ -306,9 +306,9 @@ void boostText(const Book& b, const Description& e, DescriptionResult& r)
         if (e.id != c.relic) continue;
         const int base = companySize(b,c,0,0);
         const auto unit = b.name(base == 1 ? thingUnit : thingUnits,c.unit);
-        if (c.unit == m::archMage) append(r, text.wisdomRecruits(base, unit));
-        else if (c.unit == m::mightyGorgon) append(r, text.defenseRecruits(base, unit));
-        else append(r, text.weeklyRecruits(base, unit));
+        if (c.unit == m::archMage) append(r, text.wisdomRecruits(num::count{base}, str::unit{unit}));
+        else if (c.unit == m::mightyGorgon) append(r, text.defenseRecruits(num::count{base}, str::unit{unit}));
+        else append(r, text.weeklyRecruits(num::count{base}, str::unit{unit}));
     }
     switch (e.id) {
     case a::surcoatOfCounterpoise: append(r, text.surcoat()); break;
@@ -653,11 +653,12 @@ void offering(const Book& b, const Offering& e, OfferingResult& r)
     r.forfeit = !e.victory && !e.escaped;
     if (e.empty || r.forfeit) {
         r.imps = b.measure("hourglass",Metric::Reward,0,0,0,1,7);
-        label(r.gift, r.imps == 1 ? text.oneImp(r.imps, e.name) : text.manyImps(r.imps, e.name));
+        label(r.gift, r.imps == 1 ? text.oneImp(num::count{r.imps}, str::hero{e.name})
+            : text.manyImps(num::count{r.imps}, str::hero{e.name}));
     }
     if (e.power > 1 && e.power <= 249) {
         r.cost = 1;
-        label(r.notice, text.payment(e.name, e.power - 1));
+        label(r.notice, text.payment(str::hero{e.name}, num::power{e.power - 1}));
     } else {
         r.surrenderItem = 1;
         r.devils = 3;

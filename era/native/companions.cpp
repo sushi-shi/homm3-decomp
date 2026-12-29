@@ -549,7 +549,8 @@ void lessonHint(const Book& game,const AdventureQuery& e,AdventureQueryResult& r
     auto subject=lesson.name(c);
     if (c.status!=PupilDisabled && !lesson.available(c,topic)) subject=words.unavailable(subject);
     std::string text=e.hint;
-    if (e.purpose==QueryPurposePopup) text+="\n"+words.popup(subject,e.offer.lesson.name);
+    if (e.purpose==QueryPurposePopup) text+="\n"+words.popup(str::commanderLesson{subject},
+        str::heroLesson{e.offer.lesson.name});
     else text+=" / "+words.hint(subject);
     if (e.purpose==QueryPurposeHint && text.size()>=248) return;
     label(r.hint,text);
@@ -619,7 +620,8 @@ void stone(const Book& game,const AdventureUse& e,AdventureUseResult& r)
         lesson.apply(change);
         change.mark=VisitMarkSpentStone;
         const auto subject=lesson.name(c);
-        label(r.text,c.name[0] ? text.stoneLesson(c.name,subject) : text.stoneLessonUnnamed(subject));
+        label(r.text,c.name[0] ? text.stoneLesson(str::commander{c.name},
+            str::lesson{subject}) : text.stoneLessonUnnamed(subject));
     }
     r.mode=AdventureGive;
     r.pick=r.options[0].id=1;
@@ -669,7 +671,8 @@ void describeGear(const Book& b,const GearText& e,GearTextResult& r)
     if (unsigned(index)>=10) return;
     const Gear& gear=pieces[index];
     const auto& words=b.text.commander_gear;
-    std::string text=words.hero(b.name(thingArtifact,e.item),e.value,(words.*gear.attribute)());
+    std::string text=words.hero(str::artifact{b.name(thingArtifact,e.item)},
+        num::bonus{e.value}, str::stat{(words.*gear.attribute)()});
     if (e.skill[0]) text+=" "+words.skill(e.skill);
     label(r.text,text+"\n\n"+words.commander((words.*gear.effect)()));
 }

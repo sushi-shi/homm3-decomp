@@ -633,7 +633,8 @@ void difficultyNote(const Book& b,const DifficultyMenu& e,DifficultyMenuResult& 
     const char* level=Rivals::allowance(n).name;
     const int first=Rivals::payday(plan), rise=Rivals::rise(plan);
     const auto summary=!n ? text.aid(level) :
-        rise>e.options.day && n<5 ? text.increasingAid(first,level,rise) : text.dailyAid(first,level);
+        rise>e.options.day && n<5 ? text.increasingAid(num::first{first}, str::level{level},
+            num::rise{rise}) : text.dailyAid(num::first{first}, str::level{level});
     label(r.text,e.note ? summary : e.locked ? text.locked(summary) : text.changeSettings(summary));
 }
 
@@ -662,8 +663,9 @@ void trainingMenu(const Book& b,const TrainingMenu& e,TrainingMenuResult& r)
     label(r.box.rows[1],text.noDrills());
     label(r.box.rows[2],text.normal());
     for (int i=3;i<=6;++i)
-        label(r.box.rows[i],text.preset((i-2)*100,(i-1)*100,(i-2)*25));
-    label(r.box.rows[7],text.custom(e.values[2],e.values[0],e.values[1],e.values[3]));
+        label(r.box.rows[i],text.preset(num::base{(i-2)*100}, num::field{(i-1)*100}, num::garrison{(i-2)*25}));
+    label(r.box.rows[7],text.custom(num::base{e.values[2]}, num::field{e.values[0]},
+        num::garrison{e.values[1]}, num::human{e.values[3]}));
     r.box.count=8;
     label(r.title,text.columns());
     label(r.prompts[0],text.enterRates());

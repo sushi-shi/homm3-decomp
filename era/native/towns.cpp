@@ -249,8 +249,9 @@ void invest(const Book& game, const TownProject& e, TownProjectResult& r)
     bool affordable = true;
     for (int i = 0; i < 8; ++i)
         if (r.cost[i] > 0 && r.cost[i] > e.wallet.resources[i]) affordable = false;
-    const auto offer = hall ? text.hallOffer(issued,r.increase) :
-                              text.dwellingOffer(issued,r.increase,game.name(thingUnits,tier.unit));
+    const auto offer = hall ? text.hallOffer(num::current{issued}, num::increase{r.increase}) :
+                              text.dwellingOffer(num::current{issued}, num::increase{r.increase},
+                                  str::units{game.name(thingUnits,tier.unit)});
     label(r.message,offer + "\n\n" + (affordable ? text.confirm() : text.needResources()));
     if (affordable) r.action = ProjectActionBuy;
 }
@@ -298,7 +299,7 @@ void alliances(const Book& game, const Alliances& e, AlliancesResult& r)
     if (r.left > 1 && free > r.left) {
         r.ask = Some;
         r.round = r.total-r.left+1;
-        label(r.title,text.chooseMembers(free-r.left+1,r.round));
+        label(r.title,text.chooseMembers(num::limit{free-r.left+1}, num::team{r.round}));
         for (int i = 0; i < 8; ++i)
             if (e.active[i] && r.teams[i] < 0)
                 label(r.options[i],e.human[i] ? text.human(colors[i]) : text.computer(colors[i]));
@@ -559,8 +560,8 @@ void enhance(const Book& game, const Enhance& e, EnhanceResult& r)
         if (price > e.balance) return;
         r.action = action;
         r.price = price;
-        label(r.prompt,price == 1 ? text.buyForOne(e.balance,project) :
-                                   text.buyForMany(e.balance,price,project));
+        label(r.prompt,price == 1 ? text.buyForOne(num::balance{e.balance}, str::project{project}) :
+                                   text.buyForMany(num::balance{e.balance}, num::price{price}, str::project{project}));
     };
     switch (e.object) {
     case place::town:
@@ -583,8 +584,8 @@ void enhance(const Book& game, const Enhance& e, EnhanceResult& r)
                 quote(UpgradeDwelling,4,text.upgradeConflux());
         } else {
             const int cost = dwellingPrice(game,e.level+1,e.evolved != 0);
-            quote(UpgradeDwelling,cost,text.upgradeDwelling(game.name(thingUnits,e.current),
-                                                             game.name(thingUnits,e.target)));
+            quote(UpgradeDwelling,cost,text.upgradeDwelling(str::current{game.name(thingUnits,e.current)},
+                                                             str::target{game.name(thingUnits,e.target)}));
         }
         return;
     }
@@ -648,7 +649,7 @@ void balance(const Book& game, const MithrilInfo& e, MithrilInfoResult& r)
         first += " " + to_string(dwellingPrice(game,level,false));
         further += " " + to_string(dwellingPrice(game,level,true));
     }
-    label(r.prices,text.prices(first,further));
+    label(r.prices,text.prices(str::first{first}, str::further{further}));
 }
 
 void improvementHint(const Book& game, const AdventureLook& e, AdventureLookResult& r)

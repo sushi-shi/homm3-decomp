@@ -44,7 +44,7 @@ void hire(const Book& b,const Workforce& e,WorkforceResult& r)
         if (earned<1 || earned>INT_MAX-e.current) continue;
         auto& option=r.offers[i];
         option.wage=earned;
-        label(option.label,text.offer(s.count,army.names[i],earned));
+        label(option.label,text.offer(num::count{s.count}, str::units{army.names[i]}, num::wages{earned}));
         r.source=own ? WorkerSourceDefenders : WorkerSourceVisitor;
     }
     label(r.title,r.source==WorkerSourceEmpty ? text.noGroup(e.current) : text.confirm(e.current));

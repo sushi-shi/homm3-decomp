@@ -4,6 +4,15 @@ namespace Era::Native {
 using Rules::Node;
 using Rules::require;
 
+void Pattern::load(const Node& data, const char* name, const std::vector<std::string>& signature)
+{
+    try {
+        bind(data.at(name), signature);
+    } catch (const std::exception& e) {
+        Rules::fail(std::string(name) + " " + e.what());
+    }
+}
+
 void Pattern::bind(const Node& source, const std::vector<std::string>& signature)
 {
     source.record({"fields", "pieces"});

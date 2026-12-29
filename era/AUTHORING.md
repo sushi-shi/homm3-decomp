@@ -158,14 +158,21 @@ sentences in the same definition. These two examples come from
   sentence fragments and strings that double as an action ID.
 * Repack after changing wording. The [message compiler](messages.py)
   derives the built-in call signatures from the shipped definitions.
-  Native callers use `game.text.treasury_spoils.captured(e.name)`.
-  Their arguments follow field names in alphabetical order, independent
-  of word order. A changed built-in signature requires rebuilding the
-  native consumer. The linker checks the pack against those signatures,
-  including disabled features.
+  A new signature requires rebuilding the native consumer. The linker
+  checks the pack against those signatures, including disabled features.
 * A mod can define its own choices, labels and receipts. Only built-in
   systems have native message consumers. Common game controls and
   original resource names remain with the engine.
+
+For engine contributors, a single value fits on the call itself. When a
+sentence takes several values, pass each by name, in any order. The
+compiler requires all of them exactly once. The declaration, translation
+and call can each put the fields in a different order.
+
+```cpp
+game.text.treasury_spoils.captured(e.name)
+game.text.deed_chests.chooseScroll(num::gold{gold}, str::spell{spell}, num::mana{mana})
+```
 
 ## The ten functions
 

@@ -171,7 +171,7 @@ void blessingNotice(const Book& game, const BattlePrepare& e, BattlePrepareResul
     for (const auto& leader : e.leaders) {
         if (leader.id < 0 || !leader.prayer) continue;
         if (!notice.empty()) notice += "\n";
-        notice += game.text.forgotten_shrine.invoke(leader.hero, leader.spellName);
+        notice += game.text.forgotten_shrine.invoke(str::hero{leader.hero}, str::spell{leader.spellName});
     }
     label(r.notice, notice);
 }
@@ -212,7 +212,7 @@ void fountainHint(const Book& game, const AdventureQuery& e, AdventureQueryResul
     for (const auto& brew : flasks)
         if (e.landmark.site == brew.site) {
             const int left = e.landmark.personal[0];
-            hint(e, r, game.text.potion_fountains.doses(brew.name, left), left < 3 ? 900 : 0);
+            hint(e, r, game.text.potion_fountains.doses(str::brew{brew.name}, num::remaining{left}), left < 3 ? 900 : 0);
         }
 }
 
@@ -223,7 +223,8 @@ void bottle(const Book& game, const Visit& e, VisitResult& r)
         r.personal[0] = 3;
         for (int i = 0; i < 3; ++i)
             if (brew.icons[i].kind) r.pictures[i] = brew.icons[i];
-        label(r.prompt, game.text.potion_fountains.bottled(brew.name, brew.effect, e.heroName));
+        label(r.prompt, game.text.potion_fountains.bottled(str::brew{brew.name},
+            str::effect{brew.effect}, str::hero{e.heroName}));
     }
 }
 
@@ -253,7 +254,8 @@ void drink(const Book& game, const BattlePrepare& e, BattlePrepareResult& r)
     }
     if (!leader.human) return;
     std::copy(std::begin(brew.icons), std::end(brew.icons), r.pictures);
-    string prompt = words.drink(brew.name, brew.effect, leader.hero, remaining);
+    string prompt = words.drink(str::brew{brew.name}, str::effect{brew.effect},
+        str::hero{leader.hero}, num::remaining{remaining});
     if (brew.site != Venus)
         prompt += "\n" + words.mixingRisk();
     label(r.prompt, prompt);
@@ -331,7 +333,8 @@ void prize(const Book& game, const Visit& e, VisitResult& r)
         } else amount += std::min(5000, std::max(0, e.worth[relic] / 4));
     }
     r.payment.change[gold] = credit(e, gold, amount);
-    next(r, Return, r.stow ? words.collectArtifact(game.name(thingArtifact, relic), r.payment.change[gold])
+    next(r, Return, r.stow ? words.collectArtifact(str::artifact{game.name(thingArtifact, relic)},
+        num::gold{r.payment.change[gold]})
                            : words.collect(r.payment.change[gold]));
 }
 
@@ -398,7 +401,8 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
             r.reply = VisitReplyEnterTavern;
         } else {
             r.memo[0] = players;
-            ask(r, Table, words.join(movement, players, suspicion(e), low));
+            ask(r, Table, words.join(num::movement{movement}, num::players{players},
+                num::suspicion{suspicion(e)}, num::wager{low}));
         }
         return;
     }
@@ -429,8 +433,9 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
     case Dispute: {
         const auto opponents = troopName(game, e.memo[1], players);
         ask(r, Decision, e.memo[3] >= 0
-            ? words.accusedArtifact(game.name(thingArtifact, e.memo[3]), players, e.memo[2], opponents)
-            : words.accused(players, e.memo[2], opponents));
+            ? words.accusedArtifact(str::artifact{game.name(thingArtifact, e.memo[3])},
+                num::count{players}, num::gold{e.memo[2]}, str::troops{opponents})
+            : words.accused(num::count{players}, num::gold{e.memo[2]}, str::troops{opponents}));
         return;
     }
     case Decision:
@@ -777,8 +782,9 @@ void buy(const Book& game, const Visit& e, VisitResult& r, int slot, int option,
     gain.sacrifice = take(game, s);
     r.closed = r.refreshFunds = 1;
     r.state[0] = e.day;
-    label(r.prompt, game.text.emerald_tower.sacrifice(benefit, gain.sacrifice, s.many,
-                                                      gain.sacrifice == 1 ? s.one : s.many));
+    label(r.prompt, game.text.emerald_tower.sacrifice(str::benefit{benefit},
+        num::count{gain.sacrifice}, str::species{s.many},
+                                                      str::troops{gain.sacrifice == 1 ? s.one : s.many}));
 }
 
 void visit(const Book& game, const Visit& e, VisitResult& r)
@@ -797,7 +803,7 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
             const auto& s = e.species[i];
             const auto count = supply(game, e, i);
             if (!count) continue;
-            if (e.human) row(r, n++, words.cost(take(game, s), s.many), s.unit, i);
+            if (e.human) row(r, n++, words.cost(num::count{take(game, s)}, str::species{s.many}), s.unit, i);
             else if (count * s.value > value) {
                 best = i;
                 value = count * s.value;
@@ -830,7 +836,7 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
             int n = 0;
             for (int i = 1; i <= 11; ++i)
                 if (canLearn(s, i))
-                    row(r, n++, words.price(abilities[i - 1], price[i - 1]), i, slot);
+                    row(r, n++, words.price(str::ability{abilities[i - 1]}, num::cost{price[i - 1]}), i, slot);
             if (n) menu(r, Power, words.chooseAbility());
         } else if (e.phase == Study || e.phase == Power) {
             buy(game, e, r, slot, e.phase == Study ? chosen : Ability, e.phase == Power ? chosen : 0);
@@ -951,7 +957,8 @@ std::vector<Job> jobs(const Book& game, const Visit& e, int service)
 string description(const Book& game, const Job& job)
 {
     const string result = game.name(thingArtifact, job.to);
-    return job.from >= 7 ? game.text.artificer.exchange(game.name(thingArtifact, job.from), result) : result;
+    return job.from >= 7 ? game.text.artificer.exchange(str::artifact{game.name(thingArtifact, job.from)},
+        str::result{result}) : result;
 }
 
 void order(const Book& game, const Visit& e, VisitResult& r, const Job& job)
@@ -1012,7 +1019,8 @@ void display(const Book& game, const Visit& e, VisitResult& r, int service, int 
     int n = 0;
     for (int i = offset; i < int(list.size()) && n < 10; ++i) {
         const auto& job = list[i];
-        const string text = service == Sell ? words.backpack(game.name(thingArtifact, job.from), job.slot + 1)
+        const string text = service == Sell ? words.backpack(str::artifact{game.name(thingArtifact, job.from)},
+            num::slot{job.slot + 1})
                                             : description(game, job);
         row(r, n++, text, job.to, job.slot);
     }
@@ -1189,7 +1197,8 @@ void catchLine(const Book& game, const Visit& e, VisitResult& r, int slot)
         r.memo[0] = t.unit;
         r.memo[1] = t.count;
         r.memo[2] = amount;
-        ask(r, Trade, words.sellTroops(t.count, amount, troopName(game, t.unit, t.count)));
+        ask(r, Trade, words.sellTroops(num::count{t.count}, num::gold{amount},
+            str::troops{troopName(game, t.unit, t.count)}));
     } else if (kind >= 28) {
         std::vector<int> units;
         for (int unit = 0; unit <= creature::troll; ++unit)
@@ -1215,7 +1224,7 @@ void open(const Book& game, const Visit& e, VisitResult& r, int slot)
         const int more = game.measure("fishing_well",Metric::Growth,t.count,0,0,t.count) - t.count;
         if (!more) return;
         r.stacks[slot] = {VisitUnitAdjust, t.unit, more};
-        label(r.prompt, words.reinforcements(more, troopName(game, t.unit, more)));
+        label(r.prompt, words.reinforcements(num::count{more}, str::troops{troopName(game, t.unit, more)}));
     } else if (kind == 3) {
         int currency = e.state[6];
         if (currency == gold) currency = e.mithril ? mithril : gems;
@@ -1231,7 +1240,8 @@ void open(const Book& game, const Visit& e, VisitResult& r, int slot)
         for (int i = 0; i < 7; ++i)
             if (e.troops[i].unit == t.unit && !e.troops[i].banners)
                 r.stacks[i] = {VisitUnitRetrain,base,e.troops[i].count};
-        label(r.prompt, words.retrained(game.name(thingUnits, t.unit), game.name(thingUnits, base)));
+        label(r.prompt, words.retrained(str::troops{game.name(thingUnits, t.unit)},
+            str::untrained{game.name(thingUnits, base)}));
     } else if (kind == 6) {
         const int loss = std::min(t.count - !otherTroops(e, slot), std::max(1, t.count / 10) * e.state[7]);
         if (loss <= 0) {
@@ -1240,7 +1250,7 @@ void open(const Book& game, const Visit& e, VisitResult& r, int slot)
         }
         if (loss == t.count) r.stacks[slot].kind = VisitUnitDismiss;
         else r.stacks[slot] = {VisitUnitAdjust,t.unit,-loss};
-        label(r.prompt, words.trapHit(loss, troopName(game, t.unit, loss)));
+        label(r.prompt, words.trapHit(num::count{loss}, str::troops{troopName(game, t.unit, loss)}));
     } else if (kind == 7 && scroll >= 0 && e.allowed[scroll] && hasRoom(e)) {
         r.scroll = scroll;
         r.pictures[0] = {Spell,scroll};
@@ -1481,14 +1491,14 @@ void rogues(const Book& game, const Visit& e, VisitResult& r, int at, int dispos
         const bool asleep = game.roll(0, 5) == 5;
         r.memo[1] = asleep ? 100 : 200;
         menu(r, Bargain, asleep ? words.sleepingRogues() : words.rogueContract());
-        row(r, 0, words.fightRogues(r.memo[1], troopName(game, creature::rogue, r.memo[1])), 4);
+        row(r, 0, words.fightRogues(num::count{r.memo[1]}, str::troops{troopName(game, creature::rogue, r.memo[1])}), 4);
         const string names[] = {words.recruitRogues(recruits), words.seizeMine(),
-            words.orderAmbush(e.victimName), words.orderTheft(e.lootName, e.thiefName)};
+            words.orderAmbush(e.victimName), words.orderTheft(str::artifact{e.lootName}, str::hero{e.thiefName})};
         int n = 1;
         if (!hired)
             for (int i = 0; i < 4; ++i)
                 if (available(e, i))
-                    row(r, n++, words.contractPrice(fee(game, e, i, disposition), names[i]), i);
+                    row(r, n++, words.contractPrice(num::gold{fee(game, e, i, disposition)}, str::job{names[i]}), i);
     } else if (e.phase == Bargain) {
         const int order = e.selection.id - 1;
         if (order == 4) {
@@ -1605,7 +1615,7 @@ void hermit(const Book& game, const Visit& e, VisitResult& r, int at, int subjec
         r.memo[1] = gift;
         r.memo[2] = gift >= 0 ? e.worn[gift] : -1;
         r.memo[3] = known;
-        string text = words.study(known + 1, lessons[subject]);
+        string text = words.study(num::lesson{known + 1}, str::subject{lessons[subject]});
         if (gift >= 0) text += "\n" + words.offerGift(game.name(thingArtifact, e.worn[gift]));
         text += "\n\n" + words.atMastery(mastery[subject]);
         ask(r, Study, text);
@@ -1628,7 +1638,8 @@ void monsters(const Book& game, const Visit& e, VisitResult& r, int at, int room
     const int index = room - 1;
     const int unit = room == Graves && !e.expanded ? creature::wraith : enemies[index];
     if (e.phase == Passage) {
-        ask(r, Battle, words.challenge(numbers[index], rooms[room], troopName(game, unit, numbers[index])));
+        ask(r, Battle, words.challenge(num::count{numbers[index]},
+            str::room{rooms[room]}, str::troops{troopName(game, unit, numbers[index])}));
     } else if (e.phase == Battle && e.choice == 1) {
         fight(r, Won, unit, numbers[index], index + 3 + (variant % 2 ? 10 : 0));
     } else if (e.phase == Won && e.victory) {
@@ -1676,7 +1687,7 @@ void wonders(const Book& game, const Visit& e, VisitResult& r, int at, int room,
         if (e.journal.altars & flag) label(r.prompt, words.alreadyActive());
         else if (e.mana < mana[variant]) label(r.prompt, words.needMana(mana[variant]));
         else if (e.phase == Passage)
-            ask(r, Worship, words.worship(mana[variant], favors[variant]));
+            ask(r, Worship, words.worship(num::mana{mana[variant]}, str::power{favors[variant]}));
         else if (e.phase == Worship && e.choice == 1) {
             r.mana = e.mana - mana[variant];
             r.journal.altars |= flag;
@@ -1728,7 +1739,7 @@ void visit(const Book& game, const Visit& e, VisitResult& r)
         for (int i = 0; i < std::min(e.state[0],4); ++i) {
             const int room = e.state[1 + i];
             if (room > Empty && room <= Altar)
-                row(r, n++, words.passage(i + 1, rooms[room]), room, i);
+                row(r, n++, words.passage(num::number{i + 1}, str::room{rooms[room]}), room, i);
         }
         if (n) menu(r, Passage, words.explore());
         else label(r.prompt, words.deserted());
@@ -1782,7 +1793,7 @@ void enter(const Book& game, const AdventureEnter& e, AdventureEnterResult& r)
         r.payment.change[gold] = count * buyer.price;
         if (visit.human) {
             r.ask = 1;
-            label(r.text, words.sellCargo(r.payment.change[gold], cargo[buyer.item]));
+            label(r.text, words.sellCargo(num::gold{r.payment.change[gold]}, str::goods{cargo[buyer.item]}));
             label(r.found, words.payment());
             label(r.declined, words.keptGoods());
         }
@@ -1813,9 +1824,10 @@ void notes(const Book& game, const HeroNotes& e, HeroNotesResult& r)
     const auto& words = game.text.adventure_cave;
     for (int i = 0; i < 4; ++i)
         if (e.lessons[i])
-            label(r.lines[i], words.lessonProgress(mastery[i], e.lessons[i], lessons[i]));
+            label(r.lines[i], words.lessonProgress(str::benefit{mastery[i]},
+                num::progress{e.lessons[i]}, str::subject{lessons[i]}));
     for (int i = 0; i < 8; ++i)
-        if (e.cargo[i]) label(r.lines[4 + i], words.cargo(e.cargo[i], cargo[i]));
+        if (e.cargo[i]) label(r.lines[4 + i], words.cargo(num::count{e.cargo[i]}, str::goods{cargo[i]}));
 }
 
 void quote(const Book&, const AdventureQuote& e, AdventureQuoteResult& r)
@@ -1841,7 +1853,7 @@ void morning(const Book& game, const Turn& e, TurnResult& r)
         } else r.walk = WalkHeroesThenSummary;
     } else if (e.subject == TurnSubjectHero && plans.buyer) {
         if (e.interactive && !e.step) {
-            notice(1, words.ambush(plans.customer, e.hero.name));
+            notice(1, words.ambush(str::customer{plans.customer}, str::hero{e.hero.name}));
             return;
         }
         r.resolve = ContractAmbush;
@@ -1854,7 +1866,7 @@ void morning(const Book& game, const Turn& e, TurnResult& r)
                 }
     } else if (e.subject == TurnSubjectHero && plans.stolen) {
         if (e.interactive && e.step != 3) {
-            notice(3, words.theft(game.name(thingArtifact, plans.stolen), e.hero.name));
+            notice(3, words.theft(str::artifact{game.name(thingArtifact, plans.stolen)}, str::hero{e.hero.name}));
             r.prompt.count = 1;
             r.prompt.pictures[0].kind = Artifact;
             r.prompt.pictures[0].number = plans.stolen;

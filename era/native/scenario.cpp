@@ -172,7 +172,7 @@ void rescue(const Book& game,const FieldRescue& e,FieldRescueResult& r)
     r.slot=tickets[game.roll(0,count-1)];
     r.count=std::min(e.losses[r.slot],budget/e.health[r.slot]);
     const auto& text=game.text.first_aid;
-    label(r.notice,r.count==1 ? text.rescueOne(e.hero) : text.rescueMany(r.count,e.hero));
+    label(r.notice,r.count==1 ? text.rescueOne(e.hero) : text.rescueMany(num::count{r.count}, str::hero{e.hero}));
 }
 
 void ownLosses(const Book&,const BattleResult& e,BattleResultResult& r)

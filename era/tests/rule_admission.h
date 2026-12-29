@@ -160,7 +160,7 @@ static void admission()
     const string claim = "return {builtin=true,messages={captured={fields={'town'},pieces=";
     pack.reject("unused argument", valid, claim + "{'treasury'}}}}", "treasury_spoils");
     pack.reject("integer out of bounds", valid, claim + "{1}}}}", "treasury_spoils");
-    pack.reject("expected message argument town", valid,
+    pack.reject("treasury_spoils captured expected message argument town", valid,
                 "return {builtin=true,messages={captured={fields={'gold:int'},pieces={0}}}}", "treasury_spoils");
     pack.reject("unexpected built-in messages", valid, "return {messages={},bindings={}}");
     pack.reject("invalid receipt field", valid,

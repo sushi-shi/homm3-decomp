@@ -49,14 +49,16 @@ void movement(const Book& b, const HeroBar& e, HeroBarResult& r)
 {
     if (e.spells) return;
     const auto& text=b.text.movement_bar;
-    label(r.text,e.visited ? text.visited(e.name,e.points) : text.notVisited(e.name,e.points));
+    label(r.text,e.visited ? text.visited(str::hero{e.name}, num::points{e.points})
+        : text.notVisited(str::hero{e.name}, num::points{e.points}));
 }
 
 void mana(const Book& b, const HeroBar& e, HeroBarResult& r)
 {
     if (!e.spells) return;
     const auto& text=b.text.mana_bar;
-    label(r.text,e.visited ? text.used(e.name,e.points) : text.unused(e.name,e.points));
+    label(r.text,e.visited ? text.used(str::hero{e.name}, num::points{e.points})
+        : text.unused(str::hero{e.name}, num::points{e.points}));
 }
 
 void reorder(const Book&, const Reorder& e, ReorderResult& r)
@@ -286,7 +288,7 @@ void hidden(const Book& b, const HiddenSkill& e, HiddenSkillResult& r)
         r.other=ids[e.slot-1];
         r.pictures[0]=picture(e,e.step);
         r.pictures[1]=picture(e,r.other);
-        label(r.text,text.exchange(e.names[r.other],e.names[e.step]));
+        label(r.text,text.exchange(str::current{e.names[r.other]}, str::replacement{e.names[e.step]}));
     }
 }
 

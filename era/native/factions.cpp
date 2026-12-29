@@ -634,8 +634,8 @@ void training(const Book& b, ChampionResult& r, int unit, int upgrade, int other
     const auto& text = b.text.rebalanced_heroes;
     const auto from = b.name(thingUnits, unit);
     const auto to = b.name(thingUnits, upgrade);
-    talent(r, Train, unit, to, other < 0 ? text.training(from, to) :
-           text.jointTraining(from, b.name(thingUnits, other), to));
+    talent(r, Train, unit, to, other < 0 ? text.training(str::from{from}, str::to{to}) :
+           text.jointTraining(str::first{from}, str::second{b.name(thingUnits, other)}, str::to{to}));
     r.alternate = other < 0 ? unit : other;
     r.upgrade = upgrade;
 }
@@ -689,7 +689,7 @@ void notice(const Book& b, const HeroNote& e, HeroNoteResult& r)
     std::string text = c.detail;
     if (h.stats[0] >= 0) {
         const auto& [attack, defense, power, knowledge] = h.stats;
-        text += "\n" + note.stats(attack, defense, knowledge, power);
+        text += "\n" + note.stats(num::attack{attack}, num::defense{defense}, num::knowledge{knowledge}, num::power{power});
     }
     for (const auto& [id,rank] : h.skills) {
         const auto skill = b.name(thingSkill, id);

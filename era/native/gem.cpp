@@ -290,7 +290,7 @@ void vortex(const Book& b, const ManaVortex& e, ManaVortexResult& r)
             r.action=2;
             r.mana=target;
             if (e.activate)
-                label(r.text,text.confirm(e.name,target-e.mana));
+                label(r.text,text.confirm(str::hero{e.name}, num::mana{target-e.mana}));
         }
     }
 }
@@ -395,14 +395,15 @@ void training(const Book& b, const ScreenCommand& e, ScreenCommandResult& r)
             const auto& text=b.text.town_training;
             const auto unit=b.name(offer.count==1 ? thingUnit : thingUnits,offer.target);
             const int slot=i%7+1;
-            list+="\n"+(i<7 ? text.garrison(offer.count,slot,unit) : text.visitor(offer.count,slot,unit));
+            list+="\n"+(i<7 ? text.garrison(num::count{offer.count}, num::slot{slot}, str::unit{unit})
+                : text.visitor(num::count{offer.count}, num::slot{slot}, str::unit{unit}));
         }
     }
     if (any) {
         r.action=RequestUpgrade;
         if (all) {
             r.prompt.kind=PromptQuestion;
-            label(r.prompt.text,b.text.town_training.confirm(price(b,total),list));
+            label(r.prompt.text,b.text.town_training.confirm(str::price{price(b,total)}, str::stacks{list}));
         }
     } else if (all) {
         r.action=RequestNotice;
@@ -413,8 +414,8 @@ void training(const Book& b, const ScreenCommand& e, ScreenCommandResult& r)
 void trainingHint(const Book& b, const ScreenHint& e, ScreenHintResult& r)
 {
     if (e.kind==HintUpgrade && enabled(e.enhancements,Upgrades))
-        label(r.message,b.text.town_training.offer(e.after,e.before,e.offer.count,
-            price(b,e.offer.price,e.wallet.resources)));
+        label(r.message,b.text.town_training.offer(str::after{e.after}, str::before{e.before}, num::count{e.offer.count},
+            str::price{price(b,e.offer.price,e.wallet.resources)}));
 }
 
 void shortcuts(const Book& b, const ScreenCommand& e, ScreenCommandResult& r)
@@ -460,14 +461,15 @@ void estimates(const Book& b, const ScreenHint& e, ScreenHintResult& r)
     const auto& text=b.text.quick_commands;
     if (e.kind==HintRoute) {
         if (e.cost<=0) label(r.message,text.unreachable(e.name));
-        else if (e.cost>e.available) label(r.message,text.longJourney(e.cost,e.name));
-        else label(r.message,text.route(e.cost,e.name,e.available-e.cost));
+        else if (e.cost>e.available) label(r.message,text.longJourney(num::cost{e.cost}, str::hero{e.name}));
+        else label(r.message,text.route(num::cost{e.cost}, str::hero{e.name}, num::remaining{e.available-e.cost}));
     } else if (e.kind==HintSurrender) {
-        label(r.message,e.cost>=0 ? text.surrender(e.available,e.cost) : text.funds(e.available));
+        label(r.message,e.cost>=0 ? text.surrender(num::available{e.available},
+            num::cost{e.cost}) : text.funds(e.available));
     } else if (e.kind==HintDate) {
         char time[32];
         std::snprintf(time,sizeof(time),"%02d:%02d:%02d",e.hour,e.minute,e.second);
-        label(r.message,e.battery>=0 ? text.clockAndBattery(e.battery,time) : text.clock(time));
+        label(r.message,e.battery>=0 ? text.clockAndBattery(num::battery{e.battery}, str::time{time}) : text.clock(time));
     }
 }
 
@@ -647,7 +649,7 @@ void quoteShelf(const Book& b, const GuildShelf& e, GuildTerms& r)
         !e.deck.count ? text.noneLeft() :
         e.spent ? text.alreadyPaid() :
         !r.offers ? text.insufficient() : text.ready();
-    label(r.hint,text.hint(e.name,open ? text.pending() : status));
+    label(r.hint,text.hint(str::spell{e.name}, str::status{open ? text.pending() : status}));
     label(r.popup,open ? text.pendingHelp() : text.replaceable(e.name));
     label(r.title,open ? text.unavailable() : text.available());
     label(r.about,open ? text.continueHelp() : text.beginHelp());

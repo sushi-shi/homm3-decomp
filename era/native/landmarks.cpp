@@ -202,14 +202,14 @@ void charity(const Book& b,const Visit& e,VisitResult& r)
         if (!e.wallet.resources[i]) {
             int amount=i==gold?100:1;
             gifts|=1<<i;
-            appendLine(list,text.resource(amount,goods[i]));
+            appendLine(list,text.resource(num::amount{amount}, str::resource{goods[i]}));
             r.payment.change[i]=amount;
         }
     const int training=b.measure("alms_house",Metric::Power,0,0,0,1,99);
     for (int i=0;i<4;++i)
         if (e.base[i]==floorFor(i) && std::max(e.base[i],e.power[i])<=99-training) {
             gifts|=1<<(7+i);
-            appendLine(list,text.training(training,primary[i]));
+            appendLine(list,text.training(num::points{training}, str::skill{primary[i]}));
             r.power[i]=training;
         }
     if (e.experience<b.measure("alms_house",Metric::Limit,0)) {
@@ -219,7 +219,7 @@ void charity(const Book& b,const Visit& e,VisitResult& r)
     }
     if (!gifts) return refuse(r,text.noNeed());
     if (e.human && !e.phase) {
-        ask(r,1,text.accept(list,e.movement));
+        ask(r,1,text.accept(str::gifts{list}, num::movement{e.movement}));
         r.memo[0]=gifts;
         r.memo[1]=e.movement;
         r.memo[2]=r.experience;
@@ -251,7 +251,8 @@ void exchange(const Book& b,const Visit& e,VisitResult& r)
             const int spent=(e.memo[pair/6]>>(5*(pair%6)))&31;
             int limit=std::min({allowance-spent,e.base[loss]-floorFor(loss),99-e.base[gain],99-e.power[gain]});
             if (limit<=0) continue;
-            rows.push_back({1+gain*4+loss,limit,text.trade(primary[loss],limit,primary[gain]),
+            rows.push_back({1+gain*4+loss,limit,text.trade(str::from{primary[loss]},
+                num::limit{limit}, str::to{primary[gain]}),
                             e.base[loss]-e.base[gain]-1});
         }
     }
@@ -295,7 +296,7 @@ void mushroom(const Book& b,const Visit& e,VisitResult& r)
     r.rank=3;
     r.temporary=1;
     r.personal[0]=e.week*7+1;
-    label(r.prompt,text.learned(r.personal[0],b.name(thingSkill,school)));
+    label(r.prompt,text.learned(num::day{r.personal[0]}, str::school{b.name(thingSkill,school)}));
     r.pictures[0]={20,3*school+5};
 }
 
@@ -311,7 +312,7 @@ void forget(const Book& b,const Visit& e,VisitResult& r)
     const int price=b.measure("market_of_time",Metric::Cost,0);
     const int movement=b.measure("market_of_time",Metric::Duration,0);
     if (e.movement<movement || e.wallet.resources[gold]<price)
-        return refuse(r,text.fee(price,movement));
+        return refuse(r,text.fee(num::gold{price}, num::movement{movement}));
     Rows rows;
     for (int id=0;id<28;++id) {
         if (!e.mastery[id] || (e.warfare && machine(id) && e.warfare!=id)) continue;
@@ -330,9 +331,9 @@ void forget(const Book& b,const Visit& e,VisitResult& r)
         }
         return refuse(r,text.skillChanged());
     }
-    const int choice=pick(e,r,1,text.pickSkill(price,movement),rows);
+    const int choice=pick(e,r,1,text.pickSkill(num::gold{price}, num::movement{movement}),rows);
     if (choice<0) return;
-    ask(r,2,text.confirm(price,movement,rows[choice].text));
+    ask(r,2,text.confirm(num::gold{price}, num::movement{movement}, str::skill{rows[choice].text}));
     r.pictures[0]={20,3*(rows[choice].id-1)+rows[choice].detail+2};
 }
 
@@ -423,8 +424,8 @@ template<class Messages> void teach(const Book& b,const Visit& e,VisitResult& r,
     auto offer=[&](Course kind,int subject,int price,const string& name,int score,int stamp,
                    ScrollSource source=ScrollSource{-1,0}) {
         int id=1+int(kind)*200+subject;
-        const string quote=purse<price ? text.shortOfGold(price,name) :
-                           price ? text.priced(price,name) : text.freeLesson(name);
+        const string quote=purse<price ? text.shortOfGold(num::gold{price}, str::lesson{name}) :
+                           price ? text.priced(num::gold{price}, str::lesson{name}) : text.freeLesson(name);
         rows.push_back({id,stamp,quote,purse<price ? 0 : score});
         offers.push_back({kind,subject,price,source});
     };
@@ -436,7 +437,8 @@ template<class Messages> void teach(const Book& b,const Visit& e,VisitResult& r,
             const int gain=primaryGain(b,stat);
             if (std::max(e.base[stat],e.power[stat])>99-gain) continue;
             const int cost=primaryCost(b,stat,e.base[stat]);
-            offer(Primary,stat,cost,text.train(gain,primary[stat]),std::max(5,90-cost/100),e.base[stat]);
+            offer(Primary,stat,cost,text.train(num::points{gain},
+                str::skill{primary[stat]}),std::max(5,90-cost/100),e.base[stat]);
         }
         const int skillId=catalog&31;
         if (catalog && skillId<28) {
@@ -548,14 +550,14 @@ string rewardName(const Book& b,const Trade& deal)
 {
     const auto& text=b.text.junk_merchant;
     switch (deal.reward) {
-    case Recruits: return text.troops(deal.amount,b.name(thingUnits,deal.id));
+    case Recruits: return text.troops(num::count{deal.amount}, str::troops{b.name(thingUnits,deal.id)});
     case Artifact: return b.name(thingArtifact,deal.id);
     case Spell: return text.learn(b.name(thingSpell,deal.id));
     case Power: return text.power(deal.amount);
     case Vision: return text.vision(deal.amount);
     case Mana: return text.mana(deal.amount);
     case Experience: return text.experience(deal.amount);
-    default: return text.resource(deal.amount,goods[deal.id]);
+    default: return text.resource(num::amount{deal.amount}, str::resource{goods[deal.id]});
     }
 }
 
@@ -613,7 +615,7 @@ void barter(const Book& b,const Visit& e,VisitResult& r)
             // A change in the hero's remaining capacity invalidates this quote.
             key=20000+d.amount;
         }
-        rows.push_back({key,slot,text.offer(name,rewardName(b,d)),1});
+        rows.push_back({key,slot,text.offer(str::item{name}, str::reward{rewardName(b,d)}),1});
         deals.push_back(d);
     }
     if (rows.empty()) {
@@ -673,10 +675,10 @@ void dwelling(const Book& b,const Visit& e,VisitResult& r)
         const int count=b.measure("mysterious_dwelling",Metric::Growth,0,1+slot%7,0,2,INT_MAX/7)-slot/7;
         price+=int64_t(e.costs[unit])*count;
         if (!recruit(e,r.stacks,unit,count)) fits=false;
-        appendLine(list,text.group(count,b.name(thingUnits,unit)));
+        appendLine(list,text.group(num::count{count}, str::troops{b.name(thingUnits,unit)}));
     }
     if (price>INT_MAX) return refuse(r,text.tooCostly());
-    const string quote=text.quote(list,int(price));
+    const string quote=text.quote(str::army{list}, num::gold{int(price)});
     if (!fits) return refuse(r,text.noRoom(quote));
     if (e.wallet.resources[gold]<price) return refuse(r,text.shortOfGold(quote));
     if (e.human) {
@@ -706,10 +708,10 @@ void palace(const Book& b,const Visit& e,VisitResult& r)
     if (e.phase==0 || e.phase==Machine) {
         const int entry=b.measure("palace_of_dreams",Metric::Duration,0);
         if (e.movement<entry || e.wallet.resources[gold]<stake)
-            return refuse(r,text.entranceFee(entry,stake));
+            return refuse(r,text.entranceFee(num::movement{entry}, num::stake{stake}));
         Rows machines{{1,0,text.resources(),1}};
         if (!pool.empty()) machines.push_back({2,0,text.artifacts(),roomInPack(e)?2:1});
-        int i=pick(e,r,Machine,text.enter(entry,stake),machines);
+        int i=pick(e,r,Machine,text.enter(num::movement{entry}, num::stake{stake}),machines);
         if (i<0) return;
         r.movement=e.movement-entry;
         r.memo[0]=machines[i].id;
@@ -721,7 +723,7 @@ void palace(const Book& b,const Visit& e,VisitResult& r)
     if (art && pool.empty()) return refuse(r,text.closed());
     if (e.memo[1]>=spins || e.wallet.resources[gold]<stake) return;
     if (e.human && e.phase!=Spin) {
-        ask(r,Spin,text.spin(e.memo[1]+1,spins,stake)+
+        ask(r,Spin,text.spin(num::number{e.memo[1]+1}, num::spins{spins}, num::stake{stake})+
             (art && !roomInPack(e) ? "\n"+text.packFull() : ""));
         return;
     }
@@ -754,7 +756,7 @@ void palace(const Book& b,const Visit& e,VisitResult& r)
             const auto balance=int64_t(e.wallet.resources[resourceId])+r.payment.change[resourceId];
             int amount=int(std::min<int64_t>({INT_MAX,reward,INT_MAX-balance}));
             r.payment.change[resourceId]+=amount;
-            receipt=text.wonResources(amount,goods[resourceId]);
+            receipt=text.wonResources(num::amount{amount}, str::resource{goods[resourceId]});
         }
     }
     for (int i=0;i<3;++i) r.pictures[i]=art ? Picture{8,reels[i]} : Picture{reels[i],0};
@@ -806,7 +808,7 @@ void skull(const Book& b,const Visit& e,VisitResult& r)
         if (e.phase<=Kind) {
             const Rows kinds{{1,0,text.artifact()},{2,0,text.spellScroll()},{3,0,text.box()}};
             const string notice=e.state[0]!=e.week ? text.noArtifact()+"\n" : "";
-            int i=pick(e,r,Kind,notice+text.search(price,searches-used),kinds);
+            int i=pick(e,r,Kind,notice+text.search(num::gold{price}, num::remaining{searches-used}),kinds);
             if (i<0) return;
             r.memo[0]=kinds[i].id-1;
         }
@@ -827,7 +829,7 @@ void skull(const Book& b,const Visit& e,VisitResult& r)
                 id=rows[i].id-1;
             }
             r.memo[1]=id;
-            ask(r,Pay,text.confirm(price,findName(b,kind,id)));
+            ask(r,Pay,text.confirm(num::gold{price}, str::item{findName(b,kind,id)}));
             return;
         }
         if (e.choice!=1) { r.reply=VisitReplyCancel; return; }
@@ -847,8 +849,9 @@ void skull(const Book& b,const Visit& e,VisitResult& r)
     const string name=findName(b,e.search,e.match);
     if (e.phase==Answer) {
         const int fee=e.memo[2];
-        ask(r,Directions,e.targetZ ? text.underground(directionsCost,name,goods[fee]) :
-                                    text.surface(directionsCost,name,goods[fee]));
+        ask(r,Directions,e.targetZ ? text.underground(num::amount{directionsCost},
+            str::item{name}, str::resource{goods[fee]}) :
+                                    text.surface(num::amount{directionsCost}, str::item{name}, str::resource{goods[fee]}));
         return;
     }
     if (e.phase==Directions) {
@@ -866,12 +869,12 @@ void skull(const Book& b,const Visit& e,VisitResult& r)
             direction+=dy<0 ? text.north(std::abs(dy)) : text.south(dy);
         }
         if (!dx && !dy) direction=e.targetZ ? text.below() : text.above();
-        label(r.prompt,text.location(direction,name));
+        label(r.prompt,text.location(str::direction{direction}, str::item{name}));
         next(r,Reveal);
         return;
     }
     if (e.phase==Reveal) {
-        ask(r,View,text.reveal(viewCost,name));
+        ask(r,View,text.reveal(num::gold{viewCost}, str::item{name}));
         return;
     }
     if (e.phase==View) {
@@ -889,7 +892,7 @@ void skull(const Book& b,const Visit& e,VisitResult& r)
     if (!fee || (!e.mithril && !e.wallet.resources[resource::mithril])) return;
     if (e.phase==Offer) {
         r.memo[2]=fee;
-        ask(r,Deliver,text.deliver(name,fee));
+        ask(r,Deliver,text.deliver(str::item{name}, num::mithril{fee}));
     } else if (e.phase==Deliver && e.choice==1) {
         if (fee!=e.memo[2] || e.wallet.resources[resource::mithril]<fee)
             return refuse(r,text.deliveryCost());
@@ -926,7 +929,7 @@ void townsForOrder(const Book& b,const TownList& e,TownListResult& r)
     label(r.title,text.chooseTown());
     const int shown=std::min(e.count,11);
     for (int i=0;i<shown;++i)
-        label(r.labels[i],text.town(towns[e.towns[i]],e.names[i]));
+        label(r.labels[i],text.town(str::faction{towns[e.towns[i]]}, str::name{e.names[i]}));
     label(r.labels[shown],text.leave());
 }
 
@@ -939,14 +942,14 @@ void order(const Book& b,const TownOrders& e,TownOrdersResult& r)
         const auto& t=e.offers[i];
         if (t.unit<0 || t.count<=0) continue;
         ResourceDelta price{};
-        string quote=text.troops(t.count,t.name);
+        string quote=text.troops(num::count{t.count}, str::troops{t.name});
         bool affordable=true;
         for (int k=gold;k>=0;--k) {
             if (!t.unitCost[k]) continue;
             const int amount=t.unitCost[k]*t.count;
             price.change[k]=-amount;
             affordable&=amount<=e.wallet.resources[k];
-            quote+="  "+text.price(amount,goods[k]);
+            quote+="  "+text.price(num::amount{amount}, str::resource{goods[k]});
         }
         any=true;
         if (e.human && e.choice<0) {
@@ -1077,7 +1080,7 @@ void altar(const Book& b,const Visit& e,VisitResult& r)
                 if (choices[i][town].empty()) { count=0; break; }
                 ++count;
             }
-            if (count) rows.push_back({town+1,count,text.faction(count,towns[town]),
+            if (count) rows.push_back({town+1,count,text.faction(num::count{count}, str::faction{towns[town]}),
                                        town==e.town ? 20 : count});
         }
         int i=pick(e,r,Faction,text.chooseFaction(),rows);

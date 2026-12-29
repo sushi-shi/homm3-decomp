@@ -45,7 +45,7 @@ void stare(const Book& b, const StackAction& e, StackActionResult& r)
     r.action = Stare;
     r.damage = damage;
     r.rank = INT_MAX - std::max(1,bounded(int64_t(damage) * std::max(1,e.fight) / e.targetHp));
-    const auto text = b.text.death_stare.forecast(damage,deaths,e.targetName);
+    const auto text = b.text.death_stare.forecast(num::damage{damage}, num::killed{deaths}, str::target{e.targetName});
     label(r.hover,text);
     label(r.log,text);
 }
@@ -96,7 +96,8 @@ void sacrifice(const Book& b, const StackAction& e, StackActionResult& r)
     r.action = Sacrifice;
     r.count = int((total+e.hp-1)/e.hp);
     r.lost = int(int64_t(r.count)*e.hp-total);
-    const auto text = b.text.devils_sacrifice.forecast(e.targetName,recovered,e.name);
+    const auto text = b.text.devils_sacrifice.forecast(str::donor{e.targetName},
+        num::health{recovered}, str::recipient{e.name});
     label(r.hover,text);
     label(r.log,text);
 }
@@ -133,7 +134,7 @@ void suppressionInfo(const Book& b, const Description& e, DescriptionResult& r)
 {
     const auto& text = b.text.elemental_suppression;
     if (e.kind == SkillText && e.id == skill::eagleEye) {
-        label(r.text,e.rank ? text.training(e.rank,e.rankName) : text.skill());
+        label(r.text,e.rank ? text.training(num::points{e.rank}, str::rank{e.rankName}) : text.skill());
     } else if (e.kind == SpecialtyText && !e.ability && e.subject == skill::eagleEye) {
         label(r.text,text.specialty());
     } else if (e.kind == ArtifactText && e.id >= item::birdOfPerception && e.id <= item::emblemOfCognizance) {
@@ -211,7 +212,8 @@ void camp(const Book& b, const CompanyRelations& e, CompanyRelationsResult& r)
         const int risk = b.measure("creature_relationships",Metric::Chance,1400,e.diplomacy,e.luck);
         if (succeeds(b,std::min(10000,risk*(1-std::min(0,e.morale)))))
             label(r.notes[0],b.text.creature_relationships.quarrel(
-                b.name(thingUnits,pair.species[0][0]),e.hero,b.name(thingUnits,pair.species[1][0])));
+                str::first{b.name(thingUnits,pair.species[0][0])}, str::hero{e.hero},
+                    str::second{b.name(thingUnits,pair.species[1][0])}));
         return;
     }
     // A single draw can train either or both sides. The probability is
@@ -224,7 +226,8 @@ void camp(const Book& b, const CompanyRelations& e, CompanyRelationsResult& r)
         const auto& line = pair.species[side];
         for (int i=0; i<7; ++i)
             if (e.troops[i].unit == line[0] && e.troops[i].count > 0) r.units[i] = line[1];
-        note += "\n" + b.text.creature_relationships.trained(b.name(thingUnits,line[0]),b.name(thingUnits,line[1]));
+        note += "\n" + b.text.creature_relationships.trained(str::pupils{b.name(thingUnits,line[0])},
+            str::veterans{b.name(thingUnits,line[1])});
     }
     if (!note.empty()) label(r.notes[0],b.text.creature_relationships.training(e.hero)+note);
 }
@@ -621,13 +624,13 @@ void perksInfo(const Book& b, const Description& e, DescriptionResult& r)
     std::string text = r.text;
     const auto& hint = b.text.enhanced_monsters;
     for (const auto& p : blows)
-        if (p.unit == e.id) text += " "+hint.melee(p.chance,b.name(thingSpell,p.spell));
+        if (p.unit == e.id) text += " "+hint.melee(num::chance{p.chance}, str::spell{b.name(thingSpell,p.spell)});
     for (const auto& p : shots)
-        if (p.unit == e.id) text += " "+hint.ranged(p.chance,b.name(thingSpell,p.spell));
+        if (p.unit == e.id) text += " "+hint.ranged(num::chance{p.chance}, str::spell{b.name(thingSpell,p.spell)});
     for (const auto& w : wards) if (w.unit == e.id) text += " "+b.name(thingSpell,w.spell)+".";
     for (const auto& el : elements)
         if (el.base == e.id || el.upgrade == e.id)
-            text += " "+hint.elemental(b.name(thingSpell,el.boon),b.name(thingSpell,el.shield));
+            text += " "+hint.elemental(str::boon{b.name(thingSpell,el.boon)}, str::shield{b.name(thingSpell,el.shield)});
     switch (e.id) {
     case c::wight: text += " "+hint.chill(); break;
     case c::wraith: case c::manticore: text += " "+hint.paralyze(); break;

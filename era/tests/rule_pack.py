@@ -23,6 +23,12 @@ def text_contracts():
     rewrite = messages.compile_text("{{{spell}}}\nLearn {spell} for {gold:int} gold?")
     require(original["fields"] == rewrite["fields"] == ["gold:int", "spell"],
             "a wording change altered the native signature")
+    def contract(phrase):
+        return messages.headers({"lesson": {"messages": {"offer": phrase}}})
+
+    require(contract(original) == contract(rewrite), "wording change would rebuild native calls")
+    require(contract(original) != contract(messages.compile_text("{cost:int} for {spell}")),
+            "renamed argument kept its old contract")
     values = ["1250", "Magic Arrow"]
     rendered = "".join(values[p] if isinstance(p, int) else p or "\n" for p in rewrite["pieces"])
     require(rendered == "{Magic Arrow}\nLearn Magic Arrow for 1250 gold?", "literal braces or reordering")

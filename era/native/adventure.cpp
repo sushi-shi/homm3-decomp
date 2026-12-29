@@ -100,7 +100,7 @@ void stock(const Book& game, const AdventureQuery& e, AdventureQueryResult& r)
     if (e.purpose != QueryPurposePopup || (kind != Dwelling && kind != MultipleDwelling) ||
         e.stock.owner < 0 || !e.stock.ally || e.stock.heroOnSite) return;
     r.handled = 1;
-    label(r.hint,game.text.dwelling_hint.owner(e.stock.ownerName,e.stock.site));
+    label(r.hint,game.text.dwelling_hint.owner(str::owner{e.stock.ownerName}, str::site{e.stock.site}));
 }
 
 void hiring(const Book&, const AdventureQuery& e, AdventureQueryResult& r)
@@ -147,7 +147,8 @@ void advertise(const Book& game, const AdventureQuery& e, AdventureQueryResult& 
         !e.offer.visit.human || !e.band.item[0]) return;
     r.handled = 1;
     const auto& loot = game.text.monster_artifacts;
-    label(r.hint,e.band.count == 1 ? loot.carrier(e.band.name,e.band.item) : loot.band(e.band.name,e.band.item));
+    label(r.hint,e.band.count == 1 ? loot.carrier(str::creature{e.band.name},
+        str::item{e.band.item}) : loot.band(str::creatures{e.band.name}, str::item{e.band.item}));
 }
 
 void spoils(const Book& game, const AdventureEnd& e, AdventureEndResult& r)
@@ -209,7 +210,8 @@ void barter(const Book& game, const AdventureUse& e, AdventureUseResult& r)
     // Reuse the lowest surrendered slot. The exchange fits even with
     // seven stacks and never changes the rank or banner of a survivor.
     order.army[slot] = {VisitUnitConvert,offer->product,int(n)};
-    label(r.text,game.text.neutral_exchange.exchange(offered,troops(game,offer->product,int(n))));
+    label(r.text,game.text.neutral_exchange.exchange(str::offered{offered},
+        str::reward{troops(game,offer->product,int(n))}));
     r.pictures[0] = {Unit,offer->product};
     give(r,AdventureConfirm);
     r.options[1].id = 2;
@@ -278,7 +280,7 @@ void tutor(const Book& game, const AdventureUse& e, AdventureUseResult& r)
     if (reason.empty() && s.visit.wallet.resources[resource::gold] < cost) reason = game.text.scholars.poor();
     r.pictures[0] = lessonIcon(lesson,lesson.mastery+1);
     r.pictures[1] = {resource::gold,cost};
-    const std::string title = game.text.scholars.lesson(cost,lesson.name);
+    const std::string title = game.text.scholars.lesson(num::gold{cost}, str::subject{lesson.name});
     label(r.text,reason.empty() ? title : title + "\n\n" + reason);
     if (!reason.empty()) return;
     auto& change = give(r,AdventureConfirm);
@@ -314,13 +316,13 @@ void witch(const Book& game, const AdventureUse& e, AdventureUseResult& r)
         r.pictures[1] = {resource::gold,fee};
         if (v.wallet.resources[resource::gold] < fee) {
             r.mode = AdventureRefuse;
-            label(r.text,game.text.witch_huts.poor(fee,name));
+            label(r.text,game.text.witch_huts.poor(num::gold{fee}, str::skill{name}));
             return;
         }
         auto& next = give(r,AdventureConfirm);
         next.promote = 1;
         next.payment.change[resource::gold] = -fee;
-        label(r.text,game.text.witch_huts.advanced(fee,name));
+        label(r.text,game.text.witch_huts.advanced(num::gold{fee}, str::skill{name}));
         return;
     }
     if (!v.human) {
@@ -365,7 +367,7 @@ void readRune(const Book& game, const AdventureQuery& e, AdventureQueryResult& r
     const auto& s = e.offer;
     if (s.visit.object != Obelisk || e.purpose != QueryPurposePopup || !s.used || !s.freeSpell) return;
     r.handled = 1;
-    label(r.hint,game.text.obelisk_runes.rune(e.hint,game.name(thingSpell,s.freeSpell)));
+    label(r.hint,game.text.obelisk_runes.rune(str::hint{e.hint}, str::spell{game.name(thingSpell,s.freeSpell)}));
     r.picture = {Spell,s.freeSpell};
 }
 
@@ -525,8 +527,8 @@ bool upgradePrize(const Book& game, const AdventureUse& e, AdventureUseResult& r
     train.prize = CacheUpgrade;
     train.prizeId = slot;
     const auto& old = v.army[slot];
-    label(r.text,game.text.trapped_chests.upgrade(troops(game,old.unit,old.count),
-          game.name(old.count == 1 ? thingUnit : thingUnits,c.upgrades[slot])));
+    label(r.text,game.text.trapped_chests.upgrade(str::troops{troops(game,old.unit,old.count)},
+          str::upgrade{game.name(old.count == 1 ? thingUnit : thingUnits,c.upgrades[slot])}));
     r.pictures[0] = {resource::gold,gold};
     r.pictures[1] = {Unit,c.upgrades[slot]};
     return true;
@@ -610,7 +612,7 @@ bool tomes(const Book& game, const AdventureCache& c, AdventureUseResult& r)
         options[i] = c.mastery[id] == 1 ? books.advanced(c.skillNames[id]) : books.expert(c.skillNames[id]);
         label(option.after,books.studied(c.skillNames[id]));
     }
-    label(r.text,books.chooseTome(options[0],options[1]));
+    label(r.text,books.chooseTome(str::first{options[0]}, str::second{options[1]}));
     return true;
 }
 
@@ -644,7 +646,7 @@ void documents(const Book& game, const AdventureUse& e, AdventureUseResult& r)
         first.mana = mana;
         r.pictures[0] = {resource::gold,gold};
         r.pictures[1] = {Mana,mana};
-        label(r.text,game.text.deed_chests.gainMana(gold,mana));
+        label(r.text,game.text.deed_chests.gainMana(num::gold{gold}, num::mana{mana}));
         return;
     }
     choosePrize(r,1);
@@ -655,7 +657,7 @@ void documents(const Book& game, const AdventureUse& e, AdventureUseResult& r)
     second.mana = mana;
     r.pictures[0] = {Spell,first.prizeId};
     r.pictures[1] = {Mana,mana};
-    label(r.text,game.text.deed_chests.chooseScroll(gold,mana,c.spellNames[rank-1]));
+    label(r.text,game.text.deed_chests.chooseScroll(num::gold{gold}, str::spell{c.spellNames[rank-1]}, num::mana{mana}));
 }
 }
 

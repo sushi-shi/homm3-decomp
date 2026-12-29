@@ -73,7 +73,8 @@ def compile_feature(feature, content):
 
 def headers(modules):
     """Emit the engine's typed calls and link contracts, never the wording."""
-    members, link = [], []
+    tags = {"num": set(), "str": set()}
+    members, link = ["struct Messages {"], []
     for feature, content in sorted(modules.items()):
         if "messages" not in content:
             continue
@@ -85,13 +86,30 @@ def headers(modules):
         link.extend([f'    if (feature == "{feature}") {{', f'        data.record({{{names}}});'])
         for key, pattern in patterns:
             fields = pattern["fields"]
-            types = ", ".join("int64_t" if field.endswith(":int") else "std::string" for field in fields)
+            if len(fields) > 1:
+                args = []
+                for field in fields:
+                    name, _, spec = field.partition(":")
+                    if name in RESERVED or "__" in name:
+                        raise ValueError(f"{feature}.{key} invalid argument name {name}")
+                    tag = "num" if spec else "str"
+                    tags[tag].add(name)
+                    args.append(f"{tag}::{name}")
+                members.append(f"        NamedMessage<{', '.join(args)}> {key};")
+            else:
+                arg = ("int64_t" if fields[0].endswith(":int") else "std::string") if fields else ""
+                members.append(f"        Message<{arg}> {key};")
             quoted = ", ".join(f'"{field}"' for field in fields)
-            members.append(f"        Message<{types}> {key};" + (" // " + ", ".join(fields) if fields else ""))
-            link.append(f'        {feature}.{key}.bind(data.at("{key}"), {{{quoted}}});')
+            link.append(f'        {feature}.{key}.load(data, "{key}", {{{quoted}}});')
         members.append(f"    }} {feature};")
         link.extend(["        return;", "    }"])
-    return {"native_messages.inc": members, "native_messages_link.inc": link}
+    members.extend(["    void load(const std::string& feature, const Rules::Node& data);", "};"])
+    declarations = []
+    for tag, value in (("num", "int64_t"), ("str", "std::string")):
+        declarations.append(f"namespace {tag} {{")
+        declarations.extend(f"struct {name} {{ {value} value; }};" for name in sorted(tags[tag]))
+        declarations.append("}")
+    return {"native_messages.inc": declarations + members, "native_messages_link.inc": link}
 
 
 if __name__ == "__main__":
