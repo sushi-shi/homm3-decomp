@@ -720,6 +720,9 @@ event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=int
 # The computer asks what a visit is worth to its hero. "value" and the result
 # start as the game's own estimate. At zero the hero does not go there.
 event("Weighing", dict(hero=Ref("Hero"), object=Ref("Object"), value=integer), dict(value=integer), preview=True)
+# A band has grown for the week. "base" is its new size, and "value" starts
+# as what the game makes of it, never more than 4,000 for the first time.
+event("BandGrowth", dict(object=Ref("Object"), base=stock), dict(value=stock), preview=True)
 # The player points at a map object or right-clicks it. The result starts
 # as the game's own text. "hero" is the selected hero of that player, and
 # "object" is the entrance where the object has one. A popup can show one
@@ -2580,14 +2583,6 @@ event("BattleResult", dict(stage=Choice("casualties experience screen aftermath 
 # The first day of a map and each Monday. The new settings go into the save.
 event("ChallengeWeek",dict(options=challenge),
       dict(promote=bool, armies=bool, doubled=bool, banks=bool, guards=integer, reward=integer))
-event("StackGrowth",dict(options=challenge, unit=creatureId, tier=Range(0,7),
-                         count=stock, capDay=stock, upgrade=creatureId, upgrades=amount, monsters=amount,
-                         stored=stock),
-      dict(unit=creatureId, count=stock, capDay=stock))
-# How far a stack of 4000 has grown. "slots" is 0 for the name on the map and
-# -1 for the number itself.
-event("Legion",dict(options=challenge, tier=Range(-1,7), count=Range(0,4095), capDay=stock, slots=Range(-1,7)),
-      dict(each=amount, grown=bool, total=stock, name=Text(80)))
 event("BankGrowth",dict(options=challenge, tiers=Array(Range(-1,7),7)),dict(extra=Array(stat,7)))
 
 # Resource loading starts with the spreadsheet's four weighted encounters.

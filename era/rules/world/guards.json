@@ -55,8 +55,8 @@
   "neutral_growth": {
     "description": "Wandering bands start larger, grow faster and may upgrade each week. Their numbers can exceed 4,000. Lower tiers grow faster and have higher limits.",
     "events": {
-      "StackGrowth": "wandering_bands.reinforce",
-      "Turn": "wandering_bands.training"
+      "BandGrowth": "wandering_bands.reinforce",
+      "TurnStarted": {"rule": "wandering_bands.training", "priority": 10001}
     },
     "attributes": ["growth", "limit"],
     "bindings": [

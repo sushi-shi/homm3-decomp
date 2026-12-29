@@ -7,6 +7,7 @@
 #include "era_creatures.h"
 #include "era_landmarks.h"
 #include "era_options.h"
+#include "era_skills.h"
 #include "era_store.h"
 #include "era_world_api.h"
 
@@ -150,6 +151,17 @@ static int priceOf(const TCreatureTypeTraits& self, Call& c, bool usual)
 
 int creatureCost(TCreatureTypeTraits& self, Call& c) { return priceOf(self, c, false); }
 int creatureUsualCost(TCreatureTypeTraits& self, Call& c) { return priceOf(self, c, true); }
+// Towns pair their creatures, and the pairs need not be neighbors in the
+// table. Both forms belong to one tier.
+int creatureTownUpgrade(TCreatureTypeTraits& self, Call& c)
+{
+    if (unsigned(self.townType) >= kNumTownTypes || unsigned(self.level) >= kNumCreatureTypesPerTown ||
+        originalDwelling(self.townType, self.level) != c.id)
+        return handle(c, -1);
+    const int next = originalDwelling(self.townType, self.level + kNumCreatureTypesPerTown);
+    return handle(c, next != c.id && findCreature(next) && creatureTable[next].level == self.level ? next : -1);
+}
+
 int creatureGrowth(TCreatureTypeTraits& self, Call& c) { return number(c, self.growthRate); }
 int creatureGrowthSet(TCreatureTypeTraits& self, Call& c)
 {

@@ -293,37 +293,6 @@ void objectWalkDone(const Listener& listener, const Turn& e, const TurnResult& r
     }
 }
 
-// Diff_Funtion_86 for each stack that grows and does not simply join.
-static void growAll(const std::vector<type_point>& monsters,const Challenge& options)
-{
-    StackGrowth e={{0}};
-    e.options=options;
-    e.monsters=min(1000000,int(monsters.size()));
-    for (int i=0;i<monsters.size();++i) {
-        const type_point& p=monsters[i];
-        NewmapCell* c=gpGame->get_cell(p);
-        int unit=c->objectIndex;
-        if (!unitAvailable(unit) || c->monster_info.dont_grow || !monsterMood(*c) ||
-            unsigned(akCreatureTypeTraits[unit].level)>7)
-            continue;
-        e.unit=unit;
-        e.tier=akCreatureTypeTraits[unit].level;
-        e.count=c->monster_info.qty;
-        e.capDay=max(0,read(NeutralCapDay,tile(p)));
-        e.upgrade=weeklyUpgrade(unit,e.tier);
-        StackGrowthResult r={unit,e.count,e.capDay};
-        if (!emit(e,r))
-            return;
-        if (r.unit!=unit && r.unit==e.upgrade && replaceMonster(c,p,r.unit,r.count)) {
-            ++e.upgrades;
-            c=gpGame->get_cell(p);
-        }
-        c->monster_info.qty=r.count;
-        if (r.capDay!=e.capDay)
-            store(NeutralCapDay,tile(p),r.capDay);
-    }
-}
-
 void challengeDay()
 {
     if (!handles(onChallengeWeek) || gpGame->get_current_turn()!=1)
@@ -335,12 +304,10 @@ void challengeDay()
     if (!emit(e,r))
         return;
     std::vector<type_point> monsters;
-    if (r.promote || r.armies)
+    if (r.promote)
         placedMonsters(monsters);
     if (r.promote)
         promoteAll(monsters);
-    if (r.armies)
-        growAll(monsters,e.options);
     if (e.options.day==1)
         store(ChallengeChoice,DoubledStart,r.doubled);
     if (r.guards>=0) {
@@ -358,91 +325,6 @@ void challengeDay()
                     c->creature_bank_info.index<gpGame->creature_banks.size())
                     bankGrowth(c->get_creature_bank().guards);
             }
-}
-
-// ------------------------------------------------------- beyond 4000 creatures
-
-// Only map stacks have a tile and a recorded growth date. Other army
-// estimates, including bank hints, use the normal army size categories.
-const char* legionName(const type_point& p)
-{
-    static char s_name[80];
-    if (!handles(onLegion) || !gpGame || !p.is_valid() || unsigned(p.x)>=MAP_WIDTH ||
-        unsigned(p.y)>=MAP_HEIGHT || unsigned(p.z)>=gpGame->GetNumMapLevels())
-        return NULL;
-    const NewmapCell* c=gpGame->get_cell(p);
-    if (c->type!=MONSTER || c->monster_info.qty!=4000 || !unitAvailable(c->objectIndex))
-        return NULL;
-    Legion e={{0}};
-    challenge(e.options);
-    e.tier=akCreatureTypeTraits[c->objectIndex].level;
-    e.count=c->monster_info.qty;
-    e.capDay=max(0,read(NeutralCapDay,tile(p)));
-    LegionResult r={0};
-    if (!emit(e,r) || !*r.name)
-        return NULL;
-    strcpy(s_name,r.name);
-    return s_name;
-}
-
-// More creatures than the map can count join their stacks for one battle.
-bool raiseLegion(const type_point& p,armyGroup& group)
-{
-    if (!handles(onLegion) || !p.is_valid())
-        return false;
-    const NewmapCell* c=gpGame->get_cell(p);
-    if (c->type!=MONSTER || !unitAvailable(c->objectIndex))
-        return false;
-    Legion e={{0}};
-    challenge(e.options);
-    e.tier=-1;
-    e.count=c->monster_info.qty;
-    e.capDay=max(0,read(NeutralCapDay,tile(p)));
-    int i;
-    for (i=6;i>=0;--i)
-        if (unitAvailable(group.armies[i]) && group.numTroops[i]>0) {
-            ++e.slots;
-            e.tier=akCreatureTypeTraits[group.armies[i]].level;
-        }
-    LegionResult r={0};
-    if (!e.slots || !emit(e,r) || !r.grown || r.each<=0)
-        return false;
-    for (i=0;i<7;++i)
-        if (unitAvailable(group.armies[i]) && group.numTroops[i]>0)
-            group.numTroops[i]+=r.each;
-    return true;
-}
-
-int legionSize(const NewmapCell* c,const type_point& p)
-{
-    if (!handles(onLegion) || c->type!=MONSTER || !unitAvailable(c->objectIndex))
-        return 0;
-    Legion e={{0}};
-    challenge(e.options);
-    e.tier=akCreatureTypeTraits[c->objectIndex].level;
-    e.count=c->monster_info.qty;
-    e.capDay=max(0,read(NeutralCapDay,tile(p)));
-    e.slots=-1;
-    LegionResult r={0};
-    return emit(e,r) ? r.total : 0;
-}
-
-// The enlarged stack won. Line 2617 protects it on retreat. Otherwise
-// retain casualties and cap the result before the 12-bit map write.
-void settleLegion(const type_point& point,armyGroup& group,bool retreated,bool surrendered)
-{
-    const NewmapCell* cell=gpGame->get_cell(point);
-    if (cell->type!=MONSTER || !unitAvailable(cell->objectIndex))
-        return;
-    const TCreatureType base=cell->GetCreatureType();
-    const TCreatureType upgraded=UpgradedCreatureType(base);
-    int left=group.get_creature_total(base);
-    if (upgraded!=eCreatureNone && upgraded!=base)
-        left+=group.get_creature_total(upgraded);
-    if ((retreated && !surrendered) || left>4000) {
-        group.Initialize();
-        group.Add(base,4000,0);
-    }
 }
 
 // ---------------------------------------------------------------- the options

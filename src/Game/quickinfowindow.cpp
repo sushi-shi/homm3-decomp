@@ -13,7 +13,7 @@
 #include "winmgr.h"
 
 TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
-    TCreatureType id, i32 count, TDisposition disposition, i32 cost, const char* sizeName)
+    TCreatureType id, i32 count, TDisposition disposition, i32 cost)
     : TDialogBox(0, 0, 256, 256,
                  SAVEBACK | DROP_SHADOW)
 {
@@ -33,7 +33,7 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
         }
     } else {
         sprintf(gText, "%s %s",
-                sizeName ? sizeName : armyGroup::GetArmySizeName(count, ARMY_SIZE_MONSTER),
+                armyGroup::GetArmySizeName(count, ARMY_SIZE_MONSTER),
                 GetArmyName(id));
     }
 

@@ -2870,9 +2870,7 @@ void advManager::WriteRollover(NewmapCell* testCell, i32 rx, i32 ry, const type_
                 sprintf(gText, "%s: %d", GetArmyName(testCell->GetCreatureType()),
                     testCell->monster_info.qty);
             else {
-                const char* size = Era::legionName(where);
-                if (!size)
-                    size = armyGroup::GetArmySizeName(testCell->monster_info.qty, ARMY_SIZE_MONSTER);
+                const char* size = armyGroup::GetArmySizeName(testCell->monster_info.qty, ARMY_SIZE_MONSTER);
                 const char* name = GetArmyName(testCell->GetCreatureType());
                 if (Era::namingMap())
                     copyMapHint(gText, Era::mapHint(Era::MonsterHint, size, name));
@@ -6845,8 +6843,7 @@ void advManager::MonsterQuickView(const NewmapCell* cell, i32 cellx, i32 celly)
             TQuickCreatureWindow::ViewAll, id, count, disposition, cost);
     } else {
         infowin = new TQuickCreatureWindow(TQuickCreatureWindow::ViewNone, id,
-                                          count, TQuickCreatureWindow::Flee, 0,
-                                          Era::legionName(point));
+                                          count, TQuickCreatureWindow::Flee, 0);
     }
     infowin->x = limit(infowin->width / 2, cellx * ADV_TILE_SIZE,
                       SCREEN_WIDTH - infowin->width / 2 - 1)

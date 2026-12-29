@@ -252,6 +252,15 @@ void visited(const hero& who, const type_point& at, bool human)
     World::settle();
 }
 
+int bandGrowth(const type_point& at, int grown, int size)
+{
+    if (!handles(onBandGrowth))
+        return size;
+    BandGrowth e = { square(at), grown };
+    BandGrowthResult r = { size };
+    return emit(e, r) && r.value > 0 ? r.value : size;
+}
+
 int weighed(const hero& who, const type_point& at, int value)
 {
     if (!handles(onWeighing) || !inPlay(who) || !at.is_valid())

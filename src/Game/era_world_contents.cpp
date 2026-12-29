@@ -11,6 +11,8 @@
 #include "era_calendar.h"
 #include "era_dwelling_types.h"
 #include "era_garrison.h"
+#include "era_mixed.h"
+#include "era_ranks.h"
 #include "era_sites.h"
 #include "resourcemanager.h"
 #include "seerhut.h"
@@ -77,7 +79,7 @@ int objectAmount(NewmapCell& self, Call& c)
     case CAMPFIRE: return number(c, int(self.extraInfo) >> 4);
     case WINDMILL: return number(c, self.wind_mill_info.amount);
     case TREASURE_CHEST: return number(c, self.treasure_info.is_artifact ? 0 : self.treasure_info.gold_amount * 500);
-    case MONSTER: return number(c, self.monster_info.qty);
+    case MONSTER: return number(c, bandSize(self, squarePoint(c.id)));
     default: {
         int resource, amount;
         return number(c, siteStock(self, resource, amount) ? amount : 0);
@@ -115,9 +117,9 @@ int objectAmountSet(NewmapCell& self, Call& c)
         self.treasure_info.gold_amount = amount / 500;
         return keep(self);
     case MONSTER:
-        if (!amount || amount > 4095)
-            return refuse(c, "a band has 1 to 4095 creatures");
-        self.monster_info.qty = amount;
+        if (!amount)
+            return refuse(c, "a band needs at least one creature");
+        setBandSize(self, squarePoint(c.id), amount);
         return keep(self);
     default:
         return refuse(c, "this object holds no amount");
@@ -255,6 +257,34 @@ int objectGrowsSet(NewmapCell& self, Call& c)
         return refuse(c, "only a band grows");
     self.monster_info.dont_grow = !c.args[0];
     return keep(self);
+}
+
+// The band keeps everything but its kind. Companions of other kinds stay,
+// and the promoted creature takes the places of the old one.
+int objectBecome(NewmapCell& self, Call& c)
+{
+    const int unit = c.args[0], before = self.objectIndex;
+    const type_point at = squarePoint(c.id);
+    if (self.type != MONSTER || !self.is_trigger || !unitAvailable(before))
+        return refuse(c, "only a band can change its kind");
+    if (!ordinaryUnit(unit) || !hasTemplate(MONSTER, unit) || unit == before)
+        return refuse(c, "this game lacks the creature");
+    armyGroup roster;
+    const bool formed = bandRoster(self, at, roster);
+    const int treasure = read(MonsterLoot, tile(at));
+    if (!replaceSite(&self, at, MONSTER, unit, int(self.extraInfo), EraseAndPlace))
+        return refuse(c, "the band does not fit here");
+    NewmapCell& cell = *gpGame->get_cell(at);
+    if (treasure)
+        store(MonsterLoot, tile(at), treasure);
+    if (formed) {
+        for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
+            if (roster.armies[i] == before)
+                roster.armies[i] = TCreatureType(unit);
+        cell.monster_info.qty = rememberBand(cell, at, roster);
+    }
+    changed(true);
+    return keep(cell);
 }
 
 // ------------------------------------------------- what the map asks for

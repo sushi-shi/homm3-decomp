@@ -5345,7 +5345,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     Era::HourglassBattle hourglass;
     hero* summoner = NULL;
     bool neutral = false;
-    bool raised = false;
     bool abandoned = false;
     Era::ComputerBattle notes;
     Era::SkeletonLimit skeletons;
@@ -5407,8 +5406,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         rightHero = guest;
     preparation.encounter(leftHero, rightHero, leftHuman, !people && !computers);
     skills.begin(leftHero,rightHero,leftArmyGroup,rightArmyGroup,leftHuman || rightHuman);
-    if (leftHuman && neutral)
-        raised = Era::raiseLegion(point, *rightArmyGroup);
     if (!rightHero || guest)
         Era::awaitVisitor(leftHero, guest, iRightPlayer, leftHuman);
     if (rightArmyGroup)
@@ -5757,8 +5754,6 @@ combatFinished:
         if (!guest && !rightWon)
             Era::fallen(rightHero);
     }
-    if (raised && rightWon)
-        Era::settleLegion(point, *rightArmyGroup, retreated, surrendered);
     if (summoner)
         hourglass.settle(summoner, leftWon, escaped);
     // A reward or an Hourglass debt can start another fight.

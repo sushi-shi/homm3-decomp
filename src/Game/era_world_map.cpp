@@ -55,6 +55,14 @@ int objectGuards(NewmapCell&, Call& c)
     case MINE: return handle(c, armyOf(HeldByMine, it.pool));
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4: return handle(c, armyOf(HeldByDwelling, it.pool));
+    case MONSTER: return handle(c, armyOf(HeldByBand, squareOf(it.x, it.y, it.z)));
+    case EVENT:
+    case BLACK_BOX: {
+        ExtraInfoUnion info;
+        info.extraInfo = gpGame->get_cell(type_point(it.x, it.y, it.z))->get_map_extraInfo();
+        const int box = armyOf(HeldByBox, info.event_info.get_index());
+        return handle(c, findArmy(box) ? box : -1);
+    }
     default: return handle(c, bankOf(it.kind, it.subtype) >= 0 ? armyOf(HeldByBank, it.pool) : -1);
     }
 }

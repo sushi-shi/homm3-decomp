@@ -67,7 +67,7 @@ type_point squarePoint(int id);
 //    | holder|       number        | slot |   a troop
 //    +-------+---------------------+------+
 //            the same without the slot         an army
-enum Holder { HeldByHero, HeldByTown, HeldByGarrison, HeldByMine, HeldByDwelling, HeldByBank };
+enum Holder { HeldByHero, HeldByTown, HeldByGarrison, HeldByMine, HeldByDwelling, HeldByBank, HeldByBox, HeldByBand };
 int armyOf(Holder holder, int index);
 armyGroup* findArmy(int id);
 armyGroup* findTroop(int id);

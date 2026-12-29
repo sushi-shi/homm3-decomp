@@ -20,7 +20,7 @@ public:
     };
 
     TQuickCreatureWindow(TViewLevel view_level, TCreatureType id, i32 count,
-                         TDisposition disposition, i32 cost, const char* sizeName = 0);
+                         TDisposition disposition, i32 cost);
     virtual ~TQuickCreatureWindow();
     void QuickWindowWait();
 };

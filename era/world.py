@@ -529,7 +529,8 @@ get("Object", "goal", BOOL, "The victory condition or a quest depends on it.")
 get("Object", "custom", BOOL, "It has guards, a message, a price or a treasure of its own.")
 # One set of names for what the kinds of objects hold.
 var("Object", "amount", INT, "How much it holds: the gold of a pile or a chest, the units of another pile, a campfire "
-    "or a windmill, or the size of a band. A water wheel, a mystical garden and a warehouse can only be read.")
+    "or a windmill, or the size of a band, which can pass the 4,000 the map counts to. "
+    "A water wheel, a mystical garden and a warehouse can only be read.")
 var("Object", "resource", INT, "What a pile, a campfire, a mine, a mill or another weekly site gives, -1 for other objects.")
 get("Object", "yield", INT, "What a mine brings its owner today, with the week and its improvements.")
 get("Object", "name", TEXT, "What the game calls it.")
@@ -540,6 +541,8 @@ var("Object", "spell", INT, "The spell of a scroll or a shrine, -1 for other obj
 var("Object", "mood", INT, "The temper of a band, 0 joins to 10 always fights.")
 var("Object", "steadfast", BOOL, "A band that never flees.")
 var("Object", "grows", BOOL, "A band that grows every week.")
+command("Object", "become", [("creature", INT)],
+        "Turn a band into another creature. It keeps its number, temper, treasure and companions.")
 get("Object", "emptied", BOOL, "A creature bank that has been cleared.")
 command("Object", "addArtifact", [("artifact", INT)], "Add an artifact to the treasure of a creature bank.")
 query("Object", "fits", [("kind", INT), ("subtype", INT)], BOOL,
@@ -551,7 +554,8 @@ command("Object", "replace", [("kind", INT), ("subtype", INT)],
 command("Object", "remove", [], "Take it off the map. Refused for heroes, boats and towns.")
 get("Object", "owner", Ref("Player"), "The player whose flag flies there. Nothing for an object without a flag.")
 get("Object", "town", Ref("Town"), "The town, if the object is one.")
-get("Object", "guards", Ref("Army"), "The troops that hold a mine, dwelling, garrison, bank or town.")
+get("Object", "guards", Ref("Army"),
+    "The troops that hold a mine, dwelling, garrison, bank, town, event or Pandora's Box, or that make up a band.")
 
 get("Object", "pledged", BOOL, "A level-eight dwelling that belongs to a town and changes hands only with it.")
 get("Object", "variant", INT, "Like `subtype`, but of the `site` below a hero or a boat.")
@@ -624,6 +628,7 @@ get("Creature", "tier", INT, "1 to 7, more for the strongest creatures of the ex
 get("Creature", "upgrade", Ref("Creature"), "What it can be trained into, nothing for the best of its line.")
 query("Creature", "trainingCost", [("into", INT), ("resource", INT)], INT,
       "What it costs to train one of them into another creature, in one resource.")
+get("Creature", "townUpgrade", Ref("Creature"), "The upgraded form of a town's basic creature, nothing for others.")
 get("Creature", "attack", INT, "Attack skill.")
 get("Creature", "defense", INT, "Defense skill.")
 get("Creature", "living", BOOL, "Neither undead nor a construct or an elemental.")

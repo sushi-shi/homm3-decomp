@@ -52,6 +52,9 @@ bool visiting(const hero& who, const type_point& at, bool human);
 void visited(const hero& who, const type_point& at, bool human);
 // What a visit is worth to a computer's hero, from the game's own estimate.
 int weighed(const hero& who, const type_point& at, int value);
+// The size of a band after a week. `grown` may pass the 4,000 at which the
+// game stops, and `size` is what it makes of that.
+int bandGrowth(const type_point& at, int grown, int size);
 // The status bar or the right-click text of a map object, for the rules
 // to extend. `text` is the game's own, with room for `size` bytes.
 struct Glance {

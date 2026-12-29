@@ -24,12 +24,6 @@ bool applyMonster(const Listener& listener, const Turn& e, const TurnResult& r,
 // The creature that takes the place of this one if all neutral stacks rise a level, or -1.
 int higherTier(int type);
 void bankGrowth(armyGroup& group);
-// Wild stacks beyond the 4000 creatures that a map can hold.
-const char* legionName(const type_point& point);
-bool raiseLegion(const type_point& point,armyGroup& group);
-void settleLegion(const type_point& point,armyGroup& group,bool retreated,bool surrendered);
-// What a stack of 4000 on this square stands for, or 0.
-int legionSize(const NewmapCell* cell,const type_point& point);
 void restoreDimensionDoor();
 struct TurnActors;
 bool beginActorOrder(const Listener&,const Turn& e,const TurnActors& plan);

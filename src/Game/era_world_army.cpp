@@ -3,6 +3,7 @@
 #include "creature_bank.h"
 #include "creaturetype.h"
 #include "era_creatures.h"
+#include "era_mixed.h"
 #include "era_ranks.h"
 
 #include <limits.h>
@@ -20,6 +21,38 @@ int armyOf(Holder holder, int index)
     return index < 0 ? -1 : (int(holder) << HolderShift) | index;
 }
 
+// A band on the map is a creature and a number, or a saved formation. It
+// becomes an army for one call, and keep() writes the changes back.
+static armyGroup s_band;
+
+static armyGroup* band(int square)
+{
+    const NewmapCell* cell = findObject(square);
+    if (!cell || cell->type != MONSTER || !cell->is_trigger)
+        return NULL;
+    s_band.Initialize();
+    if (!bandRoster(*cell, squarePoint(square), s_band)) {
+        s_band.armies[0] = TCreatureType(cell->objectIndex);
+        s_band.numTroops[0] = cell->monster_info.qty;
+    }
+    return &s_band;
+}
+
+// The change of an army is complete. A band cannot vanish this way.
+static int keep(int army, Call& c)
+{
+    if (army >> HolderShift != HeldByBand)
+        return Done;
+    if (!s_band.HasCreatures())
+        return refuse(c, "a band needs at least one creature");
+    const int square = army & ((1 << HolderShift) - 1);
+    NewmapCell& cell = *findObject(square);
+    cell.monster_info.qty = rememberBand(cell, squarePoint(square), s_band);
+    if (unsigned(cell.object_type_index) < gpGame->worldMap.Objects.size())
+        gpGame->worldMap.Objects[cell.object_type_index].extraInfo = cell.extraInfo;
+    return Done;
+}
+
 armyGroup* findArmy(int id)
 {
     if (!gpGame || id < 0)
@@ -32,6 +65,11 @@ armyGroup* findArmy(int id)
     case HeldByMine: return index < gpGame->minePool.size() ? &gpGame->minePool[index].m_guards : NULL;
     case HeldByDwelling: return index < gpGame->generatorPool.size() ? &gpGame->generatorPool[index].guards : NULL;
     case HeldByBank: return index < gpGame->creature_banks.size() ? &gpGame->creature_banks[index].guards : NULL;
+    case HeldByBox: {
+        std::vector<BlackBoxData>& boxes = gpGame->worldMap.BlackBoxList;
+        return index < boxes.size() && boxes[index].HasCustomGuardians ? &boxes[index].Guardians : NULL;
+    }
+    case HeldByBand: return band(index);
     default: return NULL;
     }
 }
@@ -96,7 +134,7 @@ int armyAdd(armyGroup& self, Call& c)
     if (place < 0 || (occupied(self, place) && count > INT_MAX - self.numTroops[place]))
         return refuse(c, "the army has no room");
     setStack(self, place, unit, count + (occupied(self, place) ? self.numTroops[place] : 0));
-    return Done;
+    return keep(c.id, c);
 }
 
 // ----------------------------------------------------------------- Troop
@@ -133,7 +171,7 @@ int troopCountSet(armyGroup& self, Call& c)
         setStack(self, slot, self.armies[slot], c.args[0]);
     else
         removeStack(self, slot);
-    return Done;
+    return keep(c.id >> 3, c);
 }
 
 int troopBecome(armyGroup& self, Call& c)
@@ -144,7 +182,7 @@ int troopBecome(armyGroup& self, Call& c)
     if (!ordinaryUnit(c.args[0]))
         return refuse(c, "this game lacks the creature");
     retrain(self, slot, c.args[0]);
-    return self.armies[slot] == c.args[0] ? Done : refuse(c, "the stack cannot change");
+    return self.armies[slot] == c.args[0] ? keep(c.id >> 3, c) : refuse(c, "the stack cannot change");
 }
 
 }

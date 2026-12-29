@@ -2,9 +2,10 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
-local U = C.creature
+local W = require("../api/world")
 local Guard = require("./guard_helpers")
-local monster = Guard.sites.monster
+local U, monster = C.creature, C.object.monster
+local game = W.game
 
 -- Each town has a row for its basic troops and a row for upgrades.
 -- Promotions stay within the row of the creature visible on the map.
@@ -28,6 +29,15 @@ local families = {
     {U.pixie, U.airElemental, U.waterElemental, U.fireElemental, U.earthElemental, U.psychicElemental, U.firebird},
     {U.sprite, U.stormElemental, U.iceElemental, U.energyElemental, U.magmaElemental, U.magicElemental, U.phoenix},
 }
+
+-- The bands in the open. One under a visiting hero is left alone.
+local function bands(): {W.Object}
+    local found: {W.Object} = {}
+    for _, band in ipairs(game:objects(monster)) do
+        if band.kind == monster then table.insert(found, band) end
+    end
+    return found
+end
 
 local function promote(e: E.Turn, r: E.TurnResult)
     if e.phase ~= "begin" or not e.first or e.day ~= 1 then return end
@@ -98,27 +108,35 @@ local function standGround(e: E.AdventureQuery, r: E.AdventureQueryResult)
     r.mood = e.disposition
 end
 
--- The game has already applied ordinary weekly growth with fractional carry.
-local function reinforce(e: E.StackGrowth, r: E.StackGrowthResult)
-    -- Beyond the displayed map limit the saved army supplies its own
-    -- weekly growth. Smaller stacks already include fractional carry.
-    local count = if e.stored >= 4000 then math.min(2147483647, e.stored + e.stored // 10) else e.count
-    r.count = count
-    if not Guard.soldier(e.unit) or count < 1 then return end
-    local tier = 1 + math.min(e.tier, 6)
-    local limit = G.measure("limit", 4000, {rank = tier, low = 4000, high = 500000, creature = e.unit, quantity = count})
-    r.count = G.measure("growth", count, {rank = tier, low = 1, high = limit, creature = e.unit, quantity = count})
+-- The rule sees the size after a week's growth before the limit of 4,000,
+-- at which the game would stop. What it adds beyond is kept with the band.
+local function reinforce(e: E.BandGrowth, r: E.BandGrowthResult)
+    local band = e.object
+    local unit = if band then game:creature(band.subtype) else nil
+    if not band or not unit or band.custom or band.mood <= 0 or unit.tier < 1 or unit.tier > 8 then return end
+    r.value = e.base
+    if not Guard.soldier(unit.id) or e.base < 1 then return end
+    local rank = math.min(unit.tier, 7)
+    local limit = G.measure("limit", 4000, {
+        rank = rank, low = 4000, high = 500000, creature = unit.id, quantity = e.base,
+    })
+    r.value = G.measure("growth", e.base, {rank = rank, low = 1, high = limit, creature = unit.id, quantity = e.base})
 end
 
-local function training(e: E.Turn, r: E.TurnResult)
-    if e.phase ~= "begin" or not e.first or e.weekday ~= 1 or e.day <= 1 then return end
-    if e.subject == "summary" then
-        Guard.selectSite(r, monster, true)
-        r.objects.upgrades = true
-    elseif e.subject == "object" and e.site.kind == monster and e.monster.upgrade >= 0
-        and not e.monster.noGrowth and not e.monster.custom and e.monster.mood > 0
-        and e.monster.count > 0 and e.monster.count <= 4000 and e.site.replacements < (e.site.total + 19) // 20 then
-        r.monster.upgrade = G.roll(1, 6) == 1
+-- On Mondays one in six basic bands is upgraded, but no more than a
+-- twentieth of all bands on the map.
+local function training(e: E.TurnStarted, _: E.TurnStartedResult)
+    if not e.first or game.weekday ~= 1 or game.day <= 1 then return end
+    local all = bands()
+    local left = (#all + 19) // 20
+    for _, band in ipairs(all) do
+        if left == 0 then return end
+        local unit = game:creature(band.subtype)
+        local upgrade = if unit then unit.townUpgrade else nil
+        local army = band.guards
+        if not unit or not upgrade or not army or band.custom or not band.grows or band.mood <= 0
+            or army:count(unit.id) == 0 then continue end
+        if G.roll(1, 6) == 1 and band:become(upgrade.id) then left -= 1 end
     end
 end
 

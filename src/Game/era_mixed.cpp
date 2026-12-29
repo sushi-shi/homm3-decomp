@@ -15,6 +15,7 @@
 #include "misc.h"
 #include "era.h"
 #include "era_mixed.h"
+#include "era_hooks.h"
 #include "era_visits.h"
 #include "era_beasts.h"
 #include "era_map_names.h"
@@ -72,7 +73,7 @@ int rememberBand(const NewmapCell& cell,const type_point& p,const armyGroup& gro
 
 static int recall(const NewmapCell& cell,const type_point& p,armyGroup& group)
 {
-    if ((!handles(onMixSeed) && !handles(onStackGrowth)) || cell.type!=MONSTER || !cell.monster_info.qty)
+    if (cell.type!=MONSTER || !cell.monster_info.qty)
         return 0;
     const int key=formation(p);
     if (read(MixedFormation,key+Origin)!=cell.objectIndex+1)
@@ -135,28 +136,18 @@ int bandValue(const armyGroup& group,bool gold)
     return total;
 }
 
-// PerWeek already advanced the map's count and fractional carry. Once
-// the whole count exceeds the map cap, advance the stored count here.
-void reinforceBand(NewmapCell& cell,const type_point& p,int weeklyCount)
+int bandSize(const NewmapCell& cell,const type_point& p)
 {
-    if ((!handles(onStackGrowth) && !handles(onMixSeed)) || !cell.monster_info.qty ||
-        !unitAvailable(cell.objectIndex) || cell.IsCustomized() || leftBehind(p) || monsterMood(cell)<=0)
-        return;
+    armyGroup group;
+    return bandRoster(cell,p,group) ? group.get_creature_total() : int(cell.monster_info.qty);
+}
+
+// The map counts to 4,000. A larger band keeps its real number in the
+// saved formation, in seven even stacks if it had none before.
+void setBandSize(NewmapCell& cell,const type_point& p,int count)
+{
     armyGroup group;
     const int total=recall(cell,p,group);
-    int count=total>=4000 ? total : cell.monster_info.qty;
-    if (handles(onStackGrowth) && unsigned(akCreatureTypeTraits[cell.objectIndex].level)<=7) {
-        StackGrowth e={{0}};
-        challenge(e.options);
-        e.unit=cell.objectIndex;
-        e.tier=akCreatureTypeTraits[e.unit].level;
-        e.count=max(0,weeklyCount);
-        e.stored=total;
-        e.upgrade=-1;
-        StackGrowthResult r={e.unit,count,0};
-        if (emit(e,r) && r.count>0)
-            count=max(total,r.count);
-    }
     if (!total && count<=4000) {
         cell.monster_info.qty=count;
         return;
@@ -170,6 +161,21 @@ void reinforceBand(NewmapCell& cell,const type_point& p,int weeklyCount)
         }
     }
     cell.monster_info.qty=rememberBand(cell,p,group);
+}
+
+// PerWeek already advanced the map's count and fractional carry. Once
+// the whole count exceeds the map cap, advance the stored count here.
+void reinforceBand(NewmapCell& cell,const type_point& p,int weeklyCount)
+{
+    if (!plugins() || !cell.monster_info.qty || !unitAvailable(cell.objectIndex) || leftBehind(p))
+        return;
+    armyGroup group;
+    const int total=recall(cell,p,group);
+    const int count=total>=4000 ? total : cell.monster_info.qty;
+    const int grown=total<4000 ? max(0,weeklyCount) : total>INT_MAX-total/10 ? INT_MAX : total+total/10;
+    const int next=max(total,bandGrowth(p,grown,count));
+    if (next!=cell.monster_info.qty || total)
+        setBandSize(cell,p,next);
 }
 
 void setMixRules(const MixRules& rules)
