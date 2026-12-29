@@ -1862,15 +1862,6 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
         Reseed(0,0);
         return;
     }
-    const int keys = gpInputManager->GetCurrQuals();
-    if (gpCurPlayer == player &&
-        Era::mapClicked(point, (msg.qualifier & MESSAGE_MODIFIER_RIGHT) != 0, (keys & MESSAGE_MODIFIER_SHIFT_KEYS) != 0,
-                        (keys & MESSAGE_MODIFIER_CONTROL_KEYS) != 0, (keys & MESSAGE_MODIFIER_ALT) != 0)) {
-        advWindow->UpdateHeroLocators(-1, true, true);
-        ForceNewHover();
-        Reseed(0, 0);
-        return;
-    }
     // Script 42:157 still accepts Ctrl with Shift or Alt on a place that
     // didn't take that click.
     const bool shift = !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&

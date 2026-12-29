@@ -44,7 +44,7 @@ local function giveTown(town: W.Town, giver: W.Player, heir: W.Player?)
     end
 end
 
-local function click(e: E.MapClicked, r: E.MapClickedResult)
+local function click(e: E.Clicked, r: E.ClickedResult)
     local player, place = e.player, e.object
     if not e.shift or e.right or not player or not place then return end
     if not movable[place.site] or place.owner ~= player then return end

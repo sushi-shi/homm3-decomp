@@ -732,10 +732,6 @@ event("PlayerLost", dict(player=Ref("Player")), dict())
 townNumber = Choice("income growth")
 event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=integer),
       dict(value=integer), preview=True)
-# A person clicks a square of the map that has been explored. "object" is
-# what covers it. The game does nothing more with a click a rule handled.
-event("MapClicked", dict(player=Ref("Player"), square=Ref("Square"), object=Ref("Object"), right=bool,
-                         shift=bool, ctrl=bool, alt=bool), dict(handled=bool))
 # The computer asks what a visit is worth to its hero. "value" and the result
 # start as the game's own estimate. At zero the hero does not go there.
 event("Weighing", dict(hero=Ref("Hero"), object=Ref("Object"), value=integer), dict(value=integer), preview=True)
@@ -1230,12 +1226,12 @@ event("KeyPressed", dict(screen=screen, key=Range(0,88), shift=bool, ctrl=bool, 
 # The player clicks something on a screen, before the game acts on it. The
 # first rule that sets "handled" takes it. "slot" counts the places of one
 # kind from zero, "button" names a button of a rule. "hero" or "town" is
-# the one the item stands for, or the one the screen shows. A click on the
-# map has its square in "x", "y" and "z", and "object" unless it is bare.
+# the one the item stands for, or the one the screen shows. A click on an
+# explored part of the map has its "square" and the "object" that covers it.
 event("Clicked", dict(screen=screen, item=screenRole, slot=Range(-1,71), button=Text(24),
                       right=bool, shift=bool, ctrl=bool, alt=bool,
-                      player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"), object=Ref("Object"),
-                      x=integer, y=integer, z=integer),
+                      player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"),
+                      square=Ref("Square"), object=Ref("Object")),
       dict(handled=bool))
 # The line below the screen, or with "popup" the box beside the mouse, is
 # about to describe an item. The result starts as the game's own text,

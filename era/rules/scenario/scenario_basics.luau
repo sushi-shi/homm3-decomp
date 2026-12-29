@@ -128,6 +128,6 @@ local function ringSet(e: E.SkillRules, r: E.SkillRulesResult)
 end
 
 return table.freeze({
-    campaign = campaign, reveal = reveal,     settlements = settlements, storage = storage,
-    upgrade = upgrade, roads = roads, marching = marching, sailing = sailing, ringSet = ringSet,
+    campaign = campaign, reveal = reveal, settlements = settlements, storage = storage, upgrade = upgrade, roads
+    = roads, marching = marching, sailing = sailing, ringSet = ringSet,
 })

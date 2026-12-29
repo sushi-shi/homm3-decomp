@@ -213,6 +213,6 @@
       "divest": "Divest and leave guards",
       "confirmRelease": "Releasing this town dismisses these heroes and their troops.\n{heroes}\n\nGive up the town?"
     },
-    "events": {"MapClicked": {"rule": "handover.click", "priority": 1000}, "TownCaptured": {"rule": "handover.captured", "priority": -1000}}
+    "events": {"Clicked": {"rule": "handover.click", "priority": 1000, "when": {"screen": "adventure", "item": "map"}}, "TownCaptured": {"rule": "handover.captured", "priority": -1000}}
   }
 }

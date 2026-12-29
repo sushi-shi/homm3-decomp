@@ -291,7 +291,6 @@ int playerAllied(playerData& self, Call& c)
     return number(c, findPlayer(c.args[0]) && gpGame->OnSameTeam(colorOf(self), c.args[0]));
 }
 
-int playerName(playerData& self, Call& c) { return words(c, gpGame->GetPlayerName(colorOf(self))); }
 int playerColorName(playerData& self, Call& c) { return words(c, gColors[colorOf(self)]); }
 
 int playerSees(playerData& self, Call& c)

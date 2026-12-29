@@ -198,8 +198,8 @@ local function openMessages(e: E.Clicked, r: E.ClickedResult)
 end
 
 return table.freeze({
-    attackKeys = attackKeys, mode = mode, saveKey = saveKey, autosave = autosave,     movement = movement, mana = mana, reorder = reorder, readSign = readSign, recallSign = recallSign,
-    renameHero = renameHero, renameTown = renameTown, heroNameHint = heroNameHint,
-    townNameHint = townNameHint, recallMessages = recallMessages,
+    attackKeys = attackKeys, mode = mode, saveKey = saveKey, autosave = autosave, movement = movement, mana =
+    mana, reorder = reorder, readSign = readSign, recallSign = recallSign, renameHero = renameHero, renameTown =
+    renameTown, heroNameHint = heroNameHint, townNameHint = townNameHint, recallMessages = recallMessages,
     options = options, openMessages = openMessages,
 })

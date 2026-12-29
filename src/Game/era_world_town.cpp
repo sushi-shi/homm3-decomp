@@ -135,6 +135,8 @@ int townDemolish(town& self, Call& c)
     self.update_full_building_mask();
     if (building >= DWELLING_0_ID && building <= DWELLING_6_UPG_ID)
         self.population[building - DWELLING_0_ID] = 0;
+    // The map shows the walls and the hall.
+    gpGame->ConvertObject(gpGame->get_cell(self.get_location()));
     return Done;
 }
 

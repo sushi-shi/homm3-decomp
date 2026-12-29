@@ -1107,7 +1107,15 @@ bool offerInput(const ScreenCommand& e, const message& msg, hero* selected, cons
     if (e.role == TargetNone || (e.down != 0) == (!right && actsOnRelease(e.role)))
         return false;
     const bool map = e.screen == AdventureScreen && e.role == TargetMap && pointer && visiblePoint(*pointer);
-    return clicked(at, right, modifiers, map ? pointer : NULL);
+    if (!clicked(at, right, modifiers, map ? pointer : NULL))
+        return false;
+    // Whatever the rule did there may change the way and the line below.
+    if (map && gpAdvManager && gpAdvManager->advWindow) {
+        gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
+        gpAdvManager->ForceNewHover();
+        gpAdvManager->Reseed(0, 0);
+    }
+    return true;
 }
 }
 

@@ -211,29 +211,6 @@ static int entrance(const NewmapCell& cell, const type_point& at)
     return gate.is_valid() && gpGame->get_cell(gate)->is_trigger ? square(gate) : square(at);
 }
 
-bool mapClicked(const type_point& at, bool right, bool shift, bool ctrl, bool alt)
-{
-    if (!handles(onMapClicked) || unsigned(giCurPlayer) >= kNumPlayers || gpCurPlayer != gpGame->GetLocalPlayer())
-        return false;
-    NewmapCell* cell = gpGame->get_cell(at);
-    NewmapCell* entrance = cell->get_trigger_cell();
-    MapClicked e = { giCurPlayer, square(at), -1, right, shift, ctrl, alt };
-    if (entrance || cell->type != NOTHING) {
-        const int index = int((entrance ? entrance : cell) - gpGame->worldMap.cell(0, 0, 0));
-        const int side = gpGame->worldMap.GetMapSize();
-        e.object = square(type_point(index % side, index / side % side, index / side / side));
-    }
-    MapClickedResult r = {0};
-    Listener who;
-    // The first rule that takes the click keeps it.
-    for (bool more = firstListener(onMapClicked, who); more && !r.handled; more = nextListener(who)) {
-        r.handled = false;
-        emitOne(who, e, r);
-        World::settle();
-    }
-    return r.handled != 0;
-}
-
 Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
                char* text, unsigned size)
 {
@@ -301,7 +278,9 @@ static bool taken(Event hook, const Input& e, Result& r)
     Listener who;
     for (bool more = firstListener(hook, who); more; more = nextListener(who)) {
         r.handled = false;
-        if (emitOne(who, e, r) && r.handled)
+        const bool wanted = emitOne(who, e, r) && r.handled;
+        World::settle();
+        if (wanted)
             return true;
     }
     return false;
@@ -336,13 +315,14 @@ bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_poi
     e.slot = place.slot;
     strncpy(e.button, place.button, sizeof(e.button) - 1);
     e.right = right;
-    e.object = e.x = e.y = e.z = -1;
+    e.square = e.object = -1;
     if (at) {
-        e.x = at->x;
-        e.y = at->y;
-        e.z = at->z;
-        if (gpGame->get_cell(*at)->type != NOTHING)
-            e.object = square(*at);
+        const NewmapCell& cell = *gpGame->get_cell(*at);
+        const int gate = entrance(cell, *at);
+        e.square = square(*at);
+        // Every part of an object stands for the square of its entrance.
+        if (gate != e.square || cell.type != NOTHING)
+            e.object = gate;
     }
     return taken(onClicked, e, r);
 }

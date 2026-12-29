@@ -48,7 +48,7 @@ end
 -- with Alt as well sends the hero away.
 local function mapClick(e: E.Clicked, r: E.ClickedResult)
     local game, ui, hero, player = W.game, W.ui, e.hero, e.player
-    local square = game:square(e.x, e.y, e.z)
+    local square = e.square
     if e.ctrl or not player or not square then return end
     local thing = square.object
     local target = thing and thing.hero

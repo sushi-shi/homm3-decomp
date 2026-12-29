@@ -311,7 +311,6 @@ get("Player", "towns", List(Ref("Town")), "The towns of this player.")
 get("Player", "heroes", List(Ref("Hero")), "The heroes of this player on the map.")
 get("Player", "allHeroes", List(Ref("Hero")), "Every hero of this player by number, also those inside a town.")
 query("Player", "resource", [("id", INT)], INT, "The stock of one resource.")
-get("Player", "name", TEXT, "The name of the person, or what the game calls the computer.")
 get("Player", "colorName", TEXT, "The name of the color.")
 query("Player", "sees", [("square", Ref("Square"))], BOOL, "Whether the player has explored a square.")
 command("Player", "shroud", [("center", Ref("Square")), ("radius", INT)],
