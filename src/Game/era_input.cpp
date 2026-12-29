@@ -643,17 +643,6 @@ bool openPanel(const ScreenCommand& e, const ScreenCommandResult& r, const Gestu
             return false;
         achievements(input.selected);
         return true;
-    case OpenPeons: {
-        if (!gpTownManager || !gpTownManager->currTown)
-            return false;
-        town& city = *gpTownManager->currTown;
-        const int townNumber = city.id;
-        if (!workers(city))
-            return true;
-        if (gpTownManager && gpTownManager->currTown == &city && city.id == townNumber)
-            gpTownManager->RedrawTownScreen();
-        return true;
-    }
     default: return false;
     }
 }
@@ -757,7 +746,6 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
         case OpenDifficulty: return e.screen == AdventureScreen;
         case OpenCommander:
         case OpenAchievements: return e.screen == HeroScreen;
-        case OpenPeons: return e.screen == TownScreen;
         default: return false;
         }
     case RequestEdit:

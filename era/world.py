@@ -249,7 +249,6 @@ limit("startingGems", 0, 1000000, 0, "What every player gets of it when a map be
 limit("startingGold", 0, 1000000, 0, "What every player gets of it when a map begins.")
 switch("mithril", "Mithril is a resource with a place in the windows.")
 limit("mithrilValue", 0, 1000000, 0, "Gold that one mithril is worth to the computer.")
-switch("workers", "Towns employ peons.")
 switch("captureSites", "Heroes fly flags on sites that nobody could own.")
 limit("siteVision", 0, 12, 0, "How far a flagged site sees.")
 switch("neutralTown", "Creatures without a town count as one more faction.")
@@ -572,6 +571,7 @@ command("Army", "add", [("creature", INT), ("count", INT)],
 entity("Troop", "armyGroup", "One of the seven places of an army.")
 get("Troop", "slot", INT, "The place, 1 to 7.")
 get("Troop", "creature", INT, "The creature, -1 for an empty place.")
+get("Troop", "free", BOOL, "It can be dismissed. A stack with banners cannot, until its hero takes them back.")
 var("Troop", "count", INT, "How many. Assign 0 to dismiss the stack. Newcomers dilute its experience.")
 command("Troop", "become", [("creature", INT)],
         "Turn the stack into another creature. It keeps its count, experience and banner.")

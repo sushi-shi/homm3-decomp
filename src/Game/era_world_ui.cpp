@@ -1,5 +1,6 @@
 #include "era_battle_hooks.h"
 #include "era_world_impl.h"
+#include "townmgr.h"
 #include "advmgr.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
@@ -21,7 +22,6 @@
 #include "era_town_menu.h"
 #include "era_input.h"
 #include "advmgr.h"
-#include "townmgr.h"
 #include "era_window.h"
 #include "bridge.h"
 

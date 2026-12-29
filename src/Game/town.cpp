@@ -1163,7 +1163,7 @@ i32 town::baseGoldIncome() const
 
 i32 town::get_gold_income(bool include_silo) const
 {
-    i64 total = Era::incomeOf(*this, Era::townIncome(*this, baseGoldIncome()));
+    i64 total = Era::incomeOf(*this, baseGoldIncome());
     if (include_silo && HasBuilding(MARKETPLACE_SILO_ID, false))
         total += get_silo_income()[GOLD];
     return total > INT_MAX ? INT_MAX : i32(total);

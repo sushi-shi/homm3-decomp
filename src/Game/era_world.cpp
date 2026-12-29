@@ -114,63 +114,6 @@ int aiTownValue(int player, int townId)
     return objective(site, player).value;
 }
 
-// Each player's turn on a Monday caps the player's own towns and those
-// without an owner.
-void capTowns(int player)
-{
-    if (gpGame->day != 1 || gpGame->get_current_turn() <= 1 || !handles(onCityCapacity))
-        return;
-    for (int id = 0; id < gpGame->townPool.size(); ++id) {
-        town& site = gpGame->townPool[id];
-        if (site.playerOwner == player || site.playerOwner < 0)
-            capTown(site);
-    }
-}
-
-void capTown(town& site)
-{
-    const int slots = kNumCreatureTypesPerTown;
-    if (site.townType < 0 || site.townType >= kNumTownTypes)
-        return;
-    CityCapacity e = {0};
-    e.town = site.townType;
-    e.difficulty = gpGame->sSetup.difficulty;
-    e.computer = unsigned(site.playerOwner) < kNumPlayers && !gpGame->IsHuman(site.playerOwner);
-    e.citadel = site.HasBuilding(CASTLE_CITADEL_ID, true);
-    e.castle = site.HasBuilding(CASTLE_CASTLE_ID, true);
-    e.horde = site.HasBuilding(HORDE_ID, true) || site.HasBuilding(HORDE_UPG_ID, true);
-    e.secondHorde = site.HasBuilding(HORDE_2_ID, true) || site.HasBuilding(HORDE_2_UPG_ID, true);
-
-    for (int i = 0; i < slots; ++i) {
-        if (!site.HasBuilding(DWELLING_0_ID + i, true))
-            continue;
-        int base = gDwellingType[e.town][i];
-        bool improved = site.HasBuilding(DWELLING_0_UPG_ID + i, true);
-        int type = improved ? gDwellingType[e.town][slots + i] : base;
-        if (!unitAvailable(base) || !unitAvailable(type))
-            continue;
-        e.tier = i;
-        e.growth = akCreatureTypeTraits[base].growthRate;
-        // An upgrade replaces the base supply. Some edited maps retain
-        // both counts. Cap both and credit the larger surplus just once.
-        e.population = max(0, int(site.population[i]));
-        if (improved && site.population[slots + i] > e.population)
-            e.population = site.population[slots + i];
-        e.fight = akCreatureTypeTraits[type].baseFightValue;
-        CityCapacityResult r = { 32767 };
-        if (!emit(e, r))
-            continue;
-        if (r.wages && e.computer && haveWorkers() && e.population > r.limit) {
-            const int current = read(Peons, site.id);
-            store(Peons, site.id, current > INT_MAX - r.wages ? INT_MAX : current + r.wages);
-        }
-        if (site.population[i] > r.limit)
-            site.population[i] = short(r.limit);
-        if (improved && site.population[slots + i] > r.limit)
-            site.population[slots + i] = short(r.limit);
-    }
-}
-
 int townUpgrade(const town* site, int unit, int ordinary)
 {
     if (!site || !handles(onTrainingOffered) || !unitAvailable(unit))

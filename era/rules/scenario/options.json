@@ -26,7 +26,7 @@
   },
   "dwelling_limits": {
     "description": "Each Monday cap town populations at three weeks of growth, including fortifications and horde buildings.",
-    "events": {"CityCapacity": "scenario_basics.storage"},
+    "events": {"TurnStarted": {"rule": "scenario_basics.storage", "priority": 2400}},
     "attributes": ["limit"],
     "bindings": [{"name": "weeks", "term": {"op": "scale", "n": 30000}, "at": [{"on": "attribute", "stat": "limit"}]}]
   },

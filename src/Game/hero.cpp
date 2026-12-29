@@ -5317,8 +5317,7 @@ double hero::GetDefenseFactor() const
 i32 hero::GetEstatesBonus() const
 {
     static const i32 estates_bonus[kNumMasteries + 1] = { 0, 125, 250, 500 };
-    i32 bonus = Era::skillValue(this,eSecSkillEstates,
-        Era::townEstates() ? 0 : estates_bonus[SSLevel[eSecSkillEstates]]);
+    i32 bonus = Era::skillValue(this,eSecSkillEstates, estates_bonus[SSLevel[eSecSkillEstates]]);
     if (SSLevel[eSecSkillEstates] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEstates)

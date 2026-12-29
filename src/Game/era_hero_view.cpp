@@ -579,8 +579,6 @@ static bool sendCommand(hero* who, HeroCommand& e, const ButtonOwner* owner, boo
             unsigned(e.slot) >= unsigned(e.view == SheetMeeting ? kNumSecSkillsPerHero : shownSkills()))
             return false;
         e.disabled = skillDisabled(e);
-        if (e.skill == eSecSkillEstates)
-            e.estatesBonus = estatesBonus(*who);
         const char* text = akSSkillTraits[e.skill].m_levelDescriptions[min(3, e.mastery) - 1];
         if (text)
             strncpy(e.description, text, sizeof(e.description) - 1);

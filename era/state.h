@@ -7,7 +7,7 @@ namespace Era {
 // Saved identifiers are stable. Append new fields and keep the meaning of
 // each index local to its rule. A zero value is represented by absence.
 // Gaps are retired slots. Keep each following field at its saved offset.
-enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peons, Mithril = 7,
+enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Mithril = 7,
              AITarget, MonsterLoot, ScholarPool = 11, CarriedScholar, TavernReturn, SiteOwner,
              ScholarSeen, CoverWeek, CoverExpiry, CoverVisitors, CoverKnown, InvaderTeam = 21,
              DragonNames = 32, StackType = 40, StackCount, StackXP, StackBanner,

@@ -482,7 +482,7 @@ event("HeroCommand", dict(view=heroView, hero=Range(0, 155), owner=Range(-1, 7),
                           side=Range(0, 1), control=Choice("skill primary button career artifact officer"), slot=Range(0, 63),
                           part=Choice("icon name rank"), skill=Range(-1, 27), mastery=Range(0, 5),
                           held=integer, ctrl=bool, shift=bool, alt=bool, right=bool, down=bool,
-                          estatesBonus=stock, button=Text(64), phase=Choice("start accept input"), amount=stock,
+                          button=Text(64), phase=Choice("start accept input"), amount=stock,
                           value=integer, credit=integer, room=stock, disabled=bool, description=Text(900),
                           name=Text(16), level=integer, limit=Range(0, 28), ranks=Array(advanced,28),
                           career=classFacts, interactive=bool, artifact=artifactControl, study=commanderStudy),
@@ -695,22 +695,6 @@ event("Combination", dict(slot=Range(0, 3)),
 event("Backpack", dict(water=bool, inventory=inventory), dict(movement=Range(0, 3000)), query=True)
 
 
-# A town receives the accumulated wages of all stacks sent to work.
-# Wages, the percentage increase and the invested reserve compose in
-# priority order. The selected hero's contribution uses the same floors.
-event("TownIncome", dict(hall=Range(1,4), grail=bool, workers=stock, estates=stock,
-                         base=stock, focused=stock),
-      dict(total=stock, contribution=stock), query=True)
-# Checkbox numbers are army slots. The selected army is kept across
-# the dialog and all marked stacks must still match the offer.
-workerSource = Choice("pass empty defenders visitor")
-workerArmy = record("WorkerArmy", hero=integer, slots=Array(troopSlot,7),
-                    fight=Array(stock,7), names=Array(Text(40),7))
-event("Workforce", dict(town=integer, owner=Range(0,7), current=stock,
-                        defenders=workerArmy, visitor=workerArmy, memory=memoryCells),
-      dict(source=workerSource, title=Text(200),
-           offers=Array(record("WorkOffer", wage=stock, label=Text(128)),7),
-           memory=memoryEdits), actions=True)
 # A hero steps onto or against a map object. "Visiting" comes before the
 # game's own visit and may take its place. "Visited" comes after it.
 event("Visiting", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict(handled=bool))
@@ -854,10 +838,6 @@ event("BattleEnded", dict(battle=theBattle, winner=Range(-1,1), retreat=bool, su
 
 event("AITown", dict(neutral=bool, human=bool, player=Range(0, 7), rival=bool),
       dict(value=Range(0, 10000000), radius=Range(0, 16)))
-event("CityCapacity", dict(tier=Range(0, 6), town=Range(0, 8), growth=stat,
-                            citadel=bool, castle=bool, horde=bool, secondHorde=bool,
-                            computer=bool, difficulty=Range(0, 4), population=stock, fight=stock),
-      dict(limit=Range(0, 32767), wages=stock))
 
 
 event("ShareExperience", dict(teacher=Text(64), student=Text(64), female=bool,
@@ -1222,7 +1202,7 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "movementBar manaBar building date guilds training hall fort income growth")
 screenAction = Choice("none consume notice edit trainer mode career panel order "
                       "banner inspect surrender research prompt preference study")
-screenPanel = Choice("none difficulty peons achievements commander")
+screenPanel = Choice("none difficulty achievements commander")
 screenMode = Choice("none melee ranged magic")
 screenOrder = Choice("none wait defend")
 inspection = record("Inspection", rank=mastery, guild=integer, town=integer, mana=integer,
@@ -3019,7 +2999,6 @@ def generate():
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
                            ("Aim", spellAim), ("BookLine", bookLine), ("PreviewLine", previewLine), ("GuildView", guildView),
                            
-                           ("WorkerSource", workerSource),
                            ("RecruitOccasion", recruitOccasion), ("RecruitAction", recruitAction),
                            ("MoveStack", stackMove), ("ArmyRole", armyRole), ("Train", trainingMode),
                            ("BannerCommand", bannerCommand),

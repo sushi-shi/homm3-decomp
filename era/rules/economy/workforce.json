@@ -5,16 +5,15 @@
       "hint": "Hire local workers (Shift+P)",
       "help": "Retire troops into the town workforce. Their daily wages go to whoever owns this town.",
       "offer": "{count:int} {units}   +{wages:int} gold/day",
+      "keepTroops": "A hero must keep at least one stack.",
       "noGroup": "Town workforce   {wages:int} gold/day\nNo eligible group. Heroes need troops and banners must be removed first.",
       "confirm": "Town workforce   {wages:int} gold/day\nPermanently retire the selected troops here?"
     },
-    "definitions": {"rules": {"workers": true}},
     "events": {
       "ScreenControls": "town_labor.button",
-      "ScreenCommand": "town_labor.manage",
-      "Workforce": "town_labor.hire",
-      "TownIncome": {"rule": "town_labor.income", "priority": 300},
-      "CityCapacity": {"rule": "town_labor.surplus", "priority": -100}
+      "Clicked": {"rule": "town_labor.press", "when": {"screen": "town", "button": "Labor", "right": false}},
+      "KeyPressed": {"rule": "town_labor.shortcut", "when": {"screen": "town", "key": 25, "shift": true, "ctrl": false, "alt": false}},
+      "TownNumber": {"rule": "town_labor.number", "priority": 300}
     },
     "attributes": ["reward", "growth"],
     "bindings": [

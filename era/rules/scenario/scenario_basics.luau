@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local Labor = require("../economy/town_labor")
 
 type Portrait = {hero: number, art: string, maps: number}
 local chronicles: {[string]: Portrait} = {
@@ -68,19 +69,48 @@ local function settlements(_: E.MapPrepared, _r: E.MapPreparedResult)
     end
 end
 
-local function storage(e: E.CityCapacity, r: E.CityCapacityResult)
-    local tier = {2, 1, 1, 0, 0, 0, 0, 0, 0}
-    local bonus = {3, 4, 4, 8, 6, 7, 8, 6, 10}
-    local scale = if e.castle then 4 elseif e.citadel then 3 else 2
-    local weekly = e.growth * scale // 2
-    if e.horde and e.tier == tier[e.town + 1] then
-        weekly += bonus[e.town + 1]
+-- Extra growth of the tier that a horde building serves in each faction.
+local hordeTier = {3, 2, 2, 1, 1, 1, 1, 1, 1}
+local hordeGrowth = {3, 4, 4, 8, 6, 7, 8, 6, 10}
+
+local function room(town: W.Town, tier: number, growth: number): number
+    local has, faction = C.building, town.faction
+    local scale = if town:has(has.castle) then 4 elseif town:has(has.citadel) then 3 else 2
+    local weekly = growth * scale // 2
+    if tier == hordeTier[faction + 1] and (town:has(has.horde) or town:has(has.upgradedHorde)) then
+        weekly += hordeGrowth[faction + 1]
     end
-    if e.secondHorde then
-        if e.town == 1 and e.tier == 4 then weekly += 2 end
-        if e.town == 3 and e.tier == 2 then weekly += 3 end
+    if town:has(has.horde2) or town:has(has.upgradedHorde2) then
+        if faction == C.faction.rampart and tier == 5 then weekly += 2 end
+        if faction == C.faction.inferno and tier == 3 then weekly += 3 end
     end
-    r.limit = G.measure("limit", weekly, {high = 32767})
+    return math.min(32767, G.measure("limit", weekly, {high = 32767}))
+end
+
+-- Each player's turn on a Monday caps the player's own towns and those
+-- without an owner. An upgraded dwelling can hold plain recruits as well.
+local function storage(e: E.TurnStarted, _: E.TurnStartedResult)
+    local game, player = W.game, e.player
+    if not player or game.weekday ~= 1 or game.day <= 1 then return end
+    for _, town in ipairs(game.towns) do
+        local owner = town.owner
+        if owner and owner ~= player then continue end
+        for tier = 1, 7 do
+            if not town:has(C.building.dwelling1 + tier - 1) then continue end
+            local better = town:has(C.building.upgradedDwelling1 + tier - 1)
+            local plain = game:creature(town:unit(tier - 1))
+            local unit = if better then game:creature(town:unit(tier + 6)) else plain
+            if not plain or not unit then continue end
+            local limit = room(town, tier, plain.growth)
+            local stock, upgraded = town:recruits(tier - 1), if better then town:recruits(tier + 6) else 0
+            local surplus = math.max(stock, upgraded) - limit
+            if surplus <= 0 then continue end
+            -- Credit the larger surplus just once.
+            if owner and not owner.human and G.enabled("workforce") then Labor.retire(town, unit, surplus) end
+            if stock > limit then town:setRecruits(tier - 1, limit) end
+            if upgraded > limit then town:setRecruits(tier + 6, limit) end
+        end
+    end
 end
 
 local function upgrade(e: E.TrainingOffered, r: E.TrainingOfferedResult)

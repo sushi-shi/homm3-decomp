@@ -736,7 +736,6 @@ void startTurn(int player)
         return;
     if (!ready.before(2400))
         return;
-    capTowns(player);
     if (!ready.before(2300))
         return;
     if (first && gpGame->day == 1)

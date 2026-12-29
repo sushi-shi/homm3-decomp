@@ -805,8 +805,6 @@ int searchDistance()
     return setting(World::SettingSearchDistance);
 }
 
-bool townEstates() { return false; }
-bool haveWorkers() { return setting(World::SettingWorkers) != 0; }
 bool canLearnInBattle() { return setting(World::SettingEagleEye) != 0; }
 int expertResistance() { return setting(World::SettingExpertResistance); }
 bool captureMachines() { return setting(World::SettingCaptureMachines) != 0; }

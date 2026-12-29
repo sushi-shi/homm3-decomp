@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_changes.h"
 #include "creature_bank.h"
 #include "creaturetype.h"
 #include "era_creatures.h"
@@ -92,6 +93,13 @@ int troopCreature(armyGroup& self, Call& c)
 {
     const int slot = c.id & 7;
     return number(c, occupied(self, slot) ? int(self.armies[slot]) : -1);
+}
+
+int troopFree(armyGroup& self, Call& c)
+{
+    const int slot = c.id & 7;
+    struct Era::TroopSlot troops[armyGroup::ARMY_GROUP_SLOT_COUNT] = {{0}};
+    return number(c, occupied(self, slot) && snapshotArmy(troops, self) && !troops[slot].banners);
 }
 
 int troopCount(armyGroup& self, Call& c)
