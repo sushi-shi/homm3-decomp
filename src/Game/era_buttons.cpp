@@ -5,6 +5,7 @@
 #include "global.h"
 #include "hero.h"
 #include "town.h"
+#include "townmgr.h"
 #include "button.h"
 #include "inputmgr.h"
 #include "era_profile.h"
@@ -14,10 +15,11 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_buttons.h"
-#include "era_enhancement.h"
+#include "era_draft.h"
 #include "era_window.h"
 #include "bridge.h"
 
+#include <list>
 #include <map>
 #include <string.h>
 #include <string>
@@ -53,6 +55,7 @@ struct Declaration {
     Listener owner;
     ScreenControl item;
     widget* covered;
+    int key;      // of the keyboard, for the buttons of ScreenOpened
 };
 
 typedef std::vector<Declaration> Controls;
@@ -96,6 +99,7 @@ const char* reserve(const ScreenControls& screen, const ScreenControl& item, con
     if (item.needsTownMenu && screen.screen != TownScreen)
         return "only a town button can depend on the town menu";
     if (screen.screen != TownMenuScreen && !subscribed(onScreenCommand, owner.module) &&
+        !subscribed(onClicked, owner.module) &&
         !(screen.screen == HeroScreen && subscribed(onHeroCommand, owner.module)))
         return "control needs a command handler";
     if (screen.screen == OptionsScreen) {
@@ -127,20 +131,71 @@ const char* reserve(const ScreenControls& screen, const ScreenControl& item, con
     one.owner = owner;
     one.item = item;
     one.covered = item.replaces ? label : NULL;
+    one.key = 0;
     accepted.push_back(one);
     return NULL;
+}
+
+// The buttons that the running listener of ScreenOpened adds.
+struct Draft {
+    Screen screen;
+    std::list<ScreenButton> buttons;
+};
+Draft* s_draft;
+// Whom the hero screen shows.
+const hero* s_hero;
+
+// Each listener adds its buttons in one piece. A mistake drops all of them.
+void openScreen(Screen screen, int width, int height, Controls& accepted)
+{
+    if (screen == TownMenuScreen || !handles(onScreenOpened))
+        return;
+    ScreenOpened e = {0};
+    ScreenOpenedResult r;
+    e.screen = screen;
+    e.width = width;
+    e.height = height;
+    e.player = unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : -1;
+    e.hero = screen == HeroScreen && s_hero ? int(s_hero->id) : -1;
+    e.town = screen == TownScreen && gpTownManager && gpTownManager->currTown ? gpTownManager->currTown->id : -1;
+    ScreenControls place = {0};
+    place.screen = screen;
+    place.width = width;
+    place.height = height;
+    Listener who;
+    for (bool more = firstListener(onScreenOpened, who); more; more = nextListener(who)) {
+        const unsigned before = accepted.size();
+        Draft draft;
+        draft.screen = screen;
+        s_draft = &draft;
+        const bool done = emitOne(who, e, r);
+        s_draft = NULL;
+        const char* error = NULL;
+        std::list<ScreenButton>::iterator it;
+        for (it = draft.buttons.begin(); done && !error && it != draft.buttons.end(); ++it) {
+            const unsigned size = accepted.size();
+            error = accepted.size() >= MaximumControls ? "too many controls on this screen"
+                                                       : reserve(place, it->item, who, accepted, NULL);
+            if (accepted.size() > size)
+                accepted.back().key = it->key;
+        }
+        if (error) {
+            accepted.resize(before);
+            rejectRequest(who, error);
+        }
+    }
 }
 
 void declarations(Screen screen, int width, int height, const std::vector<widget*>* widgets, Controls& accepted,
                   const TownContext* city = NULL, bool* backpackArrows = NULL)
 {
+    openScreen(screen, width, height, accepted);
     Listener who;
     for (bool more = firstListener(onScreenControls, who); more; more = nextListener(who)) {
         const unsigned before = accepted.size();
         ScreenControls e = {0};
         e.screen = screen;
         e.player = giCurPlayer;
-        e.enhancements = enhancements();
         e.width = width;
         e.height = height;
         if (city)
@@ -276,18 +331,36 @@ bool spaceConfirms(int id, int hotkey, const char* image)
     ScreenControls e = {0};
     e.screen = DialogScreen;
     e.player = playing ? giCurPlayer : -1;
-    e.enhancements = -1;
     strncpy(e.sprite, image, sizeof(e.sprite) - 1);
     ScreenControlsResult r = {0};
     return (playing ? emit(e, r) : queryMenu(e, r)) && !r.count && !r.spellBar &&
            !r.backpackArrows && r.confirmSpace;
 }
 
-void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height, bool* backpackArrows)
+ScreenButton* draftButton(int number)
 {
+    if (!s_draft || number < 0)
+        return NULL;
+    std::list<ScreenButton>::iterator it = s_draft->buttons.begin();
+    while (it != s_draft->buttons.end() && number--)
+        ++it;
+    return it == s_draft->buttons.end() ? NULL : &*it;
+}
+
+int draftScreen() { return s_draft ? int(s_draft->screen) : -1; }
+
+int addDraft(const ScreenButton& one)
+{
+    s_draft->buttons.push_back(one);
+    return s_draft->buttons.size() - 1;
+}
+
+void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height, bool* backpackArrows, const hero* who)
+{
+    s_hero = who;
     if (backpackArrows)
         *backpackArrows = false;
-    if (!handles(onScreenControls))
+    if (!handles(onScreenControls) && !handles(onScreenOpened))
         return;
     Controls accepted;
     declarations(screen, width, height, screen == HeroScreen ? &widgets : NULL, accepted, NULL, backpackArrows);
@@ -311,7 +384,8 @@ void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int hei
         entry.hint = expandNames(b.hint);
         entry.help = expandNames(b.help);
         entry.control = new textButton(b.x, b.y, b.width, b.height, id, b.sprite, b.caption, "smalfont.fnt",
-                                       button::eButtonNormal, button::eButtonSelected, false, shortcut(b.key),
+                                       button::eButtonNormal, button::eButtonSelected, false,
+                                       one.key ? one.key : shortcut(b.key),
                                        widget::BUTTON, font::PRIMARY);
         entry.control->set_help_text(entry.hint.c_str(), entry.help.c_str(), true);
         widgets.push_back(entry.control);

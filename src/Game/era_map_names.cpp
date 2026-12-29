@@ -22,6 +22,7 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_enhancement.h"
+#include "era_rules.h"
 #include "era_language.h"
 #include "era_map_names.h"
 #include "era_profile.h"
@@ -38,7 +39,6 @@ namespace {
 enum {
     Kinds = 232,
     AltKey = 18,
-    NamesOption = 1 << 8,   // gem_adventureMapObjectHints
     FrameColor = 0xbca7,
     Shadow = 3
 };
@@ -350,7 +350,7 @@ std::string mapHint(MapHint hint, const char* text, const char* other)
 
 void addSteps(char* text, int size, int id)
 {
-    const hero* who = enhancements() >= 0 ? gpGame->GetHero(THeroID(id)) : NULL;
+    const hero* who = setting(World::SettingMovementHint) ? gpGame->GetHero(THeroID(id)) : NULL;
     if (!who || who->playerOwner != gpGame->GetLocalPlayerGamePos())
         return;
     // GEM 0x10004639 supplies the leading space and punctuation in the language file.
@@ -452,8 +452,7 @@ void beginNames()
 {
     s_shown.clear();
     s_named.clear();
-    const int options = enhancements();
-    s_drawing = options >= 0 && (options & NamesOption) && !gbAllBlack && GetFocus() == hwndApp &&
+    s_drawing = setting(World::SettingMapLabels) && !gbAllBlack && GetFocus() == hwndApp &&
         (GetKeyState(settings().key) & 0x8000) != 0;
     s_player = gpGame->GetLocalPlayerGamePos();
 }

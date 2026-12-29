@@ -1,7 +1,9 @@
 --!strict
 local E = require("../api/events")
 local T = require("../api/text")
+local W = require("../api/world")
 local controls = require("./enhancement_controls")
+local Preferences = require("./preferences")
 
 local market, camp, university = 7, 78, 104
 local bank, derelict, utopia, crypt, shipwreck = 16, 24, 25, 84, 85
@@ -65,9 +67,11 @@ local function display(e: E.Window, r: E.WindowResult)
     end
 end
 
-local function artifactHint(e: E.ArtifactDetails, r: E.ArtifactDetailsResult)
-    r.skills = controls.enabled(e.options, controls.flags.stats)
-    r.list = controls.enabled(e.options, controls.flags.components)
+-- Without the menu of Game enhancements both notes are on.
+local function artifactHint(_: E.Configuring, _r: E.ConfiguringResult)
+    local rules = W.game.rules
+    rules.artifactSkills = Preferences.on("artifactSkills")
+    rules.artifactParts = Preferences.on("artifactParts")
 end
 
 return table.freeze({

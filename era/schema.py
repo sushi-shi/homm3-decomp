@@ -166,7 +166,7 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # mouse in a window that follows it, "outside" a click beside the window, "shown"
 # comes once after the window is drawn, if it asks for it, and "x" and "y" are
 # the mouse inside the window.
-windowKind = Choice("difficulty guards computer mixed henchmen mixture enhancements town guild research choice spells market trainer commander battlefield "
+windowKind = Choice("difficulty guards computer mixed henchmen mixture town guild research choice spells market trainer commander battlefield "
                     "merits award wanted kingdom captive execution promotion heroClass heroClassTen classTable level nightTwo nightThree "
                     "bonusTable commanderClass commanderAbility bonusPage commanderChoice commanderPromotion commanderSpells workshop goblinFind spellTraining timeMarket artifactSets classOptions")
 windowAction = Choice("open press release right wheel key answer move outside shown")
@@ -1171,7 +1171,7 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "movementBar manaBar")
 screenAction = Choice("none consume notice load edit trainer mode career panel order navigate "
                       "banner upgrade inspect surrender research prompt preference cast assign clear study")
-screenPanel = Choice("none difficulty portals enhancements townMenu peons achievements commander messages week")
+screenPanel = Choice("none difficulty peons achievements commander week")
 screenMove = Choice("none route selectHero dismissHero")
 screenMode = Choice("none melee ranged magic")
 screenOrder = Choice("none wait defend")
@@ -1187,16 +1187,15 @@ event("ScreenCommand", dict(screen=screen, device=screenDevice, down=bool, key=s
       role=screenRole, slot=Range(-1,29), skillsArea=bool, covered=bool, button=Text(24), hero=integer, player=integer,
       network=bool, scanner=bool, tool=Range(0,9),
       localSide=bool, people=bool, actor=creatureId, magicWeek=Range(0,46),
-      stockChanges=Array(wrapping,7), enhancements=Range(-1,511), friendly=bool, upgrades=upgradeQuote, sight=inspection,
+      stockChanges=Array(wrapping,7), friendly=bool, upgrades=upgradeQuote, sight=inspection,
       followers=followers, spell=Range(-1,69), tactics=bool, cast=bool, unlimited=bool),
       dict(action=screenAction, panel=screenPanel, move=screenMove, mode=screenMode, order=screenOrder,
            entry=editCommand, selection=Range(-1,9), selected=Array(bool,14), prompt=prompt,
            notice=Text(768), popup=bool, allowNative=bool, picture=Range(-1,40), item=integer,
            inspect=inspectionCost, pause=bool), actions=True)
 # Game Enhancement Mod. A negative flag value defers to the launcher's profile.
-gemFlags=Range(-1,511)
 townContext = record("TownContext", town=integer, faction=integer, visiting=integer,
-                     garrison=integer, options=gemFlags)
+                     garrison=integer)
 # Town menu rows carry their icon dimensions, caption and help. A row is
 # activated by name on the declaring module with a fresh city snapshot.
 # A listener declares its own controls. Coordinates belong to the requested
@@ -1210,6 +1209,10 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
                        needsTownMenu=bool)
 # A dialog query describes one existing confirmation button by its sprite.
 # The same shortcut decision is available before a scenario starts.
+# A screen is being put together. `ui:button` adds a button to the hero,
+# town or battle screen, `ui:row` a line to the System Options window.
+event("ScreenOpened", dict(screen=screen, width=Range(0,4096), height=Range(0,4096),
+                           player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town")), dict())
 # The player presses a key on a screen of the game, before the game acts on
 # it. The first rule that sets "handled" takes it. "key" is one of the
 # catalog's `key` list. "hero" and "town" are those the screen shows, or
@@ -1234,7 +1237,7 @@ event("Describing", dict(screen=screen, item=screenRole, slot=Range(-1,71), popu
                          player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"), text=Text(768)),
       dict(text=Text(768)), preview=True)
 
-event("ScreenControls", dict(screen=screen, player=integer, enhancements=Range(-1, 511),
+event("ScreenControls", dict(screen=screen, player=integer,
                              width=Range(0,4096), height=Range(0,4096), room=Range(0,16), city=townContext,
                              sprite=Text(64)),
       dict(count=Range(0, 16), items=Array(screenControl, 16), spellBar=bool, confirmSpace=bool,
@@ -1246,7 +1249,7 @@ spellPreview = record("SpellPreview", line=previewLine, pattern=Text(320), spell
                       low=integer, high=integer, count=integer, start=integer, health=integer, total=integer, wound=integer)
 event("ScreenHint",dict(kind=hintKind, screen=screen, player=integer, module=Text(65),
       button=Text(24), original=Text(480), name=Text(48), cost=integer, available=integer,
-      enhancements=Range(-1, 511), offer=upgradeOffer, wallet=wallet, before=Text(96), after=Text(96),
+      offer=upgradeOffer, wallet=wallet, before=Text(96), after=Text(96),
       hour=Range(0,23), minute=Range(0,59), second=Range(0,60), battery=Range(-1,100), slot=Range(-1,29),
       preview=spellPreview),
       dict(message=Text(480), suffix=Text(128)),query=True, preview=True)
@@ -2232,8 +2235,7 @@ event("EngineOptions", dict(), dict(battleKeys=Array(screenMode,10),moveInstead=
 event("MapOptions",dict(randomMap=bool,trained=bool,commanders=bool),
       dict(artifacts=Array(Range(-1,1),171),noAssembly=Array(bool,171),
            spells=Array(bool,70),substitute=Array(Range(-1,69),70),boxOrder=Array(Range(0,70),70),
-           guild=bool,shrines=bool,scholars=bool,scrolls=bool,starting=bool,extensions=bool,
-           messages=bool,muted=Range(0,15)))
+           guild=bool,shrines=bool,scholars=bool,scrolls=bool,starting=bool,extensions=bool))
 # A town that nobody owns, before the first turn. "tiers" are the levels of its troops, -1 for an
 # empty place and 7 above the usual ones. "level" is the level its Mage Guild is said to have.
 # The types that towns without an owner may have, a bit for each: "last" are those of the
@@ -2256,7 +2258,6 @@ event("HiddenSkill",dict(click=Choice("list rotate swap"),step=Range(0,27),slot=
       order=Array(Range(0,10),28),level=Array(Range(0,3),28),hero=Text(32),names=Array(Text(40),28)),
       dict(text=Text(300),pictures=Array(Range(-1,86),8),more=bool,found=bool,other=Range(-1,27),
            order=Array(Range(0,10),28)))
-event("MessageMenu",dict(owner=Range(0,7)),dict(title=Text(80),none=Text(160),rows=Array(Text(100),4)))
 
 
 # Option 231 can turn on stack experience just for this battle. These
@@ -2861,16 +2862,9 @@ event("ChallengePrize",dict(options=challenge,commander=bool,level=integer,exper
            artifact=Range(0,4),text=Text(200)))
 
 
-event("GroupOrder",dict(options=gemFlags,command=Choice("wait defend"),begin=bool,opposing=bool,
+event("GroupOrder",dict(command=Choice("wait defend"),begin=bool,opposing=bool,
       human=bool,controlled=bool,phase=bool,waited=bool,siege=bool,versus=bool,unit=creatureId),
       dict(order=Choice("cancel skip issue"),question=Text(260)))
-# The settings of the Game Enhancement Mod for all maps, read at the start of a
-# map and after loading. "stored" are those of the file or -1, "launcher" is the
-# choice of the launcher when they were written, or now in the result.
-# A running map keeps its initialized research queues. Only a new map (-1)
-# uses the profile's research preference for both defaults and effective play.
-event("EnhancementStore",dict(stored=gemFlags,launcher=gemFlags,research=Range(-1,1)),
-      dict(options=Range(0,511),launcher=Range(0,511),defaults=Range(0,511),research=bool))
 
 
 event("ManaVortex",dict(activate=bool,popup=bool,present=bool,human=bool,owned=bool,available=bool,
@@ -2891,7 +2885,7 @@ routePage=record("RoutePage",incoming=bool,first=stock,count=Range(0,10),total=s
 siteDefender=record("SiteDefender",unit=creatureId,count=stock,name=Text(41))
 event("AdventureLook",dict(phase=lookPhase,object=integer,subtype=integer,x=integer,y=integer,z=integer,
       player=integer,hero=integer,city=integer,active=Range(-1,1),locked=bool,improved=bool,popup=bool,
-      options=gemFlags,seen=bool,map=bool,available=bool,quantity=integer,title=Text(96),items=Array(stockItem,7),
+      seen=bool,map=bool,available=bool,quantity=integer,title=Text(96),items=Array(stockItem,7),
       level=integer,skills=Array(mastery,28),sameLevel=bool,distanceSquared=integer,visible=bool,human=bool,
       canReveal=bool,canVisit=bool,flagged=bool,owner=integer,award=Choice("none primary skill spell resource artifact"),
       item=integer,amount=integer,rarity=integer,rank=integer,known=bool,
@@ -2918,7 +2912,7 @@ guildStudent=record("GuildStudent",guild=Range(0,5),spells=Array(studyScroll,70)
 scrollOffer=record("ScrollOffer",offer=bool,spell=Range(0,69),price=stock,ask=Text(256),insufficient=Text(160))
 # A quote cannot shuffle a list, charge the player or reveal a spell.
 guildView=Choice("hall shelf book scroll")
-event("GuildQuote",dict(view=guildView,options=gemFlags,faction=Range(0,8),
+event("GuildQuote",dict(view=guildView,faction=Range(0,8),
       cost=stock,campaignId=Range(-1,20),hero=Range(-1,155),hasBook=bool,gold=integer,shelf=guildShelf,student=guildStudent),
       dict(labels=guildLabels,terms=guildTerms,sale=Choice("skip reject poor offer"),
            message=Text(256),bookPrice=stock,lesson=scrollOffer),query=True)
@@ -2978,7 +2972,6 @@ event("ArtifactWork",dict(slot=Range(0,82),items=Array(Range(-1,170),83),
       parts=Array(bool,171),product=Range(0,170),split=bool),
       dict(selected=Array(bool,83),complete=bool,packFirst=bool))
 
-event("ArtifactDetails",dict(options=gemFlags),dict(skills=bool,list=bool))
 # Price includes the enemy's surcharges, terrain and caster's discounts.
 event("TacticalSpell",dict(spell=Range(0,69),fire=Range(0,3),known=bool,valid=bool,
       mana=integer,price=integer),dict(berserk=bool))

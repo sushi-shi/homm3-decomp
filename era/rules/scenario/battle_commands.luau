@@ -4,6 +4,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local controls = require("./enhancement_controls")
+local Preferences = require("./preferences")
 
 local function spellBar(e: E.ScreenControls, r: E.ScreenControlsResult)
     if e.screen == "battleMargin" and e.width >= 60 and e.height >= 600 then r.spellBar = true end
@@ -51,12 +52,12 @@ local function groupOrder(e: E.GroupOrder, r: E.GroupOrderResult)
     -- A change of controller ends the queue. An exempt troop takes its own turn.
     if e.opposing or not e.human or not e.controlled or (wait and e.phase) then return end
     if e.unit == C.creature.arrowTowers or (wait and e.waited)
-        or (e.siege and controls.enabled(e.options, controls.flags.skipSiege)) then
+        or (e.siege and Preferences.on("skipSiege")) then
         r.order = if e.begin then "cancel" else "skip"
         return
     end
     r.order = "issue"
-    if e.begin and (e.versus or controls.enabled(e.options, controls.flags.confirmOrders)) then
+    if e.begin and (e.versus or Preferences.on("confirmOrders")) then
         r.question = if wait then T.group_orders.waitAll() else T.group_orders.defendAll()
     end
 end

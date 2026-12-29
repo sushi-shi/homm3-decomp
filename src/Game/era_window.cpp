@@ -1067,7 +1067,6 @@ const Template s_templates[] = {
     { "mix_neu.txt", 47 },
     { "hen_set.txt", 168 },
     { "mixneutr.txt", 1313909032, Template::Popup },
-    { "gem_sttngs.txt", 505 },
     { "gem_town_menu", 500, Template::Flat | Template::Placed | Template::Follows, 0, 222 },
     { "srm_gm_rebuild", 506, Template::Flat | Template::Greets },
     { "srm_gm_ask", 507 },

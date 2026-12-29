@@ -14,6 +14,8 @@
 #include "era_landmarks.h"
 #include "era_repairs.h"
 #include "era_dialog.h"
+#include "era_input.h"
+#include "adventuremapwindow.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -188,6 +190,39 @@ int heroBlessed(hero& self, Call& c)
         if (marks[i].object == c.args[0])
             return number(c, (self.flags & marks[i].flags) != 0);
     return fault(c, "a visit to this kind of object leaves no mark on the hero");
+}
+
+int heroDistance(hero& self, Call& c)
+{
+    const int cost = c.args[0] < 0 ? -1 : distanceTo(self, squarePoint(c.args[0]));
+    return cost < 0 ? refuse(c, "no way leads there") : number(c, cost);
+}
+
+int heroShow(hero& self, Call& c)
+{
+    return watching() && showGeneral(&self) ? Done : refuse(c, "the hero cannot be shown");
+}
+
+int heroSelect(hero& self, Call& c)
+{
+    if (!watching() || self.playerOwner != giCurPlayer || !gpAdvManager || !gpAdvManager->advWindow)
+        return refuse(c, "the hero serves somebody else");
+    gpAdvManager->SetHeroContext(THeroID(self.id), 0, false, true);
+    return Done;
+}
+
+int heroDismiss(hero& self, Call& c)
+{
+    if (self.playerOwner != giCurPlayer || !gpAdvManager || &self == gpGame->GetCurrHero())
+        return refuse(c, "only a hero of the current player who is not selected can be sent away");
+    self.Deallocate(true, false);
+    if (watching() && gpAdvManager->advWindow) {
+        gpAdvManager->Reseed(0, 0);
+        gpAdvManager->UpdateRadar(true, true, false, false, false);
+        gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
+        gpAdvManager->RedrawAdvScreen(true, true);
+    }
+    return Done;
 }
 
 int heroRename(hero& self, Call& c)

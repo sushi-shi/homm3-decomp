@@ -23,6 +23,8 @@
 #include "era_world_api.h"
 
 namespace Era {
+struct ScreenButton;
+
 namespace World {
 
 // A fault is a mistake of the script and ends its handler.
@@ -47,6 +49,7 @@ class ScriptWindow;
 struct WindowItem;
 ScriptWindow* findWindow(int id);
 WindowItem* findItem(int id);
+ScreenButton* findButton(int id);
 type_point squarePoint(int id);
 // An army is named by its holder and the holder's number in its pool, a
 // place in it by the army and the slot:

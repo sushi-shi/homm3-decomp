@@ -9,14 +9,9 @@ class town;
 class NewmapCell;
 struct type_point;
 namespace Era {
-int enhancements();
-bool enhancementMenu();
-// A loaded map already owns its guild research queues.
-void recallEnhancements(bool loading=false);
-// A number in the file with these settings.
+// The numbers that rules and windows keep in the player's profile.
 int enhancementSetting(const char* name,int missing);
 bool keepEnhancementSetting(const char* name,int value);
-bool portalTour(const type_point& point);
 bool orderAll(combatManager& battle,bool wait);
 void nextOrder(combatManager& battle);
 void clearOrder();

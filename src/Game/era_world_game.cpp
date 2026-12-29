@@ -7,6 +7,8 @@
 #include "era_sites.h"
 #include "era_changes.h"
 #include "era_options.h"
+#include "era_options.h"
+#include "era_enhancement.h"
 #include "era_store.h"
 #include "bridge.h"
 #include "module_memory.h"
@@ -64,6 +66,27 @@ int gameSave(Call& c)
     if (gpCombatManager && gpCombatManager->status == baseManager::STATUS_ACTIVE)
         return refuse(c, "the game cannot be saved in a battle");
     return watching() && saveGame(c.text) ? Done : refuse(c, "the game was not saved");
+}
+
+// A name for the profile must stay one key of its file.
+static bool keptName(const char* name)
+{
+    enum { Longest = 64 };
+    const unsigned size = strlen(name);
+    return size && size <= Longest &&
+        strspn(name, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._") == size;
+}
+
+int gameKept(Call& c)
+{
+    return keptName(c.text) ? number(c, enhancementSetting(c.text, c.args[1])) : fault(c, "unknown kind of name");
+}
+
+int gameKeep(Call& c)
+{
+    if (!keptName(c.text))
+        return fault(c, "unknown kind of name");
+    return keepEnhancementSetting(c.text, c.args[1]) ? Done : refuse(c, "the profile cannot be written");
 }
 
 int gameRules(Call& c) { return number(c, 0); }
@@ -270,6 +293,14 @@ int playerAllied(playerData& self, Call& c)
 
 int playerName(playerData& self, Call& c) { return words(c, gpGame->GetPlayerName(colorOf(self))); }
 int playerColorName(playerData& self, Call& c) { return words(c, gColors[colorOf(self)]); }
+
+int playerSees(playerData& self, Call& c)
+{
+    if (!findSquare(c.args[0]))
+        return fault(c, "expected a square of the map");
+    const type_point at = squarePoint(c.args[0]);
+    return number(c, (::GetMapExtra(at.x, at.y, at.z) & (1 << colorOf(self))) != 0);
+}
 
 int playerShroud(playerData& self, Call& c)
 {

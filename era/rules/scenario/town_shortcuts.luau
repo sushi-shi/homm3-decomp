@@ -3,10 +3,12 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local controls = require("./enhancement_controls")
+local Preferences = require("./preferences")
 
 local function trainingButton(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if e.screen == "town" and controls.enabled(e.enhancements, controls.flags.upgrades) then
+    if e.screen == "town" and Preferences.on("upgrades") then
         controls.imageButton(e, r, "upgrade_armies", "t_upgrall.def", T.town_training.upgradeHint(), 304, 452, 60, 30)
     end
 end
@@ -36,7 +38,7 @@ end
 
 local function training(e: E.ScreenCommand, r: E.ScreenCommandResult)
     if e.screen ~= "town" or e.device ~= "left" or e.upgrades.wallet.player < 0
-        or not controls.enabled(e.enhancements, controls.flags.upgrades) then return end
+        or not Preferences.on("upgrades") then return end
     local all = controls.pressed(e, "upgrade_armies")
     local first, last = 0, 13
     if not all then
@@ -86,7 +88,7 @@ local function training(e: E.ScreenCommand, r: E.ScreenCommandResult)
 end
 
 local function trainingHint(e: E.ScreenHint, r: E.ScreenHintResult)
-    if e.kind ~= "upgrade" or not controls.enabled(e.enhancements, controls.flags.upgrades) then return end
+    if e.kind ~= "upgrade" or not Preferences.on("upgrades") then return end
     local costs: {number} = {}
     for i = 0, #e.offer.price - 1 do table.insert(costs, e.offer.price[i]) end
     r.message = T.town_training.offer({
@@ -137,21 +139,24 @@ local function vortex(e: E.ManaVortex, r: E.ManaVortexResult)
     end
 end
 
-local function menuButton(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if e.screen == "town" then
-        controls.imageButton(e, r, "town_services", "t_option.def", T.town_services.openHint(), 163, 387, 64, 22, true)
-    end
+local function menuButton(_: E.ScreenOpened, _r: E.ScreenOpenedResult)
+    local words = T.town_services.openHint()
+    local button = W.ui:button("town_services", "t_option.def", 163, 387)
+    if not button then return end
+    button.hint = words
+    button.help = words
+    button.beside = true
 end
 
-local function menuCommand(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.screen ~= "town" then return end
-    if controls.pressed(e, "town_services") or (e.device == "keyboard" and e.down and e.key == "tilde") then
-        r.action = "panel"
-        r.panel = "townMenu"
-    end
+local function menuClick(_: E.Clicked, r: E.ClickedResult)
+    r.handled = W.ui:open("townMenu")
+end
+
+local function menuKey(_: E.KeyPressed, r: E.KeyPressedResult)
+    r.handled = W.ui:open("townMenu")
 end
 
 return table.freeze({
     trainingButton = trainingButton, training = training, trainingHint = trainingHint,
-    vortex = vortex, vortexDescription = vortexDescription, menuButton = menuButton, menuCommand = menuCommand,
+    vortex = vortex, vortexDescription = vortexDescription, menuButton = menuButton, menuClick = menuClick, menuKey = menuKey,
 })

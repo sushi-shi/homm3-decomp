@@ -465,7 +465,7 @@ void invokeHandler(lua_State* L, EventFrame& frame)
     frame.executing = false;
 }
 
-// A condition names a choice, a flag or a number of the event.
+// A condition names a choice, a flag, a number or a text of the event.
 Handler::Condition condition(const Layout& view, const Text& name, const Node& wanted)
 {
     for (size_t i = 0; i < view.count; ++i) {
@@ -474,24 +474,33 @@ Handler::Condition condition(const Layout& view, const Text& name, const Node& w
             continue;
         if (f.kind == Kind::Boolean) {
             require(wanted.type == Node::Boolean, "expected true or false for " + name);
-            return {f.offset, wanted.number};
+            return {f.offset, wanted.number, {}};
         }
         if (f.kind == Kind::Integer)
-            return {f.offset, wanted.integer(f.low, f.high)};
+            return {f.offset, wanted.integer(f.low, f.high), {}};
+        if (f.kind == Kind::Text) {
+            require(!wanted.string().empty() && wanted.string().size() < f.stride, "invalid text for " + name);
+            return {f.offset, 0, wanted.string()};
+        }
         if (f.kind == Kind::Choice) {
             String names(f.choices);
             for (int value = 0; !names.empty(); ++value)
                 if (take(names) == wanted.string())
-                    return {f.offset, value};
+                    return {f.offset, value, {}};
             fail("invalid choice for " + name + ": " + wanted.string());
         }
     }
-    fail(Text(view.name) + " has no choice, flag or number " + name);
+    fail(Text(view.name) + " has no choice, flag, number or text " + name);
 }
 
 bool applies(const Handler& h, const void* input)
 {
     for (const auto& c : h.when) {
+        if (!c.text.empty()) {
+            if (c.text != reinterpret_cast<const char*>(static_cast<const Bytes*>(input) + c.offset))
+                return false;
+            continue;
+        }
         int value;
         std::memcpy(&value, static_cast<const Bytes*>(input) + c.offset, sizeof value);
         if (value != c.value)

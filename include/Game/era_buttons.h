@@ -13,7 +13,7 @@ namespace Era {
 bool spaceConfirms(int id, int hotkey, const char* image);
 // To be called before a window takes its widgets from the list.
 void addButtons(Screen screen, std::vector<widget*>& widgets, int width, int height,
-                bool* backpackArrows = 0);
+                bool* backpackArrows = 0, const hero* who = 0);
 void removeButton(const widget& item);
 struct ScreenHint;
 std::string screenHint(ScreenHint& event);

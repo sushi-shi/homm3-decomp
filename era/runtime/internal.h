@@ -195,7 +195,7 @@ struct Handler {
     int order;
     // "when" in the definition: the listener is asked only while each of
     // these fields of the event has its value.
-    struct Condition { size_t offset; int value; };
+    struct Condition { size_t offset; int value; Text text; };
     std::vector<Condition> when;
 };
 

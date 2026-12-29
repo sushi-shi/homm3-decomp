@@ -4,9 +4,10 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local controls = require("./enhancement_controls")
+local Preferences = require("./preferences")
 
 local function guildLabels(e: E.GuildQuote, r: E.GuildLabels)
-    r.enabled = controls.enabled(e.options, controls.flags.research)
+    r.enabled = Preferences.on("research")
     r.maximum = controls.guildLimit(e.faction)
     local text = T.spell_research
     local instructions = text.instructions() .. "\n\n"

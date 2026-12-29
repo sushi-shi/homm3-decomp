@@ -1,75 +1,92 @@
 --!strict
 local E = require("../api/events")
 local T = require("../api/text")
-local controls = require("./enhancement_controls")
+local C = require("../api/catalog")
+local W = require("../api/world")
+local Preferences = require("./preferences")
 
-local function portals(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.screen == "adventure" and e.role == "map" and e.ctrl and e.device == "right" and e.down then
-        r.action = "panel"
-        r.panel = "portals"
-    end
-end
+local entrance, exit, twoWay = C.object.oneWayEntrance, C.object.oneWayExit, C.object.twoWayMonolith
 
-local function routes(e: E.AdventureLook, r: E.AdventureLookResult)
-    if e.phase ~= "routes" then return end
-    local page = e.routes
+-- Ctrl with a right click on a monolith lists where it leads. From an exit
+-- the list shows the ways in, which nobody can travel backwards.
+local function portals(e: E.Clicked, r: E.ClickedResult)
+    local game, ui, player, portal = W.game, W.ui, e.player, e.object
+    if not e.ctrl or not player or not portal then return end
+    local kind = portal.kind
+    if kind ~= entrance and kind ~= exit and kind ~= twoWay then return end
+    local incoming = kind == exit
+    local target = if kind == entrance then exit elseif incoming then entrance else twoWay
+    local places: {W.Square}, rows: {string} = {}, {}
     local text = T.portal_routes
-    if page.total == 0 then
-        r.text = if page.incoming then text.noEntrances() else text.noExits()
+    for _, other in ipairs(game:objects(target)) do
+        local square = other.entrance
+        if other.subtype ~= portal.subtype or not square or square == portal.entrance or not player:sees(square) then continue end
+        -- A way out that a hero of the own team blocks is no way out.
+        local top = square.object
+        local hero = top and top.hero
+        local owner = hero and hero.owner
+        if not incoming and owner and player:allied(owner) then continue end
+        local at = {x = square.x, y = square.y}
+        table.insert(places, square)
+        table.insert(rows, if square.z == 0 then text.surface(at) else text.underground(at))
+    end
+    r.handled = true
+    if #places == 0 then
+        ui:popup(if incoming then text.noEntrances() else text.noExits())
         return
     end
-    r.caption = if page.incoming then text.incoming() else text.outgoing()
-    for i = 0, page.count - 1 do
-        local p = page.places[i]
-        r.destinations[i] = if p.z == 0 then text.surface({x = p.x, y = p.y})
-            else text.underground({x = p.x, y = p.y})
-    end
-    if page.first > 0 then r.previous = text.previous() end
-    if page.first + page.count < page.total then r.next = text.nextPage() end
+    local row = ui:pick(if incoming then text.incoming() else text.outgoing(), rows)
+    if row then ui:look(places[row]) end
 end
 
-local function mapKey(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.device == "keyboard" and e.ctrl and e.key == "L" then
-        r.action = "load"
-    elseif e.role == "map" and not e.ctrl and e.device == "right" and e.alt and e.hero >= 0 then
-        if e.mapHero == e.hero then
-            r.action = "inspect"
-        else
-            r.action = "navigate"
-            r.move = "route"
+local function loadKey(e: E.KeyPressed, r: E.KeyPressedResult)
+    if e.ctrl then r.handled = W.ui:open("load") end
+end
+
+-- Alt with a right click on the map shows the selected hero, or how far a
+-- square is. Shift with a click on another hero selects that hero, and
+-- with Alt as well sends the hero away.
+local function mapClick(e: E.Clicked, r: E.ClickedResult)
+    local game, ui, hero, player = W.game, W.ui, e.hero, e.player
+    local square = game:square(e.x, e.y, e.z)
+    if e.ctrl or not player or not square then return end
+    local thing = square.object
+    local target = thing and thing.hero
+    if target and target.owner ~= player then target = nil end
+    local text = T.quick_commands
+    if e.right then
+        if not e.alt or not hero then return end
+        r.handled = true
+        if target == hero then
+            hero:show()
+            return
         end
-    elseif e.role == "map" and e.device == "left" and e.shift and not e.ctrl and e.mapHero >= 0 and e.mapHero ~= e.hero then
+        local cost, left = hero:distance(square), hero.movement
+        ui:popup(if not cost or cost <= 0 then text.unreachable({hero = hero.name})
+            elseif cost > left then text.longJourney({cost = cost, hero = hero.name})
+            else text.route({cost = cost, hero = hero.name, remaining = left - cost}))
+    elseif e.shift and target and target ~= hero then
+        r.handled = true
         if not e.alt then
-            r.action = "navigate"
-            r.move = "selectHero"
-        elseif e.step == 0 then
-            r.action = "prompt"
-            r.prompt.kind = "question"
-            r.prompt.text = T.quick_commands.dismiss({hero = e.mapName})
-        elseif e.reply == 1 then
-            r.action = "navigate"
-            r.move = "dismissHero"
-        else
-            r.action = "consume"
+            target:select()
+        elseif ui:ask(text.dismiss({hero = target.name})) then
+            target:dismiss()
         end
     end
+end
+
+local function heroNotes(e: E.Clicked, r: E.ClickedResult)
+    if e.item ~= "backpackView" and e.item ~= "questLog" then return end
+    r.handled = true
+    W.ui:popup(if e.item == "questLog" then T.quick_commands.questLog() else T.quick_commands.backpack())
 end
 
 local function shortcuts(e: E.ScreenCommand, r: E.ScreenCommandResult)
     if not e.down then return end
-    if e.screen == "adventure" then
-        mapKey(e, r)
-    elseif e.device == "right" and e.screen == "hero" then
-        if e.leftCtrl and e.role == "army" then
-            r.action = "banner"
-        elseif e.role == "backpackView" or e.role == "questLog" then
-            r.action = "notice"
-            r.popup = true
-            r.notice = if e.role == "questLog" then T.quick_commands.questLog() else T.quick_commands.backpack()
-        end
+    if e.device == "right" and e.screen == "hero" then
+        if e.leftCtrl and e.role == "army" then r.action = "banner" end
     elseif e.device == "right" and e.screen == "battle" then
-        local flag = if e.friendly then controls.flags.ally else controls.flags.enemy
-        if e.role == "general" and controls.enabled(e.enhancements, flag) then
+        if e.role == "general" and Preferences.on(if e.friendly then "ally" else "enemy") then
             r.action = "inspect"
         elseif e.role == "surrender" and e.localSide then
             r.action = "surrender"
@@ -83,15 +100,7 @@ end
 
 local function estimates(e: E.ScreenHint, r: E.ScreenHintResult)
     local text = T.quick_commands
-    if e.kind == "route" then
-        if e.cost <= 0 then
-            r.message = text.unreachable({hero = e.name})
-        elseif e.cost > e.available then
-            r.message = text.longJourney({cost = e.cost, hero = e.name})
-        else
-            r.message = text.route({cost = e.cost, hero = e.name, remaining = e.available - e.cost})
-        end
-    elseif e.kind == "surrender" then
+    if e.kind == "surrender" then
         r.message = if e.cost >= 0 then text.surrender({available = e.available, cost = e.cost})
             else text.funds({available = e.available})
     elseif e.kind == "date" then
@@ -101,4 +110,4 @@ local function estimates(e: E.ScreenHint, r: E.ScreenHintResult)
     end
 end
 
-return table.freeze({portals = portals, routes = routes, shortcuts = shortcuts, estimates = estimates})
+return table.freeze({portals = portals, loadKey = loadKey, mapClick = mapClick, heroNotes = heroNotes, shortcuts = shortcuts, estimates = estimates})

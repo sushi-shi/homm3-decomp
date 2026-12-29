@@ -210,7 +210,6 @@ void ready(bool loading)
     s_endTurn = NoEndTurn;
     if (loading) {
         loadOptions();
-        recallEnhancements(true);
         restoreTeams();
     }
     startTrainer(false,false);
@@ -266,7 +265,7 @@ std::string dateHelp(const char* original)
 
 // gem_scripts 97 and 141 call HeroView with bQuickView. Unlike a tavern
 // preview, that view refreshes the movement limit even during battle.
-static bool showGeneral(hero* who)
+bool showGeneral(hero* who)
 {
     if (!quickHeroScreen(who))
         return false;
@@ -685,10 +684,7 @@ bool commander(hero* selected, bool right)
 bool openPanel(const ScreenCommand& e, const ScreenCommandResult& r, const Gesture& input)
 {
     switch (r.panel) {
-    case OpenEnhancements: return enhancementMenu();
-    case OpenMessages: return messageSettings(giCurPlayer);
     case OpenDifficulty: return difficultyMenu();
-    case OpenPortals: return input.pointer && portalTour(*input.pointer);
     case OpenWeek: return weekPopup();
     case OpenCommander: return commander(input.selected, e.device == InputRight);
     case OpenAchievements:
@@ -696,13 +692,10 @@ bool openPanel(const ScreenCommand& e, const ScreenCommandResult& r, const Gestu
             return false;
         achievements(input.selected);
         return true;
-    case OpenTownMenu:
     case OpenPeons: {
         if (!gpTownManager || !gpTownManager->currTown)
             return false;
         town& city = *gpTownManager->currTown;
-        if (r.panel == OpenTownMenu)
-            return townMenu(city, e.device == InputKeyboard);
         const int townNumber = city.id;
         if (!workers(city))
             return true;
@@ -851,15 +844,11 @@ bool offeredHere(const ScreenCommand& e, const ScreenCommandResult& r, const Ges
     case RequestPreference: return true;
     case RequestPanel:
         switch (r.panel) {
-        case OpenEnhancements:
-        case OpenMessages: return e.screen == OptionsScreen;
         case OpenWeek:
             return e.screen == AdventureScreen && e.role == TargetEndTurn && e.down && e.device == InputRight;
-        case OpenPortals:
         case OpenDifficulty: return e.screen == AdventureScreen;
         case OpenCommander:
         case OpenAchievements: return e.screen == HeroScreen;
-        case OpenTownMenu:
         case OpenPeons: return e.screen == TownScreen;
         default: return false;
         }
@@ -1031,13 +1020,16 @@ bool activateOption(const OptionButton& option)
 {
     if (option.name.empty())
         return false;
+    ScreenPlace at(OptionsScreen, TargetButton);
+    at.button = option.name.c_str();
+    if (clicked(at, false, 0, NULL))
+        return true;
     Gesture input(-1, NULL, NULL, NULL);
     input.owner = option;
     ScreenCommand e = {0};
     e.player = giCurPlayer;
     e.screen = OptionsScreen;
     e.device = InputLeft;
-    e.enhancements = enhancements();
     e.slot = e.digit = e.hero = e.actor = e.mapHero = -1;
     e.network = network();
     return deliver(e, input);
@@ -1093,6 +1085,10 @@ bool actsOnRelease(int role)
     }
 }
 
+// A rule asked for the list of saved games. The map leaves for it only
+// after the rule is done.
+bool s_loadAsked;
+
 // The general hooks see the input before the rules on the old event.
 bool offerInput(const ScreenCommand& e, const message& msg, hero* selected, const type_point* pointer,
                 const std::string& button)
@@ -1147,6 +1143,22 @@ bool itemPopup(Screen screen, int id, hero* selected)
     return true;
 }
 
+bool askLoad()
+{
+    if (network() || !gpWindowManager || !gpAdvManager || gpWindowManager->lastActive != gpAdvManager->advWindow)
+        return false;
+    return s_loadAsked = true;
+}
+
+int distanceTo(const hero& who, const type_point& at)
+{
+    if (!visiblePoint(at) || who.playerOwner != giCurPlayer || &who != gpGame->GetCurrHero() || !gpSearchArray)
+        return -1;
+    gpAdvManager->SeedTo(at);
+    const pathCell* goal = gpSearchArray->get_cell(at, false);
+    return goal && goal->visited ? goal->cost : -1;
+}
+
 bool screenInput(Screen screen, const message& msg, hero* selected, const type_point* pointer, bool* quickLoad)
 {
     if (screen == AdventureScreen)
@@ -1180,8 +1192,12 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
         }
     } else
         return false;
-    if (general && offerInput(e, msg, selected, input.pointer, input.owner.name))
+    s_loadAsked = false;
+    if (general && offerInput(e, msg, selected, input.pointer, input.owner.name)) {
+        if (s_loadAsked && quickLoad)
+            *quickLoad = true;
         return true;
+    }
     if (!handles(onScreenCommand))
         return false;
     screenModifiers(e, msg.qualifier);
@@ -1202,7 +1218,6 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     e.people = screen == BattleScreen && gpCombatManager && gpCombatManager->IsHuman[0] && gpCombatManager->IsHuman[1];
     e.actor = e.localSide ? selectedUnit(*gpCombatManager) : -1;
     e.network = network();
-    e.enhancements = enhancements();
     e.heldA = screen == TownScreen && (GetKeyState('A') & 0x8000) != 0;
     e.upgrades.wallet.player = -1;
     if (screen == TownScreen && (e.heldA || e.role == TargetButton) && e.device == InputLeft &&

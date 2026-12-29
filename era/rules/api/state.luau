@@ -133,6 +133,18 @@ return table.freeze({
     town = function(name: string): Saved<W.Town>
         return saved(name, 3, function(t: W.Town) return t.id end)
     end,
+    -- A number of the player's profile. It outlives the game and belongs to
+    -- no saved one. `missing` counts until something was kept.
+    profile = function(name: string, missing: number): Global
+        local field = {}
+        function field.get(_: Global): number
+            return W.game:kept(name, missing) or missing
+        end
+        function field.set(_: Global, value: number)
+            W.game:keep(name, value)
+        end
+        return table.freeze(field)
+    end,
     -- One number per map square. It stays with the square when the object goes.
     object = function(name: string): Saved<W.Object>
         return saved(name, 4, function(o: W.Object) return o.square end)

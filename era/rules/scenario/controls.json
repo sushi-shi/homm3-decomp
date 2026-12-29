@@ -115,10 +115,9 @@
       "none": "No optional reports are enabled in this game."
     },
     "events": {
-      "MapOptions": "player_controls.preferences",
-      "MessageMenu": "player_controls.messages",
-      "ScreenControls": "player_controls.options",
-      "ScreenCommand": "player_controls.openMessages"
+      "MapPrepared": {"rule": "player_controls.recallMessages", "priority": 9000},
+      "ScreenOpened": {"rule": "player_controls.options", "when": {"screen": "options"}},
+      "Clicked": {"rule": "player_controls.openMessages", "when": {"screen": "options", "button": "messages"}}
     }
   },
   "rename_hero": {

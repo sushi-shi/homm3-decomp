@@ -142,41 +142,64 @@ local function townNameHint(e: E.Describing, r: E.DescribingResult)
     if town and town.owner == e.player then r.text = T.rename_town.hint() end
 end
 
-local function preferences(_: E.MapOptions, r: E.MapOptionsResult)
-    r.messages = true
-end
+-- Optional reports a player does not want to see. The choice is saved with
+-- the game and kept in the profile for the next one, one bit per color.
+type Topic = {feature: string, muted: State.Saved<W.Player>, kept: State.Global, name: () -> string}
+local topics: {Topic} = {
+    {feature = "treasure_sense", muted = State.player("messages.sorcery"),
+        kept = State.profile("MutedSorcery", 0), name = T.message_settings.treasureReports},
+    {feature = "cards_of_prophecy", muted = State.player("messages.prophecy"),
+        kept = State.profile("MutedProphecy", 0), name = T.message_settings.prophecyReports},
+    {feature = "battle_choice", muted = State.player("messages.combat"),
+        kept = State.profile("MutedCombat", 0), name = T.message_settings.quickCombat},
+}
 
-local function messages(_: E.MessageMenu, r: E.MessageMenuResult)
-    local text = T.message_settings
-    r.title = text.title()
-    if G.enabled("treasure_sense") then r.rows[0] = text.treasureReports() end
-    if G.enabled("cards_of_prophecy") then r.rows[1] = text.prophecyReports() end
-    if G.enabled("battle_choice") then r.rows[2] = text.quickCombat() end
-    for i = 0, #r.rows - 1 do
-        if r.rows[i] ~= "" then return end
+local function recallMessages(_: E.MapPrepared, _r: E.MapPreparedResult)
+    for color = 0, 7 do
+        local player = W.game:player(color)
+        if not player then continue end
+        for _, topic in ipairs(topics) do
+            topic.muted:mark(player, bit32.btest(topic.kept:get(), bit32.lshift(1, color)))
+        end
     end
-    r.none = text.none()
 end
 
-local function options(e: E.ScreenControls, r: E.ScreenControlsResult)
-    if e.screen ~= "options" or r.count >= e.room then return end
-    local button = r.items[r.count]
-    button.name = "messages"
-    button.caption = T.message_settings.caption()
-    button.help = T.message_settings.help()
-    r.count += 1
+local function options(_: E.ScreenOpened, _r: E.ScreenOpenedResult)
+    local row = W.ui:row("messages", T.message_settings.caption())
+    if row then row.help = T.message_settings.help() end
 end
 
-local function openMessages(e: E.ScreenCommand, r: E.ScreenCommandResult)
-    if e.screen == "options" and e.device == "left" and not e.down and e.button == "messages" then
-        r.action = "panel"
-        r.panel = "messages"
+local function openMessages(e: E.Clicked, r: E.ClickedResult)
+    local player = e.player
+    if not player then return end
+    r.handled = true
+    local text = T.message_settings
+    local shown: {Topic}, rows: {string}, marked: {number} = {}, {}, {}
+    for _, topic in ipairs(topics) do
+        if G.enabled(topic.feature) then
+            table.insert(shown, topic)
+            table.insert(rows, topic.name())
+            if topic.muted:on(player) then table.insert(marked, #rows) end
+        end
+    end
+    if #shown == 0 then
+        W.ui:message(text.none())
+        return
+    end
+    local chosen = W.ui:check(text.title(), rows, marked)
+    if not chosen then return end
+    local seat = bit32.lshift(1, player.color)
+    for i, topic in ipairs(shown) do
+        local mute = table.find(chosen, i) ~= nil
+        topic.muted:mark(player, mute)
+        local others = bit32.band(topic.kept:get(), bit32.bnot(seat))
+        topic.kept:set(if mute then bit32.bor(others, seat) else others)
     end
 end
 
 return table.freeze({
     attackKeys = attackKeys, mode = mode, saveKey = saveKey, autosave = autosave,     movement = movement, mana = mana, reorder = reorder, readSign = readSign, recallSign = recallSign,
     renameHero = renameHero, renameTown = renameTown, heroNameHint = heroNameHint,
-    townNameHint = townNameHint, preferences = preferences,
-    messages = messages, options = options, openMessages = openMessages,
+    townNameHint = townNameHint, recallMessages = recallMessages,
+    options = options, openMessages = openMessages,
 })

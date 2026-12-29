@@ -12,9 +12,14 @@
 #include "textntry.h"
 #include "textwdgt.h"
 #include "era_dialog.h"
+#include "era_draft.h"
 #include "era_frame.h"
 #include "era_rule_orders.h"
 #include "era_strikes.h"
+#include "era_town_menu.h"
+#include "era_input.h"
+#include "advmgr.h"
+#include "townmgr.h"
 #include "era_window.h"
 #include "bridge.h"
 
@@ -253,6 +258,104 @@ int uiRefresh(Call& c)
     if (!watching())
         return refuse(c, "nobody is watching");
     refreshDialog();
+    return Done;
+}
+
+int uiOpen(Call& c)
+{
+    if (!strcmp(c.text, "load"))
+        return askLoad() ? Done : refuse(c, "the adventure map is not in front");
+    if (!strcmp(c.text, "townMenu"))
+        return watching() && gpTownManager && gpTownManager->currTown && townMenu(*gpTownManager->currTown, false) ?
+            Done : refuse(c, "no town is open");
+    return fault(c, "unknown panel");
+}
+
+int uiLook(Call& c)
+{
+    if (c.args[0] < 0)
+        return fault(c, "expected a square");
+    if (!watching() || !gpAdvManager)
+        return refuse(c, "nobody is watching");
+    gpAdvManager->showPlace(squarePoint(c.args[0]), 0);
+    gpAdvManager->ForceNewHover();
+    return Done;
+}
+
+// ------------------------------------------------- buttons of a rule on a screen
+
+static bool copyName(ScreenButton& one, const char* name)
+{
+    memset(&one, 0, sizeof(one));
+    copyText(one.item.name, sizeof(one.item.name), name);
+    return *name && strlen(name) < sizeof(one.item.name);
+}
+
+int uiButton(Call& c)
+{
+    const int screen = draftScreen();
+    ScreenButton one;
+    if (screen != HeroScreen && screen != TownScreen && screen != BattleScreen)
+        return refuse(c, "no screen that takes buttons is opening");
+    if (!copyName(one, c.text) || strlen(c.more) >= sizeof(one.item.sprite))
+        return fault(c, "a button needs a name of up to 23 characters and a .def file");
+    if (!ResourceManager::PointToSpriteResource(c.more))
+        return refuse(c, "the picture is missing");
+    CSprite* sprite = ResourceManager::GetSprite(c.more);
+    strcpy(one.item.sprite, c.more);
+    one.item.x = c.args[2];
+    one.item.y = c.args[3];
+    one.item.width = sprite->GetWidth();
+    one.item.height = sprite->GetHeight();
+    ResourceManager::Dispose(sprite);
+    if (one.item.x < 0 || one.item.y < 0)
+        return fault(c, "the button lies outside the screen");
+    return number(c, addDraft(one));
+}
+
+int uiRow(Call& c)
+{
+    ScreenButton one;
+    if (draftScreen() != OptionsScreen)
+        return refuse(c, "the options are not opening");
+    if (!copyName(one, c.text) || !*c.more || strlen(c.more) >= sizeof(one.item.caption))
+        return fault(c, "a row needs a name of up to 23 characters and a caption");
+    strcpy(one.item.caption, c.more);
+    return number(c, addDraft(one));
+}
+
+ScreenButton* findButton(int id) { return draftButton(id); }
+
+// A text that is too long for the screen is a mistake of the script.
+static int keepText(Call& c, char* out, unsigned size)
+{
+    if (strlen(c.text) >= size)
+        return fault(c, "the text is too long for a button");
+    strcpy(out, c.text);
+    return Done;
+}
+
+int buttonName(ScreenButton& self, Call& c) { return words(c, self.item.name); }
+int buttonCaption(ScreenButton& self, Call& c) { return words(c, self.item.caption); }
+int buttonCaptionSet(ScreenButton& self, Call& c) { return keepText(c, self.item.caption, sizeof(self.item.caption)); }
+int buttonHint(ScreenButton& self, Call& c) { return words(c, self.item.hint); }
+int buttonHintSet(ScreenButton& self, Call& c) { return keepText(c, self.item.hint, sizeof(self.item.hint)); }
+int buttonHelp(ScreenButton& self, Call& c) { return words(c, self.item.help); }
+int buttonHelpSet(ScreenButton& self, Call& c) { return keepText(c, self.item.help, sizeof(self.item.help)); }
+int buttonKey(ScreenButton& self, Call& c) { return number(c, self.key); }
+int buttonBeside(ScreenButton& self, Call& c) { return number(c, self.item.needsTownMenu); }
+
+int buttonKeySet(ScreenButton& self, Call& c)
+{
+    if (c.args[0] < 0 || c.args[0] > KEYCODE_F12)
+        return fault(c, "unknown key, see the catalog");
+    self.key = c.args[0];
+    return Done;
+}
+
+int buttonBesideSet(ScreenButton& self, Call& c)
+{
+    self.item.needsTownMenu = c.args[0] != 0;
     return Done;
 }
 
@@ -908,6 +1011,22 @@ int itemYSet(WindowItem& self, Call& c)
     if (!inside(*self.window, self.x, c.args[0], self.width, self.height))
         return fault(c, outside);
     self.window->place(self, self.x, c.args[0]);
+    return Done;
+}
+
+int itemCentered(WindowItem& self, Call& c)
+{
+    const textWidget* text = textOf(self);
+    return text ? number(c, (text->Justify & font::CENTER_JUSTIFIED) != 0) : fault(c, "this item has no text");
+}
+
+int itemCenteredSet(WindowItem& self, Call& c)
+{
+    textWidget* text = textOf(self);
+    if (!text)
+        return fault(c, "this item has no text");
+    text->SetJustification((c.args[0] ? font::CENTER_JUSTIFIED : font::LEFT_JUSTIFIED) | font::VERT_CENTER_JUSTIFIED);
+    self.window->changed();
     return Done;
 }
 

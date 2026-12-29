@@ -4050,7 +4050,7 @@ THeroScreenWindow::THeroScreenWindow()
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_B));
 
     Era::layOutTenSkills(Widgets, skillArt);
-    Era::addButtons(Era::HeroScreen, Widgets, width, height, &m_backpackArrows);
+    Era::addButtons(Era::HeroScreen, Widgets, width, height, &m_backpackArrows, gpHVHero);
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);

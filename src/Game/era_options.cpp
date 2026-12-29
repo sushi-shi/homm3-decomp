@@ -18,6 +18,7 @@
 #include "era_skills.h"
 #include "era_creatures.h"
 #include "era_options.h"
+#include "era_store.h"
 #include "era_rules.h"
 #include "era_career.h"
 #include "era_commanders.h"
@@ -699,96 +700,11 @@ bool skillOrder(hero* who,bool shift,bool ctrl,bool ask)
     return true;
 }
 
-// Each save keeps its own choices. New games start from the profile.
-// Editing one seat never resets another player's saved preferences.
-static bool messageFile(char (&path)[MAX_PATH])
-{
-    const char* dir=profileDirectory();
-    if (dir && strlen(dir)+20>=MAX_PATH)
-        return false;
-    sprintf(path,"%s\\era-messages.txt",dir ? dir : ".");
-    return true;
-}
-
-static void loadMessages(int* bits)
-{
-    char path[MAX_PATH];
-    FILE* in=messageFile(path) ? fopen(path,"rt") : NULL;
-    int muted;
-    const bool current=in && fscanf(in,"%d %d %d %d %d",&muted,&bits[0],&bits[1],&bits[2],&bits[3])==5 &&
-                          muted==s_options.muted;
-    if (in)
-        fclose(in);
-    for (int i=0; i<4; ++i)
-        bits[i]=current ? (bits[i]&255) : ((s_options.muted&(1<<i)) ? 255 : 0);
-}
-
-static void saveMessages(int owner,const MessageMenuResult& menu)
-{
-    int bits[4];
-    loadMessages(bits);
-    const int seat=1<<owner;
-    for (int i=0; i<4; ++i)
-        if (*menu.rows[i])
-            bits[i]=(bits[i]&~seat)|(read(MessageMask,i)&seat);
-    char path[MAX_PATH];
-    FILE* out=messageFile(path) ? fopen(path,"wt") : NULL;
-    if (!out) {
-        report("The switches of the messages cannot be saved.");
-        return;
-    }
-    fprintf(out,"%d %d %d %d %d\n",int(s_options.muted),bits[0],bits[1],bits[2],bits[3]);
-    fclose(out);
-}
-
-void startMessages()
-{
-    if (!s_options.messages)
-        return;
-    int bits[4];
-    loadMessages(bits);
-    for (int i=0; i<4; ++i)
-        store(MessageMask,i,bits[i]);
-}
-
+// Which reports a player muted, saved by the rules under these names.
 bool showMessage(int owner,MessageTopic topic)
 {
-    return !s_options.messages || unsigned(owner)>=kNumPlayers || !(read(MessageMask,topic)&(1<<owner));
-}
-
-bool messageSettings(int owner)
-{
-    if (!handles(onMessageMenu) || unsigned(owner)>=kNumPlayers || owner!=giCurPlayer ||
-        !gpGame->IsLocalHuman(owner))
-        return false;
-    MessageMenu e = {owner};
-    MessageMenuResult r = {{0}};
-    if (!emit(e,r))
-        return false;
-    if (*r.none) {
-        inform(r.none);
-        return true;
-    }
-    const MemoryActor actor=MemoryActor::forPlayer(owner);
-    Box box;
-    BoxResult answer;
-    beginBox(box,BoxCheck,r.title);
-    box.count=4;
-    int i;
-    for (i=0; i<4; ++i) {
-        strncpy(box.rows[i],r.rows[i],sizeof(box.rows[0])-1);
-        box.marks[i]=(read(MessageMask,i)&(1<<owner))!=0;
-    }
-    showBox(box,answer);
-    if (!actor.current() || giCurPlayer!=owner)
-        return true;
-    // Empty rows belong to inactive modules. Their stored preferences
-    // are still needed when a different map enables them.
-    for (i=0; i<4; ++i)
-        if (*r.rows[i])
-            store(MessageMask,i,answer.marks[i] ? read(MessageMask,i)|(1<<owner) : read(MessageMask,i)&~(1<<owner));
-    saveMessages(owner,r);
-    return true;
+    static const char* const names[] = { "messages.sorcery", "messages.prophecy", "messages.combat" };
+    return unsigned(owner)>=kNumPlayers || !Store::get(names[topic],Store::ScopePlayer,owner);
 }
 
 } // namespace Era

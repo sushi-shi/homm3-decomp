@@ -1042,7 +1042,6 @@ static void beginMap()
     gpGame->sMapHeader.m_maxHeroLevel = levelCap();
     mapComplete();
     startHeroes();
-    startMessages();
     changeNeutralTowns();
     restrictSources();
     startCalendar();
@@ -1068,7 +1067,6 @@ static void beginMap()
     SiteScan(SiteStageScatter).scatter();
     plantTrees();
     // OnAfterErmInited, before the scripts of the first day.
-    recallEnhancements();
     startResearch();
     // First Money and the Tyrant run on OnAfterErmInstructions. Rules from
     // 7300 up may ask who sees the map before the Tyrant is founded. The

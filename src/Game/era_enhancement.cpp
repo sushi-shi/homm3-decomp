@@ -55,30 +55,7 @@
 
 namespace Era {
 
-// One listener owns the profile window, its INI and the map's research
-// decision. Other listeners see the effective settings for this map.
-static const char s_preferences[]="profile_preferences";
-static unsigned s_preferenceGeneration;
-static int s_options=-1;
-
-static int preferenceDefaults(const Listener& who)
-{
-    const int value=moduleSetting(who.module);
-    return unsigned(value)<=511 ? value : -1;
-}
-
-int enhancements()
-{
-    Listener who;
-    if (!provider(onEnhancementStore,s_preferences,who))
-        return -1;
-    return who.generation==s_preferenceGeneration && s_options>=0 ? s_options : preferenceDefaults(who);
-}
-
-static const char* const s_settings[]={"TownTraining","SpellResearch","ConfirmOrders","SkipSiege",
-    "AllyHero","EnemyHero","ArtifactSkills","ArtifactParts","MapLabels"};
-enum { SettingCount=sizeof(s_settings)/sizeof(s_settings[0]) };
-
+// Numbers that rules keep between games.
 static const char* settingsFile()
 {
     static char path[MAX_PATH];
@@ -96,178 +73,6 @@ bool keepEnhancementSetting(const char* name,int value)
 int enhancementSetting(const char* name,int missing)
 {
     return GetPrivateProfileIntA("main",name,missing,settingsFile());
-}
-
-static void applyEnhancements(const Listener& who,EnhancementStore& e)
-{
-    EnhancementStoreResult r={0};
-    if (!emitOne(who,e,r) || !activeListener(who))
-        return;
-    changeModuleSetting(who.module,r.defaults);
-    s_preferenceGeneration=who.generation;
-    s_options=r.options;
-    store(EnhancementOptions,0,1+r.research);
-}
-
-static bool mapResearch()
-{
-    return handles(onGuildAction) && read(EnhancementOptions,0)==2;
-}
-
-void recallEnhancements(bool loading)
-{
-    Listener who;
-    s_options=-1;
-    if (!provider(onEnhancementStore,s_preferences,who))
-        return;
-    const int defaults=preferenceDefaults(who);
-    EnhancementStore e={0,defaults,loading ? int(mapResearch()) : -1};
-    for (int i=0;i<SettingCount;++i)
-        if (enhancementSetting(s_settings[i],defaults>=0 ? (defaults>>i)&1 : 0))
-            e.stored|=1<<i;
-    applyEnhancements(who,e);
-}
-
-// Window 505. It has no Cancel: closing it keeps the settings.
-bool enhancementMenu()
-{
-    Listener who;
-    if (!provider(onEnhancementStore,s_preferences,who) || !gpCurPlayer || !gpCurPlayer->IsLocalHuman())
-        return false;
-    WindowState state;
-    state.player=giCurPlayer;
-    const int defaults=preferenceDefaults(who);
-    int i;
-    for (i=0;i<SettingCount;++i)
-        state.values[i]=defaults>=0 ? defaults>>i & 1 : 0;
-    const int research=mapResearch();
-    state.values[SettingCount]=research;
-    if (!showWindow(WindowKindEnhancements,state) || !activeListener(who))
-        return true;
-    int options=0;
-    bool kept=true;
-    for (i=0;i<SettingCount;++i) {
-        options|=(state.values[i]!=0)<<i;
-        kept=keepEnhancementSetting(s_settings[i],state.values[i]!=0) && kept;
-    }
-    EnhancementStore e={options,defaults,research};
-    applyEnhancements(who,e);
-    if (!kept)
-        report("Could not save profile preferences");
-    return true;
-}
-
-static bool portal(int object)
-{
-    return object==LITH_ONEWAY_ENTRANCE || object==LITH_ONEWAY_EXIT || object==LITH_TWOWAY;
-}
-
-static bool knownPortal(const type_point& at,int kind,int color,int viewer)
-{
-    if (unsigned(at.x)>=MAP_WIDTH || unsigned(at.y)>=MAP_HEIGHT ||
-        unsigned(at.z)>=gpGame->GetNumMapLevels() || !(*GetMapExtraPtr(at.x,at.y,at.z)&(1<<viewer)))
-        return false;
-    const NewmapCell* cell=gpGame->get_cell(at);
-    return cell->cell_is_trigger() && cell->get_map_object()==kind && cell->objectIndex==color;
-}
-
-// Show one chosen link, with the same destination pools as travel. An
-// exit can be inspected in reverse, but has no outgoing route of its own.
-bool portalTour(const type_point& source)
-{
-    if (!gpAdvManager || unsigned(giCurPlayer)>=kNumPlayers ||
-        !mapExtra || unsigned(source.x)>=MAP_WIDTH || unsigned(source.y)>=MAP_HEIGHT ||
-        unsigned(source.z)>=gpGame->GetNumMapLevels())
-        return false;
-    const int viewer=giCurPlayer;
-    if (!gpGame->IsLocalHuman(viewer) || !(*GetMapExtraPtr(source.x,source.y,source.z)&(1<<viewer)))
-        return false;
-    const NewmapCell* c=gpGame->get_cell(source);
-    if (!portal(c->get_map_object()))
-        return false;
-    const int kind=c->get_map_object();
-    const int color=c->objectIndex;
-    type_point p=source;
-    if (!c->cell_is_trigger() && unsigned(c->object_type_index)<gpGame->worldMap.Objects.size())
-        p=gpGame->worldMap.Objects[c->object_type_index].get_trigger();
-    if (!knownPortal(p,kind,color,viewer))
-        return false;
-    const bool incoming=kind==LITH_ONEWAY_EXIT;
-    const int target=incoming ? LITH_ONEWAY_ENTRANCE :
-        kind==LITH_ONEWAY_ENTRANCE ? LITH_ONEWAY_EXIT : LITH_TWOWAY;
-    std::vector<type_point> places;
-    if (incoming) {
-        // The game indexes exits, so find explored entrances on both layers.
-        type_point at;
-        for (at.z=0;at.z<gpGame->GetNumMapLevels();++at.z)
-            for (at.y=0;at.y<MAP_HEIGHT;++at.y)
-                for (at.x=0;at.x<MAP_WIDTH;++at.x)
-                    if (knownPortal(at,target,color,viewer))
-                        places.push_back(at);
-    } else {
-        const std::vector<type_point>& pool=kind==LITH_TWOWAY ?
-            gpGame->get_liths(color) : gpGame->get_lith_exits(color);
-        for (unsigned i=0;i<pool.size();++i) {
-            const type_point& at=pool[i];
-            if ((p.x==at.x && p.y==at.y && p.z==at.z) || !knownPortal(at,target,color,viewer))
-                continue;
-            const NewmapCell* exit=gpGame->get_cell(at);
-            if (exit->type==HERO && gpGame->OnSameTeam(gpGame->GetHero(exit->GetHeroId())->playerOwner,viewer))
-                continue;
-            places.push_back(at);
-        }
-    }
-    AdventureLook e={0};
-    e.phase=LookRoutes;
-    e.object=kind;
-    e.subtype=color;
-    e.x=p.x;
-    e.y=p.y;
-    e.z=p.z;
-    e.player=viewer;
-    e.hero=gpGame->player[viewer].currHero;
-    e.options=enhancements();
-    e.routes.incoming=incoming;
-    e.routes.total=places.size();
-    const MemoryActor actor=MemoryActor::forPlayer(viewer);
-    int start=0;
-    while (actor.current() && viewer==giCurPlayer) {
-        const int shown=min(10,int(places.size())-start);
-        e.routes.first=start;
-        e.routes.count=shown;
-        memset(e.routes.places,0,sizeof(e.routes.places));
-        for (int j=0;j<shown;++j) {
-            const type_point& place=places[start+j];
-            e.routes.places[j].x=place.x;
-            e.routes.places[j].y=place.y;
-            e.routes.places[j].z=place.z;
-        }
-        AdventureLookResult r={{0}};
-        if (!emit(e,r)) return false;
-        if (!shown) {
-            if (!r.text[0]) return false;
-            showPopup(r.text);
-            return true;
-        }
-        if (!r.caption[0]) return false;
-        const char* rows[12];
-        for (int k=0;k<shown;++k) rows[k]=r.destinations[k];
-        int count=shown,previous=-1,next=-1;
-        if (start>0 && r.previous[0]) rows[previous=count++]=r.previous;
-        if (start+shown<places.size() && r.next[0]) rows[next=count++]=r.next;
-        int choice=askRadio(r.caption,rows,count,0);
-        if (choice<0 || choice>=count || !actor.current() || viewer!=giCurPlayer || !gpAdvManager || !mapExtra)
-            break;
-        if (choice==previous) { start-=10; continue; }
-        if (choice==next) { start+=10; continue; }
-        const type_point& destination=places[start+choice];
-        if (!knownPortal(destination,target,color,viewer))
-            break;
-        gpAdvManager->showPlace(destination,0);
-        gpAdvManager->ForceNewHover();
-        break;
-    }
-    return true;
 }
 
 // One order belongs to the side that issued it. A phase or round
@@ -289,7 +94,7 @@ static bool command(combatManager& b,int side,int order,bool first)
     army* a=b.get_current_army();
     if (!a || a->numTroops<=0)
         return false;
-    GroupOrder e={enhancements(),order,first,b.currControl!=side,b.IsLocalHuman[b.currControl]!=0,
+    GroupOrder e={order,first,b.currControl!=side,b.IsLocalHuman[b.currControl]!=0,
                   b.IsLocalHuman[b.currControl] && !b.is_computer_action(a),
                   b.is_in_second_phase(),a->Is(creatureWaiting),
                   a->Is(creatureSiegeWeapon),b.IsHuman[0] && b.IsHuman[1],a->armyType};
@@ -639,7 +444,6 @@ bool preview(NewmapCell* c,const type_point& point,int player,bool popup)
     e.z=point.z;
     e.player=player;
     e.hero=gpGame->player[player].currHero;
-    e.options=enhancements();
     e.popup=popup;
     e.map=namingMap();
     int side=team(player);

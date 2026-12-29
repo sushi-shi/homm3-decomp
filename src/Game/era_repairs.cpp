@@ -466,23 +466,20 @@ static std::string partList(int combo,const hero& viewer)
 std::string artifactDetails(int id,const char* text,const hero* viewer,bool plain)
 {
     std::string info=text ? text : "";
-    if (!handles(onArtifactDetails) || unsigned(id)>=kNumArtifactTypes)
-        return info;
-    ArtifactDetails e={enhancements()};
-    ArtifactDetailsResult r={0};
-    if (!emit(e,r))
+    const bool parts=setting(World::SettingArtifactParts)!=0, skills=setting(World::SettingArtifactSkills)!=0;
+    if ((!parts && !skills) || unsigned(id)>=kNumArtifactTypes)
         return info;
     s_extraHeight=0;
     s_skillLine.erase();
     const int combo=akArtifactTraits[id].m_targetCombo;
-    if (r.list && viewer && !plain && unsigned(combo)<kNumCombinationArtifacts) {
+    if (parts && viewer && !plain && unsigned(combo)<kNumCombinationArtifacts) {
         info+="\n\n";
         info+=partList(combo,*viewer);
         s_extraHeight=300;
     }
     // BuildUpArtifactDescription, 0x10006F34. The separate widget has room
     // for one line above the description, or two blank lines below it.
-    if (r.skills) {
+    if (skills) {
         const std::string line=skillLine(id,viewer);
         if (!line.empty()) {
             s_below=gemOption(std::string(s_skillPath)+"place_below_text");
@@ -507,7 +504,7 @@ ArtifactPopup::ArtifactPopup(const char* text)
     : m_previous(s_popup),m_font(NULL),m_below(false),m_extraHeight(0)
 {
     s_popup=NULL;
-    if (!text || !s_extraHeight || s_described!=text || !handles(onArtifactDetails))
+    if (!text || !s_extraHeight || s_described!=text)
         return;
     m_extraHeight=s_extraHeight;
     s_extraHeight=0;

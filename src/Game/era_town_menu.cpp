@@ -80,7 +80,6 @@ static bool showPrice(TCreatureType from, TCreatureType to, int count)
     ScreenHint hint = {HintUpgrade};
     hint.screen = TownScreen;
     hint.player = giCurPlayer;
-    hint.enhancements = enhancements();
     if (!snapshotWallet(hint.wallet, giCurPlayer) || !quoteStack(hint.offer, from, to, count))
         return false;
     strncpy(hint.before, GetArmyName(from, count), sizeof(hint.before) - 1);
@@ -465,7 +464,6 @@ static void describeTown(const town& city,TownContext& out)
     out.faction=city.townType;
     out.visiting=city.occupyingHero;
     out.garrison=city.garrisonHero;
-    out.options=enhancements();
 }
 
 bool snapshotTownCommand(TownCommand& e, const town& city, int player, const hero* leader)
@@ -902,8 +900,7 @@ bool townMenu(town& city,bool keyboard)
     TownContext now;
     if (!rowsOf(city,now,fresh) || unsigned(choice)>=fresh.size() ||
         now.town!=cmd.city.town || now.visiting!=cmd.city.visiting ||
-        now.garrison!=cmd.city.garrison || now.faction!=cmd.city.faction ||
-        now.options!=cmd.city.options)
+        now.garrison!=cmd.city.garrison || now.faction!=cmd.city.faction)
         return true;
     const TownOption& selected=rows[choice];
     const TownOption& live=fresh[choice];

@@ -28,6 +28,11 @@ int textEntryScanCode(int scan);
 bool windowInput(HWND window, UINT msg, WPARAM value);
 bool screenInput(Screen screen, const message& msg, hero* selected = 0,
                  const type_point* pointer = 0, bool* quickLoad = 0);
+// The adventure map leaves for the list of saved games after this input.
+bool askLoad();
+// Movement points of the selected hero's way to an explored square, or -1.
+int distanceTo(const hero& who, const type_point& at);
+bool showGeneral(hero* who);
 // Lets the rules rewrite the line below a screen for one of its widgets,
 // and show a box for a widget the game has nothing to say about.
 void itemHint(Screen screen, int id, hero* selected, char* text, unsigned size);

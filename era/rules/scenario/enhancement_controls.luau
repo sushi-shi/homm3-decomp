@@ -1,16 +1,6 @@
 --!strict
 local E = require("../api/events")
 
-local flags = table.freeze({
-    upgrades = 1, research = 2, confirmOrders = 4, skipSiege = 8, ally = 16,
-    enemy = 32, stats = 64, components = 128, mapLabels = 256,
-})
-local defaults = 511 - flags.confirmOrders
-
-local function enabled(options: number, flag: number): boolean
-    return bit32.btest(if options < 0 then defaults else options, flag)
-end
-
 local function pressed(e: E.ScreenCommand, name: string): boolean
     return e.role == "button" and not e.down and e.device == "left" and e.button == name
 end
@@ -50,6 +40,6 @@ local function guildLimit(faction: number): number
 end
 
 return table.freeze({
-    flags = flags, defaults = defaults, enabled = enabled, pressed = pressed,
+    pressed = pressed,
     imageButton = imageButton, change = change, guildLimit = guildLimit,
 })

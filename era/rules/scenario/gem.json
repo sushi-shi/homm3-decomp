@@ -68,7 +68,7 @@
       "AdventureLook": "remembered_sites.siteHint",
       "BankEncounter": "bank_encounters.pictures",
       "Window": "remembered_sites.display",
-      "ArtifactDetails": "remembered_sites.artifactHint"
+      "Configuring": "remembered_sites.artifactHint"
     }, "media": "wog"
   },
   "manual_vortex": {
@@ -105,8 +105,7 @@
       "nextPage": "Next page"
     },
     "events": {
-      "ScreenCommand": {"rule": "screen_shortcuts.portals", "priority": 400},
-      "AdventureLook": "screen_shortcuts.routes"
+      "Clicked": {"rule": "screen_shortcuts.portals", "when": {"screen": "adventure", "item": "map", "right": true}}
     }
   },
   "group_orders": {
@@ -163,6 +162,11 @@
       "clock": "Local time {time}"
     },
     "events": {
+      "KeyPressed": {"rule": "screen_shortcuts.loadKey", "when": {"screen": "adventure", "key": 38}},
+      "Clicked": [
+        {"rule": "screen_shortcuts.mapClick", "when": {"screen": "adventure", "item": "map"}},
+        {"rule": "screen_shortcuts.heroNotes", "when": {"screen": "hero", "right": true}}
+      ],
       "ScreenCommand": {"rule": "screen_shortcuts.shortcuts", "priority": 200},
       "ScreenHint": "screen_shortcuts.estimates"
     }
@@ -214,10 +218,10 @@
       "unavailable": "This feature is not installed for this map."
     },
     "events": {
-      "EnhancementStore": "enhancement_menu.preferences",
-      "ScreenControls": "enhancement_menu.button",
-      "ScreenCommand": "enhancement_menu.command",
-      "Window": "enhancement_menu.window"
+      "Configuring": "enhancement_menu.configure",
+      "MapPrepared": {"rule": "enhancement_menu.begin", "priority": 9000},
+      "ScreenOpened": {"rule": "enhancement_menu.button", "when": {"screen": "options"}},
+      "Clicked": {"rule": "enhancement_menu.open", "when": {"screen": "options", "button": "preferences"}}
     },
     "setting": 507, "media": "wog"
   },
@@ -273,6 +277,10 @@
     "messages": {
       "openHint": "Open town services (~)"
     },
-    "events": {"ScreenControls": "town_shortcuts.menuButton", "ScreenCommand": "town_shortcuts.menuCommand"}, "media": "wog"
+    "events": {
+      "ScreenOpened": {"rule": "town_shortcuts.menuButton", "when": {"screen": "town"}},
+      "Clicked": {"rule": "town_shortcuts.menuClick", "when": {"screen": "town", "button": "town_services", "right": false}},
+      "KeyPressed": {"rule": "town_shortcuts.menuKey", "when": {"screen": "town", "key": 41}}
+    }, "media": "wog"
   }
 }

@@ -96,6 +96,16 @@ static Sign* writing(const NewmapCell& self)
         &gpGame->signPool[self.extraInfo] : NULL;
 }
 
+int objectHero(NewmapCell& self, Call& c) { return number(c, self.type == HERO ? int(self.GetHeroId()) : -1); }
+
+int objectEntrance(NewmapCell& self, Call& c)
+{
+    if (self.cell_is_trigger() || unsigned(self.object_type_index) >= gpGame->worldMap.Objects.size())
+        return number(c, c.id);
+    const type_point at = gpGame->worldMap.Objects[self.object_type_index].get_trigger();
+    return number(c, squareOf(at.x, at.y, at.z));
+}
+
 int objectInscription(NewmapCell& self, Call& c)
 {
     return words(c, writing(self) ? signLine(self, squarePoint(c.id)) : "");

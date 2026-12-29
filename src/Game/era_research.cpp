@@ -203,7 +203,6 @@ static bool rules(const town& city,GuildLabels& r)
     if (!handles(onGuildQuote) || city.id<0 || unsigned(city.townType)>=kNumTownTypes)
         return false;
     GuildQuote e={0};
-    e.options=enhancements();
     e.faction=city.townType;
     GuildQuoteResult reply={{0}};
     if (!emit(e,reply))

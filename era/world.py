@@ -141,6 +141,10 @@ get("Game", "vitalTown", Ref("Town"), "The town whose loss ends the scenario.")
 command("Game", "save", [("name", TEXT)],
         "Save the game under a name of letters, digits, spaces, - and _. A campaign adds its own ending to the name. "
         "Refused in a battle, when nobody is watching, or if the file cannot be written.")
+query("Game", "kept", [("name", TEXT), ("missing", INT)], INT,
+      "A number from the player's profile, which outlives the game, or `missing` if nothing was kept under the name.")
+command("Game", "keep", [("name", TEXT), ("value", INT)],
+        "Keep a number in the player's profile under a name of letters, digits, points and _.")
 get("Game", "campaignFile", TEXT, "The file name of the campaign, nothing for a single scenario.")
 get("Game", "campaignNumber", INT, "0 to 19 for a campaign of the game, 20 for any other, -1 for a single scenario.")
 get("Game", "chapter", INT, "The scenario's number within the campaign from 1, 0 for a single scenario.")
@@ -207,6 +211,10 @@ limit("soloSpeed", 0, 20, 0, "Speed for the travel of a hero without troops, who
 switch("tavernPreview", "A click on a hero in the tavern opens the hero screen.")
 switch("artifactInfo", "A right click on an artifact of the map describes it.")
 switch("singleSlot", "An assembled artifact takes only its own slot and cannot be taken apart.")
+switch("mapLabels", "Holding a key on the adventure map names the objects in sight.")
+switch("movementHint", "The line below the map tells what movement a hero has left.")
+switch("artifactSkills", "The description of an artifact tells what it adds to the skills of its hero.")
+switch("artifactParts", "The description of an artifact lists the other parts of its set.")
 switch("wallpapers", "Every scenario draws its backgrounds anew.")
 switch("classMedia", "Pictures of classes come from the class system.")
 limit("classPicture", 0, 255, 0, "The large picture of the class window, kept with the saved game.")
@@ -304,6 +312,7 @@ get("Player", "allHeroes", List(Ref("Hero")), "Every hero of this player by numb
 query("Player", "resource", [("id", INT)], INT, "The stock of one resource.")
 get("Player", "name", TEXT, "The name of the person, or what the game calls the computer.")
 get("Player", "colorName", TEXT, "The name of the color.")
+query("Player", "sees", [("square", Ref("Square"))], BOOL, "Whether the player has explored a square.")
 command("Player", "shroud", [("center", Ref("Square")), ("radius", INT)],
         "Hide the land around a square from every other team.")
 query("Player", "allied", [("other", Ref("Player"))], BOOL, "On the same team.")
@@ -415,6 +424,11 @@ command("Hero", "addExperience", [("amount", INT), ("tellCap", BOOL)],
         "Award experience. Level-ups follow as usual. With `tellCap` a person learns why a hero cannot rise further.")
 command("Hero", "offerTroops", [("creature", INT), ("count", INT)],
         "Creatures ask to join. A person makes room for them in a dialog, the computer decides itself.")
+query("Hero", "distance", [("square", Ref("Square"))], INT,
+      "The movement it takes to reach an explored square, nothing when no way leads there.")
+command("Hero", "show", [], "Open the hero screen for as long as the right button is down.")
+command("Hero", "select", [], "Make this the hero whom the player moves. Refused for a hero of another player.")
+command("Hero", "dismiss", [], "Send the hero away for good.")
 query("Hero", "blessed", [("object", INT)], BOOL,
       "Whether the hero still carries the effect of a visit to a kind of map object, such as the Stables "
       "until the week ends or a Magic Well until the day ends.")
@@ -543,6 +557,8 @@ get("Spell", "name", TEXT, "Its name.")
 get("Spell", "level", INT, "1 to 5.")
 get("Spell", "banned", BOOL, "The map forbids it.")
 get("Spell", "schools", INT, "The sum of its schools: 1 air, 2 fire, 4 water, 8 earth.")
+get("Object", "hero", Ref("Hero"), "The hero who stands there.")
+get("Object", "entrance", Ref("Square"), "The square a visitor steps on.")
 get("Object", "inscription", TEXT, "What a sign or an ocean bottle says, nothing for any other object.")
 command("Object", "inscribe", [("text", TEXT)],
         "Write a new text on a sign or into an ocean bottle. An empty one brings back the game's own line.")
@@ -577,6 +593,14 @@ command("UI", "sound", [("name", TEXT)], "Play a sound of the game or a mod, suc
 command("UI", "log", [("text", TEXT)], "Add a line to the battle log. False outside of a battle.")
 command("UI", "chat", [("text", TEXT)], "Show a line where the chat of the adventure map appears.")
 command("UI", "refresh", [], "Draw the screen in front again after a rule changed what it shows.")
+command("UI", "open", [("panel", TEXT)],
+        "Open a panel of the engine: `load` to choose a saved game, or `townMenu` in a town. False if it is not at hand.")
+command("UI", "look", [("square", Ref("Square"))], "Move the view of the adventure map to a square.")
+command("UI", "button", [("name", TEXT), ("sprite", TEXT), ("x", INT), ("y", INT)],
+        "Add a button to the hero, town or battle screen that is opening, drawn by a .def file. `Clicked` names it. "
+        "Nothing without the file.", result=Ref("Button"))
+command("UI", "row", [("name", TEXT), ("caption", TEXT)],
+        "Add a row to the System Options window that is opening. `Clicked` names it.", result=Ref("Button"))
 command("UI", "window", [("width", INT), ("height", INT)],
         "Open a window of your own. Put items into it, then wait for clicks. "
         "It closes with `close`, or when the handler ends.", result=Ref("Window"))
@@ -620,12 +644,21 @@ command("Window", "wait", [],
         "Nothing after Escape in a window without a Cancel button.", result=Ref("Item"))
 command("Window", "close", [], "Take the window away.")
 
+entity("Button", "ScreenButton", "A button that a rule adds to a screen while it opens.")
+get("Button", "name", TEXT, "The name that `Clicked` tells.")
+var("Button", "caption", TEXT, "The text on it.")
+var("Button", "hint", TEXT, "The line below the screen while the mouse is over it.")
+var("Button", "help", TEXT, "What a right click on it explains.")
+var("Button", "key", INT, "A key of the catalog that presses it, 0 for none.")
+var("Button", "beside", BOOL, "Only there while the town menu has its place beside the town.")
+
 entity("Item", "WindowItem", "Something in a window a rule opened.")
 var("Item", "text", TEXT, "The text of a text, a label or a line to write in. The rows of a list, one per line.")
 var("Item", "frame", INT, "The frame of a .def file.")
 var("Item", "picture", TEXT, "The file of a picture. A new one has to be of the same type and keeps the size.")
 var("Item", "x", INT, "Left edge in the window.")
 var("Item", "y", INT, "Upper edge in the window.")
+var("Item", "centered", BOOL, "Whether a text stands in the middle of its rectangle, as at first, or at the left.")
 var("Item", "color", INT, "The color of a text: 1 white, 2 yellow, or another of the game's text colors.")
 var("Item", "visible", BOOL, "Drawn and clickable.")
 var("Item", "enabled", BOOL, "A disabled button is gray and dead.")

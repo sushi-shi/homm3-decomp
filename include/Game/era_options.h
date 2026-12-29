@@ -28,9 +28,7 @@ void construction(town& city,int building);
 bool purchase(town& city,bool ask);
 bool skillOrder(hero* who,bool shift,bool ctrl,bool ask);
 const char* signLine(const NewmapCell& cell,const type_point& p);
-enum MessageTopic { SorceryNotice, CardsNotice, CombatNotice, LoanNotice };
+enum MessageTopic { SorceryNotice, CardsNotice, CombatNotice };
 bool showMessage(int owner,MessageTopic topic);
-bool messageSettings(int owner);
-void startMessages();
 }
 #endif
