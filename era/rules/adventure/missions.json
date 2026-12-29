@@ -146,7 +146,7 @@
     "events": {
       "HeroFought": {"rule": "reborn_specialties.beaten", "priority": -5000, "when": {"won": false, "escaped": false}},
       "MapPrepared": {"rule": "reborn_specialties.arrive", "priority": 9000},
-      "SpecialtyText": "reborn_specialties.describe",
+      "HeroText": {"rule": "reborn_specialties.describe", "when": {"what": "specialty"}},
       "RoundStarted": {"rule": "reborn_specialties.aura", "priority": -5000},
       "Damaging": {"rule": "reborn_specialties.amplify", "when": {"magic": true}}
     },

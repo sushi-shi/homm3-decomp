@@ -101,7 +101,7 @@
       "offer": "Study {spell} for {gold:int} gold",
       "insufficientGold": "You cannot afford this lesson."
     },
-    "events": {"BuildingUsed": {"rule": "hero_education.study", "priority": 100}},
+    "events": {"Clicked": {"rule": "hero_education.study", "priority": 100, "when": {"screen": "town", "item": "building", "right": false}}},
     "attributes": ["cost"],
     "bindings": [
       {"rule":"heroes_rates.tuition","at":[{"on":"attribute","stat":"cost","allow":{"add":true}}]}

@@ -288,7 +288,7 @@
     "events": {
       "MapPrepared": {"rule": "guild_research.begin", "priority": 7700},
       "Constructed": {"rule": "guild_research.built", "priority": -100},
-      "BuildingUsed": {"rule": "guild_research.visit", "priority": 40}
+      "Clicked": {"rule": "guild_research.visit", "priority": 40, "when": {"screen": "town", "item": "building", "right": false}}
     },
     "attributes": ["cost", "limit"], "media": "wog",
     "bindings": [

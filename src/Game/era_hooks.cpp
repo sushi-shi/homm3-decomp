@@ -175,13 +175,24 @@ WeekNews weekAnnounced(int player, const char* text)
     return news;
 }
 
+static int numberOf(const type_point& at, int what, int id, int value, int base)
+{
+    if (!handles(onObjectNumber))
+        return value;
+    ObjectNumber e = { what, square(at), id, base };
+    ObjectNumberResult r = { value };
+    return emit(e, r) ? r.value : value;
+}
+
 int yieldOf(const mine& source, int resource, int base)
 {
-    if (!handles(onMineYield))
-        return base;
-    MineYield e = { square(type_point(source.mapX, source.mapY, source.mapZ)), resource, base };
-    MineYieldResult r = { base };
-    return emit(e, r) ? r.value : base;
+    return max(0, numberOf(type_point(source.mapX, source.mapY, source.mapZ), ObjectNumberYield, resource, base, base));
+}
+
+int bandGrowth(const type_point& at, int creature, int grown, int size)
+{
+    const int value = numberOf(at, ObjectNumberGrowth, creature, size, grown);
+    return value > 0 ? value : size;
 }
 
 void weekStarted()
@@ -233,16 +244,6 @@ void configuring(bool loading)
     s_configuring = false;
 }
 
-void gameLoaded()
-{
-    if (!handles(onGameLoaded))
-        return;
-    GameLoaded e;
-    GameLoadedResult r;
-    emit(e, r);
-    World::settle();
-}
-
 std::string autosaving(int player)
 {
     Autosaving e = { player };
@@ -292,15 +293,6 @@ int victoryExperience(const hero& who, const hero* foe, bool attacker, bool work
     VictoryExperience e = { who.id, World::heroHandle(foe), attacker, worked, base };
     VictoryExperienceResult r = { base };
     return emit(e, r) ? r.value : base;
-}
-
-int bandGrowth(const type_point& at, int grown, int size)
-{
-    if (!handles(onBandGrowth))
-        return size;
-    BandGrowth e = { square(at), grown };
-    BandGrowthResult r = { size };
-    return emit(e, r) && r.value > 0 ? r.value : size;
 }
 
 int weighed(const hero& who, const type_point& at, int value)
@@ -553,8 +545,8 @@ void scenarioReady(bool loading)
 {
     Ready e = {loading};
     ReadyResult r;
-    if (handles(onReady))
-        emit(e, r);
+    if (handles(onReady) && emit(e, r))
+        World::settle();
 }
 
 // The game also works on copies of a hero. They count as the hero.
@@ -677,28 +669,6 @@ void constructed(const town& site, int building)
     World::settle();
 }
 
-bool buildingUsed(const town& site, int building)
-{
-    if (!handles(onBuildingUsed) || unsigned(building) >= MAX_BUILDING_TYPE || !site.HasBuilding(building, false))
-        return false;
-    const int visitor = site.occupyingHero;
-    BuildingUsed e = { site.id, unsigned(visitor) < kNumHeroes ? visitor : -1, building };
-    BuildingUsedResult r = {0};
-    const bool answered = emit(e, r);
-    World::settle();
-    return answered && r.handled;
-}
-
-bool mustering(const town& site)
-{
-    if (!handles(onMustering) || !gpGame || !running() || site.playerOwner != giCurPlayer ||
-        !gpGame->IsLocalHuman(site.playerOwner))
-        return false;
-    Mustering e = { site.id };
-    MusteringResult r = {0};
-    return emit(e, r) && r.handled;
-}
-
 int dailyMovement(const hero& who, bool sailing, int points)
 {
     return heroNumber(sailing ? HeroNumberSailing : HeroNumberMovement, who, points);
@@ -714,34 +684,32 @@ int castingRank(const hero& who, int school)
 
 int nightMana(const hero& who, int points) { return max(0, heroNumber(HeroNumberNightMana, who, points)); }
 
-void classTitle(const hero& who, char* text, unsigned size)
-{
-    text[0] = 0;
-    if (!handles(onClassTitle) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
-        return;
-    ClassTitle e = { who.id };
-    ClassTitleResult r = {{0}};
-    if (!emit(e, r))
-        return;
-    strncpy(text, r.text, size - 1);
-    text[size - 1] = 0;
-}
-
 static void copyText(char* out, unsigned size, const char* text)
 {
     strncpy(out, text, size - 1);
     out[size - 1] = 0;
 }
 
+static bool heroText(const hero& who, int what, HeroTextResult& r)
+{
+    if (!handles(onHeroText) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
+        return false;
+    HeroText e = { what, who.id };
+    return emit(e, r);
+}
+
+void classTitle(const hero& who, char* text, unsigned size)
+{
+    HeroTextResult r = {{0}};
+    copyText(text, size, heroText(who, HeroTextClass, r) ? r.title : "");
+}
+
 void specialtyText(const hero& who, char* title, unsigned titleSize, char* text, unsigned textSize)
 {
-    if (!handles(onSpecialtyText) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes)
-        return;
-    SpecialtyText e = { who.id };
-    SpecialtyTextResult r = {{0}};
+    HeroTextResult r = {{0}};
     copyText(r.title, sizeof(r.title), title);
     copyText(r.text, sizeof(r.text), text);
-    if (!emit(e, r))
+    if (!heroText(who, HeroTextSpecialty, r))
         return;
     copyText(title, titleSize, r.title);
     copyText(text, textSize, r.text);

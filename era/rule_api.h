@@ -44,16 +44,16 @@ enum PoolId { Mana, Movement };
 enum Track {
     Xp = CatalogTrackExperience, Level = CatalogTrackLevel, Credit = CatalogTrackCredit,
     Practice = CatalogTrackPractice, AttackPoints = CatalogTrackAttack, DefensePoints = CatalogTrackDefense,
-    PowerPoints = CatalogTrackPower, KnowledgePoints = CatalogTrackKnowledge, Tracks = CatalogTrackChoices
+    PowerPoints = CatalogTrackPower, KnowledgePoints = CatalogTrackKnowledge, Tracks = CatalogTrackNamesCount
 };
 enum Condition {
     Stunned = CatalogConditionStunned, Braced = CatalogConditionBraced, Blessed = CatalogConditionBlessed,
     Blind = CatalogConditionBlind, Petrified = CatalogConditionPetrified, Paralyzed = CatalogConditionParalyzed,
     Afraid = CatalogConditionAfraid, FearWard = CatalogConditionFearWard, Poison = CatalogConditionPoison,
     Enraged = CatalogConditionEnraged, Silenced = CatalogConditionSilenced, Berserk = CatalogConditionBerserk,
-    Conditions = CatalogConditionChoices
+    Conditions = CatalogConditionNamesCount
 };
-enum Ability { Bolt = CatalogAbilityBolt, Shot = CatalogAbilityShot, Pursue = CatalogAbilityPursue, Abilities = CatalogAbilityChoices };
+enum Ability { Bolt = CatalogAbilityBolt, Shot = CatalogAbilityShot, Pursue = CatalogAbilityPursue, Abilities = CatalogAbilityNamesCount };
 enum Outcome { Win, Loss, Retreat, Surrender, Peace, Outcomes };
 enum Direction { Bearer, Opponent };
 enum Placement { Crypt, Garden, Treasury, Shrine, Stone, Hut, Windmill, Placements };

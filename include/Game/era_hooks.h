@@ -48,8 +48,8 @@ int growthOf(const town& site, int dwelling, int base);
 int conquestOf(const town& site, const hero& who, int base);
 // The switches and limits of the engine are set. The rules may change them.
 void configuring(bool loading);
-// A saved game is there again, see GameLoaded in era/schema.py.
-void gameLoaded();
+// The place for a rule to change the game's tables, see Ready in era/schema.py.
+void scenarioReady(bool loading);
 bool beingConfigured();
 // The name for the automatic save of this player, empty for the usual one.
 std::string autosaving(int player);
@@ -68,7 +68,7 @@ int weighed(const hero& who, const type_point& at, int value);
 int victoryExperience(const hero& who, const hero* foe, bool attacker, bool worked, int base);
 // The size of a band after a week. `grown` may pass the 4,000 at which the
 // game stops, and `size` is what it makes of that.
-int bandGrowth(const type_point& at, int grown, int size);
+int bandGrowth(const type_point& at, int creature, int grown, int size);
 // The status bar or the right-click text of a map object, for the rules
 // to extend. `text` is the game's own, with room for `size` bytes.
 struct Glance {
@@ -145,15 +145,10 @@ struct ScreenPlace {
 bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_point* at);
 bool keyPressed(const ScreenPlace& place, int key, int modifiers);
 // A number that depends on a hero, see `heroNumber` in era/schema.py.
-// The map is there and the player is about to see it.
-void scenarioReady(bool loading);
 int heroNumber(int what, const hero* who, int value, int base = 0, int id = -1, int amount = 1);
 // The line below a screen or, with `popup`, the box beside the mouse.
 // True if a rule wrote into `text`, which holds the game's own.
 bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size);
-// The person at this computer asks for all recruits of a town at once. True
-// if a rule has answered.
-bool mustering(const town& site);
 // Numbers of a hero, as the rules leave them. See HeroNumber in era/schema.py.
 int dailyMovement(const hero& who, bool sailing, int points);
 int manaLimit(const hero& who, int points);
@@ -176,8 +171,6 @@ int spellDamage(const hero& who, int spell, int damage);
 int spellMovement(const hero& who, int spell, int points);
 // A town has paid for a building, whoever ordered it.
 void constructed(const town& site, int building);
-// A click on a building that stands. True if a rule has answered.
-bool buildingUsed(const town& site, int building);
 int diplomacy(const hero& who);
 int renown(const hero& who, int strength);
 // The troops of a hero, before the hero's own skills. True if a rule takes

@@ -207,7 +207,8 @@ static void notice(const char* line, int picture = -1, int item = 0, bool popup 
 void ready(bool loading)
 {
     checkSpeed();
-    scenarioReady(loading);
+    if (!loading)
+        scenarioReady(false);
     s_endTurn = NoEndTurn;
     if (loading) {
         restoreTeams();

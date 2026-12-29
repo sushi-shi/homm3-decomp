@@ -16,6 +16,7 @@
 #include "era_battle_memory.h"
 #include "era_field.h"
 #include "era_factions.h"
+#include "era_hooks.h"
 #include "town.h"
 #include "widget.h"
 #include "combatwindow.h"
@@ -126,9 +127,7 @@ bool fieldLaid(const combatManager& battle)
 
 int raisedSide(const hero& who, int side)
 {
-    Raising e = {who.id, side};
-    RaisingResult r = {1 - side};
-    return handles(onRaising) && World::heroHandle(&who) >= 0 && emit(e, r) ? int(r.fallen) : 1 - side;
+    return heroNumber(HeroNumberFallen, &who, 1 - side, 1 - side, side) == side ? side : 1 - side;
 }
 
 void looting(const hero& winner, const hero& loser, std::vector<type_artifact>& trophies)

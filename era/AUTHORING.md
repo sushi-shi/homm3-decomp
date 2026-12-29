@@ -604,7 +604,6 @@ end
 | --- | --- |
 | `HeroFights` | Both armies are complete and the map still shows. It is called for the attacking hero, then for the defending one, also when the computer only works the fight out. `foe` are the troops of the other side. `hero:lend(spell)` lasts until the fight is over |
 | `HeroFought` | The survivors are back on the map. The victor hears of it first, a beaten hero once everything is paid. `army` and `mana` tell what the hero had before |
-| `Raising` | Necromancy looks for the fallen. `r.fallen` is the side it takes them from |
 | `Engaging` | Whether and how two armies fight: by hand, quickly, on paper or not at all |
 | `BattleSetup` | Both armies stand on the field |
 | `BattleStarted` | The tactics phase is over, nobody has acted |

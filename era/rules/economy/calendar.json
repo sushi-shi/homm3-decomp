@@ -16,7 +16,7 @@
       "MapPrepared": {"rule": "week_forecasts.prepare", "priority": 9000},
       "WeekDrawn": "week_forecasts.begin",
       "WeekAnnounced": "week_forecasts.announce",
-      "MineYield": "week_forecasts.yield",
+      "ObjectNumber": {"rule": "week_forecasts.yield", "when": {"what": "yield"}},
       "Clicked": {"rule": "week_forecasts.endTurn", "when": {"screen": "adventure", "item": "endTurn", "right": true}}
     },
     "attributes": ["power", "growth", "limit", "reward"],

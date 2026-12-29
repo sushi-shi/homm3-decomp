@@ -116,8 +116,8 @@ local function profession(hero: W.Hero)
     return professions[3 * (hero.profession // 2) + track(hero) + 1]
 end
 
-local function classTitle(e: E.ClassTitle, r: E.ClassTitleResult)
-    r.text = profession(assert(e.hero)).name
+local function classTitle(e: E.HeroText, r: E.HeroTextResult)
+    r.title = profession(e.hero).name
 end
 
 -- A specialist for First Aid starts without a book and its spells. What

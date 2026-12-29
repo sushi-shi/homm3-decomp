@@ -266,7 +266,7 @@ local function mastered(hero: W.Hero?): number
     return hero.specialtySubject
 end
 
-local function describe(e: E.SpecialtyText, r: E.SpecialtyTextResult)
+local function describe(e: E.HeroText, r: E.HeroTextResult)
     local hero = e.hero
     if drawn:get(hero) == 0 then return end
     local kind, subject = hero.specialty, hero.specialtySubject

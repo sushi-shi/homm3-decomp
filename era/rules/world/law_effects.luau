@@ -215,7 +215,7 @@ local function sale(player: W.Player): boolean
     return Laws.holds("sundayDiscount") and game.day > 1 and (not player.human or game.weekday == 7)
 end
 
-local function loaded(_: E.GameLoaded, _: E.GameLoadedResult)
+local function loaded(_: E.Ready, _: E.ReadyResult)
     if not Laws.any() then return end
     settle()
     local player = game.current

@@ -197,7 +197,7 @@
       "WeekStarted": {"rule": "improvements.week", "priority": 100},
       "TurnStarted": {"rule": "improvements.firstDay", "priority": 12500},
       "DayStarted": {"rule": "improvements.dawn", "priority": 6000},
-      "MineYield": {"rule": "improvements.mineYield", "priority": -100},
+      "ObjectNumber": {"rule": "improvements.mineYield", "priority": -100, "when": {"what": "yield"}},
       "Clicked": [
         {"rule": "improvements.click", "when": {"screen": "adventure", "item": "map"}},
         {"rule": "improvements.balance", "when": {"screen": "adventure", "item": "kingdom", "right": true}}

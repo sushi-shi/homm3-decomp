@@ -262,8 +262,8 @@ local function begin(_: E.WeekDrawn, r: E.WeekDrawnResult)
     end
 end
 
-local function yield(e: E.MineYield, r: E.MineYieldResult)
-    if running:get() == 1 and now.kind:get() == resource and e.resource == now.subject:get() and factor:get() > 1 then
+local function yield(e: E.ObjectNumber, r: E.ObjectNumberResult)
+    if running:get() == 1 and now.kind:get() == resource and e.id == now.subject:get() and factor:get() > 1 then
         r.value = math.min(2147483647, r.value * factor:get())
     end
 end

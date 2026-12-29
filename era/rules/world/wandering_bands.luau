@@ -112,10 +112,10 @@ end
 
 -- The rule sees the size after a week's growth before the limit of 4,000,
 -- at which the game would stop. What it adds beyond is kept with the band.
-local function reinforce(e: E.BandGrowth, r: E.BandGrowthResult)
+local function reinforce(e: E.ObjectNumber, r: E.ObjectNumberResult)
     local band = e.object
-    local unit = if band then game:creature(band.subtype) else nil
-    if not band or not unit or Left.lord:get(band) > 0 or band.custom or band.mood <= 0 or unit.tier < 1 or unit.tier > 8 then return end
+    local unit = game:creature(e.id)
+    if not unit or Left.lord:get(band) > 0 or band.custom or band.mood <= 0 or unit.tier < 1 or unit.tier > 8 then return end
     r.value = e.base
     if not Guard.soldier(unit.id) or e.base < 1 then return end
     local rank = math.min(unit.tier, 7)

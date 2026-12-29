@@ -90,7 +90,7 @@ static std::vector<TimedChange> s_changes;
 enum Stat {
     StatAttack = CatalogStatAttack, StatDefense = CatalogStatDefense, StatSpeed = CatalogStatSpeed,
     StatHealth = CatalogStatHealth, StatMinDamage = CatalogStatMinDamage, StatMaxDamage = CatalogStatMaxDamage,
-    StatShots = CatalogStatShots, StatCasts = CatalogStatCasts, StatReplies = CatalogStatReplies, StatCount = CatalogStatChoices
+    StatShots = CatalogStatShots, StatCasts = CatalogStatCasts, StatReplies = CatalogStatReplies, StatCount = CatalogStatNamesCount
 };
 
 static int* statOf(army& stack, int stat)

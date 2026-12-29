@@ -173,7 +173,7 @@ void reinforceBand(NewmapCell& cell,const type_point& p,int weeklyCount)
     const int total=recall(cell,p,group);
     const int count=total>=4000 ? total : cell.monster_info.qty;
     const int grown=total<4000 ? max(0,weeklyCount) : total>INT_MAX-total/10 ? INT_MAX : total+total/10;
-    const int next=max(total,bandGrowth(p,grown,count));
+    const int next=max(total,bandGrowth(p,cell.objectIndex,grown,count));
     if (next!=cell.monster_info.qty || total)
         setBandSize(cell,p,next);
 }

@@ -189,10 +189,11 @@ event("Window", dict(window=windowKind, action=windowAction, item=integer, steps
 # place to set `game.rules` where a value depends on the scenario. The map
 # and the saved fields are not there yet.
 event("Configuring", dict(loading=bool), dict())
-# A new scenario or a loaded game is ready for the player. The saved fields
-# are there. What a rule changes in the tables of the game, such as
-# `game.rules:breed`, lasts until the scenario ends or another game is
-# loaded, so this is the place to change it.
+# What a rule changes in the game's tables, such as `game.rules:breed`, a speed
+# or a trait, is not saved and lasts until the scenario ends or another game
+# is loaded. This is the place to change it: on a new map when the player is
+# about to see it, and after a load when the map, the saved fields and what is
+# saved of the tables are there again. The additions of the week come later.
 event("Ready", dict(loading=bool), dict())
 
 
@@ -623,11 +624,6 @@ event("SetupReady", dict(), dict())
 # The first day is about to begin. The whole map is in place. The game still
 # prepares things itself between the listeners, see beginMap.
 event("MapPrepared", dict(), dict())
-# A saved game is there again, with its map, its saved fields and what it
-# keeps of the game's tables. Speeds, traits and `game.rules` have started
-# over, so this is the place to set again what rules decided on the way. The
-# additions of the week come afterwards.
-event("GameLoaded", dict(), dict())
 # A day dawns, before the first player's turn.
 event("DayStarted", dict(), dict())
 # A player's turn begins or ends. "first" marks the first turn of a day.
@@ -649,8 +645,6 @@ event("WeekDrawn", dict(creature=Range(-1,196)), dict(creature=Range(-1,196), mo
 # own. "art" is the file of a large picture above it and "frame" one of its frames.
 event("WeekAnnounced", dict(player=Ref("Player"), text=Text(700)),
       dict(text=Text(700), art=Text(16), frame=integer), preview=True)
-# What a mine brings in a day. "value" starts as the game's own number.
-event("MineYield", dict(mine=Ref("Object"), resource=Range(0,6), base=integer), dict(value=stock), preview=True)
 # A new week, once the towns, dwellings and sites of the map have grown and
 # before its first day dawns. The month is new too if "game.week" is 1.
 event("WeekStarted", dict(), dict())
@@ -663,6 +657,13 @@ event("PlayerLost", dict(player=Ref("Player")), dict())
 townNumber = Choice("income growth conquest")
 event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=integer),
       dict(value=integer), preview=True)
+# The same for something on the map. "yield" is what a mine brings its owner in
+# a day, of the resource "id". "growth" is the size of a band after a new
+# week: "id" is the creature, "base" what the band has grown to, and "value"
+# starts as what the game makes of it, never more than 4,000 for the first time.
+objectNumber = Choice("yield growth")
+event("ObjectNumber", dict(what=objectNumber, object=Ref("Object", always=True), id=integer, base=integer),
+      dict(value=integer), preview=True)
 # The computer asks what a visit is worth to its hero. "value" and the result
 # start as the game's own estimate. At zero the hero does not go there.
 event("Weighing", dict(hero=Ref("Hero"), object=Ref("Object"), value=integer), dict(value=integer), preview=True)
@@ -671,9 +672,6 @@ event("Weighing", dict(hero=Ref("Hero"), object=Ref("Object"), value=integer), d
 # of computers that the game only worked out.
 event("VictoryExperience", dict(hero=Ref("Hero", always=True), foe=Ref("Hero"), attacker=bool, worked=bool, base=stock),
       dict(value=stock), preview=True)
-# A band has grown for the week. "base" is its new size, and "value" starts
-# as what the game makes of it, never more than 4,000 for the first time.
-event("BandGrowth", dict(object=Ref("Object"), base=stock), dict(value=stock), preview=True)
 # The player points at a map object or right-clicks it. The result starts
 # as the game's own text, or empty where a right click opens a window instead.
 # "hero" is the selected hero of that player, and "object" is the entrance
@@ -707,12 +705,12 @@ event("HeroOffered", dict(hero=Ref("Hero"), player=Ref("Player")), dict())
 event("HeroLeft", dict(hero=Ref("Hero"), player=Ref("Player"), fled=bool), dict())
 # A band that wanders over the map has reached a hero and attacks now.
 event("BandStrikes", dict(object=Ref("Object", always=True), hero=Ref("Hero", always=True), human=bool), dict())
-# A hero got another specialty from a rule. Its title starts as the name of
-# the skill, spell, creature or resource it is about, and its text is empty.
-event("SpecialtyText", dict(hero=Ref("Hero", always=True)), dict(title=Text(80), text=Text(420)), preview=True)
-# The name of a hero's class is about to be shown. The text starts empty for
-# the game's own name.
-event("ClassTitle", dict(hero=Ref("Hero")), dict(text=Text(36)), preview=True)
+# The game is about to put something about a hero into words. "class" is the
+# name of the class, which starts empty for the game's own and has 35
+# characters at most. "specialty" describes one that a rule gave: the title
+# starts as the name of the skill, spell, creature or resource it is about.
+heroText = Choice("class specialty")
+event("HeroText", dict(what=heroText, hero=Ref("Hero", always=True)), dict(title=Text(80), text=Text(420)), preview=True)
 # A hero is given experience. "amount" is all of it and "kept" what is left
 # under the level limit of the map. "battle" tells that the hero is in a
 # battle or has just come out of it.
@@ -731,12 +729,6 @@ event("Learned", dict(hero=Ref("Hero", always=True), gained=integer, setup=bool)
 # A town has paid for a building, which stands now. Neither a boat nor what
 # the map or a rule gives a town counts.
 event("Constructed", dict(town=Ref("Town", always=True), building=integer), dict())
-# The person at this computer clicks a building of a town that stands. "hero"
-# is the one at the gate. "handled" takes the place of what the game does.
-event("BuildingUsed", dict(town=Ref("Town", always=True), hero=Ref("Hero"), building=integer), dict(handled=bool))
-# The player asks for all recruits at once: a click on the fort in the town
-# screen or, with Ctrl, on the town in the list.
-event("Mustering", dict(town=Ref("Town", always=True)), dict(handled=bool))
 # The game works out what a hero makes of the troops, for a battle or a
 # window. The result starts with the creature's own numbers. The hero's
 # skills come on top. "specialty" means that the hero's specialty covers this
@@ -809,9 +801,6 @@ aFight = dict(hero=Ref("Hero", always=True), opponent=Ref("Hero"), player=Ref("P
               side=Range(0,1), object=Ref("Object"), foe=Ref("Army", always=True), human=bool, bank=bool)
 event("HeroFights", aFight, dict())
 event("HeroFought", dict(aFight, won=bool, escaped=bool, mana=stock, army=Array(gift,7)), dict())
-# Necromancy looks for the fallen after a victory. "fallen" is the side whose
-# losses it raises, at first the other one.
-event("Raising", dict(hero=Ref("Hero", always=True), side=Range(0,1)), dict(fallen=Range(0,1)), preview=True)
 event("BattleStarted", dict(battle=theBattle), dict())
 event("RoundStarted", dict(battle=theBattle), dict())
 event("StackEntered", dict(battle=theBattle, stack=aStack), dict())
@@ -1205,9 +1194,11 @@ screenControl = record("ScreenControl", name=Text(24), sprite=Text(16), caption=
 #   officerGifts  talents that the Commander gets from this hero, a sum of 2 ^ talent
 #   navigation    percentage that the skill adds to the movement at sea
 #   boarding      movement left after boarding or landing, by itself none
+#   fallen        the side whose fallen rise for a victor, at first the other
+#                 one. "id" is the hero's own side
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
-                    "sacrifice mastery diplomacy renown officerGifts navigation boarding")
+                    "sacrifice mastery diplomacy renown officerGifts navigation boarding fallen")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -2339,7 +2330,7 @@ def choices_header():
     out = ["// Generated by era/schema.py.", "#ifndef ERA_CHOICES_H", "#define ERA_CHOICES_H", "namespace Era {"]
     # The last name counts them.
     out.extend("enum " + prefix + "Names { " + ", ".join(prefix + item[0].upper() + item[1:] for item in names)
-               + ", " + prefix + "Choices };"
+               + ", " + prefix + "NamesCount };"
                for prefix, names in done.items())
     return out + ["}", "#endif"]
 

@@ -4157,14 +4157,11 @@ i32 townManager::Main(message& msg)
                 break;
             if (Era::buildingClicked(*currTown, code, rightClick)) {
                 ResetStrips();
+                townBank->Update(true, true);
                 break;
             }
             if (!rightClick && Era::activateBuilding(*currTown, code))
                 break;
-            if (!rightClick && Era::buildingUsed(*currTown, code)) {
-                townBank->Update(true, true);
-                break;
-            }
             switch (code) {
             case TTownScreenWindow::TOWN_BOTTOM_ID:
                 if (!Era::overIncome(msg.mouseX, msg.mouseY))
@@ -4598,10 +4595,6 @@ buildingPopup:
                 }
                 break;
             case TTownScreenWindow::CASTLE_ICON_ID:
-                if (!rightClick && Era::mustering(*currTown)) {
-                    RedrawTownScreen();
-                    break;
-                }
                 if (rightClick) {
                     if (currTown->HasBuilding(CASTLE_FORT_ID, false)) {
                         strcpy(cTemp, GetBuildingInfo(currTown,

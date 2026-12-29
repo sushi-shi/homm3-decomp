@@ -123,8 +123,8 @@ local function rescue(e: E.HeroFought, _r: E.HeroFoughtResult)
     W.ui:refresh()
 end
 
-local function ownLosses(e: E.Raising, r: E.RaisingResult)
-    r.fallen = e.side
+local function ownLosses(e: E.HeroNumber, r: E.HeroNumberResult)
+    r.value = e.id
 end
 
 local function raising(e: E.HeroNumber, r: E.HeroNumberResult)

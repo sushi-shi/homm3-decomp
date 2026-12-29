@@ -695,7 +695,7 @@ bool loadState(TAbstractFile* in, bool allowModules)
     World::restoreCatalog();
     loadArtifactLocks();
     loadGarrisons();
-    gameLoaded();
+    scenarioReady(true);
     loadWeek();
     loadSpecialties();
     return true;

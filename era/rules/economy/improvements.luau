@@ -70,8 +70,8 @@ local function firstDay(e: E.TurnStarted, _: E.TurnStartedResult)
     if e.first and W.game.day == 1 then restock() end
 end
 
-local function mineYield(e: E.MineYield, r: E.MineYieldResult)
-    if e.mine and boost:get(e.mine) > 0 and not Laws.holds("changeMines") then
+local function mineYield(e: E.ObjectNumber, r: E.ObjectNumberResult)
+    if boost:get(e.object) > 0 and not Laws.holds("changeMines") then
         r.value = math.min(2147483647, 2 * r.value)
     end
 end

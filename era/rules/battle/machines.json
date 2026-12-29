@@ -39,7 +39,13 @@
       "gems": "gems",
       "gold": "gold"
     },
-    "events": {"Mustering": "town_recruitment.recruit", "Describing": {"rule": "town_recruitment.hint", "when": {"screen": "town", "item": "fort", "popup": false}}}
+    "events": {
+      "Clicked": [
+        {"rule": "town_recruitment.recruit", "when": {"screen": "town", "item": "fort", "right": false}},
+        {"rule": "town_recruitment.recruit", "when": {"screen": "adventure", "item": "townLocator", "right": false, "ctrl": true}}
+      ],
+      "Describing": {"rule": "town_recruitment.hint", "when": {"screen": "town", "item": "fort", "popup": false}}
+    }
   },
   "machine_combat": {
     "description": "Deployment, damage and First Aid for equipped war machines.",
@@ -81,7 +87,7 @@
       "slowMany": "{units} slow down!"
     },
     "events": {
-      "BuildingUsed": "machine_shop.forge",
+      "Clicked": {"rule": "machine_shop.counter", "priority": -99, "when": {"screen": "town", "item": "building", "right": false}},
       "TurnStarted": {"rule": "machine_shop.morning", "priority": 2050},
       "Visited": {"rule": "machine_shop.upgrade", "when": {"human": false}},
       "MachineNote": "machine_profiles.note",
@@ -130,11 +136,13 @@
     }},
     "events": {
       "DayStarted": {"rule": "machine_shop.monday", "priority": 3550},
-      "BuildingUsed": "machine_shop.trade",
       "Visiting": "machine_shop.factory",
       "Visited": {"rule": "machine_shop.supply", "when": {"human": false}},
       "TurnEnded": {"rule": "machine_shop.evening", "priority": 1450},
-      "Clicked": {"rule": "machine_shop.inspect", "when": {"screen": "adventure", "item": "map", "right": true}},
+      "Clicked": [
+        {"rule": "machine_shop.counter", "priority": -100, "when": {"screen": "town", "item": "building", "right": false}},
+        {"rule": "machine_shop.inspect", "when": {"screen": "adventure", "item": "map", "right": true}}
+      ],
       "MachineCount": "machine_profiles.counts"
     },
     "attributes": ["growth", "limit", "power"],

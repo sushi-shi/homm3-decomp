@@ -140,18 +140,16 @@ end
 
 -- An allied shop does not sell. An empty counter sells nothing either, not
 -- even the machine that the game itself would offer.
-local function trade(e: E.BuildingUsed, r: E.BuildingUsedResult)
-    local town, hero = e.town, e.hero
-    if not hero then return end
+local function trade(town: W.Town, hero: W.Hero, building: number): boolean
     for _, counter in ipairs(counters(town)) do
-        if counter.building ~= e.building then continue end
-        r.handled = true
-        if not town.owner or town.owner ~= hero.owner then return end
+        if counter.building ~= building then continue end
+        if not town.owner or town.owner ~= hero.owner then return true end
         local count = browse(hero, {counter.machine}, {stock(town, counter)})[1] or 0
         if sell(hero, counter.machine, count) then fill(town, counter, stock(town, counter) - count) end
         W.ui:refresh()
-        return
+        return true
     end
+    return false
 end
 
 local deliveries: {Machine} = {"tent", "ballista", "cart"}
@@ -237,41 +235,50 @@ local function improveAll(town: W.Town, hero: W.Hero)
 end
 
 -- Another quote follows every confirmed one until something is missing.
-local function forge(e: E.BuildingUsed, r: E.BuildingUsedResult)
-    local town, hero = e.town, e.hero
-    if not hero or not town.owner or town.owner ~= hero.owner then return end
+local function forge(town: W.Town, hero: W.Hero, building: number): boolean
+    if not town.owner or town.owner ~= hero.owner then return false end
     local text, first = T.machine_upgrades, true
     for _, counter in ipairs(counters(town)) do
         local machine = counter.machine
         local unit = game:machine(M.creatures[machine])
-        if counter.building ~= e.building or not unit or hero:machines(unit.id) == 0 then continue end
-        r.handled = true
+        if counter.building ~= building or not unit or hero:machines(unit.id) == 0 then continue end
         while true do
             local owner = hero.owner
-            if not owner then return end
+            if not owner then return true end
             local level, left = M.level(hero, machine) + 1, math.max(0, daily - used(town))
             local cost = price(unit, machine, level)
             local reason = if left == 0 then text.dailyLimit()
                 elseif level > hero.level then text.heroLimit()
                 elseif owner:resource(gold) < cost then text.noGold()
                 else ""
-            if reason ~= "" and not first then return end
+            if reason ~= "" and not first then return true end
             local title = text.nextLevel({level = level, machine = unit.name})
             local question = text.upgrade({
-                building = town:title(e.building), gold = cost, hero = hero.name, level = level, machine = unit.name,
+                building = town:title(building), gold = cost, hero = hero.name, level = level, machine = unit.name,
             }) .. "\n\n"
             local pictures = {C.picture.artifact, items[machine], C.picture.smallGold, cost}
             if reason ~= "" then
                 W.ui:message(question .. reason, pictures, {title})
-                return
+                return true
             end
             question ..= title .. "\n\n" .. M.strength(machine, level, hero.level, hero:skill(M.proficiency[machine]))
                 .. "\n" .. text.remaining({upgrades = left})
-            if not W.ui:ask(question, pictures, {title}) or not improve(town, hero, machine, cost) then return end
+            if not W.ui:ask(question, pictures, {title}) or not improve(town, hero, machine, cost) then return true end
             W.ui:refresh()
             first = false
         end
     end
+    return false
+end
+
+-- Both deal at the same buildings, and only one handler can take a click.
+-- So whoever hears of it first sends the hero to the shop and then to the
+-- workshop.
+local function counter(e: E.Clicked, r: E.ClickedResult)
+    local town, hero = e.town, e.hero
+    if not town or not hero then return end
+    if G.enabled("machine_stock") and trade(town, hero, e.slot) then r.handled = true end
+    if G.enabled("machine_upgrades") and forge(town, hero, e.slot) then r.handled = true end
 end
 
 -- ------------------------------------------------------------- The computer
@@ -324,6 +331,6 @@ local function upgrade(e: E.Visited, _: E.VisitedResult)
 end
 
 return table.freeze({
-    monday = monday, trade = trade, factory = factory, inspect = inspect, evening = evening, supply = supply,
-    forge = forge, morning = morning, upgrade = upgrade,
+    monday = monday, counter = counter, factory = factory, inspect = inspect, evening = evening, supply = supply,
+    morning = morning, upgrade = upgrade,
 })

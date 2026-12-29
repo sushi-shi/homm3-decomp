@@ -562,9 +562,9 @@ local function research(town: W.Town, player: W.Player, s: Shelf)
     ui:sound("BUILDTWN.wav")
 end
 
-local function visit(e: E.BuildingUsed, r: E.BuildingUsedResult)
-    local town, player = e.town, game.current
-    if e.building > building.mageGuild1 + 4 or not player or not ready:on(town) then return end
+local function visit(e: E.Clicked, r: E.ClickedResult)
+    local town, player = assert(e.town), game.current
+    if e.slot > building.mageGuild1 + 4 or not player or not ready:on(town) then return end
     if town.faction == conflux and town:has(building.grail) then return end
     openLibrary(town)
     local window = ui:layout("srm_gm_rebuild", 506, true)

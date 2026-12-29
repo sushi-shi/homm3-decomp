@@ -11,7 +11,7 @@ namespace Era {
 // the mod adds have items with numbers of their own.
 enum SkillPart {
     SkillPartPicture = HeroCommandPartIcon, SkillPartName = HeroCommandPartName,
-    SkillPartRank = HeroCommandPartRank, SkillPartCount = HeroCommandPartChoices
+    SkillPartRank = HeroCommandPartRank, SkillPartCount = HeroCommandPartNamesCount
 };
 int skillItem(int slot, int part);
 // False for an item that belongs to no skill on this profile's page.

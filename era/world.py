@@ -519,7 +519,7 @@ command("Hero", "renew", [], "Let somebody new of level 1 take the place of a he
         "without skills, spells or war machines. What rules kept for the hero is forgotten.")
 command("Hero", "specialize", [("kind", INT), ("subject", INT), ("other", INT), ("into", INT)],
         "Give the hero another specialty for good, with the kinds and subjects of `specialty`. Kind 6 lets the creatures "
-        "`subject` and `other` train `into` a third one, otherwise these two are -1. `SpecialtyText` puts it into words. "
+        "`subject` and `other` train `into` a third one, otherwise these two are -1. `HeroText` puts it into words. "
         "Refused for what this game lacks.")
 command("Hero", "offer", [("player", Ref("Player"))], "Leave an unused hero to the taverns of this player alone.")
 get("Hero", "decisive", BOOL, "Losing or beating this very hero ends the scenario.")

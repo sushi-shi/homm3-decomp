@@ -46,10 +46,10 @@ local function basket(town: W.Town, owner: W.Player): ({Order}, {number}, string
     return orders, spent, list, if not stock then text.noTroops() elseif not room then text.noRoom() else text.noFunds()
 end
 
-local function recruit(e: E.Mustering, r: E.MusteringResult)
-    local town = e.town
-    local owner = town.owner
-    if not owner then return end
+-- A click on the fort in the town or, with Ctrl, on the town in the list.
+local function recruit(e: E.Clicked, r: E.ClickedResult)
+    local town, owner = e.town, e.player
+    if not town or not owner or town.owner ~= owner or not owner.present then return end
     r.handled = true
     local text, ui = T.buy_all, W.ui
     local title = "{" .. town.name .. "}\n\n"
@@ -74,6 +74,7 @@ local function recruit(e: E.Mustering, r: E.MusteringResult)
     local question = if price == "" then text.confirmFree() else text.confirm({price = price})
     if not ui:ask(title .. question .. "\n" .. list, pictures) then return end
     for _, order in ipairs(orders) do town:hire(order.dwelling, order.count) end
+    ui:refresh()
 end
 
 return table.freeze({hint = hint, recruit = recruit})

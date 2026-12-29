@@ -47,7 +47,7 @@
     },
     "events": {
       "MapPrepared": {"rule": "law_effects.begin", "priority": -1000},
-      "GameLoaded": "law_effects.loaded",
+      "Ready": {"rule": "law_effects.loaded", "when": {"loading": true}},
       "DayStarted": {"rule": "law_effects.day", "priority": 4700},
       "TurnStarted": {"rule": "law_effects.morning", "priority": 13200},
       "HeroNumber": {"rule": "law_effects.travel", "priority": -1000},

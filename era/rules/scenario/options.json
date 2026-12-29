@@ -192,7 +192,12 @@
     "messages": {
       "skillHint": "Raise {rate:int}% of your own casualties."
     },
-    "events": {"Raising": "battle_options.ownLosses", "HeroNumber": {"rule": "battle_options.raising", "when": {"what": "necromancy"}}},
+    "events": {
+      "HeroNumber": [
+        {"rule": "battle_options.raising", "when": {"what": "necromancy"}},
+        {"rule": "battle_options.ownLosses", "when": {"what": "fallen"}}
+      ]
+    },
     "attributes": ["power"],
     "bindings": [
       {

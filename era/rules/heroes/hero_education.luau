@@ -180,10 +180,10 @@ end
 
 -- A lesson costs gold and the scroll. The list lets the hero look into the
 -- guild as well.
-local function study(e: E.BuildingUsed, r: E.BuildingUsedResult)
+local function study(e: E.Clicked, r: E.ClickedResult)
     local game, ui, words = W.game, W.ui, T.study_scrolls
-    local hero, player, town = e.hero, game.current, e.town
-    if e.building > C.building.mageGuild5 or not hero or not player or hero.owner ~= player or town.owner ~= player
+    local hero, player, town = e.hero, game.current, assert(e.town)
+    if e.slot > C.building.mageGuild5 or not hero or not player or hero.owner ~= player or town.owner ~= player
         or not hero.book then return end
     local reach = hero:rank(skill.wisdom) + 2
     while reach > 0 and town:scrolls(reach) == 0 do reach -= 1 end
@@ -209,7 +209,10 @@ local function study(e: E.BuildingUsed, r: E.BuildingUsedResult)
             return
         end
         local row = ui:pick(words.title(), rows)
-        if row == 1 then return end
+        if row == 1 then
+            r.handled = false
+            return
+        end
         r.handled = true
         if not row then return end
         local id = order[row - 1]
