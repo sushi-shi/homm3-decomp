@@ -71,6 +71,7 @@ backpackArrows	interface	-	-	era_buttons.cpp:backpackArrows
 shortMessages	interface	-	-	events.cpp:RecruitAtDwelling,DoEventMine	
 engineRepairs	repair	-	-	armygrp.cpp:get_creature_value drawing.cpp:get_estimated_damage dwelling_stocks.luau era_ranks.cpp:bonuses hero.cpp:get_primary_skill_total spells.cpp:InitiateSpell,find_demonic_resurrection_target game.cpp:GetNewHeroId era_repairs.cpp:regainTurn,waterBattle,combatClamp,blockVisit,chargeDimensionDoor,limitExperience	Corrections of single lines of the game that no rule would vary. unbuilt, unseen in play
 battleRepairs	repair	-	-	army.cpp:range_attack,do_post_attack,do_attack,DamageEnemy,attack_wall,cast_enchanter_spell	Corrections of single lines of the game in battle, for every pack with the shared rules. engineRepairs comes with a feature. unbuilt, unseen in play
+originalRepairs	repair	-	-	era_system_options.cpp:command era_battle_panel.cpp:describeSpell spells.cpp:ModifySpellDamage townmgr.cpp:do_monster_join_dialog era_troops.cpp:transform	Corrections of single lines where the original ERA, WoG or a mod is wrong. The feature original_fixes sets it, see era/FIXES.md.
 buildingHints	interface	-	-	era_town_marks.cpp:mapMark,markScreenTowns,markOverviewTowns,markPicture	
 multiplayerCheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode	
 combatSpeed	interface	-	-	era_repairs.cpp:checkSpeed	

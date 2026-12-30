@@ -243,6 +243,6 @@
   },
   "original_fixes": {
     "description": "Repair mistakes that the original ERA, WoG and their mods still have, as listed in era/FIXES.md. Without this rule they stay as players know them.",
-    "events": {"Ready": {"rule": "player_controls.keepMuted", "when": {"loading": true}}}
+    "definitions": {"rules": {"originalRepairs": true}}
   }
 }

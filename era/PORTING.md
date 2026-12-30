@@ -35,9 +35,10 @@ a rule does the work on general hooks. Then its switch is deleted as well.
 
 - `interface` is a preference of the screens, `limit` a plain limit of the
   engine. Both can stay.
-- `repair` corrects mistakes of the game itself, one line at a time, that no
-  rule would ever vary. There are two such switches, `battleRepairs` for the
-  shared rules of every pack and `engineRepairs` for one feature.
+- `repair` corrects mistakes one line at a time that no rule would ever vary.
+  There are three such switches. `battleRepairs` for the shared rules of every
+  pack and `engineRepairs` for one feature correct the game itself,
+  `originalRepairs` corrects [the original ERA and WoG](#mistakes-of-the-original).
 - `mechanic` is gameplay that the engine still implements. It is open work
   of the area in its row, like an open row of port.tsv.
 
@@ -112,9 +113,10 @@ off:
    if restore and G.enabled("original_fixes") then price = 0 end
    ```
 
-   If the fix needs a hook on which the rule does not listen yet, let
-   [`original_fixes`](rules/scenario/options.json) itself subscribe, and
-   leave when the repaired feature is off.
+   If the fix needs a hook on which the rule does not listen yet, its own
+   feature subscribes, and the handler does nothing without the switch.
+   Where the mistake sits in C++, ask `originalRepairs()`, a switch of the
+   engine that [`original_fixes`](rules/scenario/options.json) sets.
 4. Add a row to [FIXES.md](FIXES.md): how a player gets there, what the
    original does and what the fix does.
 

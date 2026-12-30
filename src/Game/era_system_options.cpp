@@ -14,6 +14,7 @@
 #include "era_options_window.h"
 #include "era_panels.h"
 #include "era_profile.h"
+#include "era_repairs.h"
 #include "era_settings.h"
 #include "era_sounds.h"
 #include "era_system_options.h"
@@ -45,6 +46,24 @@ enum { EdgeColor = 0x7b29, GrooveColor = 0x3102 };
 const char ListSprite[] = "gspsys0.def";
 
 std::string words(const std::string& place) { return modText("era.opt." + place); }
+
+// Original bug: the hint of "Quit" has no line break before the hotkey and
+// spells "Deskop", and that of "Save" begins with a letter of another alphabet.
+std::string mended(std::string hint)
+{
+    if (!originalRepairs())
+        return hint;
+    std::string::size_type at = hint.find(".(");
+    if (at != std::string::npos)
+        hint.insert(at + 1, "\n");
+    at = hint.find("Deskop");
+    if (at != std::string::npos)
+        hint.insert(at + 4, "t");
+    at = hint.find("Save the current game");
+    if (at != std::string::npos && at > 0 && hint[at - 1] != '\n')
+        hint.erase(at - 1, 1);
+    return hint;
+}
 
 // After a change of a setting that something hears or shows at once. "before" is the old value.
 typedef void (*Effect)(int before);
@@ -208,7 +227,7 @@ class SystemOptionsWindow : public PanelWindow {
         one.frame = 1;
         one.down = 0;
         one.useless = useless;
-        one.does(Leave, result).says(words(std::string("common.") + hint + ".hint")).key(key);
+        one.does(Leave, result).says(mended(words(std::string("common.") + hint + ".hint"))).key(key);
         if (result == DIALOG_RETURN_OK)
             one.key(KEYCODE_ENTER).key(KEYCODE_O);
     }

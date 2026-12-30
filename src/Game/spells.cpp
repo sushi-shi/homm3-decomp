@@ -3932,6 +3932,12 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
     if (castingHero)
         damage = castingHero->modify_spell_damage(
             SpellID(iSpellType), damage, targetArmy);
+    // Original bug: when a spell hits several stacks, the battle log names the
+    // damage without what the caster's artifacts and skills add by rules. The
+    // damage itself has it. Only the log asks with a hero and without a target.
+    if (!targetArmy && castingHero && purpose == SilentDamage && Era::originalRepairs() && damage > 0 &&
+        Era::Cast::active(iSpellType) && Era::Cast::source() && giNextAction == COMBAT_ACTION_CAST_SPELL)
+        damage = Era::spellDamage(*Era::Cast::source(), iSpellType, damage);
     if (targetArmy) {
         // OnMagicBasicResistance, in the order of the files.
         const hero* wearer = Era::Cast::active(iSpellType) ? Era::Cast::source() : NULL;

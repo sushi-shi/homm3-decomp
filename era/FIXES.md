@@ -24,8 +24,16 @@ setting it began with.
 | Haunted house | Pull down all buildings of a town. When the ghosts have left the haunted house, [restore the town](rules/world/demolition.luau) with a right click on it. | The people ask you to get rid of the house and then demand 500 gold for it, and more if you pulled down other buildings that day. | They ask for no money. Experience, army and the limit of the day still count. |
 | Mithril of an estate | Bring a hero with Expert Estates to level ten, or let the hero [order Mithril](rules/economy/estates.luau). | One point of Luck finds a bar on 18% of the days, two points on 27%. The original's text promises 10% for each point. The list of this version tells the real chance. | 10% a day for each point of Luck. |
 
+## Battles
+
+| Fix | Trigger | Off | On |
+| --- | --- | --- | --- |
+| Damage in the log | Wear a Ring of the Magi with Enhanced Artifacts and hit several stacks with [one spell](../src/Game/spells.cpp), such as Armageddon. | The battle log names the damage without the bonus of the artifact. The stacks lose more. | It names the full damage. |
+| Spells on a stack | Open the window of a stack that is under a spell and [right-click the spell](../src/Game/viewarmywindow.cpp). | A box repeats the pictures and rounds. Nothing tells what the spell does at its mastery. The original describes it as a hero without the skill casts it. | The box describes the spell with the mastery with which it was cast. |
+
 ## Screens and settings
 
 | Fix | Trigger | Off | On |
 | --- | --- | --- | --- |
 | Muted messages | Save a game, mute a report under [Messages](rules/scenario/player_controls.luau) in the System Options and load the saved game. | The report is back until you open that window again. | The report stays muted, whatever the saved game says. |
+| Texts of the System Options | Right-click Quit and Save in the [System Options](../src/Game/era_system_options.cpp). | "Quit to Deskop", no line break before the hotkey, and a stray letter before "Save the current game". | The texts are in order. |

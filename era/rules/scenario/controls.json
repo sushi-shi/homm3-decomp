@@ -122,6 +122,7 @@
     },
     "events": {
       "MapPrepared": {"rule": "player_controls.recallMessages", "priority": 9000},
+      "Ready": {"rule": "player_controls.keepMuted", "when": {"loading": true}},
       "ScreenOpened": {"rule": "player_controls.options", "when": {"screen": "options"}},
       "Clicked": {"rule": "player_controls.openMessages", "when": {"screen": "options", "button": "messages"}}
     }

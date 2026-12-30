@@ -21,6 +21,7 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_battle_panel.h"
+#include "era_repairs.h"
 #include "era_language.h"
 #include "era_pixels.h"
 #include "era_settings.h"
@@ -323,8 +324,11 @@ std::string describeSpell(widget& item, const army& stack, int spell)
         hint = format_string((*GameText)[GENERAL_TEXT_ARMY_SPELL_ROUNDS_FORMAT], traits.m_name, left);
         rounds = format_string("x%d", left);
     }
-    const char* basic = traits.m_description[0];
-    item.set_help_text(hint.c_str(), basic && *basic ? basic : traits.m_name, true);
+    // Original bug: the right button describes the spell as a hero without its
+    // skill casts it, whatever mastery it was cast with.
+    const int mastery = originalRepairs() ? max(0, min(int(kNumMasteries), int(stack.get_spell_level(SpellID(spell))))) : 0;
+    const char* text = traits.m_description[mastery];
+    item.set_help_text(hint.c_str(), text && *text ? text : traits.m_name, true);
     return rounds;
 }
 

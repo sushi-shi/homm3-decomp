@@ -1,5 +1,6 @@
 #include "era.h"
 #include "era_creature_view.h"
+#include "era_repairs.h"
 #include "era_rounds.h"
 #include "era_troop_view.h"
 #include "text.h"
@@ -453,7 +454,9 @@ bool TViewArmyWindow::ProcessRightSelect(i32 id)
     // Handle visible spell slots before the generic popup consumes their
     // individual descriptions. Other icons retain their usual help.
     const army* target = m_view ? m_view->effectTarget(id) : NULL;
-    if (target && Era::activeSpells(*target))
+    // The list has names and rounds, but not what a spell does. With the
+    // repairs its own button and S open it, and a slot describes its spell.
+    if (target && !Era::originalRepairs() && Era::activeSpells(*target))
         return true;
     return CAdvPopup::ProcessRightSelect(id);
 }

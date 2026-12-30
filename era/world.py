@@ -368,6 +368,8 @@ switch("engineRepairs", "Mistakes of the game itself are corrected, see `engineR
 switch("battleRepairs", "Mistakes of the game in battle are corrected. Every volley and every shot at a wall needs ammunition, a "
        "stack that falls while it strikes does nothing more, a blow that is held off wakes nobody, clones give no "
        "life to a Vampire Lord, and an Enchanter looks at every stack for a target.")
+switch("originalRepairs", "Mistakes that the original ERA and WoG still have are corrected where the engine makes them, see "
+       "`originalRepairs` in era_repairs.h for the list and era/FIXES.md for all others.")
 switch("buildingHints", "Marks beside the list of towns show which can still build.")
 switch("multiplayerCheats", "Hot seat games accept cheat codes as well.")
 limit("combatSpeed", 0, 9, 0, "Highest speed setting of battles, 0 for no limit.")

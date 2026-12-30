@@ -153,7 +153,7 @@ local function recallMessages(_: E.MapPrepared, _r: E.MapPreparedResult) recall(
 -- a load takes the saved one. A game saved before the choice brings the muted
 -- reports back.
 local function keepMuted(_: E.Ready, _r: E.ReadyResult)
-    if G.enabled("message_settings") then recall() end
+    if G.enabled("original_fixes") then recall() end
 end
 
 local function options(_: E.ScreenOpened, _r: E.ScreenOpenedResult)

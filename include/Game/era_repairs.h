@@ -30,6 +30,12 @@ bool chargeDimensionDoor(bool blocked);
 // a battle at sea, damage beyond the largest number, a second visit to a foreign
 // town, the price of a blocked Dimension Door and experience past the last level.
 bool engineRepairs();
+// The same for mistakes of the original ERA, WoG and their mods, which every
+// preset keeps: slips in the texts of the System Options, the description of a
+// spell on a stack without its mastery, the log of a spell that hits several
+// stacks without the bonus of artifacts, and what troops lose in a window that
+// puts them into an army of its own.
+bool originalRepairs();
 // Parts of GEM's plugins that belong to the screens, see game.rules.
 bool attackButton();
 bool mapPictures();

@@ -292,6 +292,7 @@ bool chargeDimensionDoor(bool blocked)
     return !blocked || !engineRepairs();
 }
 bool engineRepairs() { return setting(World::SettingEngineRepairs) != 0; }
+bool originalRepairs() { return setting(World::SettingOriginalRepairs) != 0; }
 bool attackButton() { return setting(World::SettingAttackButton) != 0; }
 bool mapPictures() { return setting(World::SettingMapPictures) != 0; }
 bool mapHints() { return setting(World::SettingMapHints) != 0; }
