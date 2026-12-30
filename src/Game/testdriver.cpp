@@ -179,8 +179,8 @@ struct TStep {
     };
     EKind kind;
     TKey key;
-    // 0 for the left button, 1 for the right, 2 for the middle one; the
-    // notches of a wheel step, positive away from the user.
+    // 0 for the left button, 1 for the right, 2 for the middle one; for a
+    // wheel step 1 away from the user, -1 towards them.
     i32 button;
     i32 x;
     i32 y;
@@ -789,6 +789,26 @@ void DeliverKey(const TKey& key, bool down)
     g_injecting = false;
 }
 
+void DeliverMouseMessage(UINT message, i32 x, i32 y)
+{
+    WPARAM buttons = 0;
+    if (g_keyState[VK_LBUTTON] & 0x80)
+        buttons |= MK_LBUTTON;
+    if (g_keyState[VK_RBUTTON] & 0x80)
+        buttons |= MK_RBUTTON;
+    if (g_keyState[VK_SHIFT] & 0x80)
+        buttons |= MK_SHIFT;
+    if (g_keyState[VK_CONTROL] & 0x80)
+        buttons |= MK_CONTROL;
+    g_injecting = true;
+    MouseMessageHandler(hwndApp, message, static_cast<u32>(buttons),
+                        MAKELPARAM(x, y));
+    g_injecting = false;
+}
+
+// The game captures the mouse while a button is down. When it lets go,
+// Windows sends a move to where the pointer is, and the game works out again
+// what lies there, which the click may have changed.
 void DeliverPointer(const TStep& step)
 {
     g_pointerMoved = true;
@@ -805,6 +825,8 @@ void DeliverPointer(const TStep& step)
                               ? MAKEWPARAM(0, step.button * WHEEL_DELTA) : 0,
                               step.x, step.y);
         g_injecting = false;
+        if (step.kind == TStep::BUTTON_UP)
+            DeliverMouseMessage(WM_MOUSEMOVE, step.x, step.y);
         return;
     }
     if (step.kind == TStep::BUTTON_DOWN || step.kind == TStep::BUTTON_UP) {
@@ -817,19 +839,9 @@ void DeliverPointer(const TStep& step)
             SetKey(VK_RBUTTON, down);
         }
     }
-    WPARAM buttons = 0;
-    if (g_keyState[VK_LBUTTON] & 0x80)
-        buttons |= MK_LBUTTON;
-    if (g_keyState[VK_RBUTTON] & 0x80)
-        buttons |= MK_RBUTTON;
-    if (g_keyState[VK_SHIFT] & 0x80)
-        buttons |= MK_SHIFT;
-    if (g_keyState[VK_CONTROL] & 0x80)
-        buttons |= MK_CONTROL;
-    g_injecting = true;
-    MouseMessageHandler(hwndApp, message, static_cast<u32>(buttons),
-                        MAKELPARAM(step.x, step.y));
-    g_injecting = false;
+    DeliverMouseMessage(message, step.x, step.y);
+    if (step.kind == TStep::BUTTON_UP)
+        DeliverMouseMessage(WM_MOUSEMOVE, step.x, step.y);
 }
 
 void Deliver(const TStep& step)
@@ -960,7 +972,9 @@ bool Execute(const TWords& words, bool run)
             || !ParseNumber(words[2], y) || !ParseNumber(words[3], value))
             return false;
         g_steps.push_back(PointerStep(TStep::MOVE, x, y, 0));
-        g_steps.push_back(PointerStep(TStep::WHEEL, x, y, value));
+        // A wheel sends a message for each notch.
+        for (i32 notch = abs(value); notch > 0; --notch)
+            g_steps.push_back(PointerStep(TStep::WHEEL, x, y, value > 0 ? 1 : -1));
         return true;
     }
     if (command == "setup") {
