@@ -295,6 +295,7 @@ public:
             m_field = new textEntryWidget(fieldLeft + 2, row + 27, fieldWidth - 2, 18, capacity, box.line, "medfont.fnt",
                                           font::PRIMARY, font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                                           "WoGTextEdit.pcx", 0, FieldId, 0, textEntryWidget::READ_TYPE_INSET, 0, 0);
+            m_field->type = textEntryWidget::DISPLAY_TYPE_SCROLLED;
             append(m_field);
         }
         if (hasButtons(box)) {

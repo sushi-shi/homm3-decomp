@@ -21,6 +21,8 @@ local shown = State.town("spell_research.library")
 local pending = State.town("spell_research.pending")
 local locked = State.town("spell_research.locks")
 local paid = State.town("spell_research.day")
+-- The faction the reserves were made for, from 1.
+local home = State.town("spell_research.faction")
 
 -- The spells still to come on a floor, in their secret order. Four of them
 -- share a number, counted from 1.
@@ -135,6 +137,7 @@ local function prepare(town: W.Town)
         if #deck == 0 then sealFloor(town, level) end
     end
     ready:mark(town, true)
+    home:set(town, town.faction + 1)
     shown:mark(town, hasLibrary(town))
 end
 
@@ -566,6 +569,8 @@ local function visit(e: E.Clicked, r: E.ClickedResult)
     local town, player = assert(e.town), game.current
     if e.slot > building.mageGuild1 + 4 or not player or not ready:on(town) then return end
     if town.faction == conflux and town:has(building.grail) then return end
+    -- A town that another faction has rebuilt has other spells.
+    if home:get(town) ~= town.faction + 1 then prepare(town) end
     openLibrary(town)
     local window = ui:layout("srm_gm_rebuild", 506, true)
     if not window then return end

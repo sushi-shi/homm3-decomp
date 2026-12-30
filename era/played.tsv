@@ -93,3 +93,24 @@ sacrifice	heroes	works	A scroll of Bless gave 15 spell points, a Centaur's Axe 5
 study_scrolls	heroes	works	The own guild taught Fireball from a scroll for 1125 gold and offered the next one.	
 artifact_boost	heroes	works	On Monday relics brought 6 Royal Griffins, 3 Mighty Gorgons, 3 Arch Magi, 24 Sprites, 2 Knowledge and Marksmen. Boots of Polarity gave 1700 movement, the Garniture Air Magic, the Ring twice the Familiars, the Orb a double strike, and 30 Ogres came for their shield. A right click stopped the Griffins and allowed them again.	
 enhanced_artifacts	heroes	works	On Monday Centaurs, Dwarves and Skeletons were trained, and the forest set brought 8 Centaur Captains, 4 Battle Dwarves, 2 Dendroid Soldiers and a War Unicorn. The spells of pendants and orbs in battle were not looked at.	
+attack_modes	scenario	works	Wood Elves in a battle: 1 turned the button to the sword and forbade the far enemy, 2 and 3 went back to the bow.	
+disable_necromancy	scenario	works	Ctrl and a click asked, the skill read 'Necromancy (off)', 200 Peasants raised nobody; resumed, the next 200 raised 20 Skeletons at 30 percent. Hero screen only, not at a meeting.	
+ten_skills	scenario	works	The hero screen shows ten places, eight skills learned without trouble.	
+quick_savings	scenario	works	S wrote 'P1 Day 3' with a line on the map, a click on End Turn wrote 'P1 End 3', the E key the ordinary autosave. F5 does not reach the test display.	
+movement_bar	scenario	works	Right button: 'Gurnisson, Movement remaining: 1560, Has not visited the Stables this week.'	
+mana_bar	scenario	works	Right button: 'Spell points remaining: 10, Has not used a Magic Well today.'	
+list_reordering	scenario	works	Three heroes: Shift put the second first, Alt exchanged the third with the first. Towns use the same code, not tried.	
+message_settings	scenario	works	The row Messages in the options opened a list of the three reports with check marks.	
+rename_hero	scenario	works	A click on the name asked, 'Bronislaw th' stood on the screen, and the line stops at 12 letters now. The hint shows.	
+rename_town	scenario	works	A click on the name asked, a name of 41 letters was typed and kept.	
+skill_text	scenario	works	Tactics reads 'Army speed +1 instead of deployment', Necromancy names 20 percent and the Ctrl-click.	
+town_training	scenario	works	Hold A: '20 Wood Elves -> Grand Elves 500 gold'; A-click trained 20 Skeletons for 200; the button listed garrison and visitor and took 8610 gold and 5 crystal.	
+manual_vortex	scenario	works	Asked to give 170 points to a hero with 50 of 110, hero then had 220, second click: already used this week.	
+portal_routes	scenario	works	Ctrl and the right button on a monolith listed 'Underground (0, 27)', the choice moved the view there.	
+group_orders	scenario	works	Alt+W let all four stacks wait, Alt+D let them defend, the next round began with a free choice.	
+quick_commands	scenario	works	Clock in the box of the date, 'cannot reach this destination', the hero screen on Alt, both generals and the price of a surrender on the right button, Ctrl+L to the load menu. Dismissing and banners not tried.	
+gem_settings	scenario	works	Nine choices, two switched, reopened as chosen, labels of the map with Alt.	
+spell_research	scenario	fixed	Fireball became Teleport for 1000 gold and 6 of each rare resource, a second draw the same day was refused, the scroll is permanent. A town rebuilt by another faction had spells twice in its reserve.	
+battle_choice	scenario	works	Asked before every battle; Yes fought it unseen with the results window, No by hand.	
+universal_training	scenario	works	A Dungeon with upgraded dwellings trained Wood Elves, Centaurs, a Green Dragon and Skeletons.	
+artifact_details	scenario	works	The right button on the worn Centaur's Axe told its text.	

@@ -70,6 +70,8 @@ bool pictures(const Call& c, std::vector<type_dialog_resource>& out)
             (building && unsigned(number) <= DWELLING_6_UPG_ID) ||
             // Luck and morale without a word below them.
             (kind >= RES_GOOD_LUCK && kind <= RES_BAD_MORALE && number == -1) ||
+            // The war machines of a hero have numbers like creatures.
+            (kind == RES_MONSTER && LOWORD(number) >= eCreatureCatapult && LOWORD(number) <= eCreatureAmmoCart) ||
             // Spell points can be a price.
             kind == RES_MANA ||
             (kind >= RES_SMALL_GOLD && kind != RES_TOWN_ICON && kind <= RES_COMMANDER_SKILL && number >= 0);
