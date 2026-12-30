@@ -909,7 +909,9 @@ def run_test(job, prefix, timeout):
     result["seconds"] = round(time.time() - started, 1)
     collect_games(install, job["install"], out,
                   {Path(SAVED_GAME)} if job["saved_game"] else set())
-    collect_random_maps(install, job["install"], out)
+    # Without a seed every run makes another map.
+    if re.search(r"^\s*map-seed\b", script.read_text(), re.MULTILINE):
+        collect_random_maps(install, job["install"], out)
     shutil.rmtree(install, ignore_errors=True)
     judge_exit(result, run_dir)
     if job["makes_saved_game"]:
@@ -1128,6 +1130,10 @@ def preview(record, item, run_dir, references, suite, entry):
 # cells make one region.
 CELL = 32
 
+# HD+ writes the two counters of its password protection behind a random
+# map's end, where nothing reads on; this is what 0 looks like in them.
+HD_MAP_TAIL = bytes.fromhex("4f2801007a500200")
+
 HD_SAME = "identical"
 HD_ACCEPTED = "identical outside accepted differences"
 HD_DIFFERS = "differs"
@@ -1295,7 +1301,7 @@ def compare_map_with_hd(key, contents, reference):
     """A random map from the same seed is the mod's to the last byte."""
     record = {"key": key, "picture": str(reference), "verdict": HD_SAME,
               "regions": [], "accepted": []}
-    theirs = random_map_contents(reference)
+    theirs = random_map_contents(reference).removesuffix(HD_MAP_TAIL)
     if contents != theirs:
         first = next((at for at, pair in enumerate(zip(contents, theirs))
                       if pair[0] != pair[1]), min(len(contents), len(theirs)))

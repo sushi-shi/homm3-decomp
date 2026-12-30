@@ -1,0 +1,54 @@
+# HD+'s mirrored map of the template mt_Skirmish. The game is saved and
+# loaded again, which must not make an ordinary map of it, and played until
+# the second week has begun on both levels alike.
+wait window TMainMenu
+map-seed 735294976
+include common/to-random-map
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+type first
+key enter
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TAdventureMapWindow
+wait idle 500
+key l
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+# The folder of random maps, and the map's own in it, which selects the
+# game.
+click 230 135
+wait idle 1000
+click 230 160
+wait idle 1000
+click 497 555
+wait window TAdventureMapWindow
+wait idle 1000
+seed 1
+include common/end-turn
+include common/end-turn
+include common/end-turn
+include common/end-turn
+include common/end-turn
+include common/end-turn
+# The seventh turn ends with the new week's message.
+key e
+wait window TDialogBox
+wait idle 300
+key enter
+wait window TAdventureMapWindow
+wait time 6000
+wait window TDialogBox
+wait idle 300
+key enter
+wait window TAdventureMapWindow
+wait idle 1000
+include common/save-game
