@@ -163,25 +163,41 @@ struct TSpellbookWindow::TLayout {
 };
 
 static const TSpellbookWindow::TLayout kOriginalBook = {
-    90, 2, 620, 595, heroWindow::SAVEBACK | heroWindow::DROP_SHADOW,
-    "Spelback.pcx", true, true,
-    2, 3, { 117, 333 }, 89, { 113, 329 }, 154, 86, 86, 96,
+    90, 2, 620, 595,              // x, y, width, height
+    heroWindow::SAVEBACK | heroWindow::DROP_SHADOW,
+    "Spelback.pcx", true, true,   // background, playerColors, pageTurnVideo
+    2, 3,                         // columns, rows
+    { 117, 333 }, 89,             // spellLeft, spellTop
+    { 113, 329 }, 154, 86,        // nameLeft, nameTop, nameWidth
+    86, 96,                       // columnStep, rowStep
     TSpellbookWindow::SPELL_LEVEL_0_ID, TSpellbookWindow::SPELL_0_ID,
     TSpellbookWindow::SPELL_0_NAME_ID,
-    117, 74, 524, 88, 523, 97, 77, 487, 74, 219, 404, 353, 405, 417, 405,
-    478, 407, 8, 569, 605, "spelroll.pcx"
+    117, 74,                      // heading
+    524, 88, 523,                 // tabs, schoolBorderX
+    97, 77, 487, 74,              // previousPage, nextPage
+    219, 404, 353, 405,           // combatSpells, adventureSpells
+    417, 405, 478, 407,           // spellPoints, close
+    8, 569, 605, "spelroll.pcx"   // status, statusWidth, statusBackground
 };
 
 // The HD edition's book fills the canvas. Its own picture has no room
 // for the page-turning video.
 static const TSpellbookWindow::TLayout kHDBook = {
-    0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, heroWindow::SAVEBACK,
-    "SpelBk2.pcx", false, false,
-    3, 4, { 107, 421 }, 52, { 99, 413 }, 117, 96, 96, 96,
+    0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,   // x, y, width, height
+    heroWindow::SAVEBACK,
+    "SpelBk2.pcx", false, false,  // background, playerColors, pageTurnVideo
+    3, 4,                         // columns, rows
+    { 107, 421 }, 52,             // spellLeft, spellTop
+    { 99, 413 }, 117, 96,         // nameLeft, nameTop, nameWidth
+    96, 96,                       // columnStep, rowStep
     TSpellbookWindow::HD_SPELL_LEVEL_0_ID, TSpellbookWindow::HD_SPELL_0_ID,
     TSpellbookWindow::HD_SPELL_0_NAME_ID,
-    113, 34, 713, 88, 712, 87, 40, 683, 36, 311, 463, 444, 464, 540, 464,
-    634, 466, FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, FRAMED_SCREEN_STATUS_WIDTH,
+    113, 34,                      // heading
+    713, 88, 712,                 // tabs, schoolBorderX
+    87, 40, 683, 36,              // previousPage, nextPage
+    311, 463, 444, 464,           // combatSpells, adventureSpells
+    540, 464, 634, 466,           // spellPoints, close
+    FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, FRAMED_SCREEN_STATUS_WIDTH,
     "HD_TStat.pcx"
 };
 
