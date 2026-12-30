@@ -723,7 +723,9 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 }
 
                 // Insertion leaves a gap after each pair. See the cleanup loop above.
-                const i32 arrowStride = 3;
+                // The HD edition leaves none, since a hero dismissed here
+                // empties the last row.
+                const i32 arrowStride = gHDOptions.active ? g_arrowsPerRow : 3;
                 (buttonDynamic + row * arrowStride)[curButton] = new button(
                     291, row * g_rowHeight + 90, BACKPACK_ARROW_WIDTH, BACKPACK_ARROW_HEIGHT,
                     rowWidgetId + OVERVIEW_HERO_BACKPACK_SCROLL_LEFT_ID,
