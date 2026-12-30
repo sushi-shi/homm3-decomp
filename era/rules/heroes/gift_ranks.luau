@@ -1,0 +1,11 @@
+--!strict
+-- The rank that counts for gifts which grow with a skill and know nothing of a
+-- Master. A class system that saves such ranks has gifts of its own for them.
+-- Without one a rule can let an Expert count as more, see "rank" of HeroNumber.
+local W = require("../api/world")
+
+local function rank(hero: W.Hero, skill: number): number
+    return if W.game.rules.skillRanks > 3 then hero:skill(skill) else hero:rank(skill)
+end
+
+return table.freeze({rank = rank})

@@ -296,6 +296,7 @@ int adventureRole(Press& e, int id)
     case Map::QUEST_LOG_ID: return TargetQuestLog;
     // The selected hero below the lists.
     case TQuickHeroWindow::PORTRAIT_ID: return TargetPortrait;
+    case TQuickHeroWindow::SPELL_POINTS_ID: return TargetMana;
     }
     if (id >= Map::HERO_MOVEMENT_0_ID && id <= Map::HERO_MOVEMENT_4_ID)
         return place(e, TargetMovementBar, id - Map::HERO_MOVEMENT_0_ID);

@@ -12,7 +12,6 @@
 #include "era_rules.h"
 #include "era.h"
 #include "era_career.h"
-#include "era_rule_events.h"
 #include "era_options.h"
 #include "era_classes.h"
 #include "spelldefs.h"
@@ -241,37 +240,5 @@ int studyBuildings(const town* site, int& guild)
     int extra = site->townType == eTownTower ? LIBRARY_ID : site->townType == eTownDungeon ? 23 :
         site->townType == eTownConflux ? MAGIC_UNIVERSITY_ID : -1;
     return guild + (extra >= 0 && site->HasBuilding(extra, true));
-}
-
-// What the hero's own rest brings back overnight.
-int recoveryBonus(const hero* who, int ordinary)
-{
-    return who ? min(int(SHRT_MAX), nightMana(*who, Rules::recovery(*who, ordinary))) : ordinary;
-}
-
-int manaHint(const hero* who, bool map)
-{
-    if (!who || !Rules::available(Rules::Recovery))
-        return 0;
-    int guild = 0;
-    for (int i = 0; i < gpGame->townPool.size(); ++i) {
-        const town* site = gpGame->GetTown(i);
-        if (site->occupyingHero == who->id || site->garrisonHero == who->id) {
-            guild = guildLevel(site);
-            break;
-        }
-    }
-    const int cap = who->GetMaxMana();
-    const int rate = guild ? cap : who->IsWieldingArtifact(eArtifactWizardsWell) ? nightMana(*who, cap) : who->GetMysticismBonus();
-    char hint[180];
-    const int gain = min(max(0, cap - who->mana), rate);
-    sprintf(hint, "%.*s   %d/%d spell points\nNext morning   +%d", 24, who->name, who->mana, cap, gain);
-    std::string text = map ? "" : std::string(gText) + "\n\n";
-    text += hint;
-    if (text.size() >= sizeof(gText))
-        return 0;
-    strcpy(gText, text.c_str());
-    // Keep the popup visible at full or overfull mana as well.
-    return max(1, rate);
 }
 }

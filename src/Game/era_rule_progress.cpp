@@ -102,40 +102,6 @@ void award(hero& who, const int* amounts)
         who.GiveExperience(amounts[Xp], CHECK_LEVEL_NOW, false);
 }
 
-}
-}
-namespace Era {
-namespace Rules {
-
-int heroValue(const hero& h, Source source, int base, int low, int high)
-{
-    if (!available(source) || unsigned(h.id) >= kNumHeroes || gpGame->GetHero(h.id) != &h)
-        return base;
-    Facts facts = {0};
-    if (!snapshotHero(h, facts))
-        return base;
-    facts.base = base;
-    const Api* api = active();
-    std::vector<Call> calls;
-    for (unsigned i = 0; i < api->triggerCount; ++i) {
-        const Trigger& t = api->triggers[i];
-        if (t.source == source && eligible(t, facts))
-            calls.push_back(delivery(i, h.playerOwner, h.id, h.id, facts));
-    }
-    Decision number;
-    return number.prepare(calls, low, high) && number.count() == 1 ? number.branch(0).value : base;
-}
-
-int recovery(const hero& h, int base)
-{
-    return heroValue(h, Recovery, base, 0, SHRT_MAX);
-}
-
-int mastery(const hero& h, int rank)
-{
-    return rank == eMasteryExpert ? heroValue(h, Mastery, rank, eMasteryExpert, 5) : rank;
-}
-
 static bool mayTrain(const hero* who, bool ai)
 {
     if (!who || (!available(Training) && (ai || !handles(onHeroServices))) ||

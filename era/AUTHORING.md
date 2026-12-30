@@ -19,21 +19,28 @@ to package the mod.
 
 ## Start with one number
 
-This is the entire [Short Map](examples/short_map) mod. Put the file in
-`my_mod/adventure/lessons.json`. It limits a Learning Stone to 2,000 base
-experience. The hero's ordinary Learning bonus still applies.
+This is the entire [Short Map](examples/short_map) mod. Put both files into
+`my_mod/adventure/`. It limits a Learning Stone to 2,000 base experience. The
+hero's ordinary Learning bonus still applies.
 
 ```json
 {
   "short_lessons": {
     "description": "Limit the base reward from one Learning Stone to 2,000 experience.",
-    "bindings": [{
-      "name": "limit",
-      "term": {"op": "cap", "n": 2000},
-      "at": [{"on": "experience", "object": "learningStone"}]
-    }]
+    "events": {"ObjectNumber": {"rule": "lessons.limit", "priority": -100, "when": {"what": "experience"}}}
   }
 }
+```
+
+```luau
+--!strict
+local E = require("../api/events")
+
+local function limit(_: E.ObjectNumber, r: E.ObjectNumberResult)
+    r.value = math.min(r.value, 2000)
+end
+
+return table.freeze({limit = limit})
 ```
 
 ```sh
@@ -46,7 +53,7 @@ folder. Point the launcher at that folder and enable both features in a
 new profile. The generated `era.cfg` is for a manual start. The launcher
 uses its own profile folder. Check a level 5 hero and a level 15 hero.
 Veteran Students changes 1,000 to 1,400 and 2,400. Only the second award
-hits the cap. No script, script ordering or manual visit flag is needed.
+hits the limit. The low priority puts the limit behind every other rule.
 
 ## Write a handler
 

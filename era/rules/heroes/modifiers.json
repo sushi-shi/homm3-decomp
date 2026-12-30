@@ -1,19 +1,28 @@
 {
   "meditation": {
     "description": "Recover at least 5% of maximum spell points each morning per rank of Mysticism. The normal refill still applies if it is higher.",
-    "bindings": [{"rule": "values.meditate", "at": [{"on": "recovery", "skill": "mysticism", "allow": {"floor": true}}]}]
+    "events": {"HeroNumber": {"rule": "night_rest.meditate", "priority": 1000, "when": {"what": "nightMana"}}}
+  },
+  "night_rest": {
+    "shared": ["meditation", "mysticism", "mana_artifacts"],
+    "description": "The spell points of a hero tell what the next morning brings.",
+    "messages": {
+      "forecast": "{hero}   {mana:int}/{limit:int} spell points\nNext morning   +{gain:int}"
+    },
+    "events": {
+      "Clicked": [
+        {"rule": "night_rest.forecast", "priority": -20000, "when": {"screen": "hero", "item": "mana"}},
+        {"rule": "night_rest.forecast", "priority": -20000, "when": {"screen": "meeting", "item": "mana"}},
+        {"rule": "night_rest.forecast", "priority": -20000, "when": {"screen": "adventure", "item": "mana", "right": true}}
+      ]
+    }
   },
   "mana_artifacts": {
     "description": "The Charm, Talisman and Mystic Orb of Mana restore a combined 3%, 6% and 9% of spell capacity each morning, never less than their usual bonus.",
-    "bindings": [{"rule": "values.replenish", "at": [{"on": "recovery", "allow": {"add": true}}]}]
+    "events": {"HeroNumber": {"rule": "night_rest.replenish", "priority": 1100, "when": {"what": "nightMana"}}}
   },
   "diplomatic_prices": {
     "description": "Each Diplomacy rank reduces adventure prices by 5%. The Medal, Ring and Sash each take another 10% off the original price.",
-    "bindings": [
-      {"rule": "values.bargain", "at": [{"on": "price", "skill": "diplomacy", "allow": {"baseRate": true}}]},
-      {"name": "medal", "term": {"op": "baseRate", "n": -1000}, "at": [{"on": "price", "worn": "statesmansMedal"}]},
-      {"name": "ring", "term": {"op": "baseRate", "n": -1000}, "at": [{"on": "price", "worn": "diplomatsRing"}]},
-      {"name": "sash", "term": {"op": "baseRate", "n": -1000}, "at": [{"on": "price", "worn": "ambassadorsSash"}]}
-    ]
+    "events": {"HeroNumber": {"rule": "bargains.bargain", "when": {"what": "bargain"}}}
   }
 }

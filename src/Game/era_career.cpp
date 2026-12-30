@@ -20,7 +20,6 @@
 #include "expansion.h"
 #include "era.h"
 #include "era_arcana.h"
-#include "era_rule_events.h"
 #include "era_commanders.h"
 #include "era_relics.h"
 #include "era_classes.h"
@@ -220,7 +219,7 @@ int skillRank(const hero* who, int skill)
     if (ordinary != eMasteryExpert)
         return ordinary;
     if (skillRanks() <= 3)
-        return Rules::mastery(*who, ordinary);
+        return expertRank(*who, skill);
     // Master and Grandmaster have one saved rank regardless of which
     // proficiency the player chose to display.
     skill=rankSkill(skill);

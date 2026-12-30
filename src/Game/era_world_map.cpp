@@ -97,7 +97,7 @@ int objectExperience(NewmapCell& self, Call& c)
 {
     const hero* who = findHero(c.args[0]);
     const Uncovered below(&self);
-    return who ? number(c, int(who->GetExperienceBonusFactor() * adventureExperience(*who, self))) :
+    return who ? number(c, int(who->GetExperienceBonusFactor() * adventureExperience(*who, self, squarePoint(c.id)))) :
         fault(c, "nobody who could learn here");
 }
 

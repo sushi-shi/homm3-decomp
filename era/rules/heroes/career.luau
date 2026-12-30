@@ -1,22 +1,33 @@
 --!strict
--- The six choices are local to this pack. Neither class codes nor affinity masks cross the boundary.
-local G = require("../api/game")
+-- A career for the plain rules: whoever has learned enough for the Warrior, the
+-- Mage or the Adventurer can become one, or for two of them what joins both.
+-- Skills at Expert then count as Master or Grandmaster.
+local C = require("../api/catalog")
+local E = require("../api/events")
 local Id = require("../api/ids")
+local State = require("../api/state")
+local T = require("../api/text")
+local W = require("../api/world")
 local weights = require("./weights")
-export type Path = "warrior" | "mage" | "adventurer" | "battlemage" | "hunter" | "druid"
-export type Career = Path | "unchosen"
-local paths: {[Career]: {number}} = {
-    unchosen = {}, warrior = {1}, mage = {2}, adventurer = {3},
-    battlemage = {1, 2}, hunter = {1, 3}, druid = {2, 3},
-}
+local text = T.careers
 
-local function scores(h: G.Hero): {number}
-    local badge = if (h.worn.badgeOfCourage or 0) > 0 then 1 else 0
+type Path = {read axes: {number}, read name: () -> string}
+local paths: {Path} = {
+    {axes = {1}, name = text.warrior}, {axes = {2}, name = text.mage}, {axes = {3}, name = text.adventurer},
+    {axes = {1, 2}, name = text.battlemage}, {axes = {1, 3}, name = text.hunter}, {axes = {2, 3}, name = text.druid},
+}
+local master, grandmaster = 35, 58
+
+-- The row of the path, 0 before the choice.
+local chosen = State.hero("career.choice")
+
+-- What the learned skills say for each axis. A Badge of Courage adds a point.
+local function scores(hero: W.Hero): {number}
+    local badge = if hero:equipped(C.item.badgeOfCourage) > 0 then 1 else 0
     local totals = {badge, badge, badge}
-    for _, skill in ipairs(Id.skills) do
-        local rank = h.skills[skill]
-        if not rank or rank <= 0 then continue end
-        local row = weights[skill]
+    for i, name in ipairs(Id.skills) do
+        local rank, row = hero:skill(i - 1), weights[name]
+        if rank <= 0 then continue end
         for axis = 1, 3 do
             totals[axis] += row[axis]
             if rank >= 3 and row[4] == 2 ^ (axis - 1) then totals[axis] += 2 end
@@ -25,32 +36,61 @@ local function scores(h: G.Hero): {number}
     return totals
 end
 
-local master, grand = 35, 58
-local function choose(q: G.Use<Path>, chosen: Career): G.Step<Career, G.World>?
-    if not q.hero or q.choice == chosen then return nil end
-    local candidate = paths[q.choice]
-    for _, axis in ipairs(paths[chosen]) do
-        if not table.find(candidate, axis) then return nil end
+-- A career goes on only to one that contains it.
+local function open(hero: W.Hero): {number}
+    local rows: {number}, score = {}, scores(hero)
+    local now = chosen:get(hero)
+    for row, path in ipairs(paths) do
+        local fits = row ~= now
+        for _, axis in ipairs(if now > 0 then paths[now].axes else {}) do
+            fits = fits and table.find(path.axes, axis) ~= nil
+        end
+        for _, axis in ipairs(path.axes) do fits = fits and score[axis] >= master end
+        if fits then table.insert(rows, row) end
     end
-    local score = scores(q.hero)
-    for _, axis in ipairs(candidate) do
-        if score[axis] < master then return nil end
-    end
-    return {save = q.choice}
+    return rows
 end
 
-local function mastery(q: G.Value, chosen: Career): G.Term?
-    if not q.hero then return nil end
-    local score = scores(q.hero)
-    local active, best = 0, 0
-    for _, axis in ipairs(paths[chosen]) do
+-- HeroNumber "rank". Whoever loses the points loses the rank until they are back.
+local function rank(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero = e.hero
+    if not hero or hero.guest or not hero.owner then return end
+    local now = chosen:get(hero)
+    if now == 0 then return end
+    local score, active, best = scores(hero), 0, 0
+    for _, axis in ipairs(paths[now].axes) do
         if score[axis] >= master then
             best = math.max(best, score[axis])
             active += 1
         end
     end
-    if active == 0 then return nil end
-    return {op = "floor", n = if active == 1 and best >= grand then 5 else 4}
+    if active > 0 then r.value = math.max(r.value, if active == 1 and best >= grandmaster then 5 else 4) end
 end
-local career: G.Rule<Career, Path> = {initial = "unchosen", value = mastery, use = choose}
-return career
+
+local function offer(e: E.HeroServices, r: E.HeroServicesResult)
+    if e.hero and #open(e.hero) > 0 then r.title = text.offer() end
+end
+
+local function choose(e: E.ServiceChosen, _: E.ServiceChosenResult)
+    local hero = e.hero
+    if not hero then return end
+    local rows, names, now = open(hero), {} :: {string}, chosen:get(hero)
+    if #rows == 0 then return end
+    for _, row in ipairs(rows) do table.insert(names, paths[row].name()) end
+    local title = if now > 0 then text.advance({hero = hero.name, career = paths[now].name()})
+        else text.choose({hero = hero.name})
+    local pick = W.ui:pick(title, names)
+    if pick then chosen:set(hero, rows[pick]) end
+end
+
+-- The computer takes the first career that is open.
+local function rivals(e: E.TurnStarted, _: E.TurnStartedResult)
+    local player = e.player
+    if not player or player.human then return end
+    for _, hero in ipairs(player.allHeroes) do
+        local rows = open(hero)
+        if #rows > 0 then chosen:set(hero, rows[1]) end
+    end
+end
+
+return table.freeze({rank = rank, offer = offer, choose = choose, rivals = rivals})

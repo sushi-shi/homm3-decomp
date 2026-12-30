@@ -26,7 +26,7 @@
 #include <string.h>
 #include "era_mithril.h"
 #include "era_skills.h"
-#include "era_rule_events.h"
+#include "era_hooks.h"
 
 namespace Era {
 namespace Rules {
@@ -134,11 +134,10 @@ Call delivery(int index, int player, int heroId, unsigned subject, const Facts& 
                 c.view.party.troops[id] = 0;
     }
     c.view.rank = t.skill < 0 ? t.rank : view.party.skills[t.skill];
-    // Eligibility and career scores use learned skills. A rank sourced
-    // by a different ability can benefit from the current mastery.
-    if (view.hero && unsigned(heroId) < kNumHeroes && t.source != Mastery &&
+    // Eligibility goes by learned skills. An Expert can count as more.
+    if (view.hero && unsigned(heroId) < kNumHeroes &&
         t.source != Training && t.skill >= 0 && c.view.rank == eMasteryExpert) {
-        c.view.rank = mastery(*gpGame->GetHero(THeroID(heroId)), c.view.rank);
+        c.view.rank = expertRank(*gpGame->GetHero(THeroID(heroId)), t.skill);
         c.view.party.skills[t.skill] = c.view.rank;
     }
     return c;

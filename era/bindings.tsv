@@ -92,27 +92,27 @@ inferno_muster	health	roster	battle	open		add 10, creature efreetSultan, stat he
 inferno_muster	sultans	roster	battle	open		add 50, creature efreetSultan, stat cost gold
 inferno_muster	lords	roster	battle	open		add -25, creature pitLord, stat cost gold
 inferno_muster	devils	roster	battle	open		add -600, creature archDevil, stat cost gold
-mysticism	values.meditate	recovery	heroes	open		skill mysticism
-meditation	values.meditate	recovery	heroes	open		skill mysticism
-mana_artifacts	values.replenish	recovery	heroes	open		
-diplomatic_prices	values.bargain	price	heroes	open		skill diplomacy
-diplomatic_prices	medal	price	heroes	open		baseRate -1000, worn statesmansMedal
-diplomatic_prices	ring	price	heroes	open		baseRate -1000, worn diplomatsRing
-diplomatic_prices	sash	price	heroes	open		baseRate -1000, worn ambassadorsSash
-careers	career	training	heroes	open		has state
-careers	career	mastery	heroes	open		has state
-damned_armor	progression.suit	gain	heroes	open		track level, worn armorOfTheDamned
-self_education	payday.learning	closeHero	heroes	open		
-stewards	payday.steward	service	heroes	open		skill estates
-scouts	payday.scouts	training	heroes	open		skill scouting, controller human, has state
-scouts	payday.scouts	service	heroes	open		skill scouting, has state
-leadership	payday.leadership	service	heroes	open		skill leadership, living
-weekly_dividend	payday.emblem	service	heroes	open		worn emblemOfCognizance
-veteran_students	values.lesson	experience	heroes	open		object learningStone
-enhanced_artifacts	treasures.forest	service	heroes	open		worn centaurAxe
-artifact_boost	treasures.recall	service	heroes	open		worn pendantOfTotalRecall
-artifact_boost	treasures.dispassion	service	heroes	open		worn pendantOfDispassion
+mysticism	values.meditate	recovery	heroes	moved	HeroNumber nightMana	skill mysticism; unbuilt, unseen in play
+meditation	values.meditate	recovery	heroes	moved	HeroNumber nightMana	skill mysticism; unbuilt, unseen in play
+mana_artifacts	values.replenish	recovery	heroes	moved	HeroNumber nightMana	unbuilt, unseen in play
+diplomatic_prices	values.bargain	price	heroes	moved	HeroNumber bargain	skill diplomacy; unbuilt, unseen in play
+diplomatic_prices	medal	price	heroes	moved	HeroNumber bargain	baseRate -1000, worn statesmansMedal; unbuilt, unseen in play
+diplomatic_prices	ring	price	heroes	moved	HeroNumber bargain	baseRate -1000, worn diplomatsRing; unbuilt, unseen in play
+diplomatic_prices	sash	price	heroes	moved	HeroNumber bargain	baseRate -1000, worn ambassadorsSash; unbuilt, unseen in play
+careers	career	training	heroes	moved	HeroServices, ServiceChosen, TurnStarted	has state; unbuilt, unseen in play
+careers	career	mastery	heroes	moved	HeroNumber rank	has state; unbuilt, unseen in play
+damned_armor	progression.suit	gain	heroes	moved	LevelSettled	track level, worn armorOfTheDamned; unbuilt, unseen in play
+self_education	payday.learning	closeHero	heroes	moved	TurnEnded	unbuilt, unseen in play
+stewards	payday.steward	service	heroes	moved	TurnStarted	skill estates; unbuilt, unseen in play
+scouts	payday.scouts	training	heroes	moved	HeroServices, ServiceChosen, Clicked	skill scouting, controller human, has state; unbuilt, unseen in play
+scouts	payday.scouts	service	heroes	moved	TurnStarted	skill scouting, has state; unbuilt, unseen in play
+leadership	payday.leadership	service	heroes	moved	TurnStarted	skill leadership, living; unbuilt, unseen in play
+weekly_dividend	payday.emblem	service	heroes	moved	TurnStarted	worn emblemOfCognizance; unbuilt, unseen in play
+veteran_students	values.lesson	experience	heroes	moved	ObjectNumber experience	object learningStone; unbuilt, unseen in play
+enhanced_artifacts	treasures.forest	service	heroes	moved	TurnStarted	worn centaurAxe; unbuilt, unseen in play
+artifact_boost	treasures.recall	service	heroes	moved	TurnStarted	worn pendantOfTotalRecall; unbuilt, unseen in play
+artifact_boost	treasures.dispassion	service	heroes	moved	TurnStarted	worn pendantOfDispassion; unbuilt, unseen in play
 field_notes	notebook	castOrder	examples	moved	SpellCast,HeroFought	skill wisdom. State.hero field_notes.practice. unbuilt, unseen in play
 field_notes	notebook	training	examples	moved	HeroServices,ServiceChosen	skill wisdom. unbuilt, unseen in play
 field_notes	notebook	gain	examples	moved	HeroFought,ServiceChosen	track practice. State.hero field_notes.graduated. unbuilt, unseen in play
-short_lessons	limit	experience	examples	open		cap 2000, object learningStone
+short_lessons	limit	experience	examples	moved	ObjectNumber experience	cap 2000, object learningStone; unbuilt, unseen in play

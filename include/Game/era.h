@@ -46,6 +46,7 @@ void mapComplete();
 void firstDay();
 int choose(const char* question, const char* const* choices, int count);
 int monsterMood(const NewmapCell& cell);
+// The percentage that a hero saves with the teachers and merchants of the map.
 int discount(const hero* who);
 void newDay();
 void updateExchange();
@@ -80,9 +81,6 @@ void startTurn(int player);
 int primaryCap();
 int primaryRoom(const hero* who, int primary, int limit = 249);
 int studyBuildings(const town* site, int& guild);
-int recoveryBonus(const hero* who, int ordinary);
-// Adds the hint to gText and returns the points of the next night.
-int manaHint(const hero* who, bool map = false);
 int hillFort(int type);
 int hitPointBonus(const hero* owner, int type, int original);
 void tentHealing(const hero* owner, int count, int& low, int& high);

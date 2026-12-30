@@ -41,9 +41,6 @@ public:
     // "refilled" after rules had the chance to put other goods into the pile.
     bool preparePile(hero*& h, NewmapCell*& cell, bool refilled = false);
 };
-
-// The Learning Stone's award before Learning.
-int adventureExperience(const hero& visitor, const NewmapCell& cell);
 }
 
 #endif

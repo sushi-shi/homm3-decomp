@@ -1558,13 +1558,6 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
 
     if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         && msg.codeY >= BOTTOM_VIEW_ID_FIRST && msg.codeY <= BOTTOM_VIEW_ID_LAST) {
-        if (msg.codeY == TQuickHeroWindow::SPELL_POINTS_ID && thisPlayer->currHero >= 0) {
-            i32 points = Era::manaHint(gpGame->GetHero(thisPlayer->currHero), true);
-            if (points) {
-                NormalDialog(gText, NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER, RES_MANA, points);
-                return 1;
-            }
-        }
         NormalDialog((*GameText)[GENERAL_TEXT_STATUS_WINDOW_HELP], NORMAL_DIALOG_POPUP);
     }
     return 1;

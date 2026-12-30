@@ -3306,7 +3306,6 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                     sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                             gpHVHero->name, gpHVHero->mana,
                             gpHVHero->GetMaxMana());
-                    Era::manaHint(gpHVHero);
                     NormalDialog(gText,
                                  rightMouse ? NORMAL_DIALOG_POPUP
                                             : NORMAL_DIALOG_DEFAULT);
@@ -5126,7 +5125,7 @@ i32 hero::GetMysticismBonus() const
         bonus += 2;
     if (IsWieldingArtifact(eArtifactMysticOrbOfMana))
         bonus += 3;
-    return Era::recoveryBonus(this, bonus);
+    return Era::nightMana(*this, bonus);
 }
 
 // Retail bug: nothing applies this radius when it grows. A hero who is

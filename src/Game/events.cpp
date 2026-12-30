@@ -2694,7 +2694,7 @@ void advManager::DoEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
     }
 
     i32 amount = static_cast<i32>(current_hero->GetExperienceBonusFactor()
-                                  * Era::adventureExperience(*current_hero, *cell));
+                                  * Era::adventureExperience(*current_hero, *cell, point));
     if (human_player)
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_TRAINING_GROUNDS],
                      NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,

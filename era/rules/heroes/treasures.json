@@ -65,7 +65,10 @@
       "TroopStats": {"rule": "relic_enchantments.power", "priority": 300},
       "BattleSetup": "relic_enchantments.aura",
       "SpellNumber": {"rule": "relic_enchantments.magic", "when": {"what": "damage"}},
-      "TurnStarted": {"rule": "relic_enchantments.promote", "priority": 14100},
+      "TurnStarted": [
+        {"rule": "relic_enchantments.promote", "priority": 14100},
+        {"rule": "hero_mornings.foresters", "priority": 13960}
+      ],
       "Clicked": [
         {"rule": "relic_enchantments.skeletons", "priority": 490, "when": {"screen": "hero", "item": "artifact", "right": true}},
         {"rule": "relic_enchantments.skeletons", "priority": 490, "when": {"screen": "meeting", "item": "artifact", "right": true}}
@@ -78,13 +81,6 @@
     },
     "attributes": ["health", "power", "duration"],
     "bindings": [
-      {
-        "rule": "treasures.forest",
-        "at": [{
-          "on": "service", "worn": "centaurAxe",
-          "allow": {"recruit": ["centaurCaptain", "battleDwarf", "dendroidSoldier", "warUnicorn"]}
-        }]
-      },
       {"rule": "treasures_rates.life", "at": [{"on": "attribute", "stat": "health", "allow": {"add": true}}]},
       {"name": "pendant_of_death", "term": {"op": "add", "n": 5}, "at": [{"on": "attribute", "stat": "power"}]},
       {"name": "opening_spells", "term": {"op": "add", "n": 50}, "at": [{"on": "attribute", "stat": "duration"}]}
@@ -124,7 +120,10 @@
       "tradeVisitorMedal": "Trade the visitor's Statesman's Medal to construct {count:int} available building(s)?"
     },
     "events": {
-      "TurnStarted": {"rule": "relic_week.powers", "priority": 13100},
+      "TurnStarted": [
+        {"rule": "hero_mornings.pendants", "priority": 13970},
+        {"rule": "relic_week.powers", "priority": 13100}
+      ],
       "Clicked": [
         {"rule": "relic_gifts.recruitment", "priority": 480, "when": {"screen": "hero", "item": "artifact", "right": true}},
         {"rule": "relic_gifts.recruitment", "priority": 480, "when": {"screen": "meeting", "item": "artifact", "right": true}},
@@ -134,14 +133,6 @@
     },
     "attributes": ["growth", "limit", "reward", "duration"],
     "bindings": [
-      {
-        "rule": "treasures.recall",
-        "at": [{"on": "service", "worn": "pendantOfTotalRecall", "allow": {"advance": ["experience"]}}]
-      },
-      {
-        "rule": "treasures.dispassion",
-        "at": [{"on": "service", "worn": "pendantOfDispassion", "allow": {"advance": ["knowledge"]}}]
-      },
       {"rule": "treasures_rates.company", "at": [{"on": "attribute", "stat": "growth", "allow": {"add": true}}]},
       {"rule": "treasures_rates.limit", "at": [{"on": "attribute", "stat": "limit", "allow": {"cap": true}}]},
       {"name": "gold_per_soldier", "term": {"op": "add", "n": 15}, "at": [{"on": "attribute", "stat": "reward"}]},

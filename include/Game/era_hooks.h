@@ -190,6 +190,10 @@ bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size)
 int dailyMovement(const hero& who, bool sailing, int points);
 int manaLimit(const hero& who, int points);
 int nightMana(const hero& who, int points);
+// As what a skill counts that the hero has learned up to Expert: 3, or 4 and 5.
+int expertRank(const hero& who, int skill);
+// What a Learning Stone teaches before Learning, 0 after the visit.
+int adventureExperience(const hero& who, const NewmapCell& cell, const type_point& at);
 // What a click on the specialty of a hero tells, and the name of a skill on
 // the screens of this hero.
 void specialtyNote(const hero& who, char* text, unsigned size);

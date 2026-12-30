@@ -130,7 +130,10 @@
       "revealGuild": "{hero} sees the spells of the completed Mage Guild."
     },
     "events": {
-      "HeroNumber": {"rule": "spell_insight.replenish", "when": {"what": "nightMana"}},
+      "HeroNumber": [
+        {"rule": "night_rest.meditate", "priority": 1000, "when": {"what": "nightMana"}},
+        {"rule": "spell_insight.replenish", "when": {"what": "nightMana"}}
+      ],
       "Clicked": [
         {"rule": "spell_insight.inspectHero", "priority": -100, "when": {"screen": "adventure", "item": "map", "right": true}},
         {"rule": "spell_insight.inspectGuild", "priority": -100, "when": {"screen": "town", "item": "building", "right": true}}
@@ -139,7 +142,6 @@
     },
     "attributes": ["power", "cost"],
     "bindings": [
-      {"rule": "values.meditate", "at": [{"on": "recovery", "skill": "mysticism", "allow": {"floor": true}}]},
       {"rule": "magic_rates.specialist", "at": [{"on": "attribute", "stat": "power", "allow": {"scale": true}}]},
       {"name": "inspectHero", "term": {"op": "add", "n": 5}, "at": [{"on": "attribute", "stat": "cost"}]}
     ]

@@ -3415,7 +3415,7 @@ static i32 valueOfMapEvent(const hero* current_hero, type_point point,
                 static_cast<i16>(move_cost));
         case TRAINING_GROUNDS:
             return static_cast<i32>(
-                float(Era::adventureExperience(*current_hero, *cell))
+                float(Era::adventureExperience(*current_hero, *cell, point))
                 * current_hero->turnExperienceToRVRatio);
         case TREASURE_CHEST:
             return ValueOfTreasure(current_hero);

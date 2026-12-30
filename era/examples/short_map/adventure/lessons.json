@@ -1,10 +1,6 @@
 {
   "short_lessons": {
-    "description": "On a short map, limit the base reward from one Learning Stone to 2,000 experience. The hero's Learning multiplier still applies.",
-    "bindings": [{
-      "name": "limit",
-      "term": {"op": "cap", "n": 2000},
-      "at": [{"on": "experience", "object": "learningStone"}]
-    }]
+    "description": "Limit the base reward from one Learning Stone to 2,000 experience.",
+    "events": {"ObjectNumber": {"rule": "lessons.limit", "priority": -100, "when": {"what": "experience"}}}
   }
 }

@@ -12,7 +12,6 @@ namespace Rules {
 
 bool snapshotDay(int player, Wallet& wallet, DayView& day);
 bool snapshotHero(const hero& actor, Facts& out);
-int heroValue(const hero& actor, Source source, int base, int low, int high);
 void chooseTraining(hero& actor);
 bool eligible(const Trigger& trigger, const Facts& facts);
 Call delivery(int index, int player, int heroId, unsigned subject, const Facts& view);

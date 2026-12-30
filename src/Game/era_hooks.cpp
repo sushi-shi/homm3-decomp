@@ -242,6 +242,13 @@ bool passes(const NewmapCell& gate, const type_point& at, const hero& who)
     return numberOf(at, ObjectNumberPasses, gate.objectIndex, 1, 1, &who) != 0;
 }
 
+int adventureExperience(const hero& who, const NewmapCell& cell, const type_point& at)
+{
+    if (cell.type != TRAINING_GROUNDS || (who.TrainingGroundFlags & (1UL << cell.GetItemId())))
+        return 0;
+    return min(10000000, max(0, numberOf(at, ObjectNumberExperience, -1, 1000, 1000, &who)));
+}
+
 void weekStarted()
 {
     WeekStarted e;
@@ -893,7 +900,17 @@ int castingRank(const hero& who, int school)
     return max(0, min(int(eMasteryExpert), heroNumber(HeroNumberMastery, &who, rank, rank, school)));
 }
 
-int nightMana(const hero& who, int points) { return max(0, heroNumber(HeroNumberNightMana, who, points)); }
+int nightMana(const hero& who, int points)
+{
+    return min(int(SHRT_MAX), max(0, heroNumber(HeroNumberNightMana, who, points)));
+}
+
+int expertRank(const hero& who, int skill)
+{
+    return min(5, max(int(eMasteryExpert), heroNumber(HeroNumberRank, &who, eMasteryExpert, eMasteryExpert, skill)));
+}
+
+int discount(const hero* who) { return who ? min(90, max(0, heroNumber(HeroNumberBargain, who, 0))) : 0; }
 
 static void copyText(char* out, unsigned size, const char* text)
 {

@@ -1,11 +1,12 @@
-# A map rule in one file
+# A map rule in a few lines
 
 Keep the hero's Learning bonus. Limit the base award to 2,000 experience,
 even when a separate pack makes a Learning Stone more valuable to an
 experienced hero.
 
-[The whole mod](adventure/lessons.json) is a passive term. It needs no script,
-priority, event, or flag on the hero. The normal visit marks the stone used.
+[The mod](adventure/lessons.json) subscribes to the number that a Learning Stone
+teaches, and [one line of Luau](adventure/lessons.luau) limits it. The normal visit
+marks the stone used. The low priority lets every other rule speak first.
 
 From the repository root, after [building the tools](../../README.md#build-from-the-repository-root),
 run

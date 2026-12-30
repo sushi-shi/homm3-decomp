@@ -242,8 +242,9 @@ event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=int
 # starts as what the game makes of it, never more than 4,000 for the first time.
 # "steadfast" is 1 for a band that never flees, and "joins" is 1 if a band may
 # join "hero" for nothing. "passes" is 1 if "hero" could go through a gate, a
-# monolith or a whirlpool now. The search for a way asks it.
-objectNumber = Choice("yield growth steadfast joins passes")
+# monolith or a whirlpool now. The search for a way asks it. "experience" is
+# what a Learning Stone teaches "hero", before the skill Learning.
+objectNumber = Choice("yield growth steadfast joins passes experience")
 event("ObjectNumber", dict(what=objectNumber, object=Ref("Object", always=True), hero=Ref("Hero"), id=integer, base=integer),
       dict(value=integer), preview=True)
 # The computer asks what a visit is worth to its hero. "value" and the result
@@ -625,11 +626,16 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
 #                 first 3 for Expert
 #   joinedSkill   which of the joined machine skills a new level offers, at first
 #                 the one the hero has or 0
+#   bargain       percentage that the hero saves with the teachers and merchants of
+#                 the map, at first none
+#   rank          as what the skill "id" counts that the hero has learned up to
+#                 Expert: 3, or 4 and 5. Not asked where `game.rules.skillRanks`
+#                 lets heroes learn more than that
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
                     "sacrifice mastery diplomacy renown navigation boarding fallen towerShots eagleEye "
                     "march longRange factions teaching raised raising specialty company aim step "
-                    "outsideTraining battlePower skillCap joinedSkill")
+                    "outsideTraining battlePower skillCap joinedSkill bargain rank")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's

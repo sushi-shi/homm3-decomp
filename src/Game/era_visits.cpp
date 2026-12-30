@@ -108,16 +108,4 @@ bool AdventureVisit::known() const
 {
     return !m_active || m_kind != PYRAMID || !m_subtype;
 }
-
-// The Learning Stone's award before Learning.
-int adventureExperience(const hero& h, const NewmapCell& cell)
-{
-    return cell.type != TRAINING_GROUNDS || (h.TrainingGroundFlags & (1UL << cell.GetItemId())) ? 0 :
-        Rules::heroValue(h, Rules::Experience, 1000, 0, 10000000);
-}
-
-int discount(const hero* who)
-{
-    return who && Rules::available(Rules::Price) ? 100 - Rules::heroValue(*who, Rules::Price, 100, 10, 100) : 0;
-}
 }

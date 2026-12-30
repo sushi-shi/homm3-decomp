@@ -57,6 +57,12 @@ int heroExperience(hero& self, Call& c) { return number(c, self.experience); }
 int heroProfession(hero& self, Call& c) { return number(c, self.hero_class); }
 int heroMana(hero& self, Call& c) { return number(c, self.mana); }
 int heroMaxMana(hero& self, Call& c) { return number(c, spellLimit(&self)); }
+
+int heroNightMana(hero& self, Call& c)
+{
+    return number(c, self.IsWieldingArtifact(eArtifactWizardsWell) ? nightMana(self, self.GetMaxMana()) : self.GetMysticismBonus());
+}
+
 int heroMovement(hero& self, Call& c) { return number(c, self.currMobility); }
 
 int heroManaSet(hero& self, Call& c)
