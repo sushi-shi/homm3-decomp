@@ -104,7 +104,7 @@ A change starts on the branch that owns it and follows the solid arrows from the
 A plain clone of the repository has the source branch, so name this one:
 
 ```sh
-git clone --branch engine-complete-4.0 https://github.com/sushi-shi/homm3-decomp
+git clone --branch review/hd-complete-4.0 https://github.com/sushi-shi/homm3-decomp
 cd homm3-decomp
 ```
 
