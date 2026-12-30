@@ -153,17 +153,19 @@ screen it closes that screen too.
 ## Map grid and drawing
 
 - The quick menu's grid button lays a darkened line along every cell
-  border of the map view, under the objects and following a dragged
-  map. It is off when the game starts.
+  border of the map, under the objects and following a dragged map. It is
+  off when the game starts.
 - Setting `Graphics.AdvMap.Threads` (default -1, one thread per
-  processor, at most 16; 0 or 1 draws on one thread): the map view is
-  drawn by several threads, each taking a band of rows. The picture is
-  the same as with one thread.
+  processor, at most 16): the map view is drawn by several threads, each
+  taking a band of rows. The picture is the same with any number of
+  threads. With 0 the original game's drawing stays, and as in HD two
+  things look different then: the grid also covers mines, dwellings and
+  the border round the map, and the lower half of a road on the map's last
+  row shows over the border.
 - Setting `Graphics.AdvMap.ShowFPS`: the frame rate of the map in the
   chat line, for testing.
-- Roads on the map's last row are drawn whole, and the road of the row
-  above the view shows when a dragged map leaves part of a cell at the
-  top.
+- The road of the row above the view shows when a dragged map leaves part
+  of a cell at the top.
 
 ## Hero and town lists
 

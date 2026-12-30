@@ -3706,8 +3706,10 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
     i32 drawwidth = gScreen.mapColumns;
     i32 drawheight = gScreen.mapRows;
 
-    // HD can share the view out among threads (Graphics.AdvMap.Threads).
-    if (MapDrawThreadCount() > 1 && !gbDrawingPuzzle) {
+    // HD can share the view out among threads (Graphics.AdvMap.Threads). It
+    // then draws the layers in another order, on one thread too.
+    const bool inBands = MapDrawThreadCount() > 0;
+    if (inBands && !gbDrawingPuzzle) {
         DrawMapInBands(start_x, start_y, z, drawwidth, drawheight);
     } else {
         for (y = -1; y <= drawheight; ++y) {
@@ -3734,7 +3736,7 @@ void advManager::CompleteDraw(i32 start_x, i32 start_y, i32 z, bool bForceDraw, 
             }
         }
 
-        if (m_drawMapGrid)
+        if (m_drawMapGrid && !inBands)
             DrawMapGrid();
 
         for (y = -1; y <= drawheight; ++y) {
@@ -3820,10 +3822,10 @@ void advManager::CompleteDraw(bool bForceDraw)
 
 // HD's threaded map draw (Graphics.AdvMap.Threads). Each draw of a cell
 // writes that cell's pixels only, so bands of rows can be drawn at once
-// and give the picture the passes one after another would. The roads,
-// drawn half a cell lower, the grid and the hero stay with the calling
-// thread. The workers are made at the first threaded draw and wait for
-// work after that.
+// and give the same picture with any number of threads. The roads, drawn
+// half a cell lower, the grid and the hero stay with the calling thread.
+// The workers are made at the first threaded draw and wait for work after
+// that.
 //
 //   view rows   -1 ..... 4 | 5 ..... 10 | 11 .... 16 | 17 .. rows
 //               caller     | worker 1   | worker 2   | worker 3
@@ -3877,14 +3879,14 @@ i32 TMapDrawThreads::s_startY = 0;
 i32 TMapDrawThreads::s_z = 0;
 i32 TMapDrawThreads::s_columns = 0;
 
-// -1 asks for one thread per processor; one thread or none keeps the
-// passes on the calling thread.
+// -1 asks for one thread per processor. 0, as without the HD edition,
+// leaves the original draw.
 i32 TMapDrawThreads::Count()
 {
     if (s_forcedCount > 0)
         return s_forcedCount;
-    if (!gHDOptions.active)
-        return 1;
+    if (!gHDOptions.active || gHDOptions.adventureMapThreads == 0)
+        return 0;
     i32 count = gHDOptions.adventureMapThreads;
     if (count < 0) {
         SYSTEM_INFO system;
@@ -3977,7 +3979,7 @@ i32 advManager::MapDrawThreadCount()
     return TMapDrawThreads::Count();
 }
 
-// For tests: draws the view on one thread and then in bands of `threads`
+// For tests: draws the view in one band and then in bands of `threads`
 // and tells whether the two pictures of the map view are the same, pixel
 // for pixel. The second picture stays on the screen.
 bool advManager::BandedDrawMatches(i32 threads)
@@ -4008,33 +4010,47 @@ bool advManager::BandedDrawMatches(i32 threads)
     return true;
 }
 
-// The layers come in the one-thread order: ground and river; the roads;
-// the underlays; the grid; shadow, route shadow, object and route; the
-// hero; the shroud. Every cell draw stays in its cell, so the picture is
-// the one the passes over the whole view give.
+// The ground of a cell, for the pass that draws only the map or only the
+// border round it.
+void advManager::DrawMapGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
+{
+    if (type_point(srcX, srcY, z).is_valid())
+        DrawGround(srcX, srcY, z, destX, destY);
+}
+
+void advManager::DrawBorderGround(i32 srcX, i32 srcY, i32 z, i32 destX,
+                                  i32 destY)
+{
+    if (!type_point(srcX, srcY, z).is_valid())
+        DrawGround(srcX, srcY, z, destX, destY);
+}
+
+// Two layers have another place than in the original draw. The grid comes
+// before the underlays, so mines and dwellings cover it, and the border
+// round the map comes last: it hides the grid, the lower half of the roads
+// on the map's last row, and what of a walking hero is past the map's edge.
+//
+//   original   border+map  river  road  underlay  grid  objects  hero  shroud
+//   here       map  river  road  grid  underlay  objects  hero  shroud  border
 void advManager::DrawMapInBands(i32 startX, i32 startY, i32 z, i32 columns,
                                 i32 rows)
 {
     TCellDraw draws[TMapDrawThreads::MAX_PASS_DRAWS];
-    i32 x;
-    i32 y;
 
-    draws[0] = &advManager::DrawGround;
+    draws[0] = &advManager::DrawMapGround;
     draws[1] = &advManager::DrawRiver;
     TMapDrawThreads::RunPass(*this, draws, 2, startX, startY, z, columns,
                              -1, rows);
 
-    for (y = -2; y <= rows; ++y) {
-        for (x = -1; x <= columns; ++x)
+    for (i32 y = -2; y <= rows; ++y) {
+        for (i32 x = -1; x <= columns; ++x)
             DrawRoad(startX + x, startY + y, z, x, y);
     }
-    draws[0] = &advManager::DrawUnderlay;
-    TMapDrawThreads::RunPass(*this, draws, 1, startX, startY, z, columns,
-                             -1, rows);
     if (m_drawMapGrid)
         DrawMapGrid();
 
     i32 count = 0;
+    draws[count++] = &advManager::DrawUnderlay;
     draws[count++] = &advManager::DrawAdvObjShadow;
     if (bShowRoute)
         draws[count++] = &advManager::DrawArrowShadow;
@@ -4050,6 +4066,9 @@ void advManager::DrawMapInBands(i32 startX, i32 startY, i32 z, i32 columns,
         DrawCursorAlpha();
 
     draws[0] = &advManager::DrawShroud;
+    TMapDrawThreads::RunPass(*this, draws, 1, startX, startY, z, columns,
+                             -1, rows);
+    draws[0] = &advManager::DrawBorderGround;
     TMapDrawThreads::RunPass(*this, draws, 1, startX, startY, z, columns,
                              -1, rows);
 }
