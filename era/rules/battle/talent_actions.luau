@@ -19,11 +19,9 @@ local game, ui, unit, spell, trait, effect = W.game, W.ui, C.creature, C.spell, 
 -- under a banner: wards, reinforcements, spells around a blow and the blows
 -- that never land.
 
--- The rows of zmess00.txt that tell of a bite, and its one column.
+-- The rows of zmess00.txt that tell of a bite.
 type Message = number
 local message = table.freeze({turnedByOne = 235, turnedByMany = 236})
-type MessageColumn = number
-local messageColumn = table.freeze({text = 0})
 
 -- A line of WoG's own texts in the battle log. The values take the places of
 -- its %s and %d in turn.
@@ -340,7 +338,7 @@ local function bite(battle: W.Battle, wolf: W.Stack, victim: W.Stack)
     local name = victim.name
     if not victim:become(unit.werewolf, count) then return end
     victim:show(effect.sacrificeSlay)
-    say("zmess00.txt", if wolf.count == 1 then 235 :: Message else 236 :: Message, 0 :: MessageColumn,
+    say("zmess00.txt", if wolf.count == 1 then 235 :: Message else 236 :: Message, 0,
         {wolf.name, name, victim.name})
 end
 

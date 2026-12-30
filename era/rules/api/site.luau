@@ -7,20 +7,8 @@ local E = require("./events")
 local State = require("./state")
 local W = require("./world")
 
--- The buildings, by the subtype of their pyramid. The pyramid itself is the
--- game's own. The four Sphinxes ask a riddle.
-export type Landmark = number
-local landmark = table.freeze({
-    none = -1, pyramid = 0, venus = 2, mysteriousDwelling = 3, junkMerchant = 8, arcaneTower = 9,
-    sandSphinx = 10, otherSphinx = 11, grassSphinx = 12, snowSphinx = 13, airMushroom = 14, deathChamber = 15,
-    waterMushroom = 18, transformationAltar = 20, summoningStones = 21, forgottenShrine = 22, earthMushroom = 23,
-    almsHouse = 24, fireMushroom = 29, hydromel = 30, battleAcademy = 32, palaceOfDreams = 33, berserker = 48,
-    fishingWell = 49, livingSkull = 50, marketOfTime = 51, workshop = 52, adventureCave = 57, schoolOfWizardry = 62,
-    emeraldTower = 65, mirror = 66,
-})
-
 export type Building = {
-    read subtype: Landmark,
+    read subtype: C.Landmark,
     -- An object of the game itself that is the same building.
     read also: C.Object?,
     -- The game's own visit to that object takes place too. The rule comes
@@ -59,7 +47,7 @@ local function define(feature: string, buildings: {Building})
         if not place then return nil, nil end
         -- The visitor may stand on the entrance.
         local kind = place.site
-        local subtype: Landmark = if kind == C.object.pyramid then place.variant else -1
+        local subtype: C.Landmark = if kind == C.object.pyramid then place.variant else -1
         for _, one in ipairs(buildings) do
             if one.subtype == subtype or one.also == kind then return one, place end
         end
@@ -132,4 +120,4 @@ local function refuse(text: string): boolean
     return false
 end
 
-return table.freeze({define = define, refuse = refuse, landmark = landmark, week = week})
+return table.freeze({define = define, refuse = refuse, week = week})

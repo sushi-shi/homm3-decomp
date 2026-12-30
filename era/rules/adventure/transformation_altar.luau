@@ -178,6 +178,6 @@ local function visit(hero: W.Hero, altar: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("transformation_altar", {{
-    subtype = Site.landmark.transformationAltar, name = words.name, hint = words.hint, spent = spent, visit = visit,
+    subtype = C.landmark.transformationAltar, name = words.name, hint = words.hint, spent = spent, visit = visit,
     worth = function(_: W.Hero, _: W.Object): number return 400 end,
 }})

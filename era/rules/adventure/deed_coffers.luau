@@ -41,7 +41,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
             table.insert(shelf[spell.level], id)
         end
     end
-    for _, place in ipairs(chest.all(chest.kind.deed)) do
+    for _, place in ipairs(chest.all(C.chest.deed)) do
         local chance = G.measure("chance", 0)
         local books = chance + (10000 - chance) // 2
         local roll = G.roll(1, 10000)
@@ -150,7 +150,7 @@ local function read(hero: W.Hero, owner: W.Player, human: boolean, place: W.Obje
 end
 
 local function visit(e: E.Visiting, r: E.VisitingResult)
-    local hero, place, owner = chest.visitor(e, chest.kind.deed)
+    local hero, place, owner = chest.visitor(e, C.chest.deed)
     if not hero or not place or not owner then return end
     r.handled = true
     local content = kind:get(place)

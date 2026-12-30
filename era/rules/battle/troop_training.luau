@@ -159,5 +159,4 @@ return table.freeze({
     schedule = schedule,
     rankAt = rankAt,
     pointsFor = pointsFor,
-    trainingOrder = order.training,
 })

@@ -68,6 +68,6 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("alms_house", {{
-    subtype = Site.landmark.almsHouse, name = words.name, hint = words.hint,
+    subtype = C.landmark.almsHouse, name = words.name, hint = words.hint,
     spent = spent, worth = worth, visit = visit,
 }})

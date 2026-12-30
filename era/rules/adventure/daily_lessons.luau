@@ -55,7 +55,7 @@ end
 type Words = typeof(T.battle_academy)
 type Course = {text: string, price: number, score: number, buy: () -> boolean, last: boolean}
 
-local function school(feature: string, subtype: Site.Landmark, magic: boolean, words: Words)
+local function school(feature: string, subtype: C.Landmark, magic: boolean, words: Words)
     -- One plus the number of today's skill, spell or artifact in a building.
     local todaysSkill = State.object(feature .. ".skill") :: State.Saved<W.Object, C.Saved>
     local todaysStock = State.object(feature .. ".stock") :: State.Saved<W.Object, C.Saved>

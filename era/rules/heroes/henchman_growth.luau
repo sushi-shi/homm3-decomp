@@ -66,8 +66,8 @@ local function price(hero: W.Hero, h: Henchman, level: number): number
     return G.measure("cost", math.max(0, kind:cost(C.resource.gold)), {of = "wog_henchmen", level = level})
 end
 
--- By the order of a banner, see `Henchmen.order`.
-local banners: {[Henchmen.Order]: string} = {
+-- By the order of a banner, see `Training.order`.
+local banners: {[Training.Order]: string} = {
     "Health", "Attack", "Defense", "Damage", "Speed", "Experience", "Piercing", "Blocking", "Retaliation",
 }
 -- What the player reads about a Henchman, with "offer" a question.
@@ -105,7 +105,7 @@ local function learn(hero: W.Hero, h: Henchman, gain: number, human: boolean)
     local plan = Training.schedule(h.unit, kind.tier - 1)
     local skeleton = h.unit == unit.skeleton or h.unit == unit.skeletonWarrior
     local points = math.min(plan.single, if skeleton then gain // 2 else gain)
-    if h.order == Training.trainingOrder then points += points // 2 end
+    if h.order == Training.order.training then points += points // 2 end
     h.training = math.min(plan.most, h.training + points)
 end
 

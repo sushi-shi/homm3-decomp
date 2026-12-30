@@ -30,7 +30,7 @@ local spells = table.freeze({C.spell.disease, C.spell.poison, C.spell.weakness, 
 local conditions = {words.disease, words.poison, words.weakness, words.slow}
 
 local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
-    for _, place in ipairs(chest.all(chest.kind.trapped)) do
+    for _, place in ipairs(chest.all(C.chest.trapped)) do
         local trapChance = G.measure("chance", 0)
         local training = trapChance + (10000 - trapChance) * 3 // 5
         local roll = G.roll(1, 10000)
@@ -128,7 +128,7 @@ local function supply(hero: W.Hero, owner: W.Player, human: boolean, place: W.Ob
 end
 
 local function visit(e: E.Visiting, r: E.VisitingResult)
-    local hero, place, owner = chest.visitor(e, chest.kind.trapped)
+    local hero, place, owner = chest.visitor(e, C.chest.trapped)
     if not hero or not place or not owner then return end
     r.handled = true
     local content = kind:get(place)

@@ -16,15 +16,6 @@ export type Attraction = number
 local attraction = table.freeze({colosseum = 2, gazebo = 6, market = 12})
 local gold, mithril, picture = C.resource.gold, C.resource.mithril, C.picture
 local tuition, lesson, spellPrice, soldLevel = 1000, 2000, 2000, 4
--- The rows of advevent.txt that the rules read, by their names in the engine.
-export type EventText = number
-local eventText = table.freeze({
-    mysticalGarden = 92, shrine1Prefix = 127, shrine2Prefix = 128, shrine3Prefix = 129, shrineNoWisdomSuffix = 130,
-    shrineNoSpellbookSuffix = 131, windmillResource = 170, shrineSpellKnownSuffix = 174,
-})
--- Its only column.
-export type Column = number
-local column = table.freeze({message = 0})
 local advent = "advevent.txt"
 
 local depots = {
@@ -252,13 +243,13 @@ local function worship(e: E.Visiting, r: E.VisitingResult)
     place:markKnown(owner)
     local game = W.game
     local base = "RMG.objectGeneration." .. tostring(place.site) .. "." .. tostring(place.variant) .. ".text."
-    local text = (game:wording(base .. "visit") or game:cell(advent, shrines[place.site], 0 :: Column) or "")
+    local text = (game:wording(base .. "visit") or game:cell(advent, shrines[place.site], 0) or "")
         .. "{" .. spell.name .. "}."
     local refusal: string? = nil
-    if hero:knows(spell.id) then refusal = game:cell(advent, 174 :: EventText, 0 :: Column)
-    elseif not hero.book then refusal = game:cell(advent, 131 :: EventText, 0 :: Column)
+    if hero:knows(spell.id) then refusal = game:cell(advent, 174, 0)
+    elseif not hero.book then refusal = game:cell(advent, 131, 0)
     elseif place.site == C.object.shrine2 and hero.level < 15 then refusal = game:wording(base .. "level")
-    elseif spell.level > hero:skill(C.skill.wisdom) + 2 then refusal = game:cell(advent, 130 :: EventText, 0 :: Column) end
+    elseif spell.level > hero:skill(C.skill.wisdom) + 2 then refusal = game:cell(advent, 130, 0) end
     if refusal then
         if e.human then W.ui:message(text .. refusal) end
         return
@@ -268,5 +259,5 @@ local function worship(e: E.Visiting, r: E.VisitingResult)
 end
 
 return table.freeze({
-    attraction = attraction, prize = prize, eventText = eventText, column = column,
+    attraction = attraction, prize = prize,
     title = title, begin = begin, week = week, look = look, visit = visit, weigh = weigh, worship = worship})

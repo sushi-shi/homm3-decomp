@@ -148,14 +148,11 @@ local function stoneLesson(c: Commander, kind: Commanders.Stone): Lesson?
     return if kind == 0 then ability(selected) else rank(selected)
 end
 
--- The Power Stones among the treasure chests, by what they strengthen.
-export type Chest = number
-local chest = table.freeze({magicStone = 7, attackStone = 8, defenseStone = 9, speedStone = 10})
-
+-- The Power Stones among the treasure chests.
 local function stone(e: E.Visiting, r: E.VisitingResult)
     local hero, site = assert(e.hero), assert(e.object)
-    local kind: Commanders.Stone = site.subtype - chest.magicStone
-    if site.kind ~= C.object.treasureChest or site.subtype < chest.magicStone or site.subtype > chest.speedStone
+    local kind: Commanders.Stone = site.subtype - C.chest.magicStone
+    if site.kind ~= C.object.treasureChest or site.subtype < C.chest.magicStone or site.subtype > C.chest.speedStone
         or not Commanders.enabled() then return end
     r.handled = true
     local function tell(text: string)

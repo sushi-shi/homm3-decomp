@@ -345,7 +345,7 @@ local function visit(hero: W.Hero, workshop: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("artificer", {{
-    subtype = Site.landmark.workshop, name = words.name, visit = visit,
+    subtype = C.landmark.workshop, name = words.name, visit = visit,
     hint = function(): string return words.time({movement = G.measure("duration", 0)}) end,
     worth = function(_: W.Hero, _: W.Object): number return 1200 end,
 }})

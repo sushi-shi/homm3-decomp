@@ -29,7 +29,7 @@ local king = State.battle("death_chamber.king")
 local function chambers(): {W.Object}
     local list: {W.Object} = {}
     for _, one in ipairs(W.game:objects(C.object.pyramid)) do
-        if one.variant == Site.landmark.deathChamber then table.insert(list, one) end
+        if one.variant == C.landmark.deathChamber then table.insert(list, one) end
     end
     return list
 end
@@ -185,7 +185,7 @@ local function curse(e: E.Ordered, _: E.OrderedResult)
 end
 
 local site = Site.define("death_chamber", {{
-    subtype = Site.landmark.deathChamber, name = words.name, hint = words.guarded, visit = visit,
+    subtype = C.landmark.deathChamber, name = words.name, hint = words.guarded, visit = visit,
     status = function(hero: W.Hero, chamber: W.Object): string
         local owner = hero.owner
         if not owner or not bit32.btest(known:get(chamber), bit32.lshift(1, owner.color)) then return words.guarded() end

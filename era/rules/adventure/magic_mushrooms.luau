@@ -24,7 +24,7 @@ local function worth(hero: W.Hero, _: W.Object): number
 end
 
 local function mushroom(
-    subtype: Site.Landmark, school: C.Skill, name: () -> string, hint: () -> string
+    subtype: C.Landmark, school: C.Skill, name: () -> string, hint: () -> string
 ): Site.Building
     local function spent(hero: W.Hero, _: W.Object): string?
         return if active(hero, school) then words.active() else nil
@@ -49,9 +49,9 @@ local function cast(e: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 local site = Site.define("magic_mushrooms", {
-    mushroom(Site.landmark.airMushroom, C.skill.schoolOfAirMagic, words.airName, words.airHint),
-    mushroom(Site.landmark.waterMushroom, C.skill.schoolOfWaterMagic, words.waterName, words.waterHint),
-    mushroom(Site.landmark.earthMushroom, C.skill.schoolOfEarthMagic, words.earthName, words.earthHint),
-    mushroom(Site.landmark.fireMushroom, C.skill.schoolOfFireMagic, words.fireName, words.fireHint),
+    mushroom(C.landmark.airMushroom, C.skill.schoolOfAirMagic, words.airName, words.airHint),
+    mushroom(C.landmark.waterMushroom, C.skill.schoolOfWaterMagic, words.waterName, words.waterHint),
+    mushroom(C.landmark.earthMushroom, C.skill.schoolOfEarthMagic, words.earthName, words.earthHint),
+    mushroom(C.landmark.fireMushroom, C.skill.schoolOfFireMagic, words.fireName, words.fireHint),
 })
 return table.freeze({look = site.look, weigh = site.weigh, visit = site.visit, cast = cast})

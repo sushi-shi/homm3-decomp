@@ -13,6 +13,7 @@ local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
 local Ranks = require("../battle/stack_ranks")
+local Training = require("../battle/troop_training")
 local game = W.game
 
 --     new ----- chosen -----> active ----- falls -----> dead
@@ -21,19 +22,12 @@ local game = W.game
 --      '----------> declined --'  '-----> declined <-----'
 export type Status = "new" | "declined" | "active" | "dead"
 
--- What a Warlord's Banner makes better, the same nine orders as for troops.
-export type Order = number
-local order = table.freeze({
-    none = 0, health = 1, attack = 2, defense = 3, damage = 4, speed = 5, learning = 6, piercing = 7, guard = 8,
-    response = 9,
-})
-
 export type Henchman = {
     status: Status,
     unit: C.Creature,
     experience: number,    -- of its own battles
     training: number,      -- its points of stack experience
-    order: Order,          -- of its Warlord's Banner
+    order: Training.Order,          -- of its Warlord's Banner
 }
 
 -- How the status is saved. `none` is a new hero, who has only zeros.
@@ -43,7 +37,7 @@ local states: {Status} = {"declined", "active", "dead"}
 -- The creature is one more than its number.
 local status, unit = State.career("henchman.status") :: State.Saved<W.Hero, Record>, State.career("henchman.unit")
 local experience, banner = State.career("henchman.experience"),
-    State.career("henchman.banner") :: State.Saved<W.Hero, Order>
+    State.career("henchman.banner") :: State.Saved<W.Hero, Training.Order>
 local training = State.hero("henchman.training")
 
 local function enabled(): boolean
@@ -153,7 +147,7 @@ local function leads(one: W.Stack): boolean
 end
 
 return table.freeze({
-    record = record, order = order, rate = rate,
+    record = record, rate = rate,
     enhanced = enhanced, of = of, save = save, trim = trim, rates = rates, setRates = setRates,
     limits = limits, post = post, stack = stack, leads = leads,
 })

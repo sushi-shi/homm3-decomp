@@ -101,8 +101,7 @@ local function harvest(e: E.Visiting, r: E.VisitingResult)
         r.handled = true
         if bars > 0 then place:collect(owner) end
         if e.human then
-            W.ui:message(W.game:cell("advevent.txt", if garden then 92 :: Abyss.EventText else 170 :: Abyss.EventText,
-                0 :: Abyss.Column) or "", {C.resource.mithril, bars})
+            W.ui:message(W.game:cell("advevent.txt", if garden then 92 else 170, 0) or "", {C.resource.mithril, bars})
         end
     end
 end

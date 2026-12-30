@@ -21,9 +21,6 @@ local emblem = table.freeze({attack = 0, defense = 1, power = 2, knowledge = 3, 
 -- The frames of TwCrPort.def. After the edge come the creatures by their number.
 type CreatureFrame = number
 local creatureFrame = table.freeze({edge = 1, creatures = 2})
--- The one column of the game's general texts.
-type TextColumn = number
-local textColumn = table.freeze({phrase = 0})
 
 local function wording(place: string): string
     return game:wording(place) or ""
@@ -155,7 +152,7 @@ local function open(s: Reports.Sheet, troop: W.Troop?, other: boolean, popup: bo
         edge.frame = 1 :: CreatureFrame
         part(edge, say(455))
     end
-    w:text(18, 100, 60, 15, game:cell("genrltxt.txt", 615 :: C.Phrase, 0 :: TextColumn) or "")
+    w:text(18, 100, 60, 15, game:cell("genrltxt.txt", 615 :: C.Phrase, 0) or "")
     local box = w:picture(22, 116, pictures)
     if box then box.frame, box.hint = 159 :: Reports.Picture, r.banner end
     local flag: W.Item? = nil
