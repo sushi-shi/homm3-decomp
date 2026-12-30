@@ -6,6 +6,7 @@
 #include "advmgr.h"
 #include "findpath.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "herospec.h"
 #include "kb.h"
@@ -389,11 +390,15 @@ bool searchArray::enter_trigger(const hero* current_hero,
     }
 }
 
-// Skip Summon Boat if a boat is already next to the hero.
+// Skip Summon Boat if a boat is already next to the hero. Even then the
+// hero casts the spell on the way, wherever the route enters the water on
+// a square without a boat (attempt_step), so HD+ counts on it.
 static bool check_summon_boat(const hero* current_hero)
 {
     if (!current_hero->can_summon_boat())
         return false;
+    if (gHDOptions.hdPlus)
+        return true;
 
     type_point point = current_hero->get_location();
     type_point new_point;
