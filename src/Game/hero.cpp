@@ -4108,11 +4108,10 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
         MemError();
     SetWinText(heroWin, WIN_TEXT_HERO);
 
-    // A dismissed hero must stand on its cell. The HD edition opens this
-    // screen from the level-up window too, in the middle of a visit: the hero
-    // is then no longer the active one, and the next Enter on the map only
-    // selects the hero again.
-    if (gpCurPlayer->IsLocalHuman()
+    // A dismissed hero must stand on its cell. The level-up window's hero
+    // cannot be dismissed, and may be in the middle of a visit: on the cell
+    // the hero would hide the object that is being visited.
+    if (!g_heroScreenFromLevelUp && gpCurPlayer->IsLocalHuman()
         && gpCurPlayer->currHero == gpHVHero->id) {
         NewmapCell* cell = gpAdvManager->GetCell(gpHVHero->get_location());
         if (cell->type != HERO || !cell->is_trigger)

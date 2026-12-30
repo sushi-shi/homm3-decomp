@@ -221,9 +221,7 @@ map is shown again.
 ## Level-up window
 
 - A click on the hero's portrait opens the hero screen, without Dismiss;
-  a right click shows it while the button is held. Back on the map the hero
-  has to be selected again: the first Enter does that, the second opens the
-  hero screen.
+  a right click shows it while the button is held.
 - A double click on a skill takes it and closes the window. The second
   press must follow the first within 0.3 seconds.
 
