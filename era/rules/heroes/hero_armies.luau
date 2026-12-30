@@ -106,11 +106,10 @@ local function draft(hero: W.Hero)
     end
 end
 
--- A hero of the map starts with a new army, whatever happened before.
+-- Every hero starts with a new army, whatever happened before. Those in the
+-- pool too: on the first day one of them can take the place of another.
 local function starting(_: E.MapPrepared, _r: E.MapPreparedResult)
-    for _, hero in ipairs(W.game.heroes) do
-        if hero.owner then draft(hero) end
-    end
+    for _, hero in ipairs(W.game.heroes) do draft(hero) end
 end
 
 local function recruit(hero: W.Hero)
