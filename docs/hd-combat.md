@@ -91,10 +91,31 @@ are counted from 1 again. The quick combat setting comes back as it was
 when the battle ends.
 
 The HD edition keeps quick combat in a setting of its own,
-`<HD.QuickCombat>`, which a new installation has on: every battle with
-a human player then starts as a quick battle. The system options'
-"Quick Combat" box changes it. (HD also lets a quick battle be fought
-again by hand; that part of HD+ is not done yet.)
+`<HD.QuickCombat>`, which a new installation has on: every battle of a
+player against the computer or neutral creatures then starts as a quick
+battle. The system options' "Quick Combat" box changes it. Two players at
+one computer always fight theirs by hand.
+
+## Fighting a battle again
+
+With HD+ the results window asks whether the result stands: "Apply battle
+result", with a cancel button at the left (**Esc**) beside the usual one
+at the right (**Enter**). Cancel puts both sides back as they were before
+the battle, and the same battle is fought again, by hand; its results
+window offers the same. Put back are both armies, the heroes' artifacts,
+spells, spell points, experience, level, skills and movement points, the
+gold a surrender cost, and the mark a cheat code left. Nothing else of the
+first result has been applied by then.
+
+- A quick battle offers it always; a battle fought by hand only in a
+  single-player game. In a hot-seat game a battle can be fought again
+  once.
+- A hero of yours casts no spells in a quick battle that can be fought
+  again, whatever "Auto Combat Spells" says.
+- In network games the offer is not made; HD makes it there when the game
+  was set up so.
+- A hero of yours who stands in an ally's town when it is attacked is
+  commanded by you, not by the town's owner.
 
 ## Movement range, pointer shadow and tactics
 

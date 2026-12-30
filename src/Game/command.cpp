@@ -1835,6 +1835,11 @@ void combatManager::DoVictory(i32 winningGroup)
                 combatMusicFile[combatMusic], MILES_PLAY_ONCE);
             results_window.DoModal();
         }
+        if (m_replayOffered
+            && gpWindowManager->dialogReturn == TCombatResultsWindow::REPLAY_BATTLE_ID) {
+            m_replayChosen = true;
+            return;
+        }
         if (Heroes[winningGroup]) {
             Heroes[winningGroup]->GiveExperience(
                 iExperience, !IsLocalHuman[winningGroup]);
@@ -1849,6 +1854,9 @@ void combatManager::DoVictory(i32 winningGroup)
         gpSoundManager->StartMP3(
             combatMusicFile[combatMusic], MILES_PLAY_ONCE);
         results_window.DoModal();
+        if (m_replayOffered
+            && gpWindowManager->dialogReturn == TCombatResultsWindow::REPLAY_BATTLE_ID)
+            m_replayChosen = true;
     }
 
     giDialogTimeout = 0;

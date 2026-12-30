@@ -687,6 +687,8 @@ combatManager::combatManager()
     fortificationLevel = eFortificationNone;
     bCombatShowIt = 0;
     netMsgHandlerPause = NULL;
+    m_replayOffered = false;
+    m_replayChosen = false;
 }
 
 // The archer owns two sprite handles. Their constructors and destructors

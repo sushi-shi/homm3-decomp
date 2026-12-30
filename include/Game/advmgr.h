@@ -612,6 +612,14 @@ public:
                  class town* rightTown, class hero* rightHero,
                  armyGroup* rightArmyGroup, i32 iSeed = RANDOM_COMBAT_SEED,
                  bool bFinishHeroes = true, bool alternate_layout = false);
+    // One run of DoCombat's battle. When the player asks in the results
+    // window to fight it again (combatManager::m_replayChosen), nothing of
+    // the result is applied beyond what the battle itself changed.
+    i32 FightBattle(type_point point, class hero* leftHero,
+                    armyGroup* leftArmyGroup, i32 iRightPlayer,
+                    class town* rightTown, class hero* rightHero,
+                    armyGroup* rightArmyGroup, i32 iSeed,
+                    bool bFinishHeroes, bool alternate_layout);
     // A wandering monster turns to face the attacking hero.
     CSprite* monAttackSprites;
     type_point map_origin;
