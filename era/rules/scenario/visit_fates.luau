@@ -81,15 +81,11 @@ local function known(row: C.Amount, answer: string): boolean
     return false
 end
 
-local function isSphinx(landmark: C.Landmark): boolean
-    return landmark >= C.landmark.firstSphinx and landmark <= C.landmark.fourthSphinx
-end
-
 -- WoG has four Sphinxes on Pyramids. An answer takes effort, and right or
 -- wrong the visitor meets a fate. The computer knows all the answers.
 local function sphinx(e: E.Visiting, r: E.VisitingResult)
     local hero, place = e.hero, e.object
-    if not hero or not place or place.site ~= C.object.pyramid or not isSphinx(place.variant) then return end
+    if not hero or not place or place.site ~= C.object.pyramid or not C.landmarks.sphinx(place.variant) then return end
     local ui, game, effort = W.ui, W.game, 1280
     local count: C.Amount = 0
     while game:cell(riddles, count, riddleColumn.question) do count += 1 end

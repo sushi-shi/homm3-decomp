@@ -11,7 +11,6 @@ local Merits = require("./merits")
 local words = require("../api/text").achievements
 
 local sites, gold = C.object, C.resource.gold
-local shrines = {sites.shrine1, sites.shrine2, sites.shrine3}
 -- Places that teach a primary skill once.
 local schools = {
     sites.arena, sites.defenseTower, sites.gardenOfRevelation, sites.library,
@@ -38,9 +37,9 @@ local function chance(hero: W.Hero, place: W.Object): C.Flag
     local open = false
     if table.find(schools, kind) then open = not place:visitedBy(hero)
     elseif kind == sites.dragonCity or (kind == sites.creatureBank
-        and not Merits.emissaryCamp(place.variant)) then
+        and not C.banks.emissaryCamp(place.variant)) then
         open = not place.emptied
-    elseif table.find(shrines, kind) then open = hero.book and place.spell >= 0 and not hero:knows(place.spell)
+    elseif C.objects.shrine(kind) then open = hero.book and place.spell >= 0 and not hero:knows(place.spell)
     elseif kind == sites.witchHut then open = place.lesson >= 0 and hero:skill(place.lesson) == 0
     elseif kind == sites.mine then open = place.owner == nil
     elseif kind == sites.seer then open = place.quest end
@@ -114,7 +113,7 @@ local function leave(e: E.Visited, _: E.VisitedResult)
         if place.emptied then Merits.credit(hero, "dragonbane", 1, e.human) end
     elseif site == sites.creatureBank then
         if place.emptied then Merits.credit(hero, "raider", 1, e.human) end
-    elseif table.find(shrines, site) then
+    elseif C.objects.shrine(site) then
         if hero:knows(place.spell) then Merits.credit(hero, "wisdom", 1, e.human) end
     elseif site == sites.witchHut then
         if hero:skill(place.lesson) > 0 then Merits.credit(hero, "witcher", 1, e.human) end

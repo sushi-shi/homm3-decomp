@@ -24,7 +24,9 @@ PRESETS = ("Era", "WoG", "AdvancedClasses")
 # have their names it only says how many are left.
 REFUSE = False
 # These are ordinary source modules bundled once, even with multiple add-ons.
-LIBRARIES = ("career", "combat", "hex", "numbers", "options", "site", "state")
+LIBRARIES = ("artifacts", "career", "combat", "hex", "numbers", "options", "origins", "site", "state", "towns")
+# So is the generated catalog, for the functions of its parts.
+BUNDLED = (*LIBRARIES, "catalog")
 
 
 def require(ok, message):
@@ -254,7 +256,7 @@ def collect(roots, *, development=False, packages=None):
             programs.update({f"{scope}/{path}": src for path, src in sources.items()})
             if packages is not None:
                 packages[scope] = features
-    require(0 < len(modules) <= 512 and len(modules) + len(programs) + len(LIBRARIES) <= 1024, "pack feature limit")
+    require(0 < len(modules) <= 512 and len(modules) + len(programs) + len(BUNDLED) <= 1024, "pack feature limit")
     return dict(sorted(programs.items())), dict(sorted(modules.items()))
 
 
@@ -365,7 +367,7 @@ def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, developm
     if compiler:
         compiler.analyze(staged)
         compiler.names(staged, REFUSE)
-    for name in LIBRARIES:
+    for name in BUNDLED:
         programs[f"sdk/api/{name}"] = generated[name]
     pack = bundle(programs, modules, profiles)
     if compiler:

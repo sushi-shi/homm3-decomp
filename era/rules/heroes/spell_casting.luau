@@ -1,14 +1,12 @@
 --!strict
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
 local Ledger = require("./spell_ledger")
-local Spells = require("./hero_spells")
-local spell = Spells.id
+local spell = C.spell
 
 -- A portal takes a share of the whole day's movement.
 local function movement(e: E.SpellNumber, r: E.SpellNumberResult)
@@ -36,7 +34,7 @@ local function quantity(e: E.SpellNumber, r: E.SpellNumberResult)
         r.value += quicksand(e)
     elseif cast.id == spell.stoneWall then
         if effect > 0 then r.value = math.clamp(cast.force + e.power // effect, 1, 127) end
-    elseif Spells.elemental(cast.id) then
+    elseif C.spells.elemental(cast.id) then
         local unit, kind = W.game:creature(e.base), Ledger.messengers[cast.id]
         if not unit or not kind then return end
         local health = e.power * cast.force + effect
@@ -92,7 +90,7 @@ local function finishingBlow(e: E.Damaging, r: E.DamagingResult)
     local attacker, target = e.source, e.target
     local health, life = target.health, target.life
     if not attacker or e.beside or attacker:effect(spell.slayer) == 0 or health <= 0 or r.amount <= 0 or r.amount >= life
-        or (if e.ranged then Combat.burstingShot(attacker.creature) else attacker:is(C.trait.multiHeaded)) then return end
+        or (if e.ranged then C.creatures.burstingShot(attacker.creature) else attacker:is(C.trait.multiHeaded)) then return end
     local slayer, owner = W.game:spell(spell.slayer), attacker.owner
     local threshold = if slayer then slayer:effect(attacker:effectRank(spell.slayer)) else 0
     if threshold <= 0 then return end

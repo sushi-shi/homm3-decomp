@@ -118,15 +118,6 @@ local function cue(battle: W.Battle, stack: W.Stack?, what: Cue)
     if stack and what.effect then stack:show(what.effect) end
 end
 
-local function machine(id: C.Creature): boolean
-    return id >= C.creature.catapult and id <= C.creature.ammoCart
-end
-
--- War machines and the towers of a siege.
-local function engine(id: C.Creature): boolean
-    return machine(id) or id == C.creature.arrowTower
-end
-
 -- What the First Aid Tent taught a kind of creature.
 local function treated(unit: C.Creature, stat: Treatment): State.Saved<W.Hero, C.Amount>
     return Careers.one("treated." .. tostring(unit) .. "." .. tostring(stat))
@@ -226,7 +217,7 @@ local fire = State.battle("classes.fire")
 return table.freeze({
     treatment = treatment, report = report, theft = theft, overture = overture, fortune = fortune,
     ledger = ledger, fire = fire, begin = begin, head = head, chief = chief, team = team, nurse = nurse, rank = rank, played = played, cue = cue,
-    machine = machine, engine = engine, power = power, treated = treated, current = current, give = give, actor = actor, goal = goal, struck = struck,
+    power = power, treated = treated, current = current, give = give, actor = actor, goal = goal, struck = struck,
     commander = commander, mark = mark,
     combatSpells = combatSpells, inBattle = inBattle, inRound = inRound, closed = closed,
     kept = kept,

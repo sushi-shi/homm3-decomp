@@ -4,7 +4,6 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
 
@@ -45,7 +44,7 @@ local function grow(_: E.WeekStarted, _: E.WeekStartedResult)
         local first: C.Creature = home:unit(0) or -1
         -- The strongest dwellings of the extension offer one creature at a time
         -- unless the plugin of the Game Enhancement Mod is there.
-        local elite = Combat.eighthLevel(first) and not game.rules.engineRepairs
+        local elite = C.creatures.eighthLevel(first) and not game.rules.engineRepairs
         for slot, field in ipairs(recruits) do
             local before = field:get(home)
             if before > 0 and not elite and (home:unit(slot - 1) or -1) >= 0 then

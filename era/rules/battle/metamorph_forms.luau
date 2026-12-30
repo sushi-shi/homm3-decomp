@@ -3,7 +3,6 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
@@ -23,7 +22,7 @@ end
 
 -- A new shape cannot gain health. It rounds down for free.
 local function bodies(stack: W.Stack, from: W.Creature, to: W.Creature): number
-    if to.id == from.id or to.id == original or not Combat.soldier(to.id)
+    if to.id == from.id or to.id == original or not C.creatures.soldier(to.id)
         or to.bandHigh < 1 or to.health < 1 or not stack:fits(to.id) then return 0 end
     local wound = stack.wound * from.health // stack.health
     local count = N.divideProduct(stack.count, from.health, to.health, -wound)

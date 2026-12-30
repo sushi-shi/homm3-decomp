@@ -9,7 +9,6 @@ local H = require("../api/hex")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
-local Spells = require("./hero_spells")
 local spell, text = C.spell, T.living_scrolls
 local game = W.game
 
@@ -28,7 +27,7 @@ local function aim(id: C.Spell, damaging: boolean, hostile: boolean, helpful: bo
     if id == spell.fireWall or id == spell.stoneWall or id == spell.removeObstacle then return "hex" end
     if id == spell.dispel then return "dispel" end
     if id == spell.teleport then return "teleport" end
-    if not Spells.atTroops(id) or id == spell.clone or table.find(ordinary, id) then return "none" end
+    if not C.spells.atTroops(id) or id == spell.clone or table.find(ordinary, id) then return "none" end
     if damaging or hostile then return "enemy" end
     return if helpful then "ally" else "none"
 end

@@ -2,7 +2,7 @@
 -- What teachers and merchants on the map take off for a diplomat.
 local C = require("../api/catalog")
 local E = require("../api/events")
-local Artifacts = require("./artifact_kinds")
+local Artifacts = require("../api/artifacts")
 local Gifts = require("./gift_ranks")
 
 local function bargain(e: E.HeroNumber, r: E.HeroNumberResult)

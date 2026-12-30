@@ -1,6 +1,5 @@
 --!strict
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local W = require("../api/world")
@@ -8,7 +7,6 @@ local Traits = require("./combat_traits")
 local Lines = require("./rank_lines")
 local Ranks = require("./stack_ranks")
 local Training = require("./troop_training")
-local Spells = require("../heroes/hero_spells")
 local game, unit, spell, trait = W.game, C.creature, C.spell, C.trait
 
 -- The numbers that creatures change by their nature, with their experience
@@ -40,7 +38,7 @@ local function armor(e: E.StackNumber, r: E.StackNumberResult)
     r.value = math.min(r.value, Lines.truncate(full * (100 - percent) / 100))
 end
 
-local angels, devils = Combat.angel, Combat.devil
+local angels, devils = C.creatures.angel, C.creatures.devil
 
 local function rivals(attacker: C.Creature, enemy: C.Creature): boolean
     if angels(attacker) then return devils(enemy) end
@@ -88,7 +86,7 @@ local function answers(e: E.StackNumber, r: E.StackNumberResult)
     local id = e.stack.creature
     if id == unit.ghostBehemoth then
         r.value = 2
-    elseif Combat.emissary(id) then
+    elseif C.creatures.emissary(id) then
         r.value = 0
     end
 end
@@ -115,7 +113,7 @@ local wards: {[string]: {C.Spell}} = {
 -- What the ward against direct damage holds off: every spell that strikes, but
 -- not Death Ripple and Destroy Undead, which spare some kinds of troops.
 local function directDamage(id: C.Spell): boolean
-    return Spells.strike(id) and id ~= spell.deathRipple and id ~= spell.sacredBreath
+    return C.spells.strike(id) and id ~= spell.deathRipple and id ~= spell.sacredBreath
 end
 
 local function protected(code: number, id: C.Spell, friendly: boolean): boolean

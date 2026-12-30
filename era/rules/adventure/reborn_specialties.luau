@@ -3,10 +3,9 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 local words = T.mortal_heroes
 local skill, unit, item = C.skill, C.creature, C.item
 
@@ -120,7 +119,7 @@ local function draft(faction: C.Faction, mage: boolean, kept: {C.Amount}?): Tale
             if not recruit then return nil end
             local into = promotion(recruit.id)
             result = talent(path, CREATURE, recruit.id, draws, primary)
-            if special and into and (W.game:creature(unit.dracolich) or Combat.original(into)) then
+            if special and into and (W.game:creature(unit.dracolich) or C.creatures.original(into)) then
                 result.kind, result.other, result.into = UPGRADE, recruit.id + 1, into
             end
         end

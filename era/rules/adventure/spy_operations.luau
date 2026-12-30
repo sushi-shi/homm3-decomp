@@ -6,8 +6,7 @@ local N = require("../api/numbers")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
-local Buildings = require("../economy/building_kinds")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 local game, ui, words = W.game, W.ui, T.espionage
 local B = C.building
 -- How far behind a dwelling of a town its upgrade comes.
@@ -142,13 +141,13 @@ local function vulnerable(town: W.Town, id: C.Building): boolean
     if not town:built(id) then return false end
     -- Protect forts, taverns, the village hall and Grail. Only remove the
     -- highest level of a guild, hall or upgraded dwelling.
-    if Buildings.mageGuild(id) then return id == B.mageGuild5 or not town:built(id + 1) end
-    if id == B.tavern or Buildings.fortification(id) or id == B.villageHall or id == B.dockWithBoat
+    if C.buildings.mageGuild(id) then return id == B.mageGuild5 or not town:built(id + 1) end
+    if id == B.tavern or C.buildings.fortification(id) or id == B.villageHall or id == B.dockWithBoat
         or id == B.holyGrail or annex(id) then return false end
     if hasNextStage(id) then
         return not town:built(id + 1)
     end
-    if Buildings.plainDwelling(id) then return not town:built(id + upgraded) end
+    if C.buildings.plainDwelling(id) then return not town:built(id + upgraded) end
     return true
 end
 

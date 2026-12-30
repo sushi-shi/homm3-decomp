@@ -9,7 +9,6 @@ local Commanders = require("./commanders")
 local Officers = require("./career_officers")
 local Paths = require("./career_progression")
 local Records = require("./class_records")
-local Spells = require("./hero_spells")
 
 local function leader(hero: W.Hero): Records.Adventurer
     local career = Paths.follow(hero)
@@ -27,7 +26,7 @@ local function leader(hero: W.Hero): Records.Adventurer
         hero = hero.id, profession = hero.profession, level = hero.level,
         human = hero.owner ~= nil and hero.owner.human,
         specialty = if kind == C.specialty.secondarySkill and subject <= C.skill.last then subject else C.skill.none,
-        spellSpecialty = if kind == C.specialty.spell and not Spells.ofCreatures(subject) then subject
+        spellSpecialty = if kind == C.specialty.spell and not C.spells.ofCreatures(subject) then subject
             else C.spell.none,
         career = {path = career.path, level = career.level, skills = career.skills},
         worn = worn, discoveries = discoveries, primary = primary, points = career.points,

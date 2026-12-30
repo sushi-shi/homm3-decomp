@@ -14,8 +14,7 @@ local N = require("../api/numbers")
 local T = require("../api/text")
 local W = require("../api/world")
 local State = require("../api/state")
-local Buildings = require("../economy/building_kinds")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 
 local game, ui = W.game, W.ui
 local building, picture, resource, ghost = C.building, C.picture, C.resource, C.creature.ghost
@@ -238,7 +237,7 @@ end
 -- nothing is left, neither the plain dwelling below an upgraded one nor the
 -- dwelling below a horde building.
 local function tear(town: W.Town, id: C.Building)
-    local staged = Buildings.mageGuild(id) or Buildings.fortification(id) or Buildings.hall(id)
+    local staged = C.buildings.mageGuild(id) or C.buildings.fortification(id) or C.buildings.hall(id)
     local stood: {[C.Building]: boolean} = {}
     for other = 0, buildings - 1 do stood[other] = town:built(other) end
     town:demolish(id)

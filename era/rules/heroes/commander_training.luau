@@ -3,7 +3,6 @@
 -- with the hero or is hired in a town, earns the experience of the hero and
 -- chooses a skill at every level.
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local N = require("../api/numbers")
@@ -13,8 +12,8 @@ local W = require("../api/world")
 local Commanders = require("./commanders")
 local Service = require("./commander_service")
 local Sheet = require("./commander_sheet")
-local Origins = require("./hero_origins")
-local Buildings = require("../economy/building_kinds")
+local Origins = require("../api/origins")
+local Towns = require("../api/towns")
 local game, ui = W.game, W.ui
 
 type Commander = Commanders.Commander
@@ -205,7 +204,7 @@ local function chooseClass(): ClassChoice?
     local text = T.commander_class
     local rows: {string} = {}
     for faction: Commanders.Class = 0, 8 do
-        table.insert(rows, assert(game:creature(Combat.commanderOf(faction))).name)
+        table.insert(rows, assert(game:creature(C.creatures.commanderOf(faction))).name)
     end
     table.insert(rows, text.automatic())
     table.insert(rows, text.cancel())
@@ -221,10 +220,10 @@ local function offer(hero: W.Hero, town: W.Town, asking: boolean): boolean
     local text = T.commanders
     local hiring = c.status == "absent"
     if hiring then c = Commanders.none(Origins.home(hero)) end
-    local portrait = {C.picture.monster, Combat.commanderOf(c.faction)}
+    local portrait = {C.picture.monster, C.creatures.commanderOf(c.faction)}
     if not hiring then
         local guild = math.min(c.level // 10, 3)
-        local built = Buildings.guildLevel(town)
+        local built = Towns.guildLevel(town)
         if built < guild then
             if asking then
                 ui:message(game:cell("znpc00.txt", Commanders.line.needsGuild + guild, Commanders.column.text) or "",

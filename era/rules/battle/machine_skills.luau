@@ -8,11 +8,10 @@ local N = require("../api/numbers")
 local State = require("../api/state")
 local H = require("../api/hex")
 local W = require("../api/world")
-local Kinds = require("../heroes/skill_kinds")
 local skill, creature, gold = C.skill, C.creature, C.resource.gold
 local proficiencies = table.freeze({skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid})
 
-local member = Kinds.machine
+local member = C.skills.machine
 
 -- The picture that stands for all three shows the others at a click, and the
 -- owner of the hero can pick another. The right button only explains.

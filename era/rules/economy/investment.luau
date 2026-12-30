@@ -7,7 +7,6 @@ local W = require("../api/world")
 local State = require("../api/state")
 local R = C.resource
 local words = require("../api/text").town_investment
-local Buildings = require("./building_kinds")
 local gcd = require("./holdings").commonDivisor
 
 -- What a town has bought so far. It stays with the town, whoever rules it.
@@ -18,12 +17,8 @@ for tier = 1, 7 do breeding[tier] = State.town("town_investment.growth" .. tier)
 local lastDay = State.town("town_investment.day")
 local mostGold, mostGrowth = 1000000, 16000
 
--- Upgraded dwellings are 7 to 13 on the town's list.
-local function upgraded(dwelling: C.TownDwelling): boolean
-    return dwelling >= C.townDwelling.upgraded1
-end
 local function standing(town: W.Town, tier: number): boolean
-    return town:has(Buildings.dwelling(tier + 6)) and town:unit(tier + 6) >= 0
+    return town:has(C.buildings.dwelling(tier + 6)) and town:unit(tier + 6) >= 0
 end
 
 local function richTown(town: W.Town): boolean
@@ -35,13 +30,13 @@ local function number(e: E.TownNumber, r: E.TownNumberResult)
     if not town then return end
     if e.what == "income" then
         r.value = math.min(2147483647, r.value + reserve:get(town))
-    elseif e.what == "growth" and upgraded(e.id) then
+    elseif e.what == "growth" and C.townDwellings.upgraded(e.id) then
         r.value += breeding[e.id - 6]:get(town)
     end
 end
 
 local function hint(e: E.Describing, r: E.DescribingResult)
-    if e.item == "growth" and e.town and upgraded(e.slot) then
+    if e.item == "growth" and e.town and C.townDwellings.upgraded(e.slot) then
         local more = breeding[e.slot - 6]:get(e.town)
         if more > 0 then r.text ..= "\n" .. words.growthBonus({growth = more}) end
     elseif e.popup then

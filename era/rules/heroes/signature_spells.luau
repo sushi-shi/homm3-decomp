@@ -7,8 +7,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
-local Spells = require("./hero_spells")
-local spell = Spells.id
+local spell = C.spell
 local unit, skill = C.creature, C.skill
 
 export type Bonus = {kind: "commander", mask: number}
@@ -64,7 +63,7 @@ local function signature(id: C.Spell): C.Spell
     if id == spell.precision then return spell.airShield end
     if id == spell.resurrection or id == spell.animateDead then return spell.muckAndMire end
     if id == spell.deathRipple then return spell.magicBolt end
-    if not Spells.combat(id) then return spell.none end
+    if not C.spells.combat(id) then return spell.none end
     local one = W.game:spell(id)
     if not one then return spell.none end
     if one.damaging and (one.level > 2 or one.area) then return spell.magicBolt end

@@ -1,6 +1,5 @@
 --!strict
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local Site = require("../api/site")
@@ -9,7 +8,6 @@ local W = require("../api/world")
 local words = require("../api/text").emerald_tower
 local Lines = require("../battle/rank_lines")
 local Ranks = require("../battle/stack_ranks")
-local Tally = require("../economy/tally")
 
 local creature, resource, trait = C.creature, C.resource, C.trait
 local mithril = resource.mithril
@@ -112,7 +110,7 @@ local function ready(_: E.Ready, _: E.ReadyResult)
 end
 
 local function teleports(id: C.Creature): boolean
-    return Combat.devil(id)
+    return C.creatures.devil(id)
 end
 
 -- A stack that teleports cannot use wings, whoever gave them.
@@ -129,7 +127,7 @@ local function canLearn(kind: W.Creature, id: Lesson): boolean
         return not table.find(known, lesson.undeath) and not table.find(known, lesson.life)
     end
     if id == lesson.attackAll then
-        return not kind:is(trait.hasExtendedAttack) and not Combat.drainsLife(kind.id)
+        return not kind:is(trait.hasExtendedAttack) and not C.creatures.drainsLife(kind.id)
     end
     return id ~= lesson.noMeleePenalty or kind.ranged
 end
@@ -176,7 +174,7 @@ end
 -- does at least one creature of the army.
 local function supply(hero: W.Hero, kind: W.Creature): number
     if kind.favored or times:get(kind) > 32767 or kind.growth < 0 or kind.growth > 1073741823
-        or Combat.emissary(kind.id) then return 0 end
+        or C.creatures.emissary(kind.id) then return 0 end
     local count, total = 0, 0
     for _, troop in ipairs(hero.army.troops) do
         total += troop.count
@@ -189,7 +187,7 @@ end
 local function bill(kind: W.Creature, step: Steps, option: Option, id: Lesson): {number}
     local price: {number} = {}
     for one = 0, mithril do
-        local again = if one == resource.wood or one == resource.ore then 20 elseif Tally.material(one) then 10 else 0
+        local again = if one == resource.wood or one == resource.ore then 20 elseif C.resources.material(one) then 10 else 0
         price[one + 1] = times:get(kind) * again
     end
     price[resource.gems + 1] += 7

@@ -6,7 +6,6 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local N = require("../api/numbers")
 local W = require("../api/world")
 local A = require("./class_traits")
@@ -19,8 +18,7 @@ local Field = require("./class_field")
 local Scout = require("./class_scouting")
 local Layout = require("./career_layouts")
 local Records = require("./class_records")
-local Origins = require("./hero_origins")
-local Tally = require("../economy/tally")
+local Origins = require("../api/origins")
 local text, gold, picture = T.advanced_classes.adventure, C.resource.gold, C.picture
 local game = W.game
 
@@ -102,7 +100,7 @@ local function estates(hero: W.Hero, h: Records.Adventurer, owner: W.Player)
         amount = bonus * 250 + G.roll(0,
             if rank == C.mastery.basic then 300 elseif rank == C.mastery.advanced then 400 else 250)
         count("estateGold", hero, amount)
-    elseif Tally.material(good) then
+    elseif C.resources.material(good) then
         amount = bonus + (if rank == C.mastery.basic then 1 else G.roll(if rank == C.mastery.advanced then 1 else 0, 2))
     end
     pay(owner, good, amount)
@@ -217,7 +215,7 @@ local function spoils(e: E.HeroFought)
         if e.won and h.worn[C.item.ringOfTheMagi] and Careers.ringWins:get(hero) < h.level then count("ringWins", hero, 1) end
         if h.worn[C.item.cornucopia] then
             local n, good = h.level // 10 + 1, G.roll(C.resource.wood, gold)
-            local amount = if Tally.material(good) then n + G.roll(0, 3) else n * 500 + 1000 + G.roll(0, 1500)
+            local amount = if C.resources.material(good) then n + G.roll(0, 3) else n * 500 + 1000 + G.roll(0, 1500)
             pay(owner, good, amount)
             if h.human then tell(hero, text.cornucopia({hero = hero.name}), {good, amount}) end
         end
@@ -285,7 +283,7 @@ end
 local function goblinRecruits(hero: W.Hero, grade: Records.Grade): (C.Creature, number)
     local id = Scout.wanderer()
     if grade == Records.grade.ultimate or A.chance(if grade == Records.grade.second then 44 else 33) then
-        id = Combat.native(Origins.home(hero), G.roll(0, 13))
+        id = C.creatures.native(Origins.home(hero), G.roll(0, 13))
         if id == C.creature.notUsed1 or id == C.creature.notUsed2 then id = C.creature.stormElemental end
         local places: {[number]: W.Troop} = {}
         for _, troop in ipairs(hero.army.troops) do places[troop.slot - 1] = troop end
@@ -305,7 +303,7 @@ local function goblinRecruits(hero: W.Hero, grade: Records.Grade): (C.Creature, 
     local found = game:creature(id)
     local tier = if found then found.tier - 1 else -1
     local number = math.clamp((if found then found.growth else 0) + G.roll(0, 2), 1, maximum)
-    if game.day < 22 and Combat.neutralDragon(id) then id = C.creature.halfling end
+    if game.day < 22 and C.creatures.neutralDragon(id) then id = C.creature.halfling end
     if tier == 6 and game.day < 16 then id = C.creature.sharpshooter end
     if tier == 5 and game.day < 8 then id = C.creature.halfling end
     return id, number

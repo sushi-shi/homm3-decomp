@@ -3,7 +3,6 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local W = require("../api/world")
 local Encounters = require("./patrol_encounters")
 local Goods = require("./mission_goods")
@@ -41,7 +40,7 @@ local function terms(): Sites.Site?
     if kind == Sites.encounter.stash then
         resource = G.roll(C.resource.wood, C.resource.gold)
         local size = G.roll(5, 13)
-        unit = Combat.native(G.roll(C.faction.castle, C.faction.fortress), size - 5)
+        unit = C.creatures.native(G.roll(C.faction.castle, C.faction.fortress), size - 5)
         subtype = G.roll(15, 25)
         quantity = size * bundle(resource)
     elseif kind == Sites.encounter.merchant then

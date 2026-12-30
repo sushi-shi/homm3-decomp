@@ -3,7 +3,6 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local W = require("../api/world")
 local U, O = C.creature, C.object
 local Draw = require("./world_draws")
@@ -89,7 +88,7 @@ local function stacks(_: E.MapPrepared, _: E.MapPreparedResult)
         if band.kind ~= O.monster or band.steadfast or band.goal or band.custom or band.artifact >= 0
             or not band.grows then continue end
         local unit, mood, count = game:creature(band.subtype), band.mood, band.amount
-        if not unit or not Combat.original(unit.id) or mood == C.mood.joins or mood == C.mood.fights
+        if not unit or not C.creatures.original(unit.id) or mood == C.mood.joins or mood == C.mood.fights
             or count <= 0 then continue end
         draw(band, unit.id, unit.tier, count)
     end

@@ -5,12 +5,11 @@
 local E = require("../api/events")
 local C = require("../api/catalog")
 local W = require("../api/world")
-local Combat = require("../api/combat")
 local unit, resource = C.creature, C.resource
 
 local function soldiers(change: (W.Creature) -> ())
     for id = 0, unit.dracolich do
-        local creature = if Combat.soldier(id) then W.game:creature(id) else nil
+        local creature = if C.creatures.soldier(id) then W.game:creature(id) else nil
         if creature then change(creature) end
     end
 end

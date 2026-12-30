@@ -8,7 +8,6 @@ local W = require("../api/world")
 local A = require("./career_basics")
 local Careers = require("./careers")
 local Records = require("./class_records")
-local Kinds = require("./skill_kinds")
 local skill, item, mastery = C.skill, C.item, C.mastery
 
 local rankName: {[C.Mastery]: string} = {[0] = "", "Basic", "Advanced", "Expert", "Master", "Grandmaster"}
@@ -56,7 +55,7 @@ local function rankValue(id: C.Skill, rank: C.Mastery): C.Amount
 end
 
 local machineSkills = {skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid}
-local warfareSkill = Kinds.machine
+local warfareSkill = C.skills.machine
 
 -- When Warfare joins the three machine skills, Artillery carries their
 -- career weight and saved promotion regardless of the visible icon.

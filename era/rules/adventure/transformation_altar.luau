@@ -1,13 +1,12 @@
 --!strict
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local G = require("../api/game")
 local Site = require("../api/site")
 local State = require("../api/state")
 local W = require("../api/world")
 local Names = require("./landmark_sites")
 local words = require("../api/text").transformation_altar
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 
 local unit = C.creature
 -- The week of the last sacrifice at each altar, from 1.
@@ -61,7 +60,7 @@ local function destinations(troop: W.Troop): Group?
     end
     for town: C.Faction = 0, C.faction.last do
         if tier == eighth then
-            add(town, Combat.eighthOf(town))
+            add(town, C.creatures.eighthOf(town))
         elseif tier == C.townDwelling.tier7 and town == C.faction.rampart and G.enabled("rampart_dragons") then
             add(town, unit.greenDragon)
         else

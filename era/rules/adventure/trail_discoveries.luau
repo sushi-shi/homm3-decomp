@@ -3,7 +3,6 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local N = require("../api/numbers")
 local W = require("../api/world")
 local words = T.trail_finds
@@ -41,7 +40,7 @@ local function stray(): W.Creature?
     local ceiling = if dragon and dragon.fightValue > 0 then dragon.fightValue else 12000
     local candidates: {W.Creature} = {}
     for id = unit.pikeman, unit.dracolich do
-        if not Combat.soldier(id) then continue end
+        if not C.creatures.soldier(id) then continue end
         local one = game:creature(id)
         if one and one.bandHigh > 0 and one.tier >= 1 and one.tier <= tier
             and one.fightValue > 0 and one.fightValue < ceiling then

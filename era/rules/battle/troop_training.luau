@@ -2,7 +2,6 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local N = require("../api/numbers")
 local W = require("../api/world")
 local State = require("../api/state")
@@ -32,7 +31,7 @@ local banners = State.troop("ranks.banners", "total", {limit = 4})
 local banner = State.troop("ranks.banner", "first") :: State.Saved<W.Troop, Order>
 
 local function advanced(unit: C.Creature): boolean
-    return Combat.neutralDragon(unit) or Combat.eighthLevel(unit) or Combat.emissary(unit) or unit == c.dracolich
+    return C.creatures.neutralDragon(unit) or C.creatures.eighthLevel(unit) or C.creatures.emissary(unit) or unit == c.dracolich
 end
 
 local function tierOf(level: number): number

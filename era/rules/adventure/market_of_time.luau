@@ -5,7 +5,6 @@ local G = require("../api/game")
 local N = require("../api/numbers")
 local Site = require("../api/site")
 local W = require("../api/world")
-local Names = require("./landmark_sites")
 local words = require("../api/text").market_of_time
 
 local gold = C.resource.gold
@@ -20,7 +19,7 @@ local function learned(hero: W.Hero): {Lesson}
     local list: {Lesson} = {}
     for id = C.skill.pathfinding, C.skill.firstAid do
         local rank = hero:skill(id)
-        local machine = warfare and Names.machine(id)
+        local machine = warfare and C.skills.machine(id)
         if rank == 0 or (machine and not shown[id]) then continue end
         table.insert(list, {id = id, rank = rank, name = if machine then words.warfare() else G.name("skill", id)})
     end

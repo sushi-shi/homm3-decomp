@@ -18,7 +18,7 @@ end
 
 local function guards(battle: W.Battle, stack: W.Stack): boolean
     return stack.side == C.side.defender and not stack:is(trait.summoned) and not stack:is(trait.clone)
-        and Guard.soldier(stack.creature) and Guard.around(battle) ~= "other"
+        and C.creatures.soldier(stack.creature) and Guard.around(battle) ~= "other"
 end
 
 -- It never takes an earned rank away.

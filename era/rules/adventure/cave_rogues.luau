@@ -9,8 +9,7 @@ local W = require("../api/world")
 local journal = require("./cave_journal")
 local terrain = require("./cave_terrain")
 local words = require("../api/text").adventure_cave
-local Artifacts = require("../heroes/artifact_kinds")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 
 local gold, gems = C.resource.gold, C.resource.gems
 local rogue, picture = C.creature.rogue, C.picture
@@ -69,7 +68,7 @@ local prizes = {
 
 -- War machines and the spell book have these places.
 local function carried(piece: W.Piece): boolean
-    return not Artifacts.kitPlace(piece.place)
+    return not C.places.kit(piece.place)
 end
 
 -- The heroes of the other players, by number.

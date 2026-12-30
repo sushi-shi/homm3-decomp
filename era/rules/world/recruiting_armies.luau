@@ -3,7 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 
 local unit = C.creature
 

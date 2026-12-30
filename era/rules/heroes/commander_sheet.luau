@@ -16,7 +16,6 @@
 --   | hint                                         |
 --   +----------------------------------------------+
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
@@ -131,7 +130,7 @@ local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: b
 
     local back = w:picture(0, 0, if height == 600 then "Dlg_NPCu.pcx" else "Dlg_NPCn.pcx")
     if back then back.flag = if owner then owner.color else assert(game.current).color end
-    local figure = w:creature(20, 70, Combat.commanderOf(c.faction))
+    local figure = w:creature(20, 70, C.creatures.commanderOf(c.faction))
     figure.hint, figure.help = cell(L.biographyHint),
         if hero then game:cell("znpc01.txt", hero.id, Commanders.personalColumn.biography) or "" else ""
 

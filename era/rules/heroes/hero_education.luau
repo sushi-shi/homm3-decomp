@@ -6,8 +6,7 @@ local C = require("../api/catalog")
 local Chance = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
-local spell = require("./hero_spells").id
-local Buildings = require("../economy/building_kinds")
+local spell = C.spell
 local skill = C.skill
 
 -- The list of study_scrolls: into the guild, or a lesson from a scroll.
@@ -191,7 +190,7 @@ end
 local function study(e: E.Clicked, r: E.ClickedResult)
     local game, ui, words = W.game, W.ui, T.study_scrolls
     local hero, player, town = e.hero, game.current, assert(e.town)
-    if not Buildings.mageGuild(e.slot) or not hero or not player or hero.owner ~= player or town.owner ~= player
+    if not C.buildings.mageGuild(e.slot) or not hero or not player or hero.owner ~= player or town.owner ~= player
         or not hero.book then return end
     local reach = hero:rank(skill.wisdom) + 2
     while reach > 0 and town:scrolls(reach) == 0 do reach -= 1 end

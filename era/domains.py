@@ -15,6 +15,10 @@ A thing has one name in both languages, and one place gives it:
 * This file for the rest. The generated header era_choices.h gives it to the
   engine: `C.quality.relic` is `CatalogQualityRelic`.
 
+Some members that belong together are a part of the domain, `C.spells.strike(id)`,
+and a number that follows from another is a relation, `C.creatures.eighthOf(town)`.
+Both have one line here, and C++ asks `Catalog::spellStrike(id)`.
+
 The names of one mod are a table in that mod, see era/AUTHORING.md.
 """
 from dataclasses import dataclass, field
@@ -44,14 +48,128 @@ class Domain:
     # window.
     open: bool = False
     ends: set = field(default_factory=set)
+    shift: int = 0                               # what a number has more than the enumerator
+    parts: dict = field(default_factory=dict)    # the parts and the relations by their names
 
     @property
     def table(self):
         return self.name[0].lower() + self.name[1:]
 
+    @property
+    def plural(self):
+        """The table of the parts, `C.spells` beside `C.spell`."""
+        if self.table.endswith("y"):
+            return self.table[:-1] + "ies"
+        return self.table + ("es" if self.table.endswith(("s", "sh", "ch", "hero")) else "s")
+
     def called(self, value):
         """The names of a number, the usual one first."""
         return [name for name, number in self.names.items() if number == value]
+
+    def part(self, name, words, doc):
+        """Some of the members, for which rules and engine ask by one name.
+
+            CREATURE.part("emissary", "emissaryOfWar..emissaryOfLore", "...")
+            C.creatures.emissary(id)               in Luau
+            Era::Catalog::creatureEmissary(id)     in C++
+
+        `words` lists members and stretches. A stretch without an end takes in
+        every number on that side, and what has a `!` is left out again."""
+        assert name not in self.parts, name
+        self.parts[name] = Part(self, name, doc, words, _spans(self.names, words))
+
+    def relation(self, name, formula, doc, *, of=None, **given):
+        """A number that follows from others by the way they are numbered.
+
+            CREATURE.relation("eighthOf", "supremeArchangel + faction", "...", faction=FACTION)
+
+        The words of the formula are members of this domain and the parameters.
+        Those are given with their domains, and with the usual value if a call
+        may leave them out. `//` divides. The result is one of `of`, or of this
+        domain."""
+        assert name not in self.parts, name
+        self.parts[name] = Relation(self, name, doc, formula, of or self,
+                                    {word: kind if isinstance(kind, tuple) else (kind, None) for word, kind in given.items()})
+
+
+@dataclass(frozen=True, eq=False)
+class Part:
+    domain: object
+    name: str
+    doc: str
+    words: str
+    spans: list             # the first and the last number of each stretch, None for no end
+
+    @property
+    def cpp(self):
+        return self.domain.table + self.name[0].upper() + self.name[1:]
+
+    def _test(self, both, either, shift=0):
+        """What holds for the number `id` of a member."""
+        out = []
+        for first, last in self.spans:
+            ends = [f"id == {first - shift}"] if first == last else [
+                f"id {how} {end - shift}" for how, end in ((">=", first), ("<=", last)) if end is not None]
+            one = both.join(ends)
+            out.append(f"({one})" if len(ends) > 1 and len(self.spans) > 1 else one)
+        return either.join(out)
+
+    def luau(self):
+        return f"function(id: {self.domain.name}): boolean return {self._test(' and ', ' or ')} end"
+
+    def inline(self):
+        # The engine counts some things from 0 that rules count from 1.
+        return f"inline bool {self.cpp}(int id) {{ return {self._test(' && ', ' || ', self.domain.shift)}; }}"
+
+
+@dataclass(frozen=True, eq=False)
+class Relation:
+    domain: object
+    name: str
+    doc: str
+    words: str              # the formula
+    of: object
+    given: dict             # parameter -> its domain and the usual value
+
+    cpp = Part.cpp
+
+    def _formula(self):
+        """With numbers in place of the members."""
+        return re.sub(r"[a-z]\w*", lambda m: m[0] if m[0] in self.given else str(self.domain.names[m[0]]), self.words)
+
+    def luau(self):
+        params, formula = [], self._formula()
+        for word, (kind, usual) in self.given.items():
+            params.append(f"{word}: {kind.name if kind else 'number'}{'' if usual is None else '?'}")
+            if usual is not None:
+                formula = re.sub(rf"\b{word}\b", f"({word} or {usual})", formula)
+        return f"function({', '.join(params)}): {self.of.name} return {formula} end"
+
+    def inline(self):
+        assert not any(kind and kind.shift for kind in (self.domain, self.of, *(k for k, _ in self.given.values()))), self.name
+        params = [f"int {word}{'' if usual is None else f' = {usual}'}" for word, (_, usual) in self.given.items()]
+        return f"inline int {self.cpp}({', '.join(params)}) {{ return {self._formula().replace('//', '/')}; }}"
+
+
+def _spans(names, words):
+    """`pikeman..angel monk !cavalier` as stretches of numbers in order."""
+    lowest, highest = -1 << 31, 1 << 31
+    wanted, barred = [], []
+    for word in words.split():
+        first, dots, last = word.lstrip("!").partition("..")
+        low = names[first] if first else lowest
+        high = low if not dots else names[last] if last else highest
+        (barred if word[0] == "!" else wanted).append((low, high))
+    kept = []
+    for first, last in sorted(wanted):
+        if kept and first <= kept[-1][1] + 1:
+            kept[-1] = kept[-1][0], max(last, kept[-1][1])
+        else:
+            kept.append((first, last))
+    for first, last in barred:
+        assert any(a <= first and last <= b for a, b in kept), words
+        kept = [(a, b) for one, two in kept for a, b in ((one, min(two, first - 1)), (max(one, last + 1), two)) if a <= b]
+    return [(None if a == lowest else a, None if b == highest else b) for a, b in kept]
 
 
 @dataclass(frozen=True, eq=False)
@@ -150,7 +268,7 @@ def engine(name, header, enum, patterns, doc, *, shift=0, bits=False, last=None,
     a pattern stands for the name, and a pattern with `!` leaves some out.
     `more` names what the enumeration lacks, `prefer` the usual one of several
     names for a number. `bits` numbers the flags."""
-    domain = Domain(name, doc, origin=f"{enum} in include/{header}", measure=measure, open=open)
+    domain = Domain(name, doc, origin=f"{enum} in include/{header}", measure=measure, open=open, shift=shift)
     members = _enums(INCLUDE / header)[enum]
     wanted = [p for p in patterns.split() if p[0] != "!"]
     unwanted = [p[1:] for p in patterns.split() if p[0] == "!"]
@@ -391,6 +509,83 @@ CONTROL = engine("Control", "Game/winmgr.h", "EDialogReturnType", "DIALOG_RETURN
                  "An item of a window that a file has laid out. The file numbers its own, these are the usual buttons.", open=True)
 ANSWER = described("Answer", "What a person chose, counted from 1 in the order in which the rule offered it.", "none=0")
 SUBTYPE = described("Subtype", "Which one of a kind of object, if that has no names of its own here.", "any=-1 usual")
+
+# ------------------------------------------- parts, and what follows from what
+
+# What the game's numbering groups. A set of one mod is a function of that mod.
+CREATURE.part("original", "pikeman..troll", "A creature of the game itself, neutral ones included.")
+CREATURE.part("placeholder", "notUsed1 notUsed2 notUsed3 notUsed4", "A number between the elementals that no creature uses.")
+CREATURE.part("neutralDragon", "azureDragon..rustDragon", "The Azure, Crystal, Faerie and Rust Dragon, which no town breeds.")
+CREATURE.part("machine", "catapult..ammoCart", "Catapult, Ballista, First Aid Tent and Ammo Cart.")
+CREATURE.part("siege", "catapult..arrowTower", "A piece of a siege: a war machine or the arrow tower of a castle.")
+CREATURE.part("eighthLevel", "supremeArchangel..sacredPhoenix", "The strongest creature of a faction, which WoG added. Each has one.")
+CREATURE.part("emissary", "emissaryOfWar..emissaryOfLore", "The Emissaries of War, Peace, Mana and Lore.")
+CREATURE.part("commander", "paladinA..astralSpiritD", "A Commander of either side.")
+CREATURE.part("soldier", "pikeman..dracolich !notUsed1 !notUsed2 !notUsed3 !notUsed4 !catapult..arrowTower "
+              "!emissaryOfWar..emissaryOfLore !paladinA..astralSpiritD",
+              "The troops of an army: neither a placeholder nor a piece of a siege, an Emissary or a Commander.")
+CREATURE.part("angel", "angel archangel supremeArchangel", "Angels of three levels.")
+CREATURE.part("devil", "devil archDevil hellBaron", "Devils of three levels.")
+CREATURE.part("drainsLife", "nosferatu bloodDragon ghost", "Feeds on its victims. A Ghost grows by those it kills.")
+CREATURE.part("deathCloud", "lich powerLich dracolich", "Its shot is a cloud that kills the living around the target.")
+CREATURE.part("burstingShot", "magog lich powerLich dracolich", "Its shot also hits the troops around the target.")
+CREATURE.relation("eighthOf", "supremeArchangel + faction", "The creature of the eighth level of a faction.", faction=FACTION)
+CREATURE.relation("eighthFaction", "id - supremeArchangel", "The faction of a creature of the eighth level.", of=FACTION, id=CREATURE)
+CREATURE.relation("commanderOf", "paladinA + 9 * side + faction", "The Commander of a faction. Without a side the attacker's, "
+                  "which looks the same.", faction=FACTION, side=(SIDE, 0))
+CREATURE.relation("commanderFaction", "(id - paladinA) % 9", "The faction of a Commander of either side.", of=FACTION, id=CREATURE)
+CREATURE.relation("commanderSide", "(id - paladinA) // 9", "The side that a Commander fights on.", of=SIDE, id=CREATURE)
+CREATURE.relation("native", "14 * faction + place", "A creature of a town from Castle to Fortress. They stand in rows of "
+                  "fourteen, and an upgraded one follows its basic form: places 0 and 1 are the first level, 12 and 13 the "
+                  "seventh.", faction=FACTION, place=None)
+
+SPELL.part("adventure", "firstAdventureSpell..lastAdventureSpell", "A spell of the adventure map.")
+SPELL.part("combat", "firstCombatSpell..lastCombatSpell", "What a hero can cast in a battle, Titan's Lightning Bolt included.")
+SPELL.part("ofHeroes", "firstAdventureSpell..lastCombatSpell", "Any spell of a hero.")
+SPELL.part("ofCreatures", "stoneGaze..acidBreathDefense", "What only creatures cause, from the gaze of a Medusa to the acid of a "
+           "Rust Dragon.")
+SPELL.part("atTroops", "magicBolt..clone", "Works on troops, all but Remove Obstacle. Those before them change the field or its "
+           "walls, and those behind them call elementals.")
+SPELL.part("strike", "magicBolt..firestorm", "Strikes with damage as it is cast. Titan's Lightning Bolt belongs to an artifact and "
+           "is none of them.")
+SPELL.part("fieldWide", "deathRipple..firestorm", "Strikes all over the field: Death Ripple, Destroy Undead and Armageddon.")
+SPELL.part("lightning", "lightningBolt chainLightning titansLightningBolt", "Lightning Bolt, Chain Lightning and Titan's Lightning Bolt.")
+SPELL.part("protection", "protectionFromAir..protectionFromEarth", "Protection from one of the four schools.")
+SPELL.part("elemental", "summonFireElemental..summonAirElemental", "Calls elementals.")
+
+SKILL.part("machine", "siegeBallistics battlefieldBallistics firstAid", "The skills of the war machines: Ballistics, Artillery "
+           "and First Aid.")
+SKILL.part("school", "schoolOfFireMagic..schoolOfEarthMagic", "Fire, Air, Water and Earth Magic.")
+PRIMARY.part("might", "..defense", "Attack and Defense. The other two serve magic.")
+
+ITEM.part("special", "..firstAidTent", "The spell book, a spell scroll, the Grail and the war machines, or no artifact at all.")
+ITEM.part("tradable", "centaursAxe.. !highlightedSlot !artifactLock", "Can change hands. Two numbers of the game are only marks "
+          "for the places of a hero.")
+ITEM.part("ofWog", "axeOfSmashing..", "An artifact that WoG added.")
+ITEM.part("regalia", "blankHelmet..", "The last ten of them, which the advanced classes make into their regalia.")
+ITEM.part("commanderGear", "axeOfSmashing..slavasRingOfPower", "What only a Commander can wear, from the Axe of Smashing to Slava's Ring.")
+ITEM.part("income", "everflowingCrystalCloak..endlessPurseOfGold cornucopia", "Brings resources every day.")
+PLACE.part("kit", "warMachine1..spellbook", "A place of a war machine or of the spell book.")
+
+BUILDING.part("mageGuild", "mageGuild1..mageGuild5", "One of the five stages of a mage guild.")
+BUILDING.part("fortification", "fort..castle", "Fort, Citadel and Castle.")
+BUILDING.part("hall", "villageHall..capitolHall", "From the Village Hall to the Capitol.")
+BUILDING.part("plainDwelling", "dwelling0..dwelling6", "A dwelling before its upgrade.")
+BUILDING.relation("guildFor", "mageGuild1 + level - 1", "The stage of the mage guild with spells up to a level from 1 to 5.", level=None)
+BUILDING.relation("dwelling", "dwelling0 + number", "The building of a dwelling on the town's own list.", number=TOWN_DWELLING)
+
+TOWN_DWELLING.part("upgraded", "upgraded1..upgraded7", "A dwelling after its upgrade.")
+
+HERO.part("ofCampaign", "sirMullich..", "The heroes of the campaigns, who stand behind all others.")
+SPECIALTY.part("leadsCreatures", "creature creatureUniversal creatureUpgrade", "Makes one line of creatures stronger.")
+FACTION.part("good", "castle..tower", "Castle, Rampart and Tower.")
+FACTION.part("evil", "inferno..dungeon", "Inferno, Necropolis and Dungeon.")
+RESOURCE.part("material", "wood..gems", "Wood, ore and the rare resources. Gold and mithril stand behind them.")
+TERRAIN.part("land", "..lava", "Every ground but water and rock.")
+OBJECT.part("shrine", "shrine1..shrine3", "One of the three kinds of shrines.")
+LANDMARK.part("sphinx", "firstSphinx..fourthSphinx", "One of the four Sphinxes.")
+BANK.part("emissaryCamp", "martialSpirit..legends", "The camps of Emissaries: Martial Spirit, Pacification, Magicians and Legends.")
+CHEST.part("powerStone", "magicStone..speedStone", "A stone that strengthens a Commander.")
 
 # What the numbers beside a kind are.
 ABOUT_SPECIALTY = By("kind", {

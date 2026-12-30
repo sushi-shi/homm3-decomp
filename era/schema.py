@@ -775,7 +775,7 @@ def choice_prefixes():
 
 
 def choices_header():
-    """Every choice and the names of the catalog that the engine lacks, for C++. The game never
+    """Every choice, the names of the catalog that the engine lacks and its parts, for C++. The game never
     numbers a choice itself. An enum of its own takes its values from here, so
     that a choice which changes cannot leave a wrong number behind."""
     prefixes, done = choice_prefixes(), {}
@@ -806,6 +806,11 @@ def choices_header():
             out.append(f"enum Catalog{domain.name}Names {{ " + ", ".join(
                 f"Catalog{domain.name}{call[0].upper()}{call[1:]} = {number}" for number, call in names)
                 + (f", Catalog{domain.name}NamesCount" if [n for n, _ in names] == list(range(len(names))) else "") + " };")
+    # The parts and relations, `C.spells.strike(id)`.
+    out.append("namespace Catalog {")
+    for part in (part for domain in domains.values() for part in domain.parts.values()):
+        out.extend([f"// {part.doc}", part.inline()])
+    out.append("}")
     return out + ["}", "#endif"]
 
 

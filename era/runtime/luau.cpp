@@ -394,8 +394,6 @@ class Evaluation {
         if (api) {
             if (name == "game") {
                 importContext(L, frame);
-            } else if (name == "catalog") {
-                importCatalog(L, session.catalog);
             } else if (name == "world") {
                 importWorld(L);
             } else if (name == "text") {

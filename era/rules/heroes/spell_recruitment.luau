@@ -5,7 +5,6 @@ local G = require("../api/game")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
-local Spells = require("./hero_spells")
 local spell, skill = C.spell, C.skill
 
 -- The week in which a hero last called allies, for all four schools.
@@ -20,7 +19,7 @@ end
 
 -- Permanent allies cost ten times the price in battle.
 local function price(e: E.SpellNumber, r: E.SpellNumberResult)
-    if e.what == "cost" and Spells.elemental(assert(e.spell).id) then r.value = G.measure("cost", r.value) end
+    if e.what == "cost" and C.spells.elemental(assert(e.spell).id) then r.value = G.measure("cost", r.value) end
 end
 
 local function week(): number
@@ -48,7 +47,7 @@ end
 
 local function summon(e: E.SpellCasting, r: E.SpellCastingResult)
     local hero, id = assert(e.hero), assert(e.spell).id
-    if not Spells.elemental(id) then return end
+    if not C.spells.elemental(id) then return end
     r.handled = true
     local text = T.summon_elementals
     if hero.cursedGround then

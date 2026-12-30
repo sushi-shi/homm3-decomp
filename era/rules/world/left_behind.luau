@@ -12,7 +12,6 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
 
@@ -37,7 +36,7 @@ local function refusal(taken: {number}): string?
     local words, total = T.left_behind, 0
     for i = 1, #taken, 2 do
         if taken[1] == U.ghost then return words.ghosts() end
-        if Combat.emissary(taken[1]) then return words.emissaries() end
+        if C.creatures.emissary(taken[1]) then return words.emissaries() end
         if taken[i] ~= taken[1] then return words.oneKind() end
         total += taken[i + 1]
     end

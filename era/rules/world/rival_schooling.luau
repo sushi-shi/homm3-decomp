@@ -6,8 +6,7 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local Aid = require("./aid_plan")
 local Ranks = require("./rival_ranks")
-local Origins = require("../heroes/hero_origins")
-local Kinds = require("../heroes/skill_kinds")
+local Origins = require("../api/origins")
 
 local skill = C.skill
 
@@ -26,7 +25,7 @@ local strong = {
 }
 local engines = {skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid}
 
-local machine = Kinds.machine
+local machine = C.skills.machine
 
 -- The heroes of living computer players, once the game has begun.
 local function rival(hero: W.Hero, setup: boolean): boolean

@@ -6,7 +6,6 @@ local N = require("../api/numbers")
 local T = require("../api/text")
 local State = require("../api/state")
 local W = require("../api/world")
-local Kinds = require("./skill_kinds")
 
 -- One assignment per artifact type for the entire map. A place on the body
 -- records a separate loan whenever a copy is worn there.
@@ -72,7 +71,7 @@ local function draw(_: E.MapPrepared, _r: E.MapPreparedResult)
     local pool: {C.Skill} = {}
     for id = C.skill.first, C.skill.last do
         local topic = game:skill(id)
-        if topic and not topic.banned and not (Kinds.machine(id) and G.enabled("warfare")) then table.insert(pool, id) end
+        if topic and not topic.banned and not (C.skills.machine(id) and G.enabled("warfare")) then table.insert(pool, id) end
     end
     for i, piece in ipairs(pieces) do
         -- A map can leave fewer than ten skills. The other pieces only grant

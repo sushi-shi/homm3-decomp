@@ -66,7 +66,7 @@ local function captainIn(battle: W.Battle): W.Stack?
         return nil
     end
     for _, stack in ipairs(battle:stacks(C.side.defender)) do
-        if stack.slot == 7 and Combat.commander(stack.creature, C.side.defender) then return stack end
+        if stack.slot == 7 and Combat.commands(stack.creature, C.side.defender) then return stack end
     end
     return nil
 end
@@ -82,7 +82,7 @@ end
 local function captains(e: E.BattleSetup, _: E.BattleSetupResult)
     local captain = captainIn(e.battle)
     if not captain then return end
-    local class = 1 + Combat.commanderFaction(captain.creature)
+    local class = 1 + C.creatures.commanderFaction(captain.creature)
     local week = math.clamp((W.game.day - 1) // 7, 1, 120)
     local bits, info = 0, T.guard_growth.abilities()
     for i = 1, math.min(6, 1 + week // 3) do
@@ -104,7 +104,7 @@ local function inspect(e: E.Inspecting, r: E.InspectingResult)
     if bits < 0 then return end
     local captain = captainIn(battle)
     if not captain then return end
-    local class = Combat.commanderFaction(captain.creature)
+    local class = C.creatures.commanderFaction(captain.creature)
     r.handled = true
     local c = Commanders.none(class)
     c.status, c.abilities = "alive", bits
@@ -171,7 +171,7 @@ end
 
 local function prepare(stack: W.Stack)
     if G.enabled("silence_guards") then silence(stack) end
-    if G.enabled("hardened_guards") and Guard.soldier(stack.creature) then harden(stack) end
+    if G.enabled("hardened_guards") and C.creatures.soldier(stack.creature) then harden(stack) end
 end
 
 -- The attempt in which the guards were prepared. A battle can be fought again.

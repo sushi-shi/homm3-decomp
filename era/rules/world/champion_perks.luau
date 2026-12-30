@@ -5,7 +5,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Policy = require("./roster_policy")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 
 local unit, skill = C.creature, C.skill
 local text = T.rebalanced_heroes

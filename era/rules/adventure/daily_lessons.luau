@@ -7,7 +7,6 @@ local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
 local Names = require("./landmark_sites")
-local Artifacts = require("../heroes/artifact_kinds")
 
 -- The Battle Academy and the School of Wizardry. Each building has one
 -- skill and one artifact or spell of the day. A hero buys one lesson a day
@@ -144,7 +143,7 @@ local function school(feature: string, subtype: C.Landmark, magic: boolean, word
             local id = todaysSkill:get(place) - 1
             local rank: C.Mastery = if id >= 0 then hero:skill(id) else C.mastery.expert
             if rank < C.mastery.expert and (rank > 0 or hero.freeSkills > 0) then
-                local title = if Names.machine(id) and G.enabled("warfare") then words.warfare() else G.name("skill", id)
+                local title = if C.skills.machine(id) and G.enabled("warfare") then words.warfare() else G.name("skill", id)
                 local name = if rank == 0 then words.basic({skill = title})
                     elseif rank == C.mastery.basic then words.advanced({skill = title})
                     else words.expert({skill = title})
@@ -160,7 +159,7 @@ local function school(feature: string, subtype: C.Landmark, magic: boolean, word
             else
                 local artifact = if stock >= 0 then W.game:artifact(stock) else nil
                 if artifact and not artifact.banned and not artifact.disabled and hero.packRoom > 0 then
-                    local price = if Artifacts.added(stock) then 15000 else G.measure("cost", artifact.price)
+                    local price = if C.items.ofWog(stock) then 15000 else G.measure("cost", artifact.price)
                     if price < Names.maxInt then
                         offer(G.name("artifact", stock), price, 40, true, function() return hero:equip(stock) end)
                     end

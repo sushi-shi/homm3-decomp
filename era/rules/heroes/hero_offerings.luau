@@ -4,8 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
-local Artifacts = require("./artifact_kinds")
-local spell = require("./hero_spells").id
+local spell = C.spell
 local item = C.item
 
 local rates = table.freeze({80, 100, 130, 160, 200})
@@ -28,7 +27,7 @@ local function exchange(id: C.Item, quality: C.Quality, level: number, learning:
         }
     end
     -- Only treasures, minor and major artifacts and relics have a value.
-    if not Artifacts.tradable(id) or quality < C.quality.treasure or quality > C.quality.relic then return nil end
+    if not C.items.tradable(id) or quality < C.quality.treasure or quality > C.quality.relic then return nil end
     local worth = G.measure("reward", 0, {rank = learning, level = quality, high = 1000000})
     local amount = math.min(room, 1000000, worth * rate // 100)
     return if amount > 0 then {gain = "experience", amount = amount, days = 0} else nil
@@ -40,7 +39,7 @@ local function offer(hero: W.Hero, piece: W.Piece): Offer?
     local id, place, packed = piece.artifact, piece.place, not piece.worn
     local artifact = W.game:artifact(id)
     -- War machines and the spell book stay.
-    if not artifact or (not packed and Artifacts.kitPlace(place)) then return nil end
+    if not artifact or (not packed and C.places.kit(place)) then return nil end
     local scroll = piece.spell
     if id == item.spellScroll and not W.game:spell(scroll) then return nil end
     local room = if id == item.spellScroll then 32767 - hero.mana else hero.experienceRoom
@@ -131,9 +130,9 @@ local function giveUp(hero: W.Hero, rate: number)
     for _, piece in ipairs(hero.pack) do
         local id = piece.artifact
         local artifact = W.game:artifact(id)
-        if not artifact or Artifacts.special(id) or artifact.quality > C.quality.minor
+        if not artifact or C.items.special(id) or artifact.quality > C.quality.minor
             or artifact.set >= 0 or artifact.part >= 0
-            or Artifacts.commanderGear(id) or id == item.warlordsBanner or Artifacts.regalia(id) then
+            or C.items.commanderGear(id) or id == item.warlordsBanner or C.items.regalia(id) then
             continue
         end
         local use = exchange(id, artifact.quality, 0, hero:skill(C.skill.learning), rate, 2147483647 - hero.experience)

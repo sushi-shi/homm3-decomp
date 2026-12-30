@@ -4,7 +4,6 @@ local G = require("../api/game")
 local N = require("../api/numbers")
 local W = require("../api/world")
 local Training = require("./troop_training")
-local Spells = require("../heroes/hero_spells")
 local game, unit = W.game, C.creature
 
 -- What troops gain with experience: the table crexpbon.txt of WoG. A line
@@ -125,7 +124,7 @@ end
 local function withoutSummons(lines: Lines)
     for i = #lines, 1, -1 do
         local line = lines[i]
-        if Spells.elemental(line.detail) and string.find("Jacjps", line.kind, 1, true) then table.remove(lines, i) end
+        if C.spells.elemental(line.detail) and string.find("Jacjps", line.kind, 1, true) then table.remove(lines, i) end
     end
 end
 

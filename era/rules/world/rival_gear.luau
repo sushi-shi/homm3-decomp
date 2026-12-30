@@ -6,8 +6,8 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Ranks = require("./rival_ranks")
-local Artifacts = require("../heroes/artifact_kinds")
-local Origins = require("../heroes/hero_origins")
+local Artifacts = require("../api/artifacts")
+local Origins = require("../api/origins")
 
 local item, skill, spell, P = C.item, C.skill, C.spell, C.place
 local game = W.game
@@ -63,7 +63,7 @@ local function appraise(hero: W.Hero, id: C.Item, scroll: C.Spell, way: Purpose)
     if copies(hero, id, scroll, true) > 1 then return worth(0) end
     if artifact.set >= 0 or id == item.armageddonsBlade then return worth(price * 5) end
 
-    if Artifacts.income(id) then
+    if C.items.income(id) then
         return swap(if rest and not G.enabled("backpack") then price // 5 else 0)
     elseif table.find(helps.growth, id) then
         return swap(if rest and game.weekday == C.weekday.sunday then price // 15 else 0)
@@ -182,7 +182,7 @@ end
 
 -- Neither a spell book, the Grail nor a war machine.
 local function common(id: C.Item): boolean
-    return id == item.spellScroll or not Artifacts.special(id)
+    return id == item.spellScroll or not C.items.special(id)
 end
 
 local function isPart(id: C.Item): boolean

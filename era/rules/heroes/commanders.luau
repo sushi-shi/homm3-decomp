@@ -7,14 +7,12 @@
 --     local c = Commanders.of(hero)
 --     if c and c.status == "alive" then ... end
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local G = require("../api/game")
 local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
-local Artifacts = require("./artifact_kinds")
 local Careers = require("./careers")
-local Origins = require("./hero_origins")
+local Origins = require("../api/origins")
 local Signature = require("./signature_spells")
 local game = W.game
 
@@ -66,7 +64,7 @@ export type Stone = number
 local stone = table.freeze({magic = 0, attack = 1, defense = 2, speed = 3})
 -- They lie on the map as treasure chests of four kinds, in the same order.
 local function stoneOf(chest: C.Chest): Stone?
-    return if chest >= C.chest.magicStone and chest <= C.chest.speedStone then chest - C.chest.magicStone else nil
+    return if C.chests.powerStone(chest) then chest - C.chest.magicStone else nil
 end
 
 -- The rows of znpc00.txt. In znpc00a.txt enhanced Commanders have words of
@@ -308,7 +306,7 @@ local function wearing(c: {read equipment: {[Place]: C.Item}}, item: C.Item): bo
     return false
 end
 
-local wearable = Artifacts.commanderGear
+local wearable = C.items.commanderGear
 
 local function talentName(id: Talent, better: boolean): string
     if better and id == talent.shield then return "Magic Mirror" end
@@ -322,7 +320,7 @@ end
 
 -- The stack of a hero's own Commander. The guards of a site and a summons
 -- have the same creatures but no record.
-local figure = Combat.commander
+local figure = C.creatures.commander
 
 local function leads(stack: W.Stack): boolean
     return stack.slot == 0 and stack.owner ~= nil and enabled() and figure(stack.creature) and stack:is(C.trait.unique)

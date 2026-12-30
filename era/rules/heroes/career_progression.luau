@@ -11,7 +11,7 @@ local Careers = require("./careers")
 local Gear = require("./career_gear")
 local Skills = require("./career_skills")
 local Records = require("./class_records")
-local Origins = require("./hero_origins")
+local Origins = require("../api/origins")
 local weights = require("./weights")
 local H, mastery = C.hero, C.mastery
 

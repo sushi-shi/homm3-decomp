@@ -13,7 +13,6 @@ local Facts = require("./class_facts")
 local Magic = require("./class_magic")
 local Mornings = require("./class_mornings")
 local Skills = require("./career_skills")
-local Kinds = require("./skill_kinds")
 
 -- "picture" is a pair as in `ui:message`, empty for none.
 type Detail = {read text: string, read picture: {number}}
@@ -38,7 +37,7 @@ local function skillSpecialty(hero: W.Hero): Detail?
         text ..= "\n" .. training.empower()
     elseif id == C.skill.luck then
         text ..= "\n" .. training.luckyBlow({damage = 10 + level})
-    elseif id == C.skill.sorcery or Kinds.school(id) then
+    elseif id == C.skill.sorcery or C.skills.school(id) then
         text ..= "\n" .. training.regainCast({chance = math.min(level + 9, 100)})
     elseif gain ~= 0 then
         text ..= "\n" .. training.specialtyBonus({bonus = gain})

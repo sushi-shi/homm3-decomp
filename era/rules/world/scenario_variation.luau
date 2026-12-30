@@ -4,7 +4,7 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Draw = require("./world_draws")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 local U, S, R, fate = C.creature, C.skill, C.resource, C.fate
 local game = W.game
 
@@ -166,7 +166,7 @@ local function train(hero: W.Hero)
             if table.find(group, subject) then pool = group end
         end
         if subject == S.necromancy then pool = magical end
-    elseif Origins.leadsCreatures(kind) then
+    elseif C.specialties.leadsCreatures(kind) then
         pool = military
         first = drill(subject)
     elseif kind == C.specialty.spell then

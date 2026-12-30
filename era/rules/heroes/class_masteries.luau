@@ -16,7 +16,6 @@ local T = require("../api/text")
 local W = require("../api/world")
 local A = require("./class_traits")
 local Field = require("./class_field")
-local Spells = require("./hero_spells")
 local spell, skill, unit, trait = C.spell, C.skill, C.creature, C.trait
 local kept, mark, rank, cue = Field.kept, Field.mark, Field.rank, Field.cue
 local ui = W.ui
@@ -70,7 +69,7 @@ local function reflect(battle: W.Battle, side: C.Side, id: C.Spell)
         or rank(foe, skill.schoolOfAirMagic) < C.mastery.master then return end
     local choices: {W.Stack} = {}
     for _, stack in ipairs(battle:stacks(side)) do
-        if stack.alive and not Field.engine(stack.creature) then table.insert(choices, stack) end
+        if stack.alive and not C.creatures.siege(stack.creature) then table.insert(choices, stack) end
     end
     if #choices == 0 then return end
     for _, stack in ipairs(battle:stacks(foe.side)) do
@@ -94,7 +93,7 @@ local function prepare(battle: W.Battle, caster: Team, id: C.Spell)
     end
     if A.oneOf(id, remembered) then
         Field.inBattle[id]:set(side, 1)
-    elseif Spells.elemental(id) then
+    elseif C.spells.elemental(id) then
         summoned:set(side, 1)
     elseif id == spell.landMine
         or (id == spell.teleport and rank(caster, skill.schoolOfFireMagic) >= C.mastery.master) then
@@ -123,7 +122,7 @@ local function order(e: E.Aiming, _: E.AimingResult)
     end)
     if id == spell.fireShield and e.target then mark.fireShield:set(e.target, 1) end
     if battle.quick then return end
-    if caster and Spells.combat(id) then prepare(battle, caster, id) end
+    if caster and C.spells.combat(id) then prepare(battle, caster, id) end
     if stack and stack.side == side then
         if e.order == "melee" and e.target and Field.inRound[spell.bloodLust]:on(side) and stack:effect(spell.bloodLust) ~= 0
             and rank(caster, skill.schoolOfFireMagic) >= C.mastery.master then
@@ -135,7 +134,7 @@ local function order(e: E.Aiming, _: E.AimingResult)
             mark.mirth:set(stack, battle.round + 1)
         end
     end
-    if Spells.combat(id) then reflect(battle, side, id) end
+    if C.spells.combat(id) then reflect(battle, side, id) end
 end
 
 -- A spell of the present order has taken hold of a stack.
@@ -292,7 +291,7 @@ local function improve(battle: W.Battle, caster: Team, id: C.Spell, hex: C.Hex, 
         end
     elseif A.oneOf(id, {spell.airShield, spell.backlash, spell.counterstroke, spell.slayer}) then
         Field.inBattle[id]:set(side, 1)
-    elseif Spells.elemental(id) then
+    elseif C.spells.elemental(id) then
         lastCall[id]:set(side, battle.round)
     elseif id == spell.clone then
         every(battle, function(stack)
@@ -393,7 +392,7 @@ local function exhaust(battle: W.Battle, target: W.Stack?)
             end
             stack:affect(spell.muckAndMire, 2, C.mastery.expert)
             stack:show(C.effect.muckAndMire)
-            if target and target.alive and not spread:on(C.side.attacker) and not Field.engine(target.creature)
+            if target and target.alive and not spread:on(C.side.attacker) and not C.creatures.siege(target.creature)
                 and target:effect(spell.berserk) == 0 and G.roll(0, 5) == 1 then
                 target:affect(spell.berserk, 2, C.mastery.expert)
                 target:show(C.effect.berserk)
@@ -410,7 +409,7 @@ local function resolve(e: E.Ordered, _: E.OrderedResult)
     local caster = Field.team(battle, side)
     if not battle.quick then
         local id = if e.order == "spell" then e.spell else spell.none
-        if caster and tracked:on(side) and Spells.combat(id) then
+        if caster and tracked:on(side) and C.spells.combat(id) then
             improve(battle, caster, id, e.hex, target)
             if id == spell.cure then cure(battle, caster) end
         end
@@ -437,7 +436,7 @@ end
 -- Elementals that a Master has called change the blows of both armies while
 -- they stand.
 local function called(e: E.SpellCast, _: E.SpellCastResult)
-    if not Spells.elemental(e.spell) then return end
+    if not C.spells.elemental(e.spell) then return end
     local newest: W.Stack? = nil
     for _, stack in ipairs(e.battle:stacks(e.side)) do
         if stack.alive and stack:is(trait.summoned) and (not newest or stack.id > newest.id) then newest = stack end

@@ -6,7 +6,6 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local Hex = require("../api/hex")
 local State = require("../api/state")
-local Spells = require("../heroes/hero_spells")
 
 -- Tactics adds speed. The definition switches the phase before a battle off.
 local function formation(e: E.HeroNumber, r: E.HeroNumberResult)
@@ -188,7 +187,7 @@ local wards = {
 }
 local function duration(e: E.StackNumber, r: E.StackNumberResult)
     local spell = W.game:spell(e.spell)
-    if not spell or not spell.hostile or not spell.enchants or r.value <= 0 or not Spells.atTroops(e.spell) then return end
+    if not spell or not spell.hostile or not spell.enchants or r.value <= 0 or not C.spells.atTroops(e.spell) then return end
     local rank: C.Mastery = -1
     for _, ward in ipairs(wards) do
         if bit32.btest(spell.schools, ward.school) and e.stack:effect(ward.spell) > 0 then

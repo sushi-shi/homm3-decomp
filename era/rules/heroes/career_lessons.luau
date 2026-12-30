@@ -8,9 +8,8 @@ local A = require("./career_basics")
 local Layout = require("./career_layouts")
 local Paths = require("./career_progression")
 local Skills = require("./career_skills")
-local Origins = require("./hero_origins")
+local Origins = require("../api/origins")
 local Sailing = require("./hero_sailing")
-local Kinds = require("./skill_kinds")
 local W = require("../api/world")
 local S, grandmaster = C.skill, C.mastery.grandmaster
 
@@ -362,7 +361,7 @@ local function careerOffers(e: E.LevelOffered, r: E.LevelOfferedResult)
             end
         end
     elseif e.level >= 15 and Origins.magician(hero) then
-        if Kinds.might(r.primary) and G.roll(1, 3) == 1 then
+        if C.primaries.might(r.primary) and G.roll(1, 3) == 1 then
             r.primary = G.roll(C.primary.power, C.primary.knowledge)
         end
         if r.primary == C.primary.knowledge and A.chance(25) then r.primary = C.primary.power end

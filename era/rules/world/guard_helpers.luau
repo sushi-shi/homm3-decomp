@@ -1,5 +1,4 @@
 --!strict
-local Combat = require("../api/combat")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
@@ -52,6 +51,5 @@ local function drawChance(points: number, faces: number): boolean
 end
 
 return table.freeze({
-    encounter = encounter, around = around, commander = Combat.commander, soldier = Combat.soldier,
-    headStart = headStart, drawChance = drawChance,
+    encounter = encounter, around = around, headStart = headStart, drawChance = drawChance,
 })

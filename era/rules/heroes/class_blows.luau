@@ -37,13 +37,13 @@ end
 
 -- The gift of a faction works for its own officer and as a second passive.
 local function gift(unit: C.Creature, o: Records.Officer, town: Records.Passive): boolean
-    return Combat.commanderFaction(unit) == town or N.has(o.second, town)
+    return C.creatures.commanderFaction(unit) == town or N.has(o.second, town)
 end
 
 local function kindOf(e: E.Damaging, source: W.Stack): Reaction.Kind
     if e.ranged then
         return if source.creature == C.creature.magog then "fireball"
-            elseif Combat.deathCloud(source.creature) then "cloud" else "shot"
+            elseif C.creatures.deathCloud(source.creature) then "cloud" else "shot"
     end
     return if source:is(trait.multiHeaded) then "around" elseif e.beside then "behind" else "melee"
 end
@@ -201,7 +201,7 @@ local function impact(b: Blow)
             d:affect(C.spell.hypnotize, 1, C.mastery.expert)
         end
     end
-    if y and not Magic.officer(d.creature) and not Field.engine(d.creature) and not summoned then
+    if y and not Magic.officer(d.creature) and not C.creatures.siege(d.creature) and not summoned then
         local worn = y.leader.worn
         if b.event.ranged and fought and worn[C.item.armorOfWonder] then absorb(b, 2 * y.leader.level + 5) end
         if attack and kind == "melee" and worn[C.item.breastplateOfPetrifiedWood] then absorb(b, 2 * y.leader.level) end
@@ -236,7 +236,7 @@ local function impact(b: Blow)
         end
     end
     if (kind == "melee" or kind == "around") and b.amount > 0 and d:is(trait.alive)
-        and not Combat.drainsLife(a.creature) then
+        and not C.creatures.drainsLife(a.creature) then
         local rate = 0
         if b.holder then
             local worn = b.holder.leader.worn

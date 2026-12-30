@@ -5,7 +5,6 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
-local Buildings = require("../economy/building_kinds")
 local Labor = require("../economy/town_labor")
 
 type Portrait = {hero: C.Hero, art: string, maps: number}
@@ -98,8 +97,8 @@ local function storage(e: E.TurnStarted, _: E.TurnStartedResult)
         local owner = town.owner
         if owner and owner ~= player then continue end
         for tier = 1, 7 do
-            if not town:has(Buildings.dwelling(tier - 1)) then continue end
-            local better = town:has(Buildings.dwelling(tier + 6))
+            if not town:has(C.buildings.dwelling(tier - 1)) then continue end
+            local better = town:has(C.buildings.dwelling(tier + 6))
             local plain = game:creature(town:unit(tier - 1))
             local unit = if better then game:creature(town:unit(tier + 6)) else plain
             if not plain or not unit then continue end

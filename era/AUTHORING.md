@@ -243,9 +243,10 @@ long as the right button is down. See
 
 A number that measures something is written as it is: an amount, a level, a
 percentage. A number that names something is written as its name: a spell, a
-side of the battle, a rank, a kind of object, and also nobody, none and not
-set. `../api/catalog` has the names, `C.spell.bless` or `C.side.attacker`,
-and the types that say which names a number takes:
+side of the battle, a rank, a kind of object. The point is that the line is
+easier to read, so plain numbers stay plain: `0` for none or not yet, `x < 0`,
+a loop over both sides. `../api/catalog` has the names, `C.spell.bless` or
+`C.side.attacker`, and the types that say which names a number takes:
 
 ```luau
 local function bless(stack: W.Stack, rank: C.Mastery)
@@ -263,6 +264,20 @@ for Implosion. The generated `api/catalog.luau` shows both, and
 [renames.tsv](renames.tsv) lists them. What only the rules know is named in
 [domains.py](domains.py), where C++ gets it from as well:
 `C.quality.relic` is `CatalogQualityRelic`.
+
+Things that belong together have one name as well. The catalog asks beside the
+names of a kind, in the plural, whether a number is one of them, and tells what
+follows from another number:
+
+```luau
+if C.spells.strike(id) then ... end              -- not id >= C.spell.magicBolt and id <= ...
+if C.creatures.commander(stack.creature) then ... end
+local best = C.creatures.eighthOf(town.faction)
+```
+
+Each is one line of [domains.py](domains.py), and the engine has the same one:
+`Era::Catalog::spellStrike(id)`. The generated `api/catalog.luau` lists them with
+their members. What only your mod puts together is a function of your mod.
 
 A kind of thing that only your mod knows gets a type and a table of the same
 name in the module that owns it. Use the type wherever such a number goes:

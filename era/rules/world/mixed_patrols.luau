@@ -3,10 +3,8 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local U, F = C.creature, C.faction
 local W = require("../api/world")
-local Guard = require("./guard_helpers")
 local game, monster = W.game, C.object.monster
 
 -- A neutral's recruiting preference belongs to this encounter. It never
@@ -25,7 +23,7 @@ local homes: {[C.Creature]: C.Faction} = {
 }
 local function home(id: C.Creature, faction: C.Faction): C.Faction
     if faction >= 0 and faction < F.count then return faction end
-    if Combat.eighthLevel(id) then return Combat.eighthFaction(id) end
+    if C.creatures.eighthLevel(id) then return C.creatures.eighthFaction(id) end
     return homes[id] or F.neutral
 end
 
@@ -48,7 +46,7 @@ local function kinds(): ({Kind}, {[number]: Kind})
     local list: {Kind} = {}
     local known: {[number]: Kind} = {}
     for id = 0, U.dracolich do
-        local unit = if Guard.soldier(id) then game:creature(id) else nil
+        local unit = if C.creatures.soldier(id) then game:creature(id) else nil
         if unit and unit.tier >= 1 and unit.fightValue >= 1 then
             local kind = {unit = id, tier = unit.tier, fight = unit.fightValue, town = home(id, unit.faction)}
             table.insert(list, kind)

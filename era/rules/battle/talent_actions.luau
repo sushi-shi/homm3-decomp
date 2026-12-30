@@ -14,7 +14,7 @@ local Ranks = require("./stack_ranks")
 local Reports = require("./rank_report")
 local Numbers = require("./talent_numbers")
 local Training = require("./troop_training")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 local game, ui, unit, spell, trait, effect = W.game, W.ui, C.creature, C.spell, C.trait, C.effect
 
 -- What creatures do in a battle by their nature, with their experience or
@@ -195,7 +195,7 @@ local function escort(battle: W.Battle, stack: W.Stack)
     local f, hero = Ranks.of(stack), stack.owner
     local id, count = unit.apprenticeGremlin, N.single(stack.initial)
     if hero then
-        id = Combat.native(Origins.home(hero), 0)
+        id = C.creatures.native(Origins.home(hero), 0)
         if id == unit.centaur then
             id = unit.dwarf
             count = math.max(1, stack.initial // 2)
@@ -326,8 +326,8 @@ local function impact(actor: W.Stack, target: W.Stack)
 end
 
 local function canTurn(id: C.Creature): boolean
-    return id ~= unit.werewolf and not Combat.neutralDragon(id) and not Combat.eighthLevel(id)
-        and not Combat.emissary(id) and not Combat.commander(id)
+    return id ~= unit.werewolf and not C.creatures.neutralDragon(id) and not C.creatures.eighthLevel(id)
+        and not C.creatures.emissary(id) and not C.creatures.commander(id)
 end
 
 -- The bite of a Werewolf turns the victims into Werewolves, more often under
@@ -355,7 +355,7 @@ end
 -- Titan's Thunder also strikes after a blow of trained troops.
 local function thunder(actor: W.Stack): Lines.Line?
     local hero = actor.owner
-    if not G.enabled("advanced_classes") or not hero or actor.slot == C.row.none or not Combat.original(actor.creature)
+    if not G.enabled("advanced_classes") or not hero or actor.slot == C.row.none or not C.creatures.original(actor.creature)
         or not hero:wears(C.item.titansThunder) or #Ranks.of(actor).lines >= Lines.most then return nil end
     return Lines.plain("k", spell.titansLightningBolt, 25)
 end

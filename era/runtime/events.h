@@ -29,7 +29,6 @@ void pushHandle(lua_State* L, int kind, int id);
 void openEvents(lua_State* L);
 void importContext(lua_State* L, EventFrame& frame);
 void importMessages(lua_State* L, const Native::Messages& messages);
-void importCatalog(lua_State* L, const Catalog& catalog);
 void invokeHandler(lua_State* L, EventFrame& frame);
 void runEvent(const Session& session, const Handler& handler, const void* input, void* draft);
 }

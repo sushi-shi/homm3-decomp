@@ -1,6 +1,5 @@
 --!strict
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local W = require("../api/world")
@@ -54,7 +53,7 @@ local function lasting(): boolean
     return false
 end
 
-local officer = Combat.commander
+local officer = C.creatures.commander
 
 -- ------------------------------------------------------------- bonuses
 

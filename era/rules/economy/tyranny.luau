@@ -5,7 +5,6 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
-local Origins = require("../heroes/hero_origins")
 local R, O = C.resource, C.object
 
 -- The color of the Tyrant plus one, zero without one.
@@ -39,7 +38,7 @@ local function recruits(ruler: W.Player): ({W.Hero}, number)
         if hero.unused then
             table.insert(special, hero)
         elseif hero:recruitable(ruler) then
-            table.insert(if Origins.ofCampaign(hero.id) then special else queue, hero)
+            table.insert(if C.heroes.ofCampaign(hero.id) then special else queue, hero)
         end
     end
     local common = #queue

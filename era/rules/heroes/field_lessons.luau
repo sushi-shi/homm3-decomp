@@ -5,7 +5,7 @@ local C = require("../api/catalog")
 local E = require("../api/events")
 local W = require("../api/world")
 local Growth = require("./primary_growth")
-local Buildings = require("../economy/building_kinds")
+local Towns = require("../api/towns")
 local building, faction, skill = C.building, C.faction, C.skill
 local game = W.game
 
@@ -33,7 +33,7 @@ local function schoolsAt(hero: W.Hero, towns: {W.Town}): number
         if town.garrison ~= hero and town.visitor ~= hero and not (town.x == x and town.y == y and town.z == z) then
             continue
         end
-        local count = Buildings.guildLevel(town)
+        local count = Towns.guildLevel(town)
         local school = schools[town.faction]
         return if school and town:has(school) then count + 1 else count
     end

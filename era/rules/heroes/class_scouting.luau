@@ -3,12 +3,11 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local N = require("../api/numbers")
 local W = require("../api/world")
 local A = require("./class_traits")
 local Careers = require("./careers")
-local Origins = require("./hero_origins")
+local Origins = require("../api/origins")
 local unit, item, picture = C.creature, C.item, C.picture
 local text = T.advanced_classes.adventure
 
@@ -34,7 +33,7 @@ local function wanderer(): C.Creature
     local ceiling = if dragon then dragon.fightValue else 0
     local found: {C.Creature} = {}
     for id = 0, unit.last do
-        local one = if Combat.soldier(id) then W.game:creature(id) else nil
+        local one = if C.creatures.soldier(id) then W.game:creature(id) else nil
         if one and one.tier >= 1 and one.tier <= 7 and one.bandHigh > 0 and one.fightValue > 0
             and one.fightValue < ceiling then
             table.insert(found, id)
@@ -51,7 +50,7 @@ local function strays(hero: W.Hero, human: boolean): C.Creature
     elseif not human or G.roll(1, 3) == 1 then
         local troops = hero.army.troops
         local id = if #troops > 0 then troops[G.roll(1, #troops)].creature
-            else Combat.native(Origins.home(hero), G.roll(0, 13))
+            else C.creatures.native(Origins.home(hero), G.roll(0, 13))
         if id == unit.notUsed1 or id == unit.notUsed2 then return unit.stormElemental end
         if id >= 0 then return id end
     end
@@ -70,7 +69,7 @@ local function recruit(hero: W.Hero, human: boolean, tell: Tell)
     local count = found.growth + extra
     -- Early allies keep the weekly growth of the creature first drawn.
     local day = W.game.day
-    if (day < 30 and Combat.neutralDragon(id)) or (day < 20 and found.tier == 7) then
+    if (day < 30 and C.creatures.neutralDragon(id)) or (day < 20 and found.tier == 7) then
         id = unit.sharpshooter
     elseif day < 8 and found.tier == 6 then
         id = unit.halfling

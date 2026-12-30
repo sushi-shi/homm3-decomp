@@ -5,7 +5,7 @@ local G = require("../api/game")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
-local Artifacts = require("../heroes/artifact_kinds")
+local Artifacts = require("../api/artifacts")
 
 local words = T.tavern_gambling
 local item = C.item

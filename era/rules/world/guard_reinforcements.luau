@@ -2,7 +2,6 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local State = require("../api/state")
 local W = require("../api/world")
 local Guard = require("./guard_helpers")
@@ -24,7 +23,7 @@ end
 local function reinforce(army: W.Army?)
     local troops: {W.Troop} = {}
     for _, troop in ipairs(if army then army.troops else {}) do
-        if not Guard.commander(troop.creature) then table.insert(troops, troop) end
+        if not C.creatures.commander(troop.creature) then table.insert(troops, troop) end
     end
     local carry = 0
     for _, troop in ipairs(troops) do
@@ -111,12 +110,12 @@ local function train(vault: W.Object, first: number, week: number, veteran: bool
     local officer: C.Creature? = nil
     for _, troop in ipairs(army.troops) do
         units[troop.slot], counts[troop.slot] = troop.creature, troop.count
-        if Guard.commander(troop.creature) then continue end
+        if C.creatures.commander(troop.creature) then continue end
         local unit = game:creature(troop.creature)
-        if not officer and unit and unit.faction >= 0 then officer = Combat.commanderOf(unit.faction, C.side.defender) end
+        if not officer and unit and unit.faction >= 0 then officer = C.creatures.commanderOf(unit.faction, C.side.defender) end
     end
     local function trains(slot: number): boolean
-        return (counts[slot] or 0) > 0 and not Guard.commander(units[slot])
+        return (counts[slot] or 0) > 0 and not C.creatures.commander(units[slot])
     end
     for _ = first, week do
         for slot = 1, 7 do
@@ -182,7 +181,7 @@ local function muster(town: W.Town, week: number, veteran: boolean)
         local count: number = counts[slot] or 0
         local unit = if count > 0 then game:creature(id) else nil
         local tier = if unit then unit.tier else math.min(week + 1, slot)
-        if count > 0 and not Guard.commander(id) then count = weekly(count, veteran) end
+        if count > 0 and not C.creatures.commander(id) then count = weekly(count, veteran) end
         local basic = if tier >= 1 and tier <= 7 then game.rules:bred(town.faction, tier - 1) else nil
         if basic then
             if count == 0 and not added and basic.growth > 0 then
@@ -225,7 +224,7 @@ local function day(_: E.DayStarted, _: E.DayStartedResult)
         for _, object in ipairs(game:objects(kind)) do
             local army = object.guards
             for _, troop in ipairs(if army then army.troops else {}) do
-                if not Guard.commander(troop.creature) then troop.count = weekly(troop.count, false) end
+                if not C.creatures.commander(troop.creature) then troop.count = weekly(troop.count, false) end
             end
         end
     end

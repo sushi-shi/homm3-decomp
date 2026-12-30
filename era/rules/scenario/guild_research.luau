@@ -8,7 +8,6 @@ local T = require("../api/text")
 local W = require("../api/world")
 local controls = require("./enhancement_controls")
 local Preferences = require("./preferences")
-local Buildings = require("../economy/building_kinds")
 
 local ui, game, words = W.ui, W.game, T.spell_research
 local resource, building = C.resource, C.building
@@ -542,7 +541,7 @@ local guildPictures = {
 
 local function drawGuild(window: W.Window, town: W.Town, player: W.Player, own: boolean)
     local open, highest = openSlot(town), 5
-    while highest > 1 and not town:allowed(Buildings.guildFor(highest)) do highest -= 1 end
+    while highest > 1 and not town:allowed(C.buildings.guildFor(highest)) do highest -= 1 end
     for level = 1, 5 do
         local full = 6 - level + (if hasLibrary(town) then 1 else 0)
         for place = 1, 7 - level do
@@ -614,7 +613,7 @@ end
 
 local function visit(e: E.Clicked, r: E.ClickedResult)
     local town, player = assert(e.town), game.current
-    if not Buildings.mageGuild(e.slot) or not player or not ready:on(town) then return end
+    if not C.buildings.mageGuild(e.slot) or not player or not ready:on(town) then return end
     if town.faction == conflux and town:has(building.holyGrail) then return end
     -- A town that another faction has rebuilt has other spells.
     if home:get(town) ~= town.faction + 1 then prepare(town) end

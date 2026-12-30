@@ -1,6 +1,5 @@
 --!strict
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local N = require("../api/numbers")
@@ -107,8 +106,8 @@ end
 
 local function beforeUpgrade(unit: C.Creature): C.Creature
     if original[unit] then return original[unit] end
-    if Combat.eighthLevel(unit) then
-        return Combat.native(Combat.eighthFaction(unit), 13) -- the best creature that the faction breeds
+    if C.creatures.eighthLevel(unit) then
+        return C.creatures.native(C.creatures.eighthFaction(unit), 13) -- the best creature that the faction breeds
     end
     if upgraded(unit) then
         return unit - 1
@@ -197,7 +196,7 @@ local function oddity(hero: W.Hero, well: W.Object, owner: W.Player)
         local passengers: {number} = {}
         for id = 0, creature.troll do
             local one = W.game:creature(id)
-            if one and one.health > 0 and not Combat.neutralDragon(id) then
+            if one and one.health > 0 and not C.creatures.neutralDragon(id) then
                 table.insert(passengers, id)
             end
         end

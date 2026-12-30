@@ -94,7 +94,7 @@ local function shoot(b: Reaction.Blow)
 
     local trap = if trapped then trapped[Records.upgrade.boobyTrap] else 0
     if trap > 0 and (d.creature == C.creature.ammoCart
-            or (trap == Records.grade.ultimate and Field.machine(d.creature))) and Field.played(battle)
+            or (trap == Records.grade.ultimate and C.creatures.machine(d.creature))) and Field.played(battle)
         and (b.kind == "melee" or b.kind == "around") and d.alive and b.amount >= d.life then
         local base = a.count * a.health // 4 + M.gradeValue(trap, 2000, 2500, 3500)
         local recoil = A.percent(base, 100 - 5 * Field.rank(b.own, C.skill.magicResistance))

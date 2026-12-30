@@ -3,8 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
-local Spells = require("./hero_spells")
-local spell = Spells.id
+local spell = C.spell
 
 type SpellRow = {
     level: number, schools: C.School, power: number,
@@ -125,7 +124,7 @@ local function define(_: E.Configuring, _r: E.ConfiguringResult)
         local one = game:spell(id) or game:creatureSpell(id)
         if not one then continue end
         if id == spell.deathRipple then one.victims = C.recipient.living end
-        if Spells.elemental(id) then
+        if C.spells.elemental(id) then
             one:mixSummons(true)
             one.amountShown = false
         end
@@ -134,7 +133,7 @@ local function define(_: E.Configuring, _r: E.ConfiguringResult)
         one.force = rule.power
         local fixed = rule.effect
         for rank: C.Mastery = 0, 3 do
-            local free = Spells.ofCreatures(id) or id == spell.titansLightningBolt
+            local free = C.spells.ofCreatures(id) or id == spell.titansLightningBolt
             one:setMana(rank, if free then 0
                 else G.measure("cost", one:mana(rank), {rank = rank, level = rule.level, low = 1, high = 1000}))
             one:setEffect(rank, if fixed then fixed[rank + 1] else G.measure("power", rule.power, {rank = rank}))

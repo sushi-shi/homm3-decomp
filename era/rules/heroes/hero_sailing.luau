@@ -5,7 +5,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local Chance = require("../api/numbers")
 local W = require("../api/world")
-local spell = require("./hero_spells").id
+local spell = C.spell
 local skill, item = C.skill, C.item
 
 local function boarding(rank: C.Mastery): number

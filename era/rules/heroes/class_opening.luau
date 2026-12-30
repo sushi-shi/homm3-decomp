@@ -52,7 +52,7 @@ local function outfit(stack: W.Stack, n: Numbers)
 end
 
 local function troop(stack: W.Stack): boolean
-    return not Field.engine(stack.creature)
+    return not C.creatures.siege(stack.creature)
 end
 
 local function hybrid(own: Team, path: A.Path): boolean
@@ -65,7 +65,7 @@ type Scope = "machines" | "army" | "troops"
 local function enchant(battle: W.Battle, side: C.Side, scope: Scope, spell: C.Spell, rounds: number, rank: C.Mastery)
     for _, stack in ipairs(battle:stacks(side)) do
         local reached = if scope == "troops" then troop(stack)
-            elseif scope == "machines" then Field.machine(stack.creature) else not Field.machine(stack.creature)
+            elseif scope == "machines" then C.creatures.machine(stack.creature) else not C.creatures.machine(stack.creature)
         if stack.alive and reached then stack:affect(spell, rounds, rank) end
     end
 end
@@ -334,7 +334,7 @@ local function siege(battle: W.Battle, own: Team)
     if rank == 0 then return end
     for _, stack in ipairs(battle:stacks(own.side)) do
         local t = numbers(stack)
-        if Field.machine(stack.creature) and stack.alive then
+        if C.creatures.machine(stack.creature) and stack.alive then
             t.health = percent(t.health, 100 + A.rankValue(C.skill.siegeBallistics, rank))
         end
         if battle.fort > 0 then t.attack += Magic.skillAt(rank, 2, 3, 4, 6, 8) end
@@ -443,7 +443,7 @@ local function firstRound(battle: W.Battle, side: C.Side, own: Team?, foe: Team?
         local t, alive, unit, troops = numbers(stack), stack.alive, stack.creature, troop(stack)
         if unit == C.creature.firstAidTent then tent = true end
         -- The Catapult counts with the troops, the other machines and the towers do not.
-        if alive and (not Field.engine(unit) or unit == C.creature.catapult) then total += stack.count * t.health end
+        if alive and (not C.creatures.siege(unit) or unit == C.creature.catapult) then total += stack.count * t.health end
         if own and levels and alive then
             if unit == C.creature.ballista then
                 t.health += A.rankValue(C.skill.battlefieldBallistics,
@@ -534,7 +534,7 @@ local function machineBuffs(battle: W.Battle, own: Team)
     local side, h, plan = own.side, own.leader, Facts.plan(own.hero)
     local levels, rate = plan.levels, M.output(h, plan).efficiency
     for i, stack in ipairs(battle:stacks(side)) do
-        local t, engine = numbers(stack), Field.machine(stack.creature)
+        local t, engine = numbers(stack), C.creatures.machine(stack.creature)
         if engine then t.health = percent(t.health, rate) end
         if h.worn[C.item.crestOfValor] and i <= 11 and stack.hex == 20 + 10 * side then amplify(t, 115) end
         if levels[upgrade.fortification] > 0 and engine then
@@ -558,7 +558,7 @@ local function machineBuffs(battle: W.Battle, own: Team)
             -- 33% for Fire Shield and two thirds of the damage for the others.
             local strength = if spell == C.spell.fireShield then 33 else 66
             for _, stack in ipairs(battle:stacks(side)) do
-                local engine = Field.machine(stack.creature)
+                local engine = C.creatures.machine(stack.creature)
                 local rounds = if engine
                         and (shields == grade.ultimate or (shields == grade.first) == (i == pick)) then 99
                     elseif not engine and shields == grade.ultimate then 1 else 0

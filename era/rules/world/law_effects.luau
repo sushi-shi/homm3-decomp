@@ -3,13 +3,11 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
 local Draw = require("./world_draws")
 local Laws = require("./laws")
 local Policy = require("./roster_policy")
-local Artifacts = require("../heroes/artifact_kinds")
 
 local game, U, O, L = W.game, C.creature, C.object, T.map_laws
 local trait, building, banner = C.trait, C.building, C.item.warlordsBanner
@@ -95,7 +93,7 @@ local function soldiers(): {W.Creature}
     local list: {W.Creature} = {}
     for id = 0, U.last do
         local creature = game:creature(id)
-        if creature and not Combat.commander(id) and not Combat.placeholder(id) then table.insert(list, creature) end
+        if creature and not C.creatures.commander(id) and not C.creatures.placeholder(id) then table.insert(list, creature) end
     end
     return list
 end
@@ -142,7 +140,7 @@ local standard = State.object("map_laws.standard") :: State.Saved<W.Object, C.Sa
 -- Those before towns without an owner are guarded.
 local function raiseBanner(town: W.Town)
     local difficulty = game.difficulty
-    local unit = if difficulty > C.difficulty.hard then Combat.eighthOf(town.faction)
+    local unit = if difficulty > C.difficulty.hard then C.creatures.eighthOf(town.faction)
         else town:unit((C.townDwelling.tier6 + difficulty // 2 + (1 - difficulty % 2) * 7))
     if not unit or not game:creature(unit) then return end
     for _, offset in ipairs({0, 1, -1}) do
@@ -199,7 +197,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     if Laws.holds("boarDwelling") then furnishDwellings() end
     if Laws.holds("doubleArtifacts") then
         for _, object in ipairs(game:objects(O.artifact)) do
-            if not Artifacts.special(object.subtype) then pair:set(object, object.subtype) end
+            if not C.items.special(object.subtype) then pair:set(object, object.subtype) end
         end
     end
     if Laws.holds("changeMines") then

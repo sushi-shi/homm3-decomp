@@ -5,7 +5,6 @@ local C = require("../api/catalog")
 local I = C.item
 local W = require("../api/world")
 local Draw = require("./world_draws")
-local Artifacts = require("../heroes/artifact_kinds")
 local game, O = W.game, C.object
 
 local function rarities(_: E.Configuring, _r: E.ConfiguringResult)
@@ -88,7 +87,7 @@ end
 -- The artifacts that a map of the game itself can have. Its last three are
 -- unfinished, and WoG's own stand behind those.
 local function replaceable(id: C.Item): boolean
-    return not Artifacts.special(id) and id ~= I.armageddonsBlade and id < I.diplomatsSuit
+    return not C.items.special(id) and id ~= I.armageddonsBlade and id < I.diplomatsSuit
 end
 
 -- From the last square of the map to the first. An artifact that a quest or

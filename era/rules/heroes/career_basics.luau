@@ -80,10 +80,6 @@ local function show(pictures: {number}, effect: number)
     end
 end
 
-local function siegeUnit(unit: C.Creature): boolean
-    return unit >= U.catapult and unit <= U.arrowTower
-end
-
 local function fireproof(unit: C.Creature): boolean
     return oneOf(unit, {
         U.ironGolem, U.efreet, U.efreetSultan, U.redDragon, U.blackDragon, U.fireElemental, U.goldGolem, U.diamondGolem,
@@ -96,5 +92,5 @@ return table.freeze({
     path = path, track = track, choice = choice,
     options = options, enabled = enabled, oneOf = oneOf, amount = amount, percent = percent,
     chance = chance, weighted = weighted, tell = tell, show = show,
-    siegeUnit = siegeUnit, fireproof = fireproof,
+    fireproof = fireproof,
 })

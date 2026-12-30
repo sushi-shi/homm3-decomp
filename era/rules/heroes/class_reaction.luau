@@ -175,7 +175,7 @@ local function exchange(b: Blow)
         a:show(C.effect.misfortune)
     end
     if order and own and castOnce(side, spell.fortune) and a:effect(spell.fortune) ~= 0 and air >= C.mastery.master
-        and not Field.engine(a.creature) and not Field.engine(d.creature) and d:accepts(spell.fortune, d.side)
+        and not C.creatures.siege(a.creature) and not C.creatures.siege(d.creature) and d:accepts(spell.fortune, d.side)
         and A.chance(own.power // 2 + (if air == C.mastery.grandmaster then 30 else 20)) then
         steal(a, d)
     end

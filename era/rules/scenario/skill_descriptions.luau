@@ -5,8 +5,7 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local credit = require("./hero_points")
-local Artifacts = require("../heroes/artifact_kinds")
-local Kinds = require("../heroes/skill_kinds")
+local Artifacts = require("../api/artifacts")
 
 local function percentage(basis: number): string
     if basis % 100 == 0 then return tostring(basis // 100) .. "%" end
@@ -19,7 +18,7 @@ end
 
 local function skillInfo(lesson: W.Skill, n: C.Mastery)
     local skill, id = C.skill, lesson.id
-    if G.enabled("warfare") and Kinds.machine(id) then return end
+    if G.enabled("warfare") and C.skills.machine(id) then return end
 
     local text = T.skill_text
     local curve = G.skillRate(id, n, -1)
@@ -123,7 +122,7 @@ local function skillInfo(lesson: W.Skill, n: C.Mastery)
     elseif id == skill.estates then
         brief = text.estates({gold = 125 * 2 ^ (n - 1)})
         if G.enabled("stewards") then add(text.stewards({rate = rate(n * 5)})) end
-    elseif Kinds.school(id) then
+    elseif C.skills.school(id) then
         brief = if n == C.mastery.basic then text.school() else text.mastery({rank = W.game:rankName(n)})
     elseif id == skill.magicScholar then
         brief = text.scholar({level = n + 1})

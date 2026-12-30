@@ -7,8 +7,8 @@ local Policy = require("../world/roster_policy")
 local N = require("../api/numbers")
 local W = require("../api/world")
 local Combat = require("../api/combat")
-local Artifacts = require("../heroes/artifact_kinds")
-local Origins = require("../heroes/hero_origins")
+local Artifacts = require("../api/artifacts")
+local Origins = require("../api/origins")
 local c, skill, item = C.creature, C.skill, C.item
 
 local function insight(hero: W.Hero): number
@@ -96,7 +96,7 @@ local function trainRecruits(e: E.TurnStarted, _: E.TurnStartedResult)
         local basic, veteran =
             game.rules:bred(faction, C.townDwelling.tier1), game.rules:bred(faction, C.townDwelling.upgraded1)
         if faction == C.faction.necropolis or (faction == C.faction.conflux and Policy.neutralTown()) or not veteran
-            or not Combat.soldier(veteran.id) then continue end
+            or not C.creatures.soldier(veteran.id) then continue end
         for _, troop in ipairs(hero.army.troops) do
             local unit = troop.creature
             if unit ~= veteran.id and (unit == c.peasant or (basic and unit == basic.id)) then

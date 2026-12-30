@@ -8,7 +8,6 @@ local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
 local A = require("./class_traits")
-local Buildings = require("../economy/building_kinds")
 local item, building = C.item, C.building
 local words = T.advanced_classes.adventure
 
@@ -47,9 +46,9 @@ local function levy(town: W.Town, row: Company, noble: W.Hero?): {Recruits}
     end
     for tier = 0, 6 do
         local dwelling = tier + C.townDwelling.upgraded1
-        if not town:has(Buildings.dwelling(dwelling)) then
+        if not town:has(C.buildings.dwelling(dwelling)) then
             dwelling = tier
-            if not town:has(Buildings.dwelling(dwelling)) then continue end
+            if not town:has(C.buildings.dwelling(dwelling)) then continue end
         end
         local unit = town:unit(dwelling) or -1
         if unit < 0 then continue end
@@ -107,7 +106,7 @@ local places = {building = true, scenery = true, garrison = true, visitor = true
 local function click(e: E.Clicked, _: E.ClickedResult)
     local town = e.town
     if not town or not places[e.item] then return end
-    local fort = e.item == "building" and Buildings.fortification(e.slot)
+    local fort = e.item == "building" and C.buildings.fortification(e.slot)
     invite(town.visitor, town, fort)
     invite(town.garrison, town, fort)
 end

@@ -45,7 +45,7 @@ local function approach(e: E.HeroFights, _: E.HeroFightsResult)
     if e.side == C.side.attacker then visitor:set(0) end
     if not wild(e) or hero.level < 10 then return end
     if not Guard.drawChance(G.measure("chance", 0, {level = hero.level}), 100) then return end
-    local commander = if class:get() > 0 then Combat.commanderOf((class:get() - 1) // 2, C.side.defender) else G.roll(U.paladinD, U.astralSpiritD)
+    local commander = if class:get() > 0 then C.creatures.commanderOf((class:get() - 1) // 2, C.side.defender) else G.roll(U.paladinD, U.astralSpiritD)
     if not game:creature(commander) then return end
     visitor:set(commander)
     W.ui:message(T.guard_champions.arrival(), {C.picture.monster, commander})
@@ -124,7 +124,7 @@ end
 local function officer(battle: W.Battle, side: C.Side, hex: Post, commander: boolean): W.Stack?
     local stack = battle:at(hex)
     if not stack or stack.side ~= side or stack.hex ~= hex then return nil end
-    local found = if commander then Combat.commander(stack.creature, side) else Henchmen.leads(stack)
+    local found = if commander then Combat.commands(stack.creature, side) else Henchmen.leads(stack)
     return if found then stack else nil
 end
 

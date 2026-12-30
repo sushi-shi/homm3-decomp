@@ -5,7 +5,7 @@ local W = require("../api/world")
 local C = require("../api/catalog")
 local State = require("../api/state")
 local Goods = require("./mission_goods")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 
 -- Marks a color that a raid brought into the game. The raiders of later
 -- weeks take another vacant color and fight on the same side.

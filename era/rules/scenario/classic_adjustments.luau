@@ -3,11 +3,9 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local W = require("../api/world")
 local controls = require("./enhancement_controls")
 local State = require("../api/state")
-local Buildings = require("../economy/building_kinds")
 
 -- A Darkness Dragon, or what it was trained into, hides the way of its hero.
 local function darkness(e: E.TurnEnded, _: E.TurnEndedResult)
@@ -89,7 +87,7 @@ end
 local lowered = State.stack("bow.lowered") :: State.Saved<W.Stack, C.Creature>
 local function lowerBow(e: E.Ordering, r: E.OrderingResult)
     local stack = e.stack
-    if r.cancel or not stack or not Combat.commander(stack.creature)
+    if r.cancel or not stack or not C.creatures.commander(stack.creature)
         or not stack:is(C.trait.shootingArmy) then return end
     stack:mark(C.trait.shootingArmy, false)
     lowered:set(stack, stack.creature)
@@ -157,7 +155,7 @@ local function rebuilt(e: E.Constructed, _: E.ConstructedResult)
     local town = e.town
     local owner = town.owner
     if e.building ~= C.building.villageHall or not W.game.generated or not owner or not owner.present then return end
-    for level = 4, controls.guildLimit(town.faction) do town:permit(Buildings.guildFor(level)) end
+    for level = 4, controls.guildLimit(town.faction) do town:permit(C.buildings.guildFor(level)) end
     town:drawSpells()
 end
 

@@ -6,10 +6,9 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
-local Buildings = require("../economy/building_kinds")
 local Tyranny = require("../economy/tyranny")
 local Ranks = require("./rival_ranks")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 
 local game = W.game
 local heroCost, packRoom, rosterRoom = 2500, 64, 20
@@ -50,7 +49,7 @@ local function gate(player: W.Player): W.Town?
         if town.visitor or not town:built(tavern) then continue end
         local points = if town.threatened then 0 else 16
         for dwelling = C.townDwelling.tier1, C.townDwelling.upgraded7 do
-            if town:has(Buildings.dwelling(dwelling)) then points += 1 end
+            if town:has(C.buildings.dwelling(dwelling)) then points += 1 end
         end
         if points > most then best, most = town, points end
     end

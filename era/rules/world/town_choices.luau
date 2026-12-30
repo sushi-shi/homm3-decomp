@@ -7,7 +7,7 @@ local N = require("../api/numbers")
 local W = require("../api/world")
 local State = require("../api/state")
 local Laws = require("./laws")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 
 local game, ui = W.game, W.ui
 local castle, conflux = C.faction.castle, C.faction.conflux

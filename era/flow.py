@@ -319,6 +319,13 @@ def interface(kind, by=None):
     raise TypeError(kind)
 
 
+def part_of(part):
+    """`C.spells.strike`, or a relation such as `C.creatures.eighthOf`."""
+    if isinstance(part, domains.Part):
+        return Function([Number(Cell(part.domain))], [Value()])
+    return Function([Number(Cell(kind or MEASURE)) for kind, _ in part.given.values()], [Number(Cell(part.of))])
+
+
 MEMBERS = {}
 for _member in world.members:
     if _member.kind != "set":
@@ -841,7 +848,8 @@ class Reader:
             if of.module == "catalog":
                 kind = next((d for d in domains.domains.values() if d.table == name), None)
                 if kind is None:
-                    return Unknown()
+                    whole = next((d for d in domains.domains.values() if d.parts and d.plural == name), None)
+                    return Table({call: part_of(part) for call, part in whole.parts.items()}) if whole else Unknown()
                 if kind.name in self.tables:
                     return self.tables[kind.name]
                 self.tables[kind.name] = made = Table(

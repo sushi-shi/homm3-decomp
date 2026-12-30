@@ -6,7 +6,7 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local Policy = require("./roster_policy")
 local perks = require("./champion_perks")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 
 local skill = C.skill
 local none, basic, advanced, expert = C.mastery.none, C.mastery.basic, C.mastery.advanced, C.mastery.expert

@@ -5,7 +5,7 @@ local Site = require("../api/site")
 local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").mysterious_dwelling
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 
 local gold = C.resource.gold
 local largest = 2147483647

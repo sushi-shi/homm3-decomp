@@ -467,25 +467,6 @@ void importContext(lua_State* L, EventFrame& frame)
     lua_setreadonly(L, -1, true);
 }
 
-void importCatalog(lua_State* L, const Catalog& catalog)
-{
-    lua_createtable(L, 0, int(catalog.size()));
-    for (const auto& [kind, all] : catalog) {
-        lua_createtable(L, 0, int(all.names.size() + all.ends.size()));
-        for (const auto* list : {&all.names, &all.ends}) {
-            for (const auto& [word, number] : *list) {
-                lua_pushinteger(L, number);
-                lua_setfield(L, -2, word.c_str());
-            }
-        }
-        lua_setreadonly(L, -1, true);
-        Text label = kind;
-        label.front() += 'a' - 'A';
-        lua_setfield(L, -2, label.c_str());
-    }
-    lua_setreadonly(L, -1, true);
-}
-
 void invokeHandler(lua_State* L, EventFrame& frame)
 {
     const auto& h = *frame.handler;

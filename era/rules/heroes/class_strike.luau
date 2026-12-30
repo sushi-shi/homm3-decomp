@@ -66,7 +66,7 @@ local function train(battle: W.Battle, stack: W.Stack, own: Field.Team, order: F
         if o.path == role.prospector then more += 1 end
         if o.master and A.oneOf(o.path, {role.scout, role.prospector, role.lancer}) then more += 1 end
     end
-    if (stack.creature == C.creature.ballista or not Field.engine(stack.creature))
+    if (stack.creature == C.creature.ballista or not C.creatures.siege(stack.creature))
         and A.count(A.sets.Devil, own.leader.worn) == 5 and A.chance(25) then
         more += 1
     end
@@ -100,7 +100,7 @@ local function begin(e: E.Aiming, stack: W.Stack, order: Field.Order)
             })
         end
     end
-    if order == "cast" and target and Combat.commanderFaction(stack.creature) == C.faction.castle
+    if order == "cast" and target and C.creatures.commanderFaction(stack.creature) == C.faction.castle
         and target.count < target.initial and target.tier >= 1 and target.tier <= 7 then
         local chance = resurrection[target.tier] + math.modf((o.traits[Records.trait.spell] - 100) / 4)
         if A.chance(chance) then target.count += math.min(target.initial - target.count, 8 - target.tier) end
@@ -194,7 +194,7 @@ local function reinforce(battle: W.Battle, by: W.Stack, unit: C.Creature, power:
     local helper = battle:summon(by.side, unit, 1, choices[G.roll(1, #choices)])
     if not helper then return false end
     if power <= 0 then return true end
-    local engine = Field.machine(unit)
+    local engine = C.creatures.machine(unit)
     helper.health = math.max(1, A.percent(helper.health, power))
     helper.attack = if engine then A.percent(helper.attack, power) else A.amount(helper.attack * power // 200)
     helper.defense = if engine then A.percent(helper.defense, power) else A.amount(helper.defense * power // 200)
@@ -242,7 +242,7 @@ local function raiseDead(battle: W.Battle, a: W.Stack, d: W.Stack, own: Field.Te
     end
     if standing >= 19 then return end
     local tier = 2 + Magic.thresholds(o.kills, {21, 31, 41, 51})
-    local unit = Combat.native(C.faction.necropolis, if o.master then G.roll(0, 13) else 2 * G.roll(0, tier))
+    local unit = C.creatures.native(C.faction.necropolis, if o.master then G.roll(0, 13) else 2 * G.roll(0, tier))
     local level = own.leader.level
     local power = 20 * (d.tier - 1) + (if level >= 50 then 2 * level else level) + 2 * o.kills + a.maxDamage // 10
         + 10 * o.magic + o.traits[Records.trait.spell]
@@ -270,7 +270,7 @@ local function after(e: E.Attacked, _: E.AttackedResult)
         end
     end
     -- Neither the fire of a Magog nor the cloud of a Lich gets any further.
-    if (e.ranged and Combat.burstingShot(a.creature)) or kept.opening:on(a.side) then return end
+    if (e.ranged and C.creatures.burstingShot(a.creature)) or kept.opening:on(a.side) then return end
     local own = Field.team(battle, a.side)
     local officer = own ~= nil and Magic.officer(a.creature)
     if own and not e.ranged and (a == battle.active or e.role == "reply") and d.count > 1 and d:is(trait.alive) and not d:is(trait.done)
@@ -362,7 +362,7 @@ local function general(battle: W.Battle, stack: W.Stack, order: Field.Order, tar
     end
     if not o.master or not stack.alive or not target or target.alive or not Magic.officer(target.creature) then return end
     for _, ally in ipairs(battle:stacks(stack.side)) do
-        if not ally.alive or Field.engine(ally.creature) then continue end
+        if not ally.alive or C.creatures.siege(ally.creature) then continue end
         ally.attack += 4
         ally.defense += 4
         ally.speed += 1

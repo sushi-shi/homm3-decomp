@@ -4,7 +4,6 @@
 -- rage of a Werewolf. Chances that the engine rolls itself, such as the life
 -- that a Blood Dragon drains, are definitions in creature_talents.json.
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local W = require("../api/world")
@@ -34,7 +33,7 @@ local riseOne, riseMany = C.phrase.lifeDrainRaiseOneSuffix, C.phrase.lifeDrainRa
 local function devour(ghost: W.Stack, target: W.Stack, killed: number, lost: number)
     local kind, health = game:creature(ghost.creature), ghost.health
     if lost > 0 and kind and not target:is(trait.clone) and not target:is(trait.catapult)
-        and target.creature ~= unit.ghost and not Combat.emissary(target.creature) then
+        and target.creature ~= unit.ghost and not C.creatures.emissary(target.creature) then
         local gained = math.min(lost, killed * health + ghost.wound)
         local rest = ghost.wound - gained
         local souls = if rest < 0 then 1 + (-rest - 1) // health else 0
@@ -73,7 +72,7 @@ end
 -- others do that.
 local function again(e: E.StackNumber, r: E.StackNumberResult)
     local stack = e.stack
-    if Combat.commander(stack.creature) and stack:is(trait.shootingArmy) and stack:is(trait.twoAttacks) then r.value += 1 end
+    if C.creatures.commander(stack.creature) and stack:is(trait.shootingArmy) and stack:is(trait.twoAttacks) then r.value += 1 end
 end
 
 -- ------------------------------------------------------- a Santa Gremlin

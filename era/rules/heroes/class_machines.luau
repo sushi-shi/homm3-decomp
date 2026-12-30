@@ -18,7 +18,7 @@ local Notes = require("../battle/machine_notes")
 local Profiles = require("../battle/machine_profiles")
 local game, ui = W.game, W.ui
 
-local machine = Field.machine
+local machine = C.creatures.machine
 local upgrade = Records.upgrade
 
 -- What the tent can still give in this battle, and what it has given. The

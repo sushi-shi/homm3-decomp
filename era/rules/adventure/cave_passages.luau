@@ -10,7 +10,6 @@ local journal = require("./cave_journal")
 local rogues = require("./cave_rogues")
 local terrain = require("./cave_terrain")
 local words = require("../api/text").adventure_cave
-local Artifacts = require("../heroes/artifact_kinds")
 
 local gold, creature = C.resource.gold, C.creature
 -- What lies behind a passage. Up to the mirrors it is a chamber with monsters.
@@ -117,7 +116,7 @@ end
 -- War machines and the spell book, at the places 14 to 18, may stay.
 local function unburdened(hero: W.Hero): boolean
     for _, piece in ipairs(hero.worn) do
-        if not Artifacts.kitPlace(piece.place) then return false end
+        if not C.places.kit(piece.place) then return false end
     end
     return #hero.pack == 0
 end

@@ -3,7 +3,6 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local N = require("../api/numbers")
 local W = require("../api/world")
 local State = require("../api/state")
@@ -29,7 +28,7 @@ local function roster(_: E.DayStarted, _r: E.DayStartedResult)
     local pool: {number} = {}
     for id = 0, unit.last do
         local creature = W.game:creature(id)
-        if creature and creature.wanders and Combat.soldier(id) then table.insert(pool, id) end
+        if creature and creature.wanders and C.creatures.soldier(id) then table.insert(pool, id) end
     end
     for _, offer in ipairs(offers) do
         if #pool == 0 then

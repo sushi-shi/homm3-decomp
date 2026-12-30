@@ -6,13 +6,12 @@ local M = require("./class_machines")
 local Magic = require("./class_magic")
 local Book = require("./class_spell_table")
 local Records = require("./class_records")
-local Spells = require("./hero_spells")
 local thresholds = Magic.thresholds
 
 -- These let a share of something through: of a blow, a spell or the speed.
 local function reduction(id: C.Spell): boolean
     return id == C.spell.shield or id == C.spell.airShield
-        or Spells.protection(id) or id == C.spell.muckAndMire
+        or C.spells.protection(id) or id == C.spell.muckAndMire
 end
 
 -- These add points to the numbers of a stack or take them away, from Bless to
@@ -33,13 +32,13 @@ end
 -- continuous scale. Apply each relevant orb to the strength of this spell.
 local fireShieldRates: {C.Amount} = {0, 2, 5, 8, 10, 12, 15, 17, 20}
 local function scaling(h: Records.Adventurer, id: C.Spell, strength: number): number
-    if not Spells.ofHeroes(id) then return 0 end
+    if not C.spells.ofHeroes(id) then return 0 end
     for _, mask in ipairs({C.school.air, C.school.fire, C.school.water, C.school.earth}) do
         if h.worn[Magic.orb(mask)] and bit32.btest(Book.spells[id].schools, mask) then
             strength += 5
         end
     end
-    if Spells.protection(id) then
+    if C.spells.protection(id) then
         return math.min(99, strength // 4 + 7)
     end
     if id == C.spell.backlash then return math.min(100, strength // 4 + 7) end
@@ -68,7 +67,7 @@ local function scaling(h: Records.Adventurer, id: C.Spell, strength: number): nu
     if id == C.spell.prayer then
         return if strength >= 175 then strength // 30 else thresholds(strength, {35, 55, 95, 135})
     end
-    if Spells.elemental(id) then
+    if C.spells.elemental(id) then
         return if strength >= 50 then strength // 25 elseif strength >= 30 then 1 else 0
     end
     return 0

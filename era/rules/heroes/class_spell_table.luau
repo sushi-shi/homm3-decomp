@@ -3,7 +3,6 @@ local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
-local Spells = require("./hero_spells")
 local S = C.spell
 local air, fire, water, earth, all = C.school.air, C.school.fire, C.school.water, C.school.earth, C.school.all
 
@@ -187,10 +186,10 @@ local function define(_: E.Configuring, _r: E.ConfiguringResult)
         one.amountShown = false
         if table.find(renew, id) then one.renews = true end
         -- These combat rules also apply when another mod supplies the sheet.
-        if not Spells.adventure(id) then one.resistible = true end
+        if not C.spells.adventure(id) then one.resistible = true end
         if one.ward == C.item.badgeOfCourage then one.ward = C.item.none end
         if id == S.landMine then one.trap = C.trap.hostile end
-        if Spells.elemental(id) then one:mixSummons(false) end
+        if C.spells.elemental(id) then one:mixSummons(false) end
         local entry = spells[id]
         if replaced or not entry then continue end
         one.level = entry.level
@@ -209,8 +208,8 @@ end
 -- Each threshold is the total practice needed to reach the next rank.
 -- Protections and summoning share their progress across all four schools.
 local function trainingTrack(id: C.Spell): C.Spell
-    if Spells.protection(id) then return S.protectionFromAir end
-    if Spells.elemental(id) then return S.summonFireElemental end
+    if C.spells.protection(id) then return S.protectionFromAir end
+    if C.spells.elemental(id) then return S.summonFireElemental end
     return id
 end
 

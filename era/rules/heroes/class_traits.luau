@@ -18,7 +18,7 @@ return table.freeze({
 
     options = A.options, enabled = A.enabled, oneOf = A.oneOf, amount = A.amount, percent = A.percent,
     weighted = A.weighted, chance = A.chance, tell = A.tell, show = A.show,
-    siegeUnit = A.siegeUnit, fireproof = A.fireproof,
+    fireproof = A.fireproof,
 
     sets = Gear.sets, collections = Gear.collections, regalia = Gear.regalia,
     count = Gear.count, omen = Gear.omen, efficiencyBonus = Gear.efficiencyBonus,

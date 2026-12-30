@@ -75,7 +75,7 @@ end
 -- join or fight, stay as they are.
 local function open(band: W.Object): boolean
     return band.grows and not band.custom and band.amount > 0 and band.mood > C.mood.joins
-        and band.mood <= C.mood.fights and Guard.soldier(band.subtype)
+        and band.mood <= C.mood.fights and C.creatures.soldier(band.subtype)
 end
 
 local function tempers(_: E.MapPrepared, _r: E.MapPreparedResult)
@@ -119,7 +119,7 @@ local function reinforce(e: E.ObjectNumber, r: E.ObjectNumberResult)
     if not unit or Left.lord:get(band) > 0 or band.custom or band.mood <= C.mood.joins
         or unit.tier < 1 or unit.tier > 8 then return end
     r.value = e.base
-    if not Guard.soldier(unit.id) or e.base < 1 then return end
+    if not C.creatures.soldier(unit.id) or e.base < 1 then return end
     local rank = math.min(unit.tier, 7)
     local limit = G.measure("limit", 4000, {
         rank = rank, low = 4000, high = 500000, creature = unit.id, quantity = e.base,

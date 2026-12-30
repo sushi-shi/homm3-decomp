@@ -102,7 +102,8 @@ def declarations():
 
 
 def catalogue():
-    """The names of numbers, `C.spell.decay`, and their types, `C.Spell`."""
+    """The names of numbers, `C.spell.decay`, their types, `C.Spell`, and the
+    parts and relations, `C.spells.strike(id)`."""
     before = former()
     lines = ["--!strict", "-- Generated from era/domains.py. A number that names something, and all its names."]
     for domain in domains.values():
@@ -119,6 +120,11 @@ def catalogue():
             note = f" -- {old}" if old and call == domain.called(number)[0] else ""
             lines.append(f"        {field(call)} = {number},{note}")
         lines.append("    }),")
+        if domain.parts:
+            lines.append(f"    {domain.plural} = table.freeze({{")
+            for part in domain.parts.values():
+                lines.extend([f"        -- {part.doc}", f"        -- {part.words}", f"        {part.name} = {part.luau()},"])
+            lines.append("    }),")
     return "\n".join([*lines, "})", ""])
 
 

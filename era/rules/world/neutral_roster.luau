@@ -8,7 +8,7 @@ local W = require("../api/world")
 local Policy = require("./roster_policy")
 local Settlements = require("./settlements")
 local Prices = require("./factions_rates")
-local Origins = require("../heroes/hero_origins")
+local Origins = require("../api/origins")
 
 local unit, skill, resource, trait = C.creature, C.skill, C.resource, C.trait
 local conflux = C.faction.conflux

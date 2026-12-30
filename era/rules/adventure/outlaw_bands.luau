@@ -3,12 +3,10 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local Combat = require("../api/combat")
 local W = require("../api/world")
 local State = require("../api/state")
 local Goods = require("./mission_goods")
 local Reborn = require("./reborn_specialties")
-local Spells = require("../heroes/hero_spells")
 local words = T.bounty_hunting
 local gold = C.resource.gold
 local U = C.creature
@@ -191,7 +189,7 @@ local function muster(day: number): {Band}?
         -- Eight factions, and two rows of others.
         local group: C.Amount = G.roll(0, 9)
         local place = G.roll(0, 9)
-        local id = if group < C.faction.conflux then Combat.native(group, place) else extraTroops[group - 7][place + 1]
+        local id = if group < C.faction.conflux then C.creatures.native(group, place) else extraTroops[group - 7][place + 1]
         local creature = W.game:creature(id)
         if creature and creature.fightValue <= 0 then
             id = U.rogue
@@ -213,7 +211,7 @@ local function equip(hero: W.Hero, items: number)
     local knowledge = hero:primary(C.primary.knowledge)
     local specialty = Reborn.mastered(hero)
     if knowledge > 3 then hero.book = true end
-    local specialist = Spells.combat(specialty)
+    local specialist = C.spells.combat(specialty)
     if hero.book or specialist then
         if specialist then hero:teach(specialty) end
         local level = math.clamp(math.min(knowledge, hero:skill(C.skill.wisdom) + 2), 2, 5)

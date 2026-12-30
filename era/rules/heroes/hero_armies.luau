@@ -4,7 +4,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
-local Origins = require("./hero_origins")
+local Origins = require("../api/origins")
 
 local skill, item = C.skill, C.item
 
@@ -34,7 +34,7 @@ local function company(hero: W.Hero, budget: number): {W.Creature?}
     local troops: {W.Creature?} = {}
     for i = 1, 3 do troops[i] = W.game.rules:bred(Origins.home(hero), i - 1) end
     local kind = hero.specialty
-    if not Origins.leadsCreatures(kind) then return troops end
+    if not C.specialties.leadsCreatures(kind) then return troops end
     local favorite = W.game:creature(hero.specialtySubject)
     if not favorite or favorite.tier > 6 then return troops end
     -- The map supplies the actual promotion, including nonadjacent

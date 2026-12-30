@@ -7,14 +7,13 @@ local C = require("../api/catalog")
 local Combat = require("../api/combat")
 local T = require("../api/text")
 local W = require("../api/world")
-local Artifacts = require("./artifact_kinds")
+local Artifacts = require("../api/artifacts")
 local A = require("./class_traits")
 local Careers = require("./careers")
 local Field = require("./class_field")
 local Magic = require("./class_magic")
 local Reaction = require("./class_reaction")
 local Records = require("./class_records")
-local Spells = require("./hero_spells")
 local words, battleText = T.advanced_classes.magic, T.advanced_classes.battle
 local spell, skill, trait, kept, percent = C.spell, C.skill, C.trait, Field.kept, A.percent
 local ui = W.ui
@@ -137,7 +136,7 @@ local function masteryEffects(battle: W.Battle, own: Head, d: W.Stack, id: C.Spe
     elseif (id == spell.spontaneousCombustion or id == spell.fireblast) and fire >= C.mastery.master then
         Reaction.ignite(battle, d, 0)
         ui:log(words.targetBurns())
-    elseif Spells.lightning(id) and air >= C.mastery.master then
+    elseif C.spells.lightning(id) and air >= C.mastery.master then
         d:affect(spell.chainLightning, 2, C.mastery.expert)
         ui:log(words.targetShocked())
     end
@@ -153,14 +152,14 @@ end
 -- charges mana, leaves an influence or awards the commander credit.
 local function damage(e: E.Damaging, r: E.DamagingResult)
     local battle, d, id, live = e.battle, e.target, e.spell, not e.estimate
-    if Spells.ofCreatures(id) then return end
+    if C.spells.ofCreatures(id) then return end
     local side, amount = battle.control, r.amount
     local own, foe = Field.head(battle, side), Field.head(battle, Combat.enemy(side))
     local home = if d.side == side then own else foe
     local order = Field.current(battle)
     if not live then order = if e.source then "cast" elseif e.hero and battle:human(side) then "hero" else "none" end
     local a = if live then battle.active else e.source
-    local cast, officer, reduced = order == "hero" and Spells.combat(id), Magic.officer(d.creature), false
+    local cast, officer, reduced = order == "hero" and C.spells.combat(id), Magic.officer(d.creature), false
     local function critical(o: Records.Officer)
         return Magic.critical(assert(own).leader, if foe then foe.leader else nil, o, W.game.magicWeek,
             d:effect(spell.chainLightning) > 0)
@@ -184,7 +183,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
         end
         local power, gold = Field.power(side, own.hero), kept.gold:get(side)
         -- A Brute values the army it aimed at even if the spell hits another stack.
-        if live and Combat.commanderFaction(a.creature) == Records.passive.gold and gold < 1000000
+        if live and C.creatures.commanderFaction(a.creature) == Records.passive.gold and gold < 1000000
             and aim and aim.alive then
             local owner = if aim.side == side then own else foe
             local arrow = Magic.share(own.leader, spell.magicBolt, power, upgrade(spell.magicBolt))
@@ -223,7 +222,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
         if own.leader.human and side ~= d.side then
             local odds = critical(Field.chief(battle, own))
             if A.chance(odds.chance) then
-                amount = percent(amount, if Spells.fieldWide(id) then odds.power - 25 else odds.power)
+                amount = percent(amount, if C.spells.fieldWide(id) then odds.power - 25 else odds.power)
                 d:show(C.effect.poof)
             end
         end
@@ -242,7 +241,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
     if cast and own then
         if live and amount > 0 and not battle.quick then masteryEffects(battle, own, d, id, amount) end
         amount = weekDamage(amount, W.game.magicWeek, own, id, live)
-        if amount > 0 and Field.machine(d.creature) and Magic.bolt(id) then
+        if amount > 0 and C.creatures.machine(d.creature) and Magic.bolt(id) then
             local ward, hardened = Careers.machine[Records.upgrade.magicResistance]:get(own.hero), Careers.resistance
             if live and ward == Records.grade.ultimate and hardened:get(own.hero) < own.leader.level
                 and amount > d.health then
@@ -268,7 +267,7 @@ local machines = {C.creature.ammoCart, C.creature.ballista, C.creature.firstAidT
 local function resistance(e: E.StackNumber, r: E.StackNumberResult)
     local battle, d, chance = e.battle, e.stack, r.value
     local home, foe = Field.head(battle, d.side), Field.head(battle, Combat.enemy(d.side))
-    if foe and not e.friendly and not Field.engine(d.creature) and (e.spell ~= spell.forgetfulness or d:is(trait.shootingArmy)) then
+    if foe and not e.friendly and not C.creatures.siege(d.creature) and (e.spell ~= spell.forgetfulness or d:is(trait.shootingArmy)) then
         chance = math.max(0, chance - Magic.piercing(foe.leader))
     end
     if home and not e.friendly then
@@ -296,7 +295,7 @@ local function resistance(e: E.StackNumber, r: E.StackNumberResult)
             end
         end
     end
-    if home and Field.machine(d.creature) and Magic.bolt(e.spell)
+    if home and C.creatures.machine(d.creature) and Magic.bolt(e.spell)
         and Careers.machine[Records.upgrade.magicResistance]:get(home.hero) >= Records.grade.second then chance = 100 end
     r.value = math.clamp(chance, 0, 100)
 end

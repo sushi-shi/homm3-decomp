@@ -166,7 +166,7 @@ local function officers(e: E.BattleSetup, _: E.BattleSetupResult)
         local player = battle:player(side) or game.current
         if not player or player.human then continue end
         for _, stack in ipairs(battle:stacks(side)) do
-            if stack.alive and Combat.commander(stack.creature, side) then
+            if stack.alive and Combat.commands(stack.creature, side) then
                 strengthen(stack, plan)
                 break
             end

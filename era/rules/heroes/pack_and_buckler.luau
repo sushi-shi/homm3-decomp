@@ -4,11 +4,10 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local W = require("../api/world")
-local Artifacts = require("./artifact_kinds")
 local Inventory = require("./relic_inventory")
 
 local item = C.item
-local income = Artifacts.income
+local income = C.items.income
 
 local function pocket(_: E.Configuring, _r: E.ConfiguringResult)
     for id = item.everflowingCrystalCloak, item.cornucopia do
