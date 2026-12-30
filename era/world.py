@@ -1383,7 +1383,8 @@ var("Button", "covers", TEXT, "A label of the hero screen that the button hides:
 var("Button", "beside", BOOL, "Only there while the town menu has its place beside the town.")
 
 entity("Item", "WindowItem", "Something in a window a rule opened.")
-var("Item", "text", TEXT, "The text of a text, a label or a line to write in. The rows of a list, one per line.")
+var("Item", "text", TEXT, "The text of a text, a label or a line to write in. The rows of a list, one per line. "
+    "In a text `{~Red}` to `{~}` colors a part, with the names that WoG's texts use.")
 var("Item", "frame", INT, "The frame of a .def file.")
 var("Item", "picture", TEXT, "The file of a picture or button. A new one has to be of the same type and keeps the size.")
 var("Item", "x", INT, "Left edge in the window.")

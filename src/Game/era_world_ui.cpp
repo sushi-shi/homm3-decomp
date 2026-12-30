@@ -809,6 +809,8 @@ public:
         m_line = head.number(10) > 0 ? laidOut(head.number(10)) : NULL;
         if (m_line && m_line->type != WindowItem::Text)
             m_line = NULL;
+        // The table has a filler where nothing is told yet.
+        tellHint();
     }
 
     virtual ~ScriptWindow()
@@ -1195,8 +1197,8 @@ int windowText(ScriptWindow& self, Call& c)
         return fault(c, outside);
     WindowItem* item = self.add(WindowItem::Text, c.args[0], c.args[1], c.args[2], c.args[3]);
     if (item)
-        self.part(new textWidget(item->x, item->y, item->width, item->height, c.text, "medfont.fnt", font::PRIMARY,
-                                 item->id(WindowItem::Main), middle));
+        self.part(new textWidget(item->x, item->y, item->width, item->height, colorTags(c.text).c_str(), "medfont.fnt",
+                                 font::PRIMARY, item->id(WindowItem::Main), middle));
     return given(c, item);
 }
 
@@ -1453,7 +1455,7 @@ int itemTextSet(WindowItem& self, Call& c)
     }
     textWidget* text = textOf(self);
     if (text)
-        text->SetText(c.text);
+        text->SetText(self.type == WindowItem::Entry ? c.text : colorTags(c.text).c_str());
     else if (self.type == WindowItem::Button)
         static_cast<button*>(self.window->find(self, WindowItem::Main))->SetText(c.text);
     else

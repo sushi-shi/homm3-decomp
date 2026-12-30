@@ -188,6 +188,10 @@ local function study(hero: W.Hero): boolean
         local item = w:part(i)
         if item then item.text = text end
     end
+    -- The list of fire spells needs the place that the table gives to the
+    -- last line. Below the shorter one of Earth there is room.
+    local shared = w:part(#texts)
+    if shared then shared.x = 272 end
     local done = w:part(30722)
     local item: W.Item?
     repeat item = w:wait() until not item or item == done

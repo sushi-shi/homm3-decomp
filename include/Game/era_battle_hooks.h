@@ -132,6 +132,8 @@ int fixedShot();
 bool bombarded();
 int blastDamage(int spell, int usual);
 int blastReaches(const army& target, int spell);
+// Draws the field if a rule has changed how many creatures a stack has.
+void showCounts();
 }
 void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, int power);
 // A spell is about to strike the one enemy that it was aimed at. The stack

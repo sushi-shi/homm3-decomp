@@ -36,7 +36,7 @@ end
 local tracks = {A.Warrior, A.Mage, A.Explorer, A.Hunter, A.Druid, A.Battlemage}
 local start = {41, 71, 91}
 -- The skills that the hero has stand in the color of their track.
-local learned = {14, 17, 16} -- red, blue and green
+local learned = {"{~Red}", "{~DodgerBlue}", "{~LimeGreen}"}
 local skills = {
     {22, 23, 1, 19, 6, 9, 20, 10, 26, 12},
     {25, 24, 7, 8, 18, 14, 15, 16, 17, 12},
@@ -65,9 +65,7 @@ local function points(hero: W.Hero)
             local last = j == 10 and i > 1
             local item = if last then 59 + 2 * (i - 1) else start[i] + j - 1
             local name = A.lessonName(id)
-            write(w, item, name)
-            local line = w:part(item)
-            if line and hero:rank(id) ~= 0 then line.color = learned[i] end
+            write(w, item, if hero:rank(id) ~= 0 then learned[i] .. name .. "{~}" else name)
             local worth = ""
             for _, value in ipairs(A.careers[id].points) do worth ..= tostring(value) .. " " end
             write(w, item + (if last then 1 else 10), worth)

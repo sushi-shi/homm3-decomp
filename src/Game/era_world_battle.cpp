@@ -83,6 +83,23 @@ static bool onScreen(const combatManager& battle)
     return visible(battle) && battle.status == baseManager::STATUS_ACTIVE;
 }
 
+// The number under a stack stays as it was drawn until the field is drawn
+// again. A rule has changed one.
+static bool s_recounted;
+
+static void recounted(const army& stack)
+{
+    woundSeen(stack);
+    s_recounted = true;
+}
+
+void showCounts()
+{
+    if (s_recounted && gpCombatManager && onScreen(*gpCombatManager))
+        gpCombatManager->DrawFrame();
+    s_recounted = false;
+}
+
 
 // -------------------------------------------------------- timed changes
 
@@ -675,7 +692,7 @@ int stackCountSet(army& self, Call& c)
     if (c.args[0] < 1 || c.args[0] > self.origNumTroops)
         return refuse(c, "a stack has 1 to its initial number of creatures");
     self.numTroops = c.args[0];
-    woundSeen(self);
+    recounted(self);
     return Done;
 }
 
@@ -897,7 +914,7 @@ int stackMend(army& self, Call& c)
     // Rounding up once leaves no wound for whole creatures.
     self.numTroops = 1 + int((life - 1) / hp);
     self.residualDamage = int(__int64(self.numTroops) * hp - life);
-    woundSeen(self);
+    recounted(self);
     return number(c, self.numTroops - before);
 }
 

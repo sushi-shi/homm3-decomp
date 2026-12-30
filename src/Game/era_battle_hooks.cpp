@@ -258,6 +258,7 @@ void battleStart(combatManager&)
     BattleStarted e = {0};
     BattleStartedResult r;
     emit(e, r);
+    World::showCounts();
 }
 
 void roundStart(combatManager&)
@@ -270,6 +271,7 @@ void roundStart(combatManager&)
     RoundStarted e = {0};
     RoundStartedResult r;
     emit(e, r);
+    World::showCounts();
 }
 
 void stackEntered(const army& stack)
@@ -292,6 +294,7 @@ void stackReady(const army& stack)
     StackReadyResult r;
     if (e.stack > 0)
         emit(e, r);
+    World::showCounts();
 }
 
 void stackTurn(combatManager&, const army& stack, bool again)
@@ -421,6 +424,7 @@ void ordered(combatManager& battle, int actor, int order, int hex, int target)
     e.target = World::findStack(target) ? target : -1;
     OrderedResult r;
     emit(e, r);
+    World::showCounts();
 }
 
 bool hasProposals()
