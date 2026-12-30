@@ -300,7 +300,9 @@ int uiInput(Call& c)
         return fault(c, "a line holds 1 to 63 characters");
     if (!watching())
         return refuse(c, "nobody can answer");
-    return askText(c.text, c.more, line, c.args[2] + 1) ? words(c, line) : refuse(c, "cancelled");
+    // The window has no line to write into without words above it.
+    const char* prompt = *c.more ? c.more : " ";
+    return askText(c.text, prompt, line, c.args[2] + 1) ? words(c, line) : refuse(c, "cancelled");
 }
 
 int uiPopup(Call& c)
@@ -670,12 +672,19 @@ class ScriptWindow : public FrameWindow {
         self.DrawWindow(true);
     }
 
-    // The first item of a layout with a number stands for all that share it,
-    // such as the two buttons under each other for Enter and Escape.
-    WindowItem* itemOf(int id)
+    // The item that a widget belongs to.
+    WindowItem* touched(int id)
     {
         const unsigned at = unsigned(id - WindowItem::First) / WindowItem::Parts;
-        WindowItem* item = id >= WindowItem::First && at < m_items.size() ? m_items[at] : NULL;
+        return id >= WindowItem::First && at < m_items.size() ? m_items[at] : NULL;
+    }
+
+    // The first item of a layout with a number stands for all that share it,
+    // such as a picture and the button on it, or the two buttons under each
+    // other for Enter and Escape.
+    WindowItem* itemOf(int id)
+    {
+        WindowItem* item = touched(id);
         return item && item->layout >= 0 ? laidOut(item->layout) : item;
     }
 
@@ -862,9 +871,11 @@ public:
     {
         outline(item.x, item.y, item.width, item.height, item.id(WindowItem::Edge), dull());
     }
+    // A frame marks what it surrounds and leaves the mouse to it.
     void thin(const WindowItem& item)
     {
         outline(item.x, item.y, item.width, item.height, item.id(WindowItem::Main), dull());
+        find(item, WindowItem::Main)->send_message(widget::WIDGET_CLEAR_STATUS, widget::WIDGET_ACTIVE);
     }
 
     // The rows are widgets for as long as the window lives. Only the
@@ -929,6 +940,8 @@ public:
                 one->set_visible(shown);
         if (item.type == WindowItem::List)
             fillList(item);
+        if (item.type == WindowItem::Outline)
+            find(item, WindowItem::Main)->send_message(widget::WIDGET_CLEAR_STATUS, widget::WIDGET_ACTIVE);
         m_changed = true;
     }
 
@@ -960,7 +973,7 @@ public:
                 const WindowItem& one = *m_items[i];
                 if (one.clickable && one.enabled && one.visible &&
                     std::find(one.keys.begin(), one.keys.end(), int(msg.codeX)) != one.keys.end())
-                    return finishWait(msg, m_items[i], false);
+                    return finishWait(msg, itemOf(one.id(WindowItem::Main)), false);
             }
         if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_ESCAPE && !m_cancel)
             return finishWait(msg, NULL);
@@ -976,7 +989,8 @@ public:
             explain(*item);
             return MESSAGE_DISPATCH_CONSUME;
         }
-        if (msg.codeX != widget::WIDGET_DESELECT || !item->clickable || !item->enabled)
+        const bool clickable = item->clickable || touched(msg.codeY)->clickable;
+        if (msg.codeX != widget::WIDGET_DESELECT || !clickable || !item->enabled)
             return MESSAGE_DISPATCH_CONSUME;
         if (item->type == WindowItem::List) {
             const int part = msg.codeY - item->id(WindowItem::Row);
@@ -1149,20 +1163,6 @@ int windowPart(ScriptWindow& self, Call& c)
 }
 
 int windowRight(ScriptWindow& self, Call& c) { return number(c, self.rightClicked()); }
-
-int windowBackdrop(ScriptWindow& self, Call& c)
-{
-    enum { Behind = 0 };
-    if (!plainName(c.text) || isSprite(c.text))
-        return fault(c, "a backdrop is the name of a .pcx file without a folder");
-    if (!self.GetWidget(Behind))
-        return fault(c, "only a window that a mod has laid out has a picture behind it");
-    if (!havePicture("of a rule", c.text, false))
-        return refuse(c, "the picture is missing");
-    self.GetWidget(Behind)->send_message(widget::WIDGET_SET_IMAGE, reinterpret_cast<int>(c.text));
-    self.changed();
-    return Done;
-}
 
 int windowShow(ScriptWindow& self, Call& c)
 {

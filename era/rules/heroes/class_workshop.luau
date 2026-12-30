@@ -84,6 +84,7 @@ end
 
 -- The window of the mod, by the numbers of its items:
 --
+--     0           the room behind everything
 --     1 to 15     three upgrades: picture, name, frame, level and sign
 --     23 to 28    the words for 100 to 104 and for the way out
 --     37 to 49    the chosen upgrade, hidden without one
@@ -131,7 +132,7 @@ local function furnish(w: World.Window, shop: number)
     write(w, 27, shopName(1 - shop))
     write(w, 28, text.exit())
     if shop == enchanter then
-        w:backdrop("dl_wm_1.pcx")
+        part(w, 0, function(item) item.picture = "dl_wm_1.pcx" end)
         for _, number in ipairs({1, 2, 3, 41}) do draw(w, number, 0, "wm_ench.def") end
         draw(w, 103, 0, "enchant.def")
         draw(w, 104, 0, "upgrsmth.def")
