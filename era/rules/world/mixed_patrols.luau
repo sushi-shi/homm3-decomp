@@ -3,7 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
-local U = C.creature
+local U, F = C.creature, C.faction
 local W = require("../api/world")
 local Guard = require("./guard_helpers")
 local game, monster = W.game, C.object.monster
@@ -11,21 +11,21 @@ local game, monster = W.game, C.object.monster
 -- A neutral's recruiting preference belongs to this encounter. It never
 -- changes the creature's native terrain or alignment in a hero army.
 local homes: {[C.Creature]: C.Faction} = {
-    [U.halfling] = 0, [U.peasant] = 0, [U.rogue] = 0, [U.warZealot] = 0,
-    [U.faerieDragon] = 1, [U.sharpshooter] = 1, [U.sylvanCentaur] = 1,
-    [U.goldGolem] = 2, [U.diamondGolem] = 2, [U.azureDragon] = 2,
-    [U.enchanter] = 2, [U.arcticSharpshooter] = 2, [U.santaGremlin] = 2,
-    [U.lavaSharpshooter] = 3, [U.hellSteed] = 3,
-    [U.mummy] = 4, [U.ghost] = 4, [U.nightmare] = 4, [U.dracolich] = 4,
-    [U.boar] = 6, [U.nomad] = 6, [U.troll] = 6, [U.werewolf] = 6,
-    [U.rustDragon] = 7, [U.gorynych] = 7,
-    [U.crystalDragon] = 8, [U.fireMessenger] = 8, [U.earthMessenger] = 8,
-    [U.airMessenger] = 8, [U.waterMessenger] = 8, [U.sorceress] = 8,
+    [U.halfling] = F.castle, [U.peasant] = F.castle, [U.rogue] = F.castle, [U.warZealot] = F.castle,
+    [U.faerieDragon] = F.rampart, [U.sharpshooter] = F.rampart, [U.sylvanCentaur] = F.rampart,
+    [U.goldGolem] = F.tower, [U.diamondGolem] = F.tower, [U.azureDragon] = F.tower,
+    [U.enchanter] = F.tower, [U.arcticSharpshooter] = F.tower, [U.santaGremlin] = F.tower,
+    [U.lavaSharpshooter] = F.inferno, [U.hellSteed] = F.inferno,
+    [U.mummy] = F.necropolis, [U.ghost] = F.necropolis, [U.nightmare] = F.necropolis, [U.dracolich] = F.necropolis,
+    [U.boar] = F.stronghold, [U.nomad] = F.stronghold, [U.troll] = F.stronghold, [U.werewolf] = F.stronghold,
+    [U.rustDragon] = F.fortress, [U.gorynych] = F.fortress,
+    [U.crystalDragon] = F.conflux, [U.fireMessenger] = F.conflux, [U.earthMessenger] = F.conflux,
+    [U.airMessenger] = F.conflux, [U.waterMessenger] = F.conflux, [U.sorceress] = F.conflux,
 }
 local function home(id: C.Creature, faction: C.Faction): C.Faction
-    if faction >= 0 and faction < 9 then return faction end
+    if faction >= 0 and faction < F.count then return faction end
     if id >= U.supremeArchangel and id <= U.sacredPhoenix then return id - U.supremeArchangel end
-    return homes[id] or -1
+    return homes[id] or F.neutral
 end
 
 -- Factions whose creatures march together: Castle and Rampart, Tower and
@@ -33,7 +33,8 @@ end
 -- Fortress.
 type Alliance = number
 local alliance = table.freeze({light = 0, magic = 1, darkness = 2, wilderness = 3})
-local allies: {Alliance} = {0, 0, 1, 2, 2, 2, 3, 3, 1}
+local allies: {Alliance} = {alliance.light, alliance.light, alliance.magic, alliance.darkness, alliance.darkness,
+    alliance.darkness, alliance.wilderness, alliance.wilderness, alliance.magic}
 local function affinity(a: C.Faction, b: C.Faction): C.Amount
     if a == b then return 2 end
     if a >= 0 and b >= 0 and allies[a + 1] == allies[b + 1] then return 1 end
@@ -138,7 +139,7 @@ local function patrols(e: E.TurnStarted, _: E.TurnStartedResult)
     for _, band in ipairs(game:objects(monster)) do
         local lead, army = known[band.subtype], band.guards
         if band.kind == monster and lead and army and #army.troops == 1
-            and not band.custom and band.grows and band.mood > 0 then muster(band, army, lead, list) end
+            and not band.custom and band.grows and band.mood > C.mood.joins then muster(band, army, lead, list) end
     end
 end
 
@@ -182,8 +183,8 @@ local function scout(e: E.Looking, r: E.LookingResult)
     for _, troop in ipairs(troops) do
         if troop.creature ~= unit.id then mixed = true end
     end
-    local exact = identified or scouting >= 2
-    if not e.popup or not formed or not reports or (not identified and scouting < 3) then
+    local exact = identified or scouting >= C.mastery.advanced
+    if not e.popup or not formed or not reports or (not identified and scouting < C.mastery.expert) then
         local size = quantity(count, exact)
         local force = if mixed then S.led({unit = unit.plural}) else unit.plural
         r.text = if e.label then "{" .. size .. "}\n" .. force else size .. " " .. force

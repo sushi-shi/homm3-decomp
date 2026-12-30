@@ -10,7 +10,7 @@ local game, O = W.game, C.object
 local function rarities(_: E.Configuring, _r: E.ConfiguringResult)
     for _, id in ipairs({I.slavasRingOfPower, I.crimsonShieldOfRetribution}) do
         local artifact = W.game:artifact(id)
-        if artifact then artifact.quality = 3 end
+        if artifact then artifact.quality = C.quality.major end
     end
 end
 
@@ -70,13 +70,14 @@ local function choose(old: W.Artifact, counters: Counters, stock: {[C.Item]: boo
             return draw(counters, tally.sets, stock), false
         end
         return nil, false
-    elseif quality == 4 then
+    elseif quality == C.quality.relic then
         return if due(counters, tally.relics) then draw(counters, tally.relics, stock) else nil, false
     end
     local item: C.Item? = nil
-    if quality == 3 and due(counters, tally.majors) then item = draw(counters, tally.majors, stock) end
-    if quality == 2 and due(counters, tally.minors) then item = draw(counters, tally.minors, stock) end
-    if item or not officer or quality < 1 or quality > 3 or not due(counters, tally.officers) then
+    if quality == C.quality.major and due(counters, tally.majors) then item = draw(counters, tally.majors, stock) end
+    if quality == C.quality.minor and due(counters, tally.minors) then item = draw(counters, tally.minors, stock) end
+    if item or not officer or quality < C.quality.treasure or quality > C.quality.major
+        or not due(counters, tally.officers) then
         return item, false
     end
     item = draw(counters, tally.officers, stock)
@@ -123,7 +124,7 @@ local function scatter(_: E.MapPrepared, _: E.MapPreparedResult)
         if id then
             local item = game:artifact(id)
             if not object:replace(O.artifact, id) then continue end
-            if minor and item then item.quality = 2 end
+            if minor and item then item.quality = C.quality.minor end
         end
         counters = trial
     end

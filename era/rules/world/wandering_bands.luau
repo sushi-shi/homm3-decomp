@@ -47,7 +47,8 @@ local function promote(e: E.TurnStarted, _: E.TurnStartedResult)
     if not e.first or game.day ~= 1 then return end
     for _, band in ipairs(bands()) do
         local unit, count, mood = game:creature(band.subtype), band.amount, band.mood
-        if not unit or band.custom or not band.grows or mood <= 0 or mood >= 10 or count < 2 or unit.fightValue <= 0 then
+        if not unit or band.custom or not band.grows or mood <= C.mood.joins or mood >= C.mood.fights
+            or count < 2 or unit.fightValue <= 0 then
             continue
         end
         local tier = unit.tier
@@ -73,14 +74,16 @@ end
 -- Bands that the map's author described, that never grow, or that always
 -- join or fight, stay as they are.
 local function open(band: W.Object): boolean
-    return band.grows and not band.custom and band.amount > 0 and band.mood > 0 and band.mood <= 10
-        and Guard.soldier(band.subtype)
+    return band.grows and not band.custom and band.amount > 0 and band.mood > C.mood.joins
+        and band.mood <= C.mood.fights and Guard.soldier(band.subtype)
 end
 
 local function tempers(_: E.MapPrepared, _r: E.MapPreparedResult)
     if not G.enabled("relentless_bands") then return end
     for _, band in ipairs(game:objects(monster)) do
-        if open(band) and band.mood < 10 then band.mood = math.min(10, band.mood + G.roll(1, 3)) end
+        if open(band) and band.mood < C.mood.fights then
+            band.mood = math.min(C.mood.fights, band.mood + G.roll(1, 3))
+        end
     end
 end
 
@@ -103,8 +106,9 @@ end
 
 local function standGround(e: E.ObjectNumber, r: E.ObjectNumberResult)
     local band = e.object
-    if band.custom or not band.grows or Left.lord:get(band) > 0 or band.mood <= 0 or band.mood > 10 then return end
-    r.value = 1
+    if band.custom or not band.grows or Left.lord:get(band) > 0 or band.mood <= C.mood.joins
+        or band.mood > C.mood.fights then return end
+    r.value = C.flag.yes
 end
 
 -- The rule sees the size after a week's growth before the limit of 4,000,
@@ -112,7 +116,8 @@ end
 local function reinforce(e: E.ObjectNumber, r: E.ObjectNumberResult)
     local band = e.object
     local unit = game:creature(e.id)
-    if not unit or Left.lord:get(band) > 0 or band.custom or band.mood <= 0 or unit.tier < 1 or unit.tier > 8 then return end
+    if not unit or Left.lord:get(band) > 0 or band.custom or band.mood <= C.mood.joins
+        or unit.tier < 1 or unit.tier > 8 then return end
     r.value = e.base
     if not Guard.soldier(unit.id) or e.base < 1 then return end
     local rank = math.min(unit.tier, 7)
@@ -125,7 +130,7 @@ end
 -- On Mondays one in six basic bands is upgraded, but no more than a
 -- twentieth of all bands on the map.
 local function training(e: E.TurnStarted, _: E.TurnStartedResult)
-    if not e.first or game.weekday ~= 1 or game.day <= 1 then return end
+    if not e.first or game.weekday ~= C.weekday.monday or game.day <= 1 then return end
     local all = bands()
     local left = (#all + 19) // 20
     for _, band in ipairs(all) do
@@ -133,7 +138,7 @@ local function training(e: E.TurnStarted, _: E.TurnStartedResult)
         local unit = game:creature(band.subtype)
         local upgrade = if unit then unit.townUpgrade else nil
         local army = band.guards
-        if not unit or not upgrade or not army or band.custom or not band.grows or band.mood <= 0
+        if not unit or not upgrade or not army or band.custom or not band.grows or band.mood <= C.mood.joins
             or army:count(unit.id) == 0 then continue end
         if G.roll(1, 6) == 1 and band:become(upgrade.id) then left -= 1 end
     end
@@ -144,7 +149,7 @@ end
 local reinforced = State.game("wild_reinforcements.week")
 local function wild(e: E.TurnStarted, _: E.TurnStartedResult)
     local week = (game.month - 1) * 4 + game.week
-    if not e.first or game.weekday ~= 1 or week < 2 or week == reinforced:get() then return end
+    if not e.first or game.weekday ~= C.weekday.monday or week < 2 or week == reinforced:get() then return end
     reinforced:set(week)
     for _, band in ipairs(bands()) do
         local unit, count = game:creature(band.subtype), band.amount
