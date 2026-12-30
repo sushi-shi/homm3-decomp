@@ -150,13 +150,20 @@ panels then stay up for the whole battle and follow each action
 Not with the creature information switched off in the combat options,
 in quick combat or in the tutorial.
 
-## Berserk shooters
+## Berserk creatures
 
 With HD+ (`<HD+> = 1`, the default) a berserk shooter measures its
 distance to the other stacks from both hexes of a two-hex creature, its
 own and the target's, and aims at the nearer half of a two-hex target;
 when both halves are as near, a random draw picks one. This changes the
 battle's later random results from that shot on.
+
+A berserk creature that strikes looks for a way to both hexes of a
+two-hex target and takes the shorter, or a random one when both are as
+long. The original tries the target's main hex only and skips the turn
+when that one is closed. When the place it would strike from lies in the
+moat and is within its reach, it strikes at once; in the original it only
+walks there this turn.
 
 The new-installation combat defaults (fastest speed, hex grid, movement
 and pointer shadows) come with the HD settings (see `SetGameDefaults`).
