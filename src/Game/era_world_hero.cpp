@@ -873,7 +873,14 @@ int heroTeleport(hero& self, Call& c)
         return refuse(c, "the hero cannot stand there");
     // The way to the new place may have changed with the map.
     settle();
+    const THeroID shown = gpGame->GetCurrHeroId();
     gpAdvManager->TeleportTo(&self, squarePoint(c.args[0]), NULL, false, true, false);
+    // The game takes whom it moves for the hero of the player whose turn it is.
+    if (self.playerOwner != giCurPlayer) {
+        gpAdvManager->DemobilizeCurrHero(false, true);
+        gpCurPlayer->currHero = eHeroNone;
+        gpAdvManager->SetHeroContext(shown, 0, false, true);
+    }
     return Done;
 }
 
