@@ -93,7 +93,8 @@ const char* g_campaignBuildingIconNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
     {
     // Retail bug: the forts, the halls, the Lookout Tower and the Skyship
     // show a placeholder. Their files are called "BoTCast1.pcx",
-    // "BoTHall1.pcx", "BoTCastW.pcx" and "BoTGrail.pcx".
+    // "BoTHall1.pcx", "BoTCastW.pcx" and "BoTGrail.pcx". ERA mends the
+    // Lookout Tower, see get_bonus_image_name.
     "BoTGld1.pcx", "BoTGld2.pcx", "BoTGld3.pcx", "BoTGld4.pcx", "BoTGld5.pcx", "BoTTav.pcx", "", "BoTCas1.pcx",
     "BoTCas2.pcx", "BoTCas3.pcx", "BoTHal1.pcx", "BoTHal2.pcx", "BoTHal3.pcx", "BoTHal4.pcx", "BoTMark.pcx", "BoTMarkS.pcx",
     "BoTBlack.pcx", "BoTMarkA.pcx", "BoTGa1H.pcx", "BoTGa2h.pcx", "", "BoTCasW.pcx", "BoTGldL.pcx", "BoTGldW.pcx",
@@ -412,6 +413,9 @@ bool t_start_building_bonus::bonus_is_bitmap() const
 
 const char* t_start_building_bonus::get_bonus_image_name() const
 {
+    // Data/Redirections/Missing/era.json. A scenario does not run yet here.
+    if (m_town == eTownTower && m_building == const_watchtower && Era::installed())
+        return "BoTCastW.pcx";
     return g_campaignBuildingIconNames[m_town][m_building];
 }
 
