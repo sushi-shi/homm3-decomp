@@ -212,6 +212,11 @@ void refreshTown()
     gpTownManager->townWindow->UpdateTownLocators();
     gpTownManager->townWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, TTownScreenWindow::TOWN_NAME_ID,
                                                 reinterpret_cast<int>(gpTownManager->currTown->cName.c_str()));
+    // A rule may have given the town another faction, and so another look.
+    if (gpTownManager->loadedTownType != gpTownManager->currTown->GetTownType()) {
+        gpTownManager->ChangeTown(true);
+        return;
+    }
     // A rule may have built something or torn it down.
     gpTownManager->ShowBuildings();
     gpTownManager->RedrawTownScreen();
