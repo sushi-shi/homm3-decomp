@@ -134,7 +134,7 @@
   "death_chamber": {
     "media": "wog",
     "events": {
-      "MapPrepared": {"rule": "undead_court.begin", "priority": 9000},
+      "MapPrepared": {"rule": "undead_court.begin", "priority": 470},
       "DayStarted": "undead_court.dawn",
       "Looking": "undead_court.look",
       "Weighing": "undead_court.weigh",
@@ -206,7 +206,7 @@
   "fishing_well": {
     "exclusive": "wellService",
     "events": {
-      "MapPrepared": {"rule": "well_catches.begin", "priority": 9100},
+      "MapPrepared": {"rule": "well_catches.begin", "priority": 490},
       "Looking": "well_catches.look",
       "Weighing": "well_catches.weigh",
       "Visiting": "well_catches.visit",
