@@ -46,6 +46,7 @@
 #define USER_DEFAULT_SCREEN_DPI 96
 #endif
 
-// Windows gives no thread this id.
-const DWORD NO_THREAD_ID = 0;
+// Windows gives no thread this id. A macro like the names above: C files
+// include this header too, where a const would be defined once in each.
+#define NO_THREAD_ID 0
 #endif
