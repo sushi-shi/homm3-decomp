@@ -2751,17 +2751,23 @@ void TSingleSelectionWindow::CreateHDRandomMapWidgets()
         font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     added.push_back(new CHotspotWidget(161, 56, 232, 20, RMG_TEMPLATE_HOTSPOT_ID));
 
+    // Both of these texts stand in braces. HD draws them in the colour
+    // before the first, so that the braces' highlight, the next colour,
+    // is the ordinary white.
+    const font::TColor whiteInBraces = font::TColor(font::PRIMARY - 1);
     added.push_back(new textWidget(
         71, 265, 250, 16, (*GameText)[GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION],
-        "smalfont.fnt", font::PRIMARY, RMG_TEAMS_LABEL_ID, font::LEFT_JUSTIFIED));
+        "smalfont.fnt", whiteInBraces, RMG_TEAMS_LABEL_ID,
+        font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     added.push_back(new textButton(
         75, 291, 128, 20, RMG_TEAMS_SETUP_ID, "GSPBUT2.DEF",
         HDText("TeamsSetup", "{Setup...}"), "smalfont.fnt", 0, 1, false, 0,
-        widget::BUTTON, font::WHITE));
+        widget::BUTTON, whiteInBraces));
 
     added.push_back(new textWidget(
         71, 331, 250, 16, HDText("RoadType", "Road Type"), "smalfont.fnt",
-        font::PRIMARY, RMG_ROADS_LABEL_ID, font::LEFT_JUSTIFIED));
+        font::PRIMARY, RMG_ROADS_LABEL_ID,
+        font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     const char* checkBox = ResourceManager::FindOverrideFile("ChkBlue.def")
         ? "ChkBlue.def" : "sysopchk.def";
     static const char* const roadPictures[RANDOM_MAP_ROAD_KINDS] = {
