@@ -11,7 +11,7 @@ local words = require("../api/text").death_chamber
 local gold, mithril = C.resource.gold, C.resource.mithril
 local creature, picture, trait = C.creature, C.picture, C.trait
 local largest = 2147483647
-local deathRipple, aging, fireShield, counterstrike = C.spell.deathRipple, 75, C.spell.fireShield, C.spell.counterstroke
+local deathRipple, aging, fireShield, counterstrike = C.spell.deathRipple, C.spell.age, C.spell.fireShield, C.spell.counterstroke
 
 -- A court begins with a strength of 1 to 4 and grows every week. After its
 -- defeat the chamber is empty for some days.
@@ -61,7 +61,7 @@ local function visit(hero: W.Hero, chamber: W.Object, owner: W.Player): boolean
     if not ui:ask(words.challenge({strength = court}), {picture.monster, creature.powerLich}) then return true end
     trial:set(court)
     local won = hero:fight(creature.powerLich, 1)
-    trial:set(0)
+    trial:set(C.saved.none)
     if not won then return true end
 
     local function pay(resource: C.Resource, amount: number): number
@@ -86,21 +86,21 @@ local function visit(hero: W.Hero, chamber: W.Object, owner: W.Player): boolean
 end
 
 local walls = {
-    {id = 65, hexes = {59, 127, 89, 97}},
-    {id = 34, hexes = {3, 5, 7, 9, 11, 13, 173, 175, 177, 179, 181, 183}},
-    {id = 62, hexes = {21, 24, 26, 27, 30, 157, 160, 162, 163, 166}},
-    {id = 61, hexes = {75, 79, 109, 113}},
+    {id = C.obstacle.hGs04, hexes = {59, 127, 89, 97}},
+    {id = C.obstacle.swS01, hexes = {3, 5, 7, 9, 11, 13, 173, 175, 177, 179, 181, 183}},
+    {id = C.obstacle.hGs01, hexes = {21, 24, 26, 27, 30, 157, 160, 162, 163, 166}},
+    {id = C.obstacle.hGs00, hexes = {75, 79, 109, 113}},
 }
 
 -- The chamber lies in an evil fog, without a picture of the land above.
 local function descend(_: E.FieldChosen, r: E.FieldChosenResult)
-    if trial:get() == 0 then return end
+    if trial:get() == C.saved.none then return end
     r.ground = C.ground.evilFog
     r.picture = ""
 end
 
 local function furnish(e: E.FieldLaid, r: E.FieldLaidResult)
-    if trial:get() == 0 then return end
+    if trial:get() == C.saved.none then return end
     r.own = true
     r.tactics = false
     for _, wall in ipairs(walls) do
@@ -109,14 +109,14 @@ local function furnish(e: E.FieldLaid, r: E.FieldLaidResult)
 end
 
 local function post(battle: W.Battle, unit: C.Creature, count: number, hex: number)
-    F.post(battle, 1, unit, count, hex, 5)
+    F.post(battle, C.side.defender, unit, count, hex, 5)
 end
 
 local function assemble(e: E.BattleSetup, _: E.BattleSetupResult)
     local strength = trial:get()
     if strength == 0 then return end
     local battle = e.battle
-    local lich = battle:stacks(1)[1]
+    local lich = battle:stacks(C.side.defender)[1]
     king:set(battle, lich.id)
     lich.health = G.measure("health", 400, {rank = strength, low = 1, high = 1000000})
     lich.speed = 50
@@ -142,7 +142,7 @@ end
 
 -- The king while he stands.
 local function ruler(battle: W.Battle): W.Stack?
-    local stack = if trial:get() > 0 then battle:stack(king:get(battle)) else nil
+    local stack = if trial:get() > C.saved.none then battle:stack(king:get(battle)) else nil
     return if stack and stack.alive then stack else nil
 end
 
@@ -153,7 +153,7 @@ local function reinforce(e: E.RoundStarted, _: E.RoundStartedResult)
         local count = strength + G.roll(1, 10)
         for _, hex in ipairs({60, 128, 90, 98}) do post(battle, creature.lich, count, hex) end
     elseif battle.round == 2 then
-        local hero = battle:hero(0)
+        local hero = battle:hero(C.side.attacker)
         local count = G.measure("growth", 2, {rank = strength, level = if hero then hero.level else 1,
             low = 1, high = 1000000})
         local spirit = if W.game:creature(creature.ghost) then creature.ghost else creature.wraith
@@ -169,18 +169,18 @@ local function curse(e: E.Ordered, _: E.OrderedResult)
     if actor.id == lord.id then
         for i = 0, math.min(3, strength) - 1 do
             local power: C.Amount = math.min(200, strength + math.max(0, strength - 3) + i % 2)
-            lord:cast(deathRipple, lord.hex, math.min(3, power), power)
+            lord:cast(deathRipple, lord.hex, math.min(C.mastery.expert, power), power)
         end
         if battle.round < 2 then return end
-        for _, victim in ipairs(battle:stacks(0)) do
-            if victim.alive and victim:is(trait.alive) then victim:affect(aging, 5, 3) end
+        for _, victim in ipairs(battle:stacks(C.side.attacker)) do
+            if victim.alive and victim:is(trait.alive) then victim:affect(aging, 5, C.mastery.expert) end
         end
-    elseif actor.side == 1 then
+    elseif actor.side == C.side.defender then
         local power = math.min(strength, 20)
-        if actor:effect(fireShield) == 0 then lord:cast(fireShield, actor.hex, 1, power) end
-        if actor:effect(counterstrike) == 0 then lord:cast(counterstrike, actor.hex, 1, power) end
+        if actor:effect(fireShield) == 0 then lord:cast(fireShield, actor.hex, C.mastery.basic, power) end
+        if actor:effect(counterstrike) == 0 then lord:cast(counterstrike, actor.hex, C.mastery.basic, power) end
     elseif e.order == "move" or e.order == "melee" or e.order == "shoot" or e.order == "defend" then
-        lord:cast(curses[if strength > 4 then 1 + G.roll(0, 3) else strength], actor.hex, 1, math.min(strength, 20))
+        lord:cast(curses[if strength > 4 then 1 + G.roll(0, 3) else strength], actor.hex, C.mastery.basic, math.min(strength, 20))
     end
 end
 

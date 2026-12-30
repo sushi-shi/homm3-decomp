@@ -6,13 +6,13 @@ local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").obelisk_runes
 
-local flight, waterWalk, lastMapSpell = 6, 7, 9
+local flight, waterWalk, lastMapSpell = C.spell.flight, C.spell.waterWalk, C.spell.portal
 -- The spell of each rune, 0 for a bare obelisk.
 local rune = State.object("obelisk_runes.spell") :: State.Saved<W.Object, C.Spell>
 
 local function carve(_: E.MapPrepared, _: E.MapPreparedResult)
     local spells: {number} = {}
-    for id = 1, lastMapSpell do
+    for id = C.spell.skuttleBoat, lastMapSpell do
         local one = W.game:spell(id)
         if one and one.sold then table.insert(spells, id) end
     end
@@ -25,7 +25,7 @@ local function read(e: E.Visited, _: E.VisitedResult)
     local hero, stone = e.hero, e.object
     if not hero or not stone or stone.site ~= C.object.obelisk then return end
     local spell = rune:get(stone)
-    if spell == 0 then return end
+    if spell == C.spell.summonBoat then return end
     if e.human then
         if W.ui:ask(words.cast({spell = G.name("spell", spell)}), {C.picture.spell, spell}) then hero:cast(spell) end
     elseif spell == flight or spell == waterWalk then
@@ -41,7 +41,7 @@ local function inspect(e: E.Looking, r: E.LookingResult)
     local stone, player = e.object, e.player
     if not e.popup or not stone or not player or stone.site ~= C.object.obelisk or not stone:known(player) then return end
     local spell = rune:get(stone)
-    if spell == 0 then return end
+    if spell == C.spell.summonBoat then return end
     r.text = words.rune({hint = e.text, spell = G.name("spell", spell)})
     r.pictures[0].kind, r.pictures[0].number = C.picture.spell, spell
 end

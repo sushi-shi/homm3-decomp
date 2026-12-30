@@ -43,7 +43,7 @@ local function thisMonth(): number
 end
 
 local function pick(list: {number}): number
-    return if #list == 0 then -1 else list[1 + G.roll(0, #list - 1)]
+    return if #list == 0 then creature.none else list[1 + G.roll(0, #list - 1)]
 end
 
 local function wells(kind: C.Object): {W.Object}
@@ -57,11 +57,11 @@ end
 local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     local spells: {number} = {}
     local gear: {number} = {}
-    for id = 0, C.spell.summonAirElemental do
+    for id = C.spell.first, C.spell.summonAirElemental do
         local one = W.game:spell(id)
         if one and one.sold then table.insert(spells, id) end
     end
-    for id = item.centaursAxe, 158 do
+    for id = item.centaursAxe, item.barbarianLordsAxeOfFerocity do
         local one = W.game:artifact(id)
         if one and not one.banned and not one.disabled and id ~= item.artifactLock and id ~= item.highlightedSlot then
             table.insert(gear, id)
@@ -69,13 +69,13 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     end
     for _, kind in ipairs({C.object.magicWell, C.object.pyramid}) do
         for _, well in ipairs(wells(kind)) do
-            hoard:set(well, G.roll(1, 7))
+            hoard:set(well, G.roll(content.reinforcements, content.scroll))
             unlucky:set(well, G.roll(0, 6))
             lore:set(well, 1 + pick(spells))
             relic:set(well, 1 + pick(gear))
             parchment:set(well, 1 + pick(spells))
             quantity:set(well, G.roll(3, 8))
-            material:set(well, G.roll(0, 6))
+            material:set(well, G.roll(C.saved.none, C.resource.gold))
             severity:set(well, G.roll(1, 3))
         end
     end
@@ -101,10 +101,10 @@ local function beforeUpgrade(unit: C.Creature): C.Creature
     if unit >= creature.supremeArchangel and unit < creature.sacredPhoenix then
         return creature.archangel + (unit - creature.supremeArchangel) * 14
     end
-    if unit > 0 and unit < 132 and unit % 2 == 1 and unit ~= creature.earthElemental and unit ~= creature.waterElemental then
+    if unit > creature.first and unit < creature.azureDragon and unit % 2 == 1 and unit ~= creature.earthElemental and unit ~= creature.waterElemental then
         return unit - 1
     end
-    return -1
+    return creature.none
 end
 
 local function count(number: number, unit: C.Creature): string
@@ -160,40 +160,40 @@ end
 
 local function oddity(hero: W.Hero, well: W.Object, owner: W.Player)
     local ui = W.ui
-    local kind: Curiosity = G.roll(0, 30)
+    local kind: Curiosity = G.roll(curiosity.junk, curiosity.lastPassenger)
     local spell = lore:get(well) - 1
-    local magic = if spell >= 0 then W.game:spell(spell) else nil
+    local magic = if spell >= C.spell.first then W.game:spell(spell) else nil
     if kind < #finds then
         ui:message(words.caught({catchName = finds[kind + 1]}))
-    elseif kind == 18 and hero:machines(creature.firstAidTent) == 0 then
+    elseif kind == curiosity.tent and hero:machines(creature.firstAidTent) == 0 then
         hero:equip(item.firstAidTent)
         ui:message(words.tent())
-    elseif kind == 21 then
+    elseif kind == curiosity.lostGold then
         local loss = math.min(G.roll(2, 10), math.max(0, owner:resource(gold)))
         owner:take(gold, loss)
         ui:refresh()
         ui:message(words.lostGold({gold = loss}))
-    elseif kind == 19 then
+    elseif kind == curiosity.supper then
         hero.moraleBonus = math.min(127, hero.moraleBonus + 1)
         ui:message(words.supper())
-    elseif kind == 22 then
+    elseif kind == curiosity.storm then
         hero.moraleBonus = math.max(-128, hero.moraleBonus - 1)
         ui:message(words.storm())
-    elseif kind == 24 and magic and magic.sold and hero.book and not hero:knows(spell) then
+    elseif kind == curiosity.spell and magic and magic.sold and hero.book and not hero:knows(spell) then
         hero:teach(spell)
         ui:message(words.learnSpell({spell = G.name("spell", spell)}), {picture.spell, spell})
-    elseif kind >= 25 and kind <= 27 then
+    elseif kind >= curiosity.gnome and kind <= curiosity.lastGnome then
         gnome(hero, owner, victim(hero, well))
-    elseif kind >= 28 then
+    elseif kind >= curiosity.passenger then
         local passengers: {number} = {}
-        for id = 0, creature.troll do
+        for id = creature.first, creature.troll do
             local one = W.game:creature(id)
             if one and one.health > 0 and (id < creature.azureDragon or id > creature.rustDragon) then
                 table.insert(passengers, id)
             end
         end
         local unit = pick(passengers)
-        if unit < 0 then return end
+        if unit < creature.first then return end
         ui:message(words.passenger())
         if not hero.army:add(unit, 1) then hero:offerTroops(unit, 1) end
     else
@@ -206,30 +206,30 @@ local function chest(hero: W.Hero, well: W.Object, owner: W.Player)
     if not ui:ask(words.openChest()) then return end
     local kind = hoard:get(well)
     local troop = victim(hero, well)
-    local base = if troop then beforeUpgrade(troop.creature) else -1
-    if kind == 5 and base < 0 then kind = 6 end
+    local base = if troop then beforeUpgrade(troop.creature) else creature.none
+    if kind == content.retraining and base < creature.first then kind = content.trap end
     local id, scroll, amount: C.Amount = relic:get(well) - 1, parchment:get(well) - 1, math.max(3, quantity:get(well))
-    local magic = if scroll >= 0 then W.game:spell(scroll) else nil
-    if kind == 1 and troop and troop.count < largest then
+    local magic = if scroll >= C.spell.first then W.game:spell(scroll) else nil
+    if kind == content.reinforcements and troop and troop.count < largest then
         local more = G.measure("growth", troop.count, {low = troop.count}) - troop.count
         if more == 0 then return end
         troop.count += more
         ui:message(words.reinforcements({count = more, troops = count(more, troop.creature)}))
-    elseif kind == 3 then
+    elseif kind == content.resources then
         local currency = material:get(well)
         if currency == gold then currency = if G.enabled("mithril") then mithril else C.resource.gems end
         local gain = collect(owner, currency, amount)
         ui:refresh()
         ui:message(words.resources(), {currency, gain})
-    elseif kind == 4 and id >= 0 and hero:equip(id) then
+    elseif kind == content.artifact and id >= item.first and hero:equip(id) then
         ui:message(words.artifact({artifact = G.name("artifact", id)}), {picture.artifact, id})
-    elseif kind == 5 and troop then
+    elseif kind == content.retraining and troop then
         local unit = troop.creature
         for _, other in ipairs(hero.army.troops) do
             if other.creature == unit and other.free then hero.army:set(other.slot, base, other.count) end
         end
         ui:message(words.retrained({troops = G.name("units", unit), untrained = G.name("units", base)}))
-    elseif kind == 6 then
+    elseif kind == content.trap then
         local size = if troop then troop.count else 0
         local vulnerable = if #hero.army.troops > 1 then size else size - 1
         local loss = math.min(vulnerable, math.max(1, size // 10) * severity:get(well))
@@ -240,7 +240,7 @@ local function chest(hero: W.Hero, well: W.Object, owner: W.Player)
         local unit = troop.creature
         troop.count -= loss
         ui:message(words.trapHit({count = loss, troops = count(loss, unit)}))
-    elseif kind == 7 and magic and magic.sold and hero:giveScroll(scroll) then
+    elseif kind == content.scroll and magic and magic.sold and hero:giveScroll(scroll) then
         ui:message(words.scroll({spell = G.name("spell", scroll)}), {picture.spell, scroll})
     else
         local gain = collect(owner, gold, amount * 100)
@@ -253,7 +253,7 @@ end
 local function deadEnd(hero: W.Hero, owner: W.Player)
     local expanded = W.game:creature(creature.supremeArchangel) ~= nil
     local unit = if expanded then G.roll(creature.supremeArchangel, creature.sacredPhoenix) else creature.blackDragon
-    local mineral: C.Resource, spoils: C.Amount, coins: C.Amount = G.roll(0, 5), G.roll(4, 8), G.roll(2000, 4000)
+    local mineral: C.Resource, spoils: C.Amount, coins: C.Amount = G.roll(C.resource.wood, C.resource.gems), G.roll(4, 8), G.roll(2000, 4000)
     if not W.ui:ask(words.challenge({guardian = G.name("unit", unit)})) or not hero:fight(unit, 1) then return end
     local stones, money = collect(owner, mineral, spoils), collect(owner, gold, coins)
     W.ui:refresh()
@@ -279,7 +279,7 @@ end
 
 local function fight(hero: W.Hero, well: W.Object, owner: W.Player)
     local won = hero:fight(creature.waterElemental, 8)
-    pending:set(well, 0)
+    pending:set(well, C.row.none)
     if won then collect(owner, gold, 1200) end
 end
 
@@ -291,7 +291,7 @@ local function land(hero: W.Hero, well: W.Object, owner: W.Player)
         fight(hero, well, owner)
         return
     end
-    pending:set(well, 0)
+    pending:set(well, C.row.none)
     if catch == "oddity" then oddity(hero, well, owner)
     elseif catch == "chest" then chest(hero, well, owner)
     elseif catch == "tunnel" then tunnel(hero, well, owner) end
@@ -302,10 +302,10 @@ local function visit(hero: W.Hero, well: W.Object, owner: W.Player): boolean
     local ui = W.ui
     if month:get(well) ~= thisMonth() then
         month:set(well, thisMonth())
-        left:set(well, if W.game.generated then 15 else 7)
-        pending:set(well, 0)
+        left:set(well, if W.game.generated then stock.randomMap else stock.fixedMap)
+        pending:set(well, C.row.none)
     end
-    if pending:get(well) == 0 then
+    if pending:get(well) == C.row.none then
         if hero.movement <= 0 then
             ui:message(words.noMovement())
             return true

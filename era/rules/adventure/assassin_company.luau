@@ -57,7 +57,7 @@ local function ambush(e: E.StackReady, _: E.StackReadyResult)
     team.maxDamage = 7
     team.minDamage = 5
     team.luck = 0
-    team:affect(C.spell.antiMagic, 10, 3)
+    team:affect(C.spell.antiMagic, 10, C.mastery.expert)
     team:strike(target.stack)
     if not team.alive then return end
     battle:showAt(C.effect.resurrection, team.hex)
@@ -99,7 +99,7 @@ end
 
 local function orders(e: E.Clicked, r: E.ClickedResult)
     local hero, ui = e.hero, W.ui
-    if not hero or (e.item == "portrait" and ui.held >= 0) then return end
+    if not hero or (e.item == "portrait" and ui.held >= C.item.first) then return end
     r.handled = true
     local count = hired:get(hero)
     local picture, caption = {C.picture.monster, C.creature.rogue}, {company(count)}
@@ -108,14 +108,14 @@ local function orders(e: E.Clicked, r: E.ClickedResult)
         ui:message(text, picture, caption)
         return
     end
-    local idle = resting:get(hero) ~= 0
+    local idle = resting:get(hero) ~= C.flag.no
     text ..= "\n\n" .. (if idle then words.resume() else words.suspend())
-    if ui:ask(text, picture, caption) then resting:set(hero, if idle then 0 else 1) end
+    if ui:ask(text, picture, caption) then resting:set(hero, if idle then C.flag.no else C.flag.yes) end
 end
 
 -- The next master gives his own orders. The company stays.
 local function released(e: E.HeroLeft, _: E.HeroLeftResult)
-    if e.hero and not e.fled then resting:set(e.hero, 0) end
+    if e.hero and not e.fled then resting:set(e.hero, C.flag.no) end
 end
 
 return table.freeze({released = released, ambush = ambush, capture = capture, controls = controls, orders = orders})

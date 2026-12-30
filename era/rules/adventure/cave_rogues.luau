@@ -39,15 +39,15 @@ end
 -- In increasing order of the rogues' interest. Each group of ten
 -- increases the price of theft by the base fee.
 local booty = {
-    52, 53, 46, 47, 48, 49, 50, 51, 64, 63, 65, 112, 114, 111, 80,
-    82, 81, 79, 92, 93, 117, 116, 115, 125, 126, 91, 86, 88, 89, 87,
+    C.item.speculum, C.item.spyglass, C.item.cloverOfFortune, C.item.cardsOfProphecy, C.item.ladybirdOfLuck, C.item.badgeOfCourage, C.item.crestOfValor, C.item.glyphOfGallantry, C.item.stoicWatchman, C.item.birdOfPerception, C.item.emblemOfCognizance, C.item.inexhaustableCartOfOre, C.item.inexhaustableCartOfLumber, C.item.everpouringVialOfMercury, C.item.orbOfSilt,
+    C.item.orbOfDrivingRain, C.item.orbOfTempestuousFire, C.item.orbOfTheFirmament, C.item.sphereOfPermanence, C.item.orbOfVulnerability, C.item.endlessPurseOfGold, C.item.endlessBagOfGold, C.item.endlessSackOfGold, C.item.shacklesOfWar, C.item.orbOfInhibition, C.item.goldenBow, C.item.tomeOfFireMagic, C.item.tomeOfWaterMagic, C.item.tomeOfEarthMagic, C.item.tomeOfAirMagic,
 }
-local pockets = {8, 14, 20, 26, 37, 45, 105, 107, 56, 52}
-local prizes = {{9, 17, 22, 27, 31, 38, 41, 97, 69, 91}, {56, 57, 63, 65, 100, 107, 59, 66, 67, 92}}
+local pockets = {C.item.blackshardOfTheDeadKnight, C.item.shieldOfTheYawningDead, C.item.skullHelmet, C.item.ribCage, C.item.quietEyeOfTheDragon, C.item.stillEyeOfTheDragon, C.item.pendantOfFreeWill, C.item.pendantOfTotalRecall, C.item.deadMansBoots, C.item.speculum}
+local prizes = {{C.item.greaterGnollsFlail, C.item.shieldOfTheDamned, C.item.crownOfTheSupremeMagi, C.item.scalesOfTheGreaterBasilisk, C.item.armorOfWonder, C.item.redDragonFlameTongue, C.item.dragonboneGreaves, C.item.necklaceOfSwiftness, C.item.ringOfTheWayfarer, C.item.goldenBow}, {C.item.deadMansBoots, C.item.garnitureOfInterference, C.item.birdOfPerception, C.item.emblemOfCognizance, C.item.pendantOfDispassion, C.item.pendantOfTotalRecall, C.item.bootsOfPolarity, C.item.statesmansMedal, C.item.diplomatsRing, C.item.sphereOfPermanence}}
 
 -- War machines and the spell book have these places.
 local function carried(piece: W.Piece): boolean
-    return piece.place < 14 or piece.place > 18
+    return piece.place < C.place.warMachine1 or piece.place > C.place.spellbook
 end
 
 -- The heroes of the other players, by number.
@@ -65,7 +65,7 @@ local function richest(owner: W.Player): W.Object?
     local best: W.Object? = nil
     for _, mine in ipairs(W.game:objects(C.object.mine)) do
         local lord = mine.owner
-        if mine.resource == gold and lord and lord.color ~= owner.color and robbed:get(lord) == 0
+        if mine.resource == gold and lord and lord.color ~= owner.color and robbed:get(lord) == C.saved.none
             and (not best or mine.id > best.id) then best = mine end
     end
     return best
@@ -81,7 +81,7 @@ local function weakest(owner: W.Player): W.Hero?
             local creature = W.game:creature(troop.creature)
             if creature then strength += creature.health * troop.count // 10 end
         end
-        if strength < least and buyer:get(other) == 0 then best, least = other, strength end
+        if strength < least and buyer:get(other) == C.saved.none then best, least = other, strength end
     end
     return best
 end
@@ -92,7 +92,7 @@ local function loot(owner: W.Player): (W.Hero?, W.Piece?, number)
     local prey: W.Piece? = nil
     local best = 0
     for _, other in ipairs(strangers(owner)) do
-        if stolen:get(other) ~= 0 then continue end
+        if stolen:get(other) ~= C.saved.none then continue end
         for _, piece in ipairs(other.worn) do
             local interest = table.find(booty, piece.artifact) or 0
             if carried(piece) and interest > best then victim, prey, best = other, piece, interest end
@@ -178,9 +178,9 @@ local function survivor(hero: W.Hero, owner: W.Player, at: number)
         ui:message(words.treasureClue())
         return
     end
-    local mood = if hero.id < 48 then -2 elseif hero.id < 96 then 2 else 0
+    local mood = if hero.id < C.hero.fion then -2 elseif hero.id < C.hero.yog then 2 else 0
     if mood ~= 0 then hero.moraleBonus = math.clamp(hero.moraleBonus + mood, -3, 3) end
-    if hero.id >= 48 and G.roll(1, 4) == 1 then
+    if hero.id >= C.hero.fion and G.roll(1, 4) == 1 then
         local item = pockets[1 + G.roll(0, #pockets - 1)]
         if journal.permitted(item) then
             if hero.packRoom > 0 then
@@ -199,9 +199,9 @@ end
 -- What a rogue left for this hero. False while the pack is full.
 local function collect(hero: W.Hero): boolean
     local item = treasure:get(hero)
-    if item == 0 then return true end
+    if item == C.item.spellbook then return true end
     if hero.packRoom < 1 then return Site.refuse(words.fullBackpack()) end
-    treasure:set(hero, 0)
+    treasure:set(hero, C.saved.none)
     if journal.permitted(item) then
         W.ui:message(words.collectTreasure(), {picture.artifact, item})
         hero:stow(item)
@@ -228,7 +228,7 @@ local function hideout(hero: W.Hero, cave: W.Object, owner: W.Player, at: number
     end
     local row: Dealing? = ui:pick(if asleep then words.sleepingRogues() else words.rogueContract(), rows)
     if not row then return false end
-    if row > 1 then
+    if row > dealing.fight then
         local contract = offers[row - 1]
         if owner:resource(gold) < contract.fee then
             ui:message(words.advancePayment())
@@ -250,10 +250,10 @@ end
 
 -- Dig out what lies under an obelisk. What does not fit stays there.
 local function dig(hero: W.Hero, stone: W.Object, owner: W.Player, pending: number, tell: boolean)
-    local left, full = 0, false
+    local left, full = C.saved.none, false
     for i = 0, 1 do
         local item = bit32.extract(pending, 8 * i, 8) - 1
-        if item < 0 then continue end
+        if item < C.item.first then continue end
         if hero.packRoom > 0 and hero:stow(item) then
             if tell then W.ui:message(G.name("artifact", item), {picture.artifact, item}) end
         else
@@ -272,7 +272,7 @@ local function trail(e: E.Visiting, _: E.VisitingResult)
     local owner = if hero then hero.owner else nil
     if not e.human or not hero or not stone or not owner or stone.site ~= C.object.obelisk then return end
     local pending = buried(owner):get(stone)
-    if pending ~= 0 then
+    if pending ~= C.saved.none then
         dig(hero, stone, owner, pending, true)
         return
     end

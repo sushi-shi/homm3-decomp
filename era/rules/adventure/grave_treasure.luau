@@ -11,7 +11,7 @@ local Hex = require("../api/hex")
 local function burial(_: E.MapPrepared, _: E.MapPreparedResult)
     for _, grave in ipairs(W.game:objects(C.object.deadGuy)) do
         local roll = G.roll(1, 100)
-        local quality = if roll <= 50 then 1 elseif roll <= 85 then 2 else 3
+        local quality = if roll <= 50 then C.quality.treasure elseif roll <= 85 then C.quality.minor else C.quality.major
         local id = W.game:drawArtifact(quality)
         local artifact = if id then W.game:artifact(id) else nil
         if artifact and artifact.quality == quality then grave.artifact = artifact.id end
@@ -31,8 +31,8 @@ type Powers = {read twice: boolean, read around: boolean, read text: string}
 -- The better the prize, the more its guard can do.
 local function powers(artifact: C.Item): Powers
     local item, text = W.game:artifact(artifact), T.skeleton_artifacts
-    local quality: C.Quality = if item then item.quality else 0
-    local twice, around = quality == 2 or quality == 3, quality == 3
+    local quality: C.Quality = if item then item.quality else C.quality.special
+    local twice, around = quality == C.quality.minor or quality == C.quality.major, quality == C.quality.major
     local list = text.powers()
     if twice then list ..= " " .. text.twice() end
     if around then list ..= " " .. text.area() end
@@ -42,7 +42,7 @@ end
 -- The skeleton gives up its treasure only to a hero who beats the guard.
 local function challenge(e: E.Visiting, r: E.VisitingResult)
     local hero, object, ui = e.hero, e.object, W.ui
-    if not hero or not object or object.site ~= C.object.deadGuy or object.artifact < 0 then return end
+    if not hero or not object or object.site ~= C.object.deadGuy or object.artifact < C.item.first then return end
     if not W.game:creature(warrior) then return end
     local artifact, text = object.artifact, T.skeleton_artifacts
     r.handled = true
@@ -54,16 +54,16 @@ local function challenge(e: E.Visiting, r: E.VisitingResult)
         {C.picture.monster, 65536 + warrior, C.picture.artifact, artifact}) then return end
     prize:set(hero, artifact + 1)
     local won = hero:fight(warrior, 1)
-    prize:set(hero, 0)
+    prize:set(hero, C.saved.none)
     r.handled = not won
 end
 
 local function sentinel(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle, game = e.battle, W.game
-    local hero = battle:hero(0)
-    local artifact = if hero then prize:get(hero) - 1 else -1
-    local stack, plain = battle:stacks(1)[1], game:creature(warrior)
-    if artifact < 0 or not stack or not plain or stack.creature ~= warrior then return end
+    local hero = battle:hero(C.side.attacker)
+    local artifact = if hero then prize:get(hero) - 1 else C.item.none
+    local stack, plain = battle:stacks(C.side.defender)[1], game:creature(warrior)
+    if artifact < C.item.first or not stack or not plain or stack.creature ~= warrior then return end
     local scale = G.measure("power", 100, {rank = game.day, level = game.difficulty, low = 100, high = 10000})
     local able = powers(artifact)
     guard:mark(stack, true)

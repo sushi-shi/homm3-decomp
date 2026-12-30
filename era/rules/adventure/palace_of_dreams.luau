@@ -23,7 +23,7 @@ local function prizes(): {W.Artifact}
     local pool: {W.Artifact} = {}
     for id = C.item.centaursAxe, C.item.gateKey do
         local one = W.game:artifact(id)
-        if one and not one.banned and not one.disabled and one.quality > 0 then table.insert(pool, one) end
+        if one and not one.banned and not one.disabled and one.quality > C.quality.special then table.insert(pool, one) end
     end
     return pool
 end
@@ -34,12 +34,12 @@ local function draw(pool: {W.Artifact}?): {number}
     for i = 1, 3 do
         if pool then
             local choice = pool[1 + G.roll(0, #pool - 1)]
-            if choice.quality == 4 and G.roll(0, 1) == 1 then
+            if choice.quality == C.quality.relic and G.roll(0, 1) == 1 then
                 choice = pool[1 + G.roll(0, #pool - 1)]
             end
             reels[i] = choice.id
         else
-            reels[i] = G.roll(0, if G.enabled("mithril") then mithril else gold)
+            reels[i] = G.roll(C.picture.wood, if G.enabled("mithril") then mithril else gold)
         end
     end
     -- Nudge each reel in order. A copied symbol can carry to the next reel.
@@ -86,7 +86,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
         local rows = if #pool > 0 then {words.resources(), words.artifacts()} else {words.resources()}
         local machine: Slots? = ui:pick(words.enter({movement = fee, stake = stake}), rows)
         if not machine then return true end
-        artifacts = machine == 2
+        artifacts = machine == slots.artifact
     else
         played:set(hero, W.game.day)
     end

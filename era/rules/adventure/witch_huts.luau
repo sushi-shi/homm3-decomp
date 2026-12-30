@@ -11,16 +11,16 @@ local gold, picture = C.resource.gold, C.picture
 -- True if the hero has learned a rank.
 local function teach(hero: W.Hero, owner: W.Player, human: boolean, skill: C.Skill): boolean
     local ui, rank, name = W.ui, hero:skill(skill), G.name("skill", skill)
-    local pictures = {picture.secondarySkill, 3 * skill + 2 + math.clamp(if rank == 1 then 2 else rank, 1, 3)}
-    if rank == 0 then
+    local pictures = {picture.secondarySkill, 3 * skill + 2 + math.clamp(if rank == C.mastery.basic then 2 else rank, 1, 3)}
+    if rank == C.mastery.none then
         if hero.freeSkills < 1 then
             if human then ui:message(words.full({skill = name}), pictures) end
             return false
         end
         if human and not ui:ask(words.basic({skill = name}), pictures) then return false end
-        hero:setSkill(skill, 1)
+        hero:setSkill(skill, C.mastery.basic)
         return true
-    elseif rank == 1 then
+    elseif rank == C.mastery.basic then
         local fee = G.measure("cost", 0)
         table.insert(pictures, gold)
         table.insert(pictures, fee)
@@ -30,10 +30,10 @@ local function teach(hero: W.Hero, owner: W.Player, human: boolean, skill: C.Ski
         end
         if human and not ui:ask(words.advanced({skill = name, gold = fee}), pictures) then return false end
         owner:take(gold, fee)
-        hero:setSkill(skill, 2)
+        hero:setSkill(skill, C.mastery.advanced)
         return true
     elseif human and ui:ask(words.forget({skill = name}), pictures) then
-        hero:setSkill(skill, 0)
+        hero:setSkill(skill, C.mastery.none)
         ui:message(words.removed({skill = name}), pictures)
     end
     return false
@@ -44,11 +44,11 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
     local owner = if hero then hero.owner else nil
     if not hero or not place or not owner or place.site ~= C.object.witchHut then return end
     local skill = place.lesson
-    if skill < 0 then return end
+    if skill < C.skill.first then return end
     r.handled = true
     place:markKnown(owner)
     -- Whoever learns the skill here can pay for the next rank at once.
-    local first = hero:skill(skill) == 0
+    local first = hero:skill(skill) == C.mastery.none
     if teach(hero, owner, e.human, skill) and first then teach(hero, owner, e.human, skill) end
     if e.human then W.ui:refresh() end
 end

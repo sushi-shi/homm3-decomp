@@ -24,7 +24,7 @@ local attempts, last = State.hero("espionage.attempts"), State.hero("espionage.l
 local function forget(hero: W.Hero)
     for _, field: State.Saved<W.Hero, C.Saved> in ipairs(
         {trained, place, guards, departed, successes, attempts, last}
-    ) do field:set(hero, 0) end
+    ) do field:set(hero, C.saved.none) end
 end
 
 -- Days on the way to a town, one to a town of his own side.
@@ -126,16 +126,16 @@ local function vulnerable(town: W.Town, id: C.Building): boolean
     if not town:built(id) then return false end
     -- Protect forts, taverns, the village hall and Grail. Only remove the
     -- highest level of a guild, hall or upgraded dwelling.
-    if id < 5 then return id == 4 or not town:built(id + 1) end
-    if id == 5 or (id >= 7 and id <= 10) or id == 20 or (id >= 26 and id < 30) then return false end
-    if id == 11 or id == 12 or id == 14 or id == 18 or id == 24 then return not town:built(id + 1) end
-    if id >= 30 and id < 37 then return not town:built(id + 7) end
+    if id < C.building.tavern then return id == C.building.mageGuild5 or not town:built(id + 1) end
+    if id == C.building.tavern or (id >= C.building.fort and id <= C.building.villageHall) or id == C.building.dockWithBoat or (id >= C.building.holyGrail and id < C.building.dwelling0) then return false end
+    if id == C.building.townHall or id == C.building.cityHall or id == C.building.marketplace or id == C.building.horde or id == C.building.horde2 then return not town:built(id + 1) end
+    if id >= C.building.dwelling0 and id < C.building.dwelling0Upg then return not town:built(id + 7) end
     return true
 end
 
 local function sabotage(_: W.Hero, town: W.Town, risk: number): (string, {number}, boolean)
     local targets: {number} = {}
-    for id = 0, 43 do
+    for id = C.building.first, C.building.last do
         if risk <= 60 and vulnerable(town, id) then table.insert(targets, id) end
     end
     if #targets == 0 then return words.sabotageFailed(), {}, false end
@@ -153,7 +153,7 @@ end
 local function treasury(town: W.Town)
     local owner = town.owner
     local text = words.treasury()
-    for id = 0, C.resource.mithril do
+    for id = C.resource.first, C.resource.mithril do
         text ..= "\n" .. words.funds({amount = if owner then owner:resource(id) else 0, resource = resource(id)})
     end
     ui:message(text)
@@ -176,9 +176,9 @@ end
 local function person(hero: W.Hero?, role: string)
     if not hero then return end
     local skills: {string}, items: {string} = {}, {}
-    for id = 0, 27 do
+    for id = C.skill.first, C.skill.last do
         local rank, skill = hero:skill(id), game:skill(id)
-        if rank > 0 and skill then table.insert(skills, (game:rankName(rank) or "") .. " " .. skill.name) end
+        if rank > C.mastery.none and skill then table.insert(skills, (game:rankName(rank) or "") .. " " .. skill.name) end
     end
     for _, piece in ipairs(hero.worn) do table.insert(items, piece.name) end
     local primary = C.primary
@@ -193,8 +193,8 @@ end
 
 local function report(town: W.Town, funds: boolean)
     if funds then treasury(town) else ui:message(words.treasuryFailed()) end
-    for id = 0, 43 do
-        if town:built(id) and id ~= 20 and (id < 27 or id > 29) then
+    for id = C.building.first, C.building.last do
+        if town:built(id) and id ~= C.building.dockWithBoat and (id < C.building.extra3 or id > C.building.extra5) then
             ui:message(words.completed({town = town.name}), {C.picture.buildingTt0 + town.faction, id})
         end
     end
@@ -221,7 +221,7 @@ local function carryOut(hero: W.Hero, town: W.Town, job: Job, target: Aim)
     if job == "resource" then text, pictures, success = steal(hero, town, target)
     elseif job == "scroll" and spell then text, pictures, success = copy(hero, town, target)
     elseif job == "scroll" then text, success = words.scrollFailed(), false
-    elseif job == "garrison" then text, pictures, success = ambush(hero, town, 0)
+    elseif job == "garrison" then text, pictures, success = ambush(hero, town, aim.none)
     elseif job == "dwelling" then text, pictures, success = raid(hero, town, target)
     elseif job == "sabotage" then text, pictures, success = sabotage(hero, town, risk) end
     if job ~= "report" then

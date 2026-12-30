@@ -123,7 +123,7 @@ end
 -- A master of Wealth finds twice the gold in a chest.
 local function take(e: E.Taking, _: E.TakingResult)
     local place = e.object
-    if place and place.site == C.object.treasureChest and place.variant == 0 and place.artifact < 0
+    if place and place.site == C.object.treasureChest and place.variant == C.chest.ordinary and place.artifact < C.item.first
         and mastered(e.hero, discipline.wealth) then
         place.amount = math.min(7500, 2 * place.amount)
     end

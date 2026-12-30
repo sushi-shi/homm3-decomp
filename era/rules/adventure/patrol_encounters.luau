@@ -28,7 +28,7 @@ local function room(owner: W.Player, resource: C.Resource): number
 end
 
 local function face(id: Cards.Guest): Cards.Picture
-    return {kind = -1, id = id}
+    return {kind = Cards.motif.face, id = id}
 end
 
 local function many(id: C.Creature): string
@@ -43,7 +43,7 @@ local function stash(hero: W.Hero, owner: W.Player, s: Site): Deal?
         offer = {
             pick = true, look = true, visitor = {kind = picture.monster, id = s.unit},
             story = words.cache(), question = words.cachePrompt(),
-            cards = {{kind = s.resource, id = 0, caption = tostring(s.quantity)},
+            cards = {{kind = s.resource, id = Cards.detail.none, caption = tostring(s.quantity)},
                 {kind = picture.monster, id = s.unit, caption = tostring(s.subtype)}},
         },
         accept = function()
@@ -67,7 +67,7 @@ local function merchant(hero: W.Hero, owner: W.Player, s: Site): Deal?
             pick = useful(hero, s.subtype), look = true, visitor = face(3 + s.resource),
             story = words.merchant(), question = words.merchantPrompt(),
             cards = {{kind = picture.artifact, id = s.subtype, caption = "+1"},
-                {kind = s.resource, id = 0, caption = "-" .. tostring(s.quantity)}},
+                {kind = s.resource, id = Cards.detail.none, caption = "-" .. tostring(s.quantity)}},
         },
         accept = function()
             if not hero:equip(s.subtype, true) then
@@ -84,11 +84,11 @@ end
 local function drill(troop: W.Troop): (number, number)
     local creature = W.game:creature(troop.creature)
     if not creature or not G.enabled("stack_experience") then return 0, 0 end
-    return Training.experience:get(troop), Training.pointsFor(Training.schedule(creature.id, creature.tier - 1), 10)
+    return Training.experience:get(troop), Training.pointsFor(Training.schedule(creature.id, creature.tier - 1), Training.grade.ace)
 end
 
 local function instructor(hero: W.Hero, owner: W.Player, s: Site): Deal?
-    local troop = Troops.select(hero, s.subtype, s.variant, s.quantity ~= 0, function(one) return (drill(one)) end)
+    local troop = Troops.select(hero, s.subtype, s.variant, s.quantity ~= C.saved.none, function(one) return (drill(one)) end)
     local creature = if troop then W.game:creature(troop.creature) else nil
     if not troop or not creature then return nil end
     local learned, tenth = drill(troop)
@@ -104,8 +104,8 @@ local function instructor(hero: W.Hero, owner: W.Player, s: Site): Deal?
             pick = price <= purse // 2 and troop.count >= 4 * (8 - creature.tier) ^ 2, look = true,
             visitor = face(10 + s.subtype), story = words.instructor(), question = words.instructorPrompt(),
             cards = {{kind = picture.monster, id = troop.creature, caption = tostring(troop.count)},
-                {kind = picture.experience, id = 0, caption = "+" .. tostring(tenth - learned)},
-                {kind = gold, id = 0, caption = "-" .. tostring(price)}},
+                {kind = picture.experience, id = Cards.detail.none, caption = "+" .. tostring(tenth - learned)},
+                {kind = gold, id = Cards.detail.none, caption = "-" .. tostring(price)}},
         },
         accept = function()
             owner:take(gold, price)
@@ -124,8 +124,8 @@ local function mentor(hero: W.Hero, owner: W.Player, s: Site): Deal?
         offer = {
             pick = s.quantity <= available // 2, look = true, visitor = face(14 + s.subtype),
             story = words.mentor({movement = movement}), question = words.mentorPrompt(),
-            cards = {{kind = picture.primarySkillAttack + s.subtype, id = 0, caption = "+" .. tostring(s.variant)},
-                {kind = s.resource, id = 0, caption = "-" .. tostring(s.quantity)}},
+            cards = {{kind = picture.primarySkillAttack + s.subtype, id = Cards.detail.none, caption = "+" .. tostring(s.variant)},
+                {kind = s.resource, id = Cards.detail.none, caption = "-" .. tostring(s.quantity)}},
         },
         accept = function()
             owner:take(s.resource, s.quantity)
@@ -141,14 +141,14 @@ local function spirit(hero: W.Hero, owner: W.Player, s: Site): Deal?
     if hero.mana < mana or (not owner.human and hero.mana // 2 < mana) then return nil end
     return {
         offer = {
-            pick = true, look = true, visitor = face(18), story = words.spirit(), question = words.spiritPrompt(),
-            cards = {{kind = picture.mana, id = 0, caption = "-" .. tostring(mana)},
-                {kind = 7, id = 0, caption = "?"}},
+            pick = true, look = true, visitor = face(Cards.guest.spirit), story = words.spirit(), question = words.spiritPrompt(),
+            cards = {{kind = picture.mana, id = Cards.detail.none, caption = "-" .. tostring(mana)},
+                {kind = Cards.motif.goods, id = Cards.detail.none, caption = "?"}},
         },
         accept = function()
             hero.mana = math.max(0, hero.mana - mana)
             local pictures: {number} = {}
-            for id: C.Resource = 0, if G.enabled("mithril") then mithril else gold do
+            for id: C.Resource = C.resource.first, if G.enabled("mithril") then mithril else gold do
                 local amount = math.min(room(owner, id), G.roll(1, s.quantity + 1) * (if id == gold then 100 else 1))
                 owner:give(id, amount)
                 table.insert(pictures, id)
@@ -173,7 +173,7 @@ local undead = {
 -- the least strength or the least training.
 export type Taste = number
 local taste = table.freeze({lowly = 0, numerous = 1, weak = 2, untrained = 3})
-local orders: {Troops.Order} = {0, 2, 3, 4}
+local orders: {Troops.Order} = {Troops.order.level, Troops.order.number, Troops.order.strength, Troops.order.training}
 
 local function corpse(tier: number, variant: number, health: number): W.Creature?
     local game, id = W.game, undead[tier][variant + 1]
@@ -187,7 +187,7 @@ local function corpse(tier: number, variant: number, health: number): W.Creature
 end
 
 local function necromancer(hero: W.Hero, owner: W.Player, s: Site): Deal?
-    local troop = Troops.select(hero, 4, orders[s.subtype + 1], s.subtype ~= 1, function(one) return (drill(one)) end)
+    local troop = Troops.select(hero, Troops.group.living, orders[s.subtype + 1], s.subtype ~= 1, function(one) return (drill(one)) end)
     local creature = if troop then W.game:creature(troop.creature) else nil
     if not troop or not creature then return nil end
     local tier = math.clamp(creature.tier - 1 + s.quantity, 1, 7)
@@ -197,7 +197,7 @@ local function necromancer(hero: W.Hero, owner: W.Player, s: Site): Deal?
     return {
         again = true,
         offer = {
-            pick = tier >= 3, look = true, visitor = face(2),
+            pick = tier >= 3, look = true, visitor = face(Cards.guest.necromancer),
             story = words.necromancer(), question = words.necromancerPrompt(),
             cards = {{kind = picture.monster, id = creature.id, caption = "-" .. tostring(troop.count)},
                 {kind = picture.monster, id = risen.id, caption = "+" .. tostring(amount)}},
@@ -218,7 +218,7 @@ end
 -- The resource of which the player has the least for a day.
 local function scarce(owner: W.Player): C.Resource
     local resource: C.Resource, lowest = C.resource.wood, math.huge
-    for id: C.Resource = 0, gold do
+    for id: C.Resource = C.resource.first, gold do
         local wealth = math.modf(owner:resource(id) / Goods.dailyProduction(id))
         if wealth < lowest then resource, lowest = id, wealth end
     end
@@ -231,7 +231,7 @@ local function collector(hero: W.Hero, owner: W.Player, s: Site): Deal?
     local seen: {[number]: boolean} = {}
     for _, piece in ipairs(hero.pack) do
         local id = piece.artifact
-        local artifact = if id >= 7 and id <= 108 and not seen[id] then W.game:artifact(id) else nil
+        local artifact = if id >= C.item.centaursAxe and id <= C.item.pendantOfCourage and not seen[id] then W.game:artifact(id) else nil
         if artifact and artifact.price > 0 then
             seen[id] = true
             table.insert(candidates, piece)
@@ -249,10 +249,10 @@ local function collector(hero: W.Hero, owner: W.Player, s: Site): Deal?
     if amount <= 0 then return nil end
     return {
         offer = {
-            pick = s.quantity >= 100, look = false, visitor = face(1),
+            pick = s.quantity >= 100, look = false, visitor = face(Cards.guest.collector),
             story = words.collector(), question = words.collectorPrompt(),
             cards = {{kind = picture.artifact, id = artifact.id, caption = "-1"},
-                {kind = resource, id = 0, caption = "+" .. tostring(amount)}},
+                {kind = resource, id = Cards.detail.none, caption = "+" .. tostring(amount)}},
         },
         accept = function()
             piece:remove()
@@ -275,7 +275,7 @@ local function relieve(hero: W.Hero, friend: C.Creature, count: number, enemy: C
     aided:set(count)
     saved:set(0)
     local won = hero:fight(enemy, enemies)
-    ally:set(0)
+    ally:set(C.saved.none)
     return won
 end
 
@@ -298,10 +298,10 @@ local function conflict(hero: W.Hero, owner: W.Player, s: Site): Deal?
     if not owner.human and own // 2 < danger then return nil end
     return {
         offer = {
-            pick = true, look = true, visitor = {kind = picture.primarySkillAttack, id = 0},
+            pick = true, look = true, visitor = {kind = picture.primarySkillAttack, id = Cards.detail.none},
             story = words.rescue({allies = many(s.unit), enemies = many(s.other)}), question = words.rescuePrompt(),
             cards = {{kind = picture.monster, id = s.unit, caption = tostring(count)},
-                {kind = picture.primarySkillAttack, id = 0, caption = ""} :: Cards.Card,
+                {kind = picture.primarySkillAttack, id = Cards.detail.none, caption = ""} :: Cards.Card,
                 {kind = picture.monster, id = s.other, caption = tostring(enemies)}},
         },
         accept = function()
@@ -332,15 +332,15 @@ end
 -- divide evenly, and those in need in the middle of an open field.
 local function surround(e: E.HeroFights, _: E.HeroFightsResult)
     local first = e.foe.troops[1]
-    if ally:get() == 0 or not first then return end
+    if ally:get() == C.saved.none or not first then return end
     local enemy, total = first.creature, 0
     for _, troop in ipairs(e.foe.troops) do total += troop.count end
     local groups = if total % 3 == 0 then 3 elseif total % 2 == 0 then 2 else 1
-    for slot = 1, 7 do e.foe:set(slot, if slot <= groups then enemy else 0, if slot <= groups then total // groups else 0) end
+    for slot = 1, 7 do e.foe:set(slot, if slot <= groups then enemy else unit.pikeman, if slot <= groups then total // groups else 0) end
 end
 
 local function clear(_: E.FieldLaid, r: E.FieldLaidResult)
-    if ally:get() == 0 then return end
+    if ally:get() == C.saved.none then return end
     r.own = true
     r.tactics = false
 end
@@ -348,16 +348,16 @@ end
 -- The number of their stack, counted from 1.
 local friends = State.battle("night_patrols.friends") :: State.Saved<W.Battle, C.Saved>
 local function join(e: E.BattleSetup, _: E.BattleSetupResult)
-    if ally:get() == 0 then return end
-    local stack = e.battle:summon(0, ally:get() - 1, aided:get(), 94)
-    friends:set(e.battle, if stack then stack.id + 1 else 0)
+    if ally:get() == C.saved.none then return end
+    local stack = e.battle:summon(C.side.attacker, ally:get() - 1, aided:get(), 94)
+    friends:set(e.battle, if stack then stack.id + 1 else C.saved.none)
 end
 
 -- Those raised for this battle only do not count.
 local function count(e: E.BattleEnded, _: E.BattleEndedResult)
-    if ally:get() == 0 then return end
+    if ally:get() == C.saved.none then return end
     local number = friends:get(e.battle)
-    local stack = if number > 0 then e.battle:stack(number - 1) else nil
+    local stack = if number > C.saved.none then e.battle:stack(number - 1) else nil
     saved:set(if stack and stack.alive and stack.creature == ally:get() - 1
         then math.max(0, stack.count - stack.borrowed) else 0)
 end
@@ -368,9 +368,9 @@ local function captives(hero: W.Hero, owner: W.Player, s: Site): Deal?
     if owner:resource(gold) < price then return nil end
     return {
         offer = {
-            pick = true, look = true, visitor = face(0), story = words.captives(), question = words.captivesPrompt(),
+            pick = true, look = true, visitor = face(Cards.guest.captive), story = words.captives(), question = words.captivesPrompt(),
             cards = {{kind = picture.monster, id = unit.rogue, caption = tostring(s.subtype)},
-                {kind = gold, id = 0, caption = "-" .. tostring(s.quantity)}},
+                {kind = gold, id = Cards.detail.none, caption = "-" .. tostring(s.quantity)}},
         },
         accept = function()
             owner:take(gold, price)

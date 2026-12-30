@@ -20,7 +20,7 @@ local function learned(hero: W.Hero): {Lesson}
     for id = C.skill.pathfinding, C.skill.firstAid do
         local rank = hero:skill(id)
         local machine = warfare and Names.machine(id)
-        if rank == 0 or (machine and not shown[id]) then continue end
+        if rank == C.mastery.none or (machine and not shown[id]) then continue end
         table.insert(list, {id = id, rank = rank, name = if machine then words.warfare() else G.name("skill", id)})
     end
     return list
@@ -43,7 +43,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     local chosen = list[row]
     if not ui:ask(words.confirm({gold = price, movement = movement, skill = chosen.name}),
         {C.picture.secondarySkill, 3 * chosen.id + 2 + chosen.rank}) then return true end
-    if not hero:setSkill(chosen.id, 0) then return true end
+    if not hero:setSkill(chosen.id, C.mastery.none) then return true end
     owner:take(gold, price)
     hero.movement -= movement
     ui:refresh()

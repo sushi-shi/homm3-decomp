@@ -61,14 +61,14 @@ local function school(feature: string, subtype: C.Landmark, magic: boolean, word
     local todaysStock = State.object(feature .. ".stock") :: State.Saved<W.Object, C.Saved>
     local studied = State.hero(feature .. ".studied")
     local copied = State.hero("school_of_wizardry.copied")
-    local first: C.Primary = if magic then 2 else 0
+    local first: C.Primary = if magic then C.primary.power else C.primary.attack
     local wizardry = T.school_of_wizardry
 
     local function restock(_: E.DayStarted, _: E.DayStartedResult)
         local stock: {number} = {}
         if magic then
             local tier = spellTier()
-            for id = 0, #spellPrices - 1 do
+            for id = C.spell.first, #spellPrices - 1 do
                 local one = W.game:spell(id)
                 if one and one.sold and one.level == tier then table.insert(stock, id) end
             end
@@ -82,7 +82,7 @@ local function school(feature: string, subtype: C.Landmark, magic: boolean, word
         for _, place in ipairs(W.game:objects(C.object.pyramid)) do
             if place.subtype ~= subtype then continue end
             todaysSkill:set(place, 1 + skills[1 + G.roll(0, #skills - 1)])
-            todaysStock:set(place, if #stock > 0 then 1 + stock[1 + G.roll(0, #stock - 1)] else 0)
+            todaysStock:set(place, if #stock > 0 then 1 + stock[1 + G.roll(0, #stock - 1)] else C.saved.none)
         end
     end
 
@@ -102,9 +102,9 @@ local function school(feature: string, subtype: C.Landmark, magic: boolean, word
             if base <= 99 - gain then fee = math.min(fee, primaryCost(stat, base)) end
         end
         local id = todaysSkill:get(place) - 1
-        if id >= 0 then
+        if id >= skill.first then
             local rank = hero:skill(id)
-            if rank < 3 and (rank > 0 or hero.freeSkills > 0) then fee = math.min(fee, tuition) end
+            if rank < C.mastery.expert and (rank > C.mastery.none or hero.freeSkills > 0) then fee = math.min(fee, tuition) end
         end
         if fee == Names.maxInt or fee > owner:resource(gold) then return 0 end
         local value = hero.levelStep * hero.experienceWorth - fee * owner:worth(gold)
@@ -139,11 +139,11 @@ local function school(feature: string, subtype: C.Landmark, magic: boolean, word
                     math.max(5, 90 - cost // 100), true, function() return hero:improve(stat, gain) end)
             end
             local id = todaysSkill:get(place) - 1
-            local rank: C.Mastery = if id >= 0 then hero:skill(id) else 3
-            if rank < 3 and (rank > 0 or hero.freeSkills > 0) then
+            local rank: C.Mastery = if id >= skill.first then hero:skill(id) else C.mastery.expert
+            if rank < C.mastery.expert and (rank > C.mastery.none or hero.freeSkills > 0) then
                 local title = if Names.machine(id) and G.enabled("warfare") then words.warfare() else G.name("skill", id)
-                local name = if rank == 0 then words.basic({skill = title})
-                    elseif rank == 1 then words.advanced({skill = title}) else words.expert({skill = title})
+                local name = if rank == C.mastery.none then words.basic({skill = title})
+                    elseif rank == C.mastery.basic then words.advanced({skill = title}) else words.expert({skill = title})
                 offer(name, tuition, 75 + rank, true, function() return hero:setSkill(id, rank + 1) end)
             end
             local stock: C.Id = todaysStock:get(place) - 1
@@ -163,7 +163,7 @@ local function school(feature: string, subtype: C.Landmark, magic: boolean, word
                 end
             end
         end
-        if magic and studied:get(hero) ~= W.game.day and book and wisdom >= 3 then
+        if magic and studied:get(hero) ~= W.game.day and book and wisdom >= C.mastery.expert then
             -- A packed scroll goes before a worn one with the same spell.
             local listed: {[number]: boolean} = {}
             for _, items in ipairs({hero.pack, hero.worn}) do

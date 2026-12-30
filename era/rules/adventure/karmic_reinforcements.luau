@@ -17,7 +17,7 @@ end
 
 local function prepare(e: E.HeroFights, _: E.HeroFightsResult)
     local hero = e.hero
-    die:set(hero, 0)
+    die:set(hero, C.saved.none)
     if not wandering(e.object) or e.enemy then return end
     -- Before a fight with a wandering band the game seeds its random numbers
     -- from the band's square alone, and this is the first draw after that.
@@ -27,8 +27,8 @@ local function prepare(e: E.HeroFights, _: E.HeroFightsResult)
     -- For a fresh draw, mix the day and the hero into the die here.
     local roll: C.Amount = G.roll(0, 9)
     die:set(hero, roll)
-    karma:set(hero, math.min(2147483647, math.max(1, karma:get(hero)) + (if roll == 0 then 0 else 1)))
-    if roll > 0 and e.player and e.player.human then roster:set(hero, G.roll(1, 1000000000)) end
+    karma:set(hero, math.min(2147483647, math.max(1, karma:get(hero)) + (if roll == C.saved.none then 0 else 1)))
+    if roll > C.saved.none and e.player and e.player.human then roster:set(hero, G.roll(1, 1000000000)) end
 end
 
 -- Replay the encounter's minstd_rand stream from the saved seed. Use
@@ -78,19 +78,19 @@ local function neutral(level: number, pick: (number) -> number): C.Creature
             consider(unit.dracolich)
         end
     end
-    return if #choices == 0 then -1 else choices[pick(#choices) + 1]
+    return if #choices == 0 then unit.none else choices[pick(#choices) + 1]
 end
 
 local function deploy(e: E.BattleStarted, _: E.BattleStartedResult)
     local battle = e.battle
-    local hero = battle:hero(0)
-    if not hero or not battle:human(0) or battle:player(1) or not wandering(battle.place) then return end
+    local hero = battle:hero(C.side.attacker)
+    if not hero or not battle:human(C.side.attacker) or battle:player(C.side.defender) or not wandering(battle.place) then return end
     local met, roll = karma:get(hero), die:get(hero)
-    if roll == 0 or met <= 0 then return end
+    if roll == C.saved.none or met <= 0 then return end
 
     local pick = draws(roster:get(hero))
     local function add(id: C.Creature, count: number, start: number)
-        local creature = if id < 0 then nil else game:creature(id)
+        local creature = if id < unit.first then nil else game:creature(id)
         if not creature then return end
         -- A wide defender's front hex is immediately left of its own.
         local offset = if creature:is(C.trait.doubleWide) then -1 else 0
@@ -98,7 +98,7 @@ local function deploy(e: E.BattleStarted, _: E.BattleStartedResult)
         for hex = start, start + 7 do
             if battle:free(hex) and battle:free(hex + offset) then table.insert(spaces, hex) end
         end
-        if #spaces > 0 then battle:summon(1, id, math.min(1000000, count), spaces[pick(#spaces) + 1]) end
+        if #spaces > 0 then battle:summon(C.side.defender, id, math.min(1000000, count), spaces[pick(#spaces) + 1]) end
     end
 
     local level, troops = met // 10, met
@@ -123,7 +123,7 @@ local function deploy(e: E.BattleStarted, _: E.BattleStartedResult)
     local wave: {number} = {}
     for i = 1, groups do
         local bred = game.rules:bred(pick(8), dwelling)
-        wave[i] = if bred then bred.id else -1
+        wave[i] = if bred then bred.id else unit.none
     end
     for i = 1, groups do add(wave[i], troops, start + (i - 1) * 34) end
 end
@@ -134,7 +134,7 @@ local function settle(e: E.HeroFought, _: E.HeroFoughtResult)
         if not e.escaped and not hero.guest then karma:set(hero, 1) end
         return
     end
-    if not wandering(e.object) or e.enemy or not e.player or e.player.human or die:get(hero) == 0 then return end
+    if not wandering(e.object) or e.enemy or not e.player or e.player.human or die:get(hero) == C.saved.none then return end
     -- Computer battles skip the wave and award experience once on victory.
     local option = if G.enabled("tougher_karma") then "tougher_karma" else "karmic_battles"
     local reward = G.measure("reward", 0, {of = option, rank = karma:get(hero) // 10 + 1})

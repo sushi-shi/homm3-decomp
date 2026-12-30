@@ -7,15 +7,15 @@ local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").forgotten_shrine
 
-local blessings = {27, 28, 29, 30, 31, 32, 33, 34, 36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58}
-local expert = 3
+local blessings = {C.spell.shield, C.spell.airShield, C.spell.fireShield, C.spell.protectionFromAir, C.spell.protectionFromFire, C.spell.protectionFromWater, C.spell.protectionFromEarth, C.spell.antiMagic, C.spell.backlash, C.spell.bless, C.spell.bloodLust, C.spell.precision, C.spell.toughSkin, C.spell.prayer, C.spell.mirth, C.spell.fortune, C.spell.tailWind, C.spell.slayer, C.spell.frenzy, C.spell.counterstroke}
+local expert = C.mastery.expert
 -- The spell that waits for the next battle, 0 for none.
 local prayer = State.hero("forgotten_shrine.spell") :: State.Saved<W.Hero, C.Spell>
 
 local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     local ui = W.ui
     local waiting = prayer:get(hero)
-    if waiting ~= 0 then
+    if waiting ~= C.spell.summonBoat then
         ui:message(words.alreadyBlessed({spell = G.name("spell", waiting)}))
         return true
     end
@@ -44,8 +44,8 @@ end
 -- A click on the word above the specialty tells of the prayer.
 local function recall(e: E.Clicked, _: E.ClickedResult)
     local hero = e.hero
-    local spell = if hero then prayer:get(hero) else 0
-    if spell ~= 0 then W.ui:message(words.recall({spell = G.name("spell", spell)})) end
+    local spell = if hero then prayer:get(hero) else C.spell.summonBoat
+    if spell ~= C.spell.summonBoat then W.ui:message(words.recall({spell = G.name("spell", spell)})) end
 end
 
 -- One message for both sides.
@@ -54,8 +54,8 @@ local function announce(e: E.HeroFights, _: E.HeroFightsResult)
     local lines: {string} = {}
     local pictures: {number} = {}
     local function add(hero: W.Hero?)
-        local spell = if hero then prayer:get(hero) else 0
-        if not hero or spell == 0 then return end
+        local spell = if hero then prayer:get(hero) else C.spell.summonBoat
+        if not hero or spell == C.spell.summonBoat then return end
         table.insert(lines, words.invoke({hero = hero.name, spell = G.name("spell", spell)}))
         table.insert(pictures, C.picture.spell)
         table.insert(pictures, spell)
@@ -64,7 +64,7 @@ local function announce(e: E.HeroFights, _: E.HeroFightsResult)
     add(e.opponent)
     if #lines == 0 then return end
     local text = table.concat(lines, "\n")
-    for color = 0, 7 do
+    for color = C.color.first, C.color.last do
         local player = W.game:player(color)
         if player and player.human and player:message(text, pictures) then return end
     end
@@ -74,16 +74,16 @@ end
 local function bless(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = e.battle
     local inhibited = false
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
         if hero and hero:wears(C.item.orbOfInhibition) then inhibited = true end
     end
     if inhibited then return end
     local rounds = G.measure("duration", 0, {low = 1, high = 100})
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
-        local spell = if hero then prayer:get(hero) else 0
-        if spell == 0 then continue end
+        local spell = if hero then prayer:get(hero) else C.spell.summonBoat
+        if spell == C.spell.summonBoat then continue end
         for _, stack in ipairs(battle:stacks(side)) do
             local machine = stack.creature >= C.creature.catapult and stack.creature <= C.creature.arrowTower
             if stack.alive and not machine and stack:accepts(spell, side) then stack:affect(spell, rounds, expert) end
@@ -92,14 +92,14 @@ local function bless(e: E.BattleSetup, _: E.BattleSetupResult)
 end
 
 local function part(e: E.HeroFought, _: E.HeroFoughtResult)
-    prayer:set(e.hero, 0)
+    prayer:set(e.hero, C.saved.none)
 end
 
 local site = Site.define("forgotten_shrine", {{
     subtype = C.landmark.shrine, name = words.name, hint = words.hint, visit = visit,
     spent = function(hero: W.Hero, _: W.Object): string?
         local spell = prayer:get(hero)
-        return if spell ~= 0 then words.awaiting({spell = G.name("spell", spell)}) else nil
+        return if spell ~= C.spell.summonBoat then words.awaiting({spell = G.name("spell", spell)}) else nil
     end,
     worth = function(_: W.Hero, _: W.Object): number return 600 end,
 }})

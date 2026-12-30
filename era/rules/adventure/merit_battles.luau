@@ -20,9 +20,9 @@ local volley = State.battle("achievements.volley")
 -- Three factions each have their enemy: the good, the evil and the neutral.
 local function enemy(unit: C.Creature): Merits.Kind?
     local creature = W.game:creature(unit)
-    local faction: C.Faction = if creature then creature.faction else -1
-    if faction < 0 or faction > 8 then return nil end
-    return if faction < 3 then "punisher" elseif faction < 6 then "inquisitor" else "ruffian"
+    local faction: C.Faction = if creature then creature.faction else C.faction.neutral
+    if faction < C.faction.first or faction > C.faction.last then return nil end
+    return if faction < C.faction.inferno then "punisher" elseif faction < C.faction.stronghold then "inquisitor" else "ruffian"
 end
 
 local function begin(e: E.BattleStarted, _: E.BattleStartedResult)
@@ -32,7 +32,7 @@ local function begin(e: E.BattleStarted, _: E.BattleStartedResult)
 
     -- Living dragons fear a hero who has emptied Dragon Utopias.
     local dragons: {number} = {}
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local fear = Merits.effect(battle:hero(1 - side), "dragonbane")
         if fear == 0 then continue end
         for _, stack in ipairs(battle:stacks(side)) do
@@ -50,10 +50,10 @@ local function begin(e: E.BattleStarted, _: E.BattleStartedResult)
 
     -- A wandering band rages against the enemy of its kind.
     local kind = if place and place.site == C.object.monster then enemy(place.variant) else nil
-    local rage = if kind then Merits.effect(battle:hero(0), kind) else 0
+    local rage = if kind then Merits.effect(battle:hero(C.side.attacker), kind) else 0
     if kind and rage > 0 then
         local furious: {number} = {}
-        for _, stack in ipairs(if battle:human(0) then battle:stacks(1) else {}) do
+        for _, stack in ipairs(if battle:human(C.side.attacker) then battle:stacks(C.side.defender) else {}) do
             if not stack.alive then continue end
             stack.attack += rage
             stack.defense = math.max(0, stack.defense - rage)
@@ -68,9 +68,9 @@ local function begin(e: E.BattleStarted, _: E.BattleStartedResult)
 
     -- A raider's troops are faster in creature banks, except in the four camps
     -- of Emissaries.
-    if place and place.site == C.object.creatureBank and (place.variant < 13 or place.variant > 16) then
-        local haste = Merits.effect(battle:hero(0), "raider")
-        for _, stack in ipairs(if haste > 0 then battle:stacks(0) else {}) do
+    if place and place.site == C.object.creatureBank and (place.variant < C.bank.martialSpirit or place.variant > C.bank.legends) then
+        local haste = Merits.effect(battle:hero(C.side.attacker), "raider")
+        for _, stack in ipairs(if haste > 0 then battle:stacks(C.side.attacker) else {}) do
             if stack.alive then stack.speed += haste end
         end
     end
@@ -79,7 +79,7 @@ end
 -- Each side rolls against the other hero's Witcher rank.
 local function curse(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         if not Merits.strikes(battle:hero(1 - side), "witcher") then continue end
         local able: {W.Stack} = {}
         for _, stack in ipairs(battle:stacks(side)) do
@@ -87,7 +87,7 @@ local function curse(e: E.RoundStarted, _: E.RoundStartedResult)
         end
         local target = able[G.roll(1, math.max(1, #able))]
         if not target then continue end
-        target:affect(spell.disease, 3, 3)
+        target:affect(spell.disease, 3, C.mastery.expert)
         if not battle.quick then
             W.ui:log(Merits.notice("witcher"))
             W.ui:sound("Disease.wav")
@@ -99,8 +99,8 @@ end
 -- An invader's Catapult can fire twice, once in a round.
 local function reload(e: E.Ordered, _: E.OrderedResult)
     local battle, stack = e.battle, e.stack
-    if e.order ~= "wall" or not stack or stack.side ~= 0 or volley:get(battle) == battle.round then return end
-    if not Merits.strikes(battle:hero(0), "invader") then return end
+    if e.order ~= "wall" or not stack or stack.side ~= C.side.attacker or volley:get(battle) == battle.round then return end
+    if not Merits.strikes(battle:hero(C.side.attacker), "invader") then return end
     volley:set(battle, battle.round)
     stack:mark(trait.done, false)
     W.ui:log(Merits.notice("invader"))
@@ -109,9 +109,9 @@ end
 -- A tower's shaft poisons whoever breathes.
 local function poison(e: E.TowerShot, _: E.TowerShotResult)
     local battle, target = e.battle, e.target
-    if target:is(trait.catapult) or not Merits.strikes(battle:hero(1), "defender") then return end
+    if target:is(trait.catapult) or not Merits.strikes(battle:hero(C.side.defender), "defender") then return end
     W.ui:log(Merits.notice("defender"))
-    target:affect(spell.poison, target:effect(spell.poison) + 1, 0)
+    target:affect(spell.poison, target:effect(spell.poison) + 1, C.mastery.none)
     if not battle.quick then
         W.ui:sound("POISON.wav")
         target:show(effect.poison)
@@ -141,24 +141,24 @@ end
 local function depart(e: E.HeroFights, _: E.HeroFightsResult)
     local band = e.object
     local wild = band ~= nil and band.site == C.object.monster
-    prey:set(e.hero, if band and wild then band.variant + 1 else 0)
+    prey:set(e.hero, if band and wild then band.variant + 1 else C.saved.none)
     herd:set(e.hero, if band and wild then band.amount else 0)
 end
 
 local function settle(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero, rival, place = e.hero, e.opponent, e.object
     local unit, count = prey:get(hero) - 1, herd:get(hero)
-    prey:set(hero, 0)
+    prey:set(hero, C.saved.none)
     if not e.won then
         -- Whoever got away does not count. The victor is still there.
         if rival and not hero.owner and not e.escaped then Merits.credit(rival, "slayer", 1, e.human) end
         return
     end
     local town = if place then place.town else nil
-    if town and e.side == 0 then Merits.credit(hero, "invader", 1, e.human)
-    elseif town and town.fort > 0 then Merits.credit(hero, "defender", 1, e.human) end
+    if town and e.side == C.side.attacker then Merits.credit(hero, "invader", 1, e.human)
+    elseif town and town.fort > C.fort.none then Merits.credit(hero, "defender", 1, e.human) end
     local kind, creature = enemy(unit), W.game:creature(unit)
-    if e.side == 0 and kind and creature and count > 0 and creature.fightValue > 0 then
+    if e.side == C.side.attacker and kind and creature and count > 0 and creature.fightValue > 0 then
         Merits.credit(hero, kind, math.min(1000000000, count * creature.fightValue), e.human)
     end
 end

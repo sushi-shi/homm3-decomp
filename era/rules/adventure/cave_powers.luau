@@ -18,11 +18,11 @@ local recast = State.side("adventure_cave.recast")
 local function begin(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle, round = e.battle, e.battle.round
     if round == 1 then
-        recast:mark(0, false)
-        recast:mark(1, false)
+        recast:mark(C.side.attacker, false)
+        recast:mark(C.side.defender, false)
     end
     if round > 21 then return end
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
         if not hero then continue end
         local altars = journal.active(hero, journal.altars)
@@ -33,7 +33,7 @@ local function begin(e: E.RoundStarted, _: E.RoundStartedResult)
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive or stack:is(trait.catapult) then continue end
             for i, blessing in ipairs(journal.spells) do
-                if bit32.extract(pools, i - 1) ~= 0 then stack:affect(blessing, 255, 3) end
+                if bit32.extract(pools, i - 1) ~= 0 then stack:affect(blessing, 255, C.mastery.expert) end
             end
             if vital and stack.tier == 1 and stack.health <= 1000000 then stack.health *= 2 end
             if grown then
@@ -71,7 +71,7 @@ local function aiming(e: E.Aiming, _: E.AimingResult)
         end
     elseif (e.order == "melee" or e.order == "shoot") and target and target:is(trait.alive)
         and bit32.btest(altars, favor.venom) then
-        target:affect(spell.poison, 3, 1)
+        target:affect(spell.poison, 3, C.mastery.basic)
     end
 end
 

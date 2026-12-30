@@ -38,37 +38,37 @@ local function chance(hero: W.Hero, place: W.Object): C.Flag
     if table.find(schools, kind) then open = not place:visitedBy(hero)
     elseif kind == sites.dragonCity or (kind == sites.creatureBank and (place.variant < 13 or place.variant > 16)) then
         open = not place.emptied
-    elseif table.find(shrines, kind) then open = hero.book and place.spell >= 0 and not hero:knows(place.spell)
-    elseif kind == sites.witchHut then open = place.lesson >= 0 and hero:skill(place.lesson) == 0
+    elseif table.find(shrines, kind) then open = hero.book and place.spell >= C.spell.first and not hero:knows(place.spell)
+    elseif kind == sites.witchHut then open = place.lesson >= C.skill.first and hero:skill(place.lesson) == C.mastery.none
     elseif kind == sites.mine then open = place.owner == nil
     elseif kind == sites.seer then open = place.quest end
-    return if open then 1 else 0
+    return if open then C.flag.yes else C.flag.no
 end
 
 local function arrive(e: E.Visiting, _: E.VisitingResult)
     local hero, place = e.hero, e.object
     if not hero or not place then return end
     before:set(hero, chance(hero, place))
-    find:set(hero, 0)
+    find:set(hero, haul.none)
 end
 
 -- A treasure hunter finds more gold in a chest, a collector more in a pile.
 local function take(e: E.Taking, _: E.TakingResult)
     local hero, place = e.hero, e.object
     if not hero or not place then return end
-    if place.site == sites.treasureChest and place.variant == 0 then
-        if place.artifact < 0 then
+    if place.site == sites.treasureChest and place.variant == C.chest.ordinary then
+        if place.artifact < C.item.first then
             local extra = Merits.effect(hero, "treasure") // 500 * 500
             if extra > 0 then place.amount = math.min(7500, place.amount + extra) end
         end
-        find:set(hero, 1)
+        find:set(hero, haul.chest)
         resource:set(hero, gold)
         amount:set(hero, place.amount)
     elseif place.site == sites.resource then
         local rank = Merits.rankOf(hero, "collector")
         local extra = rank // 4 + (if rank % 4 > 0 and G.roll(0, 3) < rank % 4 then 1 else 0)
         if extra > 0 then place.amount += extra * (if place.resource == gold then 100 else 1) end
-        find:set(hero, 2)
+        find:set(hero, haul.pile)
         resource:set(hero, place.resource)
         amount:set(hero, place.amount)
     end
@@ -78,7 +78,7 @@ end
 local function supply(hero: W.Hero, owner: W.Player, mine: W.Object, human: boolean)
     local id = mine.resource
     local rank = Merits.rankOf(hero, "inspector")
-    if rank == 0 or id < 0 or id > gold then return end
+    if rank == 0 or id < C.resource.first or id > gold then return end
     local found: C.Amount = math.min(rank * Goods.dailyProduction(id), 2147483647 - math.max(0, owner:resource(id)))
     if found <= 0 then return end
     owner:give(id, found)
@@ -88,7 +88,7 @@ end
 local function study(hero: W.Hero, human: boolean)
     local odds = Merits.effect(hero, "scholar")
     if odds == 0 or G.roll(0, 9) * 10 >= odds then return end
-    local stat = G.roll(0, 3)
+    local stat = G.roll(C.primary.attack, C.primary.knowledge)
     if hero:primaryRoom(stat) < 1 then return end
     hero:improve(stat, 1)
     if human then W.ui:message(words.extraLesson({hero = hero.name}), {C.picture.primarySkillAttack + stat, 1}) end
@@ -99,14 +99,14 @@ local function leave(e: E.Visited, _: E.VisitedResult)
     local owner = if hero then hero.owner else nil
     if not hero or not owner then return end
     local was, found = before:get(hero), find:get(hero)
-    before:set(hero, 0)
-    find:set(hero, 0)
-    if found > 0 then
-        Merits.credit(hero, if found == 1 then "treasure" else "collector", 1, e.human,
+    before:set(hero, C.flag.no)
+    find:set(hero, haul.none)
+    if found > haul.none then
+        Merits.credit(hero, if found == haul.chest then "treasure" else "collector", 1, e.human,
             {resource = resource:get(hero), amount = amount:get(hero)})
         return
     end
-    if was == 0 or not place then return end
+    if was == C.flag.no or not place then return end
     local site = place.site
     if site == sites.dragonCity then
         if place.emptied then Merits.credit(hero, "dragonbane", 1, e.human) end
@@ -115,7 +115,7 @@ local function leave(e: E.Visited, _: E.VisitedResult)
     elseif table.find(shrines, site) then
         if hero:knows(place.spell) then Merits.credit(hero, "wisdom", 1, e.human) end
     elseif site == sites.witchHut then
-        if hero:skill(place.lesson) > 0 then Merits.credit(hero, "witcher", 1, e.human) end
+        if hero:skill(place.lesson) > C.mastery.none then Merits.credit(hero, "witcher", 1, e.human) end
     elseif site == sites.seer then
         if not place.quest then Merits.credit(hero, "courier", 1, e.human) end
     elseif site == sites.mine then

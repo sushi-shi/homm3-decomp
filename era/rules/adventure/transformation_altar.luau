@@ -45,7 +45,7 @@ local function destinations(troop: W.Troop): Group?
         return nil
     end
     local tier = kind.tier - 1
-    if tier >= 6 and expanded and kind.fightValue >= strength(unit.bloodDragon) then tier = 7 end
+    if tier >= C.townDwelling.tier7 and expanded and kind.fightValue >= strength(unit.bloodDragon) then tier = C.townDwelling.upgraded1 end
     local columns: {{number}} = {}
     local factions = 0
     for i = 1, #Names.towns do columns[i] = {} end
@@ -56,23 +56,23 @@ local function destinations(troop: W.Troop): Group?
         if #options == 0 then factions += 1 end
         table.insert(options, target)
     end
-    for town: C.Faction = 0, 8 do
-        if tier == 7 then
+    for town: C.Faction = C.faction.first, C.faction.last do
+        if tier == C.townDwelling.upgraded1 then
             add(town, unit.supremeArchangel + town)
-        elseif tier == 6 and town == 1 and G.enabled("rampart_dragons") then
+        elseif tier == C.townDwelling.tier7 and town == C.faction.rampart and G.enabled("rampart_dragons") then
             add(town, unit.greenDragon)
         else
             local one = game.rules:bred(town, tier)
             if one then add(town, one.id) end
         end
     end
-    if tier == 6 and expanded then
-        add(9, unit.gorynych)
+    if tier == C.townDwelling.tier7 and expanded then
+        add(column.neutral, unit.gorynych)
     else
-        for _, target in ipairs(neutral[tier + 1]) do add(9, target) end
+        for _, target in ipairs(neutral[tier + 1]) do add(column.neutral, target) end
     end
     if factions < 2 then return nil end
-    return {troop = troop, faction = if kind.faction < 0 then 9 else kind.faction, factions = factions, columns = columns}
+    return {troop = troop, faction = if kind.faction < C.faction.first then column.neutral else kind.faction, factions = factions, columns = columns}
 end
 
 -- The spell points to spend. The computer keeps a quarter of its mana.
@@ -156,7 +156,7 @@ local function visit(hero: W.Hero, altar: W.Object, owner: W.Player): boolean
     local limit = G.measure("limit", 0, {low = 1, high = 100})
     local chance = invest(hero, human, math.clamp(hero.mana, 0, limit), #groups)
     if not chance then return true end
-    local chosen: Column = -1
+    local chosen: Column = column.none
     if chance > 0 then
         local town = chooseFaction(hero, human, groups)
         if not town then return human end

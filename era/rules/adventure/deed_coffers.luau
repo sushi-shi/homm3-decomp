@@ -26,7 +26,7 @@ for level = 1, 5 do spells[level] = State.object("deed_chests.spell" .. tostring
 -- Nobody owns the mine and nobody holds it.
 local function vacant(mine: W.Object): boolean
     local guards = mine.guards
-    return mine.owner == nil and mine.resource >= 0 and (not guards or #guards.troops == 0)
+    return mine.owner == nil and mine.resource >= C.resource.first and (not guards or #guards.troops == 0)
 end
 
 local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
@@ -35,7 +35,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
         if vacant(mine) then table.insert(mines, mine) end
     end
     local shelf: {{C.Spell}} = {{}, {}, {}, {}, {}}
-    for id = 0, 69 do
+    for id = C.spell.first, C.spell.summonAirElemental do
         local spell = W.game:spell(id)
         if spell and spell.sold and id ~= C.spell.titansLightningBolt and shelf[spell.level] then
             table.insert(shelf[spell.level], id)
@@ -65,7 +65,7 @@ local function estate(owner: W.Player, id: number): W.Object?
     local others = 0
     for _, mine in ipairs(W.game:objects(C.object.mine)) do
         local lord = mine.owner
-        if mine.resource >= 0 and not (lord and lord.color == owner.color) then others += 1 end
+        if mine.resource >= C.resource.first and not (lord and lord.color == owner.color) then others += 1 end
         if mine.id == id and vacant(mine) then found = mine end
     end
     return if others >= 2 then found else nil
@@ -77,7 +77,7 @@ local function subjects(hero: W.Hero): {number}
     local list: {number} = {}
     for _, id in ipairs(hero.skillOrder) do
         local rank = hero:skill(id)
-        if rank >= 1 and rank < 3 then table.insert(list, id) end
+        if rank >= C.mastery.basic and rank < C.mastery.expert then table.insert(list, id) end
     end
     table.sort(list)
     return list
@@ -98,7 +98,7 @@ local function study(hero: W.Hero, human: boolean, number: number): boolean?
         local pictures: {number} = {}
         for i, id in ipairs(pair) do
             local rank, name = hero:skill(id), G.name("skill", id)
-            lines[i] = if rank == 1 then words.advanced({skill = name}) else words.expert({skill = name})
+            lines[i] = if rank == C.mastery.basic then words.advanced({skill = name}) else words.expert({skill = name})
             table.insert(pictures, picture.secondarySkill)
             table.insert(pictures, 3 * id + 3 + rank)
         end
@@ -127,7 +127,7 @@ local function read(hero: W.Hero, owner: W.Player, human: boolean, place: W.Obje
     local found: W.Spell? = nil
     while rank > 0 and not found do
         local id = spells[rank]:get(place)
-        local spell = if id > 0 then W.game:spell(id) else nil
+        local spell = if id > C.spell.first then W.game:spell(id) else nil
         if spell and spell.sold then found = spell else rank -= 1 end
     end
     if not found or hero.packRoom < 1 then
@@ -138,14 +138,14 @@ local function read(hero: W.Hero, owner: W.Player, human: boolean, place: W.Obje
         hero.mana = math.min(32767, hero.mana + mana)
         return true
     end
-    local choice: Boon? = 1
+    local choice: Boon? = boon.scroll
     if human then
         choice = W.ui:choose(words.chooseScroll({gold = amount, spell = found.name, mana = mana}),
             {picture.spell, found.id, picture.mana, mana}, true)
     end
     if not choice then return false end
     journal.pay(owner, gold, amount)
-    if choice == 1 then hero:giveScroll(found.id) else hero.mana = math.min(32767, hero.mana + mana) end
+    if choice == boon.scroll then hero:giveScroll(found.id) else hero.mana = math.min(32767, hero.mana + mana) end
     return true
 end
 
@@ -154,7 +154,7 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
     if not hero or not place or not owner then return end
     r.handled = true
     local content = kind:get(place)
-    if content == 0 then return end
+    if content == filling.nothing then return end
     local open: boolean? = nil
     local mine = if content == filling.deed then estate(owner, claim:get(place) - 1) else nil
     if mine then
@@ -167,7 +167,7 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
     end
     if open == nil then open = read(hero, owner, e.human, place) end
     if open then
-        kind:set(place, 0)
+        kind:set(place, filling.nothing)
         chest.empty(place, e.human)
     end
 end

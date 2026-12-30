@@ -18,7 +18,7 @@ local scores: {[string]: State.Saved<W.Hero>} = {}
 for _, kind in ipairs(kinds) do scores[kind] = State.hero("achievements." .. kind) end
 
 local highest = 9
-local haste = 65
+local haste = C.fate.hastened
 
 type Track = {
     interval: number,

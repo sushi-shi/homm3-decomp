@@ -30,9 +30,9 @@ end
 
 -- All guilds draw without replacement from the same weekly pool.
 local function roster(_: E.DayStarted, _r: E.DayStartedResult)
-    if W.game.weekday ~= 1 then return end
+    if W.game.weekday ~= C.weekday.monday then return end
     local pool: {number} = {}
-    for id = 0, 196 do
+    for id = unit.first, unit.last do
         local creature = W.game:creature(id)
         if creature and creature.wanders and available(id) then table.insert(pool, id) end
     end
@@ -85,8 +85,8 @@ end
 -- The company still has the contract it was hired for.
 local function bound(band: W.Object): boolean
     local payer, target = W.game:player(employer:get(band) - 1), quarry:get(band)
-    if not payer or target == 0 then return false end
-    if target < 0 then return hostile(payer, W.game:player(-1 - target)) end
+    if not payer or target == C.saved.none then return false end
+    if target < C.saved.none then return hostile(payer, W.game:player(-1 - target)) end
     local hero = W.game:hero(target - 1)
     local owner = if hero then hero.owner else nil
     return hero ~= nil and owner ~= nil and owner.color + 1 == lord:get(band) and hostile(payer, owner)
@@ -150,7 +150,7 @@ local function send(square: W.Square, player: W.Player, company: Company, prey: 
     local band = square.object
     if not band then return false end
     band.amount = company.count
-    band.mood = 10
+    band.mood = C.mood.fights
     band.steadfast = true
     if not band:inscribe(cry) or not band:roam() or not band:pursue(W.game.size, prey.hero, prey.player) then
         band:remove()
@@ -160,7 +160,7 @@ local function send(square: W.Square, player: W.Player, company: Company, prey: 
     local hero, kingdom = prey.hero, prey.player
     if hero then
         quarry:set(band, hero.id + 1)
-        lord:set(band, if hero.owner then hero.owner.color + 1 else 0)
+        lord:set(band, if hero.owner then hero.owner.color + 1 else C.saved.none)
     elseif kingdom then
         quarry:set(band, -1 - kingdom.color)
     end
@@ -198,8 +198,8 @@ local function hire(player: W.Player, square: W.Square)
 
     while true do
         local hunt: Aim? = ui:pick(words.target(), {words.hero(), words.kingdom(), words.leave()})
-        if hunt ~= 1 and hunt ~= 2 then return end
-        local prey = if hunt == 1 then chooseHero(player, square.z) else chooseKingdom(player)
+        if hunt ~= aim.hero and hunt ~= aim.kingdom then return end
+        local prey = if hunt == aim.hero then chooseHero(player, square.z) else chooseKingdom(player)
         if not prey then
             if ui:ask(words.newTarget()) then continue end
             return
@@ -211,7 +211,7 @@ local function hire(player: W.Player, square: W.Square)
             return
         end
         player:take(gold, company.cost)
-        company.offer:set(0)
+        company.offer:set(C.saved.none)
         local hero, kingdom = prey.hero, prey.player
         local note = if hero then words.huntHero({hero = hero.name})
             elseif kingdom then words.huntKingdom({kingdom = kingdom.colorName}) else ""
@@ -229,8 +229,8 @@ local function talk(player: W.Player, guild: W.Object): boolean
     local square = yard(guild)
     if not square then return false end
     local choice: Business? = W.ui:pick(words.welcome(), {words.sell(), words.hire(), words.leave()})
-    if choice == 1 then return false end
-    if choice == 2 then
+    if choice == business.sell then return false end
+    if choice == business.hire then
         if square.clear and W.game.roamers < 48 then hire(player, square) else W.ui:message(words.busy()) end
     end
     return true
@@ -238,7 +238,7 @@ end
 
 -- A company goes home when it meets heroes of the side that pays it.
 local function recognized(band: W.Object, player: W.Player): boolean
-    if band.roamer == 0 or not bound(band) then return false end
+    if band.roamer == C.row.none or not bound(band) then return false end
     local payer = W.game:player(employer:get(band) - 1)
     return payer ~= nil and (payer == player or payer:allied(player))
 end
@@ -261,8 +261,8 @@ end
 -- A company that loses its contract turns on whoever is nearest.
 local function review(_: E.DayStarted, _r: E.DayStartedResult)
     for _, band in ipairs(W.game.bands) do
-        if employer:get(band) == 0 or quarry:get(band) == 0 or bound(band) then continue end
-        quarry:set(band, 0)
+        if employer:get(band) == C.saved.none or quarry:get(band) == C.saved.none or bound(band) then continue end
+        quarry:set(band, C.saved.none)
         band:pursue(W.game.size)
     end
 end
@@ -270,7 +270,7 @@ end
 -- Whoever hunted one hero goes after the rest of that kingdom from then on.
 local function strike(e: E.BandStrikes, _: E.BandStrikesResult)
     local band, owner = e.object, e.hero.owner
-    if not owner or quarry:get(band) <= 0 then return end
+    if not owner or quarry:get(band) <= C.saved.none then return end
     quarry:set(band, -1 - owner.color)
     band:pursue(W.game.size, nil, owner)
     if band.inscription ~= "" then owner:message(band.inscription) end

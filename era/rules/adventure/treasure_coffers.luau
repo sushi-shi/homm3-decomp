@@ -49,21 +49,21 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
         local amount = if bonus <= 2 then 6 elseif bonus <= 9 then 5 else G.roll(2, 4)
         size:set(place, amount)
         material:set(place, rare[1 + G.roll(0, 3)])
-        lesson:set(place, if amount <= 2 then 3 elseif amount == 3 then 1
-            elseif amount == 4 then 2 * G.roll(0, 1) else G.roll(0, 3))
+        lesson:set(place, if amount <= 2 then C.primary.knowledge elseif amount == 3 then C.primary.defense
+            elseif amount == 4 then 2 * G.roll(0, 1) else G.roll(C.primary.attack, C.primary.knowledge))
     end
 end
 
 -- Nothing if the chest has no artifacts, else whether it is open now.
 local function spring(hero: W.Hero, place: W.Object, human: boolean): boolean?
     local first, second = prizes[1]:get(place), prizes[2]:get(place)
-    if first == 0 or second == 0 then return nil end
+    if first == C.item.spellbook or second == C.item.spellbook then return nil end
     if hero.packRoom < 2 then
         if human then W.ui:message(words.full()) end
         return false
     end
     local text = words.disarmed()
-    if hero:skill(C.skill.luck) < 3 and hero:skill(C.skill.intelligence) < 3 then
+    if hero:skill(C.skill.luck) < C.mastery.expert and hero:skill(C.skill.intelligence) < C.mastery.expert then
         local effect = trap:get(place)
         curses:set(hero, bit32.bor(curses:get(hero), bit32.lshift(1, effect)))
         text = words.curse({condition = conditions[effect + 1]()})
@@ -98,7 +98,7 @@ local function train(hero: W.Hero, owner: W.Player, human: boolean, amount: numb
     local coins = G.measure("reward", 0, {rank = amount})
     local troop, better, cost = pupil(hero, G.measure("limit", coins))
     if not troop or not better then return nil end
-    local choice: Benefit? = if cost >= coins then 2 else 1
+    local choice: Benefit? = if cost >= coins then benefit.training else benefit.goods
     if human then
         choice = W.ui:choose(words.upgrade({
             troops = tostring(troop.count) .. " " .. G.name(if troop.count == 1 then "unit" else "units", troop.creature),
@@ -106,7 +106,7 @@ local function train(hero: W.Hero, owner: W.Player, human: boolean, amount: numb
         }), {gold, coins, picture.monster, better.id}, true)
     end
     if not choice then return false end
-    if choice == 1 then journal.pay(owner, gold, coins) else troop:become(better.id) end
+    if choice == benefit.goods then journal.pay(owner, gold, coins) else troop:become(better.id) end
     return true
 end
 
@@ -118,12 +118,12 @@ local function supply(hero: W.Hero, owner: W.Player, human: boolean, place: W.Ob
         journal.pay(owner, resource, 2 * amount)
         return true
     end
-    local choice: Benefit? = if hero.level >= 5 then 2 else 1
+    local choice: Benefit? = if hero.level >= 5 then benefit.training else benefit.goods
     if human then
         choice = W.ui:choose(words.lesson(), {resource, 2 * amount, picture.primarySkillAttack + stat, increase}, true)
     end
     if not choice then return false end
-    if choice == 1 then journal.pay(owner, resource, 2 * amount) else hero:improve(stat, increase) end
+    if choice == benefit.goods then journal.pay(owner, resource, 2 * amount) else hero:improve(stat, increase) end
     return true
 end
 
@@ -132,20 +132,20 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
     if not hero or not place or not owner then return end
     r.handled = true
     local content = kind:get(place)
-    if content == 0 then return end
+    if content == filling.nothing then return end
     local amount = size:get(place) * (if journal.mastered(hero, journal.wealth) then 2 else 1)
     local open: boolean? = nil
     if content == filling.trappedArtifacts then open = spring(hero, place, e.human)
     elseif content == filling.upgrade then open = train(hero, owner, e.human, amount) end
     if open == nil then open = supply(hero, owner, e.human, place, amount) end
     if open then
-        kind:set(place, 0)
+        kind:set(place, filling.nothing)
         chest.empty(place, e.human)
     end
 end
 
 local function curse(e: E.BattleSetup, _: E.BattleSetupResult)
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local hero = e.battle:hero(side)
         local mask = if hero and hero.owner then curses:get(hero) else 0
         if mask == 0 then continue end
@@ -153,7 +153,7 @@ local function curse(e: E.BattleSetup, _: E.BattleSetupResult)
             -- Machines and towers do not breathe.
             if not stack.alive or stack:is(C.trait.catapult) then continue end
             for i, spell in ipairs(spells) do
-                if bit32.btest(mask, bit32.lshift(1, i - 1)) then stack:affect(spell, 255, 1) end
+                if bit32.btest(mask, bit32.lshift(1, i - 1)) then stack:affect(spell, 255, C.mastery.basic) end
             end
         end
     end

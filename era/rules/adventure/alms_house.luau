@@ -17,10 +17,10 @@ end
 local function worth(hero: W.Hero, _: W.Object): number
     local value = if hero.level <= 1 then 500 else 0
     local owner = hero.owner
-    for i = 0, gold do
+    for i = C.resource.first, gold do
         if owner and owner:resource(i) == 0 then value += 50 end
     end
-    for i = 0, 3 do
+    for i = C.primary.attack, C.primary.knowledge do
         if hero:base(i) == Names.minimum(i) then value += 300 end
     end
     return value
@@ -33,7 +33,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
 
     local list: {string} = {}
     local goods: {{id: C.Resource, amount: number}} = {}
-    for i = 0, gold do
+    for i = C.resource.first, gold do
         if owner:resource(i) == 0 then
             local amount = if i == gold then 100 else 1
             table.insert(goods, {id = i, amount = amount})
@@ -42,7 +42,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     end
     local lesson = G.measure("power", 0, {low = 1, high = 99})
     local lessons: {C.Primary} = {}
-    for i = 0, 3 do
+    for i = C.primary.attack, C.primary.knowledge do
         local base = hero:base(i)
         if base == Names.minimum(i) and math.max(base, hero:primary(i)) <= 99 - lesson then
             table.insert(lessons, i)

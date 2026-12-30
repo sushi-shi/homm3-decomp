@@ -15,14 +15,14 @@ end
 local unit = C.creature
 type Exchange = {read product: C.Creature, read prices: {[C.Creature]: number?}}
 local exchanges: {[C.Dwelling]: Exchange?} = {
-    [73] = {product = unit.halfling, prices = {[unit.peasant] = rate(15, 25)}},
-    [78] = {product = unit.rogue, prices = {[unit.peasant] = rate(5, 25), [unit.halfling] = rate(5, 15)}},
-    [77] = {product = unit.nomad, prices = {[unit.rogue] = rate(4, 8), [unit.boar] = rate(6, 8)}},
-    [79] = {product = unit.troll, prices = {[unit.boar] = rate(3, 8), [unit.nomad] = rate(3, 7)}},
-    [76] = {product = unit.mummy, prices = {
+    [C.dwelling.halfling] = {product = unit.halfling, prices = {[unit.peasant] = rate(15, 25)}},
+    [C.dwelling.rogue] = {product = unit.rogue, prices = {[unit.peasant] = rate(5, 25), [unit.halfling] = rate(5, 15)}},
+    [C.dwelling.nomad] = {product = unit.nomad, prices = {[unit.rogue] = rate(4, 8), [unit.boar] = rate(6, 8)}},
+    [C.dwelling.troll] = {product = unit.troll, prices = {[unit.boar] = rate(3, 8), [unit.nomad] = rate(3, 7)}},
+    [C.dwelling.mummy] = {product = unit.mummy, prices = {
         [unit.peasant] = rate(3, 25), [unit.halfling] = rate(3, 15), [unit.rogue] = rate(4, 8),
     }},
-    [98] = {product = unit.werewolf, prices = {
+    [C.dwelling.werewolf] = {product = unit.werewolf, prices = {
         [unit.peasant] = rate(3, 25), [unit.halfling] = rate(3, 15), [unit.rogue] = rate(4, 8),
     }},
 }

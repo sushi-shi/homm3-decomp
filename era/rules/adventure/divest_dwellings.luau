@@ -38,8 +38,8 @@ local function release(e: E.Clicked, r: E.ClickedResult)
     local groups: {Group} = {}
     local pictures: {number} = {}
     for slot = 0, 3 do
-        local creature, count = place:unit(slot) or -1, place:recruits(slot) or 0
-        if creature < 0 then continue end
+        local creature, count = place:unit(slot) or C.creature.none, place:recruits(slot) or 0
+        if creature < C.creature.first then continue end
         table.insert(pictures, C.picture.monster)
         table.insert(pictures, creature + 65536 * count)
         if count > 0 then table.insert(groups, {creature = creature, count = count}) end

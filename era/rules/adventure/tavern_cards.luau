@@ -42,7 +42,7 @@ end
 local function spellCost(hero: W.Hero): number
     local spell = W.game:spell(fortune)
     if not spell or spell.banned or hero:equipped(item.hourglassOfTheEvilHour) > 0 then return 0 end
-    local cost = if hero:skill(C.skill.schoolOfAirMagic) > 0 then 5 else 7
+    local cost = if hero:skill(C.skill.schoolOfAirMagic) > C.mastery.none then 5 else 7
     if hero.mana < cost then return 0 end
     if hero.book and (hero:knows(fortune) or hero:equipped(item.tomeOfAirMagic) > 0) then return cost end
     for _, piece in ipairs(hero.worn) do
@@ -83,11 +83,11 @@ local function play(hero: W.Hero, owner: W.Player, players: number, bet: number,
     hero.mana -= mana
     hero.movement -= G.measure("duration", 0, {low = 1})
     hero.luckBonus = 0
-    local change: Outcome = if roll <= 30 then -2 elseif roll <= 60 then -1
-        elseif roll <= 75 then 0 elseif roll <= 95 then 1 else 2
+    local change: Outcome = if roll <= 30 then outcome.loss elseif roll <= 60 then outcome.halfLoss
+        elseif roll <= 75 then outcome.draw elseif roll <= 95 then outcome.win else outcome.prize
     suspected:set(hero, math.clamp(suspicion(hero) + change, 0, 10))
     played:set(hero, W.game.day)
-    if change <= 0 then
+    if change <= outcome.draw then
         local loss = -change * bet // 2
         owner:take(gold, loss)
         ui:refresh()
@@ -95,9 +95,9 @@ local function play(hero: W.Hero, owner: W.Player, players: number, bet: number,
         return true
     end
 
-    local amount = if change == 2 then G.measure("reward", bet, {high = largest - 5000}) else bet
+    local amount = if change == outcome.prize then G.measure("reward", bet, {high = largest - 5000}) else bet
     local relic: C.Item? = nil
-    if change == 2 then
+    if change == outcome.prize then
         local prizes: {number} = {}
         for id = item.pendantOfDispassion, item.pendantOfCourage do
             if allowed(id) then table.insert(prizes, id) end
@@ -144,7 +144,7 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
     if owner:resource(gold) >= high then table.insert(rows, words.wager({gold = high})) end
     local row: Stake? = ui:pick(words.chooseWager({bonus = G.measure("power", 0, {high = 100})}), rows)
     if not row then return end
-    r.handled = not play(hero, owner, players, if row == 2 then high else low, mana)
+    r.handled = not play(hero, owner, players, if row == stake.high then high else low, mana)
 end
 
 return table.freeze({visit = visit})

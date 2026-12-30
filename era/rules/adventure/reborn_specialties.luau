@@ -9,7 +9,7 @@ local words = T.mortal_heroes
 local skill, unit, item = C.skill, C.creature, C.item
 
 -- The kinds of `Hero.specialty` that a successor can have.
-local SKILL, CREATURE, SUPPLY, SPELL, UPGRADE = 0, 1, 2, 3, 6
+local SKILL, CREATURE, SUPPLY, SPELL, UPGRADE = C.specialty.secondarySkill, C.specialty.creature, C.specialty.resource, C.specialty.spell, C.specialty.creatureUpgrade
 
 -- What a new specialty is drawn from: whether the hero is between a fighter and
 -- a mage, whether it is something else than a skill, whether it is one of the
@@ -46,7 +46,7 @@ local crafts = {
     {skill.logistics, skill.navigation, skill.eagleEye, skill.estates},
     {skill.mysticism, skill.intelligence, skill.sorcery, skill.magicResistance},
 }
-local spells: {C.Spell} = {15, 16, 17, 20, 21, 23, 22, 18, 19, 26, 25}
+local spells: {C.Spell} = {C.spell.magicBolt, C.spell.iceRay, C.spell.lightningBolt, C.spell.frostRing, C.spell.spontaneousCombustion, C.spell.meteorShower, C.spell.fireblast, C.spell.decay, C.spell.chainLightning, C.spell.firestorm, C.spell.sacredBreath}
 
 -- What a successor is.
 export type Calling = number
@@ -63,7 +63,7 @@ type Talent = {
 }
 
 local function talent(path: Calling, kind: C.Specialty, subject: C.Id, draws: {C.Amount}, primary: {number}): Talent
-    return {path = path, kind = kind, subject = subject, other = -1, into = -1, spell = -1, draws = draws, primary = primary}
+    return {path = path, kind = kind, subject = subject, other = unit.none, into = unit.none, spell = C.spell.none, draws = draws, primary = primary}
 end
 
 local function banned(id: C.Skill): boolean
@@ -86,24 +86,24 @@ local function draft(faction: C.Faction, mage: boolean, kept: {C.Amount}?): Tale
         return value
     end
 
-    local necropolis = faction == 4
-    local path: Calling = if pick(1, 2) == 2 then 0 elseif mage then 1 else -1
+    local necropolis = faction == C.faction.necropolis
+    local path: Calling = if pick(draw.path, 2) == 2 then calling.between elseif mage then calling.mage else calling.fighter
     local primary = {0, 0, 0, 0}
     if not kept then
         for i = 1, 2 do primary[i] = G.roll(1, 2) - path end
         for i = 3, 4 do primary[i] = G.roll(2, 3) + path end
     end
-    local alternate = pick(2, 1) == 1
-    local special = pick(3, 1) == 1
+    local alternate = pick(draw.alternate, 1) == 1
+    local special = pick(draw.special, 1) == 1
     local result: Talent
     if not alternate then
-        local id = crafts[path + 2][pick(4, 3) + 1]
+        local id = crafts[path + 2][pick(draw.subject, 3) + 1]
         if id == skill.firstAid and necropolis then id = skill.necromancy end
         if id == skill.navigation and banned(id) then id = skill.logistics end
         if banned(id) then legal = false end
         result = talent(path, SKILL, id, draws, primary)
-    elseif path < 0 then
-        local level = pick(4, 7) + 1
+    elseif path < calling.between then
+        local level = pick(draw.subject, 7) + 1
         if level == 8 then
             result = talent(path, CREATURE, unit.ballista, draws, primary)
         else
@@ -115,14 +115,14 @@ local function draft(faction: C.Faction, mage: boolean, kept: {C.Amount}?): Tale
                 result.kind, result.other, result.into = UPGRADE, recruit.id + 1, into
             end
         end
-    elseif path == 0 then
-        result = talent(path, SUPPLY, pick(4, 6), draws, primary)
+    elseif path == calling.between then
+        result = talent(path, SUPPLY, pick(draw.subject, 6), draws, primary)
     else
-        local index = pick(4, 10)
+        local index = pick(draw.subject, 10)
         if special and index >= 7 then
             result = talent(path, SPELL, index - 7, draws, primary)
         else
-            local id: C.Spell = if index == 10 and necropolis then 24 else spells[index + 1]
+            local id: C.Spell = if index == 10 and necropolis then C.spell.deathRipple else spells[index + 1]
             local spell = W.game:spell(id)
             if not spell or spell.banned then legal = false end
             result = talent(path, SPELL, id, draws, primary)
@@ -138,12 +138,12 @@ end
 
 -- After too many failed attempts the hero brings gold every day.
 local function reserve(resource: C.Resource): Talent
-    return talent(0, SUPPLY, resource, {2, 1, 0, resource}, {1, 1, 2, 2})
+    return talent(calling.between, SUPPLY, resource, {2, 1, 0, resource}, {1, 1, 2, 2})
 end
 
 local function machine(new: Talent): C.Item
     if new.kind == SKILL and new.subject == skill.firstAid then return item.firstAidTent end
-    return if new.kind == CREATURE and new.subject == unit.ballista then item.ballista else -1
+    return if new.kind == CREATURE and new.subject == unit.ballista then item.ballista else item.none
 end
 
 -- The words for the specialty ask for the draws, so they are saved first.
@@ -152,8 +152,8 @@ local function grant(hero: W.Hero, new: Talent)
     for slot = 4, 1, -1 do packed = packed * 16 + new.draws[slot] end
     drawn:set(hero, packed)
     hero:specialize(new.kind, new.subject, new.other, new.into)
-    if new.spell >= 0 then hero:teach(new.spell) end
-    if machine(new) >= 0 then hero:equip(machine(new)) end
+    if new.spell >= C.spell.first then hero:teach(new.spell) end
+    if machine(new) >= item.first then hero:equip(machine(new)) end
 end
 
 local prefixes = {"Al", "Bel", "Cor", "Da", "El", "Fen", "Gal", "Hal", "Is", "Jen", "Kal", "Lor", "Mor", "Nor", "Or", "Ren"}
@@ -190,17 +190,17 @@ end
 
 -- The skills in the order the hero learns them, all at one rank.
 local function lessons(faction: C.Faction, new: Talent): ({C.Skill}, C.Mastery)
-    if new.kind == SKILL then return {new.subject}, 2 end
+    if new.kind == SKILL then return {new.subject}, C.mastery.advanced end
     local learned: {number}, choices: {number} = {}, {}
     local first = firstSkill(new)
     if not banned(first) then table.insert(learned, first) end
     for _, candidate in ipairs(extras[new.path + 2]) do
         local id = candidate
-        if faction == 4 and (id == skill.leadership or id == skill.wisdom) then id = skill.necromancy end
+        if faction == C.faction.necropolis and (id == skill.leadership or id == skill.wisdom) then id = skill.necromancy end
         if not banned(id) and id ~= learned[1] then table.insert(choices, id) end
     end
     if #choices > 0 then table.insert(learned, choices[G.roll(1, #choices)]) end
-    return learned, 1
+    return learned, C.mastery.basic
 end
 
 -- A successor with another name and specialty takes the place of a hero who
@@ -224,9 +224,9 @@ local function renew(hero: W.Hero): boolean
     local birth = if births:get() == 2147483647 then 1 else births:get() + 1
     births:set(birth)
     hero:rename(called(hero.id, birth))
-    for stat = 0, 3 do hero:setPrimary(stat, new.primary[stat + 1]) end
+    for stat = C.primary.attack, C.primary.knowledge do hero:setPrimary(stat, new.primary[stat + 1]) end
     grant(hero, new)
-    if new.path == 1 then hero.book = true end
+    if new.path == calling.mage then hero.book = true end
     for _, id in ipairs(learned) do hero:setSkill(id, rank) end
     hero:rest()
     hero.mana = math.min(32767, hero.maxMana)
@@ -243,7 +243,7 @@ local function arrive(_: E.MapPrepared, _r: E.MapPreparedResult)
     if not W.game.campaign then return end
     for _, hero in ipairs(W.game.heroes) do
         local packed = drawn:get(hero)
-        if packed == 0 then continue end
+        if packed == C.saved.none then continue end
         local kept: {number} = {}
         for slot = 1, 4 do kept[slot] = bit32.extract(packed, 4 * (slot - 1), 4) end
         local faction, mage = hero.profession // 2, hero.profession % 2 == 1
@@ -254,8 +254,8 @@ local function arrive(_: E.MapPrepared, _r: E.MapPreparedResult)
             grant(hero, granted)
             continue
         end
-        if granted.spell >= 0 and not hero:knows(granted.spell) then hero:teach(granted.spell) end
-        if machine(granted) >= 0 and not hero:wears(machine(granted)) then hero:equip(machine(granted)) end
+        if granted.spell >= C.spell.first and not hero:knows(granted.spell) then hero:teach(granted.spell) end
+        if machine(granted) >= item.first and not hero:wears(machine(granted)) then hero:equip(machine(granted)) end
     end
 end
 
@@ -274,13 +274,13 @@ local curses = {
 
 -- The spell of a successor's specialty, -1 for any other hero.
 local function mastered(hero: W.Hero?): C.Spell
-    if not hero or hero.specialty ~= SPELL or drawn:get(hero) == 0 then return -1 end
+    if not hero or hero.specialty ~= SPELL or drawn:get(hero) == C.saved.none then return C.spell.none end
     return hero.specialtySubject
 end
 
 local function describe(e: E.HeroText, r: E.HeroTextResult)
     local hero = e.hero
-    if drawn:get(hero) == 0 then return end
+    if drawn:get(hero) == C.saved.none then return end
     local kind, subject = hero.specialty, hero.specialtySubject
     local detail = ""
     if kind == SKILL then
@@ -307,13 +307,13 @@ end
 
 -- Halve a number of the stack, or bring its damage down to the least.
 local function weaken(stack: W.Stack, curse: Affliction): boolean
-    if curse == 0 and stack.attack > 0 then
+    if curse == affliction.halfAttack and stack.attack > 0 then
         stack.attack //= 2
-    elseif curse == 1 and stack.defense > 0 then
+    elseif curse == affliction.halfDefense and stack.defense > 0 then
         stack.defense //= 2
-    elseif curse == 2 and stack.maxDamage ~= stack.minDamage then
+    elseif curse == affliction.leastDamage and stack.maxDamage ~= stack.minDamage then
         stack.maxDamage = stack.minDamage
-    elseif curse == 3 and stack.speed >= 2 then
+    elseif curse == affliction.halfSpeed and stack.speed >= 2 then
         stack.speed //= 2
     else
         return false
@@ -324,12 +324,12 @@ end
 local function aura(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
     if battle.round ~= 1 then return end
-    for source = 0, 1 do
+    for source = C.side.attacker, C.side.defender do
         local hero = battle:hero(source)
         local curse = mastered(hero)
         if not hero or curse < 0 or curse >= #curses then continue end
         local affected: {number} = {}
-        for side = 0, 1 do
+        for side = C.side.attacker, C.side.defender do
             for _, stack in ipairs(battle:stacks(side)) do
                 if stack.alive and stack.creature ~= unit.arrowTower and weaken(stack, curse) then
                     table.insert(affected, stack.id)

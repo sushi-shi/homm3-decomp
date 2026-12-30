@@ -34,7 +34,7 @@ local function find(kind: Kind, wanted: C.Id?): {Find}
     for _, place in ipairs(W.game:objects(objects[kind])) do
         -- A hero on top of it hides a thing from the skull.
         if place.kind ~= objects[kind] then continue end
-        local id: C.Id = if kind == "artifact" then place.subtype elseif kind == "scroll" then place.spell else -1
+        local id: C.Id = if kind == "artifact" then place.subtype elseif kind == "scroll" then place.spell else C.id.none
         if kind == "artifact" and not W.game:artifact(id) then continue end
         if kind == "scroll" and id < 0 then continue end
         if not wanted or wanted == id then table.insert(finds, {place = place, kind = kind, id = id}) end
@@ -63,7 +63,7 @@ local function deliver(hero: W.Hero, owner: W.Player, target: Find)
     elseif target.kind == "artifact" then
         local one = W.game:artifact(target.id)
         if one and target.id >= item.centaursAxe and not one.banned and not one.disabled
-            and one.quality >= 1 and one.quality <= 3 then
+            and one.quality >= C.quality.treasure and one.quality <= C.quality.major then
             fee = 3 * 2 ^ one.quality
         end
     end
@@ -100,7 +100,7 @@ end
 local function catalog(kind: Kind): {{id: number, text: string}}
     local rows: {{id: number, text: string}} = {}
     if kind == "artifact" then
-        for id: C.Item = 0, item.gateKey do
+        for id: C.Item = item.first, item.gateKey do
             local one = W.game:artifact(id)
             if one and not one.banned and not one.disabled and id ~= item.spellScroll and id ~= item.artifactLock
                 and id ~= item.highlightedSlot then
@@ -108,7 +108,7 @@ local function catalog(kind: Kind): {{id: number, text: string}}
             end
         end
     else
-        for id: C.Spell = 0, C.spell.summonAirElemental do
+        for id: C.Spell = C.spell.first, C.spell.summonAirElemental do
             table.insert(rows, {id = id, text = name(kind, id)})
         end
     end
@@ -120,7 +120,7 @@ end
 
 local function bearing(from: W.Object, to: W.Object): string
     local dx, dy = to.x - from.x, to.y - from.y
-    if dx == 0 and dy == 0 then return if to.z ~= 0 then words.below() else words.above() end
+    if dx == 0 and dy == 0 then return if to.z ~= C.layer.surface then words.below() else words.above() end
     local lines: {string} = {}
     if dx ~= 0 then
         table.insert(lines, if dx < 0 then words.west({tiles = -dx}) else words.east({tiles = dx}))
@@ -135,7 +135,7 @@ local function sell(hero: W.Hero, skull: W.Object, owner: W.Player, target: Find
     local ui = W.ui
     local title = name(target.kind, target.id)
     local terms = {amount = directionsCost, item = title, resource = Names.goods[fee + 1]}
-    if not ui:ask(if target.place.z ~= 0 then words.underground(terms) else words.surface(terms)) then return end
+    if not ui:ask(if target.place.z ~= C.layer.surface then words.underground(terms) else words.surface(terms)) then return end
     if not owner:take(fee, directionsCost) then
         ui:message(words.directionsCost())
         return
@@ -180,13 +180,13 @@ local function visit(hero: W.Hero, skull: W.Object, owner: W.Player): boolean
     local row: Search? = ui:pick(notice .. words.search({gold = price, remaining = limit - used}),
         {words.artifact(), words.spellScroll(), words.box()})
     if not row then return true end
-    local kind: Kind = if row == 1 then "artifact" elseif row == 2 then "scroll" else "box"
+    local kind: Kind = if row == search.artifact then "artifact" elseif row == search.scroll then "scroll" else "box"
     local wanted: C.Id? = nil
     if kind ~= "box" then
         wanted = choose(words.whatToFind(), catalog(kind))
         if not wanted then return true end
     end
-    if not ui:ask(words.confirm({gold = price, item = name(kind, wanted or -1)})) then return true end
+    if not ui:ask(words.confirm({gold = price, item = name(kind, wanted or C.id.none)})) then return true end
     -- A miss also uses one search. The price for directions is drawn now.
     if not owner:take(goods.gold, price) then return true end
     day:set(skull, today)

@@ -9,12 +9,12 @@ local magical: {[number]: string} = {
     [ground.evilFog] = "Evil", [ground.cloverField] = "Clov", [ground.lucidPools] = "Luci",
     [ground.fieryFields] = "Fier", [ground.magicClouds] = "Clou",
 }
-local water = 8
+local water = C.terrain.water
 
 -- The name that a set of pictures shares, for what the armies meet at.
 local function set(e: E.FieldChosen): string?
     local place = e.square.object
-    local site = if place then place.site else 0
+    local site = if place then place.site else C.object.nothing
     if e.quick or e.town or site == C.object.town or e.terrain > water then return nil end
     if not e.rival and place then
         if site == C.object.dragonCity then return "BnUt" end

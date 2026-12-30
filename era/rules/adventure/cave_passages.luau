@@ -85,7 +85,7 @@ local function describe(_: W.Hero, cave: W.Object): string
     if not entered:on(cave) then return words.guarded() end
     local open = 0
     for _, passage in ipairs(passages) do
-        if passage:get(cave) > 0 then open += 1 end
+        if passage:get(cave) > behind.nothing then open += 1 end
     end
     return if open > 0 then words.openPassages({count = open}) else words.cleared()
 end
@@ -103,7 +103,7 @@ end
 -- War machines and the spell book, at the places 14 to 18, may stay.
 local function unburdened(hero: W.Hero): boolean
     for _, piece in ipairs(hero.worn) do
-        if piece.place < 14 or piece.place > 18 then return false end
+        if piece.place < C.place.warMachine1 or piece.place > C.place.spellbook then return false end
     end
     return #hero.pack == 0
 end
@@ -111,7 +111,7 @@ end
 local function guarded(cave: W.Object): boolean
     for _, passage in ipairs(passages) do
         local room = passage:get(cave)
-        if room > 0 and room <= behind.hideout then return true end
+        if room > behind.nothing and room <= behind.hideout then return true end
     end
     return false
 end
@@ -126,7 +126,7 @@ local function lesson(hero: W.Hero, cave: W.Object, at: number, subject: journal
         ui:message(if known >= 3 then words.mastered() else words.studyTomorrow())
         return
     end
-    local ill = need == 1 and not bit32.btest(healed:get(cave), bit32.lshift(1, at)) and hero:skill(C.skill.firstAid) < 3
+    local ill = need == wish.healing and not bit32.btest(healed:get(cave), bit32.lshift(1, at)) and hero:skill(C.skill.firstAid) < C.mastery.expert
     local gift: W.Piece? = nil
     if ill then
         gift = healingGift(hero)
@@ -134,10 +134,10 @@ local function lesson(hero: W.Hero, cave: W.Object, at: number, subject: journal
             ui:message(words.healHermit())
             return
         end
-    elseif need == 2 and guarded(cave) then
+    elseif need == wish.emptyCave and guarded(cave) then
         ui:message(words.clearCave())
         return
-    elseif need == 3 and not unburdened(hero) then
+    elseif need == wish.noArtifacts and not unburdened(hero) then
         ui:message(words.leaveArtifacts())
         return
     end
@@ -146,11 +146,11 @@ local function lesson(hero: W.Hero, cave: W.Object, at: number, subject: journal
     if gift then text ..= "\n" .. words.offerGift({artifact = G.name("artifact", gift.artifact)}) end
     if not ui:ask(text .. "\n\n" .. words.atMastery({benefit = benefit})) then return end
     if gift then gift:remove() end
-    if need == 1 then healed:set(cave, bit32.bor(healed:get(cave), bit32.lshift(1, at))) end
+    if need == wish.healing then healed:set(cave, bit32.bor(healed:get(cave), bit32.lshift(1, at))) end
     studied:set(hero, known + 1)
     lastLesson:set(hero, W.game.day)
     if known == 2 then
-        passages[at + 1]:set(cave, 0)
+        passages[at + 1]:set(cave, behind.nothing)
         ui:message(benefit)
     else
         ui:message(words.lessonComplete())
@@ -164,7 +164,7 @@ local function encounter(hero: W.Hero, cave: W.Object, owner: W.Player, at: numb
         return
     end
     if not terrain.fight(hero, unit, chamber.count, room + 2 + (if harder then 10 else 0)) then return end
-    passages[at + 1]:set(cave, 0)
+    passages[at + 1]:set(cave, behind.nothing)
     local coins = journal.pay(owner, gold, chamber.gold)
     ui:refresh()
     if room <= behind.graves then
@@ -180,10 +180,10 @@ local function gaze(owner: W.Player, vision: Sight)
     local reach = ({3, 4, 9, 16})[vision]
     local function behold(lord: W.Player?, neutral: boolean, square: W.Square?)
         local own = lord ~= nil and lord.color == owner.color
-        if not square or own ~= (vision > 2) or (not lord and not neutral) then return end
+        if not square or own ~= (vision > sight.enemyTowns) or (not lord and not neutral) then return end
         if own then owner:shroud(square, reach) else owner:reveal(square, reach) end
     end
-    if vision == 1 or vision == 3 then
+    if vision == sight.enemyHeroes or vision == sight.ownHeroes then
         for _, hero in ipairs(W.game.heroes) do
             behold(hero.owner, false, hero.square)
         end
@@ -212,7 +212,7 @@ local function wonder(hero: W.Hero, cave: W.Object, owner: W.Player, at: number,
         local amount = journal.pay(owner, gold, cacheGold[index])
         local item = 5 + kind
         journal.load(hero, item)
-        passages[at + 1]:set(cave, 0)
+        passages[at + 1]:set(cave, behind.nothing)
         ui:message(words.hiddenCache({goods = journal.goods[item]}), if cacheGold[index] > 0 then {gold, amount} else {})
         ui:refresh()
     elseif room == behind.altar then
@@ -254,7 +254,7 @@ local function visit(hero: W.Hero, cave: W.Object, owner: W.Player): boolean
     local room, kind = passages[at + 1]:get(cave), bit32.extract(kinds:get(cave), at * 4, 2)
     if room <= behind.mirrors then encounter(hero, cave, owner, at, room, kind % 2 == 1)
     elseif room == behind.hideout then
-        if rogues.hideout(hero, cave, owner, at, kind) then passages[at + 1]:set(cave, 0) end
+        if rogues.hideout(hero, cave, owner, at, kind) then passages[at + 1]:set(cave, behind.nothing) end
     elseif room == behind.hermit then lesson(hero, cave, at, kind + 1, bit32.extract(kinds:get(cave), at * 4 + 2, 2))
     else wonder(hero, cave, owner, at, room, kind) end
     return true

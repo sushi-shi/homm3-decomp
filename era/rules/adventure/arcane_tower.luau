@@ -17,8 +17,8 @@ local function spent(_: W.Hero, tower: W.Object): string?
 end
 
 local function worth(hero: W.Hero, _: W.Object): number
-    for gain = 0, 3 do
-        for loss = 0, 3 do
+    for gain = C.primary.attack, C.primary.knowledge do
+        for loss = C.primary.attack, C.primary.knowledge do
             if hero:base(gain) < 99 and hero:base(loss) - hero:base(gain) >= 2 then return 500 end
         end
     end
@@ -27,8 +27,8 @@ end
 
 local function trades(hero: W.Hero, traded: {[number]: number}, allowance: number): {Trade}
     local rows: {Trade} = {}
-    for gain = 0, 3 do
-        for loss = 0, 3 do
+    for gain = C.primary.attack, C.primary.knowledge do
+        for loss = C.primary.attack, C.primary.knowledge do
             if gain == loss then continue end
             local limit = math.min(allowance - (traded[gain * 4 + loss] or 0),
                 hero:base(loss) - Names.minimum(loss), 99 - hero:base(gain), 99 - hero:primary(gain))

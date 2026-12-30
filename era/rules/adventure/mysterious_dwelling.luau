@@ -63,14 +63,14 @@ end
 
 local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     if bought:on(hero) then return Site.refuse(words.alreadyBought()) end
-    if groups[1]:get(hero) == 0 and not draw(hero) then return Site.refuse(words.cannotSupply()) end
+    if groups[1]:get(hero) == C.saved.none and not draw(hero) then return Site.refuse(words.cannotSupply()) end
 
     local price = 0
     local order: {{unit: W.Creature, count: number}} = {}
     local lines: {string} = {}
     for i = 1, 7 do
         local dwelling = groups[i]:get(hero) - 1
-        local unit = if dwelling >= 0 then home(hero, dwelling) else nil
+        local unit = if dwelling >= C.townDwelling.first then home(hero, dwelling) else nil
         if not unit then return Site.refuse(words.unavailable()) end
         -- Each upgraded group has one less recruit.
         local count = G.measure("growth", 0, {rank = 1 + dwelling % 7, low = 2, high = largest // 7}) - dwelling // 7
@@ -87,7 +87,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     if not owner:take(gold, price) then return false end
     for _, group in ipairs(order) do army:add(group.unit.id, group.count) end
     bought:mark(hero, true)
-    for i = 1, 7 do groups[i]:set(hero, 0) end
+    for i = 1, 7 do groups[i]:set(hero, C.saved.none) end
     return true
 end
 
