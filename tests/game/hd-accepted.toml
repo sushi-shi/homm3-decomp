@@ -82,9 +82,11 @@ glitter in the wood."""
 [[pictures]]
 files = ["1024x768-mode*/adventure-map.png",
          "1024x768-mode*/advmap/map.png",
-         "1024x768-mode*/advmap/quick-menu.png",
+         "1024x768-mode*/advmap/quick-menu*.png",
          "1024x768-mode*/advmap/map-grid.png",
-         "1024x768-mode*/advmap/map-dragged.png"]
+         "1024x768-mode*/advmap/map-grid-on.png",
+         "1024x768-mode*/advmap/map-dragged.png",
+         "1024x768-mode*/screen-art/map.png"]
 areas = [[208, 236, 84, 110], [380, 300, 30, 16], [313, 402, 42, 56],
          [441, 431, 84, 98], [517, 207, 20, 17]]
 reason = """Animated objects of the map in another phase: the dwelling and \
@@ -106,8 +108,93 @@ reason = """The dwelling and the treasures in the west, beside the window, in \
 another phase. The hero stands one row further south."""
 
 [[pictures]]
+files = ["1024x768-mode*/advmap/map-grid-dragged.png"]
+areas = [[308, 286, 84, 110], [480, 350, 30, 16], [413, 452, 42, 56],
+         [541, 481, 84, 98], [617, 257, 20, 17]]
+reason = """The same objects in another phase, on the map dragged by \
+100, 50."""
+
+# The movement test: the dwelling and the treasures in the west, the hero's
+# flag, the two monsters, the glitter in the wood, the windmill and the fire
+# in the skull in the south, in another phase. The areas are the same ones,
+# moved with the map.
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/walked.png"]
+areas = [[112, 108, 84, 110], [217, 274, 42, 56], [345, 303, 84, 98],
+         [421, 79, 20, 17], [378, 356, 96, 84], [210, 432, 108, 40],
+         [284, 236, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/scrolled-right.png"]
+areas = [[48, 108, 84, 110], [153, 274, 42, 56], [281, 303, 84, 98],
+         [357, 79, 20, 17], [314, 356, 96, 84], [146, 432, 108, 40],
+         [220, 236, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/scrolled-up.png"]
+areas = [[48, 172, 84, 110], [153, 338, 42, 56], [281, 367, 84, 98],
+         [357, 143, 20, 17], [314, 420, 96, 84], [146, 496, 108, 40],
+         [220, 300, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/scrolled-edge.png"]
+areas = [[336, 172, 84, 110], [441, 338, 42, 56], [569, 367, 31, 98],
+         [434, 496, 108, 40], [508, 300, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/walked-again.png"]
+areas = [[112, 140, 84, 110], [217, 306, 42, 56], [345, 335, 84, 98],
+         [421, 111, 20, 17], [378, 388, 96, 84], [210, 464, 108, 40],
+         [272, 236, 42, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/walked.png"]
+areas = [[208, 172, 84, 110], [313, 338, 42, 56], [441, 367, 84, 98],
+         [517, 143, 20, 17], [474, 420, 96, 84], [306, 496, 108, 40],
+         [380, 300, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/scrolled-right.png"]
+areas = [[144, 172, 84, 110], [249, 338, 42, 56], [377, 367, 84, 98],
+         [453, 143, 20, 17], [410, 420, 96, 84], [242, 496, 108, 40],
+         [316, 300, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/scrolled-up.png"]
+areas = [[144, 236, 84, 110], [249, 402, 42, 56], [377, 431, 84, 98],
+         [453, 207, 20, 17], [410, 484, 96, 84], [242, 560, 108, 40],
+         [316, 364, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/scrolled-edge.png"]
+areas = [[432, 236, 84, 110], [537, 402, 42, 56], [665, 431, 84, 98],
+         [741, 207, 20, 17], [698, 484, 96, 84], [530, 560, 108, 40],
+         [604, 364, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/walked-again.png"]
+areas = [[208, 204, 84, 110], [313, 370, 42, 56], [441, 399, 84, 98],
+         [517, 175, 20, 17], [474, 452, 96, 84], [306, 528, 108, 40],
+         [368, 300, 42, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
 files = ["800x600-mode*/adventure-screens/view-world.png"]
 areas = [[131, 108, 22, 22], [180, 126, 14, 12], [202, 170, 20, 28]]
+reason = "Animated objects of the map, reduced, in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/screen-art/view-world-corner.png"]
+areas = [[243, 192, 22, 22], [292, 210, 14, 12], [314, 254, 20, 28]]
 reason = "Animated objects of the map, reduced, in another phase."
 
 [[pictures]]
@@ -268,6 +355,25 @@ areas = [[138, 82, 24, 22], [184, 166, 88, 116], [188, 446, 72, 88],
          [800, 186, 60, 98], [800, 440, 60, 98]]
 reason = """The hero's flag, the four stacks and the glow round the acting \
 one in another phase of their animation."""
+
+[[pictures]]
+files = ["800x600-mode*/combat-small/panel.png"]
+areas = [[26, 20, 24, 22], [72, 104, 88, 116], [76, 384, 72, 88],
+         [688, 124, 60, 98], [688, 378, 60, 98]]
+reason = """The hero's flag, the four stacks and the glow round the acting \
+one in another phase of their animation."""
+
+[[pictures]]
+files = ["800x600-mode*/combat-small/messages.png",
+         "800x600-mode*/combat-small/wheel-*.png"]
+areas = [[26, 20, 24, 22], [72, 104, 88, 116], [76, 384, 72, 88],
+         [424, 124, 60, 98], [446, 418, 60, 98]]
+reason = "The same after two rounds, with the enemy's stacks nearer."
+
+[[pictures]]
+files = ["800x600-mode*/combat-small/log.png"]
+areas = [[26, 20, 24, 22]]
+reason = "The hero's flag beside the log in another phase of its animation."
 
 [[pictures]]
 files = ["1024x768-mode*/combat-spellbook/*.png"]
