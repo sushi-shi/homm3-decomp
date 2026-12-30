@@ -21,6 +21,10 @@ itself; every picture of the run is then compared with the mod's picture
 of the same step, outside the rectangles tests/game/hd-accepted.toml
 accepts.
 
+The runner owns the virtual display, so it also saves what the display
+shows when a script asks for it (`dump screen`), after the game's window
+has scaled the picture.
+
 The paths of the installation, the HD data folder, the references, the
 HD mod's pictures and the working folder come from the command line, the
 environment (HOMM3_TEST_INSTALL, HOMM3_TEST_HD_DATA,
@@ -99,6 +103,19 @@ HD_FOLDERS = ("Common", "Compability", "Lang", "Packs", "Templates")
 # Files the driver writes that are not results to compare.
 DRIVER_FILES = {"driver.log", "failure.bmp", "failure-windows.txt"}
 
+# A picture of the display (`dump screen NAME`) is NAME.screen.bmp. The
+# driver asks for it with NAME.screen-request, which the runner deletes when
+# the picture is written, and reads NAME.screen-refusal when there is none.
+SCREEN_PICTURE = ".screen.bmp"
+SCREEN_REQUEST = ".screen-request"
+SCREEN_REFUSAL = ".screen-refusal"
+# Seconds the display must show the same picture before it is saved, how
+# often it is looked at, and how long it may go on changing. The driver
+# gives up after 60 (kScreenTimeout, testdriver.cpp).
+SCREEN_STILL = 0.4
+SCREEN_POLL = 0.05
+SCREEN_LIMIT = 30
+
 # The status of a run whose only fault is that it differs from the HD mod.
 UNLIKE_HD = "unlike HD"
 
@@ -153,8 +170,9 @@ def windows_path(path):
 
 # --------------------------------------------------------------------------
 # Pictures. The driver writes the screen buffer as a top-down BMP with
-# its own pixel format; a frame's identity is the hash of that format and
-# the pixels. PNG copies, decoded to 8 bits a channel, are for people.
+# its own pixel format, and the runner the display in the same form; a
+# frame's identity is the hash of that format and the pixels. PNG copies,
+# decoded to 8 bits a channel, are for people.
 
 
 class Frame:
@@ -194,6 +212,18 @@ class Frame:
         first = values.index(key)
         return count, (first % self.width, first // self.width)
 
+    def blacken(self, areas):
+        """Make the areas (x, y, width, height) black."""
+        size = self.bits // 8
+        pixels = bytearray(self.pixels)
+        for x, y, width, height in areas:
+            left, right = min(x, self.width), min(x + width, self.width)
+            for row in range(y, min(y + height, self.height)):
+                start = row * self.width
+                pixels[(start + left) * size:(start + right) * size] \
+                    = bytes((right - left) * size)
+        self.pixels = bytes(pixels)
+
     def rgb(self):
         """The pixels as 8-bit red, green and blue."""
         if self.bits == 32:
@@ -216,6 +246,8 @@ def _channel(value, mask):
     shift = (mask & -mask).bit_length() - 1
     bits = bin(mask).count("1")
     level = (value & mask) >> shift
+    if bits > 8:
+        return level >> (bits - 8)
     # Repeat the bits, so that every 16-bit value maps to its own colour.
     return (level << (8 - bits)) | (level >> (2 * bits - 8)) \
         if bits < 8 else level
@@ -244,6 +276,82 @@ def read_bmp(path):
     if not top_down:
         rows.reverse()
     return Frame(width, height, bits, list(masks), b"".join(rows))
+
+
+def write_bmp(path, frame):
+    """Write a frame as the driver does."""
+    row_bytes = frame.width * frame.bits // 8
+    padding = b"\0" * (-row_bytes % 4)
+    size = (row_bytes + len(padding)) * frame.height
+    header = struct.pack("<2sIII", b"BM", 66 + size, 0, 66) \
+        + struct.pack("<IiiHHIIiiII", 40, frame.width, -frame.height, 1,
+                      frame.bits, 3, size, 2835, 2835, 0, 0) \
+        + struct.pack("<III", *frame.masks)
+    rows = [frame.pixels[y * row_bytes:(y + 1) * row_bytes]
+            for y in range(frame.height)] if padding else [frame.pixels]
+    with open(path, "wb") as file:
+        file.write(header)
+        for row in rows:
+            file.write(row + padding)
+
+
+# The channels of a 32-bit frame, as in the driver's pictures.
+MASKS_32 = [0xff0000, 0xff00, 0xff]
+
+
+def read_xwd(data):
+    """The frame in an X window dump (XWDFile.h), the form of the Xvfb
+    screen file. All numbers of the header are big-endian:
+
+        0     25 numbers, header_size, file_version, ...
+        100   the window's name, up to header_size
+              the colour map, ncolors entries of 12 bytes
+              the rows, bytes_per_line each
+
+    A display of 15 or 16 bits keeps its pixels; one with more becomes a
+    32-bit frame with 8 bits a channel and the unused byte cleared."""
+    if len(data) < 100:
+        raise ValueError("the X window dump has no header")
+    (header_size, version, pixmap_format, depth, width, height, _, byte_order,
+     _, _, _, bits, row_bytes, _, red, green, blue, _, _, colors) \
+        = struct.unpack_from(">20I", data)
+    z_pixmap = 2
+    if version != 7 or pixmap_format != z_pixmap or bits not in (16, 24, 32) \
+            or not (red and green and blue):
+        raise ValueError("cannot read an X window dump of version %d, format"
+                         " %d, depth %d, %d bits, masks %x %x %x" % (
+                             version, pixmap_format, depth, bits, red, green,
+                             blue))
+    start = header_size + 12 * colors
+    used = width * bits // 8
+    if used > row_bytes or len(data) < start + row_bytes * height:
+        raise ValueError("the X window dump is cut short: %d bytes for %dx%d"
+                         % (len(data), width, height))
+    pixels = data[start:start + row_bytes * height] if used == row_bytes \
+        else b"".join(data[at:at + used] for at in range(
+            start, start + row_bytes * height, row_bytes))
+    big_endian = byte_order == 1
+    if bits == 24:
+        # Three bytes a pixel become four.
+        wide = bytearray(width * height * 4)
+        for channel in range(3):
+            wide[2 - channel if big_endian else channel::4] \
+                = pixels[channel::3]
+        pixels, big_endian = bytes(wide), False
+    values = array.array("H" if bits == 16 else "I", pixels)
+    if big_endian != (sys.byteorder == "big"):
+        values.byteswap()
+    masks = [red, green, blue]
+    if bits == 16:
+        return Frame(width, height, 16, masks, values.tobytes())
+    if masks == MASKS_32:
+        clean = bytearray(values.tobytes())
+        clean[3::4] = bytes(width * height)
+        return Frame(width, height, 32, MASKS_32, bytes(clean))
+    colours = {value: _channel(value, red) << 16 | _channel(value, green) << 8
+               | _channel(value, blue) for value in set(values)}
+    return Frame(width, height, 32, MASKS_32, array.array(
+        "I", map(colours.__getitem__, values)).tobytes())
 
 
 def frame_from_rgb(width, height, fmt, rgb):
@@ -506,12 +614,30 @@ class Display:
             self.close()
             raise RuntimeError("Xvfb did not start")
         self.name = ":" + number.decode().strip()
+        self.screen = folder / "Xvfb_screen0"
 
     def save(self, path):
         """Copy what the display shows, in the X window dump format."""
-        screen = self.folder / "Xvfb_screen0"
-        if screen.exists():
-            shutil.copyfile(screen, path)
+        if self.screen.exists():
+            shutil.copyfile(self.screen, path)
+
+    def still_picture(self, stop):
+        """What the display shows, as a frame, once it has not changed for
+        SCREEN_STILL seconds: the window's last picture may still be on its
+        way through Wine or OpenGL. The pointer is part of it. ValueError
+        when the display goes on changing until the time stop."""
+        last = None
+        while True:
+            now = time.monotonic()
+            picture = self.screen.read_bytes()
+            if picture != last:
+                last, since = picture, now
+            elif now - since >= SCREEN_STILL:
+                return read_xwd(picture)
+            if now >= stop:
+                raise ValueError("the display never showed the same picture"
+                                 " for %g s" % SCREEN_STILL)
+            time.sleep(SCREEN_POLL)
 
     def close(self):
         if self.process.poll() is None:
@@ -619,7 +745,8 @@ def install_fingerprint(install, folder):
         fresh.replace(record)
 
 
-def prepare_install(run_dir, install, game, hd_data, settings, maps):
+def prepare_install(run_dir, install, game, hd_data, settings, maps,
+                    hd_files):
     target = run_dir / "install"
     for entry in install.iterdir():
         destination = target / entry.name
@@ -644,6 +771,8 @@ def prepare_install(run_dir, install, game, hd_data, settings, maps):
         for name in HD_FOLDERS:
             if (hd_data / name).exists():
                 copy_tree(hd_data / name, data / name)
+        for name in hd_files:
+            shutil.copy2(hd_data.parent / name, target / name)
         shutil.copytree(hd_data / "Settings", data / "Settings")
         write_hd_settings(data / "Settings", settings)
     return target
@@ -666,6 +795,34 @@ def expand_script(path, depth=0):
     return "\n".join(lines) + "\n"
 
 
+def answer_screen_request(request, display, masks, deadline):
+    """Save the picture of the display the driver waits for. When there is
+    none the driver fails its script with the reason."""
+    name = request.name.removesuffix(SCREEN_REQUEST)
+    try:
+        frame = display.still_picture(min(
+            deadline, time.monotonic() + SCREEN_LIMIT))
+        frame.blacken(masks)
+        write_bmp(request.with_name(name + SCREEN_PICTURE), frame)
+    except (OSError, ValueError) as error:
+        request.with_name(name + SCREEN_REFUSAL).write_text("%s\n" % error)
+    request.unlink(missing_ok=True)
+
+
+def wait_for_game(process, display, out, masks, timeout):
+    """The game's exit code. Until it ends, answer the driver's requests
+    for pictures of the display. Raises TimeoutExpired as process.wait."""
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            return process.wait(SCREEN_POLL)
+        except subprocess.TimeoutExpired:
+            if time.monotonic() >= deadline:
+                raise
+        for request in out.glob("*" + SCREEN_REQUEST):
+            answer_screen_request(request, display, masks, deadline)
+
+
 def run_test(job, prefix, timeout):
     """Run one test variant; return its result record."""
     run_dir = job["dir"]
@@ -676,7 +833,8 @@ def run_test(job, prefix, timeout):
     script.write_text(expand_script(job["script"]))
     started = time.time()
     install = prepare_install(run_dir, job["install"], job["game"],
-                              job["hd_data"], job["settings"], job["maps"])
+                              job["hd_data"], job["settings"], job["maps"],
+                              job["hd_files"])
     env = wine_environment(prefix, {
         "HOMM3_TEST_SCRIPT": windows_path(script),
         "HOMM3_TEST_OUTPUT": windows_path(out),
@@ -697,7 +855,8 @@ def run_test(job, prefix, timeout):
                 env=env, stdout=log, stderr=subprocess.STDOUT,
                 stdin=subprocess.DEVNULL, start_new_session=True)
             try:
-                result["exit"] = process.wait(timeout)
+                result["exit"] = wait_for_game(
+                    process, display, out, job["screen_masks"], timeout)
             except subprocess.TimeoutExpired:
                 result["problems"].append("no exit within %d s" % timeout)
                 # A message box or an error the driver cannot see.
@@ -771,8 +930,11 @@ def compare(result, run_dir, references, manifest, suite, hd_root, accepted):
             continue
         if path.suffix == ".bmp":
             frame = read_bmp(path)
-            # Only at 32 bits: 16-bit pixels round art near cyan to it.
-            if result.get("check_key_colour") and frame.bits == 32:
+            # Only at 32 bits: 16-bit pixels round art near cyan to it. The
+            # display is no proof either: it shows such pixels widened, and
+            # filters make colours of their own.
+            if result.get("check_key_colour") and frame.bits == 32 \
+                    and not path.name.endswith(SCREEN_PICTURE):
                 count, first = frame.key_pixels(
                     result.get("key_colour_areas", ()))
                 if count:
@@ -930,9 +1092,12 @@ def join_regions(cells):
 def compare_pixels(width, height, theirs, ours, areas):
     """Compare two pictures of 8-bit RGB rows. Returns the regions that
     differ outside the areas, the number of different pixels in each area,
-    and a picture of it all: the mod's, darkened, with the differences in
-    magenta, those inside an area in green."""
+    a picture of it all: the mod's, darkened, with the differences in
+    magenta, those inside an area in green; and the largest difference of
+    a colour level outside the areas, which tells a filter's rounding from
+    another picture."""
     cells = {}
+    step = 0
     inside = [0] * len(areas)
     shown = bytearray(c >> 2 for c in theirs)
     row = width * 3
@@ -955,11 +1120,13 @@ def compare_pixels(width, height, theirs, ours, areas):
                 shown[start + i:start + i + 3] = b"\x00\xc0\x00"
                 continue
             shown[start + i:start + i + 3] = b"\xff\x00\xff"
+            step = max(step, abs(a[i] - b[i]), abs(a[i + 1] - b[i + 1]),
+                       abs(a[i + 2] - b[i + 2]))
             box = cells.setdefault((x // CELL, y // CELL), [x, y, x, y, 0])
             box[0], box[1] = min(box[0], x), min(box[1], y)
             box[2], box[3] = max(box[2], x), max(box[3], y)
             box[4] += 1
-    return join_regions(cells), inside, bytes(shown)
+    return join_regions(cells), inside, bytes(shown), step
 
 
 def compare_picture_with_hd(key, width, height, rgb, reference, accepted,
@@ -981,7 +1148,7 @@ def compare_picture_with_hd(key, width, height, rgb, reference, accepted,
     areas = [(area, entry["reason"])
              for entry in accepted_for(accepted["pictures"], key)
              for area in entry["areas"]]
-    record["regions"], inside, difference = compare_pixels(
+    record["regions"], inside, difference, record["step"] = compare_pixels(
         width, height, theirs, rgb, [area for area, _ in areas])
     record["accepted"] = [{"area": area, "pixels": pixels, "reason": reason}
                           for (area, reason), pixels in zip(areas, inside)]
@@ -1024,10 +1191,11 @@ def hd_problem(record):
     if "lines" in record:
         return text + ": " + "; ".join(record["lines"])
     regions = record["regions"]
-    return text + ": %d pixels in %d regions, the largest %s" % (
-        sum(region[0] for region in regions), len(regions),
-        ", ".join("%d,%d %dx%d" % tuple(region[1:])
-                  for region in regions[:3]))
+    return text + (": %d pixels by up to %d levels in %d regions, the largest"
+                   " %s" % (sum(region[0] for region in regions),
+                            record["step"], len(regions),
+                            ", ".join("%d,%d %dx%d" % tuple(region[1:])
+                                      for region in regions[:3])))
 
 
 def compare_run_with_hd(result, root, accepted, pictures, texts, shown):
@@ -1135,9 +1303,9 @@ def hd_index(results, note):
         if "ours" in record:
             parts.append(picture_row([
                 ("ours", record["ours"]), ("HD", record["picture"]),
-                ("%d pixels differ" % sum(
+                ("%d pixels differ, by up to %d levels" % (sum(
                     region[0] for region in record["regions"]),
-                 record["difference"])]))
+                    record["step"]), record["difference"])]))
         for line in record.get("lines", []):
             parts.append("<p><code>%s</code></p>" % html.escape(line))
         if record["accepted"]:
@@ -1215,6 +1383,8 @@ def plan(args, suites):
                  "settings": variant.get("settings", {}),
                  "hd": suite["hd"], "key_colour": False,
                  "key_colour_areas": [], "hd_set": None,
+                 "screen_masks": variant.get("screen-masks", []),
+                 "hd_files": variant.get("hd-files", []),
                  "maps": None if suite.get("maps", "all") == "all"
                  else suite["maps"],
                  "script": script}], []
@@ -1254,6 +1424,8 @@ def plan(args, suites):
                              "key_colour_areas": variant.get(
                                  "key-colour-areas", []),
                              "hd_set": variant.get("hd-reference"),
+                             "screen_masks": variant.get("screen-masks", []),
+                             "hd_files": variant.get("hd-files", []),
                              "maps": None if maps == "all" else maps,
                              "script": SCRIPTS / (test + ".test")})
             for test, why in suite["skipped"].items():
@@ -1278,6 +1450,10 @@ def command_run(args):
                           or not args.hd_data.is_dir()):
             sys.exit("gametest: the %s suite needs the HD data folder"
                      " (--hd-data, HOMM3_TEST_HD_DATA)" % job["suite"])
+        for name in job["hd_files"]:
+            if not (args.hd_data.parent / name).is_file():
+                sys.exit("gametest: %s/%s needs HD's %s beside %s" % (
+                    job["suite"], job["variant"], name, args.hd_data))
         if not job["script"].exists():
             sys.exit("gametest: no script %s" % job["script"])
     accepted = load_accepted()
