@@ -108,24 +108,25 @@ void soundManager::SetMusicVolume()
     LeaveCriticalSection(&section_MP3_change);
 }
 
-// Inside the active range, setting N plays at N tenths of the input
-// volume, so the top setting is exactly full volume. Clamp the scaled
-// result to the Miles range. The original used N + 1 tenths: the first
-// setting played at two tenths and the top two settings both reached
-// the Miles maximum.
+// Inside the active range, setting N plays at N + 1 tenths of the input
+// volume: the first setting at two tenths, the top two settings both at
+// the Miles maximum. In the HD edition setting N plays at N tenths, so
+// the top setting is exactly full volume. Clamp the scaled result to the
+// Miles range.
 i32 soundManager::ConvertVolume(i32 iVolumeValue, i32 iVolumeType)
 {
+    const i32 stepOffset = gHDOptions.active ? 0 : 1;
     i32 result = 0;
     if (iVolumeType == VOLUME_TYPE_MUSIC) {
         if (gConfig.musicOn >= 1 && gConfig.musicOn <= VOLUME_STEPS) {
-            result = iVolumeValue * gConfig.musicOn / VOLUME_STEPS;
+            result = iVolumeValue * (gConfig.musicOn + stepOffset) / VOLUME_STEPS;
             if (result < 1) {
                 result = 1;
             }
         }
     } else {
         if (gConfig.soundOn >= 1 && gConfig.soundOn <= VOLUME_STEPS) {
-            result = iVolumeValue * gConfig.soundOn / VOLUME_STEPS;
+            result = iVolumeValue * (gConfig.soundOn + stepOffset) / VOLUME_STEPS;
             if (result < 1) {
                 result = 1;
             }
