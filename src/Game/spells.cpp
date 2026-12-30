@@ -3411,6 +3411,25 @@ void combatManager::ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES
     checkRebirth();
 }
 
+// Whether the copy of a stack can stand with its rear hex on hex. The
+// stack's own hexes count as free to CanFit, so HD+ rules out the hexes
+// where the copy would share one with the stack:
+//
+//     facing right    . x X X .      X  the stack, rear hex first
+//                                    x  the hex behind it
+static bool CopyFits(const army* source, i32 hex)
+{
+    if (gHDOptions.hdPlus) {
+        if (hex == source->gridIndex)
+            return false;
+        if (source->Is(creatureDoubleWide)
+            && (hex == source->gridIndex + source->OffsetToFront()
+                || hex == source->gridIndex - source->OffsetToFront()))
+            return false;
+    }
+    return source->CanFit(hex, 0, NULL) != 0;
+}
+
 // Find room along a ray from either occupied hex. Try the directions in
 // reverse order when facing left. The copy slides out from the original
 // over sixteen frames.
@@ -3476,7 +3495,8 @@ void combatManager::MirrorImage(i32 targetIndex, i32 level)
                     // original is taken for it and vanishes when the spell
                     // ends. If only the hex behind the stack is free, the
                     // copy appears there, half on top of the original.
-                    if (source->CanFit(hex, 0, NULL))
+                    // Not with HD+ (CopyFits).
+                    if (CopyFits(source, hex))
                         goto found;
                 }
             }
