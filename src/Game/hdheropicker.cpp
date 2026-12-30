@@ -377,6 +377,8 @@ void TPickerPanel::DrawShadow() const
 // closes the picker, and on a town when there is no hero to choose; a
 // press outside the panels, or Esc, closes it too. A hero another seat
 // has is left out. A seat with a single town shows it in the first cell.
+// The second seat of a mirrored pair has no town of its own to choose; its
+// heroes stand at the same place, with nothing beside them.
 class TTownHeroPicker : public heroWindow {
 public:
     enum {
@@ -453,12 +455,14 @@ TTownHeroPicker::TTownHeroPicker(TSingleSelectionWindow& window, i32 pos, u16 to
     for (i = 0; i < MAX_AVAILABLE_HEROES; ++i)
         m_heroCells[i] = NULL;
 
-    Add(new TPickerPanel(0, 0, TOWN_PANEL_WIDTH, PANEL_HEIGHT));
-    AddCells(CELL_X, TOWN_COLUMNS);
     i32 count = 0;
     for (i = 0; i < kNumTownTypes; ++i)
         count += (towns >> i) & 1;
-    if (count != 1)
+    if (count > 0) {
+        Add(new TPickerPanel(0, 0, TOWN_PANEL_WIDTH, PANEL_HEIGHT));
+        AddCells(CELL_X, TOWN_COLUMNS);
+    }
+    if (count > 1)
         Add(new bitmapBorder(CELL_X, CELL_Y, SMALL_HERO_PORTRAIT_WIDTH,
                              SMALL_HERO_PORTRAIT_HEIGHT, RANDOM_TOWN_ID, "HPSRAND0.pcx",
                              widget::BITMAP_BORDER));
@@ -472,8 +476,10 @@ TTownHeroPicker::TTownHeroPicker(TSingleSelectionWindow& window, i32 pos, u16 to
                            FIRST_TOWN_ID + i, "itpa.def", i * 2 + 2));
         ++cell;
     }
-    Add(new bitmapBorder(CELL_X, CELL_Y, SMALL_HERO_PORTRAIT_WIDTH, SMALL_HERO_PORTRAIT_HEIGHT,
-                         TOWN_FRAME_ID, "HPSYYY.pcx", widget::BITMAP_BORDER));
+    if (count > 0)
+        Add(new bitmapBorder(CELL_X, CELL_Y, SMALL_HERO_PORTRAIT_WIDTH,
+                             SMALL_HERO_PORTRAIT_HEIGHT, TOWN_FRAME_ID, "HPSYYY.pcx",
+                             widget::BITMAP_BORDER));
 
     if (heroes) {
         const i32 left = HERO_PANEL_X + CELL_X;
@@ -541,7 +547,7 @@ void TTownHeroPicker::ShowChoices()
         return;
     for (i32 i = 0; i < MAX_AVAILABLE_HEROES; ++i) {
         if (m_player.m_townType != eTownNeutral && i < m_player.m_availableHeroesCount
-                && !m_window.netPlayerHandler.IsFaceTaken(m_player.m_availableHeroes[i], m_pos)) {
+                && !m_window.HasOtherSeatHero(m_pos, m_player.m_availableHeroes[i])) {
             m_heroCells[i]->SetImage(akHeroTraits[Portrait(i)].m_small_portrait_name);
             m_heroCells[i]->show();
         } else {

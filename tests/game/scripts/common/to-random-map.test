@@ -1,0 +1,21 @@
+# From the start to the adventure map of a new random map, made with the
+# choices of the window the settings file holds (UI.Ext.ScenarioMgr.Settings)
+# and, before this line, "map-seed N" for a map that is the same each time.
+# With HD+ the HD mod asks for its tournament rules at Begin; its script
+# player takes what they offer.
+wait window TMainMenu
+wait idle 500
+# The scenario window picks the computer players' towns when it opens.
+seed 1
+key n
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+key r
+wait idle 1000
+seed 1
+key b
+wait window TAdventureMapWindow timeout 600000
+wait idle 1000

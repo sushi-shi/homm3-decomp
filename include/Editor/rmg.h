@@ -589,6 +589,8 @@ public:
     // ownership of its seer hut to the map.
     virtual bool finalize();
     virtual void write(TAbstractFile* outfile, type_release_version version);
+    // Turns the object into its twin on the underground of a mirrored map.
+    virtual void mirror();
 
     type_object_type_link* m_properties;
     type_3d_point m_position;
@@ -773,7 +775,7 @@ public:
     type_progress_bar* m_progress;
     t_abstract_random_generator(i32 width, i32 height, i32 levels,
         type_progress_bar* progress, i32 additionalSteps, type_release_version version,
-        bool timeSeed = false);
+        bool timeSeed = false, i32 seed = 0);
     // Load the object templates before associating the placement rules.
     void loadObjectPrototypes();
 protected:
@@ -1022,6 +1024,7 @@ public:
     type_town(type_object_type_link* properties, i32 player,
         bool hasFort, i32 objectId);
     virtual void write(TAbstractFile* outfile, type_release_version version);
+    virtual void mirror();
 };
 
 // An object a player can flag: a mine, a creature dwelling or a shipyard.
@@ -1167,6 +1170,19 @@ public:
 
     virtual void destroy();
     virtual void write(TAbstractFile* outfile, type_release_version version);
+    virtual void mirror();
+};
+
+// A way across a mirrored map: one kind of portal or gate above, another
+// one below.
+class type_mirror_portal : public type_object {
+public:
+    type_object_type_link* m_twinProperties;
+
+    type_mirror_portal(type_object_type_link* properties,
+        type_object_type_link* twinProperties);
+    virtual ~type_mirror_portal();
+    virtual void mirror();
 };
 
 #include "lineplacement.h"
@@ -1279,6 +1295,8 @@ public:
 // A connection points to the destination's template row. Its player
 // limits determine whether it participates in this map.
 struct type_zone_connection {
+    // Null for a way across a mirrored map, which leads from the zone to
+    // the same or another zone below; m_mirrorPortal says which portals.
     type_zone_def* m_destination;
     i32 m_value;
     bool m_unguarded;
@@ -1288,6 +1306,23 @@ struct type_zone_connection {
     i32 m_maximumHumanPlayers;
     i32 m_minimumPlayers;
     i32 m_maximumPlayers;
+    i32 m_mirrorPortal;
+};
+
+// What a mirrored template names in the border guard column of a way
+// across: the type and number of the portal above and of the one below. A
+// name in place of a number (written r and a number) stands for any number
+// no other portal has; the same name gets the same one everywhere.
+struct TRmgMirrorPortalKind {
+    i32 m_objectType;
+    i32 m_colour;
+    bool m_named;
+};
+struct TRmgMirrorPortal {
+    // A road leads there.
+    bool m_hasRoad;
+    // The surface's, then the underground's.
+    TRmgMirrorPortalKind m_sides[2];
 };
 
 enum ERmgTemplateZoneKind {
@@ -1618,6 +1653,12 @@ public:
     bool m_hdPlusRules;
     // The objects kept off the map (ERmgLeftOutObjects).
     u32 m_leftOutObjects;
+    // A mirrored map (rmg_mirror.h): half the players on one level, written
+    // twice.
+    bool m_mirrored;
+    std::vector<TRmgMirrorPortal> m_mirrorPortals;
+    TMirrorPortals m_mirrorColours;
+    TMirrorPrisoners m_mirrorPrisoners;
     // With HD+'s rules, the seed the description hides.
     i32 m_hiddenSeed;
     std::vector<type_map_def*> m_templates;
@@ -1706,6 +1747,17 @@ public:
     void initializeObjectGenerators();
     THeroID pick_hero();
     THeroID pick_unreserved_hero();
+    // The levels of the map file.
+    i32 writtenLevels() const { return m_mirrored ? 2 : m_map.get_levels(); }
+    // A player's number in the map file: on a mirrored map the surface has
+    // the even ones.
+    i32 writtenPlayer(i32 player) const
+    {
+        return m_mirrored && player >= 0 ? 2 * player : player;
+    }
+    void nameMirrorPortals();
+    void drawNamedPortals(i32 fromType, i32 toType, u32& state);
+    void placeMirrorPortal(type_map_zone* zone, const type_zone_connection& connection);
     bool canPlaceZone(type_map_zone* zone);
     void create_zones(type_map_def* mapTemplate, i32 level);
 protected:

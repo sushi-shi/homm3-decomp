@@ -228,6 +228,7 @@ bool g_injecting = false;
 // Where the script put the pointer. Until then it is in the middle of the
 // screen, where a new display has it.
 bool g_pointerMoved = false;
+i32 g_mapSeed = 0;
 i32 g_pointerX = 0;
 i32 g_pointerY = 0;
 // The keyboard as GetKeyState sees it, kept by the driver alone.
@@ -1083,6 +1084,15 @@ bool Execute(const TWords& words, bool run)
         }
         return true;
     }
+    if (command == "map-seed") {
+        if (words.size() != 2 || !ParseNumber(words[1], value))
+            return false;
+        if (run) {
+            g_mapSeed = value;
+            Log("map-seed %d", value);
+        }
+        return true;
+    }
     if (command == "log") {
         std::string text;
         for (size_t i = 1; i < words.size(); ++i) {
@@ -1302,6 +1312,11 @@ void TestDriverInputIdle()
 bool TestDriverRejectsInput()
 {
     return TestDriverActive() && !g_injecting;
+}
+
+i32 TestDriverMapSeed()
+{
+    return g_mapSeed;
 }
 
 bool TestDriverPointer(i32& x, i32& y)

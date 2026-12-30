@@ -194,11 +194,75 @@ With `HD+` on (the default) the generator:
 
   The HD mod shows its tournament rules at Begin and there offers to leave
   obelisks, cartographers and hill forts out of larger maps too, and more;
-  this game has none of these rules. The HD mod also makes a mirrored map,
-  one half on the surface and the same underground, from a template whose
-  name begins with `mt`, `mir` or `h` and a digit (`mt_Diamond`,
-  `mt_Skirmish` and `h3dm1` among its own); this game makes an ordinary map
-  from it.
+  this game has none of these rules.
+- writes two mirrored levels from some templates (below).
+
+The same choices and seed give the same map as in the HD mod, to the last
+byte of the file. One seed also gives one map: with water or an
+underground the original drew a number more or less by what the memory held
+before, so that its maps could differ.
+
+### Mirrored maps
+
+With `HD+` on, a template whose name in the Template box begins with
+`_mir`, `mir`, `mt` or `h` and a digit gives a mirrored map: `mt_Diamond`,
+`mt_Skirmish` and `h3dm1` among the HD mod's own. Half the players live on
+the surface and half underground, where the same land lies once more with
+everything in the same place. Nothing is turned round or flipped.
+
+The set-up window works in pairs: red with blue, tan with green, and so on.
+
+- The numbers of human players and of computers are even; an odd or random
+  number of humans, an odd number of computers and the underground's button
+  do nothing. Half the players make the template's zones, so it needs to
+  hold only half of them.
+- The first player of a pair chooses the town and the bonus for both; the
+  second has no arrows for them. Each has a hero of his own to choose, the
+  computer players too, who then start with him.
+
+```text
+        surface                  underground
+  +------------------+       +------------------+
+  | R      m     *   |       | B      m     *   |    R red, B blue: towns of
+  |    1             |       |    2             |    one type; T tan, G green
+  |  *     T     t   |       |  *     G     t   |    m t * a mine, a town, a
+  |             2    |       |             1    |    treasure: the same twice
+  +------------------+       +------------------+    1 2 ways across: 1 leads
+    generated                  the same again        to 1, and 2 to 2
+```
+
+The same on both levels: terrain, roads and rivers, scenery, towns, mines,
+dwellings, treasures, artifacts, monsters and their numbers, the creatures
+and spells of the towns, the contents of banks, markets, universities and
+the like. Different are only
+
+- whose towns the starting ones are;
+- the heroes: the second player starts with another hero of the first one's
+  class (or of the town's other class when none is left), with as many
+  troops of each kind; so do the heroes in the tavern and in prisons;
+- the ways across that the template names: monoliths, or a Subterranean Gate,
+  that lead from one level to the other, each to the one of its colour, which
+  lies in another part of the land. All other monoliths and whirlpools stay on
+  their level.
+
+The game keeps the levels alike: the second player gets the first one's
+bonus and resources, and each week's and month's changes (growth, new
+troops of towns nobody owns, monsters that appear, what mills and gardens
+hold) are drawn above and repeated below. A battle against monsters or a
+bank's guards starts from the same random numbers on both levels, and the
+battlefield below looks like the one above. On large maps some mage guild
+offers Town Portal, one Dimension Door and one Fly.
+
+A mirrored map has no obelisks, and fewer of some places that both players
+would want: at most half the usual number on the map of arenas, boats,
+skeletons, defence towers (Marletto Towers), Gardens of Revelation,
+lean-tos, libraries, schools of magic, magic springs, mercenary camps,
+mystical gardens, Star Axes, learning stones, trees of knowledge and
+schools of war. Some heroes appear only when no others are left.
+
+Saving and loading keep all this, and so does Restart. A mirrored map
+picked later from the list of saved random maps plays as an ordinary map,
+as in the HD mod.
 
 ### Computer players
 
@@ -207,7 +271,7 @@ With `HD+` on, in a single-player or hot-seat game on a new random map:
 - Once a town is chosen for a computer player, the arrows beside the hero
   choose its hero too. As in the HD mod the choice is only shown, and keeps
   that hero out of the map's prisons: the computer player still starts with
-  a hero drawn at random.
+  a hero drawn at random, but on a [mirrored map](#mirrored-maps).
 - The hero arrows pass over the hero another seat with the same town has, a
   computer's too.
 - The towns, heroes and starting bonuses chosen for the computer players come
@@ -358,9 +422,10 @@ round the choice.
   it too.
 - A right click on a town or a hero shows the same box as in the window;
   on a hero of a random map, the card below.
-- A hero another seat already has is not offered. Computer seats are the
-  host's and have no heroes here, only by the arrows
-  ([Computer players](#computer-players)); in a network game a human seat
+- A hero another seat already has, a computer's too, is not offered.
+  Computer seats are the host's and have no heroes here, only by the arrows
+  ([Computer players](#computer-players)), but for a [mirrored
+  map](#mirrored-maps); in a network game a human seat
   is its own player's.
 - In a network game the messages of other players wait until the picker
   closes, as with the window's other popups. (HD handles their town and

@@ -36,7 +36,8 @@ files = ["800x600-mode*/scenario-list.png",
          "800x600-mode*/menus/scenario-list*.png",
          "800x600-mode*/menus/random-map-panel.png",
          "800x600-mode*/menus/advanced-options.png",
-         "800x600-mode*/hot-seat-seats/*.png"]
+         "800x600-mode*/hot-seat-seats/*.png",
+         "800x600-mode*/mirror-seats/*.png"]
 areas = [[637, 105, 128, 20], [637, 509, 128, 20]]
 reason = """The buttons "PvP options" and "More Options...": the \
 multiplayer rules they open are not part of our game."""
@@ -54,7 +55,8 @@ multiplayer rules they open are not part of our game."""
 
 [[pictures]]
 files = ["800x600-mode*/menus/advanced-options.png",
-         "800x600-mode*/hot-seat-seats/*.png"]
+         "800x600-mode*/hot-seat-seats/*.png",
+         "800x600-mode*/mirror-seats/*.png"]
 areas = [[59, 10, 361, 72], [18, 530, 401, 61]]
 reason = """The mod's panel has the box "Wars of Mages" in place of the \
 help text and its list of turn timers under the players; both are \

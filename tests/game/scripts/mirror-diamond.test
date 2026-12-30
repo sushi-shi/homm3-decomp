@@ -1,0 +1,6 @@
+# HD+'s mirrored map of the template mt_Diamond (docs/hd-menus.md, "Mirrored
+# maps") for two human players and six computers.
+wait window TMainMenu
+map-seed 77777777
+include common/to-random-map
+include common/save-game

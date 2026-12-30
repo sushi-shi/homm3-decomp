@@ -46,6 +46,7 @@ public:
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "original_sort.h"
 #include "prefs.h"
@@ -1604,6 +1605,7 @@ void t_scenario::start(
     i32 position = get_starting_position(option);
     gpGame->player[position].isHuman = true;
     gpGame->player[position].isLocal = true;
+    gMirroredMap.Clear();
 
     THeroID playerHeroFaces[kNumPlayers];
     i32 i;

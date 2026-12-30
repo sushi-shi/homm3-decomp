@@ -208,6 +208,10 @@ public:
     // The player who comes to the seat starts with a random town and hero,
     // or keeps the ones already chosen.
     bool SetNextPlayer(i32 pos, bool keepsChoices = false);
+    // Note the human players' town, hero and bonus as those of the computer
+    // players of their seats, and take those of their seats now.
+    void LeaveChoicesToSeats();
+    void TakeChoicesOfSeats();
     bool SetComputer(i32 pos);
     i32 GetUnassignedPlayerPos();
     i32 GetPlayerCount(bool assignedOnly);
@@ -761,6 +765,8 @@ public:
     // seat's arrows do. A hero another seat has gives the random one.
     void TakeTown(i32 pos, TTownType town);
     void TakeHero(i32 pos, i32 heroIndex);
+    // Whether another seat, a human's or a computer's, has the hero.
+    bool HasOtherSeatHero(i32 pos, THeroID heroId);
     t_install_level calc_max_common_install_level() const;
     // Apply the selected header and game setup after transfer.
     void UpdateGameVars();
@@ -834,9 +840,7 @@ private:
     // new random map come back when Advanced Options open again.
     void RememberComputerChoices();
     void RestoreComputerChoices();
-    // Whether another seat has the hero, and whether the hero arrows pass
-    // over it for the seat's player.
-    bool HasOtherSeatHero(i32 pos, THeroID heroId);
+    // Whether the hero arrows pass over the hero for the seat's player.
     bool SkipsHero(CNetPlayerHandlerPlayer* player, i32 heroIndex);
     // HD+'s new map from the last random map's set-up, made by a window
     // that is never shown.
@@ -869,6 +873,12 @@ private:
     //       331   Road Type [x] dirt [x] gravel [x] cobblestone
     //       398   water, monsters as before
     bool HasHDRandomMapPanel() const;
+    // The template chosen gives a mirrored map (rmg_mirror.h). HD+ pairs
+    // the seats from then on, even while the list shows other scenarios.
+    bool HasMirrorTemplate() const;
+    bool IgnoredByMirrorTemplate(i32 buttonId) const;
+    void PairRandomMapPlayers();
+    void StepTwinSeat(const message& msg, i32 seat);
     void CreateHDRandomMapWidgets();
     void ShowHDRandomMapWidgets(bool show);
     bool RandomMapIslands() const;

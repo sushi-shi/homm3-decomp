@@ -127,6 +127,7 @@ than 800 x 600, the 800 x 600 screens are centred.
 | `saved-revision N` | In a script of `scripts/saves`: mark the saved game made as one of an earlier revision of the format. The runner does it. |
 | `dump windows NAME` | Write the windows, bottom to top, and the managers to `NAME.txt`. |
 | `seed N` | Seed the game's random numbers now. |
+| `map-seed N` | Give every random map made from now on this seed instead of the time ([below](#random-maps)). |
 | `log TEXT` | Write a line to the driver's log. |
 | `quit [CODE]` | End the game with an exit code (default 0, or 1 after a failed assertion). |
 
@@ -263,6 +264,20 @@ nix run .#gametest -- try tests/game/scripts/altar.test \
     --variant hd-town/800x600-32 --game GAME    # makes its saved game first
 ```
 
+### Random maps
+
+After `map-seed N` a new random map is the same in every run, and the
+runner keeps its file as `random-map.h3m`, like a picture: unpacked it
+must hash to the approved one, and equal the file
+`<hd-references>/<set>/<test>/random-map.h3m` that the HD mod made from the
+same seed. Only the map's name is left out, which holds the time, and eight
+bytes of nothing that HD+ writes behind the map's end. `include
+common/to-random-map` goes from the start to the map; the choices are
+those of `UI.Ext.ScenarioMgr.Settings` in the variant's settings.
+
+The HD mod asks for its tournament rules at Begin; its script player answers
+with Enter, which leaves them all off.
+
 ### What the display shows
 
 `dump frame` writes the game's screen buffer, which is the same in every
@@ -320,6 +335,7 @@ of the HD mod, beside its data folder, that are copied beside the game:
 | `unchanged` | Without `_HD3_Data`, every scripted screen and window list is identical, pixel for pixel, to what the reference engine build shows. | That unscripted screens are unchanged, or anything about sound, video timing or the network. |
 | `hd` | With `_HD3_Data`, the scripted screens at each size and colour depth are the pictures a person approved, and, where the HD mod was recorded, the mod's outside the accepted differences. | That a screen nobody recorded on the mod looks like the mod's: approval says someone looked. |
 | `advmap`, `combat`, `hd-options` | The same for the adventure map on one and on sixteen threads, the battle, and the options that are off in a fresh installation. | The same. |
+| `random-maps` | Random maps from fixed seeds, ordinary and mirrored, are the HD mod's to the last byte; the set-up window pairs the seats of a mirrored map; a mirrored map is saved, loaded and played for a week. | Other templates and seeds, and that the game played on the map goes as in the HD mod: the runner does not compare saved games. |
 | `saves` | The saved games the other suites need can be made. Runs by itself only when named. | That what they hold is right: the tests that load them show it. |
 | `hd-town` | The same for the HD features of the town, hero and trade windows, played with clicks at 800 x 600, most of them from a saved game. | What needs a second player: refusals out of turn, chat from others, allied Castle Gates. |
 | `gdi` | What the display shows in modes 1, 2 and 5, in full screen and in a window, with each filter of modes 2 and 5. | Other sizes and scales than 1024 x 768 on 1600 x 1200 and, for mode 5, 800 x 600 on 1200 x 900. |
@@ -517,7 +533,8 @@ Still non-deterministic, and why:
 - Smacker and Bink videos decode by the real clock, so a screen with a
   video (the tavern, campaign screens, the win and loss screens) can show
   a different frame each run. Keep video out of dumped pictures.
-- The random map generator seeds itself from the real time of day.
+- The random map generator seeds itself from the real time of day, unless
+  the script says `map-seed`.
 - Threads that read the virtual clock (the pointer thread during
   loading, the sound threads) see whatever value it has; they do not
   draw into the screen buffer.
