@@ -399,8 +399,6 @@ bool artifactOffer(const HeroCommand& e, const HeroCommandResult& r)
                bool(r.disable) == !(view.switches & r.mask) && !useRequested(r.use);
     if (r.disable || r.use.slot != e.slot || r.use.packed != view.packed)
         return false;
-    if (r.use.gain == ItemGainDiscard)
-        return e.view == SheetHero && !e.right && view.machines && r.use.amount == view.machines && !r.use.days;
     return canUseItem(*gpGame->GetHero(THeroID(e.hero)), r.use, view.item, view.spell);
 }
 
@@ -454,10 +452,7 @@ void finishCommand(const Listener& listener, const HeroAuthority& authority,
             return;
         if (answer.mask)
             store(GearDisabled, e.hero, e.artifact.switches ^ answer.mask);
-        else if (answer.use.gain == ItemGainDiscard) {
-            dropMachine(h, e.slot - eArtifactSlotWarMachine1);
-            refreshDialog();
-        } else if (useItem(*h, answer.use, e.artifact.item, e.artifact.spell) &&
+        else if (useItem(*h, answer.use, e.artifact.item, e.artifact.spell) &&
                    (e.view == SheetHero || e.right))
             refreshDialog();
         return;

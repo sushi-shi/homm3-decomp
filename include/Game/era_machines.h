@@ -16,23 +16,16 @@ void resetMachineHistory(int id);
 void configureMachines();
 void carryMachines(const hero& source);
 void transferMachines(const hero& source, const hero& recipient, int retained);
-void dropMachine(hero* h, int index);
 bool collectExtraMachine(hero* h, int artifact);
 int machineAmount(const hero* h, int index);
 bool setMachines(hero* h, int index, int count);
 bool machineEnabled(const hero& h, int type);
 bool deployedMachine(const army& stack);
-bool machineSlot(hero* h, int slot, bool right, hero* other);
-bool splitMachine(hero* src, hero* dest, int index, int count);
+bool offerMachines(hero* h, hero* other, int slot);
 bool countsMachines();
 textWidget* machineLabel(int x, int y, int side, int index);
 void labelMachines(heroWindow* window, int side, const hero* h);
-bool machineList(const hero* h);
-int extraMachineLimit();
-int addMachines(combatManager& battle, hero* h, int side, int index, int type, int number, bool bank);
 bool fieldCatapult(const army* a);
-void describeMachines(combatManager& battle);
-void machineHover(const combatManager& battle, int hex, char* text);
 void machineStart(combatManager& battle);
 }
 #endif

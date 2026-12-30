@@ -293,6 +293,7 @@ int adventureRole(Press& e, int id)
     case Map::SYSTEM_OPTIONS_ID: return TargetSystemOptions;
     case Map::NEXT_HERO_ID: return TargetNextHero;
     case Map::END_TURN_ID: return TargetEndTurn;
+    case Map::QUEST_LOG_ID: return TargetQuestLog;
     // The selected hero below the lists.
     case TQuickHeroWindow::PORTRAIT_ID: return TargetPortrait;
     }
@@ -382,6 +383,10 @@ int roleOf(Press& e, const message& msg)
             return place(e, TargetMana, 0);
         if (id == kSwapRightSpellPoints || id == kSwapRolloverSpellPointsRight)
             return place(e, TargetMana, 1);
+        if (unsigned(id - kSwapRolloverLeftArtifact0) < kNumArtifactSlots)
+            return place(e, TargetArtifact, id - kSwapRolloverLeftArtifact0);
+        if (unsigned(id - kSwapRolloverRightArtifact0) < kNumArtifactSlots)
+            return place(e, TargetArtifact, id - kSwapRolloverRightArtifact0);
         break;
     case TownScreen:
         // The purse beside the number belongs to the background.

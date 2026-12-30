@@ -6,7 +6,6 @@ local C = require("../api/catalog")
 local N = require("../api/numbers")
 local State = require("../api/state")
 local W = require("../api/world")
-local commander = require("../heroes/commanders")
 
 -- Slots match equipment order, which differs from the creature catalogue.
 export type Machine = "ballista" | "cart" | "tent" | "catapult"
@@ -25,7 +24,7 @@ local proficiency: {[Machine]: number} = {
 }
 
 -- Levels bought beyond the first. They stay with a hero who loses the
--- machine. The shop and the equipment panel use the same names in C++.
+-- machine.
 local bought: {[Machine]: State.Saved<W.Hero>} = {
     ballista = State.career("machine_upgrades.ballista"),
     cart = State.career("machine_upgrades.cart"),
@@ -123,37 +122,6 @@ local function strength(machine: Machine, level: number, hero: number, rank: num
     return text
 end
 
-local function note(e: E.MachineNote, r: E.MachineNoteResult)
-    if (e.kind == "question" or e.kind == "popup") and not e.equipped then
-        local supplied = (e.machine == "tent" and e.commander == commander.class.hierophant)
-            or (e.machine == "ballista" and e.commander == commander.class.ogre)
-        if not supplied then return end
-    end
-    local level = if e.machine == "catapult" then e.skill else e.level
-    local hint = T.machine_upgrades
-    local title = hint.title({level = level, machine = e.title})
-    if e.kind == "hint" then
-        r.text = title
-    elseif e.kind == "question" then
-        local ask = if e.disabled then hint.deploy({hero = e.name, machine = e.title})
-            else hint.leave({hero = e.name, machine = e.title})
-        r.text = title .. "\n\n" .. ask
-    else
-        local text = if e.kind == "popup" then title .. "\n\n" elseif e.old ~= "" then e.old .. "\n" else ""
-        text ..= strength(e.machine, e.level, e.heroLevel, e.skill)
-        if e.kind == "stack" and e.machine == "cart" then
-            text ..= " " .. hint.manaLimit({mana = math.min(e.mana, e.maximum)})
-        end
-        r.text = text
-    end
-end
-
-local function counts(e: E.MachineCount, r: E.MachineCountResult)
-    local text = T.machine_stock
-    r.text = if e.kind == "kingdom" then text.title({hero = e.name})
-        else text.inventory({count = e.count, hero = e.name, machine = e.title})
-end
-
 return table.freeze({
     slots = slots,
     kinds = kinds,
@@ -162,6 +130,7 @@ return table.freeze({
     level = level,
     absent = absent,
     raise = raise,
+    away = away,
     prices = prices,
     haul = haul,
     weapons = weapons,
@@ -170,6 +139,4 @@ return table.freeze({
     health = health,
     ammunition = ammunition,
     strength = strength,
-    note = note,
-    counts = counts,
 })

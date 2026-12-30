@@ -110,23 +110,6 @@ local function repairs(e: E.HeroFought, _: E.HeroFoughtResult)
     end
 end
 
-local function discard(e: E.HeroCommand, r: E.HeroCommandResult)
-    if e.view ~= "hero" or e.control ~= "artifact" or not e.down or e.right or not e.ctrl or e.shift or e.alt then return end
-    local artifact = e.artifact
-    if e.owner < 0 or e.viewer ~= e.owner or artifact.packed or artifact.machines <= 0 then return end
-    if e.phase ~= "start" and e.phase ~= "accept" then return end
-    -- The clicked installed item is independent of the object on the cursor.
-    r.use.slot = e.slot
-    r.use.gain = "discard"
-    r.use.amount = artifact.machines
-    if e.phase == "start" then
-        r.action = "confirm"
-        r.prompt = T.machine_capture.discard({item = G.name("artifact", artifact.item), quantity = artifact.machines})
-    else
-        r.action = "consumeItem"
-    end
-end
-
 local function artilleryHint(_: E.Configuring, _r: E.ConfiguringResult)
     local ballista = W.game:artifact(C.item.ballista)
     if ballista then ballista.description = T.opening_artillery.hint() end
@@ -183,7 +166,6 @@ return table.freeze({
     skillName = skillName,
     repairHint = repairHint,
     inspectMachines = inspectMachines, repairs = repairs,
-        discard = discard,
     artilleryHint = artilleryHint,
     volley = volley,
     volleyBattle = volleyBattle,

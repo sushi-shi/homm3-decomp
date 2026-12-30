@@ -487,7 +487,6 @@ void combatManager::CombatMessage(i32 command)
     }
     Era::itemHint(Era::BattleScreen, TCombatWindow::COMBAT_FIELD_ID, u32(currControl) < 2 ? Heroes[currControl] : NULL,
                   gText, sizeof(gText));
-    Era::machineHover(*this, lastCellIndex, gText);
     mainWindow->combat_message(gText, false, highPriority);
 }
 

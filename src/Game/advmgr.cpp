@@ -1202,8 +1202,6 @@ i32 advManager::Main(message& msg)
                         msg.codeY <= TAdventureMapWindow::HERO_MANA_4_ID &&
                         Era::itemPopup(Era::AdventureScreen, msg.codeY, NULL))
                         return MESSAGE_DISPATCH_CONSUME;
-                    if (msg.codeY == TAdventureMapWindow::QUEST_LOG_ID && Era::machineList(gpGame->GetCurrHero()))
-                        return MESSAGE_DISPATCH_CONSUME;
                     if (!advWindow->ProcessRightSelect(msg))
                         iReturn = ProcessSelect(msg, trigger_point,
                                                eventCell);

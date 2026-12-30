@@ -21,7 +21,13 @@
     "messages": {
       "discard": "Discard {item} (quantity {quantity:int})?"
     },
-    "events": {"HeroCommand": "machine_skills.discard", "Looting": "machine_combat.capture"}
+    "events": {
+      "Clicked": {
+        "rule": "machine_notes.discard", "priority": 20,
+        "when": {"screen": "hero", "item": "artifact", "right": false, "ctrl": true, "shift": false, "alt": false}
+      },
+      "Looting": "machine_combat.capture"
+    }
   },
   "buy_all": {
     "description": "Recruit affordable town defenders in one purchase, starting at the highest tier. Check the army and the total cost before accepting.",
@@ -91,10 +97,15 @@
       "slowMany": "{units} slow down!"
     },
     "events": {
-      "Clicked": {"rule": "machine_shop.counter", "priority": -99, "when": {"screen": "town", "item": "building", "right": false}},
+      "Clicked": [
+        {"rule": "machine_shop.counter", "priority": -99, "when": {"screen": "town", "item": "building", "right": false}},
+        {"rule": "machine_notes.manage", "priority": 10, "when": {"screen": "hero", "item": "artifact"}},
+        {"rule": "machine_notes.manage", "priority": 10, "when": {"screen": "meeting", "item": "artifact"}}
+      ],
       "TurnStarted": {"rule": "machine_shop.morning", "priority": 2050},
       "Visited": {"rule": "machine_shop.upgrade", "when": {"human": false}},
-      "MachineNote": "machine_profiles.note",
+      "Describing": {"rule": "machine_notes.hint", "when": {"screen": "battle", "item": "field", "popup": false}},
+      "BattleSetup": {"rule": "machine_notes.describe", "priority": -9000},
       "Attacked": {"rule": "machine_combat.ignite", "when": {"ranged": true}},
       "Ordered": {"rule": "machine_combat.slow", "when": {"order": "shoot"}}
     },
@@ -147,9 +158,11 @@
       "TurnEnded": {"rule": "machine_shop.evening", "priority": 1450},
       "Clicked": [
         {"rule": "machine_shop.counter", "priority": -100, "when": {"screen": "town", "item": "building", "right": false}},
-        {"rule": "machine_shop.inspect", "when": {"screen": "adventure", "item": "map", "right": true}}
-      ],
-      "MachineCount": "machine_profiles.counts"
+        {"rule": "machine_shop.inspect", "when": {"screen": "adventure", "item": "map", "right": true}},
+        {"rule": "machine_notes.count", "when": {"screen": "hero", "item": "artifact", "right": true}},
+        {"rule": "machine_notes.count", "when": {"screen": "meeting", "item": "artifact", "right": true}},
+        {"rule": "machine_notes.list", "when": {"screen": "adventure", "item": "questLog", "right": true}}
+      ]
     },
     "attributes": ["growth", "limit", "power"],
     "bindings": [

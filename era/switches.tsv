@@ -78,7 +78,7 @@ multiplayerCheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cp
 combatSpeed	interface	-	-	era_repairs.cpp:checkSpeed	
 replaySpeed	interface	-	-	event_record.cpp:play_recorded_events	
 machines	limit	-	-	era_machines.cpp:mostMachines era_world_hero.cpp:heroSetMachines	
-extraMachines	limit	-	-	era_commanders.cpp through era_machines.cpp:extraMachineLimit	
+extraMachines	limit	-	-	commander_battle.luau	
 ballistaPrice	limit	-	-	era_machines.cpp:configureMachines	
 cartPrice	limit	-	-	era_machines.cpp:configureMachines	
 tentPrice	limit	-	-	era_machines.cpp:configureMachines	

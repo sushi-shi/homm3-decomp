@@ -2603,13 +2603,7 @@ static void handle_artifact_click(i32 code, u8 right_mouse)
 {
     i32 slot = code - THeroScreenWindow::ARTIFACT_SLOT_0_ID;
     type_artifact old_artifact = gpHVHero->get_artifact(TArtifactSlot(slot));
-    // A command may consume a left press before the machine settings
-    // window opens. On right press the WoG machine popup has priority.
-    if (right_mouse && Era::machineSlot(gpHVHero, slot, true, NULL))
-        return;
     if (Era::artifactClick(gpHVHero, slot, false, right_mouse != 0, gpInputManager->GetCurrQuals()))
-        return;
-    if (!right_mouse && Era::machineSlot(gpHVHero, slot, false, NULL))
         return;
 
     if (holding_artifact.type == eArtifactNone) {

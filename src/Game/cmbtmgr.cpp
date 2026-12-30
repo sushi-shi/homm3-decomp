@@ -1114,7 +1114,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::towersFree();
     Era::battleSetup(*this);
     Era::bindOfficers(*this);
-    Era::describeMachines(*this);
     Era::fieldTraining(*this);
     // The guards of a creature bank leave no room for more tents.
     if (!is_surrounded && !Era::fieldWithoutMachines())

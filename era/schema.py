@@ -249,7 +249,7 @@ harvestView = record("HarvestView", active=bool, owner=Range(-1,7), defeated=boo
                      resource=Range(-1,7), amount=stock, cached=bool)
 harvestClaim = Choice("keep claim release")
 harvestChange = record("HarvestChange", owner=harvestClaim, collect=bool)
-itemGain = Choice("none mana experience movement exchange discard")
+itemGain = Choice("none mana experience movement exchange")
 itemUse = record("ItemUse", gain=itemGain,
                  slot=Range(0,63), packed=bool, amount=amount, days=Range(0,50))
 gift = record("Gift", unit=creatureId, count=stock)
@@ -999,6 +999,7 @@ event("KeyPressed", dict(screen=screen, key=Range(0,88), shift=bool, ctrl=bool, 
 # kind from zero, "button" names a button of a rule. "hero" or "town" is
 # the one the item stands for, or the one the screen shows. A click on an
 # explored part of the map has its "square" and the "object" that covers it.
+# At a meeting an "artifact" belongs to the "hero" on whose side it lies.
 # The hexes of a battle are its "field", with their numbers in "slot".
 event("Clicked", dict(screen=screen, item=screenRole, slot=Range(-1,186), button=Text(24),
                       right=bool, shift=bool, ctrl=bool, alt=bool,
@@ -1212,16 +1213,6 @@ event("Equipment", dict(phase=equipmentPhase, hero=integer, owner=integer, human
 hench = record("Henchman", unit=creatureId, status=Choice("new declined active dead"),
                experience=stock, stackXP=amount, banner=Range(-1,8))
 
-machine = Choice("ballista cart tent catapult")
-# The number of machines in a popup. title: the machine's name.
-event("MachineCount", dict(kind=Choice("hero kingdom"), name=Text(32), count=integer, title=Text(48)),
-      dict(text=Text(200)))
-# hint: under the mouse in battle. popup and question: a click on the machine of a hero. stack: the
-# description in battle, with the old one and the spell points a cart can restore.
-event("MachineNote", dict(kind=Choice("hint popup question stack"), machine=machine, level=stock, heroLevel=integer,
-                          skill=mastery, name=Text(32), female=bool, disabled=bool, title=Text(48), old=Text(300),
-                          mana=integer, maximum=integer, equipped=bool, commander=Range(-1,8)),
-      dict(text=Text(1000)))
 # What the Freelancer's Guild says. "names" are the title of a window or the names of two pictures.
 
 

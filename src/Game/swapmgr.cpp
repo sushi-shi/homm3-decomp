@@ -1338,7 +1338,7 @@ void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
     TArtifactSlot slot = static_cast<TArtifactSlot>(id);
     hero* ourHero = m_heroes[side];
     type_artifact old_artifact = ourHero->get_artifact(slot);
-    if (Era::machineSlot(ourHero,id,right_click!=0,m_heroes[1-side])) {
+    if (!right_click && Era::offerMachines(ourHero,m_heroes[1-side],id)) {
         Reset();
         return;
     }
@@ -1514,8 +1514,9 @@ i32 swapManager::Main(message& msg)
         msg.codeX==widget::WIDGET_RIGHT_SELECT) && Era::rejectOutside(msg.mouseX,msg.mouseY,
         m_parent->x,m_parent->y,m_parent->width,m_parent->height))
         return MESSAGE_DISPATCH_CONSUME;
-    // The spell points of the second hero: picture 84 and label 114.
-    const bool second = msg.id==MESSAGE_WIDGET && (msg.codeY==84 || msg.codeY==kSwapRolloverSpellPointsRight);
+    // The spell points of the second hero, picture 84 and label 114, and the artifacts there.
+    const bool second = msg.id==MESSAGE_WIDGET && (msg.codeY==84 || msg.codeY==kSwapRolloverSpellPointsRight ||
+        u32(msg.codeY - kSwapRolloverRightArtifact0) < kNumArtifactSlots);
     if (Era::screenInput(Era::MeetingScreen, msg, m_heroes[second]))
         return MESSAGE_DISPATCH_CONSUME;
     if (m_parent && Era::pickerClick(msg)) {
