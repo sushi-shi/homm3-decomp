@@ -869,19 +869,23 @@ unsigned long get_available_disk_space()
     unsigned long totalNumberOfClusters = 0;
     unsigned long space = 0;
 
-    // The product is taken in 64 bits and capped at the largest value, so
-    // a disk with 4 GiB or more free reports plenty of space. A disk whose
-    // free space cannot be read does not block saving either. The
-    // original multiplied in 32 bits, which wrapped and could refuse to
-    // save on a large disk, and reported a failed query as no space.
     BOOL ok = GetDiskFreeSpaceA(NULL, &sectorsPerCluster, &bytesPerSector,
                                 &numberOfFreeClusters, &totalNumberOfClusters);
+    if (gHDOptions.active) {
+        // The HD edition takes the product in 64 bits, capped at the
+        // largest value, and lets a disk whose free space cannot be read
+        // save too.
+        if (!ok)
+            return ULONG_MAX;
+        unsigned __int64 bytes = static_cast<unsigned __int64>(numberOfFreeClusters)
+            * sectorsPerCluster * bytesPerSector;
+        if (bytes > ULONG_MAX)
+            bytes = ULONG_MAX;
+        return static_cast<unsigned long>(bytes);
+    }
     if (!ok)
-        return ULONG_MAX;
-    unsigned __int64 bytes = static_cast<unsigned __int64>(numberOfFreeClusters)
-        * sectorsPerCluster * bytesPerSector;
-    if (bytes > ULONG_MAX)
-        bytes = ULONG_MAX;
-    space = static_cast<unsigned long>(bytes);
+        return 0;
+    // Retail bug: the 32-bit product wraps once 4 GiB or more is free.
+    space = numberOfFreeClusters * sectorsPerCluster * bytesPerSector;
     return space;
 }

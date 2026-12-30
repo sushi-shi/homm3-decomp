@@ -2082,9 +2082,9 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
 
     // A right click on the equipment of a hero the player cannot change
     // (an allied computer hero, or the other player's hero in a network
-    // trade) does nothing. The original offered to assemble or take
-    // apart a combination artifact of that hero too.
-    if (right_click && !CanModHero(side))
+    // trade) does nothing in the HD edition. The game offers to assemble
+    // or take apart a combination artifact of that hero too.
+    if (gHDOptions.active && right_click && !CanModHero(side))
         return;
 
     if (holding_artifact.type == eArtifactNone) {

@@ -9,9 +9,9 @@
 #include "advmgr.h"
 #include "cursor.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "netmsg.h"
 #include "global.h"
-#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -20,7 +20,6 @@
 #include "prefs.h"
 #include "systemoptionswindow.h"
 #include "textresource.h"
-#include "hdoptions.h"
 
 // Suppress recording of newly uncovered tiles during replay.
 bool gbInReplay = false;
@@ -468,14 +467,19 @@ bool type_record_erase::save(TAbstractFile* outfile)
 }
 
 // The selected hero is lifted off the map while the object goes, so the
-// erase sees the cells as they lie under the hero. The original lifted it
-// through MobilizeCurrHero, which also centred the view on the hero and,
-// with no hero selected, selected the player's next hero or town.
+// erase sees the cells as they lie under the hero. The game lifts it
+// through MobilizeCurrHero, which also centres the view on the hero and,
+// with no hero selected, selects the player's next hero or town. The HD
+// edition lifts the hero alone, changing neither the view nor the
+// selection.
 void type_record_erase::replay(bool draw)
 {
     NewmapCell* cell = gpGame->get_cell(m_location);
     hero* lifted = NULL;
-    if (!gpAdvManager->bCurHeroMobile && gpCurPlayer->currHero != eHeroNone) {
+    if (!gHDOptions.active) {
+        gpAdvManager->MobilizeCurrHero(DURING_HERO_MOVE, false, draw);
+    } else if (!gpAdvManager->bCurHeroMobile
+               && gpCurPlayer->currHero != eHeroNone) {
         lifted = gpGame->GetHero(gpCurPlayer->currHero);
         if (lifted->is_on_map())
             lifted->restore_cell();
@@ -571,11 +575,14 @@ void type_record_hide_hero::replay(bool draw)
             }
         }
         m_currentHero->restore_cell();
-    } else {
-        // A garrison hero is in the town, not on the map. The original
-        // restored the cell the hero last covered and could write an old
-        // record over the town entrance.
+    } else if (gHDOptions.active) {
+        // A garrison hero is in the town, not on the map: the HD edition
+        // only marks it off the map. The game restores the cell the hero
+        // last covered, which can write an old record over the town
+        // entrance.
         m_currentHero->forget_cell();
+    } else {
+        m_currentHero->restore_cell();
     }
 
     m_currentHero->playerOwner = m_newOwner;
@@ -1027,6 +1034,14 @@ void game::clear_event_records(char player_id)
     recorded_events.erase(recorded_events.begin(), recorded_events.begin() + end);
 }
 
+// The HD edition neither undoes nor replays the records without a player
+// (has_valid_player). The game replays them too, making player 8 current,
+// past the end of the player table.
+static bool is_replayed(const type_event_record& record)
+{
+    return !gHDOptions.active || record.has_valid_player();
+}
+
 // A click or key press skips the animation. Replay still applies
 // every event to restore the current map state.
 void game::play_recorded_events(bool ownTurn)
@@ -1044,21 +1059,20 @@ void game::play_recorded_events(bool ownTurn)
     else
         currTown = NULL;
 
-    // A player with neither heroes nor towns gets nothing selected. The
-    // original selected the town of an empty list.
+    // In the HD edition a player with neither heroes nor towns gets
+    // nothing selected. The game selects the first town of the empty list,
+    // which is none unless the list is stale.
     if (currHero == NULL && currTown == NULL) {
         if (gpCurPlayer->numHeroes > 0) {
             currHero = gpGame->GetHero(gpCurPlayer->heroes[0]);
-        } else if (gpCurPlayer->numTowns > 0) {
+        } else if (!gHDOptions.active || gpCurPlayer->numTowns > 0) {
             currTown = gpGame->GetTown(gpCurPlayer->towns[0]);
         }
     }
 
-    // The original replayed records of player 8 too and indexed the
-    // player table past its end.
     i = recorded_events.size();
     while (i--) {
-        if (recorded_events[i]->has_valid_player())
+        if (is_replayed(*recorded_events[i]))
             recorded_events[i]->undo();
     }
 
@@ -1077,7 +1091,7 @@ void game::play_recorded_events(bool ownTurn)
     gConfig.BlackoutComputer = 0;
 
     for (i = 0; i < size; i++) {
-        if (!recorded_events[i]->has_valid_player())
+        if (!is_replayed(*recorded_events[i]))
             continue;
         draw = !cancelled
             && (recorded_events[i]->get_player_id() == current_player) == ownTurn;

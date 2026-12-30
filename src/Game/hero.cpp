@@ -584,19 +584,38 @@ bool type_obscuring_object::load(TAbstractFile* infile)
     return true;
 }
 
+// Whether the sum that finds a point's cell stays inside the map cells. A
+// point left or right of the map still names a cell of a neighbouring row.
+static bool names_some_cell(type_point point)
+{
+    const NewfullMap& map = gpGame->worldMap;
+    const int size = map.Size;
+    const int index = point.x + point.y * size + point.z * size * size;
+    return index >= 0 && index < size * size * (map.HasTwoLevels + 1);
+}
+
 // Remember the underlying map object so it can be restored when the
 // hero moves. Only the entrance of a town changes its occupant.
 //
-// An object whose position is off the map, for example (-1, -1, -1),
-// stays off it. The original wrote outside the map cells.
+// Damaged data can put an object off the map, for example at (-1, -1, -1).
+// It stays off the map in the HD edition. In the game it counts as placed,
+// and no cell is touched when its cell lies outside the map cells, where
+// the original wrote.
 void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
 {
     if (valid)
         return;
-    if (!gpGame->worldMap.contains(get_location()))
+    if (gHDOptions.active && !gpGame->worldMap.contains(get_location()))
         return;
 
     obscured_location = get_location();
+    if (!names_some_cell(obscured_location)) {
+        valid = true;
+        type = TAdventureObjectType(0);
+        was_trigger = false;
+        extra_info = 0;
+        return;
+    }
     NewmapCell* cell = gpGame->get_cell(obscured_location);
     valid = true;
     type = cell->type;
@@ -612,22 +631,23 @@ void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
     }
 }
 
-// A saved cell off the map has nothing to restore; the object only
-// leaves the map. The original wrote outside the map cells.
+// In the HD edition an object whose saved cell is off the map only leaves
+// the map. The game writes the saved cell back wherever its place falls,
+// except outside the map cells, where the original wrote too.
 void type_obscuring_object::restore_cell()
 {
     if (!valid)
         return;
-    if (!obscured_cell_on_map()) {
-        valid = false;
-        return;
-    }
-
-    NewmapCell* cell = gpGame->get_cell(obscured_location);
     valid = false;
-    cell->type = type;
-    cell->is_trigger = was_trigger;
-    cell->extraInfo = extra_info;
+    if (gHDOptions.active && !obscured_cell_on_map())
+        return;
+
+    if (names_some_cell(obscured_location)) {
+        NewmapCell* cell = gpGame->get_cell(obscured_location);
+        cell->type = type;
+        cell->is_trigger = was_trigger;
+        cell->extraInfo = extra_info;
+    }
 
     if (type == TOWN && was_trigger) {
         town* occupied = gpGame->GetTown(extra_info);
@@ -1104,9 +1124,9 @@ void hero::initialize(const HeroExtra* setup)
     }
 
     // A custom army can name a random creature of a level, coded as
-    // -2 - (2 * level + upgraded). The hero gets that creature of the
-    // home town of its class. The original kept the negative id, which
-    // indexed the creature tables out of range.
+    // -2 - (2 * level + upgraded). In the HD edition the hero gets that
+    // creature of the home town of its class. The game keeps the negative
+    // id, which indexes the creature tables out of range.
     if (setup->bCustomArmies) {
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             heroArmy.numTroops[i] = setup->numTroops[i];
@@ -1114,7 +1134,7 @@ void hero::initialize(const HeroExtra* setup)
                 heroArmy.armies[i] = setup->armies[i];
             else
                 heroArmy.armies[i] = eCreatureNone;
-            if (heroArmy.armies[i] < eCreatureNone) {
+            if (gHDOptions.active && heroArmy.armies[i] < eCreatureNone) {
                 const int code = -2 - heroArmy.armies[i];
                 const int level = code / 2;
                 const int upgraded = code % 2;
@@ -1624,15 +1644,17 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         gpGame->record_hide_hero(this, NO_PLAYER, wasTownGarrison);
     }
 
-    // A garrison hero is not on the map, so its death leaves the current
-    // hero and its route alone. The original also mobilized the current
-    // player's hero (usually the attacker of the siege, still in the
-    // battle's aftermath), moving the view to it, and hid its route.
+    // A garrison hero is not on the map, so in the HD edition its death
+    // leaves the current hero and its route alone. The game also mobilizes
+    // the current player's hero (usually the attacker of the siege, still
+    // in the battle's aftermath), moving the view to it, and hides its
+    // route.
+    const bool leaveCurrentHero = gHDOptions.active && wasTownGarrison;
     int oldOwner = playerOwner;
     playerData* player = &gpGame->player[playerOwner];
-    if (bGameLoaded && !wasTownGarrison)
+    if (bGameLoaded && !leaveCurrentHero)
         gpAdvManager->MobilizeCurrHero();
-    if (bGameLoaded && !wasTownGarrison)
+    if (bGameLoaded && !leaveCurrentHero)
         gpAdvManager->HideRoute(0, 0, 0);
 
     if (flags & HERO_FLAG_IN_BOAT) {
@@ -4652,16 +4674,37 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
         artifact.type == eArtifactAmmoCart ||
         artifact.type == eArtifactFirstAidTent)
         return false;
-    // The artifacts fill the first places of the backpack. A gap left by
-    // damaged data is closed first, and a place past the last artifact
-    // means the end. The original shifted from the last artifact, so
-    // with a gap and an artifact in the last place it wrote past the
-    // backpack.
-    compact_backpack();
-    if (slot < 0 || slot > backpack_count)
-        slot = backpack_count;
-    for (long last = backpack_count - 1; last >= slot; last--)
-        backpack[last + 1] = backpack[last];
+    if (gHDOptions.active) {
+        // The artifacts fill the first places of the backpack. The HD
+        // edition closes a gap left by damaged data first, and a place
+        // past the last artifact means the end.
+        compact_backpack();
+        if (slot < 0 || slot > backpack_count)
+            slot = backpack_count;
+        for (long last = backpack_count - 1; last >= slot; last--)
+            backpack[last + 1] = backpack[last];
+    } else {
+        if (slot < 0) {
+            for (slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
+                if (backpack[slot].type == eArtifactNone)
+                    break;
+            }
+        }
+        // Damaged data can count fewer artifacts than the backpack holds,
+        // or leave a gap below an artifact in the last place. That
+        // artifact has nowhere to go; the original moved it past the end
+        // of the backpack.
+        if (slot >= HERO_BACKPACK_CAPACITY)
+            return false;
+        if (backpack[slot].type != eArtifactNone) {
+            long last = get_last_backpack_index();
+            while (last >= slot) {
+                if (last + 1 < HERO_BACKPACK_CAPACITY)
+                    backpack[last + 1] = backpack[last];
+                last--;
+            }
+        }
+    }
     backpack[slot] = artifact;
     backpack_count++;
     return true;

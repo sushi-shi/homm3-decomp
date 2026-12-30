@@ -45,8 +45,7 @@ public:
 
     // A network game changes the day with no current player, so the
     // records made then (for example the losses of a player removed for
-    // holding no town for seven days) carry player 8. They are neither
-    // undone nor replayed.
+    // holding no town for seven days) carry player 8.
     bool has_valid_player() const
     {
         return m_playerId >= 0 && m_playerId < kNumPlayers;
