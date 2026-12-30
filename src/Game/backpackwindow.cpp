@@ -97,7 +97,8 @@ TBackpackWindow::TBackpackWindow(i32 x, i32 y, hero& owner, bool dropShadow,
       m_owner(owner), m_anyTurn(anyTurn), m_result(BACKPACK_WINDOW_CLOSED)
 {
     Widgets.reserve(2 * HERO_BACKPACK_CAPACITY + 40);
-    AddDialogBoxFrame(*this, BACKPACK_FRAME_ID, gpGame->GetLocalPlayerGamePos());
+    AddDialogBoxFrame(*this, BACKPACK_FRAME_ID, gpGame->GetLocalPlayerGamePos(),
+                      true);
     AddToWindow(*this, new textWidget(
         0, 18, width, 30, HDText("Backpack", "Backpack"), "bigfont.fnt",
         font::PRIMARY, BACKPACK_TITLE_ID, font::CENTER_JUSTIFIED));

@@ -27,15 +27,16 @@ public:
 
 // HD: a right click on a visible artifact on the map shows its picture and
 // name, under the object's name, in a small box in the local player's
-// colours in the middle of the screen.
+// colours over the cell, whose place in the map view is given.
 class TQuickArtifactWindow : public heroWindow {
 public:
-    explicit TQuickArtifactWindow(i32 artifact);
+    TQuickArtifactWindow(i32 artifact, i32 cellX, i32 cellY);
     virtual ~TQuickArtifactWindow();
     void QuickWindowWait();
 
 private:
-    enum { SIZE = 164, SHADOW = 8 };
+    // The box starts BEFORE_CELL pixels left of and above its cell.
+    enum { SIZE = 164, CELL_SIZE = 32, BEFORE_CELL = (SIZE - CELL_SIZE) / 2 };
 };
 
 #endif

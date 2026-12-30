@@ -59,8 +59,9 @@ void font::SetPalette(const TPalette16& new_palette)
 //   TINY        the pixel below right darkened to 7/8
 //   SMAL, S_TI  the pixel below right darkened to 1/2
 //   MEDF, BIGF  the pixel below right black
-//   VERD, CHAM  a dark grey outline: the four neighbours of every ink
-//               pixel, drawn before the ink
+//   VERD, CHAM  a black outline: the four neighbours of every ink pixel,
+//               drawn before the ink. Stack counts and the quest log use
+//               these fonts.
 enum EGlyphShadow {
     GLYPH_SHADOW_GLYPH,
     GLYPH_SHADOW_SEVEN_EIGHTHS,
@@ -69,7 +70,7 @@ enum EGlyphShadow {
     GLYPH_SHADOW_OUTLINE
 };
 
-const TPixel32 kGlyphOutlineColor = 0x404040;
+const TPixel32 kGlyphOutlineColor = 0;
 
 static bool FontNameStarts(const char* name, const char* prefix)
 {

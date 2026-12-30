@@ -8,6 +8,7 @@
 #include "game.h"
 #include "hdoptions.h"
 #include "iconwdgt.h"
+#include "includes.h"
 #include "kb.h"
 #include "terrain.h"
 #include "text.h"
@@ -96,7 +97,8 @@ void TQuickCreatureWindow::QuickWindowWait()
     gpWindowManager->DoQuickView(this);
 }
 
-// The box sits in the middle of the screen, its shadow counted.
+// The middle of the box lies on the cell, short of the screen's left, top
+// and bottom edges.
 //
 //   +--------------+
 //   |   Artifact   |  y 24, medium font
@@ -104,9 +106,10 @@ void TQuickCreatureWindow::QuickWindowWait()
 //   |  Centaur's   |  y 94, small font
 //   |     Axe      |
 //   +--------------+  164 x 164
-TQuickArtifactWindow::TQuickArtifactWindow(i32 artifact)
-    : heroWindow((gScreen.width - SHADOW - SIZE) / 2,
-                 (gScreen.height - SHADOW - SIZE) / 2,
+TQuickArtifactWindow::TQuickArtifactWindow(i32 artifact, i32 cellX, i32 cellY)
+    : heroWindow(max(0, cellX * CELL_SIZE - BEFORE_CELL),
+                 min(max(0, cellY * CELL_SIZE - BEFORE_CELL),
+                     gScreen.height - 1 - SIZE),
                  SIZE, SIZE, SAVEBACK | DROP_SHADOW)
 {
     AddPlayerFrame(Widgets, SIZE, SIZE, gpGame->GetLocalPlayerGamePos(), 200);

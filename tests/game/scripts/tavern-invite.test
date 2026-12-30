@@ -1,7 +1,7 @@
 # The tavern's invitation row (UI.Tavern.InviteHero, docs/hd-town.md):
 # the arrows step through the free heroes, a right click on the portrait
-# shows the hero, choosing an offer starts again from a random hero, and
-# the invited hero takes the place of the hired one.
+# shows the hero, choosing an offer with its key keeps the invited hero,
+# and the invited hero takes the place of the hired one.
 include common/to-map
 key t
 wait idle 500
@@ -25,7 +25,8 @@ wait idle 500
 dump frame invite-view
 release 440 491 right
 wait idle 500
-# Key 2 chooses the second offer, and the invitation starts again.
+# Key 2 chooses the second offer; the invited hero stays, as in the HD mod
+# (only a click on an offer starts the invitation again).
 key 2
 wait idle 500
 dump frame second-offer

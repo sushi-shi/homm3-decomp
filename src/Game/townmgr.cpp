@@ -6608,14 +6608,19 @@ void TTavernWindow::ShowInvitation()
     m_invitePortrait->SetImage(invited == eHeroNone
                                ? "HPSRAND4.PCX"
                                : akHeroTraits[invited].m_small_portrait_name);
+    // Only the text and the portrait are drawn again, as in the HD mod. The
+    // arrow's pressed picture has three pixels that its normal one leaves
+    // transparent; they stay dark until the whole window is drawn.
     SetRolloverText(INVITE_PORTRAIT_ID);
-    DrawWindow(true);
+    m_invitePortrait->Draw();
+    gpWindowManager->UpdateScreen(x, y, width, height);
 }
 
 // The invitation row's controls: the arrows (and the wheel, anywhere
 // over the window) step through the candidates, a right click on the
 // portrait shows the hero, and any click on one of the offers makes the
-// list again for that offer's place.
+// list again for that offer's place. WindowHandler turns the keys 1 and 2
+// into such a click only afterwards.
 i32 TTavernWindow::HandleInvitation(message& msg)
 {
     if (msg.id == MESSAGE_MOUSE_WHEEL) {
@@ -6690,7 +6695,13 @@ i32 TTavernWindow::WindowHandler(message& msg)
 
     playerData* thisPlayer = gpGame->GetLocalPlayer();
 
-    // Keys 1 and 2 choose the first and second hero (HD edition).
+    if (m_invitePortrait && TTavernInvitation::Offered()
+        && HandleInvitation(msg) == MESSAGE_DISPATCH_CONSUME)
+        return MESSAGE_DISPATCH_CONSUME;
+
+    // Keys 1 and 2 choose the first and second hero (HD edition). Unlike
+    // a click on the hero, they leave the invitation as it is, with the
+    // list made for the other offer: HD's invitation row never sees them.
     if (msg.id == MESSAGE_KEY_DOWN && gHDOptions.active
         && (msg.codeX == KEYCODE_1 || msg.codeX == KEYCODE_2)) {
         const i32 portrait = msg.codeX == KEYCODE_1 ? RECRUIT_0_ID : RECRUIT_1_ID;
@@ -6700,10 +6711,6 @@ i32 TTavernWindow::WindowHandler(message& msg)
         msg.codeY = portrait;
         msg.window = this;
     }
-
-    if (m_invitePortrait && TTavernInvitation::Offered()
-        && HandleInvitation(msg) == MESSAGE_DISPATCH_CONSUME)
-        return MESSAGE_DISPATCH_CONSUME;
 
     switch (msg.id) {
     case MESSAGE_WIDGET:

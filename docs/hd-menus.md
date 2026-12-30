@@ -19,6 +19,9 @@ back up.
 
 - A click on a folder row, or Enter while it is selected, opens it.
 - A folder row shows no map details, and Begin and Load wait for a file.
+  Its size is shown as "All". In the saved-game lists it lights a
+  difficulty that means nothing: as in the HD mod, that of the game the
+  program had when it first showed a list (Easy just after the start).
 - Each folder remembers the row last selected in it until the game is
   closed; a folder opened for the first time selects its newest file.
 - New Game and the saved-game lists each reopen in the folder of the last
@@ -138,9 +141,12 @@ changes the template chosen.
 
 **Road Type** has a box for dirt, gravel and cobblestone. A new map has
 one kind of road, drawn among the kinds checked; with none checked it has
-no roads. Remembered in places 11 to 13. The draw uses numbers of its
-own, and the generator, no longer drawing the road itself, takes one
-number fewer from its sequence, so a map differs from the game's from
+no roads. Remembered in places 11 to 13. As in the HD mod the draw is
+made at every **Begin**, for a scenario and a saved game too, with one
+number of the game's random sequence. The computer players' towns take the
+next numbers, so they differ from the game's without the folder for the
+same sequence. The generator no longer draws the road itself and takes one
+number fewer from its own sequence, so a map differs from the game's from
 that point.
 
 ### Teams

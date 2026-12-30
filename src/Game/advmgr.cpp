@@ -5820,7 +5820,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
         if (point.is_valid() && (GetMapExtra(point) & giCurWatchPlayerBit)
             && GetCell(point)->type == ARTIFACT) {
             TQuickArtifactWindow artifactWindow(
-                GetCell(point)->GetArtifactIndex());
+                GetCell(point)->GetArtifactIndex(), cellX, cellY);
             artifactWindow.QuickWindowWait();
             return;
         }
@@ -8646,7 +8646,7 @@ void advManager::StampLocalHero()
     cursorVisible = false;
 }
 
-// F5 opens the quick menu at the pointer.
+// The HD edition's keys on the adventure map.
 void advManager::ProcessHDKey(const message& msg, bool keyTaken)
 {
     i32 x;
@@ -8677,7 +8677,9 @@ void advManager::ProcessHDKey(const message& msg, bool keyTaken)
         }
         break;
     case KEYCODE_F5:
-        QuickMenu(x, y);
+        // Not at the pointer: the HD mod takes the place from the key's
+        // message, which holds the key's Windows code (116) and 0 there.
+        QuickMenu(VK_F5, 0);
         break;
     }
 

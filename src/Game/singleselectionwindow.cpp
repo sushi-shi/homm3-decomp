@@ -2751,17 +2751,23 @@ void TSingleSelectionWindow::CreateHDRandomMapWidgets()
         font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     added.push_back(new CHotspotWidget(161, 56, 232, 20, RMG_TEMPLATE_HOTSPOT_ID));
 
+    // Both of these texts stand in braces. HD draws them in the colour
+    // before the first, so that the braces' highlight, the next colour,
+    // is the ordinary white.
+    const font::TColor whiteInBraces = font::TColor(font::PRIMARY - 1);
     added.push_back(new textWidget(
         71, 265, 250, 16, (*GameText)[GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION],
-        "smalfont.fnt", font::PRIMARY, RMG_TEAMS_LABEL_ID, font::LEFT_JUSTIFIED));
+        "smalfont.fnt", whiteInBraces, RMG_TEAMS_LABEL_ID,
+        font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     added.push_back(new textButton(
         75, 291, 128, 20, RMG_TEAMS_SETUP_ID, "GSPBUT2.DEF",
         HDText("TeamsSetup", "{Setup...}"), "smalfont.fnt", 0, 1, false, 0,
-        widget::BUTTON, font::WHITE));
+        widget::BUTTON, whiteInBraces));
 
     added.push_back(new textWidget(
         71, 331, 250, 16, HDText("RoadType", "Road Type"), "smalfont.fnt",
-        font::PRIMARY, RMG_ROADS_LABEL_ID, font::LEFT_JUSTIFIED));
+        font::PRIMARY, RMG_ROADS_LABEL_ID,
+        font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     const char* checkBox = ResourceManager::FindOverrideFile("ChkBlue.def")
         ? "ChkBlue.def" : "sysopchk.def";
     static const char* const roadPictures[RANDOM_MAP_ROAD_KINDS] = {
@@ -4011,6 +4017,8 @@ void TSingleSelectionWindow::GetHeaders(
     search.Close();
 
     headers.clear();
+    if (HDScenarioExtensions() && gHDOptions.scenarioFolders)
+        SetUpFolderRows();
     GameSelectionHeadersStruct mapHeader;
     const char* pszDir = folderPath.c_str();
     for (size_t x = 0; x < mapNames.size(); ++x) {
@@ -4054,10 +4062,8 @@ void TSingleSelectionWindow::setMapHeaders(
             BackupGameHeaders(gpGame, saveHeader);
         } else {
             SetCurrentMap(currentMap, false);
-            // A folder may have had no row selected, and a folder's own
-            // row sets no difficulty.
-            if (currentMap >= 0 && currentMap < static_cast<i32>(SelectionHeaders.size())
-                    && !SelectionHeaders[currentMap].IsFolder()) {
+            // A folder may have had no row selected.
+            if (currentMap >= 0 && currentMap < static_cast<i32>(SelectionHeaders.size())) {
                 lastDiff = SelectionHeaders[currentMap].m_setup.difficulty;
                 UpdateGameVars();
             }
@@ -4182,9 +4188,12 @@ void TSingleSelectionWindow::UpdateGameVars()
     if (SelectionHeaders.size() < static_cast<u32>(currentMap))
         return;
 
-    // A folder's row leaves the game as the last file set it.
-    if (IsFolderRow(currentMap))
+    // A folder's row leaves the game as the last file set it, but for the
+    // difficulty.
+    if (IsFolderRow(currentMap)) {
+        gpGame->sSetup.difficulty = static_cast<i8>(lastDiff);
         return;
+    }
 
     update_game_vars(SelectionHeaders[currentMap]);
 
@@ -4883,14 +4892,16 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
         playerPos = player->m_playerPos;
     }
 
+    // A folder's row counts as a map for the first player alone.
+    const bool folder = !m_randomMapSelected && IsFolderRow(currentMap);
     for (i32 i = 0; i < kNumPlayers; ++i) {
         GetWidget(i + ENEMY_FLAG1_ID)->hide();
         GetWidget(i + ALLY_FLAG1_ID)->hide();
 
-        if (gpGame->sSetup.playerPos[i] < 0)
+        if (folder ? i != 0 : gpGame->sSetup.playerPos[i] < 0)
             continue;
 
-        if (gpGame->OnSameTeam(i, playerPos)) {
+        if (folder || gpGame->OnSameTeam(i, playerPos)) {
             GetWidget(ally_count + ALLY_FLAG1_ID)->show();
             GetWidget(ally_count + ALLY_FLAG1_ID)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
@@ -4914,14 +4925,23 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
 {
     if (map >= static_cast<i32>(SelectionHeaders.size()))
         return;
-    // A folder's row is selected without changing the game: the
-    // description empties, Begin and Load wait for a file, and a save
-    // starts from an empty name.
+    // A folder's row is selected without changing the game but for the
+    // difficulty: the description empties, the size shown is "All", Begin
+    // and Load wait for a file, and a save starts from an empty name.
     if (!m_randomMapSelected && IsFolderRow(map)) {
         mapChanged = currentMap != map || saveGameMode;
         currentMap = map;
         m_currentHeader = &SelectionHeaders[map];
+        if (loadGameMode || saveGameMode)
+            lastDiff = m_currentHeader->m_setup.difficulty;
+        UpdateGameVars();
         m_descriptionWidget->set_text("");
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+                         WHICHMAP_ID, MAP_SIZE_FRAME_ALL);
+        if (IsHost())
+            UpdateAllyEnemyFlags(bUpdate);
+        if (loadGameMode || saveGameMode)
+            SetDifficultyHiLite();
         if (saveGameMode) {
             lastSaveName[0] = 0;
             saveGameEdit->SetText(lastSaveName);
@@ -5274,7 +5294,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
             const i32 chosen = RandomMapChoices().templateIndex;
             if (chosen > 0 && chosen < static_cast<i32>(templates.size()))
                 request.m_templateFile = templates[chosen].file;
-            request.m_roadType = DrawRandomMapRoadType();
+            request.m_roadType = RandomMapRoadType();
             request.m_teamsByColour = true;
             memcpy(request.m_teamOfColour, m_teamOfColour, sizeof(m_teamOfColour));
             request.m_mapName = mapName;
@@ -7261,6 +7281,11 @@ bool TSingleSelectionWindow::OnBeginGame()
         return false;
     }
 
+    // The HD edition draws the random map's road type here for every kind
+    // of start, before any other draw.
+    if (HDScenarioExtensions())
+        DrawRandomMapRoadType();
+
     // HD+ keeps the set-up of a newly generated random map for its
     // restart, and forgets it on any other start.
     if (!m_regenerating) {
@@ -7527,14 +7552,18 @@ public:
     enum {
         RESTART_ID = 1,
         GENERATE_ID = 2,
-        CLOSE_ID = DIALOG_RETURN_CANCEL
+        CLOSE_ID = DIALOG_RETURN_CANCEL,
+        FRAME_FIRST_ID = 200
     };
 
     TRandomMapRestartDialog()
         : TDialogBox(SAVEBACK | DROP_SHADOW)
     {
-        Setup(gScreen.originX + (LAYOUT_WIDTH - 538) / 2,
-              gScreen.originY + (LAYOUT_HEIGHT - 108) / 2, 538, 108);
+        width = 538;
+        height = 108;
+        x = CenteredPopupX(width);
+        y = CenteredPopupY(height);
+        AddDialogBoxFrame(*this, FRAME_FIRST_ID, gpGame->GetLocalPlayerGamePos());
         const i32 buttonY = (height - 20) / 2;
         Add(new textButton(width / 2 - 220, buttonY, 200, 20, RESTART_ID, "gspbutt.def",
             HDText("LC_Restart", "RESTART"), "smalfont.fnt", 0, 1, true, KEYCODE_R,
@@ -8097,6 +8126,38 @@ void TSingleSelectionWindow::ListFolders()
         } while (search.FindNext());
     }
     search.Close();
+}
+
+// The HD mod makes each folder's row from a small map of its own, FM_Dir.m,
+// which it reads as it reads the files. That sets the game up anew and
+// draws the map's one random town, all with numbers of the game's
+// sequence; the same is done here, so that a list with folders leaves the
+// sequence where the mod's does. For the lists of saved games the mod
+// keeps the map as a save, made the first time a list is shown: from the
+// map itself, at Normal difficulty, when that is the list to load from,
+// else from the game as it stands. A selected folder shows that difficulty
+// for the rest of the session.
+void TSingleSelectionWindow::SetUpFolderRows()
+{
+    static i32 savedRowDifficulty = -1;
+    if (savedRowDifficulty < 0) {
+        savedRowDifficulty = gpGame->sSetup.difficulty;
+        if (loadGameMode) {
+            Random(eTownCastle, kNumTownTypes - 1);
+            savedRowDifficulty = GAME_DIFFICULTY_NORMAL;
+        }
+    }
+    if (!ShowsFolders())
+        return;
+    const bool saves = loadGameMode || saveGameMode;
+    const i32 difficulty = saves ? savedRowDifficulty : RememberedDifficulty();
+    for (size_t row = 0; row < m_folderRows.size(); ++row) {
+        if (!saveGameMode)
+            gpGame->SetupOrigData();
+        if (!saves)
+            Random(eTownCastle, kNumTownTypes - 1);
+        m_folderRows[row].m_setup.difficulty = static_cast<i8>(difficulty);
+    }
 }
 
 // The rows shown: the folders, then the files of the size chosen; the

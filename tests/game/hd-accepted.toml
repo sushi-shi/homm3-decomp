@@ -86,7 +86,7 @@ files = ["800x600-mode*/adventure-map.png",
          "800x600-mode*/adventure-screens/map-again.png",
          "800x600-mode*/adventure-screens/system-options.png"]
 areas = [[112, 172, 84, 106], [284, 236, 30, 16], [217, 338, 42, 56],
-         [345, 367, 84, 98], [423, 144, 18, 14]]
+         [345, 367, 84, 98], [421, 143, 20, 17]]
 reason = """Animated objects of the map in another phase: the dwelling and \
 the treasures in the west, the town's flag, the two monsters, the \
 glitter in the wood."""
@@ -97,7 +97,7 @@ files = ["1024x768-mode*/adventure-map.png",
          "1024x768-mode*/advmap/quick-menu.png",
          "1024x768-mode*/advmap/map-grid.png"]
 areas = [[208, 236, 84, 106], [380, 300, 30, 16], [313, 402, 42, 56],
-         [441, 431, 84, 98], [519, 208, 18, 14]]
+         [441, 431, 84, 98], [517, 207, 20, 17]]
 reason = """Animated objects of the map in another phase: the dwelling and \
 the treasures in the west, the town's flag, the two monsters, the \
 glitter in the wood."""
@@ -159,13 +159,6 @@ files = ["1024x768-mode*/town-keys/tavern.png"]
 areas = [[383, 187, 258, 122]]
 reason = "The tavern's film, which plays by the real clock."
 
-[[pictures]]
-files = ["800x600-mode*/tavern-invite/invite-last.png"]
-areas = [[403, 488, 3, 3]]
-reason = """The mod leaves three dark pixels of the pressed arrow beside \
-the arrow until the window is drawn again; ours paints the window under \
-the arrow first."""
-
 # --------------------------------------------------------------- battle
 
 [[pictures]]
@@ -181,13 +174,6 @@ files = ["1024x768-mode*/combat/log.png"]
 areas = [[138, 82, 24, 22], [836, 186, 24, 98], [836, 440, 24, 98]]
 reason = """The hero's flag and what the log leaves of the enemy's stacks \
 in another phase of their animation."""
-
-[[pictures]]
-files = ["1024x768-mode*/combat/*.png"]
-areas = [[103, 616, 5, 19]]
-reason = """The mod draws the panel's status line once at 103,616 of the \
-screen in place of the battle window, whose frame then leaves these five \
-columns of it."""
 
 # --------------------------------------------------------- window lists
 

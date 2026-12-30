@@ -810,6 +810,7 @@ private:
     std::string GetFolderPath() const;
     bool IsFolderRow(i32 row) const;
     void ListFolders();
+    void SetUpFolderRows();
     void FillSelectionList();
     void EnterFolder(const std::string& name);
     // The row each folder had selected, for the rest of the session.

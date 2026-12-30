@@ -1345,11 +1345,11 @@ TRecruitAllWindow::TRecruitAllWindow(town* recruitTown)
         return;
 
     width = max(m_builtLevels, 2) * kRecruitAllColumnWidth + 36;
-    x = gScreen.originX + (LAYOUT_WIDTH - width) / 2;
-    y = gScreen.originY + (LAYOUT_HEIGHT - height) / 2 - 16;
+    x = CenteredPopupX(width);
+    y = CenteredPopupY(height) - 16;
     Widgets.reserve(200);
     AddDialogBoxFrame(*this, RECRUIT_ALL_DIALOG_FRAME_ID,
-                      gpGame->GetLocalPlayerGamePos());
+                      gpGame->GetLocalPlayerGamePos(), true);
 
     textWidget* title = new textWidget(
         0, 0, width, 64, (*GameText)[GENERAL_TEXT_RECRUIT_TITLE], "bigfont.fnt",
