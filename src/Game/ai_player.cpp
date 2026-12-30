@@ -5,7 +5,7 @@
 #include "era_sites.h"
 #include "era_commanders.h"
 #include "era_creatures.h"
-#include "era_ranks.h"
+#include "era_troops.h"
 #include "era_fate.h"
 #include "includes.h"
 

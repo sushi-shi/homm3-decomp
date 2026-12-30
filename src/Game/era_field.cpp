@@ -33,7 +33,6 @@
 #include "soundmgr.h"
 #include "philai.h"
 #include "era_relics.h"
-#include "era_ranks.h"
 #include "era_rule_combat.h"
 #include "era_human_ai.h"
 #include "townmgr.h"

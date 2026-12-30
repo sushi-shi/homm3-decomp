@@ -21,7 +21,6 @@
 #include "era_wog_text.h"
 #include "era_beasts.h"
 #include "era_changes.h"
-#include "era_ranks.h"
 #include "era_mixed.h"
 #include "era_dialog.h"
 #include "era_repairs.h"

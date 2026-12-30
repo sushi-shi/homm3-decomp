@@ -149,7 +149,7 @@ set(era_sources
   era_night.cpp
   era_specialty.cpp
   era_ranks.cpp
-  era_rank_window.cpp
+  era_troop_view.cpp
   era_talents.cpp
   era_rematch.cpp
   era_attack_choice.cpp

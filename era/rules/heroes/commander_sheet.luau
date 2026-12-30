@@ -345,7 +345,8 @@ end
 
 -- On the battlefield the sheet shows the Commander and gives no commands.
 local function examine(e: E.Inspecting, r: E.InspectingResult)
-    local hero = if Commanders.leads(e.stack) then e.stack.owner else nil
+    local stack = e.stack
+    local hero = if stack and Commanders.leads(stack) then stack.owner else nil
     if not hero then return end
     r.handled = true
     inspect(hero, false)

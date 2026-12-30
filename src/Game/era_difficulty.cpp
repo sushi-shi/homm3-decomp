@@ -22,7 +22,6 @@
 #include "remote.h"
 #include "advmgr.h"
 #include "philai.h"
-#include "era_ranks.h"
 #include "spelldefs.h"
 #include "era_creatures.h"
 #include "era_sites.h"

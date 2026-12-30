@@ -15,18 +15,13 @@
 #include "cmbtmgr.h"
 #include "combatwindow.h"
 #include "expansion.h"
-#include "resourcemanager.h"
 #include "soundmgr.h"
 #include "spelldefs.h"
-#include "textresource.h"
 #include "era.h"
 #include "era_repairs.h"
 #include "era_creatures.h"
-#include "era_ranks.h"
-#include "era_rank_window.h"
 #include "era_battle_hooks.h"
 #include "era_talents.h"
-#include "bridge.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,54 +29,6 @@
 #include <string.h>
 
 namespace Era {
-
-// The lines that creatures gain with their experience, for the window that
-// shows them. era/rules/battle/rank_lines.luau reads and finishes the table.
-static Talent g_talents[kNumCreatureAndSiegeWeaponTypes][TALENTS];
-
-void loadTalents()
-{
-    memset(g_talents, 0, sizeof(g_talents));
-    for (int unit = 0; handles(onCreatureRanks) && unit < kNumCreatureAndSiegeWeaponTypes; ++unit) {
-        CreatureRanks e = {unit};
-        CreatureRanksResult r;
-        memset(&r, 0, sizeof(r));
-        if (!emit(e, r))
-            continue;
-        for (int i = 0; i < TALENTS; ++i) {
-            const RankRow& row = r.rows[i];
-            g_talents[unit][i].kind = char(row.kind);
-            g_talents[unit][i].detail = (unsigned char)row.detail;
-            for (int rank = 0; rank <= 10; ++rank)
-                g_talents[unit][i].level[rank] = (unsigned char)row.level[rank];
-        }
-    }
-}
-
-const Talent* talents(int unit) { return g_talents[unit]; }
-
-// The Emerald Tower asks whether a creature learns to shoot (WoG 34:334-336).
-bool hasLine(int unit, char kind, int detail)
-{
-    for (int i = 0; unsigned(unit) < kNumCreatureAndSiegeWeaponTypes && i < TALENTS; ++i)
-        if (g_talents[unit][i].kind == kind && g_talents[unit][i].detail == detail)
-            return true;
-    return false;
-}
-
-std::string rankText(int row, const char* fallback)
-{
-    static TSpreadsheetResource* s_texts;
-    static bool s_opened;
-    if (!s_opened) {
-        s_opened = true;
-        s_texts = ResourceManager::ExpansionSheet("zcrexp.txt");
-        if (!s_texts)
-            report("The texts of the stack experience (zcrexp.txt) are missing");
-    }
-    return s_texts && row < s_texts->GetNumberOfRows() && s_texts->GetNumberOfColumns(row) > 1 &&
-        *s_texts->GetRow(row)[1] ? s_texts->GetRow(row)[1] : fallback;
-}
 
 // A blow that is held off wakes the stack with Damage(0) and replaces the
 // usual report of the damage.

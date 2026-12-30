@@ -8,7 +8,6 @@
 #include "era_input.h"
 #include "era_picker.h"
 #include "era_career.h"
-#include "era_ranks.h"
 #include "era_inventory.h"
 #include "era_fate.h"
 #include "includes.h"

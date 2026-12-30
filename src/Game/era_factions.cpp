@@ -17,7 +17,6 @@
 #include "netmsg.h"
 #include "cursor.h"
 #include "era.h"
-#include "era_ranks.h"
 #include "era_difficulty.h"
 #include "era_factions.h"
 #include "era_cells.h"

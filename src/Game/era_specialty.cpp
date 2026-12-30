@@ -18,7 +18,7 @@
 #include "era_rule_host.h"
 #include "era_fate.h"
 #include "era_hooks.h"
-#include "era_ranks.h"
+#include "era_troops.h"
 #include "era_creatures.h"
 #include "bridge.h"
 #include "resourcemanager.h"

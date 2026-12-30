@@ -31,6 +31,8 @@
 #include "era_input.h"
 #include "advmgr.h"
 #include "era_window.h"
+#include "font.h"
+#include "resourcemanager.h"
 #include "bridge.h"
 
 #include <algorithm>
@@ -492,6 +494,18 @@ static int keepText(Call& c, char* out, unsigned size)
         return fault(c, "the text is too long for a button");
     strcpy(out, c.text);
     return Done;
+}
+
+int uiGlyph(Call& c)
+{
+    if (!plainName(c.text) || unsigned(c.args[1]) > 255)
+        return fault(c, "a letter has the name of its font and a number up to 255");
+    font* letters = ResourceManager::GetFont(c.text);
+    if (!letters)
+        return refuse(c, "the font is missing");
+    const std::string drawn = letters->LetterText(static_cast<unsigned char>(c.args[1]));
+    ResourceManager::Dispose(letters);
+    return words(c, drawn.c_str());
 }
 
 int buttonName(ScreenButton& self, Call& c) { return words(c, self.name); }

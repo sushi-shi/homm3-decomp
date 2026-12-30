@@ -6,7 +6,7 @@
 #include "era_visits.h"
 #include "era_shop.h"
 #include "era_machines.h"
-#include "era_ranks.h"
+#include "era_troops.h"
 #include "era_mixed.h"
 #include "era_landmarks.h"
 #include "era_rule_sites.h"

@@ -33,8 +33,7 @@
 #include "era_input.h"
 #include "era_health_bars.h"
 #include "era_night.h"
-#include "era_ranks.h"
-#include "era_talents.h"
+#include "era_troops.h"
 #include "era_sites.h"
 #include "terrain.h"
 

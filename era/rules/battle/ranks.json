@@ -6,7 +6,10 @@
       "neutral_training", "guard_talents", "veteran_guards"
     ],
     "events": {
-      "StackProfile": "troop_training.profile"
+      "StackProfile": "troop_training.profile",
+      "CountShown": "rank_marks.count",
+      "CreatureShown": "rank_window.show",
+      "Inspecting": "rank_window.inspect"
     }
   },
   "army_experience": {
@@ -20,6 +23,8 @@
       "TurnStarted": {"rule": "troop_training.daily", "priority": 3300},
       "ExperienceEarned": "troop_training.follow",
       "BattleEnded": "troop_training.fallen",
+      "Splitting": "rank_marks.split",
+      "Dismissing": "army_banners.release",
       "Clicked": {"rule": "army_banners.hoist", "when": {"screen": "hero", "item": "army", "right": false}}
     }
   },

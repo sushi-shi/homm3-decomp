@@ -12,7 +12,6 @@
 #include "era_hooks.h"
 #include "era_landmarks.h"
 #include "era_options.h"
-#include "era_ranks.h"
 #include "era_sale.h"
 #include "era_skills.h"
 #include "era_store.h"
@@ -290,7 +289,6 @@ int creatureEntitle(TCreatureTypeTraits& self, Call& c)
 }
 
 int creatureFavored(TCreatureTypeTraits&, Call& c) { return number(c, weekBonus(c.id)); }
-int creatureArchery(TCreatureTypeTraits&, Call& c) { return number(c, battleRanks() && hasLine(c.id, 'f', 'S')); }
 int creatureRanged(TCreatureTypeTraits& self, Call& c) { return number(c, (self.attributes & creatureShootingArmy) != 0); }
 int creatureFightValue(TCreatureTypeTraits& self, Call& c) { return number(c, self.baseFightValue); }
 int creatureBandLow(TCreatureTypeTraits& self, Call& c) { return number(c, self.wanderingLow); }

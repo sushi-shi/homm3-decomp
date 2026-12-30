@@ -830,9 +830,6 @@ event("StackNumber", dict(battle=theBattle, stack=aStack,
                                         "resistance keepsSpells spellDamage morale answer blows"), base=integer,
                           other=Ref("Stack"), ranged=bool, spell=Range(-1,80), friendly=bool),
       dict(value=integer), preview=True)
-# The person wants to see more of a stack than its window tells. "handled"
-# takes the place of the game's window about its experience.
-event("Inspecting", dict(battle=theBattle, stack=aStack, popup=bool), dict(handled=bool))
 # The battle is decided and the survivors still stand. If the player fights
 # it again, what rules did to heroes, players and saved fields is undone.
 event("BattleEnded", dict(battle=theBattle, winner=Range(-1,1), retreat=bool, surrender=bool), dict())
@@ -928,13 +925,6 @@ event("BattleAction", dict(stage=Choice("before order concluding after round tur
 
 
 
-# The creature table starts with the imported lines. Kind and detail carry
-# the byte codes of crexpbon.txt. A zero kind marks a free row.
-rankByte = Range(0,255)
-rankRow = record("RankRow", kind=rankByte, detail=rankByte, level=Array(rankByte,11))
-rankRows = Array(rankRow,14)
-event("CreatureRanks", dict(unit=creatureId),
-      dict(rows=rankRows), query=True)
 # Cumulative rank thresholds include zero and the reserve limit (11).
 # Levels are the raw zero-based creature levels. The original form is
 # absent when the stack has not changed shape.
@@ -1088,6 +1078,30 @@ event("Clicked", dict(screen=screen, item=screenRole, slot=Range(-1,71), button=
 event("Describing", dict(screen=screen, item=screenRole, slot=Range(-1,71), id=integer, amount=integer, popup=bool,
                          player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"), text=Text(768)),
       dict(text=Text(768)), preview=True)
+# The next three tell of a "stack" in battle, of a "troop" in an army or,
+# without either, only of a kind of creature.
+#
+# The number of the troops is drawn: on the screen of a hero or a town and in
+# the window of the creature. "marks" stand in a line of their own above it.
+# A space keeps that line free.
+event("CountShown", dict(creature=integer, count=stock, stack=Ref("Stack"), troop=Ref("Troop")),
+      dict(marks=Text(128)), preview=True)
+# The larger window of a creature opens. An "idle" picture stands for
+# something that the troops cannot do yet. With "details" the window has a
+# button that leads to "Inspecting".
+creaturePicture = record("CreaturePicture", file=Text(16), frame=stock, idle=bool, text=Text(768), hint=Text(512))
+event("CreatureShown", dict(creature=integer, count=stock, stack=Ref("Stack"), troop=Ref("Troop")),
+      dict(pictures=Array(creaturePicture, 10), details=bool), preview=True)
+# The person wants to see more than that window tells. With "popup" only for
+# as long as the right button is down.
+event("Inspecting", dict(creature=integer, count=stock, stack=Ref("Stack"), troop=Ref("Troop"), popup=bool),
+      dict(handled=bool))
+# The player moves the slider of the split window. The troops of "source"
+# would part into "left", who stay, and "right". `source:parted` tells the
+# numbers that rules keep. "text" stands below the slider.
+event("Splitting", dict(source=Ref("Troop", always=True), left=stock, right=stock), dict(text=Text(256)), preview=True)
+# The troops of a place are about to be dismissed. They stay with "refused".
+event("Dismissing", dict(troop=Ref("Troop", always=True)), dict(refused=bool))
 
 
 

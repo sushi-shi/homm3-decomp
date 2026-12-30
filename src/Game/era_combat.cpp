@@ -31,7 +31,6 @@
 #include "era_rounds.h"
 #include "battle_turns.h"
 #include "era_magic.h"
-#include "era_ranks.h"
 #include "era_talents.h"
 #include "modpicture.h"
 #include "artifact.h"

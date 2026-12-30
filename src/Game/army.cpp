@@ -22,7 +22,6 @@
 #include "era_battle_hooks.h"
 #include "era_skills.h"
 #include "era_magic.h"
-#include "era_ranks.h"
 #include "era_talents.h"
 #include "era_gear.h"
 #include "era_repairs.h"

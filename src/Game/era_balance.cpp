@@ -24,7 +24,6 @@
 #include "era_sites.h"
 #include "era_cells.h"
 #include "era_options.h"
-#include "era_ranks.h"
 #include "era_rules.h"
 #include "era_skills.h"
 #include "herotraits.h"

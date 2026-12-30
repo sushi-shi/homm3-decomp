@@ -19,7 +19,7 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_repairs.h"
-#include "era_ranks.h"
+#include "era_troop_view.h"
 
 strip::strip(i32 inX, i32 inY, i32 inPos, i32 newIcons, i32 newIconFrame,
              i32 new_owner, hero* new_hero, armyGroup* groupToDraw,

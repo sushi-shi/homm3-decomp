@@ -4,7 +4,6 @@
     "shared": true,
     "events": {
       "Creature": {"rule": "combat_traits.creature", "priority": 1000},
-      "CreatureRanks": "rank_lines.show",
       "StackFormed": [
         {"rule": "stack_ranks.formed", "priority": 1000},
         {"rule": "talent_numbers.formed", "priority": 900}

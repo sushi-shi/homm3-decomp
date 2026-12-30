@@ -55,7 +55,6 @@
 #include "era_repairs.h"
 #include "era_rematch.h"
 #include "era_modes.h"
-#include "era_ranks.h"
 #include "era_rewards.h"
 #include "terrain.h"
 #include "includes.h"

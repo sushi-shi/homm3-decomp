@@ -28,6 +28,7 @@
 #include "era_skills.h"
 #include "era_night.h"
 #include "era_ranks.h"
+#include "era_troop_view.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "combatwindow.h"
@@ -265,7 +266,7 @@ bool selectHench(hero* who,int slot,bool human,const army* field)
         if (r.give>=0 && (e.npc.status!=Active || r.give!=e.npc.unit))
             return false;
         if (group.numTroops[slot]==1) {
-            if (!releaseBanners(who, slot))
+            if (!dismissing(who->heroArmy, slot))
                 return false;
             group.Dismiss(slot);
         } else if (group.numTroops[slot]>1) {

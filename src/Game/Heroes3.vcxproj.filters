@@ -447,7 +447,7 @@
     <ClCompile Include="era_quest_log.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_rank_window.cpp">
+    <ClCompile Include="era_troop_view.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_ranks.cpp">
@@ -1445,7 +1445,7 @@
     <ClInclude Include="..\..\include\Game\era_occasion.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_rank_window.h">
+    <ClInclude Include="..\..\include\Game\era_troop_view.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_ranks.h">

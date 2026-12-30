@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "era_rank_window.h"
+#include "era_troop_view.h"
 
 class army;
 class button;
@@ -52,7 +52,7 @@ class CreatureView {
     friend class Scroller;
 
     heroWindow& m_window;
-    const RankSubject m_subject;
+    const CreatureSubject m_subject;
     hero* const m_owner;
     const int m_creature;
     std::vector<Picture*> m_pictures;   // of the abilities
@@ -70,7 +70,7 @@ class CreatureView {
     void add(widget* item);
     void arrange(int player);
     void addBadges();
-    void addExperience();
+    void addDetails();
     void addSpells();
     void describe();
     void scrollTo(int position);
@@ -80,7 +80,7 @@ class CreatureView {
 
 public:
     // Before the widgets are added to the window. "owner" has the creature or is NULL.
-    CreatureView(ViewPlace place, heroWindow& window, const RankSubject& subject, int creature, hero* owner);
+    CreatureView(ViewPlace place, heroWindow& window, const CreatureSubject& subject, int creature, hero* owner);
     // A visible spell icon or duration identifies the stack for the full list.
     const army* effectTarget(int id) const;
     // True if the window handled the message.

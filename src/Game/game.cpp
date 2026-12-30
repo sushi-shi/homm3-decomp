@@ -2,8 +2,8 @@
 #include "era_hooks.h"
 #include "era_bank_rewards.h"
 #include "era_dwelling_types.h"
-#include "era_ranks.h"
 #include "era_town_looks.h"
+#include "era_troop_view.h"
 #include "era_enhancement.h"
 #include "era_beasts.h"
 #include "era_before_battle.h"
@@ -6251,7 +6251,7 @@ void game::ViewArmy(armyGroup& group, i32 iarmy, const hero* this_hero,
         const i32 shownPlayer = giCurPlayer;
         view_army_window->DoModal();
         i32 action = gpWindowManager->dialogReturn;
-        if (Era::plugins() && (shownPlayer != giCurPlayer || !shown.current(&group, iarmy, false)))
+        if (Era::plugins() && (shownPlayer != giCurPlayer || !shown.current(&group, iarmy)))
             action = DIALOG_RETURN_OK;
         switch (action) {
         case TViewArmyWindow::DISMISS_ID:

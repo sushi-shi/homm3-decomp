@@ -103,6 +103,22 @@ local function takeOne(e: E.Clicked, r: E.ClickedResult)
     ui:refresh()
 end
 
+-- Whoever is dismissed leaves all banners behind. Without room for them, or
+-- without a hero, the troops stay.
+local function release(e: E.Dismissing, r: E.DismissingResult)
+    local troop = e.troop
+    local count = banners:get(troop)
+    if count < 1 then return end
+    local hero = troop.hero
+    if not hero or hero.packRoom < count then
+        r.refused = true
+        return
+    end
+    for _ = 1, count do hero:stow(C.item.warlordsBanner) end
+    banners:set(troop, 0)
+    order:set(troop, 0)
+end
+
 -- Draw only from the surviving stacks that came with the army.
 local function fortune(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
@@ -134,4 +150,4 @@ local function fortune(e: E.RoundStarted, _: E.RoundStartedResult)
     end
 end
 
-return table.freeze({take = take, orders = orders, hoist = hoist, takeOne = takeOne, fortune = fortune})
+return table.freeze({take = take, orders = orders, hoist = hoist, takeOne = takeOne, release = release, fortune = fortune})

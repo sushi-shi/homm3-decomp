@@ -28,7 +28,6 @@
 #include "armygrp.h"
 #include "era_career.h"
 #include "era_night.h"
-#include "era_ranks.h"
 #include "sskilltraits.h"
 #include "army.h"
 #include "cmbtmgr.h"

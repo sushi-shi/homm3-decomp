@@ -37,7 +37,7 @@ local portion = table.freeze({50, 45, 40, 35, 30, 25, 20, 20})
 -- can hold, the most from one lesson and its percentage of a lesson. `level`
 -- counts from zero. A Metamorph keeps its original limits in every form. The
 -- extra reserve at rank ten absorbs recruits without granting new abilities.
-type Schedule = {read limit: number, read most: number, read single: number, read share: number}
+export type Schedule = {read limit: number, read most: number, read single: number, read share: number}
 
 local function schedule(creature: number, level: number, originalLevel: number?): Schedule
     local current = if advanced(creature) then 8 else tierOf(level)

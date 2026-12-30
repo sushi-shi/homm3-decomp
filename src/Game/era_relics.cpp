@@ -22,7 +22,6 @@
 #include "era_skills.h"
 #include "era_creatures.h"
 #include "era_creature_bank.h"
-#include "era_ranks.h"
 #include "cmbtmgr.h"
 #include "bridge.h"
 #include "state.h"

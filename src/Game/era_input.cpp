@@ -40,7 +40,6 @@
 #include "era_buttons.h"
 #include "era_commanders.h"
 #include "soundmgr.h"
-#include "era_ranks.h"
 #include "findpath.h"
 #include "adventuremapwindow.h"
 #include "combatwindow.h"

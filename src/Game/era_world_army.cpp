@@ -5,7 +5,8 @@
 #include "era_creatures.h"
 #include "era_mixed.h"
 #include "era_hooks.h"
-#include "era_ranks.h"
+#include "era_store.h"
+#include "era_troop_view.h"
 
 #include <limits.h>
 #include <vector>
@@ -166,11 +167,11 @@ int armyAdd(armyGroup& self, Call& c)
     return keep(c.id, c);
 }
 
-// A hero takes the banner of a stack that is gone.
+// Rules can still take what a stack carries.
 static void clearPlace(armyGroup& self, int slot, int army)
 {
     if (army >> HolderShift == HeldByHero)
-        releaseBanners(self, slot);
+        dismissing(self, slot);
     self.Dismiss(slot);
 }
 
@@ -203,6 +204,14 @@ int troopCreature(armyGroup& self, Call& c)
 {
     const int slot = c.id & 7;
     return number(c, occupied(self, slot) ? int(self.armies[slot]) : -1);
+}
+
+int troopParted(armyGroup&, Call& c)
+{
+    const Troops::Load* parts = splitParts();
+    if (!parts || !Store::validName(c.text))
+        return fault(c, "only a split that a player is choosing has parts");
+    return number(c, Troops::valueOf(parts[c.args[1] ? 1 : 0], c.text));
 }
 
 int troopFree(armyGroup& self, Call& c)

@@ -619,17 +619,6 @@ void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, in
     emit(e, r);
 }
 
-bool inspected(const army& stack, bool popup)
-{
-    if (!battleOpen() || !handles(onInspecting))
-        return false;
-    Inspecting e = {0, originalStack(&stack), popup};
-    InspectingResult r = {false};
-    const bool answered = e.stack > 0 && emit(e, r);
-    World::settle();
-    return answered && r.handled;
-}
-
 static int askNumber(const army& stack, StackNumbers number, int value, int base, const army* other, bool ranged, int spell,
                      bool friendly)
 {

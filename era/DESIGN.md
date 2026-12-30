@@ -150,7 +150,6 @@ cannot change anything.
 | `Damaging` | The damage to one stack. Sometimes it only *asks* |
 | `Landing` | Damage reaches a stack, which may hold it off |
 | `Regenerating` | The first creature of a stack gets health back as its turn begins |
-| `Inspecting` | A person asks for more about a stack than its window tells |
 | `TroopsLost` | Creatures of a stack have died |
 | `SpellCast` | A spell has been cast |
 | `BattleEnded` | The battle is decided, the survivors still stand |
@@ -161,6 +160,10 @@ cannot change anything.
 | `ScreenClosed` | The player leaves the town screen |
 | `Clicked`, `KeyPressed` | Before the game acts on a click or a key |
 | `Describing` | *Asks* for the line or the box that explains an item |
+| `CountShown` | *Asks* for the marks above the number of a troop or a stack |
+| `CreatureShown`, `Inspecting` | The larger window of a creature opens, and a person asks for more than it tells |
+| `Splitting` | *Asks* for a line about both parts of a troop that a player splits |
+| `Dismissing` | The troops of a place are about to be dismissed |
 
 ### Around a fight
 

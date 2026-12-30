@@ -31,7 +31,6 @@
 #include "era_battle_bars.h"
 #include "era_skills.h"
 #include "era_night.h"
-#include "era_ranks.h"
 #include "era_talents.h"
 #include "era_sites.h"
 #include "era_creature_bank.h"

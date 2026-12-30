@@ -15,7 +15,7 @@
 #include "era_before_battle.h"
 #include "module_memory.h"
 #include "era_landmarks.h"
-#include "era_ranks.h"
+#include "era_troops.h"
 #include <limits.h>
 #include "era_language.h"
 #include "misc.h"

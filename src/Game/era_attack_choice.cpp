@@ -28,7 +28,6 @@
 #include "era_options.h"
 #include "era_repairs.h"
 #include "era_skills.h"
-#include "era_talents.h"
 #include "era_battle_hooks.h"
 #include "bridge.h"
 

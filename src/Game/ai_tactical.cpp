@@ -6,7 +6,6 @@
 
 #include "ai_tactical.h"
 #include "era_arcana.h"
-#include "era_talents.h"
 #include "era_battle_hooks.h"
 #include "era_gifts.h"
 #include "era_field_training.h"

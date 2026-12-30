@@ -14,7 +14,6 @@
 #include "winmgr.h"
 #include "font.h"
 #include "townmgr.h"
-#include "era_ranks.h"
 #include "inputmgr.h"
 #include "soundmgr.h"
 #include "misc.h"

@@ -17,7 +17,7 @@
 #include "era_changes.h"
 #include "era_dialog.h"
 #include "era_night.h"
-#include "era_ranks.h"
+#include "era_troops.h"
 #include "era_rewards.h"
 #include "era_career.h"
 #include "era_creatures.h"

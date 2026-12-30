@@ -10,7 +10,7 @@
 #include "era_field_training.h"
 #include "era_field.h"
 #include "era_mixed.h"
-#include "era_ranks.h"
+#include "era_troops.h"
 #include "army.h"
 #include "text.h"
 #include "includes.h"

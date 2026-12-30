@@ -209,7 +209,7 @@ public:
 
 // -------------------------------------------------------------- the window
 
-CreatureView::CreatureView(ViewPlace place, heroWindow& window, const RankSubject& subject, int creature,
+CreatureView::CreatureView(ViewPlace place, heroWindow& window, const CreatureSubject& subject, int creature,
                            hero* owner)
     : m_window(window), m_subject(subject), m_owner(owner), m_creature(creature), m_description(NULL),
       m_scroller(NULL), m_said(false), m_closes(false), m_ready(false)
@@ -227,7 +227,7 @@ CreatureView::CreatureView(ViewPlace place, heroWindow& window, const RankSubjec
     arrange(owner && owner->playerOwner >= 0 ? owner->playerOwner : gpGame->GetLocalPlayerGamePos());
     addBadges();
     describe();
-    addExperience();
+    addDetails();
     if (place == BattleView)
         addSpells();
     m_ready = true;
@@ -370,22 +370,18 @@ void CreatureView::addBadges()
 // The abilities that a creature gains with its experience, and what it can do without.
 void CreatureView::describe()
 {
-    std::vector<RankAbility> abilities;
-    std::string banner;
+    std::vector<ViewPicture> abilities;
     if (!figure())
-        rankAbilities(m_subject, abilities, banner);
+        creatureShown(m_subject, abilities);
     int count = 0;
     int i;
-    for (i = 0; i <= abilities.size(); ++i) {
-        const bool last = i == abilities.size();
-        if (last && banner.empty())
-            break;
+    for (i = 0; i < abilities.size(); ++i) {
         if (count == m_pictures.size()) {
             m_pictures.push_back(new Picture(m_area.left, m_area.top, AbilityPicture + count));
             add(m_pictures.back());
         }
-        if (last ? m_pictures[count]->set("Artifact.def", eArtifactWarlordsBanner, banner, banner)
-                 : m_pictures[count]->set("DlgCrExp.def", abilities[i].picture, abilities[i].text, abilities[i].hint))
+        const ViewPicture& one = abilities[i];
+        if (m_pictures[count]->set(one.file.c_str(), one.frame, one.text, one.hint))
             ++count;
     }
     // BuildDescriptionArea (0x100059E0) reuses the game's text when there are no
@@ -476,12 +472,10 @@ void CreatureView::scrollTo(int position)
     }
 }
 
-void CreatureView::addExperience()
+void CreatureView::addDetails()
 {
-    // The F1 catalogue already has the experience button before the first map
-    // (0x100050D0, 0x10005CA0). Its table then has two rows of zeroes.
-    RankSheet sheet;
-    if (!m_closes || (plugins() && !rankSheet(m_subject, sheet)) || (figure() && !m_subject.fighter))
+    std::vector<ViewPicture> shown;
+    if (!m_closes || (figure() && !m_subject.fighter) || !creatureShown(m_subject, shown))
         return;
     add(new bitmapBorder(179, ButtonTop - 1, ButtonWidth + 2, ButtonHeight + 2, NO_WIDGET_ID, "Box46x32.pcx",
                          widget::BITMAP_BORDER));
@@ -546,8 +540,8 @@ bool CreatureView::answer(message& msg)
         activeSpells(*m_subject.fighter, right ? NULL : source);
         return true;
     }
-    rankWindow(m_subject, right);
-    // The banner may have gone back to the hero.
+    inspecting(m_subject, right);
+    // The answer may have changed what the pictures show.
     if (!figure()) {
         describe();
         if (widget* hint = m_window.GetWidget(Rollover))

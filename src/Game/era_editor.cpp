@@ -26,6 +26,7 @@
 #include "era_input.h"
 #include "era_landmarks.h"
 #include "era_ranks.h"
+#include "era_troop_view.h"
 #include "era_skills.h"
 #include "era_inventory.h"
 #include "era_window.h"
@@ -341,7 +342,7 @@ bool commit(const EditDialog& e,const EditDialogResult& r,hero* who,town* city,c
     case EditMorale: who->moraleBonus=char(r.value); return true;
     case EditStack: {
         armyGroup& group=who->heroArmy;
-        if ((!r.value || group.armies[r.index]!=r.object) && !releaseBanners(group,r.index))
+        if ((!r.value || group.armies[r.index]!=r.object) && !dismissing(group,r.index))
             return false;
         Troops::put(group,r.index,r.object,r.value);
         return group.numTroops[r.index]==r.value;

@@ -17,7 +17,6 @@
 #include "era_dwelling_types.h"
 #include "era_garrison.h"
 #include "era_mixed.h"
-#include "era_ranks.h"
 #include "era_sites.h"
 #include "resourcemanager.h"
 #include "seerhut.h"

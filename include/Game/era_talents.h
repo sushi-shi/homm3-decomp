@@ -7,18 +7,6 @@ class combatManager;
 class TSpreadsheetResource;
 
 namespace Era {
-// One line of "crexpbon.txt": what a creature gains at each rank.
-struct Talent {
-    char kind;
-    // A sign, a letter, or the number of a spell or a creature.
-    unsigned char detail;
-    unsigned char level[11];
-};
-enum { TALENTS = 14 };
-
-void loadTalents();
-const Talent* talents(int unit);
-bool hasLine(int unit, char kind, int detail);
 // Damage on its way to a stack. Nothing is left of it when a block holds.
 bool landed(army* target, int& damage);
 int strike(army& target, int& damage);

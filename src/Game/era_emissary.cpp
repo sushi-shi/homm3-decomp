@@ -15,7 +15,7 @@
 #include "era.h"
 #include "era_wog_text.h"
 #include "era_emissary.h"
-#include "era_ranks.h"
+#include "era_troop_view.h"
 #include "state.h"
 
 namespace Era {
@@ -275,7 +275,7 @@ bool dismissTroops(armyGroup& group, int slot)
         if (!agrees() || !before.current(&group, slot) || leader(group) != who || entry(who, kind) != points)
             return false;
     }
-    if (plugins() && !releaseBanners(group, slot))
+    if (plugins() && !dismissing(group, slot))
         return false;
     if (who)
         forsake(who);

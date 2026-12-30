@@ -2,7 +2,7 @@
 #include "era_creature_view.h"
 #include "era_officers.h"
 #include "era_rounds.h"
-#include "era_rank_window.h"
+#include "era_troop_view.h"
 #include "text.h"
 #include "includes.h"
 
@@ -40,7 +40,7 @@ const i32 g_luckHelpIndex = 10;
 
 // The stack whose experience the open window can show. The original keeps it in 0x02860268
 // to 0x02860280, also as long as the window.
-static Era::RankSubject s_subject;
+static Era::CreatureSubject s_subject;
 
 // The combat stack includes temporary bonuses. Compare its current
 // values with the base creature traits.
@@ -55,7 +55,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
       ShowingOkButton(show_ok),
       m_view(NULL)
 {
-    s_subject = Era::RankSubject();
+    s_subject = Era::CreatureSubject();
     s_subject.fighter = this_army;
     if (Era::plugins())
         gpCombatManager->UpdateArmyLuckAndMorale();
@@ -148,7 +148,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
         else
             MemError();
     }
-    Era::showMarks(*this, NUMBER_ID, s_subject);
+    Era::showCount(*this, NUMBER_ID, s_subject);
 }
 
 // In the army view, apply the hero's bonuses to a local copy of the
@@ -172,7 +172,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
     }
     Upgrade = upgrade;
 
-    s_subject = Era::RankSubject();
+    s_subject = Era::CreatureSubject();
     s_subject.group = const_cast<armyGroup*>(&group);
     s_subject.slot = iarmy;
 
@@ -241,7 +241,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
         else
             MemError();
     }
-    Era::showMarks(*this, NUMBER_ID, s_subject);
+    Era::showCount(*this, NUMBER_ID, s_subject);
 
     if (upgrade != eCreatureNone) {
         i32 upgrade_cost[NUM_RESOURCES];
@@ -266,7 +266,7 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, i32 x0, i32 y0,
       ShowingOkButton(show_ok),
       m_view(NULL)
 {
-    s_subject = Era::RankSubject();
+    s_subject = Era::CreatureSubject();
     s_subject.unit = army_type;
 
     const TCreatureTypeTraits* traits = &akCreatureTypeTraits[army_type];
@@ -307,7 +307,7 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, i32 x0, i32 y0,
         else
             MemError();
     }
-    Era::showMarks(*this, NUMBER_ID, s_subject);
+    Era::showCount(*this, NUMBER_ID, s_subject);
 }
 
 TViewArmyWindow::~TViewArmyWindow()
@@ -477,8 +477,7 @@ i32 TViewArmyWindow::WindowHandler(message& msg)
             i32 resType = -1;
             i32 amount = 0;
             std::string text;
-            // ExpDetailedInfo (0x007645BB) of WoG's engine.
-            if ((msg.codeY == SPRITE_ID || msg.codeY == NUMBER_ID) && Era::rankWindow(s_subject))
+                        if ((msg.codeY == SPRITE_ID || msg.codeY == NUMBER_ID) && Era::inspecting(s_subject, false))
                 return result;
             switch (helpID) {
             case g_moraleHelpIndex:

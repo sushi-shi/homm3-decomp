@@ -23,7 +23,6 @@
 #include "era_career.h"
 #include "era_skills.h"
 #include "era_magic.h"
-#include "era_ranks.h"
 #include "era_damage.h"
 #include "era_strikes.h"
 #include "era_rounds.h"

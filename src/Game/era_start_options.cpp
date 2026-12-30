@@ -13,7 +13,6 @@
 #include "era_options.h"
 #include "era_career.h"
 #include "era_profile.h"
-#include "era_ranks.h"
 #include "era_start_options.h"
 #include "era_factions.h"
 #include "era_henchmen.h"

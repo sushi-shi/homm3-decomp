@@ -836,6 +836,9 @@ var("Troop", "count", INT, "How many. Assign 0 to dismiss the stack. Newcomers b
 command("Troop", "moveTo", [("army", Ref("Army"))],
         "Join another army with the numbers that rules keep. Refused without room there, for the last troop of a "
         "hero and for a band of the map.")
+query("Troop", "parted", [("field", TEXT), ("there", BOOL)], INT,
+      "Only for `Splitting`: what a number that rules keep would be after the split, for the troops that stay or, "
+      "with `there`, for the others.")
 command("Troop", "become", [("creature", INT)],
         "Turn the stack into another creature. It keeps its count and the numbers that rules keep.")
 command("Troop", "train", [("creature", INT)],
@@ -879,7 +882,6 @@ command("Creature", "entitle", [("title", TEXT), ("note", TEXT)],
         "Put a title before its name and a note below its description. Empty texts bring back the game's own. "
         "The game forgets both when it is saved, so a rule says them again on `Ready`.")
 get("Creature", "favored", BOOL, "The running week makes it stronger.")
-get("Creature", "archery", BOOL, "Experience teaches it to shoot.")
 get("Creature", "ranged", BOOL, "Whether it shoots.")
 get("Creature", "fightValue", INT, "The game's estimate of its strength in battle.")
 get("Creature", "wanders", BOOL, "The game has a picture for a band of them on the map.")
@@ -1138,6 +1140,8 @@ command("UI", "input", [("text", TEXT), ("prompt", TEXT), ("limit", INT)],
 command("UI", "numbers", [("text", TEXT), ("prompt", TEXT), ("values", List(INT)), ("high", INT)],
         "Ask for one to four numbers from 0 to `high` in a line that starts with `values`. Nothing after Cancel or "
         "for any other answer.", result=List(INT))
+query("UI", "glyph", [("font", TEXT), ("number", INT)], TEXT,
+      "The text that draws one letter of a font, for the pictures that have no key. Nothing if the font lacks it.")
 command("UI", "popup", [("text", TEXT), ("pictures", List(INT)), ("captions", List(TEXT, True))],
         "Show a text beside the mouse for as long as the right button is down.")
 command("UI", "creature", [("creature", INT), ("count", INT)],

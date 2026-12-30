@@ -120,8 +120,6 @@ namespace World {
 bool volley(const army& stack, int& count, int& percent);
 }
 void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, int power);
-// The person wants to see more of a stack. True when a rule has shown it.
-bool inspected(const army& stack, bool popup);
 // A number of a stack that the game has just worked out. The names follow
 // the choice in era/schema.py.
 enum StackNumbers {

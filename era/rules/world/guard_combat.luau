@@ -85,9 +85,11 @@ local function captains(e: E.BattleSetup, _: E.BattleSetupResult)
 end
 
 local function inspect(e: E.Inspecting, r: E.InspectingResult)
+    local stack, battle = e.stack, W.game.battle
+    if not stack or not battle or stack.side ~= 1 or not Commanders.figure(stack.creature) then return end
     local bits = talentsOf:get(1) - 1
-    if bits < 0 or e.stack.side ~= 1 or not Commanders.figure(e.stack.creature) then return end
-    local captain = captainIn(e.battle)
+    if bits < 0 then return end
+    local captain = captainIn(battle)
     if not captain then return end
     local class = captain.creature - U.paladinD
     r.handled = true

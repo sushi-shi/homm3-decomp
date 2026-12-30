@@ -1,5 +1,5 @@
 #include "era.h"
-#include "era_ranks.h"
+#include "era_troops.h"
 #include "era_balance.h"
 #include "era_shop.h"
 #include "text.h"

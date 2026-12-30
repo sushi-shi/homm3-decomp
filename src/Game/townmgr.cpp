@@ -18,7 +18,7 @@
 #include "era_calendar.h"
 #include "era_input.h"
 #include "era_buttons.h"
-#include "era_ranks.h"
+#include "era_troops.h"
 #include "era_market.h"
 #include "era_town_marks.h"
 #include "prefs.h"

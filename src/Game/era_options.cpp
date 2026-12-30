@@ -25,7 +25,7 @@
 #include "era_profile.h"
 #include "era_trainer.h"
 #include "era_balance.h"
-#include "era_ranks.h"
+#include "era_troops.h"
 #include "era_changes.h"
 #include "era_gear.h"
 #include "sskilltraits.h"

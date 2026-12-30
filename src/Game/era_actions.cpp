@@ -21,7 +21,6 @@
 #include "era_creatures.h"
 #include "era_actions.h"
 #include "era_magic.h"
-#include "era_ranks.h"
 #include "era_battle.h"
 #include "army.h"
 #include "cmbtmgr.h"

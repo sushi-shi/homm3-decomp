@@ -4,7 +4,7 @@
 #include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
-#include "era_ranks.h"
+#include "era_troop_view.h"
 #include "slider.h"
 #include "textntry.h"
 #include "widget.h"

@@ -5,7 +5,6 @@
 #include "mousemgr.h"
 #include "era_world_impl.h"
 #include "era_factions.h"
-#include "era_ranks.h"
 #include "era_specialty.h"
 #include "advmgr.h"
 #include "townmgr.h"

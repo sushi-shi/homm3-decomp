@@ -1,6 +1,5 @@
 --!strict
 local C = require("../api/catalog")
-local E = require("../api/events")
 local G = require("../api/game")
 local N = require("../api/numbers")
 local W = require("../api/world")
@@ -222,18 +221,7 @@ local function flag(lines: Lines, rank: number, letter: string): number
     return 0
 end
 
--- The window of a stack's experience is still drawn by the engine and asks
--- for the finished lines of every creature.
-local function show(e: E.CreatureRanks, r: E.CreatureRanksResult)
-    for i, line in ipairs(of(e.unit)) do
-        local row = r.rows[i - 1]
-        row.kind = string.byte(line.kind)
-        row.detail = line.detail
-        for rank = 0, 10 do row.level[rank] = at(line, rank) end
-    end
-end
-
 return table.freeze({
     most = most, at = at, plain = plain, of = of, has = has, present = present,
-    modify = modify, truncate = truncate, rate = rate, flag = flag, show = show,
+    modify = modify, truncate = truncate, rate = rate, flag = flag,
 })

@@ -28,7 +28,6 @@
 #include "era_maps.h"
 #include "era_input.h"
 #include "era_trainer.h"
-#include "era_ranks.h"
 #include "era_quest_log.h"
 #include "era_sites.h"
 #include "era_fate.h"

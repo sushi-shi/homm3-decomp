@@ -6,6 +6,8 @@ local Site = require("../api/site")
 local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").emerald_tower
+local Lines = require("../battle/rank_lines")
+local Ranks = require("../battle/stack_ranks")
 
 local creature, resource, trait = C.creature, C.resource, C.trait
 local mithril = resource.mithril
@@ -145,7 +147,7 @@ local function offer(kind: W.Creature, step: Steps, option: Option): string?
     elseif option == "growth" then
         return if kind.id ~= creature.ghost then words.growth({bonus = step.growth}) else nil
     elseif option == "shots" then
-        local shoots = kind.archery
+        local shoots = (Ranks.lasting() and Lines.has(Lines.of(kind.id), "f", string.byte("S")))
             or (kind.shots > 0 and kind.id ~= creature.centaur and kind.id ~= creature.centaurCaptain)
         return if kind.shots < 24 and shoots then words.ammunition() else nil
     elseif not G.enabled("mithril") then return nil

@@ -16,7 +16,6 @@
 #include "era.h"
 #include "era_dialog.h"
 #include "era_rounds.h"
-#include "era_ranks.h"
 #include "era_engineering.h"
 #include "era_field_training.h"
 #include "era_creatures.h"
