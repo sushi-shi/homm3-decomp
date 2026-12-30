@@ -6,12 +6,29 @@
 #include "opengl.h"
 #include "openglsettings.h"
 #include "openglshaders.h"
-#include "scalers.h"
+
+// A picture as the game draws it, row after row without a gap: pixels of 32
+// bits with blue in the lowest byte, or RGB565 ones. The graphics card gets
+// them as they are and widens RGB565 in its own way, as in the HD edition.
+struct TOpenGlPicture {
+    void* bits;
+    i32 width;
+    i32 height;
+    bool trueColor;
+
+    i32 PixelSize() const { return trueColor ? 4 : 2; }
+    size_t Size() const { return static_cast<size_t>(height) * width * PixelSize(); }
+    // Where a pixel lies in memory.
+    u8* At(i32 x, i32 y) const
+    {
+        return static_cast<u8*>(bits) + (static_cast<size_t>(y) * width + x) * PixelSize();
+    }
+};
 
 // What the window shows in one frame.
 struct TOpenGlFrame {
     // The whole picture, and the rows that changed since the last frame.
-    TPixelPlane picture;
+    TOpenGlPicture picture;
     i32 firstRow;
     i32 endRow;
     // The size of the window that is drawn into, and where the picture
@@ -31,7 +48,7 @@ struct TOpenGlPasses {
     // The first pass draws the picture twice as large; otherwise it draws
     // it in the size it has in the window.
     bool firstDoubles;
-    // The last pass blends the pixels it reads.
+    // The passes blend the pixels they read.
     bool smooth;
     // The strengths of the sharpening (coefs).
     float strength;
@@ -50,12 +67,12 @@ public:
 
 // For OpenGL 1: the picture on one or more textures, its pixels nearest or
 // blended.
-TOpenGlDrawing* NewFixedOpenGlDrawing(i32 version, i32 width, i32 height);
+TOpenGlDrawing* NewFixedOpenGlDrawing(i32 version, i32 width, i32 height, bool trueColor);
 // From OpenGL 2 on, with the programs of openglshaders.h; from OpenGL 3 on
 // with those of two passes. shaderVersion is the line each program begins
 // with. NULL when the driver does not take the simplest program.
 TOpenGlDrawing* NewShaderOpenGlDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTexts& texts,
                                        const std::string& shaderVersion, i32 version, i32 width,
-                                       i32 height);
+                                       i32 height, bool trueColor);
 
 #endif

@@ -6,6 +6,7 @@
 #include "opengldrawing.h"
 
 #include "testdriver.h"
+#include "truecolor.h"
 
 static const EOpenGlShader NO_PASS = OPENGL_SHADER_COUNT;
 
@@ -63,15 +64,33 @@ void SetTextureSmooth(bool smooth)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
 }
 
+// What the card is told about the game's pixels.
+GLenum FormatOf(bool trueColor)
+{
+    return trueColor ? GL_BGRA_EXT : GL_RGB;
+}
+
+GLenum TypeOf(bool trueColor)
+{
+    return trueColor ? GL_UNSIGNED_BYTE : GL_UNSIGNED_SHORT_5_6_5;
+}
+
 // Copy rows of a picture into the texture that is bound. x and y are the
 // texture's top left pixel in the picture.
-void CopyRows(const TPixelPlane& picture, i32 x, i32 y, i32 width, i32 firstRow, i32 endRow,
-              GLenum format)
+void CopyRows(const TOpenGlPicture& picture, i32 x, i32 y, i32 width, i32 firstRow, i32 endRow,
+              GLenum format, GLenum type)
 {
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, picture.pitch);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, firstRow - y, width, endRow - firstRow, format,
-                    GL_UNSIGNED_BYTE, picture.Row(firstRow) + x);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, picture.PixelSize());
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, picture.width);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, firstRow - y, width, endRow - firstRow, format, type,
+                    picture.At(x, firstRow));
     glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+}
+
+// A 32-bit pixel with red in the lowest byte.
+u32 RedFirst(u32 pixel)
+{
+    return ((pixel & 0xff) << 16) | (pixel & 0xff00) | ((pixel >> 16) & 0xff);
 }
 
 // Black everywhere, and the output set to the picture's place. OpenGL
@@ -96,7 +115,7 @@ void StartWindow(const TOpenGlFrame& frame)
 //     +--------+--------+
 class TFixedDrawing : public TOpenGlDrawing {
 public:
-    TFixedDrawing(i32 version, i32 width, i32 height);
+    TFixedDrawing(i32 version, i32 width, i32 height, bool trueColor);
     virtual ~TFixedDrawing();
     virtual void Draw(const TOpenGlFrame& frame);
 
@@ -111,22 +130,22 @@ private:
     i32 m_width;
     i32 m_height;
     i32 m_side;
-    // The card takes pixels with blue first; for others they are turned
-    // round here.
-    bool m_blueFirst;
+    // The card takes the game's pixels as they are; for older ones they are
+    // made into four bytes, red first, here.
+    bool m_takesPixels;
     std::vector<u32> m_turned;
     std::vector<TTile> m_tiles;
 };
 
-TFixedDrawing::TFixedDrawing(i32 version, i32 width, i32 height)
+TFixedDrawing::TFixedDrawing(i32 version, i32 width, i32 height, bool trueColor)
     : m_width(width), m_height(height), m_side(PowerOfTwo(width > height ? width : height)),
-      m_blueFirst(version >= 0x102 || HasExtension("GL_EXT_bgra"))
+      m_takesPixels(version >= 0x102 || (trueColor && HasExtension("GL_EXT_bgra")))
 {
     GLint largest = 0;
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &largest);
     if (largest > 0 && m_side > largest)
         m_side = largest;
-    if (!m_blueFirst)
+    if (!m_takesPixels)
         m_turned.resize(width * height);
     const bool clampsToEdge = version >= 0x102 || HasExtension("GL_EXT_texture_edge_clamp")
         || HasExtension("GL_SGIS_texture_edge_clamp");
@@ -167,19 +186,22 @@ void TFixedDrawing::CopyTile(const TTile& tile, const TOpenGlFrame& frame)
         end = tile.part.bottom;
     if (first >= end)
         return;
-    TPixelPlane picture = frame.picture;
-    if (!m_blueFirst) {
+    TOpenGlPicture picture = frame.picture;
+    if (!m_takesPixels) {
         picture.bits = &m_turned[0];
-        picture.pitch = m_width;
+        picture.trueColor = true;
         for (i32 y = first; y < end; ++y) {
-            const u32* from = frame.picture.Row(y);
-            u32* to = picture.Row(y);
+            const void* const from = frame.picture.At(0, y);
+            u32* const to = &m_turned[static_cast<size_t>(y) * m_width];
             for (i32 x = tile.part.left; x < tile.part.right; ++x)
-                to[x] = ((from[x] & 0xff) << 16) | (from[x] & 0xff00) | ((from[x] >> 16) & 0xff);
+                to[x] = RedFirst(frame.picture.trueColor
+                                     ? static_cast<const TPixel32*>(from)[x]
+                                     : ShownPixel32FromRGB565(static_cast<const TPixel16*>(from)[x]));
         }
     }
     CopyRows(picture, tile.part.left, tile.part.top, tile.part.right - tile.part.left, first, end,
-             m_blueFirst ? GL_BGRA_EXT : GL_RGBA);
+             m_takesPixels ? FormatOf(picture.trueColor) : GL_RGBA,
+             m_takesPixels ? TypeOf(picture.trueColor) : GL_UNSIGNED_BYTE);
 }
 
 void TFixedDrawing::Draw(const TOpenGlFrame& frame)
@@ -296,7 +318,8 @@ float GammaExponent(float gamma)
 class TShaderDrawing : public TOpenGlDrawing {
 public:
     TShaderDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTexts& texts,
-                   const std::string& shaderVersion, i32 version, i32 width, i32 height);
+                   const std::string& shaderVersion, i32 version, i32 width, i32 height,
+                   bool trueColor);
     virtual ~TShaderDrawing();
     // The index first: FindProgram adds the program, which moves the list.
     bool Works()
@@ -358,7 +381,7 @@ private:
 
 TShaderDrawing::TShaderDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTexts& texts,
                                const std::string& shaderVersion, i32 version, i32 width,
-                               i32 height)
+                               i32 height, bool trueColor)
     : m_gl(gl), m_texts(texts), m_shaderVersion(shaderVersion), m_twoPasses(version >= 0x300),
       m_width(width), m_height(height), m_side(PowerOfTwo(width > height ? width : height)),
       m_array(0), m_corners(0), m_texture(0), m_framebuffer(0), m_target(0), m_targetWidth(0),
@@ -393,8 +416,8 @@ TShaderDrawing::TShaderDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTe
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
     const std::vector<u32> black(static_cast<size_t>(m_side) * m_side);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_side, m_side, 0, GL_BGRA_EXT, GL_UNSIGNED_BYTE,
-                 &black[0]);
+    glTexImage2D(GL_TEXTURE_2D, 0, trueColor ? GL_RGBA : GL_RGB, m_side, m_side, 0,
+                 FormatOf(trueColor), TypeOf(trueColor), &black[0]);
 }
 
 TShaderDrawing::~TShaderDrawing()
@@ -592,7 +615,7 @@ bool TShaderDrawing::DrawFiltered(EOpenGlFilter filter, const TOpenGlFrame& fram
         SetSizes(first, m_side, m_side, targetWidth * m_side / m_width,
                  targetHeight * m_side / m_height);
         glBindTexture(GL_TEXTURE_2D, m_texture);
-        SetTextureSmooth(false);
+        SetTextureSmooth(passes.smooth);
         glDrawArrays(GL_TRIANGLE_FAN, PICTURE_CORNERS, 4);
         m_gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
         if (filter == OPENGL_FILTER_BSA_SHARPEN) {
@@ -620,7 +643,8 @@ void TShaderDrawing::Draw(const TOpenGlFrame& frame)
 {
     if (frame.firstRow < frame.endRow) {
         glBindTexture(GL_TEXTURE_2D, m_texture);
-        CopyRows(frame.picture, 0, 0, m_width, frame.firstRow, frame.endRow, GL_BGRA_EXT);
+        CopyRows(frame.picture, 0, 0, m_width, frame.firstRow, frame.endRow,
+                 FormatOf(frame.picture.trueColor), TypeOf(frame.picture.trueColor));
     }
     // A filter the driver does not take is replaced as one that is too new
     // for it.
@@ -629,16 +653,17 @@ void TShaderDrawing::Draw(const TOpenGlFrame& frame)
 }
 }
 
-TOpenGlDrawing* NewFixedOpenGlDrawing(i32 version, i32 width, i32 height)
+TOpenGlDrawing* NewFixedOpenGlDrawing(i32 version, i32 width, i32 height, bool trueColor)
 {
-    return new TFixedDrawing(version, width, height);
+    return new TFixedDrawing(version, width, height, trueColor);
 }
 
 TOpenGlDrawing* NewShaderOpenGlDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTexts& texts,
                                        const std::string& shaderVersion, i32 version, i32 width,
-                                       i32 height)
+                                       i32 height, bool trueColor)
 {
-    TShaderDrawing* drawing = new TShaderDrawing(gl, texts, shaderVersion, version, width, height);
+    TShaderDrawing* drawing
+        = new TShaderDrawing(gl, texts, shaderVersion, version, width, height, trueColor);
     if (drawing->Works())
         return drawing;
     delete drawing;
