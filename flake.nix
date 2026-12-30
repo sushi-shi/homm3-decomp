@@ -1,12 +1,42 @@
 {
   description = "Heroes of Might and Magic III Complete for Windows, Linux, the Mac and the browser";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/64c08a7ca051951c8eae34e3e3cb1e202fe36786";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/64c08a7ca051951c8eae34e3e3cb1e202fe36786";
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay/6cddd512fa2bf7231f098d3a2f92f6e4cff71e0a";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
 
-  outputs = { self, nixpkgs }:
+  outputs = { self, nixpkgs, rust-overlay }:
     let
       system = "x86_64-linux";
-      pkgs = import nixpkgs { inherit system; };
+      pkgs = import nixpkgs {
+        inherit system;
+        overlays = [ rust-overlay.overlays.default ];
+      };
+
+      # The Rust generator reads the same C++17 tables as the game.
+      # Python and bindgen use libclang with the host's system headers.
+      rust = pkgs.rust-bin.nightly.latest.default.override {
+        extensions = [ "rust-src" "rustfmt" "clippy" ];
+      };
+      extractionPython = pkgs.python3.withPackages (ps: [ ps.libclang ]);
+      rmgPython = "${extractionPython}/bin/python3";
+      rmg = (pkgs.makeRustPlatform { cargo = rust; rustc = rust; }).buildRustPackage {
+        pname = "homm3-rmg";
+        version = "0.1.0";
+        src = self;
+        cargoRoot = "tools";
+        buildAndTestSubdir = "tools";
+        cargoLock.lockFile = ./tools/Cargo.lock;
+        cargoBuildFlags = [ "-p" "homm3-rmg-cli" ];
+        # The tests run with cargo test in the development shell.
+        doCheck = false;
+        nativeBuildInputs = [ pkgs.rustPlatform.bindgenHook ];
+        env.HOMM3_PYTHON = rmgPython;
+      };
 
       # The build of docs/porting.md for Linux, with nixpkgs' Clang: the
       # `linux` preset configured, built
@@ -507,7 +537,7 @@
     in {
       packages.${system} = {
         default = both;
-        inherit linux wasm heroes3 windows play feel;
+        inherit linux wasm heroes3 windows play feel rmg;
         map-editor = mapEditor;
         map-editor-windows = windows.mapEditor;
         campaign-editor = campaignEditor;
@@ -519,6 +549,7 @@
 
       apps.${system} = {
         default = { type = "app"; program = "${both}/bin/homm3-build"; };
+        rmg = { type = "app"; program = "${rmg}/bin/homm3-rmg"; };
         linux = { type = "app"; program = "${linux}/bin/homm3-linux"; };
         wasm = { type = "app"; program = "${wasm}/bin/homm3-wasm"; };
         play = { type = "app"; program = "${play}/bin/homm3-play"; };
@@ -534,7 +565,8 @@
         default = linux;
         linux = (pkgs.mkShell.override { stdenv = pkgs.clangStdenv; }) {
           name = "homm3-linux";
-          nativeBuildInputs = linuxTools;
+          nativeBuildInputs = linuxTools ++ [ rust pkgs.rustPlatform.bindgenHook ];
+          HOMM3_PYTHON = rmgPython;
           buildInputs = linuxLibraries;
           HOMM3_IMGUI = imgui;
           hardeningDisable = [ "fortify" "stackprotector" ];

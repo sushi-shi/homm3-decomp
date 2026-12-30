@@ -177,6 +177,41 @@ See [Build and run on Linux](docs/porting.md#build-and-run-on-linux),
 [engine branch](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0#build-without-nix)
 says how to build the original editors.
 
+## Random map generator in Rust
+
+[`tools/`](tools) holds a Rust port of the game's random map generator,
+with the changes Horn of the Abyss made to it. It reads the `Data`
+directory of a Complete installation and writes `.h3m` maps for
+Restoration of Erathia, Armageddon's Blade and Shadow of Death. It runs
+without the game, Wine or Visual C++.
+
+Build the command-line tool in the Linux development shell.
+
+```sh
+nix develop
+cargo build --manifest-path tools/Cargo.toml -p homm3-rmg-cli --locked
+```
+
+The build reads the generator's tables from the C++ in `src/` with
+Clang. To generate a map, supply the path to your game data.
+
+```sh
+tools/target/debug/homm3-rmg generate --data /path/to/Data --output map.h3m \
+  --mode hotfix --seed 42 --size 72 --levels 2 --format sod --humans 2
+```
+
+`nix run .#rmg -- generate ...` builds and runs it in one step.
+Use `--mode retail` for the original rules or `--mode hotfix` for
+the generator fixes. Each run writes a `.rmg-replay` report that
+`homm3-rmg replay` can repeat. The [CLI guide](tools/homm3-rmg-cli/README.md)
+lists the options and limits.
+
+The [Rust library](tools/homm3-rmg) also reads HotA 1.8.1 templates,
+objects, artifacts and terrain from its archives. The command line uses
+Complete's data. Whole-map comparisons use the uncompressed map bytes.
+Full agreement with all recorded C++ runs and play in the game remain
+unverified.
+
 ## Reading the source
 
 | Folder | Contents |
@@ -188,6 +223,7 @@ says how to build the original editors.
 | [src/Dialogs](src/Dialogs) | The [dialogs](docs/dialogs.md) of the two editors, on every system |
 | [src/ResourceManager](src/ResourceManager) | Archives, sprites, bitmaps, fonts and sounds |
 | [include](include) | Headers |
+| [tools](tools) | The [Rust random map generator](#random-map-generator-in-rust), format readers and CLI, alongside the port’s build tools |
 | [vendor](vendor) | zlib |
 | [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |
 
