@@ -61,13 +61,8 @@ enum ELocatorLayout {
     SELECTION_PANEL_LEFT = 605
 };
 
-// Frames of the lists' pictures. In itpa.def the empty row and the mark
-// round the selected town come before the towns.
-enum ELocatorFrame {
-    EMPTY_BAR_FRAME = 0,
-    EMPTY_TOWN_FRAME = 0,
-    SELECTED_TOWN_FRAME = 1
-};
+// The frame of imobil.def and imana.def that shows an empty bar.
+enum { EMPTY_BAR_FRAME = 0 };
 
 // GoSolo remembers the local player's position while the computer plays.
 bool gbGoSoloTest = false;
@@ -443,7 +438,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_BAR_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
-    widgetId = HeroMovementId(FIRST_LIST_SLOT);
+    widgetId = HeroMovementId(0);
     for (i = 0; i < m_heroSlots; ++i) {
         Widgets.push_back(new iconWidget(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
@@ -457,7 +452,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_BAR_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
-    widgetId = HeroManaId(FIRST_LIST_SLOT);
+    widgetId = HeroManaId(0);
     for (i = 0; i < m_heroSlots; ++i) {
         Widgets.push_back(new iconWidget(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
@@ -478,7 +473,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_PORTRAIT_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
-    widgetId = TownIconId(FIRST_LIST_SLOT);
+    widgetId = TownIconId(0);
     for (i = 0; i < m_townSlots; ++i) {
         Widgets.push_back(new iconWidget(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
@@ -670,16 +665,14 @@ void TAdventureMapWindow::set_bottom_view(type_bottom_view_window* new_view)
 i32 TAdventureMapWindow::HeroSlotOf(i32 id, bool withBars) const
 {
     i32 slot = NO_LIST_SLOT;
-    if (id >= HeroPortraitId(FIRST_LIST_SLOT) && id < HeroPortraitId(m_heroSlots))
-        slot = id - HeroPortraitId(FIRST_LIST_SLOT);
-    else if (id >= HeroLocatorId(FIRST_LIST_SLOT) && id < HeroLocatorId(m_heroSlots))
-        slot = id - HeroLocatorId(FIRST_LIST_SLOT);
-    else if (withBars && id >= HeroMovementId(FIRST_LIST_SLOT)
-             && id < HeroMovementId(m_heroSlots))
-        slot = id - HeroMovementId(FIRST_LIST_SLOT);
-    else if (withBars && id >= HeroManaId(FIRST_LIST_SLOT)
-             && id < HeroManaId(m_heroSlots))
-        slot = id - HeroManaId(FIRST_LIST_SLOT);
+    if (id >= HeroPortraitId(0) && id < HeroPortraitId(m_heroSlots))
+        slot = id - HeroPortraitId(0);
+    else if (id >= HeroLocatorId(0) && id < HeroLocatorId(m_heroSlots))
+        slot = id - HeroLocatorId(0);
+    else if (withBars && id >= HeroMovementId(0) && id < HeroMovementId(m_heroSlots))
+        slot = id - HeroMovementId(0);
+    else if (withBars && id >= HeroManaId(0) && id < HeroManaId(m_heroSlots))
+        slot = id - HeroManaId(0);
     return slot;
 }
 
@@ -703,8 +696,8 @@ static i32 tall_button_help(i32 id)
 
 i32 TAdventureMapWindow::TownSlotOf(i32 id) const
 {
-    if (id >= TownIconId(FIRST_LIST_SLOT) && id < TownIconId(m_townSlots))
-        return id - TownIconId(FIRST_LIST_SLOT);
+    if (id >= TownIconId(0) && id < TownIconId(m_townSlots))
+        return id - TownIconId(0);
     return NO_LIST_SLOT;
 }
 
@@ -784,9 +777,9 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
     playerData* player = gpGame->GetLocalPlayer();
     // HD: a hero's movement bar names its movement points.
     if (advManager::ShowsAdventureHints()
-        && msg.codeY >= HeroMovementId(FIRST_LIST_SLOT)
+        && msg.codeY >= HeroMovementId(0)
         && msg.codeY < HeroMovementId(m_heroSlots)) {
-        const i32 slot = topHero + msg.codeY - HeroMovementId(FIRST_LIST_SLOT);
+        const i32 slot = topHero + msg.codeY - HeroMovementId(0);
         if (slot >= player->numHeroes || player->heroes[slot] == eHeroNone)
             return false;
         const hero* mapHero = gpGame->GetHero(player->heroes[slot]);
@@ -1018,7 +1011,7 @@ void TAdventureMapWindow::UpdateTownLocators(i32 top, bool drawWin,
             if (townId != NO_TOWN_ID && !gbAllBlack
                 && townId == player->currTown) {
                 BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-                                 TownIconId(slot), SELECTED_TOWN_FRAME);
+                                 TownIconId(slot), town::SELECTED_TOWN_FRAME);
                 DrawWindow(false, TownIconId(slot), TownIconId(slot));
                 break;
             }
@@ -1110,7 +1103,7 @@ void TAdventureMapWindow::UpdateTownLocator(i32 which, bool drawWinSect,
 
     if (empty || gbAllBlack) {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            TownIconId(which), EMPTY_TOWN_FRAME);
+            TownIconId(which), town::EMPTY_TOWN_FRAME);
         WidgetClearStatus(TownIconId(which), widget::WIDGET_ACTIVE);
     } else {
         WidgetSetStatus(TownIconId(which), widget::WIDGET_ACTIVE);
@@ -1122,7 +1115,7 @@ void TAdventureMapWindow::UpdateTownLocator(i32 which, bool drawWinSect,
         DrawWindow(false, TownIconId(which), TownIconId(which));
         if (!empty && !gbAllBlack && townId == player->currTown) {
             BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-                             TownIconId(which), SELECTED_TOWN_FRAME);
+                             TownIconId(which), town::SELECTED_TOWN_FRAME);
             DrawWindow(false, TownIconId(which), TownIconId(which));
         }
         if (update)
@@ -1143,7 +1136,7 @@ void TAdventureMapWindow::HighlightLocators(bool update)
         if (townId != NO_TOWN_ID && !gbAllBlack
             && townId == player->currTown) {
             BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-                             TownIconId(i), SELECTED_TOWN_FRAME);
+                             TownIconId(i), town::SELECTED_TOWN_FRAME);
             DrawWindow(update, TownIconId(i), TownIconId(i));
             break;
         }

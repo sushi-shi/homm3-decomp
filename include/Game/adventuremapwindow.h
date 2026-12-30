@@ -156,11 +156,8 @@ public:
     class bitmapBorder* m_heroPortraits[TALL_PANEL_HERO_SLOTS];
     class bitmapBorder* m_heroLocators[TALL_PANEL_HERO_SLOTS];
 
-    // A row of a list as it stands on the panel, counted from the top.
-    enum EListSlot {
-        NO_LIST_SLOT = -1,
-        FIRST_LIST_SLOT = 0
-    };
+    // No row of a list; the rows count from 0 at the panel's top.
+    enum { NO_LIST_SLOT = -1 };
     // Rows in the hero and town lists: five each, or eight heroes and seven
     // towns on the taller panel, which has no hero arrows.
     i32 HeroSlots() const { return m_heroSlots; }
