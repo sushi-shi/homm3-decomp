@@ -112,6 +112,18 @@ struct TRandomMapRestart {
 };
 static TRandomMapRestart g_randomMapRestart;
 
+// What was chosen for the computer players of a new random map (HD+,
+// RememberComputerChoices). Kept while the program runs, for the next
+// window too, until another template is chosen or the template's sizes
+// change with the islands.
+struct TComputerChoice {
+    TTownType town;
+    i32 heroIndex;
+    i32 startBonusIndex;
+};
+static TComputerChoice g_computerChoices[kNumPlayers];
+static bool g_computerChoicesKnown = false;
+
 namespace {
 
 // HD's layout of the window on the high-resolution interface (see the
@@ -2828,8 +2840,11 @@ void TSingleSelectionWindow::UpdateTemplateText(bool draw)
     textWidget* text = static_cast<textWidget*>(GetWidget(RMG_TEMPLATE_TEXT_ID));
     if (!text)
         return;
-    text->SetText(RandomMapTemplateCaption(RandomMapChoices().templateIndex,
-                                           RandomMapIslands()).c_str());
+    const std::string caption = RandomMapTemplateCaption(
+        RandomMapChoices().templateIndex, RandomMapIslands());
+    if (text->GetText()[0] && caption != text->GetText())
+        g_computerChoicesKnown = false;
+    text->SetText(caption.c_str());
     if (draw && m_inRandomMapOptions) {
         DrawWindow(false, RMG_TEMPLATE_BOX_ID, RMG_TEMPLATE_TEXT_ID);
         gpWindowManager->UpdateScreen(x + 161, y + 56, 232, 20);
@@ -3631,6 +3646,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         ++nextColor;
     }
 
+    RestoreComputerChoices();
     MakeHeroFilter();
     CheckFaces();
 
@@ -3665,6 +3681,7 @@ void TSingleSelectionWindow::TurnOffAdvancedOptions()
 {
     if ((loadGameMode && !IsMultiPlayer()) || saveGameMode)
         return;
+    RememberComputerChoices();
     if (!IsMultiPlayer())
         SetFocus(NO_WIDGET_ID);
     GetWidget(ADVANCED_BACKGROUND_ID)->hide();
@@ -5518,6 +5535,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
 
     switch (msg.codeY) {
     case BACK_ID:
+        RememberComputerChoices();
         // Leaving a network game's set-up ends the connection; HD+ asks
         // first.
         if (gbRemoteOn && !saveGameMode && !remoteClick && gHDOptions.active
@@ -7036,6 +7054,34 @@ bool TSingleSelectionWindow::PicksComputerHeroes() const
         && m_randomMapSelected && !loadGameMode && !saveGameMode;
 }
 
+// The game forgets the seats' choices whenever the set-up of a random map
+// changes. HD+ keeps those of the computer players: they are noted when
+// Advanced Options close, at Begin and at Back.
+void TSingleSelectionWindow::RememberComputerChoices()
+{
+    if (!PicksComputerHeroes() || m_regenerating)
+        return;
+    for (i32 i = 0; i < kNumPlayers; ++i) {
+        const CNetPlayerHandlerPlayer& player = netPlayerHandler.m_computerPlayers[i];
+        g_computerChoices[i].town = player.m_townType;
+        g_computerChoices[i].heroIndex = player.m_heroIndex;
+        g_computerChoices[i].startBonusIndex = player.m_startBonusIndex;
+    }
+    g_computerChoicesKnown = true;
+}
+
+void TSingleSelectionWindow::RestoreComputerChoices()
+{
+    if (!g_computerChoicesKnown || !PicksComputerHeroes())
+        return;
+    for (i32 i = 0; i < kNumPlayers; ++i) {
+        CNetPlayerHandlerPlayer& player = netPlayerHandler.m_computerPlayers[i];
+        player.m_townType = g_computerChoices[i].town;
+        player.m_heroIndex = g_computerChoices[i].heroIndex;
+        player.m_startBonusIndex = g_computerChoices[i].startBonusIndex;
+    }
+}
+
 bool TSingleSelectionWindow::HasOtherSeatHero(i32 pos, THeroID heroId)
 {
     for (i32 seat = 0; seat < kNumPlayers; ++seat) {
@@ -7360,6 +7406,8 @@ void TSingleSelectionWindow::SendPlayerFaces()
 // the network session to new arrivals.
 bool TSingleSelectionWindow::OnBeginGame()
 {
+    RememberComputerChoices();
+
     // With folders only a file's row starts a game; the button says so.
     if (ShowsFolders() && !m_randomMapSelected
             && (currentMap < 0 || currentMap >= static_cast<i32>(SelectionHeaders.size())

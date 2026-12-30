@@ -830,6 +830,10 @@ private:
     // the arrows for the hero too. (HD's host has them in a network game as
     // well; not done.)
     bool PicksComputerHeroes() const;
+    // The towns, heroes and bonuses chosen for the computer players of a
+    // new random map come back when Advanced Options open again.
+    void RememberComputerChoices();
+    void RestoreComputerChoices();
     // Whether another seat has the hero, and whether the hero arrows pass
     // over it for the seat's player.
     bool HasOtherSeatHero(i32 pos, THeroID heroId);
