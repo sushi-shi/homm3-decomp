@@ -341,7 +341,8 @@ bool switchMode(combatManager& battle, int digit)
     const int key = digit == MeleeDigit ? MeleeAttack : digit == ShotDigit ? RangedAttack : CastAttack;
     if (!setting(World::SettingAttackDigits) || digit < MeleeDigit || digit > SpellDigit || !who ||
         // The last figure of each side, the Astral Spirit, has no other attack.
-        who->armyType == CatalogCreatureAstralSpiritA || who->armyType == CatalogCreatureAstralSpiritD ||
+        who->armyType == TCreatureType(CatalogCreatureAstralSpiritA) ||
+        who->armyType == TCreatureType(CatalogCreatureAstralSpiritD) ||
         !battle.IsLocalHuman[battle.currControl] || !selectAttack(AttackChoice(key)))
         return false;
     show(battle, true);
