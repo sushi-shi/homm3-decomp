@@ -1,6 +1,7 @@
 #ifndef HOMM3_SCREENGEOMETRY_H
 #define HOMM3_SCREENGEOMETRY_H
 
+#include "fixed_ints.h"
 #include "screen.h"
 
 // The screen is measured once at start-up and keeps its size while the
@@ -38,62 +39,62 @@ struct TScreenGeometry {
     enum { MAP_VIEW_FRAME = 8 };
 
     // The real screen and its back buffer, in pixels.
-    int width;
-    int height;
+    i32 width;
+    i32 height;
     // How much larger than the canvas the screen is. Parts anchored to
     // the right or bottom edge move by this much.
-    int stretchX;
-    int stretchY;
+    i32 stretchX;
+    i32 stretchY;
     // Top-left corner of the centred 800 x 600 canvas.
-    int originX;
-    int originY;
+    i32 originX;
+    i32 originY;
     // Top-left corner and height of the battle window: the battlefield
     // and its control bar, 800 pixels wide. Screens at least 664 pixels
     // high also show a status line under the control bar, so the window
     // is 622 high and 11 pixels above centre there. A feature that makes
     // the window taller sets both values before the battle opens.
-    int battleX;
-    int battleY;
-    int battleHeight;
+    i32 battleX;
+    i32 battleY;
+    i32 battleHeight;
     // Top-left corner of the screens that open as framed popups (the
     // thieves guild, the campaign brief): up and to the left of the
     // canvas by a 32nd of the screen, but at least 4 pixels from its
     // edges.
-    int popupX;
-    int popupY;
+    i32 popupX;
+    i32 popupY;
 
     // The adventure map view: right and bottom edges in screen pixels
     // (left and top stay at 8), the number of visible columns and rows,
     // partly visible ones included, and the view cell that holds the
     // selected hero.
-    int mapViewRight;
-    int mapViewBottom;
-    int mapColumns;
-    int mapRows;
-    int heroColumn;
-    int heroRow;
+    i32 mapViewRight;
+    i32 mapViewBottom;
+    i32 mapColumns;
+    i32 mapRows;
+    i32 heroColumn;
+    i32 heroRow;
     // The view's height in cells as the event fades and the boat spells
     // measure it. The high-resolution layout counts the spare row below
     // the last visible one, so its event fades sit half a cell lower.
-    int mapRowsCounted;
+    i32 mapRowsCounted;
     // On screens at least 664 pixels high the right-hand panel is this
     // much taller (64 pixels): its hero and town lists and its button
     // block have more room, and the views below them, from the hero or
     // town summary down, move down by as much. 0 on smaller screens.
-    int panelExtraHeight;
+    i32 panelExtraHeight;
 
     // Some windows are placed and decorated for the larger screen even
     // when it is only 800 x 600.
     bool highResolutionLayout;
 
     TScreenGeometry();
-    void Compute(int screenWidth, int screenHeight, bool highResolution);
+    void Compute(i32 screenWidth, i32 screenHeight, bool highResolution);
 
     // The map view's size inside the 8-pixel frame, and the width redrawn
     // with it, from the screen's left edge.
-    int MapViewWidth() const { return mapViewRight - MAP_VIEW_FRAME; }
-    int MapViewHeight() const { return mapViewBottom - MAP_VIEW_FRAME; }
-    int MapUpdateWidth() const { return mapViewRight + MAP_VIEW_FRAME; }
+    i32 MapViewWidth() const { return mapViewRight - MAP_VIEW_FRAME; }
+    i32 MapViewHeight() const { return mapViewBottom - MAP_VIEW_FRAME; }
+    i32 MapUpdateWidth() const { return mapViewRight + MAP_VIEW_FRAME; }
 
     // Room for a frame round an 800 x 600 window.
     bool HasRoomForFrames() const

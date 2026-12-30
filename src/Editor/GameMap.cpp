@@ -45,13 +45,13 @@
 #include "retailobjecttype.h"
 
 // The zero bytes at the end of the map file.
-const unsigned int kNumMapTrailer = 124;
+const u32 kNumMapTrailer = 124;
 
 namespace {
 // The reserved bytes after the map's header, which the reader skips.
 void readMapReserved(TRawIStream& stream)
 {
-    signed char aReserved[kNumMapReserved];
+    i8 aReserved[kNumMapReserved];
     stream >> aReserved;
 }
 
@@ -59,7 +59,7 @@ void readMapReserved(TRawIStream& stream)
 struct TMapReserved {
     TMapReserved() { fill_n(m_aByte, sizeof(m_aByte), 0); }
 
-    signed char m_aByte[kNumMapReserved];
+    i8 m_aByte[kNumMapReserved];
 };
 
 // A land cell with water in any of the cells around it.
@@ -69,10 +69,10 @@ bool isBeachBorder(const TGameMap::TLayer& layer, const TTilePoint& loc)
         return false;
     bool abAdjacent[kNumDirs];
     computeAdjacentDirs(layer.getWidth(), layer.getHeight(), loc.x(), loc.y(), abAdjacent);
-    for (unsigned int dir = 0; dir < kNumDirs; dir++) {
+    for (u32 dir = 0; dir < kNumDirs; dir++) {
         if (!abAdjacent[dir])
             continue;
-        TTilePoint adjLoc = TPoint<int>(loc) + akAdjOffset[dir];
+        TTilePoint adjLoc = TPoint<i32>(loc) + akAdjOffset[dir];
         if (layer.getCell(adjLoc).getTerrainType() == eTerrainWater)
             return true;
     }
@@ -94,11 +94,11 @@ bool isBeachBorder(const TGameMap::TLayer& layer, const TTilePoint& loc)
 //             +-------+-------+-------+
 //     y       | 2,0   | 1,0   | 0,0   |  <- front row, the location
 //             +-------+-------+-------+     is cell 0,0
-void constructObjectHeightMap(const TGameObject& obj, unsigned int (&heightMap)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT])
+void constructObjectHeightMap(const TGameObject& obj, u32 (&heightMap)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT])
 {
-    for (unsigned int x = 0; x < obj.getWidth(); x++) {
-        unsigned int height = obj.getBUnderlay() ? 0 : 1;
-        unsigned int y = 0;
+    for (u32 x = 0; x < obj.getWidth(); x++) {
+        u32 height = obj.getBUnderlay() ? 0 : 1;
+        u32 y = 0;
         for (;;) {
             if (obj.getBCellPlaced(x, y))
                 heightMap[x][y] = height;
@@ -124,19 +124,19 @@ void constructObjectHeightMap(const TGameObject& obj, unsigned int (&heightMap)[
 // The object types the map caps: each info's type, its ordinal in the
 // bookkeeping's counts and its cap.
 struct TCappedObjectTypeInfo {
-    TCappedObjectTypeInfo(int type, unsigned int ordinal, unsigned int cap)
+    TCappedObjectTypeInfo(i32 type, u32 ordinal, u32 cap)
         : m_type(type), m_ordinal(ordinal), m_cap(cap) {}
 
-    int m_type;
-    unsigned int m_ordinal;
-    unsigned int m_cap;
+    i32 m_type;
+    u32 m_ordinal;
+    u32 m_cap;
 };
 
-class TCappedObjectTypeInfoMap : public std::map<int, const TCappedObjectTypeInfo*> {
+class TCappedObjectTypeInfoMap : public std::map<i32, const TCappedObjectTypeInfo*> {
 public:
     TCappedObjectTypeInfoMap();
 
-    unsigned int getNumInfos() const { return _m_aInfo.size(); }
+    u32 getNumInfos() const { return _m_aInfo.size(); }
 
 private:
     std::vector<TCappedObjectTypeInfo> _m_aInfo;
@@ -151,15 +151,15 @@ inline const TCappedObjectTypeInfoMap& getCappedObjectTypeInfoMap()
 
 // One type and its cap.
 struct TCappedObjectType {
-    int m_type;
-    unsigned int m_cap;
+    i32 m_type;
+    u32 m_cap;
 };
 
 // Types sharing one cap.
-template<unsigned int N>
+template<u32 N>
 struct TCappedObjectTypeGroup {
-    int m_aType[N];
-    unsigned int m_cap;
+    i32 m_aType[N];
+    u32 m_cap;
 };
 
 static const TCappedObjectType akCappedObjectTypes[] = {
@@ -205,14 +205,14 @@ static const TCappedObjectTypeGroup<5> akCappedObjectTypeQuintuples[] = {
 // one info.
 TCappedObjectTypeInfoMap::TCappedObjectTypeInfoMap()
 {
-    const unsigned int kNumSingles = sizeof(akCappedObjectTypes) / sizeof(akCappedObjectTypes[0]);
-    const unsigned int kNumPairs = sizeof(akCappedObjectTypePairs) / sizeof(akCappedObjectTypePairs[0]);
-    const unsigned int kNumTriples = sizeof(akCappedObjectTypeTriples) / sizeof(akCappedObjectTypeTriples[0]);
-    const unsigned int kNumQuintuples =
+    const u32 kNumSingles = sizeof(akCappedObjectTypes) / sizeof(akCappedObjectTypes[0]);
+    const u32 kNumPairs = sizeof(akCappedObjectTypePairs) / sizeof(akCappedObjectTypePairs[0]);
+    const u32 kNumTriples = sizeof(akCappedObjectTypeTriples) / sizeof(akCappedObjectTypeTriples[0]);
+    const u32 kNumQuintuples =
         sizeof(akCappedObjectTypeQuintuples) / sizeof(akCappedObjectTypeQuintuples[0]);
     _m_aInfo.reserve(kNumSingles + kNumPairs + kNumTriples + kNumQuintuples);
-    int ordinal = 0;
-    unsigned int i;
+    i32 ordinal = 0;
+    u32 i;
     for (i = 0; i < kNumSingles; i++)
         _m_aInfo.push_back(TCappedObjectTypeInfo(akCappedObjectTypes[i].m_type, ordinal++, akCappedObjectTypes[i].m_cap));
     for (i = 0; i < kNumPairs; i++)
@@ -358,40 +358,40 @@ public:
     };
     enum { s_kMaxNameLen = 30, s_kMaxDescLen = 300, s_kMaxRumors = 30 };
 
-    static const unsigned int _s_akDimension[TGameMap::s_kNumSizes];
+    static const u32 _s_akDimension[TGameMap::s_kNumSizes];
     static const TMapLayerObjectID s_kInvalidObjID;
     // The factory every map creates its objects with (TGameMap::
     // setObjectFactory).
     static const TObjectFactory* _s_pObjectFactory;
 
     _TImpl(TClient* pClient, EGameVersion version, TSize size, bool bTwoLayer);
-    _TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, int fileVersion);
+    _TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion);
     ~_TImpl();
 
     void importText(istream* pIStream);
     void exportText(ostream* pOStream) const;
     void save(streambuf* pStreamBuf) const;
 
-    TLayer* getPLayer(unsigned int num) { return &_m_aLayer[num]; }
+    TLayer* getPLayer(u32 num) { return &_m_aLayer[num]; }
     TLayer* getPLayer(bool bSecondLayer);
-    const TLayer* getPLayer(unsigned int num) const { return &_m_aLayer[num]; }
+    const TLayer* getPLayer(u32 num) const { return &_m_aLayer[num]; }
     const TLayer* getPLayer(bool bSecondLayer) const { return getPLayer(bSecondLayer ? 1U : 0U); }
     const TLayer& getLayer(bool bSecondLayer) const { return *getPLayer(bSecondLayer); }
-    const TLayer& getLayer(unsigned int num) const { return *getPLayer(num); }
+    const TLayer& getLayer(u32 num) const { return *getPLayer(num); }
     EGameVersion getVersion() const { return _m_version; }
-    unsigned int getWidth() const { return _s_akDimension[_m_size]; }
-    unsigned int getHeight() const { return _s_akDimension[_m_size]; }
+    u32 getWidth() const { return _s_akDimension[_m_size]; }
+    u32 getHeight() const { return _s_akDimension[_m_size]; }
     bool isTwoLayer() const { return _m_bTwoLayer; }
-    const TGameObject* getPObject(bool bSecondLayer, unsigned int objID) const;
+    const TGameObject* getPObject(bool bSecondLayer, u32 objID) const;
     const TGameObject* getPObject(const TMapObjectRef& objRef) const
     {
         return getPObject(objRef.getBSecondLayer(), objRef.getObjectID());
     }
-    TTilePoint getObjectLoc(bool bSecondLayer, unsigned int objID) const
+    TTilePoint getObjectLoc(bool bSecondLayer, u32 objID) const
     {
         return getLayer(bSecondLayer).getObjectLoc(objID);
     }
-    TMapObjectRef getLinkableObjectRef(int linkID) const;
+    TMapObjectRef getLinkableObjectRef(i32 linkID) const;
 
     const string& getName() const { return _m_pProperties->m_name; }
     void setName(const string& newName);
@@ -399,8 +399,8 @@ public:
     void setDesc(const string& newDesc);
     TDifficulty getDifficulty() const { return _m_pProperties->m_difficulty; }
     void setDifficulty(TDifficulty newDifficulty) { _m_pProperties->m_difficulty = newDifficulty; }
-    unsigned int getMaxHeroLevel() const { return _m_pProperties->m_maxHeroLevel; }
-    void setMaxHeroLevel(unsigned int newMaxHeroLevel) { _m_pProperties->m_maxHeroLevel = newMaxHeroLevel; }
+    u32 getMaxHeroLevel() const { return _m_pProperties->m_maxHeroLevel; }
+    void setMaxHeroLevel(u32 newMaxHeroLevel) { _m_pProperties->m_maxHeroLevel = newMaxHeroLevel; }
     const TArray<TPlayerInfo, kNumPlayers>& getPlayers() const { return *_m_pProperties->m_paPlayer; }
     void setPlayers(const TArray<TPlayerInfo, kNumPlayers>& newPlayers);
     const TTeamInfo& getTeamInfo() const { return *_m_pProperties->m_pTeamInfo; }
@@ -427,26 +427,26 @@ public:
     const THeroPrototype& getHeroPrototype(THeroID heroID) const { return (*_m_pProperties->m_aHeroPrototype)[heroID]; }
     void setHeroPrototype(THeroID heroID, const THeroPrototype& newPrototype);
     bool isPlayerPresent(TPlayer player) const { return _m_apPlayerBookkeeping[player]->m_numUnits > 0; }
-    unsigned int getNumPlayableSlots() const { return _m_pBookkeeping->m_numPlayableSlots; }
+    u32 getNumPlayableSlots() const { return _m_pBookkeeping->m_numPlayableSlots; }
 
     TMapLayerObjectID placeObject(bool bSecondLayer, auto_ptr<TGameObject> pObj, const TTilePoint& loc,
                                   TTileExtent* pUpdatedExtent);
-    void removeObject(bool bSecondLayer, unsigned int objID, TTileExtent* pUpdatedExtent);
+    void removeObject(bool bSecondLayer, u32 objID, TTileExtent* pUpdatedExtent);
     TMapLayerObjectID insertObject(bool bSecondLayer, auto_ptr<TGameObject> pObj, const TTilePoint& loc);
-    void eraseObject(bool bSecondLayer, unsigned int objID);
-    void floatObject(bool bSecondLayer, unsigned int objID, TTileExtent* pUpdatedExtent);
-    void unfloatObject(bool bSecondLayer, unsigned int x, unsigned int y, TTileExtent* pUpdatedExtent);
+    void eraseObject(bool bSecondLayer, u32 objID);
+    void floatObject(bool bSecondLayer, u32 objID, TTileExtent* pUpdatedExtent);
+    void unfloatObject(bool bSecondLayer, u32 x, u32 y, TTileExtent* pUpdatedExtent);
     void removeFloatingObject(bool bSecondLayer);
-    bool onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned int y, TTerrainType oldTerrainType,
+    bool onTerrainTypeChanged(bool bSecondLayer, u32 x, u32 y, TTerrainType oldTerrainType,
                               TTileExtent* pUpdatedExtent);
-    void setPlaceholderHeroID(bool bSecondLayer, unsigned int objID, THeroID newHeroID);
-    void clearPlaceholderHeroID(bool bSecondLayer, unsigned int objID);
-    void setPlaceholderOwner(bool bSecondLayer, unsigned int objID, TPlayer newOwner);
-    void setHeroID(bool bSecondLayer, unsigned int objID, THeroID newHeroID);
-    void setHeroOwner(bool bSecondLayer, unsigned int objID, TPlayer newOwner);
-    void setVisitingHero(const THero* pHero, bool bSecondLayer, unsigned int objID);
-    void removeVisitingHero(bool bSecondLayer, unsigned int objID);
-    void setTownOwner(TPlayer newOwner, bool bSecondLayer, unsigned int objID);
+    void setPlaceholderHeroID(bool bSecondLayer, u32 objID, THeroID newHeroID);
+    void clearPlaceholderHeroID(bool bSecondLayer, u32 objID);
+    void setPlaceholderOwner(bool bSecondLayer, u32 objID, TPlayer newOwner);
+    void setHeroID(bool bSecondLayer, u32 objID, THeroID newHeroID);
+    void setHeroOwner(bool bSecondLayer, u32 objID, TPlayer newOwner);
+    void setVisitingHero(const THero* pHero, bool bSecondLayer, u32 objID);
+    void removeVisitingHero(bool bSecondLayer, u32 objID);
+    void setTownOwner(TPlayer newOwner, bool bSecondLayer, u32 objID);
     void linkGeneratorToTown(const TMapObjectRef& generatorRef, const TMapObjectRef& townRef);
     void unlinkGenerator(const TMapObjectRef& generatorRef);
     void setQuest(const TMapObjectRef& questLocationRef, auto_ptr<TQuest> pQuest);
@@ -454,10 +454,10 @@ public:
     void removeSecondLayer();
     void addSecondLayer();
     void setVersion(EGameVersion newVersion);
-    const TLinkableObject* getPLinkableObject(int linkID) const;
+    const TLinkableObject* getPLinkableObject(i32 linkID) const;
     auto_ptr<TGameObject> createObject(const TObjectType& objType, TPlayer player) const;
     bool canCreate(const TObjectType& objType, TPlayer player) const;
-    auto_ptr<TGameObject> reconstructObject(streambuf* pStreamBuf, int version) const;
+    auto_ptr<TGameObject> reconstructObject(streambuf* pStreamBuf, i32 version) const;
     set<THeroID> getAvailableHeroesInClass(THeroClass heroClass) const;
 
     bitset<kNumHeroes> getHeroesOnMap() const { return _m_pBookkeeping->m_heroesOnMap; }
@@ -466,22 +466,22 @@ public:
     {
         return _m_apPlayerBookkeeping[player]->m_townRefs;
     }
-    unsigned int getNumTownsOnMap() const { return _m_pBookkeeping->m_numTowns; }
+    u32 getNumTownsOnMap() const { return _m_pBookkeeping->m_numTowns; }
     bool isGrailOnMap() const { return _m_pBookkeeping->m_bGrailPlaced; }
-    unsigned int getNumObelisksOnMap() const;
+    u32 getNumObelisksOnMap() const;
     TPlayerInfo::TTownTypes getDefaultTownTypes(TPlayer player) const;
 
-    bool isValidPlacement(const TGameObject& obj, bool bSecondLayer, unsigned int x, unsigned int y) const
+    bool isValidPlacement(const TGameObject& obj, bool bSecondLayer, u32 x, u32 y) const
     {
         return _isValidPlacement(getLayer(bSecondLayer), obj, x, y);
     }
 
-    static bool _isValidPlacement(const TLayer& layer, const TGameObject& obj, unsigned int x, unsigned int y);
-    static bool _isValidShipyardPlacement(const TLayer& layer, const TGameObject& shipyard, unsigned int x,
-                                          unsigned int y);
+    static bool _isValidPlacement(const TLayer& layer, const TGameObject& obj, u32 x, u32 y);
+    static bool _isValidShipyardPlacement(const TLayer& layer, const TGameObject& shipyard, u32 x,
+                                          u32 y);
 
-    bool _isOnMap(const TGameObject& obj, unsigned int x, unsigned int y) const;
-    void _removeObjectHelper(bool bSecondLayer, unsigned int objID);
+    bool _isOnMap(const TGameObject& obj, u32 x, u32 y) const;
+    void _removeObjectHelper(bool bSecondLayer, u32 objID);
 
     // Placement dispatches over the same kinds: each kind's checks may
     // adjust or refuse the new object before the layer takes it, and the
@@ -550,7 +550,7 @@ public:
     void _assignUniqueLinkID(TLinkableObject* pLinkable) const;
 
     template <class TObject, class TRest>
-    void _onObjectAdded(const TGameObject& obj, bool bSecondLayer, unsigned int objID,
+    void _onObjectAdded(const TGameObject& obj, bool bSecondLayer, u32 objID,
                         TObjectTypeList<TObject, TRest>*)
     {
         if (const TObject* pObj = dynamic_cast<const TObject*>(&obj))
@@ -559,36 +559,36 @@ public:
             _onObjectAdded(obj, bSecondLayer, objID, static_cast<TRest*>(NULL));
     }
     // A town brings its visiting hero along.
-    void _onObjectAdded(const TGameObject& obj, bool bSecondLayer, unsigned int objID, TObjectTypesFromTown*);
-    void _onObjectAdded(const TGameObject& obj, bool bSecondLayer, unsigned int objID, TNoObjectTypes*)
+    void _onObjectAdded(const TGameObject& obj, bool bSecondLayer, u32 objID, TObjectTypesFromTown*);
+    void _onObjectAdded(const TGameObject& obj, bool bSecondLayer, u32 objID, TNoObjectTypes*)
     {
         _onGeneralObjectAdded(obj, bSecondLayer, objID);
     }
-    void _onObjectAdded(const THeroPlaceholder* pPlaceholder, bool bSecondLayer, unsigned int objID)
+    void _onObjectAdded(const THeroPlaceholder* pPlaceholder, bool bSecondLayer, u32 objID)
     {
         _onHeroPlaceholderAdded(pPlaceholder, bSecondLayer, objID);
     }
-    void _onObjectAdded(const TRandomHero* pHero, bool bSecondLayer, unsigned int objID)
+    void _onObjectAdded(const TRandomHero* pHero, bool bSecondLayer, u32 objID)
     {
         _onRandomHeroAdded(pHero, bSecondLayer, objID);
     }
-    void _onObjectAdded(const TIdentifiedHero* pHero, bool bSecondLayer, unsigned int objID)
+    void _onObjectAdded(const TIdentifiedHero* pHero, bool bSecondLayer, u32 objID)
     {
         _onIdentifiedHeroAdded(pHero, bSecondLayer, objID);
     }
-    void _onObjectAdded(const THolyGrail* pHolyGrail, bool bSecondLayer, unsigned int objID)
+    void _onObjectAdded(const THolyGrail* pHolyGrail, bool bSecondLayer, u32 objID)
     {
         _onHolyGrailAdded(pHolyGrail, bSecondLayer, objID);
     }
-    void _onObjectAdded(const TLinkableObject* pLinkable, bool bSecondLayer, unsigned int objID)
+    void _onObjectAdded(const TLinkableObject* pLinkable, bool bSecondLayer, u32 objID)
     {
         _onLinkableAdded(pLinkable, bSecondLayer, objID);
     }
-    void _onObjectAdded(const TQuestLocation* pQuestLocation, bool bSecondLayer, unsigned int objID)
+    void _onObjectAdded(const TQuestLocation* pQuestLocation, bool bSecondLayer, u32 objID)
     {
         _onGeneralObjectAdded(*pQuestLocation, bSecondLayer, objID);
     }
-    void _onObjectAdded(const TGameObject* pObj, bool bSecondLayer, unsigned int objID)
+    void _onObjectAdded(const TGameObject* pObj, bool bSecondLayer, u32 objID)
     {
         _onGeneralObjectAdded(*pObj, bSecondLayer, objID);
     }
@@ -612,48 +612,48 @@ public:
     void _onRemovingObject(const TLinkableObject* pLinkable) { _onRemovingLinkable(pLinkable); }
     void _onRemovingObject(const TGameObject* pObj) { _onRemovingGeneralObject(*pObj); }
 
-    void _onGeneralObjectAdded(const TGameObject& obj, bool bSecondLayer, unsigned int objID);
+    void _onGeneralObjectAdded(const TGameObject& obj, bool bSecondLayer, u32 objID);
     void _onRemovingGeneralObject(const TGameObject& obj);
-    void _registerLinkable(const TLinkableObject& linkable, bool bSecondLayer, unsigned int objID);
-    void _onLinkableAdded(const TLinkableObject* pLinkable, bool bSecondLayer, unsigned int objID);
+    void _registerLinkable(const TLinkableObject& linkable, bool bSecondLayer, u32 objID);
+    void _onLinkableAdded(const TLinkableObject* pLinkable, bool bSecondLayer, u32 objID);
     void _unregisterLinkable(const TLinkableObject& linkable);
     void _onRemovingLinkable(const TLinkableObject* pLinkable);
-    void _onPlayableAdded(const TPlayableObject* pPlayable, bool bSecondLayer, unsigned int objID);
+    void _onPlayableAdded(const TPlayableObject* pPlayable, bool bSecondLayer, u32 objID);
     void _onRemovingPlayable(const TPlayableObject* pPlayable);
-    void _onTownAdded(const TTown* pTown, bool bSecondLayer, unsigned int objID);
+    void _onTownAdded(const TTown* pTown, bool bSecondLayer, u32 objID);
     void _onRemovingTown(const TTown* pTown);
-    void _onBasicHeroAdded(const TBasicHero* pHero, bool bSecondLayer, unsigned int objID);
+    void _onBasicHeroAdded(const TBasicHero* pHero, bool bSecondLayer, u32 objID);
     void _onRemovingBasicHero(const TBasicHero* pHero);
     // The THero level of the family: a hero is linkable and a basic hero.
-    void _onHeroAdded(const THero* pHero, bool bSecondLayer, unsigned int objID)
+    void _onHeroAdded(const THero* pHero, bool bSecondLayer, u32 objID)
     {
         _registerLinkable(*pHero, bSecondLayer, objID);
         _onBasicHeroAdded(pHero, bSecondLayer, objID);
     }
-    void _onHeroPlaceholderAdded(const THeroPlaceholder* pPlaceholder, bool bSecondLayer, unsigned int objID);
+    void _onHeroPlaceholderAdded(const THeroPlaceholder* pPlaceholder, bool bSecondLayer, u32 objID);
     void _onRemovingHeroPlaceholder(const THeroPlaceholder* pPlaceholder);
-    void _onRandomHeroAdded(const TRandomHero* pHero, bool bSecondLayer, unsigned int objID);
+    void _onRandomHeroAdded(const TRandomHero* pHero, bool bSecondLayer, u32 objID);
     void _onRemovingRandomHero(const TRandomHero* pHero);
-    void _onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool bSecondLayer, unsigned int objID);
+    void _onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool bSecondLayer, u32 objID);
     void _onRemovingIdentifiedHero(const TIdentifiedHero* pHero);
-    void _onHolyGrailAdded(const THolyGrail* pHolyGrail, bool bSecondLayer, unsigned int objID);
+    void _onHolyGrailAdded(const THolyGrail* pHolyGrail, bool bSecondLayer, u32 objID);
     void _onRemovingHolyGrail(const THolyGrail* pHolyGrail);
     bool _isMapPlayable() const;
     bool _isValid(const TVictoryCondition* pVC) const;
     bool _isValid(const TLossCondition* pLC) const;
     bool _isHeroAvailable(THeroID heroID) const;
     THeroID _pickRandomHero(THeroClass heroClass) const;
-    unsigned int _pickAvailableTeam() const;
+    u32 _pickAvailableTeam() const;
     void _makeLinkIDUnique(TLinkableObject& linkable) const;
-    const TLinkableObject* _findLinkableObject(unsigned int linkID) const;
-    bool _isRandomTownLink(unsigned int linkID) const;
+    const TLinkableObject* _findLinkableObject(u32 linkID) const;
+    bool _isRandomTownLink(u32 linkID) const;
 
     void _getObjectLoc(const TMapObjectRef& objRef, TMapLoc* pLoc) const;
-    void _readHeroSettings(TRawIStream* pIStream, int version);
+    void _readHeroSettings(TRawIStream* pIStream, i32 version);
     const TNonRandomHero* _findPlayersNonRandomHero(TPlayer player) const;
     const TIdentifiedHero* _findHero(THeroID heroID) const;
-    auto_ptr<TGameObject> _createObject(const TObjectType& objType, TRawIStream* pIStream, int version) const;
-    void _writeHeroSettings(TRawOStream* pOStream, int version) const;
+    auto_ptr<TGameObject> _createObject(const TObjectType& objType, TRawIStream* pIStream, i32 version) const;
+    void _writeHeroSettings(TRawOStream* pOStream, i32 version) const;
     TMapObjectRef _findObject(const TMapLoc& loc, bool (*pfnPredicate)(const TGameObject&)) const;
     auto_ptr<TVictoryCondition> _reconstructVictoryCondition(const TVictoryConditionData& vcData) const;
     auto_ptr<TLossCondition> _reconstructLossCondition(const TLossConditionData& lcData) const;
@@ -675,7 +675,7 @@ private:
         string m_name;
         string m_desc;
         TDifficulty m_difficulty;
-        unsigned int m_maxHeroLevel;
+        u32 m_maxHeroLevel;
         TRefCountingPtr<TArray<TPlayerInfo, kNumPlayers> > m_paPlayer;
         TRefCountingPtr<TTeamInfo> m_pTeamInfo;
         TRefCountingPtr<vector<TRumor> > m_paRumor;
@@ -693,11 +693,11 @@ private:
     struct _TBookkeeping {
         _TBookkeeping();
 
-        unsigned int m_numPlayableSlots;
-        unsigned int m_numTowns;
-        unsigned int m_numHeroes;
+        u32 m_numPlayableSlots;
+        u32 m_numTowns;
+        u32 m_numHeroes;
         bool m_bGrailPlaced;
-        vector<unsigned int> m_aNumObjsOfCappedType;
+        vector<u32> m_aNumObjsOfCappedType;
         bitset<kNumHeroes> m_heroesOnMap;
         TRefCountingPtr<map<THeroID, TMapObjectRef> > m_paHeroRef;
     };
@@ -706,16 +706,16 @@ private:
     struct _TPlayerBookkeeping {
         _TPlayerBookkeeping();
 
-        unsigned int m_numUnits;
+        u32 m_numUnits;
         set<TMapObjectRef> m_townRefs;
-        unsigned int m_numRandomTowns;
-        TArray<unsigned int, kNumTownTypes> m_aNumTownsOfType;
-        unsigned int m_numHeroes;
-        unsigned int m_numRandomHeroes;
-        unsigned int m_numHeroPlaceholders;
+        u32 m_numRandomTowns;
+        TArray<u32, kNumTownTypes> m_aNumTownsOfType;
+        u32 m_numHeroes;
+        u32 m_numRandomHeroes;
+        u32 m_numHeroPlaceholders;
         TRefCountingPtr<set<THeroID> > m_paHeroID;
         TRefCountingPtr<set<THeroID> > m_paHeroPlaceholderID;
-        TArray<unsigned int, kNumTownTypes> m_aNumHeroesOfType;
+        TArray<u32, kNumTownTypes> m_aNumHeroesOfType;
     };
 
     TClient* _m_pClient;
@@ -726,7 +726,7 @@ private:
     vector<TLayer> _m_aLayer;
     TRefCountingPtr<_TBookkeeping> _m_pBookkeeping;
     TArray<TRefCountingPtr<_TPlayerBookkeeping>, kNumPlayers> _m_apPlayerBookkeeping;
-    TRefCountingPtr<map<unsigned int, TMapObjectRef> > _m_paLinkableObjectRef;
+    TRefCountingPtr<map<u32, TMapObjectRef> > _m_paLinkableObjectRef;
 };
 
 TPlaceObjFailureTooManyHeroesOnMap::TPlaceObjFailureTooManyHeroesOnMap()
@@ -1056,11 +1056,11 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
     : _m_pClient(pClient), _m_version(version), _m_size(size), _m_bTwoLayer(bTwoLayer)
 {
     assert(_m_pClient != NULL);
-    assert((int)_m_size >= (int)0 && (int)_m_size < (int)s_kNumSizes);
+    assert((i32)_m_size >= (i32)0 && (i32)_m_size < (i32)s_kNumSizes);
     _m_aLayer.resize(_m_bTwoLayer ? 2 : 1, TLayer(_m_size));
     bool THeroTraits::* availableMember = _m_version >= GAME_VERSION_AB
         ? &THeroTraits::m_availableInExpansion : &THeroTraits::m_availableInOriginal;
-    for (unsigned int heroID = 0; heroID < kNumHeroes; heroID++) {
+    for (u32 heroID = 0; heroID < kNumHeroes; heroID++) {
         const THeroTraits& traits = akHeroTraits[heroID];
         _m_pProperties->m_disabledHeroes[heroID] =
             traits.m_special || !(traits.*availableMember);
@@ -1071,7 +1071,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // cells, the object types and the objects (a town's visiting hero follows
 // it at its location), the timed events, then the players, teams,
 // conditions and the heroes the edition and the map leave available.
-TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, int fileVersion)
+TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion)
     : _m_pClient(pClient), _m_version(version)
 {
     assert(_m_pClient != NULL);
@@ -1080,7 +1080,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
     TGameMapHeader header(stream, fileVersion);
     readMapReserved(stream);
     _m_size = TSize(find(_s_akDimension, _s_akDimension + s_kNumSizes, header.m_dimension) - _s_akDimension);
-    assert((int)_m_size >= (int)0 && (int)_m_size < (int)s_kNumSizes);
+    assert((i32)_m_size >= (i32)0 && (i32)_m_size < (i32)s_kNumSizes);
     _m_bTwoLayer = header.m_bTwoLayer;
     _m_pProperties->m_name = header.m_name;
     if (_m_pProperties->m_name.size() > s_kMaxNameLen)
@@ -1090,7 +1090,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         _m_pProperties->m_desc.erase(s_kMaxDescLen);
     _m_pProperties->m_difficulty = TDifficulty(header.m_difficulty);
     _m_pProperties->m_maxHeroLevel = header.m_maxHeroLevel;
-    for (map<int, TGameMapHeader::TCustomHero>::const_iterator pCustomHero = header.m_customHeroes.begin();
+    for (map<i32, TGameMapHeader::TCustomHero>::const_iterator pCustomHero = header.m_customHeroes.begin();
          pCustomHero != header.m_customHeroes.end(); ++pCustomHero) {
         THeroPrototype& prototype = (*_m_pProperties->m_aHeroPrototype)[pCustomHero->first];
         if (pCustomHero->second.m_portrait != -1)
@@ -1133,21 +1133,21 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
     readCellData(stream, &_m_aLayer[0]);
     if (_m_bTwoLayer)
         readCellData(stream, &_m_aLayer[1]);
-    long numObjTypes;
+    i32 numObjTypes;
     stream >> numObjTypes;
     vector<TObjectType> tempObjTypeTable;
     tempObjTypeTable.resize(numObjTypes, TObjectType());
     vector<TObjectType>::iterator iter = tempObjTypeTable.begin();
     while (numObjTypes-- > 0)
         stream >> *iter++;
-    long numObjs;
+    i32 numObjs;
     stream >> numObjs;
     if (numObjs > 0) {
-        unsigned char x;
-        unsigned char y;
-        unsigned char layerNum;
-        long typeID;
-        signed char aObjReserved[kNumObjectReserved];
+        u8 x;
+        u8 y;
+        u8 layerNum;
+        i32 typeID;
+        i8 aObjReserved[kNumObjectReserved];
         stream >> x >> y >> layerNum >> typeID >> aObjReserved;
         for (;;) {
             assert(layerNum == 0 || (_m_bTwoLayer && layerNum == 1));
@@ -1167,10 +1167,10 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
             if (--numObjs <= 0)
                 break;
             if (dynamic_cast<TTown*>(pPlacedObj) != NULL) {
-                unsigned char nextX;
-                unsigned char nextY;
-                unsigned char nextLayerNum;
-                long nextTypeID;
+                u8 nextX;
+                u8 nextY;
+                u8 nextLayerNum;
+                i32 nextTypeID;
                 stream >> nextX >> nextY >> nextLayerNum >> nextTypeID >> aObjReserved;
                 if (nextX == x && nextY == y && nextLayerNum == layerNum
                     && (tempObjTypeTable[nextTypeID].getType() == HERO
@@ -1193,11 +1193,11 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
             }
         }
     }
-    long numTimedEvents = readValue<long>(stream);
+    i32 numTimedEvents = readValue<i32>(stream);
     _m_pProperties->getPTimedEvents()->resize(numTimedEvents);
-    for (unsigned int event = 0; event < numTimedEvents; event++)
+    for (u32 event = 0; event < numTimedEvents; event++)
         (*_m_pProperties->m_paTimedEvent)[event].read(&stream, fileVersion);
-    for (int player = 0; player < kNumPlayers; player++) {
+    for (i32 player = 0; player < kNumPlayers; player++) {
         const TGameMapHeader::TPlayerSlot& slot = header.m_aPlayer[player];
         TPlayerInfo& playerInfo = (*_m_pProperties->m_paPlayer)[player];
         if (playerInfo.getBPresent()) {
@@ -1221,7 +1221,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         TTeamInfo& teamInfo = *_m_pProperties->m_pTeamInfo;
         teamInfo.setBHasTeams(true);
         teamInfo.setNumTeams(header.m_numTeams);
-        for (int player = 0; player < kNumPlayers; player++)
+        for (i32 player = 0; player < kNumPlayers; player++)
             teamInfo.setPlayerTeam(TPlayer(player), header.m_aTeam[player]);
     }
     _m_pProperties->m_pVictoryCondition = _reconstructVictoryCondition(header.m_vcData);
@@ -1230,7 +1230,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         ? &THeroTraits::m_availableInExpansion : &THeroTraits::m_availableInOriginal;
     if (fileVersion >= 18) {
         bitset<kNumHeroes> heroesOnMap = getHeroesOnMap();
-        for (int heroID = 0; heroID < kNumHeroes; heroID++) {
+        for (i32 heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!heroesOnMap[heroID]
                 && (!header.m_availableHeroes[heroID]
                     || !(akHeroTraits[heroID].*availableMember)
@@ -1239,7 +1239,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
         }
     } else {
         bitset<kNumHeroes> heroesOnMap = getHeroesOnMap();
-        for (int heroID = 0; heroID < kNumHeroes; heroID++) {
+        for (i32 heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!heroesOnMap[heroID]
                 && (akHeroTraits[heroID].m_special
                     || !(akHeroTraits[heroID].*availableMember)))
@@ -1315,7 +1315,7 @@ TMapLayerObjectID TGameMap::_TImpl::placeObject(bool bSecondLayer, auto_ptr<TGam
     return _placeObject(bSecondLayer, pObj.release(), loc, pUpdatedExtent, static_cast<TBookkeptObjectTypes*>(NULL));
 }
 
-void TGameMap::_TImpl::removeObject(bool bSecondLayer, unsigned int objID, TTileExtent* pUpdatedExtent)
+void TGameMap::_TImpl::removeObject(bool bSecondLayer, u32 objID, TTileExtent* pUpdatedExtent)
 {
     assert(pUpdatedExtent != NULL);
     assert(!bSecondLayer || _m_bTwoLayer);
@@ -1336,12 +1336,12 @@ TGameMap::TLayer* TGameMap::_TImpl::getPLayer(bool bSecondLayer)
     return &_m_aLayer[bSecondLayer ? 1U : 0U];
 }
 
-void TGameMap::_TImpl::eraseObject(bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::eraseObject(bool bSecondLayer, u32 objID)
 {
     getPLayer(bSecondLayer)->_removeObject(objID);
 }
 
-void TGameMap::_TImpl::floatObject(bool bSecondLayer, unsigned int objID, TTileExtent* pUpdatedExtent)
+void TGameMap::_TImpl::floatObject(bool bSecondLayer, u32 objID, TTileExtent* pUpdatedExtent)
 {
     assert(pUpdatedExtent != NULL);
     assert(!bSecondLayer || _m_bTwoLayer);
@@ -1350,7 +1350,7 @@ void TGameMap::_TImpl::floatObject(bool bSecondLayer, unsigned int objID, TTileE
     pLayer->_floatObject(objID);
 }
 
-void TGameMap::_TImpl::unfloatObject(bool bSecondLayer, unsigned int x, unsigned int y, TTileExtent* pUpdatedExtent)
+void TGameMap::_TImpl::unfloatObject(bool bSecondLayer, u32 x, u32 y, TTileExtent* pUpdatedExtent)
 {
     assert(pUpdatedExtent != NULL);
     assert(!bSecondLayer || _m_bTwoLayer);
@@ -1380,7 +1380,7 @@ void TGameMap::_TImpl::removeFloatingObject(bool bSecondLayer)
 
 // A cell's new terrain removes the objects whose blocking cells (or an
 // underlay's cells) it no longer allows, and a shipyard left without water.
-bool TGameMap::_TImpl::onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned int y,
+bool TGameMap::_TImpl::onTerrainTypeChanged(bool bSecondLayer, u32 x, u32 y,
                                             TTerrainType oldTerrainType, TTileExtent* pUpdatedExtent)
 {
     assert(!bSecondLayer || _m_bTwoLayer);
@@ -1392,18 +1392,18 @@ bool TGameMap::_TImpl::onTerrainTypeChanged(bool bSecondLayer, unsigned int x, u
     const TLayer& layer = getLayer(bSecondLayer);
     TTerrainType newTerrainType = layer.getCell(x, y).getTerrainType();
     assert(newTerrainType != oldTerrainType);
-    unsigned int numObjs = layer.getNumObjectIDsAtCell(x, y);
-    static vector<int> aObjID;
+    u32 numObjs = layer.getNumObjectIDsAtCell(x, y);
+    static vector<i32> aObjID;
     aObjID.clear();
     aObjID.reserve(numObjs);
-    for (unsigned int i = 0; i < numObjs; i++)
+    for (u32 i = 0; i < numObjs; i++)
         aObjID.push_back(layer.getObjectIDAtCell(x, y, i));
-    for (vector<int>::const_iterator pObjID = aObjID.begin(); pObjID != aObjID.end(); ++pObjID) {
+    for (vector<i32>::const_iterator pObjID = aObjID.begin(); pObjID != aObjID.end(); ++pObjID) {
         const TGameObject& obj = layer.getObject(*pObjID);
         if (!obj.getTerrainMask()[newTerrainType]) {
             TTilePoint objLoc = layer.getObjectLoc(*pObjID);
-            unsigned int i = objLoc.x() - x;
-            unsigned int j = objLoc.y() - y;
+            u32 i = objLoc.x() - x;
+            u32 j = objLoc.y() - y;
             if (obj.getBUnderlay() ? obj.getBCellPlaced(i, j) : !obj.getBCellPassable(i, j)) {
                 TTileExtent removedExtent;
                 removeObject(bSecondLayer, *pObjID, &removedExtent);
@@ -1419,18 +1419,18 @@ bool TGameMap::_TImpl::onTerrainTypeChanged(bool bSecondLayer, unsigned int x, u
     if (oldTerrainType == eTerrainWater) {
         bool abAdjacent[kNumDirs];
         computeAdjacentDirs(layer.getWidth(), layer.getHeight(), x, y, abAdjacent);
-        for (unsigned int dir = 0; dir < kNumDirs; dir++) {
+        for (u32 dir = 0; dir < kNumDirs; dir++) {
             if (!abAdjacent[dir])
                 continue;
-            TTilePoint adjLoc = TPoint<int>(x, y) + akAdjOffset[dir];
+            TTilePoint adjLoc = TPoint<i32>(x, y) + akAdjOffset[dir];
             if (layer.getCell(adjLoc).getTerrainType() != eTerrainWater) {
-                unsigned int numAdjObjs = layer.getNumObjectIDsAtCell(adjLoc);
-                static vector<int> aAdjObjID;
+                u32 numAdjObjs = layer.getNumObjectIDsAtCell(adjLoc);
+                static vector<i32> aAdjObjID;
                 aAdjObjID.clear();
                 aAdjObjID.reserve(numAdjObjs);
-                for (unsigned int i = 0; i < numAdjObjs; i++)
+                for (u32 i = 0; i < numAdjObjs; i++)
                     aAdjObjID.push_back(layer.getObjectIDAtCell(adjLoc, i));
-                for (vector<int>::const_iterator pObjID = aAdjObjID.begin(); pObjID != aAdjObjID.end();
+                for (vector<i32>::const_iterator pObjID = aAdjObjID.begin(); pObjID != aAdjObjID.end();
                      ++pObjID) {
                     const TGameObject& obj = layer.getObject(*pObjID);
                     if (obj.getType() == SHIPYARD) {
@@ -1454,7 +1454,7 @@ bool TGameMap::_TImpl::onTerrainTypeChanged(bool bSecondLayer, unsigned int x, u
 }
 
 // A placeholder's hero leaves the books before the new one enters.
-void TGameMap::_TImpl::setPlaceholderHeroID(bool bSecondLayer, unsigned int objID, THeroID newHeroID)
+void TGameMap::_TImpl::setPlaceholderHeroID(bool bSecondLayer, u32 objID, THeroID newHeroID)
 {
     THeroPlaceholder* pPlaceholder = dynamic_cast<THeroPlaceholder*>(getPLayer(bSecondLayer)->getPObject(objID));
     _TPlayerBookkeeping& playerBookkeeping = *_m_apPlayerBookkeeping[pPlaceholder->getOwner()];
@@ -1472,7 +1472,7 @@ void TGameMap::_TImpl::setPlaceholderHeroID(bool bSecondLayer, unsigned int objI
     playerBookkeeping.m_aNumHeroesOfType[THero::s_akClassTraits[THero::s_akTraits[newHeroID].m_class].m_townType]++;
 }
 
-void TGameMap::_TImpl::clearPlaceholderHeroID(bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::clearPlaceholderHeroID(bool bSecondLayer, u32 objID)
 {
     THeroPlaceholder* pPlaceholder = dynamic_cast<THeroPlaceholder*>(getPLayer(bSecondLayer)->getPObject(objID));
     _TPlayerBookkeeping& playerBookkeeping = *_m_apPlayerBookkeeping[pPlaceholder->getOwner()];
@@ -1485,7 +1485,7 @@ void TGameMap::_TImpl::clearPlaceholderHeroID(bool bSecondLayer, unsigned int ob
     pPlaceholder->setHeroID(eHeroNone);
 }
 
-void TGameMap::_TImpl::setPlaceholderOwner(bool bSecondLayer, unsigned int objID, TPlayer newOwner)
+void TGameMap::_TImpl::setPlaceholderOwner(bool bSecondLayer, u32 objID, TPlayer newOwner)
 {
     THeroPlaceholder* pPlaceholder = dynamic_cast<THeroPlaceholder*>(getPLayer(bSecondLayer)->getPObject(objID));
     _onRemovingHeroPlaceholder(pPlaceholder);
@@ -1494,7 +1494,7 @@ void TGameMap::_TImpl::setPlaceholderOwner(bool bSecondLayer, unsigned int objID
 }
 
 // The hero may stand on the map or visit a town there.
-void TGameMap::_TImpl::setHeroID(bool bSecondLayer, unsigned int objID, THeroID newHeroID)
+void TGameMap::_TImpl::setHeroID(bool bSecondLayer, u32 objID, THeroID newHeroID)
 {
     TIdentifiedHero* pHero = dynamic_cast<TIdentifiedHero*>(getPLayer(bSecondLayer)->getPObject(objID));
     if (pHero == NULL)
@@ -1519,7 +1519,7 @@ void TGameMap::_TImpl::setHeroID(bool bSecondLayer, unsigned int objID, THeroID 
     }
 }
 
-void TGameMap::_TImpl::setHeroOwner(bool bSecondLayer, unsigned int objID, TPlayer newOwner)
+void TGameMap::_TImpl::setHeroOwner(bool bSecondLayer, u32 objID, TPlayer newOwner)
 {
     THero* pHero = dynamic_cast<THero*>(getPLayer(bSecondLayer)->getPObject(objID));
     TRandomHero* pRandomHero = dynamic_cast<TRandomHero*>(pHero);
@@ -1535,7 +1535,7 @@ void TGameMap::_TImpl::setHeroOwner(bool bSecondLayer, unsigned int objID, TPlay
 }
 
 // The town keeps its own copy of the hero.
-void TGameMap::_TImpl::setVisitingHero(const THero* pHero, bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::setVisitingHero(const THero* pHero, bool bSecondLayer, u32 objID)
 {
     TTown* pTown = dynamic_cast<TTown*>(getPLayer(bSecondLayer)->getPObject(objID));
     pTown->setVisitingHero(pHero);
@@ -1546,7 +1546,7 @@ void TGameMap::_TImpl::setVisitingHero(const THero* pHero, bool bSecondLayer, un
         _onIdentifiedHeroAdded(static_cast<TIdentifiedHero*>(pTown->getPVisitingHero()), bSecondLayer, objID);
 }
 
-void TGameMap::_TImpl::removeVisitingHero(bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::removeVisitingHero(bool bSecondLayer, u32 objID)
 {
     TTown* pTown = dynamic_cast<TTown*>(getPLayer(bSecondLayer)->getPObject(objID));
     TRandomHero* pRandomHero = dynamic_cast<TRandomHero*>(pTown->getPVisitingHero());
@@ -1559,7 +1559,7 @@ void TGameMap::_TImpl::removeVisitingHero(bool bSecondLayer, unsigned int objID)
 }
 
 // The visiting hero changes owner with the town.
-void TGameMap::_TImpl::setTownOwner(TPlayer newOwner, bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::setTownOwner(TPlayer newOwner, bool bSecondLayer, u32 objID)
 {
     TTown* pTown = dynamic_cast<TTown*>(getPLayer(bSecondLayer)->getPObject(objID));
     THero* pVisitingHero = pTown->getPVisitingHero();
@@ -1646,7 +1646,7 @@ void TGameMap::_TImpl::setVersion(EGameVersion newVersion)
     EGameVersion oldVersion = _m_version;
     if (oldVersion == GAME_VERSION_ROE && newVersion == GAME_VERSION_AB) {
         bitset<kNumHeroes>& disabledHeroes = _m_pProperties->m_disabledHeroes;
-        for (unsigned int heroID = 0; heroID < kNumHeroes; heroID++) {
+        for (u32 heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!akHeroTraits[heroID].m_availableInOriginal
                 && !akHeroTraits[heroID].m_special)
                 disabledHeroes.set(heroID, false);
@@ -1654,8 +1654,8 @@ void TGameMap::_TImpl::setVersion(EGameVersion newVersion)
     }
     _m_version = newVersion;
     if (oldVersion == GAME_VERSION_ROE && newVersion == GAME_VERSION_AB) {
-        unsigned int numLayers = _m_bTwoLayer ? 2 : 1;
-        for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
+        u32 numLayers = _m_bTwoLayer ? 2 : 1;
+        for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
             TLayer* pLayer = getPLayer(layerNum);
             for (TLayer::TObjectIDIter iter = pLayer->objectIDBegin(); iter != pLayer->objectIDEnd(); ++iter) {
                 TGameObject* pObj = pLayer->getPObject(*iter);
@@ -1673,14 +1673,14 @@ void TGameMap::_TImpl::setVersion(EGameVersion newVersion)
         }
     heroMoved:
         bitset<kNumHeroes>& disabledHeroes = _m_pProperties->m_disabledHeroes;
-        for (unsigned int heroID = 0; heroID < kNumHeroes; heroID++) {
+        for (u32 heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!akHeroTraits[heroID].m_availableInExpansion)
                 disabledHeroes.set(heroID, true);
         }
     }
 }
 
-const TGameObject* TGameMap::_TImpl::getPObject(bool bSecondLayer, unsigned int objID) const
+const TGameObject* TGameMap::_TImpl::getPObject(bool bSecondLayer, u32 objID) const
 {
     assert(!bSecondLayer || _m_bTwoLayer);
     const TLayer& layer = getLayer(bSecondLayer);
@@ -1690,14 +1690,14 @@ const TGameObject* TGameMap::_TImpl::getPObject(bool bSecondLayer, unsigned int 
 }
 
 // Where a linkable object lies.
-inline TMapObjectRef TGameMap::_TImpl::getLinkableObjectRef(int linkID) const
+inline TMapObjectRef TGameMap::_TImpl::getLinkableObjectRef(i32 linkID) const
 {
     return _m_paLinkableObjectRef->find(linkID)->second;
 }
 
 // The object a link id names: the map keeps where each linkable object
 // lies, and a town holds its visiting hero's id as well.
-const TLinkableObject* TGameMap::_TImpl::getPLinkableObject(int linkID) const
+const TLinkableObject* TGameMap::_TImpl::getPLinkableObject(i32 linkID) const
 {
     TMapObjectRef objRef = getLinkableObjectRef(linkID);
     const TLinkableObject* pLinkable = dynamic_cast<const TLinkableObject*>(
@@ -1720,7 +1720,7 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
         throw TCreateObjFailureNotSupportedByReleaseVersion(requiredVersion);
     TCappedObjectTypeInfoMap::const_iterator pCappedObjTypeInfo = getCappedObjectTypeInfoMap().find(objType.getType());
     if (pCappedObjTypeInfo != getCappedObjectTypeInfoMap().end()) {
-        unsigned int typeOrdinal = pCappedObjTypeInfo->second->m_ordinal;
+        u32 typeOrdinal = pCappedObjTypeInfo->second->m_ordinal;
         assert(typeOrdinal < _m_pBookkeeping->m_aNumObjsOfCappedType.size());
         if (_m_pBookkeeping->m_aNumObjsOfCappedType[typeOrdinal] >= pCappedObjTypeInfo->second->m_cap)
             throw TCreateObjFailureTooManyInstancesOfTypeOnMap(pCappedObjTypeInfo->second->m_type,
@@ -1734,7 +1734,7 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
                 throw TCreateObjFailureTooManyHeroesOnMap();
             if (player == ePlayerNone)
                 throw TCreateObjFailureNoOwnerForHero();
-            unsigned int numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
+            u32 numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
             if ((*_m_pProperties->m_paPlayer)[player].getBGenerateHero())
                 numHeroes++;
             if (numHeroes >= s_kMaxHeroesPerPlayer)
@@ -1748,7 +1748,7 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
                 throw TCreateObjFailureTooManyHeroesOnMap();
             if (player == ePlayerNone)
                 throw TCreateObjFailureNoOwnerForHero();
-            unsigned int numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
+            u32 numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
             if ((*_m_pProperties->m_paPlayer)[player].getBGenerateHero())
                 numHeroes++;
             if (numHeroes >= s_kMaxHeroesPerPlayer)
@@ -1769,7 +1769,7 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
                 throw TCreateObjFailureTooManyHeroesOnMap();
             if (player == ePlayerNone)
                 throw TCreateObjFailureNoOwnerForHero();
-            unsigned int numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
+            u32 numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
             if ((*_m_pProperties->m_paPlayer)[player].getBGenerateHero())
                 numHeroes++;
             if (numHeroes >= s_kMaxHeroesPerPlayer)
@@ -1785,7 +1785,7 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
         {
             if (_m_pBookkeeping->m_numHeroes >= s_kMaxHeroesOnMap)
                 throw TCreateObjFailureTooManyHeroesOnMap();
-            int heroClass = 0;
+            i32 heroClass = 0;
             THeroID heroID = _pickRandomHero(THeroClass(heroClass));
             while (heroID == eHeroNone) {
                 if (++heroClass >= kNumHeroClasses)
@@ -1903,7 +1903,7 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
 // An object read from a stream, made by the factory for its kind: the
 // mine types hold abandoned mines past the seven resources.
 auto_ptr<TGameObject> TGameMap::_TImpl::_createObject(const TObjectType& objType, TRawIStream* pIStream,
-                                                     int version) const
+                                                     i32 version) const
 {
     assert(pIStream != NULL);
     auto_ptr<TGameObject> pObj;
@@ -2030,7 +2030,7 @@ bool TGameMap::_TImpl::canCreate(const TObjectType& objType, TPlayer player) con
         return false;
     TCappedObjectTypeInfoMap::const_iterator pCappedObjTypeInfo = getCappedObjectTypeInfoMap().find(objType.getType());
     if (pCappedObjTypeInfo != getCappedObjectTypeInfoMap().end()) {
-        unsigned int typeOrdinal = pCappedObjTypeInfo->second->m_ordinal;
+        u32 typeOrdinal = pCappedObjTypeInfo->second->m_ordinal;
         assert(typeOrdinal < _m_pBookkeeping->m_aNumObjsOfCappedType.size());
         if (_m_pBookkeeping->m_aNumObjsOfCappedType[typeOrdinal] >= pCappedObjTypeInfo->second->m_cap)
             return false;
@@ -2045,7 +2045,7 @@ bool TGameMap::_TImpl::canCreate(const TObjectType& objType, TPlayer player) con
         {
             if (player == ePlayerNone || _m_pBookkeeping->m_numHeroes >= s_kMaxHeroesOnMap)
                 return false;
-            unsigned int numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
+            u32 numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
             if ((*_m_pProperties->m_paPlayer)[player].getBGenerateHero())
                 numHeroes++;
             return numHeroes < s_kMaxHeroesPerPlayer;
@@ -2059,7 +2059,7 @@ bool TGameMap::_TImpl::canCreate(const TObjectType& objType, TPlayer player) con
             assert(objType.getExtra() >= 0 && objType.getExtra() < kNumHeroClasses);
             if (player == ePlayerNone || _m_pBookkeeping->m_numHeroes >= s_kMaxHeroesOnMap)
                 return false;
-            unsigned int numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
+            u32 numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
             if ((*_m_pProperties->m_paPlayer)[player].getBGenerateHero())
                 numHeroes++;
             if (numHeroes >= s_kMaxHeroesPerPlayer)
@@ -2079,7 +2079,7 @@ bool TGameMap::_TImpl::canCreate(const TObjectType& objType, TPlayer player) con
 }
 
 // An object as streamObject wrote it: its type, then its own data.
-auto_ptr<TGameObject> TGameMap::_TImpl::reconstructObject(streambuf* pStreamBuf, int version) const
+auto_ptr<TGameObject> TGameMap::_TImpl::reconstructObject(streambuf* pStreamBuf, i32 version) const
 {
     assert(pStreamBuf != NULL);
     TRawIStream iStream(pStreamBuf);
@@ -2105,8 +2105,8 @@ set<THeroID> TGameMap::_TImpl::getAvailableHeroesInClass(THeroClass heroClass) c
 bitset<kNumPlayers> TGameMap::_TImpl::getAvailableHeroOwnersMask() const
 {
     bitset<kNumPlayers> result;
-    for (unsigned int player = 0; player < kNumPlayers; player++) {
-        unsigned int numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
+    for (u32 player = 0; player < kNumPlayers; player++) {
+        u32 numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
         if (getPlayers()[player].getBGenerateHero())
             numHeroes++;
         result.set(player, numHeroes < s_kMaxHeroesPerPlayer);
@@ -2114,7 +2114,7 @@ bitset<kNumPlayers> TGameMap::_TImpl::getAvailableHeroOwnersMask() const
     return result;
 }
 
-unsigned int TGameMap::_TImpl::getNumObelisksOnMap() const
+u32 TGameMap::_TImpl::getNumObelisksOnMap() const
 {
     TCappedObjectTypeInfoMap::const_iterator pObeliskInfo = getCappedObjectTypeInfoMap().find(OBELISK);
     assert(pObeliskInfo != getCappedObjectTypeInfoMap().end());
@@ -2129,22 +2129,22 @@ TPlayerInfo::TTownTypes TGameMap::_TImpl::getDefaultTownTypes(TPlayer player) co
 {
     TPlayerInfo::TTownTypes result;
     const _TPlayerBookkeeping& playerBookkeeping = *_m_apPlayerBookkeeping[player];
-    int numTownTypes = _m_version != GAME_VERSION_ROE ? kNumTownTypes : kNumRoETownTypes;
+    i32 numTownTypes = _m_version != GAME_VERSION_ROE ? kNumTownTypes : kNumRoETownTypes;
     if (playerBookkeeping.m_townRefs.size() > 0) {
         if (playerBookkeeping.m_numRandomTowns > 0) {
             result.m_mask = ~bitset<kNumTownTypes>(0);
             result.m_bRandom = true;
         } else {
-            for (int townType = 0; townType < numTownTypes; townType++)
+            for (i32 townType = 0; townType < numTownTypes; townType++)
                 result.m_mask.set(townType, playerBookkeeping.m_aNumTownsOfType[townType] > 0);
             result.m_bRandom = false;
         }
     } else if (playerBookkeeping.m_numRandomHeroes <= 0
                && find_if(playerBookkeeping.m_aNumHeroesOfType.begin(),
                           playerBookkeeping.m_aNumHeroesOfType.begin() + numTownTypes,
-                          bind2nd(greater<unsigned int>(), 0U))
+                          bind2nd(greater<u32>(), 0U))
                       != playerBookkeeping.m_aNumHeroesOfType.begin() + numTownTypes) {
-        for (int townType = 0; townType < numTownTypes; townType++)
+        for (i32 townType = 0; townType < numTownTypes; townType++)
             result.m_mask.set(townType, playerBookkeeping.m_aNumHeroesOfType[townType] > 0);
         result.m_bRandom = false;
     } else {
@@ -2168,7 +2168,7 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
     header.m_desc = _m_pProperties->m_desc;
     header.m_difficulty = _m_pProperties->m_difficulty;
     header.m_maxHeroLevel = _m_pProperties->m_maxHeroLevel;
-    int player;
+    i32 player;
     for (player = 0; player < kNumPlayers; player++) {
         const _TPlayerBookkeeping& playerBookkeeping = *_m_apPlayerBookkeeping[player];
         const TPlayerInfo& playerInfo = (*_m_pProperties->m_paPlayer)[player];
@@ -2243,12 +2243,12 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
         for (player = 0; player < kNumPlayers; player++)
             header.m_aTeam[player] = teamInfo.getPlayerTeam(TPlayer(player));
     }
-    int numHeroes = _m_version != GAME_VERSION_ROE ? kNumHeroes : kNumRoEHeroes;
-    int heroID;
+    i32 numHeroes = _m_version != GAME_VERSION_ROE ? kNumHeroes : kNumRoEHeroes;
+    i32 heroID;
     for (heroID = 0; heroID < numHeroes; heroID++)
         header.m_availableHeroes.set(heroID, !_m_pBookkeeping->m_heroesOnMap[heroID]
                                                 && !_m_pProperties->m_disabledHeroes[heroID]);
-    unsigned int numPlaceholderHeroes = 0;
+    u32 numPlaceholderHeroes = 0;
     for (player = 0; player < kNumPlayers; player++)
         numPlaceholderHeroes += _m_apPlayerBookkeeping[player]->m_paHeroPlaceholderID->size();
     header.m_placeholderHeroIDs.reserve(numPlaceholderHeroes);
@@ -2268,7 +2268,7 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
             if (prototype.getName() != gamePrototype.getName())
                 customHero.m_name = prototype.getName();
             customHero.m_availability = prototype.getAvailability();
-            header.m_customHeroes.insert(map<int, TGameMapHeader::TCustomHero>::value_type(heroID, customHero));
+            header.m_customHeroes.insert(map<i32, TGameMapHeader::TCustomHero>::value_type(heroID, customHero));
         }
     }
     header.write(stream, _m_version);
@@ -2289,9 +2289,9 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
     writeContainer(stream, *_m_pProperties->m_paRumor);
     if (_m_version >= GAME_VERSION_SOD)
         _writeHeroSettings(&stream, _m_version);
-    unsigned int numLayers = _m_bTwoLayer ? 2 : 1;
-    unsigned int layerNum;
-    long numObjs = 0;
+    u32 numLayers = _m_bTwoLayer ? 2 : 1;
+    u32 layerNum;
+    i32 numObjs = 0;
     for (layerNum = 0; layerNum < numLayers; layerNum++) {
         writeCellData(stream, getLayer(layerNum));
         for (TLayer::TObjectIDIter iter = getLayer(layerNum).objectIDBegin(); iter != getLayer(layerNum).objectIDEnd();
@@ -2307,8 +2307,8 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
     for (vector<TObjectType>::const_iterator pObjType = kObjTypeTable.m_objectTypes.begin();
          pObjType != kObjTypeTable.m_objectTypes.end(); pObjType++)
         objTypes.add(*pObjType);
-    vector<long> aObjTypeID(numObjs);
-    long objNum = 0;
+    vector<i32> aObjTypeID(numObjs);
+    i32 objNum = 0;
     for (layerNum = 0; layerNum < numLayers; layerNum++) {
         for (TLayer::TObjectIDIter iter = getLayer(layerNum).objectIDBegin(); iter != getLayer(layerNum).objectIDEnd();
              ++iter) {
@@ -2323,10 +2323,10 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
         }
     }
     assert(objNum == numObjs);
-    stream << static_cast<long>(objTypes.numItems());
-    for (unsigned int typeID = 0; typeID < objTypes.numItems(); typeID++)
+    stream << static_cast<i32>(objTypes.numItems());
+    for (u32 typeID = 0; typeID < objTypes.numItems(); typeID++)
         stream << objTypes.get(typeID);
-    signed char aObjReserved[kNumObjectReserved];
+    i8 aObjReserved[kNumObjectReserved];
     fill_n(aObjReserved, sizeof(aObjReserved), 0);
     objNum = 0;
     stream << numObjs;
@@ -2334,27 +2334,27 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
         for (TLayer::TObjectIDIter iter = getLayer(layerNum).objectIDBegin(); iter != getLayer(layerNum).objectIDEnd();
              ++iter) {
             TTilePoint loc = getLayer(layerNum).getObjectLoc(*iter);
-            stream << static_cast<unsigned char>(loc.x()) << static_cast<unsigned char>(loc.y())
-                   << static_cast<unsigned char>(layerNum) << aObjTypeID[objNum++] << aObjReserved;
+            stream << static_cast<u8>(loc.x()) << static_cast<u8>(loc.y())
+                   << static_cast<u8>(layerNum) << aObjTypeID[objNum++] << aObjReserved;
             const TGameObject& obj = getLayer(layerNum).getObject(*iter);
             obj.write(&stream, _m_version);
             const TTown* pTown = dynamic_cast<const TTown*>(&obj);
             if (pTown != NULL) {
                 const THero* pHero = pTown->getPVisitingHero();
                 if (pHero != NULL) {
-                    stream << static_cast<unsigned char>(loc.x()) << static_cast<unsigned char>(loc.y())
-                           << static_cast<unsigned char>(layerNum) << aObjTypeID[objNum++] << aObjReserved;
+                    stream << static_cast<u8>(loc.x()) << static_cast<u8>(loc.y())
+                           << static_cast<u8>(layerNum) << aObjTypeID[objNum++] << aObjReserved;
                     pHero->write(&stream, _m_version);
                 }
             }
         }
     }
     assert(objNum == numObjs);
-    unsigned int numTimedEvents = _m_pProperties->m_paTimedEvent->size();
-    stream << static_cast<long>(numTimedEvents);
-    for (unsigned int event = 0; event < _m_pProperties->m_paTimedEvent->size(); event++)
+    u32 numTimedEvents = _m_pProperties->m_paTimedEvent->size();
+    stream << static_cast<i32>(numTimedEvents);
+    for (u32 event = 0; event < _m_pProperties->m_paTimedEvent->size(); event++)
         (*_m_pProperties->m_paTimedEvent)[event].write(&stream, _m_version);
-    signed char aTrailer[kNumMapTrailer];
+    i8 aTrailer[kNumMapTrailer];
     fill_n(aTrailer, sizeof(aTrailer), 0);
     stream << aTrailer;
 }
@@ -2491,8 +2491,8 @@ void TGameMap::_TImpl::importText(istream* pIStream)
     getline(*pIStream, line);
     if (line != kSectionStart + kObjectsStr + kSectionEnd)
         throw TImportTextFailure();
-    unsigned int numLayers = isTwoLayer() ? 2 : 1;
-    for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
+    u32 numLayers = isTwoLayer() ? 2 : 1;
+    for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
         const TLayer& layer = getLayer(layerNum);
         for (TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); iter++) {
             const TGameObject& obj = layer.getObject(*iter);
@@ -2503,10 +2503,10 @@ void TGameMap::_TImpl::importText(istream* pIStream)
                 TTilePoint loc = layer.getObjectLoc(*iter);
                 if (obj.hasTrigger())
                     loc -= TTilePoint(obj.getTriggerLoc().m_x, obj.getTriggerLoc().m_y);
-                int c = pIStream->get();
+                i32 c = pIStream->get();
                 if (c != '(')
                     throw TImportTextFailure();
-                int n;
+                i32 n;
                 *pIStream >> n;
                 if (n != loc.x())
                     throw TImportTextFailure();
@@ -2609,8 +2609,8 @@ void TGameMap::_TImpl::exportText(ostream* pOStream) const
         *pOStream << '\n';
     }
     *pOStream << kSectionStart + kObjectsStr + kSectionEnd << '\n';
-    unsigned int numLayers = isTwoLayer() ? 2 : 1;
-    for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
+    u32 numLayers = isTwoLayer() ? 2 : 1;
+    for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
         const TLayer& layer = getLayer(layerNum);
         for (TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); ++iter) {
             const TGameObject& obj = layer.getObject(*iter);
@@ -2618,8 +2618,8 @@ void TGameMap::_TImpl::exportText(ostream* pOStream) const
                 TTilePoint loc = layer.getObjectLoc(*iter);
                 if (obj.hasTrigger())
                     loc -= obj.getTriggerLoc();
-                *pOStream << "\n(" << static_cast<int>(loc.x()) << ", " << static_cast<int>(loc.y()) << ", "
-                          << static_cast<int>(layerNum) << ") "
+                *pOStream << "\n(" << static_cast<i32>(loc.x()) << ", " << static_cast<i32>(loc.y()) << ", "
+                          << static_cast<i32>(layerNum) << ") "
                           << string("***") + obj.getTypeName() + string("***") << '\n';
                 obj.exportText(pOStream, getVersion());
             }
@@ -2634,18 +2634,18 @@ void TGameMap::_TImpl::exportText(ostream* pOStream) const
 // cell or blocking cell over another's trigger, and no object both below
 // and above it. Below and above compare the cell heights of
 // constructObjectHeightMap, whose diagram shows the mask coordinates.
-bool TGameMap::_TImpl::_isValidPlacement(const TLayer& layer, const TGameObject& obj, unsigned int x, unsigned int y)
+bool TGameMap::_TImpl::_isValidPlacement(const TLayer& layer, const TGameObject& obj, u32 x, u32 y)
 {
-    static vector<unsigned int> aLowerObjIDs;
-    static vector<unsigned int> aHigherObjIDs;
+    static vector<u32> aLowerObjIDs;
+    static vector<u32> aHigherObjIDs;
     aLowerObjIDs.clear();
     aHigherObjIDs.clear();
-    unsigned int heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
+    u32 heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
     constructObjectHeightMap(obj, heightMap);
-    for (unsigned int i = 0; i < obj.getWidth(); i++) {
-        unsigned int cellX = x - i;
-        for (unsigned int j = 0; j < obj.getHeight(); j++) {
-            unsigned int cellY = y - j;
+    for (u32 i = 0; i < obj.getWidth(); i++) {
+        u32 cellX = x - i;
+        for (u32 j = 0; j < obj.getHeight(); j++) {
+            u32 cellY = y - j;
             if (cellX >= layer.getWidth() || cellY >= layer.getHeight()) {
                 if (obj.getBCellTrigger(i, j))
                     return false;
@@ -2653,7 +2653,7 @@ bool TGameMap::_TImpl::_isValidPlacement(const TLayer& layer, const TGameObject&
             }
             if (!obj.getBCellPlaced(i, j))
                 continue;
-            unsigned int height = heightMap[i][j];
+            u32 height = heightMap[i][j];
             const TLayer::TCell& cell = layer.getCell(cellX, cellY);
             const vector<TLayer::_TObjectCellInfo>* paObjInfo = cell._m_paObjInfo.get();
             if (paObjInfo != NULL) {
@@ -2689,8 +2689,8 @@ bool TGameMap::_TImpl::_isValidPlacement(const TLayer& layer, const TGameObject&
                          pObjInfo != aObjInfo.end(); ++pObjInfo) {
                         const TGameObject& otherObj = layer.getObject(pObjInfo->m_objID);
                         TTilePoint otherLoc = layer.getObjectLoc(pObjInfo->m_objID);
-                        unsigned int otherI = otherLoc.x() - cellX;
-                        unsigned int otherJ = otherLoc.y() - cellY;
+                        u32 otherI = otherLoc.x() - cellX;
+                        u32 otherJ = otherLoc.y() - cellY;
                         if (!otherObj.getBCellPassable(otherI, otherJ))
                             return false;
                     }
@@ -2699,8 +2699,8 @@ bool TGameMap::_TImpl::_isValidPlacement(const TLayer& layer, const TGameObject&
                          pObjInfo != aObjInfo.end(); ++pObjInfo) {
                         const TGameObject& otherObj = layer.getObject(pObjInfo->m_objID);
                         TTilePoint otherLoc = layer.getObjectLoc(pObjInfo->m_objID);
-                        unsigned int otherI = otherLoc.x() - cellX;
-                        unsigned int otherJ = otherLoc.y() - cellY;
+                        u32 otherI = otherLoc.x() - cellX;
+                        u32 otherJ = otherLoc.y() - cellY;
                         if (otherObj.getBCellTrigger(otherI, otherJ))
                             return false;
                     }
@@ -2708,7 +2708,7 @@ bool TGameMap::_TImpl::_isValidPlacement(const TLayer& layer, const TGameObject&
             }
         }
     }
-    for (vector<unsigned int>::const_iterator pObjID = aLowerObjIDs.begin(); pObjID != aLowerObjIDs.end(); ++pObjID)
+    for (vector<u32>::const_iterator pObjID = aLowerObjIDs.begin(); pObjID != aLowerObjIDs.end(); ++pObjID)
         if (find(aHigherObjIDs.begin(), aHigherObjIDs.end(), *pObjID) != aHigherObjIDs.end())
             return false;
     return obj.getType() != SHIPYARD || _isValidShipyardPlacement(layer, obj, x, y);
@@ -2720,17 +2720,17 @@ bool TGameMap::_TImpl::_isValidPlacement(const TLayer& layer, const TGameObject&
 //     dy -1  w   w   w   w   w
 //         0  w   .   .   @   w     @ the shipyard's location (x, y)
 //        +1  w   w   w   w   w     w a cell that may hold the water
-bool TGameMap::_TImpl::_isValidShipyardPlacement(const TLayer& layer, const TGameObject& shipyard, unsigned int x,
-                                                 unsigned int y)
+bool TGameMap::_TImpl::_isValidShipyardPlacement(const TLayer& layer, const TGameObject& shipyard, u32 x,
+                                                 u32 y)
 {
     assert(shipyard.getType() == SHIPYARD);
-    static const TPoint<int> akWaterOffset[] = {
-        TPoint<int>(1, 1), TPoint<int>(1, 0), TPoint<int>(1, -1), TPoint<int>(0, 1), TPoint<int>(0, -1),
-        TPoint<int>(-1, 1), TPoint<int>(-1, -1), TPoint<int>(-2, 1), TPoint<int>(-2, -1), TPoint<int>(-3, 1),
-        TPoint<int>(-3, 0), TPoint<int>(-3, -1)
+    static const TPoint<i32> akWaterOffset[] = {
+        TPoint<i32>(1, 1), TPoint<i32>(1, 0), TPoint<i32>(1, -1), TPoint<i32>(0, 1), TPoint<i32>(0, -1),
+        TPoint<i32>(-1, 1), TPoint<i32>(-1, -1), TPoint<i32>(-2, 1), TPoint<i32>(-2, -1), TPoint<i32>(-3, 1),
+        TPoint<i32>(-3, 0), TPoint<i32>(-3, -1)
     };
-    for (unsigned int i = 0; i < sizeof(akWaterOffset) / sizeof(akWaterOffset[0]); i++) {
-        TTilePoint loc = TPoint<int>(x, y) + akWaterOffset[i];
+    for (u32 i = 0; i < sizeof(akWaterOffset) / sizeof(akWaterOffset[0]); i++) {
+        TTilePoint loc = TPoint<i32>(x, y) + akWaterOffset[i];
         if (loc.x() >= layer.getWidth() || loc.y() >= layer.getHeight())
             continue;
         if (layer.getCell(loc).getTerrainType() == eTerrainWater)
@@ -2741,35 +2741,35 @@ bool TGameMap::_TImpl::_isValidShipyardPlacement(const TLayer& layer, const TGam
 
 // The map's customized heroes (Shadow of Death maps): per hero a flag,
 // then each customized part behind its own flag.
-void TGameMap::_TImpl::_readHeroSettings(TRawIStream* pIStream, int version)
+void TGameMap::_TImpl::_readHeroSettings(TRawIStream* pIStream, i32 version)
 {
-    for (int heroID = 0; heroID < kNumHeroes; heroID++) {
-        bool bCustom = readValue<signed char>(*pIStream) != 0;
+    for (i32 heroID = 0; heroID < kNumHeroes; heroID++) {
+        bool bCustom = readValue<i8>(*pIStream) != 0;
         if (!bCustom)
             continue;
         THeroPrototype& prototype = (*_m_pProperties->m_aHeroPrototype)[heroID];
-        bCustom = readValue<signed char>(*pIStream) != 0;
+        bCustom = readValue<i8>(*pIStream) != 0;
         if (bCustom)
-            prototype.setExperience(readValue<long>(*pIStream));
-        bCustom = readValue<signed char>(*pIStream) != 0;
+            prototype.setExperience(readValue<i32>(*pIStream));
+        bCustom = readValue<i8>(*pIStream) != 0;
         if (bCustom)
             prototype.setSecondarySkills(THeroPrototype::TSecondarySkills(pIStream, version));
-        bCustom = readValue<signed char>(*pIStream) != 0;
+        bCustom = readValue<i8>(*pIStream) != 0;
         if (bCustom)
             prototype.setArtifacts(THeroPrototype::TArtifactContainer(pIStream, version));
-        bCustom = readValue<signed char>(*pIStream) != 0;
+        bCustom = readValue<i8>(*pIStream) != 0;
         if (bCustom) {
             string biography;
             *pIStream >> biography;
             prototype.setBiography(biography);
         }
-        int sex = readValue<signed char>(*pIStream);
+        i32 sex = readValue<i8>(*pIStream);
         if (sex != MAP_HERO_DEFAULT_SEX)
             prototype.setSex(sex);
-        bCustom = readValue<signed char>(*pIStream) != 0;
+        bCustom = readValue<i8>(*pIStream) != 0;
         if (bCustom)
             prototype.setSpells(THeroPrototype::TSpells(pIStream, version));
-        bCustom = readValue<signed char>(*pIStream) != 0;
+        bCustom = readValue<i8>(*pIStream) != 0;
         if (bCustom)
             prototype.setPrimarySkills(THeroPrototype::TPrimarySkills(pIStream, version));
     }
@@ -2811,7 +2811,7 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TGameObje
         throw TPlaceObjFailureNotSupportedByReleaseVersion(requiredVersion);
     TCappedObjectTypeInfoMap::const_iterator pCappedObjTypeInfo = getCappedObjectTypeInfoMap().find(pObj->getType());
     if (pCappedObjTypeInfo != getCappedObjectTypeInfoMap().end()) {
-        unsigned int typeOrdinal = pCappedObjTypeInfo->second->m_ordinal;
+        u32 typeOrdinal = pCappedObjTypeInfo->second->m_ordinal;
         const TRefCountingPtr<_TBookkeeping>& pConstBookkeeping = _m_pBookkeeping;
         if (pConstBookkeeping->m_aNumObjsOfCappedType[typeOrdinal] >= pCappedObjTypeInfo->second->m_cap)
             throw TPlaceObjFailureTooManyInstancesOfTypeOnMap(pCappedObjTypeInfo->second->m_type,
@@ -2827,7 +2827,7 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TGameObje
 
 void TGameMap::_TImpl::_assignUniqueLinkID(TLinkableObject* pLinkable) const
 {
-    map<unsigned int, TMapObjectRef>::const_iterator pObjRef = _m_paLinkableObjectRef->find(pLinkable->getLinkID());
+    map<u32, TMapObjectRef>::const_iterator pObjRef = _m_paLinkableObjectRef->find(pLinkable->getLinkID());
     while (pObjRef != _m_paLinkableObjectRef->end()) {
         pLinkable->assignNewLinkID();
         pObjRef = _m_paLinkableObjectRef->find(pLinkable->getLinkID());
@@ -2845,7 +2845,7 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TBasicHer
     if (pHero->getOwner() != ePlayerNone) {
         const TRefCountingPtr<_TPlayerBookkeeping>& pConstPlayerBookkeeping =
             _m_apPlayerBookkeeping[pHero->getOwner()];
-        unsigned int numHeroes = pConstPlayerBookkeeping->m_numHeroes;
+        u32 numHeroes = pConstPlayerBookkeeping->m_numHeroes;
         if (getPlayers()[pHero->getOwner()].getBGenerateHero())
             numHeroes++;
         if (numHeroes >= s_kMaxHeroesPerPlayer)
@@ -2885,7 +2885,7 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TPrison* 
     if (!_isHeroAvailable(pPrison->getHeroID())) {
         THeroID heroID = _pickRandomHero(pPrison->getHeroClass());
         if (heroID == eHeroNone) {
-            for (int heroClass = 0;;) {
+            for (i32 heroClass = 0;;) {
                 heroID = _pickRandomHero(THeroClass(heroClass));
                 if (heroID != eHeroNone)
                     break;
@@ -2913,7 +2913,7 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TTown* pT
             throw TPlaceObjFailureTooManyHeroesOnMap();
         const TRefCountingPtr<_TPlayerBookkeeping>& pConstPlayerBookkeeping =
             _m_apPlayerBookkeeping[pTown->getOwner()];
-        unsigned int numHeroes = pConstPlayerBookkeeping->m_numHeroes;
+        u32 numHeroes = pConstPlayerBookkeeping->m_numHeroes;
         if (getPlayers()[pTown->getOwner()].getBGenerateHero())
             numHeroes++;
         if (numHeroes >= s_kMaxHeroesPerPlayer)
@@ -2926,8 +2926,8 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TTown* pT
             else
                 pTown->setVisitingHero(NULL);
         }
-        const TRefCountingPtr<map<unsigned int, TMapObjectRef> >& paConstLinkableObjectRef = _m_paLinkableObjectRef;
-        map<unsigned int, TMapObjectRef>::const_iterator pObjRef =
+        const TRefCountingPtr<map<u32, TMapObjectRef> >& paConstLinkableObjectRef = _m_paLinkableObjectRef;
+        map<u32, TMapObjectRef>::const_iterator pObjRef =
             paConstLinkableObjectRef->find(pVisitingHero->getLinkID());
         while (pObjRef != paConstLinkableObjectRef->end()) {
             pVisitingHero->assignNewLinkID();
@@ -2985,7 +2985,7 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TQuestLoc
     return _placeNewObject(bSecondLayer, static_cast<TGameObject*>(pQuestLocation), loc, pUpdatedExtent);
 }
 
-void TGameMap::_TImpl::_removeObjectHelper(bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::_removeObjectHelper(bool bSecondLayer, u32 objID)
 {
     TLayer* pLayer = getPLayer(bSecondLayer);
     _onRemovingObject(pLayer->getObject(objID), static_cast<TBookkeptObjectTypes*>(NULL));
@@ -3010,11 +3010,11 @@ void TGameMap::_TImpl::onObjectRemoved()
 
 // A capped type's count follows its objects (the linkable and playable
 // additions pass their place, which the count ignores).
-void TGameMap::_TImpl::_onGeneralObjectAdded(const TGameObject& obj, bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::_onGeneralObjectAdded(const TGameObject& obj, bool bSecondLayer, u32 objID)
 {
     TCappedObjectTypeInfoMap::const_iterator pCappedObjTypeInfo = getCappedObjectTypeInfoMap().find(obj.getType());
     if (pCappedObjTypeInfo != getCappedObjectTypeInfoMap().end()) {
-        unsigned int typeOrdinal = pCappedObjTypeInfo->second->m_ordinal;
+        u32 typeOrdinal = pCappedObjTypeInfo->second->m_ordinal;
         assert(typeOrdinal < _m_pBookkeeping->m_aNumObjsOfCappedType.size());
         assert(_m_pBookkeeping->m_aNumObjsOfCappedType[typeOrdinal] < pCappedObjTypeInfo->second->m_cap);
         _m_pBookkeeping->m_aNumObjsOfCappedType[typeOrdinal]++;
@@ -3025,7 +3025,7 @@ void TGameMap::_TImpl::_onRemovingGeneralObject(const TGameObject& obj)
 {
     TCappedObjectTypeInfoMap::const_iterator pCappedObjTypeInfo = getCappedObjectTypeInfoMap().find(obj.getType());
     if (pCappedObjTypeInfo != getCappedObjectTypeInfoMap().end()) {
-        unsigned int typeOrdinal = pCappedObjTypeInfo->second->m_ordinal;
+        u32 typeOrdinal = pCappedObjTypeInfo->second->m_ordinal;
         assert(typeOrdinal < _m_pBookkeeping->m_aNumObjsOfCappedType.size());
         assert(_m_pBookkeeping->m_aNumObjsOfCappedType[typeOrdinal] > 0);
         _m_pBookkeeping->m_aNumObjsOfCappedType[typeOrdinal]--;
@@ -3033,13 +3033,13 @@ void TGameMap::_TImpl::_onRemovingGeneralObject(const TGameObject& obj)
 }
 
 // Where each linkable object lies, by its link id.
-void TGameMap::_TImpl::_registerLinkable(const TLinkableObject& linkable, bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::_registerLinkable(const TLinkableObject& linkable, bool bSecondLayer, u32 objID)
 {
-    _m_paLinkableObjectRef->insert(map<unsigned int, TMapObjectRef>::value_type(linkable.getLinkID(),
-                                                                                TMapObjectRef(bSecondLayer, objID)));
+    _m_paLinkableObjectRef->insert(map<u32, TMapObjectRef>::value_type(linkable.getLinkID(),
+                                                                       TMapObjectRef(bSecondLayer, objID)));
 }
 
-void TGameMap::_TImpl::_onLinkableAdded(const TLinkableObject* pLinkable, bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::_onLinkableAdded(const TLinkableObject* pLinkable, bool bSecondLayer, u32 objID)
 {
     _onGeneralObjectAdded(*pLinkable, bSecondLayer, objID);
     _registerLinkable(*pLinkable, bSecondLayer, objID);
@@ -3049,8 +3049,8 @@ void TGameMap::_TImpl::_onLinkableAdded(const TLinkableObject* pLinkable, bool b
 // its place in the registry.
 void TGameMap::_TImpl::_unregisterLinkable(const TLinkableObject& linkable)
 {
-    unsigned int numLayers = _m_bTwoLayer ? 2 : 1;
-    for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
+    u32 numLayers = _m_bTwoLayer ? 2 : 1;
+    for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
         const TLayer* pLayer = getPLayer(layerNum);
         for (TLayer::TObjectIDIter iter = pLayer->objectIDBegin(); iter != pLayer->objectIDEnd(); ++iter) {
             const TQuestLocation* pQuestLocation = dynamic_cast<const TQuestLocation*>(pLayer->getPObject(*iter));
@@ -3061,7 +3061,7 @@ void TGameMap::_TImpl::_unregisterLinkable(const TLinkableObject& linkable)
             }
         }
     }
-    map<unsigned int, TMapObjectRef>::iterator iter = _m_paLinkableObjectRef->find(linkable.getLinkID());
+    map<u32, TMapObjectRef>::iterator iter = _m_paLinkableObjectRef->find(linkable.getLinkID());
     _m_paLinkableObjectRef->erase(iter);
 }
 
@@ -3074,7 +3074,7 @@ void TGameMap::_TImpl::_onRemovingLinkable(const TLinkableObject* pLinkable)
 // A player's first unit makes the player present: human and computer
 // playable as the map's first playable slot, otherwise computer playable
 // and on the smallest team.
-void TGameMap::_TImpl::_onPlayableAdded(const TPlayableObject* pPlayable, bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::_onPlayableAdded(const TPlayableObject* pPlayable, bool bSecondLayer, u32 objID)
 {
     _onGeneralObjectAdded(*pPlayable, bSecondLayer, objID);
     TPlayer owner = pPlayable->getOwner();
@@ -3111,7 +3111,7 @@ void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
         player = TPlayerInfo();
         if (--_m_pBookkeeping->m_numPlayableSlots != 0) {
             TPlayerInfo* pFirstPlayable = NULL;
-            unsigned int i;
+            u32 i;
             for (i = 0; i < kNumPlayers; i++) {
                 if ((*_m_pProperties->m_paPlayer)[i].getBHumanPlayable())
                     break;
@@ -3129,9 +3129,9 @@ void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
             if (_m_pBookkeeping->m_numPlayableSlots == TTeamInfo::s_kMinTeams) {
                 teamInfo.setBHasTeams(false);
             } else {
-                unsigned int team = teamInfo.getPlayerTeam(owner);
+                u32 team = teamInfo.getPlayerTeam(owner);
                 teamInfo.setPlayerTeam(owner, 0);
-                unsigned int otherPlayer;
+                u32 otherPlayer;
                 bool bTeamInUse = false;
                 for (otherPlayer = 0; otherPlayer < kNumPlayers; otherPlayer++) {
                     if ((*_m_pProperties->m_paPlayer)[otherPlayer].getBPresent()
@@ -3146,7 +3146,7 @@ void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
                     } else {
                         for (otherPlayer = 0; otherPlayer < kNumPlayers; otherPlayer++) {
                             if ((*_m_pProperties->m_paPlayer)[otherPlayer].getBPresent()) {
-                                unsigned int otherTeam = teamInfo.getPlayerTeam(TPlayer(otherPlayer));
+                                u32 otherTeam = teamInfo.getPlayerTeam(TPlayer(otherPlayer));
                                 if (otherTeam > team)
                                     teamInfo.setPlayerTeam(TPlayer(otherPlayer), otherTeam - 1);
                             }
@@ -3154,8 +3154,8 @@ void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
                         teamInfo.setNumTeams(teamInfo.getNumTeams() - 1);
                     }
                 } else if (_m_pBookkeeping->m_numPlayableSlots == teamInfo.getNumTeams()) {
-                    unsigned int lastTeam = teamInfo.getNumTeams() - 1;
-                    for (unsigned int player = 0;; player++) {
+                    u32 lastTeam = teamInfo.getNumTeams() - 1;
+                    for (u32 player = 0;; player++) {
                         assert(player < kNumPlayers);
                         TPlayerInfo& playerInfo = (*_m_pProperties->m_paPlayer)[player];
                         if (playerInfo.getBPresent()
@@ -3176,7 +3176,7 @@ void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
                 (*_m_pProperties->m_aHeroPrototype)[heroID].setAvailability(availability);
             } else {
                 TPlayerMask presentPlayers;
-                int otherPlayer;
+                i32 otherPlayer;
                 for (otherPlayer = 0; otherPlayer < kNumPlayers; otherPlayer++)
                     if (otherPlayer != owner)
                         presentPlayers.set(otherPlayer, isPlayerPresent(TPlayer(otherPlayer)));
@@ -3194,7 +3194,7 @@ void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
 
 // A town counts toward the map's towns and, when owned, its player's
 // towns of its faction (or random ones).
-void TGameMap::_TImpl::_onTownAdded(const TTown* pTown, bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::_onTownAdded(const TTown* pTown, bool bSecondLayer, u32 objID)
 {
     assert(objID != TLayer::s_kInvalidObjID);
     assert(&getLayer(bSecondLayer).getObject(objID) == pTown);
@@ -3218,8 +3218,8 @@ void TGameMap::_TImpl::_onRemovingTown(const TTown* pTown)
 {
     TMapObjectRef townRef = getLinkableObjectRef(pTown->getLinkID());
     if (pTown->getType() == RANDOM_TOWN) {
-        unsigned int numLayers = _m_bTwoLayer ? 2 : 1;
-        for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
+        u32 numLayers = _m_bTwoLayer ? 2 : 1;
+        for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
             TLayer* pLayer = getPLayer(layerNum);
             for (TLayer::TObjectIDIter iter = pLayer->objectIDBegin(); iter != pLayer->objectIDEnd(); ++iter) {
                 TAbstractRandomlyAlignedGenerator* pGenerator =
@@ -3248,7 +3248,7 @@ void TGameMap::_TImpl::_onRemovingTown(const TTown* pTown)
 
 // Heroes and placeholders count toward the map's heroes and their
 // player's.
-void TGameMap::_TImpl::_onBasicHeroAdded(const TBasicHero* pHero, bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::_onBasicHeroAdded(const TBasicHero* pHero, bool bSecondLayer, u32 objID)
 {
     _onPlayableAdded(pHero, bSecondLayer, objID);
     _m_pBookkeeping->m_numHeroes++;
@@ -3271,7 +3271,7 @@ void TGameMap::_TImpl::_onRemovingBasicHero(const TBasicHero* pHero)
 // A placeholder names its hero, which is then on the map, or only a power
 // rank.
 void TGameMap::_TImpl::_onHeroPlaceholderAdded(const THeroPlaceholder* pPlaceholder, bool bSecondLayer,
-                                               unsigned int objID)
+                                               u32 objID)
 {
     _onBasicHeroAdded(pPlaceholder, bSecondLayer, objID);
     if (pPlaceholder->getHeroID() != eHeroNone) {
@@ -3301,7 +3301,7 @@ void TGameMap::_TImpl::_onRemovingHeroPlaceholder(const THeroPlaceholder* pPlace
     _onRemovingBasicHero(pPlaceholder);
 }
 
-void TGameMap::_TImpl::_onRandomHeroAdded(const TRandomHero* pHero, bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::_onRandomHeroAdded(const TRandomHero* pHero, bool bSecondLayer, u32 objID)
 {
     _onHeroAdded(pHero, bSecondLayer, objID);
     _m_apPlayerBookkeeping[pHero->getOwner()]->m_numRandomHeroes++;
@@ -3315,7 +3315,7 @@ void TGameMap::_TImpl::_onRemovingRandomHero(const TRandomHero* pHero)
 }
 
 // A specific hero is on the map once, where the map keeps it by its id.
-void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool bSecondLayer, u32 objID)
 {
     _onHeroAdded(pHero, bSecondLayer, objID);
     THeroID heroID = pHero->getHeroID();
@@ -3342,7 +3342,7 @@ void TGameMap::_TImpl::_onRemovingIdentifiedHero(const TIdentifiedHero* pHero)
     _unregisterLinkable(*pHero);
 }
 
-void TGameMap::_TImpl::_onHolyGrailAdded(const THolyGrail* pHolyGrail, bool bSecondLayer, unsigned int objID)
+void TGameMap::_TImpl::_onHolyGrailAdded(const THolyGrail* pHolyGrail, bool bSecondLayer, u32 objID)
 {
     _onGeneralObjectAdded(*pHolyGrail, bSecondLayer, objID);
     _m_pBookkeeping->m_bGrailPlaced = true;
@@ -3354,7 +3354,7 @@ void TGameMap::_TImpl::_onRemovingHolyGrail(const THolyGrail* pHolyGrail)
     _onRemovingGeneralObject(*pHolyGrail);
 }
 
-void TGameMap::_TImpl::_onObjectAdded(const TGameObject& obj, bool bSecondLayer, unsigned int objID,
+void TGameMap::_TImpl::_onObjectAdded(const TGameObject& obj, bool bSecondLayer, u32 objID,
                                       TObjectTypesFromTown*)
 {
     const TTown* pTown = dynamic_cast<const TTown*>(&obj);
@@ -3391,13 +3391,13 @@ void TGameMap::_TImpl::_onRemovingObject(const TGameObject& obj, TObjectTypesFro
 
 // Each hero the map customizes, member by member where it differs from the
 // game's definition (_readHeroSettings reads it back).
-void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) const
+void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, i32 version) const
 {
-    for (int heroID = 0; heroID < kNumHeroes; heroID++) {
+    for (i32 heroID = 0; heroID < kNumHeroes; heroID++) {
         const THeroPrototype& prototype = (*_m_pProperties->m_aHeroPrototype)[heroID];
         const THeroPrototype& gamePrototype = THero::s_akTraits[heroID].m_prototype;
         bool bCustomized = !(prototype == gamePrototype);
-        *pOStream << static_cast<signed char>(bCustomized);
+        *pOStream << static_cast<i8>(bCustomized);
         if (bCustomized) {
             if (prototype.getExperience() != gamePrototype.getExperience()) {
                 writeValue(*pOStream, true);
@@ -3423,10 +3423,10 @@ void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) co
             } else {
                 writeValue(*pOStream, false);
             }
-            int sex = prototype.getSex();
+            i32 sex = prototype.getSex();
             if (sex == gamePrototype.getSex())
                 sex = MAP_HERO_DEFAULT_SEX;
-            *pOStream << static_cast<signed char>(sex);
+            *pOStream << static_cast<i8>(sex);
             if (prototype.getSpells() != gamePrototype.getSpells()) {
                 writeValue(*pOStream, true);
                 prototype.getSpells().write(pOStream, version);
@@ -3453,16 +3453,16 @@ bool TGameMap::_TImpl::_isMapPlayable() const
 {
     if (_m_pBookkeeping->m_numPlayableSlots == 0)
         return false;
-    unsigned int numAvailableHeroes = (~_m_pProperties->m_disabledHeroes).count();
+    u32 numAvailableHeroes = (~_m_pProperties->m_disabledHeroes).count();
     if (numAvailableHeroes < _m_pBookkeeping->m_numTowns
                                  + _m_pBookkeeping->m_numPlayableSlots * s_kHeroesPerPlayableSlot)
         return false;
     bitset<kNumArtifacts> availableArtifacts = ~_m_pProperties->m_disabledArtifacts;
-    for (int artifact = 0; artifact < kNumArtifacts; artifact++)
+    for (i32 artifact = 0; artifact < kNumArtifacts; artifact++)
         if (akArtifactTraits[artifact].m_class & ArtifactClassSpecial)
             availableArtifacts.set(artifact, false);
-    unsigned int numLayers = _m_bTwoLayer ? 2 : 1;
-    for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
+    u32 numLayers = _m_bTwoLayer ? 2 : 1;
+    for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
         const TLayer* pLayer = getPLayer(layerNum);
         for (TLayer::TObjectIDIter iter = pLayer->objectIDBegin(); iter != pLayer->objectIDEnd(); ++iter) {
             const TQuestLocation* pQuestLocation = dynamic_cast<const TQuestLocation*>(pLayer->getPObject(*iter));
@@ -3488,15 +3488,15 @@ bool TGameMap::_TImpl::_isMapPlayable() const
 
 // Whether any cell the object covers lies on the map; the object's
 // location is its bottom right cell (see constructObjectHeightMap).
-bool TGameMap::_TImpl::_isOnMap(const TGameObject& obj, unsigned int x, unsigned int y) const
+bool TGameMap::_TImpl::_isOnMap(const TGameObject& obj, u32 x, u32 y) const
 {
     if (x + 1 >= obj.getWidth() && x + 1 - obj.getWidth() >= getWidth())
         return false;
     if (y + 1 >= obj.getHeight() && y + 1 - obj.getHeight() >= getHeight())
         return false;
-    for (unsigned int j = 0; j < obj.getHeight(); j++) {
+    for (u32 j = 0; j < obj.getHeight(); j++) {
         if (y - j < getHeight()) {
-            for (unsigned int i = 0; i < obj.getWidth(); i++) {
+            for (u32 i = 0; i < obj.getWidth(); i++) {
                 if (x - i < getWidth() && obj.getBCellPlaced(i, j))
                     return true;
             }
@@ -3543,21 +3543,21 @@ THeroID TGameMap::_TImpl::_pickRandomHero(THeroClass heroClass) const
 }
 
 // The smallest team.
-unsigned int TGameMap::_TImpl::_pickAvailableTeam() const
+u32 TGameMap::_TImpl::_pickAvailableTeam() const
 {
     const TTeamInfo& teamInfo = *_m_pProperties->m_pTeamInfo;
     assert(teamInfo.getBHasTeams());
-    unsigned int aTeamSize[TTeamInfo::s_kMaxTeams];
+    u32 aTeamSize[TTeamInfo::s_kMaxTeams];
     fill_n(aTeamSize, teamInfo.getNumTeams(), 0U);
-    for (unsigned int player = 0; player < kNumPlayers; player++) {
+    for (u32 player = 0; player < kNumPlayers; player++) {
         if ((*_m_pProperties->m_paPlayer)[player].getBPresent()) {
-            unsigned int team = teamInfo.getPlayerTeam(TPlayer(player));
+            u32 team = teamInfo.getPlayerTeam(TPlayer(player));
             if (team < teamInfo.getNumTeams())
                 aTeamSize[team]++;
         }
     }
-    unsigned int result = 0;
-    for (unsigned int team = 1; team < teamInfo.getNumTeams(); team++)
+    u32 result = 0;
+    for (u32 team = 1; team < teamInfo.getNumTeams(); team++)
         if (aTeamSize[team] < aTeamSize[result])
             result = team;
     return result;
@@ -3569,9 +3569,9 @@ void TGameMap::_TImpl::_makeLinkIDUnique(TLinkableObject& linkable) const
         linkable.assignNewLinkID();
 }
 
-const TLinkableObject* TGameMap::_TImpl::_findLinkableObject(unsigned int linkID) const
+const TLinkableObject* TGameMap::_TImpl::_findLinkableObject(u32 linkID) const
 {
-    map<unsigned int, TMapObjectRef>::const_iterator pObjRef = _m_paLinkableObjectRef->find(linkID);
+    map<u32, TMapObjectRef>::const_iterator pObjRef = _m_paLinkableObjectRef->find(linkID);
     if (pObjRef != _m_paLinkableObjectRef->end()) {
         const TLayer& layer = getLayer(pObjRef->second.getBSecondLayer());
         return dynamic_cast<const TLinkableObject*>(&layer.getObject(pObjRef->second.getObjectID()));
@@ -3580,9 +3580,9 @@ const TLinkableObject* TGameMap::_TImpl::_findLinkableObject(unsigned int linkID
 }
 
 // Whether a link id names a random town.
-bool TGameMap::_TImpl::_isRandomTownLink(unsigned int linkID) const
+bool TGameMap::_TImpl::_isRandomTownLink(u32 linkID) const
 {
-    map<unsigned int, TMapObjectRef>::const_iterator pObjRef = _m_paLinkableObjectRef->find(linkID);
+    map<u32, TMapObjectRef>::const_iterator pObjRef = _m_paLinkableObjectRef->find(linkID);
     if (pObjRef != _m_paLinkableObjectRef->end()) {
         const TLayer& layer = getLayer(pObjRef->second.getBSecondLayer());
         const TLinkableObject* pLinkable = dynamic_cast<const TLinkableObject*>(
@@ -3608,9 +3608,9 @@ void TGameMap::_TImpl::_getObjectLoc(const TMapObjectRef& objRef, TMapLoc* pLoc)
         pLoc->m_y = loc.y();
         pLoc->m_layer = objRef.getBSecondLayer() ? 1 : 0;
     } else {
-        pLoc->m_x = (std::numeric_limits<unsigned int>::max)();
-        pLoc->m_y = (std::numeric_limits<unsigned int>::max)();
-        pLoc->m_layer = (std::numeric_limits<unsigned int>::max)();
+        pLoc->m_x = (std::numeric_limits<u32>::max)();
+        pLoc->m_y = (std::numeric_limits<u32>::max)();
+        pLoc->m_layer = (std::numeric_limits<u32>::max)();
     }
 }
 
@@ -3723,8 +3723,8 @@ auto_ptr<TLossCondition> TGameMap::_TImpl::_reconstructLossCondition(const TLoss
 const TNonRandomHero* TGameMap::_TImpl::_findPlayersNonRandomHero(TPlayer player) const
 {
     assert(isPlayerColor(player));
-    unsigned int numLayers = isTwoLayer() ? 2 : 1;
-    for (unsigned int layerNum = 0; layerNum < numLayers; layerNum++) {
+    u32 numLayers = isTwoLayer() ? 2 : 1;
+    for (u32 layerNum = 0; layerNum < numLayers; layerNum++) {
         const TLayer& layer = getLayer(layerNum);
         for (TLayer::TObjectIDIter iter = layer.objectIDBegin(); iter != layer.objectIDEnd(); ++iter) {
             const TPlayableObject* pPlayable = dynamic_cast<const TPlayableObject*>(layer.getPObject(*iter));
@@ -3755,7 +3755,7 @@ const TIdentifiedHero* TGameMap::_TImpl::_findHero(THeroID heroID) const
     return pHero;
 }
 
-unsigned int TGameMap::getDimension(TSize size)
+u32 TGameMap::getDimension(TSize size)
 {
     return _TImpl::_s_akDimension[size];
 }
@@ -3779,7 +3779,7 @@ TGameMap::TGameMap(TClient* pClient, EGameVersion version, TSize size, bool bTwo
 {
 }
 
-TGameMap::TGameMap(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, int fileVersion)
+TGameMap::TGameMap(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, i32 fileVersion)
     : _m_pImpl(_TImpl(pClient, version, pStreamBuf, fileVersion))
 {
 }
@@ -3799,7 +3799,7 @@ void TGameMap::importText(istream* pIStream)
     _m_pImpl->importText(pIStream);
 }
 
-TGameMap::TLayer* TGameMap::getPLayer(unsigned int num)
+TGameMap::TLayer* TGameMap::getPLayer(u32 num)
 {
     return _m_pImpl->getPLayer(num);
 }
@@ -3819,7 +3819,7 @@ void TGameMap::setDifficulty(TDifficulty newDifficulty)
     _m_pImpl->setDifficulty(newDifficulty);
 }
 
-void TGameMap::setMaxHeroLevel(unsigned int newMaxHeroLevel)
+void TGameMap::setMaxHeroLevel(u32 newMaxHeroLevel)
 {
     _m_pImpl->setMaxHeroLevel(newMaxHeroLevel);
 }
@@ -3885,7 +3885,7 @@ TMapLayerObjectID TGameMap::placeObject(bool bSecondLayer, auto_ptr<TGameObject>
     return _m_pImpl->placeObject(bSecondLayer, pObj, loc, pUpdatedExtent);
 }
 
-void TGameMap::removeObject(bool bSecondLayer, unsigned int objID, TTileExtent* pUpdatedExtent)
+void TGameMap::removeObject(bool bSecondLayer, u32 objID, TTileExtent* pUpdatedExtent)
 {
     _m_pImpl->removeObject(bSecondLayer, objID, pUpdatedExtent);
 }
@@ -3895,17 +3895,17 @@ TMapLayerObjectID TGameMap::insertObject(bool bSecondLayer, auto_ptr<TGameObject
     return _m_pImpl->insertObject(bSecondLayer, pObj, loc);
 }
 
-void TGameMap::eraseObject(bool bSecondLayer, unsigned int objID)
+void TGameMap::eraseObject(bool bSecondLayer, u32 objID)
 {
     _m_pImpl->eraseObject(bSecondLayer, objID);
 }
 
-void TGameMap::floatObject(bool bSecondLayer, unsigned int objID, TTileExtent* pUpdatedExtent)
+void TGameMap::floatObject(bool bSecondLayer, u32 objID, TTileExtent* pUpdatedExtent)
 {
     _m_pImpl->floatObject(bSecondLayer, objID, pUpdatedExtent);
 }
 
-void TGameMap::unfloatObject(bool bSecondLayer, unsigned int x, unsigned int y, TTileExtent* pUpdatedExtent)
+void TGameMap::unfloatObject(bool bSecondLayer, u32 x, u32 y, TTileExtent* pUpdatedExtent)
 {
     _m_pImpl->unfloatObject(bSecondLayer, x, y, pUpdatedExtent);
 }
@@ -3915,48 +3915,48 @@ void TGameMap::removeFloatingObject(bool bSecondLayer)
     _m_pImpl->removeFloatingObject(bSecondLayer);
 }
 
-bool TGameMap::onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned int y, TTerrainType oldTerrainType,
+bool TGameMap::onTerrainTypeChanged(bool bSecondLayer, u32 x, u32 y, TTerrainType oldTerrainType,
                                     TTileExtent* pUpdatedExtent)
 {
     return _m_pImpl->onTerrainTypeChanged(bSecondLayer, x, y, oldTerrainType, pUpdatedExtent);
 }
 
-void TGameMap::setPlaceholderHeroID(bool bSecondLayer, unsigned int objID, THeroID newHeroID)
+void TGameMap::setPlaceholderHeroID(bool bSecondLayer, u32 objID, THeroID newHeroID)
 {
     _m_pImpl->setPlaceholderHeroID(bSecondLayer, objID, newHeroID);
 }
 
-void TGameMap::clearPlaceholderHeroID(bool bSecondLayer, unsigned int objID)
+void TGameMap::clearPlaceholderHeroID(bool bSecondLayer, u32 objID)
 {
     _m_pImpl->clearPlaceholderHeroID(bSecondLayer, objID);
 }
 
-void TGameMap::setPlaceholderOwner(bool bSecondLayer, unsigned int objID, TPlayer newOwner)
+void TGameMap::setPlaceholderOwner(bool bSecondLayer, u32 objID, TPlayer newOwner)
 {
     _m_pImpl->setPlaceholderOwner(bSecondLayer, objID, newOwner);
 }
 
-void TGameMap::setHeroID(bool bSecondLayer, unsigned int objID, THeroID newHeroID)
+void TGameMap::setHeroID(bool bSecondLayer, u32 objID, THeroID newHeroID)
 {
     _m_pImpl->setHeroID(bSecondLayer, objID, newHeroID);
 }
 
-void TGameMap::setHeroOwner(bool bSecondLayer, unsigned int objID, TPlayer newOwner)
+void TGameMap::setHeroOwner(bool bSecondLayer, u32 objID, TPlayer newOwner)
 {
     _m_pImpl->setHeroOwner(bSecondLayer, objID, newOwner);
 }
 
-void TGameMap::setVisitingHero(const THero* pHero, bool bSecondLayer, unsigned int objID)
+void TGameMap::setVisitingHero(const THero* pHero, bool bSecondLayer, u32 objID)
 {
     _m_pImpl->setVisitingHero(pHero, bSecondLayer, objID);
 }
 
-void TGameMap::removeVisitingHero(bool bSecondLayer, unsigned int objID)
+void TGameMap::removeVisitingHero(bool bSecondLayer, u32 objID)
 {
     _m_pImpl->removeVisitingHero(bSecondLayer, objID);
 }
 
-void TGameMap::setTownOwner(TPlayer newOwner, bool bSecondLayer, unsigned int objID)
+void TGameMap::setTownOwner(TPlayer newOwner, bool bSecondLayer, u32 objID)
 {
     _m_pImpl->setTownOwner(newOwner, bSecondLayer, objID);
 }
@@ -4011,12 +4011,12 @@ EGameVersion TGameMap::getVersion() const
     return _m_pImpl->getVersion();
 }
 
-unsigned int TGameMap::getWidth() const
+u32 TGameMap::getWidth() const
 {
     return _m_pImpl->getWidth();
 }
 
-unsigned int TGameMap::getHeight() const
+u32 TGameMap::getHeight() const
 {
     return _m_pImpl->getHeight();
 }
@@ -4026,27 +4026,27 @@ bool TGameMap::isTwoLayer() const
     return _m_pImpl->isTwoLayer();
 }
 
-const TGameObject* TGameMap::getPObject(bool bSecondLayer, unsigned int objID) const
+const TGameObject* TGameMap::getPObject(bool bSecondLayer, u32 objID) const
 {
     return _m_pImpl->getPObject(bSecondLayer, objID);
 }
 
-TTilePoint TGameMap::getObjectLoc(bool bSecondLayer, unsigned int objID) const
+TTilePoint TGameMap::getObjectLoc(bool bSecondLayer, u32 objID) const
 {
     return _m_pImpl->getObjectLoc(bSecondLayer, objID);
 }
 
-TMapObjectRef TGameMap::getLinkableObjectRef(int linkID) const
+TMapObjectRef TGameMap::getLinkableObjectRef(i32 linkID) const
 {
     return _m_pImpl->getLinkableObjectRef(linkID);
 }
 
-const TLinkableObject* TGameMap::getPLinkableObject(int linkID) const
+const TLinkableObject* TGameMap::getPLinkableObject(i32 linkID) const
 {
     return _m_pImpl->getPLinkableObject(linkID);
 }
 
-const TGameMap::TLayer* TGameMap::getPLayer(unsigned int num) const
+const TGameMap::TLayer* TGameMap::getPLayer(u32 num) const
 {
     return _m_pImpl->getPLayer(num);
 }
@@ -4066,7 +4066,7 @@ TGameMap::TDifficulty TGameMap::getDifficulty() const
     return _m_pImpl->getDifficulty();
 }
 
-unsigned int TGameMap::getMaxHeroLevel() const
+u32 TGameMap::getMaxHeroLevel() const
 {
     return _m_pImpl->getMaxHeroLevel();
 }
@@ -4131,7 +4131,7 @@ bool TGameMap::isPlayerPresent(TPlayer player) const
     return _m_pImpl->isPlayerPresent(player);
 }
 
-unsigned int TGameMap::getNumPlayableSlots() const
+u32 TGameMap::getNumPlayableSlots() const
 {
     return _m_pImpl->getNumPlayableSlots();
 }
@@ -4141,7 +4141,7 @@ auto_ptr<TGameObject> TGameMap::createObject(const TObjectType& objType, TPlayer
     return _m_pImpl->createObject(objType, owner);
 }
 
-auto_ptr<TGameObject> TGameMap::reconstructObject(streambuf* pStreamBuf, int version) const
+auto_ptr<TGameObject> TGameMap::reconstructObject(streambuf* pStreamBuf, i32 version) const
 {
     return _m_pImpl->reconstructObject(pStreamBuf, version);
 }
@@ -4171,7 +4171,7 @@ const set<TMapObjectRef>& TGameMap::getPlayerTownRefs(TPlayer player) const
     return _m_pImpl->getPlayerTownRefs(player);
 }
 
-unsigned int TGameMap::getNumTownsOnMap() const
+u32 TGameMap::getNumTownsOnMap() const
 {
     return _m_pImpl->getNumTownsOnMap();
 }
@@ -4181,12 +4181,12 @@ bool TGameMap::isGrailOnMap() const
     return _m_pImpl->isGrailOnMap();
 }
 
-unsigned int TGameMap::getNumObelisksOnMap() const
+u32 TGameMap::getNumObelisksOnMap() const
 {
     return _m_pImpl->getNumObelisksOnMap();
 }
 
-bool TGameMap::isValidPlacement(const TGameObject& obj, bool bSecondLayer, unsigned int x, unsigned int y) const
+bool TGameMap::isValidPlacement(const TGameObject& obj, bool bSecondLayer, u32 x, u32 y) const
 {
     return _m_pImpl->isValidPlacement(obj, bSecondLayer, x, y);
 }
@@ -4198,7 +4198,7 @@ TPlayerInfo::TTownTypes TGameMap::getDefaultTownTypes(TPlayer player) const
 
 const TMapLayerObjectID TGameMap::s_kInvalidObjID = 0;
 
-const unsigned int TGameMap::_TImpl::_s_akDimension[TGameMap::s_kNumSizes] = {
+const u32 TGameMap::_TImpl::_s_akDimension[TGameMap::s_kNumSizes] = {
     MAP_DIMENSION_SMALL, MAP_DIMENSION_MEDIUM,
     MAP_DIMENSION_LARGE, MAP_DIMENSION_EXTRA_LARGE
 };
@@ -4218,33 +4218,33 @@ public:
     _TImpl(const _TImpl& other);
     ~_TImpl();
 
-    TCell* getPCell(unsigned int x, unsigned int y) { return _m_pCellGrid->getPCell(x, y); }
+    TCell* getPCell(u32 x, u32 y) { return _m_pCellGrid->getPCell(x, y); }
     TCell* getPCell(const TTilePoint& loc) { return getPCell(loc.x(), loc.y()); }
-    unsigned int getWidth() const { return TGameMap::_TImpl::_s_akDimension[_m_size]; }
-    unsigned int getHeight() const { return TGameMap::_TImpl::_s_akDimension[_m_size]; }
-    const TCell* getPCell(unsigned int x, unsigned int y) const;
-    const TCell& getCell(unsigned int x, unsigned int y) const { return *getPCell(x, y); }
-    TGameObject* getPObject(unsigned int objID);
-    const TGameObject* getPObject(unsigned int objID) const;
-    const TGameObject& getObject(unsigned int objID) const { return *getPObject(objID); }
-    TTilePoint getObjectLoc(unsigned int objID) const;
-    TTileExtent getObjectExtent(unsigned int objID) const;
+    u32 getWidth() const { return TGameMap::_TImpl::_s_akDimension[_m_size]; }
+    u32 getHeight() const { return TGameMap::_TImpl::_s_akDimension[_m_size]; }
+    const TCell* getPCell(u32 x, u32 y) const;
+    const TCell& getCell(u32 x, u32 y) const { return *getPCell(x, y); }
+    TGameObject* getPObject(u32 objID);
+    const TGameObject* getPObject(u32 objID) const;
+    const TGameObject& getObject(u32 objID) const { return *getPObject(objID); }
+    TTilePoint getObjectLoc(u32 objID) const;
+    TTileExtent getObjectExtent(u32 objID) const;
     TMapLayerObjectID getFloatingObjID() const { return _m_floatingObjID; }
-    bool isObjectIDValid(unsigned int objID) const;
+    bool isObjectIDValid(u32 objID) const;
     TMapLayerObjectID getFirstObjectID() const { return (*_m_paObjectLink)[0].m_next; }
     TMapLayerObjectID getLastObjectID() const { return (*_m_paObjectLink)[0].m_prev; }
-    TMapLayerObjectID getNextObjectID(unsigned int objID) const { return (*_m_paObjectLink)[objID].m_next; }
-    TMapLayerObjectID getPrevObjectID(unsigned int objID) const { return (*_m_paObjectLink)[objID].m_prev; }
-    unsigned int getNumObjectIDsAtCell(unsigned int x, unsigned int y) const;
-    unsigned int getNumObjectIDsAtCell(const TTilePoint& loc) const { return getNumObjectIDsAtCell(loc.x(), loc.y()); }
-    TMapLayerObjectID getObjectIDAtCell(unsigned int x, unsigned int y, unsigned int which) const;
-    TMapLayerObjectID getObjectIDAtCell(const TTilePoint& loc, unsigned int which) const;
-    unsigned int getNumShadowIDsAtCell(unsigned int x, unsigned int y) const;
-    TMapLayerObjectID getShadowIDAtCell(unsigned int x, unsigned int y, unsigned int which) const;
+    TMapLayerObjectID getNextObjectID(u32 objID) const { return (*_m_paObjectLink)[objID].m_next; }
+    TMapLayerObjectID getPrevObjectID(u32 objID) const { return (*_m_paObjectLink)[objID].m_prev; }
+    u32 getNumObjectIDsAtCell(u32 x, u32 y) const;
+    u32 getNumObjectIDsAtCell(const TTilePoint& loc) const { return getNumObjectIDsAtCell(loc.x(), loc.y()); }
+    TMapLayerObjectID getObjectIDAtCell(u32 x, u32 y, u32 which) const;
+    TMapLayerObjectID getObjectIDAtCell(const TTilePoint& loc, u32 which) const;
+    u32 getNumShadowIDsAtCell(u32 x, u32 y) const;
+    TMapLayerObjectID getShadowIDAtCell(u32 x, u32 y, u32 which) const;
 
     TMapLayerObjectID _placeObject(auto_ptr<TGameObject> pObj, const TTilePoint& loc);
-    void _removeObject(unsigned int objID);
-    void _floatObject(unsigned int objID);
+    void _removeObject(u32 objID);
+    void _floatObject(u32 objID);
     void _unfloatObject(const TTilePoint& loc);
     TMapLayerObjectID _findObject(const TTilePoint& loc, bool (*pfnPredicate)(const TGameObject&)) const;
 
@@ -4323,7 +4323,7 @@ private:
         struct _TWrapper {
             _TWrapper(auto_ptr<TGameObject> pObject) : m_refCnt(1), m_pObject(pObject) {}
 
-            unsigned int m_refCnt;
+            u32 m_refCnt;
             auto_ptr<TGameObject> m_pObject;
         };
 
@@ -4361,31 +4361,31 @@ private:
     public:
         _TCellGrid() : _m_widthInSegments(0) {}
 
-        void resize(unsigned int width, unsigned int height)
+        void resize(u32 width, u32 height)
         {
             assert(width % s_kSegmentDim == 0);
             assert(height % s_kSegmentDim == 0);
             _m_widthInSegments = width / s_kSegmentDim;
             _m_aSegment.resize(height / s_kSegmentDim * _m_widthInSegments);
         }
-        TCell* getPCell(unsigned int x, unsigned int y)
+        TCell* getPCell(u32 x, u32 y)
         {
             return &(*_m_aSegment[y / s_kSegmentDim * _m_widthInSegments + x / s_kSegmentDim])
                 [y % s_kSegmentDim][x % s_kSegmentDim];
         }
-        const TCell* getPCell(unsigned int x, unsigned int y) const;
+        const TCell* getPCell(u32 x, u32 y) const;
 
     private:
         enum { s_kSegmentDim = 6 };
         typedef TArray<TArray<TCell, s_kSegmentDim>, s_kSegmentDim> _TSegment;
 
-        unsigned int _m_widthInSegments;
+        u32 _m_widthInSegments;
         vector<TRefCountingPtr<_TSegment> > _m_aSegment;
     };
 
-    void _stampObject(const TGameObject* pObj, const TTilePoint& loc, unsigned int objID);
-    void _unstampObject(unsigned int objID);
-    TTileExtent _computeObjExtent(const TTilePoint& loc, const TPoint<unsigned int>& size) const;
+    void _stampObject(const TGameObject* pObj, const TTilePoint& loc, u32 objID);
+    void _unstampObject(u32 objID);
+    TTileExtent _computeObjExtent(const TTilePoint& loc, const TPoint<u32>& size) const;
 
     TGameMap::TSize _m_size;
     TRefCountingPtr<_TCellGrid> _m_pCellGrid;
@@ -4396,13 +4396,13 @@ private:
 
 const TMapLayerObjectID TGameMap::TLayer::_TImpl::s_kInvalidObjID = 0;
 
-bool TGameMap::TLayer::_TImpl::isObjectIDValid(unsigned int objID) const
+bool TGameMap::TLayer::_TImpl::isObjectIDValid(u32 objID) const
 {
     return objID < _m_paObjectLink->size() && (*_m_paObjectLink)[objID].getPObject() != NULL;
 }
 
-const TGameMap::TLayer::TCell* TGameMap::TLayer::_TImpl::_TCellGrid::getPCell(unsigned int x,
-                                                                             unsigned int y) const
+const TGameMap::TLayer::TCell* TGameMap::TLayer::_TImpl::_TCellGrid::getPCell(u32 x,
+                                                                             u32 y) const
 {
     return &(*_m_aSegment[y / s_kSegmentDim * _m_widthInSegments + x / s_kSegmentDim])
         [y % s_kSegmentDim][x % s_kSegmentDim];
@@ -4417,7 +4417,7 @@ TGameMap::TLayer::_TImpl::_TImpl(const _TImpl& other)
 TGameMap::TLayer::_TImpl::_TImpl(TGameMap::TSize size)
     : _m_size(size), _m_nextAvail(s_kInvalidObjID), _m_floatingObjID(s_kInvalidObjID)
 {
-    assert((int)_m_size >= 0 && (int)_m_size < (int)s_kNumSizes);
+    assert((i32)_m_size >= 0 && (i32)_m_size < (i32)s_kNumSizes);
     _m_pCellGrid->resize(getWidth(), getHeight());
     vector<_TObjectLink>& aObjectLink = *_m_paObjectLink;
     aObjectLink.resize(1, _TObjectLink());
@@ -4428,7 +4428,7 @@ TGameMap::TLayer::_TImpl::~_TImpl()
 {
 }
 
-TGameObject* TGameMap::TLayer::_TImpl::getPObject(unsigned int objID)
+TGameObject* TGameMap::TLayer::_TImpl::getPObject(u32 objID)
 {
     vector<_TObjectLink>& aObjectLink = *_m_paObjectLink;
     assert(objID != 0 && objID < aObjectLink.size());
@@ -4437,14 +4437,14 @@ TGameObject* TGameMap::TLayer::_TImpl::getPObject(unsigned int objID)
     return pObj;
 }
 
-const TGameMap::TLayer::TCell* TGameMap::TLayer::_TImpl::getPCell(unsigned int x, unsigned int y) const
+const TGameMap::TLayer::TCell* TGameMap::TLayer::_TImpl::getPCell(u32 x, u32 y) const
 {
     assert(x < getWidth());
     assert(y < getHeight());
     return _m_pCellGrid->getPCell(x, y);
 }
 
-const TGameObject* TGameMap::TLayer::_TImpl::getPObject(unsigned int objID) const
+const TGameObject* TGameMap::TLayer::_TImpl::getPObject(u32 objID) const
 {
     const vector<_TObjectLink>& aObjectLink = *_m_paObjectLink;
     assert(objID != 0 && objID < aObjectLink.size());
@@ -4453,7 +4453,7 @@ const TGameObject* TGameMap::TLayer::_TImpl::getPObject(unsigned int objID) cons
     return pObj;
 }
 
-TTilePoint TGameMap::TLayer::_TImpl::getObjectLoc(unsigned int objID) const
+TTilePoint TGameMap::TLayer::_TImpl::getObjectLoc(u32 objID) const
 {
     const vector<_TObjectLink>& aObjectLink = *_m_paObjectLink;
     assert(objID != 0 && objID < aObjectLink.size());
@@ -4461,23 +4461,23 @@ TTilePoint TGameMap::TLayer::_TImpl::getObjectLoc(unsigned int objID) const
     return aObjectLink[objID].m_loc;
 }
 
-TTileExtent TGameMap::TLayer::_TImpl::getObjectExtent(unsigned int objID) const
+TTileExtent TGameMap::TLayer::_TImpl::getObjectExtent(u32 objID) const
 {
     const vector<_TObjectLink>& aObjectLink = *_m_paObjectLink;
     assert(objID != 0 && objID < aObjectLink.size());
     const TGameObject* pObj = aObjectLink[objID].getPObject();
     assert(pObj != NULL);
-    return _computeObjExtent(aObjectLink[objID].m_loc, TPoint<unsigned int>(pObj->getWidth(), pObj->getHeight()));
+    return _computeObjExtent(aObjectLink[objID].m_loc, TPoint<u32>(pObj->getWidth(), pObj->getHeight()));
 }
 
-unsigned int TGameMap::TLayer::_TImpl::getNumObjectIDsAtCell(unsigned int x, unsigned int y) const
+u32 TGameMap::TLayer::_TImpl::getNumObjectIDsAtCell(u32 x, u32 y) const
 {
     const vector<_TObjectCellInfo>* paObjInfo = getCell(x, y)._m_paObjInfo.get();
     return paObjInfo != NULL ? paObjInfo->size() : 0;
 }
 
-TMapLayerObjectID TGameMap::TLayer::_TImpl::getObjectIDAtCell(unsigned int x, unsigned int y,
-                                                             unsigned int which) const
+TMapLayerObjectID TGameMap::TLayer::_TImpl::getObjectIDAtCell(u32 x, u32 y,
+                                                             u32 which) const
 {
     const vector<_TObjectCellInfo>* paObjInfo = getCell(x, y)._m_paObjInfo.get();
     assert(paObjInfo != NULL && paObjInfo->size() > 0);
@@ -4520,7 +4520,7 @@ TMapLayerObjectID TGameMap::TLayer::_TImpl::_placeObject(auto_ptr<TGameObject> p
     return objID;
 }
 
-void TGameMap::TLayer::_TImpl::_removeObject(unsigned int objID)
+void TGameMap::TLayer::_TImpl::_removeObject(u32 objID)
 {
     vector<_TObjectLink>& aObjectLink = *_m_paObjectLink;
     assert(objID != 0 && objID < aObjectLink.size());
@@ -4538,21 +4538,21 @@ void TGameMap::TLayer::_TImpl::_removeObject(unsigned int objID)
 
 // Enters an object into its cells' footprint lists, each kept in height
 // order.
-void TGameMap::TLayer::_TImpl::_stampObject(const TGameObject* pObj, const TTilePoint& loc, unsigned int objID)
+void TGameMap::TLayer::_TImpl::_stampObject(const TGameObject* pObj, const TTilePoint& loc, u32 objID)
 {
     assert(pObj != NULL);
-    const TTileExtent objExtent = _computeObjExtent(loc, TPoint<unsigned int>(pObj->getWidth(), pObj->getHeight()));
-    unsigned int heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
+    const TTileExtent objExtent = _computeObjExtent(loc, TPoint<u32>(pObj->getWidth(), pObj->getHeight()));
+    u32 heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
     constructObjectHeightMap(*pObj, heightMap);
-    for (unsigned int x = 0; x < pObj->getWidth(); x++) {
-        unsigned int mapX = loc.x() - x;
+    for (u32 x = 0; x < pObj->getWidth(); x++) {
+        u32 mapX = loc.x() - x;
         if (mapX >= getWidth())
             continue;
-        for (unsigned int y = 0; y < pObj->getHeight(); y++) {
+        for (u32 y = 0; y < pObj->getHeight(); y++) {
             if (pObj->getBCellPlaced(x, y)) {
-                unsigned int mapY = loc.y() - y;
+                u32 mapY = loc.y() - y;
                 if (mapY < getHeight()) {
-                    unsigned int height = heightMap[x][y];
+                    u32 height = heightMap[x][y];
                     TCell* pCell = getPCell(mapX, mapY);
                     vector<_TObjectCellInfo>& aObjInfo = *pCell->_m_paObjInfo;
                     vector<_TObjectCellInfo>::iterator pInsertAt = aObjInfo.end();
@@ -4570,17 +4570,17 @@ void TGameMap::TLayer::_TImpl::_stampObject(const TGameObject* pObj, const TTile
                             TTileExtent objOnMapExtent = getObjectExtent(objOnMapID);
                             assert(intersect(objOnMapExtent, objExtent));
                             TTileExtent intersectExtent = objOnMapExtent & objExtent;
-                            for (unsigned int ix = intersectExtent.left(); ix < intersectExtent.right(); ix++) {
-                                unsigned int objX = loc.x() - ix;
-                                unsigned int objOnMapX = objOnMapLoc.x() - ix;
-                                for (unsigned int iy = intersectExtent.top(); iy < intersectExtent.bottom(); iy++) {
-                                    unsigned int objY = loc.y() - iy;
+                            for (u32 ix = intersectExtent.left(); ix < intersectExtent.right(); ix++) {
+                                u32 objX = loc.x() - ix;
+                                u32 objOnMapX = objOnMapLoc.x() - ix;
+                                for (u32 iy = intersectExtent.top(); iy < intersectExtent.bottom(); iy++) {
+                                    u32 objY = loc.y() - iy;
                                     if (!pObj->getBCellPlaced(objX, objY))
                                         continue;
-                                    unsigned int objOnMapY = objOnMapLoc.y() - iy;
+                                    u32 objOnMapY = objOnMapLoc.y() - iy;
                                     if (!objOnMap.getBCellPlaced(objOnMapX, objOnMapY))
                                         continue;
-                                    unsigned int intersectHeight = heightMap[objX][objY];
+                                    u32 intersectHeight = heightMap[objX][objY];
                                     const TCell& intersectCell = getCell(ix, iy);
                                     assert(intersectCell._m_paObjInfo.get() != NULL);
                                     const vector<_TObjectCellInfo>& aIntersectCellObjInfo = *intersectCell._m_paObjInfo;
@@ -4590,7 +4590,7 @@ void TGameMap::TLayer::_TImpl::_stampObject(const TGameObject* pObj, const TTile
                                         ++pObjOnMapCellInfo;
                                         assert(pObjOnMapCellInfo != aIntersectCellObjInfo.end());
                                     }
-                                    unsigned int objOnMapHeight = pObjOnMapCellInfo->m_height;
+                                    u32 objOnMapHeight = pObjOnMapCellInfo->m_height;
                                     if (objOnMapHeight > intersectHeight) {
                                         bObjOnMapIsAbove = true;
                                         break;
@@ -4608,10 +4608,10 @@ void TGameMap::TLayer::_TImpl::_stampObject(const TGameObject* pObj, const TTile
                 }
             }
             if (pObj->getBCellShadow(x, y)) {
-                unsigned int mapY = loc.y() - y;
+                u32 mapY = loc.y() - y;
                 if (mapY < getHeight()) {
                     TCell* pCell = getPCell(mapX, mapY);
-                    vector<unsigned int>& aShadowID = *pCell->_m_paShadowID;
+                    vector<u32>& aShadowID = *pCell->_m_paShadowID;
                     aShadowID.push_back(objID);
                 }
             }
@@ -4619,12 +4619,12 @@ void TGameMap::TLayer::_TImpl::_stampObject(const TGameObject* pObj, const TTile
     }
 }
 
-void TGameMap::TLayer::_TImpl::_unstampObject(unsigned int objID)
+void TGameMap::TLayer::_TImpl::_unstampObject(u32 objID)
 {
     vector<_TObjectLink>& aObjectLink = *_m_paObjectLink;
     TTilePoint loc = aObjectLink[objID].m_loc;
     const TGameObject* pObj = static_cast<const _TObjectLink&>(aObjectLink[objID]).getPObject();
-    const TTileExtent objExtent = _computeObjExtent(loc, TPoint<unsigned int>(pObj->getWidth(), pObj->getHeight()));
+    const TTileExtent objExtent = _computeObjExtent(loc, TPoint<u32>(pObj->getWidth(), pObj->getHeight()));
     TTilePoint cell;
     for (cell.y(objExtent.top()); cell.y() < objExtent.bottom(); cell.y(cell.y() + 1)) {
         for (cell.x(objExtent.left()); cell.x() < objExtent.right(); cell.x(cell.x() + 1)) {
@@ -4644,9 +4644,9 @@ void TGameMap::TLayer::_TImpl::_unstampObject(unsigned int objID)
             }
             if (pObj->getBCellShadow(objCell.x(), objCell.y())) {
                 TCell* pCell = getPCell(cell);
-                vector<unsigned int>& aShadowID = *pCell->_m_paShadowID;
+                vector<u32>& aShadowID = *pCell->_m_paShadowID;
                 assert(aShadowID.size() > 0);
-                vector<unsigned int>::iterator pObjID = find(aShadowID.begin(), aShadowID.end(), objID);
+                vector<u32>::iterator pObjID = find(aShadowID.begin(), aShadowID.end(), objID);
                 assert(pObjID != aShadowID.end());
                 aShadowID.erase(pObjID);
                 if (aShadowID.size() == 0)
@@ -4656,7 +4656,7 @@ void TGameMap::TLayer::_TImpl::_unstampObject(unsigned int objID)
     }
 }
 
-void TGameMap::TLayer::_TImpl::_floatObject(unsigned int objID)
+void TGameMap::TLayer::_TImpl::_floatObject(u32 objID)
 {
     vector<_TObjectLink>& aObjectLink = *_m_paObjectLink;
     assert(_m_floatingObjID == s_kInvalidObjID);
@@ -4682,12 +4682,12 @@ void TGameMap::TLayer::_TImpl::_unfloatObject(const TTilePoint& loc)
     _m_floatingObjID = s_kInvalidObjID;
 }
 
-TTileExtent TGameMap::TLayer::_TImpl::_computeObjExtent(const TTilePoint& loc, const TPoint<unsigned int>& size) const
+TTileExtent TGameMap::TLayer::_TImpl::_computeObjExtent(const TTilePoint& loc, const TPoint<u32>& size) const
 {
     assert(loc.x() + 1 < size.x() || loc.x() - size.x() + 1 < getWidth());
     assert(loc.y() + 1 < size.y() || loc.y() - size.y() + 1 < getHeight());
     TTilePoint lastCell = loc;
-    TPoint<unsigned int> clippedSize = size;
+    TPoint<u32> clippedSize = size;
     if (clippedSize.x() > lastCell.x() + 1)
         clippedSize.x(lastCell.x() + 1);
     if (lastCell.x() >= getWidth()) {
@@ -4700,14 +4700,14 @@ TTileExtent TGameMap::TLayer::_TImpl::_computeObjExtent(const TTilePoint& loc, c
         clippedSize.y(clippedSize.y() - (lastCell.y() - (getHeight() - 1)));
         lastCell.y(getHeight() - 1);
     }
-    return TTileExtent(lastCell + TPoint<unsigned int>(1, 1) - clippedSize, clippedSize);
+    return TTileExtent(lastCell + TPoint<u32>(1, 1) - clippedSize, clippedSize);
 }
 
 TMapLayerObjectID TGameMap::TLayer::_TImpl::_findObject(const TTilePoint& loc,
                                                         bool (*pfnPredicate)(const TGameObject&)) const
 {
-    unsigned int numObjs = getNumObjectIDsAtCell(loc);
-    for (unsigned int i = 0; i < numObjs; i++) {
+    u32 numObjs = getNumObjectIDsAtCell(loc);
+    for (u32 i = 0; i < numObjs; i++) {
         TMapLayerObjectID objID = getObjectIDAtCell(loc, i);
         const TGameObject& obj = getObject(objID);
         TTilePoint objLoc = getObjectLoc(objID);
@@ -4720,7 +4720,7 @@ TMapLayerObjectID TGameMap::TLayer::_TImpl::_findObject(const TTilePoint& loc,
 }
 
 TMapLayerObjectID TGameMap::TLayer::_TImpl::getObjectIDAtCell(const TTilePoint& loc,
-                                                                    unsigned int which) const
+                                                                    u32 which) const
 {
     return getObjectIDAtCell(loc.x(), loc.y(), which);
 }
@@ -4733,42 +4733,42 @@ TGameMap::TLayer::~TLayer()
 {
 }
 
-TGameMap::TLayer::TCell* TGameMap::TLayer::getPCell(unsigned int x, unsigned int y)
+TGameMap::TLayer::TCell* TGameMap::TLayer::getPCell(u32 x, u32 y)
 {
     return _m_pImpl->getPCell(x, y);
 }
 
-TGameObject* TGameMap::TLayer::getPObject(unsigned int objID)
+TGameObject* TGameMap::TLayer::getPObject(u32 objID)
 {
     return _m_pImpl->getPObject(objID);
 }
 
-unsigned int TGameMap::TLayer::getWidth() const
+u32 TGameMap::TLayer::getWidth() const
 {
     return _m_pImpl->getWidth();
 }
 
-unsigned int TGameMap::TLayer::getHeight() const
+u32 TGameMap::TLayer::getHeight() const
 {
     return _m_pImpl->getHeight();
 }
 
-const TGameMap::TLayer::TCell* TGameMap::TLayer::getPCell(unsigned int x, unsigned int y) const
+const TGameMap::TLayer::TCell* TGameMap::TLayer::getPCell(u32 x, u32 y) const
 {
     return _m_pImpl->getPCell(x, y);
 }
 
-const TGameObject* TGameMap::TLayer::getPObject(unsigned int objID) const
+const TGameObject* TGameMap::TLayer::getPObject(u32 objID) const
 {
     return _m_pImpl->getPObject(objID);
 }
 
-TTilePoint TGameMap::TLayer::getObjectLoc(unsigned int objID) const
+TTilePoint TGameMap::TLayer::getObjectLoc(u32 objID) const
 {
     return _m_pImpl->getObjectLoc(objID);
 }
 
-TTileExtent TGameMap::TLayer::getObjectExtent(unsigned int objID) const
+TTileExtent TGameMap::TLayer::getObjectExtent(u32 objID) const
 {
     return _m_pImpl->getObjectExtent(objID);
 }
@@ -4778,7 +4778,7 @@ TMapLayerObjectID TGameMap::TLayer::getFloatingObjID() const
     return _m_pImpl->getFloatingObjID();
 }
 
-bool TGameMap::TLayer::isObjectIDValid(unsigned int objID) const
+bool TGameMap::TLayer::isObjectIDValid(u32 objID) const
 {
     return _m_pImpl->isObjectIDValid(objID);
 }
@@ -4793,46 +4793,46 @@ TMapLayerObjectID TGameMap::TLayer::getLastObjectID() const
     return _m_pImpl->getLastObjectID();
 }
 
-TMapLayerObjectID TGameMap::TLayer::getNextObjectID(unsigned int objID) const
+TMapLayerObjectID TGameMap::TLayer::getNextObjectID(u32 objID) const
 {
     return _m_pImpl->getNextObjectID(objID);
 }
 
-TMapLayerObjectID TGameMap::TLayer::getPrevObjectID(unsigned int objID) const
+TMapLayerObjectID TGameMap::TLayer::getPrevObjectID(u32 objID) const
 {
     return _m_pImpl->getPrevObjectID(objID);
 }
 
-unsigned int TGameMap::TLayer::getNumObjectIDsAtCell(unsigned int x, unsigned int y) const
+u32 TGameMap::TLayer::getNumObjectIDsAtCell(u32 x, u32 y) const
 {
     return _m_pImpl->getNumObjectIDsAtCell(x, y);
 }
 
-TMapLayerObjectID TGameMap::TLayer::getObjectIDAtCell(unsigned int x, unsigned int y, unsigned int which) const
+TMapLayerObjectID TGameMap::TLayer::getObjectIDAtCell(u32 x, u32 y, u32 which) const
 {
     return _m_pImpl->getObjectIDAtCell(x, y, which);
 }
 
-unsigned int TGameMap::TLayer::getNumShadowIDsAtCell(unsigned int x, unsigned int y) const
+u32 TGameMap::TLayer::getNumShadowIDsAtCell(u32 x, u32 y) const
 {
     return _m_pImpl->getNumShadowIDsAtCell(x, y);
 }
 
-inline unsigned int TGameMap::TLayer::_TImpl::getNumShadowIDsAtCell(unsigned int x, unsigned int y) const
+inline u32 TGameMap::TLayer::_TImpl::getNumShadowIDsAtCell(u32 x, u32 y) const
 {
-    const vector<unsigned int>* paShadowID = getCell(x, y)._m_paShadowID.get();
+    const vector<u32>* paShadowID = getCell(x, y)._m_paShadowID.get();
     return paShadowID != NULL ? paShadowID->size() : 0;
 }
 
-TMapLayerObjectID TGameMap::TLayer::getShadowIDAtCell(unsigned int x, unsigned int y, unsigned int which) const
+TMapLayerObjectID TGameMap::TLayer::getShadowIDAtCell(u32 x, u32 y, u32 which) const
 {
     return _m_pImpl->getShadowIDAtCell(x, y, which);
 }
 
-inline TMapLayerObjectID TGameMap::TLayer::_TImpl::getShadowIDAtCell(unsigned int x, unsigned int y,
-                                                                    unsigned int which) const
+inline TMapLayerObjectID TGameMap::TLayer::_TImpl::getShadowIDAtCell(u32 x, u32 y,
+                                                                    u32 which) const
 {
-    const vector<unsigned int>* paShadowID = getCell(x, y)._m_paShadowID.get();
+    const vector<u32>* paShadowID = getCell(x, y)._m_paShadowID.get();
     assert(paShadowID != NULL && paShadowID->size() > 0);
     assert(which < paShadowID->size());
     return (*paShadowID)[which];
@@ -4850,15 +4850,15 @@ void writeCell(TRawOStream* pOStream, const TGameMap::TLayer::TCell& cell, bool 
 // A layer's cells, row by row.
 void readCellData(TRawIStream& stream, TGameMap::TLayer* pLayer)
 {
-    for (unsigned int y = 0; y < pLayer->getHeight(); y++)
-        for (unsigned int x = 0; x < pLayer->getWidth(); x++)
+    for (u32 y = 0; y < pLayer->getHeight(); y++)
+        for (u32 x = 0; x < pLayer->getWidth(); x++)
             readCell(&stream, pLayer->getPCell(x, y));
 }
 
 void writeCellData(TRawOStream& stream, const TGameMap::TLayer& layer)
 {
-    for (unsigned int y = 0; y < layer.getHeight(); y++)
-        for (unsigned int x = 0; x < layer.getWidth(); x++)
+    for (u32 y = 0; y < layer.getHeight(); y++)
+        for (u32 x = 0; x < layer.getWidth(); x++)
             writeCell(&stream, layer.getCell(x, y), isBeachBorder(layer, TTilePoint(x, y)));
 }
 
@@ -4874,13 +4874,13 @@ void writeCellData(TRawOStream& stream, const TGameMap::TLayer& layer)
 // The beach border is written for the game and ignored when read.
 void readCell(TRawIStream* pIStream, TGameMap::TLayer::TCell* pCell)
 {
-    signed char terrainType;
-    signed char tileNum;
-    signed char riverType;
-    signed char riverTileNum;
-    signed char roadType;
-    signed char roadTileNum;
-    unsigned char flags;
+    i8 terrainType;
+    i8 tileNum;
+    i8 riverType;
+    i8 riverTileNum;
+    i8 roadType;
+    i8 roadTileNum;
+    u8 flags;
     *pIStream >> terrainType >> tileNum >> riverType >> riverTileNum >> roadType >> roadTileNum >> flags;
     pCell->setTerrainType(TTerrainType(terrainType));
     pCell->setTileNum(tileNum);
@@ -4898,19 +4898,19 @@ void readCell(TRawIStream* pIStream, TGameMap::TLayer::TCell* pCell)
 
 void writeCell(TRawOStream* pOStream, const TGameMap::TLayer::TCell& cell, bool bBeachBorder)
 {
-    unsigned char flags = (cell.getBHFlipped() ? kCellHFlipped : 0)
+    u8 flags = (cell.getBHFlipped() ? kCellHFlipped : 0)
                         | (cell.getBVFlipped() ? kCellVFlipped : 0)
                         | (cell.getBRiverHFlipped() ? kCellRiverHFlipped : 0)
                         | (cell.getBRiverVFlipped() ? kCellRiverVFlipped : 0)
                         | (cell.getBRoadHFlipped() ? kCellRoadHFlipped : 0)
                         | (cell.getBRoadVFlipped() ? kCellRoadVFlipped : 0)
                         | (bBeachBorder ? kCellBeachBorder : 0);
-    *pOStream << static_cast<signed char>(cell.getTerrainType())
-              << static_cast<signed char>(cell.getTileNum())
-              << static_cast<signed char>(cell.getRiverType())
-              << static_cast<signed char>(cell.getRiverTileNum())
-              << static_cast<signed char>(cell.getRoadType())
-              << static_cast<signed char>(cell.getRoadTileNum())
+    *pOStream << static_cast<i8>(cell.getTerrainType())
+              << static_cast<i8>(cell.getTileNum())
+              << static_cast<i8>(cell.getRiverType())
+              << static_cast<i8>(cell.getRiverTileNum())
+              << static_cast<i8>(cell.getRoadType())
+              << static_cast<i8>(cell.getRoadTileNum())
               << flags;
 }
 
@@ -4920,12 +4920,12 @@ inline TMapLayerObjectID TGameMap::TLayer::_findObject(const TTilePoint& loc,
     return _m_pImpl->_findObject(loc, pfnPredicate);
 }
 
-inline void TGameMap::TLayer::_removeObject(unsigned int objID)
+inline void TGameMap::TLayer::_removeObject(u32 objID)
 {
     _m_pImpl->_removeObject(objID);
 }
 
-inline void TGameMap::TLayer::_floatObject(unsigned int objID)
+inline void TGameMap::TLayer::_floatObject(u32 objID)
 {
     _m_pImpl->_floatObject(objID);
 }
@@ -4945,7 +4945,7 @@ inline TGameMap::_TImpl::_TProperties::_TProperties()
       m_pLossCondition(auto_ptr<TLossCondition>()),
       m_aHeroPrototype(TArray<THeroPrototype, kNumHeroes>(THero::s_akTraits[0].m_prototype))
 {
-    for (int artifact = 0; artifact < kNumArtifacts; artifact++)
+    for (i32 artifact = 0; artifact < kNumArtifacts; artifact++)
         m_disabledArtifacts.set(artifact, akArtifactTraits[artifact].m_comboType != NO_ARTIFACT_COMBINATION);
     m_disabledArtifacts.set(eArtifactVialOfDragonBlood);
     m_disabledArtifacts.set(eArtifactArmageddonsBlade);

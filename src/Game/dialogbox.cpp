@@ -12,14 +12,14 @@
 #include "widget.h"
 #include "winmgr.h"
 
-TDialogBox::TDialogBox(int winX, int winY, int winWidth,
-                       int winHeight, unsigned winType)
+TDialogBox::TDialogBox(i32 winX, i32 winY, i32 winWidth,
+                       i32 winHeight, u32 winType)
     : heroWindow(winX, winY, winWidth, winHeight, winType)
 {
     Setup(winX, winY, winWidth, winHeight);
 }
 
-TDialogBox::TDialogBox(unsigned winType)
+TDialogBox::TDialogBox(u32 winType)
     : heroWindow(0, 0, gScreen.width, gScreen.height, winType)
 {
 }
@@ -43,19 +43,19 @@ TDialogBox::~TDialogBox()
 //   |   B   | C |            2 7 7 7 7 3
 //   +-------+---+
 //   R right strip, B bottom strip, C corner
-bool TDialogBox::Setup(int winX, int winY,
-                                int winWidth, int winHeight)
+bool TDialogBox::Setup(i32 winX, i32 winY,
+                                i32 winWidth, i32 winHeight)
 {
-    int i;
-    int j;
-    int id = 200;
+    i32 i;
+    i32 j;
+    i32 id = 200;
     x = winX;
     y = winY;
 
-    int tilesWide = winWidth / TILE_SIZE;
-    int tilesHigh = winHeight / TILE_SIZE;
-    const int tilesWide2 = (winWidth + EDGE_SIZE - 1) / EDGE_SIZE;
-    const int tilesHigh2 = (winHeight + EDGE_SIZE - 1) / EDGE_SIZE;
+    i32 tilesWide = winWidth / TILE_SIZE;
+    i32 tilesHigh = winHeight / TILE_SIZE;
+    const i32 tilesWide2 = (winWidth + EDGE_SIZE - 1) / EDGE_SIZE;
+    const i32 tilesHigh2 = (winHeight + EDGE_SIZE - 1) / EDGE_SIZE;
     width = tilesWide2 * EDGE_SIZE;
     height = tilesHigh2 * EDGE_SIZE;
 
@@ -69,7 +69,7 @@ bool TDialogBox::Setup(int winX, int winY,
         }
     }
 
-    const int moreWidth = width - tilesWide * TILE_SIZE;
+    const i32 moreWidth = width - tilesWide * TILE_SIZE;
     if (moreWidth > 0) {
         for (j = 0; j < tilesHigh; ++j) {
             Widgets.push_back(new bitmapBorder(
@@ -78,7 +78,7 @@ bool TDialogBox::Setup(int winX, int winY,
         }
     }
 
-    const int moreHeight = height - tilesHigh * TILE_SIZE;
+    const i32 moreHeight = height - tilesHigh * TILE_SIZE;
     if (moreHeight > 0) {
         for (j = 0; j < tilesWide; ++j) {
             Widgets.push_back(new bitmapBorder(
@@ -141,14 +141,14 @@ bool TDialogBox::Setup(int winX, int winY,
 
 // Never called.
 // Callers construct an empty text dialog and supply its contents later.
-CTextDialog::CTextDialog(const char* cText, font* pFont, unsigned winType)
+CTextDialog::CTextDialog(const char* cText, font* pFont, u32 winType)
     : TDialogBox(winType)
 {
     pTextWidget = NULL;
     Setup(cText, pFont);
 }
 
-CTextDialog::CTextDialog(unsigned winType)
+CTextDialog::CTextDialog(u32 winType)
     : TDialogBox(winType)
 {
     pTextWidget = NULL;
@@ -156,10 +156,10 @@ CTextDialog::CTextDialog(unsigned winType)
 
 bool CTextDialog::Setup(const char* cText, font* pFont)
 {
-    int winX;
-    int winY;
-    int winWidth;
-    int winHeight;
+    i32 winX;
+    i32 winY;
+    i32 winWidth;
+    i32 winHeight;
 
     CalcDimensions(cText, pFont, winX, winY, winWidth, winHeight);
     x = winX;
@@ -177,10 +177,10 @@ bool CTextDialog::Setup(const char* cText, font* pFont)
 }
 
 void CTextDialog::CalcDimensions(const char* cText, font* pFont,
-                                 int& winX, int& winY,
-                                 int& winWidth, int& winHeight)
+                                 i32& winX, i32& winY,
+                                 i32& winWidth, i32& winHeight)
 {
-    int lines = pFont->LineLength(cText, 344);
+    i32 lines = pFont->LineLength(cText, 344);
     winHeight = lines * pFont->fs.height;
     winWidth = pFont->LongestLineWidth(cText);
     if (winWidth > 344)
@@ -193,7 +193,7 @@ void CTextDialog::CalcDimensions(const char* cText, font* pFont,
     winY = (gScreen.height - winHeight) / 2;
 }
 
-int CTextDialog::ExitDialog(message& msg)
+i32 CTextDialog::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     gpWindowManager->dialogReturn = msg.codeY;
@@ -214,8 +214,8 @@ void CTextDialog::UpdateText(const char* cNewText)
 //     0 6 6 6 6 1     corners at the four ends,
 //     4         5     the frame numbers of TDialogBox::Setup
 //     2 7 7 7 7 3
-static void AddFramePiece(heroWindow& window, int x, int y, int& id, int frame,
-                          int player)
+static void AddFramePiece(heroWindow& window, i32 x, i32 y, i32& id, i32 frame,
+                          i32 player)
 {
     iconWidget* piece = new iconWidget(x, y, TDialogBox::EDGE_SIZE,
                                        TDialogBox::EDGE_SIZE, id++,
@@ -227,15 +227,15 @@ static void AddFramePiece(heroWindow& window, int x, int y, int& id, int frame,
                             piece->id, player);
 }
 
-int AddDialogBoxFrame(heroWindow& window, int firstId, int player)
+i32 AddDialogBoxFrame(heroWindow& window, i32 firstId, i32 player)
 {
-    const int edge = TDialogBox::EDGE_SIZE;
-    const int tile = TDialogBox::TILE_SIZE;
-    const int width = window.width;
-    const int height = window.height;
-    int id = firstId;
-    int x;
-    int y;
+    const i32 edge = TDialogBox::EDGE_SIZE;
+    const i32 tile = TDialogBox::TILE_SIZE;
+    const i32 width = window.width;
+    const i32 height = window.height;
+    i32 id = firstId;
+    i32 x;
+    i32 y;
     for (y = 0; y < height; y += tile) {
         for (x = 0; x < width; x += tile) {
             bitmapBorder* back = new bitmapBorder(
@@ -246,12 +246,12 @@ int AddDialogBoxFrame(heroWindow& window, int firstId, int player)
         }
     }
     for (x = edge; x < width - edge; x += edge) {
-        const int pieceX = min(x, width - 2 * edge);
+        const i32 pieceX = min(x, width - 2 * edge);
         AddFramePiece(window, pieceX, 0, id, 6, player);
         AddFramePiece(window, pieceX, height - edge, id, 7, player);
     }
     for (y = edge; y < height - edge; y += edge) {
-        const int pieceY = min(y, height - 2 * edge);
+        const i32 pieceY = min(y, height - 2 * edge);
         AddFramePiece(window, 0, pieceY, id, 4, player);
         AddFramePiece(window, width - edge, pieceY, id, 5, player);
     }
@@ -262,7 +262,7 @@ int AddDialogBoxFrame(heroWindow& window, int firstId, int player)
     return id;
 }
 
-textWidget* AddStatusLine(heroWindow& window, int x, int y, int width, int id)
+textWidget* AddStatusLine(heroWindow& window, i32 x, i32 y, i32 width, i32 id)
 {
     bitmapBorder* bar = new bitmapBorder(x, y, width, 18, id, "HD_TStat.pcx",
                                          widget::BITMAP_BORDER);
@@ -279,18 +279,18 @@ textWidget* AddStatusLine(heroWindow& window, int x, int y, int width, int id)
 // The dialog texture under the dialog frame's corners and sides, in a
 // player's colours; the corners are drawn last and overlap on a box
 // smaller than two frame pieces.
-void AddPlayerFrame(std::vector<widget*>& widgets, int boxWidth,
-                    int boxHeight, int player, int firstId, bool buttonsBelow)
+void AddPlayerFrame(std::vector<widget*>& widgets, i32 boxWidth,
+                    i32 boxHeight, i32 player, i32 firstId, bool buttonsBelow)
 {
-    const int bottomEdge = buttonsBelow ? 10 : 7;
-    const int bottomLeft = buttonsBelow ? 8 : 2;
-    const int bottomRight = buttonsBelow ? 9 : 3;
-    const int edge = TDialogBox::EDGE_SIZE;
-    int id = firstId;
+    const i32 bottomEdge = buttonsBelow ? 10 : 7;
+    const i32 bottomLeft = buttonsBelow ? 8 : 2;
+    const i32 bottomRight = buttonsBelow ? 9 : 3;
+    const i32 edge = TDialogBox::EDGE_SIZE;
+    i32 id = firstId;
     // The texture is one tile; larger boxes repeat it.
-    const int tile = TDialogBox::TILE_SIZE;
-    for (int y = 0; y < boxHeight; y += tile) {
-        for (int x = 0; x < boxWidth; x += tile) {
+    const i32 tile = TDialogBox::TILE_SIZE;
+    for (i32 y = 0; y < boxHeight; y += tile) {
+        for (i32 x = 0; x < boxWidth; x += tile) {
             widgets.push_back(new bitmapBorder(x, y,
                 boxWidth - x < tile ? boxWidth - x : tile,
                 boxHeight - y < tile ? boxHeight - y : tile, id++,
@@ -299,7 +299,7 @@ void AddPlayerFrame(std::vector<widget*>& widgets, int boxWidth,
     }
 
     std::vector<iconWidget*> frame;
-    int i;
+    i32 i;
     for (i = edge; i < boxWidth - edge; i += edge) {
         frame.push_back(new iconWidget(i, 0, edge, edge, id++, "dialgbox.def", 6));
         frame.push_back(new iconWidget(i, boxHeight - edge, edge, edge, id++,
@@ -317,7 +317,7 @@ void AddPlayerFrame(std::vector<widget*>& widgets, int boxWidth,
                                    "dialgbox.def", bottomLeft));
     frame.push_back(new iconWidget(boxWidth - edge, boxHeight - edge,
                                    edge, edge, id++, "dialgbox.def", bottomRight));
-    for (i = 0; i < static_cast<int>(frame.size()); ++i) {
+    for (i = 0; i < static_cast<i32>(frame.size()); ++i) {
         frame[i]->SetPlayerPaletteColors(player);
         widgets.push_back(frame[i]);
     }

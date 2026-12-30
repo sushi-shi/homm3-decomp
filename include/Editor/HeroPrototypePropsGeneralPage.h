@@ -7,6 +7,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "autoarrayptr.h"
 #include "Editor/DIBSection.h"
 #include "Editor/Hero.h"
@@ -34,7 +35,7 @@ public:
     CEdit _m_nameEdit;
     CComboBox _m_experienceCombo;
     CString _m_className;
-    int _m_gender;
+    i32 _m_gender;
 
     virtual BOOL OnInitDialog();
     virtual void OnOK();
@@ -63,9 +64,9 @@ private:
     TPlayerMask _m_playersPresent;
     bool _m_bModified;
     bool _m_bNameBlank;
-    int _m_portrait;
+    i32 _m_portrait;
     TPlayerMask _m_availability;
-    int _m_numAvailable;
+    i32 _m_numAvailable;
     TAutoArrayPtr<std::auto_ptr<T16bppDIBSection> > _m_apPortrait;
     CBitmap _m_portraitBitmap;
     CButton _m_aPlayerCheck[kNumPlayers];

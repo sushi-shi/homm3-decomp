@@ -1,6 +1,7 @@
 #ifndef HOMM3_QUICKTOWNWINDOW_H
 #define HOMM3_QUICKTOWNWINDOW_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 class town;
@@ -13,7 +14,7 @@ class armyGroup;
 // nothing changes, without the HD edition or its picture.
 enum { QUICK_VIEW_FRAME_OFFSET = 5, QUICK_VIEW_FRAME_ID = 5000 };
 bool FrameQuickView(heroWindow& window, std::vector<widget*>& widgets,
-                    int player);
+                    i32 player);
 
 class TQuickTownWindow : public heroWindow {
 public:
@@ -27,7 +28,7 @@ public:
     TQuickTownWindow(const town* thisTown, TViewLevel view_level);
     TQuickTownWindow(const garrison* this_garrison, TViewLevel view_level);
     virtual ~TQuickTownWindow();
-    void center(long new_x, long new_y);
+    void center(i32 new_x, i32 new_y);
     void QuickWindowWait();
     // HD's garrison view shows the seven places in one row.
     void initialize_army_display(const armyGroup& army_group,

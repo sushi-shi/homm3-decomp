@@ -1,6 +1,7 @@
 #ifndef HOMM3_HEROSPEC_H
 #define HOMM3_HEROSPEC_H
 
+#include "fixed_ints.h"
 #include "secondaryskill.h"
 #include "creaturetype_fwd.h"
 #include "heroid.h"
@@ -19,18 +20,18 @@ enum THeroAbilityKind {
 };
 
 struct THeroSpecificAbility {
-    int m_type;                   // a THeroAbilityKind or -1
+    i32 m_type;                   // a THeroAbilityKind or -1
     // One subject can name a skill, creature, resource or spell.
     union {
-        int m_subject;
+        i32 m_subject;
         TSecondarySkill m_skill;
         enum TCreatureType m_creature;
     };
     // Universal creature and dragon specialties give fixed bonuses.
     // The damage bonus applies to both ends of the damage range.
-    int m_creatureAttackBonus;
-    int m_creatureDefenseBonus;
-    int m_creatureDamageBonus;
+    i32 m_creatureAttackBonus;
+    i32 m_creatureDefenseBonus;
+    i32 m_creatureDamageBonus;
     // Either subject and its upgrade can become the result.
     enum TCreatureType m_upgradeAlternateSubject;
     enum TCreatureType m_upgradeResult;

@@ -44,13 +44,13 @@
 // The window's timers and their periods in milliseconds: the mouse-leave
 // poll, the brush's poll (it hides the brush when the cursor leaves), the
 // grab delay and auto-scrolling.
-const int kMouseLeaveTimer = 2;
-const int kMouseLeavePeriod = 100;
-const int kBrushTimer = 3;
-const int kBrushPeriod = 50;
-const int kGrabTimer = 4;
-const int kAutoScrollTimer = 5;
-const int kAutoScrollPeriod = 50;
+const i32 kMouseLeaveTimer = 2;
+const i32 kMouseLeavePeriod = 100;
+const i32 kBrushTimer = 3;
+const i32 kBrushPeriod = 50;
+const i32 kGrabTimer = 4;
+const i32 kAutoScrollTimer = 5;
+const i32 kAutoScrollPeriod = 50;
 
 namespace {
 // The object clipboard format and the cursors over an object and while
@@ -86,18 +86,18 @@ public:
     {
     }
 
-    unsigned int operator()();
+    u32 operator()();
     void refresh() { _m_bForceFresh = true; }
 
 private:
     bool _m_bForceFresh;
     bool _m_bGotScrollLines;
-    unsigned int _m_cachedScrollLines;
-    unsigned int _m_msgGetScrollLines;
+    u32 _m_cachedScrollLines;
+    u32 _m_msgGetScrollLines;
     uword _m_registeredMessage;
 };
 
-unsigned int TGetMouseScrollLinesFunc::operator()()
+u32 TGetMouseScrollLinesFunc::operator()()
 {
     if (!_m_bForceFresh && _m_bGotScrollLines)
         return _m_cachedScrollLines;
@@ -147,7 +147,7 @@ public:
     TContextMenuCmdUI() : _m_bEnabled(false) {}
 
     virtual void Enable(BOOL bOn = TRUE);
-    virtual void SetCheck(int nCheck = 1) {}
+    virtual void SetCheck(i32 nCheck = 1) {}
     virtual void SetRadio(BOOL bOn = TRUE) {}
     virtual void SetText(LPCTSTR lpszText) {}
 
@@ -166,7 +166,7 @@ void TContextMenuCmdUI::Enable(BOOL bOn)
 // The context menu's item texts from editor.txt, in menu order.
 void setContextMenuText(CMenu* pMenu)
 {
-    unsigned int index = getFirstMenuItem(pMenu);
+    u32 index = getFirstMenuItem(pMenu);
     setMenuItemText(pMenu, index, SContextMenuText::kWhatsThisStr);
     setMenuItemText(pMenu, index, SContextMenuText::kUndoStr);
     setMenuItemText(pMenu, index, SContextMenuText::kRedoStr);
@@ -184,7 +184,7 @@ void setContextMenuText(CMenu* pMenu)
 // Moves a DC's viewport origin for a scope.
 class TViewportOrgOffsetter {
 public:
-    TViewportOrgOffsetter(CDC* pDC, int dx, int dy) : _m_pDC(pDC), _m_oldOrg(pDC->OffsetViewportOrg(dx, dy)) {}
+    TViewportOrgOffsetter(CDC* pDC, i32 dx, i32 dy) : _m_pDC(pDC), _m_oldOrg(pDC->OffsetViewportOrg(dx, dy)) {}
     ~TViewportOrgOffsetter();
 
 private:
@@ -192,8 +192,8 @@ private:
     CPoint _m_oldOrg;
 };
 
-typedef TDCAttributeSelector<int, &CDC::SetROP2> TROP2Selector;
-typedef TDCAttributeSelector<int, &CDC::SetBkMode> TBkModeSelector;
+typedef TDCAttributeSelector<i32, &CDC::SetROP2> TROP2Selector;
+typedef TDCAttributeSelector<i32, &CDC::SetBkMode> TBkModeSelector;
 }  // namespace
 
 // Register the object clipboard format, load the hand cursors and register
@@ -201,7 +201,7 @@ typedef TDCAttributeSelector<int, &CDC::SetBkMode> TBkModeSelector;
 // with both scroll bars, its panner and its tool tip control. The number
 // in the clipboard format's name is the object format version, so only an
 // editor of the same version pastes the objects.
-TMapEditWnd::TMapEditWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int fileVersion, const TGameMap* pMap,
+TMapEditWnd::TMapEditWnd(CWnd* pParent, TMapEditingWnd::TController* pController, i32 fileVersion, const TGameMap* pMap,
                          const TGameMapMask* pObstacleMask, bool bSecondLayer, TZoom zoom, bool bShowGrid,
                          bool bShowPassability)
     : _m_pController(pController),
@@ -360,7 +360,7 @@ void TMapEditWnd::moveViewRect(const CPoint& pos)
 // the roads, which are drawn half a tile below their cells.
 void TMapEditWnd::update(const CRect& rect)
 {
-    unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+    u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
     CRect updateRect((rect.left - _m_viewPos.x) * tileSize, (rect.top - _m_viewPos.y) * tileSize,
                      (rect.right - _m_viewPos.x) * tileSize,
                      (rect.bottom - _m_viewPos.y) * tileSize + tileSize / 2);
@@ -384,8 +384,8 @@ void TMapEditWnd::setZoom(TZoom newZoom)
         _m_zoom = newZoom;
         CSize viewRectSize = _computeViewRectSize(clientRect.Width(), clientRect.Height());
         CPoint maxPos(_m_pMap->getWidth() - viewRectSize.cx, _m_pMap->getHeight() - viewRectSize.cy);
-        CPoint newPos(clamp(0, int(_m_viewPos.x + (oldViewRectSize.cx - viewRectSize.cx) / 2), int(maxPos.x)),
-                      clamp(0, int(_m_viewPos.y + (oldViewRectSize.cy - viewRectSize.cy) / 2), int(maxPos.y)));
+        CPoint newPos(clamp(0, i32(_m_viewPos.x + (oldViewRectSize.cx - viewRectSize.cx) / 2), i32(maxPos.x)),
+                      clamp(0, i32(_m_viewPos.y + (oldViewRectSize.cy - viewRectSize.cy) / 2), i32(maxPos.y)));
         SCROLLINFO scrollInfo;
         scrollInfo.cbSize = sizeof(scrollInfo);
         scrollInfo.fMask = SIF_RANGE | SIF_PAGE | SIF_POS | SIF_DISABLENOSCROLL;
@@ -426,7 +426,7 @@ void TMapEditWnd::showPassability(bool bShow)
 
 // Select an object (s_kInvalidObjID for none) in selection mode: the old
 // frame is XORed off the screen, the new one drawn, and the controller told.
-void TMapEditWnd::selectObject(unsigned int objID)
+void TMapEditWnd::selectObject(u32 objID)
 {
     if (_m_mode == _eModeSel && objID != _m_selectedObjID) {
         CClientDC dc(this);
@@ -464,7 +464,7 @@ void TMapEditWnd::grabObject(const TGUIGameObject& obj)
         _setCursor(khNoCursor);
     else
         _setCursor(hClosedHandCursor);
-    unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+    u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
     floatingObjRect.left = (floatingObjRect.left - _m_viewPos.x) * tileSize;
     floatingObjRect.top = (floatingObjRect.top - _m_viewPos.y) * tileSize;
     floatingObjRect.right = (floatingObjRect.right - _m_viewPos.x) * tileSize;
@@ -491,7 +491,7 @@ void TMapEditWnd::onUndo()
 }
 
 // An object left the layer: forget it as the selection or the tool tip's.
-void TMapEditWnd::onObjectRemoved(unsigned int removedObjID)
+void TMapEditWnd::onObjectRemoved(u32 removedObjID)
 {
     assert(removedObjID != TGameMap::TLayer::s_kInvalidObjID);
     if (_m_selectedObjID == removedObjID) {
@@ -511,16 +511,16 @@ void TMapEditWnd::onObjectRemoved(unsigned int removedObjID)
 //
 //     row   . . # # # . # # . .     # animated ground or river
 //               +---+   +-+         one rectangle for each run
-void TMapEditWnd::animate(unsigned int frameNum, bool bForce)
+void TMapEditWnd::animate(u32 frameNum, bool bForce)
 {
     CRect clientRect;
     GetClientRect(&clientRect);
-    unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+    u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
     CRect cells(clientRect.left / tileSize + _m_viewPos.x, clientRect.top / tileSize + _m_viewPos.y,
                 (clientRect.right + tileSize - 1) / tileSize + _m_viewPos.x,
                 (clientRect.bottom + tileSize - 1) / tileSize + _m_viewPos.y);
-    unsigned int width = _m_pMap->getWidth();
-    unsigned int height = _m_pMap->getHeight();
+    u32 width = _m_pMap->getWidth();
+    u32 height = _m_pMap->getHeight();
     if (cells.right > width)
         cells.right = width;
     if (cells.bottom > height)
@@ -545,17 +545,17 @@ void TMapEditWnd::animate(unsigned int frameNum, bool bForce)
         }
     }
     if (bForce) {
-        int y = 0;
+        i32 y = 0;
         CPoint cell;
         for (cell.y = cells.top; cell.y < cells.bottom; cell.y++) {
             bool bInRun = false;
-            int runStart;
+            i32 runStart;
             for (cell.x = cells.left; cell.x < cells.right; cell.x++) {
                 const TGameMap::TLayer::TCell& mapCell = layer.getCell(cell.x, cell.y);
                 bool bAnimated = true;
                 const TGroundTilesetTraits& groundTraits = akGroundTilesetTraits[mapCell.getTerrainType()];
                 if (!(groundTraits.m_bAnimated && groundTraits.m_pTileTraits[mapCell.getTileNum()].m_bAnimated)) {
-                    unsigned int riverType = mapCell.getRiverType();
+                    u32 riverType = mapCell.getRiverType();
                     if (!(riverType != eRiverNone && akRiverTilesetTraits[riverType - 1].m_bAnimated))
                         bAnimated = false;
                 }
@@ -614,7 +614,7 @@ void TMapEditWnd::resetAnimation()
 
 // Bring an object into view: unless its whole extent is in view already,
 // centre the view on it, within the map.
-void TMapEditWnd::makeVisible(unsigned int objID)
+void TMapEditWnd::makeVisible(u32 objID)
 {
     assert(objID != TGameMap::TLayer::s_kInvalidObjID);
     CRect clientRect;
@@ -626,10 +626,10 @@ void TMapEditWnd::makeVisible(unsigned int objID)
     if (extent.left() < viewRect.left || extent.top() < viewRect.top || extent.right() > viewRect.right
         || extent.bottom() > viewRect.bottom) {
         CSize size = viewRect.Size();
-        CPoint newPos(extent.left() + int(extent.width() - size.cx) / 2,
-                      extent.top() + int(extent.height() - size.cy) / 2);
-        newPos.x = clamp<int>(0, newPos.x, int(layer.getWidth() - size.cx));
-        newPos.y = clamp<int>(0, newPos.y, int(layer.getHeight() - size.cy));
+        CPoint newPos(extent.left() + i32(extent.width() - size.cx) / 2,
+                      extent.top() + i32(extent.height() - size.cy) / 2);
+        newPos.x = clamp<i32>(0, newPos.x, i32(layer.getWidth() - size.cx));
+        newPos.y = clamp<i32>(0, newPos.y, i32(layer.getHeight() - size.cy));
         if (newPos != _m_viewPos)
             _m_pController->onMoveMapViewRect(this, newPos);
     }
@@ -712,14 +712,14 @@ void TMapEditWnd::_handleAutoScroll(const CPoint& point)
     else if (point.y >= rect.bottom)
         dir.y = point.y - rect.bottom + 33;
     DWORD time = ::GetMessageTime();
-    unsigned int dx = 0;
-    unsigned int dy = 0;
-    int oldHDir = _m_hAutoScrollDir;
+    u32 dx = 0;
+    u32 dy = 0;
+    i32 oldHDir = _m_hAutoScrollDir;
     _m_hAutoScrollDir = dir.x;
     if (_m_hAutoScrollDir != 0) {
-        int distance = dir.x < 0 ? -dir.x : dir.x;
-        unsigned int oldInterval = _m_hAutoScrollInterval;
-        _m_hAutoScrollInterval = clamp<unsigned int>(TPannerCtrl::s_kMinInterval,
+        i32 distance = dir.x < 0 ? -dir.x : dir.x;
+        u32 oldInterval = _m_hAutoScrollInterval;
+        _m_hAutoScrollInterval = clamp<u32>(TPannerCtrl::s_kMinInterval,
             TPannerCtrl::s_kIntervalScale / (distance * distance), TPannerCtrl::s_kMaxInterval);
         if (oldHDir == 0 || (oldHDir < 0 && dir.x > 0) || (oldHDir > 0 && dir.x < 0))
             _m_hAutoScrollDelay = time - _m_autoScrollTime;
@@ -732,12 +732,12 @@ void TMapEditWnd::_handleAutoScroll(const CPoint& point)
             _m_hAutoScrollDelay -= oldInterval;
         }
     }
-    int oldVDir = _m_vAutoScrollDir;
+    i32 oldVDir = _m_vAutoScrollDir;
     _m_vAutoScrollDir = dir.y;
     if (_m_vAutoScrollDir != 0) {
-        int distance = dir.y < 0 ? -dir.y : dir.y;
-        unsigned int oldInterval = _m_vAutoScrollInterval;
-        _m_vAutoScrollInterval = clamp<unsigned int>(TPannerCtrl::s_kMinInterval,
+        i32 distance = dir.y < 0 ? -dir.y : dir.y;
+        u32 oldInterval = _m_vAutoScrollInterval;
+        _m_vAutoScrollInterval = clamp<u32>(TPannerCtrl::s_kMinInterval,
             TPannerCtrl::s_kIntervalScale / (distance * distance), TPannerCtrl::s_kMaxInterval);
         if (oldVDir == 0 || (oldVDir < 0 && dir.y > 0) || (oldVDir > 0 && dir.y < 0))
             _m_vAutoScrollDelay = time - _m_autoScrollTime;
@@ -789,11 +789,11 @@ void TMapEditWnd::_setMode(_TMode newMode)
 
 // Make an object the tool tip's: its extent in pixels becomes the tool's
 // rectangle, and the cursor the pointing hand.
-void TMapEditWnd::_setToolTipObj(unsigned int objID)
+void TMapEditWnd::_setToolTipObj(u32 objID)
 {
     const TGameMap::TLayer& layer = _getMapLayer();
     TTileExtent extent = layer.getObjectExtent(objID);
-    unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+    u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
     CRect rect((extent.left() - _m_viewPos.x) * tileSize, (extent.top() - _m_viewPos.y) * tileSize,
                (extent.right() - _m_viewPos.x) * tileSize, (extent.bottom() - _m_viewPos.y) * tileSize);
     _m_pToolTip->AddTool(this, LPSTR_TEXTCALLBACK, &rect, objID);
@@ -908,7 +908,7 @@ void TMapEditWnd::_drawSelectionFrame(CDC* pDC)
     rect.top = loc.y() + 1 - obj.getHeight() - _m_viewPos.y;
     rect.right = rect.left + obj.getWidth();
     rect.bottom = rect.top + obj.getHeight();
-    unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+    u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
     CRect frameRect(rect.left * tileSize, rect.top * tileSize, rect.right * tileSize, rect.bottom * tileSize);
     TGDIObjectSelector<CPen> penSelector(pDC, &_m_pen);
     TROP2Selector rop2Selector(pDC, R2_XORPEN);
@@ -924,7 +924,7 @@ void TMapEditWnd::_drawSelectionFrame(CDC* pDC)
 void TMapEditWnd::_drawBrush(CDC* pDC)
 {
     assert(_m_bBrushOn);
-    unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+    u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
     if (_m_mode == _eModeBrush) {
         CRect rect;
         rect.left = (_m_brushPos.x - _m_viewPos.x) * tileSize;
@@ -992,7 +992,7 @@ void TMapEditWnd::_paintRect(CDC* pDC, CRect& rect)
             bSelectionFrameDrawn = true;
         }
         if (_m_pFloatingObj != NULL) {
-            unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+            u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
             CRect floatingObjRect = _computeFloatingObjRect(_m_floatingObjPos);
             floatingObjRect.left = (floatingObjRect.left - _m_viewPos.x) * tileSize;
             floatingObjRect.right = (floatingObjRect.right - _m_viewPos.x) * tileSize;
@@ -1005,8 +1005,8 @@ void TMapEditWnd::_paintRect(CDC* pDC, CRect& rect)
                 TGDIObjectSelector<CBitmap> backgroundSelector(&backgroundDC, &floatingObjBackground);
                 backgroundDC.BitBlt(0, 0, floatingObjDrawRect.Width(), floatingObjDrawRect.Height(), &memDC,
                                     floatingObjDrawRect.left, floatingObjDrawRect.top, SRCCOPY);
-                int x = (_m_floatingObjPos.x + 1 - _m_viewPos.x) * tileSize - 1;
-                int y = (_m_floatingObjPos.y + 1 - _m_viewPos.y) * tileSize - 1;
+                i32 x = (_m_floatingObjPos.x + 1 - _m_viewPos.x) * tileSize - 1;
+                i32 y = (_m_floatingObjPos.y + 1 - _m_viewPos.y) * tileSize - 1;
                 _m_pFloatingObj->draw(0, &memDC, &_m_backBuffer, x, y, _m_zoom);
                 bFloatingObjDrawn = true;
             }
@@ -1089,12 +1089,12 @@ inline TViewportOrgOffsetter::~TViewportOrgOffsetter()
 // object at the cell that is either decides.
 void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
 {
-    unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+    u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
     CRect cells(rect.left / tileSize + _m_viewPos.x, rect.top / tileSize + _m_viewPos.y,
                 (rect.right + tileSize - 1) / tileSize + _m_viewPos.x,
                 (rect.bottom + tileSize - 1) / tileSize + _m_viewPos.y);
-    unsigned int width = _m_pMap->getWidth();
-    unsigned int height = _m_pMap->getHeight();
+    u32 width = _m_pMap->getWidth();
+    u32 height = _m_pMap->getHeight();
     if (cells.right > width)
         cells.right = width;
     if (cells.bottom > height)
@@ -1124,7 +1124,7 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
         }
     CRect roadCells = cells;
     roadCells.top--;
-    roadCells.top = max(roadCells.top, 0L);
+    roadCells.top = max(roadCells.top, 0);
     for (cell.y = roadCells.top; cell.y < roadCells.bottom; cell.y++)
         for (cell.x = roadCells.left; cell.x < roadCells.right; cell.x++) {
             CPoint pos((cell.x - _m_viewPos.x) * tileSize - rect.left,
@@ -1140,8 +1140,8 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
     for (cell.y = cells.top; cell.y < cells.bottom; cell.y++)
         for (cell.x = cells.left; cell.x < cells.right; cell.x++) {
             CPoint pos((cell.x - _m_viewPos.x + 1) * tileSize - 1, (cell.y - _m_viewPos.y + 1) * tileSize - 1);
-            unsigned int numIDs = layer.getNumObjectIDsAtCell(cell.x, cell.y);
-            for (unsigned int i = 0; i < numIDs; i++) {
+            u32 numIDs = layer.getNumObjectIDsAtCell(cell.x, cell.y);
+            for (u32 i = 0; i < numIDs; i++) {
                 TMapLayerObjectID objID = layer.getObjectIDAtCell(cell.x, cell.y, i);
                 const TGUIGameObject* pObject = dynamic_cast<const TGUIGameObject*>(layer.getPObject(objID));
                 if (pObject->getBUnderlay()) {
@@ -1155,8 +1155,8 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
     for (cell.y = cells.top; cell.y < cells.bottom; cell.y++)
         for (cell.x = cells.left; cell.x < cells.right; cell.x++) {
             CPoint pos((cell.x - _m_viewPos.x + 1) * tileSize - 1, (cell.y - _m_viewPos.y + 1) * tileSize - 1);
-            unsigned int numIDs = layer.getNumShadowIDsAtCell(cell.x, cell.y);
-            for (unsigned int i = 0; i < numIDs; i++) {
+            u32 numIDs = layer.getNumShadowIDsAtCell(cell.x, cell.y);
+            for (u32 i = 0; i < numIDs; i++) {
                 TMapLayerObjectID objID = layer.getShadowIDAtCell(cell.x, cell.y, i);
                 const TGUIGameObject* pObject = dynamic_cast<const TGUIGameObject*>(layer.getPObject(objID));
                 TTilePoint loc = layer.getObjectLoc(objID);
@@ -1167,8 +1167,8 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
     for (cell.y = cells.top; cell.y < cells.bottom; cell.y++)
         for (cell.x = cells.left; cell.x < cells.right; cell.x++) {
             CPoint pos((cell.x - _m_viewPos.x + 1) * tileSize - 1, (cell.y - _m_viewPos.y + 1) * tileSize - 1);
-            unsigned int numIDs = layer.getNumObjectIDsAtCell(cell.x, cell.y);
-            for (unsigned int i = 0; i < numIDs; i++) {
+            u32 numIDs = layer.getNumObjectIDsAtCell(cell.x, cell.y);
+            for (u32 i = 0; i < numIDs; i++) {
                 TMapLayerObjectID objID = layer.getObjectIDAtCell(cell.x, cell.y, i);
                 const TGUIGameObject* pObject = dynamic_cast<const TGUIGameObject*>(layer.getPObject(objID));
                 if (!pObject->getBUnderlay()) {
@@ -1180,8 +1180,8 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
         }
     if (_m_pObstacleMask->hasTiles(_m_bSecondLayer))
         for (cell.y = cells.top; cell.y < cells.bottom; cell.y++) {
-            int top = (cell.y - _m_viewPos.y) * tileSize;
-            unsigned int cellHeight = tileSize;
+            i32 top = (cell.y - _m_viewPos.y) * tileSize;
+            u32 cellHeight = tileSize;
             if (top < rect.top) {
                 cellHeight = top - rect.top + tileSize;
                 top = rect.top;
@@ -1189,15 +1189,15 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
             if (top + cellHeight > rect.bottom)
                 cellHeight = rect.bottom - top;
             for (cell.x = cells.left; cell.x < cells.right; cell.x++) {
-                int left = (cell.x - _m_viewPos.x) * tileSize;
-                unsigned int cellWidth = tileSize;
+                i32 left = (cell.x - _m_viewPos.x) * tileSize;
+                u32 cellWidth = tileSize;
                 if (left < rect.left) {
                     cellWidth = left - rect.left + tileSize;
                     left = rect.left;
                 }
                 if (left + cellWidth > rect.right)
                     cellWidth = rect.right - left;
-                int state = _m_pObstacleMask->getTileState(cell.x, cell.y, _m_bSecondLayer);
+                i32 state = _m_pObstacleMask->getTileState(cell.x, cell.y, _m_bSecondLayer);
                 if (state == TGameMapMask::eTileObstacle) {
                     TRGB color = {0, 0, 0xff};
                     _m_backBuffer.blendRect(left, top, cellWidth, cellHeight, T16bppPalette::rgbToEntry(color));
@@ -1211,14 +1211,14 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
         CPen pen;
         pen.CreateStockObject(BLACK_PEN);
         TGDIObjectSelector<CPen> penSelector(pDC, &pen);
-        for (unsigned int x = cells.left, xPos = (x - _m_viewPos.x) * tileSize; x < cells.right;
+        for (u32 x = cells.left, xPos = (x - _m_viewPos.x) * tileSize; x < cells.right;
              x++, xPos += tileSize) {
             pDC->MoveTo(xPos, rect.top);
             pDC->LineTo(xPos, rect.bottom);
             pDC->MoveTo(xPos + tileSize - 1, rect.top);
             pDC->LineTo(xPos + tileSize - 1, rect.bottom);
         }
-        for (unsigned int y = cells.top, yPos = (y - _m_viewPos.y) * tileSize; y < cells.bottom;
+        for (u32 y = cells.top, yPos = (y - _m_viewPos.y) * tileSize; y < cells.bottom;
              y++, yPos += tileSize) {
             pDC->MoveTo(rect.left, yPos);
             pDC->LineTo(rect.right, yPos);
@@ -1235,8 +1235,8 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
         CPoint pos;
         for (cell.y = cells.top; cell.y < cells.bottom; cell.y++) {
             pos.y = (cell.y - _m_viewPos.y) * tileSize;
-            int top = pos.y;
-            unsigned int cellHeight = tileSize;
+            i32 top = pos.y;
+            u32 cellHeight = tileSize;
             if (top < rect.top) {
                 cellHeight = top - rect.top + tileSize;
                 top = rect.top;
@@ -1245,21 +1245,21 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
                 cellHeight = rect.bottom - top;
             for (cell.x = cells.left; cell.x < cells.right; cell.x++) {
                 pos.x = (cell.x - _m_viewPos.x) * tileSize;
-                int left = pos.x;
-                unsigned int cellWidth = tileSize;
+                i32 left = pos.x;
+                u32 cellWidth = tileSize;
                 if (left < rect.left) {
                     cellWidth = left - rect.left + tileSize;
                     left = rect.left;
                 }
                 if (left + cellWidth > rect.right)
                     cellWidth = rect.right - left;
-                unsigned int numIDs = layer.getNumObjectIDsAtCell(cell.x, cell.y);
-                for (unsigned int i = 0; i < numIDs; i++) {
+                u32 numIDs = layer.getNumObjectIDsAtCell(cell.x, cell.y);
+                for (u32 i = 0; i < numIDs; i++) {
                     TMapLayerObjectID objID = layer.getObjectIDAtCell(cell.x, cell.y, i);
                     const TGameObject& obj = layer.getObject(objID);
                     TTilePoint loc = layer.getObjectLoc(objID);
-                    int cellX = loc.x() - cell.x;
-                    int cellY = loc.y() - cell.y;
+                    i32 cellX = loc.x() - cell.x;
+                    i32 cellY = loc.y() - cell.y;
                     if (obj.getBCellTrigger(cellX, cellY)) {
                         TRGB color = {0xff, 0xff, 0};
                         _m_backBuffer.tintRect(left, top, cellWidth, cellHeight, T16bppPalette::rgbToEntry(color));
@@ -1296,7 +1296,7 @@ inline void drawCellHatchedRect(CDC* pDC, CPen* pPen, CBrush* pBrush, const CPoi
 {
     TGDIObjectSelector<CPen> penSelector(pDC, pPen);
     TGDIObjectSelector<CBrush> brushSelector(pDC, pBrush);
-    unsigned int tileSize = akZoomTraits[zoom].m_tileSize;
+    u32 tileSize = akZoomTraits[zoom].m_tileSize;
     pDC->Rectangle(CRect(pos, CSize(tileSize, tileSize)));
 }
 }  // namespace
@@ -1359,14 +1359,14 @@ bool TMapEditWnd::_copySelectedObject()
 // point's offset from the object's bottom right pixel.
 TMapLayerObjectID TMapEditWnd::_pickObject(const CPoint& point) const
 {
-    unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+    u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
     CPoint cell(point.x / tileSize + _m_viewPos.x, point.y / tileSize + _m_viewPos.y);
     if (!(cell.x < _m_pMap->getWidth() && cell.y < _m_pMap->getHeight()))
         return TGameMap::TLayer::s_kInvalidObjID;
     const TGameMap::TLayer& layer = _getMapLayer();
     TMapLayerObjectID pickedID = TGameMap::TLayer::s_kInvalidObjID;
-    unsigned int numIDs = layer.getNumObjectIDsAtCell(cell.x, cell.y);
-    for (unsigned int i = 0; i < numIDs; i++) {
+    u32 numIDs = layer.getNumObjectIDsAtCell(cell.x, cell.y);
+    for (u32 i = 0; i < numIDs; i++) {
         TMapLayerObjectID objID = layer.getObjectIDAtCell(cell.x, cell.y, i);
         const TGUIGameObject* pObject = dynamic_cast<const TGUIGameObject*>(layer.getPObject(objID));
         TTilePoint loc = layer.getObjectLoc(objID);
@@ -1390,7 +1390,7 @@ TMapLayerObjectID TMapEditWnd::_pickObject(const CPoint& point) const
 CPoint TMapEditWnd::_computeFloatingObjPos(const CPoint& point) const
 {
     assert(_m_pFloatingObj != NULL);
-    unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+    u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
     return CPoint((point.x + ((_m_pFloatingObj->getWidth() - 1) * tileSize >> 1)) / tileSize + _m_viewPos.x,
                   (point.y + ((_m_pFloatingObj->getHeight() - 1) * tileSize >> 1)) / tileSize + _m_viewPos.y);
 }
@@ -1405,12 +1405,12 @@ CRect TMapEditWnd::_computeFloatingObjRect(const CPoint& tilePos) const
 
 // The view's size in whole cells for a client size: at least one, at most
 // the map's.
-CSize TMapEditWnd::_computeViewRectSize(int cx, int cy) const
+CSize TMapEditWnd::_computeViewRectSize(i32 cx, i32 cy) const
 {
     assert(_m_pMap != NULL);
-    unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
-    return CSize(clamp(1, int(cx / tileSize), int(_m_pMap->getWidth())),
-                 clamp(1, int(cy / tileSize), int(_m_pMap->getHeight())));
+    u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
+    return CSize(clamp(1, i32(cx / tileSize), i32(_m_pMap->getWidth())),
+                 clamp(1, i32(cy / tileSize), i32(_m_pMap->getHeight())));
 }
 
 // The brush's top left cell for a client point: the brush is centred on
@@ -1419,7 +1419,7 @@ CSize TMapEditWnd::_computeViewRectSize(int cx, int cy) const
 // view.
 CPoint TMapEditWnd::_computeBrushPos(const CPoint& point) const
 {
-    int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+    i32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
     CPoint pos((point.x - (_m_brushSize.cx - 1) * tileSize / 2) / tileSize + _m_viewPos.x,
                (point.y - (_m_brushSize.cy - 1) * tileSize / 2) / tileSize + _m_viewPos.y);
     CRect clientRect;
@@ -1434,13 +1434,13 @@ CPoint TMapEditWnd::_computeBrushPos(const CPoint& point) const
                           ? viewRect.top + (clientRect.Height() + tileSize - 1) / tileSize
                           : _m_pMap->getHeight();
     if (_m_brushSize.cx < viewRect.Width())
-        pos.x = clamp<int>(viewRect.left, pos.x, int(viewRect.right - _m_brushSize.cx));
+        pos.x = clamp<i32>(viewRect.left, pos.x, i32(viewRect.right - _m_brushSize.cx));
     else
-        pos.x = clamp<int>(0, pos.x, int(_m_pMap->getWidth() - _m_brushSize.cx));
+        pos.x = clamp<i32>(0, pos.x, i32(_m_pMap->getWidth() - _m_brushSize.cx));
     if (_m_brushSize.cy < viewRect.Height())
-        pos.y = clamp<int>(viewRect.top, pos.y, int(viewRect.bottom - _m_brushSize.cy));
+        pos.y = clamp<i32>(viewRect.top, pos.y, i32(viewRect.bottom - _m_brushSize.cy));
     else
-        pos.y = clamp<int>(0, pos.y, int(_m_pMap->getHeight() - _m_brushSize.cy));
+        pos.y = clamp<i32>(0, pos.y, i32(_m_pMap->getHeight() - _m_brushSize.cy));
     return pos;
 }
 
@@ -1469,7 +1469,7 @@ CRect TMapEditWnd::_computeFillRect() const
 // The cell under a client point, kept inside the cells in view.
 CPoint TMapEditWnd::_computeFillRectDragPos(const CPoint& point) const
 {
-    int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+    i32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
     CPoint pos(point.x / tileSize + _m_viewPos.x, point.y / tileSize + _m_viewPos.y);
     assert(_m_pMap != NULL);
     CRect clientRect;
@@ -1483,8 +1483,8 @@ CPoint TMapEditWnd::_computeFillRectDragPos(const CPoint& point) const
     viewRect.bottom = viewRect.top + (clientRect.Height() + tileSize - 1) / tileSize < _m_pMap->getHeight()
                           ? viewRect.top + (clientRect.Height() + tileSize - 1) / tileSize
                           : _m_pMap->getHeight();
-    pos.x = clamp<int>(viewRect.left, pos.x, int(viewRect.right - 1));
-    pos.y = clamp<int>(viewRect.top, pos.y, int(viewRect.bottom - 1));
+    pos.x = clamp<i32>(viewRect.left, pos.x, i32(viewRect.right - 1));
+    pos.y = clamp<i32>(viewRect.top, pos.y, i32(viewRect.bottom - 1));
     return pos;
 }
 
@@ -1494,7 +1494,7 @@ bool TMapEditWnd::canPanHorizontally()
     SCROLLINFO scrollInfo;
     scrollInfo.cbSize = sizeof(scrollInfo);
     return GetScrollInfo(SB_HORZ, &scrollInfo, SIF_RANGE | SIF_PAGE)
-           && scrollInfo.nPage <= unsigned(scrollInfo.nMax - scrollInfo.nMin);
+           && scrollInfo.nPage <= u32(scrollInfo.nMax - scrollInfo.nMin);
 }
 
 bool TMapEditWnd::canPanVertically()
@@ -1502,21 +1502,21 @@ bool TMapEditWnd::canPanVertically()
     SCROLLINFO scrollInfo;
     scrollInfo.cbSize = sizeof(scrollInfo);
     return GetScrollInfo(SB_VERT, &scrollInfo, SIF_RANGE | SIF_PAGE)
-           && scrollInfo.nPage <= unsigned(scrollInfo.nMax - scrollInfo.nMin);
+           && scrollInfo.nPage <= u32(scrollInfo.nMax - scrollInfo.nMin);
 }
 
 // Move the view by a number of cells, within the map.
-void TMapEditWnd::pan(int dx, int dy)
+void TMapEditWnd::pan(i32 dx, i32 dy)
 {
     SCROLLINFO scrollInfo;
     scrollInfo.cbSize = sizeof(scrollInfo);
     GetScrollInfo(SB_HORZ, &scrollInfo, SIF_PAGE);
-    int hPageSize = scrollInfo.nPage;
+    i32 hPageSize = scrollInfo.nPage;
     GetScrollInfo(SB_VERT, &scrollInfo, SIF_PAGE);
-    int vPageSize = scrollInfo.nPage;
+    i32 vPageSize = scrollInfo.nPage;
     CPoint newPos = _m_viewPos + CPoint(dx, dy);
-    newPos.x = clamp<int>(0, newPos.x, int(_m_pMap->getWidth() - hPageSize));
-    newPos.y = clamp<int>(0, newPos.y, int(_m_pMap->getHeight() - vPageSize));
+    newPos.x = clamp<i32>(0, newPos.x, i32(_m_pMap->getWidth() - hPageSize));
+    newPos.y = clamp<i32>(0, newPos.y, i32(_m_pMap->getHeight() - vPageSize));
     if (newPos != _m_viewPos)
         _m_pController->onMoveMapViewRect(this, newPos);
 }
@@ -1596,10 +1596,10 @@ void TMapEditWnd::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
     SCROLLINFO scrollInfo;
     scrollInfo.cbSize = sizeof(scrollInfo);
     GetScrollInfo(SB_HORZ, &scrollInfo, SIF_PAGE);
-    unsigned int newPos = _m_viewPos.x;
+    u32 newPos = _m_viewPos.x;
     switch (nSBCode) {
     case SB_LINELEFT:
-        if (static_cast<int>(newPos) > 0)
+        if (static_cast<i32>(newPos) > 0)
             newPos--;
         break;
     case SB_LINERIGHT:
@@ -1608,7 +1608,7 @@ void TMapEditWnd::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
         break;
     case SB_PAGELEFT:
         newPos -= scrollInfo.nPage;
-        if (static_cast<int>(newPos) < 0)
+        if (static_cast<i32>(newPos) < 0)
             newPos = 0;
         break;
     case SB_PAGERIGHT:
@@ -1638,10 +1638,10 @@ void TMapEditWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
     SCROLLINFO scrollInfo;
     scrollInfo.cbSize = sizeof(scrollInfo);
     GetScrollInfo(SB_VERT, &scrollInfo, SIF_PAGE);
-    unsigned int newPos = _m_viewPos.y;
+    u32 newPos = _m_viewPos.y;
     switch (nSBCode) {
     case SB_LINEUP:
-        if (static_cast<int>(newPos) > 0)
+        if (static_cast<i32>(newPos) > 0)
             newPos--;
         break;
     case SB_LINEDOWN:
@@ -1650,7 +1650,7 @@ void TMapEditWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
         break;
     case SB_PAGEUP:
         newPos -= scrollInfo.nPage;
-        if (static_cast<int>(newPos) < 0)
+        if (static_cast<i32>(newPos) < 0)
             newPos = 0;
         break;
     case SB_PAGEDOWN:
@@ -1682,16 +1682,16 @@ void TMapEditWnd::OnPaint()
     }
     CRgn updateRgn;
     if (updateRgn.CreateRectRgn(0, 0, 0, 0)) {
-        int type = GetUpdateRgn(&updateRgn);
+        i32 type = GetUpdateRgn(&updateRgn);
         if (type != NULLREGION && type != ERROR) {
             CPaintDC dc(this);
-            int size = updateRgn.GetRegionData(NULL, 0);
+            i32 size = updateRgn.GetRegionData(NULL, 0);
             std::auto_ptr<RGNDATA> pRgnData((RGNDATA*)new char[size]);
             if (pRgnData.get() == NULL)
                 throw TAllocationFailure();
             pRgnData->rdh.dwSize = sizeof(RGNDATAHEADER);
             updateRgn.GetRegionData(pRgnData.get(), size);
-            for (unsigned int i = 0; i < pRgnData->rdh.nCount; i++) {
+            for (u32 i = 0; i < pRgnData->rdh.nCount; i++) {
                 CRect rect(&((const RECT*)pRgnData->Buffer)[i]);
                 _paintRect(&dc, rect);
             }
@@ -1719,7 +1719,7 @@ void TMapEditWnd::OnMouseMove(UINT nFlags, CPoint point)
             KillTimer(kMouseLeaveTimer);
         if (SetTimer(kMouseLeaveTimer, kMouseLeavePeriod, NULL)) {
             _m_bMouseInside = true;
-            unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+            u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
             CPoint cursorTilePos(point.x / tileSize + _m_viewPos.x, point.y / tileSize + _m_viewPos.y);
             if (cursorTilePos != _m_cursorTilePos) {
                 _m_cursorTilePos = cursorTilePos;
@@ -1746,7 +1746,7 @@ void TMapEditWnd::OnMouseMove(UINT nFlags, CPoint point)
                     _setCursor(khNoCursor);
                 else
                     _setCursor(hClosedHandCursor);
-                unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+                u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
                 CRect paintRect;
                 CRect updateRect;
                 if (updateRect.IntersectRect(&oldRect, &newRect)) {
@@ -1780,8 +1780,8 @@ void TMapEditWnd::OnMouseMove(UINT nFlags, CPoint point)
                             TGDIObjectSelector<CBitmap> backgroundSelector(&backgroundDC, &background);
                             backgroundDC.BitBlt(0, 0, drawRect.Width(), drawRect.Height(), &memDC, drawRect.left,
                                                 drawRect.top, SRCCOPY);
-                            int x = (_m_floatingObjPos.x + 1 - _m_viewPos.x) * tileSize - 1;
-                            int y = (_m_floatingObjPos.y + 1 - _m_viewPos.y) * tileSize - 1;
+                            i32 x = (_m_floatingObjPos.x + 1 - _m_viewPos.x) * tileSize - 1;
+                            i32 y = (_m_floatingObjPos.y + 1 - _m_viewPos.y) * tileSize - 1;
                             _m_pFloatingObj->draw(0, &memDC, &_m_backBuffer, x, y, _m_zoom);
                             bFloatingObjDrawn = true;
                         }
@@ -1838,8 +1838,8 @@ void TMapEditWnd::OnMouseMove(UINT nFlags, CPoint point)
                         TGDIObjectSelector<CBitmap> backgroundSelector(&backgroundDC, &background);
                         backgroundDC.BitBlt(0, 0, paintRect.Width(), paintRect.Height(), &memDC, paintRect.left,
                                             paintRect.top, SRCCOPY);
-                        int x = (_m_floatingObjPos.x + 1 - _m_viewPos.x) * tileSize - 1;
-                        int y = (_m_floatingObjPos.y + 1 - _m_viewPos.y) * tileSize - 1;
+                        i32 x = (_m_floatingObjPos.x + 1 - _m_viewPos.x) * tileSize - 1;
+                        i32 y = (_m_floatingObjPos.y + 1 - _m_viewPos.y) * tileSize - 1;
                         _m_pFloatingObj->draw(0, &memDC, &_m_backBuffer, x, y, _m_zoom);
                         dc.BitBlt(paintRect.left, paintRect.top, paintRect.Width(), paintRect.Height(), &memDC,
                                   paintRect.left, paintRect.top, SRCCOPY);
@@ -1853,13 +1853,13 @@ void TMapEditWnd::OnMouseMove(UINT nFlags, CPoint point)
         } else if (_m_potentialGrabID != TGameMap::TLayer::s_kInvalidObjID) {
             bool bGrab = false;
             // The double-click rectangle, centred on the press.
-            int dragWidth = ::GetSystemMetrics(SM_CXDOUBLECLK);
-            int left = _m_potentialGrabPoint.x - dragWidth / 2;
+            i32 dragWidth = ::GetSystemMetrics(SM_CXDOUBLECLK);
+            i32 left = _m_potentialGrabPoint.x - dragWidth / 2;
             if (point.x < left || point.x >= left + dragWidth)
                 bGrab = true;
             else {
-                int dragHeight = ::GetSystemMetrics(SM_CYDOUBLECLK);
-                int top = _m_potentialGrabPoint.y - dragHeight / 2;
+                i32 dragHeight = ::GetSystemMetrics(SM_CYDOUBLECLK);
+                i32 top = _m_potentialGrabPoint.y - dragHeight / 2;
                 if (point.y < top || point.y >= top + dragHeight)
                     bGrab = true;
             }
@@ -1931,7 +1931,7 @@ void TMapEditWnd::OnLButtonDown(UINT nFlags, CPoint point)
         break;
     case _eModeFill: {
         assert(_m_pMap != NULL);
-        unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+        u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
         CPoint cell(point.x / tileSize + _m_viewPos.x, point.y / tileSize + _m_viewPos.y);
         if (!(cell.x < _m_pMap->getWidth() && cell.y < _m_pMap->getHeight()))
             break;
@@ -1991,15 +1991,15 @@ void TMapEditWnd::OnMButtonDown(UINT nFlags, CPoint point)
 // scrolling or a page or more.
 BOOL TMapEditWnd::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
 {
-    int scrollLines = getMouseScrollLines();
+    i32 scrollLines = getMouseScrollLines();
     if (scrollLines > 0 || scrollLines == WHEEL_PAGESCROLL) {
-        int bar = (nFlags & MK_SHIFT) ? SB_HORZ : SB_VERT;
+        i32 bar = (nFlags & MK_SHIFT) ? SB_HORZ : SB_VERT;
         SCROLLINFO scrollInfo;
         scrollInfo.cbSize = sizeof(scrollInfo);
         GetScrollInfo(bar, &scrollInfo, SIF_PAGE);
-        int delta = scrollLines != WHEEL_PAGESCROLL && static_cast<UINT>(scrollLines) < scrollInfo.nPage
+        i32 delta = scrollLines != WHEEL_PAGESCROLL && static_cast<UINT>(scrollLines) < scrollInfo.nPage
                         ? zDelta / -WHEEL_DELTA * scrollLines
-                        : zDelta / -WHEEL_DELTA * static_cast<int>(scrollInfo.nPage);
+                        : zDelta / -WHEEL_DELTA * static_cast<i32>(scrollInfo.nPage);
         if (bar == SB_HORZ)
             pan(delta, 0);
         else
@@ -2084,12 +2084,12 @@ void TMapEditWnd::OnTimer(UINT nIDEvent)
                 _handleAutoScroll(point);
             }
             DWORD time = ::GetMessageTime();
-            unsigned int dx = 0;
-            unsigned int dy = 0;
-            unsigned int elapsed = time - _m_autoScrollTime;
+            u32 dx = 0;
+            u32 dy = 0;
+            u32 elapsed = time - _m_autoScrollTime;
             _m_autoScrollTime = time;
             if (_m_hAutoScrollDir != 0) {
-                unsigned int remainder = elapsed;
+                u32 remainder = elapsed;
                 if (remainder >= _m_hAutoScrollDelay) {
                     remainder -= _m_hAutoScrollDelay;
                     dx = remainder / _m_hAutoScrollInterval + 1;
@@ -2099,7 +2099,7 @@ void TMapEditWnd::OnTimer(UINT nIDEvent)
                 _m_hAutoScrollDelay -= remainder;
             }
             if (_m_vAutoScrollDir != 0) {
-                unsigned int remainder = elapsed;
+                u32 remainder = elapsed;
                 if (remainder >= _m_vAutoScrollDelay) {
                     remainder -= _m_vAutoScrollDelay;
                     dy = remainder / _m_vAutoScrollInterval + 1;
@@ -2218,9 +2218,9 @@ void TMapEditWnd::OnContextMenu(CWnd* pWnd, CPoint point)
             setContextMenuText(&resourceMenu);
             CFrameWnd* pFrame = GetParentFrame();
             bool bSeparator = false;
-            unsigned int numItems = 0;
-            unsigned int count = resourceMenu.GetMenuItemCount();
-            for (unsigned int i = 0; i < count; i++) {
+            u32 numItems = 0;
+            u32 count = resourceMenu.GetMenuItemCount();
+            for (u32 i = 0; i < count; i++) {
                 UINT state = resourceMenu.GetMenuState(i, MF_BYPOSITION);
                 if (state & MF_SEPARATOR) {
                     bSeparator = true;
@@ -2283,7 +2283,7 @@ void TMapEditWnd::OnCaptureChanged(CWnd* pWnd)
             else
                 _m_pController->onEditDiscardObject(this, *_m_pFloatingObj);
             _m_pFloatingObj = NULL;
-            unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+            u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
             floatingObjRect.left = (floatingObjRect.left - _m_viewPos.x) * tileSize;
             floatingObjRect.top = (floatingObjRect.top - _m_viewPos.y) * tileSize;
             floatingObjRect.right = (floatingObjRect.right - _m_viewPos.x) * tileSize;
@@ -2347,9 +2347,9 @@ LRESULT TMapEditWnd::OnDeferredScroll(WPARAM wParam, LPARAM lParam)
         CRect visibleRect;
         if (visibleRect.IntersectRect(&clientRect, &screenRect)) {
             ScreenToClient(&visibleRect);
-            int visibleWidth = visibleRect.Width();
-            int visibleHeight = visibleRect.Height();
-            unsigned int tileSize = akZoomTraits[_m_zoom].m_tileSize;
+            i32 visibleWidth = visibleRect.Width();
+            i32 visibleHeight = visibleRect.Height();
+            u32 tileSize = akZoomTraits[_m_zoom].m_tileSize;
             _m_scrollDelta.x *= tileSize;
             _m_scrollDelta.y *= tileSize;
             if (_m_scrollDelta.x < visibleWidth && _m_scrollDelta.x > -visibleWidth
@@ -2362,14 +2362,14 @@ LRESULT TMapEditWnd::OnDeferredScroll(WPARAM wParam, LPARAM lParam)
                 CRect updateRect;
                 memDC.ScrollDC(-_m_scrollDelta.x, -_m_scrollDelta.y, &visibleRect, &visibleRect, &updateRgn,
                                &updateRect);
-                int size = updateRgn.GetRegionData(NULL, 0);
+                i32 size = updateRgn.GetRegionData(NULL, 0);
                 {
                     std::auto_ptr<RGNDATA> pRgnData((RGNDATA*)new char[size]);
                     if (pRgnData.get() == NULL)
                         throw TAllocationFailure();
                     pRgnData->rdh.dwSize = sizeof(RGNDATAHEADER);
                     updateRgn.GetRegionData(pRgnData.get(), size);
-                    for (unsigned int i = 0; i < pRgnData->rdh.nCount; i++) {
+                    for (u32 i = 0; i < pRgnData->rdh.nCount; i++) {
                         memDC.IntersectClipRect(&((const RECT*)pRgnData->Buffer)[i]);
                         CRect rect(&((const RECT*)pRgnData->Buffer)[i]);
                         _drawMap(&memDC, rect);
@@ -2403,8 +2403,8 @@ LRESULT TMapEditWnd::OnDeferredScroll(WPARAM wParam, LPARAM lParam)
                             TGDIObjectSelector<CBitmap> backgroundSelector(&backgroundDC, &floatingObjBackground);
                             backgroundDC.BitBlt(0, 0, floatingObjDrawRect.Width(), floatingObjDrawRect.Height(),
                                                 &memDC, floatingObjDrawRect.left, floatingObjDrawRect.top, SRCCOPY);
-                            int x = (_m_floatingObjPos.x + 1 - _m_viewPos.x) * tileSize - 1;
-                            int y = (_m_floatingObjPos.y + 1 - _m_viewPos.y) * tileSize - 1;
+                            i32 x = (_m_floatingObjPos.x + 1 - _m_viewPos.x) * tileSize - 1;
+                            i32 y = (_m_floatingObjPos.y + 1 - _m_viewPos.y) * tileSize - 1;
                             _m_pFloatingObj->draw(0, &memDC, &_m_backBuffer, x, y, _m_zoom);
                             bFloatingObjDrawn = true;
                         }

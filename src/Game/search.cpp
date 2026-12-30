@@ -17,7 +17,7 @@
 // Follow predecessors from the target back to the hero. A route may
 // pass over a tile where it cannot end, so last_can_stop selects
 // which copy to follow.
-int searchArray::BuildPath(const hero* current_hero, long limit)
+i32 searchArray::BuildPath(const hero* current_hero, i32 limit)
 {
     type_point source(current_hero->mapX, current_hero->mapY, current_hero->mapZ);
     type_point dest(current_hero->targetX, current_hero->targetY,
@@ -25,7 +25,7 @@ int searchArray::BuildPath(const hero* current_hero, long limit)
     bool flying = false;
     pathCell* path_cell;
     // Cost cannot rise on the way back. Start above every 16-bit cell cost.
-    int previousCost = 3200000;
+    i32 previousCost = 3200000;
     result.clear();
 
     while (dest != source) {
@@ -84,7 +84,7 @@ bool check_adjacent_monster(const hero* current_hero,
                                               entry_point.monster)) {
             if (search_type == const_AI_enemy_search)
                 return true;
-            long value = AI_value_of_event(current_hero, monster);
+            i32 value = AI_value_of_event(current_hero, monster);
             if (value <= AI_DEFEAT_CUTOFF)
                 return true;
             if (value < 0) {
@@ -102,14 +102,14 @@ bool check_adjacent_monster(const hero* current_hero,
 // the shared penalty.
 void searchArray::enter_lith(const hero* current_hero,
                              const std::vector<type_point>& list,
-                             long cell_type, long excluded,
-                             pathCell& entry_point, long limit,
+                             i32 cell_type, i32 excluded,
+                             pathCell& entry_point, i32 limit,
                              type_search_type search_type)
 {
     type_point monster;
-    long value;
-    int count;
-    int i;
+    i32 value;
+    i32 count;
+    i32 i;
     NewmapCell* cell;
 
     if (entry_point.cost > 0
@@ -117,7 +117,7 @@ void searchArray::enter_lith(const hero* current_hero,
         return;
     count = list.size();
     type_point exit_point;
-    long barrierValue = 0;
+    i32 barrierValue = 0;
     if (search_type >= const_AI_search && cell_type != LITH_TWOWAY) {
         for (i = 0; i < count; i++) {
             exit_point = list[i];
@@ -171,7 +171,7 @@ void searchArray::enter_lith(const hero* current_hero,
 }
 
 void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
-                             long limit)
+                             i32 limit)
 {
     type_point exit_point = gpGame->get_underground_gate_exit(map_cell);
     if (exit_point.x == NO_MAP_COORDINATE)
@@ -201,21 +201,21 @@ void searchArray::board_boat(const hero* current_hero, pathCell& cell)
 
 // Castle Gates connect Inferno towns. The AI can budget for one
 // unbuilt gate at each end. A visiting hero blocks the destination.
-void searchArray::enter_town(const hero* current_hero, long start_town,
-                             const pathCell& path_cell, long limit,
+void searchArray::enter_town(const hero* current_hero, i32 start_town,
+                             const pathCell& path_cell, i32 limit,
                              type_search_type search_type)
 {
     const town* our_town = gpGame->GetTown(start_town);
     if (!gpGame->OnSameTeam(our_town->playerOwner, current_hero->playerOwner)
         || our_town->townType != eTownInferno)
         return;
-    long barrier_value = 0;
-    int gates = 0;
-    int* cost = our_town->get_build_cost_array(CASTLE_GATE_ID);
-    int i;
-    int affordable;
+    i32 barrier_value = 0;
+    i32 gates = 0;
+    i32* cost = our_town->get_build_cost_array(CASTLE_GATE_ID);
+    i32 i;
+    i32 affordable;
     playerData* player = current_hero->get_player();
-    int townId;
+    i32 townId;
     if (search_type == const_AI_search) {
         gates = 2;
         for (i = 0; i < NUM_RESOURCES; i++) {
@@ -264,7 +264,7 @@ bool searchArray::enter_hostile_trigger(const hero* current_hero,
                                               pathCell& cell)
 {
     if (cell != cell.monster) {
-        long value;
+        i32 value;
         type_point point = cell;
         value = AI_value_of_event(current_hero, point);
         if (value <= AI_DEFEAT_CUTOFF)
@@ -282,7 +282,7 @@ bool searchArray::enter_hostile_trigger(const hero* current_hero,
 // Monoliths, whirlpools and underground gates seed their exits and
 // end the search at the entrance.
 bool searchArray::enter_trigger(const hero* current_hero,
-                                pathCell& cell, long limit,
+                                pathCell& cell, i32 limit,
                                 type_search_type search_type)
 {
     NewmapCell* mapCell = gpAdvManager->GetCell(cell);
@@ -411,7 +411,7 @@ static bool check_summon_boat(const hero* current_hero)
 // mastery the nearest town on this level must itself be free.
 void searchArray::check_town_portal(const hero* current_hero,
                                     const pathCell& start_cell,
-                                    long maxMobility)
+                                    i32 maxMobility)
 {
     if (!current_hero->SpellIsAvailable(eSpellPortal)
         || current_hero->mana < current_hero->GetManaCost(eSpellPortal)
@@ -420,7 +420,7 @@ void searchArray::check_town_portal(const hero* current_hero,
     if (start_cell.in_boat)
         return;
     std::vector<type_point> destinations;
-    int i;
+    i32 i;
     playerData* player = current_hero->get_player();
     town* currentTown;
     if (current_hero->get_spell_level(eSpellPortal) >= eMasteryAdvanced) {
@@ -431,8 +431,8 @@ void searchArray::check_town_portal(const hero* current_hero,
         }
     } else {
         town* closestTown = NULL;
-        int distance;
-        long closest = 0;
+        i32 distance;
+        i32 closest = 0;
         for (i = 0; i < player->numTowns; i++) {
             currentTown = gpGame->GetTown(player->towns[i]);
             if (currentTown->mapZ != start_cell.z)
@@ -453,7 +453,7 @@ void searchArray::check_town_portal(const hero* current_hero,
         destinations.push_back(closestTown->get_location());
     }
     pathCell new_cell;
-    int cost;
+    i32 cost;
     if (current_hero->get_spell_level(eSpellPortal) == eMasteryExpert)
         cost = EXPERT_TELEPORT_MOVE_COST;
     else
@@ -464,7 +464,7 @@ void searchArray::check_town_portal(const hero* current_hero,
         new_cell.y = destinations[i].y;
         new_cell.z = destinations[i].z;
         new_cell.town_portal = 1;
-        int distance = abs(new_cell.x - start_cell.x)
+        i32 distance = abs(new_cell.x - start_cell.x)
             + abs(new_cell.y - start_cell.y)
             + abs(new_cell.z - start_cell.z) * (MAP_WIDTH + MAP_HEIGHT) / 2;
         new_cell.adjusted_cost += distance * 50 + 200;
@@ -476,7 +476,7 @@ void searchArray::check_town_portal(const hero* current_hero,
 // Consider using the monolith or gate beneath the hero as a first step.
 void searchArray::enterStartTrigger(const hero* currentHero,
                                     const pathCell* startCell,
-                                    long maxMobility,
+                                    i32 maxMobility,
                                     type_search_type searchType)
 {
     NewmapCell* mapCell = gpGame->get_cell(*startCell);
@@ -493,16 +493,16 @@ void searchArray::enterStartTrigger(const hero* currentHero,
 }
 
 void searchArray::SeedPosition(hero* current_hero, type_point start,
-                               type_point target, int maxMobility,
+                               type_point target, i32 maxMobility,
                                bool is_boat,
                                type_search_type search_type,
-                               int iCurTempMobility,
+                               i32 iCurTempMobility,
                                bool bSeedContinuation)
 {
-    long turnMobility;
+    i32 turnMobility;
     bool was_on_map;
-    unsigned char flying;
-    unsigned char waterWalking;
+    u8 flying;
+    u8 waterWalking;
     TSkillMastery iPathfinding =
         current_hero->get_secondary_skill(eSecSkillPathfinding);
     this_turns_movement = iCurTempMobility;
@@ -618,7 +618,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         PushPoint(cell, cell, MAP_DIRECTION_EAST, 0, maxMobility, 0, monster, 0);
 
         if (search_type >= const_AI_enemy_search) {
-            int startTown = gpGame->GetTownId(
+            i32 startTown = gpGame->GetTownId(
                 cell.x, cell.y, cell.z);
             if (startTown >= 0) {
                 enter_town(current_hero, startTown, cell, maxMobility,

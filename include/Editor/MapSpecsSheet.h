@@ -9,6 +9,7 @@
 #include <memory>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapObjectRef.h"
 #include "Editor/MapSpecsPlayerSpecsPage.h"
@@ -27,12 +28,12 @@ class TMapSpecsSecSkillsPage;
 // The sheet answers the players page through a private interface base.
 class TMapSpecsSheet : public CPropertySheet, private TMapSpecsPlayerSpecsPage::TParentSheet {
 public:
-    TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, int specialTileFrequency);
+    TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, i32 specialTileFrequency);
     virtual ~TMapSpecsSheet();
 
     // Stores the edited copy in the map when OK is pressed on a changed
     // one.
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const;
 
     virtual void onEnableOK();
@@ -45,7 +46,7 @@ private:
     TGameMap* _m_pMap;
     std::auto_ptr<TGameMap> _m_pNewMap;
     // How many pages hold the OK button off.
-    int _m_disableOKCtr;
+    i32 _m_disableOKCtr;
     std::auto_ptr<TMapSpecsGeneralPage> _m_pGeneralPage;
     std::auto_ptr<TMapSpecsPlayerSpecsPage> _m_pPlayerSpecsPage;
     std::auto_ptr<TMapSpecsTeamsPage> _m_pTeamsPage;

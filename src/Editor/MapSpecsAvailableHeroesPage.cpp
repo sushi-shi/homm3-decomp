@@ -51,20 +51,20 @@ BOOL TMapSpecsAvailableHeroesPage::OnInitDialog()
     CRect rect;
     _m_heroList.GetClientRect(&rect);
     _m_heroList.SetColumnWidth(rect.Width() / 4);
-    for (int heroClass = 0; heroClass < kNumHeroClasses; heroClass++) {
+    for (i32 heroClass = 0; heroClass < kNumHeroClasses; heroClass++) {
         const THero::TClassTraits& classTraits = THero::s_akClassTraits[heroClass];
         for (std::set<THeroID>::const_iterator it = classTraits.m_heroes.begin(); it != classTraits.m_heroes.end(); ++it) {
             const std::bitset<kNumGameVersions>& gameVersions = THero::s_akTraits[*it].m_gameVersions;
             if (gameVersions.test(_m_newMap.getVersion())) {
-                int index = _m_heroList.AddString(_m_newMap.getHeroPrototype(*it).getName().c_str());
+                i32 index = _m_heroList.AddString(_m_newMap.getHeroPrototype(*it).getName().c_str());
                 _m_heroList.SetItemData(index, *it);
                 _m_heroList.SetCheck(index, !disabledHeroes.test(*it));
             }
         }
     }
     if (_m_newMap.getVersion() < GAME_VERSION_AB) {
-        int count = _m_heroList.GetCount();
-        for (int i = 0; i < count; i++)
+        i32 count = _m_heroList.GetCount();
+        for (i32 i = 0; i < count; i++)
             _m_heroList.Enable(i, FALSE);
     }
     _m_propertiesButton.EnableWindow(FALSE);
@@ -75,8 +75,8 @@ void TMapSpecsAvailableHeroesPage::OnOK()
 {
     CPropertyPage::OnOK();
     std::bitset<kNumHeroes> disabledHeroes;
-    int count = _m_heroList.GetCount();
-    for (int i = 0; i < count; i++) {
+    i32 count = _m_heroList.GetCount();
+    for (i32 i = 0; i < count; i++) {
         THeroID heroID = THeroID(_m_heroList.GetItemData(i));
         disabledHeroes[heroID] = !_m_heroList.GetCheck(i);
     }
@@ -102,7 +102,7 @@ void TMapSpecsAvailableHeroesPage::OnSelCancelHeroList()
 // state.
 void TMapSpecsAvailableHeroesPage::OnPropertiesButton()
 {
-    int index = _m_heroList.GetCurSel();
+    i32 index = _m_heroList.GetCurSel();
     THeroID heroID = THeroID(_m_heroList.GetItemData(index));
     THeroPrototypePropsSheet sheet(this, _m_newMap, heroID);
     // DoModal is tested only for nonzero, which a cancel gives too; only the
@@ -113,7 +113,7 @@ void TMapSpecsAvailableHeroesPage::OnPropertiesButton()
         CString name;
         _m_heroList.GetText(index, name);
         if (static_cast<LPCTSTR>(name) != prototype.getName()) {
-            int check = _m_heroList.GetCheck(index);
+            i32 check = _m_heroList.GetCheck(index);
             BOOL bEnabled = _m_heroList.IsEnabled(index);
             _m_heroList.DeleteString(index);
             _m_heroList.InsertString(index, prototype.getName().c_str());
@@ -133,7 +133,7 @@ void TMapSpecsAvailableHeroesPage::OnDblClkHeroList()
 
 void TMapSpecsAvailableHeroesPage::OnCheckChangeHeroList()
 {
-    int index = _m_heroList.GetCurSel();
+    i32 index = _m_heroList.GetCurSel();
     if (!_m_heroList.GetCheck(index)) {
         THeroID heroID = THeroID(_m_heroList.GetItemData(index));
         if (_m_newMap.getHeroesOnMap()[heroID])

@@ -23,16 +23,16 @@ class type_text_slider : public slider {
 public:
     type_text_scroller* m_owner;
 
-    type_text_slider(type_text_scroller* scroller, int newX, int newY, int w, int h,
-                     int newId, int num, EGraphics graphics, int page,
+    type_text_slider(type_text_scroller* scroller, i32 newX, i32 newY, i32 w, i32 h,
+                     i32 newId, i32 num, EGraphics graphics, i32 page,
                      bool hotKey);
 
     virtual void on_state_change();
 };
 
 type_text_slider::type_text_slider(type_text_scroller* scroller,
-                                   int newX, int newY, int w, int h, int newId, int num,
-                                   EGraphics graphics, int page,
+                                   i32 newX, i32 newY, i32 w, i32 h, i32 newId, i32 num,
+                                   EGraphics graphics, i32 page,
                                    bool hotKey)
     : slider(newX, newY, w, h, newId, num, NULL, graphics, page, hotKey)
 {
@@ -53,17 +53,17 @@ void type_text_slider::on_state_change()
 //   |                          |  8   |    16    |
 //   +--------------------------+------+----------+
 //   |<------------ width - 16 ------->|
-type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
-                                       int w, int h, const char* fontName,
+type_text_scroller::type_text_scroller(const char* text, i32 newX, i32 newY,
+                                       i32 w, i32 h, const char* fontName,
                                        font::TColor color,
                                        slider::EGraphics graphics)
     : widget(newX, newY, w, h, NO_WIDGET_ID, 1), m_fontFilename(fontName)
 {
     font* textFont = ResourceManager::GetFont(m_fontFilename);
-    int i;
-    int lineY = this->y;
+    i32 i;
+    i32 lineY = this->y;
     textWidget* lineWidget;
-    int visibleLines;
+    i32 visibleLines;
     m_background = NULL;
     textFont->wrap_text(text, width - SLIDER_FRAME_SIZE - 8, m_textLines);
 
@@ -91,10 +91,10 @@ type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
 }
 
 // Add the lines and slider to the parent in drawing order.
-int type_text_scroller::Open(int newPriority, heroWindow* parent)
+i32 type_text_scroller::Open(i32 newPriority, heroWindow* parent)
 {
-    unsigned int i;
-    int result = widget::Open(newPriority, parent);
+    u32 i;
+    i32 result = widget::Open(newPriority, parent);
     if (result)
         return result;
 
@@ -112,20 +112,20 @@ int type_text_scroller::Open(int newPriority, heroWindow* parent)
 
 type_text_scroller::~type_text_scroller()
 {
-    for (unsigned int i = 0; i < m_lineWidgets.size(); i++)
+    for (u32 i = 0; i < m_lineWidgets.size(); i++)
         delete m_lineWidgets[i];
     delete m_textSlider;
     delete m_background;
 }
 
 // Child widgets draw the contents and handle hit testing.
-void type_text_scroller::zBufferDraw(unsigned short* zBuffer, int id) const
+void type_text_scroller::zBufferDraw(u16* zBuffer, i32 id) const
 {
 }
 
 // Capture the background once. Pass status changes to all the visible
 // rows and to the slider if there is another page.
-int type_text_scroller::Main(message& msg)
+i32 type_text_scroller::Main(message& msg)
 {
     if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
@@ -138,7 +138,7 @@ int type_text_scroller::Main(message& msg)
             break;
         case WIDGET_SET_STATUS:
         case WIDGET_CLEAR_STATUS:
-            for (unsigned int i = 0; i < m_lineWidgets.size(); i++)
+            for (u32 i = 0; i < m_lineWidgets.size(); i++)
                 m_lineWidgets[i]->send_message(
                     static_cast<widget::ECommands>(msg.codeX), msg.extra);
             if (m_textLines.size() > m_lineWidgets.size())
@@ -155,14 +155,14 @@ void type_text_scroller::Draw() const
 }
 
 // Restore only the area left of the slider, then repaint the visible rows.
-void type_text_scroller::scroll_to(int firstLine)
+void type_text_scroller::scroll_to(i32 firstLine)
 {
     m_background->Draw(0, 0, width - SLIDER_FRAME_SIZE, height,
                      gpWindowManager->screenBitmap,
                      parentWindow->x + x, parentWindow->y + y,
                      false);
 
-    for (unsigned int i = 0; i < m_lineWidgets.size(); i++) {
+    for (u32 i = 0; i < m_lineWidgets.size(); i++) {
         textWidget* lineWidget = m_lineWidgets[i];
         lineWidget->SetText(m_textLines[i + firstLine].c_str());
         lineWidget->Draw();
@@ -176,7 +176,7 @@ void type_text_scroller::scroll_to(int firstLine)
 void type_text_scroller::set_text(const char* text)
 {
     font* textFont = ResourceManager::GetFont(m_fontFilename);
-    unsigned int i;
+    u32 i;
     m_textLines.clear();
     textFont->wrap_text(text, width - SLIDER_FRAME_SIZE - 8, m_textLines);
 

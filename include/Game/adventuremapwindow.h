@@ -1,6 +1,7 @@
 #ifndef HOMM3_ADVENTUREMAPWINDOW_H
 #define HOMM3_ADVENTUREMAPWINDOW_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 namespace force_feedback { class t_enclosure; }
@@ -143,8 +144,8 @@ public:
     class TResourceDisplay* ResourceDisplay;
 
     class bitmapBackedTextWidget* RolloverWidget;
-    int topHero;
-    int topTown;
+    i32 topHero;
+    i32 topTown;
 
 private:
     bool animate_in_background;
@@ -155,31 +156,31 @@ public:
 
     // Rows in the hero and town lists: five each, or eight heroes and seven
     // towns on the taller panel, which has no hero arrows.
-    int HeroSlots() const { return m_heroSlots; }
-    int TownSlots() const { return m_townSlots; }
+    i32 HeroSlots() const { return m_heroSlots; }
+    i32 TownSlots() const { return m_townSlots; }
     bool TallPanel() const { return m_heroSlots == TALL_PANEL_HERO_SLOTS; }
-    int HeroPortraitId(int slot) const { return HERO_0_ID + slot; }
-    int HeroLocatorId(int slot) const { return HERO_LOCATOR_0_ID + slot; }
-    int HeroMovementId(int slot) const
+    i32 HeroPortraitId(i32 slot) const { return HERO_0_ID + slot; }
+    i32 HeroLocatorId(i32 slot) const { return HERO_LOCATOR_0_ID + slot; }
+    i32 HeroMovementId(i32 slot) const
     {
         return (TallPanel() ? TALL_HERO_MOVEMENT_0_ID : HERO_MOVEMENT_0_ID) + slot;
     }
-    int HeroManaId(int slot) const
+    i32 HeroManaId(i32 slot) const
     {
         return (TallPanel() ? TALL_HERO_MANA_0_ID : HERO_MANA_0_ID) + slot;
     }
-    int TownIconId(int slot) const
+    i32 TownIconId(i32 slot) const
     {
         return (TallPanel() ? TALL_TOWN_0_ID : TOWN_0_ID) + slot;
     }
     // The list row a widget belongs to, or -1: a portrait or its marker;
     // with bars, also the movement and mana bars; a town.
-    int HeroSlotOf(int id, bool withBars = false) const;
-    int TownSlotOf(int id) const;
+    i32 HeroSlotOf(i32 id, bool withBars = false) const;
+    i32 TownSlotOf(i32 id) const;
 
 private:
-    int m_heroSlots;
-    int m_townSlots;
+    i32 m_heroSlots;
+    i32 m_townSlots;
     void AddTallPanelButtons();
 
 public:
@@ -194,7 +195,7 @@ public:
     // Move the 800 x 600 layout onto the real screen.
     void FitToScreen();
     ~TAdventureMapWindow();
-    virtual int Open(int zOrder, bool update);
+    virtual i32 Open(i32 zOrder, bool update);
     virtual void Close(bool update);
 
 protected:
@@ -203,26 +204,26 @@ protected:
 public:
     void SleepAllWidgets(bool put_to_sleep);
     bool ProcessRightSelect(const message& msg);
-    bool ProcessHover(int hx, int hy);
+    bool ProcessHover(i32 hx, i32 hy);
     // The next hover describes its widget even if it is the last one.
     void ForgetHover();
     void DoHeroKnob(bool up);
     void DoTownKnob(bool up);
-    void UpdateHeroLocators(int top = KEEP_LOCATOR_TOP, bool drawWin = true,
+    void UpdateHeroLocators(i32 top = KEEP_LOCATOR_TOP, bool drawWin = true,
                              bool update = true);
-    void UpdateTownLocators(int top = KEEP_LOCATOR_TOP, bool drawWin = true,
+    void UpdateTownLocators(i32 top = KEEP_LOCATOR_TOP, bool drawWin = true,
                              bool update = true);
-    void UpdateHeroLocator(int which, bool drawWinSect = true, bool update = true);
-    void UpdateTownLocator(int which, bool drawWinSect, bool update);
+    void UpdateHeroLocator(i32 which, bool drawWinSect = true, bool update = true);
+    void UpdateTownLocator(i32 which, bool drawWinSect, bool update);
     void HighlightLocators(bool update);
     void UpdateSpellButton(const class hero* this_hero);
     void UpdateSleepButton(const class hero* thisHero);
     void UpdateQuestLogButton(bool update);
-    bool SetElevationToggleImage(int level);
+    bool SetElevationToggleImage(i32 level);
     // The same picture without drawing it, also while the screen sleeps
     // under another window: its next draw shows the button for the level.
-    void PresetElevationToggleImage(int level);
-    void SetSleepImage(int image);
+    void PresetElevationToggleImage(i32 level);
+    void SetSleepImage(i32 image);
     void animate_bottom_view(bool in_background);
     void ClearBottomView();
     void draw_bottom_view(bool update);
@@ -233,7 +234,7 @@ public:
     void UpdateButtons(bool draw, bool update);
 
 private:
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 inline void TAdventureMapWindow::set_background_animation(bool enable)

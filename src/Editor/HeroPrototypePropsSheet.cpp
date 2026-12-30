@@ -23,7 +23,7 @@ THeroPrototypePropsSheet::THeroPrototypePropsSheet(CWnd* pParentWnd, TGameMap& g
 {
     m_psh.dwFlags |= PSH_NOAPPLYNOW;
     TPlayerMask playersPresent;
-    for (int player = 0; player < kNumPlayers; player++)
+    for (i32 player = 0; player < kNumPlayers; player++)
         playersPresent[player] = _m_map.isPlayerPresent(TPlayer(player));
     _m_pGeneralPage = std::auto_ptr<THeroPrototypePropsGeneralPage>(
         new THeroPrototypePropsGeneralPage(this, _m_heroID, &_m_prototype, playersPresent));
@@ -96,9 +96,9 @@ void THeroPrototypePropsSheet::onDisableOK()
 BEGIN_MESSAGE_MAP(THeroPrototypePropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
-int THeroPrototypePropsSheet::DoModal()
+i32 THeroPrototypePropsSheet::DoModal()
 {
-    int result = CPropertySheet::DoModal();
+    i32 result = CPropertySheet::DoModal();
     if (result == IDOK && wasModified())
         _m_map.setHeroPrototype(_m_heroID, _m_prototype);
     return result;

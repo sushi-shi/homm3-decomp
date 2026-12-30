@@ -8,6 +8,7 @@
 #include <iosfwd>
 #include <string>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "mapformat.h"
 
@@ -18,11 +19,11 @@ class TRawIStream;
 class TRawOStream;
 
 // The calendar.
-const unsigned int kNumDaysPerWeek = 7;
-const unsigned int kNumWeeksPerMonth = 4;
-const unsigned int kNumDaysPerMonth = kNumDaysPerWeek * kNumWeeksPerMonth;
-const unsigned int kNumMonthsPerYear = 12;
-const unsigned int kNumDaysPerYear = kNumDaysPerMonth * kNumMonthsPerYear;
+const u32 kNumDaysPerWeek = 7;
+const u32 kNumWeeksPerMonth = 4;
+const u32 kNumDaysPerMonth = kNumDaysPerWeek * kNumWeeksPerMonth;
+const u32 kNumMonthsPerYear = 12;
+const u32 kNumDaysPerYear = kNumDaysPerMonth * kNumMonthsPerYear;
 
 class TTimedEvent {
 public:
@@ -33,8 +34,8 @@ public:
     TTimedEvent();
 
     // The map file's record.
-    void read(TRawIStream* pIStream, int version);
-    void write(TRawOStream* pOStream, int version) const;
+    void read(TRawIStream* pIStream, i32 version);
+    void write(TRawOStream* pOStream, i32 version) const;
     // The map text's event entry.
     void importText(std::istream* pIStream, EGameVersion version);
     void exportText(std::ostream* pOStream, EGameVersion version) const;
@@ -50,8 +51,8 @@ public:
     void setBApplyToPlayer(TPlayer player, bool bApply);
     void setBApplyToHuman(bool bApply) { _m_bApplyToHuman = bApply; }
     void setBApplyToComputer(bool bApply) { _m_bApplyToComputer = bApply; }
-    void setFirstOccurence(unsigned int newDay);
-    void setSubsequentInterval(unsigned int newInterval);
+    void setFirstOccurence(u32 newDay);
+    void setSubsequentInterval(u32 newInterval);
 
     const std::string& getName() const { return _m_name; }
     const std::string& getMessage() const { return _m_message; }
@@ -59,8 +60,8 @@ public:
     bool getBApplyToPlayer(TPlayer player) const;
     bool getBApplyToHuman() const { return _m_bApplyToHuman; }
     bool getBApplyToComputer() const { return _m_bApplyToComputer; }
-    unsigned int getFirstOccurence() const { return _m_firstOccurence; }
-    unsigned int getSubsequentInterval() const { return _m_subsequentInterval; }
+    u32 getFirstOccurence() const { return _m_firstOccurence; }
+    u32 getSubsequentInterval() const { return _m_subsequentInterval; }
 
     friend bool operator==(const TTimedEvent& lhs, const TTimedEvent& rhs);
 
@@ -71,8 +72,8 @@ private:
     TPlayerMask _m_bApplyToPlayer;
     bool _m_bApplyToHuman;
     bool _m_bApplyToComputer;
-    unsigned int _m_firstOccurence;
-    unsigned int _m_subsequentInterval;
+    u32 _m_firstOccurence;
+    u32 _m_subsequentInterval;
 };
 
 #endif

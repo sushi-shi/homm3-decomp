@@ -6,7 +6,7 @@
 #include "CampaignEditor/CampaignVersion.h"
 #include "CampaignEditor/NewCampaignDlg.h"
 
-TNewCampaignDlg::TNewCampaignDlg(CWnd* pParent, int version, int type)
+TNewCampaignDlg::TNewCampaignDlg(CWnd* pParent, i32 version, i32 type)
     : CDialog(TNewCampaignDlg::IDD, pParent), _m_version(version), _m_type(type)
 {
     _m_versionRadio = -1;
@@ -44,13 +44,13 @@ BOOL TNewCampaignDlg::OnInitDialog()
     GetDlgItem(IDC_SHADOW_OF_DEATH_RADIO)->SetWindowText(SNewCampaignDlgText::kSoDVersionButtonStr);
     _m_versionRadio = _m_version - kFirstRadioCampaignVersion;
     CDialog::OnInitDialog();
-    int numCampaigns = _m_version == eCampaignVersionShadowOfDeath ? kNumShadowOfDeathCampaigns
+    i32 numCampaigns = _m_version == eCampaignVersionShadowOfDeath ? kNumShadowOfDeathCampaigns
                                                                     : kNumArmageddonsBladeCampaigns;
-    for (int campaign = 0; campaign < numCampaigns; campaign++) {
+    for (i32 campaign = 0; campaign < numCampaigns; campaign++) {
         if (akCampaignMapTraits[campaign].m_numRegions > 0)
             _m_mapList.SetItemData(_m_mapList.AddString(akCampaignMapTraits[campaign].m_name), campaign);
     }
-    int item;
+    i32 item;
     for (item = 0; _m_mapList.GetItemData(item) != _m_type; item++)
         ;
     _m_mapList.SetCurSel(item);
@@ -74,9 +74,9 @@ void TNewCampaignDlg::OnVersionRadio()
     UpdateData(TRUE);
     if (_m_versionRadio + kFirstRadioCampaignVersion == eCampaignVersionArmageddonsBlade) {
         if (_m_version == eCampaignVersionShadowOfDeath) {
-            for (int item = _m_mapList.GetCount(); item > 0;) {
+            for (i32 item = _m_mapList.GetCount(); item > 0;) {
                 --item;
-                int campaign = _m_mapList.GetItemData(item);
+                i32 campaign = _m_mapList.GetItemData(item);
                 if (campaign >= kNumArmageddonsBladeCampaigns)
                     _m_mapList.DeleteString(item);
             }
@@ -85,7 +85,7 @@ void TNewCampaignDlg::OnVersionRadio()
             _m_version = eCampaignVersionArmageddonsBlade;
         }
     } else if (_m_version == eCampaignVersionArmageddonsBlade) {
-        for (int campaign = kNumArmageddonsBladeCampaigns; campaign < kNumShadowOfDeathCampaigns; campaign++) {
+        for (i32 campaign = kNumArmageddonsBladeCampaigns; campaign < kNumShadowOfDeathCampaigns; campaign++) {
             if (akCampaignMapTraits[campaign].m_numRegions > 0)
                 _m_mapList.SetItemData(_m_mapList.AddString(akCampaignMapTraits[campaign].m_name), campaign);
         }

@@ -7,6 +7,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/BlackBox.h"
 #include "Editor/resource.h"
@@ -18,10 +19,10 @@ public:
     TBlackBoxPropsContentsPage(const TBlackBox* pBlackBox, EGameVersion mapVersion, UINT nIDHelp);
     virtual ~TBlackBoxPropsContentsPage();
 
-    int getExperienceBonus() const;
-    int getManaBonus() const;
-    int getMoraleBonus() const;
-    int getLuckBonus() const;
+    i32 getExperienceBonus() const;
+    i32 getManaBonus() const;
+    i32 getMoraleBonus() const;
+    i32 getLuckBonus() const;
     const TResourceQuantities& getResourceQuantities() const;
     const TPrimarySkillBonuses& getPrimarySkillBonuses() const;
     const std::vector<TSecondarySkillRecord>& getSecondarySkills() const;
@@ -45,7 +46,7 @@ protected:
 private:
     struct _TDialogs;
 
-    unsigned int _m_category;
+    u32 _m_category;
     _TDialogs* _m_pDialogs;
     CDialog* _m_apCategoryDlg[s_kNumCategories];
 };

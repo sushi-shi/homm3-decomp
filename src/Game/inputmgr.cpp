@@ -19,9 +19,9 @@
 
 // Unused. It sits between the Rough and Swamp terrain masks in the
 // Windows build.
-int iLastBWOnScreenCheck;
+i32 iLastBWOnScreenCheck;
 
-int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam)
+i32 KeyboardMessageHandler(HWND hwnd, u32 winMsg, u32 wParam, i32 lParam)
 {
     message* e;
 
@@ -72,10 +72,10 @@ int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lPa
 
 // A right or middle press that may become a drag of the adventure map.
 static bool g_pointerDragArmed = false;
-static int g_pointerDragX;
-static int g_pointerDragY;
+static i32 g_pointerDragX;
+static i32 g_pointerDragY;
 
-void ArmPointerDrag(int x, int y)
+void ArmPointerDrag(i32 x, i32 y)
 {
     g_pointerDragArmed = true;
     g_pointerDragX = x;
@@ -89,7 +89,7 @@ void ArmPointerDrag(int x, int y)
 // POINTER_DRAG_THRESHOLD pixels from its press, the popup the press
 // opened closes as if the button had been released. False when the
 // Windows message needs nothing more.
-static bool hd_mouse_message(unsigned winMsg, unsigned wParam, int x, int y)
+static bool hd_mouse_message(u32 winMsg, u32 wParam, i32 x, i32 y)
 {
     switch (winMsg) {
     case WM_MOUSEMOVE:
@@ -115,10 +115,10 @@ static bool hd_mouse_message(unsigned winMsg, unsigned wParam, int x, int y)
     return true;
 }
 
-int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam)
+i32 MouseMessageHandler(HWND hwnd, u32 winMsg, u32 wParam, i32 lParam)
 {
     message* e;
-    int result;
+    i32 result;
 
     if (gpInputManager == NULL)
         return 1;
@@ -132,8 +132,8 @@ int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam
         return 1;
     if (gHDOptions.active
         && !hd_mouse_message(winMsg, wParam,
-                             static_cast<short>(LOWORD(lParam)),
-                             static_cast<short>(HIWORD(lParam))))
+                             static_cast<i16>(LOWORD(lParam)),
+                             static_cast<i16>(HIWORD(lParam))))
         return 0;
     gpInputManager->bufferBusy = 1;
     e = &gpInputManager->iBuffer[gpInputManager->iTail];
@@ -164,8 +164,8 @@ int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam
         e->id = MESSAGE_RIGHT_BUTTON_UP;
         ReleaseCapture();
     setPosition:
-        e->codeX = static_cast<short>(LOWORD(lParam));
-        e->codeY = static_cast<short>(HIWORD(lParam));
+        e->codeX = static_cast<i16>(LOWORD(lParam));
+        e->codeY = static_cast<i16>(HIWORD(lParam));
         e->mouseX = e->codeX;
         e->mouseY = e->codeY;
     }
@@ -197,7 +197,7 @@ inputManager::inputManager()
     prevDialog = NULL;
 }
 
-int inputManager::Open(int kFilter)
+i32 inputManager::Open(i32 kFilter)
 {
     memset(iBuffer, 0, sizeof(iBuffer));
     iTail = 0;
@@ -221,7 +221,7 @@ void inputManager::Close()
     status = STATUS_INACTIVE;
 }
 
-int inputManager::Main(message& msg)
+i32 inputManager::Main(message& msg)
 {
     return 0;
 }
@@ -273,9 +273,9 @@ message inputManager::PeekEvent()
     return localEvent;
 }
 
-int inputManager::GetCurrQuals()
+i32 inputManager::GetCurrQuals()
 {
-    int quals = 0;
+    i32 quals = 0;
     if (GetKeyState(VK_CONTROL) & 0x8000)
         quals |= MESSAGE_MODIFIER_CONTROL;
     if (GetKeyState(VK_MENU) & 0x8000)
@@ -286,7 +286,7 @@ int inputManager::GetCurrQuals()
 }
 
 // Discard queued keys before interpreting input in the new mode.
-void inputManager::SetKeyCodeType(int newType)
+void inputManager::SetKeyCodeType(i32 newType)
 {
     keyCodeType = newType;
     Flush();
@@ -331,8 +331,8 @@ void inputManager::AsciiConvert(message& msg)
 // The slots are fixed PC scan codes.
 void inputManager::MakeScanCodeTable()
 {
-    for (unsigned index = 0; index < SCAN_CODE_COUNT; index++)
-        scanCodeTable[index] = static_cast<short>(index << 8);
+    for (u32 index = 0; index < SCAN_CODE_COUNT; index++)
+        scanCodeTable[index] = static_cast<i16>(index << 8);
     scanCodeTable[0] = 0x00;
     scanCodeTable[1] = 0x1b;
     scanCodeTable[2] = '1';
@@ -446,7 +446,7 @@ void inputManager::ForceMouseMove()
     bufferBusy = 0;
 }
 
-void inputManager::Push(int msgId, int codeX, int codeY, int mouseX, int mouseY)
+void inputManager::Push(i32 msgId, i32 codeX, i32 codeY, i32 mouseX, i32 mouseY)
 {
     if (status != STATUS_ACTIVE || bufferBusy)
         return;
@@ -473,9 +473,9 @@ void inputManager::Push(int msgId, int codeX, int codeY, int mouseX, int mouseY)
 // the game. A wheel reports its turn in steps of WHEEL_DELTA per notch;
 // finer steps (smooth wheels, touch pads) add up until a notch is
 // reached.
-int HDMouseMessageHandler(unsigned winMsg, unsigned wParam, int x, int y)
+i32 HDMouseMessageHandler(u32 winMsg, u32 wParam, i32 x, i32 y)
 {
-    static int wheelTurn = 0;
+    static i32 wheelTurn = 0;
 
     if (!gHDOptions.active || gpInputManager == NULL)
         return 1;
@@ -491,8 +491,8 @@ int HDMouseMessageHandler(unsigned winMsg, unsigned wParam, int x, int y)
         gpInputManager->Push(MESSAGE_MIDDLE_BUTTON_UP, x, y, x, y);
         return 0;
     case WM_MOUSEWHEEL: {
-        wheelTurn += static_cast<short>(HIWORD(wParam));
-        const int notches = wheelTurn / WHEEL_DELTA;
+        wheelTurn += static_cast<i16>(HIWORD(wParam));
+        const i32 notches = wheelTurn / WHEEL_DELTA;
         if (notches == 0)
             return 0;
         wheelTurn -= notches * WHEEL_DELTA;
@@ -506,7 +506,7 @@ int HDMouseMessageHandler(unsigned winMsg, unsigned wParam, int x, int y)
 // The keys the HD edition passes to the game; every other key is held
 // back (Pause, the Windows keys, F13 and up, media keys, the extra key
 // of ISO keyboards...).
-static bool IsHDGameKey(unsigned virtualKey)
+static bool IsHDGameKey(u32 virtualKey)
 {
     switch (virtualKey) {
     case VK_BACK: case VK_TAB: case VK_RETURN: case VK_SHIFT: case VK_CONTROL:
@@ -526,16 +526,16 @@ static bool IsHDGameKey(unsigned virtualKey)
         || (virtualKey >= 0xdb && virtualKey <= 0xde);
 }
 
-static void PushKey(int msgId, int scanCode)
+static void PushKey(i32 msgId, i32 scanCode)
 {
-    int x = 0;
-    int y = 0;
+    i32 x = 0;
+    i32 y = 0;
     if (gpMouseManager)
         gpMouseManager->MouseCoords(x, y);
     gpInputManager->Push(msgId, scanCode, 0, x, y);
 }
 
-void HDPushKeyPress(int scanCode)
+void HDPushKeyPress(i32 scanCode)
 {
     if (!gpInputManager)
         return;
@@ -548,7 +548,7 @@ void HDPushKeyPress(int scanCode)
 // whatever the keyboard driver sends; with Num Lock on the number pad
 // types the digits of the main row; keys outside the game's list are
 // held back.
-int HDKeyboardMessageHandler(unsigned winMsg, unsigned wParam, LPARAM& lParam)
+i32 HDKeyboardMessageHandler(u32 winMsg, u32 wParam, LPARAM& lParam)
 {
     if (!gHDOptions.active)
         return 1;
@@ -560,7 +560,7 @@ int HDKeyboardMessageHandler(unsigned winMsg, unsigned wParam, LPARAM& lParam)
     }
     if (!IsHDGameKey(wParam))
         return 0;
-    int scanCode = -1;
+    i32 scanCode = -1;
     switch (wParam) {
     case VK_LEFT: scanCode = KEYCODE_LEFT; break;
     case VK_UP: scanCode = KEYCODE_UP; break;
@@ -571,7 +571,7 @@ int HDKeyboardMessageHandler(unsigned winMsg, unsigned wParam, LPARAM& lParam)
         if (wParam == VK_NUMPAD0)
             scanCode = 0x0b;
         else if (wParam >= VK_NUMPAD1 && wParam <= VK_NUMPAD9)
-            scanCode = KEYCODE_1 + int(wParam - VK_NUMPAD1);
+            scanCode = KEYCODE_1 + i32(wParam - VK_NUMPAD1);
         else if (wParam == VK_DECIMAL)
             scanCode = KEYCODE_PERIOD;
     }
@@ -593,7 +593,7 @@ typedef struct tagKBDLLHOOKSTRUCT {
     DWORD scanCode;
     DWORD flags;
     DWORD time;
-    unsigned long dwExtraInfo;
+    u32 dwExtraInfo;
 } KBDLLHOOKSTRUCT;
 #endif
 

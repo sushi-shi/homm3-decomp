@@ -2,6 +2,7 @@
 #ifndef HOMM3_NETMSG_H
 #define HOMM3_NETMSG_H
 
+#include "fixed_ints.h"
 #include "hero.h"
 #include "struct.h"
 #include "victorylossconditions.h"
@@ -123,13 +124,13 @@ enum EGameTransmitLimits {
 // the payload can be read without decompressing it.
 class CNetMsg {
 public:
-    int m_from;
-    unsigned long m_dpidFrom;
+    i32 m_from;
+    u32 m_dpidFrom;
     eRS_Messages m_subType;
-    unsigned long m_size;
-    unsigned long m_UncompressedSize;
+    u32 m_size;
+    u32 m_UncompressedSize;
 
-    CNetMsg(eRS_Messages subType, unsigned long size)
+    CNetMsg(eRS_Messages subType, u32 size)
     {
         this->m_subType = subType;
         m_from = -1;
@@ -164,15 +165,15 @@ public:
 // seed so both players resolve it the same way.
 class CCombatMainMsg : public CNetMsg {
 public:
-    int m_nextAction;
-    int m_nextActionExtra;
-    int m_nextActionGridIndex;
-    int m_nextActionGridIndex2;
-    int m_seed;
+    i32 m_nextAction;
+    i32 m_nextActionExtra;
+    i32 m_nextActionGridIndex;
+    i32 m_nextActionGridIndex2;
+    i32 m_seed;
 
-    CCombatMainMsg(int nextAction, int nextActionExtra,
-                   int nextActionGridIndex, int nextActionGridIndex2,
-                   int seed)
+    CCombatMainMsg(i32 nextAction, i32 nextActionExtra,
+                   i32 nextActionGridIndex, i32 nextActionGridIndex2,
+                   i32 seed)
         : CNetMsg(RS_COMBAT_MAIN, sizeof(CCombatMainMsg))
     {
         m_size = sizeof(CCombatMainMsg);
@@ -197,9 +198,9 @@ public:
     virtual bool read(TAbstractFile* infile) = 0;
     virtual bool write(TAbstractFile* outfile) = 0;
     bool receive(CNetMsg* netMsg);
-    bool transmit(int toWho, bool compressMsg, bool guaranteed);
+    bool transmit(i32 toWho, bool compressMsg, bool guaranteed);
     // A player can request a particular map header again by DirectPlay ID.
-    bool transmit(unsigned long dpid, bool compressMsg, bool guaranteed);
+    bool transmit(u32 dpid, bool compressMsg, bool guaranteed);
 
     // ReceiveHeroTownData uses the header to identify the sender.
     const CNetMsg& get_header() const
@@ -237,14 +238,14 @@ public:
     bool m_leftHero;
     bool m_rightTown;
     bool m_rightHero;
-    int m_seed;
-    int m_winner;
+    i32 m_seed;
+    i32 m_winner;
     bool m_retreatWin;
     bool m_combatSurrender;
-    int m_leftOwner;
-    int m_leftGold;
-    int m_rightOwner;
-    int m_rightGold;
+    i32 m_leftOwner;
+    i32 m_leftGold;
+    i32 m_rightOwner;
+    i32 m_rightGold;
     armyGroup m_leftArmyGroup;
     armyGroup m_rightArmyGroup;
     town m_town;
@@ -256,15 +257,15 @@ public:
 // For a difference transfer that file is the compressed diff.dat.
 class CGameTransmitInitMsg : public CNetMsg {
 public:
-    unsigned long m_fileSize;
-    unsigned long m_fullGameCRC;
-    unsigned long m_thisPlayerDead;
+    u32 m_fileSize;
+    u32 m_fullGameCRC;
+    u32 m_thisPlayerDead;
     bool m_isDiff;
     bool m_makeOrig;
 
-    CGameTransmitInitMsg(unsigned long fileSize,
-                         unsigned long fullGameCRC,
-                         unsigned long thisPlayerDead,
+    CGameTransmitInitMsg(u32 fileSize,
+                         u32 fullGameCRC,
+                         u32 thisPlayerDead,
                          bool isDiff,
                          bool makeOrig)
         : CNetMsg(RS_GAME_TRANSMIT_INIT, sizeof(CGameTransmitInitMsg)),
@@ -280,9 +281,9 @@ public:
 // The receiver requests a missing block by its zero-based number.
 class CGameTransmitReqMsg : public CNetMsg {
 public:
-    int m_blockNbr;
+    i32 m_blockNbr;
 
-    CGameTransmitReqMsg(int blockNbr)
+    CGameTransmitReqMsg(i32 blockNbr)
         : CNetMsg(RS_GAME_TRANSMIT_REQ, sizeof(CGameTransmitReqMsg)),
           m_blockNbr(blockNbr)
     {
@@ -298,13 +299,13 @@ public:
 //          +----------+-----------+----------+----------------------+
 class CGameTransmitMainMsg : public CNetMsg {
 public:
-    unsigned long m_blockNbr;
-    unsigned long m_blockSize;
+    u32 m_blockNbr;
+    u32 m_blockSize;
 
-    static CGameTransmitMainMsg* CreateMsg(unsigned long maxSize)
+    static CGameTransmitMainMsg* CreateMsg(u32 maxSize)
     {
-        unsigned char* pTemp =
-            new unsigned char[sizeof(CGameTransmitMainMsg) + maxSize];
+        u8* pTemp =
+            new u8[sizeof(CGameTransmitMainMsg) + maxSize];
         memset(pTemp, 0, sizeof(CGameTransmitMainMsg) + maxSize);
         CGameTransmitMainMsg* pMsg =
             static_cast<CGameTransmitMainMsg*>(static_cast<void*>(pTemp));
@@ -312,21 +313,21 @@ public:
         return pMsg;
     }
 
-    void Update(unsigned char* pData, unsigned long blockSize)
+    void Update(u8* pData, u32 blockSize)
     {
         m_blockSize = blockSize;
-        unsigned char* pTemp =
-            static_cast<unsigned char*>(static_cast<void*>(this));
+        u8* pTemp =
+            static_cast<u8*>(static_cast<void*>(this));
         pTemp += sizeof(CGameTransmitMainMsg);
         memcpy(pTemp, pData, blockSize);
         m_size = GetSize();
     }
 
-    unsigned long GetSize() { return m_blockSize + sizeof(*this); }
+    u32 GetSize() { return m_blockSize + sizeof(*this); }
 
-    unsigned char* GetData()
+    u8* GetData()
     {
-        return static_cast<unsigned char*>(static_cast<void*>(this))
+        return static_cast<u8*>(static_cast<void*>(this))
             + sizeof(*this);
     }
 
@@ -346,15 +347,15 @@ public:
 
 class CGameTransmitEndMsg : public CNetMsg {
 public:
-    int m_iMonthType;
-    int m_iMonthTypeExtra;
-    int m_iWeekType;
-    int m_iWeekTypeExtra;
-    unsigned long m_diffSize;
+    i32 m_iMonthType;
+    i32 m_iMonthTypeExtra;
+    i32 m_iWeekType;
+    i32 m_iWeekTypeExtra;
+    u32 m_diffSize;
 
-    CGameTransmitEndMsg(int iMonthType, int iMonthTypeExtra,
-                        int iWeekType, int iWeekTypeExtra,
-                        unsigned long diffSize)
+    CGameTransmitEndMsg(i32 iMonthType, i32 iMonthTypeExtra,
+                        i32 iWeekType, i32 iWeekTypeExtra,
+                        u32 diffSize)
         : CNetMsg(RS_GAME_TRANSMIT_END, sizeof(CGameTransmitEndMsg)),
           m_iMonthType(iMonthType),
           m_iMonthTypeExtra(iMonthTypeExtra),
@@ -366,7 +367,7 @@ public:
 };
 
 // The chat entry widgets, messages and history use the same byte limit.
-const int CHAT_LINE_LIMIT = 127;
+const i32 CHAT_LINE_LIMIT = 127;
 
 class CChatMsg : public CNetMsg {
 public:
@@ -382,7 +383,7 @@ public:
     }
 
     // Only the text and its terminator follow the header.
-    unsigned long GetSize()
+    u32 GetSize()
     {
         return strlen(m_sMsg) + sizeof(CNetMsg) + 1;
     }
@@ -392,9 +393,9 @@ public:
 // header and the payload.
 class CPlayerDropMsg : public CNetMsg {
 public:
-    unsigned long m_dpid;
+    u32 m_dpid;
 
-    CPlayerDropMsg(unsigned long dpid)
+    CPlayerDropMsg(u32 dpid)
         : CNetMsg(RS_PLAYER_DROPPED, sizeof(CPlayerDropMsg)),
           m_dpid(dpid)
     {
@@ -411,27 +412,27 @@ public:
 // A turn update names the player by game position.
 class CTurnUpdateMsg : public CNetMsg {
 public:
-    int m_gamePos;
+    i32 m_gamePos;
 
-    CTurnUpdateMsg(int gamePos)
+    CTurnUpdateMsg(i32 gamePos)
         : CNetMsg(RS_TURN_UPDATE, sizeof(CTurnUpdateMsg)),
           m_gamePos(gamePos) {}
 };
 
 class CPlayerDropUpdateMsg : public CNetMsg {
 public:
-    unsigned long m_dpidDropped;
+    u32 m_dpidDropped;
 
-    CPlayerDropUpdateMsg(unsigned long dpidDropped)
+    CPlayerDropUpdateMsg(u32 dpidDropped)
         : CNetMsg(RS_PLAYER_DROP_UPDATE, sizeof(CPlayerDropUpdateMsg)),
           m_dpidDropped(dpidDropped) {}
 };
 
 class CPlayerDeadMsg : public CNetMsg {
 public:
-    int m_deadGuy;
+    i32 m_deadGuy;
 
-    CPlayerDeadMsg(int who)
+    CPlayerDeadMsg(i32 who)
         : CNetMsg(RS_PLAYER_DEAD, sizeof(CPlayerDeadMsg)),
           m_deadGuy(who) {}
 };
@@ -440,13 +441,13 @@ public:
 class CHeroLevelUpdateMsg : public CNetMsg {
 public:
     THeroID m_hero;
-    signed char m_ssLevel[kNumSecSkills];
-    signed char m_stats[kNumPrimarySkills];
-    int m_numSSs;
+    i8 m_ssLevel[kNumSecSkills];
+    i8 m_stats[kNumPrimarySkills];
+    i32 m_numSSs;
 
-    CHeroLevelUpdateMsg(THeroID hero, int numSSs,
-                        signed char* ssLevel,
-                        signed char* stats)
+    CHeroLevelUpdateMsg(THeroID hero, i32 numSSs,
+                        i8* ssLevel,
+                        i8* stats)
         : CNetMsg(RS_HERO_LEVEL_UPDATE, sizeof(CHeroLevelUpdateMsg))
     {
         m_hero = hero;
@@ -459,10 +460,10 @@ public:
 // Send the map condition along with the player who won or lost.
 class CPlayerWonMsg : public CNetMsg {
 public:
-    int m_winner;
+    i32 m_winner;
     VictoryConditionStruct m_victoryConditionStruct;
 
-    CPlayerWonMsg(int gamePos,
+    CPlayerWonMsg(i32 gamePos,
                   VictoryConditionStruct& victoryConditionStruct)
       : CNetMsg(RS_PLAYER_WON, sizeof(CPlayerWonMsg))
     {
@@ -473,10 +474,10 @@ public:
 
 class CPlayerLostMsg : public CNetMsg {
 public:
-    int m_loser;
+    i32 m_loser;
     LossConditionStruct m_lossConditionStruct;
 
-    CPlayerLostMsg(int loser, LossConditionStruct& lossConditionStruct)
+    CPlayerLostMsg(i32 loser, LossConditionStruct& lossConditionStruct)
       : CNetMsg(RS_PLAYER_LOST, sizeof(CPlayerLostMsg))
     {
         this->m_loser = loser;
@@ -487,7 +488,7 @@ public:
 class CMapChange : public CNetMsg {
 public:
 
-    CMapChange(eRS_Messages id, unsigned long size)
+    CMapChange(eRS_Messages id, u32 size)
         : CNetMsg(id, size) {}
 };
 
@@ -500,16 +501,16 @@ public:
 //         +-------------+-----+-----+-----+----------+----+
 class CMCMoveHero : public CMapChange {
 public:
-    unsigned char m_heroId;
-    signed char m_dir;
-    signed char m_standEnd;
+    u8 m_heroId;
+    i8 m_dir;
+    i8 m_standEnd;
     type_point m_point;
     CMCMoveHero(THeroID heroId, EMapDirection dir,
-                signed char standEnd, type_point point)
+                i8 standEnd, type_point point)
         : CMapChange(RS_MOVE_HERO, sizeof(CMCMoveHero))
     {
-        m_heroId = static_cast<unsigned char>(heroId);
-        m_dir = static_cast<signed char>(dir);
+        m_heroId = static_cast<u8>(heroId);
+        m_dir = static_cast<i8>(dir);
         m_standEnd = standEnd;
         m_point = point;
     }
@@ -532,10 +533,10 @@ public:
 // Mine and town IDs each use one byte. Their owner is a game position.
 class CMCClaimMine : public CMapChange {
 public:
-    signed char m_mineId;
-    int m_playerPos;
+    i8 m_mineId;
+    i32 m_playerPos;
 
-    CMCClaimMine(signed char mineId, int playerPos)
+    CMCClaimMine(i8 mineId, i32 playerPos)
         : CMapChange(RS_CLAIM_MINE, sizeof(CMCClaimMine))
     {
         m_mineId = mineId;
@@ -545,10 +546,10 @@ public:
 
 class CMCClaimTown : public CMapChange {
 public:
-    signed char m_townId;
-    int m_playerPos;
+    i8 m_townId;
+    i32 m_playerPos;
 
-    CMCClaimTown(signed char townId, int playerPos)
+    CMCClaimTown(i8 townId, i32 playerPos)
         : CMapChange(RS_CLAIM_TOWN, sizeof(CMCClaimTown))
     {
         m_townId = townId;
@@ -558,20 +559,20 @@ public:
 
 class CMCClaimGenerator : public CMapChange {
 public:
-    int m_generatorId;
-    int m_playerPos;
+    i32 m_generatorId;
+    i32 m_playerPos;
 
-    CMCClaimGenerator(int generatorId, int playerPos)
+    CMCClaimGenerator(i32 generatorId, i32 playerPos)
         : CMapChange(RS_CLAIM_GENERATOR, sizeof(CMCClaimGenerator)),
           m_generatorId(generatorId), m_playerPos(playerPos) {}
 };
 
 class CMCClaimGarrison : public CMapChange {
 public:
-    int m_garrisonId;
-    int m_playerPos;
+    i32 m_garrisonId;
+    i32 m_playerPos;
 
-    CMCClaimGarrison(int garrisonId, int playerPos)
+    CMCClaimGarrison(i32 garrisonId, i32 playerPos)
         : CMapChange(RS_CLAIM_GARRISON, sizeof(CMCClaimGarrison)),
           m_garrisonId(garrisonId), m_playerPos(playerPos)
     {
@@ -581,9 +582,9 @@ public:
 class CMCClaimShipYard : public CMapChange {
 public:
     type_point m_point;
-    int m_playerPos;
+    i32 m_playerPos;
 
-    CMCClaimShipYard(type_point point, int playerPos)
+    CMCClaimShipYard(type_point point, i32 playerPos)
         : CMapChange(RS_CLAIM_SHIPYARD, sizeof(CMCClaimShipYard))
     {
         m_point = point;
@@ -594,9 +595,9 @@ public:
 class CMCBuildBoat : public CMapChange {
 public:
     type_point m_point;
-    int m_playerPos;
+    i32 m_playerPos;
 
-    CMCBuildBoat(type_point point, int playerPos)
+    CMCBuildBoat(type_point point, i32 playerPos)
         : CMapChange(RS_BUILD_BOAT, sizeof(CMCBuildBoat))
     {
         m_point = point;
@@ -633,9 +634,9 @@ class CMCRecruitHero : public CMapChange {
 public:
     THeroID m_heroId;
     type_point m_point;
-    int m_playerPos;
+    i32 m_playerPos;
 
-    CMCRecruitHero(THeroID heroId, type_point point, int playerPos)
+    CMCRecruitHero(THeroID heroId, type_point point, i32 playerPos)
         : CMapChange(RS_RECRUIT_HERO, sizeof(CMCRecruitHero))
     {
         m_heroId = heroId;
@@ -647,9 +648,9 @@ public:
 // The map change identifies the player by game position.
 class CMCDeadPlayer : public CMapChange {
 public:
-    int m_playerPos;
+    i32 m_playerPos;
 
-    CMCDeadPlayer(int playerPos)
+    CMCDeadPlayer(i32 playerPos)
         : CMapChange(RS_DEAD_PLAYER, sizeof(CMCDeadPlayer)),
           m_playerPos(playerPos) {}
 };
@@ -671,10 +672,10 @@ public:
 class CSetVisibilityMsg : public CNetMsg {
 public:
     type_point m_point;
-    int m_playerPos;
-    int m_range;
+    i32 m_playerPos;
+    i32 m_range;
 
-    CSetVisibilityMsg(type_point point, int playerPos, int range)
+    CSetVisibilityMsg(type_point point, i32 playerPos, i32 range)
         : CNetMsg(RS_SET_VISIBILITY, sizeof(CSetVisibilityMsg))
     {
         m_point = point;
@@ -686,10 +687,10 @@ public:
 class CResetVisibilityMsg : public CNetMsg {
 public:
     type_point m_point;
-    int m_playerPos;
-    int m_range;
+    i32 m_playerPos;
+    i32 m_range;
 
-    CResetVisibilityMsg(type_point point, int playerPos, int range)
+    CResetVisibilityMsg(type_point point, i32 playerPos, i32 range)
         : CNetMsg(RS_RESET_VISIBILITY, sizeof(CResetVisibilityMsg))
     {
         m_point = point;
@@ -708,9 +709,9 @@ public:
 
 class CCombatTypeMsg : public CNetMsg {
 public:
-    int m_quick;
+    i32 m_quick;
 
-    CCombatTypeMsg(int quick)
+    CCombatTypeMsg(i32 quick)
         : CNetMsg(RS_COMBAT_TYPE, sizeof(CCombatTypeMsg))
     {
         m_quick = quick;
@@ -741,39 +742,39 @@ public:
 // The lobby and the running game use different IDs for the same ping data.
 class CPingMsg : public CNetMsg {
 public:
-    unsigned long m_pingTime;
+    u32 m_pingTime;
 
-    CPingMsg(unsigned long pingTime, eRS_Messages id)
+    CPingMsg(u32 pingTime, eRS_Messages id)
         : CNetMsg(id, sizeof(CPingMsg)), m_pingTime(pingTime) {}
 };
 
 // Echo the sender's time so it can calculate the round trip.
 class CPingResponseMsg : public CNetMsg {
 public:
-    unsigned long m_pingTime;
+    u32 m_pingTime;
 
-    CPingResponseMsg(unsigned long pingTime, eRS_Messages id)
+    CPingResponseMsg(u32 pingTime, eRS_Messages id)
         : CNetMsg(id, sizeof(CPingResponseMsg)), m_pingTime(pingTime) {}
 };
 
 // Only the gift includes an amount. The request names the resource.
 class CGiftMsg : public CNetMsg {
 public:
-    int m_niceGuy;
-    int m_resource;
-    int m_qty;
+    i32 m_niceGuy;
+    i32 m_resource;
+    i32 m_qty;
 
-    CGiftMsg(int niceGuy, int resource, int qty)
+    CGiftMsg(i32 niceGuy, i32 resource, i32 qty)
         : CNetMsg(RS_GIFT, sizeof(CGiftMsg)), m_niceGuy(niceGuy),
           m_resource(resource), m_qty(qty) {}
 };
 
 class CGiftRequestMsg : public CNetMsg {
 public:
-    int m_greedyGuy;
-    int m_resource;
+    i32 m_greedyGuy;
+    i32 m_resource;
 
-    CGiftRequestMsg(int greedyGuy, int resource)
+    CGiftRequestMsg(i32 greedyGuy, i32 resource)
         : CNetMsg(RS_GIFT_REQUEST, sizeof(CGiftRequestMsg)),
           m_greedyGuy(greedyGuy),
           m_resource(resource) {}
@@ -788,9 +789,9 @@ public:
 // A normal win only needs the winning game position.
 class CNormalWinMsg : public CNetMsg {
 public:
-    int m_gamePos;
+    i32 m_gamePos;
 
-    CNormalWinMsg(int gamePos) : CNetMsg(RS_NORMAL_WIN, sizeof(CNormalWinMsg))
+    CNormalWinMsg(i32 gamePos) : CNetMsg(RS_NORMAL_WIN, sizeof(CNormalWinMsg))
     {
         this->m_gamePos = gamePos;
     }
@@ -798,9 +799,9 @@ public:
 
 class CDestroyPlayerMsg : public CNetMsg {
 public:
-    unsigned long m_dpid;
+    u32 m_dpid;
 
-    CDestroyPlayerMsg(unsigned long dpid)
+    CDestroyPlayerMsg(u32 dpid)
         : CNetMsg(RS_DESTROY_PLAYER, sizeof(CDestroyPlayerMsg)),
           m_dpid(dpid)
     {

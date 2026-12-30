@@ -210,7 +210,7 @@ BOOL TCampaignEditorApp::InitInstance()
         try {
             ::GetModuleFileName(NULL, _m_directory.GetBuffer(MAX_PATH), MAX_PATH);
             _m_directory.ReleaseBuffer();
-            int separator = _m_directory.ReverseFind('\\');
+            i32 separator = _m_directory.ReverseFind('\\');
             if (separator == -1)
                 throw false;
             _m_directory.Delete(separator + 1, _m_directory.GetLength() - separator - 1);
@@ -345,9 +345,9 @@ void TCampaignEditorApp::OnAppAbout()
 
 // Both catch handlers reload the resource CString address after construction;
 // named resources preserve that access and the three-string cleanup order.
-int TCampaignEditorApp::Run()
+i32 TCampaignEditorApp::Run()
 {
-    int exitCode = 0;
+    i32 exitCode = 0;
     try {
         exitCode = CWinApp::Run();
     } catch (const exception& e) {
@@ -380,7 +380,7 @@ CDocument* TCampaignEditorApp::OpenDocumentFile(LPCTSTR lpszFileName)
     CDocument* pDocument = CWinApp::OpenDocumentFile(lpszFileName);
     if (pDocument != NULL && !pDocument->GetPathName().IsEmpty()) {
         CString directory(pDocument->GetPathName());
-        int separator = directory.ReverseFind('\\');
+        i32 separator = directory.ReverseFind('\\');
         if (separator != -1) {
             directory.Delete(separator + 1, directory.GetLength() - separator - 1);
             ::SetCurrentDirectory(directory);

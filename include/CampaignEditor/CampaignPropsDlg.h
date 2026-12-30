@@ -6,6 +6,7 @@
 
 #include <string>
 
+#include "fixed_ints.h"
 #include "CampaignEditor/resource.h"
 
 class TCampaignDoc;
@@ -14,7 +15,7 @@ class TCampaignPropsDlg : public CDialog {
 public:
     TCampaignPropsDlg(CWnd* pParent, TCampaignDoc* pDoc);
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
     enum { IDD = IDD_CAMPAIGN_PROPS };
     CComboBox _m_musicCombo;
@@ -22,7 +23,7 @@ public:
     CEdit _m_nameEdit;
     CStatic _m_mapStatic;
     CEdit _m_descriptionEdit;
-    int _m_versionRadio;
+    i32 _m_versionRadio;
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
@@ -34,11 +35,11 @@ protected:
 private:
     TCampaignDoc* _m_pDoc;
     bool _m_bChanged;
-    int _m_version;
+    i32 _m_version;
     std::string _m_name;
     std::string _m_description;
     bool _m_bDifficultyChoice;
-    int _m_music;
+    i32 _m_music;
     CButton _m_armageddonsBladeRadio;
 };
 

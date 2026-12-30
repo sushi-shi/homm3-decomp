@@ -23,13 +23,13 @@
 #include "winmgr.h"
 
 // The game draws RGB565 pixels whatever the desktop uses.
-static const unsigned long RED_MASK_565 = 0xf800;
-static const unsigned long GREEN_MASK_565 = 0x07e0;
-static const unsigned long BLUE_MASK_565 = 0x001f;
+static const u32 RED_MASK_565 = 0xf800;
+static const u32 GREEN_MASK_565 = 0x07e0;
+static const u32 BLUE_MASK_565 = 0x001f;
 
 // A 565 pixel widened to 8 bits a channel by shifting: the low bits
 // stay zero, so white becomes 0xf8fcf8.
-static inline unsigned long Widen565(unsigned short pixel)
+static inline u32 Widen565(u16 pixel)
 {
     return ((pixel & RED_MASK_565) << 8) | ((pixel & GREEN_MASK_565) << 5)
            | ((pixel & BLUE_MASK_565) << 3);
@@ -69,8 +69,8 @@ static const char* const g_32BitFilterNames[] = {
     "None", "Linear Sharper", "Linear 2xSharper", "Linear + Sharpen",
     "BSA 2xSharper", "BSA + Sharpen", "Custom"
 };
-static const int FILTER_SETTINGS_16 = sizeof(g_16BitFilters) / sizeof(g_16BitFilters[0]);
-static const int FILTER_SETTINGS_32 = sizeof(g_32BitFilters) / sizeof(g_32BitFilters[0]);
+static const i32 FILTER_SETTINGS_16 = sizeof(g_16BitFilters) / sizeof(g_16BitFilters[0]);
+static const i32 FILTER_SETTINGS_32 = sizeof(g_32BitFilters) / sizeof(g_32BitFilters[0]);
 
 // A top-down 32-bit DIB section selected into its own memory DC, so GDI
 // can copy it to the window.
@@ -78,14 +78,14 @@ struct TDibPicture {
     HDC dc;
     HBITMAP bitmap;
     HGDIOBJ oldBitmap;
-    unsigned long* bits;
-    int width;
-    int height;
+    u32* bits;
+    i32 width;
+    i32 height;
 
     TDibPicture() : dc(NULL), bitmap(NULL), oldBitmap(NULL), bits(NULL),
                     width(0), height(0) {}
 
-    bool Create(int w, int h)
+    bool Create(i32 w, i32 h)
     {
         Release();
         BITMAPINFO info;
@@ -102,7 +102,7 @@ struct TDibPicture {
             return false;
         dc = CreateCompatibleDC(NULL);
         oldBitmap = SelectObject(dc, bitmap);
-        bits = static_cast<unsigned long*>(memory);
+        bits = static_cast<u32*>(memory);
         width = w;
         height = h;
         memset(bits, 0, static_cast<size_t>(w) * h * 4);
@@ -124,7 +124,7 @@ struct TDibPicture {
         width = height = 0;
     }
 
-    unsigned long* Row(int y) const { return bits + static_cast<size_t>(y) * width; }
+    u32* Row(i32 y) const { return bits + static_cast<size_t>(y) * width; }
 };
 
 // The game in a window shown through GDI. The presenter keeps the screen
@@ -150,7 +150,7 @@ public:
     virtual void Close();
     virtual void Present(const RECT& rect);
     virtual void Paint(const RECT& rect);
-    virtual bool SetFullScreen(int fullScreen);
+    virtual bool SetFullScreen(i32 fullScreen);
     virtual bool DesktopShowsWindow();
     virtual bool ChangesDisplayMode() const { return !m_resizable; }
     virtual bool Resizable() const { return m_resizable; }
@@ -161,7 +161,7 @@ public:
     virtual RECT PictureRect() const;
     virtual bool DrawsPointer() const { return true; }
     virtual void RedrawPointer(const RECT& oldRect, const RECT& newRect);
-    virtual int BinkSurfaceType() const
+    virtual i32 BinkSurfaceType() const
     {
         return TrueColorScreen() ? BINKSURFACE32 : BINKSURFACE565;
     }
@@ -192,23 +192,23 @@ private:
     // its memory becomes Linear + Sharpen.
     void PrepareFilter();
     // Ctrl+NumPad+ and Ctrl+NumPad- in the 32-bit window.
-    void ChangeFilter(int step);
+    void ChangeFilter(i32 step);
     bool SetDisplayMode(bool fullScreen);
 
     const bool m_resizable;
     const bool m_32BitFilters;
     // The filter setting, an index into the mode's table.
-    int m_filter;
+    i32 m_filter;
     Bitmap16Bit* m_back;
     Bitmap16Bit* m_front;
     Bitmap16Bit* m_shown;
     TDibPicture m_picture;
     TDibPicture m_scaled;
     // The bilinear picture before the five-tap sharpening.
-    unsigned long* m_unsharpened;
+    u32* m_unsharpened;
     // The picture enlarged twice with 2xSaI, and whether it shows the
     // picture as it is now.
-    unsigned long* m_enlarged;
+    u32* m_enlarged;
     bool m_enlargedCurrent;
     // Graphics.Threads share the scaling of the 32-bit window.
     TScalerThreads m_threads;
@@ -233,7 +233,7 @@ TGdiPresenter::TGdiPresenter(EGraphicsMode mode)
       m_back(NULL), m_front(NULL), m_shown(NULL), m_unsharpened(NULL),
       m_enlarged(NULL), m_enlargedCurrent(false), m_redrawOnMouseMove(false)
 {
-    const int settings = m_32BitFilters ? FILTER_SETTINGS_32 : FILTER_SETTINGS_16;
+    const i32 settings = m_32BitFilters ? FILTER_SETTINGS_32 : FILTER_SETTINGS_16;
     m_filter = m_32BitFilters ? gHDOptions.gdiScalingFilter : gHDOptions.windowScalingFilter;
     if (m_filter < 0)
         m_filter = 0;
@@ -328,8 +328,8 @@ void TGdiPresenter::Fit()
     }
     // Full width when the client area is relatively taller than the
     // screen, else full height.
-    int width;
-    int height;
+    i32 width;
+    i32 height;
     if (client.right * gScreen.height <= client.bottom * gScreen.width) {
         width = client.right;
         height = client.right * gScreen.height / gScreen.width;
@@ -349,7 +349,7 @@ void TGdiPresenter::Fit()
         // Room for the largest picture seen so far.
         m_scaled.Create(max(width, m_scaled.width), max(height, m_scaled.height));
         delete[] m_unsharpened;
-        m_unsharpened = new unsigned long[m_scaled.width * m_scaled.height];
+        m_unsharpened = new u32[m_scaled.width * m_scaled.height];
     }
 }
 
@@ -359,24 +359,24 @@ void TGdiPresenter::Show(HDC window, const RECT& requested)
     RECT screen = {0, 0, gScreen.width, gScreen.height};
     if (!m_back || !IntersectRect(&rect, &requested, &screen))
         return;
-    const int width = rect.right - rect.left;
-    const int height = rect.bottom - rect.top;
+    const i32 width = rect.right - rect.left;
+    const i32 height = rect.bottom - rect.top;
     m_front->Draw(rect.left, rect.top, width, height, m_shown, rect.left,
                   rect.top, false);
     if (gpMouseManager)
         gpMouseManager->DrawOver(*m_shown, rect);
 
     GdiFlush();
-    for (int y = rect.top; y < rect.bottom; ++y) {
-        unsigned long* target = m_picture.Row(y) + rect.left;
+    for (i32 y = rect.top; y < rect.bottom; ++y) {
+        u32* target = m_picture.Row(y) + rect.left;
         if (TrueColorScreen()) {
             // The unused byte of a 32-bit pixel is cleared.
             const TPixel32* source = m_shown->GetMap32(rect.left, y);
-            for (int x = 0; x < width; ++x)
+            for (i32 x = 0; x < width; ++x)
                 target[x] = source[x] & 0xffffff;
         } else {
-            const unsigned short* source = m_shown->GetMap(rect.left, y);
-            for (int x = 0; x < width; ++x)
+            const u16* source = m_shown->GetMap(rect.left, y);
+            for (i32 x = 0; x < width; ++x)
                 target[x] = Widen565(source[x]);
         }
     }
@@ -394,8 +394,8 @@ void TGdiPresenter::Show(HDC window, const RECT& requested)
     // its source pixels and sharpens against the neighbours of its own,
     // so two more source pixels count on every side, and 2xSaI reads two
     // more again.
-    const int scaledWidth = m_pictureRect.right - m_pictureRect.left;
-    const int scaledHeight = m_pictureRect.bottom - m_pictureRect.top;
+    const i32 scaledWidth = m_pictureRect.right - m_pictureRect.left;
+    const i32 scaledHeight = m_pictureRect.bottom - m_pictureRect.top;
     RECT source = rect;
     if (Enlarges()) {
         Enlarge(rect);
@@ -404,8 +404,8 @@ void TGdiPresenter::Show(HDC window, const RECT& requested)
         InflateRect(&source, 2, 2);
     }
     RECT out;
-    out.left = max(0L, source.left) * scaledWidth / gScreen.width;
-    out.top = max(0L, source.top) * scaledHeight / gScreen.height;
+    out.left = max(0, source.left) * scaledWidth / gScreen.width;
+    out.top = max(0, source.top) * scaledHeight / gScreen.height;
     out.right = (source.right * scaledWidth + gScreen.width - 1) / gScreen.width;
     out.bottom = (source.bottom * scaledHeight + gScreen.height - 1) / gScreen.height;
     if (out.right > scaledWidth)
@@ -494,7 +494,7 @@ void TGdiPresenter::Resize()
         gpMouseManager->RescaleSystemCursors();
 }
 
-bool TGdiPresenter::SetFullScreen(int fullScreen)
+bool TGdiPresenter::SetFullScreen(i32 fullScreen)
 {
     if (gConfig.wc.bFullScreen == fullScreen)
         return true;
@@ -529,8 +529,8 @@ bool TGdiPresenter::DesktopShowsWindow()
 
 POINT TGdiPresenter::ClientToGame(POINT client) const
 {
-    const int scaledWidth = m_pictureRect.right - m_pictureRect.left;
-    const int scaledHeight = m_pictureRect.bottom - m_pictureRect.top;
+    const i32 scaledWidth = m_pictureRect.right - m_pictureRect.left;
+    const i32 scaledHeight = m_pictureRect.bottom - m_pictureRect.top;
     POINT pixel;
     pixel.x = (client.x - m_pictureRect.left) * gScreen.width / scaledWidth;
     pixel.y = (client.y - m_pictureRect.top) * gScreen.height / scaledHeight;
@@ -628,8 +628,8 @@ void TGdiPresenter::PrepareFilter()
         return;
     }
     if (!m_enlarged) {
-        m_enlarged = static_cast<unsigned long*>(
-            malloc(static_cast<size_t>(gScreen.width) * 2 * gScreen.height * 2 * sizeof(unsigned long)));
+        m_enlarged = static_cast<u32*>(
+            malloc(static_cast<size_t>(gScreen.width) * 2 * gScreen.height * 2 * sizeof(u32)));
         m_enlargedCurrent = false;
         if (!m_enlarged)
             m_filter = 3;
@@ -637,7 +637,7 @@ void TGdiPresenter::PrepareFilter()
 }
 
 // 2xSaI gives each thread at least this many source rows.
-static const int ENLARGED_ROWS_PER_THREAD = 3;
+static const i32 ENLARGED_ROWS_PER_THREAD = 3;
 
 void TGdiPresenter::Enlarge(const RECT& changed)
 {
@@ -665,13 +665,13 @@ void TGdiPresenter::Enlarge(const RECT& changed)
 
 // Single-pass filters give each thread at least this many rows, the
 // passes after 2xSaI at least this many.
-static const int ROWS_PER_THREAD = 32;
-static const int ROWS_PER_THREAD_AFTER_2XSAI = 4;
+static const i32 ROWS_PER_THREAD = 32;
+static const i32 ROWS_PER_THREAD_AFTER_2XSAI = 4;
 
 void TGdiPresenter::Scale(const RECT& out)
 {
-    const int scaledWidth = m_pictureRect.right - m_pictureRect.left;
-    const int scaledHeight = m_pictureRect.bottom - m_pictureRect.top;
+    const i32 scaledWidth = m_pictureRect.right - m_pictureRect.left;
+    const i32 scaledHeight = m_pictureRect.bottom - m_pictureRect.top;
     TScalePass pass;
     pass.kernel = TScalePass::KERNEL_BILINEAR;
     pass.sharpening = SHARPEN_NONE;
@@ -683,7 +683,7 @@ void TGdiPresenter::Scale(const RECT& out)
     pass.target.width = scaledWidth;
     pass.target.height = scaledHeight;
     pass.target.pitch = m_scaled.width;
-    int rows = ROWS_PER_THREAD;
+    i32 rows = ROWS_PER_THREAD;
     if (Enlarges()) {
         // The window shows the enlarged picture.
         pass.source.bits = m_enlarged;
@@ -735,7 +735,7 @@ void TGdiPresenter::Scale(const RECT& out)
 
 // The next or previous filter, named in the chat lines of the adventure
 // screen; the window shows the picture again with it.
-void TGdiPresenter::ChangeFilter(int step)
+void TGdiPresenter::ChangeFilter(i32 step)
 {
     m_filter = (m_filter + step + FILTER_SETTINGS_32) % FILTER_SETTINGS_32;
     PrepareFilter();

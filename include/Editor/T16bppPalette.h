@@ -3,16 +3,18 @@
 #ifndef HOMM3_EDITOR_T16BPPPALETTE_H
 #define HOMM3_EDITOR_T16BPPPALETTE_H
 
+#include "fixed_ints.h"
+
 // A colour of eight bits a channel.
 struct TRGB {
-    unsigned char red;
-    unsigned char green;
-    unsigned char blue;
+    u8 red;
+    u8 green;
+    u8 blue;
 };
 
 class T16bppPalette {
 public:
-    static unsigned short rgbToEntry(const TRGB& rgb);
+    static u16 rgbToEntry(const TRGB& rgb);
 };
 
 #endif

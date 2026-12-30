@@ -25,11 +25,11 @@ public:
     TTerrainPlacementMapAdapter(TGameMap* pMap, bool bSecondLayer) : _m_pMap(pMap), _m_bSecondLayer(bSecondLayer) {}
 
     virtual void setTileInfo(const TTilePoint& loc, const TTileInfo& tile);
-    virtual void setTileNum(const TTilePoint& loc, unsigned int frame);
+    virtual void setTileNum(const TTilePoint& loc, u32 frame);
     virtual TTilePoint getDimensions() const;
     virtual TTileInfo getTileInfo(const TTilePoint& loc) const;
     virtual TTerrainType getTileTerrainType(const TTilePoint& loc) const;
-    virtual unsigned int getTileNum(const TTilePoint& loc) const;
+    virtual u32 getTileNum(const TTilePoint& loc) const;
 
 private:
     TGameMap* _m_pMap;
@@ -47,7 +47,7 @@ void TTerrainPlacementMapAdapter::setTileInfo(const TTilePoint& loc, const TTile
     pCell->setBVFlipped(tile.m_flipY);
 }
 
-void TTerrainPlacementMapAdapter::setTileNum(const TTilePoint& loc, unsigned int frame)
+void TTerrainPlacementMapAdapter::setTileNum(const TTilePoint& loc, u32 frame)
 {
     TGameMap* pMap = _m_pMap;
     TGameMap::TLayer* pLayer = pMap->getPLayer(_m_bSecondLayer);
@@ -75,7 +75,7 @@ TTerrainType TTerrainPlacementMapAdapter::getTileTerrainType(const TTilePoint& l
     return layer.getCell(loc.x(), loc.y()).getTerrainType();
 }
 
-unsigned int TTerrainPlacementMapAdapter::getTileNum(const TTilePoint& loc) const
+u32 TTerrainPlacementMapAdapter::getTileNum(const TTilePoint& loc) const
 {
     const TGameMap* pMap = _m_pMap;
     const TGameMap::TLayer& layer = pMap->getLayer(_m_bSecondLayer);
@@ -83,7 +83,7 @@ unsigned int TTerrainPlacementMapAdapter::getTileNum(const TTilePoint& loc) cons
 }
 }
 
-TMapSpecsGeneralPage::TMapSpecsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, int specialTileFrequency)
+TMapSpecsGeneralPage::TMapSpecsGeneralPage(const TGameMap& oldMap, TGameMap& newMap, i32 specialTileFrequency)
     : CPropertyPage(TMapSpecsGeneralPage::IDD),
       _m_oldMap(oldMap),
       _m_newMap(newMap),
@@ -187,11 +187,11 @@ void TMapSpecsGeneralPage::OnOK()
     _m_newMap.setName(string(_m_name));
     _m_newMap.setDesc(string(_m_description));
     if (_m_limitHeroLevelCheck.GetCheck()) {
-        int level = 0;
+        i32 level = 0;
         CString text;
         _m_heroLevelEdit.GetWindowText(text);
         sscanf(text, "%d", &level);
-        _m_newMap.setMaxHeroLevel(clamp(1, level, int(s_kMaxHeroLevel)));
+        _m_newMap.setMaxHeroLevel(clamp(1, level, i32(s_kMaxHeroLevel)));
     } else {
         _m_newMap.setMaxHeroLevel(MAP_NO_HERO_LEVEL_LIMIT);
     }
@@ -226,12 +226,12 @@ BOOL TMapSpecsGeneralPage::OnApply()
 // that is not a number.
 void TMapSpecsGeneralPage::OnKillFocusHeroLevelEdit()
 {
-    int level = 0;
+    i32 level = 0;
     CString text;
     _m_heroLevelEdit.GetWindowText(text);
     sscanf(text, "%d", &level);
     if (level < 1 || level > s_kMaxHeroLevel) {
-        level = clamp(1, level, int(s_kMaxHeroLevel));
+        level = clamp(1, level, i32(s_kMaxHeroLevel));
         text.Format("%d", level);
         _m_heroLevelEdit.SetWindowText(text);
     }

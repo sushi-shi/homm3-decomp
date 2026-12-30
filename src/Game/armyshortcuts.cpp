@@ -32,13 +32,13 @@ armyGroup::EStackLanding GetArmyShortcutLanding()
 
 // Ctrl on a single creature puts it back on a larger stack of its kind;
 // on a larger stack it splits one off.
-static void SplitOrRejoinOne(armyGroup& army, int slot)
+static void SplitOrRejoinOne(armyGroup& army, i32 slot)
 {
     if (army.numTroops[slot] != 1) {
         army.SplitOffOne(slot);
         return;
     }
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (i != slot && army.armies[i] == army.armies[slot]
             && army.numTroops[i] > 1) {
             army.numTroops[i] += army.numTroops[slot];
@@ -50,7 +50,7 @@ static void SplitOrRejoinOne(armyGroup& army, int slot)
 
 // A hero keeps its last stack; a garrison without a hero may be left
 // empty.
-static void DismissStack(armyGroup& army, int slot, bool heroArmy)
+static void DismissStack(armyGroup& army, i32 slot, bool heroArmy)
 {
     if (heroArmy && army.GetNumArmies() < 2)
         return;
@@ -60,8 +60,8 @@ static void DismissStack(armyGroup& army, int slot, bool heroArmy)
         army.Dismiss(slot);
 }
 
-bool ArmyShortcutClick(int qualifier, armyGroup* army, int slot,
-                       armyGroup* other, bool heroArmy, int keepSlot)
+bool ArmyShortcutClick(i32 qualifier, armyGroup* army, i32 slot,
+                       armyGroup* other, bool heroArmy, i32 keepSlot)
 {
     if (!gHDOptions.active || !army)
         return false;
@@ -118,7 +118,7 @@ bool ArmyShortcutClick(int qualifier, armyGroup* army, int slot,
     return false;
 }
 
-bool IsArmyShortcutKey(int keyCode)
+bool IsArmyShortcutKey(i32 keyCode)
 {
     return keyCode == KEYCODE_LEFT_SHIFT || keyCode == KEYCODE_RIGHT_SHIFT
         || keyCode == KEYCODE_CONTROL || keyCode == KEYCODE_ALT;

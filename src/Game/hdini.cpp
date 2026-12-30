@@ -29,12 +29,12 @@ static bool SameKey(const std::string& name, const char* key)
 // digit. Inside a { } comment, or after // up to the end of the line,
 // those characters are text too. A comment still open at the end of the
 // file is reported so that the writer can close it.
-static unsigned int TextRun(const char* text, unsigned int size,
-                            unsigned int start, bool& openBrace)
+static u32 TextRun(const char* text, u32 size,
+                   u32 start, bool& openBrace)
 {
     bool brace = false;
     bool line = false;
-    unsigned int i = start;
+    u32 i = start;
     for (; i < size; ++i) {
         const char c = text[i];
         if (c == '\n') {
@@ -62,11 +62,11 @@ static unsigned int TextRun(const char* text, unsigned int size,
 // just before them makes negative. "0x" without a digit is the number 0
 // (remembered as hexadecimal) followed by the text "x...". Returns the
 // length read.
-static unsigned int ReadNumber(const char* text, unsigned int size,
-                               unsigned int start, int& value, bool& hex)
+static u32 ReadNumber(const char* text, u32 size,
+                      u32 start, i32& value, bool& hex)
 {
-    unsigned long number = 0;
-    unsigned int i;
+    u32 number = 0;
+    u32 i;
     if (start + 1 < size && text[start] == '0' && text[start + 1] == 'x') {
         static const char digits[] = "0123456789ABCDEF";
         hex = true;
@@ -74,20 +74,20 @@ static unsigned int ReadNumber(const char* text, unsigned int size,
             const char* digit = text[i] ? strchr(digits, text[i]) : NULL;
             if (!digit)
                 break;
-            number = number * 16 + static_cast<unsigned long>(digit - digits);
+            number = number * 16 + static_cast<u32>(digit - digits);
         }
         if (i == start + 2) {
             value = 0;
             return 1;
         }
-        value = static_cast<int>(number);
+        value = static_cast<i32>(number);
         return i - start;
     }
     const bool negative = start > 0 && text[start - 1] == '-';
     hex = false;
     for (i = start; i < size && IsDigit(text[i]); ++i)
-        number = number * 10 + static_cast<unsigned long>(text[i] - '0');
-    value = static_cast<int>(negative ? 0 - number : number);
+        number = number * 10 + static_cast<u32>(text[i] - '0');
+    value = static_cast<i32>(negative ? 0 - number : number);
     return i - start;
 }
 
@@ -111,26 +111,26 @@ bool THDIni::Load(const char* path)
     while ((read = fread(buffer, 1, sizeof(buffer), file)) > 0)
         text.append(buffer, read);
     fclose(file);
-    Parse(text.data(), static_cast<unsigned int>(text.size()));
+    Parse(text.data(), static_cast<u32>(text.size()));
     return true;
 }
 
 // The text ends at its first zero byte.
-void THDIni::Parse(const char* text, unsigned int size)
+void THDIni::Parse(const char* text, u32 size)
 {
     m_items.clear();
-    unsigned int length = 0;
+    u32 length = 0;
     while (length < size && text[length] != '\0')
         ++length;
 
-    int key = -1;
+    i32 key = -1;
     // The item the next free text belongs to.
-    int last = -1;
-    unsigned int p = 0;
+    i32 last = -1;
+    u32 p = 0;
     while (p < length) {
         const char c = text[p];
         if (c == '<') {
-            unsigned int end = p + 1;
+            u32 end = p + 1;
             while (end < length && text[end] != '>')
                 ++end;
             key = AddKey(std::string(text + p + 1, end - p - 1).c_str());
@@ -138,7 +138,7 @@ void THDIni::Parse(const char* text, unsigned int size)
             last = key;
             p = end + 1;
         } else if (c == '"') {
-            unsigned int end = p + 1;
+            u32 end = p + 1;
             while (end < length && text[end] != '"')
                 ++end;
             if (key < 0) {
@@ -153,8 +153,8 @@ void THDIni::Parse(const char* text, unsigned int size)
         } else if (IsDigit(c)) {
             TItem value;
             value.kind = TItem::kindInt;
-            const unsigned int n = ReadNumber(text, length, p,
-                                              value.number, value.hex);
+            const u32 n = ReadNumber(text, length, p,
+                                     value.number, value.hex);
             if (key < 0) {
                 key = AddKey("");
                 ClearValues(key);
@@ -166,7 +166,7 @@ void THDIni::Parse(const char* text, unsigned int size)
             ++p;
         } else {
             bool openBrace;
-            const unsigned int n = TextRun(text, length, p, openBrace);
+            const u32 n = TextRun(text, length, p, openBrace);
             if (last < 0)
                 last = key = AddKey("");
             TItem& owner = m_items[last];
@@ -195,9 +195,9 @@ bool THDIni::Save(const char* path) const
 std::string THDIni::Text() const
 {
     std::string text;
-    const int count = static_cast<int>(m_items.size());
-    int key = -1;
-    for (int i = 0; i < count; ++i) {
+    const i32 count = static_cast<i32>(m_items.size());
+    i32 key = -1;
+    for (i32 i = 0; i < count; ++i) {
         const TItem& item = m_items[i];
         if (item.kind == TItem::kindKey) {
             key = i;
@@ -245,28 +245,28 @@ bool THDIni::HasKey(const char* key) const
     return Find(key) >= 0;
 }
 
-int THDIni::ValueCount(const char* key) const
+i32 THDIni::ValueCount(const char* key) const
 {
-    const int found = Find(key);
+    const i32 found = Find(key);
     return found < 0 ? -1 : m_items[found].count;
 }
 
-int THDIni::GetInt(const char* key, int index, int defaultValue) const
+i32 THDIni::GetInt(const char* key, i32 index, i32 defaultValue) const
 {
     const TItem* value = Value(key, index);
     return value && value->kind == TItem::kindInt ? value->number : defaultValue;
 }
 
-const char* THDIni::GetString(const char* key, int index,
+const char* THDIni::GetString(const char* key, i32 index,
                               const char* defaultValue) const
 {
     const TItem* value = Value(key, index);
     return value && value->kind == TItem::kindString ? value->text.c_str() : defaultValue;
 }
 
-void THDIni::SetInt(const char* key, int index, int value)
+void THDIni::SetInt(const char* key, i32 index, i32 value)
 {
-    const int found = Find(key);
+    const i32 found = Find(key);
     if (found < 0 || index >= m_items[found].count) {
         TItem item;
         item.kind = TItem::kindInt;
@@ -277,9 +277,9 @@ void THDIni::SetInt(const char* key, int index, int value)
     }
 }
 
-void THDIni::SetString(const char* key, int index, const char* value)
+void THDIni::SetString(const char* key, i32 index, const char* value)
 {
-    const int found = Find(key);
+    const i32 found = Find(key);
     if (found < 0 || index >= m_items[found].count) {
         TItem item;
         item.kind = TItem::kindString;
@@ -290,10 +290,10 @@ void THDIni::SetString(const char* key, int index, const char* value)
     }
 }
 
-int THDIni::Find(const char* key) const
+i32 THDIni::Find(const char* key) const
 {
-    const int count = static_cast<int>(m_items.size());
-    for (int i = 0; i < count; ++i) {
+    const i32 count = static_cast<i32>(m_items.size());
+    for (i32 i = 0; i < count; ++i) {
         if (m_items[i].kind == TItem::kindKey && SameKey(m_items[i].text, key))
             return i;
     }
@@ -301,9 +301,9 @@ int THDIni::Find(const char* key) const
 }
 
 // A new key goes to the end, the nameless one to the front.
-int THDIni::AddKey(const char* key)
+i32 THDIni::AddKey(const char* key)
 {
-    const int found = Find(key);
+    const i32 found = Find(key);
     if (found >= 0)
         return found;
     TItem item;
@@ -314,12 +314,12 @@ int THDIni::AddKey(const char* key)
         return 0;
     }
     m_items.push_back(item);
-    return static_cast<int>(m_items.size()) - 1;
+    return static_cast<i32>(m_items.size()) - 1;
 }
 
 // A key met again drops its values. The free text after the last of
 // them stays with the key.
-void THDIni::ClearValues(int key)
+void THDIni::ClearValues(i32 key)
 {
     TItem& item = m_items[key];
     if (item.count == 0)
@@ -332,9 +332,9 @@ void THDIni::ClearValues(int key)
     item.count = 0;
 }
 
-int THDIni::AddValue(int key, const TItem& value)
+i32 THDIni::AddValue(i32 key, const TItem& value)
 {
-    const int position = key + m_items[key].count + 1;
+    const i32 position = key + m_items[key].count + 1;
     m_items.insert(m_items.begin() + position, value);
     ++m_items[key].count;
     return position;
@@ -343,9 +343,9 @@ int THDIni::AddValue(int key, const TItem& value)
 // A value set from the game takes over the free text of the item before
 // it, so "<Music Volume>" and its line break become
 // "<Music Volume> = 5" and the line break.
-int THDIni::AppendValue(int key, const TItem& value)
+i32 THDIni::AppendValue(i32 key, const TItem& value)
 {
-    const int position = AddValue(key, value);
+    const i32 position = AddValue(key, value);
     TItem& before = m_items[position - 1];
     TItem& added = m_items[position];
     added.hasTail = before.hasTail;
@@ -355,9 +355,9 @@ int THDIni::AppendValue(int key, const TItem& value)
     return position;
 }
 
-const THDIni::TItem* THDIni::Value(const char* key, int index) const
+const THDIni::TItem* THDIni::Value(const char* key, i32 index) const
 {
-    const int found = Find(key);
+    const i32 found = Find(key);
     if (found < 0 || index < 0 || index >= m_items[found].count)
         return NULL;
     return &m_items[found + 1 + index];

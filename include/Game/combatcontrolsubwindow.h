@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "border.h"
 #include "spell_type.h"
 #include "subwindow.h"
@@ -40,7 +41,7 @@ enum ECombatPanelLayout {
 };
 
 // The panel's height in each layout.
-int CombatPanelHeight(ECombatPanelLayout layout);
+i32 CombatPanelHeight(ECombatPanelLayout layout);
 
 // One place of the battle queue: a stack, with its portrait, its count on
 // its owner's colour (grey for neutral stacks) and a frame, or the start
@@ -59,13 +60,13 @@ public:
         FRAME_OTHER
     };
 
-    TBattleQueueCell(int x, int y, int id);
+    TBattleQueueCell(i32 x, i32 y, i32 id);
     virtual ~TBattleQueueCell();
     virtual void Draw() const;
 
     // player is the owner's colour, -1 for none.
-    void ShowStack(army* stack, int player);
-    void ShowRound(long round);
+    void ShowStack(army* stack, i32 player);
+    void ShowRound(i32 round);
     void ShowNothing();
     army* GetStack() const { return m_stack; }
     EFrame GetFrame() const { return m_frame; }
@@ -73,10 +74,10 @@ public:
 
 private:
     army* m_stack;
-    int m_type;
-    int m_count;
-    int m_player;
-    long m_round;
+    i32 m_type;
+    i32 m_count;
+    i32 m_player;
+    i32 m_round;
     EFrame m_frame;
 
     Bitmap816* m_background;
@@ -100,7 +101,7 @@ public:
     virtual ~type_combat_sub_window();
     // Both rollover methods do nothing on the placement bar.
     virtual void set_rollover(const char* newText);
-    virtual void set_rollover_buttons(long start, long count);
+    virtual void set_rollover_buttons(i32 start, i32 count);
     virtual void DisableAllButtons();
 };
 
@@ -123,17 +124,17 @@ public:
                             ECombatPanelLayout layout = COMBAT_PANEL_ORIGINAL);
     virtual ~TCombatControlSubWindow();
     virtual void set_rollover(const char* new_text);
-    virtual void set_rollover_buttons(long start, long count);
+    virtual void set_rollover_buttons(i32 start, i32 count);
     virtual void DisableAllButtons();
 
     // Fill the queue with the turns to come and draw it: a round marker,
     // with the round's number, before the first turn of each later round.
-    void ShowTurnOrder(long currentRound);
+    void ShowTurnOrder(i32 currentRound);
     // The cell under a point of the window, -1 for none.
-    int QueueCellAt(int x, int y) const;
+    i32 QueueCellAt(i32 x, i32 y) const;
     // Frame the given cell, or the first cell of the given stack, and
     // redraw the cells whose frame changed.
-    void FrameQueueCell(int cell);
+    void FrameQueueCell(i32 cell);
     void FrameQueueStack(const army* stack);
 };
 
@@ -166,7 +167,7 @@ public:
 
     bool m_shown;
 
-    TCombatHeroSubWindow(int x, int y, int w, int h, heroWindow* parent,
+    TCombatHeroSubWindow(i32 x, i32 y, i32 w, i32 h, heroWindow* parent,
                          const char* background = "CHrPop.pcx");
     virtual ~TCombatHeroSubWindow();
     void Update(const hero& info, const hero* otherHero,
@@ -196,10 +197,10 @@ public:
     textWidget* m_spellText;
 
     bool m_shown;
-    int m_viewLevel;
+    i32 m_viewLevel;
 
-    TCombatCreatureSubWindow(int x, int y, int w, int h,
-                             heroWindow* parent, int view_level);
+    TCombatCreatureSubWindow(i32 x, i32 y, i32 w, i32 h,
+                             heroWindow* parent, i32 view_level);
     virtual ~TCombatCreatureSubWindow();
     void Update(const army& info, const hero* owner);
     void Show();

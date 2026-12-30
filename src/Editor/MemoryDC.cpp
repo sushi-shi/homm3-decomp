@@ -36,7 +36,7 @@ TGDIObjectSelectorError::TGDIObjectSelectorError()
 //     ..##..      ##..##      ss..ss             ..##..
 //     .####.      #....#      s....s     OR      .####.    -> (x, y)
 //     ..##..      ##..##      ss..ss             ..##..
-void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y, COLORREF transparentColor)
+void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, i32 x, i32 y, COLORREF transparentColor)
 {
     BITMAP bitmap;
     pBitmap->GetBitmap(&bitmap);
@@ -85,12 +85,12 @@ void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y, COLORREF tr
     }
 }
 
-void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y)
+void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, i32 x, i32 y)
 {
     drawTransparentBitmap(pDC, pBitmap, x, y, getTransparentColor(pBitmap));
 }
 
-bool isPixelColor(CBitmap* pBitmap, int x, int y, COLORREF color)
+bool isPixelColor(CBitmap* pBitmap, i32 x, i32 y, COLORREF color)
 {
     CDC dc;
     dc.CreateCompatibleDC(NULL);
@@ -98,15 +98,15 @@ bool isPixelColor(CBitmap* pBitmap, int x, int y, COLORREF color)
     return dc.GetPixel(x, y) == color;
 }
 
-bool isTransparentPixel(CBitmap* pBitmap, int x, int y)
+bool isTransparentPixel(CBitmap* pBitmap, i32 x, i32 y)
 {
     return isPixelColor(pBitmap, x, y, getTransparentColor(pBitmap));
 }
 
 // The index of a menu's first item that is not a separator.
-unsigned int getFirstMenuItem(CMenu* pMenu)
+u32 getFirstMenuItem(CMenu* pMenu)
 {
-    unsigned int index = 0;
+    u32 index = 0;
     MENUITEMINFO info;
     info.cbSize = sizeof(info);
     info.fMask = MIIM_TYPE;
@@ -123,7 +123,7 @@ unsigned int getFirstMenuItem(CMenu* pMenu)
 
 // Set the text of the item at index and move index on to the next item
 // that is not a separator; false when there is none.
-bool setMenuItemText(CMenu* pMenu, unsigned int& index, CString text)
+bool setMenuItemText(CMenu* pMenu, u32& index, CString text)
 {
     MENUITEMINFO info;
     info.cbSize = sizeof(info);

@@ -26,7 +26,7 @@
 #include "wingraph.h"
 #include "winmgr.h"
 
-int CombatPanelHeight(ECombatPanelLayout layout)
+i32 CombatPanelHeight(ECombatPanelLayout layout)
 {
     switch (layout) {
     case COMBAT_PANEL_STATUS_LINE:
@@ -42,11 +42,11 @@ namespace {
 // The seven commands of both bars, in the order they are made: where each
 // sits in the original, status line and queue layouts, panel relative.
 struct TPanelButton {
-    int id;
-    int help;
-    int hotkey;
-    int x[3];
-    int y[3];
+    i32 id;
+    i32 help;
+    i32 hotkey;
+    i32 x[3];
+    i32 y[3];
 };
 
 const TPanelButton kPanelButtons[] = {
@@ -93,7 +93,7 @@ type_combat_sub_window::type_combat_sub_window(
 
     // The HD layouts draw the original buttons a pixel further right and
     // up, or the narrower ones of the queue layout in two columns.
-    for (int i = 0; i < 7; i++) {
+    for (i32 i = 0; i < 7; i++) {
         const TPanelButton& place = kPanelButtons[i];
         char spriteName[16];
         button* b;
@@ -140,7 +140,7 @@ void type_combat_sub_window::set_rollover(const char*)
 {
 }
 
-void type_combat_sub_window::set_rollover_buttons(long, long)
+void type_combat_sub_window::set_rollover_buttons(i32, i32)
 {
 }
 
@@ -176,13 +176,13 @@ const char* const kPlacementBarPicture[] = {
 
 // The queue's cells and the status line of the queue layout, panel
 // relative.
-const int QUEUE_CELL_X = 101;
-const int QUEUE_CELL_Y = 1;
-const int QUEUE_CELL_STEP = 40;
-const int QUEUE_STATUS_X = 103;
-const int QUEUE_STATUS_Y = 60;
-const int QUEUE_STATUS_WIDTH = 594;
-const int QUEUE_STATUS_HEIGHT = 19;
+const i32 QUEUE_CELL_X = 101;
+const i32 QUEUE_CELL_Y = 1;
+const i32 QUEUE_CELL_STEP = 40;
+const i32 QUEUE_STATUS_X = 103;
+const i32 QUEUE_STATUS_Y = 60;
+const i32 QUEUE_STATUS_WIDTH = 594;
+const i32 QUEUE_STATUS_HEIGHT = 19;
 }
 
 // Keep even null entries in Widgets, but register only live widgets.
@@ -242,7 +242,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
 
     if (layout == COMBAT_PANEL_QUEUE && !gpCombatManager->CombatIsOver()
         && !gpCombatManager->IsQuickCombat() && !gbGoSolo) {
-        for (int cell = 0; cell < QUEUE_CELL_COUNT; cell++) {
+        for (i32 cell = 0; cell < QUEUE_CELL_COUNT; cell++) {
             TBattleQueueCell* queueCell = new TBattleQueueCell(
                 QUEUE_CELL_X + cell * QUEUE_CELL_STEP, QUEUE_CELL_Y,
                 FIRST_QUEUE_CELL_ID + cell);
@@ -272,7 +272,7 @@ TCombatControlSubWindow::~TCombatControlSubWindow()
 {
 }
 
-void TCombatControlSubWindow::set_rollover_buttons(long, long)
+void TCombatControlSubWindow::set_rollover_buttons(i32, i32)
 {
 }
 
@@ -290,7 +290,7 @@ void TCombatControlSubWindow::DisableAllButtons()
 
 // Stacks of a side are shown in their player's colour: the hero's owner,
 // or the owner of the defended town.
-void TCombatControlSubWindow::ShowTurnOrder(long currentRound)
+void TCombatControlSubWindow::ShowTurnOrder(i32 currentRound)
 {
     if (m_queueCells.empty())
         return;
@@ -298,9 +298,9 @@ void TCombatControlSubWindow::ShowTurnOrder(long currentRound)
     std::vector<combatManager::TPredictedTurn> turns;
     gpCombatManager->PredictTurnOrder(turns, m_queueCells.size());
 
-    unsigned turn = 0;
-    int shownRound = 0;
-    for (unsigned cell = 0; cell < m_queueCells.size(); cell++) {
+    u32 turn = 0;
+    i32 shownRound = 0;
+    for (u32 cell = 0; cell < m_queueCells.size(); cell++) {
         TBattleQueueCell* queueCell = m_queueCells[cell];
         if (turn >= turns.size()) {
             queueCell->ShowNothing();
@@ -309,13 +309,13 @@ void TCombatControlSubWindow::ShowTurnOrder(long currentRound)
             queueCell->ShowRound(currentRound + shownRound);
         } else {
             army* stack = turns[turn].stack;
-            const int player = gpCombatManager->iPlayer[stack->group];
+            const i32 player = gpCombatManager->iPlayer[stack->group];
             queueCell->ShowStack(stack, player < kNumPlayers ? player : -1);
             turn++;
         }
     }
 
-    for (unsigned i = 0; i < m_queueCells.size(); i++) {
+    for (u32 i = 0; i < m_queueCells.size(); i++) {
         if (m_queueCells[i]->status & widget::WIDGET_DRAWN) {
             m_queueCells[i]->Draw();
             m_queueCells[i]->force_update();
@@ -323,9 +323,9 @@ void TCombatControlSubWindow::ShowTurnOrder(long currentRound)
     }
 }
 
-int TCombatControlSubWindow::QueueCellAt(int x, int y) const
+i32 TCombatControlSubWindow::QueueCellAt(i32 x, i32 y) const
 {
-    for (unsigned cell = 0; cell < m_queueCells.size(); cell++) {
+    for (u32 cell = 0; cell < m_queueCells.size(); cell++) {
         const TBattleQueueCell* queueCell = m_queueCells[cell];
         if (x >= queueCell->x && x < queueCell->x + queueCell->width
             && y >= queueCell->y && y < queueCell->y + queueCell->height)
@@ -335,10 +335,10 @@ int TCombatControlSubWindow::QueueCellAt(int x, int y) const
 }
 
 // The first cell is the stack whose turn it is.
-void TCombatControlSubWindow::FrameQueueCell(int framed)
+void TCombatControlSubWindow::FrameQueueCell(i32 framed)
 {
     const army* current = gpCombatManager->get_current_army();
-    for (int cell = 0; cell < static_cast<int>(m_queueCells.size()); cell++) {
+    for (i32 cell = 0; cell < static_cast<i32>(m_queueCells.size()); cell++) {
         TBattleQueueCell* queueCell = m_queueCells[cell];
         TBattleQueueCell::EFrame frame = TBattleQueueCell::FRAME_PLAIN;
         if (cell == framed && queueCell->GetStack())
@@ -356,8 +356,8 @@ void TCombatControlSubWindow::FrameQueueCell(int framed)
 
 void TCombatControlSubWindow::FrameQueueStack(const army* stack)
 {
-    int framed = -1;
-    for (int cell = 0; stack && cell < static_cast<int>(m_queueCells.size()); cell++) {
+    i32 framed = -1;
+    for (i32 cell = 0; stack && cell < static_cast<i32>(m_queueCells.size()); cell++) {
         if (m_queueCells[cell]->GetStack() == stack) {
             framed = cell;
             break;
@@ -366,7 +366,7 @@ void TCombatControlSubWindow::FrameQueueStack(const army* stack)
     FrameQueueCell(framed);
 }
 
-TBattleQueueCell::TBattleQueueCell(int x, int y, int id)
+TBattleQueueCell::TBattleQueueCell(i32 x, i32 y, i32 id)
 {
     initialize(x, y, WIDTH, HEIGHT, id, widget::BORDER);
     m_stack = NULL;
@@ -389,12 +389,12 @@ TBattleQueueCell::~TBattleQueueCell()
     ResourceManager::Dispose(m_background);
     ResourceManager::Dispose(m_ownerStrip);
     ResourceManager::Dispose(m_neutralStrip);
-    for (int frame = 0; frame < 3; frame++)
+    for (i32 frame = 0; frame < 3; frame++)
         ResourceManager::Dispose(m_frames[frame]);
     ResourceManager::Dispose(m_portraits);
 }
 
-void TBattleQueueCell::ShowStack(army* stack, int player)
+void TBattleQueueCell::ShowStack(army* stack, i32 player)
 {
     m_stack = stack;
     m_type = stack->armyType;
@@ -404,7 +404,7 @@ void TBattleQueueCell::ShowStack(army* stack, int player)
     m_frame = FRAME_PLAIN;
 }
 
-void TBattleQueueCell::ShowRound(long round)
+void TBattleQueueCell::ShowRound(i32 round)
 {
     m_stack = NULL;
     m_round = round;
@@ -431,8 +431,8 @@ void TBattleQueueCell::ShowNothing()
 void TBattleQueueCell::Draw() const
 {
     Bitmap16Bit* screen = gpWindowManager->screenBitmap;
-    const int left = parentWindow->x + x;
-    const int top = parentWindow->y + y;
+    const i32 left = parentWindow->x + x;
+    const i32 top = parentWindow->y + y;
     if (!m_stack && !m_round)
         return;
 
@@ -526,7 +526,7 @@ void TCombatPlacementSubWindow::DisableAllButtons()
 }
 
 TCombatHeroSubWindow::TCombatHeroSubWindow(
-    int x, int y, int w, int h, heroWindow* parent, const char* background)
+    i32 x, i32 y, i32 w, i32 h, heroWindow* parent, const char* background)
     : TSubWindow(x, y, w, h, parent)
 {
     Widgets.reserve(12);
@@ -685,7 +685,7 @@ void TCombatHeroSubWindow::UnShow()
 // Each layout has its own spell icon origins and spacing. Both finish with
 // a text overlay for the case where no spells are active.
 TCombatCreatureSubWindow::TCombatCreatureSubWindow(
-    int x, int y, int w, int h, heroWindow* parent, int view_level)
+    i32 x, i32 y, i32 w, i32 h, heroWindow* parent, i32 view_level)
     : TSubWindow(x, y, w, h, parent), m_viewLevel(view_level)
 {
     Widgets.reserve(11);
@@ -755,12 +755,12 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0x8a6, font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED);
         Widgets.push_back(m_countText);
 
-        int spellX = 15;
-        int spellY = 169;
-        int spellWidth = ACTIVE_SPELL_ICON_WIDTH;
-        int spellHeight = ACTIVE_SPELL_ICON_HEIGHT;
-        int spellSpacing = 38;
-        for (int i = 0; i < SPELL_ICON_COUNT; ++i) {
+        i32 spellX = 15;
+        i32 spellY = 169;
+        i32 spellWidth = ACTIVE_SPELL_ICON_WIDTH;
+        i32 spellHeight = ACTIVE_SPELL_ICON_HEIGHT;
+        i32 spellSpacing = 38;
+        for (i32 i = 0; i < SPELL_ICON_COUNT; ++i) {
             m_spellIcons[i] = new iconWidget(
                 spellX, spellY, spellWidth, spellHeight, 0x8a7 + i,
                 "spellint.def", ACTIVE_SPELL_EMPTY_FRAME);
@@ -775,12 +775,12 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0, 0, 78, 126, 0x898, "SpellInf.pcx", widget::BITMAP_BORDER);
         Widgets.push_back(m_backgroundWidget);
 
-        int spellX = 15;
-        int spellY = 7;
-        int spellWidth = ACTIVE_SPELL_ICON_WIDTH;
-        int spellHeight = ACTIVE_SPELL_ICON_HEIGHT;
-        int spellSpacing = 38;
-        for (int i = 0; i < SPELL_ICON_COUNT; ++i) {
+        i32 spellX = 15;
+        i32 spellY = 7;
+        i32 spellWidth = ACTIVE_SPELL_ICON_WIDTH;
+        i32 spellHeight = ACTIVE_SPELL_ICON_HEIGHT;
+        i32 spellSpacing = 38;
+        for (i32 i = 0; i < SPELL_ICON_COUNT; ++i) {
             m_spellIcons[i] = new iconWidget(
                 spellX, spellY, spellWidth, spellHeight, 0x8a7 + i,
                 "spellint.def", ACTIVE_SPELL_EMPTY_FRAME);
@@ -815,7 +815,7 @@ TCombatCreatureSubWindow::~TCombatCreatureSubWindow()
 
 void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
 {
-    int gamePos;
+    i32 gamePos;
     char buffer[64];
 
     if (owner != NULL)
@@ -830,8 +830,8 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
             akCreatureTypeTraits[info.armyType];
 
         bool canShoot = info.can_shoot(NULL);
-        long attack = info.get_adjusted_attack(NULL, canShoot);
-        int defense = info.get_adjusted_defense(NULL, true);
+        i32 attack = info.get_adjusted_attack(NULL, canShoot);
+        i32 defense = info.get_adjusted_defense(NULL, true);
         if (canShoot)
             attack = max(attack, info.get_adjusted_attack(NULL, false));
 
@@ -861,9 +861,9 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         m_countText->SetText(buffer);
     }
 
-    unsigned int spell = max(
-        0, static_cast<int>(info.SpellInfluenceQueue.size()) - SPELL_ICON_COUNT);
-    for (int icon = 0; icon < SPELL_ICON_COUNT; ++icon) {
+    u32 spell = max(
+        0, static_cast<i32>(info.SpellInfluenceQueue.size()) - SPELL_ICON_COUNT);
+    for (i32 icon = 0; icon < SPELL_ICON_COUNT; ++icon) {
         if (spell < info.SpellInfluenceQueue.size()) {
             m_spellIcons[icon]->SetIconFrame(
                 info.SpellInfluenceQueue[spell] + ACTIVE_SPELL_FIRST_FRAME);

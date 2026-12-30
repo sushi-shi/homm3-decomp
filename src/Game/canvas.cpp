@@ -20,7 +20,7 @@ TScreenView::TScreenView(const heroWindow& window)
     Place(window.x, window.y, window.width, window.height);
 }
 
-TScreenView::TScreenView(int x, int y, int width, int height)
+TScreenView::TScreenView(i32 x, i32 y, i32 width, i32 height)
     : Bitmap16Bit(0, 0)
 {
     Place(x, y, width, height);
@@ -29,7 +29,7 @@ TScreenView::TScreenView(int x, int y, int width, int height)
 // A view never reaches outside the screen bitmap: one that starts off
 // the screen is empty, one that runs past its right or bottom edge is
 // cut there.
-void TScreenView::Place(int x, int y, int width, int height)
+void TScreenView::Place(i32 x, i32 y, i32 width, i32 height)
 {
     m_screenX = x;
     m_screenY = y;
@@ -51,12 +51,12 @@ void TScreenView::Place(int x, int y, int width, int height)
     reference(width, height, screen->GetPitch(), screen->GetMap(x, y));
 }
 
-void TScreenView::Update(int x, int y, int width, int height) const
+void TScreenView::Update(i32 x, i32 y, i32 width, i32 height) const
 {
     gpWindowManager->UpdateScreen(m_screenX + x, m_screenY + y, width, height);
 }
 
-void UpdateCanvas(int x, int y, int width, int height)
+void UpdateCanvas(i32 x, i32 y, i32 width, i32 height)
 {
     gpWindowManager->UpdateScreen(gScreen.originX + x, gScreen.originY + y,
                                   width, height);
@@ -76,14 +76,14 @@ SLimitData OnBattleScreen(const SLimitData& limits)
                       limits.iMaxY + gScreen.battleY);
 }
 
-SLimitData OnBattleScreen(int x, int y, int width, int height)
+SLimitData OnBattleScreen(i32 x, i32 y, i32 width, i32 height)
 {
     return SLimitData(gScreen.battleX + x, gScreen.battleY + y,
                       gScreen.battleX + x + width - 1,
                       gScreen.battleY + y + height - 1);
 }
 
-void UpdateBattle(int x, int y, int width, int height)
+void UpdateBattle(i32 x, i32 y, i32 width, i32 height)
 {
     gpWindowManager->UpdateScreen(gScreen.battleX + x, gScreen.battleY + y,
                                   width, height);
@@ -122,8 +122,8 @@ enum EFramePiece {
 
 struct TFramePiece {
     const Bitmap816* bitmap;
-    int x;
-    int y;
+    i32 x;
+    i32 y;
 };
 
 // The pieces of the high-resolution interface, one picture each.
@@ -135,7 +135,7 @@ const char* const kFramePieceNames[FRAME_PIECE_COUNT] = {
 // Without them, the gold edge of the scenario information panel: its
 // corners and a piece of each side.
 const char kFallbackFramePicture[] = "GSelPop1.pcx";
-const int kFallbackFramePieces[FRAME_PIECE_COUNT][2] = {
+const i32 kFallbackFramePieces[FRAME_PIECE_COUNT][2] = {
     { 0, 0 }, { 100, 0 }, { 366, 0 }, { 0, 100 },
     { 366, 100 }, { 0, 581 }, { 100, 581 }, { 366, 581 }
 };
@@ -147,9 +147,9 @@ public:
     ~TFrameArt();
 
     // One piece at a point of the screen.
-    void Draw(EFramePiece piece, int x, int y) const;
+    void Draw(EFramePiece piece, i32 x, i32 y) const;
     // A piece repeated along a band of the screen, the last copy cut.
-    void Tile(EFramePiece piece, int x, int y, int width, int height) const;
+    void Tile(EFramePiece piece, i32 x, i32 y, i32 width, i32 height) const;
 
 private:
     Bitmap816* m_art[FRAME_PIECE_COUNT];
@@ -161,7 +161,7 @@ TFrameArt::TFrameArt()
     : m_fallback(NULL)
 {
     bool complete = true;
-    int i;
+    i32 i;
     for (i = 0; i < FRAME_PIECE_COUNT; ++i) {
         m_art[i] = GetInterfaceArt(kFramePieceNames[i]);
         complete = complete && m_art[i];
@@ -183,26 +183,26 @@ TFrameArt::TFrameArt()
 
 TFrameArt::~TFrameArt()
 {
-    for (int i = 0; i < FRAME_PIECE_COUNT; ++i)
+    for (i32 i = 0; i < FRAME_PIECE_COUNT; ++i)
         delete m_art[i];
     ResourceManager::Dispose(m_fallback);
 }
 
-void TFrameArt::Draw(EFramePiece piece, int x, int y) const
+void TFrameArt::Draw(EFramePiece piece, i32 x, i32 y) const
 {
     Tile(piece, x, y, SCREEN_FRAME_WIDTH, SCREEN_FRAME_WIDTH);
 }
 
-void TFrameArt::Tile(EFramePiece piece, int x, int y, int width,
-                     int height) const
+void TFrameArt::Tile(EFramePiece piece, i32 x, i32 y, i32 width,
+                     i32 height) const
 {
     const TFramePiece& p = m_piece[piece];
     if (!p.bitmap)
         return;
-    for (int dy = 0; dy < height; dy += SCREEN_FRAME_WIDTH) {
-        for (int dx = 0; dx < width; dx += SCREEN_FRAME_WIDTH) {
-            p.bitmap->Draw(p.x, p.y, min(int(SCREEN_FRAME_WIDTH), width - dx),
-                           min(int(SCREEN_FRAME_WIDTH), height - dy),
+    for (i32 dy = 0; dy < height; dy += SCREEN_FRAME_WIDTH) {
+        for (i32 dx = 0; dx < width; dx += SCREEN_FRAME_WIDTH) {
+            p.bitmap->Draw(p.x, p.y, min(i32(SCREEN_FRAME_WIDTH), width - dx),
+                           min(i32(SCREEN_FRAME_WIDTH), height - dy),
                            gpWindowManager->screenBitmap, x + dx, y + dy,
                            false);
         }
@@ -211,9 +211,9 @@ void TFrameArt::Tile(EFramePiece piece, int x, int y, int width,
 
 // The frame just outside (x, y, width, height); parts off the screen are
 // cut.
-void DrawFrame(const TFrameArt& art, int x, int y, int width, int height)
+void DrawFrame(const TFrameArt& art, i32 x, i32 y, i32 width, i32 height)
 {
-    const int f = SCREEN_FRAME_WIDTH;
+    const i32 f = SCREEN_FRAME_WIDTH;
     art.Draw(FRAME_LEFT_UP, x - f, y - f);
     art.Tile(FRAME_UP, x, y - f, width, f);
     art.Draw(FRAME_RIGHT_UP, x + width, y - f);
@@ -226,16 +226,16 @@ void DrawFrame(const TFrameArt& art, int x, int y, int width, int height)
 
 // Repeat the texture over a band of the screen. The copies line up with
 // the screen's top-left corner whatever band is filled.
-void TileTexture(const Bitmap816* texture, int x, int y, int width,
-                 int height)
+void TileTexture(const Bitmap816* texture, i32 x, i32 y, i32 width,
+                 i32 height)
 {
     if (width <= 0 || height <= 0)
         return;
     TScreenView band(x, y, width, height);
-    const int tileWidth = texture->GetWidth();
-    const int tileHeight = texture->GetHeight();
-    for (int ty = y - y % tileHeight; ty < y + height; ty += tileHeight) {
-        for (int tx = x - x % tileWidth; tx < x + width; tx += tileWidth) {
+    const i32 tileWidth = texture->GetWidth();
+    const i32 tileHeight = texture->GetHeight();
+    for (i32 ty = y - y % tileHeight; ty < y + height; ty += tileHeight) {
+        for (i32 tx = x - x % tileWidth; tx < x + width; tx += tileWidth) {
             texture->Draw(0, 0, tileWidth, tileHeight, &band, tx - x, ty - y,
                           false);
         }
@@ -244,7 +244,7 @@ void TileTexture(const Bitmap816* texture, int x, int y, int width,
 
 } // namespace
 
-void DrawFrameAround(int x, int y, int width, int height)
+void DrawFrameAround(i32 x, i32 y, i32 width, i32 height)
 {
     TFrameArt art;
     DrawFrame(art, x, y, width, height);
@@ -265,11 +265,11 @@ void DrawScreenBackdrop()
 {
     if (!gScreen.HasRoomForBackdrop())
         return;
-    const int left = gScreen.originX;
-    const int top = gScreen.originY;
-    const int right = left + LAYOUT_WIDTH;
-    const int bottom = top + LAYOUT_HEIGHT;
-    const int f = SCREEN_FRAME_WIDTH;
+    const i32 left = gScreen.originX;
+    const i32 top = gScreen.originY;
+    const i32 right = left + LAYOUT_WIDTH;
+    const i32 bottom = top + LAYOUT_HEIGHT;
+    const i32 f = SCREEN_FRAME_WIDTH;
 
     // The interface's own texture on screens with room for frames, else
     // the game's dialog texture.
@@ -311,7 +311,7 @@ TPressedArea::~TPressedArea()
 //     #+++++++++
 //     #+       +
 //     #+++++++++
-void TPressedArea::Press(int x, int y, int width, int height)
+void TPressedArea::Press(i32 x, i32 y, i32 width, i32 height)
 {
     Release();
     if (width < 2 || height < 2)

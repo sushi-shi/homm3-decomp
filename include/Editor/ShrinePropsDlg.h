@@ -4,6 +4,7 @@
 #ifndef HOMM3_EDITOR_SHRINEPROPSDLG_H
 #define HOMM3_EDITOR_SHRINEPROPSDLG_H
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "Editor/resource.h"
 
@@ -13,14 +14,14 @@ class TShrinePropsDlg : public CDialog {
 public:
     TShrinePropsDlg(CWnd* pParent, TShrine* pShrine);
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_SHRINE_PROPS };
     CListBox _m_spellList;
     CButton _m_spellGroup;
-    int _m_spellChoice;
+    i32 _m_spellChoice;
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);

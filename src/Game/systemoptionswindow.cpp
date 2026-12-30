@@ -37,7 +37,7 @@ static bool HDQuickCombatSetting()
     return gHDOptions.active && gHDOptions.hdPlus;
 }
 
-static int QuickCombatShown()
+static i32 QuickCombatShown()
 {
     return HDQuickCombatSetting() ? gHDOptions.quickCombat : gConfig.QuickCombat;
 }
@@ -50,7 +50,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     quickCombatSave = gConfig.QuickCombat;
     Widgets.reserve(NWIDGETS);
 
-    int i;
+    i32 i;
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 481, 487, BACKGROUND_ID, "SysOpBck.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
@@ -277,14 +277,14 @@ TSystemOptionsWindow::~TSystemOptionsWindow()
 }
 
 // The first six Help.txt entries describe the command buttons.
-int TSystemOptionsWindow::convertID2HelpID(int id) const
+i32 TSystemOptionsWindow::convertID2HelpID(i32 id) const
 {
     if (id < 0)
         return -1;
     if (id >= MUSIC_VOLUME_0_ID && id <= ANIMATE_SPELLBOOK_ID)
         return id - 195;
 
-    int helpID;
+    i32 helpID;
     switch (id) {
     case TMainMenu::MAIN_MENU_ID: helpID = 0; break;
     case TMainMenu::LOAD_GAME_ID: helpID = 1; break;
@@ -327,14 +327,14 @@ static bool RestartMapMissing()
 
 // The local prefsChanged requests an immediate redraw. bPrefsChanged
 // remembers that something changed during the entire dialog.
-int TSystemOptionsWindow::WindowHandler(message& msg)
+i32 TSystemOptionsWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
-    int i;
-    int save;
+    i32 i;
+    i32 save;
     bool exitFlag = false;
     PollSound();
 
@@ -343,7 +343,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
         if (msg.codeX == widget::WIDGET_SELECT ||
             msg.codeX == widget::WIDGET_RIGHT_SELECT)
         {
-            int helpID = convertID2HelpID(msg.codeY);
+            i32 helpID = convertID2HelpID(msg.codeY);
             if (msg.codeY == ANIMATE_SPELLBOOK_ID && gHDOptions.active)
                 NormalDialog(HDText("ShowMapMsgs", "Show object messages"),
                              NORMAL_DIALOG_POPUP);
@@ -360,7 +360,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
         {
         case widget::WIDGET_SELECT:
         {
-            int id = findWidget(msg.mouseX, msg.mouseY);
+            i32 id = findWidget(msg.mouseX, msg.mouseY);
             if (id >= SHOW_PATH_ID && id <= ANIMATE_SPELLBOOK_ID &&
                 button::click_sample)
             {
@@ -657,7 +657,7 @@ void TSystemOptionsWindow::ShowOutsideGame()
     VideoPause();
     {
         TSystemOptionsWindow window;
-        static const int commands[] = {
+        static const i32 commands[] = {
             TMainMenu::LOAD_GAME_ID, TMainMenu::SAVE_GAME_ID, TMainMenu::RESTART_ID,
             TMainMenu::MAIN_MENU_ID, TMainMenu::QUIT_ID
         };

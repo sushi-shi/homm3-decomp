@@ -1,6 +1,7 @@
 #ifndef HOMM3_SPELLBOOKWINDOW_H
 #define HOMM3_SPELLBOOKWINDOW_H
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "spell_type.h"
@@ -103,7 +104,7 @@ public:
     TSpellbookWindow(const hero& h, const armyGroup* g,
                      TSpellContext context, TSpecialTerrainType magicTerrain);
     virtual ~TSpellbookWindow();
-    virtual int Open(int newPriority, bool update);
+    virtual i32 Open(i32 newPriority, bool update);
     virtual void Close(bool update);
 
     void SetSchool(TSpellSchool school)
@@ -112,7 +113,7 @@ public:
         LastSchool = school;
     }
 
-    unsigned GetSchool() const
+    u32 GetSchool() const
     {
         return School;
     }
@@ -126,12 +127,12 @@ public:
         LastContext = context;
     }
 
-    unsigned GetContextMask() const
+    u32 GetContextMask() const
     {
         return ContextMask;
     }
-    void GotoPage(int page);
-    int GetPage() const;
+    void GotoPage(i32 page);
+    i32 GetPage() const;
 
     void PreviousPage()
     {
@@ -143,7 +144,7 @@ public:
         GotoPage(Page + 1);
     }
     static void Reset();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
 private:
     // Where everything is, and how many spells a page holds.
@@ -153,8 +154,8 @@ private:
     const armyGroup* const EnemyGroup;
     const TSpecialTerrainType m_magicTerrain;
     TSpellSchool School;
-    unsigned ContextMask;
-    int Page;
+    u32 ContextMask;
+    i32 Page;
     // The spell of each slot of the page, eSpellNone when empty.
     SpellID SpellMap[HD_SPELLS_PER_PAGE];
     iconWidget** SpellLevelWidgets;
@@ -167,21 +168,21 @@ private:
     bitmapBackedTextWidget* RolloverWidget;
     static TSpellContext LastContext;
     static TSpellSchool LastSchool;
-    static int LastPage;
+    static i32 LastPage;
     static THeroID LastHero;
 
     std::string get_spell_description(SpellID spell,
                                       const hero* current_hero,
                                       bool rollover);
 
-    int convertID2HelpID(int id) const;
-    static int GetPositionFromSchool(unsigned school_mask);
-    static TSpellSchool GetSchoolFromPosition(int j);
-    void DisplayNewSchool(int position);
+    i32 convertID2HelpID(i32 id) const;
+    static i32 GetPositionFromSchool(u32 school_mask);
+    static TSpellSchool GetSchoolFromPosition(i32 j);
+    void DisplayNewSchool(i32 position);
     static const TLayout& ChooseLayout();
-    int SpellsPerPage() const;
+    i32 SpellsPerPage() const;
     // The slot of a spell icon widget, or -1.
-    int SpellSlot(int id) const;
+    i32 SpellSlot(i32 id) const;
     // A page or school change shows the page turning.
     bool AnimatesPages() const;
 };

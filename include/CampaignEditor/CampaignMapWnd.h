@@ -10,6 +10,7 @@
 #include <memory>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "bitmap16.h"
 #include "bitmap816.h"
 #include "resourceptr.h"
@@ -21,8 +22,8 @@ class TCampaign;
 class TCampaignMapWndClient {
 public:
     virtual const TCampaign* getCampaign() = 0;
-    virtual void selectScenario(int scenario) = 0;
-    virtual void editScenario(int scenario) = 0;
+    virtual void selectScenario(i32 scenario) = 0;
+    virtual void editScenario(i32 scenario) = 0;
 };
 
 class TCampaignMapWnd : public CWnd {
@@ -60,13 +61,13 @@ private:
     };
 
     void _removeTool();
-    void _addTool(unsigned int scenario);
-    unsigned int _getScenario(const CPoint& point);
+    void _addTool(u32 scenario);
+    u32 _getScenario(const CPoint& point);
 
     TCampaignMapWndClient* _m_pClient;
-    unsigned int _m_selectedScenario;
+    u32 _m_selectedScenario;
     std::auto_ptr<CToolTipCtrl> _m_pToolTip;
-    unsigned int _m_toolScenario;
+    u32 _m_toolScenario;
     T16bppDIBSection _m_bitmap;
     TResourcePtr<Bitmap16Bit> _m_pMapImage;
     std::vector<TRegionImages> _m_regionImages;

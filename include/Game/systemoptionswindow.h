@@ -1,6 +1,7 @@
 #ifndef HOMM3_SYSTEMOPTIONSWINDOW_H
 #define HOMM3_SYSTEMOPTIONSWINDOW_H
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 
 // Buttons return the same game commands as the keyboard shortcuts.
@@ -14,14 +15,14 @@ public:
     // The HD edition opens the window from the main and new game menus
     // with F5, without the game's commands (UI.MainMenu.ShowSysMenu).
     static void ShowOutsideGame();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
     bool bPrefsChanged;
 
     void UpdateSystemOptions(bool bFirstUpdate);
 
 private:
-    int quickCombatSave;
+    i32 quickCombatSave;
 
 public:
     enum EOtherWidgetIDs {
@@ -85,7 +86,7 @@ public:
     };
 
 private:
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 extern THelpText gSystemOptionsHelp[48];

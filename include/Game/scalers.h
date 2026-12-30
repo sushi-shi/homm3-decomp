@@ -1,17 +1,18 @@
 #ifndef HOMM3_SCALERS_H
 #define HOMM3_SCALERS_H
 
+#include "fixed_ints.h"
 #include "platform.h"
 
 // A picture of 32-bit pixels, 0x00RRGGBB: blue in the lowest byte, the
 // top byte without meaning. pitch counts pixels from one row to the next.
 struct TPixelPlane {
-    unsigned long* bits;
-    int width;
-    int height;
-    int pitch;
+    u32* bits;
+    i32 width;
+    i32 height;
+    i32 pitch;
 
-    unsigned long* Row(int y) const { return bits + y * pitch; }
+    u32* Row(i32 y) const { return bits + y * pitch; }
 };
 
 // How a sharpening pass after the bilinear one weighs a pixel against
@@ -113,13 +114,13 @@ public:
     ~TScalerThreads();
 
     // threads counts the calling one; 1 or less starts no worker.
-    void Start(int threads);
+    void Start(i32 threads);
     void Stop();
-    int Threads() const { return m_workers + 1; }
+    i32 Threads() const { return m_workers + 1; }
 
     // A band has at least minimumRows rows, so a short rectangle uses
     // fewer threads.
-    void Run(const TScalePass& pass, const RECT& out, int minimumRows);
+    void Run(const TScalePass& pass, const RECT& out, i32 minimumRows);
 
 private:
     struct TWorker {
@@ -135,7 +136,7 @@ private:
 
     enum { MAX_WORKERS = 15 };
     TWorker m_worker[MAX_WORKERS];
-    int m_workers;
+    i32 m_workers;
     const TScalePass* m_pass;
     volatile bool m_stopping;
 };

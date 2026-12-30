@@ -6,6 +6,8 @@
 #include <bitset>
 #include <iterator>
 
+#include "fixed_ints.h"
+
 template <size_t N>
 class TBitsetIterator {
 public:
@@ -24,7 +26,7 @@ public:
         ++_m_pos;
         return *this;
     }
-    TBitsetIterator operator++(int)
+    TBitsetIterator operator++(i32)
     {
         TBitsetIterator result = *this;
         ++_m_pos;
@@ -87,7 +89,7 @@ inline bool operator!=(const TConstBitsetIterator<N>& left,
 }
 
 template<size_t N>
-inline int operator-(const TConstBitsetIterator<N>& left,
+inline i32 operator-(const TConstBitsetIterator<N>& left,
                      const TConstBitsetIterator<N>& right)
 {
     return left.m_position - right.m_position;

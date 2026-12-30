@@ -36,11 +36,11 @@
 
 // The grid lines stay on the cached battlefield until the background
 // or a shaded area is redrawn.
-int bGridWasShowing = 0;
+i32 bGridWasShowing = 0;
 
 static void get_creature_spell_message(char* buffer,
                                        const army* current_army,
-                                       long current_hex)
+                                       i32 current_hex)
 {
     if (!combatManager::ValidHex(current_hex)) {
         buffer[0] = 0;
@@ -48,7 +48,7 @@ static void get_creature_spell_message(char* buffer,
     }
 
     army* targetArmy;
-    int currentSide = current_army->get_controlling_side();
+    i32 currentSide = current_army->get_controlling_side();
     switch (current_army->armyType) {
     case eCreatureArchangel:
         targetArmy = gpCombatManager->find_resurrection_target(
@@ -113,7 +113,7 @@ static void get_creature_spell_message(char* buffer,
 }
 
 // The high end selects the precision for both ends of a damage range.
-static std::string format_rounded(long amount, long high)
+static std::string format_rounded(i32 amount, i32 high)
 {
     if (high < 1000)
         return format_string(
@@ -122,8 +122,8 @@ static std::string format_rounded(long amount, long high)
 
     if (high < 10000) {
         amount = (amount + 50) / 100;
-        long whole = amount / 10;
-        long fraction = amount % 10;
+        i32 whole = amount / 10;
+        i32 fraction = amount % 10;
         if (fraction == 0) {
             return format_string(
                 "%dk",
@@ -142,12 +142,12 @@ static std::string format_rounded(long amount, long high)
 static std::string get_estimated_damage(const army* currArmy,
                                         army* target,
                                         bool ranged,
-                                        long distance)
+                                        i32 distance)
 {
     // Retail bug: With Basic Forgetfulness the shot uses half the
     // shooters (at least one). The preview still counts the whole stack.
-    long low = currArmy->sMonInfo.damageLowBound * currArmy->numTroops;
-    long high = currArmy->sMonInfo.damageHighBound * currArmy->numTroops;
+    i32 low = currArmy->sMonInfo.damageLowBound * currArmy->numTroops;
+    i32 high = currArmy->sMonInfo.damageHighBound * currArmy->numTroops;
     std::string result;
 
     if (currArmy->spellInfluence[eSpellBless]
@@ -186,7 +186,7 @@ bool combatManager::show_creature_spell_error(
 
     hexcell* tcell;
     army* targetArmy;
-    int i;
+    i32 i;
 
     tcell = &cell[lastCellIndex];
     targetArmy = tcell->get_army();
@@ -195,8 +195,8 @@ bool combatManager::show_creature_spell_error(
             return false;
         }
         for (i = tcell->iBodiesInHex - 1; i >= 0; i--) {
-            int deadSide = tcell->deadArmyGroup[i];
-            int deadSlot = tcell->deadArmyIndex[i];
+            i32 deadSide = tcell->deadArmyGroup[i];
+            i32 deadSlot = tcell->deadArmyIndex[i];
             if (deadSide != currControl)
                 continue;
             targetArmy = &Armies[deadSide][deadSlot];
@@ -301,7 +301,7 @@ bool combatManager::show_creature_spell_error(
     return false;
 }
 
-void combatManager::CombatMessage(int command)
+void combatManager::CombatMessage(i32 command)
 {
     if (!bCombatShowIt)
         return;
@@ -314,7 +314,7 @@ void combatManager::CombatMessage(int command)
     if (currentArmy->groupToAttack >= 0 && currentArmy->indexToAttack >= 0)
         targetArmy = &Armies[currentArmy->groupToAttack][currentArmy->indexToAttack];
 
-    long distance;
+    i32 distance;
     switch (command) {
     case SELECT_NULL:
         if (currentArmy->Is(creatureShootingArmy) && currentArmy->sMonInfo.numShots == 0
@@ -346,8 +346,8 @@ void combatManager::CombatMessage(int command)
 
     case SELECT_SPECIAL_ATTACK:
     case SELECT_SPECIAL_ATTACK_BROKEN: {
-        long distance = get_distance(currentArmy->gridIndex,
-                                     targetArmy->gridIndex);
+        i32 distance = get_distance(currentArmy->gridIndex,
+                                    targetArmy->gridIndex);
         if (!gConfig.iCombatViewArmy) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ATTACK_FORMAT], targetArmy->GetName());
         } else if (currentArmy->sMonInfo.numShots == 1) {
@@ -389,7 +389,7 @@ void combatManager::CombatMessage(int command)
     }
 
     case SELECT_ATTACK_WALL: {
-        int wall;
+        i32 wall;
         for (wall = 0; wall < kNumWallTargets; wall++) {
             if (currentArmy->indexToAttack == wallTargets[wall].target_hex) {
                 sprintf(gText, (*GameText)[GENERAL_TEXT_COMBAT_ATTACK_FORMAT],
@@ -459,7 +459,7 @@ void combatManager::SetupGridForArmy(const army* thisArmy)
     gpSearchArray->SeedCombatPosition(thisArmy, thisArmy->get_controlling_side(),
                                       thisArmy->GetSpeed(), InPlacementPhase);
 
-    for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
+    for (i32 i = 0; i < COMBAT_GRID_CELLS; i++) {
         hexcell& current = cell[i];
         if (i == thisArmy->gridIndex) {
             iCurDrawGridShade[i] = 1;
@@ -490,7 +490,7 @@ void combatManager::SetupGridForArmy(const army* thisArmy)
 //                                  +----------------+
 //
 // Restore the bounds of both the old and new marks before shading again.
-int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
+i32 combatManager::UpdateGrid(i32 bPostGridIsClean, i32 bSetupGrid)
 {
     if (IsQuickCombat())
         return 0;
@@ -511,8 +511,8 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
             && !gConfig.bCombatShowEntireGrid && !DebugShowBlockedHexes)
         return 0;
 
-    int i;
-    unsigned char update = 0;
+    i32 i;
+    u8 update = 0;
 
     if (DebugShowBlockedHexes) {
         for (i = 0; i < COMBAT_GRID_CELLS; i++) {
@@ -663,14 +663,14 @@ void combatManager::DrawBackground()
 //   +----45----+----45----+----45----+
 //   |   hex 0  |   hex 1  |   hex 2  | ...
 //   +----------+----------+----------+
-void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
-                                    const std::vector<long>& hexes,
+void combatManager::UpdateMouseGrid(i32 iNewMouseGridIndex,
+                                    const std::vector<i32>& hexes,
                                     bool forceUpdate)
 {
     TBattleView field;
-    static int iLastMouseGridIndex = INVALID_HEX_INDEX;
+    static i32 iLastMouseGridIndex = INVALID_HEX_INDEX;
 
-    static std::vector<long> old_hexes;
+    static std::vector<i32> old_hexes;
 
     if (bBattleOver)
         return;
@@ -681,9 +681,9 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     if (iNewMouseGridIndex == iLastMouseGridIndex && !forceUpdate)
         return;
 
-    int i;
+    i32 i;
     hexcell* tcell;
-    int iCopyHeight;
+    i32 iCopyHeight;
     for (i = 0; i < old_hexes.size(); ++i) {
         tcell = &cell[old_hexes[i]];
         iCopyHeight = COMBAT_HEX_HEIGHT;
@@ -697,8 +697,8 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
         tcell->background_offset = -1;
     }
 
-    unsigned char offset_used[COMBAT_MOUSE_HEX_COUNT];
-    int offset = 0;
+    u8 offset_used[COMBAT_MOUSE_HEX_COUNT];
+    i32 offset = 0;
     memset(offset_used, 0, sizeof(offset_used));
     for (i = 0; i < hexes.size(); ++i) {
         tcell = &cell[hexes[i]];
@@ -724,7 +724,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     }
 
     SLimitData SaveExtent = Extent;
-    int iSaveLimitToExtent = LimitToExtent;
+    i32 iSaveLimitToExtent = LimitToExtent;
     Extent = heroWindowManager::NullLimits;
     LimitToExtent = 1;
 
@@ -759,13 +759,13 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
         old_hexes.push_back(hexes[i]);
 }
 
-void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
-                                    int bAllowDuringAction)
+void combatManager::UpdateMouseGrid(i32 iNewMouseGridIndex,
+                                    i32 bAllowDuringAction)
 {
     if (gbProcessingCombatAction && !bAllowDuringAction)
         return;
 
-    std::vector<long> hexes;
+    std::vector<i32> hexes;
     if (!ValidHex(iNewMouseGridIndex)
             || InInvisibleColumn(iNewMouseGridIndex))
         iNewMouseGridIndex = INVALID_HEX_INDEX;
@@ -794,7 +794,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
 // over it afterward. Chat and status panels are drawn last.
 void combatManager::DrawFrame(bool update,
                               bool bLimitCreatureEffect,
-                              bool bLimitDraw, int iDelay,
+                              bool bLimitDraw, i32 iDelay,
                               bool bRefreshBackground,
                               bool bDoDelayTil)
 {
@@ -806,8 +806,8 @@ void combatManager::DrawFrame(bool update,
     if (!bCombatShowIt)
         return;
 
-    int column;
-    int row;
+    i32 column;
+    i32 row;
     SLimitData temp_limits;
 
     if (bLimitCreatureEffect) {
@@ -905,9 +905,9 @@ void combatManager::DrawFrame(bool update,
                        traits.x, traits.y);
         }
 
-        int xStart;
-        int xStop;
-        int xChange;
+        i32 xStart;
+        i32 xStop;
+        i32 xChange;
         if (fortificationLevel > eFortificationNone && row >= 6) {
             xStart = COMBAT_GRID_LAST_COLUMN;
             xStop = -1;
@@ -918,11 +918,11 @@ void combatManager::DrawFrame(bool update,
             xChange = 1;
         }
 
-        for (int drawPriority = 0; drawPriority <= DP_MAX;
+        for (i32 drawPriority = 0; drawPriority <= DP_MAX;
                 drawPriority++) {
             for (column = xStart; column != xStop;
                     column += xChange) {
-                const int hex_index = GetHexIndex(column, row);
+                const i32 hex_index = GetHexIndex(column, row);
 
                 if (fortificationLevel > eFortificationNone
                         && drawPriority == DP_WALLS)
@@ -962,7 +962,7 @@ void combatManager::DrawFrame(bool update,
         GameTime::DelayTil(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]);
         glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::NextFrameTime(
             glTimers[GLOBAL_ANIMATION_TIMER_SLOT],
-            static_cast<long>(
+            static_cast<i32>(
                 iDelay
                 * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
     }
@@ -980,7 +980,7 @@ void combatManager::DrawFrame(bool update,
         LimitToExtent = 0;
 }
 
-void combatManager::DrawObstacleAt(int hex_index)
+void combatManager::DrawObstacleAt(i32 hex_index)
 {
     hexcell& tcell = cell[hex_index];
     if (!(tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN))
@@ -1004,15 +1004,15 @@ void combatManager::DrawObstacleAt(int hex_index)
 //               | left  | wall hex | right |
 //               +-------+----------+-------+
 //                       x         x + 44
-void combatManager::DrawWallAt(int hex_index, int dx)
+void combatManager::DrawWallAt(i32 hex_index, i32 dx)
 {
     const TWallTraits* const wt_table = akWallTraits[combatTown->townType];
 
-    for (int wall = eWallSectionDoor; wall < kNumWallSections; wall++) {
+    for (i32 wall = eWallSectionDoor; wall < kNumWallSections; wall++) {
         const TWallTraits& traits = wt_table[wall];
-        int frame = wall_frame[wall];
+        i32 frame = wall_frame[wall];
         Bitmap816* image = wallImages[wall][frame];
-        int wallHex = traits.hex;
+        i32 wallHex = traits.hex;
         if (wallHex == INVALID_HEX_INDEX || !image)
             continue;
         if (wall == eWallSectionMainBuilding
@@ -1036,7 +1036,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                     archer = &Archers[eArcherUpperTower];
 
                 if (archer->Sprite) {
-                    int drawX;
+                    i32 drawX;
                     if (archer->Facing == FACING_LEFT) {
                         drawX = archer->X
                                 - (archer->Sprite->GetWidth()
@@ -1054,7 +1054,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                         if (archer->type == eCreatureMedusa)
                             drawX += 5;
                     }
-                    int drawY = archer->Y - army::OFFSET_Y;
+                    i32 drawY = archer->Y - army::OFFSET_Y;
 
                     DrawArcher(
                         archer->Sprite, archer->Sequence, archer->Frame,
@@ -1074,7 +1074,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                         - RowIsOdd(GridY(wallHex))
                     || (hex_index == wallHex && !GridY(wallHex))) {
                 const hexcell& c = cell[wallHex];
-                const int sw = c.hexULX - traits.x;
+                const i32 sw = c.hexULX - traits.x;
                 if (sw > 0)
                     DrawWall(image, 0, 0, sw, image->GetHeight(),
                              traits.x, traits.y);
@@ -1082,8 +1082,8 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                     == wallHex - dx * COMBAT_GRID_ROW_STRIDE + 1
                         - RowIsOdd(GridY(wallHex))) {
                 const hexcell& c = cell[wallHex];
-                const int sx = c.hexULX - traits.x + COMBAT_HEX_WIDTH;
-                const int sw = image->GetWidth()
+                const i32 sx = c.hexULX - traits.x + COMBAT_HEX_WIDTH;
+                const i32 sw = image->GetWidth()
                                - (c.hexULX - traits.x + COMBAT_HEX_WIDTH);
                 if (sw > 0)
                     DrawWall(image, sx, 0, sw, image->GetHeight(),
@@ -1092,9 +1092,9 @@ void combatManager::DrawWallAt(int hex_index, int dx)
 
             if (hex_index == wallHex) {
                 const hexcell& c = cell[wallHex];
-                int sourceX = c.hexULX - traits.x;
-                int width = COMBAT_HEX_WIDTH;
-                int dx = c.hexULX;
+                i32 sourceX = c.hexULX - traits.x;
+                i32 width = COMBAT_HEX_WIDTH;
+                i32 dx = c.hexULX;
                 if (sourceX < 0) {
                     dx = traits.x;
                     width += sourceX;
@@ -1110,24 +1110,24 @@ void combatManager::DrawWallAt(int hex_index, int dx)
 }
 
 // A double-wide corpse is recorded in both hexes. Draw it only once.
-void combatManager::DrawDeadOccupants(int index)
+void combatManager::DrawDeadOccupants(i32 index)
 {
     hexcell& tcell = cell[index];
-    for (int body = 0; body < tcell.iBodiesInHex; body++) {
+    for (i32 body = 0; body < tcell.iBodiesInHex; body++) {
         army* dead = tcell.get_dead_army(body);
         if (tcell.deadPartOfDouble[body] != dead->facing)
             dead->DrawToBuffer(tcell.refX, tcell.refY, 0);
     }
 }
 
-void combatManager::DrawOccupant(int index, int iDrawPriority,
-                                 int bNumBoxOnly)
+void combatManager::DrawOccupant(i32 index, i32 iDrawPriority,
+                                 i32 bNumBoxOnly)
 {
     if (!ValidHex(index))
         return;
 
     const hexcell& hex = cell[index];
-    int row = GridY(index);
+    i32 row = GridY(index);
     army* occupant = hex.get_army();
     if (iDrawPriority != DP_ALL
             && iDrawPriority != occupant->iDrawPriority)
@@ -1146,7 +1146,7 @@ void combatManager::DrawOccupant(int index, int iDrawPriority,
             DrawMoatOverlay(index);
 
         if (occupant->Is(creatureDoubleWide)) {
-            int front = index + occupant->OffsetToFront();
+            i32 front = index + occupant->OffsetToFront();
             if (front == moatCell[row]
                     || (moatIsWide && front == moat2Cell[row]))
                 DrawMoatOverlay(front);
@@ -1157,8 +1157,8 @@ void combatManager::DrawOccupant(int index, int iDrawPriority,
 }
 
 // A waiting archer uses the highlight color only during its own turn.
-int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
-                              int x, int y, SLimitData* psLimitData,
+i32 combatManager::DrawArcher(const CSprite* sprite, i32 sequence, i32 frame,
+                              i32 x, i32 y, SLimitData* psLimitData,
                               bool isFlipped,
                               bool colorRow)
 {
@@ -1179,7 +1179,7 @@ int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
             return 0;
     }
 
-    unsigned int paletteIndex = 0;
+    u32 paletteIndex = 0;
     if (colorRow)
         paletteIndex = 96;
     sprite->DrawCreature(
@@ -1188,9 +1188,9 @@ int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
     return 1;
 }
 
-int combatManager::DrawCreature(const CSprite* sprite, int sequence, int frame,
-                                int x, int y, SLimitData* psLimitData, int id,
-                                bool isFlipped, int iColor)
+i32 combatManager::DrawCreature(const CSprite* sprite, i32 sequence, i32 frame,
+                                i32 x, i32 y, SLimitData* psLimitData, i32 id,
+                                bool isFlipped, i32 iColor)
 {
     TBattleView field;
     SLimitData temp_limit_data;
@@ -1215,8 +1215,8 @@ int combatManager::DrawCreature(const CSprite* sprite, int sequence, int frame,
     return 1;
 }
 
-int combatManager::DrawCreatureAlpha(const CSprite* sprite, int sequence,
-    int frame, int x, int y, SLimitData* psLimitData, bool isFlipped, int iColor)
+i32 combatManager::DrawCreatureAlpha(const CSprite* sprite, i32 sequence,
+    i32 frame, i32 x, i32 y, SLimitData* psLimitData, bool isFlipped, i32 iColor)
 {
     TBattleView field;
     SLimitData temp_limit_data;
@@ -1234,12 +1234,12 @@ int combatManager::DrawCreatureAlpha(const CSprite* sprite, int sequence,
     }
     sprite->DrawCreatureAlpha(sequence, frame, 0, 0,
         sprite->GetWidth(), sprite->GetHeight(), &field,
-        x, y, isFlipped, static_cast<unsigned short>(iColor));
+        x, y, isFlipped, static_cast<u16>(iColor));
     return 1;
 }
 
-int combatManager::DrawCombatHero(const CSprite* sprite, int sequence,
-                                  int frame, int x, int y,
+i32 combatManager::DrawCombatHero(const CSprite* sprite, i32 sequence,
+                                  i32 frame, i32 x, i32 y,
                                   SLimitData* psLimitData,
                                   bool isFlipped)
 {
@@ -1266,8 +1266,8 @@ int combatManager::DrawCombatHero(const CSprite* sprite, int sequence,
     return 1;
 }
 
-int combatManager::DrawSpellEffect(const CSprite* sprite, int frame,
-                                   int x, int y,
+i32 combatManager::DrawSpellEffect(const CSprite* sprite, i32 frame,
+                                   i32 x, i32 y,
                                    bool isFlipped,
                                    bool isAlpha)
 {
@@ -1294,8 +1294,8 @@ int combatManager::DrawSpellEffect(const CSprite* sprite, int frame,
     return 1;
 }
 
-int combatManager::DrawSpriteObject(const CSprite* sprite, int frame,
-                                    int x, int y,
+i32 combatManager::DrawSpriteObject(const CSprite* sprite, i32 frame,
+                                    i32 x, i32 y,
                                     bool isFlipped)
 {
     TBattleView field;
@@ -1322,7 +1322,7 @@ int combatManager::DrawSpriteObject(const CSprite* sprite, int frame,
     return 1;
 }
 
-int combatManager::DrawCreatureAndHeroSubwindows()
+i32 combatManager::DrawCreatureAndHeroSubwindows()
 {
     if (mainWindow->m_heroSubWindows[COMBAT_ATTACKER]->IsShown())
         mainWindow->m_heroSubWindows[COMBAT_ATTACKER]->Draw(
@@ -1346,18 +1346,18 @@ int combatManager::DrawCreatureAndHeroSubwindows()
 }
 
 // Obstacles are anchored to their bottom row.
-int combatManager::DrawObstacle(const hexcell& c)
+i32 combatManager::DrawObstacle(const hexcell& c)
 {
     TObstacle& obstacle = Obstacles[c.obstacleIndex];
-    int yOffset = COMBAT_HEX_ROW_STEP * (obstacle.info->height - 1);
+    i32 yOffset = COMBAT_HEX_ROW_STEP * (obstacle.info->height - 1);
     return DrawSpriteObject(
         obstacle.sprite,
         ObstacleAnimationFrame % obstacle.sprite->GetNumFrames(),
         c.hexULX, c.hexULY - yOffset, false);
 }
 
-int combatManager::DrawWall(const Bitmap816* image, int x, int y,
-                            int w, int h, int dx, int dy)
+i32 combatManager::DrawWall(const Bitmap816* image, i32 x, i32 y,
+                            i32 w, i32 h, i32 dx, i32 dy)
 {
     TBattleView field;
     SLimitData psLimitData(dx, dy, dx + w - 1, dy + h - 1);
@@ -1381,7 +1381,7 @@ int combatManager::DrawWall(const Bitmap816* image, int x, int y,
     return 1;
 }
 
-int combatManager::DrawObject(const Bitmap816* image, int x, int y)
+i32 combatManager::DrawObject(const Bitmap816* image, i32 x, i32 y)
 {
     TBattleView field;
     SLimitData psLimitData(x, y,
@@ -1417,7 +1417,7 @@ int combatManager::DrawObject(const Bitmap816* image, int x, int y)
 //           | overlap  |
 //   y + 52  +----------+
 // The high-resolution layout does not draw the moat's front edge.
-int combatManager::DrawMoatOverlay(int index)
+i32 combatManager::DrawMoatOverlay(i32 index)
 {
     if (gScreen.highResolutionLayout)
         return 0;
@@ -1425,7 +1425,7 @@ int combatManager::DrawMoatOverlay(int index)
     const hexcell& tcell = cell[index];
     const TWallTraits& traits =
         akWallTraits[combatTown->townType][eWallSectionMoat];
-    const int moatHeight = 6;
+    const i32 moatHeight = 6;
     SLimitData moat_extent(tcell.hexULX, tcell.hexULY + COMBAT_HEX_ROW_STEP - moatHeight,
                            tcell.hexULX + COMBAT_HEX_WIDTH - 1,
                            tcell.hexULY + COMBAT_HEX_ROW_STEP - 1);
@@ -1450,14 +1450,14 @@ int combatManager::DrawMoatOverlay(int index)
     if (LimitToExtent && !moat_extent.Intersects(Extent))
         return 0;
 
-    int sourceX;
+    i32 sourceX;
     if (traits.x < moat_extent.iMinX)
         sourceX = moat_extent.iMinX - traits.x;
     else {
         sourceX = 0;
         moat_extent.iMinX = traits.x;
     }
-    int sourceY;
+    i32 sourceY;
     if (traits.y < moat_extent.iMinY)
         sourceY = moat_extent.iMinY - traits.y;
     else {
@@ -1476,9 +1476,9 @@ int combatManager::DrawMoatOverlay(int index)
 // creature and archer without changing the screen.
 void combatManager::ComputeMaxExtent()
 {
-    int i;
+    i32 i;
     for (i = 0; i < NUM_SIDES; i++) {
-        for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
+        for (i32 slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             if (bCreatureEffect[i][slot]) {
                 SaveBiggestExtent = true;
                 ComputeExtentOnly = 1;
@@ -1511,7 +1511,7 @@ void combatManager::ComputeMaxExtent()
              obstacle != Obstacles.end(); obstacle++) {
             CSprite* sprite = obstacle->sprite;
             if (sprite && sprite->GetNumFrames() > 1) {
-                int yOffset = COMBAT_HEX_ROW_STEP * (obstacle->info->height - 1);
+                i32 yOffset = COMBAT_HEX_ROW_STEP * (obstacle->info->height - 1);
                 ComputeExtent(
                     sprite, 0, ObstacleAnimationFrame % sprite->GetNumFrames(),
                     cell[obstacle->grid_index].hexULX,
@@ -1526,7 +1526,7 @@ void combatManager::ComputeMaxExtent()
         if (bArcherEffect[i] && archer.Sprite) {
             SaveBiggestExtent = true;
             ComputeExtentOnly = 1;
-            int drawX;
+            i32 drawX;
             if (archer.Facing == FACING_LEFT) {
                 drawX = archer.X
                         - (archer.Sprite->GetWidth() - army::OFFSET_X);
@@ -1543,7 +1543,7 @@ void combatManager::ComputeMaxExtent()
                 if (archer.type == eCreatureMedusa)
                     drawX += 5;
             }
-            int drawY = archer.Y - army::OFFSET_Y;
+            i32 drawY = archer.Y - army::OFFSET_Y;
             DrawArcher(archer.Sprite, archer.Sequence, archer.Frame,
                        drawX, drawY, NULL,
                        archer.Facing == FACING_LEFT, false);
@@ -1560,9 +1560,9 @@ void combatManager::ComputeMaxExtent()
 //
 //   normal    |..####......|
 //   flipped   |......####..|
-void combatManager::ComputeExtent(const CSprite* sprite, int sequence,
-                                  int frame, int x, int y,
-                                  SLimitData* psLimitData, int isFlipped,
+void combatManager::ComputeExtent(const CSprite* sprite, i32 sequence,
+                                  i32 frame, i32 x, i32 y,
+                                  SLimitData* psLimitData, i32 isFlipped,
                                   bool SaveBiggestExtent)
 {
     SLimitData dummy;
@@ -1595,7 +1595,7 @@ void combatManager::CycleCombatScreen()
 {
     ResetLimitCreature();
 
-    int side;
+    i32 side;
     for (side = 0; side < NUM_SIDES; side++) {
         if (cmbtHeroFlag[side] && Heroes[side]) {
             cmbtHeroFlagFrame[side] =
@@ -1605,8 +1605,8 @@ void combatManager::CycleCombatScreen()
         }
     }
 
-    int selector_group;
-    int selector_index;
+    i32 selector_group;
+    i32 selector_index;
     if (m_selectorArmy) {
         selector_group = m_selectorArmy->group;
         selector_index = m_selectorArmy->index;
@@ -1615,8 +1615,8 @@ void combatManager::CycleCombatScreen()
         selector_index = NO_COMBAT_STACK;
     }
 
-    int highlighter_group;
-    int highlighterSlot;
+    i32 highlighter_group;
+    i32 highlighterSlot;
     if (highlighterOn) {
         highlighter_group = cell[highlighterIndex].armyGroup;
         highlighterSlot = cell[highlighterIndex].armyIndex;
@@ -1626,10 +1626,10 @@ void combatManager::CycleCombatScreen()
     }
 
     bool CyclingCreatures = false;
-    unsigned char bCycleMonster[NUM_SIDES][MAX_COMBAT_ARMIES];
+    u8 bCycleMonster[NUM_SIDES][MAX_COMBAT_ARMIES];
     memset(bCycleMonster, 0, sizeof(bCycleMonster));
     for (side = 0; side < NUM_SIDES; side++) {
-        for (int slot = 0; slot < numArmies[side]; slot++) {
+        for (i32 slot = 0; slot < numArmies[side]; slot++) {
             const army* stack = &Armies[side][slot];
             if (!stack->Is(creatureDead)
                     && !stack->IsIncapacitated()
@@ -1655,7 +1655,7 @@ void combatManager::CycleCombatScreen()
     if (highlighter_group != NO_COMBAT_STACK && highlighterSlot != NO_COMBAT_STACK)
         MarkCreatureEffect(highlighter_group, highlighterSlot);
 
-    int nextCmbtHeroFrameType[NUM_SIDES];
+    i32 nextCmbtHeroFrameType[NUM_SIDES];
     for (side = 0; side < NUM_SIDES; side++) {
         nextCmbtHeroFrameType[side] = -1;
         if (!cmbtHero[side])
@@ -1711,7 +1711,7 @@ void combatManager::CycleCombatScreen()
 
     if (CyclingCreatures) {
         for (side = 0; side < NUM_SIDES; side++) {
-            for (int slot = 0; slot < numArmies[side]; slot++) {
+            for (i32 slot = 0; slot < numArmies[side]; slot++) {
                 if (!bCycleMonster[side][slot])
                     continue;
 
@@ -1729,7 +1729,7 @@ void combatManager::CycleCombatScreen()
                         stack->currFrameIndex = 0;
                         stack->iLastFidgetTime = GameTime::Get();
                         if (stack->sMonFrameInfo.iFidgetFrequency > 0) {
-                            stack->iLastFidgetTime = static_cast<unsigned long>(
+                            stack->iLastFidgetTime = static_cast<u32>(
                                 stack->iLastFidgetTime
                                 + (SafeRandom(
                                        0, stack->sMonFrameInfo.iFidgetFrequency) * 0.5
@@ -1741,7 +1741,7 @@ void combatManager::CycleCombatScreen()
         }
     }
 
-    for (int heroSide = 0; heroSide < NUM_SIDES; heroSide++) {
+    for (i32 heroSide = 0; heroSide < NUM_SIDES; heroSide++) {
         if (bHeroEffect[heroSide]) {
             if (nextCmbtHeroFrameType[heroSide] != -1) {
                 cmbtHeroFrameType[heroSide] = nextCmbtHeroFrameType[heroSide];
@@ -1768,7 +1768,7 @@ void combatManager::CycleCombatScreen()
 }
 
 // Play the wince and the spell together, then finish the longer sequence.
-void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
+void combatManager::SpellEffect(i32 effect, army* target_army, i32 iDelay,
                                 bool bDoWince)
 {
     if (IsQuickCombat())
@@ -1786,7 +1786,7 @@ void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
     if (LoadSpellEffect(effect))
         target_army->bShowPowEffect = true;
 
-    int frame = 0;
+    i32 frame = 0;
     if (bDoWince) {
         target_army->currFrameType = cs_wince;
         while (frame < target_army->stdIcon->GetNumFrames(cs_wince)) {
@@ -1814,7 +1814,7 @@ void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
     DrawFrame(true, false, false, iDelay, true, true);
 }
 
-void combatManager::SpellEffect(int effect, int hex, int iDelay,
+void combatManager::SpellEffect(i32 effect, i32 hex, i32 iDelay,
                                 bool leave_last_frame)
 {
     if (IsQuickCombat())
@@ -1830,8 +1830,8 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
 
     LoadSpellEffect(effect);
 
-    int x;
-    int y;
+    i32 x;
+    i32 y;
     switch (traits.m_flags & SPELL_EFFECT_PLACEMENT_MASK) {
     case SPELL_EFFECT_PLACE_BOTTOM:
         x = cell[hex].refX - gCurLoadedSpellIcon->GetWidth() / 2;
@@ -1848,7 +1848,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
     }
 
     force_feedback::start_effect(akSpellEffectTraits[effect].m_immName, 1);
-    for (int frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(); frame++) {
+    for (i32 frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(); frame++) {
         DrawFrame(false, false, false, iDelay, true, true);
         TBattleView field;
         gCurLoadedSpellIcon->DrawSpellEffect(
@@ -1906,7 +1906,7 @@ void combatManager::FindHoverRange()
     InPlacementPhase = false;
 
     SetupGridForArmy(m_hoverRangeStack);
-    int i;
+    i32 i;
     for (i = 0; i < COMBAT_GRID_CELLS; i++)
         m_hoverRange[i] = iCurDrawGridShade[i] ? HOVER_RANGE_REACH : 0;
     for (i = 0; i < COMBAT_GRID_CELLS; i++)
@@ -1942,7 +1942,7 @@ void combatManager::DrawHoverRange()
     if (!m_hoverRangeStack || !m_rangeShade || !m_hoverRangeShade)
         return;
     const bool lighten = gHDOptions.battleLavaShadingWhite && LavaField(cBkgName);
-    for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
+    for (i32 i = 0; i < COMBAT_GRID_CELLS; i++) {
         if (!m_hoverRange[i])
             continue;
         Bitmap816* shade = (m_hoverRange[i] & HOVER_RANGE_REACH)
@@ -1968,7 +1968,7 @@ void combatManager::DrawHoverRange()
 //   defender:  [hex][tail]  or  [tail][hex]
 //
 // False when another stack stands on the hex: its shadow is the attack's.
-bool combatManager::PointerShadowHexes(int hex, std::vector<long>& hexes)
+bool combatManager::PointerShadowHexes(i32 hex, std::vector<i32>& hexes)
 {
     const army* current = get_current_army();
     if (cell[hex].HasArmy() && cell[hex].get_army() != current)
@@ -1980,10 +1980,10 @@ bool combatManager::PointerShadowHexes(int hex, std::vector<long>& hexes)
             hexes.push_back(hex);
         return true;
     }
-    const int behind = currArmyGroup == COMBAT_ATTACKER ? -1 : 1;
-    for (int side = 0; side < 2; side++) {
-        const int tail = side == 0 ? hex + behind : hex - behind;
-        const int column = GridX(tail);
+    const i32 behind = currArmyGroup == COMBAT_ATTACKER ? -1 : 1;
+    for (i32 side = 0; side < 2; side++) {
+        const i32 tail = side == 0 ? hex + behind : hex - behind;
+        const i32 column = GridX(tail);
         if (column < COMBAT_GRID_FIRST_PLAYABLE_COLUMN
             || column > COMBAT_GRID_LAST_PLAYABLE_COLUMN)
             continue;

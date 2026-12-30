@@ -130,12 +130,12 @@ TTownGateWindow::~TTownGateWindow()
         delete *it;
 }
 
-void TTownGateWindow::AddTown(int new_town)
+void TTownGateWindow::AddTown(i32 new_town)
 {
     Towns.push_back(new_town);
 }
 
-void TTownGateWindow::UpdateTownLocator(int i)
+void TTownGateWindow::UpdateTownLocator(i32 i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -150,7 +150,7 @@ void TTownGateWindow::UpdateTownLocator(int i)
 
         strcpy(gText, gpGame->GetTownName(Towns[topTown + i]));
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.extra = reinterpret_cast<int>(gText);
+        msg.extra = reinterpret_cast<i32>(gText);
         BroadcastMessage(msg);
 
         msg.codeX = widget::WIDGET_SET_COLOR;
@@ -187,7 +187,7 @@ void TTownGateWindow::UpdateTownLocators()
     msg.extra = widget::WIDGET_DRAWN;
     BroadcastMessage(msg);
 
-    for (int i = 0; i < NUM_TOWN_ENTRIES; ++i)
+    for (i32 i = 0; i < NUM_TOWN_ENTRIES; ++i)
         UpdateTownLocator(i);
 
     DrawWindow(true);
@@ -209,9 +209,9 @@ void TTownGateWindow::DoModal()
 }
 
 // A row selects a town. OK returns its map ID and Cancel returns -1.
-int TTownGateWindow::WindowHandler(message& msg)
+i32 TTownGateWindow::WindowHandler(message& msg)
 {
-    int handled = CAdvPopup::WindowHandler(msg);
+    i32 handled = CAdvPopup::WindowHandler(msg);
     if (handled != 0)
         return handled;
 
@@ -253,7 +253,7 @@ int TTownGateWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-void TTownGateWindow::TownGateSliderCallback(int state, heroWindow* parent_window)
+void TTownGateWindow::TownGateSliderCallback(i32 state, heroWindow* parent_window)
 {
     g_townGatewayScreen->topTown = state;
     g_townGatewayScreen->UpdateTownLocators();
@@ -273,12 +273,12 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
 
     // The player's towns, then those of the allies.
     const playerData* player = gpGame->GetLocalPlayer();
-    const int local = gpGame->GetLocalPlayerGamePos();
-    int i;
+    const i32 local = gpGame->GetLocalPlayerGamePos();
+    i32 i;
     for (i = 0; i < player->numTowns; ++i)
         m_towns.push_back(player->towns[i]);
-    for (i = 0; i < static_cast<int>(gpGame->townPool.size()); ++i) {
-        const int owner = gpGame->townPool[i].playerOwner;
+    for (i = 0; i < static_cast<i32>(gpGame->townPool.size()); ++i) {
+        const i32 owner = gpGame->townPool[i].playerOwner;
         if (owner != local && owner != NO_PLAYER
             && gpGame->GetTeam(owner) == gpGame->GetTeam(local))
             m_towns.push_back(i);
@@ -304,7 +304,7 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
     CSprite* portrait = ResourceManager::GetSprite("itpa.def");
     CSprite* mark = ResourceManager::GetSprite("tp_sel.def");
     for (i = 0; i < ROWS; ++i) {
-        const int y = 163 + i * ROW_HEIGHT;
+        const i32 y = 163 + i * ROW_HEIGHT;
         m_portraits[i] = new iconWidget(32, y, portrait->GetWidth(),
             portrait->GetHeight(), PORTRAIT_ID + i, "itpa.def", 0);
         Widgets.push_back(m_portraits[i]);
@@ -319,14 +319,14 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
     ResourceManager::Dispose(portrait);
     ResourceManager::Dispose(mark);
 
-    const int count = static_cast<int>(m_towns.size());
+    const i32 count = static_cast<i32>(m_towns.size());
     slider* scroll = new slider(277, 163, SLIDER_FRAME_SIZE, ROWS * ROW_HEIGHT,
         SLIDER_ID, count - ROWS + 1, SliderMoved, slider::BROWN, 18);
     Widgets.push_back(scroll);
 
     Bitmap816* box = ResourceManager::GetBitmap816("Box64x30.pcx");
-    const int boxWidth = box ? box->GetWidth() : 66;
-    const int boxHeight = box ? box->GetHeight() : 32;
+    const i32 boxWidth = box ? box->GetWidth() : 66;
+    const i32 boxHeight = box ? box->GetHeight() : 32;
     ResourceManager::Dispose(box);
     Widgets.push_back(new bitmapBorder(31, 482, boxWidth, boxHeight,
         NO_WIDGET_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
@@ -354,7 +354,7 @@ TTownPortalWindow::~TTownPortalWindow()
     g_townPortalWindow = NULL;
 }
 
-int TTownPortalWindow::Choose()
+i32 TTownPortalWindow::Choose()
 {
     DoModal(false);
     return m_marked < 0 ? NO_TOWN_ID : m_towns[m_marked];
@@ -369,8 +369,8 @@ bool TTownPortalWindow::Greyed(const town* entry) const
 // The rows from m_top, the marked town framed.
 void TTownPortalWindow::ShowRows()
 {
-    const int count = static_cast<int>(m_towns.size());
-    for (int i = 0; i < ROWS; ++i) {
+    const i32 count = static_cast<i32>(m_towns.size());
+    for (i32 i = 0; i < ROWS; ++i) {
         m_marks[i]->SetIconFrame(0);
         if (m_top + i >= count) {
             m_portraits[i]->SetIconFrame(0);
@@ -388,7 +388,7 @@ void TTownPortalWindow::ShowRows()
     DrawWindow(true);
 }
 
-void TTownPortalWindow::SliderMoved(int position, heroWindow*)
+void TTownPortalWindow::SliderMoved(i32 position, heroWindow*)
 {
     if (!g_townPortalWindow)
         return;
@@ -398,7 +398,7 @@ void TTownPortalWindow::SliderMoved(int position, heroWindow*)
 
 // The radar shows the marked town; OK waits for a town that can be
 // reached on the player's own turn.
-void TTownPortalWindow::Mark(int index)
+void TTownPortalWindow::Mark(i32 index)
 {
     m_marked = index;
     const town* entry = gpGame->GetTown(m_towns[index]);
@@ -411,13 +411,13 @@ void TTownPortalWindow::Mark(int index)
     ShowRows();
 }
 
-int TTownPortalWindow::WindowHandler(message& msg)
+i32 TTownPortalWindow::WindowHandler(message& msg)
 {
     if (msg.id != MESSAGE_WIDGET)
         return MESSAGE_DISPATCH_CONSUME;
-    const int row = msg.codeY - MARK_ID;
+    const i32 row = msg.codeY - MARK_ID;
     const bool onRow = row >= 0 && row < ROWS
-        && m_top + row < static_cast<int>(m_towns.size());
+        && m_top + row < static_cast<i32>(m_towns.size());
     switch (msg.codeX) {
     case widget::WIDGET_DESELECT:
         if (msg.codeY == DIALOG_RETURN_CANCEL) {

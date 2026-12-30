@@ -139,7 +139,7 @@ void InitializeAdvObjectTypeTraitsTable()
     static TAutoArrayPtr<char> pAutoNameBuf;
 
     TAdvObjectTypeTraits* row = aAdvObjectTypeTraitsImp;
-    int i;
+    i32 i;
     for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; i++, row++) {
         row->m_approachFromAnyDirection = false;
         row->m_clearedOnVisit = false;
@@ -149,7 +149,7 @@ void InitializeAdvObjectTypeTraitsTable()
         row->m_baseType = i;
     }
 
-    int j;
+    i32 j;
     for (j = 0; j < sizeof(g_adventureObjectBaseTypes)
                         / sizeof(g_adventureObjectBaseTypes[0]); j += 2) {
         aAdvObjectTypeTraitsImp[g_adventureObjectBaseTypes[j]]
@@ -179,8 +179,8 @@ void InitializeAdvObjectTypeTraitsTable()
         throw TRuntimeError();
 
     assert(pTextResource->GetNumberOfStrings() >= ADVENTURE_OBJECT_TRAIT_COUNT);
-    unsigned int total = 0;
-    unsigned int line;
+    u32 total = 0;
+    u32 line;
     for (line = 0; line < ADVENTURE_OBJECT_TRAIT_COUNT; ++line)
         total += strlen(pTextResource->GetText(line)) + 1;
 
@@ -191,7 +191,7 @@ void InitializeAdvObjectTypeTraitsTable()
     char* next = pAutoNameBuf.get();
     for (line = 0; line < ADVENTURE_OBJECT_TRAIT_COUNT; ++line) {
         const char* text = pTextResource->GetText(line);
-        unsigned int size = strlen(text) + 1;
+        u32 size = strlen(text) + 1;
         memcpy(next, text, size);
         aAdvObjectTypeTraitsImp[line].m_name = next;
         next += size;

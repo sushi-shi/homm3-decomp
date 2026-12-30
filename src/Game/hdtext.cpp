@@ -6,7 +6,7 @@
 #include "hdoptions.h"
 
 // The oldest language file this edition reads (Version).
-static const int kHDOldestTextVersion = 5004385;
+static const i32 kHDOldestTextVersion = 5004385;
 
 // The chosen language and the English texts behind it. Without the HD
 // data folder both stay empty and every text is the caller's.
@@ -35,7 +35,7 @@ const char* HDText(const char* key, const char* english)
     return text;
 }
 
-int HDTextCodePage()
+i32 HDTextCodePage()
 {
     return g_texts.GetInt("CodePage", 0, g_englishTexts.GetInt("CodePage", 0, 1252));
 }

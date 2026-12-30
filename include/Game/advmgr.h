@@ -1,6 +1,7 @@
 #ifndef HOMM3_ADVMGR_H
 #define HOMM3_ADVMGR_H
 
+#include "fixed_ints.h"
 #include "playercount.h"
 
 #include <vector>
@@ -66,18 +67,18 @@ struct TObjectPanelMessage {
 
     TObjectPanelMessage();
     TObjectPanelMessage(ELayout layout_, const char* text_,
-                        int resource1 = const_no_resource, long qualifier1 = 0,
-                        int resource2 = const_no_resource, long qualifier2 = 0);
+                        i32 resource1 = const_no_resource, i32 qualifier1 = 0,
+                        i32 resource2 = const_no_resource, i32 qualifier2 = 0);
     // A dialog text up to its first line break.
     static std::string FirstLine(const char* text);
 };
 
 // QuickInfo indexes these names by terrain type on empty ground.
 extern const char* gTerrainNames[];
-extern int giCurWatchPlayer;
-extern int giDebugLevel;
+extern i32 giCurWatchPlayer;
+extern i32 giDebugLevel;
 // Show the computer player's route during AI_AttemptMove.
-extern int giShowComputerRoute;
+extern i32 giShowComputerRoute;
 
 bool InitializeCreatureGeneratorNames();
 bool InitializeExtraInfoText();
@@ -90,12 +91,12 @@ extern const char* gCreatureGenerator4Names[];
 // Mine descriptions 0..6 follow resource order. Row 7 is the abandoned mine.
 extern const char* gMineDescriptions[ABANDONED + 1];
 // Daily yields and capture messages in resource order.
-extern int gMineCharacteristics[NUM_RESOURCES];
+extern i32 gMineCharacteristics[NUM_RESOURCES];
 extern const char* gMineEventText[];
 // ShowRoute looks up the arrow frame by outgoing then incoming direction.
 // A route value of zero means no arrow and one marks the destination.
 // DrawArrow subtracts one from every nonzero value to get a sprite frame.
-extern signed char gbArrow[MAP_DIRECTION_COUNT][MAP_DIRECTION_COUNT];
+extern i8 gbArrow[MAP_DIRECTION_COUNT][MAP_DIRECTION_COUNT];
 
 // Pending action for DoAdvCommand.
 enum EAdvCommand {
@@ -114,22 +115,22 @@ enum EAdvCommand {
 
 extern _SAMPLE* hWalkSample;
 extern sample* newWalkSample;
-extern int gbHitEvent;
-extern int gbLowMemory;
+extern i32 gbHitEvent;
+extern i32 gbLowMemory;
 
-extern int giOverviewReturnAction;
-extern int giOverviewReturnActionExtra;
+extern i32 giOverviewReturnAction;
+extern i32 giOverviewReturnActionExtra;
 
 extern bool gbFollowPlayerMode;
-extern int gbBlackoutPlayer;
+extern i32 gbBlackoutPlayer;
 extern bool gbGoSolo;
 
-extern int giSoloPos;
+extern i32 giSoloPos;
 
-extern int gbLastCheaterState;
-extern int gbLastDebugState;
+extern i32 gbLastCheaterState;
+extern i32 gbLastDebugState;
 
-extern unsigned long giForceSwitchMusic;
+extern u32 giForceSwitchMusic;
 class philAI;
 extern philAI* gpPhilAI;
 
@@ -137,10 +138,10 @@ extern philAI* gpPhilAI;
 #define END_GAME_FORCE_VICTORY 1
 #define END_GAME_FORCE_DEFEAT 2
 
-void CheckEndGame(int bForceWin);
+void CheckEndGame(i32 bForceWin);
 
 // Main checks for game over before and after dispatching messages.
-extern int gbGameOver;
+extern i32 gbGameOver;
 
 // A town selection in Kingdom Overview returns the town ID in
 // giOverviewReturnActionExtra and suppresses the screen fade.
@@ -285,7 +286,7 @@ enum e_looping_sound_id {
 struct soundNode {
 public:
     e_looping_sound_id soundId;
-    int priority;
+    i32 priority;
 };
 
 enum type_adventure_cursor {
@@ -329,14 +330,14 @@ class NewmapCell;
 class CSprite;
 
 // Bit mask for the player whose map we are viewing.
-extern unsigned char giCurWatchPlayerBit;
+extern u8 giCurWatchPlayerBit;
 
-extern int gbDrawingPuzzle;
+extern i32 gbDrawingPuzzle;
 
 // Force the map origin to (0, 0) and draw a full shroud.
-extern int gbAllBlack;
+extern i32 gbAllBlack;
 
-extern int bSpecialHideCursor;
+extern i32 bSpecialHideCursor;
 
 // EraseAndFizzle suspends color cycling until the animation finishes.
 extern bool ColorCyclingEnabled;
@@ -373,9 +374,9 @@ enum EHeroBoatFootprint {
 struct TDrawParts {
 public:
     bool IsValid;
-    int X;
-    int Y;
-    int id;
+    i32 X;
+    i32 Y;
+    i32 id;
 
     TDrawParts() : IsValid(false) {}
 
@@ -534,15 +535,15 @@ public:
     CNetMsgHandler* pNetMsgHandler;
     bool DebugShowFPS;
     bool DebugViewAll;  // bypasses hover ownership checks
-    int advCommand;  // set by map-hover actions
+    i32 advCommand;  // set by map-hover actions
     TAdventureMapWindow* advWindow;
-    unsigned short* pRouteArray;
-    int bShowRoute;  // gates both arrow draw passes
+    u16* pRouteArray;
+    i32 bShowRoute;  // gates both arrow draw passes
     // SeedTo starts over on an invalid search and skips a completed one.
-    int seedingValid;
-    int fullySeeded;
+    i32 seedingValid;
+    i32 fullySeeded;
     // Used to choose the terrain music.
-    int lastTerrain;
+    i32 lastTerrain;
     NewfullMap* map;
     CSprite* groundTileset[kNumTerrainTypes];
     CSprite* riverTileset[kNumRiverTypes];
@@ -557,10 +558,10 @@ public:
     std::vector<resource*> CachedGraphics;
 
     advManager();
-    virtual int Open(int newPriority);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
-    virtual int Main(message& msg);
-    void UpdateScreen(int bAllowIntermediateMouse = 0, int bForceDraw = 0);
+    virtual i32 Main(message& msg);
+    void UpdateScreen(i32 bAllowIntermediateMouse = 0, i32 bForceDraw = 0);
     BlackBoxData* get_black_box(const ExtraInfoUnion* cell) const;
     TreasureData* get_treasure_data(NewmapCell* cell) const;
     void RedrawAdvScreen(bool bUpdate = true, bool bForceSaveBorder = false);
@@ -576,54 +577,54 @@ public:
                         type_point point);
     void TownEvent(NewmapCell* cell, type_point point,
                    bool human_player);
-    int CombatMonsterEvent(class hero* who, TCreatureType monType,
-                           int* numMons, NewmapCell* eventCell,
+    i32 CombatMonsterEvent(class hero* who, TCreatureType monType,
+                           i32* numMons, NewmapCell* eventCell,
                            type_point point, enum TCreatureType monType2,
-                           int numMons2, int numGroups2,
-                           enum TCreatureType monType3, int numMons3,
-                           int numGroups3);
+                           i32 numMons2, i32 numGroups2,
+                           enum TCreatureType monType3, i32 numMons3,
+                           i32 numGroups3);
     void DoWhirlpool(class hero* who);
     bool DoSystemOptions();
-    void HeroLoses(class hero* who, int vanish_sound);
-    void InsertSound(int x, int y, int z, int soundPriority, int soundsType);
+    void HeroLoses(class hero* who, i32 vanish_sound);
+    void InsertSound(i32 x, i32 y, i32 z, i32 soundPriority, i32 soundsType);
     void EraseAndFizzle(NewmapCell* eventCell, type_point point,
-                        int fizzleSound);
-    int ProcessSelect(const message& msg, type_point& trigger_point,
+                        i32 fizzleSound);
+    i32 ProcessSelect(const message& msg, type_point& trigger_point,
                       NewmapCell*& peventCell);
-    int ProcessDeSelect(const message& msg, bool& exitFlag,
+    i32 ProcessDeSelect(const message& msg, bool& exitFlag,
                         type_point& trigger_point, NewmapCell*& peventCell);
-    int ProcessKeyPress(const message& msg, bool& exitFlag,
+    i32 ProcessKeyPress(const message& msg, bool& exitFlag,
                         type_point& trigger_point, NewmapCell*& peventCell);
     void ProcessRadarSelect(const message& msg);
     void ProcessMapSelect(const message& msg, type_point& trigger_point,
                           NewmapCell*& peventCell);
     void EraseObj(NewmapCell* thisCell, type_point point,
                   bool record);
-    void OverrideBottomView(EBottomViewType view, int time);
-    void HideRoute(int bUpdateScreen, int bRemoveTarget, int bChangeButton);
+    void OverrideBottomView(EBottomViewType view, i32 time);
+    void HideRoute(i32 bUpdateScreen, i32 bRemoveTarget, i32 bChangeButton);
     // Reseed clears the cached search. SeedTo supplies the next target.
-    void Reseed(int targetX = 0, int targetY = 0);
+    void Reseed(i32 targetX = 0, i32 targetY = 0);
     void CheckDimNextHeroBut();
-    void CheckAdjacentMon(int* bFoughtBattle);
+    void CheckAdjacentMon(i32* bFoughtBattle);
     void SetInitialMapOrigin();
-    int DoCombat(type_point point, class hero* leftHero,
-                 armyGroup* leftArmyGroup, long iRightPlayer,
+    i32 DoCombat(type_point point, class hero* leftHero,
+                 armyGroup* leftArmyGroup, i32 iRightPlayer,
                  class town* rightTown, class hero* rightHero,
-                 armyGroup* rightArmyGroup, int iSeed = RANDOM_COMBAT_SEED,
+                 armyGroup* rightArmyGroup, i32 iSeed = RANDOM_COMBAT_SEED,
                  bool bFinishHeroes = true, bool alternate_layout = false);
     // A wandering monster turns to face the attacking hero.
     CSprite* monAttackSprites;
     type_point map_origin;
     type_point last_map_hover;
-    int lastHoverX;
-    int lastHoverY;
-    int scrollX;
-    int scrollY;
-    int animFrame;
-    int animCtr;
+    i32 lastHoverX;
+    i32 lastHoverY;
+    i32 scrollX;
+    i32 scrollY;
+    i32 animFrame;
+    i32 animCtr;
     // Pause frame updates and timer catch-up together.
     bool animCtrPaused;
-    int flagFrame;
+    i32 flagFrame;
     CSprite* cursorIcons[kNumHeroClasses];  // indexed by hero class
     CSprite* boatIcons[BOAT_TYPE_COUNT];  // indexed by boat type
     CSprite* boatFrothIcons[BOAT_TYPE_COUNT];  // indexed by boat type
@@ -631,27 +632,27 @@ public:
     CSprite* boatFlagIcons[BOAT_TYPE_COUNT][kNumPlayers];  // [boat type][player owner]
     bool cursorVisible;  // gates map cursor overlays
     // The moving cursor represents a HERO on land and a BOAT at sea.
-    int cursorType;
+    i32 cursorType;
     // Also holds raw hero and boat facings restored from saved games.
-    int cursorDirection;
-    int cursorBaseFrame;
-    int cursorSequence;
-    int cursorFrameCount;
-    int cursorTurning;
-    int cursorDrawn;  // cleared at the start of CompleteDraw
+    i32 cursorDirection;
+    i32 cursorBaseFrame;
+    i32 cursorSequence;
+    i32 cursorFrameCount;
+    i32 cursorTurning;
+    i32 cursorDrawn;  // cleared at the start of CompleteDraw
     bool bCurHeroMobile;
-    int iShowMode;
-    int gbForceCompleteDraw;
+    i32 iShowMode;
+    i32 gbForceCompleteDraw;
     // Object and sequence are -1 when no monster is attacking.
-    int monAttackObjIndex;
-    int monAttackSpriteIndex;
-    int monAttackFlip;
-    int touchedSounds;
+    i32 monAttackObjIndex;
+    i32 monAttackSpriteIndex;
+    i32 monAttackFlip;
+    i32 touchedSounds;
     soundNode soundArray[ADVENTURE_ACTIVE_SOUND_COUNT];
     sample* loopedSample[max_environment_sounds];
     // The flight sound follows one walking sound per terrain.
     sample* cursorSamples[CURSOR_FLIGHT_SAMPLE + 1];
-    int bHeroLogoShowing;
+    i32 bHeroLogoShowing;
     bool bHeroMoving;
     // A turn update resets the current view without clearing the window.
     EBottomViewType CurrentBottomView;
@@ -659,26 +660,26 @@ public:
 private:
     EBottomViewType BottomViewOverride;
 
-    unsigned long BottomViewOverrideEndTime;
-    int BottomViewResource;
-    int BottomViewResourceQty;
+    u32 BottomViewOverrideEndTime;
+    i32 BottomViewResource;
+    i32 BottomViewResourceQty;
     std::string BottomViewText;
     TObjectPanelMessage BottomViewObjectMessage;
     // Per University, a bit for each player whose team has visited it.
-    std::vector<unsigned char> m_universityVisits;
+    std::vector<u8> m_universityVisits;
     // The map was checked since another window was last drawn.
     bool m_mapChecked;
 
 public:
-    int DoNetCombat(class CNetMsg* netMsg);
+    i32 DoNetCombat(class CNetMsg* netMsg);
     void SendHeroTownData(type_point point, hero* leftHero,
-                          armyGroup* leftArmyGroup, long right_player,
+                          armyGroup* leftArmyGroup, i32 right_player,
                           town* rightTown, hero* rightHero,
-                          armyGroup* rightArmyGroup, int iSeed,
-                          int toWhoNetPos, int iWinner,
+                          armyGroup* rightArmyGroup, i32 iSeed,
+                          i32 toWhoNetPos, i32 iWinner,
                           bool bRetreatWin,
                           bool bCombatSurrender);
-    void BVResMsg(const char* cMsg, int iResType, int iResQty);
+    void BVResMsg(const char* cMsg, i32 iResType, i32 iResQty);
     void BVMessage(const char* cMsg);
 
     // An object the local player's hero visits tells its result in a
@@ -696,9 +697,9 @@ public:
     // that team. Kept for the game being played; HD+ saves it in its
     // own block of the saved game, which is not carried over yet.
     void NoteUniversityVisit(const struct type_university* university,
-                             int player);
+                             i32 player);
     bool UniversityKnown(const struct type_university* university,
-                         int player) const;
+                         i32 player) const;
     void ForgetUniversityVisits();
     // The HD edition checks the map (game::RepairMapConsistency) on the
     // local player's turn when the adventure screen is about to be drawn
@@ -708,8 +709,8 @@ public:
     // And once a replay of the turns is over, then redraws the screen.
     void CheckMapAfterReplay();
     void ObjectMessage(const char* text,
-                       int resource1 = const_no_resource, long qualifier1 = 0,
-                       int resource2 = const_no_resource, long qualifier2 = 0,
+                       i32 resource1 = const_no_resource, i32 qualifier1 = 0,
+                       i32 resource2 = const_no_resource, i32 qualifier2 = 0,
                        const TObjectPanelMessage* panel = NULL);
     void ShowObjectPanel(const TObjectPanelMessage& message);
 
@@ -743,7 +744,7 @@ private:
                       bool human_player);
     void PayForArtifact(class hero* current_hero, NewmapCell* cell,
                         type_point point, const char* dialog_text,
-                        short gold_cost, short resource_cost,
+                        i16 gold_cost, i16 resource_cost,
                         bool human_player);
     // The movement-only map event shares Pandora's Box's record and reward
     // machinery but does not prompt for acceptance.
@@ -768,7 +769,7 @@ private:
                             bool human_player);
     void DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
                                 bool human_player);
-    int CreatureBankEvent(class hero* who, NewmapCell* cell,
+    i32 CreatureBankEvent(class hero* who, NewmapCell* cell,
                           const char* cText, type_point point,
                           bool human_player);
     void DoEventCreatureBank(class hero* current_hero, NewmapCell* cell,
@@ -848,7 +849,7 @@ private:
                        bool human_player);
     void DoEventTrainingGrounds(class hero* current_hero, NewmapCell* cell,
                                 bool human_player);
-    void DoTreasureDialog(class hero* current_hero, int amount,
+    void DoTreasureDialog(class hero* current_hero, i32 amount,
                           bool human_player);
     void DoEventTreasure(class hero* current_hero, NewmapCell* cell,
                          type_point point, bool human_player);
@@ -858,7 +859,7 @@ private:
                               const char* question_text,
                               const char* empty_text,
                               const char* reward_text,
-                              unsigned long visited_flag,
+                              u32 visited_flag,
                               type_point point);
     void DoEventWagon(class hero* current_hero, NewmapCell* cell,
                       bool human_player);
@@ -895,13 +896,13 @@ private:
 
 public:
     void ReceiveHeroTownData(class CCombatInitMsg* pCombatInitMsg,
-                             int* iFromWho, type_point& point,
+                             i32* iFromWho, type_point& point,
                              hero** leftHero,
                              armyGroup** leftArmyGroup,
-                             int* right_player, town** rightTown,
+                             i32* right_player, town** rightTown,
                              hero** rightHero,
-                             armyGroup** rightArmyGroup, int* iSeed,
-                             signed char* iWinner,
+                             armyGroup** rightArmyGroup, i32* iSeed,
+                             i8* iWinner,
                              bool* bRetreatWin,
                              bool* bCombatSurrender);
 
@@ -913,95 +914,95 @@ public:
                           map_origin.y + gScreen.heroRow,
                           map_origin.z);
     }
-    void DrawCell(int, int, int, int, int, int, bool);
-    void DrawGround(int srcX, int srcY, int z, int destX, int destY);
-    void DrawUnderlay(int srcX, int srcY, int z, int destX, int destY);
-    void DrawRoad(int srcX, int srcY, int z, int destX, int destY);
-    void DrawRiver(int srcX, int srcY, int z, int destX, int destY);
-    void DrawAdvObjShadow(int srcX, int srcY, int z, int destX, int destY);
-    void DrawAdvObj(int srcX, int srcY, int z, int destX, int destY);
-    void DrawArrow(int srcX, int srcY, int z, int destX, int destY);
-    void DrawArrowShadow(int srcX, int srcY, int z, int destX, int destY);
-    void DrawShroud(int srcX, int srcY, int z, int destX, int destY);
+    void DrawCell(i32, i32, i32, i32, i32, i32, bool);
+    void DrawGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void DrawUnderlay(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void DrawRoad(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void DrawRiver(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void DrawAdvObjShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void DrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void DrawArrow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void DrawArrowShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void DrawShroud(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
     // HD's map grid (UI.MapGrid), switched from the quick menu; off when
     // the game starts.
     bool MapGridShown() const { return m_drawMapGrid; }
     void ShowMapGrid(bool shown) { m_drawMapGrid = shown; }
-    void VWDrawGround(int srcX, int srcY, int z, int destX, int destY);
-    void VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY);
-    void VWDrawRoad(int srcX, int srcY, int z, int destX, int destY);
-    void VWDrawRiver(int srcX, int srcY, int z, int destX, int destY);
-    void VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX,
-                            int destY);
-    void VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY);
-    void VWDrawShroud(int srcX, int srcY, int z, int destX, int destY);
-    void VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY);
-    bool ScanForHeroOrBoat(int srcX, int srcY, int z, TAdventureObjectType type,
+    void VWDrawGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void VWDrawUnderlay(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void VWDrawRoad(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void VWDrawRiver(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void VWDrawAdvObjShadow(i32 srcX, i32 srcY, i32 z, i32 destX,
+                            i32 destY);
+    void VWDrawAdvObj(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void VWDrawShroud(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void VWDrawSymbols(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    bool ScanForHeroOrBoat(i32 srcX, i32 srcY, i32 z, TAdventureObjectType type,
                            TDrawParts (&parts)[HERO_BOAT_PARTS]);
-    bool CheckAdvObjCellRow(int, int, int, int, int, int);
-    void CompleteDraw(int start_x, int start_y, int z,
+    bool CheckAdvObjCellRow(i32, i32, i32, i32, i32, i32);
+    void CompleteDraw(i32 start_x, i32 start_y, i32 z,
                       bool bForceDraw,
                       bool bUpdateBottomView);
     void CompleteDraw(bool bForceDraw);
     void TurnTo(EMapDirection newDirection);
-    void MoveOrigin(int, int);
+    void MoveOrigin(i32, i32);
     void StartCursor(EMapDirection direction);
     void StopCursor(bool standEnd);
-    void DrawCursor(int CellX, int CellY);
-    void DrawCursorShadow(int CellX, int CellY);
+    void DrawCursor(i32 CellX, i32 CellY);
+    void DrawCursorShadow(i32 CellX, i32 CellY);
     void DrawCursorAlpha();
-    void DrawHeroPart(int part, TDrawParts& heroParts, int baseX, int baseY,
-                      int tilex, int tiley, int tilew, int tileh);
-    void DrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX,
-                            int baseY, int tilex, int tiley, int tilew,
-                            int tileh);
-    void DrawBoatPart(int part, TDrawParts& boatParts, int baseX, int baseY,
-                      int tilex, int tiley, int tilew, int tileh);
-    void DrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX,
-                            int baseY, int tilex, int tiley, int tilew,
-                            int tileh);
-    void VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX,
-                        int baseY, int tilex, int tiley, int tilew,
-                        int tileh);
-    void VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX,
-                              int baseY, int tilex, int tiley, int tilew,
-                              int tileh);
-    void VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX,
-                        int baseY, int tilex, int tiley, int tilew,
-                        int tileh);
-    void VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX,
-                              int baseY, int tilex, int tiley, int tilew,
-                              int tileh);
+    void DrawHeroPart(i32 part, TDrawParts& heroParts, i32 baseX, i32 baseY,
+                      i32 tilex, i32 tiley, i32 tilew, i32 tileh);
+    void DrawHeroPartShadow(i32 part, TDrawParts& heroParts, i32 baseX,
+                            i32 baseY, i32 tilex, i32 tiley, i32 tilew,
+                            i32 tileh);
+    void DrawBoatPart(i32 part, TDrawParts& boatParts, i32 baseX, i32 baseY,
+                      i32 tilex, i32 tiley, i32 tilew, i32 tileh);
+    void DrawBoatPartShadow(i32 part, TDrawParts& boatParts, i32 baseX,
+                            i32 baseY, i32 tilex, i32 tiley, i32 tilew,
+                            i32 tileh);
+    void VWDrawHeroPart(i32 part, TDrawParts& heroParts, i32 baseX,
+                        i32 baseY, i32 tilex, i32 tiley, i32 tilew,
+                        i32 tileh);
+    void VWDrawHeroPartShadow(i32 part, TDrawParts& heroParts, i32 baseX,
+                              i32 baseY, i32 tilex, i32 tiley, i32 tilew,
+                              i32 tileh);
+    void VWDrawBoatPart(i32 part, TDrawParts& boatParts, i32 baseX,
+                        i32 baseY, i32 tilex, i32 tiley, i32 tilew,
+                        i32 tileh);
+    void VWDrawBoatPartShadow(i32 part, TDrawParts& boatParts, i32 baseX,
+                              i32 baseY, i32 tilex, i32 tiley, i32 tilew,
+                              i32 tileh);
     void DrawAdventureMapGems();
-    int MoreTreesNear(type_point point);
-    void PuzzleDraw(int startX, int startY, int z, int ultX, int ultY);
+    i32 MoreTreesNear(type_point point);
+    void PuzzleDraw(i32 startX, i32 startY, i32 z, i32 ultX, i32 ultY);
     void ViewPuzzle();
     void UpdateRadar(type_point origin, bool updateFlag,
                      bool bPartialUpdate, bool view_mines,
                      bool view_heros, bool view_towns);
     void UpdateRadar(bool updateFlag, bool bPartialUpdate, bool view_mines,
                      bool view_heroes, bool view_towns);
-    void QuickInfo(int cellX, int cellY, int z);
-    void HeroQuickView(THeroID heroId, int x, int y,
+    void QuickInfo(i32 cellX, i32 cellY, i32 z);
+    void HeroQuickView(THeroID heroId, i32 x, i32 y,
                        bool display_drop_shadow);
-    void TownQuickView(int townId, int x, int y,
+    void TownQuickView(i32 townId, i32 x, i32 y,
                        bool display_drop_shadow);
-    void MonsterQuickView(const NewmapCell* cell, int cellx, int celly);
-    void SetTownContext(int townId, bool waitingPlayer = false,
+    void MonsterQuickView(const NewmapCell* cell, i32 cellx, i32 celly);
+    void SetTownContext(i32 townId, bool waitingPlayer = false,
                         bool update = true);
-    void MobilizeCurrHero(int bInMove = BETWEEN_HERO_MOVES,
+    void MobilizeCurrHero(i32 bInMove = BETWEEN_HERO_MOVES,
                           bool waitingPlayer = false, bool draw_changes = true);
-    void SetHeroContext(THeroID heroId, int bInMove = BETWEEN_HERO_MOVES,
+    void SetHeroContext(THeroID heroId, i32 bInMove = BETWEEN_HERO_MOVES,
                         bool waitingPlayer = false, bool draw_changes = true);
     void DrawRolloverText(const char* text);
-    void SetRolloverText(NewmapCell* testCell, int rx, int ry);
+    void SetRolloverText(NewmapCell* testCell, i32 rx, i32 ry);
 private:
     void EventSound(NewmapCell* cell);
 public:
-    void EventSound(int eventID, int extraInfo);
-    void EventWindow(int, int, const char*, int, int, int, int, int);
-    short RecruitEvent(hero* who, TCreatureType creature, short available);
-    NewmapCell* GetCell(int x, int y, int z);
+    void EventSound(i32 eventID, i32 extraInfo);
+    void EventWindow(i32, i32, const char*, i32, i32, i32, i32, i32);
+    i16 RecruitEvent(hero* who, TCreatureType creature, i16 available);
+    NewmapCell* GetCell(i32 x, i32 y, i32 z);
     NewmapCell* GetCell(type_point point);
     void CastSpell(SpellID whichSpell);
     void SummonBoat(TSkillMastery level);
@@ -1017,28 +1018,28 @@ public:
                     bool is_replay);
     void DoAdventureOptions();
 
-    void GetCursorSampleSet(int walkSpeed);
-    void SetEnvironmentOrigin(type_point point, int reset);
-    void FizzleCenter(int whichSound);
+    void GetCursorSampleSet(i32 walkSpeed);
+    void SetEnvironmentOrigin(type_point point, i32 reset);
+    void FizzleCenter(i32 whichSound);
     void DrawSpellReach();
-    void DrawRadarViewFrame(type_point origin, int radar_x, int radar_y,
-                            int radar_w, int radar_h);
-    int ProcessWaitingHover(int mouseX, int mouseY);
-    int ProcessHover(int mouseX, int mouseY);
+    void DrawRadarViewFrame(type_point origin, i32 radar_x, i32 radar_y,
+                            i32 radar_w, i32 radar_h);
+    i32 ProcessWaitingHover(i32 mouseX, i32 mouseY);
+    i32 ProcessHover(i32 mouseX, i32 mouseY);
     void ProcessMapSelect2(const message& msg, type_point& trigger_point, NewmapCell*& peventCell);
-    int ProcessSearch(int x, int y, int z);
+    i32 ProcessSearch(i32 x, i32 y, i32 z);
     void UpdBottomView(bool force_update, bool bDrawWindow,
                        bool bUpdate);
-    void ShowRoute(int bUpdateScreen, int bReseed, int bChangeButton);
+    void ShowRoute(i32 bUpdateScreen, i32 bReseed, i32 bChangeButton);
     void SeedTo(type_point target);
     void CheckDimHero();
     void ForceNewHover();
-    void ScreenScroll(EMapDirection iDir, int bChangeMouse);
+    void ScreenScroll(EMapDirection iDir, i32 bChangeMouse);
     void CheckScreenScroll();
 
     // HD's quick menu, at a point of the screen: the marketplace, the
     // Thieves' Guild and the adventure map switches.
-    void QuickMenu(int x, int y);
+    void QuickMenu(i32 x, i32 y);
     // The HD edition's own adventure map keys, after the game's.
     void ProcessHDKey(const message& msg, bool keyTaken);
     // HD: the wheel over the town list, or over the hero list when it
@@ -1046,14 +1047,14 @@ public:
     void ScrollListsWithWheel(const message& msg);
     // HD: the army shown in the status panel can be managed there.
     // The slot marked for a swap, merge or split, or -1.
-    int BottomArmySelection() const { return m_bottomArmySlot; }
+    i32 BottomArmySelection() const { return m_bottomArmySlot; }
 
 private:
-    int m_bottomArmySlot;
+    i32 m_bottomArmySlot;
     class armyGroup* BottomPanelArmy(class hero*& owner);
-    int BottomArmySlotAt(int x, int y) const;
+    i32 BottomArmySlotAt(i32 x, i32 y) const;
     bool ClickBottomArmy(const message& msg, bool rightClick);
-    void MarkBottomArmySlot(int slot);
+    void MarkBottomArmySlot(i32 slot);
     void RecomputeHeroMovement(class hero* owner);
 
 public:
@@ -1066,38 +1067,38 @@ private:
         bool active;
         bool middleButton;
         // Where the button went down.
-        int pressX;
-        int pressY;
+        i32 pressX;
+        i32 pressY;
         // The press point less the part-cell offset at the press, and the
         // view's origin then: the map stays fixed to the pointer.
-        int anchorX;
-        int anchorY;
-        int originX;
-        int originY;
-        unsigned long lastDrawTime;
+        i32 anchorX;
+        i32 anchorY;
+        i32 originX;
+        i32 originY;
+        u32 lastDrawTime;
     };
     TMapDrag m_mapDrag;
     // Space is being handled for its release (HD).
     bool m_spaceReleased;
     bool m_drawMapGrid;
     // One draw of a cell of the view, as the passes of CompleteDraw make.
-    typedef void (advManager::*TCellDraw)(int srcX, int srcY, int z,
-                                          int destX, int destY);
+    typedef void (advManager::*TCellDraw)(i32 srcX, i32 srcY, i32 z,
+                                          i32 destX, i32 destY);
     void DrawMapGrid();
-    static int MapDrawThreadCount();
+    static i32 MapDrawThreadCount();
 public:
-    bool BandedDrawMatches(int threads);
+    bool BandedDrawMatches(i32 threads);
 private:
-    void DrawMapInBands(int startX, int startY, int z, int columns,
-                        int rows);
+    void DrawMapInBands(i32 startX, i32 startY, i32 z, i32 columns,
+                        i32 rows);
     friend class TMapDrawThreads;
     enum { MAP_DRAG_DRAW_INTERVAL = 7 };
 
     static bool MapDragEnabled();
-    static bool InMapView(int x, int y);
+    static bool InMapView(i32 x, i32 y);
     bool HandleMapPointer(message& msg);
-    void BeginMapDrag(int x, int y, bool middleButton);
-    void DragMapTo(int x, int y);
+    void BeginMapDrag(i32 x, i32 y, bool middleButton);
+    void DragMapTo(i32 x, i32 y);
     void EndMapDrag();
     void ClampDraggedView();
     void StampLocalHero();
@@ -1108,21 +1109,21 @@ public:
                              type_point excluded);
     void LoadRemote(bool makeOrig);
     void StartLocalPlayerTurn();
-    int AutoResolveCombat(type_point point, class hero* leftHero,
+    i32 AutoResolveCombat(type_point point, class hero* leftHero,
                           armyGroup* leftArmyGroup, class town* rightTown,
                           class hero* rightHero, armyGroup* rightArmyGroup,
-                          int x, int y);
-    int GetCloudLookup(int srcX, int srcY, int z);
+                          i32 x, i32 y);
+    i32 GetCloudLookup(i32 srcX, i32 srcY, i32 z);
     void CheckCastSpell();
-    void TrimLoopingSounds(int iMaxSoundsAllowed);
-    e_looping_sound_id GetSoundId(int x, int y, int z);
+    void TrimLoopingSounds(i32 iMaxSoundsAllowed);
+    e_looping_sound_id GetSoundId(i32 x, i32 y, i32 z);
     void CheckLoadSample(e_looping_sound_id id_num);
     void DisableButtons();
     void EnableButtons();
-    int MouseInScrollZone();
-    void VWCompleteDraw(int startX, int startY, int z, int drawwidth,
-                        int drawheight);
-    unsigned short GetRouteArray(int x, int y, int z);
+    i32 MouseInScrollZone();
+    void VWCompleteDraw(i32 startX, i32 startY, i32 z, i32 drawwidth,
+                        i32 drawheight);
+    u16 GetRouteArray(i32 x, i32 y, i32 z);
 
 private:
     void ClearBottomView();
@@ -1139,16 +1140,16 @@ private:
 public:
     void ProcessMapChangeNew(class CMapChange* pMapChange);
 
-    void animate_move(class hero* curr, EMapDirection direction, int xInc, int yInc);
-    int ValidMove(const class hero* currHero, EMapDirection direction, int bWithEvent,
+    void animate_move(class hero* curr, EMapDirection direction, i32 xInc, i32 yInc);
+    i32 ValidMove(const class hero* currHero, EMapDirection direction, i32 bWithEvent,
                   bool normal_move_only);
-    int ValidMoveWithEvent(class hero* thisHero, EMapDirection direction);
+    i32 ValidMoveWithEvent(class hero* thisHero, EMapDirection direction);
     NewmapCell* MoveHero(EMapDirection direction, bool standEnd,
-                         type_point& trigger_point, int* bNoMove,
-                         bool bComputerMove, int* bFoughtBattle,
+                         type_point& trigger_point, i32* bNoMove,
+                         bool bComputerMove, i32* bFoughtBattle,
                          bool bIsRemoteMove);
     type_point get_mouse_map_point() const;
-    int GetMoveShowIt(class hero* currHero, EMapDirection direction);
+    i32 GetMoveShowIt(class hero* currHero, EMapDirection direction);
     void OnMoveHero(class CMapChange* pMapChange);
     void OnTeleportHero(class CMapChange* pMapChange);
     void OnClaimMine(class CMapChange* pMapChange);
@@ -1162,9 +1163,9 @@ public:
     void OnClaimGarrison(class CMapChange* pMapChange);
     void OnClaimShipYard(class CMapChange* pMapChange);
     void OnHideHero(class CMapChange* pMapChange);
-    void ViewWorld(int iWhatToDraw, TSkillMastery level);
-    int InMapArea(int x, int y);
-    unsigned short* GetRouteArrayPtr(int x, int y, int z);
+    void ViewWorld(i32 iWhatToDraw, TSkillMastery level);
+    i32 InMapArea(i32 x, i32 y);
+    u16* GetRouteArrayPtr(i32 x, i32 y, i32 z);
 
 private:
     void DoEventShipyard(NewmapCell* cell, type_point point,
@@ -1172,35 +1173,35 @@ private:
     void DoEventPrison(class hero* current_hero, NewmapCell* cell,
                        type_point point, bool human_player);
     NewmapCell* end_move_hero(class hero* curr, NewmapCell* returnCell,
-                              bool bIsRemoteMove, long iOrigX,
-                              long iOrigY, bool standEnd,
-                              int* bFoughtBattle);
+                              bool bIsRemoteMove, i32 iOrigX,
+                              i32 iOrigY, bool standEnd,
+                              i32* bFoughtBattle);
 
-    void garrison_quick_view(int id, int x, int y);
+    void garrison_quick_view(i32 id, i32 x, i32 y);
     type_adventure_cursor get_garrison_cursor(NewmapCell* currCell);
     type_adventure_cursor get_normal_cursor(NewmapCell* currCell);
     NewmapCell* handle_stop_on_trigger(class hero* curr,
                                        NewmapCell* destCell,
                                        bool bIsRemoteMove,
                                        bool standEnd,
-                                       int* bFoughtBattle,
-                                       long curMoveCost,
-                                       long nextMoveMinCost);
-    static int get_force_modifier(float strength_ratio);
-    static int get_like_modifier(class hero* current_hero,
+                                       i32* bFoughtBattle,
+                                       i32 curMoveCost,
+                                       i32 nextMoveMinCost);
+    static i32 get_force_modifier(float strength_ratio);
+    static i32 get_like_modifier(class hero* current_hero,
                                  enum TCreatureType creature);
 };
 
-inline int GetMapExtra(type_point point)
+inline i32 GetMapExtra(type_point point)
 {
     return ::GetMapExtra(point.x, point.y, point.z);
 }
 
 extern advManager* gpAdvManager;
-extern int gbThisNetGotAdventureControl;
+extern i32 gbThisNetGotAdventureControl;
 
 // When entering a town, Close leaves the ambient music alone.
-extern int bEnteringTown;
+extern i32 bEnteringTown;
 
 // Both positive levels keep terrain and cursor graphics loaded in Close.
 enum EAdventureDisposeLevel {
@@ -1208,14 +1209,14 @@ enum EAdventureDisposeLevel {
     ADV_KEEP_GRAPHICS = 1,
     ADV_KEEP_GRAPHICS_HIGH_MEMORY = 2
 };
-const int ADV_HIGH_MEMORY_THRESHOLD = 2900;
-extern int gAdvDisposeLevel;
+const i32 ADV_HIGH_MEMORY_THRESHOLD = 2900;
+extern i32 gAdvDisposeLevel;
 
-int MapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit);
+i32 MapExtraPosAndAdjacentsSet(i32 x, i32 y, i32 z, u8 bit);
 void ComputeAdvNetControl();
-int GetFlaggedObjectOwner(NewmapCell* thisCell);
+i32 GetFlaggedObjectOwner(NewmapCell* thisCell);
 
-extern int giHighMemBuffer;
+extern i32 giHighMemBuffer;
 
 // Set while Dimension Door or Scuttle Boat picks its target: the map
 // view dims what the spell cannot reach.

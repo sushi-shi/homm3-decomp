@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "fixed_ints.h"
 #include "combatcontrolsubwindow.h"
 #include "window.h"
 
@@ -49,9 +50,9 @@ public:
     std::vector<std::string*> m_combatMessages;
     // New messages occupy up to two lines for three seconds. The scroll
     // buttons still have access to the full combat history.
-    int m_recentMessageLines;
-    int m_combatMessageStart;
-    unsigned long m_combatMessageTime;
+    i32 m_recentMessageLines;
+    i32 m_combatMessageStart;
+    u32 m_combatMessageTime;
 
     type_combat_sub_window* m_controlSubWindow;
     TCombatHeroSubWindow* m_heroSubWindows[2];
@@ -68,19 +69,19 @@ public:
     virtual ~TCombatWindow();
     virtual void Close(bool update);
     virtual void handle_widget_hover(widget* current_widget);
-    virtual void DrawWindow(bool update, int low = MIN_WIDGET_ID,
-                            int high = MAX_WIDGET_ID);
+    virtual void DrawWindow(bool update, i32 low = MIN_WIDGET_ID,
+                            i32 high = MAX_WIDGET_ID);
     void ClearCombatMessages();
-    static int convertID2HelpID(int id);
+    static i32 convertID2HelpID(i32 id);
     bool ProcessRightSelect(const message& msg);
     void set_rollover(const char* new_text);
 private:
-    void show_messages(long start);
+    void show_messages(i32 start);
     void PlaceChatEdit();
 public:
-    void scroll_rollover(long delta);
-    static int scroll_up(message& msg);
-    static int scroll_down(message& msg);
+    void scroll_rollover(i32 delta);
+    static i32 scroll_up(message& msg);
+    static i32 scroll_down(message& msg);
     TCombatWindow(bool do_placement);
     void EndPlacementPhase();
 
@@ -89,7 +90,7 @@ public:
     // chooses between the status line and the battle queue by the
     // UI.Battle.Queue setting.
     static ECombatPanelLayout ChooseLayout();
-    static int WindowHeight(ECombatPanelLayout layout);
+    static i32 WindowHeight(ECombatPanelLayout layout);
     static void PlaceBattleWindow(ECombatPanelLayout layout);
     ECombatPanelLayout m_layout;
     // The battle had a tactics phase: its first round is turn 1, not 0.
@@ -106,7 +107,7 @@ public:
     // handling, on every player's turn. True when the message is used.
     bool HandleQueueMessage(message& msg);
     // The stack of the queue cell at a point of the window, or NULL.
-    army* QueueStackAt(int windowX, int windowY) const;
+    army* QueueStackAt(i32 windowX, i32 windowY) const;
 
     // The HD edition on a screen at least 956 pixels wide puts the hero
     // and creature panels beside the battle window, and can keep both

@@ -8,7 +8,7 @@
 #include "Editor/GameMap.h"
 #include "Editor/QuestGuardPropsDlg.h"
 
-TQuestGuardPropsDlg::TQuestGuardPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+TQuestGuardPropsDlg::TQuestGuardPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, u32 objID)
     : TQuestLocationPropsDlg(TQuestGuardPropsDlg::IDD, pParent, pMap, bSecondLayer, objID, kQuestGuardTextColumn),
       _m_pMap(pMap)
 {
@@ -22,9 +22,9 @@ TQuestGuardPropsDlg::~TQuestGuardPropsDlg()
 {
 }
 
-int TQuestGuardPropsDlg::DoModal()
+i32 TQuestGuardPropsDlg::DoModal()
 {
-    int result = CDialog::DoModal();
+    i32 result = CDialog::DoModal();
     if (result == IDOK && wasModified())
         *_m_pMap = *_m_pNewMap;
     return result;

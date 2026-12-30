@@ -45,8 +45,8 @@ BOOL TWitchHutPropsDlg::OnInitDialog()
     _m_bModified = false;
     _m_abPotentialSkill = _m_pWitchHut->getPotentialSkills();
     CDialog::OnInitDialog();
-    for (unsigned int skill = 0; skill < kNumSecSkills; skill++) {
-        int index = _m_skillsList.AddString(THero::s_akSecondarySkillTraits[skill].m_name);
+    for (u32 skill = 0; skill < kNumSecSkills; skill++) {
+        i32 index = _m_skillsList.AddString(THero::s_akSecondarySkillTraits[skill].m_name);
         _m_skillsList.SetItemData(index, skill);
         _m_skillsList.SetCheck(index, _m_abPotentialSkill[skill]);
         if (_m_version < GAME_VERSION_AB)
@@ -66,11 +66,11 @@ void TWitchHutPropsDlg::OnOK()
 
 void TWitchHutPropsDlg::OnCheckChangeSkillsList()
 {
-    int index = _m_skillsList.GetCaretIndex();
-    unsigned int skill = _m_skillsList.GetItemData(index);
+    i32 index = _m_skillsList.GetCaretIndex();
+    u32 skill = _m_skillsList.GetItemData(index);
     _m_abPotentialSkill[skill] = _m_skillsList.GetCheck(index) != 0;
     if (_m_abPotentialSkill.none()) {
-        int nextIndex = index + 1;
+        i32 nextIndex = index + 1;
         if (nextIndex >= _m_skillsList.GetCount())
             nextIndex = 0;
         _m_abPotentialSkill.set(_m_skillsList.GetItemData(nextIndex), true);

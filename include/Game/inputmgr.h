@@ -1,6 +1,7 @@
 #ifndef HOMM3_INPUTMGR_H
 #define HOMM3_INPUTMGR_H
 
+#include "fixed_ints.h"
 #include "basemgr.h"
 #include "platform.h"
 #include "message.h"
@@ -114,35 +115,35 @@ public:
     enum { MAX_NUM_MESSAGES = 64, SCAN_CODE_COUNT = 128 };
 
     message iBuffer[MAX_NUM_MESSAGES];
-    int iHead;
-    int iTail;
-    int bufferBusy;
-    int mouseInstalled;
+    i32 iHead;
+    i32 iTail;
+    i32 bufferBusy;
+    i32 mouseInstalled;
     // Function keys need the high byte. Ordinary keys use the low byte.
-    short scanCodeTable[SCAN_CODE_COUNT];
-    int keyboardInstalled;
-    int keyboardFilter;
-    int keyCodeType;
-    int extendFlag;
+    i16 scanCodeTable[SCAN_CODE_COUNT];
+    i32 keyboardInstalled;
+    i32 keyboardFilter;
+    i32 keyCodeType;
+    i32 extendFlag;
     void MakeScanCodeTable();
     void AsciiConvert(message& msg);
-    int currWidgetID;
+    i32 currWidgetID;
     heroWindow* prevDialog;
 
     inputManager();
 
-    virtual int Open(int kFilter);
+    virtual i32 Open(i32 kFilter);
     virtual void Close();
-    virtual int Main(message& msg);
+    virtual i32 Main(message& msg);
     void Flush();
     message GetEvent();
     message PeekEvent();
-    void SetMouseCoords(int x, int y);
-    int GetCurrQuals();
-    void SetKeyCodeType(int newType);
+    void SetMouseCoords(i32 x, i32 y);
+    i32 GetCurrQuals();
+    void SetKeyCodeType(i32 newType);
     void ForceMouseMove();
     // Queue a message; the oldest one is dropped when the queue is full.
-    void Push(int msgId, int codeX, int codeY, int mouseX, int mouseY);
+    void Push(i32 msgId, i32 codeX, i32 codeY, i32 mouseX, i32 mouseY);
 };
 
 extern inputManager* gpInputManager;
@@ -153,20 +154,20 @@ extern inputManager* gpInputManager;
 // the press point on either axis, a right-click popup the press opened
 // closes as if the button had been released. A release disarms it.
 enum { POINTER_DRAG_THRESHOLD = 23 };
-void ArmPointerDrag(int x, int y);
+void ArmPointerDrag(i32 x, i32 y);
 
 // AppWndProc forwards keyboard and mouse events to these handlers.
-int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);
-int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam);
+i32 KeyboardMessageHandler(HWND hwnd, u32 winMsg, u32 wParam, i32 lParam);
+i32 MouseMessageHandler(HWND hwnd, u32 winMsg, u32 wParam, i32 lParam);
 // The middle button and the wheel (HD data folder only), at a game pixel.
 // Returns 0 when the message was taken.
-int HDMouseMessageHandler(unsigned winMsg, unsigned wParam, int x, int y);
+i32 HDMouseMessageHandler(u32 winMsg, u32 wParam, i32 x, i32 y);
 // The keyboard of the HD edition (Alt and F10 as keys, arrow and number
 // pad scan codes, the game's key list); may rewrite the scan code in
 // lParam. Returns 0 when the message was taken.
-int HDKeyboardMessageHandler(unsigned winMsg, unsigned wParam, LPARAM& lParam);
+i32 HDKeyboardMessageHandler(u32 winMsg, u32 wParam, LPARAM& lParam);
 // Queue a key press and release.
-void HDPushKeyPress(int scanCode);
+void HDPushKeyPress(i32 scanCode);
 // UI.CapsAsEnter: start at the main menu; the window procedure reports
 // activation.
 void HDStartCapsAsEnter();

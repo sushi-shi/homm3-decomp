@@ -11,6 +11,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "Editor/QuestLocation.h"
 
 class TGameMap;
@@ -18,8 +19,8 @@ class TQuest;
 
 class TQuestLocationPropsDlg : public CDialog {
 public:
-    TQuestLocationPropsDlg(UINT nIDTemplate, CWnd* pParent, TGameMap* pMap, bool bSecondLayer, unsigned int objID,
-                           int textColumn);
+    TQuestLocationPropsDlg(UINT nIDTemplate, CWnd* pParent, TGameMap* pMap, bool bSecondLayer, u32 objID,
+                           i32 textColumn);
     virtual ~TQuestLocationPropsDlg() = 0;
 
     bool wasModified() const { return _m_bModified; }
@@ -57,18 +58,18 @@ private:
 
     void _addBlankMessage();
     void _removeBlankMessage();
-    CString _getDefaultMessage(const TQuest* pQuest, unsigned int message) const;
+    CString _getDefaultMessage(const TQuest* pQuest, u32 message) const;
 
     TGameMap* _m_pMap;
     bool _m_bSecondLayer;
-    unsigned int _m_objID;
-    int _m_textColumn;
+    u32 _m_objID;
+    i32 _m_textColumn;
     bool _m_bModified;
     const TQuestLocation* _m_pOldLocation;
     TGameMap* _m_pNewMap;
     TQuestLocation* _m_pNewLocation;
     std::auto_ptr<TQuest> _m_pQuest;
-    unsigned int _m_curMessage;
+    u32 _m_curMessage;
     _TMessage _m_aMessage[TQuestLocation::s_kNumMessages];
     CEdit _m_questEdit;
     CButton _m_deadlineCheck;
@@ -85,7 +86,7 @@ private:
     CButton _m_customizeMessageCheck;
     CEdit _m_messageEdit;
     CButton _m_okButton;
-    unsigned int _m_numBlankMessages;
+    u32 _m_numBlankMessages;
 };
 
 #endif

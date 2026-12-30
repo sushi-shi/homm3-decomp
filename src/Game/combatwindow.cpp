@@ -47,7 +47,7 @@ void CheckCombatCheatCode(std::string& chatString)
     static const char allSpellsCode[] = "ajpgurervfabfcbba";
     hero* currentHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
-    int spell;
+    i32 spell;
     bool recognized = false;
     TCheatCode code(chatString.c_str());
 
@@ -80,13 +80,13 @@ void CheckCombatCheatCode(std::string& chatString)
 class CCombatChatEdit : public CGameChatEdit {
 public:
     CCombatChatEdit(
-        int textWidgetX, int textWidgetY,
-        int textWidgetWidth, int textWidgetHeight,
-        int textStringSize, const char* textString, const char* textFontName,
-        int colorIndex, font::EJustify justification,
-        const char* backgroundIconName, int backgroundFrame,
-        int textWidgetId, int textWidgetStyle, int iReadType,
-        int textInsetX, int textInsetY)
+        i32 textWidgetX, i32 textWidgetY,
+        i32 textWidgetWidth, i32 textWidgetHeight,
+        i32 textStringSize, const char* textString, const char* textFontName,
+        i32 colorIndex, font::EJustify justification,
+        const char* backgroundIconName, i32 backgroundFrame,
+        i32 textWidgetId, i32 textWidgetStyle, i32 iReadType,
+        i32 textInsetX, i32 textInsetY)
         : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
                         textStringSize, textString, textFontName, colorIndex,
                         justification, backgroundIconName, backgroundFrame,
@@ -94,7 +94,7 @@ public:
     {
     }
 
-    virtual int OnKeyPress(message& msg)
+    virtual i32 OnKeyPress(message& msg)
     {
         if (activated)
             return CGameChatEdit::OnKeyPress(msg);
@@ -112,7 +112,7 @@ public:
         return 0;
     }
 
-    virtual void SendChat(const char* sChat, int toWho)
+    virtual void SendChat(const char* sChat, i32 toWho)
     {
         std::string chatString(sChat);
         if (!gpGame->IsMultiplayer()) {
@@ -127,7 +127,7 @@ public:
         g_combatWindow->OnChatActivate(false);
     }
 
-    virtual int OnEscape(message msg)
+    virtual i32 OnEscape(message msg)
     {
         activated = false;
         parentWindow->SetFocus(NO_WIDGET_ID);
@@ -153,7 +153,7 @@ public:
 // backdrop fills the space round it. A hot-seat battle always hides the
 // map behind the backdrop. The screen behind is kept and put back when
 // the battle ends.
-static unsigned CombatWindowType()
+static u32 CombatWindowType()
 {
     if (!gScreen.highResolutionLayout)
         return heroWindow::BACKDROP;
@@ -213,7 +213,7 @@ void TCombatWindow::PlaceBattleWindow(ECombatPanelLayout layout)
         gScreen.battleY = gScreen.originY;
 }
 
-int TCombatWindow::WindowHeight(ECombatPanelLayout layout)
+i32 TCombatWindow::WindowHeight(ECombatPanelLayout layout)
 {
     return COMBAT_AREA_HEIGHT + CombatPanelHeight(layout);
 }
@@ -279,12 +279,12 @@ TCombatWindow::TCombatWindow(bool do_placement)
     //   | C | |                              | | C |
     //   +---+ +------------------------------+ +---+
     const bool beside = HeroPanelsBeside();
-    const int panelWidth = 78;
-    const int leftX = beside ? max(1 - (panelWidth + 6), -gScreen.battleX) : 1;
-    const int rightX = beside
+    const i32 panelWidth = 78;
+    const i32 leftX = beside ? max(1 - (panelWidth + 6), -gScreen.battleX) : 1;
+    const i32 rightX = beside
         ? min(panelWidth + 727, LAYOUT_WIDTH - panelWidth + gScreen.battleX) : 721;
-    const int heroY = beside ? max(-gScreen.battleY, -4) : 135;
-    const int lift = beside ? 4 : 0;
+    const i32 heroY = beside ? max(-gScreen.battleY, -4) : 135;
+    const i32 lift = beside ? 4 : 0;
     m_heroSubWindows[COMBAT_ATTACKER] =
         new TCombatHeroSubWindow(leftX, heroY, panelWidth, 202, this);
     m_heroSubWindows[COMBAT_DEFENDER] =
@@ -329,7 +329,7 @@ TCombatWindow::~TCombatWindow()
          it != Widgets.end(); ++it)
         delete *it;
 
-    for (unsigned int i = 0; i < m_combatMessages.size(); ++i)
+    for (u32 i = 0; i < m_combatMessages.size(); ++i)
         delete m_combatMessages[i];
 
     delete m_heroSubWindows[COMBAT_ATTACKER];
@@ -345,12 +345,12 @@ TCombatWindow::~TCombatWindow()
 }
 
 // Both scroll arrows share help row 5.
-int TCombatWindow::convertID2HelpID(int id)
+i32 TCombatWindow::convertID2HelpID(i32 id)
 {
     if (id < 0)
         return -1;
 
-    int helpID;
+    i32 helpID;
     switch (id) {
     case COMBAT_SURRENDER_ID:
         helpID = COMBAT_HELP_SURRENDER;
@@ -398,22 +398,22 @@ int TCombatWindow::convertID2HelpID(int id)
 
 bool TCombatWindow::ProcessRightSelect(const message& msg)
 {
-    int helpID = convertID2HelpID(msg.codeY);
+    i32 helpID = convertID2HelpID(msg.codeY);
     if (helpID < 0)
         return false;
 
-    int width;
-    int height;
+    i32 width;
+    i32 height;
     const char* text = gCombatWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
-    int x = (gScreen.width - width) / 2;
-    int y = (gScreen.height - height) / 2;
+    i32 x = (gScreen.width - width) / 2;
+    i32 y = (gScreen.height - height) / 2;
     NormalDialog(text, NORMAL_DIALOG_POPUP, x, y);
     return true;
 }
 
-const int g_visibleLogLines = 2;
-const int g_messageHoldMs = 3000;
+const i32 g_visibleLogLines = 2;
+const i32 g_messageHoldMs = 3000;
 
 // Keep the combat log hidden while the chat field has focus.
 void TCombatWindow::set_rollover(const char* new_text)
@@ -460,7 +460,7 @@ void TCombatWindow::ClearCombatMessages()
         "", false, false);
 }
 
-void TCombatWindow::show_messages(long start)
+void TCombatWindow::show_messages(i32 start)
 {
     if (start >= m_combatMessages.size())
         return;
@@ -478,12 +478,12 @@ void TCombatWindow::show_messages(long start)
     m_combatMessageTime = GameTime::Get();
 }
 
-void TCombatWindow::scroll_rollover(long delta)
+void TCombatWindow::scroll_rollover(i32 delta)
 {
     if (!m_controlSubWindow)
         return;
-    long start = m_combatMessageStart;
-    long last = m_combatMessages.size() - g_visibleLogLines;
+    i32 start = m_combatMessageStart;
+    i32 last = m_combatMessages.size() - g_visibleLogLines;
     start += delta;
     if (start > last)
         start = last;
@@ -492,7 +492,7 @@ void TCombatWindow::scroll_rollover(long delta)
     show_messages(start);
 }
 
-int TCombatWindow::scroll_up(message& msg)
+i32 TCombatWindow::scroll_up(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -503,7 +503,7 @@ int TCombatWindow::scroll_up(message& msg)
     return 0;
 }
 
-int TCombatWindow::scroll_down(message& msg)
+i32 TCombatWindow::scroll_down(message& msg)
 {
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -556,7 +556,7 @@ void TCombatWindow::combat_message(const char* new_text,
     }
 
     std::string cTemp(new_text);
-    unsigned int split = cTemp.find('\n');
+    u32 split = cTemp.find('\n');
     m_combatMessageTime = GameTime::Get();
     m_recentMessageLines++;
 
@@ -631,7 +631,7 @@ void TCombatWindow::OnChatActivate(bool active)
     if (!active) {
         if (queueLayout && m_statusLine)
             m_statusLine->show();
-        for (unsigned cell = 0; panel && cell < panel->m_queueCells.size(); cell++)
+        for (u32 cell = 0; panel && cell < panel->m_queueCells.size(); cell++)
             panel->m_queueCells[cell]->show();
         if (m_controlSubWindow) {
             if (m_controlSubWindow->m_rolloverWidget && !queueLayout) {
@@ -645,7 +645,7 @@ void TCombatWindow::OnChatActivate(bool active)
     } else {
         if (queueLayout && m_statusLine)
             m_statusLine->hide();
-        for (unsigned cell = 0; panel && cell < panel->m_queueCells.size(); cell++)
+        for (u32 cell = 0; panel && cell < panel->m_queueCells.size(); cell++)
             panel->m_queueCells[cell]->hide();
         if (panel)
             m_controlSubWindow->Draw(true,
@@ -710,13 +710,13 @@ namespace {
 // to the newest line.
 type_text_scroller* g_combatLogScroller = NULL;
 
-int CombatLogHandler(message& msg)
+i32 CombatLogHandler(message& msg)
 {
     if (g_combatLogScroller) {
         type_text_scroller* scroller = g_combatLogScroller;
         g_combatLogScroller = NULL;
-        const int last = static_cast<int>(scroller->m_textLines.size())
-            - static_cast<int>(scroller->m_lineWidgets.size());
+        const i32 last = static_cast<i32>(scroller->m_textLines.size())
+            - static_cast<i32>(scroller->m_lineWidgets.size());
         if (last > 0) {
             scroller->m_textSlider->SetState(last);
             scroller->scroll_to(last);
@@ -753,17 +753,17 @@ void TCombatWindow::ShowCombatLog()
                                mouseManager::DEFAULT_SET);
 
     std::string text;
-    for (unsigned i = 0; i < m_combatLog.size(); i++) {
+    for (u32 i = 0; i < m_combatLog.size(); i++) {
         text += m_combatLog[i];
         text += '\n';
     }
 
-    const int width = 640;
-    const int height = 464;
+    const i32 width = 640;
+    const i32 height = 464;
     TDialogBox log((gScreen.width - width) / 2, (gScreen.height - height) / 2,
                    width, height, heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
-    const int player = gpGame->GetLocalPlayerGamePos();
-    for (int frame = log.beginID; frame <= log.endID; frame++)
+    const i32 player = gpGame->GetLocalPlayerGamePos();
+    for (i32 frame = log.beginID; frame <= log.endID; frame++)
         static_cast<iconWidget*>(log.GetWidget(frame))->SetPlayerPaletteColors(player);
 
     std::vector<widget*> widgets;
@@ -778,19 +778,19 @@ void TCombatWindow::ShowCombatLog()
                                0, 1, false, KEYCODE_ENTER);
     close->set_hotkey(KEYCODE_ESCAPE);
     widgets.push_back(close);
-    for (unsigned added = 0; added < widgets.size(); added++)
+    for (u32 added = 0; added < widgets.size(); added++)
         log.AddWidget(widgets[added], APPEND_PRIORITY);
 
     g_combatLogScroller = scroller;
     gpWindowManager->DoDialog(&log, CombatLogHandler);
     g_combatLogScroller = NULL;
     // Closing the window has taken the widgets off it.
-    for (unsigned made = 0; made < widgets.size(); made++)
+    for (u32 made = 0; made < widgets.size(); made++)
         delete widgets[made];
     gpCombatManager->ResetMouse();
 }
 
-void TCombatWindow::DrawWindow(bool update, int low, int high)
+void TCombatWindow::DrawWindow(bool update, i32 low, i32 high)
 {
     heroWindow::DrawWindow(update, low, high);
     DrawChatEdit(update);
@@ -826,7 +826,7 @@ void TCombatWindow::UpdateBattleQueue()
     if (!m_controlSubWindow || gpCombatManager->InPlacementPhase)
         return;
     // The first round is turn 0 unless a tactics phase counted it.
-    const long currentRound = gpCombatManager->turn_number + (m_hadPlacement ? 0 : 1);
+    const i32 currentRound = gpCombatManager->turn_number + (m_hadPlacement ? 0 : 1);
     static_cast<TCombatControlSubWindow*>(m_controlSubWindow)->ShowTurnOrder(currentRound);
     m_queueHovered = false;
 }
@@ -871,9 +871,9 @@ bool TCombatWindow::HandleQueueMessage(message& msg)
     if (!panel || panel->m_queueCells.empty() || gpCombatManager->IsQuickCombat())
         return false;
 
-    const int pointerX = msg.mouseX - x;
-    const int pointerY = msg.mouseY - y;
-    const int cell = panel->QueueCellAt(pointerX, pointerY);
+    const i32 pointerX = msg.mouseX - x;
+    const i32 pointerY = msg.mouseY - y;
+    const i32 cell = panel->QueueCellAt(pointerX, pointerY);
     army* stack = cell >= 0 ? panel->m_queueCells[cell]->GetStack() : NULL;
 
     if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN && stack) {
@@ -895,7 +895,7 @@ bool TCombatWindow::HandleQueueMessage(message& msg)
     if (m_queueHovered && !gpCombatManager->InCombatArea(pointerX, pointerY))
         gpCombatManager->TurnOffHighlighter(true);
     m_queueHovered = false;
-    const int hex = gpCombatManager->GetGridIndex(pointerX, pointerY);
+    const i32 hex = gpCombatManager->GetGridIndex(pointerX, pointerY);
     army* fieldStack = NULL;
     if (gpCombatManager->ValidHex(hex) && gpCombatManager->cell[hex].HasArmy())
         fieldStack = gpCombatManager->cell[hex].get_army();
@@ -903,14 +903,14 @@ bool TCombatWindow::HandleQueueMessage(message& msg)
     return false;
 }
 
-army* TCombatWindow::QueueStackAt(int windowX, int windowY) const
+army* TCombatWindow::QueueStackAt(i32 windowX, i32 windowY) const
 {
     if (m_layout != COMBAT_PANEL_QUEUE || gpCombatManager->InPlacementPhase
         || !m_controlSubWindow)
         return NULL;
     const TCombatControlSubWindow* panel
         = static_cast<const TCombatControlSubWindow*>(m_controlSubWindow);
-    const int cell = panel->QueueCellAt(windowX, windowY);
+    const i32 cell = panel->QueueCellAt(windowX, windowY);
     return cell >= 0 ? panel->m_queueCells[cell]->GetStack() : NULL;
 }
 
@@ -932,7 +932,7 @@ void TCombatWindow::ShowHeroPanels()
 {
     if (!HeroPanelsAlways())
         return;
-    for (int side = 0; side < combatManager::NUM_SIDES; side++) {
+    for (i32 side = 0; side < combatManager::NUM_SIDES; side++) {
         const hero* shown = gpCombatManager->Heroes[side];
         if (!shown)
             continue;

@@ -8,6 +8,7 @@
 #include <memory>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapObjectRef.h"
 #include "Editor/VictoryCondition.h"
@@ -26,7 +27,7 @@ public:
     bool wasModified() const { return _m_bModified; }
 
     enum { IDD = IDD_MAP_SPECS_VICTORY_COND };
-    int _m_victoryConditionType;
+    i32 _m_victoryConditionType;
 
     virtual BOOL OnInitDialog();
     virtual void OnOK();
@@ -59,7 +60,7 @@ private:
     virtual void visit(const TVCFlagAllMines& vc);
     virtual void visit(const TVCTransportArtifact& vc);
 
-    void _setVictoryConditionType(int victoryConditionType);
+    void _setVictoryConditionType(i32 victoryConditionType);
 
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;

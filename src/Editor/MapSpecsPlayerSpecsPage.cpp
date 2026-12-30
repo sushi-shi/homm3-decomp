@@ -66,7 +66,7 @@ void TMapSpecsPlayerSpecsPage::OnConfluxCheck()
 }
 
 // The check of each town type, in town type order.
-static const int g_townTypeCheckIds[kNumTownTypes] = { IDC_CASTLE_CHECK, IDC_RAMPART_CHECK, IDC_TOWER_CHECK, IDC_INFERNO_CHECK, IDC_NECROPOLIS_CHECK, IDC_DUNGEON_CHECK, IDC_STRONGHOLD_CHECK, IDC_FORTRESS_CHECK, IDC_CONFLUX_CHECK };
+static const i32 g_townTypeCheckIds[kNumTownTypes] = { IDC_CASTLE_CHECK, IDC_RAMPART_CHECK, IDC_TOWER_CHECK, IDC_INFERNO_CHECK, IDC_NECROPOLIS_CHECK, IDC_DUNGEON_CHECK, IDC_STRONGHOLD_CHECK, IDC_FORTRESS_CHECK, IDC_CONFLUX_CHECK };
 
 namespace {
 // The name of a computer behaviour, as the behaviour combo lists it.
@@ -114,7 +114,7 @@ void TMapSpecsPlayerSpecsPage::_setPlayerInfo()
     _m_aTownRef.reserve(townRefs.size());
     copy(townRefs.begin(), townRefs.end(), back_inserter(_m_aTownRef));
     EGameVersion version = _m_newMap.getVersion();
-    for (unsigned int i = 0; i < _m_aTownRef.size(); i++) {
+    for (u32 i = 0; i < _m_aTownRef.size(); i++) {
         const TMapObjectRef& ref = _m_aTownRef[i];
         const TTown* pTown = dynamic_cast<const TTown*>(&_m_newMap.getLayer(ref.getBSecondLayer()).getObject(ref.getObjectID()));
         if (pTown->getPVisitingHero() == NULL || version >= GAME_VERSION_AB) {
@@ -123,7 +123,7 @@ void TMapSpecsPlayerSpecsPage::_setPlayerInfo()
             CString name;
             name.Format(kObjectAtLocationFmtStr, pTown->getTownTypeTraits().m_pName, loc.x(), loc.y(),
                         ref.getBSecondLayer());
-            int index = _m_mainTownCombo.AddString(name);
+            i32 index = _m_mainTownCombo.AddString(name);
             _m_mainTownCombo.SetItemData(index, i);
         }
     }
@@ -133,7 +133,7 @@ void TMapSpecsPlayerSpecsPage::_setPlayerInfo()
         _m_hasMainTownCheck.EnableWindow(TRUE);
         _m_hasMainTownCheck.SetCheck(BST_CHECKED);
         _m_mainTownCombo.EnableWindow(TRUE);
-        int index;
+        i32 index;
         for (index = 0; _m_aTownRef[_m_mainTownCombo.GetItemData(index)] != mainTownRef; index++)
             ;
         _m_mainTownCombo.SetCurSel(index);
@@ -161,7 +161,7 @@ void TMapSpecsPlayerSpecsPage::_setPlayerInfo()
     _m_computerPlayableCheck.SetCheck(BST_INDETERMINATE);
     _m_behaviorStatic.EnableWindow(TRUE);
     _m_behaviorCombo.EnableWindow(TRUE);
-    int index;
+    i32 index;
     for (index = 0; _m_behaviorCombo.GetItemData(index) != _m_intPlayers[_m_curPlayer].getBehaviorType(); index++)
         ;
     _m_behaviorCombo.SetCurSel(index);
@@ -201,7 +201,7 @@ void TMapSpecsPlayerSpecsPage::_retrievePlayerInfo()
 
 // Follow a town type check in the shown types and their count; the sheet's
 // OK button is disabled while no type is checked.
-void TMapSpecsPlayerSpecsPage::_onTownTypeCheck(unsigned int townType)
+void TMapSpecsPlayerSpecsPage::_onTownTypeCheck(u32 townType)
 {
     if (_m_aTownTypeChecks[townType].GetCheck()) {
         if (!_m_townTypes.m_mask[townType]) {
@@ -225,7 +225,7 @@ void TMapSpecsPlayerSpecsPage::_enableCustomTownTypes(bool bCustom)
     _m_bCustomTownTypes = bCustom;
     _m_townTypes = bCustom ? _m_customTownTypes : _m_defaultTownTypes;
     _m_randomTownCheck.EnableWindow(bCustom);
-    int townType;
+    i32 townType;
     for (townType = 0; townType < kNumTownTypes; townType++)
         _m_aTownTypeChecks[townType].EnableWindow(_m_bCustomTownTypes);
     if (_m_townTypes.m_bRandom) {
@@ -257,7 +257,7 @@ void TMapSpecsPlayerSpecsPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_MAIN_TOWN_COMBO, _m_mainTownCombo);
     DDX_Control(pDX, IDC_GENERATE_HERO_CHECK, _m_generateHeroCheck);
     DDX_Control(pDX, IDC_PLAYER_COMBO, _m_playerCombo);
-    for (int townType = 0; townType < kNumTownTypes; townType++)
+    for (i32 townType = 0; townType < kNumTownTypes; townType++)
         DDX_Control(pDX, g_townTypeCheckIds[townType], _m_aTownTypeChecks[townType]);
 }
 
@@ -312,7 +312,7 @@ BOOL TMapSpecsPlayerSpecsPage::OnInitDialog()
 
     _m_bModified = false;
     _m_intPlayers = _m_newMap.getPlayers();
-    unsigned int player = 0;
+    u32 player = 0;
     while (player < kNumPlayers && !_m_intPlayers[player].getBPresent())
         player++;
     if (player < kNumPlayers) {
@@ -333,15 +333,15 @@ BOOL TMapSpecsPlayerSpecsPage::OnInitDialog()
     if (_m_curPlayer != ePlayerNone) {
         for (player = 0; player < kNumPlayers; player++) {
             if (_m_intPlayers[player].getBPresent()) {
-                int index = _m_playerCombo.AddString(akPlayerTraits[player].m_pName);
+                i32 index = _m_playerCombo.AddString(akPlayerTraits[player].m_pName);
                 _m_playerCombo.SetItemData(index, player);
             }
         }
-        int index;
+        i32 index;
         for (index = 0; _m_playerCombo.GetItemData(index) != _m_curPlayer; index++)
             ;
         _m_playerCombo.SetCurSel(index);
-        for (unsigned int behaviorType = 0; behaviorType < TPlayerInfo::s_kNumBehaviorTypes; behaviorType++) {
+        for (u32 behaviorType = 0; behaviorType < TPlayerInfo::s_kNumBehaviorTypes; behaviorType++) {
             index = _m_behaviorCombo.AddString(getBehaviorTypeName(TPlayerInfo::TBehaviorType(behaviorType)));
             _m_behaviorCombo.SetItemData(index, behaviorType);
         }
@@ -418,7 +418,7 @@ void TMapSpecsPlayerSpecsPage::OnHumanPlayableCheck()
 {
     if (!_m_humanPlayableCheck.GetCheck()) {
         if (--_m_numHumanPlayable == 0) {
-            unsigned int player = 0;
+            u32 player = 0;
             while (!_m_intPlayers[player].getBPresent())
                 player++;
             if (player == _m_curPlayer)
@@ -450,7 +450,7 @@ void TMapSpecsPlayerSpecsPage::OnComputerPlayableCheck()
     } else {
         _m_behaviorStatic.EnableWindow(TRUE);
         _m_behaviorCombo.EnableWindow(TRUE);
-        int index;
+        i32 index;
         for (index = 0; _m_behaviorCombo.GetItemData(index) != 0; index++)
             ;
         _m_behaviorCombo.SetCurSel(index);
@@ -476,7 +476,7 @@ void TMapSpecsPlayerSpecsPage::OnCustomizeCheck()
 // unlocks them with every type still checked.
 void TMapSpecsPlayerSpecsPage::OnRandomTownCheck()
 {
-    int townType;
+    i32 townType;
     if (_m_randomTownCheck.GetCheck()) {
         if (!_m_townTypes.m_bRandom) {
             if (_m_numTownTypes == 0)

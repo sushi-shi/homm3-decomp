@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "heroid.h"
 #include "playercount.h"
 #include "struct.h"
@@ -36,7 +37,7 @@ public:
     virtual ~type_event_record();
     virtual type_event_record_type get_type() const = 0;
     // Pass the save version so each record can read its older formats.
-    virtual bool load(TAbstractFile* infile, int version);
+    virtual bool load(TAbstractFile* infile, i32 version);
     virtual bool save(TAbstractFile* outfile);
     virtual void replay(bool draw);
     virtual void undo();
@@ -51,7 +52,7 @@ public:
         return m_playerId >= 0 && m_playerId < kNumPlayers;
     }
 
-    signed char m_playerId;
+    i8 m_playerId;
 };
 
 // A move records the hero's facing for undo. The saved event contains
@@ -61,7 +62,7 @@ class type_record_move_hero : public type_event_record {
 public:
     static type_event_record* create();
     virtual type_event_record_type get_type() const;
-    virtual bool load(TAbstractFile* infile, int version);
+    virtual bool load(TAbstractFile* infile, i32 version);
     virtual bool save(TAbstractFile* outfile);
     virtual void replay(bool draw);
     virtual void undo();
@@ -73,8 +74,8 @@ public:
 
     hero* m_currentHero;
     type_point m_source;
-    signed char m_previousFacing;
-    signed char m_direction;
+    i8 m_previousFacing;
+    i8 m_direction;
     type_point m_destination;
 };
 
@@ -98,25 +99,25 @@ class type_record_claim_mine : public type_event_record {
 public:
     static type_event_record* create();
     virtual type_event_record_type get_type() const;
-    virtual bool load(TAbstractFile* infile, int version);
+    virtual bool load(TAbstractFile* infile, i32 version);
     virtual bool save(TAbstractFile* outfile);
     virtual void replay(bool draw);
     virtual void undo();
 
-    type_record_claim_mine(long _id, char _owner);
+    type_record_claim_mine(i32 _id, char _owner);
 
 protected:
     type_record_claim_mine() {}
 public:
 
-    int m_id;
-    signed char m_newOwner;
-    signed char m_oldOwner;
+    i32 m_id;
+    i8 m_newOwner;
+    i8 m_oldOwner;
 };
 
 class type_record_claim_town : public type_record_claim_mine {
 public:
-    type_record_claim_town(long _id, char _new_owner);
+    type_record_claim_town(i32 _id, char _new_owner);
 
 protected:
     type_record_claim_town() {}
@@ -135,7 +136,7 @@ class type_record_hide_boat : public type_event_record {
 public:
     static type_event_record* create();
     virtual type_event_record_type get_type() const;
-    virtual bool load(TAbstractFile* infile, int version);
+    virtual bool load(TAbstractFile* infile, i32 version);
     virtual bool save(TAbstractFile* outfile);
     virtual void replay(bool draw);
     virtual void undo();
@@ -147,8 +148,8 @@ protected:
 public:
 
     boat* m_currentBoat;
-    unsigned char m_occupied;
-    unsigned char m_previousOccupied;
+    u8 m_occupied;
+    u8 m_previousOccupied;
     THeroID m_occupyingHero;
     THeroID m_previousOccupyingHero;
 };
@@ -158,7 +159,7 @@ class type_record_show_boat : public type_record_hide_boat {
 public:
     static type_event_record* create();
     virtual type_event_record_type get_type() const;
-    virtual bool load(TAbstractFile* infile, int version);
+    virtual bool load(TAbstractFile* infile, i32 version);
     virtual bool save(TAbstractFile* outfile);
     virtual void replay(bool draw);
     virtual void undo();
@@ -178,21 +179,21 @@ class type_record_erase : public type_event_record {
 public:
     static type_event_record* create();
     virtual type_event_record_type get_type() const;
-    virtual bool load(TAbstractFile* infile, int version);
+    virtual bool load(TAbstractFile* infile, i32 version);
     virtual bool save(TAbstractFile* outfile);
     virtual void replay(bool draw);
     virtual void undo();
-    type_record_erase(type_point _location, long _object_id,
-                      unsigned long _extra_info, long _object_index);
+    type_record_erase(type_point _location, i32 _object_id,
+                      u32 _extra_info, i32 _object_index);
 
 protected:
     type_record_erase() {}
 
 public:
     type_point m_location;
-    long m_objectId;
-    unsigned long m_extraInfo;
-    long m_objectIndex;
+    i32 m_objectId;
+    u32 m_extraInfo;
+    i32 m_objectIndex;
 };
 
 // When undoing a garrison change, restore the owner without putting
@@ -201,7 +202,7 @@ class type_record_hide_hero : public type_event_record {
 public:
     static type_event_record* create();
     virtual type_event_record_type get_type() const;
-    virtual bool load(TAbstractFile* infile, int version);
+    virtual bool load(TAbstractFile* infile, i32 version);
     virtual bool save(TAbstractFile* outfile);
     virtual void replay(bool draw);
     virtual void undo();
@@ -213,9 +214,9 @@ protected:
 public:
 
     hero* m_currentHero;
-    signed char m_newOwner;
-    signed char m_prevOwner;
-    unsigned char m_townGarrison;
+    i8 m_newOwner;
+    i8 m_prevOwner;
+    u8 m_townGarrison;
 };
 
 // Showing a hero also saves the new and previous positions and boat flags.
@@ -223,7 +224,7 @@ class type_record_show_hero : public type_record_hide_hero {
 public:
     static type_event_record* create();
     virtual type_event_record_type get_type() const;
-    virtual bool load(TAbstractFile* infile, int version);
+    virtual bool load(TAbstractFile* infile, i32 version);
     virtual bool save(TAbstractFile* outfile);
     virtual void replay(bool draw);
     virtual void undo();
@@ -236,15 +237,15 @@ public:
 
     type_point m_location;          // replay destination
     type_point m_previousLocation; // restored by undo
-    unsigned char m_onBoat;        // replay state
-    unsigned char m_previousBoat;  // restored by undo
+    u8 m_onBoat;                   // replay state
+    u8 m_previousBoat;             // restored by undo
 };
 
 class type_record_player_death : public type_event_record {
 public:
     static type_event_record* create();
     virtual type_event_record_type get_type() const;
-    virtual bool load(TAbstractFile* infile, int version);
+    virtual bool load(TAbstractFile* infile, i32 version);
     virtual bool save(TAbstractFile* outfile);
     virtual void replay(bool draw);
 
@@ -254,14 +255,14 @@ public:
     type_record_player_death(char _player_id);
     virtual void undo();
 
-    signed char m_deadPlayer;  // distinct from the acting player
+    i8 m_deadPlayer;           // distinct from the acting player
 };
 
 class type_record_shroud : public type_event_record {
 public:
     struct type_shroud_change : public type_point {
-        unsigned short old_value;
-        unsigned short new_value;
+        u16 old_value;
+        u16 new_value;
     };
 
     type_record_shroud();
@@ -269,14 +270,14 @@ public:
     static type_event_record* create();
 
     virtual type_event_record_type get_type() const;
-    virtual bool load(TAbstractFile* infile, int version);
+    virtual bool load(TAbstractFile* infile, i32 version);
     virtual bool save(TAbstractFile* outfile);
     virtual void replay(bool draw);
     virtual void undo();
 
-    void add_change(int x, int y, int z, short old_value, short new_value);
+    void add_change(i32 x, i32 y, i32 z, i16 old_value, i16 new_value);
 
-    long get_change_count() const { return m_changes.size(); }
+    i32 get_change_count() const { return m_changes.size(); }
 
     std::vector<type_shroud_change> m_changes;
 };

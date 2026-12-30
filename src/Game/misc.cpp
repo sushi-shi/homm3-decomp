@@ -26,7 +26,7 @@ void SetDefaultSystemOptions();
 
 // In network games use the clock for local effects such as creature
 // fidgets. That leaves the shared sequence of game rolls unchanged.
-int SafeRandom(int min, int max)
+i32 SafeRandom(i32 min, i32 max)
 {
     if (!gbRemoteOn)
         return Random(min, max);
@@ -34,8 +34,8 @@ int SafeRandom(int min, int max)
         return max;
     if (max < min)
         return min;
-    int result = static_cast<int>(GameTime::Get()
-                                  % static_cast<unsigned>(max - min + 1)) + min;
+    i32 result = static_cast<i32>(GameTime::Get()
+                                  % static_cast<u32>(max - min + 1)) + min;
     return result;
 }
 
@@ -46,7 +46,7 @@ int SafeRandom(int min, int max)
 // switched off), so the original fell out of step. With HD+ they draw
 // from a sequence of their own in network games, made like the C
 // library's, seeded from the clock.
-int DisplayRandom(int min, int max)
+i32 DisplayRandom(i32 min, i32 max)
 {
     if (!gbRemoteOn || !gHDOptions.hdPlus)
         return Random(min, max);
@@ -54,30 +54,30 @@ int DisplayRandom(int min, int max)
         return max;
     if (max < min)
         return min;
-    static unsigned long state = GameTime::Get();
-    state = state * 214013UL + 2531011UL;
-    const int value = static_cast<int>((state >> 16) & 0x7fff);
+    static u32 state = GameTime::Get();
+    state = state * 214013U + 2531011U;
+    const i32 value = static_cast<i32>((state >> 16) & 0x7fff);
     return value % (max - min + 1) + min;
 }
 
-int Random(int min, int max)
+i32 Random(i32 min, i32 max)
 {
     if (max == min)
         return max;
     if (max < min)
         return min;
-    int result = rand() % (max - min + 1) + min;
+    i32 result = rand() % (max - min + 1) + min;
     return result;
 }
 
 void GenerateUniqueSystemID()
 {
-    const int numCharacters = 36;
+    const i32 numCharacters = 36;
     const char* characters =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
     memset(gConfig.cUniqueSystemID, 0, sizeof(gConfig.cUniqueSystemID));
-    long value = 0;
+    i32 value = 0;
     value += Random(1, 999999) + GameTime::Get();
     gConfig.cUniqueSystemID[2] = characters[value % numCharacters];
     value += Random(1, 999999) + GameTime::Get();
@@ -303,7 +303,7 @@ static LONG ReadPreference(HKEY key, const char* name, DWORD* type,
         if (type)
             *type = REG_SZ;
     } else {
-        const int number = settings.GetInt(name, 0, 0);
+        const i32 number = settings.GetInt(name, 0, 0);
         if (data && size) {
             *size = sizeof(number) < *size ? sizeof(number) : *size;
             memcpy(data, &number, *size);
@@ -328,7 +328,7 @@ static LONG WritePreference(HKEY key, const char* name, DWORD type,
     if (type == REG_SZ)
         settings.SetString(name, 0, static_cast<const char*>(data));
     else
-        settings.SetInt(name, 0, *static_cast<const int*>(data));
+        settings.SetInt(name, 0, *static_cast<const i32*>(data));
     return ERROR_SUCCESS;
 }
 
@@ -677,7 +677,7 @@ void WritePrefs()
 static char g_driveRoot[] = "A:\\";
 
 // Drive numbers start at zero for A.
-static int IsCDDrive(int drive)
+static i32 IsCDDrive(i32 drive)
 {
     g_driveRoot[0] = static_cast<char>(drive + 'A');
     return GetDriveTypeA(g_driveRoot) == DRIVE_CDROM;
@@ -685,13 +685,13 @@ static int IsCDDrive(int drive)
 
 // Try the registered drive first, then scan CD-ROM drives from C onward
 // twice with a three-second pause. Save the first drive with the archive.
-static int FindGameDisc()
+static i32 FindGameDisc()
 {
-    int file;
+    i32 file;
     char numDrives;
 
     DWORD drives = 0;
-    int drive;
+    i32 drive;
     drives = GetLogicalDrives();
     if (strlen(gcRegCDRomPath) > 0) {
         g_archiveDriveLetter = gcRegCDRomPath[0];
@@ -706,9 +706,9 @@ static int FindGameDisc()
     }
 
     char cdDrives[26] = { 0 };
-    int count = 0;
+    i32 count = 0;
     MCIERROR mciResult;
-    int attempt;
+    i32 attempt;
     char result[256];
     char command[256];
     for (drive = 2; drive < 26; drive++) {
@@ -733,7 +733,7 @@ static int FindGameDisc()
             file = open(get_video_file_name().c_str(), _O_BINARY);
             if (file == -1)
                 continue;
-            long position = _lseek(file, 0, SEEK_END);
+            i32 position = _lseek(file, 0, SEEK_END);
             if (position != -1) {
                 position = _lseek(file, -100, SEEK_CUR);
                 if (position != -1)
@@ -759,9 +759,9 @@ static int FindGameDisc()
 }
 #endif
 
-int SetupCDDrive()
+i32 SetupCDDrive()
 {
-    int file;
+    i32 file;
     strcpy(gText, "DATA\\H3BITMAP.LOD");
     file = open(gText, _O_BINARY);
     if (file == -1) {
@@ -780,7 +780,7 @@ int SetupCDDrive()
 #endif
 }
 
-long FileSize(char* filename)
+i32 FileSize(char* filename)
 {
     FILE* stream = fopen(filename, "r+b");
     if (!stream) {
@@ -788,29 +788,29 @@ long FileSize(char* filename)
             FileError(filename);
     }
     fseek(stream, 0, SEEK_END);
-    long size = ftell(stream);
+    i32 size = ftell(stream);
     fseek(stream, 0, SEEK_SET);
     fclose(stream);
     return size;
 }
 
 // The last seed passed to the C runtime.
-static int g_randomSeed = 0x08156a03;
+static i32 g_randomSeed = 0x08156a03;
 
-void SRand(int iSeed)
+void SRand(i32 iSeed)
 {
     g_randomSeed = iSeed;
     srand(iSeed);
 }
 
-int SRandom(int iLower, int iUpper)
+i32 SRandom(i32 iLower, i32 iUpper)
 {
     if (iUpper == iLower)
         return iUpper;
     if (iUpper < iLower)
         return iLower;
-    int value = rand();
-    int result = value % (iUpper - iLower + 1) + iLower;
+    i32 value = rand();
+    i32 result = value % (iUpper - iLower + 1) + iLower;
     return result;
 }
 
@@ -826,7 +826,7 @@ std::string format_string(const char* format, ...)
 }
 
 // Initially every number in the inclusive range is available.
-TPickANumber::TPickANumber(int low, int high)
+TPickANumber::TPickANumber(i32 low, i32 high)
     : Low(low),
       NumbersLeft(high - low + 1),
       Available(high - low + 1, true)
@@ -834,12 +834,12 @@ TPickANumber::TPickANumber(int low, int high)
 }
 
 // Choose a rank among the remaining numbers and skip past used entries.
-int TPickANumber::Pick()
+i32 TPickANumber::Pick()
 {
     if (NumbersLeft <= 0)
         return Low - 1;
-    int skip = SRandom(0, NumbersLeft - 1);
-    int idx = 0;
+    i32 skip = SRandom(0, NumbersLeft - 1);
+    i32 idx = 0;
     while (true) {
         if (Available[idx]) {
             if (skip == 0)
@@ -853,7 +853,7 @@ int TPickANumber::Pick()
     return Low + idx;
 }
 
-void TPickANumber::MarkOut(int number)
+void TPickANumber::MarkOut(i32 number)
 {
     if (IsAvailable(number)) {
         --NumbersLeft;
@@ -861,13 +861,13 @@ void TPickANumber::MarkOut(int number)
     }
 }
 
-unsigned long get_available_disk_space()
+u32 get_available_disk_space()
 {
-    unsigned long sectorsPerCluster = 0;
-    unsigned long bytesPerSector = 0;
-    unsigned long numberOfFreeClusters = 0;
-    unsigned long totalNumberOfClusters = 0;
-    unsigned long space = 0;
+    u32 sectorsPerCluster = 0;
+    u32 bytesPerSector = 0;
+    u32 numberOfFreeClusters = 0;
+    u32 totalNumberOfClusters = 0;
+    u32 space = 0;
 
     BOOL ok = GetDiskFreeSpaceA(NULL, &sectorsPerCluster, &bytesPerSector,
                                 &numberOfFreeClusters, &totalNumberOfClusters);
@@ -877,11 +877,11 @@ unsigned long get_available_disk_space()
         // save too.
         if (!ok)
             return ULONG_MAX;
-        unsigned __int64 bytes = static_cast<unsigned __int64>(numberOfFreeClusters)
+        u64 bytes = static_cast<u64>(numberOfFreeClusters)
             * sectorsPerCluster * bytesPerSector;
         if (bytes > ULONG_MAX)
             bytes = ULONG_MAX;
-        return static_cast<unsigned long>(bytes);
+        return static_cast<u32>(bytes);
     }
     if (!ok)
         return 0;

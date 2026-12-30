@@ -10,7 +10,7 @@
 #include "Editor/Town.h"
 #include "Editor/TownPropsGarrisonPage.h"
 
-TTownPropsGarrisonPage::TTownPropsGarrisonPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID)
+TTownPropsGarrisonPage::TTownPropsGarrisonPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, u32 objID)
     : CPropertyPage(TTownPropsGarrisonPage::IDD),
       _m_oldMap(oldMap),
       _m_newMap(newMap),

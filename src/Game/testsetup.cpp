@@ -25,7 +25,7 @@ hero* SetupHero()
     return gpGame->GetCurrHero();
 }
 
-void SetStack(armyGroup& army, int slot, int creature, int count)
+void SetStack(armyGroup& army, i32 slot, i32 creature, i32 count)
 {
     army.armies[slot] = TCreatureType(creature);
     army.numTroops[slot] = count;
@@ -53,7 +53,7 @@ bool TestSetupIsKnown(const std::vector<std::string>& words)
 
 bool TestSetup(const std::vector<std::string>& words)
 {
-    int value[3] = {0, 0, 0};
+    i32 value[3] = {0, 0, 0};
     for (size_t i = 2; i < words.size(); ++i)
         value[i - 2] = atoi(words[i].c_str());
     if (!gpGame)
@@ -63,9 +63,9 @@ bool TestSetup(const std::vector<std::string>& words)
         // Every town of the player becomes this type; opening one then
         // builds all of it.
         playerData* player = gpGame->GetLocalPlayer();
-        for (int i = 0; i < player->numTowns; ++i)
+        for (i32 i = 0; i < player->numTowns; ++i)
             gpGame->GetTown(player->towns[i])->townType =
-                static_cast<signed char>(value[0]);
+                static_cast<i8>(value[0]);
         townCheat = true;
         return true;
     }

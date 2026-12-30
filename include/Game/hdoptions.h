@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "hdini.h"
 
 // The options of the HD edition of the game. They live in the HD data
@@ -40,8 +41,8 @@ struct THDOptions {
     // Graphics.Resolution (player's file only): the game screen, width and
     // height. Outside 800..4000 x 600..4000 the size comes from the
     // desktop: 664 rows and the monitor's shape. 1 x 1.
-    int resolutionX;
-    int resolutionY;
+    i32 resolutionX;
+    i32 resolutionY;
     // UI.HiRezCore (player's file only). Off keeps the 800 x 600 screen
     // and every window in its original place. On.
     bool hiRezCore;
@@ -49,7 +50,7 @@ struct THDOptions {
     // values from 7 up choose 5, or 6 in a Steam copy; with
     // Sys.UnlockGogOverlay a GOG copy takes 6 unless 3 was chosen;
     // presenter.h). 5.
-    int presentationMode;
+    i32 presentationMode;
     // Graphics.MaximizedMode: resizable windows start maximised, and the
     // automatic screen size fits the work area. Off.
     bool maximizedMode;
@@ -58,22 +59,22 @@ struct THDOptions {
     // minimises when it loses the focus. Off.
     bool fullscreenMinimize;
     // Graphics.DD.Scaling: filter of the resizable 16-bit window, 0..3. 2.
-    int windowScalingFilter;
+    i32 windowScalingFilter;
     // Graphics.GDI.Scaling: filter of the 32-bit window, 0..6. 2.
-    int gdiScalingFilter;
+    i32 gdiScalingFilter;
     // Graphics.Threads: threads that scale the 32-bit window, 1..16 and
     // no more than the processors; 0 (not chosen) is one a processor, at
     // most 4 before Windows Vista. 1 when Sys.UseSingleCpuCore is on. 0.
-    int scalingThreads;
+    i32 scalingThreads;
     // Graphics.NewTrue32: which 32-bit picture path to take. 0.
-    int newTrue32;
+    i32 newTrue32;
     // Graphics.SystemCursors: Windows cursors made from the game's
     // pointer frames instead of the drawn pointer (systemcursors.h);
     // mode 5 always has them. On.
     bool systemCursors;
     // Graphics.AdvMap.Threads: threads drawing the adventure map; 0 off,
     // -1 one per processor, 1..16. 0 when Sys.UseSingleCpuCore is on. -1.
-    int adventureMapThreads;
+    i32 adventureMapThreads;
     // Graphics.AdvMap.ShowFPS: a frame counter on the adventure map, for
     // testing. Off.
     bool adventureMapShowFps;
@@ -81,16 +82,16 @@ struct THDOptions {
     // UI.AdvMgr.HigherFPS (player's file only): map scrolling and hero
     // movement at 60 frames a second; 0 off, 1, 2 (2 counts as 1 in the
     // OpenGL modes 3 and 6). 2.
-    int higherFps;
+    i32 higherFps;
     // UI.AdvMgr.DragMap: drag the adventure map with the right or middle
     // button, a middle click opening the quick menu; 2 also stops the map
     // scrolling at the screen's edge and leaves the pointer free at the
     // edge of a full screen. 0: no drag, a middle release opens the menu. 1.
-    int dragMap;
+    i32 dragMap;
     // UI.ClipCursor: keep the pointer in the picture. 0 never in a window,
     // 1 while Ctrl is held, 2 Ctrl+Enter switches it. A full screen keeps
     // it unless UI.AdvMgr.DragMap is 2. 1.
-    int clipCursor;
+    i32 clipCursor;
     // UI.DarkTransitions: on a screen smaller than 808 x 608 the screen
     // fades between windows, except when a battle closes. Off, or on a
     // larger screen, only the adventure map fades in and out of its
@@ -110,7 +111,7 @@ struct THDOptions {
     bool townShowsAvailableCreatures;
     // UI.QuickArmyManagementMode: variant of the quick army management
     // keys. 0.
-    int quickArmyManagementMode;
+    i32 quickArmyManagementMode;
     // UI.RecruitDlg.AutoSet: the recruit window starts with a number
     // already chosen. On.
     bool recruitAutoSet;
@@ -135,15 +136,15 @@ struct THDOptions {
     // Misc.BattleSaver: a save before each battle. On.
     bool battleSaver;
     // Memory.Mod: nothing reads it. 0.
-    int memoryMod;
+    i32 memoryMod;
     // Hacky.Hack: nothing reads it. 0.
-    int hackyHack;
+    i32 hackyHack;
 
     // Sys.NoCD: the game does not look for its disc. On.
     bool noCD;
     // Sys.CPU.SmartReduceUsage: how the message loop waits when idle,
     // 0..2. 1.
-    int cpuIdleMode;
+    i32 cpuIdleMode;
     // Sys.WriteToIniInsteadRegistry: the game's own preferences (volumes,
     // speeds, combat options...) are kept in the player's settings file
     // instead of the registry. On.
@@ -160,7 +161,7 @@ struct THDOptions {
     bool newerSoundLibraries;
     // Debug.Multi.Count (player's file only): up to four copies placed in
     // the screen corners, for testing. 0.
-    int debugInstanceCount;
+    i32 debugInstanceCount;
     // Sys.AutoLobbyIn (player's file only): with Debug.Multi.Count, skip
     // the intro and first-run screens. Off.
     bool autoLobbyIn;
@@ -184,12 +185,12 @@ struct THDOptions {
     bool quickCombat;
     // UI.Ext.ScenarioMgr.Settings: the choices of the new game window,
     // one value each.
-    std::vector<int> scenarioSettings;
+    std::vector<i32> scenarioSettings;
     // Window.Position, Window.Monitor (player's file only): where the
     // window was, relative to the monitor of that name (the primary one
     // when empty). 0, 0.
-    int windowX;
-    int windowY;
+    i32 windowX;
+    i32 windowY;
     std::string windowMonitor;
 
     THDOptions();
@@ -216,13 +217,13 @@ struct THDOptions {
     void SetBattleQueue(bool shown);
     void SetBattleHeroInfoAlways(bool shown);
     void SetQuickCombat(bool on);
-    void SetScenarioSetting(int index, int value);
+    void SetScenarioSetting(i32 index, i32 value);
     // The whole list of scenarioSettings: read again from the file
     // (another copy of the game may have changed it), and written at
     // once.
     void ReloadScenarioSettings();
-    void SetScenarioSettings(const std::vector<int>& values);
-    void SetWindowPlace(int x, int y, const char* monitor);
+    void SetScenarioSettings(const std::vector<i32>& values);
+    void SetWindowPlace(i32 x, i32 y, const char* monitor);
 
 private:
     void LoadEdition(THDIni& defaults, THDIni& common);
@@ -278,18 +279,18 @@ const bool kHDStereoMusic44kHz = true;                 // Sound.Stereo44Music
 const bool kHDMultipleInstances = true;                // Sys.MultiInstance
 // UI.*: interface extensions. Some are bit sets.
 const bool kHDCombatCursorShadowAlwaysOn = true;       // UI.CombatMgr.CursorShadowAlwaysOn
-const int kHDAdventureScreenExtensions = 7;            // UI.Ext.AdvMgr
-const int kHDArtifactMerchantExtensions = 3;           // UI.Ext.ArtMerchantDlg
-const int kHDCombatScreenExtensions = 7;               // UI.Ext.CombatMgr
+const i32 kHDAdventureScreenExtensions = 7;            // UI.Ext.AdvMgr
+const i32 kHDArtifactMerchantExtensions = 3;           // UI.Ext.ArtMerchantDlg
+const i32 kHDCombatScreenExtensions = 7;               // UI.Ext.CombatMgr
 const bool kHDCombatOptionsExtensions = true;          // UI.Ext.CombatOptionsDlg
 const bool kHDHeroWindowExtensions = true;             // UI.Ext.HeroDlg
 const bool kHDLevelUpExtensions = true;                // UI.Ext.LvlUpDlg
-const int kHDScenarioWindowExtensions = 1;             // UI.Ext.ScenarioMgr
+const i32 kHDScenarioWindowExtensions = 1;             // UI.Ext.ScenarioMgr
 const bool kHDSpellBookExtensions = true;              // UI.Ext.SpellBook
 const bool kHDSpellScrollExtensions = true;            // UI.Ext.SpellScroll
-const int kHDSwapWindowExtensions = 2;                 // UI.Ext.SwapMgr
-const int kHDTextEditExtensions = 3;                   // UI.Ext.TextEditBox
-const int kHDTownScreenExtensions = 3;                 // UI.Ext.TownMgr
+const i32 kHDSwapWindowExtensions = 2;                 // UI.Ext.SwapMgr
+const i32 kHDTextEditExtensions = 3;                   // UI.Ext.TextEditBox
+const i32 kHDTownScreenExtensions = 3;                 // UI.Ext.TownMgr
 const bool kHDTownPortalWindow = true;                 // UI.Ext.TownPortalDlg
 const bool kHDDialogExtraFlags = true;                 // UI.HiRezCore.DlgExtraFlags
 const bool kHDMainMenuSystemMenu = true;               // UI.MainMenu.ShowSysMenu
@@ -302,15 +303,15 @@ const bool kHDArtifactSuits = true;                    // UI.Suits
 // Screens shorter than 664 rows have no room for some extensions: the
 // adventure screen loses bit 2 (7 -> 5), the swap window drops to 1 and
 // the combat screen loses bits 1 and 4 (7 -> 2).
-const int kHDFullExtensionsHeight = 664;
+const i32 kHDFullExtensionsHeight = 664;
 
-inline int HDAdventureScreenExtensions(int screenHeight)
+inline i32 HDAdventureScreenExtensions(i32 screenHeight)
 {
     return screenHeight < kHDFullExtensionsHeight
         ? kHDAdventureScreenExtensions & ~2 : kHDAdventureScreenExtensions;
 }
 
-inline int HDSwapWindowExtensions(int screenHeight)
+inline i32 HDSwapWindowExtensions(i32 screenHeight)
 {
     return screenHeight < kHDFullExtensionsHeight && kHDSwapWindowExtensions == 2
         ? 1 : kHDSwapWindowExtensions;
@@ -327,7 +328,7 @@ enum {
     HD_COMBAT_QUEUE = 4
 };
 
-inline int HDCombatScreenExtensions(int screenHeight)
+inline i32 HDCombatScreenExtensions(i32 screenHeight)
 {
     return screenHeight < kHDFullExtensionsHeight
         ? kHDCombatScreenExtensions & ~(1 | 4) : kHDCombatScreenExtensions;

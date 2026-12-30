@@ -1,6 +1,7 @@
 #ifndef HOMM3_HDWINDOW_H
 #define HOMM3_HDWINDOW_H
 
+#include "fixed_ints.h"
 #include "platform.h"
 
 // Where the game window opens. With the HD data folder its place is
@@ -22,7 +23,7 @@ void HDWindowPositionChanged(HWND window, const WINDOWPOS& position);
 void SetDpiAwareness(bool scalesItself);
 // The display's pixels per inch for sizing the pointer, 96 when the
 // picture scales itself.
-int PointerDpi();
+i32 PointerDpi();
 
 // The style, extended style and desktop rectangle of the game window
 // when the presenter shows the picture itself. A window has a client

@@ -7,6 +7,7 @@
 #include <memory>
 #include <set>
 
+#include "fixed_ints.h"
 #include "Editor/GameMap.h"
 #include "Editor/Hero.h"
 #include "Editor/MapObjectRef.h"
@@ -14,9 +15,9 @@
 
 class THeroPlaceholderPropsDlg : public CDialog {
 public:
-    THeroPlaceholderPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    THeroPlaceholderPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, u32 objID);
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
     bool wasModified() const { return _m_bModified; }
 
@@ -29,7 +30,7 @@ public:
     CEdit _m_powerRatingEdit;
     CComboBox _m_heroCombo;
     CComboBox _m_classCombo;
-    int _m_heroChoice;
+    i32 _m_heroChoice;
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);

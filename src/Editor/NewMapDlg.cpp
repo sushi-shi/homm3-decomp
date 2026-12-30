@@ -56,8 +56,8 @@ TNewMapDlg::TNewMapDlg(CWnd* pParent, const TMapDoc::TNewMapParams& params)
     if (_m_pTemplate == NULL)
         return;
     memcpy(_m_pTemplate, pTemplate, size);
-    _m_pTemplate->cx = short(kCollapsedDialogSize.cx);
-    _m_pTemplate->cy = short(kCollapsedDialogSize.cy);
+    _m_pTemplate->cx = i16(kCollapsedDialogSize.cx);
+    _m_pTemplate->cy = i16(kCollapsedDialogSize.cy);
     InitModalIndirect(_m_pTemplate, pParent);
 }
 
@@ -95,10 +95,10 @@ void TNewMapDlg::OnOK()
     _m_params.m_bTwoLayer = _m_bTwoLevel != FALSE;
     if (!_m_randomMapCheck.GetCheck())
         return;
-    int humanPlayerCount = _m_humanPlayersCombo.GetItemData(_m_humanPlayersCombo.GetCurSel());
-    int humanTeamCount = _m_humanTeamsCombo.GetItemData(_m_humanTeamsCombo.GetCurSel());
-    int computerPlayerCount = _m_computerPlayersCombo.GetItemData(_m_computerPlayersCombo.GetCurSel());
-    int computerTeamCount = _m_computerTeamsCombo.GetItemData(_m_computerTeamsCombo.GetCurSel());
+    i32 humanPlayerCount = _m_humanPlayersCombo.GetItemData(_m_humanPlayersCombo.GetCurSel());
+    i32 humanTeamCount = _m_humanTeamsCombo.GetItemData(_m_humanTeamsCombo.GetCurSel());
+    i32 computerPlayerCount = _m_computerPlayersCombo.GetItemData(_m_computerPlayersCombo.GetCurSel());
+    i32 computerTeamCount = _m_computerTeamsCombo.GetItemData(_m_computerTeamsCombo.GetCurSel());
     if (humanPlayerCount == RMG_RANDOM_COUNT)
         humanPlayerCount = rand() % kNumPlayers + 1;
     if (humanTeamCount == RMG_RANDOM_COUNT)
@@ -126,7 +126,7 @@ void TNewMapDlg::OnOK()
         waterContent = RMG_WATER_RANDOM;
     else
         waterContent = type_map_water(_m_waterContent - 1);
-    int monsterStrength;
+    i32 monsterStrength;
     if (_m_monsterStrength == 0)
         monsterStrength = rand() % RMG_MONSTER_STRENGTH_COUNT - 1;
     else
@@ -216,17 +216,17 @@ BOOL TNewMapDlg::OnInitDialog()
         GetDlgItem(IDC_VERSION_AB_RADIO)->EnableWindow(FALSE);
         _m_randomMapCheck.ShowWindow(SW_HIDE);
     }
-    int index = _m_humanPlayersCombo.AddString(kRandomStr);
+    i32 index = _m_humanPlayersCombo.AddString(kRandomStr);
     _m_humanPlayersCombo.SetItemData(index, DWORD(RMG_RANDOM_COUNT));
     _m_humanPlayersCombo.SetCurSel(index);
-    for (int humanPlayerCount = 1; humanPlayerCount <= kNumPlayers; humanPlayerCount++) {
+    for (i32 humanPlayerCount = 1; humanPlayerCount <= kNumPlayers; humanPlayerCount++) {
         index = _m_humanPlayersCombo.AddString(TFormattedString("%d", humanPlayerCount));
         _m_humanPlayersCombo.SetItemData(index, humanPlayerCount);
     }
     index = _m_computerPlayersCombo.AddString(kRandomStr);
     _m_computerPlayersCombo.SetItemData(index, DWORD(RMG_RANDOM_COUNT));
     _m_computerPlayersCombo.SetCurSel(index);
-    for (int computerPlayerCount = 0; computerPlayerCount <= kNumPlayers - 1; computerPlayerCount++) {
+    for (i32 computerPlayerCount = 0; computerPlayerCount <= kNumPlayers - 1; computerPlayerCount++) {
         index = _m_computerPlayersCombo.AddString(TFormattedString("%d", computerPlayerCount));
         _m_computerPlayersCombo.SetItemData(index, computerPlayerCount);
     }
@@ -234,7 +234,7 @@ BOOL TNewMapDlg::OnInitDialog()
     index = _m_humanTeamsCombo.AddString(kSelNoneStr);
     _m_humanTeamsCombo.SetItemData(index, RMG_NO_TEAMS);
     _m_humanTeamsCombo.SetCurSel(index);
-    for (int humanTeamCount = 1; humanTeamCount <= kNumPlayers - 1; humanTeamCount++) {
+    for (i32 humanTeamCount = 1; humanTeamCount <= kNumPlayers - 1; humanTeamCount++) {
         index = _m_humanTeamsCombo.AddString(TFormattedString("%d", humanTeamCount));
         _m_humanTeamsCombo.SetItemData(index, humanTeamCount);
     }
@@ -242,7 +242,7 @@ BOOL TNewMapDlg::OnInitDialog()
     index = _m_computerTeamsCombo.AddString(kSelNoneStr);
     _m_computerTeamsCombo.SetItemData(index, RMG_NO_TEAMS);
     _m_computerTeamsCombo.SetCurSel(index);
-    for (int computerTeamCount = 1; computerTeamCount <= kNumPlayers - 2; computerTeamCount++) {
+    for (i32 computerTeamCount = 1; computerTeamCount <= kNumPlayers - 2; computerTeamCount++) {
         index = _m_computerTeamsCombo.AddString(TFormattedString("%d", computerTeamCount));
         _m_computerTeamsCombo.SetItemData(index, computerTeamCount);
     }
@@ -254,7 +254,7 @@ BOOL TNewMapDlg::OnInitDialog()
 void TNewMapDlg::OnGenerateRandomMapCheck()
 {
     bool bShow = _m_randomMapCheck.GetCheck() != 0;
-    int showCommand = bShow ? SW_SHOW : SW_HIDE;
+    i32 showCommand = bShow ? SW_SHOW : SW_HIDE;
     for (CWnd* pWnd = _m_randomMapCheck.GetWindow(GW_HWNDNEXT); pWnd->GetDlgCtrlID() != IDOK;
          pWnd = pWnd->GetWindow(GW_HWNDNEXT))
         pWnd->ShowWindow(showCommand);
@@ -275,10 +275,10 @@ void TNewMapDlg::OnGenerateRandomMapCheck()
 // A combo whose selection was trimmed selects its last item.
 void TNewMapDlg::OnSelchangeHumanPlayersCombo()
 {
-    int humanPlayerCount = _m_humanPlayersCombo.GetItemData(_m_humanPlayersCombo.GetCurSel());
-    int maxHumanTeamCount = humanPlayerCount != RMG_RANDOM_COUNT ? humanPlayerCount - 1 : kNumPlayers - 1;
-    int index = _m_humanTeamsCombo.GetCount();
-    int lastCount = _m_humanTeamsCombo.GetItemData(index - 1);
+    i32 humanPlayerCount = _m_humanPlayersCombo.GetItemData(_m_humanPlayersCombo.GetCurSel());
+    i32 maxHumanTeamCount = humanPlayerCount != RMG_RANDOM_COUNT ? humanPlayerCount - 1 : kNumPlayers - 1;
+    i32 index = _m_humanTeamsCombo.GetCount();
+    i32 lastCount = _m_humanTeamsCombo.GetItemData(index - 1);
     if (lastCount > maxHumanTeamCount) {
         --index;
         do
@@ -293,9 +293,9 @@ void TNewMapDlg::OnSelchangeHumanPlayersCombo()
             _m_humanTeamsCombo.SetItemData(index, lastCount);
         }
     }
-    int maxComputerPlayerCount = humanPlayerCount != RMG_RANDOM_COUNT ? kNumPlayers - humanPlayerCount : kNumPlayers - 1;
+    i32 maxComputerPlayerCount = humanPlayerCount != RMG_RANDOM_COUNT ? kNumPlayers - humanPlayerCount : kNumPlayers - 1;
     index = _m_computerPlayersCombo.GetCount();
-    int lastComputerPlayerCount = _m_computerPlayersCombo.GetItemData(index - 1);
+    i32 lastComputerPlayerCount = _m_computerPlayersCombo.GetItemData(index - 1);
     if (lastComputerPlayerCount > maxComputerPlayerCount) {
         --index;
         do
@@ -310,10 +310,10 @@ void TNewMapDlg::OnSelchangeHumanPlayersCombo()
             _m_computerPlayersCombo.SetItemData(index, lastComputerPlayerCount);
         }
     }
-    int computerPlayerCount = _m_computerPlayersCombo.GetItemData(_m_computerPlayersCombo.GetCurSel());
+    i32 computerPlayerCount = _m_computerPlayersCombo.GetItemData(_m_computerPlayersCombo.GetCurSel());
     if (computerPlayerCount == RMG_RANDOM_COUNT)
         computerPlayerCount = maxComputerPlayerCount;
-    int maxComputerTeamCount = computerPlayerCount > 0 ? computerPlayerCount - 1 : 0;
+    i32 maxComputerTeamCount = computerPlayerCount > 0 ? computerPlayerCount - 1 : 0;
     index = _m_computerTeamsCombo.GetCount();
     lastCount = _m_computerTeamsCombo.GetItemData(index - 1);
     if (lastCount > maxComputerTeamCount) {
@@ -336,14 +336,14 @@ void TNewMapDlg::OnSelchangeHumanPlayersCombo()
 // players.
 void TNewMapDlg::OnSelchangeComputerPlayersCombo()
 {
-    int computerPlayerCount = _m_computerPlayersCombo.GetItemData(_m_computerPlayersCombo.GetCurSel());
+    i32 computerPlayerCount = _m_computerPlayersCombo.GetItemData(_m_computerPlayersCombo.GetCurSel());
     if (computerPlayerCount == RMG_RANDOM_COUNT) {
-        int humanPlayerCount = _m_humanPlayersCombo.GetItemData(_m_humanPlayersCombo.GetCurSel());
+        i32 humanPlayerCount = _m_humanPlayersCombo.GetItemData(_m_humanPlayersCombo.GetCurSel());
         computerPlayerCount = humanPlayerCount != RMG_RANDOM_COUNT ? kNumPlayers - humanPlayerCount : kNumPlayers - 1;
     }
-    int maxComputerTeamCount = computerPlayerCount > 0 ? computerPlayerCount - 1 : 0;
-    int index = _m_computerTeamsCombo.GetCount();
-    int lastCount = _m_computerTeamsCombo.GetItemData(index - 1);
+    i32 maxComputerTeamCount = computerPlayerCount > 0 ? computerPlayerCount - 1 : 0;
+    i32 index = _m_computerTeamsCombo.GetCount();
+    i32 lastCount = _m_computerTeamsCombo.GetItemData(index - 1);
     if (lastCount > maxComputerTeamCount) {
         --index;
         do

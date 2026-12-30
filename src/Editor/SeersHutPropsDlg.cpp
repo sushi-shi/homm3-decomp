@@ -98,11 +98,11 @@ void TGetRewardDescFunc::visit(const TSeersHut::TRewardCreature& reward)
 {
     const TCreatureStack& creatureStack = reward.getCreatureStack();
     TCreatureType type = creatureStack.getCreatureType();
-    unsigned int quantity = creatureStack.getQuantity();
+    u32 quantity = creatureStack.getQuantity();
     _m_desc.Format("%d %s", quantity, GetArmyName(type, quantity));
 }
 
-TSeersHutPropsDlg::TSeersHutPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+TSeersHutPropsDlg::TSeersHutPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, u32 objID)
     : TQuestLocationPropsDlg(TSeersHutPropsDlg::IDD, pParent, pMap, bSecondLayer, objID, kSeersHutTextColumn),
       _m_pMap(pMap),
       _m_bSecondLayer(bSecondLayer),
@@ -158,9 +158,9 @@ BEGIN_MESSAGE_MAP(TSeersHutPropsDlg, TQuestLocationPropsDlg)
     ON_BN_CLICKED(IDC_EDIT_REWARD_BUTTON, OnEditRewardButton)
 END_MESSAGE_MAP()
 
-int TSeersHutPropsDlg::DoModal()
+i32 TSeersHutPropsDlg::DoModal()
 {
-    int result = CDialog::DoModal();
+    i32 result = CDialog::DoModal();
     if (result == IDOK && _m_bModified)
         *_m_pMap = *_m_pNewMap;
     return result;

@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "armygrp.h"
 #include "town_type.h"
@@ -24,17 +25,17 @@ public:
         DISMISS_ID = 0x7803
     };
 
-    TViewArmyWindow(TCreatureType army_type, int x0, int y0, bool show_ok);
-    TViewArmyWindow(const army* this_army, int x0, int y0,
+    TViewArmyWindow(TCreatureType army_type, i32 x0, i32 y0, bool show_ok);
+    TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
                     bool show_ok);
-    TViewArmyWindow(const armyGroup& group, int iarmy, const hero* this_hero,
-                    const town* this_town, int x0, int y0, TCreatureType upgrade,
+    TViewArmyWindow(const armyGroup& group, i32 iarmy, const hero* this_hero,
+                    const town* this_town, i32 x0, i32 y0, TCreatureType upgrade,
                     bool show_dismiss, bool show_ok, bool hasAngelicAlliance);
     virtual ~TViewArmyWindow();
     using CAdvPopup::DoModal;
     void DoModal();
     void QuickView();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
 private:
     enum EOtherWidgetIDs {
@@ -73,37 +74,37 @@ private:
 
     void create_background_widget(const hero* this_hero);
     void create_name_widget(const char* name);
-    void create_portrait_widget(const char* sprite_name, TTownType town_type, int count);
-    void create_attack_widget(int normal_attack_skill, int current_attack_skill);
-    void create_defense_widget(int normal_defense_skill, int current_defense_skill);
+    void create_portrait_widget(const char* sprite_name, TTownType town_type, i32 count);
+    void create_attack_widget(i32 normal_attack_skill, i32 current_attack_skill);
+    void create_defense_widget(i32 normal_defense_skill, i32 current_defense_skill);
     void create_damage_widget(const TCreatureTypeTraits& traits, const hero* our_hero);
     void create_shots_widget(const TCreatureTypeTraits& traits,
-                           int normal_shots, int current_shots);
-    void create_hitpoints_widget(int normal_hitpoints, int current_hitpoints);
-    void create_hitpoints_left_widget(int hitpoints_left);
-    void create_speed_widget(int normal_speed, int current_speed);
-    void create_morale_widget(int new_morale);
-    void create_luck_widget(int new_luck);
+                           i32 normal_shots, i32 current_shots);
+    void create_hitpoints_widget(i32 normal_hitpoints, i32 current_hitpoints);
+    void create_hitpoints_left_widget(i32 hitpoints_left);
+    void create_speed_widget(i32 normal_speed, i32 current_speed);
+    void create_morale_widget(i32 new_morale);
+    void create_luck_widget(i32 new_luck);
     void create_spell_influence_widgets(const army* this_army);
     void create_ok_widget();
     void create_upgrade_widget();
     void create_dismiss_widget();
     void create_rollover_widget();
-    int convertID2HelpID(int id) const;
-    static int cast_spell(message& msg);
+    i32 convertID2HelpID(i32 id) const;
+    static i32 cast_spell(message& msg);
 
     TCreatureType ArmyType;
-    int ArmySize;
-    int morale;
+    i32 ArmySize;
+    i32 morale;
     std::string morale_help;
-    int luck;
+    i32 luck;
     std::string luck_help;
     TCreatureType Upgrade;
     bool ShowingUpgradeButton;
     bool ShowingDismissButton;
     bool ShowingOkButton;
     SpellID Influence[NSPELLS];
-    int Duration[NSPELLS];
+    i32 Duration[NSPELLS];
     bitmapBackedTextWidget* RolloverWidget;
     iconWidget* SpriteWidget;
 };

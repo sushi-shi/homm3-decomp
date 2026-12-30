@@ -7,29 +7,29 @@
 #include "pcx.h"
 
 // Static mask storage, set by SetPixelFormat before sprite drawing.
-unsigned short CSpriteFrame::div2mask;
-unsigned short CSpriteFrame::div4mask;
+u16 CSpriteFrame::div2mask;
+u16 CSpriteFrame::div4mask;
 
 // General RLE stores two bytes per run. Code 255 introduces literal
 // palette indices. The second byte stores the pixel count minus one.
-static const unsigned char kGeneralRLEOpaqueRunCode =
-    std::numeric_limits<unsigned char>::max();
+static const u8 kGeneralRLEOpaqueRunCode =
+    std::numeric_limits<u8>::max();
 
-static const unsigned int kGeneralRLEMaxRunLength =
-    std::numeric_limits<unsigned char>::max() + 1;
+static const u32 kGeneralRLEMaxRunLength =
+    std::numeric_limits<u8>::max() + 1;
 
 // A packed run stores the code in the high three bits and length - 1
 // in the low five. General RLE uses a whole byte for each.
-const int kPackedLengthBits = 5;
-const int kPackedLengthMask = ePackedRleMaxRunLength - 1;
+const i32 kPackedLengthBits = 5;
+const i32 kPackedLengthMask = ePackedRleMaxRunLength - 1;
 
 // Offsets are measured in bytes from the start of the encoded map.
-typedef unsigned int TGeneralRLEOffset;
-typedef unsigned short TTilesetRLEOffset;
-typedef unsigned short TAdvObjRLEOffset;
+typedef u32 TGeneralRLEOffset;
+typedef u16 TTilesetRLEOffset;
+typedef u16 TAdvObjRLEOffset;
 
 // Each 32-pixel span in an adventure object row has its own offset.
-static const unsigned int kCellWidth = 32;
+static const u32 kCellWidth = 32;
 
 // Every draw writes the screen's pixel format (truecolor.h). Its pixel
 // loop is written once, as a template over the destination pixel type,
@@ -43,7 +43,7 @@ static const unsigned int kCellWidth = 32;
 // dx and dy pixels. An outline or flag colour arrives as RGB565 and is
 // widened once per draw; it widens to zero only when it is zero, so the
 // tests for a missing colour read the same in both formats.
-static inline TPixel32* AsPixel32(unsigned short* dst)
+static inline TPixel32* AsPixel32(u16* dst)
 {
     return static_cast<TPixel32*>(static_cast<void*>(dst));
 }
@@ -52,14 +52,14 @@ static inline TPixel32* AsPixel32(unsigned short* dst)
 // the 50/50 blends: a 3/4 shadow is half plus quarter, a 1/2 shadow is
 // half, a blend is half of each pixel. The 16-bit masks follow the
 // display's channel widths (SetPixelFormat).
-static inline unsigned short HalfPixel(unsigned short pixel)
+static inline u16 HalfPixel(u16 pixel)
 {
-    return static_cast<unsigned short>((pixel >> 1) & CSpriteFrame::div2mask);
+    return static_cast<u16>((pixel >> 1) & CSpriteFrame::div2mask);
 }
 
-static inline unsigned short QuarterPixel(unsigned short pixel)
+static inline u16 QuarterPixel(u16 pixel)
 {
-    return static_cast<unsigned short>((pixel >> 2) & CSpriteFrame::div4mask);
+    return static_cast<u16>((pixel >> 2) & CSpriteFrame::div4mask);
 }
 
 static inline TPixel32 HalfPixel(TPixel32 pixel)
@@ -80,8 +80,8 @@ CSpriteFrame::CSpriteFrame()
 {
 }
 
-CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
-                           TPixel* data, int csize,
+CSpriteFrame::CSpriteFrame(const char* name, i32 w, i32 h,
+                           TPixel* data, i32 csize,
                            TEncodingMethod encoding)
     : resource(name, RType_sprite),
       ImageSize(w * h), EncodingMethod(encoding), Width(w), Height(h),
@@ -90,15 +90,15 @@ CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
     assert(csize >= 0);
     assert(encoding == eEncodeRaw || csize > 0);
     DataSize = csize ? csize : ImageSize;
-    map = new unsigned char[DataSize];
+    map = new u8[DataSize];
     if (map)
         memcpy(map, data, DataSize);
 }
 
-CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
-                           TPixel* data, int csize,
+CSpriteFrame::CSpriteFrame(const char* name, i32 w, i32 h,
+                           TPixel* data, i32 csize,
                            TEncodingMethod encoding,
-                           int cw, int ch, int cx, int cy)
+                           i32 cw, i32 ch, i32 cx, i32 cy)
     : resource(name, RType_sprite),
       ImageSize(cw * ch), EncodingMethod(encoding), Width(w), Height(h),
       CroppedWidth(cw), CroppedHeight(ch), CroppedX(cx), CroppedY(cy),
@@ -107,7 +107,7 @@ CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
     assert(csize >= 0);
     assert(encoding == eEncodeRaw || csize > 0);
     DataSize = csize ? csize : ImageSize;
-    map = new unsigned char[DataSize];
+    map = new u8[DataSize];
     if (map)
         memcpy(map, data, DataSize);
 }
@@ -150,13 +150,13 @@ void CSpriteFrame::clear()
 }
 
 // After a right shift, clear the bits that crossed a channel boundary.
-void CSpriteFrame::SetPixelFormat(unsigned rmask, unsigned gmask,
-                                  unsigned bmask)
+void CSpriteFrame::SetPixelFormat(u32 rmask, u32 gmask,
+                                  u32 bmask)
 {
-    int rBits = 0;
-    int gBits = 0;
-    int bBits = 0;
-    int i;
+    i32 rBits = 0;
+    i32 gBits = 0;
+    i32 bBits = 0;
+    i32 i;
     for (i = 0; i < 16; i++)
         if ((1 << i) & rmask)
             rBits++;
@@ -175,16 +175,16 @@ void CSpriteFrame::SetPixelFormat(unsigned rmask, unsigned gmask,
         | (((1 << bBits) - 1) / 4);
 }
 
-int CSpriteFrame::get_memory_usage() const
+i32 CSpriteFrame::get_memory_usage() const
 {
     return sizeof(*this) + DataSize;
 }
 
 // Convert the PCX to tightly packed rows, top row first.
-int CSpriteFrame::importPCXFile(const char* filename)
+i32 CSpriteFrame::importPCXFile(const char* filename)
 {
     imgdes pcxfile;
-    int result;
+    i32 result;
     PcxData pdat;
 
     result = pcxinfo(filename, &pdat);
@@ -199,7 +199,7 @@ int CSpriteFrame::importPCXFile(const char* filename)
     CroppedY = 0;
     CroppedWidth = Width;
     CroppedHeight = Height;
-    map = new unsigned char[DataSize];
+    map = new u8[DataSize];
     if (!map)
         return 2;
 
@@ -207,9 +207,9 @@ int CSpriteFrame::importPCXFile(const char* filename)
                         pdat.BPPixel * pdat.Nplanes);
     result = loadpcx(filename, &pcxfile);
     result = flipimage(&pcxfile, &pcxfile);
-    for (int y = 0; y < Height; ++y) {
-        unsigned char* src = pcxfile.ibuff + y * pcxfile.buffwidth;
-        unsigned char* dst = map + y * Width;
+    for (i32 y = 0; y < Height; ++y) {
+        u8* src = pcxfile.ibuff + y * pcxfile.buffwidth;
+        u8* dst = map + y * Width;
         memcpy(dst, src, Width);
     }
     freeimage(&pcxfile);
@@ -224,10 +224,10 @@ int CSpriteFrame::importPCXFile(const char* filename)
 //   ........    bottomoff = 1
 //   ^^    ^^
 // leftoff  rightoff
-int CSpriteFrame::importCroppedPCXFile(const char* filename)
+i32 CSpriteFrame::importCroppedPCXFile(const char* filename)
 {
     imgdes pcxfile;
-    int result;
+    i32 result;
     PcxData pdat;
 
     result = pcxinfo(filename, &pdat);
@@ -243,15 +243,15 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
     result = loadpcx(filename, &pcxfile);
     result = flipimage(&pcxfile, &pcxfile);
 
-    unsigned char* src = pcxfile.ibuff;
-    unsigned char* dst;
-    int leftoff = -1;
-    int rightoff = -1;
-    int topoff = -1;
-    int bottomoff = -1;
-    int i;
+    u8* src = pcxfile.ibuff;
+    u8* dst;
+    i32 leftoff = -1;
+    i32 rightoff = -1;
+    i32 topoff = -1;
+    i32 bottomoff = -1;
+    i32 i;
     for (i = 0; i < Width; ++i) {
-        for (int j = 0; j < Height; ++j) {
+        for (i32 j = 0; j < Height; ++j) {
             if (src[pcxfile.buffwidth * j + i]) {
                 leftoff = i;
                 break;
@@ -261,7 +261,7 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
             break;
     }
     for (i = 0; i < Width; ++i) {
-        for (int j = 0; j < Height; ++j) {
+        for (i32 j = 0; j < Height; ++j) {
             if (src[pcxfile.buffwidth * j + Width - i - 1]) {
                 rightoff = i;
                 break;
@@ -271,7 +271,7 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
             break;
     }
     for (i = 0; i < Height; ++i) {
-        for (int j = 0; j < Width; ++j) {
+        for (i32 j = 0; j < Width; ++j) {
             if (src[pcxfile.buffwidth * i + j]) {
                 topoff = i;
                 break;
@@ -281,7 +281,7 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
             break;
     }
     for (i = 0; i < Height; ++i) {
-        for (int j = 0; j < Width; ++j) {
+        for (i32 j = 0; j < Width; ++j) {
             if (src[pcxfile.buffwidth * (Height - i - 1) + j]) {
                 bottomoff = i;
                 break;
@@ -303,7 +303,7 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
     if (bottomoff >= 0)
         CroppedHeight -= bottomoff;
     DataSize = CroppedWidth * CroppedHeight;
-    map = new unsigned char[DataSize];
+    map = new u8[DataSize];
     if (!map)
         return 2;
 
@@ -311,7 +311,7 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
     // Retail bug: In an empty frame both offsets stay at -1, so the
     // first row starts before the buffer.
     src = pcxfile.ibuff + topoff * pcxfile.buffwidth + leftoff;
-    for (int y = 0; y < CroppedHeight; ++y) {
+    for (i32 y = 0; y < CroppedHeight; ++y) {
         memcpy(dst, src, CroppedWidth);
         dst += CroppedWidth;
         src += pcxfile.buffwidth;
@@ -325,7 +325,7 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
 
 // Coordinates are relative to the original frame. Return transparent
 // outside the crop, otherwise find the run containing x.
-CSpriteFrame::TPixel CSpriteFrame::GetPixel(int x, int y) const
+CSpriteFrame::TPixel CSpriteFrame::GetPixel(i32 x, i32 y) const
 {
     x -= CroppedX;
     if (x < 0 || x >= CroppedWidth)
@@ -343,14 +343,14 @@ CSpriteFrame::TPixel CSpriteFrame::GetPixel(int x, int y) const
     case eEncodeGeneralRLE: {
         const TGeneralRLEOffset* aLineOffset =
             static_cast<const TGeneralRLEOffset*>(static_cast<const void*>(map));
-        const unsigned char* src = map + aLineOffset[y];
-        unsigned int skipped = 0;
-        unsigned char code;
-        unsigned int runLength;
+        const u8* src = map + aLineOffset[y];
+        u32 skipped = 0;
+        u8 code;
+        u32 runLength;
         for (;;) {
             code = *src++;
             runLength = *src++ + 1;
-            if (skipped + runLength > static_cast<unsigned int>(x)) {
+            if (skipped + runLength > static_cast<u32>(x)) {
                 if (code == kGeneralRLEOpaqueRunCode)
                     pixel = src[x - skipped];
                 else
@@ -366,15 +366,15 @@ CSpriteFrame::TPixel CSpriteFrame::GetPixel(int x, int y) const
     case eEncodeTilesetRLE: {
         const TTilesetRLEOffset* aLineOffset =
             static_cast<const TTilesetRLEOffset*>(static_cast<const void*>(map));
-        const unsigned char* src = map + aLineOffset[y];
-        unsigned int skipped = 0;
-        unsigned char code;
-        unsigned int runLength;
+        const u8* src = map + aLineOffset[y];
+        u32 skipped = 0;
+        u8 code;
+        u32 runLength;
         for (;;) {
             code = *src >> kPackedLengthBits;
             runLength = (*src & kPackedLengthMask) + 1;
             ++src;
-            if (skipped + runLength > static_cast<unsigned int>(x)) {
+            if (skipped + runLength > static_cast<u32>(x)) {
                 if (code == ePackedRleLiteral)
                     pixel = src[x - skipped];
                 else
@@ -391,17 +391,17 @@ CSpriteFrame::TPixel CSpriteFrame::GetPixel(int x, int y) const
         assert(CroppedWidth % kCellWidth == 0);
         const TAdvObjRLEOffset* aCellOffset =
             static_cast<const TAdvObjRLEOffset*>(static_cast<const void*>(map));
-        unsigned int cellsPerLine = CroppedWidth / kCellWidth;
-        const unsigned char* src =
+        u32 cellsPerLine = CroppedWidth / kCellWidth;
+        const u8* src =
             map + aCellOffset[y * cellsPerLine + x / kCellWidth];
-        unsigned int skipped = x - x % kCellWidth;
-        unsigned char code;
-        unsigned int runLength;
+        u32 skipped = x - x % kCellWidth;
+        u8 code;
+        u32 runLength;
         for (;;) {
             code = *src >> kPackedLengthBits;
             runLength = (*src & kPackedLengthMask) + 1;
             ++src;
-            if (skipped + runLength > static_cast<unsigned int>(x)) {
+            if (skipped + runLength > static_cast<u32>(x)) {
                 if (code == ePackedRleLiteral)
                     pixel = src[x - skipped];
                 else
@@ -421,17 +421,17 @@ CSpriteFrame::TPixel CSpriteFrame::GetPixel(int x, int y) const
 }
 
 // Crop a raw frame in memory using the same edge scans as the PCX importer.
-int CSpriteFrame::Crop()
+i32 CSpriteFrame::Crop()
 {
-    unsigned char* src = map;
-    unsigned char* dst;
-    int leftoff = -1;
-    int rightoff = -1;
-    int topoff = -1;
-    int bottomoff = -1;
-    int i;
+    u8* src = map;
+    u8* dst;
+    i32 leftoff = -1;
+    i32 rightoff = -1;
+    i32 topoff = -1;
+    i32 bottomoff = -1;
+    i32 i;
     for (i = 0; i < Width; ++i) {
-        for (int j = 0; j < Height; ++j) {
+        for (i32 j = 0; j < Height; ++j) {
             if (src[Width * j + i]) {
                 leftoff = i;
                 break;
@@ -441,7 +441,7 @@ int CSpriteFrame::Crop()
             break;
     }
     for (i = 0; i < Width; ++i) {
-        for (int j = 0; j < Height; ++j) {
+        for (i32 j = 0; j < Height; ++j) {
             if (src[Width * j + Width - i - 1]) {
                 rightoff = i;
                 break;
@@ -451,7 +451,7 @@ int CSpriteFrame::Crop()
             break;
     }
     for (i = 0; i < Height; ++i) {
-        for (int j = 0; j < Width; ++j) {
+        for (i32 j = 0; j < Width; ++j) {
             if (src[Width * i + j]) {
                 topoff = i;
                 break;
@@ -461,7 +461,7 @@ int CSpriteFrame::Crop()
             break;
     }
     for (i = 0; i < Height; ++i) {
-        for (int j = 0; j < Width; ++j) {
+        for (i32 j = 0; j < Width; ++j) {
             if (src[Width * (Height - i - 1) + j]) {
                 bottomoff = i;
                 break;
@@ -483,13 +483,13 @@ int CSpriteFrame::Crop()
     if (bottomoff >= 0)
         CroppedHeight -= bottomoff;
     DataSize = CroppedWidth * CroppedHeight;
-    unsigned char* newMap = new unsigned char[DataSize];
+    u8* newMap = new u8[DataSize];
     if (!newMap)
         return 2;
     dst = newMap;
     // Retail bug: An empty frame leaves both offsets at -1.
     src = map + topoff * Width + leftoff;
-    for (int y = 0; y < CroppedHeight; ++y) {
+    for (i32 y = 0; y < CroppedHeight; ++y) {
         memcpy(dst, src, CroppedWidth);
         dst += CroppedWidth;
         src += Width;
@@ -521,26 +521,26 @@ void CSpriteFrame::Encode(TEncodingMethod method)
 // All higher indices share a literal run of up to 256 pixels.
 void CSpriteFrame::EncodeGeneral()
 {
-    typedef unsigned int TOffset;
+    typedef u32 TOffset;
 
-    static const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
-    static const unsigned int kMaxRunLength = kGeneralRLEMaxRunLength;
-    unsigned int newDataSize = CroppedHeight * sizeof(TOffset);
-    unsigned char* source = map;
-    unsigned int linesToGo = CroppedHeight;
+    static const u8 kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
+    static const u32 kMaxRunLength = kGeneralRLEMaxRunLength;
+    u32 newDataSize = CroppedHeight * sizeof(TOffset);
+    u8* source = map;
+    u32 linesToGo = CroppedHeight;
     do {
         newDataSize += 2;
-        unsigned char code =
+        u8 code =
             source[0] < GENERAL_RLE_FIRST_COLOR ? source[0] : kOpaqueRunCode;
-        unsigned int run = 0;
-        int x = 1;
+        u32 run = 0;
+        i32 x = 1;
         for (;;) {
             ++run;
             if (code == kOpaqueRunCode)
                 ++newDataSize;
             if (x >= CroppedWidth)
                 break;
-            unsigned char nextCode =
+            u8 nextCode =
                 source[x] < GENERAL_RLE_FIRST_COLOR ? source[x] : kOpaqueRunCode;
             if (nextCode != code || run == kMaxRunLength) {
                 newDataSize += 2;
@@ -552,29 +552,29 @@ void CSpriteFrame::EncodeGeneral()
         source += CroppedWidth;
     } while (--linesToGo > 0);
 
-    unsigned char* newMap = new unsigned char[newDataSize];
+    u8* newMap = new u8[newDataSize];
     TOffset* pLineOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
     TOffset curOffset = CroppedHeight * sizeof(TOffset);
     source = map;
     linesToGo = CroppedHeight;
     do {
         *pLineOffset++ = curOffset;
-        unsigned char code =
+        u8 code =
             source[0] < GENERAL_RLE_FIRST_COLOR ? source[0] : kOpaqueRunCode;
         newMap[curOffset++] = code;
-        unsigned char* runLength = newMap + curOffset++;
-        unsigned int run = 0;
-        int x = 1;
+        u8* runLength = newMap + curOffset++;
+        u32 run = 0;
+        i32 x = 1;
         for (;;) {
             ++run;
             if (code == kOpaqueRunCode)
                 newMap[curOffset++] = source[x - 1];
             if (x >= CroppedWidth)
                 break;
-            unsigned char nextCode =
+            u8 nextCode =
                 source[x] < GENERAL_RLE_FIRST_COLOR ? source[x] : kOpaqueRunCode;
             if (nextCode != code || run == kMaxRunLength) {
-                *runLength = static_cast<unsigned char>(run - 1);
+                *runLength = static_cast<u8>(run - 1);
                 code = nextCode;
                 newMap[curOffset++] = code;
                 runLength = newMap + curOffset++;
@@ -582,7 +582,7 @@ void CSpriteFrame::EncodeGeneral()
             }
             ++x;
         }
-        *runLength = static_cast<unsigned char>(run - 1);
+        *runLength = static_cast<u8>(run - 1);
         source += CroppedWidth;
     } while (--linesToGo > 0);
     assert(curOffset == newDataSize);
@@ -596,34 +596,34 @@ void CSpriteFrame::EncodeGeneral()
 // packed runs for transparency or shadows.
 void CSpriteFrame::EncodeTileset()
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
     bool hasControlPixels = false;
-    for (int i = 0; i < DataSize; ++i) {
+    for (i32 i = 0; i < DataSize; ++i) {
         if (map[i] < TILESET_RLE_FIRST_COLOR) {
             hasControlPixels = true;
             break;
         }
     }
     if (hasControlPixels) {
-        static const unsigned int kOpaqueRunCode = ePackedRleLiteral;
-        static const unsigned int kMaxRunLength = ePackedRleMaxRunLength;
-        unsigned int newDataSize = CroppedHeight * sizeof(TOffset);
-        unsigned char* source = map;
-        unsigned int linesToGo = CroppedHeight;
+        static const u32 kOpaqueRunCode = ePackedRleLiteral;
+        static const u32 kMaxRunLength = ePackedRleMaxRunLength;
+        u32 newDataSize = CroppedHeight * sizeof(TOffset);
+        u8* source = map;
+        u32 linesToGo = CroppedHeight;
         do {
             ++newDataSize;
-            unsigned char code =
+            u8 code =
                 source[0] < TILESET_RLE_FIRST_COLOR ? source[0] : kOpaqueRunCode;
-            unsigned int run = 0;
-            int x = 1;
+            u32 run = 0;
+            i32 x = 1;
             for (;;) {
                 ++run;
                 if (code == kOpaqueRunCode)
                     ++newDataSize;
                 if (x >= CroppedWidth)
                     break;
-                unsigned char nextCode =
+                u8 nextCode =
                     source[x] < TILESET_RLE_FIRST_COLOR ? source[x] : kOpaqueRunCode;
                 if (nextCode != code || run == kMaxRunLength) {
                     ++newDataSize;
@@ -635,37 +635,37 @@ void CSpriteFrame::EncodeTileset()
             source += CroppedWidth;
         } while (--linesToGo > 0);
 
-        unsigned char* newMap = new unsigned char[newDataSize];
+        u8* newMap = new u8[newDataSize];
         TOffset* pLineOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
         TOffset curOffset = static_cast<TOffset>(CroppedHeight * sizeof(TOffset));
         source = map;
         linesToGo = CroppedHeight;
         do {
             *pLineOffset++ = curOffset;
-            unsigned char code =
+            u8 code =
                 source[0] < TILESET_RLE_FIRST_COLOR ? source[0] : kOpaqueRunCode;
-            newMap[curOffset] = static_cast<unsigned char>(code << kPackedLengthBits);
-            unsigned char* control = newMap + curOffset++;
-            unsigned int run = 0;
-            int x = 1;
+            newMap[curOffset] = static_cast<u8>(code << kPackedLengthBits);
+            u8* control = newMap + curOffset++;
+            u32 run = 0;
+            i32 x = 1;
             for (;;) {
                 ++run;
                 if (code == kOpaqueRunCode)
                     newMap[curOffset++] = source[x - 1];
                 if (x >= CroppedWidth)
                     break;
-                unsigned char nextCode =
+                u8 nextCode =
                     source[x] < TILESET_RLE_FIRST_COLOR ? source[x] : kOpaqueRunCode;
                 if (nextCode != code || run == kMaxRunLength) {
-                    *control |= static_cast<unsigned char>(run - 1);
+                    *control |= static_cast<u8>(run - 1);
                     code = nextCode;
-                    newMap[curOffset] = static_cast<unsigned char>(code << kPackedLengthBits);
+                    newMap[curOffset] = static_cast<u8>(code << kPackedLengthBits);
                     control = newMap + curOffset++;
                     run = 0;
                 }
                 ++x;
             }
-            *control |= static_cast<unsigned char>(run - 1);
+            *control |= static_cast<u8>(run - 1);
             source += CroppedWidth;
         } while (--linesToGo > 0);
         assert(curOffset == newDataSize);
@@ -686,38 +686,38 @@ void CSpriteFrame::EncodeTileset()
 //     row   ^            ^              one offset per cell
 void CSpriteFrame::EncodeAdvObj()
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
-    static const unsigned int kOpaqueRunCode = ePackedRleLiteral;
-    static const unsigned int kMaxRunLength = ePackedRleMaxRunLength;
-    int croppedRight = CroppedX + CroppedWidth;
-    int newCroppedX = CroppedX - CroppedX % kCellWidth;
-    int newRight = croppedRight + (kCellWidth - 1) - (croppedRight + (kCellWidth - 1)) % kCellWidth;
-    unsigned int newCroppedWidth = newRight - newCroppedX;
-    unsigned int addLeft = CroppedX - newCroppedX;
-    unsigned int addRight = newRight - croppedRight;
-    unsigned int cellsPerLine = newCroppedWidth / kCellWidth;
-    unsigned int newDataSize = CroppedHeight * cellsPerLine * sizeof(TOffset);
-    unsigned char* source = map;
-    unsigned int linesToGo = CroppedHeight;
+    static const u32 kOpaqueRunCode = ePackedRleLiteral;
+    static const u32 kMaxRunLength = ePackedRleMaxRunLength;
+    i32 croppedRight = CroppedX + CroppedWidth;
+    i32 newCroppedX = CroppedX - CroppedX % kCellWidth;
+    i32 newRight = croppedRight + (kCellWidth - 1) - (croppedRight + (kCellWidth - 1)) % kCellWidth;
+    u32 newCroppedWidth = newRight - newCroppedX;
+    u32 addLeft = CroppedX - newCroppedX;
+    u32 addRight = newRight - croppedRight;
+    u32 cellsPerLine = newCroppedWidth / kCellWidth;
+    u32 newDataSize = CroppedHeight * cellsPerLine * sizeof(TOffset);
+    u8* source = map;
+    u32 linesToGo = CroppedHeight;
     do {
-        unsigned char code;
-        unsigned char* pSrcCell = source;
-        unsigned int cellsToGo = cellsPerLine;
-        int pixelsDone = 0;
+        u8 code;
+        u8* pSrcCell = source;
+        u32 cellsToGo = cellsPerLine;
+        i32 pixelsDone = 0;
         if (addLeft > 0) {
             code = pSrcCell[0] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[0] : kOpaqueRunCode;
             if (code != 0)
                 ++newDataSize;
             ++newDataSize;
-            unsigned int x = 1;
+            u32 x = 1;
             ++pixelsDone;
             for (;;) {
                 if (code == kOpaqueRunCode)
                     ++newDataSize;
                 if (x >= kMaxRunLength - addLeft || pixelsDone >= CroppedWidth)
                     break;
-                unsigned char nextCode =
+                u8 nextCode =
                     pSrcCell[x] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
                     ++newDataSize;
@@ -732,14 +732,14 @@ void CSpriteFrame::EncodeAdvObj()
         while (cellsToGo > 0) {
             code = pSrcCell[0] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[0] : kOpaqueRunCode;
             ++newDataSize;
-            unsigned int x = 1;
+            u32 x = 1;
             ++pixelsDone;
             for (;;) {
                 if (code == kOpaqueRunCode)
                     ++newDataSize;
                 if (x >= kMaxRunLength || pixelsDone >= CroppedWidth)
                     break;
-                unsigned char nextCode =
+                u8 nextCode =
                     pSrcCell[x] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
                     ++newDataSize;
@@ -756,32 +756,32 @@ void CSpriteFrame::EncodeAdvObj()
         source += CroppedWidth;
     } while (--linesToGo > 0);
 
-    unsigned char* newMap = new unsigned char[newDataSize];
+    u8* newMap = new u8[newDataSize];
     TOffset* pCellOffset = static_cast<TOffset*>(static_cast<void*>(newMap));
     TOffset curOffset =
         static_cast<TOffset>(CroppedHeight * cellsPerLine * sizeof(TOffset));
     source = map;
     linesToGo = CroppedHeight;
     do {
-        unsigned char code;
-        unsigned int run;
-        unsigned char* control;
-        unsigned char* pSrcCell = source;
-        unsigned int cellsToGo = cellsPerLine;
-        int srcLineX = 0;
+        u8 code;
+        u32 run;
+        u8* control;
+        u8* pSrcCell = source;
+        u32 cellsToGo = cellsPerLine;
+        i32 srcLineX = 0;
         if (addLeft > 0) {
             *pCellOffset++ = curOffset;
             code = pSrcCell[0] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[0] : kOpaqueRunCode;
             run = 0;
             if (code != 0) {
                 newMap[curOffset] = 0;
-                newMap[curOffset++] |= static_cast<unsigned char>(addLeft - 1);
+                newMap[curOffset++] |= static_cast<u8>(addLeft - 1);
             } else {
                 run += addLeft;
             }
-            newMap[curOffset] = static_cast<unsigned char>(code << kPackedLengthBits);
+            newMap[curOffset] = static_cast<u8>(code << kPackedLengthBits);
             control = newMap + curOffset++;
-            unsigned int x = 1;
+            u32 x = 1;
             ++srcLineX;
             for (;;) {
                 ++run;
@@ -789,12 +789,12 @@ void CSpriteFrame::EncodeAdvObj()
                     newMap[curOffset++] = pSrcCell[x - 1];
                 if (x >= kMaxRunLength - addLeft || srcLineX >= CroppedWidth)
                     break;
-                unsigned char nextCode =
+                u8 nextCode =
                     pSrcCell[x] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
-                    *control |= static_cast<unsigned char>(run - 1);
+                    *control |= static_cast<u8>(run - 1);
                     code = nextCode;
-                    newMap[curOffset] = static_cast<unsigned char>(code << kPackedLengthBits);
+                    newMap[curOffset] = static_cast<u8>(code << kPackedLengthBits);
                     control = newMap + curOffset++;
                     run = 0;
                 }
@@ -803,17 +803,17 @@ void CSpriteFrame::EncodeAdvObj()
             }
             pSrcCell += x;
             if (--cellsToGo > 0)
-                *control |= static_cast<unsigned char>(run - 1);
+                *control |= static_cast<u8>(run - 1);
         }
         if (cellsToGo > 0) {
             for (;;) {
                 *pCellOffset++ = curOffset;
                 code =
                     pSrcCell[0] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[0] : kOpaqueRunCode;
-                newMap[curOffset] = static_cast<unsigned char>(code << kPackedLengthBits);
+                newMap[curOffset] = static_cast<u8>(code << kPackedLengthBits);
                 control = newMap + curOffset++;
                 run = 0;
-                unsigned int x = 1;
+                u32 x = 1;
                 ++srcLineX;
                 for (;;) {
                     ++run;
@@ -821,12 +821,12 @@ void CSpriteFrame::EncodeAdvObj()
                         newMap[curOffset++] = pSrcCell[x - 1];
                     if (x >= kMaxRunLength || srcLineX >= CroppedWidth)
                         break;
-                    unsigned char nextCode =
+                    u8 nextCode =
                         pSrcCell[x] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[x] : kOpaqueRunCode;
                     if (nextCode != code) {
-                        *control |= static_cast<unsigned char>(run - 1);
+                        *control |= static_cast<u8>(run - 1);
                         code = nextCode;
-                        newMap[curOffset] = static_cast<unsigned char>(
+                        newMap[curOffset] = static_cast<u8>(
                             code << kPackedLengthBits);
                         control = newMap + curOffset++;
                         run = 0;
@@ -837,13 +837,13 @@ void CSpriteFrame::EncodeAdvObj()
                 pSrcCell += x;
                 if (--cellsToGo == 0)
                     break;
-                *control |= static_cast<unsigned char>(run - 1);
+                *control |= static_cast<u8>(run - 1);
             }
         }
         assert(srcLineX == CroppedWidth);
         if (addRight > 0) {
             if (code != 0) {
-                *control |= static_cast<unsigned char>(run - 1);
+                *control |= static_cast<u8>(run - 1);
                 newMap[curOffset] = 0;
                 control = newMap + curOffset++;
                 run = addRight;
@@ -851,7 +851,7 @@ void CSpriteFrame::EncodeAdvObj()
                 run += addRight;
             }
         }
-        *control |= static_cast<unsigned char>(run - 1);
+        *control |= static_cast<u8>(run - 1);
         source += CroppedWidth;
     } while (--linesToGo > 0);
     assert(curOffset == newDataSize);
@@ -869,8 +869,8 @@ void CSpriteFrame::EncodeAdvObj()
 //     normal   [A B C D]       flipped   [D C B A]
 //     dx = -1   A|B C D                   D|C B A
 //               sx moves to B            sx stays at A
-inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
-                               int& dx, int& dy, int dw, int dh,
+inline void CSpriteFrame::Clip(i32& sx, i32& sy, i32& sw, i32& sh,
+                               i32& dx, i32& dy, i32 dw, i32 dh,
                                bool bHFlip,
                                bool bVFlip) const
 {
@@ -903,26 +903,26 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
     }
 
     if (sx < CroppedX) {
-        int deltaX = CroppedX - sx;
+        i32 deltaX = CroppedX - sx;
         if (!bHFlip)
             dx += deltaX;
         sw -= deltaX;
         sx = CroppedX;
     }
     if (sy < CroppedY) {
-        int deltaY = CroppedY - sy;
+        i32 deltaY = CroppedY - sy;
         if (!bVFlip)
             dy += deltaY;
         sh -= deltaY;
         sy = CroppedY;
     }
-    int endX = CroppedX + CroppedWidth;
+    i32 endX = CroppedX + CroppedWidth;
     if (sx + sw > endX) {
         if (bHFlip)
             dx += sx + sw - endX;
         sw = endX - sx;
     }
-    int endY = CroppedY + CroppedHeight;
+    i32 endY = CroppedY + CroppedHeight;
     if (sy + sh > endY) {
         if (bVFlip)
             dy += sy + sh - endY;
@@ -937,32 +937,32 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
 // run also consumes one palette index per pixel skipped. Mirrored draws
 // still read forward and write backward across the destination.
 template <class TDstPixel>
-static void DrawPixels(const CSpriteFrame& frame, int sx, int sy, int sw,
-                       int sh, TDstPixel* dst, int dx, int dy, int dpitch,
+static void DrawPixels(const CSpriteFrame& frame, i32 sx, i32 sy, i32 sw,
+                       i32 sh, TDstPixel* dst, i32 dx, i32 dy, i32 dpitch,
                        const TDstPixel* palette, bool hflip, bool tblit)
 {
-    typedef unsigned int TOffset;
+    typedef u32 TOffset;
 
-    const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
-    const unsigned char* const map = frame.GetMap();
+    const u8 kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
+    const u8* const map = frame.GetMap();
     const TOffset* const aLineOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
     if (!hflip) {
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst))
+            static_cast<u8*>(static_cast<void*>(dst))
             + dy * dpitch)) + dx;
-        for (int y = sy; y < sy + sh; ++y) {
+        for (i32 y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src = map + aLineOffset[y];
-            unsigned char code;
-            unsigned int runLength;
-            unsigned int skipped = 0;
+            const u8* src = map + aLineOffset[y];
+            u8 code;
+            u32 runLength;
+            u32 skipped = 0;
             for (;;) {
                 code = *src++;
                 runLength = *src++ + 1;
                 assert(runLength > 0);
-                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                if (skipped + runLength > static_cast<u32>(sx)) {
                     runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
@@ -974,13 +974,13 @@ static void DrawPixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                     src += runLength;
             }
 
-            unsigned int remaining = sw;
+            u32 remaining = sw;
             for (;;) {
                 assert(runLength > 0);
                 if (runLength > remaining)
                     runLength = remaining;
                 if (code == kOpaqueRunCode) {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     do {
                         *out++ = palette[*src++];
                     } while (--count > 0);
@@ -988,7 +988,7 @@ static void DrawPixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                     out += runLength;
                 } else {
                     TDstPixel color = palette[code];
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     do {
                         *out++ = color;
                     } while (--count > 0);
@@ -1001,25 +1001,25 @@ static void DrawPixels(const CSpriteFrame& frame, int sx, int sy, int sw,
             }
 
             lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                static_cast<u8*>(static_cast<void*>(lineDst))
                 + dpitch));
         }
     } else {
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst))
+            static_cast<u8*>(static_cast<void*>(dst))
             + dy * dpitch)) + dx + sw;
-        for (int y = sy; y < sy + sh; ++y) {
+        for (i32 y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src = map + aLineOffset[y];
-            unsigned char code;
-            unsigned int runLength;
-            unsigned int skipped = 0;
+            const u8* src = map + aLineOffset[y];
+            u8 code;
+            u32 runLength;
+            u32 skipped = 0;
             for (;;) {
                 code = *src++;
                 runLength = *src++ + 1;
                 assert(runLength > 0);
-                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                if (skipped + runLength > static_cast<u32>(sx)) {
                     runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
@@ -1031,13 +1031,13 @@ static void DrawPixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                     src += runLength;
             }
 
-            unsigned int remaining = sw;
+            u32 remaining = sw;
             for (;;) {
                 assert(runLength > 0);
                 if (runLength > remaining)
                     runLength = remaining;
                 if (code == kOpaqueRunCode) {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     do {
                         *--out = palette[*src++];
                     } while (--count > 0);
@@ -1045,7 +1045,7 @@ static void DrawPixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                     out -= runLength;
                 } else {
                     TDstPixel color = palette[code];
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     do {
                         *--out = color;
                     } while (--count > 0);
@@ -1058,15 +1058,15 @@ static void DrawPixels(const CSpriteFrame& frame, int sx, int sy, int sw,
             }
 
             lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                static_cast<u8*>(static_cast<void*>(lineDst))
                 + dpitch));
         }
     }
 }
 
-void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
-                        unsigned short* dst, int dx, int dy, int dw, int dh,
-                        int dpitch, TPalette16& pal, bool hflip,
+void CSpriteFrame::Draw(i32 sx, i32 sy, i32 sw, i32 sh,
+                        u16* dst, i32 dx, i32 dy, i32 dw, i32 dh,
+                        i32 dpitch, TPalette16& pal, bool hflip,
                         bool tblit) const
 {
     if (EncodingMethod == eEncodeTilesetRLE || EncodingMethod == eEncodeRaw) {
@@ -1101,34 +1101,34 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
 //     no outline  3/4    1/2    skip    1/2     3/4
 //     outline     3/4    1/2    color   color   color
 template <class TDstPixel>
-static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
-                               int sw, int sh, TDstPixel* dst, int dx,
-                               int dy, int dpitch, const TDstPixel* palette,
+static void DrawCreaturePixels(const CSpriteFrame& frame, i32 sx, i32 sy,
+                               i32 sw, i32 sh, TDstPixel* dst, i32 dx,
+                               i32 dy, i32 dpitch, const TDstPixel* palette,
                                bool hflip, TDstPixel outcolor, bool bAlpha)
 {
-    typedef unsigned int TOffset;
+    typedef u32 TOffset;
 
-    const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
-    const unsigned char* const map = frame.GetMap();
+    const u8 kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
+    const u8* const map = frame.GetMap();
     const TOffset* const aLineOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
     if (!hflip) {
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst))
+            static_cast<u8*>(static_cast<void*>(dst))
             + dy * dpitch)) + dx;
 
-        for (int y = sy; y < sy + sh; ++y) {
+        for (i32 y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src = map + aLineOffset[y];
-            unsigned char code;
-            unsigned int runLength;
-            unsigned int skipped = 0;
+            const u8* src = map + aLineOffset[y];
+            u8 code;
+            u32 runLength;
+            u32 skipped = 0;
             for (;;) {
                 code = *src++;
                 runLength = *src++ + 1;
                 assert(runLength > 0);
-                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                if (skipped + runLength > static_cast<u32>(sx)) {
                     runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
@@ -1140,13 +1140,13 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
                     src += runLength;
             }
 
-            unsigned int remaining = sw;
+            u32 remaining = sw;
             for (;;) {
                 assert(runLength > 0);
                 if (runLength > remaining)
                     runLength = remaining;
                 if (code == kOpaqueRunCode) {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     if (!bAlpha) {
                         do {
                             *out++ = palette[*src++];
@@ -1161,7 +1161,7 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
                     switch (code) {
                     case eRleControlShadow75:
                     case eRleControlOutline7: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             *out = HalfPixel(*out) + QuarterPixel(*out);
                             ++out;
@@ -1170,7 +1170,7 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
                     }
                     case eRleControlShadow50:
                     case eRleControlOutline6: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             *out = HalfPixel(*out);
                             ++out;
@@ -1184,7 +1184,7 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
                 } else {
                     switch (code) {
                     case eRleControlShadow75: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             *out = HalfPixel(*out) + QuarterPixel(*out);
                             ++out;
@@ -1192,7 +1192,7 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
                         break;
                     }
                     case eRleControlShadow50: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             *out = HalfPixel(*out);
                             ++out;
@@ -1202,7 +1202,7 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
                     case eRleControlOutline5:
                     case eRleControlOutline6:
                     case eRleControlOutline7: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             *out++ = outcolor;
                         } while (--count > 0);
@@ -1221,25 +1221,25 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
             }
 
             lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                static_cast<u8*>(static_cast<void*>(lineDst)) + dpitch));
         }
     } else {
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst))
+            static_cast<u8*>(static_cast<void*>(dst))
             + dy * dpitch)) + dx + sw;
 
-        for (int y = sy; y < sy + sh; ++y) {
+        for (i32 y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src = map + aLineOffset[y];
-            unsigned char code;
-            unsigned int runLength;
-            unsigned int skipped = 0;
+            const u8* src = map + aLineOffset[y];
+            u8 code;
+            u32 runLength;
+            u32 skipped = 0;
             for (;;) {
                 code = *src++;
                 runLength = *src++ + 1;
                 assert(runLength > 0);
-                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                if (skipped + runLength > static_cast<u32>(sx)) {
                     runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
@@ -1251,13 +1251,13 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
                     src += runLength;
             }
 
-            unsigned int remaining = sw;
+            u32 remaining = sw;
             for (;;) {
                 assert(runLength > 0);
                 if (runLength > remaining)
                     runLength = remaining;
                 if (code == kOpaqueRunCode) {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     if (!bAlpha) {
                         do {
                             *--out = palette[*src++];
@@ -1272,7 +1272,7 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
                     switch (code) {
                     case eRleControlShadow75:
                     case eRleControlOutline7: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             --out;
                             *out = HalfPixel(*out) + QuarterPixel(*out);
@@ -1281,7 +1281,7 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
                     }
                     case eRleControlShadow50:
                     case eRleControlOutline6: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             --out;
                             *out = HalfPixel(*out);
@@ -1295,7 +1295,7 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
                 } else {
                     switch (code) {
                     case eRleControlShadow75: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             --out;
                             *out = HalfPixel(*out) + QuarterPixel(*out);
@@ -1303,7 +1303,7 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
                         break;
                     }
                     case eRleControlShadow50: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             --out;
                             *out = HalfPixel(*out);
@@ -1313,7 +1313,7 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
                     case eRleControlOutline5:
                     case eRleControlOutline6:
                     case eRleControlOutline7: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             *--out = outcolor;
                         } while (--count > 0);
@@ -1332,16 +1332,16 @@ static void DrawCreaturePixels(const CSpriteFrame& frame, int sx, int sy,
             }
 
             lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                static_cast<u8*>(static_cast<void*>(lineDst)) + dpitch));
         }
     }
 }
 
-void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
-                                    unsigned short* dst, int dx, int dy,
-                                    int dw, int dh, int dpitch,
+void CSpriteFrame::DrawCreatureImpl(i32 sx, i32 sy, i32 sw, i32 sh,
+                                    u16* dst, i32 dx, i32 dy,
+                                    i32 dw, i32 dh, i32 dpitch,
                                     TPalette16& pal, bool hflip,
-                                    unsigned short outcolor,
+                                    u16 outcolor,
                                     bool bAlpha) const
 {
     if (!bAlpha) {
@@ -1377,38 +1377,38 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
 // Code 7 copies literal colors. Code 5 draws a flag if a color was
 // supplied. The remaining runs leave the background visible.
 template <class TDstPixel>
-static void DrawAdvObjPixels(const CSpriteFrame& frame, int sx, int sy,
-                             int sw, int sh, TDstPixel* dst, int dx, int dy,
-                             int dpitch, const TDstPixel* palette,
+static void DrawAdvObjPixels(const CSpriteFrame& frame, i32 sx, i32 sy,
+                             i32 sw, i32 sh, TDstPixel* dst, i32 dx, i32 dy,
+                             i32 dpitch, const TDstPixel* palette,
                              bool hflip, TDstPixel flagcolor)
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
-    static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
+    static const u8 kOpaqueRunCode = ePackedRleLiteral;
 
-    const unsigned char* const map = frame.GetMap();
-    const unsigned int cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
+    const u8* const map = frame.GetMap();
+    const u32 cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
 
     if (!hflip) {
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst)) +
+            static_cast<u8*>(static_cast<void*>(dst)) +
             dy * dpitch)) + dx;
 
-        for (int y = sy; y < sy + sh; ++y) {
+        for (i32 y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src =
+            const u8* src =
                 map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
-            unsigned char code;
-            unsigned int runLength;
-            unsigned int skipped = sx & ~(kCellWidth - 1);
+            u8 code;
+            u32 runLength;
+            u32 skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> kPackedLengthBits;
                 runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
-                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                if (skipped + runLength > static_cast<u32>(sx)) {
                     runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
@@ -1420,13 +1420,13 @@ static void DrawAdvObjPixels(const CSpriteFrame& frame, int sx, int sy,
                     src += runLength;
             }
 
-            unsigned int remaining = sw;
+            u32 remaining = sw;
             for (;;) {
                 assert(runLength > 0);
                 if (runLength > remaining)
                     runLength = remaining;
                 if (code == kOpaqueRunCode) {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     do {
                         *out++ = palette[*src++];
                     } while (--count > 0);
@@ -1434,7 +1434,7 @@ static void DrawAdvObjPixels(const CSpriteFrame& frame, int sx, int sy,
                     switch (code) {
                     case eRleControlOutline5:
                         if (flagcolor) {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 *out++ = flagcolor;
                             } while (--count > 0);
@@ -1456,28 +1456,28 @@ static void DrawAdvObjPixels(const CSpriteFrame& frame, int sx, int sy,
 
             lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(
+                    static_cast<u8*>(
                         static_cast<void*>(lineDst)) +
                     dpitch));
         }
     } else {
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst)) +
+            static_cast<u8*>(static_cast<void*>(dst)) +
             dy * dpitch)) + dx + sw;
 
-        for (int y = sy; y < sy + sh; ++y) {
+        for (i32 y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src =
+            const u8* src =
                 map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
-            unsigned char code;
-            unsigned int runLength;
-            unsigned int skipped = sx & ~(kCellWidth - 1);
+            u8 code;
+            u32 runLength;
+            u32 skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> kPackedLengthBits;
                 runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
-                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                if (skipped + runLength > static_cast<u32>(sx)) {
                     runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
@@ -1489,13 +1489,13 @@ static void DrawAdvObjPixels(const CSpriteFrame& frame, int sx, int sy,
                     src += runLength;
             }
 
-            unsigned int remaining = sw;
+            u32 remaining = sw;
             for (;;) {
                 assert(runLength > 0);
                 if (runLength > remaining)
                     runLength = remaining;
                 if (code == kOpaqueRunCode) {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     do {
                         *--out = palette[*src++];
                     } while (--count > 0);
@@ -1503,7 +1503,7 @@ static void DrawAdvObjPixels(const CSpriteFrame& frame, int sx, int sy,
                     switch (code) {
                     case eRleControlOutline5:
                         if (flagcolor) {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 *--out = flagcolor;
                             } while (--count > 0);
@@ -1525,18 +1525,18 @@ static void DrawAdvObjPixels(const CSpriteFrame& frame, int sx, int sy,
 
             lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(
+                    static_cast<u8*>(
                         static_cast<void*>(lineDst)) +
                     dpitch));
         }
     }
 }
 
-void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
-                                  unsigned short* dst, int dx, int dy, int dw,
-                                  int dh, int dpitch, TPalette16& pal,
+void CSpriteFrame::DrawAdvObjImpl(i32 sx, i32 sy, i32 sw, i32 sh,
+                                  u16* dst, i32 dx, i32 dy, i32 dw,
+                                  i32 dh, i32 dpitch, TPalette16& pal,
                                   bool hflip,
-                                  unsigned short flagcolor) const
+                                  u16 flagcolor) const
 {
     if (EncodingMethod == eEncodeGeneralRLE) {
         // Retail bug: The source x argument is sw, as in DrawTile.
@@ -1567,40 +1567,40 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
 // Blend both the literal pixels and the flag color halfway into the
 // background. The caller has already selected adventure-object RLE.
 template <class TDstPixel>
-static void DrawAdvObjWithFlagAlphaPixels(const CSpriteFrame& frame, int sx,
-                                          int sy, int sw, int sh,
-                                          TDstPixel* dst, int dx, int dy,
-                                          int dpitch,
+static void DrawAdvObjWithFlagAlphaPixels(const CSpriteFrame& frame, i32 sx,
+                                          i32 sy, i32 sw, i32 sh,
+                                          TDstPixel* dst, i32 dx, i32 dy,
+                                          i32 dpitch,
                                           const TDstPixel* palette,
                                           TDstPixel flagcolor, bool hflip)
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
-    static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
+    static const u8 kOpaqueRunCode = ePackedRleLiteral;
 
-    const unsigned char* const map = frame.GetMap();
-    const unsigned int cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
+    const u8* const map = frame.GetMap();
+    const u32 cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
 
     if (!hflip) {
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst)) +
+            static_cast<u8*>(static_cast<void*>(dst)) +
             dy * dpitch)) + dx;
 
-        for (int y = sy; y < sy + sh; ++y) {
+        for (i32 y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src =
+            const u8* src =
                 map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
-            unsigned char code;
-            unsigned int runLength;
-            unsigned int skipped = sx & ~(kCellWidth - 1);
+            u8 code;
+            u32 runLength;
+            u32 skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> kPackedLengthBits;
                 runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
-                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                if (skipped + runLength > static_cast<u32>(sx)) {
                     runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
@@ -1612,13 +1612,13 @@ static void DrawAdvObjWithFlagAlphaPixels(const CSpriteFrame& frame, int sx,
                     src += runLength;
             }
 
-            unsigned int remaining = sw;
+            u32 remaining = sw;
             for (;;) {
                 assert(runLength > 0);
                 if (runLength > remaining)
                     runLength = remaining;
                 if (code == kOpaqueRunCode) {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     do {
                         *out = HalfPixel(palette[*src++]) + HalfPixel(*out);
                         ++out;
@@ -1627,7 +1627,7 @@ static void DrawAdvObjWithFlagAlphaPixels(const CSpriteFrame& frame, int sx,
                     switch (code) {
                     case eRleControlOutline5:
                         if (flagcolor) {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 *out = HalfPixel(flagcolor) + HalfPixel(*out);
                                 ++out;
@@ -1650,28 +1650,28 @@ static void DrawAdvObjWithFlagAlphaPixels(const CSpriteFrame& frame, int sx,
 
             lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(
+                    static_cast<u8*>(
                         static_cast<void*>(lineDst)) +
                     dpitch));
         }
     } else {
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst)) +
+            static_cast<u8*>(static_cast<void*>(dst)) +
             dy * dpitch)) + dx + sw;
 
-        for (int y = sy; y < sy + sh; ++y) {
+        for (i32 y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src =
+            const u8* src =
                 map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
-            unsigned char code;
-            unsigned int runLength;
-            unsigned int skipped = sx & ~(kCellWidth - 1);
+            u8 code;
+            u32 runLength;
+            u32 skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> kPackedLengthBits;
                 runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
-                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                if (skipped + runLength > static_cast<u32>(sx)) {
                     runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
@@ -1683,13 +1683,13 @@ static void DrawAdvObjWithFlagAlphaPixels(const CSpriteFrame& frame, int sx,
                     src += runLength;
             }
 
-            unsigned int remaining = sw;
+            u32 remaining = sw;
             for (;;) {
                 assert(runLength > 0);
                 if (runLength > remaining)
                     runLength = remaining;
                 if (code == kOpaqueRunCode) {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     do {
                         --out;
                         *out = HalfPixel(palette[*src++]) + HalfPixel(*out);
@@ -1698,7 +1698,7 @@ static void DrawAdvObjWithFlagAlphaPixels(const CSpriteFrame& frame, int sx,
                     switch (code) {
                     case eRleControlOutline5:
                         if (flagcolor) {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 --out;
                                 *out = HalfPixel(flagcolor) + HalfPixel(*out);
@@ -1721,18 +1721,18 @@ static void DrawAdvObjWithFlagAlphaPixels(const CSpriteFrame& frame, int sx,
 
             lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(
+                    static_cast<u8*>(
                         static_cast<void*>(lineDst)) +
                     dpitch));
         }
     }
 }
 
-void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
-                                           unsigned short* dst, int dx, int dy,
-                                           int dw, int dh, int dpitch,
+void CSpriteFrame::DrawAdvObjWithFlagAlpha(i32 sx, i32 sy, i32 sw, i32 sh,
+                                           u16* dst, i32 dx, i32 dy,
+                                           i32 dw, i32 dh, i32 dpitch,
                                            TPalette16& pal,
-                                           unsigned short flagcolor,
+                                           u16 flagcolor,
                                            bool hflip) const
 {
     assert(EncodingMethod == eEncodeAdvObjRLE);
@@ -1754,37 +1754,37 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
 // Code 1 keeps three quarters of each channel, code 4 keeps half.
 // Skip literal colors, which the foreground pass draws separately.
 template <class TDstPixel>
-static void DrawAdvObjShadowPixels(const CSpriteFrame& frame, int sx, int sy,
-                                   int sw, int sh, TDstPixel* dst, int dx,
-                                   int dy, int dpitch, bool hflip)
+static void DrawAdvObjShadowPixels(const CSpriteFrame& frame, i32 sx, i32 sy,
+                                   i32 sw, i32 sh, TDstPixel* dst, i32 dx,
+                                   i32 dy, i32 dpitch, bool hflip)
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
-    static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
+    static const u8 kOpaqueRunCode = ePackedRleLiteral;
 
-    const unsigned char* const map = frame.GetMap();
-    const unsigned int cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
+    const u8* const map = frame.GetMap();
+    const u32 cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
 
     if (!hflip) {
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst)) +
+            static_cast<u8*>(static_cast<void*>(dst)) +
             dy * dpitch)) + dx;
 
-        for (int y = sy; y < sy + sh; ++y) {
+        for (i32 y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src =
+            const u8* src =
                 map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
-            unsigned char code;
-            unsigned int runLength;
-            unsigned int skipped = sx & ~(kCellWidth - 1);
+            u8 code;
+            u32 runLength;
+            u32 skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> kPackedLengthBits;
                 runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
-                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                if (skipped + runLength > static_cast<u32>(sx)) {
                     runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
@@ -1796,7 +1796,7 @@ static void DrawAdvObjShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                     src += runLength;
             }
 
-            unsigned int remaining = sw;
+            u32 remaining = sw;
             for (;;) {
                 assert(runLength > 0);
                 if (runLength > remaining)
@@ -1807,7 +1807,7 @@ static void DrawAdvObjShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                 } else {
                     switch (code) {
                     case eRleControlShadow75: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             *out = HalfPixel(*out) + QuarterPixel(*out);
                             ++out;
@@ -1815,7 +1815,7 @@ static void DrawAdvObjShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         break;
                     }
                     case eRleControlShadow50: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             *out = HalfPixel(*out);
                             ++out;
@@ -1837,28 +1837,28 @@ static void DrawAdvObjShadowPixels(const CSpriteFrame& frame, int sx, int sy,
 
             lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(
+                    static_cast<u8*>(
                         static_cast<void*>(lineDst)) +
                     dpitch));
         }
     } else {
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst)) +
+            static_cast<u8*>(static_cast<void*>(dst)) +
             dy * dpitch)) + dx + sw;
 
-        for (int y = sy; y < sy + sh; ++y) {
+        for (i32 y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src =
+            const u8* src =
                 map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
-            unsigned char code;
-            unsigned int runLength;
-            unsigned int skipped = sx & ~(kCellWidth - 1);
+            u8 code;
+            u32 runLength;
+            u32 skipped = sx & ~(kCellWidth - 1);
             for (;;) {
                 code = *src >> kPackedLengthBits;
                 runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
-                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                if (skipped + runLength > static_cast<u32>(sx)) {
                     runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
@@ -1870,7 +1870,7 @@ static void DrawAdvObjShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                     src += runLength;
             }
 
-            unsigned int remaining = sw;
+            u32 remaining = sw;
             for (;;) {
                 assert(runLength > 0);
                 if (runLength > remaining)
@@ -1881,7 +1881,7 @@ static void DrawAdvObjShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                 } else {
                     switch (code) {
                     case eRleControlShadow75: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             --out;
                             *out = HalfPixel(*out) + QuarterPixel(*out);
@@ -1889,7 +1889,7 @@ static void DrawAdvObjShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         break;
                     }
                     case eRleControlShadow50: {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         do {
                             --out;
                             *out = HalfPixel(*out);
@@ -1911,16 +1911,16 @@ static void DrawAdvObjShadowPixels(const CSpriteFrame& frame, int sx, int sy,
 
             lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(
+                    static_cast<u8*>(
                         static_cast<void*>(lineDst)) +
                     dpitch));
         }
     }
 }
 
-void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
-                                        unsigned short* dst, int dx, int dy,
-                                        int dw, int dh, int dpitch,
+void CSpriteFrame::DrawAdvObjShadowImpl(i32 sx, i32 sy, i32 sw, i32 sh,
+                                        u16* dst, i32 dx, i32 dy,
+                                        i32 dw, i32 dh, i32 dpitch,
                                         TPalette16& pal,
                                         bool hflip) const
 {
@@ -1948,17 +1948,17 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
 // Raw rows enter the eight-pixel copy loop at the remainder. Packed rows
 // have one offset each and only literal runs supply colors.
 template <class TDstPixel>
-static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
-                           int sh, TDstPixel* dst, int dx, int dy, int dpitch,
+static void DrawTilePixels(const CSpriteFrame& frame, i32 sx, i32 sy, i32 sw,
+                           i32 sh, TDstPixel* dst, i32 dx, i32 dy, i32 dpitch,
                            const TDstPixel* palette, bool hFlipped,
                            bool vFlipped)
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
-    static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
+    static const u8 kOpaqueRunCode = ePackedRleLiteral;
 
-    const unsigned char* const map = frame.GetMap();
-    const int pitch = frame.GetPitch();
+    const u8* const map = frame.GetMap();
+    const i32 pitch = frame.GetPitch();
     const TEncodingMethod encoding = frame.GetEncodingMethod();
     const TOffset* const aLineOffset = static_cast<const TOffset*>(
         static_cast<const void*>(map));
@@ -1966,15 +1966,15 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
         if (!hFlipped) {
             TDstPixel* lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                static_cast<u8*>(static_cast<void*>(dst)) +
                 dy * dpitch)) + dx;
 
             if (encoding == eEncodeRaw) {
-                const unsigned char* line = map + sy * pitch + sx;
+                const u8* line = map + sy * pitch + sx;
                 do {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = line;
-                    int remaining = sw;
+                    const u8* src = line;
+                    i32 remaining = sw;
                     switch (remaining & 7) {
                         do {
                         case eRawRowUnroll8:
@@ -2004,22 +2004,22 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                         } while (remaining > 0);
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                        static_cast<u8*>(static_cast<void*>(lineDst)) + dpitch));
                     line += pitch;
                 } while (--sh > 0);
             } else {
-                for (int y = sy; y < sy + sh; ++y) {
+                for (i32 y = sy; y < sy + sh; ++y) {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = map + aLineOffset[y];
-                    unsigned char code;
-                    unsigned int runLength;
-                    unsigned int skipped = 0;
+                    const u8* src = map + aLineOffset[y];
+                    u8 code;
+                    u32 runLength;
+                    u32 skipped = 0;
                     for (;;) {
                         code = *src >> kPackedLengthBits;
                         runLength = (*src & kPackedLengthMask) + 1;
                         ++src;
                         if (skipped + runLength >
-                            static_cast<unsigned int>(sx)) {
+                            static_cast<u32>(sx)) {
                             runLength -= sx - skipped;
                             if (code == kOpaqueRunCode)
                                 src += sx - skipped;
@@ -2031,13 +2031,13 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                             src += runLength;
                     }
 
-                    unsigned int remaining = sw;
+                    u32 remaining = sw;
                     for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
                         if (code == kOpaqueRunCode) {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 *out++ = palette[*src++];
                             } while (--count > 0);
@@ -2052,21 +2052,21 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                         ++src;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                        static_cast<u8*>(static_cast<void*>(lineDst)) + dpitch));
                 }
             }
         } else {
             TDstPixel* lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                static_cast<u8*>(static_cast<void*>(dst)) +
                 dy * dpitch)) + dx + sw;
 
             if (encoding == eEncodeRaw) {
-                const unsigned char* line = map + sy * pitch + sx;
+                const u8* line = map + sy * pitch + sx;
                 do {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = line;
-                    int remaining = sw;
+                    const u8* src = line;
+                    i32 remaining = sw;
                     switch (remaining & 7) {
                         do {
                         case eRawRowUnroll8:
@@ -2096,22 +2096,22 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                         } while (remaining > 0);
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                        static_cast<u8*>(static_cast<void*>(lineDst)) + dpitch));
                     line += pitch;
                 } while (--sh > 0);
             } else {
-                for (int y = sy; y < sy + sh; ++y) {
+                for (i32 y = sy; y < sy + sh; ++y) {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = map + aLineOffset[y];
-                    unsigned char code;
-                    unsigned int runLength;
-                    unsigned int skipped = 0;
+                    const u8* src = map + aLineOffset[y];
+                    u8 code;
+                    u32 runLength;
+                    u32 skipped = 0;
                     for (;;) {
                         code = *src >> kPackedLengthBits;
                         runLength = (*src & kPackedLengthMask) + 1;
                         ++src;
                         if (skipped + runLength >
-                            static_cast<unsigned int>(sx)) {
+                            static_cast<u32>(sx)) {
                             runLength -= sx - skipped;
                             if (code == kOpaqueRunCode)
                                 src += sx - skipped;
@@ -2123,13 +2123,13 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                             src += runLength;
                     }
 
-                    unsigned int remaining = sw;
+                    u32 remaining = sw;
                     for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
                         if (code == kOpaqueRunCode) {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 *--out = palette[*src++];
                             } while (--count > 0);
@@ -2144,7 +2144,7 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                         ++src;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                        static_cast<u8*>(static_cast<void*>(lineDst)) + dpitch));
                 }
             }
         }
@@ -2152,15 +2152,15 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
         if (!hFlipped) {
             TDstPixel* lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                static_cast<u8*>(static_cast<void*>(dst)) +
                 (dy + sh - 1) * dpitch)) + dx;
 
             if (encoding == eEncodeRaw) {
-                const unsigned char* line = map + sy * pitch + sx;
+                const u8* line = map + sy * pitch + sx;
                 do {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = line;
-                    int remaining = sw;
+                    const u8* src = line;
+                    i32 remaining = sw;
                     switch (remaining & 7) {
                         do {
                         case eRawRowUnroll8:
@@ -2190,22 +2190,22 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                         } while (remaining > 0);
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+                        static_cast<u8*>(static_cast<void*>(lineDst)) - dpitch));
                     line += pitch;
                 } while (--sh > 0);
             } else {
-                for (int y = sy; y < sy + sh; ++y) {
+                for (i32 y = sy; y < sy + sh; ++y) {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = map + aLineOffset[y];
-                    unsigned char code;
-                    unsigned int runLength;
-                    unsigned int skipped = 0;
+                    const u8* src = map + aLineOffset[y];
+                    u8 code;
+                    u32 runLength;
+                    u32 skipped = 0;
                     for (;;) {
                         code = *src >> kPackedLengthBits;
                         runLength = (*src & kPackedLengthMask) + 1;
                         ++src;
                         if (skipped + runLength >
-                            static_cast<unsigned int>(sx)) {
+                            static_cast<u32>(sx)) {
                             runLength -= sx - skipped;
                             if (code == kOpaqueRunCode)
                                 src += sx - skipped;
@@ -2217,13 +2217,13 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                             src += runLength;
                     }
 
-                    unsigned int remaining = sw;
+                    u32 remaining = sw;
                     for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
                         if (code == kOpaqueRunCode) {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 *out++ = palette[*src++];
                             } while (--count > 0);
@@ -2238,21 +2238,21 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                         ++src;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+                        static_cast<u8*>(static_cast<void*>(lineDst)) - dpitch));
                 }
             }
         } else {
             TDstPixel* lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                static_cast<u8*>(static_cast<void*>(dst)) +
                 (dy + sh - 1) * dpitch)) + dx + sw;
 
             if (encoding == eEncodeRaw) {
-                const unsigned char* line = map + sy * pitch + sx;
+                const u8* line = map + sy * pitch + sx;
                 do {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = line;
-                    int remaining = sw;
+                    const u8* src = line;
+                    i32 remaining = sw;
                     switch (remaining & 7) {
                         do {
                         case eRawRowUnroll8:
@@ -2282,22 +2282,22 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                         } while (remaining > 0);
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+                        static_cast<u8*>(static_cast<void*>(lineDst)) - dpitch));
                     line += pitch;
                 } while (--sh > 0);
             } else {
-                for (int y = sy; y < sy + sh; ++y) {
+                for (i32 y = sy; y < sy + sh; ++y) {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = map + aLineOffset[y];
-                    unsigned char code;
-                    unsigned int runLength;
-                    unsigned int skipped = 0;
+                    const u8* src = map + aLineOffset[y];
+                    u8 code;
+                    u32 runLength;
+                    u32 skipped = 0;
                     for (;;) {
                         code = *src >> kPackedLengthBits;
                         runLength = (*src & kPackedLengthMask) + 1;
                         ++src;
                         if (skipped + runLength >
-                            static_cast<unsigned int>(sx)) {
+                            static_cast<u32>(sx)) {
                             runLength -= sx - skipped;
                             if (code == kOpaqueRunCode)
                                 src += sx - skipped;
@@ -2309,13 +2309,13 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                             src += runLength;
                     }
 
-                    unsigned int remaining = sw;
+                    u32 remaining = sw;
                     for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
                         if (code == kOpaqueRunCode) {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 *--out = palette[*src++];
                             } while (--count > 0);
@@ -2330,15 +2330,15 @@ static void DrawTilePixels(const CSpriteFrame& frame, int sx, int sy, int sw,
                         ++src;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+                        static_cast<u8*>(static_cast<void*>(lineDst)) - dpitch));
                 }
             }
         }
     }
 }
 
-void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
-                            int dx, int dy, int dw, int dh, int dpitch,
+void CSpriteFrame::DrawTile(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+                            i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                             TPalette16& pal, bool hFlipped,
                             bool vFlipped) const
 {
@@ -2369,16 +2369,16 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
 // Raw tiles have no shadow runs. In packed tiles codes 1 and 2 leave
 // three quarters of the destination intensity, codes 3 and 4 leave half.
 template <class TDstPixel>
-static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
-                                 int sw, int sh, TDstPixel* dst, int dx,
-                                 int dy, int dpitch, bool hFlipped,
+static void DrawTileShadowPixels(const CSpriteFrame& frame, i32 sx, i32 sy,
+                                 i32 sw, i32 sh, TDstPixel* dst, i32 dx,
+                                 i32 dy, i32 dpitch, bool hFlipped,
                                  bool vFlipped)
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
-    static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
+    static const u8 kOpaqueRunCode = ePackedRleLiteral;
 
-    const unsigned char* const map = frame.GetMap();
+    const u8* const map = frame.GetMap();
     const TOffset* aLineOffset =
         static_cast<const TOffset*>(
             static_cast<const void*>(map));
@@ -2386,21 +2386,21 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
         if (!hFlipped) {
             TDstPixel* lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                static_cast<u8*>(static_cast<void*>(dst)) +
                 dy * dpitch)) + dx;
 
-            for (int y = sy; y < sy + sh; ++y) {
+            for (i32 y = sy; y < sy + sh; ++y) {
                 TDstPixel* out = lineDst;
-                const unsigned char* src = map + aLineOffset[y];
-                unsigned char code;
-                unsigned int runLength;
-                unsigned int skipped = 0;
+                const u8* src = map + aLineOffset[y];
+                u8 code;
+                u32 runLength;
+                u32 skipped = 0;
                 for (;;) {
                     code = *src >> kPackedLengthBits;
                     runLength = (*src & kPackedLengthMask) + 1;
                     ++src;
                     if (skipped + runLength >
-                        static_cast<unsigned int>(sx)) {
+                        static_cast<u32>(sx)) {
                         runLength -= sx - skipped;
                         if (code == kOpaqueRunCode)
                             src += sx - skipped;
@@ -2412,7 +2412,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         src += runLength;
                 }
 
-                unsigned int remaining = sw;
+                u32 remaining = sw;
                 for (;;) {
                     assert(runLength > 0);
                     if (runLength > remaining)
@@ -2424,7 +2424,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         switch (code) {
                         case eRleControlShadow75:
                         case eRleControlShadow2: {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 *out = HalfPixel(*out) + QuarterPixel(*out);
                                 ++out;
@@ -2433,7 +2433,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         }
                         case eRleControlShadow3:
                         case eRleControlShadow50: {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 *out = HalfPixel(*out);
                                 ++out;
@@ -2454,26 +2454,26 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                 }
 
                 lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                    static_cast<u8*>(static_cast<void*>(lineDst)) + dpitch));
             }
         } else {
             TDstPixel* lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                static_cast<u8*>(static_cast<void*>(dst)) +
                 dy * dpitch)) + dx + sw;
 
-            for (int y = sy; y < sy + sh; ++y) {
+            for (i32 y = sy; y < sy + sh; ++y) {
                 TDstPixel* out = lineDst;
-                const unsigned char* src = map + aLineOffset[y];
-                unsigned char code;
-                unsigned int runLength;
-                unsigned int skipped = 0;
+                const u8* src = map + aLineOffset[y];
+                u8 code;
+                u32 runLength;
+                u32 skipped = 0;
                 for (;;) {
                     code = *src >> kPackedLengthBits;
                     runLength = (*src & kPackedLengthMask) + 1;
                     ++src;
                     if (skipped + runLength >
-                        static_cast<unsigned int>(sx)) {
+                        static_cast<u32>(sx)) {
                         runLength -= sx - skipped;
                         if (code == kOpaqueRunCode)
                             src += sx - skipped;
@@ -2485,7 +2485,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         src += runLength;
                 }
 
-                unsigned int remaining = sw;
+                u32 remaining = sw;
                 for (;;) {
                     assert(runLength > 0);
                     if (runLength > remaining)
@@ -2497,7 +2497,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         switch (code) {
                         case eRleControlShadow75:
                         case eRleControlShadow2: {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 --out;
                                 *out = HalfPixel(*out) + QuarterPixel(*out);
@@ -2506,7 +2506,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         }
                         case eRleControlShadow3:
                         case eRleControlShadow50: {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 --out;
                                 *out = HalfPixel(*out);
@@ -2527,28 +2527,28 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                 }
 
                 lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                    static_cast<u8*>(static_cast<void*>(lineDst)) + dpitch));
             }
         }
     } else {
         if (!hFlipped) {
             TDstPixel* lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                static_cast<u8*>(static_cast<void*>(dst)) +
                 (dy + sh - 1) * dpitch)) + dx;
 
-            for (int y = sy; y < sy + sh; ++y) {
+            for (i32 y = sy; y < sy + sh; ++y) {
                 TDstPixel* out = lineDst;
-                const unsigned char* src = map + aLineOffset[y];
-                unsigned char code;
-                unsigned int runLength;
-                unsigned int skipped = 0;
+                const u8* src = map + aLineOffset[y];
+                u8 code;
+                u32 runLength;
+                u32 skipped = 0;
                 for (;;) {
                     code = *src >> kPackedLengthBits;
                     runLength = (*src & kPackedLengthMask) + 1;
                     ++src;
                     if (skipped + runLength >
-                        static_cast<unsigned int>(sx)) {
+                        static_cast<u32>(sx)) {
                         runLength -= sx - skipped;
                         if (code == kOpaqueRunCode)
                             src += sx - skipped;
@@ -2560,7 +2560,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         src += runLength;
                 }
 
-                unsigned int remaining = sw;
+                u32 remaining = sw;
                 for (;;) {
                     assert(runLength > 0);
                     if (runLength > remaining)
@@ -2572,7 +2572,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         switch (code) {
                         case eRleControlShadow75:
                         case eRleControlShadow2: {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 *out = HalfPixel(*out) + QuarterPixel(*out);
                                 ++out;
@@ -2581,7 +2581,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         }
                         case eRleControlShadow3:
                         case eRleControlShadow50: {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 *out = HalfPixel(*out);
                                 ++out;
@@ -2602,26 +2602,26 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                 }
 
                 lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+                    static_cast<u8*>(static_cast<void*>(lineDst)) - dpitch));
             }
         } else {
             TDstPixel* lineDst =
                 static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst)) +
+                static_cast<u8*>(static_cast<void*>(dst)) +
                 (dy + sh - 1) * dpitch)) + dx + sw;
 
-            for (int y = sy; y < sy + sh; ++y) {
+            for (i32 y = sy; y < sy + sh; ++y) {
                 TDstPixel* out = lineDst;
-                const unsigned char* src = map + aLineOffset[y];
-                unsigned char code;
-                unsigned int runLength;
-                unsigned int skipped = 0;
+                const u8* src = map + aLineOffset[y];
+                u8 code;
+                u32 runLength;
+                u32 skipped = 0;
                 for (;;) {
                     code = *src >> kPackedLengthBits;
                     runLength = (*src & kPackedLengthMask) + 1;
                     ++src;
                     if (skipped + runLength >
-                        static_cast<unsigned int>(sx)) {
+                        static_cast<u32>(sx)) {
                         runLength -= sx - skipped;
                         if (code == kOpaqueRunCode)
                             src += sx - skipped;
@@ -2633,7 +2633,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         src += runLength;
                 }
 
-                unsigned int remaining = sw;
+                u32 remaining = sw;
                 for (;;) {
                     assert(runLength > 0);
                     if (runLength > remaining)
@@ -2645,7 +2645,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         switch (code) {
                         case eRleControlShadow75:
                         case eRleControlShadow2: {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 --out;
                                 *out = HalfPixel(*out) + QuarterPixel(*out);
@@ -2654,7 +2654,7 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                         }
                         case eRleControlShadow3:
                         case eRleControlShadow50: {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             do {
                                 --out;
                                 *out = HalfPixel(*out);
@@ -2675,15 +2675,15 @@ static void DrawTileShadowPixels(const CSpriteFrame& frame, int sx, int sy,
                 }
 
                 lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                    static_cast<unsigned char*>(static_cast<void*>(lineDst)) - dpitch));
+                    static_cast<u8*>(static_cast<void*>(lineDst)) - dpitch));
             }
         }
     }
 }
 
-void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
-                                  unsigned short* dst, int dx, int dy, int dw,
-                                  int dh, int dpitch, TPalette16& pal,
+void CSpriteFrame::DrawTileShadow(i32 sx, i32 sy, i32 sw, i32 sh,
+                                  u16* dst, i32 dx, i32 dy, i32 dw,
+                                  i32 dh, i32 dpitch, TPalette16& pal,
                                   bool hFlipped,
                                   bool vFlipped) const
 {
@@ -2707,34 +2707,34 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
 // RLE literals blend equally with the destination. Control runs still
 // leave the background visible.
 template <class TDstPixel>
-static void DrawSpellEffectPixels(const CSpriteFrame& frame, int sx, int sy,
-                                  int sw, int sh, TDstPixel* dst, int dx,
-                                  int dy, int dpitch,
+static void DrawSpellEffectPixels(const CSpriteFrame& frame, i32 sx, i32 sy,
+                                  i32 sw, i32 sh, TDstPixel* dst, i32 dx,
+                                  i32 dy, i32 dpitch,
                                   const TDstPixel* palette, bool hflip)
 {
-    typedef unsigned int TOffset;
+    typedef u32 TOffset;
 
-    const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
-    const unsigned char* const map = frame.GetMap();
+    const u8 kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
+    const u8* const map = frame.GetMap();
     const TOffset* const aLineOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
     if (!hflip) {
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst))
+            static_cast<u8*>(static_cast<void*>(dst))
             + dy * dpitch)) + dx;
 
-        for (int y = sy; y < sy + sh; ++y) {
+        for (i32 y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src = map + aLineOffset[y];
-            unsigned char code;
-            unsigned int runLength;
-            unsigned int skipped = 0;
+            const u8* src = map + aLineOffset[y];
+            u8 code;
+            u32 runLength;
+            u32 skipped = 0;
             for (;;) {
                 code = *src++;
                 runLength = *src++ + 1;
                 assert(runLength > 0);
-                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                if (skipped + runLength > static_cast<u32>(sx)) {
                     runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
@@ -2746,13 +2746,13 @@ static void DrawSpellEffectPixels(const CSpriteFrame& frame, int sx, int sy,
                     src += runLength;
             }
 
-            unsigned int remaining = sw;
+            u32 remaining = sw;
             for (;;) {
                 assert(runLength > 0);
                 if (runLength > remaining)
                     runLength = remaining;
                 if (code == kOpaqueRunCode) {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     do {
                         *out = HalfPixel(palette[*src++]) + HalfPixel(*out);
                         ++out;
@@ -2768,25 +2768,25 @@ static void DrawSpellEffectPixels(const CSpriteFrame& frame, int sx, int sy,
             }
 
             lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                static_cast<u8*>(static_cast<void*>(lineDst)) + dpitch));
         }
     } else {
         TDstPixel* lineDst =
             static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(dst))
+            static_cast<u8*>(static_cast<void*>(dst))
             + dy * dpitch)) + dx + sw;
 
-        for (int y = sy; y < sy + sh; ++y) {
+        for (i32 y = sy; y < sy + sh; ++y) {
             TDstPixel* out = lineDst;
-            const unsigned char* src = map + aLineOffset[y];
-            unsigned char code;
-            unsigned int runLength;
-            unsigned int skipped = 0;
+            const u8* src = map + aLineOffset[y];
+            u8 code;
+            u32 runLength;
+            u32 skipped = 0;
             for (;;) {
                 code = *src++;
                 runLength = *src++ + 1;
                 assert(runLength > 0);
-                if (skipped + runLength > static_cast<unsigned int>(sx)) {
+                if (skipped + runLength > static_cast<u32>(sx)) {
                     runLength -= sx - skipped;
                     if (code == kOpaqueRunCode)
                         src += sx - skipped;
@@ -2798,13 +2798,13 @@ static void DrawSpellEffectPixels(const CSpriteFrame& frame, int sx, int sy,
                     src += runLength;
             }
 
-            unsigned int remaining = sw;
+            u32 remaining = sw;
             for (;;) {
                 assert(runLength > 0);
                 if (runLength > remaining)
                     runLength = remaining;
                 if (code == kOpaqueRunCode) {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     do {
                         --out;
                         *out = HalfPixel(palette[*src++]) + HalfPixel(*out);
@@ -2820,14 +2820,14 @@ static void DrawSpellEffectPixels(const CSpriteFrame& frame, int sx, int sy,
             }
 
             lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
+                static_cast<u8*>(static_cast<void*>(lineDst)) + dpitch));
         }
     }
 }
 
-void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
-                                   unsigned short* dst, int dx, int dy, int dw,
-                                   int dh, int dpitch, TPalette16& pal,
+void CSpriteFrame::DrawSpellEffect(i32 sx, i32 sy, i32 sw, i32 sh,
+                                   u16* dst, i32 dx, i32 dy, i32 dw,
+                                   i32 dh, i32 dpitch, TPalette16& pal,
                                    bool hflip,
                                    bool alpha) const
 {
@@ -2866,12 +2866,12 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
 //     source x     0 1 2 3 4 5 6 7
 //     crop [1,7)     . # . # . #       # = sampled
 //     scaled x     0   1   2   3
-void CSpriteFrame::ClipScaled50(int& sx, int& sy, int& sw, int& sh,
-                                    int& dx, int& dy, int dw, int dh,
+void CSpriteFrame::ClipScaled50(i32& sx, i32& sy, i32& sw, i32& sh,
+                                    i32& dx, i32& dy, i32 dw, i32 dh,
                                     bool bHFlip, bool bVFlip) const
 {
-    int scaledWidth = (Width + 1) >> 1;
-    int scaledHeight = (Height + 1) >> 1;
+    i32 scaledWidth = (Width + 1) >> 1;
+    i32 scaledHeight = (Height + 1) >> 1;
     if (bHFlip)
         sx = scaledWidth - (sx + sw);
     if (bVFlip)
@@ -2898,31 +2898,31 @@ void CSpriteFrame::ClipScaled50(int& sx, int& sy, int& sw, int& sh,
             sy += dy + sh - dh;
         sh = dh - dy;
     }
-    int scaledCroppedX = (CroppedX + 1) >> 1;
-    int scaledCroppedY = (CroppedY + 1) >> 1;
-    int scaledCroppedWidth = ((CroppedX + CroppedWidth + 1) >> 1) - scaledCroppedX;
-    int scaledCroppedHeight = ((CroppedY + CroppedHeight + 1) >> 1) - scaledCroppedY;
+    i32 scaledCroppedX = (CroppedX + 1) >> 1;
+    i32 scaledCroppedY = (CroppedY + 1) >> 1;
+    i32 scaledCroppedWidth = ((CroppedX + CroppedWidth + 1) >> 1) - scaledCroppedX;
+    i32 scaledCroppedHeight = ((CroppedY + CroppedHeight + 1) >> 1) - scaledCroppedY;
     if (sx < scaledCroppedX) {
-        int deltaX = scaledCroppedX - sx;
+        i32 deltaX = scaledCroppedX - sx;
         if (!bHFlip)
             dx += deltaX;
         sw -= deltaX;
         sx = scaledCroppedX;
     }
     if (sy < scaledCroppedY) {
-        int deltaY = scaledCroppedY - sy;
+        i32 deltaY = scaledCroppedY - sy;
         if (!bVFlip)
             dy += deltaY;
         sh -= deltaY;
         sy = scaledCroppedY;
     }
-    int endX = scaledCroppedX + scaledCroppedWidth;
+    i32 endX = scaledCroppedX + scaledCroppedWidth;
     if (sx + sw > endX) {
         if (bHFlip)
             dx += sx + sw - endX;
         sw = endX - sx;
     }
-    int endY = scaledCroppedY + scaledCroppedHeight;
+    i32 endY = scaledCroppedY + scaledCroppedHeight;
     if (sy + sh > endY) {
         if (bVFlip)
             dy += sy + sh - endY;
@@ -2943,30 +2943,30 @@ void CSpriteFrame::ClipScaled50(int& sx, int& sy, int& sw, int& sh,
 //     samples   a.c|.e|.g.
 template <class TDstPixel>
 static void DrawAdvObjWithFlagScaled50Pixels(const CSpriteFrame& frame,
-                                             int sx, int sy, int sw, int sh,
-                                             TDstPixel* dst, int dx, int dy,
-                                             int dpitch,
+                                             i32 sx, i32 sy, i32 sw, i32 sh,
+                                             TDstPixel* dst, i32 dx, i32 dy,
+                                             i32 dpitch,
                                              const TDstPixel* palette,
                                              TDstPixel flagcolor)
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
-    static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
+    static const u8 kOpaqueRunCode = ePackedRleLiteral;
 
-    const unsigned char* const map = frame.GetMap();
-    unsigned int cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
+    const u8* const map = frame.GetMap();
+    u32 cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
     TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-        static_cast<unsigned char*>(static_cast<void*>(dst))
+        static_cast<u8*>(static_cast<void*>(dst))
         + dy * dpitch + dx * sizeof(TDstPixel)));
-    for (int y = sy; y < sy + sh; y += 2) {
+    for (i32 y = sy; y < sy + sh; y += 2) {
         TDstPixel* out = lineDst;
-        const unsigned char* src =
+        const u8* src =
             map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
-        unsigned char code;
-        unsigned int runLength;
-        unsigned int skipped = sx & ~(kCellWidth - 1);
+        u8 code;
+        u32 runLength;
+        u32 skipped = sx & ~(kCellWidth - 1);
         for (;;) {
             code = *src >> kPackedLengthBits;
             runLength = (*src & kPackedLengthMask) + 1;
@@ -2984,13 +2984,13 @@ static void DrawAdvObjWithFlagScaled50Pixels(const CSpriteFrame& frame,
         }
 
         bool skip = false;
-        unsigned int remaining = sw;
+        u32 remaining = sw;
         for (;;) {
             assert(runLength > 0);
             if (runLength > remaining)
                 runLength = remaining;
             if (code == kOpaqueRunCode) {
-                unsigned int count = runLength;
+                u32 count = runLength;
                 if (skip) {
                     src++;
                     count--;
@@ -3008,7 +3008,7 @@ static void DrawAdvObjWithFlagScaled50Pixels(const CSpriteFrame& frame,
                 switch (code) {
                 case eRleControlOutline5:
                     if (flagcolor != 0) {
-                        unsigned int count = runLength;
+                        u32 count = runLength;
                         if (skip)
                             count--;
                         while (count > 1) {
@@ -3022,7 +3022,7 @@ static void DrawAdvObjWithFlagScaled50Pixels(const CSpriteFrame& frame,
                     }
                     // fall through: when the flag has no color.
                 default: {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     if (skip)
                         count--;
                     out += (count + 1) / 2;
@@ -3039,16 +3039,16 @@ static void DrawAdvObjWithFlagScaled50Pixels(const CSpriteFrame& frame,
             src++;
         }
         lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(lineDst))
+            static_cast<u8*>(static_cast<void*>(lineDst))
             + dpitch));
     }
 }
 
-void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
-                                              unsigned short* dst, int dx, int dy,
-                                              int dw, int dh, int dpitch,
+void CSpriteFrame::DrawAdvObjWithFlagScaled50(i32 sx, i32 sy, i32 sw, i32 sh,
+                                              u16* dst, i32 dx, i32 dy,
+                                              i32 dw, i32 dh, i32 dpitch,
                                               TPalette16& pal,
-                                              unsigned short flagcolor) const
+                                              u16 flagcolor) const
 {
     assert(EncodingMethod == eEncodeAdvObjRLE);
     ClipScaled50(sx, sy, sw, sh, dx, dy, dw, dh, false, false);
@@ -3069,28 +3069,28 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
 // Follow the same sampling grid as the flag pass, but write only shadows.
 template <class TDstPixel>
 static void DrawAdvObjShadowScaled50Pixels(const CSpriteFrame& frame,
-                                           int sx, int sy, int sw, int sh,
-                                           TDstPixel* dst, int dx, int dy,
-                                           int dpitch)
+                                           i32 sx, i32 sy, i32 sw, i32 sh,
+                                           TDstPixel* dst, i32 dx, i32 dy,
+                                           i32 dpitch)
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
-    static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
+    static const u8 kOpaqueRunCode = ePackedRleLiteral;
 
-    const unsigned char* const map = frame.GetMap();
-    unsigned int cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
+    const u8* const map = frame.GetMap();
+    u32 cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
     TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-        static_cast<unsigned char*>(static_cast<void*>(dst))
+        static_cast<u8*>(static_cast<void*>(dst))
         + dy * dpitch + dx * sizeof(TDstPixel)));
-    for (int y = sy; y < sy + sh; y += 2) {
+    for (i32 y = sy; y < sy + sh; y += 2) {
         TDstPixel* out = lineDst;
-        const unsigned char* src =
+        const u8* src =
             map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
-        unsigned char code;
-        unsigned int runLength;
-        unsigned int skipped = sx & ~(kCellWidth - 1);
+        u8 code;
+        u32 runLength;
+        u32 skipped = sx & ~(kCellWidth - 1);
         for (;;) {
             code = *src >> kPackedLengthBits;
             runLength = (*src & kPackedLengthMask) + 1;
@@ -3108,13 +3108,13 @@ static void DrawAdvObjShadowScaled50Pixels(const CSpriteFrame& frame,
         }
 
         bool skip = false;
-        unsigned int remaining = sw;
+        u32 remaining = sw;
         for (;;) {
             assert(runLength > 0);
             if (runLength > remaining)
                 runLength = remaining;
             if (code == kOpaqueRunCode) {
-                unsigned int count = runLength;
+                u32 count = runLength;
                 if (skip)
                     count--;
                 out += (count + 1) / 2;
@@ -3124,7 +3124,7 @@ static void DrawAdvObjShadowScaled50Pixels(const CSpriteFrame& frame,
             else {
                 switch (code) {
                 case eRleControlShadow75: {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     if (skip)
                         count--;
                     while (count > 1) {
@@ -3140,7 +3140,7 @@ static void DrawAdvObjShadowScaled50Pixels(const CSpriteFrame& frame,
                     break;
                 }
                 case eRleControlShadow50: {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     if (skip)
                         count--;
                     while (count > 1) {
@@ -3156,7 +3156,7 @@ static void DrawAdvObjShadowScaled50Pixels(const CSpriteFrame& frame,
                     break;
                 }
                 default: {
-                    unsigned int count = runLength;
+                    u32 count = runLength;
                     if (skip)
                         count--;
                     out += (count + 1) / 2;
@@ -3173,14 +3173,14 @@ static void DrawAdvObjShadowScaled50Pixels(const CSpriteFrame& frame,
             src++;
         }
         lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(lineDst))
+            static_cast<u8*>(static_cast<void*>(lineDst))
             + dpitch));
     }
 }
 
-void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
-                                            unsigned short* dst, int dx, int dy,
-                                            int dw, int dh, int dpitch,
+void CSpriteFrame::DrawAdvObjShadowScaled50(i32 sx, i32 sy, i32 sw, i32 sh,
+                                            u16* dst, i32 dx, i32 dy,
+                                            i32 dw, i32 dh, i32 dpitch,
                                             TPalette16& pal) const
 {
     assert(EncodingMethod == eEncodeAdvObjRLE);
@@ -3200,51 +3200,51 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
 // Sample the first pixel of each 2x2 square. Read forward on every row,
 // even when a flip reverses the order of destination pixels.
 template <class TDstPixel>
-static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
-                                   int sw, int sh, TDstPixel* dst, int dx,
-                                   int dy, int dpitch,
+static void DrawTileScaled50Pixels(const CSpriteFrame& frame, i32 sx, i32 sy,
+                                   i32 sw, i32 sh, TDstPixel* dst, i32 dx,
+                                   i32 dy, i32 dpitch,
                                    const TDstPixel* palette, bool hFlipped,
                                    bool vFlipped)
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
-    static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
+    static const u8 kOpaqueRunCode = ePackedRleLiteral;
 
-    const unsigned char* const map = frame.GetMap();
-    const int pitch = frame.GetPitch();
+    const u8* const map = frame.GetMap();
+    const i32 pitch = frame.GetPitch();
     const TEncodingMethod encoding = frame.GetEncodingMethod();
     const TOffset* const aLineOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
     if (!vFlipped) {
         if (!hFlipped) {
             TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
+                static_cast<u8*>(static_cast<void*>(dst))
                 + dy * dpitch + dx * sizeof(TDstPixel)));
             if (encoding == eEncodeRaw) {
-                const unsigned char* line = map + sy * pitch + sx;
+                const u8* line = map + sy * pitch + sx;
                 do {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = line;
-                    int remaining = sw;
+                    const u8* src = line;
+                    i32 remaining = sw;
                     do {
                         *out++ = palette[*src];
                         src += 2;
                         remaining -= 2;
                     } while (remaining > 0);
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         + dpitch));
                     line += pitch * 2;
                     sh -= 2;
                 } while (sh > 0);
             }
             else {
-                for (int y = sy; y < sy + sh; y += 2) {
+                for (i32 y = sy; y < sy + sh; y += 2) {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = map + aLineOffset[y];
-                    unsigned char code;
-                    unsigned int runLength;
-                    unsigned int skipped = 0;
+                    const u8* src = map + aLineOffset[y];
+                    u8 code;
+                    u32 runLength;
+                    u32 skipped = 0;
                     for (;;) {
                         code = *src >> kPackedLengthBits;
                         runLength = (*src & kPackedLengthMask) + 1;
@@ -3262,13 +3262,13 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
                     }
 
                     bool skip = false;
-                    unsigned int remaining = sw;
+                    u32 remaining = sw;
                     for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
                         if (code == kOpaqueRunCode) {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             if (skip) {
                                 src++;
                                 count--;
@@ -3283,7 +3283,7 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
                                 *out++ = palette[*src++];
                         }
                         else {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             if (skip)
                                 count--;
                             out += (count + 1) / 2;
@@ -3297,40 +3297,40 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         + dpitch));
                 }
             }
         }
         else {
             TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
+                static_cast<u8*>(static_cast<void*>(dst))
                 + dy * dpitch + dx * sizeof(TDstPixel) + (sw >> 1) * sizeof(TDstPixel)));
             if (encoding == eEncodeRaw) {
-                const unsigned char* line = map + sy * pitch + sx;
+                const u8* line = map + sy * pitch + sx;
                 do {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = line;
-                    int remaining = sw;
+                    const u8* src = line;
+                    i32 remaining = sw;
                     do {
                         *--out = palette[*src];
                         src += 2;
                         remaining -= 2;
                     } while (remaining > 0);
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         + dpitch));
                     line += pitch * 2;
                     sh -= 2;
                 } while (sh > 0);
             }
             else {
-                for (int y = sy; y < sy + sh; y += 2) {
+                for (i32 y = sy; y < sy + sh; y += 2) {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = map + aLineOffset[y];
-                    unsigned char code;
-                    unsigned int runLength;
-                    unsigned int skipped = 0;
+                    const u8* src = map + aLineOffset[y];
+                    u8 code;
+                    u32 runLength;
+                    u32 skipped = 0;
                     for (;;) {
                         code = *src >> kPackedLengthBits;
                         runLength = (*src & kPackedLengthMask) + 1;
@@ -3348,13 +3348,13 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
                     }
 
                     bool skip = false;
-                    unsigned int remaining = sw;
+                    u32 remaining = sw;
                     for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
                         if (code == kOpaqueRunCode) {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             if (skip) {
                                 src++;
                                 count--;
@@ -3369,7 +3369,7 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
                                 *--out = palette[*src++];
                         }
                         else {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             if (skip)
                                 count--;
                             out -= (count + 1) / 2;
@@ -3383,7 +3383,7 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         + dpitch));
                 }
             }
@@ -3392,33 +3392,33 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
     else {
         if (!hFlipped) {
             TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
+                static_cast<u8*>(static_cast<void*>(dst))
                 + (dy + (sh >> 1) - 1) * dpitch + dx * sizeof(TDstPixel)));
             if (encoding == eEncodeRaw) {
-                const unsigned char* line = map + sy * pitch + sx;
+                const u8* line = map + sy * pitch + sx;
                 do {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = line;
-                    int remaining = sw;
+                    const u8* src = line;
+                    i32 remaining = sw;
                     do {
                         *out++ = palette[*src];
                         src += 2;
                         remaining -= 2;
                     } while (remaining > 0);
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         - dpitch));
                     line += pitch * 2;
                     sh -= 2;
                 } while (sh > 0);
             }
             else {
-                for (int y = sy; y < sy + sh; y += 2) {
+                for (i32 y = sy; y < sy + sh; y += 2) {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = map + aLineOffset[y];
-                    unsigned char code;
-                    unsigned int runLength;
-                    unsigned int skipped = 0;
+                    const u8* src = map + aLineOffset[y];
+                    u8 code;
+                    u32 runLength;
+                    u32 skipped = 0;
                     for (;;) {
                         code = *src >> kPackedLengthBits;
                         runLength = (*src & kPackedLengthMask) + 1;
@@ -3436,13 +3436,13 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
                     }
 
                     bool skip = false;
-                    unsigned int remaining = sw;
+                    u32 remaining = sw;
                     for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
                         if (code == kOpaqueRunCode) {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             if (skip) {
                                 src++;
                                 count--;
@@ -3457,7 +3457,7 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
                                 *out++ = palette[*src++];
                         }
                         else {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             if (skip)
                                 count--;
                             out += (count + 1) / 2;
@@ -3471,40 +3471,40 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         - dpitch));
                 }
             }
         }
         else {
             TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
+                static_cast<u8*>(static_cast<void*>(dst))
                 + (dy + (sh >> 1) - 1) * dpitch + dx * sizeof(TDstPixel) + (sw >> 1) * sizeof(TDstPixel)));
             if (encoding == eEncodeRaw) {
-                const unsigned char* line = map + sy * pitch + sx;
+                const u8* line = map + sy * pitch + sx;
                 do {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = line;
-                    int remaining = sw;
+                    const u8* src = line;
+                    i32 remaining = sw;
                     do {
                         *--out = palette[*src];
                         src += 2;
                         remaining -= 2;
                     } while (remaining > 0);
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         - dpitch));
                     line += pitch * 2;
                     sh -= 2;
                 } while (sh > 0);
             }
             else {
-                for (int y = sy; y < sy + sh; y += 2) {
+                for (i32 y = sy; y < sy + sh; y += 2) {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = map + aLineOffset[y];
-                    unsigned char code;
-                    unsigned int runLength;
-                    unsigned int skipped = 0;
+                    const u8* src = map + aLineOffset[y];
+                    u8 code;
+                    u32 runLength;
+                    u32 skipped = 0;
                     for (;;) {
                         code = *src >> kPackedLengthBits;
                         runLength = (*src & kPackedLengthMask) + 1;
@@ -3522,13 +3522,13 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
                     }
 
                     bool skip = false;
-                    unsigned int remaining = sw;
+                    u32 remaining = sw;
                     for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
                         if (code == kOpaqueRunCode) {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             if (skip) {
                                 src++;
                                 count--;
@@ -3543,7 +3543,7 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
                                 *--out = palette[*src++];
                         }
                         else {
-                            unsigned int count = runLength;
+                            u32 count = runLength;
                             if (skip)
                                 count--;
                             out -= (count + 1) / 2;
@@ -3557,7 +3557,7 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         - dpitch));
                 }
             }
@@ -3565,9 +3565,9 @@ static void DrawTileScaled50Pixels(const CSpriteFrame& frame, int sx, int sy,
     }
 }
 
-void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
-                                    unsigned short* dst, int dx, int dy,
-                                    int dw, int dh, int dpitch,
+void CSpriteFrame::DrawTileScaled50(i32 sx, i32 sy, i32 sw, i32 sh,
+                                    u16* dst, i32 dx, i32 dy,
+                                    i32 dw, i32 dh, i32 dpitch,
                                     TPalette16& pal, bool hFlipped, bool vFlipped) const
 {
     assert(EncodingMethod == eEncodeTilesetRLE || EncodingMethod == eEncodeRaw);
@@ -3584,12 +3584,12 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
 }
 
 // Clip the quarter-size image before converting back to source units.
-void CSpriteFrame::ClipScaled25(int& sx, int& sy, int& sw, int& sh,
-                                    int& dx, int& dy, int dw, int dh,
+void CSpriteFrame::ClipScaled25(i32& sx, i32& sy, i32& sw, i32& sh,
+                                    i32& dx, i32& dy, i32 dw, i32 dh,
                                     bool bHFlip, bool bVFlip) const
 {
-    int scaledWidth = (Width + 3) >> 2;
-    int scaledHeight = (Height + 3) >> 2;
+    i32 scaledWidth = (Width + 3) >> 2;
+    i32 scaledHeight = (Height + 3) >> 2;
     if (bHFlip)
         sx = scaledWidth - (sx + sw);
     if (bVFlip)
@@ -3616,31 +3616,31 @@ void CSpriteFrame::ClipScaled25(int& sx, int& sy, int& sw, int& sh,
             sy += dy + sh - dh;
         sh = dh - dy;
     }
-    int scaledCroppedX = (CroppedX + 3) >> 2;
-    int scaledCroppedY = (CroppedY + 3) >> 2;
-    int scaledCroppedWidth = ((CroppedX + CroppedWidth + 3) >> 2) - scaledCroppedX;
-    int scaledCroppedHeight = ((CroppedY + CroppedHeight + 3) >> 2) - scaledCroppedY;
+    i32 scaledCroppedX = (CroppedX + 3) >> 2;
+    i32 scaledCroppedY = (CroppedY + 3) >> 2;
+    i32 scaledCroppedWidth = ((CroppedX + CroppedWidth + 3) >> 2) - scaledCroppedX;
+    i32 scaledCroppedHeight = ((CroppedY + CroppedHeight + 3) >> 2) - scaledCroppedY;
     if (sx < scaledCroppedX) {
-        int deltaX = scaledCroppedX - sx;
+        i32 deltaX = scaledCroppedX - sx;
         if (!bHFlip)
             dx += deltaX;
         sw -= deltaX;
         sx = scaledCroppedX;
     }
     if (sy < scaledCroppedY) {
-        int deltaY = scaledCroppedY - sy;
+        i32 deltaY = scaledCroppedY - sy;
         if (!bVFlip)
             dy += deltaY;
         sh -= deltaY;
         sy = scaledCroppedY;
     }
-    int endX = scaledCroppedX + scaledCroppedWidth;
+    i32 endX = scaledCroppedX + scaledCroppedWidth;
     if (sx + sw > endX) {
         if (bHFlip)
             dx += sx + sw - endX;
         sw = endX - sx;
     }
-    int endY = scaledCroppedY + scaledCroppedHeight;
+    i32 endY = scaledCroppedY + scaledCroppedHeight;
     if (sy + sh > endY) {
         if (bVFlip)
             dy += sy + sh - endY;
@@ -3658,30 +3658,30 @@ void CSpriteFrame::ClipScaled25(int& sx, int& sy, int& sw, int& sh,
 // run. A whole short run can fall between two samples.
 template <class TDstPixel>
 static void DrawAdvObjWithFlagScaled25Pixels(const CSpriteFrame& frame,
-                                             int sx, int sy, int sw, int sh,
-                                             TDstPixel* dst, int dx, int dy,
-                                             int dpitch,
+                                             i32 sx, i32 sy, i32 sw, i32 sh,
+                                             TDstPixel* dst, i32 dx, i32 dy,
+                                             i32 dpitch,
                                              const TDstPixel* palette,
                                              TDstPixel flagcolor)
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
-    static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
+    static const u8 kOpaqueRunCode = ePackedRleLiteral;
 
-    const unsigned char* const map = frame.GetMap();
-    unsigned int cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
+    const u8* const map = frame.GetMap();
+    u32 cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
     TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-        static_cast<unsigned char*>(static_cast<void*>(dst))
+        static_cast<u8*>(static_cast<void*>(dst))
         + dy * dpitch + dx * sizeof(TDstPixel)));
-    for (int y = sy; y < sy + sh; y += 4) {
+    for (i32 y = sy; y < sy + sh; y += 4) {
         TDstPixel* out = lineDst;
-        const unsigned char* src =
+        const u8* src =
             map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
-        unsigned char code;
-        unsigned int runLength;
-        unsigned int skipped = sx & ~(kCellWidth - 1);
+        u8 code;
+        u32 runLength;
+        u32 skipped = sx & ~(kCellWidth - 1);
         for (;;) {
             code = *src >> kPackedLengthBits;
             runLength = (*src & kPackedLengthMask) + 1;
@@ -3698,15 +3698,15 @@ static void DrawAdvObjWithFlagScaled25Pixels(const CSpriteFrame& frame,
                 src += runLength;
         }
 
-        unsigned int skip = 0;
-        unsigned int remaining = sw;
+        u32 skip = 0;
+        u32 remaining = sw;
         for (;;) {
             assert(runLength > 0);
             if (runLength > remaining)
                 runLength = remaining;
             if (code == kOpaqueRunCode) {
                 if (skip < runLength) {
-                    unsigned int count = runLength - skip;
+                    u32 count = runLength - skip;
                     src += skip;
                     while (count > 3) {
                         *out++ = palette[*src];
@@ -3731,7 +3731,7 @@ static void DrawAdvObjWithFlagScaled25Pixels(const CSpriteFrame& frame,
                 switch (code) {
                 case eRleControlOutline5:
                     if (flagcolor != 0) {
-                        unsigned int count = runLength - skip;
+                        u32 count = runLength - skip;
                         while (count > 3) {
                             *out++ = flagcolor;
                             // Retail bug: Advancing by two here makes
@@ -3749,7 +3749,7 @@ static void DrawAdvObjWithFlagScaled25Pixels(const CSpriteFrame& frame,
                     }
                     // fall through: when the flag has no color.
                 default: {
-                    unsigned int count = runLength - skip;
+                    u32 count = runLength - skip;
                     out += (count + 3) / 4;
                     skip = (count & 3) > 0 ? 4 - (count & 3) : 0;
                     break;
@@ -3767,16 +3767,16 @@ static void DrawAdvObjWithFlagScaled25Pixels(const CSpriteFrame& frame,
             src++;
         }
         lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(lineDst))
+            static_cast<u8*>(static_cast<void*>(lineDst))
             + dpitch));
     }
 }
 
-void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
-                                              unsigned short* dst, int dx, int dy,
-                                              int dw, int dh, int dpitch,
+void CSpriteFrame::DrawAdvObjWithFlagScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
+                                              u16* dst, i32 dx, i32 dy,
+                                              i32 dw, i32 dh, i32 dpitch,
                                               TPalette16& pal,
-                                              unsigned short flagcolor) const
+                                              u16 flagcolor) const
 {
     assert(EncodingMethod == eEncodeAdvObjRLE);
     ClipScaled25(sx, sy, sw, sh, dx, dy, dw, dh, false, false);
@@ -3797,28 +3797,28 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
 // Keep the shadow samples aligned with the quarter-size foreground.
 template <class TDstPixel>
 static void DrawAdvObjShadowScaled25Pixels(const CSpriteFrame& frame,
-                                           int sx, int sy, int sw, int sh,
-                                           TDstPixel* dst, int dx, int dy,
-                                           int dpitch)
+                                           i32 sx, i32 sy, i32 sw, i32 sh,
+                                           TDstPixel* dst, i32 dx, i32 dy,
+                                           i32 dpitch)
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
-    static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
+    static const u8 kOpaqueRunCode = ePackedRleLiteral;
 
-    const unsigned char* const map = frame.GetMap();
-    unsigned int cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
+    const u8* const map = frame.GetMap();
+    u32 cellsPerLine = frame.GetCroppedWidth() / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
     TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-        static_cast<unsigned char*>(static_cast<void*>(dst))
+        static_cast<u8*>(static_cast<void*>(dst))
         + dy * dpitch + dx * sizeof(TDstPixel)));
-    for (int y = sy; y < sy + sh; y += 4) {
+    for (i32 y = sy; y < sy + sh; y += 4) {
         TDstPixel* out = lineDst;
-        const unsigned char* src =
+        const u8* src =
             map + aCellOffset[y * cellsPerLine + sx / kCellWidth];
-        unsigned char code;
-        unsigned int runLength;
-        unsigned int skipped = sx & ~(kCellWidth - 1);
+        u8 code;
+        u32 runLength;
+        u32 skipped = sx & ~(kCellWidth - 1);
         for (;;) {
             code = *src >> kPackedLengthBits;
             runLength = (*src & kPackedLengthMask) + 1;
@@ -3835,15 +3835,15 @@ static void DrawAdvObjShadowScaled25Pixels(const CSpriteFrame& frame,
                 src += runLength;
         }
 
-        unsigned int skip = 0;
-        unsigned int remaining = sw;
+        u32 skip = 0;
+        u32 remaining = sw;
         for (;;) {
             assert(runLength > 0);
             if (runLength > remaining)
                 runLength = remaining;
             if (code == kOpaqueRunCode) {
                 if (skip < runLength) {
-                    unsigned int count = runLength - skip;
+                    u32 count = runLength - skip;
                     out += (count + 3) / 4;
                     skip = (count & 3) > 0 ? 4 - (count & 3) : 0;
                 }
@@ -3855,7 +3855,7 @@ static void DrawAdvObjShadowScaled25Pixels(const CSpriteFrame& frame,
             else if (skip < runLength) {
                 switch (code) {
                 case eRleControlShadow75: {
-                    unsigned int count = runLength - skip;
+                    u32 count = runLength - skip;
                     while (count > 3) {
                         *out = HalfPixel(*out) + QuarterPixel(*out);
                         out++;
@@ -3872,7 +3872,7 @@ static void DrawAdvObjShadowScaled25Pixels(const CSpriteFrame& frame,
                     break;
                 }
                 case eRleControlShadow50: {
-                    unsigned int count = runLength - skip;
+                    u32 count = runLength - skip;
                     while (count > 3) {
                         *out = HalfPixel(*out);
                         out++;
@@ -3889,7 +3889,7 @@ static void DrawAdvObjShadowScaled25Pixels(const CSpriteFrame& frame,
                     break;
                 }
                 default: {
-                    unsigned int count = runLength - skip;
+                    u32 count = runLength - skip;
                     out += (count + 3) / 4;
                     skip = (count & 3) > 0 ? 4 - (count & 3) : 0;
                     break;
@@ -3907,14 +3907,14 @@ static void DrawAdvObjShadowScaled25Pixels(const CSpriteFrame& frame,
             src++;
         }
         lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-            static_cast<unsigned char*>(static_cast<void*>(lineDst))
+            static_cast<u8*>(static_cast<void*>(lineDst))
             + dpitch));
     }
 }
 
-void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
-                                            unsigned short* dst, int dx, int dy,
-                                            int dw, int dh, int dpitch,
+void CSpriteFrame::DrawAdvObjShadowScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
+                                            u16* dst, i32 dx, i32 dy,
+                                            i32 dw, i32 dh, i32 dpitch,
                                             TPalette16& pal) const
 {
     assert(EncodingMethod == eEncodeAdvObjRLE);
@@ -3934,51 +3934,51 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
 // Sample the first pixel of each 4x4 square. In packed rows, track
 // the distance to the next sample across color and transparent runs.
 template <class TDstPixel>
-static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
-                                   int sw, int sh, TDstPixel* dst, int dx,
-                                   int dy, int dpitch,
+static void DrawTileScaled25Pixels(const CSpriteFrame& frame, i32 sx, i32 sy,
+                                   i32 sw, i32 sh, TDstPixel* dst, i32 dx,
+                                   i32 dy, i32 dpitch,
                                    const TDstPixel* palette, bool hFlipped,
                                    bool vFlipped)
 {
-    typedef unsigned short TOffset;
+    typedef u16 TOffset;
 
-    static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
+    static const u8 kOpaqueRunCode = ePackedRleLiteral;
 
-    const unsigned char* const map = frame.GetMap();
-    const int pitch = frame.GetPitch();
+    const u8* const map = frame.GetMap();
+    const i32 pitch = frame.GetPitch();
     const TEncodingMethod encoding = frame.GetEncodingMethod();
     const TOffset* const aLineOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
     if (!vFlipped) {
         if (!hFlipped) {
             TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
+                static_cast<u8*>(static_cast<void*>(dst))
                 + dy * dpitch + dx * sizeof(TDstPixel)));
             if (encoding == eEncodeRaw) {
-                const unsigned char* line = map + sy * pitch + sx;
+                const u8* line = map + sy * pitch + sx;
                 do {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = line;
-                    int remaining = sw;
+                    const u8* src = line;
+                    i32 remaining = sw;
                     do {
                         *out++ = palette[*src];
                         src += 4;
                         remaining -= 4;
                     } while (remaining > 0);
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         + dpitch));
                     line += pitch * 4;
                     sh -= 4;
                 } while (sh > 0);
             }
             else {
-                for (int y = sy; y < sy + sh; y += 4) {
+                for (i32 y = sy; y < sy + sh; y += 4) {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = map + aLineOffset[y];
-                    unsigned char code;
-                    unsigned int runLength;
-                    unsigned int skipped = 0;
+                    const u8* src = map + aLineOffset[y];
+                    u8 code;
+                    u32 runLength;
+                    u32 skipped = 0;
                     for (;;) {
                         code = *src >> kPackedLengthBits;
                         runLength = (*src & kPackedLengthMask) + 1;
@@ -3995,15 +3995,15 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
                             src += runLength;
                     }
 
-                    unsigned int skip = 0;
-                    unsigned int remaining = sw;
+                    u32 skip = 0;
+                    u32 remaining = sw;
                     for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
                         if (code == kOpaqueRunCode) {
                             if (skip < runLength) {
-                                unsigned int count = runLength - skip;
+                                u32 count = runLength - skip;
                                 src += skip;
                                 while (count > 3) {
                                     *out++ = palette[*src];
@@ -4025,7 +4025,7 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
                             }
                         }
                         else if (skip < runLength) {
-                            unsigned int count = runLength - skip;
+                            u32 count = runLength - skip;
                             out += (count + 3) / 4;
                             skip = (count & 3) > 0 ? 4 - (count & 3) : 0;
                         }
@@ -4040,40 +4040,40 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         + dpitch));
                 }
             }
         }
         else {
             TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
+                static_cast<u8*>(static_cast<void*>(dst))
                 + dy * dpitch + dx * sizeof(TDstPixel) + (sw >> 2) * sizeof(TDstPixel)));
             if (encoding == eEncodeRaw) {
-                const unsigned char* line = map + sy * pitch + sx;
+                const u8* line = map + sy * pitch + sx;
                 do {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = line;
-                    int remaining = sw;
+                    const u8* src = line;
+                    i32 remaining = sw;
                     do {
                         *--out = palette[*src];
                         src += 4;
                         remaining -= 4;
                     } while (remaining > 0);
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         + dpitch));
                     line += pitch * 4;
                     sh -= 4;
                 } while (sh > 0);
             }
             else {
-                for (int y = sy; y < sy + sh; y += 4) {
+                for (i32 y = sy; y < sy + sh; y += 4) {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = map + aLineOffset[y];
-                    unsigned char code;
-                    unsigned int runLength;
-                    unsigned int skipped = 0;
+                    const u8* src = map + aLineOffset[y];
+                    u8 code;
+                    u32 runLength;
+                    u32 skipped = 0;
                     for (;;) {
                         code = *src >> kPackedLengthBits;
                         runLength = (*src & kPackedLengthMask) + 1;
@@ -4090,15 +4090,15 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
                             src += runLength;
                     }
 
-                    unsigned int skip = 0;
-                    unsigned int remaining = sw;
+                    u32 skip = 0;
+                    u32 remaining = sw;
                     for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
                         if (code == kOpaqueRunCode) {
                             if (skip < runLength) {
-                                unsigned int count = runLength - skip;
+                                u32 count = runLength - skip;
                                 src += skip;
                                 while (count > 3) {
                                     *--out = palette[*src];
@@ -4120,7 +4120,7 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
                             }
                         }
                         else if (skip < runLength) {
-                            unsigned int count = runLength - skip;
+                            u32 count = runLength - skip;
                             out -= (count + 3) / 4;
                             skip = (count & 3) > 0 ? 4 - (count & 3) : 0;
                         }
@@ -4135,7 +4135,7 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         + dpitch));
                 }
             }
@@ -4144,33 +4144,33 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
     else {
         if (!hFlipped) {
             TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
+                static_cast<u8*>(static_cast<void*>(dst))
                 + (dy + (sh >> 2) - 1) * dpitch + dx * sizeof(TDstPixel)));
             if (encoding == eEncodeRaw) {
-                const unsigned char* line = map + sy * pitch + sx;
+                const u8* line = map + sy * pitch + sx;
                 do {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = line;
-                    int remaining = sw;
+                    const u8* src = line;
+                    i32 remaining = sw;
                     do {
                         *out++ = palette[*src];
                         src += 4;
                         remaining -= 4;
                     } while (remaining > 0);
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         - dpitch));
                     line += pitch * 4;
                     sh -= 4;
                 } while (sh > 0);
             }
             else {
-                for (int y = sy; y < sy + sh; y += 4) {
+                for (i32 y = sy; y < sy + sh; y += 4) {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = map + aLineOffset[y];
-                    unsigned char code;
-                    unsigned int runLength;
-                    unsigned int skipped = 0;
+                    const u8* src = map + aLineOffset[y];
+                    u8 code;
+                    u32 runLength;
+                    u32 skipped = 0;
                     for (;;) {
                         code = *src >> kPackedLengthBits;
                         runLength = (*src & kPackedLengthMask) + 1;
@@ -4187,15 +4187,15 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
                             src += runLength;
                     }
 
-                    unsigned int skip = 0;
-                    unsigned int remaining = sw;
+                    u32 skip = 0;
+                    u32 remaining = sw;
                     for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
                         if (code == kOpaqueRunCode) {
                             if (skip < runLength) {
-                                unsigned int count = runLength - skip;
+                                u32 count = runLength - skip;
                                 src += skip;
                                 while (count > 3) {
                                     *out++ = palette[*src];
@@ -4217,7 +4217,7 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
                             }
                         }
                         else if (skip < runLength) {
-                            unsigned int count = runLength - skip;
+                            u32 count = runLength - skip;
                             out += (count + 3) / 4;
                             skip = (count & 3) > 0 ? 4 - (count & 3) : 0;
                         }
@@ -4232,40 +4232,40 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         - dpitch));
                 }
             }
         }
         else {
             TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                static_cast<unsigned char*>(static_cast<void*>(dst))
+                static_cast<u8*>(static_cast<void*>(dst))
                 + (dy + (sh >> 2) - 1) * dpitch + dx * sizeof(TDstPixel) + (sw >> 2) * sizeof(TDstPixel)));
             if (encoding == eEncodeRaw) {
-                const unsigned char* line = map + sy * pitch + sx;
+                const u8* line = map + sy * pitch + sx;
                 do {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = line;
-                    int remaining = sw;
+                    const u8* src = line;
+                    i32 remaining = sw;
                     do {
                         *--out = palette[*src];
                         src += 4;
                         remaining -= 4;
                     } while (remaining > 0);
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         - dpitch));
                     line += pitch * 4;
                     sh -= 4;
                 } while (sh > 0);
             }
             else {
-                for (int y = sy; y < sy + sh; y += 4) {
+                for (i32 y = sy; y < sy + sh; y += 4) {
                     TDstPixel* out = lineDst;
-                    const unsigned char* src = map + aLineOffset[y];
-                    unsigned char code;
-                    unsigned int runLength;
-                    unsigned int skipped = 0;
+                    const u8* src = map + aLineOffset[y];
+                    u8 code;
+                    u32 runLength;
+                    u32 skipped = 0;
                     for (;;) {
                         code = *src >> kPackedLengthBits;
                         runLength = (*src & kPackedLengthMask) + 1;
@@ -4282,15 +4282,15 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
                             src += runLength;
                     }
 
-                    unsigned int skip = 0;
-                    unsigned int remaining = sw;
+                    u32 skip = 0;
+                    u32 remaining = sw;
                     for (;;) {
                         assert(runLength > 0);
                         if (runLength > remaining)
                             runLength = remaining;
                         if (code == kOpaqueRunCode) {
                             if (skip < runLength) {
-                                unsigned int count = runLength - skip;
+                                u32 count = runLength - skip;
                                 src += skip;
                                 while (count > 3) {
                                     *--out = palette[*src];
@@ -4312,7 +4312,7 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
                             }
                         }
                         else if (skip < runLength) {
-                            unsigned int count = runLength - skip;
+                            u32 count = runLength - skip;
                             out -= (count + 3) / 4;
                             skip = (count & 3) > 0 ? 4 - (count & 3) : 0;
                         }
@@ -4327,7 +4327,7 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
-                        static_cast<unsigned char*>(static_cast<void*>(lineDst))
+                        static_cast<u8*>(static_cast<void*>(lineDst))
                         - dpitch));
                 }
             }
@@ -4335,9 +4335,9 @@ static void DrawTileScaled25Pixels(const CSpriteFrame& frame, int sx, int sy,
     }
 }
 
-void CSpriteFrame::DrawTileScaled25(int sx, int sy, int sw, int sh,
-                                    unsigned short* dst, int dx, int dy,
-                                    int dw, int dh, int dpitch,
+void CSpriteFrame::DrawTileScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
+                                    u16* dst, i32 dx, i32 dy,
+                                    i32 dw, i32 dh, i32 dpitch,
                                     TPalette16& pal, bool hFlipped, bool vFlipped) const
 {
     assert(EncodingMethod == eEncodeTilesetRLE || EncodingMethod == eEncodeRaw);

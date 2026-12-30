@@ -23,6 +23,7 @@
 
 #include <afxmt.h>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "rmg_request.h"
 #include "Editor/GameMap.h"
@@ -44,12 +45,12 @@ public:
     // The random map generator's settings (six words, copied into the
     // generator's request).
     struct TRandomMapParams {
-        int m_humanPlayerCount;
-        int m_humanTeamCount;
-        int m_computerPlayerCount;
-        int m_computerTeamCount;
+        i32 m_humanPlayerCount;
+        i32 m_humanTeamCount;
+        i32 m_computerPlayerCount;
+        i32 m_computerTeamCount;
         type_map_water m_waterContent;
-        int m_monsterStrength;
+        i32 m_monsterStrength;
     };
 
     // The next new map's version, size and levels, and the random map
@@ -108,16 +109,16 @@ public:
         union {
             const TUpdateParams* m_pUpdateParams;
             const TObjectRemovedParams* m_pObjectRemovedParams;
-            unsigned int m_revision;
+            u32 m_revision;
         };
     };
 
     static const TNewMapParams s_kDefaultNewMapParams;
 
     static void autosaveAll();
-    static void setAutosaveInterval(unsigned int interval);
-    static void setSpecialTileFrequency(unsigned int newFrequency);
-    static unsigned int getSpecialTileFrequency() { return _s_specialTileFrequency; }
+    static void setAutosaveInterval(u32 interval);
+    static void setSpecialTileFrequency(u32 newFrequency);
+    static u32 getSpecialTileFrequency() { return _s_specialTileFrequency; }
 
     TMapDoc(CDocTemplate* pTemplate);
     virtual ~TMapDoc();
@@ -137,34 +138,34 @@ public:
     void backupMap();
 
     TMapLayerObjectID placeObject(bool bSecondLayer, std::auto_ptr<TGameObject> pObj, const TTilePoint& loc);
-    void removeObject(bool bSecondLayer, unsigned int objID);
-    void floatObject(bool bSecondLayer, unsigned int objID);
-    void unfloatObject(bool bSecondLayer, unsigned int x, unsigned int y);
-    void onObjectPropertiesChanged(bool bSecondLayer, unsigned int objID);
+    void removeObject(bool bSecondLayer, u32 objID);
+    void floatObject(bool bSecondLayer, u32 objID);
+    void unfloatObject(bool bSecondLayer, u32 x, u32 y);
+    void onObjectPropertiesChanged(bool bSecondLayer, u32 objID);
 
     void startTerrainPlacementOp(bool bSecondLayer, TTerrainType terrainType);
     void endTerrainPlacementOp();
-    void terrainFill(unsigned int left, unsigned int top, unsigned int width, unsigned int height);
-    void startRiverPlacementOp(bool bSecondLayer, TRiverType riverType, unsigned int x, unsigned int y);
+    void terrainFill(u32 left, u32 top, u32 width, u32 height);
+    void startRiverPlacementOp(bool bSecondLayer, TRiverType riverType, u32 x, u32 y);
     void endRiverPlacementOp();
-    void placeRiver(unsigned int x, unsigned int y);
-    void startRoadPlacementOp(bool bSecondLayer, TRoadType roadType, unsigned int x, unsigned int y);
+    void placeRiver(u32 x, u32 y);
+    void startRoadPlacementOp(bool bSecondLayer, TRoadType roadType, u32 x, u32 y);
     void endRoadPlacementOp();
-    void placeRoad(unsigned int x, unsigned int y);
+    void placeRoad(u32 x, u32 y);
     void startEraseOp(bool bSecondLayer);
     void endEraseOp();
-    void erase(unsigned int left, unsigned int top, unsigned int width, unsigned int height);
+    void erase(u32 left, u32 top, u32 width, u32 height);
     void startRiverEraseOp(bool bSecondLayer);
     void endRiverEraseOp();
-    void eraseRiver(unsigned int x, unsigned int y);
+    void eraseRiver(u32 x, u32 y);
     void startRoadEraseOp(bool bSecondLayer);
     void endRoadEraseOp();
-    void eraseRoad(unsigned int x, unsigned int y);
+    void eraseRoad(u32 x, u32 y);
 
     void promptForNewMapParams() { _m_bPromptForNewMapParams = true; }
     void setNewMapParams(const TNewMapParams& params) { _m_newMapParams = params; }
     TGameMap* getPMap() { return _m_pMap; }
-    unsigned int getRevision() const { return _m_revision; }
+    u32 getRevision() const { return _m_revision; }
     bool canUndo() const { return _m_currentIndex > 0; }
     bool canRedo() const { return _m_currentIndex < _m_undoQueue.size(); }
 
@@ -189,14 +190,14 @@ private:
     friend class _TRoadPlacementOp;
     friend class _TRoadEraseOp;
 
-    typedef std::pair<unsigned int, TGameMap> _TUndoEntry;
+    typedef std::pair<u32, TGameMap> _TUndoEntry;
 
     // The undo queue holds at most 32 maps; the saved index takes this
     // value when the saved map is in none of them.
     enum { s_kMaxUndoQueueSize = 32 };
 
-    static unsigned int _s_autosaveInterval;
-    static unsigned int _s_specialTileFrequency;
+    static u32 _s_autosaveInterval;
+    static u32 _s_specialTileFrequency;
 
     static UINT _autosaveThreadProc(LPVOID pParam);
 
@@ -204,37 +205,37 @@ private:
 
     std::auto_ptr<TGameMap> _readMap(std::streambuf* pStreamBuf);
     bool _generateRandomMap();
-    void onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned int y, TTerrainType oldType);
+    void onTerrainTypeChanged(bool bSecondLayer, u32 x, u32 y, TTerrainType oldType);
     // The operations' updates reach the views unless the map is being
     // created.
-    void onTerrainUpdated(bool bSecondLayer, unsigned int left, unsigned int top, unsigned int width,
-                           unsigned int height)
+    void onTerrainUpdated(bool bSecondLayer, u32 left, u32 top, u32 width,
+                           u32 height)
     {
         if (!_m_bCreatingMap)
             _sendUpdate(bSecondLayer, left, top, width, height);
     }
-    void onRiversUpdated(bool bSecondLayer, unsigned int left, unsigned int top, unsigned int width,
-                          unsigned int height)
+    void onRiversUpdated(bool bSecondLayer, u32 left, u32 top, u32 width,
+                          u32 height)
     {
         if (!_m_bCreatingMap)
             _sendUpdate(bSecondLayer, left, top, width, height);
     }
-    void onRoadsUpdated(bool bSecondLayer, unsigned int left, unsigned int top, unsigned int width,
-                         unsigned int height)
+    void onRoadsUpdated(bool bSecondLayer, u32 left, u32 top, u32 width,
+                         u32 height)
     {
         if (!_m_bCreatingMap)
             _sendUpdate(bSecondLayer, left, top, width, height);
     }
-    void _sendUpdate(bool bSecondLayer, unsigned int left, unsigned int top, unsigned int width,
-                     unsigned int height);
-    int _autosave();
+    void _sendUpdate(bool bSecondLayer, u32 left, u32 top, u32 width,
+                     u32 height);
+    i32 _autosave();
 
     TGameMap* _m_pMap;
-    unsigned int _m_revision;
-    unsigned int _m_lastRevision;
+    u32 _m_revision;
+    u32 _m_lastRevision;
     std::deque<_TUndoEntry> _m_undoQueue;
-    unsigned int _m_currentIndex;
-    unsigned int _m_savedIndex;
+    u32 _m_currentIndex;
+    u32 _m_savedIndex;
     bool _m_bPromptForNewMapParams;
     TNewMapParams _m_newMapParams;
     bool _m_bOfferAutosave;

@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "font.h"
 #include "slider.h"
 #include "widget.h"
@@ -15,31 +16,31 @@ public:
     std::string Text;
     font* Font;
     font::TColor Color;
-    int BackColor;
-    unsigned int Justify;
-    textWidget(int textWidgetX, int textWidgetY,
-               int textWidgetWidth, int textWidgetHeight,
+    i32 BackColor;
+    u32 Justify;
+    textWidget(i32 textWidgetX, i32 textWidgetY,
+               i32 textWidgetWidth, i32 textWidgetHeight,
                const char* textString, const char* textFontName,
-               font::TColor color, int textWidgetId,
-               unsigned justify, int back_color = 0,
-               int textWidgetStyle = widget::TEXT_WIDGET);
+               font::TColor color, i32 textWidgetId,
+               u32 justify, i32 back_color = 0,
+               i32 textWidgetStyle = widget::TEXT_WIDGET);
     virtual ~textWidget();
-    void initialize(int x, int y, int w, int h, int id, int style,
+    void initialize(i32 x, i32 y, i32 w, i32 h, i32 id, i32 style,
                     const char* _text, const char* _font, font::TColor _color,
-                    unsigned int _justify);
-    virtual int Main(message& msg);
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
+                    u32 _justify);
+    virtual i32 Main(message& msg);
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
     // Draw chooses a dimmed font color, so there is no second dimming pass.
     virtual void Dim() const;
 
     void SetColor(font::TColor new_color);
 
-    void SetBackColor(int new_color);
+    void SetBackColor(i32 new_color);
 
     virtual void SetText(const char* new_text) { Text = new_text; }
 
-    void SetJustification(unsigned int justify);
+    void SetJustification(u32 justify);
 
     const char* GetText() { return Text.c_str(); }
 };
@@ -54,17 +55,17 @@ class CSprite;
 class iconBackedTextWidget : public textWidget {
 public:
     iconBackedTextWidget();
-    iconBackedTextWidget(int x, int y, int w, int h, const char* text,
+    iconBackedTextWidget(i32 x, i32 y, i32 w, i32 h, const char* text,
                          const char* font, const char* back,
-                         font::TColor color, int id, unsigned int justify,
-                         int style);
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
+                         font::TColor color, i32 id, u32 justify,
+                         i32 style);
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
-    void SetBackgroundFrame(int frame);
+    void SetBackgroundFrame(i32 frame);
 
 private:
     CSprite* Background;
-    int BackgroundFrame;
+    i32 BackgroundFrame;
 };
 
 class Bitmap816;
@@ -75,11 +76,11 @@ class Bitmap16Bit;
 class bitmapBackedTextWidget : public textWidget {
 public:
     bitmapBackedTextWidget();
-    bitmapBackedTextWidget(int x, int y, int w, int h, const char* text,
+    bitmapBackedTextWidget(i32 x, i32 y, i32 w, i32 h, const char* text,
                            const char* font, const char* back,
-                           font::TColor color, int id, unsigned justify,
-                           int style);
-    virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
+                           font::TColor color, i32 id, u32 justify,
+                           i32 style);
+    virtual void zBufferDraw(u16* zBuffer, i32 id) const;
     virtual void Draw() const;
 
 private:

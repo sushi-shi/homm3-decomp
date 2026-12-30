@@ -2,6 +2,7 @@
 #define HOMM3_MULTIPLAYERWINDOW_H
 
 #include <string.h>
+#include "fixed_ints.h"
 #include "platform.h"
 
 #include "dxplay.h"
@@ -14,8 +15,8 @@
 struct _DPCOMPORTADDRESS;
 
 // Host sets 1, Join sets 2, and the game resets this to 10 during setup.
-extern int iMPExtendedType;
-extern int gbWaitForRemoteReceive;
+extern i32 iMPExtendedType;
+extern i32 gbWaitForRemoteReceive;
 // The /K debug switch disables DirectPlay keep-alive when hosting.
 extern bool gbKeepAlive;
 
@@ -32,8 +33,8 @@ public:
         open,
         password
     };
-    bool GetSessionInfo(unsigned long index, char* sessName, char* userName,
-                        int& numPlayers, eSessionStatus& status);
+    bool GetSessionInfo(u32 index, char* sessName, char* userName,
+                        i32& numPlayers, eSessionStatus& status);
 };
 
 // Transport selection and the session browser share one window.
@@ -44,11 +45,11 @@ public:
     CSprite* GameState;
     bool inSessionList;
     bool showSplash;
-    int currentGame;
-    int currentIndex;
+    i32 currentGame;
+    i32 currentIndex;
     CHeroSessions* pSessions;
-    unsigned long sessTimer;
-    unsigned long sessionRefreshTimeout;
+    u32 sessTimer;
+    u32 sessionRefreshTimeout;
     char localIPAddress[80];
     textEntryWidget* playerName;
     bool hostJoinScreen;
@@ -78,8 +79,8 @@ public:
     void GoSessionList();
     void GoMainMenu();
     void ClearButtons();
-    virtual int WindowHandler(message& msg);
-    virtual int OnWidgetDeselect(int id, bool& bExitFlag);
+    virtual i32 WindowHandler(message& msg);
+    virtual i32 OnWidgetDeselect(i32 id, bool& bExitFlag);
 
     virtual textWidget* GetRolloverWidget()
     {

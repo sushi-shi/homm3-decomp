@@ -43,9 +43,9 @@ int TScholarPropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-int TScholarPropsDlg::DoModal()
+i32 TScholarPropsDlg::DoModal()
 {
-    int result = CDialog::DoModal();
+    i32 result = CDialog::DoModal();
     if (result == IDOK) {
         _m_pScholar->setRewardType(TScholar::TRewardType(_m_rewardChoice - 1));
         _m_pScholar->setPrimarySkill(_m_primarySkill);
@@ -74,8 +74,8 @@ BOOL TScholarPropsDlg::OnInitDialog()
     _m_secondarySkill = _m_pScholar->getSecondarySkill();
     _m_spell = _m_pScholar->getSpell();
     CDialog::OnInitDialog();
-    int index;
-    for (unsigned int primarySkill = 0; primarySkill < kNumPrimarySkills; primarySkill++)
+    i32 index;
+    for (u32 primarySkill = 0; primarySkill < kNumPrimarySkills; primarySkill++)
         _m_primarySkillCombo.SetItemData(
             _m_primarySkillCombo.AddString(THero::s_akPrimarySkillTraits[primarySkill].m_name), primarySkill);
     index = 0;
@@ -83,7 +83,7 @@ BOOL TScholarPropsDlg::OnInitDialog()
         index++;
     _m_primarySkillCombo.SetCurSel(index);
     _m_primarySkillCombo.EnableWindow(FALSE);
-    for (unsigned int secondarySkill = 0; secondarySkill < kNumSecSkills; secondarySkill++)
+    for (u32 secondarySkill = 0; secondarySkill < kNumSecSkills; secondarySkill++)
         _m_secondarySkillCombo.SetItemData(
             _m_secondarySkillCombo.AddString(THero::s_akSecondarySkillTraits[secondarySkill].m_name), secondarySkill);
     index = 0;
@@ -91,7 +91,7 @@ BOOL TScholarPropsDlg::OnInitDialog()
         index++;
     _m_secondarySkillCombo.SetCurSel(index);
     _m_secondarySkillCombo.EnableWindow(FALSE);
-    for (unsigned int spell = 0; spell < kNumSpells; spell++) {
+    for (u32 spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school)
             _m_spellCombo.SetItemData(_m_spellCombo.AddString(akSpellTraits[spell].m_name), spell);
     }

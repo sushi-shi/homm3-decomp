@@ -5,6 +5,7 @@
 #ifndef HOMM3_EDITOR_HEROPROPSCREATURESPAGE_H
 #define HOMM3_EDITOR_HEROPROPSCREATURESPAGE_H
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/ArmyDlg.h"
 #include "Editor/resource.h"
@@ -28,7 +29,7 @@ public:
 
     enum { IDD = IDD_HERO_PROPS_CREATURES };
     CButton _m_customizeCheck;
-    int _m_formation;
+    i32 _m_formation;
 
     virtual BOOL OnInitDialog();
     virtual void OnOK();
@@ -41,7 +42,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    virtual void onNumOccupiedStacksChanged(unsigned int newNum, unsigned int oldNum);
+    virtual void onNumOccupiedStacksChanged(u32 newNum, u32 oldNum);
 
     THeroPropsCreaturesPageParentSheet* _m_pParentSheet;
     const THero* _m_pOldHero;

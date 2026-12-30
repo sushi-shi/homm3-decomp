@@ -24,7 +24,7 @@
 
 namespace {
 // Each player's "may hire" check.
-const int akPlayerCheckIDs[kNumPlayers] = {
+const i32 akPlayerCheckIDs[kNumPlayers] = {
     IDC_EVENT_PLAYER1_CHECK, IDC_EVENT_PLAYER2_CHECK, IDC_EVENT_PLAYER3_CHECK, IDC_EVENT_PLAYER4_CHECK,
     IDC_EVENT_PLAYER5_CHECK, IDC_EVENT_PLAYER6_CHECK, IDC_EVENT_PLAYER7_CHECK, IDC_EVENT_PLAYER8_CHECK
 };
@@ -80,7 +80,7 @@ void THeroPrototypePropsGeneralPage::OnPlayer8Check()
 // data, for example, ê (0xea) reads as white space.
 bool _isspace(const CString& text)
 {
-    unsigned int i = text.GetLength();
+    u32 i = text.GetLength();
     while (i > 0) {
         if (!isspace(text.GetAt(--i)))
             return false;
@@ -107,7 +107,7 @@ THeroPrototypePropsGeneralPage::THeroPrototypePropsGeneralPage(TParentSheet* pPa
         new std::auto_ptr<T16bppDIBSection>[kNumHeroPortraits]);
     if (!_m_apPortrait.get())
         throw TAllocationFailure();
-    for (unsigned int portrait = 0; portrait < kNumHeroPortraits; portrait++) {
+    for (u32 portrait = 0; portrait < kNumHeroPortraits; portrait++) {
         TResourcePtr<Bitmap816> pBitmap(ResourceManager::GetBitmap816(akHeroTraits[portrait].m_large_portrait_name));
         if (!pBitmap.get())
             throw TRuntimeError();
@@ -142,7 +142,7 @@ void THeroPrototypePropsGeneralPage::_setPortrait()
         BITMAP portraitBitmap;
         pPortrait->GetBitmap(&portraitBitmap);
         TGDIObjectSelector<CBitmap> portraitSelector(&portraitDC, pPortrait);
-        int oldMode = memDC.SetStretchBltMode(COLORONCOLOR);
+        i32 oldMode = memDC.SetStretchBltMode(COLORONCOLOR);
         memDC.StretchBlt(0, 0, bitmap.bmWidth, bitmap.bmHeight, &portraitDC, 0, 0, portraitBitmap.bmWidth,
                          portraitBitmap.bmHeight, SRCCOPY);
         memDC.SetStretchBltMode(oldMode);
@@ -175,7 +175,7 @@ void THeroPrototypePropsGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_EXPERIENCE_COMBO, _m_experienceCombo);
     DDX_Text(pDX, IDC_CLASS_NAME_STATIC, _m_className);
     DDX_Radio(pDX, IDC_MALE_RADIO, _m_gender);
-    for (int player = 0; player < kNumPlayers; player++)
+    for (i32 player = 0; player < kNumPlayers; player++)
         DDX_Control(pDX, akPlayerCheckIDs[player], _m_aPlayerCheck[player]);
 }
 
@@ -194,7 +194,7 @@ END_MESSAGE_MAP()
 
 namespace {
 // The experience of each of the first twelve levels, the combo's choices.
-const int akLevelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
+const i32 akLevelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
 }
 
 // Show the prototype: its class's name, name, experience (the first twelve
@@ -234,7 +234,7 @@ BOOL THeroPrototypePropsGeneralPage::OnInitDialog()
     _m_bNameBlank = false;
     _m_nameEdit.LimitText(THeroPrototype::s_kMaxNameLen);
     _m_nameEdit.SetWindowText(_m_pNewPrototype->getName().c_str());
-    for (const int* pExperience = akLevelExperience;
+    for (const i32* pExperience = akLevelExperience;
          pExperience < akLevelExperience + sizeof(akLevelExperience) / sizeof(akLevelExperience[0]);
          pExperience++)
         _m_experienceCombo.AddString(TFormattedString("%d", *pExperience));
@@ -261,7 +261,7 @@ BOOL THeroPrototypePropsGeneralPage::OnInitDialog()
     _m_portraitSpin.SetAccel(1, &accel);
     _m_portraitSpin.SetPos(_m_portrait);
     _m_numAvailable = 0;
-    for (int player = 0; player < kNumPlayers; player++) {
+    for (i32 player = 0; player < kNumPlayers; player++) {
         if (_m_playersPresent[player]) {
             if (_m_availability[player]) {
                 _m_numAvailable++;
@@ -285,7 +285,7 @@ void THeroPrototypePropsGeneralPage::OnOK()
         }
     }
     {
-        int experience = 0;
+        i32 experience = 0;
         CString text;
         _m_experienceCombo.GetWindowText(text);
         sscanf(text, "%d", &experience);
@@ -328,7 +328,7 @@ void THeroPrototypePropsGeneralPage::OnChangeNameEdit()
 void THeroPrototypePropsGeneralPage::OnDeltaposPortraitSpin(NMHDR* pNMHDR, LRESULT* pResult)
 {
     NM_UPDOWN* pNMUpDown = (NM_UPDOWN*)pNMHDR;
-    int portrait = pNMUpDown->iPos + pNMUpDown->iDelta;
+    i32 portrait = pNMUpDown->iPos + pNMUpDown->iDelta;
     if (portrait >= 0 && portrait < kNumHeroPortraits) {
         _m_portrait = portrait;
         _setPortrait();

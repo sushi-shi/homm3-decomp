@@ -13,10 +13,10 @@ TEditStartingHeroOptionDlg::TEditStartingHeroOptionDlg(CWnd* pParent, const TSce
       _m_bRandomHeroAllowed(bRandomHeroAllowed)
 {
     _initPlayers();
-    int player = 0;
+    i32 player = 0;
     while (!_m_players[player])
         player++;
-    int hero;
+    i32 hero;
     if (_m_bRandomHeroAllowed) {
         hero = TScenarioOptionsStartingHero::kRandomHero;
     } else {
@@ -44,7 +44,7 @@ TEditStartingHeroOptionDlg::TEditStartingHeroOptionDlg(CWnd* pParent, const TSce
 // generated at the main town or a random one.
 void TEditStartingHeroOptionDlg::_initPlayers()
 {
-    for (unsigned int player = 0; player < kNumPlayers; player++) {
+    for (u32 player = 0; player < kNumPlayers; player++) {
         const TCampaignScenarioMap::TPlayerInfo& info = _m_pScenario->getMap()->getPlayer(player);
         _m_players[player] = info.isHumanPlayable() && (info.getBGenerateHeroAtMainTown() || info.getBHasRandomHero());
     }
@@ -78,17 +78,17 @@ BOOL TEditStartingHeroOptionDlg::OnInitDialog()
     CDialog::OnInitDialog();
     if (_m_bRandomHeroAllowed)
         _m_heroCombo.SetItemData(_m_heroCombo.AddString(kRandomHeroStr), TScenarioOptionsStartingHero::kRandomHero);
-    for (int hero = 0; hero < TCampaignScenarioMap::kNumHeroes; hero++) {
+    for (i32 hero = 0; hero < TCampaignScenarioMap::kNumHeroes; hero++) {
         if (_m_heroes[hero]) {
-            int item = _m_heroCombo.AddString(_m_pScenario->getMap()->getHeroName(hero).c_str());
+            i32 item = _m_heroCombo.AddString(_m_pScenario->getMap()->getHeroName(hero).c_str());
             _m_heroCombo.SetItemData(item, hero);
         }
     }
-    int item;
+    i32 item;
     for (item = 0; _m_heroCombo.GetItemData(item) != getHero(); item++)
         ;
     _m_heroCombo.SetCurSel(item);
-    for (unsigned int player = 0; player < kNumPlayers; player++) {
+    for (u32 player = 0; player < kNumPlayers; player++) {
         if (_m_players[player])
             _m_playerCombo.SetItemData(_m_playerCombo.AddString(akPlayerTraits[player].m_pName), player);
     }
@@ -101,7 +101,7 @@ BOOL TEditStartingHeroOptionDlg::OnInitDialog()
 void TEditStartingHeroOptionDlg::OnOK()
 {
     CDialog::OnOK();
-    int hero = _m_heroCombo.GetItemData(_m_heroCombo.GetCurSel());
-    int player = _m_playerCombo.GetItemData(_m_playerCombo.GetCurSel());
+    i32 hero = _m_heroCombo.GetItemData(_m_heroCombo.GetCurSel());
+    i32 player = _m_playerCombo.GetItemData(_m_playerCombo.GetCurSel());
     _m_choice = TScenarioOptionsStartingHero::TChoice(hero, player);
 }

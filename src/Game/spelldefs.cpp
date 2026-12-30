@@ -305,11 +305,11 @@ const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects] = {
 };
 
 static void InitializeSpellTraits(
-    int id, const TSpreadsheetResource::TStringVector& resource);
+    i32 id, const TSpreadsheetResource::TStringVector& resource);
 
-bool SpellTargetsASingleArmy(int spell, int sslevel)
+bool SpellTargetsASingleArmy(i32 spell, i32 sslevel)
 {
-    unsigned int flags = akSpellTraits[spell].m_flags;
+    u32 flags = akSpellTraits[spell].m_flags;
     return (flags & SPELL_TARGET_ALWAYS_SINGLE)
         || ((flags & SPELL_TARGET_MASS_AT_EXPERT) && sslevel <= eMasteryAdvanced)
         || ((flags & SPELL_TARGET_MASS_AT_ADVANCED) && sslevel <= eMasteryBasic);
@@ -327,9 +327,9 @@ bool InitializeSpellTraitsTable()
         return false;
     }
 
-    int i;
-    int row = 0;
-    int spell = 0;
+    i32 i;
+    i32 row = 0;
+    i32 spell = 0;
     row += 5;
     for (i = 0; i < kNumAdventureSpells; i++) {
         InitializeSpellTraits(spell, resource->GetRow(row));
@@ -371,7 +371,7 @@ private:
 }
 
 static void InitializeSpellTraits(
-    int id, const TSpreadsheetResource::TStringVector& resource)
+    i32 id, const TSpreadsheetResource::TStringVector& resource)
 {
     // Conflux adds one town column.
     assert(id >= 0 && id < kNumSpellsAndCreatureEffects);
@@ -401,8 +401,8 @@ static void InitializeSpellTraits(
     if (resource[6][0] && resource[6][0] != ' ')
         traits.m_school = static_cast<TSpellSchool>(traits.m_school | eSchoolAir);
 
-    int i;
-    int col = 7;
+    i32 i;
+    i32 col = 7;
     for (i = 0; i <= eMasteryExpert; ++i) {
         traits.m_manaCost[i] = atoi(resource[col]);
         ++col;

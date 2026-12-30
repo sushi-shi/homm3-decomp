@@ -4,6 +4,7 @@
 #ifndef HOMM3_EDITOR_SCHOLARPROPSDLG_H
 #define HOMM3_EDITOR_SCHOLARPROPSDLG_H
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
@@ -15,7 +16,7 @@ class TScholarPropsDlg : public CDialog {
 public:
     TScholarPropsDlg(CWnd* pParent, TScholar* pScholar);
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
     bool wasModified() const { return _m_bModified; }
 
@@ -23,7 +24,7 @@ public:
     CComboBox _m_spellCombo;
     CComboBox _m_secondarySkillCombo;
     CComboBox _m_primarySkillCombo;
-    int _m_rewardChoice;
+    i32 _m_rewardChoice;
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);

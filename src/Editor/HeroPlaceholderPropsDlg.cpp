@@ -17,7 +17,7 @@
 #include "Editor/Player.h"
 
 // Copy the map and find the placeholder in the copy.
-THeroPlaceholderPropsDlg::THeroPlaceholderPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+THeroPlaceholderPropsDlg::THeroPlaceholderPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, u32 objID)
     : CDialog(THeroPlaceholderPropsDlg::IDD, pParent),
       _m_pMap(pMap),
       _m_bSecondLayer(bSecondLayer),
@@ -64,9 +64,9 @@ BEGIN_MESSAGE_MAP(THeroPlaceholderPropsDlg, CDialog)
     ON_CBN_SELCHANGE(IDC_CLASS_COMBO, OnSelChangeClassCombo)
 END_MESSAGE_MAP()
 
-int THeroPlaceholderPropsDlg::DoModal()
+i32 THeroPlaceholderPropsDlg::DoModal()
 {
-    int result = CDialog::DoModal();
+    i32 result = CDialog::DoModal();
     if (result == IDOK && _m_bModified)
         *_m_pMap = *_m_pNewMap;
     return result;
@@ -100,7 +100,7 @@ BOOL THeroPlaceholderPropsDlg::OnInitDialog()
     GetDlgItem(IDC_HERO_IDENTITY_STATIC)->SetWindowText(SHeroPlaceholderPropsDlgText::kHeroIdentityStaticStr);
     _m_bModified = false;
     _m_heroChoice = _m_pNewPlaceholder->hasHeroID();
-    unsigned int heroClass;
+    u32 heroClass;
     for (heroClass = 0; heroClass < kNumHeroClasses; heroClass++)
         _m_aHeroesInClass[heroClass] = _m_pNewMap->getAvailableHeroesInClass(THeroClass(heroClass));
     if (_m_pNewPlaceholder->hasHeroID()) {
@@ -111,8 +111,8 @@ BOOL THeroPlaceholderPropsDlg::OnInitDialog()
     CDialog::OnInitDialog();
     TPlayerMask owners = _m_pNewMap->getAvailableHeroOwnersMask();
     owners.set(_m_pNewPlaceholder->getOwner(), true);
-    int index;
-    unsigned int player;
+    i32 index;
+    u32 player;
     for (player = 0; player < kNumPlayers; player++) {
         if (owners[player])
             _m_ownerCombo.SetItemData(_m_ownerCombo.AddString(akPlayerTraits[player].m_pName), player);
@@ -174,11 +174,11 @@ void THeroPlaceholderPropsDlg::OnOK()
     } else {
         if (_m_pNewPlaceholder->hasHeroID())
             _m_pNewMap->clearPlaceholderHeroID(_m_bSecondLayer, _m_objectID);
-        int powerRank = 0;
+        i32 powerRank = 0;
         CString text;
         _m_powerRatingEdit.GetWindowText(text);
         sscanf(text, "%d", &powerRank);
-        powerRank = clamp(int(THeroPlaceholder::s_kMinPowerRank), powerRank, int(THeroPlaceholder::s_kMaxPowerRank));
+        powerRank = clamp(i32(THeroPlaceholder::s_kMinPowerRank), powerRank, i32(THeroPlaceholder::s_kMaxPowerRank));
         _m_pNewPlaceholder->setPowerRank(powerRank);
     }
     _m_bModified = _m_bModified || _m_pNewPlaceholder->getOwner() != _m_pOldPlaceholder->getOwner()
@@ -234,12 +234,12 @@ void THeroPlaceholderPropsDlg::OnHeroRadio()
 // text that is not a number.
 void THeroPlaceholderPropsDlg::OnKillFocusPowerRatingEdit()
 {
-    int powerRank = 0;
+    i32 powerRank = 0;
     CString text;
     _m_powerRatingEdit.GetWindowText(text);
     sscanf(text, "%d", &powerRank);
     if (powerRank < THeroPlaceholder::s_kMinPowerRank || powerRank > THeroPlaceholder::s_kMaxPowerRank) {
-        powerRank = clamp(int(THeroPlaceholder::s_kMinPowerRank), powerRank, int(THeroPlaceholder::s_kMaxPowerRank));
+        powerRank = clamp(i32(THeroPlaceholder::s_kMinPowerRank), powerRank, i32(THeroPlaceholder::s_kMaxPowerRank));
         text.Format("%d", powerRank);
         _m_powerRatingEdit.SetWindowText(text);
     }

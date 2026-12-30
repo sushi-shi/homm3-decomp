@@ -5,6 +5,7 @@
 #ifndef HOMM3_EDITOR_GENERATOR_H
 #define HOMM3_EDITOR_GENERATOR_H
 
+#include "fixed_ints.h"
 #include "Editor/ObjectSpecializations.h"
 
 // A dwelling of a fixed level whose alignment is random.
@@ -23,9 +24,9 @@ public:
     static void initializeTypeTraitsTable();
 
     TRandomlyAlignedGenerator(const TObjectType& objType, TPlayer owner = ePlayerNone);
-    TRandomlyAlignedGenerator(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TRandomlyAlignedGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual std::string getTypeName() const { return s_akTypeTraits[getExtra()].m_name; }
 
     virtual TFlaggableObject* getPFlaggableObject();
@@ -46,9 +47,9 @@ public:
     static void initializeTypeTraitsTable();
 
     TRandomlyLeveledGenerator(const TObjectType& objType, TPlayer owner = ePlayerNone);
-    TRandomlyLeveledGenerator(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TRandomlyLeveledGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual std::string getTypeName() const { return s_akTypeTraits[getExtra()].m_name; }
 
     virtual TFlaggableObject* getPFlaggableObject();
@@ -60,9 +61,9 @@ class TRandomGenerator : public TFlaggableObject, public TAbstractRandomlyAligne
                          public TAbstractRandomlyLeveledGenerator {
 public:
     TRandomGenerator(const TObjectType& objType, TPlayer owner = ePlayerNone);
-    TRandomGenerator(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TRandomGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual void write(TRawOStream* pOStream, int version) const;
+    virtual void write(TRawOStream* pOStream, i32 version) const;
     virtual bool isCustomized() const;
 
     virtual TFlaggableObject* getPFlaggableObject();

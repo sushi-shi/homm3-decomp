@@ -68,19 +68,19 @@ enum EWait {
 
 // The clock starts here rather than at zero: timers the game leaves at
 // zero are then long past.
-const unsigned long kStartTime = 1000000;
+const u32 kStartTime = 1000000;
 // The game must ask for input at least this often to count as idle.
-const unsigned long kIdleGap = 50;
+const u32 kIdleGap = 50;
 // A wait ends with a failure after this much virtual time.
-const unsigned long kDefaultTimeout = 120000;
+const u32 kDefaultTimeout = 120000;
 // The main thread may read the clock this often between two passes
 // through the message pump before the clock moves on by itself.
-const unsigned long kReadsPerTick = 100000;
+const u32 kReadsPerTick = 100000;
 
 struct TKey {
     const char* name;
-    unsigned char virtualKey;
-    unsigned char scanCode;
+    u8 virtualKey;
+    u8 scanCode;
     bool extended;
 };
 
@@ -145,11 +145,11 @@ const TKey kKeys[] = {
     {"insert", VK_INSERT, 0x52, true},
     {"delete", VK_DELETE, 0x53, true}
 };
-const int kNamedKeyCount = sizeof(kKeys) / sizeof(kKeys[0]);
+const i32 kNamedKeyCount = sizeof(kKeys) / sizeof(kKeys[0]);
 
 // Letters and digits, in the order of their scan codes.
 const char kLetterRows[3][11] = {"qwertyuiop", "asdfghjkl", "zxcvbnm"};
-const unsigned char kLetterRowScanCodes[3] = {0x10, 0x1e, 0x2c};
+const u8 kLetterRowScanCodes[3] = {0x10, 0x1e, 0x2c};
 const char kDigits[] = "1234567890";
 
 // One event of an input command.
@@ -170,10 +170,10 @@ struct TStep {
     TKey key;
     // 0 for the left button, 1 for the right, 2 for the middle one; the
     // notches of a wheel step, positive away from the user.
-    int button;
-    int x;
-    int y;
-    unsigned long span;
+    i32 button;
+    i32 x;
+    i32 y;
+    u32 span;
 };
 
 typedef std::vector<std::string> TWords;
@@ -184,20 +184,20 @@ FILE* g_log = NULL;
 std::string g_outputFolder;
 
 std::vector<TWords> g_lines;
-std::vector<int> g_lineNumbers;
+std::vector<i32> g_lineNumbers;
 size_t g_nextLine = 0;
-int g_currentLine = 0;
-int g_failedAssertions = 0;
+i32 g_currentLine = 0;
+i32 g_failedAssertions = 0;
 
-unsigned long g_now = kStartTime;
-unsigned long g_frames = 0;
-unsigned long g_readsSinceFrame = 0;
+u32 g_now = kStartTime;
+u32 g_frames = 0;
+u32 g_readsSinceFrame = 0;
 bool g_clockWarned = false;
 
 EWait g_wait = WAIT_NOTHING;
-unsigned long g_waitStart = 0;
-unsigned long g_waitSpan = 0;
-unsigned long g_waitTimeout = 0;
+u32 g_waitStart = 0;
+u32 g_waitSpan = 0;
+u32 g_waitTimeout = 0;
 std::string g_waitName;
 
 std::vector<TStep> g_steps;
@@ -206,13 +206,13 @@ size_t g_nextStep = 0;
 
 // The last time the game asked for input with none queued, and the start
 // of the run of such requests it belongs to.
-unsigned long g_lastIdle = 0;
-unsigned long g_idleSince = 0;
+u32 g_lastIdle = 0;
+u32 g_idleSince = 0;
 
 bool g_running = false;
 bool g_injecting = false;
-int g_pointerX = 400;
-int g_pointerY = 300;
+i32 g_pointerX = 400;
+i32 g_pointerY = 300;
 // The keyboard as GetKeyState sees it, kept by the driver alone.
 BYTE g_keyState[256];
 
@@ -255,24 +255,24 @@ std::string TopWindowName()
     return ClassName(typeid(*window).name());
 }
 
-void Put16(unsigned char* at, unsigned value)
+void Put16(u8* at, u32 value)
 {
-    at[0] = static_cast<unsigned char>(value);
-    at[1] = static_cast<unsigned char>(value >> 8);
+    at[0] = static_cast<u8>(value);
+    at[1] = static_cast<u8>(value >> 8);
 }
 
-void Put32(unsigned char* at, unsigned long value)
+void Put32(u8* at, u32 value)
 {
-    Put16(at, static_cast<unsigned>(value & 0xffff));
-    Put16(at + 2, static_cast<unsigned>(value >> 16));
+    Put16(at, static_cast<u32>(value & 0xffff));
+    Put16(at + 2, static_cast<u32>(value >> 16));
 }
 
 // The size of a screen pixel and its colour channels.
 struct TScreenFormat {
-    int bytes;
-    unsigned long red;
-    unsigned long green;
-    unsigned long blue;
+    i32 bytes;
+    u32 red;
+    u32 green;
+    u32 blue;
 };
 
 // The 32-bit modes keep 8 bits a channel (truecolor.h).
@@ -299,18 +299,18 @@ bool WriteScreen(const std::string& path,
     if (!gpWindowManager || !gpWindowManager->screenBitmap)
         return false;
     Bitmap16Bit& screen = *gpWindowManager->screenBitmap;
-    const unsigned char* pixels
-        = reinterpret_cast<const unsigned char*>(screen.GetMap());
+    const u8* pixels
+        = reinterpret_cast<const u8*>(screen.GetMap());
     if (!pixels)
         return false;
     TScreenFormat format;
     GetScreenFormat(format);
-    const int width = screen.GetWidth();
-    const int height = screen.GetHeight();
-    const int rowBytes = width * format.bytes;
-    const int stride = (rowBytes + 3) & ~3;
-    const int headerSize = 14 + 40 + 12;
-    unsigned char header[headerSize];
+    const i32 width = screen.GetWidth();
+    const i32 height = screen.GetHeight();
+    const i32 rowBytes = width * format.bytes;
+    const i32 stride = (rowBytes + 3) & ~3;
+    const i32 headerSize = 14 + 40 + 12;
+    u8 header[headerSize];
     memset(header, 0, sizeof(header));
     header[0] = 'B';
     header[1] = 'M';
@@ -318,7 +318,7 @@ bool WriteScreen(const std::string& path,
     Put32(header + 10, headerSize);
     Put32(header + 14, 40);
     Put32(header + 18, width);
-    Put32(header + 22, static_cast<unsigned long>(-height));
+    Put32(header + 22, static_cast<u32>(-height));
     Put16(header + 26, 1);
     Put16(header + 28, format.bytes * 8);
     Put32(header + 30, BI_BITFIELDS);
@@ -332,21 +332,21 @@ bool WriteScreen(const std::string& path,
     if (!file)
         return false;
     fwrite(header, 1, sizeof(header), file);
-    std::vector<unsigned char> row(stride, 0);
-    for (int y = 0; y < height; ++y) {
+    std::vector<u8> row(stride, 0);
+    for (i32 y = 0; y < height; ++y) {
         memcpy(&row[0], pixels + y * screen.GetPitch(), rowBytes);
         for (size_t i = 0; i < masks.size(); ++i) {
             const RECT& mask = masks[i];
             if (y < mask.top || y >= mask.bottom)
                 continue;
-            const int left = mask.left > 0 ? mask.left : 0;
-            const int right = mask.right < width ? mask.right : width;
+            const i32 left = mask.left > 0 ? mask.left : 0;
+            const i32 right = mask.right < width ? mask.right : width;
             if (left < right)
                 memset(&row[left * format.bytes], 0,
                        (right - left) * format.bytes);
         }
         if (format.bytes == 4) {
-            for (int x = 3; x < rowBytes; x += 4)
+            for (i32 x = 3; x < rowBytes; x += 4)
                 row[x] = 0;
         }
         fwrite(&row[0], 1, stride, file);
@@ -357,14 +357,14 @@ bool WriteScreen(const std::string& path,
 }
 
 // A level of 8 bits in the bits of a channel mask.
-unsigned long ScaleToMask(unsigned long level, unsigned long mask)
+u32 ScaleToMask(u32 level, u32 mask)
 {
     if (!mask)
         return 0;
-    int shift = 0;
+    i32 shift = 0;
     while (!(mask >> shift & 1))
         ++shift;
-    int bits = 0;
+    i32 bits = 0;
     while (bits + shift < 32 && (mask >> (shift + bits) & 1))
         ++bits;
     return bits >= 8 ? level << shift : (level >> (8 - bits)) << shift;
@@ -373,40 +373,40 @@ unsigned long ScaleToMask(unsigned long level, unsigned long mask)
 // How many pixels of a rectangle of the screen have a colour, given as
 // 0xRRGGBB and compared in the screen's own format; the first one found,
 // row by row, goes to firstX and firstY. -1 without a screen.
-int CountColour(int left, int top, int width, int height,
-                unsigned long rgb, int& firstX, int& firstY)
+i32 CountColour(i32 left, i32 top, i32 width, i32 height,
+                u32 rgb, i32& firstX, i32& firstY)
 {
     if (!gpWindowManager || !gpWindowManager->screenBitmap)
         return -1;
     Bitmap16Bit& screen = *gpWindowManager->screenBitmap;
-    const unsigned char* pixels
-        = reinterpret_cast<const unsigned char*>(screen.GetMap());
+    const u8* pixels
+        = reinterpret_cast<const u8*>(screen.GetMap());
     if (!pixels)
         return -1;
     TScreenFormat format;
     GetScreenFormat(format);
-    const unsigned long wanted = ScaleToMask(rgb >> 16 & 0xff, format.red)
+    const u32 wanted = ScaleToMask(rgb >> 16 & 0xff, format.red)
         | ScaleToMask(rgb >> 8 & 0xff, format.green)
         | ScaleToMask(rgb & 0xff, format.blue);
-    const unsigned long used = format.red | format.green | format.blue;
+    const u32 used = format.red | format.green | format.blue;
     // The rectangle clipped to the screen.
-    const int right = left + width < screen.GetWidth() ? left + width
+    const i32 right = left + width < screen.GetWidth() ? left + width
                                                        : screen.GetWidth();
-    const int bottom = top + height < screen.GetHeight() ? top + height
+    const i32 bottom = top + height < screen.GetHeight() ? top + height
                                                          : screen.GetHeight();
     if (left < 0)
         left = 0;
     if (top < 0)
         top = 0;
-    int found = 0;
-    for (int y = top; y < bottom; ++y) {
-        const unsigned char* row = pixels + y * screen.GetPitch();
-        for (int x = left; x < right; ++x) {
-            unsigned long value;
+    i32 found = 0;
+    for (i32 y = top; y < bottom; ++y) {
+        const u8* row = pixels + y * screen.GetPitch();
+        for (i32 x = left; x < right; ++x) {
+            u32 value;
             if (format.bytes == 4)
-                value = *reinterpret_cast<const unsigned long*>(row + 4 * x);
+                value = *reinterpret_cast<const u32*>(row + 4 * x);
             else
-                value = *reinterpret_cast<const unsigned short*>(row + 2 * x);
+                value = *reinterpret_cast<const u16*>(row + 2 * x);
             if ((value & used) != wanted)
                 continue;
             if (!found) {
@@ -448,7 +448,7 @@ bool WriteWindows(const std::string& path)
     return written;
 }
 
-void Quit(int code, const char* why)
+void Quit(i32 code, const char* why)
 {
     Log("quit %d: %s", code, why);
     if (g_log) {
@@ -458,7 +458,7 @@ void Quit(int code, const char* why)
     ExitProcess(static_cast<UINT>(code));
 }
 
-void Fail(int code, const char* format, ...)
+void Fail(i32 code, const char* format, ...)
 {
     char text[512];
     va_list arguments;
@@ -473,7 +473,7 @@ void Fail(int code, const char* format, ...)
     Quit(code, "failed");
 }
 
-bool ParseNumber(const std::string& word, long& value)
+bool ParseNumber(const std::string& word, i32& value)
 {
     if (word.empty())
         return false;
@@ -484,7 +484,7 @@ bool ParseNumber(const std::string& word, long& value)
 
 bool FindKey(const std::string& name, TKey& key)
 {
-    for (int i = 0; i < kNamedKeyCount; ++i) {
+    for (i32 i = 0; i < kNamedKeyCount; ++i) {
         if (name == kKeys[i].name) {
             key = kKeys[i];
             return true;
@@ -493,12 +493,12 @@ bool FindKey(const std::string& name, TKey& key)
     if (name.size() != 1)
         return false;
     const char c = name[0];
-    for (int row = 0; row < 3; ++row) {
+    for (i32 row = 0; row < 3; ++row) {
         const char* at = strchr(kLetterRows[row], c);
         if (at && c) {
             key.name = "letter";
-            key.virtualKey = static_cast<unsigned char>(c - 'a' + 'A');
-            key.scanCode = static_cast<unsigned char>(
+            key.virtualKey = static_cast<u8>(c - 'a' + 'A');
+            key.scanCode = static_cast<u8>(
                 kLetterRowScanCodes[row] + (at - kLetterRows[row]));
             key.extended = false;
             return true;
@@ -507,8 +507,8 @@ bool FindKey(const std::string& name, TKey& key)
     const char* digit = strchr(kDigits, c);
     if (digit && c) {
         key.name = "digit";
-        key.virtualKey = static_cast<unsigned char>(c);
-        key.scanCode = static_cast<unsigned char>(0x02 + (digit - kDigits));
+        key.virtualKey = static_cast<u8>(c);
+        key.scanCode = static_cast<u8>(0x02 + (digit - kDigits));
         key.extended = false;
         return true;
     }
@@ -524,7 +524,7 @@ TStep KeyStep(TStep::EKind kind, const TKey& key)
     return step;
 }
 
-TStep PointerStep(TStep::EKind kind, int x, int y, int button)
+TStep PointerStep(TStep::EKind kind, i32 x, i32 y, i32 button)
 {
     TStep step;
     memset(&step, 0, sizeof(step));
@@ -535,7 +535,7 @@ TStep PointerStep(TStep::EKind kind, int x, int y, int button)
     return step;
 }
 
-TStep HoldStep(unsigned long span)
+TStep HoldStep(u32 span)
 {
     TStep step;
     memset(&step, 0, sizeof(step));
@@ -605,18 +605,18 @@ bool AddText(const std::string& text)
 // right, shift, ctrl, alt and "hold MS"; move takes X Y.
 bool AddPointerCommand(const TWords& words)
 {
-    long x;
-    long y;
+    i32 x;
+    i32 y;
     if (words.size() < 3 || !ParseNumber(words[1], x)
         || !ParseNumber(words[2], y))
         return false;
     const std::string& command = words[0];
-    int button = 0;
-    unsigned long hold = 0;
+    i32 button = 0;
+    u32 hold = 0;
     std::vector<TKey> modifiers;
     for (size_t at = 3; at < words.size(); ++at) {
         TKey key;
-        long span;
+        i32 span;
         if (words[at] == "right") {
             button = 1;
         } else if (words[at] == "left") {
@@ -625,7 +625,7 @@ bool AddPointerCommand(const TWords& words)
             button = 2;
         } else if (words[at] == "hold" && at + 1 < words.size()
                    && ParseNumber(words[at + 1], span) && span >= 0) {
-            hold = static_cast<unsigned long>(span);
+            hold = static_cast<u32>(span);
             ++at;
         } else if ((words[at] == "shift" || words[at] == "ctrl"
                     || words[at] == "alt") && FindKey(words[at], key)) {
@@ -655,7 +655,7 @@ bool AddPointerCommand(const TWords& words)
     return true;
 }
 
-void SetKey(unsigned char virtualKey, bool down)
+void SetKey(u8 virtualKey, bool down)
 {
     const BYTE state = down ? 0x80 : 0;
     g_keyState[virtualKey] = state;
@@ -689,13 +689,13 @@ void DeliverKey(const TKey& key, bool down)
         message = system ? WM_SYSKEYDOWN : WM_KEYDOWN;
     else
         message = system ? WM_SYSKEYUP : WM_KEYUP;
-    unsigned long data = 1 | static_cast<unsigned long>(key.scanCode) << 16;
+    u32 data = 1 | static_cast<u32>(key.scanCode) << 16;
     if (key.extended)
-        data |= 1UL << 24;
+        data |= 1U << 24;
     if (alt)
-        data |= 1UL << 29;
+        data |= 1U << 29;
     if (!down)
-        data |= 3UL << 30;
+        data |= 3U << 30;
     g_injecting = true;
     SendMessageA(hwndApp, message, key.virtualKey, static_cast<LPARAM>(data));
     g_injecting = false;
@@ -738,7 +738,7 @@ void DeliverPointer(const TStep& step)
     if (g_keyState[VK_CONTROL] & 0x80)
         buttons |= MK_CONTROL;
     g_injecting = true;
-    MouseMessageHandler(hwndApp, message, static_cast<unsigned>(buttons),
+    MouseMessageHandler(hwndApp, message, static_cast<u32>(buttons),
                         MAKELPARAM(step.x, step.y));
     g_injecting = false;
 }
@@ -769,7 +769,7 @@ void Deliver(const TStep& step)
     g_lastIdle = 0;
 }
 
-void StartWait(EWait wait, unsigned long span, unsigned long timeout)
+void StartWait(EWait wait, u32 span, u32 timeout)
 {
     g_wait = wait;
     g_waitStart = g_now;
@@ -778,16 +778,16 @@ void StartWait(EWait wait, unsigned long span, unsigned long timeout)
 }
 
 // "timeout MS" at the end of a wait.
-bool ParseTimeout(const TWords& words, size_t at, unsigned long& timeout)
+bool ParseTimeout(const TWords& words, size_t at, u32& timeout)
 {
     timeout = kDefaultTimeout;
     if (words.size() == at)
         return true;
-    long value;
+    i32 value;
     if (words.size() != at + 2 || words[at] != "timeout"
         || !ParseNumber(words[at + 1], value) || value <= 0)
         return false;
-    timeout = static_cast<unsigned long>(value);
+    timeout = static_cast<u32>(value);
     return true;
 }
 
@@ -796,8 +796,8 @@ bool ParseTimeout(const TWords& words, size_t at, unsigned long& timeout)
 bool Execute(const TWords& words, bool run)
 {
     const std::string& command = words[0];
-    long value;
-    unsigned long timeout;
+    i32 value;
+    u32 timeout;
     if (command == "wait") {
         if (words.size() < 2)
             return false;
@@ -821,8 +821,8 @@ bool Execute(const TWords& words, bool run)
             if (!ParseTimeout(words, at, timeout))
                 return false;
             if (run)
-                StartWait(WAIT_IDLE, static_cast<unsigned long>(value),
-                          timeout + static_cast<unsigned long>(value));
+                StartWait(WAIT_IDLE, static_cast<u32>(value),
+                          timeout + static_cast<u32>(value));
             return true;
         }
         if (words[1] == "time") {
@@ -830,7 +830,7 @@ bool Execute(const TWords& words, bool run)
                 || value < 0)
                 return false;
             if (run)
-                StartWait(WAIT_TIME, static_cast<unsigned long>(value), 0);
+                StartWait(WAIT_TIME, static_cast<u32>(value), 0);
             return true;
         }
         return false;
@@ -865,8 +865,8 @@ bool Execute(const TWords& words, bool run)
         || command == "release")
         return AddPointerCommand(words);
     if (command == "wheel") {
-        long x;
-        long y;
+        i32 x;
+        i32 y;
         if (words.size() != 4 || !ParseNumber(words[1], x)
             || !ParseNumber(words[2], y) || !ParseNumber(words[3], value))
             return false;
@@ -888,8 +888,8 @@ bool Execute(const TWords& words, bool run)
         size_t at = 3;
         while (words.size() >= 3 && words[1] == "frame"
                && at + 5 <= words.size() && words[at] == "mask") {
-            long box[4];
-            for (int i = 0; i < 4; ++i) {
+            i32 box[4];
+            for (i32 i = 0; i < 4; ++i) {
                 if (!ParseNumber(words[at + 1 + i], box[i]))
                     return false;
             }
@@ -923,25 +923,25 @@ bool Execute(const TWords& words, bool run)
     if (command == "assert") {
         // assert absent|present X Y W H RRGGBB: no pixel, or at least
         // one, of the rectangle has the colour.
-        long box[4];
+        i32 box[4];
         if (words.size() != 7
             || (words[1] != "absent" && words[1] != "present"))
             return false;
-        for (int i = 0; i < 4; ++i) {
+        for (i32 i = 0; i < 4; ++i) {
             if (!ParseNumber(words[2 + i], box[i]))
                 return false;
         }
         char* end = NULL;
-        const unsigned long colour = strtoul(words[6].c_str(), &end, 16);
+        const u32 colour = strtoul(words[6].c_str(), &end, 16);
         if (words[6].size() != 6 || *end != 0 || box[2] <= 0 || box[3] <= 0)
             return false;
         if (!run)
             return true;
-        int firstX = 0;
-        int firstY = 0;
-        const int found = CountColour(
-            static_cast<int>(box[0]), static_cast<int>(box[1]),
-            static_cast<int>(box[2]), static_cast<int>(box[3]), colour,
+        i32 firstX = 0;
+        i32 firstY = 0;
+        const i32 found = CountColour(
+            static_cast<i32>(box[0]), static_cast<i32>(box[1]),
+            static_cast<i32>(box[2]), static_cast<i32>(box[3]), colour,
             firstX, firstY);
         if (found < 0)
             Fail(EXIT_SCRIPT_ERROR, "no screen to look at");
@@ -960,7 +960,7 @@ bool Execute(const TWords& words, bool run)
         if (words.size() != 2 || !ParseNumber(words[1], value))
             return false;
         if (run) {
-            SRand(static_cast<int>(value));
+            SRand(static_cast<i32>(value));
             Log("seed %ld", value);
         }
         return true;
@@ -983,7 +983,7 @@ bool Execute(const TWords& words, bool run)
         if (g_failedAssertions && value == EXIT_PASSED)
             value = EXIT_ASSERTION_FAILED;
         if (run)
-            Quit(static_cast<int>(value), "quit");
+            Quit(static_cast<i32>(value), "quit");
         return true;
     }
     return false;
@@ -1079,7 +1079,7 @@ bool LoadScript(const char* path)
     if (!file)
         return false;
     char text[1024];
-    int number = 0;
+    i32 number = 0;
     TWords words;
     while (fgets(text, sizeof(text), file)) {
         ++number;
@@ -1125,7 +1125,7 @@ void Start()
         g_steps.clear();
     }
     g_currentLine = 0;
-    Log("script %s, %u lines", path, static_cast<unsigned>(g_lines.size()));
+    Log("script %s, %u lines", path, static_cast<u32>(g_lines.size()));
 }
 
 } // namespace
@@ -1137,7 +1137,7 @@ bool TestDriverActive()
     return g_state == DRIVER_ON;
 }
 
-unsigned long TestDriverTime()
+u32 TestDriverTime()
 {
     // A loop that watches the clock without pumping messages still sees
     // it move.
@@ -1186,7 +1186,7 @@ bool TestDriverRejectsInput()
     return TestDriverActive() && !g_injecting;
 }
 
-bool TestDriverPointer(int& x, int& y)
+bool TestDriverPointer(i32& x, i32& y)
 {
     if (!TestDriverActive())
         return false;

@@ -60,8 +60,8 @@ BOOL TMapSpecsRumorsPage::OnInitDialog()
     _m_bModified = false;
     _m_rumors = _m_newMap.getRumors();
     CPropertyPage::OnInitDialog();
-    for (unsigned int i = 0; i < _m_rumors.size(); i++) {
-        int index = _m_rumorsList.AddString(_m_rumors[i].getName().c_str());
+    for (u32 i = 0; i < _m_rumors.size(); i++) {
+        i32 index = _m_rumorsList.AddString(_m_rumors[i].getName().c_str());
         _m_rumorsList.SetItemData(index, i);
     }
     _m_rumorsList.SetCurSel(-1);
@@ -76,9 +76,9 @@ void TMapSpecsRumorsPage::OnAddRumorButton()
 {
     TEditRumorDlg dlg(this, TRumor());
     if (dlg.DoModal() == IDOK) {
-        unsigned int newRumorNum = _m_rumors.size();
+        u32 newRumorNum = _m_rumors.size();
         _m_rumors.push_back(dlg.getRumor());
-        int index = _m_rumorsList.AddString(_m_rumors.back().getName().c_str());
+        i32 index = _m_rumorsList.AddString(_m_rumors.back().getName().c_str());
         _m_rumorsList.SetItemData(index, newRumorNum);
         _m_rumorsList.SetCurSel(index);
         if (_m_rumorsList.GetCount() >= s_kMaxNumRumors)
@@ -90,13 +90,13 @@ void TMapSpecsRumorsPage::OnAddRumorButton()
 // Edit the selected rumor and list it again under its new name.
 void TMapSpecsRumorsPage::OnEditRumorButton()
 {
-    int curSel = _m_rumorsList.GetCurSel();
-    unsigned int rumorNum = _m_rumorsList.GetItemData(curSel);
+    i32 curSel = _m_rumorsList.GetCurSel();
+    u32 rumorNum = _m_rumorsList.GetItemData(curSel);
     TEditRumorDlg dlg(this, _m_rumors[rumorNum]);
     if (dlg.DoModal() == IDOK) {
         _m_rumors[rumorNum] = dlg.getRumor();
         _m_rumorsList.DeleteString(curSel);
-        int index = _m_rumorsList.AddString(_m_rumors[rumorNum].getName().c_str());
+        i32 index = _m_rumorsList.AddString(_m_rumors[rumorNum].getName().c_str());
         _m_rumorsList.SetItemData(index, rumorNum);
         _m_rumorsList.SetCurSel(index);
     }
@@ -107,16 +107,16 @@ void TMapSpecsRumorsPage::OnEditRumorButton()
 // rumor leaves only the add button enabled.
 void TMapSpecsRumorsPage::OnRemoveRumorButton()
 {
-    int curSel = _m_rumorsList.GetCurSel();
-    unsigned int rumorNum = _m_rumorsList.GetItemData(curSel);
+    i32 curSel = _m_rumorsList.GetCurSel();
+    u32 rumorNum = _m_rumorsList.GetItemData(curSel);
     _m_rumors.erase(_m_rumors.begin() + rumorNum);
     _m_rumorsList.DeleteString(curSel);
-    int count = _m_rumorsList.GetCount();
+    i32 count = _m_rumorsList.GetCount();
     if (count > 0) {
         if (count < s_kMaxNumRumors)
             _m_addButton.EnableWindow(TRUE);
-        for (int i = 0; i < count; i++) {
-            unsigned int itemRumorNum = _m_rumorsList.GetItemData(i);
+        for (i32 i = 0; i < count; i++) {
+            u32 itemRumorNum = _m_rumorsList.GetItemData(i);
             if (itemRumorNum > rumorNum)
                 _m_rumorsList.SetItemData(i, itemRumorNum - 1);
         }
@@ -136,7 +136,7 @@ void TMapSpecsRumorsPage::OnRemoveAllRumorButton()
 {
     if (_m_rumorsList.GetCurSel() == LB_ERR)
         _m_rumorsList.SetCurSel(0);
-    for (int count = _m_rumorsList.GetCount(); count > 0; count--)
+    for (i32 count = _m_rumorsList.GetCount(); count > 0; count--)
         OnRemoveRumorButton();
 }
 

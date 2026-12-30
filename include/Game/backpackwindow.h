@@ -1,6 +1,7 @@
 #ifndef HOMM3_BACKPACKWINDOW_H
 #define HOMM3_BACKPACKWINDOW_H
 
+#include "fixed_ints.h"
 #include "artifact.h"
 
 class hero;
@@ -24,7 +25,7 @@ enum {
     BACKPACK_WINDOW_HEIGHT = 459
 };
 
-int ShowBackpackWindow(int x, int y, hero& owner, bool dropShadow, bool anyTurn);
+i32 ShowBackpackWindow(i32 x, i32 y, hero& owner, bool dropShadow, bool anyTurn);
 
 // The HD edition's artifact picker for a doll slot (a Shift or middle
 // click on it): the backpack items that fit the slot, the most valuable
@@ -34,13 +35,13 @@ int ShowBackpackWindow(int x, int y, hero& owner, bool dropShadow, bool anyTurn)
 // no combination is offered. A right click describes an item; any other
 // click closes. Returns whether the hero changed. With no item that
 // fits, only the click sound plays.
-bool PickArtifactForSlot(int x, int y, hero& owner, TArtifactSlot slot);
+bool PickArtifactForSlot(i32 x, i32 y, hero& owner, TArtifactSlot slot);
 
 // A right click on a backpack item (HD edition): a component whose
 // other parts are all in the backpack offers to assemble the
 // combination there, a combination offers to come apart into free
 // places, anything else is shown as the game shows it. Returns whether
 // the backpack changed.
-bool BackpackRightClick(hero& owner, int index);
+bool BackpackRightClick(hero& owner, i32 index);
 
 #endif

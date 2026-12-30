@@ -7,6 +7,7 @@
 
 #include <bitset>
 
+#include "fixed_ints.h"
 #include "Editor/Player.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/resource.h"
@@ -23,8 +24,8 @@ public:
     TEditStartingHeroOptionDlg(CWnd* pParent, const TScenario* pScenario, const THeroMask& heroes,
                                bool bRandomHeroAllowed, const TScenarioOptionsStartingHero::TChoice& choice);
 
-    int getHero() const { return _m_choice.getHero(); }
-    int getPlayer() const { return _m_choice.getPlayer(); }
+    i32 getHero() const { return _m_choice.getHero(); }
+    i32 getPlayer() const { return _m_choice.getPlayer(); }
 
     enum { IDD = IDD_EDIT_STARTING_HERO_OPTION };
     CComboBox _m_playerCombo;

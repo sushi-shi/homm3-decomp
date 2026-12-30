@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "advmgr_objects.h"
 #include "advmgr_popup.h"
 #include "herospec.h"
@@ -17,8 +18,8 @@ public:
     bool m_click;
     TSecondarySkill m_skill;
 
-    type_university_skill_button(long _x, long _y, long _width, long _height,
-                                 long new_id, const char* _image,
+    type_university_skill_button(i32 _x, i32 _y, i32 _width, i32 _height,
+                                 i32 new_id, const char* _image,
                                  TSecondarySkill new_skill);
     virtual bool handle_click(bool down_click,
                                        bool right_click);
@@ -49,17 +50,17 @@ public:
                            bool townUniversity);
     virtual void DoModal(bool bFade);
     void skill_click(TSecondarySkill skill);
-    virtual int ExitDialog(message& msg);
+    virtual i32 ExitDialog(message& msg);
 
 protected:
     virtual void handle_widget_hover(widget* current_widget);
     void set_selection_mode();
     void update_skill_button(type_university_skill& skill);
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
-    static int cancel_click(message& msg);
-    static int exit_click(message& msg);
-    static int purchase_click(message& msg);
+    static i32 cancel_click(message& msg);
+    static i32 exit_click(message& msg);
+    static i32 purchase_click(message& msg);
 
     hero* current_hero;
     class type_func_button* purchase_button;

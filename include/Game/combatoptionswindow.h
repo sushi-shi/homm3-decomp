@@ -1,6 +1,7 @@
 #ifndef HOMM3_COMBATOPTIONSWINDOW_H
 #define HOMM3_COMBATOPTIONSWINDOW_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 struct message;
@@ -64,7 +65,7 @@ public:
     // options. The caller applies the choice when the window closes.
     bool m_queueSwitch;
     bool m_queueShown;
-    int SpellBookCheckFrame() const;
+    i32 SpellBookCheckFrame() const;
 
     // gConfig.iCombatViewArmy selects the panel shown over a stack.
     enum ECreatureInfoLevel {
@@ -75,7 +76,7 @@ public:
     };
 
 private:
-    static int CombatOptionsWindowHandler(message& msg);
+    static i32 CombatOptionsWindowHandler(message& msg);
     void HighlightMusicVolume();
     void HighlightEffectsVolume();
     void HighlightMusicType();
@@ -88,7 +89,7 @@ private:
 
     // The constructor leaves this pointer untouched.
     textWidget* RolloverWidget;
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 extern THelpText gCombatOptionsHelp[39];

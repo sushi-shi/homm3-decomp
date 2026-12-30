@@ -15,10 +15,10 @@ TEditCrossoverScenarioOptionDlg::TEditCrossoverScenarioOptionDlg(CWnd* pParent, 
     : CDialog(TEditCrossoverScenarioOptionDlg::IDD, pParent), _m_pCampaign(pCampaign),
       _m_abScenarioAllowed(abScenarioAllowed), _m_players(players)
 {
-    int scenario = 0;
+    i32 scenario = 0;
     while (!_m_abScenarioAllowed[scenario])
         scenario++;
-    int player = 0;
+    i32 player = 0;
     while (!_m_players[player])
         player++;
     _m_choice = TScenarioOptionsCrossoverScenario::TChoice(scenario, player);
@@ -62,23 +62,23 @@ BOOL TEditCrossoverScenarioOptionDlg::OnInitDialog()
     GetDlgItem(IDC_SCENARIO_STATIC)->SetWindowText(SEditCrossoverScenarioOptionDlgText::kScenarioStaticStr);
     GetDlgItem(IDC_PLAYER_STATIC)->SetWindowText(SEditCrossoverScenarioOptionDlgText::kHumanPlayerStaticStr);
     CDialog::OnInitDialog();
-    for (unsigned int scenario = 0; ; scenario++) {
-        unsigned int numRegions = getNumRegions(_m_pCampaign->getMapTraits());
+    for (u32 scenario = 0; ; scenario++) {
+        u32 numRegions = getNumRegions(_m_pCampaign->getMapTraits());
         if (scenario >= numRegions)
             break;
         if (_m_abScenarioAllowed[scenario]) {
             const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
-            int item = _m_scenarioCombo.AddString(
+            i32 item = _m_scenarioCombo.AddString(
                 TFormattedString("%s - %s", pMap->m_name.c_str(),
                                  _m_pCampaign->getMapTraits().m_akRegionTraits[scenario].m_name));
             _m_scenarioCombo.SetItemData(item, scenario);
         }
     }
-    int item;
+    i32 item;
     for (item = 0; _m_scenarioCombo.GetItemData(item) != getScenario(); item++)
         ;
     _m_scenarioCombo.SetCurSel(item);
-    for (unsigned int player = 0; player < kNumPlayers; player++) {
+    for (u32 player = 0; player < kNumPlayers; player++) {
         if (_m_players[player])
             _m_playerCombo.SetItemData(_m_playerCombo.AddString(akPlayerTraits[player].m_pName), player);
     }
@@ -91,7 +91,7 @@ BOOL TEditCrossoverScenarioOptionDlg::OnInitDialog()
 void TEditCrossoverScenarioOptionDlg::OnOK()
 {
     CDialog::OnOK();
-    int scenario = _m_scenarioCombo.GetItemData(_m_scenarioCombo.GetCurSel());
-    int player = _m_playerCombo.GetItemData(_m_playerCombo.GetCurSel());
+    i32 scenario = _m_scenarioCombo.GetItemData(_m_scenarioCombo.GetCurSel());
+    i32 player = _m_playerCombo.GetItemData(_m_playerCombo.GetCurSel());
     _m_choice = TScenarioOptionsCrossoverScenario::TChoice(scenario, player);
 }

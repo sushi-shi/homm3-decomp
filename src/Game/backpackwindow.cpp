@@ -37,10 +37,10 @@ enum EBackpackWidgetId {
 };
 
 // The grid's cells are 46 pixels apart, the picker's 47.
-const int kBackpackColumns = 8;
-const int kBackpackPitch = 46;
-const int kPickerPitch = 47;
-const int kPickerMargin = 18;
+const i32 kBackpackColumns = 8;
+const i32 kBackpackPitch = 46;
+const i32 kPickerPitch = 47;
+const i32 kPickerMargin = 18;
 
 void AddToWindow(heroWindow& window, widget* added)
 {
@@ -73,23 +73,23 @@ bool IsClickOutside(const message& msg)
 //   +---------------------------------+
 class TBackpackWindow : public CAdvPopup {
 public:
-    TBackpackWindow(int x, int y, hero& owner, bool dropShadow, bool anyTurn);
+    TBackpackWindow(i32 x, i32 y, hero& owner, bool dropShadow, bool anyTurn);
     virtual ~TBackpackWindow();
 
-    virtual int WindowHandler(message& msg);
-    int Result() const { return m_result; }
+    virtual i32 WindowHandler(message& msg);
+    i32 Result() const { return m_result; }
 
 private:
-    int EndWith(message& msg, int result);
+    i32 EndWith(message& msg, i32 result);
     virtual textWidget* GetRolloverWidget();
 
     hero& m_owner;
     bool m_anyTurn;
-    int m_result;
+    i32 m_result;
     textWidget* m_status;
 };
 
-TBackpackWindow::TBackpackWindow(int x, int y, hero& owner, bool dropShadow,
+TBackpackWindow::TBackpackWindow(i32 x, i32 y, hero& owner, bool dropShadow,
                                  bool anyTurn)
     : CAdvPopup(x, y, BACKPACK_WINDOW_WIDTH, BACKPACK_WINDOW_HEIGHT,
                 SAVEBACK | (dropShadow ? DROP_SHADOW : 0)),
@@ -104,9 +104,9 @@ TBackpackWindow::TBackpackWindow(int x, int y, hero& owner, bool dropShadow,
         18, 50, kBackpackColumns * kBackpackPitch + 1,
         kBackpackColumns * kBackpackPitch + 1, BACKPACK_GRID_ID, "BkPack.pcx",
         widget::BITMAP_BORDER));
-    for (int place = 0; place < HERO_BACKPACK_CAPACITY; ++place) {
-        const int column = place % kBackpackColumns;
-        const int row = place / kBackpackColumns;
+    for (i32 place = 0; place < HERO_BACKPACK_CAPACITY; ++place) {
+        const i32 column = place % kBackpackColumns;
+        const i32 row = place / kBackpackColumns;
         AddToWindow(*this, new bitmapBorder(
             18 + column * kBackpackPitch, 50 + row * kBackpackPitch, 47, 47,
             BACKPACK_PLACE_0_ID + place, NULL, widget::BITMAP_BORDER));
@@ -133,7 +133,7 @@ textWidget* TBackpackWindow::GetRolloverWidget()
     return m_status;
 }
 
-int TBackpackWindow::EndWith(message& msg, int result)
+i32 TBackpackWindow::EndWith(message& msg, i32 result)
 {
     m_result = result;
     msg.id = MESSAGE_WIDGET;
@@ -142,7 +142,7 @@ int TBackpackWindow::EndWith(message& msg, int result)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-int TBackpackWindow::WindowHandler(message& msg)
+i32 TBackpackWindow::WindowHandler(message& msg)
 {
     if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_RIGHT_SELECT
         && msg.codeY >= BACKPACK_ITEM_0_ID
@@ -151,7 +151,7 @@ int TBackpackWindow::WindowHandler(message& msg)
             return EndWith(msg, BACKPACK_WINDOW_CHANGED);
         return MESSAGE_DISPATCH_CONSUME;
     }
-    const int result = CAdvPopup::WindowHandler(msg);
+    const i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
     if (msg.id == MESSAGE_KEY_UP && msg.codeX == KEYCODE_ESCAPE)
@@ -160,7 +160,7 @@ int TBackpackWindow::WindowHandler(message& msg)
         return EndWith(msg, BACKPACK_WINDOW_CLOSED);
     if (msg.id != MESSAGE_WIDGET || msg.codeX != widget::WIDGET_SELECT)
         return 0;
-    int place = -1;
+    i32 place = -1;
     if (msg.codeY >= BACKPACK_PLACE_0_ID
         && msg.codeY < BACKPACK_PLACE_0_ID + HERO_BACKPACK_CAPACITY)
         place = msg.codeY - BACKPACK_PLACE_0_ID;
@@ -182,7 +182,7 @@ int TBackpackWindow::WindowHandler(message& msg)
 //   |  [scr][scr]              |   18 pixels of frame round them
 //   +--------------------------+
 struct TPickerItem {
-    int place;
+    i32 place;
     type_artifact item;
 };
 
@@ -201,36 +201,36 @@ bool ComesFirst(const TPickerItem& a, const TPickerItem& b)
 
 class TArtifactPicker : public CAdvPopup {
 public:
-    TArtifactPicker(int x, int y, int width, int height, hero& owner,
-                    const std::vector<TPickerItem>& items, int ordinaryCount);
+    TArtifactPicker(i32 x, i32 y, i32 width, i32 height, hero& owner,
+                    const std::vector<TPickerItem>& items, i32 ordinaryCount);
     virtual ~TArtifactPicker();
 
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
     // The backpack place chosen, or -1.
-    int Chosen() const { return m_chosen; }
+    i32 Chosen() const { return m_chosen; }
 
 private:
-    int EndWith(message& msg);
+    i32 EndWith(message& msg);
 
     hero& m_owner;
     const std::vector<TPickerItem>& m_items;
-    int m_chosen;
+    i32 m_chosen;
 };
 
-TArtifactPicker::TArtifactPicker(int x, int y, int width, int height, hero& owner,
+TArtifactPicker::TArtifactPicker(i32 x, i32 y, i32 width, i32 height, hero& owner,
                                  const std::vector<TPickerItem>& items,
-                                 int ordinaryCount)
+                                 i32 ordinaryCount)
     : CAdvPopup(x, y, width, height, SAVEBACK | DROP_SHADOW),
       m_owner(owner), m_items(items), m_chosen(-1)
 {
     Widgets.reserve(2 * items.size() + 40);
     AddDialogBoxFrame(*this, BACKPACK_FRAME_ID, gpGame->GetLocalPlayerGamePos());
-    const int ordinaryRows = (ordinaryCount + kBackpackColumns - 1) / kBackpackColumns;
-    for (int i = 0; i < int(items.size()); ++i) {
+    const i32 ordinaryRows = (ordinaryCount + kBackpackColumns - 1) / kBackpackColumns;
+    for (i32 i = 0; i < i32(items.size()); ++i) {
         const bool scroll = i >= ordinaryCount;
-        const int cell = scroll ? i - ordinaryCount : i;
-        const int column = cell % kBackpackColumns;
-        const int row = cell / kBackpackColumns + (scroll ? ordinaryRows : 0);
+        const i32 cell = scroll ? i - ordinaryCount : i;
+        const i32 column = cell % kBackpackColumns;
+        const i32 row = cell / kBackpackColumns + (scroll ? ordinaryRows : 0);
         AddToWindow(*this, new bitmapBorder(
             kPickerMargin + column * kPickerPitch, kPickerMargin + row * kPickerPitch,
             kPickerPitch, kPickerPitch, BACKPACK_PLACE_0_ID + i, "artslot.pcx",
@@ -248,7 +248,7 @@ TArtifactPicker::~TArtifactPicker()
         delete *it;
 }
 
-int TArtifactPicker::EndWith(message& msg)
+i32 TArtifactPicker::EndWith(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_END_DIALOG;
@@ -256,14 +256,14 @@ int TArtifactPicker::EndWith(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-int TArtifactPicker::WindowHandler(message& msg)
+i32 TArtifactPicker::WindowHandler(message& msg)
 {
     if (msg.id == MESSAGE_WIDGET
         && (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT)) {
-        int item = -1;
+        i32 item = -1;
         if (msg.codeY >= BACKPACK_ITEM_0_ID
-            && msg.codeY < BACKPACK_ITEM_0_ID + int(m_items.size()))
+            && msg.codeY < BACKPACK_ITEM_0_ID + i32(m_items.size()))
             item = msg.codeY - BACKPACK_ITEM_0_ID;
         if (item == -1)
             return EndWith(msg);
@@ -275,7 +275,7 @@ int TArtifactPicker::WindowHandler(message& msg)
         m_chosen = m_items[item].place;
         return EndWith(msg);
     }
-    const int result = CAdvPopup::WindowHandler(msg);
+    const i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
     if (IsClickOutside(msg) || (msg.id == MESSAGE_KEY_UP && msg.codeX == KEYCODE_ESCAPE))
@@ -285,17 +285,17 @@ int TArtifactPicker::WindowHandler(message& msg)
 
 } // namespace
 
-int ShowBackpackWindow(int x, int y, hero& owner, bool dropShadow, bool anyTurn)
+i32 ShowBackpackWindow(i32 x, i32 y, hero& owner, bool dropShadow, bool anyTurn)
 {
     TBackpackWindow window(x, y, owner, dropShadow, anyTurn);
     window.DoModal(false);
     return window.Result();
 }
 
-bool PickArtifactForSlot(int x, int y, hero& owner, TArtifactSlot slot)
+bool PickArtifactForSlot(i32 x, i32 y, hero& owner, TArtifactSlot slot)
 {
     std::vector<TPickerItem> items;
-    int place;
+    i32 place;
     for (place = 0; place < HERO_BACKPACK_CAPACITY; ++place) {
         const type_artifact& item = owner.get_backpack(place);
         if (item.type != eArtifactNone
@@ -311,15 +311,15 @@ bool PickArtifactForSlot(int x, int y, hero& owner, TArtifactSlot slot)
     if (items.empty())
         return false;
 
-    int ordinary = 0;
-    while (ordinary < int(items.size()) && items[ordinary].item.type != eArtifactSpellScroll)
+    i32 ordinary = 0;
+    while (ordinary < i32(items.size()) && items[ordinary].item.type != eArtifactSpellScroll)
         ++ordinary;
-    const int scrolls = int(items.size()) - ordinary;
-    const int rows = (ordinary + kBackpackColumns - 1) / kBackpackColumns
+    const i32 scrolls = i32(items.size()) - ordinary;
+    const i32 rows = (ordinary + kBackpackColumns - 1) / kBackpackColumns
         + (scrolls + kBackpackColumns - 1) / kBackpackColumns;
-    const int width = min(max(ordinary, scrolls), kBackpackColumns) * kPickerPitch
+    const i32 width = min(max(ordinary, scrolls), kBackpackColumns) * kPickerPitch
         + 2 * kPickerMargin;
-    const int height = rows * kPickerPitch + 2 * kPickerMargin;
+    const i32 height = rows * kPickerPitch + 2 * kPickerMargin;
     // On the screen, 8 pixels from its bottom edge; a box moved up steps
     // aside, so that it does not hide the slot.
     x = max(x, 0);
@@ -341,14 +341,14 @@ bool PickArtifactForSlot(int x, int y, hero& owner, TArtifactSlot slot)
     if (old.type != eArtifactNone)
         owner.remove_artifact(slot);
     owner.equip_artifact(chosen, slot);
-    owner.remove_backpack_artifact(static_cast<short>(place));
+    owner.remove_backpack_artifact(static_cast<i16>(place));
     if (old.type != eArtifactNone)
         owner.add_to_backpack(old, place);
     button::PlayClickSound();
     return true;
 }
 
-bool BackpackRightClick(hero& owner, int index)
+bool BackpackRightClick(hero& owner, i32 index)
 {
     const type_artifact item = owner.get_backpack(index);
     if (item.type == eArtifactNone)

@@ -1,6 +1,7 @@
 #ifndef HOMM3_QUICKINFOWINDOW_H
 #define HOMM3_QUICKINFOWINDOW_H
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "dialogbox.h"
 
@@ -18,8 +19,8 @@ public:
         JoinPrice = 3
     };
 
-    TQuickCreatureWindow(TViewLevel view_level, TCreatureType id, int count,
-                         TDisposition disposition, int cost);
+    TQuickCreatureWindow(TViewLevel view_level, TCreatureType id, i32 count,
+                         TDisposition disposition, i32 cost);
     virtual ~TQuickCreatureWindow();
     void QuickWindowWait();
 };
@@ -29,7 +30,7 @@ public:
 // colours in the middle of the screen.
 class TQuickArtifactWindow : public heroWindow {
 public:
-    explicit TQuickArtifactWindow(int artifact);
+    explicit TQuickArtifactWindow(i32 artifact);
     virtual ~TQuickArtifactWindow();
     void QuickWindowWait();
 

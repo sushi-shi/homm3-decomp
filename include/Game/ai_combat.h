@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "ai_tactical.h"
 #include "armygrp.h"
 
@@ -24,30 +25,30 @@ enum type_speed_catagory {
 // total_value. Rounding up by value gives the surviving creature count.
 struct type_monster_data {
 public:
-    long index;
+    i32 index;
     TCreatureType type;
-    long number;
-    long original_number;
-    long speed;
+    i32 number;
+    i32 original_number;
+    i32 speed;
     double melee_modifier;
     double final_melee_modifier;
     double ranged_modifier;
     double combat_value_per_hit;
     type_speed_catagory catagory;
-    long value;
-    long total_value;
-    long get_spell_damage(SpellID spell, const hero* casting_hero,
-                          const hero* target_hero, long damage) const;
+    i32 value;
+    i32 total_value;
+    i32 get_spell_damage(SpellID spell, const hero* casting_hero,
+                         const hero* target_hero, i32 damage) const;
 
-    long get_enchantment_value(type_spell_choice& choice,
-                               const hero* casting_hero,
-                               const hero* target_hero) const;
-    long get_resurrection_value(type_spell_choice& choice,
-                                const hero* casting_hero) const;
-    void cast_enchantment(long spell_value, bool increase);
+    i32 get_enchantment_value(type_spell_choice& choice,
+                              const hero* casting_hero,
+                              const hero* target_hero) const;
+    i32 get_resurrection_value(type_spell_choice& choice,
+                               const hero* casting_hero) const;
+    void cast_enchantment(i32 spell_value, bool increase);
     void cast_resurrection(type_spell_choice& choice,
                            const hero* casting_hero);
-    long take_damage(long damage);
+    i32 take_damage(i32 damage);
 
     bool operator<(const type_monster_data& arg) const
     {
@@ -59,7 +60,7 @@ public:
 // stack and adjust_army applies the surviving counts to current_army.
 class type_AI_combat_data {
 public:
-    long get_mana() const;
+    i32 get_mana() const;
 
 protected:
     std::vector<type_monster_data> creatures;
@@ -75,14 +76,14 @@ public:
     void do_aftermath(type_AI_combat_data& defender, town* enemy_town);
 
     // The total combat value remaining on this side.
-    long get_total() const;
+    i32 get_total() const;
     void simulate_combat(type_AI_combat_data& defender);
 
 protected:
     void cast_area_effect(type_spell_choice& choice, type_AI_combat_data& defender,
-                          long damage, long extra_targets) const;
+                          i32 damage, i32 extra_targets) const;
     void cast_chain_lightning(type_spell_choice& choice,
-                              type_AI_combat_data& defender, long damage) const;
+                              type_AI_combat_data& defender, i32 damage) const;
     void cast_damage_spell(type_spell_choice& choice,
                            type_AI_combat_data& defender) const;
     void cast_enchantment(type_spell_choice& choice, const hero* casting_hero,
@@ -103,46 +104,46 @@ protected:
     void do_ranged_combat(type_AI_combat_data& defender);
     void get_area_value(type_spell_choice& choice,
                         const type_AI_combat_data& defender,
-                        long damage, long extra_targets) const;
+                        i32 damage, i32 extra_targets) const;
     armyGroup* get_army() const;
 
-    long get_attack(type_speed_catagory speed_limit,
-                    bool shooters_blocked) const;
+    i32 get_attack(type_speed_catagory speed_limit,
+                   bool shooters_blocked) const;
     void get_damage_spell_value(type_spell_choice& choice,
                                 const type_AI_combat_data& defender) const;
-    type_speed_catagory get_catagory(TCreatureType creature, long speed) const;
+    type_speed_catagory get_catagory(TCreatureType creature, i32 speed) const;
     void get_chain_lightning_value(type_spell_choice& choice,
                                    const type_AI_combat_data& defender,
-                                   long damage) const;
+                                   i32 damage) const;
     void get_enchantment_value(type_spell_choice& choice,
                                const hero* casting_hero) const;
     void get_enchantment_value(type_spell_choice& choice,
                                type_AI_combat_data& defender) const;
-    long get_fastest_speed() const;
-    long get_final_melee_value() const;
+    i32 get_fastest_speed() const;
+    i32 get_final_melee_value() const;
     hero* get_hero() const;
-    long get_mass_damage_value(type_spell_choice& choice,
-                               const hero* casting_hero) const;
+    i32 get_mass_damage_value(type_spell_choice& choice,
+                              const hero* casting_hero) const;
     void get_mass_damage_value(type_spell_choice& choice,
                                type_AI_combat_data& defender) const;
-    long get_next_chain_lightning_target(long excluded,
-                                         const type_AI_combat_data& defender,
-                                         long start, long damage) const;
+    i32 get_next_chain_lightning_target(i32 excluded,
+                                        const type_AI_combat_data& defender,
+                                        i32 start, i32 damage) const;
     void get_summoning_value(type_spell_choice& choice) const;
     bool has_creature(TCreatureType creature) const;
-    long inflict_catagory_damage(long damage, type_speed_catagory catagory);
-    void inflict_damage(long damage, long blocker_speed);
-    long inflict_melee_damage(long damage, long start, long speed_limit);
+    i32 inflict_catagory_damage(i32 damage, type_speed_catagory catagory);
+    void inflict_damage(i32 damage, i32 blocker_speed);
+    i32 inflict_melee_damage(i32 damage, i32 start, i32 speed_limit);
     void initialize_creatures(double base_modifier, const hero* enemy_hero);
     void kill();
 
-    long mana;
+    i32 mana;
 
     bool can_cast_spells;
-    long total_combat_value;
+    i32 total_combat_value;
 
     // The attacker's excess Tactics mastery, clamped to zero.
-    long tactics_advantage;
+    i32 tactics_advantage;
 
     hero* current_hero;
     armyGroup* current_army;
@@ -150,10 +151,10 @@ protected:
     const hero* enemy_hero;
 
     bool wall_archery_penalty;
-    short wall_speed_limit;
+    i16 wall_speed_limit;
 };
 
-inline long type_AI_combat_data::get_mana() const
+inline i32 type_AI_combat_data::get_mana() const
 {
     return mana;
 }
@@ -163,7 +164,7 @@ inline armyGroup* type_AI_combat_data::get_army() const
     return current_army;
 }
 
-inline long type_AI_combat_data::get_total() const
+inline i32 type_AI_combat_data::get_total() const
 {
     return total_combat_value;
 }
@@ -179,16 +180,16 @@ bool AI_quick_combat(hero* attacking_hero, hero* defending_hero,
 void AI_auto_combat(hero* attacking_hero, hero* defending_hero,
                     armyGroup& attacking_army, armyGroup& defending_army,
                     const town* defending_town, NewmapCell* cell);
-long AI_value_of_combat(const hero* attacking_hero,
-                        const hero* defending_hero,
-                        const armyGroup& defending_army,
-                        const town* defending_town,
-                        NewmapCell* cell);
+i32 AI_value_of_combat(const hero* attacking_hero,
+                       const hero* defending_hero,
+                       const armyGroup& defending_army,
+                       const town* defending_town,
+                       NewmapCell* cell);
 
-long AI_value_of_combat(const hero* attacking_hero, TCreatureType type, long size,
+i32 AI_value_of_combat(const hero* attacking_hero, TCreatureType type, i32 size,
                      NewmapCell* cell);
 
-long AI_approximate_strength(const hero* current_hero);
-long AI_approximate_strength(const hero* current_hero, const armyGroup& current_army);
+i32 AI_approximate_strength(const hero* current_hero);
+i32 AI_approximate_strength(const hero* current_hero, const armyGroup& current_army);
 
 #endif

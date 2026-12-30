@@ -1,6 +1,7 @@
 #ifndef HOMM3_CANVAS_H
 #define HOMM3_CANVAS_H
 
+#include "fixed_ints.h"
 #include "bitmap16.h"
 #include "struct.h"
 
@@ -30,23 +31,23 @@ public:
     TScreenView();
     // The window's rectangle.
     explicit TScreenView(const heroWindow& window);
-    TScreenView(int x, int y, int width, int height);
+    TScreenView(i32 x, i32 y, i32 width, i32 height);
 
     // Show a rectangle of the view, in view coordinates.
-    void Update(int x, int y, int width, int height) const;
+    void Update(i32 x, i32 y, i32 width, i32 height) const;
 
-    int ScreenX() const { return m_screenX; }
-    int ScreenY() const { return m_screenY; }
+    i32 ScreenX() const { return m_screenX; }
+    i32 ScreenY() const { return m_screenY; }
 
 private:
-    void Place(int x, int y, int width, int height);
+    void Place(i32 x, i32 y, i32 width, i32 height);
 
-    int m_screenX;
-    int m_screenY;
+    i32 m_screenX;
+    i32 m_screenY;
 };
 
 // Show a rectangle of the canvas, in canvas coordinates.
-void UpdateCanvas(int x, int y, int width, int height);
+void UpdateCanvas(i32 x, i32 y, i32 width, i32 height);
 
 // The battle window's rectangle of the screen: the battlefield and the
 // control bar below it, 800 pixels wide. Combat draws into it with the
@@ -59,9 +60,9 @@ public:
 // A rectangle in battlefield coordinates as screen coordinates, for the
 // window manager's updates and fizzles.
 SLimitData OnBattleScreen(const SLimitData& limits);
-SLimitData OnBattleScreen(int x, int y, int width, int height);
+SLimitData OnBattleScreen(i32 x, i32 y, i32 width, i32 height);
 // Show a rectangle of the battlefield.
-void UpdateBattle(int x, int y, int width, int height);
+void UpdateBattle(i32 x, i32 y, i32 width, i32 height);
 void UpdateBattle(const SLimitData& limits);
 
 // The width of the frame drawn round the canvas and round framed
@@ -76,7 +77,7 @@ enum { SCREEN_FRAME_WIDTH = 4 };
 void DrawScreenBackdrop();
 
 // Draw the frame just outside a rectangle of the screen.
-void DrawFrameAround(int x, int y, int width, int height);
+void DrawFrameAround(i32 x, i32 y, i32 width, i32 height);
 
 // A part of a picture that acts as a button: while it is held its
 // pixels move one down and to the right inside a dark edge, and Release
@@ -86,14 +87,14 @@ public:
     TPressedArea();
     ~TPressedArea();
 
-    void Press(int x, int y, int width, int height);
+    void Press(i32 x, i32 y, i32 width, i32 height);
     void Release();
     bool IsPressed() const { return m_saved != NULL; }
 
 private:
     Bitmap16Bit* m_saved;
-    int m_x;
-    int m_y;
+    i32 m_x;
+    i32 m_y;
 };
 
 // One of the high-resolution interface's own 8-bit pictures, by file

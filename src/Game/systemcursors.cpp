@@ -15,13 +15,13 @@
 
 namespace {
 // A cursor is at most this many pixels across and down.
-const int MAX_CURSOR_SIZE = 128;
-const int STANDARD_DPI = 96;
+const i32 MAX_CURSOR_SIZE = 128;
+const i32 STANDARD_DPI = 96;
 
 // The pixels the frame is drawn over, which the cursor leaves
 // transparent: cyan in RGB565, and a value no palette colour has at 32
 // bits.
-const unsigned short KEY_565 = 0x07ff;
+const u16 KEY_565 = 0x07ff;
 const TPixel32 KEY_32 = 0x0000ffff;
 
 // Wine running inside gamescope (the Steam Deck's compositor), told by
@@ -38,12 +38,12 @@ bool UnderGamescope()
         "SteamGamepadUI", "SteamTenfoot", "GAMESCOPE_WAYLAND_DISPLAY"
     };
     char value[256];
-    for (int i = 0; i < 4; ++i) {
+    for (i32 i = 0; i < 4; ++i) {
         const DWORD length = GetEnvironmentVariableA(namedDesktops[i], value, sizeof(value));
         if (length > 0 && length < sizeof(value) && strstr(value, "gamescope"))
             return true;
     }
-    for (int j = 0; j < 3; ++j) {
+    for (i32 j = 0; j < 3; ++j) {
         if (GetEnvironmentVariableA(presentOnly[j], value, sizeof(value)) > 0)
             return true;
     }
@@ -53,7 +53,7 @@ bool UnderGamescope()
 // The pointer's scale across and down as a fraction: the picture's size
 // in the window over the screen's, or above 96 pixels per inch the
 // display's pixels per inch over 96.
-void PointerScale(int& acrossOver, int& acrossUnder, int& downOver, int& downUnder)
+void PointerScale(i32& acrossOver, i32& acrossUnder, i32& downOver, i32& downUnder)
 {
     acrossUnder = gScreen.width;
     downUnder = gScreen.height;
@@ -64,7 +64,7 @@ void PointerScale(int& acrossOver, int& acrossUnder, int& downOver, int& downUnd
         acrossOver = gScreen.width;
         downOver = gScreen.height;
     }
-    const int dpi = PointerDpi();
+    const i32 dpi = PointerDpi();
     if (dpi > STANDARD_DPI) {
         acrossOver = gScreen.width * dpi / STANDARD_DPI;
         downOver = gScreen.height * dpi / STANDARD_DPI;
@@ -73,36 +73,36 @@ void PointerScale(int& acrossOver, int& acrossUnder, int& downOver, int& downUnd
 
 // The frame drawn as the game draws its pointer, then made 32-bit with
 // alpha: the key colour transparent and black, everything else opaque.
-void DrawFrame(CSprite& sprite, int frame, TPixelPlane& color, TPixelPlane& alpha)
+void DrawFrame(CSprite& sprite, i32 frame, TPixelPlane& color, TPixelPlane& alpha)
 {
     Bitmap16Bit picture(color.width, color.height);
-    for (int y = 0; y < color.height; ++y) {
+    for (i32 y = 0; y < color.height; ++y) {
         if (TrueColorScreen()) {
             TPixel32* row = picture.GetMap32(0, y);
-            for (int x = 0; x < color.width; ++x)
+            for (i32 x = 0; x < color.width; ++x)
                 row[x] = KEY_32;
         } else {
-            unsigned short* row = picture.GetMap(0, y);
-            for (int x = 0; x < color.width; ++x)
+            u16* row = picture.GetMap(0, y);
+            for (i32 x = 0; x < color.width; ++x)
                 row[x] = KEY_565;
         }
     }
     sprite.DrawPointer(frame, &picture, 0, 0, false);
-    for (int row = 0; row < color.height; ++row) {
-        unsigned long* to = color.Row(row);
-        unsigned long* opacity = alpha.Row(row);
-        for (int x = 0; x < color.width; ++x) {
+    for (i32 row = 0; row < color.height; ++row) {
+        u32* to = color.Row(row);
+        u32* opacity = alpha.Row(row);
+        for (i32 x = 0; x < color.width; ++x) {
             bool key;
             if (TrueColorScreen()) {
                 const TPixel32 pixel = picture.GetMap32(0, row)[x];
                 key = pixel == KEY_32;
                 to[x] = pixel & 0xffffff;
             } else {
-                const unsigned short pixel = picture.GetMap(0, row)[x];
+                const u16 pixel = picture.GetMap(0, row)[x];
                 key = pixel == KEY_565;
-                to[x] = (static_cast<unsigned long>(pixel & 0xf800) << 8)
-                        | (static_cast<unsigned long>(pixel & 0x07e0) << 5)
-                        | (static_cast<unsigned long>(pixel & 0x001f) << 3);
+                to[x] = (static_cast<u32>(pixel & 0xf800) << 8)
+                        | (static_cast<u32>(pixel & 0x07e0) << 5)
+                        | (static_cast<u32>(pixel & 0x001f) << 3);
             }
             opacity[x] = key ? 0 : 0xff;
             if (key)
@@ -116,16 +116,16 @@ void DrawFrame(CSprite& sprite, int frame, TPixelPlane& color, TPixelPlane& alph
 // so the transparent pixels round the frame add nothing to its edge.
 void UndoOpacityWeights(TPixelPlane& color, const TPixelPlane& alpha)
 {
-    for (int y = 0; y < color.height; ++y) {
-        unsigned long* pixels = color.Row(y);
-        const unsigned long* opacity = alpha.Row(y);
-        for (int x = 0; x < color.width; ++x) {
-            const unsigned long a = opacity[x] & 0xff;
+    for (i32 y = 0; y < color.height; ++y) {
+        u32* pixels = color.Row(y);
+        const u32* opacity = alpha.Row(y);
+        for (i32 x = 0; x < color.width; ++x) {
+            const u32 a = opacity[x] & 0xff;
             if (a == 0 || a == 0xff)
                 continue;
-            unsigned long result = 0;
-            for (int shift = 0; shift < 24; shift += 8) {
-                unsigned long channel = ((pixels[x] >> shift) & 0xff) * 0xff / a;
+            u32 result = 0;
+            for (i32 shift = 0; shift < 24; shift += 8) {
+                u32 channel = ((pixels[x] >> shift) & 0xff) * 0xff / a;
                 if (channel > 0xff)
                     channel = 0xff;
                 result |= channel << shift;
@@ -135,28 +135,28 @@ void UndoOpacityWeights(TPixelPlane& color, const TPixelPlane& alpha)
     }
 }
 
-TPixelPlane NewPlane(int width, int height)
+TPixelPlane NewPlane(i32 width, i32 height)
 {
     TPixelPlane plane;
-    plane.bits = static_cast<unsigned long*>(
-        malloc(static_cast<size_t>(width) * height * sizeof(unsigned long)));
+    plane.bits = static_cast<u32*>(
+        malloc(static_cast<size_t>(width) * height * sizeof(u32)));
     plane.width = width;
     plane.height = height;
     plane.pitch = width;
     return plane;
 }
 
-HCURSOR MakeCursor(CSprite& sprite, int frame, POINT hotSpot)
+HCURSOR MakeCursor(CSprite& sprite, i32 frame, POINT hotSpot)
 {
-    const int frameWidth = sprite.GetWidth();
-    const int frameHeight = sprite.GetHeight();
+    const i32 frameWidth = sprite.GetWidth();
+    const i32 frameHeight = sprite.GetHeight();
     if (frameWidth <= 0 || frameHeight <= 0)
         return NULL;
 
-    int acrossOver, acrossUnder, downOver, downUnder;
+    i32 acrossOver, acrossUnder, downOver, downUnder;
     PointerScale(acrossOver, acrossUnder, downOver, downUnder);
-    int width = frameWidth * acrossOver / acrossUnder;
-    int height = frameHeight * downOver / downUnder;
+    i32 width = frameWidth * acrossOver / acrossUnder;
+    i32 height = frameHeight * downOver / downUnder;
     if (width >= height && width > MAX_CURSOR_SIZE) {
         height = MAX_CURSOR_SIZE * height / width;
         width = MAX_CURSOR_SIZE;
@@ -201,12 +201,12 @@ HCURSOR MakeCursor(CSprite& sprite, int frame, POINT hotSpot)
         HBITMAP picture = CreateDIBSection(NULL, &info, DIB_RGB_COLORS, &memory, NULL, 0);
         HBITMAP mask = CreateBitmap(width, height, 1, 1, NULL);
         if (picture && mask) {
-            unsigned long* pixels = static_cast<unsigned long*>(memory);
-            for (int y = 0; y < height; ++y) {
-                const unsigned long* from = scaledColor.Row(height - 1 - y);
-                const unsigned long* opacity = scaledAlpha.Row(height - 1 - y);
-                unsigned long* to = pixels + static_cast<size_t>(y) * width;
-                for (int x = 0; x < width; ++x)
+            u32* pixels = static_cast<u32*>(memory);
+            for (i32 y = 0; y < height; ++y) {
+                const u32* from = scaledColor.Row(height - 1 - y);
+                const u32* opacity = scaledAlpha.Row(height - 1 - y);
+                u32* to = pixels + static_cast<size_t>(y) * width;
+                for (i32 x = 0; x < width; ++x)
                     to[x] = (from[x] & 0xffffff) | ((opacity[x] & 0xff) << 24);
             }
             GdiFlush();
@@ -251,7 +251,7 @@ TSystemCursors::~TSystemCursors()
     Clear();
 }
 
-HCURSOR TSystemCursors::Get(CSprite& sprite, int set, int frame, POINT hotSpot)
+HCURSOR TSystemCursors::Get(CSprite& sprite, i32 set, i32 frame, POINT hotSpot)
 {
     if (set < 0 || set >= SETS || frame < 0 || frame >= FRAMES)
         return NULL;
@@ -262,8 +262,8 @@ HCURSOR TSystemCursors::Get(CSprite& sprite, int set, int frame, POINT hotSpot)
 
 void TSystemCursors::Clear()
 {
-    for (int set = 0; set < SETS; ++set) {
-        for (int frame = 0; frame < FRAMES; ++frame) {
+    for (i32 set = 0; set < SETS; ++set) {
+        for (i32 frame = 0; frame < FRAMES; ++frame) {
             if (m_cursor[set][frame]) {
                 DestroyCursor(m_cursor[set][frame]);
                 m_cursor[set][frame] = NULL;

@@ -9,38 +9,38 @@
 #ifdef HOMM3_HAS_2XSAI
 #include "scale2xsai.h"
 
-int systemColorDepth = 32;
-int RGB_LOW_BITS_MASK = 0;
-void hq2x_init(unsigned)
+i32 systemColorDepth = 32;
+i32 RGB_LOW_BITS_MASK = 0;
+void hq2x_init(u32)
 {
 }
 #endif
 
-unsigned long* g_colorLengths = NULL;
+u32* g_colorLengths = NULL;
 
 namespace {
 // Channels of a pixel, blue first, as they lie in memory.
-inline int Channel(unsigned long pixel, int shift)
+inline i32 Channel(u32 pixel, i32 shift)
 {
-    return static_cast<int>((pixel >> shift) & 0xff);
+    return static_cast<i32>((pixel >> shift) & 0xff);
 }
 
-inline unsigned long Clamp(int value)
+inline u32 Clamp(i32 value)
 {
     if (value < 0)
         return 0;
     if (value > 255)
         return 255;
-    return static_cast<unsigned long>(value);
+    return static_cast<u32>(value);
 }
 
 // One channel moved towards another by weight / 256, rounded down.
-inline int Mix(int from, int to, int weight)
+inline i32 Mix(i32 from, i32 to, i32 weight)
 {
     return from + (((to - from) * weight) >> 8);
 }
 
-inline unsigned long SourcePixel(const TPixelPlane& source, int x, int y)
+inline u32 SourcePixel(const TPixelPlane& source, i32 x, i32 y)
 {
     if (x >= source.width || y >= source.height)
         return 0;
@@ -48,33 +48,33 @@ inline unsigned long SourcePixel(const TPixelPlane& source, int x, int y)
 }
 
 // The fixed-point step from one target pixel to the next.
-inline unsigned long Step(int sourceSize, int targetSize)
+inline u32 Step(i32 sourceSize, i32 targetSize)
 {
-    return (static_cast<unsigned long>(sourceSize) * 65536 + 32768) / targetSize;
+    return (static_cast<u32>(sourceSize) * 65536 + 32768) / targetSize;
 }
 
-unsigned long BilinearPixel(const TPixelPlane& source, unsigned long sx,
-                            unsigned long sy)
+u32 BilinearPixel(const TPixelPlane& source, u32 sx,
+                  u32 sy)
 {
-    const int x = static_cast<int>(sx >> 16);
-    const int y = static_cast<int>(sy >> 16);
-    const int wx = static_cast<int>((sx >> 8) & 0xff);
-    const int wy = static_cast<int>((sy >> 8) & 0xff);
-    const unsigned long a = SourcePixel(source, x, y);
-    const unsigned long b = SourcePixel(source, x + 1, y);
-    const unsigned long c = SourcePixel(source, x, y + 1);
-    const unsigned long d = SourcePixel(source, x + 1, y + 1);
-    unsigned long result = 0;
-    for (int shift = 0; shift < 24; shift += 8) {
-        const int top = Mix(Channel(a, shift), Channel(b, shift), wx);
-        const int bottom = Mix(Channel(c, shift), Channel(d, shift), wx);
-        result |= static_cast<unsigned long>(Mix(top, bottom, wy)) << shift;
+    const i32 x = static_cast<i32>(sx >> 16);
+    const i32 y = static_cast<i32>(sy >> 16);
+    const i32 wx = static_cast<i32>((sx >> 8) & 0xff);
+    const i32 wy = static_cast<i32>((sy >> 8) & 0xff);
+    const u32 a = SourcePixel(source, x, y);
+    const u32 b = SourcePixel(source, x + 1, y);
+    const u32 c = SourcePixel(source, x, y + 1);
+    const u32 d = SourcePixel(source, x + 1, y + 1);
+    u32 result = 0;
+    for (i32 shift = 0; shift < 24; shift += 8) {
+        const i32 top = Mix(Channel(a, shift), Channel(b, shift), wx);
+        const i32 bottom = Mix(Channel(c, shift), Channel(d, shift), wx);
+        result |= static_cast<u32>(Mix(top, bottom, wy)) << shift;
     }
     return result;
 }
 
 // a + (2a - right - below) * k, clamped.
-int Sharpened(int a, int right, int below, ESharpening sharpening)
+i32 Sharpened(i32 a, i32 right, i32 below, ESharpening sharpening)
 {
     switch (sharpening) {
     case SHARPEN_TERMS_EIGHTH:
@@ -96,10 +96,10 @@ int Sharpened(int a, int right, int below, ESharpening sharpening)
 void ScaleNearest(const TPixelPlane& source, const TPixelPlane& target,
                   const RECT& out)
 {
-    for (int y = out.top; y < out.bottom; ++y) {
-        const unsigned long* from = source.Row(y * source.height / target.height);
-        unsigned long* to = target.Row(y);
-        for (int x = out.left; x < out.right; ++x)
+    for (i32 y = out.top; y < out.bottom; ++y) {
+        const u32* from = source.Row(y * source.height / target.height);
+        u32* to = target.Row(y);
+        for (i32 x = out.left; x < out.right; ++x)
             to[x] = from[x * source.width / target.width];
     }
 }
@@ -107,12 +107,12 @@ void ScaleNearest(const TPixelPlane& source, const TPixelPlane& target,
 void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
                    const RECT& out, ESharpening sharpening)
 {
-    const unsigned long stepX = Step(source.width, target.width);
-    const unsigned long stepY = Step(source.height, target.height);
+    const u32 stepX = Step(source.width, target.width);
+    const u32 stepY = Step(source.height, target.height);
     if (sharpening == SHARPEN_NONE) {
-        for (int y = out.top; y < out.bottom; ++y) {
-            unsigned long* to = target.Row(y);
-            for (int x = out.left; x < out.right; ++x)
+        for (i32 y = out.top; y < out.bottom; ++y) {
+            u32* to = target.Row(y);
+            for (i32 x = out.left; x < out.right; ++x)
                 to[x] = BilinearPixel(source, x * stepX, y * stepY);
         }
         return;
@@ -120,29 +120,29 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
 
     // Each pixel is sharpened against the unsharpened pixels to its right
     // and below it, so one more row and column are interpolated.
-    const int width = out.right - out.left + 1;
-    unsigned long* const rows = static_cast<unsigned long*>(malloc(width * 2 * sizeof(unsigned long)));
+    const i32 width = out.right - out.left + 1;
+    u32* const rows = static_cast<u32*>(malloc(width * 2 * sizeof(u32)));
     if (!rows)
         return;
-    unsigned long* above = rows;
-    unsigned long* below = rows + width;
-    for (int first = 0; first < width; ++first)
+    u32* above = rows;
+    u32* below = rows + width;
+    for (i32 first = 0; first < width; ++first)
         above[first] = BilinearPixel(source, (out.left + first) * stepX, out.top * stepY);
-    for (int y = out.top; y < out.bottom; ++y) {
-        for (int next = 0; next < width; ++next)
+    for (i32 y = out.top; y < out.bottom; ++y) {
+        for (i32 next = 0; next < width; ++next)
             below[next] = BilinearPixel(source, (out.left + next) * stepX, (y + 1) * stepY);
-        unsigned long* to = target.Row(y) + out.left;
-        for (int i = 0; i < width - 1; ++i) {
-            unsigned long result = 0;
-            for (int shift = 0; shift < 24; shift += 8) {
-                const int value = Sharpened(Channel(above[i], shift),
+        u32* to = target.Row(y) + out.left;
+        for (i32 i = 0; i < width - 1; ++i) {
+            u32 result = 0;
+            for (i32 shift = 0; shift < 24; shift += 8) {
+                const i32 value = Sharpened(Channel(above[i], shift),
                                             Channel(above[i + 1], shift),
                                             Channel(below[i], shift), sharpening);
                 result |= Clamp(value) << shift;
             }
             to[i] = result;
         }
-        unsigned long* swap = above;
+        u32* swap = above;
         above = below;
         below = swap;
     }
@@ -152,21 +152,21 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
 void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
                     const RECT& out)
 {
-    const int CENTRE = 0x1cccc;
-    const int NEIGHBOUR = 0x3333;
-    for (int y = out.top; y < out.bottom; ++y) {
-        const unsigned long* row = source.Row(y);
-        const unsigned long* up = source.Row(y > 0 ? y - 1 : y);
-        const unsigned long* down = source.Row(y + 1 < source.height ? y + 1 : y);
-        unsigned long* to = target.Row(y);
-        for (int x = out.left; x < out.right; ++x) {
-            const int left = x > 0 ? x - 1 : x;
-            const int right = x + 1 < source.width ? x + 1 : x;
-            unsigned long result = 0;
-            for (int shift = 0; shift < 24; shift += 8) {
-                const int around = Channel(row[left], shift) + Channel(row[right], shift)
+    const i32 CENTRE = 0x1cccc;
+    const i32 NEIGHBOUR = 0x3333;
+    for (i32 y = out.top; y < out.bottom; ++y) {
+        const u32* row = source.Row(y);
+        const u32* up = source.Row(y > 0 ? y - 1 : y);
+        const u32* down = source.Row(y + 1 < source.height ? y + 1 : y);
+        u32* to = target.Row(y);
+        for (i32 x = out.left; x < out.right; ++x) {
+            const i32 left = x > 0 ? x - 1 : x;
+            const i32 right = x + 1 < source.width ? x + 1 : x;
+            u32 result = 0;
+            for (i32 shift = 0; shift < 24; shift += 8) {
+                const i32 around = Channel(row[left], shift) + Channel(row[right], shift)
                                    + Channel(up[x], shift) + Channel(down[x], shift);
-                const int value = (Channel(row[x], shift) * CENTRE - around * NEIGHBOUR) >> 16;
+                const i32 value = (Channel(row[x], shift) * CENTRE - around * NEIGHBOUR) >> 16;
                 result |= Clamp(value) << shift;
             }
             to[x] = result;
@@ -189,25 +189,25 @@ void Scale2xSaI(const TPixelPlane& source, const TPixelPlane& target,
 #ifdef HOMM3_HAS_2XSAI
     // A copy of the blocks' pixels with one more column and row before
     // them and two after, the edges repeated.
-    const int width = blocks.right - blocks.left;
-    const int height = blocks.bottom - blocks.top;
+    const i32 width = blocks.right - blocks.left;
+    const i32 height = blocks.bottom - blocks.top;
     if (width <= 0 || height <= 0)
         return;
-    const int copyWidth = width + 3;
-    unsigned long* const copy = static_cast<unsigned long*>(
-        malloc(static_cast<size_t>(copyWidth) * (height + 3) * sizeof(unsigned long)));
+    const i32 copyWidth = width + 3;
+    u32* const copy = static_cast<u32*>(
+        malloc(static_cast<size_t>(copyWidth) * (height + 3) * sizeof(u32)));
     if (!copy)
         return;
-    for (int row = 0; row < height + 3; ++row) {
-        int y = blocks.top + row - 1;
+    for (i32 row = 0; row < height + 3; ++row) {
+        i32 y = blocks.top + row - 1;
         if (y < 0)
             y = 0;
         if (y >= source.height)
             y = source.height - 1;
-        const unsigned long* from = source.Row(y);
-        unsigned long* to = copy + row * copyWidth;
-        for (int column = 0; column < copyWidth; ++column) {
-            int x = blocks.left + column - 1;
+        const u32* from = source.Row(y);
+        u32* to = copy + row * copyWidth;
+        for (i32 column = 0; column < copyWidth; ++column) {
+            i32 x = blocks.left + column - 1;
             if (x < 0)
                 x = 0;
             if (x >= source.width)
@@ -228,12 +228,12 @@ void Scale2xSaI(const TPixelPlane& source, const TPixelPlane& target,
 
 namespace {
 // x87 rounding: to nearest, halves to even.
-long RoundToEven(double value)
+i32 RoundToEven(double value)
 {
     double rounded = floor(value + 0.5);
     if (rounded - value == 0.5 && fmod(rounded, 2.0) != 0.0)
         rounded -= 1.0;
-    return static_cast<long>(rounded);
+    return static_cast<i32>(rounded);
 }
 }
 
@@ -242,10 +242,10 @@ static void FillColorLengths(const TPixelPlane& table, const RECT& out)
     // (0.5 / (1 - 0.0593))^2 and (0.5 / (1 - 0.2627))^2.
     const double BLUE_DIFFERENCE = 0.2825125340358388;
     const double RED_DIFFERENCE = 0.4598874316977486;
-    for (int y = out.top; y < out.bottom; ++y) {
-        unsigned long* to = table.Row(y);
-        for (int x = out.left; x < out.right; ++x) {
-            const unsigned long color = static_cast<unsigned long>(y) * table.pitch + x;
+    for (i32 y = out.top; y < out.bottom; ++y) {
+        u32* to = table.Row(y);
+        for (i32 x = out.left; x < out.right; ++x) {
+            const u32 color = static_cast<u32>(y) * table.pitch + x;
             const double red = static_cast<double>((color >> 16) & 0xff);
             const double green = static_cast<double>((color >> 8) & 0xff);
             const double blue = static_cast<double>(color & 0xff);
@@ -255,7 +255,7 @@ static void FillColorLengths(const TPixelPlane& table, const RECT& out)
             const double length = sqrt(redDifference * redDifference * RED_DIFFERENCE
                                        + luma * luma
                                        + blueDifference * blueDifference * BLUE_DIFFERENCE);
-            to[x] = static_cast<unsigned long>(RoundToEven(length * 394758.0));
+            to[x] = static_cast<u32>(RoundToEven(length * 394758.0));
         }
     }
 }
@@ -264,9 +264,9 @@ bool MakeColorLengths(TScalerThreads& threads)
 {
     if (g_colorLengths)
         return true;
-    const int SIDE = 4096;
-    unsigned long* table = static_cast<unsigned long*>(
-        VirtualAlloc(NULL, SIDE * SIDE * sizeof(unsigned long), MEM_COMMIT | MEM_RESERVE,
+    const i32 SIDE = 4096;
+    u32* table = static_cast<u32*>(
+        VirtualAlloc(NULL, SIDE * SIDE * sizeof(u32), MEM_COMMIT | MEM_RESERVE,
                      PAGE_READWRITE));
     if (!table)
         return false;
@@ -313,16 +313,16 @@ TScalerThreads::~TScalerThreads()
     Stop();
 }
 
-void TScalerThreads::Start(int threads)
+void TScalerThreads::Start(i32 threads)
 {
     Stop();
     m_stopping = false;
-    for (int i = 0; i < threads - 1 && i < MAX_WORKERS; ++i) {
+    for (i32 i = 0; i < threads - 1 && i < MAX_WORKERS; ++i) {
         TWorker& worker = m_worker[m_workers];
         worker.owner = this;
         worker.start = CreateEventA(NULL, FALSE, FALSE, NULL);
         worker.done = CreateEventA(NULL, FALSE, FALSE, NULL);
-        unsigned id;
+        u32 id;
         worker.thread = worker.start && worker.done
             ? reinterpret_cast<HANDLE>(_beginthreadex(NULL, 0, WorkerMain, &worker, 0, &id))
             : NULL;
@@ -340,9 +340,9 @@ void TScalerThreads::Start(int threads)
 void TScalerThreads::Stop()
 {
     m_stopping = true;
-    for (int i = 0; i < m_workers; ++i)
+    for (i32 i = 0; i < m_workers; ++i)
         SetEvent(m_worker[i].start);
-    for (int j = 0; j < m_workers; ++j) {
+    for (i32 j = 0; j < m_workers; ++j) {
         WaitForSingleObject(m_worker[j].thread, INFINITE);
         CloseHandle(m_worker[j].thread);
         CloseHandle(m_worker[j].start);
@@ -363,12 +363,12 @@ unsigned __stdcall TScalerThreads::WorkerMain(void* parameter)
     }
 }
 
-void TScalerThreads::Run(const TScalePass& pass, const RECT& out, int minimumRows)
+void TScalerThreads::Run(const TScalePass& pass, const RECT& out, i32 minimumRows)
 {
-    const int rows = out.bottom - out.top;
+    const i32 rows = out.bottom - out.top;
     if (rows <= 0 || out.right <= out.left)
         return;
-    int bands = m_workers + 1;
+    i32 bands = m_workers + 1;
     if (minimumRows < 1)
         minimumRows = 1;
     if (bands > rows / minimumRows)
@@ -379,7 +379,7 @@ void TScalerThreads::Run(const TScalePass& pass, const RECT& out, int minimumRow
     }
     m_pass = &pass;
     HANDLE done[MAX_WORKERS];
-    for (int i = 0; i < bands - 1; ++i) {
+    for (i32 i = 0; i < bands - 1; ++i) {
         TWorker& worker = m_worker[i];
         worker.band = out;
         worker.band.top = out.top + rows * i / bands;

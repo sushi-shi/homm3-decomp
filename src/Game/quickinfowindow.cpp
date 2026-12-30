@@ -19,13 +19,13 @@
 #include "adventureobjecttype.h"
 
 TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
-    TCreatureType id, int count, TDisposition disposition, int cost)
+    TCreatureType id, i32 count, TDisposition disposition, i32 cost)
     : TDialogBox(0, 0, 256, 256,
                  SAVEBACK | DROP_SHADOW)
 {
     // The frame takes the local player's colour, as in the other popups.
     // The original left it in the default colours.
-    for (int frameId = beginID; frameId <= endID; ++frameId) {
+    for (i32 frameId = beginID; frameId <= endID; ++frameId) {
         BroadcastMessage(MESSAGE_WIDGET,
                          widget::WIDGET_SET_PLAYER_PALETTE_COLORS, frameId,
                          gpGame->GetLocalPlayerGamePos());
@@ -101,7 +101,7 @@ void TQuickCreatureWindow::QuickWindowWait()
 //   |  Centaur's   |  y 94, small font
 //   |     Axe      |
 //   +--------------+  164 x 164
-TQuickArtifactWindow::TQuickArtifactWindow(int artifact)
+TQuickArtifactWindow::TQuickArtifactWindow(i32 artifact)
     : heroWindow((gScreen.width - SHADOW - SIZE) / 2,
                  (gScreen.height - SHADOW - SIZE) / 2,
                  SIZE, SIZE, SAVEBACK | DROP_SHADOW)

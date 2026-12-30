@@ -80,13 +80,13 @@ TCheckMarkBmp::TCheckMarkBmp(bool bSmall)
 //     |                     |
 //     +---------------------@   @ = (x, y), the last pixel of the
 //                                   object's location cell
-void drawSprite(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSection* pDestBmp, int x, int y,
+void drawSprite(const CSprite* pSprite, u32 frameNum, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                 const CRect& destClipRect, TZoom zoom)
 {
-    unsigned int frame = frameNum % pSprite->GetNumFrames();
+    u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
-    int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
-    int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
+    i32 width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
+    i32 height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
     x -= width - 1;
     y -= height - 1;
     zoomTraits.m_pDrawAdvObj(pSprite, frame, 0, 0, width, height, x - destClipRect.left, y - destClipRect.top,
@@ -95,13 +95,13 @@ void drawSprite(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSection*
 }
 
 // The same, with the sprite's flag colour in the player's colour.
-void drawSprite(const CSprite* pSprite, unsigned int frameNum, TPlayer player, T16bppDIBSection* pDestBmp, int x,
-                int y, const CRect& destClipRect, TZoom zoom)
+void drawSprite(const CSprite* pSprite, u32 frameNum, TPlayer player, T16bppDIBSection* pDestBmp, i32 x,
+                i32 y, const CRect& destClipRect, TZoom zoom)
 {
-    unsigned int frame = frameNum % pSprite->GetNumFrames();
+    u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
-    int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
-    int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
+    i32 width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
+    i32 height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
     x -= width - 1;
     y -= height - 1;
     zoomTraits.m_pDrawAdvObj(pSprite, frame, 0, 0, width, height, x - destClipRect.left, y - destClipRect.top,
@@ -111,19 +111,19 @@ void drawSprite(const CSprite* pSprite, unsigned int frameNum, TPlayer player, T
 }
 
 // The sprite's shadow, placed as drawSprite places the sprite.
-void drawSpriteShadow(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSection* pDestBmp, int x, int y,
+void drawSpriteShadow(const CSprite* pSprite, u32 frameNum, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                       const CRect& destClipRect, TZoom zoom)
 {
     assert(pSprite != NULL);
     assert(pDestBmp != NULL);
     assert(destClipRect.right >= destClipRect.left && destClipRect.bottom >= destClipRect.top);
-    assert(static_cast<unsigned int>(destClipRect.Width()) <= pDestBmp->getWidth());
-    assert(static_cast<unsigned int>(destClipRect.Height()) <= pDestBmp->getHeight());
+    assert(static_cast<u32>(destClipRect.Width()) <= pDestBmp->getWidth());
+    assert(static_cast<u32>(destClipRect.Height()) <= pDestBmp->getHeight());
     assert(zoom >= 0 && zoom < kNumZooms);
-    unsigned int frame = frameNum % pSprite->GetNumFrames();
+    u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
-    int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
-    int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
+    i32 width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
+    i32 height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
     x -= width - 1;
     y -= height - 1;
     zoomTraits.m_pDrawAdvObjShadow(pSprite, frame, 0, 0, width, height, x - destClipRect.left,
@@ -143,17 +143,17 @@ void drawSpriteShadow(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSe
 //     +--------+--------+--------@   @ = the last pixel of cell 0,0
 //
 //     cell 1,0 is read from srcX = width - 2 * tile, srcY = height - tile
-void drawSpriteCell(const CSprite* pSprite, unsigned int frameNum, unsigned int cellX, unsigned int cellY,
-                    T16bppDIBSection* pDestBmp, int x, int y, const CRect& destClipRect, TZoom zoom)
+void drawSpriteCell(const CSprite* pSprite, u32 frameNum, u32 cellX, u32 cellY,
+                    T16bppDIBSection* pDestBmp, i32 x, i32 y, const CRect& destClipRect, TZoom zoom)
 {
-    unsigned int frame = frameNum % pSprite->GetNumFrames();
+    u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
-    int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
-    int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
-    int cellWidth = zoomTraits.m_tileSize;
-    int cellHeight = zoomTraits.m_tileSize;
-    int srcX = width - (cellX + 1) * cellWidth;
-    int srcY = height - (cellY + 1) * cellHeight;
+    i32 width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
+    i32 height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
+    i32 cellWidth = zoomTraits.m_tileSize;
+    i32 cellHeight = zoomTraits.m_tileSize;
+    i32 srcX = width - (cellX + 1) * cellWidth;
+    i32 srcY = height - (cellY + 1) * cellHeight;
     x -= cellWidth - 1;
     y -= cellHeight - 1;
     zoomTraits.m_pDrawAdvObj(pSprite, frame, srcX, srcY, cellWidth, cellHeight, x - destClipRect.left,
@@ -163,23 +163,23 @@ void drawSpriteCell(const CSprite* pSprite, unsigned int frameNum, unsigned int 
 }
 
 // The shadow of one cell, as drawSpriteCell draws the cell.
-void drawSpriteCellShadow(const CSprite* pSprite, unsigned int frameNum, unsigned int cellX, unsigned int cellY,
-                          T16bppDIBSection* pDestBmp, int x, int y, const CRect& destClipRect, TZoom zoom)
+void drawSpriteCellShadow(const CSprite* pSprite, u32 frameNum, u32 cellX, u32 cellY,
+                          T16bppDIBSection* pDestBmp, i32 x, i32 y, const CRect& destClipRect, TZoom zoom)
 {
     assert(pSprite != NULL);
     assert(pDestBmp != NULL);
     assert(destClipRect.right >= destClipRect.left && destClipRect.bottom >= destClipRect.top);
-    assert(static_cast<unsigned int>(destClipRect.Width()) <= pDestBmp->getWidth());
-    assert(static_cast<unsigned int>(destClipRect.Height()) <= pDestBmp->getHeight());
+    assert(static_cast<u32>(destClipRect.Width()) <= pDestBmp->getWidth());
+    assert(static_cast<u32>(destClipRect.Height()) <= pDestBmp->getHeight());
     assert(zoom >= 0 && zoom < kNumZooms);
-    unsigned int frame = frameNum % pSprite->GetNumFrames();
+    u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
-    int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
-    int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
-    int cellWidth = zoomTraits.m_tileSize;
-    int cellHeight = zoomTraits.m_tileSize;
-    int srcX = width - (cellX + 1) * cellWidth;
-    int srcY = height - (cellY + 1) * cellHeight;
+    i32 width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
+    i32 height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
+    i32 cellWidth = zoomTraits.m_tileSize;
+    i32 cellHeight = zoomTraits.m_tileSize;
+    i32 srcX = width - (cellX + 1) * cellWidth;
+    i32 srcY = height - (cellY + 1) * cellHeight;
     x -= cellWidth - 1;
     y -= cellHeight - 1;
     zoomTraits.m_pDrawAdvObjShadow(pSprite, frame, srcX, srcY, cellWidth, cellHeight, x - destClipRect.left,
@@ -189,17 +189,17 @@ void drawSpriteCellShadow(const CSprite* pSprite, unsigned int frameNum, unsigne
 }
 
 // One cell, with the sprite's flag colour in the player's colour.
-void drawSpriteCell(const CSprite* pSprite, unsigned int frameNum, unsigned int cellX, unsigned int cellY,
-                    TPlayer player, T16bppDIBSection* pDestBmp, int x, int y, const CRect& destClipRect, TZoom zoom)
+void drawSpriteCell(const CSprite* pSprite, u32 frameNum, u32 cellX, u32 cellY,
+                    TPlayer player, T16bppDIBSection* pDestBmp, i32 x, i32 y, const CRect& destClipRect, TZoom zoom)
 {
-    unsigned int frame = frameNum % pSprite->GetNumFrames();
+    u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
-    int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
-    int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
-    int cellWidth = zoomTraits.m_tileSize;
-    int cellHeight = zoomTraits.m_tileSize;
-    int srcX = width - (cellX + 1) * cellWidth;
-    int srcY = height - (cellY + 1) * cellHeight;
+    i32 width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
+    i32 height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
+    i32 cellWidth = zoomTraits.m_tileSize;
+    i32 cellHeight = zoomTraits.m_tileSize;
+    i32 srcX = width - (cellX + 1) * cellWidth;
+    i32 srcY = height - (cellY + 1) * cellHeight;
     x -= cellWidth - 1;
     y -= cellHeight - 1;
     zoomTraits.m_pDrawAdvObj(pSprite, frame, srcX, srcY, cellWidth, cellHeight, x - destClipRect.left,
@@ -213,18 +213,18 @@ void drawSpriteCell(const CSprite* pSprite, unsigned int frameNum, unsigned int 
 // above its last pixel: a palette index above 4, past the transparent and
 // shadow indices. The point is scaled back to the sprite's full size, and
 // a point outside the frame is transparent.
-bool hitTestSprite(const CSprite* pSprite, unsigned int frameNum, int x, int y, TZoom zoom)
+bool hitTestSprite(const CSprite* pSprite, u32 frameNum, i32 x, i32 y, TZoom zoom)
 {
     assert(pSprite != NULL);
     assert(zoom >= 0 && zoom < kNumZooms);
-    unsigned int frame = frameNum % pSprite->GetNumFrames();
+    u32 frame = frameNum % pSprite->GetNumFrames();
     const TZoomTraits& zoomTraits = akZoomTraits[zoom];
-    int width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
-    int height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
+    i32 width = pSprite->GetWidth() >> zoomTraits.m_scaleShift;
+    i32 height = pSprite->GetHeight() >> zoomTraits.m_scaleShift;
     const CSpriteFrame* pSpriteFrame = const_cast<CSprite*>(pSprite)->GetFrame(0, frame);
     assert(pSpriteFrame != NULL);
-    unsigned char pixel = pSpriteFrame->GetPixel((width - x - 1) << zoomTraits.m_scaleShift,
-                                                 (height - y - 1) << zoomTraits.m_scaleShift);
+    u8 pixel = pSpriteFrame->GetPixel((width - x - 1) << zoomTraits.m_scaleShift,
+                                      (height - y - 1) << zoomTraits.m_scaleShift);
     return pixel > 4;
 }
 
@@ -232,7 +232,7 @@ bool hitTestSprite(const CSprite* pSprite, unsigned int frameNum, int x, int y, 
 class TGUIGenericObject : public TGenericObject, public TGUIGameObject {
 public:
     TGUIGenericObject(const TObjectType& objType);
-    TGUIGenericObject(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGUIGenericObject(const TObjectType& objType, TRawIStream* pIStream, i32 version);
     virtual ~TGUIGenericObject() {}
 
     virtual std::auto_ptr<TGameObject> clone() const;
@@ -243,7 +243,7 @@ TGUIGenericObject::TGUIGenericObject(const TObjectType& objType)
 {
 }
 
-TGUIGenericObject::TGUIGenericObject(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGUIGenericObject::TGUIGenericObject(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TGenericObject(objType, pIStream, version), TGUIGameObject(objType)
 {
 }
@@ -267,18 +267,18 @@ class TGUISpecializedObject : public TGUIGameObject {
 public:
     TGUISpecializedObject(const TObjectType& objType);
 
-    virtual void draw(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+    virtual void draw(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                       TZoom zoom) const;
-    virtual void drawCell(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                          T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const;
-    virtual bool hitTest(unsigned int frameNum, int x, int y, TZoom zoom) const;
+    virtual void drawCell(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                          T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual bool hitTest(u32 frameNum, i32 x, i32 y, TZoom zoom) const;
 
 protected:
-    virtual void drawSpriteImpl(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+    virtual void drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                                 TZoom zoom) const;
-    virtual void drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                                    T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const;
-    virtual bool hitTestSpriteImpl(unsigned int frameNum, int x, int y, TZoom zoom) const;
+    virtual void drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                                    T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual bool hitTestSpriteImpl(u32 frameNum, i32 x, i32 y, TZoom zoom) const;
 };
 
 TGUISpecializedObject::TGUISpecializedObject(const TObjectType& objType) : TGameObject(objType), TGUIGameObject(objType)
@@ -287,7 +287,7 @@ TGUISpecializedObject::TGUISpecializedObject(const TObjectType& objType) : TGame
 
 // The sprite, then a customized object's check mark; drawCell draws the
 // mark with the location cell.
-void TGUISpecializedObject::draw(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+void TGUISpecializedObject::draw(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                                  TZoom zoom) const
 {
     assert(zoom >= 0 && zoom < kNumZooms);
@@ -298,8 +298,8 @@ void TGUISpecializedObject::draw(unsigned int frameNum, CDC* pDC, T16bppDIBSecti
     }
 }
 
-void TGUISpecializedObject::drawCell(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                                     T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const
+void TGUISpecializedObject::drawCell(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                                     T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     assert(zoom >= 0 && zoom < kNumZooms);
     drawSpriteCellImpl(frameNum, cellX, cellY, pDC, pDestBmp, x, y, zoom);
@@ -310,32 +310,32 @@ void TGUISpecializedObject::drawCell(unsigned int frameNum, unsigned int cellX, 
 }
 
 // The sprite's own pixels, or the check mark's opaque ones.
-bool TGUISpecializedObject::hitTest(unsigned int frameNum, int x, int y, TZoom zoom) const
+bool TGUISpecializedObject::hitTest(u32 frameNum, i32 x, i32 y, TZoom zoom) const
 {
     if (hitTestSpriteImpl(frameNum, x, y, zoom))
         return true;
     if (!isCustomized())
         return false;
     TCheckMarkBmp& checkMark = TCheckMarkBmp::get(zoom);
-    int bmpX = checkMark.m_size.cx - x - 1;
-    int bmpY = akZoomTraits[zoom].m_tileSize - y - 1;
+    i32 bmpX = checkMark.m_size.cx - x - 1;
+    i32 bmpY = akZoomTraits[zoom].m_tileSize - y - 1;
     return bmpX >= 0 && bmpX < checkMark.m_size.cx && bmpY >= 0 && bmpY < checkMark.m_size.cy
            && !isTransparentPixel(&checkMark, bmpX, bmpY);
 }
 
-void TGUISpecializedObject::drawSpriteImpl(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x,
-                                           int y, TZoom zoom) const
+void TGUISpecializedObject::drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x,
+                                           i32 y, TZoom zoom) const
 {
     TGUIGameObject::draw(frameNum, pDC, pDestBmp, x, y, zoom);
 }
 
-void TGUISpecializedObject::drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX, unsigned int cellY,
-                                               CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const
+void TGUISpecializedObject::drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY,
+                                               CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     TGUIGameObject::drawCell(frameNum, cellX, cellY, pDC, pDestBmp, x, y, zoom);
 }
 
-bool TGUISpecializedObject::hitTestSpriteImpl(unsigned int frameNum, int x, int y, TZoom zoom) const
+bool TGUISpecializedObject::hitTestSpriteImpl(u32 frameNum, i32 x, i32 y, TZoom zoom) const
 {
     return TGUIGameObject::hitTest(frameNum, x, y, zoom);
 }
@@ -347,20 +347,20 @@ class TGUIBasicHero : public TGUISpecializedObject {
 public:
     TGUIBasicHero(const TObjectType& objType);
 
-    virtual void drawShadow(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+    virtual void drawShadow(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                             TZoom zoom) const;
-    virtual void drawCellShadow(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                                T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const;
+    virtual void drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                                T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
     virtual TColor miniMapColor(TTerrainType terrainType) const;
     virtual bool isAnimated() const;
     virtual bool isOwnable() const { return true; }
 
 protected:
-    virtual void drawSpriteImpl(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+    virtual void drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                                 TZoom zoom) const;
-    virtual void drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                                    T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const;
-    virtual bool hitTestSpriteImpl(unsigned int frameNum, int x, int y, TZoom zoom) const;
+    virtual void drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                                    T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual bool hitTestSpriteImpl(u32 frameNum, i32 x, i32 y, TZoom zoom) const;
 
 private:
     virtual TBasicHero* _getPHero() = 0;
@@ -371,53 +371,53 @@ TGUIBasicHero::TGUIBasicHero(const TObjectType& objType) : TGameObject(objType),
 {
 }
 
-void TGUIBasicHero::drawShadow(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+void TGUIBasicHero::drawShadow(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                                TZoom zoom) const
 {
     TGUIGameObject::drawShadow(frameNum, pDC, pDestBmp, x, y, zoom);
     THeroFlagSpritePtr pFlagSprite(_getPHero()->getOwner());
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSpriteShadow(pFlagSprite.get(), getAnimOffset() + frameNum, pDestBmp, x, y, clipRect, zoom);
 }
 
-void TGUIBasicHero::drawCellShadow(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                                   T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const
+void TGUIBasicHero::drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                                   T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     TGUIGameObject::drawCellShadow(frameNum, cellX, cellY, pDC, pDestBmp, x, y, zoom);
     THeroFlagSpritePtr pFlagSprite(_getPHero()->getOwner());
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSpriteCellShadow(pFlagSprite.get(), getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y,
                              clipRect, zoom);
 }
 
-void TGUIBasicHero::drawSpriteImpl(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+void TGUIBasicHero::drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                                    TZoom zoom) const
 {
     TGUISpecializedObject::drawSpriteImpl(frameNum, pDC, pDestBmp, x, y, zoom);
     THeroFlagSpritePtr pFlagSprite(_getPHero()->getOwner());
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSprite(pFlagSprite.get(), getAnimOffset() + frameNum, pDestBmp, x, y, clipRect, zoom);
 }
 
-void TGUIBasicHero::drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                                       T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const
+void TGUIBasicHero::drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                                       T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     TGUISpecializedObject::drawSpriteCellImpl(frameNum, cellX, cellY, pDC, pDestBmp, x, y, zoom);
     THeroFlagSpritePtr pFlagSprite(_getPHero()->getOwner());
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSpriteCell(pFlagSprite.get(), getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y, clipRect,
                        zoom);
 }
 
-bool TGUIBasicHero::hitTestSpriteImpl(unsigned int frameNum, int x, int y, TZoom zoom) const
+bool TGUIBasicHero::hitTestSpriteImpl(u32 frameNum, i32 x, i32 y, TZoom zoom) const
 {
     if (TGUISpecializedObject::hitTestSpriteImpl(frameNum, x, y, zoom))
         return true;
@@ -442,10 +442,10 @@ bool TGUIBasicHero::isAnimated() const
 class TGUIHeroPlaceholder : public THeroPlaceholder, public TGUIBasicHero {
 public:
     TGUIHeroPlaceholder(const TObjectType& objType, TPlayer owner);
-    TGUIHeroPlaceholder(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGUIHeroPlaceholder(const TObjectType& objType, TRawIStream* pIStream, i32 version);
     virtual ~TGUIHeroPlaceholder() {}
 
-    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual std::auto_ptr<TGameObject> clone() const;
 
 private:
@@ -458,12 +458,12 @@ TGUIHeroPlaceholder::TGUIHeroPlaceholder(const TObjectType& objType, TPlayer own
 {
 }
 
-TGUIHeroPlaceholder::TGUIHeroPlaceholder(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGUIHeroPlaceholder::TGUIHeroPlaceholder(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), THeroPlaceholder(objType, pIStream, version), TGUIBasicHero(objType)
 {
 }
 
-bool TGUIHeroPlaceholder::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TGUIHeroPlaceholder::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
 }
@@ -476,10 +476,10 @@ std::auto_ptr<TGameObject> TGUIHeroPlaceholder::clone() const
 class TGUINonRandomHero : public TNonRandomHero, public TGUIBasicHero {
 public:
     TGUINonRandomHero(const TObjectType& objType, TPlayer owner, THeroID heroID);
-    TGUINonRandomHero(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGUINonRandomHero(const TObjectType& objType, TRawIStream* pIStream, i32 version);
     virtual ~TGUINonRandomHero() {}
 
-    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual std::auto_ptr<TGameObject> clone() const;
 
 private:
@@ -492,12 +492,12 @@ TGUINonRandomHero::TGUINonRandomHero(const TObjectType& objType, TPlayer owner, 
 {
 }
 
-TGUINonRandomHero::TGUINonRandomHero(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGUINonRandomHero::TGUINonRandomHero(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TNonRandomHero(objType, pIStream, version), TGUIBasicHero(objType)
 {
 }
 
-bool TGUINonRandomHero::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TGUINonRandomHero::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     assert(pEditContext != NULL);
     return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
@@ -511,10 +511,10 @@ std::auto_ptr<TGameObject> TGUINonRandomHero::clone() const
 class TGUIRandomHero : public TRandomHero, public TGUIBasicHero {
 public:
     TGUIRandomHero(const TObjectType& objType, TPlayer owner);
-    TGUIRandomHero(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGUIRandomHero(const TObjectType& objType, TRawIStream* pIStream, i32 version);
     virtual ~TGUIRandomHero() {}
 
-    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual std::auto_ptr<TGameObject> clone() const;
 
 private:
@@ -527,12 +527,12 @@ TGUIRandomHero::TGUIRandomHero(const TObjectType& objType, TPlayer owner)
 {
 }
 
-TGUIRandomHero::TGUIRandomHero(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGUIRandomHero::TGUIRandomHero(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TRandomHero(objType, pIStream, version), TGUIBasicHero(objType)
 {
 }
 
-bool TGUIRandomHero::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TGUIRandomHero::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     assert(pEditContext != NULL);
     return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
@@ -547,10 +547,10 @@ std::auto_ptr<TGameObject> TGUIRandomHero::clone() const
 class TGUIPrison : public TPrison, public TGUISpecializedObject {
 public:
     TGUIPrison(const TObjectType& objType, THeroID heroID);
-    TGUIPrison(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGUIPrison(const TObjectType& objType, TRawIStream* pIStream, i32 version);
     virtual ~TGUIPrison() {}
 
-    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual std::auto_ptr<TGameObject> clone() const;
 };
 
@@ -559,12 +559,12 @@ TGUIPrison::TGUIPrison(const TObjectType& objType, THeroID heroID)
 {
 }
 
-TGUIPrison::TGUIPrison(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGUIPrison::TGUIPrison(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TPrison(objType, pIStream, version), TGUISpecializedObject(objType)
 {
 }
 
-bool TGUIPrison::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TGUIPrison::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     assert(pEditContext != NULL);
     return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
@@ -580,25 +580,25 @@ std::auto_ptr<TGameObject> TGUIPrison::clone() const
 class TGUITown : public TTown, public TGUISpecializedObject {
 public:
     TGUITown(const TObjectType& objType, TPlayer owner);
-    TGUITown(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGUITown(const TObjectType& objType, TRawIStream* pIStream, i32 version);
     virtual ~TGUITown() {}
 
-    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual std::auto_ptr<TGameObject> clone() const;
-    virtual void drawShadow(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+    virtual void drawShadow(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                             TZoom zoom) const;
-    virtual void drawCellShadow(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                                T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const;
+    virtual void drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                                T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
     virtual TColor miniMapColor(TTerrainType terrainType) const;
     virtual bool isAnimated() const;
     virtual bool isOwnable() const { return true; }
 
 protected:
-    virtual void drawSpriteImpl(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+    virtual void drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                                 TZoom zoom) const;
-    virtual void drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                                    T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const;
-    virtual bool hitTestSpriteImpl(unsigned int frameNum, int x, int y, TZoom zoom) const;
+    virtual void drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                                    T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
+    virtual bool hitTestSpriteImpl(u32 frameNum, i32 x, i32 y, TZoom zoom) const;
 
 private:
     const CSprite* _getPSprite() const;
@@ -612,12 +612,12 @@ TGUITown::TGUITown(const TObjectType& objType, TPlayer owner)
 {
 }
 
-TGUITown::TGUITown(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGUITown::TGUITown(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TTown(objType, pIStream, version), TGUISpecializedObject(objType)
 {
 }
 
-bool TGUITown::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TGUITown::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     assert(pEditContext != NULL);
     return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
@@ -628,7 +628,7 @@ std::auto_ptr<TGameObject> TGUITown::clone() const
     return std::auto_ptr<TGameObject>(new TGUITown(*this));
 }
 
-void TGUITown::drawShadow(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+void TGUITown::drawShadow(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                           TZoom zoom) const
 {
     assert(pDC != NULL);
@@ -636,20 +636,20 @@ void TGUITown::drawShadow(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDe
     const CSprite* pSprite = _getPSprite();
     assert(pSprite != NULL);
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSpriteShadow(pSprite, getAnimOffset() + frameNum, pDestBmp, x, y, clipRect, zoom);
 }
 
-void TGUITown::drawCellShadow(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                              T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const
+void TGUITown::drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                              T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     assert(pDestBmp != NULL);
     assert(pDC != NULL);
     const CSprite* pSprite = _getPSprite();
     assert(pSprite != NULL);
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSpriteCellShadow(pSprite, getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y, clipRect, zoom);
 }
@@ -667,7 +667,7 @@ bool TGUITown::isAnimated() const
     return pSprite->GetNumFrames() > 1;
 }
 
-void TGUITown::drawSpriteImpl(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+void TGUITown::drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                               TZoom zoom) const
 {
     assert(pDestBmp != NULL);
@@ -675,20 +675,20 @@ void TGUITown::drawSpriteImpl(unsigned int frameNum, CDC* pDC, T16bppDIBSection*
     const CSprite* pSprite = _getPSprite();
     assert(pSprite != NULL);
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSprite(pSprite, getAnimOffset() + frameNum, getOwner(), pDestBmp, x, y, clipRect, zoom);
 }
 
-void TGUITown::drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                                  T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const
+void TGUITown::drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                                  T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     assert(pDestBmp != NULL);
     assert(pDC != NULL);
     const CSprite* pSprite = _getPSprite();
     assert(pSprite != NULL);
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSpriteCell(pSprite, getAnimOffset() + frameNum, cellX, cellY, getOwner(), pDestBmp, x, y, clipRect,
                        zoom);
@@ -697,7 +697,7 @@ void TGUITown::drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX, uns
 // Retail bug: the town's hit test leaves out the town's random animation
 // offset that every draw adds, so a click is tested against a different
 // frame from the one shown and can hit or miss the parts that animate.
-bool TGUITown::hitTestSpriteImpl(unsigned int frameNum, int x, int y, TZoom zoom) const
+bool TGUITown::hitTestSpriteImpl(u32 frameNum, i32 x, i32 y, TZoom zoom) const
 {
     const CSprite* pSprite = _getPSprite();
     assert(pSprite != NULL);
@@ -765,17 +765,17 @@ const CSprite* TGUITown::_getPSprite() const
 template <class T>
 class TGUIStandardSpecializedObject : public T, public TGUISpecializedObject {
 public:
-    TGUIStandardSpecializedObject(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGUIStandardSpecializedObject(const TObjectType& objType, TRawIStream* pIStream, i32 version);
     TGUIStandardSpecializedObject(const TObjectType& objType);
     virtual ~TGUIStandardSpecializedObject();
 
-    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual std::auto_ptr<TGameObject> clone() const;
 };
 
 template <class T>
 TGUIStandardSpecializedObject<T>::TGUIStandardSpecializedObject(const TObjectType& objType, TRawIStream* pIStream,
-                                                                int version)
+                                                                i32 version)
     : TGameObject(objType), T(objType, pIStream, version), TGUISpecializedObject(objType)
 {
 }
@@ -793,7 +793,7 @@ TGUIStandardSpecializedObject<T>::~TGUIStandardSpecializedObject()
 
 template <class T>
 bool TGUIStandardSpecializedObject<T>::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer,
-                                            unsigned int objID)
+                                            u32 objID)
 {
     return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
 }
@@ -809,25 +809,25 @@ std::auto_ptr<TGameObject> TGUIStandardSpecializedObject<T>::clone() const
 template <class T>
 class TGUIOwnableSpecializedObject : public T, public TGUISpecializedObject {
 public:
-    TGUIOwnableSpecializedObject(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGUIOwnableSpecializedObject(const TObjectType& objType, TRawIStream* pIStream, i32 version);
     TGUIOwnableSpecializedObject(const TObjectType& objType, TPlayer owner);
     virtual ~TGUIOwnableSpecializedObject();
 
-    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual std::auto_ptr<TGameObject> clone() const;
     virtual TColor miniMapColor(TTerrainType terrainType) const;
     virtual bool isOwnable() const;
 
 protected:
-    virtual void drawSpriteImpl(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+    virtual void drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                                 TZoom zoom) const;
-    virtual void drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                                    T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const;
+    virtual void drawSpriteCellImpl(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                                    T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
 };
 
 template <class T>
 TGUIOwnableSpecializedObject<T>::TGUIOwnableSpecializedObject(const TObjectType& objType, TRawIStream* pIStream,
-                                                              int version)
+                                                              i32 version)
     : TGameObject(objType), T(objType, pIStream, version), TGUISpecializedObject(objType)
 {
 }
@@ -845,7 +845,7 @@ TGUIOwnableSpecializedObject<T>::~TGUIOwnableSpecializedObject()
 
 template <class T>
 bool TGUIOwnableSpecializedObject<T>::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer,
-                                           unsigned int objID)
+                                           u32 objID)
 {
     return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
 }
@@ -869,24 +869,24 @@ bool TGUIOwnableSpecializedObject<T>::isOwnable() const
 }
 
 template <class T>
-void TGUIOwnableSpecializedObject<T>::drawSpriteImpl(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp,
-                                                     int x, int y, TZoom zoom) const
+void TGUIOwnableSpecializedObject<T>::drawSpriteImpl(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp,
+                                                     i32 x, i32 y, TZoom zoom) const
 {
     TObjectSpritePtr pSprite(getObjectType());
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSprite(pSprite.get(), getAnimOffset() + frameNum, this->getOwner(), pDestBmp, x, y, clipRect, zoom);
 }
 
 template <class T>
-void TGUIOwnableSpecializedObject<T>::drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX,
-                                                         unsigned int cellY, CDC* pDC, T16bppDIBSection* pDestBmp,
-                                                         int x, int y, TZoom zoom) const
+void TGUIOwnableSpecializedObject<T>::drawSpriteCellImpl(u32 frameNum, u32 cellX,
+                                                         u32 cellY, CDC* pDC, T16bppDIBSection* pDestBmp,
+                                                         i32 x, i32 y, TZoom zoom) const
 {
     TObjectSpritePtr pSprite(getObjectType());
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSpriteCell(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, this->getOwner(), pDestBmp, x, y,
                        clipRect, zoom);
@@ -897,14 +897,14 @@ void TGUIOwnableSpecializedObject<T>::drawSpriteCellImpl(unsigned int frameNum, 
 class TGUIGenerator : public TGUIOwnableSpecializedObject<TGenerator> {
 public:
     TGUIGenerator(const TObjectType& objType, TPlayer owner);
-    TGUIGenerator(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGUIGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
-    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
+    virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID);
     virtual std::auto_ptr<TGameObject> clone() const;
-    virtual void draw(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+    virtual void draw(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                       TZoom zoom) const;
-    virtual void drawCell(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                          T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const;
+    virtual void drawCell(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                          T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const;
     virtual TColor miniMapColor(TTerrainType terrainType) const;
     virtual bool isOwnable() const { return _isOwnable(); }
 
@@ -917,12 +917,12 @@ TGUIGenerator::TGUIGenerator(const TObjectType& objType, TPlayer owner)
 {
 }
 
-TGUIGenerator::TGUIGenerator(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGUIGenerator::TGUIGenerator(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TGUIOwnableSpecializedObject<TGenerator>(objType, pIStream, version)
 {
 }
 
-bool TGUIGenerator::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TGUIGenerator::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     if (_isOwnable())
         return TGUIOwnableSpecializedObject<TGenerator>::edit(pEditContext, pMap, bSecondLayer, objID);
@@ -934,7 +934,7 @@ std::auto_ptr<TGameObject> TGUIGenerator::clone() const
     return std::auto_ptr<TGameObject>(new TGUIGenerator(*this));
 }
 
-void TGUIGenerator::draw(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+void TGUIGenerator::draw(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                          TZoom zoom) const
 {
     if (_isOwnable())
@@ -943,8 +943,8 @@ void TGUIGenerator::draw(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDes
         TGUISpecializedObject::draw(frameNum, pDC, pDestBmp, x, y, zoom);
 }
 
-void TGUIGenerator::drawCell(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                             T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const
+void TGUIGenerator::drawCell(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                             T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     if (_isOwnable())
         TGUIOwnableSpecializedObject<TGenerator>::drawCell(frameNum, cellX, cellY, pDC, pDestBmp, x, y, zoom);
@@ -963,7 +963,7 @@ TColor TGUIGenerator::miniMapColor(TTerrainType terrainType) const
 class TGUIAbandonedMine : public TGUIStandardSpecializedObject<TAbandonedMine> {
 public:
     TGUIAbandonedMine(const TObjectType& objType);
-    TGUIAbandonedMine(const TObjectType& objType, TRawIStream* pIStream, int version);
+    TGUIAbandonedMine(const TObjectType& objType, TRawIStream* pIStream, i32 version);
 
     virtual std::auto_ptr<TGameObject> clone() const;
     virtual TColor miniMapColor(TTerrainType terrainType) const;
@@ -975,7 +975,7 @@ TGUIAbandonedMine::TGUIAbandonedMine(const TObjectType& objType)
 {
 }
 
-TGUIAbandonedMine::TGUIAbandonedMine(const TObjectType& objType, TRawIStream* pIStream, int version)
+TGUIAbandonedMine::TGUIAbandonedMine(const TObjectType& objType, TRawIStream* pIStream, i32 version)
     : TGameObject(objType), TGUIStandardSpecializedObject<TAbandonedMine>(objType, pIStream, version)
 {
 }
@@ -1022,7 +1022,7 @@ TMiniMapTypeFlags::TMiniMapTypeFlags()
         TAdventureObjectType(TERRAIN_ROUGH_HILLS), TAdventureObjectType(TERRAIN_SUBTERRANEAN_ROCKS),
         TAdventureObjectType(TERRAIN_SWAMP_FOLIAGE)
     };
-    for (unsigned int i = 0; i < sizeof(akTypes) / sizeof(akTypes[0]); i++)
+    for (u32 i = 0; i < sizeof(akTypes) / sizeof(akTypes[0]); i++)
         (*this)[akTypes[i]] = true;
 }
 }
@@ -1036,13 +1036,13 @@ TGUIGameObject::TGUIGameObject(const TGUIGameObject& other) : TGameObject(other)
 {
 }
 
-bool TGUIGameObject::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
+bool TGUIGameObject::edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, u32 objID)
 {
     assert(pEditContext != NULL);
     return pEditContext->onEditProperties(this, pMap, bSecondLayer, objID);
 }
 
-void TGUIGameObject::draw(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+void TGUIGameObject::draw(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                           TZoom zoom) const
 {
     assert(pDC != NULL);
@@ -1050,12 +1050,12 @@ void TGUIGameObject::draw(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDe
     TObjectSpritePtr pSprite(getObjectType());
     assert(pSprite.get() != NULL);
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSprite(pSprite.get(), getAnimOffset() + frameNum, pDestBmp, x, y, clipRect, zoom);
 }
 
-void TGUIGameObject::drawShadow(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
+void TGUIGameObject::drawShadow(u32 frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, i32 x, i32 y,
                                 TZoom zoom) const
 {
     assert(pDC != NULL);
@@ -1063,39 +1063,39 @@ void TGUIGameObject::drawShadow(unsigned int frameNum, CDC* pDC, T16bppDIBSectio
     TObjectSpritePtr pSprite(getObjectType());
     assert(pSprite.get() != NULL);
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSpriteShadow(pSprite.get(), getAnimOffset() + frameNum, pDestBmp, x, y, clipRect, zoom);
 }
 
-void TGUIGameObject::drawCell(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                              T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const
+void TGUIGameObject::drawCell(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                              T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     assert(pDC != NULL);
     assert(pDestBmp != NULL);
     TObjectSpritePtr pSprite(getObjectType());
     assert(pSprite.get() != NULL);
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSpriteCell(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y, clipRect, zoom);
 }
 
-void TGUIGameObject::drawCellShadow(unsigned int frameNum, unsigned int cellX, unsigned int cellY, CDC* pDC,
-                                    T16bppDIBSection* pDestBmp, int x, int y, TZoom zoom) const
+void TGUIGameObject::drawCellShadow(u32 frameNum, u32 cellX, u32 cellY, CDC* pDC,
+                                    T16bppDIBSection* pDestBmp, i32 x, i32 y, TZoom zoom) const
 {
     assert(pDC != NULL);
     assert(pDestBmp != NULL);
     TObjectSpritePtr pSprite(getObjectType());
     assert(pSprite.get() != NULL);
     CRect clipRect;
-    int region = pDC->GetClipBox(&clipRect);
+    i32 region = pDC->GetClipBox(&clipRect);
     if (region != ERROR && region != NULLREGION)
         drawSpriteCellShadow(pSprite.get(), getAnimOffset() + frameNum, cellX, cellY, pDestBmp, x, y, clipRect,
                              zoom);
 }
 
-bool TGUIGameObject::hitTest(unsigned int frameNum, int x, int y, TZoom zoom) const
+bool TGUIGameObject::hitTest(u32 frameNum, i32 x, i32 y, TZoom zoom) const
 {
     TObjectSpritePtr pSprite(getObjectType());
     assert(pSprite.get() != NULL);
@@ -1131,7 +1131,7 @@ std::auto_ptr<TGenericObject> TGUIGameObjectFactory::createGenericObject(const T
 }
 
 std::auto_ptr<TGenericObject> TGUIGameObjectFactory::createGenericObject(const TObjectType& objType,
-                                                                         TRawIStream* pIStream, int version) const
+                                                                         TRawIStream* pIStream, i32 version) const
 {
     return std::auto_ptr<TGenericObject>(new TGUIGenericObject(objType, pIStream, version));
 }
@@ -1144,7 +1144,7 @@ std::auto_ptr<THeroPlaceholder> TGUIGameObjectFactory::createHeroPlaceholder(con
 
 std::auto_ptr<THeroPlaceholder> TGUIGameObjectFactory::createHeroPlaceholder(const TObjectType& objType,
                                                                              TRawIStream* pIStream,
-                                                                             int version) const
+                                                                             i32 version) const
 {
     return std::auto_ptr<THeroPlaceholder>(new TGUIHeroPlaceholder(objType, pIStream, version));
 }
@@ -1156,7 +1156,7 @@ std::auto_ptr<TNonRandomHero> TGUIGameObjectFactory::createNonRandomHero(const T
 }
 
 std::auto_ptr<TNonRandomHero> TGUIGameObjectFactory::createNonRandomHero(const TObjectType& objType,
-                                                                         TRawIStream* pIStream, int version) const
+                                                                         TRawIStream* pIStream, i32 version) const
 {
     return std::auto_ptr<TNonRandomHero>(new TGUINonRandomHero(objType, pIStream, version));
 }
@@ -1167,7 +1167,7 @@ std::auto_ptr<TRandomHero> TGUIGameObjectFactory::createRandomHero(const TObject
 }
 
 std::auto_ptr<TRandomHero> TGUIGameObjectFactory::createRandomHero(const TObjectType& objType, TRawIStream* pIStream,
-                                                                   int version) const
+                                                                   i32 version) const
 {
     return std::auto_ptr<TRandomHero>(new TGUIRandomHero(objType, pIStream, version));
 }
@@ -1178,7 +1178,7 @@ std::auto_ptr<TPrison> TGUIGameObjectFactory::createPrison(const TObjectType& ob
 }
 
 std::auto_ptr<TPrison> TGUIGameObjectFactory::createPrison(const TObjectType& objType, TRawIStream* pIStream,
-                                                           int version) const
+                                                           i32 version) const
 {
     return std::auto_ptr<TPrison>(new TGUIPrison(objType, pIStream, version));
 }
@@ -1189,7 +1189,7 @@ std::auto_ptr<TTown> TGUIGameObjectFactory::createTown(const TObjectType& objTyp
 }
 
 std::auto_ptr<TTown> TGUIGameObjectFactory::createTown(const TObjectType& objType, TRawIStream* pIStream,
-                                                       int version) const
+                                                       i32 version) const
 {
     return std::auto_ptr<TTown>(new TGUITown(objType, pIStream, version));
 }
@@ -1200,7 +1200,7 @@ std::auto_ptr<TEvent> TGUIGameObjectFactory::createEvent(const TObjectType& objT
 }
 
 std::auto_ptr<TEvent> TGUIGameObjectFactory::createEvent(const TObjectType& objType, TRawIStream* pIStream,
-                                                         int version) const
+                                                         i32 version) const
 {
     return std::auto_ptr<TEvent>(new TGUIStandardSpecializedObject<TEvent>(objType, pIStream, version));
 }
@@ -1211,7 +1211,7 @@ std::auto_ptr<TMonster> TGUIGameObjectFactory::createMonster(const TObjectType& 
 }
 
 std::auto_ptr<TMonster> TGUIGameObjectFactory::createMonster(const TObjectType& objType, TRawIStream* pIStream,
-                                                             int version) const
+                                                             i32 version) const
 {
     return std::auto_ptr<TMonster>(new TGUIStandardSpecializedObject<TMonster>(objType, pIStream, version));
 }
@@ -1222,7 +1222,7 @@ std::auto_ptr<TSign> TGUIGameObjectFactory::createSign(const TObjectType& objTyp
 }
 
 std::auto_ptr<TSign> TGUIGameObjectFactory::createSign(const TObjectType& objType, TRawIStream* pIStream,
-                                                       int version) const
+                                                       i32 version) const
 {
     return std::auto_ptr<TSign>(new TGUIStandardSpecializedObject<TSign>(objType, pIStream, version));
 }
@@ -1234,7 +1234,7 @@ std::auto_ptr<TFlaggableObject> TGUIGameObjectFactory::createFlaggable(const TOb
 }
 
 std::auto_ptr<TFlaggableObject> TGUIGameObjectFactory::createFlaggable(const TObjectType& objType,
-                                                                       TRawIStream* pIStream, int version) const
+                                                                       TRawIStream* pIStream, i32 version) const
 {
     return std::auto_ptr<TFlaggableObject>(
         new TGUIOwnableSpecializedObject<TFlaggableObject>(objType, pIStream, version));
@@ -1246,7 +1246,7 @@ std::auto_ptr<TMine> TGUIGameObjectFactory::createMine(const TObjectType& objTyp
 }
 
 std::auto_ptr<TMine> TGUIGameObjectFactory::createMine(const TObjectType& objType, TRawIStream* pIStream,
-                                                       int version) const
+                                                       i32 version) const
 {
     return std::auto_ptr<TMine>(new TGUIOwnableSpecializedObject<TMine>(objType, pIStream, version));
 }
@@ -1257,7 +1257,7 @@ std::auto_ptr<TAbandonedMine> TGUIGameObjectFactory::createAbandonedMine(const T
 }
 
 std::auto_ptr<TAbandonedMine> TGUIGameObjectFactory::createAbandonedMine(const TObjectType& objType,
-                                                                         TRawIStream* pIStream, int version) const
+                                                                         TRawIStream* pIStream, i32 version) const
 {
     return std::auto_ptr<TAbandonedMine>(new TGUIAbandonedMine(objType, pIStream, version));
 }
@@ -1268,7 +1268,7 @@ std::auto_ptr<TGarrison> TGUIGameObjectFactory::createGarrison(const TObjectType
 }
 
 std::auto_ptr<TGarrison> TGUIGameObjectFactory::createGarrison(const TObjectType& objType, TRawIStream* pIStream,
-                                                               int version) const
+                                                               i32 version) const
 {
     return std::auto_ptr<TGarrison>(new TGUIOwnableSpecializedObject<TGarrison>(objType, pIStream, version));
 }
@@ -1279,7 +1279,7 @@ std::auto_ptr<TGameArtifact> TGUIGameObjectFactory::createArtifact(const TObject
 }
 
 std::auto_ptr<TGameArtifact> TGUIGameObjectFactory::createArtifact(const TObjectType& objType,
-                                                                   TRawIStream* pIStream, int version) const
+                                                                   TRawIStream* pIStream, i32 version) const
 {
     return std::auto_ptr<TGameArtifact>(new TGUIStandardSpecializedObject<TGameArtifact>(objType, pIStream, version));
 }
@@ -1290,7 +1290,7 @@ std::auto_ptr<TSpellScroll> TGUIGameObjectFactory::createSpellScroll(const TObje
 }
 
 std::auto_ptr<TSpellScroll> TGUIGameObjectFactory::createSpellScroll(const TObjectType& objType,
-                                                                     TRawIStream* pIStream, int version) const
+                                                                     TRawIStream* pIStream, i32 version) const
 {
     return std::auto_ptr<TSpellScroll>(new TGUIStandardSpecializedObject<TSpellScroll>(objType, pIStream, version));
 }
@@ -1301,7 +1301,7 @@ std::auto_ptr<TGameResource> TGUIGameObjectFactory::createResource(const TObject
 }
 
 std::auto_ptr<TGameResource> TGUIGameObjectFactory::createResource(const TObjectType& objType,
-                                                                   TRawIStream* pIStream, int version) const
+                                                                   TRawIStream* pIStream, i32 version) const
 {
     return std::auto_ptr<TGameResource>(new TGUIStandardSpecializedObject<TGameResource>(objType, pIStream, version));
 }
@@ -1312,7 +1312,7 @@ std::auto_ptr<TBlackBox> TGUIGameObjectFactory::createBlackBox(const TObjectType
 }
 
 std::auto_ptr<TBlackBox> TGUIGameObjectFactory::createBlackBox(const TObjectType& objType, TRawIStream* pIStream,
-                                                               int version) const
+                                                               i32 version) const
 {
     return std::auto_ptr<TBlackBox>(new TGUIStandardSpecializedObject<TBlackBox>(objType, pIStream, version));
 }
@@ -1323,7 +1323,7 @@ std::auto_ptr<TScholar> TGUIGameObjectFactory::createScholar(const TObjectType& 
 }
 
 std::auto_ptr<TScholar> TGUIGameObjectFactory::createScholar(const TObjectType& objType, TRawIStream* pIStream,
-                                                             int version) const
+                                                             i32 version) const
 {
     return std::auto_ptr<TScholar>(new TGUIStandardSpecializedObject<TScholar>(objType, pIStream, version));
 }
@@ -1334,7 +1334,7 @@ std::auto_ptr<TSeersHut> TGUIGameObjectFactory::createSeersHut(const TObjectType
 }
 
 std::auto_ptr<TSeersHut> TGUIGameObjectFactory::createSeersHut(const TObjectType& objType, TRawIStream* pIStream,
-                                                               int version) const
+                                                               i32 version) const
 {
     return std::auto_ptr<TSeersHut>(new TGUIStandardSpecializedObject<TSeersHut>(objType, pIStream, version));
 }
@@ -1345,7 +1345,7 @@ std::auto_ptr<THolyGrail> TGUIGameObjectFactory::createHolyGrail(const TObjectTy
 }
 
 std::auto_ptr<THolyGrail> TGUIGameObjectFactory::createHolyGrail(const TObjectType& objType, TRawIStream* pIStream,
-                                                                 int version) const
+                                                                 i32 version) const
 {
     return std::auto_ptr<THolyGrail>(new TGUIStandardSpecializedObject<THolyGrail>(objType, pIStream, version));
 }
@@ -1356,7 +1356,7 @@ std::auto_ptr<TShrine> TGUIGameObjectFactory::createShrine(const TObjectType& ob
 }
 
 std::auto_ptr<TShrine> TGUIGameObjectFactory::createShrine(const TObjectType& objType, TRawIStream* pIStream,
-                                                           int version) const
+                                                           i32 version) const
 {
     return std::auto_ptr<TShrine>(new TGUIStandardSpecializedObject<TShrine>(objType, pIStream, version));
 }
@@ -1367,7 +1367,7 @@ std::auto_ptr<TGenerator> TGUIGameObjectFactory::createGenerator(const TObjectTy
 }
 
 std::auto_ptr<TGenerator> TGUIGameObjectFactory::createGenerator(const TObjectType& objType, TRawIStream* pIStream,
-                                                                 int version) const
+                                                                 i32 version) const
 {
     return std::auto_ptr<TGenerator>(new TGUIGenerator(objType, pIStream, version));
 }
@@ -1380,7 +1380,7 @@ std::auto_ptr<TRandomlyAlignedGenerator> TGUIGameObjectFactory::createRandomlyAl
 }
 
 std::auto_ptr<TRandomlyAlignedGenerator> TGUIGameObjectFactory::createRandomlyAlignedGenerator(
-    const TObjectType& objType, TRawIStream* pIStream, int version) const
+    const TObjectType& objType, TRawIStream* pIStream, i32 version) const
 {
     return std::auto_ptr<TRandomlyAlignedGenerator>(
         new TGUIOwnableSpecializedObject<TRandomlyAlignedGenerator>(objType, pIStream, version));
@@ -1394,7 +1394,7 @@ std::auto_ptr<TRandomlyLeveledGenerator> TGUIGameObjectFactory::createRandomlyLe
 }
 
 std::auto_ptr<TRandomlyLeveledGenerator> TGUIGameObjectFactory::createRandomlyLeveledGenerator(
-    const TObjectType& objType, TRawIStream* pIStream, int version) const
+    const TObjectType& objType, TRawIStream* pIStream, i32 version) const
 {
     return std::auto_ptr<TRandomlyLeveledGenerator>(
         new TGUIOwnableSpecializedObject<TRandomlyLeveledGenerator>(objType, pIStream, version));
@@ -1408,7 +1408,7 @@ std::auto_ptr<TRandomGenerator> TGUIGameObjectFactory::createRandomGenerator(con
 
 std::auto_ptr<TRandomGenerator> TGUIGameObjectFactory::createRandomGenerator(const TObjectType& objType,
                                                                              TRawIStream* pIStream,
-                                                                             int version) const
+                                                                             i32 version) const
 {
     return std::auto_ptr<TRandomGenerator>(
         new TGUIOwnableSpecializedObject<TRandomGenerator>(objType, pIStream, version));
@@ -1420,7 +1420,7 @@ std::auto_ptr<TQuestGuard> TGUIGameObjectFactory::createQuestGuard(const TObject
 }
 
 std::auto_ptr<TQuestGuard> TGUIGameObjectFactory::createQuestGuard(const TObjectType& objType,
-                                                                   TRawIStream* pIStream, int version) const
+                                                                   TRawIStream* pIStream, i32 version) const
 {
     return std::auto_ptr<TQuestGuard>(new TGUIStandardSpecializedObject<TQuestGuard>(objType, pIStream, version));
 }
@@ -1431,7 +1431,7 @@ std::auto_ptr<TWitchHut> TGUIGameObjectFactory::createWitchHut(const TObjectType
 }
 
 std::auto_ptr<TWitchHut> TGUIGameObjectFactory::createWitchHut(const TObjectType& objType, TRawIStream* pIStream,
-                                                               int version) const
+                                                               i32 version) const
 {
     return std::auto_ptr<TWitchHut>(new TGUIStandardSpecializedObject<TWitchHut>(objType, pIStream, version));
 }

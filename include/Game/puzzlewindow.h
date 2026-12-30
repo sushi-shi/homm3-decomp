@@ -3,6 +3,7 @@
 
 #include <bitset>
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "inputmgr.h"
 #include "struct.h"
@@ -35,27 +36,27 @@ public:
     char numPieces;
 
     // Top-left corner of the puzzle on the screen.
-    static int DialogX();
-    static int DialogY();
+    static i32 DialogX();
+    static i32 DialogY();
     TPuzzleWindow(TTownType puzzlenum);
     virtual ~TPuzzleWindow();
-    int UpdatePuzzle(int full);
-    virtual int WindowHandler(message& msg);
+    i32 UpdatePuzzle(i32 full);
+    virtual i32 WindowHandler(message& msg);
 
 private:
     TResourceDisplay* puzzleResourceBar;
     Bitmap816* puzzlePieces[PUZZLE_PIECE_COUNT];
     TTownType puzWhich;
 
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 extern std::bitset<TPuzzleWindow::PUZZLE_PIECE_COUNT> puzzlePiecesRemoved;
-extern short g_puzzlePieceOrder[][TPuzzleWindow::PUZZLE_PIECE_COUNT];
+extern i16 g_puzzlePieceOrder[][TPuzzleWindow::PUZZLE_PIECE_COUNT];
 // Each town's puzzle has one row of x coordinates and one of y coordinates.
 enum { PUZZLE_COORDINATE_X = 0, PUZZLE_COORDINATE_Y = 1 };
-extern short g_puzzleCoordinates[][2][TPuzzleWindow::PUZZLE_PIECE_COUNT];
+extern i16 g_puzzleCoordinates[][2][TPuzzleWindow::PUZZLE_PIECE_COUNT];
 extern const char* g_puzzleFilePrefixes[];
-type_point AI_attempt_puzzle_guess(long player);
+type_point AI_attempt_puzzle_guess(i32 player);
 
 #endif

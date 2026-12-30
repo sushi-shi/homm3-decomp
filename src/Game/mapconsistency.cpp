@@ -43,22 +43,22 @@ const char* const kColorNames[kNumPlayers] = {
 
 // The checks of eliminated players' taverns and of heroes marked free
 // stop before the last player, Pink.
-const int kPlayersBeforeLast = kNumPlayers - 1;
+const i32 kPlayersBeforeLast = kNumPlayers - 1;
 
-const int kHeroSlots = playerData::HERO_SLOT_COUNT;
+const i32 kHeroSlots = playerData::HERO_SLOT_COUNT;
 
-bool IsPlayer(int color)
+bool IsPlayer(i32 color)
 {
     return color >= 0 && color < kNumPlayers;
 }
 
-const char* ColorName(int color)
+const char* ColorName(i32 color)
 {
     return IsPlayer(color) ? kColorNames[color] : "nobody";
 }
 
 // The hero of the pool with that id, or NULL for an id outside the pool.
-hero* PoolHero(long id)
+hero* PoolHero(i32 id)
 {
     if (id < 0 || id >= kNumHeroes)
         return NULL;
@@ -66,25 +66,25 @@ hero* PoolHero(long id)
 }
 
 // The hero has an owner.
-bool HeroHasOwner(long id)
+bool HeroHasOwner(i32 id)
 {
     const hero* listed = PoolHero(id);
     return listed != NULL && listed->playerOwner != -1;
 }
 
 // The hero belongs to one of the eight players.
-bool HeroBelongsToPlayer(long id)
+bool HeroBelongsToPlayer(i32 id)
 {
     const hero* listed = PoolHero(id);
     return listed != NULL && IsPlayer(listed->playerOwner);
 }
 
-bool StandsAt(const hero& standing, int x, int y, int z)
+bool StandsAt(const hero& standing, i32 x, i32 y, i32 z)
 {
     return standing.mapX == x && standing.mapY == y && standing.mapZ == z;
 }
 
-std::string HeroText(long id)
+std::string HeroText(i32 id)
 {
     char text[64];
     const hero* named = PoolHero(id);
@@ -93,12 +93,12 @@ std::string HeroText(long id)
     else if (named == NULL)
         sprintf(text, "hero %ld", id);
     else
-        sprintf(text, "hero %ld %.*s", id, static_cast<int>(sizeof(named->name)),
+        sprintf(text, "hero %ld %.*s", id, static_cast<i32>(sizeof(named->name)),
                 named->name);
     return text;
 }
 
-std::string TownText(int t)
+std::string TownText(i32 t)
 {
     char text[96];
     const town& named = gpGame->townPool[t];
@@ -107,7 +107,7 @@ std::string TownText(int t)
     return text;
 }
 
-std::string SkillText(int skill)
+std::string SkillText(i32 skill)
 {
     char text[64];
     const char* name = akSSkillTraits[skill].m_name;
@@ -115,10 +115,10 @@ std::string SkillText(int skill)
     return text;
 }
 
-std::string HeroListText(const THeroID* heroes, int count)
+std::string HeroListText(const THeroID* heroes, i32 count)
 {
     std::string text = "[";
-    int slot;
+    i32 slot;
     for (slot = 0; slot < kHeroSlots; ++slot) {
         if (slot != 0)
             text += ", ";
@@ -135,7 +135,7 @@ std::string HeroListText(const THeroID* heroes, int count)
 // The map cell at a position, or NULL for a position off the map. The
 // column is compared with both the width and the height, the row only
 // with zero: a row past the bottom edge stands for the bottom row.
-NewmapCell* CellAt(int x, int y, int z)
+NewmapCell* CellAt(i32 x, i32 y, i32 z)
 {
     if (x < 0 || x >= MAP_WIDTH || y < 0 || x >= MAP_HEIGHT || z < 0
         || z >= gpGame->worldMap.GetNumLevels())
@@ -150,15 +150,15 @@ NewmapCell* CellAt(int x, int y, int z)
 // eliminated player is left alone, and so is the selected hero.
 bool CompactHeroList(playerData& player, const char* check)
 {
-    int slot;
-    int later;
+    i32 slot;
+    i32 later;
     if (!IsPlayer(player.color) || gpGame->playerDead[player.color] == 1)
         return false;
 
     THeroID before[kHeroSlots];
     THeroID kept[kHeroSlots];
-    const int countBefore = player.numHeroes;
-    int count = 0;
+    const i32 countBefore = player.numHeroes;
+    i32 count = 0;
     for (slot = 0; slot < kHeroSlots; ++slot) {
         before[slot] = player.heroes[slot];
         kept[slot] = eHeroNone;
@@ -181,7 +181,7 @@ bool CompactHeroList(playerData& player, const char* check)
             changed = true;
         player.heroes[slot] = kept[slot];
     }
-    player.numHeroes = static_cast<signed char>(count);
+    player.numHeroes = static_cast<i8>(count);
     if (changed)
         gpGame->LogMapRepair(check, "%s's hero list %s became %s",
                              ColorName(player.color),
@@ -194,8 +194,8 @@ bool CompactHeroList(playerData& player, const char* check)
 // not hold it is compacted instead.
 void RemoveFromOwnersList(hero& listed, const char* check)
 {
-    int slot;
-    int next;
+    i32 slot;
+    i32 next;
     if (!IsPlayer(listed.playerOwner))
         return;
     playerData& owner = gpGame->player[listed.playerOwner];
@@ -217,7 +217,7 @@ void RemoveFromOwnersList(hero& listed, const char* check)
 // already or the list is full.
 void AddToOwnersList(hero& listed, const char* check)
 {
-    int slot;
+    i32 slot;
     if (!IsPlayer(listed.playerOwner))
         return;
     playerData& owner = gpGame->player[listed.playerOwner];
@@ -256,11 +256,11 @@ void EliminatedPlayerOffersNoHeroes(playerData& player)
 // and human, if the second is a computer player, or if both are human and
 // the second is not the current player; otherwise the second keeps it.
 // Either way the keeper becomes its owner.
-void KeepHeroInOneList(playerData& first, int firstSlot, playerData& second, int secondSlot)
+void KeepHeroInOneList(playerData& first, i32 firstSlot, playerData& second, i32 secondSlot)
 {
     static const char check[] = "hero listed by two players";
     hero& listed = gpGame->heroPool[first.heroes[firstSlot]];
-    const int owner = listed.playerOwner;
+    const i32 owner = listed.playerOwner;
     playerData* keeper;
     if (owner == first.color && owner != second.color) {
         keeper = &first;
@@ -291,10 +291,10 @@ void KeepHeroInOneList(playerData& first, int firstSlot, playerData& second, int
 // A hero is listed by one player only.
 void HeroesListedOnce()
 {
-    int firstColor;
-    int secondColor;
-    int firstSlot;
-    int secondSlot;
+    i32 firstColor;
+    i32 secondColor;
+    i32 firstSlot;
+    i32 secondSlot;
     for (firstColor = 0; firstColor < kNumPlayers; ++firstColor) {
         if (gpGame->playerDead[firstColor] == 1)
             continue;
@@ -321,9 +321,9 @@ void HeroesListedOnce()
 // Every hero of the pool, in play or not.
 
 // An empty army slot holds no troops.
-void EmptySlotsHoldNoTroops(armyGroup& army, bool ofTown, int index)
+void EmptySlotsHoldNoTroops(armyGroup& army, bool ofTown, i32 index)
 {
-    int slot;
+    i32 slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (army.armies[slot] != eCreatureNone || army.numTroops[slot] == 0)
             continue;
@@ -339,8 +339,8 @@ void EmptySlotsHoldNoTroops(armyGroup& army, bool ofTown, int index)
 // another skill holds it; the next check then keeps one of the two.
 void LearnedSkillsHaveAPlace(hero& learner)
 {
-    int skill;
-    const unsigned char place = static_cast<unsigned char>(learner.numSSs);
+    i32 skill;
+    const u8 place = static_cast<u8>(learner.numSSs);
     for (skill = 0; skill < kNumSecSkills; ++skill) {
         if (learner.SSLevel[skill] == 0 || learner.SSOrder[skill] != 0 || place == 0)
             continue;
@@ -358,25 +358,25 @@ void LearnedSkillsHaveAPlace(hero& learner)
 // three or more, two can stay.
 void OneSkillPerPlace(hero& learner)
 {
-    int place;
-    int skill;
-    int i;
-    int sharing[kNumSecSkills];
+    i32 place;
+    i32 skill;
+    i32 i;
+    i32 sharing[kNumSecSkills];
     // A place is a byte.
-    const int lastPlace =
-        static_cast<unsigned int>(learner.numSSs) < 255 ? learner.numSSs : 255;
+    const i32 lastPlace =
+        static_cast<u32>(learner.numSSs) < 255 ? learner.numSSs : 255;
     for (place = 1; place <= lastPlace; ++place) {
-        int count = 0;
+        i32 count = 0;
         for (skill = 0; skill < kNumSecSkills; ++skill) {
             if (learner.SSOrder[skill] == place)
                 sharing[count++] = skill;
         }
         if (count < 2)
             continue;
-        unsigned char best = static_cast<unsigned char>(learner.SSLevel[sharing[0]]);
+        u8 best = static_cast<u8>(learner.SSLevel[sharing[0]]);
         for (i = 1; i < count; ++i) {
-            const unsigned char level = static_cast<unsigned char>(learner.SSLevel[sharing[i]]);
-            int dropped;
+            const u8 level = static_cast<u8>(learner.SSLevel[sharing[i]]);
+            i32 dropped;
             if (level > best) {
                 best = level;
                 dropped = sharing[i - 1];
@@ -399,7 +399,7 @@ void OneSkillPerPlace(hero& learner)
 // it is the town's garrison hero or another hero visits.
 void HeroOnEntranceVisitsTown(hero& visitor)
 {
-    const int t = gpGame->GetTownId(visitor.mapX, visitor.mapY, visitor.mapZ);
+    const i32 t = gpGame->GetTownId(visitor.mapX, visitor.mapY, visitor.mapZ);
     if (t == NO_TOWN_ID)
         return;
     town& visited = gpGame->townPool[t];
@@ -428,9 +428,9 @@ void HeroOfEliminatedPlayerOffMap(hero& lost)
 // having it.
 void HeroesInPlayAreTaken()
 {
-    int id;
-    int color;
-    int slot;
+    i32 id;
+    i32 color;
+    i32 slot;
     for (id = 0; id < kNumHeroes; ++id) {
         if (gpGame->heroAllocInfo[id] != hero::HERO_AVAILABILITY_FREE)
             continue;
@@ -444,8 +444,8 @@ void HeroesInPlayAreTaken()
             }
             for (slot = 0; slot < player.numTowns && slot < playerData::TOWN_SLOT_COUNT;
                  ++slot) {
-                const int t = player.towns[slot];
-                if (t < 0 || t >= static_cast<int>(gpGame->townPool.size()))
+                const i32 t = player.towns[slot];
+                if (t < 0 || t >= static_cast<i32>(gpGame->townPool.size()))
                     continue;
                 const town& owned = gpGame->townPool[t];
                 if (owned.playerOwner == player.color && owned.garrisonHero == id)
@@ -462,7 +462,7 @@ void HeroesInPlayAreTaken()
 // The towns, from the last to the first.
 
 // A town's entrance shows the town or a hero.
-void EntranceShowsTownOrHero(int t, NewmapCell& entrance)
+void EntranceShowsTownOrHero(i32 t, NewmapCell& entrance)
 {
     if (entrance.type == TOWN || entrance.type == HERO)
         return;
@@ -473,7 +473,7 @@ void EntranceShowsTownOrHero(int t, NewmapCell& entrance)
 }
 
 // The entrance of a town nobody visits is a trigger.
-void UnvisitedEntranceIsTrigger(int t, NewmapCell& entrance)
+void UnvisitedEntranceIsTrigger(i32 t, NewmapCell& entrance)
 {
     if (gpGame->townPool[t].occupyingHero != eHeroNone || entrance.is_trigger)
         return;
@@ -487,7 +487,7 @@ void UnvisitedEntranceIsTrigger(int t, NewmapCell& entrance)
 // has eight and the cell at the hero's position shows it, the hero is
 // taken off that cell and out of the list and put at the town. lastCell
 // becomes the cell read at the hero's position.
-void GarrisonHeroStandsAtTown(int t, NewmapCell*& lastCell)
+void GarrisonHeroStandsAtTown(i32 t, NewmapCell*& lastCell)
 {
     static const char check[] = "garrison hero away from its town";
     town& garrisoned = gpGame->townPool[t];
@@ -513,7 +513,7 @@ void GarrisonHeroStandsAtTown(int t, NewmapCell*& lastCell)
         return;
     lastCell = CellAt(garrison->mapX, garrison->mapY, garrison->mapZ);
     if (lastCell == NULL || lastCell->type != HERO
-        || lastCell->extraInfo != static_cast<unsigned long>(garrison->id))
+        || lastCell->extraInfo != static_cast<u32>(garrison->id))
         return;
     gpGame->LogMapRepair(check, "%s: garrison hero %s taken off the map at (%d, %d, %d) and put at the town",
                          TownText(t).c_str(), HeroText(garrison->id).c_str(),
@@ -527,7 +527,7 @@ void GarrisonHeroStandsAtTown(int t, NewmapCell*& lastCell)
 
 // A garrison hero is off the map and records its town as the cell it
 // covers. The map is not touched.
-void GarrisonHeroCoversTown(int t)
+void GarrisonHeroCoversTown(i32 t)
 {
     const town& garrisoned = gpGame->townPool[t];
     if (garrisoned.garrisonHero == eHeroNone)
@@ -535,7 +535,7 @@ void GarrisonHeroCoversTown(int t)
     hero* garrison = PoolHero(garrisoned.garrisonHero);
     if (garrison == NULL)
         return;
-    const unsigned long townRecord = static_cast<unsigned long>(static_cast<long>(garrisoned.id));
+    const u32 townRecord = static_cast<u32>(static_cast<i32>(garrisoned.id));
     if (garrison->get_obscured_type() == TOWN
         && garrison->get_obscured_extra_info() == townRecord && !garrison->is_on_map())
         return;
@@ -553,7 +553,7 @@ void GarrisonHeroCoversTown(int t)
 // the town shows the town, the hero is off the map, belongs to another
 // player than the town, has exactly one creature, and the town's owner is
 // a computer player.
-void VisitorStandsAtTown(int t, const NewmapCell* lastCell)
+void VisitorStandsAtTown(i32 t, const NewmapCell* lastCell)
 {
     static const char check[] = "visitor away from its town";
     town& visited = gpGame->townPool[t];
@@ -582,7 +582,7 @@ void VisitorStandsAtTown(int t, const NewmapCell* lastCell)
 // A hero is not both a town's garrison hero and its visitor. It stays in
 // the garrison: an entrance showing it shows the town again, and it
 // leaves its owner's hero list.
-void GarrisonHeroDoesNotVisit(int t)
+void GarrisonHeroDoesNotVisit(i32 t)
 {
     static const char check[] = "garrison hero also visiting";
     town& garrisoned = gpGame->townPool[t];
@@ -596,7 +596,7 @@ void GarrisonHeroDoesNotVisit(int t)
                          TownText(t).c_str(), HeroText(garrison->id).c_str());
     NewmapCell* entrance = CellAt(garrisoned.mapX, garrisoned.mapY, garrisoned.mapZ);
     if (entrance != NULL && entrance->type == HERO
-        && entrance->extraInfo == static_cast<unsigned long>(garrisoned.occupyingHero)) {
+        && entrance->extraInfo == static_cast<u32>(garrisoned.occupyingHero)) {
         entrance->type = TOWN;
         entrance->extraInfo = t;
     }
@@ -604,7 +604,7 @@ void GarrisonHeroDoesNotVisit(int t)
     garrisoned.occupyingHero = eHeroNone;
 }
 
-void RepairTown(int t)
+void RepairTown(i32 t)
 {
     town& checked = gpGame->townPool[t];
     // A town whose entrance lies off the map is left alone.
@@ -639,12 +639,12 @@ void OwnerlessHeroOffMap(hero& standing)
 // A hero cell names a hero standing there. When the named hero stands on
 // another hero cell, this stale cell gets the object that hero records as
 // covered at its new place; otherwise it is left alone.
-void StaleHeroCellShowsCoveredObject(NewmapCell& cell, const hero& named, int x, int y, int z)
+void StaleHeroCellShowsCoveredObject(NewmapCell& cell, const hero& named, i32 x, i32 y, i32 z)
 {
     const NewmapCell* heroCell = CellAt(named.mapX, named.mapY, named.mapZ);
     if (heroCell == NULL || heroCell->type != HERO)
         return;
-    const unsigned short trigger = named.obscured_is_trigger() ? 1 : 0;
+    const u16 trigger = named.obscured_is_trigger() ? 1 : 0;
     if (cell.type == named.get_obscured_type()
         && cell.extraInfo == named.get_obscured_extra_info() && cell.is_trigger == trigger)
         return;
@@ -664,7 +664,7 @@ void StaleHeroCellShowsCoveredObject(NewmapCell& cell, const hero& named, int x,
 // A cell still naming a hero: a hero standing there records the town,
 // one standing elsewhere gives the cell back to the town. Returns the
 // hero the cell names afterwards, or NULL for a name outside the pool.
-hero* HeroOnEntranceCoversTown(NewmapCell& cell, hero& named, int t, int x, int y, int z)
+hero* HeroOnEntranceCoversTown(NewmapCell& cell, hero& named, i32 t, i32 x, i32 y, i32 z)
 {
     static const char check[] = "hero cell on a town entrance";
     const town& entered = gpGame->townPool[t];
@@ -673,7 +673,7 @@ hero* HeroOnEntranceCoversTown(NewmapCell& cell, hero& named, int t, int x, int 
                              HeroText(named.id).c_str(), TownText(t).c_str());
         named.set_obscured_object(TOWN, t);
     }
-    if (cell.extraInfo == static_cast<unsigned long>(entered.garrisonHero)
+    if (cell.extraInfo == static_cast<u32>(entered.garrisonHero)
         && (cell.type != named.get_obscured_type()
             || cell.extraInfo != named.get_obscured_extra_info())) {
         gpGame->LogMapRepair(check, "%s: the entrance named garrison hero %s; now shows object type %d (%lu)",
@@ -685,12 +685,12 @@ hero* HeroOnEntranceCoversTown(NewmapCell& cell, hero& named, int t, int x, int 
     if (cell.type != HERO)
         return &named;
 
-    hero* current = PoolHero(static_cast<long>(cell.extraInfo));
+    hero* current = PoolHero(static_cast<i32>(cell.extraInfo));
     if (current == NULL)
         return NULL;
     if (StandsAt(*current, x, y, z)) {
         if (current->get_obscured_type() != TOWN
-            || current->get_obscured_extra_info() != static_cast<unsigned long>(t)) {
+            || current->get_obscured_extra_info() != static_cast<u32>(t)) {
             gpGame->LogMapRepair(check, "%s on %s covered object type %d (%lu); now covers the town",
                                  HeroText(current->id).c_str(), TownText(t).c_str(),
                                  current->get_obscured_type(),
@@ -710,12 +710,12 @@ hero* HeroOnEntranceCoversTown(NewmapCell& cell, hero& named, int t, int x, int 
 // A town's entrance does not name its garrison hero, who is off the map.
 // Returns whether the cell named it; the cell's last checks are skipped
 // then.
-bool EntranceDoesNotNameGarrisonHero(NewmapCell& cell, int t)
+bool EntranceDoesNotNameGarrisonHero(NewmapCell& cell, i32 t)
 {
     const town& entered = gpGame->townPool[t];
-    if (cell.extraInfo != static_cast<unsigned long>(entered.garrisonHero))
+    if (cell.extraInfo != static_cast<u32>(entered.garrisonHero))
         return false;
-    if (cell.type != TOWN || cell.extraInfo != static_cast<unsigned long>(t))
+    if (cell.type != TOWN || cell.extraInfo != static_cast<u32>(t))
         gpGame->LogMapRepair("garrison hero on the town entrance",
                              "%s: the entrance named garrison hero %s; now shows the town",
                              TownText(t).c_str(), HeroText(entered.garrisonHero).c_str());
@@ -728,11 +728,11 @@ bool EntranceDoesNotNameGarrisonHero(NewmapCell& cell, int t)
 // another town gives the cell back to this town and leaves its owner's
 // list; the next check lists it again, so it stays listed and marked as
 // on the map, on no cell.
-void HeroCoversTheTownItStandsOn(NewmapCell& cell, hero& standing, int t)
+void HeroCoversTheTownItStandsOn(NewmapCell& cell, hero& standing, i32 t)
 {
     static const char check[] = "hero covering another town";
     if (standing.get_obscured_type() != TOWN
-        || standing.get_obscured_extra_info() == static_cast<unsigned long>(t))
+        || standing.get_obscured_extra_info() == static_cast<u32>(t))
         return;
     gpGame->LogMapRepair(check, "%s on %s recorded town %lu as covered; the entrance shows the town",
                          HeroText(standing.id).c_str(), TownText(t).c_str(),
@@ -744,7 +744,7 @@ void HeroCoversTheTownItStandsOn(NewmapCell& cell, hero& standing, int t)
 
 // A hero on the map is in its owner's hero list, unless it is the
 // garrison hero of the town whose entrance it is on.
-void HeroOnMapIsListed(hero& standing, int t)
+void HeroOnMapIsListed(hero& standing, i32 t)
 {
     if (!IsPlayer(standing.playerOwner))
         return;
@@ -754,26 +754,26 @@ void HeroOnMapIsListed(hero& standing, int t)
 }
 
 // A town cell names the town whose entrance it is.
-void TownCellNamesItsTown(NewmapCell& cell, int x, int y, int z)
+void TownCellNamesItsTown(NewmapCell& cell, i32 x, i32 y, i32 z)
 {
     if (cell.type != TOWN)
         return;
-    const int t = gpGame->GetTownId(x, y, z);
-    if (t == NO_TOWN_ID || cell.extraInfo == static_cast<unsigned long>(t))
+    const i32 t = gpGame->GetTownId(x, y, z);
+    if (t == NO_TOWN_ID || cell.extraInfo == static_cast<u32>(t))
         return;
     gpGame->LogMapRepair("town cell", "%s: the entrance named town %lu",
                          TownText(t).c_str(), cell.extraInfo);
     cell.extraInfo = t;
 }
 
-void RepairCell(int x, int y, int z)
+void RepairCell(i32 x, i32 y, i32 z)
 {
     NewmapCell& cell = *gpGame->worldMap.cell(x, y, z);
     if (cell.type != HERO) {
         TownCellNamesItsTown(cell, x, y, z);
         return;
     }
-    hero* named = PoolHero(static_cast<long>(cell.extraInfo));
+    hero* named = PoolHero(static_cast<i32>(cell.extraInfo));
     if (named == NULL)
         return;
     if (StandsAt(*named, x, y, z))
@@ -781,7 +781,7 @@ void RepairCell(int x, int y, int z)
     else
         StaleHeroCellShowsCoveredObject(cell, *named, x, y, z);
 
-    const int t = gpGame->GetTownId(x, y, z);
+    const i32 t = gpGame->GetTownId(x, y, z);
     if (t != NO_TOWN_ID) {
         if (named->get_obscured_type() != TOWN) {
             named = HeroOnEntranceCoversTown(cell, *named, t, x, y, z);
@@ -802,8 +802,8 @@ void RepairCell(int x, int y, int z)
 // new ones.
 void WithdrawListedOffers(playerData& player, const playerData& lister)
 {
-    int slot;
-    int offer;
+    i32 slot;
+    i32 offer;
     if (!IsPlayer(lister.color) || gpGame->playerDead[player.color] == 1
         || gpGame->playerDead[lister.color] == 1)
         return;
@@ -833,7 +833,7 @@ void TavernOffersNoHeroInPlay(playerData& player)
         return;
     WithdrawListedOffers(player, player);
     const char* const teams = gpGame->sMapHeader.teamInfo;
-    int other = player.color;
+    i32 other = player.color;
     for (;;) {
         ++other;
         if (other >= kNumPlayers)
@@ -863,12 +863,12 @@ const char* LogPath()
 
 void game::RepairMapConsistency()
 {
-    int color;
-    int id;
-    int t;
-    int x;
-    int y;
-    int z;
+    i32 color;
+    i32 id;
+    i32 t;
+    i32 x;
+    i32 y;
+    i32 z;
     if (!worldMap.has_cells() || m_replayingTurn || GetLocalPlayer() != gpCurPlayer)
         return;
 
@@ -892,10 +892,10 @@ void game::RepairMapConsistency()
     }
     HeroesInPlayAreTaken();
 
-    for (t = static_cast<int>(townPool.size()) - 1; t >= 0; --t)
+    for (t = static_cast<i32>(townPool.size()) - 1; t >= 0; --t)
         RepairTown(t);
 
-    const int levels = worldMap.GetNumLevels();
+    const i32 levels = worldMap.GetNumLevels();
     for (z = 0; z < levels; ++z) {
         for (y = 0; y < MAP_HEIGHT; ++y) {
             for (x = 0; x < MAP_WIDTH; ++x)

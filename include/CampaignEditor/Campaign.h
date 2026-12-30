@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "artifact_type.h"
 #include "campaignmap.h"
 #include "CampaignEditor/CampaignVersion.h"
@@ -62,19 +63,19 @@ bool operator==(const TScenarioStartingBonus& lhs, const TScenarioStartingBonus&
 // the hero generated at the main town.
 class TScenarioHeroBonus : public TScenarioStartingBonus {
 public:
-    explicit TScenarioHeroBonus(int hero) : m_hero(hero) {}
+    explicit TScenarioHeroBonus(i32 hero) : m_hero(hero) {}
 
-    int getHero() const { return m_hero; }
+    i32 getHero() const { return m_hero; }
 
 private:
-    int m_hero;
+    i32 m_hero;
 };
 
 class TScenarioBonusSpell : public TScenarioHeroBonus {
 public:
-    TScenarioBonusSpell(int hero, int spell) : TScenarioHeroBonus(hero), m_spell(spell) {}
+    TScenarioBonusSpell(i32 hero, i32 spell) : TScenarioHeroBonus(hero), m_spell(spell) {}
 
-    int getSpell() const { return m_spell; }
+    i32 getSpell() const { return m_spell; }
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
@@ -84,12 +85,12 @@ public:
     }
 
 private:
-    int m_spell;
+    i32 m_spell;
 };
 
 class TScenarioBonusCreature : public TScenarioHeroBonus {
 public:
-    TScenarioBonusCreature(int hero, const TCreatureStack& stack) : TScenarioHeroBonus(hero), m_stack(stack) {}
+    TScenarioBonusCreature(i32 hero, const TCreatureStack& stack) : TScenarioHeroBonus(hero), m_stack(stack) {}
 
     const TCreatureStack& getStack() const { return m_stack; }
 
@@ -106,9 +107,9 @@ private:
 
 class TScenarioBonusBuilding : public TScenarioStartingBonus {
 public:
-    explicit TScenarioBonusBuilding(int building) : m_building(building) {}
+    explicit TScenarioBonusBuilding(i32 building) : m_building(building) {}
 
-    int getBuilding() const { return m_building; }
+    i32 getBuilding() const { return m_building; }
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
@@ -118,14 +119,14 @@ public:
     }
 
 private:
-    int m_building;
+    i32 m_building;
 };
 
 class TScenarioBonusArtifact : public TScenarioHeroBonus {
 public:
-    TScenarioBonusArtifact(int hero, int artifact) : TScenarioHeroBonus(hero), m_artifact(artifact) {}
+    TScenarioBonusArtifact(i32 hero, i32 artifact) : TScenarioHeroBonus(hero), m_artifact(artifact) {}
 
-    int getArtifact() const { return m_artifact; }
+    i32 getArtifact() const { return m_artifact; }
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
@@ -135,14 +136,14 @@ public:
     }
 
 private:
-    int m_artifact;
+    i32 m_artifact;
 };
 
 class TScenarioBonusSpellScroll : public TScenarioHeroBonus {
 public:
-    TScenarioBonusSpellScroll(int hero, int spell) : TScenarioHeroBonus(hero), m_spell(spell) {}
+    TScenarioBonusSpellScroll(i32 hero, i32 spell) : TScenarioHeroBonus(hero), m_spell(spell) {}
 
-    int getSpell() const { return m_spell; }
+    i32 getSpell() const { return m_spell; }
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
@@ -152,14 +153,14 @@ public:
     }
 
 private:
-    int m_spell;
+    i32 m_spell;
 };
 
 class TScenarioBonusPrimarySkill : public TScenarioHeroBonus {
 public:
-    TScenarioBonusPrimarySkill(int hero, const TArray<unsigned int, kNumPrimarySkills>& skills);
+    TScenarioBonusPrimarySkill(i32 hero, const TArray<u32, kNumPrimarySkills>& skills);
 
-    const TArray<unsigned int, kNumPrimarySkills>& getSkills() const { return m_skills; }
+    const TArray<u32, kNumPrimarySkills>& getSkills() const { return m_skills; }
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
@@ -169,15 +170,15 @@ public:
     }
 
 private:
-    TArray<unsigned int, kNumPrimarySkills> m_skills;
+    TArray<u32, kNumPrimarySkills> m_skills;
 };
 
 class TScenarioBonusSecondarySkill : public TScenarioHeroBonus {
 public:
-    TScenarioBonusSecondarySkill(int hero, int skill, int level);
+    TScenarioBonusSecondarySkill(i32 hero, i32 skill, i32 level);
 
-    int getSkill() const { return m_skill; }
-    int getLevel() const { return m_level; }
+    i32 getSkill() const { return m_skill; }
+    i32 getLevel() const { return m_level; }
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
@@ -187,16 +188,16 @@ public:
     }
 
 private:
-    int m_skill;
-    int m_level;
+    i32 m_skill;
+    i32 m_level;
 };
 
 class TScenarioBonusResource : public TScenarioStartingBonus {
 public:
-    TScenarioBonusResource(int resource, int amount);
+    TScenarioBonusResource(i32 resource, i32 amount);
 
-    int getResource() const { return m_resource; }
-    int getAmount() const { return m_amount; }
+    i32 getResource() const { return m_resource; }
+    i32 getAmount() const { return m_amount; }
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
@@ -206,8 +207,8 @@ public:
     }
 
 private:
-    int m_resource;
-    int m_amount;
+    i32 m_resource;
+    i32 m_amount;
 };
 
 // A scenario's prologue or epilogue: a movie (a row of the movie table), a
@@ -215,10 +216,10 @@ private:
 class TScenarioPrologue {
 public:
     TScenarioPrologue();
-    TScenarioPrologue(int movie, int music, const std::string& text);
+    TScenarioPrologue(i32 movie, i32 music, const std::string& text);
 
-    int getMovie() const { return m_movie; }
-    int getMusic() const { return m_music; }
+    i32 getMovie() const { return m_movie; }
+    i32 getMusic() const { return m_music; }
     const std::string& getText() const { return m_text; }
 
     bool operator==(const TScenarioPrologue& other) const
@@ -229,8 +230,8 @@ public:
     bool operator!=(const TScenarioPrologue& other) const { return !(*this == other); }
 
 private:
-    int m_movie;
-    int m_music;
+    i32 m_movie;
+    i32 m_music;
     std::string m_text;
 };
 
@@ -251,7 +252,7 @@ public:
     // The properties dialog's edit limits.
     enum { s_kMaxNameLen = 60, s_kMaxDescriptionLen = 300 };
 
-    explicit TCampaign(int type);
+    explicit TCampaign(i32 type);
     TCampaign(const TCampaign& other);
     ~TCampaign();
 
@@ -260,25 +261,25 @@ public:
     void setName(const std::string& newName);
     void setDescription(const std::string& newDescription);
     void setBDifficultyChoice(bool bDifficultyChoice);
-    void setMusic(int newMusic);
-    void setScenarioMap(int scenario, std::auto_ptr<TCampaignScenarioMap> pMap);
-    void removeScenarioMap(int scenario);
-    void setBPrerequisite(int scenario, int prerequisite, bool bPrerequisite);
-    void setScenarioStartingOptions(int scenario, std::auto_ptr<TScenarioStartingOptions> pOptions);
+    void setMusic(i32 newMusic);
+    void setScenarioMap(i32 scenario, std::auto_ptr<TCampaignScenarioMap> pMap);
+    void removeScenarioMap(i32 scenario);
+    void setBPrerequisite(i32 scenario, i32 prerequisite, bool bPrerequisite);
+    void setScenarioStartingOptions(i32 scenario, std::auto_ptr<TScenarioStartingOptions> pOptions);
     // The scenario to change: its copy of the campaign's data becomes this
     // handle's own.
-    TScenario& modifyScenario(int scenario);
-    int getType() const;
+    TScenario& modifyScenario(i32 scenario);
+    i32 getType() const;
     const TCampaignMapTraits& getMapTraits() const { return akCampaignMapTraits[getType()]; }
     const std::string& getName() const;
     const std::string& getDescription() const;
     bool getBDifficultyChoice() const;
-    int getMusic() const;
-    const TScenario& getScenario(int scenario) const;
-    bool getBPrerequisite(int scenario, int prerequisite) const;
-    bool getBDirectPrerequisite(int scenario, int prerequisite) const;
-    void importText(std::istream& stream, int version);
-    void exportText(std::ostream& stream, int version) const;
+    i32 getMusic() const;
+    const TScenario& getScenario(i32 scenario) const;
+    bool getBPrerequisite(i32 scenario, i32 prerequisite) const;
+    bool getBDirectPrerequisite(i32 scenario, i32 prerequisite) const;
+    void importText(std::istream& stream, i32 version);
+    void exportText(std::ostream& stream, i32 version) const;
 
 private:
     class _TImpl;
@@ -314,8 +315,8 @@ public:
 
     TScenarioCrossover();
 
-    void read(TRawIStream& stream, int version);
-    void write(TRawOStream& stream, int version) const;
+    void read(TRawIStream& stream, i32 version);
+    void write(TRawOStream& stream, i32 version) const;
 
     bool getBRetained(TRetained retained) const { return m_retained[retained]; }
     void setBRetained(TRetained retained, bool bRetained) { m_retained[retained] = bRetained; }
@@ -340,7 +341,7 @@ private:
 };
 
 // The number of regions, one per scenario, on a campaign map.
-inline int getNumRegions(const TCampaignMapTraits& mapTraits)
+inline i32 getNumRegions(const TCampaignMapTraits& mapTraits)
 {
     return mapTraits.m_numRegions;
 }
@@ -360,12 +361,12 @@ public:
         kNumDifficulties
     };
 
-    explicit TScenario(int numScenarios);
+    explicit TScenario(i32 numScenarios);
 
     void setCrossover(const TScenarioCrossover& newCrossover);
     const TCampaignScenarioMap* getMap() const;
-    int getRegionColor() const;
-    int getDifficulty() const;
+    i32 getRegionColor() const;
+    i32 getDifficulty() const;
     const std::string& getRegionDesc() const;
     const TScenarioPrologue* getPrologue() const;
     const TScenarioPrologue* getEpilogue() const;
@@ -373,12 +374,12 @@ public:
     const TScenarioStartingOptions* getStartingOptions() const;
     void setMap(std::auto_ptr<TCampaignScenarioMap> pMap);
     void removeMap();
-    void setBPrerequisite(int scenario, bool bPrerequisite);
+    void setBPrerequisite(i32 scenario, bool bPrerequisite);
     void setStartingOptions(std::auto_ptr<TScenarioStartingOptions> pOptions);
-    void removeStartingOptionsChoice(int index);
-    bool getBPrerequisite(int scenario) const;
-    void setRegionColor(int newRegionColor);
-    void setDifficulty(int newDifficulty);
+    void removeStartingOptionsChoice(i32 index);
+    bool getBPrerequisite(i32 scenario) const;
+    void setRegionColor(i32 newRegionColor);
+    void setDifficulty(i32 newDifficulty);
     void setRegionDesc(const std::string& newRegionDesc);
     void setPrologue(std::auto_ptr<TScenarioPrologue> pPrologue);
     void removePrologue();
@@ -418,19 +419,19 @@ bool operator==(const TScenarioStartingOptions& lhs, const TScenarioStartingOpti
 // The bonuses one player chooses from at the start of the scenario.
 class TScenarioOptionsBonus : public TScenarioStartingOptions {
 public:
-    TScenarioOptionsBonus(int player, const std::vector<std::auto_ptr<TScenarioStartingBonus> >& bonuses);
+    TScenarioOptionsBonus(i32 player, const std::vector<std::auto_ptr<TScenarioStartingBonus> >& bonuses);
     TScenarioOptionsBonus(const TScenarioOptionsBonus& other);
 
-    int getPlayer() const { return m_player; }
+    i32 getPlayer() const { return m_player; }
     const std::vector<std::auto_ptr<TScenarioStartingBonus> >& getBonuses() const { return m_bonuses; }
-    unsigned int getNumBonuses() const { return m_bonuses.size(); }
-    void setPlayer(int player) { m_player = player; }
+    u32 getNumBonuses() const { return m_bonuses.size(); }
+    void setPlayer(i32 player) { m_player = player; }
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
-    void removeBonus(int index);
+    void removeBonus(i32 index);
 
-    int m_player;
+    i32 m_player;
     std::vector<std::auto_ptr<TScenarioStartingBonus> > m_bonuses;
 };
 
@@ -442,18 +443,18 @@ class TScenarioOptionsCrossoverScenario : public TScenarioStartingOptions {
 public:
     struct TChoice {
         TChoice() : m_player(0) {}
-        TChoice(int scenario, int player) : m_scenario(scenario), m_player(player) {}
+        TChoice(i32 scenario, i32 player) : m_scenario(scenario), m_player(player) {}
 
-        int getScenario() const { return m_scenario; }
-        int getPlayer() const { return m_player; }
+        i32 getScenario() const { return m_scenario; }
+        i32 getPlayer() const { return m_player; }
 
         bool operator==(const TChoice& other) const
         {
             return m_scenario == other.m_scenario && m_player == other.m_player;
         }
 
-        int m_scenario;
-        int m_player;
+        i32 m_scenario;
+        i32 m_player;
     };
 
     explicit TScenarioOptionsCrossoverScenario(const std::vector<TChoice>& choices);
@@ -462,7 +463,7 @@ public:
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
-    void removeChoice(int index);
+    void removeChoice(i32 index);
 
     bool operator==(const TScenarioOptionsCrossoverScenario& other) const
     {
@@ -480,18 +481,18 @@ public:
 
     struct TChoice {
         TChoice() : m_hero(kRandomHero), m_player(0) {}
-        TChoice(int hero, int player) : m_hero(hero), m_player(player) {}
+        TChoice(i32 hero, i32 player) : m_hero(hero), m_player(player) {}
 
-        int getHero() const { return m_hero; }
-        int getPlayer() const { return m_player; }
+        i32 getHero() const { return m_hero; }
+        i32 getPlayer() const { return m_player; }
 
         bool operator==(const TChoice& other) const
         {
             return m_hero == other.m_hero && m_player == other.m_player;
         }
 
-        int m_hero;
-        int m_player;
+        i32 m_hero;
+        i32 m_player;
     };
 
     explicit TScenarioOptionsStartingHero(const std::vector<TChoice>& choices);
@@ -500,7 +501,7 @@ public:
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
-    void removeChoice(int index);
+    void removeChoice(i32 index);
 
     bool operator==(const TScenarioOptionsStartingHero& other) const
     {
@@ -526,10 +527,10 @@ public:
 
     class TMapFileIsIncorrectVersion : public TCreateFailure {
     public:
-        TMapFileIsIncorrectVersion(int maxVersion, int version) : m_maxVersion(maxVersion), m_version(version) {}
+        TMapFileIsIncorrectVersion(i32 maxVersion, i32 version) : m_maxVersion(maxVersion), m_version(version) {}
 
-        int m_maxVersion;
-        int m_version;
+        i32 m_maxVersion;
+        i32 m_version;
     };
 
     // A player of the map as a scenario offers it.
@@ -541,45 +542,45 @@ public:
         }
 
         void setBPresent(bool bPresent);
-        void setMainTown(int townType);
-        void setHeroes(const std::map<int, std::string>& newHeroes);
+        void setMainTown(i32 townType);
+        void setHeroes(const std::map<i32, std::string>& newHeroes);
         void setBHumanPlayable(bool bHumanPlayable) { m_bHumanPlayable = bHumanPlayable; }
-        void setNumPlaceholders(int numPlaceholders) { m_numPlaceholders = numPlaceholders; }
+        void setNumPlaceholders(i32 numPlaceholders) { m_numPlaceholders = numPlaceholders; }
         void setBGenerateHeroAtMainTown(bool bGenerate) { m_bGenerateHeroAtMainTown = bGenerate; }
         void setBHasRandomHero(bool bHasRandomHero) { m_bHasRandomHero = bHasRandomHero; }
 
         bool isHumanPlayable() const { return m_bPresent && m_bHumanPlayable; }
-        int getMainTownType() const { return m_bHasMainTown ? m_mainTownType : eTownNeutral; }
+        i32 getMainTownType() const { return m_bHasMainTown ? m_mainTownType : eTownNeutral; }
         bool getBGenerateHeroAtMainTown() const { return m_bGenerateHeroAtMainTown; }
         bool getBHasRandomHero() const { return m_bHasRandomHero; }
-        const std::map<int, std::string>& getHeroes() const { return m_heroes; }
+        const std::map<i32, std::string>& getHeroes() const { return m_heroes; }
 
         bool m_bPresent : 1;
         bool m_bHumanPlayable : 1;
         bool m_bHasMainTown : 1;
         bool m_bGenerateHeroAtMainTown : 1;
         bool m_bHasRandomHero : 1;
-        int m_numPlaceholders;
-        int m_mainTownType;
-        std::map<int, std::string> m_heroes;
+        i32 m_numPlaceholders;
+        i32 m_mainTownType;
+        std::map<i32, std::string> m_heroes;
     };
 
     enum { kNumPlayers = ::kNumPlayers, kNumHeroes = ::kNumHeroes };
 
-    TCampaignScenarioMap(const std::string& fileName, std::streambuf* pStreamBuf, int campaignVersion,
+    TCampaignScenarioMap(const std::string& fileName, std::streambuf* pStreamBuf, i32 campaignVersion,
                          bool bAnyVersion);
     virtual ~TCampaignScenarioMap();
 
-    std::string getHeroName(int hero) const;
+    std::string getHeroName(i32 hero) const;
 
-    const TPlayerInfo& getPlayer(int player) const { return m_aPlayer[player]; }
+    const TPlayerInfo& getPlayer(i32 player) const { return m_aPlayer[player]; }
     const std::bitset<kNumHeroes>& getHeroes() const { return m_heroes; }
 
     std::string m_fileName;
     std::string m_name;
     TPlayerInfo m_aPlayer[kNumPlayers];
     std::bitset<kNumHeroes> m_heroes;
-    std::map<int, std::string> m_heroNames;
+    std::map<i32, std::string> m_heroNames;
 };
 
 #endif

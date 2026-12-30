@@ -1,6 +1,8 @@
 #ifndef HOMM3_HDTEXT_H
 #define HOMM3_HDTEXT_H
 
+#include "fixed_ints.h"
+
 // HD's own interface texts. They come from the language file the
 // settings choose (Language, _HD3_Data\Lang\#en.ini by default), then
 // from the English file, then from the English text the caller gives:
@@ -12,7 +14,7 @@
 // the game expects is passed over for the English one.
 const char* HDText(const char* key, const char* english);
 // The Windows code page the texts are written in (1252 for English).
-int HDTextCodePage();
+i32 HDTextCodePage();
 // Read the language files; called once from HDStartUp.
 void HDLoadTexts();
 

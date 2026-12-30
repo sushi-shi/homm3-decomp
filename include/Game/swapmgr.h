@@ -1,6 +1,7 @@
 #ifndef HOMM3_SWAPMGR_H
 #define HOMM3_SWAPMGR_H
 
+#include "fixed_ints.h"
 #include "basemgr.h"
 #include "hero.h"
 #include "window.h"
@@ -22,7 +23,7 @@ public:
     bitmapBorder* m_leftArrow;
     bitmapBorder* m_rightArrow;
     button* m_receiveButton;
-    int m_field60;  // The last four bytes are unused. Their type is unknown.
+    i32 m_field60;  // The last four bytes are unused. Their type is unknown.
 
     TSwapWindow(hero* heroes[]);
     virtual ~TSwapWindow();
@@ -34,13 +35,13 @@ public:
     // layout.
     static bool HasTallLayout();
     // Enable the HD give buttons of the side the local player gives from.
-    void EnableGiveButtons(int side, bool enable);
+    void EnableGiveButtons(i32 side, bool enable);
     // The faces of the move and artifact buttons follow the modifiers.
-    bool ShowModifierFaces(int qualifier);
+    bool ShowModifierFaces(i32 qualifier);
 
 private:
     void ArrangeHDLayout(hero* heroes[], bool tall);
-    void SetHDButtonEnabled(int id, bool enable);
+    void SetHDButtonEnabled(i32 id, bool enable);
 };
 
 enum {
@@ -236,11 +237,11 @@ public:
     hero* m_heroes[2];
 
     // Reset clears all four indices to -1.
-    int m_sourceHeroIndex;
-    int m_destinationHeroIndex;
-    int m_sourceArmySlot;
-    int m_destinationArmySlot;
-    int m_armySelectionPending;
+    i32 m_sourceHeroIndex;
+    i32 m_destinationHeroIndex;
+    i32 m_sourceArmySlot;
+    i32 m_destinationArmySlot;
+    i32 m_armySelectionPending;
 
     // In a network trade between two humans, the giver sends updates.
     // The left hero gives first. Requesting items reverses the roles.
@@ -255,68 +256,68 @@ public:
 
     swapManager(hero* leftHero, hero* rightHero);
     void Reset();
-    virtual int Open(int newPriority);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
-    virtual int Main(message& msg);
-    int DrawSwapWin();
+    virtual i32 Main(message& msg);
+    i32 DrawSwapWin();
     bool IsLeftHero();
     bool IsRightHero();
     hero* GetOtherHero();
     hero* GetOurHero();
     void DrawSelector();
     void SendHeroUpdate();
-    int ExitSwapManager(message& msg);
+    i32 ExitSwapManager(message& msg);
     void OnChatUpdate();
 private:
     void SendTradeRequestDone();
-    void update_artifact_widget(long id, TArtifact artifact);
-    void UpdateSlot(int iHero, TArtifactSlot slot);
+    void update_artifact_widget(i32 id, TArtifact artifact);
+    void UpdateSlot(i32 iHero, TArtifactSlot slot);
     void update_all_slots();
-    void UpdateBackpackItem(int iHero, int i);
-    void UpdateBackpack(int iHero);
-    void HandleMonster(int iHero, int iMonster, int bRightMouse,
-                       int qualifier);
+    void UpdateBackpackItem(i32 iHero, i32 i);
+    void UpdateBackpack(i32 iHero);
+    void HandleMonster(i32 iHero, i32 iMonster, i32 bRightMouse,
+                       i32 qualifier);
     // The quick army management (armyshortcuts.h) on slot of a hero.
-    bool DoArmyShortcut(int iHero, int slot, int qualifier);
+    bool DoArmyShortcut(i32 iHero, i32 slot, i32 qualifier);
     // Redraw both heroes after a change and send them to the other
     // player; the selection is gone.
     void Refresh();
     // The HD edition's buttons and modifier clicks on the dolls and
     // backpacks; each returns whether it took the message.
-    bool OnHDButton(int id, int qualifier, int& exitFlag);
-    bool OnHDArtifactClick(int side, int slot, int qualifier);
-    bool OnHDBackpackClick(int side, int index, int qualifier);
+    bool OnHDButton(i32 id, i32 qualifier, i32& exitFlag);
+    bool OnHDArtifactClick(i32 side, i32 slot, i32 qualifier);
+    bool OnHDBackpackClick(i32 side, i32 index, i32 qualifier);
     // The backpack window and the artifact picker of one hero; the wheel
     // over a hero's half turns that backpack; a middle click on a doll
     // slot opens the picker.
-    void OpenBackpackWindow(int side);
-    void OpenArtifactPicker(int side, int slot);
+    void OpenBackpackWindow(i32 side);
+    void OpenArtifactPicker(i32 side, i32 slot);
     bool OnHDWheel(const message& msg);
     // A right click on a backpack place of a hero the player may change.
-    bool OnHDBackpackRightClick(int side, int index);
+    bool OnHDBackpackRightClick(i32 side, i32 index);
     bool OnHDMiddleRelease(const message& msg);
     // The status line text of an HD button, NULL for other widgets.
-    const char* GetHDRolloverText(int codeY, int qualifier) const;
-    void GiveArmy(int from);
-    void MoveStackButton(int from, int slot, int qualifier);
-    void GiveArtifacts(int from, int qualifier);
-    void ExchangeArtifacts(int qualifier);
+    const char* GetHDRolloverText(i32 codeY, i32 qualifier) const;
+    void GiveArmy(i32 from);
+    void MoveStackButton(i32 from, i32 slot, i32 qualifier);
+    void GiveArtifacts(i32 from, i32 qualifier);
+    void ExchangeArtifacts(i32 qualifier);
     bool CanModBoth();
-    void handle_artifact_click(long side, long id, bool right_click);
-    void handle_backpack_click(long side, long id, bool right_click);
+    void handle_artifact_click(i32 side, i32 id, bool right_click);
+    void handle_backpack_click(i32 side, i32 id, bool right_click);
 
 public:
     void SwapMons();
     void ViewMon();
 private:
-    void SetRolloverText(int codeY, int qualifier);
+    void SetRolloverText(i32 codeY, i32 qualifier);
 public:
     void Update();
     void HandleHeroUpdateMsg(CNetMsg* pNetMsg);
-    void OnWidgetDeselect(message& msg, int& exitFlag);
+    void OnWidgetDeselect(message& msg, i32& exitFlag);
     void OnReceiveFromAlly();
     void OnGiveMeStuffMsg();
-    bool CanModHero(int hero);
+    bool CanModHero(i32 hero);
 };
 
 #endif

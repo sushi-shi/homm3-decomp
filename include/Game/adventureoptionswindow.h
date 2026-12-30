@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 
 class textWidget;
@@ -26,11 +27,11 @@ public:
 
     TAdventureOptionsWindow();
     virtual ~TAdventureOptionsWindow();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
 private:
     textWidget* RolloverWidget;
-    int convertID2HelpID(int id) const;
+    i32 convertID2HelpID(i32 id) const;
 };
 
 // HD's quick menu (a middle click on the map, or F5): a column of
@@ -57,9 +58,9 @@ public:
         MAP_GRID_ID = 15
     };
 
-    TQuickMenuWindow(int x, int y);
+    TQuickMenuWindow(i32 x, i32 y);
     virtual ~TQuickMenuWindow();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
 private:
     enum {
@@ -73,13 +74,13 @@ private:
         CLEAR_BOTTOM = 246
     };
     struct TItem {
-        int id;
+        i32 id;
         const char* sprite;
         // A switch shows frame 2 when on.
         bool on;
     };
     static std::vector<TItem> Items();
-    static int Height(int itemCount);
+    static i32 Height(i32 itemCount);
 };
 
 #endif

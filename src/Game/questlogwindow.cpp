@@ -31,9 +31,9 @@
 #include "winmgr.h"
 
 static TQuestLogWindow* g_questLogWnd;
-static bool DoQuestList(int player);
+static bool DoQuestList(i32 player);
 
-static void QuestSliderCallback(int state, heroWindow* parent_window)
+static void QuestSliderCallback(i32 state, heroWindow* parent_window)
 {
     g_questLogWnd->m_firstVisibleQuest = state;
     g_questLogWnd->UpdateQuestLocators();
@@ -105,13 +105,13 @@ TQuestLogWindow::~TQuestLogWindow()
 
 // The slider gives the top entry in the filtered list. Decode the
 // map object at that position plus the visible row number.
-void TQuestLogWindow::UpdateQuestLocator(int i)
+void TQuestLogWindow::UpdateQuestLocator(i32 i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
 
     if (m_firstVisibleQuest + i < m_questLogList.size()) {
-        int quest = m_questLogList[m_firstVisibleQuest + i];
+        i32 quest = m_questLogList[m_firstVisibleQuest + i];
 
         if (quest >= gpGame->worldMap.SeerHutList.size()) {
             quest -= gpGame->worldMap.SeerHutList.size();
@@ -124,20 +124,20 @@ void TQuestLogWindow::UpdateQuestLocator(int i)
 
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = i + 1;
-        msg.extra = reinterpret_cast<int>(gText);
+        msg.extra = reinterpret_cast<i32>(gText);
         BroadcastMessage(msg);
     }
 }
 
 void TQuestLogWindow::UpdateQuestLocators()
 {
-    for (int i = 0; i < QUEST_LOG_VISIBLE_ROWS; ++i)
+    for (i32 i = 0; i < QUEST_LOG_VISIBLE_ROWS; ++i)
         UpdateQuestLocator(i);
 }
 
-int TQuestLogWindow::WindowHandler(message& msg)
+i32 TQuestLogWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
     return TrueFalseDialogHandler(msg);
@@ -151,12 +151,12 @@ int TQuestLogWindow::WindowHandler(message& msg)
 //
 // A player who knows only hut 2 and guard 0 sees entries 2 and 3.
 // The slider clamps a nonpositive resolution to a single position.
-bool DoQuestLog(int player)
+bool DoQuestLog(i32 player)
 {
     if (gHDOptions.active)
         return DoQuestList(player);
 
-    int i;
+    i32 i;
     message msg;
 
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
@@ -166,7 +166,7 @@ bool DoQuestLog(int player)
     if (!g_questLogWnd)
         MemError();
 
-    int numberSeerHuts = gpGame->worldMap.SeerHutList.size();
+    i32 numberSeerHuts = gpGame->worldMap.SeerHutList.size();
     for (i = 0; i < numberSeerHuts; ++i) {
         TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
         if (hut.has_log_text() && hut.has_quest(player))
@@ -254,29 +254,29 @@ enum {
 static TQuestListWindow* g_questListWindow;
 
 // An icon the size of its picture.
-static iconWidget* NewQuestIcon(int x, int y, int id, const char* name,
-                                int frame)
+static iconWidget* NewQuestIcon(i32 x, i32 y, i32 id, const char* name,
+                                i32 frame)
 {
     iconWidget* icon = new iconWidget(x, y, 0, 0, id, name, frame);
     if (icon->Sprite) {
-        icon->width = static_cast<short>(icon->Sprite->GetWidth());
-        icon->height = static_cast<short>(icon->Sprite->GetHeight());
+        icon->width = static_cast<i16>(icon->Sprite->GetWidth());
+        icon->height = static_cast<i16>(icon->Sprite->GetHeight());
     }
     return icon;
 }
 
 // A picture the size of its bitmap.
-static bitmapBorder* NewQuestPicture(int x, int y, int id, const char* name)
+static bitmapBorder* NewQuestPicture(i32 x, i32 y, i32 id, const char* name)
 {
     bitmapBorder* picture =
         new bitmapBorder(x, y, 0, 0, id, name, widget::BITMAP_BORDER);
-    picture->width = static_cast<short>(picture->GetRealWidth());
-    picture->height = static_cast<short>(picture->GetRealHeight());
+    picture->width = static_cast<i16>(picture->GetRealWidth());
+    picture->height = static_cast<i16>(picture->GetRealHeight());
     return picture;
 }
 
-static textWidget* NewQuestLabel(int x, int y, int width, const char* fontName,
-                                 unsigned justify)
+static textWidget* NewQuestLabel(i32 x, i32 y, i32 width, const char* fontName,
+                                 u32 justify)
 {
     return new textWidget(x, y, width, QUEST_LIST_LABEL_HEIGHT, "", fontName,
                           font::PRIMARY, NO_WIDGET_ID, justify);
@@ -284,10 +284,10 @@ static textWidget* NewQuestLabel(int x, int y, int width, const char* fontName,
 
 // The requirement pictures of a quest are this wide; at most eight
 // artifacts and seven creature stacks are shown.
-int TQuestListWindow::GoalWidth(const type_quest* quest)
+i32 TQuestListWindow::GoalWidth(const type_quest* quest)
 {
-    int count = 0;
-    int i;
+    i32 count = 0;
+    i32 i;
     switch (quest->get_type()) {
     case eQuestAchieveExperienceLevel:
         return QUEST_LIST_SLOT_STEP;
@@ -306,13 +306,13 @@ int TQuestListWindow::GoalWidth(const type_quest* quest)
     case eQuestBelongToASpecificPlayer:
         return QUEST_LIST_WIDE_SLOT_STEP;
     case eQuestBringArtifacts:
-        count = static_cast<int>(
+        count = static_cast<i32>(
             static_cast<const type_artifact_quest*>(quest)->m_artifacts.size());
-        return min(count, static_cast<int>(ARTIFACT_SLOTS)) * QUEST_LIST_SLOT_STEP;
+        return min(count, static_cast<i32>(ARTIFACT_SLOTS)) * QUEST_LIST_SLOT_STEP;
     case eQuestBringCreatures:
-        count = static_cast<int>(
+        count = static_cast<i32>(
             static_cast<const type_creature_quest*>(quest)->m_counts.size());
-        return min(count, static_cast<int>(CREATURE_SLOTS))
+        return min(count, static_cast<i32>(CREATURE_SLOTS))
             * QUEST_LIST_WIDE_SLOT_STEP;
     case eQuestBringResources: {
         const type_resource_quest* resources =
@@ -331,20 +331,20 @@ int TQuestListWindow::GoalWidth(const type_quest* quest)
 // Every hut and guard whose quest the player has heard and can still
 // finish, in the order of the map's objects. A hut or guard is found by
 // the cell its object is entered from.
-void TQuestListWindow::CollectQuests(int player)
+void TQuestListWindow::CollectQuests(i32 player)
 {
     NewfullMap& map = gpGame->worldMap;
-    const int lowestLevel = gpGame->GetNumMapLevels() - 1;
-    for (int i = 0; i < static_cast<int>(map.Objects.size()); ++i) {
+    const i32 lowestLevel = gpGame->GetNumMapLevels() - 1;
+    for (i32 i = 0; i < static_cast<i32>(map.Objects.size()); ++i) {
         const CObject& object = map.Objects[i];
-        int x;
-        int y;
+        i32 x;
+        i32 y;
         object.FindTrigger(x, y);
-        const int z = object.z < lowestLevel ? object.z : lowestLevel;
+        const i32 z = object.z < lowestLevel ? object.z : lowestLevel;
         if (!map.contains(x, y, z))
             continue;
         const NewmapCell* cell = map.cell(x, y, z);
-        const unsigned long index = cell->get_map_extraInfo();
+        const u32 index = cell->get_map_extraInfo();
         TEntry entry;
         if (cell->get_map_object() == SEER && index < map.SeerHutList.size()) {
             const TSeerHut& hut = map.SeerHutList[index];
@@ -375,17 +375,17 @@ void TQuestListWindow::CollectQuests(int player)
 // stand on the row's bottom line, 90 rows down; the quest's frame goes
 // over the requirement, and the place and monster pictures, which take
 // clicks, over the frame.
-void TQuestListWindow::AddRow(int r, int frameWidth)
+void TQuestListWindow::AddRow(i32 r, i32 frameWidth)
 {
     TRow& row = m_row[r];
-    const int id = (r + 1) * ROW_ID_STEP;
-    const int top = QUEST_LIST_FIRST_ROW + r * QUEST_LIST_ROW_HEIGHT;
-    const int bottom = top + QUEST_LIST_ROW_HEIGHT;
-    int i;
+    const i32 id = (r + 1) * ROW_ID_STEP;
+    const i32 top = QUEST_LIST_FIRST_ROW + r * QUEST_LIST_ROW_HEIGHT;
+    const i32 bottom = top + QUEST_LIST_ROW_HEIGHT;
+    i32 i;
 
     row.place = NewQuestIcon(QUEST_LIST_PLACE_X, top, id + PLACE_ID,
                              "AVXseer0.def", 0);
-    row.place->y = static_cast<short>(bottom - row.place->height);
+    row.place->y = static_cast<i16>(bottom - row.place->height);
     row.name = new textWidget(QUEST_LIST_NAME_X, top, QUEST_LIST_NAME_WIDTH,
         QUEST_LIST_NAME_HEIGHT, "", "smalfont.fnt", font::PRIMARY,
         id + NAME_ID, font::BOTTOM_JUSTIFIED);
@@ -398,9 +398,9 @@ void TQuestListWindow::AddRow(int r, int frameWidth)
     // The level and the skills: a slot, the figure under it and the
     // skill's picture in it.
     for (i = -1; i < SKILL_SLOTS; ++i) {
-        const int x = QUEST_LIST_GOAL_X + (i < 0 ? 0 : i * QUEST_LIST_SLOT_STEP);
+        const i32 x = QUEST_LIST_GOAL_X + (i < 0 ? 0 : i * QUEST_LIST_SLOT_STEP);
         bitmapBorder* slot = NewQuestPicture(x, top, NO_WIDGET_ID, "artslot.pcx");
-        slot->y = static_cast<short>(
+        slot->y = static_cast<i16>(
             top + QUEST_LIST_LABELLED_SLOT_BOTTOM - slot->height);
         textWidget* label = NewQuestLabel(x, slot->y + slot->height - 1,
             slot->width, "smalfont.fnt",
@@ -423,7 +423,7 @@ void TQuestListWindow::AddRow(int r, int frameWidth)
 
     row.enemyHero = NewQuestPicture(QUEST_LIST_GOAL_X, top, NO_WIDGET_ID,
                                     akHeroTraits[0].m_large_portrait_name);
-    row.enemyHero->y = static_cast<short>(bottom - row.enemyHero->height);
+    row.enemyHero->y = static_cast<i16>(bottom - row.enemyHero->height);
     row.enemyHeroMark = NewQuestIcon(
         QUEST_LIST_GOAL_X + row.enemyHero->width - QUEST_LIST_MARK_SIZE,
         row.enemyHero->y + row.enemyHero->height - QUEST_LIST_MARK_SIZE,
@@ -433,32 +433,32 @@ void TQuestListWindow::AddRow(int r, int frameWidth)
 
     row.monster = NewQuestIcon(QUEST_LIST_GOAL_X, top, id + MONSTER_ID,
                                "TwCrPort.def", 0);
-    row.monster->y = static_cast<short>(bottom - row.monster->height);
+    row.monster->y = static_cast<i16>(bottom - row.monster->height);
     row.monsterMark = NewQuestIcon(
         QUEST_LIST_GOAL_X + row.monster->width - QUEST_LIST_MARK_SIZE,
         row.monster->y + row.monster->height - QUEST_LIST_MARK_SIZE,
         id + MONSTER_MARK_ID, "tpthchk.def", QUEST_LIST_MARK_FRAME);
 
     for (i = 0; i < ARTIFACT_SLOTS; ++i) {
-        const int x = QUEST_LIST_GOAL_X + i * QUEST_LIST_SLOT_STEP;
+        const i32 x = QUEST_LIST_GOAL_X + i * QUEST_LIST_SLOT_STEP;
         row.artifactSlots[i] = NewQuestPicture(x, top, NO_WIDGET_ID,
                                                "artslot.pcx");
         row.artifactSlots[i]->y =
-            static_cast<short>(bottom - row.artifactSlots[i]->height);
+            static_cast<i16>(bottom - row.artifactSlots[i]->height);
         row.artifacts[i] = NewQuestIcon(x + 2, top, NO_WIDGET_ID,
                                         "Artifact.def", 0);
         row.artifacts[i]->y =
-            static_cast<short>(bottom - 2 - row.artifacts[i]->height);
+            static_cast<i16>(bottom - 2 - row.artifacts[i]->height);
         Widgets.push_back(row.artifactSlots[i]);
         Widgets.push_back(row.artifacts[i]);
     }
 
     for (i = 0; i < CREATURE_SLOTS; ++i) {
-        const int x = QUEST_LIST_GOAL_X + i * QUEST_LIST_WIDE_SLOT_STEP;
+        const i32 x = QUEST_LIST_GOAL_X + i * QUEST_LIST_WIDE_SLOT_STEP;
         row.creatures[i] = NewQuestIcon(x, top, NO_WIDGET_ID,
                                         "TwCrPort.def", 0);
         row.creatures[i]->y =
-            static_cast<short>(bottom - row.creatures[i]->height);
+            static_cast<i16>(bottom - row.creatures[i]->height);
         row.creatureCounts[i] = NewQuestLabel(x,
             bottom - QUEST_LIST_LABEL_HEIGHT, row.creatures[i]->width,
             "verd10b.fnt", font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
@@ -467,7 +467,7 @@ void TQuestListWindow::AddRow(int r, int frameWidth)
     }
 
     for (i = 0; i < RESOURCE_SLOTS; ++i) {
-        const int x = QUEST_LIST_GOAL_X + i * QUEST_LIST_WIDE_SLOT_STEP;
+        const i32 x = QUEST_LIST_GOAL_X + i * QUEST_LIST_WIDE_SLOT_STEP;
         row.resources[i] = NewQuestIcon(x + QUEST_LIST_RESOURCE_X,
             top + QUEST_LIST_RESOURCE_Y, NO_WIDGET_ID, "RESOURCE.def", i);
         row.resourceAmounts[i] = NewQuestLabel(x,
@@ -479,11 +479,11 @@ void TQuestListWindow::AddRow(int r, int frameWidth)
 
     row.playerHero = NewQuestPicture(QUEST_LIST_GOAL_X, top, NO_WIDGET_ID,
                                      akHeroTraits[0].m_large_portrait_name);
-    row.playerHero->y = static_cast<short>(bottom - row.playerHero->height);
+    row.playerHero->y = static_cast<i16>(bottom - row.playerHero->height);
     Widgets.push_back(row.playerHero);
     row.crest = NewQuestIcon(QUEST_LIST_GOAL_X, top, NO_WIDGET_ID,
                              "CREST58.def", 0);
-    row.crest->y = static_cast<short>(bottom - row.crest->height);
+    row.crest->y = static_cast<i16>(bottom - row.crest->height);
     Widgets.push_back(row.crest);
 
     // The frame's picture is a box for the place and a box for the
@@ -492,9 +492,9 @@ void TQuestListWindow::AddRow(int r, int frameWidth)
         frameWidth, QUEST_LIST_FRAME_HEIGHT, id + FRAME_ID, "QuesLoFr.pcx",
         widget::BITMAP_BORDER);
     if (row.frame->width > row.frame->GetRealWidth())
-        row.frame->width = static_cast<short>(row.frame->GetRealWidth());
+        row.frame->width = static_cast<i16>(row.frame->GetRealWidth());
     if (row.frame->height > row.frame->GetRealHeight())
-        row.frame->height = static_cast<short>(row.frame->GetRealHeight());
+        row.frame->height = static_cast<i16>(row.frame->GetRealHeight());
     Widgets.push_back(row.frame);
 
     Widgets.push_back(row.place);
@@ -502,7 +502,7 @@ void TQuestListWindow::AddRow(int r, int frameWidth)
     Widgets.push_back(row.monsterMark);
 }
 
-TQuestListWindow::TQuestListWindow(int player)
+TQuestListWindow::TQuestListWindow(i32 player)
     : CAdvPopup(0, 0, 0, 0, SAVEBACK | DROP_SHADOW),
       m_rows(gScreen.height < kHDFullExtensionsHeight ? ROWS_SHORT_SCREEN
                                                       : ROWS_TALL_SCREEN),
@@ -510,9 +510,9 @@ TQuestListWindow::TQuestListWindow(int player)
 {
     g_questListWindow = this;
     CollectQuests(player);
-    const int count = static_cast<int>(m_entries.size());
-    int goalWidth = QUEST_LIST_SLOT_STEP;
-    int i;
+    const i32 count = static_cast<i32>(m_entries.size());
+    i32 goalWidth = QUEST_LIST_SLOT_STEP;
+    i32 i;
     for (i = 0; i < count; ++i)
         goalWidth = max(goalWidth, GoalWidth(m_entries[i].quest));
 
@@ -535,14 +535,14 @@ TQuestListWindow::TQuestListWindow(int player)
     for (i = 0; i < m_rows; ++i)
         AddRow(i, width - (QUEST_LIST_WINDOW_MARGIN - QUEST_LIST_FRAME_MARGIN));
 
-    const int sliderHeight = m_rows * QUEST_LIST_ROW_HEIGHT + 2;
+    const i32 sliderHeight = m_rows * QUEST_LIST_ROW_HEIGHT + 2;
     slider* scroll = new slider(width - QUEST_LIST_SLIDER_FROM_RIGHT,
         QUEST_LIST_SLIDER_Y, SLIDER_FRAME_SIZE, sliderHeight, SLIDER_ID,
         max(0, count - m_rows + 1), SliderMoved, slider::BROWN,
         QUEST_LIST_SLIDER_PAGE);
     Widgets.push_back(scroll);
-    const int closeX = width - QUEST_LIST_CLOSE_FROM_RIGHT;
-    const int closeY = QUEST_LIST_SLIDER_Y + sliderHeight + QUEST_LIST_CLOSE_GAP;
+    const i32 closeX = width - QUEST_LIST_CLOSE_FROM_RIGHT;
+    const i32 closeY = QUEST_LIST_SLIDER_Y + sliderHeight + QUEST_LIST_CLOSE_GAP;
     Widgets.push_back(NewQuestPicture(closeX - 1, closeY - 1, NO_WIDGET_ID,
                                       "box64x32.pcx"));
     button* close = new button(closeX, closeY, 0, 0, DIALOG_RETURN_CANCEL,
@@ -585,7 +585,7 @@ bool TQuestListWindow::Choose(type_point& origin)
 // Everything but the frame.
 void TQuestListWindow::HideRow(TRow& row)
 {
-    int i;
+    i32 i;
     row.place->hide();
     row.name->hide();
     row.days->hide();
@@ -625,16 +625,16 @@ void TQuestListWindow::HideRow(TRow& row)
 void TQuestListWindow::ShowEntry(TRow& row, const TEntry& entry)
 {
     const type_quest* quest = entry.quest;
-    int i;
-    int shown;
+    i32 i;
+    i32 shown;
 
-    const int bottom = row.place->y + row.place->height;
+    const i32 bottom = row.place->y + row.place->height;
     row.place->SetSprite(entry.picture.c_str());
     if (row.place->Sprite) {
-        row.place->width = static_cast<short>(row.place->Sprite->GetWidth());
-        row.place->height = static_cast<short>(row.place->Sprite->GetHeight());
+        row.place->width = static_cast<i16>(row.place->Sprite->GetWidth());
+        row.place->height = static_cast<i16>(row.place->Sprite->GetHeight());
     }
-    row.place->y = static_cast<short>(bottom - row.place->height);
+    row.place->y = static_cast<i16>(bottom - row.place->height);
     row.place->show();
     row.name->SetText(entry.name.c_str());
     row.name->show();
@@ -694,7 +694,7 @@ void TQuestListWindow::ShowEntry(TRow& row, const TEntry& entry)
     case eQuestBringArtifacts: {
         const std::vector<TArtifact>& artifacts =
             static_cast<const type_artifact_quest*>(quest)->m_artifacts;
-        for (i = 0; i < static_cast<int>(artifacts.size()) && i < ARTIFACT_SLOTS;
+        for (i = 0; i < static_cast<i32>(artifacts.size()) && i < ARTIFACT_SLOTS;
              ++i) {
             row.artifactSlots[i]->show();
             row.artifacts[i]->SetIconFrame(artifacts[i]);
@@ -705,8 +705,8 @@ void TQuestListWindow::ShowEntry(TRow& row, const TEntry& entry)
     case eQuestBringCreatures: {
         const type_creature_quest* creatures =
             static_cast<const type_creature_quest*>(quest);
-        for (i = 0; i < static_cast<int>(creatures->m_counts.size())
-                    && i < static_cast<int>(creatures->m_types.size())
+        for (i = 0; i < static_cast<i32>(creatures->m_counts.size())
+                    && i < static_cast<i32>(creatures->m_types.size())
                     && i < CREATURE_SLOTS;
              ++i) {
             row.creatures[i]->SetIconFrame(
@@ -757,14 +757,14 @@ void TQuestListWindow::ShowEntry(TRow& row, const TEntry& entry)
 // The quests from m_top; frames without a quest stay empty.
 void TQuestListWindow::ShowRows()
 {
-    for (int r = 0; r < m_rows; ++r) {
+    for (i32 r = 0; r < m_rows; ++r) {
         HideRow(m_row[r]);
-        if (m_top + r < static_cast<int>(m_entries.size()))
+        if (m_top + r < static_cast<i32>(m_entries.size()))
             ShowEntry(m_row[r], m_entries[m_top + r]);
     }
 }
 
-void TQuestListWindow::SliderMoved(int position, heroWindow*)
+void TQuestListWindow::SliderMoved(i32 position, heroWindow*)
 {
     if (!g_questListWindow)
         return;
@@ -780,9 +780,9 @@ const char* TQuestListWindow::HoverText(const widget* hit)
 {
     if (!hit || hit->id < ROW_ID_STEP)
         return "";
-    const int row = hit->id / ROW_ID_STEP - 1;
-    const int entry = m_top + row;
-    if (row >= m_rows || entry >= static_cast<int>(m_entries.size()))
+    const i32 row = hit->id / ROW_ID_STEP - 1;
+    const i32 entry = m_top + row;
+    if (row >= m_rows || entry >= static_cast<i32>(m_entries.size()))
         return "";
     const type_quest* quest = m_entries[entry].quest;
     const char* showOnMap = HDText("QuestLog.ShowOnMap", "Click to show on map");
@@ -813,9 +813,9 @@ const char* TQuestListWindow::HoverText(const widget* hit)
     }
 }
 
-int TQuestListWindow::WindowHandler(message& msg)
+i32 TQuestListWindow::WindowHandler(message& msg)
 {
-    const int result = CAdvPopup::WindowHandler(msg);
+    const i32 result = CAdvPopup::WindowHandler(msg);
     if (msg.id == MESSAGE_MOUSE_MOVE) {
         const char* text = HoverText(findWidgetPtr(msg.mouseX, msg.mouseY));
         if (strcmp(text, m_status->GetText()) != 0) {
@@ -833,9 +833,9 @@ int TQuestListWindow::WindowHandler(message& msg)
 
     // A place, its name or its days show the hut or guard; the monster
     // of a monster quest shows the monster.
-    const int row = msg.codeY / ROW_ID_STEP - 1;
+    const i32 row = msg.codeY / ROW_ID_STEP - 1;
     if (msg.codeY < ROW_ID_STEP || row >= m_rows
-        || m_top + row >= static_cast<int>(m_entries.size()))
+        || m_top + row >= static_cast<i32>(m_entries.size()))
         return result;
     const TEntry& entry = m_entries[m_top + row];
     type_point place;
@@ -864,9 +864,9 @@ int TQuestListWindow::WindowHandler(message& msg)
 // was. A chosen place becomes the map's view at once: the selected hero
 // stops as when the level is switched, and the level button follows the
 // view; the caller redraws the map.
-static bool DoQuestList(int player)
+static bool DoQuestList(i32 player)
 {
-    const int pointerFrame = gpMouseManager->GetFrame();
+    const i32 pointerFrame = gpMouseManager->GetFrame();
     const mouseManager::EPointerSet pointerSet = gpMouseManager->GetSet();
     gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
                                mouseManager::DEFAULT_SET);

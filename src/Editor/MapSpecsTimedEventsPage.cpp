@@ -17,7 +17,7 @@ namespace {
 TPlayerMask getPlayerPresentMask(const TGameMap& gameMap)
 {
     TPlayerMask mask;
-    for (unsigned int player = 0; player < kNumPlayers; player++)
+    for (u32 player = 0; player < kNumPlayers; player++)
         mask[player] = gameMap.isPlayerPresent(TPlayer(player));
     return mask;
 }
@@ -40,21 +40,21 @@ TMapSpecsTimedEventsPage::~TMapSpecsTimedEventsPage()
 // List an event by its first day (counted from 1) and name, after every
 // event that comes first on an earlier day, or on the same day with a lower
 // index; returns its item.
-int TMapSpecsTimedEventsPage::_addToEventListBox(unsigned int eventNum)
+i32 TMapSpecsTimedEventsPage::_addToEventListBox(u32 eventNum)
 {
     const TTimedEvent& event = _m_events[eventNum];
-    unsigned int firstOccurence = event.getFirstOccurence();
-    int pos;
+    u32 firstOccurence = event.getFirstOccurence();
+    i32 pos;
     for (pos = _m_eventsList.GetCount(); pos > 0; pos--) {
-        unsigned int prevEventNum = _m_eventsList.GetItemData(pos - 1);
-        unsigned int prevFirstOccurence = _m_events[prevEventNum].getFirstOccurence();
+        u32 prevEventNum = _m_eventsList.GetItemData(pos - 1);
+        u32 prevFirstOccurence = _m_events[prevEventNum].getFirstOccurence();
         if (firstOccurence > prevFirstOccurence
             || (firstOccurence == prevFirstOccurence && eventNum > prevEventNum))
             break;
     }
     CString name;
     name.Format(kTimedEventNameFmtStr, firstOccurence + 1, event.getName().c_str());
-    int index = _m_eventsList.InsertString(pos, name);
+    i32 index = _m_eventsList.InsertString(pos, name);
     _m_eventsList.SetItemData(index, eventNum);
     return index;
 }
@@ -95,7 +95,7 @@ BOOL TMapSpecsTimedEventsPage::OnInitDialog()
     _m_bModified = false;
     _m_events = _m_newMap.getTimedEvents();
     CPropertyPage::OnInitDialog();
-    for (unsigned int i = 0; i < _m_events.size(); i++)
+    for (u32 i = 0; i < _m_events.size(); i++)
         _addToEventListBox(i);
     _m_eventsList.SetCurSel(-1);
     _m_addButton.EnableWindow(_m_eventsList.GetCount() < TGameMap::s_kMaxTimedEvents);
@@ -118,7 +118,7 @@ void TMapSpecsTimedEventsPage::OnAddEventButton()
 {
     TEditTimedEventSheet sheet(this, getPlayerPresentMask(_m_newMap), _m_newMap.getVersion(), TTimedEvent());
     if (sheet.DoModal() == IDOK) {
-        unsigned int newEventNum = _m_events.size();
+        u32 newEventNum = _m_events.size();
         _m_events.push_back(sheet.getEvent());
         _m_eventsList.SetCurSel(_addToEventListBox(newEventNum));
         OnSelChangeEventsListbox();
@@ -130,8 +130,8 @@ void TMapSpecsTimedEventsPage::OnAddEventButton()
 
 void TMapSpecsTimedEventsPage::OnEditEventButton()
 {
-    int curSel = _m_eventsList.GetCurSel();
-    unsigned int eventNum = _m_eventsList.GetItemData(curSel);
+    i32 curSel = _m_eventsList.GetCurSel();
+    u32 eventNum = _m_eventsList.GetItemData(curSel);
     TEditTimedEventSheet sheet(this, getPlayerPresentMask(_m_newMap), _m_newMap.getVersion(), _m_events[eventNum]);
     if (sheet.DoModal() == IDOK) {
         _m_events[eventNum] = sheet.getEvent();
@@ -145,16 +145,16 @@ void TMapSpecsTimedEventsPage::OnEditEventButton()
 // select the item now at its place (or the last one).
 void TMapSpecsTimedEventsPage::OnRemoveEventButton()
 {
-    int curSel = _m_eventsList.GetCurSel();
-    unsigned int eventNum = _m_eventsList.GetItemData(curSel);
+    i32 curSel = _m_eventsList.GetCurSel();
+    u32 eventNum = _m_eventsList.GetItemData(curSel);
     _m_events.erase(_m_events.begin() + eventNum);
     _m_eventsList.DeleteString(curSel);
-    int count = _m_eventsList.GetCount();
+    i32 count = _m_eventsList.GetCount();
     if (count > 0) {
         if (count < TGameMap::s_kMaxTimedEvents)
             _m_addButton.EnableWindow(TRUE);
-        for (int i = 0; i < count; i++) {
-            unsigned int itemEventNum = _m_eventsList.GetItemData(i);
+        for (i32 i = 0; i < count; i++) {
+            u32 itemEventNum = _m_eventsList.GetItemData(i);
             if (itemEventNum > eventNum)
                 _m_eventsList.SetItemData(i, itemEventNum - 1);
         }
@@ -175,7 +175,7 @@ void TMapSpecsTimedEventsPage::OnRemoveAllEventButton()
 {
     if (_m_eventsList.GetCurSel() == LB_ERR)
         _m_eventsList.SetCurSel(0);
-    for (int count = _m_eventsList.GetCount(); count > 0; count--)
+    for (i32 count = _m_eventsList.GetCount(); count > 0; count--)
         OnRemoveEventButton();
 }
 
@@ -185,9 +185,9 @@ void TMapSpecsTimedEventsPage::OnSelChangeEventsListbox()
 {
     _m_editButton.EnableWindow(TRUE);
     _m_removeButton.EnableWindow(TRUE);
-    int count = _m_eventsList.GetCount();
-    int curSel = _m_eventsList.GetCurSel();
-    unsigned int eventNum = _m_eventsList.GetItemData(curSel);
+    i32 count = _m_eventsList.GetCount();
+    i32 curSel = _m_eventsList.GetCurSel();
+    u32 eventNum = _m_eventsList.GetItemData(curSel);
     if (curSel > 0)
         _m_moveUpButton.EnableWindow(_m_events[_m_eventsList.GetItemData(curSel - 1)].getFirstOccurence()
                                      == _m_events[eventNum].getFirstOccurence());
@@ -227,9 +227,9 @@ int TMapSpecsTimedEventsPage::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT n
 // sets the order of events on the same day, and relist it.
 void TMapSpecsTimedEventsPage::OnMoveUpButton()
 {
-    int curSel = _m_eventsList.GetCurSel();
-    unsigned int eventNum = _m_eventsList.GetItemData(curSel);
-    unsigned int prevEventNum = _m_eventsList.GetItemData(curSel - 1);
+    i32 curSel = _m_eventsList.GetCurSel();
+    u32 eventNum = _m_eventsList.GetItemData(curSel);
+    u32 prevEventNum = _m_eventsList.GetItemData(curSel - 1);
     swap(_m_events[eventNum], _m_events[prevEventNum]);
     _m_eventsList.SetItemData(curSel - 1, eventNum);
     _m_eventsList.DeleteString(curSel);
@@ -239,9 +239,9 @@ void TMapSpecsTimedEventsPage::OnMoveUpButton()
 
 void TMapSpecsTimedEventsPage::OnMoveDownButton()
 {
-    int curSel = _m_eventsList.GetCurSel();
-    unsigned int eventNum = _m_eventsList.GetItemData(curSel);
-    unsigned int nextEventNum = _m_eventsList.GetItemData(curSel + 1);
+    i32 curSel = _m_eventsList.GetCurSel();
+    u32 eventNum = _m_eventsList.GetItemData(curSel);
+    u32 nextEventNum = _m_eventsList.GetItemData(curSel + 1);
     swap(_m_events[eventNum], _m_events[nextEventNum]);
     _m_eventsList.SetItemData(curSel + 1, eventNum);
     _m_eventsList.DeleteString(curSel);

@@ -26,10 +26,10 @@
 #include "wingraph.h"
 #include "winmgr.h"
 
-static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine);
+static i32 AppInit(HINSTANCE hInst, HINSTANCE hPrev, i32 sw, LPSTR szCmdLine);
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg,
     WPARAM wParam, LPARAM lParam);
-static void SetMenus(HMENU menu, int enabled);
+static void SetMenus(HMENU menu, i32 enabled);
 static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam,
     LPARAM messageData);
 
@@ -38,7 +38,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 #ifdef _DEBUG
     // Debug only.
     // Report memory leaks when the game exits.
-    int tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
+    i32 tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
     tmpFlag |= _CRTDBG_LEAK_CHECK_DF;
     _CrtSetDbgFlag(tmpFlag);
 #endif
@@ -81,7 +81,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     return 0;
 }
 
-static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
+static i32 AppInit(HINSTANCE hInst, HINSTANCE hPrev, i32 sw, LPSTR szCmdLine)
 {
     WNDCLASSA cls;
     if (!hPrev) {
@@ -192,8 +192,8 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             }
             // The game reads the screen pixel under the pointer.
             POINT client;
-            client.x = static_cast<short>(LOWORD(lParam));
-            client.y = static_cast<short>(HIWORD(lParam));
+            client.x = static_cast<i16>(LOWORD(lParam));
+            client.y = static_cast<i16>(HIWORD(lParam));
             const POINT pixel = gpPresenter->ClientToGame(client);
             const LPARAM position = MAKELPARAM(pixel.x, pixel.y);
             if (MouseMessageHandler(hwnd, msg, wParam, position) == 0)
@@ -206,8 +206,8 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         case WM_MOUSEWHEEL: {
             // The wheel reports the pointer on the desktop.
             POINT client;
-            client.x = static_cast<short>(LOWORD(lParam));
-            client.y = static_cast<short>(HIWORD(lParam));
+            client.x = static_cast<i16>(LOWORD(lParam));
+            client.y = static_cast<i16>(HIWORD(lParam));
             if (msg == WM_MOUSEWHEEL)
                 ScreenToClient(hwnd, &client);
             const POINT pixel = gpPresenter->ClientToGame(client);
@@ -339,7 +339,7 @@ void Process1WindowsMessage()
 // WinHelp case. The command reaches HandleAppSpecificMenuCommands.
 LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    int command;
+    i32 command;
 
     command = LOWORD(wParam);
     switch (command) {
@@ -415,7 +415,7 @@ void KBChangeMenu(HMENU newMenu)
     }
 }
 
-void SetNoDialogMenus(int bEnabled)
+void SetNoDialogMenus(i32 bEnabled)
 {
     if (gbNoDialogMenusOn && !bEnabled)
         return;
@@ -427,19 +427,19 @@ void SetNoDialogMenus(int bEnabled)
     SetMenus(hmnuApp, bEnabled);
 }
 
-static void SetMenus(HMENU menu, int enabled)
+static void SetMenus(HMENU menu, i32 enabled)
 {
-    int index;
-    unsigned int statusIndex;
-    unsigned int commandId;
-    int count;
-    int changeItem;
-    unsigned int matchedIndex;
+    i32 index;
+    u32 statusIndex;
+    u32 commandId;
+    i32 count;
+    i32 changeItem;
+    u32 matchedIndex;
 
     count = GetMenuItemCount(menu);
     for (index = 0; index < count; index++) {
         commandId = GetMenuItemID(menu, index);
-        if (commandId == static_cast<unsigned int>(-1)) {
+        if (commandId == static_cast<u32>(-1)) {
             SetMenus(GetSubMenu(menu, index), enabled);
             changeItem = 0;
         } else {
@@ -466,7 +466,7 @@ static void SetMenus(HMENU menu, int enabled)
     }
 }
 
-unsigned long GameTime::Get()
+u32 GameTime::Get()
 {
 #if HOMM3_TEST_DRIVER
     if (TestDriverActive())
@@ -475,7 +475,7 @@ unsigned long GameTime::Get()
     return timeGetTime();
 }
 
-void GameTime::DelayTil(unsigned long time)
+void GameTime::DelayTil(u32 time)
 {
     while (!GameTime::IsPast(time)) {
         Process1WindowsMessage();
@@ -483,7 +483,7 @@ void GameTime::DelayTil(unsigned long time)
     }
 }
 
-void GameTime::Delay(int interval)
+void GameTime::Delay(i32 interval)
 {
     GameTime::DelayTil(GameTime::Get() + interval);
 }
@@ -520,7 +520,7 @@ HANDLE gEventHandle = NULL;
 
 // Unused. The color
 // cycling timer stays at zero.
-long lLastCycleColorsTickCount = 0;
+i32 lLastCycleColorsTickCount = 0;
 
 char gcCommandLine[61];
 
@@ -530,16 +530,16 @@ RECT rcTemp;
 
 // Unused. Neither
 // temporary coordinate is used.
-int iTempX;
+i32 iTempX;
 
-int iTempY;
+i32 iTempY;
 
 // Never read. Deactivation
 // records whether music was playing. Reactivation resumes the
 // stream without testing this flag.
 bool g_musicWasPlaying = false;
 
-int gbNoDialogMenusOn = 0;
+i32 gbNoDialogMenusOn = 0;
 
 // Unknown commands use the first row.
 SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {

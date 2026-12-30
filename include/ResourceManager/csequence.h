@@ -1,6 +1,7 @@
 #ifndef HOMM3_CSEQUENCE_H
 #define HOMM3_CSEQUENCE_H
 
+#include "fixed_ints.h"
 #include "cspriteframe.h"
 
 class CSprite;
@@ -8,20 +9,20 @@ class CSprite;
 // Only CSprite manages the sequence and its frame array.
 class CSequence {
 private:
-    int numFrames;
-    int allocatedFrames;
+    i32 numFrames;
+    i32 allocatedFrames;
     CSpriteFrame** f;
 
     friend class CSprite;
-    int AddFrame(const char* name);
-    int AddFrame(const char* name, int w, int h, unsigned char* data,
-                 int csize, TEncodingMethod encoding);
-    int AddFrame(const char* name, int w, int h, unsigned char* data,
-                 int csize, TEncodingMethod encoding,
-                 int CroppedWidth, int CroppedHeight, int CroppedX, int CroppedY);
-    int AddFrame(CSpriteFrame* frame);
+    i32 AddFrame(const char* name);
+    i32 AddFrame(const char* name, i32 w, i32 h, u8* data,
+                 i32 csize, TEncodingMethod encoding);
+    i32 AddFrame(const char* name, i32 w, i32 h, u8* data,
+                 i32 csize, TEncodingMethod encoding,
+                 i32 CroppedWidth, i32 CroppedHeight, i32 CroppedX, i32 CroppedY);
+    i32 AddFrame(CSpriteFrame* frame);
     CSequence();
-    CSequence(int num);
+    CSequence(i32 num);
     ~CSequence();
 };
 

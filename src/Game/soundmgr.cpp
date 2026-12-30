@@ -18,33 +18,33 @@
 #include "smackmgr.h"
 #include "terrain.h"
 
-const int SAMPLE_WAIT_MS = 4000;
-const int LAUNCHED_SAMPLE_WAIT_MS = 10000;
+const i32 SAMPLE_WAIT_MS = 4000;
+const i32 LAUNCHED_SAMPLE_WAIT_MS = 10000;
 
 // launch_sample hands the sample and timeout to a worker that waits
 // for playback to finish, releases the resource and deletes this packet.
 struct LaunchedSample {
     SAMPLE2 m_sample2;
-    int m_maxTime;
+    i32 m_maxTime;
 };
 
 // A stopped track keeps its playback position under its file name.
 struct MP3ResumePosition {
     char m_name[260];
-    int m_position;
+    i32 m_position;
 };
 
 // MemorySample scans each channel's slots for a free handle. When all
 // are busy, m_next chooses the handle to interrupt.
 struct SampleChannelStruct {
-    int m_first;
-    int m_end;   // one past the last slot
-    int m_next;  // the round-robin steal cursor
+    i32 m_first;
+    i32 m_end;   // one past the last slot
+    i32 m_next;  // the round-robin steal cursor
 };
 
-int g_soundSampleRate = 44100;
-int g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_16;
-int g_soundOutputChannels = 2;
+i32 g_soundSampleRate = 44100;
+i32 g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_16;
+i32 g_soundOutputChannels = 2;
 // There is room for fourteen handles, but the game requests only twelve.
 //
 //    channel     0   1     2           3
@@ -60,28 +60,28 @@ const char* const ambientFile[AMBIENT_MUSIC_UNDERGROUND - AMBIENT_MUSIC_WATER + 
 };
 // Remember the original volume of each sample before applying the
 // player's sound setting.
-short iLastVolume[SAMPLE_HANDLE_CAPACITY];
+i16 iLastVolume[SAMPLE_HANDLE_CAPACITY];
 HSTREAM MP3stream;
-int currentLoop;
-int waitingLoop;
+i32 currentLoop;
+i32 waitingLoop;
 MP3ResumePosition g_savedMp3ResumePositions[50];
 PCMWAVEFORMAT g_driverFormat;
 
-const int g_musicFadeSteps = 10;
+const i32 g_musicFadeSteps = 10;
 
 // Close gives the sample workers up to one second to finish.
-int g_sampleWorkerCount = 0;
-int g_sampleWasPlaying[SAMPLE_HANDLE_CAPACITY] = {0};
+i32 g_sampleWorkerCount = 0;
+i32 g_sampleWasPlaying[SAMPLE_HANDLE_CAPACITY] = {0};
 char currentStream[260] = {0};
 char waitingStream[260] = {0};
-int g_mp3ResumePositionCount = 0;
+i32 g_mp3ResumePositionCount = 0;
 
 void soundManager::SetMusicVolume()
 {
     if (gbNoSound)
         return;
 
-    int vol = ConvertVolume(MILES_MAX_VOLUME, VOLUME_TYPE_MUSIC);
+    i32 vol = ConvertVolume(MILES_MAX_VOLUME, VOLUME_TYPE_MUSIC);
 
     EnterCriticalSection(&gpSoundManager->section_MP3_change);
     EnterCriticalSection(&gpSoundManager->section_sound_call);
@@ -112,9 +112,9 @@ void soundManager::SetMusicVolume()
 // result to the Miles range. The original used N + 1 tenths: the first
 // setting played at two tenths and the top two settings both reached
 // the Miles maximum.
-int soundManager::ConvertVolume(int iVolumeValue, int iVolumeType)
+i32 soundManager::ConvertVolume(i32 iVolumeValue, i32 iVolumeType)
 {
-    int result = 0;
+    i32 result = 0;
     if (iVolumeType == VOLUME_TYPE_MUSIC) {
         if (gConfig.musicOn >= 1 && gConfig.musicOn <= VOLUME_STEPS) {
             result = iVolumeValue * gConfig.musicOn / VOLUME_STEPS;
@@ -161,7 +161,7 @@ soundManager::soundManager()
 static HDIGDRIVER openSound()
 {
     HDIGDRIVER driver;
-    int openResult;
+    i32 openResult;
     char description[128];
 
     AIL_set_preference(DIG_USE_WAVEOUT, 0);
@@ -171,14 +171,14 @@ static HDIGDRIVER openSound()
     while (g_soundSampleRate >= 11025) {
         g_driverFormat.wf.wFormatTag = 1;
         g_driverFormat.wf.nChannels =
-            static_cast<unsigned short>(g_soundOutputChannels);
+            static_cast<u16>(g_soundOutputChannels);
         g_driverFormat.wf.nSamplesPerSec = g_soundSampleRate;
         g_driverFormat.wf.nAvgBytesPerSec =
             g_soundSampleRate * (g_soundBitsPerSample / 8) * g_soundOutputChannels;
-        g_driverFormat.wf.nBlockAlign = static_cast<unsigned short>(
+        g_driverFormat.wf.nBlockAlign = static_cast<u16>(
             (g_soundBitsPerSample / 8) * g_soundOutputChannels);
         g_driverFormat.wBitsPerSample =
-            static_cast<unsigned short>(g_soundBitsPerSample);
+            static_cast<u16>(g_soundBitsPerSample);
 
         // Obtain the Miles window before opening the driver.
         AIL_HWND();
@@ -217,7 +217,7 @@ static HDIGDRIVER openSound()
 }
 
 // Bind both movie decoders to the same Miles device as the game sounds.
-int soundManager::Open(int newPriority)
+i32 soundManager::Open(i32 newPriority)
 {
     m_currentTerrainMusic = AMBIENT_MUSIC_NONE;
     memset(&m_samplesEnabled, 0,
@@ -258,7 +258,7 @@ void soundManager::AllocateSampleHandles()
     if (!ds)
         return;
 
-    int count;
+    i32 count;
     for (count = 0; count < 12; ++count) {
         m_sampleHandles[count] = AIL_allocate_sample_handle(ds);
         if (!m_sampleHandles[count])
@@ -270,7 +270,7 @@ void soundManager::AllocateSampleHandles()
 
 void soundManager::Close()
 {
-    int i;
+    i32 i;
 
     if (status != STATUS_ACTIVE)
         return;
@@ -280,8 +280,8 @@ void soundManager::Close()
     VideoShutDown();
 
     if (!gbNoSound) {
-        const int timeoutMs = 1000;
-        const int pollMs = 50;
+        const i32 timeoutMs = 1000;
+        const i32 pollMs = 50;
         for (i = 0; i < timeoutMs / pollMs && g_sampleWorkerCount > 0; ++i) {
             DEBUG_TRACE(("Waiting %d msec for threads to close...",
                          (i + 1) * pollMs));
@@ -309,7 +309,7 @@ void soundManager::Close()
     gbNoSound = 1;
 }
 
-int soundManager::Main(message& msg)
+i32 soundManager::Main(message& msg)
 {
     return 0;
 }
@@ -325,7 +325,7 @@ void soundManager::ResumeSamples()
     if (m_playSounds == 0 && !gbGoSolo)
         return;
     EnterCriticalSection(&section_sound_call);
-    for (int i = 0; i < m_sampleNum; i++)
+    for (i32 i = 0; i < m_sampleNum; i++)
         if (g_sampleWasPlaying[i] && AIL_sample_status(m_sampleHandles[i]) == SMP_STOPPED)
             AIL_resume_sample(m_sampleHandles[i]);
     LeaveCriticalSection(&section_sound_call);
@@ -341,7 +341,7 @@ void soundManager::PauseSamples()
     if (m_playSounds == 0 && !gbGoSolo)
         return;
     EnterCriticalSection(&section_sound_call);
-    for (int i = 0; i < m_sampleNum; i++) {
+    for (i32 i = 0; i < m_sampleNum; i++) {
         g_sampleWasPlaying[i] = DigitalReport(m_sampleHandles[i], SAMPLE_INFO_PLAYING);
         AIL_stop_sample(m_sampleHandles[i]);
     }
@@ -349,7 +349,7 @@ void soundManager::PauseSamples()
     StopMP3();
 }
 
-void soundManager::StopAllSamples(int bStopMusicToo)
+void soundManager::StopAllSamples(i32 bStopMusicToo)
 {
     if (gbNoSound)
         return;
@@ -359,7 +359,7 @@ void soundManager::StopAllSamples(int bStopMusicToo)
         return;
     memset(g_sampleWasPlaying, 0, sizeof(g_sampleWasPlaying));
     EnterCriticalSection(&section_sound_call);
-    for (int i = 0; i < m_sampleNum; i++)
+    for (i32 i = 0; i < m_sampleNum; i++)
         AIL_end_sample(m_sampleHandles[i]);
     LeaveCriticalSection(&section_sound_call);
     if (bStopMusicToo)
@@ -375,13 +375,13 @@ void soundManager::StopSample(HSAMPLE inSample)
     LeaveCriticalSection(&section_sound_call);
 }
 
-void soundManager::WaitSample(HSAMPLE sample, int time)
+void soundManager::WaitSample(HSAMPLE sample, i32 time)
 {
     if (SoundsPlayWithoutWaiting())
         return;
     if (time < 0)
         time = SAMPLE_WAIT_MS;
-    unsigned long deadline = GameTime::Get() + time;
+    u32 deadline = GameTime::Get() + time;
     while (gpSoundManager->DigitalReport(sample, SAMPLE_INFO_PLAYING)
            && !GameTime::IsPast(deadline)) {
         Process1WindowsMessage();
@@ -391,7 +391,7 @@ void soundManager::WaitSample(HSAMPLE sample, int time)
 
 // Retail bug: the switch runs once per allocated slot, always on the same
 // sample. The handle comparison controls only which volume is remembered.
-void soundManager::ModifySample(HSAMPLE inSample, short sFunction, long value)
+void soundManager::ModifySample(HSAMPLE inSample, i16 sFunction, i32 value)
 {
     if (gbNoSound)
         return;
@@ -401,9 +401,9 @@ void soundManager::ModifySample(HSAMPLE inSample, short sFunction, long value)
         return;
     if (!m_samplesEnabled)
         return;
-    int found = -1;
+    i32 found = -1;
     EnterCriticalSection(&section_sound_call);
-    for (int i = 0; i < m_sampleNum; i++) {
+    for (i32 i = 0; i < m_sampleNum; i++) {
         if (inSample == m_sampleHandles[i])
             found = i;
         switch (sFunction) {
@@ -411,7 +411,7 @@ void soundManager::ModifySample(HSAMPLE inSample, short sFunction, long value)
         case SAMPLE_MODIFY_RESTORE_VOLUME:
             AIL_set_sample_volume(inSample, ConvertVolume(value, VOLUME_TYPE_SOUND));
             if (found >= 0)
-                iLastVolume[found] = static_cast<short>(value);
+                iLastVolume[found] = static_cast<i16>(value);
             break;
         case SAMPLE_MODIFY_START:
             AIL_start_sample(inSample);
@@ -423,7 +423,7 @@ void soundManager::ModifySample(HSAMPLE inSample, short sFunction, long value)
 
 // Return the current volume or whether the sample is playing. Unknown
 // requests and invalid handles return zero.
-long soundManager::DigitalReport(HSAMPLE inSample, short operation)
+i32 soundManager::DigitalReport(HSAMPLE inSample, i16 operation)
 {
     if (gbNoSound)
         return 0;
@@ -432,7 +432,7 @@ long soundManager::DigitalReport(HSAMPLE inSample, short operation)
     if (!inSample)
         return 0;
 
-    long result = 0;
+    i32 result = 0;
     EnterCriticalSection(&section_sound_call);
     switch (operation) {
     case SAMPLE_INFO_VOLUME:
@@ -455,7 +455,7 @@ void soundManager::AdjustSoundVolumes()
         return;
     if (m_playSounds == 0 && !gbGoSolo)
         return;
-    for (int i = 1; i < m_sampleNum; i++) {
+    for (i32 i = 1; i < m_sampleNum; i++) {
         handle = m_sampleHandles[i];
         if (gConfig.soundOn) {
             if (DigitalReport(handle, SAMPLE_INFO_PLAYING))
@@ -475,7 +475,7 @@ void soundManager::AdjustMusicVolumes()
     SetMusicVolume();
 }
 
-void soundManager::SwitchAmbientMusic(int newMusicFileId)
+void soundManager::SwitchAmbientMusic(i32 newMusicFileId)
 {
     if (newMusicFileId >= AMBIENT_MUSIC_WATER
             && newMusicFileId <= AMBIENT_MUSIC_UNDERGROUND)
@@ -488,7 +488,7 @@ HSAMPLE soundManager::MemorySample(sample* sPtr)
     MemorySampleStructure* memSample;
     HSAMPLE handle;
     SampleChannelStruct* range;
-    int slot;
+    i32 slot;
 
     if (gbNoSound)
         return NULL;
@@ -526,7 +526,7 @@ HSAMPLE soundManager::MemorySample(sample* sPtr)
     }
 
     handle = m_sampleHandles[slot];
-    iLastVolume[slot] = static_cast<short>(memSample->memVolume);
+    iLastVolume[slot] = static_cast<i16>(memSample->memVolume);
     AIL_init_sample(handle);
     AIL_set_sample_file(handle, memSample->m_data, 0);
     AIL_set_sample_loop_count(handle, memSample->memLooping);
@@ -542,7 +542,7 @@ HSAMPLE soundManager::MemorySample(sample* sPtr)
     return handle;
 }
 
-int soundManager::MusicPlaying()
+i32 soundManager::MusicPlaying()
 {
     if (gbNoSound)
         return 0;
@@ -552,9 +552,9 @@ int soundManager::MusicPlaying()
 // The music thread can close or replace the stream at any time, and a
 // track that failed to open leaves no stream. Ask Miles only under the
 // sound lock and only with a stream.
-long soundManager::MusicStreamStatus()
+i32 soundManager::MusicStreamStatus()
 {
-    long status = MUSIC_STREAM_NONE;
+    i32 status = MUSIC_STREAM_NONE;
     EnterCriticalSection(&section_sound_call);
     if (MP3stream)
         status = AIL_stream_status(MP3stream);
@@ -587,7 +587,7 @@ SAMPLE2 LoadPlaySample(const char* cSampleName)
     return LoadPlaySampleOn(cSampleName, SOUND_CHANNEL_LOAD_PLAY);
 }
 
-SAMPLE2 LoadPlaySampleOn(const char* cSampleName, int channel)
+SAMPLE2 LoadPlaySampleOn(const char* cSampleName, i32 channel)
 {
     SAMPLE2 memSample;
     if (!cSampleName)
@@ -606,11 +606,11 @@ bool SampleIsPlaying(SAMPLE2 sample2)
         sample2.playSample, soundManager::SAMPLE_INFO_PLAYING) != 0;
 }
 
-void WaitEndSample(SAMPLE2 sample2, int iMilliWait)
+void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait)
 {
     if (iMilliWait < 0)
         iMilliWait = SAMPLE_WAIT_MS;
-    unsigned long lWaitTil = GameTime::Get() + iMilliWait;
+    u32 lWaitTil = GameTime::Get() + iMilliWait;
     if (sample2.playSample) {
         while (gpSoundManager->DigitalReport(
                    sample2.playSample, soundManager::SAMPLE_INFO_PLAYING)
@@ -625,7 +625,7 @@ void WaitEndSample(SAMPLE2 sample2, int iMilliWait)
 // Worker entry point for launch_sample.
 static void __cdecl waitEndSampleThread(void* arglist);
 
-void launch_sample(const char* sample_name, int max_time, int channel)
+void launch_sample(const char* sample_name, i32 max_time, i32 channel)
 {
     if (gbNoSound)
         return;
@@ -660,7 +660,7 @@ static void __cdecl waitEndSampleThread(void* arglist)
 {
     ++g_sampleWorkerCount;
     LaunchedSample* launched = static_cast<LaunchedSample*>(arglist);
-    int elapsed = 0;
+    i32 elapsed = 0;
     if (launched->m_sample2.playSample) {
         while (!bInShutDown && gpSoundManager->DigitalReport(
                    launched->m_sample2.playSample, soundManager::SAMPLE_INFO_PLAYING)
@@ -701,7 +701,7 @@ void GetMP3Position()
 {
     EnterCriticalSection(&gpSoundManager->section_MP3_change);
     EnterCriticalSection(&gpSoundManager->section_sound_call);
-    for (int slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
+    for (i32 slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
         if (strcmp(g_savedMp3ResumePositions[slot].m_name, currentStream) == 0) {
             AIL_set_stream_position(
                 MP3stream, g_savedMp3ResumePositions[slot].m_position);
@@ -732,11 +732,11 @@ void __cdecl ThreadResumeStream(void* nothing)
                 gpSoundManager->ConvertVolume(MILES_MAX_VOLUME, VOLUME_TYPE_MUSIC));
             if (volume != 0.0f) {
                 float currentVolume = 0.0f;
-                for (int step = 1; step < g_musicFadeSteps; ++step) {
+                for (i32 step = 1; step < g_musicFadeSteps; ++step) {
                     if (bInShutDown)
                         break;
                     currentVolume += volume / static_cast<float>(g_musicFadeSteps);
-                    AIL_set_stream_volume(MP3stream, static_cast<int>(currentVolume));
+                    AIL_set_stream_volume(MP3stream, static_cast<i32>(currentVolume));
                     AIL_serve();
                     LeaveCriticalSection(&gpSoundManager->section_sound_call);
                     Sleep(100);
@@ -760,7 +760,7 @@ void __cdecl ProcessStopAndPlayMP3(void* nothing)
 {
     char temp[100];
     EnterCriticalSection(&gpSoundManager->section_MP3_change);
-    int volume = gpSoundManager->ConvertVolume(MILES_MAX_VOLUME, VOLUME_TYPE_MUSIC);
+    i32 volume = gpSoundManager->ConvertVolume(MILES_MAX_VOLUME, VOLUME_TYPE_MUSIC);
     EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
     if (!waitingStream[0]) {
         LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
@@ -810,13 +810,13 @@ void __cdecl ProcessStopAndPlayMP3(void* nothing)
 
             if (!currentLoop) {
                 float currentVolume = 0.0f;
-                for (int step = 1; step < g_musicFadeSteps; ++step) {
+                for (i32 step = 1; step < g_musicFadeSteps; ++step) {
                     if (bInShutDown)
                         break;
                     currentVolume += static_cast<float>(volume)
                                    / static_cast<float>(g_musicFadeSteps);
                     AIL_set_stream_volume(
-                        MP3stream, static_cast<int>(currentVolume));
+                        MP3stream, static_cast<i32>(currentVolume));
                     LeaveCriticalSection(&gpSoundManager->section_sound_call);
                     Sleep(100);
                     EnterCriticalSection(&gpSoundManager->section_sound_call);
@@ -854,7 +854,7 @@ void SaveMP3Position()
     EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
     EnterCriticalSection(&gpSoundManager->section_sound_call);
 
-    int slot;
+    i32 slot;
     for (slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
         if (strcmp(g_savedMp3ResumePositions[slot].m_name, currentStream) == 0) {
             g_savedMp3ResumePositions[slot].m_position =
@@ -874,7 +874,7 @@ void SaveMP3Position()
     LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
 }
 
-void soundManager::StartMP3(const char* filename, int loopCount, bool bStopSamples)
+void soundManager::StartMP3(const char* filename, i32 loopCount, bool bStopSamples)
 {
     if (gbNoSound)
         return;
@@ -891,7 +891,7 @@ void soundManager::StartMP3(const char* filename, int loopCount, bool bStopSampl
             LeaveCriticalSection(&section_MP3_name_change);
             // A track that failed to open is not retried. The original
             // passed the missing stream to Miles.
-            long streamStatus = MusicStreamStatus();
+            i32 streamStatus = MusicStreamStatus();
             if (streamStatus != SMP_PLAYING
                 && streamStatus != MUSIC_STREAM_NONE) {
                 if (bStopSamples)
@@ -916,7 +916,7 @@ void soundManager::StartMP3(const char* filename, int loopCount, bool bStopSampl
     }
 }
 
-void soundManager::QueueMP3AfterSample(SAMPLE2 cue, const char* filename, int maxWaitMs)
+void soundManager::QueueMP3AfterSample(SAMPLE2 cue, const char* filename, i32 maxWaitMs)
 {
     CancelQueuedMP3();
     m_musicCue = cue;
@@ -970,12 +970,12 @@ void soundManager::ThreadStopMP3()
             static_cast<float>(AIL_stream_volume(MP3stream));
         if (originalVolume != 0.0f) {
             float currentVolume = originalVolume;
-            for (int step = 1; step < g_musicFadeSteps; ++step) {
+            for (i32 step = 1; step < g_musicFadeSteps; ++step) {
                 if (bInShutDown)
                     break;
                 currentVolume -= originalVolume / static_cast<float>(g_musicFadeSteps);
                 AIL_set_stream_volume(
-                    MP3stream, static_cast<int>(currentVolume));
+                    MP3stream, static_cast<i32>(currentVolume));
                 LeaveCriticalSection(&section_sound_call);
                 Sleep(100);
                 EnterCriticalSection(&section_sound_call);

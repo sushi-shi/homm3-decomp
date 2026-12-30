@@ -3,12 +3,14 @@
 #ifndef HOMM3_TIMER_H
 #define HOMM3_TIMER_H
 
+#include "fixed_ints.h"
+
 class CTimer
 {
 public:
     void start();
     void stop();
-    const int elapsed() const;
+    const i32 elapsed() const;
     const bool IsRunning() const;
     // oldmain enables the timer for debug startup.
     void enable()
@@ -25,9 +27,9 @@ public:
     }
 
 private:
-    unsigned int startTime;
-    unsigned int stopTime;
-    unsigned int elapsedTime;
+    u32 startTime;
+    u32 stopTime;
+    u32 elapsedTime;
     bool _IsRunning;
     bool enabled;
 };
@@ -53,7 +55,7 @@ inline void CTimer::stop()
 }
 
 // The save-game debug trace reads this value.
-inline const int CTimer::elapsed() const
+inline const i32 CTimer::elapsed() const
 {
     if (_IsRunning && enabled)
         return timeGetTime() - startTime;

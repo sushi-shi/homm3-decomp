@@ -5,6 +5,7 @@
 #ifndef HOMM3_EDITOR_VICTORYCONDITION_H
 #define HOMM3_EDITOR_VICTORYCONDITION_H
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 #include "artifact_type.h"
 #include "conditiontype.h"
@@ -50,7 +51,7 @@ public:
     bool getBAllowNormalVictory() const { return _m_bAllowNormalVictory; }
     bool getBAppliesToComputer() const { return _m_bAppliesToComputer; }
 
-    static TVictoryCondition* clone(const TVictoryCondition& vc, void* (*pfnAllocator)(unsigned int));
+    static TVictoryCondition* clone(const TVictoryCondition& vc, void* (*pfnAllocator)(u32));
     static bool equivalent(const TVictoryCondition& lhs, const TVictoryCondition& rhs);
 
 protected:
@@ -86,13 +87,13 @@ private:
 
 class TVCAccumulateCreature : public TVictoryCondition {
 public:
-    TVCAccumulateCreature(bool bAllowNormalVictory, bool bAppliesToComputer, TCreatureType creatureType, unsigned int quantity)
+    TVCAccumulateCreature(bool bAllowNormalVictory, bool bAppliesToComputer, TCreatureType creatureType, u32 quantity)
         : TVictoryCondition(bAllowNormalVictory, bAppliesToComputer), _m_creatureType(creatureType), _m_quantity(quantity) {}
 
     virtual void accept(TVisitor* pVisitor) const { pVisitor->visit(*this); }
 
     TCreatureType getCreatureType() const { return _m_creatureType; }
-    unsigned int getQuantity() const { return _m_quantity; }
+    u32 getQuantity() const { return _m_quantity; }
 
     friend bool operator==(const TVCAccumulateCreature& lhs, const TVCAccumulateCreature& rhs)
     {
@@ -103,18 +104,18 @@ public:
 
 private:
     TCreatureType _m_creatureType;
-    unsigned int _m_quantity;
+    u32 _m_quantity;
 };
 
 class TVCAccumulateResource : public TVictoryCondition {
 public:
-    TVCAccumulateResource(bool bAllowNormalVictory, bool bAppliesToComputer, TGameResourceType resourceType, unsigned int quantity)
+    TVCAccumulateResource(bool bAllowNormalVictory, bool bAppliesToComputer, TGameResourceType resourceType, u32 quantity)
         : TVictoryCondition(bAllowNormalVictory, bAppliesToComputer), _m_resourceType(resourceType), _m_quantity(quantity) {}
 
     virtual void accept(TVisitor* pVisitor) const { pVisitor->visit(*this); }
 
     TGameResourceType getResourceType() const { return _m_resourceType; }
-    unsigned int getQuantity() const { return _m_quantity; }
+    u32 getQuantity() const { return _m_quantity; }
 
     friend bool operator==(const TVCAccumulateResource& lhs, const TVCAccumulateResource& rhs)
     {
@@ -125,7 +126,7 @@ public:
 
 private:
     TGameResourceType _m_resourceType;
-    unsigned int _m_quantity;
+    u32 _m_quantity;
 };
 
 class TVCUpgradeTown : public TVictoryCondition {
@@ -298,7 +299,7 @@ public:
 
     virtual void accept(TVisitor* pVisitor) const = 0;
 
-    static TLossCondition* clone(const TLossCondition& lc, void* (*pfnAllocator)(unsigned int));
+    static TLossCondition* clone(const TLossCondition& lc, void* (*pfnAllocator)(u32));
     static bool equivalent(const TLossCondition& lhs, const TLossCondition& rhs);
 };
 
@@ -340,12 +341,12 @@ private:
 
 class TLCTimeExpires : public TLossCondition {
 public:
-    TLCTimeExpires(unsigned int numDays)
+    TLCTimeExpires(u32 numDays)
         : _m_numDays(numDays) {}
 
     virtual void accept(TVisitor* pVisitor) const { pVisitor->visit(*this); }
 
-    unsigned int getNumDays() const { return _m_numDays; }
+    u32 getNumDays() const { return _m_numDays; }
 
     friend bool operator==(const TLCTimeExpires& lhs, const TLCTimeExpires& rhs)
     {
@@ -353,7 +354,7 @@ public:
     }
 
 private:
-    unsigned int _m_numDays;
+    u32 _m_numDays;
 };
 
 #endif

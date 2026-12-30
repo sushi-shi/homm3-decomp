@@ -7,6 +7,7 @@
 #ifndef HOMM3_EDITOR_TOOLKITBASE_H
 #define HOMM3_EDITOR_TOOLKITBASE_H
 
+#include "fixed_ints.h"
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -23,7 +24,7 @@ protected:
 
 class TToolkitBaseToolBar : public CToolBarCtrl {
 public:
-    TToolkitBaseToolBar(CWnd* pParent, UINT id, unsigned int numRows);
+    TToolkitBaseToolBar(CWnd* pParent, UINT id, u32 numRows);
 
     CSize getSize() const
     {
@@ -42,7 +43,7 @@ private:
     bool _loadToolBar(UINT id);
 
     CBitmap _m_bitmap;
-    int _m_numBitmaps;
+    i32 _m_numBitmaps;
     HINSTANCE _m_hInst;
     HRSRC _m_hRsrc;
 };

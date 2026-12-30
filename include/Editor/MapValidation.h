@@ -8,6 +8,7 @@
 #ifndef HOMM3_EDITOR_MAPVALIDATION_H
 #define HOMM3_EDITOR_MAPVALIDATION_H
 
+#include "fixed_ints.h"
 #include "artifact_type.h"
 #include "Point.h"
 #include "Editor/Army.h"
@@ -41,17 +42,17 @@ public:
     virtual void visit(const TLCTimeExpires& lc);
 
 private:
-    static unsigned int _countCreatures(TCreatureType creatureType, const TArmy& army)
+    static u32 _countCreatures(TCreatureType creatureType, const TArmy& army)
     {
-        unsigned int count = 0;
-        for (unsigned int i = 0; i < army.size(); ++i)
+        u32 count = 0;
+        for (u32 i = 0; i < army.size(); ++i)
             if (army[i].getCreatureType() == creatureType)
                 count += army[i].getQuantity();
         return count;
     }
     static CString _createTownStr(const TTown& town, const TTilePoint& loc, bool bSecondLayer);
     CString _createHeroStr(const TBasicHero& hero, const TTilePoint& loc, bool bSecondLayer) const;
-    static CString _createTeamStr(unsigned int teamNum);
+    static CString _createTeamStr(u32 teamNum);
 
     void _addNote(const CString& note);
     bool _isArtifactOnMap(TArtifact whichArtifact, const TSeersHut* pExcludedHut = NULL) const;
@@ -60,7 +61,7 @@ private:
 
     const TGameMap& _m_map;
     CString _m_notes;
-    unsigned int _m_numNotes;
+    u32 _m_numNotes;
 };
 
 #endif

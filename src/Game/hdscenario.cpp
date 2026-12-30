@@ -44,29 +44,29 @@ bool HDScenarioExtensions()
 
 namespace {
 
-const int kScenarioSettingDefaults[SCENARIO_SETTING_COUNT] = {
+const i32 kScenarioSettingDefaults[SCENARIO_SETTING_COUNT] = {
     GAME_DIFFICULTY_EXPERT, 72, 2, 2, 0, 0, 2, 0,
     0, 0, 0, 1, 1, 1
 };
 
 } // namespace
 
-int ScenarioSettingDefault(EScenarioSetting setting)
+i32 ScenarioSettingDefault(EScenarioSetting setting)
 {
     return kScenarioSettingDefaults[setting];
 }
 
-int ScenarioSetting(EScenarioSetting setting)
+i32 ScenarioSetting(EScenarioSetting setting)
 {
-    const std::vector<int>& values = gHDOptions.scenarioSettings;
-    if (setting < static_cast<int>(values.size()))
+    const std::vector<i32>& values = gHDOptions.scenarioSettings;
+    if (setting < static_cast<i32>(values.size()))
         return values[setting];
     return kScenarioSettingDefaults[setting];
 }
 
-int RememberedDifficulty()
+i32 RememberedDifficulty()
 {
-    const int difficulty = ScenarioSetting(SCENARIO_SETTING_DIFFICULTY);
+    const i32 difficulty = ScenarioSetting(SCENARIO_SETTING_DIFFICULTY);
     if (difficulty < 0 || difficulty >= GAME_DIFFICULTY_COUNT)
         return kScenarioSettingDefaults[SCENARIO_SETTING_DIFFICULTY];
     return difficulty;
@@ -90,21 +90,21 @@ enum {
 
 // The sizes the window offers, in 36 x 36 level units, with their names.
 struct TMapSizeName {
-    int units;
+    i32 units;
     const char* name;
 };
 const TMapSizeName kMapSizes[] = {
     { 1, "S" }, { 2, "S+U" }, { 4, "M" }, { 8, "M+U" },
     { 9, "L" }, { 16, "XL" }, { 18, "L+U" }, { 32, "XL+U" }
 };
-const int kMapSizeCount = sizeof(kMapSizes) / sizeof(kMapSizes[0]);
+const i32 kMapSizeCount = sizeof(kMapSizes) / sizeof(kMapSizes[0]);
 
 // What a file of templates allows, as written.
 struct TTemplateLimits {
     bool read;
-    int players;
-    int minimumSize;
-    int maximumSize;
+    i32 players;
+    i32 minimumSize;
+    i32 maximumSize;
 };
 
 std::vector<TRandomMapTemplate> g_templates;
@@ -179,12 +179,12 @@ TTemplateLimits ReadTemplateLimits(const TRandomMapTemplate& entry)
     if (!sheet)
         return limits;
 
-    int humans = 0;
-    for (int row = TEMPLATE_FIRST_ROW; row < sheet->GetNumberOfRows(); ++row) {
+    i32 humans = 0;
+    for (i32 row = TEMPLATE_FIRST_ROW; row < sheet->GetNumberOfRows(); ++row) {
         const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
         if (values.size() > TEMPLATE_COLUMN_MAXIMUM_SIZE
                 && values[TEMPLATE_COLUMN_NAME] && values[TEMPLATE_COLUMN_NAME][0]
-                && !isspace(static_cast<unsigned char>(values[TEMPLATE_COLUMN_NAME][0]))) {
+                && !isspace(static_cast<u8>(values[TEMPLATE_COLUMN_NAME][0]))) {
             limits.minimumSize = min(limits.minimumSize,
                 atoi(values[TEMPLATE_COLUMN_MINIMUM_SIZE]));
             limits.maximumSize = max(limits.maximumSize,
@@ -193,7 +193,7 @@ TTemplateLimits ReadTemplateLimits(const TRandomMapTemplate& entry)
         }
         if (values.size() > TEMPLATE_COLUMN_HUMAN_START
                 && values[TEMPLATE_COLUMN_HUMAN_START]
-                && tolower(static_cast<unsigned char>(values[TEMPLATE_COLUMN_HUMAN_START][0])) == 'x') {
+                && tolower(static_cast<u8>(values[TEMPLATE_COLUMN_HUMAN_START][0])) == 'x') {
             ++humans;
             limits.players = max(limits.players, humans);
         }
@@ -202,7 +202,7 @@ TTemplateLimits ReadTemplateLimits(const TRandomMapTemplate& entry)
     return limits;
 }
 
-const TTemplateLimits& TemplateLimits(int index)
+const TTemplateLimits& TemplateLimits(i32 index)
 {
     if (g_templateLimits.size() != g_templates.size()) {
         TTemplateLimits unread;
@@ -214,9 +214,9 @@ const TTemplateLimits& TemplateLimits(int index)
     return g_templateLimits[index];
 }
 
-const char* MapSizeName(int units, char* buffer)
+const char* MapSizeName(i32 units, char* buffer)
 {
-    for (int i = 0; i < kMapSizeCount; ++i) {
+    for (i32 i = 0; i < kMapSizeCount; ++i) {
         if (kMapSizes[i].units == units)
             return kMapSizes[i].name;
     }
@@ -235,15 +235,15 @@ const std::vector<TRandomMapTemplate>& RandomMapTemplates()
 
 // The smallest offered size at least the template's minimum, and the
 // largest at most its maximum.
-TRandomMapTemplateRange RandomMapTemplateRange(int index, bool islands)
+TRandomMapTemplateRange RandomMapTemplateRange(i32 index, bool islands)
 {
     TRandomMapTemplateRange range;
     const std::vector<TRandomMapTemplate>& templates = RandomMapTemplates();
-    if (index < 0 || index >= static_cast<int>(templates.size()))
+    if (index < 0 || index >= static_cast<i32>(templates.size()))
         index = 0;
     const TTemplateLimits& limits = TemplateLimits(index);
-    int minimum = limits.minimumSize;
-    int maximum = limits.maximumSize;
+    i32 minimum = limits.minimumSize;
+    i32 maximum = limits.maximumSize;
     if (islands) {
         minimum *= 2;
         maximum *= 2;
@@ -251,7 +251,7 @@ TRandomMapTemplateRange RandomMapTemplateRange(int index, bool islands)
     range.players = limits.players;
     range.minimumSize = kMapSizes[kMapSizeCount - 1].units + 1;
     range.maximumSize = 0;
-    int i;
+    i32 i;
     for (i = 0; i < kMapSizeCount; ++i) {
         if (kMapSizes[i].units >= minimum) {
             range.minimumSize = kMapSizes[i].units;
@@ -267,10 +267,10 @@ TRandomMapTemplateRange RandomMapTemplateRange(int index, bool islands)
     return range;
 }
 
-std::string RandomMapTemplateCaption(int index, bool islands)
+std::string RandomMapTemplateCaption(i32 index, bool islands)
 {
     const std::vector<TRandomMapTemplate>& templates = RandomMapTemplates();
-    if (index <= 0 || index >= static_cast<int>(templates.size()))
+    if (index <= 0 || index >= static_cast<i32>(templates.size()))
         return templates[0].name;
     const TRandomMapTemplateRange range = RandomMapTemplateRange(index, islands);
     char text[400];
@@ -292,7 +292,7 @@ std::string RandomMapTemplateCaption(int index, bool islands)
     return text;
 }
 
-int RandomMapSizeUnits(int width, int levels)
+i32 RandomMapSizeUnits(i32 width, i32 levels)
 {
     return width * width * levels / (36 * 36);
 }
@@ -308,7 +308,7 @@ TRandomMapChoices& RandomMapChoices()
         read = true;
         choices.templateIndex = HDScenarioExtensions()
             ? ScenarioSetting(SCENARIO_SETTING_TEMPLATE) : 0;
-        for (int road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road) {
+        for (i32 road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road) {
             choices.roads[road] = !HDScenarioExtensions()
                 || ScenarioSetting(EScenarioSetting(SCENARIO_SETTING_DIRT_ROADS + road)) != 0;
         }
@@ -320,31 +320,31 @@ namespace {
 
 // The road draw has numbers of its own, so the game's sequence is not
 // touched (the generator seeds that sequence again anyway).
-int RoadDrawNumber()
+i32 RoadDrawNumber()
 {
-    static unsigned long state = 0;
+    static u32 state = 0;
     static bool seeded = false;
     if (!seeded) {
         seeded = true;
         state = GetTickCount();
     }
     state = state * 214013 + 2531011;
-    return static_cast<int>((state >> 16) & 0x7fff);
+    return static_cast<i32>((state >> 16) & 0x7fff);
 }
 
 } // namespace
 
-int DrawRandomMapRoadType()
+i32 DrawRandomMapRoadType()
 {
     const TRandomMapChoices& choices = RandomMapChoices();
-    const int number = RoadDrawNumber();
-    int allowed[RANDOM_MAP_ROAD_KINDS];
-    int count = 0;
-    for (int road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road) {
+    const i32 number = RoadDrawNumber();
+    i32 allowed[RANDOM_MAP_ROAD_KINDS];
+    i32 count = 0;
+    for (i32 road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road) {
         if (choices.roads[road])
             allowed[count++] = road;
     }
-    int kind;
+    i32 kind;
     switch (count) {
     case 3:
         kind = number % 3;
@@ -409,11 +409,11 @@ namespace {
 // does not read as such a date.
 std::string LocalDate(const std::string& utc)
 {
-    unsigned year;
-    unsigned month;
-    unsigned day;
-    unsigned hour;
-    unsigned minute;
+    u32 year;
+    u32 month;
+    u32 day;
+    u32 hour;
+    u32 minute;
     if (sscanf(utc.c_str(), "%u.%u.%u %u;%u", &year, &month, &day, &hour, &minute) != 5)
         return utc;
     SYSTEMTIME system;
@@ -497,7 +497,7 @@ std::string MapSaveName(const char* mapName, bool nested)
 namespace {
 
 class TTemplateList;
-void ScrollTemplateList(int state, heroWindow* window);
+void ScrollTemplateList(i32 state, heroWindow* window);
 
 // The list that drops from the Template box: rows of 25 pixels on HD's
 // frame (List18Fr.bmp), 18 at a time, with a slider beside them when
@@ -524,7 +524,7 @@ public:
         SLIDER_ID = 2
     };
 
-    TTemplateList(int screenX, int screenY, bool islands, int current)
+    TTemplateList(i32 screenX, i32 screenY, bool islands, i32 current)
         : CAdvPopup(screenX, screenY, LIST_WIDTH, LIST_HEIGHT, SAVEBACK),
           m_top(0),
           m_lit(-1),
@@ -533,8 +533,8 @@ public:
           m_gamePicture(NULL),
           m_frame(GetInterfaceArt("List18Fr.bmp"))
     {
-        const int count = static_cast<int>(RandomMapTemplates().size());
-        for (int i = 0; i < count; ++i)
+        const i32 count = static_cast<i32>(RandomMapTemplates().size());
+        for (i32 i = 0; i < count; ++i)
             m_captions.push_back(RandomMapTemplateCaption(i, islands));
         if (!m_rowPicture)
             m_gamePicture = ResourceManager::GetBitmap816("DiBoxBck.pcx");
@@ -561,33 +561,33 @@ public:
         ResourceManager::Dispose(m_gamePicture);
     }
 
-    int Choice() const { return m_choice; }
+    i32 Choice() const { return m_choice; }
 
-    void Scroll(int top)
+    void Scroll(i32 top)
     {
         m_top = top;
         DrawRows();
         DrawWindow(true);
     }
 
-    virtual void DrawWindow(bool update, int iLowID = MIN_WIDGET_ID,
-                            int iHighID = MAX_WIDGET_ID)
+    virtual void DrawWindow(bool update, i32 iLowID = MIN_WIDGET_ID,
+                            i32 iHighID = MAX_WIDGET_ID)
     {
         if (iLowID == MIN_WIDGET_ID && iHighID == MAX_WIDGET_ID)
             DrawRows();
         CAdvPopup::DrawWindow(update, iLowID, iHighID);
     }
 
-    virtual int WindowHandler(message& msg)
+    virtual i32 WindowHandler(message& msg)
     {
         if (msg.id == MESSAGE_MOUSE_MOVE) {
-            const int lit = RowAt(msg.mouseX, msg.mouseY);
+            const i32 lit = RowAt(msg.mouseX, msg.mouseY);
             if (lit != m_lit) {
                 m_lit = lit;
                 DrawWindow(true);
             }
         } else if (msg.id == MESSAGE_LEFT_BUTTON_DOWN) {
-            const int row = RowAt(msg.codeX, msg.codeY);
+            const i32 row = RowAt(msg.codeX, msg.codeY);
             if (row >= 0) {
                 m_choice = row;
                 button::PlayClickSound();
@@ -603,14 +603,14 @@ public:
 
 private:
     // The template at a screen point, or -1.
-    int RowAt(int screenX, int screenY) const
+    i32 RowAt(i32 screenX, i32 screenY) const
     {
-        const int rowX = screenX - x;
-        const int rowY = screenY - y;
+        const i32 rowX = screenX - x;
+        const i32 rowY = screenY - y;
         if (rowX < 0 || rowX >= ROW_WIDTH || rowY < 0 || rowY >= ROWS * ROW_HEIGHT)
             return -1;
-        const int row = m_top + rowY / ROW_HEIGHT;
-        return row < static_cast<int>(m_captions.size()) ? row : -1;
+        const i32 row = m_top + rowY / ROW_HEIGHT;
+        return row < static_cast<i32>(m_captions.size()) ? row : -1;
     }
 
     // Each row on a strip of the box's own picture (the game's dialog
@@ -620,21 +620,21 @@ private:
         TScreenView view(*this);
         const Bitmap816* picture = m_rowPicture ? m_rowPicture : m_gamePicture;
         // The box's picture ends in its arrow; only its left part is used.
-        const int pieceWidth = m_rowPicture ? 200 : 256;
-        for (int r = 0; r < ROWS; ++r) {
-            const int top = r * ROW_HEIGHT;
+        const i32 pieceWidth = m_rowPicture ? 200 : 256;
+        for (i32 r = 0; r < ROWS; ++r) {
+            const i32 top = r * ROW_HEIGHT;
             if (picture) {
-                const int pieceHeight = min(picture->GetHeight(), ROW_HEIGHT);
-                for (int dy = 0; dy < ROW_HEIGHT; dy += pieceHeight) {
-                    for (int dx = 0; dx < ROW_WIDTH; dx += pieceWidth) {
+                const i32 pieceHeight = min(picture->GetHeight(), ROW_HEIGHT);
+                for (i32 dy = 0; dy < ROW_HEIGHT; dy += pieceHeight) {
+                    for (i32 dx = 0; dx < ROW_WIDTH; dx += pieceWidth) {
                         picture->Draw(0, 0, min(pieceWidth, ROW_WIDTH - dx),
                                       min(pieceHeight, ROW_HEIGHT - dy),
                                       &view, dx, top + dy, false);
                     }
                 }
             }
-            const int index = m_top + r;
-            if (index < static_cast<int>(m_captions.size())) {
+            const i32 index = m_top + r;
+            if (index < static_cast<i32>(m_captions.size())) {
                 smallFont->DrawBoundedString(
                     m_captions[index].c_str(), &view, 5, top, ROW_WIDTH - 10, ROW_HEIGHT,
                     index == m_lit ? font::HEADING : font::PRIMARY,
@@ -648,23 +648,23 @@ private:
 
     std::vector<std::string> m_captions;
     std::vector<widget*> m_widgets;
-    int m_top;
-    int m_lit;
-    int m_choice;
+    i32 m_top;
+    i32 m_lit;
+    i32 m_choice;
     Bitmap816* m_rowPicture;
     Bitmap816* m_gamePicture;
     // The lines between the rows, drawn over them.
     Bitmap816* m_frame;
 };
 
-void ScrollTemplateList(int state, heroWindow* window)
+void ScrollTemplateList(i32 state, heroWindow* window)
 {
     static_cast<TTemplateList*>(window)->Scroll(state);
 }
 
 } // namespace
 
-int ChooseRandomMapTemplate(int screenX, int screenY, int current, bool islands)
+i32 ChooseRandomMapTemplate(i32 screenX, i32 screenY, i32 current, bool islands)
 {
     TTemplateList list(screenX, screenY, islands, current);
     list.DoModal(false);
@@ -675,18 +675,18 @@ int ChooseRandomMapTemplate(int screenX, int screenY, int current, bool islands)
 // Teams
 
 void NormalizeRandomMapTeams(const bool inPlay[kNumPlayers],
-                             unsigned char teamOfColour[kNumPlayers])
+                             u8 teamOfColour[kNumPlayers])
 {
-    unsigned char renumbered[kNumPlayers];
-    int next = 0;
-    int colour;
+    u8 renumbered[kNumPlayers];
+    i32 next = 0;
+    i32 colour;
     for (colour = 0; colour < kNumPlayers; ++colour)
         renumbered[colour] = teamOfColour[colour];
-    for (int team = 0; team < 256; ++team) {
+    for (i32 team = 0; team < 256; ++team) {
         bool used = false;
         for (colour = 0; colour < kNumPlayers; ++colour) {
             if (inPlay[colour] && teamOfColour[colour] == team) {
-                renumbered[colour] = static_cast<unsigned char>(next);
+                renumbered[colour] = static_cast<u8>(next);
                 used = true;
             }
         }
@@ -721,11 +721,11 @@ public:
     };
 
     TTeamSetupDialog(const bool inPlay[kNumPlayers],
-                     const unsigned char teamOfColour[kNumPlayers])
+                     const u8 teamOfColour[kNumPlayers])
         : TDialogBox(SAVEBACK | DROP_SHADOW)
     {
         m_columns = 0;
-        int colour;
+        i32 colour;
         for (colour = 0; colour < kNumPlayers; ++colour) {
             m_team[colour] = teamOfColour[colour];
             if (inPlay[colour])
@@ -733,13 +733,13 @@ public:
         }
         NormalizeRandomMapTeams(inPlay, m_team);
 
-        const int cellsWidth = max(CELL * m_columns, 63);
-        const int dialogWidth = cellsWidth + LABEL_WIDTH + 2 * MARGIN;
-        const int dialogHeight = 3 * MARGIN + 108 + CELL * m_columns;
+        const i32 cellsWidth = max(CELL * m_columns, 63);
+        const i32 dialogWidth = cellsWidth + LABEL_WIDTH + 2 * MARGIN;
+        const i32 dialogHeight = 3 * MARGIN + 108 + CELL * m_columns;
         Setup(gScreen.originX + (LAYOUT_WIDTH - dialogWidth) / 2,
               gScreen.originY + (LAYOUT_HEIGHT - dialogHeight) / 2,
               dialogWidth, dialogHeight);
-        const int left = (width - (cellsWidth + LABEL_WIDTH)) / 2;
+        const i32 left = (width - (cellsWidth + LABEL_WIDTH)) / 2;
         m_left = left;
 
         Add(new textWidget(MARGIN, MARGIN, width - 2 * MARGIN, 42,
@@ -747,14 +747,14 @@ public:
             font::PRIMARY, NO_WIDGET_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
         char text[64];
-        for (int team = 0; team < m_columns; ++team) {
-            const int rowY = 74 + CELL * team;
+        for (i32 team = 0; team < m_columns; ++team) {
+            const i32 rowY = 74 + CELL * team;
             sprintf(text, (*GameText)[GENERAL_TEXT_TEAM_NUMBER_FORMAT], team + 1);
             Add(new textWidget(left, rowY, LABEL_WIDTH, CELL, text, "smalfont.fnt",
                 font::PRIMARY, NO_WIDGET_ID,
                 font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
-            for (int column = 0; column < m_columns; ++column) {
-                const int cellX = left + LABEL_WIDTH + CELL * column;
+            for (i32 column = 0; column < m_columns; ++column) {
+                const i32 cellX = left + LABEL_WIDTH + CELL * column;
                 if (ResourceManager::FindOverrideFile("TeamPlSl.bmp"))
                     Add(new bitmapBorder(cellX, rowY, CELL, CELL, NO_WIDGET_ID,
                         "TeamPlSl.pcx", widget::BITMAP_BORDER));
@@ -765,7 +765,7 @@ public:
                     FIRST_CELL_ID + 10 * team + column));
             }
         }
-        for (int column = 0; column < m_columns; ++column) {
+        for (i32 column = 0; column < m_columns; ++column) {
             iconWidget* flag = new iconWidget(0, 0, FLAG_WIDTH, FLAG_HEIGHT,
                 FIRST_FLAG_ID + column, "itgflags.def");
             flag->SetIconFrame(m_colourOfColumn[column]);
@@ -786,17 +786,17 @@ public:
             delete m_widgets[w];
     }
 
-    const unsigned char* Teams() const { return m_team; }
+    const u8* Teams() const { return m_team; }
 
-    virtual int handle_message(message& msg)
+    virtual i32 handle_message(message& msg)
     {
         if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_SELECT
                 && msg.codeY >= FIRST_CELL_ID && msg.codeY < FIRST_CELL_ID + 10 * kNumPlayers) {
-            const int team = (msg.codeY - FIRST_CELL_ID) / 10;
-            const int column = (msg.codeY - FIRST_CELL_ID) % 10;
+            const i32 team = (msg.codeY - FIRST_CELL_ID) / 10;
+            const i32 column = (msg.codeY - FIRST_CELL_ID) % 10;
             if (column < m_columns && team < m_columns) {
                 button::PlayClickSound();
-                m_team[m_colourOfColumn[column]] = static_cast<unsigned char>(team);
+                m_team[m_colourOfColumn[column]] = static_cast<u8>(team);
                 PlaceFlag(column);
                 DrawWindow(true);
             }
@@ -812,30 +812,30 @@ private:
         AddWidget(w, APPEND_PRIORITY);
     }
 
-    void PlaceFlag(int column)
+    void PlaceFlag(i32 column)
     {
         widget* flag = GetWidget(FIRST_FLAG_ID + column);
         if (!flag)
             return;
         // Flags of columns not yet placed in a row start in the first.
-        int team = m_team[m_colourOfColumn[column]];
+        i32 team = m_team[m_colourOfColumn[column]];
         if (team >= m_columns)
             team = 0;
-        flag->x = static_cast<short>(m_left + LABEL_WIDTH + CELL * column + 11);
-        flag->y = static_cast<short>(74 + CELL * team + 8);
+        flag->x = static_cast<i16>(m_left + LABEL_WIDTH + CELL * column + 11);
+        flag->y = static_cast<i16>(74 + CELL * team + 8);
     }
 
     std::vector<widget*> m_widgets;
-    unsigned char m_team[kNumPlayers];
-    int m_colourOfColumn[kNumPlayers];
-    int m_columns;
-    int m_left;
+    u8 m_team[kNumPlayers];
+    i32 m_colourOfColumn[kNumPlayers];
+    i32 m_columns;
+    i32 m_left;
 };
 
 } // namespace
 
 bool SetupRandomMapTeams(const bool inPlay[kNumPlayers],
-                         unsigned char teamOfColour[kNumPlayers])
+                         u8 teamOfColour[kNumPlayers])
 {
     TTeamSetupDialog dialog(inPlay, teamOfColour);
     dialog.DoModal(false);

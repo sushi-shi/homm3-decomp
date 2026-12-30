@@ -15,16 +15,16 @@ public:
     t_net_file();
     t_net_file(CNetMsg* netMsg);
     virtual ~t_net_file();
-    virtual unsigned int read(void* data, unsigned int size);
-    virtual unsigned int write(const void* data, unsigned int size);
+    virtual u32 read(void* data, u32 size);
+    virtual u32 write(const void* data, u32 size);
 
-    unsigned int get_size() const { return m_position; }
+    u32 get_size() const { return m_position; }
     CNetMsg* get_net_message() const { return (CNetMsg*)m_buffer; }
 
     bool m_ownsBuffer;
     char* m_buffer;
-    unsigned int m_capacity;
-    unsigned int m_position;
+    u32 m_capacity;
+    u32 m_position;
 };
 
 t_net_file::t_net_file()
@@ -50,7 +50,7 @@ t_net_file::~t_net_file()
     }
 }
 
-unsigned int t_net_file::read(void* data, unsigned int size)
+u32 t_net_file::read(void* data, u32 size)
 {
     if (m_position + size > m_capacity) {
         size = m_capacity - m_position;
@@ -61,10 +61,10 @@ unsigned int t_net_file::read(void* data, unsigned int size)
 }
 
 // Grow by at least 100 bytes at a time and keep the portion already written.
-unsigned int t_net_file::write(const void* data, unsigned int size)
+u32 t_net_file::write(const void* data, u32 size)
 {
     if (m_position + size > m_capacity) {
-        unsigned int grown = m_capacity + 100;
+        u32 grown = m_capacity + 100;
         if (m_position + size > grown) {
             grown = m_position + size;
         }
@@ -95,7 +95,7 @@ t_complex_net_message::t_complex_net_message(eRS_Messages subType)
 // Finish writing before taking a pointer to the header. The buffer
 // may have moved while writing the payload.
 bool t_complex_net_message::transmit(
-    unsigned long dpid, bool compressMsg, bool guaranteed)
+    u32 dpid, bool compressMsg, bool guaranteed)
 {
     t_net_file outfile;
     outfile.write(&m_netmsg, sizeof(CNetMsg));
@@ -106,7 +106,7 @@ bool t_complex_net_message::transmit(
 }
 
 bool t_complex_net_message::transmit(
-    int toWho, bool compressMsg, bool guaranteed)
+    i32 toWho, bool compressMsg, bool guaranteed)
 {
     t_net_file outfile;
     outfile.write(&m_netmsg, sizeof(CNetMsg));

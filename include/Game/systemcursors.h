@@ -1,6 +1,7 @@
 #ifndef HOMM3_SYSTEMCURSORS_H
 #define HOMM3_SYSTEMCURSORS_H
 
+#include "fixed_ints.h"
 #include "platform.h"
 
 class CSprite;
@@ -26,7 +27,7 @@ public:
     // The cursor of a frame of a pointer set, made on first use at the
     // pointer scale of that moment; hotSpot is the frame's click point.
     // NULL when Windows cannot make it.
-    HCURSOR Get(CSprite& sprite, int set, int frame, POINT hotSpot);
+    HCURSOR Get(CSprite& sprite, i32 set, i32 frame, POINT hotSpot);
     // Destroy every cursor made; the next Get makes it again.
     void Clear();
 

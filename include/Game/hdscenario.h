@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "playercount.h"
 
 // The HD edition's additions to the new game window: the choices it
@@ -40,12 +41,12 @@ enum EScenarioSetting {
 // The value of a fresh installation: Expert difficulty; a medium map
 // with an underground level, two human players, no computer players, no
 // water and strong monsters; the first template; every road type.
-int ScenarioSettingDefault(EScenarioSetting setting);
+i32 ScenarioSettingDefault(EScenarioSetting setting);
 // The settings file's value, else the fresh installation's.
-int ScenarioSetting(EScenarioSetting setting);
+i32 ScenarioSetting(EScenarioSetting setting);
 // The difficulty chosen last; one outside the game's five counts as the
 // default.
-int RememberedDifficulty();
+i32 RememberedDifficulty();
 
 // The random map templates: the game's own rmg.txt first ("Default"),
 // then each folder of _HD3_Data\Templates that holds an rmg.txt, by name
@@ -66,19 +67,19 @@ const std::vector<TRandomMapTemplate>& RandomMapTemplates();
 // XL+U 32), rounded to the sizes the window offers. Islands double the
 // template's sizes, as the generator halves the map for them.
 struct TRandomMapTemplateRange {
-    int players;
-    int minimumSize;
-    int maximumSize;
-    bool Fits(int size) const
+    i32 players;
+    i32 minimumSize;
+    i32 maximumSize;
+    bool Fits(i32 size) const
     {
         return size >= minimumSize && size <= maximumSize;
     }
 };
-TRandomMapTemplateRange RandomMapTemplateRange(int index, bool islands);
+TRandomMapTemplateRange RandomMapTemplateRange(i32 index, bool islands);
 // The name as the window shows it: "Jebus Cross {{{(4p; M - XL+U)}}}".
-std::string RandomMapTemplateCaption(int index, bool islands);
+std::string RandomMapTemplateCaption(i32 index, bool islands);
 // The size unit of a map of that width with that many levels.
-int RandomMapSizeUnits(int width, int levels);
+i32 RandomMapSizeUnits(i32 width, i32 levels);
 
 // The random map choices kept for the session and in the settings file:
 // the template, by its place in the list, and the road types allowed.
@@ -89,7 +90,7 @@ enum ERandomMapRoad {
     RANDOM_MAP_ROAD_KINDS
 };
 struct TRandomMapChoices {
-    int templateIndex;
+    i32 templateIndex;
     bool roads[RANDOM_MAP_ROAD_KINDS];
 };
 // Read from the settings file the first time.
@@ -97,7 +98,7 @@ TRandomMapChoices& RandomMapChoices();
 // The one road type of a new map (a TRoadType), drawn among the kinds
 // allowed with one rand(): any of three, a coin between two, the only
 // one, or eRoadNone for none.
-int DrawRandomMapRoadType();
+i32 DrawRandomMapRoadType();
 
 // The names of a new random map, from its human players (the local
 // player alone outside multiplayer), the time (UTC) and the template:
@@ -124,16 +125,16 @@ std::string MapSaveName(const char* mapName, bool nested);
 // The list of templates that drops from the window's Template box, with
 // its top-left corner at a screen point. Returns the template picked, or
 // the current one when the player clicks elsewhere.
-int ChooseRandomMapTemplate(int screenX, int screenY, int current, bool islands);
+i32 ChooseRandomMapTemplate(i32 screenX, i32 screenY, i32 current, bool islands);
 // The team of each colour of a random map: a dialog with a row per team
 // and a column per colour in play; a click on a cell puts the column's
 // colour in that row. Returns true and the teams, numbered from 0 in
 // order, when the player confirms.
 bool SetupRandomMapTeams(const bool inPlay[kNumPlayers],
-                         unsigned char teamOfColour[kNumPlayers]);
+                         u8 teamOfColour[kNumPlayers]);
 // The teams of the colours in play numbered from 0, in the order of
 // their numbers.
 void NormalizeRandomMapTeams(const bool inPlay[kNumPlayers],
-                             unsigned char teamOfColour[kNumPlayers]);
+                             u8 teamOfColour[kNumPlayers]);
 
 #endif

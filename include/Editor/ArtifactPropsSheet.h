@@ -5,6 +5,7 @@
 
 #include <memory>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/ArtifactPropsGeneralPage.h"
 #include "Editor/TreasurePropsGuardiansPage.h"
@@ -16,7 +17,7 @@ public:
     TArtifactPropsSheet(CWnd* pParentWnd, TGameArtifact* pArtifact, EGameVersion mapVersion);
     virtual ~TArtifactPropsSheet();
 
-    virtual int DoModal();
+    virtual i32 DoModal();
     bool wasModified() const;
 
 protected:

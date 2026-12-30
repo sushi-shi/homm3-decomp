@@ -1,6 +1,8 @@
 #ifndef HOMM3_TESTDRIVER_H
 #define HOMM3_TESTDRIVER_H
 
+#include "fixed_ints.h"
+
 // The scripted test driver, built with the CMake option HOMM3_TEST_DRIVER.
 //
 // When the environment variable HOMM3_TEST_SCRIPT names a script, the
@@ -29,7 +31,7 @@
 bool TestDriverActive();
 
 // The virtual clock, in milliseconds.
-unsigned long TestDriverTime();
+u32 TestDriverTime();
 
 // The message pump made one pass.
 void TestDriverFrame();
@@ -43,7 +45,7 @@ bool TestDriverRejectsInput();
 
 // The pointer's position on the screen, in screen pixels, while a script
 // runs.
-bool TestDriverPointer(int& x, int& y);
+bool TestDriverPointer(i32& x, i32& y);
 
 // The "setup" command (testsetup.cpp): whether the words are one, and
 // carry it out. A window it opens stays open until the script closes it.

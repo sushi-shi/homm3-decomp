@@ -107,7 +107,7 @@ enum {
     CLIP_CURSOR_WHILE_CTRL = 1,
     CLIP_CURSOR_TOGGLED = 2
 };
-const int DRAG_MAP_NO_EDGE_SCROLL = 2;
+const i32 DRAG_MAP_NO_EDGE_SCROLL = 2;
 
 // Ctrl+Enter's choice with UI.ClipCursor 2, and the keys and window
 // states the confinement depends on.
@@ -133,7 +133,7 @@ RECT MonitorArea(HMONITOR monitor, bool workArea)
     return area;
 }
 
-bool KeyHeld(int key)
+bool KeyHeld(i32 key)
 {
     return (GetKeyState(key) & 0x8000) != 0;
 }
@@ -147,7 +147,7 @@ void SetDpiAwareness(bool scalesItself)
         return;
     typedef HRESULT(WINAPI * TSetProcessDpiAwareness)(int);
     typedef HANDLE(WINAPI * TSetThreadDpiAwarenessContext)(HANDLE);
-    const int PROCESS_PER_MONITOR_DPI_AWARE = 2;
+    const i32 PROCESS_PER_MONITOR_DPI_AWARE = 2;
     // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
     const HANDLE PER_MONITOR_AWARE_V2 = reinterpret_cast<HANDLE>(-4);
     HMODULE shcore = LoadLibraryA("shcore.dll");
@@ -164,12 +164,12 @@ void SetDpiAwareness(bool scalesItself)
         setThread(PER_MONITOR_AWARE_V2);
 }
 
-int PointerDpi()
+i32 PointerDpi()
 {
-    const int STANDARD_DPI = 96;
+    const i32 STANDARD_DPI = 96;
     if (!gHDOptions.active || gpPresenter->Resizable())
         return STANDARD_DPI;
-    int dpi = STANDARD_DPI;
+    i32 dpi = STANDARD_DPI;
     HDC screen = GetDC(NULL);
     if (screen) {
         dpi = GetDeviceCaps(screen, LOGPIXELSX);
@@ -203,8 +203,8 @@ void GameWindowShape(bool fullScreen, DWORD& style, DWORD& exStyle,
     style = resizable ? WS_OVERLAPPEDWINDOW | WS_VISIBLE : WINDOWED_WINDOW_STYLE;
     SetRect(&window, 0, 0, gScreen.width, gScreen.height);
     AdjustWindowRectEx(&window, style, TRUE, exStyle);
-    int width = window.right - window.left;
-    int height = window.bottom - window.top;
+    i32 width = window.right - window.left;
+    i32 height = window.bottom - window.top;
     if (resizable) {
         const RECT work = MonitorArea(monitor, true);
         if (width > work.right - work.left)
@@ -256,7 +256,7 @@ bool HandleWindowRules(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     if (!gHDOptions.active || hwnd != hwndApp)
         return false;
-    const bool repeated = (lParam & (1L << 30)) != 0;
+    const bool repeated = (lParam & (1 << 30)) != 0;
     switch (msg) {
     case WM_KEYDOWN:
     case WM_SYSKEYDOWN:

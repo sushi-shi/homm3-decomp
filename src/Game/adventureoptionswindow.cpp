@@ -99,12 +99,12 @@ TAdventureOptionsWindow::~TAdventureOptionsWindow()
 }
 
 // The sixth help row is unused. The OK button uses the seventh.
-int TAdventureOptionsWindow::convertID2HelpID(int id) const
+i32 TAdventureOptionsWindow::convertID2HelpID(i32 id) const
 {
     if (id < 0)
         return -1;
 
-    int helpID;
+    i32 helpID;
     switch (id) {
     case VIEW_WORLD_ID: helpID = 0; break;
     case VIEW_PUZZLE_ID: helpID = 1; break;
@@ -117,11 +117,11 @@ int TAdventureOptionsWindow::convertID2HelpID(int id) const
     return helpID;
 }
 
-int TAdventureOptionsWindow::WindowHandler(message& msg)
+i32 TAdventureOptionsWindow::WindowHandler(message& msg)
 {
-    static int lastIMHoverID = NO_WIDGET_ID;
+    static i32 lastIMHoverID = NO_WIDGET_ID;
 
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
@@ -131,7 +131,7 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            int helpID = convertID2HelpID(msg.codeY);
+            i32 helpID = convertID2HelpID(msg.codeY);
             if (helpID >= 0)
                 NormalDialog(gAdventureOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
@@ -154,14 +154,14 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = findWidget(msg.mouseX, msg.mouseY);
+        i32 hoverID = findWidget(msg.mouseX, msg.mouseY);
         if (hoverID != lastIMHoverID) {
             lastIMHoverID = hoverID;
             const char* rollover = "";
             if (hoverID != NO_WIDGET_ID) {
                 gpMouseManager->SetPointer(
                     mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
-                int helpID = convertID2HelpID(hoverID);
+                i32 helpID = convertID2HelpID(hoverID);
                 if (helpID >= 0)
                     rollover = gAdventureOptionsHelp[helpID].Rollover;
             } else {
@@ -219,12 +219,12 @@ std::vector<TQuickMenuWindow::TItem> TQuickMenuWindow::Items()
     return items;
 }
 
-int TQuickMenuWindow::Height(int itemCount)
+i32 TQuickMenuWindow::Height(i32 itemCount)
 {
     return 2 * MARGIN + (itemCount - 1) * BUTTON_STEP + BUTTON_HEIGHT;
 }
 
-TQuickMenuWindow::TQuickMenuWindow(int x, int y)
+TQuickMenuWindow::TQuickMenuWindow(i32 x, i32 y)
     : CAdvPopup(min(x, gScreen.width - CLEAR_RIGHT),
                 min(y, gScreen.height - CLEAR_BOTTOM),
                 WIDTH, Height(Items().size()), SAVEBACK | DROP_SHADOW)
@@ -251,13 +251,13 @@ TQuickMenuWindow::~TQuickMenuWindow()
         delete *it;
 }
 
-int TQuickMenuWindow::WindowHandler(message& msg)
+i32 TQuickMenuWindow::WindowHandler(message& msg)
 {
-    int result = CAdvPopup::WindowHandler(msg);
+    i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
-    int chosen = NO_ITEM;
+    i32 chosen = NO_ITEM;
     bool close = false;
     if (msg.id == MESSAGE_MIDDLE_BUTTON_UP
         || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX == 0)) {

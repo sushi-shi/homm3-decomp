@@ -33,17 +33,17 @@ namespace {
 //      24        135        246        357
 //  359                                [Default]
 //  418 [Load]    [Restart]  [Main]     [OK]
-const int OPTIONS_WIDTH = 481;
-const int OPTIONS_HEIGHT = 431;
-const int LEAVE_OPTIONS_HEIGHT = 491;
-const int LEAVE_BUTTONS_Y = 418;
+const i32 OPTIONS_WIDTH = 481;
+const i32 OPTIONS_HEIGHT = 431;
+const i32 LEAVE_OPTIONS_HEIGHT = 491;
+const i32 LEAVE_BUTTONS_Y = 418;
 
 bool HasLeaveButtons()
 {
     return gHDOptions.active && kHDCombatOptionsExtensions;
 }
 
-int OptionsHeight()
+i32 OptionsHeight()
 {
     return HasLeaveButtons() ? LEAVE_OPTIONS_HEIGHT : OPTIONS_HEIGHT;
 }
@@ -102,7 +102,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
                                      "somain.def", 1, 0, false, KEYCODE_M));
     }
 
-    int i;
+    i32 i;
     for (i = 0; i < VOLUME_STEPS; ++i)
         Widgets.push_back(new iconWidget(
             29 + i * (VOLUME_STEP_WIDTH + 1), 303,
@@ -283,7 +283,7 @@ TCombatOptionsWindow::~TCombatOptionsWindow()
         delete *it;
 }
 
-int TCombatOptionsWindow::convertID2HelpID(int id) const
+i32 TCombatOptionsWindow::convertID2HelpID(i32 id) const
 {
     if (id < 0)
         return -1;
@@ -294,7 +294,7 @@ int TCombatOptionsWindow::convertID2HelpID(int id) const
     return -1;
 }
 
-static void UpdateCombatOptions(int bFirstUpdate);
+static void UpdateCombatOptions(i32 bFirstUpdate);
 
 void TCombatOptionsWindow::DoModal()
 {
@@ -307,7 +307,7 @@ void TCombatOptionsWindow::DoModal()
 
 void TCombatOptionsWindow::HighlightCombatSpeed()
 {
-    for (int speed = ANIMATION_SPEED_0_ID; speed <= ANIMATION_SPEED_2_ID; ++speed)
+    for (i32 speed = ANIMATION_SPEED_0_ID; speed <= ANIMATION_SPEED_2_ID; ++speed)
         GetWidget(speed)->send_message(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
     GetWidget(gConfig.iCombatSpeed + ANIMATION_SPEED_0_ID)->send_message(
@@ -334,16 +334,16 @@ void TCombatOptionsWindow::HighlightMouseShadow()
 
 // Each change updates the controls immediately. DoModal writes preferences
 // once, on closing the dialog.
-int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
+i32 TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
 {
-    int i;
+    i32 i;
     bool exitFlag = false;
     PollSound();
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
                 || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            int helpID = g_combatOptionsScreen->convertID2HelpID(msg.codeY);
+            i32 helpID = g_combatOptionsScreen->convertID2HelpID(msg.codeY);
             // The leaving buttons have the help of the system options'.
             if (msg.codeY == TMainMenu::MAIN_MENU_ID)
                 NormalDialog(gSystemOptionsHelp[0].RightClick, NORMAL_DIALOG_POPUP);
@@ -366,7 +366,7 @@ int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_SELECT: {
-            int id = g_combatOptionsScreen->findWidget(msg.mouseX, msg.mouseY);
+            i32 id = g_combatOptionsScreen->findWidget(msg.mouseX, msg.mouseY);
             if (id >= TCombatOptionsWindow::AUTO_CREATURES_ID
                     && id <= TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID
                     && button::click_sample) {
@@ -661,14 +661,14 @@ int TCombatOptionsWindow::CombatOptionsWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-static void UpdateCombatOptions(int bFirstUpdate)
+static void UpdateCombatOptions(i32 bFirstUpdate)
 {
     if (!bFirstUpdate) {
         g_combatOptionsScreen->DrawWindow(true);
     }
 }
 
-int TCombatOptionsWindow::SpellBookCheckFrame() const
+i32 TCombatOptionsWindow::SpellBookCheckFrame() const
 {
     return m_queueSwitch ? m_queueShown : gConfig.AnimateSpellBook;
 }

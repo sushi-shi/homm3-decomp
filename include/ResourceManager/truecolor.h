@@ -1,6 +1,8 @@
 #ifndef HOMM3_TRUECOLOR_H
 #define HOMM3_TRUECOLOR_H
 
+#include "fixed_ints.h"
+
 // Every screen bitmap (Bitmap16Bit, the screen buffer among them) holds
 // pixels of one format, the same for the whole run:
 //
@@ -20,8 +22,8 @@
 // threads at once, reads it without a lock. Pointers to screen pixels
 // keep the type unsigned short* in the drawing interfaces; in the
 // 32-bit format they point at 32-bit pixels.
-typedef unsigned short TPixel16;
-typedef unsigned int TPixel32;
+typedef u16 TPixel16;
+typedef u32 TPixel32;
 
 // Whether the screen bitmaps hold 32-bit pixels.
 bool TrueColorScreen();
@@ -29,7 +31,7 @@ bool TrueColorScreen();
 void SetTrueColorScreen(bool trueColor);
 
 // Bytes in one screen pixel: 2 or 4.
-inline int ScreenPixelSize()
+inline i32 ScreenPixelSize()
 {
     return TrueColorScreen() ? 4 : 2;
 }
@@ -41,7 +43,7 @@ const TPixel32 kPixel32PaletteBits = 0xff000000;
 
 // An RGB565 colour in the 32-bit format. Each channel moves to the top
 // of its byte and the low bits stay zero: white 0xffff becomes 0xf8fcf8.
-inline TPixel32 Pixel32FromRGB565(unsigned int color)
+inline TPixel32 Pixel32FromRGB565(u32 color)
 {
     return ((color & 0xf800) << 8) | ((color & 0x7e0) << 5)
         | ((color & 0x1f) << 3);

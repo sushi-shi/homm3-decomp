@@ -55,10 +55,10 @@ void TCampaignMapWnd::initialUpdate()
         ResourceManager::GetBitmap16(pCampaign->getMapTraits().m_imageName));
     if (!_m_pMapImage.get())
         throw TRuntimeError();
-    unsigned int numScenarios = pCampaign->getMapTraits().m_numRegions;
+    u32 numScenarios = pCampaign->getMapTraits().m_numRegions;
     _m_regionImages.resize(numScenarios);
-    unsigned int scenario;
-    unsigned int color;
+    u32 scenario;
+    u32 color;
     for (scenario = 0; scenario < numScenarios; scenario++) {
         const TCampaignMapTraits::TRegionTraits& traits =
             pCampaign->getMapTraits().m_akRegionTraits[scenario];
@@ -103,15 +103,15 @@ void TCampaignMapWnd::_removeTool()
     _m_toolScenario = getNumRegions(pCampaign->getMapTraits());
 }
 
-void TCampaignMapWnd::_addTool(unsigned int scenario)
+void TCampaignMapWnd::_addTool(u32 scenario)
 {
     const TCampaign* pCampaign = _m_pClient->getCampaign();
     SCROLLINFO info;
     info.cbSize = sizeof(info);
     GetScrollInfo(SB_HORZ, &info, SIF_POS);
-    int x = info.nPos;
+    i32 x = info.nPos;
     GetScrollInfo(SB_VERT, &info, SIF_POS);
-    int y = info.nPos;
+    i32 y = info.nPos;
     const TCampaignMapTraits::TRegionTraits& traits =
         pCampaign->getMapTraits().m_akRegionTraits[scenario];
     const Bitmap816* pImage = _m_regionImages[scenario].m_selected[0].get();
@@ -133,21 +133,21 @@ void TCampaignMapWnd::_addTool(unsigned int scenario)
 //     |  +--------+                          |
 //     +--------------------------------------+
 //     image pixel = point - region offset + (x, y)
-unsigned int TCampaignMapWnd::_getScenario(const CPoint& point)
+u32 TCampaignMapWnd::_getScenario(const CPoint& point)
 {
     const TCampaign* pCampaign = _m_pClient->getCampaign();
     SCROLLINFO info;
     info.cbSize = sizeof(info);
     GetScrollInfo(SB_HORZ, &info, SIF_POS);
-    int x = info.nPos;
+    i32 x = info.nPos;
     GetScrollInfo(SB_VERT, &info, SIF_POS);
-    int y = info.nPos;
-    unsigned int scenario;
+    i32 y = info.nPos;
+    u32 scenario;
     for (scenario = 0; scenario < getNumRegions(pCampaign->getMapTraits()); scenario++) {
         const TCampaignMapTraits::TRegionTraits& traits =
             pCampaign->getMapTraits().m_akRegionTraits[scenario];
-        int imageX = point.x - traits.m_offsetX + x;
-        int imageY = point.y - traits.m_offsetY + y;
+        i32 imageX = point.x - traits.m_offsetX + x;
+        i32 imageY = point.y - traits.m_offsetY + y;
         const Bitmap816* pImage = _m_regionImages[scenario].m_selected[0].get();
         if (imageX >= 0 && imageX < pImage->GetWidth() && imageY >= 0 && imageY < pImage->GetHeight()
             && *pImage->GetMap(imageX, imageY) >= 10)
@@ -175,22 +175,22 @@ void TCampaignMapWnd::OnWindowPosChanged(WINDOWPOS* lpwndpos)
 {
     CWnd::OnWindowPosChanged(lpwndpos);
     if (!(lpwndpos->flags & SWP_NOSIZE) && lpwndpos->cx > 0 && lpwndpos->cy > 0) {
-        int edgeX = ::GetSystemMetrics(SM_CXEDGE);
-        int edgeY = ::GetSystemMetrics(SM_CYEDGE);
-        int width = max(lpwndpos->cx - 2 * edgeX, 0);
-        int height = max(lpwndpos->cy - 2 * edgeY, 0);
+        i32 edgeX = ::GetSystemMetrics(SM_CXEDGE);
+        i32 edgeY = ::GetSystemMetrics(SM_CYEDGE);
+        i32 width = max(lpwndpos->cx - 2 * edgeX, 0);
+        i32 height = max(lpwndpos->cy - 2 * edgeY, 0);
         if (width < kMapSize.cx || height < kMapSize.cy) {
-            int scrollBarWidth = ::GetSystemMetrics(SM_CXVSCROLL);
-            int scrollBarHeight = ::GetSystemMetrics(SM_CYHSCROLL);
+            i32 scrollBarWidth = ::GetSystemMetrics(SM_CXVSCROLL);
+            i32 scrollBarHeight = ::GetSystemMetrics(SM_CYHSCROLL);
             width = max(width - scrollBarWidth, 0);
             height = max(height - scrollBarHeight, 0);
         }
         SCROLLINFO info;
         info.cbSize = sizeof(info);
         GetScrollInfo(SB_HORZ, &info, SIF_POS);
-        int x = info.nPos;
+        i32 x = info.nPos;
         GetScrollInfo(SB_VERT, &info, SIF_POS);
-        int y = info.nPos;
+        i32 y = info.nPos;
         info.fMask = SIF_RANGE | SIF_PAGE | SIF_POS;
         info.nMin = 0;
         info.nMax = kMapSize.cx - 1;
@@ -208,8 +208,8 @@ void TCampaignMapWnd::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 {
     CWnd::OnWindowPosChanging(lpwndpos);
     if (!(lpwndpos->flags & SWP_NOSIZE) && lpwndpos->cx > 0 && lpwndpos->cy > 0) {
-        int edgeX = ::GetSystemMetrics(SM_CXEDGE);
-        int edgeY = ::GetSystemMetrics(SM_CYEDGE);
+        i32 edgeX = ::GetSystemMetrics(SM_CXEDGE);
+        i32 edgeY = ::GetSystemMetrics(SM_CYEDGE);
         lpwndpos->cx = min(lpwndpos->cx, kMapSize.cx + 2 * edgeX);
         lpwndpos->cy = min(lpwndpos->cy, kMapSize.cy + 2 * edgeY);
     }
@@ -227,7 +227,7 @@ void TCampaignMapWnd::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
     SCROLLINFO info;
     info.cbSize = sizeof(info);
     GetScrollInfo(SB_HORZ, &info, SIF_PAGE | SIF_POS);
-    int pos;
+    i32 pos;
     switch (nSBCode) {
     case SB_LINELEFT:
         pos = max(info.nPos - 10, 0);
@@ -270,7 +270,7 @@ void TCampaignMapWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
     SCROLLINFO info;
     info.cbSize = sizeof(info);
     GetScrollInfo(SB_VERT, &info, SIF_PAGE | SIF_POS);
-    int pos;
+    i32 pos;
     switch (nSBCode) {
     case SB_LINEUP:
         pos = max(info.nPos - 10, 0);
@@ -320,19 +320,19 @@ void TCampaignMapWnd::OnPaint()
     SCROLLINFO info;
     info.cbSize = sizeof(info);
     GetScrollInfo(SB_HORZ, &info, SIF_POS);
-    int x = info.nPos;
+    i32 x = info.nPos;
     GetScrollInfo(SB_VERT, &info, SIF_POS);
-    int y = info.nPos;
+    i32 y = info.nPos;
     CRect clipRect;
     dc.GetClipBox(&clipRect);
     _m_pMapImage->Draw(clipRect.left + x, clipRect.top + y, clipRect.Width(), clipRect.Height(), _m_bitmap.getPixels(),
                        clipRect.left, clipRect.top, _m_bitmap.getWidth(), _m_bitmap.getHeight(), _m_bitmap.getPitch(),
                        false);
-    for (unsigned int scenario = 0; scenario < getNumRegions(pCampaign->getMapTraits());
+    for (u32 scenario = 0; scenario < getNumRegions(pCampaign->getMapTraits());
          scenario++) {
         const TCampaignMapTraits::TRegionTraits& traits =
             pCampaign->getMapTraits().m_akRegionTraits[scenario];
-        int color = pCampaign->getScenario(scenario).getRegionColor();
+        i32 color = pCampaign->getScenario(scenario).getRegionColor();
         const Bitmap816* pImage;
         if (scenario == _m_selectedScenario)
             pImage = _m_regionImages[scenario].m_selected[color].get();
@@ -359,7 +359,7 @@ void TCampaignMapWnd::OnLButtonDown(UINT nFlags, CPoint point)
     const TCampaign* pCampaign = _m_pClient->getCampaign();
     if (pCampaign == NULL)
         return;
-    unsigned int scenario = _getScenario(point);
+    u32 scenario = _getScenario(point);
     if (scenario < getNumRegions(pCampaign->getMapTraits())
         && scenario != _m_selectedScenario) {
         _m_selectedScenario = scenario;
@@ -378,7 +378,7 @@ LRESULT TCampaignMapWnd::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
     const TCampaign* pCampaign = _m_pClient->getCampaign();
     if (pCampaign != NULL && message == WM_MOUSEMOVE) {
         CPoint point(lParam);
-        unsigned int scenario = _getScenario(point);
+        u32 scenario = _getScenario(point);
         if (scenario < getNumRegions(pCampaign->getMapTraits())) {
             if (scenario != _m_toolScenario) {
                 if (_m_toolScenario < getNumRegions(pCampaign->getMapTraits()))
@@ -442,8 +442,8 @@ void TCampaignMapWnd::OnContextMenu(CWnd* pWnd, CPoint point)
     if (popupMenu.CreatePopupMenu()) {
         CMenu menu;
         if (menu.LoadMenu(IDR_SCENARIO_MENU)) {
-            unsigned int numItems = menu.GetMenuItemCount();
-            for (unsigned int item = 0; item < numItems; item++) {
+            u32 numItems = menu.GetMenuItemCount();
+            for (u32 item = 0; item < numItems; item++) {
                 UINT id = menu.GetMenuItemID(item);
                 UINT state = menu.GetMenuState(item, MF_BYPOSITION);
                 CString text;
@@ -451,7 +451,7 @@ void TCampaignMapWnd::OnContextMenu(CWnd* pWnd, CPoint point)
                 popupMenu.AppendMenu(state, id, text);
             }
             menu.DestroyMenu();
-            unsigned int index = getFirstMenuItem(&popupMenu);
+            u32 index = getFirstMenuItem(&popupMenu);
             setMenuItemText(&popupMenu, index, kPropertiesStr);
             popupMenu.TrackPopupMenu(TPM_RIGHTBUTTON, point.x, point.y, GetParentFrame());
         }

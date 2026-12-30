@@ -7,6 +7,7 @@
 #ifndef HOMM3_EDITOR_MAINFRAME_H
 #define HOMM3_EDITOR_MAINFRAME_H
 
+#include "fixed_ints.h"
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -23,7 +24,7 @@ public:
     virtual BOOL DestroyWindow();
     virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
     virtual void GetMessageString(UINT nID, CString& rMessage) const;
-    virtual void ActivateFrame(int nCmdShow = -1);
+    virtual void ActivateFrame(i32 nCmdShow = -1);
 
 protected:
     virtual BOOL OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext);
@@ -42,12 +43,12 @@ private:
     virtual void hideObjectName();
     virtual void setObjectName(const char* name);
     virtual void setCurPlayer(TPlayer player);
-    virtual void setMapSize(unsigned int width, unsigned int height, bool bTwoLayer);
+    virtual void setMapSize(u32 width, u32 height, bool bTwoLayer);
 
     CStatusBar _m_statusBar;
     CToolBar _m_toolBar;
     CToolBar _m_modeBar;
-    int _m_objectNamePaneWidth;
+    i32 _m_objectNamePaneWidth;
     bool _m_bFirstActivation;
 };
 

@@ -1,6 +1,7 @@
 #ifndef HOMM3_ARMYSHORTCUTS_H
 #define HOMM3_ARMYSHORTCUTS_H
 
+#include "fixed_ints.h"
 #include "armygrp.h"
 
 // Quick army management of the HD edition: a left click with modifier
@@ -37,12 +38,12 @@
 // creature (-1: the weakest). Returns whether the click was taken; the
 // window then clears its selection and redraws the armies. Without the
 // HD data folder nothing is taken.
-bool ArmyShortcutClick(int qualifier, armyGroup* army, int slot,
-                       armyGroup* other, bool heroArmy, int keepSlot);
+bool ArmyShortcutClick(i32 qualifier, armyGroup* army, i32 slot,
+                       armyGroup* other, bool heroArmy, i32 keepSlot);
 
 // Shift, Ctrl or Alt: a window whose status line or buttons follow the
 // modifiers redraws them when one of these keys goes down or up.
-bool IsArmyShortcutKey(int keyCode);
+bool IsArmyShortcutKey(i32 keyCode);
 
 // Where a stack sent to another army lands, by UI.QuickArmyManagementMode.
 armyGroup::EStackLanding GetArmyShortcutLanding();

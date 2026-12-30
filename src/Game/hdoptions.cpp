@@ -75,9 +75,9 @@ public:
     {
     }
 
-    int Number(const char* key, int index, int fallback) const
+    i32 Number(const char* key, i32 index, i32 fallback) const
     {
-        const int common = m_common.GetInt(key, index, fallback);
+        const i32 common = m_common.GetInt(key, index, fallback);
         return m_player.GetInt(key, index, m_defaults.GetInt(key, index, common));
     }
     bool Flag(const char* key, bool fallback) const
@@ -85,7 +85,7 @@ public:
         return Number(key, 0, fallback ? 1 : 0) != 0;
     }
     // Options read from the player's file alone.
-    int PlayerNumber(const char* key, int index, int fallback) const
+    i32 PlayerNumber(const char* key, i32 index, i32 fallback) const
     {
         return m_player.GetInt(key, index, fallback);
     }
@@ -133,18 +133,18 @@ bool GogCopy()
 // Graphics.Threads 0 means "not chosen": one thread a processor, at most
 // 16, and at most 4 before Windows Vista. Any count is then held to 1..16
 // and to the processors there are.
-int ScalingThreadCount(int setting)
+i32 ScalingThreadCount(i32 setting)
 {
     SYSTEM_INFO system;
     GetSystemInfo(&system);
-    int processors = static_cast<int>(system.dwNumberOfProcessors);
+    i32 processors = static_cast<i32>(system.dwNumberOfProcessors);
     if (processors < 1)
         processors = 1;
     if (processors > 16)
         processors = 16;
     if (setting == 0) {
         setting = processors;
-        const int windowsMajor = LOBYTE(LOWORD(GetVersion()));
+        const i32 windowsMajor = LOBYTE(LOWORD(GetVersion()));
         if (windowsMajor < 6 && setting > 4)
             setting = 4;
     }
@@ -278,8 +278,8 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     }
 
     packs.clear();
-    const int packCount = m_settings.ValueCount("Packs");
-    for (int pack = 0; pack < packCount; ++pack) {
+    const i32 packCount = m_settings.ValueCount("Packs");
+    for (i32 pack = 0; pack < packCount; ++pack) {
         const char* packName = m_settings.GetString("Packs", pack, NULL);
         if (packName)
             packs.push_back(packName);
@@ -290,8 +290,8 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     battleHeroInfoAlways = source.Flag("UI.Battle.ShowAlwaysHeroInfo", true);
     quickCombat = source.Flag("HD.QuickCombat", true);
     scenarioSettings.clear();
-    const int settingCount = m_settings.ValueCount("UI.Ext.ScenarioMgr.Settings");
-    for (int setting = 0; setting < settingCount; ++setting)
+    const i32 settingCount = m_settings.ValueCount("UI.Ext.ScenarioMgr.Settings");
+    for (i32 setting = 0; setting < settingCount; ++setting)
         scenarioSettings.push_back(m_settings.GetInt("UI.Ext.ScenarioMgr.Settings", setting, 0));
     windowX = source.PlayerNumber("Window.Position", 0, 0);
     windowY = source.PlayerNumber("Window.Position", 1, 0);
@@ -344,11 +344,11 @@ void THDOptions::SetQuickCombat(bool on)
 }
 
 // The list grows by one value when index is past its end.
-void THDOptions::SetScenarioSetting(int index, int value)
+void THDOptions::SetScenarioSetting(i32 index, i32 value)
 {
     if (index < 0)
         return;
-    if (index < static_cast<int>(scenarioSettings.size()))
+    if (index < static_cast<i32>(scenarioSettings.size()))
         scenarioSettings[index] = value;
     else
         scenarioSettings.push_back(value);
@@ -362,20 +362,20 @@ void THDOptions::ReloadScenarioSettings()
         return;
     ReloadSettings();
     scenarioSettings.clear();
-    const int settingCount = m_settings.ValueCount("UI.Ext.ScenarioMgr.Settings");
-    for (int setting = 0; setting < settingCount; ++setting)
+    const i32 settingCount = m_settings.ValueCount("UI.Ext.ScenarioMgr.Settings");
+    for (i32 setting = 0; setting < settingCount; ++setting)
         scenarioSettings.push_back(m_settings.GetInt("UI.Ext.ScenarioMgr.Settings", setting, 0));
 }
 
-void THDOptions::SetScenarioSettings(const std::vector<int>& values)
+void THDOptions::SetScenarioSettings(const std::vector<i32>& values)
 {
     scenarioSettings = values;
-    for (int index = 0; index < static_cast<int>(values.size()); ++index)
+    for (i32 index = 0; index < static_cast<i32>(values.size()); ++index)
         m_settings.SetInt("UI.Ext.ScenarioMgr.Settings", index, values[index]);
     SaveSettings();
 }
 
-void THDOptions::SetWindowPlace(int x, int y, const char* monitor)
+void THDOptions::SetWindowPlace(i32 x, i32 y, const char* monitor)
 {
     windowX = x;
     windowY = y;
@@ -393,14 +393,14 @@ namespace {
 // short has them registered from the list, present or not.
 void AddResourceFolder(const std::string& folder)
 {
-    const int listed = ResourceManager::AddOverrideFolder(folder.c_str());
+    const i32 listed = ResourceManager::AddOverrideFolder(folder.c_str());
     THDIni files;
     if (!files.Load((folder + "\\Files.ini").c_str()))
         return;
-    const int count = files.ValueCount("");
+    const i32 count = files.ValueCount("");
     if (count <= listed)
         return;
-    for (int i = 0; i < count; ++i) {
+    for (i32 i = 0; i < count; ++i) {
         const char* fileName = files.GetString("", i, NULL);
         if (fileName)
             ResourceManager::AddOverrideFile(fileName, (folder + "\\" + fileName).c_str());

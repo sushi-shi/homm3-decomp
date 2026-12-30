@@ -1,6 +1,7 @@
 #ifndef HOMM3_PRESENTER_H
 #define HOMM3_PRESENTER_H
 
+#include "fixed_ints.h"
 #include "platform.h"
 
 // Graphics.v2.Mode: how the picture the game draws reaches the window.
@@ -59,7 +60,7 @@ public:
     virtual void Paint(const RECT& rect) = 0;
     // Switch between full screen and a window. False when the desktop
     // cannot show the game in a window, which keeps it in full screen.
-    virtual bool SetFullScreen(int fullScreen) = 0;
+    virtual bool SetFullScreen(i32 fullScreen) = 0;
 
     // Whether the desktop can show the game in a window. It also
     // measures the desktop (GetDesktopWidth/Height).
@@ -94,7 +95,7 @@ public:
     virtual void RedrawPointer(const RECT& oldRect, const RECT& newRect) {}
 
     // The pixel layout Bink decodes into the screen buffer.
-    virtual int BinkSurfaceType() const = 0;
+    virtual i32 BinkSurfaceType() const = 0;
 };
 
 extern TPresenter* gpPresenter;

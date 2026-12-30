@@ -4,12 +4,14 @@
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNEDITOR_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNEDITOR_H
 
+#include "fixed_ints.h"
+
 class TCampaignEditorApp : public CWinApp {
 public:
     TCampaignEditorApp();
 
     virtual BOOL InitInstance();
-    virtual int Run();
+    virtual i32 Run();
     virtual LRESULT ProcessWndProcException(CException* e, const MSG* pMsg);
     virtual CDocument* OpenDocumentFile(LPCTSTR lpszFileName);
 

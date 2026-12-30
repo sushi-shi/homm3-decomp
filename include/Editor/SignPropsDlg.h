@@ -2,6 +2,7 @@
 #ifndef HOMM3_EDITOR_SIGNPROPSDLG_H
 #define HOMM3_EDITOR_SIGNPROPSDLG_H
 
+#include "fixed_ints.h"
 #include "Editor/resource.h"
 
 class TSign;
@@ -10,7 +11,7 @@ class TSignPropsDlg : public CDialog {
 public:
     TSignPropsDlg(CWnd* pParent, TSign* pSign);
 
-    virtual int DoModal();
+    virtual i32 DoModal();
 
     bool wasModified() const { return _m_bModified; }
 

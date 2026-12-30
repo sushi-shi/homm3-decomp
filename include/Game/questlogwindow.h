@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "fixed_ints.h"
 #include "advmgr_popup.h"
 #include "struct.h"
 
@@ -25,14 +26,14 @@ public:
     TQuestLogWindow();
     // Entries refer to the unfiltered map pools. Add the total hut
     // count to each quest guard's index, even for huts omitted here.
-    std::vector<int> m_questLogList;
-    int m_firstVisibleQuest;
+    std::vector<i32> m_questLogList;
+    i32 m_firstVisibleQuest;
 
     virtual ~TQuestLogWindow();
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
 private:
-    void UpdateQuestLocator(int i);
+    void UpdateQuestLocator(i32 i);
 
 public:
     void UpdateQuestLocators();
@@ -61,12 +62,12 @@ public:
 // names what the pointer is on and gives the quest's requirement.
 class TQuestListWindow : public CAdvPopup {
 public:
-    explicit TQuestListWindow(int player);
+    explicit TQuestListWindow(i32 player);
     virtual ~TQuestListWindow();
     // Run the window. True when the player chose a place to see; the
     // view that shows it is then in origin.
     bool Choose(type_point& origin);
-    virtual int WindowHandler(message& msg);
+    virtual i32 WindowHandler(message& msg);
 
 private:
     enum {
@@ -127,18 +128,18 @@ private:
         iconWidget* crest;
     };
 
-    static int GoalWidth(const type_quest* quest);
-    void CollectQuests(int player);
-    void AddRow(int row, int frameWidth);
+    static i32 GoalWidth(const type_quest* quest);
+    void CollectQuests(i32 player);
+    void AddRow(i32 row, i32 frameWidth);
     void HideRow(TRow& row);
     void ShowEntry(TRow& row, const TEntry& entry);
     void ShowRows();
     const char* HoverText(const widget* hit);
-    static void SliderMoved(int position, heroWindow* window);
+    static void SliderMoved(i32 position, heroWindow* window);
 
     std::vector<TEntry> m_entries;
-    int m_rows;
-    int m_top;
+    i32 m_rows;
+    i32 m_top;
     TRow m_row[MAX_ROWS];
     bitmapBackedTextWidget* m_status;
     std::string m_statusText;
@@ -149,6 +150,6 @@ private:
 // Open the log for a player, including the owner of the hero being
 // inspected on the hero screen. True when the HD edition's log moved the
 // adventure map's view to a quest; the caller redraws the map.
-bool DoQuestLog(int player);
+bool DoQuestLog(i32 player);
 
 #endif

@@ -1,6 +1,7 @@
 #ifndef HOMM3_SOUNDMGR_H
 #define HOMM3_SOUNDMGR_H
 
+#include "fixed_ints.h"
 #include "platform.h"
 #include <bink.h>
 #include <dsound.h>
@@ -41,9 +42,9 @@ void ClearMemSample(SAMPLE2 sample2);
 
 // With a negative timeout, WaitEndSample and WaitSample wait up to
 // four seconds. The launch_sample worker waits up to ten.
-void WaitEndSample(SAMPLE2 sample2, int iMilliWait = -1);
-void launch_sample(const char* sample_name, int max_time = -1,
-                   int channel = SOUND_CHANNEL_EFFECTS);
+void WaitEndSample(SAMPLE2 sample2, i32 iMilliWait = -1);
+void launch_sample(const char* sample_name, i32 max_time = -1,
+                   i32 channel = SOUND_CHANNEL_EFFECTS);
 
 // The HD edition never holds the game up while a sound plays. A sample
 // the game would wait for plays on its own and is released when it ends:
@@ -53,7 +54,7 @@ void launch_sample(const char* sample_name, int max_time = -1,
 bool SoundsPlayWithoutWaiting();
 // Load a sample and start it on a channel. The caller keeps it: it waits
 // for the sample or releases it with ClearMemSample.
-SAMPLE2 LoadPlaySampleOn(const char* cSampleName, int channel);
+SAMPLE2 LoadPlaySampleOn(const char* cSampleName, i32 channel);
 bool SampleIsPlaying(SAMPLE2 sample2);
 
 // Open can retry with a different sample width if the driver fails.
@@ -86,15 +87,15 @@ public:
         SAMPLE_INFO_PLAYING = 4
     };
 
-    int m_mssHandle;
+    i32 m_mssHandle;
     HDIGDRIVER ds;
-    int m_samplesEnabled;
+    i32 m_samplesEnabled;
     HSAMPLE m_sampleHandles[SAMPLE_HANDLE_CAPACITY];
-    int m_sampleNum;
-    signed char m_currentTerrainMusic;
-    int m_playSounds;
-    int bChangeSounds;
-    unsigned char MP3Playing;
+    i32 m_sampleNum;
+    i8 m_currentTerrainMusic;
+    i32 m_playSounds;
+    i32 bChangeSounds;
+    u8 MP3Playing;
     CRITICAL_SECTION section_sound_call;
     CRITICAL_SECTION section_MP3_change;
     CRITICAL_SECTION section_MP3_name_change;
@@ -107,22 +108,22 @@ public:
         DeleteCriticalSection(&section_MP3_change);
         DeleteCriticalSection(&section_MP3_name_change);
     }
-    virtual int Open(int newPriority);
+    virtual i32 Open(i32 newPriority);
     virtual void Close();
-    virtual int Main(message& msg);
+    virtual i32 Main(message& msg);
     void AllocateSampleHandles();
     HSAMPLE MemorySample(sample* sPtr);
-    long DigitalReport(HSAMPLE inSample, short operation);
-    void SwitchAmbientMusic(int newMusicFileId);
-    void StopAllSamples(int bStopMusicToo);
+    i32 DigitalReport(HSAMPLE inSample, i16 operation);
+    void SwitchAmbientMusic(i32 newMusicFileId);
+    void StopAllSamples(i32 bStopMusicToo);
     void StopSample(HSAMPLE inSample);
-    void WaitSample(HSAMPLE sample, int time = -1);
-    void ModifySample(HSAMPLE inSample, short sFunction, long value);
+    void WaitSample(HSAMPLE sample, i32 time = -1);
+    void ModifySample(HSAMPLE inSample, i16 sFunction, i32 value);
     void AdjustSoundVolumes();
     void AdjustMusicVolumes();
-    int MusicPlaying();
-    long MusicStreamStatus();
-    void StartMP3(const char* filename, int loopCount = MILES_LOOP_FOREVER,
+    i32 MusicPlaying();
+    i32 MusicStreamStatus();
+    void StartMP3(const char* filename, i32 loopCount = MILES_LOOP_FOREVER,
                   bool bStopSamples = true);
     void StopMP3();
     void ResumeStream();
@@ -131,13 +132,13 @@ public:
     void service_sounds();
 
     void SetMusicVolume();
-    int ConvertVolume(int iVolumeValue, int iVolumeType);
+    i32 ConvertVolume(i32 iVolumeValue, i32 iVolumeType);
     void ThreadStopMP3();
 
     // A track queued behind a sample that the queue keeps: it starts once
     // the sample has ended, or when maxWaitMs have passed. The HD
     // edition's battles queue their music behind the opening fanfare.
-    void QueueMP3AfterSample(SAMPLE2 cue, const char* filename, int maxWaitMs);
+    void QueueMP3AfterSample(SAMPLE2 cue, const char* filename, i32 maxWaitMs);
     // Once the sample has ended, release it and start the track (only if
     // play is true); while it plays, do nothing.
     void StartQueuedMP3(bool play);
@@ -146,15 +147,15 @@ public:
 
 private:
     SAMPLE2 m_musicCue;
-    unsigned long m_musicCueDeadline;
+    u32 m_musicCueDeadline;
     char m_queuedMusic[260];
 };
 
 // A nonzero value disables sound.
-extern int gbNoSound;
+extern i32 gbNoSound;
 
 // Open skips digital driver initialization when set.
-extern int gbDontTryDigital;
+extern i32 gbDontTryDigital;
 
 extern HSTREAM MP3stream;
 
@@ -178,7 +179,7 @@ enum EAmbientMusic {
 };
 
 // One music ID per terrain.
-extern unsigned char giTerrainToMusicTrack[kNumTerrainTypes];
+extern u8 giTerrainToMusicTrack[kNumTerrainTypes];
 
 extern soundManager* gpSoundManager;
 

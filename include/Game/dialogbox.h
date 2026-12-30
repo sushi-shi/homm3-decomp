@@ -1,6 +1,7 @@
 #ifndef HOMM3_DIALOGBOX_H
 #define HOMM3_DIALOGBOX_H
 
+#include "fixed_ints.h"
 #include "window.h"
 
 struct message;
@@ -15,15 +16,15 @@ public:
         TILE_SIZE = 256
     };
 
-    TDialogBox(int winX, int winY, int winWidth, int winHeight,
-               unsigned winType);
-    TDialogBox(unsigned winType);
+    TDialogBox(i32 winX, i32 winY, i32 winWidth, i32 winHeight,
+               u32 winType);
+    TDialogBox(u32 winType);
     virtual ~TDialogBox();
 
-    int beginID;
-    int endID;
-    virtual bool Setup(int winX, int winY,
-                                int winWidth, int winHeight);
+    i32 beginID;
+    i32 endID;
+    virtual bool Setup(i32 winX, i32 winY,
+                                i32 winWidth, i32 winHeight);
 };
 
 // The same box at any size, for windows with a layout of their own: the
@@ -31,28 +32,28 @@ public:
 // widgets (ids from firstId on). The last tile is cut and the last
 // frame piece of each side overlaps its neighbour. Returns the next
 // free id.
-int AddDialogBoxFrame(heroWindow& window, int firstId, int player);
+i32 AddDialogBoxFrame(heroWindow& window, i32 firstId, i32 player);
 
 class textWidget;
 // The HD edition's status line in such a box: its bar picture
 // (HD_TStat.pcx) under a centred line of text, 18 pixels high. Both
 // widgets take the id, so that redrawing the id repaints the bar under a
 // new text. Returns the text.
-textWidget* AddStatusLine(heroWindow& window, int x, int y, int width, int id);
+textWidget* AddStatusLine(heroWindow& window, i32 x, i32 y, i32 width, i32 id);
 
 // HD's small windows: a box of any size in the dialog texture under the
 // dialog frame in a player's colours. The widgets, numbered from firstId,
 // go to the end of the list. A box with buttons below uses the frame's
 // pieces for a button bar along its bottom.
-void AddPlayerFrame(std::vector<widget*>& widgets, int width, int height,
-                    int player, int firstId, bool buttonsBelow = false);
+void AddPlayerFrame(std::vector<widget*>& widgets, i32 width, i32 height,
+                    i32 player, i32 firstId, bool buttonsBelow = false);
 
 class CTextDialog : public TDialogBox {
 public:
-    CTextDialog(const char* cText, font* pFont, unsigned winType);
-    CTextDialog(unsigned winType);
+    CTextDialog(const char* cText, font* pFont, u32 winType);
+    CTextDialog(u32 winType);
 
-    int ExitDialog(message& msg);
+    i32 ExitDialog(message& msg);
     using TDialogBox::Setup;
     virtual bool Setup(const char* cText, font* pFont);
     virtual void UpdateText(const char* cNewText);
@@ -60,8 +61,8 @@ public:
 protected:
     textWidget* pTextWidget;
     virtual void CalcDimensions(const char* cText, font* pFont,
-                                int& winX, int& winY,
-                                int& winWidth, int& winHeight);
+                                i32& winX, i32& winY,
+                                i32& winWidth, i32& winHeight);
 };
 
 #endif

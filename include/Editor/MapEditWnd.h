@@ -13,6 +13,7 @@
 #ifndef HOMM3_EDITOR_MAPEDITWND_H
 #define HOMM3_EDITOR_MAPEDITWND_H
 
+#include "fixed_ints.h"
 #include "Editor/DIBSection.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditingWnd.h"
@@ -30,7 +31,7 @@ public:
         _eModeFill
     };
 
-    TMapEditWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int fileVersion, const TGameMap* pMap,
+    TMapEditWnd(CWnd* pParent, TMapEditingWnd::TController* pController, i32 fileVersion, const TGameMap* pMap,
                 const TGameMapMask* pObstacleMask, bool bSecondLayer, TZoom zoom, bool bShowGrid,
                 bool bShowPassability);
     virtual ~TMapEditWnd();
@@ -43,14 +44,14 @@ public:
     void setZoom(TZoom newZoom);
     void showGrid(bool bShow);
     void showPassability(bool bShow);
-    void selectObject(unsigned int objID);
+    void selectObject(u32 objID);
     // Float an object under the cursor until the mouse capture ends.
     void grabObject(const TGUIGameObject& obj);
     void onUndo();
-    void onObjectRemoved(unsigned int removedObjID);
-    void animate(unsigned int frameNum, bool bForce);
+    void onObjectRemoved(u32 removedObjID);
+    void animate(u32 frameNum, bool bForce);
     void resetAnimation();
-    void makeVisible(unsigned int objID);
+    void makeVisible(u32 objID);
     void selectionMode();
     void brushMode(const CSize& size);
     void fillMode();
@@ -95,13 +96,13 @@ protected:
 private:
     virtual bool canPanHorizontally();
     virtual bool canPanVertically();
-    virtual void pan(int dx, int dy);
+    virtual void pan(i32 dx, i32 dy);
 
     void _turnAutoScrollOn();
     void _turnAutoScrollOff();
     void _handleAutoScroll(const CPoint& point);
     void _setMode(_TMode newMode);
-    void _setToolTipObj(unsigned int objID);
+    void _setToolTipObj(u32 objID);
     void _clearToolTipObj();
     void _turnBrushOn();
     void _turnBrushOff();
@@ -119,7 +120,7 @@ private:
     TMapLayerObjectID _pickObject(const CPoint& point) const;
     CPoint _computeFloatingObjPos(const CPoint& point) const;
     CRect _computeFloatingObjRect(const CPoint& tilePos) const;
-    CSize _computeViewRectSize(int cx, int cy) const;
+    CSize _computeViewRectSize(i32 cx, i32 cy) const;
     CPoint _computeBrushPos(const CPoint& point) const;
     CRect _computeFillRect() const;
     CPoint _computeFillRectDragPos(const CPoint& point) const;
@@ -133,7 +134,7 @@ private:
     TMapEditingWnd::TController* _m_pController;
     // The object format version the map view passes (28, the Shadow of
     // Death map version).
-    int _m_fileVersion;
+    i32 _m_fileVersion;
     const TGameMap* _m_pMap;
     const TGameMapMask* _m_pObstacleMask;
     bool _m_bSecondLayer;
@@ -142,7 +143,7 @@ private:
     // The top left cell in view.
     CPoint _m_viewPos;
     T16bppDIBSection _m_backBuffer;
-    unsigned int _m_frameNum;
+    u32 _m_frameNum;
     bool _m_bDragging;
     HCURSOR _m_hCursor;
     bool _m_bMouseInside;
@@ -153,12 +154,12 @@ private:
     bool _m_bAutoScrollOn;
     CPoint _m_autoScrollPoint;
     DWORD _m_autoScrollTime;
-    int _m_hAutoScrollDir;
-    unsigned int _m_hAutoScrollInterval;
-    unsigned int _m_hAutoScrollDelay;
-    int _m_vAutoScrollDir;
-    unsigned int _m_vAutoScrollInterval;
-    unsigned int _m_vAutoScrollDelay;
+    i32 _m_hAutoScrollDir;
+    u32 _m_hAutoScrollInterval;
+    u32 _m_hAutoScrollDelay;
+    i32 _m_vAutoScrollDir;
+    u32 _m_vAutoScrollInterval;
+    u32 _m_vAutoScrollDelay;
     _TMode _m_mode;
     TZoom _m_zoom;
     bool _m_bShowGrid;

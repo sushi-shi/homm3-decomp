@@ -52,8 +52,8 @@ private:
     bool _m_bShowAppliesToComputer;
 
 public:
-    int _m_allowNormalVictory;
-    int _m_appliesToComputer;
+    i32 _m_allowNormalVictory;
+    i32 _m_appliesToComputer;
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
@@ -148,7 +148,7 @@ private:
     CEdit _m_quantityEdit;
     CSpinButtonCtrl _m_quantitySpin;
     TCreatureType _m_creatureType;
-    unsigned int _m_quantity;
+    u32 _m_quantity;
 };
 
 // Accumulating a resource: a combo of the resources and a quantity.
@@ -173,7 +173,7 @@ private:
     CEdit _m_quantityEdit;
     CSpinButtonCtrl _m_quantitySpin;
     TGameResourceType _m_resourceType;
-    unsigned int _m_quantity;
+    u32 _m_quantity;
 };
 
 // Upgrading a town: a combo of the map's towns and the hall and castle
@@ -198,8 +198,8 @@ private:
     const std::vector<TMapObjectRef>& _m_aTownsOnMap;
     CComboBox _m_townCombo;
     TMapObjectRef _m_townRef;
-    int _m_hallLevel;
-    int _m_castleLevel;
+    i32 _m_hallLevel;
+    i32 _m_castleLevel;
 };
 
 // Building the grail structure: in any town, or one of the map's.
@@ -343,13 +343,13 @@ private:
 // Lists the map's towns ("name at (x, y)"), each item's data its index.
 void fillTownCombo(const TGameMap& gameMap, const std::vector<TMapObjectRef>& townsOnMap, CComboBox& combo)
 {
-    for (unsigned int i = 0; i < townsOnMap.size(); i++) {
+    for (u32 i = 0; i < townsOnMap.size(); i++) {
         const TTown* pTown = dynamic_cast<const TTown*>(gameMap.getPObject(townsOnMap[i]));
         TTilePoint loc = gameMap.getObjectLoc(townsOnMap[i]) - pTown->getTriggerLoc();
         CString name;
         name.Format(kObjectAtLocationFmtStr, pTown->getTownTypeTraits().m_pName, loc.x(), loc.y(),
                     townsOnMap[i].getBSecondLayer());
-        int index = combo.AddString(name);
+        i32 index = combo.AddString(name);
         combo.SetItemData(index, i);
     }
 }
@@ -465,7 +465,7 @@ TAquireArtifactDlg::TAquireArtifactDlg(EGameVersion mapVersion)
 void TAquireArtifactDlg::setVictoryCondition(const TVCAquireArtifact& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
+    i32 index;
     for (index = 0; _m_artifactCombo.GetItemData(index) != vc.getArtifact(); index++)
         ;
     _m_artifactCombo.SetCurSel(index);
@@ -491,11 +491,11 @@ BOOL TAquireArtifactDlg::OnInitDialog()
 {
     GetDlgItem(IDC_ARTIFACT_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kArtifactStaticStr);
     TVictoryConditionDlg::OnInitDialog();
-    int index = _m_artifactCombo.AddString(akArtifactTraits[eArtifactHolyGrail].m_name);
+    i32 index = _m_artifactCombo.AddString(akArtifactTraits[eArtifactHolyGrail].m_name);
     _m_artifactCombo.SetItemData(index, eArtifactHolyGrail);
-    int numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifacts
+    i32 numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifacts
                        : (_m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts);
-    for (int artifact = 0; artifact < numArtifacts; artifact++) {
+    for (i32 artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)) {
             index = _m_artifactCombo.AddString(akArtifactTraits[artifact].m_name);
             _m_artifactCombo.SetItemData(index, artifact);
@@ -528,8 +528,8 @@ bool isCreatureBefore(TCreatureType lhs, TCreatureType rhs)
 {
     TCreatureTypeTraits lhsTraits = akCreatureTypeTraits[lhs];
     TCreatureTypeTraits rhsTraits = akCreatureTypeTraits[rhs];
-    int lhsTown = lhsTraits.townType == eTownNeutral ? kNumTownTypes : lhsTraits.townType;
-    int rhsTown = rhsTraits.townType == eTownNeutral ? kNumTownTypes : rhsTraits.townType;
+    i32 lhsTown = lhsTraits.townType == eTownNeutral ? kNumTownTypes : lhsTraits.townType;
+    i32 rhsTown = rhsTraits.townType == eTownNeutral ? kNumTownTypes : rhsTraits.townType;
     if (lhsTown != rhsTown)
         return lhsTown < rhsTown;
     if (lhsTraits.level != rhsTraits.level)
@@ -540,7 +540,7 @@ bool isCreatureBefore(TCreatureType lhs, TCreatureType rhs)
 void TAccumulateCreatureDlg::setVictoryCondition(const TVCAccumulateCreature& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
+    i32 index;
     for (index = 0; _m_creatureCombo.GetItemData(index) != vc.getCreatureType(); index++)
         ;
     _m_creatureCombo.SetCurSel(index);
@@ -573,12 +573,12 @@ BOOL TAccumulateCreatureDlg::OnInitDialog()
     GetDlgItem(IDC_CREATURE_TYPE_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kCreatureTypeStaticStr);
     GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kQuantityStaticStr);
     TVictoryConditionDlg::OnInitDialog();
-    unsigned int numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : kNumRoECreatureTypes;
-    for (unsigned int creature = 0; creature < numCreatures; creature++) {
+    u32 numCreatures = _m_mapVersion >= GAME_VERSION_AB ? kNumCreatureTypes : kNumRoECreatureTypes;
+    for (u32 creature = 0; creature < numCreatures; creature++) {
         if (akCreatureTypeTraits[creature].level >= 0)
             insertCreature(_m_creatureCombo, TCreatureType(creature));
     }
-    int index;
+    i32 index;
     for (index = 0; _m_creatureCombo.GetItemData(index) != 0; index++)
         ;
     _m_creatureCombo.SetCurSel(index);
@@ -593,22 +593,22 @@ void TAccumulateCreatureDlg::OnOK()
 {
     TVictoryConditionDlg::OnOK();
     _m_creatureType = TCreatureType(_m_creatureCombo.GetItemData(_m_creatureCombo.GetCurSel()));
-    int quantity = 0;
+    i32 quantity = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
-    _m_quantity = clamp<int>(1, quantity, kMaxCreatureQuantity);
+    _m_quantity = clamp<i32>(1, quantity, kMaxCreatureQuantity);
 }
 
 // Clamp the typed quantity when the edit loses the focus.
 void TAccumulateCreatureDlg::OnKillFocusQuantityEdit()
 {
-    int quantity = 0;
+    i32 quantity = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
     if (quantity < 1 || quantity > kMaxCreatureQuantity) {
-        quantity = clamp<int>(1, quantity, kMaxCreatureQuantity);
+        quantity = clamp<i32>(1, quantity, kMaxCreatureQuantity);
         text.Format("%d", quantity);
         _m_quantityEdit.SetWindowText(text);
     }
@@ -621,7 +621,7 @@ END_MESSAGE_MAP()
 void TAccumulateResourceDlg::setVictoryCondition(const TVCAccumulateResource& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
+    i32 index;
     for (index = 0; _m_resourceCombo.GetItemData(index) != vc.getResourceType(); index++)
         ;
     _m_resourceCombo.SetCurSel(index);
@@ -653,11 +653,11 @@ BOOL TAccumulateResourceDlg::OnInitDialog()
     GetDlgItem(IDC_RESOURCE_TYPE_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kResourceTypeStaticStr);
     GetDlgItem(IDC_QUANTITY_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kQuantityStaticStr);
     TVictoryConditionDlg::OnInitDialog();
-    for (unsigned int resourceType = 0; resourceType < kNumGameResourceTypes; resourceType++) {
-        int index = _m_resourceCombo.AddString(akGameResourceTypeTraits[resourceType].m_name);
+    for (u32 resourceType = 0; resourceType < kNumGameResourceTypes; resourceType++) {
+        i32 index = _m_resourceCombo.AddString(akGameResourceTypeTraits[resourceType].m_name);
         _m_resourceCombo.SetItemData(index, resourceType);
     }
-    int index;
+    i32 index;
     for (index = 0; _m_resourceCombo.GetItemData(index) != eResourceGold; index++)
         ;
     _m_resourceCombo.SetCurSel(index);
@@ -672,21 +672,21 @@ void TAccumulateResourceDlg::OnOK()
 {
     TVictoryConditionDlg::OnOK();
     _m_resourceType = TGameResourceType(_m_resourceCombo.GetItemData(_m_resourceCombo.GetCurSel()));
-    int quantity = 0;
+    i32 quantity = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
-    _m_quantity = clamp<int>(1, quantity, kMaxResourceQuantity);
+    _m_quantity = clamp<i32>(1, quantity, kMaxResourceQuantity);
 }
 
 void TAccumulateResourceDlg::OnKillFocusQuantityEdit()
 {
-    int quantity = 0;
+    i32 quantity = 0;
     CString text;
     _m_quantityEdit.GetWindowText(text);
     sscanf(text, "%d", &quantity);
     if (quantity < 1 || quantity > kMaxResourceQuantity) {
-        quantity = clamp<int>(1, quantity, kMaxResourceQuantity);
+        quantity = clamp<i32>(1, quantity, kMaxResourceQuantity);
         text.Format("%d", quantity);
         _m_quantityEdit.SetWindowText(text);
     }
@@ -695,7 +695,7 @@ void TAccumulateResourceDlg::OnKillFocusQuantityEdit()
 void TUpgradeTownDlg::setVictoryCondition(const TVCUpgradeTown& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
+    i32 index;
     for (index = 0; _m_aTownsOnMap[_m_townCombo.GetItemData(index)] != vc.getTownRef(); index++)
         ;
     _m_townCombo.SetCurSel(index);
@@ -752,7 +752,7 @@ void TUpgradeTownDlg::OnOK()
 void TBuildHolyGrailStructDlg::setVictoryCondition(const TVCBuildHolyGrailStruct& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
+    i32 index;
     for (index = 0;; index++) {
         if (vc.getTownRef() == TMapObjectRef()) {
             if (_m_townCombo.GetItemData(index) >= _m_aTownsOnMap.size())
@@ -778,7 +778,7 @@ BOOL TBuildHolyGrailStructDlg::OnInitDialog()
     GetDlgItem(IDC_TOWN_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kTownStaticStr);
     TVictoryConditionDlg::OnInitDialog();
     if (_m_aTownsOnMap.size() > 0) {
-        int index = _m_townCombo.AddString(kAnyTownStr);
+        i32 index = _m_townCombo.AddString(kAnyTownStr);
         _m_townCombo.SetItemData(index, _m_aTownsOnMap.size());
         fillTownCombo(_m_map, _m_aTownsOnMap, _m_townCombo);
         _m_townCombo.SetCurSel(index);
@@ -789,14 +789,14 @@ BOOL TBuildHolyGrailStructDlg::OnInitDialog()
 void TBuildHolyGrailStructDlg::OnOK()
 {
     TVictoryConditionDlg::OnOK();
-    unsigned int itemData = _m_townCombo.GetItemData(_m_townCombo.GetCurSel());
+    u32 itemData = _m_townCombo.GetItemData(_m_townCombo.GetCurSel());
     _m_townRef = itemData < _m_aTownsOnMap.size() ? _m_aTownsOnMap[itemData] : TMapObjectRef();
 }
 
 void TDefeatHeroDlg::setVictoryCondition(const TVCDefeatHero& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
+    i32 index;
     for (index = 0; _m_aHeroesOnMap[_m_heroCombo.GetItemData(index)] != vc.getHeroRef(); index++)
         ;
     _m_heroCombo.SetCurSel(index);
@@ -821,7 +821,7 @@ BOOL TDefeatHeroDlg::OnInitDialog()
     GetDlgItem(IDC_HERO_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kHeroStaticStr);
     TVictoryConditionDlg::OnInitDialog();
     if (_m_aHeroesOnMap.size() > 0) {
-        for (unsigned int i = 0; i < _m_aHeroesOnMap.size(); i++) {
+        for (u32 i = 0; i < _m_aHeroesOnMap.size(); i++) {
             const TGameObject* pObject = _m_map.getPObject(_m_aHeroesOnMap[i]);
             TTilePoint loc = _m_map.getObjectLoc(_m_aHeroesOnMap[i]) - pObject->getTriggerLoc();
             const TBasicHero* pHero = dynamic_cast<const TBasicHero*>(pObject);
@@ -862,7 +862,7 @@ BOOL TDefeatHeroDlg::OnInitDialog()
             CString name;
             name.Format(kObjectAtLocationFmtStr, (LPCTSTR)heroName, loc.x(), loc.y(),
                         _m_aHeroesOnMap[i].getBSecondLayer());
-            int index = _m_heroCombo.AddString(name);
+            i32 index = _m_heroCombo.AddString(name);
             _m_heroCombo.SetItemData(index, i);
         }
         _m_heroCombo.SetCurSel(0);
@@ -879,7 +879,7 @@ void TDefeatHeroDlg::OnOK()
 void TCaptureTownDlg::setVictoryCondition(const TVCCaptureTown& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
+    i32 index;
     for (index = 0; _m_aTownsOnMap[_m_townCombo.GetItemData(index)] != vc.getTownRef(); index++)
         ;
     _m_townCombo.SetCurSel(index);
@@ -925,7 +925,7 @@ void TCaptureTownDlg::OnOK()
 void TDefeatMonsterDlg::setVictoryCondition(const TVCDefeatMonster& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
+    i32 index;
     for (index = 0; _m_aMonstersOnMap[_m_monsterCombo.GetItemData(index)] != vc.getMonsterRef(); index++)
         ;
     _m_monsterCombo.SetCurSel(index);
@@ -953,7 +953,7 @@ BOOL TDefeatMonsterDlg::OnInitDialog()
     GetDlgItem(IDC_MONSTER_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kMonsterStaticStr);
     TVictoryConditionDlg::OnInitDialog();
     if (_m_aMonstersOnMap.size() > 0) {
-        for (unsigned int i = 0; i < _m_aMonstersOnMap.size(); i++) {
+        for (u32 i = 0; i < _m_aMonstersOnMap.size(); i++) {
             const TMonster* pMonster = dynamic_cast<const TMonster*>(_m_map.getPObject(_m_aMonstersOnMap[i]));
             TTilePoint loc = _m_map.getObjectLoc(_m_aMonstersOnMap[i]) - pMonster->getTriggerLoc();
             const char* monsterName;
@@ -963,7 +963,7 @@ BOOL TDefeatMonsterDlg::OnInitDialog()
                 monsterName = pMonster->getQuantity() == 1 ? kRandomMonsterStr : kRandomMonstersStr;
             CString name;
             name.Format(kObjectAtLocationFmtStr, monsterName, loc.x(), loc.y(), _m_aMonstersOnMap[i].getBSecondLayer());
-            int index = _m_monsterCombo.AddString(name);
+            i32 index = _m_monsterCombo.AddString(name);
             _m_monsterCombo.SetItemData(index, i);
         }
         _m_monsterCombo.SetCurSel(0);
@@ -1004,7 +1004,7 @@ TTransportArtifactDlg::TTransportArtifactDlg(const TGameMap& gameMap, const std:
 void TTransportArtifactDlg::setVictoryCondition(const TVCTransportArtifact& vc)
 {
     TVictoryConditionDlg::setVictoryCondition(vc);
-    int index;
+    i32 index;
     for (index = 0; _m_artifactCombo.GetItemData(index) != vc.getArtifact(); index++)
         ;
     _m_artifactCombo.SetCurSel(index);
@@ -1036,11 +1036,11 @@ BOOL TTransportArtifactDlg::OnInitDialog()
     GetDlgItem(IDC_DESTINATION_STATIC)->SetWindowText(SMapSpecsVictoryCondPageText::kDestinationStaticStr);
     TVictoryConditionDlg::OnInitDialog();
     if (_m_aTownsOnMap.size() > 0) {
-        int index = _m_artifactCombo.AddString(akArtifactTraits[eArtifactHolyGrail].m_name);
+        i32 index = _m_artifactCombo.AddString(akArtifactTraits[eArtifactHolyGrail].m_name);
         _m_artifactCombo.SetItemData(index, eArtifactHolyGrail);
-        int numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifacts
+        i32 numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifacts
                            : (_m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts);
-        for (int artifact = 0; artifact < numArtifacts; artifact++) {
+        for (i32 artifact = 0; artifact < numArtifacts; artifact++) {
             if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)) {
                 index = _m_artifactCombo.AddString(akArtifactTraits[artifact].m_name);
                 _m_artifactCombo.SetItemData(index, artifact);
@@ -1134,7 +1134,7 @@ TMapSpecsVictoryCondPage::~TMapSpecsVictoryCondPage()
     delete _m_pDialogs;
 }
 
-void TMapSpecsVictoryCondPage::_setVictoryConditionType(int victoryConditionType)
+void TMapSpecsVictoryCondPage::_setVictoryConditionType(i32 victoryConditionType)
 {
     _m_apDialog[_m_victoryConditionType]->ShowWindow(SW_HIDE);
     _m_victoryConditionType = victoryConditionType;
@@ -1304,7 +1304,7 @@ BOOL TMapSpecsVictoryCondPage::OnInitDialog()
     pFrame->GetWindowRect(&rect);
     ScreenToClient(&rect);
     const CWnd* pInsertAfter = pFrame;
-    for (int type = 0; type < _s_kNumVictoryConditionTypes; type++) {
+    for (i32 type = 0; type < _s_kNumVictoryConditionTypes; type++) {
         _m_apDialog[type]->SetWindowPos(pInsertAfter, rect.left, rect.top, 0, 0, SWP_NOSIZE);
         pInsertAfter = _m_apDialog[type];
     }

@@ -6,6 +6,7 @@
 
 #include <string>
 
+#include "fixed_ints.h"
 #include "gameversion.h"
 #include "Editor/resource.h"
 
@@ -17,8 +18,8 @@ public:
     virtual ~TMonsterPropsGeneralPage();
 
     bool wasModified() const { return _m_bModified; }
-    unsigned int getQuantity() const { return _m_quantity; }
-    int getDisposition() const { return _m_disposition; }
+    u32 getQuantity() const { return _m_quantity; }
+    i32 getDisposition() const { return _m_disposition; }
     bool getBNeverFlees() const { return _m_bNeverFlees != FALSE; }
     bool getBNeverGrows() const { return _m_bNeverGrows != FALSE; }
     std::string getMessage() const { return std::string(_m_message); }
@@ -28,10 +29,10 @@ public:
     CEdit _m_quantityEdit;
     CEdit _m_messageEdit;
     CString _m_typeName;
-    int _m_disposition;
+    i32 _m_disposition;
     CString _m_message;
     // 0 for a random quantity, 1 for a custom one.
-    int _m_quantityChoice;
+    i32 _m_quantityChoice;
     BOOL _m_bNeverFlees;
     BOOL _m_bNeverGrows;
 
@@ -49,7 +50,7 @@ private:
     TMonster* _m_pMonster;
     EGameVersion _m_mapVersion;
     bool _m_bModified;
-    unsigned int _m_quantity;
+    u32 _m_quantity;
 };
 
 #endif
