@@ -56,6 +56,7 @@
 #include "netmsg.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
+#include "rmg_request.h"
 #include "savegame.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
@@ -2519,11 +2520,14 @@ const i32 HD_PLUS_BLOCK_OLDEST = 3380000;
 const i32 HD_PLUS_BLOCK_CLOCK_START = 4000220;
 
 // Before that block the mod puts one of its tournament rules, which our
-// game has none of: the number of tables and then the tables, all zero but
-// for the number of rows of the two longest. The mod does not find its own
-// block without this one.
+// game has none of: the number of tables and then the tables. Without a
+// rule all are zero but the number of rows of the two longest tables and,
+// in the last, the seed of the last random map made: the map being played,
+// or one made earlier while the program ran. A loaded game brings its own
+// seed. The mod does not find its own block without this one.
 const i32 HD_RULE_TABLES = 11;
 const i32 HD_RULE_ROWS_TABLE = 7;
+const i32 HD_RULE_SEED_TABLE = 10;
 const u8 HD_RULE_ROWS = 48;
 static const u32 g_hdRuleTableSizes[HD_RULE_TABLES] = {
     8, 8, 32, 4, 4, 4, 4, 2, 48 * 4, 48 * 80, 4
@@ -2536,11 +2540,14 @@ static void SaveHDRulesBlock(TAbstractFile* outfile)
         std::vector<u8> rules(g_hdRuleTableSizes[i], 0);
         if (i == HD_RULE_ROWS_TABLE)
             rules[0] = HD_RULE_ROWS;
+        else if (i == HD_RULE_SEED_TABLE)
+            memcpy(&rules[0], &g_lastRandomMapSeed, sizeof(g_lastRandomMapSeed));
         outfile->write(&rules[0], rules.size());
     }
 }
 
-// Pass over the rules whose number of tables has been read.
+// Pass over the rules whose number of tables has been read, but for the
+// seed.
 static bool SkipHDRulesBlock(TAbstractFile* infile, i32 tables)
 {
     if (tables < 0 || tables > HD_RULE_TABLES)
@@ -2549,6 +2556,8 @@ static bool SkipHDRulesBlock(TAbstractFile* infile, i32 tables)
         std::vector<u8> rules(g_hdRuleTableSizes[i]);
         if (infile->read(&rules[0], rules.size()) != rules.size())
             return false;
+        if (i == HD_RULE_SEED_TABLE)
+            memcpy(&g_lastRandomMapSeed, &rules[0], sizeof(g_lastRandomMapSeed));
     }
     return true;
 }
@@ -2574,6 +2583,7 @@ static void LoadHDPlusBlock(TAbstractFile* infile)
 {
     if (!gHDOptions.hdPlus || !gpAdvManager)
         return;
+    g_lastRandomMapSeed = 0;
     char mark[sizeof(g_hdPlusBlockMark)];
     i32 edition;
     char clockOn;
