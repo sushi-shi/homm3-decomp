@@ -461,12 +461,17 @@ public:
     // first part takes its place, the others the free places.
     // The HD edition's artifact suits: ten outfits of the worn body and
     // miscellaneous artifacts, kept for the session and shared by every
-    // hero (not saved). StoreSuit keeps this hero's outfit as suit 0..8;
-    // PutOnSuit wears suit 0..9 (9: the outfit worn before the last
-    // change), taking its artifacts from the worn ones and the backpack,
-    // and puts the rest in the backpack, or with keepLeftovers back on the
-    // doll where they fit. Returns false, changing nothing, for an empty
-    // suit or a backpack without room for the worn artifacts.
+    // hero (not saved). StoreSuit keeps this hero's outfit as a suit below
+    // UNDO_SUIT; PutOnSuit wears any suit (UNDO_SUIT: the outfit worn
+    // before the last change), taking its artifacts from the worn ones and
+    // the backpack, and puts the rest in the backpack, or with
+    // keepLeftovers back on the doll where they fit. Returns false,
+    // changing nothing, for an empty suit or a backpack without room for
+    // the worn artifacts.
+    enum {
+        UNDO_SUIT = 9,
+        ARTIFACT_SUIT_COUNT
+    };
     void StoreSuit(i32 suit) const;
     bool PutOnSuit(i32 suit, bool keepLeftovers);
     bool CanAssembleInBackpack(i32 index) const;
@@ -493,6 +498,7 @@ public:
         return facing > MAP_DIRECTION_SOUTH;
     }
     hero_seqid GetStandSequence();
+    enum { FIRST_BACKPACK_PLACE = 0 };
     // Insert at the requested position, or use the first free slot for -1.
     bool add_to_backpack(const type_artifact& artifact, i32 slot = -1);
     void DestroySiegeWeaponArtifact(TCreatureType creature_type);
@@ -922,6 +928,7 @@ public:
         SKILL_LEVEL_FIRST_ID = 0x5f, SKILL_LEVEL_LAST_ID = 0x66,
         SPECIALTY_LABEL_ID = 0x6b, EXPERIENCE_LABEL_ID = 0x6c,
         MANA_LABEL_ID = 0x6d,
+        QUEST_LOG_LABEL_ID = 0x6e, DISMISS_LABEL_ID = 0x6f,
         EXPERIENCE_TEXT_ID = 0x70, MANA_TEXT_ID = 0x71,
         STATUS_BAR_BORDER_ID = 0x72,
         STATUS_BAR_ID = 0x73,

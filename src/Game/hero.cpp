@@ -609,7 +609,7 @@ void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, i32 id)
     obscured_location = get_location();
     if (!names_some_cell(obscured_location)) {
         valid = true;
-        type = TAdventureObjectType(0);
+        type = NOTHING;
         was_trigger = false;
         extra_info = 0;
         return;
@@ -1133,6 +1133,9 @@ void hero::initialize(const HeroExtra* setup)
     // town of its class, as in the HD edition. The original kept the
     // negative id, which indexed the creature tables out of range.
     if (setup->bCustomArmies) {
+        const i32 firstRandomCreature = -2;
+        const i32 creaturesPerLevel = 2;
+        const i32 classesPerTown = 2;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             heroArmy.numTroops[i] = setup->numTroops[i];
             if (heroArmy.numTroops[i] > 0)
@@ -1140,11 +1143,11 @@ void hero::initialize(const HeroExtra* setup)
             else
                 heroArmy.armies[i] = eCreatureNone;
             if (heroArmy.armies[i] < eCreatureNone) {
-                const i32 code = -2 - heroArmy.armies[i];
-                const i32 level = code / 2;
-                const i32 upgraded = code % 2;
+                const i32 code = firstRandomCreature - heroArmy.armies[i];
+                const i32 level = code / creaturesPerLevel;
+                const i32 upgraded = code % creaturesPerLevel;
                 if (level < kNumCreatureTypesPerTown) {
-                    heroArmy.armies[i] = gDwellingType[hero_class / 2]
+                    heroArmy.armies[i] = gDwellingType[hero_class / classesPerTown]
                         [upgraded * kNumCreatureTypesPerTown + level];
                 } else {
                     heroArmy.armies[i] = eCreatureNone;
@@ -1697,10 +1700,11 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move, bool behindScreen)
     // The map updates its hero list when it is shown again. With HD+ the
     // list, always the local player's, does not scroll back to its top
     // when another player loses a hero.
+    const i32 topOfList = 0;
     if (behindScreen)
-        gpAdvManager->advWindow->UpdateHeroLocators(0, false, false);
+        gpAdvManager->advWindow->UpdateHeroLocators(topOfList, false, false);
     else if (!gHDOptions.hdPlus || oldOwner == giCurWatchPlayer)
-        gpAdvManager->advWindow->UpdateHeroLocators(0);
+        gpAdvManager->advWindow->UpdateHeroLocators(topOfList);
     gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_FREE;
 
     if (gbRetreatWin || gbSurrenderWin) {
@@ -3003,7 +3007,8 @@ void SetHeroScreenFromLevelUp(bool fromLevelUp)
 
 // The HD edition's hero screen: the owner's crest one pixel lower and
 // further right, Dismiss moved right to make room for the Open Backpack
-// button under the backpack, and the two unused texts beside it hidden.
+// button under the backpack, and the texts beside Quest Log and Dismiss
+// hidden.
 void THeroScreenWindow::ArrangeHDLayout()
 {
     widget* crest = GetWidget(OWNER_CREST_ID);
@@ -3014,10 +3019,10 @@ void THeroScreenWindow::ArrangeHDLayout()
     widget* dismiss = GetWidget(DISMISS_ID);
     if (dismiss)
         dismiss->x = 538;
-    for (i32 id = 0x6e; id <= 0x6f; ++id) {
-        widget* unused = GetWidget(id);
-        if (unused)
-            unused->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+    for (i32 id = QUEST_LOG_LABEL_ID; id <= DISMISS_LABEL_ID; ++id) {
+        widget* label = GetWidget(id);
+        if (label)
+            label->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
     }
     button* openBackpack = new button(427, 430, 0, 0, BACKPACK_BUTTON_ID,
                                       "bckpck.def", button::eButtonNormal,
@@ -3073,14 +3078,15 @@ void THeroScreenWindow::OpenBackpackWindow()
     Refresh();
 }
 
-// The picker opens 18 pixels left of the slot and over its bottom edge.
+// The picker opens left of the slot and over its bottom edge.
 void THeroScreenWindow::OpenArtifactPicker(i32 slot)
 {
     const widget* slotWidget = GetWidget(ARTIFACT_SLOT_0_ID + slot);
     if (!slotWidget)
         return;
-    PickArtifactForSlot(x + slotWidget->x - 18,
-                        y + slotWidget->y + slotWidget->height - 18,
+    const i32 pickerInset = 18;
+    PickArtifactForSlot(x + slotWidget->x - pickerInset,
+                        y + slotWidget->y + slotWidget->height - pickerInset,
                         *gpHVHero, TArtifactSlot(slot));
     Refresh();
 }
@@ -3134,10 +3140,11 @@ bool THeroScreenWindow::OnHDMessage(message& msg)
         // The number keys put on a suit (0 the outfit worn before the
         // last one; Left Shift keeps the leftovers on the doll), Ctrl and
         // a number stores one.
-        if (ownTurn && msg.codeX >= KEYCODE_1 && msg.codeX < KEYCODE_1 + 10) {
+        if (ownTurn && msg.codeX >= KEYCODE_1
+            && msg.codeX < KEYCODE_1 + hero::ARTIFACT_SUIT_COUNT) {
             const i32 suit = msg.codeX - KEYCODE_1;
             if (KeyHeld(VK_LCONTROL)) {
-                if (suit < 9)
+                if (suit < hero::UNDO_SUIT)
                     gpHVHero->StoreSuit(suit);
                 return false;
             }
@@ -3181,7 +3188,8 @@ bool THeroScreenWindow::OnHDMessage(message& msg)
         if (doll && msg.codeY != ARTIFACT_SLOT_0_ID + eArtifactSlotSpellbook) {
             const TArtifactSlot slot = TArtifactSlot(msg.codeY - ARTIFACT_SLOT_0_ID);
             const type_artifact item = gpHVHero->get_artifact(slot);
-            if (item.type == eArtifactNone || !gpHVHero->add_to_backpack(item, 0))
+            if (item.type == eArtifactNone
+                || !gpHVHero->add_to_backpack(item, hero::FIRST_BACKPACK_PLACE))
                 return false;
             gpHVHero->remove_artifact(slot);
             Refresh();
@@ -4809,11 +4817,7 @@ void hero::compact_backpack()
 }
 
 // The artifact suits: the body and miscellaneous slots of each outfit.
-// Suit 9 holds the outfit worn before the last suit was put on.
 namespace {
-
-const i32 kSuitCount = 10;
-const i32 kUndoSuit = 9;
 
 bool IsSuitSlot(i32 slot)
 {
@@ -4825,7 +4829,7 @@ struct TArtifactSuit {
     type_artifact worn[kNumArtifactSlots];
 };
 
-TArtifactSuit g_artifactSuits[kSuitCount];
+TArtifactSuit g_artifactSuits[hero::ARTIFACT_SUIT_COUNT];
 
 bool SameItem(const type_artifact& a, const type_artifact& b)
 {
@@ -4836,7 +4840,7 @@ bool SameItem(const type_artifact& a, const type_artifact& b)
 
 void hero::StoreSuit(i32 suit) const
 {
-    if (suit < 0 || suit >= kSuitCount)
+    if (suit < 0 || suit >= ARTIFACT_SUIT_COUNT)
         return;
     TArtifactSuit& stored = g_artifactSuits[suit];
     stored.defined = true;
@@ -4846,7 +4850,7 @@ void hero::StoreSuit(i32 suit) const
 
 bool hero::PutOnSuit(i32 suit, bool keepLeftovers)
 {
-    if (suit < 0 || suit >= kSuitCount || !g_artifactSuits[suit].defined)
+    if (suit < 0 || suit >= ARTIFACT_SUIT_COUNT || !g_artifactSuits[suit].defined)
         return false;
     const TArtifactSuit wanted = g_artifactSuits[suit];
     i32 worn = 0;
@@ -4864,8 +4868,8 @@ bool hero::PutOnSuit(i32 suit, bool keepLeftovers)
         if (!SameItem(removed[slot], wanted.worn[slot]))
             differs = true;
     }
-    if (suit < kUndoSuit && differs)
-        StoreSuit(kUndoSuit);
+    if (suit < UNDO_SUIT && differs)
+        StoreSuit(UNDO_SUIT);
     for (slot = 0; slot < kNumArtifactSlots; slot++) {
         if (removed[slot].type != eArtifactNone)
             remove_artifact(TArtifactSlot(slot));
@@ -4874,12 +4878,13 @@ bool hero::PutOnSuit(i32 suit, bool keepLeftovers)
         const type_artifact& item = wanted.worn[slot];
         if (item.type == eArtifactNone)
             continue;
-        i32 source = -1;
-        for (i32 i = 0; i < kNumArtifactSlots && source == -1; i++) {
+        const i32 notWorn = -1;
+        i32 source = notWorn;
+        for (i32 i = 0; i < kNumArtifactSlots && source == notWorn; i++) {
             if (SameItem(removed[i], item))
                 source = i;
         }
-        if (source != -1) {
+        if (source != notWorn) {
             if (equip_artifact(item, TArtifactSlot(slot)))
                 removed[source] = type_artifact();
             continue;
@@ -4987,7 +4992,7 @@ void hero::DisassembleInBackpack(i32 index)
             break;
         backpack[place] = type_artifact(TArtifact(part));
         added++;
-        place = 0;
+        place = FIRST_BACKPACK_PLACE;
     }
     backpack_count = static_cast<i8>(backpack_count + added - 1);
 }
