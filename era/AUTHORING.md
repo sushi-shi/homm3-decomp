@@ -107,6 +107,8 @@ the file and the exported function. The files a handler needs:
 * **Wait** where you need an answer. `ui:ask`, `hero:fight` and the like
   return when the player or the battle is done, and the handler goes on.
 * **Do not keep handles.** They are valid during the call. Save the `id`.
+* **Do not change a list that the game gives you**, such as `game:objects(kind)`
+  or `hero.pack`. Take `table.clone` of it before you sort or shorten it.
 * **Do not keep values in a module.** A module is made once for the whole game
   and cannot change after that. The packer refuses a function that assigns to
   a variable of its module or changes one of its tables, and a write that it
