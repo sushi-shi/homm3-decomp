@@ -91,9 +91,9 @@ std::string HeroText(i32 id)
     if (id == eHeroNone)
         strcpy(text, "nobody");
     else if (named == NULL)
-        sprintf(text, "hero %ld", id);
+        sprintf(text, "hero %d", id);
     else
-        sprintf(text, "hero %ld %.*s", id, static_cast<i32>(sizeof(named->name)),
+        sprintf(text, "hero %d %.*s", id, static_cast<i32>(sizeof(named->name)),
                 named->name);
     return text;
 }
@@ -466,7 +466,7 @@ void EntranceShowsTownOrHero(i32 t, NewmapCell& entrance)
 {
     if (entrance.type == TOWN || entrance.type == HERO)
         return;
-    gpGame->LogMapRepair("town entrance", "%s: the entrance showed object type %d (%lu)",
+    gpGame->LogMapRepair("town entrance", "%s: the entrance showed object type %d (%u)",
                          TownText(t).c_str(), entrance.type, entrance.extraInfo);
     entrance.type = TOWN;
     entrance.extraInfo = t;
@@ -540,7 +540,7 @@ void GarrisonHeroCoversTown(i32 t)
         && garrison->get_obscured_extra_info() == townRecord && !garrison->is_on_map())
         return;
     gpGame->LogMapRepair("garrison hero's covered cell",
-                         "%s: garrison hero %s covered object type %d (%lu)%s; now the town, off the map",
+                         "%s: garrison hero %s covered object type %d (%u)%s; now the town, off the map",
                          TownText(t).c_str(), HeroText(garrison->id).c_str(),
                          garrison->get_obscured_type(), garrison->get_obscured_extra_info(),
                          garrison->is_on_map() ? " and was on the map" : "");
@@ -649,7 +649,7 @@ void StaleHeroCellShowsCoveredObject(NewmapCell& cell, const hero& named, i32 x,
         && cell.extraInfo == named.get_obscured_extra_info() && cell.is_trigger == trigger)
         return;
     gpGame->LogMapRepair("stale hero cell",
-                         "(%d, %d, %d) named %s, who stands at (%d, %d, %d); now shows object type %d (%lu)",
+                         "(%d, %d, %d) named %s, who stands at (%d, %d, %d); now shows object type %d (%u)",
                          x, y, z, HeroText(named.id).c_str(), named.mapX, named.mapY,
                          named.mapZ, named.get_obscured_type(),
                          named.get_obscured_extra_info());
@@ -676,7 +676,7 @@ hero* HeroOnEntranceCoversTown(NewmapCell& cell, hero& named, i32 t, i32 x, i32 
     if (cell.extraInfo == static_cast<u32>(entered.garrisonHero)
         && (cell.type != named.get_obscured_type()
             || cell.extraInfo != named.get_obscured_extra_info())) {
-        gpGame->LogMapRepair(check, "%s: the entrance named garrison hero %s; now shows object type %d (%lu)",
+        gpGame->LogMapRepair(check, "%s: the entrance named garrison hero %s; now shows object type %d (%u)",
                              TownText(t).c_str(), HeroText(named.id).c_str(),
                              named.get_obscured_type(), named.get_obscured_extra_info());
         cell.type = named.get_obscured_type();
@@ -691,7 +691,7 @@ hero* HeroOnEntranceCoversTown(NewmapCell& cell, hero& named, i32 t, i32 x, i32 
     if (StandsAt(*current, x, y, z)) {
         if (current->get_obscured_type() != TOWN
             || current->get_obscured_extra_info() != static_cast<u32>(t)) {
-            gpGame->LogMapRepair(check, "%s on %s covered object type %d (%lu); now covers the town",
+            gpGame->LogMapRepair(check, "%s on %s covered object type %d (%u); now covers the town",
                                  HeroText(current->id).c_str(), TownText(t).c_str(),
                                  current->get_obscured_type(),
                                  current->get_obscured_extra_info());
@@ -734,7 +734,7 @@ void HeroCoversTheTownItStandsOn(NewmapCell& cell, hero& standing, i32 t)
     if (standing.get_obscured_type() != TOWN
         || standing.get_obscured_extra_info() == static_cast<u32>(t))
         return;
-    gpGame->LogMapRepair(check, "%s on %s recorded town %lu as covered; the entrance shows the town",
+    gpGame->LogMapRepair(check, "%s on %s recorded town %u as covered; the entrance shows the town",
                          HeroText(standing.id).c_str(), TownText(t).c_str(),
                          standing.get_obscured_extra_info());
     cell.type = TOWN;
@@ -761,7 +761,7 @@ void TownCellNamesItsTown(NewmapCell& cell, i32 x, i32 y, i32 z)
     const i32 t = gpGame->GetTownId(x, y, z);
     if (t == NO_TOWN_ID || cell.extraInfo == static_cast<u32>(t))
         return;
-    gpGame->LogMapRepair("town cell", "%s: the entrance named town %lu",
+    gpGame->LogMapRepair("town cell", "%s: the entrance named town %u",
                          TownText(t).c_str(), cell.extraInfo);
     cell.extraInfo = t;
 }

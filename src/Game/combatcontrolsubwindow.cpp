@@ -456,7 +456,7 @@ void TBattleQueueCell::Draw() const
                                     font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     } else {
         char number[16];
-        sprintf(number, "%ld", m_round);
+        sprintf(number, "%d", m_round);
         medFont->DrawBoundedString(number, screen, left, top + 1, WIDTH, 38,
                                    font::PRIMARY_HIGHLIGHT,
                                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);

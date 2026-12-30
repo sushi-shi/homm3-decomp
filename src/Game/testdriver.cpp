@@ -220,7 +220,7 @@ void Log(const char* format, ...)
 {
     if (!g_log)
         return;
-    fprintf(g_log, "[%lu %lu] ", g_frames, g_now - kStartTime);
+    fprintf(g_log, "[%u %u] ", g_frames, g_now - kStartTime);
     va_list arguments;
     va_start(arguments, format);
     vfprintf(g_log, format, arguments);
@@ -949,8 +949,8 @@ bool Execute(const TWords& words, bool run)
             Log("assert %s %s: passed", words[1].c_str(), words[6].c_str());
         } else {
             ++g_failedAssertions;
-            Log("line %d: assertion failed: %d pixels of %s in %ld,%ld"
-                " %ldx%ld, the first at %d,%d", g_currentLine, found,
+            Log("line %d: assertion failed: %d pixels of %s in %d,%d"
+                " %dx%d, the first at %d,%d", g_currentLine, found,
                 words[6].c_str(), box[0], box[1], box[2], box[3], firstX,
                 firstY);
         }
@@ -961,7 +961,7 @@ bool Execute(const TWords& words, bool run)
             return false;
         if (run) {
             SRand(static_cast<i32>(value));
-            Log("seed %ld", value);
+            Log("seed %d", value);
         }
         return true;
     }
@@ -1008,7 +1008,7 @@ bool WaitIsOver()
         break;
     case WAIT_IDLE:
         if (g_now - g_idleSince >= g_waitSpan) {
-            Log("idle %lu", g_waitSpan);
+            Log("idle %u", g_waitSpan);
             return true;
         }
         break;
@@ -1017,9 +1017,9 @@ bool WaitIsOver()
     }
     if (g_now - g_waitStart > g_waitTimeout) {
         if (g_wait == WAIT_WINDOW)
-            Fail(EXIT_TIMEOUT, "no %s on top after %lu ms; %s is",
+            Fail(EXIT_TIMEOUT, "no %s on top after %u ms; %s is",
                  g_waitName.c_str(), g_waitTimeout, TopWindowName().c_str());
-        Fail(EXIT_TIMEOUT, "the game was not idle for %lu ms within %lu ms",
+        Fail(EXIT_TIMEOUT, "the game was not idle for %u ms within %u ms",
              g_waitSpan, g_waitTimeout);
     }
     return false;
