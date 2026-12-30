@@ -422,7 +422,7 @@ private:
     void MoveFrame(i32 frameId, i32 cellId);
     void ShowTown(TTownType town);
     void ShowHero(i32 heroIndex);
-    i32 Close(message& msg);
+    i32 Finish(message& msg);
 
     TSingleSelectionWindow& m_window;
     const i32 m_pos;
@@ -587,7 +587,7 @@ void TTownHeroPicker::ShowHero(i32 heroIndex)
     popup.DoModal(false);
 }
 
-i32 TTownHeroPicker::Close(message& msg)
+i32 TTownHeroPicker::Finish(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
@@ -599,7 +599,7 @@ i32 TTownHeroPicker::handle_message(message& msg)
     // A press the panels did not take.
     if (msg.id == MESSAGE_LEFT_BUTTON_DOWN
             || (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_ESCAPE))
-        return Close(msg);
+        return Finish(msg);
     if (msg.id != MESSAGE_WIDGET)
         return heroWindow::handle_message(msg);
 
@@ -623,9 +623,9 @@ i32 TTownHeroPicker::handle_message(message& msg)
 
     case widget::WIDGET_DESELECT:
         if (IsHero(id) || id == HERO_FRAME_ID)
-            return Close(msg);
+            return Finish(msg);
         if (IsTown(id) && !(m_heroes && m_player.m_availableHeroesCount != 0))
-            return Close(msg);
+            return Finish(msg);
         break;
 
     case widget::WIDGET_RIGHT_SELECT:
