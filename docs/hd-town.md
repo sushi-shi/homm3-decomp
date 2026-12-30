@@ -194,6 +194,37 @@ For the player's own hero, with the HD data folder:
 - When the screen is opened from the level-up window, a right click on
   an artifact only describes it and the middle-button picker is off.
 
+## Spell scrolls
+
+Every spell scroll shows the picture of its spell instead of the same
+scroll: on the hero screen, in the exchange window, the backpack window
+and the artifact picker, the kingdom overview, the market's sale pane,
+the Altar of Sacrifice, the boxes that announce an artifact, and on the
+pointer that carries a scroll. The pictures are made from the game's own
+spell pictures.
+
+## Dismissing heroes
+
+With `HD+` (on by default) the hero screen's Dismiss works in more
+places than the adventure map:
+
+- in the town screen, for the hero in the garrison and the visiting
+  hero;
+- in the kingdom overview, for every hero of both lists;
+- on the adventure map also for a hero who stands in a town.
+
+The usual limits stay: not the player's last hero when there is no town,
+and not a hero whose loss loses the scenario. Out of the town and the
+overview the map is left as it was; the hero list there follows when the
+map is shown again.
+
+## Level-up window
+
+- A click on the hero's portrait opens the hero screen, without Dismiss;
+  a right click shows it while the button is held.
+- A double click on a skill takes it and closes the window. The second
+  press must follow the first within 0.3 seconds.
+
 ## Keys
 
 Town screen (HD data folder):
@@ -229,14 +260,30 @@ choice, and a double click on an option chooses it and closes the box;
 Escape also closes a plain message. `UI.SpaceAsEnter` (on by default):
 Space presses every button Enter presses. `UI.CapsAsEnter` (off by
 default): Caps Lock presses Enter and never locks while the game is in
-front. The Skeleton Transformer transforms with Enter (and Space) and
-closes with Escape; the university buys with Space too.
+front.
 
 Alt and F10 reach the game as keys instead of opening the window menu.
 With Num Lock on the number pad types digits; the arrows work whatever
 scan codes the keyboard driver sends. Keys the game has no use for
 (Pause, the Windows keys, F13 and up, media keys, the extra key of ISO
 keyboards) are not passed to it.
+
+## Castle Gate
+
+The Castle Gate of an Inferno town opens the same list as Town Portal:
+the towns with a gate, each with its portrait. The town the hero leaves
+and towns with a visiting hero are listed in another colour and cannot be
+chosen; a right click shows the town. With `HD+` (on by default) the
+gates of allied players' towns follow the player's own.
+
+## Altar of Sacrifice, Skeleton Transformer and University
+
+| Window | Action |
+| --- | --- |
+| Altar, artifacts | Ctrl+click an artifact of the hero: straight to the first free place on the altar (not the war machines). Ctrl+click an offering: back to the front of the backpack. All Artifacts takes the fifth miscellaneous slot too, before the others. The mouse wheel turns the backpack. |
+| Altar | Escape leaves, as Enter does. |
+| Skeleton Transformer | Ctrl+click a stack: to the other side, into the same slot when it is empty, else the first empty one; it never joins a stack there. Alt+click: the side's stacks of the same creature join this one. Enter (and Space) transforms, Escape leaves. |
+| University | 1 to 4 choose a skill as a click on it does; Enter (and Space) learns. |
 
 ## Selling artifacts
 
@@ -252,6 +299,16 @@ In the market's pane for selling artifacts:
 With `HD+` (on by default), the market of a town does not let a hero of
 another player, such as an ally's visiting hero, trade or give resources:
 the two tabs are hidden.
+
+The market, the merchants and other trade buildings are also closed out of
+turn and under another player's visiting hero; see
+[the fixes with HD+](hd-fixes.md#with-hd).
+
+## Chat in the town screen
+
+The lines of the chat are shown over the town as on the adventure map.
+Tab opens a line to type in over the status line, Enter sends it and
+Escape closes it; meanwhile the town's keys are off.
 
 ## Building outline and kingdom overview
 

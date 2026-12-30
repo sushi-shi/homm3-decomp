@@ -47,6 +47,7 @@ bool TestSetupIsKnown(const std::vector<std::string>& words)
     return (what == "town" && arguments == 1)
         || (what == "artifact" && arguments >= 2 && arguments <= 3)
         || ((what == "army" || what == "garrison") && arguments == 3)
+        || (what == "class" && arguments == 1)
         || (what == "altar" && arguments == 0)
         || (what == "level" && arguments == 0);
 }
@@ -90,6 +91,12 @@ bool TestSetup(const std::vector<std::string>& words)
     }
     if (what == "army") {
         SetStack(who->heroArmy, value[0], value[1], value[2]);
+        return true;
+    }
+    if (what == "class") {
+        // An evil hero offers creatures at the altar, a good one
+        // artifacts.
+        who->hero_class = THeroClass(value[0]);
         return true;
     }
     if (what == "level") {

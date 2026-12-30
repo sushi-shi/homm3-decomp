@@ -27,7 +27,6 @@ tests = [
   { name = "menus", maps = "all" },
   "town-keys",
   "spellbook",
-  "market-sell",
   { name = "adventure-frame", variants = ["1024x768-32"] },
   { name = "wide-rollover", variants = ["1024x768-16", "1024x768-32"] },
 ]
@@ -35,6 +34,20 @@ variants = [
   { name = "800x600-16", display = "800x600", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } },
   { name = "1024x768-16", display = "1024x768", settings = { "Graphics.v2.Mode" = 2, "Graphics.Resolution" = "1024x768" } },
   { name = "1024x768-32", display = "1024x768", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768" } },
+]
+
+[hd-town]
+description = """With the _HD3_Data folder: the HD features of the town, \
+hero and trade windows, played with clicks at 800 x 600 in a 16-bit and a \
+32-bit mode. Pictures approved by a person."""
+hd = true
+maps = ["Arrogance.h3m"]
+tests = ["altar", "castle-gate", "dismiss-hero", "dismiss-overview",
+         "exchange-hd", "level-up", "market-sell", "scroll-pictures",
+         "town-army", "town-chat", "transformer", "university"]
+variants = [
+  { name = "800x600-16", display = "800x600", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } },
+  { name = "800x600-32", display = "800x600", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600" } },
 ]
 
 [advmap]
