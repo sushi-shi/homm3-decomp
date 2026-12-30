@@ -195,7 +195,7 @@ local function visit(hero: W.Hero, skull: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("living_skull", {{
-    subtype = Site.subtypes.skull, name = words.name, visit = visit,
+    subtype = Site.landmark.livingSkull, name = words.name, visit = visit,
     hint = function(): string return words.hint() end,
     spent = function(_: W.Hero, skull: W.Object): string?
         return if vision:get(skull) ~= Site.week() then words.freeVision() else nil

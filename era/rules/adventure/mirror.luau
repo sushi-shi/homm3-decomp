@@ -40,7 +40,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("mirror", {{
-    subtype = Site.subtypes.mirror, name = words.name, hint = words.hint, visit = visit,
+    subtype = Site.landmark.mirror, name = words.name, hint = words.hint, visit = visit,
     worth = function(hero: W.Hero, _: W.Object): number
         return if destination(hero) then 450 else 0
     end,

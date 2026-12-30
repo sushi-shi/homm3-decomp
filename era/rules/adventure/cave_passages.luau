@@ -66,7 +66,7 @@ end
 
 local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     for _, place in ipairs(W.game:objects(C.object.pyramid)) do
-        if place.variant == Site.subtypes.cave then generate(place) end
+        if place.variant == Site.landmark.adventureCave then generate(place) end
     end
 end
 
@@ -250,6 +250,6 @@ local function visit(hero: W.Hero, cave: W.Object, owner: W.Player): boolean
 end
 
 local site = Site.define("adventure_cave", {{
-    subtype = Site.subtypes.cave, name = words.name, hint = words.guarded, status = describe, visit = visit,
+    subtype = Site.landmark.adventureCave, name = words.name, hint = words.guarded, status = describe, visit = visit,
 }})
 return table.freeze({look = site.look, weigh = site.weigh, visit = site.visit, begin = begin})

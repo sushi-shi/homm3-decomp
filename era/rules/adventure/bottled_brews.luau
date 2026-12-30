@@ -34,7 +34,7 @@ end
 -- Both sides are offered Hydromel first and Venus last.
 local brews: {Brew} = {
     {
-        subtype = Site.subtypes.hydromel, also = C.object.fountainOfFortune, name = "Hydromel",
+        subtype = Site.landmark.hydromel, also = C.object.fountainOfFortune, name = "Hydromel",
         effect = "+2 Attack and Defense", pictures = {picture.primarySkillAttack, 2, picture.primarySkillDefense, 2}, risky = true,
         title = words.fortune, doses = State.hero("potion_fountains.hydromel"),
         drink = function(hero: W.Hero)
@@ -43,7 +43,7 @@ local brews: {Brew} = {
         end,
     },
     {
-        subtype = Site.subtypes.berserker, name = "Berserker",
+        subtype = Site.landmark.berserker, name = "Berserker",
         effect = "+10 Attack, Luck 3 and no spell points",
         pictures = {picture.primarySkillAttack, 10, picture.goodLuck, 3, picture.mana, 0}, risky = true,
         title = function(): string return words.name({brew = "Berserker"}) end,
@@ -56,7 +56,7 @@ local brews: {Brew} = {
         end,
     },
     {
-        subtype = Site.subtypes.venus, name = "Venus", effect = "Luck and Morale 3",
+        subtype = Site.landmark.venus, name = "Venus", effect = "Luck and Morale 3",
         pictures = {picture.goodLuck, 3, picture.goodMorale, 3}, risky = false,
         title = function(): string return words.name({brew = "Venus"}) end,
         doses = State.hero("potion_fountains.venus"),
@@ -93,7 +93,7 @@ local function offer(hero: W.Hero, brew: Brew)
         local prompt = words.drink({brew = brew.name, effect = brew.effect, hero = hero.name, remaining = left})
         if brew.risky then prompt ..= "\n" .. words.mixingRisk() end
         if not owner:ask(prompt, brew.pictures) then return end
-    elseif brew.subtype == Site.subtypes.berserker then
+    elseif brew.subtype == Site.landmark.berserker then
         return
     end
     brew.doses:set(hero, left - 1)

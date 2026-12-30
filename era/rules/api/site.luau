@@ -7,10 +7,22 @@ local E = require("./events")
 local State = require("./state")
 local W = require("./world")
 
+-- The buildings, by the subtype of their pyramid. The pyramid itself is the
+-- game's own. The four Sphinxes ask a riddle.
+export type Landmark = number
+local landmark = table.freeze({
+    none = -1, pyramid = 0, venus = 2, mysteriousDwelling = 3, junkMerchant = 8, arcaneTower = 9,
+    sandSphinx = 10, otherSphinx = 11, grassSphinx = 12, snowSphinx = 13, airMushroom = 14, deathChamber = 15,
+    waterMushroom = 18, transformationAltar = 20, summoningStones = 21, forgottenShrine = 22, earthMushroom = 23,
+    almsHouse = 24, fireMushroom = 29, hydromel = 30, battleAcademy = 32, palaceOfDreams = 33, berserker = 48,
+    fishingWell = 49, livingSkull = 50, marketOfTime = 51, workshop = 52, adventureCave = 57, schoolOfWizardry = 62,
+    emeraldTower = 65, mirror = 66,
+})
+
 export type Building = {
-    read subtype: number,
+    read subtype: Landmark,
     -- An object of the game itself that is the same building.
-    read also: number?,
+    read also: C.Object?,
     -- The game's own visit to that object takes place too. The rule comes
     -- `first` or after it. What it is worth to the computer adds to `worth`.
     -- With `hint` it is described as the building, without as the game does.
@@ -26,13 +38,6 @@ export type Building = {
     -- The visit itself. After false a computer's hero stays away today.
     read visit: (W.Hero, W.Object, W.Player) -> boolean,
 }
-
-local subtypes = table.freeze({
-    venus = 2, dwelling = 3, merchant = 8, tower = 9, air = 14, chamber = 15, water = 18,
-    altar = 20, stones = 21, shrine = 22, earth = 23, alms = 24, fire = 29, hydromel = 30,
-    academy = 32, palace = 33, berserker = 48, well = 49, skull = 50, market = 51,
-    workshop = 52, cave = 57, school = 62, sacrifice = 65, mirror = 66,
-})
 
 -- Weeks since the start, from 1.
 local function week(): number
@@ -54,7 +59,7 @@ local function define(feature: string, buildings: {Building})
         if not place then return nil, nil end
         -- The visitor may stand on the entrance.
         local kind = place.site
-        local subtype = if kind == C.object.pyramid then place.variant else -1
+        local subtype: Landmark = if kind == C.object.pyramid then place.variant else -1
         for _, one in ipairs(buildings) do
             if one.subtype == subtype or one.also == kind then return one, place end
         end
@@ -127,4 +132,4 @@ local function refuse(text: string): boolean
     return false
 end
 
-return table.freeze({define = define, refuse = refuse, subtypes = subtypes, week = week})
+return table.freeze({define = define, refuse = refuse, landmark = landmark, week = week})

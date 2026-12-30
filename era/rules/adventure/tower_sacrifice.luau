@@ -333,7 +333,7 @@ local function visit(hero: W.Hero, tower: W.Object, owner: W.Player): boolean
 end
 
 local site = Site.define("emerald_tower", {{
-    subtype = Site.subtypes.sacrifice, name = words.name, hint = words.hint, spent = spent, visit = visit,
+    subtype = Site.landmark.emeraldTower, name = words.name, hint = words.hint, spent = spent, visit = visit,
     worth = function(_: W.Hero, _: W.Object): number return 1400 end,
 }})
 return table.freeze({look = site.look, weigh = site.weigh, visit = site.visit, ready = ready, ground = ground})
