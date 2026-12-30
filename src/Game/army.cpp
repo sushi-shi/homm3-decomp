@@ -2684,7 +2684,8 @@ i32 army::adjust_damage(army* enemy, i32 base_damage, bool bIsShot,
     total_damage += enemy->ComputeDefenderDamageBonuses(base_damage);
     if (iLuckStatus > 0 && battleRule(Era::World::SettingDoubledBonus))
         total_damage *= 2;
-    if (fire_damage) {
+    // A Fire Shield burns nobody who shoots, so the rules hear of no damage.
+    if (fire_damage && !bIsShot) {
         *fire_damage = gpCombatManager->compute_fire_shield_damage(
             total_damage, this, enemy, enemy->get_total_hit_points(false),
             simulated ? combatManager::EstimateDamage : combatManager::SilentDamage);
