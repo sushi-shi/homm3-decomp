@@ -313,3 +313,35 @@ advanced_classes	week of magic	fixed	The creature week took the right click on E
 advanced_classes	weekly growth of a Grandmaster Adventurer	works	On Monday 100 Crossbowmen became 103, 60 Crusaders 61 and 50 Royal Griffins 51, 3% each.	
 advanced_classes	changes of the stock	works	The right button on Kingdom Overview told of 2300 gold since the evening before.	
 advanced_classes	saving and loading	works	Class, ranks, officer, credits, bought spell, chosen undead and the options were the same after loading day 1 on day 9.	
+rival_handicaps	world	works	Each morning a computer got 500 gold, 2 wood and ore, 1 of the others and 25 experience for each level of its heroes. Town Portal came at level 10 and Fly at 15. Not seen: the mana of a fight against neutrals.	
+evening_refill	world	works	Vokial's 10 of 30 spell points were 30 at the end of the turn.	
+hostile_ai	world	works	A computer valued a neutral town 500000 higher and a town of a person 5000000. On Impossible the first computer heroes began with 16000 experience.	
+town_intelligence	world	works	On the first morning every computer saw the gates of the person's town and of both neutral ones.	
+trained_ai	world	works	On Impossible each level of a computer hero brought two primary points instead of one.	
+rival_trade	world	works	At dusk 207 to 217 of each resource went down to 120 wood and ore and 80 of the others, and 3160 gold became 93760.	
+team_funds	world	works	The next ally in need, who had nothing, was topped up to 20 wood and ore, 10 of the others and 5000 gold.	
+sponsored_draft	world	works	On day two a computer with 750 gold hired a hero from its tavern and paid nothing.	
+rival_recovery	world	works	Computer heroes swapped Scouting for Offense at the same rank. After a fight 45 of 51 Centaurs became 49 again, two thirds of the loss. 20 Pit Lords turned 88 of 89 Pikemen into 25 Demons after a victory. Not seen: broken loops between monoliths.	
+army_training	world	works	With 1000 percent and 300 base points, 4 Wolf Raiders learned 3000 a day, had 2000 after two recruits and 5000 after the next day. One lesson stopped at 21000 for Wights.	
+tavern_draft	world	works	On day three a computer paid 2500 gold for Vey from its tavern.	
+rival_loadouts	world	works	A computer hero combined three artifacts into the Elixir of Life overnight and gave its spare Shield of the Dwarven Lords to the second hero.	
+rival_difficulty	world	works	Hard from day two gave each computer 4000 gold, 3 of every resource, 2500 experience, books and four spells. Normal, chosen by a right click on day two, gave 3000 and 2 from day three. After a fight 5 lost troops became 2 and 3 became 1.	
+supply_lines	world	works	Nagash, back in his town, took 5 Wraiths and 5 of 6 Skeletons from its garrison. His 11 Wights became Wraiths and gold was paid. One Skeleton stayed.	
+sponsored_upgrades	world	works	At a meeting 267 Walking Dead and 19 of 20 Zombies became 286 Zombies, and 34 Wights and 9 of 10 Wraiths became 43 Wraiths. That nothing was paid was not watched.	
+enchanted_terrain	world	fixed	Nothing appeared on Back for Revenge, because every square under a patch had to be open. Now a patch of 24 squares came and grounds run under trees.	de1679a72c
+wogify_light	world	works	On Back for Revenge at half the rate 3 of 11 temples, 4 of 19 flags and 11 other sites gave way to 14 dwellings and 4 banks.	
+wogify_dense	world	works	At one and a half times the rate 10 of 11 temples, 18 of 19 flags and all Swan Ponds but one gave way to 62 dwellings. One of each kind stayed.	
+sphinxes	world	works	Five Sphinxes stood on grass and one on snow. The one visited asked a riddle, and a wrong answer brought a curse and cost 1280 movement.	
+thin_hives	world	works	Of two Dragon Fly Hives one became a Witch Hut.	
+scroll_treasure	world	works	Of seven scrolls of the first two levels three became 600 to 800 gold and one a chest of 1500 gold. The three of higher levels stayed.	
+filter_shrines	world	works	Shrines with Summon Boat and Visions taught another spell of the first level, one with Scuttle Boat one of the second.	
+filter_scholars	world	works	Scholars with Dimension Door and Town Portal taught Magic Mirror and Chain Lightning instead, of the same levels.	
+filter_scrolls	world	works	Scrolls of Dimension Door, Town Portal and Armageddon became others, five more kept their spell. Pandora's Boxes were not opened.	
+ban_boats	world	works	Summon Boat, Scuttle Boat and Water Walk counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
+ban_flight	world	works	Fly and Dimension Door counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
+ban_town_portal	world	works	Town Portal counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
+ban_scrying	world	works	Visions, View Earth, Disguise and View Air counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
+ban_armageddon	world	works	Armageddon counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
+strategy	world	works	On a random map Inteus of Conflux gave way to Pasis and Elleshar of Rampart to Mephala before the first turn. Vidomina, a good Necromancer, stayed.	
+world_generation	world	works	A random map had 20 landmarks such as Junk Merchants, Sphinxes and Potion Fountains, six dwellings of new creatures and banks such as the Beholders' Sanctuary.	
+wandering_leaders	world	works	Inteus, who had no owner, led 51 Arch Magi against the person's hero.	
