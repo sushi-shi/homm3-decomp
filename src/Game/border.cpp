@@ -186,7 +186,7 @@ void bitmapBorder::zBufferDraw(u16* zBuffer, i32 id) const
         borderBitmap->zBufferDraw(0, 0, width, height, zBuffer,
             parentWindow->x + x, parentWindow->y + y,
             LAYOUT_WIDTH, LAYOUT_HEIGHT,
-            LAYOUT_WIDTH * 2, id);
+            LAYOUT_WIDTH * sizeof(*zBuffer), id);
 }
 
 void bitmapBorder::Draw() const
