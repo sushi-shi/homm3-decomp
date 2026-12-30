@@ -35,7 +35,7 @@ end
 local function hire(town: W.Town, owner: W.Player)
     local ui, now = W.ui, wages:get(town)
     local lord: W.Hero? = town.garrison
-    local army = if lord then lord.army else town.army
+    local army: W.Army? = if lord then lord.army else town.army
     if not army or #army.troops == 0 then
         lord = town.visitor
         army = if lord and lord.owner == owner then lord.army else nil
