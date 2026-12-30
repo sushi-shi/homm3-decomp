@@ -114,3 +114,22 @@ spell_research	scenario	fixed	Fireball became Teleport for 1000 gold and 6 of ea
 battle_choice	scenario	works	Asked before every battle; Yes fought it unseen with the results window, No by hand.	
 universal_training	scenario	works	A Dungeon with upgraded dwellings trained Wood Elves, Centaurs, a Green Dragon and Skeletons.	
 artifact_details	scenario	works	The right button on the worn Centaur's Axe told its text.	
+advanced_classes	class options window	fixed	The twelve options open during map setup; names 7 and 8 stood over each other's marks. Now the defaults read Choose a career on, Open mastery off, and Tactics switched on there gave a deployment phase in the next battle.	1c4b2055ec
+advanced_classes	class question on the hero screen	works	Opening the screen of a level 1 hero with 53 Warrior points asked 'Master Warrior 53/45' with four ways to wait; the choice made the title Level 1 Master Warrior.	
+advanced_classes	promotion window	fixed	Its button and Enter did nothing with the mod's pictures. Both close it now. Seen for Master and Grandmaster, Warrior and Mage, also between two levels.	b48e0af838
+advanced_classes	points table	fixed	The heading was cut before the Grandmaster's points. Now 'Master 45  Grandmaster 72' and the shares stand below, and learned skills are red, blue and green.	1c4b2055ec
+advanced_classes	class page	works	Key A and the portrait show the class picture, its lessons and the three sums, 53, 21 and 20.	
+advanced_classes	skill ranks above Expert	works	Levels offered Master Warfare, Master Fire Magic and Grandmaster Resistance only within the hero's class; the hero screen shows the new pictures and names.	
+advanced_classes	town workshops	fixed	The Enchanter ended with an error and closed the shop. Both workshops, their pages, terms, refusals and the way to one another work in the mod's layout; Exploding Arrow cost 15 sulfur, 10 crystal and 10000 gold.	b48e0af838
+advanced_classes	nobility recruits in a town	works	Expert Nobility offered 14 Gnolls, 6 Lizardmen and 5 Serpent Flies on entering the town, the numbers of the table.	
+advanced_classes	tactics phase and a battle fought again	works	With Tactics on the deployment came, and the battle fought again began with the same numbers of every stack and gave the same volley.	
+advanced_classes	Ballista volley before the first round	works	558 damage felled 93 of 150 Gnolls, who could not rise and still stood among the losses.	
+advanced_classes	Warrior training and halved answers	works	A Grandmaster's troops had 20% more damage and health by First Aid; an answer of 24 did 12.	
+advanced_classes	extra spells of a Master and Grandmaster	works	Grandmaster magic, a specialty, a school and the spell specialty each gave another cast; each further spell of the round cost 5 more.	
+advanced_classes	spells of a Master on troops	works	Stone Skin +15 defense (3+7+5), Bloodlust +10 attack, Haste +5 and +1 speed, Prayer +6, Bless added 866 mana to a blow of 3366, Bloodlust gave 3 attack for a kill.	
+advanced_classes	shields of a Master	works	Shield held off a blow of 155 whole, the next one of 120 went through; Fire Shield threw back 937 and 961 and called 20 Fire Elementals; Counterstrike answered with 126%.	
+advanced_classes	Clone, summons, Quicksand, Teleport	fixed	A clone of 80 has 108 creatures, but the field went on showing 80. The number is drawn anew when a rule changes it. 129 Energy Elementals came with a Fire Shield, a trap lay beside the shooters and four mines around the moved stack.	34f0d08fdb
+advanced_classes	training of spells	works	Key R lists rank and goal of every known spell; the line about shared ranks lay over the last fire spell and moved below Earth.	34f0d08fdb
+advanced_classes	bonus page	fixed	All fields filled in; the line at the bottom said 'This is a test text' until the mouse moved.	34f0d08fdb
+advanced_classes	first class of an officer	fixed	After its first defeated stack the nine classes came up in battle, the choice Fighter was taken. The box of the secret class showed a leftover of the layout.	1c4b2055ec
+advanced_classes	Ranger	works	Shoots for 255, credits and class are on its sheet with 'Credits 90/50'; the second shot comes for one shot in three.	
