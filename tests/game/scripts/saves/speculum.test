@@ -1,0 +1,5 @@
+# The saved game of the test speculum: the hero with a Speculum in the
+# backpack.
+include common/to-map
+setup artifact 52 pack
+include common/save-game

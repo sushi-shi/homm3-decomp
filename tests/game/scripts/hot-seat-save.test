@@ -1,0 +1,48 @@
+# With HD+ the Save window of a hot-seat game proposes the date as the name,
+# month, week and day, until the player has named a save (docs/hd-menus.md,
+# "Daily saves"). The pictures keep only the name's field. The HD mod cannot
+# play this script: it asks for its tournament rules at Begin.
+wait window TMainMenu
+seed 1
+key n
+wait window TGameTypeWindow
+wait idle 500
+key m
+wait window TMultiPlayerWindow
+wait idle 1000
+# Hot Seat, with the names proposed.
+click 578 157
+wait window CHotSeatDlg
+wait idle 500
+key enter
+wait window TSingleSelectionWindow
+wait idle 1000
+seed 1
+key b
+# Whose turn it is, then the scenario's message.
+wait window TDialogBox
+wait idle 500
+key enter
+wait idle 1000
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TAdventureMapWindow
+wait idle 1000
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+dump frame proposed mask 0 0 800 525 mask 425 525 375 75
+# The letters go after the name proposed.
+type first
+key enter
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TAdventureMapWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+dump frame named mask 0 0 800 525 mask 425 525 375 75
+quit

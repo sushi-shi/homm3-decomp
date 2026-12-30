@@ -24,7 +24,8 @@ which the mod runs on, plays it at 0,370; Complete, our game, at 0,0."""
 [[pictures]]
 files = ["1024x768-mode*/main-menu.png", "1024x768-mode*/new-game.png",
          "1024x768-mode*/scenario-list.png", "1024x768-mode*/menus/*.png",
-         "1024x768-mode*/hero-picker/*.png"]
+         "1024x768-mode*/hero-picker/*.png",
+         "1024x768-mode*/computer-heroes/*.png"]
 areas = [[112, 454, 4, 4], [112, 84, 4, 4]]
 reason = """The menus' background film is 4 x 4 pixels. Shadow of Death, \
 which the mod runs on, plays it at 0,370 of the menu; Complete, our game, \
@@ -44,7 +45,8 @@ files = ["1024x768-mode*/scenario-list.png",
          "1024x768-mode*/menus/scenario-list*.png",
          "1024x768-mode*/menus/random-map-panel.png",
          "1024x768-mode*/menus/advanced-options.png",
-         "1024x768-mode*/hero-picker/*.png"]
+         "1024x768-mode*/hero-picker/*.png",
+         "1024x768-mode*/computer-heroes/*.png"]
 areas = [[749, 189, 128, 20], [749, 593, 128, 20]]
 reason = """The buttons "PvP options" and "More Options...": the \
 multiplayer rules they open are not part of our game."""
@@ -59,7 +61,8 @@ panel."""
 
 [[pictures]]
 files = ["1024x768-mode*/menus/advanced-options.png",
-         "1024x768-mode*/hero-picker/*.png"]
+         "1024x768-mode*/hero-picker/*.png",
+         "1024x768-mode*/computer-heroes/*.png"]
 areas = [[171, 94, 361, 72], [130, 614, 401, 61]]
 reason = """The mod's panel has the box "Wars of Mages" in place of the \
 help text and its list of turn timers under the players; both are \
