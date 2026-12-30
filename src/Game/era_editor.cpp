@@ -12,7 +12,6 @@
 #include "misc.h"
 #include "era.h"
 #include "era_career.h"
-#include "era_none.h"
 #include "era_editor.h"
 #include "era_actor.h"
 #include "era_options.h"
@@ -160,7 +159,7 @@ bool visible(const type_point& p,int player)
 bool combatSeat(int local)
 {
     return gpCombatManager && !gpCombatManager->bBattleOver &&
-        unsigned(gpCombatManager->currControl)<combatManager::NUM_SIDES &&
+        unsigned(gpCombatManager->currControl)<2 &&
         gpCombatManager->IsLocalHuman[gpCombatManager->currControl] &&
         gpCombatManager->iPlayer[gpCombatManager->currControl]==local &&
         !gpCombatManager->IsHuman[1-gpCombatManager->currControl];
@@ -409,7 +408,7 @@ bool edit(hero* selected,const type_point* pointer,int entry,int selection)
     if (battle ? !combatSeat(player) : giCurPlayer!=player || !gpCurPlayer->IsLocalHuman())
         return false;
     const MemoryActor seat=MemoryActor::forPlayer(player);
-    type_point position=pointer ? *pointer : type_point(CatalogIdNone,CatalogIdNone,CatalogIdNone);
+    type_point position=pointer ? *pointer : type_point(-1,-1,-1);
     pointer=!battle && visible(position,player) ? &position : NULL;
     hero* who=battle ? gpCombatManager->Heroes[gpCombatManager->currControl] : selected;
     town* city=!battle && unsigned(gpCurPlayer->currTown)<gpGame->townPool.size() ?
@@ -423,7 +422,7 @@ bool edit(hero* selected,const type_point* pointer,int entry,int selection)
     }
     if ((who && who->playerOwner!=player) || (city && city->playerOwner!=player))
         return false;
-    const int townId=city ? city->id : CatalogIdNone;
+    const int townId=city ? city->id : -1;
     const int heroId=who ? who->id : eHeroNone;
     EditDialog e={0};
     e.trainer=true;
@@ -448,7 +447,7 @@ bool edit(hero* selected,const type_point* pointer,int entry,int selection)
                 rows[count]=r.labels[count];
                 ++count;
             }
-            int page=count ? askRadio(r.title,rows,count,0) : NoRow;
+            int page=count ? askRadio(r.title,rows,count,0) : -1;
             if (page<0 || page>=count)
                 return true;
             e.choice=page ? page : Development::Console;

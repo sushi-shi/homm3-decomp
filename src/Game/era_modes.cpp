@@ -31,7 +31,7 @@ namespace Era {
 
 int selectedUnit(const combatManager& b)
 {
-    if (b.InPlacementPhase || unsigned(b.currArmyGroup)>=combatManager::NUM_SIDES ||
+    if (b.InPlacementPhase || unsigned(b.currArmyGroup)>=2 ||
         unsigned(b.currArmyIndex)>=unsigned(b.numArmies[b.currArmyGroup]))
         return eCreatureNone;
     const army& a=b.Armies[b.currArmyGroup][b.currArmyIndex];

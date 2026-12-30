@@ -33,7 +33,7 @@ class BattleLogWindow : public FrameWindow {
 
 public:
     explicit BattleLogWindow(const std::vector<std::string*>& lines)
-        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, 640, 464), m_text(NULL), m_atEnd(true)
+        : FrameWindow(-1, -1, 640, 464), m_text(NULL), m_atEnd(true)
     {
         frame(gpGame->GetLocalPlayerGamePos(), false);
         if (havePicture("of the battle log", "BattleLog.pcx", false))

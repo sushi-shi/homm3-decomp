@@ -242,7 +242,7 @@ bool altShortcut(unsigned key)
     if (top == gpCombatManager->mainWindow &&
         altButton(BattleScreen, catalogKey(MapVirtualKeyA(key, MAPVK_VK_TO_VSC)))) {
         combatManager& battle = *gpCombatManager;
-        return unsigned(battle.currControl) < combatManager::NUM_SIDES && battle.IsLocalHuman[battle.currControl] &&
+        return unsigned(battle.currControl) < 2 && battle.IsLocalHuman[battle.currControl] &&
                (!battle.mainWindow->m_chatEdit || !battle.mainWindow->m_chatEdit->focus);
     }
     return false;
@@ -258,13 +258,13 @@ struct Press {
     int device, role, slot, digit;
     bool down;
     explicit Press(Screen where)
-        : screen(where), device(InputKeyboard), role(TargetNone), slot(NoRow), digit(NotSet), down(false) {}
+        : screen(where), device(InputKeyboard), role(TargetNone), slot(-1), digit(-1), down(false) {}
 };
 
 int digitOf(unsigned key)
 {
     return key >= '0' && key <= '9' ? int(key - '0') :
-           key >= VK_NUMPAD0 && key <= VK_NUMPAD9 ? int(key - VK_NUMPAD0) : NotSet;
+           key >= VK_NUMPAD0 && key <= VK_NUMPAD9 ? int(key - VK_NUMPAD0) : -1;
 }
 
 int place(Press& e, int role, int slot)
@@ -410,7 +410,7 @@ int roleOf(Press& e, const message& msg)
         if (gpCombatManager && (id == TCombatWindow::COMBAT_FIELD_ID || id == TCombatWindow::COMBAT_CHAT_TEXT_ID)) {
             combatManager& battle = *gpCombatManager;
             const int side = battle.lastCellIndex - combatManager::LEFT_GENERAL_GRIDINDEX;
-            if (unsigned(side) < combatManager::NUM_SIDES && battle.Heroes[side])
+            if (unsigned(side) < 2 && battle.Heroes[side])
                 return place(e, TargetGeneral, side);
             if (combatManager::ValidHex(battle.lastCellIndex))
                 return place(e, TargetField, battle.lastCellIndex);
@@ -440,7 +440,7 @@ int catalogKey(int scan)
 {
     const unsigned key = MapVirtualKeyA(scan, MAPVK_VSC_TO_VK) & 255;
     if (key < 'A' || key > 'Z')
-        return scan <= KEYCODE_F12 ? scan : CatalogKeyNone;
+        return scan <= KEYCODE_F12 ? scan : 0;
     static const char rows[] = "QWERTYUIOP\0\0\0\0ASDFGHJKL\0\0\0\0\0ZXCVBNM";
     int at = 0;
     while (rows[at] != char(key))
@@ -453,8 +453,7 @@ int catalogKey(int scan)
 void findSubject(const Press& e, hero* selected, ScreenPlace& at)
 {
     at.who = selected;
-    if (e.screen == BattleScreen && e.role == TargetGeneral && gpCombatManager &&
-        unsigned(e.slot) < combatManager::NUM_SIDES)
+    if (e.screen == BattleScreen && e.role == TargetGeneral && gpCombatManager && unsigned(e.slot) < 2)
         at.who = gpCombatManager->Heroes[e.slot];
     const playerData* local = gpGame->GetLocalPlayer();
     if (e.screen == AdventureScreen && gpAdvManager && gpAdvManager->advWindow && local && e.slot >= 0) {
@@ -505,7 +504,7 @@ bool offerInput(const Press& e, const message& msg, hero* selected, const type_p
         if (!pressed)
             return e.down && keyPressed(at, key, modifiers);
         at.item = TargetButton;
-        at.slot = NoRow;
+        at.slot = -1;
         at.button = pressed;
         return clicked(at, false, modifiers, NULL);
     }
@@ -629,8 +628,7 @@ bool altKeyPressed(const message& msg)
 {
     return msg.id == MESSAGE_KEY_DOWN && (msg.qualifier & MESSAGE_MODIFIER_ALT) && gpCombatManager && gpWindowManager &&
            gpCombatManager->mainWindow && gpWindowManager->lastActive == gpCombatManager->mainWindow &&
-           unsigned(gpCombatManager->currControl) < combatManager::NUM_SIDES &&
-           altButton(BattleScreen, catalogKey(msg.codeX & 255)) &&
+           unsigned(gpCombatManager->currControl) < 2 && altButton(BattleScreen, catalogKey(msg.codeX & 255)) &&
            screenInput(BattleScreen, msg, gpCombatManager->Heroes[gpCombatManager->currControl]);
 }
 
@@ -644,10 +642,10 @@ bool askLoad()
 int distanceTo(const hero& who, const type_point& at)
 {
     if (!visiblePoint(at) || who.playerOwner != giCurPlayer || &who != gpGame->GetCurrHero() || !gpSearchArray)
-        return NoWay;
+        return -1;
     gpAdvManager->SeedTo(at);
     const pathCell* goal = gpSearchArray->get_cell(at, false);
-    return goal && goal->visited ? goal->cost : NoWay;
+    return goal && goal->visited ? goal->cost : -1;
 }
 
 bool screenInput(Screen screen, const message& msg, hero* selected, const type_point* pointer, bool* quickLoad)
@@ -656,7 +654,7 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
         noteEndTurn(msg);
     Press e(screen);
     // A rule may move the map while it runs.
-    const type_point position = pointer ? *pointer : type_point(NotSet, NotSet, NotSet);
+    const type_point position = pointer ? *pointer : type_point(-1, -1, -1);
     if (pointer)
         pointer = &position;
     ButtonOwner owner;

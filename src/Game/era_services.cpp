@@ -7,7 +7,6 @@
 #include "artifact.h"
 #include "kb.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_actor.h"
 #include "era_hero_view.h"
 #include "era_rule_host.h"
@@ -49,7 +48,7 @@ int pickRow(const char* question, const std::vector<std::string>& rows)
 {
     const int player = giCurPlayer;
     if (rows.empty() || !localTurn(player))
-        return NoRow;
+        return -1;
     const Seat seat(MemoryActor::forPlayer(player), player);
     int base = 0;
     for (;;) {
@@ -67,7 +66,7 @@ int pickRow(const char* question, const std::vector<std::string>& rows)
         // A page may contain a private balance. Do not show the next
         // page or a confirmation once another player has the screen.
         if (selected < 0 || selected >= n || !seat.holds())
-            return NoRow;
+            return -1;
         if (selected < page)
             return base + selected;
         base += page;

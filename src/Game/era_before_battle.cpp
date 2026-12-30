@@ -2,7 +2,6 @@
 #include "terrain.h"
 #include "includes.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_before_battle.h"
 #include "era_battle_keys.h"
 #include "era_hooks.h"
@@ -58,7 +57,7 @@ BattleTurns& BattleStorage::turns()
 
 unsigned BattleStorage::serial()
 {
-    return s_active ? s_active->m_id : NoAttempt;
+    return s_active ? s_active->m_id : 0;
 }
 
 BattleStorage::~BattleStorage()
@@ -128,7 +127,7 @@ boat s_boat;
 i32 s_history;
 
 const char SaveName[] = "BATTLE!";
-i32 s_savedHistory = NotSet;       // only while writing the battle slot
+i32 s_savedHistory = -1;       // only while writing the battle slot
 
 bool person(int player) { return unsigned(player) < kNumPlayers && gpGame->IsHuman(player); }
 
@@ -194,7 +193,7 @@ public:
 
     ~BattleSave()
     {
-        s_savedHistory = NotSet;
+        s_savedHistory = -1;
         if (!m_after)
             return;
         m_attacker.restore_cell();
@@ -322,7 +321,7 @@ void BattlePreparation::startAttempt()
     if (!m_map.sameMap())
         return;
     gbRetreatWin = gbSurrenderWin = false;
-    if (m_attempt == FirstAttempt)
+    if (m_attempt == 1)
         gbInCombat = false;
     if (m_board && m_board == gpCombatManager) {
         m_board->winner = COMBAT_WINNER_NONE;
@@ -338,7 +337,7 @@ BattlePreparation::BattlePreparation(const hero* left, int defender)
       m_outer(s_current),
       m_quick(gConfig.QuickCombat), m_spells(gConfig.AutoSpells),
       m_attacker(left ? int(left->playerOwner) : NO_PLAYER), m_defender(defender),
-      m_chosen(false), m_full(false), m_shortcut(COMBAT_WINNER_NONE), m_attempt(FirstAttempt)
+      m_chosen(false), m_full(false), m_shortcut(COMBAT_WINNER_NONE), m_attempt(1)
 {
     memset(&m_return, 0, sizeof m_return);
     if (m_outer && m_outer->m_map.sameMap()) {

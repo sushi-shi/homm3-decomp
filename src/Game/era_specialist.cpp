@@ -45,7 +45,7 @@ const char* specialtyNote(const hero* h)
 // A right click on a hero in battle, unless the game's own box says enough.
 bool showSpecialty(const combatManager& b, int side)
 {
-    if (unsigned(side)>=combatManager::NUM_SIDES || !b.Heroes[side])
+    if (unsigned(side)>=2 || !b.Heroes[side])
         return false;
     const char* usual = akHeroSpecificAbilities[b.Heroes[side]->id].m_longText;
     const char* text = specialtyNote(b.Heroes[side]);

@@ -160,7 +160,7 @@ public:
         if (m_details && msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             int index = msg.codeY - (msg.codeY >= FirstButton ? FirstButton : FirstLabel);
             if (index >= 0 && index < m_count && m_details[index]) {
-                NormalDialog(m_details[index], NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
+                NormalDialog(m_details[index], NORMAL_DIALOG_POPUP, -1, -1,
                              const_no_resource, 0, const_no_resource, 0, NORMAL_DIALOG_NO_SPECIAL, 0,
                              const_no_resource, 0);
                 return MESSAGE_DISPATCH_CONSUME;
@@ -183,13 +183,13 @@ int choose(const char* question, const char* const* choices, int count)
 int chooseDetails(const char* question, const char* const* choices, int count, const char* const* details)
 {
     if (count < 1 || count > ChoiceDialog::MaxRows)
-        return NoRow;
+        return -1;
     ChoiceDialog dialog(question, choices, count, details);
     gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
     ArrowCursor cursor;
     dialog.DoModal(false);
     int id = gpWindowManager->dialogReturn - ChoiceDialog::FirstButton;
-    return id >= 0 && id < count ? id : NoRow;
+    return id >= 0 && id < count ? id : -1;
 }
 
 // UN:R1 at 0x7313C4 calls 0x7126EA to redraw the two lists and the
@@ -378,7 +378,7 @@ struct LocatorList {
     int saved(int id) const
     {
         const int value = Store::get(name(), scope(), id);
-        return value >> OwnerShift == owner + 1 ? value & RowMask : CatalogRowNone;
+        return value >> OwnerShift == owner + 1 ? value & RowMask : 0;
     }
 
     LocatorList(const playerData& p, bool ofTowns) : count(0), owner(p.color), towns(ofTowns)
@@ -408,19 +408,19 @@ struct LocatorList {
         for (int id = 0; id < all; ++id) {
             const int row = find(id);
             if ((row >= 0 || saved(id)) &&
-                !Store::set(name(), scope(), id, row < 0 ? CatalogRowNone : (owner + 1) << OwnerShift | (row + 1)))
+                !Store::set(name(), scope(), id, row < 0 ? 0 : (owner + 1) << OwnerShift | (row + 1)))
                 return false;
         }
         return true;
     }
 
-    int at(int row) const { return unsigned(row) < unsigned(count) ? rows[row] : CatalogIdNone; }
+    int at(int row) const { return unsigned(row) < unsigned(count) ? rows[row] : -1; }
     int find(int id) const
     {
         for (int i = 0; i < count; ++i)
             if (rows[i] == id)
                 return i;
-        return NoRow;
+        return -1;
     }
 };
 }
@@ -437,7 +437,7 @@ THeroID listedHero(const playerData* player, int row)
 int listedTown(const playerData* player, int row)
 {
     if (!player || unsigned(row) >= playerData::TOWN_SLOT_COUNT)
-        return CatalogIdNone;
+        return -1;
     if (!plugins())
         return player->towns[row];
     return LocatorList(*player, true).at(row);

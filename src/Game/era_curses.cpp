@@ -11,7 +11,6 @@
 #include "kb.h"
 #include "misc.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_language.h"
 #include "era_curses.h"
 #include "era_wog_text.h"
@@ -83,7 +82,7 @@ public:
 
 bool cupsShown()
 {
-    static int s_there = NotSet;
+    static int s_there = -1;
     if (!plugins())
         return false;
     if (s_there < 0)
@@ -111,7 +110,7 @@ enum { CurseFrame = 5, EmptyFrame = 6 };
 
 int cupFrame(const hero* who, Cup cup)
 {
-    const int skill = who ? emissary(who) : NoRow;
+    const int skill = who ? emissary(who) : -1;
     return cup == CurseCup ? CurseFrame : skill < 0 ? EmptyFrame : skill;
 }
 

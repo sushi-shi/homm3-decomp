@@ -18,8 +18,6 @@
 #include "savegame.h"
 #include "mapcell.h"
 #include "era.h"
-#include "era_choices.h"
-#include "era_none.h"
 #include "era_maps.h"
 #include "era_cells.h"
 #include <map>
@@ -205,7 +203,7 @@ std::string sizeText(int size)
     return text;
 }
 
-enum { pluginLimit = 0xffff, NoCount = -1 };
+enum { pluginLimit = 0xffff };
 
 int boatLimit() { return plugins() ? pluginLimit : MAX_BUILT_BOATS; }
 int boxLimit() { return plugins() ? pluginLimit : MAX_EVENTS_ON_MAP + MAX_BLACK_BOXES_ON_MAP; }
@@ -222,7 +220,7 @@ int readCount(TAbstractFile* file, int saveVersion)
     int count = 0;
     const int size = saveVersion >= SAVE_FORMAT_WIDE_POOLS ? sizeof(count) : 1;
     if (file->read(&count, size) != size || unsigned(count) > pluginLimit)
-        return NoCount;
+        return -1;
     return count;
 }
 
@@ -241,7 +239,7 @@ static LithPools s_liths;
 int game::addLith(int color, const type_point& point)
 {
     if (color < 0 || color > SHRT_MAX || !point.is_valid() || unsigned(point.z) >= worldMap.GetNumLevels())
-        return Era::NoRow;
+        return -1;
     std::vector<type_point>& points =
         color < MONOLITH_POOL_COUNT ? two_way_liths[color] : Era::s_liths[color];
     points.push_back(point);
@@ -379,7 +377,7 @@ bool wogMap(int version)
 int versionFrame(int version, const CSprite* icons)
 {
     if (!wogMap(version))
-        return CatalogFrameNone;
+        return -1;
     return icons->HasFrame(0, kNumGameVersions) ? kNumGameVersions : GAME_VERSION_SOD;
 }
 

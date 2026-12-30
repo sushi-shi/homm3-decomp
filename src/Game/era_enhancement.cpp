@@ -66,7 +66,7 @@ bool keepEnhancementSetting(const char* name,int value)
 {
     char text[16];
     sprintf(text,"%d",value);
-    return WritePrivateProfileStringA("main",name,text,settingsFile())!=FALSE;
+    return WritePrivateProfileStringA("main",name,text,settingsFile())!=0;
 }
 
 int enhancementSetting(const char* name,int missing)

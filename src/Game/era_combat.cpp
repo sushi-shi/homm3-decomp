@@ -127,7 +127,7 @@ CasterSide::CasterSide(combatManager& battle, int kind)
     m_control = battle.currControl;
     m_group = battle.currArmyGroup;
     m_index = battle.currArmyIndex;
-    if (kind == combatManager::eCasterCreature && unsigned(m_group) < combatManager::NUM_SIDES &&
+    if (kind == combatManager::eCasterCreature && unsigned(m_group) < 2 &&
         unsigned(m_index) < combatManager::MAX_COMBAT_ARMIES)
         battle.currControl = battle.get_current_army()->get_controlling_side();
 }
@@ -156,7 +156,7 @@ Answer::Answer(const army& striker)
     turns.turnGroup = m_battle->currArmyGroup;
     turns.turnIndex = m_battle->currArmyIndex;
     const army* stack = turnStack();
-    turns.turnGeneration = stack ? stackGeneration(*stack) : NoStack;
+    turns.turnGeneration = stack ? stackGeneration(*stack) : 0;
     m_battle->currArmyGroup = striker.group;
     m_battle->currArmyIndex = striker.index;
     turns.answering = true;
@@ -186,7 +186,7 @@ const army* turnStack()
     const BattleTurns& turns = BattleStorage::turns();
     const int side = turns.answering ? turns.turnGroup : int(gpCombatManager->currArmyGroup);
     const int slot = turns.answering ? turns.turnIndex : gpCombatManager->currArmyIndex;
-    if (unsigned(side) >= combatManager::NUM_SIDES || unsigned(slot) > combatManager::MAX_COMBAT_ARMIES)
+    if (unsigned(side) >= 2 || unsigned(slot) > combatManager::MAX_COMBAT_ARMIES)
         return NULL;
     const army* actor = &gpCombatManager->Armies[side][slot];
     if (turns.answering && turns.turnGeneration && stackGeneration(*actor) != turns.turnGeneration)

@@ -1,5 +1,4 @@
 #include "era.h"
-#include "era_none.h"
 #include "era_actor.h"
 #include "era_repairs.h"
 #include "era_specialty.h"
@@ -1726,7 +1725,7 @@ void hero::releaseFromPlayer(i32 oldOwner, bool bGameLoaded, bool remote_move)
             heroArmy.Dismiss(i);
     }
 
-    i32 pos = player ? player->FindHero(id) : Era::NoRow;
+    i32 pos = player ? player->FindHero(id) : -1;
     if (pos >= 0) {
         for (i = pos; i < player->numHeroes - 1; i++)
             player->heroes[i] = player->heroes[i + 1];
@@ -3520,7 +3519,7 @@ THeroScreenWindow::THeroScreenWindow()
     m_topHeroIndex = 0;
     m_tavernPreview = s_viewOnly || (Era::tavernPreview() && gpHVHero->playerOwner < 0);
     m_skillPage = 0;
-    m_skillHero = m_lastPage = Era::NotSet;
+    m_skillHero = m_lastPage = -1;
     m_quickView = false;
     Widgets.reserve(123);
 #if HOMM3_FIX_BUGS

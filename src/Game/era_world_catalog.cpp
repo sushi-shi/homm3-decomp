@@ -1,5 +1,4 @@
 #include "era_world_impl.h"
-#include "era_none.h"
 #include "era_sites.h"
 #include "adventureobjecttype.h"
 #include "tradpost.h"
@@ -195,7 +194,7 @@ void restoreCatalog()
     }
     for (id = 0; id < kNumArtifactTypes; ++id) {
         TArtifactTraits* item = findArtifact(id);
-        i32 quality = NotSet;
+        i32 quality = -1;
         restore(artifactQualityColumn, id, quality);
         if (item && quality >= 0)
             item->m_class = 1 << quality;
@@ -341,7 +340,7 @@ int creatureGrant(TCreatureTypeTraits& self, Call& c)
     // Shape and kind belong to the row of the scenario.
     static const unsigned shape = creatureDoubleWide | creatureShootingArmy | creatureKing1 | creatureKing2 |
         creatureKing3 | creatureDragon;
-    const unsigned bit = unsigned(c.args[0]) < TraitFearless ? 1u << c.args[0] : 0;
+    const unsigned bit = unsigned(c.args[0]) < 32 ? 1u << c.args[0] : 0;
     if (beingConfigured() && c.args[0] == TraitReturns) {
         flyBack(c.id, c.args[1] != 0);
         return Done;
@@ -445,7 +444,7 @@ int creatureRetrain(TCreatureTypeTraits&, Call& c)
 
 int creatureIs(TCreatureTypeTraits& self, Call& c)
 {
-    if (unsigned(c.args[0]) >= TraitFearless)
+    if (unsigned(c.args[0]) >= 32)
         return fault(c, "unknown trait");
     return number(c, (self.attributes >> c.args[0]) & 1);
 }
@@ -828,7 +827,7 @@ int spellAdventureSet(TSpellTraits& self, Call& c) { return spellFlag(self, c, S
 int spellSchoolsSet(TSpellTraits& self, Call& c)
 {
     i32 schools;
-    const int answer = row(c, schools, const_invalid_school, eSchoolAll);
+    const int answer = row(c, schools, 0, eSchoolAll);
     if (answer == Done)
         self.m_school = TSpellSchool(schools);
     return answer;

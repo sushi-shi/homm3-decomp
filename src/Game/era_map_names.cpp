@@ -21,7 +21,6 @@
 #include "bitmap16.h"
 #include "winmgr.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_rules.h"
 #include "era_language.h"
 #include "era_map_names.h"
@@ -142,7 +141,7 @@ int columns(const NewmapCell& cell)
         return 1;
     const int width = min(int(kind->Width), int(OBJECT_MASK_WIDTH));
     const int height = min(int(kind->Height), int(OBJECT_MASK_HEIGHT));
-    int last = NotSet;
+    int last = -1;
     for (int x = 0; x < width; ++x)
         for (int y = 0; y < height; ++y) {
             const unsigned at = CObjectType::_getBitPos(x, y);
@@ -487,8 +486,8 @@ void drawNames(int x, int y, int z, int left, int top)
             found = true;
         if (s_named.find(object) != s_named.end())
             continue;
-        int gateX = NotSet;
-        int gateY = NotSet;
+        int gateX = -1;
+        int gateY = -1;
         gpGame->worldMap.Objects[object].FindTrigger(gateX, gateY);
         if (unsigned(gateX) >= MAP_WIDTH || unsigned(gateY) >= MAP_HEIGHT)
             continue;

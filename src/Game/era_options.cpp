@@ -14,7 +14,6 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_actor.h"
 #include "era_skills.h"
 #include "era_creatures.h"
@@ -92,7 +91,7 @@ void applyArtifactRules()
         if (i>=eArtifactDiplomatsSuit && change>=0 && (change || installed))
             artifactTable[i].m_disabled=change!=Drawn;
         if (contentRow("artifacts.loose",i))
-            artifactTable[i].m_targetCombo=NoRow;
+            artifactTable[i].m_targetCombo=-1;
     }
 }
 
@@ -286,9 +285,9 @@ static int quarter(const armyGroup& group,int unit,armyGroup& after,Troops::Merg
 {
     TroopSlot before[armyGroup::ARMY_GROUP_SLOT_COUNT];
     if (!snapshotArmy(before,group))
-        return NoSlot;
+        return -1;
     after=group;
-    int i, dest=NoSlot;
+    int i, dest=-1;
     for (i=0; i<armyGroup::ARMY_GROUP_SLOT_COUNT && dest<0; ++i)
         if (group.numTroops[i]>0 && group.armies[i]==unit)
             dest=i;
@@ -311,7 +310,7 @@ static int quarter(const armyGroup& group,int unit,armyGroup& after,Troops::Merg
             return i;
         }
     }
-    return NoSlot;
+    return -1;
 }
 
 int recruitRoom(town& city,int unit)
@@ -396,7 +395,7 @@ bool arrangeSkills(hero& who, const int* skills, int count)
     for (i = 0; i < count; ++i) {
         if (std::find(known.begin(), known.end(), skills[i]) == known.end() || std::find(skills, skills + i, skills[i]) != skills + i)
             return false;
-        placed += who.SSOrder[skills[i]] != CatalogRowNone;
+        placed += who.SSOrder[skills[i]] != 0;
     }
     for (i = 0; i < count; ++i)
         who.SSOrder[skills[i]] = static_cast<unsigned char>(i < min(placed, int(Places)) ? i + 1 : 0);

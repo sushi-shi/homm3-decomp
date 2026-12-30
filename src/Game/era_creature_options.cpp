@@ -51,7 +51,7 @@ class CreatureOptions : public FrameWindow {
     }
 
 public:
-    CreatureOptions() : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, 450, 348)
+    CreatureOptions() : FrameWindow(-1, -1, 450, 348)
     {
         frame(gpGame->GetLocalPlayerGamePos(), false);
         append(new textWidget(24, 18, 402, 24, modText("eci.settings.title"), "bigfont.fnt", font::WHITE,

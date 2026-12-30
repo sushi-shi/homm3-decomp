@@ -50,7 +50,7 @@ army* findStack(int id)
 {
     if (id <= 0 || !battleOpen())
         return NULL;
-    for (int side = 0; side < combatManager::NUM_SIDES; ++side)
+    for (int side = 0; side < 2; ++side)
         // A stack that is just being placed is not counted yet.
         for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; ++slot) {
             army& stack = gpCombatManager->Armies[side][slot];
@@ -60,7 +60,7 @@ army* findStack(int id)
     return NULL;
 }
 
-static bool validSide(int side) { return unsigned(side) < combatManager::NUM_SIDES; }
+static bool validSide(int side) { return unsigned(side) < 2; }
 
 static bool combatSpell(int spell)
 {
@@ -177,7 +177,7 @@ void endTimedChanges()
 
 // ---------------------------------------------------------------- Battle
 
-int gameBattle(Call& c) { return handle(c, battleOpen() ? int(RunningBattle) : CatalogIdNone); }
+int gameBattle(Call& c) { return handle(c, battleOpen() ? int(RunningBattle) : -1); }
 int battleRound(combatManager&, Call& c) { return number(c, max(0, roundNow() + 1)); }
 int battleAttempt(combatManager&, Call& c) { return number(c, Era::battleAttempt()); }
 int battlePlacement(combatManager& self, Call& c) { return number(c, self.InPlacementPhase); }
@@ -187,7 +187,7 @@ int battleTerrain(combatManager& self, Call& c) { return number(c, self.combatTe
 int battleGround(combatManager& self, Call& c) { return number(c, self.m_magicTerrain); }
 int battleFort(combatManager& self, Call& c) { return number(c, self.fortificationLevel); }
 int battleShips(combatManager& self, Call& c) { return number(c, self.OnBoats); }
-int battleTown(combatManager& self, Call& c) { return number(c, self.combatTown ? int(self.combatTown->id) : CatalogIdNone); }
+int battleTown(combatManager& self, Call& c) { return number(c, self.combatTown ? int(self.combatTown->id) : -1); }
 int battleMaySurrender(combatManager& self, Call& c)
 {
     const int side = self.currControl;
@@ -202,7 +202,7 @@ int battleMaySurrender(combatManager& self, Call& c)
 int battleRansom(combatManager& self, Call& c)
 {
     return number(c, validSide(self.currControl) && self.Heroes[COMBAT_ATTACKER] && self.Heroes[COMBAT_DEFENDER]
-                     ? self.get_surrender_cost() : CatalogRansomNone);
+                     ? self.get_surrender_cost() : -1);
 }
 
 int battleOfferRematch(combatManager&, Call& c)
@@ -228,7 +228,7 @@ int battleWall(combatManager& self, Call& c)
     return number(c, self.Obstacles[self.cell[hex].obstacleIndex].grid_index);
 }
 
-int battleControl(combatManager& self, Call& c) { return number(c, validSide(self.currControl) ? int(self.currControl) : CatalogSideNone); }
+int battleControl(combatManager& self, Call& c) { return number(c, validSide(self.currControl) ? int(self.currControl) : -1); }
 
 int battleSurrounded(combatManager& self, Call& c) { return number(c, self.IsSurrounded); }
 int battleMachines(combatManager& self, Call& c) { return number(c, !self.IsSurrounded && !fieldWithoutMachines()); }
@@ -237,13 +237,13 @@ int battlePlace(combatManager& self, Call& c)
 {
     const type_point at = self.GetMapPoint();
     const int square = squareOf(at.x, at.y, at.z);
-    return number(c, findObject(square) ? square : CatalogIdNone);
+    return number(c, findObject(square) ? square : -1);
 }
 
 int battleActive(combatManager& self, Call& c)
 {
     if (!validSide(self.currArmyGroup) || unsigned(self.currArmyIndex) >= combatManager::MAX_COMBAT_ARMIES)
-        return number(c, CatalogIdNone);
+        return number(c, -1);
     return number(c, stackHandle(turnStack()));
 }
 
@@ -301,13 +301,13 @@ int battleStacks(combatManager& self, Call& c)
 
 int battleStack(combatManager&, Call& c)
 {
-    return number(c, findStack(c.args[0]) ? c.args[0] : CatalogIdNone);
+    return number(c, findStack(c.args[0]) ? c.args[0] : -1);
 }
 
 int battleAt(combatManager& self, Call& c)
 {
     const int hex = c.args[0];
-    return number(c, combatManager::ValidHex(hex) ? stackHandle(self.cell[hex].get_army()) : CatalogIdNone);
+    return number(c, combatManager::ValidHex(hex) ? stackHandle(self.cell[hex].get_army()) : -1);
 }
 
 int battleFree(combatManager& self, Call& c)
@@ -323,7 +323,7 @@ static bool vacantCell(const combatManager& battle, int hex)
 // Every stack leaves its hexes before the first one stands on its new ones.
 int battleArrange(combatManager& self, Call& c)
 {
-    if (roundNow() >= FirstRound || layingField())
+    if (roundNow() >= 0 || layingField())
         return refuse(c, "the battle has begun");
     if (c.listc % 2)
         return fault(c, "expected pairs of a stack and a hex");
@@ -345,7 +345,7 @@ int battleArrange(combatManager& self, Call& c)
         used[hex] = used[front] = true;
         stacks[i / 2] = stack;
     }
-    for (side = 0; side < combatManager::NUM_SIDES; ++side)
+    for (side = 0; side < 2; ++side)
         for (slot = 0; slot < self.numArmies[side]; ++slot) {
             const army& stack = self.Armies[side][slot];
             for (i = 0; i < c.listc && stacks[i / 2] != &stack; i += 2) {}
@@ -375,7 +375,7 @@ int battleObstruct(combatManager& self, Call& c)
 int battleMagic(combatManager& self, Call& c)
 {
     bool works = !self.OnAntiMagicGarrison;
-    for (int side = 0; side < combatManager::NUM_SIDES; ++side)
+    for (int side = 0; side < 2; ++side)
         works = works && !(self.Heroes[side] && self.Heroes[side]->IsWieldingArtifact(eArtifactOrbOfInhibition));
     return number(c, works);
 }
@@ -393,7 +393,7 @@ int battleTargets(combatManager& self, Call& c)
     const int side = c.args[0], spell = c.args[1];
     if (!validSide(side) || !combatSpell(spell))
         return fault(c, "expected a side and a battle spell");
-    for (int group = 0; group < combatManager::NUM_SIDES && self.Heroes[side]; ++group)
+    for (int group = 0; group < 2 && self.Heroes[side]; ++group)
         for (int slot = 0; slot < self.numArmies[group] && slot < combatManager::MAX_COMBAT_ARMIES; ++slot) {
             army& stack = self.Armies[group][slot];
             if (stack.numTroops > 0 && combatManager::ValidHex(stack.gridIndex) && stackHandle(&stack) > 0 &&
@@ -441,8 +441,8 @@ int battleShow(combatManager& self, Call& c)
         return fault(c, "unknown picture effect");
     if (!onScreen(self))
         return refuse(c, "nobody is watching");
-    bool lit[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES] = {{false}};
-    for (int side = 0; side < combatManager::NUM_SIDES; ++side)
+    bool lit[2][combatManager::MAX_COMBAT_ARMIES] = {{false}};
+    for (int side = 0; side < 2; ++side)
         for (int slot = 0; slot < self.numArmies[side] && slot < combatManager::MAX_COMBAT_ARMIES; ++slot)
             for (int i = 0; i < c.listc; ++i)
                 if (stackHandle(&self.Armies[side][slot]) == c.list[i] && self.Armies[side][slot].numTroops > 0)
@@ -646,11 +646,11 @@ int stackSide(army& self, Call& c) { return number(c, self.group); }
 int stackControl(army& self, Call& c) { return number(c, self.get_controlling_side()); }
 int stackHero(army& self, Call& c) { return number(c, heroHandle(self.get_controller())); }
 int stackOwner(army& self, Call& c) { return number(c, heroHandle(self.get_owner())); }
-int stackSlot(army& self, Call& c) { return number(c, permanent(self) ? int(self.origPos) + 1 : CatalogRowNone); }
+int stackSlot(army& self, Call& c) { return number(c, permanent(self) ? int(self.origPos) + 1 : 0); }
 int stackTroop(army& self, Call& c)
 {
-    const armyGroup* group = unsigned(self.group) < combatManager::NUM_SIDES ? gpCombatManager->ArmyGroups[self.group] : NULL;
-    return handle(c, group && permanent(self) ? Troops::place(*group, self.origPos) : CatalogIdNone);
+    const armyGroup* group = unsigned(self.group) < 2 ? gpCombatManager->ArmyGroups[self.group] : NULL;
+    return handle(c, group && permanent(self) ? Troops::place(*group, self.origPos) : -1);
 }
 int stackHex(army& self, Call& c) { return number(c, self.gridIndex); }
 int stackAlive(army& self, Call& c) { return number(c, standing(self)); }
@@ -764,7 +764,7 @@ int stackIs(army& self, Call& c)
 {
     if (c.args[0] >= TraitFearless && c.args[0] < TraitEnd)
         return number(c, marked(&self, StackTrait(c.args[0])));
-    if (unsigned(c.args[0]) >= TraitFearless)
+    if (unsigned(c.args[0]) >= 32)
         return fault(c, "unknown trait");
     return number(c, self.Is(1U << c.args[0]));
 }
@@ -805,7 +805,7 @@ int stackEffectRank(army& self, Call& c)
 {
     if (unsigned(c.args[0]) >= kNumSpellsAndCreatureEffects)
         return fault(c, "unknown spell");
-    return number(c, self.spellInfluence[c.args[0]] ? int(self.spell_level[c.args[0]]) : int(eMasteryNone));
+    return number(c, self.spellInfluence[c.args[0]] ? int(self.spell_level[c.args[0]]) : 0);
 }
 
 int stackEffects(army& self, Call& c)
@@ -983,7 +983,7 @@ int stackMark(army& self, Call& c)
     }
     // The engine owns the shape of a stack and whether it lives.
     const unsigned fixed = creatureDoubleWide | creatureSiegeWeapon | creatureDead | creatureClone | creatureUnused;
-    if (unsigned(c.args[0]) >= TraitFearless || (1U << c.args[0]) & fixed)
+    if (unsigned(c.args[0]) >= 32 || (1U << c.args[0]) & fixed)
         return fault(c, "this trait cannot be changed");
     if (c.args[1])
         self.sMonInfo.attributes |= 1U << c.args[0];
@@ -1168,7 +1168,7 @@ struct VolleyScope {
         s_volley.count = count;
         s_volley.percent = percent;
     }
-    ~VolleyScope() { s_volley.stack = NoStack; }
+    ~VolleyScope() { s_volley.stack = 0; }
 };
 
 bool volley(const army& stack, int& count, int& percent)
@@ -1367,7 +1367,7 @@ int stackMove(army& self, Call& c)
 int stackDismiss(army& self, Call& c)
 {
     combatManager& battle = *gpCombatManager;
-    if (roundNow() >= FirstRound) {
+    if (roundNow() >= 0) {
         if (!standing(self))
             return refuse(c, "the stack has fallen");
         // PowEffect removes its spells and lets it vanish without a body.

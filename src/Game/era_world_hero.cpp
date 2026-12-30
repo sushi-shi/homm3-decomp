@@ -237,7 +237,7 @@ int heroMastery(hero& self, Call& c)
 {
     if (!heroSpell(c.args[0]))
         return fault(c, "unknown spell");
-    return number(c, max(int(eMasteryNone), int(self.get_spell_level(SpellID(c.args[0])))));
+    return number(c, max(0, int(self.get_spell_level(SpellID(c.args[0])))));
 }
 
 int heroSpellCost(hero& self, Call& c)
@@ -354,7 +354,7 @@ int heroBlessed(hero& self, Call& c)
 
 int heroDistance(hero& self, Call& c)
 {
-    const int cost = c.args[0] < 0 ? NoWay : distanceTo(self, squarePoint(c.args[0]));
+    const int cost = c.args[0] < 0 ? -1 : distanceTo(self, squarePoint(c.args[0]));
     return cost < 0 ? refuse(c, "no way leads there") : number(c, cost);
 }
 
@@ -402,7 +402,7 @@ int heroDismiss(hero& self, Call& c)
 
 int heroPatrol(hero& self, Call& c)
 {
-    if (c.args[0] < CatalogPatrolAnywhere || c.args[0] > SCHAR_MAX)
+    if (c.args[0] < -1 || c.args[0] > SCHAR_MAX)
         return fault(c, "a patrol has a radius of 0 to 127, or -1");
     if (c.args[0] >= 0) {
         self.patrolX = self.mapX;
@@ -451,7 +451,7 @@ int heroRename(hero& self, Call& c)
 
 int heroRow(hero& self, Call& c)
 {
-    return number(c, findPlayer(self.playerOwner) ? locatorRow(findPlayer(self.playerOwner), false, self.id) + 1 : CatalogRowNone);
+    return number(c, findPlayer(self.playerOwner) ? locatorRow(findPlayer(self.playerOwner), false, self.id) + 1 : 0);
 }
 
 int heroRowSet(hero& self, Call& c)
@@ -679,7 +679,7 @@ int heroSetSkill(hero& self, Call& c)
 static int machineSlot(int creature)
 {
     return creature == eCreatureBallista ? BallistaMachine : creature == eCreatureAmmoCart ? CartMachine
-        : creature == eCreatureFirstAidTent ? TentMachine : NoMachine;
+        : creature == eCreatureFirstAidTent ? TentMachine : -1;
 }
 
 int heroMachines(hero& self, Call& c)

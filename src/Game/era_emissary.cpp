@@ -13,7 +13,6 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
-#include "era_choices.h"
 #include "era_wog_text.h"
 #include "era_emissary.h"
 #include "era_troop_view.h"
@@ -27,12 +26,12 @@ enum { Entry = 1 << 16 };
 
 int god(int unit)
 {
-    return unit >= eCreatureEmissaryOfWar && unit <= eCreatureEmissaryOfLore ? unit - eCreatureEmissaryOfWar : CatalogPrimaryNone;
+    return unit >= eCreatureEmissaryOfWar && unit <= eCreatureEmissaryOfLore ? unit - eCreatureEmissaryOfWar : -1;
 }
 
 int god(const armyGroup& group, int slot)
 {
-    return unsigned(slot) < armyGroup::ARMY_GROUP_SLOT_COUNT ? god(group.armies[slot]) : CatalogPrimaryNone;
+    return unsigned(slot) < armyGroup::ARMY_GROUP_SLOT_COUNT ? god(group.armies[slot]) : -1;
 }
 
 int entry(const hero* who, int kind) { return read(EmissaryPoints, who->id * Gods + kind); }
@@ -121,7 +120,7 @@ int emissary(const hero* who)
     for (int i = 0; who && i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         if (god(who->heroArmy, i) >= 0)
             return god(who->heroArmy, i);
-    return CatalogPrimaryNone;
+    return -1;
 }
 
 int emissaryPoints(const hero* who)
@@ -209,7 +208,7 @@ bool GodVisit::over() const { return m_who && !m_entered; }
 // EnterOutOfBank
 GodVisit::~GodVisit()
 {
-    const int kind = m_entered ? emissary(m_who) : CatalogPrimaryNone;
+    const int kind = m_entered ? emissary(m_who) : -1;
     if (kind < 0)
         return;
     const int gain = bless(m_who, kind);
@@ -269,7 +268,7 @@ bool dismissTroops(armyGroup& group, int slot)
 {
     if (unsigned(slot) >= armyGroup::ARMY_GROUP_SLOT_COUNT)
         return false;
-    const int kind = plugins() ? god(group, slot) : CatalogPrimaryNone;
+    const int kind = plugins() ? god(group, slot) : -1;
     hero* who = kind < 0 ? NULL : leader(group);
     if (who) {
         const StackSelection before(&group, slot);

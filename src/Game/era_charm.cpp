@@ -34,7 +34,7 @@ enum { Slots = armyGroup::ARMY_GROUP_SLOT_COUNT };
 // existing stack before looking for an empty slot.
 static bool receive(armyGroup& group, TCreatureType type, int count, int original)
 {
-    int slot = NoSlot;
+    int slot = -1;
     for (int i = 0; i < Slots; ++i) {
         const bool same = group.armies[i] == type && group.numTroops[i] <= INT_MAX - count;
         if (!same && group.armies[i] != eCreatureNone)

@@ -445,15 +445,15 @@ Encounter* Encounter::s_current;
 
 Encounter::Encounter(const hero* left, const hero* right, armyGroup* attack, armyGroup* defense, int defender,
                      const type_point& at)
-    : m_map(MemoryActor::forMap()), m_object(CatalogIdNone), m_human(false), m_bank(BankFight::active()),
+    : m_map(MemoryActor::forMap()), m_object(-1), m_human(false), m_bank(BankFight::active()),
       m_yields(left && attack == &left->heroArmy), m_deputy(NULL), m_outer(s_current)
 {
-    const hero* leaders[combatManager::NUM_SIDES] = { left, right };
+    const hero* leaders[2] = { left, right };
     m_armies[COMBAT_ATTACKER] = attack;
     m_armies[COMBAT_DEFENDER] = defense;
     m_players[COMBAT_ATTACKER] = left ? int(left->playerOwner) : NO_PLAYER;
     m_players[COMBAT_DEFENDER] = defender;
-    for (int side = 0; side < combatManager::NUM_SIDES; ++side) {
+    for (int side = 0; side < 2; ++side) {
         m_standIns[side] = NULL;
         m_came[side] = m_heroes[side] = World::heroHandle(leaders[side]);
         m_mana[side] = leaders[side] ? max(0, int(leaders[side]->mana)) : 0;
@@ -512,20 +512,20 @@ hero* Encounter::represented(int side)
 
 armyGroup* Encounter::army(int side)
 {
-    return s_current && unsigned(side) < combatManager::NUM_SIDES && s_current->m_map.sameMap() ? s_current->m_armies[side] : NULL;
+    return s_current && unsigned(side) < 2 && s_current->m_map.sameMap() ? s_current->m_armies[side] : NULL;
 }
 
 hero* Encounter::standIn(int side)
 {
-    return s_current && unsigned(side) < combatManager::NUM_SIDES ? s_current->m_standIns[side] : NULL;
+    return s_current && unsigned(side) < 2 ? s_current->m_standIns[side] : NULL;
 }
 
 int Encounter::sideOf(const hero* who)
 {
-    for (int side = 0; side < combatManager::NUM_SIDES; ++side)
+    for (int side = 0; side < 2; ++side)
         if (who && who == standIn(side))
             return side;
-    return CatalogSideNone;
+    return -1;
 }
 
 bool Encounter::fighting(int hero)
@@ -784,7 +784,7 @@ static void fill(Input& e, const ScreenPlace& place)
     e.screen = place.screen;
     e.player = unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : NO_PLAYER;
     e.hero = World::heroHandle(place.who);
-    e.town = place.where ? place.where->id : CatalogIdNone;
+    e.town = place.where ? place.where->id : -1;
 }
 
 template <class Input>
@@ -807,7 +807,7 @@ bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_poi
     e.slot = place.slot;
     strncpy(e.button, place.button, sizeof(e.button) - 1);
     e.right = right;
-    e.square = e.object = CatalogIdNone;
+    e.square = e.object = -1;
     if (at) {
         const NewmapCell& cell = *gpGame->get_cell(*at);
         const int gate = entrance(cell, *at);
@@ -1028,7 +1028,7 @@ static int spellNumber(SpellNumberNames what, const hero& who, int spell, int va
     if (!handles(onSpellNumber) || !gpGame || !running() || unsigned(who.id) >= kNumHeroes || unsigned(spell) >= kNumSpells)
         return value;
     SpellNumber e = { what, numbered(who), spell, value, who.GetPrimarySkill(ePriSkillPower),
-                      max(int(eMasteryNone), min(int(eMasteryExpert), int(const_cast<hero&>(who).get_spell_level(SpellID(spell))))), true };
+                      max(0, min(int(eMasteryExpert), int(const_cast<hero&>(who).get_spell_level(SpellID(spell))))), true };
     SpellNumberResult r = { value };
     return emit(e, r) ? r.value : value;
 }

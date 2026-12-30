@@ -16,7 +16,7 @@ enum HelpTable {
 enum { BattleSpells = 1, AdventureSpells, SpellsOfCreatures };   // the options of the first filter of the spells
 
 struct HelpObject {
-    enum { Facets = 2, NoOption = 0 };
+    enum { Facets = 2 };
     int id;
     std::string name;
     unsigned categories;    // a bit for each, category 1 is bit 0. A spell can have two schools

@@ -259,7 +259,7 @@ protected:
 
 public:
     explicit SystemOptionsWindow(OptionsPlace place)
-        : PanelWindow(DIALOG_CENTER, DIALOG_CENTER, Width, Height, true, BoxFrame), m_place(place),
+        : PanelWindow(-1, -1, Width, Height, true, BoxFrame), m_place(place),
           m_page(place == FromMenu ? GeneralPage : place == FromMap ? MapPage : CombatPage), m_changed(false)
     {
         collect();

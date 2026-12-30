@@ -413,7 +413,7 @@ int uiBattery(Call& c)
     enum { NoBattery = 128 };
     SYSTEM_POWER_STATUS power;
     const bool known = GetSystemPowerStatus(&power) && power.BatteryLifePercent <= 100 && !(power.BatteryFlag & NoBattery);
-    return number(c, known ? power.BatteryLifePercent : CatalogChargeNone);
+    return number(c, known ? power.BatteryLifePercent : -1);
 }
 
 int uiPressed(Call& c)
@@ -430,7 +430,7 @@ int uiTurnPage(Call& c)
     return changeSkillPage(c.args[0]) ? Done : refuse(c, "no pages can be turned now");
 }
 
-int uiHeld(Call& c) { return number(c, holding_artifact.type == eArtifactNone ? int(eArtifactNone) : int(holding_artifact.type)); }
+int uiHeld(Call& c) { return number(c, holding_artifact.type == eArtifactNone ? -1 : int(holding_artifact.type)); }
 
 int uiRelease(Call& c)
 {
@@ -776,8 +776,7 @@ public:
     const playerData* const player;
 
     ScriptWindow(int w, int h, int number, const playerData* whose)
-        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, w, h), m_clicked(NULL), m_hovered(NULL), m_line(NULL), m_recent(NULL),
-          m_recently(0),
+        : FrameWindow(-1, -1, w, h), m_clicked(NULL), m_hovered(NULL), m_line(NULL), m_recent(NULL), m_recently(0),
           m_changed(false), m_asleep(true), m_cancel(false), m_doubled(false), m_right(false), serial(number),
           player(whose)
     {
@@ -919,7 +918,7 @@ public:
         bar->SetResolution(item.highestTop() + 1);
         bar->set_visible(item.visible && item.highestTop() > 0);
         if (item.marked > int(item.rows.size()))
-            item.marked = CatalogRowNone;
+            item.marked = 0;
         scroll(item, item.top);
         bar->SetState(item.top);
     }
@@ -1177,7 +1176,7 @@ int uiLayout(Call& c)
 int windowPart(ScriptWindow& self, Call& c)
 {
     WindowItem* item = self.laidOut(c.args[0]);
-    return handle(c, item ? self.serial * ItemBase + item->number : CatalogIdNone);
+    return handle(c, item ? self.serial * ItemBase + item->number : -1);
 }
 
 int windowRight(ScriptWindow& self, Call& c) { return number(c, self.rightClicked()); }

@@ -19,7 +19,7 @@ bool canEditTile(const type_point& point,const EditDialogResult& change);
 enum TrainerOption { Coordinates, ShowEvents, Passability, Builder, Scanner, Multicast, TrainerOptions };
 // What EditMap does, the index of the result. The other numbers are an index
 // of EditBuilding, EditPrimary and EditResources, and an owner.
-enum MapChange { JumpHere = 1, ChangeOwner, EraseObject, PlaceObject, CloseEvent, OpenEvent, BuildAll, RazeAll };
+enum MapChange { JumpHere = 1, ChangeOwner, EraseObject, PlaceObject, CloseMapEvent, OpenMapEvent, BuildAll, RazeAll };
 enum { AllBuildings = -1, AllPrimary = 4, AllResources = 8, NeutralOwner = 8 };
 // The tools belong to a local game of one person, see era/README.md.
 void startTrainer(bool active);

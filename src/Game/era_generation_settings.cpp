@@ -169,12 +169,11 @@ PluginRandom g_generationRandom;
 // Any negative number leaves the limit or the price to the game.
 void generationRule(TRmgKindRule& rule)
 {
-    rule.m_enabled = rule.m_enabled && rule.m_mapLimit && rule.m_zoneLimit && rule.m_weight &&
-        rule.m_weight >= TRmgKindRule::OfGame;
-    rule.m_mapLimit = max(int(TRmgKindRule::OfGame), rule.m_mapLimit);
-    rule.m_zoneLimit = max(int(TRmgKindRule::OfGame), rule.m_zoneLimit);
-    rule.m_value = max(int(TRmgKindRule::OfGame), rule.m_value);
-    rule.m_weight = max(int(TRmgKindRule::OfGame), min(99999, rule.m_weight));
+    rule.m_enabled = rule.m_enabled && rule.m_mapLimit && rule.m_zoneLimit && rule.m_weight && rule.m_weight >= -1;
+    rule.m_mapLimit = max(-1, rule.m_mapLimit);
+    rule.m_zoneLimit = max(-1, rule.m_zoneLimit);
+    rule.m_value = max(-1, rule.m_value);
+    rule.m_weight = max(-1, min(99999, rule.m_weight));
 }
 
 TRmgKindRule GenerationEntry::limited(const TRmgKindRule& rule) const
@@ -415,8 +414,8 @@ void GenerationSettings::read()
 {
     const std::string path = settingsFile();
     const bool found = GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES;
-    page = found ? limit(PlacePage, readNumber(path, g_dialogSection, "lastPageId", PlacePage), GenerationPages - 1)
-                 : PlacePage;
+    page = found ? limit(0, readNumber(path, g_dialogSection, "lastPageId", 0), GenerationPages - 1)
+                 : 0;
     alwaysRandom = found && readNumber(path, g_dialogSection, "alwaysRandom", false);
     for (int i = 0; i < entries.size(); ++i) {
         GenerationEntry& entry = entries[i];

@@ -136,7 +136,7 @@ bool replaceFile(const char* path, const std::string& data)
     bool whole = fwrite(data.data(), 1, data.size(), file) == data.size();
     whole = fclose(file) == 0 && whole;
     if (whole)
-        whole = MoveFileExA(temp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
+        whole = MoveFileExA(temp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
     if (!whole)
         DeleteFileA(temp);
     return whole;

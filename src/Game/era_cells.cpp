@@ -107,15 +107,15 @@ static int poolIndex(const MapTarget& object, const ExtraInfoUnion& info)
         }
         return gpGame->GetGeneratorId(object.x,object.y,object.z);
     case MINE:
-        return info.extraInfo < gpGame->minePool.size() ? int(info.extraInfo) : CatalogIdNone;
+        return info.extraInfo < gpGame->minePool.size() ? int(info.extraInfo) : -1;
     case TOWN:
-        return info.extraInfo < gpGame->townPool.size() ? int(info.extraInfo) : CatalogIdNone;
+        return info.extraInfo < gpGame->townPool.size() ? int(info.extraInfo) : -1;
     case GARRISON:
         return gpGame->GetGarrisonId(object.x,object.y,object.z);
     }
     if (bankOf(object.kind,object.subtype) >= 0 && info.creature_bank_info.index < gpGame->creature_banks.size())
         return int(info.creature_bank_info.index);
-    return CatalogIdNone;
+    return -1;
 }
 
 bool targetAt(const type_point& point, MapTarget& out)
@@ -149,7 +149,7 @@ bool targetAt(const type_point& point, MapTarget& out)
     out.subtype = cell->objectIndex;
     out.instance = instance;
     out.visible = cell->type;
-    out.occupant = out.visible == HERO || out.visible == BOAT ? int(cell->extraInfo) : CatalogIdNone;
+    out.occupant = out.visible == HERO || out.visible == BOAT ? int(cell->extraInfo) : -1;
     // Cover replaces type, trigger and extraInfo only. Read the stored
     // bits without lifting the visitor or altering the map for a query.
     ExtraInfoUnion info;

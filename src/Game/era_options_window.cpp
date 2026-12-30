@@ -61,7 +61,7 @@ class RuleBook : public FrameWindow {
     enum { Title = 1, Help };
 
 public:
-    RuleBook(const std::string& text, unsigned count) : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, 608, 504)
+    RuleBook(const std::string& text, unsigned count) : FrameWindow(-1, -1, 608, 504)
     {
         frame(CatalogColorRed, false);
         char title[80];

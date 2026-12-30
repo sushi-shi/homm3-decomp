@@ -31,7 +31,7 @@ static const StrikeFrame* s_blow;
 
 StrikeFrame::StrikeFrame(const army* a, const army* d, bool shot, StrikeRole reply, int number)
     : m_previous(s_blow), source(a), target(d),
-      sourceGeneration(a ? stackGeneration(*a) : NoStack), targetGeneration(d ? stackGeneration(*d) : NoStack),
+      sourceGeneration(a ? stackGeneration(*a) : 0), targetGeneration(d ? stackGeneration(*d) : 0),
       ranged(shot), role(reply), ordinal(number), depth(m_previous ? m_previous->depth + 1 : 1)
 {
     if (m_previous && source == m_previous->source)

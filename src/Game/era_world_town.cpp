@@ -482,7 +482,7 @@ int townRename(town& self, Call& c)
 
 int townRow(town& self, Call& c)
 {
-    return number(c, findPlayer(self.playerOwner) ? locatorRow(findPlayer(self.playerOwner), true, self.id) + 1 : CatalogRowNone);
+    return number(c, findPlayer(self.playerOwner) ? locatorRow(findPlayer(self.playerOwner), true, self.id) + 1 : 0);
 }
 
 int townRowSet(town& self, Call& c)

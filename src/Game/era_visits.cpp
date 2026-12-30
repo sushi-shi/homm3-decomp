@@ -26,8 +26,8 @@ AdventureVisit::AdventureVisit(const hero& h, const NewmapCell& cell, const type
     : m_actor(MemoryActor::forHero(h.id,h.playerOwner)), m_outer(s_visit),
       m_band(BandEndNone), m_id(h.id), m_player(h.playerOwner),
       m_x(point.x), m_y(point.y), m_z(point.z), m_kind(cell.type), m_subtype(cell.objectIndex),
-      m_instance(cell.is_trigger ? int(cell.object_type_index) : CatalogIdNone),
-      m_number(cell.type == LITH_TWOWAY ? cell.extraInfo : CatalogIdNone), m_skill(eSecSkillNone),
+      m_instance(cell.is_trigger ? int(cell.object_type_index) : -1),
+      m_number(cell.type == LITH_TWOWAY ? cell.extraInfo : -1), m_skill(eSecSkillNone),
       m_day(gpGame ? gpGame->get_current_turn() : 0),
       m_active(plugins() && unsigned(h.id) < kNumHeroes && unsigned(h.playerOwner) < kNumPlayers)
 {
@@ -60,7 +60,7 @@ int bandEnd(const type_point& point)
 bool AdventureVisit::same(const NewmapCell& cell) const
 {
     return cell.type == m_kind && cell.objectIndex == m_subtype &&
-        (cell.is_trigger ? int(cell.object_type_index) : CatalogIdNone) == m_instance &&
+        (cell.is_trigger ? int(cell.object_type_index) : -1) == m_instance &&
         (m_kind != LITH_TWOWAY || cell.extraInfo == m_number) &&
         (m_kind != WITCH_HUT || cell.get_witch_skill() == m_skill);
 }
@@ -95,7 +95,7 @@ bool AdventureVisit::resume(hero*& h, NewmapCell*& cell, bool requireObject)
 bool AdventureVisit::preparePile(hero*& h, NewmapCell*& cell, bool refilled)
 {
     if (!refresh(h,cell,!refilled) || cell->type != RESOURCE || !prepareResourcePile(cell) ||
-        (m_active && (cell->is_trigger ? int(cell->object_type_index) : CatalogIdNone) != m_instance))
+        (m_active && (cell->is_trigger ? int(cell->object_type_index) : -1) != m_instance))
         return false;
     // A rule can put other goods into the pile. This is the one authorized
     // type change.

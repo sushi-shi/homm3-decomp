@@ -55,7 +55,7 @@ static void keepSpecialties()
     s_kept = true;
     memcpy(s_original,g_heroSpecificAbilitiesImp,sizeof(s_original));
     for (int id=0; id<kNumHeroes; ++id)
-        s_pictures[id] = CatalogSpecialtyPictureNone;
+        s_pictures[id] = -1;
 }
 
 static bool allowed(int kind, int subject, int other, int into)

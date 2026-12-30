@@ -3,7 +3,6 @@
 #include <string>
 #include <vector>
 
-#include "era.h"
 #include "era_choices.h"
 #include "town_type.h"
 

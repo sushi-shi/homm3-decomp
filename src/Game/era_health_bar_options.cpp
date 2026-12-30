@@ -273,7 +273,7 @@ class HealthBarOptions : public FrameWindow {
     }
 
 public:
-    HealthBarOptions() : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, 450, 470), m_waiting(false)
+    HealthBarOptions() : FrameWindow(-1, -1, 450, 470), m_waiting(false)
     {
         const int player = gpGame->GetLocalPlayerGamePos();
         frame(player, false);

@@ -222,7 +222,7 @@ void trainerAfterCast(combatManager& battle)
     if (battle.giNextAction!=COMBAT_ACTION_CAST_SPELL || !trainingOption(Multicast))
         return;
     const int side=battle.currControl;
-    if (unsigned(side)<combatManager::NUM_SIDES && battle.IsLocalHuman[side] && !battle.IsHuman[1-side])
+    if (unsigned(side)<2 && battle.IsLocalHuman[side] && !battle.IsHuman[1-side])
         allowHeroSpell(battle,side);
 }
 
@@ -233,7 +233,7 @@ static bool isMachine(int id)
 
 static bool battleAction(const EditDialogResult& change,bool draw)
 {
-    if (!gpCombatManager || unsigned(gpCombatManager->currControl)>=combatManager::NUM_SIDES)
+    if (!gpCombatManager || unsigned(gpCombatManager->currControl)>=2)
         return false;
     combatManager& b=*gpCombatManager;
     int side=b.currControl;
@@ -313,7 +313,7 @@ static int identify(int command,const char* text)
                 return id;
             }
         }
-    return CatalogIdNone;
+    return -1;
 }
 
 // A Commander has six skills with ranks up to five and as many places for gear.
@@ -397,7 +397,7 @@ static int rankAt(int unit,int points)
 static int trainedPlace(const armyGroup& group,int slot)
 {
     return unsigned(slot)<armyGroup::ARMY_GROUP_SLOT_COUNT && group.numTroops[slot]>0 &&
-        unitAvailable(group.armies[slot]) ? Troops::place(group,slot) : CatalogIdNone;
+        unitAvailable(group.armies[slot]) ? Troops::place(group,slot) : -1;
 }
 
 int training(const armyGroup& group,int slot,int& maximum)
@@ -414,7 +414,7 @@ bool editTraining(hero* who,int slot,int value,bool ranks,bool assign,bool& chan
     changedRank=false;
     bool changed=false;
     for (int i=0;who && i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i) {
-        const int place=slot<0 || slot==i ? trainedPlace(who->heroArmy,i) : CatalogIdNone;
+        const int place=slot<0 || slot==i ? trainedPlace(who->heroArmy,i) : -1;
         if (place<0)
             continue;
         const int unit=who->heroArmy.armies[i], points=Troops::get(place,s_points), old=rankAt(unit,points);
@@ -913,8 +913,6 @@ static std::string townName(int faction)
     return std::string(type && *type ? type : "Town")+number;
 }
 
-enum { NoBank=-1 };
-
 // UN:I (AddStrObject in WoG's common.cpp), which asks nobody whether the cells
 // are free. The clicked cell is the bottom right corner (@) of the object, and
 // the records keep the cell that heroes enter (+).
@@ -960,7 +958,7 @@ static bool place(const type_point& corner,int kind,int subtype)
 
     ExtraInfoUnion data;
     data.extraInfo=0;
-    int bank=NoBank;
+    int bank=-1;
     switch (kind) {
     case ARTIFACT:
         if (unsigned(subtype)>=kNumArtifactTypes || !akArtifactTraits[subtype].m_name ||
@@ -1264,7 +1262,7 @@ bool canEditTile(const type_point& point,const EditDialogResult& change)
     if (!(GetMapExtra(p)&(1<<giCurPlayer)) || !gate->is_trigger || gate->type==BOAT ||
         (gate->type==HERO && gpGame->GetHero(gate->GetHeroId())->playerOwner!=giCurPlayer))
         return false;
-    if (change.index==CloseEvent || change.index==OpenEvent)
+    if (change.index==CloseMapEvent || change.index==OpenMapEvent)
         return gate->get_map_object()==EVENT;
     if (gate->type==HERO || (active && active->get_location()==p))
         return false;
@@ -1374,7 +1372,7 @@ static bool erase(NewmapCell* tile,const type_point& p)
         gpGame->m_heroPoolMap[prisoner].count()==kNumPlayers) {
         hero* who=gpGame->GetHero(THeroID(prisoner));
         if (who->playerOwner==NO_PLAYER && who->mapX==p.x && who->mapY==p.y && who->mapZ==p.z) {
-            who->mapX=who->mapY=who->mapZ=CatalogIdNone;
+            who->mapX=who->mapY=who->mapZ=-1;
             gpGame->heroAllocInfo[prisoner]=hero::HERO_AVAILABILITY_FREE;
         }
     }
@@ -1418,14 +1416,14 @@ static bool scan(const type_point* point,const EditDialogResult& r,bool ask)
         store(TrainerState,ObjectSubtype,subtype);
         return true;
     }
-    case CloseEvent: case OpenEvent: {
+    case CloseMapEvent: case OpenMapEvent: {
         if (tile->get_map_object()!=EVENT || unsigned(giCurPlayer)>=kNumPlayers) {
             s_quiet=true;
             return true;
         }
         if (guest)
             guest->restore_cell();
-        if (r.index==OpenEvent)
+        if (r.index==OpenMapEvent)
             tile->event_info.allow_player|=1<<giCurPlayer;
         else
             tile->event_info.allow_player&=~(1<<giCurPlayer);
@@ -1644,7 +1642,7 @@ static void describe(EditDialog& e,hero* who,int player,const type_point* pointe
         if (gpGame->player[i].IsHuman())
             e.recipient=i;
     e.recipient=max(0,min(int(NeutralOwner),e.recipient));
-    e.x=e.y=e.z=e.object=e.subtype=CatalogIdNone;
+    e.x=e.y=e.z=e.object=e.subtype=-1;
     e.holder=NeutralOwner;
     if (pointer && pointer->is_valid()) {
         e.x=pointer->x;
@@ -1738,7 +1736,7 @@ void describeEditor(EditDialog& e,hero* who,town* city,const type_point* pointer
         sprintf(e.names[LuckName],"Luck bonus %d",int(who->luckBonus));
         sprintf(e.names[MoraleName],"Morale bonus %d",int(who->moraleBonus));
     }
-    e.town=city ? city->id : CatalogIdNone;
+    e.town=city ? city->id : -1;
     copy(e.name,city ? city->cName.c_str() : "",sizeof(e.name));
     e.names[TileName][0]=0;
     if (pointer) {

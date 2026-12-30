@@ -19,7 +19,6 @@
 #include "misc.h"
 #include "era.h"
 #include "era_career.h"
-#include "era_none.h"
 #include "era_repairs.h"
 #include "era_language.h"
 #include "resourcemanager.h"
@@ -207,7 +206,7 @@ bool workArtifact(hero& h,int slot,bool backpack,bool ask)
         for (int part=0;part<kNumArtifactTypes;++part) {
             if (!recipe.m_components[part])
                 continue;
-            int best=NoSlot;
+            int best=-1;
             for (i=0;i<kNumArtifactSlots+HERO_BACKPACK_CAPACITY;++i) {
                 if (items[i]!=part)
                     continue;
@@ -355,7 +354,7 @@ static bool artifactSkills(int id,int* skills,const hero* viewer,int instead)
                     skills[j]+=g_artifactPrimarySkillBonuses[i][j];
     for (j=0;j<kNumPrimarySkills;++j)
         skills[j]=heroNumber(HeroNumberGearSkill,viewer,skills[j],instead,id,j);
-    return skills[ePriSkillAttack] || skills[ePriSkillDefense] || skills[ePriSkillPower] || skills[ePriSkillKnowledge];
+    return skills[0] || skills[1] || skills[2] || skills[3];
 }
 
 // 0x10006890: beside each skill stands the difference to the artifact worn in
@@ -365,7 +364,7 @@ static std::string skillLine(int id,const hero* viewer)
     int now[kNumPrimarySkills], worn[kNumPrimarySkills]={0,0,0,0};
     int other=eArtifactNone;
     if (viewer) {
-        int slot, place=NoSlot;
+        int slot, place=-1;
         for (slot=0; slot<kNumArtifactSlots && viewer->get_artifact(TArtifactSlot(slot)).type!=id; ++slot) {}
         if (slot<kNumArtifactSlots)
             place=slot;
@@ -373,7 +372,7 @@ static std::string skillLine(int id,const hero* viewer)
             for (slot=0; slot<kNumArtifactSlots; ++slot)
                 if (viewer->fitsArtifactSlot(TArtifact(id),TArtifactSlot(slot))) {
                     if (place>=0) {
-                        place=NoSlot;
+                        place=-1;
                         break;
                     }
                     place=slot;
@@ -397,7 +396,7 @@ static std::string skillLine(int id,const hero* viewer)
     }
     const char* form=skillFormat("text_format",
         "{~>PSKIL21.def:0:0}%s {~>PSKIL21.def:0:1}%s {~>PSKIL21.def:0:2}%s {~>PSKIL21.def:0:3}%s}");
-    return richText(fillText(form,values[ePriSkillAttack],values[ePriSkillDefense],values[ePriSkillPower],values[ePriSkillKnowledge],""));
+    return richText(fillText(form,values[0],values[1],values[2],values[3],""));
 }
 
 // 0x10006460. The colour of a part: worn, in the backpack or missing.
@@ -570,14 +569,11 @@ bool describeInfluence(const armyGroup* group,Influence kind,std::string& line)
     return true;
 }
 
-// The skills that a hero begins with.
-enum { FirstSkill, SecondSkill };
-
 // 0x10006B35. Uland (Clova in the hero table) and Deemer start
 // with the Basic rank in both of their skills.
 int pluginSkillRank(int hero, int slot, int current, bool restore)
 {
-    if ((hero == eHeroClova && slot == FirstSkill) || (hero == eHeroDeemer && slot == SecondSkill))
+    if ((hero == eHeroClova && slot == 0) || (hero == eHeroDeemer && slot == 1))
         return restore ? eMasteryAdvanced : eMasteryBasic;
     return current;
 }
@@ -601,8 +597,8 @@ void pluginTables(bool restore)
 
     for (int i = 0; i < kNumHeroes; ++i) {
         THeroTraits& traits = g_heroTraitsStorage[i];
-        traits.m_1stSkillLevel = TSkillMastery(pluginSkillRank(i, FirstSkill, traits.m_1stSkillLevel, restore));
-        traits.m_2ndSkillLevel = TSkillMastery(pluginSkillRank(i, SecondSkill, traits.m_2ndSkillLevel, restore));
+        traits.m_1stSkillLevel = TSkillMastery(pluginSkillRank(i, 0, traits.m_1stSkillLevel, restore));
+        traits.m_2ndSkillLevel = TSkillMastery(pluginSkillRank(i, 1, traits.m_2ndSkillLevel, restore));
     }
     for (int spell = 0; spell < kNumSpells; ++spell) {
         TSpellTraits& traits = g_spellTraitsImp[spell];

@@ -84,7 +84,7 @@ int spellEffect(int spell,int rank)
 {
     const int usual=akSpellTraits[spell].m_mastery_bonus[rank];
     const combatManager* b=gpCombatManager;
-    if (!s_battle || !b || b->InPlacementPhase || s_cast.spell==spell || unsigned(b->currArmyGroup)>COMBAT_DEFENDER)
+    if (!s_battle || !b || b->InPlacementPhase || s_cast.spell==spell || unsigned(b->currArmyGroup)>1)
         return usual;
     const hero* h=b->Heroes[b->currArmyGroup];
     return caster(h) ? asked(SpellNumberEffect,*h,spell,usual,rank,false) : usual;
@@ -94,13 +94,13 @@ void castBegin(combatManager& b,int spell)
 {
     restoreCast();
     const int side=b.currControl;
-    if (!s_battle || unsigned(spell)>=kNumSpells || unsigned(side)>COMBAT_DEFENDER)
+    if (!s_battle || unsigned(spell)>=kNumSpells || unsigned(side)>1)
         return;
     const hero* h=b.Heroes[side];
     if (!caster(h) || !spellPermitted(h,spell))
         return;
     TSpellTraits& t=g_spellTraitsImp[spell];
-    const int rank=min(int(eMasteryExpert),max(int(eMasteryNone),int(h->get_spell_level(SpellID(spell),b.m_magicTerrain))));
+    const int rank=min(int(eMasteryExpert),max(0,int(h->get_spell_level(SpellID(spell),b.m_magicTerrain))));
     const CastPlan row={spell,rank,t.m_mastery_bonus[rank],t.m_power_factor,t.m_flags};
     const bool single=(t.m_flags&SPELL_TARGET_ALWAYS_SINGLE)!=0;
     const int effect=asked(SpellNumberEffect,*h,spell,row.effect,rank);

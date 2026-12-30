@@ -732,7 +732,7 @@ i32 armyGroup::GetNumArmies() const
 
 static i32 joinSlot(const armyGroup& group, TCreatureType type)
 {
-    i32 empty = Era::NoSlot;
+    i32 empty = -1;
     for (i32 i=0; i<armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (group.armies[i] == type)
             return i;
@@ -744,9 +744,9 @@ static i32 joinSlot(const armyGroup& group, TCreatureType type)
 
 i32 armyGroup::Add(TCreatureType armyType, i32 newNumTroops, i32 newIndex)
 {
-    if (newIndex == Era::NoSlot)
+    if (newIndex == -1)
         newIndex = joinSlot(*this, armyType);
-    if (newIndex == Era::NoSlot || !Era::Troops::recruit(*this, newIndex, armyType, newNumTroops))
+    if (newIndex == -1 || !Era::Troops::recruit(*this, newIndex, armyType, newNumTroops))
         return 0;
     armies[newIndex] = armyType;
     if (numTroops[newIndex] < 0)
@@ -761,7 +761,7 @@ bool armyGroup::Combine(i32 from, armyGroup& target, i32 to, bool incomingOrder)
 {
     if (u32(from)>=ARMY_GROUP_SLOT_COUNT)
         return false;
-    if (to == Era::NoSlot)
+    if (to == -1)
         to = joinSlot(target, armies[from]);
     if (u32(to)>=ARMY_GROUP_SLOT_COUNT)
         return false;

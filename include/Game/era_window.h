@@ -3,8 +3,6 @@
 #include <string.h>
 #include <string>
 
-#include "era.h"
-#include "era_choices.h"
 #include "fixed_ints.h"
 #include "playercount.h"
 
@@ -28,7 +26,7 @@ struct WindowState {
     std::string name;   // and its name
     int values[Values];
     bool popup;   // stays as long as the right button is down
-    WindowState() : player(NO_PLAYER), subject(CatalogIdNone), popup(false) { memset(values, 0, sizeof(values)); }
+    WindowState() : player(NO_PLAYER), subject(-1), popup(false) { memset(values, 0, sizeof(values)); }
 };
 
 // A template can reuse an item number for two different controls.
@@ -82,7 +80,6 @@ bool askText(const char* text, const char* title, char* line, int capacity, bool
 // WOG_SetupMultiPlayerDlg of WoG: the flags of these colors, after a neutral one if it has a name. The color,
 // NO_PLAYER for the neutral flag or NoFlagChosen after Cancel.
 enum { NoFlagChosen = -2 };
-enum { NoItem = 0 };          // of a window that a file has laid out
 enum { DoubleClick = 300 };   // milliseconds
 int askFlag(const char* text, const int* colors, int count, const char* neutral);
 

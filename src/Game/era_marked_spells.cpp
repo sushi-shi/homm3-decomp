@@ -8,7 +8,6 @@
 #include "cmbtmgr.h"
 #include "combatwindow.h"
 #include "era_display.h"
-#include "era_none.h"
 #include "era_magic.h"
 #include "era_actor.h"
 #include "era_buttons.h"
@@ -36,21 +35,21 @@ int spellSlotAt(int x, int y)
 {
     // Only the 47 x 36 key label above the icon takes input.
     if (x < SpellBarLeft + 7 || x >= SpellBarLeft + 54 || y < SpellFirstY || y >= SpellFirstY + SpellSlots * SpellStep)
-        return NoRow;
+        return -1;
     const int row = y - SpellFirstY;
-    return row % SpellStep < 36 ? row / SpellStep : NoRow;
+    return row % SpellStep < 36 ? row / SpellStep : -1;
 }
 
 int spellPanelSide(const combatManager& battle, int player)
 {
     if (unsigned(player) >= kNumPlayers || (!battle.IsHuman[COMBAT_ATTACKER] && !battle.IsHuman[COMBAT_DEFENDER])
         || (battle.IsLocalHuman[COMBAT_ATTACKER] && battle.IsLocalHuman[COMBAT_DEFENDER]) || !setting(World::SettingSpellBar))
-        return CatalogSideNone;
-    for (int side = 0; side < combatManager::NUM_SIDES; ++side)
+        return -1;
+    for (int side = 0; side < 2; ++side)
         if (battle.IsLocalHuman[side] && battle.iPlayer[side] == player && battle.Heroes[side]
             && battle.can_cast_spells(ECombatSide(side), true))
             return side;
-    return CatalogSideNone;
+    return -1;
 }
 
 SpellID markedSpell(int player, int slot)
@@ -84,7 +83,7 @@ enum MarkAction { MarkNone, MarkCast, MarkInspect, MarkAssign, MarkClear };
 
 static MarkAction markAction(const combatManager& battle, int side, int slot, const message* msg)
 {
-    if (unsigned(side)>=combatManager::NUM_SIDES || side!=battle.currControl || !battle.IsLocalHuman[side] ||
+    if (unsigned(side)>=2 || side!=battle.currControl || !battle.IsLocalHuman[side] ||
         !battle.Heroes[side] || unsigned(slot)>=SpellSlots || unsigned(battle.iPlayer[side])>=kNumPlayers ||
         !setting(World::SettingSpellBar))
         return MarkNone;
@@ -110,7 +109,7 @@ SpellID spellOnKey(const combatManager& battle, int side, int key)
 // and the actual cast. A pending order can outlive its original quote.
 bool canPayBattleSpell(const combatManager& battle, int side, SpellID spell)
 {
-    if (unsigned(side) >= combatManager::NUM_SIDES || !battle.Heroes[side] || spell < eSpellFirstCombatSpell || spell >= kNumSpells)
+    if (unsigned(side) >= 2 || !battle.Heroes[side] || spell < eSpellFirstCombatSpell || spell >= kNumSpells)
         return false;
     const hero* caster = battle.Heroes[side];
     const SpellQuote quote=spellQuote(*caster,spell,battle.ArmyGroups[1-side],battle.m_magicTerrain,false);

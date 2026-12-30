@@ -15,7 +15,6 @@
 #include "textresource.h"
 #include "textwdgt.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_quest_log.h"
 #include "era_cells.h"
 #include "era_frame.h"
@@ -235,8 +234,7 @@ class QuestWindow : public FrameWindow {
 
 public:
     QuestWindow(int player, const std::vector<Task>& tasks)
-        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, 440, 536), m_tasks(tasks), m_page(int(tasks.size())),
-          m_player(player)
+        : FrameWindow(-1, -1, 440, 536), m_tasks(tasks), m_page(int(tasks.size())), m_player(player)
     {
         frame(gpGame->GetLocalPlayerGamePos(), false);
         int i;
@@ -262,7 +260,7 @@ public:
 
     virtual int handle_message(message& msg)
     {
-        const int row = msg.id == MESSAGE_WIDGET ? m_page.task(msg.codeY) : NoRow;
+        const int row = msg.id == MESSAGE_WIDGET ? m_page.task(msg.codeY) : -1;
         if (row >= 0) {
             const Task& task = m_tasks[row];
             if (msg.codeX == widget::WIDGET_SELECT && findQuestSite(task.hut, task.index, s_place)) {

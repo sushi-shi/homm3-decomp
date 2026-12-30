@@ -239,8 +239,7 @@ protected:
             for (col = 0; col < ExportColumns; ++col) {
                 const int x = left + first + cell * col;
                 const bool available = m_size.available[item].count[col] != 0;
-                icon(x + cell - 32, top + (row - 24) / 2, "sysopchk.def",
-                     m_options.selected[item][col] ? CheckOn : CheckOff)
+                icon(x + cell - 32, top + (row - 24) / 2, "sysopchk.def", m_options.selected[item][col] ? 1 : 0)
                     .does(available ? Toggle : Help, item * ExportColumns + col);
                 label(x + 4, top + 2, cell - 40, row - 4, numberText(counts.count[col]), g_exportFont, font::PRIMARY, right);
             }
@@ -259,7 +258,7 @@ protected:
         for (int option = 0; option < ExportLayout::Switches; ++option) {
             const bool checked = option ? m_options.ignoreDefaults : m_options.merge;
             const int h = m_size.option[option];
-            icon(width - 52, top + (h - 24) / 2, "sysopchk.def", checked ? CheckOn : CheckOff).does(Option, option);
+            icon(width - 52, top + (h - 24) / 2, "sysopchk.def", checked ? 1 : 0).does(Option, option);
             label(left + 6, top, width - 84, h, m_size.switches[option], g_exportFont, font::PRIMARY, align)
                 .does(Option, option);
             top += h;
@@ -305,7 +304,7 @@ protected:
 
 public:
     ExportWindow(const ConfigurationExport& table, const ExportLayout& size, bool translations)
-        : PanelWindow(DIALOG_CENTER, DIALOG_CENTER, size.w, size.h, false, BoxFrame), m_size(size), m_table(table),
+        : PanelWindow(-1, -1, size.w, size.h, false, BoxFrame), m_size(size), m_table(table),
           m_translations(translations), m_options(translations), m_page(0)
     {
         for (int i = 0; i < ExportCategories; ++i)
@@ -456,8 +455,7 @@ protected:
 public:
     LanguageList(const LanguageEntry& entry, const std::vector<ModLanguage>& languages, const ListLook& look)
         : PanelWindow(leftOf(entry, widthOf(languages, look)),
-                      entry.inMenu ? max(0, min(entry.y, SCREEN_HEIGHT - heightOf(entry, languages, look)))
-                                   : DIALOG_CENTER,
+                      entry.inMenu ? max(0, min(entry.y, SCREEN_HEIGHT - heightOf(entry, languages, look))) : -1,
                       widthOf(languages, look), heightOf(entry, languages, look), false, Bare),
           m_languages(languages), m_look(look), m_export(entry.inMenu), m_face(look.w, look.h), m_exportFace(look.w, look.h)
     {

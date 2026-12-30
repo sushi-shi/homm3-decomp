@@ -41,10 +41,10 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`do_post_attack`](../../src/Game/army.cpp#L1522) | Unused | Complete | Creates a local string in the Rust Dragon branch without using it. |
-| [`get_defense_damage_modifier`](../../src/Game/army.cpp#L2127) | Never called | Other | Returns a neutral multiplier, leaving the damage unchanged. |
-| [`Strength`](../../src/Game/army.cpp#L2770) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
-| [`can_cast_resurrect`](../../src/Game/army.cpp#L3981) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
+| [`do_post_attack`](../../src/Game/army.cpp#L1519) | Unused | Complete | Creates a local string in the Rust Dragon branch without using it. |
+| [`get_defense_damage_modifier`](../../src/Game/army.cpp#L2124) | Never called | Other | Returns a neutral multiplier, leaving the damage unchanged. |
+| [`Strength`](../../src/Game/army.cpp#L2767) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
+| [`can_cast_resurrect`](../../src/Game/army.cpp#L3978) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
 
 ## [src/Game/armygrp.cpp](../../src/Game/armygrp.cpp)
 

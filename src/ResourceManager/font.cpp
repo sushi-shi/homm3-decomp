@@ -46,7 +46,7 @@ font::~font()
 enum { WIDGET_INK = 0x0b, TEXT_COLOR = 0x0e, TEXT_COLOR_END = 0x1f, MORE_COLORS = 2, RARE_COLOR = 0x03, RARE_COLORS = 7 };
 enum { ERA_HIGHLIGHT = 0x89, ALIGNMENT = 0x8f, ALIGNMENT_DIGIT = 0x92, ALIGNED = 0x94,
        OWN_COLOR = 0x97, OWN_COLORS = 32 };
-enum { NO_MARK = 0, MORE_COLOR = 0x01, RARE_MARK = 0x80, FIRST_RARE = 0x88, NONBREAKING_SPACE = 0xa0,
+enum { MORE_COLOR = 0x01, RARE_MARK = 0x80, FIRST_RARE = 0x88, NONBREAKING_SPACE = 0xa0,
        // What the digits behind 0x03 say. OWN_SIGN is 1 1 1 and then 1 1.
        COLOR_DIGITS = 3, COLOR_MASK = 7, NO_COLOR = 7, SIDE_DIGITS = 2, OWN_SIGN = 0x1f, OWN_DIGITS = 5,
        LEFT_SIDE = 0, MIDDLE_SIDE, RIGHT_SIDE };
@@ -319,7 +319,7 @@ bool font::SetOldClosingBracketOpt(bool enabled)
 // is 0x81 at first and moves up with each digit, to 0x88 for the first of them.
 static bool followMarkup(std::string& open, char c)
 {
-    const i32 last = open.empty() ? NO_MARK : static_cast<u8>(open[open.size() - 1]);
+    const i32 last = open.empty() ? 0 : static_cast<u8>(open[open.size() - 1]);
     const bool digit = c == PICTURE_ZERO || c == PICTURE_ONE;
     if (digit && last > RARE_MARK && last < FIRST_RARE) {
         open[open.size() - 1] = static_cast<char>(RARE_MARK | (last & COLOR_MASK) * 2 | (c == PICTURE_ONE));
@@ -376,11 +376,11 @@ static i32 openInk(const std::string& open)
         // Rainbow.Hook_GetCharColor keeps the widget color for 00000000,
         // even inside another color. Opaque black is 000000ff instead.
         if (mark == WIDGET_INK)
-            return NO_MARK;
+            return 0;
         if (mark < ALIGNMENT || isOwnColor(mark))
             return mark == '{' && ResourceManager::ModsOpen() ? ERA_HIGHLIGHT : mark;
     }
-    return NO_MARK;
+    return 0;
 }
 
 // The color of the letters behind an open color or ERA's highlight.

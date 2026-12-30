@@ -1,7 +1,6 @@
 #ifndef HOMM3_ERA_QUEST_LOG_H
 #define HOMM3_ERA_QUEST_LOG_H
 #include <string>
-#include "era_none.h"
 struct type_point;
 class type_quest_guard;
 class TSeerHut;
@@ -25,9 +24,9 @@ public:
     int task(int id) const
     {
         if (id < FirstRow || id >= FirstRow + Rows)
-            return NoRow;
+            return -1;
         const int row = m_first + (id - FirstRow);
-        return row < m_count ? row : NoRow;
+        return row < m_count ? row : -1;
     }
 };
 void questLog(int player);

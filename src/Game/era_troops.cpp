@@ -1,5 +1,4 @@
 #include "era_world_impl.h"
-#include "era_none.h"
 #include "cmbtmgr.h"
 #include "creaturetype.h"
 #include "era_creatures.h"
@@ -148,13 +147,12 @@ bool write(int place, const Load& load)
 // An occupant is remembered while a dialog is open. These numbers start
 // again with every map.
 std::map<int, int> s_occupants;
-enum { NoOccupant, FirstOccupant };
 int s_last;
-int s_first = FirstOccupant;
+int s_first = 1;
 
 int another()
 {
-    s_last = s_last == INT_MAX ? FirstOccupant : s_last + 1;
+    s_last = s_last == INT_MAX ? 1 : s_last + 1;
     return s_last;
 }
 
@@ -178,7 +176,7 @@ void change(int place, const Load& before, const Load& after)
 // vanished, nobody does.
 int bearer(const Load& stack, const Flows& flows, int from)
 {
-    int last = NoRow, left = stack.count;
+    int last = -1, left = stack.count;
     for (size_t i = 0; i < flows.size(); ++i) {
         if (flows[i].from != from)
             continue;
@@ -187,7 +185,7 @@ int bearer(const Load& stack, const Flows& flows, int from)
         left -= flows[i].count;
         last = int(i);
     }
-    return left > 0 ? NoRow : last;
+    return left > 0 ? -1 : last;
 }
 
 // Works out what every stack carries after the flows. `after` comes with
@@ -265,8 +263,8 @@ void add(Flows& flows, int from, int to, int count)
 
 int place(const armyGroup& group, int slot)
 {
-    const int army = unsigned(slot) < Places ? World::armyNumber(group) : CatalogIdNone;
-    return army < 0 ? CatalogIdNone : army * World::SlotRange + slot;
+    const int army = unsigned(slot) < Places ? World::armyNumber(group) : -1;
+    return army < 0 ? -1 : army * World::SlotRange + slot;
 }
 
 // The same, or the place that an open window has for its army.
@@ -297,7 +295,7 @@ Shelter::~Shelter()
 static int home(int name)
 {
     const armyGroup* group = World::findTroop(name);
-    return group ? place(*group, name & World::SlotMask) : CatalogIdNone;
+    return group ? place(*group, name & World::SlotMask) : -1;
 }
 
 bool keeps(int name) { return home(name) >= 0; }
@@ -352,7 +350,7 @@ bool set(int place, const char* name, int value)
 int occupant(int place)
 {
     if (place < 0)
-        return NoOccupant;
+        return 0;
     const std::map<int, int>::const_iterator found = s_occupants.find(place);
     return found != s_occupants.end() ? found->second : s_first;
 }
@@ -506,7 +504,7 @@ void transform(armyGroup& group, int slot, int type)
 {
     if (unsigned(slot) >= Places || !unitAvailable(type))
         return;
-    const int here = plugins() ? spot(group, slot) : CatalogIdNone;
+    const int here = plugins() ? spot(group, slot) : -1;
     if (here >= 0) {
         // Original bug: a banner is lost with the creatures that carried it.
         const Load before = look(group, slot);
@@ -524,7 +522,7 @@ void become(armyGroup& group, int slot, int type, int count)
 {
     if (unsigned(slot) >= Places || !unitAvailable(type))
         return;
-    const int here = plugins() ? spot(group, slot) : CatalogIdNone;
+    const int here = plugins() ? spot(group, slot) : -1;
     Load load = look(group, slot);
     group.armies[slot] = TCreatureType(type);
     if (count > 0)
@@ -542,7 +540,7 @@ void put(armyGroup& group, int slot, int type, int count)
     if (unsigned(slot) >= Places)
         return;
     count = max(0, count);
-    const int here = plugins() ? spot(group, slot) : CatalogIdNone;
+    const int here = plugins() ? spot(group, slot) : -1;
     const bool same = count && group.numTroops[slot] > 0 && group.armies[slot] == type;
     if (here >= 0) {
         Load load = same ? look(group, slot) : bare(type, count);
@@ -596,7 +594,7 @@ void comeHome(const combatManager& battle)
 {
     if (!plugins())
         return;
-    for (int side = 0; side < combatManager::NUM_SIDES; ++side) {
+    for (int side = 0; side < 2; ++side) {
         armyGroup* group = battle.ArmyGroups[side];
         for (int i = 0; group && i < Places; ++i) {
             const int here = place(*group, i);
@@ -637,7 +635,7 @@ bool Merge::commit(const armyGroup& target, const armyGroup& after, const armyGr
         return true;
     if (&target == source)
         return false;
-    const int first = spot(target, 0), other = source ? spot(*source, 0) : CatalogIdNone;
+    const int first = spot(target, 0), other = source ? spot(*source, 0) : -1;
     if (first < 0 && other < 0)
         return true;
     Loads before, results;
@@ -679,9 +677,7 @@ bool Merge::commit(const armyGroup& target, const armyGroup& after, const armyGr
         if (first < 0 && burdened(results[i]))
             return false;
     for (i = 0; i < slots; ++i)
-        change(i < Places ? (first < 0 ? CatalogIdNone : first + i) :
-                                     (other < 0 ? CatalogIdNone : other + i - Places),
-               before[i], results[i]);
+        change(i < Places ? (first < 0 ? -1 : first + i) : (other < 0 ? -1 : other + i - Places), before[i], results[i]);
     return true;
 }
 
@@ -690,18 +686,18 @@ static Trade* s_trade;
 bool Trade::covers(const armyGroup& group)
 {
     for (Trade* trade = s_trade; trade; trade = trade->m_parent)
-        if (&group == trade->m_groups[First] || &group == trade->m_groups[Second])
+        if (&group == trade->m_groups[0] || &group == trade->m_groups[1])
             return true;
     return false;
 }
 
 Trade::Trade(armyGroup& first, armyGroup* second) : m_parent(s_trade)
 {
-    m_groups[First] = m_groups[Second] = NULL;
+    m_groups[0] = m_groups[1] = NULL;
     if (!plugins() || covers(first) || (second && covers(*second)))
         return;
-    m_groups[First] = &first;
-    m_groups[Second] = second == &first ? NULL : second;
+    m_groups[0] = &first;
+    m_groups[1] = second == &first ? NULL : second;
     for (int i = 0; i < 2 * Places && m_groups[i / Places]; ++i)
         m_before[i] = look(*m_groups[i / Places], i % Places);
     s_trade = this;
@@ -724,10 +720,10 @@ void Trade::commit(bool camp)
     if (s_trade != this)
         return;
     s_trade = m_parent;
-    const int first = place(*m_groups[First], 0), other = m_groups[Second] ? place(*m_groups[Second], 0) : CatalogIdNone;
+    const int first = place(*m_groups[0], 0), other = m_groups[1] ? place(*m_groups[1], 0) : -1;
     if (first < 0 && other < 0)
         return;
-    const int slots = m_groups[Second] ? 2 * Places : int(Places);
+    const int slots = m_groups[1] ? 2 * Places : int(Places);
     Loads before, results;
     int retained[2 * Places], available[2 * Places];
     bool changed = false;

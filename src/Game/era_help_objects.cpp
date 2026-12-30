@@ -66,7 +66,7 @@ HelpObject object(int id, const std::string& name, const char* sprite, int frame
     made.name = name;
     made.categories = 0;
     made.level = NotSet;
-    made.facets[0] = made.facets[1] = HelpObject::NoOption;
+    made.facets[0] = made.facets[1] = 0;
     made.town = eTownNeutral;
     made.sprite = sprite;
     made.frame = frame;
@@ -235,7 +235,7 @@ struct Card {
     const char* sprite;
     int frame;
 
-    Card() : table(HelpNoTable), id(CatalogIdNone), portrait(NULL), sprite(NULL), frame(0) {}
+    Card() : table(HelpNoTable), id(-1), portrait(NULL), sprite(NULL), frame(0) {}
 
     void stat(const char* name, const std::string& value) { stats.push_back(std::make_pair(name, value)); }
     void row(const char* name, const std::string& value)
@@ -499,7 +499,7 @@ void fitRows(std::vector<int>& heights, const std::vector<bool>& pictures, int r
 //   +--------------------------------------------+
 class CardWindow : public PanelWindow {
     enum { Width = 620, Most = 560, Side = 18, Inner = Width - 2 * Side, Top = 16, BelowWithButton = 58, Below = 18 };
-    enum { Close = 1, Open, IdsOfTable = 1000, NoPicture = -1 };
+    enum { Close = 1, Open, IdsOfTable = 1000 };
     std::vector<Part> m_fixed;
     const Card& m_card;
     const bool m_held;
@@ -523,14 +523,14 @@ class CardWindow : public PanelWindow {
             int w = HERO_PORTRAIT_WIDTH, h = HERO_PORTRAIT_HEIGHT;
             if (m_card.id < 0) {
                 if (!helpBitmapSize(m_card.portrait, w, h) || w > Inner || h > Most - 190)
-                    return NoPicture;
+                    return -1;
             }
             keep(plate((Width - w) / 2, Top, w, h, m_card.portrait));
             return h;
         }
         const CSprite* used = m_card.sprite ? sprite(m_card.sprite) : NULL;
         if (!used || !used->HasFrame(0, m_card.frame) || used->GetWidth() > Inner || used->GetHeight() > Most - 190)
-            return NoPicture;
+            return -1;
         int h = used->GetHeight();
         if (m_card.table == HelpArtifacts) {
             h = max(47, h);

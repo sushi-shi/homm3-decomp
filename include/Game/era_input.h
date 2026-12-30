@@ -13,7 +13,6 @@ struct type_point;
 
 namespace Era {
 enum Screen {
-    NoScreen = -1,
     AdventureScreen = ScreenAdventure, BattleScreen = ScreenBattle, HeroScreen = ScreenHero,
     MeetingScreen = ScreenMeeting, TownScreen = ScreenTown, RecruitScreen = ScreenRecruit, HallScreen = ScreenHall,
     KingdomScreen = ScreenKingdom, OptionsScreen = ScreenOptions, GuildScreen = ScreenGuild,
@@ -33,8 +32,7 @@ bool meetingSkill(const hero& who, int skill, bool right);
 bool heldKey(int key);
 // The adventure map leaves for the list of saved games after this input.
 bool askLoad();
-// Movement points of the selected hero's way to an explored square, or NoWay.
-enum { NoWay = -1 };
+// Movement points of the selected hero's way to an explored square, or -1.
 int distanceTo(const hero& who, const type_point& at);
 bool showGeneral(hero* who);
 // A click on a building of the town screen. True if a rule took it.

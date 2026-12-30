@@ -21,7 +21,7 @@ enum { Places = armyGroup::ARMY_GROUP_SLOT_COUNT, HolderShift = 20 };
 
 int armyOf(Holder holder, int index)
 {
-    return index < 0 ? CatalogIdNone : (int(holder) << HolderShift) | index;
+    return index < 0 ? -1 : (int(holder) << HolderShift) | index;
 }
 
 Holder holderOf(int army) { return Holder(army >> HolderShift); }
@@ -33,19 +33,19 @@ static int rowOf(const Row* first, int rows, const armyGroup& group)
 {
     const char* at = reinterpret_cast<const char*>(&group);
     const char* begin = reinterpret_cast<const char*>(first);
-    return rows > 0 && at >= begin && at < reinterpret_cast<const char*>(first + rows) ? int((at - begin) / sizeof(Row)) : NoRow;
+    return rows > 0 && at >= begin && at < reinterpret_cast<const char*>(first + rows) ? int((at - begin) / sizeof(Row)) : -1;
 }
 
 template <class Row>
 static int rowOf(const std::vector<Row>& rows, const armyGroup& group)
 {
-    return rows.empty() ? NoRow : rowOf(&rows[0], int(rows.size()), group);
+    return rows.empty() ? -1 : rowOf(&rows[0], int(rows.size()), group);
 }
 
 int armyNumber(const armyGroup& group)
 {
     if (!gpGame)
-        return CatalogIdNone;
+        return -1;
     const int rows[] = {
         rowOf(gpGame->heroPool, kNumHeroes, group), rowOf(gpGame->townPool, group), rowOf(gpGame->garrisonPool, group),
         rowOf(gpGame->minePool, group), rowOf(gpGame->generatorPool, group), rowOf(gpGame->creature_banks, group),
@@ -54,7 +54,7 @@ int armyNumber(const armyGroup& group)
     for (int holder = 0; holder < sizeof(rows) / sizeof(rows[0]); ++holder)
         if (rows[holder] >= 0 && findArmy(armyOf(Holder(holder), rows[holder])) == &group)
             return armyOf(Holder(holder), rows[holder]);
-    return CatalogIdNone;
+    return -1;
 }
 
 // A band on the map is a creature and a number, or a saved formation. It
@@ -159,7 +159,7 @@ int armyAdd(armyGroup& self, Call& c)
         return fault(c, "add a positive count");
     if (!ordinaryUnit(unit))
         return refuse(c, "this game lacks the creature");
-    int place = NoSlot;
+    int place = -1;
     for (int i = 0; i < Places && place < 0; ++i)
         if (occupied(self, i) && self.armies[i] == unit)
             place = i;

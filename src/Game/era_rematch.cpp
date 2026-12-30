@@ -42,7 +42,7 @@ bool rematchAsked()
 
 int battleAttempt()
 {
-    return s_fight ? s_fight->m_attempt : FirstAttempt;
+    return s_fight ? s_fight->m_attempt : 1;
 }
 
 static bool chooseArena()
@@ -55,7 +55,7 @@ static bool chooseArena()
 
 int rematchTerrain()
 {
-    return s_fight && s_fight->m_attempt>FirstAttempt ? s_fight->m_ground : OrdinaryGround;
+    return s_fight && s_fight->m_attempt>1 ? s_fight->m_ground : OrdinaryGround;
 }
 
 void answerResults(int answer)
@@ -81,7 +81,7 @@ void answerResults(int answer)
 }
 
 Rematch::Rematch(hero* left, armyGroup* leftArmy, int rightPlayer, town* city, hero* right, armyGroup* rightArmy)
-    : m_speed(gConfig.QuickCombat), m_outer(s_fight), m_attempt(FirstAttempt), m_ground(OrdinaryGround),
+    : m_speed(gConfig.QuickCombat), m_outer(s_fight), m_attempt(1), m_ground(OrdinaryGround),
       m_ready(false), m_offered(false), m_asked(false), m_wanted(false)
 {
     s_fight = this;
@@ -93,7 +93,7 @@ Rematch::Rematch(hero* left, armyGroup* leftArmy, int rightPlayer, town* city, h
     m_players[COMBAT_ATTACKER] = left ? left->playerOwner : NO_PLAYER;
     m_players[COMBAT_DEFENDER] = rightPlayer;
     int i, humans = 0;
-    for (i = 0; i < combatManager::NUM_SIDES; ++i) {
+    for (i = 0; i < 2; ++i) {
         m_leadersBefore[i] = NULL;
         humans += m_players[i] >= 0 && m_players[i] < kNumPlayers && gpGame->IsHuman(m_players[i]);
     }
@@ -103,7 +103,7 @@ Rematch::Rematch(hero* left, armyGroup* leftArmy, int rightPlayer, town* city, h
     if (!plugins() || m_outer || !leftArmy || !rightArmy || !humans || (humans == 2 && gbRemoteOn))
         return;
     m_ready = m_offered = true;
-    for (i = 0; i < combatManager::NUM_SIDES; ++i) {
+    for (i = 0; i < 2; ++i) {
         if (m_leaders[i])
             m_leadersBefore[i] = new hero(*m_leaders[i]);
         if (m_players[i] >= 0 && m_players[i] < kNumPlayers)
@@ -131,7 +131,7 @@ bool Rematch::again()
     if (m_attempt < INT_MAX)
         ++m_attempt;
     int i;
-    for (i = 0; i < combatManager::NUM_SIDES; ++i) {
+    for (i = 0; i < 2; ++i) {
         if (m_leaders[i])
             *m_leaders[i] = *m_leadersBefore[i];
         if (m_players[i] >= 0 && m_players[i] < kNumPlayers)
@@ -153,7 +153,7 @@ Rematch::~Rematch()
     if (!m_ready)
         return;
     int i;
-    for (i = 0; i < combatManager::NUM_SIDES; ++i)
+    for (i = 0; i < 2; ++i)
         delete m_leadersBefore[i];
     for (i = 0; i < Armies; ++i)
         delete m_armiesBefore[i];

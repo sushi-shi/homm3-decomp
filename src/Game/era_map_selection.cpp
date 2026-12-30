@@ -324,7 +324,7 @@ class SelectionWindow : public FrameWindow {
 
 public:
     SelectionWindow(TSingleSelectionWindow& window, int pos, bool showHeroes)
-        : FrameWindow(window.x + 48, DIALOG_CENTER, showHeroes ? HeroLeft + HeroPanel : TownPanel, PanelHeight, false),
+        : FrameWindow(window.x + 48, -1, showHeroes ? HeroLeft + HeroPanel : TownPanel, PanelHeight, false),
           m_window(window), m_selection(window.m_selection), m_pos(pos), m_heroes(showHeroes),
           m_page(0), m_closeOnRelease(NO_WIDGET_ID)
     {

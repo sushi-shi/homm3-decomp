@@ -145,8 +145,6 @@ static bool resourceName(const char* name,const char* extension)
     return n && !stricmp(name+n,extension);
 }
 
-enum { RumourColumn = 0 };
-
 bool readRumours(const char* sheet)
 {
     if (g_rumourText || !resourceName(sheet, ".txt"))
@@ -157,7 +155,7 @@ bool readRumours(const char* sheet)
     memcpy(g_rumours, cRandomTavernText, sizeof(g_rumours));
     for (int i = 0; i < RANDOM_TAVERN_RUMOUR_COUNT && i < g_rumourText->GetNumberOfRows(); ++i)
         if (g_rumourText->GetNumberOfColumns(i))
-            cRandomTavernText[i] = g_rumourText->GetSpreadsheet(i, RumourColumn);
+            cRandomTavernText[i] = g_rumourText->GetSpreadsheet(i, 0);
     return true;
 }
 

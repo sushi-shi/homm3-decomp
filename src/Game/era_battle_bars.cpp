@@ -10,7 +10,6 @@
 #include "cmbtmgr.h"
 #include "csprite.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_battle_bars.h"
 #include "era_display.h"
 #include "era_language.h"
@@ -131,7 +130,7 @@ class TurnBar {
 
 public:
     TurnBar()
-        : count(0), selected(NoRow), outlined(NULL), ground(QueueWidth, BarHeight), image(QueueWidth, BarHeight),
+        : count(0), selected(-1), outlined(NULL), ground(QueueWidth, BarHeight), image(QueueWidth, BarHeight),
           frames(ResourceManager::GetSprite("BQframes.def")), portraits(ResourceManager::GetSprite("cprsmall.def")),
           turret(ResourceManager::PointToBitmapResource("BQTurret.pcx")
                      ? ResourceManager::GetBitmap816("BQTurret.pcx") : NULL),
@@ -159,7 +158,7 @@ public:
         for (int i = 0; i < count; ++i)
             if (turns[i].stack == who)
                 return i;
-        return NoRow;
+        return -1;
     }
 
     void mark(combatManager& battle, int index, bool fromQueue)
@@ -187,7 +186,7 @@ public:
             outlined->set_queue_outline(false);
             outlined = NULL;
         }
-        selected = NoRow;
+        selected = -1;
         count = upcomingTurns(battle, battle.is_in_second_phase(), turns);
         ground.Draw(0, 0, QueueWidth, BarHeight, &image, 0, 0, false);
         for (int i = 0; i < QueueSize; ++i)
@@ -198,8 +197,8 @@ public:
 
 TurnBar* s_queue;
 bool s_wideBattle;
-int s_spellSide = CatalogSideNone;
-int s_pressedSlot = NoRow;
+int s_spellSide = -1;
+int s_pressedSlot = -1;
 
 bool enabled(const combatManager& battle)
 {
@@ -236,7 +235,7 @@ void drawSpells(const combatManager& battle)
 int queueCellAt(int x, int y)
 {
     if (x < CellLeft || x >= CellLeft + CellWidth || y < 0 || y >= Step * QueueSize || y % Step >= CellHeight)
-        return NoRow;
+        return -1;
     return y / Step;
 }
 
@@ -260,7 +259,7 @@ void closeBattleBars()
         clearBar(SCREEN_WIDTH, fieldLeft());
         s_wideBattle = false;
     }
-    s_spellSide = s_pressedSlot = NoRow;
+    s_spellSide = s_pressedSlot = -1;
 }
 
 void openBattleBars(combatManager& battle)
@@ -340,7 +339,7 @@ bool battleBarInput(combatManager& battle, const message& msg)
         if (msg.id == MESSAGE_LEFT_BUTTON_UP || msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
             const int slot = spellSlotAt(msg.mouseX, msg.mouseY);
             const bool clicked = msg.id == MESSAGE_RIGHT_BUTTON_DOWN || s_pressedSlot == slot;
-            s_pressedSlot = NoRow;
+            s_pressedSlot = -1;
             if (slot >= 0 && clicked) {
                 if (markedSpellClick(battle, s_spellSide, slot, msg) && s_spellSide >= 0)
                     drawSpells(battle);

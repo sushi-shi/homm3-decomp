@@ -24,7 +24,6 @@
 #include "sskilltraits.h"
 #include "spelldefs.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_dwelling_types.h"
 #include "resourcemanager.h"
 #include "modpicture.h"
@@ -251,7 +250,7 @@ bool placeSite(NewmapCell* old, const type_point& corner, int kind, int subtype,
         return false;
     CObject replacement(original);
     if (!map.setObjectType(&replacement, kind, subtype,
-                           terrain >= 0 && shape->m_recommendedTerrainMask[terrain] ? terrain : int(eTerrainNone)))
+                           terrain >= 0 && shape->m_recommendedTerrainMask[terrain] ? terrain : -1))
         return false;
     type_point trigger;
     if (change == EraseAndPlace) {
@@ -323,10 +322,10 @@ static int pictureType(const CObjectType& shape)
         ++type;
     if (type == map.ObjectTypes.size()) {
         if (type >= TMapObjectIndex::absent || !ResourceManager::PointToSpriteResource(shape.ImageName.c_str()))
-            return NoRow;
+            return -1;
         CSprite* sprite = ResourceManager::GetSprite(shape.ImageName.c_str());
         if (!sprite)
-            return NoRow;
+            return -1;
         map.ObjectTypes.push_back(shape);
         map.Sprites.push_back(sprite);
     }
@@ -534,7 +533,7 @@ void addTown(const type_point& gate,const TownExtra& setup)
 void addTown(const type_point& gate,int faction,int owner,const char* name,int guild,int fort)
 {
     TownExtra setup;
-    setup.m_mapIdentifier = CatalogIdNone;
+    setup.m_mapIdentifier = -1;
     setup.playerOwner = owner;
     setup.bCustomBuildings = setup.bCustomArmies = setup.bCustomName = true;
     setup.cName = name;
@@ -566,7 +565,7 @@ JoinPreview previewJoin(const hero* who, const NewmapCell& cell, const type_poin
     r.free = joinsFree(view, point, who);
     r.disposition = view.monster_info.disposition;
     r.neverFlee = view.monster_info.never_flee != 0;
-    r.diplomacy = who ? diplomacy(*who) : int(eMasteryNone);
+    r.diplomacy = who ? diplomacy(*who) : 0;
     if (plugins() && who && unsigned(who->playerOwner) < kNumPlayers &&
         gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY && gpGame->IsHuman(who->playerOwner))
         r.diplomacy = min(r.diplomacy + 1, int(eMasteryExpert));

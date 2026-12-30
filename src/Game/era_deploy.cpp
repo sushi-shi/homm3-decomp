@@ -68,7 +68,7 @@ OpeningFormation::OpeningFormation(const combatManager& battle, bool surrounded)
     //           8    A5  D5       ...............
     //           9                ...............
     //          10    A6  D6       .D............D
-    static const int initial_positions[combatManager::NUM_SIDES][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    static const int initial_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         { 1, 35, 69, 86, 103, 137, 171 },
         { 15, 49, 83, 100, 117, 151, 185 }
     };
@@ -92,7 +92,7 @@ OpeningFormation::OpeningFormation(const combatManager& battle, bool surrounded)
     };
     Place places[AllPlaces];
     int side, j;
-    for (side = 0; side < combatManager::NUM_SIDES; ++side) {
+    for (side = 0; side < 2; ++side) {
         const hero* leader = battle.Heroes[side];
         const armyGroup& group = *battle.ArmyGroups[side];
         const bool grouped = leader && (leader->formation & hero::GroupedFormation) && battle.IsHuman[side];

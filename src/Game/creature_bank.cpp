@@ -10,7 +10,6 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era_creature_bank.h"
-#include "era_none.h"
 #include "era_profile.h"
 #include "era.h"
 #include "era_bank_rewards.h"
@@ -219,7 +218,7 @@ void initialize_creature_bank(type_creature_bank& bank,
     bank.reward_creature = level->m_rewardCreature;
     bank.reward_creatures = level->m_rewardCreatures;
 
-    if (bankIndex == Era::NotSet && gpGame)
+    if (bankIndex == -1 && gpGame)
         bankIndex = gpGame->creature_banks.size();
     Era::rollBankPrizes(bank, type, which, bankIndex);
     i32 drawn;

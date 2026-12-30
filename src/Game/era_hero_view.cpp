@@ -29,7 +29,7 @@ const char* SkillCard::rankText() const
 
 int SkillCard::picture() const
 {
-    return skill < 0 ? CatalogFrameNone : skillOffer(skill, rank);
+    return skill < 0 ? -1 : skillOffer(skill, rank);
 }
 
 bool SkillCard::current(const hero* who) const

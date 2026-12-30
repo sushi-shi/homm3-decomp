@@ -80,7 +80,7 @@ static int machineIndex(int type)
     for (int i=0; i<AllMachines; ++i)
         if (s_type[i]==type)
             return i;
-    return NoMachine;
+    return -1;
 }
 
 static bool equipped(const hero* h, int index)
@@ -266,7 +266,7 @@ void labelMachines(heroWindow* window, int side, const hero* h)
 // A lost artifact takes its extra copies along before they are deployed.
 void machineStart(combatManager& battle)
 {
-    for (int i=0; i<combatManager::NUM_SIDES; ++i)
+    for (int i=0; i<2; ++i)
         if (battle.Heroes[i] && countsMachines())
             recount(battle.Heroes[i]);
 }

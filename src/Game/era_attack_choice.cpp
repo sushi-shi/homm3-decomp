@@ -15,7 +15,6 @@
 #include "widget.h"
 #include "winmgr.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_attack_choice.h"
 #include "era_enhancement.h"
 #include "csprite.h"
@@ -88,7 +87,7 @@ AttackOrderRows::AttackOrderRows(int type, bool talent, bool casts) : kind(None)
 
 int AttackOrderRows::row(int buttonId) const
 {
-    return buttonId >= First && buttonId < First + count ? buttonId - First : NoRow;
+    return buttonId >= First && buttonId < First + count ? buttonId - First : -1;
 }
 
 // ShowRadio (wog native dialogs.era 0x1000FA10) anchors the window above
@@ -107,7 +106,7 @@ class AttackOrderWindow : public FrameWindow {
 public:
     explicit AttackOrderWindow(const AttackOrderRows& rows)
         : FrameWindow(485, 530 - (83 + Row * rows.count), 300, 83 + Row * rows.count),
-          m_rows(rows), m_choice(NoRow)
+          m_rows(rows), m_choice(-1)
     {
         frame(gpGame->GetLocalPlayerGamePos(), false);
         append(new textWidget(20, 20, width - 40, 46, wogText(Wog::ChooseAttackOrder), "medfont2.fnt", font::PRIMARY, TitleId,

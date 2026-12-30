@@ -80,7 +80,7 @@ int combatPower(const hero* who,int base)
     const BattleEquipment* fight=s_equipment;
     if (!fight || (fight->m_battle && fight->m_battle->bBattleOver))
         return base;
-    for (int side=0; side<combatManager::NUM_SIDES; ++side)
+    for (int side=0; side<2; ++side)
         if (who==fight->m_owners[side])
             return min(primaryCap(),base+fight->m_power[side]);
     return base;

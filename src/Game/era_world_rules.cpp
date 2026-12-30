@@ -1,7 +1,6 @@
 #include "era_hooks.h"
 #include "era_skills.h"
 #include "era_balance.h"
-#include "era_battle_hooks.h"
 #include "era_world_impl.h"
 #include "era_creatures.h"
 #include "resourcemanager.h"
@@ -182,7 +181,7 @@ int rulesSpeed(Call& c)
 
 int rulesTrait(Call& c)
 {
-    if (!unitAvailable(c.args[0]) || unsigned(c.args[1]) >= TraitFearless || (1U << c.args[1]) & creatureDoubleWide)
+    if (!unitAvailable(c.args[0]) || unsigned(c.args[1]) >= 32 || (1U << c.args[1]) & creatureDoubleWide)
         return fault(c, "expected a creature of this game and a trait that can change");
     keepTables();
     if (c.args[2])
@@ -214,8 +213,8 @@ int rulesOpenSkills(Call& c)
         return fault(c, "expected two skills, each with a rank 1 to 3, or -1 and 0 for none");
     row->m_1stSkill = TSecondarySkill(first < 0 ? int(eSecSkillNone) : first);
     row->m_2ndSkill = TSecondarySkill(second < 0 ? int(eSecSkillNone) : second);
-    row->m_1stSkillLevel = TSkillMastery(max(int(eMasteryNone), c.args[2]));
-    row->m_2ndSkillLevel = TSkillMastery(max(int(eMasteryNone), c.args[4]));
+    row->m_1stSkillLevel = TSkillMastery(max(0, c.args[2]));
+    row->m_2ndSkillLevel = TSkillMastery(max(0, c.args[4]));
     return Done;
 }
 
@@ -234,7 +233,7 @@ int rulesOpenBook(Call& c)
 }
 
 // The places of the army that a hero begins with.
-enum { SecondPlace = 1, OpeningPlaces = 3 };
+enum { OpeningPlaces = 3 };
 
 int rulesOpenTroops(Call& c)
 {
@@ -244,7 +243,7 @@ int rulesOpenTroops(Call& c)
         return answer;
     const int place = c.args[1] - 1, unit = c.args[2], low = c.args[3], high = c.args[4];
     // The second place can hold a war machine.
-    const bool machine = place == SecondPlace && (unit == eCreatureBallista || unit == eCreatureFirstAidTent);
+    const bool machine = place == 1 && (unit == eCreatureBallista || unit == eCreatureFirstAidTent);
     if (unsigned(place) >= OpeningPlaces || !(unitAvailable(unit) || machine) || low < 0 || high < low || high > SHRT_MAX)
         return fault(c, "expected a place 1 to 3, a creature and its least and largest number");
     TCreatureType* const units[] = { &row->m_1stStack, &row->m_2ndStack, &row->m_3rdStack };
@@ -252,7 +251,7 @@ int rulesOpenTroops(Call& c)
     if (!place) {
         row->m_1stStackLow = low;
         row->m_1stStackHigh = high;
-    } else if (place == SecondPlace) {
+    } else if (place == 1) {
         row->m_2ndStackLow = low;
         row->m_2ndStackHigh = high;
     } else {
@@ -322,7 +321,7 @@ int rulesSpecialtyText(Call& c)
 int rulesSpecialtyPicture(Call& c)
 {
     enum { Frames = 357 };
-    if (unsigned(c.args[0]) >= kNumHeroes || c.args[1] < CatalogSpecialtyPictureNone || c.args[1] >= Frames)
+    if (unsigned(c.args[0]) >= kNumHeroes || c.args[1] < -1 || c.args[1] >= Frames)
         return fault(c, "a hero is 0 to 155 and a picture up to 356");
     drawSpecialty(c.args[0], c.args[1]);
     return Done;

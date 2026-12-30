@@ -133,7 +133,7 @@ void saveTeams()
         return;
     for (int i = 0; i < kNumPlayers; ++i) {
         int team = gpGame->sMapHeader.teamInfo[i];
-        store(StartingAlliance, i, team < 0 ? CatalogTeamNone : team + 1);
+        store(StartingAlliance, i, team < 0 ? -1 : team + 1);
     }
 }
 
@@ -155,8 +155,8 @@ void restoreTeams()
         return;
     for (int i = 0; i < kNumPlayers; ++i) {
         int team = read(StartingAlliance, i);
-        if (team == CatalogTeamNone)
-            gpGame->sMapHeader.teamInfo[i] = CatalogTeamNone;
+        if (team == -1)
+            gpGame->sMapHeader.teamInfo[i] = -1;
         else if (team > 0 && team <= kNumPlayers)
             gpGame->sMapHeader.teamInfo[i] = char(team - 1);
     }
@@ -413,7 +413,7 @@ int freeTeam()
         if (std::find(used, used + count, team) == used + count)
             return team;
     }
-    return CatalogTeamNone;
+    return -1;
 }
 
 static bool inTavern(int id)
@@ -483,7 +483,7 @@ static void activate(int color, int team, int days)
     p.color = (signed char)color;
     p.isLocal = true;
     p.currHero = eHeroNone;
-    p.currTown = CatalogIdNone;
+    p.currTown = -1;
 }
 
 // HE:P then HE:O. With no owner, JumpHero (common.cpp 1552) just restores

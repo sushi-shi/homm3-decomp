@@ -305,9 +305,9 @@ private:
     void flag(const char* field, bool& slot)
     {
         if (m_output)
-            m_row->number(m_prefix + field, slot ? CatalogFlagYes : CatalogFlagNo);
+            m_row->number(m_prefix + field, slot ? 1 : 0);
         else if (m_changeData)
-            slot = value(field, slot ? CatalogFlagYes : CatalogFlagNo, CatalogFlagNo, CatalogFlagYes) != 0;
+            slot = value(field, slot ? 1 : 0, 0, 1) != 0;
     }
 
     void numbers(const std::string& field, int* slots, int count, int low, int high)
@@ -328,7 +328,7 @@ private:
             text("description", artifact.m_description);
             text("event", gArtifactEvent[i]);
             number("cost", artifact.m_cost, 0, INT_MAX);
-            number("position", artifact.m_allowableSlotMask, CatalogWearNone, kNumArtifactSlotClasses - 1);
+            number("position", artifact.m_allowableSlotMask, 0, kNumArtifactSlotClasses - 1);
             number("type", artifact.m_class, 0, AllClasses);
             number("comboArtifactId", artifact.m_comboType, NO_ARTIFACT_COMBINATION, kNumCombinationArtifacts - 1);
             number("partOfComboArtifactId", artifact.m_targetCombo, NO_ARTIFACT_COMBINATION,
@@ -400,7 +400,7 @@ private:
         bool occupied[COMBAT_GRID_CELLS] = {false};
         bool valid = true;
         int side;
-        for (side = 0; side < combatManager::NUM_SIDES; ++side) {
+        for (side = 0; side < 2; ++side) {
             const std::string key = side ? "troopPlacement.defenders." : "troopPlacement.attackers.";
             for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
                 int& hex = side ? places.defenders[i] : places.attackers[i];
@@ -416,7 +416,7 @@ private:
         if (m_action == Start && !valid) {
             places = original;
             report(("Invalid army placement for " + m_prefix + "troopPlacement").c_str());
-            for (side = 0; side < combatManager::NUM_SIDES; ++side) {
+            for (side = 0; side < 2; ++side) {
                 const std::string key = side ? "troopPlacement.defenders." : "troopPlacement.attackers.";
                 for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
                     m_saved.numbers.erase(m_prefix + key + numberText(i));
@@ -564,7 +564,7 @@ private:
         const int available = frames > 0 && frames <= limit ? frames : baseDwellings(type);
         int frame = modNumber(m_prefix + "frame", id);
         if (unsigned(frame) >= unsigned(available))
-            frame = id < available ? id : CatalogFrameNone;
+            frame = id < available ? id : -1;
         const int image = modNumber(m_prefix + "imageFrame", 0);
         DwellingPortrait& face = dwellingTable(type).portraits[id];
         face.frame = frame;
@@ -715,7 +715,7 @@ private:
             text("largePortrait", traits.m_large_portrait_name, "", true);
             number("isFemale", traits.m_sex, eSexMale, eSexFemale);
             number("race", traits.m_race, eRaceDemon, eRaceVampire);
-            number("heroClass", traits.m_class, eClassKnight, kNumHeroClasses - 1);
+            number("heroClass", traits.m_class, 0, kNumHeroClasses - 1);
             number("sskills.0.type", traits.m_1stSkill, eSecSkillNone, kNumSecSkills - 1);
             skillRank("sskills.0.level", i, 0, traits.m_1stSkillLevel);
             number("sskills.1.type", traits.m_2ndSkill, eSecSkillNone, kNumSecSkills - 1);
@@ -759,7 +759,7 @@ private:
             else
                 number("flags", spell.m_flags, 0, INT_MAX);
             number("level", spell.m_level, 0, MAX_SPELL_LEVEL);
-            number("school", spell.m_school, const_invalid_school, eSchoolAll);
+            number("school", spell.m_school, 0, eSchoolAll);
             number("spEffect", spell.m_power_factor, INT_MIN, INT_MAX);
             numbers("manaCost", spell.m_manaCost, kNumMasteries + 1, 0, INT_MAX);
             numbers("baseValue", spell.m_mastery_bonus, kNumMasteries + 1, INT_MIN, INT_MAX);

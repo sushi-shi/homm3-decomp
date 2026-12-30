@@ -5,7 +5,6 @@
 #include "includes.h"
 #include "advmgr.h"
 #include "era_battle_bars.h"
-#include "era_choices.h"
 #include "cmbtmgr.h"
 #include "exec.h"
 #include "game.h"
@@ -128,7 +127,7 @@ void playScenario()
         keepBattleSettings();
         gbInCombat = false;
         gAdvDisposeLevel = ADV_RELEASE_GRAPHICS;
-        gpAdvManager->monAttackObjIndex = CatalogIdNone;
+        gpAdvManager->monAttackObjIndex = -1;
         gpAdvManager->monAttackSpriteIndex = eCreatureNone;
         gpAdvManager->monAttackFlip = false;
         gpMouseManager->bNoChangePointer = false;

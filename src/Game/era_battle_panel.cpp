@@ -261,7 +261,7 @@ static const char* stateText(const army& stack)
 static void fillNumbers(PanelParts& parts, const army& stack, const hero* owner)
 {
     int player = owner ? owner->playerOwner : NO_PLAYER;
-    if (unsigned(player) >= kNumPlayers && gpCombatManager && unsigned(stack.group) < combatManager::NUM_SIDES)
+    if (unsigned(player) >= kNumPlayers && gpCombatManager && unsigned(stack.group) < 2)
         player = gpCombatManager->iPlayer[stack.group];
     if (unsigned(player) >= kNumPlayers && gpGame)
         player = gpGame->GetLocalPlayerGamePos();
@@ -326,9 +326,7 @@ std::string describeSpell(widget& item, const army& stack, int spell)
     }
     // Original bug: the right button describes the spell as a hero without its
     // skill casts it, whatever mastery it was cast with.
-    const int mastery = originalRepairs()
-        ? max(int(eMasteryNone), min(int(kNumMasteries), int(stack.get_spell_level(SpellID(spell)))))
-        : int(eMasteryNone);
+    const int mastery = originalRepairs() ? max(0, min(int(kNumMasteries), int(stack.get_spell_level(SpellID(spell))))) : 0;
     const char* text = traits.m_description[mastery];
     item.set_help_text(hint.c_str(), text && *text ? text : traits.m_name, true);
     return rounds;

@@ -106,18 +106,18 @@ int objectExperience(NewmapCell& self, Call& c)
 int objectTown(NewmapCell&, Call& c)
 {
     MapTarget it;
-    return handle(c, targetAt(squarePoint(c.id), it) && it.kind == TOWN ? it.pool : CatalogIdNone);
+    return handle(c, targetAt(squarePoint(c.id), it) && it.kind == TOWN ? it.pool : -1);
 }
 
 int objectGuards(NewmapCell& self, Call& c)
 {
     if (self.type == ARTIFACT || self.type == SPELL_SCROLL || self.type == RESOURCE) {
-        const int pile = self.IsCustomized() ? armyOf(HeldByTreasure, self.get_custom_index()) : CatalogIdNone;
-        return handle(c, findArmy(pile) ? pile : CatalogIdNone);
+        const int pile = self.IsCustomized() ? armyOf(HeldByTreasure, self.get_custom_index()) : -1;
+        return handle(c, findArmy(pile) ? pile : -1);
     }
     MapTarget it;
     if (!targetAt(squarePoint(c.id), it))
-        return handle(c, CatalogIdNone);
+        return handle(c, -1);
     switch (it.kind) {
     case TOWN: return handle(c, armyOf(HeldByTown, it.pool));
     case GARRISON: return handle(c, armyOf(HeldByGarrison, it.pool));
@@ -130,9 +130,9 @@ int objectGuards(NewmapCell& self, Call& c)
         ExtraInfoUnion info;
         info.extraInfo = gpGame->get_cell(type_point(it.x, it.y, it.z))->get_map_extraInfo();
         const int box = armyOf(HeldByBox, info.event_info.get_index());
-        return handle(c, findArmy(box) ? box : CatalogIdNone);
+        return handle(c, findArmy(box) ? box : -1);
     }
-    default: return handle(c, bankOf(it.kind, it.subtype) >= 0 ? armyOf(HeldByBank, it.pool) : CatalogIdNone);
+    default: return handle(c, bankOf(it.kind, it.subtype) >= 0 ? armyOf(HeldByBank, it.pool) : -1);
     }
 }
 

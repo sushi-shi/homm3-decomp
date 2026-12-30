@@ -119,7 +119,7 @@ int walletRows(const Wallet& previous, const ResourceDelta& payment)
 bool snapshotArmy(TroopSlot* slots, const armyGroup& group)
 {
     const int first = Troops::place(group, 0);
-    const int id = first < 0 ? CatalogIdNone : World::holderIndex(first >> World::SlotBits);
+    const int id = first < 0 ? -1 : World::holderIndex(first >> World::SlotBits);
     int owner = NO_PLAYER;
     if (first >= 0) {
         switch (World::holderOf(first >> World::SlotBits)) {
@@ -133,7 +133,7 @@ bool snapshotArmy(TroopSlot* slots, const armyGroup& group)
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         TroopSlot& view = slots[i];
         view.owner = owner;
-        view.generation = Troops::occupant(first < 0 ? CatalogIdNone : first + i);
+        view.generation = Troops::occupant(first < 0 ? -1 : first + i);
         view.unit = eCreatureNone;
         view.count = 0;
         view.burdened = false;

@@ -41,7 +41,7 @@ void startStack(const army& stack)
     BattleOrigin* slot = battleOrigin(stack);
     if (!slot)
         return;
-    sequence = sequence==INT_MAX ? FirstStack : sequence+1;
+    sequence = sequence==INT_MAX ? 1 : sequence+1;
     const BattleOrigin fresh = {sequence,eCreatureNone,NoSlot};
     *slot = fresh;
 }
@@ -49,7 +49,7 @@ void startStack(const army& stack)
 int stackGeneration(const army& stack)
 {
     const BattleOrigin* slot = battleOrigin(stack);
-    return slot ? slot->generation : NoStack;
+    return slot ? slot->generation : 0;
 }
 
 // The text for a right click on a scroll, living or not.
@@ -67,7 +67,7 @@ bool scrollAllowed(const combatManager& battle, int spell)
     if (unsigned(spell) >= kNumSpells || battle.OnAntiMagicGarrison ||
         battle.m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return false;
-    for (int side = 0; side < combatManager::NUM_SIDES; ++side) {
+    for (int side = 0; side < 2; ++side) {
         const hero* who = battle.Heroes[side];
         if (who && (who->IsWieldingArtifact(eArtifactOrbOfInhibition) ||
                     (akSpellTraits[spell].m_level > MAX_SPELL_LEVEL_WITH_RECANTERS_CLOAK &&
@@ -99,7 +99,7 @@ void clearOrigins()
     memset(s_origins,0,sizeof(s_origins));
     for (int side=0; side<combatManager::NUM_SIDES; ++side)
         for (int i=0; i<=combatManager::MAX_COMBAT_ARMIES; ++i)
-            s_origins[side][i].type=s_origins[side][i].slot=NoSlot;
+            s_origins[side][i].type=s_origins[side][i].slot=-1;
 }
 
 BattleOrigin* battleOrigin(const army& stack)

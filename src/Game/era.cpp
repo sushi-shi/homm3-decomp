@@ -655,9 +655,9 @@ int scriptSeed()
 int currentCampaignId()
 {
     if (!gbInCampaign)
-        return CatalogCampaignNone;
+        return -1;
     const int campaign = gpGame->sCampaign.getCurrentCampaign();
-    return unsigned(campaign) <= CAMPAIGN_CUSTOM ? campaign : CatalogCampaignNone;
+    return unsigned(campaign) <= CAMPAIGN_CUSTOM ? campaign : -1;
 }
 
 bool beginScenario(bool loading, const std::string& savedChoice)

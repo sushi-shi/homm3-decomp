@@ -125,13 +125,13 @@ int gameCampaignFile(Call& c)
 
 int gamePlayer(Call& c) { return number(c, owner(c.args[0])); }
 int gameHero(Call& c) { return number(c, findHero(c.args[0]) ? c.args[0] : eHeroNone); }
-int gameTown(Call& c) { return number(c, findTown(c.args[0]) ? c.args[0] : CatalogIdNone); }
+int gameTown(Call& c) { return number(c, findTown(c.args[0]) ? c.args[0] : -1); }
 
 int gameObject(Call& c)
 {
     const int id = squareOf(c.args[0], c.args[1], c.args[2]);
     const NewmapCell* cell = findObject(id);
-    return number(c, cell && cell->type != NOTHING ? id : CatalogIdNone);
+    return number(c, cell && cell->type != NOTHING ? id : -1);
 }
 
 // -1 keeps the team of a color.
@@ -140,7 +140,7 @@ static bool teamsOf(const Call& c, int* teams)
     if (c.listc != kNumPlayers)
         return false;
     for (int i = 0; i < kNumPlayers; ++i) {
-        if (c.list[i] < CatalogTeamNone || c.list[i] >= kNumPlayers)
+        if (c.list[i] < -1 || c.list[i] >= kNumPlayers)
             return false;
         teams[i] = c.list[i] < 0 ? gpGame->sMapHeader.teamInfo[i] : c.list[i];
     }
@@ -493,7 +493,7 @@ int playerColorName(playerData& self, Call& c) { return words(c, gColors[colorOf
 
 int playerEnter(playerData& self, Call& c)
 {
-    if (c.args[0] < CatalogDeadlineUsual || c.args[0] > 127)
+    if (c.args[0] < -1 || c.args[0] > 127)
         return fault(c, "a player lasts -1 to 127 days without a town");
     if (c.args[1] >= 0 && gpGame->playerDead[c.args[1]])
         return refuse(c, "the ally is out of the game");
@@ -505,7 +505,7 @@ int playerDeadline(playerData& self, Call& c) { return number(c, self.iDeathCoun
 
 int playerDeadlineSet(playerData& self, Call& c)
 {
-    if (c.args[0] < CatalogDeadlineUsual || c.args[0] > SCHAR_MAX)
+    if (c.args[0] < -1 || c.args[0] > SCHAR_MAX)
         return fault(c, "a player lasts -1 to 127 days without a town");
     self.iDeathCountDown = (signed char)c.args[0];
     return Done;

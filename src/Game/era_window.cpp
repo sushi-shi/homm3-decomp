@@ -131,7 +131,7 @@ class RowsWindow : public FrameWindow {
 
 public:
     RowsWindow(const Box& box, BoxResult& result)
-        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, widthFor(box), 134 + RowHeight * box.count), m_result(result),
+        : FrameWindow(-1, -1, widthFor(box), 134 + RowHeight * box.count), m_result(result),
           m_count(box.count), m_radio(box.kind == BoxRadio)
     {
         int i;
@@ -275,8 +275,7 @@ public:
 
     // The line holds less than `capacity` characters.
     LineWindow(const Box& box, int capacity)
-        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, Width, heightFor(box)), m_chosen(CatalogRowNone),
-          m_buttons(box.count), m_field(NULL),
+        : FrameWindow(-1, -1, Width, heightFor(box)), m_chosen(0), m_buttons(box.count), m_field(NULL),
           m_title(box.title)
     {
         const bool both = *box.title && hasButtons(box);
@@ -360,7 +359,7 @@ public:
         return MESSAGE_DISPATCH_CONSUME;
     }
 
-    // Cancel gives NoRow, a plain OK PlainOkay and OK with a chosen button its number.
+    // Cancel gives -1, a plain OK PlainOkay and OK with a chosen button its number.
     int run(BoxResult& result)
     {
         show();
@@ -369,7 +368,7 @@ public:
             result.line[sizeof(result.line) - 1] = 0;
         }
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK)
-            return NoRow;
+            return -1;
         return m_chosen ? m_chosen : PlainOkay;
     }
 };
@@ -397,7 +396,7 @@ class PictureWindow : public FrameWindow {
 
 public:
     PictureWindow(const char* name)
-        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, side(name, false) + 30, side(name, true) + 70)
+        : FrameWindow(-1, -1, side(name, false) + 30, side(name, true) + 70)
     {
         frame(localColor(), false);
         append(new PictureItem(15, 16, width - 30, height - 70, ImageId, name, widget::BITMAP_BORDER));
@@ -458,7 +457,7 @@ public:
 
 private:
     FramePopup(const Size& size, const char* def, int number, const std::string& text)
-        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, size.width + 40, size.height + size.picture + 52)
+        : FrameWindow(-1, -1, size.width + 40, size.height + size.picture + 52)
     {
         frame(localColor(), false);
         iconWidget* picture = new iconWidget(0, 26, 0, 0, IconId, def, number);
@@ -489,7 +488,7 @@ void showFrame(const char* def, int frame, const std::string& text)
 
 namespace {
 PictureBox* s_pictures;  // the box that is on the screen
-int s_firstPicture = NoRow; // the default choice requested by the script
+int s_firstPicture = -1; // the default choice requested by the script
 
 void mark(PictureBox& box, int& chosen, int id)
 {
@@ -506,17 +505,17 @@ void mark(PictureBox& box, int& chosen, int id)
 int PictureBox::keyChoice(int at, int key) const
 {
     if (count < 1)
-        return NoRow;
+        return -1;
     if (key >= KEYCODE_1 && key <= KEYCODE_8)
-        return key - KEYCODE_1 < count ? key - KEYCODE_1 : NoRow;
+        return key - KEYCODE_1 < count ? key - KEYCODE_1 : -1;
     if (key != KEYCODE_LEFT && key != KEYCODE_RIGHT && key != KEYCODE_TAB)
-        return NoRow;
+        return -1;
     const int way = key == KEYCODE_LEFT ? -1 : 1;
     if (at < 0)
         return way > 0 ? (count == 2 ? 1 : 0) : (count == 2 ? 0 : count - 1);
     const int next = at + way;
     if (count == 2 && unsigned(next) >= 2)
-        return NoRow;
+        return -1;
     return (next + count) % count;
 }
 
@@ -527,7 +526,7 @@ PictureBox* enterPictures(PictureBox& box, int type, int& chosen)
     s_pictures = choose && box.count && plugins() ? &box : NULL;
     if (s_pictures && unsigned(s_firstPicture) < unsigned(box.count))
         mark(box, chosen, DIALOG_RETURN_CHOICE_1 + s_firstPicture);
-    s_firstPicture = NoRow;
+    s_firstPicture = -1;
     return previous;
 }
 
@@ -543,7 +542,7 @@ int pictureInput(message& msg, int& chosen)
         return 0;
     PictureBox& box = *s_pictures;
     if (msg.id == MESSAGE_KEY_DOWN) {
-        const int at = chosen < 0 ? NoRow : chosen - DIALOG_RETURN_CHOICE_1;
+        const int at = chosen < 0 ? -1 : chosen - DIALOG_RETURN_CHOICE_1;
         const int next = box.keyChoice(at, msg.codeX);
         if (next < 0)
             return 0;
@@ -578,7 +577,7 @@ void beginBox(Box& box, int kind, const char* text)
 {
     memset(&box, 0, sizeof(box));
     box.kind = kind;
-    box.start = NoRow;
+    box.start = -1;
     for (int i = 0; i < sizeof(box.pictures) / sizeof(box.pictures[0]); ++i)
         box.pictures[i].kind = const_no_resource;
     strncpy(box.text, text, sizeof(box.text) - 1);
@@ -724,13 +723,12 @@ static int nativeBox(const Box& box, int type)
     if (box.kind == BoxPopup && !box.wide)
         placePopup(info);
     const bool choose = type == NORMAL_DIALOG_CHOOSE || type == NORMAL_DIALOG_CHOOSE_OPTIONAL;
-    s_firstPicture = choose ? box.start : NoRow;
+    s_firstPicture = choose ? box.start : -1;
     DoNormalDialog(info);
-    s_firstPicture = NoRow;
+    s_firstPicture = -1;
     const int answer = gpWindowManager->dialogReturn;
     if (choose)
-        return unsigned(answer - DIALOG_RETURN_CHOICE_1) < unsigned(count) ? answer - DIALOG_RETURN_CHOICE_1 + 1
-                                                                         : CatalogRowNone;
+        return unsigned(answer - DIALOG_RETURN_CHOICE_1) < unsigned(count) ? answer - DIALOG_RETURN_CHOICE_1 + 1 : 0;
     return answer == DIALOG_RETURN_ACCEPT;
 }
 
@@ -741,7 +739,7 @@ void rowsBox(const Box& box, BoxResult& result)
     int numbers[sizeof(box.rows) / sizeof(box.rows[0])];
     int i;
     shown->count = 0;
-    shown->start = NoRow;
+    shown->start = -1;
     for (i = 0; i < box.count; ++i) {
         if (!*box.rows[i])
             continue;
@@ -1172,7 +1170,7 @@ public:
 
     TemplateWindow(int kind, WindowState& state, WindowDriver& driver, int x, int y, int w, int h)
         : FrameWindow(x, y, w, h, !(s_templates[kind].style & Template::Flat)), m_template(s_templates[kind]),
-          m_state(state), m_driver(driver), m_hintItem(NoItem),
+          m_state(state), m_driver(driver), m_hintItem(0),
           m_hovered(NO_WIDGET_ID), m_closing(false), m_accepted(false), m_changed(false),
           m_result(new WindowResult)
     {
@@ -1300,7 +1298,7 @@ public:
                 tell(WindowActionMove, m_hovered, 0);
         } else if (msg.id == MESSAGE_LEFT_BUTTON_DOWN && (msg.mouseX < x || msg.mouseX >= x + width
                                                           || msg.mouseY < y || msg.mouseY >= y + height)) {
-            tell(WindowActionOutside, NoItem, 0);
+            tell(WindowActionOutside, 0, 0);
         } else if (msg.id == MESSAGE_KEY_DOWN) {
             tell(WindowActionKey, msg.codeX, 0);
         } else if (msg.id == MESSAGE_WIDGET) {
@@ -1321,7 +1319,7 @@ public:
     {
         takeWheel();
         s_wheel = 0;
-        tell(WindowActionOpen, NoItem, 0);
+        tell(WindowActionOpen, 0, 0);
         if (m_closing)
             return m_accepted;
         if ((m_template.style & Template::Popup) || m_state.popup) {
@@ -1343,7 +1341,7 @@ int layoutRow(const TSpreadsheetResource* sheet, int window)
         if (row.kind() == '#' && row.number(SheetRow::Id) == window)
             return at;
     }
-    return NoRow;
+    return -1;
 }
 
 widget* layoutWidget(const char* file, const SheetRow& row, int id)
@@ -1391,12 +1389,11 @@ const char* layoutHint(const SheetRow& row)
 
 void FrameWindow::background(const char* file, const char* picture, int color)
 {
-    enum { GroundId = 0 };
     if (!*picture || !havePicture(file, picture, false)) {
         oldFrame(!*picture && color != 0);
         return;
     }
-    PictureItem* back = new PictureItem(0, 0, width, height, GroundId, picture, widget::BITMAP_BORDER);
+    PictureItem* back = new PictureItem(0, 0, width, height, 0, picture, widget::BITMAP_BORDER);
     if (back->borderBitmap)
         back->SetPlayerPaletteColors(color < 0 ? max(0, int(giCurPlayer)) : color);
     append(back);

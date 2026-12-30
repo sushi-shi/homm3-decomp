@@ -4019,7 +4019,7 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
             // Its other blocked squares retain the initial all-ones word.
             if (bSetExtraInfo)
                 thisCell.extraInfo = object_type.Type == CREATURE_BANK && Era::plugins()
-                    ? u32(Era::CatalogIdNone) : object.extraInfo;
+                    ? 0xffffffffU : object.extraInfo;
             thisCell.IsBlocked = 1;
             thisCell.Passable = 0;
             return;

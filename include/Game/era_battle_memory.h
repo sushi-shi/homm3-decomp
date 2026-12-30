@@ -6,14 +6,8 @@
 namespace Era {
 struct BattleTurns;
 
-// What stackGeneration answers for a stack that is not registered, and the
-// number of the first one that is.
-enum { NoStack = 0, FirstStack = 1 };
-// BattleTurns::round and turn while a battle is set up, and its first round.
-enum { BeforeFirstRound = -1, FirstRound = 0 };
-// BattleStorage::serial outside of a battle, and the first of the attempts
-// that an encounter counts for itself.
-enum { NoAttempt = 0, FirstAttempt = 1 };
+// BattleTurns::round and turn while a battle is set up.
+enum { BeforeFirstRound = -1 };
 
 // One scope per encounter. A nested battle hides the outer rows until it
 // returns. Discarding an attempt invalidates any outstanding snapshots.

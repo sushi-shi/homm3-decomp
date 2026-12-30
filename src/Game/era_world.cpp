@@ -7,7 +7,6 @@
 #include "advmgr.h"
 #include "inputmgr.h"
 #include "era_rematch.h"
-#include "era_none.h"
 #include "era_dwelling_types.h"
 #include "hero.h"
 #include "town.h"
@@ -84,7 +83,7 @@ static unsigned key(Field field, int index)
 }
 
 enum { Signature = 0x4c415245, Version = 1, RulesVersion = 4, MaxEntries = 524288,
-       NoActor = -1, MapActor = 0, FirstPlayer = 1, FirstHero = 9 };
+       MapActor = 0, FirstPlayer = 1, FirstHero = 9 };
 // The kinds of machines that a hero can own more than one of, see era_machines.cpp.
 // The words before the saved numbers.
 enum { SignatureWord, VersionWord, CountWord, HeaderWords };
@@ -123,12 +122,12 @@ MemoryActor MemoryActor::forMap()
 
 MemoryActor MemoryActor::forPlayer(int seat)
 {
-    return MemoryActor(unsigned(seat) < kNumPlayers ? FirstPlayer + seat : NoActor, seat);
+    return MemoryActor(unsigned(seat) < kNumPlayers ? FirstPlayer + seat : -1, seat);
 }
 
 MemoryActor MemoryActor::forHero(int id, int owner)
 {
-    return MemoryActor(unsigned(id) < kNumHeroes && unsigned(owner) < kNumPlayers ? FirstHero + id : NoActor, owner);
+    return MemoryActor(unsigned(id) < kNumHeroes && unsigned(owner) < kNumPlayers ? FirstHero + id : -1, owner);
 }
 
 bool MemoryActor::sameMap() const
@@ -430,7 +429,7 @@ void refreshRoute()
     if (!plugins())
         return;
     gpAdvManager->ShowRoute(true, true, true);
-    gpAdvManager->lastHoverX = NotSet;
+    gpAdvManager->lastHoverX = -1;
     gpInputManager->ForceMouseMove();
 }
 
@@ -438,12 +437,12 @@ void refreshRoute()
 // player until the next turn of that player (0x10020360).
 //
 //     (turn * SightSpan) + rank + 1, for each player and each of the two spells
-enum { PlayerViews = 2, SightSpan = 8, NothingSeen = 0 };
+enum { PlayerViews = 2, SightSpan = 8 };
 
 int worldSight(int player, bool air)
 {
     const int seen = read(WorldSight, PlayerViews * player + air);
-    return seen / SightSpan == gpGame->get_current_turn() ? seen % SightSpan : NothingSeen;
+    return seen / SightSpan == gpGame->get_current_turn() ? seen % SightSpan : 0;
 }
 
 void rememberSight(int player, bool air, int level)

@@ -13,7 +13,6 @@
 #include "kb.h"
 #include "misc.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_wog_text.h"
 #include "era_hooks.h"
 #include "era_fate.h"
@@ -28,7 +27,6 @@ namespace {
 // Keep the banner's clock in the saved list. Public queries still use Hastened.
 enum { Entries = 1000, BannerHaste = FateKinds };
 enum { Forever = 9999 };                // so many days last for the rest of the game
-enum { NoFate = 0 };
 enum Part { Kind, Owner, Start, Length, Value, Parts };
 
 int part(int entry, Part which) { return read(Fates, entry * Parts + which); }
@@ -47,7 +45,7 @@ int find(const hero* who, int kind)
     for (int i = 0; i < used(); ++i)
         if (part(i, Kind) == kind && part(i, Owner) == who->id)
             return i;
-    return NoRow;
+    return -1;
 }
 
 // A banner buys three mornings from the day of its own sacrifice.
@@ -55,7 +53,7 @@ int find(const hero* who, int kind)
 // total with the ordinary blessing. Expired entries can await cleanup.
 int activeHaste(const hero* who, int* value = NULL)
 {
-    int first = NoRow, normal = 0;
+    int first = -1, normal = 0;
     __int64 banners = 0;
     for (int i = 0; i < used(); ++i) {
         const int kind = part(i, Kind);
@@ -80,7 +78,7 @@ int activeHaste(const hero* who, int* value = NULL)
 //
 enum { Others = 8, Groups = 14 };
 
-enum { AnyGroup = -1, NoGroup = -1, Feet = 7 };
+enum { AnyGroup = -1, Feet = 7 };
 // What a seal keeps of the artifact that it took off: three numbers of an entry.
 enum Seal { WornPlace, WornItem, WornSpell, SealParts };
 // An old save has the group in the low five bits and the artifact above them.
@@ -121,14 +119,14 @@ int lock(hero* who, int entry, int group)
             if (reservedSlots(who, i + 1) < capacity(i))
                 choices[count++] = i;
         if (!count)
-            return NoGroup;
+            return -1;
         group = choices[Random(0, count - 1)];
     }
     if (unsigned(group) > Others)
-        return NoGroup;
+        return -1;
     int freePlaces = capacity(group) - reservedSlots(who, group + 1);
     if (freePlaces <= 0)
-        return NoGroup;
+        return -1;
     TArtifactSlot first = eArtifactSlotAny;
     for (int i = 0; i < kNumArtifactSlots; ++i) {
         TArtifactSlot slot = TArtifactSlot(i);
@@ -201,7 +199,7 @@ bool lay(hero* who, int kind, int value, int days, bool add)
         report("A blessing or a curse has no hero or an unknown kind");
         return false;
     }
-    int entry = kind == BannerHaste ? NoRow : find(who, kind);
+    int entry = kind == BannerHaste ? -1 : find(who, kind);
     if (entry >= 0) {
         if (add)
             days += part(entry, Length);
@@ -325,7 +323,7 @@ int fateValue(const hero* who, int kind)
         activeHaste(who, &value);
         return value;
     }
-    const int entry = who ? find(who, kind) : NoRow;
+    const int entry = who ? find(who, kind) : -1;
     return entry < 0 ? 0 : part(entry, Value);
 }
 
@@ -464,7 +462,6 @@ VisitCurses::VisitCurses(const hero* visitor) : m_hero(eHeroNone)
 // shrines and dwellings share one, while each cartographer has its own.
 static int visitBan(const NewmapCell& cell)
 {
-    enum { Site, Ban };
     static const short bans[][2] = {
         {WATER_WHEEL, CatalogFateWaterWheelForbidden}, {CREATURE_GENERATOR_1, CatalogFateDwellingForbidden},
         {CREATURE_GENERATOR_4, CatalogFateDwellingForbidden}, {RANDOM_DWELLING, CatalogFateDwellingForbidden},
@@ -496,13 +493,13 @@ static int visitBan(const NewmapCell& cell)
         CatalogFateUndergroundCartographerForbidden
     };
     if (cell.type == CARTOGRAPHER)
-        return unsigned(cell.objectIndex) < CartographerKinds ? charts[cell.objectIndex] : NoFate;
+        return unsigned(cell.objectIndex) < CartographerKinds ? charts[cell.objectIndex] : 0;
     if (cell.type == PYRAMID)
-        return cell.objectIndex ? int(NoFate) : CatalogFatePyramidForbidden;
+        return cell.objectIndex ? 0 : CatalogFatePyramidForbidden;
     for (int i = 0; i < sizeof(bans) / sizeof(bans[0]); ++i)
-        if (bans[i][Site] == cell.type)
-            return bans[i][Ban];
-    return NoFate;
+        if (bans[i][0] == cell.type)
+            return bans[i][1];
+    return 0;
 }
 
 bool VisitCurses::blocked(const hero& visitor, const NewmapCell& cell, bool notify) const

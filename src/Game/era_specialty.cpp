@@ -10,7 +10,6 @@
 #include "text.h"
 #include "misc.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_machines.h"
 #include "sskilltraits.h"
 #include "era_specialty.h"
@@ -137,7 +136,7 @@ bool specialize(int id, int kind, int subject, int other, int into)
 // original picture if only the shorter sheet of the base game is installed.
 int specialtyPicture(int id)
 {
-    static int s_pictures = NotSet;
+    static int s_pictures = -1;
     if (id < 0 || id >= kNumHeroes)
         return id;
     const int picture = championPicture(id);

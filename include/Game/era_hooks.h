@@ -2,7 +2,6 @@
 #define HOMM3_ERA_HOOKS_H
 
 #include "armygrp.h"
-#include "era.h"
 #include "era_choices.h"
 #include "era_none.h"
 #include "era_actor.h"
@@ -105,10 +104,10 @@ bool fightAhead();
 //                                                    leave(side): its guest is gone
 class Encounter {
     MemoryActor m_map;
-    armyGroup* m_armies[COMBAT_DEFENDER + 1];
-    armyGroup m_before[COMBAT_DEFENDER + 1];
-    hero* m_standIns[COMBAT_DEFENDER + 1];
-    int m_came[COMBAT_DEFENDER + 1], m_heroes[COMBAT_DEFENDER + 1], m_players[COMBAT_DEFENDER + 1], m_mana[COMBAT_DEFENDER + 1], m_object;
+    armyGroup* m_armies[2];
+    armyGroup m_before[2];
+    hero* m_standIns[2];
+    int m_came[2], m_heroes[2], m_players[2], m_mana[2], m_object;
     bool m_human, m_bank, m_yields;
     hero* m_deputy;
     Encounter* m_outer;
@@ -137,7 +136,7 @@ public:
     // An army of the encounter that is under way, none outside of one.
     static armyGroup* army(int side);
     // Its handle for the rules.
-    static int troops(int side) { return s_current ? s_current->handle(side) : CatalogIdNone; }
+    static int troops(int side) { return s_current ? s_current->handle(side) : -1; }
     // A hero who exists for this battle only: who leads a band, or fights in
     // the place of another. Their handles follow those of the map's heroes.
     static hero* standIn(int side);
@@ -167,7 +166,7 @@ struct ScreenPlace {
     const hero* who;
     const town* where;
     ScreenPlace(int screen, int item, int slot = NoRow)
-        : screen(screen), item(item), slot(slot), id(CatalogIdNone), amount(0), button(""), who(NULL), where(NULL) {}
+        : screen(screen), item(item), slot(slot), id(-1), amount(0), button(""), who(NULL), where(NULL) {}
 };
 // The player leaves the town screen, which is still there.
 void townScreenClosed(const town* site);

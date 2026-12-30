@@ -2,8 +2,6 @@
 #define HOMM3_ERA_DWELLING_TYPES_H
 
 #include "armygrp.h"
-#include "era.h"
-#include "era_choices.h"
 
 namespace Era {
 // The generator subtype comes from a signed 16-bit field of the map cell.
@@ -19,7 +17,7 @@ struct DwellingPortrait {
     const char* image;
     int imageFrame;
 
-    DwellingPortrait() : frame(CatalogFrameNone), image(NULL), imageFrame(0) {}
+    DwellingPortrait() : frame(-1), image(NULL), imageFrame(0) {}
 };
 DwellingPortrait dwellingPortrait(int type, int subtype);
 }

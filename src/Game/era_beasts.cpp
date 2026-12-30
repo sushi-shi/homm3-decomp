@@ -134,7 +134,7 @@ static void removeTroops(const type_point& point, const type_point* movedTo)
         store(MonsterLoot,key,0);
     }
     Store::follow(World::squareOf(point.x,point.y,point.z),
-                  movedTo ? World::squareOf(movedTo->x,movedTo->y,movedTo->z) : int(CatalogIdNone));
+                  movedTo ? World::squareOf(movedTo->x,movedTo->y,movedTo->z) : -1);
     removeMix(point,movedTo);
 }
 

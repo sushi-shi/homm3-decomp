@@ -13,7 +13,7 @@ struct type_point;
 
 namespace Era {
 // The places of a hero for war machines. A hero can have several of the first three.
-enum Machine { NoMachine = -1, BallistaMachine, CartMachine, TentMachine, StockedMachines, AllMachines };
+enum Machine { BallistaMachine, CartMachine, TentMachine, StockedMachines, AllMachines };
 void resetMachineHistory(int id);
 void configureMachines();
 void carryMachines(const hero& source);

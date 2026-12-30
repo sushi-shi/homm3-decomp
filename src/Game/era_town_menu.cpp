@@ -18,7 +18,6 @@
 #include "soundmgr.h"
 #include "misc.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_calendar.h"
 #include "era_classes.h"
 #include "era_changes.h"
@@ -71,7 +70,7 @@ static bool s_upgradeShown;
 void closeUpgradeHint()
 {
     s_upgradePanel=NULL;
-    s_upgradeOrigin=NoItem;
+    s_upgradeOrigin=0;
     s_upgradeShown=false;
 }
 
@@ -111,7 +110,7 @@ void upgradeKey(town& city,const heroWindow* panel,int widget,bool down)
             s_upgradeShown=false;
         }
         s_upgradePanel=NULL;
-        s_upgradeOrigin=NoItem;
+        s_upgradeOrigin=0;
     }
 }
 
@@ -252,7 +251,7 @@ class TownRows : public WindowDriver {
 public:
     int chosen;
 
-    TownRows(const TownOptions& menu) : m_menu(menu),m_first(0),m_handle(TrackTop),m_pressed(NoItem),chosen(NoRow)
+    TownRows(const TownOptions& menu) : m_menu(menu),m_first(0),m_handle(TrackTop),m_pressed(0),chosen(-1)
     {
         m_last=lastFirst();
     }
@@ -274,7 +273,7 @@ public:
             draw(r);
             break;
         case WindowActionPress:
-            m_pressed=onRow || e.item==Handle || e.item==Track ? e.item : NoItem;
+            m_pressed=onRow || e.item==Handle || e.item==Track ? e.item : 0;
             if (e.item==Track)
                 pull(r,e.y);
             break;
@@ -293,14 +292,14 @@ public:
             }
             break;
         case WindowActionOutside:
-            m_pressed=NoItem;
+            m_pressed=0;
             r.close=WindowCloseCancel;
             break;
         case WindowActionRelease: {
             // A widget can report its own id even on release outside its
             // bounds. End every drag, but only accept a click on the row.
             const int pressed=m_pressed;
-            m_pressed=NoItem;
+            m_pressed=0;
             if (pressed && pressed!=e.item)
                 break;
             if (e.item==Up || e.item==Down)
@@ -347,7 +346,7 @@ int chooseTownRow(const TownOptions& rows)
     TownRows driver(rows);
     WindowState state;
     state.player=giCurPlayer;
-    return showWindow(WindowKindTown,state, driver) ? driver.chosen : NoRow;
+    return showWindow(WindowKindTown,state, driver) ? driver.chosen : -1;
 }
 
 bool townMenu(town& city,bool keyboard)

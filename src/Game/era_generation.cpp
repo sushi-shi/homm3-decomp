@@ -120,14 +120,12 @@ static bool readRow(const char* line, ObjectRow& row)
     return sscanf(line, "%15s %*s %*s %*s %*s %d %d", row.picture, &row.type, &row.subtype) == 3;
 }
 
-enum { NoNumber = -1 };     // of a type or subtype
-
 static int childNumber(const std::string& child)
 {
     if (child.empty() || child.find_first_not_of("0123456789") != std::string::npos)
-        return NoNumber;
+        return -1;
     int value;
-    return parseModNumber(child.c_str(), value) ? value : NoNumber;
+    return parseModNumber(child.c_str(), value) ? value : -1;
 }
 
 static bool supportedKind(int type, int subtype)
@@ -295,7 +293,7 @@ static bool addRows(std::vector<std::string>& lines, std::vector<ObjectRow>* app
     int i;
     for (i = 0; i < lines.size(); ++i)
         if (!readRow(lines[i].c_str(), rows[i]))
-            rows[i].type = rows[i].subtype = NoNumber;
+            rows[i].type = rows[i].subtype = -1;
     const std::vector<TRmgKind> kinds = configuredKinds();
     std::set<TRmgKind> pictured;
     for (i = 0; i < kinds.size(); ++i)
@@ -449,7 +447,7 @@ void exportMapObjects(ConfigurationExport& output)
     int limits[ADVENTURE_OBJECT_TRAIT_COUNT];
     int i;
     for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; ++i)
-        limits[i] = NoNumber;
+        limits[i] = -1;
     ObjectRow row;
     typedef std::pair<int, int> Key;
     typedef std::map<Key, std::vector<std::string> > Pictures;
@@ -779,7 +777,7 @@ static void priceDwelling(const TRmgKind& kind, int value, const TCreatureType* 
         if (weekly > INT_MAX)
             weekly = INT_MAX;
         total += weekly;
-        if (unit.townType >= eTownCastle && towns > 0) {
+        if (unit.townType >= 0 && towns > 0) {
             const int matching = generator.m_primaryTownZoneCountsByAlignment[unit.townType];
             total += weekly * matching / towns + price * (single ? matching : towns) / 2;
         }

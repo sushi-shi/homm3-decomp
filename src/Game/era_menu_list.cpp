@@ -384,12 +384,12 @@ bool g_lifted;
 
 void MenuList::readNotes()
 {
-    enum { Unnumbered = -1, MostNotes = 5 };
+    enum { MostNotes = 5 };
     std::vector<std::string> mods = installedMods();
     for (int m = 0; m < mods.size(); ++m) {
         std::string mod = mods[m];
         _strlwr(&mod[0]);
-        for (int i = Unnumbered; i < MostNotes; ++i) {
+        for (int i = -1; i < MostNotes; ++i) {
             char number[12] = "";
             if (i >= 0)
                 sprintf(number, ".%d", i);

@@ -3866,7 +3866,6 @@ i32 Era::textEntryScanCode(i32 scan)
         return scan;
     // Bits of a key in the table of GetKeyboardState.
     enum { ToggledOn = 1, HeldDown = 0x80 };
-    enum { NoDigit = -1 };
     BYTE keys[256];
     if (!GetKeyboardState(keys) || !(keys[VK_NUMLOCK] & ToggledOn))
         return scan;
@@ -3875,7 +3874,7 @@ i32 Era::textEntryScanCode(i32 scan)
 
     // The keypad shares scan codes with the navigation keys. Require the
     // matching virtual key as well. Minus and plus already type normally.
-    static const i32 digits[] = { 7, 8, 9, NoDigit, 4, 5, 6, NoDigit, 1, 2, 3, 0 };
+    static const i32 digits[] = { 7, 8, 9, -1, 4, 5, 6, -1, 1, 2, 3, 0 };
     const i32 digit = digits[scan - KEYCODE_KP_7];
     if (digit < 0 || !(keys[VK_NUMPAD0 + digit] & HeldDown))
         return scan;

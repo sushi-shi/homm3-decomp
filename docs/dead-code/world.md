@@ -64,16 +64,16 @@ The game can load and replay a player's elimination from a save. The routine tha
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`GetSpecificAbilityText`](../../src/Game/hero.cpp#L464) | Never called | SoD 3.1 | Returns the long specialty text. The hero screen reads the same member directly. |
-| [`get_obscured_mine`](../../src/Game/hero.cpp#L565) | Never called | SoD 3.1 | Returns the mine under a hero standing at its entrance. |
-| [`loadUnversioned`](../../src/Game/hero.cpp#L736) | Never called | SoD 3.1 | Reads an older hero layout in member order without the map ID, biography or locked-slot counts. |
-| [`hero::GetStandSequence`](../../src/Game/hero.cpp#L1278) | Redundant | SoD 3.1 | Handles east and west exactly as the default standing animation. |
-| [`boat::GetStandSequence`](../../src/Game/hero.cpp#L1300) | Redundant | SoD 3.1 | Gives an east- or west-facing boat the same sequence as the default case. |
-| [`HeroScreenUpdate`](../../src/Game/hero.cpp#L1509) | Never read | SoD 3.1 | Declares a message for status updates. The active overload accepts the fields as arguments. |
-| [`remove_artifact`](../../src/Game/hero.cpp#L4732) | Never read | SoD 3.1 | Sets slot to a starting value which the search immediately overwrites. |
-| [`GiveRandomArtifact`](../../src/Game/hero.cpp#L4865) | Never called | SoD 3.1 | Draws from the first three artifact classes, with 1,000 gold as the fallback when the pool is empty. |
-| [`IsInIdentifyRange`](../../src/Game/hero.cpp#L5725) | Never read | SoD 3.1 | Makes room for minRange without using it to decide what the hero can identify. |
-| [`reset_artifacts`](../../src/Game/hero.cpp#L5877) | Never called | SoD 3.1 | Removes the hero's artifacts except the spellbook and catapult. |
+| [`GetSpecificAbilityText`](../../src/Game/hero.cpp#L463) | Never called | SoD 3.1 | Returns the long specialty text. The hero screen reads the same member directly. |
+| [`get_obscured_mine`](../../src/Game/hero.cpp#L564) | Never called | SoD 3.1 | Returns the mine under a hero standing at its entrance. |
+| [`loadUnversioned`](../../src/Game/hero.cpp#L735) | Never called | SoD 3.1 | Reads an older hero layout in member order without the map ID, biography or locked-slot counts. |
+| [`hero::GetStandSequence`](../../src/Game/hero.cpp#L1277) | Redundant | SoD 3.1 | Handles east and west exactly as the default standing animation. |
+| [`boat::GetStandSequence`](../../src/Game/hero.cpp#L1299) | Redundant | SoD 3.1 | Gives an east- or west-facing boat the same sequence as the default case. |
+| [`HeroScreenUpdate`](../../src/Game/hero.cpp#L1508) | Never read | SoD 3.1 | Declares a message for status updates. The active overload accepts the fields as arguments. |
+| [`remove_artifact`](../../src/Game/hero.cpp#L4731) | Never read | SoD 3.1 | Sets slot to a starting value which the search immediately overwrites. |
+| [`GiveRandomArtifact`](../../src/Game/hero.cpp#L4864) | Never called | SoD 3.1 | Draws from the first three artifact classes, with 1,000 gold as the fallback when the pool is empty. |
+| [`IsInIdentifyRange`](../../src/Game/hero.cpp#L5724) | Never read | SoD 3.1 | Makes room for minRange without using it to decide what the hero can identify. |
+| [`reset_artifacts`](../../src/Game/hero.cpp#L5876) | Never called | SoD 3.1 | Removes the hero's artifacts except the spellbook and catapult. |
 
 ## [src/Game/herodefs.cpp](../../src/Game/herodefs.cpp)
 
@@ -118,7 +118,7 @@ The game can load and replay a player's elimination from a save. The routine tha
 | [`turn_off_random_map`](../../src/Game/singleselectionwindow.cpp#L3373) | Debug only | SoD 3.1 | Hides the immediate generation button when the panel closes. |
 | [`setMapHeaders`](../../src/Game/singleselectionwindow.cpp#L3670) | Never read | SoD 3.1 | Starts a flag at false, then replaces it with the result of HighlightFile on both paths. |
 | [`GetHeader`](../../src/Game/singleselectionwindow.cpp#L3757) | Unreachable | SoD 3.1 | Would show a corrupt-file title. No path sets the problem flag guarding that branch. |
-| [`OnDurationSlider`](../../src/Game/singleselectionwindow.cpp#L6594) | Unused | SoD 3.1 | Constructs a message even though the redraw no longer takes one. |
+| [`OnDurationSlider`](../../src/Game/singleselectionwindow.cpp#L6593) | Unused | SoD 3.1 | Constructs a message even though the redraw no longer takes one. |
 
 ## [include/Game/campaignbrief.h](../../include/Game/campaignbrief.h)
 

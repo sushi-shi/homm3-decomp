@@ -346,7 +346,7 @@ int objectUnit(NewmapCell& self, Call& c)
         return fault(c, "a dwelling has slots 0 to 3");
     const Uncovered below(&self);
     if (camp(self))
-        return number(c, c.args[0] ? int(eCreatureNone) : self.objectIndex);
+        return number(c, c.args[0] ? -1 : self.objectIndex);
     return number(c, site && unitAvailable(site->type[c.args[0]]) ? site->type[c.args[0]] : eCreatureNone);
 }
 

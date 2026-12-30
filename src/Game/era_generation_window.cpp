@@ -67,9 +67,6 @@ static const char* unavailablePage(int page)
 // 0x1000E870, 0x1000ED40. Each panel starts its own blue tiles at
 // (0,0). The corners cover the last partial piece of each edge.
 class GenerationPanel : public border {
-    // The frames of DlgBluBo.def.
-    enum Tile { TopLeft, TopRight, BottomLeft, BottomRight, LeftEdge, RightEdge, TopEdge, BottomEdge };
-
     Bitmap16Bit m_background;
 
     void tile(const CSprite& frame, int part, int x, int y)
@@ -86,17 +83,17 @@ class GenerationPanel : public border {
         if (edge < 1)
             return;
         for (int x = right - edge; x > 0; x -= edge) {
-            tile(*frame.get(), TopEdge, x, 0);
-            tile(*frame.get(), BottomEdge, x, bottom);
+            tile(*frame.get(), 6, x, 0);
+            tile(*frame.get(), 7, x, bottom);
         }
         for (int y = bottom - edge; y > 0; y -= edge) {
-            tile(*frame.get(), LeftEdge, 0, y);
-            tile(*frame.get(), RightEdge, right, y);
+            tile(*frame.get(), 4, 0, y);
+            tile(*frame.get(), 5, right, y);
         }
-        tile(*frame.get(), TopLeft, 0, 0);
-        tile(*frame.get(), TopRight, right, 0);
-        tile(*frame.get(), BottomLeft, 0, bottom);
-        tile(*frame.get(), BottomRight, right, bottom);
+        tile(*frame.get(), 0, 0, 0);
+        tile(*frame.get(), 1, right, 0);
+        tile(*frame.get(), 2, 0, bottom);
+        tile(*frame.get(), 3, right, bottom);
     }
 
 public:
@@ -631,9 +628,9 @@ class GenerationWindow : public FrameWindow {
         textWidget* name;
         NumberField* fields[Columns];
         int top;
-        int entry;      // NoRow if it is empty
+        int entry;      // -1 if it is empty
 
-        Row() : check(NULL), picture(NULL), name(NULL), top(0), entry(NoRow) {}
+        Row() : check(NULL), picture(NULL), name(NULL), top(0), entry(-1) {}
     };
 
     GenerationSettings& m_saved;

@@ -15,7 +15,6 @@
 #include "misc.h"
 #include "font.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_creatures.h"
 #include "era_sites.h"
 #include "era_calendar.h"
@@ -160,7 +159,7 @@ int wanderSlot(int places)
     for (int i = 0; i < places; ++i)
         if (!read(WanderingTroops,i))
             return i;
-    return NoRow;
+    return -1;
 }
 
 // Only cells immediately adjacent to the old and new anchor can
@@ -258,7 +257,7 @@ static int nextSetup(SetupKind pool)
     SetupSlots used;
     const int side = map.GetMapSize();
     if (!NewfullMap::canPlaySize(side))
-        return NoRow;
+        return -1;
     for (int z = 0; z < map.GetNumLevels(); ++z)
         for (int y = 0; y < side; ++y)
             for (int x = 0; x < side; ++x) {
@@ -283,7 +282,7 @@ static int nextSetup(SetupKind pool)
     for (int slot = 0; slot < limit; ++slot)
         if (!used[slot])
             return slot;
-    return NoRow;
+    return -1;
 }
 
 bool setUpBand(ExtraInfoUnion& info, const char* message, int artifact)

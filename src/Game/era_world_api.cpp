@@ -73,7 +73,7 @@ void append(Call& c, int value)
 
 int handle(Call& c, int id)
 {
-    return number(c, id < 0 ? CatalogIdNone : id);
+    return number(c, id < 0 ? -1 : id);
 }
 
 playerData* findPlayer(int color)
@@ -90,7 +90,7 @@ hero* findHero(int id)
     const int side = id - kNumHeroes;
     if (hero* leader = Encounter::standIn(side))
         return leader;
-    return unsigned(side) < combatManager::NUM_SIDES && battleOpen() && heroHandle(gpCombatManager->Heroes[side]) == id
+    return unsigned(side) < 2 && battleOpen() && heroHandle(gpCombatManager->Heroes[side]) == id
         ? gpCombatManager->Heroes[side] : NULL;
 }
 
@@ -101,7 +101,7 @@ int heroHandle(const hero* who)
     if (unsigned(who->id) < kNumHeroes && &gpGame->heroPool[who->id] == who)
         return who->id;
     int side = Encounter::sideOf(who);
-    for (int i = 0; side < 0 && battleOpen() && i < combatManager::NUM_SIDES; ++i)
+    for (int i = 0; side < 0 && battleOpen() && i < 2; ++i)
         if (gpCombatManager->Heroes[i] == who)
             side = i;
     return side < 0 ? eHeroNone : kNumHeroes + side;
@@ -121,7 +121,7 @@ int squareOf(int x, int y, int z)
 {
     if (!gpGame || unsigned(x) >= unsigned(MAP_WIDTH) || unsigned(y) >= unsigned(MAP_HEIGHT) ||
         unsigned(z) >= unsigned(gpGame->GetNumMapLevels()) || x > SquareMask || y > SquareMask)
-        return CatalogIdNone;
+        return -1;
     return x | (y << SquareBits) | (z << LayerShift);
 }
 

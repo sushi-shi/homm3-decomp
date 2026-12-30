@@ -8,7 +8,6 @@
 #include "creaturetype.h"
 #include "mapcell.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_actor.h"
 #include "era_creatures.h"
 #include "era_sites.h"
@@ -271,7 +270,7 @@ static void planBand(int band, const type_point& at)
         if (field(band,Plan)!=Wait)
             return;
     }
-    nearest = CatalogIdNone;
+    nearest = -1;
     distance = INT_MAX;
     for (i=0; i<gpGame->townPool.size(); ++i) {
         const town& t = gpGame->townPool[i];
@@ -347,7 +346,7 @@ int roamerOf(const NewmapCell& band)
         for (int i = 0; i < Wanderers; ++i)
             if (read(WanderingTroops, i) == band.object_type_index + 1)
                 return i;
-    return NoRow;
+    return -1;
 }
 
 bool roamerAt(int place, type_point& at)

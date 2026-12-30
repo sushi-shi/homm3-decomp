@@ -24,7 +24,7 @@ const char* skipHint()
 }
 
 namespace {
-enum { SkipButton = 0x7e4, NothingPicked = 0 };
+enum { SkipButton = 0x7e4 };
 enum { NotAnswered = 0 };       // the message goes on to the window
 LevelBatch* s_batch;
 }
@@ -113,7 +113,7 @@ bool levelAutoConfirm(const message& msg)
            (msg.codeX == widget::WIDGET_SELECT || msg.codeX == widget::WIDGET_DESELECT);
 }
 
-LevelClicks::LevelClicks(const hero* who) : m_hero(who->id), m_picked(NothingPicked), m_clicked(0) {}
+LevelClicks::LevelClicks(const hero* who) : m_hero(who->id), m_picked(0), m_clicked(0) {}
 
 int LevelClicks::input(int selected, message& msg)
 {
@@ -143,7 +143,7 @@ int LevelClicks::input(int selected, message& msg)
         (msg.codeY == TLevelUpWindow::SKILLICON_1_ID || msg.codeY == TLevelUpWindow::SKILLICON_2_ID)) {
         const u32 now = GameTime::Get();
         if (m_picked == msg.codeY && selected == msg.codeY && now - m_clicked < u32(setting(World::SettingDoubleClick))) {
-            m_picked = NothingPicked;
+            m_picked = 0;
             return leave(msg, msg.codeY);
         }
         m_picked = msg.codeY;

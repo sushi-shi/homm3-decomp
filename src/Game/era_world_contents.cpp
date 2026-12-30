@@ -1,5 +1,4 @@
 #include "era_forest.h"
-#include "era_none.h"
 #include "era_world_impl.h"
 #include "era_roamers.h"
 #include "era_factions.h"
@@ -295,7 +294,7 @@ int objectLesson(NewmapCell& self, Call& c)
     const Uncovered below(&self);
     const int skill = self.type == WITCH_HUT ? int(self.witch_hut_info.skill) :
         self.type == SCHOLAR && self.GetScholarAward() == const_scholar_secondary_skill ?
-        int(self.GetScholarSecondarySkill()) : int(eSecSkillNone);
+        int(self.GetScholarSecondarySkill()) : -1;
     return number(c, unsigned(skill) < kNumSecSkills ? skill : eSecSkillNone);
 }
 
@@ -303,8 +302,8 @@ int objectTalent(NewmapCell& self, Call& c)
 {
     const Uncovered below(&self);
     const int skill = self.type == SCHOLAR && self.GetScholarAward() == const_scholar_primary_skill ?
-        int(self.GetScholarPrimarySkill()) : int(CatalogPrimaryNone);
-    return number(c, unsigned(skill) < kNumPrimarySkills ? skill : CatalogPrimaryNone);
+        int(self.GetScholarPrimarySkill()) : -1;
+    return number(c, unsigned(skill) < kNumPrimarySkills ? skill : -1);
 }
 
 int objectTalentSet(NewmapCell& self, Call& c)
@@ -335,7 +334,7 @@ int objectLessonSet(NewmapCell& self, Call& c)
 
 // ------------------------------------------------------------ bands
 
-int objectMood(NewmapCell& self, Call& c) { return number(c, self.type == MONSTER ? monsterMood(self) : CatalogMoodJoins); }
+int objectMood(NewmapCell& self, Call& c) { return number(c, self.type == MONSTER ? monsterMood(self) : 0); }
 
 int objectMoodSet(NewmapCell& self, Call& c)
 {
@@ -517,7 +516,7 @@ int objectPrize(NewmapCell& self, Call& c)
 
 int objectAmbush(NewmapCell& self, Call& c)
 {
-    const int row = bank(self) ? bankOf(self.type, self.objectIndex) : NoRow;
+    const int row = bank(self) ? bankOf(self.type, self.objectIndex) : -1;
     return number(c, row >= 0 && bankFormation(row).isBank);
 }
 
@@ -528,7 +527,7 @@ int objectGrade(NewmapCell& self, Call& c)
     for (int i = 0; store && row >= 0 && i < CREATURE_BANK_LEVEL_COUNT; ++i)
         if (!memcmp(store->resources, bankTraits(row).m_levels[i].m_resources, sizeof(store->resources)))
             return number(c, i + 1);
-    return number(c, CatalogRowNone);
+    return number(c, 0);
 }
 
 int objectSetPrize(NewmapCell& self, Call& c)
@@ -845,7 +844,7 @@ int squareOpen(NewmapCell& self, Call& c)
 }
 
 int squareClear(NewmapCell& self, Call& c) { return number(c, clearLand(self)); }
-int squareObject(NewmapCell& self, Call& c) { return handle(c, self.type != NOTHING ? c.id : CatalogIdNone); }
+int squareObject(NewmapCell& self, Call& c) { return handle(c, self.type != NOTHING ? c.id : -1); }
 
 static bool open(const NewmapCell& cell, bool water)
 {

@@ -122,10 +122,9 @@ public:
 // The computer moves and buys troops in many steps. Only the outermost trade
 // settles the armies at its end. A trial that is not committed changes nothing.
 class Trade {
-    enum { First, Second, Groups };
     Trade* m_parent;
-    armyGroup* m_groups[Groups];
-    Load m_before[Groups * armyGroup::ARMY_GROUP_SLOT_COUNT];
+    armyGroup* m_groups[2];
+    Load m_before[2 * armyGroup::ARMY_GROUP_SLOT_COUNT];
     Trade(const Trade&);
     void operator=(const Trade&);
 public:

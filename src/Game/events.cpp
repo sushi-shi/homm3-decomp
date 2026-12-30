@@ -4028,7 +4028,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case SIGN:
         if (!human_player)
             break;
-        if (cell->extraInfo != Era::CatalogIdNone)
+        if (cell->extraInfo != -1)
             NormalDialog(Era::signLine(*cell,point), NORMAL_DIALOG_DEFAULT);
         break;
     case SIREN:

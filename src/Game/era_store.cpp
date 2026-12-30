@@ -163,13 +163,13 @@ bool validName(const char* name)
     return word;
 }
 
-// The game and the battle are one owner each.
-enum { OnlyOwner = 0, SideNumbers = 2, SquareNumbers = 0x20000, RowNumbers = 1024 };
+// How many owners there can be.
+enum { SquareNumbers = 0x20000, RowNumbers = 1024 };
 
 bool validOwner(int scope, int owner)
 {
     switch (scope) {
-    case ScopeGame: return owner == OnlyOwner;
+    case ScopeGame: return owner == 0;
     case ScopePlayer: return unsigned(owner) < kNumPlayers;
     case ScopeHero:
     case ScopeCareer: return unsigned(owner) < kNumHeroes;
@@ -179,8 +179,8 @@ bool validOwner(int scope, int owner)
     case ScopeBand: return unsigned(owner) < SquareNumbers;
     case ScopeRow: return unsigned(owner) < RowNumbers;
     case ScopeTroop: return Troops::keeps(owner);
-    case ScopeBattle: return BattleStorage::fields() && owner == OnlyOwner;
-    case ScopeSide: return BattleStorage::fields() && unsigned(owner) < SideNumbers;
+    case ScopeBattle: return BattleStorage::fields() && owner == 0;
+    case ScopeSide: return BattleStorage::fields() && unsigned(owner) < 2;
     case ScopeStack: return BattleStorage::fields() && owner > 0;
     default: return false;
     }

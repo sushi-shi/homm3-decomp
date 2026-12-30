@@ -37,7 +37,7 @@ bool UpgradeVisit::offer(hero* who, bool human) const
         return false;
     if (human) {
         THillFortWindow window(this);
-        window.CenterWindow(DIALOG_CENTER, DIALOG_CENTER);
+        window.CenterWindow(-1, -1);
         window.DoModal();
         return true;
     }

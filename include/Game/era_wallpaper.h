@@ -1,6 +1,5 @@
 #ifndef HOMM3_ERA_WALLPAPER_H
 #define HOMM3_ERA_WALLPAPER_H
-#include "era.h"
 #include "era_choices.h"
 #include "era_menu_list.h"
 class Bitmap16Bit;

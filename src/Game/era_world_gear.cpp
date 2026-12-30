@@ -1,5 +1,4 @@
 #include "era_world_impl.h"
-#include "era_none.h"
 #include "artifact.h"
 #include "era_factions.h"
 #include "era_fate.h"
@@ -191,7 +190,7 @@ int heroHolds(hero& self, Call& c)
     const int place = c.args[0] - 1;
     if (unsigned(place) >= Body)
         return fault(c, "a place is 1 to 19");
-    return handle(c, itemAt(self, place).type == eArtifactNone ? CatalogIdNone : c.id * PiecePlaces + place);
+    return handle(c, itemAt(self, place).type == eArtifactNone ? -1 : c.id * PiecePlaces + place);
 }
 
 // The groups of places after the first six, which have the numbers of their
@@ -289,7 +288,7 @@ int heroGiveWay(hero& self, Call& c)
         gpGame->sSetup.startingHero[color] = next->id;
     self.Deallocate(true, false);
     // The game also looks heroes up by their place on the map.
-    self.mapX = self.mapY = self.mapZ = NotSet;
+    self.mapX = self.mapY = self.mapZ = -1;
     placeUnownedHero(*next, color, spot);
     if (selected)
         player.currHero = next->id;

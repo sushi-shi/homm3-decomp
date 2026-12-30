@@ -223,7 +223,6 @@ static void expansionItems()
     // The columns of the table, in the order of InitializeArtifactTraitsTable.
     enum { HeaderRows = 2, NameColumn = 0, CostColumn = 1, SlotColumn = 2,
            ClassColumn = SlotColumn + kNumArtifactSlots, DescriptionColumn, ColumnCount };
-    enum { NoPlaces = 0 };  // the first of aArtifactSlotMasks
     Era::s_relics=0;
     static char names[kNumArtifactTypes - eArtifactDiplomatsSuit][64];
     static char details[kNumArtifactTypes - eArtifactDiplomatsSuit][1024];
@@ -233,7 +232,7 @@ static void expansionItems()
         t.m_name = t.m_description = "";
         t.m_comboType = t.m_targetCombo = NO_ARTIFACT_COMBINATION;
         t.m_disabled = true;
-        t.m_allowableSlotMask = NoPlaces;
+        t.m_allowableSlotMask = 0;
     }
     TSpreadsheetResource* sheet = ResourceManager::ExpansionSheet("artraits.txt");
     if (!sheet)
@@ -264,7 +263,7 @@ static void expansionItems()
         for (i32 col = 0; col < kNumArtifactSlots; ++col)
             if (cells[SlotColumn + col][0] == 'x' || cells[SlotColumn + col][0] == 'X')
                 allowed[g_artifactSlotColumnBits[col]] = true;
-        for (i32 mask = NoPlaces + 1; mask < kNumArtifactSlotClasses; ++mask)
+        for (i32 mask = 1; mask < kNumArtifactSlotClasses; ++mask)
             if (aArtifactSlotMasks[mask] == allowed) {
                 t.m_allowableSlotMask = mask;
                 if (item<kNumArtifacts)

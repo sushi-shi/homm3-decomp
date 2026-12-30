@@ -2875,10 +2875,10 @@ bool t_campaign_state::read(TAbstractFile* infile, i32 saveVersion)
     count = read_uchar(infile);
     if (check) {
         // Several scores can share one pool. Only -1 means no pool.
-        if (m_crossoverArrayIndex < Era::NoRow || m_crossoverArrayIndex >= count)
+        if (m_crossoverArrayIndex < -1 || m_crossoverArrayIndex >= count)
             return false;
         for (i = 0; i < m_mapScores.size(); ++i)
-            if (m_mapScores[i].m_index < Era::NoRow || m_mapScores[i].m_index >= count)
+            if (m_mapScores[i].m_index < -1 || m_mapScores[i].m_index >= count)
                 return false;
     }
     carryover_pool.resize(count);

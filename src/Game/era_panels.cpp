@@ -105,7 +105,7 @@ static void selectorBackground(Bitmap16Bit& screen, int left, int top, int w, in
     // shares a single outline across the rows, even between two tiles.
     if (!bevel || w < 3 || h < 3)
         return;
-    int dark = NotSet, bright = NotSet;
+    int dark = -1, bright = -1;
     for (i = 0; i < PALETTE_COLOR_COUNT; ++i)
         if (used[i]) {
             if (dark < 0 || light[i] < light[dark])
@@ -227,8 +227,8 @@ bool PanelField::IgnoreKey(message& msg)
 }
 
 PanelWindow::PanelWindow(int left, int top, int w, int h, bool shadow, Border border)
-    : FrameWindow(left, top, w, h, shadow), m_pressed(NoRow), m_pressedKey(CatalogKeyNone),
-      m_mouseX(Nowhere), m_mouseY(Nowhere), m_over(NoRow),
+    : FrameWindow(left, top, w, h, shadow), m_pressed(-1), m_pressedKey(0),
+      m_mouseX(-1), m_mouseY(-1), m_over(-1),
       m_leaving(false), m_result(NoRow), m_border(border)
 {
     if (border == BoxFrame) {
@@ -238,12 +238,12 @@ PanelWindow::PanelWindow(int left, int top, int w, int h, bool shadow, Border bo
         leather();
         int pos;
         for (pos = width - 2 * Edge; pos > 0; pos -= Edge) {
-            piece(pos, 0, NO_WIDGET_ID, TopPiece);
-            piece(pos, height - Edge, NO_WIDGET_ID, BottomPiece);
+            piece(pos, 0, NO_WIDGET_ID, 6);
+            piece(pos, height - Edge, NO_WIDGET_ID, 7);
         }
         for (pos = height - 2 * Edge; pos > 0; pos -= Edge) {
-            piece(0, pos, NO_WIDGET_ID, LeftPiece);
-            piece(width - Edge, pos, NO_WIDGET_ID, RightPiece);
+            piece(0, pos, NO_WIDGET_ID, 4);
+            piece(width - Edge, pos, NO_WIDGET_ID, 5);
         }
         corners(false);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS, FrameWidget,
@@ -302,7 +302,7 @@ Part& PanelWindow::part(Part::Kind kind, int x, int y, int w, int h)
     made.down = button::eButtonSelected;
     made.dim = button::eButtonDisabled;
     made.glows = made.marked = made.useless = made.atOnce = made.keepHover = false;
-    made.action = made.value = Part::NoAction;
+    made.action = made.value = 0;
     m_parts.push_back(made);
     return m_parts.back();
 }
@@ -461,7 +461,7 @@ int PanelWindow::partAt(int px, int py) const
     for (int i = m_parts.size(); --i >= 0;)
         if ((m_parts[i].action || !m_parts[i].hint.empty()) && m_parts[i].holds(px - x, py - y))
             return i;
-    return NoRow;
+    return -1;
 }
 
 // DoDialog sends movement straight to the window by default. A press goes to
@@ -522,17 +522,17 @@ int PanelWindow::listen(message& msg)
             press(chosen);
         } else {
             m_pressed = chosen;
-            m_pressedKey = CatalogKeyNone;
+            m_pressedKey = 0;
             DrawWindow(true);
         }
         break;
     }
     case MESSAGE_LEFT_BUTTON_UP: {
-        const int chosen = m_pressedKey ? NoRow : m_pressed;
+        const int chosen = m_pressedKey ? -1 : m_pressed;
         if (chosen < 0)
             return 0;
         pointAt(msg);
-        m_pressed = NoRow;
+        m_pressed = -1;
         DrawWindow(true);
         if (m_over == chosen && m_parts[chosen].kind == Part::Press)
             releaseSound();
@@ -574,8 +574,8 @@ int PanelWindow::listen(message& msg)
         if (!m_pressedKey || msg.codeX != m_pressedKey)
             return 0;
         const int chosen = m_pressed;
-        m_pressed = NoRow;
-        m_pressedKey = CatalogKeyNone;
+        m_pressed = -1;
+        m_pressedKey = 0;
         DrawWindow(true);
         releaseSound();
         press(chosen);
@@ -599,8 +599,8 @@ int PanelWindow::handle_message(message& msg)
 void PanelWindow::rebuild()
 {
     m_parts.clear();
-    m_pressed = NoRow;
-    m_pressedKey = CatalogKeyNone;
+    m_pressed = -1;
+    m_pressedKey = 0;
     build();
     m_over = partAt(m_mouseX, m_mouseY);
     hinted(m_over < 0 ? std::string() : m_parts[m_over].hint);
@@ -724,7 +724,7 @@ protected:
 public:
     ListWindow(const RowList& list)
         : PanelWindow(max(0, min(list.x, SCREEN_WIDTH - list.w)), topOf(list), list.w, heightOf(list), false, ListFrame),
-          m_list(list), m_row(max(0, list.current)), m_framed(NoRow)
+          m_list(list), m_row(max(0, list.current)), m_framed(-1)
     {
         append(m_slider = new PanelSlider(*this, List, true));
         append(new coloredBorderFrame(0, 0, width, height, NO_WIDGET_ID, screenColor(FrameColor), widget::COLORED_BORDER));
@@ -743,7 +743,7 @@ public:
         const int result = PanelWindow::handle_message(msg);
         if (msg.id == MESSAGE_MOUSE_MOVE) {
             const Part* item = partUnderMouse();
-            const int framed = item && !item->useless ? item->value - m_slider->currentState : NoRow;
+            const int framed = item && !item->useless ? item->value - m_slider->currentState : -1;
             if (framed != m_framed) {
                 m_framed = framed;
                 if (framed >= 0)
@@ -759,7 +759,7 @@ public:
 int chooseRow(const RowList& list)
 {
     if (list.rows.empty())
-        return NoRow;
+        return -1;
     ListWindow window(list);
     return window.run();
 }

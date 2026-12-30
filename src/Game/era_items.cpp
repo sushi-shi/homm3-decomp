@@ -6,7 +6,6 @@
 #include "hero.h"
 #include "artifact.h"
 #include "era.h"
-#include "era_none.h"
 #include "era_classes.h"
 #include "era_fate.h"
 #include "era_relics.h"
@@ -149,14 +148,14 @@ bool addRecipe(int product, const int* parts, int count)
 int duplicateSlot(const hero* who,int item)
 {
     if (unsigned(item)>=kNumArtifactTypes || !g_effects[item].spare || !running())
-        return NoSlot;
+        return -1;
     const int player=unsigned(who->playerOwner)<kNumPlayers ? who->playerOwner : giCurPlayer;
     if (g_effects[item].spare==SpareForPeople && (unsigned(player)>=kNumPlayers || !gpGame->IsHuman(player)))
-        return NoSlot;
+        return -1;
     for (int i=0; i<kNumArtifactSlots; ++i)
         if (who->get_artifact(TArtifactSlot(i)).type==item)
             return i;
-    return NoSlot;
+    return -1;
 }
 
 int artifactSpell(int id)
