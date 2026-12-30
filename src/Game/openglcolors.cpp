@@ -7,6 +7,7 @@
 
 #include "openglmenu.h"
 
+#include "inputmgr.h"
 #include "kbwin.h"
 
 // Dialog 104 of heroes3.rc, Color Adjustment. The numbers of its controls:
