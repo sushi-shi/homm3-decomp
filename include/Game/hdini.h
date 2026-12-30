@@ -6,6 +6,9 @@
 
 #include "fixed_ints.h"
 
+// The index of the value of a key that holds just one.
+enum { ONLY_VALUE = 0 };
+
 // A text file of the HD data folder (_HD3_Data): the player's settings
 // Settings\sod.ini, the shipped defaults Settings\#default#sod.ini, the
 // language files Lang\#en.ini..., Pack.ini and the Files.ini lists of the

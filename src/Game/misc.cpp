@@ -297,7 +297,7 @@ static LONG ReadPreference(HKEY key, const char* name, DWORD* type,
     const THDIni& settings = gHDOptions.Settings();
     if (settings.ValueCount(name) <= 0)
         return ERROR_FILE_NOT_FOUND;
-    const char* text = settings.GetString(name, 0, NULL);
+    const char* text = settings.GetString(name, ONLY_VALUE, NULL);
     if (text) {
         if (data && size) {
             const DWORD length = strlen(text) + 1;
@@ -307,7 +307,7 @@ static LONG ReadPreference(HKEY key, const char* name, DWORD* type,
         if (type)
             *type = REG_SZ;
     } else {
-        const i32 number = settings.GetInt(name, 0, 0);
+        const i32 number = settings.GetInt(name, ONLY_VALUE, 0);
         if (data && size) {
             *size = sizeof(number) < *size ? sizeof(number) : *size;
             memcpy(data, &number, *size);
@@ -330,9 +330,9 @@ static LONG WritePreference(HKEY key, const char* name, DWORD type,
         return ERROR_FILE_NOT_FOUND;
     THDIni& settings = gHDOptions.Settings();
     if (type == REG_SZ)
-        settings.SetString(name, 0, static_cast<const char*>(data));
+        settings.SetString(name, ONLY_VALUE, static_cast<const char*>(data));
     else
-        settings.SetInt(name, 0, *static_cast<const i32*>(data));
+        settings.SetInt(name, ONLY_VALUE, *static_cast<const i32*>(data));
     return ERROR_SUCCESS;
 }
 
@@ -381,7 +381,8 @@ void SetGameDefaults()
     // creature panel and no automatic spells. It skips the first-run
     // video speed test and the compulsory intro.
     if (gHDOptions.active) {
-        gConfig.wc.bFullScreen = gHDOptions.Settings().GetInt(g_prefMainGameFullScreen, 0, false);
+        gConfig.wc.bFullScreen = gHDOptions.Settings().GetInt(g_prefMainGameFullScreen,
+                                                               ONLY_VALUE, false);
         gConfig.iCombatSpeed = COMBAT_SPEED_FAST;
         gConfig.AutoSpells = false;
         gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE;
