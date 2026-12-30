@@ -185,7 +185,7 @@
     "events": {"Looking": {"rule": "dwelling_visits.stock", "when": {"popup": true}}}
   },
   "no_free_joining": {
-    "description": "Wandering troops may offer paid service. Only troops left behind by your own player can join you for free.",
+    "description": "Wandering troops may offer paid service. Only troops left behind by your own player and those whom the map's author made compliant join you for free.",
     "events": {"ObjectNumber": {"rule": "wandering_loot.joins", "when": {"what": "joins"}}}
   },
   "obelisk_runes": {

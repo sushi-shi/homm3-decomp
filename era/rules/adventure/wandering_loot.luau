@@ -8,10 +8,11 @@ local Sailing = require("../heroes/hero_sailing")
 local words = require("../api/text").monster_artifacts
 local Left = require("../world/left_behind")
 
--- Only a band that the visitor's own side left behind joins for nothing.
+-- Only a band that the visitor's own side left behind and one that the map's
+-- author made compliant join for nothing.
 local function joins(e: E.ObjectNumber, r: E.ObjectNumberResult)
-    local hero = e.hero
-    if hero and not Left.belongs(e.object, hero.owner) then r.value = 0 end
+    local hero, band = e.hero, e.object
+    if hero and band and band.mood > 0 and not Left.belongs(band, hero.owner) then r.value = 0 end
 end
 
 local item = C.item
