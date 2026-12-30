@@ -862,8 +862,10 @@ def generate():
     # The same marker covers rule snapshots in the VC6 game, the C++17
     # interpreter, the content linker and the public declarations.
     here = Path(__file__).resolve().parent
-    names = [f'{{"{d.name}", {{{", ".join(f"{{{json.dumps(call)}, {number}}}" for call, number in d.names.items())}}}}},'
-             for d in domains.values() if d.names]
+    def listed(names):
+        return "{" + ", ".join(f"{{{json.dumps(call)}, {number}}}" for call, number in names) + "}"
+    names = [f'{{"{d.name}", {{{listed(n for n in d.names.items() if n[0] not in d.ends)}, '
+             f'{listed(n for n in d.names.items() if n[0] in d.ends)}}}}},' for d in domains.values() if d.names]
     manifest += ("\n".join(names)).encode()
     for path in ["bridge.h", "rule_api.h", "rules/api/game.luau"]:
         manifest += (here / path).read_bytes().replace(b"\r\n", b"\n")

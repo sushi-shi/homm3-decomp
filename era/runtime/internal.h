@@ -22,7 +22,11 @@ namespace Era::Rules {
 using Text = std::string;
 using Names = std::vector<Text>;
 // The names of numbers, `C.spell.decay`. The first of a number is the usual one.
-using Catalog = std::map<Text, std::vector<std::pair<Text, int>>>;
+// The ends are the first, the last and the count of a list.
+struct NamedNumbers {
+    std::vector<std::pair<Text, int>> names, ends;
+};
+using Catalog = std::map<Text, NamedNumbers>;
 
 [[noreturn]] inline void fail(const Text& message) { throw std::runtime_error(message); }
 inline void require(bool test, const Text& message) { if (!test) fail(message); }

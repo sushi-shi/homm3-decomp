@@ -470,11 +470,13 @@ void importContext(lua_State* L, EventFrame& frame)
 void importCatalog(lua_State* L, const Catalog& catalog)
 {
     lua_createtable(L, 0, int(catalog.size()));
-    for (const auto& [kind, names] : catalog) {
-        lua_createtable(L, 0, int(names.size()));
-        for (const auto& [word, number] : names) {
-            lua_pushinteger(L, number);
-            lua_setfield(L, -2, word.c_str());
+    for (const auto& [kind, all] : catalog) {
+        lua_createtable(L, 0, int(all.names.size() + all.ends.size()));
+        for (const auto* list : {&all.names, &all.ends}) {
+            for (const auto& [word, number] : *list) {
+                lua_pushinteger(L, number);
+                lua_setfield(L, -2, word.c_str());
+            }
         }
         lua_setreadonly(L, -1, true);
         Text label = kind;

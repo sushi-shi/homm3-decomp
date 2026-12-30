@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from domains import (
-    ABOUT_OBJECT, ABOUT_PICTURE, ABOUT_SITE, ABOUT_SPECIALTY, BOOST, BUILDING, CAMPAIGN, CHARGE, COLOR, CONTROL, CREATURE,
+    ABOUT_OBJECT, ABOUT_PICTURE, ABOUT_SITE, ABOUT_SPECIALTY, ANSWER, BOOST, BUILDING, CAMPAIGN, CHARGE, COLOR, CONTROL, CREATURE,
     DEADLINE, DIFFICULTY, DWELLING, EFFECT, FACTION, FATE, FORT, FRAME, GROUND, HALL, HERO, HEX, ID, ITEM, KEY, KEY_COLOR,
     LAYER, MASTERY, MOOD, OBJECT, OBSTACLE, PATROL, PHRASE, PICTURE, PICTURES, PLACE, PRIMARY, PROFESSION, QUALITY, RANSOM,
     RECIPIENT, RESOURCE, ROW, SCHOOL, SCOPE, SHARING, SIDE, SKILL, SPARE, SPECIALTY, SPECIALTY_PICTURE, SPELL, STAT, TEAM,
@@ -437,7 +437,7 @@ command("Player", "message", [("text", TEXT), ("pictures", PICTURES)],
 command("Player", "ask", [("text", TEXT), ("pictures", PICTURES)],
         "Ask this person a yes or no question. False also when nobody can answer.")
 command("Player", "choose", [("text", TEXT), ("pictures", PICTURES)],
-        "Let this person choose one of two pictures, 1 or 2. Nothing when nobody answers.", result=INT)
+        "Let this person choose one of two pictures, 1 or 2. Nothing when nobody answers.", result=ANSWER)
 
 command("Player", "window", [("width", INT), ("height", INT)],
         "Open a window of your own for this person, as `ui:window` does during the own turn. Nothing when nobody plays "
@@ -1284,17 +1284,17 @@ command("UI", "ask", [("text", TEXT), ("pictures", PICTURES), ("captions", List(
         "Ask a yes or no question. False also when nobody can answer.")
 command("UI", "choose", [("text", TEXT), ("pictures", PICTURES), ("cancel", BOOL)],
         "Let the player mark one of up to eight pictures. Its number from 1. Nothing after Cancel, "
-        "which the dialog offers only with `cancel`.", result=INT)
+        "which the dialog offers only with `cancel`.", result=ANSWER)
 command("UI", "flag", [("text", TEXT), ("nobody", TEXT), ("colors", List(COLOR))],
         "Offer the flags of players, and a neutral one unless its name is empty. The color, -1 for nobody, nothing "
         "after Cancel.", result=COLOR)
 command("UI", "pick", [("title", TEXT), ("rows", List(TEXT))],
-        "Offer a list. The row from 1, nothing after Cancel.", result=INT)
-command("UI", "radio", [("title", TEXT), ("rows", List(TEXT)), ("start", INT)],
-        "Offer up to twelve rows of which one is marked, `start` at first. The row from 1.", result=INT)
-command("UI", "check", [("title", TEXT), ("rows", List(TEXT)), ("marked", List(INT))],
+        "Offer a list. The row from 1, nothing after Cancel.", result=ANSWER)
+command("UI", "radio", [("title", TEXT), ("rows", List(TEXT)), ("start", ANSWER)],
+        "Offer up to twelve rows of which one is marked, `start` at first. The row from 1.", result=ANSWER)
+command("UI", "check", [("title", TEXT), ("rows", List(TEXT)), ("marked", List(ANSWER))],
         "Offer up to twelve rows with check marks, `marked` at first. The marked rows, from 1.",
-        result=List(INT))
+        result=List(ANSWER))
 command("UI", "amount", [("text", TEXT), ("prompt", TEXT), ("low", INT), ("high", INT)],
         "Ask for a number from `low` to `high`, with `prompt` above the line. Nothing after Cancel.", result=INT)
 command("UI", "input", [("text", TEXT), ("prompt", TEXT), ("limit", INT)],

@@ -115,7 +115,7 @@ const std::vector<Node>& Node::list(size_t maximum, size_t minimum) const
 
 int Session::id(const Text& kind, const Text& name) const
 {
-    for (const auto& [word, number] : catalog.at(kind))
+    for (const auto& [word, number] : catalog.at(kind).names)
         if (word == name && number >= 0)
             return number;
     fail("unknown " + kind + " " + name);
@@ -124,7 +124,7 @@ int Session::id(const Text& kind, const Text& name) const
 Names Session::words(const Text& kind) const
 {
     Names out;
-    for (const auto& [word, number] : catalog.at(kind)) {
+    for (const auto& [word, number] : catalog.at(kind).names) {
         if (number < 0)
             continue;
         if (size_t(number) >= out.size())

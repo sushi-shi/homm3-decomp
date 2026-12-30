@@ -121,7 +121,9 @@ def _add(domain, ends=True):
     numbers = [n for call, n in domain.names.items() if n >= 0 and call not in ("none", "nothing", "invalid")]
     if ends and not domain.measure and len(set(numbers)) > 3 and "first" not in domain.names:
         domain.names.update(first=min(numbers), last=max(numbers))
-        domain.ends = {"first", "last"}
+        if min(numbers) == 0:
+            domain.names["count"] = max(numbers) + 1
+        domain.ends = {"first", "last", "count"}
     return domain
 
 
@@ -345,6 +347,7 @@ WEEK = own("MagicWeek", "A week of magic of the Advanced Classes.",
 
 # ------------------------------------- amounts and numbers of single things
 
+AMOUNT = own("Amount", "A number that measures something, where the packer would take it for a name.", "", measure=True)
 SAVED = own("Saved", "A saved number that nobody has written.", "none=0", measure=True)
 ID = own("Id", "The number of one town, stack, object or set, which has no name.", "none=-1", measure=True)
 HEX = own("Hex", "A hex of the battlefield.", "none=-1", measure=True)
@@ -363,6 +366,7 @@ TEXT_ROW = described("TextRow", "A row of a table of texts.")
 TEXT_COLUMN = described("TextColumn", "A column of a table of texts.")
 WINDOW = described("WindowNumber", "A window in the file of a layout.")
 CONTROL = described("Control", "An item of a window that a file has laid out.")
+ANSWER = described("Answer", "What a person chose, counted from 1 in the order in which the rule offered it.")
 SUBTYPE = described("Subtype", "Which one of a kind of object.")
 
 # What the numbers beside a kind are.

@@ -81,6 +81,7 @@ class Site:
     mates: list = field(default_factory=list)        # what stands in the same call or table
     name: str = ""                                   # what a definition calls it
     scope: object = None
+    doubt: bool = False                              # an amount goes to the same place
 
     def found(self):
         """The domains of its place. First what the number goes to counts, then
@@ -91,6 +92,7 @@ class Site:
             for cell in self.cells:
                 out.extend(k for k in cell.reach(forwards) if k not in out)
             names = [k for k in out if k not in AMOUNTS]
+            self.doubt = MEASURE in out and bool(names)
             sure = [k for k in names if isinstance(k, Domain)]
             if sure and self.value == 0 and any(c.saved for cell in self.cells for c in cell.after + cell.same):
                 # Zero is what nobody has written, whatever the domain calls it.
@@ -200,6 +202,9 @@ def flow(source, target, seen=None):
         return
     seen.add((id(source), id(target)))
     if isinstance(source, Saved) and isinstance(target, Saved):
+        # Two fields in one list differ. A declared type tells what a field holds.
+        left, right = (one.fields["get"].results[0].cell for one in (source, target))
+        left.known = left.known or right.known
         return
     if isinstance(source, Table) and isinstance(target, Table):
         for name, value in list(target.fields.items()):
@@ -493,8 +498,12 @@ class Reader:
                 return made
             if file == "game" and name == "Value":
                 return Table({part: Number(Cell(MEASURE)) for part in ("base", "rank", "level", "quantity")})
+            if file == "state" and name in ("Global", "Saved"):
+                kinds = [shape(self.type(a, scope)) for a in node.args[0 if name == "Global" else 1:]]
+                known = next((k.cell.known for k in kinds if isinstance(k, Number)), None)
+                return self.state("game" if name == "Global" else "hero", [], known)
             if file == "state":
-                return self.state("game" if name == "Global" else "hero", []) if name in ("Global", "Saved") else Value()
+                return Value()
             if not isinstance(file, Module):
                 return Unknown()
             scope = Scope(None, file, {})
@@ -1240,11 +1249,13 @@ class Reader:
             shape(table.item).now = Reader.state(None, "hero", [])
         flow(value, table.item)
 
-    def state(self, call, args):
+    def state(self, call, args, known=None):
         """A saved field. Everybody who opens it by its name means the same."""
         text = args[0].text if args and isinstance(args[0], Value) else None
         cell = self.saved.setdefault((call, text), Cell()) if text else Cell()
         cell.saved = True
+        if known is not None:
+            cell.known = known
         value = Number(cell)
         lone = call in ("game", "profile")
         owner = [] if lone else [Number(Cell(domains.SIDE)) if call == "side" else Unknown()]

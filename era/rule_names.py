@@ -39,14 +39,20 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 # The one way to keep a number where the check wants a name.
 MARK = "-- bare number: "
-# What a number can be. The first four want a name.
-DUE = ("due", "unnamed", "several", "depends")
+# What a number that wants a name can be. The check refuses the first two.
+DUE = ("due", "unnamed", "likely", "several", "depends")
 
 
 @dataclass
 class Finding:
     site: flow.Site
-    state: str          # one of DUE, or "kept", "amount", "definition" or "open"
+    state: str          # one of DUE,
+                        #   due       the place wants a name of this domain
+                        #   unnamed   and the domain has none for the number
+                        #   likely    amounts go to the same place
+                        #   several   names of several domains do
+                        #   depends   the domain follows from another number
+                        # or "kept", "amount", "definition" or "open"
     domain: str
     names: list         # to write in its place, the best one first
     line: int
@@ -109,6 +115,8 @@ class Rules:
                 found.state = "amount"
             elif kind.open and site.how in ("constant", "field"):
                 found.state = "definition"
+            elif site.doubt:
+                found.state = "likely"
             else:
                 found.state = "due" if found.names else "unnamed"
         if found.state in DUE and line in self.marks[site.module]:
@@ -248,7 +256,7 @@ def tables(rules):
                     out.append((module, name, members, kind))
         # `local wild, beaten = 1, 2`
         for one in file.body:
-            if one.kind == "local" and len(one.names) > 1:
+            if one.kind == "local" and len(one.names) > 1 and all(v.kind in ("number", "unary") for v in one.values):
                 members = {}
                 for binding in one.names:
                     value = flow.shape(file.scope.get(binding.name, flow.Value()))
@@ -356,7 +364,7 @@ def census(rules, options):
     # the others can disagree.
     lists = defaultdict(dict)
     for row in foreign():
-        if row["kind"] == "enumerator" and row["scope"] and not row["scope"].startswith("Catalog"):
+        if row["kind"] == "enumerator" and row["scope"] and "::Catalog" not in row["scope"]:
             lists[row["scope"], row["file"]][row["name"]] = int(row["value"])
     plain = lambda word: re.sub(r"[^a-z0-9]", "", word.lower())
     for owner, table, members, kind in found:
@@ -392,7 +400,7 @@ def literals(rules, options):
         found = [f for f in found if any(f.site.module.startswith(w) for w in options.what)]
     states = Counter(f.state for f in found)
     print(f"{len(found)} numbers: " + ", ".join(f"{states[s]} {s}" for s in
-          ("due", "unnamed", "several", "depends", "open", "kept", "definition", "amount") if states[s]))
+          (*DUE, "open", "kept", "definition", "amount") if states[s]))
     kinds = Counter((f.state, f.domain) for f in found if f.state in DUE)
     for (state, domain), n in kinds.most_common(10000 if options.all else 40):
         print(f"{n:6} {state:8} {domain}")

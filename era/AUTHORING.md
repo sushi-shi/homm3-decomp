@@ -281,8 +281,9 @@ return table.freeze({path = path, title = title})
 
 The packer follows every number to where it goes and names each one that
 stands bare in such a place. It judges by the place, not by the number: 0 and
--1 have names too. If a number has to stay bare there, say why, in the line or
-above it:
+-1 have names too. The type `C.Amount` tells it that a number measures
+something after all, for instance in a table whose rows mean different things.
+If a single number has to stay bare, say why, in the line or above it:
 
 ```luau
 local shape = 3 -- bare number: the picture file counts from there
