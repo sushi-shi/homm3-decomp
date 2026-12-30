@@ -19,6 +19,9 @@ back up.
 
 - A click on a folder row, or Enter while it is selected, opens it.
 - A folder row shows no map details, and Begin and Load wait for a file.
+  Its size is shown as "All". In the saved-game lists it lights a
+  difficulty that means nothing: as in the HD mod, that of the game the
+  program had when it first showed a list (Easy just after the start).
 - Each folder remembers the row last selected in it until the game is
   closed; a folder opened for the first time selects its newest file.
 - New Game and the saved-game lists each reopen in the folder of the last

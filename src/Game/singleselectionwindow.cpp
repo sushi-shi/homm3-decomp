@@ -4017,6 +4017,8 @@ void TSingleSelectionWindow::GetHeaders(
     search.Close();
 
     headers.clear();
+    if (HDScenarioExtensions() && gHDOptions.scenarioFolders)
+        SetUpFolderRows();
     GameSelectionHeadersStruct mapHeader;
     const char* pszDir = folderPath.c_str();
     for (size_t x = 0; x < mapNames.size(); ++x) {
@@ -4060,10 +4062,8 @@ void TSingleSelectionWindow::setMapHeaders(
             BackupGameHeaders(gpGame, saveHeader);
         } else {
             SetCurrentMap(currentMap, false);
-            // A folder may have had no row selected, and a folder's own
-            // row sets no difficulty.
-            if (currentMap >= 0 && currentMap < static_cast<i32>(SelectionHeaders.size())
-                    && !SelectionHeaders[currentMap].IsFolder()) {
+            // A folder may have had no row selected.
+            if (currentMap >= 0 && currentMap < static_cast<i32>(SelectionHeaders.size())) {
                 lastDiff = SelectionHeaders[currentMap].m_setup.difficulty;
                 UpdateGameVars();
             }
@@ -4188,9 +4188,12 @@ void TSingleSelectionWindow::UpdateGameVars()
     if (SelectionHeaders.size() < static_cast<u32>(currentMap))
         return;
 
-    // A folder's row leaves the game as the last file set it.
-    if (IsFolderRow(currentMap))
+    // A folder's row leaves the game as the last file set it, but for the
+    // difficulty.
+    if (IsFolderRow(currentMap)) {
+        gpGame->sSetup.difficulty = static_cast<i8>(lastDiff);
         return;
+    }
 
     update_game_vars(SelectionHeaders[currentMap]);
 
@@ -4889,14 +4892,16 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
         playerPos = player->m_playerPos;
     }
 
+    // A folder's row counts as a map for the first player alone.
+    const bool folder = !m_randomMapSelected && IsFolderRow(currentMap);
     for (i32 i = 0; i < kNumPlayers; ++i) {
         GetWidget(i + ENEMY_FLAG1_ID)->hide();
         GetWidget(i + ALLY_FLAG1_ID)->hide();
 
-        if (gpGame->sSetup.playerPos[i] < 0)
+        if (folder ? i != 0 : gpGame->sSetup.playerPos[i] < 0)
             continue;
 
-        if (gpGame->OnSameTeam(i, playerPos)) {
+        if (folder || gpGame->OnSameTeam(i, playerPos)) {
             GetWidget(ally_count + ALLY_FLAG1_ID)->show();
             GetWidget(ally_count + ALLY_FLAG1_ID)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
@@ -4920,14 +4925,23 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
 {
     if (map >= static_cast<i32>(SelectionHeaders.size()))
         return;
-    // A folder's row is selected without changing the game: the
-    // description empties, Begin and Load wait for a file, and a save
-    // starts from an empty name.
+    // A folder's row is selected without changing the game but for the
+    // difficulty: the description empties, the size shown is "All", Begin
+    // and Load wait for a file, and a save starts from an empty name.
     if (!m_randomMapSelected && IsFolderRow(map)) {
         mapChanged = currentMap != map || saveGameMode;
         currentMap = map;
         m_currentHeader = &SelectionHeaders[map];
+        if (loadGameMode || saveGameMode)
+            lastDiff = m_currentHeader->m_setup.difficulty;
+        UpdateGameVars();
         m_descriptionWidget->set_text("");
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+                         WHICHMAP_ID, MAP_SIZE_FRAME_ALL);
+        if (IsHost())
+            UpdateAllyEnemyFlags(bUpdate);
+        if (loadGameMode || saveGameMode)
+            SetDifficultyHiLite();
         if (saveGameMode) {
             lastSaveName[0] = 0;
             saveGameEdit->SetText(lastSaveName);
@@ -8112,6 +8126,38 @@ void TSingleSelectionWindow::ListFolders()
         } while (search.FindNext());
     }
     search.Close();
+}
+
+// The HD mod makes each folder's row from a small map of its own, FM_Dir.m,
+// which it reads as it reads the files. That sets the game up anew and
+// draws the map's one random town, all with numbers of the game's
+// sequence; the same is done here, so that a list with folders leaves the
+// sequence where the mod's does. For the lists of saved games the mod
+// keeps the map as a save, made the first time a list is shown: from the
+// map itself, at Normal difficulty, when that is the list to load from,
+// else from the game as it stands. A selected folder shows that difficulty
+// for the rest of the session.
+void TSingleSelectionWindow::SetUpFolderRows()
+{
+    static i32 savedRowDifficulty = -1;
+    if (savedRowDifficulty < 0) {
+        savedRowDifficulty = gpGame->sSetup.difficulty;
+        if (loadGameMode) {
+            Random(eTownCastle, kNumTownTypes - 1);
+            savedRowDifficulty = GAME_DIFFICULTY_NORMAL;
+        }
+    }
+    if (!ShowsFolders())
+        return;
+    const bool saves = loadGameMode || saveGameMode;
+    const i32 difficulty = saves ? savedRowDifficulty : RememberedDifficulty();
+    for (size_t row = 0; row < m_folderRows.size(); ++row) {
+        if (!saveGameMode)
+            gpGame->SetupOrigData();
+        if (!saves)
+            Random(eTownCastle, kNumTownTypes - 1);
+        m_folderRows[row].m_setup.difficulty = static_cast<i8>(difficulty);
+    }
 }
 
 // The rows shown: the folders, then the files of the size chosen; the
