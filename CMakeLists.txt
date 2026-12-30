@@ -42,7 +42,7 @@ add_subdirectory(src)
 target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=$<BOOL:${HOMM3_CHECK_GAME_DISC}>)
 target_compile_definitions(Heroes3 PRIVATE HOMM3_TEST_DRIVER=$<BOOL:${HOMM3_TEST_DRIVER}>)
 if(HOMM3_TEST_DRIVER)
-  target_sources(Heroes3 PRIVATE src/Game/testdriver.cpp)
+  target_sources(Heroes3 PRIVATE src/Game/testdriver.cpp src/Game/testsetup.cpp)
   # The driver names windows by their C++ class.
   if(NOT HOMM3_CXX17)
     target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/GR>")

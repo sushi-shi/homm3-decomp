@@ -100,8 +100,10 @@ than 800 x 600, the 800 x 600 screens are centred.
 | `keydown KEY`, `keyup KEY` | Press or release one key and keep it so. |
 | `type TEXT` | Type letters, digits, spaces, `-` and `.`; capitals with Shift. |
 | `move X Y` | Move the pointer. |
-| `click X Y [right] [shift] [ctrl] [alt] [hold MS]` | Move, press and release a button, with modifiers held around it and an optional pause between press and release. |
+| `click X Y [right\|middle] [shift] [ctrl] [alt] [hold MS]` | Move, press and release a button, with modifiers held around it and an optional pause between press and release. |
 | `press X Y ...`, `release X Y ...` | The two halves of a click. |
+| `wheel X Y NOTCHES` | Move the pointer and turn the wheel; positive is away from the player. Only the HD edition takes the wheel and the middle button. |
+| `setup ...` | Put the running game into a state (below). |
 | `dump frame NAME [mask X Y W H]...` | Write the screen buffer to `NAME.bmp`, with the masked rectangles black: for parts that differ in every run, such as the time a file was saved. |
 | `assert absent X Y W H RRGGBB`, `assert present ...` | Fail the script when a pixel of the rectangle has the colour, or when none has. The script goes on and ends with exit code 1. |
 | `include NAME` | Read the lines of `scripts/NAME.test` here. The runner expands this. |
@@ -118,6 +120,20 @@ Keys: `a`-`z`, `0`-`9`, `f1`-`f12`, `esc`, `enter`, `space`, `tab`,
 `rbracket`. Alt only changes the keyboard state: keys pressed while it
 is held arrive as system keys, as in Windows, and the game never sees
 Alt itself.
+
+`setup` changes the game directly, for states a script could only reach by
+long play. The hero is the one visiting the open town, else the one
+selected on the map; creatures, artifacts, slots and towns go by their
+numbers in the game.
+
+| Setup | What it does |
+| --- | --- |
+| `setup town TYPE` | Give all the player's towns this type; a town then has every building when it is opened. |
+| `setup artifact ID SLOT [SPELL]` | Put an artifact on the hero's doll; `pack` for the slot puts it in the backpack. SPELL is a scroll's spell. |
+| `setup army SLOT CREATURE COUNT` | Set a stack of the hero. |
+| `setup garrison SLOT CREATURE COUNT` | Set a stack of the open town's army. |
+| `setup level` | Give the hero the experience for one more level. |
+| `setup altar` | Open the Altar of Sacrifice for the hero. |
 
 The driver checks the whole script before the game starts. The game
 exits with 0 when the script ends or quits, 1 when an assertion failed,

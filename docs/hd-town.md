@@ -210,6 +210,20 @@ Town screen (HD data folder):
 
 Tavern: 1 and 2 choose the first or the second hero.
 
+## Inviting a hero
+
+With `UI.Tavern.InviteHero` (off by default), in a game without network
+players or hot seat, the tavern window has an "Invite a Hero" row: its
+arrows (or the mouse wheel) step through the free heroes that could take
+the place of the selected offer, of another class than the other offer
+when there are such heroes, and the random hero before the first and
+after the last. The status line names the hero over the row; a right
+click on the portrait shows the hero with one creature of its lowest
+stack. When the player hires, the invited hero takes the empty place
+instead of a hero drawn at random, and stays invited for later hires
+until a tavern window opens again or an offer is chosen. With no second
+offer only the random hero is listed.
+
 Message boxes: 1 and 2 choose the first or the second option of a
 choice, and a double click on an option chooses it and closes the box;
 Escape also closes a plain message. `UI.SpaceAsEnter` (on by default):
@@ -223,6 +237,21 @@ With Num Lock on the number pad types digits; the arrows work whatever
 scan codes the keyboard driver sends. Keys the game has no use for
 (Pause, the Windows keys, F13 and up, media keys, the extra key of ISO
 keyboards) are not passed to it.
+
+## Selling artifacts
+
+In the market's pane for selling artifacts:
+
+- The fifth miscellaneous place of the doll has a slot of its own, left of
+  the fourth: click it to offer the artifact, right click it for its
+  description.
+- After a sale from the backpack the artifact that moved into the place is
+  offered at once for the same resource, so Deal sells one after another.
+- The mouse wheel turns the backpack strip, as its arrows do.
+
+With `HD+` (on by default), the market of a town does not let a hero of
+another player, such as an ally's visiting hero, trade or give resources:
+the two tabs are hidden.
 
 ## Building outline and kingdom overview
 

@@ -30,6 +30,7 @@
 #include "kbwin.h"
 #include "message.h"
 #include "misc.h"
+#include "netgame.h"
 #include "mousemgr.h"
 #include "platform.h"
 #include "quickherowindow.h"
@@ -6032,12 +6033,85 @@ enum ETavernLabelId {
     TAVERN_ROLLOVER_TEXT_ID = 14
 };
 
+TTavernInvitation gTavernInvitation;
+
+TTavernInvitation::TTavernInvitation()
+    : m_chosen(-1)
+{
+}
+
+bool TTavernInvitation::Offered()
+{
+    return gHDOptions.active && gHDOptions.tavernInviteHero
+        && !gbRemoteOn && iMPNetProtocol != MP_HOTSEAT;
+}
+
+void TTavernInvitation::Rebuild(int slot)
+{
+    m_candidates.clear();
+    m_chosen = -1;
+    const int playerPos = gpGame->GetLocalPlayerGamePos();
+    const THeroID other = gpGame->GetLocalPlayer()->recruits[1 - slot];
+    if (other == eHeroNone)
+        return;
+    const THeroClass otherClass = gpGame->GetHero(other)->hero_class;
+
+    // As when the game draws the replacement: another class than the
+    // other offer, unless every free hero is of that class.
+    bool otherClassesFree = false;
+    int id;
+    for (id = 0; id < kNumHeroes; id++) {
+        if (gpGame->heroAllocInfo[id] == hero::HERO_AVAILABILITY_FREE
+            && gpGame->m_heroPoolMap[id][playerPos]
+            && gpGame->heroPool[id].hero_class != otherClass) {
+            otherClassesFree = true;
+            break;
+        }
+    }
+    for (id = 0; id < kNumHeroes; id++) {
+        if (gpGame->heroAllocInfo[id] == hero::HERO_AVAILABILITY_FREE
+            && gpGame->m_heroPoolMap[id][playerPos]
+            && (!otherClassesFree
+                || gpGame->heroPool[id].hero_class != otherClass))
+            m_candidates.push_back(THeroID(id));
+    }
+}
+
+void TTavernInvitation::Previous()
+{
+    if (--m_chosen < -1)
+        m_chosen = static_cast<int>(m_candidates.size()) - 1;
+}
+
+void TTavernInvitation::Next()
+{
+    if (++m_chosen >= static_cast<int>(m_candidates.size()))
+        m_chosen = -1;
+}
+
+THeroID TTavernInvitation::Chosen() const
+{
+    return m_chosen < 0 ? eHeroNone : m_candidates[m_chosen];
+}
+
+// The choice is used as it stands: it is not cleared by the hire, so
+// every later hire of the player refills the tavern with the same hero
+// until the list is made again. Every hire passes through a tavern
+// window, which makes the list again when it opens.
+THeroID TTavernInvitation::InvitedBy(int playerPos) const
+{
+    if (!Offered() || playerPos != gpGame->GetLocalPlayerGamePos())
+        return eHeroNone;
+    return Chosen();
+}
+
 TTavernWindow::TTavernWindow(int x2, int y2)
     : CAdvPopup(gScreen.originX + x2, gScreen.originY + y2, 0x18b, 0x1f8,
                 SAVEBACK | DROP_SHADOW)
 {
     m_selectedRecruit = 0;
-    Widgets.reserve(18);
+    m_invitePortrait = NULL;
+    Widgets.reserve(22);
 
     Widgets.push_back(new bitmapBorder(0, 0, width, height, TAVERN_BACKGROUND_ID,
                                        "TPTavern.pcx", widget::BITMAP_BORDER));
@@ -6087,6 +6161,24 @@ TTavernWindow::TTavernWindow(int x2, int y2)
         310, 428, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_CLOSE,
         "iCancel.def", button::eButtonNormal, button::eButtonSelected,
         true, KEYCODE_ESCAPE));
+
+    // The invitation row: its label, the invited hero's portrait (the
+    // random hero's at first) and the arrows that step through the
+    // candidates for the first offer's place.
+    if (TTavernInvitation::Offered()) {
+        gTavernInvitation.Rebuild(0);
+        m_invitePortrait = new bitmapBorder(214, 427, 48, 32, INVITE_PORTRAIT_ID,
+                                            "HPSRAND4.PCX", widget::BITMAP_BORDER);
+        Widgets.push_back(m_invitePortrait);
+        Widgets.push_back(new button(201, 431, 11, 24, INVITE_PREVIOUS_ID,
+                                     "ADOPLFA.DEF"));
+        Widgets.push_back(new button(264, 431, 11, 24, INVITE_NEXT_ID,
+                                     "ADOPRTA.DEF"));
+        Widgets.push_back(new textWidget(
+            121, 427, 74, 32, HDText("InviteHero", "Invite a Hero"), "smalfont.fnt",
+            font::PRIMARY, INVITE_LABEL_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -6163,6 +6255,19 @@ void TTavernWindow::SetRolloverText(int codeY)
         strcpy(gText, cTavernInfo[TAVERN_HELP_EXIT]);
         break;
 
+    case INVITE_PORTRAIT_ID:
+    case INVITE_PREVIOUS_ID:
+    case INVITE_NEXT_ID: {
+        const THeroID invited = gTavernInvitation.Chosen();
+        if (invited == eHeroNone)
+            gText[0] = 0;
+        else
+            sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
+                    gpGame->GetHero(invited)->name,
+                    gpGame->GetHero(invited)->get_class_name());
+        break;
+    }
+
     default:
         strcpy(gText, "");
         break;
@@ -6170,6 +6275,83 @@ void TTavernWindow::SetRolloverText(int codeY)
 
     m_rolloverText->SetText(gText);
     DrawWindow(false, TAVERN_ROLLOVER_BACK_ID, TAVERN_ROLLOVER_TEXT_ID);
+}
+
+void TTavernWindow::ShowInvitation()
+{
+    const THeroID invited = gTavernInvitation.Chosen();
+    m_invitePortrait->SetImage(invited == eHeroNone
+                               ? "HPSRAND4.PCX"
+                               : akHeroTraits[invited].m_small_portrait_name);
+    SetRolloverText(INVITE_PORTRAIT_ID);
+    DrawWindow(true);
+}
+
+// The invitation row's controls: the arrows (and the wheel, anywhere
+// over the window) step through the candidates, a right click on the
+// portrait shows the hero, and any click on one of the offers makes the
+// list again for that offer's place.
+int TTavernWindow::HandleInvitation(message& msg)
+{
+    if (msg.id == MESSAGE_MOUSE_WHEEL) {
+        msg.id = MESSAGE_WIDGET;
+        msg.codeY = msg.codeX < 0 ? INVITE_PREVIOUS_ID : INVITE_NEXT_ID;
+        msg.codeX = widget::WIDGET_DESELECT;
+    }
+    if (msg.id != MESSAGE_WIDGET)
+        return MESSAGE_DISPATCH_FORWARD;
+
+    if (msg.codeX == widget::WIDGET_RIGHT_SELECT && msg.codeY == INVITE_PORTRAIT_ID) {
+        const THeroID invited = gTavernInvitation.Chosen();
+        if (invited != eHeroNone) {
+            // The hero is shown with one creature of its lowest stack.
+            armyGroup& army = gpGame->GetHero(invited)->heroArmy;
+            const armyGroup kept = army;
+            int lowest = -1;
+            int slot;
+            for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+                if (army.armies[slot] != eCreatureNone
+                    && (lowest < 0
+                        || akCreatureTypeTraits[army.armies[slot]].level
+                            < akCreatureTypeTraits[army.armies[lowest]].level))
+                    lowest = slot;
+            }
+            if (lowest >= 0) {
+                for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
+                    if (slot != lowest) {
+                        army.armies[slot] = eCreatureNone;
+                        army.numTroops[slot] = 0;
+                    }
+                }
+                army.numTroops[lowest] = 1;
+            }
+            VideoPause();
+            HeroView(invited, 1, 0, true);
+            VideoResume();
+            army = kept;
+        }
+        return MESSAGE_DISPATCH_CONSUME;
+    }
+
+    if ((msg.codeX == widget::WIDGET_SELECT || msg.codeX == widget::WIDGET_RIGHT_SELECT
+         || msg.codeX == widget::WIDGET_DESELECT)
+        && (msg.codeY == RECRUIT_0_ID || msg.codeY == RECRUIT_1_ID)) {
+        gTavernInvitation.Rebuild(msg.codeY - RECRUIT_0_ID);
+        m_invitePortrait->SetImage("HPSRAND4.PCX");
+        m_rolloverText->SetText("");
+        return MESSAGE_DISPATCH_FORWARD;
+    }
+
+    if (msg.codeX == widget::WIDGET_DESELECT
+        && (msg.codeY == INVITE_PREVIOUS_ID || msg.codeY == INVITE_NEXT_ID)) {
+        if (msg.codeY == INVITE_PREVIOUS_ID)
+            gTavernInvitation.Previous();
+        else
+            gTavernInvitation.Next();
+        ShowInvitation();
+        return MESSAGE_DISPATCH_CONSUME;
+    }
+    return MESSAGE_DISPATCH_FORWARD;
 }
 
 // Hiring and closing both end the dialog. The caller uses the button
@@ -6193,6 +6375,10 @@ int TTavernWindow::WindowHandler(message& msg)
         msg.codeY = portrait;
         msg.window = this;
     }
+
+    if (m_invitePortrait && TTavernInvitation::Offered()
+        && HandleInvitation(msg) == MESSAGE_DISPATCH_CONSUME)
+        return MESSAGE_DISPATCH_CONSUME;
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
