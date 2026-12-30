@@ -7,6 +7,9 @@ wait idle 500
 key enter
 wait window TTownScreenWindow
 wait idle 1000
+# The outline the building gets under the pointer stays round the window.
+move 154 220
+wait idle 500
 click 154 220
 wait window type_university_window
 wait idle 500
