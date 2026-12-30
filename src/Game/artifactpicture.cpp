@@ -6,6 +6,7 @@
 #include "artifactpicture.h"
 
 #include "artifact.h"
+#include "bitmap16.h"
 #include "csprite.h"
 #include "game.h"
 #include "hdoptions.h"
@@ -13,10 +14,10 @@
 #include "iconwdgt.h"
 #include "message.h"
 #include "mousemgr.h"
-#include "palette.h"
 #include "resourcemanager.h"
 #include "scalers.h"
 #include "spell_type.h"
+#include "truecolor.h"
 #include "widget.h"
 #include "window.h"
 
@@ -28,69 +29,30 @@ const char* const ARTIFACT_SPRITE = "artifact.def";
 const char* const SCROLL_SPRITE = "def.SpScrArt";
 const char* const SPELL_SPRITE = "SpellScr.def";
 
-// A frame. The picture is scaled to 45 columns, of which the fourth from
-// each side is left out; the last column of the frame stays dark.
+// A frame. The picture is reduced to 45 columns, of which the fourth from
+// each side is left out; what lies under the artifact shows round it.
 //
 //         0                              43
 //      0  +------------------------------+
-//         |  dark                        |
+//         |  transparent                 |
 //      5  +----------------------------+ |
 //         |                            | |
 //         |  the spell's picture       | |
 //         |                            | |
 //     39  +----------------------------+ |
-//         |  dark                        |
+//         |  transparent                 |
 //     44  +------------------------------+
 const i32 FRAME_SIZE = ARTIFACT_ICON_SIZE;
 const i32 PICTURE_TOP = 5;
-const i32 PICTURE_WIDTH = 45;
+const i32 REDUCED_WIDTH = 45;
 const i32 PICTURE_HEIGHT = 34;
 const i32 SKIPPED_LEFT = 3;
 const i32 SKIPPED_RIGHT = 41;
+const i32 PICTURE_WIDTH = REDUCED_WIDTH - 2;
+const double SCROLL_SHARPENING = 0.18;
 
-// What shows through the holes of a spell's picture, and the frame round
-// it, as 0x00RRGGBB.
+// What shows through the holes of a spell's picture, as 0x00RRGGBB.
 const u32 HOLE_COLOR = 0x201010;
-const u32 DARK_COLOR = 0x000003;
-
-// The palette entry nearest to a colour, found once for each colour of 5
-// bits a channel. The first entries stand for shadows and holes.
-class TNearestColor {
-public:
-    explicit TNearestColor(const TPalette24& palette)
-        : m_palette(palette),
-          m_found(static_cast<size_t>(1 << 15), static_cast<u8>(0))
-    {
-    }
-
-    u8 Find(u32 color)
-    {
-        const i32 red = (color >> 16) & 0xff;
-        const i32 green = (color >> 8) & 0xff;
-        const i32 blue = color & 0xff;
-        u8& found = m_found[((red >> 3) << 10) | ((green >> 3) << 5) | (blue >> 3)];
-        if (found != 0)
-            return found;
-        i32 least = 0x7fffffff;
-        for (i32 i = GENERAL_RLE_FIRST_COLOR; i < PALETTE_COLOR_COUNT; ++i) {
-            const u8* entry = m_palette.Palette + 3 * i;
-            const i32 redOff = red - entry[0];
-            const i32 greenOff = green - entry[1];
-            const i32 blueOff = blue - entry[2];
-            const i32 distance = 2 * redOff * redOff + 4 * greenOff * greenOff
-                + blueOff * blueOff;
-            if (distance < least) {
-                least = distance;
-                found = static_cast<u8>(i);
-            }
-        }
-        return found;
-    }
-
-private:
-    const TPalette24& m_palette;
-    std::vector<u8> m_found;
-};
 
 TPixelPlane PlaneOf(std::vector<u32>& pixels, i32 width, i32 height)
 {
@@ -102,65 +64,65 @@ TPixelPlane PlaneOf(std::vector<u32>& pixels, i32 width, i32 height)
     return plane;
 }
 
+// The picture of one spell. It is sharpened with the empty rows above and
+// below it, which darkens its first and last row.
+Bitmap16Bit* MakeScrollPicture(CSprite& spells, i32 spell)
+{
+    const i32 width = spells.GetWidth();
+    const i32 height = spells.GetHeight();
+    const bool rgb565 = !TrueColorScreen();
+    i32 x;
+    i32 y;
+
+    Bitmap16Bit full(width, height);
+    for (y = 0; y < height; ++y) {
+        for (x = 0; x < width; ++x)
+            full.SetColor(x, y, HOLE_COLOR);
+    }
+    spells.Draw(0, spell, 0, 0, width, height, &full, 0, 0, false, true);
+    std::vector<u32> source(width * height);
+    for (y = 0; y < height; ++y) {
+        for (x = 0; x < width; ++x)
+            source[y * width + x] = full.GetColor(x, y);
+    }
+
+    std::vector<u32> frame(REDUCED_WIDTH * FRAME_SIZE, 0U);
+    const TPixelPlane framePlane = PlaneOf(frame, REDUCED_WIDTH, FRAME_SIZE);
+    TPixelPlane reduced = framePlane;
+    reduced.bits = framePlane.Row(PICTURE_TOP);
+    reduced.height = PICTURE_HEIGHT;
+    ReduceSoftly(PlaneOf(source, width, height), reduced, rgb565);
+    SharpenInside(framePlane, SCROLL_SHARPENING, rgb565);
+
+    Bitmap16Bit* picture = new Bitmap16Bit(PICTURE_WIDTH, PICTURE_HEIGHT);
+    for (y = 0; y < PICTURE_HEIGHT; ++y) {
+        i32 to = 0;
+        for (x = 0; x < REDUCED_WIDTH; ++x) {
+            if (x == SKIPPED_LEFT || x == SKIPPED_RIGHT)
+                continue;
+            picture->SetColor(to, y, reduced.Row(y)[x]);
+            ++to;
+        }
+    }
+    return picture;
+}
+
 void MakeScrollSprite()
 {
     CSprite* spells = ResourceManager::GetSprite(SPELL_SPRITE);
     if (!spells)
         return;
     const i32 count = spells->GetNumFrames(0);
-    const i32 width = spells->GetWidth();
-    const i32 height = spells->GetHeight();
-    if (count > 0 && width > 0 && height > 0) {
+    if (count > 0 && spells->GetWidth() > 0 && spells->GetHeight() > 0) {
         CSprite* scrolls = new CSprite(SCROLL_SPRITE, RType_interface,
                                        FRAME_SIZE, FRAME_SIZE);
         scrolls->AllocateSeq(0, count);
         scrolls->SetPalette(spells->GetPalette24());
         scrolls->ResetPalette();
-
-        const TPalette24& palette = spells->GetPalette24();
-        TNearestColor nearest(palette);
-        std::vector<u32> source(width * height);
-        std::vector<u32> scaled(PICTURE_WIDTH * PICTURE_HEIGHT);
-        std::vector<u32> sharpened(PICTURE_WIDTH * PICTURE_HEIGHT);
-        const TPixelPlane sourcePlane = PlaneOf(source, width, height);
-        const TPixelPlane scaledPlane =
-            PlaneOf(scaled, PICTURE_WIDTH, PICTURE_HEIGHT);
-        const TPixelPlane sharpPlane =
-            PlaneOf(sharpened, PICTURE_WIDTH, PICTURE_HEIGHT);
-        const RECT all = {0, 0, PICTURE_WIDTH, PICTURE_HEIGHT};
-
-        for (i32 spell = 0; spell < count; ++spell) {
-            const CSpriteFrame* picture = spells->GetFrame(0, spell);
-            i32 x;
-            i32 y;
-            for (y = 0; y < height; ++y) {
-                for (x = 0; x < width; ++x) {
-                    const i32 index = picture->GetPixel(x, y);
-                    const u8* entry = palette.Palette + 3 * index;
-                    source[y * width + x] = index < GENERAL_RLE_FIRST_COLOR
-                        ? HOLE_COLOR
-                        : (entry[0] << 16) | (entry[1] << 8) | entry[2];
-                }
-            }
-            ScaleBilinear(sourcePlane, scaledPlane, all, SHARPEN_NONE);
-            SharpenFiveTap(scaledPlane, sharpPlane, all, SHARPEN_CROSS_FIFTH);
-
-            u8 pixels[FRAME_SIZE * FRAME_SIZE];
-            memset(pixels, nearest.Find(DARK_COLOR), sizeof(pixels));
-            for (y = 0; y < PICTURE_HEIGHT; ++y) {
-                i32 to = 0;
-                for (x = 0; x < PICTURE_WIDTH; ++x) {
-                    if (x == SKIPPED_LEFT || x == SKIPPED_RIGHT)
-                        continue;
-                    pixels[(PICTURE_TOP + y) * FRAME_SIZE + to] =
-                        nearest.Find(sharpened[y * PICTURE_WIDTH + x]);
-                    ++to;
-                }
-            }
-            scrolls->AddFrame(0, new CSpriteFrame(SCROLL_SPRITE, FRAME_SIZE,
-                                                  FRAME_SIZE, pixels,
-                                                  sizeof(pixels)));
-        }
+        for (i32 spell = 0; spell < count; ++spell)
+            scrolls->AddFrame(0, new CSpriteFrame(
+                SCROLL_SPRITE, FRAME_SIZE, FRAME_SIZE,
+                MakeScrollPicture(*spells, spell), 0, PICTURE_TOP));
         ResourceManager::AddSprite(scrolls);
     }
     ResourceManager::Dispose(spells);

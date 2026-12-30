@@ -3,6 +3,7 @@
 #include <string.h>
 #pragma hdrstop
 
+#include "bitmap16.h"
 #include "csprite.h"
 #include "pcx.h"
 
@@ -71,7 +72,7 @@ CSpriteFrame::CSpriteFrame()
     : resource(NULL, RType_null),
       DataSize(0), ImageSize(0), EncodingMethod(eEncodeRaw),
       Width(0), Height(0), CroppedWidth(0), CroppedHeight(0),
-      CroppedX(0), CroppedY(0), Pitch(0), map(NULL)
+      CroppedX(0), CroppedY(0), Pitch(0), map(NULL), m_picture(NULL)
 {
 }
 
@@ -80,7 +81,8 @@ CSpriteFrame::CSpriteFrame(const char* name, i32 w, i32 h,
                            TEncodingMethod encoding)
     : resource(name, RType_sprite),
       ImageSize(w * h), EncodingMethod(encoding), Width(w), Height(h),
-      CroppedWidth(w), CroppedHeight(h), CroppedX(0), CroppedY(0), Pitch(w)
+      CroppedWidth(w), CroppedHeight(h), CroppedX(0), CroppedY(0), Pitch(w),
+      m_picture(NULL)
 {
     assert(csize >= 0);
     assert(encoding == eEncodeRaw || csize > 0);
@@ -97,7 +99,7 @@ CSpriteFrame::CSpriteFrame(const char* name, i32 w, i32 h,
     : resource(name, RType_sprite),
       ImageSize(cw * ch), EncodingMethod(encoding), Width(w), Height(h),
       CroppedWidth(cw), CroppedHeight(ch), CroppedX(cx), CroppedY(cy),
-      Pitch(cw)
+      Pitch(cw), m_picture(NULL)
 {
     assert(csize >= 0);
     assert(encoding == eEncodeRaw || csize > 0);
@@ -107,11 +109,21 @@ CSpriteFrame::CSpriteFrame(const char* name, i32 w, i32 h,
         memcpy(map, data, DataSize);
 }
 
+CSpriteFrame::CSpriteFrame(const char* name, i32 w, i32 h,
+                           Bitmap16Bit* picture, i32 cx, i32 cy)
+    : resource(name, RType_sprite),
+      DataSize(0), ImageSize(0), EncodingMethod(eEncodeRaw),
+      Width(w), Height(h),
+      CroppedWidth(picture->GetWidth()), CroppedHeight(picture->GetHeight()),
+      CroppedX(cx), CroppedY(cy), Pitch(0), map(NULL), m_picture(picture)
+{
+}
+
 CSpriteFrame::CSpriteFrame(const char* name, bool cropped)
     : resource(name, RType_sprite),
       DataSize(0), ImageSize(0), EncodingMethod(eEncodeRaw),
       Width(0), Height(0), CroppedWidth(0), CroppedHeight(0),
-      CroppedX(0), CroppedY(0), Pitch(0), map(NULL)
+      CroppedX(0), CroppedY(0), Pitch(0), map(NULL), m_picture(NULL)
 {
     if (!cropped)
         importPCXFile(name);
@@ -123,6 +135,7 @@ CSpriteFrame::~CSpriteFrame()
 {
     if (map)
         delete[] map;
+    delete m_picture;
 }
 
 // Windows owns the byte array.
@@ -142,6 +155,8 @@ void CSpriteFrame::clear()
         delete[] map;
         map = NULL;
     }
+    delete m_picture;
+    m_picture = NULL;
 }
 
 // After a right shift, clear the bits that crossed a channel boundary.
@@ -172,7 +187,7 @@ void CSpriteFrame::SetPixelFormat(u32 rmask, u32 gmask,
 
 i32 CSpriteFrame::get_memory_usage() const
 {
-    return sizeof(*this) + DataSize;
+    return sizeof(*this) + DataSize + (m_picture ? m_picture->get_memory_usage() : 0);
 }
 
 // Convert the PCX to tightly packed rows, top row first.
@@ -1064,6 +1079,12 @@ void CSpriteFrame::Draw(i32 sx, i32 sy, i32 sw, i32 sh,
                         i32 dpitch, TPalette16& pal, bool hflip,
                         bool tblit) const
 {
+    if (m_picture) {
+        Clip(sx, sy, sw, sh, dx, dy, dw, dh, false, false);
+        if (sw > 0 && sh > 0)
+            m_picture->Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, false);
+        return;
+    }
     if (EncodingMethod == eEncodeTilesetRLE || EncodingMethod == eEncodeRaw) {
         DrawTile(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
                  pal, hflip, false);

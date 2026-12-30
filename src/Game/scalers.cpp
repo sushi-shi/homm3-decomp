@@ -209,7 +209,7 @@ inline void AddProduct(volatile double& sum, i32 level, double weight)
     sum = sum + product;
 }
 
-// The middle level sharpened against its neighbours, k = 0.14:
+// The middle level sharpened against its neighbours by k:
 //
 //      0     -k      0
 //     -k   4k + 1   -k
@@ -219,16 +219,15 @@ inline void AddProduct(volatile double& sum, i32 level, double weight)
 // and then drops the fraction. Many of the results are whole numbers on
 // paper. Whether the sum ends just below one decides the level shown, and
 // with it the order of the sum.
-i32 SharpenedLevel(i32 up, i32 left, i32 middle, i32 right, i32 down, i32 most)
+i32 SharpenedLevel(i32 up, i32 left, i32 middle, i32 right, i32 down, i32 most,
+                   double neighbourWeight, double middleWeight)
 {
-    const double NEIGHBOUR = -0.14;
-    const double MIDDLE = 1.56;
     volatile double sum = 0.0;
-    AddProduct(sum, up, NEIGHBOUR);
-    AddProduct(sum, left, NEIGHBOUR);
-    AddProduct(sum, middle, MIDDLE);
-    AddProduct(sum, right, NEIGHBOUR);
-    AddProduct(sum, down, NEIGHBOUR);
+    AddProduct(sum, up, neighbourWeight);
+    AddProduct(sum, left, neighbourWeight);
+    AddProduct(sum, middle, middleWeight);
+    AddProduct(sum, right, neighbourWeight);
+    AddProduct(sum, down, neighbourWeight);
     const double total = sum;
     if (total <= 0.0)
         return 0;
@@ -238,8 +237,8 @@ i32 SharpenedLevel(i32 up, i32 left, i32 middle, i32 right, i32 down, i32 most)
 }
 }
 
-void ReducePicture(const TPixelPlane& source, const TPixelPlane& target,
-                   bool rgb565)
+void ReduceSoftly(const TPixelPlane& source, const TPixelPlane& target,
+                  bool rgb565)
 {
     // The bits an RGB565 colour lacks in each channel, blue first.
     const i32 lacking[3] = { rgb565 ? 3 : 0, rgb565 ? 2 : 0, rgb565 ? 3 : 0 };
@@ -276,23 +275,29 @@ void ReducePicture(const TPixelPlane& source, const TPixelPlane& target,
             target.Row(y)[x] = result;
         }
     }
+}
 
+void SharpenInside(const TPixelPlane& picture, double strength, bool rgb565)
+{
+    const i32 lacking[3] = { rgb565 ? 3 : 0, rgb565 ? 2 : 0, rgb565 ? 3 : 0 };
+    volatile double middleWeight = strength * 4.0;
+    middleWeight = middleWeight + 1.0;
     // The two rows still to be read before they were sharpened.
-    std::vector<u32> above(target.Row(0), target.Row(0) + target.width);
-    std::vector<u32> current(target.width);
-    for (y = 1; y < target.height - 1; ++y) {
-        u32* to = target.Row(y);
-        const u32* below = target.Row(y + 1);
-        memcpy(&current[0], to, target.width * sizeof(u32));
-        for (x = 1; x < target.width - 1; ++x) {
+    std::vector<u32> above(picture.Row(0), picture.Row(0) + picture.width);
+    std::vector<u32> current(picture.width);
+    for (i32 y = 1; y < picture.height - 1; ++y) {
+        u32* to = picture.Row(y);
+        const u32* below = picture.Row(y + 1);
+        memcpy(&current[0], to, picture.width * sizeof(u32));
+        for (i32 x = 1; x < picture.width - 1; ++x) {
             u32 result = 0;
-            for (channel = 0; channel < 3; ++channel) {
+            for (i32 channel = 0; channel < 3; ++channel) {
                 const i32 shift = channel * 8;
                 const i32 drop = lacking[channel];
                 const i32 level = SharpenedLevel(
                     Channel(above[x], shift) >> drop, Channel(current[x - 1], shift) >> drop,
                     Channel(current[x], shift) >> drop, Channel(current[x + 1], shift) >> drop,
-                    Channel(below[x], shift) >> drop, 255 >> drop);
+                    Channel(below[x], shift) >> drop, 255 >> drop, -strength, middleWeight);
                 result |= static_cast<u32>(level << drop) << shift;
             }
             to[x] = result;

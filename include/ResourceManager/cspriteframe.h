@@ -5,6 +5,7 @@
 #include "resource.h"
 #include "truecolor.h"
 
+class Bitmap16Bit;
 class TPalette16;
 
 // Frame encoding stored in the DEF header.
@@ -71,6 +72,11 @@ public:
     CSpriteFrame(const char* name, i32 w, i32 h, TPixel* data,
                  i32 csize, TEncodingMethod encoding,
                  i32 cw, i32 ch, i32 cx, i32 cy);
+    // A frame made while the game runs, in the screen's own colours: a
+    // picture at cx, cy of a frame that is transparent elsewhere. The frame
+    // owns the picture. Only Draw, DrawPointer and DrawInterface show it.
+    CSpriteFrame(const char* name, i32 w, i32 h, Bitmap16Bit* picture,
+                 i32 cx, i32 cy);
     i32 Crop();
     void Encode(TEncodingMethod method);
     virtual ~CSpriteFrame();
@@ -195,6 +201,8 @@ private:
     i32 CroppedY;
     i32 Pitch;
     TPixel* map;
+    // In place of map, or NULL.
+    Bitmap16Bit* m_picture;
     void EncodeGeneral();
     void EncodeTileset();
     void EncodeAdvObj();
