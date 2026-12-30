@@ -27,7 +27,16 @@ int townId(town& self, Call& c) { return number(c, self.id); }
 int townName(town& self, Call& c) { return words(c, self.cName.c_str()); }
 int townFaction(town& self, Call& c) { return number(c, self.townType); }
 int townOwner(town& self, Call& c) { return number(c, owner(self.playerOwner)); }
-int townVisitor(town& self, Call& c) { return number(c, findHero(self.occupyingHero) ? self.occupyingHero : -1); }
+
+// The hero whom the player moves is lifted off the map and so out of the gate.
+int townVisitor(town& self, Call& c)
+{
+    if (findHero(self.occupyingHero))
+        return number(c, self.occupyingHero);
+    const hero* moved = gpAdvManager && gpAdvManager->bCurHeroMobile ? gpGame->GetCurrHero() : NULL;
+    return number(c, moved && moved->id != self.garrisonHero && moved->get_location() == self.get_location() ? moved->id : -1);
+}
+
 int townGarrison(town& self, Call& c) { return number(c, findHero(self.garrisonHero) ? self.garrisonHero : -1); }
 
 int townHall(town& self, Call& c)

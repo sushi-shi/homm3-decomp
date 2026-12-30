@@ -498,14 +498,17 @@ void placeUnownedHero(hero& who, int owner, type_point point)
     assignHero(who, owner);
 }
 
-// Options 725, 763 and 106 follow the placement with OW:A.
+// Options 725, 763 and 106 follow the placement with OW:A. The hero whom the
+// player moves at the moment is lifted off the map and stays the selected one.
 void settleHero(hero& who, int owner, type_point point)
 {
     if (unsigned(owner) >= kNumPlayers || gpGame->player[owner].numHeroes >= playerData::HERO_SLOT_COUNT)
         return;
     placeUnownedHero(who, owner, point);
-    if (who.playerOwner == owner)
-        gpGame->player[owner].currHero = who.id;
+    playerData& player = gpGame->player[owner];
+    const bool moves = &player == gpCurPlayer && gpAdvManager && gpAdvManager->bCurHeroMobile;
+    if (who.playerOwner == owner && !moves)
+        player.currHero = who.id;
 }
 
 // Standalone maps normally exclude the whole special roster. A map that
