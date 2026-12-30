@@ -126,14 +126,15 @@ int perform(lua_State* L, const Member& m, int subject, int first)
             if (*shape == 't') {
                 kept = line(L, at);
             } else {
-                // The rows of a list travel as one text with a line for each.
+                // The rows of a list travel as one text, parted by the record
+                // separator, so that a row may hold line breaks of its own.
                 require(lua_istable(L, at), "expected a list of texts");
                 for (int n = lua_objlen(L, at), i = 1; i <= n; ++i) {
                     lua_rawgeti(L, at, i);
                     const Text row = line(L, -1);
                     lua_pop(L, 1);
-                    require(row.find('\n') == Text::npos, "a row cannot hold a line break");
-                    kept += i > 1 ? "\n" + row : row;
+                    require(row.find('\x1e') == Text::npos, "a row cannot hold a record separator");
+                    kept += i > 1 ? "\x1e" + row : row;
                 }
                 require(kept.size() < 65536, "the list is too long");
             }
