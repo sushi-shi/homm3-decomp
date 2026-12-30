@@ -129,8 +129,8 @@ The keys are `Graphics.OpenGL.Colors.HueSat` and, for each of `Rgb`,
 thousandths; a key for two values has the second one times 65536 added.
 OpenGL 1 has no colour adjustment.
 
-A hue other than 0 turns the colours further than its number of degrees
-says. That is so in the HD edition too.
+At either end of the hue the channels have changed places: red, green and
+blue show as blue, red and green at 180, and as green, blue and red at -180.
 
 ## Pointer
 

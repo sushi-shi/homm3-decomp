@@ -618,14 +618,15 @@ void TShaderDrawing::SetChannels(GLint location, const float* values)
 
 void TShaderDrawing::SetColors(const TProgram& program, const TOpenGlColors& colors)
 {
-    // The way along the hue's spline is given as an angle, -pi to pi,
-    // although the spline is made for 0 to 1: as in the HD edition, a hue
-    // that is not neutral gives colours the slider does not promise.
-    const float pi = 3.14159265f;
+    // On either side of the neutral hue the way along the spline goes from 0
+    // to 1, so that each end of the slider has the channels change places.
+    // (The HD mod gives an angle, -pi to pi, instead, and the least step to
+    // the left turns every colour.)
+    const float way = colors.hue * 2.0f - (colors.hue < 0.5f ? 0.0f : 1.0f);
     const double logarithmOf3 = 1.584962500721156;
     m_gl.Uniform2f(program.satHue,
                    static_cast<float>(pow(colors.saturation * 2.0, logarithmOf3)),
-                   (colors.hue * 2.0f - 1.0f) * pi);
+                   way);
     SetChannels(program.inLeft, colors.inputLeft);
     SetChannels(program.inRight, colors.inputRight);
     float exponents[TOpenGlColors::CHANNEL_COUNT];
