@@ -55,6 +55,11 @@ local function clicked(e: E.Clicked): (Machine?, boolean)
     return machine, piece ~= nil and piece.artifact == items[machine]
 end
 
+-- What Machine Upgrades tells of a machine, for a rule with a card of its own.
+local function card(hero: W.Hero, machine: Machine): string
+    return title(hero, machine, 1) .. "\n\n" .. strength(hero, machine)
+end
+
 -- The right button explains a machine. The left one asks whether it stays at
 -- home, but counted machines are divided at a meeting that way.
 local function manage(e: E.Clicked, r: E.ClickedResult)
@@ -64,7 +69,7 @@ local function manage(e: E.Clicked, r: E.ClickedResult)
     local heading, picture = title(hero, machine, 1), {C.picture.artifact, items[machine]}
     if e.right then
         r.handled = true
-        ui:popup(heading .. "\n\n" .. strength(hero, machine), picture)
+        ui:popup(card(hero, machine), picture)
         return
     end
     local owner = hero.owner
@@ -152,5 +157,5 @@ local function describe(e: E.BattleSetup, _: E.BattleSetupResult)
 end
 
 return table.freeze({
-    manage = manage, discard = discard, count = count, list = list, hint = hint, describe = describe,
+    card = card, manage = manage, discard = discard, count = count, list = list, hint = hint, describe = describe,
 })

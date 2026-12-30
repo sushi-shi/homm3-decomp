@@ -52,6 +52,12 @@ local function popup(file: string, id: number, first: number, texts: {string})
     local window = W.ui:layout(file, id, false)
     if window then
         for i, words in ipairs(texts) do text(window, first + i - 1, words) end
+        -- The texts of the table are fillers.
+        local rest = first + #texts
+        while window:part(rest) do
+            text(window, rest, "")
+            rest += 1
+        end
         window:peek()
         window:close()
         return

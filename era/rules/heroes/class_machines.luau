@@ -13,6 +13,8 @@ local Careers = require("./careers")
 local Facts = require("./class_facts")
 local Field = require("./class_field")
 local Records = require("./class_records")
+local Notes = require("../battle/machine_notes")
+local Profiles = require("../battle/machine_profiles")
 local game, ui = W.game, W.ui
 
 local machine = Field.machine
@@ -125,6 +127,9 @@ local function machineCard(gear: Gear, index: number, tent: Tent?): string
 end
 
 -- The box of a machine on the hero screen tells what the improvements do.
+-- The card of a machine on the hero screen. It comes before the notes of
+-- Machine Upgrades and holds them, because a click has only one box.
+local kinds: {Profiles.Machine} = {"ballista", "cart", "tent", "catapult"}
 local function inspect(e: E.Clicked, r: E.ClickedResult)
     local hero, index = e.hero, e.slot - 13
     if not hero or not hero.owner or not hero.owner.present or index < 0 or index > 3 then return end
@@ -132,7 +137,8 @@ local function inspect(e: E.Clicked, r: E.ClickedResult)
     local artifact = if piece then W.game:artifact(piece.artifact) else nil
     if not artifact or artifact.id ~= (if index == 3 then 3 else index + 4) then return end
     r.handled = true
-    W.ui:popup(artifact.description .. "\n\n" .. machineCard({
+    local about = if G.enabled("machine_upgrades") then Notes.card(hero, kinds[index + 1]) else artifact.description
+    W.ui:popup(about .. "\n\n" .. machineCard({
         leader = Facts.leader(hero), plan = Facts.plan(hero), mana = hero.mana, maximum = hero.maxMana,
         healed = healed:get(hero),
     }, index, nil), {C.picture.artifact, artifact.id})
