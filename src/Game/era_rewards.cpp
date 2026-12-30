@@ -14,7 +14,6 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
-#include "era_achievements.h"
 #include "era_changes.h"
 #include "era_dialog.h"
 #include "era_night.h"
@@ -585,7 +584,7 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
             if (((progress || r.field.token) && (stage != FieldSpoils || !provides(who,"careers") ||
                  !e.recipient.retained || ask || (posted[side] & progress) ||
                  !roomForProgress(e.recipient, progress, r.field.token))) ||
-                edits(r) || r.followers || r.followerUnit || r.more || r.merits[0].gain || r.merits[1].gain ||
+                edits(r) || r.followers || r.followerUnit || r.more ||
                 (ask && (request != DirectAward || r.field.kind || e.recipient.owner < 0)) ||
                 (r.next == ArtifactDraw && r.field.quality != 2 && r.field.quality != 4) ||
                 (!ask && r.next && step == 5) || !allowed(actor.h, e, r.field)) {
@@ -682,20 +681,18 @@ void BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
             BattleRewardResult r = {{{0}}};
             if (!emitOne(who, e, r))
                 break;
-            const bool award = r.merits[0].gain || r.merits[1].gain;
             const bool offer = r.followers == BattleRewardResultFollowersOffer;
             const bool edit = edits(r, offer);
             const bool invalidOffer = offer ? !e.interactive || !unitAvailable(r.followerUnit) ||
                 !*r.prompt || !*r.hints[0] || r.payment.change[GOLD] < 0 || !canAdjust(e.wallet, r.payment)
                 : r.followerUnit != 0;
-            if (invalidOffer || (r.followers && (edit || r.more || award || !e.finishHeroes ||
+            if (invalidOffer || (r.followers && (edit || r.more || !e.finishHeroes ||
                 e.retreated || e.surrendered || e.winner < 0 || e.winner == e.loser || !e.followers))) {
                 rejectRequest(who, "invalid follower transfer or payment");
                 break;
             }
             if (r.next || r.field.kind || r.field.token || progressBits(r.field.progress) ||
-                (step == 3 && r.more) || int(award) + int(edit) > 1 ||
-                (award && (e.winner < 0 || !handles(onAchievement)))) {
+                (step == 3 && r.more)) {
                 rejectRequest(who, "incompatible battle rewards or too many steps");
                 break;
             }
@@ -705,16 +702,8 @@ void BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
                 break;
             if (!edit)
                 cells.commit();
-            if (award) {
-                for (int i = 0; i < 2; ++i) {
-                    const RewardMerit& merit = r.merits[i];
-                    if (merit.gain && activeListener(who) && actor.current())
-                        achieve(participant(e.winner), Merit(merit.kind), e.interactive, merit.gain);
-                }
-            } else if (edit) {
-                if (!applyReward(who, actor, e, r, cells))
-                    break;
-            }
+            if (edit && !applyReward(who, actor, e, r, cells))
+                break;
             if (!r.more)
                 break;
         }

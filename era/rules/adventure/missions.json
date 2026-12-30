@@ -68,12 +68,18 @@
       "extraLesson": "{hero} learns an additional lesson."
     },
     "events": {
-      "Achievement": "hero_merits.evaluate",
       "Clicked": {"rule": "hero_merits.open", "priority": 100,
                   "when": {"screen": "hero", "item": "questLog", "right": false, "shift": true, "ctrl": false, "alt": false}},
-      "AdventureQuote": "hero_merits.quote",
-      "AdventureEnd": "hero_merits.visit",
-      "BattleReward": "hero_merits.victory"
+      "Visiting": {"rule": "hero_merits.arrive", "priority": 1000},
+      "Taking": "hero_merits.take",
+      "Visited": "hero_merits.leave",
+      "BattleStarted": {"rule": "merit_battles.begin", "priority": 200},
+      "RoundStarted": {"rule": "merit_battles.curse", "priority": -500},
+      "Aiming": {"rule": "merit_battles.falter", "priority": -1000},
+      "Ordered": "merit_battles.reload",
+      "TowerShot": "merit_battles.poison",
+      "HeroFights": "merit_battles.depart",
+      "HeroFought": "merit_battles.settle"
     },
     "attributes": ["limit", "chance", "reward"], "media": "wog",
     "bindings": [

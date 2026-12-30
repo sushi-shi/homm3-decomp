@@ -113,9 +113,11 @@ local function sell(e: E.Visiting, _: E.VisitingResult)
 end
 
 -- A master of Wealth finds twice the gold in a chest.
-local function quote(e: E.AdventureQuote, r: E.AdventureQuoteResult)
-    if e.goods.kind == "chest" and mastered(W.game:hero(e.visit.hero), wealth) then
-        r.increase = math.max(0, math.min(e.goods.quantity, e.goods.limit - e.goods.quantity))
+local function take(e: E.Taking, _: E.TakingResult)
+    local place = e.object
+    if place and place.site == C.object.treasureChest and place.variant == 0 and place.artifact < 0
+        and mastered(e.hero, wealth) then
+        place.amount = math.min(7500, 2 * place.amount)
     end
 end
 
@@ -124,5 +126,5 @@ return table.freeze({
     wealth = wealth, combat = combat, magic = magic, voodoo = voodoo,
     pools = pools, altars = altars, spells = spells, active = active, receive = receive,
     goods = goods, load = load, pay = pay, tradable = tradable, permitted = permitted,
-    sell = sell, quote = quote,
+    sell = sell, take = take,
 })

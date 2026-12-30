@@ -387,6 +387,11 @@ void aiming(combatManager& battle)
     AimingResult r = {e.target, e.spell};
     if (!emit(e, r))
         return;
+    if (r.miss && (e.order == COMBAT_ACTION_ARMY_MELEE_ATTACK || e.order == COMBAT_ACTION_ARMY_SHOOT_ATTACK)) {
+        battle.giNextActionGridIndex = combatManager::INVALID_HEX_INDEX;
+        battle.get_current_army()->sMonInfo.attributes |= creatureDone;
+        return;
+    }
     if (e.order == COMBAT_ACTION_ARMY_SHOOT_ATTACK && r.aim != e.target) {
         const army* other = World::findStack(r.aim);
         if (other && other->numTroops > 0 && other != battle.get_current_army() &&
@@ -522,6 +527,16 @@ void attacking(const army& source, const army& target, bool ranged)
         e.hex = target.gridIndex;
     AttackingResult r;
     if (e.source > 0 && e.target > 0 && combatManager::ValidHex(e.hex))
+        emit(e, r);
+}
+
+void towerShot(const army& target)
+{
+    if (!battleOpen() || !handles(onTowerShot))
+        return;
+    TowerShot e = {0, stackHandle(&target)};
+    TowerShotResult r;
+    if (e.target > 0)
         emit(e, r);
 }
 

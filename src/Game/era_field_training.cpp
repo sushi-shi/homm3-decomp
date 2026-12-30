@@ -34,7 +34,6 @@
 #include "era_field_training.h"
 #include "era_hits.h"
 #include "era_deploy.h"
-#include "era_achievements.h"
 #include "era_mastery.h"
 #include "era_training.h"
 #include "bridge.h"
@@ -431,7 +430,6 @@ void fieldVisible(combatManager& b)
     castVisible(b);
     stage(b,momentVisible);
     openedDeployment(b);
-    drawMerits(b);
 }
 
 void clearTraining()

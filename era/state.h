@@ -10,7 +10,7 @@ namespace Era {
 enum Field { ShrineDay = 1, DisableNecromancy, Mithril = 7,
              AITarget, MonsterLoot, SiteOwner = 14,
              CoverExpiry = 17, DragonNames = 32,
-             Achievements = 52, NightEvents, BankNoMorale = 57,
+             NightEvents = 53, BankNoMorale = 57,
              ScriptSeed = 64, WanderingTroops = 68, GearSeed = 75,
              GearDisabled, HenchOverride = 79, MithrilCache = 81,
              CarriedMachine = 98, ContractsWeek = 101,

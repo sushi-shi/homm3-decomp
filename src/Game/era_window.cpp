@@ -1057,8 +1057,6 @@ struct Template {
 const Template s_templates[] = {
     { "gem_town_menu", 500, Template::Flat | Template::Placed | Template::Follows, 0, 222 },
     { "custom_bf.txt", 448 },
-    { "opt760_1.txt", 79 },
-    { "opt760_2.txt", 79 },
     { "adv_clas.txt", 266 },
     { "her_scre.txt", 667, Template::Flat },
     { "her_scre2.txt", 667, Template::Flat },

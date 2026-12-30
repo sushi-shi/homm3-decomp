@@ -171,7 +171,7 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # mouse in a window that follows it, "outside" a click beside the window, and
 # "x" and "y" are the mouse inside the window.
 windowKind = Choice("town battlefield "
-                    "merits award promotion heroClass heroClassTen classTable level nightTwo nightThree "
+                    "promotion heroClass heroClassTen classTable level nightTwo nightThree "
                     "bonusTable commanderClass commanderAbility bonusPage commanderChoice commanderPromotion commanderSpells workshop goblinFind spellTraining timeMarket artifactSets classOptions")
 windowAction = Choice("open press release right wheel key answer move outside")
 windowOp = Choice("text frame set clear color sprite picture player x y width height enable hint hotkey")
@@ -534,9 +534,10 @@ event("Combination", dict(slot=Range(0, 3)),
 # game's own visit and may take its place. "Visited" comes after it.
 event("Visiting", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict(handled=bool))
 event("Visited", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict())
-# A hero picks up an artifact that nobody guards any more. The first rule
-# that sets "handled" has given what it holds in its own way. The artifact
-# disappears from the map all the same.
+# A hero picks up an artifact, a pile or a campfire that nobody guards any
+# more, or opens a chest. A rule can still change what "object" holds, for
+# example its "amount". The first one that sets "handled" has given it in its
+# own way. The object disappears from the map all the same.
 event("Taking", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict(handled=bool))
 # The troops of a hero are about to be drawn for a tavern: three stacks and
 # the least and most of each. A creature of -1 stands for no stack. The army
@@ -756,12 +757,13 @@ event("StackTurn", dict(battle=theBattle, stack=aStack, again=bool), dict())
 # "Aiming" comes when nothing can take the order back any more. A rule can
 # turn a shot to another stack, whose number it writes into "aim", or put
 # another spell in place of the hero's. The hero pays for the new one. The
-# game ignores a spell that the hero could not cast there.
+# game ignores a spell that the hero could not cast there. With "miss" the
+# stack goes where it was sent and strikes nobody.
 fieldOrder = Choice("none spell move defend retreat surrender melee shoot wait wall creatureSpell heal skip ability")
 event("Ordering", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
                        hex=Range(-1,186), target=Ref("Stack"), computer=bool), dict(cancel=bool, lose=bool))
 event("Aiming", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
-                     hex=Range(-1,186), target=Ref("Stack")), dict(aim=integer, spell=Range(-1,80)))
+                     hex=Range(-1,186), target=Ref("Stack")), dict(aim=integer, spell=Range(-1,80), miss=bool))
 event("Ordered", dict(battle=theBattle, stack=Ref("Stack"), order=fieldOrder, spell=Range(-1,80),
                       hex=Range(-1,186), target=Ref("Stack")), dict())
 # A special order of the stack whose turn it is. The game asks what it could
@@ -780,6 +782,8 @@ event("Performing", dict(battle=theBattle, stack=aStack, target=aStack, alternat
 blowRole = Choice("attack preempt reply extra")
 event("Attacking", dict(battle=theBattle, source=aStack, target=aStack, hex=Range(0,186), ranged=bool,
                         role=blowRole, strike=stock), dict())
+# The keep or a tower of a town shoots, before the shot counts.
+event("TowerShot", dict(battle=theBattle, target=aStack), dict())
 event("Attacked", dict(battle=theBattle, source=aStack, target=aStack, ranged=bool,
                        role=blowRole, strike=stock, killed=stock, landed=bool, base=stock), dict(silence=bool))
 # Damage of a blow, a shot or a spell, once for each stack it reaches.
@@ -965,16 +969,7 @@ event("SpellDefinition", dict(id=Range(0, 80), flags=integer, karma=integer, nam
            summon=summonChoices, recast=bool, limits=spellLimits), query=True)
 
 
-achievement = Choice("treasure collector dragonbane raider wisdom inspector punisher inquisitor "
-                     "ruffian courier witcher defender invader slayer scholar")
 rewardMachine = record("RewardMachine", unit=creatureId, cost=integer, lost=bool)
-rewardMerit = record("RewardMerit", kind=achievement, gain=Range(0, 1000000))
-event("Achievement", dict(kind=achievement, hero=Text(64), progress=stock, gain=integer,
-                          human=bool, difficulty=Range(0, 4), roll=chance, detail=bool, amount=stock),
-      dict(progress=stock, rank=Range(0, 9), effect=Range(0, 4500), increase=bool,
-           trigger=bool, message=Text(420), title=Text(96), note=Text(256),
-           goal=Text(200), hint=Text(64), close=Text(64), panel=bool, captions=Array(Text(64), 2)))
-
 
 nightKind = Choice("stash merchant instructor mentor ghost necromancer hoarder conflict assassins")
 nightSite = record("NightSite", kind=nightKind, resource=Range(0, 6), quantity=stock,
@@ -1165,12 +1160,7 @@ lesson = record("AdventureSpell", id=Range(-1,69), level=integer, known=bool, va
 adventureOffer = record("AdventureOffer", visit=adventure, used=bool, book=bool, wisdom=integer,
                         spells=Array(lesson,2), primary=Array(integer,4), experienceFactor=integer,
                         experienceIncrement=integer, experienceValue=integer, goldValue=integer)
-adventureMark = Choice("none seen used today pickup")
-goodsKind = Choice("none chest pile fire bank")
-adventureGoods = record("AdventureGoods", kind=goodsKind, resource=Range(-1,7),
-                        original=stock, quantity=stock, limit=stock, unit=integer,
-                        movement=integer, saved=integer, refund=amount, prompt=Text(420),
-                        notice=Text(600), noticeAmount=stock)
+adventureMark = Choice("none seen used today")
 # A taught spell identifies a shelf.
 visitOperation = Choice("unchanged adjust recruit convert retrain dismiss casualties")
 # Adjust is a signed change. Recruit and retrain specify the new unit and
@@ -1195,7 +1185,7 @@ event("AdventureEnter", dict(visit=adventure, memory=memoryCells,
       dict(block=bool, enemy=creatureId, count=amount, text=Text(400), found=Text(300),
            task=entryTask, ask=bool, declined=Text(300),
            player=memoryEdits, payment=resourceDelta, memory=memoryEdits), actions=True)
-event("AdventureUse", dict(offer=adventureOffer, goods=adventureGoods,
+event("AdventureUse", dict(offer=adventureOffer,
                            harvest=harvestView,
                            memory=memoryCells, name=Text(32), title=Text(160),
                            messages=Array(Text(512),7), search=searchParty),
@@ -1209,7 +1199,7 @@ adventureProgress = record("AdventureProgress", previousFlags=wrapping, flags=wr
                            spell=integer, book=bool, known=bool, learned=bool,
                            skill=integer, previousSkill=integer, mastery=integer,
                            stocked=bool, empty=bool, previousOwner=integer, owner=integer,
-                           resource=integer, inspector=stock, scholar=stock, computer=bool, difficulty=integer)
+                           resource=integer, computer=bool, difficulty=integer)
 # A visit remembers the actual disposition, including accepted stacks
 # dismissed from a full army. It cannot be inferred from troop counts.
 encounter = record("AdventureEncounter", outcome=Choice("pending defeated recruited fled"),
@@ -1222,7 +1212,7 @@ event("AdventureEnd", dict(visit=adventure, memory=memoryCells, outcome=adventur
                            intelligence=integer, specialist=bool, lastDay=integer,
                            classes=bool, name=Text(36), learning=Range(0,5), specialty=integer,
                            room=Array(integer,4), town=integer, progress=adventureProgress),
-      dict(change=adventureChange, task=visitTask, forget=bool, merit=achievement, gain=Range(-1,1),
+      dict(change=adventureChange, task=visitTask, forget=bool,
            gift=bool, text=Text(480), picture=picture, held=Text(240)), actions=True)
 # Access is queried only for a visitor carrying restrictions.
 # The same answer governs path planning, map passability and entry.
@@ -1443,12 +1433,6 @@ event("HeroTemplate",dict(hero=Range(0,155)),
            unit=Array(creatureId,3), low=Array(Range(0,32767),3), high=Array(Range(0,32767),3),
            expansion=bool, special=bool))
 
-# Each listener sees the previous accepted quantity. No award or travel
-# refund is committed until the visitor takes the offer.
-event("AdventureQuote", dict(visit=adventure, goods=adventureGoods, leader=adventurer, classes=bool,
-                             name=Text(32), month=integer, sorcery=mastery, notices=bool,
-                             progress=stock, computer=bool, difficulty=integer, follow=bool),
-      dict(increase=stock, atPickup=stock, refund=amount, prompt=Text(420), notice=Text(600)), actions=True)
 # A zero rank requests no change. Both purchases and lessons advance one
 # selected upgrade from its observed rank, at most to rank three.
 rankChange=record("EngineeringChange", index=Range(0,23), expected=mastery, rank=mastery)
@@ -1532,8 +1516,7 @@ event("BattleReward", dict(stage=Choice("final recovery trophies supplies earnin
            offer=Choice("none question"), followers=Choice("none enlist offer"),
            followerUnit=Range(0,196),
            prompt=Text(360), hints=Array(Text(80), 4),
-           equip=bool, slot=Range(0, 3), time=amount, more=bool,
-           merits=Array(rewardMerit, 2)), actions=True)
+           equip=bool, slot=Range(0, 3), time=amount, more=bool), actions=True)
 
 # Prepare the army before deployment. At the opening volley and the first
 # stack's turn, the prepared bonuses are the initial draft again, with an
@@ -1795,7 +1778,7 @@ def choice_prefixes():
                            ("WindowChange", windowOp), ("WindowClose", windowClose),
                            ("VisitUnit", visitOperation),
                            ("VisitOrigin", visitOrigin), ("Adventure", adventureMode), ("Outcome", adventureOutcome),
-                           ("VisitMark", adventureMark), ("Goods", goodsKind),
+                           ("VisitMark", adventureMark),
                            ("VisitTask", visitTask), ("EntryTask", entryTask),
                            ("QueryPurpose", queryPurpose),
                            ("TownSource", townSource), ("TownStep", townStep),

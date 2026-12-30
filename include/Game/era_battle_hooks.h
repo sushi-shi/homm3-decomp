@@ -106,6 +106,8 @@ bool performing(combatManager& battle, const army* target);
 // One blow or volley.
 void attacking(const army& source, const army& target, bool ranged);
 // True if a rule keeps the target from answering this blow.
+// The keep or a tower of a town shoots, before the shot counts.
+void towerShot(const army& target);
 bool attacked(const army& source, const army& target, bool ranged, int killed, int landedBase);
 // The damage of a blow, a shot or a spell against one stack. `base` is the
 // amount before resistances. An estimate only asks and changes nothing.

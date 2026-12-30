@@ -24,7 +24,6 @@
 #include "era_emissary.h"
 #include "era_health_bars.h"
 #include "era_engineering.h"
-#include "era_achievements.h"
 #include "era_modes.h"
 #include "era_specialty.h"
 #include "era_magic.h"
@@ -130,7 +129,6 @@ void endTactics(combatManager& battle)
 {
     clearResumedTurn();
     deployTraining(battle);
-    raidersHurry(battle);
     battleStart(battle);
     Rules::field(battle, true);
 }
@@ -173,10 +171,6 @@ void battleRound(combatManager& battle)
     battleAction(battle, RoundBegins, NULL);
     trainingRound(battle,first && turns.turn==1);
     regroup(battle);
-    if (first) {
-        meritNotes();
-    }
-    nextRound(battle);
     Rules::field(battle, false);
 }
 
@@ -242,21 +236,6 @@ void actionScripts(combatManager& b)
     if (order!=COMBAT_ACTION_CAST_SPELL)
         stackLesson(b);
     aiming(b);
-    if (fight) {
-        if (order==COMBAT_ACTION_CATAPULT_SHOOT)
-            catapultChance();
-        // A stack in fright still walks, but strikes nobody.
-        if (strikes(b) && fear(actor)) {
-            hex=combatManager::INVALID_HEX_INDEX;
-            actor->sMonInfo.attributes|=creatureDone;
-            // Option 760, lines 1074-1078. The acting stack shows fear
-            // here even though its move still follows.
-            if (!b.IsQuickCombat() && b.mainWindow) {
-                launch_sample("FEAR.wav");
-                b.SpellEffect(eSpellEffectFear,actor,combatManager::DEFAULT_FRAME_DELAY,false);
-            }
-        }
-    }
     if (order>COMBAT_ACTION_CAST_SPELL)
         restoreMode(b);
     if (order == COMBAT_ACTION_STACK_ABILITY &&

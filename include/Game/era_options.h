@@ -28,7 +28,5 @@ bool recruitAt(town& city,int dwelling,int count);
 std::vector<int> skillsInOrder(const hero& who);
 bool arrangeSkills(hero& who, const int* skills, int count);
 const char* signLine(const NewmapCell& cell,const type_point& p);
-enum MessageTopic { SorceryNotice, CardsNotice, CombatNotice };
-bool showMessage(int owner,MessageTopic topic);
 }
 #endif

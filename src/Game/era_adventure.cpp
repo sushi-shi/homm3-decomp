@@ -27,7 +27,6 @@
 #include "era_relics.h"
 #include "era_creatures.h"
 #include "era_career.h"
-#include "era_achievements.h"
 #include "era_sorcery.h"
 #include "era_window.h"
 #include "era_dialog.h"
@@ -291,10 +290,10 @@ bool timeMarket(town& city)
     return subscribed(onClicked,"demolition") || driver.chosen();
 }
 
-// A movement quote can refund part of the cost of the current step.
+// See Hero.lastStep of the rules.
 void noteStride(hero* who)
 {
-    if (handles(onAdventureQuote) && active(who))
+    if (plugins() && active(who))
         store(StepStart,who->id,max(0,int(who->currMobility)));
 }
 

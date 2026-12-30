@@ -33,7 +33,6 @@
 #include "era_input.h"
 #include "era_health_bars.h"
 #include "era_night.h"
-#include "era_achievements.h"
 #include "era_ranks.h"
 #include "era_talents.h"
 #include "era_sites.h"
@@ -2563,8 +2562,7 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCyclingCreatures();
         any_action_taken = true;
         currentArmy->AttackWall(giNextActionGridIndex);
-        if (!Era::catapultBonus())
-            currentArmy->sMonInfo.attributes |= creatureDone;
+        currentArmy->sMonInfo.attributes |= creatureDone;
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         iReturn = 1;
         ResetCycleTimers();

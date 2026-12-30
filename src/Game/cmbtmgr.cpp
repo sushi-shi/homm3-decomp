@@ -31,7 +31,6 @@
 #include "era_battle_bars.h"
 #include "era_skills.h"
 #include "era_night.h"
-#include "era_achievements.h"
 #include "era_ranks.h"
 #include "era_talents.h"
 #include "era_sites.h"
@@ -1124,7 +1123,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     // The guards of a creature bank leave no room for more tents.
     if (!is_surrounded && !Era::fieldWithoutMachines())
         Era::pitchTents(*this);
-    Era::battleMerits(*this, map_point);
     Era::joinBattle(*this);
 }
 
@@ -2119,7 +2117,7 @@ void combatManager::KeepAttack(i32 iTowerPos)
     Era::countDamage(*target, damage);
     damage = Era::siegeStrength(Heroes[COMBAT_DEFENDER], damage);
     damage = Era::siegeDamage(Heroes[COMBAT_DEFENDER], damage, false);
-    Era::towerHit(target);
+    Era::towerShot(*target);
 
     i32 killed = Era::strike(*target, damage);
     damage_message(

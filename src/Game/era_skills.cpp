@@ -19,7 +19,6 @@
 #include "era_creatures.h"
 #include "era_skills.h"
 #include "era_machines.h"
-#include "era_achievements.h"
 #include "era_career.h"
 #include "era_commanders.h"
 #include "era_dialog.h"

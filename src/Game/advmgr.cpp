@@ -1,4 +1,3 @@
-#include "era_merit_windows.h"
 #include "era_dwelling_types.h"
 #include "era.h"
 #include "era_hooks.h"
@@ -6541,14 +6540,6 @@ void advManager::BVMessage(const char* cMsg)
     gpAdvManager->UpdBottomView(true, true, true);
 }
 
-// A message of the mods for that many milliseconds.
-void advManager::showNotice(const char* text, i32 time)
-{
-    BottomViewText = text;
-    OverrideBottomView(BVTYPE_MESSAGE, time);
-    UpdBottomView(true, true, true);
-}
-
 bool advManager::UpdBottomViewMessage(bool force_update)
 {
     if (!force_update && CurrentBottomView == BVTYPE_MESSAGE)
@@ -6556,9 +6547,7 @@ bool advManager::UpdBottomViewMessage(bool force_update)
 
     ClearBottomView();
     CurrentBottomView = BVTYPE_MESSAGE;
-    type_bottom_view_window* notice = Era::noticePanel(advWindow, BottomViewText);
-    advWindow->set_bottom_view(notice ? notice :
-        new TBottomViewMessage(advWindow, BottomViewText));
+    advWindow->set_bottom_view(new TBottomViewMessage(advWindow, BottomViewText));
     return true;
 }
 

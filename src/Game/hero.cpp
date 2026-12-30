@@ -30,7 +30,6 @@
 #include "era_picker.h"
 #include "era_dialog.h"
 #include "era_buttons.h"
-#include "era_achievements.h"
 #include "era_classes.h"
 #include "era_hooks.h"
 #include "era_rule_events.h"

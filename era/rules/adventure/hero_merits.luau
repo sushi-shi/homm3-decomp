@@ -1,252 +1,138 @@
 --!strict
+-- What a hero does on the map for the achievements, and what they give there.
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
-local T = require("../api/text")
+local State = require("../api/state")
+local W = require("../api/world")
 local Goods = require("./mission_goods")
-local words = T.achievements
+local Merits = require("./merits")
+local words = require("../api/text").achievements
 
-type Track = {
-    interval: number,
-    bonus: number,
-    title: () -> string,
-    goal: () -> string,
-    benefit: ({amount: number}) -> string,
-    notice: (() -> string)?,
+local sites, gold = C.object, C.resource.gold
+local shrines = {sites.shrine1, sites.shrine2, sites.shrine3}
+-- Places that teach a primary skill once.
+local schools = {
+    sites.arena, sites.marlettoTower, sites.gardenOfRevelation, sites.library,
+    sites.schoolOfMagic, sites.mercenaryCamp, sites.schoolOfPower, sites.schoolOfWar,
 }
 
-local tracks: {[string]: Track} = {
-    treasure = {
-        interval = 3, bonus = 500, title = words.treasureHunter,
-        goal = words.treasureHunterGoal, benefit = words.treasureHunterBenefit,
-    },
-    collector = {
-        interval = 5, bonus = 25, title = words.collector,
-        goal = words.collectorGoal, benefit = words.collectorBenefit,
-    },
-    dragonbane = {
-        interval = 1, bonus = 1, title = words.dragonbane, notice = words.dragonbaneNotice,
-        goal = words.dragonbaneGoal, benefit = words.dragonbaneBenefit,
-    },
-    raider = {
-        interval = 3, bonus = 1, title = words.raider,
-        goal = words.raiderGoal, benefit = words.raiderBenefit,
-    },
-    wisdom = {
-        interval = 3, bonus = 1, title = words.wisdomSeeker,
-        goal = words.wisdomSeekerGoal, benefit = words.wisdomSeekerBenefit,
-    },
-    inspector = {
-        interval = 2, bonus = 1, title = words.inspector,
-        goal = words.inspectorGoal, benefit = words.inspectorBenefit,
-    },
-    punisher = {
-        interval = 20000, bonus = 2, title = words.punisher, notice = words.punisherNotice,
-        goal = words.punisherGoal, benefit = words.punisherBenefit,
-    },
-    inquisitor = {
-        interval = 20000, bonus = 2, title = words.inquisitor, notice = words.inquisitorNotice,
-        goal = words.inquisitorGoal, benefit = words.inquisitorBenefit,
-    },
-    ruffian = {
-        interval = 20000, bonus = 2, title = words.ruffian, notice = words.ruffianNotice,
-        goal = words.ruffianGoal, benefit = words.ruffianBenefit,
-    },
-    courier = {
-        interval = 1, bonus = 200, title = words.courier,
-        goal = words.courierGoal, benefit = words.courierBenefit,
-    },
-    witcher = {
-        interval = 1, bonus = 10, title = words.witcher, notice = words.witcherNotice,
-        goal = words.witcherGoal, benefit = words.witcherBenefit,
-    },
-    defender = {
-        interval = 1, bonus = 5, title = words.defender, notice = words.defenderNotice,
-        goal = words.defenderGoal, benefit = words.defenderBenefit,
-    },
-    invader = {
-        interval = 2, bonus = 10, title = words.invader, notice = words.invaderNotice,
-        goal = words.invaderGoal, benefit = words.invaderBenefit,
-    },
-    slayer = {
-        interval = 2, bonus = 1, title = words.slayer, notice = words.slayerNotice,
-        goal = words.slayerGoal, benefit = words.slayerBenefit,
-    },
-    scholar = {
-        interval = 3, bonus = 10, title = words.scholar,
-        goal = words.scholarGoal, benefit = words.scholarBenefit,
-    },
-}
-
-local function target(kind: string, rank: number): number
-    local interval = tracks[kind].interval
-    if kind == "punisher" or kind == "inquisitor" or kind == "ruffian" then
-        return G.measure("limit", interval, {rank = rank, low = 1})
-    end
-    return interval * rank
-end
-
-local function earned(kind: string, progress: number): number
-    local rank = 0
-    while rank < 9 and progress >= target(kind, rank + 1) do
-        rank += 1
-    end
-    return rank
-end
-
-local function active(kind: string, progress: number, computer: boolean, difficulty: number): number
-    local rank = earned(kind, progress)
-    if rank > 0 and computer then rank += math.max(0, difficulty) end
-    return if kind == "inspector" then rank else math.min(rank, 9)
-end
-
-local function combatChance(kind: string): boolean
-    return kind == "witcher" or kind == "defender" or kind == "invader" or kind == "slayer"
-end
-
-local function benefit(kind: string, rank: number): number
-    if rank == 0 then return 0 end
-    local unit = tracks[kind].bonus
-    if kind == "treasure" then return G.measure("reward", unit, {rank = rank}) end
-    if combatChance(kind) or kind == "scholar" then
-        return G.measure("chance", unit * 100, {rank = rank}) // 100
-    end
-    return rank * unit
-end
-
-local function evaluate(e: E.Achievement, r: E.AchievementResult)
-    local kind = e.kind
-    local track = tracks[kind]
-    local before = earned(kind, e.progress)
-    r.progress = math.clamp(e.progress + e.gain, 0, target(kind, 9))
-    r.rank = earned(kind, r.progress)
-    r.increase = r.rank > before
-
-    -- The action that crosses a threshold resolves at the old rank.
-    local previous = active(kind, e.progress, not e.human, e.difficulty)
-    r.effect = if kind == "courier" then track.bonus else math.min(4500, benefit(kind, previous))
-    r.trigger = combatChance(kind) and e.roll < r.effect
-    local notice = track.notice
-    r.note = if notice then notice() else ""
-    if r.rank == before and not e.detail then return end
-
-    local title = track.title()
-    if r.rank < before then
-        r.message = words.demotion({achievement = title, hero = e.hero, rank = r.rank})
-        return
-    end
-
-    r.close = words.close()
-    local progress = if r.rank == 9 then words.maximum()
-        else words.progress({current = r.progress, target = target(kind, r.rank + 1)})
-    local effect = track.benefit({amount = benefit(kind, r.rank)})
-    r.goal = words.entry({achievement = title, rank = r.rank, detail = track.goal(), progress = progress})
-    r.message = words.entry({achievement = title, rank = r.rank, detail = effect, progress = progress})
-    if e.detail then
-        r.title = words.panel({hero = e.hero})
-        r.hint = words.hint()
-    else
-        r.title = words.promotion({hero = e.hero})
-        r.panel = kind == "treasure" or kind == "collector"
-        if r.panel then
-            r.captions[0] = if kind == "treasure" then e.hero else "+" .. tostring(track.bonus) .. "%"
-            r.captions[1] = if kind == "treasure" then words.rank({rank = r.rank}) else tostring(e.amount)
-        end
-    end
-end
+-- What the hero could still earn when the visit began: 0 for nothing, 1 for
+-- something, or more with the sum of the primary skills at a school.
+local before = State.hero("achievements.before")
+-- What the hero picked up: 1 for a chest and 2 for a pile, and what was in it.
+local find = State.hero("achievements.find")
+local resource = State.hero("achievements.resource")
+local amount = State.hero("achievements.amount")
 
 local function open(e: E.Clicked, r: E.ClickedResult)
-    if e.hero and e.hero:open("merits", false) then r.handled = true end
+    if not e.hero then return end
+    r.handled = true
+    Merits.board(e.hero)
 end
 
-local function victory(e: E.BattleReward, r: E.BattleRewardResult)
-    if e.stage ~= "final" or not e.finishHeroes or e.winner < 0 then return end
-    -- Conquest is credited when the town changes hands after the battle.
-    if e.fortified and e.side == 1 then
-        r.merits[0].kind = "defender"
-        r.merits[0].gain = 1
-    end
-    if e.defeated and e.loser >= 0 and not e.retreated and not e.surrendered then
-        r.merits[1].kind = "slayer"
-        r.merits[1].gain = 1
+local function lore(hero: W.Hero): number
+    local sum = 0
+    for stat = 0, 3 do sum += hero:rawPrimary(stat) end
+    return 2 + sum
+end
+
+local function chance(hero: W.Hero, place: W.Object): number
+    local kind = place.site
+    if table.find(schools, kind) then return lore(hero) end
+    local open = false
+    if kind == sites.dragonUtopia or (kind == sites.creatureBank and (place.variant < 13 or place.variant > 16)) then
+        open = not place.emptied
+    elseif table.find(shrines, kind) then open = hero.book and place.spell >= 0 and not hero:knows(place.spell)
+    elseif kind == sites.witchHut then open = place.lesson >= 0 and hero:skill(place.lesson) == 0
+    elseif kind == sites.mine then open = place.owner == nil
+    elseif kind == sites.seerHut then open = place.quest end
+    return if open then 1 else 0
+end
+
+local function arrive(e: E.Visiting, _: E.VisitingResult)
+    local hero, place = e.hero, e.object
+    if not hero or not place then return end
+    before:set(hero, chance(hero, place))
+    find:set(hero, 0)
+end
+
+-- A treasure hunter finds more gold in a chest, a collector more in a pile.
+local function take(e: E.Taking, _: E.TakingResult)
+    local hero, place = e.hero, e.object
+    if not hero or not place then return end
+    if place.site == sites.treasureChest and place.variant == 0 then
+        if place.artifact < 0 then
+            local extra = Merits.effect(hero, "treasure") // 500 * 500
+            if extra > 0 then place.amount = math.min(7500, place.amount + extra) end
+        end
+        find:set(hero, 1)
+        resource:set(hero, gold)
+        amount:set(hero, place.amount)
+    elseif place.site == sites.resource then
+        local rank = Merits.rankOf(hero, "collector")
+        local extra = rank // 4 + (if rank % 4 > 0 and G.roll(0, 3) < rank % 4 then 1 else 0)
+        if extra > 0 then place.amount += extra * (if place.resource == gold then 100 else 1) end
+        find:set(hero, 2)
+        resource:set(hero, place.resource)
+        amount:set(hero, place.amount)
     end
 end
 
-local function quote(e: E.AdventureQuote, r: E.AdventureQuoteResult)
-    if e.goods.kind == "chest" and e.goods.unit > 0 then
-        local rank = active("treasure", e.progress, e.computer, e.difficulty)
-        r.increase = benefit("treasure", rank) // e.goods.unit
-    elseif e.goods.kind == "pile" then
-        local rank = active("collector", e.progress, e.computer, e.difficulty)
-        local extra = rank % 4
-        r.atPickup = rank // 4 + (if extra > 0 and G.roll(0, 3) < extra then 1 else 0)
-    end
+-- The first owner of a mine finds the supplies that were left there.
+local function supply(hero: W.Hero, owner: W.Player, mine: W.Object, human: boolean)
+    local id = mine.resource
+    local rank = Merits.rankOf(hero, "inspector")
+    if rank == 0 or id < 0 or id > gold then return end
+    local found = math.min(rank * Goods.dailyProduction(id), 2147483647 - math.max(0, owner:resource(id)))
+    if found <= 0 then return end
+    owner:give(id, found)
+    if human then W.ui:message(words.mineSupplies({hero = hero.name}), {id, found}) end
 end
 
-local function mine(e: E.AdventureEnd, r: E.AdventureEndResult)
-    local p = e.progress
-    local wallet = e.visit.wallet
-    if p.previousOwner >= 0 or p.owner ~= wallet.player then return end
-    r.merit = "inspector"
-    r.gain = 1
-    local rank = active("inspector", p.inspector, p.computer, p.difficulty)
-    local id = p.resource
-    if rank == 0 or id < 0 or id >= 7 then return end
-    local amount = math.min(rank * Goods.dailyProduction(id), Goods.room(wallet, id))
-    r.change.payment.change[id] = amount
-    if amount > 0 and not p.computer then
-        r.picture.kind = id
-        r.picture.id = amount
-        r.text = words.mineSupplies({hero = e.name})
-    end
-end
-
-local function lesson(e: E.AdventureEnd, r: E.AdventureEndResult)
-    local p = e.progress
-    if bit32.band(p.flags, bit32.bnot(p.previousFlags)) == 0 then return end
-    r.merit = "scholar"
-    r.gain = 1
-    local rank = active("scholar", p.scholar, p.computer, p.difficulty)
-    if rank == 0 or G.roll(0, 9) * 10 >= benefit("scholar", rank) then return end
+local function study(hero: W.Hero, human: boolean)
+    local odds = Merits.effect(hero, "scholar")
+    if odds == 0 or G.roll(0, 9) * 10 >= odds then return end
     local stat = G.roll(0, 3)
-    if e.room[stat] < 1 then return end
-    r.change.primary[stat] = 1
-    r.picture.kind = 31 + stat
-    r.picture.id = 1
-    if not p.computer then r.text = words.extraLesson({hero = e.name}) end
+    if hero:primaryRoom(stat) < 1 then return end
+    hero:improve(stat, 1)
+    if human then W.ui:message(words.extraLesson({hero = hero.name}), {C.picture.attack + stat, 1}) end
 end
 
-local function visit(e: E.AdventureEnd, r: E.AdventureEndResult)
-    if not e.arrived or e.outcome == "cancelled" or e.outcome == "refused" then return end
-    local p = e.progress
-    local site = e.visit
-    local object = site.object
-    if object == 101 then
-        if site.subtype ~= 0 or not e.collected then return end
-        r.merit = "treasure"
-    elseif object == 79 then
-        if not e.collected then return end
-        r.merit = "collector"
-    elseif object == 25 then
-        if not p.stocked or (not p.empty and e.remaining == object) then return end
-        r.merit = "dragonbane"
-    elseif object == 16 then
-        if site.subtype >= 13 and site.subtype <= 16 then return end
-        if not p.stocked or not p.empty or not e.sameObject then return end
-        r.merit = "raider"
-    elseif object == 88 or object == 89 or object == 90 then
-        if not p.book or p.known or not p.learned then return end
-        r.merit = "wisdom"
-    elseif object == 113 then
-        if p.skill < 0 or p.previousSkill ~= 0 or p.mastery == 0 then return end
-        r.merit = "witcher"
-    elseif object == 53 then
-        mine(e, r)
-        return
-    else
-        lesson(e, r)
+local function leave(e: E.Visited, _: E.VisitedResult)
+    local hero, place = e.hero, e.object
+    local owner = if hero then hero.owner else nil
+    if not hero or not owner then return end
+    local was, found = before:get(hero), find:get(hero)
+    before:set(hero, 0)
+    find:set(hero, 0)
+    if found > 0 then
+        Merits.credit(hero, if found == 1 then "treasure" else "collector", 1, e.human,
+            {resource = resource:get(hero), amount = amount:get(hero)})
         return
     end
-    r.gain = 1
+    if was == 0 or not place then return end
+    local site = place.site
+    if site == sites.dragonUtopia then
+        if place.emptied then Merits.credit(hero, "dragonbane", 1, e.human) end
+    elseif site == sites.creatureBank then
+        if place.emptied then Merits.credit(hero, "raider", 1, e.human) end
+    elseif table.find(shrines, site) then
+        if hero:knows(place.spell) then Merits.credit(hero, "wisdom", 1, e.human) end
+    elseif site == sites.witchHut then
+        if hero:skill(place.lesson) > 0 then Merits.credit(hero, "witcher", 1, e.human) end
+    elseif site == sites.seerHut then
+        if not place.quest then Merits.credit(hero, "courier", 1, e.human) end
+    elseif site == sites.mine then
+        local lord = place.owner
+        if lord and lord.color == owner.color then
+            supply(hero, owner, place, e.human)
+            Merits.credit(hero, "inspector", 1, e.human)
+        end
+    elseif table.find(schools, site) and lore(hero) > was then
+        study(hero, e.human)
+        Merits.credit(hero, "scholar", 1, e.human)
+    end
 end
 
-return table.freeze({evaluate = evaluate, open = open, victory = victory, quote = quote, visit = visit})
+return table.freeze({open = open, arrive = arrive, take = take, leave = leave})

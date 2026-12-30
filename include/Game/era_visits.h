@@ -40,8 +40,8 @@ class AdventureVisit {
     bool m_claimed, m_standardMonster;
     friend void resolveMonsters(MonsterOutcome, const type_point&);
     int m_id, m_player, m_x, m_y, m_z, m_kind, m_subtype, m_instance, m_number;
-    int m_origin, m_outcome, m_choice, m_beforeMana, m_amount, m_day;
-    bool m_active, m_human, m_pickup;
+    int m_origin, m_outcome, m_choice, m_beforeMana, m_day;
+    bool m_active, m_human;
     enum Phase { Opening, AtSite, Finished };
     Phase m_phase;
     u32 m_flags;
@@ -72,19 +72,11 @@ public:
     // The fountain runs before its ordinary effect, the well after it.
     // In a tavern the last answer decides whether to open the town screen.
     bool landmark();
-    bool pickedUp() const { return m_pickup; }
-    int amount() const { return m_amount; }
-    void collected(int amount) { m_amount = amount; }
     bool preparePile(hero*& h, NewmapCell*& cell);
-    void approach(hero& h, NewmapCell& cell, bool follow = false) const;
     void refuse();
     void finish();
 };
 
-// A quantity is in map units (500 per chest unit, 100 per gold pile).
-bool quoteAdventure(AdventureGoods& out, const hero& h, const NewmapCell& cell, const type_point& point,
-                    bool human, int origin = 0, bool follow = false);
-void priceApproach(hero& h, NewmapCell& cell, const type_point& point, bool human, int origin, bool follow);
 int adventureExperience(const hero& visitor, const NewmapCell& cell);
 // Lightweight quotes and previews can supply their own visit snapshot.
 bool answerQuery(const AdventureQuery& e, AdventureQueryResult& r);

@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local A = require("./class_traits")
 
 local sites = C.object
@@ -44,38 +45,59 @@ local function vestments(h: E.Adventurer): boolean
     return A.count(A.sets.Diplomats, h.worn) == 3
 end
 
-local plunderSites = {sites.artifact, sites.campfire, sites.creatureBank, sites.mine, sites.resource}
+-- What a step on the way cost, or more plunder at the end of it. Explorers and
+-- Hunters of the fourth class level have one or the other. How much more in
+-- units of the find, 0 after a rest.
+local function plunder(hero: W.Hero, low: number, high: number): number
+    local career = A.following(hero)
+    if career.level < 4 or (career.path ~= A.Explorer and career.path ~= A.Hunter) then return 0 end
+    if A.chance(50) then
+        local cost = hero.lastStep
+        local refund = if cost < 150 then cost else cost - cost // 2
+        if refund > 0 then hero.movement += refund end
+        return 0
+    end
+    return if high > 0 then G.roll(low, high) else 0
+end
 
-local function quote(e: E.AdventureQuote, r: E.AdventureQuoteResult)
-    if not e.classes then return end
-    local h, goods = e.leader, e.goods
-    local navigation = h.career.skills[C.skill.navigation]
-    local increase = r.increase
-    if goods.kind == "chest" and navigation > 0 then
-        increase = if navigation >= 5 then 3 elseif navigation >= 3 then 2 else 1
-        if h.worn[C.item.diplomatsRing] then increase += 1 end
-        if vestments(h) then increase += 1 end
+local function approach(e: E.Visiting, _: E.VisitingResult)
+    local hero, place = e.hero, e.object
+    if not hero or not place then return end
+    local site, month = place.site, W.game.month
+    if site == sites.creatureBank then
+        local extra = 1000 * plunder(hero, 1, month + 1)
+        if extra > 0 then place:setPrize(C.resource.gold, place:prize(C.resource.gold) + extra) end
+    elseif site == sites.campfire then
+        local extra = plunder(hero, 0, month)
+        if extra > 0 then place.amount += extra end
+    elseif site == sites.artifact or site == sites.mine
+        or (site == sites.monster and A.following(hero).level == 5) then
+        plunder(hero, 0, 0)
     end
-    local site = e.visit.object
-    if h.career.level >= 4 and (h.career.path == A.Explorer or h.career.path == A.Hunter)
-        and ((site == sites.monster and h.career.level == 5) or (site == sites.treasureChest and e.visit.subtype == 0)
-            or A.oneOf(site, plunderSites))
-    then
-        if A.chance(50) then
-            local cost = math.max(0, goods.saved - goods.movement)
-            local refund = if cost < 150 then cost else cost - cost // 2
-            r.refund = math.clamp(refund - goods.refund, 0, 1000000)
-        elseif goods.kind == "bank" then
-            increase = 1000 * G.roll(1, e.month + 1)
-        elseif goods.kind == "chest" then
-            increase += G.roll(1, 3)
-        elseif goods.kind == "pile" or goods.kind == "fire" then
-            increase = G.roll(0, e.month)
+end
+
+-- A noble hero is offered more of a chest.
+local function take(e: E.Taking, _: E.TakingResult)
+    local hero, place = e.hero, e.object
+    if not hero or not place then return end
+    if place.site == sites.resource then
+        local extra = plunder(hero, 0, W.game.month)
+        if extra > 0 then place.amount += extra * (if place.resource == C.resource.gold then 100 else 1) end
+    elseif place.site == sites.treasureChest and place.variant == 0 and place.artifact < 0 then
+        local navigation, increase = hero:rank(C.skill.navigation), 0
+        if navigation > 0 then
+            increase = if navigation >= 5 then 3 elseif navigation >= 3 then 2 else 1
+            if hero:wears(C.item.diplomatsRing) then increase += 1 end
+            local pieces = 0
+            for _, id in ipairs(A.sets.Diplomats.items) do
+                if hero:wears(id) then pieces += 1 end
+            end
+            if pieces == 3 then increase += 1 end
         end
-    end
-    r.increase = math.max(0, math.min(increase, goods.limit - goods.quantity))
-    if goods.kind == "chest" and r.increase ~= 0 then
-        r.prompt = T.advanced_classes.adventure.extraGold({gold = r.increase * goods.unit})
+        local gold = math.min(7500 - place.amount, 500 * (increase + plunder(hero, 1, 3)))
+        if gold <= 0 then return end
+        place.amount += gold
+        if e.human then W.ui:message(T.advanced_classes.adventure.extraGold({gold = gold})) end
     end
 end
 
@@ -237,7 +259,7 @@ local function supplies(e: E.BattleReward, r: E.FieldAward)
 end
 
 return table.freeze({
-    visited = visited, quote = quote, timeMarket = timeMarket,
+    visited = visited, approach = approach, take = take, timeMarket = timeMarket,
     spoils = spoils, supplies = supplies,
     growthRank = growthRank, appeal = appeal, diplomacyPrice = diplomacyPrice,
 })

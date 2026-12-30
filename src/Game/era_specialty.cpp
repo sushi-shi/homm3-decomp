@@ -13,7 +13,6 @@
 #include "era_henchmen.h"
 #include "era_machines.h"
 #include "era_commanders.h"
-#include "era_achievements.h"
 #include "sskilltraits.h"
 #include "era_specialty.h"
 #include "era_rule_host.h"
@@ -165,8 +164,6 @@ static void clearHistory(int id)
     int i;
     for (i = 0; i < sizeof(single)/sizeof(single[0]); ++i)
         store(single[i], id, 0);
-    for (i = 0; i < MeritCount; ++i)
-        store(Achievements, id*16+i, 0);
     resetMachineHistory(id);
     liftFates(gpGame->GetHero(THeroID(id)));
 }

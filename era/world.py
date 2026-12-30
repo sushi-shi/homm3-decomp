@@ -501,6 +501,7 @@ get("Hero", "profession", INT, "The hero class, 0 knight to 17 elementalist.")
 var("Hero", "mana", INT, "Spell points. Assignment accepts 0 to 32767.")
 get("Hero", "maxMana", INT, "The spell points a rested hero has. A hero may hold more.")
 get("Hero", "dailyMovement", INT, "Movement points of a whole day.")
+get("Hero", "lastStep", INT, "The movement that the last step on the map cost.")
 get("Hero", "cursedGround", BOOL, "Stands on Cursed Ground.")
 var("Hero", "movement", INT, "Movement points left today. Assignment accepts 0 upward.")
 var("Hero", "moraleBonus", INT, "Morale from events that lasts until the next battle, -128 to 127.")
@@ -620,8 +621,8 @@ query("Hero", "distance", [("square", Ref("Square"))], INT,
       "The movement it takes to reach an explored square, nothing when no way leads there.")
 command("Hero", "show", [], "Open the hero screen for as long as the right button is down.")
 command("Hero", "open", [("page", TEXT), ("popup", BOOL)],
-        "Open a panel of the engine about the hero: `screen` for the whole hero screen without its orders, `merits` for the "
-        "achievements, or a page of the class system: `points`, `class`, `title`, `study`, `luck`, `mana`, `specialty`, "
+        "Open a panel of the engine about the hero: `screen` for the whole hero screen without its orders, "
+        "or a page of the class system: `points`, `class`, `title`, `study`, `luck`, `mana`, `specialty`, "
         "`bonuses` and `sets`. A popup stays while the right button is down. Refused if the page has nothing to show.")
 command("Hero", "select", [], "Make this the hero whom the player moves. Refused for a hero of another player.")
 command("Hero", "dismiss", [], "Send the hero away for good. Refused for a prisoner or a free hero, and for the one selected.")
@@ -681,6 +682,7 @@ command("Object", "markKnown", [("player", Ref("Player"))], "The player knows fr
         "record of visitors.")
 get("Object", "id", INT, "Its number, the owner of a saved field.")
 get("Object", "square", Ref("Square", always=True), "The square it was named by.")
+get("Object", "quest", BOOL, "A seer or a quest guard who still wants something.")
 get("Object", "goal", BOOL, "The victory condition or a quest depends on it.")
 get("Object", "custom", BOOL, "It has guards, a message, a price or a treasure of its own.")
 # One set of names for what the kinds of objects hold.

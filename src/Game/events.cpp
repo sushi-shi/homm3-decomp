@@ -43,7 +43,6 @@
 #include "era_landmarks.h"
 #include "era_skills.h"
 #include "era_night.h"
-#include "era_achievements.h"
 #include "era_actor.h"
 #include "era_specialty.h"
 #include "era_factions.h"
@@ -332,8 +331,6 @@ void advManager::GiveArtifact(hero* current_hero, type_point point,
                               bool human_player, Era::AdventureVisit& visit, bool ordinaryText)
 {
     NewmapCell* cell = GetCell(point);
-    if (visit.pickedUp())
-        return;
     const bool standard = !Era::taking(*current_hero, point, human_player);
     if (!visit.refresh(current_hero, cell))
         return;
@@ -2225,12 +2222,14 @@ static void receiveResource(advManager& manager, NewmapCell* cell, hero* current
     // invalidated choice leaves the reward and Collector progress alone.
     if (!visit.preparePile(current_hero, cell))
         return;
-    if (!visit.use()) {
-        if (visit.pickedUp() && human_player && visit.refresh(current_hero, cell))
-            resourceNotice(manager, cell->objectIndex, visit.amount());
+    const bool taken = Era::taking(*current_hero, point, human_player);
+    if (!visit.refresh(current_hero, cell))
+        return;
+    if (taken) {
+        manager.EraseAndFizzle(cell, point, advManager::FIZZLE_SOUND_PICKUP);
         return;
     }
-    if (!visit.refresh(current_hero, cell))
+    if (!visit.use() || !visit.refresh(current_hero, cell))
         return;
     i32 amount = Era::takeMithril(current_hero, cell);
     if (!amount) {
@@ -2239,7 +2238,6 @@ static void receiveResource(advManager& manager, NewmapCell* cell, hero* current
             amount *= GOLD_PER_PILE_UNIT;
         current_hero->GiveResource(cell->objectIndex, amount);
     }
-    visit.collected(amount);
     if (human_player)
         resourceNotice(manager, cell->objectIndex, amount);
     manager.EraseAndFizzle(cell, point, advManager::FIZZLE_SOUND_PICKUP);
@@ -2777,7 +2775,6 @@ void advManager::DoEventTreasure(hero* current_hero, NewmapCell* cell,
 
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
     current_hero->CheckLevel();
-    visit.collected(0);
 }
 
 // Each hero remembers the trees that have already given a level.
@@ -2932,7 +2929,6 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
     TCreatureType type;
     type = cell->GetCreatureType();
     i32 amount = cell->monster_info.qty;
-    i32 initial = amount;
     i32 winner = CombatMonsterEvent(current_hero, type, &amount,
                                     cell, point,
                                     eCreatureNone, 0, 0,
@@ -2945,7 +2941,6 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
     if (winner == COMBAT_WINNER_LEFT) {
         Era::resolveMonsters(Era::MonsterDefeated, point);
         monsters_give_reward(current_hero, cell, human_player);
-        Era::defeatedMonsters(current_hero, type, initial, human_player);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
                 current_hero, point)) {
             CheckEndGame(END_GAME_FORCE_NONE);
@@ -3582,12 +3577,20 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         visit.finish();
         return;
     }
-    visit.approach(*current_hero, *cell);
     const bool dwelling = event == CREATURE_GENERATOR_1 || event == CREATURE_GENERATOR_4 ||
         event == REFUGEE_CAMP;
     Era::Recruitment price(dwelling ? current_hero : NULL);
 
     if (Era::visiting(*current_hero, point, human_player)) {
+        visit.finish();
+        return;
+    }
+    // An artifact and a pile come later, when nobody guards them any more.
+    if (((event == TREASURE_CHEST && !cell->objectIndex) || event == CAMPFIRE) && visit.refresh(current_hero, cell) &&
+        Era::taking(*current_hero, point, human_player)) {
+        if (visit.refresh(current_hero, cell))
+            EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+        Era::visited(*current_hero, point, human_player);
         visit.finish();
         return;
     }
@@ -3894,7 +3897,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case MONSTER:
         // The engine asks the scripts a second time here (Enter2Monster2,
         // 0x4A9475). Only Plunder draws again.
-        visit.approach(*current_hero, *cell, true);
         DoEventWanderingMonster(cell, current_hero, point, human_player);
         break;
     case MYSTICAL_GARDEN:
@@ -4210,15 +4212,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         do_event_witch_hut(current_hero, cell, human_player);
         break;
     }
-    if (visit.pickedUp()) {
-        if (!visit.refresh(current_hero, cell))
-            return;
-        EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
-        if (!visit.refresh(current_hero, cell, false))
-            return;
-        if (event == TREASURE_CHEST)
-            current_hero->CheckLevel();
-    }
     Era::visited(*current_hero, point, human_player);
     visit.finish();
 }
@@ -4233,8 +4226,7 @@ void advManager::MeetAdjacentMonster(NewmapCell* cell, hero* current_hero,
         visit.finish();
         return;
     }
-    visit.approach(*current_hero, *cell);
-    if (visit.refresh(current_hero, cell) && !Era::visiting(*current_hero, point, human_player) &&
+    if (!Era::visiting(*current_hero, point, human_player) &&
         visit.use() && visit.refresh(current_hero, cell))
         DoEventWanderingMonster(cell, current_hero, point, human_player);
     visit.finish();
@@ -4422,9 +4414,6 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
         if (winner == COMBAT_WINNER_LEFT) {
             thisTown->garrisonHero = eHeroNone;
             Era::claimTown(currentHero, *thisTown);
-            if (thisTown->playerOwner == giCurPlayer && current_owner != giCurPlayer &&
-                currentHero->playerOwner == giCurPlayer)
-                Era::achieve(currentHero, Era::Invader, human_player);
             thisTown->destroy_extra_capitol();
             if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(
                     current_owner, thisTown))

@@ -403,11 +403,4 @@ bool arrangeSkills(hero& who, const int* skills, int count)
     return true;
 }
 
-// Which reports a player muted, saved by the rules under these names.
-bool showMessage(int owner,MessageTopic topic)
-{
-    static const char* const names[] = { "messages.sorcery", "messages.prophecy", "messages.combat" };
-    return unsigned(owner)>=kNumPlayers || !Store::get(names[topic],Store::ScopePlayer,owner);
-}
-
 } // namespace Era

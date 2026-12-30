@@ -426,6 +426,17 @@ static type_creature_bank* bank(NewmapCell& self)
     return &gpGame->creature_banks[self.creature_bank_info.index];
 }
 
+int objectQuest(NewmapCell& self, Call& c)
+{
+    const NewfullMap& map = gpGame->worldMap;
+    const unsigned at = self.get_map_extraInfo();
+    const int kind = self.get_map_object();
+    if (kind == SEER && at < map.SeerHutList.size())
+        return number(c, map.SeerHutList[at].get_quest() != NULL);
+    return number(c, kind == QUEST_GUARD && at < map.m_questGuardList.size() &&
+                     map.m_questGuardList[at].get_quest() != NULL);
+}
+
 int objectEmptied(NewmapCell& self, Call& c) { return number(c, bank(self) && self.creature_bank_info.empty); }
 
 int objectEmptiedSet(NewmapCell& self, Call& c)

@@ -39,7 +39,7 @@
     },
     "events": {
       "AdventureLook": {"rule": "sorcery_scouting.inspect", "priority": 550},
-      "AdventureQuote": {"rule": "sorcery_scouting.enrich", "priority": 550}
+      "Taking": {"rule": "sorcery_scouting.enrich", "priority": 550}
     },
     "attributes": ["limit", "reward"],
     "bindings": [

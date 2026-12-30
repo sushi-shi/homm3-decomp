@@ -3,6 +3,8 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local State = require("../api/state")
+local W = require("../api/world")
 local Site = require("./site_codes")
 local A = require("./site_offers")
 
@@ -13,16 +15,26 @@ local function extra(resource: number, level: number, mastery: number): number
     })
 end
 
-local function enrich(e: E.AdventureQuote, r: E.AdventureQuoteResult)
-    local goods = e.goods
-    if e.sorcery < 2 or goods.quantity >= goods.limit then return end
-    local room = goods.limit - goods.quantity
-    if goods.kind == "chest" then
-        r.increase = math.min(room, e.sorcery - 1)
-    elseif goods.kind == "pile" then
-        r.increase = math.min(room, extra(goods.resource, e.visit.level, e.sorcery))
-        if r.increase > 0 and e.notices and e.visit.human then
-            r.notice = T.treasure_sense.bonus({amount = r.increase * goods.unit, resource = e.name})
+-- A player can turn the line about the find off.
+local muted = State.player("messages.sorcery")
+
+-- Sorcery finds more in chests and piles.
+local function enrich(e: E.Taking, _: E.TakingResult)
+    local hero, place = e.hero, e.object
+    local owner = if hero then hero.owner else nil
+    if not hero or not place or not owner then return end
+    local rank = hero:skill(C.skill.sorcery)
+    if rank < 2 then return end
+    if place.site == C.object.treasureChest and place.variant == 0 and place.artifact < 0 then
+        place.amount = math.min(7500, place.amount + 500 * (rank - 1))
+    elseif place.site == C.object.resource then
+        local id = place.resource
+        local more = extra(id, hero.level, rank) * (if id == C.resource.gold then 100 else 1)
+        if more <= 0 then return end
+        place.amount += more
+        if e.human and not muted:on(owner) then
+            W.ui:message(T.treasure_sense.bonus({amount = more, resource = W.game:resourceName(id) or ""}),
+                {id, place.amount})
         end
     end
 end

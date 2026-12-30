@@ -23,7 +23,6 @@
 #include "era_landmarks.h"
 #include "era_abyss.h"
 #include "era_sites.h"
-#include "era_achievements.h"
 #include "era_options.h"
 #include "advmgr.h"
 #include "sskilltraits.h"

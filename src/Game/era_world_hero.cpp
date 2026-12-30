@@ -2,7 +2,6 @@
 #include "era_before_battle.h"
 #include "era_rules.h"
 #include "era_calendar.h"
-#include "era_achievements.h"
 #include "mousemgr.h"
 #include "era_world_impl.h"
 #include "era_factions.h"
@@ -353,10 +352,6 @@ int heroOpen(hero& self, Call& c)
         if (gpMouseManager)
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         viewHero(&self);
-        return Done;
-    }
-    if (!strcmp(c.text, "merits")) {
-        achievements(&self);
         return Done;
     }
     for (int i = 0; i < sizeof(pages) / sizeof(pages[0]); ++i)
@@ -749,6 +744,11 @@ int heroAfflicted(hero& self, Call& c)
     if (c.args[0] <= 0 || c.args[0] >= FateKinds)
         return fault(c, "unknown blessing or curse");
     return number(c, fated(&self, c.args[0]));
+}
+
+int heroLastStep(hero& self, Call& c)
+{
+    return number(c, max(0, read(StepStart, self.id) - max(0, int(self.currMobility))));
 }
 
 int heroConcealed(hero& self, Call& c) { return number(c, concealedDays(self)); }

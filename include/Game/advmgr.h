@@ -636,7 +636,6 @@ public:
                           bool bCombatSurrender);
     void BVResMsg(const char* cMsg, i32 iResType, i32 iResQty);
     void BVMessage(const char* cMsg);
-    void showNotice(const char* text, i32 time);
 
 private:
     bool UpdBottomViewHero(bool force_update);

@@ -94,7 +94,7 @@ cannot change anything.
 | --- | --- |
 | `Stepping` | A hero is about to take a step |
 | `Visiting`, `Visited` | A hero comes to an object, before and after the game's own visit |
-| `Taking` | A hero picks up an artifact, after its guards and its price |
+| `Taking` | A hero picks up an artifact, a pile or a campfire that nobody guards any more, or opens a chest |
 | `Looking` | *Asks* for the text of an object under the mouse or the right button |
 | `Weighing` | *Asks* what a visit is worth to a computer's hero |
 | `BandStrikes` | A band that wanders attacks a hero |
@@ -120,7 +120,7 @@ cannot change anything.
 | --- | --- |
 | `HeroNumber` | Thirty-seven numbers of a hero, from movement to necromancy |
 | `TownNumber` | Income, growth, worth of a conquest |
-| `ObjectNumber` | The yield of a mine, the growth of a band |
+| `ObjectNumber` | The yield of a mine, the growth of a band, whether it flees or joins |
 | `StackNumber` | Sixteen numbers of a stack, from its morale to its resistance |
 | `SpellNumber` | Cost and damage of a hero's spell |
 | `TroopStats` | What a hero makes of a kind of creature |
@@ -146,6 +146,7 @@ cannot change anything.
 | `Ordering`, `Aiming`, `Ordered` | An order can be taken back, can only be aimed, is carried out |
 | `Proposing`, `Performing` | *Asks* for a special order, and carries it out |
 | `Attacking`, `Attacked` | One blow or volley |
+| `TowerShot` | A tower of a town shoots |
 | `Damaging` | The damage to one stack. Sometimes it only *asks* |
 | `Landing` | Damage reaches a stack, which may hold it off |
 | `Regenerating` | The first creature of a stack gets health back as its turn begins |

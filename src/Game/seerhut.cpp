@@ -1,5 +1,4 @@
 #include "era.h"
-#include "era_achievements.h"
 #include "text.h"
 #include "includes.h"
 
@@ -1395,7 +1394,6 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
             // spell can prevent the hero from receiving the reward.
             m_quest->complete_quest(current_hero);
             m_reward.GiveReward(current_hero, human_player);
-            Era::achieve(current_hero, Era::Courier, human_player);
             m_quest = NULL;
             return;
         }

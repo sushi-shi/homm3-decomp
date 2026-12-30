@@ -113,7 +113,6 @@
     <ClCompile Include="dxplay.cpp" />
     <ClCompile Include="era.cpp" />
     <ClCompile Include="era_abyss.cpp" />
-    <ClCompile Include="era_achievements.cpp" />
     <ClCompile Include="era_actions.cpp" />
     <ClCompile Include="era_active_spells.cpp" />
     <ClCompile Include="era_adventure.cpp" />
@@ -190,7 +189,6 @@
     <ClCompile Include="era_marked_spells.cpp" />
     <ClCompile Include="era_mastery.cpp" />
     <ClCompile Include="era_menu_list.cpp" />
-    <ClCompile Include="era_merit_windows.cpp" />
     <ClCompile Include="era_mithril.cpp" />
     <ClCompile Include="era_mixed.cpp" />
     <ClCompile Include="era_modes.cpp" />
@@ -472,7 +470,6 @@
     <ClInclude Include="..\..\include\Game\dxplay_com.h" />
     <ClInclude Include="..\..\include\Game\era.h" />
     <ClInclude Include="..\..\include\Game\era_abyss.h" />
-    <ClInclude Include="..\..\include\Game\era_achievements.h" />
     <ClInclude Include="..\..\include\Game\era_actions.h" />
     <ClInclude Include="..\..\include\Game\era_actor.h" />
     <ClInclude Include="..\..\include\Game\era_arcana.h" />
@@ -551,7 +548,6 @@
     <ClInclude Include="..\..\include\Game\era_marked_spells.h" />
     <ClInclude Include="..\..\include\Game\era_mastery.h" />
     <ClInclude Include="..\..\include\Game\era_menu_list.h" />
-    <ClInclude Include="..\..\include\Game\era_merit_windows.h" />
     <ClInclude Include="..\..\include\Game\era_mithril.h" />
     <ClInclude Include="..\..\include\Game\era_mixed.h" />
     <ClInclude Include="..\..\include\Game\era_modes.h" />

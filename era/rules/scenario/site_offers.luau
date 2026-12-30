@@ -205,36 +205,6 @@ local function academy(e: E.AdventureUse, r: E.AdventureUseResult)
     end
 end
 
-local function pickup(e: E.AdventureUse, r: E.AdventureUseResult)
-    local goods = e.goods
-    if goods.resource < 0 or goods.resource > C.resource.mithril then return end
-    local amount = math.clamp(goods.quantity * goods.unit, -2147483647, 2147483647)
-    local first = r.options[0]
-    first.id = 1
-    first.change.mark = "pickup"
-    first.change.payment.change[goods.resource] = amount
-    if goods.kind == "pile" then
-        r.mode = "give"
-        if goods.notice ~= "" then
-            r.text = goods.notice
-            picture(r.pictures[0], goods.resource, goods.noticeAmount)
-        end
-        return
-    end
-    local xp = math.clamp(scaled((amount - 500) * e.offer.experienceFactor), 0, 2147483647)
-    local cash = scaled(amount * e.offer.goldValue)
-    local training = scaled(xp * e.offer.experienceValue)
-    r.mode = "select"
-    r.pick = if cash > training then 1 else 2
-    r.text = if goods.prompt ~= "" then goods.prompt else e.messages[0]
-    local second = r.options[1]
-    second.id = 2
-    second.change.mark = "pickup"
-    second.change.experience = xp
-    picture(r.pictures[0], gold, amount)
-    picture(r.pictures[1], experiencePicture, xp)
-end
-
 local function use(e: E.AdventureUse, r: E.AdventureUseResult)
     local site = e.offer.visit
     if e.harvest.cached then
@@ -242,8 +212,6 @@ local function use(e: E.AdventureUse, r: E.AdventureUseResult)
         r.pick = 1
         r.options[0].id = 1
         r.options[0].change.harvest.collect = true
-    elseif e.goods.kind == "pile" or (e.goods.kind == "chest" and site.subtype == 0) then
-        pickup(e, r)
     elseif shrine(site) then
         learn(e, r)
     elseif site.object == abyss then

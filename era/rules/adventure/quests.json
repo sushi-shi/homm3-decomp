@@ -11,7 +11,7 @@
         {"rule": "cave_journal.sell", "priority": 480}
       ],
       "TurnStarted": {"rule": "cave_mornings.morning", "priority": 12700},
-      "AdventureQuote": {"rule": "cave_journal.quote", "priority": 480},
+      "Taking": {"rule": "cave_journal.take", "priority": 480},
       "FieldChosen": {"rule": "cave_terrain.descend", "priority": -1000},
       "FieldLaid": {"rule": "cave_terrain.furnish", "priority": -1000},
       "HeroFights": {"rule": "cave_terrain.muster", "priority": 1000, "when": {"side": 0}},

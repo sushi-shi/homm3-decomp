@@ -27,7 +27,6 @@
 #include "era_rule_orders.h"
 #include "era_rule_sites.h"
 #include "era_abyss.h"
-#include "era_achievements.h"
 #include "era_career.h"
 #include "era_officers.h"
 #include "era_beasts.h"
@@ -279,106 +278,6 @@ void see(NewmapCell& cell, int player)
 
 } // namespace
 
-bool quoteAdventure(AdventureGoods& out, const hero& h, const NewmapCell& cell, const type_point& p,
-                    bool human, int origin, bool follow)
-{
-    AdventureQuote e = {{0}};
-    if (!plugins() || unsigned(h.id) >= kNumHeroes || !snapshot(e.visit,h,cell,p,human,origin))
-        return false;
-    AdventureGoods& goods = e.goods;
-    goods.resource = -1;
-    goods.unit = 1;
-    if (cell.type == TREASURE_CHEST && !cell.objectIndex && !cell.TreasureIsArtifact()) {
-        goods.kind = GoodsChest;
-        goods.resource = GOLD;
-        goods.unit = 500;
-        goods.limit = 15;
-        goods.original = cell.treasure_info.gold_amount;
-        e.progress = read(Achievements,h.id * 16 + TreasureHunter);
-    } else if (cell.type == RESOURCE || cell.type == CAMPFIRE) {
-        const bool fire = cell.type == CAMPFIRE;
-        goods.kind = fire ? GoodsFire : GoodsPile;
-        goods.resource = cachedMithril(&cell) ? NUM_RESOURCES :
-            fire ? int(cell.GetCampfireResource()) : int(cell.objectIndex);
-        if (unsigned(goods.resource) > NUM_RESOURCES)
-            return false;
-        goods.original = pileSize(&cell);
-        goods.unit = goods.resource == GOLD ? GOLD_PER_PILE_UNIT : 1;
-        goods.limit = fire ? SHRT_MAX : cell.IsCustomized() ? (1 << 19)-1 : INT_MAX / goods.unit;
-        e.progress = read(Achievements,h.id * 16 + Collector);
-    } else if (cell.type == CREATURE_BANK) {
-        goods.kind = GoodsBank;
-        goods.resource = GOLD;
-        goods.original = cell.get_creature_bank().resources[GOLD];
-        goods.limit = INT_MAX;
-    }
-    if (goods.original < 0 || goods.original > goods.limit)
-        return false;
-    goods.quantity = goods.original;
-    goods.movement = max(0,int(h.currMobility));
-    goods.saved = read(StepStart,h.id);
-    e.classes = hasCareers() && unsigned(h.hero_class) < kNumHeroClasses;
-    if (unsigned(h.hero_class) < kNumHeroClasses)
-        adventurer(&h,e.leader);
-    e.computer = !gpGame->IsHuman(h.playerOwner);
-    e.difficulty = gpGame->sSetup.difficulty;
-    e.sorcery = h.SSLevel[eSecSkillSorcery];
-    e.month = max(1,int(gpGame->month));
-    e.notices = human && goods.kind == GoodsPile && showMessage(h.playerOwner,SorceryNotice);
-    e.follow = follow;
-    copyText(e.name,sizeof(e.name),h.name);
-
-    // Every increase is in the units of the object. Additions reserved
-    // for pickup cannot be multiplied by a later listener.
-    int pending = 0;
-    Listener listener;
-    for (bool more = firstListener(onAdventureQuote,listener); more; more = nextListener(listener)) {
-        AdventureQuoteResult r = {0};
-        if (!emitOne(listener,e,r))
-            continue;
-        if ((r.refund && (goods.saved < goods.movement || r.refund > goods.saved-goods.movement-goods.refund)) ||
-            ((r.increase || r.atPickup) && goods.kind == GoodsNone)) {
-            rejectRequest(listener,"invalid offer increase or travel refund");
-            continue;
-        }
-        goods.refund += r.refund;
-        goods.quantity += min(r.increase,goods.limit-goods.quantity);
-        pending += min(r.atPickup,goods.limit-pending);
-        if (r.prompt[0])
-            copyText(goods.prompt,sizeof(goods.prompt),r.prompt);
-        if (r.notice[0]) {
-            copyText(goods.notice,sizeof(goods.notice),r.notice);
-            goods.noticeAmount = goods.quantity * goods.unit;
-        }
-    }
-    goods.quantity += min(pending,goods.limit-goods.quantity);
-    out = goods;
-    return true;
-}
-
-// A committed pickup uses the same quantity that EraseObj records.
-// A bank or fire keeps the increased stock for Complete to distribute.
-static void applyGoods(hero& h, NewmapCell& cell, const AdventureGoods& goods)
-{
-    if (goods.refund)
-        h.currMobility = goods.movement + goods.refund;
-    if (goods.kind == GoodsPile || goods.quantity != goods.original) {
-        if (goods.kind == GoodsFire || goods.kind == GoodsPile)
-            setPile(&cell,goods.quantity);
-        if (goods.kind == GoodsChest)
-            cell.treasure_info.gold_amount = goods.quantity;
-        if (goods.kind == GoodsBank)
-            cell.get_creature_bank().resources[GOLD] = goods.quantity;
-    }
-}
-
-void priceApproach(hero& h, NewmapCell& cell, const type_point& p, bool human, int origin, bool follow)
-{
-    AdventureGoods goods = {0};
-    if (quoteAdventure(goods,h,cell,p,human,origin,follow))
-        applyGoods(h,cell,goods);
-}
-
 AdventureVisit::AdventureVisit(const hero& h, const NewmapCell& cell, const type_point& point,
                                bool human, bool adjacent)
     : m_actor(MemoryActor::forHero(h.id,h.playerOwner)), m_outer(s_visit),
@@ -388,10 +287,10 @@ AdventureVisit::AdventureVisit(const hero& h, const NewmapCell& cell, const type
       m_x(point.x), m_y(point.y), m_z(point.z), m_kind(cell.type), m_subtype(cell.objectIndex),
       m_instance(cell.is_trigger ? int(cell.object_type_index) : -1),
       m_number(hasLink(cell) ? cell.extraInfo : -1), m_origin(adjacent ? 1 : m_outer ? 2 : 0),
-      m_outcome(OutcomeNormal), m_choice(0), m_beforeMana(h.mana), m_amount(-1),
+      m_outcome(OutcomeNormal), m_choice(0), m_beforeMana(h.mana),
       m_day(gpGame ? gpGame->get_current_turn() : 0),
       m_active(plugins() && unsigned(h.id) < kNumHeroes && unsigned(h.playerOwner) < kNumPlayers),
-      m_human(human), m_pickup(false), m_phase(Opening), m_flags(0),
+      m_human(human), m_phase(Opening), m_flags(0),
       m_mine(-1), m_owner(-1), m_spell(-1), m_skill(-1), m_mastery(0), m_town(-1),
       m_book(false), m_known(false), m_stocked(false)
 {
@@ -483,15 +382,6 @@ bool AdventureVisit::preparePile(hero*& h, NewmapCell*& cell)
     // when the option is off. This is the one authorized type change.
     m_subtype = cell->objectIndex;
     return true;
-}
-
-void AdventureVisit::approach(hero& h, NewmapCell& cell, bool follow) const
-{
-    // Ordinary pickups are priced in use(), after any fight or consent.
-    if (m_kind == RESOURCE || (m_kind == TREASURE_CHEST && !m_subtype && !cell.TreasureIsArtifact()))
-        return;
-    if (m_active && m_actor.current() && same(cell))
-        priceApproach(h,cell,type_point(m_x,m_y,m_z),m_human,m_origin,follow);
 }
 
 void AdventureVisit::refuse()
@@ -680,22 +570,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
     }
     if (change.mark == VisitMarkUsed || (change.mark == VisitMarkToday && !read(ShrineDay,index)))
         ++rows;
-    const AdventureGoods* pickup = change.mark == VisitMarkPickup && use ? &use->goods : NULL;
-    if (change.mark == VisitMarkPickup) {
-        const bool chest = pickup && pickup->kind == GoodsChest && cell->type == TREASURE_CHEST &&
-            !cell->objectIndex && !cell->TreasureIsArtifact() &&
-            int(cell->treasure_info.gold_amount) == pickup->original;
-        const bool pile = pickup && pickup->kind == GoodsPile && cell->type == RESOURCE &&
-            pickup->resource == (cachedMithril(cell) ? NUM_RESOURCES : int(cell->objectIndex)) &&
-            pileSize(cell) == pickup->original &&
-            change.payment.change[pickup->resource] == pickup->quantity * pickup->unit;
-        if ((!chest && !pile) || (pickup->refund && h->currMobility != pickup->movement)) {
-            rejectRequest(listener,"pickup changed before collection");
-            return false;
-        }
-        if (pile && cachedMithril(cell))
-            --rows;
-    }
     PendingMemory pending;
     if (!prepareMemory(listener,m_actor,memory,change.memory,pending,rows))
         return false;
@@ -706,16 +580,6 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
         if (shelf == 0)
             store(MarketSpell,first,offer.spells[1].id + 1);
         store(MarketSpell,first + 1,0);
-    }
-    if (pickup) {
-        // A converted pile must expose the visible subtype of the award.
-        if (pickup->kind == GoodsPile && pickup->resource == NUM_RESOURCES) {
-            store(MithrilCache,cell->object_type_index,0);
-            cell->objectIndex = m_subtype = NUM_RESOURCES;
-        }
-        applyGoods(*h,*cell,*pickup);
-        m_amount = pickup->quantity * pickup->unit;
-        m_pickup = true;
     }
     if (harvestEdits(change.harvest))
         applyHarvest(use->harvest,change.harvest,*cell,m_player);
@@ -736,7 +600,7 @@ bool AdventureVisit::commit(const Listener& listener, const AdventureOffer& offe
         h->AddSpell(offer.spells[shelf].id);
     // A pickup waits for EraseAndFizzle. End notices precede level choices.
     if (change.experience && refresh(h,cell,false))
-        h->GiveExperience(change.experience,!use || m_pickup ? DEFER_LEVEL_CHECK : CHECK_LEVEL_NOW,m_human);
+        h->GiveExperience(change.experience,!use ? DEFER_LEVEL_CHECK : CHECK_LEVEL_NOW,m_human);
     return true;
 }
 
@@ -764,7 +628,7 @@ bool validOffer(const AdventureUseResult& r)
     return !second;
 }
 
-int selectOption(const AdventureUseResult& r, bool human, const AdventureGoods& goods)
+int selectOption(const AdventureUseResult& r, bool human)
 {
     if (r.mode == AdventureGive)
         return 0;
@@ -776,13 +640,7 @@ int selectOption(const AdventureUseResult& r, bool human, const AdventureGoods& 
                answer == DIALOG_RETURN_DECLINE && r.options[1].id ? 1 : -1;
     }
     if (r.mode == AdventureSelect) {
-        const bool ordinary = goods.kind == GoodsChest && !goods.prompt[0];
-        if (ordinary && gpAdvManager) {
-            gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE,advManager::BOTTOM_VIEW_DEFAULT_TIME);
-            gpAdvManager->UpdBottomView(false,true,true);
-        }
-        return show(r,NORMAL_DIALOG_CHOOSE,ordinary ? NORMAL_DIALOG_SHOW_OR_TEXT : NORMAL_DIALOG_NO_SPECIAL)
-            == DIALOG_RETURN_CHOICE_2 ? 1 : 0;
+        return show(r,NORMAL_DIALOG_CHOOSE) == DIALOG_RETURN_CHOICE_2 ? 1 : 0;
     }
     std::vector<type_dialog_resource> pictures;
     for (int i = 0; i < 2; ++i)
@@ -796,7 +654,7 @@ int selectOption(const AdventureUseResult& r, bool human, const AdventureGoods& 
 
 bool AdventureVisit::use(bool collecting)
 {
-    if (m_phase == Finished || m_pickup || m_choice)
+    if (m_phase == Finished || m_choice)
         return false;
     if (!m_active || (!collecting && (m_kind == ARTIFACT || m_kind == SANCTUARY)))
         return true;
@@ -812,16 +670,6 @@ bool AdventureVisit::use(bool collecting)
 bool AdventureVisit::offer()
 {
     const type_point p(m_x,m_y,m_z);
-    AdventureGoods goods = {0};
-    hero* visitor;
-    NewmapCell* target;
-    if (!refresh(visitor,target))
-        return false;
-    if ((m_kind == RESOURCE || (m_kind == TREASURE_CHEST && !m_subtype && !target->TreasureIsArtifact())) &&
-        !quoteAdventure(goods,*visitor,*target,p,m_human,m_origin)) {
-        refuse();
-        return false;
-    }
     Listener listener;
     for (bool more = firstListener(onAdventureUse,listener); more; more = nextListener(listener)) {
         hero* h;
@@ -829,7 +677,6 @@ bool AdventureVisit::offer()
         if (!refresh(h,cell))
             return false;
         AdventureUse e = {{{0}}};
-        e.goods = goods;
         AdventureUseResult r = {0};
         r.pictures[0].kind = r.pictures[1].kind = r.pictures[2].kind = -1;
         r.options[0].receipt.kind = r.options[1].receipt.kind = -1;
@@ -863,7 +710,7 @@ bool AdventureVisit::offer()
                 show(r,NORMAL_DIALOG_DEFAULT);
             return false;
         }
-        const int chosen = selectOption(r,m_human,goods);
+        const int chosen = selectOption(r,m_human);
         if (chosen < 0) {
             m_outcome = OutcomeCancelled;
             return false;
@@ -889,7 +736,7 @@ bool AdventureVisit::offer()
         if (!commit(listener,e.offer,e.memory,option.change,&e)) {
             // A displayed choice already claimed this visit. A stale
             // selection cannot prompt again or fall back to a free reward.
-            if (crop || option.proceed || option.change.mark == VisitMarkPickup ||
+            if (crop || option.proceed || 
                 (m_human && r.mode != AdventureGive)) {
                 refuse();
                 return false;
@@ -926,7 +773,6 @@ void AdventureVisit::readProgress(AdventureEnd& e, const hero& h, NewmapCell& ce
     e.sameObject = same(cell);
     e.remaining = cell.type;
     AdventureProgress& p = e.progress;
-    p.scholar = read(Achievements,m_id*16 + MapScholar);
     p.previousFlags = int(m_flags);
     p.flags = int(usedPlaces(h,m_kind));
     p.spell = m_spell;
@@ -944,7 +790,6 @@ void AdventureVisit::readProgress(AdventureEnd& e, const hero& h, NewmapCell& ce
     if (unsigned(m_mine) < gpGame->minePool.size()) {
         p.owner = gpGame->minePool[m_mine].playerOwner;
         p.resource = gpGame->minePool[m_mine].type;
-        p.inspector = read(Achievements,m_id*16 + Inspector);
     }
     p.computer = !gpGame->IsHuman(m_player);
     p.difficulty = gpGame->sSetup.difficulty;
@@ -963,8 +808,7 @@ void AdventureVisit::readEncounter(AdventureEnd& e, hero& h) const
 
 bool AdventureVisit::validTask(const AdventureEnd& e, const AdventureEndResult& r) const
 {
-    if ((r.text[0] && !validIcon(r.picture)) || (r.gain && !handles(onAchievement)) ||
-        (r.gain && r.merit == Collector && (m_kind != RESOURCE || unsigned(m_subtype) > NUM_RESOURCES)) ||
+    if ((r.text[0] && !validIcon(r.picture)) ||
         (r.gift && (m_resolution == MonsterPending || m_claimed || m_gift < eArtifactCentaursAxe)) ||
         (r.forget && (r.task != VisitTaskMonsters || e.remaining == MONSTER)))
         return false;
@@ -999,11 +843,6 @@ void AdventureVisit::complete(const AdventureEndResult& r)
     }
     if (r.change.experience) {
         h->CheckLevel();
-        if (!refresh(h,cell,false))
-            return;
-    }
-    if (r.gain) {
-        achieve(h,Merit(r.merit),m_human,r.gain,m_kind == RESOURCE ? m_subtype : 0,max(0,m_amount));
         if (!refresh(h,cell,false))
             return;
     }
@@ -1051,8 +890,6 @@ void AdventureVisit::finish()
         e.visit.object = m_kind;
         e.visit.subtype = m_subtype;
         e.arrived = arrived;
-        e.collected = m_amount >= 0;
-        e.amount = max(0,m_amount);
         e.currentPlayer = m_player == giCurPlayer;
         e.outcome = m_outcome;
         e.choice = m_choice;
