@@ -170,11 +170,13 @@ struct TBarLayout {
 
 // By TResourceDisplay::ELayout; the map's bar starts as the wide one.
 const TBarLayout kBarLayouts[] = {
-    { 3, 575, 794, "aresbar.pcx", 0, 37, 84, 7, 30, 607, 180 },
-    { 7, 575, 738, "kresbar.pcx", 0, 29, 76, 3, 26, 555, 178 },
-    { 3, 575, 794, "aresbar.pcx", 0, 37, 84, 7, 30, 607, 180 },
-    { 5, 554, 738, "HD_kRes4.pcx", 2, 45, 101, 16, 29, 0, 0 },
-    { 5, 554, 738, "HD_kResB.pcx", 2, 45, 80, 16, 29, 0, 0 }
+    //  bar             background           text       icons       date
+    //  x    y  width   name            y    x  step    x  width     x  width
+    {   3, 575,   794, "aresbar.pcx",   0,  37,   84,   7,    30,  607,   180 },
+    {   7, 575,   738, "kresbar.pcx",   0,  29,   76,   3,    26,  555,   178 },
+    {   3, 575,   794, "aresbar.pcx",   0,  37,   84,   7,    30,  607,   180 },
+    {   5, 554,   738, "HD_kRes4.pcx",  2,  45,  101,  16,    29,    0,     0 },
+    {   5, 554,   738, "HD_kResB.pcx",  2,  45,   80,  16,    29,    0,     0 }
 };
 
 } // namespace
@@ -187,6 +189,8 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, ELayout layout)
     const i32 textY = 3;
     const i32 textHeight = 18;
     const i32 amountWidth = 50;
+    // The gold in the town's framed bar has a longer place.
+    const i32 townGoldWidth = amountWidth + 24;
     i32 i;
     for (i = 0; i < NUM_RESOURCES; ++i) {
         ResourceWidgets[i] = NULL;
@@ -230,9 +234,8 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, ELayout layout)
     AddWidget(BackgroundWidget, APPEND_PRIORITY);
 
     for (i = 0; i < NUM_RESOURCES; ++i) {
-        // The gold in the town's framed bar has a longer place.
         const i32 textWidth = layout == BAR_FRAMED_TOWN && i == NUM_RESOURCES - 1
-            ? amountWidth + 24 : amountWidth;
+            ? townGoldWidth : amountWidth;
         ResourceWidgets[i] = new textWidget(
             bar.textX + i * bar.spacing, textY, textWidth, textHeight, NULL,
             "smalfont.fnt", font::WHITE,
