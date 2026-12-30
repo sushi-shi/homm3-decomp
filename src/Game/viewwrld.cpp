@@ -1524,7 +1524,7 @@ void TViewWorldWindow::update_view_world(message& msg)
     gpWindowManager->UpdateScreen();
 }
 
-void TViewWorldWindow::update_radar(i32 mrx, i32 mry, double fRadarDivisor)
+void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
 {
     i32 rx = gpAdvManager->advWindow->RadarWidget->x;
     i32 ry = gpAdvManager->advWindow->RadarWidget->y;
@@ -1591,7 +1591,7 @@ i32 TViewWorldWindow::WindowHandler(message& msg)
             if (msg.codeY == RADAR_ID) {
                 if (viewable_width == MAP_WIDTH && viewable_height == MAP_HEIGHT)
                     break;
-                const double radarDivisor = RadarPixelsPerTile();
+                const float radarDivisor = RadarPixelsPerTile();
                 i32 mouseX = msg.mouseX;
                 i32 mouseY = msg.mouseY;
                 update_radar(mouseX, mouseY, radarDivisor);

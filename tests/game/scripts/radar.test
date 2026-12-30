@@ -6,7 +6,8 @@ dump frame surface mask 0 0 625 600 mask 625 175 175 425
 key u
 wait idle 500
 dump frame underground mask 0 0 625 600 mask 625 175 175 425
-# A click on every fourth pixel is rounded down to the square before.
+# A click on every fourth pixel goes to the square shown there. (In the HD mod
+# it is rounded down to the square before.)
 click 694 98
 wait idle 500
 dump frame clicked mask 0 0 625 600 mask 625 175 175 425

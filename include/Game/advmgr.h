@@ -80,7 +80,7 @@ extern const char* gTerrainNames[];
 // the real view's size.
 bool HasHDRadar();
 // How many of the radar's 144 pixels a tile of the map takes.
-double RadarPixelsPerTile();
+float RadarPixelsPerTile();
 extern i32 giCurWatchPlayer;
 // The player whose knowledge and riches the map's texts, right-click boxes
 // and panels show. The original takes the player on turn: while the
