@@ -7,6 +7,7 @@
 #include "fixed_ints.h"
 #include "heroid.h"
 #include "playercount.h"
+#include "rmg_mirror.h"
 #include "town_type.h"
 class TAbstractFile;
 class type_progress_bar;
@@ -120,6 +121,11 @@ public:
     bool m_hdPlusRules;
     // A sum of ERmgLeftOutObjects, for HD+'s generator.
     u32 m_leftOutObjects;
+    // Make a mirrored map (rmg_mirror.h): the players counted here are
+    // those of both levels, and m_levels does not matter.
+    bool m_mirrored;
+    // After make_map, the portals of a mirrored map that lead across.
+    TMirrorPortals m_mirrorPortals;
     // The seed to generate from; 0 takes the time.
     i32 m_seed;
 

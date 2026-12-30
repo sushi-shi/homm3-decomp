@@ -129,6 +129,7 @@ target_sources(MapEditor PRIVATE
   ResourceQuantitiesDlg.cpp
   RiverToolkit.cpp
   rmg.cpp
+  rmg_mirror.cpp
   rmg_river.cpp
   rmg_road.cpp
   rmg_support.cpp

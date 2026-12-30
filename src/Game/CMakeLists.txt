@@ -124,6 +124,7 @@ target_sources(Heroes3 PRIVATE
   quickinfowindow.cpp
   quicktownwindow.cpp
   ../Editor/rmg.cpp
+  ../Editor/rmg_mirror.cpp
   ../Editor/random_object_placer.cpp
   recruit.cpp
   remote.cpp
