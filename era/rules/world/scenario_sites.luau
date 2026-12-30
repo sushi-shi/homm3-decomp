@@ -28,7 +28,8 @@ end
 -- Ordinary chests hold up to 2,000 gold when the map begins.
 local function richChests(_: E.MapPrepared, _r: E.MapPreparedResult)
     for _, chest in ipairs(game:objects(C.object.treasureChest)) do
-        if chest.subtype ~= 0 or (chest.artifact or -1) >= 0 or chest.amount > 2000 then continue end
+        if chest.subtype ~= C.chest.ordinary or (chest.artifact or -1) >= 0
+            or chest.amount > 2000 then continue end
         local rank: C.Row = Draw.prizeRank(2)
         if rank > 0 then
             -- Each chest stores its purse in multiples of 500 gold.
@@ -66,7 +67,7 @@ local function invite(home: W.Object, unit: C.Creature)
     })
     local empty: C.Row = 0
     for slot = 3, 1, -1 do
-        if home:unit(slot) == -1 then empty = slot end
+        if home:unit(slot) == U.none then empty = slot end
     end
     if count == 0 or empty == 0 then return end
 
@@ -107,7 +108,7 @@ end
 local function residents(_: E.MapPrepared, _r: E.MapPreparedResult)
     for _, home in ipairs(game:objects(C.object.creatureGenerator1)) do
         if Settlements.convert(home) or home.owner then continue end
-        local first = game:creature(home:unit(0) or -1)
+        local first = game:creature(home:unit(0) or U.none)
         if not first then continue end
         local host = first.id
         if G.enabled("upgraded_dwellings") then host = improve(home, first) end

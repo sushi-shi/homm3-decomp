@@ -5,12 +5,11 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local game = W.game
 
-local artifact, campfire, pond, bank, dwelling, marletto, utopia = 5, 12, 14, 16, 17, 23, 25
-local faerieRing, idol, leanTo, garden, landmark, flag, refugeeCamp, resource = 28, 38, 39, 55, 63, 64, 78, 79
-local sanctuary, seaChest, crypt, shrineOne, shrineTwo, shrineThree, scroll = 80, 82, 84, 88, 89, 90, 93
-local tavern, temple, thieves, learningStone, chest, factory, warSchool, windmill, witchHut, guild =
-    95, 96, 97, 100, 101, 106, 107, 112, 113, 213
-local any, sand, grass, snow, underground = -1, 1, 2, 3, 6
+local O, bank, dwelling, landmark, terrain = C.object, C.bank, C.dwelling, C.landmark, C.terrain
+-- The kinds of most sites, and the ground of those that may stand anywhere.
+local creatureBank, creatureGenerator1, pyramid, treasureChest = O.creatureBank, O.creatureGenerator1, O.pyramid,
+    O.treasureChest
+local any = terrain.none
 local every = -1 -- the subtype of a source that takes all objects of its kind
 
 type Source = {object: C.Object, subtype: number, percent: C.Amount}
@@ -44,156 +43,163 @@ end
 local passes: {Pass} = {
     {
         sources = {
-            from(shrineOne, every, 60), from(learningStone, every, 20), from(witchHut, every, 15),
-            from(windmill, every, 10)
+            from(O.shrine1, every, 60), from(O.trainingGrounds, every, 20), from(O.witchHut, every, 15),
+            from(O.windmill, every, 10)
         },
         sites = {
-            site("arcane_tower", landmark, 9, "single", any, 0),
-            site("magic_mushrooms", landmark, 14, "single", any, 0),
-            site("magic_mushrooms", landmark, 18, "single", any, 0),
-            site("magic_mushrooms", landmark, 23, "single", any, 1),
-            site("magic_mushrooms", landmark, 29, "single", any, 0),
-            site("living_skull", landmark, 50, "single", any, 1),
-            site("potion_fountains", landmark, 48, "single", any, 0),
-            site("alms_house", landmark, 24, "single", snow, 0),
-            site("death_chamber", landmark, 15, "single", any, 0),
-        },
-    },
-    {
-        sources = {from(bank, 1, 80), from(garden, 0, 80), from(crypt, 0, 80)},
-        sites = {
-            site("wild_dwellings", dwelling, 91, "both", any, 0),
-            site("wild_dwellings", dwelling, 99, "left", any, 1),
-            site("wild_banks", bank, 20, "both", any, 1),
-            site("junk_merchant", landmark, 8, "both", any, 2),
-            site("potion_fountains", landmark, 2, "both", any, 1),
-            site("mysterious_dwelling", landmark, 3, "both", any, 0),
-            site("adventure_cave", landmark, 57, "both", any, 0),
-            site("artificer", landmark, 52, "both", any, 0),
-            site("freelancers", guild, 0, "both", any, 0),
+            site("arcane_tower", pyramid, landmark.tower, "single", any, wall.none),
+            site("magic_mushrooms", pyramid, landmark.air, "single", any, wall.none),
+            site("magic_mushrooms", pyramid, landmark.water, "single", any, wall.none),
+            site("magic_mushrooms", pyramid, landmark.earth, "single", any, wall.behind),
+            site("magic_mushrooms", pyramid, landmark.fire, "single", any, wall.none),
+            site("living_skull", pyramid, landmark.skull, "single", any, wall.behind),
+            site("potion_fountains", pyramid, landmark.berserker, "single", any, wall.none),
+            site("alms_house", pyramid, landmark.alms, "single", terrain.snow, wall.none),
+            site("death_chamber", pyramid, landmark.chamber, "single", any, wall.none),
         },
     },
     {
-        sources = {from(bank, 3, 70), from(bank, 2, 70), from(flag, every, 75), from(marletto, every, 25)},
+        sources = {from(creatureBank, bank.dwarf, 80), from(O.mysticalGarden, 0, 80), from(O.sepulcher, 0, 80)},
         sites = {
-            site("wild_banks", bank, 11, "left", any, 1),
-            site("school_of_wizardry", landmark, 62, "left", any, 0),
-            site("emerald_tower", landmark, 65, "left", any, 0),
-            site("wild_dwellings", dwelling, 94, "left", any, 0),
-            site("wild_dwellings", dwelling, 96, "left", any, 0),
-            site("wild_dwellings", dwelling, 98, "left", any, 0),
-            site("commander_sanctuary", sanctuary, 0, "left", any, 0),
-        },
-    },
-    {
-        sources = {from(bank, 3, 40), from(bank, 2, 40), from(flag, every, 50), from(marletto, every, 10)},
-        sites = {
-            site("elite_dwellings", dwelling, 80, "left", any, 0),
-            site("elite_dwellings", dwelling, 82, "left", any, 1),
-            site("elite_dwellings", dwelling, 83, "left", any, 0),
-            site("elite_dwellings", dwelling, 85, "left", any, 0),
-            site("elite_dwellings", dwelling, 86, "left", any, 0),
-            site("elite_dwellings", dwelling, 88, "left", any, 0),
+            site("wild_dwellings", creatureGenerator1, dwelling.gorynych, "both", any, wall.none),
+            site("wild_dwellings", creatureGenerator1, dwelling.hellSteed, "left", any, wall.behind),
+            site("wild_banks", creatureBank, bank.grotto, "both", any, wall.behind),
+            site("junk_merchant", pyramid, landmark.merchant, "both", any, wall.beside),
+            site("potion_fountains", pyramid, landmark.venus, "both", any, wall.behind),
+            site("mysterious_dwelling", pyramid, landmark.dwelling, "both", any, wall.none),
+            site("adventure_cave", pyramid, landmark.cave, "both", any, wall.none),
+            site("artificer", pyramid, landmark.workshop, "both", any, wall.none),
+            site("freelancers", O.freelancersGuild, 0, "both", any, wall.none),
         },
     },
     {
         sources = {
-            from(bank, 4, 70), from(bank, 0, 70), from(bank, 5, 70), from(temple, every, 75),
-            from(factory, every, 75), from(faerieRing, every, 75), from(pond, every, 80),
-        },
+            from(creatureBank, bank.imp, 70), from(creatureBank, bank.griffin, 70), from(O.rallyFlag, every, 75),
+            from(O.defenseTower, every, 25)},
         sites = {
-            site("wild_dwellings", dwelling, 89, "right", underground, 0),
-            site("wild_dwellings", dwelling, 90, "right", snow, 0),
-            site("wild_dwellings", dwelling, 92, "right", any, 0),
-            site("wild_dwellings", dwelling, 93, "right", any, 0),
-            site("wild_dwellings", dwelling, 95, "right", snow, 1),
-            site("wild_dwellings", dwelling, 97, "right", any, 0),
-            site("wild_dwellings", dwelling, 100, "right", any, 0),
-            site("wild_banks", bank, 12, "right", snow, 1),
-            site("wild_banks", bank, 17, "right", any, 0),
-            site("wild_banks", bank, 18, "right", any, 0),
-            site("sphinxes", landmark, 10, "right", sand, 0),
-            site("sphinxes", landmark, 13, "right", snow, 0),
-            site("sphinxes", landmark, 12, "right", grass, 0),
-            site("transformation_altar", landmark, 20, "right", any, 0),
-            site("tavern_gambling", tavern, 0, "right", any, 0),
+            site("wild_banks", creatureBank, bank.huntingLodge, "left", any, wall.behind),
+            site("school_of_wizardry", pyramid, landmark.school, "left", any, wall.none),
+            site("emerald_tower", pyramid, landmark.sacrifice, "left", any, wall.none),
+            site("wild_dwellings", creatureGenerator1, dwelling.warZealot, "left", any, wall.none),
+            site("wild_dwellings", creatureGenerator1, dwelling.sylvanCentaur, "left", any, wall.none),
+            site("wild_dwellings", creatureGenerator1, dwelling.werewolf, "left", any, wall.none),
+            site("commander_sanctuary", O.sanctuary, 0, "left", any, wall.none),
         },
     },
     {
         sources = {
-            from(bank, 4, 25), from(bank, 0, 25), from(bank, 5, 25),
-            from(faerieRing, every, 40), from(pond, every, 60)
-        },
+            from(creatureBank, bank.imp, 40), from(creatureBank, bank.griffin, 40), from(O.rallyFlag, every, 50),
+            from(O.defenseTower, every, 10)},
         sites = {
-            site("elite_dwellings", dwelling, 81, "right", any, 0),
-            site("elite_dwellings", dwelling, 84, "right", any, 0),
-            site("elite_dwellings", dwelling, 87, "right", any, 0),
-        },
-    },
-    {
-        sources = {from(leanTo, every, 10)},
-        sites = {site("elite_dwellings", dwelling, 62, "left", snow, 0)},
-    },
-    {
-        sources = {from(refugeeCamp, every, 10), from(thieves, every, 30)},
-        sites = {site("elite_dwellings", dwelling, 63, "left", any, 0)},
-    },
-    {
-        sources = {from(seaChest, every, 20)},
-        sites = {site("wild_banks", bank, 19, "single", any, 0)},
-    },
-    {
-        sources = {from(utopia, every, 40)},
-        sites = {
-            site("palace_of_dreams", landmark, 33, "dreams", any, 0),
-            site("battle_academy", landmark, 32, "academy", any, 0),
+            site("elite_dwellings", creatureGenerator1, dwelling.supremeArchangel, "left", any, wall.none),
+            site("elite_dwellings", creatureGenerator1, dwelling.lordOfThunder, "left", any, wall.behind),
+            site("elite_dwellings", creatureGenerator1, dwelling.hellBaron, "left", any, wall.none),
+            site("elite_dwellings", creatureGenerator1, dwelling.darknessDragon, "left", any, wall.none),
+            site("elite_dwellings", creatureGenerator1, dwelling.ghostBehemoth, "left", any, wall.none),
+            site("elite_dwellings", creatureGenerator1, dwelling.sacredPhoenix, "left", any, wall.none),
         },
     },
     {
-        sources = {from(warSchool, every, 60)},
+        sources = {
+            from(creatureBank, bank.medusa, 70), from(creatureBank, bank.cyclops, 70),
+            from(creatureBank, bank.naga, 70), from(O.temple, every, 75), from(O.warMachineFactory, every, 75),
+            from(O.faerieRing, every, 75), from(O.cloverField, every, 80),
+        },
         sites = {
-            site("summoning_stones", landmark, 21, "both", any, 1),
-            site("mirror", landmark, 66, "left", any, 1),
+            site("wild_dwellings", creatureGenerator1, dwelling.lavaSharpshooter, "right", terrain.subterranean,
+                wall.none),
+            site("wild_dwellings", creatureGenerator1, dwelling.arcticSharpshooter, "right", terrain.snow, wall.none),
+            site("wild_dwellings", creatureGenerator1, dwelling.nightmare, "right", any, wall.none),
+            site("wild_dwellings", creatureGenerator1, dwelling.fireMessenger, "right", any, wall.none),
+            site("wild_dwellings", creatureGenerator1, dwelling.santaGremlin, "right", terrain.snow, wall.behind),
+            site("wild_dwellings", creatureGenerator1, dwelling.sorceress, "right", any, wall.none),
+            site("wild_dwellings", creatureGenerator1, dwelling.dracolich, "right", any, wall.none),
+            site("wild_banks", creatureBank, bank.snowGrotto, "right", terrain.snow, wall.behind),
+            site("wild_banks", creatureBank, bank.transylvanianTavern, "right", any, wall.none),
+            site("wild_banks", creatureBank, bank.homeOfTheBat, "right", any, wall.none),
+            site("sphinxes", pyramid, landmark.firstSphinx, "right", terrain.sand, wall.none),
+            site("sphinxes", pyramid, landmark.fourthSphinx, "right", terrain.snow, wall.none),
+            site("sphinxes", pyramid, landmark.thirdSphinx, "right", terrain.grass, wall.none),
+            site("transformation_altar", pyramid, landmark.altar, "right", any, wall.none),
+            site("tavern_gambling", O.tavern, 0, "right", any, wall.none),
+        },
+    },
+    {
+        sources = {
+            from(creatureBank, bank.medusa, 25), from(creatureBank, bank.cyclops, 25),
+            from(creatureBank, bank.naga, 25), from(O.faerieRing, every, 40), from(O.cloverField, every, 60)
+        },
+        sites = {
+            site("elite_dwellings", creatureGenerator1, dwelling.diamondDragon, "right", any, wall.none),
+            site("elite_dwellings", creatureGenerator1, dwelling.bloodDragon, "right", any, wall.none),
+            site("elite_dwellings", creatureGenerator1, dwelling.hellHydra, "right", any, wall.none),
+        },
+    },
+    {
+        sources = {from(O.leanTo, every, 10)},
+        sites = {site("elite_dwellings", creatureGenerator1, dwelling.azureDragon, "left", terrain.snow, wall.none)},
+    },
+    {
+        sources = {from(O.refugeeCamp, every, 10), from(O.thievesDen, every, 30)},
+        sites = {site("elite_dwellings", creatureGenerator1, dwelling.crystalDragon, "left", any, wall.none)},
+    },
+    {
+        sources = {from(O.seaChest, every, 20)},
+        sites = {site("wild_banks", creatureBank, bank.lostBottle, "single", any, wall.none)},
+    },
+    {
+        sources = {from(O.dragonCity, every, 40)},
+        sites = {
+            site("palace_of_dreams", pyramid, landmark.palace, "dreams", any, wall.none),
+            site("battle_academy", pyramid, landmark.academy, "academy", any, wall.none),
+        },
+    },
+    {
+        sources = {from(O.warSchool, every, 60)},
+        sites = {
+            site("summoning_stones", pyramid, landmark.stones, "both", any, wall.behind),
+            site("mirror", pyramid, landmark.mirror, "left", any, wall.behind),
         },
     },
     {
         afterGeneration = true,
-        sources = {from(chest, 0, 50)},
+        sources = {from(treasureChest, C.chest.ordinary, 50)},
         sites = {
-            site("trapped_chests", chest, 1, "single", any, 0),
-            site("deed_chests", chest, 5, "single", any, 0),
+            site("trapped_chests", treasureChest, C.chest.trapped, "single", any, wall.none),
+            site("deed_chests", treasureChest, C.chest.deed, "single", any, wall.none),
         },
     },
     {
         afterGeneration = true,
-        sources = {from(scroll, every, 10)},
-        sites = {site("spellbook", artifact, 0, "single", any, 0)},
+        sources = {from(O.spellScroll, every, 10)},
+        sites = {site("spellbook", O.artifact, C.item.spellbook, "single", any, wall.none)},
     },
     {
         afterGeneration = true,
-        sources = {from(bank, 6, 80)},
+        sources = {from(creatureBank, bank.dragonfly, 80)},
         sites = {
-            site("thin_hives", windmill, 0, "single", any, 0),
-            site("thin_hives", witchHut, 0, "single", any, 0),
-            site("thin_hives", campfire, 0, "single", any, 0),
+            site("thin_hives", O.windmill, 0, "single", any, wall.none),
+            site("thin_hives", O.witchHut, 0, "single", any, wall.none),
+            site("thin_hives", O.campfire, 0, "single", any, wall.none),
         },
     },
     {
         afterGeneration = true,
         sources = {
-            from(resource, 1, 10), from(resource, 3, 10), from(resource, 4, 10),
-            from(resource, 5, 10), from(scroll, every, 20)
+            from(O.resource, C.resource.mercury, 10), from(O.resource, C.resource.sulfur, 10),
+            from(O.resource, C.resource.crystal, 10), from(O.resource, C.resource.gems, 10),
+            from(O.spellScroll, every, 20)
         },
         sites = {
-            site("power_stones", chest, 7, "single", any, 0),
-            site("power_stones", chest, 8, "single", any, 0),
-            site("power_stones", chest, 9, "single", any, 0),
-            site("power_stones", chest, 10, "single", any, 0),
+            site("power_stones", treasureChest, C.chest.magicStone, "single", any, wall.none),
+            site("power_stones", treasureChest, C.chest.attackStone, "single", any, wall.none),
+            site("power_stones", treasureChest, C.chest.defenseStone, "single", any, wall.none),
+            site("power_stones", treasureChest, C.chest.speedStone, "single", any, wall.none),
         },
     },
     {
-        sources = {from(shrineTwo, every, 40), from(shrineThree, every, 40), from(idol, every, 50)},
-        sites = {site("forgotten_shrine", landmark, 22, "single", any, 0)},
+        sources = {from(O.shrine2, every, 40), from(O.shrine3, every, 40), from(O.idolOfFortune, every, 50)},
+        sites = {site("forgotten_shrine", pyramid, landmark.shrine, "single", any, wall.none)},
     },
 }
 
@@ -235,10 +241,10 @@ end
 local function suits(old: W.Object, source: C.Object, dest: Site): boolean
     local ground = old.square
     if not ground or dest.terrain >= 0 and dest.terrain ~= ground.terrain then return false end
-    if source == utopia and ground.water then return false end
-    if source == seaChest and not bottleFits(old) then return false end
-    if dest.wall == 2 then return closed(old, -2, 0) end
-    if dest.wall == 0 then return true end
+    if source == O.dragonCity and ground.water then return false end
+    if source == O.seaChest and not bottleFits(old) then return false end
+    if dest.wall == wall.beside then return closed(old, -2, 0) end
+    if dest.wall == wall.none then return true end
     local left = dest.footprint == "left" or dest.footprint == "both"
     local right = dest.footprint == "right" or dest.footprint == "both"
     return closed(old, 0, -1) and (not left or closed(old, -1, -1)) and (not right or closed(old, 1, -1))
@@ -265,39 +271,38 @@ local function coveredGaps(old: W.Object, footprint: Footprint): {W.Square}
     return covered
 end
 
-local stump, log = C.object.terrainStump, C.object.terrainLog
+local stump, log = O.terrainStump, O.terrainLog
 local function fill(square: W.Square)
     if square.blocked or square.entrance then return end
     local above = square.object
-    if above and (above.kind == C.object.event or above.kind == C.object.hero or above.kind == C.object.boat) then return end
+    if above and (above.kind == O.event or above.kind == O.hero or above.kind == O.boat) then return end
     square:place(if G.roll(0, 1) == 1 then stump else log, 0)
 end
 
 -- What the replacement holds.
 local function furnish(new: W.Object, lessons: {C.Skill})
-    if new.kind == windmill or new.kind == campfire then
+    if new.kind == O.windmill or new.kind == O.campfire then
         new.resource = G.roll(C.resource.wood, C.resource.gems)
-        new.amount = if new.kind == windmill then 3 + G.roll(0, 3) else 6
-    elseif new.kind == witchHut then
+        new.amount = if new.kind == O.windmill then 3 + G.roll(0, 3) else 6
+    elseif new.kind == O.witchHut then
         new.lesson = lessons[1 + G.roll(0, #lessons - 1)]
     end
 end
 
 -- An authored pickup, a chest of artifacts or a large purse stays.
 local function replaceable(old: W.Object): boolean
-    if old.goal and old.kind == resource or old.custom then return false end
-    if old.kind == chest then return old.artifact < 0 and old.amount <= 2000 end
-    return old.kind ~= seaChest or old.artifact < 0
+    if old.goal and old.kind == O.resource or old.custom then return false end
+    if old.kind == treasureChest then return old.artifact < 0 and old.amount <= 2000 end
+    return old.kind ~= O.seaChest or old.artifact < 0
 end
 
-local dwellingsWin = 8 -- the victory condition of flagging every dwelling
 local function replaceSource(old: W.Object, chance: C.Amount, sites: {Site}, lessons: {C.Skill})
     if not replaceable(old) or G.roll(0, 99) >= chance then return end
     -- Draw from the legal candidates. A single missing picture or a different
     -- wall does not prevent other conversions on this square.
     local choices: {Site} = {}
     for _, dest in ipairs(sites) do
-        if dest.object == dwelling and game.victory == dwellingsWin then continue end
+        if dest.object == creatureGenerator1 and game.victory == C.victory.flagAllCreatureGenerators then continue end
         if suits(old, old.kind, dest) and old:fits(dest.object, dest.subtype) then table.insert(choices, dest) end
     end
     while #choices > 0 do
@@ -305,7 +310,7 @@ local function replaceSource(old: W.Object, chance: C.Amount, sites: {Site}, les
         local dest = choices[pick]
         choices[pick] = choices[#choices]
         table.remove(choices)
-        if dest.object == witchHut and #lessons == 0 then continue end
+        if dest.object == O.witchHut and #lessons == 0 then continue end
         local covered = coveredGaps(old, dest.footprint)
         if old:replace(dest.object, dest.subtype) then
             furnish(old, lessons)
@@ -317,7 +322,7 @@ end
 
 local function applies(dest: Site, dense: string?, commanders: boolean): boolean
     if not G.enabled(dest.feature) or (not dense and dest.feature ~= "thin_hives") then return false end
-    local stones = dest.object == sanctuary or (dest.object == chest and dest.subtype >= 7)
+    local stones = dest.object == O.sanctuary or (dest.object == treasureChest and dest.subtype >= C.chest.magicStone)
     return commanders or not stones
 end
 
@@ -327,7 +332,7 @@ local function run(first: number, last: number)
     -- The generator of random maps has already placed the extra sites.
     local placed = game.generated and G.enabled("world_generation")
     local lessons: {C.Skill} = {}
-    for id = 0, 27 do
+    for id = 0, C.skill.last do
         local skill = game:skill(id)
         if skill and not skill.banned and id ~= C.skill.necromancy then table.insert(lessons, id) end
     end
@@ -341,7 +346,7 @@ local function run(first: number, last: number)
         if #sites == 0 then continue end
         for _, source in ipairs(pass.sources) do
             local chance = 100 * source.percent
-            if source.object == bank and source.subtype == 6 then
+            if source.object == creatureBank and source.subtype == bank.dragonfly then
                 chance = G.measure("chance", chance, {of = "thin_hives"})
             end
             if dense then chance = G.measure("chance", chance, {of = dense}) end

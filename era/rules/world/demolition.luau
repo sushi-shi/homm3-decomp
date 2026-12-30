@@ -18,7 +18,7 @@ local game, ui = W.game, W.ui
 local building, picture, resource, ghost = C.building, C.picture, C.resource, C.creature.ghost
 local words = T.demolition
 
-local wrecked, haunted = 3, 4
+local wrecked, haunted = C.townLook.ruined, C.townLook.haunted
 local stage = State.town("demolition.stage") :: State.Saved<W.Town, C.TownLook>
 local date = State.town("demolition.date")
 local count = State.town("demolition.count") -- buildings torn down on that date
@@ -35,11 +35,8 @@ local line = table.freeze({
     chooseFaction = 14, moreSalvage = 15, dailyLimit = 16, visitorRequired = 17, noMovement = 18, armyTooWeak = 19,
     ruinClosed = 22, ruinOpen = 23, inexperienced = 30, recoverGrail = 31, packFull = 32, ruinBlocked = 33,
 })
--- The columns of that table.
-type Message = number
-local message = table.freeze({text = 0})
 local function text(row: Line): string
-    return game:cell("zmess00.txt", row, 0 :: Message) or ""
+    return game:cell("zmess00.txt", row, 0) or ""
 end
 
 local function say(row: Line, pictures: {number}?)
@@ -66,11 +63,9 @@ end
 -- cost, the movement for a battle and the gold for saving the Grail.
 type Term = number
 local term = table.freeze({dailyLimit = 1, cost = 2, effort = 3, grail = 4})
--- Its columns. The cost has one for each building of a day. The other rows
--- have the first one only.
-type Turn = number
-local turn = table.freeze({first = 1})
-local function common(row: Term, place: Turn): number
+-- The cost has a column for each building of a day. The other rows have the
+-- first one only.
+local function common(row: Term, place: C.Amount): number
     return number("ztcommn.txt", row, place)
 end
 
@@ -107,7 +102,7 @@ local function emptied(town: W.Town, hero: W.Hero, player: W.Player, dwelling: C
     local left = if dwelling >= 0 then town:recruits(dwelling) else 0
     local kind = if left > 0 then town:unit(dwelling) else -1
     if kind < 0 then return true end
-    local price = left * number("ztbatle.txt", dwelling + 2, 5 :: Home)
+    local price = left * number("ztbatle.txt", dwelling + 2, home.cost)
     local crowd = {picture.monster, kind + left * 65536}
     local offer = {resource.gold, price, crowd[1], crowd[2]}
     if player:resource(resource.gold) < price then
@@ -118,7 +113,7 @@ local function emptied(town: W.Town, hero: W.Hero, player: W.Player, dwelling: C
         return true
     end
     if not ui:ask(text(line.fightInhabitants), crowd) then return false end
-    local effort = if game.fastBuilding then 0 else common(3, 1)
+    local effort = if game.fastBuilding then 0 else common(term.effort, 1)
     if hero.movement < effort then
         say(line.noMovement)
         return false
@@ -159,7 +154,7 @@ end
 
 -- The Grail goes into the hero's backpack.
 local function dismantle(hero: W.Hero, player: W.Player, extra: number): "carried" | "left" | "stopped"
-    local price = common(4, 1)
+    local price = common(term.grail, 1)
     if not ui:ask(text(line.recoverGrail), {resource.gold, price, picture.artifact, C.item.holyGrail}) then
         return "left"
     end
@@ -224,13 +219,13 @@ local heir = table.freeze({town = 1, hero = 2})
 -- Another faction may move into the ruin with its hero. The choice is only a
 -- proposal until the visitor qualifies and pays.
 local function newFaction(town: W.Town, hero: W.Hero): C.Faction?
-    if hero.specialty == C.specialty.woG and hero.specialtySubject == 2 :: C.Subject then return anyFaction() end
+    if hero.specialty == C.specialty.woG and hero.specialtySubject == C.subject.towns then return anyFaction() end
     local own: C.Faction = hero.profession // 2
     if own == town.faction then return own end
     local answer: Heir? = ui:choose(text(line.chooseFaction), {
         picture.buildingTt0 + town.faction, building.villageHall, picture.buildingTt0 + own, building.villageHall,
     }, false)
-    return if answer == 1 then town.faction else own
+    return if answer == heir.town then town.faction else own
 end
 
 -- Halls, forts and guilds fall back to the stage before. Of anything else
@@ -260,9 +255,9 @@ local function raze(town: W.Town)
 end
 
 local function mend(town: W.Town)
-    stage:set(town, 0)
+    stage:set(town, C.townLook.whole)
     ghosts:set(town, 0)
-    town.look = 0
+    town.look = C.townLook.whole
     town.closed = false
 end
 
@@ -309,7 +304,7 @@ local function qualified(town: W.Town, id: C.Building, before: C.Amount): boolea
         say(line.visitorRequired)
         return false
     end
-    if not game.fastBuilding and before >= common(1, 1) then
+    if not game.fastBuilding and before >= common(term.dailyLimit, 1) then
         say(line.dailyLimit)
         return false
     end
@@ -366,7 +361,7 @@ local function demolish(e: E.Clicked, r: E.ClickedResult)
     local before = if date:get(town) == game.day then count:get(town) else 0
     if not qualified(town, id, before) then return end
     local hero = assert(town.visitor)
-    local step = common(2, before + 1)
+    local step = common(term.cost, before + 1)
     local price = step + demand(faction, id, column.cost)
     local grail = if id == building.holyGrail then dismantle(hero, player, step) else "left"
     if grail == "stopped" then return end
@@ -466,7 +461,7 @@ local function repaired(e: E.Constructed, _: E.ConstructedResult)
         if hero then
             if ghosts:on(town) then hero.army:add(ghost, ghosts:get(town)) end
             local own: C.Faction = hero.profession // 2
-            if own < 9 and own ~= town.faction then
+            if own < C.faction.count and own ~= town.faction then
                 town:demolish(building.blacksmith)
                 town:become(own)
             end

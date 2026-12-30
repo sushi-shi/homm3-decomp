@@ -4,12 +4,12 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Draw = require("./world_draws")
-local U, S, R = C.creature, C.skill, C.resource
+local U, S, R, fate = C.creature, C.skill, C.resource, C.fate
 local game = W.game
 
 -- Higher difficulties burden a person more.
 local function burdened(owner: W.Player?): boolean
-    return Draw.succeeds("random_starts", if owner and owner.human then 1 :: Draw.Owner else 0 :: Draw.Owner,
+    return Draw.succeeds("random_starts", if owner and owner.human then Draw.owner.person else Draw.owner.computer,
         game.difficulty)
 end
 
@@ -30,13 +30,15 @@ local function buildings(_: E.MapPrepared, _: E.MapPreparedResult)
             local town = object.town
             if not town or town.goal or not burdened(town.owner) then continue end
             local faction = town.faction
-            local pick: Ban = G.roll(0, 8)
-            if pick == 0 then
-                town:forbid(if faction == 0 then 3 elseif faction == 6 or faction == 7 then 2 else 4)
-            elseif pick == 1 then
-                town:forbid(if faction == 7 then 22 else 15)
+            local pick: Ban = G.roll(ban.guild, ban.tierSeven)
+            if pick == ban.guild then
+                town:forbid(if faction == C.faction.castle then C.building.mageGuild4
+                    elseif faction == C.faction.stronghold or faction == C.faction.fortress then C.building.mageGuild3
+                    else C.building.mageGuild5)
+            elseif pick == ban.silo then
+                town:forbid(if faction == C.faction.fortress then C.building.glyphsOfFear else C.building.resourceSilo)
             else
-                town:forbid(35 + pick)
+                town:forbid(35 + pick) -- the upgraded dwelling of the tier
             end
         end
     end
@@ -44,10 +46,20 @@ end
 
 -- Visit prohibitions leave compulsory routes, prisons and resources accessible.
 local curses: {C.Fate} = {
-    2, 4, 6, 10, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32, 33, 34, 37,
-    39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 50, 51, 52, 53, 55, 56, 57, 58, 59, 60, 61,
+    fate.lockedPlace, fate.losesGold, fate.losesMana, fate.slowed, fate.waterWheelForbidden, fate.dwellingForbidden,
+    fate.arenaForbidden, fate.powerSchoolForbidden, fate.gardenOfRevelationForbidden, fate.libraryForbidden,
+    fate.defenseTowerForbidden, fate.mercCampForbidden, fate.magicSchoolForbidden, fate.universityForbidden,
+    fate.warSchoolForbidden, fate.witchHutForbidden, fate.mysticalGardenForbidden,
+    fate.thievesDenForbidden, fate.fountainOfYouthForbidden, fate.sepulcherForbidden, fate.hillFortForbidden,
+    fate.shrineForbidden, fate.lighthouseForbidden, fate.landCartographerForbidden,
+    fate.undergroundCartographerForbidden, fate.waterCartographerForbidden, fate.blackMarketForbidden,
+    fate.obeliskForbidden, fate.pillarOfFireForbidden, fate.tradingPostForbidden, fate.pyramidForbidden,
+    fate.observatoryForbidden, fate.sanctuaryForbidden, fate.scholarForbidden, fate.stablesForbidden,
+    fate.treeOfKnowledgeForbidden, fate.tavernForbidden, fate.magicWellForbidden,
 }
-local penalties: {[C.Fate]: C.Amount} = {[2] = -1, [4] = 50, [6] = 3, [10] = 50}
+local penalties: {[C.Fate]: C.Amount} = {
+    [fate.lockedPlace] = -1, -- any place on the body, the game draws one
+    [fate.losesGold] = 50, [fate.losesMana] = 3, [fate.slowed] = 50}
 local function burdens(_: E.MapPrepared, _: E.MapPreparedResult)
     if game.campaign then return end
     for _ = 1, 3 do
@@ -92,7 +104,7 @@ end
 
 -- An upgraded creature breeds like its basic form.
 local function growth(_: E.MapPrepared, _: E.MapPreparedResult)
-    for id = 0, 196 do
+    for id = 0, U.last do
         local unit = game:creature(id)
         if unit and unit.growth >= 3 then
             unit.growth = G.measure("growth", unit.growth, {rank = G.roll(0, 10000), low = 1, high = 1000})
@@ -114,7 +126,7 @@ local pools = {military, general, magical}
 
 local function draw(pool: {C.Skill}, faction: C.Faction): C.Skill
     local skill = pool[1 + G.roll(0, #pool - 1)]
-    if faction == 4 and (skill == S.leadership or skill == S.diplomacy or skill == S.wisdom) then
+    if faction == C.faction.necropolis and (skill == S.leadership or skill == S.diplomacy or skill == S.wisdom) then
         return S.necromancy
     end
     return skill
@@ -132,10 +144,10 @@ end
 local function study(id: C.Spell, faction: C.Faction): C.Skill
     local spell = game:spell(id)
     local schools = if spell then spell.schools else 0
-    return if bit32.btest(schools, 4 :: C.School) then S.schoolOfWaterMagic
-        elseif bit32.btest(schools, 2 :: C.School) then S.schoolOfFireMagic
-        elseif bit32.btest(schools, 1 :: C.School) then S.schoolOfAirMagic
-        elseif bit32.btest(schools, 8 :: C.School) then S.schoolOfEarthMagic else draw(magical, faction)
+    return if bit32.btest(schools, C.school.water) then S.schoolOfWaterMagic
+        elseif bit32.btest(schools, C.school.fire) then S.schoolOfFireMagic
+        elseif bit32.btest(schools, C.school.air) then S.schoolOfAirMagic
+        elseif bit32.btest(schools, C.school.earth) then S.schoolOfEarthMagic else draw(magical, faction)
 end
 
 local function banned(id: C.Skill): boolean
@@ -147,16 +159,17 @@ local function train(hero: W.Hero)
     local faction: C.Faction, kind, subject = hero.profession // 2, hero.specialty, hero.specialtySubject
     local pool = general
     local first: C.Skill
-    if kind == 0 and game:skill(subject) then
+    if kind == C.specialty.secondarySkill and game:skill(subject) then
         first = subject
         for _, group in ipairs(pools) do
             if table.find(group, subject) then pool = group end
         end
         if subject == S.necromancy then pool = magical end
-    elseif kind == 1 or kind == 4 or kind == 6 then
+    elseif kind == C.specialty.creature or kind == C.specialty.creatureUniversal
+        or kind == C.specialty.creatureUpgrade then
         pool = military
         first = drill(subject)
-    elseif kind == 3 then
+    elseif kind == C.specialty.spell then
         pool = magical
         first = study(subject, faction)
     else
@@ -169,10 +182,10 @@ local function train(hero: W.Hero)
     if banned(first) then first = second end
     if banned(first) then return end
     if banned(second) then second = first end
-    for id = 0, 27 do
+    for id = 0, S.last do
         if hero:skill(id) > 0 then hero:setSkill(id, 0) end
     end
-    local rank = if first == second then 2 else 1
+    local rank = if first == second then C.mastery.advanced else C.mastery.basic
     hero:setSkill(first, rank)
     hero:setSkill(second, rank)
     if (first == S.magicScholar or second == S.magicScholar) and not hero:wears(C.item.spellbook) then

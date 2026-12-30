@@ -10,7 +10,7 @@ local W = require("../api/world")
 local State = require("../api/state")
 
 local game, ui, O, U = W.game, W.ui, C.object, C.creature
-local firstHome, homes = 80, 9
+local firstHome, homes = C.dwelling.supremeArchangel, 9
 -- The town offers the creature beside the best one of each faction.
 local neighbors = {
     U.archangel, U.goldDragon, U.greaterTitan, U.archDevil, U.ghostDragon, U.blackDragon, U.ancientBehemoth, U.chaosHydra,
@@ -46,19 +46,19 @@ end
 
 local function mark(home: W.Object): LastOwner
     local owner = home.owner
-    return if owner then owner.color + 2 else 1
+    return if owner then owner.color + 2 else lastOwner.nobody
 end
 
 -- A gift takes the creature along that waits in town. A dwelling without an
 -- owner loses it.
 local function look(home: W.Object)
     local old: LastOwner, now = lord:get(home), mark(home)
-    if old == 0 then
+    if old == lastOwner.none then
         count:set(count:get() + 1)
         place:set(home, count:get())
     elseif old ~= now then
         day:set(home, 0)
-        if now == 1 or old == 1 then stock:set(home, 0) end
+        if now == lastOwner.nobody or old == lastOwner.nobody then stock:set(home, 0) end
     end
     lord:set(home, now)
 end
@@ -88,11 +88,11 @@ end
 
 local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = e.player
-    if not player or game.weekday ~= 1 then return end
+    if not player or game.weekday ~= C.weekday.monday then return end
     for _, home in ipairs(all()) do
         local owner = home.owner
         local mine = owner ~= nil and owner.color == player.color
-        if not mine and lord:get(home) == 0 then continue end
+        if not mine and lord:get(home) == lastOwner.none then continue end
         look(home)
         if mine and supplied:get(home) ~= week() then
             stock:set(home, 1)
@@ -132,7 +132,7 @@ end
 local function visited(e: E.Visited, _: E.VisitedResult)
     local home = e.object
     local number = kind(home)
-    if not home or not number or lord:get(home) == 0 or lord:get(home) == mark(home) then return end
+    if not home or not number or lord:get(home) == lastOwner.none or lord:get(home) == mark(home) then return end
     lord:set(home, mark(home))
     day:set(home, game.day)
     stock:set(home, 0)
@@ -147,7 +147,8 @@ local function source(town: W.Town, creature: C.Creature): W.Object?
     local best: W.Object? = nil
     for _, home in ipairs(all()) do
         local number = kind(home)
-        if not owner or not number or neighbors[number + 1] ~= creature or lord:get(home) == 0 then continue end
+        if not owner or not number or neighbors[number + 1] ~= creature
+            or lord:get(home) == lastOwner.none then continue end
         look(home)
         local holder = home.owner
         if holder and holder.color == owner.color and stock:get(home) > 0

@@ -8,7 +8,7 @@ local State = require("../api/state")
 local Laws = require("./laws")
 
 local game, ui = W.game, W.ui
-local castle, conflux = 0, 8
+local castle, conflux = C.faction.castle, C.faction.conflux
 local resource = C.resource
 
 -- The builder's faction determines which rare resource costs extra.
@@ -59,7 +59,7 @@ local function rebuild(e: E.Visited, _: E.VisitedResult)
     local affordable = true
     for id = resource.wood, resource.gold do
         price[id] = G.measure("cost", 0, {
-            rank = if id == preferred[faction + 1] then 1 :: C.Flag else 0 :: C.Flag, resource = id, high = 1000000,
+            rank = if id == preferred[faction + 1] then 1 else 0, resource = id, high = 1000000,
         })
         if owner:resource(id) < price[id] then affordable = false end
         table.insert(bill, pictures.smallWood + id)
@@ -71,7 +71,7 @@ local function rebuild(e: E.Visited, _: E.VisitedResult)
     end
     if not ui:ask(words.rebuild(), bill) then return end
     local choices = unused()
-    local town = site:foundTown(owner, faction, choices[1], 3, 3)
+    local town = site:foundTown(owner, faction, choices[1], 3, C.fort.castle)
     if not town then return end
     if #choices > 1 then town:rename(choices[1 + G.roll(0, #choices - 1)]) end
     for id = resource.wood, resource.gold do owner:take(id, price[id]) end
@@ -89,7 +89,7 @@ local function allowed(mask: Selection, town: C.Faction): boolean
 end
 
 -- The person marks the factions. The answer is offered again next time.
-local kept = State.profile("neutral_towns.allowed", 511 :: Selection) :: State.Global<Selection>
+local kept = State.profile("neutral_towns.allowed", selection.all) :: State.Global<Selection>
 local function choose(): Selection
     local last: Selection = kept:get()
     while true do
