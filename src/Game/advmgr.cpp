@@ -5508,6 +5508,16 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                             color = groundTileset[currCell->GroundSet]
                                          ->GetPaletteColor(9);
                         break;
+                    case TERRAIN_ROCK:
+                    case TERRAIN_ROCK_2:
+                    case TERRAIN_REEF:
+                    case TERRAIN_REEF_2:
+                        // The original leaves these out, so rocks and reefs
+                        // look like open ground. The HD edition shows them.
+                        if (gHDOptions.active && !currCell->Passable)
+                            color = groundTileset[currCell->GroundSet]
+                                         ->GetPaletteColor(9);
+                        break;
                     case TOWN: {
                         if (currCell->Passable && !currCell->is_trigger)
                             break;

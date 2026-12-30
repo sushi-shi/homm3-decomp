@@ -41,6 +41,9 @@ in View World at the chosen zoom, and is drawn with HD's dashed lines
 white frame stands in on larger screens and the game's own frames at
 800 x 600. A frame that would be twice the radar's size is left out.
 
+Rocks and reefs are as dark on the radar as the other obstacles. The
+original leaves these two out, and they look like open ground.
+
 In View World a drag past the radar's right or bottom edge goes to the
 edge of the map on every map size. In the original it jumps back to the
 middle of a small map.
