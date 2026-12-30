@@ -43,12 +43,12 @@ local function pick(hero: W.Hero, c: Commanders.Commander, id: C.Spell, choose: 
         if not ui:ask(words.learnSpell({spell = study.name, gold = price, credits = credits[level]}))
             or not owner:take(C.resource.gold, price) then return end
         -- A choice from an older save does not come back with the purchase.
-        if Careers.officerSpell:get(hero) == id + 1 then Careers.officerSpell:set(hero, C.saved.none) end
+        if Careers.officerSpell:get(hero) == id + 1 then Careers.officerSpell:set(hero, 0) end
         bought:mark(hero, true)
         ui:sound("Gold01.wav")
     end
     if choose then
-        Careers.officerSpell:set(hero, if o.spell == id or id == initial then C.saved.none else id + 1)
+        Careers.officerSpell:set(hero, if o.spell == id or id == initial then 0 else id + 1)
         ui:sound("Button.wav")
     end
 end
@@ -56,7 +56,7 @@ end
 -- The items of the window: the pictures of the spells, their boxes and the title.
 export type Control = number
 local control = table.freeze({picture = 1, box = 40, title = 60})
-local okay, box = Layout.button.okay, Layout.box
+local okay = Layout.button.okay
 local function illustrated(hero: W.Hero, c: Commanders.Commander, school: {C.Spell}, window: W.Window)
     local numbers = {okay}
     for i, id in ipairs(school) do
@@ -71,9 +71,7 @@ local function illustrated(hero: W.Hero, c: Commanders.Commander, school: {C.Spe
     Layout.open(window, numbers)
     while true do
         local current = Officers.profile(hero, c).spell
-        for i, id in ipairs(school) do
-            Layout.frame(window, control.box + i - 1, if id == current then box.marked else box.empty)
-        end
+        for i, id in ipairs(school) do Layout.frame(window, control.box + i - 1, if id == current then 1 else 0) end
         local number, right = Layout.click(window, numbers)
         if not number or number == okay then return end
         local id = school[number] or school[number - control.box + 1]
@@ -182,7 +180,7 @@ local function cast(e: E.Ordered, _: E.OrderedResult)
     local friend = target.side == stack.side
     if friend and ((o.faction == C.faction.rampart and id == spell.shield)
         or (o.faction == C.faction.stronghold and id == spell.bloodLust)) then
-        charge:set(target, if target:effect(id) > 0 then id else C.saved.none)
+        charge:set(target, if target:effect(id) > 0 then id else 0)
     end
     if o.faction == C.faction.necropolis and friend and id ~= spell.resurrection and id ~= spell.animateDead then
         target:raise(A.percent(Officers.healing[o.magic], power), true)

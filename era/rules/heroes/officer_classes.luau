@@ -21,15 +21,12 @@ local Officers = require("./career_officers")
 local Records = require("./class_records")
 local Roles = require("./career_officer_roles")
 local Secrets = require("./officer_secrets")
-local ui, role, box = W.ui, Records.role, Layout.box
-local trait, passives = Records.trait, Records.passive
+local ui, role, trait = W.ui, Records.role, Records.trait
 
 -- The items of both windows: the classes, their names and marks, what stands
 -- above them and the pictures of the first classes, where 121 is the Fighter.
 export type Control = number
 local control = table.freeze({picture = 1, name = 20, mark = 40, title = 60, info = 62, former = 63, firstClasses = 120})
--- The first text in the window about one class.
-local firstText = 1
 
 type Place = {path: Records.Role, picture: number}
 local words = T.advanced_classes.officers
@@ -43,14 +40,14 @@ end
 -- would inherit.
 local function about(path: Records.Role, former: Records.Role)
     if locked(path, Secrets.unlocks()) then
-        Layout.popup("com_class.txt", Layout.dialog.officerClass, firstText, {
+        Layout.popup("com_class.txt", Layout.dialog.officerClass, 1, {
             if path == role.fireMage then words.earnCredits({credits = Secrets.credits}) else words.solveRiddle(),
             "", "", words.secretClass(), "",
         })
         return
     end
     local values = Officers.preview(path)
-    Layout.popup("com_class.txt", Layout.dialog.officerClass, firstText, {
+    Layout.popup("com_class.txt", Layout.dialog.officerClass, 1, {
         Roles.details[path],
         Roles.numbers(values, trait.attack) .. "Resist " .. tostring(values[trait.resistance]) .. "%",
         Roles.numbers(values, trait.speed) .. "Protection " .. tostring(values[trait.protection]) .. "%",
@@ -59,17 +56,15 @@ local function about(path: Records.Role, former: Records.Role)
     })
 end
 
--- The pictures of the two classes that a Fighter can become.
-local firstBranch, secondBranch = 11, 12
 local function layout(first: boolean): {Place}
     local places: {Place} = {}
     for i = 0, 8 do
         if first then
-            table.insert(places, {path = i + role.fighter, picture = i + 1})
+            table.insert(places, {path = i + 1, picture = i + 1})
         else
             -- The two branches of each first class are next to one another.
-            table.insert(places, {path = role.dragonslayer + i, picture = firstBranch + 2 * i})
-            table.insert(places, {path = role.paladin + i, picture = secondBranch + 2 * i})
+            table.insert(places, {path = 11 + i, picture = 11 + 2 * i})
+            table.insert(places, {path = 21 + i, picture = 12 + 2 * i})
         end
     end
     return places
@@ -108,7 +103,7 @@ local function illustrated(window: W.Window, path: Records.Role, places: {Place}
             if places[number] then about(places[number].path, path)
             elseif number > control.firstClasses and number <= control.firstClasses + 9 then
                 about(number - control.firstClasses, path)
-            elseif number == control.former and path ~= role.none then about(path, path) end
+            elseif number == control.former and path ~= 0 then about(path, path) end
             continue
         end
         if number == okay and (not first or chosen) then return chosen end
@@ -116,10 +111,10 @@ local function illustrated(window: W.Window, path: Records.Role, places: {Place}
             ui:sound("Button.wav")
             chosen = if offered(place.path) and chosen ~= place.path then place.path else nil
             for i, one in ipairs(places) do
-                Layout.frame(window, control.mark + i - 1, if one.path == chosen then box.marked else box.empty)
+                Layout.frame(window, control.mark + i - 1, if one.path == chosen then 1 else 0)
             end
         end
-        if first then Secrets.clicked(if place then place.path else role.none) end
+        if first then Secrets.clicked(if place then place.path else 0) end
     end
 end
 
@@ -148,25 +143,22 @@ end
 -- An Arcanist learns the passive of a second faction.
 local function secondPassive(faction: C.Faction): C.Faction?
     local rows: {string}, factions: {C.Faction} = {}, {}
-    for i = passives.experience, passives.weakenEnemies do
+    for i = 0, 8 do
         if i ~= faction then
             table.insert(rows, Roles.passives[i])
             table.insert(factions, i)
         end
     end
-    -- bare number: waits for C.answer.first
     local row = ui:radio(words.secondPassive(), rows, 1)
     return if row then factions[row] else nil
 end
-
-local noPassive = 0 -- no second one, else a bit for its faction
 
 -- What becomes of an officer in a new class. Only an Ancient remembers the
 -- old one, and a promotion starts a fresh record.
 local function become(hero: W.Hero, path: Records.Role, passive: number, kills: number)
     local old = Careers.officer:get(hero)
     if path ~= old then
-        Careers.former:set(hero, if path == role.ancient then old else role.none)
+        Careers.former:set(hero, if path == role.ancient then old else 0)
         Careers.second:set(hero, passive)
         Careers.officer:set(hero, path)
     end
@@ -176,7 +168,7 @@ end
 -- Offer the first class or a promotion. False if the player waits with it.
 local function invite(hero: W.Hero, c: Commanders.Commander): boolean
     local path = Careers.officer:get(hero)
-    local first = path == role.none
+    local first = path == 0
     local function offered(to: Records.Role): boolean
         local unlock = Secrets.unlocks()
         if first then return to <= role.fireMage and not locked(to, unlock) end
@@ -193,7 +185,7 @@ local function invite(hero: W.Hero, c: Commanders.Commander): boolean
         chosen = listed(places, first, offered)
     end
     if not chosen then return false end
-    local passive = noPassive
+    local passive = 0
     if chosen == role.arcanist then
         local second = secondPassive(c.faction)
         if not second then return false end
@@ -211,19 +203,19 @@ local function lesson(hero: W.Hero, level: number)
     local c = Commanders.of(hero)
     if not c or level < 6 or level > 50 then return end
     local old, kills = Careers.officer:get(hero), math.max(0, Careers.credits:get(hero))
-    if old >= role.fighter and old < role.notUsed1 and level >= 20 and kills >= 30 and A.chance(50) then
+    -- One of the nine first classes, from Fighter to Fire Mage.
+    if old >= 1 and old < 10 and level >= 20 and kills >= 30 and A.chance(50) then
         local choices: {[Records.Role]: boolean} = {}
         for id = role.dragonslayer, role.ancient do choices[id] = Roles.promotionFrom(old, id, Roles.secret.ancient) end
         local path = A.weighted(choices, 30)
         become(hero, path,
-            if path == role.arcanist then bit32.lshift(1, (c.faction + 1) % C.faction.count) else noPassive, C.saved.none)
+            if path == role.arcanist then bit32.lshift(1, (c.faction + 1) % C.faction.count) else 0, 0)
         return
     end
-    local gain = if old ~= role.none then G.roll(1, 6) else 0
+    local gain = if old ~= 0 then G.roll(1, 6) else 0
     local cap = Officers.creditCap(hero, c)
     local kept = math.min(kills, cap)
-    become(hero, if old == role.none then firstClasses[1 + G.roll(0, 6)] else old, noPassive,
-        kept + math.min(gain, cap - kept))
+    become(hero, if old == 0 then firstClasses[1 + G.roll(0, 6)] else old, 0, kept + math.min(gain, cap - kept))
 end
 
 return table.freeze({invite = invite, lesson = lesson})

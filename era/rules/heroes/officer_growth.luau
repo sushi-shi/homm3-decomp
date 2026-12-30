@@ -41,7 +41,7 @@ local function credit(battle: W.Battle, side: number, deed: Deed)
         Careers.credits:set(hero, kills)
         if deed ~= "burst" then earned:set(side, before + 1) end
         if o.path == role.ancient then
-            local trait = Careers.ancient[G.roll(Records.trait.attack, Records.trait.aura)]
+            local trait = Careers.ancient[G.roll(0, 7)]
             local gain = if o.kills > 100 then 4 else 2
             trait:set(hero, trait:get(hero) + gain)
             Careers.ancientTotal:set(hero, Careers.ancientTotal:get(hero) + gain)
@@ -49,8 +49,7 @@ local function credit(battle: W.Battle, side: number, deed: Deed)
         if not battle.quick then ui:sound("MAGCHDRN.wav") end
     end
     -- An invitation that the player declined comes again in the next battle.
-    -- bare number: the credits are counted
-    local ready = (before == 0 and o.path == role.none and kills > 0)
+    local ready = (before == 0 and o.path == 0 and kills > 0)
         or (o.path >= role.fighter and o.path <= role.fireMage and kills >= 30 and (before == 0 or kills == 30)
             and (o.path ~= role.fireMage or bit32.btest(Secrets.unlocks(), Secrets.ancient)))
     if ready and owner.present and not waits:on(side) then
@@ -61,12 +60,12 @@ local function credit(battle: W.Battle, side: number, deed: Deed)
 end
 
 local function begin(_e: E.BattleSetup, _: E.BattleSetupResult)
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         earned:set(side, 0)
         felled:set(side, 0)
-        waits:set(side, C.flag.no)
+        waits:set(side, 0)
         Officers.distance:set(side, 0)
-        Officers.chance:set(side, C.saved.none)
+        Officers.chance:set(side, 0)
     end
 end
 
@@ -89,8 +88,7 @@ end
 
 local function cast(e: E.Ordered, _: E.OrderedResult)
     local stack = e.stack
-    if stack and Commanders.leads(stack) and Careers.officer:get(assert(stack.owner)) ~= role.none
-        and G.roll(1, 100) <= 50 then
+    if stack and Commanders.leads(stack) and Careers.officer:get(assert(stack.owner)) ~= 0 and G.roll(1, 100) <= 50 then
         credit(e.battle, stack.side, "cast")
     end
 end
@@ -107,7 +105,7 @@ local function wear(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero = e.hero
     local c = Commanders.of(hero)
     if e.side ~= C.side.attacker or not hero.owner or not c then return end
-    for i = Commanders.place.first, Commanders.place.last do
+    for i = 0, 5 do
         local id = c.equipment[i]
         if id < item.axeOfSmashing or id > item.slavasRingOfPower then continue end
         local wins = Careers.gearWins[id - item.axeOfSmashing]

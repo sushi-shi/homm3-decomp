@@ -35,7 +35,7 @@ end
 
 local function spread(battle: W.Battle, opening: boolean)
     if battle.quick or battle.placement then return end
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local hero, chief = battle:hero(side), Commanders.stack(battle, side)
         local c = Commanders.of(hero)
         if not hero or not c or not chief then continue end
@@ -44,7 +44,7 @@ local function spread(battle: W.Battle, opening: boolean)
             and (o.path == leader or o.inherited == leader or hero:wears(C.item.helmOfImmortality))
         local power = if active then math.min(1000, 4 * o.traits[aura] // 100) else 0
         local haste = if active then 2 * o.traits[aura] // 100 else 0
-        local radius: C.Amount = if o.path == leader and o.master then 3 else 2
+        local radius = if o.path == leader and o.master then 3 else 2
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive or stack.id == chief.id then continue end
             local near = active and stack.speed - speed:get(stack) >= 1 and Hex.gap(stack, chief) <= radius

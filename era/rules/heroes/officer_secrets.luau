@@ -21,7 +21,7 @@ local order: {Records.Role} = {
     role.fireMage
 }
 
-local known = State.profile("careers.secretClasses", secret.none)
+local known = State.profile("careers.secretClasses", 0)
 -- The same for this game, so that a save keeps what its player had, and how
 -- many clicks were right so far.
 local here, progress = State.game("officers.secretClasses"), State.game("officers.riddle")
@@ -42,7 +42,7 @@ end
 local function clicked(path: Records.Role)
     if bit32.btest(unlocks(), secret.ancient) then return end
     local at = progress:get()
-    if path == role.none or at >= #order or path ~= order[at + 1] then
+    if path == 0 or at >= #order or path ~= order[at + 1] then
         if at ~= 0 then progress:set(0) end
         return
     end
