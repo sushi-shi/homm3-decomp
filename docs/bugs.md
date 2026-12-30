@@ -85,6 +85,10 @@ branch can fix some of them with a build option. A second page lists
 - **The tavern can show an empty portrait.** This happens when only the
   second hero is left to hire. (`DoTavern`,
   [townmgr.cpp](../src/Game/townmgr.cpp))
+- **The cheat for complete towns stays on** after you load a game or start
+  another scenario. The next town you open gets every building, and the game
+  does not count you as a cheater. (`LoadGame`,
+  [game.cpp](../src/Game/game.cpp))
 - **The altar can lose your artifacts.** When a turn runs out while the
   window is open, only the artifact on the cursor comes back. Troops left
   in the Skeleton Transformer are lost in the same way. (`ExitDialog`,
