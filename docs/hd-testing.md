@@ -263,7 +263,7 @@ of the HD mod, beside its data folder, that are copied beside the game:
 | `advmap`, `combat`, `hd-options` | The same for the adventure map on one and on sixteen threads, the battle, and the options that are off in a fresh installation. | The same. |
 | `hd-town` | The same for the HD features of the town, hero and trade windows, played with clicks at 800 x 600. | What needs a second player: refusals out of turn, chat from others, allied Castle Gates. |
 | `gdi` | What the display shows in modes 1, 2 and 5, in full screen and in a window, with each filter of modes 2 and 5. | Other sizes and scales than 1024 x 768 on 1600 x 1200. |
-| `opengl` | The OpenGL modes 3 and 6 run with their filters and versions of OpenGL, the game draws the same screens, and the display shows each filter as approved. | The same picture from another graphics driver. `driver.log` says `shown with GDI` when the display has no OpenGL. |
+| `opengl` | The OpenGL modes 3 and 6 run with their filters and versions of OpenGL, the game draws the same screens, and the display shows each filter as approved. | The same picture from another graphics driver. `driver.log` says `shown with GDI` when the display has no OpenGL. A filter the graphics driver refuses is drawn as another one; the script fails then, with the driver's reason in the log. |
 
 ### The reference engine build
 

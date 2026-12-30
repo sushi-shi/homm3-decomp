@@ -7,8 +7,9 @@
 
 // The programs that scale the picture of the OpenGL modes on the graphics
 // card. Each pixel of the output asks for its colour with fTex, its place
-// in the picture that is read: 0, 0 at the picture's top left corner, 1, 1
-// at its bottom right.
+// in the texture that is read, 0 to 1 across and down its rows. The game's
+// picture fills only a part of its texture; what a first pass drew fills
+// the texture whole, its last row first.
 //
 //   filter (Graphics.OpenGL.Scaling)   first pass     last pass
 //   0 None, 1 Linear                                  PLAIN
@@ -52,9 +53,9 @@ enum EOpenGlShader {
 // controls that are not neutral; the texts here follow them.
 //
 // What a program can be told (uniforms):
-//   tex01                the picture it reads
+//   tex01                the texture it reads
 //   texSize              its size, the step from one pixel to the next
-//   dstSize              the size of the picture a first pass draws
+//   dstSize              the size a first pass would give the whole texture
 //   coefs                the strength of the sharpening
 //   satHue, in_left, in_right, gamma, out_left, out_right
 //                        the colour controls (openglrenderer.cpp)

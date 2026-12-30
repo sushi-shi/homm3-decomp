@@ -199,6 +199,8 @@ std::vector<i32> g_lineNumbers;
 size_t g_nextLine = 0;
 i32 g_currentLine = 0;
 i32 g_failedAssertions = 0;
+// TestDriverFault, which other threads call too.
+volatile LONG g_faults = 0;
 
 u32 g_now = kStartTime;
 u32 g_frames = 0;
@@ -1070,7 +1072,7 @@ bool Execute(const TWords& words, bool run)
         if (words.size() > 2
             || (words.size() == 2 && !ParseNumber(words[1], value)))
             return false;
-        if (g_failedAssertions && value == EXIT_PASSED)
+        if ((g_failedAssertions || g_faults) && value == EXIT_PASSED)
             value = EXIT_ASSERTION_FAILED;
         if (run)
             Quit(static_cast<i32>(value), "quit");
@@ -1134,7 +1136,7 @@ void Run()
         g_steps.clear();
         g_nextStep = 0;
         if (g_nextLine >= g_lines.size()) {
-            Quit(g_failedAssertions ? EXIT_ASSERTION_FAILED : EXIT_PASSED,
+            Quit(g_failedAssertions || g_faults ? EXIT_ASSERTION_FAILED : EXIT_PASSED,
                  "end of script");
         }
         g_currentLine = g_lineNumbers[g_nextLine];
@@ -1283,4 +1285,12 @@ bool TestDriverPointer(i32& x, i32& y)
     x = g_pointerMoved ? g_pointerX : gScreen.width / 2;
     y = g_pointerMoved ? g_pointerY : gScreen.height / 2;
     return true;
+}
+
+void TestDriverFault(const char* what, const char* detail)
+{
+    if (!TestDriverActive())
+        return;
+    InterlockedIncrement(const_cast<LONG*>(&g_faults));
+    Log("fault: %s\n%s", what, detail);
 }

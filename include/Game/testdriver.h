@@ -47,6 +47,10 @@ bool TestDriverRejectsInput();
 // runs.
 bool TestDriverPointer(i32& x, i32& y);
 
+// Something the game does without, and shows no sign of, went wrong: log it
+// and let the script fail at its end. From any thread.
+void TestDriverFault(const char* what, const char* detail);
+
 // The "setup" command (testsetup.cpp): whether the words are one, and
 // carry it out. A window it opens stays open until the script closes it.
 bool TestSetupIsKnown(const std::vector<std::string>& words);

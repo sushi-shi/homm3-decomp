@@ -167,6 +167,18 @@ reason = """The menus' background film, as above, scaled, with the pixels \
 a filter mixes with it."""
 
 [[pictures]]
+files = ["1024x768-mode*/window/in-window.screen.png"]
+areas = [[116, 503, 4, 4], [116, 133, 4, 4]]
+reason = "The menus' background film, as above, in the window."
+
+[[pictures]]
+files = ["1024x768-mode5-on-1600x1200/window/in-window.screen.png"]
+areas = [[700, 594, 122, 110]]
+reason = """The Back button: in the window the display's pointer lies on it, \
+and the mod lights it. Ours goes by the test driver's pointer, which stays \
+in the middle of the game's picture."""
+
+[[pictures]]
 files = ["1024x768-mode1/window/main-menu.screen.png",
          "1024x768-mode1/window/new-game.screen.png",
          "1024x768-mode1/window/full-screen.screen.png"]

@@ -12,6 +12,7 @@
 #   so, not only when they are equal;
 # - INTERPOLATE and Q_INTERPOLATE, the averages of two and four colours,
 #   are the program's own;
+# - the parameter without a name gets one, which drivers ask for;
 # - of the four tests that decide a crossing of two diagonals only the
 #   first counts, as in the HD edition's OpenGL modes.
 /^static inline int GetResult[12] /,/^\}/ {
@@ -37,6 +38,7 @@ b
 :glsl
 s|/\*[^*]*\*/||g
 s/\buint32_t\b/vec3/g
+s/\bvec3 *\)/vec3 unused)/
 s/\b(color[A-P]|[A-D]) == (color[A-P]|[A-D])\b/SameColor (\1, \2)/g
 s/\b(color[A-P]|[A-D]) != (color[A-P]|[A-D])\b/!SameColor (\1, \2)/g
 s/.*/    "&",/
