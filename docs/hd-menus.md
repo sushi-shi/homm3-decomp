@@ -216,10 +216,9 @@ ends the connection.
   `HD.QuickCombat` (on for a new installation), written at once and copied
   into the game's setting when each battle starts; changing it tells no
   other player in a network game.
-- **F5** in the main menu or the New Game menu opens System Options with
-  the preferences only (no Load, Save, Restart, Main Menu or Quit).
-  (HD also opens it on a middle-button release, which this build does not
-  report yet.)
+- **F5** or a click of the **middle mouse button** in the main menu or the
+  New Game menu opens System Options with the preferences only (no Load,
+  Save, Restart, Main Menu or Quit).
 
 ### Hot seat
 

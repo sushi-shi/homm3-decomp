@@ -1,5 +1,6 @@
-# The HD menus (docs/hd-menus.md), by keys only so that every screen size
-# runs the same script: System Options from the main menu (F5), the
+# The HD menus (docs/hd-menus.md), without a position that depends on the
+# screen's size, so that every size runs the same script: System Options
+# from the main menu (F5) and from the New Game menu (a middle click), the
 # scenario window as HD's popup with its list, the random map panel with
 # the template, team and road rows, and Advanced Options.
 wait window TMainMenu
@@ -15,7 +16,7 @@ wait idle 500
 key n
 wait window TGameTypeWindow
 wait idle 500
-key f5
+click 60 60 middle
 wait window TSystemOptionsWindow
 wait idle 500
 key esc
