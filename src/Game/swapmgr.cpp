@@ -244,6 +244,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new bitmapBorder(
         0, 0, width, height, 0, backgroundName, widget::BITMAP_BORDER));
 
+    // In HD's windows the chat ends above the backpack buttons.
     m_chatText = new textWidget(
         325, 250, 148, hd ? (tall ? 300 : 272) : 306, NULL, "smalfont.fnt",
         font::CHAT, kSwapChatText, font::BOTTOM_JUSTIFIED);
@@ -1884,12 +1885,12 @@ bool swapManager::OnHDButton(i32 id, i32 qualifier, i32& exitFlag)
         // Then close as Done does.
         if (gbRemoteOn && gpCurPlayer->IsLocalHuman() && m_humanPlayerTrade)
             SendTradeRequestDone();
-        exitFlag = 1;
+        exitFlag = true;
         return true;
     case kSwapCloseSelectLeft:
         if (gbRemoteOn && gpCurPlayer->IsLocalHuman() && m_humanPlayerTrade)
             SendTradeRequestDone();
-        exitFlag = 1;
+        exitFlag = true;
         return true;
     case kSwapLeftBackpackButton:
         OpenBackpackWindow(kSwapSelectLeft);
