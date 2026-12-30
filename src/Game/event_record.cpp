@@ -113,6 +113,8 @@ bool type_record_move_hero::save(TAbstractFile* outfile)
     outfile->write(&m_playerId, 1);
     outfile->write(&id, sizeof(id));
     outfile->write(&m_direction, 1);
+    ClearUnusedBits(m_source);
+    ClearUnusedBits(m_destination);
     outfile->write(&m_source, sizeof(m_source));
     if (outfile->write(&m_destination, sizeof(m_destination)) != sizeof(m_destination))
         return false;
@@ -389,6 +391,8 @@ bool type_record_show_boat::load(TAbstractFile* infile, i32 version)
 bool type_record_show_boat::save(TAbstractFile* outfile)
 {
     type_record_hide_boat::save(outfile);
+    ClearUnusedBits(m_location);
+    ClearUnusedBits(m_previousLocation);
     outfile->write(&m_location, sizeof(m_location));
     if (outfile->write(&m_previousLocation, sizeof(m_previousLocation))
             != sizeof(m_previousLocation))
@@ -458,6 +462,7 @@ bool type_record_erase::load(TAbstractFile* infile, i32 version)
 bool type_record_erase::save(TAbstractFile* outfile)
 {
     outfile->write(&m_playerId, 1);
+    ClearUnusedBits(m_location);
     outfile->write(&m_location, sizeof(m_location));
     outfile->write(&m_objectId, sizeof(m_objectId));
     outfile->write(&m_extraInfo, sizeof(m_extraInfo));
@@ -652,6 +657,8 @@ bool type_record_show_hero::load(TAbstractFile* infile, i32 version)
 bool type_record_show_hero::save(TAbstractFile* outfile)
 {
     type_record_hide_hero::save(outfile);
+    ClearUnusedBits(m_location);
+    ClearUnusedBits(m_previousLocation);
     outfile->write(&m_location, sizeof(m_location));
     outfile->write(&m_previousLocation, sizeof(m_previousLocation));
     outfile->write(&m_onBoat, 1);
@@ -795,8 +802,10 @@ bool type_record_shroud::save(TAbstractFile* outfile)
     outfile->write(&m_playerId, 1);
     i16 count = m_changes.size();
     outfile->write(&count, sizeof(count));
-    for (i32 i = 0; i < count; ++i)
+    for (i32 i = 0; i < count; ++i) {
+        ClearUnusedBits(m_changes[i]);
         outfile->write(&m_changes[i], sizeof(type_shroud_change));
+    }
     return true;
 }
 

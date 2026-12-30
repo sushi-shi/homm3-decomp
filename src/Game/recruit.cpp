@@ -530,9 +530,10 @@ void recruitUnit::Update(bool new_monster, i32 slot)
     msg.extra = reinterpret_cast<intptr_t>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
-    i32 maxGold = gpCurPlayer->resources[GOLD] / goldPerTroop;
+    const playerData& buyer = gpGame->player[InformedPlayer()];
+    i32 maxGold = buyer.resources[GOLD] / goldPerTroop;
     if (altResource != const_no_resource) {
-        i32 byResource = gpCurPlayer->resources[altResource] / resourcesPerTroop;
+        i32 byResource = buyer.resources[altResource] / resourcesPerTroop;
         maxAvail = maxGold < byResource ? maxGold : byResource;
     } else {
         maxAvail = maxGold;

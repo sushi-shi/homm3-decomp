@@ -76,6 +76,11 @@ struct TObjectPanelMessage {
 // QuickInfo indexes these names by terrain type on empty ground.
 extern const char* gTerrainNames[];
 extern i32 giCurWatchPlayer;
+// The player whose knowledge and riches the map's texts, right-click boxes
+// and panels show. The original takes the player on turn: while the
+// computer or another person moves, it tells what that player has visited,
+// owns or can afford. With HD+ it is the player at this screen.
+i32 InformedPlayer();
 extern i32 giDebugLevel;
 // Show the computer player's route during AI_AttemptMove.
 extern i32 giShowComputerRoute;
@@ -694,13 +699,19 @@ public:
     // list, artifact names on the map.
     static bool ShowsAdventureHints();
     // HD+: a University a team has visited names its four skills to
-    // that team. Kept for the game being played; HD+ saves it in its
-    // own block of the saved game, which is not carried over yet.
+    // that team. Kept for the game being played and in HD+'s block at the
+    // end of a saved game (game.cpp).
     void NoteUniversityVisit(const struct type_university* university,
                              i32 player);
     bool UniversityKnown(const struct type_university* university,
                          i32 player) const;
     void ForgetUniversityVisits();
+    // One byte per University, a bit per player, as in the saved game.
+    const std::vector<u8>& UniversityVisits() const { return m_universityVisits; }
+    void SetUniversityVisits(const std::vector<u8>& visits)
+    {
+        m_universityVisits = visits;
+    }
     // The HD edition checks the map (game::RepairMapConsistency) on the
     // local player's turn when the adventure screen is about to be drawn
     // for the first time since another window was drawn or a game was
@@ -1036,6 +1047,9 @@ public:
     void ForceNewHover();
     void ScreenScroll(EMapDirection iDir, i32 bChangeMouse);
     void CheckScreenScroll();
+    // HD (UI.AdvMgr.HigherFPS): the view glides from an old origin to the
+    // present one.
+    void GlideView(i32 fromX, i32 fromY);
 
     // HD's quick menu, at a point of the screen: the marketplace, the
     // Thieves' Guild and the adventure map switches.
@@ -1141,6 +1155,8 @@ public:
     void ProcessMapChangeNew(class CMapChange* pMapChange);
 
     void animate_move(class hero* curr, EMapDirection direction, i32 xInc, i32 yInc);
+    // HD (UI.AdvMgr.HigherFPS): one step of a hero at 60 frames a second.
+    void GlideHero(i32 speedIndex, i32 xInc, i32 yInc);
     i32 ValidMove(const class hero* currHero, EMapDirection direction, i32 bWithEvent,
                   bool normal_move_only);
     i32 ValidMoveWithEvent(class hero* thisHero, EMapDirection direction);

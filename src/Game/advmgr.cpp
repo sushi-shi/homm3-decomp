@@ -37,6 +37,7 @@
 #include "campaignbrief.h"
 #include "creature_bank.h"
 #include "creaturegenerator.h"
+#include "cursor.h"
 #include "exec.h"
 #include "global.h"
 #include "herospec.h"
@@ -744,6 +745,10 @@ i32 advManager::Open(i32 newPriority)
     if (gpCurPlayer && gpCurPlayer->heroes[0] != eHeroNone
         && (!gHDOptions.active || gpCurPlayer->numHeroes > 0))
         SetHeroContext(gpCurPlayer->heroes[0]);
+    // With HD+ the debug menu's View All ends with the game it was chosen
+    // in. The original keeps it for every later game.
+    if (gHDOptions.hdPlus)
+        DebugViewAll = false;
     return 0;
 }
 
@@ -949,6 +954,9 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 // last step. The hero can stop on the entrance of a mine
                 // without taking it, or beside a monster without a fight.
                 if (!curr->IsFlying(true) && !curr->CanWalkOnWater(true)) {
+                    // Between two steps at 60 frames a second there is no
+                    // time to wait for input.
+                    TNoIdleWait awake(gHDOptions.higherFps != 0);
                     Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
                     while (msg.id) {
@@ -1650,7 +1658,7 @@ i32 advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case TAdventureMapWindow::END_TURN_ID:
-        if (!gpGame->is_tutorial && gpCurPlayer->HasMobileHero()
+        if (!gpGame->is_tutorial && gpGame->player[InformedPlayer()].HasMobileHero()
             && gConfig.MoveReminder) {
             NormalDialog((*GameText)[GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT],
                          NORMAL_DIALOG_YESNO);
@@ -1664,7 +1672,7 @@ i32 advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
     case TAdventureMapWindow::NEXT_HERO_ID:
         if (!waitingPlayer)
             HideRoute(1, 0, 0);
-        SetHeroContext(gpCurPlayer->NextHero(),
+        SetHeroContext(gpGame->player[InformedPlayer()].NextHero(),
                        BETWEEN_HERO_MOVES, waitingPlayer);
         break;
 
@@ -2066,6 +2074,11 @@ static void getMineHelpText(char* buffer, NewmapCell* cell, i32 playerId,
     }
 }
 
+i32 InformedPlayer()
+{
+    return gHDOptions.hdPlus ? giCurWatchPlayer : giCurPlayer;
+}
+
 static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell, GlobalInfoFlags type, const char* separator_1, const char* separator_2)
 {
     char tempText[500];
@@ -2074,8 +2087,8 @@ static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell
 
     strcpy(buffer, gQuickViewText[cell->type]);
     if (cell->is_trigger) {
-        knows_shrine_type = gpGame->GetInfoFlag(type, giCurPlayer);
-        if (cell->PlayerKnowsCell(giCurPlayer)) {
+        knows_shrine_type = gpGame->GetInfoFlag(type, InformedPlayer());
+        if (cell->PlayerKnowsCell(InformedPlayer())) {
             spell = cell->GetShrineSpell();
             strcat(buffer, separator_1);
             sprintf(tempText, (*GameText)[GENERAL_TEXT_SHRINE_SPELL_FORMAT],
@@ -2098,8 +2111,8 @@ static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, 
     strcpy(buffer, gQuickViewText[TREE_OF_KNOWLEDGE]);
     if (cell->is_trigger) {
         i32 infolevel =
-            gpGame->GetInfoFlag(TreeOfKnowledgeInfo, giCurPlayer);
-        if (cell->PlayerKnowsCell(giCurPlayer)) {
+            gpGame->GetInfoFlag(TreeOfKnowledgeInfo, InformedPlayer());
+        if (cell->PlayerKnowsCell(InformedPlayer())) {
             strcat(buffer, separator_1);
             strcat(buffer, const_wise_tree_price_text[cell->GetTreePrice()]);
         } else if (infolevel) {
@@ -2127,7 +2140,7 @@ static void set_wagon_help_text(
     strcpy(buffer, gQuickViewText[WAGON]);
     if (cell->is_trigger) {
         strcat(buffer, separator);
-        if (cell->PlayerKnowsCell(giCurPlayer))
+        if (cell->PlayerKnowsCell(InformedPlayer()))
             strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         else
             strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
@@ -2140,7 +2153,7 @@ static void set_tomb_help_text(
     strcpy(buffer, gQuickViewText[WARRIOR_TOMB]);
     if (cell->is_trigger) {
         strcat(buffer, separator);
-        if (cell->PlayerKnowsCell(giCurPlayer))
+        if (cell->PlayerKnowsCell(InformedPlayer()))
             strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
         else
             strcat(buffer, (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
@@ -2151,7 +2164,7 @@ static void set_water_wheel_help_text(
     char* buffer, NewmapCell* cell, const char* separator)
 {
     strcpy(buffer, gQuickViewText[WATER_WHEEL]);
-    if (cell->is_trigger && cell->PlayerKnowsCell(giCurPlayer)) {
+    if (cell->is_trigger && cell->PlayerKnowsCell(InformedPlayer())) {
         strcat(buffer, separator);
         if (cell->get_wheel_gold() == 0)
             strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
@@ -2164,7 +2177,7 @@ static void set_windmill_help_text(
     char* buffer, NewmapCell* cell, const char* separator)
 {
     strcpy(buffer, gQuickViewText[WINDMILL]);
-    if (cell->is_trigger && cell->PlayerKnowsCell(giCurPlayer)) {
+    if (cell->is_trigger && cell->PlayerKnowsCell(InformedPlayer())) {
         strcat(buffer, separator);
         if (cell->get_windmill_amount() == 0)
             strcat(buffer, (*GameText)[GENERAL_TEXT_VISITED_OBJECT]);
@@ -2180,7 +2193,7 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
 
     strcpy(buffer, gQuickViewText[WITCH_HUT]);
     if (cell->is_trigger && cell->get_witch_skill() != eSecSkillNone) {
-        if (cell->PlayerKnowsCell(giCurPlayer)) {
+        if (cell->PlayerKnowsCell(InformedPlayer())) {
             skill = cell->get_witch_skill();
             strcat(buffer, separator_1);
             sprintf(tempText,
@@ -2192,7 +2205,7 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
                 strcat(buffer, (*GameText)[
                     GENERAL_TEXT_HERO_KNOWS_WITCH_SKILL]);
             }
-        } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
+        } else if (gpGame->GetInfoFlag(WitchHutInfo, InformedPlayer())) {
             strcat(buffer, separator_1);
             strcat(buffer, gExtraInfoText[WitchHutInfo]);
         }
@@ -5949,7 +5962,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
                     if (currHero) {
-                        visited = (gpCurPlayer->DeadGuyFlags
+                        visited = (gpGame->player[InformedPlayer()].DeadGuyFlags
                             & (1U << testCell->item_id.id));
                         if (visited) {
                             sprintf(tempText,
@@ -6182,7 +6195,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
                     if (currHero) {
-                        visited = gpCurPlayer->LeanToFlags
+                        visited = gpGame->player[InformedPlayer()].LeanToFlags
                             & (1U << testCell->item_id.id);
                         if (visited) {
                             sprintf(tempText,
@@ -6277,7 +6290,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                         strcat(gText, tempText);
                     }
                     if (currHero) {
-                        visited = gpCurPlayer->MagicSpringFlags
+                        visited = gpGame->player[InformedPlayer()].MagicSpringFlags
                             & (1U << testCell->item_id.id);
                         if (visited && !testCell->MagicSpringIsFull()) {
                             sprintf(tempText,
@@ -6379,7 +6392,7 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             case MYSTICAL_GARDEN: {
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
-                    visited = gpCurPlayer->MysticalGardenFlags
+                    visited = gpGame->player[InformedPlayer()].MysticalGardenFlags
                         & (1U << testCell->GetItemId());
                     if (visited && !testCell->GardenIsFull()) {
                         sprintf(tempText,
@@ -8320,12 +8333,67 @@ void advManager::ScreenScroll(EMapDirection iDir, i32 bChangeMouse)
 
     if (newMapOriginX != map_origin.x || newMapOriginY != map_origin.y) {
         DemobilizeCurrHero(false, false);
+        const i32 oldMapOriginX = map_origin.x;
+        const i32 oldMapOriginY = map_origin.y;
         map_origin.x = newMapOriginX;
         map_origin.y = newMapOriginY;
         UpdateRadar(true, true, false, false, false);
+        TNoIdleWait awake(gHDOptions.higherFps != 0);
+        if (SmoothMovementIsOn())
+            GlideView(oldMapOriginX, oldMapOriginY);
         CompleteDraw(false);
         UpdateScreen();
     }
+}
+
+// A glide covers 5/21 of its distance in each frame of 1/60 second, so
+// that the fifth would pass the end and four are drawn, in the 70 ms
+// between two scrolls at the screen's edge.
+enum { VIEW_GLIDE_PARTS = 21, VIEW_GLIDE_STEP = 5 };
+
+// One axis of a glide with `left` of its parts still to go. The view's
+// edge stands between two cells: origin is the farther one on the way,
+// and the offset, 0 to 31 pixels, moves the picture back from there.
+//
+//     from                  edge        from + distance
+//      |--------|--------|---v----|--------|
+//                            +-------------+  still to go
+//                            +----+           offset
+static void GlideAxis(i32 from, i32 distance, i32 left, i32& origin,
+                      i32& offset)
+{
+    const i32 direction = distance > 0 ? 1 : -1;
+    const i32 cells = abs(distance);
+    const i32 remaining = cells * left;
+    origin = from
+        + direction * (((cells + 1) * VIEW_GLIDE_PARTS - remaining) / VIEW_GLIDE_PARTS);
+    offset = direction * ((remaining * ADV_TILE_SIZE / VIEW_GLIDE_PARTS) % ADV_TILE_SIZE);
+}
+
+// The caller has set the new origin and draws the last picture, with the
+// view on its cells: an axis that did not scroll loses the offset of a
+// dragged map there.
+void advManager::GlideView(i32 fromX, i32 fromY)
+{
+    const u32 startTime = iLastScrollTime;
+    const i32 distanceX = map_origin.x - fromX;
+    const i32 distanceY = map_origin.y - fromY;
+    for (i32 frame = 1; frame * VIEW_GLIDE_STEP < VIEW_GLIDE_PARTS; ++frame) {
+        const i32 left = VIEW_GLIDE_PARTS - frame * VIEW_GLIDE_STEP;
+        i32 viewX = map_origin.x;
+        i32 viewY = map_origin.y;
+        if (distanceX != 0)
+            GlideAxis(fromX, distanceX, left, viewX, scrollX);
+        if (distanceY != 0)
+            GlideAxis(fromY, distanceY, left, viewY, scrollY);
+        CompleteDraw(viewX, viewY, map_origin.z, false, true);
+        gpWindowManager->UpdateScreen(ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
+                                      gScreen.MapUpdateWidth(),
+                                      gScreen.MapViewHeight());
+        GameTime::DelayTil(startTime + SmoothFrameTime(frame));
+    }
+    scrollX = 0;
+    scrollY = 0;
 }
 
 void advManager::CheckScreenScroll()

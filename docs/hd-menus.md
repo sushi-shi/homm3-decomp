@@ -179,9 +179,25 @@ there), else into `Games`.
 
 With `HD+` on, the bytes a save would take from memory the game never set
 (reserved bytes of the save header, the ends of file, folder and hero
-name buffers, the ends of the players' system ids) are written as zeros,
+name buffers, the ends of the players' system ids, the unused bits of
+map points, the unused part of a Seer's Hut's reward) are written as zeros,
 so two machines with the same game write the same file. Loading reads
 the same values either way, and these saves load in the game without HD.
+
+### HD+ block
+
+With `HD+` on, a save ends with the block HD+ writes there, which the game
+without HD never reads. It holds the Universities each team has visited
+(see [Universities](hd-adventure.md#hints-and-confirmations)). Saves made
+by HD+ keep their visits here, and HD+ reads the ones written here; the
+turn clock such a save can hold is passed over.
+
+### Alt while loading
+
+Alt held while a saved game loads (not in a network game) gives the turn
+to the other of the first two players: red's turn becomes blue's, and
+blue's red's. Who is human stays as it was saved. A switch HD has without
+naming it.
 
 ### Restart
 

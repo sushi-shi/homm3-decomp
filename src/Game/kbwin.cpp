@@ -310,6 +310,49 @@ void AppExit()
     CleanUpMenus();
 }
 
+i32 TNoIdleWait::s_count = 0;
+
+// When the last key or mouse message came.
+static u32 g_lastInputTime = 0;
+
+static void DispatchQueuedMessage(const MSG& queued)
+{
+    TranslateMessage(&queued);
+    DispatchMessageA(&queued);
+    if (gHDOptions.cpuIdleMode == 0)
+        return;
+    // WM_UNICHAR and WM_MOUSEHWHEEL, which the SDK of the original build
+    // does not name.
+    const u32 lastKeyMessage = 0x0109;
+    const u32 lastMouseMessage = 0x020e;
+    if ((queued.message >= WM_KEYFIRST && queued.message <= lastKeyMessage)
+        || (queued.message >= WM_MOUSEFIRST && queued.message <= lastMouseMessage))
+        g_lastInputTime = GameTime::Get();
+}
+
+// HD (Sys.CPU.SmartReduceUsage): the game waits by pumping messages over
+// and over, which kept a processor busy. An idle pump now gives it away
+// until a message comes, for a millisecond at most.
+//
+//   1  waits, unless a key or the mouse was used in the last 10 ms
+//   2  always waits; in a network game as 1
+static void WaitWhenIdle()
+{
+    const u32 idleAfterMs = 10;
+    const i32 mode = gHDOptions.cpuIdleMode;
+    if ((mode != 1 && mode != 2) || TNoIdleWait::Any())
+        return;
+#if HOMM3_TEST_DRIVER
+    // The script's clock counts passes of the pump: a wait would only
+    // make the run longer.
+    if (TestDriverActive())
+        return;
+#endif
+    if ((mode == 2 && !gbRemoteOn) || IsIconic(hwndApp)
+        || GameTime::Get() - g_lastInputTime > idleAfterMs)
+        MsgWaitForMultipleObjects(0, NULL, FALSE, 1, QS_ALLINPUT);
+}
+
 // A minimized local game waits for messages. A network game must
 // continue even when minimized.
 void Process1WindowsMessage()
@@ -317,15 +360,13 @@ void Process1WindowsMessage()
     MSG winMsg;
     insideProcessMessage = true;
     for (;;) {
+        WaitWhenIdle();
         if (PeekMessageA(&winMsg, NULL, 0, 0, PM_REMOVE)) {
-            TranslateMessage(&winMsg);
-            DispatchMessageA(&winMsg);
-        } else if (IsIconic(hwndApp) && !gbRemoteOn) {
+            DispatchQueuedMessage(winMsg);
+        } else if (IsIconic(hwndApp) && !gbRemoteOn && !TNoIdleWait::Any()) {
             do {
-                if (GetMessageA(&winMsg, NULL, 0, 0)) {
-                    TranslateMessage(&winMsg);
-                    DispatchMessageA(&winMsg);
-                }
+                if (GetMessageA(&winMsg, NULL, 0, 0))
+                    DispatchQueuedMessage(winMsg);
             } while (IsIconic(hwndApp) && !gbRemoteOn);
         } else {
             break;

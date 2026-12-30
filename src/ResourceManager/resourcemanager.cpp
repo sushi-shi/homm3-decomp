@@ -432,8 +432,36 @@ bool __cdecl operator<(const t_resource_name& x, const t_resource_name& y)
 }
 }
 
+// Each sound started with launch_sample has a thread that releases the
+// sample when the sound has ended, while the game's thread loads and
+// releases resources. The lock covers the map and the reference counts.
+//
+//     sound thread    Release -> 0 ............ erase, delete
+//     game's thread             find -> AddRef          (freed sample)
+//
+// The original had no lock and lost this race when a sound was asked for
+// again just as it ended.
 namespace ResourceManager {
 namespace {
+// Threads can still end after the program's destructors have run, so the
+// section is never deleted.
+class TCacheSection {
+public:
+    TCacheSection() { InitializeCriticalSection(&m_section); }
+    CRITICAL_SECTION m_section;
+};
+TCacheSection g_cacheSection;
+
+class TCacheLock {
+public:
+    TCacheLock() { EnterCriticalSection(&g_cacheSection.m_section); }
+    ~TCacheLock() { LeaveCriticalSection(&g_cacheSection.m_section); }
+
+private:
+    TCacheLock(const TCacheLock&);
+    TCacheLock& operator=(const TCacheLock&);
+};
+
 ResourceManager::TCacheMap g_resourceCacheMap;
 }
 }
@@ -443,6 +471,7 @@ namespace ResourceManager {
 namespace {
 resource* get_from_cache(const char* name)
 {
+    TCacheLock lock;
     TCacheMap::iterator i = g_resourceCacheMap.find(name);
     if (i == g_resourceCacheMap.end())
         return NULL;
@@ -456,6 +485,7 @@ resource* get_from_cache(const char* name)
 void add_to_cache(resource* r)
 {
     assert(*r->get_Name() != 0);
+    TCacheLock lock;
     g_resourceCacheMap.insert(std::make_pair(r->get_Name(), r));
     r->AddRef();
 }
@@ -656,6 +686,7 @@ void report_missing_sprite_resource(const char* caller,
 // Indexed images already have RGB colors to convert to the new format.
 void ResourceManager::RemapGraphics()
 {
+    TCacheLock lock;
     for (TCacheMap::iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
@@ -710,6 +741,7 @@ void ResourceManager::RemapGraphics()
 // which converts those same colors again. The boost lasts until reload.
 void ResourceManager::SaturateGraphics()
 {
+    TCacheLock lock;
     for (TCacheMap::iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
@@ -1966,6 +1998,7 @@ i32 ResourceManager::ReadFromResource(LODFile* resource, void* data,
 // Shutdown frees every cached entry regardless of its reference count.
 void ResourceManager::Expunge()
 {
+    TCacheLock lock;
     for (TCacheMap::iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position)
         delete position->second;
@@ -1982,6 +2015,7 @@ bool ResourceManager::Report(const char* filename)
     if (!file)
         return false;
 
+    TCacheLock lock;
     for (TCacheMap::const_iterator position = g_resourceCacheMap.begin();
          position != g_resourceCacheMap.end(); ++position) {
         resource* value = position->second;
@@ -2000,8 +2034,25 @@ inline i32 resource::GetReferenceCount() const
     return ReferenceCount;
 }
 
+i32 resource::AddRef()
+{
+    ResourceManager::TCacheLock lock;
+    return ++ReferenceCount;
+}
+
+i32 resource::Release()
+{
+    ResourceManager::TCacheLock lock;
+    if (ReferenceCount > 0)
+        --ReferenceCount;
+    return ReferenceCount;
+}
+
+// The count, the search and the deletion are one step for the other
+// threads.
 void resource::Dispose()
 {
+    ResourceManager::TCacheLock lock;
     i32 referenceCount = Release();
     if (referenceCount == 0) {
         ResourceManager::TCacheMap::iterator found =
@@ -2039,6 +2090,7 @@ void resource::Dispose()
 // the base call can still remove the cache entry.
 void CSprite::Dispose()
 {
+    ResourceManager::TCacheLock lock;
     i32 referenceCount = Release();
     if (referenceCount == 0) {
         i32 sequenceCount = GetNumSeqs(get_resType());

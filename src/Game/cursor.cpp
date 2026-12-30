@@ -18,6 +18,7 @@
 #include "systemoptionswindow.h"
 #include "terrain.h"
 #include "textresource.h"
+#include "town.h"
 #include "winmgr.h"
 
 enum ECursorMoveTuning {
@@ -37,6 +38,154 @@ static const i32 giStepDelay[] = { 100, 50, 50, 50, 100 };
 // eight-frame walk cycle wraps.
 HSAMPLE hWalkSample = NULL;
 sample* newWalkSample = NULL;
+
+// HD's walk at 60 frames a second (UI.AdvMgr.HigherFPS). The frames one
+// step of a hero takes, by speed setting: a walk and a gallop last as long
+// as in the original, 200 and 100 ms, a canter 133 ms instead of 150.
+static const i32 g_smoothStepFrames[] = { 24, 12, 8, 6 };
+// The walk cycle keeps its pace: it moves on with every third frame.
+const i32 SMOOTH_FRAMES_PER_WALK_FRAME = 3;
+static bool g_smoothStep = false;
+static u32 g_smoothStepDraws = 0;
+
+namespace {
+// The latest times of a measurement; a new one takes the oldest's place.
+class TLatestTimes {
+public:
+    enum { MAX_TIMES = 40 };
+
+    explicit TLatestTimes(i32 size) : m_size(size), m_count(0), m_next(0) {}
+    void Clear()
+    {
+        m_count = 0;
+        m_next = 0;
+    }
+    void Add(i32 milliseconds)
+    {
+        m_times[m_next] = milliseconds;
+        m_next = (m_next + 1) % m_size;
+        if (m_count < m_size)
+            ++m_count;
+    }
+    bool IsFull() const { return m_count == m_size; }
+    i32 CountOver(i32 milliseconds) const
+    {
+        i32 count = 0;
+        for (i32 i = 0; i < m_count; ++i) {
+            if (m_times[i] > milliseconds)
+                ++count;
+        }
+        return count;
+    }
+
+private:
+    i32 m_times[MAX_TIMES];
+    i32 m_size;
+    i32 m_count;
+    i32 m_next;
+};
+
+// With setting 2 the game draws at 60 frames a second only while it is
+// fast enough.
+//
+//        a frame of the old walk leaves more than 33 of its 50 ms:
+//        the first one drawn, or later 30 of the last 40
+//      +------------------------------------------------------+
+//      |                                                      v
+//     off                                                     on
+//      ^                                                      |
+//      +------------------------------------------------------+
+//        of the last 30 frames, 10 come more than 3 ms late or
+//        3 more than 16 ms
+class TSmoothMovement {
+public:
+    TSmoothMovement()
+        : m_on(false), m_firstFrame(true), m_measuring(false), m_spare(40), m_late(30)
+    {
+    }
+
+    bool IsOn() const
+    {
+        return gHDOptions.higherFps == 1 || (gHDOptions.higherFps == 2 && m_on);
+    }
+    // A frame of the old walk, shown until deadline, has been drawn.
+    void OldFrameDrawn(u32 deadline);
+    // So has one of the 60 frames a second.
+    void SmoothFrameDrawn(u32 deadline);
+
+private:
+    void Switch(bool on)
+    {
+        m_on = on;
+        m_measuring = false;
+    }
+
+    bool m_on;
+    bool m_firstFrame;
+    // Times are kept from the first remarkable one until a full set holds
+    // none.
+    bool m_measuring;
+    TLatestTimes m_spare;
+    TLatestTimes m_late;
+};
+
+void TSmoothMovement::OldFrameDrawn(u32 deadline)
+{
+    const i32 enoughSpare = 33;
+    const i32 enoughFrames = 30;
+    if (gHDOptions.higherFps != 2 || m_on)
+        return;
+    const i32 spare = GameTime::Elapsed(deadline, GameTime::Get());
+    if (!m_measuring) {
+        if (spare <= 0)
+            return;
+        const bool first = m_firstFrame;
+        m_firstFrame = false;
+        if (spare <= enoughSpare)
+            return;
+        if (first) {
+            Switch(true);
+            return;
+        }
+        m_measuring = true;
+        m_spare.Clear();
+    }
+    m_spare.Add(spare > 0 ? spare : 0);
+    const i32 fastFrames = m_spare.CountOver(enoughSpare);
+    if (fastFrames >= enoughFrames)
+        Switch(true);
+    else if (m_spare.IsFull() && fastFrames == 0)
+        m_measuring = false;
+}
+
+void TSmoothMovement::SmoothFrameDrawn(u32 deadline)
+{
+    const i32 slightlyLate = 3;
+    const i32 frameLate = 16;
+    if (gHDOptions.higherFps != 2 || !m_on)
+        return;
+    const i32 late = GameTime::Elapsed(GameTime::Get(), deadline);
+    if (!m_measuring) {
+        if (late <= 0)
+            return;
+        m_measuring = true;
+        m_late.Clear();
+    }
+    m_late.Add(late > 0 ? late : 0);
+    const i32 lateFrames = m_late.CountOver(slightlyLate);
+    if (m_late.CountOver(frameLate) >= 3 || lateFrames >= 10)
+        Switch(false);
+    else if (m_late.IsFull() && lateFrames == 0)
+        m_measuring = false;
+}
+
+TSmoothMovement g_smoothMovement;
+}
+
+bool SmoothMovementIsOn()
+{
+    return g_smoothMovement.IsOn();
+}
 
 void advManager::StartCursor(EMapDirection direction)
 {
@@ -252,14 +401,15 @@ void advManager::DrawCursorAlpha()
     }
 
     if (bHeroMoving) {
-        cursorFrameCount++;
-        cursorFrameCount %= CURSOR_WALK_FRAMES;
-        if (!cursorFrameCount && newWalkSample) {
+        const i32 nextFrame = (cursorFrameCount + 1) % CURSOR_WALK_FRAMES;
+        if (!nextFrame && newWalkSample) {
             gpSoundManager->StopSample(hWalkSample);
             hWalkSample =
                 gpSoundManager->MemorySample(newWalkSample);
             newWalkSample = NULL;
         }
+        if (!g_smoothStep || g_smoothStepDraws++ % SMOOTH_FRAMES_PER_WALK_FRAME == 0)
+            cursorFrameCount = nextFrame;
     } else {
         cursorFrameCount = 0;
     }
@@ -340,6 +490,32 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
                        curr->mapX, curr->mapY, standEnd, bFoughtBattle);
 }
 
+// The hero starts a cell away from the view's middle and glides there.
+//
+//   gallop, east:   32 -> 27 -> 21 -> 16 -> 11 -> 5 -> 0   17 ms apart
+void advManager::GlideHero(i32 speedIndex, i32 xInc, i32 yInc)
+{
+    const i32 frames = g_smoothStepFrames[speedIndex];
+    const u32 startTime = GameTime::Get();
+    TNoIdleWait awake;
+    g_smoothStep = true;
+    for (i32 frame = 1; frame <= frames; ++frame) {
+        const u32 deadline = startTime + SmoothFrameTime(frame);
+        const i32 offset =
+            (2 * ADV_TILE_SIZE * (frames - frame) + frames) / (2 * frames);
+        scrollX = xInc * offset;
+        scrollY = yInc * offset;
+        CompleteDraw(false);
+        gpWindowManager->UpdateScreen(
+            ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
+            gScreen.MapUpdateWidth(), gScreen.MapViewHeight());
+        if (frame < frames)
+            g_smoothMovement.SmoothFrameDrawn(deadline);
+        GameTime::DelayTil(deadline);
+    }
+    g_smoothStep = false;
+}
+
 // The hero moves to the destination first. The view then scrolls one
 // tile into place. At ten pixels per frame the middle step absorbs the
 // two extra pixels.
@@ -368,6 +544,8 @@ void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32
             gpWindowManager->UpdateScreen(
                 ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
                 gScreen.MapUpdateWidth(), gScreen.MapViewHeight());
+        } else if (SmoothMovementIsOn()) {
+            GlideHero(speedIndex, xInc, yInc);
         } else {
             i32 walk_speed;
             i32 iScrollDelayValue;
@@ -397,6 +575,7 @@ void advManager::animate_move(hero* curr, EMapDirection direction, i32 xInc, i32
                 gpWindowManager->UpdateScreen(
                     ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
                     gScreen.MapUpdateWidth(), gScreen.MapViewHeight());
+                g_smoothMovement.OldFrameDrawn(next_frame_time);
                 GameTime::DelayTil(next_frame_time);
             }
         }
@@ -943,6 +1122,13 @@ void advManager::OnDeadHero(CMapChange* pMapChange)
     UpdateScreen();
 }
 
+// The town in whose gate the hero stands, or NULL.
+static town* TownAtHero(const hero* who)
+{
+    const i32 townId = gpGame->GetTownId(who->mapX, who->mapY, who->mapZ);
+    return townId >= 0 ? gpGame->GetTown(townId) : NULL;
+}
+
 // In the HD edition the other machines add a placed hero to its player's
 // hero list and select it, as the sending machine did. The game only puts
 // the hero on the map, so their copy of that player's list stays stale
@@ -972,6 +1158,12 @@ void advManager::OnRecruitHero(CMapChange* pMapChange)
     currentHero->flags = 0;
     currentHero->facing = MAP_DIRECTION_EAST;
     currentHero->playerOwner = static_cast<i8>(change->m_playerPos);
+    if (gHDOptions.active) {
+        // The hero came out of this town's garrison.
+        town* here = TownAtHero(currentHero);
+        if (here && here->garrisonHero == currentHero->id)
+            here->garrisonHero = eHeroNone;
+    }
     currentHero->obscure_cell();
 }
 
@@ -1007,8 +1199,8 @@ void advManager::OnClaimShipYard(CMapChange* pMapChange)
 }
 
 // In the HD edition a hero hidden in a garrison leaves its owner's hero
-// list on the other machines too, and the owner has no hero selected. The
-// game only takes the hero off the map.
+// list on the other machines too, the owner has no hero selected and the
+// town knows its garrison hero. The game only takes the hero off the map.
 void advManager::OnHideHero(CMapChange* pMapChange)
 {
     CMCHideHero* change = static_cast<CMCHideHero*>(pMapChange);
@@ -1026,6 +1218,11 @@ void advManager::OnHideHero(CMapChange* pMapChange)
             owner->numHeroes--;
         }
         owner->currHero = eHeroNone;
+    }
+    if (gHDOptions.active) {
+        town* here = TownAtHero(currentHero);
+        if (here)
+            here->garrisonHero = currentHero->id;
     }
     currentHero->restore_cell();
 }

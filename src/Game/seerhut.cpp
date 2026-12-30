@@ -516,6 +516,7 @@ void type_monster_quest::read_definition(TAbstractFile* file)
 
 void type_monster_quest::save(TAbstractFile* file)
 {
+    ClearUnusedBits(m_position);
     file->write(&m_position, sizeof(m_position));
     write_short(file, m_creatureType);
     write_char(file, m_defeatedBy);
@@ -1328,6 +1329,9 @@ void type_quest_guard::save(TAbstractFile* outfile)
 
 TSeerHut::TSeerHut()
 {
+    // The reward is saved whole, whatever part of it is in use.
+    if (DeterministicSaves())
+        memset(&m_reward, 0, sizeof(m_reward));
     m_reward.RewardType = eRewardNone;
     m_quest = NULL;
     playerInfo = 0;

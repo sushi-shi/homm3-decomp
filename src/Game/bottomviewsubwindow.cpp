@@ -524,8 +524,9 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     memset(town_count, 0, sizeof(town_count));
 
     i32 i;
-    for (i = 0; i < gpCurPlayer->numTowns; i++) {
-        town* which = gpGame->GetTown(gpCurPlayer->towns[i]);
+    const playerData& player = gpGame->player[InformedPlayer()];
+    for (i = 0; i < player.numTowns; i++) {
+        town* which = gpGame->GetTown(player.towns[i]);
         if (which->HasBuilding(HALL_CAPITOL_ID, true))
             town_count[HALL_FRAME_CAPITOL]++;
         else if (which->HasBuilding(HALL_CITY_ID, true))

@@ -267,6 +267,11 @@ void THDOptions::LoadOptions(const THDIni& defaults, const THDIni& common)
     if (unlockGogOverlay && GogCopy() && presentationMode != GRAPHICS_MODE_OPENGL
             && presentationMode != GRAPHICS_MODE_OPENGL_32)
         presentationMode = GRAPHICS_MODE_OPENGL_32;
+    if (higherFps > 1) {
+        const bool openGl = presentationMode == GRAPHICS_MODE_OPENGL
+            || presentationMode == GRAPHICS_MODE_OPENGL_32;
+        higherFps = openGl ? 1 : 2;
+    }
     fullCrashDump = source.Flag("Sys.FullDump", false);
     newerSoundLibraries = source.Flag("Sound.NewerLibraries", true);
     debugInstanceCount = source.PlayerNumber("Debug.Multi.Count", 0, 0);

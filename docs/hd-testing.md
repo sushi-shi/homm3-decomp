@@ -77,7 +77,10 @@ With a script:
   Fades, animations, timers, double clicks and the random seed the game
   takes from the clock repeat exactly under any load. A loop that reads
   the clock 100,000 times without pumping messages moves it on by one
-  millisecond; the log says when that happens.
+  millisecond; the log says when that happens. The pump does not
+  pause for an idle game (`Sys.CPU.SmartReduceUsage`) while a script
+  runs. Drawing takes no virtual time, so `UI.AdvMgr.HigherFPS = 2` turns
+  the smooth walk on with the first step a script takes, every time.
 - The driver reads the next line of the script whenever the game asks
   for input (`inputManager::GetEvent`) and finds none queued. It goes
   on until a line makes it wait. An input command becomes steps, one

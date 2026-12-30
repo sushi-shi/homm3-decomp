@@ -89,13 +89,27 @@ const i32 g_campaignVictoryOverrideDays = 112;
 
 static const char gcGamePath[] = ".\\GAMES\\";
 
-// With HD+ a save holds nothing but the game: the bytes the game leaves
-// unset (reserved bytes, the ends of name buffers, the ends of the
-// players' system ids) are written as zeros, so two machines with the
-// same game write the same file. What loads is the same either way.
-static bool DeterministicSaves()
+bool DeterministicSaves()
 {
     return gHDOptions.active && gHDOptions.hdPlus;
+}
+
+void ClearUnusedBits(type_point& point)
+{
+    if (!DeterministicSaves())
+        return;
+    u16 halves[2];
+    memcpy(halves, &point, sizeof(halves));
+    halves[0] &= 0x03ff;
+    halves[1] &= 0x3fff;
+    memcpy(&point, halves, sizeof(halves));
+}
+
+static void ClearUnusedBits(std::vector<type_point>& points)
+{
+    for (std::vector<type_point>::iterator point = points.begin();
+         point != points.end(); ++point)
+        ClearUnusedBits(*point);
 }
 
 // Zero a name buffer after its end, and its last byte.
@@ -1237,6 +1251,7 @@ i32 playerData::save(TAbstractFile* outfile)
     if (count < sizeof(char))
         return -1;
 
+    ClearUnusedBits(puzzle_guess);
     if (outfile->write(&puzzle_guess, sizeof(puzzle_guess)) < sizeof(puzzle_guess))
         return -1;
 
@@ -2482,6 +2497,76 @@ void game::setup_shipyards()
     }
 }
 
+// HD+ keeps what the original has no place for in a block after the end of
+// a save, where the original stops reading:
+//
+//   "HD3" 0 | edition | clock on | [turn clock] | clock on | 0 | n | n visits
+//      4    |    4    |    1     |   48 or 44   |    4     | 1 | 4 |   n
+//
+// The turn clock belongs to network games. It is off in the blocks written
+// here and passed over in HD's own; editions before 4000220 had one field
+// less. Each byte of the visits stands for a University, each bit for a
+// player whose team knows its skills.
+static const char g_hdPlusBlockMark[4] = "HD3";
+// The edition whose blocks these are, as HD numbers them.
+const i32 HD_PLUS_BLOCK_EDITION = 5008340;
+const i32 HD_PLUS_BLOCK_OLDEST = 3380000;
+const i32 HD_PLUS_BLOCK_CLOCK_START = 4000220;
+
+static void SaveHDPlusBlock(TAbstractFile* outfile)
+{
+    if (!gHDOptions.hdPlus || !gpAdvManager)
+        return;
+    const std::vector<u8>& visits = gpAdvManager->UniversityVisits();
+    outfile->write(g_hdPlusBlockMark, sizeof(g_hdPlusBlockMark));
+    write_long(outfile, HD_PLUS_BLOCK_EDITION);
+    write_char(outfile, 0);
+    write_long(outfile, 0);
+    write_char(outfile, 0);
+    write_long(outfile, static_cast<i32>(visits.size()));
+    if (!visits.empty())
+        outfile->write(&visits[0], visits.size());
+}
+
+// A save without the block, or with a damaged one, knows of no visits.
+static void LoadHDPlusBlock(TAbstractFile* infile)
+{
+    if (!gHDOptions.hdPlus || !gpAdvManager)
+        return;
+    char mark[sizeof(g_hdPlusBlockMark)];
+    i32 edition;
+    char clockOn;
+    if (infile->read(mark, sizeof(mark)) != sizeof(mark)
+        || memcmp(mark, g_hdPlusBlockMark, sizeof(mark)) != 0
+        || infile->read(&edition, sizeof(edition)) != sizeof(edition)
+        || edition < HD_PLUS_BLOCK_OLDEST
+        || infile->read(&clockOn, sizeof(clockOn)) != sizeof(clockOn))
+        return;
+    if (clockOn) {
+        // The start time, three settings and each player's time left.
+        i32 clock[4 + kNumPlayers];
+        const u32 clockSize = edition >= HD_PLUS_BLOCK_CLOCK_START
+            ? sizeof(clock) : sizeof(clock) - sizeof(clock[0]);
+        if (infile->read(clock, clockSize) != clockSize)
+            return;
+    }
+    i32 waits;
+    char unused;
+    i32 count;
+    if (infile->read(&waits, sizeof(waits)) != sizeof(waits)
+        || infile->read(&unused, sizeof(unused)) != sizeof(unused)
+        || infile->read(&count, sizeof(count)) != sizeof(count))
+        return;
+    std::vector<u8> visits;
+    for (i32 i = 0; i < count; ++i) {
+        u8 players;
+        if (infile->read(&players, sizeof(players)) != sizeof(players))
+            return;
+        visits.push_back(players);
+    }
+    gpAdvManager->SetUniversityVisits(visits);
+}
+
 // Restore the header first. Its save version determines the remaining
 // table sizes and which fields must be supplied for older games.
 i32 game::Load(TAbstractFile* infile)
@@ -2494,13 +2579,17 @@ i32 game::Load(TAbstractFile* infile)
     i32 count;
     t_save_game_header saved;
 
-    // HD+ would read the Universities' visits from its own block of the
-    // saved game; that block is not carried over, so they are forgotten.
+    // LoadHDPlusBlock sets them again at the end.
     if (gpAdvManager)
         gpAdvManager->ForgetUniversityVisits();
     if (saved.load(infile))
         return -1;
     saved.setup();
+    // HD's hidden switch: with Alt held while the game loads, red's turn
+    // becomes blue's and blue's red's. The seats stay as they were saved.
+    if (gHDOptions.active && !gbRemoteOn && (GetKeyState(VK_MENU) & 0x8000)
+        && (giCurPlayer == 0 || giCurPlayer == 1))
+        giCurPlayer = 1 - giCurPlayer;
 
     clear_event_records();
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
@@ -2700,6 +2789,7 @@ i32 game::Load(TAbstractFile* infile)
     bShowIt = gpGame->IsLocalHuman(giCurPlayer);
     SetupAdjacentMons();
     AI_examine_map();
+    LoadHDPlusBlock(infile);
 
     return 0;
 }
@@ -2924,6 +3014,12 @@ i32 game::Save(TAbstractFile* outfile)
     // pool writes can fail without changing Save's result.
     i32 i;
     for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
+        ClearUnusedBits(two_way_liths[i]);
+        ClearUnusedBits(lith_exits[i]);
+    }
+    ClearUnusedBits(whirlpools);
+    ClearUnusedBits(underground_gates);
+    for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
         if (save_vector(outfile, two_way_liths[i]) == false)
             return -1;
     }
@@ -2940,6 +3036,7 @@ i32 game::Save(TAbstractFile* outfile)
     if (save_recorded_events(outfile) == false)
         return -1;
 
+    SaveHDPlusBlock(outfile);
     return 0;
 }
 
@@ -3040,8 +3137,13 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     try {
         TGzFile outfile(cBuf.c_str(), compression);
         // Retail bug: An open failure is reported, but a failed write
-        // returned by Save still counts as a successful save.
-        Save(&outfile);
+        // returned by Save still counts as a successful save. HD+ tells the
+        // player and goes on the same way.
+        if (Save(&outfile) == -1 && gHDOptions.hdPlus)
+            NormalDialog(
+                format_string("Save file %s was written with errors",
+                              cBuf.c_str()).c_str(),
+                NORMAL_DIALOG_DEFAULT);
     } catch (const TGzFile::TOpenFailure&) {
         NormalDialog(
             format_string(
@@ -3160,7 +3262,11 @@ i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad,
         m_monsterLinks.clear();
 
         // Retail bug: A failed Load still reports success if the file opened.
-        Load(&infile);
+        // HD+ tells the player.
+        if (Load(&infile) == -1 && gHDOptions.hdPlus)
+            NormalDialog(
+                format_string("Save file %s was read with errors", cBuf).c_str(),
+                NORMAL_DIALOG_DEFAULT);
     } catch (const TGzFile::TOpenFailure&) {
         return 0;
     }
