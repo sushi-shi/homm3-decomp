@@ -256,7 +256,7 @@ void Bitmap816::zBufferDraw(i32 sx, i32 sy, i32 sw, i32 sh,
                             i32 id) const
 {
     zBufferDraw(sx, sy, sw, sh, zBuffer, dx, dy,
-                LAYOUT_WIDTH, LAYOUT_HEIGHT, LAYOUT_WIDTH * 2, id);
+                LAYOUT_WIDTH, LAYOUT_HEIGHT, LAYOUT_WIDTH * i32(sizeof(*zBuffer)), id);
 }
 
 i32 Bitmap816::get_memory_usage() const

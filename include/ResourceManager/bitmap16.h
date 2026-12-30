@@ -139,8 +139,9 @@ inline u32 Bitmap16Bit::GetColor(i32 x, i32 y) const
     const u32 pixel = *GetMap(x, y);
     if (green_mask == GREEN_MASK_565)
         return Pixel32FromRGB565(pixel);
-    return ((pixel & RED_MASK_555) << 9) | ((pixel & GREEN_MASK_555) << 6)
-        | ((pixel & BLUE_MASK_555) << 3);
+    return ((pixel & RED_MASK_555) << RED_LIFT_555)
+        | ((pixel & GREEN_MASK_555) << GREEN_LIFT_555)
+        | ((pixel & BLUE_MASK_555) << BLUE_LIFT_555);
 }
 
 inline void Bitmap16Bit::SetColor(i32 x, i32 y, u32 color)
@@ -148,11 +149,15 @@ inline void Bitmap16Bit::SetColor(i32 x, i32 y, u32 color)
     if (TrueColorScreen())
         *GetMap32(x, y) = color;
     else if (green_mask == GREEN_MASK_565)
-        *GetMap(x, y) = static_cast<u16>(((color >> 8) & RED_MASK_565)
-            | ((color >> 5) & GREEN_MASK_565) | ((color >> 3) & BLUE_MASK_565));
+        *GetMap(x, y) = static_cast<u16>(
+            ((color >> RED_LIFT_565) & RED_MASK_565)
+            | ((color >> GREEN_LIFT_565) & GREEN_MASK_565)
+            | ((color >> BLUE_LIFT_565) & BLUE_MASK_565));
     else
-        *GetMap(x, y) = static_cast<u16>(((color >> 9) & RED_MASK_555)
-            | ((color >> 6) & GREEN_MASK_555) | ((color >> 3) & BLUE_MASK_555));
+        *GetMap(x, y) = static_cast<u16>(
+            ((color >> RED_LIFT_555) & RED_MASK_555)
+            | ((color >> GREEN_LIFT_555) & GREEN_MASK_555)
+            | ((color >> BLUE_LIFT_555) & BLUE_MASK_555));
 }
 
 inline void Bitmap16Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh,

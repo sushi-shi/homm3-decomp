@@ -11,4 +11,7 @@ enum THueSector {
     HSV_MAGENTA_SECTOR
 };
 
+// Any adjustment below zero leaves its component as it is (AdjustHSV).
+const float HSV_UNCHANGED = -1.0f;
+
 #endif

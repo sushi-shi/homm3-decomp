@@ -156,7 +156,7 @@ void Bitmap24Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
             for (i32 x = 0; x < sw; ++x) {
                 *out = (*out & ~kPixel32ColorMask) | MakePixel32(in[2], in[1], in[0]);
                 ++out;
-                in += 3;
+                in += PixelSize;
             }
             src += GetPitch();
         }

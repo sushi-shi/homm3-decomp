@@ -31,6 +31,9 @@
 #include "resourceptr.h"
 #include "videogamestate.h"
 #include "textresource.h"
+#include "armygrp.h"
+#include "hsv.h"
+#include "spell_type.h"
 
 namespace ResourceManager {
 // Give the resource readers a common input stream for disk files and
@@ -221,6 +224,9 @@ u8* read_override_file(const char* name)
 // A negative height stores the rows from the top down.
 class t_bmp_file {
 public:
+    // The bits of a pixel in the two kinds of picture that are read.
+    enum { INDEXED_BITS = 8, BGR_BITS = 24 };
+
     bool read(const char* path, i32 bitsPerPixel);
 
     i32 width() const { return m_width; }
@@ -234,6 +240,17 @@ public:
     const RGBQUAD* palette() const { return m_palette; }
 
 private:
+    // Where the fields of the two headers lie in the file.
+    enum {
+        PIXELS_FIELD = 10,
+        HEADER_SIZE_FIELD = 14,
+        WIDTH_FIELD = 18,
+        HEIGHT_FIELD = 22,
+        BITS_PER_PIXEL_FIELD = 28,
+        COMPRESSION_FIELD = 30,
+        COLORS_USED_FIELD = 46
+    };
+
     u32 field(u32 offset, u32 size) const
     {
         u32 value = 0;
@@ -256,7 +273,8 @@ bool t_bmp_file::read(const char* path, i32 bitsPerPixel)
     FILE* file = fopen(path, "rb");
     if (!file)
         return false;
-    u8 buffer[4096];
+    const u32 pieceSize = 4096;
+    u8 buffer[pieceSize];
     size_t count;
     while ((count = fread(buffer, 1, sizeof(buffer), file)) > 0)
         m_file.insert(m_file.end(), buffer, buffer + count);
@@ -264,34 +282,36 @@ bool t_bmp_file::read(const char* path, i32 bitsPerPixel)
 
     const u32 fileHeaderSize = 14;
     const u32 infoHeaderSize = 40;
+    const i32 largestSide = 0x8000;
     const u32 size = m_file.size();
     if (size < fileHeaderSize + infoHeaderSize
         || m_file[0] != 'B' || m_file[1] != 'M')
         return false;
-    const u32 headerSize = field(14, 4);
-    const i32 width = static_cast<i32>(field(18, 4));
-    const i32 height = static_cast<i32>(field(22, 4));
-    if (headerSize < infoHeaderSize || static_cast<i32>(field(28, 2)) != bitsPerPixel
-        || field(30, 4) != BI_RGB || width <= 0 || height == 0
-        || width > 0x8000 || height > 0x8000 || height < -0x8000)
+    const u32 headerSize = field(HEADER_SIZE_FIELD, sizeof(u32));
+    const i32 width = static_cast<i32>(field(WIDTH_FIELD, sizeof(u32)));
+    const i32 height = static_cast<i32>(field(HEIGHT_FIELD, sizeof(u32)));
+    if (headerSize < infoHeaderSize
+        || static_cast<i32>(field(BITS_PER_PIXEL_FIELD, sizeof(u16))) != bitsPerPixel
+        || field(COMPRESSION_FIELD, sizeof(u32)) != BI_RGB || width <= 0 || height == 0
+        || width > largestSide || height > largestSide || height < -largestSide)
         return false;
     m_width = width;
     m_bottomUp = height > 0;
     m_height = m_bottomUp ? height : -height;
     m_stride = (m_width * bitsPerPixel + 31) / 32 * 4;
-    m_pixels = field(10, 4);
+    m_pixels = field(PIXELS_FIELD, sizeof(u32));
     if (m_pixels > size || (size - m_pixels) / m_stride < static_cast<u32>(m_height))
         return false;
 
     memset(m_palette, 0, sizeof(m_palette));
-    if (bitsPerPixel == 8) {
+    if (bitsPerPixel == INDEXED_BITS) {
         const u32 paletteStart = fileHeaderSize + headerSize;
-        u32 colors = field(46, 4);
+        u32 colors = field(COLORS_USED_FIELD, sizeof(u32));
         if (colors == 0 || colors > PALETTE_COLOR_COUNT)
             colors = PALETTE_COLOR_COUNT;
-        if (paletteStart > size || (size - paletteStart) / 4 < colors)
+        if (paletteStart > size || (size - paletteStart) / sizeof(RGBQUAD) < colors)
             return false;
-        memcpy(m_palette, &m_file[paletteStart], colors * 4);
+        memcpy(m_palette, &m_file[paletteStart], colors * sizeof(RGBQUAD));
     }
     return true;
 }
@@ -300,9 +320,10 @@ bool t_bmp_file::read(const char* path, i32 bitsPerPixel)
 // "bmp" for its last three letters.
 std::string bmp_name(const char* name)
 {
+    const u32 extensionLength = 3;
     std::string result = name;
-    if (result.size() >= 3)
-        result.replace(result.size() - 3, 3, "bmp");
+    if (result.size() >= extensionLength)
+        result.replace(result.size() - extensionLength, extensionLength, "bmp");
     return result;
 }
 }
@@ -507,7 +528,7 @@ bool open_lod(t_lod_id archiveIndex)
 {
     const char* archiveName = g_resourceLodArchives[archiveIndex].m_archiveName;
     LODFile* file = &g_resourceLodArchives[archiveIndex].m_file;
-    bool opened = file->open(loose_file_path(archiveName).c_str(), 0) == 0;
+    bool opened = file->open(loose_file_path(archiveName).c_str(), 0) == LODFile::LOD_NO_ERROR;
     return opened;
 }
 
@@ -979,11 +1000,15 @@ TGenericResource* ResourceManager::GetResource(const char* name)
 
 namespace ResourceManager {
 namespace {
+// What SaturatedGraphicsEasterEgg makes of the colors of a picture.
+const float SATURATED_GRAPHICS_SATURATION = 1.5f;
+const float SATURATED_GRAPHICS_VALUE = 1.2f;
+
 // An 8-bit picture of the resource folders, with its own palette.
 Bitmap816* load_bmp8(const char* name, const char* path)
 {
     t_bmp_file bmp;
-    if (!bmp.read(path, 8))
+    if (!bmp.read(path, t_bmp_file::INDEXED_BITS))
         return NULL;
     const i32 width = bmp.width();
     const i32 height = bmp.height();
@@ -993,7 +1018,8 @@ Bitmap816* load_bmp8(const char* name, const char* path)
 
     TPalette24 palette24(bmp.palette());
     if (SaturatedGraphicsEasterEgg)
-        palette24.AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
+        palette24.AdjustHSV(HSV_UNCHANGED, HSV_UNCHANGED, SATURATED_GRAPHICS_SATURATION,
+                            SATURATED_GRAPHICS_VALUE);
     TPalette16 palette16(
         palette24,
         RedBits, RedShift,
@@ -1010,11 +1036,11 @@ Bitmap816* load_bmp8(const char* name, const char* path)
 Bitmap16Bit* load_bmp24(const char* name, const char* path)
 {
     t_bmp_file bmp;
-    if (!bmp.read(path, 24))
+    if (!bmp.read(path, t_bmp_file::BGR_BITS))
         return NULL;
     const i32 width = bmp.width();
     const i32 height = bmp.height();
-    const i32 rowSize = width * 3;
+    const i32 rowSize = width * Bitmap24Bit::PixelSize;
     TAutoArrayPtr<u8> pixels(new u8[rowSize * height]);
     for (i32 y = 0; y < height; ++y)
         memcpy(pixels.get() + y * rowSize, bmp.row(y), rowSize);
@@ -1022,7 +1048,8 @@ Bitmap16Bit* load_bmp24(const char* name, const char* path)
     std::auto_ptr<Bitmap24Bit> source(new Bitmap24Bit(
         name, width, height, pixels.get(), rowSize * height));
     if (SaturatedGraphicsEasterEgg)
-        source->AdjustHSV(-1.0f, -1.0f, 1.5f, 1.2f);
+        source->AdjustHSV(HSV_UNCHANGED, HSV_UNCHANGED, SATURATED_GRAPHICS_SATURATION,
+                          SATURATED_GRAPHICS_VALUE);
     Bitmap16Bit* result = new Bitmap16Bit(name, width, height);
     source->Draw(0, 0, width, height, result, 0, 0);
     return result;
@@ -1928,17 +1955,30 @@ CSprite* ResourceManager::GetSprite(const char* name)
 
     // Three files of the game have two frames of their first sequence in
     // each other's place: the View Earth and View Air spell icons, two
-    // small creature portraits and two pairs of port flags. The HD edition
-    // puts each pair back when the file is read, unless the file is already
-    // right.
+    // small creature portraits and two pairs of the kingdom overview's
+    // dwellings. The HD edition puts each pair back when the file is read,
+    // unless the file is already right.
     if (HDCorrections()) {
+        // A dwelling's frame is its row in gCreatureGenerator1Types.
+        enum {
+            FIRE_LAKE_FRAME = 14,
+            WOLF_PEN_FRAME = 19,
+            ORC_TOWER_FRAME = 39,
+            HELL_HOLE_FRAME = 40
+        };
         if (stricmp(name, "spells.def") == 0)
-            sprite->SwapFrames(0, 3, 5, "Sp04VwEr.pcx");
+            sprite->SwapFrames(CSprite::FIRST_SEQUENCE, eSpellViewEarth, eSpellViewAir,
+                               "Sp04VwEr.pcx");
         if (stricmp(name, "CPRSMALL.def") == 0)
-            sprite->SwapFrames(0, 62, 63, "CPrS060N.pcx");
+            sprite->SwapFrames(CSprite::FIRST_SEQUENCE,
+                               CREATURE_PORTRAIT_FIRST_FRAME + eCreatureWight,
+                               CREATURE_PORTRAIT_FIRST_FRAME + eCreatureWraith,
+                               "CPrS060N.pcx");
         if (stricmp(name, "FlagPort.def") == 0) {
-            sprite->SwapFrames(0, 19, 39, "Flag088S.pcx");
-            sprite->SwapFrames(0, 14, 40, "Flag050I.pcx");
+            sprite->SwapFrames(CSprite::FIRST_SEQUENCE, WOLF_PEN_FRAME, ORC_TOWER_FRAME,
+                               "Flag088S.pcx");
+            sprite->SwapFrames(CSprite::FIRST_SEQUENCE, FIRE_LAKE_FRAME, HELL_HOLE_FRAME,
+                               "Flag050I.pcx");
         }
     }
 

@@ -43,6 +43,7 @@ static const u32 kCellWidth = 32;
 // colour arrives as RGB565 and is widened once per draw; it widens to zero
 // only when it is zero, so the tests for a missing colour read the same in
 // both formats.
+static const u16 kNoFlagColor = 0;
 
 // Half and quarter of every channel, the steps of the shadows and of
 // the 50/50 blends: a 3/4 shadow is half plus quarter, a 1/2 shadow is
@@ -1092,7 +1093,7 @@ void CSpriteFrame::Draw(i32 sx, i32 sy, i32 sw, i32 sh,
     }
     else if (EncodingMethod == eEncodeAdvObjRLE) {
         DrawAdvObjImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
-                       pal, hflip, 0);
+                       pal, hflip, kNoFlagColor);
         return;
     }
 
@@ -2365,7 +2366,7 @@ void CSpriteFrame::DrawTile(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
     }
     if (EncodingMethod == eEncodeAdvObjRLE) {
         DrawAdvObjImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hFlipped,
-                       0);
+                       kNoFlagColor);
         return;
     }
 
