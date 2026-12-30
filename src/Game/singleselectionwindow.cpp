@@ -65,6 +65,7 @@
 #include "winmgr.h"
 #include "canvas.h"
 #include "gamefolders.h"
+#include "hdheropicker.h"
 #include "hdoptions.h"
 #include "hdscenario.h"
 #include "hdtext.h"
@@ -3823,13 +3824,19 @@ bool TSingleSelectionWindow::ProcessRightSelect(i32 id)
                 i32 heroNbr = GetHeroInPos(id - FACE_ID_1);
                 if (heroNbr != eHeroNone) {
                     hero* theHero = &gpGame->heroPool[heroNbr];
-                    CHeroDlg dlg(!saveGameMode && !loadGameMode);
-                    dlg.CreateWin(HeroPix[displayFace],
-                                  GetHeroName(id - FACE_ID_1),
-                                  heroSpecificAbility, heroNbr,
-                                  theHero->GetSpecificAbilityTextShort(),
-                                  theHero->get_class_name());
-                    dlg.DoModal(false);
+                    // On a random map every hero starts as the game's
+                    // tables have it, so the HD edition can show all of it.
+                    if (HasHDRandomMapPanel() && m_randomMapSelected) {
+                        ShowStartingHeroCard(*theHero);
+                    } else {
+                        CHeroDlg dlg(!saveGameMode && !loadGameMode);
+                        dlg.CreateWin(HeroPix[displayFace],
+                                      GetHeroName(id - FACE_ID_1),
+                                      heroSpecificAbility, heroNbr,
+                                      theHero->GetSpecificAbilityTextShort(),
+                                      theHero->get_class_name());
+                        dlg.DoModal(false);
+                    }
                 }
             }
         }
@@ -7393,129 +7400,37 @@ void TSingleSelectionWindow::RememberGameChoices()
     gHDOptions.SetScenarioSettings(values);
 }
 
-namespace {
+void TSingleSelectionWindow::TakeTown(i32 pos, TTownType town)
+{
+    CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
+    if (!player)
+        player = netPlayerHandler.GetCompPlayerInPos(pos);
+    if (!player || player->m_townType == town)
+        return;
+    UpdateTown(pos, town, true);
+    CTownUpdateMsg netMsg(pos, player->m_townType);
+    TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+}
 
-// HD's town and hero picker: every town a seat may take, and the heroes
-// of the chosen town, as cells of 52 x 36 with "random" first.
-//
-//     0   18                  188 215                         428
-//   0 +------------------------+-----------------------------+
-//  18 |  [?]                   |  [?]                         |
-//  54 |  [T] [T] [T]           |  [H] [H] [H] [H]             |
-//     |  [T] [T] [T]  towns    |  [H] ...         heroes      |
-//     +------------------------+-----------------------------+ 212
-//
-// A press on a town takes it (and shows its heroes), on a hero takes it
-// and closes; a press elsewhere closes.
-class TTownHeroPicker : public TDialogBox {
-public:
-    enum {
-        CELL_WIDTH = 52,
-        CELL_HEIGHT = 36,
-        TOWN_PANEL = 188,
-        RANDOM_TOWN_ID = 999,
-        FIRST_TOWN_ID = 1000,
-        RANDOM_HERO_ID = 2999,
-        FIRST_HERO_ID = 3000
-    };
-    enum EResult { CLOSED, TOWN_CHOSEN, HERO_CHOSEN };
-
-    TTownHeroPicker(i32 screenX, i32 screenY, u16 towns,
-                    const CNetPlayerHandlerPlayer& player, bool heroes)
-        : TDialogBox(SAVEBACK | DROP_SHADOW), m_result(CLOSED), m_choice(-1)
-    {
-        Setup(screenX, screenY, heroes ? 428 : TOWN_PANEL, 212);
-        i32 cell = 0;
-        Add(new bitmapBorder(18, 18, 48, 32, RANDOM_TOWN_ID, "HPSRAND0.pcx",
-                             widget::BITMAP_BORDER));
-        i32 count = 0;
-        i32 town;
-        for (town = 0; town < kNumTownTypes; ++town)
-            count += (towns >> town) & 1;
-        cell = count == 1 ? 1 : 3;
-        for (town = 0; town < kNumTownTypes; ++town) {
-            if (!((towns >> town) & 1))
-                continue;
-            Add(new iconWidget(18 + CELL_WIDTH * (cell % 3), 18 + CELL_HEIGHT * (cell / 3),
-                               48, 32, FIRST_TOWN_ID + town, "itpa.def", town * 2 + 2));
-            ++cell;
-        }
-        if (heroes) {
-            Add(new bitmapBorder(215, 18, 48, 32, RANDOM_HERO_ID, "HPSRAND1.pcx",
-                                 widget::BITMAP_BORDER));
-            for (i32 i = 0; i < player.m_availableHeroesCount; ++i) {
-                Add(new bitmapBorder(215 + CELL_WIDTH * (i % 4), 54 + CELL_HEIGHT * (i / 4),
-                    48, 32, FIRST_HERO_ID + i,
-                    akHeroTraits[player.m_availableHeroes[i]].m_small_portrait_name,
-                    widget::BITMAP_BORDER));
-            }
-        }
-    }
-
-    virtual ~TTownHeroPicker()
-    {
-        for (size_t w = 0; w < m_widgets.size(); ++w)
-            delete m_widgets[w];
-    }
-
-    EResult Result() const { return m_result; }
-    // The town (-1 random) or the hero's place in the list (-1 random).
-    i32 Choice() const { return m_choice; }
-
-    virtual i32 handle_message(message& msg)
-    {
-        if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_SELECT) {
-            if (msg.codeY == RANDOM_TOWN_ID
-                    || (msg.codeY >= FIRST_TOWN_ID && msg.codeY < FIRST_TOWN_ID + kNumTownTypes)) {
-                m_result = TOWN_CHOSEN;
-                m_choice = msg.codeY == RANDOM_TOWN_ID ? eTownNeutral : msg.codeY - FIRST_TOWN_ID;
-                return Finish(msg);
-            }
-            if (msg.codeY == RANDOM_HERO_ID
-                    || (msg.codeY >= FIRST_HERO_ID && msg.codeY < FIRST_HERO_ID + MAX_AVAILABLE_HEROES)) {
-                m_result = HERO_CHOSEN;
-                m_choice = msg.codeY == RANDOM_HERO_ID ? DEFAULT_HERO_INDEX
-                                                      : msg.codeY - FIRST_HERO_ID;
-                return Finish(msg);
-            }
-        }
-        if (msg.id == MESSAGE_LEFT_BUTTON_DOWN && !Contains(msg.codeX, msg.codeY))
-            return Finish(msg);
-        if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_ESCAPE)
-            return Finish(msg);
-        return TDialogBox::handle_message(msg);
-    }
-
-private:
-    void Add(widget* w)
-    {
-        m_widgets.push_back(w);
-        AddWidget(w, APPEND_PRIORITY);
-    }
-
-    i32 Finish(message& msg)
-    {
-        if (m_result != CLOSED)
-            button::PlayClickSound();
-        msg.id = MESSAGE_WIDGET;
-        msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
-        return MESSAGE_DISPATCH_FORWARD;
-    }
-
-    std::vector<widget*> m_widgets;
-    EResult m_result;
-    i32 m_choice;
-};
-
-} // namespace
+// A client's choice goes out as the host's reply to the arrows would.
+void TSingleSelectionWindow::TakeHero(i32 pos, i32 heroIndex)
+{
+    CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
+    if (!player || player->m_heroIndex == heroIndex)
+        return;
+    if (heroIndex != DEFAULT_HERO_INDEX
+            && netPlayerHandler.IsFaceTaken(player->m_availableHeroes[heroIndex], pos))
+        heroIndex = DEFAULT_HERO_INDEX;
+    player->m_heroIndex = heroIndex;
+    CRequestHeroFaceReplyMsg netMsg(pos, player->m_heroIndex);
+    TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+}
 
 // A click on a seat's town or hero in Advanced Options opens the picker
 // next to the seat (the HD edition, New Game only). Computer seats are the
-// host's; in a network game a human seat only its own player's. A town
-// choice keeps the picker open for the heroes when the seat has them.
-// (HD also lets the picker read the network while it is open and sends a
-// client's hero choice as the host's reply; here the window's own
-// messages, the arrows', are sent.)
+// host's; in a network game a human seat is only its own player's. (HD's
+// picker also reads the network while it is open; here messages wait
+// until it closes, as with the window's other popups.)
 bool TSingleSelectionWindow::PickTownOrHero(i32 pos, i32 mouseY)
 {
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
@@ -7539,39 +7454,17 @@ bool TSingleSelectionWindow::PickTownOrHero(i32 pos, i32 mouseY)
         }
     }
     const bool heroes = human && (slot.GenerateHero || slot.hasRandomHero);
-    if (townCount < 2 && !heroes)
+    if (townCount < 2 && (!heroes || player->m_availableHeroesCount == 0))
         return false;
-    if (townCount == 1 && player->m_townType == eTownNeutral) {
-        UpdateTown(pos, TTownType(onlyTown), true);
-        CTownUpdateMsg netMsg(pos, player->m_townType);
-        TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
-    }
+    // The only town is the seat's already; the hero chosen from it stays.
+    if (townCount == 1 && player->m_townType == eTownNeutral)
+        player->m_townType = TTownType(onlyTown);
 
     i32 pickerY = mouseY - 54;
     if (gScreen.height < mouseY + 167)
         pickerY = gScreen.height - 221;
-    while (true) {
-        TTownHeroPicker picker(x + 48, pickerY, towns, *player, heroes);
-        picker.DoModal(false);
-        if (picker.Result() == TTownHeroPicker::TOWN_CHOSEN) {
-            if (picker.Choice() != player->m_townType) {
-                UpdateTown(pos, TTownType(picker.Choice()), true);
-                CTownUpdateMsg netMsg(pos, player->m_townType);
-                TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
-            }
-            if (heroes)
-                continue;
-        } else if (picker.Result() == TTownHeroPicker::HERO_CHOSEN) {
-            i32 index = picker.Choice();
-            if (index != DEFAULT_HERO_INDEX
-                    && netPlayerHandler.IsFaceTaken(player->m_availableHeroes[index], pos))
-                index = DEFAULT_HERO_INDEX;
-            player->m_heroIndex = index;
-            CRequestHeroFaceReplyMsg netMsg(pos, player->m_heroIndex);
-            TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
-        }
-        break;
-    }
+    PickTownAndHero(*this, pos, towns, heroes, x + 48, pickerY);
+
     for (i32 seat = 0; seat < kNumPlayers; ++seat) {
         if (gpGame->sSetup.playerPos[seat] >= 0)
             DrawHeroAdvancedOption(seat, true, -1);

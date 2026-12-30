@@ -265,12 +265,39 @@ of and below the screen's centre, on HD's own picture.
 ### Town and hero picker
 
 In Advanced Options of a new game, a click on a seat's town or hero
-opens a picker beside it: the towns the seat may take and "random" on the
-left, the chosen town's heroes and "random" on the right. A click on a
-town takes it and shows its heroes; a click on a hero takes it and
-closes; a click elsewhere or Esc closes. Computer seats are the host's;
-in a network game a human seat is its own player's. A hero another seat
-already has gives "random".
+opens a picker beside it: the towns the seat may take on the left, the
+chosen town's heroes on the right, "random" first in both, a yellow frame
+round the choice.
+
+- A press on a town takes it and shows its heroes. A press on a hero takes
+  it, and letting the button go closes the picker. A town closes it only
+  when the seat has no hero to choose. A press elsewhere, or Esc, closes
+  it too.
+- A right click on a town or a hero shows the same box as in the window;
+  on a hero of a random map, the card below.
+- A hero another seat already has is not offered. Computer seats are the
+  host's and have no heroes; in a network game a human seat is its own
+  player's.
+- In a network game the messages of other players wait until the picker
+  closes, as with the window's other popups. (HD handles their town and
+  hero choices while it is open.)
+
+Files: `_HD3_Data\Common\DlgBluBk.bmp` and `DlgBluBo.def` (the panels),
+`48x32bFr.bmp` (the cells); without them the panels use the game's dialog
+box and the empty cells have no frame.
+
+### Starting hero card
+
+When a random map is chosen, a right click on a hero's picture, in the
+window or in the picker, shows a card instead of the small hero box: the
+primary and secondary skills, the biography, the specialty with its
+description, the creatures the hero can start with and their numbers, the
+war machine, the spell book and its spell. The second stack joins the hero
+in 88 games of 100 and the third in 25, as always. A map from a file can
+change its heroes, so there the small box stays.
+
+File: `_HD3_Data\Common\HStInf.bmp`; without it the card stands on the
+game's dialog box.
 
 ### High scores
 
