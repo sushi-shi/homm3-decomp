@@ -1111,8 +1111,15 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
 
             if (defeatedHero)
                 defeatedHero->remove_artifact(eArtifactHolyGrail);
-            if (!retreated && defeatedHero)
-                defeatedHero->TransferArtifacts(current_hero);
+            // Retail bug: the artifacts go the wrong way, from the winner to
+            // the loser, who is then gone with them. With HD+ the winner
+            // takes the loser's.
+            if (!retreated && defeatedHero) {
+                if (gHDOptions.hdPlus)
+                    current_hero->TransferArtifacts(defeatedHero);
+                else
+                    defeatedHero->TransferArtifacts(current_hero);
+            }
 
             if (enemy_town)
                 gpGame->ClaimTown(enemy_town->id, current_hero->playerOwner, false, true);
