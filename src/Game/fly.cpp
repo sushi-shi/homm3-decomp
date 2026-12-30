@@ -5,6 +5,7 @@
 #include "csprite.h"
 #include "drawing.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
@@ -12,6 +13,8 @@
 #include "soundmgr.h"
 #include "terrain.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 // Try each hex next to the target. For a wide flyer attacking with
 // its second half, translate the landing hex back to the main hex.
@@ -85,6 +88,7 @@ i32 army::FlyTo(i32 destIndex, bool restore_facing)
 // previous frame and present the union of the old and new bounds.
 i32 army::Fly(i32 destIndex)
 {
+    TBattleView field;
     bool turn;
     i32 sourceX = combatManager::GridX(gridIndex);
     i32 destX = combatManager::GridX(destIndex);
@@ -156,7 +160,7 @@ i32 army::Fly(i32 destIndex)
                            gpCombatManager->Extent.iMinY,
                            gpCombatManager->Extent.Width(),
                            gpCombatManager->Extent.Height(),
-                           gpWindowManager->screenBitmap,
+                           &field,
                            gpCombatManager->Extent.iMinX,
                            gpCombatManager->Extent.iMinY,
                            false);
@@ -169,9 +173,15 @@ i32 army::Fly(i32 destIndex)
                 glTimers[GLOBAL_ANIMATION_TIMER_SLOT]
                     = GameTime::NextFrameTime(
                         glTimers[GLOBAL_ANIMATION_TIMER_SLOT], FLY_PERIOD);
-                gpWindowManager->UpdateScreen(TtlExtent);
+                UpdateBattle(TtlExtent);
             }
         }
+    } else if (gHDOptions.hdPlus) {
+        // Quick combat skips the flight, and the original skipped with it
+        // taking the stack off its old hexes, which stayed occupied for
+        // the rest of the battle, so quick battles with flyers ended
+        // unlike fought ones. HD+ takes it off as a visible flight does.
+        gpCombatManager->RemoveArmyFromGrid(*this);
     }
 
     gpCombatManager->PlaceArmyInGrid(*this, destIndex);

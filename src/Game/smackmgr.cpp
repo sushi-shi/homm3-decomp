@@ -10,14 +10,17 @@
 
 #include "binkmanager.h"
 #include "bitmap16.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "message.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "prefs.h"
+#include "presenter.h"
 #include "resourcemanager_archive.h"
 #include "screen.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
 #include "textresource.h"
 #include "wingraph.h"
@@ -208,21 +211,65 @@ void VideoSoundOnOff(i32 on)
         gpSoundManager->service_sounds();
 }
 
+// Smacker decodes 16-bit pixels only. With 32-bit screen pixels a clip
+// is decoded into a 16-bit buffer of the screen's size, at its place
+// there, and every decoded frame is widened into the screen; the video
+// keeps 16-bit colours. Otherwise it decodes straight into the screen.
+static u16* g_smackPixels16 = NULL;
+static i32 g_smackPixels16Width = 0;
+static i32 g_smackPixels16Height = 0;
+
+static void SmackToScreen(Smack* smk, i32 x, i32 y)
+{
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    if (!TrueColorScreen()) {
+        SmackToBuffer(smk, x, y, screen->GetPitch(), screen->GetHeight(),
+                      screen->GetMap(),
+                      SmackManager::g_playingSmackState.m_bufferFlags);
+        return;
+    }
+    if (g_smackPixels16Width != screen->GetWidth()
+        || g_smackPixels16Height != screen->GetHeight()) {
+        delete[] g_smackPixels16;
+        g_smackPixels16Width = screen->GetWidth();
+        g_smackPixels16Height = screen->GetHeight();
+        g_smackPixels16 =
+            new u16[g_smackPixels16Width * g_smackPixels16Height];
+    }
+    SmackToBuffer(smk, x, y, g_smackPixels16Width * i32(sizeof(TPixel16)),
+                  g_smackPixels16Height, g_smackPixels16,
+                  SmackManager::g_playingSmackState.m_bufferFlags);
+}
+
+static void SmackDoFrameOnScreen(Smack* smk)
+{
+    SmackDoFrame(smk);
+    if (!TrueColorScreen() || !g_smackPixels16)
+        return;
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    const i32 left = __max(0, static_cast<i32>(SmackManager::g_playingSmackState.m_x));
+    const i32 top = __max(0, static_cast<i32>(SmackManager::g_playingSmackState.m_y));
+    const i32 right = __min(__min(screen->GetWidth(), g_smackPixels16Width),
+        static_cast<i32>(SmackManager::g_playingSmackState.m_x + smk->Width));
+    const i32 bottom = __min(__min(screen->GetHeight(), g_smackPixels16Height),
+        static_cast<i32>(SmackManager::g_playingSmackState.m_y + smk->Height));
+    for (i32 y = top; y < bottom; ++y) {
+        const u16* in = g_smackPixels16 + y * g_smackPixels16Width;
+        TPixel32* out = screen->GetMap32(0, y);
+        for (i32 x = left; x < right; ++x)
+            out[x] = Pixel32FromRGB565(in[x]);
+    }
+}
+
 void VideoRealignBuffers()
 {
     SmackManager::g_playingSmackState.m_bufferFlags = (GreenBits == BITMAP_GREEN_BITS_565)
                             ? SMACKBUFFER565 : SMACKBUFFER555;
     if (SmackManager::g_playingSmackState.m_smack)
-        SmackToBuffer(SmackManager::g_playingSmackState.m_smack, SmackManager::g_playingSmackState.m_x, SmackManager::g_playingSmackState.m_y,
-            gpWindowManager->screenBitmap->GetPitch(),
-            gpWindowManager->screenBitmap->GetHeight(),
-            gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
+        SmackToScreen(SmackManager::g_playingSmackState.m_smack, SmackManager::g_playingSmackState.m_x, SmackManager::g_playingSmackState.m_y);
     if (SmackManager::g_playingSmackState.m_smack2)
-        SmackToBuffer(SmackManager::g_playingSmackState.m_smack2, SmackManager::g_playingSmackState.m_x, SmackManager::g_playingSmackState.m_y,
-            gpWindowManager->screenBitmap->GetPitch(),
-            gpWindowManager->screenBitmap->GetHeight(),
-            gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
-    BinkManager::SurfaceType = BinkDDSurfaceType(lpBackBuffer);
+        SmackToScreen(SmackManager::g_playingSmackState.m_smack2, SmackManager::g_playingSmackState.m_x, SmackManager::g_playingSmackState.m_y);
+    BinkManager::SurfaceType = gpPresenter->BinkSurfaceType();
     BinkManager::playingBINK.screen = gpWindowManager->screenBitmap->GetMap(
         BinkManager::playingBINK.x, BinkManager::playingBINK.y);
     BinkManager::playingBINK.pitch = gpWindowManager->screenBitmap->GetPitch();
@@ -241,10 +288,13 @@ i32 VideoPlay(i32 id, i32 x, i32 y, i32 w, i32 h)
 }
 
 // autoDraw lets each decoder refresh the screen after decoding. Only
-// Smacker supports disabling automatic frame advance.
+// Smacker supports disabling automatic frame advance. Every caller
+// places its video on the 800 x 600 canvas.
 void VideoOpen(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop, bool autoDraw,
                bool advance)
 {
+    x += gScreen.originX;
+    y += gScreen.originY;
     if (id < VIDEO_ID_3DO_LOGO
         || (SmackManager::SmackOptions[id].m_useBink && gConfig.PreferBink
             && (id != VIDEO_ID_CREDITS
@@ -417,6 +467,10 @@ void VideoDrawRects()
                     h = edge - y;
             }
             gpWindowManager->UpdateScreen(BinkManager::playingBINK.x + x, BinkManager::playingBINK.y + y, w, h);
+        } else if (!lpBackBuffer) {
+            // Without DirectDraw the presenter shows the logo like any
+            // other update.
+            gpWindowManager->UpdateScreen(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT);
         } else {
             RECT dst;
             RECT src;
@@ -429,8 +483,8 @@ void VideoDrawRects()
             ClientToScreen(hwndApp, &pt);
             dst.left = 0;
             dst.top = 0;
-            dst.right = SCREEN_WIDTH;
-            dst.bottom = SCREEN_HEIGHT;
+            dst.right = LAYOUT_WIDTH;
+            dst.bottom = LAYOUT_HEIGHT;
             OffsetRect(&dst, pt.x, pt.y);
             src.left = 0;
             src.top = 0;
@@ -520,14 +574,33 @@ std::string get_video_file_name()
     return path;
 }
 
+// An archive of the game disc, heroes3.vid or heroes3.snd. Only a build
+// that checks the disc reads it there. The HD edition also looks in its
+// folder _HD3_Data\CD Data, where a player can keep a copy. Neither
+// archive is needed: the game asks them for what its own DATA folder lacks.
+static HANDLE OpenDiscArchive(const std::string& discPath)
+{
+    HANDLE file = INVALID_HANDLE_VALUE;
+#if HOMM3_CHECK_GAME_DISC
+    file = CreateFileA(discPath.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL,
+        OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+#endif
+    if (file == INVALID_HANDLE_VALUE && gHDOptions.active) {
+        // Without a backslash find_last_of returns npos, and npos + 1 is 0.
+        const std::string name =
+            "CD Data\\" + discPath.substr(discPath.find_last_of('\\') + 1);
+        file = CreateFileA(gHDOptions.DataPath(name.c_str()).c_str(), GENERIC_READ,
+            FILE_SHARE_READ, NULL, OPEN_EXISTING,
+            FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+    }
+    return file;
+}
+
 bool LoadAnimHeaders()
 {
     DWORD nread;
 
-#if HOMM3_CHECK_GAME_DISC
-    AnimFile = CreateFileA(get_video_file_name().c_str(), GENERIC_READ,
-        FILE_SHARE_READ, NULL, OPEN_EXISTING,
-        FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+    AnimFile = OpenDiscArchive(get_video_file_name());
     if (AnimFile != INVALID_HANDLE_VALUE) {
         ReadFile(AnimFile, &numAnim, sizeof(numAnim), &nread, NULL);
         AnimHeader = new AnimHeaderStruct[numAnim + 2];
@@ -535,7 +608,6 @@ bool LoadAnimHeaders()
     } else {
         AnimFile = NULL;
     }
-#endif
 
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
@@ -611,20 +683,17 @@ bool LoadSoundHeaders()
         ReadFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread, NULL);
     }
 
-#if HOMM3_CHECK_GAME_DISC
     char path[52];
     strcpy(path, get_video_file_name().c_str());
     strtok(path, ".");
     strcat(path, ".snd");
-    g_discSoundFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL,
-        OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+    g_discSoundFile = OpenDiscArchive(path);
     if (g_discSoundFile != INVALID_HANDLE_VALUE) {
         ReadFile(g_discSoundFile, &g_discSoundEntryCount, sizeof(g_discSoundEntryCount), &nread, NULL);
         g_discSoundHeaders = new SoundHeaderStruct[g_discSoundEntryCount + 2];
         ReadFile(g_discSoundFile, g_discSoundHeaders,
             sizeof(SoundHeaderStruct) * g_discSoundEntryCount, &nread, NULL);
     }
-#endif
     return true;
 }
 
@@ -787,10 +856,7 @@ void SmackManager::OpenSmacker(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
         }
         SmackVolumePan(SmackManager::g_playingSmackState.m_smack2, SMACKTRACKS,
             3640 * gConfig.soundOn, 0x8000);
-        SmackToBuffer(SmackManager::g_playingSmackState.m_smack2, x, y,
-            gpWindowManager->screenBitmap->GetPitch(),
-            gpWindowManager->screenBitmap->GetHeight(),
-            gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
+        SmackToScreen(SmackManager::g_playingSmackState.m_smack2, x, y);
     }
 
     SmackManager::g_playingSmackState.m_smack = GetSmackFilePtr(SmackManager::SmackOptions[id].m_mainStem,
@@ -812,15 +878,9 @@ void SmackManager::OpenSmacker(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
     SmackManager::g_playingSmackState.m_loop = loop;
     SmackVolumePan(SmackManager::g_playingSmackState.m_smack, SMACKTRACKS,
         3640 * gConfig.soundOn, 0x8000);
-    SmackToBuffer(SmackManager::g_playingSmackState.m_smack, x, y,
-        gpWindowManager->screenBitmap->GetPitch(),
-        gpWindowManager->screenBitmap->GetHeight(),
-        gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
+    SmackToScreen(SmackManager::g_playingSmackState.m_smack, x, y);
     if (SmackManager::g_playingSmackState.m_smack2)
-        SmackToBuffer(SmackManager::g_playingSmackState.m_smack2, x, y,
-            gpWindowManager->screenBitmap->GetPitch(),
-            gpWindowManager->screenBitmap->GetHeight(),
-            gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
+        SmackToScreen(SmackManager::g_playingSmackState.m_smack2, x, y);
     SmackManager::PlayingSmacker = 1;
 }
 
@@ -829,14 +889,14 @@ namespace SmackManager {
 void DrawCurrentSmackFrame()
 {
     if (SmackManager::g_playingSmackState.m_smack && SmackManager::PlayingSmacker && !SmackManager::g_playingSmackState.m_paused)
-        SmackDoFrame(SmackManager::g_playingSmackState.m_smack);
+        SmackDoFrameOnScreen(SmackManager::g_playingSmackState.m_smack);
 }
 
 void RestartSmack()
 {
     if (SmackManager::g_playingSmackState.m_smack) {
         SmackGoto(SmackManager::g_playingSmackState.m_smack, 1);
-        SmackDoFrame(SmackManager::g_playingSmackState.m_smack);
+        SmackDoFrameOnScreen(SmackManager::g_playingSmackState.m_smack);
     }
 }
 
@@ -851,7 +911,7 @@ void NextSmackerFrame()
         smk = SmackManager::g_playingSmackState.m_smack2;
     SmackManager::needsUpdate = smk && SmackManager::PlayingSmacker && !SmackWait(smk) && SmackManager::g_playingSmackState.m_advance;
     if (SmackManager::needsUpdate && !SmackManager::g_playingSmackState.m_paused) {
-        SmackDoFrame(smk);
+        SmackDoFrameOnScreen(smk);
         if (smk->FrameNum < smk->Frames - 1) {
             SmackNextFrame(smk);
         } else if (SmackManager::g_playingSmackState.m_loop) {
@@ -864,7 +924,7 @@ void NextSmackerFrame()
                 SmackManager::g_playingSmackState.m_smack = NULL;
                 smk = SmackManager::g_playingSmackState.m_smack2;
                 if (SmackManager::SmackOptions[SmackManager::g_playingSmackState.m_id].m_fadeInSecondClip) {
-                    SmackDoFrame(smk);
+                    SmackDoFrameOnScreen(smk);
                     gpWindowManager->FadeScreen(
                         FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
                 }
@@ -933,10 +993,7 @@ static u8 playSmackerCore(i32 id, i32 x, i32 y, i32 w, i32 h)
         x + (w - SmackManager::g_playingSmackState.m_smack->Width) / 2;
     y = SmackManager::g_playingSmackState.m_y =
         y + (h - SmackManager::g_playingSmackState.m_smack->Height) / 2;
-    SmackToBuffer(SmackManager::g_playingSmackState.m_smack, SmackManager::g_playingSmackState.m_x, SmackManager::g_playingSmackState.m_y,
-        gpWindowManager->screenBitmap->GetPitch(),
-        gpWindowManager->screenBitmap->GetHeight(),
-        gpWindowManager->screenBitmap->GetMap(), SmackManager::g_playingSmackState.m_bufferFlags);
+    SmackToScreen(SmackManager::g_playingSmackState.m_smack, SmackManager::g_playingSmackState.m_x, SmackManager::g_playingSmackState.m_y);
     aborted = false;
     gpInputManager->Flush();
     while (!aborted && SmackManager::g_playingSmackState.m_smack) {

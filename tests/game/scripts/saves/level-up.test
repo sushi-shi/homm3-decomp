@@ -1,0 +1,7 @@
+# The saved game of the test level-up: the hero on a Learning Stone below
+# the town, whose 1000 points of experience are enough for a level.
+include common/to-map
+key down
+wait idle 1500
+setup place 100
+include common/save-game

@@ -52,6 +52,10 @@ class Bitmap816;
 #define SMALL_HERO_PORTRAIT_WIDTH 48
 #define SMALL_HERO_PORTRAIT_HEIGHT 32
 
+// TStatBar.pcx, or HD_TStat.pcx in the HD edition's windows, lies under the
+// status line at the bottom of a screen or a window.
+#define STATUS_BAR_HEIGHT 18
+
 // An indexed bitmap can use a different palette for each player.
 class bitmapBorder : public border {
 public:
@@ -66,7 +70,7 @@ public:
     virtual i32 Main(message& msg);
     void SetPalette(const char* palette_name);
     void SetImage(const char* bitmap_name);
-    void SetPlayerPaletteColors(i32 whichPlayer);
+    virtual void SetPlayerPaletteColors(i32 whichPlayer);
 };
 
 class Bitmap16Bit;

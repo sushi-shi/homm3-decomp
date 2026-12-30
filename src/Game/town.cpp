@@ -12,17 +12,21 @@
 #include "exec.h"
 #include "difficulty.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "netmsg.h"
 #include "herospec.h"
 #include "kb.h"
+#include "kbwin.h"
 #include "map_io.h"
 #include "mapcell.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "philai.h"
 #include "resourcemanager.h"
 #include "terrain.h"
 #include "textresource.h"
 #include "townmgr.h"
+#include "overview.h"
 
 // The weekly growth each horde building adds, in base and upgrade
 // pairs; initialize_hordes fills in each upgrade entry and both dwelling
@@ -522,6 +526,15 @@ void town::SetSummoningGenerator()
 
 void town::ApplySpecialBuildingEffect(hero* townHero)
 {
+    // The HD edition gives the local player's heroes nothing while another
+    // player has the turn: the town screen can be opened then, and the
+    // bonus would change this machine's hero alone. It also holds back the
+    // bonus of a building an allied computer player finishes round the
+    // visiting hero, until the hero visits again in its own turn.
+    if (gHDOptions.active
+        && townHero->playerOwner == gpGame->GetLocalPlayerGamePos()
+        && gpGame->GetLocalPlayer() != gpCurPlayer)
+        return;
     if (townType == eTownDungeon && ManaVortexFull
         && HasBuilding(const_mana_vortex, false)) {
         i32 maxMana = townHero->GetMaxMana() * 2;
@@ -740,6 +753,20 @@ void town::Deallocate()
     gpAdvManager->advWindow->UpdateTownLocators(0);
     gpGame->townPool[id].playerOwner = NO_PLAYER;
     playerOwner = NO_PLAYER;
+
+    // In a network game the local player can look at a town screen or
+    // Kingdom Overview during another player's turn. In the HD edition a
+    // town changing hands then closes both, since their town lists no
+    // longer match. The original keeps the stale lists. An overview that
+    // lost one of its own rows closes in every build: a click on the row
+    // of a missing town or hero crashed. The town screen skips the entry of
+    // a missing town instead.
+    if (gbRemoteOn && gpGame->GetLocalPlayer() != gpCurPlayer) {
+        if (gHDOptions.active)
+            RequestTownScreenClose();
+        if (gHDOptions.active || player == gpGame->GetLocalPlayer())
+            RequestOverviewClose();
+    }
 }
 
 void town::remove_garrison_hero()
@@ -1015,9 +1042,12 @@ type_building_id town::BuildBuilding(i32 buildingId,
     return built;
 }
 
+// A map can give a Shipyard to a town with no water beside it. Such a
+// town has no berth; the original looked for the boat at 255, 255,
+// outside the map.
 void town::update_shipyard()
 {
-    if (!HasBuilding(DOCK_ID, true))
+    if (!HasBuilding(DOCK_ID, true) || !CanBuildDock())
         return;
     type_point point(boatX, boatY, mapZ);
 
@@ -1476,8 +1506,18 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
         current_town->create_building(TAVERN_ID);
         if (current_town->HasBuilding(CASTLE_FORT_ID, false)) {
             current_town->create_building(DWELLING_0_ID);
-            if (Random(1, 100) <= 30)
+            // A town below on a mirrored map has the second dwelling when
+            // the one above has it; the roll is made all the same.
+            const bool second = Random(1, 100) <= 30;
+            if (gMirroredMap.active && current_town->mapZ == MAP_LEVEL_UNDERGROUND) {
+                const town* first = gpGame->GetTown(
+                    gpGame->GetTownId(current_town->mapX, current_town->mapY,
+                                      MAP_LEVEL_SURFACE));
+                if (first && first->HasBuilding(DWELLING_1_ID, true))
+                    current_town->create_building(DWELLING_1_ID);
+            } else if (second) {
                 current_town->create_building(DWELLING_1_ID);
+            }
         }
     } else {
         current_town->create_building(DWELLING_0_ID);
@@ -1699,6 +1739,14 @@ bool town::is_disabled(type_building_id building) const
 
 void town::hire(hero* new_hero, i32 player_id)
 {
+    // The HD edition takes the hero off the map first: placing a hero
+    // still marked as on the map would leave its cell unchanged.
+    if (gHDOptions.active && kHDFixAutofixMap && new_hero->is_on_map()) {
+        gpGame->LogMapRepair("hired hero", "hero %d %s was still marked as on the map",
+                             new_hero->id, new_hero->name);
+        new_hero->forget_cell();
+    }
+
     playerData* player = &gpGame->player[player_id];
     THeroID heroId = new_hero->id;
     i32 recruitSlot;

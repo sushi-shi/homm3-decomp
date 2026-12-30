@@ -17,6 +17,11 @@ GOG returns 7 before the directory check and still tries the two optional
 disc archives on its default drive. The engine keeps the directory check
 and confines those drive accesses to the CD build.
 
+With the HD data folder either build also looks for the disc's archives,
+`heroes3.vid` and `heroes3.snd`, in `_HD3_Data\CD Data`. The folder is
+empty in a new HD installation. A film or sound that the archives in
+`DATA` lack is then taken from there.
+
 ## Manual checks
 
 - Start the default build from a complete installation with no disc. Check

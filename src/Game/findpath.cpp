@@ -11,6 +11,7 @@
 #include "army.h"
 #include "cmbtmgr.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "herospec.h"
 #include "kb.h"
 #include "path.h"
@@ -245,8 +246,8 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
         }
         i32 deltaX = point.x - point.last_point.x;
         i32 deltaY = point.y - point.last_point.y;
-        if (abs(deltaX) > advManager::HERO_VIEW_TILE_X
-            || abs(deltaY) > advManager::HERO_VIEW_TILE_Y)
+        if (abs(deltaX) > advManager::DIMENSION_DOOR_REACH_X
+            || abs(deltaY) > advManager::DIMENSION_DOOR_REACH_Y)
             return;
         point.delta_x = deltaX;
         point.delta_y = deltaY;
@@ -1026,8 +1027,10 @@ bool searchArray::FindCombatPath(const army* current_army,
                 bool reachedTarget = false;
                 // Retail bug: A flyer may attack from a hex it can only pass
                 // over. A fully surrounded enemy is offered as a target, but
-                // there is nowhere to land and the turn is lost.
-                if (enemyCost <= limit && !heldByMoat) {
+                // there is nowhere to land and the turn is lost. With HD+ it
+                // attacks only from where it can stand.
+                const bool overHeld = gHDOptions.hdPlus && pc.flight_cost != 0;
+                if (enemyCost <= limit && !heldByMoat && !overHeld) {
                     reachedTarget = check_enemy_armies(adjacent, enemyCost, current_group, destination);
                     if (!reachedTarget && current_army->Is(creatureDoubleWide)) {
                         const i32 front = adjacent + current_army->OffsetToFront();
@@ -1035,9 +1038,12 @@ bool searchArray::FindCombatPath(const army* current_army,
                     }
                 }
                 if (reachedTarget) {
+                    // With HD+ the flight can lead over the target's own hex,
+                    // which then keeps its step for build_combat_path.
                     pathCell* path_cell = get_hex(adjacent);
                     path_cell->x = static_cast<i16>(adjacent);
-                    path_cell->direction = direction;
+                    if (!gHDOptions.hdPlus)
+                        path_cell->direction = direction;
                     path_cell->last_point = pc;
                     result.push_back(path_cell);
                     break;

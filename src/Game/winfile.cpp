@@ -2,9 +2,12 @@
 // through the C runtime. CFindFile wraps a directory search.
 
 #include <io.h>
+#include <string.h>
 #include <string>
 
 #include "winfile.h"
+
+#include "hdoptions.h"
 
 File::File()
 {
@@ -283,6 +286,7 @@ CFindFile::CFindFile()
 {
     m_searchHandle = INVALID_HANDLE_VALUE;
     memset(&m_findData, 0, sizeof(m_findData));
+    m_folder[0] = '\0';
 }
 
 CFindFile::~CFindFile()
@@ -293,10 +297,18 @@ CFindFile::~CFindFile()
 bool CFindFile::FindFile(const char* sFile)
 {
     Close();
+    // The folder part of the pattern, so that names can be tested there.
+    m_folder[0] = '\0';
+    const char* slash = strrchr(sFile, '\\');
+    if (slash && slash - sFile + 1 < static_cast<i32>(sizeof(m_folder))) {
+        memcpy(m_folder, sFile, slash - sFile + 1);
+        m_folder[slash - sFile + 1] = '\0';
+    }
     m_searchHandle = FindFirstFileA(sFile, &m_findData);
     if (m_searchHandle == INVALID_HANDLE_VALUE)
         return false;
 
+    UseOpenableName();
     return true;
 }
 
@@ -305,7 +317,26 @@ bool CFindFile::FindNext()
     if (!FindNextFileA(m_searchHandle, &m_findData))
         return false;
 
+    UseOpenableName();
     return true;
+}
+
+// A long name with characters outside the ANSI code page comes back with
+// question marks and cannot be opened under that name. In the HD edition
+// such an entry takes its short name instead. The name is tested in the
+// folder searched.
+void CFindFile::UseOpenableName()
+{
+    if (!gHDOptions.active)
+        return;
+    if (m_findData.cAlternateFileName[0] == '\0')
+        return;
+    char path[MAX_PATH * 2];
+    strcpy(path, m_folder);
+    strcat(path, m_findData.cFileName);
+    if (GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES)
+        return;
+    strcpy(m_findData.cFileName, m_findData.cAlternateFileName);
 }
 
 void CFindFile::Close()
@@ -326,7 +357,7 @@ u32 CFindFile::GetLength()
     return m_findData.nFileSizeHigh * MAXDWORD + m_findData.nFileSizeLow;
 }
 
-// Never called. Return the current entry name, or null without a search.
+// Return the current entry name, or null without a search.
 char* CFindFile::GetFilename()
 {
     if (m_searchHandle == INVALID_HANDLE_VALUE)

@@ -1,10 +1,31 @@
-# Heroes of Might and Magic III Complete, engine branch
+# HD mod features for Heroes III Complete
 
-The C++ source of Heroes III Complete 4.0 with small improvements. The game
-plays the same as the original and uses the same maps, saved games and network
-messages. Compared with the
-[original source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0),
-this branch
+The features of the Heroes III HD mod, written into the C++ source of the
+English Complete 4.0
+[engine](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0)
+as ordinary code: larger screens and the layouts that go with them, seven
+graphics modes with scaling filters, the additions to the
+[menus](docs/hd-menus.md), the [adventure map](docs/hd-adventure.md), the
+[town, hero and trade windows](docs/hd-town.md) and the
+[battle](docs/hd-combat.md), the mod's [fixes](docs/hd-fixes.md), and the
+single-player part of HD+. The mod itself patches the original program
+while it runs; here nothing is patched.
+
+The game looks for the mod's `_HD3_Data` folder beside its program. With
+it, the HD features are on and the settings come from the mod's own
+`sod.ini`. Without it, the game plays as the engine branch's; only the
+[fixes](docs/hd-fixes.md) of crashes and memory errors are in every
+build. The mod's pictures, fonts and words are read from your own
+installed copy of the mod; none of them are in this repository. The
+[launcher](launcher/README.md) is the mod's launcher rebuilt in Rust; it
+finds the build, your game and your mod, edits the settings and
+[starts the game](launcher/PLAYING.md).
+
+Not here: the multiplayer part of HD+ (tournament rules and their
+windows, the timer, simultaneous turns, the online lobby). Network games
+play by Complete's rules.
+
+Like the engine branch, this one
 
 - also builds as C++17 with Clang and with a current Visual Studio,
 - does not ask for the CD ([how to keep the check](docs/disc.md)),
@@ -27,7 +48,7 @@ source-complete-4.0
     |
     | merge
     v
-engine-complete-4.0 (you are here)
+engine-complete-4.0 ----merge----> review/hd-complete-4.0 (you are here)
     |
     | merge
     v
@@ -42,7 +63,8 @@ branch began; nothing is carried along it any more.
 | --- | --- |
 | [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) | The reconstruction of Complete 4.0, the English version that GOG sells, with its evidence and tools. The game is identical to the original. |
 | [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) | The same source without the tools. It still builds the identical game. It is the repository's default branch. |
-| `engine-complete-4.0` | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
+| [`engine-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/engine-complete-4.0) | Small C++ improvements and optional bug fixes. The game plays the same, and saves and maps stay compatible. |
+| `review/hd-complete-4.0` | The HD mod's features in the engine's source, with its launcher. Single player and hot seat. |
 | [`new-world`](https://github.com/sushi-shi/homm3-decomp/tree/new-world) | Large refactors and the port to Windows, Linux, the Mac and the browser |
 | [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) | The reconstruction of Shadow of Death 3.1, the Simplified Chinese version from July 2000. It helped to find the source of Complete. The work on it has ended. |
 | [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) | The reconstruction of the map editor in Loki's Linux version. It is identical to the original. |
@@ -61,6 +83,7 @@ A change starts on the branch that owns it and follows the solid arrows from the
 | [include](include) | Headers |
 | [vendor](vendor) | Victor, zlib and SDK headers |
 | [maps](maps) | The events, quests and texts of the original maps and campaigns, as text |
+| [launcher](launcher) | The [HD mod's launcher](launcher/README.md), rebuilt in Rust |
 
 - [Bugs in the original game](docs/bugs.md) and [the ones this branch can fix](docs/optional-fixes.md)
 - [Dead code](docs/dead-code/README.md)
@@ -68,13 +91,20 @@ A change starts on the branch that owns it and follows the solid arrows from the
 - [What changed since Shadow of Death](docs/versions.md)
 - [Limits on map size, heroes and armies](docs/engine-limits.md)
 - [File formats](docs/formats/README.md)
+- [Testing the game](docs/hd-testing.md)
+- [HD fixes](docs/hd-fixes.md)
+- The HD edition's additions: the [menus](docs/hd-menus.md), the
+  [adventure map](docs/hd-adventure.md), the [town, hero and trade
+  windows](docs/hd-town.md), the [battle](docs/hd-combat.md), the
+  [screen size and pictures](docs/hd-screen.md) and the
+  [graphics modes](docs/hd-graphics.md)
 
 ## Build
 
 A plain clone of the repository has the source branch, so name this one:
 
 ```sh
-git clone --branch engine-complete-4.0 https://github.com/sushi-shi/homm3-decomp
+git clone --branch review/hd-complete-4.0 https://github.com/sushi-shi/homm3-decomp
 cd homm3-decomp
 ```
 
@@ -111,6 +141,22 @@ The Clang build also needs `VCRUNTIME140.dll`. On Windows, install the x86
 Visual C++ Redistributable. On Linux, Wine has its own version. If an error
 inside the game crashes it there, install Microsoft's DLL in your Wine prefix
 and start the game with `WINEDLLOVERRIDES="vcruntime140=n,b"`.
+
+### HD launcher
+
+The [launcher](launcher/README.md) is that of the HD mod, rebuilt in Rust.
+It finds the build, your installed game and your HD mod, edits the HD
+settings and starts the game. Players start with [Playing the
+game](launcher/PLAYING.md).
+
+```sh
+cargo run --manifest-path launcher/Cargo.toml --release --locked
+```
+
+![The HD launcher](launcher/screenshots/launcher.png)
+
+By hand, the game needs HD's `_HD3_Data` folder beside its own
+`HEROES3.EXE`. Without that folder it runs as plain Complete.
 
 ## Build without Nix
 

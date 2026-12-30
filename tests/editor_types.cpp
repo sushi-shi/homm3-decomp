@@ -36,10 +36,11 @@ static_assert(sameType<decltype(&TVCUpgradeTown::getCastleLevel),
 
 // The request can ask for random water and adjust the monster strength.
 // Only resolved values reach the generator's tables.
-static_assert(sizeof(type_map_generator) == 80);
 #ifndef _CPPLIB_VER
-// It holds a std::string and vectors, whose sizes differ in newer libraries.
-static_assert(sizeof(type_random_map_generator) == 5344);
+// Both hold a std::string, the generator vectors too, whose sizes differ in
+// newer libraries. (The request's string is the HD edition's template file.)
+static_assert(sizeof(type_map_generator) == 188);
+static_assert(sizeof(type_random_map_generator) == 6396);
 #endif
 static_assert(sizeof(TRmgWaterContent) == 4 && sizeof(TRmgMonsterStrength) == 4);
 static_assert(sameType<decltype(type_map_generator::m_waterContent), type_map_water>);

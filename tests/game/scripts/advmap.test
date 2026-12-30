@@ -1,0 +1,35 @@
+# The HD adventure map: the same screens drawn on one thread and on
+# several (the advmap suite's two variants must give identical frames),
+# the quick menu, the map grid and a map dragged with the right button.
+include common/to-map
+dump frame map
+# The quick menu by F5, at the pointer; the HD mod's stands at 116,0. A
+# right click closes it.
+move 400 300
+key f5
+wait idle 500
+dump frame quick-menu
+click 400 300 right
+wait idle 1000
+# The quick menu by a middle click, then its grid button, the fourth. The
+# status line names the cell the pointer comes to first.
+move 500 420
+wait idle 200
+move 400 300
+wait idle 500
+click 400 300 middle
+wait idle 500
+dump frame quick-menu-pointer
+click 452 438
+wait idle 1000
+dump frame map-grid-on
+# A right press shows the cell's information; moving on drags the map.
+press 500 420 right
+wait idle 500
+move 520 430
+move 560 450
+move 600 470
+release 600 470 right
+wait idle 1000
+dump frame map-grid-dragged
+quit

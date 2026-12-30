@@ -2,11 +2,8 @@
 
 #include "platform.h"
 #include <ddraw.h>
-#include <string.h>
-// Debug only. Format AppPaint's trace of the invalid rectangle.
-#ifdef _DEBUG
 #include <stdio.h>
-#endif
+#include <string.h>
 
 #include "wingraph.h"
 
@@ -16,11 +13,14 @@
 #include "misc.h"
 #include "mousemgr.h"
 #include "palette.h"
+#include "presenter.h"
 #include "resourcemanager.h"
 #include "screen.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "winmgr.h"
+#include "bink.h"
 
 // DirectDraw supplies all three color masks when it creates the display.
 DDPIXELFORMAT PixelFormat = {
@@ -28,8 +28,8 @@ DDPIXELFORMAT PixelFormat = {
 };
 // GetDesktopInfo replaces these defaults with the desktop settings.
 static i32 giMainVideoModeColorDepth = SCREEN_BITS_PER_PIXEL;
-static i32 giMainVideoModeWidth = SCREEN_WIDTH;
-static i32 giMainVideoModeHeight = SCREEN_HEIGHT;
+static i32 giMainVideoModeWidth = LAYOUT_WIDTH;
+static i32 giMainVideoModeHeight = LAYOUT_HEIGHT;
 
 // Drawing and video playback share the front and back buffers.
 static i32 g_switchingDisplayMode = 0;
@@ -57,10 +57,17 @@ TPalette16* gGamePalette;
 //      +-------------------------+------------+
 //      |      unchanged          |   player   |
 //      +-------------------------+------------+
-void SetPlayerPaletteColors(u16* pPalette, i32 whichPlayer)
+const i32 PLAYER_COLORS = 32;
+const i32 PLAYER_FIRST_COLOR = PALETTE_COLOR_COUNT - PLAYER_COLORS;
+
+void SetPlayerPaletteColors(TPalette16& pal, i32 whichPlayer)
 {
-    memcpy(pPalette + 224, &gPlayerPalette->Palette[whichPlayer * 32],
-           32 * sizeof(u16));
+    memcpy(pal.Palette + PLAYER_FIRST_COLOR,
+           &gPlayerPalette->Palette[whichPlayer * PLAYER_COLORS],
+           PLAYER_COLORS * sizeof(pal.Palette[0]));
+    memcpy(pal.Palette32 + PLAYER_FIRST_COLOR,
+           &gPlayerPalette->Palette32[whichPlayer * PLAYER_COLORS],
+           PLAYER_COLORS * sizeof(pal.Palette32[0]));
 }
 
 void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer)
@@ -76,13 +83,56 @@ static IDirectDrawSurface* DDCreateSurface(u32 width,
                                            i32 bPrimary);
 static void DDInitGraphics();
 static void DDCreateMouseSurfaces();
+static bool DDSetFullScreenStatus(i32 iNewStatus);
+
+// The original display: the back buffer is a DirectDraw surface in
+// system memory and each update is blitted to the primary surface, the
+// window's client area or, in full screen, a display mode of the
+// screen's size. mouseManager draws the pointer on the primary itself.
+class TDirectDrawPresenter : public TPresenter {
+public:
+    virtual bool Open()
+    {
+        DDInitGraphics();
+        return true;
+    }
+    virtual void Close() { DDCleanUpWinGraphics(); }
+    virtual void Present(const RECT& rect);
+    virtual void Paint(const RECT& rect)
+    {
+        RECT dirty = rect;
+        RobAppBlit(&dirty);
+    }
+    virtual bool SetFullScreen(i32 fullScreen)
+    {
+        return DDSetFullScreenStatus(fullScreen);
+    }
+    // A window shares the desktop's pixel format.
+    virtual bool DesktopShowsWindow() { return GetDesktopInfo(); }
+    virtual bool ChangesDisplayMode() const { return true; }
+    // The client area shows the screen pixel for pixel.
+    virtual POINT DesktopToGame(POINT desktop, bool evenX) const
+    {
+        if (evenX)
+            desktop.x &= ~1;
+        ScreenToClient(hwndApp, &desktop);
+        return desktop;
+    }
+    virtual i32 BinkSurfaceType() const { return BinkDDSurfaceType(lpBackBuffer); }
+    virtual std::string Description() const { return "DirectDraw"; }
+};
+
+TPresenter* NewDirectDrawPresenter()
+{
+    return new TDirectDrawPresenter;
+}
 
 #line 99
 static void DDCreatePrimary()
 {
     HRESULT result;
 
-    lpFrontBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 1);
+    lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, true);
 
     // Release the clipper from a previous windowed session.
     if (lpClipper) {
@@ -138,7 +188,7 @@ static void DDInitGraphics()
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
+        result = lpDD->SetDisplayMode(gScreen.width, gScreen.height, ScreenBitsPerPixel());
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -153,16 +203,32 @@ static void DDInitGraphics()
     DDCreatePrimary();
     lpFrontBuffer->GetPixelFormat(&PixelFormat);
 
-    ResourceManager::SetPixelFormat(
-        PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
-    SmackManager::SetPixelFormat(
-        PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
+    // With 32-bit screen pixels the 16-bit colours the game still
+    // computes, and Smacker's frames, are RGB565 whatever the display is.
+    if (TrueColorScreen()) {
+        ResourceManager::SetPixelFormat(RED_MASK_565, GREEN_MASK_565, BLUE_MASK_565);
+        SmackManager::SetPixelFormat(RED_MASK_565, GREEN_MASK_565, BLUE_MASK_565);
+    } else {
+        ResourceManager::SetPixelFormat(
+            PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
+        SmackManager::SetPixelFormat(
+            PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
+    }
 
     DDSetupClipper();
 
-    lpBackBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+    lpBackBuffer = DDCreateSurface(gScreen.width, gScreen.height, false);
 
     DDCreateMouseSurfaces();
+}
+
+// Show the changed part of the screen. Nothing is drawn while the game
+// is minimised.
+void RobAppBlit(tagRECT* comb_rect)
+{
+    if (IsIconic(hwndApp))
+        return;
+    gpPresenter->Present(*comb_rect);
 }
 
 // Copy the changed part of the back buffer to the display. If the pointer
@@ -177,16 +243,14 @@ static void DDInitGraphics()
 //              +--------+       +--------+
 //               LastDraw        # overlap
 #line 203
-void RobAppBlit(tagRECT* comb_rect)
+void TDirectDrawPresenter::Present(const RECT& comb_rect_ref)
 {
     HRESULT result;
     RECT rcDest;
     POINT window_origin;
     RECT pointerRect;
     RECT sourceRect;
-
-    if (IsIconic(hwndApp))
-        return;
+    const RECT* comb_rect = &comb_rect_ref;
 
     if (!lpDD)
         return;
@@ -290,7 +354,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
+        result = lpDD->SetDisplayMode(gScreen.width, gScreen.height, ScreenBitsPerPixel());
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
@@ -329,13 +393,13 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
+        result = lpDD->SetDisplayMode(gScreen.width, gScreen.height, ScreenBitsPerPixel());
         if (result != DD_OK)
             DDSD(result,
                      __FILE__, __LINE__);
     }
 
-    lpFrontBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 1);
+    lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, true);
 
     // Reattach the clipper in a window or save the new full-screen setting.
     if (!gConfig.wc.bFullScreen) {
@@ -1044,12 +1108,12 @@ i32 DDRestoreSurfaces()
     return 0;
 }
 
-// Size the window around an 800x600 client area with a menu. Keep the
-// position saved in the preferences.
+// Size the window around a client area of the screen's size with a menu.
+// Keep the position saved in the preferences.
 void ResizeWindow(i32 windowX, i32 windowY)
 {
     if (!gConfig.wc.bFullScreen) {
-        RECT windowRect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
+        RECT windowRect = {0, 0, gScreen.width, gScreen.height};
         AdjustWindowRectEx(&windowRect, WINDOWED_WINDOW_STYLE, 1, 0);
         MoveWindow(hwndApp, windowX, windowY,
                    windowRect.right - windowRect.left,
@@ -1064,7 +1128,7 @@ void ResizeWindow(i32 windowX, i32 windowY)
 // if the new masks differ.
 static bool DDSetFullScreenStatus(i32 iNewStatus)
 {
-    Bitmap16Bit saved_bitmap(SCREEN_WIDTH, SCREEN_HEIGHT);
+    Bitmap16Bit saved_bitmap(gScreen.width, gScreen.height);
 
     if (gConfig.wc.bFullScreen == iNewStatus)
         return true;
@@ -1118,7 +1182,7 @@ static bool DDSetFullScreenStatus(i32 iNewStatus)
                                   : BITMAP_GREEN_BITS_1555);
             ResourceManager::RemapGraphics();
         }
-        saved_bitmap.Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+        saved_bitmap.Draw(0, 0, gScreen.width, gScreen.height,
                           gpWindowManager->screenBitmap, 0, 0, false);
     }
 
@@ -1145,9 +1209,40 @@ bool GetDesktopInfo()
         giMainVideoModeWidth = GetDeviceCaps(desktopDC, HORZRES);
         giMainVideoModeHeight = GetDeviceCaps(desktopDC, VERTRES);
         ReleaseDC(NULL, desktopDC);
-        return giMainVideoModeColorDepth == SCREEN_BITS_PER_PIXEL;
+        return giMainVideoModeColorDepth == ScreenBitsPerPixel();
     }
     return false;
+}
+
+bool FullScreenModeAvailable()
+{
+    DEVMODEA mode;
+    memset(&mode, 0, sizeof(mode));
+    mode.dmSize = sizeof(mode);
+    for (DWORD i = 0; EnumDisplaySettingsA(NULL, i, &mode); ++i) {
+        if (static_cast<i32>(mode.dmPelsWidth) == gScreen.width
+            && static_cast<i32>(mode.dmPelsHeight) == gScreen.height)
+            return true;
+    }
+    return false;
+}
+
+void CheckFullScreenMode()
+{
+    if (FullScreenModeAvailable())
+        return;
+    if (gpPresenter->DesktopShowsWindow()) {
+        gConfig.wc.bFullScreen = false;
+        return;
+    }
+    char message[256];
+    sprintf(message,
+            "Cannot run at %dx%dx%d.\r\n\r\n"
+            "Change the desktop color mode to %d bit\r\n"
+            "or change the game resolution.",
+            gScreen.width, gScreen.height, giMainVideoModeColorDepth,
+            ScreenBitsPerPixel());
+    ShutDown(message);
 }
 
 i32 GetDesktopWidth()
@@ -1162,7 +1257,7 @@ i32 GetDesktopHeight()
 
 void InitGraphics()
 {
-    DDInitGraphics();
+    OpenPresenter();
 }
 
 // Never read. BeginPaint's device context kept in the hdc parameter.
@@ -1187,7 +1282,7 @@ i32 AppPaint(HWND hwnd, HDC hdc)
                 ps.rcPaint.bottom);
         OutputDebugString(cTemp);
 #endif
-        RobAppBlit(&ps.rcPaint);
+        gpPresenter->Paint(ps.rcPaint);
     }
     EndPaint(hwnd, &ps);
     return 1;
@@ -1195,7 +1290,7 @@ i32 AppPaint(HWND hwnd, HDC hdc)
 
 void CleanUpWinGraphics()
 {
-    DDCleanUpWinGraphics();
+    gpPresenter->Close();
 }
 
 bool SetFullScreenStatus(i32 bFullScreenOn)
@@ -1205,7 +1300,7 @@ bool SetFullScreenStatus(i32 bFullScreenOn)
     if (bFullScreenOn == gConfig.wc.bFullScreen)
         return true;
 
-    bool changed = DDSetFullScreenStatus(bFullScreenOn);
+    bool changed = gpPresenter->SetFullScreen(bFullScreenOn);
     gpWindowManager->UpdateScreen();
     if (bFullScreenOn)
         gpMouseManager->Update(true);

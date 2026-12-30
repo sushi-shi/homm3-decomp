@@ -266,16 +266,16 @@ typedef struct BINKHDR {
 //#define BINKNOSKIP          0x00400000L // don't skip the blit if behind in sound
 //#define BINKGRAYSCALE       0x00200000L // force Bink to use grayscale
 
-#define BINKSURFACE24          1
-#define BINKSURFACE32          2
-#define BINKSURFACE555         3
-#define BINKSURFACE565         4
-#define BINKSURFACE655         5
-#define BINKSURFACE664         6
-#define BINKSURFACE8P          7
-#define BINKSURFACEYUY2        8
-#define BINKSURFACEUYVY        9
-#define BINKSURFACEYV12       10
+#define BINKSURFACE24          0
+#define BINKSURFACE32          1
+#define BINKSURFACE555         2
+#define BINKSURFACE565         3
+#define BINKSURFACE655         4
+#define BINKSURFACE664         5
+#define BINKSURFACE8P          6
+#define BINKSURFACEYUY2        7
+#define BINKSURFACEUYVY        8
+#define BINKSURFACEYV12        9
 #define BINKSURFACEMASK       15
 
 #define BINKGOTOQUICK          1

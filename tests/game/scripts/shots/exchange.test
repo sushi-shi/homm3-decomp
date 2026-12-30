@@ -1,0 +1,55 @@
+# The exchange window (docs/hd-town.md): the arrow under each stack, the
+# buttons that move or swap whole armies and all artifacts, and the backpack
+# buttons.
+include shots/to-map
+setup army 0 3 36
+setup army 1 7 18
+setup army 2 5 14
+setup army 3 9 12
+setup artifact 36 0
+setup artifact 43 2
+setup artifact 35 3
+setup artifact 34 4
+setup artifact 31 5
+setup artifact 41 8
+setup artifact 1 9 38
+setup artifact 1 10 19
+setup artifact 0 17
+setup artifact 1 pack 26
+setup artifact 10 pack
+setup artifact 1 pack 21
+setup artifact 55 pack
+key t
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 500
+key t
+wait window TTavernWindow
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 500
+# The new hero is visiting the town.
+setup artifact 24 0
+setup artifact 42 1
+setup artifact 38 3
+setup artifact 98 8
+setup artifact 63 9
+setup artifact 1 10 53
+setup artifact 1 pack 8
+setup artifact 1 pack 9
+setup artifact 74 pack
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+click 1121 213
+wait idle 1000
+# Up to the other hero in the gate.
+key up
+wait window TSwapWindow timeout 5000
+wait idle 1000
+move 575 200
+wait idle 300
+dump frame exchange
+quit

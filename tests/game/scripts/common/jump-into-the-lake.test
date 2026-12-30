@@ -1,0 +1,11 @@
+# Dimension Door from the hero's place in saves/dimension-door onto the lake,
+# up to the game's answer.
+key c
+wait window TSpellbookWindow
+wait idle 500
+click 145 90
+wait window TDimensionDoorWindow
+wait idle 500
+click 208 344
+wait window TDialogBox
+wait idle 500

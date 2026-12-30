@@ -1,0 +1,28 @@
+# The army shortcuts of the HD edition in the town screen
+# (docs/hd-town.md, "Army shortcuts") between the garrison and the
+# visiting hero.
+saved-game town-army
+key t
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+# Shift evens out the Troglodytes into a second stack, Alt joins them.
+click 334 419 shift
+wait idle 500
+dump frame shift
+click 334 419 alt
+wait idle 500
+dump frame alt
+# Ctrl splits one Harpy off, Ctrl+Alt sends the hero's first stack over.
+click 396 419 ctrl
+wait idle 500
+dump frame ctrl
+click 334 515 ctrl alt
+wait idle 500
+dump frame ctrl-alt
+# Z swaps the two armies.
+key z
+wait idle 500
+dump frame swapped
+quit

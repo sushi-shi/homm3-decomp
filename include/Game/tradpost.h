@@ -129,6 +129,17 @@ enum EMarketArtifactCount {
     MARKET_BACKPACK_SLOTS = MARKET_ARTIFACT_SLOTS - kNumRoEArtifactSlots
 };
 
+// The HD edition's place for the fifth miscellaneous artifact, left of
+// the fourth (UI.Ext.ArtMerchantDlg): its background, its icon and the
+// selection frame that takes the clicks. Its offer index follows the
+// backpack places.
+enum EMarketMisc5Id {
+    MARKET_MISC5_ICON_ID = 0x466,
+    MARKET_MISC5_SLOT_ID = 0x467,
+    MARKET_MISC5_BACKGROUND_ID = 0x84e,
+    MARKET_MISC5_OFFER = MARKET_ARTIFACT_SLOTS
+};
+
 // The left column has one button per army slot for selling creatures.
 enum EMarketCreatureSlotId {
     MARKET_CREATURE_SLOT_0_ID = 0x8b,
@@ -230,6 +241,13 @@ private:
     void increment_backpack_start();
     void decrement_backpack_start();
     void update_sell_artifact_widget(message& msg, i32 i);
+    // The HD edition's pane (UI.Ext.ArtMerchantDlg): the fifth
+    // miscellaneous slot can be sold, a sale from the backpack offers
+    // the next artifact of the place at once, and the wheel turns the
+    // backpack strip.
+    static bool HasHDSellPane();
+    void UpdateMisc5Place();
+    bool OfferNextFromBackpack(i32 soldOffer);
 
 public:
     TSellArtifactWindow(i32 x2, i32 y2);
@@ -267,6 +285,13 @@ i32 get_market_value(EGameResource resource);
 
 void DoTradingPost();
 void DoMarketplace();
+// The HD edition's B key in a town: the marketplace, from any town once
+// the player owns one with a Marketplace, at the rate of the player's
+// marketplaces. The visiting hero deals (sells artifacts) only in a town
+// with its own Marketplace (none on the adventure map, currentTown
+// NULL). Returns false when the player has none.
+class town;
+bool DoKingdomMarketplace(town* currentTown);
 void DoArtifactMerchants();
 void DoFreelancersGuild(hero* inHero);
 void DoFreelancersGuild(const town* currentTown);

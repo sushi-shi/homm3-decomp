@@ -5,6 +5,7 @@
 #include "platform_file_time.h"
 
 #include <string.h>
+#include <string>
 #include <vector>
 
 #include "advmgr_popup.h"
@@ -49,6 +50,7 @@ const i32 MAP_SIZE_FRAME_ALL = MAP_SIZE_COUNT;
 
 // New games use the default mode. Load and save use these two commands.
 enum ESingleSelectionGameMode {
+    SINGLE_SELECTION_NEW_GAME = 0,
     SINGLE_SELECTION_LOAD_GAME = 1,
     SINGLE_SELECTION_SAVE_GAME = 2
 };
@@ -97,18 +99,28 @@ public:
     char m_description[301];
     FileTime m_fileTime;
     t_save_game_header m_saved;
+    // A row of the HD edition's folders (TSingleSelectionWindow::
+    // ShowsFolders) names the folder, ".." for the one above; the rest of
+    // the row is empty. A file's row leaves it empty. Never sent over the
+    // network.
+    std::string m_folder;
 
     GameSelectionHeadersStruct()
     {
         memset(m_title, 0, sizeof(m_title));
         memset(m_description, 0, sizeof(m_description));
         m_setup.difficulty = GAME_DIFFICULTY_NORMAL;
+        memset(&m_fileTime, 0, sizeof(m_fileTime));
     }
+
+    bool IsFolder() const { return !m_folder.empty(); }
 
     bool read(TAbstractFile* infile);
     bool write(TAbstractFile* outfile);
 };
 
+// No row of the list of maps or saves: none is selected, or none fits.
+#define NO_LIST_ROW (-1)
 #define NO_PLAYER_SEAT (-1)
 #define NO_NET_PLAYER (-1)
 
@@ -196,7 +208,13 @@ public:
     bool IsFaceTaken(i32 face, i32 exclude);
     bool AddNewPlayer(CNetPlayerInfo* pNetPlayer);
     bool PlayerExists(u32 dpid);
-    bool SetNextPlayer(i32 pos);
+    // The player who comes to the seat starts with a random town and hero,
+    // or keeps the ones already chosen.
+    bool SetNextPlayer(i32 pos, bool keepsChoices = false);
+    // Note the human players' town, hero and bonus as those of the computer
+    // players of their seats, and take those of their seats now.
+    void LeaveChoicesToSeats();
+    void TakeChoicesOfSeats();
     bool SetComputer(i32 pos);
     i32 GetUnassignedPlayerPos();
     i32 GetPlayerCount(bool assignedOnly);
@@ -209,8 +227,8 @@ public:
                                     bool* msgReceived);
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg);
 
-    // The GetRemoteData wrapper ignores the output argument. This
-    // flag stays false even when a peek returns a decompressed copy.
+    // Never set: CheckHandleNet frees the decompressed copy of a peek
+    // itself.
     bool m_wasCompressed;
 };
 
@@ -218,6 +236,43 @@ public:
 // heroes and bonuses before the host starts the game.
 class TSingleSelectionWindow : public CAdvPopup {
 public:
+    // The pictures of the window, which the scenario info window shows too:
+    // hd_gselp.pcx behind all of it, or GSelPop1.pcx behind the panel at
+    // its right.
+    enum EPictureLayout {
+        PICTURE_X = 3,
+        PICTURE_Y = 6,
+        PICTURE_WIDTH = 763,
+        PICTURE_HEIGHT = 585,
+        INFO_PANEL_WIDTH = 370
+    };
+    // The panel at the right, which describes the map. The scenario info
+    // window shows the same, moved by the picture's corner.
+    enum EInfoPanelLayout {
+        INFO_TEXT_X = 422,
+        // The map's name; the HD edition's is a little lower.
+        INFO_NAME_Y = 45,
+        INFO_NAME_HD_Y = 52,
+        INFO_NAME_WIDTH = 324,
+        INFO_NAME_HEIGHT = 30,
+        // The victory and the loss condition, each an icon and a text.
+        CONDITION_ICON_X = 420,
+        VICTORY_ICON_Y = 308,
+        LOSS_ICON_Y = 365,
+        CONDITION_TEXT_X = 456,
+        VICTORY_TEXT_Y = 305,
+        LOSS_TEXT_Y = 364,
+        CONDITION_TEXT_WIDTH = 288,
+        CONDITION_TEXT_HEIGHT = 32,
+        // The flags of the allies and the enemies.
+        FLAGS_X = 456,
+        FLAGS_Y = 402,
+        FLAGS_WIDTH = 290,
+        FLAGS_HEIGHT = 25,
+        // The map's difficulty and the player's rating.
+        DIFFICULTY_TEXT_Y = 454,
+        DIFFICULTY_TEXT_HEIGHT = 48
+    };
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 100,
         HELP_START = BACKGROUND_ID,
@@ -477,7 +532,25 @@ public:
         ENEMY_TEXT_ID = 386,
         FLAG_RCLICK_ID = 387,
         SAVE_GAME_STRIP = 388,
-        SSW_CHAT_SLIDER_BACKGROUND = 389
+        SSW_CHAT_SLIDER_BACKGROUND = 389,
+
+        // The HD edition's random map panel (HasHDRandomMapPanel).
+        RMG_TEMPLATE_BACKGROUND_ID = 7000,
+        RMG_TEMPLATE_BOX_ID = 7001,
+        RMG_TEMPLATE_TEXT_ID = 7002,
+        RMG_TEMPLATE_LABEL_ID = 7003,
+        RMG_TEAMS_LABEL_ID = 7004,
+        RMG_TEAMS_SETUP_ID = 7005,
+        RMG_ROADS_LABEL_ID = 7006,
+        RMG_DIRT_ROADS_ID = 7007,
+        RMG_GRAVEL_ROADS_ID = 7008,
+        RMG_COBBLESTONE_ROADS_ID = 7009,
+        RMG_DIRT_PICTURE_ID = 7010,
+        RMG_GRAVEL_PICTURE_ID = 7011,
+        RMG_COBBLESTONE_PICTURE_ID = 7012,
+        RMG_TEMPLATE_HOTSPOT_ID = 7013,
+        RMG_FIRST_HD_ID = RMG_TEMPLATE_BACKGROUND_ID,
+        RMG_LAST_HD_ID = RMG_TEMPLATE_HOTSPOT_ID
     };
     enum { NWIDGETS = 111 };
 
@@ -563,6 +636,7 @@ private:
 public:
     // Zero admits all map sizes.
     i32 filterSize;
+    enum { ALL_MAP_SIZES = 0 };
 
 private:
     // A new host resets this before opening the scenario options.
@@ -618,6 +692,8 @@ public:
     TSingleSelectionWindow(i32 gameMode);
     virtual ~TSingleSelectionWindow();
     virtual void DoModal(bool fade);
+    // Fill in the name HD+ proposes for a hot-seat game's first save.
+    void ProposeHotSeatSaveName();
     void UpdatePlayerPositions(bool updateCurPlayer);
     virtual i32 WindowHandler(message& msg);
     void OnChatWindowSlider(i32 newIndex);
@@ -672,11 +748,14 @@ public:
     bool IsVersionCompatible(const char* otherVersion);
 
 private:
-    bool make_random_map(const char* name);
+    bool make_random_map(const char* name, const std::string& mapName);
 
 public:
     bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
     void SetCurrentMap(i32 map, bool bUpdate);
+    // The position is the seat's row in the pane; the automatic one is
+    // found with CalcPosition.
+    enum { SEAT_POSITION_AUTOMATIC = -1 };
     void DrawHeroAdvancedOption(i32 playerPos, bool update,
                                 i32 position);
     void OnDeleteFile();
@@ -725,6 +804,13 @@ public:
     void remove_player(u32 dpid);
     void SetupLoadGameMode();
     void SetupNewGameMode();
+    // Give a seat the town or hero its player picked (eTownNeutral or
+    // DEFAULT_HERO_INDEX for random) and tell the other players, as the
+    // seat's arrows do. A hero another seat has gives the random one.
+    void TakeTown(i32 pos, TTownType town);
+    void TakeHero(i32 pos, i32 heroIndex);
+    // Whether another seat, a human's or a computer's, has the hero.
+    bool HasOtherSeatHero(i32 pos, THeroID heroId);
     t_install_level calc_max_common_install_level() const;
     // Apply the selected header and game setup after transfer.
     void UpdateGameVars();
@@ -762,11 +848,115 @@ private:
     void set_random_header();
     void SetFilter(i32 size);
     CNetPlayerHandlerPlayer* GetThisPlayer();
+
+    // The HD edition's folders. The scenario list and the saved-game
+    // lists show the folders inside the folder they list as rows, and a
+    // click on one lists that folder instead:
+    //
+    //     maps\               m_folder ""            [Campaigns]
+    //     maps\Campaigns      m_folder "Campaigns"   [..]  [Old]  maps
+    //     maps\Campaigns\Old  m_folder "Campaigns\Old"
+    //
+    // The rows of the folders lead the list and end it when it is sorted
+    // the other way; the size filter keeps them.
+    bool ShowsFolders() const;
+    // The folder listed, relative to the game directory.
+    std::string GetFolderPath() const;
+    bool IsFolderRow(i32 row) const;
+    void ListFolders();
+    void SetUpFolderRows();
+    void FillSelectionList();
+    void EnterFolder(const std::string& name);
+    // The row each folder had selected, for the rest of the session.
+    void RememberRow();
+    i32 RememberedRow() const;
+    void RememberGameChoices();
+    void RestoreRandomMapChoices();
+    // HD's town and hero picker for a seat; false when the seat has
+    // nothing to pick or is not the player's.
+    bool PickTownOrHero(i32 pos, i32 mouseY);
+    void SaveGameBegin();
+    // With HD+ the seats of the computer players of a new random map have
+    // the arrows for the hero too. (HD's host has them in a network game as
+    // well; not done.)
+    bool PicksComputerHeroes() const;
+    // The towns, heroes and bonuses chosen for the computer players of a
+    // new random map come back when Advanced Options open again.
+    void RememberComputerChoices();
+    void RestoreComputerChoices();
+    // Whether the hero arrows pass over the hero for the seat's player.
+    bool SkipsHero(CNetPlayerHandlerPlayer* player, i32 heroIndex);
+    // HD+'s new map from the last random map's set-up, made by a window
+    // that is never shown.
+    bool Regenerate();
+    friend bool RegenerateRandomMap();
+    bool m_regenerating;
+    void DrawFolderRow(Bitmap16Bit* view, i32 visibleRow,
+                       const GameSelectionHeadersStruct& row, bool selected);
+
+    std::string m_folder;
+    std::vector<GameSelectionHeadersStruct> m_folderRows;
+    // The folder rows' strip and icon (FM_DirBk.bmp, FM_Dir.bmp), when
+    // the HD data has them.
+    Bitmap816* m_folderStrip;
+    Bitmap816* m_folderIcon;
+
+    // The window is HD's 766 x 591 popup, drawn on the picture
+    // hd_gselp.pcx with the game's backdrop showing through it.
+    bool m_hdLayout;
+
+    // The HD edition's random map panel: a template row above the map
+    // size, the computer players where the human teams were, then the
+    // team set-up and the road types in place of both team rows:
+    //
+    //     y  55   Template: [ Jebus Cross (4p; M - XL+U) v]
+    //        81   map size S M L XL, underground
+    //       133   human or computer players 1..8 ?
+    //       199   computer only players 0..7 ?
+    //       265   Team Alignments [Setup...]
+    //       331   Road Type [x] dirt [x] gravel [x] cobblestone
+    //       398   water, monsters as before
+    bool HasHDRandomMapPanel() const;
+    // The template chosen gives a mirrored map (rmg_mirror.h). HD+ pairs
+    // the seats from then on, even while the list shows other scenarios.
+    bool HasMirrorTemplate() const;
+    bool IgnoredByMirrorTemplate(i32 buttonId) const;
+    void PairRandomMapPlayers();
+    void StepTwinSeat(const message& msg, i32 seat);
+    void CreateHDRandomMapWidgets();
+    void ShowHDRandomMapWidgets(bool show);
+    bool RandomMapIslands() const;
+    void UpdateTemplateText(bool draw);
+    void ChooseTemplate();
+    void SetupTeams();
+    void ToggleRoadType(i32 road);
+    // Keep the map's size and player counts within what the template
+    // allows; with adjustPlayers also the player counts.
+    void FitRandomMapToTemplate(bool adjustPlayers);
+    // The team of each colour, every player alone each time the window
+    // opens.
+    u8 m_teamOfColour[kNumPlayers];
 };
 
 // SaveGame uses an empty filename to detect cancellation. A committed
 // save sets bFreshSave and uses suffix for the game or campaign extension.
 extern char saved_game_filename[];
+// The folder of GAMES the save window showed, relative to GAMES; empty
+// for GAMES itself.
+extern char saved_game_folder[];
+// Whether the player has named a save since the adventure map opened.
+extern bool g_saveNamed;
+
+// HD+'s restart of a newly generated random map, in single player and hot
+// seat: System Options' Restart offers the same map again or a new map
+// from the same set-up. (In a network game HD offers it only to games
+// started from its online lobby; not done.)
+bool RandomMapRestartOffered();
+// Ask which; false when the player cancels.
+bool AskRandomMapRestart();
+// The restart command then makes a new map instead of restarting.
+bool RandomMapRegenerationRequested();
+bool RegenerateRandomMap();
 extern char suffix[];
 extern i32 bFreshSave;
 

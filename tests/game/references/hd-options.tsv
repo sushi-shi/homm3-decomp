@@ -1,0 +1,9 @@
+# Approved references of the hd-options suite: file, SHA-256 and, for
+# a picture, the screen format the hash covers (tools/gametest.py).
+
+800x600-16/tavern-invite/after-hire.png	7facee295d3a6530640929f1c322c4b22942e1bfe21cd86c47805be745977bc7	800x600 16 f800 7e0 1f
+800x600-16/tavern-invite/invite-first.png	07cece36cc8f33ac88310cf7ad3f87ef1ecff7671b37b126cc6eb06321a5f861	800x600 16 f800 7e0 1f
+800x600-16/tavern-invite/invite-last.png	5ecdd63fa7f650de08d3c70317db0035c4353c9aa9a5d799ec5ba9608793525b	800x600 16 f800 7e0 1f
+800x600-16/tavern-invite/invite-view.png	ebf13c9bf5285991a6669aef01853fb0a6a31c131c1da1820acb423275fcab0d	800x600 16 f800 7e0 1f
+800x600-16/tavern-invite/second-offer.png	4740be23bf7263b35f783d9870108ec35bb6d9890a73f512a88012d72d4ce059	800x600 16 f800 7e0 1f
+800x600-16/tavern-invite/tavern.png	fb6059dd606e1d158792ec16ee964de178b964c1c90108ba8a8fd7df2e733f2c	800x600 16 f800 7e0 1f

@@ -8,6 +8,9 @@
 #include "csprite.h"
 
 struct IDirectDrawSurface;
+class Bitmap16Bit;
+class TDirectDrawPresenter;
+class TSystemCursors;
 
 // The manager draws a sprite at the mouse position minus its hotspot.
 class mouseManager : public baseManager {
@@ -22,7 +25,10 @@ public:
         COMBAT_SET = 0x2,
         SPELL_SET = 0x3,
         ARTIFACT_SET = 0x4,
-        MAX_POINTER_SETS = 0x5
+        // The spells of carried scrolls (HD edition). SetArtifactPointer
+        // (artifactpicture.h) makes the sprite and chooses the set.
+        SCROLL_SET = 0x5,
+        MAX_POINTER_SETS = 0x6
     };
 
     // crdeflt.DEF uses the same arrow for an idle pointer and a widget
@@ -54,6 +60,23 @@ public:
     i32 GetFrame() const;
     EPointerSet GetSet() const;
     i32 bNoChangePointer;
+
+    // Draw the pointer where it was last drawn onto a picture of the
+    // screen, inside clip only. Nothing while the pointer is hidden.
+    void DrawOver(Bitmap16Bit& picture, const RECT& clip) const;
+
+    // With system cursors (systemcursors.h, chosen when the manager
+    // opens) the pointer is a Windows cursor made from the current frame
+    // and the game draws no pointer: hiding the pointer hides nothing
+    // then, and the pointer's position keeps odd columns. When a cursor
+    // cannot be made the game draws its pointer again.
+    bool UsesSystemCursors() const { return m_systemCursors; }
+    // The window got WM_SETCURSOR: the frame's cursor again.
+    void RestoreSystemCursor();
+    // No cursor while a right-click quick view is open.
+    void SetQuickViewOpen(bool open);
+    // The picture's scale changed: every cursor is made again for it.
+    void RescaleSystemCursors();
 
 private:
     enum { MAX_POINTERS = 144, MAX_POINTER_WIDTH = 64, MAX_POINTER_HEIGHT = 64 };
@@ -88,13 +111,20 @@ public:
 
 private:
     void GetPointerPosition();
+    // Show the cursor of Set and Frame, or go back to the drawn pointer.
+    void SelectSystemCursor();
 
     i32 Busy;
     CRITICAL_SECTION CriticalSection;
 
+    bool m_systemCursors;
+    bool m_quickViewOpen;
+    TSystemCursors* m_cursors;
+    HCURSOR m_cursor;
+
 public:
     // Wait for the cursor before copying the screen.
-    friend void RobAppBlit(tagRECT* comb_rect);
+    friend class TDirectDrawPresenter;
     void ShowSystemCursor(bool show_it);
     void Reset();
     // A display mode change recreates the cursor surfaces.

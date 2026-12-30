@@ -6,7 +6,9 @@
 
 #include "armygrp.h"
 #include "border.h"
+#include "canvas.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "netmsg.h"
 #include "hero.h"
 #include "iconwdgt.h"
@@ -23,6 +25,7 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "screengeometry.h"
 
 // Never read.
 // The book records itself while open and clears the pointer on close.
@@ -107,10 +110,144 @@ std::string TSpellbookWindow::get_spell_description(
     return result;
 }
 
+// Where the book's parts are, in the window. The slots of a page are
+// numbered row by row, the left side first:
+//
+//     original book            HD book
+//    +-----+ +-------+     +----------+ +----------+
+//    | 0 1 | |  6  7 |     |  0  1  2 | | 12 13 14 |
+//    | 2 3 | |  8  9 |     |  3  4  5 | | 15 16 17 |
+//    | 4 5 | | 10 11 |     |  6  7  8 | | 18 19 20 |
+//    +-----+ +-------+     |  9 10 11 | | 21 22 23 |
+//                          +----------+ +----------+
+//
+// On the first page of one school the title covers slots 0 and 1.
+struct TSpellbookWindow::TLayout {
+    // The window, from the canvas origin.
+    i32 x;
+    i32 y;
+    i32 width;
+    i32 height;
+    u32 type;
+    const char* background;
+    // The background takes the owner's colours.
+    bool playerColors;
+    // The page-turning video plays when the player's option asks for it.
+    bool pageTurnVideo;
+    // Slots on each side, their first column on each side and the step
+    // between them; the name sits under the icon.
+    i32 columns;
+    i32 rows;
+    i32 spellLeft[BOOK_SIDES];
+    i32 spellTop;
+    i32 nameLeft[BOOK_SIDES];
+    i32 nameTop;
+    i32 nameWidth;
+    i32 columnStep;
+    i32 rowStep;
+    i32 firstLevelId;
+    i32 firstSpellId;
+    i32 firstNameId;
+    i32 headingX, headingY;
+    i32 tabsX, tabsY;
+    // The school tabs' borders stand in a column at the tabs' left edge.
+    i32 schoolBorderX;
+    i32 previousPageX, previousPageY;
+    i32 nextPageX, nextPageY;
+    i32 combatSpellsX, combatSpellsY;
+    i32 adventureSpellsX, adventureSpellsY;
+    i32 spellPointsX, spellPointsY;
+    i32 closeX, closeY;
+    i32 statusX, statusY, statusWidth;
+    const char* statusBackground;
+};
+
+static const TSpellbookWindow::TLayout kOriginalBook = {
+    90, 2, 620, 595,              // x, y, width, height
+    heroWindow::SAVEBACK | heroWindow::DROP_SHADOW,
+    "Spelback.pcx", true, true,   // background, playerColors, pageTurnVideo
+    2, 3,                         // columns, rows
+    { 117, 333 }, 89,             // spellLeft, spellTop
+    { 113, 329 }, 154, 86,        // nameLeft, nameTop, nameWidth
+    86, 96,                       // columnStep, rowStep
+    TSpellbookWindow::SPELL_LEVEL_0_ID, TSpellbookWindow::SPELL_0_ID,
+    TSpellbookWindow::SPELL_0_NAME_ID,
+    117, 74,                      // heading
+    524, 88, 523,                 // tabs, schoolBorderX
+    97, 77, 487, 74,              // previousPage, nextPage
+    219, 404, 353, 405,           // combatSpells, adventureSpells
+    417, 405, 478, 407,           // spellPoints, close
+    8, 569, 605, "spelroll.pcx"   // status, statusWidth, statusBackground
+};
+
+// The HD edition's book fills the canvas. Its own picture has no room
+// for the page-turning video.
+static const TSpellbookWindow::TLayout kHDBook = {
+    0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,   // x, y, width, height
+    heroWindow::SAVEBACK,
+    "SpelBk2.pcx", false, false,  // background, playerColors, pageTurnVideo
+    3, 4,                         // columns, rows
+    { 107, 421 }, 52,             // spellLeft, spellTop
+    { 99, 413 }, 117, 96,         // nameLeft, nameTop, nameWidth
+    96, 96,                       // columnStep, rowStep
+    TSpellbookWindow::HD_SPELL_LEVEL_0_ID, TSpellbookWindow::HD_SPELL_0_ID,
+    TSpellbookWindow::HD_SPELL_0_NAME_ID,
+    113, 34,                      // heading
+    713, 88, 712,                 // tabs, schoolBorderX
+    87, 40, 683, 36,              // previousPage, nextPage
+    311, 463, 444, 464,           // combatSpells, adventureSpells
+    540, 464, 634, 466,           // spellPoints, close
+    FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, FRAMED_SCREEN_STATUS_WIDTH,
+    "HD_TStat.pcx"
+};
+
+// The HD book when its pictures are in the HD data folder.
+const TSpellbookWindow::TLayout& TSpellbookWindow::ChooseLayout()
+{
+    if (gHDOptions.active && kHDSpellBookExtensions
+        && (ResourceManager::FindOverrideFile("SpelBk2.pcx")
+            || ResourceManager::FindOverrideFile("SpelBk2.bmp"))
+        && (ResourceManager::FindOverrideFile("HD_TStat.pcx")
+            || ResourceManager::FindOverrideFile("HD_TStat.bmp")))
+        return kHDBook;
+    return kOriginalBook;
+}
+
+// The HD book is framed and casts its shadow when the screen has room
+// for both round the canvas.
+static u32 SpellbookWindowType(const TSpellbookWindow::TLayout& layout)
+{
+    const i32 roomForBoth = 2 * TScreenGeometry::SCREEN_FRAME_WIDTH
+        + heroWindow::DropShadowXOffset + 1;
+    if (&layout == &kHDBook && gScreen.width >= LAYOUT_WIDTH + roomForBoth
+        && gScreen.height >= LAYOUT_HEIGHT + roomForBoth)
+        return layout.type | heroWindow::FRAMED | heroWindow::DROP_SHADOW;
+    return layout.type;
+}
+
+i32 TSpellbookWindow::SpellsPerPage() const
+{
+    return BOOK_SIDES * m_layout.columns * m_layout.rows;
+}
+
+i32 TSpellbookWindow::SpellSlot(i32 id) const
+{
+    if (id >= m_layout.firstSpellId && id < m_layout.firstSpellId + SpellsPerPage())
+        return id - m_layout.firstSpellId;
+    return NO_SPELL_SLOT;
+}
+
+bool TSpellbookWindow::AnimatesPages() const
+{
+    return m_layout.pageTurnVideo && gConfig.AnimateSpellBook;
+}
+
 TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbookWindow::TSpellContext context,
                                    TSpecialTerrainType magicTerrain)
-    : CAdvPopup(90, 2, 620, 595,
-                SAVEBACK | DROP_SHADOW),
+    : CAdvPopup(gScreen.originX + ChooseLayout().x, gScreen.originY + ChooseLayout().y,
+                ChooseLayout().width, ChooseLayout().height,
+                SpellbookWindowType(ChooseLayout())),
+      m_layout(ChooseLayout()),
       AllowedContext(context),
       Hero(h),
       EnemyGroup(g),
@@ -124,196 +261,130 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     }
     g_spellbook = this;
 
-    Widgets.reserve(NWIDGETS);
+    Widgets.reserve(NWIDGETS + WIDGETS_PER_SLOT * (SpellsPerPage() - SPELLS_PER_PAGE));
 
     bitmapBorder* const background = new bitmapBorder(
-        0, 0, 620, 595, BACKGROUND_ID,
-        "Spelback.pcx",
+        0, 0, m_layout.width, m_layout.height, BACKGROUND_ID,
+        m_layout.background,
         widget::BITMAP_BORDER);
-    if (h.playerOwner >= 0)
-        background->SetPlayerPaletteColors(h.playerOwner);
-    else
-        background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
+    if (m_layout.playerColors) {
+        if (h.playerOwner >= 0)
+            background->SetPlayerPaletteColors(h.playerOwner);
+        else
+            background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
+    }
     Widgets.push_back(background);
 
-    // The icon, level and name arrays share the same slot order.
-    //
-    //         left    right           first page of one school
-    //        +-----+ +-----+             +-----+ +-----+
-    //        | 0 1 | | 6 7 |             |title| | 4 5 |
-    //        | 2 3 | | 8 9 |             | 0 1 | | 6 7 |
-    //        | 4 5 | |10 11|             | 2 3 | | 8 9 |
-    //        +-----+ +-----+             +-----+ +-----+
-    //
-    // The title takes two slots, so the next page starts at spell 10.
+    // The spell levels, the icons and the names, each for every slot.
+    const i32 cellWidth = 78;
+    const i32 cellHeight = 65;
+    const i32 nameHeight = 36;
+    i32 side;
     i32 row;
-    i32 id;
-    i32 numRows;
-    i32 numColumns;
-    i32 xSpacing;
-    i32 ySpacing;
-    i32 left;
-    i32 top;
-    i32 cellWidth;
-    i32 cellHeight;
+    i32 column;
 
     i32 spell_level_widgets_index = Widgets.size();
-    left = 117;
-    top = 89;
-    cellWidth = 78;
-    cellHeight = 65;
-    xSpacing = 86;
-    ySpacing = 96;
-    numRows = 3;
-    numColumns = 2;
-    id = SPELL_LEVEL_0_ID;
-    for (row = 0; row < numRows; ++row) {
-        for (i32 column = 0; column < numColumns; ++column) {
-            Widgets.push_back(new iconWidget(
-                    left + column * xSpacing, top + row * ySpacing,
-                    cellWidth, cellHeight, id++, NULL));
-        }
-    }
-    left = 333;
-    top = 89;
-    cellWidth = 78;
-    cellHeight = 65;
-    xSpacing = 86;
-    ySpacing = 96;
-    numRows = 3;
-    numColumns = 2;
-    id = SPELL_LEVEL_6_ID;
-    for (row = 0; row < numRows; ++row) {
-        for (i32 column = 0; column < numColumns; ++column) {
-            Widgets.push_back(new iconWidget(
-                    left + column * xSpacing, top + row * ySpacing,
-                    cellWidth, cellHeight, id++, NULL));
+    i32 id = m_layout.firstLevelId;
+    for (side = 0; side < BOOK_SIDES; ++side) {
+        for (row = 0; row < m_layout.rows; ++row) {
+            for (column = 0; column < m_layout.columns; ++column) {
+                Widgets.push_back(new iconWidget(
+                        m_layout.spellLeft[side] + column * m_layout.columnStep,
+                        m_layout.spellTop + row * m_layout.rowStep,
+                        cellWidth, cellHeight, id++, NULL));
+            }
         }
     }
 
     i32 spell_icon_widgets_index = Widgets.size();
-    left = 117;
-    top = 89;
-    cellWidth = 78;
-    cellHeight = 65;
-    xSpacing = 86;
-    ySpacing = 96;
-    numRows = 3;
-    numColumns = 2;
-    id = SPELL_0_ID;
-    for (row = 0; row < numRows; ++row) {
-        for (i32 column = 0; column < numColumns; ++column) {
-            Widgets.push_back(new iconWidget(
-                    left + column * xSpacing, top + row * ySpacing,
-                    cellWidth, cellHeight, id++, "spells.def"));
-        }
-    }
-    left = 333;
-    top = 89;
-    cellWidth = 78;
-    cellHeight = 65;
-    xSpacing = 86;
-    ySpacing = 96;
-    numRows = 3;
-    numColumns = 2;
-    id = SPELL_6_ID;
-    for (row = 0; row < numRows; ++row) {
-        for (i32 column = 0; column < numColumns; ++column) {
-            Widgets.push_back(new iconWidget(
-                    left + column * xSpacing, top + row * ySpacing,
-                    cellWidth, cellHeight, id++, "spells.def"));
+    id = m_layout.firstSpellId;
+    for (side = 0; side < BOOK_SIDES; ++side) {
+        for (row = 0; row < m_layout.rows; ++row) {
+            for (column = 0; column < m_layout.columns; ++column) {
+                Widgets.push_back(new iconWidget(
+                        m_layout.spellLeft[side] + column * m_layout.columnStep,
+                        m_layout.spellTop + row * m_layout.rowStep,
+                        cellWidth, cellHeight, id++, "spells.def"));
+            }
         }
     }
 
-    left = 113;
-    top = 154;
-    cellWidth = 86;
-    cellHeight = 36;
-    xSpacing = 86;
-    ySpacing = 96;
-    numRows = 3;
-    numColumns = 2;
     i32 spell_name_widgets_index = Widgets.size();
-    id = SPELL_0_NAME_ID;
-    for (row = 0; row < numRows; ++row) {
-        for (i32 column = 0; column < numColumns; ++column) {
-            Widgets.push_back(new textWidget(
-                    left + column * xSpacing, top + row * ySpacing,
-                    cellWidth, cellHeight, NULL,
-                    "tiny.fnt",
-                    font::PRIMARY, id++, font::CENTER_JUSTIFIED));
-        }
-    }
-    left = 329;
-    top = 154;
-    cellWidth = 86;
-    cellHeight = 36;
-    xSpacing = 86;
-    ySpacing = 96;
-    numRows = 3;
-    numColumns = 2;
-    id = SPELL_6_NAME_ID;
-    for (row = 0; row < numRows; ++row) {
-        for (i32 column = 0; column < numColumns; ++column) {
-            Widgets.push_back(new textWidget(
-                    left + column * xSpacing, top + row * ySpacing,
-                    cellWidth, cellHeight, NULL,
-                    "tiny.fnt",
-                    font::PRIMARY, id++, font::CENTER_JUSTIFIED));
+    id = m_layout.firstNameId;
+    for (side = 0; side < BOOK_SIDES; ++side) {
+        for (row = 0; row < m_layout.rows; ++row) {
+            for (column = 0; column < m_layout.columns; ++column) {
+                Widgets.push_back(new textWidget(
+                        m_layout.nameLeft[side] + column * m_layout.columnStep,
+                        m_layout.nameTop + row * m_layout.rowStep,
+                        m_layout.nameWidth, nameHeight, NULL,
+                        "tiny.fnt",
+                        font::PRIMARY, id++, font::CENTER_JUSTIFIED));
+            }
         }
     }
 
     HeadingWidget = new iconWidget(
-        117, 74, 160, 96, SCHOOL_HEADING_ID,
+        m_layout.headingX, m_layout.headingY, 160, 96, SCHOOL_HEADING_ID,
         "schools.def");
     Widgets.push_back(HeadingWidget);
 
+    const i32 tabWidth = 83;
     SchoolTabsWidget = new iconWidget(
-        524, 88, 83, 294, SCHOOL_TABS_ID,
+        m_layout.tabsX, m_layout.tabsY, tabWidth, 294, SCHOOL_TABS_ID,
         "SpelTab.def");
     Widgets.push_back(SchoolTabsWidget);
 
-    Widgets.push_back(new border(523, 87, 83, 43, AIR_SCHOOL_ID, widget::BORDER));
-    Widgets.push_back(new border(523, 205, 83, 43, FIRE_SCHOOL_ID, widget::BORDER));
-    Widgets.push_back(new border(523, 268, 83, 43, WATER_SCHOOL_ID, widget::BORDER));
-    Widgets.push_back(new border(523, 145, 83, 43, EARTH_SCHOOL_ID, widget::BORDER));
-    Widgets.push_back(new border(523, 329, 83, 43, ALL_SCHOOL_ID, widget::BORDER));
+    const i32 tabsLeft = m_layout.schoolBorderX;
+    const i32 tabHeight = 43;
+    Widgets.push_back(new border(tabsLeft, 87, tabWidth, tabHeight, AIR_SCHOOL_ID,
+                                 widget::BORDER));
+    Widgets.push_back(new border(tabsLeft, 205, tabWidth, tabHeight, FIRE_SCHOOL_ID,
+                                 widget::BORDER));
+    Widgets.push_back(new border(tabsLeft, 268, tabWidth, tabHeight, WATER_SCHOOL_ID,
+                                 widget::BORDER));
+    Widgets.push_back(new border(tabsLeft, 145, tabWidth, tabHeight, EARTH_SCHOOL_ID,
+                                 widget::BORDER));
+    Widgets.push_back(new border(tabsLeft, 329, tabWidth, tabHeight, ALL_SCHOOL_ID,
+                                 widget::BORDER));
 
     PreviousPageWidget = new bitmapBorder(
-        97, 77, 33, 39, PREVIOUS_PAGE_ID,
+        m_layout.previousPageX, m_layout.previousPageY, 33, 39, PREVIOUS_PAGE_ID,
         "SpelTrnL.pcx",
         widget::BITMAP_BORDER);
     Widgets.push_back(PreviousPageWidget);
 
     NextPageWidget = new bitmapBorder(
-        487, 74, 29, 32, NEXT_PAGE_ID,
+        m_layout.nextPageX, m_layout.nextPageY, 29, 32, NEXT_PAGE_ID,
         "SpelTrnR.pcx",
         widget::BITMAP_BORDER);
     Widgets.push_back(NextPageWidget);
 
     Widgets.push_back(new border(
-        219, 404, 37, 47, COMBAT_SPELLS_ID, widget::BORDER));
+        m_layout.combatSpellsX, m_layout.combatSpellsY, 37, 47, COMBAT_SPELLS_ID,
+        widget::BORDER));
     Widgets.push_back(new border(
-        353, 405, 35, 41, ADVENTURE_SPELLS_ID, widget::BORDER));
+        m_layout.adventureSpellsX, m_layout.adventureSpellsY, 35, 41, ADVENTURE_SPELLS_ID,
+        widget::BORDER));
 
     sprintf(gText,
         "%d",
         Hero.mana);
     Widgets.push_back(new textWidget(
-        417, 405, 36, 45, gText,
+        m_layout.spellPointsX, m_layout.spellPointsY, 36, 45, gText,
         "smalfont.fnt",
         font::HEADING,
         SPELL_POINTS_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     Widgets.push_back(new border(
-        478, 407, 35, 42, DIALOG_RETURN_CANCEL, widget::BORDER));
+        m_layout.closeX, m_layout.closeY, 35, 42, DIALOG_RETURN_CANCEL, widget::BORDER));
 
     RolloverWidget = new bitmapBackedTextWidget(
-        8, 569, 605, 19,
+        m_layout.statusX, m_layout.statusY, m_layout.statusWidth, 19,
         NULL,
         "smalfont.fnt",
-        "spelroll.pcx",
+        m_layout.statusBackground,
         font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     Widgets.push_back(RolloverWidget);
 
@@ -413,7 +484,7 @@ void TSpellbookWindow::GotoPage(i32 page)
 
     std::sort(available_spells.begin(), available_spells.end());
 
-    u32 spellIndex = page * SPELLS_PER_PAGE;
+    u32 spellIndex = page * SpellsPerPage();
     if (page > 0 && School != eSchoolAll)
         spellIndex -= FIRST_SLOT_AFTER_HEADING;
 
@@ -444,7 +515,7 @@ void TSpellbookWindow::GotoPage(i32 page)
         widgetIndex = 0;
     }
 
-    while (widgetIndex < SPELLS_PER_PAGE) {
+    while (widgetIndex < SpellsPerPage()) {
         if (spellIndex >= available_spells.size())
             break;
         const TSpellbookEntry& entry = available_spells[spellIndex];
@@ -489,7 +560,7 @@ void TSpellbookWindow::GotoPage(i32 page)
         ++spellIndex;
     }
 
-    while (widgetIndex < SPELLS_PER_PAGE) {
+    while (widgetIndex < SpellsPerPage()) {
         SpellLevelWidgets[widgetIndex]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         SpellIconWidgets[widgetIndex]->status &=
@@ -521,7 +592,7 @@ void TSpellbookWindow::GotoPage(i32 page)
 void TSpellbookWindow::DisplayNewSchool(i32 position)
 {
     if (GetSchool() != GetSchoolFromPosition(position)) {
-        if (gConfig.AnimateSpellBook)
+        if (AnimatesPages())
             VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14);
         SetSchool(GetSchoolFromPosition(position));
         GotoPage(0);
@@ -589,8 +660,8 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-            if (msg.codeY >= SPELL_0_ID && msg.codeY <= SPELL_11_ID) {
-                SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
+            if (SpellSlot(msg.codeY) >= 0) {
+                SpellID spell = SpellMap[SpellSlot(msg.codeY)];
                 NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
                              NORMAL_DIALOG_POPUP, DIALOG_CENTER, DIALOG_CENTER,
                              RES_SPELL, spell);
@@ -604,7 +675,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
         switch (msg.codeX) {
         case KEYCODE_LEFT:
             if (PreviousPageWidget->status & widget::WIDGET_ACTIVE) {
-                if (gConfig.AnimateSpellBook)
+                if (AnimatesPages())
                     VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14);
                 PreviousPage();
                 DrawWindow(true);
@@ -613,7 +684,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
 
         case KEYCODE_RIGHT:
             if (NextPageWidget->status & widget::WIDGET_ACTIVE) {
-                if (gConfig.AnimateSpellBook)
+                if (AnimatesPages())
                     VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14);
                 NextPage();
                 DrawWindow(true);
@@ -638,7 +709,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
 
         case KEYCODE_A: // adventure spells
             if (GetContextMask() != SPELL_FLAG_ADVENTURE) {
-                if (gConfig.AnimateSpellBook)
+                if (AnimatesPages())
                     VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14);
                 SetContext(eContextAdventure);
                 GotoPage(0);
@@ -648,7 +719,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
 
         case KEYCODE_C: // combat spells
             if (GetContextMask() != SPELL_FLAG_COMBAT) {
-                if (gConfig.AnimateSpellBook)
+                if (AnimatesPages())
                     VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14);
                 SetContext(eContextCombat);
                 GotoPage(0);
@@ -665,20 +736,8 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
-            switch (msg.codeY) {
-            case SPELL_0_ID:
-            case SPELL_1_ID:
-            case SPELL_2_ID:
-            case SPELL_3_ID:
-            case SPELL_4_ID:
-            case SPELL_5_ID:
-            case SPELL_6_ID:
-            case SPELL_7_ID:
-            case SPELL_8_ID:
-            case SPELL_9_ID:
-            case SPELL_10_ID:
-            case SPELL_11_ID: {
-                SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
+            if (SpellSlot(msg.codeY) >= 0) {
+                SpellID spell = SpellMap[SpellSlot(msg.codeY)];
                 if ((AllowedContext == eContextCombat
                      && GetContextMask() == SPELL_FLAG_COMBAT)
                     || (AllowedContext == eContextAdventure
@@ -686,7 +745,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
                     i32 manaCost = Hero.GetManaCost(
                         spell, EnemyGroup, m_magicTerrain);
                     if (manaCost <= Hero.mana) {
-                        msg.codeY = SpellMap[msg.codeY - SPELL_0_ID];
+                        msg.codeY = spell;
                         exitFlag = true;
                     } else {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
@@ -700,7 +759,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
                 }
                 break;
             }
-
+            switch (msg.codeY) {
             case AIR_SCHOOL_ID:
             case FIRE_SCHOOL_ID:
             case WATER_SCHOOL_ID:
@@ -711,7 +770,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
 
             case COMBAT_SPELLS_ID:
                 if (GetContextMask() != SPELL_FLAG_COMBAT) {
-                    if (gConfig.AnimateSpellBook)
+                    if (AnimatesPages())
                         VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14);
                     SetContext(eContextCombat);
                     GotoPage(0);
@@ -721,7 +780,7 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
 
             case ADVENTURE_SPELLS_ID:
                 if (GetContextMask() != SPELL_FLAG_ADVENTURE) {
-                    if (gConfig.AnimateSpellBook)
+                    if (AnimatesPages())
                         VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14);
                     SetContext(eContextAdventure);
                     GotoPage(0);
@@ -730,14 +789,14 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
                 break;
 
             case PREVIOUS_PAGE_ID:
-                if (gConfig.AnimateSpellBook)
+                if (AnimatesPages())
                     VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14);
                 PreviousPage();
                 DrawWindow(true);
                 break;
 
             case NEXT_PAGE_ID:
-                if (gConfig.AnimateSpellBook)
+                if (AnimatesPages())
                     VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14);
                 NextPage();
                 DrawWindow(true);
@@ -757,8 +816,8 @@ i32 TSpellbookWindow::WindowHandler(message& msg)
             if (id != NO_WIDGET_ID) {
                 gpMouseManager->SetPointer(
                     mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
-                if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
-                    SpellID spell = SpellMap[id - SPELL_0_ID];
+                if (SpellSlot(id) >= 0) {
+                    SpellID spell = SpellMap[SpellSlot(id)];
                     rollover = get_spell_description(spell, &Hero, true);
                 } else {
                     i32 helpId = convertID2HelpID(id);

@@ -290,14 +290,14 @@ void iconWidget::SetPalette(const char* palette_name)
 {
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
-        Sprite->SetPalette(newPalette->Palette);
+        Sprite->SetPalette(*newPalette);
         ResourceManager::Dispose(newPalette);
     }
 }
 
 void iconWidget::SetPlayerPaletteColors(i32 whichPlayer)
 {
-    ::SetPlayerPaletteColors(Sprite->GetPalette(), whichPlayer);
+    ::SetPlayerPaletteColors(Sprite->GetPalette16(), whichPlayer);
     ::SetPlayerPaletteColors(Sprite->GetPalette24(), whichPlayer);
 }
 
@@ -341,7 +341,7 @@ void iconWidget::NextRandomFrame()
                 {cs_range_r, 1},
                 {cs_range_dr, 1},
             };
-            i32 roll = Random(1, 100);
+            i32 roll = DisplayRandom(1, 100);
             i32 cumulative = 0;
             u32 pick = 0;
             for (; pick < 11; ++pick) {
@@ -380,7 +380,7 @@ void iconWidget::NextRandomSiegeEngineFrame()
             {cs_range_r, 2},
             {cs_range_dr, 2},
         };
-        i32 roll = Random(1, 100);
+        i32 roll = DisplayRandom(1, 100);
         i32 cumulative = 0;
         u32 pick = 0;
         for (; pick < 4; ++pick) {

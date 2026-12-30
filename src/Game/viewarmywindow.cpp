@@ -17,6 +17,7 @@
 #include "hero.h"
 #include "iconwdgt.h"
 #include "global.h"
+#include "hdoptions.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"
@@ -27,6 +28,7 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "screengeometry.h"
 
 // Morale and luck use descriptions built for the current stack.
 const i32 g_moraleHelpIndex = 9;
@@ -36,7 +38,7 @@ const i32 g_luckHelpIndex = 10;
 // values with the base creature traits.
 TViewArmyWindow::TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
                                  bool show_ok)
-    : CAdvPopup(x0, y0, 298, 311,
+    : CAdvPopup(gScreen.originX + x0, gScreen.originY + y0, WINDOW_WIDTH, WINDOW_HEIGHT,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(this_army->armyType),
       ArmySize(this_army->numTroops),
@@ -48,11 +50,13 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, i32 x0, i32 y0,
     const TCreatureTypeTraits& traits =
         akCreatureTypeTraits[this_army->armyType];
 
-    // Show the better of the ranged and melee attacks.
+    // Show the better of the ranged and melee attacks, or with HD+ the
+    // ranged one, which is the attack a shooter makes: Bloodlust, for
+    // example, raises only the other.
     bool shooting = this_army->can_shoot(NULL);
     i32 attack = this_army->get_adjusted_attack(NULL, shooting);
     i32 defense = this_army->get_adjusted_defense(NULL, true);
-    if (shooting) {
+    if (shooting && !gHDOptions.hdPlus) {
         attack = max(attack, this_army->get_adjusted_attack(NULL, false));
     }
 
@@ -139,7 +143,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
                                  bool show_dismiss,
                                  bool show_ok,
                                  bool hasAngelicAlliance)
-    : CAdvPopup(x0, y0, 298, 311,
+    : CAdvPopup(gScreen.originX + x0, gScreen.originY + y0, WINDOW_WIDTH, WINDOW_HEIGHT,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(group.armies[iarmy]),
       ArmySize(group.numTroops[iarmy]),
@@ -232,7 +236,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, i32 iarmy,
 
 TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, i32 x0, i32 y0,
                                  bool show_ok)
-    : CAdvPopup(x0, y0, 298, 311,
+    : CAdvPopup(gScreen.originX + x0, gScreen.originY + y0, WINDOW_WIDTH, WINDOW_HEIGHT,
                 SAVEBACK | DROP_SHADOW),
       ArmyType(army_type),
       ShowingUpgradeButton(false),

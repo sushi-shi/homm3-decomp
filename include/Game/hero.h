@@ -47,6 +47,18 @@ public:
     bool load(TAbstractFile* infile);
     bool obscures_town() const;
     void restore_cell();
+    // Mark the object off the map without writing its saved cell back.
+    void forget_cell() { valid = false; }
+    // An object whose saved cell lies off the map (an old or damaged
+    // save) can be lifted from the cell it really covers.
+    bool obscured_cell_on_map() const;
+    void relocate_obscured_cell(type_point point) { obscured_location = point; }
+    // Change the record of the covered object without touching the map.
+    void set_obscured_object(TAdventureObjectType new_type, u32 new_extra_info)
+    {
+        type = new_type;
+        extra_info = new_extra_info;
+    }
     bool save(TAbstractFile* outfile);
 
     i16 mapX;
@@ -161,6 +173,10 @@ class hero : public type_obscuring_object {
     friend class CLevelPickWaitDlg;
 
 public:
+    // Dialogs over the hero screen open below its top edge. The
+    // high-resolution layout centres them on the screen instead.
+    static i32 ScreenDialogY();
+
     enum {
         HERO_SCREEN_DIALOG_Y = 28,
         HERO_EXPERIENCE_ABBREVIATION_THRESHOLD = 10000,
@@ -180,6 +196,7 @@ public:
         LEVEL_UP_SKILL_CHOICES = 2
     };
     // Explorers receive extra movement on higher difficulties.
+    enum { AI_PERSONALITY_WARRIOR = 0, AI_PERSONALITY_BUILDER = 1 };
     enum { AI_PERSONALITY_EXPLORER = 2, AI_PERSONALITY_HUMAN = 3 };
     i16 mana;
     THeroID id;
@@ -372,7 +389,10 @@ public:
     i32 get_number_in_backpack(bool countWarMachines) const;
     void AddSpell(i32 whichSpell);
 
-    void Deallocate(bool bGameLoaded, bool remote_move);
+    // behindScreen: the hero is dismissed on a screen that covers the
+    // adventure map, which then neither selects another hero nor draws.
+    void Deallocate(bool bGameLoaded, bool remote_move,
+                    bool behindScreen = false);
     void UpdateArmies();
     void HeroScreenUpdate();
     void GetArmyStrengths(u32*);
@@ -429,6 +449,36 @@ public:
     i32 get_last_backpack_index() const;
     bool is_in_patrol_radius(struct type_point point) const;
     void remove_backpack_artifact(i16 slot);
+    void compact_backpack();
+    bool is_backpack_full() const { return backpack_count >= HERO_BACKPACK_CAPACITY; }
+    // Move the backpack, in order, into another hero's backpack as far
+    // as it has room; both are left without gaps.
+    void give_backpack(hero& receiver);
+    void swap_backpack(hero& other);
+    // Combination artifacts inside the backpack (HD edition). A component
+    // at index assembles its combination there when the backpack holds
+    // every other part; the parts leave their places. A combination at
+    // index comes apart when the backpack has room for its parts: the
+    // first part takes its place, the others the free places.
+    // The HD edition's artifact suits: ten outfits of the worn body and
+    // miscellaneous artifacts, kept for the session and shared by every
+    // hero (not saved). StoreSuit keeps this hero's outfit as a suit below
+    // UNDO_SUIT; PutOnSuit wears any suit (UNDO_SUIT: the outfit worn
+    // before the last change), taking its artifacts from the worn ones and
+    // the backpack, and puts the rest in the backpack, or with
+    // keepLeftovers back on the doll where they fit. Returns false,
+    // changing nothing, for an empty suit or a backpack without room for
+    // the worn artifacts.
+    enum {
+        UNDO_SUIT = 9,
+        ARTIFACT_SUIT_COUNT
+    };
+    void StoreSuit(i32 suit) const;
+    bool PutOnSuit(i32 suit, bool keepLeftovers);
+    bool CanAssembleInBackpack(i32 index) const;
+    void AssembleInBackpack(i32 index);
+    bool CanDisassembleInBackpack(i32 index) const;
+    void DisassembleInBackpack(i32 index);
 #if HOMM3_FIX_BUGS
     void close_backpack_gaps();
 #endif
@@ -436,6 +486,9 @@ public:
     void rotate_backpack_right();
     void ApplyBattleWinTemps();
     void ApplyBattleLossTemps();
+    // Take back from a copy made before a battle what the battle changed:
+    // artifacts, spells, spell points, experience, level and skills.
+    void UndoBattle(const hero& before);
     void remove_artifact(TArtifactSlot slot);
     // A negative slot selects the first legal position.
     bool equip_artifact(const type_artifact& artifact, TArtifactSlot slot);
@@ -446,6 +499,7 @@ public:
         return facing > MAP_DIRECTION_SOUTH;
     }
     hero_seqid GetStandSequence();
+    enum { FIRST_BACKPACK_PLACE = 0 };
     // Insert at the requested position, or use the first free slot for -1.
     bool add_to_backpack(const type_artifact& artifact, i32 slot = -1);
     void DestroySiegeWeaponArtifact(TCreatureType creature_type);
@@ -483,6 +537,10 @@ public:
                        bool show_cap_window = true);
     void GiveResource(i32 whichRes, i32 howMuch);
     i32 GetVisibility() const;
+    // HD+: uncover the map round the hero now, when the radius may have
+    // grown or the hero has just come onto the map. Nothing for a hero
+    // without an owner or off the map.
+    void UncoverSurroundings() const;
     double GetMagicResistanceFactor() const;
     float GetArcheryFactor() const;
     float GetEagleEyeChance() const;
@@ -511,6 +569,8 @@ public:
     void AdjustPrimarySkill(i32 skill, i32 amount);
 
     i32 GetPrimarySkill(i32 skill) const;
+    // The value as stored, before GetPrimarySkill's limits.
+    i8 GetStoredPrimarySkill(i32 skill) const { return stats[skill]; }
 
     void SetPrimarySkill(i32 skill, i32 amount);
 
@@ -588,6 +648,7 @@ public:
     bool assembleCombinationArtifact(i32 combination, i32 slot);
     void offerCombinationArtifactAssembly(i32 slot);
     boat* find_summonable_boat() const;
+    boat* get_boat() const;
     void PlaceInMap(i32 iPlayer, type_point point, bool reset_flags);
     void loadUnversioned(TAbstractFile* infile);
     i32 load(TAbstractFile* infile, i32 saveVersion);
@@ -868,6 +929,7 @@ public:
         SKILL_LEVEL_FIRST_ID = 0x5f, SKILL_LEVEL_LAST_ID = 0x66,
         SPECIALTY_LABEL_ID = 0x6b, EXPERIENCE_LABEL_ID = 0x6c,
         MANA_LABEL_ID = 0x6d,
+        QUEST_LOG_LABEL_ID = 0x6e, DISMISS_LABEL_ID = 0x6f,
         EXPERIENCE_TEXT_ID = 0x70, MANA_TEXT_ID = 0x71,
         STATUS_BAR_BORDER_ID = 0x72,
         STATUS_BAR_ID = 0x73,
@@ -887,6 +949,8 @@ public:
         SPECIALTY_TEXT_ID = 0x8b,
         HERO_LEVEL_CLASS_ID = 0x8c,
         OWNER_CREST_ID = 0x8d,
+        // The HD edition's Open Backpack button.
+        BACKPACK_BUTTON_ID = 8000,
         EXIT_ID = 0x7800
     };
     enum {
@@ -912,7 +976,26 @@ public:
     void UpdateHeroLocators();
     void SetupHeroView();
     virtual i32 ExitDialog(struct message& msg);
+    // Redraw the doll, the backpack, the statistics and the army after
+    // they changed; the selected stack is gone.
+    void Refresh();
+private:
+    bool TakesArmyShortcut(i32 slot, i32 qualifier) const;
+    // The HD edition's additions for the local player's own hero: the
+    // backpack window, the artifact picker, Alt moves between the doll
+    // and the backpack, the wheel, combinations in the backpack, the
+    // tactics question and the artifact suits. Returns whether it took
+    // the message.
+    bool OnHDMessage(struct message& msg);
+    void ArrangeHDLayout();
+    void OpenBackpackWindow();
+    void OpenArtifactPicker(i32 slot);
 };
+
+// The hero screen opened from the level-up window (HD edition): a right
+// click on an artifact only describes it and the middle-button picker
+// is off.
+void SetHeroScreenFromLevelUp(bool fromLevelUp);
 
 extern THeroScreenWindow* heroWin;
 // Splitting highlights empty army slots and matching stacks.

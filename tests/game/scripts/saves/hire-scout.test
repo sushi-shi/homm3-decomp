@@ -1,0 +1,5 @@
+# The saved game of the test hire-scout: Deemer, a warlock with Advanced
+# Scouting, is the first hero the tavern offers.
+include common/to-map
+setup offer 0 93
+include common/save-game

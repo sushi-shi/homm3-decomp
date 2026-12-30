@@ -7,6 +7,7 @@ option(HOMM3_FIX_BUGS "Apply the optional game and editor bug fixes" OFF)
 option(HOMM3_CHECK_GAME_DISC "Enable the physical CD checks and optional CD archives" OFF)
 option(HOMM3_LINK_MAP "Write a .map file beside each program" OFF)
 option(HOMM3_CHECK_EXECUTABLES "Require pinned GOG Complete 4.0 resource files" ON)
+option(HOMM3_TEST_DRIVER "Build the game with the scripted test driver (docs/hd-testing.md)" OFF)
 
 if(HOMM3_CXX17)
   set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_LIST_DIR}/cmake/clang-cl.cmake")
@@ -39,6 +40,14 @@ include(cmake/homm3.cmake)
 add_compile_definitions(HOMM3_FIX_BUGS=$<BOOL:${HOMM3_FIX_BUGS}>)
 add_subdirectory(src)
 target_compile_definitions(Heroes3 PRIVATE HOMM3_CHECK_GAME_DISC=$<BOOL:${HOMM3_CHECK_GAME_DISC}>)
+target_compile_definitions(Heroes3 PRIVATE HOMM3_TEST_DRIVER=$<BOOL:${HOMM3_TEST_DRIVER}>)
+if(HOMM3_TEST_DRIVER)
+  target_sources(Heroes3 PRIVATE src/Game/testdriver.cpp src/Game/testsetup.cpp)
+  # The driver names windows by their C++ class.
+  if(NOT HOMM3_CXX17)
+    target_compile_options(Heroes3 PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/GR>")
+  endif()
+endif()
 if(HOMM3_CXX17)
   # Compile the interface checks without linking test objects into the game.
   add_library(EngineTypeChecks OBJECT

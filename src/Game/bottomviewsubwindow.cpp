@@ -8,6 +8,7 @@
 
 #include "border.h"
 #include "advmgr.h"
+#include "hdoptions.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "kbwin.h"
@@ -15,6 +16,7 @@
 #include "quickherowindow.h"
 #include "quicktownwindow.h"
 #include "resourcemanager.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
 #include "terrain.h"
 #include "textresource.h"
@@ -26,7 +28,10 @@
 // lists. Each panel owns the widgets it adds to the parent window.
 type_bottom_view_window::type_bottom_view_window(heroWindow* parent_window)
 {
-    initialize(614, 400, 176, 166, parent_window);
+    // Beside the right-hand panel, which keeps to the right edge, and
+    // below its lists, which a taller panel lengthens.
+    initialize(gScreen.stretchX + BOTTOM_VIEW_X, BOTTOM_VIEW_Y + gScreen.panelExtraHeight,
+               BOTTOM_VIEW_WIDTH, BOTTOM_VIEW_HEIGHT, parent_window);
 }
 
 type_bottom_view_window::~type_bottom_view_window()
@@ -44,6 +49,28 @@ type_bottom_view_window::~type_bottom_view_window()
 // Only the new-turn and enemy-turn panels animate.
 void type_bottom_view_window::animate()
 {
+}
+
+void type_bottom_view_window::ArmySlotPosition(i32 slot, i32& x, i32& y)
+{
+    static const i32 places[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+        { 36, 73 }, { 72, 73 }, { 108, 73 },
+        { 18, 121 }, { 54, 121 }, { 90, 121 }, { 126, 121 }
+    };
+    x = places[slot][0];
+    y = places[slot][1];
+}
+
+void type_bottom_view_window::AddArmySelection(i32 slot, i32 id)
+{
+    i32 x;
+    i32 y;
+    ArmySlotPosition(slot, x, y);
+    // The mark is a frame round the stack's icon.
+    const i32 rim = 2;
+    const i32 size = SMALL_STACK_ICON_SIZE + 2 * rim;
+    Widgets.push_back(new bitmapBorder(x - rim, y - rim, size, size, id,
+        "tradesel.pcx", widget::BITMAP_BORDER));
 }
 
 // Day one announces a new week except on the game's opening turn.
@@ -178,6 +205,94 @@ TBottomViewMessage::TBottomViewMessage(heroWindow* parent,
     }
 }
 
+// The layouts are drawn in advmgr.h (TObjectPanelMessage). The text
+// starts 10 pixels in, as in the resource message. A single icon sits
+// 4 pixels above the panel's middle; two share the width in three equal
+// gaps and are centred on the middle. Captions start under the lowest
+// icon, each centred in its icon's half, or across the panel for one.
+TBottomViewObjectMessage::TBottomViewObjectMessage(
+    heroWindow* parent, const TObjectPanelMessage& message)
+    : type_bottom_view_window(parent)
+{
+    const i32 panelWidth = BOTTOM_VIEW_WIDTH;
+    const i32 panelHeight = BOTTOM_VIEW_HEIGHT;
+    const i32 inset = 4;
+    const u32 centred =
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED;
+
+    Widgets.reserve(6);
+    Widgets.push_back(new bitmapBorder(0, 0, panelWidth, panelHeight,
+        BOTTOM_VIEW_BACKGROUND_ID, "AdStatOt.pcx", widget::BITMAP_BORDER));
+
+    if (message.layout == TObjectPanelMessage::LAYOUT_TEXT) {
+        Widgets.push_back(new textWidget(inset, inset,
+            panelWidth - 2 * inset, panelHeight - 2 * inset,
+            message.text.c_str(), "tiny.fnt", font::WHITE,
+            BOTTOM_VIEW_TEXT_ID, centred));
+    } else {
+        const i32 textInset = 10;
+        Widgets.push_back(new textWidget(textInset, textInset,
+            panelWidth - 2 * textInset, panelHeight - 2 * textInset,
+            message.text.c_str(), "smalfont.fnt", font::WHITE,
+            BOTTOM_VIEW_TEXT_ID, font::CENTER_JUSTIFIED));
+    }
+
+    if (message.layout == TObjectPanelMessage::LAYOUT_CAPTION) {
+        Widgets.push_back(new textWidget(inset, inset,
+            panelWidth - 2 * inset, panelHeight - 2 * inset,
+            message.icons[0].m_text.c_str(), "smalfont.fnt", font::PRIMARY,
+            BOTTOM_VIEW_RESOURCE_QUANTITY_ID, centred));
+    } else if (message.layout == TObjectPanelMessage::LAYOUT_ICONS) {
+        const i32 iconDrop = 8;
+        const i32 singleIconLift = 12;
+        const i32 count =
+            message.icons[1].m_resource == const_no_resource ? 1 : 2;
+        i32 width[TObjectPanelMessage::ICON_COUNT];
+        i32 height[TObjectPanelMessage::ICON_COUNT];
+        i32 i;
+        for (i = 0; i < count; ++i) {
+            CSprite* sprite = ResourceManager::GetSprite(
+                message.icons[i].m_spriteName.c_str());
+            width[i] = sprite->GetWidth();
+            height[i] = sprite->GetHeight();
+            ResourceManager::Dispose(sprite);
+        }
+
+        i32 captionTop = 0;
+        const i32 gap = count == 1 ? 0 : (panelWidth - width[0] - width[1]) / 3;
+        for (i = 0; i < count; ++i) {
+            i32 x;
+            i32 y = (panelHeight - height[i]) / 2 + iconDrop;
+            if (count == 1) {
+                x = (panelWidth - width[i]) / 2;
+                y -= singleIconLift;
+            } else {
+                x = i == 0 ? gap : 2 * gap + width[0];
+            }
+            Widgets.push_back(new iconWidget(x, y, width[i], height[i],
+                i == 0 ? BOTTOM_VIEW_RESOURCE_ICON_ID : BOTTOM_VIEW_SECOND_ICON_ID,
+                message.icons[i].m_spriteName.c_str(),
+                message.icons[i].m_spriteFrameIndex));
+            captionTop = max(captionTop, y + height[i]);
+        }
+
+        const i32 captionWidth = panelWidth / count;
+        for (i = 0; i < count; ++i) {
+            Widgets.push_back(new textWidget(i * captionWidth, captionTop,
+                captionWidth, panelHeight - captionTop,
+                message.icons[i].m_text.c_str(), "smalfont.fnt", font::PRIMARY,
+                i == 0 ? BOTTOM_VIEW_RESOURCE_QUANTITY_ID
+                       : BOTTOM_VIEW_SECOND_CAPTION_ID,
+                font::CENTER_JUSTIFIED));
+        }
+    }
+
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
+        if (*it)
+            AddWidget(*it, APPEND_PRIORITY);
+    }
+}
+
 // The hero keeps empty army slots in place. The town packs its stacks
 // into the same seven positions, skipping empty slots.
 //
@@ -266,6 +381,10 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
             pos++;
         }
     }
+
+    if (gpAdvManager->BottomArmySelection() >= 0)
+        AddArmySelection(gpAdvManager->BottomArmySelection(),
+                         BOTTOM_VIEW_ARMY_SELECTION_ID);
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -371,8 +490,11 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
             if (creature == eCreatureNone)
                 continue;
 
-            Widgets.push_back(new iconWidget(army_pos[displaySlot][0],
-                army_pos[displaySlot][1],
+            // The HD edition keeps each stack in its own place, as the
+            // hero panel does, so it can be picked there.
+            const i32 place = gHDOptions.active ? i : displaySlot;
+            Widgets.push_back(new iconWidget(army_pos[place][0],
+                army_pos[place][1],
                 SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE, id++, "cprsmall.def",
                 creature + CREATURE_PORTRAIT_FIRST_FRAME));
 
@@ -383,8 +505,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
                 quantityText << which->get_army().numTroops[i] / 1000 << "k"
                               << std::ends;
 
-            Widgets.push_back(new textWidget(army_pos[displaySlot][0],
-                army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
+            Widgets.push_back(new textWidget(army_pos[place][0],
+                army_pos[place][1] + SMALL_STACK_COUNT_OFFSET,
                 SMALL_STACK_ICON_SIZE, 13,
                 quantityText.str(), "tiny.fnt",
                 font::WHITE, id++, font::CENTER_JUSTIFIED));
@@ -393,6 +515,10 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
             ++displaySlot;
         }
     }
+
+    if (gpAdvManager->BottomArmySelection() >= 0)
+        AddArmySelection(gpAdvManager->BottomArmySelection(),
+                         BOTTOM_VIEW_ARMY_SELECTION_ID);
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -415,8 +541,9 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     memset(town_count, 0, sizeof(town_count));
 
     i32 i;
-    for (i = 0; i < gpCurPlayer->numTowns; i++) {
-        town* which = gpGame->GetTown(gpCurPlayer->towns[i]);
+    const playerData& player = gpGame->player[InformedPlayer()];
+    for (i = 0; i < player.numTowns; i++) {
+        town* which = gpGame->GetTown(player.towns[i]);
         if (which->HasBuilding(HALL_CAPITOL_ID, true))
             town_count[HALL_FRAME_CAPITOL]++;
         else if (which->HasBuilding(HALL_CITY_ID, true))

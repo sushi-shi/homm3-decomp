@@ -1,0 +1,10 @@
+# With HD+ Esc closes the kingdom overview (docs/hd-town.md).
+include common/to-map
+key k
+wait window TOverviewWindow
+wait idle 1000
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+dump windows after-esc-windows
+quit

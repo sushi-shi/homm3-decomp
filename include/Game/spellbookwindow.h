@@ -13,7 +13,8 @@ class hero;
 class iconWidget;
 class textWidget;
 
-// Each side of the open book has room for six spells.
+// Each side of the open book has room for six spells. The HD edition's
+// larger book (TLayout) has room for twelve, three across and four down.
 class TSpellbookWindow : public CAdvPopup {
 public:
     enum TSpellContext {
@@ -77,6 +78,18 @@ public:
     };
 
     enum { NWIDGETS = 51, SPELLS_PER_PAGE = 12 };
+    // The left and the right side of the open book. A slot has the
+    // picture of the spell's level, the spell's icon and its name.
+    enum { BOOK_SIDES = 2, WIDGETS_PER_SLOT = 3 };
+    enum { NO_SPELL_SLOT = -1 };
+    // The HD book's slots, numbered past the other widgets.
+    enum {
+        HD_SPELLS_PER_PAGE = 24,
+        HD_SPELL_0_ID = 469,
+        HD_SPELL_0_NAME_ID = 749,
+        HD_SPELL_LEVEL_0_ID = 1481
+    };
+    struct TLayout;
 
     class TSpellbookEntry {
     public:
@@ -138,6 +151,8 @@ public:
     virtual i32 WindowHandler(message& msg);
 
 private:
+    // Where everything is, and how many spells a page holds.
+    const TLayout& m_layout;
     const TSpellContext AllowedContext;
     const hero& Hero;
     const armyGroup* const EnemyGroup;
@@ -145,7 +160,8 @@ private:
     TSpellSchool School;
     u32 ContextMask;
     i32 Page;
-    SpellID SpellMap[SPELLS_PER_PAGE];
+    // The spell of each slot of the page, eSpellNone when empty.
+    SpellID SpellMap[HD_SPELLS_PER_PAGE];
     iconWidget** SpellLevelWidgets;
     iconWidget** SpellIconWidgets;
     textWidget** SpellNameWidgets;
@@ -167,6 +183,12 @@ private:
     static i32 GetPositionFromSchool(u32 school_mask);
     static TSpellSchool GetSchoolFromPosition(i32 j);
     void DisplayNewSchool(i32 position);
+    static const TLayout& ChooseLayout();
+    i32 SpellsPerPage() const;
+    // The slot of a spell icon widget, or NO_SPELL_SLOT.
+    i32 SpellSlot(i32 id) const;
+    // A page or school change shows the page turning.
+    bool AnimatesPages() const;
 };
 
 #endif

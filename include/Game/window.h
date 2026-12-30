@@ -45,13 +45,27 @@ class heroWindow {
 public:
     // DROP_SHADOW extends the saved background by eight pixels to the
     // right and below the window.
+    //
+    // The decorations from FRAMED on are drawn only on a screen larger
+    // than the 800 x 600 canvas (TScreenGeometry::HasRoomForBackdrop).
+    // FRAMED puts a 4-pixel frame round the window, with the shadow
+    // round the frame. SCREEN_BACKDROP fills the screen round the canvas
+    // with the backdrop first, DIM_SCREEN darkens the whole screen once
+    // first; with either, SAVEBACK saves the whole screen and updates
+    // cover it. NO_OPEN_UPDATE and NO_CLOSE_UPDATE leave the screen
+    // update to the caller.
     enum TAttribute {
         NORMAL = 0,
         BACKDROP = 1,
         SAVEBACK = 2,
         DIALOG = 4,
         NOSAVEBACK = 8,
-        DROP_SHADOW = 0x10
+        DROP_SHADOW = 0x10,
+        FRAMED = 0x20,
+        SCREEN_BACKDROP = 0x40,
+        DIM_SCREEN = 0x80,
+        NO_OPEN_UPDATE = 0x100,
+        NO_CLOSE_UPDATE = 0x200
     };
     enum TStatus {
         NO_STATUS = 0,
@@ -67,6 +81,12 @@ public:
     heroWindow(i32 winX, i32 winY, i32 winWidth, i32 winHeight, u32 winType);
     void MoveWindow(i32 deltaX, i32 deltaY);
     void CenterWindow(i32 centerX = DIALOG_CENTER, i32 centerY = DIALOG_CENTER);
+    // Whether a screen point lies in the window.
+    bool Contains(i32 pointX, i32 pointY) const
+    {
+        return pointX >= x && pointX < x + width && pointY >= y
+            && pointY < y + height;
+    }
     i32 BroadcastMessage(message& msg);
     i32 BroadcastMessage(i32 id, i32 codeX, i32 codeY, intptr_t extra);
     i32 WidgetSetStatus(i32 id, i32 status);
@@ -84,13 +104,25 @@ public:
 
 protected:
     static i32 HeroWindowHandler(message& msg);
+    // Darken the screen under the window's shadow.
+    void DrawDropShadow();
 
 private:
-    enum { DropShadowXOffset = 8, DropShadowYOffset = 8 };
     i32 SaveBackground();
     void RestoreBackground(bool update);
 
+    // The decorations of a screen larger than the canvas.
+    bool IsDecorated() const;
+    bool CoversScreen() const;
+    void GetOuterRect(i32& outerX, i32& outerY, i32& outerWidth,
+                      i32& outerHeight) const;
+    void DrawDecorations();
+    void UpdateWindowArea();
+
 public:
+    // The drop shadow's width beside the window and height below it.
+    enum { DropShadowXOffset = 8, DropShadowYOffset = 8 };
+
     void Sleep(bool sleep);
     // The window manager skips sleeping windows.
     bool IsAsleep() const { return m_sleepCount > 0; }
@@ -104,6 +136,11 @@ public:
     virtual void DrawWindow(bool update, i32 iLowID = MIN_WIDGET_ID,
                             i32 iHighID = MAX_WIDGET_ID);
     virtual void DoModal(bool fadeIn);
+    // Make the open window taller or shorter where it stands: the screen it
+    // covered comes back from the saved background, then its decorations
+    // and its widgets are drawn at the new height. The caller redraws
+    // anything else it painted into the window.
+    void SetHeight(i32 newHeight);
 
 protected:
     void delete_widgets();

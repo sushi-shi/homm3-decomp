@@ -6,15 +6,19 @@
 #include "window.h"
 #include "widget.h"
 #include "button.h"
+#include "screengeometry.h"
 #include "terrain.h"
 #include "adventuremapwindow.h"
 
+#include "adventureoptionswindow.h"
 #include "advmgr.h"
 #include "border.h"
 #include "bottomviewsubwindow.h"
 #include "forcefeedback.h"
 #include "customcampaign.h"
 #include "game.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
@@ -29,6 +33,7 @@
 #include "seerhut.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
+#include "singleselectionwindow.h"
 #include "systemoptionswindow.h"
 #include "text.h"
 #include "textntry.h"
@@ -48,8 +53,16 @@ enum ELocatorLayout {
     LOCATOR_BAR_WIDTH = 8,
     HERO_PORTRAIT_LEFT = HERO_STRIP_LEFT + LOCATOR_BAR_WIDTH,
     HERO_STRIP_WIDTH = LOCATOR_PORTRAIT_WIDTH + 2 * LOCATOR_BAR_WIDTH,
+    // The hero list's scroll arrows, above and below its five rows.
+    LOCATOR_ARROW_HEIGHT = 16,
+    HERO_UP_TOP = LOCATOR_TOP - LOCATOR_ARROW_HEIGHT,
+    HERO_DOWN_TOP = LOCATOR_TOP
+        + TAdventureMapWindow::NUM_HERO_BUTTONS * LOCATOR_ROW_HEIGHT,
     SELECTION_PANEL_LEFT = 605
 };
+
+// The frame of imobil.def and imana.def that shows an empty bar.
+enum { EMPTY_BAR_FRAME = 0 };
 
 // GoSolo remembers the local player's position while the computer plays.
 bool gbGoSoloTest = false;
@@ -68,8 +81,8 @@ i32 TAdventureMapWindow::Open(i32 zOrder, bool update)
         RECT area;
         area.left = 0;
         area.top = 0;
-        area.right = SCREEN_WIDTH;
-        area.bottom = SCREEN_HEIGHT;
+        area.right = gScreen.width;
+        area.bottom = gScreen.height;
         try {
             m_immersion = new force_feedback::t_enclosure(area, 10000, 16, 10000, true, false);
             m_immersion->start();
@@ -112,6 +125,7 @@ static void CheckAdvCheatCode(std::string& chatString)
     static const char redPillCode[] = "ajperqcvyy";
     static const char thereIsNoSpoonCode[] = "ajpgurervfabfcbba";
     static const char zionCode[] = "ajpmvba";
+    // The HD edition drops this one, which saturates the colors.
     static const char phisherPriceCode[] = "ajpcuvfurecevpr";
     hero* currentHero = gpGame->GetCurrHero();
     i32 i;
@@ -219,7 +233,7 @@ static void CheckAdvCheatCode(std::string& chatString)
     } else if (code.compare(zionCode)) {
         cheatUsed = true;
         townCheat = !townCheat;
-    } else if (code.compare(phisherPriceCode)) {
+    } else if (code.compare(phisherPriceCode) && !gHDOptions.active) {
         ResourceManager::SaturatedGraphicsEasterEgg = !ResourceManager::SaturatedGraphicsEasterEgg;
         if (!ResourceManager::SaturatedGraphicsEasterEgg)
             ResourceManager::RemapGraphics();
@@ -281,12 +295,23 @@ public:
 };
 
 TAdventureMapWindow::TAdventureMapWindow()
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKDROP),
+    : heroWindow(0, 0, gScreen.width, gScreen.height, BACKDROP),
       topHero(0),
       topTown(0),
       m_immersion(NULL)
 {
     animate_in_background = false;
+    // Another game: its saves have no name yet.
+    g_saveNamed = false;
+    // The HD edition's taller panel lists eight heroes and seven towns.
+    const bool tallPanel = gScreen.panelExtraHeight != 0;
+    m_heroSlots = tallPanel ? TALL_PANEL_HERO_SLOTS : NUM_HERO_BUTTONS;
+    m_townSlots = tallPanel ? TALL_PANEL_TOWN_SLOTS : NUM_TOWN_BUTTONS;
+    i32 slot;
+    for (slot = 0; slot < TALL_PANEL_HERO_SLOTS; ++slot) {
+        m_heroPortraits[slot] = NULL;
+        m_heroLocators[slot] = NULL;
+    }
     ChatTextWidget = NULL;
 
     Widgets.reserve(NWIDGETS);
@@ -362,12 +387,14 @@ TAdventureMapWindow::TAdventureMapWindow()
     newButton->set_hotkey(KEYCODE_E);
     Widgets.push_back(newButton);
 
-    Widgets.push_back(new button(
-        HERO_STRIP_LEFT, 196, HERO_STRIP_WIDTH, 16, HERO_UP_ID,
-        "iam012.def"));
-    Widgets.push_back(new button(
-        HERO_STRIP_LEFT, 372, HERO_STRIP_WIDTH, 16, HERO_DOWN_ID,
-        "iam013.def"));
+    if (!tallPanel) {
+        Widgets.push_back(new button(
+            HERO_STRIP_LEFT, HERO_UP_TOP, HERO_STRIP_WIDTH,
+            LOCATOR_ARROW_HEIGHT, HERO_UP_ID, "iam012.def"));
+        Widgets.push_back(new button(
+            HERO_STRIP_LEFT, HERO_DOWN_TOP, HERO_STRIP_WIDTH,
+            LOCATOR_ARROW_HEIGHT, HERO_DOWN_ID, "iam013.def"));
+    }
 
     // Portraits and selection markers share the same button positions.
     i32 buttonWidth;
@@ -381,13 +408,15 @@ TAdventureMapWindow::TAdventureMapWindow()
     // This string lives through widget creation but stays empty.
     std::string unusedText;
 
+    // Without scroll arrows the taller panel's hero list starts higher.
+    const i32 heroListTop = tallPanel ? TALL_PANEL_HERO_SLOT_Y : LOCATOR_TOP;
     buttonX = HERO_PORTRAIT_LEFT;
-    buttonY = LOCATOR_TOP;
+    buttonY = heroListTop;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_PORTRAIT_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
     widgetId = HERO_0_ID;
-    for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
+    for (i = 0; i < m_heroSlots; ++i) {
         m_heroPortraits[i] = new bitmapBorder(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId, NULL, widget::BITMAP_BORDER);
         Widgets.push_back(m_heroPortraits[i]);
@@ -395,8 +424,8 @@ TAdventureMapWindow::TAdventureMapWindow()
         buttonY += rowHeight;
     }
 
-    buttonY = LOCATOR_TOP;
-    for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
+    buttonY = heroListTop;
+    for (i = 0; i < m_heroSlots; ++i) {
         m_heroLocators[i] = new bitmapBorder(
             buttonX, buttonY, buttonWidth, buttonHeight,
             HERO_LOCATOR_0_ID + i, NULL, widget::BITMAP_BORDER);
@@ -405,12 +434,12 @@ TAdventureMapWindow::TAdventureMapWindow()
     }
 
     buttonX = HERO_STRIP_LEFT + 1;
-    buttonY = LOCATOR_TOP + 1;
+    buttonY = heroListTop + 1;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_BAR_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
-    widgetId = HERO_MOVEMENT_0_ID;
-    for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
+    widgetId = HeroMovementId(0);
+    for (i = 0; i < m_heroSlots; ++i) {
         Widgets.push_back(new iconWidget(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
             "imobil.def"));
@@ -419,12 +448,12 @@ TAdventureMapWindow::TAdventureMapWindow()
     }
 
     buttonX = HERO_PORTRAIT_LEFT + LOCATOR_PORTRAIT_WIDTH + 1;
-    buttonY = LOCATOR_TOP + 1;
+    buttonY = heroListTop + 1;
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_BAR_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
-    widgetId = HERO_MANA_0_ID;
-    for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
+    widgetId = HeroManaId(0);
+    for (i = 0; i < m_heroSlots; ++i) {
         Widgets.push_back(new iconWidget(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
             "imana.def"));
@@ -444,8 +473,8 @@ TAdventureMapWindow::TAdventureMapWindow()
     rowHeight = LOCATOR_ROW_HEIGHT;
     buttonWidth = LOCATOR_PORTRAIT_WIDTH;
     buttonHeight = LOCATOR_ROW_HEIGHT;
-    widgetId = TOWN_0_ID;
-    for (i = 0; i < NUM_TOWN_BUTTONS; ++i) {
+    widgetId = TownIconId(0);
+    for (i = 0; i < m_townSlots; ++i) {
         Widgets.push_back(new iconWidget(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
             "itpa.def"));
@@ -453,10 +482,15 @@ TAdventureMapWindow::TAdventureMapWindow()
         buttonY += rowHeight;
     }
 
+    // The HD edition draws the status bar, and the chat line over it, from
+    // its own strip, which the widened bar repeats.
+    const char* const barStrip =
+        gHDOptions.active && ResourceManager::FindOverrideFile("adrollvr_b.bmp")
+            ? "adrollvr_b.pcx" : "AdRollvr.pcx";
     RolloverWidget = new bitmapBackedTextWidget(
         ADVENTURE_VIEW_LEFT, 556, ADVENTURE_VIEW_WIDTH, 18, NULL,
         "smalfont.fnt",
-        "AdRollvr.pcx",
+        barStrip,
         font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     Widgets.push_back(RolloverWidget);
 
@@ -471,7 +505,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         "",
         "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED,
-        "AdRollvr.pcx",
+        barStrip,
         0, CHAT_EDIT_ID, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
     Widgets.push_back(chatEdit);
 
@@ -484,7 +518,114 @@ TAdventureMapWindow::TAdventureMapWindow()
     }
 
     bottom_view = NULL;
-    ResourceDisplay = new TResourceDisplay(this, false);
+    FitToScreen();
+    ResourceDisplay = new TResourceDisplay(this, TResourceDisplay::BAR_MAP);
+    if (tallPanel)
+        AddTallPanelButtons();
+}
+
+// The taller panel's buttons under Kingdom Overview: View World, the
+// opponents' replay, the puzzle map and Dig, and Scenario Information in
+// the place the Adventure Options button moved to; that button stays,
+// without size, for its key.
+//
+//   679  711
+//   [KO] [UG]   196
+//   [VW] [RP]   228
+//   [PZ] [DG]   260
+//   ...
+//   [SI] [SO]   356
+void TAdventureMapWindow::AddTallPanelButtons()
+{
+    struct TPanelButton {
+        i32 x;
+        i32 y;
+        i32 id;
+        const char* sprite;
+    };
+    const TPanelButton buttons[] = {
+        { TALL_PANEL_BUTTONS_X, TALL_PANEL_BUTTONS_Y, VIEW_WORLD_BUTTON_ID,
+          "iam_view.def" },
+        { TALL_PANEL_BUTTONS_X + TALL_PANEL_STEP, TALL_PANEL_BUTTONS_Y,
+          REPLAY_BUTTON_ID, "iam_turn.def" },
+        { TALL_PANEL_BUTTONS_X, TALL_PANEL_BUTTONS_Y + TALL_PANEL_STEP,
+          PUZZLE_BUTTON_ID, "iam_puz.def" },
+        { TALL_PANEL_BUTTONS_X + TALL_PANEL_STEP,
+          TALL_PANEL_BUTTONS_Y + TALL_PANEL_STEP, DIG_BUTTON_ID, "iam_dig.def" },
+        { TALL_PANEL_BUTTONS_X, OPTIONS_BUTTON_Y + gScreen.panelExtraHeight,
+          SCENARIO_INFO_BUTTON_ID, "iam008.def" }
+    };
+    widget* options = GetWidget(ADVENTURE_OPTIONS_ID);
+    if (options) {
+        options->width = 0;
+        options->height = 0;
+    }
+    for (i32 i = 0; i < static_cast<i32>(sizeof(buttons) / sizeof(buttons[0])); ++i) {
+        button* added = new button(gScreen.stretchX + buttons[i].x, buttons[i].y,
+                                   TALL_PANEL_BUTTON_SIZE, TALL_PANEL_BUTTON_SIZE,
+                                   buttons[i].id, buttons[i].sprite);
+        Widgets.push_back(added);
+        AddWidget(added, APPEND_PRIORITY);
+    }
+}
+
+// The widgets above are laid out for 800 x 600. A larger screen widens the
+// map, the chat lines and the rollover bar, keeps the right-hand panel at
+// the right edge and the bottom bar at the bottom edge.
+//
+//     0      8                       600          800
+//   8 +------+------------------------+------------+
+//     |      | map                    | panel      |  x += stretchX
+//     |      |  width  += stretchX    |            |
+//     |      |  height += stretchY    |            |
+// 556 |      +- rollover, chat entry -+            |  y += stretchY
+// 575 +-- resource bar and date -------------------+  TResourceDisplay
+//                                                     places itself
+//
+// A taller panel (gScreen.panelExtraHeight) moves its button block and
+// the town list's down arrow down by as much; the hero and town lists
+// get the room above them. The panel itself, x from 600:
+//
+//     196 +-----------------+-----------+-----------+
+//         | hero list       | buttons   | town list |  rows 196..388
+//         | (8 slots on a   | 78..142   | (7 slots) |  buttons and the
+//         |  taller panel)  | y 228..388| down arrow|  down arrow +64
+//     389 +-----------------+-----------+-----------+
+//         | hero or town summary (bottom view), +64             |
+//
+// The extra slots and buttons of the taller panel stand at
+// TALL_PANEL_HERO_SLOT_Y, LOCATOR_TOP and TALL_PANEL_BUTTONS_Y
+// (adventuremapwindow.h).
+void TAdventureMapWindow::FitToScreen()
+{
+    const i32 stretchX = gScreen.stretchX;
+    const i32 stretchY = gScreen.stretchY;
+    if (stretchX == 0 && stretchY == 0)
+        return;
+    const i32 panelLeft = ADVENTURE_VIEW_RIGHT;
+    const i32 buttonBlockLeft = 678;
+    const i32 buttonBlockRight = 742;
+    const i32 buttonBlockTop = 227;
+    const i32 buttonBlockBottom = PANEL_LISTS_BOTTOM;
+    for (widget* w = headWidget; w; w = w->nextWidget) {
+        if (gScreen.panelExtraHeight
+            && ((w->x >= buttonBlockLeft && w->x <= buttonBlockRight
+                 && w->y > buttonBlockTop && w->y < buttonBlockBottom)
+                || w->id == TOWN_DOWN_ID))
+            w->y = static_cast<i16>(w->y + gScreen.panelExtraHeight);
+
+        if (w == MapWidget || w == ChatTextWidget) {
+            w->width = static_cast<i16>(w->width + stretchX);
+            w->height = static_cast<i16>(w->height + stretchY);
+        } else if (w == chatEdit || w == RolloverWidget) {
+            w->width = static_cast<i16>(w->width + stretchX);
+            w->y = static_cast<i16>(w->y + stretchY);
+        } else if (w->x >= panelLeft) {
+            w->x = static_cast<i16>(w->x + stretchX);
+        }
+    }
+    chatEdit->textWidth = static_cast<i16>(chatEdit->textWidth + stretchX);
+    chatEdit->textY = static_cast<i16>(chatEdit->textY + stretchY);
 }
 
 TAdventureMapWindow::~TAdventureMapWindow()
@@ -521,31 +662,50 @@ void TAdventureMapWindow::set_bottom_view(type_bottom_view_window* new_view)
 
 // A portrait and its highlight open the same quick view. The movement
 // and mana bars share the hero's rollover and help, but open no preview.
-static i32 heroPortraitSlot(i32 id)
+i32 TAdventureMapWindow::HeroSlotOf(i32 id, bool withBars) const
 {
-    typedef TAdventureMapWindow Window;
-    if (id >= Window::HERO_0_ID && id <= Window::HERO_4_ID)
-        return id - Window::HERO_0_ID;
-    if (id >= Window::HERO_LOCATOR_0_ID && id <= Window::HERO_LOCATOR_4_ID)
-        return id - Window::HERO_LOCATOR_0_ID;
+    i32 slot = NO_LIST_SLOT;
+    if (id >= HeroPortraitId(0) && id < HeroPortraitId(m_heroSlots))
+        slot = id - HeroPortraitId(0);
+    else if (id >= HeroLocatorId(0) && id < HeroLocatorId(m_heroSlots))
+        slot = id - HeroLocatorId(0);
+    else if (withBars && id >= HeroMovementId(0) && id < HeroMovementId(m_heroSlots))
+        slot = id - HeroMovementId(0);
+    else if (withBars && id >= HeroManaId(0) && id < HeroManaId(m_heroSlots))
+        slot = id - HeroManaId(0);
+    return slot;
+}
+
+// The taller panel's buttons share the Adventure Options window's help.
+static i32 tall_button_help(i32 id)
+{
+    switch (id) {
+    case TAdventureMapWindow::VIEW_WORLD_BUTTON_ID:
+        return TAdventureOptionsWindow::HELP_VIEW_WORLD;
+    case TAdventureMapWindow::PUZZLE_BUTTON_ID:
+        return TAdventureOptionsWindow::HELP_VIEW_PUZZLE;
+    case TAdventureMapWindow::SCENARIO_INFO_BUTTON_ID:
+        return TAdventureOptionsWindow::HELP_VIEW_SCENARIO;
+    case TAdventureMapWindow::DIG_BUTTON_ID:
+        return TAdventureOptionsWindow::HELP_DIG;
+    case TAdventureMapWindow::REPLAY_BUTTON_ID:
+        return TAdventureOptionsWindow::HELP_REPLAY;
+    }
     return -1;
 }
 
-static i32 heroRolloverSlot(i32 id)
+i32 TAdventureMapWindow::TownSlotOf(i32 id) const
 {
-    typedef TAdventureMapWindow Window;
-    if (id >= Window::HERO_MOVEMENT_0_ID && id <= Window::HERO_MOVEMENT_4_ID)
-        return id - Window::HERO_MOVEMENT_0_ID;
-    if (id >= Window::HERO_MANA_0_ID && id <= Window::HERO_MANA_4_ID)
-        return id - Window::HERO_MANA_0_ID;
-    return heroPortraitSlot(id);
+    if (id >= TownIconId(0) && id < TownIconId(m_townSlots))
+        return id - TownIconId(0);
+    return NO_LIST_SLOT;
 }
 
 i32 TAdventureMapWindow::convertID2HelpID(i32 id) const
 {
-    if (heroRolloverSlot(id) >= 0)
+    if (HeroSlotOf(id, true) >= 0)
         return HELP_HERO;
-    if (id >= TOWN_0_ID && id <= TOWN_4_ID)
+    if (TownSlotOf(id) >= 0)
         return HELP_TOWN;
 
     switch (id) {
@@ -615,21 +775,46 @@ i32 TAdventureMapWindow::convertID2HelpID(i32 id) const
 bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
 {
     playerData* player = gpGame->GetLocalPlayer();
-    const i32 heroSlot = heroPortraitSlot(msg.codeY);
-    if (heroSlot >= 0 || (msg.codeY >= TOWN_0_ID && msg.codeY <= TOWN_4_ID)) {
+    // HD: a hero's movement bar names its movement points.
+    if (advManager::ShowsAdventureHints()
+        && msg.codeY >= HeroMovementId(0)
+        && msg.codeY < HeroMovementId(m_heroSlots)) {
+        const i32 slot = topHero + msg.codeY - HeroMovementId(0);
+        if (slot >= player->numHeroes || player->heroes[slot] == eHeroNone)
+            return false;
+        const hero* mapHero = gpGame->GetHero(player->heroes[slot]);
+        sprintf(gText,
+                HDText("MovementPoints1", "%s%s{Movement Points:}   %d {/} %d"),
+                mapHero->name, "\n\n", mapHero->currMobility,
+                mapHero->maxMobility);
+        NormalDialog(gText, NORMAL_DIALOG_POPUP);
+        return true;
+    }
+    const i32 heroSlot = HeroSlotOf(msg.codeY);
+    const i32 townSlot = TownSlotOf(msg.codeY);
+    if (heroSlot >= 0 || townSlot >= 0) {
         widget* portrait = GetWidget(msg.codeY);
         if (!portrait)
             return false;
         if (heroSlot >= 0 && topHero + heroSlot >= player->numHeroes)
             return false;
 
-        const i32 centerX = SELECTION_PANEL_LEFT - QUICK_VIEW_WIDTH / 2;
+        // The high-resolution layout opens the quick view 16 pixels
+        // farther left.
+        const i32 centerX = gScreen.stretchX + SELECTION_PANEL_LEFT
+            - QUICK_VIEW_WIDTH / 2 - (gScreen.highResolutionLayout ? 16 : 0);
         const i32 centerY = portrait->y + portrait->height / 2;
         if (heroSlot >= 0)
             gpAdvManager->HeroQuickView(player->heroes[topHero + heroSlot], centerX, centerY, false);
         else
-            gpAdvManager->TownQuickView(player->towns[topTown + msg.codeY - TOWN_0_ID],
+            gpAdvManager->TownQuickView(player->towns[topTown + townSlot],
                                         centerX, centerY, false);
+        return true;
+    }
+
+    if (tall_button_help(msg.codeY) >= 0) {
+        NormalDialog(gAdventureOptionsHelp[tall_button_help(msg.codeY)].RightClick,
+                     NORMAL_DIALOG_POPUP);
         return true;
     }
 
@@ -641,27 +826,37 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
     i32 height;
     const char* text = gAdventureWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
-    i32 dialogX = advManager::ADVENTURE_SCREEN_WIDTH - width - 16;
-    i32 dialogY = (SCREEN_HEIGHT - height) / 2 - 10;
+    // Help for a panel button opens left of the panel; the high-resolution
+    // layout centres it on the screen instead.
+    i32 dialogX = gScreen.highResolutionLayout
+        ? DIALOG_CENTER : advManager::ADVENTURE_SCREEN_WIDTH - width - 16;
+    i32 dialogY = (gScreen.height - height) / 2 - 10;
     NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY);
     return true;
 }
 
+// The widget the status bar last described.
+static i32 g_lastHoverId = NO_WIDGET_ID;
+
+void TAdventureMapWindow::ForgetHover()
+{
+    g_lastHoverId = NO_WIDGET_ID;
+}
+
 bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
 {
-    static i32 lastIMHoverID = NO_WIDGET_ID;
 
     playerData* player = gpGame->GetLocalPlayer();
     if (chatEdit->focus)
         return true;
 
     const i32 hoverID = findWidget(hx, hy);
-    if (hoverID == lastIMHoverID)
+    if (hoverID == g_lastHoverId)
         return true;
-    lastIMHoverID = hoverID;
+    g_lastHoverId = hoverID;
 
     const char* rolloverText = "";
-    const i32 heroSlot = heroRolloverSlot(hoverID);
+    const i32 heroSlot = HeroSlotOf(hoverID, true);
     if (hoverID == NO_WIDGET_ID) {
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     } else if (heroSlot >= 0) {
@@ -670,15 +865,25 @@ bool TAdventureMapWindow::ProcessHover(i32 hx, i32 hy)
             hero* mapHero = gpGame->GetHero(heroID);
             sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                     mapHero->name, mapHero->get_class_name());
+            if (advManager::ShowsAdventureHints()) {
+                const std::string name = gText;
+                sprintf(gText,
+                        HDText("MovementPoints2",
+                               "%s  {(Movement Points:}  %d{ / }%d{)}"),
+                        name.c_str(), mapHero->currMobility,
+                        mapHero->maxMobility);
+            }
             rolloverText = gText;
         }
-    } else if (hoverID >= TOWN_0_ID && hoverID <= TOWN_4_ID) {
-        i32 townID = player->towns[topTown + hoverID - TOWN_0_ID];
+    } else if (TownSlotOf(hoverID) >= 0) {
+        i32 townID = player->towns[topTown + TownSlotOf(hoverID)];
         if (townID != NO_TOWN_ID) {
             const town* mapTown = gpGame->GetTown(townID);
             sprintf(gText, "%s, %s", mapTown->cName.c_str(), mapTown->GetTypeName());
             rolloverText = gText;
         }
+    } else if (tall_button_help(hoverID) >= 0) {
+        rolloverText = gAdventureOptionsHelp[tall_button_help(hoverID)].Rollover;
     } else if (hoverID < TResourceDisplay::WOOD_ID || hoverID > TResourceDisplay::GOLD_ICON_ID) {
         // Resource totals, date and icons have right-click help only.
         i32 helpID = convertID2HelpID(hoverID);
@@ -702,7 +907,7 @@ void TAdventureMapWindow::DoHeroKnob(bool up)
         if (topHero > 0)
             topHero--;
     } else {
-        if (topHero < player->numHeroes - NUM_HERO_BUTTONS)
+        if (topHero < player->numHeroes - m_heroSlots)
             topHero++;
     }
     UpdateHeroLocators();
@@ -715,7 +920,7 @@ void TAdventureMapWindow::DoTownKnob(bool up)
         if (topTown > 0)
             topTown--;
     } else {
-        if (topTown < player->numTowns - NUM_TOWN_BUTTONS)
+        if (topTown < player->numTowns - m_townSlots)
             topTown++;
     }
     UpdateTownLocators();
@@ -728,16 +933,16 @@ void TAdventureMapWindow::UpdateHeroLocators(i32 top, bool drawWin,
     if (!player->IsHuman())
         return;
 
-    if (top >= 0 && (top < topHero || top >= topHero + NUM_HERO_BUTTONS)) {
-        if (top > player->numHeroes - NUM_HERO_BUTTONS)
-            top = player->numHeroes - NUM_HERO_BUTTONS;
+    if (top >= 0 && (top < topHero || top >= topHero + m_heroSlots)) {
+        if (top > player->numHeroes - m_heroSlots)
+            top = player->numHeroes - m_heroSlots;
         if (top < 0)
             top = 0;
         topHero = top;
     }
 
     i32 i;
-    for (i = 0; i < NUM_HERO_BUTTONS; i++)
+    for (i = 0; i < m_heroSlots; i++)
         UpdateHeroLocator(i, false, false);
 
     if (!topHero)
@@ -745,7 +950,7 @@ void TAdventureMapWindow::UpdateHeroLocators(i32 top, bool drawWin,
     else
         WidgetClearStatus(HERO_UP_ID, widget::WIDGET_DIMMED);
 
-    if (player->numHeroes <= topHero + NUM_HERO_BUTTONS)
+    if (player->numHeroes <= topHero + m_heroSlots)
         WidgetSetStatus(HERO_DOWN_ID, widget::WIDGET_DIMMED);
     else
         WidgetClearStatus(HERO_DOWN_ID, widget::WIDGET_DIMMED);
@@ -753,7 +958,7 @@ void TAdventureMapWindow::UpdateHeroLocators(i32 top, bool drawWin,
     if (drawWin) {
         DrawWindow(false);
 
-        for (i32 slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
+        for (i32 slot = 0; slot < m_heroSlots; slot++) {
             THeroID heroId = player->heroes[topHero + slot];
             if (heroId != eHeroNone && !gbAllBlack
                 && heroId == player->currHero) {
@@ -776,16 +981,16 @@ void TAdventureMapWindow::UpdateTownLocators(i32 top, bool drawWin,
     if (!player->IsHuman())
         return;
 
-    if (top >= 0 && (top < topTown || top >= topTown + NUM_TOWN_BUTTONS)) {
-        if (top > player->numTowns - NUM_TOWN_BUTTONS)
-            top = player->numTowns - NUM_TOWN_BUTTONS;
+    if (top >= 0 && (top < topTown || top >= topTown + m_townSlots)) {
+        if (top > player->numTowns - m_townSlots)
+            top = player->numTowns - m_townSlots;
         if (top < 0)
             top = 0;
         topTown = top;
     }
 
     i32 i;
-    for (i = 0; i < NUM_TOWN_BUTTONS; i++)
+    for (i = 0; i < m_townSlots; i++)
         UpdateTownLocator(i, false, false);
 
     if (!topTown)
@@ -793,7 +998,7 @@ void TAdventureMapWindow::UpdateTownLocators(i32 top, bool drawWin,
     else
         WidgetClearStatus(TOWN_UP_ID, widget::WIDGET_DIMMED);
 
-    if (player->numTowns <= topTown + NUM_TOWN_BUTTONS)
+    if (player->numTowns <= topTown + m_townSlots)
         WidgetSetStatus(TOWN_DOWN_ID, widget::WIDGET_DIMMED);
     else
         WidgetClearStatus(TOWN_DOWN_ID, widget::WIDGET_DIMMED);
@@ -801,13 +1006,13 @@ void TAdventureMapWindow::UpdateTownLocators(i32 top, bool drawWin,
     if (drawWin) {
         DrawWindow(false);
 
-        for (i32 slot = 0; slot < NUM_TOWN_BUTTONS; slot++) {
+        for (i32 slot = 0; slot < m_townSlots; slot++) {
             i32 townId = player->towns[topTown + slot];
             if (townId != NO_TOWN_ID && !gbAllBlack
                 && townId == player->currTown) {
                 BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-                                 TOWN_0_ID + slot, 1);
-                DrawWindow(false, TOWN_0_ID + slot, TOWN_0_ID + slot);
+                                 TownIconId(slot), town::SELECTED_TOWN_FRAME);
+                DrawWindow(false, TownIconId(slot), TownIconId(slot));
                 break;
             }
         }
@@ -825,7 +1030,7 @@ void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
     if (which < 0) {
         const THeroID currentHero = player->currHero;
         if (currentHero != eHeroNone) {
-            for (i32 slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
+            for (i32 slot = 0; slot < m_heroSlots; slot++) {
                 if (currentHero == player->heroes[topHero + slot]) {
                     which = slot;
                     break;
@@ -842,24 +1047,24 @@ void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
     message msg;
     if (heroId == eHeroNone || gbAllBlack) {
         m_heroPortraits[which]->SetImage("hpsxxx.pcx");
-        WidgetClearStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
+        WidgetClearStatus(HeroPortraitId(which), widget::WIDGET_ACTIVE);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            HERO_MOVEMENT_0_ID + which, 0);
-        WidgetClearStatus(HERO_MOVEMENT_0_ID + which, widget::WIDGET_ACTIVE);
+            HeroMovementId(which), EMPTY_BAR_FRAME);
+        WidgetClearStatus(HeroMovementId(which), widget::WIDGET_ACTIVE);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            HERO_MANA_0_ID + which, 0);
-        WidgetClearStatus(HERO_MANA_0_ID + which, widget::WIDGET_ACTIVE);
+            HeroManaId(which), EMPTY_BAR_FRAME);
+        WidgetClearStatus(HeroManaId(which), widget::WIDGET_ACTIVE);
     } else {
         hero* thisHero = gpGame->GetHero(heroId);
-        WidgetSetStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
+        WidgetSetStatus(HeroPortraitId(which), widget::WIDGET_ACTIVE);
         m_heroPortraits[which]->SetImage(
             akHeroTraits[thisHero->portrait].m_small_portrait_name);
-        WidgetSetStatus(HERO_MOVEMENT_0_ID + which, widget::WIDGET_ACTIVE);
+        WidgetSetStatus(HeroMovementId(which), widget::WIDGET_ACTIVE);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            HERO_MOVEMENT_0_ID + which, thisHero->GetMobilityFrame());
-        WidgetSetStatus(HERO_MANA_0_ID + which, widget::WIDGET_ACTIVE);
+            HeroMovementId(which), thisHero->GetMobilityFrame());
+        WidgetSetStatus(HeroManaId(which), widget::WIDGET_ACTIVE);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            HERO_MANA_0_ID + which, thisHero->GetManaFrame());
+            HeroManaId(which), thisHero->GetManaFrame());
     }
 
     m_heroLocators[which]->set_visible(
@@ -867,9 +1072,9 @@ void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
         && heroId == player->currHero);
 
     if (drawWinSect) {
-        DrawWindow(false, HERO_0_ID + which, HERO_0_ID + which);
-        DrawWindow(false, HERO_MOVEMENT_0_ID + which, HERO_MOVEMENT_0_ID + which);
-        DrawWindow(false, HERO_MANA_0_ID + which, HERO_MANA_0_ID + which);
+        DrawWindow(false, HeroPortraitId(which), HeroPortraitId(which));
+        DrawWindow(false, HeroMovementId(which), HeroMovementId(which));
+        DrawWindow(false, HeroManaId(which), HeroManaId(which));
         if (heroId != eHeroNone && !gbAllBlack
             && heroId == player->currHero) {
             m_heroLocators[which]->SetImage("hpsyyy.pcx");
@@ -878,7 +1083,9 @@ void TAdventureMapWindow::UpdateHeroLocator(i32 which, bool drawWinSect,
         }
         if (update)
             gpWindowManager->UpdateScreen(
-                HERO_STRIP_LEFT, LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
+                gScreen.stretchX + HERO_STRIP_LEFT,
+                LOCATOR_ROW_HEIGHT * which
+                    + (TallPanel() ? TALL_PANEL_HERO_SLOT_Y : LOCATOR_TOP),
                 LOCATOR_PORTRAIT_WIDTH, LOCATOR_ROW_HEIGHT);
     }
 }
@@ -888,28 +1095,33 @@ void TAdventureMapWindow::UpdateTownLocator(i32 which, bool drawWinSect,
 {
     playerData* player = gpGame->GetLocalPlayer();
     i32 townId = player->towns[topTown + which];
+    // The taller panel counts the list from its top and skips an empty
+    // entry.
+    const bool empty = TallPanel()
+        ? topTown + which >= player->numTowns || townId == NO_TOWN_ID
+        : which >= player->numTowns;
 
-    if (which >= player->numTowns || gbAllBlack) {
+    if (empty || gbAllBlack) {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            TOWN_0_ID + which, 0);
-        WidgetClearStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
+            TownIconId(which), town::EMPTY_TOWN_FRAME);
+        WidgetClearStatus(TownIconId(which), widget::WIDGET_ACTIVE);
     } else {
-        WidgetSetStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
+        WidgetSetStatus(TownIconId(which), widget::WIDGET_ACTIVE);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            TOWN_0_ID + which, gpGame->GetTown(townId)->GetPortraitFrame(true));
+            TownIconId(which), gpGame->GetTown(townId)->GetPortraitFrame(true));
     }
 
     if (drawWinSect) {
-        DrawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
-        if (which < player->numTowns && !gbAllBlack
-            && townId == player->currTown) {
+        DrawWindow(false, TownIconId(which), TownIconId(which));
+        if (!empty && !gbAllBlack && townId == player->currTown) {
             BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-                             TOWN_0_ID + which, 1);
-            DrawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
+                             TownIconId(which), town::SELECTED_TOWN_FRAME);
+            DrawWindow(false, TownIconId(which), TownIconId(which));
         }
         if (update)
             gpWindowManager->UpdateScreen(
-                TOWN_STRIP_LEFT, LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
+                gScreen.stretchX + TOWN_STRIP_LEFT,
+                LOCATOR_ROW_HEIGHT * which + LOCATOR_TOP,
                 LOCATOR_PORTRAIT_WIDTH, LOCATOR_ROW_HEIGHT);
     }
 }
@@ -919,21 +1131,21 @@ void TAdventureMapWindow::HighlightLocators(bool update)
     playerData* player = gpGame->GetLocalPlayer();
 
     i32 i;
-    for (i = 0; i < NUM_TOWN_BUTTONS; i++) {
+    for (i = 0; i < m_townSlots; i++) {
         i32 townId = player->towns[topTown + i];
         if (townId != NO_TOWN_ID && !gbAllBlack
             && townId == player->currTown) {
             BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-                             TOWN_0_ID + i, 1);
-            DrawWindow(update, TOWN_0_ID + i, TOWN_0_ID + i);
+                             TownIconId(i), town::SELECTED_TOWN_FRAME);
+            DrawWindow(update, TownIconId(i), TownIconId(i));
             break;
         }
     }
 
-    for (i = 0; i < NUM_HERO_BUTTONS; i++)
+    for (i = 0; i < m_heroSlots; i++)
         m_heroLocators[i]->set_visible(false);
 
-    for (i = 0; i < NUM_HERO_BUTTONS; i++) {
+    for (i = 0; i < m_heroSlots; i++) {
         THeroID heroId = player->heroes[topHero + i];
         if (heroId != eHeroNone && !gbAllBlack
             && heroId == player->currHero) {
@@ -1006,15 +1218,19 @@ void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
         CAST_SPELL_ID, widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
 }
 
+// The Surface/Underworld button's picture for each level of the view, and
+// the level it shows.
+enum { NO_LEVEL_SHOWN = -1 };
+static const char* const g_elevationToggleSprites[MAP_LEVELS_WITH_UNDERGROUND] =
+    { "iam010.def", "iam003.def" };
+static i32 g_elevationToggleLevel = NO_LEVEL_SHOWN;
+
 bool TAdventureMapWindow::SetElevationToggleImage(i32 level)
 {
-    static const char* button_sprites[2] = { "iam010.def", "iam003.def" };
-
-    static i32 current_level = -1;
-    if (level != current_level) {
-        current_level = level;
+    if (level != g_elevationToggleLevel) {
+        g_elevationToggleLevel = level;
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
-            ELEVATION_TOGGLE_ID, reinterpret_cast<intptr_t>(button_sprites[level]));
+            ELEVATION_TOGGLE_ID, reinterpret_cast<intptr_t>(g_elevationToggleSprites[level]));
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
             ELEVATION_TOGGLE_ID, gpGame->GetLocalPlayerGamePos());
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW,
@@ -1023,6 +1239,18 @@ bool TAdventureMapWindow::SetElevationToggleImage(i32 level)
         return true;
     }
     return false;
+}
+
+// A sleeping window's widgets take no messages, so the button is changed
+// directly.
+void TAdventureMapWindow::PresetElevationToggleImage(i32 level)
+{
+    button* toggle = static_cast<button*>(GetWidget(ELEVATION_TOGGLE_ID));
+    if (level == g_elevationToggleLevel || !toggle)
+        return;
+    g_elevationToggleLevel = level;
+    toggle->SetSprite(g_elevationToggleSprites[level]);
+    toggle->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
 }
 
 // The Sleep and Wake buttons share a widget. Swap the hotkey with the image.
@@ -1098,6 +1326,11 @@ void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
 
     if (draw)
         DrawWindow(update, KINGDOM_OVERVIEW_ID, END_TURN_ID);
+    if (TallPanel()) {
+        for (i32 id = VIEW_WORLD_BUTTON_ID; id <= SCENARIO_INFO_BUTTON_ID; ++id)
+            SetAdvWinButtonPalette(id, player);
+        DrawWindow(update, VIEW_WORLD_BUTTON_ID, SCENARIO_INFO_BUTTON_ID);
+    }
 }
 
 void TAdventureMapWindow::OnSleep(bool goToSleep)

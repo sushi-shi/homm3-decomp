@@ -123,6 +123,9 @@ i32 Bitmap816::importPCXFile(const char* filename, i32 rbits, i32 rshift,
                 ((pcxfile.palette[i].rgbRed >> (8 - rbits)) << rshift) |
                 ((pcxfile.palette[i].rgbGreen >> (8 - gbits)) << gshift) |
                 ((pcxfile.palette[i].rgbBlue >> (8 - bbits)) << bshift));
+        Palette.Palette32[i] = kPixel32PaletteBits
+            | MakePixel32(pcxfile.palette[i].rgbRed, pcxfile.palette[i].rgbGreen,
+                          pcxfile.palette[i].rgbBlue);
     }
 
     freeimage(&pcxfile);
@@ -172,7 +175,44 @@ void Bitmap816::zBufferDraw(i32 sx, i32 sy, i32 sw, i32 sh,
 }
 
 // A transparent blit skips palette index zero. An opaque blit uses all 256.
-void Bitmap816::Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+// The rows are written once for both screen formats, with the palette's
+// 16-bit or 32-bit colours.
+template <class TPixel>
+static void DrawIndexedRows(const u8* src, i32 pitch, TPixel* dst,
+                            i32 dpitch, i32 sw, i32 sh, const TPixel* palette,
+                            bool tblit)
+{
+    if (tblit) {
+        for (i32 y = 0; y < sh; ++y) {
+            TPixel* out = dst;
+            const u8* in = src;
+            for (i32 x = 0; x < sw; ++x) {
+                u8 pixel = *in++;
+                if (pixel)
+                    *out = palette[pixel];
+                ++out;
+            }
+            dst = static_cast<TPixel*>(static_cast<void*>(
+                static_cast<u8*>(static_cast<void*>(dst))
+                + dpitch));
+            src += pitch;
+        }
+    } else {
+        for (i32 y = 0; y < sh; ++y) {
+            TPixel* out = dst;
+            const u8* in = src;
+            for (i32 x = 0; x < sw; ++x) {
+                *out++ = palette[*in++];
+            }
+            dst = static_cast<TPixel*>(static_cast<void*>(
+                static_cast<u8*>(static_cast<void*>(dst))
+                + dpitch));
+            src += pitch;
+        }
+    }
+}
+
+void Bitmap816::Draw(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                      i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                      bool tblit) const
 {
@@ -194,37 +234,13 @@ void Bitmap816::Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
         return;
 
     const u8* src = map + sy * Pitch + sx;
-    dst = static_cast<u16*>(static_cast<void*>(
-        static_cast<u8*>(static_cast<void*>(dst))
-        + dy * dpitch + dx * 2));
-    const u16* p16 = Palette.Palette;
-    if (tblit) {
-        for (i32 y = 0; y < sh; ++y) {
-            u16* out = dst;
-            const u8* in = src;
-            for (i32 x = 0; x < sw; ++x) {
-                u8 pixel = *in++;
-                if (pixel)
-                    *out = p16[pixel];
-                ++out;
-            }
-            dst = static_cast<u16*>(static_cast<void*>(
-                static_cast<u8*>(static_cast<void*>(dst))
-                + dpitch));
-            src += Pitch;
-        }
+    const TScreenPixels first = dst.At(dx, dy, dpitch);
+    if (TrueColorScreen()) {
+        DrawIndexedRows(src, Pitch, first.As32(), dpitch, sw, sh, Palette.Palette32,
+                        tblit);
     } else {
-        for (i32 y = 0; y < sh; ++y) {
-            u16* out = dst;
-            const u8* in = src;
-            for (i32 x = 0; x < sw; ++x) {
-                *out++ = p16[*in++];
-            }
-            dst = static_cast<u16*>(static_cast<void*>(
-                static_cast<u8*>(static_cast<void*>(dst))
-                + dpitch));
-            src += Pitch;
-        }
+        DrawIndexedRows(src, Pitch, first.As16(), dpitch, sw, sh, Palette.Palette,
+                        tblit);
     }
 }
 
@@ -240,7 +256,7 @@ void Bitmap816::zBufferDraw(i32 sx, i32 sy, i32 sw, i32 sh,
                             i32 id) const
 {
     zBufferDraw(sx, sy, sw, sh, zBuffer, dx, dy,
-                SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_WIDTH * 2, id);
+                LAYOUT_WIDTH, LAYOUT_HEIGHT, LAYOUT_WIDTH * i32(sizeof(*zBuffer)), id);
 }
 
 i32 Bitmap816::get_memory_usage() const
@@ -248,9 +264,9 @@ i32 Bitmap816::get_memory_usage() const
     return DataSize + sizeof(*this);
 }
 
-void Bitmap816::SetPalette(const u16* pal)
+void Bitmap816::SetPalette(const TPalette16& pal)
 {
-    memcpy(Palette.Palette, pal, sizeof(Palette.Palette));
+    Palette = pal;
 }
 
 void Bitmap816::SetPalette(const TPalette24& pal24)
@@ -260,6 +276,5 @@ void Bitmap816::SetPalette(const TPalette24& pal24)
 
 void Bitmap816::ResetPalette()
 {
-    TPalette16 pal16(GetPalette24());
-    SetPalette(pal16.Palette);
+    SetPalette(TPalette16(GetPalette24()));
 }

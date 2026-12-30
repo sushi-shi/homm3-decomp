@@ -1,87 +1,258 @@
 #include <stdio.h>
+#include "platform.h"
 
 #include "resourcedisplay.h"
 
+#include "bitmap816.h"
 #include "border.h"
+#include "canvas.h"
 #include "exec.h"
 #include "game.h"
 #include "advmgr.h"
 #include "kb.h"
+#include "resourcemanager.h"
+#include "screengeometry.h"
 #include "terrain.h"
 #include "textwdgt.h"
 #include "town.h"
 #include "window.h"
+#include "wingraph.h"
+#include "winmgr.h"
+
+namespace {
+
+const i32 BAR_HEIGHT = 22;
+
+// The high-resolution layout's bar with a date, as wide as the screen on
+// the adventure map. The interface has it in three pictures, the middle
+// one repeated:
+//
+//     +---------- left -----------+- middle -+- middle -+-- right --+
+//     | wood  mercury  ...  gold  |          |          |   date    |
+//     +---------------------------+----------+----------+-----------+
+//
+// On most larger screens (TScreenGeometry::roomForLobbyButton) HD leaves
+// the right part, the date's box, out:
+//
+//     | wood  mercury  ...  gold  |     Month: 1, Week: 1, Day: 1  <50> |
+//
+// The 50 columns are for the button of HD's online lobby, which this game
+// does not have, so they stay empty.
+//
+// Without the pictures the parts are cut from the game's own bar, inside
+// the date's box, so the box gets longer.
+class TWideBar : public bitmapBorder {
+public:
+    TWideBar(i32 barWidth, i32 id);
+    virtual ~TWideBar();
+    virtual void Draw() const;
+    virtual void SetPlayerPaletteColors(i32 whichPlayer);
+    static bool HasDateBox()
+    {
+        return !gScreen.roomForLobbyButton || !HasOwnPictures();
+    }
+
+private:
+    enum EPart { PART_LEFT, PART_MIDDLE, PART_RIGHT, PART_COUNT };
+    // Some columns of a picture. The left part's picture is the
+    // widget's own.
+    struct TPart {
+        Bitmap816* bitmap;
+        i32 x;
+        i32 width;
+    };
+
+    static bool HasOwnPictures()
+    {
+        return HasInterfaceArt("aresbar2_l.pcx")
+            && HasInterfaceArt("aresbar2_m.pcx")
+            && HasInterfaceArt("aresbar2_r.pcx");
+    }
+    void SetPart(EPart part, Bitmap816* bitmap, i32 partX, i32 partWidth);
+    // The first partWidth columns of a part at column barX of the bar.
+    void DrawPart(EPart part, i32 barX, i32 partWidth) const;
+
+    TPart m_part[PART_COUNT];
+    bool m_hasDateBox;
+};
+
+TWideBar::TWideBar(i32 barWidth, i32 id)
+    : bitmapBorder(0, 0, barWidth, BAR_HEIGHT, id,
+                   HasOwnPictures() ? "aresbar2_l.pcx" : "aresbar.pcx",
+                   widget::BITMAP_BORDER),
+      m_hasDateBox(HasDateBox())
+{
+    if (HasOwnPictures()) {
+        Bitmap816* middle = ResourceManager::GetBitmap816("aresbar2_m.pcx");
+        Bitmap816* right = ResourceManager::GetBitmap816("aresbar2_r.pcx");
+        SetPart(PART_LEFT, borderBitmap, 0, GetRealWidth());
+        SetPart(PART_MIDDLE, middle, 0, middle ? middle->GetWidth() : 0);
+        SetPart(PART_RIGHT, right, 0, right ? right->GetWidth() : 0);
+    } else {
+        // Two columns of the game's bar inside the date's box.
+        const i32 middleX = 640;
+        const i32 rightX = 768;
+        SetPart(PART_LEFT, borderBitmap, 0, middleX);
+        SetPart(PART_MIDDLE, borderBitmap, middleX, rightX - middleX);
+        SetPart(PART_RIGHT, borderBitmap, rightX, GetRealWidth() - rightX);
+    }
+}
+
+TWideBar::~TWideBar()
+{
+    for (i32 i = 0; i < PART_COUNT; ++i) {
+        if (m_part[i].bitmap != borderBitmap)
+            ResourceManager::Dispose(m_part[i].bitmap);
+    }
+}
+
+void TWideBar::SetPart(EPart part, Bitmap816* bitmap, i32 partX,
+                       i32 partWidth)
+{
+    m_part[part].bitmap = bitmap;
+    m_part[part].x = partX;
+    m_part[part].width = partWidth;
+}
+
+void TWideBar::DrawPart(EPart part, i32 barX, i32 partWidth) const
+{
+    const TPart& p = m_part[part];
+    if (!p.bitmap)
+        return;
+    p.bitmap->Draw(p.x, 0, partWidth,
+                   min(i32(height), p.bitmap->GetHeight()),
+                   gpWindowManager->screenBitmap, parentWindow->x + x + barX,
+                   parentWindow->y + y, true);
+}
+
+// The middle part also lies under the right one, whose corners are
+// transparent.
+void TWideBar::Draw() const
+{
+    const i32 step = m_part[PART_MIDDLE].width;
+    DrawPart(PART_LEFT, 0, m_part[PART_LEFT].width);
+    for (i32 barX = m_part[PART_LEFT].width; step > 0 && barX < width;
+         barX += step)
+        DrawPart(PART_MIDDLE, barX, min(step, width - barX));
+    if (m_hasDateBox)
+        DrawPart(PART_RIGHT, width - m_part[PART_RIGHT].width,
+                 m_part[PART_RIGHT].width);
+}
+
+void TWideBar::SetPlayerPaletteColors(i32 whichPlayer)
+{
+    for (i32 i = 0; i < PART_COUNT; ++i) {
+        Bitmap816* bitmap = m_part[i].bitmap;
+        if (!bitmap)
+            continue;
+        ::SetPlayerPaletteColors(bitmap->GetPalette(), whichPlayer);
+        ::SetPlayerPaletteColors(bitmap->GetPalette24(), whichPlayer);
+    }
+}
+
+// Where a bar stands in its window and what it holds. The seven amounts
+// follow each other in even steps, each right of its icon.
+struct TBarLayout {
+    i32 x;
+    i32 y;
+    i32 width;
+    const char* background;
+    i32 backgroundY;
+    i32 textX;
+    i32 spacing;
+    // The first icon.
+    i32 iconX;
+    i32 iconWidth;
+    // The date, none when the width is 0.
+    i32 dayX;
+    i32 dayWidth;
+};
+
+// By TResourceDisplay::ELayout; the map's bar starts as the wide one.
+const TBarLayout kBarLayouts[] = {
+    //  bar             background           text       icons       date
+    //  x    y  width   name            y    x  step    x  width     x  width
+    {   3, 575,   794, "aresbar.pcx",   0,  37,   84,   7,    30,  607,   180 },
+    {   7, 575,   738, "kresbar.pcx",   0,  29,   76,   3,    26,  555,   178 },
+    {   3, 575,   794, "aresbar.pcx",   0,  37,   84,   7,    30,  607,   180 },
+    {   5, 554,   738, "HD_kRes4.pcx",  2,  45,  101,  16,    29,    0,     0 },
+    {   5, 554,   738, "HD_kResB.pcx",  2,  45,   80,  16,    29,    0,     0 }
+};
+
+} // namespace
 
 // Each icon is part of the background. A transparent border beside the
 // amount receives clicks for that resource. The date follows all seven.
-TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
-    : IsSmall(is_small)
+TResourceDisplay::TResourceDisplay(heroWindow* parent, ELayout layout)
+    : BackgroundWidget(NULL), DayWidget(NULL)
 {
-    if (IsSmall) {
-        initialize(7, 575, 738, 22, parent);
-    } else {
-        initialize(3, 575, 794, 22, parent);
+    const i32 textY = 3;
+    const i32 textHeight = 18;
+    const i32 amountWidth = 50;
+    // The gold in the town's framed bar has a longer place.
+    const i32 townGoldWidth = amountWidth + 24;
+    i32 i;
+    for (i = 0; i < NUM_RESOURCES; ++i) {
+        ResourceWidgets[i] = NULL;
+        ResourceIconWidgets[i] = NULL;
     }
-    if (IsSmall) {
-        BackgroundWidget = new bitmapBorder(
-            0, 0, 738, 22, BACKGROUND_ID, "kresbar.pcx", widget::BITMAP_BORDER);
-    } else {
-        BackgroundWidget = new bitmapBorder(
-            0, 0, 794, 22, BACKGROUND_ID, "aresbar.pcx", widget::BITMAP_BORDER);
+    if (layout == BAR_HIDDEN) {
+        initialize(0, 0, 0, 0, parent);
+        return;
     }
+
+    TBarLayout bar = kBarLayouts[layout];
+    u32 dayJustification = font::CENTER_JUSTIFIED;
+    if (layout == BAR_MAP) {
+        bar.y += gScreen.stretchY;
+        bar.width += gScreen.stretchX;
+        bar.dayX += gScreen.stretchX;
+        if (!TWideBar::HasDateBox()) {
+            const i32 amountsEnd = 596;
+            const i32 dayRightEdge = 60;
+            bar.dayX = amountsEnd;
+            bar.dayWidth = gScreen.width - dayRightEdge - amountsEnd;
+            dayJustification = font::RIGHT_JUSTIFIED;
+        }
+    }
+    initialize(bar.x, bar.y, bar.width, BAR_HEIGHT, parent);
+
+    if (gScreen.highResolutionLayout
+        && (layout == BAR_WIDE || layout == BAR_MAP))
+        BackgroundWidget = new TWideBar(bar.width, BACKGROUND_ID);
+    else
+        BackgroundWidget = new bitmapBorder(
+            0, bar.backgroundY, bar.width, BAR_HEIGHT, BACKGROUND_ID,
+            bar.background, widget::BITMAP_BORDER);
+    // The interface's own bars reach two pixels past the bar's width.
+    if (layout == BAR_FRAMED_TOWN || layout == BAR_FRAMED_OVERVIEW)
+        BackgroundWidget->width =
+            static_cast<i16>(BackgroundWidget->GetRealWidth());
 
     BackgroundWidget->SetPlayerPaletteColors(
         gpGame->GetLocalPlayerGamePos());
     AddWidget(BackgroundWidget, APPEND_PRIORITY);
 
-    i32 textX;
-    i32 textY;
-    i32 spacing;
-    i32 textWidth;
-    i32 textHeight;
-    i32 borderWidth;
-    if (IsSmall) {
-        textX = 29;
-        textY = 3;
-        textWidth = 50;
-        textHeight = 18;
-        spacing = 76;
-        borderWidth = 26;
-    } else {
-        textX = 37;
-        textY = 3;
-        textWidth = 50;
-        textHeight = 18;
-        spacing = 84;
-        borderWidth = 30;
-    }
-
-    i32 textId = WOOD_ID;
-    i32 borderId = WOOD_ICON_ID;
-    for (i32 i = 0; i < NUM_RESOURCES; ++i) {
+    for (i = 0; i < NUM_RESOURCES; ++i) {
+        const i32 textWidth = layout == BAR_FRAMED_TOWN && i == NUM_RESOURCES - 1
+            ? townGoldWidth : amountWidth;
         ResourceWidgets[i] = new textWidget(
-            textX, textY, textWidth, textHeight, NULL, "smalfont.fnt", font::WHITE,
-            textId, font::LEFT_JUSTIFIED);
+            bar.textX + i * bar.spacing, textY, textWidth, textHeight, NULL,
+            "smalfont.fnt", font::WHITE,
+            WOOD_ID + i, font::LEFT_JUSTIFIED);
         AddWidget(ResourceWidgets[i], APPEND_PRIORITY);
         ResourceIconWidgets[i] = new border(
-            textX - borderWidth, textY, borderWidth, textHeight,
-            borderId, widget::BORDER);
+            bar.iconX + i * bar.spacing, textY, bar.iconWidth, textHeight,
+            WOOD_ICON_ID + i, widget::BORDER);
         AddWidget(ResourceIconWidgets[i], APPEND_PRIORITY);
-        textX += spacing;
-        ++textId;
-        ++borderId;
     }
 
-    if (IsSmall) {
+    if (bar.dayWidth > 0) {
         DayWidget = new textWidget(
-            555, 3, 178, 18, NULL, "smalfont.fnt", font::WHITE,
-            DAY_ID, font::CENTER_JUSTIFIED);
-    } else {
-        DayWidget = new textWidget(
-            607, 3, 180, 18, NULL, "smalfont.fnt", font::WHITE,
-            DAY_ID, font::CENTER_JUSTIFIED);
+            bar.dayX, textY, bar.dayWidth, textHeight, NULL, "smalfont.fnt",
+            font::WHITE, DAY_ID, dayJustification);
+        AddWidget(DayWidget, APPEND_PRIORITY);
     }
-    AddWidget(DayWidget, APPEND_PRIORITY);
 }
 
 TResourceDisplay::~TResourceDisplay()
@@ -107,6 +278,8 @@ void TResourceDisplay::Update(bool draw, bool update)
     static const i32 slot_order[NUM_RESOURCES] = {
         WOOD, MERCURY, ORE, SULFUR, CRYSTAL, GEMS, GOLD
     };
+    if (!BackgroundWidget)
+        return;
     playerData& player = gpGame->player[giCurWatchPlayer];
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (i32 i = 0; i < NUM_RESOURCES; ++i) {
@@ -121,13 +294,16 @@ void TResourceDisplay::Update(bool draw, bool update)
         static_cast<u16>(gpGame->week),
         (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<u16>(gpGame->day));
-    DayWidget->SetText(gText);
+    if (DayWidget)
+        DayWidget->SetText(gText);
     if (draw)
         Draw(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 void TResourceDisplay::Clear()
 {
+    if (!BackgroundWidget)
+        return;
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (i32 i = 0; i < NUM_RESOURCES; ++i)
         ResourceWidgets[i]->SetText("");
@@ -139,6 +315,7 @@ void TResourceDisplay::Clear()
         static_cast<u16>(gpGame->week),
         (*GameText)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<u16>(gpGame->day));
-    DayWidget->SetText(gText);
+    if (DayWidget)
+        DayWidget->SetText(gText);
     Draw(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }

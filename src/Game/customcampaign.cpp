@@ -46,6 +46,7 @@ public:
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "original_sort.h"
 #include "prefs.h"
@@ -56,6 +57,7 @@ public:
 #include "textresource.h"
 #include "town.h"
 #include "winmgr.h"
+#include "canvas.h"
 
 // The event building index is remapped before this lookup.
 const char* g_campaignBuildingIconNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
@@ -922,11 +924,13 @@ std::string t_start_hero_options::get_right_click_text(t_campaign_header& campai
                          akHeroTraits[heroId].m_name);
 }
 
+// No bonus is chosen until the player clicks one, and a scenario without
+// bonuses asks with -1: both use the first choice, as the crossover list
+// does. The original read the entry before the list.
 i32 t_start_hero_options::get_start_position(i32 which) const
 {
-    // Retail bug: the briefing asks with -1 before a hero is chosen. This
-    // then reads memory before the list, so the ally and enemy flags can be
-    // wrong or the game can crash. The crossover list above checks for this.
+    if (which < 0)
+        which = 0;
     return m_choices[which].m_player;
 }
 
@@ -944,8 +948,11 @@ void t_start_hero_options::read(TAbstractFile* file)
     }
 }
 
+// A negative selection uses the first choice, as above.
 THeroID t_start_hero_options::get_start_hero(i32 which) const
 {
+    if (which < 0)
+        which = 0;
     return m_choices[which].m_hero;
 }
 
@@ -1598,6 +1605,7 @@ void t_scenario::start(
     i32 position = get_starting_position(option);
     gpGame->player[position].isHuman = true;
     gpGame->player[position].isLocal = true;
+    gMirroredMap.Clear();
 
     THeroID playerHeroFaces[kNumPlayers];
     i32 i;
@@ -1873,8 +1881,9 @@ void t_campaign_movie::play()
     if (m_audio != -1)
         music = g_campaignMusicTraits[m_audio].m_name;
 
-    gpWindowManager->screenBitmap->FillRect(0, 0, SCREEN_WIDTH,
-                                            SCREEN_HEIGHT, 0);
+    // The movie plays on the canvas, with the backdrop round it.
+    TScreenView().FillRect(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, kBlackPixel);
+    DrawScreenBackdrop();
 
     if (m_subtitles.length() > 0 && (gConfig.VideoSubtitles || !speechName)) {
         if (textHeight < STRIP_HEIGHT)
@@ -1926,6 +1935,7 @@ void t_campaign_movie::play()
 
         if (GameTime::IsPast(nextScroll)) {
             if (strip) {
+                TScreenView canvas;
                 if (redraw) {
                     if (scrollDelay)
                         scrollDelay -= SCROLL_STEP;
@@ -1938,35 +1948,35 @@ void t_campaign_movie::play()
                 strip->FillRect(STRIP_X, STRIP_Y, STRIP_WIDTH, STRIP_HEIGHT, 0);
                 if (scrollDelay) {
                     strip->Draw(0, 0, STRIP_WIDTH, STRIP_HEIGHT - scrollDelay,
-                                gpWindowManager->screenBitmap->GetMap(),
+                                canvas.GetMap(),
                                 STRIP_X, scrollDelay + STRIP_Y,
-                                gpWindowManager->screenBitmap->GetWidth(),
-                                gpWindowManager->screenBitmap->GetHeight(),
-                                gpWindowManager->screenBitmap->GetPitch(),
+                                canvas.GetWidth(),
+                                canvas.GetHeight(),
+                                canvas.GetPitch(),
                                 false);
                 } else if (scrollY < textHeight - STRIP_HEIGHT) {
                     strip->Draw(0, scrollY, STRIP_WIDTH, STRIP_HEIGHT,
-                                gpWindowManager->screenBitmap->GetMap(),
+                                canvas.GetMap(),
                                 STRIP_X, STRIP_Y,
-                                gpWindowManager->screenBitmap->GetWidth(),
-                                gpWindowManager->screenBitmap->GetHeight(),
-                                gpWindowManager->screenBitmap->GetPitch(),
+                                canvas.GetWidth(),
+                                canvas.GetHeight(),
+                                canvas.GetPitch(),
                                 false);
                 } else {
                     if (!textDone)
                         textEnd = GameTime::Get();
                     textDone = true;
                     strip->Draw(0, scrollY, STRIP_WIDTH, STRIP_HEIGHT,
-                                gpWindowManager->screenBitmap->GetMap(),
+                                canvas.GetMap(),
                                 STRIP_X, STRIP_Y,
-                                gpWindowManager->screenBitmap->GetWidth(),
-                                gpWindowManager->screenBitmap->GetHeight(),
-                                gpWindowManager->screenBitmap->GetPitch(),
+                                canvas.GetWidth(),
+                                canvas.GetHeight(),
+                                canvas.GetPitch(),
                                 false);
                 }
                 if (redraw) {
-                    gpWindowManager->UpdateScreen(STRIP_X, STRIP_Y,
-                                                  STRIP_WIDTH, STRIP_HEIGHT);
+                    canvas.Update(STRIP_X, STRIP_Y, STRIP_WIDTH,
+                                  STRIP_HEIGHT);
                     redraw = false;
                 }
             }
@@ -1984,8 +1994,10 @@ void t_campaign_movie::play()
                     if (speechDone)
                         speechEnd = GameTime::Get();
                 }
-            } else if (music && AIL_stream_status(MP3stream)
+            } else if (music && gpSoundManager->MusicStreamStatus()
                                     != SMP_PLAYING) {
+                // No stream counts as not playing. The original asked
+                // Miles about the missing stream.
                 // Retail bug: at the lowest music volume the half is zero,
                 // so the film has no music.
                 gConfig.musicOn /= 2;

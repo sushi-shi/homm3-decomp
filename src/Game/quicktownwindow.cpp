@@ -13,6 +13,9 @@
 #include "game.h"
 #include "iconwdgt.h"
 #include "kb.h"
+#include "hdoptions.h"
+#include "resourcemanager.h"
+#include "screengeometry.h"
 #include "terrain.h"
 #include "textwdgt.h"
 #include "widget.h"
@@ -114,6 +117,8 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         114, 42, 34, 34, CASTLE_LEVEL_ID, "itmcls.def", level));
 
     initialize_army_display(thisTown->get_army(), view_level);
+    FrameQuickView(*this, Widgets, thisTown->playerOwner != NO_PLAYER
+        ? thisTown->playerOwner : gpGame->GetLocalPlayerGamePos());
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
@@ -125,15 +130,35 @@ TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
     : heroWindow(200, 200, 188, 182,
                  SAVEBACK | DROP_SHADOW)
 {
-    // The smaller garrison window still uses the full town background.
-    Widgets.push_back(new bitmapBorder(
-        0, 0, QUICK_VIEW_WIDTH, QUICK_VIEW_HEIGHT, BACKGROUND_ID,
-        "townqvbk.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(
-        77, 13, 110, 24, gQuickViewText[GARRISON], "smalfont.fnt",
-        font::WHITE, NAME_ID, font::LEFT_JUSTIFIED));
+    // The HD edition gives the garrison its own wider picture, in the
+    // owner's colours, with the stacks in one row under a centred title.
+    const bool oneRow = gHDOptions.active && kHDFixCosmetic
+        && ResourceManager::FindOverrideFile("GARRIPOP.bmp");
+    if (oneRow) {
+        const i32 owner = this_garrison->playerOwner;
+        width = GARRISON_VIEW_WIDTH;
+        height = GARRISON_VIEW_HEIGHT;
+        bitmapBorder* background = new bitmapBorder(
+            0, 0, width, height, BACKGROUND_ID, "garripop.pcx",
+            widget::BITMAP_BORDER);
+        background->SetPlayerPaletteColors(owner >= 0 && owner < kNumPlayers
+            ? owner : gpGame->GetLocalPlayerGamePos());
+        Widgets.push_back(background);
+        Widgets.push_back(new textWidget(
+            94, 24, 110, 24, gQuickViewText[GARRISON], "smalfont.fnt",
+            font::WHITE, NAME_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    } else {
+        // The smaller garrison window still uses the full town background.
+        Widgets.push_back(new bitmapBorder(
+            0, 0, QUICK_VIEW_WIDTH, QUICK_VIEW_HEIGHT, BACKGROUND_ID,
+            "townqvbk.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new textWidget(
+            77, 13, 110, 24, gQuickViewText[GARRISON], "smalfont.fnt",
+            font::WHITE, NAME_ID, font::LEFT_JUSTIFIED));
+    }
 
-    initialize_army_display(this_garrison->garrisonArmy, view_level);
+    initialize_army_display(this_garrison->garrisonArmy, view_level, oneRow);
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
@@ -147,12 +172,18 @@ TQuickTownWindow::~TQuickTownWindow()
 }
 
 void TQuickTownWindow::initialize_army_display(
-    const armyGroup& army_group, TQuickTownWindow::TViewLevel view_level)
+    const armyGroup& army_group, TQuickTownWindow::TViewLevel view_level,
+    bool oneRow)
 {
-    static i32 army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+    static i32 two_rows[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
         {45, 84}, {81, 84}, {117, 84}, {27, 132},
         {63, 132}, {99, 132}, {135, 132}
     };
+    static i32 one_row[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+        {22, 58}, {58, 58}, {94, 58}, {130, 58},
+        {166, 58}, {202, 58}, {238, 58}
+    };
+    i32 (*army_pos)[2] = oneRow ? one_row : two_rows;
     i32 numArmies = army_group.GetNumArmies();
     if (numArmies > 0 && view_level >= ViewArmyTypes) {
         i32 slot;
@@ -206,12 +237,33 @@ void TQuickTownWindow::initialize_army_display(
 void TQuickTownWindow::center(i32 new_x, i32 new_y)
 {
     x = limit(width / 2, new_x,
-              SCREEN_WIDTH - width / 2 - 1) - width / 2;
+              gScreen.width - width / 2 - 1) - width / 2;
     y = limit(height / 2, new_y,
-              SCREEN_HEIGHT - height / 2 - 1) - height / 2;
+              gScreen.height - height / 2 - 1) - height / 2;
 }
 
 void TQuickTownWindow::QuickWindowWait()
 {
     gpWindowManager->DoQuickView(this);
+}
+
+bool FrameQuickView(heroWindow& window, std::vector<widget*>& widgets,
+                    i32 player)
+{
+    if (!gHDOptions.active || !kHDFixCosmetic
+        || !ResourceManager::FindOverrideFile("HD_QVBK.bmp"))
+        return false;
+    const i32 frameWidth = 204;
+    const i32 frameHeight = 198;
+    for (std::vector<widget*>::iterator it = widgets.begin(); it != widgets.end(); ++it) {
+        (*it)->x += QUICK_VIEW_FRAME_OFFSET;
+        (*it)->y += QUICK_VIEW_FRAME_OFFSET;
+    }
+    bitmapBorder* frame = new bitmapBorder(0, 0, frameWidth, frameHeight,
+        QUICK_VIEW_FRAME_ID, "HD_QVBK.pcx", widget::BITMAP_BORDER);
+    frame->SetPlayerPaletteColors(player);
+    widgets.insert(widgets.begin(), frame);
+    window.width = frameWidth;
+    window.height = frameHeight;
+    return true;
 }

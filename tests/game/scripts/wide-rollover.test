@@ -1,0 +1,6 @@
+# On a screen wider than 800 pixels the rollover bar under the map is
+# widened; its last row, y = 573 + stretchY (741 at 1024 x 768), must show
+# a picture, not memory past the end of the 594-pixel AdRollvr.pcx.
+include common/to-map
+assert absent 8 741 816 1 00ffff
+quit

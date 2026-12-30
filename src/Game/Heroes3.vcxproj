@@ -51,7 +51,7 @@
     </ClCompile>
     <Link>
       <!-- nothrownew.obj: operator new returns NULL when the memory runs out, as in Visual C++ 6.0. -->
-      <AdditionalDependencies>version.lib;winmm.lib;mss32.lib;smackw32.lib;ddraw.lib;wsock32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;binkw32.lib;ifc20.lib;dxguid.lib;nothrownew.obj</AdditionalDependencies>
+      <AdditionalDependencies>version.lib;winmm.lib;mss32.lib;smackw32.lib;ddraw.lib;wsock32.lib;kernel32.lib;user32.lib;gdi32.lib;opengl32.lib;comctl32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;binkw32.lib;ifc20.lib;dxguid.lib;nothrownew.obj</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(Homm3Root)build\vs\retail\imports;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>LIBC;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>false</GenerateDebugInformation>
@@ -72,7 +72,10 @@
     <ClCompile Include="ai_tactical.cpp" />
     <ClCompile Include="army.cpp" />
     <ClCompile Include="armygrp.cpp" />
+    <ClCompile Include="armyshortcuts.cpp" />
+    <ClCompile Include="backpackwindow.cpp" />
     <ClCompile Include="artifact.cpp" />
+    <ClCompile Include="artifactpicture.cpp" />
     <ClCompile Include="basemgr.cpp" />
     <ClCompile Include="binkmanager.cpp" />
     <ClCompile Include="..\ResourceManager\bitmap16.cpp" />
@@ -90,6 +93,7 @@
     <ClCompile Include="campaignmovie.cpp" />
     <ClCompile Include="campaignmusic.cpp" />
     <ClCompile Include="campaignwindow.cpp" />
+    <ClCompile Include="canvas.cpp" />
     <ClCompile Include="castle.cpp" />
     <ClCompile Include="cmbtmgr.cpp" />
     <ClCompile Include="combatcontrolsubwindow.cpp" />
@@ -120,6 +124,8 @@
     <ClCompile Include="..\ResourceManager\font.cpp" />
     <ClCompile Include="forcefeedback.cpp" />
     <ClCompile Include="game.cpp" />
+    <ClCompile Include="gamefolders.cpp" />
+    <ClCompile Include="gdipresenter.cpp" />
     <ClCompile Include="..\ResourceManager\gamecontext.cpp" />
     <ClCompile Include="gametypewindow.cpp" />
     <ClCompile Include="..\ResourceManager\genericresource.cpp" />
@@ -128,6 +134,15 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="gzinflatebuf.cpp" />
+    <ClCompile Include="crashreport.cpp" />
+    <ClCompile Include="hdbutton.cpp" />
+    <ClCompile Include="hdheropicker.cpp" />
+    <ClCompile Include="hdini.cpp" />
+    <ClCompile Include="hdoptions.cpp" />
+    <ClCompile Include="hdscenario.cpp" />
+    <ClCompile Include="hdtext.cpp" />
+    <ClCompile Include="hdwindow.cpp" />
+    <ClCompile Include="mirroredmap.cpp" />
     <ClCompile Include="hero.cpp" />
     <ClCompile Include="herodefs.cpp" />
     <ClCompile Include="hexcell.cpp" />
@@ -142,6 +157,7 @@
     <ClCompile Include="..\ResourceManager\lodfile.cpp" />
     <ClCompile Include="mainmenu.cpp" />
     <ClCompile Include="mapcell.cpp" />
+    <ClCompile Include="mapconsistency.cpp" />
     <ClCompile Include="misc.cpp" />
     <ClCompile Include="monframeinfo.cpp" />
     <ClCompile Include="mousemgr.cpp" />
@@ -158,6 +174,13 @@
     <ClCompile Include="..\ResourceManager\palette.cpp" />
     <ClCompile Include="path.cpp" />
     <ClCompile Include="philai.cpp" />
+    <ClCompile Include="openglcolors.cpp" />
+    <ClCompile Include="opengldrawing.cpp" />
+    <ClCompile Include="openglmenu.cpp" />
+    <ClCompile Include="openglpresenter.cpp" />
+    <ClCompile Include="openglrenderer.cpp" />
+    <ClCompile Include="openglshaders.cpp" />
+    <ClCompile Include="presenter.cpp" />
     <ClCompile Include="profile.cpp" />
     <ClCompile Include="puzzlewindow.cpp" />
     <ClCompile Include="questlogwindow.cpp" />
@@ -177,6 +200,9 @@
     <ClCompile Include="..\Editor\rmg.cpp">
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
     </ClCompile>
+    <ClCompile Include="..\Editor\rmg_mirror.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="..\Editor\rmg_river.cpp">
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
     </ClCompile>
@@ -193,8 +219,11 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="sacrifice_window.cpp" />
+    <ClCompile Include="scalers.cpp" />
+    <ClCompile Include="screenbuffers.cpp" />
     <ClCompile Include="..\ResourceManager\sample.cpp" />
     <ClCompile Include="scenarioinfo.cpp" />
+    <ClCompile Include="screengeometry.cpp" />
     <ClCompile Include="search.cpp" />
     <ClCompile Include="seerhut.cpp" />
     <ClCompile Include="seerhuttext.cpp" />
@@ -209,6 +238,7 @@
     <ClCompile Include="strip.cpp" />
     <ClCompile Include="subwindow.cpp" />
     <ClCompile Include="swapmgr.cpp" />
+    <ClCompile Include="systemcursors.cpp" />
     <ClCompile Include="systemoptionswindow.cpp" />
     <ClCompile Include="text.cpp" />
     <ClCompile Include="textntry.cpp" />
@@ -251,8 +281,11 @@
     <ClInclude Include="..\..\include\Game\army.h" />
     <ClInclude Include="..\..\include\Game\armygrp.h" />
     <ClInclude Include="..\..\include\Game\armygrp_split.h" />
+    <ClInclude Include="..\..\include\Game\armyshortcuts.h" />
+    <ClInclude Include="..\..\include\Game\backpackwindow.h" />
     <ClInclude Include="..\..\include\Game\array.h" />
     <ClInclude Include="..\..\include\Game\artifact.h" />
+    <ClInclude Include="..\..\include\Game\artifactpicture.h" />
     <ClInclude Include="..\..\include\Game\artifact_type.h" />
     <ClInclude Include="..\..\include\Game\autoarrayptr.h" />
     <ClInclude Include="..\..\include\Game\basemgr.h" />
@@ -272,6 +305,7 @@
     <ClInclude Include="..\..\include\Game\campaignmovie.h" />
     <ClInclude Include="..\..\include\Game\campaignmusic.h" />
     <ClInclude Include="..\..\include\Game\campaignwindow.h" />
+    <ClInclude Include="..\..\include\Game\canvas.h" />
     <ClInclude Include="..\..\include\Game\castle.h" />
     <ClInclude Include="..\..\include\Game\cmbtmgr.h" />
     <ClInclude Include="..\..\include\Game\combatcontrolsubwindow.h" />
@@ -312,12 +346,20 @@
     <ClInclude Include="..\..\include\Game\forcefeedback.h" />
     <ClInclude Include="..\..\include\Game\game.h" />
     <ClInclude Include="..\..\include\ResourceManager\gamecontext.h" />
+    <ClInclude Include="..\..\include\Game\gamefolders.h" />
     <ClInclude Include="..\..\include\Game\gametypewindow.h" />
     <ClInclude Include="..\..\include\Game\gameversion.h" />
     <ClInclude Include="..\..\include\ResourceManager\genericresource.h" />
     <ClInclude Include="..\..\include\Game\global.h" />
     <ClInclude Include="..\..\include\Game\gzfile.h" />
     <ClInclude Include="..\..\include\Game\gzinflatebuf.h" />
+    <ClInclude Include="..\..\include\Game\hdbutton.h" />
+    <ClInclude Include="..\..\include\Game\hdheropicker.h" />
+    <ClInclude Include="..\..\include\Game\hdini.h" />
+    <ClInclude Include="..\..\include\Game\hdoptions.h" />
+    <ClInclude Include="..\..\include\Game\hdscenario.h" />
+    <ClInclude Include="..\..\include\Game\hdtext.h" />
+    <ClInclude Include="..\..\include\Game\hdwindow.h" />
     <ClInclude Include="..\..\include\Game\hero.h" />
     <ClInclude Include="..\..\include\Game\heroclass.h" />
     <ClInclude Include="..\..\include\Game\herodefs.h" />
@@ -358,6 +400,13 @@
     <ClInclude Include="..\..\include\ResourceManager\palette.h" />
     <ClInclude Include="..\..\include\Game\path.h" />
     <ClInclude Include="..\..\include\Game\philai.h" />
+    <ClInclude Include="..\..\include\Game\opengl.h" />
+    <ClInclude Include="..\..\include\Game\opengldrawing.h" />
+    <ClInclude Include="..\..\include\Game\openglmenu.h" />
+    <ClInclude Include="..\..\include\Game\openglrenderer.h" />
+    <ClInclude Include="..\..\include\Game\openglsettings.h" />
+    <ClInclude Include="..\..\include\Game\openglshaders.h" />
+    <ClInclude Include="..\..\include\Game\presenter.h" />
     <ClInclude Include="..\..\include\Game\platform.h" />
     <ClInclude Include="..\..\include\Game\platform_file_time.h" />
     <ClInclude Include="..\..\include\Game\playercount.h" />
@@ -390,9 +439,13 @@
     <ClInclude Include="..\..\include\Editor\rmg_request.h" />
     <ClInclude Include="..\..\include\Editor\rmg_terrain.h" />
     <ClInclude Include="..\..\include\Game\sacrifice_window.h" />
+    <ClInclude Include="..\..\include\Game\scale2xsai.h" />
+    <ClInclude Include="..\..\include\Game\scalers.h" />
+    <ClInclude Include="..\..\include\Game\screenbuffers.h" />
     <ClInclude Include="..\..\include\ResourceManager\sample.h" />
     <ClInclude Include="..\..\include\Game\savegame.h" />
     <ClInclude Include="..\..\include\Game\scenarioinfo.h" />
+    <ClInclude Include="..\..\include\Game\screengeometry.h" />
     <ClInclude Include="..\..\include\ResourceManager\screen.h" />
     <ClInclude Include="..\..\include\Game\secondaryskill.h" />
     <ClInclude Include="..\..\include\Game\seerhut.h" />
@@ -415,6 +468,7 @@
     <ClInclude Include="..\..\include\Game\struct.h" />
     <ClInclude Include="..\..\include\Game\subwindow.h" />
     <ClInclude Include="..\..\include\Game\swapmgr.h" />
+    <ClInclude Include="..\..\include\Game\systemcursors.h" />
     <ClInclude Include="..\..\include\Game\systemoptionswindow.h" />
     <ClInclude Include="..\..\include\Game\terrain.h" />
     <ClInclude Include="..\..\include\Game\terrain_type.h" />

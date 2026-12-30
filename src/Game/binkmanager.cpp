@@ -9,6 +9,7 @@
 #include "message.h"
 #include "mousemgr.h"
 #include "prefs.h"
+#include "presenter.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "wingraph.h"
@@ -97,7 +98,7 @@ void BinkManager::OpenBink(i32 id, i32 x, i32 y, i32 w, i32 h, i32 loop,
         bBinkSound = 1;
 
     VideoClose();
-    SurfaceType = BinkDDSurfaceType(lpBackBuffer);
+    SurfaceType = gpPresenter->BinkSurfaceType();
     playingBINK.paused = 0;
     playingBINK.id = id;
 

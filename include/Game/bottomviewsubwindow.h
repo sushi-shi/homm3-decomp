@@ -12,6 +12,19 @@ class textWidget;
 // the selection, turn or message changes.
 class type_bottom_view_window : public TSubWindow {
 public:
+    // The panel on the 800 x 600 screen. It keeps to the right edge of a
+    // larger one, and a taller right-hand panel moves it down.
+    enum EPlace {
+        BOTTOM_VIEW_X = 614,
+        BOTTOM_VIEW_Y = 400,
+        BOTTOM_VIEW_WIDTH = 176,
+        BOTTOM_VIEW_HEIGHT = 166
+    };
+    // Where a hero panel shows army slot 0..6, from the panel's corner;
+    // the HD edition's town panel uses the same places.
+    static void ArmySlotPosition(i32 slot, i32& x, i32& y);
+    // The HD edition marks the slot chosen for a swap there.
+    void AddArmySelection(i32 slot, i32 id);
     // The hero and town banners number widgets like their quick views.
     enum EWidgetIDs {
         BOTTOM_VIEW_BACKGROUND_ID = 0x7d0,
@@ -19,6 +32,11 @@ public:
         // The resource message's amount and icon under the text.
         BOTTOM_VIEW_RESOURCE_QUANTITY_ID = 0x836,
         BOTTOM_VIEW_RESOURCE_ICON_ID = 0x837,
+        // An object message's second icon and its caption.
+        BOTTOM_VIEW_SECOND_CAPTION_ID = 0x838,
+        BOTTOM_VIEW_SECOND_ICON_ID = 0x839,
+        // The HD edition's mark on the army slot chosen for a swap.
+        BOTTOM_VIEW_ARMY_SELECTION_ID = 0x897,
         // The enemy-turn icons start a separate run of IDs.
         BOTTOM_VIEW_ENEMY_TURN_ID = 0x88e
     };
@@ -95,6 +113,13 @@ public:
 class TBottomViewMessage : public type_bottom_view_window {
 public:
     TBottomViewMessage(heroWindow* parent, const std::string& message);
+};
+
+// A visited object's message in place of its dialog.
+class TBottomViewObjectMessage : public type_bottom_view_window {
+public:
+    TBottomViewObjectMessage(heroWindow* parent,
+                             const struct TObjectPanelMessage& message);
 };
 
 #endif

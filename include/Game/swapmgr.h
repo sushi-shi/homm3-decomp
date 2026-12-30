@@ -28,9 +28,31 @@ public:
     TSwapWindow(hero* heroes[]);
     virtual ~TSwapWindow();
     void UpdateArrows();
+    // The HD edition's controls are shown (HD data folder present).
+    static bool HasHDControls();
+    // The HD edition's taller window (800 x 626, 13 pixels above the
+    // canvas) on screens at least 664 rows high with the high-resolution
+    // layout.
+    static bool HasTallLayout();
+    // Enable the HD give buttons of the side the local player gives from.
+    void EnableGiveButtons(i32 side, bool enable);
+    // The faces of the move and artifact buttons follow the modifiers; to
+    // be called for every key.
+    void ShowModifierFaces(i32 qualifier);
+
+private:
+    void ArrangeHDLayout(hero* heroes[], bool tall);
+    void SetHDButtonEnabled(i32 id, bool enable);
+    void ShowButtonFace(i32 id, i32 face);
+};
+
+enum {
+    kSwapTallRaise = 13,
+    kSwapTallExtraHeight = 26
 };
 
 enum ESwapSelectSide {
+    kSwapSelectNone = -1,
     kSwapSelectLeft = 0,
     kSwapSelectRight = 1,
 };
@@ -44,6 +66,8 @@ enum ESwapArmySelection {
 // Equipment slots have a second icon underneath the clickable one.
 // UpdateSlot uses both layers to highlight a legal drop target.
 enum ESwapWidgetId {
+    // The background and the trade arrows, which nothing looks up.
+    kSwapDecoration = 0,
     kSwapLeftExperience = 0x51,
     kSwapRightExperience,
     kSwapLeftSpellPoints,
@@ -66,6 +90,23 @@ enum ESwapWidgetId {
     kSwapChatText,
     kSwapReceiveFromAlly = 0x12e,
     kSwapTradeRequestDone = 0x7800,
+};
+
+// The HD edition's buttons. The move buttons sit under each army slot;
+// the whole-army and artifact buttons between the two heroes.
+enum ESwapHDWidgetId {
+    kSwapGiveArmyRight = 400,
+    kSwapExchangeArmies = 401,
+    kSwapGiveArmyLeft = 402,
+    kSwapMoveLeftStack0 = 430,
+    kSwapMoveRightStack0 = 440,
+    kSwapGiveArtifactsRight = 450,
+    kSwapExchangeArtifacts = 451,
+    kSwapGiveArtifactsLeft = 452,
+    kSwapCloseSelectRight = 500,
+    kSwapCloseSelectLeft = 501,
+    kSwapLeftBackpackButton = 8000,
+    kSwapRightBackpackButton = 8001
 };
 
 // The four primary skill icons sit between the two columns of values.
@@ -213,6 +254,8 @@ public:
     // The left hero gives first. Requesting items reverses the roles.
     bool m_humanPlayerTrade;
     bool m_givingToAlly;
+    // Close and select the right hero (HD edition).
+    bool m_selectRightHero;
 
     // Restore the previous handler when the trade window closes.
     CNetMsgHandler* m_previousNetMsgHandler;
@@ -234,12 +277,42 @@ public:
     void OnChatUpdate();
 private:
     void SendTradeRequestDone();
-    void update_artifact_widget(i32 id, TArtifact artifact);
+    void update_artifact_widget(i32 id, const type_artifact& artifact);
     void UpdateSlot(i32 iHero, TArtifactSlot slot);
     void update_all_slots();
     void UpdateBackpackItem(i32 iHero, i32 i);
     void UpdateBackpack(i32 iHero);
-    void HandleMonster(i32 iHero, i32 iMonster, i32 bRightMouse, bool bShift);
+    void HandleMonster(i32 iHero, i32 iMonster, i32 bRightMouse,
+                       i32 qualifier);
+    // The quick army management (armyshortcuts.h) on slot of a hero.
+    bool DoArmyShortcut(i32 iHero, i32 slot, i32 qualifier);
+    // Redraw both heroes after a change and send them to the other
+    // player; the selection is gone.
+    void Refresh();
+    // The HD edition's buttons and modifier clicks on the dolls and
+    // backpacks; each returns whether it took the message.
+    bool OnHDButton(i32 id, i32 qualifier, i32& exitFlag);
+    bool OnHDArtifactClick(i32 side, i32 slot, i32 qualifier);
+    bool OnHDBackpackClick(i32 side, i32 index, i32 qualifier);
+    // The backpack window and the artifact picker of one hero; the wheel
+    // over a hero's half turns that backpack; a middle click on a doll
+    // slot opens the picker.
+    void OpenBackpackWindow(i32 side);
+    void OpenArtifactPicker(i32 side, i32 slot);
+    bool OnHDWheel(const message& msg);
+    // A right click on a backpack place of a hero the player may change.
+    bool OnHDBackpackRightClick(i32 side, i32 index);
+    bool OnHDMiddleRelease(const message& msg);
+    // The status line follows the modifiers over an HD button.
+    void UpdateHDRolloverText(i32 qualifier);
+    // The status line text of an HD button, NULL for other widgets and for
+    // the button under an empty slot.
+    const char* GetHDRolloverText(i32 codeY, i32 qualifier) const;
+    void GiveArmy(i32 from);
+    void MoveStackButton(i32 from, i32 slot, i32 qualifier);
+    void GiveArtifacts(i32 from, i32 qualifier);
+    void ExchangeArtifacts(i32 qualifier);
+    bool CanModBoth();
     void handle_artifact_click(i32 side, i32 id, bool right_click);
     void handle_backpack_click(i32 side, i32 id, bool right_click);
 
@@ -247,7 +320,8 @@ public:
     void SwapMons();
     void ViewMon();
 private:
-    void SetRolloverText(i32 codeY);
+    void SetRolloverText(i32 codeY, i32 qualifier);
+    void ShowRolloverText(const char* text);
 public:
     void Update();
     void HandleHeroUpdateMsg(CNetMsg* pNetMsg);

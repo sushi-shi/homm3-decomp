@@ -1,0 +1,231 @@
+# The suites of game tests (docs/hd-testing.md). A test is a driver
+# script, scripts/<name>.test, run once for each variant of its suite; a
+# test given as a table runs only in the variants it names. A variant
+# names the size of the virtual display and, for runs with the HD data
+# folder, the values written to the player's settings file. Its
+# `key-colour-areas` are the rectangles [X, Y, W, H] in which 32-bit
+# pictures may show pure cyan (docs/hd-testing.md). `tests` in a variant
+# are the only ones it runs. `hd-reference` names the set of the HD mod's
+# own pictures, <WxH>-mode<N> and, on a larger display, -on-<WxH>, that the
+# variant's pictures are compared with (docs/hd-testing.md, "Comparing with
+# the HD mod"). `screen-masks` are rectangles of the display that `dump
+# screen` leaves black, and `hd-files` files of the HD mod that are copied
+# beside the game. `maps` lists the only scenarios the private copy of the
+# installation keeps, so that the scenario list starts on a known one
+# whatever order a feature gives the list; "all" keeps every map. In the
+# suite "saves" `script-maps` names those of single scripts.
+#
+# The suite "saves" has no list of tests: its scripts, scripts/saves, make the
+# saved games other scripts load with "saved-game NAME", and the runner plays
+# those that are needed, or all of them when the suite is named.
+
+[unchanged]
+description = """Without the _HD3_Data folder every scripted screen equals \
+the reference engine build's: engine-complete-4.0 with only the test \
+driver commits."""
+hd = false
+maps = ["Arrogance.h3m"]
+tests = ["start", "adventure-screens", "exchange", "battle", "save-load",
+         "end-turn", "advanced-options", "creature-popup"]
+variants = [{ name = "800x600", display = "800x600" }]
+
+[hd]
+description = """With the _HD3_Data folder: pictures approved by a person, \
+at 800 x 600 and larger, in the 16-bit and 32-bit modes, and compared with \
+the HD mod's."""
+hd = true
+maps = ["Arrogance.h3m"]
+tests = [
+  "start",
+  { name = "menus", maps = "all" },
+  "text-box",
+  { name = "hero-picker", variants = ["1024x768-16", "1024x768-32"] },
+  { name = "computer-heroes", variants = ["1024x768-16", "1024x768-32"] },
+  "town-keys",
+  { name = "adventure-screens", variants = ["800x600-16"] },
+  "spellbook",
+  { name = "spellbook-scrolls", variants = ["800x600-16", "1024x768-32"] },
+  { name = "adventure-frame", variants = ["1024x768-32"] },
+  { name = "smooth-movement", variants = ["800x600-16", "1024x768-32"] },
+  { name = "save-load-hd", variants = ["800x600-16"] },
+  { name = "hot-seat-save", variants = ["800x600-16"] },
+  { name = "hot-seat-seats", variants = ["800x600-16"] },
+  { name = "town-art", variants = ["1024x768-16", "1024x768-32"] },
+  { name = "screen-art", variants = ["1024x768-16", "1024x768-32"] },
+  { name = "campaign-brief", variants = ["1024x768-16", "1024x768-32"] },
+  { name = "restart-random-map", variants = ["800x600-16", "800x600-32"] },
+  { name = "wide-rollover", variants = ["1024x768-16", "1024x768-32"] },
+]
+variants = [
+  { name = "800x600-16", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } },
+  { name = "800x600-32", display = "800x600", hd-reference = "800x600-mode5", tests = ["start", "restart-random-map"], settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600" } },
+  { name = "1024x768-16", display = "1024x768", hd-reference = "1024x768-mode2", settings = { "Graphics.v2.Mode" = 2, "Graphics.Resolution" = "1024x768" } },
+  { name = "1024x768-32", display = "1024x768", hd-reference = "1024x768-mode5", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768" } },
+]
+
+[saves]
+kind = "saves"
+description = """The saved games other tests go on from, made with the \
+driver's setup command. The HD mod loads them too."""
+hd = true
+maps = ["Arrogance.h3m"]
+script-maps = { monolith-ambush = ["Judgement Day.h3m"], prison = ["Judgement Day.h3m"], radar = ["Islands and Caves.h3m"], university-visit = ["Sands of Blood.h3m"] }
+variants = [{ name = "800x600-16", display = "800x600", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } }]
+
+[hd-town]
+description = """With the _HD3_Data folder: the HD features of the town, \
+hero and trade windows, played with clicks at 800 x 600 in a 16-bit and a \
+32-bit mode. Pictures approved by a person and compared with the HD mod's."""
+hd = true
+maps = ["Arrogance.h3m"]
+tests = ["altar", "castle-gate", "dimension-door", "dismiss-hero",
+         "dismiss-overview", "exchange-hd", "hire-scout", "learn-scouting",
+         "level-up", "market-sell",
+         { name = "mod-save", maps = ["Sands of Blood.h3m"] },
+         { name = "monolith-ambush", maps = ["Judgement Day.h3m"] },
+         "old-revision", "overview-esc",
+         { name = "prison", maps = ["Judgement Day.h3m"] },
+         { name = "radar", maps = ["Islands and Caves.h3m"] },
+         "scroll-pictures", "speculum", "town-army", "town-chat",
+         "town-portal", "transformer", "university",
+         { name = "university-visit", maps = ["Sands of Blood.h3m"] }]
+variants = [
+  { name = "800x600-16", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } },
+  { name = "800x600-32", display = "800x600", hd-reference = "800x600-mode5", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600" } },
+]
+
+[advmap]
+description = """With the _HD3_Data folder: the adventure map drawn on one \
+thread and on sixteen. The two variants must give the same frames (their \
+hashes in references/advmap.tsv agree), with the map grid and a dragged \
+map."""
+hd = true
+maps = ["Arrogance.h3m"]
+tests = ["advmap"]
+variants = [
+  { name = "1024x768-32-threads-1", display = "1024x768", hd-reference = "1024x768-mode5", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "Graphics.AdvMap.Threads" = 1 } },
+  { name = "1024x768-32-threads-16", display = "1024x768", hd-reference = "1024x768-mode5", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "Graphics.AdvMap.Threads" = 16 } },
+]
+
+[combat]
+description = """With the _HD3_Data folder: the battle screen's HD features \
+at 1024 x 768 and 800 x 600, in the 16-bit and 32-bit modes, with quick \
+combat off, and a quick battle fought again by hand. Pictures approved by \
+a person."""
+hd = true
+maps = ["Arrogance.h3m"]
+tests = [
+  { name = "combat", variants = ["1024x768-16", "1024x768-32"] },
+  { name = "combat-spellbook", variants = ["1024x768-16", "1024x768-32"] },
+  { name = "combat-small", variants = ["800x600-16", "800x600-32"] },
+  { name = "battle-replay", variants = ["1024x768-32-quick"] },
+]
+# The queue's cells, x 213 to 810: HD's frame round the cell of the stack
+# under the pointer (hdq_sel2) is pure cyan.
+variants = [
+  { name = "1024x768-16", display = "1024x768", hd-reference = "1024x768-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "1024x768", "HD.QuickCombat" = 0, "Combat Shade Level" = 1, "Show Combat Mouse Hex" = 1 } },
+  { name = "1024x768-32", display = "1024x768", hd-reference = "1024x768-mode5", key-colour-areas = [[213, 621, 598, 54]], settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "HD.QuickCombat" = 0, "Combat Shade Level" = 1, "Show Combat Mouse Hex" = 1 } },
+  { name = "1024x768-32-quick", display = "1024x768", key-colour-areas = [[213, 621, 598, 54]], settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "HD.QuickCombat" = 1 } },
+  { name = "800x600-16", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "HD.QuickCombat" = 0 } },
+  { name = "800x600-32", display = "800x600", hd-reference = "800x600-mode5", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600", "HD.QuickCombat" = 0 } },
+]
+
+[hd-options]
+description = """With the _HD3_Data folder and the HD options that a fresh \
+installation has off turned on (UI.Tavern.InviteHero): pictures approved \
+by a person at 800 x 600."""
+hd = true
+maps = ["Arrogance.h3m"]
+tests = ["tavern-invite"]
+variants = [
+  { name = "800x600-16", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Tavern.InviteHero" = 1 } },
+]
+
+[gdi]
+description = """With the _HD3_Data folder: what the display shows in the \
+GDI modes 1, 2 and 5, in full screen and in a window, with every filter of \
+the scaled ones at 1024 x 768 on a display of 1600 x 1200, and at \
+800 x 600, where the menu reaches the edges of the picture. Pictures \
+approved by a person."""
+hd = true
+maps = ["Arrogance.h3m"]
+tests = ["window", { name = "gdi-filters", variants = ["1024x768-32-filters", "800x600-32-filters"] }]
+variants = [
+  { name = "1024x768-16-mode1", display = "1024x768", hd-reference = "1024x768-mode1", settings = { "Graphics.v2.Mode" = 1, "Graphics.Resolution" = "1024x768" } },
+  { name = "1024x768-16-bilinear", display = "1600x1200", settings = { "Graphics.v2.Mode" = 2, "Graphics.Resolution" = "1024x768", "Graphics.DD.Scaling" = 0 } },
+  { name = "1024x768-16-sharper", display = "1600x1200", settings = { "Graphics.v2.Mode" = 2, "Graphics.Resolution" = "1024x768", "Graphics.DD.Scaling" = 1 } },
+  { name = "1024x768-16-2x-sharper", display = "1600x1200", settings = { "Graphics.v2.Mode" = 2, "Graphics.Resolution" = "1024x768", "Graphics.DD.Scaling" = 2 } },
+  { name = "1024x768-16-3x-sharper", display = "1600x1200", settings = { "Graphics.v2.Mode" = 2, "Graphics.Resolution" = "1024x768", "Graphics.DD.Scaling" = 3 } },
+  { name = "1024x768-32", display = "1600x1200", hd-reference = "1024x768-mode5-on-1600x1200", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768" } },
+  { name = "1024x768-32-filters", display = "1600x1200", hd-reference = "1024x768-mode5-on-1600x1200", tests = ["gdi-filters"], settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1024x768", "Graphics.GDI.Scaling" = 0 } },
+  { name = "800x600-32-filters", display = "1200x900", hd-reference = "800x600-mode5-on-1200x900", tests = ["gdi-filters"], settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600", "Graphics.GDI.Scaling" = 0 } },
+]
+
+[opengl]
+description = """With the _HD3_Data folder: the OpenGL modes 3 and 6, their \
+filters and versions of OpenGL. The pictures of the screen buffer, which \
+every mode of the same depth shares, prove that the game runs and draws; \
+those of the display (NAME.screen) show how the window scales them; \
+driver.log names what showed them. Approve them on a machine with OpenGL 3: \
+without it the window is GDI's, whose chat lines name other filters."""
+hd = true
+maps = ["Arrogance.h3m"]
+tests = [
+  "start",
+  "opengl",
+  { name = "opengl-filters", variants = ["1024x768-16-filters", "1024x768-32-filters", "800x600-32-filters"] },
+  { name = "window", variants = ["1024x768-16-filters", "1024x768-32-filters"] },
+]
+# The counter of ShowFPS says how fast this machine is; it lies at the top
+# left of the picture, in full screen and under a window's frame and menu.
+# Filters 9 and 10 are read from HD's own library. At 800 x 600 the menu
+# reaches the edges of the picture, which shows how a filter treats them.
+variants = [
+  { name = "1024x768-16", display = "1024x768", settings = { "Graphics.v2.Mode" = 3, "Graphics.Resolution" = "1024x768", "Graphics.SystemCursors" = 0 } },
+  { name = "1024x768-32", display = "1024x768", settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "1024x768" } },
+  { name = "1024x768-32-scaled", display = "1600x1200", settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "1024x768", "Graphics.OpenGL.Scaling" = 8, "Graphics.SystemCursors" = 0 } },
+  { name = "800x600-32-opengl-2", display = "1024x768", settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "800x600", "Graphics.OpenGL.Renderer" = 2 } },
+  { name = "800x600-32-opengl-1", display = "1024x768", screen-masks = [[0, 0, 140, 110]], settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "800x600", "Graphics.OpenGL.Renderer" = 1, "Graphics.OpenGL.ShowFPS" = 1 } },
+  { name = "1024x768-16-filters", display = "1600x1200", hd-reference = "1024x768-mode3-on-1600x1200", hd-files = ["HD_VGL2.dll"], tests = ["opengl-filters", "window"], settings = { "Graphics.v2.Mode" = 3, "Graphics.Resolution" = "1024x768", "Graphics.OpenGL.Scaling" = 0, "Graphics.SystemCursors" = 0 } },
+  { name = "1024x768-32-filters", display = "1600x1200", hd-reference = "1024x768-mode6-on-1600x1200", hd-files = ["HD_VGL2.dll"], tests = ["opengl-filters", "window"], settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "1024x768", "Graphics.OpenGL.Scaling" = 0, "Graphics.SystemCursors" = 0 } },
+  { name = "800x600-32-filters", display = "1200x900", hd-reference = "800x600-mode6-on-1200x900", hd-files = ["HD_VGL2.dll"], tests = ["opengl-filters"], settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "800x600", "Graphics.OpenGL.Scaling" = 0, "Graphics.SystemCursors" = 0 } },
+]
+
+[random-maps]
+description = """Random maps from fixed seeds, ordinary ones and HD+'s \
+mirrored ones, are the HD mod's to the last byte of the map file, and the \
+set-up window pairs the seats of a mirrored map as the mod's does."""
+hd = true
+maps = ["Arrogance.h3m"]
+tests = [
+  { name = "mirror-seats", variants = ["mirror-seats"] },
+  { name = "random-map", variants = ["random-map"] },
+  { name = "random-map-islands", variants = ["random-map-islands"] },
+  { name = "mirror-diamond", variants = ["mirror-diamond"] },
+  { name = "mirror-skirmish", variants = ["mirror-skirmish"] },
+  { name = "mirror-h3dm1", variants = ["mirror-h3dm1"] },
+]
+# The window's choices (docs/hd-menus.md, "Remembered choices").
+variants = [
+  { name = "mirror-seats", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Ext.ScenarioMgr.Settings" = "3, 108, 1, 2, 2, 0, 2, 40, 0, 0, 0, 1, 1, 1" } },
+  { name = "random-map", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Ext.ScenarioMgr.Settings" = "3, 72, 2, 2, 0, 0, 2, 0, 0, 0, 0, 1, 1, 1" } },
+  { name = "random-map-islands", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Ext.ScenarioMgr.Settings" = "3, 108, 2, 2, 1, 2, 1, 0, 0, 0, 0, 1, 1, 1" } },
+  { name = "mirror-diamond", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Ext.ScenarioMgr.Settings" = "3, 108, 1, 2, 6, 0, 1, 40, 0, 0, 0, 1, 1, 1" } },
+  { name = "mirror-skirmish", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Ext.ScenarioMgr.Settings" = "3, 72, 1, 2, 0, 0, 2, 41, 0, 0, 0, 1, 1, 1" } },
+  { name = "mirror-h3dm1", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600", "UI.Ext.ScenarioMgr.Settings" = "3, 108, 1, 2, 0, 3, -1, 31, 0, 0, 0, 1, 1, 1" } },
+]
+
+[shots]
+kind = "pictures"
+description = """The pictures of launcher/screenshots, which \
+launcher/screenshots/make.sh makes with "gametest try" from scripts/shots. \
+It has no tests: nothing is compared, and "check" passes it over."""
+hd = true
+maps = ["Brave New World.h3m"]
+tests = []
+variants = [
+  { name = "1280x720", display = "1280x720", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1280x720", "HD.QuickCombat" = 0, "Combat Shade Level" = 1, "Combat Army Info Level" = 1, "Show Combat Mouse Hex" = 1 } },
+  { name = "800x600", display = "800x600", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600", "HD.QuickCombat" = 0 } },
+  { name = "mirrored", display = "1280x720", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "1280x720", "UI.Ext.ScenarioMgr.Settings" = "3, 108, 1, 2, 2, 0, 2, 40, 0, 0, 0, 1, 1, 1" } },
+  { name = "scaled", display = "1600x1200", settings = { "Graphics.v2.Mode" = 6, "Graphics.Resolution" = "800x600", "Graphics.OpenGL.Scaling" = 0, "Graphics.SystemCursors" = 0 } },
+]

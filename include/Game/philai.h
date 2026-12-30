@@ -39,6 +39,8 @@ public:
 const i32 AI_OBJECTIVE_VALUE = 5000000;
 const i32 AI_DEFEAT_VALUE = -1000000000;
 const i32 AI_DEFEAT_CUTOFF = AI_DEFEAT_VALUE / 2;
+// An army the evaluator cannot simulate is never worth attacking.
+const i32 AI_INVALID_ARMY_VALUE = -2000000000;
 
 // Each primary skill point adds 1/40 of the army's base value.
 const i32 AI_PRIMARY_SKILL_SCALE = 40;

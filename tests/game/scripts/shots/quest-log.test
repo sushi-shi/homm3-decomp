@@ -1,0 +1,49 @@
+# The quest log (docs/hd-adventure.md): the hero has asked at five huts of
+# the map, whose seers want creatures, a level, resources, the death of a
+# monster and primary skills.
+include shots/to-map
+setup move 33 93 0
+wait idle 1000
+key pageup
+wait window TDialogBox
+wait idle 300
+key enter
+wait window TAdventureMapWindow
+wait idle 500
+setup move 95 8 0
+wait idle 1000
+key pageup
+wait window TDialogBox
+wait idle 300
+key enter
+wait window TAdventureMapWindow
+wait idle 500
+setup move 59 63 0
+wait idle 1000
+key up
+wait window TDialogBox
+wait idle 300
+key enter
+wait window TAdventureMapWindow
+wait idle 500
+setup move 12 85 0
+wait idle 1000
+key pageup
+wait window TDialogBox
+wait idle 300
+key enter
+wait window TAdventureMapWindow
+wait idle 500
+setup move 77 28 0
+wait idle 1000
+key pageup
+wait window TDialogBox
+wait idle 300
+key enter
+wait window TAdventureMapWindow
+wait idle 500
+key q
+wait idle 1000
+dump windows windows
+dump frame quest-log
+quit

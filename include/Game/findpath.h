@@ -210,7 +210,7 @@ private:
                                pathCell& cell);
     void enter_lith(const hero* current_hero,
                     const std::vector<type_point>& list, i32 cell_type,
-                    i32 excluded, pathCell& entry_point, i32 limit,
+                    i32 colour, i32 excluded, pathCell& entry_point, i32 limit,
                     type_search_type search_type);
     void enterStartTrigger(const hero* currentHero,
                            const pathCell* startCell, i32 maxMobility,

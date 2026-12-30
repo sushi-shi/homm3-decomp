@@ -1,11 +1,13 @@
 #include <stdlib.h>
 #include <string.h>
+#include <algorithm>
 
 #include "terrain.h"
 #include "creature_bank.h"
 
 #include "creaturetype.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "misc.h"
 #include "resourcemanager.h"
 #include "textresource.h"
@@ -109,6 +111,17 @@ bool initialize_creature_bank_traits()
 
             row++;
         }
+    }
+
+    // The game's table pays Naga Banks in sulfur. HD+ makes it gems, the
+    // rare resource of their Tower, unless the table has been changed; the
+    // first level tells.
+    const i32 firstLevelSulfur = 8;
+    type_creature_bank_level* nagas = g_creatureBankTypesImp[const_naga_bank].m_levels;
+    if (gHDOptions.active && gHDOptions.hdPlus
+        && nagas[0].m_resources[SULFUR] == firstLevelSulfur) {
+        for (j = 0; j < CREATURE_BANK_LEVEL_COUNT; j++)
+            std::swap(nagas[j].m_resources[SULFUR], nagas[j].m_resources[GEMS]);
     }
 
     ResourceManager::Dispose(sheet);

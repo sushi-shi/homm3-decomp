@@ -1,13 +1,21 @@
 #include "includes.h"
 
+#include <algorithm>
+#include <string>
+
 #include "swapmgr.h"
 
 #include "advmgr.h"
+#include "armyshortcuts.h"
+#include "artifactpicture.h"
 #include "bitmap816.h"
 #include "border.h"
+#include "backpackwindow.h"
 #include "button.h"
 #include "creaturetype.h"
 #include "game.h"
+#include "hdoptions.h"
+#include "hdtext.h"
 #include "hero.h"
 #include "herospec.h"
 #include "iconwdgt.h"
@@ -18,14 +26,18 @@
 #include "netgame.h"
 #include "netmsg.h"
 #include "questlogwindow.h"
+#include "misc.h"
 #include "remote.h"
 #include "resourcemanager.h"
+#include "screengeometry.h"
+#include "spellbookwindow.h"
 #include "sskilltraits.h"
 #include "text.h"
 #include "terrain.h"
 #include "textresource.h"
 #include "textwdgt.h"
 #include "winmgr.h"
+#include "canvas.h"
 
 static i32 g_divideMode;
 static swapManager* g_swapManager = NULL;
@@ -94,43 +106,178 @@ public:
     }
 };
 
+// Where the widgets stand. The names with HD are for the HD edition's two
+// windows (trade3.pcx and the taller trade626.pcx), those with Tall for what
+// differs in the taller one. The others are the original's; HD's windows keep
+// its trade arrows and the row of its status line. ArrangeHDLayout has a
+// drawing.
+enum ESwapLayout {
+    // From one small icon to the next: the armies, the secondary skills and
+    // the original's primary skills.
+    kSwapIconPitch = 36,
+
+    // How much lower the rows of the tall window are: those above the
+    // armies, the armies, and the dolls with what stands beside and below
+    // them. Its last rows keep their distance from the window's bottom edge
+    // (kSwapTallExtraHeight).
+    kSwapTallHeadShift = 4,
+    kSwapTallArmyShift = 14,
+    kSwapTallLowerShift = 25,
+    // The middle and the right column of the tall window are a pixel
+    // further left. The dolls and the right backpack move by themselves.
+    kSwapTallColumnShift = -1,
+    kSwapTallLeftDollShift = -2,
+    kSwapTallRightDollShift = 4,
+    kSwapTallRightBackpackShift = 6,
+
+    kSwapTradeArrowX = 366,
+    kSwapTradeArrowY = 250,
+    kSwapTallTradeArrowY = kSwapTradeArrowY + kSwapTallLowerShift,
+    kSwapTradeArrowWidth = 67,
+    kSwapTradeArrowHeight = 271,
+    kSwapStatusY = 578,
+    kSwapTallStatusY = kSwapStatusY + kSwapTallLowerShift,
+
+    // The split buttons: the original's (tsbtns.def) and HD's (SwSpl.def).
+    kSwapSplitY = 132,
+    kSwapSplitWidth = 48,
+    kSwapSplitHeight = 30,
+    kSwapHDSplitWidth = 52,
+    kSwapHDSplitHeight = 36,
+
+    // The quest log and split buttons at the window's sides.
+    kSwapHDLeftButtonX = 8,
+    kSwapHDRightButtonX = 741,
+    kSwapTallRightButtonX = kSwapHDRightButtonX + kSwapTallColumnShift,
+
+    // The heroes' names, portraits and quest log buttons, the row of small
+    // icons from the specialty to the luck, and the numbers under it.
+    kSwapHDNameWidth = 225,
+    kSwapHDPortraitY = 9,
+    kSwapTallPortraitY = kSwapHDPortraitY + kSwapTallHeadShift,
+    kSwapHDNameY = 13,
+    kSwapTallNameY = kSwapHDNameY + kSwapTallHeadShift,
+    kSwapHDQuestLogY = 40,
+    kSwapTallQuestLogY = kSwapHDQuestLogY + kSwapTallHeadShift,
+    kSwapHDStatIconY = 41,
+    kSwapTallStatIconY = kSwapHDStatIconY + kSwapTallHeadShift,
+    kSwapHDStatValueY = 59,
+    kSwapTallStatValueY = 66,
+    kSwapHDSkillY = 80,
+    kSwapTallSkillY = kSwapHDSkillY + kSwapTallHeadShift,
+
+    // The primary skills (pskil21.def), with each value a little below the
+    // top of its icon.
+    kSwapHDPrimaryIconSize = 21,
+    kSwapHDPrimaryPitch = 26,
+    kSwapHDPrimaryIconX = 390,
+    kSwapTallPrimaryIconX = kSwapHDPrimaryIconX + kSwapTallColumnShift,
+    kSwapHDPrimaryIconY = 11,
+    kSwapTallPrimaryIconY = kSwapHDPrimaryIconY + kSwapTallHeadShift,
+    kSwapHDPrimaryValueY = kSwapHDPrimaryIconY + 2,
+    kSwapTallPrimaryValueY = kSwapTallPrimaryIconY + 2,
+
+    // The split buttons share their row with the whole-army buttons. The
+    // army icons start just below its top; a stack's count and move button
+    // go with its icon.
+    kSwapHDArmyButtonsY = 118,
+    kSwapTallArmyButtonsY = kSwapHDArmyButtonsY + kSwapTallArmyShift,
+    kSwapHDArmyY = kSwapHDArmyButtonsY + 2,
+    kSwapTallArmyY = kSwapTallArmyButtonsY + 2,
+    kSwapHDLeftArmyX = 68,
+    kSwapHDRightArmyX = 486,
+    kSwapHDCountOffsetX = 2,
+    kSwapHDCountOffsetY = 21,
+    kSwapHDMoveButtonOffsetX = -3,
+    kSwapHDMoveButtonOffsetY = SMALL_STACK_ICON_SIZE + 1,
+
+    // The two rows of three buttons between the heroes: to the right,
+    // exchange, to the left.
+    kSwapHDCentreX = 325,
+    kSwapTallCentreX = kSwapHDCentreX + kSwapTallColumnShift,
+    kSwapHDExchangeOffsetX = 52,
+    kSwapHDGiveLeftOffsetX = 100,
+    kSwapHDArtifactButtonsY = 154,
+    kSwapTallArtifactButtonsY = 205,
+
+    // The backpacks' icons and arrows, the buttons that open the backpack
+    // windows, and the buttons beside the status line.
+    kSwapHDBackpackY = 515,
+    kSwapTallBackpackY = kSwapHDBackpackY + kSwapTallLowerShift,
+    kSwapHDBackpackButtonY = 524,
+    kSwapTallBackpackButtonY = kSwapHDBackpackButtonY + kSwapTallExtraHeight,
+    kSwapHDBottomY = 567,
+    kSwapTallBottomY = kSwapHDBottomY + kSwapTallExtraHeight
+};
+
+// The first frame of each face of the HD edition's buttons; the pressed one
+// follows it. The artifact buttons have a face for the doll alone (Ctrl) and
+// one for the backpack alone (Shift), the move buttons a second face for any
+// modifier.
+enum ESwapButtonFace {
+    kSwapFacePlain = 0,
+    kSwapFaceDoll = 3,
+    kSwapFaceBackpack = 6,
+    kSwapFaceMoveModified = 3
+};
+
 // Each hero has a panel. The center holds their shared primary skill
 // icons, the direction of trade and the chat transcript.
+// The high-resolution layout frames the exchange screen and keeps what
+// was under it.
 TSwapWindow::TSwapWindow(hero* heroes[])
-    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
-                 BACKDROP)
+    : heroWindow(gScreen.originX,
+                 gScreen.originY - (HasTallLayout() ? kSwapTallRaise : 0),
+                 LAYOUT_WIDTH,
+                 LAYOUT_HEIGHT + (HasTallLayout() ? kSwapTallExtraHeight : 0),
+                 gScreen.highResolutionLayout ? SAVEBACK | FRAMED | DROP_SHADOW
+                                              : BACKDROP)
 {
-    Widgets.reserve(125);
+    const bool hd = HasHDControls();
+    const bool tall = HasTallLayout();
+    Widgets.reserve(hd ? 160 : 125);
 
     const char* backgroundName =
         gpGame->iGameType == GAME_TYPE_SOD ? "trade2.pcx" : "trade.pcx";
+    if (hd)
+        backgroundName = tall ? "trade626.pcx" : "trade3.pcx";
     Widgets.push_back(new bitmapBorder(
         0, 0, width, height, 0, backgroundName, widget::BITMAP_BORDER));
 
+    // In HD's windows the chat ends above the backpack buttons.
     m_chatText = new textWidget(
-        325, 250, 148, 306, NULL, "smalfont.fnt",
+        325, 250, 148, hd ? (tall ? 300 : 272) : 306, NULL, "smalfont.fnt",
         font::CHAT, kSwapChatText, font::BOTTOM_JUSTIFIED);
+    // The HD status line leaves room for the close buttons at its ends.
+    const i32 statusX = hd ? 72 : 4;
+    const i32 statusWidth = hd ? 588 : 724;
+    const char* statusBar = hd ? "HD_TStat.pcx" : "TStatBar.pcx";
+    // The bottom row and the trade arrows of the tall window sit lower.
+    const i32 statusY = tall ? kSwapTallStatusY : kSwapStatusY;
+    const i32 arrowY = tall ? kSwapTallTradeArrowY : kSwapTradeArrowY;
     m_chatEdit = new CSwapManagerChatEdit(
-        4, 578, 724, 18, CHAT_LINE_LIMIT, "", "smalfont.fnt",
-        font::WHITE, font::LEFT_JUSTIFIED, "TStatBar.pcx",
+        statusX, statusY, statusWidth, STATUS_BAR_HEIGHT, CHAT_LINE_LIMIT, "", "smalfont.fnt",
+        font::WHITE, font::LEFT_JUSTIFIED, statusBar,
         0, kSwapChatEdit, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
 
     if (gbRemoteOn && g_swapManager->m_humanPlayerTrade) {
         m_leftArrow = new bitmapBorder(
-            366, 250, 67, 271, 0, "trarrowl.pcx", widget::BITMAP_BORDER);
+            kSwapTradeArrowX, arrowY, kSwapTradeArrowWidth, kSwapTradeArrowHeight,
+            kSwapDecoration, "trarrowl.pcx", widget::BITMAP_BORDER);
         m_rightArrow = new bitmapBorder(
-            366, 250, 67, 271, 0, "trarrowr.pcx", widget::BITMAP_BORDER);
+            kSwapTradeArrowX, arrowY, kSwapTradeArrowWidth, kSwapTradeArrowHeight,
+            kSwapDecoration, "trarrowr.pcx", widget::BITMAP_BORDER);
         Widgets.push_back(m_leftArrow);
         Widgets.push_back(m_rightArrow);
         m_receiveButton = new button(
-            351, 189, 98, 48, kSwapReceiveFromAlly,
+            351, tall ? 241 : 189, 98, 48, kSwapReceiveFromAlly,
             "trrecb.def");
         UpdateArrows();
     } else {
         if (heroes[1]->playerOwner != gpGame->GetLocalPlayerGamePos()) {
             Widgets.push_back(new bitmapBorder(
-                366, 250, 67, 271, 0,
-                "trarrowr.pcx", widget::BITMAP_BORDER));
+                kSwapTradeArrowX, arrowY, kSwapTradeArrowWidth, kSwapTradeArrowHeight,
+                kSwapDecoration, "trarrowr.pcx", widget::BITMAP_BORDER));
         }
         m_leftArrow = NULL;
         m_rightArrow = NULL;
@@ -139,18 +286,19 @@ TSwapWindow::TSwapWindow(hero* heroes[])
 
     Widgets.push_back(m_chatText);
 
-    Widgets.push_back(new iconWidget(
-        384, 17, SMALL_PRIMARY_ICON_SIZE, SMALL_PRIMARY_ICON_SIZE,
-        kSwapRolloverPrimaryIcon0, "pskil32.def", ePriSkillAttack));
-    Widgets.push_back(new iconWidget(
-        384, 53, SMALL_PRIMARY_ICON_SIZE, SMALL_PRIMARY_ICON_SIZE,
-        kSwapRolloverPrimaryIcon1, "pskil32.def", ePriSkillDefense));
-    Widgets.push_back(new iconWidget(
-        384, 89, SMALL_PRIMARY_ICON_SIZE, SMALL_PRIMARY_ICON_SIZE,
-        kSwapRolloverPrimaryIcon2, "pskil32.def", ePriSkillPower));
-    Widgets.push_back(new iconWidget(
-        384, 125, SMALL_PRIMARY_ICON_SIZE, SMALL_PRIMARY_ICON_SIZE,
-        kSwapRolloverPrimaryIcon3, "pskil32.def", ePriSkillKnowledge));
+    // The HD layout stacks smaller primary skill icons more closely.
+    for (i32 primary = 0; primary < kNumPrimarySkills; ++primary) {
+        if (hd)
+            Widgets.push_back(new iconWidget(
+                kSwapHDPrimaryIconX, kSwapHDPrimaryIconY + kSwapHDPrimaryPitch * primary,
+                kSwapHDPrimaryIconSize, kSwapHDPrimaryIconSize,
+                kSwapRolloverPrimaryIcon0 + primary, "pskil21.def", primary));
+        else
+            Widgets.push_back(new iconWidget(
+                384, 17 + kSwapIconPitch * primary, SMALL_PRIMARY_ICON_SIZE,
+                SMALL_PRIMARY_ICON_SIZE, kSwapRolloverPrimaryIcon0 + primary,
+                "pskil32.def", ePriSkillAttack + primary));
+    }
 
     Widgets.push_back(new iconWidget(
         67, 45, SMALL_SPECIALTY_ICON_SIZE, SMALL_SPECIALTY_ICON_SIZE,
@@ -193,9 +341,13 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new button(
         10, 44, 52, 36, kSwapLeftQuestLog,
         "hsbtns4.def"));
-    Widgets.push_back(new button(
-        10, 132, 48, 30, kSwapSplitLeft,
-        "tsbtns.def"));
+    if (hd)
+        Widgets.push_back(new button(
+            kSwapHDLeftButtonX, kSwapHDArmyButtonsY, kSwapHDSplitWidth, kSwapHDSplitHeight,
+            kSwapSplitLeft, "SwSpl.def"));
+    else
+        Widgets.push_back(new button(10, kSwapSplitY, kSwapSplitWidth, kSwapSplitHeight,
+                                     kSwapSplitLeft, "tsbtns.def"));
     Widgets.push_back(new button(
         46, 515, BACKPACK_ARROW_WIDTH, BACKPACK_ARROW_HEIGHT, kSwapLeftBackpackLeft,
         "hsbtns3.def"));
@@ -244,9 +396,13 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new button(
         740, 44, 52, 36, kSwapRightQuestLog,
         "hsbtns4.def"));
-    Widgets.push_back(new button(
-        740, 132, 48, 30, kSwapSplitRight,
-        "tsbtns.def"));
+    if (hd)
+        Widgets.push_back(new button(
+            kSwapHDRightButtonX, kSwapHDArmyButtonsY, kSwapHDSplitWidth, kSwapHDSplitHeight,
+            kSwapSplitRight, "SwSpl.def"));
+    else
+        Widgets.push_back(new button(740, kSwapSplitY, kSwapSplitWidth, kSwapSplitHeight,
+                                     kSwapSplitRight, "tsbtns.def"));
     Widgets.push_back(new button(
         477, 515, BACKPACK_ARROW_WIDTH, BACKPACK_ARROW_HEIGHT, kSwapRightBackpackLeft,
         "hsbtns3.def"));
@@ -681,9 +837,10 @@ TSwapWindow::TSwapWindow(hero* heroes[])
         kSwapRolloverRightSkill7, "secsk32.def"));
 
     Widgets.push_back(new bitmapBorder(
-        4, 578, 724, 18, kSwapStatusBar, "TStatBar.pcx", widget::BITMAP_BORDER));
+        statusX, statusY, statusWidth, STATUS_BAR_HEIGHT, kSwapStatusBar, statusBar,
+        widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
-        4, 578, 724, 18, NULL, "smalfont.fnt",
+        statusX, statusY, statusWidth, STATUS_BAR_HEIGHT, NULL, "smalfont.fnt",
         font::PRIMARY, kSwapStatusText, font::CENTER_JUSTIFIED));
     Widgets.push_back(new button(
         732, 567, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, kSwapTradeRequestDone,
@@ -699,6 +856,288 @@ TSwapWindow::TSwapWindow(hero* heroes[])
             AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
+    }
+    if (hd)
+        ArrangeHDLayout(heroes, tall);
+}
+
+bool TSwapWindow::HasHDControls()
+{
+    return gHDOptions.active && HDSwapWindowExtensions(gScreen.height) != HD_SWAP_ORIGINAL;
+}
+
+bool TSwapWindow::HasTallLayout()
+{
+    return HasHDControls() && gScreen.highResolutionLayout
+        && HDSwapWindowExtensions(gScreen.height) == HD_SWAP_TALL;
+}
+
+static button* NewHDButton(i32 x, i32 y, i32 id, const char* image,
+                           i32 hotkey = KEYCODE_NONE)
+{
+    button* control = new button(x, y, 0, 0, id, image,
+                                 button::eButtonNormal,
+                                 button::eButtonSelected, false, hotkey);
+    control->FitToImage();
+    return control;
+}
+
+// The HD edition's exchange window (trade3.pcx). The armies sit higher
+// with a move button under each slot; between them the whole-army
+// buttons (give right, exchange, give left) and below those the
+// artifact buttons; backpack buttons under the dolls; a shorter status
+// line between the two close buttons:
+//
+//   [quest] name [portrait] att  def  [portrait] name  [quest]
+//   skills .......  ..  spd .. pow .. knw ..   skills .......
+//   [split] army x7         [>>] [<>] [<<]      army x7 [split]
+//           move x7         [>>] [<>] [<<]      move x7
+//      doll                 chat                   doll
+//      < backpack >    [bag]       [bag]      < backpack >
+//   [<close]       status line          [close>] [ok]
+//
+// The tall window (trade626.pcx, 626 rows) spreads the rows apart: the
+// artifact buttons go below the move buttons, and the dolls, backpacks
+// and the bottom row move down by 25 pixels.
+void TSwapWindow::ArrangeHDLayout(hero* heroes[], bool tall)
+{
+    struct TPlace {
+        i32 id;
+        i16 x;
+        i16 y;
+        i16 tallX;
+        i16 tallY;
+        // Given only for a widget whose width changes.
+        i16 width;
+    };
+    static const TPlace places[] = {
+        { kSwapRolloverSpecialtyLeft, 67, kSwapHDStatIconY, 67, kSwapTallStatIconY },
+        { kSwapRolloverExperienceLeft, 103, kSwapHDStatIconY, 103, kSwapTallStatIconY },
+        { kSwapRolloverSpellPointsLeft, 139, kSwapHDStatIconY, 139, kSwapTallStatIconY },
+        { kSwapRolloverMoraleLeft, 176, kSwapHDStatIconY, 176, kSwapTallStatIconY },
+        { kSwapRolloverLuckLeft, 212, kSwapHDStatIconY, 212, kSwapTallStatIconY },
+        { kSwapRolloverSpecialtyRight, 557, kSwapHDStatIconY, 557, kSwapTallStatIconY },
+        { kSwapRolloverExperienceRight, 593, kSwapHDStatIconY, 593, kSwapTallStatIconY },
+        { kSwapRolloverSpellPointsRight, 629, kSwapHDStatIconY, 629, kSwapTallStatIconY },
+        { kSwapRolloverMoraleRight, 666, kSwapHDStatIconY, 666, kSwapTallStatIconY },
+        { kSwapRolloverLuckRight, 702, kSwapHDStatIconY, 702, kSwapTallStatIconY },
+        { kSwapLeftExperience, 103, kSwapHDStatValueY, 103, kSwapTallStatValueY },
+        { kSwapLeftSpellPoints, 139, kSwapHDStatValueY, 139, kSwapTallStatValueY },
+        { kSwapRightExperience, 593, kSwapHDStatValueY, 593, kSwapTallStatValueY },
+        { kSwapRightSpellPoints, 629, kSwapHDStatValueY, 629, kSwapTallStatValueY },
+        { kSwapLeftHeroName, 25, kSwapHDNameY, 25, kSwapTallNameY, kSwapHDNameWidth },
+        { kSwapRightHeroName, 551, kSwapHDNameY, 551, kSwapTallNameY, kSwapHDNameWidth },
+        { kSwapLeftQuestLog, kSwapHDLeftButtonX, kSwapHDQuestLogY,
+          kSwapHDLeftButtonX, kSwapTallQuestLogY },
+        { kSwapRightQuestLog, kSwapHDRightButtonX, kSwapHDQuestLogY,
+          kSwapTallRightButtonX, kSwapTallQuestLogY },
+        { kSwapSplitLeft, kSwapHDLeftButtonX, kSwapHDArmyButtonsY,
+          kSwapHDLeftButtonX, kSwapTallArmyButtonsY },
+        { kSwapSplitRight, kSwapHDRightButtonX, kSwapHDArmyButtonsY,
+          kSwapTallRightButtonX, kSwapTallArmyButtonsY },
+        { kSwapRolloverHeroLeft, 257, kSwapHDPortraitY, 257, kSwapTallPortraitY },
+        { kSwapRolloverHeroRight, 485, kSwapHDPortraitY,
+          485 + kSwapTallColumnShift, kSwapTallPortraitY },
+        { kSwapLeftBackpackLeft, 46, kSwapHDBackpackY, 43, kSwapTallBackpackY },
+        { kSwapLeftBackpackRight, 299, kSwapHDBackpackY, 298, kSwapTallBackpackY },
+        { kSwapRightBackpackLeft, 477, kSwapHDBackpackY, 481, kSwapTallBackpackY },
+        { kSwapRightBackpackRight, 730, kSwapHDBackpackY, 736, kSwapTallBackpackY },
+        { kSwapTradeRequestDone, 733, kSwapHDBottomY, 733, kSwapTallBottomY }
+    };
+    const size_t firstNew = Widgets.size();
+    i32 i;
+    for (i = 0; i < i32(sizeof(places) / sizeof(places[0])); ++i) {
+        widget* placed = GetWidget(places[i].id);
+        if (!placed)
+            continue;
+        placed->x = tall ? places[i].tallX : places[i].x;
+        placed->y = tall ? places[i].tallY : places[i].y;
+        if (places[i].width)
+            placed->width = places[i].width;
+    }
+    for (i = 0; i < kNumPrimarySkills; ++i) {
+        widget* icon = GetWidget(kSwapRolloverPrimaryIcon0 + i);
+        icon->x = static_cast<i16>(tall ? kSwapTallPrimaryIconX : kSwapHDPrimaryIconX);
+        icon->y = static_cast<i16>((tall ? kSwapTallPrimaryIconY : kSwapHDPrimaryIconY)
+                                   + kSwapHDPrimaryPitch * i);
+        widget* left = GetWidget(kSwapRolloverLeftPrimary0 + i);
+        widget* right = GetWidget(kSwapRolloverRightPrimary0 + i);
+        left->x = 323;
+        right->x = 420;
+        left->y = right->y = static_cast<i16>(
+            (tall ? kSwapTallPrimaryValueY : kSwapHDPrimaryValueY) + kSwapHDPrimaryPitch * i);
+        left->width = right->width = 58;
+    }
+    const i32 rightShift = tall ? i32(kSwapTallColumnShift) : 0;
+    const i32 armyY = tall ? kSwapTallArmyY : kSwapHDArmyY;
+    for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        widget* icon = GetWidget(kSwapRolloverLeftArmy0 + i);
+        icon->x = static_cast<i16>(kSwapHDLeftArmyX + kSwapIconPitch * i);
+        icon->y = static_cast<i16>(armyY);
+        icon = GetWidget(kSwapRolloverRightArmy0 + i);
+        icon->x = static_cast<i16>(kSwapHDRightArmyX + rightShift + kSwapIconPitch * i);
+        icon->y = static_cast<i16>(armyY);
+        widget* count = GetWidget(kSwapRolloverLeftArmyCount0 + i);
+        count->x = static_cast<i16>(
+            kSwapHDLeftArmyX + kSwapHDCountOffsetX + kSwapIconPitch * i);
+        count->y = static_cast<i16>(armyY + kSwapHDCountOffsetY);
+        count = GetWidget(kSwapRolloverRightArmyCount0 + i);
+        count->x = static_cast<i16>(
+            kSwapHDRightArmyX + kSwapHDCountOffsetX + rightShift + kSwapIconPitch * i);
+        count->y = static_cast<i16>(armyY + kSwapHDCountOffsetY);
+        Widgets.push_back(NewHDButton(
+            kSwapHDLeftArmyX + kSwapHDMoveButtonOffsetX + kSwapIconPitch * i,
+            armyY + kSwapHDMoveButtonOffsetY, kSwapMoveLeftStack0 + i, "mov1rm.def"));
+        Widgets.push_back(NewHDButton(
+            kSwapHDRightArmyX + kSwapHDMoveButtonOffsetX + rightShift + kSwapIconPitch * i,
+            armyY + kSwapHDMoveButtonOffsetY, kSwapMoveRightStack0 + i, "mov1lm.def"));
+    }
+    for (i = 0; i < kNumSecSkillsPerHero; ++i) {
+        widget* skill = GetWidget(kSwapRolloverLeftSkill0 + i);
+        skill->x = static_cast<i16>(31 + kSwapIconPitch * i);
+        skill->y = static_cast<i16>(tall ? kSwapTallSkillY : kSwapHDSkillY);
+        skill = GetWidget(kSwapRolloverRightSkill0 + i);
+        skill->x = static_cast<i16>(485 + rightShift + kSwapIconPitch * i);
+        skill->y = static_cast<i16>(tall ? kSwapTallSkillY : kSwapHDSkillY);
+    }
+    // The dolls and the backpacks of the tall window.
+    const i32 backpackPlaces =
+        kSwapRolloverLeftBackpack4 - kSwapRolloverLeftBackpack0 + 1;
+    if (tall) {
+        for (i = 0; i < kNumArtifactSlots; ++i) {
+            // The left hero's two sets come first.
+            const i32 leftSets = 2;
+            const i32 ids[] = {
+                kSwapRolloverLeftArtifact0, kSwapLeftArtifactUnderlay0,
+                kSwapRolloverRightArtifact0, kSwapRightArtifactUnderlay0
+            };
+            for (i32 set = 0; set < i32(sizeof(ids) / sizeof(ids[0])); ++set) {
+                widget* slot = GetWidget(ids[set] + i);
+                if (!slot)
+                    continue;
+                slot->x = static_cast<i16>(
+                    slot->x + (set < leftSets ? kSwapTallLeftDollShift
+                                              : kSwapTallRightDollShift));
+                slot->y = static_cast<i16>(slot->y + kSwapTallLowerShift);
+            }
+        }
+        for (i = 0; i < 2 * backpackPlaces; ++i) {
+            widget* place = GetWidget(kSwapRolloverLeftBackpack0 + i);
+            if (i >= backpackPlaces)
+                place->x = static_cast<i16>(place->x + kSwapTallRightBackpackShift);
+            place->y = static_cast<i16>(place->y + kSwapTallLowerShift);
+        }
+    }
+
+    const i32 centreX = tall ? kSwapTallCentreX : kSwapHDCentreX;
+    const i32 armyButtonsY = tall ? kSwapTallArmyButtonsY : kSwapHDArmyButtonsY;
+    const i32 artifactButtonsY =
+        tall ? kSwapTallArtifactButtonsY : kSwapHDArtifactButtonsY;
+    Widgets.push_back(NewHDButton(centreX, armyButtonsY, kSwapGiveArmyRight,
+                                  "SwCMR.def"));
+    Widgets.push_back(NewHDButton(centreX + kSwapHDExchangeOffsetX, armyButtonsY,
+                                  kSwapExchangeArmies, "SwXCh.def", KEYCODE_F10));
+    Widgets.push_back(NewHDButton(centreX + kSwapHDGiveLeftOffsetX, armyButtonsY,
+                                  kSwapGiveArmyLeft, "SwCML.def"));
+    Widgets.push_back(NewHDButton(centreX, artifactButtonsY,
+                                  kSwapGiveArtifactsRight, "SwAMR_M.def"));
+    Widgets.push_back(NewHDButton(centreX + kSwapHDExchangeOffsetX, artifactButtonsY,
+                                  kSwapExchangeArtifacts, "SwXCh.def", KEYCODE_F11));
+    Widgets.push_back(NewHDButton(centreX + kSwapHDGiveLeftOffsetX, artifactButtonsY,
+                                  kSwapGiveArtifactsLeft, "SwAML_M.def"));
+    Widgets.push_back(NewHDButton(
+        tall ? 324 : 322, tall ? kSwapTallBackpackButtonY : kSwapHDBackpackButtonY,
+        kSwapLeftBackpackButton, "bckpck.def"));
+    Widgets.push_back(NewHDButton(
+        424, tall ? kSwapTallBackpackButtonY : kSwapHDBackpackButtonY,
+        kSwapRightBackpackButton, "bckpck.def"));
+    const i32 bottomY = tall ? kSwapTallBottomY : kSwapHDBottomY;
+    Widgets.push_back(NewHDButton(666, bottomY, kSwapCloseSelectRight, "SwFR.def",
+                                  KEYCODE_RIGHT));
+    button* closeLeft = NewHDButton(4, bottomY, kSwapCloseSelectLeft, "SwFL.def",
+                                    KEYCODE_LEFT);
+    closeLeft->set_hotkey(KEYCODE_ESCAPE);
+    Widgets.push_back(closeLeft);
+    for (size_t added = firstNew; added < Widgets.size(); ++added)
+        AddWidget(Widgets[added], APPEND_PRIORITY);
+
+    // Without a network trade between two humans, the local player gives
+    // from the left. The right hero's artifacts can also be given back in
+    // a hotseat game between humans.
+    if (m_leftArrow) {
+        UpdateArrows();
+        return;
+    }
+    const i32 local = gpGame->GetLocalPlayerGamePos();
+    const bool hotseatHuman = iMPNetProtocol == MP_HOTSEAT
+        && gpGame->IsHuman(heroes[kSwapSelectRight]->playerOwner);
+    if (heroes[kSwapSelectRight]->playerOwner != local) {
+        for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
+            SetHDButtonEnabled(kSwapMoveRightStack0 + i, false);
+        SetHDButtonEnabled(kSwapGiveArmyLeft, false);
+        if (!hotseatHuman) {
+            SetHDButtonEnabled(kSwapGiveArtifactsLeft, false);
+            SetHDButtonEnabled(kSwapRightBackpackButton, false);
+        }
+    }
+    if (heroes[kSwapSelectLeft]->playerOwner != heroes[kSwapSelectRight]->playerOwner) {
+        SetHDButtonEnabled(kSwapCloseSelectRight, false);
+        SetHDButtonEnabled(kSwapExchangeArmies, false);
+        if (!hotseatHuman)
+            SetHDButtonEnabled(kSwapExchangeArtifacts, false);
+    }
+}
+
+void TSwapWindow::SetHDButtonEnabled(i32 id, bool enable)
+{
+    widget* control = GetWidget(id);
+    if (control)
+        control->enable(enable);
+}
+
+// In a network trade between two humans only the giving side's buttons
+// work.
+void TSwapWindow::EnableGiveButtons(i32 side, bool enable)
+{
+    const i32 first =
+        side == kSwapSelectLeft ? kSwapMoveLeftStack0 : kSwapMoveRightStack0;
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
+        SetHDButtonEnabled(first + i, enable);
+    SetHDButtonEnabled(side == kSwapSelectLeft ? kSwapGiveArmyRight : kSwapGiveArmyLeft,
+                       enable);
+    SetHDButtonEnabled(side == kSwapSelectLeft ? kSwapGiveArtifactsRight
+                                               : kSwapGiveArtifactsLeft, enable);
+    SetHDButtonEnabled(side == kSwapSelectLeft ? kSwapLeftBackpackButton
+                                               : kSwapRightBackpackButton, enable);
+}
+
+void TSwapWindow::ShowButtonFace(i32 id, i32 face)
+{
+    button* control = static_cast<button*>(GetWidget(id));
+    if (!control)
+        return;
+    control->SetFrames(face, face + 1);
+    control->send_message(widget::WIDGET_DRAW, 0);
+    control->force_update();
+}
+
+// Shift alone shows the backpack face of the artifact buttons, Ctrl alone
+// the doll face, and any modifier the move buttons' second face. Only the
+// buttons are drawn: the status line stays.
+void TSwapWindow::ShowModifierFaces(i32 qualifier)
+{
+    const bool shift = (qualifier & MESSAGE_MODIFIER_SHIFT) != 0;
+    const bool ctrl = (qualifier & MESSAGE_MODIFIER_CONTROL) != 0;
+    const bool any = shift || ctrl || (qualifier & MESSAGE_MODIFIER_ALT) != 0;
+    const i32 face = shift == ctrl ? kSwapFacePlain
+                                   : shift ? kSwapFaceBackpack : kSwapFaceDoll;
+    ShowButtonFace(kSwapGiveArtifactsRight, face);
+    ShowButtonFace(kSwapGiveArtifactsLeft, face);
+    for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        ShowButtonFace(kSwapMoveLeftStack0 + i,
+                       any ? kSwapFaceMoveModified : kSwapFacePlain);
+        ShowButtonFace(kSwapMoveRightStack0 + i,
+                       any ? kSwapFaceMoveModified : kSwapFacePlain);
     }
 }
 
@@ -741,6 +1180,11 @@ void TSwapWindow::UpdateArrows()
             }
             m_receiveButton->enable(false);
         }
+    }
+    if (m_leftArrow && HasHDControls()) {
+        const bool leftIsLocal = g_swapManager->IsLeftHero();
+        EnableGiveButtons(kSwapSelectLeft, leftIsLocal);
+        EnableGiveButtons(kSwapSelectRight, !leftIsLocal);
     }
 }
 
@@ -791,15 +1235,11 @@ public:
             break;
 
         default:
-            // Retail bug: the base handler normally deletes this message.
-            // The common cleanup below then deletes it again. If a popup
-            // defers a host change, cleanup frees the pending message.
-#if HOMM3_FIX_BUGS
+            // The base handler takes the message: it deletes it, or keeps
+            // a host change pending while a popup is open. The original
+            // went on to the cleanup below, which deleted the message a
+            // second time or freed the pending one.
             return CNetMsgHandler::HandleNetMsg(pNetMsg);
-#else
-            CNetMsgHandler::HandleNetMsg(pNetMsg);
-            break;
-#endif
         }
 
         if (pNetMsg)
@@ -823,6 +1263,7 @@ swapManager::swapManager(hero* leftHero, hero* rightHero)
     m_destinationArmySlot = -1;
     m_givingToAlly = true;
     m_humanPlayerTrade = false;
+    m_selectRightHero = false;
     if (gbRemoteOn
         && leftHero->playerOwner != rightHero->playerOwner
         && gpGame->IsHuman(leftHero->playerOwner)
@@ -1016,12 +1457,18 @@ void swapManager::Close()
 // of creature. An ordinary move highlights just the selected stack.
 void swapManager::DrawSelector()
 {
-    // Never read.
-    // Only the stored copies go unused. The drawing code uses each
-    // coordinate and the slot width as immediate constants.
-    const i16 kLeftArmyX = 0x43;
-    const i16 kRightArmyX = 0x1e5;
-    const i16 kArmyY = 0x83;
+    // The selection frames are drawn on the exchange window.
+    TScreenView view(*m_parent);
+    // The frames follow the army icons, which the HD layout moves. They
+    // sit 4 pixels left of an icon and 2 above it, in the HD edition 3
+    // and 3.
+    const widget* leftArmy = m_parent->GetWidget(kSwapRolloverLeftArmy0);
+    const widget* rightArmy = m_parent->GetWidget(kSwapRolloverRightArmy0);
+    const i16 hdShift = TSwapWindow::HasHDControls() ? 1 : 0;
+    const i16 kFrameRim = 2;
+    const i16 kLeftArmyX = static_cast<i16>(leftArmy->x - kFrameRim + hdShift);
+    const i16 kRightArmyX = static_cast<i16>(rightArmy->x - kFrameRim + hdShift);
+    const i16 kArmyY = static_cast<i16>(leftArmy->y - hdShift);
     const i16 kSlotSize = 0x24;
     i32 x = 0;
     i32 y = 0;
@@ -1046,9 +1493,9 @@ void swapManager::DrawSelector()
                     x = armyX + slot * kSlotSize - 2;
                     y = kArmyY - 2;
                     m_border->Draw(0, 0, kSlotSize, kSlotSize,
-                                 gpWindowManager->screenBitmap,
+                                 &view,
                                  x, y, true);
-                    gpWindowManager->UpdateScreen(x, y, kSlotSize, kSlotSize);
+                    view.Update(x, y, kSlotSize, kSlotSize);
                 }
                 armyX = kRightArmyX;
             }
@@ -1076,28 +1523,26 @@ void swapManager::DrawSelector()
                 }
                 break;
             }
-            m_border->Draw(0, 0, kSlotSize, kSlotSize, gpWindowManager->screenBitmap,
+            m_border->Draw(0, 0, kSlotSize, kSlotSize, &view,
                          x, y, true);
-            gpWindowManager->UpdateScreen(x, y, kSlotSize, kSlotSize);
+            view.Update(x, y, kSlotSize, kSlotSize);
         }
     }
 }
 
-void swapManager::update_artifact_widget(i32 id, TArtifact artifact)
+void swapManager::update_artifact_widget(i32 id, const type_artifact& artifact)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = id;
-    if (artifact == eArtifactNone)
+    if (artifact.type == eArtifactNone)
     {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     }
     else
     {
-        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.extra = artifact;
-        m_parent->BroadcastMessage(msg);
+        SetArtifactIcon(*m_parent, id, artifact);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     }
@@ -1109,8 +1554,8 @@ void swapManager::update_artifact_widget(i32 id, TArtifact artifact)
 // underneath the highlight.
 void swapManager::UpdateSlot(i32 iHero, TArtifactSlot slot)
 {
-    TArtifact artifact = m_heroes[iHero]->get_artifact(slot).type;
-    if (artifact == eArtifactNone)
+    type_artifact artifact = m_heroes[iHero]->get_artifact(slot);
+    if (artifact.type == eArtifactNone)
     {
         i32 type = akArtifactSlotTraits[slot].m_type;
         u32 remaining = m_heroes[iHero]->getLockedSlotCount(type);
@@ -1124,7 +1569,7 @@ void swapManager::UpdateSlot(i32 iHero, TArtifactSlot slot)
                     continue;
                 if (i == slot)
                 {
-                    artifact = TArtifact(ARTIFACT_LOCKED_FRAME);
+                    artifact.type = TArtifact(ARTIFACT_LOCKED_FRAME);
                     break;
                 }
                 if (m_heroes[iHero]->get_artifact(TArtifactSlot(i)).type == eArtifactNone
@@ -1184,9 +1629,7 @@ void swapManager::UpdateBackpackItem(i32 iHero, i32 i)
     }
     else
     {
-        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.extra = artifact.type;
-        m_parent->BroadcastMessage(msg);
+        SetArtifactIcon(*m_parent, msg.codeY, artifact);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     }
@@ -1223,8 +1666,510 @@ void swapManager::UpdateBackpack(i32 iHero)
     m_parent->BroadcastMessage(msg);
 }
 
-void swapManager::HandleMonster(i32 iHero, i32 iMonster, i32 bRightMouse, bool bShift)
+void swapManager::Refresh()
 {
+    UpdateBackpack(kSwapSelectLeft);
+    UpdateBackpack(kSwapSelectRight);
+    Reset();
+    SendHeroUpdate();
+    Update();
+    DrawSwapWin();
+}
+
+// A Shift click that names a second slot for the selected stack, empty
+// or of the same creature, stays the game's split.
+static bool CompletesSplit(const swapManager& manager, i32 iHero, i32 slot,
+                           i32 qualifier)
+{
+    if (manager.m_armySelectionPending != kSwapArmySourceSelected
+        || manager.m_sourceHeroIndex < 0 || manager.m_sourceArmySlot < 0
+        || !(qualifier & MESSAGE_MODIFIER_SHIFT)
+        || (manager.m_sourceHeroIndex == iHero
+            && manager.m_sourceArmySlot == slot))
+        return false;
+    TCreatureType selected = manager.m_heroes[manager.m_sourceHeroIndex]
+        ->heroArmy.armies[manager.m_sourceArmySlot];
+    TCreatureType target = manager.m_heroes[iHero]->heroArmy.armies[slot];
+    return target == eCreatureNone || target == selected;
+}
+
+bool swapManager::DoArmyShortcut(i32 iHero, i32 slot, i32 qualifier)
+{
+    if (!TSwapWindow::HasHDControls() || !CanModHero(iHero)
+        || CompletesSplit(*this, iHero, slot, qualifier))
+        return false;
+    if (!ArmyShortcutClick(qualifier, &m_heroes[iHero]->heroArmy, slot,
+                           &m_heroes[1 - iHero]->heroArmy, true, NO_ARMY_SLOT))
+        return false;
+    Refresh();
+    return true;
+}
+
+bool swapManager::CanModBoth()
+{
+    return CanModHero(kSwapSelectLeft) && CanModHero(kSwapSelectRight);
+}
+
+// Every stack goes to the other hero, strongest first; the giver keeps
+// one creature of the selected slot's stack, or of the weakest stack.
+void swapManager::GiveArmy(i32 from)
+{
+    if (!CanModHero(from))
+        return;
+    m_heroes[from]->heroArmy.MoveArmy(m_heroes[1 - from]->heroArmy,
+                                      GetArmyShortcutLanding(), true,
+                                      m_sourceArmySlot);
+    Refresh();
+}
+
+// The move button under a slot: the stack (all but one creature when
+// it is the hero's only one); Alt everything but one creature of it;
+// Ctrl one creature into an empty slot; Shift one creature onto the
+// largest stack of its kind.
+void swapManager::MoveStackButton(i32 from, i32 slot, i32 qualifier)
+{
+    if (!CanModHero(from))
+        return;
+    armyGroup& army = m_heroes[from]->heroArmy;
+    armyGroup& other = m_heroes[1 - from]->heroArmy;
+    if (qualifier & MESSAGE_MODIFIER_ALT)
+        army.MoveArmy(other, GetArmyShortcutLanding(), true, slot);
+    else if (qualifier & MESSAGE_MODIFIER_CONTROL)
+        army.MoveOne(slot, other);
+    else if (qualifier & MESSAGE_MODIFIER_SHIFT)
+        army.GiveOne(slot, other);
+    else
+        army.MoveStack(slot, other, GetArmyShortcutLanding(), true);
+    Refresh();
+}
+
+static bool IsMiscSlot(i32 slot)
+{
+    return (slot >= eArtifactSlotMisc1 && slot <= eArtifactSlotMisc4)
+        || slot == eArtifactSlotMisc5;
+}
+
+static bool IsWarMachineSlot(i32 slot)
+{
+    return slot >= eArtifactSlotWarMachine1 && slot <= eArtifactSlotWarMachine3;
+}
+
+static const i32 NO_FREE_SLOT = -1;
+
+// A free doll slot of the same kind on the receiver, or NO_FREE_SLOT: the
+// same slot, either ring, or any free miscellaneous slot (the fifth only in
+// Shadow of Death games, where it exists).
+static i32 FindFreeSlotLike(const hero& receiver, TArtifact artifact, i32 slot)
+{
+    for (i32 candidate = 0; candidate < kNumArtifactSlots; ++candidate) {
+        if (candidate == eArtifactSlotMisc5 && gpGame->iGameType < GAME_TYPE_SOD)
+            continue;
+        bool sameKind = candidate == slot;
+        if (slot == eArtifactSlotRightRing || slot == eArtifactSlotLeftRing)
+            sameKind = candidate == eArtifactSlotRightRing
+                || candidate == eArtifactSlotLeftRing;
+        else if (IsMiscSlot(slot))
+            sameKind = IsMiscSlot(candidate);
+        if (sameKind
+            && receiver.get_artifact(TArtifactSlot(candidate)).type == eArtifactNone
+            && receiver.can_equip_artifact(artifact, TArtifactSlot(candidate)))
+            return candidate;
+    }
+    return NO_FREE_SLOT;
+}
+
+// Without Shift the doll's artifacts go to free slots of the same kind,
+// else to the backpack (war machines stay); without Ctrl the backpack
+// follows, as far as there is room. The catapult and the spell book
+// stay. No combination is offered.
+void swapManager::GiveArtifacts(i32 from, i32 qualifier)
+{
+    if (!CanModHero(from))
+        return;
+    hero* giver = m_heroes[from];
+    hero* receiver = m_heroes[1 - from];
+    if (!(qualifier & MESSAGE_MODIFIER_SHIFT)) {
+        for (i32 slot = 0; slot < kNumArtifactSlots; ++slot) {
+            if (slot == eArtifactSlotWarMachine4 || slot == eArtifactSlotSpellbook)
+                continue;
+            type_artifact artifact = giver->get_artifact(TArtifactSlot(slot));
+            if (artifact.type == eArtifactNone)
+                continue;
+            i32 target = FindFreeSlotLike(*receiver, artifact.type, slot);
+            if (target != NO_FREE_SLOT) {
+                receiver->equip_artifact(artifact, TArtifactSlot(target));
+                giver->remove_artifact(TArtifactSlot(slot));
+            } else if (!IsWarMachineSlot(slot)
+                       && !receiver->is_backpack_full()
+                       && receiver->add_to_backpack(artifact)) {
+                giver->remove_artifact(TArtifactSlot(slot));
+            }
+        }
+    }
+    if (!(qualifier & MESSAGE_MODIFIER_CONTROL))
+        giver->give_backpack(*receiver);
+    Refresh();
+}
+
+// Without Shift the dolls trade places slot by slot (the spell books
+// stay); without Ctrl the backpacks do.
+void swapManager::ExchangeArtifacts(i32 qualifier)
+{
+    if (!CanModBoth())
+        return;
+    hero* left = m_heroes[kSwapSelectLeft];
+    hero* right = m_heroes[kSwapSelectRight];
+    if (!(qualifier & MESSAGE_MODIFIER_SHIFT)) {
+        type_artifact leftDoll[kNumArtifactSlots];
+        type_artifact rightDoll[kNumArtifactSlots];
+        i32 slot;
+        for (slot = 0; slot < kNumArtifactSlots; ++slot) {
+            if (slot == eArtifactSlotSpellbook)
+                continue;
+            leftDoll[slot] = left->get_artifact(TArtifactSlot(slot));
+            rightDoll[slot] = right->get_artifact(TArtifactSlot(slot));
+            left->remove_artifact(TArtifactSlot(slot));
+            right->remove_artifact(TArtifactSlot(slot));
+        }
+        for (slot = 0; slot < kNumArtifactSlots; ++slot) {
+            if (slot == eArtifactSlotSpellbook)
+                continue;
+            if (rightDoll[slot].type != eArtifactNone)
+                left->equip_artifact(rightDoll[slot], TArtifactSlot(slot));
+            if (leftDoll[slot].type != eArtifactNone)
+                right->equip_artifact(leftDoll[slot], TArtifactSlot(slot));
+        }
+    }
+    if (!(qualifier & MESSAGE_MODIFIER_CONTROL))
+        left->swap_backpack(*right);
+    Refresh();
+}
+
+bool swapManager::OnHDButton(i32 id, i32 qualifier, i32& exitFlag)
+{
+    if (id >= kSwapMoveLeftStack0
+        && id < kSwapMoveLeftStack0 + armyGroup::ARMY_GROUP_SLOT_COUNT) {
+        MoveStackButton(kSwapSelectLeft, id - kSwapMoveLeftStack0, qualifier);
+        return true;
+    }
+    if (id >= kSwapMoveRightStack0
+        && id < kSwapMoveRightStack0 + armyGroup::ARMY_GROUP_SLOT_COUNT) {
+        MoveStackButton(kSwapSelectRight, id - kSwapMoveRightStack0, qualifier);
+        return true;
+    }
+    switch (id) {
+    case kSwapGiveArmyRight:
+        GiveArmy(kSwapSelectLeft);
+        return true;
+    case kSwapGiveArmyLeft:
+        GiveArmy(kSwapSelectRight);
+        return true;
+    case kSwapExchangeArmies:
+        if (CanModBoth()) {
+            m_heroes[kSwapSelectLeft]->heroArmy.SwapArmies(m_heroes[kSwapSelectRight]->heroArmy);
+            Refresh();
+        }
+        return true;
+    case kSwapGiveArtifactsRight:
+        GiveArtifacts(kSwapSelectLeft, qualifier);
+        return true;
+    case kSwapGiveArtifactsLeft:
+        GiveArtifacts(kSwapSelectRight, qualifier);
+        return true;
+    case kSwapExchangeArtifacts:
+        ExchangeArtifacts(qualifier);
+        return true;
+    case kSwapCloseSelectRight:
+        if (CanModHero(kSwapSelectRight))
+            m_selectRightHero = true;
+        // Then close as Done does.
+        if (gbRemoteOn && gpCurPlayer->IsLocalHuman() && m_humanPlayerTrade)
+            SendTradeRequestDone();
+        exitFlag = true;
+        return true;
+    case kSwapCloseSelectLeft:
+        if (gbRemoteOn && gpCurPlayer->IsLocalHuman() && m_humanPlayerTrade)
+            SendTradeRequestDone();
+        exitFlag = true;
+        return true;
+    case kSwapLeftBackpackButton:
+        OpenBackpackWindow(kSwapSelectLeft);
+        return true;
+    case kSwapRightBackpackButton:
+        OpenBackpackWindow(kSwapSelectRight);
+        return true;
+    }
+    return false;
+}
+
+// Modifier clicks on a doll slot of a hero the player may change: Shift
+// opens the artifact picker, Alt puts the artifact in this hero's
+// backpack, Ctrl gives it to the other hero (on the doll when it fits,
+// else in the backpack). A plain click on the spell book opens it to
+// read.
+bool swapManager::OnHDArtifactClick(i32 side, i32 slot, i32 qualifier)
+{
+    if (!TSwapWindow::HasHDControls() || !CanModHero(side))
+        return false;
+    if (qualifier & MESSAGE_MODIFIER_SHIFT) {
+        OpenArtifactPicker(side, slot);
+        return true;
+    }
+    hero* owner = m_heroes[side];
+    hero* other = m_heroes[1 - side];
+    if (slot == eArtifactSlotSpellbook) {
+        if (owner->get_artifact(eArtifactSlotSpellbook).type == eArtifactNone)
+            return false;
+        TSpellbookWindow book(*owner, NULL, TSpellbookWindow::eContextNeither,
+                              owner->get_location_special_terrain());
+        book.DoModal(false);
+        DrawSwapWin();
+        return true;
+    }
+    type_artifact artifact = owner->get_artifact(TArtifactSlot(slot));
+    if (artifact.type == eArtifactNone || slot == eArtifactSlotWarMachine4
+        || holding_artifact.type != eArtifactNone)
+        return false;
+    bool moved = false;
+    if (qualifier & MESSAGE_MODIFIER_ALT) {
+        moved = owner->add_to_backpack(artifact, hero::FIRST_BACKPACK_PLACE);
+    } else if (qualifier & MESSAGE_MODIFIER_CONTROL) {
+        moved = other->can_equip_artifact(artifact.type, eArtifactSlotAny)
+            ? other->equip_artifact(artifact, eArtifactSlotAny)
+            : other->add_to_backpack(artifact, hero::FIRST_BACKPACK_PLACE);
+    }
+    if (!moved)
+        return false;
+    owner->remove_artifact(TArtifactSlot(slot));
+    Refresh();
+    return true;
+}
+
+// Modifier clicks on a visible backpack place: Ctrl gives the item to
+// the other hero (on the doll when it fits, else in the backpack),
+// Shift puts it in the other hero's backpack, Alt on this hero's doll.
+bool swapManager::OnHDBackpackClick(i32 side, i32 index, i32 qualifier)
+{
+    if (!TSwapWindow::HasHDControls() || !CanModHero(side)
+        || holding_artifact.type != eArtifactNone)
+        return false;
+    hero* owner = m_heroes[side];
+    hero* other = m_heroes[1 - side];
+    type_artifact artifact = owner->get_backpack(index);
+    if (artifact.type == eArtifactNone)
+        return false;
+    bool moved = false;
+    if (qualifier & MESSAGE_MODIFIER_CONTROL) {
+        moved = other->can_equip_artifact(artifact.type, eArtifactSlotAny)
+            ? other->equip_artifact(artifact, eArtifactSlotAny)
+            : other->add_to_backpack(artifact, hero::FIRST_BACKPACK_PLACE);
+    } else if (qualifier & MESSAGE_MODIFIER_SHIFT) {
+        moved = other->add_to_backpack(artifact, hero::FIRST_BACKPACK_PLACE);
+    } else if (qualifier & MESSAGE_MODIFIER_ALT) {
+        moved = owner->can_equip_artifact(artifact.type, eArtifactSlotAny)
+            && owner->equip_artifact(artifact, eArtifactSlotAny);
+    }
+    if (!moved)
+        return false;
+    owner->remove_backpack_artifact(static_cast<i16>(index));
+    Refresh();
+    return true;
+}
+
+// The backpack window opens over the hero's half of the window. A plain
+// click on a place picks its item up or drops the held artifact there
+// and closes it; Ctrl, Shift and Alt move the item as on the backpack
+// places of the exchange window and keep it open.
+void swapManager::OpenBackpackWindow(i32 side)
+{
+    hero& owner = *m_heroes[side];
+    const i32 margin = 8;
+    const i32 rightOffset = LAYOUT_WIDTH - 2 * margin - BACKPACK_WINDOW_WIDTH;
+    const i32 x = m_parent->x + margin + rightOffset * side;
+    const i32 y = m_parent->y + m_parent->height - (BACKPACK_WINDOW_HEIGHT + margin);
+    for (;;) {
+        const i32 place = ShowBackpackWindow(x, y, owner, false, true);
+        if (place == BACKPACK_WINDOW_CHANGED) {
+            Refresh();
+            continue;
+        }
+        if (place < 0) {
+            owner.compact_backpack();
+            Refresh();
+            return;
+        }
+        const i32 qualifier = gpInputManager->GetCurrQuals();
+        if (qualifier & (MESSAGE_MODIFIER_CONTROL | MESSAGE_MODIFIER_SHIFT
+                         | MESSAGE_MODIFIER_ALT)) {
+            if (!CanModHero(side) || holding_artifact.type != eArtifactNone
+                || owner.get_backpack(place).type == eArtifactNone) {
+                Refresh();
+                continue;
+            }
+            if (OnHDBackpackClick(side, place, qualifier))
+                continue;
+        }
+        handle_backpack_click(side, place, false);
+        SendHeroUpdate();
+        owner.compact_backpack();
+        Refresh();
+        return;
+    }
+}
+
+// The picker opens with its first cell right below the slot.
+void swapManager::OpenArtifactPicker(i32 side, i32 slot)
+{
+    const widget* slotWidget =
+        m_parent->GetWidget(kSwapRolloverLeftArtifact0 + side * kNumArtifactSlots + slot);
+    if (!slotWidget)
+        return;
+    PickArtifactForSlot(m_parent->x + slotWidget->x - ARTIFACT_PICKER_MARGIN,
+                        m_parent->y + slotWidget->y + slotWidget->height
+                            - ARTIFACT_PICKER_MARGIN,
+                        *m_heroes[side], TArtifactSlot(slot));
+    Refresh();
+}
+
+// The wheel over a hero's half of the window turns a backpack of more
+// than five items, as the arrows under it do: towards the player to the
+// right, away to the left.
+bool swapManager::OnHDWheel(const message& msg)
+{
+    if (msg.codeX == 0 || msg.mouseX < m_parent->x || msg.mouseY < m_parent->y
+        || msg.mouseX >= m_parent->x + m_parent->width
+        || msg.mouseY >= m_parent->y + m_parent->height)
+        return false;
+    const i32 side = msg.mouseX < m_parent->x + m_parent->width / 2
+        ? kSwapSelectLeft : kSwapSelectRight;
+    if (m_heroes[side]->get_number_in_backpack(true) <= g_swapBackpackSlots)
+        return true;
+    if (msg.codeX < 0)
+        m_heroes[side]->rotate_backpack_right();
+    else
+        m_heroes[side]->rotate_backpack_left();
+    UpdateBackpack(side);
+    DrawSwapWin();
+    SendHeroUpdate();
+    return true;
+}
+
+// Combinations come together or apart in the backpack of a hero the
+// player may change; anything else is shown as the game shows it.
+bool swapManager::OnHDBackpackRightClick(i32 side, i32 index)
+{
+    if (!TSwapWindow::HasHDControls() || !CanModHero(side)
+        || holding_artifact.type != eArtifactNone
+        || m_heroes[side]->get_backpack(index).type == eArtifactNone)
+        return false;
+    if (BackpackRightClick(*m_heroes[side], index))
+        Refresh();
+    return true;
+}
+
+// A middle click released on a doll slot opens the picker.
+bool swapManager::OnHDMiddleRelease(const message& msg)
+{
+    const widget* hit = m_parent->findWidgetPtr(msg.mouseX, msg.mouseY);
+    if (!hit || hit->id < kSwapRolloverLeftArtifact0
+        || hit->id > kSwapRolloverRightArtifact18)
+        return false;
+    const i32 side =
+        hit->id > kSwapRolloverLeftArtifact18 ? kSwapSelectRight : kSwapSelectLeft;
+    if (!CanModHero(side))
+        return false;
+    OpenArtifactPicker(side, hit->id - kSwapRolloverLeftArtifact0
+                                 - side * kNumArtifactSlots);
+    return true;
+}
+
+// The texts of the HD edition's buttons depend on the modifiers, so every
+// key writes the one under the pointer again.
+void swapManager::UpdateHDRolloverText(i32 qualifier)
+{
+    i32 x;
+    i32 y;
+    gpMouseManager->MouseCoords(x, y);
+    if (m_parent->m_chatEdit->focus || !m_parent->Contains(x, y))
+        return;
+    const char* text = GetHDRolloverText(m_parent->findWidget(x, y), qualifier);
+    if (text)
+        ShowRolloverText(text);
+}
+
+const char* swapManager::GetHDRolloverText(i32 codeY, i32 qualifier) const
+{
+    static std::string text;
+    const bool shift = (qualifier & MESSAGE_MODIFIER_SHIFT) != 0;
+    const bool ctrl = (qualifier & MESSAGE_MODIFIER_CONTROL) != 0;
+    i32 side = kSwapSelectNone;
+    if (codeY >= kSwapMoveLeftStack0
+        && codeY < kSwapMoveLeftStack0 + armyGroup::ARMY_GROUP_SLOT_COUNT)
+        side = kSwapSelectLeft;
+    else if (codeY >= kSwapMoveRightStack0
+             && codeY < kSwapMoveRightStack0 + armyGroup::ARMY_GROUP_SLOT_COUNT)
+        side = kSwapSelectRight;
+    if (side != kSwapSelectNone) {
+        const armyGroup& army = m_heroes[side]->heroArmy;
+        i32 slot = codeY
+            - (side == kSwapSelectLeft ? kSwapMoveLeftStack0 : kSwapMoveRightStack0);
+        if (army.armies[slot] == eCreatureNone)
+            return NULL;
+        if (qualifier & MESSAGE_MODIFIER_ALT)
+            text = format_string(HDText("SwapMgr.TransferOneAlt",
+                                        "Transfer all creatures except 1 %s"),
+                                 GetArmyName(army.armies[slot],
+                                             CREATURE_NAME_SINGULAR));
+        else
+            text = format_string(
+                HDText("SwapMgr.TransferOne",
+                       "Transfer %s {([Alt] - Transfer all creatures except 1 this)}"),
+                GetArmyName(army.armies[slot]));
+        return text.c_str();
+    }
+    switch (codeY) {
+    case kSwapGiveArmyRight:
+    case kSwapGiveArmyLeft:
+        return HDText("SwapMgr.TransferArmy", "Transfer all creatures");
+    case kSwapExchangeArmies:
+        return HDText("SwapMgr.ExchangeArmy", "Exchange army");
+    case kSwapGiveArtifactsRight:
+    case kSwapGiveArtifactsLeft:
+        if (ctrl)
+            return HDText("SwapMgr.TransferArtsCtrl",
+                          "Transfer artifacts (from doll only)");
+        if (shift)
+            return HDText("SwapMgr.TransferArtsShift",
+                          "Transfer artifacts (from backpack only)");
+        return HDText("SwapMgr.TransferArts",
+                      "Transfer all artifacts {([Ctrl] - from doll only, "
+                      "[Shift] - from backpack only)}");
+    case kSwapExchangeArtifacts:
+        if (ctrl)
+            return HDText("SwapMgr.ExchangeArtsCtrl", "Exchange doll artifacts");
+        if (shift)
+            return HDText("SwapMgr.ExchangeArtsShift",
+                          "Exchange backpack artifacts");
+        return HDText("SwapMgr.ExchangeArts",
+                      "Exchange artifacts {([Ctrl] - from doll only, "
+                      "[Shift] - from backpack only)}");
+    case kSwapCloseSelectRight:
+        return HDText("SwapMgr.HeroR", "Close window. Select right hero");
+    case kSwapCloseSelectLeft:
+        return HDText("SwapMgr.HeroL", "Close window. Select left hero");
+    case kSwapLeftBackpackButton:
+    case kSwapRightBackpackButton:
+        return HDText("OpenBackpack", "Open Backpack");
+    }
+    return NULL;
+}
+
+void swapManager::HandleMonster(i32 iHero, i32 iMonster, i32 bRightMouse,
+                                i32 qualifier)
+{
+    if (!bRightMouse && DoArmyShortcut(iHero, iMonster, qualifier))
+        return;
+    const bool bShift = (qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) != 0;
     if (bRightMouse)
     {
         if (m_heroes[iHero]->heroArmy.armies[iMonster] != eCreatureNone)
@@ -1292,13 +2237,24 @@ void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
     hero* ourHero = m_heroes[side];
     type_artifact old_artifact = ourHero->get_artifact(slot);
 
+    // The equipment of a hero the player cannot change (an allied computer
+    // hero, or the other player's hero in a network trade) a right click only
+    // describes. The game offers to assemble or take apart a combination
+    // artifact of that hero too; the HD mod does nothing at all.
+    if (gHDOptions.active && right_click && !CanModHero(side)) {
+        if (holding_artifact.type == eArtifactNone && old_artifact.type != eArtifactNone
+            && old_artifact.type != eArtifactSpellbook)
+            ourHero->ViewArtifact(old_artifact, right_click);
+        return;
+    }
+
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
             if (right_click) {
                 if (old_artifact.type == eArtifactSpellbook) {
                     NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
                                  NORMAL_DIALOG_POPUP,
-                                 DIALOG_CENTER, hero::HERO_SCREEN_DIALOG_Y);
+                                 DIALOG_CENTER, hero::ScreenDialogY());
                 } else if (gpGame->iGameType >= GAME_TYPE_SOD) {
                     i32 comboType =
                         akArtifactTraits[old_artifact.type].m_comboType;
@@ -1335,9 +2291,7 @@ void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
                 holding_artifact = old_artifact;
                 ourHero->remove_artifact(slot);
                 this->Update();
-                gpMouseManager->SetPointer(
-                    holding_artifact.type,
-                    mouseManager::ARTIFACT_SET);
+                SetArtifactPointer(holding_artifact);
                 Reset();
             }
         }
@@ -1369,9 +2323,7 @@ void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
                 ourHero->offerCombinationArtifactAssembly(slot);
             holding_artifact = old_artifact;
             this->Update();
-            gpMouseManager->SetPointer(
-                holding_artifact.type,
-                mouseManager::ARTIFACT_SET);
+            SetArtifactPointer(holding_artifact);
             Reset();
         }
     }
@@ -1393,9 +2345,7 @@ void swapManager::handle_backpack_click(i32 side, i32 id, bool right_click)
         our_hero->remove_backpack_artifact(id);
         UpdateBackpack(side);
         update_all_slots();
-        gpMouseManager->SetPointer(
-            holding_artifact.type,
-            mouseManager::ARTIFACT_SET);
+        SetArtifactPointer(holding_artifact);
     } else if (!right_click) {
         if (!our_hero->add_to_backpack(holding_artifact, id)) {
             NormalDialog(
@@ -1443,11 +2393,6 @@ i32 swapManager::Main(message& msg)
         rightMouse = true;
     else
         rightMouse = false;
-    bool shift;
-    if (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS)
-        shift = true;
-    else
-        shift = false;
 
     if (g_turnDuration.IsExpired())
     {
@@ -1471,10 +2416,37 @@ i32 swapManager::Main(message& msg)
         }
     }
 
+    if ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
+        && TSwapWindow::HasHDControls())
+    {
+        UpdateHDRolloverText(msg.qualifier);
+        m_parent->ShowModifierFaces(msg.qualifier);
+    }
+    // Q exchanges the armies and the artifacts (Shift: the backpacks
+    // only, Ctrl: the dolls only).
+    if (msg.id == MESSAGE_KEY_UP && msg.codeX == KEYCODE_Q
+        && TSwapWindow::HasHDControls() && !m_parent->m_chatEdit->focus
+        && CanModBoth())
+    {
+        m_heroes[kSwapSelectLeft]->heroArmy.SwapArmies(m_heroes[kSwapSelectRight]->heroArmy);
+        ExchangeArtifacts(msg.qualifier);
+        button::PlayClickSound();
+    }
+
     if (!exitFlag)
     {
         switch (msg.id)
         {
+        case MESSAGE_MOUSE_WHEEL:
+            if (TSwapWindow::HasHDControls())
+                OnHDWheel(msg);
+            break;
+
+        case MESSAGE_MIDDLE_BUTTON_UP:
+            if (TSwapWindow::HasHDControls())
+                OnHDMiddleRelease(msg);
+            break;
+
         case MESSAGE_RIGHT_BUTTON_DOWN:
             if (rightMouse)
                 break;
@@ -1593,6 +2565,10 @@ i32 swapManager::Main(message& msg)
                 case kSwapRolloverLeftArtifact16:
                 case kSwapRolloverLeftArtifact17:
                 case kSwapRolloverLeftArtifact18:
+                    if (!rightMouse && OnHDArtifactClick(
+                            kSwapSelectLeft, msg.codeY - kSwapRolloverLeftArtifact0,
+                            msg.qualifier))
+                        break;
                     handle_artifact_click(
                         0, msg.codeY - kSwapRolloverLeftArtifact0,
                         rightMouse);
@@ -1618,6 +2594,10 @@ i32 swapManager::Main(message& msg)
                 case kSwapRolloverRightArtifact16:
                 case kSwapRolloverRightArtifact17:
                 case kSwapRolloverRightArtifact18:
+                    if (!rightMouse && OnHDArtifactClick(
+                            kSwapSelectRight, msg.codeY - kSwapRolloverRightArtifact0,
+                            msg.qualifier))
+                        break;
                     handle_artifact_click(
                         1, msg.codeY - kSwapRolloverRightArtifact0,
                         rightMouse);
@@ -1629,6 +2609,13 @@ i32 swapManager::Main(message& msg)
                 case kSwapRolloverLeftBackpack2:
                 case kSwapRolloverLeftBackpack3:
                 case kSwapRolloverLeftBackpack4:
+                    if (!rightMouse && OnHDBackpackClick(
+                            kSwapSelectLeft, msg.codeY - kSwapRolloverLeftBackpack0,
+                            msg.qualifier))
+                        break;
+                    if (rightMouse && OnHDBackpackRightClick(
+                            kSwapSelectLeft, msg.codeY - kSwapRolloverLeftBackpack0))
+                        break;
                     handle_backpack_click(
                         0, msg.codeY - kSwapRolloverLeftBackpack0,
                         rightMouse);
@@ -1640,6 +2627,13 @@ i32 swapManager::Main(message& msg)
                 case kSwapRolloverRightBackpack2:
                 case kSwapRolloverRightBackpack3:
                 case kSwapRolloverRightBackpack4:
+                    if (!rightMouse && OnHDBackpackClick(
+                            kSwapSelectRight, msg.codeY - kSwapRolloverRightBackpack0,
+                            msg.qualifier))
+                        break;
+                    if (rightMouse && OnHDBackpackRightClick(
+                            kSwapSelectRight, msg.codeY - kSwapRolloverRightBackpack0))
+                        break;
                     handle_backpack_click(
                         1, msg.codeY - kSwapRolloverRightBackpack0,
                         rightMouse);
@@ -1657,7 +2651,7 @@ i32 swapManager::Main(message& msg)
                     {
                         HandleMonster(
                             0, msg.codeY - kSwapRolloverLeftArmy0,
-                            rightMouse, shift);
+                            rightMouse, msg.qualifier);
                         SendHeroUpdate();
                     }
                     break;
@@ -1673,7 +2667,7 @@ i32 swapManager::Main(message& msg)
                     {
                         HandleMonster(
                             0, msg.codeY - kSwapRolloverLeftArmyCount0,
-                            rightMouse, shift);
+                            rightMouse, msg.qualifier);
                         SendHeroUpdate();
                     }
                     break;
@@ -1689,7 +2683,7 @@ i32 swapManager::Main(message& msg)
                     {
                         HandleMonster(
                             1, msg.codeY - kSwapRolloverRightArmy0,
-                            rightMouse, shift);
+                            rightMouse, msg.qualifier);
                         SendHeroUpdate();
                     }
                     break;
@@ -1705,7 +2699,7 @@ i32 swapManager::Main(message& msg)
                     {
                         HandleMonster(
                             1, msg.codeY - kSwapRolloverRightArmyCount0,
-                            rightMouse, shift);
+                            rightMouse, msg.qualifier);
                         SendHeroUpdate();
                     }
                     break;
@@ -1879,11 +2873,16 @@ i32 swapManager::Main(message& msg)
             break;
 
         case MESSAGE_MOUSE_MOVE:
+            // On a larger screen the pointer can leave the window. No
+            // widget answers there, and the pointer's own coordinates
+            // would be taken for one.
+            if (!m_parent->Contains(msg.mouseX, msg.mouseY))
+                break;
             gpWindowManager->ConvertToHover(msg);
             if (msg.codeY == gpWindowManager->lastHover)
                 return MESSAGE_DISPATCH_CONSUME;
             gpWindowManager->lastHover = msg.codeY;
-            SetRolloverText(msg.codeY);
+            SetRolloverText(msg.codeY, msg.qualifier);
             break;
         }
     }
@@ -1908,7 +2907,7 @@ i32 swapManager::ExitSwapManager(message& msg)
 
 // The status line and the chat editor occupy the same rectangle.
 // Leave the line alone while the player types a message.
-void swapManager::SetRolloverText(i32 codeY)
+void swapManager::SetRolloverText(i32 codeY, i32 qualifier)
 {
     i32 index;
     if (m_parent->m_chatEdit->focus)
@@ -2077,15 +3076,24 @@ void swapManager::SetRolloverText(i32 codeY)
         break;
     }
 
-    default:
-        strcpy(gText, "");
+    default: {
+        const char* hdText = TSwapWindow::HasHDControls()
+            ? GetHDRolloverText(codeY, qualifier) : NULL;
+        strcpy(gText, hdText ? hdText : "");
         break;
     }
+    }
+    ShowRolloverText(gText);
+}
 
+void swapManager::ShowRolloverText(const char* text)
+{
     m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                             kSwapStatusText, reinterpret_cast<intptr_t>(gText));
+                             kSwapStatusText, reinterpret_cast<intptr_t>(text));
     m_parent->DrawWindow(false, kSwapStatusBar, kSwapStatusText);
-    gpWindowManager->UpdateScreen(4, 578, 724, 18);
+    widget* bar = m_parent->GetWidget(kSwapStatusBar);
+    gpWindowManager->UpdateScreen(m_parent->x + bar->x, m_parent->y + bar->y,
+                                  bar->width, bar->height);
 }
 
 void swapManager::ViewMon()
@@ -2099,6 +3107,14 @@ void swapManager::SwapMons()
 {
     armyGroup* source = &m_heroes[m_sourceHeroIndex]->heroArmy;
     armyGroup* destination = &m_heroes[m_destinationHeroIndex]->heroArmy;
+
+    // The HD edition lets a hero's only stack go to the other hero,
+    // except one creature: into an empty slot or onto the same creature.
+    if (TSwapWindow::HasHDControls() && source != destination
+        && source->GetNumArmies() == 1
+        && source->MoveAllButOne(m_sourceArmySlot, *destination,
+                                 m_destinationArmySlot))
+        return;
 
     if (destination->armies[m_destinationArmySlot] == source->armies[m_sourceArmySlot]) {
         if (source->GetNumArmies() == 1)
@@ -2218,6 +3234,9 @@ void swapManager::HandleHeroUpdateMsg(CNetMsg* pNetMsg)
 
 void swapManager::OnWidgetDeselect(message& msg, i32& exitFlag)
 {
+    if (TSwapWindow::HasHDControls()
+        && OnHDButton(msg.codeY, msg.qualifier, exitFlag))
+        return;
     switch (msg.codeY)
     {
     case kSwapLeftBackpackLeft:
@@ -2268,6 +3287,11 @@ void swapManager::OnWidgetDeselect(message& msg, i32& exitFlag)
 
     case kSwapReceiveFromAlly:
         OnReceiveFromAlly();
+        // What was received cannot be given back from this window.
+        if (TSwapWindow::HasHDControls()) {
+            m_parent->EnableGiveButtons(kSwapSelectLeft, false);
+            m_parent->EnableGiveButtons(kSwapSelectRight, false);
+        }
         break;
 
     case kSwapTradeRequestDone:

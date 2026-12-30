@@ -44,8 +44,8 @@ RSC=rc.exe
 # ADD BASE CPP /nologo /Gr /MT /GX /O2 /Ob2 /Oy- /Op /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\bink-0.5a\include" /I "..\..\vendor\ifc-2.0.3\include" /I "..\..\vendor\miles-5.0e\include" /I "..\..\vendor\smacker-3.2h\include" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /FI"string" /YX"string" /c
 # ADD CPP /nologo /Gr /MT /GX /O2 /Ob2 /Oy- /Op /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\bink-0.5a\include" /I "..\..\vendor\ifc-2.0.3\include" /I "..\..\vendor\miles-5.0e\include" /I "..\..\vendor\smacker-3.2h\include" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /FI"string" /YX"string" /c
 LINK32=link.exe
-# ADD BASE LINK32 version.lib winmm.lib mss32.lib smackw32.lib ddraw.lib wsock32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib binkw32.lib ifc20.lib dxguid.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"..\..\retail\imports" /opt:ref
-# ADD LINK32 version.lib winmm.lib mss32.lib smackw32.lib ddraw.lib wsock32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib binkw32.lib ifc20.lib dxguid.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"..\..\retail\imports" /opt:ref
+# ADD BASE LINK32 version.lib winmm.lib mss32.lib smackw32.lib ddraw.lib wsock32.lib kernel32.lib user32.lib gdi32.lib opengl32.lib comctl32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib binkw32.lib ifc20.lib dxguid.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"..\..\retail\imports" /opt:ref
+# ADD LINK32 version.lib winmm.lib mss32.lib smackw32.lib ddraw.lib wsock32.lib kernel32.lib user32.lib gdi32.lib opengl32.lib comctl32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib binkw32.lib ifc20.lib dxguid.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"..\..\retail\imports" /opt:ref
 # Begin Target
 
 # Name "Heroes3 - Win32 Release"
@@ -94,7 +94,19 @@ SOURCE=.\armygrp.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\armyshortcuts.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\backpackwindow.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\artifact.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\artifactpicture.cpp
 # End Source File
 # Begin Source File
 
@@ -157,6 +169,10 @@ SOURCE=.\campaignmusic.cpp
 # Begin Source File
 
 SOURCE=.\campaignwindow.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\canvas.cpp
 # End Source File
 # Begin Source File
 
@@ -282,6 +298,14 @@ SOURCE=.\game.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\gamefolders.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\gdipresenter.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\ResourceManager\gamecontext.cpp
 # End Source File
 # Begin Source File
@@ -305,6 +329,34 @@ SOURCE=.\gzfile.cpp
 # Begin Source File
 
 SOURCE=.\gzinflatebuf.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hdbutton.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hdheropicker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hdini.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hdoptions.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hdscenario.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hdtext.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hdwindow.cpp
 # End Source File
 # Begin Source File
 
@@ -369,6 +421,10 @@ SOURCE=.\mapcell.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\mapconsistency.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\misc.cpp
 # End Source File
 # Begin Source File
@@ -418,6 +474,34 @@ SOURCE=.\path.cpp
 # Begin Source File
 
 SOURCE=.\philai.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\openglcolors.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\opengldrawing.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\openglmenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\openglpresenter.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\openglrenderer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\openglshaders.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\presenter.cpp
 # End Source File
 # Begin Source File
 
@@ -513,11 +597,23 @@ SOURCE=.\sacrifice_window.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\scalers.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\screenbuffers.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\ResourceManager\sample.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\scenarioinfo.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\screengeometry.cpp
 # End Source File
 # Begin Source File
 
@@ -574,6 +670,10 @@ SOURCE=.\subwindow.cpp
 # Begin Source File
 
 SOURCE=.\swapmgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\systemcursors.cpp
 # End Source File
 # Begin Source File
 
@@ -735,11 +835,23 @@ SOURCE=..\..\include\Game\armygrp_split.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\armyshortcuts.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\backpackwindow.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\array.h
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\include\Game\artifact.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\artifactpicture.h
 # End Source File
 # Begin Source File
 
@@ -816,6 +928,10 @@ SOURCE=..\..\include\Game\campaignmusic.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\campaignwindow.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\canvas.h
 # End Source File
 # Begin Source File
 
@@ -979,6 +1095,10 @@ SOURCE=..\..\include\ResourceManager\gamecontext.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\gamefolders.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\gametypewindow.h
 # End Source File
 # Begin Source File
@@ -1000,6 +1120,34 @@ SOURCE=..\..\include\Game\gzfile.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\gzinflatebuf.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hdbutton.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hdheropicker.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hdini.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hdoptions.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hdscenario.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hdtext.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\hdwindow.h
 # End Source File
 # Begin Source File
 
@@ -1163,6 +1311,34 @@ SOURCE=..\..\include\Game\philai.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\opengl.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\opengldrawing.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\openglmenu.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\openglrenderer.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\openglsettings.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\openglshaders.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\presenter.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\platform.h
 # End Source File
 # Begin Source File
@@ -1291,6 +1467,18 @@ SOURCE=..\..\include\Game\sacrifice_window.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\scale2xsai.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\scalers.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\screenbuffers.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\ResourceManager\sample.h
 # End Source File
 # Begin Source File
@@ -1300,6 +1488,10 @@ SOURCE=..\..\include\Game\savegame.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\scenarioinfo.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\screengeometry.h
 # End Source File
 # Begin Source File
 
@@ -1388,6 +1580,10 @@ SOURCE=..\..\include\Game\subwindow.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\swapmgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\systemcursors.h
 # End Source File
 # Begin Source File
 

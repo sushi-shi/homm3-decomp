@@ -20,6 +20,7 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "winmgr.h"
+#include "quicktownwindow.h"
 
 // Windows formats each army count with a stream. The text widget takes
 // a copy before the stream buffer is released.
@@ -169,6 +170,9 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
             }
         }
     }
+
+    FrameQuickView(*this, Widgets, thisHero->playerOwner >= 0
+        ? thisHero->playerOwner : gpGame->GetLocalPlayerGamePos());
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)

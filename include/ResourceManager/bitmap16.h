@@ -3,6 +3,7 @@
 
 #include "fixed_ints.h"
 #include "resource.h"
+#include "truecolor.h"
 
 class Bitmap816;
 
@@ -15,11 +16,13 @@ enum EBitmapGreenBits {
 };
 
 // A bitmap either owns its pixel data or references another buffer.
-// Pitch counts bytes from one row to the next.
+// Pitch counts bytes from one row to the next. The pixels are 16-bit, or
+// 32-bit in the true-colour modes (truecolor.h): GetMap steps by the
+// pixel size and keeps its 16-bit type, and GetMap32 gives the same
+// address as a 32-bit pixel.
 class Bitmap16Bit : public resource {
 public:
     typedef u16 TPixel;
-    enum { PixelSize = 2 };
 
     virtual ~Bitmap16Bit();
     void clear();
@@ -45,10 +48,10 @@ public:
                 const u16* data, i32 size);
     Bitmap16Bit(const char* name, const char* path);
     void import(i32 w, i32 h, const u16* data, i32 size);
-    void reference(i32 w, i32 h, i32 pitch, u16* data);
+    void reference(i32 w, i32 h, i32 pitch, TScreenPixels data);
 
     static void SetPixelFormat(u32 red, u32 green, u32 blue);
-    void Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch, bool alpha) const;
+    void Draw(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch, bool alpha) const;
 
     void Draw(i32 sx, i32 sy, i32 sw, i32 sh,
               Bitmap16Bit* dst, i32 dx, i32 dy, bool alpha) const;
@@ -60,6 +63,12 @@ public:
     void Darken(i32 x, i32 y, i32 w, i32 h);
     void Darken(i32 x, i32 y, i32 w, i32 h, Bitmap816* mask,
                 i32 sx, i32 sy);
+    // Where the mask is nonzero: a quarter of the brightness, or five
+    // eighths of the colour and three eighths white. Clipped at every edge.
+    void DarkenToQuarter(i32 x, i32 y, i32 w, i32 h, Bitmap816* mask,
+                         i32 sx, i32 sy);
+    void Lighten(i32 x, i32 y, i32 w, i32 h, Bitmap816* mask,
+                 i32 sx, i32 sy);
     void Colorize(i32 x, i32 y, i32 width, i32 height, u16 color);
     void Colorize(float hue, float saturation);
     void Colorize(i32 x, i32 y, i32 w, i32 h, float hue, float saturation);
@@ -78,10 +87,18 @@ public:
 
     u16* GetMap(i32 x = 0, i32 y = 0);
     const u16* GetMap(i32 x, i32 y) const;
+    TPixel32* GetMap32(i32 x = 0, i32 y = 0);
+    const TPixel32* GetMap32(i32 x, i32 y) const;
+    // A pixel as 0x00RRGGBB whatever the format, and back. A 16-bit pixel
+    // keeps the high bits of each channel.
+    u32 GetColor(i32 x, i32 y) const;
+    void SetColor(i32 x, i32 y, u32 color);
     void Remap(i32 old_green_bits);
 
 private:
     i32 importPCXFile(const char* filename);
+    void ShadeMasked(i32 x, i32 y, i32 w, i32 h, Bitmap816* mask,
+                     i32 sx, i32 sy, bool lighten);
 };
 
 inline void Bitmap16Bit::SetPixelFormat(u32 red, u32 green, u32 blue)
@@ -95,14 +112,52 @@ inline u16* Bitmap16Bit::GetMap(i32 x, i32 y)
 {
     return reinterpret_cast<u16*>(
         reinterpret_cast<u8*>(map) + y * Pitch
-        + x * sizeof(*map));
+        + x * ScreenPixelSize());
 }
 
 inline const u16* Bitmap16Bit::GetMap(i32 x, i32 y) const
 {
     return reinterpret_cast<const u16*>(
         reinterpret_cast<const u8*>(map) + y * Pitch
-        + x * sizeof(*map));
+        + x * ScreenPixelSize());
+}
+
+inline TPixel32* Bitmap16Bit::GetMap32(i32 x, i32 y)
+{
+    return reinterpret_cast<TPixel32*>(GetMap(x, y));
+}
+
+inline const TPixel32* Bitmap16Bit::GetMap32(i32 x, i32 y) const
+{
+    return reinterpret_cast<const TPixel32*>(GetMap(x, y));
+}
+
+inline u32 Bitmap16Bit::GetColor(i32 x, i32 y) const
+{
+    if (TrueColorScreen())
+        return *GetMap32(x, y) & kPixel32ColorMask;
+    const u32 pixel = *GetMap(x, y);
+    if (green_mask == GREEN_MASK_565)
+        return Pixel32FromRGB565(pixel);
+    return ((pixel & RED_MASK_555) << RED_LIFT_555)
+        | ((pixel & GREEN_MASK_555) << GREEN_LIFT_555)
+        | ((pixel & BLUE_MASK_555) << BLUE_LIFT_555);
+}
+
+inline void Bitmap16Bit::SetColor(i32 x, i32 y, u32 color)
+{
+    if (TrueColorScreen())
+        *GetMap32(x, y) = color;
+    else if (green_mask == GREEN_MASK_565)
+        *GetMap(x, y) = static_cast<u16>(
+            ((color >> RED_LIFT_565) & RED_MASK_565)
+            | ((color >> GREEN_LIFT_565) & GREEN_MASK_565)
+            | ((color >> BLUE_LIFT_565) & BLUE_MASK_565));
+    else
+        *GetMap(x, y) = static_cast<u16>(
+            ((color >> RED_LIFT_555) & RED_MASK_555)
+            | ((color >> GREEN_LIFT_555) & GREEN_MASK_555)
+            | ((color >> BLUE_LIFT_555) & BLUE_MASK_555));
 }
 
 inline void Bitmap16Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh,

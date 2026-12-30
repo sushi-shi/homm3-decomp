@@ -15,8 +15,10 @@
 #include "sskilltraits.h"
 #include "struct.h"
 #include "adventure_info.h"
+#include "kb.h"
 
 class TAdventureMapWindow;
+class heroWindow;
 class BlackBoxData;
 class CNetMsgHandler;
 class resource;
@@ -30,10 +32,61 @@ class armyGroup;
 class playerData;
 
 #include "retailobjecttype.h"
+#include "screengeometry.h"
+
+// What the status panel shows in place of a visited object's message
+// when the player has object messages skipped (HD's "Show object
+// messages" off, UI.AdvMgr.SkipMapMsgs):
+//
+//     TEXT           ICONS, one     ICONS, two     CAPTION
+//   +----------+   +----------+   +----------+   +----------+
+//   |          |   |  line 1  |   |  line 1  |   |  line 1  |
+//   |   the    |   |          |   |          |   |          |
+//   |  whole   |   |   [  ]   |   | [ ]  [ ] |   | caption  |
+//   |   text   |   | caption  |   | cap  cap |   |          |
+//   |          |   |          |   |          |   |          |
+//   +----------+   +----------+   +----------+   +----------+
+//
+// A caption is the icon's own text: an artifact or spell name, an
+// amount, a skill.
+struct TObjectPanelMessage {
+    enum ELayout {
+        // The whole text in the tiny font, centred both ways.
+        LAYOUT_TEXT,
+        // The text over one or two icons with their captions.
+        LAYOUT_ICONS,
+        // The text over the first icon's caption, centred in the panel
+        // without the icon.
+        LAYOUT_CAPTION
+    };
+    enum { ICON_COUNT = 2 };
+
+    ELayout layout;
+    std::string text;
+    type_dialog_icon icons[ICON_COUNT];
+
+    TObjectPanelMessage();
+    TObjectPanelMessage(ELayout layout_, const char* text_,
+                        i32 resource1 = const_no_resource, i32 qualifier1 = 0,
+                        i32 resource2 = const_no_resource, i32 qualifier2 = 0);
+    // A dialog text up to its first line break.
+    static std::string FirstLine(const char* text);
+};
 
 // QuickInfo indexes these names by terrain type on empty ground.
 extern const char* gTerrainNames[];
+// The HD edition draws the radar anew, in its high-resolution layout and in
+// the 32-bit modes: all obstacles, large maps scaled evenly, and a frame of
+// the real view's size.
+bool HasHDRadar();
+// How many of the radar's 144 pixels a tile of the map takes.
+float RadarPixelsPerTile();
 extern i32 giCurWatchPlayer;
+// The player whose knowledge and riches the map's texts, right-click boxes
+// and panels show. The original takes the player on turn: while the
+// computer or another person moves, it tells what that player has visited,
+// owns or can afford. With HD+ it is the player at this screen.
+i32 InformedPlayer();
 extern i32 giDebugLevel;
 // Show the computer player's route during AI_AttemptMove.
 extern i32 giShowComputerRoute;
@@ -285,6 +338,7 @@ class textEntryWidget;
 
 class NewfullMap;
 class NewmapCell;
+class Bitmap816;
 class CSprite;
 
 // Bit mask for the player whose map we are viewing.
@@ -345,8 +399,11 @@ public:
 // The radar and the flags on map objects share one color per player.
 #define ADV_PLAYER_COLOR_BASE 64
 
-// The map spans 19 by 17 tiles. The frame covers eight pixels at
-// each side, leaving 592 pixels for the map and its rollover bar.
+// On the 800 x 600 screen the map spans 19 by 17 tiles. The frame covers
+// eight pixels at each side, leaving 592 pixels for the map and its
+// rollover bar. A larger screen widens the view (see TScreenGeometry);
+// these constants keep the original view for the rules that are tied to
+// it, such as the computer players' grail search.
 //
 //   screen x    0    8                      600  608
 //               |----+-----------------------+----|
@@ -354,8 +411,8 @@ public:
 enum EAdventureViewBounds {
     ADV_TILE_COLUMNS = 19,
     ADV_TILE_ROWS = 17,
-    ADVENTURE_VIEW_LEFT = 8,
-    ADVENTURE_VIEW_TOP = 8,
+    ADVENTURE_VIEW_LEFT = TScreenGeometry::MAP_VIEW_FRAME,
+    ADVENTURE_VIEW_TOP = TScreenGeometry::MAP_VIEW_FRAME,
     ADVENTURE_VIEW_RIGHT = ADV_TILE_COLUMNS * ADV_TILE_SIZE - ADVENTURE_VIEW_LEFT,
     ADVENTURE_VIEW_BOTTOM = ADVENTURE_VIEW_TOP + ADV_TILE_ROWS * ADV_TILE_SIZE,
     ADVENTURE_VIEW_WIDTH = ADVENTURE_VIEW_RIGHT - ADVENTURE_VIEW_LEFT,
@@ -380,10 +437,29 @@ enum EHeroMovePhase {
 // supply the seed so the same fight can be reproduced.
 #define RANDOM_COMBAT_SEED (-1)
 
+// The HD edition saves the game as BATTLE before each battle the local
+// player's hero starts on that player's turn (Misc.BattleSaver, with
+// HD+), with the hero's movement points from before the step that led to
+// the battle, so that the approach can be tried again (events.cpp).
+class TBattleSaver {
+public:
+    static bool Active();
+    // A walk was ordered: a new approach begins.
+    static void WalkOrdered();
+    // The current hero is about to take a step.
+    static void StepStarts(hero* who, EMapDirection direction);
+    // A Dimension Door is about to land the hero on the square.
+    static void DimensionDoorLands(type_point destination);
+    // The hero stands on an object's trigger square.
+    static void ObjectVisited();
+    // A battle is starting.
+    static void BattleStarts();
+};
+
 class advManager HOMM3_FINAL : public baseManager {
 public:
     // The clip rectangle of the adventure map view.
-    static const SLimitData mapLimits;
+    static SLimitData mapLimits();
 
     // NONE and HOLD have no timeout. A resource message stays up for
     // five seconds, compared with three for most other messages.
@@ -396,7 +472,9 @@ public:
         BVTYPE_ENEMY_TURN,
         BVTYPE_RESOURCE_MESSAGE,
         BVTYPE_MESSAGE,
-        BVTYPE_HOLD
+        BVTYPE_HOLD,
+        // A visited object's message (TObjectPanelMessage).
+        BVTYPE_OBJECT_MESSAGE
     };
     // A negative timeout selects the view's standard delay. The long
     // timeout keeps the new-turn notice up between hotseat players.
@@ -404,11 +482,21 @@ public:
         BOTTOM_VIEW_DEFAULT_TIME = -1,
         BOTTOM_VIEW_LONG_TIME = 9999999
     };
+    // The hero's cell in the original view. Dimension Door reaches as far
+    // as that view showed round the hero, whatever the screen shows.
     enum EHeroViewTile {
         HERO_VIEW_TILE_X = ADV_TILE_COLUMNS / 2,
-        HERO_VIEW_TILE_Y = ADV_TILE_ROWS / 2
+        HERO_VIEW_TILE_Y = ADV_TILE_ROWS / 2,
+        DIMENSION_DOOR_REACH_X = HERO_VIEW_TILE_X,
+        DIMENSION_DOOR_REACH_Y = HERO_VIEW_TILE_Y,
+        // For the player the row that shows under the view's bottom edge
+        // counts too, so the reach covers 19 x 18 cells.
+        DIMENSION_DOOR_REACH_DOWN = DIMENSION_DOOR_REACH_Y + 1,
+        DIMENSION_DOOR_COLUMNS = 2 * DIMENSION_DOOR_REACH_X + 1,
+        DIMENSION_DOOR_ROWS = DIMENSION_DOOR_REACH_Y + 1 + DIMENSION_DOOR_REACH_DOWN
     };
-    // The moving hero occupies the middle tile of the lower row.
+    // The moving hero occupies the middle tile of the lower row. The map
+    // view draws it round gScreen's hero cell; View World keeps these.
     enum ECursorDrawCell {
         CURSOR_DEST_Y0 = HERO_VIEW_TILE_Y - 1,
         CURSOR_DEST_Y1 = HERO_VIEW_TILE_Y,
@@ -421,10 +509,9 @@ public:
         OBJECT_DRAW_LAYER_HERO_BACK = 2,
         OBJECT_DRAW_LAYER_LAST = 6
     };
+    // The map scrolls while the pointer is this close to a screen edge.
     enum EHoverBounds {
-        HOVER_SCROLL_MARGIN = 16,
-        HOVER_SCROLL_RIGHT = 784,
-        HOVER_SCROLL_BOTTOM = 584
+        HOVER_SCROLL_MARGIN = 16
     };
     enum ECloudDrawFrame {
         CLOUD_DRAW_FRAME_1 = 1,
@@ -483,6 +570,11 @@ public:
     CSprite* gemIcons[4];
     CSprite* starTileset;
     CSprite* radarIcons;
+    // The high-resolution interface's lines for the frame round the map
+    // view on the radar: a row and a column of pixels. NULL when the
+    // player's copy has none.
+    Bitmap816* radarFrameRow;
+    Bitmap816* radarFrameColumn;
     CSprite* cloudIcons;
     // Close releases each cached resource before clearing the list.
     std::vector<resource*> CachedGraphics;
@@ -542,6 +634,14 @@ public:
                  class town* rightTown, class hero* rightHero,
                  armyGroup* rightArmyGroup, i32 iSeed = RANDOM_COMBAT_SEED,
                  bool bFinishHeroes = true, bool alternate_layout = false);
+    // One run of DoCombat's battle. When the player asks in the results
+    // window to fight it again (combatManager::m_replayChosen), nothing of
+    // the result is applied beyond what the battle itself changed.
+    i32 FightBattle(type_point point, class hero* leftHero,
+                    armyGroup* leftArmyGroup, i32 iRightPlayer,
+                    class town* rightTown, class hero* rightHero,
+                    armyGroup* rightArmyGroup, i32 iSeed,
+                    bool bFinishHeroes, bool alternate_layout);
     // A wandering monster turns to face the attacking hero.
     CSprite* monAttackSprites;
     type_point map_origin;
@@ -594,6 +694,11 @@ private:
     i32 BottomViewResource;
     i32 BottomViewResourceQty;
     std::string BottomViewText;
+    TObjectPanelMessage BottomViewObjectMessage;
+    // Per University, a bit for each player whose team has visited it.
+    std::vector<u8> m_universityVisits;
+    // The map was checked since another window was last drawn.
+    bool m_mapChecked;
 
 public:
     i32 DoNetCombat(class CNetMsg* netMsg);
@@ -607,6 +712,44 @@ public:
     void BVResMsg(const char* cMsg, i32 iResType, i32 iResQty);
     void BVMessage(const char* cMsg);
 
+    // An object the local player's hero visits tells its result in a
+    // dialog with an OK button and up to two icons. With the HD setting
+    // to skip object messages the status panel shows it instead, for
+    // OBJECT_MESSAGE_TIME, and the hero walks on: the whole text when
+    // there is no icon, else its first line over the icons. A caller
+    // whose panel should differ from that gives its own.
+    enum { OBJECT_MESSAGE_TIME = 7000 };
+    static bool ObjectMessagesInPanel();
+    // HD's third adventure screen extension: movement points in the hero
+    // list, artifact names on the map.
+    static bool ShowsAdventureHints();
+    // HD+: a University a team has visited names its four skills to
+    // that team. Kept for the game being played and in HD+'s block at the
+    // end of a saved game (game.cpp).
+    void NoteUniversityVisit(const struct type_university* university,
+                             i32 player);
+    bool UniversityKnown(const struct type_university* university,
+                         i32 player) const;
+    void ForgetUniversityVisits();
+    // One byte per University, a bit per player, as in the saved game.
+    const std::vector<u8>& UniversityVisits() const { return m_universityVisits; }
+    void SetUniversityVisits(const std::vector<u8>& visits)
+    {
+        m_universityVisits = visits;
+    }
+    // The HD edition checks the map (game::RepairMapConsistency) on the
+    // local player's turn when the adventure screen is about to be drawn
+    // for the first time since another window was drawn or a game was
+    // loaded; every window calls this before it draws itself.
+    void CheckMapBeforeDraw(const heroWindow* window);
+    // And once a replay of the turns is over, then redraws the screen.
+    void CheckMapAfterReplay();
+    void ObjectMessage(const char* text,
+                       i32 resource1 = const_no_resource, i32 qualifier1 = 0,
+                       i32 resource2 = const_no_resource, i32 qualifier2 = 0,
+                       const TObjectPanelMessage* panel = NULL);
+    void ShowObjectPanel(const TObjectPanelMessage& message);
+
 private:
     bool UpdBottomViewHero(bool force_update);
     bool UpdBottomViewTown(bool force_update);
@@ -615,6 +758,9 @@ private:
     bool UpdBottomViewNewTurn(bool force_update);
     bool UpdBottomViewResMsg(bool force_update);
     bool UpdBottomViewMessage(bool force_update);
+    bool UpdBottomViewObjectMessage(bool force_update);
+    static bool RecruitsWithoutAsking(TAdventureObjectType dwelling,
+                                      const class generator& creatures);
     void DoEventAnchor(class hero* current_hero, bool human_player);
     void DoEventArena(class hero* current_hero, NewmapCell* cell,
                       bool human_player);
@@ -796,11 +942,12 @@ public:
                              bool* bRetreatWin,
                              bool* bCombatSurrender);
 
-    // The center tile is nine columns from the left and eight rows down.
+    // The view's centre: the hero's cell, nine columns from the left and
+    // eight rows down on the 800 x 600 screen.
     type_point get_map_center() const
     {
-        return type_point(map_origin.x + HERO_VIEW_TILE_X,
-                          map_origin.y + HERO_VIEW_TILE_Y,
+        return type_point(map_origin.x + gScreen.heroColumn,
+                          map_origin.y + gScreen.heroRow,
                           map_origin.z);
     }
     void DrawCell(i32, i32, i32, i32, i32, i32, bool);
@@ -813,6 +960,10 @@ public:
     void DrawArrow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
     void DrawArrowShadow(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
     void DrawShroud(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    // HD's map grid (UI.MapGrid), switched from the quick menu; off when
+    // the game starts.
+    bool MapGridShown() const { return m_drawMapGrid; }
+    void ShowMapGrid(bool shown) { m_drawMapGrid = shown; }
     void VWDrawGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
     void VWDrawUnderlay(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
     void VWDrawRoad(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
@@ -906,9 +1057,15 @@ public:
     void GetCursorSampleSet(i32 walkSpeed);
     void SetEnvironmentOrigin(type_point point, i32 reset);
     void FizzleCenter(i32 whichSound);
+    void DrawSpellReach();
+    void DrawRadarViewFrame(type_point origin, i32 radar_x, i32 radar_y,
+                            i32 radar_w, i32 radar_h);
     i32 ProcessWaitingHover(i32 mouseX, i32 mouseY);
     i32 ProcessHover(i32 mouseX, i32 mouseY);
     void ProcessMapSelect2(const message& msg, type_point& trigger_point, NewmapCell*& peventCell);
+    // Dig on a square, or with SEARCH_AT_HERO where the selected hero
+    // stands.
+    enum { SEARCH_AT_HERO = -1 };
     i32 ProcessSearch(i32 x, i32 y, i32 z);
     void UpdBottomView(bool force_update, bool bDrawWindow,
                        bool bUpdate);
@@ -918,6 +1075,81 @@ public:
     void ForceNewHover();
     void ScreenScroll(EMapDirection iDir, i32 bChangeMouse);
     void CheckScreenScroll();
+    // HD (UI.AdvMgr.HigherFPS): the view glides from an old origin to the
+    // present one.
+    void GlideView(i32 fromX, i32 fromY);
+
+    // HD's quick menu, at a point of the screen: the marketplace, the
+    // Thieves' Guild and the adventure map switches.
+    void QuickMenu(i32 x, i32 y);
+    // The HD edition's own adventure map keys, after the game's.
+    void ProcessHDKey(const message& msg, bool keyTaken);
+    // HD: the wheel over the town list, or over the hero list when it
+    // scrolls, moves it a row.
+    void ScrollListsWithWheel(const message& msg);
+    // HD: the army shown in the status panel can be managed there.
+    // The slot marked for a swap, merge or split, or NO_ARMY_SLOT.
+    i32 BottomArmySelection() const { return m_bottomArmySlot; }
+
+private:
+    i32 m_bottomArmySlot;
+    class armyGroup* BottomPanelArmy(class hero*& owner);
+    i32 BottomArmySlotAt(i32 x, i32 y) const;
+    bool ClickBottomArmy(const message& msg, bool rightClick);
+    void MarkBottomArmySlot(i32 slot);
+    void RecomputeHeroMovement(class hero* owner);
+
+public:
+
+private:
+    // HD's map drag (UI.AdvMgr.DragMap): hold the right or middle button
+    // in the map view and the map follows the pointer pixel by pixel,
+    // keeping a part-cell offset in scrollX and scrollY.
+    struct TMapDrag {
+        bool active;
+        bool middleButton;
+        // Where the button went down.
+        i32 pressX;
+        i32 pressY;
+        // The press point less the part-cell offset at the press, and the
+        // view's origin then: the map stays fixed to the pointer.
+        i32 anchorX;
+        i32 anchorY;
+        i32 originX;
+        i32 originY;
+        u32 lastDrawTime;
+    };
+    TMapDrag m_mapDrag;
+    // Space is being handled for its release (HD).
+    bool m_spaceReleased;
+    bool m_drawMapGrid;
+    // One draw of a cell of the view, as the passes of CompleteDraw make.
+    typedef void (advManager::*TCellDraw)(i32 srcX, i32 srcY, i32 z,
+                                          i32 destX, i32 destY);
+    void DrawMapGrid();
+    void DrawMapGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void DrawBorderGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    // MAP_THREADS_OFF for the original draw.
+    static i32 MapDrawThreadCount();
+public:
+    bool BandedDrawMatches(i32 threads);
+private:
+    void DrawMapInBands(i32 startX, i32 startY, i32 z, i32 columns,
+                        i32 rows);
+    friend class TMapDrawThreads;
+    enum { MAP_DRAG_DRAW_INTERVAL = 7 };
+
+    static bool MapDragEnabled();
+    static bool InMapView(i32 x, i32 y);
+    bool HandleMapPointer(message& msg);
+    void BeginMapDrag(i32 x, i32 y, bool middleButton);
+    void DragMapTo(i32 x, i32 y);
+    void EndMapDrag();
+    void ClampDraggedView();
+    void StampLocalHero();
+    void DrawDraggedMap();
+
+public:
     bool FindAdjacentMonster(type_point point, type_point& result,
                              type_point excluded);
     void LoadRemote(bool makeOrig);
@@ -954,6 +1186,8 @@ public:
     void ProcessMapChangeNew(class CMapChange* pMapChange);
 
     void animate_move(class hero* curr, EMapDirection direction, i32 xInc, i32 yInc);
+    // HD (UI.AdvMgr.HigherFPS): one step of a hero at 60 frames a second.
+    void GlideHero(i32 speedIndex, i32 xInc, i32 yInc);
     i32 ValidMove(const class hero* currHero, EMapDirection direction, i32 bWithEvent,
                   bool normal_move_only);
     i32 ValidMoveWithEvent(class hero* thisHero, EMapDirection direction);
@@ -976,6 +1210,8 @@ public:
     void OnClaimGarrison(class CMapChange* pMapChange);
     void OnClaimShipYard(class CMapChange* pMapChange);
     void OnHideHero(class CMapChange* pMapChange);
+    // View World opened without a spell marks nothing on its map.
+    enum { VIEW_WORLD_NO_SPELL = 0 };
     void ViewWorld(i32 iWhatToDraw, TSkillMastery level);
     i32 InMapArea(i32 x, i32 y);
     u16* GetRouteArrayPtr(i32 x, i32 y, i32 z);
@@ -1030,5 +1266,9 @@ void ComputeAdvNetControl();
 i32 GetFlaggedObjectOwner(NewmapCell* thisCell);
 
 extern i32 giHighMemBuffer;
+
+// Set while Dimension Door or Scuttle Boat picks its target: the map
+// view dims what the spell cannot reach.
+extern bool gbShowSpellReach;
 
 #endif

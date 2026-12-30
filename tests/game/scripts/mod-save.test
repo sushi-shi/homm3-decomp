@@ -1,0 +1,20 @@
+# A game the HD mod saved, at the end of the test university-visit, goes on
+# in ours: the map as it was, and the University the hero has been in, which
+# the mod keeps in HD+'s part of the saved game.
+saved-game mod/university-visit
+press 270 275 right
+wait idle 500
+dump frame quick-view
+release 270 275 right
+wait idle 500
+# The first Enter selects the hero, in the mod too.
+key enter
+wait idle 500
+key enter
+wait window THeroScreenWindow
+wait idle 1000
+dump frame hero-screen
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+include common/save-game

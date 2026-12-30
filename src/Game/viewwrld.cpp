@@ -19,6 +19,7 @@
 #include "mousemgr.h"
 #include "recruit.h"
 #include "resourcemanager.h"
+#include "hdoptions.h"
 #include "soundmgr.h"
 #include "terrain.h"
 #include "textresource.h"
@@ -99,10 +100,10 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, i32 frame, i32 x, i32 
         tileh -= -baseY;
         baseY = 0;
     }
-    if (baseX + tilew > ADVENTURE_VIEW_RIGHT)
-        tilew = ADVENTURE_VIEW_RIGHT - baseX;
-    if (baseY + tileh > ADVENTURE_VIEW_HEIGHT)
-        tileh = ADVENTURE_VIEW_HEIGHT - baseY;
+    if (baseX + tilew > gScreen.mapViewRight)
+        tilew = gScreen.mapViewRight - baseX;
+    if (baseY + tileh > gScreen.MapViewHeight())
+        tileh = gScreen.MapViewHeight() - baseY;
     if (tilew <= 0 || tileh <= 0)
         return;
 
@@ -124,90 +125,54 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, i32 frame, i32 x, i32 
                   true);
 }
 
-// Retail bug: Both loops select the next source row using the current
-// index. At 16 pixels per tile, an unclipped tile samples like this.
-//
-//   Destination       0  1  2  3  ...  14 15
-//   Source column     0  2  4  6  ...  28 30
-//   Source row        0  0  2  4  ...  26 28
-inline void VWClipScaleToScreenBuffer(i32 destX, i32 destY)
+// The rows of the two copies below are written once for both screen
+// formats; a bitmap's rows lie a pitch apart, counted here in pixels.
+template <class TPixel>
+static void VWClipScaleRows(TPixel* screenBufferLineStart,
+                            TPixel* sourceStart, i32 destX, i32 destY)
 {
     i32 pos;
-    u16* screenBuffer;
-    u16* screenBufferLineStart;
-    u16* sourceBuffer;
-    u16* sourceBufferLineStart;
-    u16* sourcePixel;
-
-    pos = destX + giViewWorldScale;
-    if (pos < ADVENTURE_VIEW_LEFT || destX >= ADVENTURE_VIEW_RIGHT)
-        return;
-    pos = destY + giViewWorldScale;
-    if (pos < ADVENTURE_VIEW_TOP || destY >= ADVENTURE_VIEW_BOTTOM)
-        return;
-
-    i32 Mwidth = memoryBuffer->GetWidth();
-    i32 Swidth = gpWindowManager->screenBitmap->GetWidth();
-
-    i32 screenX = destX;
-    i32 screenY = destY;
+    TPixel* screenBuffer;
+    TPixel* sourceBuffer;
+    TPixel* sourcePixel;
+    TPixel* sourceBufferLineStart = sourceStart;
+    i32 Mwidth = memoryBuffer->GetPitch() / static_cast<i32>(sizeof(TPixel));
+    i32 Swidth = gpWindowManager->screenBitmap->GetPitch()
+        / static_cast<i32>(sizeof(TPixel));
     i32 y, x;
-    if (screenX < ADVENTURE_VIEW_LEFT)
-        screenX = ADVENTURE_VIEW_LEFT;
-    else if (screenX > ADVENTURE_VIEW_RIGHT)
-        screenX = ADVENTURE_VIEW_RIGHT;
-    if (screenY < ADVENTURE_VIEW_TOP)
-        screenY = ADVENTURE_VIEW_TOP;
-    else if (screenY > ADVENTURE_VIEW_BOTTOM)
-        screenY = ADVENTURE_VIEW_BOTTOM;
-
-    screenBufferLineStart =
-        gpWindowManager->screenBitmap->GetMap(screenX, screenY);
-    sourceBufferLineStart = memoryBuffer->GetMap();
 
     for (y = 0; y < giViewWorldScale; ++y) {
         pos = destY + y;
-        if (pos < ADVENTURE_VIEW_TOP || pos >= ADVENTURE_VIEW_BOTTOM)
+        if (pos < ADVENTURE_VIEW_TOP || pos >= gScreen.mapViewBottom)
             continue;
 
         sourceBuffer = sourceBufferLineStart;
         screenBuffer = screenBufferLineStart;
         for (x = 0; x < giViewWorldScale; ++x) {
             pos = destX + x;
-            if (pos >= ADVENTURE_VIEW_LEFT && pos < ADVENTURE_VIEW_RIGHT) {
+            if (pos >= ADVENTURE_VIEW_LEFT && pos < gScreen.mapViewRight) {
                 sourcePixel = sourceBuffer + scaleLine[x];
                 if (*sourcePixel)
                     *screenBuffer = *sourcePixel;
                 ++screenBuffer;
             }
         }
-        sourceBufferLineStart =
-            memoryBuffer->GetMap() + scaleLine[y] * Mwidth;
+        sourceBufferLineStart = sourceStart + scaleLine[y] * Mwidth;
         screenBufferLineStart += Swidth;
     }
 }
 
-inline void VWScaleToScreenBuffer(i32 destX, i32 destY)
+template <class TPixel>
+static void VWScaleRows(TPixel* screenBufferLineStart, TPixel* sourceStart)
 {
-    u16* screenBuffer;
-    u16* screenBufferLineStart;
-    u16* sourceBuffer;
-    u16* sourceBufferLineStart;
-    u16* sourcePixel;
-
-    if (destX < ADVENTURE_VIEW_LEFT
-        || destX + giViewWorldScale >= ADVENTURE_VIEW_RIGHT
-        || destY < ADVENTURE_VIEW_TOP
-        || destY + giViewWorldScale >= ADVENTURE_VIEW_BOTTOM) {
-        VWClipScaleToScreenBuffer(destX, destY);
-        return;
-    }
-
-    i32 Mwidth = memoryBuffer->GetWidth();
-    i32 Swidth = gpWindowManager->screenBitmap->GetWidth();
+    TPixel* screenBuffer;
+    TPixel* sourceBuffer;
+    TPixel* sourcePixel;
+    TPixel* sourceBufferLineStart = sourceStart;
+    i32 Mwidth = memoryBuffer->GetPitch() / static_cast<i32>(sizeof(TPixel));
+    i32 Swidth = gpWindowManager->screenBitmap->GetPitch()
+        / static_cast<i32>(sizeof(TPixel));
     i32 y, x;
-    screenBufferLineStart = gpWindowManager->screenBitmap->GetMap(destX, destY);
-    sourceBufferLineStart = memoryBuffer->GetMap();
 
     for (y = 0; y < giViewWorldScale; ++y) {
         sourceBuffer = sourceBufferLineStart;
@@ -218,10 +183,64 @@ inline void VWScaleToScreenBuffer(i32 destX, i32 destY)
                 *screenBuffer = *sourcePixel;
             ++screenBuffer;
         }
-        sourceBufferLineStart =
-            memoryBuffer->GetMap() + scaleLine[y] * Mwidth;
+        sourceBufferLineStart = sourceStart + scaleLine[y] * Mwidth;
         screenBufferLineStart += Swidth;
     }
+}
+
+// Retail bug: Both loops select the next source row using the current
+// index. At 16 pixels per tile, an unclipped tile samples like this.
+//
+//   Destination       0  1  2  3  ...  14 15
+//   Source column     0  2  4  6  ...  28 30
+//   Source row        0  0  2  4  ...  26 28
+inline void VWClipScaleToScreenBuffer(i32 destX, i32 destY)
+{
+    i32 pos;
+
+    pos = destX + giViewWorldScale;
+    if (pos < ADVENTURE_VIEW_LEFT || destX >= gScreen.mapViewRight)
+        return;
+    pos = destY + giViewWorldScale;
+    if (pos < ADVENTURE_VIEW_TOP || destY >= gScreen.mapViewBottom)
+        return;
+
+    i32 screenX = destX;
+    i32 screenY = destY;
+    if (screenX < ADVENTURE_VIEW_LEFT)
+        screenX = ADVENTURE_VIEW_LEFT;
+    else if (screenX > gScreen.mapViewRight)
+        screenX = gScreen.mapViewRight;
+    if (screenY < ADVENTURE_VIEW_TOP)
+        screenY = ADVENTURE_VIEW_TOP;
+    else if (screenY > gScreen.mapViewBottom)
+        screenY = gScreen.mapViewBottom;
+
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    if (TrueColorScreen()) {
+        VWClipScaleRows(screen->GetMap32(screenX, screenY),
+                        memoryBuffer->GetMap32(), destX, destY);
+    } else {
+        VWClipScaleRows(screen->GetMap(screenX, screenY),
+                        memoryBuffer->GetMap(), destX, destY);
+    }
+}
+
+inline void VWScaleToScreenBuffer(i32 destX, i32 destY)
+{
+    if (destX < ADVENTURE_VIEW_LEFT
+        || destX + giViewWorldScale >= gScreen.mapViewRight
+        || destY < ADVENTURE_VIEW_TOP
+        || destY + giViewWorldScale >= gScreen.mapViewBottom) {
+        VWClipScaleToScreenBuffer(destX, destY);
+        return;
+    }
+
+    Bitmap16Bit* screen = gpWindowManager->screenBitmap;
+    if (TrueColorScreen())
+        VWScaleRows(screen->GetMap32(destX, destY), memoryBuffer->GetMap32());
+    else
+        VWScaleRows(screen->GetMap(destX, destY), memoryBuffer->GetMap());
 }
 
 // Hero and boat sprites span three columns and two rows.
@@ -232,8 +251,8 @@ void advManager::VWDrawHeroPart(i32 part, TDrawParts& heroParts, i32 baseX, i32 
     i32 heroCellX = part % HERO_BOAT_COLUMNS;
     i32 heroCellY = part / HERO_BOAT_COLUMNS;
 
-    if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
-        boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
+    boat* currBoat = currHero->get_boat();
+    if (currBoat) {
         if (!GetCell(currHero->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHero(
                 currHero->GetStandSequence(),
@@ -294,8 +313,8 @@ void advManager::VWDrawHeroPartShadow(i32 part, TDrawParts& heroParts, i32 baseX
     i32 heroCellX = part % HERO_BOAT_COLUMNS;
     i32 heroCellY = part / HERO_BOAT_COLUMNS;
 
-    if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
-        boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
+    boat* currBoat = currHero->get_boat();
+    if (currBoat) {
         if (!GetCell(currHero->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHeroShadow(
                 currHero->GetStandSequence(),
@@ -1064,17 +1083,26 @@ void advManager::VWDrawGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY)
 }
 
 TViewWorldWindow::TViewWorldWindow()
-    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, gScreen.width, gScreen.height, NORMAL)
 {
     x = 0;
     y = 0;
-    width = SCREEN_WIDTH;
-    height = SCREEN_HEIGHT;
+    width = gScreen.width;
+    height = gScreen.height;
 
     Widgets.reserve(NWIDGETS);
 
+    // The HD edition draws the legend from its own taller picture, which
+    // reaches down to the taller panel's status view.
+    const bool hdLegend = gHDOptions.active
+        && ResourceManager::FindOverrideFile("HD_VWrld.bmp");
+    const i32 legendHeight = 381;
+    const i32 tallLegendHeight = 445;
     Widgets.push_back(new bitmapBorder(
-        607, 195, 190, 381, 14, "VWorld.pcx", widget::BITMAP_BORDER));
+        607, 195, 190,
+        hdLegend && gScreen.panelExtraHeight ? tallLegendHeight : legendHeight,
+        LEGEND_ID, hdLegend ? "HD_VWrld.pcx" : "VWorld.pcx",
+        widget::BITMAP_BORDER));
     Widgets.push_back(new border(
         ADVENTURE_RADAR_LEFT, ADVENTURE_RADAR_TOP,
         ADVENTURE_RADAR_SIZE, ADVENTURE_RADAR_SIZE, RADAR_ID, widget::BORDER));
@@ -1226,11 +1254,15 @@ TViewWorldWindow::TViewWorldWindow()
     ok->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(ok);
 
+    // The legend panel keeps to the screen's right edge, as the
+    // adventure map's panel does.
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
-        if (*it)
+        if (*it) {
+            (*it)->x = static_cast<i16>((*it)->x + gScreen.stretchX);
             AddWidget(*it, APPEND_PRIORITY);
-        else
+        } else {
             MemError();
+        }
     }
 
     message msg;
@@ -1365,8 +1397,8 @@ void advManager::ViewWorld(i32 iWhatToDraw, TSkillMastery level)
 // origin to the last complete screen of tiles.
 void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 {
-    viewable_width = advManager::ADVENTURE_SCREEN_WIDTH / giViewWorldScale;
-    viewable_height = advManager::ADVENTURE_SCREEN_HEIGHT / giViewWorldScale;
+    viewable_width = gScreen.MapUpdateWidth() / giViewWorldScale;
+    viewable_height = gScreen.MapViewHeight() / giViewWorldScale;
     float iSkipLevel = ADV_TILE_SIZE / giViewWorldScaleFloat;
     for (i32 i = 0; i < giViewWorldScale; i++)
         scaleLine[i] = ftol(static_cast<float>(i) * iSkipLevel);
@@ -1402,8 +1434,8 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
     //   0     8       106                 502       600   608
     //   |     |        +-------------------+         |     |
     //   |     | margin | 36 * 11 = 396 px  | margin  |     |
-    iVWXPixelOffset = (advManager::ADVENTURE_SCREEN_WIDTH - viewable_width * giViewWorldScale) >> 1;
-    iVWYPixelOffset = (advManager::ADVENTURE_SCREEN_HEIGHT - viewable_height * giViewWorldScale) >> 1;
+    iVWXPixelOffset = (gScreen.MapUpdateWidth() - viewable_width * giViewWorldScale) >> 1;
+    iVWYPixelOffset = (gScreen.MapViewHeight() - viewable_height * giViewWorldScale) >> 1;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->UpdateRadar(origin, updateFlag, true, iVWMines, iVWHeroes,
                               iVWTowns);
@@ -1432,7 +1464,7 @@ void advManager::VWCompleteDraw(i32 startX, i32 startY, i32 z, i32 drawwidth,
 
     gpWindowManager->screenBitmap->FillRect(
         ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
-        ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT, 0);
+        gScreen.MapViewWidth(), gScreen.MapViewHeight(), 0);
     for (y = -1; y <= drawheight; y++) {
         for (x = -1; x <= drawwidth; x++)
             VWDrawGround(startX + x, startY + y, z, x, y);
@@ -1507,17 +1539,21 @@ void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
     // a 72 by 72 map. Larger maps are limited again below. On a 36 by 36
     // map at the closest zoom, dragging past the bottom of the radar shows
     // the top of the map instead of the bottom.
+    // The HD edition's radar has limits past the largest map's.
+    const bool exactRadar = HasHDRadar();
+    const i32 limitX = exactRadar ? ADVENTURE_RADAR_SIZE : MAP_WIDTH;
+    const i32 limitY = exactRadar ? ADVENTURE_RADAR_SIZE : MAP_HEIGHT;
     if (mrx < rx)
         mrx = rx;
     if (mrx >= rx + rw)
-        mrx = rx + MAP_WIDTH * 2 - 1;
+        mrx = rx + limitX * 2 - 1;
     if (mry < ry)
         mry = ry;
     if (mry >= ry + rh)
-        mry = ry + MAP_HEIGHT * 2 - 1;
+        mry = ry + limitY * 2 - 1;
 
-    i32 mapX = (mrx - rx) / fRadarDivisor;
-    i32 mapY = (mry - ry) / fRadarDivisor;
+    i32 mapX = static_cast<i32>((mrx - rx) / fRadarDivisor);
+    i32 mapY = static_cast<i32>((mry - ry) / fRadarDivisor);
     origin.x = mapX - iVWCenterOffsetW;
     origin.y = mapY - iVWCenterOffsetH;
     origin.x = max(origin.x, 0);
@@ -1530,7 +1566,7 @@ void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
     draw_window();
     gpWindowManager->UpdateScreen(
         ADVENTURE_VIEW_LEFT, ADVENTURE_VIEW_TOP,
-        ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT);
+        gScreen.MapViewWidth(), gScreen.MapViewHeight());
 }
 
 // While dragging the radar, use the last mouse position received on
@@ -1559,21 +1595,7 @@ i32 TViewWorldWindow::WindowHandler(message& msg)
             if (msg.codeY == RADAR_ID) {
                 if (viewable_width == MAP_WIDTH && viewable_height == MAP_HEIGHT)
                     break;
-                float radarDivisor;
-                switch (MAP_HEIGHT) {
-                case MAP_DIMENSION_SMALL:
-                    radarDivisor = 4.0f;
-                    break;
-                case MAP_DIMENSION_MEDIUM:
-                    radarDivisor = 2.0f;
-                    break;
-                case MAP_DIMENSION_LARGE:
-                    radarDivisor = 1.3333f;
-                    break;
-                default:
-                    radarDivisor = 1.0f;
-                    break;
-                }
+                const float radarDivisor = RadarPixelsPerTile();
                 i32 mouseX = msg.mouseX;
                 i32 mouseY = msg.mouseY;
                 update_radar(mouseX, mouseY, radarDivisor);
@@ -1620,7 +1642,18 @@ i32 TViewWorldWindow::WindowHandler(message& msg)
             case PUZZLE_ID:
                 gpWindowManager->FadeScreen(
                     FADE_TO_BLACK, DEFAULT_FADE_SPEED, false);
-                gpAdvManager->ViewPuzzle();
+                if (gScreen.highResolutionLayout) {
+                    // The puzzle dialog covers only part of the screen.
+                    // Put View World back as it was round it.
+                    Bitmap16Bit saved(gScreen.width, gScreen.height);
+                    saved.Grab(gpWindowManager->screenBitmap, 0, 0);
+                    gpAdvManager->ViewPuzzle();
+                    saved.Draw(0, 0, gScreen.width, gScreen.height,
+                               gpWindowManager->screenBitmap, 0, 0, false);
+                    gpWindowManager->UpdateScreen();
+                } else {
+                    gpAdvManager->ViewPuzzle();
+                }
                 gpWindowManager->FadeScreen(
                     FADE_TO_BLACK, DEFAULT_FADE_SPEED, false);
                 gpAdvManager->RedrawAdvScreen(false);

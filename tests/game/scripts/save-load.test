@@ -1,0 +1,36 @@
+# Save the game under a name, move the hero, and load the save back from
+# the adventure map: the hero stands where it was saved.
+include common/to-map
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+dump frame save
+type tksave
+key enter
+wait window TDialogBox
+wait idle 1000
+dump frame saved
+key enter
+wait window TAdventureMapWindow
+wait idle 500
+key down
+wait idle 1500
+dump frame moved
+key l
+wait window TDialogBox
+wait idle 500
+dump frame load-question
+key enter
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+# The save's date and time, at the top right, are the run's own.
+dump frame load mask 560 26 190 20
+key enter
+wait window TAdventureMapWindow
+wait idle 2000
+dump windows loaded-windows
+dump frame loaded
+quit

@@ -1,0 +1,20 @@
+# The hero exchange window of the HD edition (docs/hd-town.md): a hero walks
+# up to the one in the town's gate, Q exchanges their armies and artifacts,
+# Ctrl splits a stack, and the button under a stack gives it away.
+saved-game exchange-hd
+key up
+wait window TSwapWindow
+wait idle 1000
+dump frame exchange
+key q
+wait idle 500
+dump frame exchanged
+click 84 136 ctrl
+wait idle 500
+dump frame split
+click 84 164
+wait idle 500
+dump frame given
+key esc
+wait window TAdventureMapWindow
+quit

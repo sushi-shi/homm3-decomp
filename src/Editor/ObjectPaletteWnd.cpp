@@ -328,7 +328,7 @@ void TObjectPaletteWnd::OnPaint()
                         &memDC, _m_abToolEnabled[tool - _m_firstTool] ? &enabledBrush : &disabledBrush);
                     memDC.Rectangle(toolRect);
                 }
-                void (CSprite::*pfnDraw)(i32, i32, i32, i32, i32, u16*, i32, i32, i32, i32, i32,
+                void (CSprite::*pfnDraw)(i32, i32, i32, i32, i32, TScreenPixels, i32, i32, i32, i32, i32,
                                          u16, bool) const;
                 if (_m_abToolEnabled[tool - _m_firstTool])
                     pfnDraw = &CSprite::DrawAdvObjWithFlag;

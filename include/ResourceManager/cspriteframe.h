@@ -3,7 +3,9 @@
 
 #include "fixed_ints.h"
 #include "resource.h"
+#include "truecolor.h"
 
+class Bitmap16Bit;
 class TPalette16;
 
 // Frame encoding stored in the DEF header.
@@ -70,90 +72,95 @@ public:
     CSpriteFrame(const char* name, i32 w, i32 h, TPixel* data,
                  i32 csize, TEncodingMethod encoding,
                  i32 cw, i32 ch, i32 cx, i32 cy);
+    // A frame made while the game runs, in the screen's own colours: a
+    // picture at cx, cy of a frame that is transparent elsewhere. The frame
+    // owns the picture. Only Draw, DrawPointer and DrawInterface show it.
+    CSpriteFrame(const char* name, i32 w, i32 h, Bitmap16Bit* picture,
+                 i32 cx, i32 cy);
     i32 Crop();
     void Encode(TEncodingMethod method);
     virtual ~CSpriteFrame();
     void clear();
 
     virtual i32 get_memory_usage() const;
-    void Draw(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+    void Draw(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
               i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
               TPalette16& pal, bool hflip = false,
               bool tblit = true) const;
 
     void DrawCreature(i32 sx, i32 sy, i32 sw, i32 sh,
-                      u16* dst, i32 dx, i32 dy, i32 dw, i32 dh,
+                      TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh,
                       i32 dpitch, TPalette16& pal, bool hflip,
                       u16 outcolor) const;
     void DrawCreatureAlpha(i32 sx, i32 sy, i32 sw, i32 sh,
-                           u16* dst, i32 dx, i32 dy, i32 dw, i32 dh,
+                           TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh,
                            i32 dpitch, TPalette16& pal, bool hflip,
                            u16 outcolor) const;
-    void DrawAdvObj(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+    void DrawAdvObj(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                     i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                     TPalette16& pal, bool hflip) const;
     void DrawAdvObjWithFlag(i32 sx, i32 sy, i32 sw, i32 sh,
-                            u16* dst, i32 dx, i32 dy, i32 dw,
+                            TScreenPixels dst, i32 dx, i32 dy, i32 dw,
                             i32 dh, i32 dpitch, TPalette16& pal,
                             u16 flagcolor, bool hflip) const;
     void DrawAdvObjWithFlagAlpha(i32 sx, i32 sy, i32 sw, i32 sh,
-                                 u16* dst, i32 dx, i32 dy,
+                                 TScreenPixels dst, i32 dx, i32 dy,
                                  i32 dw, i32 dh, i32 dpitch, TPalette16& pal,
                                  u16 flagcolor,
                                  bool hflip = false) const;
-    void DrawAdvObjShadow(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+    void DrawAdvObjShadow(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                           i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                           TPalette16& pal, bool hflip) const;
-    void DrawPointer(u16* dst, i32 dx, i32 dy, i32 dw, i32 dh,
+    void DrawPointer(TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh,
                      i32 dpitch, TPalette16& pal, bool hflip) const;
-    void DrawInterface(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+    void DrawInterface(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                        i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                        TPalette16& pal, bool hflip) const;
-    void DrawTile(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+    void DrawTile(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                   i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                   TPalette16& pal, bool hFlipped = false,
                   bool vFlipped = false) const;
-    void DrawTileShadow(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+    void DrawTileShadow(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                         i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                         TPalette16& pal, bool hFlipped = false,
                         bool vFlipped = false) const;
-    void DrawShroudTile(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+    void DrawShroudTile(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                         i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                         TPalette16& pal, bool hFlipped,
                         bool vFlipped) const;
-    void DrawHero(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+    void DrawHero(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                   i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                   TPalette16& pal, bool hflip) const;
-    void DrawHeroShadow(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+    void DrawHeroShadow(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                         i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                         TPalette16& pal, bool hflip) const;
-    void DrawHeroAlpha(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+    void DrawHeroAlpha(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                        i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                        TPalette16& pal, bool hflip) const;
-    void DrawCombatHero(i32 sx, i32 sy, i32 sw, i32 sh, u16* dst,
+    void DrawCombatHero(i32 sx, i32 sy, i32 sw, i32 sh, TScreenPixels dst,
                         i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
                         TPalette16& pal, bool hflip) const;
     void DrawSpellEffect(i32 sx, i32 sy, i32 sw, i32 sh,
-                         u16* dst, i32 dx, i32 dy, i32 dw, i32 dh,
+                         TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh,
                          i32 dpitch, TPalette16& pal, bool hflip = false,
                          bool alpha = false) const;
     void DrawAdvObjWithFlagScaled50(i32 sx, i32 sy, i32 sw, i32 sh,
-        u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
+        TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
         TPalette16& pal, u16 flagcolor) const;
     void DrawAdvObjShadowScaled50(i32 sx, i32 sy, i32 sw, i32 sh,
-        u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
+        TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
         TPalette16& pal) const;
     void DrawTileScaled50(i32 sx, i32 sy, i32 sw, i32 sh,
-        u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
+        TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
         TPalette16& pal, bool hFlipped = false, bool vFlipped = false) const;
     void DrawAdvObjWithFlagScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
-        u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
+        TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
         TPalette16& pal, u16 flagcolor) const;
     void DrawAdvObjShadowScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
-        u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
+        TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
         TPalette16& pal) const;
     void DrawTileScaled25(i32 sx, i32 sy, i32 sw, i32 sh,
-        u16* dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
+        TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh, i32 dpitch,
         TPalette16& pal, bool hFlipped = false, bool vFlipped = false) const;
 
     i32 GetDataSize() const { return DataSize; }
@@ -172,6 +179,7 @@ public:
 
     i32 GetPitch() const { return Pitch; }
     u8* GetMap() { return map; }
+    const u8* GetMap() const { return map; }
     TPixel GetPixel(i32 x, i32 y) const;
 
     static void SetPixelFormat(u32 rmask, u32 gmask,
@@ -193,20 +201,22 @@ private:
     i32 CroppedY;
     i32 Pitch;
     TPixel* map;
+    // In place of map, or NULL.
+    Bitmap16Bit* m_picture;
     void EncodeGeneral();
     void EncodeTileset();
     void EncodeAdvObj();
     void DrawCreatureImpl(i32 sx, i32 sy, i32 sw, i32 sh,
-                          u16* dst, i32 dx, i32 dy, i32 dw,
+                          TScreenPixels dst, i32 dx, i32 dy, i32 dw,
                           i32 dh, i32 dpitch, TPalette16& pal,
                           bool hflip, u16 outcolor,
                           bool bAlpha) const;
     void DrawAdvObjImpl(i32 sx, i32 sy, i32 sw, i32 sh,
-                        u16* dst, i32 dx, i32 dy, i32 dw, i32 dh,
+                        TScreenPixels dst, i32 dx, i32 dy, i32 dw, i32 dh,
                         i32 dpitch, TPalette16& pal, bool hflip,
                         u16 flagcolor) const;
     void DrawAdvObjShadowImpl(i32 sx, i32 sy, i32 sw, i32 sh,
-                              u16* dst, i32 dx, i32 dy, i32 dw,
+                              TScreenPixels dst, i32 dx, i32 dy, i32 dw,
                               i32 dh, i32 dpitch, TPalette16& pal,
                               bool hflip) const;
     void Clip(i32& sx, i32& sy, i32& sw, i32& sh, i32& dx, i32& dy,
@@ -221,7 +231,7 @@ private:
 // Creature and hero drawing share these entry points for their normal
 // and translucent variants.
 inline void CSpriteFrame::DrawCreature(i32 sx, i32 sy, i32 sw, i32 sh,
-                                       u16* dst, i32 dx, i32 dy,
+                                       TScreenPixels dst, i32 dx, i32 dy,
                                        i32 dw, i32 dh, i32 dpitch,
                                        TPalette16& pal, bool hflip,
                                        u16 outcolor) const
@@ -231,7 +241,7 @@ inline void CSpriteFrame::DrawCreature(i32 sx, i32 sy, i32 sw, i32 sh,
 }
 
 inline void CSpriteFrame::DrawCreatureAlpha(i32 sx, i32 sy, i32 sw, i32 sh,
-                                            u16* dst, i32 dx,
+                                            TScreenPixels dst, i32 dx,
                                             i32 dy, i32 dw, i32 dh,
                                             i32 dpitch, TPalette16& pal,
                                             bool hflip,
@@ -242,7 +252,7 @@ inline void CSpriteFrame::DrawCreatureAlpha(i32 sx, i32 sy, i32 sw, i32 sh,
 }
 
 inline void CSpriteFrame::DrawAdvObj(i32 sx, i32 sy, i32 sw, i32 sh,
-                                     u16* dst, i32 dx, i32 dy,
+                                     TScreenPixels dst, i32 dx, i32 dy,
                                      i32 dw, i32 dh, i32 dpitch,
                                      TPalette16& pal, bool hflip) const
 {
@@ -250,7 +260,7 @@ inline void CSpriteFrame::DrawAdvObj(i32 sx, i32 sy, i32 sw, i32 sh,
 }
 
 inline void CSpriteFrame::DrawAdvObjWithFlag(i32 sx, i32 sy, i32 sw, i32 sh,
-                                             u16* dst, i32 dx,
+                                             TScreenPixels dst, i32 dx,
                                              i32 dy, i32 dw, i32 dh,
                                              i32 dpitch, TPalette16& pal,
                                              u16 flagcolor,
@@ -260,7 +270,7 @@ inline void CSpriteFrame::DrawAdvObjWithFlag(i32 sx, i32 sy, i32 sw, i32 sh,
 }
 
 inline void CSpriteFrame::DrawAdvObjShadow(i32 sx, i32 sy, i32 sw, i32 sh,
-                                           u16* dst, i32 dx,
+                                           TScreenPixels dst, i32 dx,
                                            i32 dy, i32 dw, i32 dh, i32 dpitch,
                                            TPalette16& pal, bool hflip) const
 {
@@ -268,7 +278,7 @@ inline void CSpriteFrame::DrawAdvObjShadow(i32 sx, i32 sy, i32 sw, i32 sh,
 }
 
 inline void CSpriteFrame::DrawHero(i32 sx, i32 sy, i32 sw, i32 sh,
-                                   u16* dst, i32 dx, i32 dy,
+                                   TScreenPixels dst, i32 dx, i32 dy,
                                    i32 dw, i32 dh, i32 dpitch,
                                    TPalette16& pal, bool hflip) const
 {
@@ -276,14 +286,14 @@ inline void CSpriteFrame::DrawHero(i32 sx, i32 sy, i32 sw, i32 sh,
 }
 
 inline void CSpriteFrame::DrawHeroShadow(i32 sx, i32 sy, i32 sw, i32 sh,
-                                         u16* dst, i32 dx, i32 dy,
+                                         TScreenPixels dst, i32 dx, i32 dy,
                                          i32 dw, i32 dh, i32 dpitch,
                                          TPalette16& pal, bool hflip) const
 {
     DrawAdvObjShadowImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip);
 }
 
-inline void CSpriteFrame::DrawPointer(u16* dst, i32 dx, i32 dy,
+inline void CSpriteFrame::DrawPointer(TScreenPixels dst, i32 dx, i32 dy,
                                       i32 dw, i32 dh, i32 dpitch,
                                       TPalette16& pal, bool hflip) const
 {
@@ -292,7 +302,7 @@ inline void CSpriteFrame::DrawPointer(u16* dst, i32 dx, i32 dy,
 }
 
 inline void CSpriteFrame::DrawInterface(i32 sx, i32 sy, i32 sw, i32 sh,
-                                        u16* dst, i32 dx, i32 dy,
+                                        TScreenPixels dst, i32 dx, i32 dy,
                                         i32 dw, i32 dh, i32 dpitch,
                                         TPalette16& pal, bool hflip) const
 {
@@ -301,7 +311,7 @@ inline void CSpriteFrame::DrawInterface(i32 sx, i32 sy, i32 sw, i32 sh,
 
 // Draw the shroud in two passes, with identical flips.
 inline void CSpriteFrame::DrawShroudTile(i32 sx, i32 sy, i32 sw, i32 sh,
-                                         u16* dst, i32 dx, i32 dy,
+                                         TScreenPixels dst, i32 dx, i32 dy,
                                          i32 dw, i32 dh, i32 dpitch,
                                          TPalette16& pal, bool hFlipped,
                                          bool vFlipped) const
@@ -312,7 +322,7 @@ inline void CSpriteFrame::DrawShroudTile(i32 sx, i32 sy, i32 sw, i32 sh,
 }
 
 inline void CSpriteFrame::DrawHeroAlpha(i32 sx, i32 sy, i32 sw, i32 sh,
-                                        u16* dst, i32 dx, i32 dy,
+                                        TScreenPixels dst, i32 dx, i32 dy,
                                         i32 dw, i32 dh, i32 dpitch,
                                         TPalette16& pal, bool hflip) const
 {
@@ -321,7 +331,7 @@ inline void CSpriteFrame::DrawHeroAlpha(i32 sx, i32 sy, i32 sw, i32 sh,
 }
 
 inline void CSpriteFrame::DrawCombatHero(i32 sx, i32 sy, i32 sw, i32 sh,
-                                         u16* dst, i32 dx, i32 dy,
+                                         TScreenPixels dst, i32 dx, i32 dy,
                                          i32 dw, i32 dh, i32 dpitch,
                                          TPalette16& pal, bool hflip) const
 {

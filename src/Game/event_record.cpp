@@ -9,6 +9,7 @@
 #include "advmgr.h"
 #include "cursor.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "netmsg.h"
 #include "global.h"
 #include "inputmgr.h"
@@ -112,6 +113,8 @@ bool type_record_move_hero::save(TAbstractFile* outfile)
     outfile->write(&m_playerId, 1);
     outfile->write(&id, sizeof(id));
     outfile->write(&m_direction, 1);
+    ClearUnusedBits(m_source);
+    ClearUnusedBits(m_destination);
     outfile->write(&m_source, sizeof(m_source));
     if (outfile->write(&m_destination, sizeof(m_destination)) != sizeof(m_destination))
         return false;
@@ -388,6 +391,8 @@ bool type_record_show_boat::load(TAbstractFile* infile, i32 version)
 bool type_record_show_boat::save(TAbstractFile* outfile)
 {
     type_record_hide_boat::save(outfile);
+    ClearUnusedBits(m_location);
+    ClearUnusedBits(m_previousLocation);
     outfile->write(&m_location, sizeof(m_location));
     if (outfile->write(&m_previousLocation, sizeof(m_previousLocation))
             != sizeof(m_previousLocation))
@@ -457,6 +462,7 @@ bool type_record_erase::load(TAbstractFile* infile, i32 version)
 bool type_record_erase::save(TAbstractFile* outfile)
 {
     outfile->write(&m_playerId, 1);
+    ClearUnusedBits(m_location);
     outfile->write(&m_location, sizeof(m_location));
     outfile->write(&m_objectId, sizeof(m_objectId));
     outfile->write(&m_extraInfo, sizeof(m_extraInfo));
@@ -465,14 +471,32 @@ bool type_record_erase::save(TAbstractFile* outfile)
     return true;
 }
 
+// The selected hero is lifted off the map while the object goes, so the
+// erase sees the cells as they lie under the hero. The game lifts it
+// through MobilizeCurrHero, which also centres the view on the hero and,
+// with no hero selected, selects the player's next hero or town. The HD
+// edition lifts the hero alone, changing neither the view nor the
+// selection.
 void type_record_erase::replay(bool draw)
 {
     NewmapCell* cell = gpGame->get_cell(m_location);
-    gpAdvManager->MobilizeCurrHero(DURING_HERO_MOVE, false, draw);
+    hero* lifted = NULL;
+    if (!gHDOptions.active) {
+        gpAdvManager->MobilizeCurrHero(DURING_HERO_MOVE, false, draw);
+    } else if (!gpAdvManager->bCurHeroMobile
+               && gpCurPlayer->currHero != eHeroNone) {
+        lifted = gpGame->GetHero(gpCurPlayer->currHero);
+        if (lifted->is_on_map())
+            lifted->restore_cell();
+        else
+            lifted = NULL;
+    }
     // Retail bug: this also tells the other players of a network game to
     // remove the object. It is long gone there, so another object on the
     // same tile can disappear from their map.
     gpAdvManager->EraseObj(cell, m_location, false);
+    if (lifted)
+        lifted->obscure_cell();
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & giCurWatchPlayerBit)) {
         gpAdvManager->CompleteDraw(false);
@@ -558,11 +582,16 @@ void type_record_hide_hero::replay(bool draw)
                                              DURING_HERO_MOVE, false, draw);
             }
         }
-        // Redundant. restore_cell
-        // is called again below. After this call it returns immediately.
+        m_currentHero->restore_cell();
+    } else if (gHDOptions.active) {
+        // A garrison hero is in the town, not on the map: the HD edition
+        // only marks it off the map. The game restores the cell the hero
+        // last covered, which can write an old record over the town
+        // entrance.
+        m_currentHero->forget_cell();
+    } else {
         m_currentHero->restore_cell();
     }
-    m_currentHero->restore_cell();
 
     m_currentHero->playerOwner = m_newOwner;
     // Retail bug: the dead hero stays the player's current hero. If another
@@ -628,6 +657,8 @@ bool type_record_show_hero::load(TAbstractFile* infile, i32 version)
 bool type_record_show_hero::save(TAbstractFile* outfile)
 {
     type_record_hide_hero::save(outfile);
+    ClearUnusedBits(m_location);
+    ClearUnusedBits(m_previousLocation);
     outfile->write(&m_location, sizeof(m_location));
     outfile->write(&m_previousLocation, sizeof(m_previousLocation));
     outfile->write(&m_onBoat, 1);
@@ -771,8 +802,10 @@ bool type_record_shroud::save(TAbstractFile* outfile)
     outfile->write(&m_playerId, 1);
     i16 count = m_changes.size();
     outfile->write(&count, sizeof(count));
-    for (i32 i = 0; i < count; ++i)
+    for (i32 i = 0; i < count; ++i) {
+        ClearUnusedBits(m_changes[i]);
         outfile->write(&m_changes[i], sizeof(type_shroud_change));
+    }
     return true;
 }
 
@@ -1029,14 +1062,17 @@ void game::clear_event_records(char player_id)
 }
 
 // A click or key press skips the animation. Replay still applies
-// every event to restore the current map state.
-void game::play_recorded_events()
+// every event to restore the current map state. Records without a player
+// (has_valid_player) are neither undone nor replayed: the original made
+// player 8 current for them, past the end of the player table.
+void game::play_recorded_events(bool ownTurn)
 {
     i32 i;
     i32 current_player = giCurPlayer;
     hero* currHero = gpGame->GetCurrHero();
     town* currTown;
 
+    m_replayingTurn = true;
     gbInReplay = true;
 
     if (gpCurPlayer->currTown >= 0)
@@ -1044,17 +1080,22 @@ void game::play_recorded_events()
     else
         currTown = NULL;
 
+    // In the HD edition a player with neither heroes nor towns gets
+    // nothing selected. The game selects the first town of the empty list,
+    // which is none unless the list is stale.
     if (currHero == NULL && currTown == NULL) {
         if (gpCurPlayer->numHeroes > 0) {
             currHero = gpGame->GetHero(gpCurPlayer->heroes[0]);
-        } else {
+        } else if (!gHDOptions.active || gpCurPlayer->numTowns > 0) {
             currTown = gpGame->GetTown(gpCurPlayer->towns[0]);
         }
     }
 
     i = recorded_events.size();
-    while (i--)
-        recorded_events[i]->undo();
+    while (i--) {
+        if (recorded_events[i]->has_valid_player())
+            recorded_events[i]->undo();
+    }
 
     // Retail bug: only the map view is drawn again, here and in most of the
     // records. The minimap keeps the newer flags and fog until the replay
@@ -1074,12 +1115,21 @@ void game::play_recorded_events()
     gConfig.BlackoutComputer = 0;
 
     for (i = 0; i < size; i++) {
+        if (!recorded_events[i]->has_valid_player())
+            continue;
         draw = !cancelled
-            && recorded_events[i]->get_player_id() != current_player;
+            && (recorded_events[i]->get_player_id() == current_player) == ownTurn;
         recorded_events[i]->replay(draw);
 
         msg = gpInputManager->GetEvent();
-        if (msg.id != MESSAGE_NONE) {
+        if (gHDOptions.active) {
+            // HD: only Escape stops the replay; the rest of it is then
+            // played without being shown.
+            if (msg.id == MESSAGE_KEY_DOWN && msg.codeX == KEYCODE_ESCAPE)
+                cancelled = true;
+            if (!cancelled)
+                Process1WindowsMessage();
+        } else if (msg.id != MESSAGE_NONE) {
             if (msg.id == MESSAGE_KEY_DOWN
                 || msg.id == MESSAGE_LEFT_BUTTON_DOWN
                 || msg.id == MESSAGE_RIGHT_BUTTON_DOWN
@@ -1103,6 +1153,10 @@ void game::play_recorded_events()
     gConfig.BlackoutComputer = was_blacked_out;
     gpAdvManager->CompleteDraw(false);
     gpAdvManager->UpdateScreen();
+    m_replayingTurn = false;
+
+    if (gHDOptions.active && kHDFixAutofixMap)
+        gpAdvManager->CheckMapAfterReplay();
 }
 
 bool game::replay_available() const

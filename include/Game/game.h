@@ -203,6 +203,8 @@ public:
     enum {
         HERO_SLOT_COUNT = kMaxHeroesPerPlayer,
         TAVERN_RECRUIT_COUNT = 2,
+        FIRST_RECRUIT = 0,
+        SECOND_RECRUIT = 1,
         // Number of town IDs stored per player in a save.
         TOWN_SLOT_COUNT = 72
     };
@@ -806,15 +808,17 @@ public:
     void ClaimGarrison(i32 garrisonId, i32 newPlayerOwner);
     void clear_event_records(char player_id);
     type_point get_underground_gate_exit(const NewmapCell* cell) const;
-    bool get_random_lith_exit(i32 color, type_point& result) const;
+    // Where the hero comes out who enters a portal or whirlpool on a level.
+    bool get_random_lith_exit(const NewmapCell* entrance, i32 level,
+                              type_point& result) const;
 private:
     bool get_random_lith(const std::vector<type_point>& points,
                                   type_point& result, i32 cell_type,
-                                  i32 excluded) const;
+                                  i32 excluded, i32 colour, i32 level) const;
 public:
-    bool get_random_lith(i32 color, i32 excluded,
+    bool get_random_lith(const NewmapCell* lith, i32 level,
                                   type_point& result) const;
-    bool get_random_whirlpool(i32 excluded, type_point& result) const;
+    bool get_random_whirlpool(i32 excluded, i32 level, type_point& result) const;
     void record_claim_mine(i32 id, i32 new_owner);
 
     void record_claim_town(i32 id, i32 new_owner);
@@ -866,9 +870,16 @@ private:
     i32 LoadHeroPool(TAbstractFile* infile, i32 saveVersion);
 
 public:
-    i32 LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad);
+    // Saved games are in GAMES, or in the folder of it given (relative to
+    // GAMES, "" or NULL for GAMES itself); network transfers are in DATA.
+    i32 LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad,
+                 const char* folder = NULL);
     bool SaveGame(const char* filename, bool bDetermineSuffix,
-                  bool bCampaignWinMode, bool compressIt, bool xferFile);
+                  bool bCampaignWinMode, bool compressIt, bool xferFile,
+                  const char* folder = NULL);
+    // The HD edition's daily saves: keep a copy of the autosave just made
+    // under the date (Misc.TournamentSaver).
+    void KeepAutosaveOfTheDay(const char* autosaveName);
 
 private:
     i32 Load(TAbstractFile* infile);
@@ -1070,11 +1081,25 @@ public:
         }
         return false;
     }
-    void play_recorded_events();
+    // Replays the opponents' moves since the local player's last turn;
+    // ownTurn replays the local player's own moves of this turn instead
+    // (HD).
+    void play_recorded_events(bool ownTurn = false);
     bool replay_available() const;
     i32 GetNumThievesGuilds(i32 iWhichPlayer);
 
+    // The HD edition's map consistency check (mapconsistency.cpp). On the
+    // local player's turn it finds records that disagree (hero lists,
+    // tavern offers, armies, skills, towns' garrison and visiting heroes,
+    // hero and town cells), makes one agree with the other and writes a
+    // line of HD3_Autofix.log for each change. Nothing during a replay.
+    void RepairMapConsistency();
+    // One line of that log: the check, then what was changed.
+    void LogMapRepair(const char* check, const char* format, ...);
+
 private:
+    // play_recorded_events is running.
+    bool m_replayingTurn;
     bool save_recorded_events(TAbstractFile* outfile);
     bool load_recorded_events(TAbstractFile* infile, i32 version);
     // Rebuild ownership after loading, including shipyards hidden under

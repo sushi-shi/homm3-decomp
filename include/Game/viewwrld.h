@@ -17,6 +17,7 @@ public:
 
     enum EOtherWidgetIDs {
         MAP_ID = 0,
+        LEGEND_ID = 14,
         MAGNIFY_FAR_ID = 16,
         MAGNIFY_MID_ID = 17,
         MAGNIFY_FULL_ID = 18,

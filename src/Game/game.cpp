@@ -25,6 +25,9 @@
 #include "customcampaign.h"
 #include "difficulty.h"
 #include "game.h"
+#include "gamefolders.h"
+#include "hdoptions.h"
+#include "hdscenario.h"
 
 #include "adventuremapwindow.h"
 #include "advmgr.h"
@@ -43,6 +46,7 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "mirroredmap.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "netgame.h"
@@ -53,14 +57,17 @@
 #include "netmsg.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
+#include "rmg_request.h"
 #include "savegame.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
 #include "timer.h"
+#include "townmgr.h"
 #include "townmgr_globals.h"
 #include "viewarmywindow.h"
 #include "winfile.h"
 #include "winmgr.h"
+#include "screengeometry.h"
 
 // Four-creature dwellings use one row each for elementals and golems.
 TCreatureType gCreatureGenerator4Types[][GENERATOR_CREATURE_SLOTS] = {
@@ -83,6 +90,57 @@ const TTextResource* RandomTavernText;
 const i32 g_campaignVictoryOverrideDays = 112;
 
 static const char gcGamePath[] = ".\\GAMES\\";
+
+bool DeterministicSaves()
+{
+    return gHDOptions.active && gHDOptions.hdPlus;
+}
+
+void ClearUnusedBits(type_point& point)
+{
+    if (!DeterministicSaves())
+        return;
+    // The column's ten bits; the row's ten and the level's four.
+    enum { X_HALF, Y_Z_HALF, HALF_COUNT, X_BITS = 0x03ff, Y_Z_BITS = 0x3fff };
+    u16 halves[HALF_COUNT];
+    memcpy(halves, &point, sizeof(halves));
+    halves[X_HALF] &= X_BITS;
+    halves[Y_Z_HALF] &= Y_Z_BITS;
+    memcpy(&point, halves, sizeof(halves));
+}
+
+static void ClearUnusedBits(std::vector<type_point>& points)
+{
+    for (std::vector<type_point>::iterator point = points.begin();
+         point != points.end(); ++point)
+        ClearUnusedBits(*point);
+}
+
+// Zero a name buffer after its end, and its last byte.
+static void ClearAfterName(char* name, size_t size)
+{
+    name[size - 1] = '\0';
+    const size_t length = strlen(name);
+    memset(name + length, 0, size - length);
+}
+
+// A saved game in GAMES or in a folder of it.
+static std::string SavedGamePath(const char* folder, const char* fileName)
+{
+    std::string path(gcGamePath);
+    if (folder && folder[0]) {
+        path += folder;
+        path += "\\";
+    }
+    return path + fileName;
+}
+
+// What Save and Load return when a read or a write failed.
+const i32 g_savedGameError = -1;
+
+// The chances in percent of a hero's second and third stack.
+const i32 g_secondStackChance = 88;
+const i32 g_thirdStackChance = 25;
 
 // Calendar roll bounds and growth amounts used by PerWeek.
 const i32 g_specialWeekRollMax = 4;
@@ -1204,6 +1262,7 @@ i32 playerData::save(TAbstractFile* outfile)
     if (count < sizeof(char))
         return -1;
 
+    ClearUnusedBits(puzzle_guess);
     if (outfile->write(&puzzle_guess, sizeof(puzzle_guess)) < sizeof(puzzle_guess))
         return -1;
 
@@ -2207,6 +2266,10 @@ t_save_game_header::t_save_game_header()
     memset(id, 0, sizeof(id));
     strcpy(id, "H3SVG");
     version = game::SavedGameVersion;
+    if (DeterministicSaves()) {
+        m_difficultyRating = 0;
+        m_numDeadPlayers = 0;
+    }
 }
 
 void t_save_game_header::reset()
@@ -2253,6 +2316,10 @@ i32 t_save_game_header::save(TAbstractFile* outfile)
     i32 count;
     char compatibilityBuffer[32];
     char fileNameBuffer[GAME_PATH_SIZE];
+    if (DeterministicSaves()) {
+        memset(compatibilityBuffer, 0, sizeof(compatibilityBuffer));
+        memset(fileNameBuffer, 0, sizeof(fileNameBuffer));
+    }
 
     outfile->write(id, sizeof(id));
 
@@ -2296,8 +2363,11 @@ i32 t_save_game_header::load(TAbstractFile* infile)
     i32 count;
 
     if (!inputWasProvided) {
+        // The browser puts the folder it lists in m_path: GAMES or a
+        // folder in it.
+        const std::string folder = gpGame->sSetup.m_path;
         openedName = gpGame->sSetup.cFilename;
-        chdir("games");
+        chdir(folder.c_str());
         try {
             ownedInput = std::auto_ptr<TGzFile>(
                 new TGzFile(openedName.c_str(), "rb"));
@@ -2308,7 +2378,7 @@ i32 t_save_game_header::load(TAbstractFile* infile)
             return -1;
         }
         infile = ownedInput.get();
-        chdir("..");
+        LeaveFolder(folder.c_str());
         if (!infile)
             return -1;
     }
@@ -2320,6 +2390,11 @@ i32 t_save_game_header::load(TAbstractFile* infile)
     version = read_long(infile);
     if (version > game::SavedGameVersion)
         return -1;
+    // HD+ takes saves of this version only. The game also reads those of
+    // its earlier editions, back to Restoration of Erathia.
+    if (gHDOptions.active && gHDOptions.hdPlus
+        && version != game::SavedGameVersion)
+        return g_savedGameError;
 
     if (version >= SAVE_FORMAT_PRODUCT_FIELD) {
         m_gameType = static_cast<type_game_type>(read_long(infile));
@@ -2404,8 +2479,14 @@ void game::setup_shipyards()
             for (point.x = 0; point.x < MAP_HEIGHT; ++point.x) {
                 cell = gpGame->get_cell(point);
 
+                // In the HD edition a hero whose saved cell is off the map
+                // (an old or damaged save) is lifted from the cell it
+                // covers here. The game leaves the hero's own cell in
+                // place and then saves it as the covered one.
                 if (cell->type == HERO) {
                     current_hero = gpGame->GetHero(cell->GetHeroId());
+                    if (gHDOptions.active && !current_hero->obscured_cell_on_map())
+                        current_hero->relocate_obscured_cell(point);
                     current_hero->restore_cell();
                 }
                 if (cell->type == BOAT) {
@@ -2432,6 +2513,166 @@ void game::setup_shipyards()
     }
 }
 
+// HD+ keeps what the original has no place for in a block after the end of
+// a save, where the original stops reading:
+//
+//   "HD3" 0 | edition | clock on | [turn clock] | clock on | 0 | n | n visits
+//      4    |    4    |    1     |   48 or 44   |    4     | 1 | 4 |   n
+//
+// The turn clock belongs to network games. It is off in the blocks written
+// here and passed over in HD's own; editions before 4000220 had one field
+// less. Each byte of the visits stands for a University, each bit for a
+// player whose team knows its skills.
+static const char g_hdPlusBlockMark[] = "HD3";
+// The edition whose blocks these are, as HD numbers them.
+const i32 HD_PLUS_BLOCK_EDITION = 5008340;
+const i32 HD_PLUS_BLOCK_OLDEST = 3380000;
+const i32 HD_PLUS_BLOCK_CLOCK_START = 4000220;
+const i32 HD_PLUS_CLOCK_OFF = 0;
+// The byte between the clock and the visits, always 0.
+const char HD_PLUS_BLOCK_UNUSED = 0;
+// The clock's start time and three settings, before the players' times.
+const i32 HD_PLUS_CLOCK_FIELDS = 4;
+
+// Before that block the mod puts one of its tournament rules, which our
+// game has none of: the number of tables and then the tables. Without a
+// rule all are zero but the number of rows of the two longest tables and,
+// in the last, the seed of the last random map made: the map being played,
+// or one made earlier while the program ran. A loaded game brings its own
+// seed. The mod does not find its own block without this one.
+const i32 HD_RULE_TABLES = 11;
+const i32 HD_RULE_ROWS_TABLE = 7;
+const i32 HD_RULE_SEED_TABLE = 10;
+// The rules in force, one bit each, of which our game has one, and the
+// portals of a mirrored map that lead across (TMirrorPortals). The mod
+// writes the entrances twice and leaves out the exits, without which a
+// template that joins entrances to exits would play otherwise after loading.
+// Our game keeps them in the first table, which the mod never uses.
+const i32 HD_RULE_EXITS_TABLE = 0;
+const i32 HD_RULE_SWITCHES_TABLE = 3;
+const u8 HD_RULE_SWITCH_MIRROR = 2;
+const i32 HD_RULE_ENTRANCES_TABLE = 4;
+const i32 HD_RULE_ENTRANCES_AGAIN_TABLE = 5;
+const i32 HD_RULE_TWO_WAY_TABLE = 6;
+const u8 HD_RULE_ROWS = 48;
+static const u32 g_hdRuleTableSizes[HD_RULE_TABLES] = {
+    8, 8, 32, 4, 4, 4, 4, 2, HD_RULE_ROWS * 4, HD_RULE_ROWS * 80, 4
+};
+
+static void SaveHDRulesBlock(TAbstractFile* outfile)
+{
+    write_long(outfile, HD_RULE_TABLES);
+    for (i32 i = 0; i < HD_RULE_TABLES; ++i) {
+        std::vector<u8> rules(g_hdRuleTableSizes[i], 0);
+        if (i == HD_RULE_ROWS_TABLE)
+            rules[0] = HD_RULE_ROWS;
+        else if (i == HD_RULE_SEED_TABLE)
+            memcpy(&rules[0], &g_lastRandomMapSeed, sizeof(g_lastRandomMapSeed));
+        else if (gMirroredMap.active && i == HD_RULE_SWITCHES_TABLE)
+            rules[0] = HD_RULE_SWITCH_MIRROR;
+        else if (gMirroredMap.active
+                 && (i == HD_RULE_ENTRANCES_TABLE || i == HD_RULE_ENTRANCES_AGAIN_TABLE))
+            memcpy(&rules[0], &gMirroredMap.portals.entrances, rules.size());
+        else if (gMirroredMap.active && i == HD_RULE_TWO_WAY_TABLE)
+            memcpy(&rules[0], &gMirroredMap.portals.twoWay, rules.size());
+        else if (gMirroredMap.active && i == HD_RULE_EXITS_TABLE)
+            memcpy(&rules[0], &gMirroredMap.portals.exits,
+                   sizeof(gMirroredMap.portals.exits));
+        outfile->write(&rules[0], rules.size());
+    }
+}
+
+// Pass over the rules whose number of tables has been read, but for the
+// seed and a mirrored map.
+static bool SkipHDRulesBlock(TAbstractFile* infile, i32 tables)
+{
+    if (tables < 0 || tables > HD_RULE_TABLES)
+        return false;
+    for (i32 i = 0; i < tables; ++i) {
+        std::vector<u8> rules(g_hdRuleTableSizes[i]);
+        if (infile->read(&rules[0], rules.size()) != rules.size())
+            return false;
+        if (i == HD_RULE_SEED_TABLE)
+            memcpy(&g_lastRandomMapSeed, &rules[0], sizeof(g_lastRandomMapSeed));
+        else if (i == HD_RULE_SWITCHES_TABLE)
+            gMirroredMap.active = (rules[0] & HD_RULE_SWITCH_MIRROR) != 0;
+        else if (i == HD_RULE_ENTRANCES_AGAIN_TABLE)
+            memcpy(&gMirroredMap.portals.entrances, &rules[0], rules.size());
+        else if (i == HD_RULE_TWO_WAY_TABLE)
+            memcpy(&gMirroredMap.portals.twoWay, &rules[0], rules.size());
+        else if (i == HD_RULE_EXITS_TABLE)
+            memcpy(&gMirroredMap.portals.exits, &rules[0],
+                   sizeof(gMirroredMap.portals.exits));
+    }
+    return true;
+}
+
+static void SaveHDPlusBlock(TAbstractFile* outfile)
+{
+    if (!gHDOptions.hdPlus || !gpAdvManager)
+        return;
+    const std::vector<u8>& visits = gpAdvManager->UniversityVisits();
+    SaveHDRulesBlock(outfile);
+    outfile->write(g_hdPlusBlockMark, sizeof(g_hdPlusBlockMark));
+    write_long(outfile, HD_PLUS_BLOCK_EDITION);
+    write_char(outfile, HD_PLUS_CLOCK_OFF);
+    write_long(outfile, HD_PLUS_CLOCK_OFF);
+    write_char(outfile, HD_PLUS_BLOCK_UNUSED);
+    write_long(outfile, static_cast<i32>(visits.size()));
+    if (!visits.empty())
+        outfile->write(&visits[0], visits.size());
+}
+
+// A save without the block, or with a damaged one, knows of no visits.
+static void LoadHDPlusBlock(TAbstractFile* infile)
+{
+    gMirroredMap.Clear();
+    if (!gHDOptions.hdPlus || !gpAdvManager)
+        return;
+    g_lastRandomMapSeed = RMG_NO_SEED;
+    char mark[sizeof(g_hdPlusBlockMark)];
+    i32 edition;
+    char clockOn;
+    if (infile->read(mark, sizeof(mark)) != sizeof(mark))
+        return;
+    // Our own older saves have no rules before the mark.
+    if (memcmp(mark, g_hdPlusBlockMark, sizeof(mark)) != 0) {
+        i32 tables;
+        memcpy(&tables, mark, sizeof(tables));
+        if (!SkipHDRulesBlock(infile, tables)
+            || infile->read(mark, sizeof(mark)) != sizeof(mark))
+            return;
+    }
+    if (memcmp(mark, g_hdPlusBlockMark, sizeof(mark)) != 0
+        || infile->read(&edition, sizeof(edition)) != sizeof(edition)
+        || edition < HD_PLUS_BLOCK_OLDEST
+        || infile->read(&clockOn, sizeof(clockOn)) != sizeof(clockOn))
+        return;
+    if (clockOn) {
+        // The start time, three settings and each player's time left.
+        i32 clock[HD_PLUS_CLOCK_FIELDS + kNumPlayers];
+        const u32 clockSize = edition >= HD_PLUS_BLOCK_CLOCK_START
+            ? sizeof(clock) : sizeof(clock) - sizeof(clock[0]);
+        if (infile->read(clock, clockSize) != clockSize)
+            return;
+    }
+    i32 waits;
+    char unused;
+    i32 count;
+    if (infile->read(&waits, sizeof(waits)) != sizeof(waits)
+        || infile->read(&unused, sizeof(unused)) != sizeof(unused)
+        || infile->read(&count, sizeof(count)) != sizeof(count))
+        return;
+    std::vector<u8> visits;
+    for (i32 i = 0; i < count; ++i) {
+        u8 players;
+        if (infile->read(&players, sizeof(players)) != sizeof(players))
+            return;
+        visits.push_back(players);
+    }
+    gpAdvManager->SetUniversityVisits(visits);
+}
+
 // Restore the header first. Its save version determines the remaining
 // table sizes and which fields must be supplied for older games.
 i32 game::Load(TAbstractFile* infile)
@@ -2443,9 +2684,20 @@ i32 game::Load(TAbstractFile* infile)
     i32 int_buffer;
     i32 count;
     t_save_game_header saved;
+
+    // LoadHDPlusBlock sets them again at the end.
+    if (gpAdvManager)
+        gpAdvManager->ForgetUniversityVisits();
     if (saved.load(infile))
         return -1;
     saved.setup();
+    // HD's hidden switch: with Alt held while the game loads, red's turn
+    // becomes blue's and blue's red's. The seats stay as they were saved.
+    const i32 red = 0;
+    const i32 blue = 1;
+    if (gHDOptions.active && !gbRemoteOn && KeyHeld(VK_MENU)
+        && (giCurPlayer == red || giCurPlayer == blue))
+        giCurPlayer = red + blue - giCurPlayer;
 
     clear_event_records();
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
@@ -2645,12 +2897,17 @@ i32 game::Load(TAbstractFile* infile)
     bShowIt = gpGame->IsLocalHuman(giCurPlayer);
     SetupAdjacentMons();
     AI_examine_map();
+    LoadHDPlusBlock(infile);
 
     return 0;
 }
 
 i32 SGameSetupOptions::save(TAbstractFile* outfile)
 {
+    if (DeterministicSaves()) {
+        ClearAfterName(cFilename, sizeof(cFilename));
+        ClearAfterName(m_path, sizeof(m_path));
+    }
     // Retail bug: The second write repeats the colors in place of the
     // handicaps. After loading a game no player has a handicap any more.
     outfile->write(color, sizeof(color));
@@ -2865,6 +3122,12 @@ i32 game::Save(TAbstractFile* outfile)
     // pool writes can fail without changing Save's result.
     i32 i;
     for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
+        ClearUnusedBits(two_way_liths[i]);
+        ClearUnusedBits(lith_exits[i]);
+    }
+    ClearUnusedBits(whirlpools);
+    ClearUnusedBits(underground_gates);
+    for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
         if (save_vector(outfile, two_way_liths[i]) == false)
             return -1;
     }
@@ -2881,18 +3144,61 @@ i32 game::Save(TAbstractFile* outfile)
     if (save_recorded_events(outfile) == false)
         return -1;
 
+    SaveHDPlusBlock(outfile);
     return 0;
+}
+
+// The HD edition's daily saves (Misc.TournamentSaver): when a local human
+// ends the turn, the autosave is also kept under the date, so the game
+// can be played again from any day. With folders the copies go into the
+// folder of the map's saves, made when missing:
+//
+//     games\<map>\<month><week><day>.GM2           (in hot seat, with
+//     games\<map>\[hotseat] <month><week><day>.GM2  this prefix)
+//     GAMES\<map> <month><week><day>.GM2            without folders
+//
+// A copy of the same day is replaced; nothing is ever deleted. Failures
+// are not reported.
+void game::KeepAutosaveOfTheDay(const char* autosaveName)
+{
+    if (!gHDOptions.active || !gHDOptions.tournamentSaver)
+        return;
+    char extension[16];
+    if (gbInCampaign)
+        strcpy(extension, ".CGM");
+    else if (is_tutorial)
+        strcpy(extension, ".TGM");
+    else
+        sprintf(extension, ".GM%d", giNumHumanPlayers);
+    char date[32];
+    sprintf(date, "%d%d%d", month, week, day);
+
+    const bool folders = HDScenarioExtensions() && gHDOptions.scenarioFolders;
+    const std::string name = MapSaveName(
+        FileSystemName(sMapHeader.Name.c_str()).c_str(), folders);
+    std::string copy;
+    if (folders) {
+        CreateFolderPath(FolderPath("games", name));
+        copy = SavedGamePath(name.c_str(),
+            (std::string(iMPNetProtocol == MP_HOTSEAT ? "[hotseat] " : "") + date
+             + extension).c_str());
+    } else {
+        copy = SavedGamePath(NULL, (name + " " + date + extension).c_str());
+    }
+    CopyFileA(SavedGamePath(NULL, (std::string(autosaveName) + extension).c_str()).c_str(),
+              copy.c_str(), FALSE);
 }
 
 // Use a human-player count for ordinary games and a dedicated extension
 // for campaign and tutorial saves. Network transfers go to DATA.
 bool game::SaveGame(const char* filename, bool bDetermineSuffix,
-                    bool bCampaignWinMode, bool compressIt, bool xferFile)
+                    bool bCampaignWinMode, bool compressIt, bool xferFile,
+                    const char* folder)
 {
     char TrimmedFilename[GAME_PATH_SIZE] = {0};
     char cBuf2[GAME_PATH_SIZE] = {0};
     CTimer saveGameTimer(true);
-    char cBuf[GAME_PATH_SIZE];
+    std::string cBuf;
 
     saveGameTimer.start();
     if (!bCampaignWinMode)
@@ -2921,32 +3227,31 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     }
 
     if (xferFile) {
-        sprintf(cBuf,
-                "%s%s",
-                ".\\DATA\\",
-                cBuf2);
+        cBuf = std::string(".\\DATA\\") + cBuf2;
     } else {
-        sprintf(cBuf,
-                "%s%s",
-                gcGamePath,
-                cBuf2);
+        cBuf = SavedGamePath(folder, cBuf2);
         // Compare only the first eight characters of the reserved names.
         if (strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
             && strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME], 8))
             strcpy(gpGame->cGameFilename, filename);
     }
 
-    DEBUG_TRACE(("Saving file [%s]", cBuf));
+    DEBUG_TRACE(("Saving file [%s]", cBuf.c_str()));
     const char* compression =
         "wb6+";
     if (!compressIt)
         compression = "wb0+";
 
     try {
-        TGzFile outfile(cBuf, compression);
+        TGzFile outfile(cBuf.c_str(), compression);
         // Retail bug: An open failure is reported, but a failed write
-        // returned by Save still counts as a successful save.
-        Save(&outfile);
+        // returned by Save still counts as a successful save. HD+ tells the
+        // player and goes on the same way.
+        if (Save(&outfile) == g_savedGameError && gHDOptions.hdPlus)
+            NormalDialog(
+                format_string("Save file %s was written with errors",
+                              cBuf.c_str()).c_str(),
+                NORMAL_DIALOG_DEFAULT);
     } catch (const TGzFile::TOpenFailure&) {
         NormalDialog(
             format_string(
@@ -2996,6 +3301,8 @@ void game::SetupOrigData()
 
     for (i = 0; i < kNumPlayers; ++i)
         cUniqueSystemID[i][0] = 0;
+    if (DeterministicSaves())
+        memset(cUniqueSystemID, 0, sizeof(cUniqueSystemID));
 
     numObelisks = 0;
     gpAdvManager->bCurHeroMobile = false;
@@ -3012,10 +3319,21 @@ void game::SetupOrigData()
     std::fill_n(obeliskPool, sizeof(obeliskPool), 0);
     std::fill_n(spellAllocInfo, sizeof(spellAllocInfo), false);
     std::fill_n(m_spellDisabledInfo, sizeof(m_spellDisabledInfo), false);
+    // What each player has learned about the kinds of objects (the hover
+    // texts of shrines, witch huts and the like) and which keymaster
+    // tents each has visited were cleared only when the program started
+    // (the tents also on a restart), so a later map of the session
+    // inherited them from an earlier one. HD+ starts every map without
+    // them.
+    if (gHDOptions.hdPlus) {
+        std::fill_n(InfoFlags, sizeof(InfoFlags), 0);
+        std::fill_n(GuardFlags, sizeof(GuardFlags), 0);
+    }
     std::fill_n(cartographerFlags, sizeof(cartographerFlags), 0);
 }
 
-i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad)
+i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad,
+                   const char* folder)
 {
     // Retail bug: loading a game does not turn the town building cheat off,
     // and neither does starting a new scenario. Only a restart, a campaign
@@ -3035,10 +3353,9 @@ i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad)
                 ".\\DATA\\",
                 filename);
     } else {
-        sprintf(cBuf,
-                "%s%s",
-                gcGamePath,
-                filename);
+        // A folder is shorter than GAME_DIRECTORY_SIZE and the name than
+        // GAME_FILENAME_SIZE, so the path fits.
+        strcpy(cBuf, SavedGamePath(folder, filename).c_str());
     }
 
     DEBUG_TRACE(("Loading game: [%s]", cBuf));
@@ -3057,7 +3374,11 @@ i32 game::LoadGame(const char* filename, i32 bIsOrigData, i32 bIsQuickLoad)
         m_monsterLinks.clear();
 
         // Retail bug: A failed Load still reports success if the file opened.
-        Load(&infile);
+        // HD+ tells the player.
+        if (Load(&infile) == g_savedGameError && gHDOptions.hdPlus)
+            NormalDialog(
+                format_string("Save file %s was read with errors", cBuf).c_str(),
+                NORMAL_DIALOG_DEFAULT);
     } catch (const TGzFile::TOpenFailure&) {
         return 0;
     }
@@ -3136,19 +3457,22 @@ void game::GiveTroopsToNeutralTown(i32 iTownId)
     }
 }
 
+// On a mirrored map a town below gets the troops of the one above when that
+// gets some, and none of its own; the chance is rolled all the same.
 void game::GiveTroopsToNeutralTowns()
 {
     for (i32 i = 0; i < townPool.size(); ++i) {
         if (townPool[i].playerOwner < 0) {
-            if (townPool[i].IsCastle()) {
-                if (Random(0, 100)
-                    < g_neutralTownFortifiedReinforcementChance)
-                    GiveTroopsToNeutralTown(i);
-            } else {
-                if (Random(0, 100)
-                    < g_neutralTownOpenReinforcementChance)
-                    GiveTroopsToNeutralTown(i);
-            }
+            const i32 chance = townPool[i].IsCastle()
+                ? g_neutralTownFortifiedReinforcementChance
+                : g_neutralTownOpenReinforcementChance;
+            if (Random(0, 100) >= chance)
+                continue;
+            if (gMirroredMap.active && townPool[i].mapZ == MAP_LEVEL_UNDERGROUND)
+                continue;
+            GiveTroopsToNeutralTown(i);
+            if (gMirroredMap.active)
+                gMirroredMap.MirrorNeutralTown(i);
         }
     }
 }
@@ -3274,6 +3598,20 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
     }
 }
 
+// A computer player's personality: warrior, builder or explorer. A map
+// can choose one for each player (1 warrior, 2 builder, 3 explorer, 0 or
+// -1 random), which the original read but never used: it drew every
+// personality at random. HD+ follows the map and draws only for a random
+// choice, so such a map starts with fewer random draws.
+static i32 computer_personality(i32 mapStrategy)
+{
+    const i32 mapWarrior = hero::AI_PERSONALITY_WARRIOR + 1;
+    const i32 mapExplorer = hero::AI_PERSONALITY_EXPLORER + 1;
+    if (gHDOptions.hdPlus && mapStrategy >= mapWarrior && mapStrategy <= mapExplorer)
+        return mapStrategy - mapWarrior + hero::AI_PERSONALITY_WARRIOR;
+    return Random(hero::AI_PERSONALITY_WARRIOR, hero::AI_PERSONALITY_EXPLORER);
+}
+
 // Reserve the players' chosen heroes before loading the map. Towns and
 // heroes must be in place before quests can resolve their targets.
 void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
@@ -3282,6 +3620,17 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     static i32 tutorial_resources[NUM_RESOURCES] =
         { 50, 50, 50, 50, 50, 50, 50000 };
     i32 i;
+
+    if (gpAdvManager)
+        gpAdvManager->ForgetUniversityVisits();
+
+    // On a random map just made the computer players get the heroes chosen for
+    // them in the set-up window too: on a mirrored map, and with HD+, whose
+    // window has the arrows for them. (The HD mod shows the choice but gives
+    // them others.)
+    if (gMirroredMap.justMade
+        && (gMirroredMap.active || (gHDOptions.hdPlus && !gbRemoteOn)))
+        playerHeroFaces = gMirroredMap.chosenHeroes;
 
     gbInNewGameSetup = 1;
 
@@ -3379,10 +3728,8 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                            tutorial_resources,
                            sizeof(player[i].resources));
             } else {
-                // Retail bug: the map can set how a computer player behaves
-                // (warrior, builder or explorer), but the choice is never
-                // read. It is always drawn at random.
-                player[i].personality = Random(0, hero::AI_PERSONALITY_HUMAN - 1);
+                player[i].personality = computer_personality(
+                    sMapHeader.PlayerSlotAttributes[i].AIStrategy);
                 memcpy(player[i].resources,
                        gInitResourcesComputer[sSetup.difficulty],
                        sizeof(player[i].resources));
@@ -3399,6 +3746,10 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                     else
                         temp = Random(NEW_MAP_BONUS_GOLD, NEW_MAP_BONUS_RESOURCE);
                 }
+                // The bonus of a mirrored pair is the first one's.
+                const bool twin = gMirroredMap.active && TMirroredMap::IsTwin(i);
+                if (twin)
+                    temp = gpGame->sSetup.startingBonus[i - MIRROR_TWIN];
                 gpGame->sSetup.startingBonus[i] =
                     static_cast<i8>(temp);
 
@@ -3411,8 +3762,11 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                         break;
                     hero* curr_hero = GetHero(HeroID);
                     if (curr_hero != NULL) {
-                        curr_hero->GiveArtifact(
-                            GetRandomArtifactId(ArtifactClassTreasure));
+                        static TArtifact pairArtifacts[kNumPlayers / MIRROR_COPIES];
+                        if (!twin)
+                            pairArtifacts[i / MIRROR_COPIES] =
+                                GetRandomArtifactId(ArtifactClassTreasure);
+                        curr_hero->GiveArtifact(pairArtifacts[i / MIRROR_COPIES]);
                     }
                     break;
                 }
@@ -3471,7 +3825,18 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
 
     SetMarketArtifacts();
 
+    // Setting up the map (random objects, events, the starting heroes)
+    // records events of its own, which are not moves of any player. The
+    // HD edition drops them before play starts; in the game the first
+    // replay and save carry them.
+    if (gHDOptions.active)
+        clear_event_records();
+
     gbInNewGameSetup = 0;
+
+    if (gMirroredMap.active)
+        gMirroredMap.MirrorPlayers();
+    gMirroredMap.justMade = false;
 }
 
 // The map file stays open throughout start_map.
@@ -3490,6 +3855,7 @@ bool game::NewMap(const char* mapPath, const char* mapName,
     } catch (const TGzFile::TOpenFailure&) {
         return false;
     }
+    gMirroredMap.MirrorObjects();
     return true;
 }
 
@@ -4228,6 +4594,16 @@ void game::RandomizeEvents()
                     }
                     break;
 
+                case LITH_ONEWAY_ENTRANCE:
+                    // On a mirrored map the entrances of a color can lead
+                    // to each other, so they are listed among its exits.
+                    if (gMirroredMap.active && tempCell->objectIndex >= 0
+                        && tempCell->objectIndex < MONOLITH_POOL_COUNT) {
+                        tempCell->extraInfo = lith_exits[tempCell->objectIndex].size();
+                        lith_exits[tempCell->objectIndex].push_back(type_point(x, y, z));
+                    }
+                    break;
+
                 case LITH_ONEWAY_EXIT:
                     {
                         tempCell->extraInfo = lith_exits[tempCell->objectIndex].size();
@@ -4459,14 +4835,37 @@ void game::RandomizeEvents()
                         //
                         //   (2,1)  (1,1)  (0,1)   <- shared ID at (2,1)
                         //   (2,0)  (1,0)  (0,0)   <- object anchor at (0,0)
+                        //
+                        // A whirlpool can hang over the map edge. The HD
+                        // edition moves the cell it reads back onto the map:
+                        // the anchor first, then the shared tile. The game
+                        // reads the cell its sum gives, which can lie on the
+                        // far side of the next row. Where the sum falls
+                        // outside the map cells, which the original read
+                        // past, every build moves the cell.
                         if (thisObj->CellX == g_whirlpoolTriggerXOffset
                             && thisObj->CellY == g_whirlpoolTriggerYOffset) {
                             tempCell->extraInfo = numWhirlpool++;
                         }
                         else {
+                            i32 cellX = thisObj->CellX;
+                            i32 cellY = thisObj->CellY;
+                            if (gHDOptions.active
+                                || !worldMap.names_cell(
+                                       x + cellX - g_whirlpoolTriggerXOffset,
+                                       y + cellY - g_whirlpoolTriggerYOffset, z)) {
+                                if (x + cellX >= MAP_WIDTH)
+                                    cellX = MAP_WIDTH - 1 - x;
+                                if (y + cellY >= MAP_HEIGHT)
+                                    cellY = MAP_HEIGHT - 1 - y;
+                                if (x + cellX - g_whirlpoolTriggerXOffset < 0)
+                                    cellX = g_whirlpoolTriggerXOffset - x;
+                                if (y + cellY - g_whirlpoolTriggerYOffset < 0)
+                                    cellY = g_whirlpoolTriggerYOffset - y;
+                            }
                             tempCell->extraInfo = worldMap.cell(
-                                x + thisObj->CellX - g_whirlpoolTriggerXOffset,
-                                y + thisObj->CellY - g_whirlpoolTriggerYOffset, z)->extraInfo;
+                                x + cellX - g_whirlpoolTriggerXOffset,
+                                y + cellY - g_whirlpoolTriggerYOffset, z)->extraInfo;
                         }
                         whirlpools.push_back(type_point(x, y, z));
                     }
@@ -5950,10 +6349,32 @@ void game::ClaimShipyard(type_point location, i32 newPlayerOwner)
     }
 }
 
+// A town's army can belong to its visiting or garrison hero. The HD
+// edition then treats it as that hero's army, with the hero's upgrade
+// speciality and Angelic Alliance, and offers Dismiss for a hero's army
+// only when the hero is the local player's and keeps another stack. The
+// game trusts the callers: Kingdom Overview offers to dismiss a visiting
+// hero's last stack, and a view of another player's hero can offer
+// Dismiss.
 void game::ViewArmy(armyGroup& group, i32 iarmy, const hero* this_hero,
                     const town* this_town, i32 x, i32 y,
                     bool show_dismiss, bool isQuickView)
 {
+    if (gHDOptions.active && !this_hero && this_town) {
+        if (this_town->occupyingHero != eHeroNone
+            && &group == &GetHero(this_town->occupyingHero)->heroArmy)
+            this_hero = GetHero(this_town->occupyingHero);
+        if (this_town->garrisonHero != eHeroNone
+            && &group == &GetHero(this_town->garrisonHero)->heroArmy)
+            this_hero = GetHero(this_town->garrisonHero);
+    }
+    if (gHDOptions.active && this_hero) {
+        if (this_hero->playerOwner == GetLocalPlayerGamePos())
+            show_dismiss = group.GetNumArmies() > 1;
+        else
+            show_dismiss = false;
+    }
+
     TCreatureType armyType = group.armies[iarmy];
     const i32 numTroops = group.numTroops[iarmy];
     bool hasAngelicAlliance = false;
@@ -6089,6 +6510,7 @@ void game::NextPlayer()
     if (gpCurPlayer->IsLocalHuman() && gConfig.AutoSave) {
         gpAdvManager->DrawRolloverText((*GameText)[GENERAL_TEXT_AUTOSAVING]);
         SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
+        KeepAutosaveOfTheDay((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME]);
         gpAdvManager->DrawRolloverText("");
     }
 
@@ -6119,8 +6541,18 @@ void game::NextPlayer()
                 if (gbRemoteOn) {
                     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
                     ::CheckEndGame(END_GAME_FORCE_NONE);
-                    if (gbGameOver)
+                    // A network game that ends with the day change leaves
+                    // player 8 current, past the end of the player table.
+                    // As the HD edition does, the local player becomes
+                    // current, in every build: what follows reads the
+                    // current player's record.
+                    if (gbGameOver) {
+                        giCurPlayer = giThisGamePos;
+                        gpCurPlayer = &player[giThisGamePos];
+                        g_playerTurn = giThisGamePos;
+                        giCurPlayerBit = 1 << giThisGamePos;
                         return;
+                    }
                 }
             }
             giCurPlayer = -1;
@@ -6534,6 +6966,7 @@ void game::set_weekly_recruits(i32 playerPos)
     i32 i;
     type_artifact artifact(eArtifactNone);
 
+    gMirroredMap.BeginRecruits(playerPos);
     for (recruit = 0; recruit < playerData::TAVERN_RECRUIT_COUNT; ++recruit) {
         if (pPlayer->recruits[recruit] < 0) {
             if (pPlayer->recruits[1 - recruit] < 0) {
@@ -6544,8 +6977,14 @@ void game::set_weekly_recruits(i32 playerPos)
             }
 
             if (!is_tutorial || week > 2) {
-                hero_id = GetNewHeroId(
-                    playerPos, excluded, recruit == 0, kNumHeroClasses);
+                hero_id = gMirroredMap.active
+                    ? gMirroredMap.Recruit(playerPos, excluded,
+                                           recruit == playerData::FIRST_RECRUIT, kNumHeroClasses)
+                    : eHeroNone;
+                if (hero_id == eHeroNone)
+                    hero_id = GetNewHeroId(
+                        playerPos, excluded, recruit == playerData::FIRST_RECRUIT,
+                        kNumHeroClasses);
             } else if (week == 1) {
                 hero_id = get_new_hero(eClassCleric);
             } else if (recruit == 0) {
@@ -6572,6 +7011,7 @@ void game::set_weekly_recruits(i32 playerPos)
             SetRandomHeroArmies(hero_id, false, false);
         }
     }
+    gMirroredMap.EndRecruits(playerPos);
 }
 
 void game::replace_recruit(i32 playerPos, i32 recruitSlot)
@@ -6585,7 +7025,10 @@ void game::replace_recruit(i32 playerPos, i32 recruitSlot)
         otherClass = GetHero(pPlayer->recruits[1 - recruitSlot])->hero_class;
     }
 
-    heroId = GetNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
+    // A hero invited in the tavern (HD edition) comes without a draw.
+    heroId = gTavernInvitation.InvitedBy(playerPos);
+    if (heroId == eHeroNone)
+        heroId = GetNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
     pPlayer->recruits[recruitSlot] = heroId;
     if (heroId == eHeroNone)
         return;
@@ -6695,6 +7138,8 @@ void game::PerWeek()
         generatorPool[i].Grow(false);
 
     obscuring_hero = NULL;
+    const NewmapCell* first_cell;
+    hero* first_hero;
     for (z = 0; z < GetNumMapLevels(); ++z) {
         for (y = 0; y < MAP_HEIGHT; ++y) {
             for (x = 0; x < MAP_WIDTH; ++x) {
@@ -6707,6 +7152,43 @@ void game::PerWeek()
                 } else {
                     obscuring_hero = GetHero(map_cell->GetHeroId());
                     obscuring_hero->restore_cell();
+                }
+
+                // On a mirrored map the four that change by chance change
+                // as the one above did, which a hero may stand on.
+                if (gMirroredMap.active && z == MAP_LEVEL_UNDERGROUND
+                    && (map_cell->type == FOUNTAIN_OF_FORTUNE
+                        || map_cell->type == MYSTICAL_GARDEN
+                        || map_cell->type == REFUGEE_CAMP
+                        || map_cell->type == WINDMILL)) {
+                    first_cell = worldMap.cell(x, y, MAP_LEVEL_SURFACE);
+                    first_hero = first_cell->is_trigger && first_cell->type == HERO
+                        ? GetHero(first_cell->GetHeroId()) : NULL;
+                    if (first_hero)
+                        first_hero->restore_cell();
+                    switch (map_cell->type) {
+                    case FOUNTAIN_OF_FORTUNE:
+                        map_cell->fountain_of_fortune_info.luck_bonus =
+                            first_cell->fountain_of_fortune_info.luck_bonus;
+                        break;
+                    case MYSTICAL_GARDEN:
+                        map_cell->FillGarden(first_cell->GetGardenResource());
+                        break;
+                    case REFUGEE_CAMP:
+                        map_cell->extraInfo = first_cell->extraInfo;
+                        map_cell->objectIndex = first_cell->objectIndex;
+                        break;
+                    default:
+                        // The windmill, full again.
+                        map_cell->set_windmill(first_cell->wind_mill_info.resource,
+                                               first_cell->wind_mill_info.amount);
+                        break;
+                    }
+                    if (first_hero)
+                        first_hero->obscure_cell();
+                    if (obscuring_hero)
+                        obscuring_hero->obscure_cell();
+                    continue;
                 }
 
                 switch (map_cell->type) {
@@ -6852,12 +7334,18 @@ void game::PerMonth()
 
     if (giMonthType == g_monthEffectCreature) {
         const TCreatureType creature = TCreatureType(giMonthTypeExtra);
-        for (z = 0; z < GetNumMapLevels(); ++z) {
+        // On a mirrored map a stack above gets a twin below, and none comes
+        // where something below stands in the way of it.
+        const i32 levels = gMirroredMap.active ? i32(MAP_LEVELS_SURFACE_ONLY) : GetNumMapLevels();
+        for (z = 0; z < levels; ++z) {
             // Retail bug: The width bounds y and the height bounds x.
             // Maps are square.
             for (y = 0; y < MAP_WIDTH; ++y) {
                 for (x = 0; x < MAP_HEIGHT; ++x) {
                     tempCell = worldMap.cell(x, y, z);
+                    if (gMirroredMap.active
+                        && worldMap.cell(x, y, MAP_LEVEL_UNDERGROUND)->is_trigger)
+                        continue;
                     if (tempCell->is_trigger || !tempCell->Passable)
                         continue;
                     if (tempCell->GroundSet == eTerrainWater
@@ -6874,6 +7362,11 @@ void game::PerMonth()
                     tempCell->monster_info.qty = 2 * GetRandomNumTroops(creature);
                     tempCell->monster_info.disposition =
                         Random(1, g_monthMonsterDispositionMax);
+                    if (gMirroredMap.active) {
+                        InsertObject(x, y, MAP_LEVEL_UNDERGROUND, MONSTER, creature, 0);
+                        worldMap.cell(x, y, MAP_LEVEL_UNDERGROUND)->extraInfo =
+                            tempCell->extraInfo;
+                    }
                 }
             }
         }
@@ -7091,7 +7584,8 @@ void game::SetRandomHeroArmies(THeroID iHero, bool bCheat, bool minimal)
     }
 
     i = 1;
-    if (Random(1, 100) <= 88 && traits->m_2ndStack != eCreatureNone) {
+    if (gMirroredMap.ArmyRoll(TMirroredMap::SECOND_STACK) <= g_secondStackChance
+        && traits->m_2ndStack != eCreatureNone) {
         if (traits->m_2ndStack == eCreatureBallista) {
             type_artifact artifact(eArtifactBallista);
             heroPool[iHero].GiveArtifact(artifact, false, false);
@@ -7106,7 +7600,8 @@ void game::SetRandomHeroArmies(THeroID iHero, bool bCheat, bool minimal)
         }
     }
 
-    if (Random(1, 100) <= 25 && traits->m_3rdStack != eCreatureNone) {
+    if (gMirroredMap.ArmyRoll(TMirroredMap::THIRD_STACK) <= g_thirdStackChance
+        && traits->m_3rdStack != eCreatureNone) {
         current_army->armies[i] = traits->m_3rdStack;
         current_army->numTroops[i] = Random(traits->m_3rdStackLow,
                                             traits->m_3rdStackHigh);
@@ -7350,14 +7845,22 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
                           sMapHeader.PlayerSlotAttributes[i].CastleLoc.y,
                           sMapHeader.PlayerSlotAttributes[i].CastleLoc.z));
 
+            // HD+ gives a computer player the hero chosen for it as well:
+            // on a restart that is the hero of the first game. A hero
+            // the map has given to somebody else since is not free.
+            bool chosen = startingHeroIds != NULL && startingHeroIds[i] != eHeroNone;
+            if (chosen && !player[i].IsHuman())
+                chosen = gHDOptions.hdPlus
+                    && heroAllocInfo[startingHeroIds[i]] == hero::HERO_AVAILABILITY_FREE;
+
+            HeroID = eHeroNone;
+            if (chosen)
+                HeroID = startingHeroIds[i];
+            else if (gMirroredMap.active)
+                HeroID = gMirroredMap.StartingHero(i, sSetup.alignment[i]);
             // The former campaign-specific choice now makes the same call
             // as a normal game.
-            if (startingHeroIds != NULL && player[i].IsHuman()
-                && startingHeroIds[i] != eHeroNone)
-                HeroID = startingHeroIds[i];
-            else if (gbInCampaign)
-                HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
-            else
+            if (HeroID == eHeroNone)
                 HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
 
             // Retail bug: after a restart the computer players draw new
@@ -7833,7 +8336,8 @@ i32 game::TransmitSaveGame(i32 iToWho, i32 thisPlayerDead,
     CGameTransferSmack* pSmack = NULL;
     CGameTransferDlg dlg(true);
     if (inGame) {
-        smack.Setup(CGameTransferSmack::MAP_X, CGameTransferSmack::MAP_Y,
+        smack.Setup(gScreen.stretchX + CGameTransferSmack::MAP_X,
+                    CGameTransferSmack::MAP_Y + gScreen.panelExtraHeight,
                     true, true);
         smack.SaveScreen();
         pSmack = &smack;
@@ -8087,7 +8591,8 @@ i32 game::ReceiveSaveGame(i32 iFileSize, i32 iFullGameCRC, i32 iFromWho,
     u32 fromDPID = gpGame->player[iFromWho].dpid;
 
     if (inGame) {
-        smack.Setup(CGameTransferSmack::MAP_X, CGameTransferSmack::MAP_Y,
+        smack.Setup(gScreen.stretchX + CGameTransferSmack::MAP_X,
+                    CGameTransferSmack::MAP_Y + gScreen.panelExtraHeight,
                     false, true);
         smack.SaveScreen();
         pSmack = &smack;
@@ -8597,19 +9102,29 @@ void game::SetCannedRumour()
             numValidRumours++;
         if (numValidRumours == rumourIndex) {
             // Retail bug: Mark the selected slot x, but display the row
-            // indexed by the one-based roll. Row zero is never displayed
-            // and a roll of 256 reads past the table.
+            // indexed by the one-based roll. Row zero is never displayed.
             //
             // Row              0     1     2     3
             // Already used     yes   yes   no    no
             // First free row               x
             // Text for roll 1        ^
+            //
+            // A roll of 256 has no row, and a text table shorter than
+            // 256 rows leaves rows without text: both give an empty
+            // rumour. The original read past the table.
+            //
+            // The HD edition shows the row it marks: its guard against the
+            // bad rolls takes the text by the slot, not by the roll.
             rumourAllocInfo[x] = true;
 #if HOMM3_FIX_BUGS
-            strcpy(cCurRumour, cRandomTavernText[x]);
+            const i32 row = x;
 #else
-            strcpy(cCurRumour, cRandomTavernText[rumourIndex]);
+            const i32 row = gHDOptions.active ? x : rumourIndex;
 #endif
+            const char* text = NULL;
+            if (row < RANDOM_TAVERN_RUMOUR_COUNT)
+                text = cRandomTavernText[row];
+            strcpy(cCurRumour, text ? text : "");
             return;
         }
     }
@@ -8852,10 +9367,11 @@ void game::CheckForTownEvent()
 
 // Draw among usable exit tiles. An enemy occupying an exit can be
 // attacked there. Friendly heroes block the exit. A whirlpool can
-// contribute several tiles with the same excluded object ID.
+// contribute several tiles with the same excluded object ID. On a mirrored
+// map most portals keep to the level the hero is on.
 bool game::get_random_lith(const std::vector<type_point>& points,
                                     type_point& result, i32 cell_type,
-                                    i32 excluded) const
+                                    i32 excluded, i32 colour, i32 level) const
 {
     i32 lith_count = points.size();
     i32 open_count = 0;
@@ -8865,6 +9381,8 @@ bool game::get_random_lith(const std::vector<type_point>& points,
 
     for (i = 0; i < lith_count; ++i) {
         exit_point = points[i];
+        if (!gMirroredMap.Reaches(cell_type, colour, level, exit_point.z))
+            continue;
         exit_cell = worldMap.cell(
             exit_point.x, exit_point.y, exit_point.z);
         if (exit_cell->type == HERO && exit_cell->is_trigger
@@ -8886,6 +9404,8 @@ bool game::get_random_lith(const std::vector<type_point>& points,
     open_count = Random(1, open_count);
     for (i = 0; i < lith_count; ++i) {
         exit_point = points[i];
+        if (!gMirroredMap.Reaches(cell_type, colour, level, exit_point.z))
+            continue;
         exit_cell = worldMap.cell(
             exit_point.x, exit_point.y, exit_point.z);
         if (exit_cell->type == HERO && exit_cell->is_trigger
@@ -8909,19 +9429,31 @@ bool game::get_random_lith(const std::vector<type_point>& points,
     return false;
 }
 
-bool game::get_random_lith_exit(i32 color, type_point& result) const
+// An entrance is none of the exits, so none is left out of its draw.
+static const i32 g_noExcludedExit = -1;
+
+// On a mirrored map the entrances of a colour can lead to each other
+// (HD+ lists them among the exits).
+bool game::get_random_lith_exit(const NewmapCell* entrance, i32 level,
+                                type_point& result) const
 {
-    return get_random_lith(lith_exits[color], result, LITH_ONEWAY_EXIT, -1);
+    const i32 color = entrance->objectIndex;
+    if (gMirroredMap.active && gMirroredMap.portals.JoinsEntrances(color))
+        return get_random_lith(lith_exits[color], result, LITH_ONEWAY_ENTRANCE,
+                               entrance->extraInfo, color, level);
+    return get_random_lith(lith_exits[color], result, LITH_ONEWAY_EXIT, g_noExcludedExit,
+                           color, level);
 }
 
-bool game::get_random_lith(i32 color, i32 excluded, type_point& result) const
+bool game::get_random_lith(const NewmapCell* lith, i32 level, type_point& result) const
 {
-    return get_random_lith(two_way_liths[color], result, LITH_TWOWAY, excluded);
+    return get_random_lith(two_way_liths[lith->objectIndex], result, LITH_TWOWAY,
+                           lith->extraInfo, lith->objectIndex, level);
 }
 
-bool game::get_random_whirlpool(i32 excluded, type_point& result) const
+bool game::get_random_whirlpool(i32 excluded, i32 level, type_point& result) const
 {
-    return get_random_lith(whirlpools, result, WHIRLPOOL, excluded);
+    return get_random_lith(whirlpools, result, WHIRLPOOL, excluded, WHIRLPOOL_COLOUR, level);
 }
 
 type_point game::get_underground_gate_exit(const NewmapCell* cell) const
@@ -8985,6 +9517,7 @@ game::game()
     std::fill_n(&rumourAllocInfo[0], sizeof(rumourAllocInfo), false);
     is_tutorial = false;
     bGrailAsked = false;
+    m_replayingTurn = false;
 }
 
 game::~game()

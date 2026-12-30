@@ -1,0 +1,29 @@
+# A battle of the first scenario's hero against the peasants south-west
+# of the starting town, with the movement shadow on: the queue, another
+# stack's range while Shift is held and the combat log. The peasants attack
+# at once, without a question, and the hero has no spell book
+# (combat-spellbook shows one).
+include common/to-map
+click 335 430
+wait idle 500
+click 335 430
+wait window TCombatWindow
+wait idle 2000
+dump frame battle
+dump windows battle-windows
+move 820 250
+wait idle 500
+keydown shift
+wait idle 500
+dump frame shift-range
+keyup shift
+wait idle 500
+dump frame shift-released
+key h
+wait idle 1000
+dump frame log
+dump windows log-windows
+key esc
+wait window TCombatWindow
+wait idle 500
+quit

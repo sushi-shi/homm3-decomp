@@ -25,6 +25,7 @@
 #include "findpath.h"
 #include "font.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "herospec.h"
 #include "global.h"
@@ -38,6 +39,8 @@
 #include "town.h"
 #include "townmgr.h"
 #include "winmgr.h"
+#include "canvas.h"
+#include "screengeometry.h"
 
 i32 giWalkingFrom = combatManager::INVALID_HEX_INDEX;
 i32 giWalkingFrom2 = combatManager::INVALID_HEX_INDEX;
@@ -466,6 +469,7 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
 // The hue reflects the balance of helpful and harmful spells.
 void army::DrawToBuffer(i32 x, i32 y, i32 bNumBoxOnly)
 {
+    TBattleView field;
     if (gpCombatManager->bBattleOver != 0)
         return;
     if (gpCombatManager->IsQuickCombat())
@@ -535,29 +539,29 @@ void army::DrawToBuffer(i32 x, i32 y, i32 bNumBoxOnly)
         TPalette16 save_palette;
         bool palette_was_modified = false;
         if (Is(creatureRedColoring)) {
-            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
-            TPalette16 modified_palette(stdIcon->GetPalette());
+            save_palette = stdIcon->GetPalette16();
+            TPalette16 modified_palette(stdIcon->GetPalette16());
             modified_palette.AdjustHSV(0, PaletteEffect, 1.0f + PaletteEffect,
                              1.0f + PaletteEffect);
-            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
+            stdIcon->GetPalette16() = modified_palette;
             palette_was_modified = true;
         } else if (Is(creatureGreyColoring)) {
-            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
-            TPalette16 modified_palette(stdIcon->GetPalette());
+            save_palette = stdIcon->GetPalette16();
+            TPalette16 modified_palette(stdIcon->GetPalette16());
             modified_palette.AdjustSaturation(PaletteEffect);
-            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
+            stdIcon->GetPalette16() = modified_palette;
             palette_was_modified = true;
         } else if (spellInfluence[eSpellStoneGaze] > 0) {
-            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
-            TPalette16 modified_palette(stdIcon->GetPalette());
+            save_palette = stdIcon->GetPalette16();
+            TPalette16 modified_palette(stdIcon->GetPalette16());
             modified_palette.Gray();
-            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
+            stdIcon->GetPalette16() = modified_palette;
             palette_was_modified = true;
         } else if (Is(creatureClone)) {
-            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
-            TPalette16 modified_palette(stdIcon->GetPalette());
+            save_palette = stdIcon->GetPalette16();
+            TPalette16 modified_palette(stdIcon->GetPalette16());
             modified_palette.AdjustHSV(0.67f, 1.0f, 2.0f, 2.0f);
-            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
+            stdIcon->GetPalette16() = modified_palette;
             palette_was_modified = true;
         }
 
@@ -572,7 +576,7 @@ void army::DrawToBuffer(i32 x, i32 y, i32 bNumBoxOnly)
             gridIndex, facing == FACING_LEFT, gGamePalette->Palette[iFrameColor]);
 
         if (palette_was_modified)
-            memcpy(stdIcon->GetPalette(), save_palette.Palette, sizeof(save_palette.Palette));
+            stdIcon->GetPalette16() = save_palette;
     }
 
     if (gpCombatManager->ComputeExtentOnly != 0
@@ -609,10 +613,10 @@ void army::DrawToBuffer(i32 x, i32 y, i32 bNumBoxOnly)
         if (gpCombatManager->DrawObject(
                 gpCombatManager->NumberWindow, numboxX, numboxY)) {
             if (numSpellInfluences == 0) {
-                gpWindowManager->screenBitmap->Colorize(
+                field.Colorize(
                     numboxX + 1, numboxY + 1, NUMBOX_WIDTH - 2, 9, 0.75f, 0.8f);
             } else {
-                gpWindowManager->screenBitmap->Colorize(
+                field.Colorize(
                     numboxX + 1, numboxY + 1, NUMBOX_WIDTH - 2, 9,
                     static_cast<float>(ComputeKarma() * 0.1667f + 0.1667f),
                     0.8f);
@@ -624,7 +628,7 @@ void army::DrawToBuffer(i32 x, i32 y, i32 bNumBoxOnly)
                         ? numTroopsToShowOverride
                         : numTroops);
             tinyFont->DrawBoundedString(
-                text, gpWindowManager->screenBitmap, numboxX,
+                text, &field, numboxX,
                 numboxY, NUMBOX_WIDTH, NUMBOX_HEIGHT, font::WHITE, font::CENTER_JUSTIFIED);
         }
     }
@@ -845,6 +849,7 @@ void army::Walk(ECombatDirection direction, bool end_walk, bool initial_walk)
 // Round the distance to the nearest 40 pixels to get the flight time in frames.
 void army::animate_missile(army* armyToAttack)
 {
+    TBattleView field;
     if (gpCombatManager->IsQuickCombat())
         return;
 
@@ -931,22 +936,22 @@ void army::animate_missile(army* armyToAttack)
                 GameTime::Get() + ARROW_PERIOD;
             if (arrowFrame != 0) {
                 saved.Draw(0, 0, width, height,
-                           gpWindowManager->screenBitmap, x, y, false);
+                           &field, x, y, false);
                 update_area = SLimitData(x, y, x + width - 1, y + height - 1);
                 x += addX;
                 y += addY;
             }
-            saved.Grab(gpWindowManager->screenBitmap, x, y);
+            saved.Grab(&field, x, y);
             missileIcon->Draw(0, missileFrame, 0, 0, width, height,
-                              gpWindowManager->screenBitmap, x, y,
+                              &field, x, y,
                               destX < startX, true);
             update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
             update_area.Clip(combatManager::CombatAreaLimits);
-            gpWindowManager->UpdateScreen(update_area);
+            UpdateBattle(update_area);
             GameTime::DelayTil(next_frame_time);
         }
-        saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
-        gpWindowManager->UpdateScreen(x, y, width, height);
+        saved.Draw(0, 0, width, height, &field, x, y, false);
+        UpdateBattle(x, y, width, height);
     }
 }
 
@@ -2864,6 +2869,31 @@ void army::DecrementSpellRounds()
         iRoundsLeftBeforeVanish--;
 }
 
+// The HD edition (with HD+) measures a berserk shooter's distances from
+// both hexes of a two-hex stack, its own and the target's.
+static i32 hex_distance_to(const army* from, i32 hex)
+{
+    i32 distance = combatManager::get_distance(from->gridIndex, hex);
+    if (from->Is(creatureDoubleWide))
+        distance = min(distance, combatManager::get_distance(from->get_second_grid_index(), hex));
+    return distance;
+}
+
+static bool berserk_shooters_measure_both_hexes()
+{
+    return gHDOptions.active && gHDOptions.hdPlus;
+}
+
+static i32 berserk_shot_distance(const army* shooter, const army* target)
+{
+    if (!berserk_shooters_measure_both_hexes())
+        return combatManager::get_distance(shooter->gridIndex, target->gridIndex);
+    i32 distance = hex_distance_to(shooter, target->gridIndex);
+    if (target->Is(creatureDoubleWide))
+        distance = min(distance, hex_distance_to(shooter, target->get_second_grid_index()));
+    return distance;
+}
+
 // Keep all stacks tied for nearest, regardless of side. A shooter uses
 // hex distance. A melee stack needs a path to the target.
 void army::get_berserk_targets(army_array& armies) const
@@ -2885,10 +2915,7 @@ void army::get_berserk_targets(army_array& armies) const
                 || target->armyType == eCreatureArrowTower)
                 continue;
             if (canShootTarget) {
-                // Retail bug: Only the main hex of a wide stack counts. A
-                // berserk shooter can pass over the nearest stack when its
-                // other hex is the closer one.
-                value = combatManager::get_distance(gridIndex, target->gridIndex);
+                value = berserk_shot_distance(this, target);
             } else {
                 if (!gpCombatManager->cell[target->gridIndex].bValidMove)
                     continue;
@@ -2916,6 +2943,16 @@ void army::GoBerserk()
     if (can_shoot(NULL)) {
         gpCombatManager->giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
         gpCombatManager->giNextActionGridIndex = target->gridIndex;
+        // HD+ aims at the nearer half of a two-hex target; a tie costs a
+        // random draw.
+        if (berserk_shooters_measure_both_hexes() && target->Is(creatureDoubleWide)) {
+            const i32 second = target->get_second_grid_index();
+            const i32 primaryDistance = hex_distance_to(this, target->gridIndex);
+            const i32 secondDistance = hex_distance_to(this, second);
+            if (secondDistance < primaryDistance
+                || (secondDistance == primaryDistance && Random(0, 1) == 1))
+                gpCombatManager->giNextActionGridIndex = second;
+        }
         DEBUG_TRACE(("Berserk %s shooting at %s", GetName(), target->GetName()));
         if (target->get_owning_side() == get_owning_side())
             gpCombatManager->PlayDoh[get_owning_side()] = 1;
@@ -3209,9 +3246,11 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
     startY = gpCombatManager->cell[gridIndex].refY
              + sMonFrameInfo.iMissileOffset[pose][1];
 
-    sample* sample2b = ResourceManager::GetSample(
-        levelsDestroyed == 0 ? "WallMiss.82m"
-                             : "WallHit.82m");
+    // The HD edition plays the hit or the miss without waiting for it.
+    const char* const hitSound = levelsDestroyed == 0 ? "WallMiss.82m"
+                                                      : "WallHit.82m";
+    sample* sample2b = SoundsPlayWithoutWaiting()
+        ? NULL : ResourceManager::GetSample(hitSound);
     gpCombatManager->ResetLimitCreature();
     gpCombatManager->MarkCreatureEffect(group, index);
     gpCombatManager->ComputeMaxExtent();
@@ -3232,7 +3271,11 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
     currFrameIndex = 0;
     gpCombatManager->ShootBallisticMissile(startX, startY, destX, destY,
                                            missileIcon);
-    HSAMPLE hit_sample = gpSoundManager->MemorySample(sample2b);
+    HSAMPLE hit_sample = NULL;
+    if (SoundsPlayWithoutWaiting())
+        launch_sample(hitSound);
+    else
+        hit_sample = gpSoundManager->MemorySample(sample2b);
 
     CSprite* explosion = ResourceManager::GetSprite(
         levelsDestroyed == 0
@@ -3251,13 +3294,14 @@ void army::attack_wall(TWallTargetId wall, i32 levelsDestroyed)
             gpCombatManager->DamageWall(wall, levelsDestroyed);
         gpCombatManager->DrawFrame(false, false, true,
             combatManager::DEFAULT_FRAME_DELAY, false, true);
+        TBattleView field;
         explosion->Draw(0, frame, 0, 0,
                         gpCombatManager->Extent.Width(),
                         gpCombatManager->Extent.Height(),
-                        gpWindowManager->screenBitmap,
+                        &field,
                         destX - explosion->GetWidth() / 2,
                         destY - explosion->GetHeight() / 2, false, true);
-        gpWindowManager->UpdateScreen(gpCombatManager->Extent);
+        UpdateBattle(gpCombatManager->Extent);
     }
     ResourceManager::Dispose(explosion);
     gpCombatManager->DrawFrame();
@@ -3422,6 +3466,7 @@ void army::Turn(bool play_animation)
 // Save a clean background without the moving stack.
 void army::SetupAnimation()
 {
+    TBattleView field;
     if (gpCombatManager->IsQuickCombat())
         return;
     hexcell* cell = &gpCombatManager->cell[gridIndex];
@@ -3434,8 +3479,8 @@ void army::SetupAnimation()
     LetsPretendImNotHere = true;
     gpCombatManager->DrawFrame(false);
     LetsPretendImNotHere = false;
-    gpWindowManager->screenBitmap->Draw(
-        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+    field.Draw(
+        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT,
         gpCombatManager->SaveScreenPostGrid, 0, 0, false);
     gpCombatManager->bBackgroundDrawn = 0;
 }
@@ -3443,6 +3488,7 @@ void army::SetupAnimation()
 // Restore the previous frame, then redraw the union of the old and new bounds.
 void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
 {
+    TBattleView field;
     if (gpCombatManager->IsQuickCombat())
         return;
     if (nframes < 0)
@@ -3466,7 +3512,7 @@ void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
             TtlExtent.iMinX, TtlExtent.iMinY,
             TtlExtent.Width(),
             TtlExtent.Height(),
-            gpWindowManager->screenBitmap,
+            &field,
             TtlExtent.iMinX, TtlExtent.iMinY, false);
 
         gpCombatManager->Extent = heroWindowManager::NullLimits;
@@ -3493,7 +3539,7 @@ void army::PlayAnimation(i32 sequence, i32 nframes, i32 start_frame)
         glTimers[GLOBAL_ANIMATION_TIMER_SLOT]
             = GameTime::NextFrameTime(
                 glTimers[GLOBAL_ANIMATION_TIMER_SLOT], period);
-        gpWindowManager->UpdateScreen(TtlExtent);
+        UpdateBattle(TtlExtent);
     }
 
     if (nframes > 0)
@@ -4191,4 +4237,47 @@ i32 army::GetSpeed() const
             speed = 1;
     }
     return speed;
+}
+
+// Each new round counts every spell down by one and cancels it at the
+// last one (DecrementSpellRounds): a spell lasting n rounds still holds n
+// - 1 rounds ahead. Haste and Prayer give their speed back as they end,
+// and Slow stops slowing.
+i32 army::GetSpeedInRound(i32 roundsAhead) const
+{
+    if (roundsAhead <= 0)
+        return GetSpeed();
+    i32 speed = sMonInfo.speed;
+    if (!Is(creatureSiegeWeapon)) {
+        if (spellInfluence[eSpellTailWind] > 0
+            && spellInfluence[eSpellTailWind] <= roundsAhead)
+            speed -= tailwindBonus;
+        if (spellInfluence[eSpellPrayer] > 0
+            && spellInfluence[eSpellPrayer] <= roundsAhead)
+            speed -= prayerBonus;
+    }
+    if (spellInfluence[eSpellMuckAndMire] > roundsAhead) {
+        if (Is(creatureSiegeWeapon))
+            return 0;
+        speed = static_cast<i32>(speed * slowPenalty);
+        if (speed <= 0)
+            speed = 1;
+    }
+    return speed;
+}
+
+bool army::IsIncapacitatedInRound(i32 roundsAhead) const
+{
+    if (roundsAhead <= 0)
+        return IsIncapacitated();
+    return spellInfluence[eSpellBlind] > roundsAhead
+        || spellInfluence[eSpellStoneGaze] > roundsAhead
+        || spellInfluence[eSpellParalyze] > roundsAhead;
+}
+
+bool army::IsPresentInRound(i32 roundsAhead) const
+{
+    if (Is(creatureDead))
+        return false;
+    return iRoundsLeftBeforeVanish <= 0 || roundsAhead < iRoundsLeftBeforeVanish;
 }

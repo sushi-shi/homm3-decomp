@@ -1,0 +1,15 @@
+# The adventure map on a wide screen (docs/hd-adventure.md): all heroes and
+# seven towns in the taller panel, the resource bar with the date, and the
+# news of a visited place in the status panel instead of a box.
+include shots/to-map
+include shots/more-heroes
+# The first hero of the list, and a click and another on the temple.
+click 1121 213
+wait idle 1000
+click 575 410
+wait idle 500
+click 575 410
+# The news stays for seven seconds.
+wait time 3000
+dump frame adventure-map
+quit

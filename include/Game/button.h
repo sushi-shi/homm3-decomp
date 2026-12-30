@@ -59,6 +59,8 @@ public:
     void initialize(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image, i32 normal, i32 selected, bool end, i32 hotkey, i32 style);
     void SetPalette(const char* palette_name);
     static sample* click_sample;
+    // The click of a pressed button, played even with sounds off.
+    static void PlayClickSound();
     button(i32 x, i32 y, i32 w, i32 h, i32 id, const char* image,
            i32 normal = eButtonNormal, i32 selected = eButtonSelected,
            bool end = false, i32 hotkey = 0, i32 style = widget::BUTTON);
@@ -83,6 +85,13 @@ public:
     void set_hotkey(i32 code);
     void remove_hotkey(i32 index);
     void clear_hotkeys();
+    // Replace the picture (WIDGET_SET_ICON_NAME).
+    void SetSprite(const char* image);
+    // Size the button to its picture.
+    void FitToImage();
+    // The frames shown up and pressed, for a face that follows the
+    // modifier keys.
+    void SetFrames(i32 normal, i32 selected);
 
 protected:
     // The only override of widget slot 12 in the image.

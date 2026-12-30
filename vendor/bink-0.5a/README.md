@@ -15,8 +15,12 @@ Source: <https://github.com/DeathEngine2/daikatana/blob/5c7980f393aadd8abd84f0ff
 Unchanged declarations and layouts remain the later 1.0a SDK baseline. APIs
 outside the game's IAT must still be checked against the shipped DLL before use.
 
+The surface formats (`BINKSURFACE24` to `BINKSURFACEYV12`) are the shipped
+DLL's: its `BinkDDSurfaceType` returns 0 to 9 for them. Later SDKs, the 1.0a
+header included, count from 1.
+
 - Original header SHA-256: `6380df39ec6484ccad17caf0e8a3b2565671f2f0c1bcbff31ba86493b0775262`
-- Active header SHA-256: `e213694f8790b96f3e0b697891b2eb2a85ddef6bcda89c01cddb4c47eb286e7c`
+- Active header SHA-256: `9caa259fff446e30f1f1f3baaf72fd3f042f2a80d3b8629001357eab31a89918`
 - Runtime: `build/vendor/runtime/BINKW32.DLL`, version 0.5a
 - Imported declarations: 13/13 exact decorated matches
 - Original import library: unresolved

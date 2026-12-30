@@ -1,0 +1,20 @@
+# The saved game of the test altar: a hero of a neutral class, who offers
+# artifacts or creatures, with a helm, a scroll in the first miscellaneous
+# slot, an artifact in the fifth and seven in the backpack, on an Altar of
+# Sacrifice below the town.
+include common/to-map
+key down
+wait idle 1500
+setup class 12
+setup artifact 19 0
+setup artifact 1 9 16
+setup artifact 63 18
+setup artifact 1 pack 15
+setup artifact 10 pack
+setup artifact 11 pack
+setup artifact 12 pack
+setup artifact 13 pack
+setup artifact 14 pack
+setup artifact 15 pack
+setup place 2
+include common/save-game

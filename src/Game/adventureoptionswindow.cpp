@@ -2,10 +2,15 @@
 
 #include "border.h"
 #include "button.h"
+#include "advmgr.h"
+#include "hdoptions.h"
+#include "dialogbox.h"
 #include "game.h"
+#include "iconwdgt.h"
 #include "kb.h"
 #include "message.h"
 #include "mousemgr.h"
+#include "screengeometry.h"
 #include "soundmgr.h"
 #include "terrain.h"
 #include "text.h"
@@ -14,8 +19,8 @@
 #include "winmgr.h"
 
 TAdventureOptionsWindow::TAdventureOptionsWindow()
-    : CAdvPopup((SCREEN_WIDTH - 289) / 2,
-                (SCREEN_HEIGHT - 387) / 2, 289, 387,
+    : CAdvPopup(gScreen.originX + (LAYOUT_WIDTH - WIDTH) / 2,
+                gScreen.originY + (LAYOUT_HEIGHT - HEIGHT) / 2, WIDTH, HEIGHT,
                 SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(NWIDGETS);
@@ -177,4 +182,98 @@ i32 TAdventureOptionsWindow::WindowHandler(message& msg)
     }
 
     return MESSAGE_DISPATCH_CONSUME;
+}
+
+std::vector<TQuickMenuWindow::TItem> TQuickMenuWindow::Items()
+{
+    std::vector<TItem> items;
+    TItem item;
+    item.id = MARKETPLACE_ID;
+    item.sprite = "TPMrkBu5.def";
+    item.on = false;
+    items.push_back(item);
+    item.id = THIEVES_GUILD_ID;
+    item.sprite = "tptav02.def";
+    items.push_back(item);
+    // The reach of Dimension Door and Scuttle Boat differs from the view
+    // only on a larger screen.
+    if (gScreen.width > LAYOUT_WIDTH || gScreen.height > LAYOUT_HEIGHT) {
+        item.id = SPELL_REACH_ID;
+        item.sprite = "ddb.def";
+        item.on = gbShowSpellReach;
+        items.push_back(item);
+    }
+    if (kHDMapGrid) {
+        item.id = MAP_GRID_ID;
+        item.sprite = "mapgrid.def";
+        item.on = gpAdvManager->MapGridShown();
+        items.push_back(item);
+    }
+    // The player's own moves of this turn, on that turn.
+    if (kHDReplayOwnTurn && gpGame->GetLocalPlayer() == gpCurPlayer) {
+        item.id = REPLAY_OWN_TURN_ID;
+        item.sprite = "repmt.def";
+        item.on = false;
+        items.push_back(item);
+    }
+    return items;
+}
+
+i32 TQuickMenuWindow::Height(i32 itemCount)
+{
+    return 2 * MARGIN + (itemCount - 1) * BUTTON_STEP + BUTTON_HEIGHT;
+}
+
+TQuickMenuWindow::TQuickMenuWindow(i32 x, i32 y)
+    : CAdvPopup(min(x, gScreen.width - CLEAR_RIGHT),
+                min(y, gScreen.height - CLEAR_BOTTOM),
+                WIDTH, Height(Items().size()), SAVEBACK | DROP_SHADOW)
+{
+    const std::vector<TItem> items = Items();
+    AddPlayerFrame(Widgets, WIDTH, height, gpGame->GetLocalPlayerGamePos(), POPUP_FRAME_FIRST_ID);
+    for (size_t i = 0; i < items.size(); ++i) {
+        Widgets.push_back(new button(MARGIN, MARGIN + i * BUTTON_STEP,
+            BUTTON_WIDTH, BUTTON_HEIGHT, items[i].id, items[i].sprite,
+            items[i].on ? i32(SWITCH_ON_FRAME) : button::eButtonNormal,
+            button::eButtonSelected));
+    }
+
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
+        if (*it)
+            AddWidget(*it, APPEND_PRIORITY);
+        else
+            MemError();
+    }
+}
+
+TQuickMenuWindow::~TQuickMenuWindow()
+{
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
+        delete *it;
+}
+
+i32 TQuickMenuWindow::WindowHandler(message& msg)
+{
+    i32 result = CAdvPopup::WindowHandler(msg);
+    if (result)
+        return result;
+
+    i32 chosen = NO_ITEM;
+    bool close = false;
+    if (msg.id == MESSAGE_MIDDLE_BUTTON_UP
+        || (msg.id == MESSAGE_RIGHT_BUTTON_NOTICE && msg.codeX == RIGHT_BUTTON_NOTICE_UP)) {
+        close = true;
+    } else if (msg.id == MESSAGE_WIDGET
+               && msg.codeX == widget::WIDGET_DESELECT) {
+        chosen = msg.codeY;
+        close = true;
+    }
+    if (!close)
+        return MESSAGE_DISPATCH_CONSUME;
+
+    gpWindowManager->dialogReturn = chosen;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_END_DIALOG;
+    msg.codeY = widget::WIDGET_END_DIALOG;
+    return MESSAGE_DISPATCH_FORWARD;
 }

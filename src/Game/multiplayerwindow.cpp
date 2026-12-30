@@ -1,6 +1,7 @@
 #include <direct.h>
 
 #include "multiplayerwindow.h"
+#include "hdoptions.h"
 
 #include "border.h"
 #include "button.h"
@@ -22,6 +23,7 @@
 #include "textresource.h"
 #include "videogamestate.h"
 #include "winmgr.h"
+#include "screengeometry.h"
 
 // The player name edit and the slider callback both use the active window.
 static TMultiPlayerWindow* g_multiplayerWindow;
@@ -242,6 +244,7 @@ public:
         ROLLOVER_ID = 507,
         LAST_WIDGET = 506
     };
+    enum { WINDOW_WIDTH = 232, WINDOW_HEIGHT = 212 };
 
     CMPInputEdit* field1;
     CMPInputEdit* field2;
@@ -250,9 +253,9 @@ public:
     textWidget* rollover;
 
     CMPInputDlg(i32 maxChars1, i32 maxChars2)
-        : CHeroWindowEx((SCREEN_WIDTH - 232) / 2,
-                        (SCREEN_HEIGHT - 212) / 2, 232, 212,
-                        SAVEBACK | DROP_SHADOW)
+        : CHeroWindowEx(gScreen.originX + (LAYOUT_WIDTH - WINDOW_WIDTH) / 2,
+                        gScreen.originY + (LAYOUT_HEIGHT - WINDOW_HEIGHT) / 2,
+                        WINDOW_WIDTH, WINDOW_HEIGHT, SAVEBACK | DROP_SHADOW)
     {
         Widgets.reserve(6);
         Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
@@ -389,14 +392,15 @@ public:
         BACK_ID = 520,
         LAST_WIDGET = 520
     };
+    enum { WINDOW_WIDTH = 363, WINDOW_HEIGHT = 407 };
     CHotSeatEdit* edit[kNumPlayers];
     textWidget* m_rollover;
     THelpText gHotSeatHelp[20];
 
     CHotSeatDlg()
-        : CHeroWindowEx((SCREEN_WIDTH - 363) / 2,
-                        (SCREEN_HEIGHT - 407) / 2, 363, 407,
-                        SAVEBACK | DROP_SHADOW)
+        : CHeroWindowEx(gScreen.originX + (LAYOUT_WIDTH - WINDOW_WIDTH) / 2,
+                        gScreen.originY + (LAYOUT_HEIGHT - WINDOW_HEIGHT) / 2,
+                        WINDOW_WIDTH, WINDOW_HEIGHT, SAVEBACK | DROP_SHADOW)
     {
         i32 i = 0;
         Widgets.reserve(19);
@@ -408,7 +412,8 @@ public:
 
         i32 sy = 178;
         for (i = 0; i < kNumPlayers; i++) {
-            edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18,
+            edit[i] = new CHotSeatEdit(gScreen.originX + 277 - x,
+                                       gScreen.originY + sy - y, 281, 18,
                                        CHotSeatMan::PLAYER_NAME_SIZE, "",
                                        "smalfont.fnt", font::WHITE, font::LEFT_JUSTIFIED, NULL, 0,
                                        EDIT_0 + i, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
@@ -438,12 +443,16 @@ public:
 
         AddWidgetsToMessageStream();
         edit[0]->SetText(g_multiplayerWindow->playerName->GetText());
+        // The HD edition proposes a second player, so that OK is ready at
+        // once.
+        if (gHDOptions.active)
+            edit[1]->SetText("Player2");
         SetFocus(edit[0]->id);
         for (i = 0; i < kNumPlayers; i++)
             edit[i]->SetAutoDraw(true);
         widget* w = GetWidget(OKAY_ID);
         w->set_help_text(gMPHelp[2].Rollover, NULL, false);
-        w->enable(false);
+        w->enable(gHDOptions.active);
         w = GetWidget(BACK_ID);
         w->set_help_text(gMPHelp[3].Rollover, NULL, false);
     }
@@ -521,9 +530,15 @@ void CHotSeatEdit::OnKillFocus()
     static_cast<CHotSeatDlg*>(parentWindow)->OnKillFocus(id);
 }
 
+// In the HD edition Enter in a name presses OK instead of moving to the
+// next name: the box leaves it to the dialog.
 i32 CHotSeatEdit::OnKeyPress(message& msg)
 {
-    i32 handled = CMPEdit::OnKeyPress(msg);
+    i32 handled;
+    if (gHDOptions.active && msg.codeX == KEYCODE_ENTER)
+        handled = textEntryWidget::OnKeyPress(msg);
+    else
+        handled = CMPEdit::OnKeyPress(msg);
 
     static_cast<CHotSeatDlg*>(parentWindow)->UpdateOK();
     static_cast<CHotSeatDlg*>(parentWindow)->DrawWindow(true);
@@ -555,10 +570,10 @@ const i32 g_sessionRows = TMultiPlayerWindow::GAMENAME_12_ID
 //    363    Online
 //    424    Back            Back            Back
 TMultiPlayerWindow::TMultiPlayerWindow()
-    : CHeroWindowEx(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
+    : CHeroWindowEx(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, NORMAL)
 {
-    x = 173;
-    y = 55;
+    x = gScreen.originX + 173;
+    y = gScreen.originY + 55;
     width = 454;
     height = 490;
     type = DROP_SHADOW;
@@ -590,10 +605,16 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     cancel = new button(373, 424, 64, 48, BACK_ID, "muBcanc.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE);
 
-    sessNameHeader = new textWidget(216 - x, 146 - y, 127, 18,
+    // The headers of the list's two columns.
+    const i32 headerY = 146;
+    const i32 headerWidth = 127;
+    const i32 headerHeight = 18;
+    sessNameHeader = new textWidget(gScreen.originX + 216 - x,
+                                    gScreen.originY + headerY - y, headerWidth, headerHeight,
                                     (*GameText)[GENERAL_TEXT_SESSION_NAME], "smalfont.fnt",
                                     font::PRIMARY, SESS_NAME_HEADER_ID, font::CENTER_JUSTIFIED);
-    userNameHeader = new textWidget(346 - x, 146 - y, 127, 18,
+    userNameHeader = new textWidget(gScreen.originX + 346 - x,
+                                    gScreen.originY + headerY - y, headerWidth, headerHeight,
                                     (*GameText)[GENERAL_TEXT_USER_NAME], "smalfont.fnt",
                                     font::PRIMARY, USER_NAME_HEADER_ID, font::CENTER_JUSTIFIED);
     playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18,

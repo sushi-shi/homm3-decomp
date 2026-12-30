@@ -1,0 +1,12 @@
+# With HD+ a hero who gains a level of Scouting sees one square further at
+# once (docs/hd-fixes.md), not only after the next step.
+saved-game learn-scouting
+key space
+wait window TDialogBox
+wait idle 500
+dump frame learnt
+key enter
+wait window TAdventureMapWindow
+wait idle 1000
+dump frame after
+quit

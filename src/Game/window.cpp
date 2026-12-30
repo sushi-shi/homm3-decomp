@@ -4,11 +4,15 @@
 #include "window.h"
 #include "includes.h"
 
+#include "advmgr.h"
 #include "bitmap16.h"
+#include "canvas.h"
+#include "hdoptions.h"
 #include "kb.h"
 #include "message.h"
 #include "mousemgr.h"
 #include "resourcemanager.h"
+#include "screengeometry.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "textresource.h"
@@ -79,21 +83,32 @@ i32 heroWindow::Open(i32 newPriority, bool update)
 {
     if (status & VISIBLE)
         return 3;
+    // The high-resolution layout drops the shadow of an undecorated
+    // window whose shadow would reach the screen's right or bottom
+    // edge. The test toggles the attribute once per edge, so a window
+    // reaching both edges keeps its shadow.
+    if (gScreen.highResolutionLayout && !IsDecorated() && (type & DROP_SHADOW)) {
+        if (x + width + DropShadowXOffset >= gScreen.width)
+            type ^= DROP_SHADOW;
+        if (y + height + DropShadowYOffset >= gScreen.height)
+            type ^= DROP_SHADOW;
+    }
     if (type & SAVEBACK) {
         if (SaveBackground())
             return 3;
     }
     priority = newPriority;
-    if (type & DROP_SHADOW) {
-        gpWindowManager->screenBitmap->Darken(x + width, y + DropShadowYOffset + 1,
-                                               DropShadowXOffset - 1, height - DropShadowYOffset - 1);
-        gpWindowManager->screenBitmap->Darken(x + width, y + DropShadowYOffset,
-                                               DropShadowXOffset, height - DropShadowYOffset);
-        gpWindowManager->screenBitmap->Darken(x + DropShadowXOffset + 1, y + height,
-                                               width - 2, DropShadowYOffset - 1);
-        gpWindowManager->screenBitmap->Darken(x + DropShadowXOffset, y + height,
-                                               width, DropShadowYOffset);
+    if (IsDecorated()) {
+        DrawDecorations();
+        DrawWindow(false);
+        VideoDrawCurrentFrame();
+        if (update && !(type & (BACKDROP | NO_OPEN_UPDATE)))
+            UpdateWindowArea();
+        status = VISIBLE;
+        return 0;
     }
+    if (type & DROP_SHADOW)
+        DrawDropShadow();
     if (VideoPlaying()) {
         DrawWindow(false);
         VideoDrawCurrentFrame();
@@ -112,6 +127,8 @@ i32 heroWindow::Open(i32 newPriority, bool update)
 
 void heroWindow::Close(bool update)
 {
+    if (IsDecorated() && (type & NO_CLOSE_UPDATE))
+        update = false;
     if ((type & SAVEBACK) && (status & VISIBLE))
         RestoreBackground(update);
     widget* current = tailWidget;
@@ -273,6 +290,10 @@ widget* heroWindow::GetWidget(i32 id)
 
 void heroWindow::DrawWindow(bool update, i32 iLowID, i32 iHighID)
 {
+    // The HD edition checks the map before the adventure screen is drawn.
+    if (gHDOptions.active && kHDFixAutofixMap && gpAdvManager)
+        gpAdvManager->CheckMapBeforeDraw(this);
+
     message drawMessage;
     widget* current = headWidget;
     drawMessage.id = MESSAGE_WIDGET;
@@ -287,20 +308,26 @@ void heroWindow::DrawWindow(bool update, i32 iLowID, i32 iHighID)
     }
     if (update && !(type & BACKDROP)) {
         VideoDrawCurrentFrame();
-        if (type & DROP_SHADOW)
+        if (IsDecorated())
+            UpdateWindowArea();
+        else if (type & DROP_SHADOW)
             gpWindowManager->UpdateScreen(x, y, width + DropShadowXOffset, height + DropShadowYOffset);
         else
             gpWindowManager->UpdateScreen(x, y, width, height);
     }
 }
 
+// The saved background is the window with its frame and shadow, or the
+// whole screen when the window draws the backdrop or dims the screen.
 i32 heroWindow::SaveBackground()
 {
-    if (type & DROP_SHADOW)
-        background = new Bitmap16Bit(width + DropShadowXOffset, height + DropShadowYOffset);
-    else
-        background = new Bitmap16Bit(width, height);
-    background->Grab(gpWindowManager->screenBitmap, x, y);
+    i32 saveX;
+    i32 saveY;
+    i32 saveWidth;
+    i32 saveHeight;
+    GetOuterRect(saveX, saveY, saveWidth, saveHeight);
+    background = new Bitmap16Bit(saveWidth, saveHeight);
+    background->Grab(gpWindowManager->screenBitmap, saveX, saveY);
     return 0;
 }
 
@@ -309,12 +336,161 @@ void heroWindow::RestoreBackground(bool update)
 {
     if (background == NULL)
         return;
+    i32 saveX;
+    i32 saveY;
+    i32 saveWidth;
+    i32 saveHeight;
+    GetOuterRect(saveX, saveY, saveWidth, saveHeight);
     background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
-                     gpWindowManager->screenBitmap, x, y, false);
+                     gpWindowManager->screenBitmap, saveX, saveY, false);
     if (update)
-        gpWindowManager->UpdateScreen(x, y, background->GetWidth(), background->GetHeight());
+        gpWindowManager->UpdateScreen(saveX, saveY, background->GetWidth(), background->GetHeight());
     delete background;
     background = NULL;
+}
+
+bool heroWindow::IsDecorated() const
+{
+    return gScreen.HasRoomForBackdrop()
+        && (type & (FRAMED | SCREEN_BACKDROP | DIM_SCREEN | NO_OPEN_UPDATE
+                    | NO_CLOSE_UPDATE));
+}
+
+bool heroWindow::CoversScreen() const
+{
+    return IsDecorated() && (type & (SCREEN_BACKDROP | DIM_SCREEN));
+}
+
+// The window with its frame and its shadow, or the whole screen.
+//
+//     outer +----------------------+
+//           | frame +----------+   |
+//           |       |  window  |   |##
+//           |       +----------+   |## shadow, 8 pixels
+//           +----------------------+##
+//              #######################
+void heroWindow::GetOuterRect(i32& outerX, i32& outerY, i32& outerWidth,
+                              i32& outerHeight) const
+{
+    if (CoversScreen()) {
+        outerX = 0;
+        outerY = 0;
+        outerWidth = gScreen.width;
+        outerHeight = gScreen.height;
+        return;
+    }
+    outerX = x;
+    outerY = y;
+    outerWidth = width;
+    outerHeight = height;
+    if (IsDecorated() && (type & FRAMED)) {
+        outerX -= TScreenGeometry::SCREEN_FRAME_WIDTH;
+        outerY -= TScreenGeometry::SCREEN_FRAME_WIDTH;
+        outerWidth += 2 * TScreenGeometry::SCREEN_FRAME_WIDTH;
+        outerHeight += 2 * TScreenGeometry::SCREEN_FRAME_WIDTH;
+    }
+    if (type & DROP_SHADOW) {
+        outerWidth += DropShadowXOffset;
+        outerHeight += DropShadowYOffset;
+    }
+}
+
+// Darken a rectangle of the screen, cut at the screen's edges.
+static void DarkenOnScreen(i32 x, i32 y, i32 w, i32 h)
+{
+    if (x < 0) {
+        w += x;
+        x = 0;
+    }
+    if (y < 0) {
+        h += y;
+        y = 0;
+    }
+    if (w <= 0 || h <= 0)
+        return;
+    gpWindowManager->screenBitmap->Darken(x, y, w, h);
+}
+
+// Two passes over each strip, the second smaller, leave a lighter rim
+// (see Open). A framed window casts its shadow from the frame.
+void heroWindow::DrawDropShadow()
+{
+    i32 left = x;
+    i32 top = y;
+    i32 w = width;
+    i32 h = height;
+    if (IsDecorated() && (type & FRAMED)) {
+        left -= TScreenGeometry::SCREEN_FRAME_WIDTH;
+        top -= TScreenGeometry::SCREEN_FRAME_WIDTH;
+        w += 2 * TScreenGeometry::SCREEN_FRAME_WIDTH;
+        h += 2 * TScreenGeometry::SCREEN_FRAME_WIDTH;
+    }
+    DarkenOnScreen(left + w, top + DropShadowYOffset + 1,
+                   DropShadowXOffset - 1, h - DropShadowYOffset - 1);
+    DarkenOnScreen(left + w, top + DropShadowYOffset,
+                   DropShadowXOffset, h - DropShadowYOffset);
+    DarkenOnScreen(left + DropShadowXOffset + 1, top + h,
+                   w - 2, DropShadowYOffset - 1);
+    DarkenOnScreen(left + DropShadowXOffset, top + h,
+                   w, DropShadowYOffset);
+}
+
+// Backdrop, dimmed screen, frame and shadow, in that order, before the
+// window draws its widgets.
+void heroWindow::DrawDecorations()
+{
+    if (type & SCREEN_BACKDROP)
+        DrawScreenBackdrop();
+    if (type & DIM_SCREEN)
+        gpWindowManager->screenBitmap->Darken(0, 0, gScreen.width, gScreen.height);
+    if (type & FRAMED)
+        DrawFrameAround(x, y, width, height);
+    if (type & DROP_SHADOW)
+        DrawDropShadow();
+}
+
+void heroWindow::SetHeight(i32 newHeight)
+{
+    i32 outerX;
+    i32 outerY;
+    i32 outerWidth;
+    i32 outerHeight;
+    GetOuterRect(outerX, outerY, outerWidth, outerHeight);
+    if (background) {
+        background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
+                         gpWindowManager->screenBitmap, outerX, outerY, false);
+        delete background;
+        background = NULL;
+    }
+    height = newHeight;
+    if (type & SAVEBACK)
+        SaveBackground();
+    if (IsDecorated())
+        DrawDecorations();
+    else if (type & DROP_SHADOW)
+        DrawDropShadow();
+    DrawWindow(false);
+
+    i32 newOuterX;
+    i32 newOuterY;
+    i32 newOuterWidth;
+    i32 newOuterHeight;
+    GetOuterRect(newOuterX, newOuterY, newOuterWidth, newOuterHeight);
+    const i32 left = min(outerX, newOuterX);
+    const i32 top = min(outerY, newOuterY);
+    gpWindowManager->UpdateScreen(left, top,
+                                  max(outerX + outerWidth, newOuterX + newOuterWidth) - left,
+                                  max(outerY + outerHeight, newOuterY + newOuterHeight) - top);
+}
+
+void heroWindow::UpdateWindowArea()
+{
+    i32 outerX;
+    i32 outerY;
+    i32 outerWidth;
+    i32 outerHeight;
+    GetOuterRect(outerX, outerY, outerWidth, outerHeight);
+    gpWindowManager->UpdateScreen(outerX, outerY, outerWidth, outerHeight);
 }
 
 // Never called. Move by a relative offset, keeping the window on screen.
@@ -332,10 +508,10 @@ void heroWindow::MoveWindow(i32 deltaX, i32 deltaY)
         newX = 0;
     if (newY < 0)
         newY = 0;
-    if (newX + width > SCREEN_WIDTH)
-        newX = SCREEN_WIDTH - width;
-    if (newY + height > SCREEN_HEIGHT)
-        newY = SCREEN_HEIGHT - height;
+    if (newX + width > gScreen.width)
+        newX = gScreen.width - width;
+    if (newY + height > gScreen.height)
+        newY = gScreen.height - height;
     background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
                        gpWindowManager->screenBitmap, x, y, false);
     x = newX;
@@ -363,19 +539,19 @@ void heroWindow::CenterWindow(i32 centerX, i32 centerY)
     i32 startW = width;
     i32 startH = height;
     if (centerX == DIALOG_CENTER)
-        centerX = (SCREEN_WIDTH - width) / 2;
+        centerX = (gScreen.width - width) / 2;
     if (centerY == DIALOG_CENTER)
-        centerY = (SCREEN_HEIGHT - height) / 2;
+        centerY = (gScreen.height - height) / 2;
     newX = centerX;
     newY = centerY;
     if (newX < 0)
         newX = 0;
     if (newY < 0)
         newY = 0;
-    if (newX + width > SCREEN_WIDTH)
-        newX = SCREEN_WIDTH - width;
-    if (newY + height > SCREEN_HEIGHT)
-        newY = SCREEN_HEIGHT - height;
+    if (newX + width > gScreen.width)
+        newX = gScreen.width - width;
+    if (newY + height > gScreen.height)
+        newY = gScreen.height - height;
     if (!background) {
         x = newX;
         y = newY;
