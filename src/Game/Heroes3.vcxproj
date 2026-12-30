@@ -134,6 +134,7 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="gzinflatebuf.cpp" />
+    <ClCompile Include="crashreport.cpp" />
     <ClCompile Include="hdbutton.cpp" />
     <ClCompile Include="hdheropicker.cpp" />
     <ClCompile Include="hdini.cpp" />
@@ -141,6 +142,7 @@
     <ClCompile Include="hdscenario.cpp" />
     <ClCompile Include="hdtext.cpp" />
     <ClCompile Include="hdwindow.cpp" />
+    <ClCompile Include="mirroredmap.cpp" />
     <ClCompile Include="hero.cpp" />
     <ClCompile Include="herodefs.cpp" />
     <ClCompile Include="hexcell.cpp" />
@@ -196,6 +198,9 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="..\Editor\rmg.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="..\Editor\rmg_mirror.cpp">
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="..\Editor\rmg_river.cpp">

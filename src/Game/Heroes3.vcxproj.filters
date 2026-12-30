@@ -222,6 +222,15 @@
     <ClCompile Include="gzinflatebuf.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="crashreport.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="mirroredmap.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Editor\rmg_mirror.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="hdbutton.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

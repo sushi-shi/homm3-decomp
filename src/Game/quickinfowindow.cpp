@@ -125,13 +125,13 @@ TQuickArtifactWindow::TQuickArtifactWindow(i32 artifact, i32 cellX, i32 cellY)
         akArtifactTraits[artifact].m_name, "smalfont.fnt", font::WHITE,
         NO_WIDGET_ID, font::CENTER_JUSTIFIED));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         AddWidget(*it, APPEND_PRIORITY);
 }
 
 TQuickArtifactWindow::~TQuickArtifactWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

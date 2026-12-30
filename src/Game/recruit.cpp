@@ -1434,7 +1434,7 @@ TRecruitAllWindow::TRecruitAllWindow(town* recruitTown)
 
 TRecruitAllWindow::~TRecruitAllWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

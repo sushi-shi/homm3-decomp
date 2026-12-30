@@ -147,7 +147,7 @@ TBackpackWindow::TBackpackWindow(i32 x, i32 y, hero& owner, bool dropShadow,
 
 TBackpackWindow::~TBackpackWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -270,7 +270,7 @@ TArtifactPicker::TArtifactPicker(i32 x, i32 y, i32 width, i32 height, hero& owne
 
 TArtifactPicker::~TArtifactPicker()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 

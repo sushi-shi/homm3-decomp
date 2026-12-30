@@ -255,7 +255,7 @@ bool FrameQuickView(heroWindow& window, std::vector<widget*>& widgets,
         return false;
     const i32 frameWidth = 204;
     const i32 frameHeight = 198;
-    for (widget** it = widgets.begin(); it != widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = widgets.begin(); it != widgets.end(); ++it) {
         (*it)->x += QUICK_VIEW_FRAME_OFFSET;
         (*it)->y += QUICK_VIEW_FRAME_OFFSET;
     }

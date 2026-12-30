@@ -561,7 +561,7 @@ TQuestListWindow::TQuestListWindow(i32 player)
         widget::TEXT_WIDGET);
     Widgets.push_back(m_status);
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -573,7 +573,7 @@ TQuestListWindow::TQuestListWindow(i32 player)
 
 TQuestListWindow::~TQuestListWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
     g_questListWindow = NULL;
 }

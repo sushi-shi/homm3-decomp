@@ -353,7 +353,7 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
         DIALOG_RETURN_CANCEL, "iCancel.def", button::eButtonNormal,
         button::eButtonSelected, false, KEYCODE_ESCAPE));
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         AddWidget(*it, APPEND_PRIORITY);
     ShowRows();
     if (count < ROWS)
@@ -363,7 +363,7 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
 
 TTownPortalWindow::~TTownPortalWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
     g_townPortalWindow = NULL;
 }

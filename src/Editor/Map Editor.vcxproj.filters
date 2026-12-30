@@ -387,6 +387,9 @@
     <ClCompile Include="rmg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="rmg_mirror.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="rmg_river.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

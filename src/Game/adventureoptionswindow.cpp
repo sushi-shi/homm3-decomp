@@ -238,7 +238,7 @@ TQuickMenuWindow::TQuickMenuWindow(i32 x, i32 y)
             button::eButtonSelected));
     }
 
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, APPEND_PRIORITY);
         else
@@ -248,7 +248,7 @@ TQuickMenuWindow::TQuickMenuWindow(i32 x, i32 y)
 
 TQuickMenuWindow::~TQuickMenuWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }
 
