@@ -461,13 +461,15 @@ TAdventureMapWindow::TAdventureMapWindow()
         buttonY += rowHeight;
     }
 
-    // The HD edition draws the status bar from its own strip, which the
-    // widened bar repeats.
+    // The HD edition draws the status bar, and the chat line over it, from
+    // its own strip, which the widened bar repeats.
+    const char* const barStrip =
+        gHDOptions.active && ResourceManager::FindOverrideFile("adrollvr_b.bmp")
+            ? "adrollvr_b.pcx" : "AdRollvr.pcx";
     RolloverWidget = new bitmapBackedTextWidget(
         ADVENTURE_VIEW_LEFT, 556, ADVENTURE_VIEW_WIDTH, 18, NULL,
         "smalfont.fnt",
-        gHDOptions.active && ResourceManager::FindOverrideFile("adrollvr_b.bmp")
-            ? "adrollvr_b.pcx" : "AdRollvr.pcx",
+        barStrip,
         font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     Widgets.push_back(RolloverWidget);
 
@@ -482,7 +484,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         "",
         "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED,
-        "AdRollvr.pcx",
+        barStrip,
         0, CHAT_EDIT_ID, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
     Widgets.push_back(chatEdit);
 
