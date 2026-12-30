@@ -2215,27 +2215,31 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
             }
             Widgets.push_back(w);
 
-            // The right arrows use the same normal and pressed frames
-            // as the left ones. The original swapped them, so they
-            // looked pressed until clicked.
+            // The original swaps the normal and pressed frames of the
+            // right arrows, so they look pressed until clicked. The HD
+            // edition gives them the frames of the left ones.
+            const i32 rightNormal = gHDOptions.active
+                ? button::eButtonNormal : button::eButtonSelected;
+            const i32 rightPressed = gHDOptions.active
+                ? button::eButtonSelected : button::eButtonNormal;
             Widgets.push_back(new button(
                 164, (133 + i * 50), 11, 24, TOWN_LEFT1_ID + i,
                 "adoplfa.def"));
             Widgets.push_back(new button(
                 225, (133 + i * 50), 11, 24, TOWN_RITE1_ID + i,
-                "adoprta.def"));
+                "adoprta.def", rightNormal, rightPressed));
             Widgets.push_back(new button(
                 240, (133 + i * 50), 11, 24, HERO_LEFT1_ID + i,
                 "adoplfa.def"));
             Widgets.push_back(new button(
                 301, (133 + i * 50), 11, 24, HERO_RITE1_ID + i,
-                "adoprta.def"));
+                "adoprta.def", rightNormal, rightPressed));
             Widgets.push_back(new button(
                 316, (133 + i * 50), 11, 24, RES_LEFT1_ID + i,
                 "adoplfa.def"));
             Widgets.push_back(new button(
                 377, (133 + i * 50), 11, 24, RES_RITE1_ID + i,
-                "adoprta.def"));
+                "adoprta.def", rightNormal, rightPressed));
 
             Widgets.push_back(new textWidget(
                 62, (133 + i * 50) - 3, 97, 17, GameText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME),
@@ -5228,6 +5232,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
         request.set_water_level(static_cast<type_map_water>(waterContent));
         request.set_monster_level(monsterStrength);
         request.set_release_version(mapVersion);
+        request.m_reservesStartingHeroes = gHDOptions.active;
 
         // The HD edition's template, road type, teams, map name and, with
         // HD+, generator rules.
@@ -5250,7 +5255,8 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
             if (player->IsHuman())
                 request.set_human(i);
             request.set_town(i, player->m_townType);
-            // The generator keeps a chosen starting hero out of prisons.
+            // In the HD edition the generator keeps a chosen starting hero
+            // out of prisons.
             if (player->m_heroIndex >= 0
                 && player->m_heroIndex < MAX_AVAILABLE_HEROES)
                 request.set_hero(i, player->m_availableHeroes[player->m_heroIndex]);
@@ -8613,23 +8619,31 @@ CSingleSelectionNetMsgHandler::CSingleSelectionNetMsgHandler()
     m_wasCompressed = false;
 }
 
-// A popup over the selection window leaves the network messages queued.
-// The window's own loop handles them once the popup closes, so chat,
-// town and hero changes and set-up pings wait until then.
+// Peek before dispatch. The popup consumes only the messages it handles.
+// In the HD edition a popup leaves every message queued: the window's own
+// loop handles them once the popup closes, so chat, town and hero changes
+// and set-up pings wait until then.
 //
-// The original peeked at each message and handled the known ones inside
-// the popup. A peek at a compressed packet leaked its decoded copy:
-// taking the packet decoded it again and freed only the second copy, and
-// a packet left queued was not freed at all because GetRemoteData
-// ignores the output argument.
+// A peek at a compressed packet returns a decoded copy, while taking the
+// packet decodes it again and frees only that second copy. The first one
+// is freed here; the original leaked it.
 CNetMsg* CSingleSelectionNetMsgHandler::CheckHandleNet(bool inPopup, bool* msgReceived)
 {
-    if (msgReceived)
-        *msgReceived = false;
-    return NULL;
+    if (gHDOptions.active) {
+        if (msgReceived)
+            *msgReceived = false;
+        return NULL;
+    }
+    bool decoded = false;
+    CNetMsg* pNetMsg = pDPlay->GetRemoteData(false, &decoded);
+    if (!pNetMsg)
+        return NULL;
+    CNetMsg* result = HandleNetMsg(pNetMsg);
+    if (decoded)
+        DestroyMsg(pNetMsg);
+    return result;
 }
 
-// Never called. CheckHandleNet no longer reads messages.
 CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
     switch (pNetMsg->m_subType) {

@@ -218,8 +218,8 @@ public:
                                     bool* msgReceived);
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg);
 
-    // The GetRemoteData wrapper ignores the output argument. This
-    // flag stays false even when a peek returns a decompressed copy.
+    // Never set: CheckHandleNet frees the decompressed copy of a peek
+    // itself.
     bool m_wasCompressed;
 };
 

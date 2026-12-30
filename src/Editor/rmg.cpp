@@ -3721,6 +3721,7 @@ type_random_map_generator::type_random_map_generator(
       m_hiddenSeed(0)
 {
     memcpy(m_teamOfColour, request.m_teamOfColour, sizeof(m_teamOfColour));
+    m_reservesStartingHeroes = request.m_reservesStartingHeroes;
     memset(m_reservedHeroes, 0, sizeof(m_reservedHeroes));
     for (i32 seat = 0; seat < kNumPlayers; ++seat) {
         m_fixedHumanPlayers[seat] = request.m_isHumanSeat[seat] ? 1 : 0;
@@ -10211,17 +10212,54 @@ bool type_random_map_generator::save(TAbstractFile* outfile)
     return write_long(outfile, 0);
 }
 
-// Draws a hero for a prison among those the map does not use yet and no
-// player chose as a starting hero. The heroes the map's format cannot
-// have in a prison are already barred. The draw counts the free heroes
-// upwards from the first; the hero is then taken, and with none left
-// there is no hero.
+// Draws a hero for a prison among those the map does not use yet: the
+// first RMG_PRISON_HERO_COUNT heroes from AB on, the RoE heroes before.
+// The hero is then taken; with none left there is no hero.
 //
-// The original did not know the players' choices, so a chosen starting
-// hero could also sit in a prison. It counted only the first
-// RMG_PRISON_HERO_COUNT heroes (from AB on) or the RoE heroes, downwards;
-// the pool is the same, but the same roll now gives another hero.
+// Retail bug: the draw does not look at the starting heroes the players
+// chose. One of them can be drawn for a prison; the hero then starts with
+// that player and the prison turns out to be empty. The HD edition draws
+// with pick_unreserved_hero instead.
 THeroID type_random_map_generator::pick_hero()
+{
+    if (m_reservesStartingHeroes)
+        return pick_unreserved_hero();
+
+    i32 hero;
+    i32 available = 0;
+    if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
+        hero = RMG_PRISON_HERO_COUNT;
+    else
+        hero = kNumRoEHeroes;
+    while (--hero >= 0) {
+        if (!m_disabledHeroes[hero])
+            ++available;
+    }
+    if (!available)
+        return eHeroNone;
+
+    available = rand() % available;
+    if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
+        hero = RMG_PRISON_HERO_COUNT;
+    else
+        hero = kNumRoEHeroes;
+    while (--hero >= 0) {
+        if (!m_disabledHeroes[hero]) {
+            --available;
+            if (available < 0)
+                break;
+        }
+    }
+    m_disabledHeroes[hero] = true;
+    return THeroID(hero);
+}
+
+// The HD edition's draw: among the heroes the map does not use yet and no
+// player chose as a starting hero. The heroes the map's format cannot have
+// in a prison are already barred, so without a choice the pool is the
+// original's; but the draw counts the free heroes upwards from the first,
+// so the same roll gives another hero.
+THeroID type_random_map_generator::pick_unreserved_hero()
 {
     i32 hero;
     i32 available = 0;
@@ -10589,6 +10627,7 @@ type_map_generator::type_map_generator(i32 width, i32 height, i32 levels)
     m_monsterStrength = 0;
     m_waterContent = RMG_WATER_RANDOM;
     memset(m_isHumanSeat, 0, sizeof(m_isHumanSeat));
+    m_reservesStartingHeroes = false;
     m_roadType = -1;
     m_teamsByColour = false;
     memset(m_teamOfColour, 0, sizeof(m_teamOfColour));
