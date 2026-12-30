@@ -225,7 +225,7 @@ std::string mirrorTemplate()
                 ObjectRow row;
                 bool disable;
                 std::string text;
-                if (readRow(line, row) && row.type == PYRAMID && row.subtype == 66 &&
+                if (readRow(line, row) && row.type == PYRAMID && row.subtype == CatalogLandmarkMirror &&
                     !stricmp(row.picture, "SFzerk.def") && propertyRow(line, text, disable))
                     mirror = text;
             }
@@ -419,7 +419,7 @@ void readExtraTemplates(NewfullMap& map)
             (row.type == CREATURE_GENERATOR_4 && row.subtype >= CREATURE_GENERATOR_4_TYPE_COUNT);
         // readLandmarks selects the Mirror by the installed Fix Lite files.
         if (!extra && (!haveTable || !row.property ||
-                       (row.type == PYRAMID && row.subtype == 66)))
+                       (row.type == PYRAMID && row.subtype == CatalogLandmarkMirror)))
             continue;
         TObjectType object;
         std::istrstream input(lines[i].c_str());

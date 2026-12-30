@@ -49,7 +49,7 @@ enum { CampfireResource = 15 };
 
 bool isSphinx(const NewmapCell* cell)
 {
-    return cell && cell->type == PYRAMID && cell->objectIndex >= 10 && cell->objectIndex <= 13;
+    return cell && cell->type == PYRAMID && cell->objectIndex >= CatalogLandmarkFirstSphinx && cell->objectIndex <= CatalogLandmarkFourthSphinx;
 }
 
 // These are the object types that the game and WoGify can initialize.
@@ -76,7 +76,7 @@ void readLandmarks(NewfullMap& map)
                   (id >= eArtifactDiplomatsSuit && id < kNumArtifactTypes))) ||
               (kind == MONSTER && id>=eCreatureSupremeArchangel && id<kNumCreatureAndSiegeWeaponTypes)))
             continue;
-        if (kind == PYRAMID && id == 66 && !mirror.empty())
+        if (kind == PYRAMID && id == CatalogLandmarkMirror && !mirror.empty())
             line = mirror.c_str();
         TObjectType object;
         std::istrstream input(line);
