@@ -2,8 +2,9 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local State = require("../api/state")
 local T = require("../api/text")
-local Inventory = require("./relic_inventory")
+local W = require("../api/world")
 
 local hourglass = C.item.hourglassOfTheEvilHour
 local text = T.hourglass
@@ -20,7 +21,7 @@ local function describe(e: E.Description, r: E.DescriptionResult)
     if e.kind == "artifact" then r.text = text.effect({ artifact = text.name() }) end
 end
 
-local skill, spell = C.skill, Inventory.spell
+local skill, spell = C.skill, C.spell
 local skills = {
     skill.wisdom, skill.sorcery, skill.fireMagic, skill.leadership, skill.resistance,
     skill.luck, skill.intelligence, skill.archery, skill.ballistics, skill.offence,
@@ -28,37 +29,61 @@ local skills = {
 local spells = {
     spell.fireWall, spell.berserk, spell.inferno, spell.fireShield, spell.fireball, spell.sacrifice, spell.armageddon,
 }
+local power, knowledge = 2, 3
+local basis, highest = 13, 95
 
-local function demon(_e: E.Asmodeus, r: E.AsmodeusResult)
-    r.name = text.demon()
-    r.profession = 7 -- Heretic
-    r.level = 31
-    r.experience = 600000
-    r.stats = 13
-    for i, id in ipairs(skills) do r.skills[i - 1] = id end
-    for _, id in ipairs(spells) do r.spells[id] = true end
+-- What his victories have added to each of the demon's primary skills.
+local growth = State.game("hourglass.growth")
+-- A hero who has let him lead the army in this fight.
+local pact = State.hero("hourglass.pact")
+
+local function bargain(e: E.Engaging, r: E.EngagingResult)
+    local hero, player = e.attacker, e.attackingPlayer
+    if not hero or not player or not player.present or e.remote or (r.decided and e.empty)
+        or hero.army ~= e.army or hero:equipped(hourglass) == 0 then return end
+    local likeness = W.game:hero(C.hero.xeron)
+    if not likeness or not player:ask(text.bargain(), {C.picture.artifact, hourglass}) then return end
+    local lord = hero:appoint(text.demon(), likeness, C.profession.heretic, 31, false)
+    if not lord then return end
+    pact:mark(hero, true)
+    for stat = 0, 3 do lord:setPrimary(stat, basis + growth:get()) end
+    for _, id in ipairs(skills) do lord:setSkill(id, 3) end
+    for _, id in ipairs(spells) do lord:teach(id) end
+    lord.mana = 20 * lord:primary(knowledge)
 end
 
-local function bargain(e: E.Hourglass, r: E.HourglassResult)
-    if e.human and e.equipped then r.prompt = text.bargain() end
-end
-
-local function offering(e: E.Offering, r: E.OfferingResult)
-    r.increase = e.victory and e.stat < 95
-    r.forfeit = not e.victory and not e.escaped
-    if e.empty or r.forfeit then
-        r.imps = G.measure("reward", 0, { low = 1, high = 7 })
-        local gift = { count = r.imps, hero = e.name }
-        r.gift = if r.imps == 1 then text.oneImp(gift) else text.manyImps(gift)
+-- The last of several attempts at a battle alone decides about the price.
+local function offering(e: E.HeroFought, _: E.HeroFoughtResult)
+    local hero = e.hero.standsFor
+    local player = if hero then hero.owner else nil
+    if not hero or not player or not pact:on(hero) then return end
+    pact:mark(hero, false)
+    if e.won and basis + growth:get() < highest then growth:set(growth:get() + 1) end
+    local forfeit = not e.won and not e.escaped
+    if forfeit then
+        for _, troop in ipairs(hero.army.troops) do troop.count = 0 end
     end
-    if e.power > 1 and e.power <= 249 then
-        r.cost = 1
-        r.notice = text.payment({ hero = e.name, power = e.power - 1 })
-    else
-        r.surrenderItem = true
-        r.devils = 3
-        r.notice = text.forfeiture()
+    if #hero.army.troops == 0 then
+        local imps = G.measure("reward", 0, { low = 1, high = 7 })
+        hero.army:add(C.creature.imp, imps)
+        local gift = { count = imps, hero = hero.name }
+        player:message(if imps == 1 then text.oneImp(gift) else text.manyImps(gift),
+            {C.picture.creature, C.creature.imp + 65536 * imps})
     end
+    local own = hero:base(power)
+    if own > 1 and own <= 249 then
+        hero:improve(power, -1)
+        player:message(text.payment({ hero = hero.name, power = own - 1 }), {C.picture.power, 0})
+        return
+    end
+    for _, piece in ipairs(hero.worn) do
+        if piece.artifact == hourglass then
+            piece:remove()
+            break
+        end
+    end
+    player:message(text.forfeiture(), {C.picture.creature, C.creature.devil})
+    hero:fight(C.creature.devil, 3)
 end
 
-return table.freeze({ relic = relic, describe = describe, demon = demon, bargain = bargain, offering = offering })
+return table.freeze({ relic = relic, describe = describe, bargain = bargain, offering = offering })

@@ -13,7 +13,9 @@
 #include "era_battle_hooks.h"
 #include "era_creature_bank.h"
 #include "era_creatures.h"
+#include "era_factions.h"
 #include "creaturetype.h"
+#include "cmbtmgr.h"
 #include "era_hooks.h"
 #include "era_map_names.h"
 #include "era_occasion.h"
@@ -356,7 +358,8 @@ Encounter* Encounter::s_current;
 
 Encounter::Encounter(const hero* left, const hero* right, armyGroup* attack, armyGroup* defense, int defender,
                      const type_point& at)
-    : m_map(MemoryActor::forMap()), m_object(-1), m_human(false), m_bank(BankFight::active()), m_outer(s_current)
+    : m_map(MemoryActor::forMap()), m_object(-1), m_human(false), m_bank(BankFight::active()),
+      m_yields(left && attack == &left->heroArmy), m_deputy(NULL), m_outer(s_current)
 {
     const hero* leaders[2] = { left, right };
     m_armies[0] = attack;
@@ -383,7 +386,41 @@ Encounter::Encounter(const hero* left, const hero* right, armyGroup* attack, arm
 
 Encounter::~Encounter()
 {
+    if (m_deputy && gpCombatManager && gpCombatManager->Heroes[COMBAT_ATTACKER] == m_deputy)
+        gpCombatManager->Heroes[COMBAT_ATTACKER] = m_map.sameMap() ? World::findHero(m_came[COMBAT_ATTACKER]) : NULL;
     s_current = m_outer;
+    delete m_deputy;
+}
+
+// The stranger is a copy, so that the battle finds a position, a boat and a
+// player. A hero of the map would take a place in the pool and the taverns.
+hero* Encounter::appoint(const hero& who, const hero& likeness, const char* name, int profession, int level, bool female)
+{
+    Encounter* fight = s_current;
+    if (!fight || !fight->m_yields || fight->m_deputy || !fight->m_map.sameMap() ||
+        World::findHero(fight->m_came[COMBAT_ATTACKER]) != &who)
+        return NULL;
+    hero* h = new hero(who);
+    emptyHanded(*h);
+    h->setPlace(eArtifactSlotWarMachine4, type_artifact(eArtifactCatapult));
+    strncpy(h->name, name, sizeof(h->name) - 1);
+    h->name[sizeof(h->name) - 1] = 0;
+    h->portrait = likeness.id;
+    h->hero_class = THeroClass(profession);
+    h->m_sex = female ? eSexFemale : eSexMale;
+    h->Level = short(level);
+    h->experience = hero::GetExperience(level);
+    h->flags &= hero::HERO_FLAG_IN_BOAT;
+    memset(h->SSLevel, 0, sizeof(h->SSLevel));
+    memset(h->SSOrder, 0, sizeof(h->SSOrder));
+    h->numSSs = 0;
+    fight->m_standIns[COMBAT_ATTACKER] = fight->m_deputy = h;
+    return h;
+}
+
+hero* Encounter::represented(int side)
+{
+    return s_current && side == COMBAT_ATTACKER && s_current->m_deputy ? World::findHero(s_current->m_came[side]) : NULL;
 }
 
 armyGroup* Encounter::army(int side)

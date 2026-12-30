@@ -14,7 +14,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, Mithril = 7,
              Achievements = 52, NightEvents, BankNoMorale = 57,
              LandmarkState, PersonalState, LandmarkDay = 61, LandmarkRoll, KarmicBattles,
              ScriptSeed, WanderingTroops = 68, Coffer, CofferSeed,
-             ChestHex, AsmodeusHero, GearSeed = 75,
+             ChestHex, GearSeed = 75,
              GearDisabled, TrainedType, HenchState, HenchOverride, CarriedHench, MithrilCache,
              CaveGoods = 83, CaveWeek, RoguePlans, RogueLead,
              CarriedMachine = 98, ContractsWeek = 101,
@@ -34,7 +34,6 @@ enum Field { ShrineDay = 1, DisableNecromancy, Mithril = 7,
              HermitStudent, BankRewardState, SiteReplay, StartingAlliance, LegacySiteOwner,
              ArtifactBans = 226, ModuleName, ModuleValue, CaveTreasure, MachineStockpile = 231,
              CurseItem, RuleDawn = 234, RuleDusk, RuleCredits, RulePractice,
-             AsmodeusPower = 239,
              AttachedState = 242, AttachedPersonal, AttachedRoll, AttachedDay, LastField };
 // Saved ArtifactBans[0] always maps bits 0..26 to IDs 144..170, even if the table grows.
 enum { FirstExtraBan = 144, ExtraBanCount = 27 };

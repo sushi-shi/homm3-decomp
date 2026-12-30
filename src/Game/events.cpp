@@ -37,7 +37,6 @@
 #include "era_commanders.h"
 #include "era_commander_window.h"
 #include "era_actions.h"
-#include "era_party.h"
 #include "era_calendar.h"
 #include "era_roamers.h"
 #include "era_abyss.h"
@@ -5318,7 +5317,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         gpGame->get_cell(point)->type == MONSTER;
     Era::WanderingLeader visitor(band);
     hero* guest = NULL;
-    Era::HourglassBattle hourglass;
     hero* summoner = NULL;
     bool abandoned = false;
     i32 iLeftPlayer = leftHero ? leftHero->playerOwner : NO_PLAYER;
@@ -5354,14 +5352,12 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         gpCombatManager->SkeletonsCreated = 0;
         goto combatFinished;
     }
-    // A guest may command only the summoner's own army. The army pointer
-    // and its training records remain bound to the permanent owner.
-    if (bFinishHeroes && leftHero && leftArmyGroup == &leftHero->heroArmy) {
-        if (hero* lord = hourglass.summon(leftHero, iRightPlayer)) {
-            summoner = leftHero;
-            rewards.borrowedAttacker();
-            leftHero = lord;
-        }
+    // A rule may have found another leader for the attacker's own army. The
+    // army pointer and its training records remain bound to the hero.
+    if (encountered.deputy()) {
+        summoner = leftHero;
+        rewards.borrowedAttacker();
+        leftHero = encountered.deputy();
     }
     // OnBeforeBattle, OnBeforeBattleUniversal, OnAfterBattleSetup and NPCAttack.
     preparation.effects(leftHero, rightHero);
@@ -5496,7 +5492,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     {
         // Combat_BattleReplay.era puts its loop around the battle alone (0x75AEB0). What comes
         // before the first fight is not asked, drawn or paid for again: potions, cards, the
-        // henchman, Asmodeus, the leader of wild creatures and the visitor all stay.
+        // henchman, the leader of wild creatures and the visitor all stay.
         training.prepared();
         Era::Rematch rematch(leftHero, leftArmyGroup, iRightPlayer, rightTown, rightHero,
                              rightArmyGroup);
@@ -5684,20 +5680,21 @@ combatFinished:
         Era::fieldRewards(Era::FieldDefeat, sides, rightWon ? 1 : -1, leftHuman);
     }
     Era::trainHenchmen(leftHero, rightHero);
-    // The victor hears of it first, the beaten hero once everything is paid.
-    if (leftWon)
+    // The victor hears of it first, the beaten hero once everything is paid. Who led the army
+    // for another hero comes last in any case, since the price can be another fight.
+    if (leftWon && !summoner)
         encountered.fought(COMBAT_ATTACKER, true, false);
     if (rightWon)
         encountered.fought(COMBAT_DEFENDER, true, false);
     skills.reward(summoner ? NULL : leftHero, rightHero, leftWon ? 0 : rightWon ? 1 : -1, people);
     rewards.complete(iWinner, false, bFinishHeroes, retreated, surrendered, &training);
-    if (!leftWon)
+    if (!leftWon && !summoner)
         encountered.fought(COMBAT_ATTACKER, false, escaped);
     if (!rightWon)
         encountered.fought(COMBAT_DEFENDER, false, escaped);
     if (summoner)
-        hourglass.settle(summoner, leftWon, escaped);
-    // A reward or an Hourglass debt can start another fight.
+        encountered.fought(COMBAT_ATTACKER, leftWon, escaped);
+    // What follows a fight can start another one.
     gpCombatManager->winner = iWinner;
     return iWinner;
 }

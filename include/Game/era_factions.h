@@ -57,6 +57,9 @@ public:
     void release();
 };
 bool randomLeader();
+// Nothing on the body and in the pack but a spell book without spells, and no
+// morale or luck from events.
+void emptyHanded(hero& who);
 void setTeams(const int* teams);
 void saveTeams();
 void restoreTeams();

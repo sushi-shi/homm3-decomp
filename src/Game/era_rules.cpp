@@ -35,7 +35,6 @@
 #include "era_inventory.h"
 #include "era_mithril.h"
 #include "era_mixed.h"
-#include "era_party.h"
 #include "era_fate.h"
 #include "era_training.h"
 #include "era_hooks.h"

@@ -151,9 +151,8 @@
     "events": {
       "Artifact": "asmodeus_bargain.relic",
       "Description": "asmodeus_bargain.describe",
-      "Asmodeus": "asmodeus_bargain.demon",
-      "Hourglass": "asmodeus_bargain.bargain",
-      "Offering": "asmodeus_bargain.offering"
+      "Engaging": {"rule": "asmodeus_bargain.bargain", "priority": -1000},
+      "HeroFought": "asmodeus_bargain.offering"
     },
     "attributes": ["cost", "reward"],
     "bindings": [

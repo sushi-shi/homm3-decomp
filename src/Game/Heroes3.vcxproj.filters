@@ -453,9 +453,6 @@
     <ClCompile Include="era_panels.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_party.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_picker.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1467,9 +1464,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_panels.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_party.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_picker.h">

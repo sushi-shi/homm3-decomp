@@ -87,7 +87,8 @@ class Encounter {
     armyGroup m_before[2];
     hero* m_standIns[2];
     int m_came[2], m_heroes[2], m_players[2], m_mana[2], m_object;
-    bool m_human, m_bank;
+    bool m_human, m_bank, m_yields;
+    hero* m_deputy;
     Encounter* m_outer;
     static Encounter* s_current;
     int handle(int side) const;
@@ -97,6 +98,13 @@ public:
     Encounter(const hero* left, const hero* right, armyGroup* attack, armyGroup* defense, int defender,
               const type_point& at);
     ~Encounter();
+    // Let a stranger lead the attacker's army, who stays on the map and keeps
+    // the troops and their records. Only before HeroFights, for a hero who
+    // fights with the own army. NULL if that is not so.
+    static hero* appoint(const hero& who, const hero& likeness, const char* name, int profession, int level, bool female);
+    hero* deputy() const { return m_deputy; }
+    // The hero for whom that stranger leads, NULL for any other guest.
+    static hero* represented(int side);
     // Both armies are complete and `leader` goes into the fight for a side.
     void fights(int side, hero* leader);
     // A hero who led a side for this battle only is gone.

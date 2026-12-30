@@ -647,8 +647,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
         if ((field == RuleDawn || field == RuleDusk) &&
             (!Rules::active() || value < 1 || value > 32767 || (id & 0xffffff) >= kNumPlayers))
             return false;
-        if (field == AsmodeusPower && (!Rules::active() || value < 1 || value > 82 || (id & 0xffffff)))
-            return false;
         if ((field == RuleCredits || field == RulePractice) &&
             (!Rules::active() || value < 1 || (id & 0xffffff) >= kNumHeroes))
             return false;

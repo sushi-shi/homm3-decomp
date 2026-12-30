@@ -555,6 +555,18 @@ int heroDecisive(hero& self, Call& c)
 }
 
 int heroGuest(hero&, Call& c) { return number(c, c.id >= kNumHeroes); }
+int heroStandsFor(hero&, Call& c) { return number(c, heroHandle(Encounter::represented(c.id - kNumHeroes))); }
+
+int heroAppoint(hero& self, Call& c)
+{
+    const hero* likeness = findHero(c.args[1]);
+    if (!likeness || unsigned(c.args[2]) >= kNumHeroClasses || c.args[3] < 1 || c.args[3] > 74)
+        return fault(c, "expected a hero for the portrait, a class and a level of 1 to 74");
+    if (!validName(c.text, sizeof(self.name) - 1))
+        return refuse(c, "a hero's name has 1 to 12 characters without %");
+    const hero* deputy = Encounter::appoint(self, *likeness, c.text, c.args[2], c.args[3], c.args[4] != 0);
+    return deputy ? number(c, heroHandle(deputy)) : refuse(c, "no fight of this hero with the own army is about to begin");
+}
 int heroCaptive(hero& self, Call& c) { return number(c, gpGame->heroAllocInfo[self.id] == hero::HERO_AVAILABILITY_PRISON); }
 int heroAvailable(hero& self, Call& c) { return number(c, gpGame->heroAllocInfo[self.id] == hero::HERO_AVAILABILITY_FREE); }
 int heroAuthored(hero& self, Call& c) { return number(c, gpGame->heroExtraPool[self.id].bCustomSecondarySkills); }
@@ -568,11 +580,33 @@ int heroSpecialtySubject(hero& self, Call& c)
     return number(c, own.m_type == eHeroAbilityCreatureUpgrade ? int(own.m_upgradeResult) : int(own.m_subject));
 }
 
+// A guest bears the number of a hero of the map, whose saved ranks and orders
+// are not the guest's. The screens show as many skills as they have room for.
+static bool guestSkill(hero& self, int id, int rank)
+{
+    if (rank > eMasteryExpert)
+        return false;
+    const int place = self.SSOrder[id];
+    if (rank && !self.SSLevel[id] && self.numSSs < maxSkills())
+        self.SSOrder[id] = (unsigned char)++self.numSSs;
+    else if (!rank && place) {
+        for (int i = 0; i < kNumSecSkills; ++i)
+            if (self.SSOrder[i] > place)
+                --self.SSOrder[i];
+        self.SSOrder[id] = 0;
+        --self.numSSs;
+    }
+    self.SSLevel[id] = (signed char)rank;
+    return true;
+}
+
 int heroSetSkill(hero& self, Call& c)
 {
     const int id = c.args[0], rank = c.args[1];
     if (unsigned(id) >= kNumSecSkills || rank < 0 || rank > skillRanks())
         return fault(c, "unknown secondary skill or rank");
+    if (c.id >= kNumHeroes)
+        return guestSkill(self, id, rank) ? Done : refuse(c, "a guest has no rank above Expert");
     if (rank && !self.SSLevel[id] && self.numSSs >= maxSkills())
         return refuse(c, "the hero has no place for another skill");
     const int before = self.SSLevel[id];

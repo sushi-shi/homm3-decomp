@@ -790,7 +790,8 @@ event("Engaging", dict(attacker=Ref("Hero"), defender=Ref("Hero"), attackingPlay
 # beaten hero has left the service. "object" is the band, bank or town that is
 # fought over, nothing for a fight that comes to the hero. "human" says that a person takes part and "bank" that the
 # guards hold a creature bank. A guest, see "hero.guest", hears of the fight
-# too, but the leader of a band has left before "HeroFought".
+# too, but the leader of a band has left before "HeroFought". Who led the army
+# for another hero, see "hero.standsFor", hears of the end last, also a victor.
 #
 # "HeroFought" comes when the survivors are back on the map. The victor hears
 # of it first. A beaten hero hears of it when all that the fight brings is
@@ -1506,18 +1507,6 @@ event("BattlePrepare", dict(stage=prepareStage,
            take=Array(stock,7),
            mana=Range(-32767,32767),
            change=Array(Range(-512,512),4), borrowed=Range(-32767,32767), artifact=Range(0,170), notice=Text(400)), actions=True)
-# "spare" reports whether the map excludes Xeron and hero 0 from recruitment.
-# "commanderAbsent" turns off his Commander while keeping the record (CO:E0).
-event("Asmodeus", dict(spare=Array(bool,156), restoring=bool),
-      dict(leader=Range(-1,155), name=Text(13), level=Range(1,75), experience=Range(0,100000000), stats=Range(0,99),
-           skills=Array(Range(-1,27),10), spells=Array(bool,70), notice=Text(900), commanderAbsent=bool,
-           profession=Range(-1,17), specialty=Range(-1,27)))
-event("Hourglass", dict(human=bool, equipped=bool), dict(prompt=Text(420)))
-# "power" is the hero's own, "current" the one with artifacts. "forfeit" takes the troops.
-event("Offering", dict(victory=bool, escaped=bool, stat=integer, power=integer, current=integer,
-                       empty=bool, female=bool, name=Text(13)),
-      dict(increase=bool, forfeit=bool, cost=Range(0,1), surrenderItem=bool, imps=Range(0,7),
-           devils=Range(0,7), gift=Text(420), notice=Text(420)))
 
 
 

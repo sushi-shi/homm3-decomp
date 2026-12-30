@@ -20,7 +20,6 @@
 #include "era_ranks.h"
 #include "era_difficulty.h"
 #include "era_factions.h"
-#include "era_party.h"
 #include "era_cells.h"
 #include "era_options.h"
 #include "era_rules.h"
@@ -69,6 +68,19 @@ WanderingLeader::~WanderingLeader()
 
 WanderingLeader* WanderingLeader::ahead() { return s_ahead; }
 
+void emptyHanded(hero& who)
+{
+    int i;
+    who.moraleBonus=who.luckBonus=0;
+    for (i=0;i<kNumArtifactSlots;++i)
+        who.clearArtifactSlot(TArtifactSlot(i));
+    for (i=0;i<HERO_BACKPACK_CAPACITY;++i)
+        who.clearBackpackSlot(i);
+    memset(who.m_lockedSlotCounts,0,sizeof(who.m_lockedSlotCounts));
+    who.setPlace(eArtifactSlotSpellbook,type_artifact(eArtifactSpellbook));
+    who.clear_spellbook();
+}
+
 bool WanderingLeader::propose(const hero& likeness, int level, int boost, const int* spells, int count)
 {
     if (m_guest || likeness.playerOwner!=NO_PLAYER)
@@ -78,15 +90,8 @@ bool WanderingLeader::propose(const hero& likeness, int level, int boost, const 
     h.playerOwner=NO_PLAYER;
     h.m_mapIdentifier=0;
     h.flags=0;
-    h.moraleBonus=h.luckBonus=0;
+    emptyHanded(h);
     int i;
-    for (i=0;i<kNumArtifactSlots;++i)
-        h.clearArtifactSlot(TArtifactSlot(i));
-    for (i=0;i<HERO_BACKPACK_CAPACITY;++i)
-        h.clearBackpackSlot(i);
-    memset(h.m_lockedSlotCounts,0,sizeof(h.m_lockedSlotCounts));
-    h.setPlace(eArtifactSlotSpellbook,type_artifact(eArtifactSpellbook));
-    h.clear_spellbook();
     h.Level=short(level);
     h.experience=0;
     for (i=0;i<kNumPrimarySkills;++i)

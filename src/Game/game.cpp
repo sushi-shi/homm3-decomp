@@ -32,7 +32,6 @@
 #include "era_choice.h"
 #include "era_cave.h"
 #include "era_gear.h"
-#include "era_party.h"
 #include "era_calendar.h"
 #include "era_cells.h"
 #include "era_roamers.h"

@@ -209,7 +209,6 @@
     <ClCompile Include="era_options_window.cpp" />
     <ClCompile Include="era_orders.cpp" />
     <ClCompile Include="era_panels.cpp" />
-    <ClCompile Include="era_party.cpp" />
     <ClCompile Include="era_picker.cpp" />
     <ClCompile Include="era_pixels.cpp" />
     <ClCompile Include="era_profile.cpp" />
@@ -573,7 +572,6 @@
     <ClInclude Include="..\..\include\Game\era_options.h" />
     <ClInclude Include="..\..\include\Game\era_options_window.h" />
     <ClInclude Include="..\..\include\Game\era_panels.h" />
-    <ClInclude Include="..\..\include\Game\era_party.h" />
     <ClInclude Include="..\..\include\Game\era_picker.h" />
     <ClInclude Include="..\..\include\Game\era_pixels.h" />
     <ClInclude Include="..\..\include\Game\era_plugin_random.h" />

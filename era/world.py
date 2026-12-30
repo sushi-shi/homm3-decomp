@@ -523,6 +523,12 @@ command("Hero", "specialize", [("kind", INT), ("subject", INT), ("other", INT), 
 command("Hero", "offer", [("player", Ref("Player"))], "Leave an unused hero to the taverns of this player alone.")
 get("Hero", "decisive", BOOL, "Losing or beating this very hero ends the scenario.")
 get("Hero", "guest", BOOL, "Leads one side of a single battle and is gone after it, such as the leader of a band.")
+get("Hero", "standsFor", Ref("Hero"), "The hero of the map for whom a guest leads the army, see `appoint`. Nothing for others.")
+command("Hero", "appoint", [("name", TEXT), ("likeness", Ref("Hero")), ("profession", INT), ("level", INT), ("female", BOOL)],
+        "Let a stranger with the portrait of another hero lead the hero's army in the fight ahead: a guest of a class and "
+        "a level with a spell book and a Catapult, whom other commands give skills, spells and mana. The hero stays on "
+        "the map and earns nothing. Only a handler of `Engaging` can do that, for an attacker with the own army.",
+        result=Ref("Hero"))
 get("Hero", "captive", BOOL, "Waits in a prison on the map.")
 get("Hero", "available", BOOL, "May appear in a tavern.")
 get("Hero", "authored", BOOL, "The map's author chose the secondary skills.")
@@ -1236,7 +1242,7 @@ def _target(t):
 # A guest leads one side of a battle and is not in the game's list of heroes.
 # These would look the hero up there and change somebody else.
 resident = {"hasten", "townPortal", "offerTroops", "detach", "teleport", "select", "dismiss", "patrol", "row", "portray",
-            "fight", "enlist", "renew", "specialize", "offer", "giveWay", "addExperience"}
+            "fight", "appoint", "enlist", "renew", "specialize", "offer", "giveWay", "addExperience"}
 
 
 def _guests(m):
