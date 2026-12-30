@@ -20,6 +20,10 @@
 
 class hero;
 
+// A portal's colour is the number that joins it to others of its type.
+// Whirlpools are of one colour.
+const i32 WHIRLPOOL_COLOUR = 0;
+
 struct TMirroredMap {
     TMirroredMap();
 

@@ -1671,7 +1671,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move, bool behindScreen)
     if (flags & HERO_FLAG_IN_BOAT) {
         boat* currBoat = get_boat();
         if (currBoat)
-            currBoat->allocated = 0;
+            currBoat->allocated = false;
         flags &= ~HERO_FLAG_IN_BOAT;
     }
 
@@ -3026,7 +3026,7 @@ void THeroScreenWindow::ArrangeHDLayout()
     }
     button* openBackpack = new button(427, 430, 0, 0, BACKPACK_BUTTON_ID,
                                       "bckpck.def", button::eButtonNormal,
-                                      button::eButtonSelected, false, 0);
+                                      button::eButtonSelected, false, KEYCODE_NONE);
     openBackpack->FitToImage();
     Widgets.push_back(openBackpack);
     AddWidget(openBackpack, APPEND_PRIORITY);
@@ -3084,9 +3084,9 @@ void THeroScreenWindow::OpenArtifactPicker(i32 slot)
     const widget* slotWidget = GetWidget(ARTIFACT_SLOT_0_ID + slot);
     if (!slotWidget)
         return;
-    const i32 pickerInset = 18;
-    PickArtifactForSlot(x + slotWidget->x - pickerInset,
-                        y + slotWidget->y + slotWidget->height - pickerInset,
+    PickArtifactForSlot(x + slotWidget->x - ARTIFACT_PICKER_MARGIN,
+                        y + slotWidget->y + slotWidget->height
+                            - ARTIFACT_PICKER_MARGIN,
                         *gpHVHero, TArtifactSlot(slot));
     Refresh();
 }

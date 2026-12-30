@@ -76,9 +76,11 @@ static i32 TypedKey(u32 virtualKey, u32 scanCode)
     // The Cyrillic letters of Unicode, up to the first character after them.
     const WCHAR cyrillicFirst = 0x400;
     const WCHAR cyrillicEnd = 0x500;
+    // The answer that leaves the key to the game's table.
+    const i32 notTranslated = 0;
 
     if (!gHDOptions.active || !(kHDTextEditExtensions & HD_TEXT_KEYBOARD_LAYOUT))
-        return 0;
+        return notTranslated;
     if (virtualKey == VK_BACK)
         return MESSAGE_KEY_TYPED | KEYCODE_ASCII_DEL;
     if (virtualKey >= VK_NUMPAD0 && virtualKey <= VK_NUMPAD9)
@@ -86,11 +88,11 @@ static i32 TypedKey(u32 virtualKey, u32 scanCode)
 
     BYTE keys[KEYBOARD_STATE_SIZE];
     if (!GetKeyboardState(keys))
-        return 0;
+        return notTranslated;
     WCHAR typed[typedRoom];
     const i32 count = ToUnicode(virtualKey, scanCode, keys, typed, typedRoom, keepKeyboardState);
     if (count == 0 && IsCharacterKey(virtualKey) && !(keys[VK_CONTROL] & KEYBOARD_STATE_DOWN))
-        return 0;
+        return notTranslated;
     // Control characters are keys to the game, and an accent alone (a
     // negative count, or two characters) types nothing.
     if (count != 1 || typed[0] < ' ')
@@ -540,7 +542,7 @@ void inputManager::Push(i32 msgId, i32 codeX, i32 codeY, i32 mouseX, i32 mouseY)
 {
     if (status != STATUS_ACTIVE || bufferBusy)
         return;
-    bufferBusy = 1;
+    bufferBusy = true;
     message* e = &iBuffer[iTail];
     e->id = msgId;
     e->codeX = codeX;
@@ -556,7 +558,7 @@ void inputManager::Push(i32 msgId, i32 codeX, i32 codeY, i32 mouseX, i32 mouseY)
         iHead++;
         iHead %= MAX_NUM_MESSAGES;
     }
-    bufferBusy = 0;
+    bufferBusy = false;
 }
 
 // The HD edition also passes the middle button and the mouse wheel to

@@ -3438,7 +3438,7 @@ i32 TSellArtifactWindow::WindowHandler(message& msg)
             case MARKET_MISC5_SLOT_ID:
                 if (leftResource != MARKET_MISC5_OFFER) {
                     leftResource = MARKET_MISC5_OFFER;
-                    updateFlag = 1;
+                    updateFlag = true;
                     if (rightResource != MARKET_NO_SELECTION)
                         SetupNewTrade();
                 }

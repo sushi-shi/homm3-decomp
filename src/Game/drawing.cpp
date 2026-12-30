@@ -1897,7 +1897,7 @@ void combatManager::ShowHoverRange(army* stack)
         FindHoverRange();
     bBackgroundDrawn = false;
     ResetLimitCreature();
-    DrawFrame(true, false, false, 0, true, false);
+    DrawFrame();
 }
 
 // The other stack's search runs as on its own turn, outside the tactics
@@ -1990,6 +1990,7 @@ bool combatManager::PointerShadowHexes(i32 hex, std::vector<i32>& hexes)
         return true;
     }
     const i32 behind = currArmyGroup == COMBAT_ATTACKER ? -1 : 1;
+    // The hex behind the pointer's first, then the one on the other side.
     for (i32 side = 0; side < 2; side++) {
         const i32 tail = side == 0 ? hex + behind : hex - behind;
         const i32 column = GridX(tail);

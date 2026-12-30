@@ -35,27 +35,27 @@ void HDLoadTexts()
     if (stricmp(gHDOptions.language.c_str(), english) == 0)
         return;
     if (!g_texts.Load((folder + gHDOptions.language).c_str())
-        || g_texts.GetInt("Version", 0, 0) < kHDOldestTextVersion)
+        || g_texts.GetInt("Version", ONLY_VALUE, 0) < kHDOldestTextVersion)
         g_texts.Clear();
 }
 
 const char* HDText(const char* key, const char* english)
 {
-    const char* text = g_texts.GetString(key, 0, NULL);
+    const char* text = g_texts.GetString(key, ONLY_VALUE, NULL);
     if (!text)
-        text = g_englishTexts.GetString(key, 0, english);
+        text = g_englishTexts.GetString(key, ONLY_VALUE, english);
     return text;
 }
 
 i32 HDTextNumber(const char* key)
 {
-    return g_texts.GetInt(key, 0, g_englishTexts.GetInt(key, 0, 0));
+    return g_texts.GetInt(key, ONLY_VALUE, g_englishTexts.GetInt(key, ONLY_VALUE, 0));
 }
 
 i32 HDTextCodePage()
 {
-    return g_texts.GetInt("CodePage", 0,
-                          g_englishTexts.GetInt("CodePage", 0, CODE_PAGE_WESTERN));
+    return g_texts.GetInt("CodePage", ONLY_VALUE,
+                          g_englishTexts.GetInt("CodePage", ONLY_VALUE, CODE_PAGE_WESTERN));
 }
 
 std::string HDTextFromUnicode(const wchar_t* text, i32 length, u32 otherCodePage)

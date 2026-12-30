@@ -488,7 +488,7 @@ void UnvisitedEntranceIsTrigger(i32 t, NewmapCell& entrance)
         return;
     gpGame->LogMapRepair("town entrance trigger", "%s: the entrance of the unvisited town was no trigger",
                          TownText(t).c_str());
-    entrance.is_trigger = 1;
+    entrance.is_trigger = true;
 }
 
 // A garrison hero stands at its town. When it stands elsewhere and its
@@ -654,7 +654,7 @@ void StaleHeroCellShowsCoveredObject(NewmapCell& cell, const hero& named, i32 x,
     const NewmapCell* heroCell = CellAt(named.mapX, named.mapY, named.mapZ);
     if (heroCell == NULL || heroCell->type != HERO)
         return;
-    const u16 trigger = named.obscured_is_trigger() ? 1 : 0;
+    const u16 trigger = named.obscured_is_trigger();
     if (cell.type == named.get_obscured_type()
         && cell.extraInfo == named.get_obscured_extra_info() && cell.is_trigger == trigger)
         return;

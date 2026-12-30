@@ -1536,7 +1536,7 @@ i32 advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
             }
         } else {
             if (!waitingPlayer)
-                HideRoute(1, 0, 1);
+                HideRoute(true, false, true);
             if (town_id == thisPlayer->currTown) {
                 advCommand = ADV_COMMAND_VIEW_TOWN;
                 peventCell = DoAdvCommand(trigger_point);
@@ -8916,7 +8916,7 @@ void advManager::RecomputeHeroMovement(hero* owner)
 {
     Reseed();
     owner->maxMobility = owner->GetMobility();
-    ShowRoute(1, 0, 1);
+    ShowRoute(true, false, true);
 }
 
 void advManager::ScrollListsWithWheel(const message& msg)
@@ -9436,9 +9436,12 @@ void advManager::ViewPuzzle()
         origin.y -= TPuzzleWindow::DialogY() / ADV_TILE_SIZE;
         PuzzleDraw(origin.x, origin.y, origin.z,
                    gpGame->ultimateX, gpGame->ultimateY);
+        // Without saturation the map turns grey, whatever the hue.
+        const float hue = 0.625f;
+        const float saturation = 0.0f;
         gpWindowManager->screenBitmap->Colorize(
             areaX, areaY, ADVENTURE_VIEW_WIDTH, ADVENTURE_VIEW_HEIGHT,
-            0.625f, 0.0f);
+            hue, saturation);
         i32 piecesNotFound = puzzle_window.UpdatePuzzle(0);
         DrawAdventureMapGems();
         // The high-resolution layout reveals the pieces three times faster.

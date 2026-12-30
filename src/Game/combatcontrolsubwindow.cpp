@@ -50,6 +50,7 @@ enum {
     PANEL_BUTTON_HEIGHT = 36,
     QUEUE_BUTTON_WIDTH = 46,
     QUEUE_BUTTON_HEIGHT = 38,
+    PLACEMENT_BUTTON_Y = 4,
     PLACEMENT_BUTTON_WIDTH = 198,
     QUEUE_PLACEMENT_BUTTON_HEIGHT = 48
 };
@@ -265,6 +266,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
     new_widgets.push_back(m_logScrollDownButton);
 
     if (layout == COMBAT_PANEL_QUEUE) {
+        // Above the Wait button.
         button* log = new button(705, 4, QUEUE_BUTTON_WIDTH, QUEUE_BUTTON_HEIGHT,
                                  COMBAT_LOG_ID, "icm00Lq.def");
         new_widgets.push_back(log);
@@ -329,7 +331,7 @@ void TCombatControlSubWindow::ShowTurnOrder(i32 currentRound)
     gpCombatManager->PredictTurnOrder(turns, m_queueCells.size());
 
     u32 turn = 0;
-    i32 shownRound = 0;
+    i32 shownRound = combatManager::TPredictedTurn::THIS_ROUND;
     for (u32 cell = 0; cell < m_queueCells.size(); cell++) {
         TBattleQueueCell* queueCell = m_queueCells[cell];
         if (turn >= turns.size()) {
@@ -413,8 +415,9 @@ Bitmap16Bit* MakeQueuePortrait(const char* spriteName, i32 frame)
         const i32 width = sprite->GetWidth();
         const i32 height = sprite->GetHeight();
         Bitmap16Bit full(width, height);
-        full.FillRect(0, 0, width, height, 0);
-        sprite->Draw(0, frame, 0, 0, width, height, &full, 0, 0, false, true);
+        full.FillRect(0, 0, width, height, kBlackPixel);
+        sprite->Draw(CSprite::FIRST_SEQUENCE, frame, 0, 0, width, height, &full, 0, 0,
+                     false, true);
 
         std::vector<u32> from(width * height);
         std::vector<u32> to(TQueuePortraits::WIDTH * TQueuePortraits::HEIGHT);
@@ -588,10 +591,10 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent,
 
     // Ending placement uses the same number as DIALOG_RETURN_OK.
     widget* new_widget = queueLayout
-        ? new button(QUEUE_STATUS_X, 4, 296, QUEUE_PLACEMENT_BUTTON_HEIGHT,
+        ? new button(QUEUE_STATUS_X, PLACEMENT_BUTTON_Y, 296, QUEUE_PLACEMENT_BUTTON_HEIGHT,
             TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "icm011qe.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_SPACE)
-        : new button(213, 4, PLACEMENT_BUTTON_WIDTH, PANEL_BUTTON_HEIGHT,
+        : new button(213, PLACEMENT_BUTTON_Y, PLACEMENT_BUTTON_WIDTH, PANEL_BUTTON_HEIGHT,
             TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "ICM011.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_SPACE);
     new_widget->set_help_text(
@@ -600,10 +603,10 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent,
     new_widgets.push_back(new_widget);
 
     new_widget = queueLayout
-        ? new button(402, 4, 295, QUEUE_PLACEMENT_BUTTON_HEIGHT,
+        ? new button(402, PLACEMENT_BUTTON_Y, 295, QUEUE_PLACEMENT_BUTTON_HEIGHT,
             TCombatWindow::COMBAT_END_PLACEMENT_ID, "icm012qe.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER)
-        : new button(419, 4, PLACEMENT_BUTTON_WIDTH, PANEL_BUTTON_HEIGHT,
+        : new button(419, PLACEMENT_BUTTON_Y, PLACEMENT_BUTTON_WIDTH, PANEL_BUTTON_HEIGHT,
             TCombatWindow::COMBAT_END_PLACEMENT_ID, "ICM012.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
     new_widget->set_help_text(

@@ -8,16 +8,15 @@
 #include "testdriver.h"
 #include "truecolor.h"
 
-static const EOpenGlShader NO_PASS = OPENGL_SHADER_COUNT;
-
-// By EOpenGlFilter.
+// By EOpenGlFilter: first and last, firstDoubles, smooth, and the two
+// strengths of the sharpening, 0 for a filter that does not sharpen.
 static const TOpenGlPasses g_passes[OPENGL_FILTER_COUNT] = {
-    {NO_PASS, OPENGL_SHADER_PLAIN, false, false, 0.0f, 0.0f},
-    {NO_PASS, OPENGL_SHADER_PLAIN, false, true, 0.0f, 0.0f},
-    {NO_PASS, OPENGL_SHADER_SHARPEN, false, true, 0.2f, 0.0f},
-    {NO_PASS, OPENGL_SHADER_HERMITE, false, true, 0.0f, 0.0f},
-    {NO_PASS, OPENGL_SHADER_CUBIC, false, false, 0.0f, 0.0f},
-    {NO_PASS, OPENGL_SHADER_LANCZOS, false, false, 0.0f, 0.0f},
+    {NO_OPENGL_PASS, OPENGL_SHADER_PLAIN, false, false, 0.0f, 0.0f},
+    {NO_OPENGL_PASS, OPENGL_SHADER_PLAIN, false, true, 0.0f, 0.0f},
+    {NO_OPENGL_PASS, OPENGL_SHADER_SHARPEN, false, true, 0.2f, 0.0f},
+    {NO_OPENGL_PASS, OPENGL_SHADER_HERMITE, false, true, 0.0f, 0.0f},
+    {NO_OPENGL_PASS, OPENGL_SHADER_CUBIC, false, false, 0.0f, 0.0f},
+    {NO_OPENGL_PASS, OPENGL_SHADER_LANCZOS, false, false, 0.0f, 0.0f},
     {OPENGL_SHADER_2XSAI, OPENGL_SHADER_SHARPEN, true, true, 0.25f, 0.0f},
     {OPENGL_SHADER_2XSAI, OPENGL_SHADER_RCAS_SHARPEN, true, true, 0.6f, 0.11f},
     {OPENGL_SHADER_EASU, OPENGL_SHADER_RCAS, false, false, 0.7f, 0.0f},
@@ -127,8 +126,8 @@ void RepeatEdges(const TOpenGlPicture& picture, const RECT& part, i32 side, i32 
             for (i32 x = 0; x < columns; ++x, to += pixelSize)
                 memcpy(to, picture.At(part.right - 1, y), pixelSize);
         }
-        glTexSubImage2D(GL_TEXTURE_2D, 0, width, firstRow - part.top, columns, endRow - firstRow,
-                        format, type, &strip[0]);
+        glTexSubImage2D(GL_TEXTURE_2D, FULL_SIZE_LEVEL, width, firstRow - part.top, columns,
+                        endRow - firstRow, format, type, &strip[0]);
     }
     if (rows > 0 && endRow == part.bottom) {
         const size_t rowSize = (width + columns) * pixelSize;
@@ -139,8 +138,8 @@ void RepeatEdges(const TOpenGlPicture& picture, const RECT& part, i32 side, i32 
             for (i32 x = width; x < width + columns; ++x)
                 memcpy(to + x * pixelSize, picture.At(part.right - 1, part.bottom - 1), pixelSize);
         }
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, height, width + columns, rows, format, type,
-                        &strip[0]);
+        glTexSubImage2D(GL_TEXTURE_2D, FULL_SIZE_LEVEL, 0, height, width + columns, rows, format,
+                        type, &strip[0]);
     }
 }
 
@@ -266,6 +265,7 @@ void TFixedDrawing::CopyTile(const TTile& tile, const TOpenGlFrame& frame)
 void TFixedDrawing::Draw(const TOpenGlFrame& frame)
 {
     StartWindow(frame);
+    // The picture's pixels are the coordinates, row 0 at the top.
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     glOrtho(0.0, m_width, m_height, 0.0, -1.0, 1.0);
@@ -659,7 +659,9 @@ void TShaderDrawing::SetColors(const TProgram& program, const TOpenGlColors& col
     // to 1, so that each end of the slider has the channels change places.
     // (The HD mod gives an angle, -pi to pi, instead, and the least step to
     // the left turns every colour.)
-    const float way = colors.hue * 2.0f - (colors.hue < 0.5f ? 0.0f : 1.0f);
+    const float way = colors.hue * 2.0f - (colors.hue < OPENGL_COLOR_NEUTRAL ? 0.0f : 1.0f);
+    // Of base 2: a saturation of 0.5 gives 1, the colours as they are, and
+    // one of 1 gives 3.
     const double logarithmOf3 = 1.584962500721156;
     m_gl.Uniform2f(program.satHue,
                    static_cast<float>(pow(colors.saturation * 2.0, logarithmOf3)),
@@ -677,11 +679,11 @@ void TShaderDrawing::SetColors(const TProgram& program, const TOpenGlColors& col
 bool TShaderDrawing::DrawFiltered(EOpenGlFilter filter, const TOpenGlFrame& frame)
 {
     const TOpenGlPasses& passes = OpenGlPasses(filter);
-    const bool twice = passes.first != NO_PASS;
+    const bool twice = passes.first != NO_OPENGL_PASS;
     if (twice && !m_twoPasses)
         return false;
     // Both are looked up before either is used: building one can move the
-    // others.
+    // others. Without a first pass its index is not read.
     const size_t firstIndex = twice ? FindProgram(passes.first, CONTROLS_NONE) : 0;
     const size_t lastIndex = FindProgram(passes.last, ColorControls(frame.colors));
     const TProgram& last = m_programs[lastIndex];

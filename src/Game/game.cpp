@@ -2529,6 +2529,8 @@ const i32 HD_PLUS_BLOCK_EDITION = 5008340;
 const i32 HD_PLUS_BLOCK_OLDEST = 3380000;
 const i32 HD_PLUS_BLOCK_CLOCK_START = 4000220;
 const i32 HD_PLUS_CLOCK_OFF = 0;
+// The byte between the clock and the visits, always 0.
+const char HD_PLUS_BLOCK_UNUSED = 0;
 // The clock's start time and three settings, before the players' times.
 const i32 HD_PLUS_CLOCK_FIELDS = 4;
 
@@ -2615,7 +2617,7 @@ static void SaveHDPlusBlock(TAbstractFile* outfile)
     write_long(outfile, HD_PLUS_BLOCK_EDITION);
     write_char(outfile, HD_PLUS_CLOCK_OFF);
     write_long(outfile, HD_PLUS_CLOCK_OFF);
-    write_char(outfile, 0);
+    write_char(outfile, HD_PLUS_BLOCK_UNUSED);
     write_long(outfile, static_cast<i32>(visits.size()));
     if (!visits.empty())
         outfile->write(&visits[0], visits.size());
@@ -9425,8 +9427,6 @@ bool game::get_random_lith(const std::vector<type_point>& points,
 
 // An entrance is none of the exits, so none is left out of its draw.
 static const i32 g_noExcludedExit = -1;
-// Whirlpools are of one colour.
-static const i32 g_whirlpoolColour = 0;
 
 // On a mirrored map the entrances of a colour can lead to each other
 // (HD+ lists them among the exits).
@@ -9449,7 +9449,7 @@ bool game::get_random_lith(const NewmapCell* lith, i32 level, type_point& result
 
 bool game::get_random_whirlpool(i32 excluded, i32 level, type_point& result) const
 {
-    return get_random_lith(whirlpools, result, WHIRLPOOL, excluded, g_whirlpoolColour, level);
+    return get_random_lith(whirlpools, result, WHIRLPOOL, excluded, WHIRLPOOL_COLOUR, level);
 }
 
 type_point game::get_underground_gate_exit(const NewmapCell* cell) const

@@ -171,14 +171,14 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             return 0;
         case WM_KEYDOWN:
         case WM_KEYUP:
-            if (HDKeyboardMessageHandler(msg, wParam, lParam) == 0)
+            if (HDKeyboardMessageHandler(msg, wParam, lParam) == INPUT_MESSAGE_TAKEN)
                 return 0;
             if (KeyboardMessageHandler(hwnd, msg, wParam, lParam) == 0)
                 return 0;
             break;
         case WM_SYSKEYDOWN:
         case WM_SYSKEYUP:
-            if (HDKeyboardMessageHandler(msg, wParam, lParam) == 0)
+            if (HDKeyboardMessageHandler(msg, wParam, lParam) == INPUT_MESSAGE_TAKEN)
                 return 0;
             break;
         case WM_MOUSEMOVE:
@@ -199,7 +199,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             client.y = static_cast<i16>(HIWORD(lParam));
             const POINT pixel = gpPresenter->ClientToGame(client);
             const LPARAM position = MAKELPARAM(pixel.x, pixel.y);
-            if (MouseMessageHandler(hwnd, msg, wParam, position) == 0)
+            if (MouseMessageHandler(hwnd, msg, wParam, position) == INPUT_MESSAGE_TAKEN)
                 return 0;
             break;
         }
@@ -214,7 +214,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             if (msg == WM_MOUSEWHEEL)
                 ScreenToClient(hwnd, &client);
             const POINT pixel = gpPresenter->ClientToGame(client);
-            if (HDMouseMessageHandler(msg, wParam, pixel.x, pixel.y) == 0)
+            if (HDMouseMessageHandler(msg, wParam, pixel.x, pixel.y) == INPUT_MESSAGE_TAKEN)
                 return 0;
             break;
         }

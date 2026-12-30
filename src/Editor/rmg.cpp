@@ -3184,7 +3184,7 @@ i32 g_lastRandomMapSeed = RMG_NO_SEED;
 // placer share: the map, the object prototypes and the obstacle filler.
 // The random numbers are seeded from the clock here, so no two maps come
 // out alike. HD+'s generator seeds from the time of generation (TimeSeed).
-// A seed that is not 0 stands for the time.
+// Any seed but RMG_NO_SEED takes the place of the time.
 t_abstract_random_generator::t_abstract_random_generator(i32 width, i32 height, i32 levels,
     type_progress_bar* progress, i32 additionalSteps, type_release_version version,
     bool timeSeed, i32 seed)
@@ -3973,6 +3973,9 @@ void type_random_map_generator::drawNamedPortals(i32 fromType, i32 toType, u32& 
         }
     }
     i32 left = names.size();
+    // The generator of Numerical Recipes (ranqd1).
+    const u32 factor = 1664525;
+    const u32 addend = 1013904223;
     for (i = 0; i < m_mirrorPortals.size(); ++i) {
         for (side = 0; side < MAP_LEVELS_WITH_UNDERGROUND; ++side) {
             const TRmgMirrorPortalKind wanted = m_mirrorPortals[i].m_sides[side];
@@ -3987,7 +3990,7 @@ void type_random_map_generator::drawNamedPortals(i32 fromType, i32 toType, u32& 
             }
             if (unused.empty())
                 return;
-            state = state * 1664525 + 1013904223;
+            state = state * factor + addend;
             const i32 drawn = unused[state % min(left, static_cast<i32>(unused.size()))];
             --left;
             used |= 1 << drawn;

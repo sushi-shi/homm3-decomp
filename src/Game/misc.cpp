@@ -55,9 +55,14 @@ i32 DisplayRandom(i32 min, i32 max)
         return max;
     if (max < min)
         return min;
+    // The C library's rand multiplies its state, adds to it and answers
+    // the bits from the 16th up.
+    const u32 multiplier = 214013U;
+    const u32 increment = 2531011U;
+    const i32 answerShift = 16;
     static u32 state = GameTime::Get();
-    state = state * 214013U + 2531011U;
-    const i32 value = static_cast<i32>((state >> 16) & RAND_MAX);
+    state = state * multiplier + increment;
+    const i32 value = static_cast<i32>((state >> answerShift) & RAND_MAX);
     return value % (max - min + 1) + min;
 }
 
@@ -273,6 +278,8 @@ static const char* const g_prefShowIntro =
 // the game keeps its default. As with the registry, opening rereads the
 // file and closing writes it, so copies of the game running side by side
 // see each other's preferences.
+//
+// access is for a key that exists: one made here asks for no rights.
 static LONG OpenPreferences(bool create, REGSAM access, HKEY* key)
 {
     if (gHDOptions.PreferencesInSettingsFile()) {
@@ -297,7 +304,7 @@ static LONG ReadPreference(HKEY key, const char* name, DWORD* type,
     const THDIni& settings = gHDOptions.Settings();
     if (settings.ValueCount(name) <= 0)
         return ERROR_FILE_NOT_FOUND;
-    const char* text = settings.GetString(name, 0, NULL);
+    const char* text = settings.GetString(name, ONLY_VALUE, NULL);
     if (text) {
         if (data && size) {
             const DWORD length = strlen(text) + 1;
@@ -307,7 +314,7 @@ static LONG ReadPreference(HKEY key, const char* name, DWORD* type,
         if (type)
             *type = REG_SZ;
     } else {
-        const i32 number = settings.GetInt(name, 0, 0);
+        const i32 number = settings.GetInt(name, ONLY_VALUE, 0);
         if (data && size) {
             *size = sizeof(number) < *size ? sizeof(number) : *size;
             memcpy(data, &number, *size);
@@ -330,9 +337,9 @@ static LONG WritePreference(HKEY key, const char* name, DWORD type,
         return ERROR_FILE_NOT_FOUND;
     THDIni& settings = gHDOptions.Settings();
     if (type == REG_SZ)
-        settings.SetString(name, 0, static_cast<const char*>(data));
+        settings.SetString(name, ONLY_VALUE, static_cast<const char*>(data));
     else
-        settings.SetInt(name, 0, *static_cast<const i32*>(data));
+        settings.SetInt(name, ONLY_VALUE, *static_cast<const i32*>(data));
     return ERROR_SUCCESS;
 }
 
@@ -381,7 +388,8 @@ void SetGameDefaults()
     // creature panel and no automatic spells. It skips the first-run
     // video speed test and the compulsory intro.
     if (gHDOptions.active) {
-        gConfig.wc.bFullScreen = gHDOptions.Settings().GetInt(g_prefMainGameFullScreen, 0, false);
+        gConfig.wc.bFullScreen = gHDOptions.Settings().GetInt(g_prefMainGameFullScreen,
+                                                               ONLY_VALUE, false);
         gConfig.iCombatSpeed = COMBAT_SPEED_FAST;
         gConfig.AutoSpells = false;
         gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE;

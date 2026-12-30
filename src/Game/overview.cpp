@@ -725,7 +725,8 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                 // Insertion leaves a gap after each pair. See the cleanup loop above.
                 // The HD edition leaves none, since a hero dismissed here
                 // empties the last row.
-                const i32 arrowStride = gHDOptions.active ? g_arrowsPerRow : 3;
+                const i32 arrowStride =
+                    gHDOptions.active ? g_arrowsPerRow : g_arrowsPerRow + 1;
                 (buttonDynamic + row * arrowStride)[curButton] = new button(
                     291, row * g_rowHeight + 90, BACKPACK_ARROW_WIDTH, BACKPACK_ARROW_HEIGHT,
                     rowWidgetId + OVERVIEW_HERO_BACKPACK_SCROLL_LEFT_ID,
@@ -1241,7 +1242,7 @@ static void show_artifact(hero* currHero,
 // garrison alone.
 static void ViewListedHero(THeroID heroId, bool noDismiss)
 {
-    if (!HeroView(heroId, noDismiss && !gHDOptions.hdPlus, 1, false)
+    if (!HeroView(heroId, noDismiss && !gHDOptions.hdPlus, true, false)
         || !gHDOptions.hdPlus)
         return;
     i32& count = giOverviewItems[OVERVIEW_HEROES];

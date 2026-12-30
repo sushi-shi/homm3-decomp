@@ -319,7 +319,7 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
     for (i = 0; i < ROWS; ++i) {
         const i32 y = ROWS_Y + i * ROW_HEIGHT;
         m_portraits[i] = new iconWidget(ROWS_X, y, portrait->GetWidth(),
-            portrait->GetHeight(), PORTRAIT_ID + i, "itpa.def", EMPTY_PORTRAIT_FRAME);
+            portrait->GetHeight(), PORTRAIT_ID + i, "itpa.def", town::EMPTY_TOWN_FRAME);
         Widgets.push_back(m_portraits[i]);
         m_names[i] = new textWidget(86, y, 200, ROW_HEIGHT, "",
             "smalfont.fnt", font::PRIMARY, NAME_ID + i,
@@ -395,7 +395,7 @@ void TTownPortalWindow::ShowRows()
     for (i32 i = 0; i < ROWS; ++i) {
         m_marks[i]->SetIconFrame(MARK_FRAME_EMPTY);
         if (m_top + i >= count) {
-            m_portraits[i]->SetIconFrame(EMPTY_PORTRAIT_FRAME);
+            m_portraits[i]->SetIconFrame(town::EMPTY_TOWN_FRAME);
             m_names[i]->SetText("");
             continue;
         }

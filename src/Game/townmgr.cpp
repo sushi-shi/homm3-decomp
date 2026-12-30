@@ -1105,7 +1105,8 @@ static u32 TownScreenWindowType()
 
 // The town's chat line (HD edition) lies over the status line and shows
 // only while the player types. Closed, it leaves the status line on the
-// screen and waits for Tab.
+// screen and waits for Tab. It reads and insets its text as the adventure
+// map's chat line does.
 class CTownChatEdit : public CGameChatEdit {
 public:
     CTownChatEdit(const bitmapBackedTextWidget& statusLine, i32 id)
@@ -1209,7 +1210,8 @@ TTownScreenWindow::TTownScreenWindow()
             SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE, BONUS_0_ID + i,
             "cprsmall.def");
         Widgets.push_back(growth_bonus_icon[i]);
-        // The HD edition shows the creatures for hire in a smaller font.
+        // The HD edition shows the creatures for hire in a smaller font, two
+        // pixels lower.
         growth_bonus_text[i] = new textWidget(
             bonus_location[i].x,
             bonus_location[i].y + SMALL_STACK_ICON_SIZE + (showsAvailable ? 2 : 0),
@@ -2777,32 +2779,19 @@ enum EPanelPlace {
     PANEL_PLACE_COUNT
 };
 
-enum EPanelLayout {
-    PANEL_ICON_Y = 413,
-    PANEL_ICON_SIZE = 38,
-    PANEL_HALL_X = 80,
-    PANEL_FORT_X = 122,
-    PANEL_PORTRAITS_X = 14,
-    PANEL_PORTRAITS_Y = 458,
-    PANEL_PORTRAIT_WIDTH = 48,
-    PANEL_PORTRAIT_HEIGHT = 34,
-    PANEL_PORTRAIT_COLUMNS = 4,
-    PANEL_PORTRAIT_PITCH_X = 55,
-    PANEL_PORTRAIT_PITCH_Y = 48
-};
-
+// A place's rectangle in the drawing above.
 static void GetPanelPlace(i32 place, i32& x, i32& y, i32& width, i32& height)
 {
     if (place < GROWTH_BONUS_SLOTS) {
-        x = PANEL_PORTRAITS_X + PANEL_PORTRAIT_PITCH_X * (place % PANEL_PORTRAIT_COLUMNS);
-        y = PANEL_PORTRAITS_Y + PANEL_PORTRAIT_PITCH_Y * (place / PANEL_PORTRAIT_COLUMNS);
-        width = PANEL_PORTRAIT_WIDTH;
-        height = PANEL_PORTRAIT_HEIGHT;
+        x = 14 + 55 * (place % 4);
+        y = 458 + 48 * (place / 4);
+        width = 48;
+        height = 34;
     } else {
-        x = place == PANEL_PLACE_FORT ? PANEL_FORT_X : PANEL_HALL_X;
-        y = PANEL_ICON_Y;
-        width = PANEL_ICON_SIZE;
-        height = PANEL_ICON_SIZE;
+        x = place == PANEL_PLACE_FORT ? 122 : 80;
+        y = 413;
+        width = 38;
+        height = 38;
     }
 }
 

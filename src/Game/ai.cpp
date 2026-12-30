@@ -1896,6 +1896,7 @@ static bool find_berserk_approach(const army* current_army, i32 hex,
         stand_hex = current_army->gridIndex;
         cost = 0;
     } else {
+        // The path is listed from the target back: the step before it.
         stand_hex = gpSearchArray->get_step_cell(1)->x;
         cost = gpSearchArray->get_hex(stand_hex)->cost;
     }

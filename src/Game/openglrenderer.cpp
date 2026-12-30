@@ -91,6 +91,8 @@ enum {
 //     4   2
 //      -3-
 // The colour is a pixel of the picture's format, a 16-bit one in the low half.
+// bars has a bit for each bar of the drawing, bit 0 for bar 0; places has
+// each bar's left, top, right and bottom edge in the digit.
 void DrawDigit(const TOpenGlPicture& picture, i32 left, i32 top, u32 digit, u32 color)
 {
     static const u8 bars[DIGIT_COUNT] = {
@@ -237,13 +239,10 @@ bool TOpenGlRenderer::MakeContext(HDC dc, i32 renderer)
         PIXELFORMATDESCRIPTOR given;
         memset(&given, 0, sizeof(given));
         // Fewer colours than RGB565 or a palette do not show the game.
-        const i32 redBits565 = 5;
-        const i32 greenBits565 = 6;
-        const i32 blueBits565 = 5;
         if (!format || !DescribePixelFormat(dc, format, sizeof(given), &given)
             || given.iPixelType != PFD_TYPE_RGBA || (given.dwFlags & PFD_NEED_PALETTE)
-            || given.cRedBits < redBits565 || given.cGreenBits < greenBits565
-            || given.cBlueBits < blueBits565 || !SetPixelFormat(dc, format, &given))
+            || given.cRedBits < RED_BITS_565 || given.cGreenBits < GREEN_BITS_565
+            || given.cBlueBits < BLUE_BITS_565 || !SetPixelFormat(dc, format, &given))
             return false;
     }
 
@@ -253,7 +252,8 @@ bool TOpenGlRenderer::MakeContext(HDC dc, i32 renderer)
 
     // The newest version of these that the driver has. 3.2 keeps the
     // functions of the versions before it, except under Wine on a Mac,
-    // which has them only up to 2.1.
+    // which has them only up to 2.1. 3.2 stands first and is left out
+    // when the setting asks for an older one.
     static const i32 versions[] = {
         OPENGL_VERSION_3_2, OPENGL_VERSION_3_0, OPENGL_VERSION_2_0, OPENGL_VERSION_1_4
     };
@@ -381,6 +381,7 @@ i32 ShaderVersion(i32 version)
     i32 major = 0;
     i32 minor = 0;
     i32 shaders = SHADER_VERSION_NONE;
+    // A minor number of one digit counts tens: 4.6 is 460.
     if (ReadVersion(GlString(GL_SHADING_LANGUAGE_VERSION), major, minor))
         shaders = major * SHADER_VERSION_MAJOR + (minor < 10 ? minor * 10 : minor);
     if (shaders < SHADER_VERSION_1_30)
@@ -395,6 +396,7 @@ i32 ShaderVersion(i32 version)
 
 void TOpenGlRenderer::ReadVersions(i32 renderer)
 {
+    // 1.1, which every Windows has, when the driver's text gives no version.
     i32 major = 1;
     i32 minor = 1;
     ReadVersion(GlString(GL_VERSION), major, minor);
@@ -459,7 +461,7 @@ EOpenGlFilter TOpenGlRenderer::UsableFilter(i32 setting) const
     const i32 choiceCount = sizeof(choices) / sizeof(choices[0]);
     for (i32 choice = 0; choice < choiceCount; ++choice) {
         const TOpenGlPasses& passes = OpenGlPasses(choices[choice]);
-        if ((passes.first == OPENGL_SHADER_COUNT || m_texts.Has(passes.first))
+        if ((passes.first == NO_OPENGL_PASS || m_texts.Has(passes.first))
             && m_texts.Has(passes.last))
             return choices[choice];
     }
@@ -540,6 +542,7 @@ void TOpenGlRenderer::RequestFrame()
 bool TOpenGlRenderer::FrameShown()
 {
     EnterCriticalSection(&m_lock);
+    // The sign of the difference also holds when the counters wrap.
     const bool shown = static_cast<i32>(m_framesShown - m_frameRequested) >= 0;
     LeaveCriticalSection(&m_lock);
     return shown;

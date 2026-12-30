@@ -21,7 +21,7 @@ enum EColorControlId {
     COLORS_SATURATION = 9,
     // One for each TOpenGlColors::EChannel.
     COLORS_CHANNEL = 10,
-    COLORS_CHANNEL_LAST = 13,
+    COLORS_CHANNEL_LAST = COLORS_CHANNEL + TOpenGlColors::CHANNEL_COUNT - 1,
     COLORS_INPUT_LEFT = 15,
     COLORS_INPUT_RIGHT = 17,
     COLORS_GAMMA = 19,
@@ -32,12 +32,13 @@ static const i32 COLORS_DIALOG = 104;
 
 namespace {
 const i32 HUE_STEPS = 360;
-const i32 LEVEL_STEPS = 255;
+const i32 LEVEL_STEPS = TColorCounts::VALUES - 1;
 const i32 FINE_STEPS = 1000;
 // The colours of the diagram, red, green and blue.
 const i32 COLOR_COUNT = TColorCounts::COLOR_COUNT;
 // The exponent of the diagram's heights at first, and what a notch of the
-// wheel adds.
+// wheel adds. It stays between 0, which makes all heights equal, and 1, which
+// leaves them as they are.
 const double FIRST_ZOOM = 0.7;
 const double ZOOM_STEP = 0.025;
 
@@ -305,7 +306,8 @@ float TColorDialog::ThroughLevels(i32 channel, float value) const
     else
         value = value < right ? OPENGL_LEVEL_BLACK : OPENGL_LEVEL_FULL;
     const double curve = OpenGlGammaCurve(m_colors.gamma[channel]);
-    const double bent = curve > 0.0 ? pow(static_cast<double>(value), 1.0 / curve) : 0.0;
+    const double bent
+        = curve > 0.0 ? pow(static_cast<double>(value), 1.0 / curve) : OPENGL_LEVEL_BLACK;
     return Clamp(m_colors.outputLeft[channel]
                  + static_cast<float>(bent)
                      * (m_colors.outputRight[channel] - m_colors.outputLeft[channel]));
@@ -321,7 +323,8 @@ void TColorDialog::DrawDiagram(const DRAWITEMSTRUCT& item) const
     float share[LEVELS][COLOR_COUNT];
     memset(share, 0, sizeof(share));
 
-    // The channels turn round by whole places and part of the next.
+    // The channels turn round by whole places and part of the next, up to
+    // one place to either side of the neutral hue.
     float way = m_colors.hue * 2.0f - 1.0f;
     i32 turned = 0;
     // Back by a part of a place is on by two places and the rest.
@@ -329,6 +332,8 @@ void TColorDialog::DrawDiagram(const DRAWITEMSTRUCT& item) const
         way += 1.0f;
         turned = COLOR_COUNT - 1;
     }
+    // The square of twice the saturation, so that the neutral one changes
+    // nothing.
     const float strength = m_colors.saturation * m_colors.saturation * 4.0f;
     for (i32 level = 0; level < LEVELS; ++level) {
         float mixed[COLOR_COUNT];
@@ -350,7 +355,8 @@ void TColorDialog::DrawDiagram(const DRAWITEMSTRUCT& item) const
         }
     }
 
-    // A few levels that nothing falls on would make a comb of it.
+    // A few levels that nothing falls on would make a comb of it. Each level
+    // becomes the mean of itself, counted twice, and its two neighbours.
     const i32 smoothingPasses = 4;
     for (i32 pass = 0; pass < smoothingPasses; ++pass) {
         float before[COLOR_COUNT] = {

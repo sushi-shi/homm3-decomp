@@ -289,7 +289,7 @@ static std::string ClipboardText()
     const i32 limit = 559;
 
     std::string text;
-    const bool unicode = IsClipboardFormatAvailable(CF_UNICODETEXT) != 0;
+    const bool unicode = IsClipboardFormatAvailable(CF_UNICODETEXT) != FALSE;
     if (!unicode && !IsClipboardFormatAvailable(CF_TEXT))
         return text;
     if (!OpenClipboard(hwndApp))

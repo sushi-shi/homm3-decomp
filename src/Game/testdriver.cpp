@@ -32,6 +32,7 @@
 #include "message.h"
 #include "misc.h"
 #include "presenter.h"
+#include "rmg_request.h"
 #include "screengeometry.h"
 #include "window.h"
 #include "winmgr.h"
@@ -82,7 +83,7 @@ const i32 kDefaultIdle = 100;
 // For a wait that has no span, or that cannot run out.
 const u32 kNoSpan = 0;
 const u32 kNoTimeout = 0;
-// A time before the clock starts: the game has not been idle yet.
+// A time before the clock starts, for what has not happened yet.
 const u32 kNever = 0;
 // The main thread may read the clock this often between two passes
 // through the message pump before the clock moves on by itself.
@@ -179,14 +180,11 @@ const char kDigits[] = "1234567890";
 const i32 kVirtualKeyCount = 256;
 const i32 kHeldBit = 0x80;
 
-// Windows gives no thread this id.
-const DWORD kNoThread = 0;
-
-// The random maps take their seed from the time.
-const i32 kMapSeedFromTime = 0;
-
 // Room for a line of a script; a longer one is read as two.
 const i32 kLongestScriptLine = 1024;
+
+// Before the first line of the script runs. The lines count from one.
+const i32 kNoLine = 0;
 
 // X Y W H: a rectangle of the screen, as "dump" and "assert" take it.
 enum EBox { BOX_X, BOX_Y, BOX_WIDTH, BOX_HEIGHT, BOX_NUMBERS };
@@ -269,14 +267,14 @@ struct TStep {
 typedef std::vector<std::string> TWords;
 
 EDriverState g_state = DRIVER_UNREAD;
-DWORD g_mainThread = kNoThread;
+DWORD g_mainThread = NO_THREAD_ID;
 FILE* g_log = NULL;
 std::string g_outputFolder;
 
 std::vector<TWords> g_lines;
 std::vector<i32> g_lineNumbers;
 size_t g_nextLine = 0;
-i32 g_currentLine = 0;
+i32 g_currentLine = kNoLine;
 i32 g_failedAssertions = 0;
 // TestDriverFault, which other threads call too.
 volatile LONG g_faults = 0;
@@ -287,9 +285,9 @@ u32 g_readsSinceFrame = 0;
 bool g_clockWarned = false;
 
 EWait g_wait = WAIT_NOTHING;
-u32 g_waitStart = 0;
-u32 g_waitSpan = 0;
-u32 g_waitTimeout = 0;
+u32 g_waitStart = kNever;
+u32 g_waitSpan = kNoSpan;
+u32 g_waitTimeout = kNoTimeout;
 std::string g_waitName;
 
 std::vector<TStep> g_steps;
@@ -306,7 +304,7 @@ bool g_injecting = false;
 // Where the script put the pointer. Until then it is in the middle of the
 // screen, where a new display has it.
 bool g_pointerMoved = false;
-i32 g_mapSeed = kMapSeedFromTime;
+i32 g_mapSeed = RMG_NO_SEED;
 i32 g_pointerX = 0;
 i32 g_pointerY = 0;
 // The keyboard as GetKeyState sees it, kept by the driver alone.
@@ -381,9 +379,9 @@ void GetScreenFormat(TScreenFormat& format)
 {
     format.bytes = ScreenPixelSize();
     if (format.bytes == kPixel32Bytes) {
-        format.red = MakePixel32(kPixel32ChannelMask, 0, 0);
-        format.green = MakePixel32(0, kPixel32ChannelMask, 0);
-        format.blue = MakePixel32(0, 0, kPixel32ChannelMask);
+        format.red = kPixel32RedMask;
+        format.green = kPixel32GreenMask;
+        format.blue = kPixel32BlueMask;
         return;
     }
     format.red = Bitmap16Bit::red_mask;
@@ -409,10 +407,11 @@ bool WriteScreen(const std::string& path,
     const i32 width = screen.GetWidth();
     const i32 height = screen.GetHeight();
     const i32 rowBytes = width * format.bytes;
+    // The rows of a bitmap file end on whole 32-bit words.
     const i32 stride = (rowBytes + 3) & ~3;
     // The two headers are followed by the masks of the three channels.
     const i32 headerSize = sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER)
-        + 3 * sizeof(DWORD);
+        + kColorChannels * sizeof(DWORD);
     // 72 pixels to the inch.
     const u32 pixelsPerMetre = 2835;
     u8 header[headerSize];
@@ -663,7 +662,9 @@ bool ParseNumber(const std::string& word, i32& value)
     if (word.empty())
         return false;
     char* end = NULL;
-    value = strtol(word.c_str(), &end, 0);
+    // 0x starts a hexadecimal number.
+    const i32 baseByPrefix = 0;
+    value = strtol(word.c_str(), &end, baseByPrefix);
     return *end == '\0';
 }
 
@@ -709,7 +710,9 @@ TStep KeyStep(TStep::EKind kind, const TKey& key)
     return step;
 }
 
-TStep PointerStep(TStep::EKind kind, i32 x, i32 y, i32 button)
+// A step without a button, such as a setup, leaves it out.
+TStep PointerStep(TStep::EKind kind, i32 x, i32 y,
+                  i32 button = TStep::LEFT_BUTTON)
 {
     TStep step;
     memset(&step, 0, sizeof(step));
@@ -922,9 +925,11 @@ void DeliverPointer(const TStep& step)
             message = WM_MOUSEWHEEL;
         else
             message = step.kind == TStep::BUTTON_DOWN ? WM_MBUTTONDOWN : WM_MBUTTONUP;
+        // The game does not ask these messages for the keys held.
+        const WPARAM noKeys = 0;
         g_injecting = true;
         HDMouseMessageHandler(message, step.kind == TStep::WHEEL
-                              ? MAKEWPARAM(0, step.button * WHEEL_DELTA) : 0,
+                              ? MAKEWPARAM(noKeys, step.button * WHEEL_DELTA) : noKeys,
                               step.x, step.y);
         g_injecting = false;
         if (step.kind == TStep::BUTTON_UP)
@@ -1077,7 +1082,7 @@ bool Execute(const TWords& words, bool run)
             || !ParseNumber(words[WORD_POINTER_Y], y)
             || !ParseNumber(words[WORD_WHEEL_NOTCHES], value))
             return false;
-        g_steps.push_back(PointerStep(TStep::MOVE, x, y, 0));
+        g_steps.push_back(PointerStep(TStep::MOVE, x, y));
         // A wheel sends a message for each notch.
         for (i32 notch = abs(value); notch > 0; --notch)
             g_steps.push_back(PointerStep(TStep::WHEEL, x, y,
@@ -1088,7 +1093,7 @@ bool Execute(const TWords& words, bool run)
         if (!TestSetupIsKnown(words))
             return false;
         g_setup = words;
-        g_steps.push_back(PointerStep(TStep::SETUP, 0, 0, 0));
+        g_steps.push_back(PointerStep(TStep::SETUP, 0, 0));
         return true;
     }
     if (command == "dump") {
@@ -1168,7 +1173,7 @@ bool Execute(const TWords& words, bool run)
             static_cast<i32>(box[BOX_X]), static_cast<i32>(box[BOX_Y]),
             static_cast<i32>(box[BOX_WIDTH]), static_cast<i32>(box[BOX_HEIGHT]), colour,
             firstX, firstY);
-        if (found < 0)
+        if (found == kNoScreen)
             Fail(EXIT_SCRIPT_ERROR, "no screen to look at");
         if ((words[WORD_KIND] == "absent") == (found == 0)) {
             Log("assert %s %s: passed", words[WORD_KIND].c_str(),
@@ -1362,7 +1367,7 @@ void Start()
                  g_lines[line][WORD_COMMAND].c_str());
         g_steps.clear();
     }
-    g_currentLine = 0;
+    g_currentLine = kNoLine;
     Log("script %s, %u lines", path, static_cast<u32>(g_lines.size()));
 }
 
