@@ -560,7 +560,10 @@ class Evaluation {
 
     void evaluate()
     {
-        instructions = rule ? 50000 : 250000;
+        // Loops and calls, to end a rule that never stops, after about a second.
+        // The largest map has 127,008 squares, and a handler may ask each of
+        // them for a dozen things.
+        instructions = rule ? 50000 : 20000000;
         if (!vm) {
             vm.reset(lua_newstate(allocate, this));
             require(vm != nullptr, "cannot allocate rule VM");
