@@ -18,3 +18,15 @@ date box then gets longer.
 In every bar of the high-resolution layout a resource's help belongs to
 its amount. Of the icons only the first one has any, and it is the
 gold's, as in HD.
+
+## Radar
+
+The frame on the radar marks the part of the map the view really shows,
+in View World at the chosen zoom, and is drawn with HD's dashed lines
+(`radar_h`, `radar_v`) at every screen size. Without these pictures a
+white frame stands in on larger screens and the game's own frames at
+800 x 600. A frame that would be twice the radar's size is left out.
+
+In View World a drag past the radar's right or bottom edge goes to the
+edge of the map on every map size. In the original it jumps back to the
+middle of a small map.
