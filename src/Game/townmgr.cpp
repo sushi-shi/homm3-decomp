@@ -4373,11 +4373,53 @@ void townManager::DoPortalOfSummoning()
                                         eCreatureNone, NULL);
         if (!g_buyCreatureWindow)
             MemError();
+        // Out of the owner's turn the window only shows the creatures, as
+        // the dwellings' windows do (HD+). The original sold them.
+        if (gHDOptions.hdPlus)
+            g_buyCreatureWindow->view_only =
+                currTown->playerOwner != giCurPlayer;
         gpExec->DoDialog(g_buyCreatureWindow);
         delete g_buyCreatureWindow;
     } else {
         NormalDialog(cTownCommand[30], NORMAL_DIALOG_DEFAULT);
     }
+}
+
+// The trade buildings that stay closed with HD+. While another player has
+// the turn, those marked o; while a hero of another player visits the
+// town, all of them:
+//
+//   Marketplace                              o
+//   Artifact Merchants (or a town's own
+//   building in the same place)              o
+//   Freelancer's Guild, Magic University     o
+//   Skeleton Transformer                     o
+//   Blacksmith, Ballista Yard
+//   Inferno's Fort, as HD has it
+//
+// An Inferno's Castle Gate stays open.
+bool townManager::RefusesBuilding(const message& msg) const
+{
+    if (!gHDOptions.hdPlus || msg.id != MESSAGE_WIDGET
+        || msg.codeX != widget::WIDGET_SELECT || msg.codeY < 0
+        || msg.codeY > DWELLING_6_UPG_ID)
+        return false;
+    const i32 building = townWindow->BuildingAt(msg.mouseX, msg.mouseY);
+    const i32 type = currTown->townType;
+    const bool ownTurnOnly = building == MARKETPLACE_ID
+        || building == SPECIAL_BUILDING_ID
+        || (building == EXTRA_0_ID
+            && (type == eTownStronghold || type == eTownConflux))
+        || (building == EXTRA_1_ID && type == eTownNecropolis);
+    if (!ownTurnOnly && building != BLACKSMITH_ID
+        && !(building == EXTRA_1_ID && type == eTownStronghold)
+        && !(building == CASTLE_FORT_ID && type == eTownInferno))
+        return false;
+    if (currTown->occupyingHero != eHeroNone
+        && gpGame->GetHero(currTown->occupyingHero)->playerOwner
+            != gpGame->GetLocalPlayerGamePos())
+        return true;
+    return ownTurnOnly && gpGame->GetLocalPlayer() != gpCurPlayer;
 }
 
 static char* GetBuildingInfo(const town* this_town, i32 buildingId, bool bIncludeTitle, bool extended)
@@ -4613,6 +4655,10 @@ i32 townManager::Main(message& msg)
         return MESSAGE_DISPATCH_CONSUME;
     if (HandleHDKey(msg))
         return MESSAGE_DISPATCH_CONSUME;
+    if (RefusesBuilding(msg)) {
+        ClearArmySelection();
+        return MESSAGE_DISPATCH_CONSUME;
+    }
 
     switch (msg.id) {
     case MESSAGE_WIDGET:

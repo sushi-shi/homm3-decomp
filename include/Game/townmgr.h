@@ -629,6 +629,8 @@ public:
     // The HD edition's keys and wheel in the town screen; returns whether
     // it took the message.
     bool HandleHDKey(message& msg);
+    // A click on a trade building that is closed now (HD+).
+    bool RefusesBuilding(const message& msg) const;
     // S (or Space): the visiting hero into the garrison, the garrison hero
     // out, or the two swapped.
     void MoveOrSwapHeroes();

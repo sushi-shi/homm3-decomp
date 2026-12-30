@@ -270,6 +270,10 @@ TRecruitWindow::TRecruitWindow(i32 x2, i32 y2, i32 altResource,
         else
             MemError();
     }
+    // With HD+ no number can be typed while another player has the turn.
+    // The original locked the buttons and the slider only.
+    if (gHDOptions.hdPlus && gpGame->GetLocalPlayer() != gpCurPlayer)
+        GetWidget(RECRUIT_QUANTITY_ID)->enable(false);
 }
 
 TRecruitWindow::~TRecruitWindow()
