@@ -10,6 +10,10 @@ setup artifact 0 17
 key t
 wait idle 500
 key enter
+# The set-up Castle has Stables, whose groom greets the visiting hero.
+wait window TDialogBox
+wait idle 500
+key enter
 wait window TTownScreenWindow
 wait idle 1000
 # The amount of wood, named in the status line.

@@ -87,6 +87,10 @@ bool TestSetup(const std::vector<std::string>& words)
             artifact.spell = SpellID(value[2]);
         if (words[3] == "pack")
             return who->add_to_backpack(artifact, -1);
+        // Worn there already, as a hero's spell book may be: nothing to do.
+        if (value[1] >= 0 && value[1] < kNumArtifactSlots
+            && who->get_artifact(TArtifactSlot(value[1])).type == artifact.type)
+            return true;
         return who->equip_artifact(artifact, TArtifactSlot(value[1]));
     }
     if (what == "army") {
