@@ -260,7 +260,7 @@ int objectArtifactSet(NewmapCell& self, Call& c)
 int objectSpell(NewmapCell& self, Call& c)
 {
     const Uncovered below(&self);
-    if (shrine(self.type))
+    if (Catalog::objectShrine(self.type))
         return number(c, self.GetShrineSpell());
     if (self.type == SCHOLAR && self.GetScholarAward() == const_scholar_spell)
         return number(c, unsigned(self.GetScholarSpell()) < kNumSpells ? int(self.GetScholarSpell()) : eSpellNone);
@@ -282,7 +282,7 @@ int objectSpellSet(NewmapCell& self, Call& c)
     const Uncovered below(&self);
     if (self.type == SPELL_SCROLL && !self.IsCustomized())
         self.custom_spell_scroll_info.spell = SpellID(c.args[0]);
-    else if (shrine(self.type))
+    else if (Catalog::objectShrine(self.type))
         self.shrine_info.spell = SpellID(c.args[0]);
     else
         return refuse(c, "only a shrine or a scroll can have another spell");

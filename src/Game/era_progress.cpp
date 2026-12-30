@@ -139,7 +139,7 @@ static void remember(hero& who, int skill)
 {
     if (skill == eSecSkillWisdom)
         who.lastWisdom = who.Level;
-    if (magicSchoolSkill(skill))
+    if (Catalog::skillSchool(skill))
         who.last_magic_school_level = who.Level;
 }
 

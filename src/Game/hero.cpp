@@ -1,5 +1,4 @@
 #include "era.h"
-#include "era_magic.h"
 #include "era_actor.h"
 #include "era_repairs.h"
 #include "era_specialty.h"
@@ -5509,7 +5508,7 @@ i32 hero::GetManaCost(SpellID iWhichSpell, const armyGroup* enemy,
         cost = Era::spellPrice(*this, iWhichSpell, cost);
     // Adventure summons quote a combat cast without an opposing army.
     // The caster's Mages and discounts still count.
-    if (enemy || (Era::summonsElemental(iWhichSpell) &&
+    if (enemy || (Era::Catalog::spellElemental(iWhichSpell) &&
                   (akSpellTraits[iWhichSpell].m_flags & SPELL_FLAG_ADVENTURE))) {
         if (enemy && (enemy->IsMember(eCreaturePegasus)
             || enemy->IsMember(eCreatureSilverPegasus)))

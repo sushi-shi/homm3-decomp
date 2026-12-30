@@ -77,7 +77,7 @@ bool commanderState(const hero* who, Commander& c)
         c.equipment[i] = recorded(id,CommanderGear+i)-1;
         c.battles[i] = recorded(id,CommanderBattles+i);
         if (unsigned(c.skills[i]) > CatalogMasteryGrandmaster || c.equipment[i] < eArtifactNone ||
-            (c.equipment[i] >= 0 && !commanderItem(c.equipment[i])) ||
+            (c.equipment[i] >= 0 && !Catalog::itemCommanderGear(c.equipment[i])) ||
             unsigned(c.battles[i]) > SHRT_MAX)
             return false;
     }

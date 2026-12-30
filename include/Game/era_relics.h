@@ -9,9 +9,8 @@ namespace Era {
 // The Diplomat's Suit, Mired in Neutrality and the Ironfist of the Ogre. The
 // game has their numbers and disables them, and WoG finishes them.
 inline bool unfinishedArtifact(int id) { return id >= eArtifactDiplomatsSuit && id <= eArtifactIronfistOfTheOgre; }
-// These three and all that WoG adds behind them.
-inline bool addedArtifact(int id) { return id >= eArtifactDiplomatsSuit; }
-inline bool wogArtifact(int id) { return id >= eArtifactAxeOfSmashing; }
+// These three and all behind them, so five more than Catalog::itemOfWog().
+inline bool unfinishedOrOfWog(int id) { return id >= eArtifactDiplomatsSuit; }
 
 // The primary skill bonus of the item itself, before combination and set effects.
 int wornBonus(int item,int skill);

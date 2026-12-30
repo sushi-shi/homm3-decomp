@@ -87,9 +87,9 @@ void applyArtifactRules()
         // A rule may enable a loaded item before the map's own bans.
         // Slots 144 and 145 are cursor icons, never equipment.
         const bool installed = relicAvailable(i) ||
-            (wogArtifact(i) && artifactTable[i].m_name && *artifactTable[i].m_name);
+            (Catalog::itemOfWog(i) && artifactTable[i].m_name && *artifactTable[i].m_name);
         const int change = artifactOption(i);
-        if (addedArtifact(i) && change>=0 && (change || installed))
+        if (unfinishedOrOfWog(i) && change>=0 && (change || installed))
             artifactTable[i].m_disabled=change!=Drawn;
         if (contentRow("artifacts.loose",i))
             artifactTable[i].m_targetCombo=-1;

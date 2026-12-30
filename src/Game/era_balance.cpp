@@ -121,7 +121,6 @@ enum { FirstWogPicture = 155, AdventureSpellPicture = 353 };
 // the new specialty in the same order in un32.def and un44.def. An upgrade
 // specialist shows the creature that the two starting kinds become.
 static bool rebirthCurse(unsigned subject) { return subject <= eSpellViewEarth; }
-static bool rebirthSpell(unsigned subject) { return subject >= eSpellMagicBolt && subject <= eSpellFirestorm; }
 
 static int newPicture(const THeroSpecificAbility& a, int fallback)
 {
@@ -165,7 +164,7 @@ static int newPicture(const THeroSpecificAbility& a, int fallback)
     case eHeroAbilitySpell:
         if (rebirthCurse(subject))
             return AdventureSpellPicture;
-        return rebirthSpell(subject) ? spells[subject - eSpellMagicBolt] : fallback;
+        return Catalog::spellStrike(subject) ? spells[subject - eSpellMagicBolt] : fallback;
     }
     return fallback;
 }

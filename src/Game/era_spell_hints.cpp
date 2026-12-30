@@ -133,7 +133,7 @@ static int bookLineOf(int spell)
     case eSpellResurrection: case eSpellAnimateDead: return BookLineRise;
     case eSpellHypnotize: return BookLineHypnotize;
     }
-    return summonsElemental(spell) ? BookLineSummon
+    return Catalog::spellElemental(spell) ? BookLineSummon
         : akSpellTraits[spell].m_flags & SPELL_FLAG_DAMAGE ? BookLineDamage : BookLinePlain;
 }
 
@@ -293,7 +293,7 @@ bool bookNote(const hero& who, int spell, int mastery, std::string& text)
     };
     int points;
     if (note == BookLineSummon) {
-        if (!summonsElemental(spell))
+        if (!Catalog::spellElemental(spell))
             return false;
         int creature = get_elemental_type(SpellID(spell));
         points = elemental(&who, spell, who.GetPrimarySkill(ePriSkillPower), mastery, creature);

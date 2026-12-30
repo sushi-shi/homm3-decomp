@@ -252,7 +252,7 @@ static void expansionItems()
         if (sheet->GetNumberOfColumns(row) < ColumnCount)
             continue;
         i32 item = id++;
-        if (!Era::addedArtifact(item))
+        if (!Era::unfinishedOrOfWog(item))
             continue;
         const TSpreadsheetResource::TStringVector& cells = sheet->GetRow(row);
         i32 index = item - eArtifactDiplomatsSuit;

@@ -242,7 +242,7 @@ CreatureView::CreatureView(ViewPlace place, heroWindow& window, const CreatureSu
     m_ready = true;
 }
 
-bool CreatureView::figure() const { return commanderUnit(m_creature); }
+bool CreatureView::figure() const { return Catalog::creatureCommander(m_creature); }
 
 void CreatureView::add(widget* item)
 {

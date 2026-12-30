@@ -352,8 +352,7 @@ i32 combatManager::choose_shooter_target(const army* current_army, type_AI_comba
     army_array targets;
     const army* target;
 
-    if (current_army->armyType == eCreatureMagog
-            || Era::deathCloud(current_army->armyType))
+    if (Era::Catalog::creatureBurstingShot(current_army->armyType))
         is_area_effect = true;
 
     for (i = 0; i < numArmies[enemy_group]; i++) {

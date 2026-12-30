@@ -2,6 +2,7 @@
 #define HOMM3_ERA_CREATURES_H
 
 #include "armygrp.h"
+#include "era_choices.h"
 
 namespace Era {
 // What the definitions of the features say about a creature beside its row in
@@ -20,16 +21,8 @@ struct CreatureDefinition {
 };
 const CreatureDefinition& definitionOf(int id);
 
-inline bool isDevil(int id)
-{
-    return id == eCreatureDevil || id == eCreatureArchDevil || id == eCreatureHellBaron;
-}
-
-inline bool deathCloud(int id)
-{
-    return id == eCreatureLich || id == eCreaturePowerLich || id == eCreatureDracolich;
-}
-
+// Sets that the rules know too, such as Catalog::creatureCommander(), stand in
+// the generated era_choices.h.
 inline bool sharpshooter(int id)
 {
     return id == eCreatureSharpshooter || id == eCreatureArcticSharpshooter
@@ -39,26 +32,6 @@ inline bool sharpshooter(int id)
 // Behind the creatures, war machines and arrow towers of the game.
 inline bool addedUnit(int id) { return id >= eCreatureSupremeArchangel; }
 
-// The strongest creature of each faction, one level above the game's own.
-inline bool eighthLevelUnit(int id) { return id >= eCreatureSupremeArchangel && id <= eCreatureSacredPhoenix; }
-
-// The Azure, Crystal, Faerie and Rust Dragon, which belong to no faction.
-inline bool neutralDragon(int id) { return id >= eCreatureAzureDragon && id <= eCreatureRustDragon; }
-
-// The Emissaries of War, Peace, Mana and Lore.
-inline bool emissaryUnit(int id) { return id >= eCreatureEmissaryOfWar && id <= eCreatureEmissaryOfLore; }
-
-// One for each faction, first for the attacker and then for the defender.
-inline bool commanderUnit(int id)
-{
-    return id >= eCreatureCommanderAttacker && id < eCreatureCommanderDefender + kNumTownTypes;
-}
-// The faction of a Commander.
-inline int commanderTown(int id) { return (id - eCreatureCommanderAttacker) % kNumTownTypes; }
-
-// The war machines of IsSiegeWeapon() and the arrow tower of a castle.
-inline bool machineOrTower(int id) { return id >= eCreatureCatapult && id <= eCreatureArrowTower; }
-
 extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 inline bool unitAvailable(int id)
 {
@@ -67,10 +40,12 @@ inline bool unitAvailable(int id)
          akCreatureTypeTraits[id].m_name != NULL && akCreatureTypeTraits[id].hitPoints > 0));
 }
 
-// WOG_CheckIfMonsterIsValid: not a war machine, commander or emissary.
+// WOG_CheckIfMonsterIsValid: not a war machine, commander or emissary. Unlike
+// Catalog::creatureSoldier() it takes the four numbers that no creature of the
+// game uses, and only creatures whose row the installed files fill.
 inline bool ordinaryUnit(int id)
 {
-    return unitAvailable(id) && !emissaryUnit(id) && !commanderUnit(id);
+    return unitAvailable(id) && !Catalog::creatureEmissary(id) && !Catalog::creatureCommander(id);
 }
 }
 namespace Era {

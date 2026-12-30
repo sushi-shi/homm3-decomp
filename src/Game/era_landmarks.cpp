@@ -49,7 +49,7 @@ enum { CampfireResource = 15 };
 
 bool isSphinx(const NewmapCell* cell)
 {
-    return cell && cell->type == PYRAMID && cell->objectIndex >= CatalogLandmarkFirstSphinx && cell->objectIndex <= CatalogLandmarkFourthSphinx;
+    return cell && cell->type == PYRAMID && Catalog::landmarkSphinx(cell->objectIndex);
 }
 
 // The kinds of chests that WoG adds. The last four are the Power Stones.
@@ -60,7 +60,7 @@ static bool addedChest(int id) { return id >= CatalogChestTrapped && id <= Catal
 static bool placedByWog(int id)
 {
     return id == eArtifactSpellbook || (id >= eArtifactHolyGrail && id <= eArtifactFirstAidTent) ||
-        (addedArtifact(id) && id < kNumArtifactTypes);
+        (unfinishedOrOfWog(id) && id < kNumArtifactTypes);
 }
 
 // These are the object types that the game and WoGify can initialize.

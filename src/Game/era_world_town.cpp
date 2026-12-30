@@ -218,7 +218,7 @@ int townBuy(town& self, Call& c)
 static int guildFloors(int faction)
 {
     int floors = MAGE_GUILD_LEVELS;
-    while (floors > 1 && !(gTownEligibleBuildMask[faction] & bitNumber[MAGE_GUILD_ID + floors - 1]))
+    while (floors > 1 && !(gTownEligibleBuildMask[faction] & bitNumber[Catalog::buildingGuildFor(floors)]))
         --floors;
     return floors;
 }
@@ -265,7 +265,7 @@ int townBecome(town& self, Call& c)
         self.permit(~bitNumber[floor],0);
     }
     if (built > 0)
-        self.mark(type_building_id(MAGE_GUILD_ID + built - 1));
+        self.mark(type_building_id(Catalog::buildingGuildFor(built)));
     self.update_full_building_mask();
     // The normal guild draw respects both spell ban masks, fixed map
     // spells, town weights and the Tower's extra slot. Empty pools end
@@ -374,9 +374,9 @@ int townDemolish(town& self, Call& c)
             break;
         }
     self.update_full_building_mask();
-    if (dwellingBuilding(building))
+    if (housesCreatures(building))
         self.population[building - DWELLING_0_ID] = 0;
-    if (mageGuild(building)) {
+    if (guildFloor(building)) {
         self.mageLevel = static_cast<signed char>(building);
         for (int floor = building; floor < MAGE_GUILD_LEVELS; ++floor)
             self.maxTownSpellAvailable[floor] = 0;

@@ -68,7 +68,7 @@ static bool passable(const type_point& p)
     if (!insideMap(p))
         return false;
     const NewmapCell& c = *gpGame->get_cell(p);
-    return c.Passable && !c.IsBlocked && !c.is_trigger && dryLand(c.GroundSet) && c.type==NOTHING;
+    return c.Passable && !c.IsBlocked && !c.is_trigger && Catalog::terrainLand(c.GroundSet) && c.type==NOTHING;
 }
 
 // A band whose target has left the map goes after whoever is nearest.

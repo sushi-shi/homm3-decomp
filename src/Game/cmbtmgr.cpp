@@ -2150,7 +2150,7 @@ i32 combatManager::ExperienceValueOfStack(i32 whichGroup)
             && !a.Is(creatureSiegeWeapon)) {
             // A figure beside the army has its own starting health. Ordinary
             // troops and bank guards still use the standard experience.
-            const i32 hp = Heroes[whichGroup] && a.origPos < 0 && Era::commanderUnit(a.armyType) && Era::plugins()
+            const i32 hp = Heroes[whichGroup] && a.origPos < 0 && Era::Catalog::creatureCommander(a.armyType) && Era::plugins()
                 ? a.origHitPoints : akCreatureTypeTraits[a.armyType].hitPoints;
             total += (a.origNumTroops - a.numTroops) * hp;
         }

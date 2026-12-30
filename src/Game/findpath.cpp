@@ -825,7 +825,7 @@ void searchArray::mark_teleport(const army* current_army, ECombatSide current_gr
 void searchArray::set_moat(const army* current_army)
 {
     memset(bIsMoatSlowed, 0, COMBAT_GRID_CELLS);
-    if (current_army->Is(creatureFlyingArmy) || Era::isDevil(current_army->armyType))
+    if (current_army->Is(creatureFlyingArmy) || Era::Catalog::creatureDevil(current_army->armyType))
         return;
     if (gpCombatManager->bMoatOn) {
         for (i32 hex = 0; hex < COMBAT_GRID_ROW_COUNT; ++hex) {
@@ -1056,7 +1056,7 @@ bool searchArray::FindCombatPath(const army* current_army,
                     result.push_back(path_cell);
                     break;
                 }
-                if (!current_army->Is(creatureFlyingArmy) && !Era::isDevil(current_army->armyType))
+                if (!current_army->Is(creatureFlyingArmy) && !Era::Catalog::creatureDevil(current_army->armyType))
                     continue;
                 // A speed-3 flyer can cross two blocked hexes in a row.
                 // It needs the third step to land.

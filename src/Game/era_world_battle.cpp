@@ -450,7 +450,7 @@ int battleSummon(combatManager& self, Call& c)
 {
     const int side = c.args[0], unit = c.args[1], count = c.args[2], hex = c.args[3];
     if (!validSide(side) || count < 1 ||
-        (!ordinaryUnit(unit) && !commanderUnit(unit) && !IsSiegeWeapon(TCreatureType(unit))))
+        (!ordinaryUnit(unit) && !Catalog::creatureCommander(unit) && !IsSiegeWeapon(TCreatureType(unit))))
         return fault(c, "a summons needs a side, a creature of this map and a positive count");
     const TCreatureTypeTraits& t = akCreatureTypeTraits[unit];
     if (count > INT_MAX / max(1, int(t.hitPoints)))
@@ -542,7 +542,7 @@ int battleCast(combatManager& self, Call& c)
 int battleCastScroll(combatManager& self, Call& c)
 {
     const int side = c.args[0], spell = c.args[1], hex = c.args[2], landing = c.args[3];
-    if (!validSide(side) || !combatSpell(spell) || spell == eSpellSacrifice ||
+    if (!validSide(side) || !Catalog::spellCombat(spell) || spell == eSpellSacrifice ||
         (spell == eSpellTeleport) != combatManager::ValidHex(landing))
         return fault(c, "expected a side, a battle spell, its hex and for Teleport alone another one");
     if (!self.Heroes[side] || !scrollAllowed(self, spell))
@@ -572,7 +572,7 @@ int battleCastScroll(combatManager& self, Call& c)
 int battleCastAsHero(combatManager& self, Call& c)
 {
     const int side = c.args[0], spell = c.args[1], hex = c.args[2];
-    if (!validSide(side) || !combatSpell(spell) || twoTargets(spell))
+    if (!validSide(side) || !Catalog::spellCombat(spell) || twoTargets(spell))
         return fault(c, "expected a side and a hero's battle spell with one target");
     if (!self.can_cast_spells(ECombatSide(side), true))
         return refuse(c, "no hero can cast it");
@@ -1000,7 +1000,7 @@ int stackSpellPower(army& self, Call& c) { return number(c, spellOf(self).power)
 
 int stackSpellSet(army& self, Call& c)
 {
-    if (c.args[0] != eSpellNone && !combatSpell(c.args[0]))
+    if (c.args[0] != eSpellNone && !Catalog::spellCombat(c.args[0]))
         return fault(c, "a stack casts a battle spell of a hero, or -1 for none");
     GivenSpell cast = spellOf(self);
     cast.spell = c.args[0];

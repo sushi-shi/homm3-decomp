@@ -1,5 +1,4 @@
 #include "era_world_impl.h"
-#include "era_magic.h"
 #include "era_roamers.h"
 #include "textresource.h"
 #include "kb.h"
@@ -249,7 +248,7 @@ int gameSkill(Call& c) { return handle(c, findSkill(c.args[0]) ? c.args[0] : eSe
 int gameSpell(Call& c) { return handle(c, heroSpell(c.args[0]) ? c.args[0] : eSpellNone); }
 int gameCreatureSpell(Call& c)
 {
-    return handle(c, creatureEffect(c.args[0]) ? c.args[0] : eSpellNone);
+    return handle(c, Catalog::spellOfCreatures(c.args[0]) ? c.args[0] : eSpellNone);
 }
 
 int gameGenerated(Call& c) { return number(c, generatedMap()); }

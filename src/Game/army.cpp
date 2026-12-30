@@ -349,11 +349,11 @@ static const char* missileSpriteName(TCreatureType type)
     case eCreatureIceElemental:
         return "PiceE.def";
     default:
-        if (Era::commanderUnit(type)) {
+        if (Era::Catalog::creatureCommander(type)) {
             static const char* const missiles[kNumTownTypes] = {
                 "plcbowx.def", "cprzeax.def", "pmedusx.def", "cprgogx.def", "cprzeax.def",
                 "cprgogx.def", "pelfx.def", "cprgogx.def", "pmagex.def" };
-            return missiles[Era::commanderTown(type)];
+            return missiles[Era::Catalog::creatureCommanderFaction(type)];
         }
         // Expansion ranged stacks without a dedicated missile use an arrow.
         if (Era::addedUnit(type))
@@ -425,7 +425,7 @@ void army::LoadResources()
 
     if (armyType == eCreatureVampire
         || armyType == eCreatureNosferatu
-        || Era::isDevil(armyType)) {
+        || Era::Catalog::creatureDevil(armyType)) {
         sprintf(gText, "%sext1.82M",
                 sMonInfo.cSamplePrefix);
         armySample[PRE_WALK_SAMPLE] = ResourceManager::GetSample(gText);
@@ -451,7 +451,7 @@ void army::LoadResources()
     image_height = OFFSET_Y - stdIcon->GetCroppedY(cs_wait, 0);
 
     // A figure of the extension has one at hand: it may learn to shoot later (0x43DA74).
-    const char* missileName = Is(creatureShootingArmy) || Era::commanderUnit(armyType)
+    const char* missileName = Is(creatureShootingArmy) || Era::Catalog::creatureCommander(armyType)
         ? missileSpriteName(armyType) : NULL;
     missileIcon = missileName ? ResourceManager::GetSprite(missileName) : NULL;
 }
@@ -1086,7 +1086,7 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
         || !Era::machineEnabled(*get_owner(), eCreatureAmmoCart))
         sMonInfo.numShots--;
     i32 landed = 0;
-    const bool blast = armyType == eCreatureMagog || Era::deathCloud(armyType);
+    const bool blast = Era::Catalog::creatureBurstingShot(armyType);
     if (armyType == eCreatureMagog) {
         TSpellEffectID effect_id = akSpellTraits[eSpellSpontaneousCombustion].m_effect;
         if (effect_id != eSpellEffectNone
@@ -2906,7 +2906,7 @@ void army::CancelIndividualSpell(i32 spell)
         return;
     // Only a rule puts the effect of a spell of the map on a stack, and no
     // spell of a battle lifts it.
-    if (spell == eSpellDisruptiveRay || Era::adventureSpell(spell))
+    if (spell == eSpellDisruptiveRay || Era::Catalog::spellAdventure(spell))
         return;
     Era::spellLeft(*this, spell);
     numSpellInfluences--;

@@ -454,7 +454,7 @@ bool fitsSettlement(const NewmapCell& old, const type_point& gate, int kind, int
             const bool covered = inside && ((col == gate.x && row == gate.y) ||
                 !shape->PassableMask[CObjectType::_getBitPos(right - col,bottom - row)]);
             const bool previous = cell.object_type_index == id;
-            const bool terrain = dryLand(cell.GroundSet) && cell.type != EVENT;
+            const bool terrain = Catalog::terrainLand(cell.GroundSet) && cell.type != EVENT;
             const bool free = terrain && cell.Passable && !cell.IsBlocked && !cell.is_trigger;
             if (!covered) {
                 if (free || (terrain && previous) ||
@@ -949,8 +949,7 @@ const char* shrineHint(const NewmapCell* cell, const char* text)
 // The Power Stones look like chests and are subtypes of them.
 static bool isPowerStone(const NewmapCell* cell)
 {
-    return cell->type == TREASURE_CHEST && cell->objectIndex >= CatalogChestMagicStone &&
-           cell->objectIndex <= CatalogChestSpeedStone;
+    return cell->type == TREASURE_CHEST && Catalog::chestPowerStone(cell->objectIndex);
 }
 
 void siteHint(const NewmapCell* cell, int player, bool popup)

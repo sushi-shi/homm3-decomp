@@ -290,7 +290,7 @@ void offerAttacks(combatManager& battle, bool afterSpell)
     if ((cycling || preference != AnyAttack || setting(World::SettingAttackDigits)) &&
         !battle.InPlacementPhase && !battle.autoCombatOn && !gbGoSolo && who &&
         battle.IsLocalHuman[battle.currControl] && unsigned(who->armyType) < kNumCreatureAndSiegeWeaponTypes &&
-        !machineOrTower(who->armyType) &&
+        !Catalog::creatureSiege(who->armyType) &&
         !battle.is_computer_action(who)) {
         const int type = who->armyType;
         bool target = false;
@@ -313,7 +313,7 @@ void offerAttacks(combatManager& battle, bool afterSpell)
         const hero* lead = choiceOwner(battle);
         if (!cycling)
             s_choice = AnyAttack;
-        else if (lead && commanderUnit(type))
+        else if (lead && Catalog::creatureCommander(type))
             selectAttack(AttackChoice(s_choices[lead->id]));
         selectAttack(preference);
         if (afterSpell)
@@ -356,7 +356,7 @@ void nextAttack(combatManager& battle)
     s_choice = s_offers[s_selected];
     const hero* lead = choiceOwner(battle);
     const army* who = choiceStack(battle);
-    if (lead && who && commanderUnit(who->armyType))
+    if (lead && who && Catalog::creatureCommander(who->armyType))
         s_choices[lead->id] = static_cast<unsigned char>(s_choice);
     show(battle, true);
 }

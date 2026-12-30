@@ -10,15 +10,9 @@ class army;
 class armyGroup;
 
 namespace Era {
-// The spells of the map, those of a battle, and the effects that only
-// creatures cause. Each spell of a hero is one of the first two.
-inline bool adventureSpell(int id) { return unsigned(id) < kNumAdventureSpells; }
-inline bool combatSpell(int id) { return id >= eSpellFirstCombatSpell && id < kNumSpells; }
-inline bool creatureEffect(int id) { return id >= kNumSpells && id < kNumSpellsAndCreatureEffects; }
-// All that can lie on a stack or strike it: the last two.
+// All that can lie on a stack or strike it: the spells of
+// Catalog::spellCombat() and the effects of Catalog::spellOfCreatures().
 inline bool combatEffect(int id) { return id >= eSpellFirstCombatSpell && id < kNumSpellsAndCreatureEffects; }
-// Summons an elemental of fire, earth, water or air.
-inline bool summonsElemental(int id) { return id >= eSpellSummonFireElemental && id <= eSpellSummonAirElemental; }
 
 // What a spell does to those it works on, TSpellTraits::m_karma.
 enum Karma { HostileKarma = -1, HelpfulKarma = 1 };

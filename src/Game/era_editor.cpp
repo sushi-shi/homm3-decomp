@@ -76,14 +76,14 @@ static void removeBuilding(town& city,int id)
     for (int j=0;j<MAX_BUILDING_TYPE;++j)
         if (previous & bitNumber[j])
             city.mark(type_building_id(j));
-    if (dwellingBuilding(id)) {
+    if (housesCreatures(id)) {
         const int slot=id-DWELLING_0_ID;
-        if (upgradedDwelling(id))
+        if (housesUpgraded(id))
             city.population[slot-kNumCreatureTypesPerTown]=city.population[slot];
         city.population[slot]=0;
     }
     city.update_full_building_mask();
-    if (mageGuild(id) || (city.townType==eTownTower && id==LIBRARY_ID)) {
+    if (guildFloor(id) || (city.townType==eTownTower && id==LIBRARY_ID)) {
         int level=MAGE_GUILD_LEVELS;
         while (level && !city.HasBuilding(level-1,false))
             --level;

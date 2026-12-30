@@ -175,7 +175,7 @@ bool readSpells(const char* name, bool classes, int last)
         return false;
     g_spellTexts.push_back(sheet);
     for (int id = 0; id <= last && id < kNumSpellsAndCreatureEffects; ++id) {
-        const int row = id + (adventureSpell(id) ? MapSpellsRow : combatSpell(id) ? BattleSpellsRow : EffectsRow);
+        const int row = id + (Catalog::spellAdventure(id) ? MapSpellsRow : Catalog::spellCombat(id) ? BattleSpellsRow : EffectsRow);
         if (row >= sheet->GetNumberOfRows() || sheet->GetNumberOfColumns(row) < SpellColumns)
             continue;
         TSpellTraits& t = g_spellTraitsImp[id];
@@ -249,7 +249,7 @@ int Cast::present()
 
 int elemental(const hero* who, int spell, int power, int level, int& creature, const combatManager* battle)
 {
-    if (unsigned(level) > eMasteryExpert || !summonsElemental(spell))
+    if (unsigned(level) > eMasteryExpert || !Catalog::spellElemental(spell))
         return 0;
     // Only a hero's own cast counts as an order, not that of an artifact.
     const bool ordered = !battle || battle->giNextAction == COMBAT_ACTION_CAST_SPELL;

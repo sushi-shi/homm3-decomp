@@ -10,7 +10,7 @@ inline bool addedDwelling(int subtype)
 {
     return subtype >= CatalogDwellingSupremeArchangel && subtype <= CatalogDwellingDracolich;
 }
-// Those of the creatures of eighthLevelUnit().
+// Those of the creatures of Catalog::creatureEighthLevel().
 inline bool eighthLevelDwelling(int subtype)
 {
     return subtype >= CatalogDwellingSupremeArchangel && subtype < CatalogDwellingLavaSharpshooter;

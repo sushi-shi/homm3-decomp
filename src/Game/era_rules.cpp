@@ -283,7 +283,7 @@ void configureTraits()
 {
     int i;
     for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
-        if (!unitAvailable(i) && !machineOrTower(i))
+        if (!unitAvailable(i) && !Catalog::creatureSiege(i))
             continue;
         TCreatureTypeTraits& t = creatureTable[i];
         if (t.damageHighBound < t.damageLowBound)

@@ -1,6 +1,5 @@
 #ifndef HOMM3_ERA_SKILLS_H
 #define HOMM3_ERA_SKILLS_H
-#include "secondaryskill.h"
 #include "spelldefs.h"
 #include <vector>
 
@@ -10,8 +9,6 @@ class town;
 class combatManager;
 
 namespace Era {
-// Fire, Air, Water and Earth Magic.
-inline bool magicSchoolSkill(int skill) { return skill >= eSecSkillSchoolOfFireMagic && skill <= eSecSkillSchoolOfEarthMagic; }
 bool hasMithril();
 int protectedDuration(const army* target, int spell, int rounds);
 bool fliesBack(int creature);

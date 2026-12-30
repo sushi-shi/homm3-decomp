@@ -1,8 +1,6 @@
 #ifndef HOMM3_ERA_FACTIONS_H
 #define HOMM3_ERA_FACTIONS_H
 
-#include "heroid.h"
-
 class hero;
 class armyGroup;
 class NewmapCell;
@@ -10,8 +8,6 @@ class town;
 struct type_point;
 
 namespace Era {
-// Not one of the heroes that only campaigns have.
-inline bool ordinaryHero(int id) { return unsigned(id) < eHeroSirMullich; }
 // Heroes of the extensions that the map neither places nor names. With the
 // option for them every tavern may offer them.
 bool unplacedExtensionHero(int id);
