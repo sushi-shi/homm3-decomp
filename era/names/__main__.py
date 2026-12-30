@@ -46,12 +46,12 @@ def show_constants(options, table, known):
     mixed = constants.mixed(known)
     count = sum(len(sites) for _, sites in mixed.values())
     print(f"{len(mixed)} values have a name in a kind and are written bare there, {count} times")
-    settled = {id(row): state for state, _, row, _, _, _ in literals.sort(known) if state in ("kept", "waits")}
+    settled = {id(row): state for state, _, row, _, _, _ in literals.sort(known) if state in ("kept", "plain", "amount")}
     if not options.all:
         mixed = {key: (uses, [site for site in sites if id(site[1]) not in settled]) for key, (uses, sites) in mixed.items()}
         mixed = {key: held for key, held in mixed.items() if held[1]}
     left = sum(len(sites) for _, sites in mixed.values())
-    print(f"{count - left} of them are no names there or wait for one, see literals" if not options.all else "all of them:")
+    print(f"{count - left} of them say themselves what they are, see literals" if not options.all else "all of them:")
     for (enum, value), (uses, sites) in sorted(mixed.items(), key=lambda item: -len(item[1][1])):
         print(f"  {known.enum_name(enum)} {value} = {' or '.join(sites[0][2])}: {uses} by name, {len(sites)} bare")
         for file, row, _ in sites[:4] if not options.all else sites:
@@ -60,14 +60,18 @@ def show_constants(options, table, known):
     if not path.exists():
         print(f"no Luau names to compare: {path} is not there")
         return 0
-    good, bad, waiting, alone = constants.luau(table, path)
-    print(f"Luau: {good} names correspond to a C++ name of the same value, {len(bad)} do not, "
-          f"{len(waiting)} have no C++ name here yet")
-    for name, enum, value, word, cpp in bad:
-        print(f"  {name}.{word} = {value}: {enum} has {' or '.join(cpp) or 'no member'}")
-    print("Names that the generated header gives to C++: " + ", ".join(called for _, _, _, called in waiting[:None if options.all else 12])
-          + ("" if options.all or len(waiting) <= 12 else " ..."))
-    print("Luau tables for what C++ has no enum for: " + ", ".join(f"{name} ({count})" for name, count in alone))
+    good, bad, missing, ends, (near, far), alone = constants.luau(table, path)
+    print(f"Interface: {good} names correspond to an enumerator of the same value, {len(bad)} do not, "
+          f"{len(missing)} have none; {ends} more are the ends of a list")
+    for name, word, value, called, held in bad:
+        print(f"  {name}.{word} = {value}: {called} is {held}")
+    for name, word, value, called in missing:
+        print(f"  {name}.{word} = {value}: C++ has no {called}")
+    print(f"Tables of one rule: {near} names correspond to an enum, {len(far)} have another name there, or none")
+    for name, word, value, enum, found in far:
+        print(f"  {name}.{word} = {value}: {enum} has {' or '.join(found) or 'no member'}")
+    print(f"{len(alone)} tables of one rule describe what C++ has no enum for"
+          + (": " + ", ".join(f"{name} ({count})" for name, count in alone) if options.all else ""))
     return 0
 
 
@@ -114,31 +118,31 @@ def show_literals(options, table, known):
     used = set()
     for state, file, row, enum, members, why in literals.sort(known):
         states[state] += 1
-        if why:
-            reasons[why[0]] += 1
-            used.add((state, why[1]))
+        if state in ("plain", "kept"):
+            reasons[state, why[0]] += 1
+            used.add(why[1])
         rows.append((state, f"{file}:{row['line']}", row["kind"], row["text"], ", ".join(literals.places(known, row)),
                      f"{known.enum_name(enum)}{'.' + '|'.join(members) if members else ''}" if enum else "",
-                     why[0] if why else "", domains.source_line(file, row["line"])))
+                     why[0] if state in ("plain", "kept") else "", domains.source_line(file, row["line"])))
     if options.table:
         write(options.table, "state\twhere\tposition\tvalue\tdeclaration\tenum\treason\tsource", rows)
-    print(f"{len(rows)} numbers: " + ", ".join(f"{states[state]} {state}" for state in ("typed", "named", "flow", "open", "waits", "kept")))
+    print(f"{len(rows)} numbers: " + ", ".join(
+        f"{states[state]} {state}" for state in ("typed", "named", "unclear", "flow", "kept", "plain", "amount")))
     missing = list(literals.unread(known))
     print(f"{len(missing)} numbers that the syntax tree does not show")
     for file, line, number in missing[:None if options.all else 10]:
         print(f"  {file}:{line}: {number}")
-    for state, file, held in (("kept", literals.KEPT, [rule[5] for rule in literals.rules()]),
-                              ("waits", literals.WAITS, [number for _, number in literals.waiting().values()])):
-        for number in held:
-            if (state, number) not in used:
-                print(f"{file.name}:{number} fits no number")
+    for rule in literals.rules():
+        if rule[5] not in used:
+            print(f"{literals.KEPT.name}:{rule[5]} fits no number")
     if options.all:
-        for reason, count in reasons.most_common():
-            print(f"  {count:6} {reason}")
-    left = [row for row in rows if row[0] not in ("kept", "waits") and (not text or text in "\t".join(row))]
+        for (state, reason), count in reasons.most_common():
+            print(f"  {count:6} {state}: {reason}")
+    due = ("typed", "named", "unclear")
+    left = [row for row in rows if (text in "\t".join(row) if text else row[0] in (*due, "flow") if options.all else row[0] in due)]
     for row in left if text or options.all else left[:40]:
-        print(f"  {row[0]:5} {row[1]}: {row[3]} {row[2]} {row[4]} {row[5]} | {row[7][:100]}")
-    return 1 if options.check and (states["typed"] or states["named"] or states["flow"] or states["open"] or missing) else 0
+        print(f"  {row[0]:7} {row[1]}: {row[3]} {row[2]} {row[4]} {row[5]} | {row[7][:100]}")
+    return 1 if options.check and (any(states[state] for state in due) or missing) else 0
 
 
 def main():
@@ -150,7 +154,7 @@ def main():
     parser.add_argument("--luau", metavar="FILE", default=str(ROOT / "build/names/luau-constants.tsv"),
                         help="constants: the names on the Luau side (value, name, table, file, line)")
     parser.add_argument("--all", action="store_true", help="print every row")
-    parser.add_argument("--check", action="store_true", help="literals: fail while a number needs a name or a reason")
+    parser.add_argument("--check", action="store_true", help="literals: fail while a name is due")
     parser.add_argument("--base", default=domains.BASE, help="what the ERA branch is compared with (default %(default)s)")
     parser.add_argument("--jobs", type=int, default=8)
     options = parser.parse_args()

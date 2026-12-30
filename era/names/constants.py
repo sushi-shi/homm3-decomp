@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 import csv
+import importlib.util
 from pathlib import Path
 import re
+import sys
 
 import facts
 from domains import ROOT, source_line
@@ -137,39 +139,68 @@ def corresponds(cpp, luau, table):
 
 # How a table of Luau counts: as the enum, its flags by their bits, or from 1.
 COUNTS = (lambda value: value, lambda value: 1 << value if 0 <= value < 32 else None, lambda value: value - 1)
-ENDS = {"first", "last"}
+
+
+def interface():
+    """The domains of era/domains.py by their tables, `C.spell`. They say for
+    each name which enumerator is behind it."""
+    spec = importlib.util.spec_from_file_location("era_domains", ROOT / "era/domains.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return {"C." + domain.table: domain for domain in module.domains.values()}
 
 
 def luau(table, path):
     """What the names of the two languages say of each other:
 
-    good     names that correspond
-    bad      [(table, enum, value, Luau name, C++ names)] with another name
-    waiting  names of the interface that no enum has yet; the generated
-             header gives them to C++ as Catalog + domain + name
-    alone    tables that describe what C++ has no enum for
+    good     how many names of the interface correspond to an enumerator
+    bad      [(table, name, value, enumerator, its value)] that do not
+    missing  [(table, name, value, enumerator)] that C++ does not have
+    ends     how many are the first, the last or the count of a list
+    local    (how many names of tables of one rule correspond to an enum,
+             [(table, name, value, enum, C++ names)] that do not)
+    alone    tables of one rule that describe what C++ has no enum for
 
-    A table is met with the enum that shares most of its names and values. A
-    table of one rule has to share three of them, and half of its own."""
+    The value of an enumerator is what Clang says, not what era/domains.py
+    has read. A table of one rule is met with the enum that shares most of its
+    names and values, at least three of them and half of its own, so a table
+    can meet an enum by chance."""
     with open(path, encoding="utf-8") as file:
         rows = list(csv.DictReader(file, delimiter="\t"))
-    enums = {}
+    enums, numbers = {}, defaultdict(set)
     for key, row in table["enums"].items():
         if visible(row["file"]):
             held = enums[key] = defaultdict(list)
             for name, value, _ in row["members"]:
                 held[value].append(name)
+                numbers[name].add(value & 0xffffffff)
+    for row in table["constants"].values():
+        if row["value"] is not None and visible(row["file"]):
+            numbers[row["name"].rpartition("::")[2]].add(row["value"] & 0xffffffff)
     tables = defaultdict(dict)
     for row in rows:
         try:
             tables[row["table"]][row["name"]] = int(row["value"])
         except ValueError:
             continue
-    # The header that the interface generates for C++.
-    generated = {name for held in enums.values() for found in held.values() for name in found if name.startswith("Catalog")}
-    good, bad, waiting, alone = 0, [], [], []
+    good, bad, missing, ends, near, far, alone = 0, [], [], 0, 0, [], []
+    known = interface()
     for name, members in sorted(tables.items()):
-        members = {word: value for word, value in members.items() if word not in ENDS}
+        if name in known:
+            domain = known[name]
+            for word, value in sorted(members.items(), key=lambda item: item[1]):
+                if word in domain.ends:
+                    ends += 1
+                    continue
+                called = domain.cpp.get(word) or f"Catalog{domain.name}{word[0].upper()}{word[1:]}"
+                if called not in numbers:
+                    missing.append((name, word, value, called))
+                elif any(count(value) is not None and count(value) & 0xffffffff in numbers[called] for count in COUNTS) and corresponds(called, word, name):
+                    good += 1
+                else:
+                    bad.append((name, word, value, called, " or ".join(map(str, sorted(numbers[called])))))
+            continue
         best, most = None, 0
         for scope, held in enums.items():
             for count in COUNTS:
@@ -177,21 +208,15 @@ def luau(table, path):
                             for word, value in members.items())
                 if score > most:
                     best, most = (scope, held, count), score
-        shared = name.startswith("C.")
         if most < 3 or 2 * most < len(members):
-            if not shared:
-                alone.append((name, len(members)))
-                continue
-            best = None
-        scope, held, count = best or (None, {}, COUNTS[0])
+            alone.append((name, len(members)))
+            continue
+        scope, held, count = best
         for word, value in sorted(members.items(), key=lambda item: item[1]):
-            called = "Catalog" + name[2:3].upper() + name[3:] + word[0].upper() + word[1:]
             found = held.get(count(value), [])
-            if any(corresponds(cpp, word, name) for cpp in found) or called in generated:
-                good += 1
-            elif shared and (not found or all(re.search(r"(?i)num|count|^RES_|max", cpp) for cpp in found)):
-                waiting.append((name, word, value, called))
+            if any(corresponds(cpp, word, name) for cpp in found):
+                near += 1
             else:
                 row = table["enums"][scope]
-                bad.append((name, row["name"] or row["scope"], value, word, found))
-    return good, bad, waiting, alone
+                far.append((name, word, value, row["name"] or row["scope"], found))
+    return good, bad, missing, ends, (near, far), alone
