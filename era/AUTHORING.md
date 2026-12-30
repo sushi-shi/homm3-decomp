@@ -488,6 +488,41 @@ beside other features with `--add era/examples/long_reach`.
 * `"exclusive"` names a role that only one enabled feature may fill, such as
   `careers`. `G.provider("careers")` returns the feature that has it, or nothing.
 
+## Limits
+
+The runtime stops a rule that runs away. The limits count work, not time,
+so a rule passes or fails alike on a fast and on a slow machine. The
+original ERA has none of them: there a script that loops forever hangs the
+game.
+
+| Limit | Value | The error |
+| --- | --- | --- |
+| Steps in one call of a handler | 20,000,000 | `execution budget exhausted` |
+| Steps in one [term](TERMS.md) | 50,000 | `execution budget exhausted` |
+| Memory of all handlers together | 32 MB | the rule ends with an out of memory error |
+| Memory of all terms together | 4 MB | the same |
+| Handlers that wait inside one another | 16 | `script dispatch nested too deeply` |
+| A table given to `G.keep` | 8 levels, 65,536 values | `a kept table is too deep or too large` |
+| A name or a choice passed to the game | 128 bytes | `invalid name or choice` |
+
+A step is one turn of a loop or one call of a function. Every call of a
+handler starts with all its steps. A handler that waits for a dialog or a
+battle spends none while it waits, and the handlers that run meanwhile have
+steps of their own.
+
+The step limit only catches a loop that never ends. A handler may look at
+every square of the largest map, 127,008 of them, a dozen times. A rule that
+needs more than that is doing its work in the wrong place: ask the game for
+the objects, bands or towns it wants, which `world` returns as lists.
+
+A handler that a limit stops ends where it stood. What it had changed stays
+changed, and the rest does not happen. The log names the feature and the
+handler. On a slow machine a loop that never ends can hold the game for
+several seconds before the error comes.
+
+These limits guard against mistakes. They do not make a rule from a stranger
+safe to run: a rule may do whatever the interface allows.
+
 ## Old events
 
 Mechanics that have not moved yet use events of an older kind, which
