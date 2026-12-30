@@ -979,9 +979,8 @@ void advManager::DoEventIdol(hero* current_hero, NewmapCell* cell,
     } else {
         if (gpGame->day == DAY_OF_WEEK_SUNDAY) {
             if (human_player)
-                NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
-                             NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                             RES_GOOD_LUCK, 0, RES_GOOD_MORALE, 0);
+                ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
+                              RES_GOOD_LUCK, 0, RES_GOOD_MORALE, 0);
             current_hero->luckBonus++;
             current_hero->moraleBonus++;
             current_hero->flags |= hero::HERO_FLAG_IDOL_LUCK;
@@ -994,9 +993,8 @@ void advManager::DoEventIdol(hero* current_hero, NewmapCell* cell,
             current_hero->flags |= hero::HERO_FLAG_IDOL_LUCK;
         } else {
             if (human_player)
-                NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
-                             NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                             RES_GOOD_MORALE, 0);
+                ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
+                              RES_GOOD_MORALE, 0);
             current_hero->moraleBonus++;
             current_hero->flags |= hero::HERO_FLAG_IDOL_MORALE;
         }
@@ -1642,19 +1640,9 @@ void advManager::DoEventMagicSchool(hero* current_hero, NewmapCell* cell,
 }
 
 // The status panel of a spell point refill: the label over the mana
-// picture with the points gained, reckoned from the hero's knowledge as
-// stored (a negative value counts as above 127) times the spell point
-// factors, times refills (2 at a Magic Spring), less the hero's mana.
-// For knowledge 1 to 99 that is the real gain.
-static TObjectPanelMessage spell_points_panel(const hero* visitor,
-                                              i32 refills)
+// picture with the points gained.
+static TObjectPanelMessage spell_points_panel(i32 gained)
 {
-    const i32 knowledge =
-        static_cast<u8>(
-            visitor->GetStoredPrimarySkill(ePriSkillKnowledge));
-    const i32 gained = static_cast<i32>(
-        knowledge * 10 * visitor->GetIntelligenceFactor()) * refills
-        - visitor->mana;
     TObjectPanelMessage panel(TObjectPanelMessage::LAYOUT_ICONS,
                               (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
                               RES_MANA, gained);
@@ -1692,7 +1680,7 @@ void advManager::DoEventMagicSpring(hero* current_hero, NewmapCell* cell,
     } else {
         if (human_player) {
             const TObjectPanelMessage panel =
-                spell_points_panel(current_hero, 2);
+                spell_points_panel(cap - current_hero->mana);
             ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_SPRING],
                           const_no_resource, 0, const_no_resource, 0, &panel);
         }
@@ -1721,7 +1709,7 @@ void advManager::DoEventMagicWell(hero* current_hero, NewmapCell* cell,
     } else {
         if (human_player) {
             const TObjectPanelMessage panel =
-                spell_points_panel(current_hero, 1);
+                spell_points_panel(cap - current_hero->mana);
             ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_WELL],
                           const_no_resource, 0, const_no_resource, 0, &panel);
         }
@@ -4769,14 +4757,12 @@ void advManager::FizzleCenter(i32 whichSound)
     }
     launch_sample(gText);
     gpMouseManager->HidePointer();
-    // A 224-pixel square in the middle of the view, round the hero. The
-    // high-resolution layout centres it on the rows it counts, half a
-    // cell lower.
-    const i32 fizzleSize = 7 * ADV_TILE_SIZE;
+    // Seven cells square, with the hero in the middle one.
+    const i32 fizzleReach = 3;
+    const i32 fizzleSize = (2 * fizzleReach + 1) * ADV_TILE_SIZE;
     const i32 fizzleTime = 0x41;
-    const i32 fizzleX = (gScreen.mapColumns * ADV_TILE_SIZE - fizzleSize) / 2;
-    const i32 fizzleY =
-        (gScreen.mapRowsCounted * ADV_TILE_SIZE - fizzleSize) / 2;
+    const i32 fizzleX = (gScreen.heroColumn - fizzleReach) * ADV_TILE_SIZE;
+    const i32 fizzleY = (gScreen.heroRow - fizzleReach) * ADV_TILE_SIZE;
     gpWindowManager->SaveFizzleSourceX(fizzleX, fizzleY, fizzleSize, fizzleSize);
     CompleteDraw(false);
     gpWindowManager->FizzleForwardX(fizzleX, fizzleY, fizzleSize, fizzleSize,
@@ -5489,14 +5475,22 @@ bool StartsBattle(type_point square, bool garrisons)
     return false;
 }
 
+// The Save window goes on proposing the name of the player's own save. (With
+// the HD mod it proposes BATTLE after the first battle.)
+void SaveBeforeBattle(const char* fileName, bool addSuffix)
+{
+    const std::string kept = gpGame->cGameFilename;
+    gpGame->SaveGame(fileName, addSuffix, true, true, false);
+    strcpy(gpGame->cGameFilename, kept.c_str());
+}
+
 // Before the step that leads to the battle, kept aside until the battle
 // starts.
 void SaveEarly()
 {
     g_battleSaved = true;
     g_battleSavePending = true;
-    gpGame->SaveGame(kPendingBattleSaveName, false, true, true, false);
-    strcpy(gpGame->cGameFilename, kBattleSaveName);
+    SaveBeforeBattle(kPendingBattleSaveName, false);
 }
 
 const i32 kNoMobilitySaved = -1;
@@ -5553,7 +5547,7 @@ void TBattleSaver::DimensionDoorLands(type_point destination)
     if (!(GetMapExtra(destination.x, destination.y, destination.z) & MAP_EXTRA_MONSTER))
         return;
     g_battleSaved = true;
-    gpGame->SaveGame(kBattleSaveName, true, true, true, false);
+    SaveBeforeBattle(kBattleSaveName, true);
 }
 
 // An object's battle is saved again when it starts, with the hero on the
@@ -5571,11 +5565,9 @@ void TBattleSaver::ObjectVisited()
 }
 
 // Without an early save the game is saved now, with the movement points
-// from before the hero's last step. An early save waiting aside takes
-// the name BATTLE.
-//
-// Kept from HD: an early save made earlier in the same walk is moved
-// over a newer one when the walk leads to a second battle.
+// from before the hero's last step, and an early save of the same walk is
+// out of date. Otherwise the early save waiting aside takes the name
+// BATTLE.
 void TBattleSaver::BattleStarts()
 {
     hero* who = Active() ? LocalTurnHero() : NULL;
@@ -5583,11 +5575,12 @@ void TBattleSaver::BattleStarts()
         return;
     if (!g_battleSaved) {
         g_battleSaved = true;
+        g_battleSavePending = false;
         const i32 mobility = who->currMobility;
         const i32 saved = SavedMobility(who);
         if (saved >= 0)
             who->currMobility = saved;
-        gpGame->SaveGame(kBattleSaveName, true, true, true, false);
+        SaveBeforeBattle(kBattleSaveName, true);
         who->currMobility = mobility;
     } else if (g_battleSavePending) {
         g_battleSavePending = false;

@@ -29,10 +29,6 @@ stands 50 pixels from the end. HD shows the button of its online lobby
 there, always, whether the lobby is used or not; no setting turns it off.
 Our game has no lobby, so the place stays empty.
 
-In every bar of the high-resolution layout a resource's help belongs to
-its amount. Of the icons only the first one has any, and it is the
-gold's, as in HD.
-
 ## Radar
 
 The frame on the radar marks the part of the map the view really shows,
@@ -45,8 +41,9 @@ Rocks and reefs are as dark on the radar as the other obstacles. The
 original leaves these two out, and they look like open ground.
 
 On a large map three squares share four pixels. HD draws the first row of
-each three twice, the original the last one. A click on every fourth pixel
-goes to the square before the one shown there, as in the HD mod.
+each three twice, as the first column, and a click goes to the square shown
+under it. The original draws the last row twice, so that a click there can
+go one row too high.
 
 In View World a drag past the radar's right or bottom edge goes to the
 edge of the map on every map size. In the original it jumps back to the

@@ -75,9 +75,9 @@ struct TScreenGeometry {
     i32 mapRows;
     i32 heroColumn;
     i32 heroRow;
-    // The view's height in cells as the event fades and the boat spells
-    // measure it. The high-resolution layout counts the spare row below
-    // the last visible one, so its event fades sit half a cell lower.
+    // The view's height in cells as the boat spells measure it. The
+    // high-resolution layout counts the spare row below the last visible
+    // one, whose boats reach up into the view.
     i32 mapRowsCounted;
     // On screens at least 664 pixels high the right-hand panel is this
     // much taller (64 pixels): its hero and town lists and its button

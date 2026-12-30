@@ -103,9 +103,6 @@ public:
     bool offer_from_doll(TArtifactSlot slot);
     bool offer_from_backpack(i32 slot);
     bool take_offering_back(i32 slot);
-    // All Artifacts of the HD edition: the artifact in the fifth
-    // miscellaneous slot goes to the first free place, before the others.
-    void offer_fifth_misc();
 
     virtual void DoModal(bool fadeIn);
     virtual i32 WindowHandler(message& msg);

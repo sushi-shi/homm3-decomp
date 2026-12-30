@@ -757,6 +757,12 @@ void TCampaignBrief::DoModal()
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         return;
     }
+    // HD's framed picture is nine columns short of an 800 x 600 screen, which
+    // would keep what was there before.
+    if (width < LAYOUT_WIDTH && gScreen.width == LAYOUT_WIDTH) {
+        gpWindowManager->screenBitmap->FillRect(width, 0, LAYOUT_WIDTH - width, gScreen.height, 0);
+        gpWindowManager->UpdateScreen(width, 0, LAYOUT_WIDTH - width, gScreen.height);
+    }
     gpWindowManager->DoDialog(this, message_handler);
 }
 

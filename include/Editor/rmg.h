@@ -1611,6 +1611,8 @@ class type_random_map_generator : public t_abstract_random_generator {
     type_random_map_generator(const type_map_generator& request, type_progress_bar* progress);
 
 public:
+    // Not 0 for the colours of persons. On a mirrored map a bit for each seat
+    // of the colour's pair: 1 the seat above, 2 the one below.
     u8 m_fixedHumanPlayers[kNumPlayers];
     // Put the fixed human players first, then fill the other slots.
     // Adding one to the template owner leaves a slot for neutral zones.

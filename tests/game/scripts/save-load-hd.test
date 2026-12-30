@@ -25,8 +25,7 @@ key s
 wait window TSingleSelectionWindow
 wait idle 1000
 # HD keeps a map's saves in a folder of the map's name, and the list opens
-# above it, with nothing but that folder: the size "All", the first
-# difficulty lit.
+# above it, with nothing but that folder: the size "All", no difficulty lit.
 dump frame load-list-folder
 # Open the folder, which selects its first file.
 click 230 135

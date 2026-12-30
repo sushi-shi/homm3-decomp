@@ -1121,22 +1121,17 @@ void TSwapWindow::ShowButtonFace(i32 id, i32 face)
 }
 
 // Shift alone shows the backpack face of the artifact buttons, Ctrl alone
-// the doll face, and any modifier the move buttons' second face. The plain
-// faces come back when the last modifier is let go. Only the buttons are
-// drawn: the status line stays.
-void TSwapWindow::ShowModifierFaces(bool keyDown, i32 qualifier)
+// the doll face, and any modifier the move buttons' second face. Only the
+// buttons are drawn: the status line stays.
+void TSwapWindow::ShowModifierFaces(i32 qualifier)
 {
     const bool shift = (qualifier & MESSAGE_MODIFIER_SHIFT) != 0;
     const bool ctrl = (qualifier & MESSAGE_MODIFIER_CONTROL) != 0;
     const bool any = shift || ctrl || (qualifier & MESSAGE_MODIFIER_ALT) != 0;
-    if (keyDown != any)
-        return;
-    if (shift != ctrl || !any) {
-        const i32 face = shift ? kSwapFaceBackpack
-                               : ctrl ? kSwapFaceDoll : kSwapFacePlain;
-        ShowButtonFace(kSwapGiveArtifactsRight, face);
-        ShowButtonFace(kSwapGiveArtifactsLeft, face);
-    }
+    const i32 face = shift == ctrl ? kSwapFacePlain
+                                   : shift ? kSwapFaceBackpack : kSwapFaceDoll;
+    ShowButtonFace(kSwapGiveArtifactsRight, face);
+    ShowButtonFace(kSwapGiveArtifactsLeft, face);
     for (i32 i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         ShowButtonFace(kSwapMoveLeftStack0 + i,
                        any ? kSwapFaceMoveModified : kSwapFacePlain);
@@ -2088,20 +2083,15 @@ bool swapManager::OnHDMiddleRelease(const message& msg)
 }
 
 // The texts of the HD edition's buttons depend on the modifiers, so every
-// move of the pointer and every key writes the one under the pointer again.
-// SetRolloverText knows nothing of these buttons and clears the line at the
-// first move onto one: the text stays from the second on.
-void swapManager::ShowHDRolloverText(const message& msg)
+// key writes the one under the pointer again.
+void swapManager::UpdateHDRolloverText(i32 qualifier)
 {
-    i32 x = msg.mouseX;
-    i32 y = msg.mouseY;
-    if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
-        gpMouseManager->MouseCoords(x, y);
-    else if (msg.id != MESSAGE_MOUSE_MOVE)
+    i32 x;
+    i32 y;
+    gpMouseManager->MouseCoords(x, y);
+    if (m_parent->m_chatEdit->focus || !m_parent->Contains(x, y))
         return;
-    if (!m_parent->Contains(x, y))
-        return;
-    const char* text = GetHDRolloverText(m_parent->findWidget(x, y), msg.qualifier);
+    const char* text = GetHDRolloverText(m_parent->findWidget(x, y), qualifier);
     if (text)
         ShowRolloverText(text);
 }
@@ -2246,12 +2236,16 @@ void swapManager::handle_artifact_click(i32 side, i32 id, bool right_click)
     hero* ourHero = m_heroes[side];
     type_artifact old_artifact = ourHero->get_artifact(slot);
 
-    // A right click on the equipment of a hero the player cannot change
-    // (an allied computer hero, or the other player's hero in a network
-    // trade) does nothing in the HD edition. The game offers to assemble
-    // or take apart a combination artifact of that hero too.
-    if (gHDOptions.active && right_click && !CanModHero(side))
+    // The equipment of a hero the player cannot change (an allied computer
+    // hero, or the other player's hero in a network trade) a right click only
+    // describes. The game offers to assemble or take apart a combination
+    // artifact of that hero too; the HD mod does nothing at all.
+    if (gHDOptions.active && right_click && !CanModHero(side)) {
+        if (holding_artifact.type == eArtifactNone && old_artifact.type != eArtifactNone
+            && old_artifact.type != eArtifactSpellbook)
+            ourHero->ViewArtifact(old_artifact, right_click);
         return;
+    }
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
@@ -2421,16 +2415,17 @@ i32 swapManager::Main(message& msg)
         }
     }
 
-    if (TSwapWindow::HasHDControls())
+    if ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
+        && TSwapWindow::HasHDControls())
     {
-        ShowHDRolloverText(msg);
-        if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
-            m_parent->ShowModifierFaces(msg.id == MESSAGE_KEY_DOWN, msg.qualifier);
+        UpdateHDRolloverText(msg.qualifier);
+        m_parent->ShowModifierFaces(msg.qualifier);
     }
     // Q exchanges the armies and the artifacts (Shift: the backpacks
-    // only, Ctrl: the dolls only), when it is let go: in a line of chat too.
+    // only, Ctrl: the dolls only).
     if (msg.id == MESSAGE_KEY_UP && msg.codeX == KEYCODE_Q
-        && TSwapWindow::HasHDControls() && CanModBoth())
+        && TSwapWindow::HasHDControls() && !m_parent->m_chatEdit->focus
+        && CanModBoth())
     {
         m_heroes[kSwapSelectLeft]->heroArmy.SwapArmies(m_heroes[kSwapSelectRight]->heroArmy);
         ExchangeArtifacts(msg.qualifier);
@@ -2886,7 +2881,7 @@ i32 swapManager::Main(message& msg)
             if (msg.codeY == gpWindowManager->lastHover)
                 return MESSAGE_DISPATCH_CONSUME;
             gpWindowManager->lastHover = msg.codeY;
-            SetRolloverText(msg.codeY);
+            SetRolloverText(msg.codeY, msg.qualifier);
             break;
         }
     }
@@ -2911,7 +2906,7 @@ i32 swapManager::ExitSwapManager(message& msg)
 
 // The status line and the chat editor occupy the same rectangle.
 // Leave the line alone while the player types a message.
-void swapManager::SetRolloverText(i32 codeY)
+void swapManager::SetRolloverText(i32 codeY, i32 qualifier)
 {
     i32 index;
     if (m_parent->m_chatEdit->focus)
@@ -3080,9 +3075,12 @@ void swapManager::SetRolloverText(i32 codeY)
         break;
     }
 
-    default:
-        strcpy(gText, "");
+    default: {
+        const char* hdText = TSwapWindow::HasHDControls()
+            ? GetHDRolloverText(codeY, qualifier) : NULL;
+        strcpy(gText, hdText ? hdText : "");
         break;
+    }
     }
     ShowRolloverText(gText);
 }

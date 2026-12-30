@@ -402,10 +402,7 @@ const double PORTRAIT_SHARPENING = 0.14;
 const i32 PORTRAITS_PER_TOWN = 2;
 
 // A frame of one of the game's portrait sets at the queue's size, or NULL
-// when the set has no such frame. The HD mod reduces a whole set in one
-// go, drawing each frame over the ones before it, so a portrait's few
-// transparent pixels show the portraits in front of it in the set (the
-// Pikeman's pike has some). Hence every frame up to this one is drawn.
+// when the set has no such frame.
 Bitmap16Bit* MakeQueuePortrait(const char* spriteName, i32 frame)
 {
     CSprite* sprite = ResourceManager::GetSprite(spriteName);
@@ -417,8 +414,7 @@ Bitmap16Bit* MakeQueuePortrait(const char* spriteName, i32 frame)
         const i32 height = sprite->GetHeight();
         Bitmap16Bit full(width, height);
         full.FillRect(0, 0, width, height, 0);
-        for (i32 drawn = 0; drawn <= frame; drawn++)
-            sprite->Draw(0, drawn, 0, 0, width, height, &full, 0, 0, false, true);
+        sprite->Draw(0, frame, 0, 0, width, height, &full, 0, 0, false, true);
 
         std::vector<u32> from(width * height);
         std::vector<u32> to(TQueuePortraits::WIDTH * TQueuePortraits::HEIGHT);
@@ -442,28 +438,6 @@ Bitmap16Bit* MakeQueuePortrait(const char* spriteName, i32 frame)
     }
     ResourceManager::Dispose(sprite);
     return portrait;
-}
-
-// The HD mod draws its reduced portraits with colour 3 as the transparent
-// one. Among 16-bit colours that is a very dark blue which some portraits
-// have, and the cell's background shows there.
-void DrawQueuePortrait(const Bitmap16Bit& portrait, Bitmap16Bit& screen,
-                       i32 left, i32 top)
-{
-    const u16 transparent = 3;
-    const i32 width = min(portrait.GetWidth(), screen.GetWidth() - left);
-    const i32 height = min(portrait.GetHeight(), screen.GetHeight() - top);
-    if (TrueColorScreen()) {
-        portrait.Draw(0, 0, width, height, &screen, left, top, false);
-        return;
-    }
-    for (i32 y = max(0, -top); y < height; y++) {
-        for (i32 x = max(0, -left); x < width; x++) {
-            const u16 pixel = *portrait.GetMap(x, y);
-            if (pixel != transparent)
-                *screen.GetMap(left + x, top + y) = pixel;
-        }
-    }
 }
 }
 
@@ -574,7 +548,8 @@ void TBattleQueueCell::Draw() const
     if (m_stack) {
         const Bitmap16Bit* portrait = m_portraits->Get(m_type);
         if (portrait)
-            DrawQueuePortrait(*portrait, *screen, left + insideX, top + insideY);
+            portrait->Draw(0, 0, portrait->GetWidth(), portrait->GetHeight(),
+                           screen, left + insideX, top + insideY, false);
         Bitmap816* strip = m_neutralStrip;
         if (m_player >= 0) {
             strip = m_ownerStrip;

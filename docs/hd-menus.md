@@ -19,9 +19,8 @@ back up.
 
 - A click on a folder row, or Enter while it is selected, opens it.
 - A folder row shows no map details, and Begin and Load wait for a file.
-  Its size is shown as "All". In the saved-game lists it lights a
-  difficulty that means nothing: as in the HD mod, that of the game the
-  program had when it first showed a list (Easy just after the start).
+  Its size is shown as "All", and in the saved-game lists no difficulty is
+  lit.
 - Each folder remembers the row last selected in it until the game is
   closed; a folder opened for the first time selects its newest file.
 - New Game and the saved-game lists each reopen in the folder of the last
@@ -269,9 +268,8 @@ as in the HD mod.
 With `HD+` on, in a single-player or hot-seat game on a new random map:
 
 - Once a town is chosen for a computer player, the arrows beside the hero
-  choose its hero too. As in the HD mod the choice is only shown, and keeps
-  that hero out of the map's prisons: the computer player still starts with
-  a hero drawn at random, but on a [mirrored map](#mirrored-maps).
+  choose its hero too. The computer player starts with that hero, who is
+  kept out of the map's prisons.
 - The hero arrows pass over the hero another seat with the same town has, a
   computer's too.
 - The towns, heroes and starting bonuses chosen for the computer players come
@@ -350,14 +348,13 @@ naming it.
 - With `HD+` on, after a game started on a newly generated random map
   (single player and hot seat), Restart asks instead of "Are you sure?":
   **RESTART** plays the same map again, **GENERATE NEW** makes a new map
-  from the same set-up (players, size, levels, counts, water, teams,
-  template and roads; the monster strength is the one remembered) and
-  starts it at once, **X** cancels. Loading a game ends the offer until
+  from the same set-up (players, size, levels, counts, water, monster
+  strength, teams, template and roads) and starts it at once, **X** cancels. Loading a game ends the offer until
   the next new random map. The window has HD's own buttons, golden plates
   with captions in a Windows font (`GldBtn.bmp`, `ncs75.otf` and
-  `icons.otf` in `Common`); no key presses them. Without the plate's
-  picture the game's text buttons stand there, with R for Restart and Esc
-  for X; without the fonts the captions are in Times New Roman.
+  `icons.otf` in `Common`); R, G and Esc press them. Without the plate's
+  picture the game's text buttons stand there; without the fonts the
+  captions are in Times New Roman.
 
 ### Leaving a network game's set-up
 

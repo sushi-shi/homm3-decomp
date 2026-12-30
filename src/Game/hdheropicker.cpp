@@ -487,6 +487,7 @@ private:
         return id >= RANDOM_HERO_ID && id < FIRST_HERO_ID + m_player.m_availableHeroesCount;
     }
     THeroID Portrait(i32 heroIndex);
+    std::string Name(i32 heroIndex);
     void ShowChoices();
     void MoveFrame(i32 frameId, i32 cellId);
     void ShowTown(TTownType town);
@@ -607,6 +608,16 @@ THeroID TTownHeroPicker::Portrait(i32 heroIndex)
     return portrait;
 }
 
+// The same for the name, which a map can change too.
+std::string TTownHeroPicker::Name(i32 heroIndex)
+{
+    const i32 taken = m_player.m_heroIndex;
+    m_player.m_heroIndex = heroIndex;
+    const std::string name = m_window.GetHeroName(m_pos);
+    m_player.m_heroIndex = taken;
+    return name;
+}
+
 // The chosen town's heroes, and the frames round the choices.
 void TTownHeroPicker::ShowChoices()
 {
@@ -654,8 +665,9 @@ void TTownHeroPicker::ShowHero(i32 heroIndex)
         ShowStartingHeroCard(*shown);
         return;
     }
+    const std::string name = Name(heroIndex);
     CHeroDlg popup(true);
-    popup.CreateWin(m_window.HeroPix[Portrait(heroIndex)], shown->name,
+    popup.CreateWin(m_window.HeroPix[Portrait(heroIndex)], name.c_str(),
                     m_window.heroSpecificAbility, id,
                     shown->GetSpecificAbilityTextShort(), shown->get_class_name());
     popup.DoModal(false);

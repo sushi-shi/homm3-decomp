@@ -38,7 +38,7 @@ public:
     void EnableGiveButtons(i32 side, bool enable);
     // The faces of the move and artifact buttons follow the modifiers; to
     // be called for every key.
-    void ShowModifierFaces(bool keyDown, i32 qualifier);
+    void ShowModifierFaces(i32 qualifier);
 
 private:
     void ArrangeHDLayout(hero* heroes[], bool tall);
@@ -303,7 +303,8 @@ private:
     // A right click on a backpack place of a hero the player may change.
     bool OnHDBackpackRightClick(i32 side, i32 index);
     bool OnHDMiddleRelease(const message& msg);
-    void ShowHDRolloverText(const message& msg);
+    // The status line follows the modifiers over an HD button.
+    void UpdateHDRolloverText(i32 qualifier);
     // The status line text of an HD button, NULL for other widgets and for
     // the button under an empty slot.
     const char* GetHDRolloverText(i32 codeY, i32 qualifier) const;
@@ -319,7 +320,7 @@ public:
     void SwapMons();
     void ViewMon();
 private:
-    void SetRolloverText(i32 codeY);
+    void SetRolloverText(i32 codeY, i32 qualifier);
     void ShowRolloverText(const char* text);
 public:
     void Update();

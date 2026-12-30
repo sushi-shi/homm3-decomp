@@ -38,7 +38,7 @@ private:
     static i32 show_underground(message& msg);
 
     i32 convertID2HelpID(i32 id) const;
-    void update_radar(i32 mrx, i32 mry, double fRadarDivisor);
+    void update_radar(i32 mrx, i32 mry, float fRadarDivisor);
     void update_view_world(message& msg);
 };
 

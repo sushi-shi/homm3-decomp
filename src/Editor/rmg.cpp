@@ -3813,8 +3813,15 @@ type_random_map_generator::type_random_map_generator(
     memcpy(m_teamOfColour, request.m_teamOfColour, sizeof(m_teamOfColour));
     m_reservesStartingHeroes = request.m_reservesStartingHeroes;
     memset(m_reservedHeroes, 0, sizeof(m_reservedHeroes));
+    memset(m_fixedHumanPlayers, 0, sizeof(m_fixedHumanPlayers));
     for (i32 seat = 0; seat < kNumPlayers; ++seat) {
-        m_fixedHumanPlayers[seat] = request.m_isHumanSeat[seat] ? 1 : 0;
+        // On a mirrored map the generator sees one colour of each pair of
+        // seats. The HD mod takes the seat's number for it, so that a person
+        // from the fifth seat on would have no place on the map.
+        if (request.m_isHumanSeat[seat]) {
+            u8& fixed = m_fixedHumanPlayers[m_mirrored ? seat / MIRROR_COPIES : seat];
+            fixed = static_cast<u8>(fixed | (m_mirrored ? 1 << (seat % MIRROR_COPIES) : 1));
+        }
         m_townChoices[seat] = request.m_townChoices[seat];
         const THeroID chosen = request.m_heroChoices[seat];
         if (chosen >= 0 && chosen < kNumHeroes) {
@@ -10131,7 +10138,9 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     }
 
     for (index = 0; index < kNumPlayers; ++index) {
-        if (m_fixedHumanPlayers[index]) {
+        if (m_mirrored
+                ? (m_fixedHumanPlayers[index / MIRROR_COPIES] >> (index % MIRROR_COPIES)) & 1
+                : m_fixedHumanPlayers[index]) {
             strcat(
                 description,
                 ", ");
@@ -10233,8 +10242,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     }
 
     // From here on both levels count: the colours above become the even
-    // numbers, and each has its twin next to it. The colours from the fifth
-    // on are lost, as in HD.
+    // numbers, and each has its twin next to it.
     if (m_mirrored) {
         for (index = kNumPlayers / MIRROR_COPIES - 1; index >= 0; --index) {
             canBeHuman[MIRROR_COPIES * index + MIRROR_TWIN]

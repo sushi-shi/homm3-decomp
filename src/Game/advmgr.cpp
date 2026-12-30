@@ -1749,15 +1749,10 @@ bool HasHDRadar()
     return gScreen.highResolutionLayout || TrueColorScreen();
 }
 
-double RadarPixelsPerTile()
+// On a large map a little less than 4/3. A little more, which the HD mod gets
+// from its division, gives every fourth pixel the tile before its own.
+float RadarPixelsPerTile()
 {
-    // HD divides, and the float it keeps is a little too large on a large
-    // map: every fourth pixel of the radar gives the tile before its own.
-    if (HasHDRadar()) {
-        // volatile: Visual C++ would keep more digits than a float has.
-        volatile float perTile = static_cast<float>(ADVENTURE_RADAR_SIZE) / MAP_HEIGHT;
-        return perTile;
-    }
     switch (MAP_HEIGHT) {
     case MAP_DIMENSION_SMALL:
         return 4.0f;
@@ -1779,7 +1774,7 @@ void advManager::ProcessRadarSelect(const message& msg)
 
     DemobilizeCurrHero();
 
-    const double fRadarDivisor = RadarPixelsPerTile();
+    const float fRadarDivisor = RadarPixelsPerTile();
 
     i32 rx = static_cast<i32>(
         (msg.mouseX - advWindow->RadarWidget->x) / fRadarDivisor);
@@ -8755,9 +8750,7 @@ void advManager::ProcessHDKey(const message& msg, bool keyTaken)
         }
         break;
     case KEYCODE_F5:
-        // Not at the pointer: the HD mod takes the place from the key's
-        // message, which holds the key's Windows code (116) and 0 there.
-        QuickMenu(VK_F5, 0);
+        QuickMenu(x, y);
         break;
     }
 

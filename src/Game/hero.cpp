@@ -1691,10 +1691,9 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move, bool behindScreen)
     }
     if (player->currHero == id) {
         player->currHero = eHeroNone;
-        // With HD+ the hero of the player at this screen, on turn or not.
-        if (InformedPlayer() == playerOwner)
+        if (giCurPlayer == playerOwner)
             gpAdvManager->cursorVisible = false;
-        if (oldOwner == InformedPlayer())
+        if (oldOwner == giCurPlayer)
             gpAdvManager->bCurHeroMobile = false;
     }
     // The map updates its hero list when it is shown again. With HD+ the
@@ -1850,8 +1849,8 @@ void hero::ApplyBattleLossTemps()
 }
 
 // The army is not the hero's to put back: it may have fought for a town.
-// The flags that name the map visits behind the morale and luck bonuses
-// stay cleared, as in the HD edition; the bonuses themselves return.
+// The flags name the map visits behind the morale and luck bonuses, and
+// keep the hero from having them twice.
 void hero::UndoBattle(const hero& before)
 {
     i32 i;
@@ -1881,6 +1880,7 @@ void hero::UndoBattle(const hero& before)
     waterWalkLevel = before.waterWalkLevel;
     moraleBonus = before.moraleBonus;
     luckBonus = before.luckBonus;
+    flags = before.flags;
 }
 
 static TSecondarySkill get_skill_award(const hero* current_hero,
@@ -4116,11 +4116,10 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
         MemError();
     SetWinText(heroWin, WIN_TEXT_HERO);
 
-    // A dismissed hero must stand on its cell. The HD edition opens this
-    // screen from the level-up window too, in the middle of a visit: the hero
-    // is then no longer the active one, and the next Enter on the map only
-    // selects the hero again.
-    if (gpCurPlayer->IsLocalHuman()
+    // A dismissed hero must stand on its cell. The level-up window's hero
+    // cannot be dismissed, and may be in the middle of a visit: on the cell
+    // the hero would hide the object that is being visited.
+    if (!g_heroScreenFromLevelUp && gpCurPlayer->IsLocalHuman()
         && gpCurPlayer->currHero == gpHVHero->id) {
         NewmapCell* cell = gpAdvManager->GetCell(gpHVHero->get_location());
         if (cell->type != HERO || !cell->is_trigger)

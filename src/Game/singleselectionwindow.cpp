@@ -93,9 +93,7 @@ static std::string g_savedGameFolder;
 static std::map<std::string, i32> g_folderRows;
 
 // HD+'s restart of a random map (RandomMapRestartOffered): the set-up of
-// the last newly generated random map, kept from its start. The monster
-// strength is not kept: a new map takes whatever the window starts with,
-// the strength last remembered.
+// the last newly generated random map, kept from its start.
 struct TRandomMapRestart {
     bool armed;
     bool regenerate;
@@ -106,6 +104,7 @@ struct TRandomMapRestart {
     i32 computerPlayers;
     i32 computerTeams;
     i32 water;
+    i32 monsterStrength;
     CNetPlayerHandlerPlayer humans[kNumPlayers];
     CNetPlayerHandlerPlayer computers[kNumPlayers];
     u8 teamOfColour[kNumPlayers];
@@ -5148,15 +5147,13 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
 {
     if (map >= static_cast<i32>(SelectionHeaders.size()))
         return;
-    // A folder's row is selected without changing the game but for the
-    // difficulty: the description empties, the size shown is "All", Begin
-    // and Load wait for a file, and a save starts from an empty name.
+    // A folder's row is selected without changing the game: the description
+    // empties, the size shown is "All", Begin and Load wait for a file, and a
+    // save starts from an empty name.
     if (!m_randomMapSelected && IsFolderRow(map)) {
         mapChanged = currentMap != map || saveGameMode;
         currentMap = map;
         m_currentHeader = &SelectionHeaders[map];
-        if (loadGameMode || saveGameMode)
-            lastDiff = m_currentHeader->m_setup.difficulty;
         UpdateGameVars();
         m_descriptionWidget->set_text("");
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
@@ -5301,7 +5298,10 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
     if (ShowsFolders() && !saveGameMode && !m_randomMapSelected)
         RememberRow();
     if (bUpdate) {
-        if (mapChanged) {
+        // The original draws only the list again when it scrolls, and the
+        // selected map's texts over themselves, so that their shadows get
+        // darker each time. The HD edition's wheel would show it.
+        if (mapChanged || HDScenarioExtensions()) {
             DrawWindow(false);
         } else {
             widget* temp = GetWidget(SCENARIO_BACKGROUND_ID);
@@ -5411,6 +5411,9 @@ void TSingleSelectionWindow::SetDifficultyHiLite()
         msg.codeY = i;
         GetWidget(i)->Main(msg);
     }
+    // A folder among the saved games has none.
+    if ((loadGameMode || saveGameMode) && !m_randomMapSelected && IsFolderRow(currentMap))
+        return;
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.codeY = EASY_ID + gpGame->sSetup.difficulty;
     BroadcastMessage(msg);
@@ -5420,7 +5423,7 @@ void TSingleSelectionWindow::SetDifficultyHiLite()
 // pair move those of the second as well, which has no arrows of its own.
 void TSingleSelectionWindow::StepTwinSeat(const message& msg, i32 seat)
 {
-    if (!HasMirrorTemplate() || TMirroredMap::IsTwin(seat))
+    if (!m_randomMapSelected || !HasMirrorTemplate() || TMirroredMap::IsTwin(seat))
         return;
     message next = msg;
     ++next.codeY;
@@ -7536,7 +7539,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(i32 pos)
             // to choose from, takes the town and hero along.
             // With a mirrored template town, hero and bonus stay with the
             // seat instead.
-            const bool seatsKeepChoices = HasMirrorTemplate();
+            const bool seatsKeepChoices = m_randomMapSelected && HasMirrorTemplate();
             if (seatsKeepChoices)
                 netPlayerHandler.LeaveChoicesToSeats();
             netPlayerHandler.SetNextPlayer(pos,
@@ -7566,7 +7569,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(i32 pos)
                 }
                 setup->playerPos[player->m_playerPos] = setup->playerPos[pos];
                 setup->playerPos[pos] = pos;
-                if (HasMirrorTemplate()) {
+                if (m_randomMapSelected && HasMirrorTemplate()) {
                     netPlayerHandler.LeaveChoicesToSeats();
                     player->m_playerPos = pos;
                     netPlayerHandler.TakeChoicesOfSeats();
@@ -7690,6 +7693,7 @@ bool TSingleSelectionWindow::OnBeginGame()
             restart.computerPlayers = m_computerPlayerCount;
             restart.computerTeams = m_computerTeamCount;
             restart.water = m_waterContent;
+            restart.monsterStrength = m_monsterStrength;
             std::copy(netPlayerHandler.m_humanPlayers,
                       netPlayerHandler.m_humanPlayers + kNumPlayers, restart.humans);
             std::copy(netPlayerHandler.m_computerPlayers,
@@ -7871,7 +7875,7 @@ void TSingleSelectionWindow::TakeTown(i32 pos, TTownType town)
 void TSingleSelectionWindow::TakeHero(i32 pos, i32 heroIndex)
 {
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
-    if (!player && HasMirrorTemplate())
+    if (!player && m_randomMapSelected && HasMirrorTemplate())
         player = netPlayerHandler.GetCompPlayerInPos(pos);
     if (!player || player->m_heroIndex == heroIndex)
         return;
@@ -7946,12 +7950,13 @@ bool RandomMapRestartOffered()
 }
 
 // The choice of a random map's restart: two buttons and a close button in
-// one row, HD's own plates, which no key presses.
+// one row, HD's own plates.
 //
 //     +-------------------------------------------------+
 //     |   [     RESTART     ] [   GENERATE NEW   ] [ X ]  |
 //     +-------------------------------------------------+
 //         37                  245                453
+//   key   R                   G                  Esc
 //
 // Without HD's picture of the plate the game's text buttons stand there.
 class TRandomMapRestartDialog : public TDialogBox {
@@ -7992,11 +7997,11 @@ public:
         if (THDButton::HasPlate()) {
             const i32 captionHeight = THDButton::CaptionHeight();
             Add(new THDButton(MARGIN, MARGIN, PLATE_WIDTH, PLATE_HEIGHT, RESTART_ID, restart,
-                              THDButton::TEXT_FACE, captionHeight));
+                              THDButton::TEXT_FACE, captionHeight, KEYCODE_R));
             Add(new THDButton(GENERATE_X, MARGIN, PLATE_WIDTH, PLATE_HEIGHT, GENERATE_ID, generate,
-                              THDButton::TEXT_FACE, captionHeight));
+                              THDButton::TEXT_FACE, captionHeight, KEYCODE_G));
             Add(new THDButton(CLOSE_X, MARGIN, CLOSE_PLATE_WIDTH, PLATE_HEIGHT, CLOSE_ID, "1",
-                              THDButton::SYMBOL_FACE, THDButton::SYMBOL_HEIGHT));
+                              THDButton::SYMBOL_FACE, THDButton::SYMBOL_HEIGHT, KEYCODE_ESCAPE));
             return;
         }
         const i32 buttonY = (height - TEXT_BUTTON_HEIGHT) / 2;
@@ -8006,8 +8011,8 @@ public:
             KEYCODE_R, widget::BUTTON, font::WHITE));
         Add(new textButton(width / 2 + TEXT_BUTTON_INSET, buttonY,
             TEXT_BUTTON_WIDTH, TEXT_BUTTON_HEIGHT, GENERATE_ID, "gspbutt.def",
-            generate, "smalfont.fnt", button::eButtonNormal, button::eButtonSelected, true, 0,
-            widget::BUTTON, font::WHITE));
+            generate, "smalfont.fnt", button::eButtonNormal, button::eButtonSelected, true,
+            KEYCODE_G, widget::BUTTON, font::WHITE));
         Add(new textButton(width - (TEXT_BUTTON_INSET + CLOSE_BUTTON_WIDTH), 18,
             CLOSE_BUTTON_WIDTH, TEXT_BUTTON_HEIGHT, CLOSE_ID, "GSPBUT2.DEF", "X",
             "smalfont.fnt", button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ESCAPE,
@@ -8076,6 +8081,7 @@ bool TSingleSelectionWindow::Regenerate()
     m_computerPlayerCount = restart.computerPlayers;
     m_computerTeamCount = restart.computerTeams;
     m_waterContent = restart.water;
+    m_monsterStrength = restart.monsterStrength;
     std::copy(restart.humans, restart.humans + kNumPlayers, netPlayerHandler.m_humanPlayers);
     std::copy(restart.computers, restart.computers + kNumPlayers,
               netPlayerHandler.m_computerPlayers);
@@ -8369,9 +8375,8 @@ bool TSingleSelectionWindow::CanChooseHero(i32 gamePos)
         return false;
     if (GetDisplayTown(gamePos) == eTownNeutral)
         return false;
-    // The hero chosen for a computer player is shown and kept out of
-    // the map's prisons, but as in HD the player does not start with it:
-    // BeginNewGame hands on the choices of human players only.
+    // The hero chosen for a computer player is kept out of the map's
+    // prisons, and the player starts with it (game::start_map).
     if (!player->IsHuman())
         return PicksComputerHeroes();
     if (slotAtt->GenerateHero)
@@ -8574,24 +8579,20 @@ void TSingleSelectionWindow::ListFolders()
 // sequence; the same is done here, so that a list with folders leaves the
 // sequence where the mod's does. For the lists of saved games the mod
 // keeps the map as a save, made the first time a list is shown: from the
-// map itself, at Normal difficulty, when that is the list to load from,
-// else from the game as it stands. A selected folder shows that difficulty
-// for the rest of the session.
+// map itself when that is the list to load from, else from the game as it
+// stands.
 void TSingleSelectionWindow::SetUpFolderRows()
 {
-    enum { NOT_CHOSEN_YET = -1 };
-    static i32 savedRowDifficulty = NOT_CHOSEN_YET;
-    if (savedRowDifficulty < 0) {
-        savedRowDifficulty = gpGame->sSetup.difficulty;
-        if (loadGameMode) {
+    static bool savedRowMade = false;
+    if (!savedRowMade) {
+        savedRowMade = true;
+        if (loadGameMode)
             Random(eTownCastle, kNumTownTypes - 1);
-            savedRowDifficulty = GAME_DIFFICULTY_NORMAL;
-        }
     }
     if (!ShowsFolders())
         return;
     const bool saves = loadGameMode || saveGameMode;
-    const i32 difficulty = saves ? savedRowDifficulty : RememberedDifficulty();
+    const i32 difficulty = saves ? gpGame->sSetup.difficulty : RememberedDifficulty();
     for (size_t row = 0; row < m_folderRows.size(); ++row) {
         if (!saveGameMode)
             gpGame->SetupOrigData();
@@ -8837,7 +8838,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
         TTownType townType = GetDisplayTown(playerPos);
         widget* left = GetWidget(playerPos + TOWN_LEFT1_ID);
         widget* rite = GetWidget(playerPos + TOWN_RITE1_ID);
-        const bool twin = HasMirrorTemplate() && TMirroredMap::IsTwin(playerPos);
+        const bool twin = m_randomMapSelected && HasMirrorTemplate()
+            && TMirroredMap::IsTwin(playerPos);
         if (CanChooseTown(playerPos) && !twin) {
             left->enable(true);
             rite->enable(true);

@@ -1103,9 +1103,9 @@ static u32 TownScreenWindowType()
     return heroWindow::BACKDROP | heroWindow::SCREEN_BACKDROP;
 }
 
-// The town's chat line (HD edition) lies over the status line and waits for
-// Tab. Closed, it is an empty strip: a redraw of the whole town or a key
-// clears the status line until the pointer reaches something else.
+// The town's chat line (HD edition) lies over the status line and shows
+// only while the player types. Closed, it leaves the status line on the
+// screen and waits for Tab.
 class CTownChatEdit : public CGameChatEdit {
 public:
     CTownChatEdit(const bitmapBackedTextWidget& statusLine, i32 id)
@@ -1113,7 +1113,8 @@ public:
                         statusLine.height, CHAT_LINE_LIMIT, "", "smalfont.fnt",
                         font::WHITE, font::LEFT_JUSTIFIED,
                         statusLine.GetBackgroundName(), 0, id,
-                        widget::TEXT_ENTRY_WIDGET, 0, 7, 5)
+                        widget::TEXT_ENTRY_WIDGET, 0, 7, 5),
+          m_statusLine(statusLine)
     {
     }
 
@@ -1124,11 +1125,22 @@ public:
         return CGameChatEdit::Main(msg);
     }
 
+    virtual void Draw() const
+    {
+        if (focus)
+            CGameChatEdit::Draw();
+        else
+            m_statusLine.Draw();
+    }
+
     virtual void SendChat(const char* text, i32 toWho)
     {
         ::SendChat(text, toWho);
         SendChatCleanup();
     }
+
+private:
+    const bitmapBackedTextWidget& m_statusLine;
 };
 
 TTownScreenWindow::TTownScreenWindow()
@@ -4540,9 +4552,6 @@ void townManager::DoPortalOfSummoning()
 //   Freelancer's Guild, Magic University     o
 //   Skeleton Transformer                     o
 //   Blacksmith, Ballista Yard
-//   Inferno's Fort, as HD has it
-//
-// An Inferno's Castle Gate stays open.
 bool townManager::RefusesBuilding(const message& msg) const
 {
     if (!gHDOptions.hdPlus || msg.id != MESSAGE_WIDGET
@@ -4557,8 +4566,7 @@ bool townManager::RefusesBuilding(const message& msg) const
             && (type == eTownStronghold || type == eTownConflux))
         || (building == EXTRA_1_ID && type == eTownNecropolis);
     if (!ownTurnOnly && building != BLACKSMITH_ID
-        && !(building == EXTRA_1_ID && type == eTownStronghold)
-        && !(building == CASTLE_FORT_ID && type == eTownInferno))
+        && !(building == EXTRA_1_ID && type == eTownStronghold))
         return false;
     if (currTown->occupyingHero != eHeroNone
         && gpGame->GetHero(currTown->occupyingHero)->playerOwner
@@ -4790,8 +4798,11 @@ i32 townManager::Main(message& msg)
         DrawTown(1, 1, false);
     }
 
-    // The chat line reports each key pressed in it as a click on itself.
-    if (msg.id == MESSAGE_WIDGET && msg.codeY == TTownScreenWindow::CHAT_EDIT_ID)
+    // While the player types a chat line the keys are no commands. The
+    // line reports each letter as a click on itself.
+    if ((msg.id == MESSAGE_WIDGET && msg.codeY == TTownScreenWindow::CHAT_EDIT_ID)
+        || ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
+            && townWindow->IsTyping()))
         return MESSAGE_DISPATCH_CONSUME;
     if (HandlePanelButton(msg))
         return MESSAGE_DISPATCH_CONSUME;
@@ -6154,7 +6165,8 @@ void townManager::CycleOutline(const i32 objectIndex, const i32 x, const i32 y,
     const i32 kFirstCycleColor = 128;
     const i32 kEndCycleColor = 135;
     const i32 kOutlineColor = 96;
-    u16 saved = pal.Palette[kOutlineColor];
+    const u16 saved = pal.Palette[kOutlineColor];
+    const u32 saved32 = pal.Palette32[kOutlineColor];
     // The HD edition shows each colour for two passes of 50 ms instead of
     // one of 100 ms, and a key or mouse button pressed meanwhile ends the
     // cycle at once (the input stays queued for the town screen).
@@ -6179,10 +6191,8 @@ void townManager::CycleOutline(const i32 objectIndex, const i32 x, const i32 y,
         }
     }
 
-    // With 32-bit pixels the outline keeps the last colour of the cycle:
-    // only its 16-bit colour is put back. The HD edition's true colour
-    // does so, and the game keeps that look.
     pal.Palette[kOutlineColor] = saved;
+    pal.Palette32[kOutlineColor] = saved32;
 
     DrawTown(0, 1, true);
 
@@ -6644,20 +6654,16 @@ void TTavernWindow::ShowInvitation()
     const THeroID invited = gTavernInvitation.Chosen();
     m_invitePortrait->SetImage(invited == eHeroNone
                                ? "HPSRAND4.PCX"
-                               : akHeroTraits[invited].m_small_portrait_name);
-    // Only the text and the portrait are drawn again, as in the HD mod. The
-    // arrow's pressed picture has three pixels that its normal one leaves
-    // transparent; they stay dark until the whole window is drawn.
+                               : akHeroTraits[gpGame->GetHero(invited)->portrait]
+                                     .m_small_portrait_name);
     SetRolloverText(INVITE_PORTRAIT_ID);
-    m_invitePortrait->Draw();
-    gpWindowManager->UpdateScreen(x, y, width, height);
+    DrawWindow(true);
 }
 
 // The invitation row's controls: the arrows (and the wheel, anywhere
 // over the window) step through the candidates, a right click on the
 // portrait shows the hero, and any click on one of the offers makes the
-// list again for that offer's place. WindowHandler turns the keys 1 and 2
-// into such a click only afterwards.
+// list again for that offer's place.
 i32 TTavernWindow::HandleInvitation(message& msg)
 {
     if (msg.id == MESSAGE_MOUSE_WHEEL) {
@@ -6732,13 +6738,7 @@ i32 TTavernWindow::WindowHandler(message& msg)
 
     playerData* thisPlayer = gpGame->GetLocalPlayer();
 
-    if (m_invitePortrait && TTavernInvitation::Offered()
-        && HandleInvitation(msg) == MESSAGE_DISPATCH_CONSUME)
-        return MESSAGE_DISPATCH_CONSUME;
-
-    // Keys 1 and 2 choose the first and second hero (HD edition). Unlike
-    // a click on the hero, they leave the invitation as it is, with the
-    // list made for the other offer: HD's invitation row never sees them.
+    // Keys 1 and 2 choose the first and second hero (HD edition).
     if (msg.id == MESSAGE_KEY_DOWN && gHDOptions.active
         && (msg.codeX == KEYCODE_1 || msg.codeX == KEYCODE_2)) {
         const i32 portrait = msg.codeX == KEYCODE_1 ? RECRUIT_0_ID : RECRUIT_1_ID;
@@ -6748,6 +6748,10 @@ i32 TTavernWindow::WindowHandler(message& msg)
         msg.codeY = portrait;
         msg.window = this;
     }
+
+    if (m_invitePortrait && TTavernInvitation::Offered()
+        && HandleInvitation(msg) == MESSAGE_DISPATCH_CONSUME)
+        return MESSAGE_DISPATCH_CONSUME;
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
@@ -8518,11 +8522,8 @@ bool townManager::HandleHDKey(message& msg)
         DoHall();
         return true;
     }
-    // The chat line takes the letters of the other keys, which act when they
-    // are pressed. These act when they are let go: typing an H opens the hall.
-    if (!townWindow->IsTyping()
-        && (msg.codeX == KEYCODE_S
-            || (msg.codeX == KEYCODE_SPACE && !gHDOptions.townSpaceAsEnter))) {
+    if (msg.codeX == KEYCODE_S
+        || (msg.codeX == KEYCODE_SPACE && !gHDOptions.townSpaceAsEnter)) {
         if (ownTurn)
             MoveOrSwapHeroes();
         ClearArmySelection();

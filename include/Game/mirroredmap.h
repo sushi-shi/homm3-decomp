@@ -28,8 +28,7 @@ struct TMirroredMap {
     TMirrorPortals portals;
 
     // The heroes chosen in the set-up window for the map just made, by
-    // colour. The computer players get theirs too, which they do not on
-    // other maps.
+    // colour, the computer players' too.
     bool justMade;
     THeroID chosenHeroes[kNumPlayers];
 
@@ -66,8 +65,7 @@ struct TMirroredMap {
     void MirrorNeutralTown(i32 townId);
 
 private:
-    // The rolls are free, noted for the twin, or the ones noted. The last
-    // draw of recruits decides how it goes on after it.
+    // The rolls are free, noted for the twin, or the ones noted.
     enum EArmyRolls { ROLLS_FREE, ROLLS_NOTED, ROLLS_REPEATED };
     EArmyRolls m_rolls;
     // The tavern's offer whose rolls are asked for now. MirrorArmy notes its

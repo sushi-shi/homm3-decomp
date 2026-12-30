@@ -73,6 +73,19 @@ help text and its list of turn timers under the players; both are \
 multiplayer rules our game does not have, so it keeps the original's \
 panel."""
 
+[[pictures]]
+files = ["1024x768-mode*/menus/scenario-list-wheel.png"]
+areas = [[727, 116, 99, 9], [584, 401, 224, 12], [583, 460, 191, 43],
+         [565, 558, 41, 9], [820, 558, 29, 9]]
+reason = """A slip of the original that the mod's wheel shows: each notch \
+draws the selected map's texts over themselves, and their shadows get \
+darker."""
+
+[[pictures]]
+files = ["800x600-mode*/menus/scenario-list-wheel.png"]
+areas = [[471, 413, 1, 6]]
+reason = "The same."
+
 # -------------------------------------------------------- adventure map
 
 [[pictures]]
@@ -90,9 +103,7 @@ glitter in the wood."""
 files = ["1024x768-mode*/adventure-map.png",
          "1024x768-mode*/advmap/map.png",
          "1024x768-mode*/advmap/quick-menu*.png",
-         "1024x768-mode*/advmap/map-grid.png",
          "1024x768-mode*/advmap/map-grid-on.png",
-         "1024x768-mode*/advmap/map-dragged.png",
          "1024x768-mode*/screen-art/map.png"]
 areas = [[208, 236, 84, 110], [380, 300, 30, 16], [313, 402, 42, 56],
          [441, 431, 84, 98], [517, 207, 20, 17]]
@@ -120,6 +131,24 @@ areas = [[308, 286, 84, 110], [480, 350, 30, 16], [413, 452, 42, 56],
          [541, 481, 84, 98], [617, 257, 20, 17]]
 reason = """The same objects in another phase, on the map dragged by \
 100, 50."""
+
+[[pictures]]
+files = ["1024x768-mode*/advmap/quick-menu.png"]
+areas = [[116, 0, 112, 216], [400, 300, 112, 216]]
+reason = """The mod's slip: it takes the place of F5's quick menu from the \
+key's message, where 116 is the key. Ours opens at the pointer."""
+
+[[pictures]]
+files = ["800x600-mode*/radar/clicked.png"]
+areas = [[680, 86, 27, 24]]
+reason = """The mod's slip: a click on every fourth pixel of a large map's radar \
+goes to the square before the one shown there. Ours goes to that one, and the \
+frame stands a square further."""
+
+[[pictures]]
+files = ["800x600-mode*/radar/view-world.png"]
+areas = [[656, 64, 76, 70]]
+reason = "The frame of the view after the same click."
 
 # The movement test: the dwelling and the treasures in the west, the hero's
 # flag, the two monsters, the glitter in the wood, the windmill and the fire
@@ -489,7 +518,80 @@ areas = [[281, 110, 100, 120], [675, 110, 100, 120], [281, 243, 100, 120],
 reason = """The creatures of the seven dwellings in another phase of their \
 animation."""
 
+# Slips of the mod in the town's windows that our game does not repeat.
+
+[[pictures]]
+files = ["800x600-mode*/castle-gate/town.png",
+         "800x600-mode*/town-army/swapped.png",
+         "800x600-mode*/transformer/town.png"]
+areas = [[312, 558, 124, 13]]
+reason = """The mod's slip: its closed chat line is an empty strip over the \
+status line, and the text goes whenever the town is drawn again. Ours \
+stays."""
+
+[[pictures]]
+files = ["1024x768-mode*/town-art/thieves-guild.png"]
+areas = [[478, 665, 67, 13]]
+reason = "The town's status line under the guild's window, as above."
+
+[[pictures]]
+files = ["800x600-mode*/altar/scroll-in-hand.png"]
+areas = [[117, 134, 44, 44]]
+reason = """The mod's slip: no mark on a slot that fits the scroll in hand when \
+it holds a scroll itself."""
+
+[[pictures]]
+files = ["800x600-mode*/altar/all-but-scroll.png"]
+areas = [[115, 184, 94, 146], [379, 448, 43, 34], [398, 498, 6, 10]]
+reason = """The mod's slip: All Artifacts passes the artifact of the fifth slot \
+through the hand, and the marks for the scroll that is there, its picture and \
+its value go."""
+
+[[pictures]]
+files = ["800x600-mode*/altar/scroll-put-back.png"]
+areas = [[161, 542, 6, 10]]
+reason = """The mod's slip: the scroll took over the value of that artifact, \
+which goes off the total when the scroll is put back."""
+
+[[pictures]]
+files = ["800x600-mode*/altar/artifacts-again.png"]
+areas = [[143, 356, 217, 42]]
+reason = """The mod's slip: the wheel turned the hidden backpack while creatures \
+were offered."""
+
+[[pictures]]
+files = ["800x600-mode*/tavern-invite/invite-last.png"]
+areas = [[403, 488, 3, 3]]
+reason = """The mod's slip: three dark pixels of the pressed arrow stay beside \
+it until the window is drawn again."""
+
+[[pictures]]
+files = ["800x600-mode*/tavern-invite/second-offer.png"]
+areas = [[417, 476, 46, 30], [334, 529, 129, 13]]
+reason = """The mod's slip: the key 2 keeps the hero invited in place of the \
+first offer. With ours the invitation starts again, as after a click."""
+
 # --------------------------------------------------------------- battle
+
+[[pictures]]
+files = ["1024x768-mode*/combat/*.png", "1024x768-mode*/combat-spellbook/*.png"]
+areas = [[103, 616, 5, 19]]
+reason = """The mod's slip: it draws the panel's empty message strip once in \
+the wrong place, and these five columns of it stay beside the battle's \
+window."""
+
+[[pictures]]
+files = ["1024x768-mode*/combat/*.png"]
+areas = [[219, 643, 13, 14], [419, 643, 13, 14], [619, 643, 13, 14]]
+reason = """The mod's slip: the transparent pixels of the Pikeman's portrait in \
+the queue show the portraits before it in the set."""
+
+[[pictures]]
+files = ["1024x768-mode0/combat/*.png"]
+areas = [[241, 644, 2, 2], [441, 644, 2, 2], [641, 644, 2, 2],
+         [272, 642, 18, 18], [472, 642, 18, 18], [672, 642, 18, 18]]
+reason = """The mod's slip: a dark blue of the queue's portraits counts as \
+transparent in the 16-bit modes."""
 
 [[pictures]]
 files = ["1024x768-mode*/combat/battle.png",
@@ -579,13 +681,30 @@ areas = [[800, 600, 16, 28]]
 reason = """The pointer, a Windows cursor in the middle of the display: \
 the mod's display was saved without it."""
 
+# The edges of a filtered picture. Ours repeats the last pixels there.
+
 [[pictures]]
-files = ["800x600-mode5-on-1200x900/gdi-filters/filter-4.screen.png",
-         "800x600-mode5-on-1200x900/gdi-filters/filter-5.screen.png"]
-areas = [[1198, 0, 1, 1]]
-reason = """The mod reads a pixel past its enlarged picture here, and shows \
-another colour in each run. Ours takes black there, as the mod does in the \
-other rows. Filter 5 does not draw the first row and shows filter 4's."""
+files = ["800x600-mode5-on-1200x900/gdi-filters/filter-[1-5].screen.png"]
+areas = [[1197, 0, 3, 900], [0, 897, 1200, 3]]
+reason = """The mod's slip: its filters blend the last columns and rows with \
+the black beyond the picture, or leave them as the filter before drew them."""
+
+[[pictures]]
+files = ["800x600-mode5-on-1200x900/gdi-filters/filter-[35].screen.png"]
+areas = [[0, 0, 1200, 1], [0, 0, 1, 900]]
+reason = """The mod's slip: these two never draw the first row and column, \
+which show the filter before."""
+
+[[pictures]]
+files = ["1024x768-mode5-on-1600x1200/gdi-filters/filter-[35].screen.png"]
+areas = [[1596, 0, 3, 1]]
+reason = "The same first row."
+
+[[pictures]]
+files = ["800x600-mode6-on-1200x900/opengl-filters/filter-*.screen.png"]
+areas = [[1196, 0, 4, 900], [0, 897, 1200, 3]]
+reason = """The mod's slip: the filters blend the last columns and rows with \
+the empty part of its larger texture."""
 
 [[pictures]]
 files = ["800x600-mode5-on-1200x900/*.screen.png"]
