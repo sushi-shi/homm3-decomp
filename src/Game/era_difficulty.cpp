@@ -17,7 +17,6 @@
 #include "era_difficulty.h"
 #include "kbwin.h"
 #include "era_window.h"
-#include "era_neutral.h"
 #include "era_mixed.h"
 #include "era_setup.h"
 #include "remote.h"

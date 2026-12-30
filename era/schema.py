@@ -1590,19 +1590,6 @@ event("OfficerMenu",dict(step=officerStep, path=officerClass, faction=Range(0,8)
 event("OfficerSecret",dict(kind=Choice("kills click"), unlock=stock, number=integer, progress=stock),
       dict(unlock=stock, progress=stock, sound=Text(24), message=Text(420), picture=bool, unit=Range(0,196)),
       actions=True)
-# One stack that defends a place. "attacker" is a person's hero, "owned" a stack
-# of a player. A stack is asked for as the field is set up, after the placement and
-# in the first round, or once as it joins a running battle. Health grows after the
-# rank: by "fifteenths", then by each "percent".
-event("GuardForce",dict(day=amount,difficulty=Range(0,4),heroLevel=integer,object=integer,
-      subtype=integer,side=Range(0,1),human=bool,neutral=bool,ai=bool,unit=creatureId,
-      tier=Range(-1,7),faction=Range(-1,8),health=stock,shooter=bool,living=bool,options=challenge,
-      attacker=bool,stage=Choice("setup placed round joined"),owned=bool,
-      leader=bool,summoned=bool,original=integer),
-      dict(attack=amount,defense=amount,health=stock,speed=stat,
-           bless=bool,precision=bool,extra=Range(-1,69),mastery=Range(0,3),
-           mind=bool,fire=bool,spell=Range(-1,69),
-           casts=Range(0,1),fifteenths=amount,percent=Array(amount,2)))
 # A commander preview can have no field slot. For a live inspection,
 # reserve is this listener's own side and the stack includes current stats.
 event("StackDescription",dict(stack=battleStack, commander=bool, gear=gearDetails,

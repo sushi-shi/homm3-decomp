@@ -32,7 +32,6 @@
 #include "era_conversion.h"
 #include "era_profile.h"
 #include "era_maps.h"
-#include "era_neutral.h"
 #include "era_options.h"
 #include "era_rules.h"
 #include "era_garrison.h"

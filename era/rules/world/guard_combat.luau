@@ -101,51 +101,72 @@ local airShield = {
     U.ghostDragon, U.airElemental, U.stormElemental,
 }
 local antiMagic = {U.genie, U.masterGenie, U.efreeti, U.efreetSultan, U.ogreMage, U.santaGremlin}
-local function enchant(e: E.GuardForce, r: E.GuardForceResult)
-    r.bless = e.living
-    r.precision = e.shooter
-    r.mind = e.tier == 6
-    r.fire = (r.mind and e.faction == 3) or e.unit == U.hellBaron
-    if table.find(airShield, e.unit) then
-        r.extra = 28
-        r.mastery = 3
-    elseif table.find(antiMagic, e.unit) then
-        r.extra = 36
-        r.mastery = 2
-    elseif e.unit == U.fireElemental or e.unit == U.firebird then
-        r.extra = 29
-        r.mastery = 1
-    elseif e.unit == U.energyElemental or e.unit == U.phoenix then
-        r.extra = 29
-        r.mastery = 2
+local fireShield = {U.fireElemental, U.firebird}
+local strongFireShield = {U.energyElemental, U.phoenix}
+local function enchant(stack: W.Stack, creature: W.Creature)
+    local id, rounds = stack.creature, 100
+    local highest = creature.tier == 7
+    if highest then stack:mark(trait.mindImmune, true) end
+    if (highest and creature.faction == C.faction.inferno) or id == U.hellBaron then stack:mark(trait.fireImmune, true) end
+    if creature.living then stack:affect(C.spell.bless, rounds, 3) end
+    if stack:is(trait.shooter) then stack:affect(C.spell.precision, rounds, 3) end
+    if table.find(airShield, id) then
+        stack:affect(C.spell.airShield, rounds, 3)
+    elseif table.find(antiMagic, id) then
+        stack:affect(C.spell.antiMagic, rounds, 2)
+    elseif table.find(fireShield, id) then
+        stack:affect(C.spell.fireShield, rounds, 1)
+    elseif table.find(strongFireShield, id) then
+        stack:affect(C.spell.fireShield, rounds, 2)
     end
+end
+
+-- Guards grow with the days.
+local function harden(stack: W.Stack)
+    local day, veteran = W.game.day, G.enabled("veteran_guards")
+    local gain = math.min(100, 1 + day // (if veteran then 4 else 14))
+    stack.attack += gain
+    stack.defense += gain
+    stack.health = math.min(1000000, stack.health * (100 + 5 * gain) // 100)
+    local speed = if day >= (if veteran then 57 else 85) then 1 else 0
+    if veteran and day >= 169 then speed += 1 end
+    if speed > 0 then stack.speed += speed end
+    local creature = W.game:creature(stack.creature)
+    if creature then enchant(stack, creature) end
 end
 
 local supportSpells = {36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58}
 local supportCasters = {U.ogreMage, U.iceElemental, U.magmaElemental, U.stormElemental, U.energyElemental}
-local function forces(e: E.GuardForce, r: E.GuardForceResult)
-    if e.side ~= 1 or not e.neutral or e.summoned or e.stage == "round" then return end
-    local kind = Guard.encounter(e.object, e.subtype)
-    if kind == "other" then return end
-    if G.enabled("silence_guards") and r.casts ~= 0 and (e.stage == "placed" or e.stage == "joined") then
-        if (r.spell >= 27 and r.spell <= 34) or table.find(supportSpells, r.spell) or table.find(supportCasters, e.unit) then
-            r.casts = 0
-        end
+local function silence(stack: W.Stack)
+    if stack.casts <= 0 then return end
+    local spell = stack.spell
+    if (spell >= 27 and spell <= 34) or table.find(supportSpells, spell) or table.find(supportCasters, stack.creature) then
+        stack.casts = 0
     end
-    if not Guard.soldier(e.unit) then return end
+end
 
-    local veteran = G.enabled("veteran_guards")
-    if e.stage ~= "placed" and e.stage ~= "joined" then return end
-    if G.enabled("hardened_guards") then
-        local gain = math.min(100, 1 + e.day // (if veteran then 4 else 14))
-        r.attack = math.min(1000000, r.attack + gain)
-        r.defense = math.min(1000000, r.defense + gain)
-        r.percent[0] = math.min(1000000, r.percent[0] + 5 * gain)
-        local speed = if e.day >= (if veteran then 57 else 85) then 1 else 0
-        if veteran and e.day >= 169 then speed += 1 end
-        r.speed = math.min(1000, r.speed + speed)
-        enchant(e, r)
+local function prepare(stack: W.Stack)
+    if G.enabled("silence_guards") then silence(stack) end
+    if G.enabled("hardened_guards") and Guard.soldier(stack.creature) then harden(stack) end
+end
+
+-- The attempt in which the guards were prepared. A battle can be fought again.
+local prepared = State.battle("guard_growth.attempt")
+local function placed(e: E.BattleStarted, _: E.BattleStartedResult)
+    local battle = e.battle
+    if Guard.around(battle) == "other" then return end
+    prepared:set(battle, battle.attempt)
+    for _, stack in ipairs(battle:stacks(1)) do
+        if stack.alive and not stack:is(trait.summoned) then prepare(stack) end
     end
+end
+
+-- Whoever comes to their help later is prepared as well, summoned creatures
+-- at once.
+local function joined(e: E.StackEntered, _: E.StackEnteredResult)
+    local battle, stack = e.battle, e.stack
+    if stack.side ~= 1 or Guard.around(battle) == "other" then return end
+    if stack:is(trait.summoned) or prepared:get(battle) == battle.attempt then prepare(stack) end
 end
 
 -- Neutral troops begin the battle under good spells. Draw once for the
@@ -179,5 +200,5 @@ end
 
 return table.freeze({
     captains = captains, inspect = inspect,
-    tactical = tactical, forces = forces, buffs = buffs,
+    tactical = tactical, placed = placed, joined = joined, buffs = buffs,
 })

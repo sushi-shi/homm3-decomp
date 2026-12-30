@@ -38,7 +38,6 @@
 #include "era_lang.h"
 #include "era_fate.h"
 #include "era_landmarks.h"
-#include "era_neutral.h"
 #include "era_cells.h"
 #include "era_dialog.h"
 #include "era_mithril.h"

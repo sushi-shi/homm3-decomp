@@ -88,7 +88,6 @@ set(era_sources
   era_trainer.cpp
   era_editor.cpp
   era_conversion.cpp
-  era_neutral.cpp
   era_cells.cpp
   era_options.cpp
   era_settings.cpp

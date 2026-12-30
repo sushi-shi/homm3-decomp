@@ -17,7 +17,6 @@
 #include "era.h"
 #include "era_creature_bank.h"
 #include "era_creatures.h"
-#include "era_neutral.h"
 #include "cmbtmgr.h"
 #include "era_lang.h"
 #include "misc.h"

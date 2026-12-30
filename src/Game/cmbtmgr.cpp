@@ -15,7 +15,6 @@
 #include "era_mastery.h"
 #include "era_career.h"
 #include "era_modes.h"
-#include "era_neutral.h"
 #include "era_training.h"
 #include "era_machines.h"
 #include "era_deploy.h"
@@ -1032,7 +1031,6 @@ void combatManager::LoadArmies(bool is_surrounded)
 {
     Era::clearTraining();
     Era::battleOpens(*this);
-    Era::clearDefense();
     const Era::OpeningFormation formation(*this, is_surrounded);
     i32 i;
     Era::machineStart(*this);
@@ -1119,7 +1117,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::towersFree();
     Era::actionSetup(*this,map_point);
     Era::putHenchmen(*this);
-    Era::guardBattle(*this,map_point);
     Era::battleSetup(*this);
     Era::bindOfficers(*this);
     Era::describeMachines(*this);

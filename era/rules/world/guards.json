@@ -18,7 +18,8 @@
       "neutral_training", "veteran_guards", "guard_talents", "guard_growth", "hardened_guards", "silence_guards"
     ],
     "events": {
-      "GuardForce": "guard_combat.forces",
+      "BattleStarted": {"rule": "guard_combat.placed", "priority": 10000},
+      "StackEntered": {"rule": "guard_combat.joined", "priority": 10000},
       "BattleSetup": {"rule": "guard_combat.captains", "priority": 9000},
       "Inspecting": "guard_combat.inspect"
     }

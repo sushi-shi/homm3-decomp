@@ -9,29 +9,23 @@ local game, trait = W.game, C.trait
 
 -- Wild guards fight with a rank and with abilities that they have for one
 -- battle only. A leader whom they found on the way does not change that.
-local function encounter(battle: W.Battle): "guard" | "bank" | "chamber" | "other"
-    if battle:player(1) or (battle.town and battle.town.owner) then return "other" end
-    local place = battle.place
-    if battle.town then return Guard.encounter(Guard.sites.town, 0) end
-    return if place then Guard.encounter(place.kind, place.subtype) else "other"
-end
 
 -- Without lasting experience there are ranks in fights against them alone.
 local function temporary(battle: W.Battle): boolean
     return (G.enabled("neutral_training") or G.enabled("veteran_guards") or G.enabled("guard_talents"))
-        and encounter(battle) ~= "other"
+        and Guard.around(battle) ~= "other"
 end
 
 local function guards(battle: W.Battle, stack: W.Stack): boolean
     return stack.side == 1 and not stack:is(trait.summoned) and not stack:is(trait.clone) and Guard.soldier(stack.creature)
-        and encounter(battle) ~= "other"
+        and Guard.around(battle) ~= "other"
 end
 
 -- It never takes an earned rank away.
 local function rank(battle: W.Battle, stack: W.Stack): number
     if not guards(battle, stack) then return 0 end
     if G.enabled("veteran_guards") then return 10 end
-    if not G.enabled("neutral_training") or encounter(battle) == "chamber" then return 0 end
+    if not G.enabled("neutral_training") or Guard.around(battle) == "chamber" then return 0 end
     local days = G.measure("duration", 0, {
         of = "neutral_training", rank = math.max(1, stack.tier), level = 1 + game.difficulty, low = 1,
     })

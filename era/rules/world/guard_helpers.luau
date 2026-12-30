@@ -2,6 +2,7 @@
 local Combat = require("../api/combat")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local U = C.creature
 
 local sites = table.freeze({
@@ -31,6 +32,15 @@ local function encounter(object: number, subtype: number): "guard" | "bank" | "c
     return "other"
 end
 
+-- What the wild side of a battle guards. A leader whom it found on the way
+-- does not change that.
+local function around(battle: W.Battle): "guard" | "bank" | "chamber" | "other"
+    if battle:player(1) or (battle.town and battle.town.owner) then return "other" end
+    if battle.town then return encounter(sites.town, 0) end
+    local place = battle.place
+    return if place then encounter(place.kind, place.subtype) else "other"
+end
+
 local function commander(id: number): boolean
     return id >= U.paladinA and id <= U.astralSpiritD
 end
@@ -51,6 +61,6 @@ local function drawChance(points: number, faces: number): boolean
 end
 
 return table.freeze({
-    sites = sites, encounter = encounter, commander = commander, soldier = Combat.soldier,
+    sites = sites, encounter = encounter, around = around, commander = commander, soldier = Combat.soldier,
     headStart = headStart, drawChance = drawChance,
 })

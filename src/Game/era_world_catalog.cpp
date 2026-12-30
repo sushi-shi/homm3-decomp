@@ -11,7 +11,6 @@
 #include "era_gear.h"
 #include "era_hooks.h"
 #include "era_landmarks.h"
-#include "era_neutral.h"
 #include "era_options.h"
 #include "era_ranks.h"
 #include "era_sale.h"

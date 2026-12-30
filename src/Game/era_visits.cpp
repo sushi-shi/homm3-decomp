@@ -32,7 +32,6 @@
 #include "era_officers.h"
 #include "era_beasts.h"
 #include "era_cells.h"
-#include "era_neutral.h"
 #include "era_enhancement.h"
 #include "era_human_ai.h"
 #include "era_sites.h"

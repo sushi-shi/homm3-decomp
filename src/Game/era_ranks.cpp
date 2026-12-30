@@ -34,7 +34,6 @@
 #include "era_hooks.h"
 #include "era_conversion.h"
 #include "era_difficulty.h"
-#include "era_neutral.h"
 #include "era_factions.h"
 #include "era_ranks.h"
 #include "era_store.h"

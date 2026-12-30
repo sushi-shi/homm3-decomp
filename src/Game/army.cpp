@@ -26,7 +26,6 @@
 #include "era_ranks.h"
 #include "era_talents.h"
 #include "era_gear.h"
-#include "era_neutral.h"
 #include "era_repairs.h"
 #include "terrain.h"
 #include "struct.h"
@@ -283,8 +282,6 @@ void army::Init(TCreatureType armyId, i32 newNumTroops, const hero* owner, EComb
     if (!keepSpawn)
     Era::masterStack(*this);
     set_retaliation_count();
-    if (!keepSpawn)
-        Era::joinDefense(*this);
 }
 
 // Keep the occupant in the same slot through the change. There is no

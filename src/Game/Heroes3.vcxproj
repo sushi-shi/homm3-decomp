@@ -197,7 +197,6 @@
     <ClCompile Include="era_monsters.cpp" />
     <ClCompile Include="era_specialty.cpp" />
     <ClCompile Include="era_movement.cpp" />
-    <ClCompile Include="era_neutral.cpp" />
     <ClCompile Include="era_night.cpp" />
     <ClCompile Include="era_object_sounds.cpp" />
     <ClCompile Include="era_officers.cpp" />
@@ -557,7 +556,6 @@
     <ClInclude Include="..\..\include\Game\era_mixed.h" />
     <ClInclude Include="..\..\include\Game\era_modes.h" />
     <ClInclude Include="..\..\include\Game\era_specialty.h" />
-    <ClInclude Include="..\..\include\Game\era_neutral.h" />
     <ClInclude Include="..\..\include\Game\era_night.h" />
     <ClInclude Include="..\..\include\Game\era_object_sounds.h" />
     <ClInclude Include="..\..\include\Game\era_officers.h" />

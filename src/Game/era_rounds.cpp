@@ -25,7 +25,6 @@
 #include "era_health_bars.h"
 #include "era_engineering.h"
 #include "era_achievements.h"
-#include "era_neutral.h"
 #include "era_modes.h"
 #include "era_specialty.h"
 #include "era_magic.h"
@@ -130,9 +129,7 @@ int roundNow()
 void endTactics(combatManager& battle)
 {
     clearResumedTurn();
-    guardsPlaced(battle);
     deployTraining(battle);
-    rivalsPlaced(battle);
     raidersHurry(battle);
     battleStart(battle);
     Rules::field(battle, true);
@@ -174,8 +171,6 @@ void battleRound(combatManager& battle)
     roundStart(battle);
     battleAction(battle, EnvironmentRound, NULL);
     battleAction(battle, RoundBegins, NULL);
-    if (first)
-        rivalsRound(battle);
     trainingRound(battle,first && turns.turn==1);
     regroup(battle);
     if (first) {
