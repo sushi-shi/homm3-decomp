@@ -680,6 +680,9 @@ static void readSettings(TRmgExtension& extension)
         extension.m_tiers[id] = tier ? atoi(tier) : akCreatureTypeTraits[id].level;
     }
     readHeroes(false, extension.m_heroPool);
+    // RMG_CustomizeObjectProperties.era 2.7.0 puts the list of the generator
+    // together again and leaves every prison out (0x10032A6C), whatever its
+    // window says about them.
     for (id = 0; id < ADVENTURE_OBJECT_TRAIT_COUNT; ++id)
         extension.m_blocked[id] = id == PRISON;
     extension.m_treasures.clear();
