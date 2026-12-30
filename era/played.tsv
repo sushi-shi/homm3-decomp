@@ -92,7 +92,7 @@ experience_exchange	heroes	works	Levels 2 to 4 with Advanced Scholar were worth 
 sacrifice	heroes	works	A scroll of Bless gave 15 spell points, a Centaur's Axe 575 experience with Expert Learning, a banner 500 movement on the next mornings.	
 study_scrolls	heroes	works	The own guild taught Fireball from a scroll for 1125 gold and offered the next one.	
 artifact_boost	heroes	works	On Monday relics brought 6 Royal Griffins, 3 Mighty Gorgons, 3 Arch Magi, 24 Sprites, 2 Knowledge and Marksmen. Boots of Polarity gave 1700 movement, the Garniture Air Magic, the Ring twice the Familiars, the Orb a double strike, and 30 Ogres came for their shield. A right click stopped the Griffins and allowed them again.	
-enhanced_artifacts	heroes	works	On Monday Centaurs, Dwarves and Skeletons were trained, and the forest set brought 8 Centaur Captains, 4 Battle Dwarves, 2 Dendroid Soldiers and a War Unicorn. The spells of pendants and orbs in battle were not looked at.	
+enhanced_artifacts	heroes	works	On Monday Centaurs, Dwarves and Skeletons were trained, and the forest set brought 8 Centaur Captains, 4 Battle Dwarves, 2 Dendroid Soldiers and a War Unicorn. In battle 50 rounds of Bless and Protection from Earth lay on the own troops and Disease on the enemy's, and a Ring of Conjuring made 140 of 128 damage.	
 attack_modes	scenario	works	Wood Elves in a battle: 1 turned the button to the sword and forbade the far enemy, 2 and 3 went back to the bow.	
 disable_necromancy	scenario	works	Ctrl and a click asked, the skill read 'Necromancy (off)', 200 Peasants raised nobody; resumed, the next 200 raised 20 Skeletons at 30 percent. Hero screen only, not at a meeting.	
 ten_skills	scenario	works	The hero screen shows ten places, eight skills learned without trouble.	
@@ -133,3 +133,19 @@ advanced_classes	training of spells	works	Key R lists rank and goal of every kno
 advanced_classes	bonus page	fixed	All fields filled in; the line at the bottom said 'This is a test text' until the mouse moved.	34f0d08fdb
 advanced_classes	first class of an officer	fixed	After its first defeated stack the nine classes came up in battle, the choice Fighter was taken. The box of the secret class showed a leftover of the layout.	1c4b2055ec
 advanced_classes	Ranger	works	Shoots for 255, credits and class are on its sheet with 'Credits 90/50'; the second shot comes for one shot in three.	
+||||||| parent of 67f1b7b30c (Record more of the heroes, their relics and spells in the play test)
+hire_commanders	heroes	works	A step onto the own town asked "Hire a Commander for 1000 gold?", and a Succubus fought in the next battle. Before that the hero went into battle alone.	
+backpack	heroes	works	A purse in the pack paid 500 gold a day. Boots of Speed and Equestrian's Gloves in the pack made 2530 of 1630 movement.	
+beelzebub	heroes	works	The fourth infernal piece asked to assemble the Buckler. It gave 2 more of each primary skill and Dimension Door in the book. The attack without retaliation was not looked at.	
+hourglass	heroes	works	Asmodeus led the army with 260 spell points and took a point of Spell Power. A hero with a power of 1 lost the Hourglass and had to beat three Devils.	
+summon_elementals	heroes	works	Water Elemental cost 200 of 999 spell points on the map and brought 30 of them for good. A second one was refused until the next week.	
+mysticism	heroes	works	On Tuesday the hero foresaw the Week of the Air Elemental. A right click on the guild showed all fifteen spells for 300 spell points, one on Bron opened his hero screen for 5.	
+scholar	heroes	works	On Monday Expert Scholar found Fire Wall.	
+land_navigation	heroes	works	On this map with sea, Expert Navigation made 1950 of 1500 movement in a boat, and boarding and landing cost 300 beside the step. A map without sea was not tried.	
+cards_of_prophecy	heroes	works	Before a battle the hero drew the Inverted Ace of Cups, 19 for 20 Knowledge and 90 for 100 spell points. All came back after it.	
+counterspell	heroes	works	With Expert Eagle Eye and two of its relics the hero countered three spells of Fafner in one battle, who still paid 16 and 7 spell points.	
+living_scrolls	heroes	works	Worn scrolls of Bless and Magic Arrow cast twice in six rounds against a band, 110 damage once, for no spell points.	
+mana_seal	heroes	works	Expert Mysticism sealed 120 of 300 spell points of the enemy, whose Basic Mysticism sealed 40 of 200. The beaten Bron had his back after the battle.	
+disarm	heroes	works	90 Halberdiers came as Pikemen against Expert Resistance, with the line in the log.	
+specialization	heroes	works	A Resurrection specialist cast a free Slow twice in one battle. The descriptions name the gifts.	
+balanced_army	heroes	not reached	It works on random maps only, and none was generated.	
