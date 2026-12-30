@@ -3,8 +3,6 @@
 saved-game combat-spellbook
 click 335 430
 wait idle 500
-# The battlefield comes from the random numbers.
-seed 1
 click 335 430
 wait window TCombatWindow
 wait idle 2000

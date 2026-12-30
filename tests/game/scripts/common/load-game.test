@@ -14,8 +14,9 @@ key l
 wait window TAdventureMapWindow
 wait idle 1000
 # Loading a game takes random numbers of its own; what follows does not
-# depend on how many. The pointer starts in the middle of the display in the
-# HD mod and at 400,300 in ours.
+# depend on how many. (A battle and a new level start the numbers again from
+# the place on the map and from the hero.) The pointer starts in the middle
+# of the display in the HD mod and at 400,300 in ours.
 seed 1
 move 400 300
 wait idle 500
