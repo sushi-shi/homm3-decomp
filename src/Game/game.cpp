@@ -2437,12 +2437,13 @@ void game::setup_shipyards()
             for (point.x = 0; point.x < MAP_HEIGHT; ++point.x) {
                 cell = gpGame->get_cell(point);
 
-                // A hero whose saved cell is off the map (an old or
-                // damaged save) is lifted from the cell it covers here.
-                // The original wrote outside the map cells.
+                // In the HD edition a hero whose saved cell is off the map
+                // (an old or damaged save) is lifted from the cell it
+                // covers here. The game leaves the hero's own cell in
+                // place and then saves it as the covered one.
                 if (cell->type == HERO) {
                     current_hero = gpGame->GetHero(cell->GetHeroId());
-                    if (!current_hero->obscured_cell_on_map())
+                    if (gHDOptions.active && !current_hero->obscured_cell_on_map())
                         current_hero->relocate_obscured_cell(point);
                     current_hero->restore_cell();
                 }
@@ -4548,10 +4549,11 @@ void game::RandomizeEvents()
                         //   (2,1)  (1,1)  (0,1)   <- shared ID at (2,1)
                         //   (2,0)  (1,0)  (0,0)   <- object anchor at (0,0)
                         //
-                        // A whirlpool hanging over the map edge reads its ID
-                        // from a cell moved back onto the map: the anchor is
-                        // kept on the map first, then the shared tile. The
-                        // original read outside the map cells.
+                        // A whirlpool can hang over the map edge. The HD
+                        // edition moves the cell it reads back onto the map:
+                        // the anchor first, then the shared tile. The game
+                        // reads the cell its sum gives, on the far side of
+                        // the next row or outside the map cells.
                         if (thisObj->CellX == g_whirlpoolTriggerXOffset
                             && thisObj->CellY == g_whirlpoolTriggerYOffset) {
                             tempCell->extraInfo = numWhirlpool++;
@@ -4559,14 +4561,16 @@ void game::RandomizeEvents()
                         else {
                             int cellX = thisObj->CellX;
                             int cellY = thisObj->CellY;
-                            if (x + cellX >= MAP_WIDTH)
-                                cellX = MAP_WIDTH - 1 - x;
-                            if (y + cellY >= MAP_HEIGHT)
-                                cellY = MAP_HEIGHT - 1 - y;
-                            if (x + cellX - g_whirlpoolTriggerXOffset < 0)
-                                cellX = g_whirlpoolTriggerXOffset - x;
-                            if (y + cellY - g_whirlpoolTriggerYOffset < 0)
-                                cellY = g_whirlpoolTriggerYOffset - y;
+                            if (gHDOptions.active) {
+                                if (x + cellX >= MAP_WIDTH)
+                                    cellX = MAP_WIDTH - 1 - x;
+                                if (y + cellY >= MAP_HEIGHT)
+                                    cellY = MAP_HEIGHT - 1 - y;
+                                if (x + cellX - g_whirlpoolTriggerXOffset < 0)
+                                    cellX = g_whirlpoolTriggerXOffset - x;
+                                if (y + cellY - g_whirlpoolTriggerYOffset < 0)
+                                    cellY = g_whirlpoolTriggerYOffset - y;
+                            }
                             tempCell->extraInfo = worldMap.cell(
                                 x + cellX - g_whirlpoolTriggerXOffset,
                                 y + cellY - g_whirlpoolTriggerYOffset, z)->extraInfo;
@@ -6044,18 +6048,18 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
     }
 }
 
-// A town's army can belong to its visiting or garrison hero; the window
-// then treats it as that hero's army, with the hero's upgrade speciality
-// and Angelic Alliance. Dismiss is offered for a hero's army only when
-// the hero is the local player's and keeps another stack. The original
-// trusted the callers: Kingdom Overview offered to dismiss a visiting
-// hero's last stack, and a view of another player's hero could offer
+// A town's army can belong to its visiting or garrison hero. The HD
+// edition then treats it as that hero's army, with the hero's upgrade
+// speciality and Angelic Alliance, and offers Dismiss for a hero's army
+// only when the hero is the local player's and keeps another stack. The
+// game trusts the callers: Kingdom Overview offers to dismiss a visiting
+// hero's last stack, and a view of another player's hero can offer
 // Dismiss.
 void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
                     const town* this_town, int x, int y,
                     bool show_dismiss, bool isQuickView)
 {
-    if (!this_hero && this_town) {
+    if (gHDOptions.active && !this_hero && this_town) {
         if (this_town->occupyingHero != eHeroNone
             && &group == &GetHero(this_town->occupyingHero)->heroArmy)
             this_hero = GetHero(this_town->occupyingHero);
@@ -6063,7 +6067,7 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
             && &group == &GetHero(this_town->garrisonHero)->heroArmy)
             this_hero = GetHero(this_town->garrisonHero);
     }
-    if (this_hero) {
+    if (gHDOptions.active && this_hero) {
         if (this_hero->playerOwner == GetLocalPlayerGamePos())
             show_dismiss = group.GetNumArmies() > 1;
         else
