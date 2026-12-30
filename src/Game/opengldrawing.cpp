@@ -87,6 +87,55 @@ void CopyRows(const TOpenGlPicture& picture, i32 x, i32 y, i32 width, i32 firstR
     glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 }
 
+// The filters read up to this many pixels past the ones they draw.
+const i32 FILTER_REACH = 4;
+
+// The picture lies in the corner of a larger square texture. Its last column
+// and row are repeated beyond it, as far as a filter reads, so that the edge
+// does not blend with the black there:
+//
+//     +---------+--+
+//     | picture |cc|  c: the last column, beside the rows that changed
+//     |         |cc|
+//     +---------+--+
+//     |rrrrrrrrrrrr|  r: the last row, when it changed
+//     +------------+
+//
+// part is the piece of the picture on the texture that is bound, whose side
+// is given.
+void RepeatEdges(const TOpenGlPicture& picture, const RECT& part, i32 side, i32 firstRow,
+                 i32 endRow, GLenum format, GLenum type)
+{
+    const i32 width = part.right - part.left;
+    const i32 height = part.bottom - part.top;
+    const i32 columns = side - width < FILTER_REACH ? side - width : FILTER_REACH;
+    const i32 rows = side - height < FILTER_REACH ? side - height : FILTER_REACH;
+    const size_t pixelSize = picture.PixelSize();
+    glPixelStorei(GL_UNPACK_ALIGNMENT, picture.PixelSize());
+    if (columns > 0) {
+        std::vector<u8> strip(static_cast<size_t>(endRow - firstRow) * columns * pixelSize);
+        u8* to = &strip[0];
+        for (i32 y = firstRow; y < endRow; ++y) {
+            for (i32 x = 0; x < columns; ++x, to += pixelSize)
+                memcpy(to, picture.At(part.right - 1, y), pixelSize);
+        }
+        glTexSubImage2D(GL_TEXTURE_2D, 0, width, firstRow - part.top, columns, endRow - firstRow,
+                        format, type, &strip[0]);
+    }
+    if (rows > 0 && endRow == part.bottom) {
+        const size_t rowSize = (width + columns) * pixelSize;
+        std::vector<u8> strip(rows * rowSize);
+        for (i32 y = 0; y < rows; ++y) {
+            u8* const to = &strip[y * rowSize];
+            memcpy(to, picture.At(part.left, part.bottom - 1), width * pixelSize);
+            for (i32 x = width; x < width + columns; ++x)
+                memcpy(to + x * pixelSize, picture.At(part.right - 1, part.bottom - 1), pixelSize);
+        }
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, height, width + columns, rows, format, type,
+                        &strip[0]);
+    }
+}
+
 // A 32-bit pixel with red in the lowest byte.
 u32 RedFirst(u32 pixel)
 {
@@ -199,9 +248,11 @@ void TFixedDrawing::CopyTile(const TTile& tile, const TOpenGlFrame& frame)
                                      : ShownPixel32FromRGB565(static_cast<const TPixel16*>(from)[x]));
         }
     }
+    const GLenum format = m_takesPixels ? FormatOf(picture.trueColor) : GL_RGBA;
+    const GLenum type = m_takesPixels ? TypeOf(picture.trueColor) : GL_UNSIGNED_BYTE;
     CopyRows(picture, tile.part.left, tile.part.top, tile.part.right - tile.part.left, first, end,
-             m_takesPixels ? FormatOf(picture.trueColor) : GL_RGBA,
-             m_takesPixels ? TypeOf(picture.trueColor) : GL_UNSIGNED_BYTE);
+             format, type);
+    RepeatEdges(picture, tile.part, m_side, first, end, format, type);
 }
 
 void TFixedDrawing::Draw(const TOpenGlFrame& frame)
@@ -296,15 +347,15 @@ float GammaExponent(float gamma)
 }
 
 // OpenGL 2 and later. The picture lies in the corner of a square texture
-// whose side is a power of two, black beyond it, as in the HD edition: the
-// place of a pixel then has no remainder in binary, and nearest pixels are
-// the edition's even where two are as near.
+// whose side is a power of two, its edges repeated beyond it
+// (RepeatEdges): the place of a pixel then has no remainder in binary, and
+// nearest pixels are the HD edition's even where two are as near.
 //
 //     0 +--------+  0
 //       | picture|
 //       |        |  height / side
 //       +- - - - +
-//       | black  |
+//       | edge   |
 //       +--------+  1
 //
 // The picture is drawn upright into the window or, by a first pass, into a
@@ -642,9 +693,12 @@ bool TShaderDrawing::DrawFiltered(EOpenGlFilter filter, const TOpenGlFrame& fram
 void TShaderDrawing::Draw(const TOpenGlFrame& frame)
 {
     if (frame.firstRow < frame.endRow) {
+        const GLenum format = FormatOf(frame.picture.trueColor);
+        const GLenum type = TypeOf(frame.picture.trueColor);
+        const RECT whole = {0, 0, m_width, m_height};
         glBindTexture(GL_TEXTURE_2D, m_texture);
-        CopyRows(frame.picture, 0, 0, m_width, frame.firstRow, frame.endRow,
-                 FormatOf(frame.picture.trueColor), TypeOf(frame.picture.trueColor));
+        CopyRows(frame.picture, 0, 0, m_width, frame.firstRow, frame.endRow, format, type);
+        RepeatEdges(frame.picture, whole, m_side, frame.firstRow, frame.endRow, format, type);
     }
     // A filter the driver does not take is replaced as one that is too new
     // for it.
