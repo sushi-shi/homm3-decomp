@@ -25,9 +25,6 @@ fn record_name(kind: &str, id: &str) -> bool {
     if kind == "mod" {
         return super::module_name(id);
     }
-    if id == "_encounters" {
-        return true;
-    }
     if let Some(name) = id.strip_prefix("_shared_") {
         return id.len() <= 64 && super::module_name(name);
     }
@@ -139,7 +136,6 @@ pub(super) fn parse(mut input: &[u8]) -> Result<Catalog, String> {
         ..Catalog::default()
     };
     let mut names = BTreeSet::new();
-    let mut encounters = false;
     while !input.is_empty() {
         let line = header(&mut input)?;
         if line.len() > 224 {
@@ -177,16 +173,11 @@ pub(super) fn parse(mut input: &[u8]) -> Result<Catalog, String> {
             }
             let script = catalog.feature(id, source)?;
             catalog.scripts.push(script);
-        } else if id == "_encounters" {
-            encounters = true;
         }
         input = rest;
     }
     if catalog.scripts.is_empty() {
         return Err("No playable scripts were found in era.pack.".into());
-    }
-    if !encounters {
-        return Err("Missing encounter catalogue.".into());
     }
     catalog.scripts.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(catalog)
