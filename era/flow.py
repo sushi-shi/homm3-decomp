@@ -104,7 +104,13 @@ class Site:
             if MEASURE in out:
                 return [MEASURE]
             weak.extend(out)
-        return next(([k] for k in AMOUNTS if k in weak), [])
+        # What else goes where this one goes: the other side of `x or -1`.
+        beside = [k for cell in self.cells for one in cell.after for k in one.reach(False)]
+        names = {k: None for k in beside if isinstance(k, Domain) and k not in AMOUNTS}
+        if names:
+            self.doubt = True
+            return list(names)
+        return next(([k] for k in AMOUNTS if k in weak or k in beside), [])
 
     def settled(self, names):
         """A subject beside a specialty that is written out, or the like."""
@@ -154,6 +160,7 @@ class Table:
         self.made = []                               # the tables that get where this one is
         self.module = module                         # whose exports these are
         self.declared = False                        # by a type, and not made
+        self.fixed = False                           # a constructor with a name, whose numbers are constants
         self.names = None                            # the domain whose names these are
         self.event = None                            # the record of a hook, and
         self.source = None                           # that of the hook itself for a result
@@ -180,6 +187,17 @@ def shape(value):
         if value.now is None:
             return value
         value = value.now
+    return value
+
+
+def like(value):
+    """A place of its own for values such as this one, apart from it."""
+    if isinstance(value, Number):
+        return Number()
+    if isinstance(value, Saved):
+        return Reader.state(None, "hero", [])
+    if type(value) is Table and value.module is None and value.names is None and value.event is None:
+        return Table()
     return value
 
 
@@ -217,7 +235,8 @@ def flow(source, target, seen=None):
                 if target.item is not None:
                     flow(value, target.item, seen)
                 else:
-                    target.fields[name] = value
+                    target.fields[name] = made = like(shape(value))
+                    flow(value, made, seen)
         for part in ("key", "item"):
             left, right = getattr(source, part), getattr(target, part)
             if left is None:
@@ -501,7 +520,8 @@ class Reader:
             if file == "state" and name in ("Global", "Saved"):
                 kinds = [shape(self.type(a, scope)) for a in node.args[0 if name == "Global" else 1:]]
                 known = next((k.cell.known for k in kinds if isinstance(k, Number)), None)
-                return self.state("game" if name == "Global" else "hero", [], known)
+                owner = None if name == "Global" or not node.args else self.type(node.args[0], scope)
+                return self.state("game" if name == "Global" else "hero", [], known, owner)
             if file == "state":
                 return Value()
             if not isinstance(file, Module):
@@ -631,7 +651,8 @@ class Reader:
                 wanted = self.type(binding.type, scope)
                 flow(value, wanted)
                 value, given = wanted, shape(value)
-                if isinstance(given, (Function, Handle)) or isinstance(shape(wanted), (Unknown, Value)):
+                if (isinstance(given, (Function, Handle)) or isinstance(given, Table) and given.fixed
+                        or isinstance(shape(wanted), (Unknown, Value))):
                     value = given
                 elif isinstance(shape(value), Number) and isinstance(given, Number):
                     shape(value).value, shape(value).call = given.value, given.call
@@ -643,7 +664,8 @@ class Reader:
                 holder = Number(value=given.value, call=given.call)
                 holder.constant = binding.name not in scope.file.changed and (
                     given.constant or given.site is not None and given.value is not None)
-                if holder.constant and given.site is not None and given.site.name:
+                if holder.constant and given.site is not None and i < len(one.values) and (
+                        one.values[i].kind in ("number", "unary")):
                     given.site.how = "constant"
                 given.cell.to(holder.cell)
                 scope.names[binding.name] = holder
@@ -722,7 +744,7 @@ class Reader:
             values = self.call(node, scope)
             return values[0] if values else Value()
         if kind == "table":
-            return self.table(node, scope)
+            return self.table(node, scope, how if how in ("named", "frozen") else "")
         if kind == "lambda":
             return self.lambda_(node, scope)
         if kind == "cast":
@@ -856,7 +878,9 @@ class Reader:
         if of.item is None:
             of.item = Unknown()
         # The first and the second of a pair can mean different things.
-        if isinstance(key, Number) and isinstance(key.value, int) and isinstance(shape(of.item), Number):
+        keyed = shape(of.key).cell.known if isinstance(shape(of.key), Number) else None
+        if isinstance(key, Number) and isinstance(key.value, int) and isinstance(shape(of.item), Number) and (
+                keyed in (None, MEASURE) and shape(of.item).cell.known is None):
             place = f"#{key.value}"
             if place not in of.fields:
                 of.fields[place] = made = Number()
@@ -885,16 +909,20 @@ class Reader:
                 if value is not table.item and isinstance(value, Table):
                     flow(value, table.item)
 
-    def table(self, node, scope):
+    def table(self, node, scope, fixed=""):
+        """A constructor. The numbers of one that a local is called after, or
+        that is frozen, are names of these numbers."""
         made = Table()
+        made.fixed = bool(fixed)
         for one in node.fields:
             if one.kind == "named":
-                value = shape(self.value(one.value, scope, "field", one.name))
+                how = fixed if fixed and one.value.kind in ("table", "call") else "field"
+                value = shape(self.value(one.value, scope, how, one.name))
                 if isinstance(value, Number) and (value.constant or value.site is not None and value.value is not None):
                     # A name of its own for the number.
                     holder = Number(value=value.value, call=value.call)
                     holder.site = value.site
-                    holder.constant = one.name not in scope.file.changed
+                    holder.constant = fixed == "frozen" or fixed == "named" and one.name not in scope.file.changed
                     value.cell.to(holder.cell)
                     holder.cell.same.append(value.cell)
                     value = holder
@@ -930,9 +958,7 @@ class Reader:
         if isinstance(value, Saved) and table.item is None:
             table.item = Reader.state(None, "hero", [])
         if table.item is None:
-            table.item = Number() if isinstance(value, Number) else value
-            if not isinstance(value, Number):
-                return
+            table.item = like(value)
         flow(value, table.item)
 
     @staticmethod
@@ -946,6 +972,12 @@ class Reader:
     def unary(self, node, scope, how, call=""):
         if node.sign == "-" and node.of.kind == "number":
             return self.written(node.of, -node.of.value, node.at, scope, how, call)
+        if node.sign == "-" and node.of.kind == "cast" and node.of.of.kind == "number":
+            # `-1 :: Path` reads as -(1 :: Path).
+            made = self.written(node.of.of, -node.of.of.value, node.at, scope, how, call)
+            wanted = self.type(node.of.type, scope)
+            flow(made, wanted)
+            return wanted
         value = shape(self.value(node.of, scope, "calculated"))
         if node.sign == "-":
             if isinstance(value, Number):
@@ -1076,6 +1108,8 @@ class Reader:
         callee = node.of
         if callee.kind == "name" and callee.name == "require" and node.args[0].kind == "text":
             return [self.require(node.args[0].value, scope.file)]
+        if callee.kind == "field" and callee.name == "freeze" and len(node.args) == 1 and node.args[0].kind == "table":
+            return [self.table(node.args[0], scope, "frozen")]
         of = shape(self.value(callee, scope))
         if isinstance(of, Function) and of.builtin:
             if isinstance(of.builtin, world.Member):
@@ -1127,8 +1161,12 @@ class Reader:
                 call = arg.call
                 if call is None and arg.value is not None and isinstance(kind, Domain):
                     call = next(iter(kind.called(arg.value)), None)
-                calls[name] = call
-        by = lambda one: one.domain(calls[one.selector]) or MEASURE if calls.get(one.selector) else None
+                calls[name] = call or (str(arg.value) if arg.value is not None and kind == world.INT else None)
+
+        def by(one):
+            # An amount can decide too, and one that is worked out is no special case.
+            call = calls.get(one.selector)
+            return one.domain(call) or MEASURE if call else one.other if one.of is None else None
         for (_, kind), arg in zip(member.args, args):
             flow(arg, interface(kind, by))
         return [interface(member.result, by)]
@@ -1240,13 +1278,13 @@ class Reader:
 
     @staticmethod
     def add(table, value):
-        if isinstance(shape(value), Number) and isinstance(shape(table.item), Unknown):
-            shape(table.item).now = Number()
+        if isinstance(shape(value), (Number, Table)) and isinstance(shape(table.item), Unknown):
+            shape(table.item).now = like(shape(value))
         if isinstance(shape(value), Saved) and isinstance(shape(table.item), Unknown):
             shape(table.item).now = Reader.state(None, "hero", [])
         flow(value, table.item)
 
-    def state(self, call, args, known=None):
+    def state(self, call, args, known=None, owner=None):
         """A saved field. Everybody who opens it by its name means the same."""
         text = args[0].text if args and isinstance(args[0], Value) else None
         cell = self.saved.setdefault((call, text), Cell()) if text else Cell()
@@ -1255,7 +1293,7 @@ class Reader:
             cell.known = known
         value = Number(cell)
         lone = call in ("game", "profile")
-        owner = [] if lone else [Number(Cell(domains.SIDE)) if call == "side" else Unknown()]
+        owner = [] if lone else [owner or (Number(Cell(domains.SIDE)) if call == "side" else Unknown())]
         return Saved({"get": Function([Unknown(), *owner], [value]), "set": Function([Unknown(), *owner, value], []),
                       "on": Function([Unknown(), *owner], [Value()]), "mark": Function([Unknown(), *owner, Value()], [])})
 

@@ -90,6 +90,9 @@ class Rules:
         found = Finding(site, "open", "", [], line, site.at - file.source.rfind("\n", 0, site.at),
                         self.lines[site.module][line - 1].strip())
         kinds = site.found()
+        # An amount whose few names do not meet this number leaves the word to others.
+        named = [k for k in kinds if isinstance(k, By) or not k.measure or k.called(site.value)]
+        kinds = named or kinds[:1]
         found.domain = " or ".join(sorted(label(kind) for kind in kinds))
         value = site.value if isinstance(site.value, int) else None
         if not kinds:

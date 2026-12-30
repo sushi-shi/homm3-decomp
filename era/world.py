@@ -11,8 +11,8 @@ from pathlib import Path
 
 from domains import (
     ABOUT_OBJECT, ABOUT_PICTURE, ABOUT_SITE, ABOUT_SPECIALTY, ANSWER, BOOST, BUILDING, CAMPAIGN, CHARGE, COLOR, CONTROL, CREATURE,
-    DEADLINE, DIFFICULTY, DWELLING, EFFECT, FACTION, FATE, FORT, FRAME, GROUND, HALL, HERO, HEX, ID, ITEM, KEY, KEY_COLOR,
-    LAYER, MASTERY, MOOD, OBJECT, OBSTACLE, PATROL, PHRASE, PICTURE, PICTURES, PLACE, PRIMARY, PROFESSION, QUALITY, RANSOM,
+    DEADLINE, DIFFICULTY, DWELLING, EFFECT, FACTION, FATE, FOR_COUNT, FORT, FRAME, GROUND, HALL, HERO, HEX, ID, ITEM, KEY, KEY_COLOR,
+    LAYER, MASTERY, MOOD, OBJECT, OBSTACLE, OWN_SPECIALTY, PATROL, PHRASE, PICTURE, PICTURES, PLACE, PRIMARY, PROFESSION, QUALITY, RANSOM,
     RECIPIENT, RESOURCE, ROW, SCHOOL, SCOPE, SHARING, SIDE, SKILL, SPARE, SPECIALTY, SPECIALTY_PICTURE, SPELL, STAT, TEAM,
     TERRAIN, TEXT_COLOR, TEXT_COLUMN, TEXT_ROW, TEXT_SIZE, TOWN_LOOK, TRAIT, TRAP, TROOPS, VICTORY, WEAR, WEEK, WEEKDAY,
     WINDOW, By, Domain, Pairs)
@@ -598,7 +598,7 @@ get("Hero", "available", BOOL, "May appear in a tavern.")
 get("Hero", "authored", BOOL, "The map's author chose the secondary skills.")
 get("Hero", "specialty", SPECIALTY, "The kind of specialty: 0 a skill, 1, 4 and 6 a creature, 2 a resource, "
     "3 a spell, 5 speed, 7 dragons, 8 one of WoG's own: 1 darkness, 2 the building of towns.")
-get("Hero", "specialtySubject", ABOUT_SPECIALTY, "The skill, creature, resource or spell of the specialty.")
+get("Hero", "specialtySubject", OWN_SPECIALTY, "The skill, creature, resource or spell of the specialty.")
 get("Hero", "specialtyTitle", TEXT, "What the hero screen calls the specialty.")
 get("Hero", "specialtyText", TEXT, "What a click on the specialty explains.")
 get("Hero", "army", Ref("Army", always=True), "The hero's troops.")
@@ -907,7 +907,7 @@ query("Army", "room", [("creature", CREATURE)], BOOL, "Whether there is a stack 
 command("Army", "add", [("creature", CREATURE), ("count", INT)],
         "Add troops to a stack of their kind or to a free place. Refused without room or if this game lacks the creature.")
 
-command("Army", "set", [("slot", INT), ("creature", CREATURE), ("count", INT)],
+command("Army", "set", [("slot", INT), ("creature", FOR_COUNT), ("count", INT)],
         "Fill a place, 1 to 7, with fresh troops. A count of 0 clears it. More of the same creature join the stack. "
         "Refused if this game lacks the creature.")
 

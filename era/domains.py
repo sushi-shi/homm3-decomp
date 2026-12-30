@@ -145,12 +145,12 @@ def _words(text, start=0):
     return names
 
 
-def engine(name, header, enum, patterns, doc, *, shift=0, bits=False, last=None, more="", prefer="", measure=False):
+def engine(name, header, enum, patterns, doc, *, shift=0, bits=False, last=None, more="", prefer="", measure=False, open=False):
     """A domain whose names come from an enumeration of the engine. The star of
     a pattern stands for the name, and a pattern with `!` leaves some out.
     `more` names what the enumeration lacks, `prefer` the usual one of several
     names for a number. `bits` numbers the flags."""
-    domain = Domain(name, doc, origin=f"{enum} in include/{header}", measure=measure)
+    domain = Domain(name, doc, origin=f"{enum} in include/{header}", measure=measure, open=open)
     members = _enums(INCLUDE / header)[enum]
     wanted = [p for p in patterns.split() if p[0] != "!"]
     unwanted = [p[1:] for p in patterns.split() if p[0] == "!"]
@@ -188,9 +188,9 @@ def own(name, doc, words, *, start=0, measure=False):
     return _add(Domain(name, doc, _words(words, start), measure=measure))
 
 
-def described(name, doc):
-    """A domain whose names every rule gives itself."""
-    return _add(Domain(name, doc, open=True))
+def described(name, doc, words=""):
+    """A domain whose names every rule gives itself, apart from a few."""
+    return _add(Domain(name, doc, _words(words), open=True))
 
 
 # ------------------------------------------------------ things of the game
@@ -254,7 +254,7 @@ SCHOOL = engine("School", "Game/spellschool.h", "TSpellSchool", "const_*_school 
                 "A school of magic. A spell of several schools has their sum.")
 KEY_COLOR = engine("KeyColor", "Game/keycolor.h", "EKeyColor", "KEY_*", "The color of a Keymaster's Tent and its gates.")
 PHRASE = engine("Phrase", "ResourceManager/textresource.h", "EGeneralTextIndex", "GENERAL_TEXT_*", "A row of the game's general texts.")
-TEXT_COLOR = engine("TextColor", "ResourceManager/font.h", "TColor", "*", "A color of a text.")
+TEXT_COLOR = engine("TextColor", "ResourceManager/font.h", "TColor", "*", "A color of a text.", more="ink=23 red=27")
 BANK = engine(
     "Bank", "Game/creature_bank.h", "type_creature_bank_type", "const_*_bank !const_first_*",
     "A kind of creature bank, a subtype of `C.object.creatureBank`. The first ten have objects of their own as well.",
@@ -262,6 +262,7 @@ BANK = engine(
     "grotto sanctuary mansion=24 spit redTower blackTower ivoryTower churchyard shop picket")
 CAMPAIGN = engine("Campaign", "Game/savegame.h", "ECampaignOrdinal", "CAMPAIGN_* !CAMPAIGN_NONE", "A campaign.", more="none=-1")
 GARRISON = engine("Garrison", "Game/advmgr_objects.h", "EGarrisonType", "GARRISON_*", "A kind of garrison.")
+MINE = engine("Mine", "Game/armygrp.h", "EGameResource", "* !RES_* !const_*", "A kind of mine, by what it brings.", last=7)
 STANCE = engine("Stance", "Game/quickinfowindow.h", "TDisposition", "*", "What a band would do when a hero comes.")
 
 TRAIT = engine("Trait", "Game/creature_flags.h", "creatureFlags", "creature*", "What a creature is or can do.", bits=True)
@@ -295,8 +296,8 @@ def _numbered(calls):
 
 DWELLING = _add(Domain(
     "Dwelling", "A dwelling on the map, a subtype of `C.object.creatureGenerator1`, by the creature that lives there.",
-    _numbered(_creatures("src/Game/creaturetype.cpp", "TCreatureType gCreatureGenerator1Types")
-              + _creatures("src/Game/era_rule_roster.inc", "int dwellings"))))
+    {**_numbered(_creatures("src/Game/creaturetype.cpp", "TCreatureType gCreatureGenerator1Types")
+                 + _creatures("src/Game/era_rule_roster.inc", "int dwellings")), "none": -1}))
 OBSTACLE = _add(Domain(
     "Obstacle", "An obstacle of the battlefield, by the file of its picture without the Ob.",
     _numbered(_plain(word) for word in _rows("src/Game/cmbtmgr.cpp", "::ObstacleInfo", r'"(?i:ob)(\w+)\.def"'))))
@@ -312,7 +313,7 @@ FATE = engine(
     "mysticalGardenForbidden resourceForbidden thievesDenForbidden fountainOfYouthForbidden sepulcherForbidden "
     "hillFortForbidden shrineForbidden lighthouseForbidden landCartographerForbidden undergroundCartographerForbidden "
     "waterCartographerForbidden blackMarketForbidden lithOnewayForbidden obeliskForbidden pillarOfFireForbidden "
-    "tradingPostForbidden prisonForbidden=54 observatoryForbidden sanctuaryForbidden stablesForbidden=58 "
+    "tradingPostForbidden pyramidForbidden prisonForbidden observatoryForbidden sanctuaryForbidden stablesForbidden=58 "
     "treeOfKnowledgeForbidden tavernForbidden magicWellForbidden whirlpoolForbidden")
 SCOPE = engine("Scope", "Game/era_store.h", "Scope", "Scope*", "What a saved number belongs to.")
 SHARING = engine("Sharing", "Game/era_store.h", "Sharing", "Share*", "What becomes of a number of troops when stacks join.")
@@ -362,25 +363,39 @@ CHARGE = own("Charge", "The charge of the battery in percent.", "none=-1", measu
 # those of the heroes, by their numbers.
 SPECIALTY_PICTURE = own("SpecialtyPicture", "A frame of un44.def.", "none=-1", measure=True)
 
+LANDMARK = own(
+    "Landmark", "A building that WoG adds to the map, a subtype of `C.object.pyramid`. The four Sphinxes ask a riddle.",
+    "none=-1 pyramid=0 venus=2 mysteriousDwelling junkMerchant=8 arcaneTower sandSphinx otherSphinx grassSphinx snowSphinx "
+    "airMushroom deathChamber waterMushroom=18 transformationAltar=20 summoningStones forgottenShrine earthMushroom "
+    "almsHouse fireMushroom=29 hydromel battleAcademy=32 palaceOfDreams berserker=48 fishingWell livingSkull marketOfTime "
+    "workshop adventureCave=57 schoolOfWizardry=62 emeraldTower=65 mirror")
+CHEST = own("Chest", "A kind of treasure chest, a subtype of `C.object.treasureChest`. The stones strengthen a Commander.",
+            "ordinary=0 trapped deed=5 magicStone=7 attackStone defenseStone speedStone")
+
 TEXT_ROW = described("TextRow", "A row of a table of texts.")
 TEXT_COLUMN = described("TextColumn", "A column of a table of texts.")
 WINDOW = described("WindowNumber", "A window in the file of a layout.")
-CONTROL = described("Control", "An item of a window that a file has laid out.")
-ANSWER = described("Answer", "What a person chose, counted from 1 in the order in which the rule offered it.")
-SUBTYPE = described("Subtype", "Which one of a kind of object.")
+CONTROL = engine("Control", "Game/winmgr.h", "EDialogReturnType", "DIALOG_RETURN_*",
+                 "An item of a window that a file has laid out. The file numbers its own, these are the usual buttons.", open=True)
+ANSWER = described("Answer", "What a person chose, counted from 1 in the order in which the rule offered it.", "none=0")
+SUBTYPE = described("Subtype", "Which one of a kind of object, if that has no names of its own here.", "any=-1 usual")
 
 # What the numbers beside a kind are.
 ABOUT_SPECIALTY = By("kind", {
     "secondarySkill": SKILL, "creature": CREATURE, "creatureUniversal": CREATURE, "creatureUpgrade": CREATURE,
-    "resource": RESOURCE, "spell": SPELL, "woG": SUBJECT}, SUBJECT, SPECIALTY)
+    "resource": RESOURCE, "spell": SPELL, "woG": SUBJECT, "speed": AMOUNT}, SUBJECT, SPECIALTY)
+OWN_SPECIALTY = By("specialty", ABOUT_SPECIALTY.cases, SUBJECT, SPECIALTY)
 ABOUT_PICTURE = By("kind", {
     "artifact": ITEM, "artifactWText": ITEM, "spell": SPELL, "monster": CREATURE, "hero": HERO, "color": COLOR, "townIcon": FRAME,
     **{f"buildingTt{i}": BUILDING for i in range(9)}}, of=PICTURE)
 _subtypes = {
-    "creatureBank": BANK, "creatureGenerator1": DWELLING, "garrison": GARRISON, "garrison2": GARRISON, "mine": RESOURCE, "abandonedMine": RESOURCE,
+    "creatureBank": BANK, "creatureGenerator1": DWELLING, "garrison": GARRISON, "garrison2": GARRISON, "mine": MINE, "abandonedMine": MINE,
+    "pyramid": LANDMARK, "treasureChest": CHEST,
     "resource": RESOURCE, "artifact": ITEM, "monster": CREATURE, "borderGuard": KEY_COLOR, "borderTent": KEY_COLOR,
     "borderGate": KEY_COLOR, "town": FACTION, "hero": HERO, "prison": HERO, "spellScroll": SPELL}
 ABOUT_OBJECT = By("kind", _subtypes, SUBTYPE, OBJECT)
 ABOUT_SITE = By("site", _subtypes, SUBTYPE, OBJECT)
+# A place of an army with a count of 0 is empty, whatever the creature is.
+FOR_COUNT = By("count", {"0": AMOUNT}, CREATURE)
 PICTURES = Pairs(PICTURE, ABOUT_PICTURE)
 TROOPS = Pairs(CREATURE)
