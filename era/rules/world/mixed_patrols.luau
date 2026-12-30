@@ -10,7 +10,7 @@ local game, monster = W.game, C.object.monster
 
 -- A neutral's recruiting preference belongs to this encounter. It never
 -- changes the creature's native terrain or alignment in a hero army.
-local homes: {[number]: number} = {
+local homes: {[C.Creature]: C.Faction} = {
     [U.halfling] = 0, [U.peasant] = 0, [U.rogue] = 0, [U.warZealot] = 0,
     [U.faerieDragon] = 1, [U.sharpshooter] = 1, [U.sylvanCentaur] = 1,
     [U.goldGolem] = 2, [U.diamondGolem] = 2, [U.azureDragon] = 2,
@@ -22,21 +22,26 @@ local homes: {[number]: number} = {
     [U.crystalDragon] = 8, [U.fireMessenger] = 8, [U.earthMessenger] = 8,
     [U.airMessenger] = 8, [U.waterMessenger] = 8, [U.sorceress] = 8,
 }
-local function home(id: number, faction: number): number
+local function home(id: C.Creature, faction: C.Faction): C.Faction
     if faction >= 0 and faction < 9 then return faction end
     if id >= U.supremeArchangel and id <= U.sacredPhoenix then return id - U.supremeArchangel end
     return homes[id] or -1
 end
 
-local allies = {0, 0, 1, 2, 2, 2, 3, 3, 1}
-local function affinity(a: number, b: number): number
+-- Factions whose creatures march together: Castle and Rampart, Tower and
+-- Conflux, then Inferno, Necropolis and Dungeon, and last Stronghold and
+-- Fortress.
+type Alliance = number
+local alliance = table.freeze({light = 0, magic = 1, darkness = 2, wilderness = 3})
+local allies: {Alliance} = {0, 0, 1, 2, 2, 2, 3, 3, 1}
+local function affinity(a: C.Faction, b: C.Faction): C.Amount
     if a == b then return 2 end
     if a >= 0 and b >= 0 and allies[a + 1] == allies[b + 1] then return 1 end
     return 0
 end
 
 -- What the draw needs to know of every creature that can march.
-type Kind = {unit: number, tier: number, fight: number, town: number}
+type Kind = {unit: C.Creature, tier: number, fight: number, town: C.Faction}
 local function kinds(): ({Kind}, {[number]: Kind})
     local list: {Kind} = {}
     local known: {[number]: Kind} = {}
@@ -164,7 +169,7 @@ local function scout(e: E.Looking, r: E.LookingResult)
     local troops = army.troops
     local formed = #troops > 1
     local reports = G.enabled("scouting_reports")
-    local identified, scouting = false, 0
+    local identified, scouting: C.Mastery = false, 0
     if hero and hero.z == band.z then
         identified = hero:identifies(band)
         if reports and hero:sees(band) then scouting = hero:skill(C.skill.scouting) end

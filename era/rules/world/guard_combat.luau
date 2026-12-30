@@ -23,7 +23,7 @@ local powers = {
     {2, 0, 1, 9, 13, 4}, {7, 1, 6, 11, 10, 4}, {14, 5, 13, 6, 11, 3},
 }
 local symbols = "DOMNSEAIB2PRGCF"
-local talentsOf = State.side("guard.captain") -- the talents of the captain, plus 1
+local talentsOf = State.side("guard.captain") :: State.Saved<C.Side, C.Saved> -- the talents of the captain, plus 1
 local function captainOf(class: number, bits: number): Numbers.Numbers
     local week = math.clamp((W.game.day - 1) // 7, 1, 120)
     local veteran = G.enabled("veteran_guards")
@@ -137,7 +137,7 @@ local function harden(stack: W.Stack)
     if creature then enchant(stack, creature) end
 end
 
-local supportSpells = {36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58}
+local supportSpells: {C.Spell} = {36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58}
 local supportCasters = {U.ogreMage, U.iceElemental, U.magmaElemental, U.stormElemental, U.energyElemental}
 local function silence(stack: W.Stack)
     if stack.casts <= 0 then return end
