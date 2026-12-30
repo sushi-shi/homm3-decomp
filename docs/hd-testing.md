@@ -123,7 +123,8 @@ than 800 x 600, the 800 x 600 screens are centred.
 | `dump screen NAME` | Save what the display shows to `NAME.screen.bmp`: the picture after the window has scaled and filtered it ([below](#what-the-display-shows)). |
 | `assert absent X Y W H RRGGBB`, `assert present ...` | Fail the script when a pixel of the rectangle has the colour, or when none has. The script goes on and ends with exit code 1. |
 | `include NAME` | Read the lines of `scripts/NAME.test` here. The runner expands this. |
-| `saved-game NAME` | Go from the start to the map of the saved game that `scripts/saves/NAME.test` makes ([below](#saved-games)). The runner expands this. |
+| `saved-game NAME` | Go from the start to the map of the saved game that `scripts/saves/NAME.test` makes ([below](#saved-games)). The runner expands this. With `list` behind the name, go only to the list of saved games the file should be in. |
+| `saved-revision N` | In a script of `scripts/saves`: mark the saved game made as one of an earlier revision of the format. The runner does it. |
 | `dump windows NAME` | Write the windows, bottom to top, and the managers to `NAME.txt`. |
 | `seed N` | Seed the game's random numbers now. |
 | `log TEXT` | Write a line to the driver's log. |
@@ -150,7 +151,13 @@ numbers in the game.
 | `setup army SLOT CREATURE COUNT` | Set a stack of the hero. |
 | `setup garrison SLOT CREATURE COUNT` | Set a stack of the open town's army. |
 | `setup class CLASS` | Give the hero another class (0 Knight, 2 Ranger ...), for windows that depend on it. |
-| `setup place CLASS` | Make the open ground under the selected hero a place of this class of map object (2 Altar of Sacrifice, 100 Learning Stone ...), which `key space` visits. It looks like the ground. |
+| `setup place CLASS [DATA]` | Make the open ground under the selected hero a place of this class of map object (2 Altar of Sacrifice, 100 Learning Stone ...), which `key space` visits. It looks like the ground. DATA is the map cell's own word for the object, such as a Witch Hut's skill. |
+| `setup skill SKILL LEVEL [HERO]` | Raise a secondary skill of the hero, or of any other by number, to this level (1 to 3). |
+| `setup mana POINTS` | Set the hero's spell points. |
+| `setup move X Y LEVEL` | Take the selected hero to free ground elsewhere on the map (LEVEL 1 is underground), which uncovers it there. |
+| `setup foe HERO X Y LEVEL` | Take another player's hero there. |
+| `setup claim TOWN` | Give the player a town, by its place in the map's list, that nobody's hero visits. |
+| `setup offer PLACE HERO` | Put a hero nobody has into the tavern's first (0) or second (1) place. |
 
 Only our game knows `setup`, so use it in a script that makes a
 [saved game](#saved-games): then the HD mod can go on from it too, and the
@@ -234,6 +241,8 @@ tests that name it, with the game under test, the HD data, 800 x 600 and the
 as `GAMES\prepared.GM1`, the only saved game there: the list of saved games
 then opens with it selected, whatever folder the HD edition saved it in.
 When a saved game is not made, the tests that need it fail and say so.
+The suite's `script-maps` name the scenarios of a script that needs others
+than Arrogance; its test in another suite has its own `maps`.
 
 `common/load-game` loads it, seeds the random numbers, since loading takes
 some, and puts the pointer at 400,300. The map is that of the first day,

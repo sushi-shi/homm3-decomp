@@ -48,6 +48,7 @@ import datetime
 import difflib
 import fcntl
 import fnmatch
+import gzip
 import hashlib
 import html
 import json
@@ -797,7 +798,8 @@ def prepare_install(run_dir, install, game, hd_data, settings, maps,
 def expand_script(path, depth=0):
     """The script with every "include NAME" line replaced by the lines of
     scripts/NAME.test, so that scripts can share their first steps, and
-    "saved-game NAME" by the steps that load it."""
+    "saved-game NAME" by the steps that load it, or with "list" behind the
+    name by those that only open the list it is in."""
     if depth > 8:
         sys.exit("gametest: includes nest too deep in %s" % path)
     lines = []
@@ -808,22 +810,29 @@ def expand_script(path, depth=0):
             included = words[1]
         elif words[:1] == ["saved-game"] and len(words) == 2:
             included = "common/load-game"
+        elif words[:1] == ["saved-game"] and words[2:] == ["list"]:
+            included = "common/load-list"
         if included:
             lines.append("# " + line.strip())
             lines.append(expand_script(SCRIPTS / (included + ".test"),
                                        depth + 1).rstrip("\n"))
+        elif words[:1] == ["saved-revision"]:
+            # For keep_saved_game, not for the driver.
+            lines.append("# " + line.strip())
         else:
             lines.append(line)
     return "\n".join(lines) + "\n"
 
 
 def saved_game_of(script):
-    """The NAME of a script's "saved-game NAME" line, or None."""
+    """The NAME of a script's "saved-game NAME" or "saved-game NAME list"
+    line, or None."""
     for line in Path(script).read_text().splitlines():
         words = line.split("#", 1)[0].split()
         if words[:1] == ["saved-game"]:
-            if len(words) != 2:
-                sys.exit("gametest: %s: saved-game takes one name" % script)
+            if len(words) != 2 and words[2:] != ["list"]:
+                sys.exit("gametest: %s: saved-game takes one name and,"
+                         " at most, the word list" % script)
             return words[1]
     return None
 
@@ -943,6 +952,21 @@ def keep_saved_game(result, out, target):
         return
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(found[0], target)
+    revision = re.search(r"^# saved-revision (\d+)$",
+                         (out.parent / "script.test").read_text(),
+                         re.MULTILINE)
+    if revision:
+        set_save_revision(target, int(revision.group(1)))
+
+
+def set_save_revision(path, revision):
+    """Let a saved game say it is of another revision of the format, behind
+    the 8 bytes of its mark (docs/formats/saves.md): as a file an older
+    edition of the game wrote. Its contents stay those of this one, so only
+    the refusal can be tested with it."""
+    contents = bytearray(read_saved_game(path))
+    struct.pack_into("<I", contents, 8, revision)
+    path.write_bytes(gzip.compress(bytes(contents)))
 
 
 def judge_exit(result, run_dir):
@@ -1531,8 +1555,9 @@ def selected(args, suite, variant, test):
 def save_job(suites, name):
     """The run of scripts/saves/NAME.test, which makes a saved game."""
     suite = suites[SAVES_SUITE]
+    maps = suite.get("script-maps", {}).get(name, suite.get("maps", "all"))
     return make_job(suite, suite["variants"][0], name,
-                    SAVES / (name + ".test"), suite.get("maps", "all"))
+                    SAVES / (name + ".test"), maps)
 
 
 def plan_saved_games(jobs, suites, results_dir):

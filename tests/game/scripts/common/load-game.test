@@ -2,14 +2,9 @@
 # the folder GAMES. It is the only one there, so the list opens with it
 # selected, in our game and in the HD mod. "saved-game NAME" in a script
 # stands for these lines.
-wait window TMainMenu
-wait idle 500
-key l
-wait window TGameTypeWindow
-wait idle 200
-key s
+include common/load-list
 wait window TSingleSelectionWindow
-wait idle 1000
+wait idle 200
 key l
 wait window TAdventureMapWindow
 wait idle 1000
