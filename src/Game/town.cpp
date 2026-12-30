@@ -1027,9 +1027,12 @@ type_building_id town::BuildBuilding(i32 buildingId,
     return built;
 }
 
+// A map can give a Shipyard to a town with no water beside it. Such a
+// town has no berth; the original looked for the boat at 255, 255,
+// outside the map.
 void town::update_shipyard()
 {
-    if (!HasBuilding(DOCK_ID, true))
+    if (!HasBuilding(DOCK_ID, true) || !CanBuildDock())
         return;
     type_point point(boatX, boatY, mapZ);
 
