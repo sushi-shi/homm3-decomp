@@ -3,6 +3,7 @@
 #include "objnames.h"
 #include "includes.h"
 
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -214,7 +215,10 @@ BlackBoxData* ExtraInfoUnion::get_black_box() const
 
 type_creature_bank& ExtraInfoUnion::get_creature_bank() const
 {
-    return gpGame->creature_banks[creature_bank_info.index];
+    u32 index = creature_bank_info.index;
+    if (MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE)
+        index |= creature_bank_info.indexHigh << 12;
+    return gpGame->creature_banks[index];
 }
 
 type_university* ExtraInfoUnion::get_university() const
@@ -1617,26 +1621,9 @@ void advManager::ProcessRadarSelect(const message& msg)
 
     DemobilizeCurrHero();
 
-    float fRadarDivisor;
-    switch (MAP_HEIGHT) {
-    case MAP_DIMENSION_SMALL:
-        fRadarDivisor = 4.0f;
-        break;
-    case MAP_DIMENSION_MEDIUM:
-        fRadarDivisor = 2.0f;
-        break;
-    case MAP_DIMENSION_LARGE:
-        fRadarDivisor = 1.3333f;
-        break;
-    default:
-        fRadarDivisor = 1.0f;
-        break;
-    }
-
-    i32 rx = static_cast<i32>(
-        (msg.mouseX - advWindow->RadarWidget->x) / fRadarDivisor);
-    i32 ry = static_cast<i32>(
-        (msg.mouseY - advWindow->RadarWidget->y) / fRadarDivisor);
+    const widget* radar = advWindow->RadarWidget;
+    i32 rx = radarTile(msg.mouseX - radar->x, radar->width, MAP_WIDTH);
+    i32 ry = radarTile(msg.mouseY - radar->y, radar->height, MAP_HEIGHT);
     map_origin.x = rx - HERO_VIEW_TILE_X;
     map_origin.y = ry - HERO_VIEW_TILE_Y;
 
@@ -1685,10 +1672,8 @@ void advManager::ProcessRadarSelect(const message& msg)
 
             gpMouseManager->Main(rSaveMsg);
 
-            rx = static_cast<i32>(
-                (rSaveMsg.codeX - advWindow->RadarWidget->x) / fRadarDivisor);
-            ry = static_cast<i32>(
-                (rSaveMsg.codeY - advWindow->RadarWidget->y) / fRadarDivisor);
+            rx = radarTile(rSaveMsg.codeX - radar->x, radar->width, MAP_WIDTH);
+            ry = radarTile(rSaveMsg.codeY - radar->y, radar->height, MAP_HEIGHT);
             rx = max(rx, 0);
             rx = min(rx, MAP_WIDTH - 1);
             ry = max(ry, 0);
@@ -4755,14 +4740,29 @@ NewmapCell* advManager::GetCell(type_point point)
     return map->cell(point);
 }
 
-// The radar fits every map into 144 pixels. On a large map, three
-// tiles span four pixels. The extra pixel goes to the first column
-// of each group and the last row.
+// A single terrain sample per pixel can miss the only visible town
+// or hero in a ten-by-ten block. Plot the actual positions over it.
+static void drawRadarOwner(const widget* radar, type_point point, i32 owner,
+                           i32 level, bool reveal)
+{
+    if (point.z != level || !point.is_valid())
+        return;
+    if (!reveal && (gbAllBlack || !(GetMapExtra(point.x, point.y, level) & giCurWatchPlayerBit)))
+        return;
+    i32 x = radar->x + point.x * radar->width / MAP_WIDTH;
+    i32 y = radar->y + point.y * radar->height / MAP_HEIGHT;
+    *gpWindowManager->screenBitmap->GetMap(x, y) =
+        gGamePalette->Palette[ADV_PLAYER_COLOR_BASE + owner];
+}
+
+// The radar fits every map into 144 pixels. Above XL, radarTile
+// samples the middle of each group of tiles sharing a pixel.
 //
-//   map size          36   72   108   144
-//   pixels per tile    4    2   4/3     1
+//   map size          36   72   108   144   288   ...   1440
+//   pixels per tile    4    2   4/3     1   1/2   ...   1/10
 //
-//   On a large map, tiles a..i of a 3 x 3 group fill 4 x 4 pixels:
+//   On a 108-tile map, a 3 x 3 group fills 4 x 4 pixels.
+//   The first column and last row each get an extra pixel.
 //
 //     a a b c
 //     d d e f
@@ -4797,8 +4797,9 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
 
     ulX = 0;
     ulY = 0;
-    brX = MAP_WIDTH - 1;
-    brY = MAP_HEIGHT - 1;
+    const bool shrink = MAP_WIDTH > radar_w;
+    brX = min(MAP_WIDTH, radar_w) - 1;
+    brY = min(MAP_HEIGHT, radar_h) - 1;
     playerData* player = gpGame->GetLocalPlayer();
 
     if (!gpCurPlayer->IsHuman() && bHeroLogoShowing == 0
@@ -4847,7 +4848,8 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     }
 
     i32 playerBit = giCurWatchPlayerBit;
-    for (y = ulY; y <= brY; y++) {
+    for (i32 row = ulY; row <= brY; ++row) {
+        y = shrink ? radarTile(row, radar_h, MAP_HEIGHT) : row;
         curRadar = radarRowStart + xOffset;
         // Pitch counts bytes, while each radar pixel is a word.
         switch (MAP_HEIGHT) {
@@ -4873,7 +4875,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                     + gpWindowManager->screenBitmap->GetPitch());
             }
             break;
-        case MAP_DIMENSION_EXTRA_LARGE:
+        default:
             radarRowStart = reinterpret_cast<u16*>(
                 reinterpret_cast<u8*>(radarRowStart)
                 + gpWindowManager->screenBitmap->GetPitch());
@@ -4882,7 +4884,8 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
         i32 z = origin.z;
         bool visible;
 
-        for (x = ulX; x <= brX; x++) {
+        for (i32 column = ulX; column <= brX; ++column) {
+            x = shrink ? radarTile(column, radar_w, MAP_WIDTH) : column;
             currCell = map->cell(x, y, z);
 
             visible =
@@ -5058,12 +5061,47 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
                 if (++xTwoThirds > 2)
                     xTwoThirds = 0;
                 break;
-            case MAP_DIMENSION_EXTRA_LARGE:
+            default:
                 curRadar[0] = color;
                 curRadar += 1;
                 break;
             }
         }
+    }
+
+    if (shrink) {
+        const widget* radar = advWindow->RadarWidget;
+        i32 i;
+        for (i = 0; i < gpGame->minePool.size(); ++i) {
+            const mine& site = gpGame->minePool[i];
+            drawRadarOwner(radar, type_point(site.mapX, site.mapY, site.mapZ),
+                           site.playerOwner, origin.z, view_mines);
+        }
+        for (i = 0; i < gpGame->townPool.size(); ++i) {
+            const town& site = gpGame->townPool[i];
+            drawRadarOwner(radar, site.get_location(), site.playerOwner, origin.z, view_towns);
+        }
+        for (i = 0; i < kNumHeroes; ++i) {
+            const hero& unit = gpGame->heroPool[i];
+            if (unit.is_on_map() && unit.playerOwner >= 0)
+                drawRadarOwner(radar, unit.get_location(), unit.playerOwner, origin.z, view_heros);
+        }
+
+        // The fixed-size radar sprites stop at XL. Project the visible
+        // rectangle onto the radar and clip it to the bitmap instead.
+        i32 tile = gbInViewWorld ? giViewWorldScale : 32;
+        i32 left = max(0, origin.x * radar_w / MAP_WIDTH);
+        i32 top = max(0, origin.y * radar_h / MAP_HEIGHT);
+        i32 right = min(radar_w, ((origin.x + ADVENTURE_SCREEN_WIDTH / tile)
+                                  * radar_w + MAP_WIDTH - 1) / MAP_WIDTH);
+        i32 bottom = min(radar_h, ((origin.y + ADVENTURE_SCREEN_HEIGHT / tile)
+                                   * radar_h + MAP_HEIGHT - 1) / MAP_HEIGHT);
+        if (right > left && bottom > top)
+            gpWindowManager->screenBitmap->FrameRect(
+                radar_x + left, radar_y + top, right - left, bottom - top, 0xffff);
+        if (updateFlag)
+            gpWindowManager->UpdateScreen(radar_x, radar_y, radar_w, radar_h);
+        return;
     }
 
     // Retail bug: a large map uses frame 10 at both full and far zoom.
@@ -7233,6 +7271,11 @@ void advManager::InsertSound(i32 x, i32 y, i32 z, i32 soundPriority,
     }
 }
 
+static i32 routeLimit()
+{
+    return MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE ? INT_MAX : PATH_UNLIMITED_MOBILITY;
+}
+
 // Follow the path from the hero to the destination. Arrows beyond
 // today's movement allowance use the second set of frames.
 void advManager::ShowRoute(i32 bUpdateScreen, i32 bReseed, i32 bChangeButton)
@@ -7252,7 +7295,7 @@ void advManager::ShowRoute(i32 bUpdateScreen, i32 bReseed, i32 bChangeButton)
     }
 
     SeedTo(curr->get_target());
-    i32 steps = gpSearchArray->BuildPath(curr, PATH_UNLIMITED_MOBILITY);
+    i32 steps = gpSearchArray->BuildPath(curr, routeLimit());
     if (gpSearchArray->get_path_steps() > 0 && steps > 0) {
         memset(pRouteArray, 0,
                MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels()
@@ -7368,13 +7411,13 @@ void advManager::SeedTo(type_point target)
 
     if (!seedingValid) {
         gpSearchArray->SeedPosition(currHero, start, target,
-                                    PATH_UNLIMITED_MOBILITY,
+                                    routeLimit(),
                                     cursorType == BOAT,
                                     const_normal_search,
                                     currHero->currMobility, false);
     } else if (!fullySeeded) {
         gpSearchArray->SeedPosition(currHero, start, target,
-                                    PATH_UNLIMITED_MOBILITY,
+                                    routeLimit(),
                                     cursorType == BOAT,
                                     const_normal_search,
                                     currHero->currMobility, true);

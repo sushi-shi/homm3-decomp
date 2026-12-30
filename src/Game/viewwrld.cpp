@@ -1496,28 +1496,15 @@ void TViewWorldWindow::update_view_world(message& msg)
     gpWindowManager->UpdateScreen();
 }
 
-void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
+void TViewWorldWindow::update_radar(i32 mrx, i32 mry)
 {
     i32 rx = gpAdvManager->advWindow->RadarWidget->x;
     i32 ry = gpAdvManager->advWindow->RadarWidget->y;
     i32 rw = gpAdvManager->advWindow->RadarWidget->width;
     i32 rh = gpAdvManager->advWindow->RadarWidget->height;
 
-    // Retail bug: the upper limits assume two radar pixels per tile, as on
-    // a 72 by 72 map. Larger maps are limited again below. On a 36 by 36
-    // map at the closest zoom, dragging past the bottom of the radar shows
-    // the top of the map instead of the bottom.
-    if (mrx < rx)
-        mrx = rx;
-    if (mrx >= rx + rw)
-        mrx = rx + MAP_WIDTH * 2 - 1;
-    if (mry < ry)
-        mry = ry;
-    if (mry >= ry + rh)
-        mry = ry + MAP_HEIGHT * 2 - 1;
-
-    i32 mapX = (mrx - rx) / fRadarDivisor;
-    i32 mapY = (mry - ry) / fRadarDivisor;
+    i32 mapX = radarTile(max(0, min(mrx - rx, rw - 1)), rw, MAP_WIDTH);
+    i32 mapY = radarTile(max(0, min(mry - ry, rh - 1)), rh, MAP_HEIGHT);
     origin.x = mapX - iVWCenterOffsetW;
     origin.y = mapY - iVWCenterOffsetH;
     origin.x = max(origin.x, 0);
@@ -1559,24 +1546,9 @@ i32 TViewWorldWindow::WindowHandler(message& msg)
             if (msg.codeY == RADAR_ID) {
                 if (viewable_width == MAP_WIDTH && viewable_height == MAP_HEIGHT)
                     break;
-                float radarDivisor;
-                switch (MAP_HEIGHT) {
-                case MAP_DIMENSION_SMALL:
-                    radarDivisor = 4.0f;
-                    break;
-                case MAP_DIMENSION_MEDIUM:
-                    radarDivisor = 2.0f;
-                    break;
-                case MAP_DIMENSION_LARGE:
-                    radarDivisor = 1.3333f;
-                    break;
-                default:
-                    radarDivisor = 1.0f;
-                    break;
-                }
                 i32 mouseX = msg.mouseX;
                 i32 mouseY = msg.mouseY;
-                update_radar(mouseX, mouseY, radarDivisor);
+                update_radar(mouseX, mouseY);
 
                 message rMsg;
                 message rSaveMsg;
@@ -1593,8 +1565,7 @@ i32 TViewWorldWindow::WindowHandler(message& msg)
                         rMsg = gpInputManager->GetEvent();
                     }
                     if (rSaveMsg.id == MESSAGE_MOUSE_MOVE) {
-                        update_radar(rSaveMsg.codeX, rSaveMsg.codeY,
-                                     radarDivisor);
+                        update_radar(rSaveMsg.codeX, rSaveMsg.codeY);
                         rSaveMsg.id = MESSAGE_NONE;
                     }
                 }

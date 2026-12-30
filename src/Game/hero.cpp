@@ -566,8 +566,7 @@ bool type_obscuring_object::load(TAbstractFile* infile)
         return false;
     if (infile->read(&valid, sizeof(valid)) < sizeof(valid))
         return false;
-    if (infile->read(&obscured_location, sizeof(obscured_location))
-            < sizeof(obscured_location))
+    if (!obscured_location.load(infile))
         return false;
     if (infile->read(&type, sizeof(type))
             < sizeof(type))
@@ -631,8 +630,7 @@ bool type_obscuring_object::save(TAbstractFile* outfile)
         return false;
     if (outfile->write(&valid, sizeof(valid)) < sizeof(valid))
         return false;
-    if (outfile->write(&obscured_location, sizeof(obscured_location))
-            < sizeof(obscured_location))
+    if (!obscured_location.save(outfile))
         return false;
     if (outfile->write(&type, sizeof(type))
             < sizeof(type))
@@ -709,8 +707,9 @@ void hero::loadUnversioned(TAbstractFile* infile)
     last_magic_school_level = read_short(infile);
     target_distance = read_ushort(infile);
     target_is_critical = read_char(infile) != 0;
-    patrolX = read_uchar(infile);
-    patrolY = read_uchar(infile);
+    u16 x, y;
+    if (read_map_pair(infile, x, y, false))
+        setPatrol(x, y);
     patrolRadius = read_char(infile);
     facing = read_uchar(infile);
     formation = read_uchar(infile);
@@ -796,8 +795,10 @@ i32 hero::load(TAbstractFile* infile, i32 saveVersion)
     hero_class = static_cast<THeroClass>(
         static_cast<i8>(read_char(infile)));
     portrait = read_uchar(infile);
-    patrolX = read_uchar(infile);
-    patrolY = read_uchar(infile);
+    u16 x, y;
+    if (!read_map_pair(infile, x, y, saveVersion >= SAVE_FORMAT_LARGE_MAP))
+        return -1;
+    setPatrol(x, y);
     facing = read_uchar(infile);
     formation = read_uchar(infile);
     iLevelSeed = read_uchar(infile);
@@ -881,8 +882,8 @@ i32 hero::save(TAbstractFile* outfile)
     write_char(outfile, id);
     write_char(outfile, hero_class);
     write_uchar(outfile, portrait);
-    write_uchar(outfile, patrolX);
-    write_uchar(outfile, patrolY);
+    if (!write_map_pair(outfile, patrolX(), patrolY(), MAP_WIDTH > MAP_DIMENSION_EXTRA_LARGE))
+        return -1;
     write_uchar(outfile, facing);
     write_uchar(outfile, formation);
     write_uchar(outfile, iLevelSeed);
@@ -971,8 +972,7 @@ void hero::initialize(THeroID index)
     std::fill_n(&SSLevel[0], sizeof(SSLevel), 0);
     std::fill_n(&SSOrder[0], sizeof(SSOrder), 0);
 
-    patrolY = kPatrolNone;
-    patrolX = kPatrolNone;
+    setPatrol(kPatrolNone, kPatrolNone);
     id = index;
     portrait = static_cast<u8>(index);
     m_sex = traits.m_sex;
@@ -1056,13 +1056,10 @@ void hero::initialize(const HeroExtra* setup)
     hero_class = akHeroTraits[setup->id].m_class;
 
     patrolRadius = setup->PatrolRadius;
-    if (setup->PatrolRadius >= 0) {
-        patrolX = mapX;
-        patrolY = mapY;
-    } else {
-        patrolY = kPatrolNone;
-        patrolX = kPatrolNone;
-    }
+    if (setup->PatrolRadius >= 0)
+        setPatrol(mapX, mapY);
+    else
+        setPatrol(kPatrolNone, kPatrolNone);
 
     if (setup->bCustomName) {
         strncpy(name, setup->Name, sizeof(name));
@@ -5154,13 +5151,34 @@ playerData* hero::get_player() const
     return &gpGame->player[playerOwner];
 }
 
+void hero::setPatrol(u16 x, u16 y)
+{
+    m_widePatrol = (x >= 0xff && x != kPatrolNone) || (y >= 0xff && y != kPatrolNone);
+    m_patrolHighX = m_widePatrol ? x >> 8 : 0;
+    m_patrolHighY = m_widePatrol ? y >> 8 : 0;
+    m_patrolLowX = static_cast<u8>(x);
+    m_patrolLowY = static_cast<u8>(y);
+}
+
+u16 hero::patrolX() const
+{
+    u16 x = m_patrolLowX | (m_patrolHighX << 8);
+    return x == (m_widePatrol ? 0x7ff : 0xff) ? kPatrolNone : x;
+}
+
+u16 hero::patrolY() const
+{
+    u16 y = m_patrolLowY | (m_patrolHighY << 8);
+    return y == (m_widePatrol ? 0x7ff : 0xff) ? kPatrolNone : y;
+}
+
 bool hero::is_in_patrol_radius(type_point point) const
 {
-    if (patrolRadius < 0 || patrolX == kPatrolNone)
+    if (patrolRadius < 0 || patrolX() == kPatrolNone)
         return true;
     if (point.z != mapZ)
         return false;
-    i32 distance = abs(point.x - patrolX) + abs(point.y - patrolY);
+    i32 distance = abs(point.x - patrolX()) + abs(point.y - patrolY());
     return distance <= patrolRadius;
 }
 

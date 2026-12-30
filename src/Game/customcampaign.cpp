@@ -1112,7 +1112,7 @@ void t_scenario::initializeCrossoverHero(
     currentHero->playerOwner = placeholder->m_owner;
     currentHero->hero_class = sourceHero->hero_class;
     currentHero->patrolRadius = MAP_HERO_NO_PATROL;
-    currentHero->patrolX = hero::kPatrolNone;
+    currentHero->setPatrol(hero::kPatrolNone, currentHero->patrolY());
     strcpy(currentHero->name, sourceHero->name);
     currentHero->portrait = sourceHero->portrait;
 
@@ -1133,8 +1133,7 @@ void t_scenario::initializeCrossoverHero(
                 || currentCampaign->get_scenario_id() == GAME_SCENARIO_7)
             && sourceHero->id == eHeroXeron) {
             currentHero->patrolRadius = g_xeronCrossoverPatrolRadius;
-            currentHero->patrolX = static_cast<u8>(triggerX);
-            currentHero->patrolY = static_cast<u8>(triggerY);
+            currentHero->setPatrol(triggerX, triggerY);
         }
     }
 

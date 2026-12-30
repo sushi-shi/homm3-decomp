@@ -423,8 +423,8 @@ public:
     // Each creature type has a separate population.
     i16 population[GENERATOR_CREATURE_SLOTS];
     armyGroup guards;
-    u8 mapX;
-    u8 mapY;
+    u16 mapX;
+    u16 mapY;
     u8 mapZ;
 
     generator();
@@ -458,8 +458,8 @@ public:
     // start_map gives abandoned mines their guards.
     u8 is_abandoned;
     armyGroup m_guards;
-    u8 mapX;
-    u8 mapY;
+    u16 mapX;
+    u16 mapY;
     u8 mapZ;
 
     mine()
@@ -593,8 +593,8 @@ public:
     armyGroup garrisonArmy;
     // A computer hero checks this flag before taking troops.
     u8 m_removableTroops;
-    u8 mapX;
-    u8 mapY;
+    u16 mapX;
+    u16 mapY;
     u8 mapZ;
 };
 

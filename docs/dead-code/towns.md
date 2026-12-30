@@ -39,8 +39,8 @@ The hall window searches the town's objects before calling `BuyBuild`. The purch
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CalcNumLevelArchers`](../../src/Game/town.cpp#L1066) | Never read | SoD 3.1 | Names the archer level 10. The assignment uses that value without reading a separate stored constant. |
-| [`town::is_disabled`](../../src/Game/town.cpp#L1691) | Never called | SoD 3.1 | Tests whether the map disables a building the town could normally construct. |
+| [`CalcNumLevelArchers`](../../src/Game/town.cpp#L1031) | Never read | SoD 3.1 | Names the archer level 10. The assignment uses that value without reading a separate stored constant. |
+| [`town::is_disabled`](../../src/Game/town.cpp#L1656) | Never called | SoD 3.1 | Tests whether the map disables a building the town could normally construct. |
 
 ## [src/Game/townmgr.cpp](../../src/Game/townmgr.cpp)
 

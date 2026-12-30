@@ -46,7 +46,9 @@ private:
 public:
     TTerrainPlacementOp(TAbstractMap* pMap, TTerrainType terrainType, u32 specialTileFrequency);
     ~TTerrainPlacementOp();
-    void reset(TTerrainType terrain, u32 strength);
+    // When painting several terrains in one pass, the final brush can
+    // update all transition frames together.
+    void reset(TTerrainType terrain, u32 strength, bool updateTransitions = true);
     void operator()(
         u32 left, u32 top,
         u32 rectangleWidth, u32 rectangleHeight);

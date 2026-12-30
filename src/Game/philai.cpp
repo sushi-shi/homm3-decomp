@@ -590,11 +590,11 @@ static void mark_shipyards(playerData* player)
         // Retail bug: while a hero stands on the shipyard, the tile holds
         // the hero's number instead of the place for the ship. The computer
         // then plans with a wrong tile.
-        if (shipyard->shipyard_info.boatX == ShipyardInfo::NO_BOAT)
+        if (shipyard->shipyard_info.boatX() == ShipyardInfo::NO_BOAT)
             continue;
 
         cell = gpGame->worldMap.cell(
-            shipyard->shipyard_info.boatX, shipyard->shipyard_info.boatY,
+            shipyard->shipyard_info.boatX(), shipyard->shipyard_info.boatY(),
             player->shipyards[i].z);
         cell->can_build_ship = 1;
     }
@@ -620,11 +620,11 @@ static void clear_shipyards(playerData* player)
 
     for (i = 0; i < player->shipyards.size(); ++i) {
         shipyard = gpGame->get_cell(player->shipyards[i]);
-        if (shipyard->shipyard_info.boatX == ShipyardInfo::NO_BOAT)
+        if (shipyard->shipyard_info.boatX() == ShipyardInfo::NO_BOAT)
             continue;
 
         cell = gpGame->worldMap.cell(
-            shipyard->shipyard_info.boatX, shipyard->shipyard_info.boatY,
+            shipyard->shipyard_info.boatX(), shipyard->shipyard_info.boatY(),
             player->shipyards[i].z);
         cell->can_build_ship = 0;
     }
@@ -657,7 +657,7 @@ static void move_hero(hero* current_hero, u8 is_last_hero,
     if (is_last_hero)
         maxDistance = 32000;
 
-    if (current_hero->patrolX != hero::kPatrolNone) {
+    if (current_hero->patrolX() != hero::kPatrolNone) {
         // Each retry can double maxDistance up to maximumDistance.
         // On patrol, allow 200 movement points per horizontal or
         // vertical step to the farthest tile.
@@ -668,8 +668,8 @@ static void move_hero(hero* current_hero, u8 is_last_hero,
         //      . . .      limit = (1 + 2) * 200 = 600
         //        .
         maximumDistance =
-            (abs(current_hero->mapX - current_hero->patrolX)
-             + abs(current_hero->mapY - current_hero->patrolY)
+            (abs(current_hero->mapX - current_hero->patrolX())
+             + abs(current_hero->mapY - current_hero->patrolY())
              + current_hero->patrolRadius)
             * 200;
         maxDistance = min(maxDistance, maximumDistance);
@@ -755,7 +755,7 @@ static void MoveHero(hero* current_hero, i32* danger_zones,
     playerData* player = &gpGame->player[playerId];
 
     check_for_town(current_hero);
-    if (current_hero->patrolX != hero::kPatrolNone
+    if (current_hero->patrolX() != hero::kPatrolNone
         && current_hero->patrolRadius == 0) {
         current_hero->currMobility = 0;
         return;
@@ -822,11 +822,11 @@ static hero* DetermineHeroToMove(i32 player_id, u8* is_last_hero)
             for (skill = 0; skill < kNumPrimarySkills; ++skill)
                 skill_sum += current_hero->GetPrimarySkill(skill);
             if (selectedHero) {
-                if (current_hero->patrolX != hero::kPatrolNone
-                    && selectedHero->patrolX == hero::kPatrolNone)
+                if (current_hero->patrolX() != hero::kPatrolNone
+                    && selectedHero->patrolX() == hero::kPatrolNone)
                     continue;
-                if (!(current_hero->patrolX == hero::kPatrolNone
-                      && selectedHero->patrolX != hero::kPatrolNone)
+                if (!(current_hero->patrolX() == hero::kPatrolNone
+                      && selectedHero->patrolX() != hero::kPatrolNone)
                     && skill_sum >= lowest_sum)
                     continue;
             }

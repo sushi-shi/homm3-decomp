@@ -3651,7 +3651,7 @@ static bool get_map_shipyard(const playerData* player, i32 x,
         if (player->shipyards[i].z != z)
             continue;
         cell = gpGame->get_cell(player->shipyards[i]);
-        if (cell->shipyard_info.boatX == x && cell->shipyard_info.boatY == y)
+        if (cell->shipyard_info.boatX() == x && cell->shipyard_info.boatY() == y)
             return true;
     }
     return false;

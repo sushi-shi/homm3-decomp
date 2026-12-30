@@ -197,11 +197,24 @@ public:
     // Level at which the hero was last offered a magic school.
     i16 last_magic_school_level;
     u16 target_distance;
-    bool target_is_critical;
-    // A patrol X coordinate of 0xff means no patrol.
-    enum { kPatrolNone = 0xff };
-    u8 patrolX;
-    u8 patrolY;
+    // A trade sends the whole hero. Keep the two patrol bytes and the
+    // critical flag in their original positions. Only coordinates that
+    // need more than a byte use the other bits of the flag byte.
+    //
+    //     flag byte    patrol X    patrol Y
+    //     WYYYXXXc     xxxxxxxx    yyyyyyyy
+    //
+    // W selects the 11-bit encoding so tile 255 and no patrol differ.
+    bool target_is_critical : 1;
+    u8 m_patrolHighX : 3;
+    u8 m_patrolHighY : 3;
+    bool m_widePatrol : 1;
+    u8 m_patrolLowX;
+    u8 m_patrolLowY;
+    enum { kPatrolNone = 0xffff };
+    void setPatrol(u16 x, u16 y);
+    u16 patrolX() const;
+    u16 patrolY() const;
     i8 patrolRadius;
     u8 facing;
     // Tight formation and the Tactics toggle are independent.

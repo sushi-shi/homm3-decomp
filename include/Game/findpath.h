@@ -84,8 +84,9 @@ public:
     type_point monster;
     i32 barrier_value;
     i32 danger_value;
-    u16 cost;
-    u16 adjusted_cost;
+    // A cross-map route can spend more than 65535 movement points.
+    i32 cost;
+    i32 adjusted_cost;
     u16 move_left;
 
     // Adventure and combat searches use different direction tables.

@@ -27,7 +27,9 @@ static_assert(sizeof(intptr_t) == sizeof(void*) && sizeof(uintptr_t) == sizeof(v
 static_assert(sameType<decltype(message::extra), intptr_t>);
 
 // Saves hold these records as they are in memory.
-static_assert(sizeof(type_point) == 4 && sizeof(NewmapCell::TObjectCell) == 4);
+static_assert(sizeof(type_point) == 4);
+// Standard saves keep 16-bit object indices. Version 43 writes the wider cells.
+static_assert(sizeof(LegacyObjectCell) == 4 && sizeof(NewmapCell::TObjectCell) == 6);
 static_assert(sizeof(type_artifact) == 8 && offsetof(type_artifact, spell) == 4);
 static_assert(sizeof(TSeerData) == 12);
 static_assert(sizeof(TBlackMarket) == 28 && sizeof(type_university) == 16);
