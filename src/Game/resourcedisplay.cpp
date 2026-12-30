@@ -228,9 +228,6 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, ELayout layout)
         gpGame->GetLocalPlayerGamePos());
     AddWidget(BackgroundWidget, APPEND_PRIORITY);
 
-    // The HD edition's bars leave the seven borders on top of each other
-    // over the first icon.
-    const i32 iconSpacing = gScreen.highResolutionLayout ? 0 : bar.spacing;
     for (i = 0; i < NUM_RESOURCES; ++i) {
         // The gold in the town's framed bar has a longer place.
         const i32 textWidth = layout == BAR_FRAMED_TOWN && i == NUM_RESOURCES - 1
@@ -241,7 +238,7 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, ELayout layout)
             WOOD_ID + i, font::LEFT_JUSTIFIED);
         AddWidget(ResourceWidgets[i], APPEND_PRIORITY);
         ResourceIconWidgets[i] = new border(
-            bar.iconX + i * iconSpacing, textY, bar.iconWidth, textHeight,
+            bar.iconX + i * bar.spacing, textY, bar.iconWidth, textHeight,
             WOOD_ICON_ID + i, widget::BORDER);
         AddWidget(ResourceIconWidgets[i], APPEND_PRIORITY);
     }

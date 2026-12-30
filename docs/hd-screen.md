@@ -29,10 +29,6 @@ stands 50 pixels from the end. HD shows the button of its online lobby
 there, always, whether the lobby is used or not; no setting turns it off.
 Our game has no lobby, so the place stays empty.
 
-In every bar of the high-resolution layout a resource's help belongs to
-its amount. Of the icons only the first one has any, and it is the
-gold's, as in HD.
-
 ## Radar
 
 The frame on the radar marks the part of the map the view really shows,
