@@ -350,9 +350,8 @@ naming it.
 - With `HD+` on, after a game started on a newly generated random map
   (single player and hot seat), Restart asks instead of "Are you sure?":
   **RESTART** plays the same map again, **GENERATE NEW** makes a new map
-  from the same set-up (players, size, levels, counts, water, teams,
-  template and roads; the monster strength is the one remembered) and
-  starts it at once, **X** cancels. Loading a game ends the offer until
+  from the same set-up (players, size, levels, counts, water, monster
+  strength, teams, template and roads) and starts it at once, **X** cancels. Loading a game ends the offer until
   the next new random map. The window has HD's own buttons, golden plates
   with captions in a Windows font (`GldBtn.bmp`, `ncs75.otf` and
   `icons.otf` in `Common`); R, G and Esc press them. Without the plate's

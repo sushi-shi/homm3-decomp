@@ -93,9 +93,7 @@ static std::string g_savedGameFolder;
 static std::map<std::string, i32> g_folderRows;
 
 // HD+'s restart of a random map (RandomMapRestartOffered): the set-up of
-// the last newly generated random map, kept from its start. The monster
-// strength is not kept: a new map takes whatever the window starts with,
-// the strength last remembered.
+// the last newly generated random map, kept from its start.
 struct TRandomMapRestart {
     bool armed;
     bool regenerate;
@@ -106,6 +104,7 @@ struct TRandomMapRestart {
     i32 computerPlayers;
     i32 computerTeams;
     i32 water;
+    i32 monsterStrength;
     CNetPlayerHandlerPlayer humans[kNumPlayers];
     CNetPlayerHandlerPlayer computers[kNumPlayers];
     u8 teamOfColour[kNumPlayers];
@@ -7582,6 +7581,7 @@ bool TSingleSelectionWindow::OnBeginGame()
             restart.computerPlayers = m_computerPlayerCount;
             restart.computerTeams = m_computerTeamCount;
             restart.water = m_waterContent;
+            restart.monsterStrength = m_monsterStrength;
             std::copy(netPlayerHandler.m_humanPlayers,
                       netPlayerHandler.m_humanPlayers + kNumPlayers, restart.humans);
             std::copy(netPlayerHandler.m_computerPlayers,
@@ -7944,6 +7944,7 @@ bool TSingleSelectionWindow::Regenerate()
     m_computerPlayerCount = restart.computerPlayers;
     m_computerTeamCount = restart.computerTeams;
     m_waterContent = restart.water;
+    m_monsterStrength = restart.monsterStrength;
     std::copy(restart.humans, restart.humans + kNumPlayers, netPlayerHandler.m_humanPlayers);
     std::copy(restart.computers, restart.computers + kNumPlayers,
               netPlayerHandler.m_computerPlayers);
