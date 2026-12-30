@@ -4,32 +4,41 @@
 -- at first, a bit for each. The choice is saved with the game, and the next
 -- scenario of the player begins with it.
 --
+--     local option = table.freeze({computers = 1})
 --     local options = Options.of("camp")
---     options.choose("The camp", {{bit = 1, label = "Computer players use it"}})
---     if options.has(1) then ... end
+--     options.choose("The camp", {{bit = option.computers, label = "Computer players use it"}})
+--     if options.has(option.computers) then ... end
+local C = require("./catalog")
 local G = require("./game")
 local State = require("./state")
 local W = require("./world")
 
-export type Option = {read bit: number, read label: string}
+-- An option of a feature. The feature names its own, each with a bit.
+export type Bit = number
+export type Option = {read bit: Bit, read label: string}
 export type Options = {
     read value: () -> number,
-    read has: (bit: number) -> boolean,
+    read has: (bit: Bit) -> boolean,
     -- A `window` of the rule gets the bits and returns new ones, or nothing for
     -- a plain list of up to twelve rows.
     read choose: (title: string, rows: {Option}, window: ((before: number) -> number?)?) -> (),
 }
 
+-- The number `setting` that the last choice was made under. A person who has
+-- never chosen has none.
+type Setting = number
+local setting = table.freeze({none = -1})
+
 local function of(feature: string): Options
     -- Plus one, because zero is a game without a choice.
-    local chosen = State.game(feature .. ".options")
+    local chosen = State.game(feature .. ".options") :: State.Global<C.Saved>
 
     local function value(): number
         local saved = chosen:get()
         return if saved > 0 then saved - 1 else G.setting(feature)
     end
 
-    local function has(bit: number): boolean
+    local function has(bit: Bit): boolean
         return bit32.btest(value(), bit)
     end
 
@@ -51,7 +60,7 @@ local function of(feature: string): Options
         for _, row in ipairs(rows) do mask = bit32.bor(mask, row.bit) end
         local rest = bit32.band(initial, bit32.bnot(mask))
         -- The last choice counts as long as the feature has the same setting.
-        local under = State.profile(feature .. ".options.setting", -1)
+        local under = State.profile(feature .. ".options.setting", -1) :: State.Global<Setting>
         local last = State.profile(feature .. ".options", initial)
         local before = if under:get() == initial then bit32.bor(rest, bit32.band(last:get(), mask)) else initial
         local answer = if window then window(before) else nil

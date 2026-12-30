@@ -6,7 +6,10 @@
 --     west     hex     east             rows 1, 3, 5 ...  . . . . .
 --       southwest  southeast
 export type Direction = number
-local northeast, east, southeast, southwest, west, northwest = 0, 1, 2, 3, 4, 5
+local direction = table.freeze({northeast = 0, east = 1, southeast = 2, southwest = 3, west = 4, northwest = 5})
+-- The same by themselves, for a function that calls its own argument `direction`.
+local northeast, east, southeast = direction.northeast, direction.east, direction.southeast
+local southwest, west, northwest = direction.southwest, direction.west, direction.northwest
 
 local columns, rows = 17, 11
 local cells = columns * rows
@@ -98,6 +101,7 @@ local function nearest(hex: number, open: (number) -> boolean): number?
 end
 
 return table.freeze({
+    direction = direction,
     northeast = northeast, east = east, southeast = southeast,
     southwest = southwest, west = west, northwest = northwest,
     columns = columns, rows = rows, cells = cells,
