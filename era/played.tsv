@@ -63,3 +63,33 @@ death_chamber	adventure	works	Strength 1: a Power Lich with 600 health, Dread Kn
 emerald_tower	adventure	works	21 Centaurs, 15 sulfur and 7 gems for +5 Attack: "Fierce Centaur" with 10 instead of 5; a second lesson cost 20 wood, 10 mercury and so on more; Flight for 15 mithril was named in the creature window. The second visit in a month was refused.	
 adventure_cave	adventure	fixed	All eight chambers, the entrance fight and the hideout were fought on their own fields: mines among the Sharpshooters, petrified Archangels, Arch Magi casting arrows, 390 Crusaders mirroring my army; 5000 to 9000 gold with goods to trade; pool, altar, orb, cache and hermit gave what they promise, one Magic Arrow struck all seven stacks and a second spell was allowed. Beating the rogues ended in a script error before.	33ccb4a401
 obelisk_runes	adventure	works	After the puzzle "Cast Town Portal from the rune without spending spell points?" took the hero home; the right click on the visited obelisk shows "Rune of Town Portal".	
+commanders	heroes	fixed	Every level opens the sheet with the skills to choose. Artifacts go to the Commander and back (Axe +5 Attack, Mail 44 of 40 health), a fallen one came back in the own town, Power Stones gave 1 Magic, 2 Attack and 1 Speed. In battle it has its badges, texts and sheet, struck twice, paralyzed, burned attackers and charmed 8 of 100 Pikemen. Maximum Damage gave 28 to 46 in place of 28.	8e1c3b53c5
+officers	heroes	works	Behind the experience icon a Commander with 30 credits became a Seer, whose arrow killed 2 Halberdiers before the first round. The next battle brought 4 credits.	
+commander_gear	heroes	works	A worn Axe of Smashing gave its hero 2 Attack and a rank of Logistics, the Helm 4 Defense and a rank of Archery, both told in the description. The draw was the same after a load.	
+commander_sanctuary	heroes	works	"Offer 2 gems to revive your Commander?" took 2 of 11 gems, and the Commander returned.	
+commander_witch_huts	heroes	fixed	With Paid Witch Huts the Commander's lesson never came. Now the hut offers it after the hero's own, and the Commander has Attack all adjacent.	a346712ec0
+henchmen	heroes	works	A Gog and a Beholder were chosen on the crest and before a battle. The Gog fought with 3 to 6 damage and 65 health and had 10 experience afterwards, one fell and was revived for 26 gold.	
+enhanced_henchmen	heroes	works	A Stone Gargoyle got the Warlord's Banner for damage and fought with 4 to 6 in place of 3 to 5. A victory gave it 213 points of its rank, and all was there after saving and loading.	
+henchman_settings	heroes	works	Ctrl and a right click on the crest set 100 experience for a victory and revival anywhere. The next victory gave 103, and the crest offered the revival outside of a town.	
+commander_class	heroes	works	Shift and a click on the tavern: 1000 gold, a list of the nine classes, and a Shaman served the Death Knight.	
+enhanced_commanders	heroes	works	The Shaman began with Poison and 5 Speed, and the Opal of Magic taught Maximum damage. The second spells were not seen.	
+six_commander_skills	heroes	not reached	Switched on without an error. No Commander got a fifth skill in the time.	
+mana_arrow	heroes	works	"Spend all 50 spell points on a Magic Arrow with 100 base damage?" killed 10 of 25 Pikemen and left no spell points.	
+remagic	heroes	works	First circle spells cost 8 or 6 with Advanced Fire Magic, second 16. A Fire Messenger for 24 points became 24 of them (1680 health), Quicksand laid 8 pits. Slayer and Force Field were not cast.	
+meditation	heroes	works	Expert Mysticism with 30 spell points brought 4 in the night.	
+mana_artifacts	heroes	works	With the Charm, the Wizard's Well and 100 spell points the night brings 102, the line on the hero screen tells it.	
+diplomatic_prices	heroes	works	Advanced Diplomacy and the Statesman's Medal make 20 percent. Only the number was read, no price paid.	
+careers	heroes	works	With four skills at Expert the experience icon offered Warrior, Mage and Battle Mage. As a Warrior the hero had them at Master.	
+damned_armor	heroes	works	With level 10 all four primary skills rose by 1 beside the one of the level.	
+self_education	heroes	works	1500 movement points, Expert Learning and three floors of a guild gave 810 experience in the evening.	
+stewards	heroes	works	Expert Estates added 225 to an income of 1500.	
+scouts	heroes	works	Advanced Scouting with a Spyglass brought 4 Rogues in the morning. The experience icon stops it.	
+leadership	heroes	works	On Monday 135 Master Gremlins of an Expert became 143.	
+weekly_dividend	heroes	works	An Emblem and 142 soldiers brought about 2100 gold on Monday.	
+learning	heroes	fixed	Of seven levels with Expert Learning three gave another point. The window ran the two lines together.	3d9bc34706
+eagle_eye_lessons	heroes	works	Each level of a hero with Eagle Eye offered two spells of the first or second circle, and the chosen one was learned.	
+experience_exchange	heroes	works	Levels 2 to 4 with Advanced Scholar were worth 450. At the meeting both heroes gave 225 movement points and the pupil got 450 experience.	
+sacrifice	heroes	works	A scroll of Bless gave 15 spell points, a Centaur's Axe 575 experience with Expert Learning, a banner 500 movement on the next mornings.	
+study_scrolls	heroes	works	The own guild taught Fireball from a scroll for 1125 gold and offered the next one.	
+artifact_boost	heroes	works	On Monday relics brought 6 Royal Griffins, 3 Mighty Gorgons, 3 Arch Magi, 24 Sprites, 2 Knowledge and Marksmen. Boots of Polarity gave 1700 movement, the Garniture Air Magic, the Ring twice the Familiars, the Orb a double strike, and 30 Ogres came for their shield. A right click stopped the Griffins and allowed them again.	
+enhanced_artifacts	heroes	works	On Monday Centaurs, Dwarves and Skeletons were trained, and the forest set brought 8 Centaur Captains, 4 Battle Dwarves, 2 Dendroid Soldiers and a War Unicorn. The spells of pendants and orbs in battle were not looked at.	
