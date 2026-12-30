@@ -25,6 +25,12 @@ static const i32 BATTLE_STATUS_LINE_HEIGHT = 22;
 // The taller right-hand panel's extra height.
 static const i32 TALL_PANEL_EXTRA_HEIGHT = 64;
 
+// HD has room for the lobby's button on every screen this wide, and on a
+// narrower one with the taller panel.
+static const i32 LOBBY_BUTTON_WIDTH = 912;
+static const i32 LOBBY_BUTTON_TALL_WIDTH = 830;
+static const i32 LOBBY_BUTTON_TALL_HEIGHT = 664;
+
 // A popup screen keeps room for its frame at the screen's edges.
 static const i32 POPUP_EDGE_MARGIN = 4;
 
@@ -78,6 +84,10 @@ void TScreenGeometry::Compute(i32 screenWidth, i32 screenHeight,
     panelExtraHeight = 0;
     if (highResolution && (HDAdventureScreenExtensions(height) & 2))
         panelExtraHeight = TALL_PANEL_EXTRA_HEIGHT;
+    roomForLobbyButton = highResolution
+        && (width >= LOBBY_BUTTON_WIDTH
+            || (width >= LOBBY_BUTTON_TALL_WIDTH
+                && height >= LOBBY_BUTTON_TALL_HEIGHT));
 
     highResolutionLayout = highResolution;
 }

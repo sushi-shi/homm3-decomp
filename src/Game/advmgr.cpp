@@ -7416,7 +7416,9 @@ static bool DrawInterfaceAdventureFrame()
         "advmap_lu.bmp", "advmap_u.bmp", "advmap_l.bmp", "advmap_fill.bmp",
         "advmap_d.bmp", "advmap_r.bmp", "advmap_rr.bmp",
         gScreen.panelExtraHeight ? "advmap_ru_v2.bmp" : "advmap_ru.bmp",
-        "advmap_ld.bmp", "advmap_date.bmp", "advmap_rd.bmp"
+        "advmap_ld.bmp",
+        gScreen.roomForLobbyButton ? "advmap_date2.bmp" : "advmap_date.bmp",
+        "advmap_rd.bmp"
     };
     // The date box's left edge and the bottom-right corner piece's right
     // edge, from the screen's right edge.

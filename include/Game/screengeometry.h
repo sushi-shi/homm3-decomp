@@ -83,6 +83,11 @@ struct TScreenGeometry {
     // town summary down, move down by as much. 0 on smaller screens.
     i32 panelExtraHeight;
 
+    // The right end of the adventure map's resource bar is free for the
+    // button of HD's online lobby, so the date stands left of it, without
+    // its box.
+    bool roomForLobbyButton;
+
     // Some windows are placed and decorated for the larger screen even
     // when it is only 800 x 600.
     bool highResolutionLayout;

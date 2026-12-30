@@ -29,14 +29,26 @@ namespace {
 //     | wood  mercury  ...  gold  |          |          |   date    |
 //     +---------------------------+----------+----------+-----------+
 //
-// Without them the parts are cut from the game's own bar, inside the
-// date's box, so the box gets longer.
+// On most larger screens (TScreenGeometry::roomForLobbyButton) HD leaves
+// the right part, the date's box, out:
+//
+//     | wood  mercury  ...  gold  |     Month: 1, Week: 1, Day: 1  <50> |
+//
+// The 50 columns are for the button of HD's online lobby, which this game
+// does not have, so they stay empty.
+//
+// Without the pictures the parts are cut from the game's own bar, inside
+// the date's box, so the box gets longer.
 class TWideBar : public bitmapBorder {
 public:
     TWideBar(i32 barWidth, i32 id);
     virtual ~TWideBar();
     virtual void Draw() const;
     virtual void SetPlayerPaletteColors(i32 whichPlayer);
+    static bool HasDateBox()
+    {
+        return !gScreen.roomForLobbyButton || !HasOwnPictures();
+    }
 
 private:
     enum EPart { PART_LEFT, PART_MIDDLE, PART_RIGHT, PART_COUNT };
@@ -59,12 +71,14 @@ private:
     void DrawPart(EPart part, i32 barX, i32 partWidth) const;
 
     TPart m_part[PART_COUNT];
+    bool m_hasDateBox;
 };
 
 TWideBar::TWideBar(i32 barWidth, i32 id)
     : bitmapBorder(0, 0, barWidth, 22, id,
                    HasOwnPictures() ? "aresbar2_l.pcx" : "aresbar.pcx",
-                   widget::BITMAP_BORDER)
+                   widget::BITMAP_BORDER),
+      m_hasDateBox(HasDateBox())
 {
     if (HasOwnPictures()) {
         Bitmap816* middle = ResourceManager::GetBitmap816("aresbar2_m.pcx");
@@ -118,8 +132,9 @@ void TWideBar::Draw() const
     for (i32 barX = m_part[PART_LEFT].width; step > 0 && barX < width;
          barX += step)
         DrawPart(PART_MIDDLE, barX, min(step, width - barX));
-    DrawPart(PART_RIGHT, width - m_part[PART_RIGHT].width,
-             m_part[PART_RIGHT].width);
+    if (m_hasDateBox)
+        DrawPart(PART_RIGHT, width - m_part[PART_RIGHT].width,
+                 m_part[PART_RIGHT].width);
 }
 
 void TWideBar::SetPlayerPaletteColors(i32 whichPlayer)
@@ -182,10 +197,18 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, ELayout layout)
     }
 
     TBarLayout bar = kBarLayouts[layout];
+    u32 dayJustification = font::CENTER_JUSTIFIED;
     if (layout == BAR_MAP) {
         bar.y += gScreen.stretchY;
         bar.width += gScreen.stretchX;
         bar.dayX += gScreen.stretchX;
+        if (!TWideBar::HasDateBox()) {
+            const i32 amountsEnd = 596;
+            const i32 dayRightEdge = 60;
+            bar.dayX = amountsEnd;
+            bar.dayWidth = gScreen.width - dayRightEdge - amountsEnd;
+            dayJustification = font::RIGHT_JUSTIFIED;
+        }
     }
     initialize(bar.x, bar.y, bar.width, barHeight, parent);
 
@@ -226,7 +249,7 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, ELayout layout)
     if (bar.dayWidth > 0) {
         DayWidget = new textWidget(
             bar.dayX, textY, bar.dayWidth, textHeight, NULL, "smalfont.fnt",
-            font::WHITE, DAY_ID, font::CENTER_JUSTIFIED);
+            font::WHITE, DAY_ID, dayJustification);
         AddWidget(DayWidget, APPEND_PRIORITY);
     }
 }
