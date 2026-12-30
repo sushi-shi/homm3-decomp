@@ -6097,12 +6097,18 @@ THeroID TTavernInvitation::Chosen() const
 // The choice is used as it stands: it is not cleared by the hire, so
 // every later hire of the player refills the tavern with the same hero
 // until the list is made again. Every hire passes through a tavern
-// window, which makes the list again when it opens.
+// window, which makes the list again when it opens. The map consistency
+// check refills an offer without one, so an invited hero who is no longer
+// free (offered already, or in play) is not offered a second time.
 THeroID TTavernInvitation::InvitedBy(int playerPos) const
 {
     if (!Offered() || playerPos != gpGame->GetLocalPlayerGamePos())
         return eHeroNone;
-    return Chosen();
+    const THeroID invited = Chosen();
+    if (invited != eHeroNone
+        && gpGame->heroAllocInfo[invited] != hero::HERO_AVAILABILITY_FREE)
+        return eHeroNone;
+    return invited;
 }
 
 TTavernWindow::TTavernWindow(int x2, int y2)
