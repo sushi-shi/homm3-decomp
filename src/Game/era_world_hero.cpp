@@ -28,7 +28,6 @@
 #include "era_repairs.h"
 #include "era_skills.h"
 #include "era_dialog.h"
-#include "era_night.h"
 #include "era_options.h"
 #include "era_rule_events.h"
 #include "era_input.h"
@@ -700,6 +699,19 @@ int heroGiveScroll(hero& self, Call& c)
 int heroNecromancy(hero& self, Call& c) { return number(c, int(self.GetNecromancyFactor(false) * 100.0f)); }
 int heroFreeSkills(hero& self, Call& c) { return number(c, max(0, maxSkills() - learnedSkills(&self))); }
 int heroLevelStep(hero& self, Call& c) { return number(c, self.GetExperienceIncrement()); }
+int heroExperienceFrom(hero& self, Call& c)
+{
+    return c.args[0] < 0 ? fault(c, "a lesson takes nothing away") :
+        number(c, int(self.GetExperienceBonusFactor() * c.args[0]));
+}
+
+int heroSpellWorth(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumSpells)
+        return fault(c, "unknown spell");
+    return number(c, max(0, int(AI_get_spell_value(&self, SpellID(c.args[0])))));
+}
+
 int heroExperienceWorth(hero& self, Call& c) { return number(c, inTenThousands(self.turnExperienceToRVRatio)); }
 
 int heroPackRoom(hero& self, Call& c)
@@ -799,11 +811,10 @@ int heroTeleport(hero& self, Call& c)
     return Done;
 }
 
-int heroEncounter(hero& self, Call& c)
+int heroReviewClass(hero& self, Call&)
 {
-    if (!findSquare(c.args[0]))
-        return fault(c, "expected a square of the map");
-    return meetHidden(self, squarePoint(c.args[0])) ? Done : refuse(c, "nothing hides there");
+    reviewCareer(&self, self.playerOwner == giCurPlayer && gpGame->IsLocalHuman(giCurPlayer));
+    return Done;
 }
 
 int heroMeet(hero& self, Call& c)

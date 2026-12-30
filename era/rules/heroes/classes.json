@@ -403,7 +403,10 @@
     "events": {
       "TroopStats": {"rule": "career_roster.specialty", "priority": 100},
       "Equipment": "career_gear.equipment",
-      "MapPrepared": {"rule": "career_skills.skillRates", "priority": 30000},
+      "MapPrepared": [
+        {"rule": "career_skills.skillRates", "priority": 30000},
+        {"rule": "career_skills.disposition", "priority": 6850}
+      ],
       "Ready": {"rule": "career_skills.loadedRates", "priority": 100, "when": {"loading": true}},
       "MapRead": {"rule": "career_roster.preset", "priority": 3000},
       "HeroNumber": [
@@ -424,8 +427,6 @@
       "DayStarted": [
         {"rule": "career_skills.morning", "priority": 9000}, {"rule": "career_skills.firstMorning", "priority": -9000}
       ],
-      "MapScan": "career_skills.diplomacyScan",
-      "MapSite": "career_skills.disposition",
       "OfficerCareer": "career_officers.career",
       "StackTurn": ["officer_aura.turn", "officer_spells.turn"],
       "TroopsLost": "officer_growth.fallen",
@@ -469,13 +470,13 @@
       "TurnEnded": [{"rule": "class_controls.evening", "priority": 1250}, "class_bonuses.ended"],
       "KeyPressed": {"rule": "class_controls.heroKey", "priority": -100, "when": {"screen": "hero"}},
       "Preferences": "class_windows.preferences",
-      "AdventureEnter": {"rule": "career_officers.enter", "priority": 100},
       "Visiting": [
+        {"rule": "career_officers.enter", "priority": 101},
         {"rule": "career_officers.opal", "priority": 100},
         {"rule": "class_adventure.approach", "priority": 90}
       ],
       "Taking": {"rule": "class_adventure.take", "priority": 100},
-      "AdventureEnd": {"rule": "class_adventure.visited", "priority": 1000},
+      "Visited": {"rule": "class_adventure.visited", "priority": 1000},
       "Clicked": [
         {"rule": "officer_spells.click", "when": {"screen": "battle", "item": "field", "ctrl": true}},
         {"rule": "class_bonuses.general", "priority": 100, "when": {"screen": "battle", "item": "general", "ctrl": true}},

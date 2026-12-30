@@ -29,7 +29,6 @@
 #include "era_battle_hooks.h"
 #include "era_battle_bars.h"
 #include "era_skills.h"
-#include "era_night.h"
 #include "era_talents.h"
 #include "era_sites.h"
 #include "era_creature_bank.h"
@@ -1118,7 +1117,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     // The guards of a creature bank leave no room for more tents.
     if (!is_surrounded && !Era::fieldWithoutMachines())
         Era::pitchTents(*this);
-    Era::joinBattle(*this);
 }
 
 // The army's handles release their own resources. Only the sound needs
@@ -2269,7 +2267,7 @@ void combatManager::SetupAndLoadObstacles()
     static const i32 blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
     ObstacleAnimationFrame = 0;
     iElevationOverlay = -1;
-    if (Era::fieldLaid(*this) || Era::openField())
+    if (Era::fieldLaid(*this))
         return;
     // BF:C replaces this entire call in PrepareBF, including the seed
     // and discarded draw at the start of the default obstacle generator.

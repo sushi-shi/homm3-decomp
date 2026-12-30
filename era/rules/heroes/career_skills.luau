@@ -321,17 +321,11 @@ local function navigation(_: E.HeroNumber, r: E.HeroNumberResult)
     r.value = 0
 end
 
-local function diplomacyScan(e: E.MapScan, r: E.MapScanResult)
-    if e.stage == "diplomacy" and not A.enabled(A.ClassicDiplomacy) then
-        r.count = 1
-        r.kinds[0] = 54
-    end
-end
-
-local function disposition(e: E.MapSite, r: E.MapSiteResult)
-    if e.stage == "diplomacy" and e.monster.mood ~= 0 and not A.enabled(A.ClassicDiplomacy) then
-        r.action = "mood"
-        r.mood = 10
+-- Without the classic Diplomacy only bands who join at once do so.
+local function disposition(_: E.MapPrepared, _: E.MapPreparedResult)
+    if A.enabled(A.ClassicDiplomacy) then return end
+    for _, band in ipairs(W.game:objects(C.object.monster)) do
+        if band.mood ~= 0 then band.mood = 10 end
     end
 end
 
@@ -343,5 +337,5 @@ return table.freeze({
     factions = factions, teaching = teaching, raised = raised, raising = raising,
     meeting = meeting, maxMana = maxMana, nightMana = nightMana, dailyMana = dailyMana, firstMorning = firstMorning, morning = morning,
     terrain = terrain, navigation = navigation,
-    diplomacyScan = diplomacyScan, disposition = disposition,
+    disposition = disposition,
 })

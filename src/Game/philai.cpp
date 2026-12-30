@@ -13,7 +13,6 @@
 #include "era_hooks.h"
 #include <limits.h>
 #include "era_calendar.h"
-#include "era_abyss.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -3462,10 +3461,6 @@ static i32 valueOfMapEvent(const hero* current_hero, type_point point,
             return gpCurPlayer->ai.average_resource_value * 9 / 2;
         case WITCH_HUT:
             return value_of_witch_hut(current_hero, cell);
-        case Era::Warehouse:
-            return Era::abyssValue(current_hero, cell);
-        case Era::AbyssPlace:
-            return Era::adventureValue(*current_hero, *cell, point);
         default:
             // The AI assigns zero value to other map events.
             break;

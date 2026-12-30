@@ -17,7 +17,7 @@
 #include "era_skills.h"
 #include "era_sites.h"
 #include "era_shop.h"
-#include "era_visits.h"
+#include "era_hooks.h"
 #include "hillfortwindow.h"
 #include "era_creatures.h"
 #include "bridge.h"
@@ -31,7 +31,7 @@ namespace Era {
 bool UpgradeVisit::offer(hero* who, bool human) const
 {
     int targets[7];
-    const int percent = quote(who,human,targets);
+    const int percent = quote(who,targets);
     if (percent < 0)
         return false;
     if (human) {
@@ -46,6 +46,27 @@ bool UpgradeVisit::offer(hero* who, bool human) const
         if (targets[i] != eCreatureNone)
             who->heroArmy.armies[i] = TCreatureType(targets[i]);
     return true;
+}
+
+// What the visitor's troops become here. The price covers every slot, as a
+// share of the ordinary one. Only the local price sheet changes, never the
+// upgrade table shared by the Hill Fort and other dwellings.
+int UpgradeVisit::quote(const hero* who, int (&targets)[7]) const
+{
+    bool any = false;
+    for (int i = 0; i < 7; ++i) {
+        targets[i] = eCreatureNone;
+        const int unit = who ? who->heroArmy.armies[i] : eCreatureNone;
+        if (!unitAvailable(unit) || who->heroArmy.numTroops[i] < 1)
+            continue;
+        const int better = gpGame->get_upgraded_creature_type(TCreatureType(unit));
+        for (int slot = 0; slot < 4 && targets[i] == eCreatureNone; ++slot)
+            if (unitAvailable(better) && better != unit && better == creatures[slot])
+                targets[i] = better;
+        any |= targets[i] != eCreatureNone;
+    }
+    const int percent = any ? heroNumber(HeroNumberOutsideTraining, who, -1, -1) : -1;
+    return percent > 300 ? -1 : percent;
 }
 
 float hillRate(const hero* who, int level)
@@ -69,46 +90,12 @@ int randomArtifact(int category)
     return -1;
 }
 
-// A seeded site asks for a particular class and can exclude items that
-// would trivialize travel. Never reserve a rejected artifact or substitute
-// a more valuable class when the whole requested class is banned.
-int siteArtifact(int category, const int* excluded)
-{
-    int eligible[kNumArtifacts], available[kNumArtifacts];
-    int total = 0, left = 0;
-    for (int id=eArtifactCentaursAxe; id<kNumArtifacts; ++id) {
-        const TArtifactTraits& t = akArtifactTraits[id];
-        if (t.m_disabled || !(t.m_class & category) || gpGame->reservedArtifactInfo[id] ||
-            (excluded && excluded[id]))
-            continue;
-        eligible[total++] = id;
-        if (!gpGame->artifactAllocInfo[id])
-            available[left++] = id;
-    }
-    if (!total)
-        return eArtifactNone;
-    if (!left)
-        for (int i=0; i<total; ++i) {
-            gpGame->artifactAllocInfo[eligible[i]] = false;
-            available[left++] = eligible[i];
-        }
-    const int chosen = available[left == 1 ? 0 : Random(0,left-1)];
-    gpGame->artifactAllocInfo[chosen] = true;
-    return chosen;
-}
-
 // MO:R?/1 reads five unsigned bits. A compliant map stack carries -4
 // in the game's signed field and appears to scripts as zero.
 int monsterMood(const NewmapCell& cell)
 {
     int mood = cell.monster_info.disposition & 31;
     return mood == 28 ? 0 : mood;
-}
-
-int monsterGiftAt(const type_point& point)
-{
-    int item = read(MonsterLoot, tile(point)) - 1;
-    return item >= 0 && item < kNumArtifacts && akArtifactTraits[item].m_name ? item : -1;
 }
 
 static int g_hiringDiscount;

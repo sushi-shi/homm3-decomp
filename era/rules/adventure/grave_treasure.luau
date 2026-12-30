@@ -6,19 +6,16 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
 local Hex = require("../api/hex")
-local Site = require("./site_codes")
 
-local function scan(e: E.MapScan, r: E.MapScanResult)
-    if e.stage ~= "stock" then return end
-    r.count = 1
-    r.kinds[0] = Site.corpse
-end
-
-local function burial(e: E.MapSite, r: E.MapSiteResult)
-    if e.stage ~= "stock" or e.object ~= Site.corpse then return end
-    local roll = G.roll(1, 100)
-    r.action = "artifact"
-    r.quality = if roll <= 50 then "treasure" elseif roll <= 85 then "minor" else "major"
+-- Every skeleton on the map lies on an artifact.
+local function burial(_: E.MapPrepared, _: E.MapPreparedResult)
+    for _, grave in ipairs(W.game:objects(C.object.corpse)) do
+        local roll = G.roll(1, 100)
+        local quality = if roll <= 50 then 1 elseif roll <= 85 then 2 else 3
+        local id = W.game:drawArtifact(quality)
+        local artifact = if id then W.game:artifact(id) else nil
+        if artifact and artifact.quality == quality then grave.artifact = artifact.id end
+    end
 end
 
 -- ------------------------------------------------------------ the guard
@@ -119,4 +116,4 @@ local function reinforce(e: E.StackTurn, _: E.StackTurnResult)
     risen:show(C.effect.drainLife)
 end
 
-return table.freeze({ scan = scan, burial = burial, challenge = challenge, sentinel = sentinel, reinforce = reinforce })
+return table.freeze({ burial = burial, challenge = challenge, sentinel = sentinel, reinforce = reinforce })

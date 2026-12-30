@@ -11,7 +11,6 @@ class combatManager;
 // What ERA_SystemOptionsExtension does before a battle.
 namespace Era {
 struct Listener;
-class LandmarkBattle;
 // The way of a hero that the player moves, with the event at its end. A battle in it comes
 // from the last step.
 class Walk {
@@ -48,7 +47,6 @@ class BattlePreparation {
     } m_return;
     void startAttempt();
     BattlePreparation* m_outer;
-    LandmarkBattle* m_frame;
     static BattlePreparation* s_current;
     friend bool unseenBattle();
     const int m_quick, m_spells, m_attacker, m_defender;

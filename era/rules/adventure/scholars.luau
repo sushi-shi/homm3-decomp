@@ -100,7 +100,7 @@ local function inspect(e: E.Looking, r: E.LookingResult)
     if not topic then return end
     r.text = words.subject({subject = topic.name})
     local shown = icon(topic, 3)
-    r.picture, r.number = shown[1], shown[2]
+    r.pictures[0].kind, r.pictures[0].number = shown[1], shown[2]
 end
 
 -- Some obelisks make way for scholars. The four primary skills come before

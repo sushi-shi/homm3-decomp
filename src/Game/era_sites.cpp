@@ -30,7 +30,6 @@
 #include "era_sites.h"
 #include "era_hooks.h"
 #include "era_rule_sites.h"
-#include "era_visits.h"
 #include "era_beasts.h"
 #include "era_gear.h"
 #include "era_mixed.h"
@@ -622,103 +621,6 @@ JoinPreview previewJoin(const hero* who, const NewmapCell& cell, const type_poin
     return r;
 }
 
-// The clicked tile must show the dwelling itself. A hero in its doorway
-// hides only that one tile:
-//
-//    D D D     right click on any D: the stock
-//    D H D     right click on H: the hero
-//
-static const generator* clickedDwelling(NewmapCell* cell)
-{
-    if (cell->type != CREATURE_GENERATOR_1 && cell->type != CREATURE_GENERATOR_4)
-        return NULL;
-    NewmapCell* door = cell->get_trigger_cell();
-    for (int i = 0; door && i < gpGame->generatorPool.size(); ++i) {
-        const generator& site = gpGame->generatorPool[i];
-        // An unplaced dwelling can carry byte coordinates 255,255. On a
-        // two-level map the corresponding linear index can alias the cave.
-        if (site.mapX < MAP_WIDTH && site.mapY < MAP_HEIGHT && site.mapZ < gpGame->worldMap.GetNumLevels() &&
-            gpGame->worldMap.cell(site.mapX, site.mapY, site.mapZ) == door)
-            return &site;
-    }
-    return NULL;
-}
-
-bool dwellingStock(NewmapCell* cell, const type_point& point, hero* selected, int player,
-                   DwellingStock& stock)
-{
-    if (!handles(onAdventureQuery) || !cell || unsigned(player) >= kNumPlayers)
-        return false;
-    const generator* found = clickedDwelling(cell);
-    if (!found)
-        return false;
-    const generator& site = *found;
-    int owner = site.get_owner();
-    if (unsigned(owner) >= kNumPlayers || !dwellingCreatures(site.genClass, site.genType))
-        return false;
-    AdventureQuery query = {{{0}}};
-    query.purpose = QueryPurposePopup;
-    DwellingView& e = query.stock;
-    e.owner = owner;
-    e.ally = gpGame->OnSameTeam(player, owner);
-    e.heroOnSite = selected && selected->mapX == point.x &&
-        selected->mapY == point.y && selected->mapZ == point.z;
-    const char* name = dwellingName(site.genClass, site.genType);
-    if (!name || !gOwnedByColor[owner] || !e.ally)
-        return false;
-    strncpy(e.site, name, sizeof(e.site)-1);
-    strncpy(e.ownerName, gOwnedByColor[owner], sizeof(e.ownerName)-1);
-    int used = 0;
-    for (int i = 0; i < 4; ++i) {
-        stock.types[i] = -1;
-        stock.details[i] = 0;
-        e.recruits[i].unit = -1;
-        if (unitAvailable(site.type[i]) && site.population[i] >= 0) {
-            e.recruits[i].unit = site.type[i];
-            e.recruits[i].count = site.population[i];
-            stock.types[used] = RES_MONSTER;
-            stock.details[used++] = (site.population[i] << 16) | site.type[i];
-        }
-    }
-    AdventureQueryResult answer = {0};
-    if (!used || !queryAdventure(query,answer,NULL,*cell,point,player) || !answer.hint[0])
-        return false;
-    strcpy(stock.notice,answer.hint);
-    return true;
-}
-
-// A window centred on the pointer, moved back onto the screen.
-static int beside(int pointer, int size, int screen)
-{
-    return __min(__max(pointer - size/2, 0), screen - size);
-}
-
-bool dwellingHint(NewmapCell* cell, const type_point& point, hero* selected, int player,
-                  int mouseX, int mouseY, bool underlying)
-{
-    DwellingStock stock;
-    if (underlying && cell && cell->type == HERO) {
-        // Shift selects the entrance under the occupant. Restore the
-        // hero before opening the modal inspection.
-        Uncovered door(cell);
-        if (!dwellingStock(cell,point,NULL,player,stock))
-            return false;
-    } else if (!dwellingStock(cell,point,selected,player,stock))
-        return false;
-    const int* types = stock.types;
-    const int* details = stock.details;
-    if (types[1] < 0) {
-        short available = short(details[0] >> 16);
-        QuickViewRecruit(TCreatureType(details[0] & 0xffff), &available,
-                         beside(mouseX, RECRUIT_QUICK_WIDTH, SCREEN_WIDTH),
-                         beside(mouseY, RECRUIT_QUICK_HEIGHT, SCREEN_HEIGHT));
-        return true;
-    }
-    NormalDialog(stock.notice, NORMAL_DIALOG_POPUP, -1, -1, types[0], details[0],
-                 types[1], details[1], types[2], details[2], types[3], details[3]);
-    return true;
-}
-
 static int siteKind(const NewmapCell* cell)
 {
     switch (cell->type) {
@@ -844,10 +746,11 @@ void endSiteReplay()
     s_changeCount = s_nextChange = 0;
 }
 
-void snapshotHarvest(HarvestView& e, const NewmapCell& cell, int visitor)
+void snapshotHarvest(HarvestView& e, const NewmapCell& cell)
 {
-    e.owner = -1;
     e.resource = -1;
+    e.amount = 0;
+    e.active = e.cached = false;
     if (!cell.is_trigger || cell.object_type_index < 0)
         return;
     switch (cell.type) {
@@ -880,66 +783,7 @@ void snapshotHarvest(HarvestView& e, const NewmapCell& cell, int visitor)
             e.cached = true;
         }
     }
-    if (capturesSites()) {
-        const int owner = harvestOwner(&cell);
-        if (unsigned(owner) < kNumPlayers) {
-            e.owner = owner;
-            e.defeated = gpGame->playerDead[owner] != 0;
-            e.allied = visitor >= 0 && gpGame->OnSameTeam(owner,visitor);
-        }
-    }
     e.active = true;
-}
-
-bool harvestEdits(const HarvestChange& order)
-{
-    return order.owner != HarvestOwnerKeep || order.collect;
-}
-
-// The visitor can claim the current entrance. Only the map can release
-// a defeated owner or collect ordinary resources on a player's behalf.
-bool checkHarvest(const HarvestView& e, const HarvestChange& order, const NewmapCell& cell,
-                  int visitor, int& rows)
-{
-    HarvestView live = {0};
-    snapshotHarvest(live,cell,visitor);
-    if (!live.active || !e.active || live.owner != e.owner || live.defeated != e.defeated ||
-        live.allied != e.allied || live.cached != e.cached ||
-        live.resource != e.resource || live.amount != e.amount ||
-        (visitor >= 0 && order.collect != e.cached))
-        return false;
-    if (order.owner != HarvestOwnerKeep) {
-        if (!capturesSites())
-            return false;
-        if (order.owner == HarvestOwnerClaim) {
-            if (visitor < 0 || visitor == e.owner)
-                return false;
-        } else if (visitor >= 0 || !e.defeated || order.collect) {
-            return false;
-        }
-        // The replay stores a count, two mandatory keys and non-neutral
-        // endpoints. The live owner field disappears on release.
-        if (!gbInReplay)
-            rows += !read(SiteReplay,0) + 2 + (e.owner >= 0) + (visitor >= 0);
-        rows += (visitor >= 0) - (e.owner >= 0);
-    }
-    if (order.collect) {
-        const int receiver = visitor >= 0 ? visitor : e.owner;
-        if (unsigned(receiver) >= kNumPlayers || gpGame->playerDead[receiver] ||
-            (visitor >= 0 && !e.cached) || (visitor < 0 && !capturesSites()))
-            return false;
-        if (e.resource == NUM_RESOURCES && e.amount && !e.cached && !read(Mithril,receiver))
-            ++rows;
-    }
-    return true;
-}
-
-void applyHarvest(const HarvestView& e, const HarvestChange& order, NewmapCell& cell, int visitor)
-{
-    if (order.owner == HarvestOwnerClaim)
-        setHarvestOwner(&cell,visitor);
-    if (order.collect)
-        collectHarvest(e,cell,visitor);
 }
 
 // The site counts as visited even when the stock does not fit.
@@ -978,16 +822,6 @@ bool collectHarvest(const HarvestView& e, NewmapCell& cell, int receiver)
     else
         cell.set_windmill(cell.get_windmill_resource(),0);
     return true;
-}
-
-void reportHarvest(const HarvestView& e, const HarvestChange& order, int kind)
-{
-    if (order.owner != HarvestOwnerKeep)
-        gpAdvManager->UpdateRadar(true,true,false,false,false);
-    if (order.collect && e.cached)
-        showMithril((*AdventureEventText)[kind == MYSTICAL_GARDEN ? ADV_EVENT_TEXT_MYSTICAL_GARDEN
-                                                                 : ADV_EVENT_TEXT_WINDMILL_RESOURCE],
-                    e.amount,std::vector<type_dialog_resource>(),false);
 }
 
 // Refresh owners' sight after the Cover of Darkness has grown.
@@ -1190,8 +1024,6 @@ void siteHint(const NewmapCell* cell, int player, bool popup)
             strcpy(gText, Wog::powerStoneName(cell->objectIndex));
         else if (isSphinx(cell))
             strcpy(gText, wogText(Wog::SphinxName));
-        else if (player >= 0 && player < kNumPlayers)
-            abyssHint(gText, cell, gpGame->GetHero(gpGame->player[player].currHero), player, popup);
     }
     if (!cell || !cell->is_trigger || cell->object_type_index < 0 || unsigned(player) >= kNumPlayers)
         return;

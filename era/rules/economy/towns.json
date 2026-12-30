@@ -17,8 +17,8 @@
   },
   "harvest_visits": {
     "description": "Collect a site's stored resources and claim eligible sites.",
-    "shared": ["harvest_sites", "mithril"],
-    "events": {"AdventureUse": "holdings.harvest"}
+    "shared": ["harvest_sites", "mithril", "living_skull"],
+    "events": {"Visiting": {"rule": "holdings.harvest", "priority": 10}}
   },
   "harvest_sites": {
     "description": "Flag windmills, water wheels, mystical gardens and warehouses by visiting them. Collect their weekly stock automatically. Allies may take the current stock without changing the flag.",

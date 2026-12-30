@@ -128,10 +128,8 @@ set(era_sources
   era_quest_log.cpp
   era_active_spells.cpp
   era_spell_hints.cpp
-  era_spell_market.cpp
   era_forest.cpp
   era_town_marks.cpp
-  era_site_battle.cpp
   era_beasts.cpp
   era_town_looks.cpp
   era_dwellings.cpp
@@ -144,7 +142,6 @@ set(era_sources
   era_landmarks.cpp
   era_skills.cpp
   era_input.cpp
-  era_night.cpp
   era_specialty.cpp
   era_ranks.cpp
   era_troop_view.cpp
@@ -157,7 +154,6 @@ set(era_sources
   era_wallpaper.cpp
   era_fate.cpp
   era_factions.cpp
-  era_setup.cpp
   era_sites.cpp
   era_monsters.cpp
   era_economy.cpp

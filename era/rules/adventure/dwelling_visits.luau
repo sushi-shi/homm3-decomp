@@ -1,33 +1,39 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
-local T = require("../api/text")
-local Site = require("./site_codes")
+local W = require("../api/world")
+local words = require("../api/text").dwelling_hint
 
-local function train(e: E.AdventureQuery, r: E.AdventureQueryResult)
-    if e.purpose ~= "upgrade" then return end
-    local visit = e.offer.visit
-    r.handled = true
-    -- The local price is quoted per hundred gold before bargaining.
-    r.value = if visit.human then math.clamp(G.measure("cost", 100, {level = e.difficulty}) - e.discount, 0, 300) else 0
-    for i = 0, #visit.army - 1 do
-        local old, upgrade = visit.army[i], e.upgrades[i]
-        if old.count <= 0 or upgrade < 0 or upgrade == old.unit then continue end
-        for j = 0, #e.stock.recruits - 1 do
-            if upgrade == e.stock.recruits[j].unit then
-                r.upgrades[i] = true
-                break
-            end
-        end
+-- A dwelling trains the troops of a visitor into the creatures that live
+-- there. The local price is quoted per hundred gold before bargaining.
+local function train(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero = e.hero
+    local owner = if hero then hero.owner else nil
+    if not hero or not owner then return end
+    r.value = if owner.human
+        then math.clamp(G.measure("cost", 100, {level = W.game.difficulty}) - hero.bargain, 0, 300) else 0
+end
+
+-- A right click on a dwelling of the player's side tells of its recruits.
+-- With Shift it looks beneath a hero in the doorway.
+local function stock(e: E.Looking, r: E.LookingResult)
+    local place, player = e.object, e.player
+    if not place or not player then return end
+    local site = place.site
+    if site ~= C.object.creatureGenerator1 and site ~= C.object.creatureGenerator4 then return end
+    if place.kind ~= site and not (W.ui:pressed(C.key.leftShift) or W.ui:pressed(C.key.rightShift)) then return end
+    local lord = place.owner
+    if not lord or not player:allied(lord) then return end
+    local n = 0
+    for slot = 0, 3 do
+        local unit, count = place:unit(slot), place:recruits(slot)
+        if unit < 0 or count < 0 then continue end
+        r.pictures[n].kind = C.picture.creature
+        r.pictures[n].number = math.min(count, 32767) * 65536 + unit
+        n += 1
     end
+    if n > 0 then r.text = words.owner({owner = lord.banner, site = place.name}) end
 end
 
-local function stock(e: E.AdventureQuery, r: E.AdventureQueryResult)
-    local site = e.offer.visit.object
-    if e.purpose ~= "popup" or (site ~= Site.dwelling and site ~= Site.multipleDwelling) then return end
-    if e.stock.owner < 0 or not e.stock.ally or e.stock.heroOnSite then return end
-    r.handled = true
-    r.hint = T.dwelling_hint.owner({owner = e.stock.ownerName, site = e.stock.site})
-end
-
-return table.freeze({ train = train, stock = stock })
+return table.freeze({train = train, stock = stock})

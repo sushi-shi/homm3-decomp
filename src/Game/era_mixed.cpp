@@ -16,7 +16,6 @@
 #include "era.h"
 #include "era_mixed.h"
 #include "era_hooks.h"
-#include "era_visits.h"
 #include "era_beasts.h"
 #include "era_map_names.h"
 #include "era_difficulty.h"

@@ -4,6 +4,8 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local State = require("../api/state")
+local specialty = require("./hero_armies").specialty
 local A = require("./class_traits")
 
 local sites = C.object
@@ -21,28 +23,34 @@ local lessons: {[number]: {number}} = {
     [sites.library] = {0, 3},
 }
 
-local function visited(e: E.AdventureEnd, r: E.AdventureEndResult)
-    if not e.classes or not e.arrived then return end
-    local site = e.visit.object
-    -- A visit to the Market of Time, a building of WoG or one of the game.
-    local market = G.enabled("market_of_time")
-        and (site == sites.marketOfTime or (site == sites.pyramid and e.visit.subtype == 51))
-    if market or (e.visit.human and (A.oneOf(site, reviewSites) or (site == sites.town and e.town == C.faction.conflux))) then
-        r.task = "review"
-    end
-    if e.learning == 0 or e.progress.flags == e.progress.previousFlags then return end
-    local lesson = lessons[site]
-    if not lesson or not A.chance(lessonOdds[e.learning] + (if e.specialty == C.skill.learning then 15 else 0)) then return end
-    local stat = G.roll(lesson[1], lesson[2])
-    if e.room[stat] == 0 then return end
-    r.change.primary[stat] = 1
-    r.picture.kind = 31 + stat
-    r.picture.id = 1
-    r.text = T.advanced_classes.adventure.extraLesson({hero = e.name})
+-- The sum of the primary skills when a visit began.
+local lore = State.hero("careers.lore")
+local function sum(hero: W.Hero): number
+    local total = 0
+    for stat = 0, 3 do total += hero:rawPrimary(stat) end
+    return total
 end
 
-local function vestments(h: E.Adventurer): boolean
-    return A.count(A.sets.Diplomats, h.worn) == 3
+local function visited(e: E.Visited, _: E.VisitedResult)
+    local hero, place = e.hero, e.object
+    if not hero or not hero.owner or not place then return end
+    local site, town = place.site, place.town
+    -- A visit to the Market of Time, a building of WoG or one of the game.
+    local market = G.enabled("market_of_time")
+        and (site == sites.marketOfTime or (site == sites.pyramid and place.variant == 51))
+    if market or (e.human and (A.oneOf(site, reviewSites) or (town and town.faction == C.faction.conflux))) then
+        hero:reviewClass()
+    end
+    local learning, lesson = hero:rank(C.skill.learning), lessons[site]
+    if learning == 0 or not lesson or sum(hero) <= lore:get(hero) then return end
+    local special = hero.specialty == specialty.secondary and hero.specialtySubject == C.skill.learning
+    if not A.chance(lessonOdds[learning] + (if special then 15 else 0)) then return end
+    local stat = G.roll(lesson[1], lesson[2])
+    if hero:primaryRoom(stat) < 1 then return end
+    hero:improve(stat, 1)
+    if e.human then
+        W.ui:message(T.advanced_classes.adventure.extraLesson({hero = hero.name}), {C.picture.attack + stat, 1})
+    end
 end
 
 -- What a step on the way cost, or more plunder at the end of it. Explorers and
@@ -63,6 +71,7 @@ end
 local function approach(e: E.Visiting, _: E.VisitingResult)
     local hero, place = e.hero, e.object
     if not hero or not place then return end
+    lore:set(hero, sum(hero))
     local site, month = place.site, W.game.month
     if site == sites.creatureBank then
         local extra = 1000 * plunder(hero, 1, month + 1)

@@ -18,10 +18,11 @@ local function darkness(_: E.MapPrepared, _r: E.MapPreparedResult)
     for _, shop in ipairs(game:objects(cartographer)) do shop:replace(C.object.coverOfDarkness, 0) end
 end
 
-local function closeShop(e: E.AdventureEnter, r: E.AdventureEnterResult)
-    if e.visit.object ~= cartographer then return end
-    r.block = true
-    r.text = T.no_cartographers.closed()
+local function closeShop(e: E.Visiting, r: E.VisitingResult)
+    local shop = e.object
+    if not shop or shop.site ~= cartographer then return end
+    r.handled = true
+    if e.human then W.ui:message(T.no_cartographers.closed()) end
 end
 
 -- Ordinary chests hold up to 2,000 gold when the map begins.

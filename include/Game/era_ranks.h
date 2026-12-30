@@ -20,7 +20,6 @@ struct Formation {
 void configureRanks(bool playing);
 int training(const armyGroup& group, int slot, int& maximum);
 // What a stack needs for rank ten. The most that it can hold is more.
-int rankTen(armyGroup& group, int slot);
 void setTraining(armyGroup& group,int slot,int experience);
 int rankOf(int unit,int experience);
 int slotRank(armyGroup& group, int slot);

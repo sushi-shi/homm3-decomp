@@ -185,6 +185,10 @@ return table.freeze({
     object = function(name: string): Saved<W.Object>
         return saved(name, 4, function(o: W.Object) return o.id end)
     end,
+    -- The same for a square without an object.
+    square = function(name: string): Saved<W.Square>
+        return saved(name, 4, function(s: W.Square) return s.id end)
+    end,
     -- One number per band of the map. It goes along when the band wanders and
     -- is forgotten when the band is gone.
     band = function(name: string): Saved<W.Object>

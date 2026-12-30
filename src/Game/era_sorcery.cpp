@@ -346,11 +346,8 @@ bool inspectAdventure(hero* h,type_point point,bool human)
     e.x=point.x;
     e.y=point.y;
     e.z=point.z;
-    const char* name=plugins() ? abyssName(c->type,c->objectIndex) : NULL;
-    if (!name && unsigned(c->type)<ADVENTURE_OBJECT_TRAIT_COUNT)
-        name=gQuickViewText[c->type];
-    if (name)
-        strncpy(e.name,name,sizeof(e.name)-1);
+    if (unsigned(c->type)<ADVENTURE_OBJECT_TRAIT_COUNT && gQuickViewText[c->type])
+        strncpy(e.name,gQuickViewText[c->type],sizeof(e.name)-1);
     look(h,c,point,e);
     AdventureLookResult r={0};
     if (!requestLook(e,r))

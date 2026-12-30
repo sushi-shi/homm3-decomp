@@ -212,9 +212,8 @@ bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots, const 
 }
 
 // A visit may consume a stack and fill its slot with fresh recruits in
-// one exchange. A scripted retraining instead carries all XP and banners.
-bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots,
-                          const VisitStack* edits, bool acceptedHazard)
+// one exchange.
+bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots, const VisitStack* edits)
 {
     clear();
     const hero* actor = troopOwner(heroId, player);
@@ -225,11 +224,6 @@ bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots,
         ++first;
     if (first == 7)
         return true;
-    // Hazard losses must stand alone. Neither a sale nor a replacement
-    // can use the permission to take casualties from a banner stack.
-    const bool losses = edits[first].kind == VisitUnitCasualties;
-    if (losses && !acceptedHazard)
-        return false;
     TroopSlot live[7];
     if (!snapshotArmy(live, *actor))
         return false;
@@ -241,7 +235,7 @@ bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots,
             ++total;
         if (order.kind == VisitUnitUnchanged)
             continue;
-        if (losses != (order.kind == VisitUnitCasualties) || !old.generation || !sameSlot(old, live[i]))
+        if (!old.generation || !sameSlot(old, live[i]))
             return false;
         int unit = order.unit, count = order.count;
         Edit edit = Fresh;
@@ -263,22 +257,6 @@ bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots,
                 return false;
             if (!count)
                 count = old.count;
-            break;
-        case VisitUnitRetrain:
-            if (!old.count || count < 1 || !unitAvailable(unit))
-                return false;
-            edit = Replace;
-            break;
-        case VisitUnitCasualties:
-            if (unit != old.unit || count <= 0 || count > old.count)
-                return false;
-            count = old.count - count;
-            if (count)
-                edit = Resize;
-            else {
-                unit = eCreatureNone;
-                --total;
-            }
             break;
         case VisitUnitDismiss:
             if (!old.count || old.banners)

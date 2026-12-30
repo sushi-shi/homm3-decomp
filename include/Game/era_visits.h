@@ -1,91 +1,48 @@
 #ifndef HOMM3_ERA_VISITS_H
 #define HOMM3_ERA_VISITS_H
 
-#include "era_choices.h"
-#include "fixed_ints.h"
 #include "era_actor.h"
-#include "era_wog_text.h"
 
 class hero;
 class NewmapCell;
 struct type_point;
 
 namespace Era {
-struct Adventure;
-struct AdventureUse;
-// A virtual visit needs no fabricated map object or adjacent guard pass.
-bool snapshotVisit(Adventure& v, const hero& visitor, const type_point& point,
-                   bool human, int origin, int object, int subtype);
-struct AdventureQuery;
-struct AdventureQueryResult;
-struct AdventureOffer;
-struct AdventureChange;
-struct AdventureCache;
-struct AdventureGoods;
-struct AdventureEnd;
-struct AdventureEndResult;
-enum MonsterOutcome {
-    MonsterPending = AdventureEncounterOutcomePending, MonsterDefeated = AdventureEncounterOutcomeDefeated,
-    MonsterRecruited = AdventureEncounterOutcomeRecruited, MonsterFled = AdventureEncounterOutcomeFled
-};
+enum MonsterOutcome { MonsterPending, MonsterDefeated, MonsterRecruited, MonsterFled };
 void resolveMonsters(MonsterOutcome outcome, const type_point& point);
 
-// One per DispatchEvent or adjacent encounter, including recursion.
+// One per DispatchEvent or adjacent encounter, including recursion. It tells
+// whether the hero and the object of the visit still are what they were.
 // Never keep a player, hero or map pointer between phases.
 class AdventureVisit {
     MemoryActor m_actor;
     AdventureVisit* m_outer;
     MonsterOutcome m_resolution;
-    int m_unit, m_count, m_gift;
-    bool m_claimed, m_standardMonster;
+    int m_unit, m_count;
+    int m_id, m_player, m_x, m_y, m_z, m_kind, m_subtype, m_instance, m_number, m_skill, m_day;
+    bool m_standardMonster, m_active, m_human, m_finished;
     friend void resolveMonsters(MonsterOutcome, const type_point&);
-    int m_id, m_player, m_x, m_y, m_z, m_kind, m_subtype, m_instance, m_number;
-    int m_origin, m_outcome, m_choice, m_beforeMana, m_day;
-    bool m_active, m_human;
-    enum Phase { Opening, AtSite, Finished };
-    Phase m_phase;
-    u32 m_flags;
-    int m_mine, m_owner, m_spell, m_skill, m_mastery, m_town;
-    bool m_book, m_known, m_stocked;
-    void readProgress(AdventureEnd& e, const hero& h, NewmapCell& cell) const;
-    void readEncounter(AdventureEnd& e, hero& h) const;
-    bool validTask(const AdventureEnd& e, const AdventureEndResult& r) const;
-    void complete(const AdventureEndResult& r);
     AdventureVisit(const AdventureVisit&);
     AdventureVisit& operator=(const AdventureVisit&);
     bool same(const NewmapCell& cell) const;
-    bool offer();
-    bool commit(const Listener& listener, const AdventureOffer& offer, const int* memory,
-                const AdventureChange& change, const AdventureUse* use = 0);
 public:
-    AdventureVisit(const hero& visitor, const NewmapCell& cell, const type_point& point,
-                   bool human, bool adjacent = false);
+    AdventureVisit(const hero& visitor, const NewmapCell& cell, const type_point& point, bool human);
     ~AdventureVisit();
     bool refresh(hero*& visitor, NewmapCell*& cell, bool requireObject = true) const;
     // A replay invalidates prior decisions. Only a combat return or a
     // fresh phase may bind the surviving visitor to the new attempt.
     bool resume(hero*& visitor, NewmapCell*& cell, bool requireObject = true);
-    bool enter();
-    // True lets Complete handle the visit. A No option can explicitly continue ordinary recruitment.
-    // Artifacts wait for payment or guards. Obelisks wait for the puzzle.
-    bool use(bool collecting = false);
-    // The fountain runs before its ordinary effect, the well after it.
-    // In a tavern the last answer decides whether to open the town screen.
-    bool landmark();
+    // The bindings of a building answer in place of the game. True lets
+    // Complete handle the visit.
+    bool use();
+    // The well teaches after its ordinary effect.
+    void well();
     bool preparePile(hero*& h, NewmapCell*& cell);
-    void refuse();
     void finish();
 };
 
+// The Learning Stone's award before Learning.
 int adventureExperience(const hero& visitor, const NewmapCell& cell);
-// Lightweight quotes and previews can supply their own visit snapshot.
-bool answerQuery(const AdventureQuery& e, AdventureQueryResult& r);
-bool queryAdventure(AdventureQuery& e, AdventureQueryResult& r, const hero* visitor,
-                    const NewmapCell& cell, const type_point& point, int observer = -1);
-// Map and AI checks can be silent. A town can have no visiting hero.
-bool adventureBlocked(AdventureQuery& e, int player, const hero* visitor, bool notify, Wog::Message fallback);
-i32 adventureValue(const hero& visitor, const NewmapCell& cell, const type_point& point);
-void adventureHint(const hero* visitor, const NewmapCell* cell, const type_point& point, bool popup, int observer = -1);
 }
 
 #endif

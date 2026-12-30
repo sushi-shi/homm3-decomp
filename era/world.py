@@ -134,9 +134,6 @@ get("Game", "month", INT, "From 1.")
 query("Game", "hasPicture", [("name", TEXT)], BOOL, "Whether the game or a mod has a .pcx file of this name.")
 get("Game", "seed", INT, "A number drawn once for this game. It gives a rule the same choice after loading.")
 get("Game", "difficulty", INT, "0 easy to 4 impossible.")
-# This and Hero.encounter are for the night patrols alone, whose sites the
-# engine still keeps. They go when AdventureUse and MapSite do.
-command("Game", "hideEncounter", [], "Try one random square of the map. Bare land may hide an encounter there.")
 var("Game", "magicWeek", INT, "The week of magic that the advanced classes announced, 0 for an ordinary one, up to 46.")
 get("Game", "current", Ref("Player"), "The player whose turn it is.")
 get("Game", "fastBuilding", BOOL, "With WoG's trainer the towns of the player build as often as they like.")
@@ -543,6 +540,8 @@ query("Hero", "rawPrimary", [("stat", INT)], INT,
 get("Hero", "levelStep", INT, "Experience between this level and the next.")
 get("Hero", "experienceWorth", INT, "What 10000 points of experience are worth to the computer, in its own measure.")
 get("Hero", "experienceRoom", INT, "Experience the hero can still gain before the level limit of the map.")
+query("Hero", "experienceFrom", [("amount", INT)], INT, "What the hero gains from a lesson of so many points, with Learning.")
+query("Hero", "spellWorth", [("spell", INT)], INT, "What learning a spell is worth to a computer's hero, 0 for one it cannot use.")
 query("Hero", "primary", [("stat", INT)], INT, "Attack 0, defense 1, power 2, knowledge 3, with all bonuses.")
 get("Hero", "unused", BOOL, "A hero of the extensions that this map neither places nor names.")
 query("Hero", "recruitable", [("player", Ref("Player"))], BOOL, "Whether the taverns of a player may offer the hero now.")
@@ -684,8 +683,8 @@ command("Hero", "meet", [("object", Ref("Object"))],
 command("Hero", "fight", [("creature", INT), ("count", INT)],
         "Fight a band where the hero stands, also from the town screen. The handler waits for the battle. "
         "True if the hero won and still serves the same player.")
-command("Hero", "encounter", [("square", Ref("Square"))],
-        "Let the hero meet what hides on a square. True if there was something, also if the hero declined it.")
+command("Hero", "reviewClass", [],
+        "Look whether the hero can follow another class now. A person on turn is asked, the computer decides at once.")
 
 entity("Piece", "hero", "An artifact that a hero wears or carries. It names a place, not the artifact.")
 get("Piece", "artifact", INT, "The artifact there, -1 once the place is empty.")
@@ -779,7 +778,7 @@ command("Object", "peek", [("hero", Ref("Hero"))],
 query("Object", "course", [("slot", INT)], INT, "The skill a university teaches in a slot 0 to 3, -1 for none.")
 command("Object", "setCourse", [("slot", INT), ("skill", INT)], "Let a university teach another skill in a slot 0 to 3.")
 command("Object", "fill", [("resource", INT), ("amount", INT)],
-        "Put other goods into a campfire, a windmill, a water wheel or a mystical garden, or Mithril into a pile. "
+        "Put other goods into a campfire, a windmill, a water wheel, a mystical garden or a warehouse, or Mithril into a pile. "
         "Refused for a pile with guards or a message, and for goods the object cannot hold.")
 get("Object", "canLight", BOOL, "A shipyard with room for a lighthouse on its left.")
 command("Object", "light", [], "Build a lighthouse beside a shipyard, under the same flag.")
@@ -1385,8 +1384,8 @@ def _target(t):
 # A guest leads one side of a battle and is not in the game's list of heroes.
 # These would look the hero up there and change somebody else.
 resident = {"hasten", "townPortal", "offerTroops", "detach", "teleport", "select", "dismiss", "patrol", "row", "portray",
-            "fight", "appoint", "enlist", "renew", "specialize", "offer", "giveWay", "addExperience",
-            "encounter", "winOver"}
+            "fight", "reviewClass", "appoint", "enlist", "renew", "specialize", "offer", "giveWay", "addExperience",
+            "winOver"}
 
 
 def _guests(m):

@@ -16,7 +16,6 @@
 #include "era_wog_text.h"
 #include "era_hooks.h"
 #include "era_fate.h"
-#include "era_visits.h"
 #include "era_options.h"
 #include "era_repairs.h"
 #include <limits.h>
@@ -456,25 +455,47 @@ VisitCurses::VisitCurses(const hero* visitor) : m_hero(-1)
     }
 }
 
-bool VisitCurses::blocked(const hero& visitor, const NewmapCell& cell, const type_point* place, bool notify) const
+// The curse 22 to 62 that keeps a hero away from an object, 0 for none. All
+// shrines and dwellings share one, while each cartographer has its own.
+static int visitBan(const NewmapCell& cell)
+{
+    static const short bans[][2] = {
+        {WATER_WHEEL, 22}, {CREATURE_GENERATOR_1, 23}, {CREATURE_GENERATOR_4, 23}, {RANDOM_DWELLING, 23},
+        {RANDOM_DWELLING_LVL, 23}, {RANDOM_DWELLING_FACTION, 23}, {ARENA, 24}, {POWER_SCHOOL, 25},
+        {GARDEN_OF_REVELATION, 26}, {TRAINING_GROUNDS, 27}, {LIBRARY, 28}, {DEFENSE_TOWER, 29}, {MERC_CAMP, 30},
+        {MAGIC_SCHOOL, 31}, {UNIVERSITY, 32}, {WAR_SCHOOL, 33}, {WITCH_HUT, 34}, {UNDERGROUND_GATE, 35},
+        {TREASURE_CHEST, 36}, {MYSTICAL_GARDEN, 37}, {RESOURCE, 38}, {THIEVES_DEN, 39}, {FOUNTAIN_OF_YOUTH, 40},
+        {SEPULCHER, 41}, {HILL_FORT, 42}, {SHRINE1, 43}, {SHRINE2, 43}, {SHRINE3, 43}, {LIGHTHOUSE, 44},
+        {BLACK_MARKET, 48}, {LITH_ONEWAY_ENTRANCE, 49}, {LITH_ONEWAY_EXIT, 49}, {OBELISK, 50}, {PILLAR_OF_FIRE, 51},
+        {TRADING_POST, 52}, {PRISON, 54}, {OBSERVATORY, 55}, {SANCTUARY, 56}, {SCHOLAR, 57}, {STABLES, 58},
+        {TREE_OF_KNOWLEDGE, 59}, {TAVERN, 60}, {MAGIC_WELL, 61}, {WHIRLPOOL, 62}
+    };
+    static const short charts[] = {47, 45, 46};
+    if (cell.type == CARTOGRAPHER)
+        return unsigned(cell.objectIndex) < 3 ? charts[cell.objectIndex] : 0;
+    if (cell.type == PYRAMID)
+        return cell.objectIndex ? 0 : 53;
+    for (int i = 0; i < sizeof(bans) / sizeof(bans[0]); ++i)
+        if (bans[i][0] == cell.type)
+            return bans[i][1];
+    return 0;
+}
+
+bool VisitCurses::blocked(const hero& visitor, const NewmapCell& cell, bool notify) const
 {
     if (m_hero < 0 || visitor.id != m_hero)
         return false;
-    AdventureQuery e = {{{0}}};
-    for (int id = 22; id <= 62; ++id)
-        e.access.fates[id] = m_kinds[id];
-    Adventure& site = e.offer.visit;
-    site.object = cell.type;
-    site.subtype = cell.objectIndex;
-    site.x = place ? int(place->x) : -1;
-    site.y = place ? int(place->y) : -1;
-    site.z = place ? int(place->z) : -1;
-    return adventureBlocked(e,visitor.playerOwner,&visitor,notify,Wog::VisitForbidden);
+    const int ban = visitBan(cell);
+    if (!ban || !m_kinds[ban])
+        return false;
+    if (notify)
+        NormalDialog(wogText(Wog::VisitForbidden), NORMAL_DIALOG_DEFAULT);
+    return true;
 }
 
-bool barred(const hero* who, const NewmapCell* cell, bool notify, const type_point* place)
+bool barred(const hero* who, const NewmapCell* cell, bool notify)
 {
-    return who && cell && VisitCurses(who).blocked(*who,*cell,place,notify);
+    return who && cell && VisitCurses(who).blocked(*who,*cell,notify);
 }
 
 bool acceptsFollowers(const hero* who, bool notify)

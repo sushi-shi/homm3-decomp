@@ -1,61 +1,56 @@
 --!strict
-local E = require("../api/events")
+local C = require("../api/catalog")
+local W = require("../api/world")
 
-local function strength(t: E.Company): number
-    return t.count * math.max(0, t.fight)
+local function strength(troop: W.Troop): number
+    local creature = W.game:creature(troop.creature)
+    return if creature then troop.count * math.max(0, creature.fightValue) else 0
 end
 
-local function power(party: E.SearchParty): number
+local function power(hero: W.Hero): number
     local total = 0
-    for i = 0, #party.troops - 1 do
-        local t = party.troops[i]
-        if t.unit >= 0 and t.count > 0 then
-            total = math.min(9007199254740992, total + strength(t))
-        end
-    end
+    for _, troop in ipairs(hero.army.troops) do total = math.min(9007199254740992, total + strength(troop)) end
     return total
 end
 
-local function eligible(t: E.Company, kind: number): boolean
-    if t.unit < 0 or t.count <= 0 then return false end
-    if kind == 1 then return not t.shooter and not t.flyer end
-    if kind == 2 then return t.shooter end
-    if kind == 3 then return t.flyer end
-    if kind == 4 then return t.living end
+-- 1 for whoever walks and strikes, 2 for shooters, 3 for flyers, 4 for the living.
+local function eligible(creature: W.Creature, kind: number): boolean
+    if kind == 1 then return not creature.ranged and not creature:is(C.trait.flying) end
+    if kind == 2 then return creature.ranged end
+    if kind == 3 then return creature:is(C.trait.flying) end
+    if kind == 4 then return creature.living end
     return true
 end
 
-local function score(t: E.Company, by: number): number
-    if by == 0 then return t.level end
-    if by == 1 then return t.fight end
-    if by == 2 then return t.count end
-    if by == 3 then return strength(t) end
-    return t.experience
-end
-
--- Keep the earliest stack on ties, including after the hero rearranges it.
-local function selectSlot(party: E.SearchParty, kind: number, by: number, least: boolean): number
-    local slot, best = -1, 0
-    for i = 0, #party.troops - 1 do
-        local t = party.troops[i]
-        if eligible(t, kind) then
-            local value = score(t, by)
-            if slot < 0 or (if least then value < best else value > best) then
-                slot = i
-                best = value
-            end
-        end
+-- The stack with the most or the least of something: 0 its level, 1 the
+-- strength of one creature, 2 the number, 3 the strength of all, 4 the training.
+-- The earliest among equals.
+local function select(hero: W.Hero, kind: number, by: number, least: boolean, training: (W.Troop) -> number): W.Troop?
+    local chosen: W.Troop? = nil
+    local best = 0
+    for _, troop in ipairs(hero.army.troops) do
+        local creature = W.game:creature(troop.creature)
+        if not creature or not eligible(creature, kind) then continue end
+        local value = if by == 0 then creature.tier elseif by == 1 then creature.fightValue
+            elseif by == 2 then troop.count elseif by == 3 then strength(troop) else training(troop)
+        if not chosen or (if least then value < best else value > best) then chosen, best = troop, value end
     end
-    return slot
+    return chosen
 end
 
-local function rescueSlot(party: E.SearchParty, force: number): number
-    for i = 0, #party.troops - 1 do
-        if party.troops[i].unit < 0 then return i end
+-- A free place for new troops, or that of a stack with less than a third of
+-- their strength. False if there is none.
+local function house(hero: W.Hero, unit: number, count: number, force: number): boolean
+    local used: {[number]: boolean} = {}
+    for _, troop in ipairs(hero.army.troops) do used[troop.slot] = true end
+    for slot = 1, 7 do
+        if not used[slot] then return hero.army:set(slot, unit, count) end
     end
-    local weakest = selectSlot(party, 0, 3, true)
-    if weakest >= 0 and strength(party.troops[weakest]) < force // 3 then return weakest end
-    return -1
+    local weakest = select(hero, 0, 3, true, function(_: W.Troop) return 0 end)
+    if not weakest or strength(weakest) >= force // 3 then return false end
+    local slot = weakest.slot
+    hero.army:set(slot, 0, 0)
+    return hero.army:set(slot, unit, count)
 end
 
-return table.freeze({strength = strength, power = power, selectSlot = selectSlot, rescueSlot = rescueSlot})
+return table.freeze({strength = strength, power = power, select = select, house = house})

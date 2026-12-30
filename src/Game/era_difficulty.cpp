@@ -18,7 +18,6 @@
 #include "kbwin.h"
 #include "era_window.h"
 #include "era_mixed.h"
-#include "era_setup.h"
 #include "remote.h"
 #include "advmgr.h"
 #include "philai.h"

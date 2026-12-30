@@ -40,10 +40,6 @@ bool placeMithril(NewmapCell* cell, const type_point& point, int bars);
 // H3Quests_RefreshData: quests to defeat a monster follow a change of its kind.
 void refreshQuests();
 int randomArtifact(int category);
-// Filter before drawing. An empty class yields no prize.
-int siteArtifact(int category, const int* excluded = 0);
-void holdSpoils(int player, int artifact);
-int claimSpoils(hero& visitor);
 bool veil();
 int disguiseUnit();
 int disguiseLevel(bool human);
@@ -64,27 +60,17 @@ struct JoinPreview {
     bool free, neverFlee;
 };
 JoinPreview previewJoin(const hero* who, const NewmapCell& cell, const type_point& point);
-struct DwellingStock {
-    int types[4];
-    int details[4];
-    char notice[512];
+// Owners and stock belong to the same entrance. A cached award of Mithril
+// replaces the visible resource, so nobody can receive both of them.
+struct HarvestView {
+    int resource, amount;   // -1 for other objects
+    bool active, cached;
 };
-bool dwellingStock(NewmapCell* cell, const type_point& point, hero* selected, int player,
-                   DwellingStock& stock);
-bool dwellingHint(NewmapCell* cell, const type_point& point, hero* selected, int player,
-                  int mouseX, int mouseY, bool underlying = false);
-struct HarvestView;
-struct HarvestChange;
 bool capturesSites();
 int siteVision();
-void snapshotHarvest(HarvestView& site, const NewmapCell& cell, int visitor);
-bool harvestEdits(const HarvestChange& order);
-bool checkHarvest(const HarvestView& site, const HarvestChange& order, const NewmapCell& cell,
-                  int visitor, int& rows);
+void snapshotHarvest(HarvestView& site, const NewmapCell& cell);
 // Hand the stock to a player and leave the site empty until its next week.
 bool collectHarvest(const HarvestView& site, NewmapCell& cell, int receiver);
-void applyHarvest(const HarvestView& site, const HarvestChange& order, NewmapCell& cell, int visitor);
-void reportHarvest(const HarvestView& site, const HarvestChange& order, int kind);
 void revealSites();
 // ERA Scripts 879 draws mills and gardens with the flag of their owner.
 void sitePictures();

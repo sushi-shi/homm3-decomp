@@ -243,12 +243,6 @@ inventory = record("Inventory", body=Array(Range(-1,170),19), pack=Array(Range(-
 
 ally = record("Ally", alive=bool, human=bool, team=integer, localHuman=bool)
 challenge = record("Challenge", day=stock)
-# Owners and stock belong to the same entrance. A cached award replaces
-# the visible resource, so a hero can never receive both of them.
-harvestView = record("HarvestView", active=bool, owner=Range(-1,7), defeated=bool, allied=bool,
-                     resource=Range(-1,7), amount=stock, cached=bool)
-harvestClaim = Choice("keep claim release")
-harvestChange = record("HarvestChange", owner=harvestClaim, collect=bool)
 itemGain = Choice("none mana experience movement exchange")
 itemUse = record("ItemUse", gain=itemGain,
                  slot=Range(0,63), packed=bool, amount=amount, days=Range(0,50))
@@ -570,10 +564,11 @@ event("VictoryExperience", dict(hero=Ref("Hero", always=True), foe=Ref("Hero"), 
 # as the game's own text, or empty where a right click opens a window instead.
 # "hero" is the selected hero of that player, and "object" is the entrance
 # where the object has one. A "label" stands over the map while Alt is held: a
-# first line in braces, then the name. A popup can show one picture, a kind
-# and a number as in dialogs, -1 for none. "fight" makes the pointer a sword.
+# first line in braces, then the name. A popup can show up to four pictures, each
+# a kind and a number as in dialogs. "fight" makes the pointer a sword.
+glance = record("Glimpse", kind=Range(-1, 64), number=integer)
 event("Looking", dict(object=Ref("Object"), hero=Ref("Hero"), player=Ref("Player"), popup=bool, label=bool, text=Text(768)),
-      dict(text=Text(768), picture=Range(-1, 64), number=integer, fight=bool), preview=True)
+      dict(text=Text(768), pictures=Array(glance, 4), fight=bool), preview=True)
 # Two heroes of one team meet, before they trade spells and troops. "hero"
 # came to "other". "human" says that a person plays them.
 event("HeroesMeet", dict(hero=Ref("Hero"), other=Ref("Hero"), human=bool), dict())
@@ -890,11 +885,8 @@ event("StackProfile", dict(creature=creatureId, level=integer, original=creature
 
 
 
-nightKind = Choice("stash merchant instructor mentor ghost necromancer hoarder conflict assassins")
-nightSite = record("NightSite", kind=nightKind, resource=Range(0, 6), quantity=stock,
-                   unit=creatureId, other=creatureId, subtype=integer, variant=integer)
 troop = record("Company", unit=creatureId, count=stock, level=integer, fight=integer, hp=integer,
-               price=integer, experience=stock, tenth=stock, living=bool,
+               price=integer, experience=stock, living=bool,
                shooter=bool, flyer=bool, undead=bool)
 
 editCommand = Choice("close toggle hero town more troops training gear experience bonus spells primary skills owner resources report luck morale movement mana building slot reveal hide scroll levels ranks roster selectHero selectPlayer machines book commander henchman items map tools battle day terrain event fastBuild teleport place inspect multicast damage coordinates passability clear activate deactivate scanner chooseTool selectTown removeAll spellsAll maxMachines limit artifactsAll next reset commandClass commandPower commandLevel commandAbility commandGear henchUnit henchLevel henchRank henchBanner skillTable clearSkills spellTable stack victories center")
@@ -969,10 +961,12 @@ townContext = record("TownContext", town=integer, faction=integer, visiting=inte
 #                 10 to 12 a road of dirt, gravel or stone. "hero" can be
 #                 nothing. The game keeps the answer until the level, the
 #                 specialty, that skill of the hero or a saved number changes
+#   outsideTraining  the price of upgrades at a dwelling on the map, in percent of
+#                 the ordinary one. By itself -1, as nobody trains there
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
                     "sacrifice mastery diplomacy renown officerGifts navigation boarding fallen towerShots eagleEye "
-                    "march longRange factions teaching raised raising specialty company aim step")
+                    "march longRange factions teaching raised raising specialty company aim step outsideTraining")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -1044,24 +1038,6 @@ event("Dismissing", dict(troop=Ref("Troop", always=True)), dict(refused=bool))
 
 
 
-# Every stage selects its listeners before taking any random draws.
-# The shared pass follows entrance coordinates. Settle uses dwelling pool order.
-# Scatter uses free squares instead of map objects. A merchant can ask
-# once for an artifact from the native pool and then quote the rolled item.
-siteStage = Choice("convert stock scatter diplomacy")
-siteQuality = Choice("none treasure minor major common relic")
-siteMonster = record("SiteMonster", count=Range(0,4095), gold=integer, mood=Range(0,31))
-siteAction = Choice("none artifact encounter mood")
-event("MapScan", dict(stage=siteStage, squares=stock),
-      dict(count=Range(0,4), kinds=Array(Range(0,231),4), scatter=amount,
-           attempts=Range(0,100), excluded=Array(bool,171)), query=True)
-event("MapSite", dict(object=integer, subtype=integer, x=integer, y=integer, z=integer,
-                      terrain=integer, width=integer, levels=integer,
-                      stage=siteStage,
-                      day=amount, artifact=Range(-1,170), rarity=integer, troops=Array(creatureId,126),
-                      monster=siteMonster),
-      dict(action=siteAction, quality=siteQuality, site=nightSite,
-           mood=Range(0,15)), actions=True)
 # The displayed skill, the saved rank and the three original proficiencies
 # share a single skill slot. Zero is reserved for an empty slot.
 event("Warfare", dict(change=Choice("initialize set cycle choose members"),
@@ -1073,110 +1049,9 @@ event("Warfare", dict(change=Choice("initialize set cycle choose members"),
 
 
 
-# A store holds up to 1023 bundles. Its AI value is expressed in units of
-# a resource the game can price. An empty bundle size leaves the store idle.
-siteSupply = record("SiteSupply", resource=Range(0,7), bundles=Range(0,1023), size=Range(0,1000),
-                    currency=Range(0,6), worth=Range(0,1000), stocked=Text(400), empty=Text(400))
-# The places of the abyss and the warehouses, by object and subtype.
-event("Landmark", dict(object=Range(0,231), subtype=Range(0,65535), mithril=bool),
-      dict(name=Text(84), hint=Text(240), weekly=bool, supply=siteSupply))
 # One icon of a message, in the numbers of the dialogs: 0-7 resources, 8 an
 # artifact, 20 a skill, 21 a creature. A kind of -1 is no icon.
 picture = record("Picture", kind=Range(-1,36), id=integer)
-
-# A hidden square is a virtual visit owned by the module that placed it.
-# The hero, date, human status, army and resources are in the usual visit.
-searchParty = record("SearchParty", site=nightSite, mana=integer, movement=integer, troops=Array(troop,7),
-                     inventory=inventory, wearing=bool, fits=Array(bool,19),
-                     prices=Array(stock,64), quality=Array(integer,64),
-                     mithril=bool, names=Array(Text(40),3), fight=Array(integer,197), hp=Array(integer,197),
-                     tier=integer, value=integer)
-# The player may open the portrait when look is set. Revise prompts
-# the same module for fresh terms when the player returns.
-visitCards = record("VisitCards", payment=resourceDelta, spendMana=stock, spendMovement=stock,
-                    primary=Range(-1,3), points=Range(0,3), slot=Range(-1,6), train=bool,
-                    exchange=creatureId, amount=Range(0,32767), guards=creatureId, count=Range(0,32767),
-                    ally=creatureId, aided=Range(0,32767), buy=Range(-1,170), sell=Range(-1,63),
-                    hire=amount, gold=stock, text=Text(720), question=Text(160),
-                    visitor=picture, look=bool, revise=bool, hints=Array(Text(40),3),
-                    pictures=Array(picture,3), captions=Array(Text(24),3),
-                    refuse=Text(720), done=Text(512), partly=Text(240),
-                    gains=Array(picture,8), large=bool, refresh=bool)
-visitOrigin = Choice("direct adjacent nested search")
-# Only the host holds map coordinates and a hero ID across a dialog. Each
-# delivery gets a fresh view and the listener's own memory for this hero.
-adventure = record("Adventure", object=integer, subtype=integer, x=integer, y=integer, z=integer,
-                   origin=visitOrigin, human=bool, hero=integer, level=integer,
-                   day=integer, week=integer, wallet=wallet, army=Array(troopSlot,7))
-lesson = record("AdventureSpell", id=Range(-1,69), level=integer, known=bool, value=integer, name=Text(96))
-adventureOffer = record("AdventureOffer", visit=adventure, used=bool, book=bool, wisdom=integer,
-                        spells=Array(lesson,2), primary=Array(integer,4), experienceFactor=integer,
-                        experienceIncrement=integer, experienceValue=integer, goldValue=integer)
-adventureMark = Choice("none seen used today")
-# A taught spell identifies a shelf.
-visitOperation = Choice("unchanged adjust recruit convert retrain dismiss casualties")
-# Adjust is a signed change. Recruit and retrain specify the new unit and
-# count. Conversion starts fresh training and keeps the existing count
-# when count is zero. Conversion and voluntary dismissal require no banners.
-# A confirmed hazard can inflict casualties on the specified unit. Its
-# count is the positive number lost, never the number of survivors.
-visitStack = record("VisitStack", kind=visitOperation, unit=creatureId, count=wrapping)
-adventureChange = record("AdventureChange", payment=resourceDelta, army=Array(visitStack,7),
-                         memory=memoryEdits, teach=Choice("none first second"), take=bool,
-                         mark=adventureMark, primary=Array(Range(0,127),4),
-                         harvest=harvestChange,
-                         experience=stock, mana=Range(0,32767))
-adventureOption = record("AdventureOption", id=Range(0,255), change=adventureChange,
-                         proceed=bool, after=Text(400), denied=Text(256), receipt=picture)
-adventureMode = Choice("pass normal refuse give confirm choose select cards")
-adventureOutcome = Choice("normal refused cancelled accepted")
-entryTask = Choice("none monsters deliver")
-event("AdventureEnter", dict(visit=adventure, memory=memoryCells,
-                             player=memoryCells, classes=bool,
-                             water=bool, name=Text(32)),
-      dict(block=bool, enemy=creatureId, count=amount, text=Text(400), found=Text(300),
-           task=entryTask, ask=bool, declined=Text(300),
-           player=memoryEdits, payment=resourceDelta, memory=memoryEdits), actions=True)
-event("AdventureUse", dict(offer=adventureOffer,
-                           harvest=harvestView,
-                           memory=memoryCells, name=Text(32), title=Text(160),
-                           messages=Array(Text(512),7), search=searchParty),
-      dict(mode=adventureMode, text=Text(1280), pictures=Array(picture,3), see=bool,
-           # Skill art uses Dlg_NPC2.def and its own caption and right-click hint.
-           badge=Range(0,101), caption=Text(256), hint=Text(512),
-           options=Array(adventureOption,2), pick=Range(0,255), cards=visitCards), actions=True)
-# Original flags and subjects stay fixed. Each listener sees fresh facts
-# about the hero and the uncovered site, even when a town replaced it.
-adventureProgress = record("AdventureProgress", previousFlags=wrapping, flags=wrapping,
-                           spell=integer, book=bool, known=bool, learned=bool,
-                           skill=integer, previousSkill=integer, mastery=integer,
-                           stocked=bool, empty=bool, previousOwner=integer, owner=integer,
-                           resource=integer, computer=bool, difficulty=integer)
-# A visit remembers the actual disposition, including accepted stacks
-# dismissed from a full army. It cannot be inferred from troop counts.
-encounter = record("AdventureEncounter", outcome=Choice("pending defeated recruited fled"),
-                   artifact=integer, room=bool, taken=bool)
-visitTask = Choice("none review monsters")
-event("AdventureEnd", dict(visit=adventure, memory=memoryCells, outcome=adventureOutcome, choice=Range(0,255),
-                           arrived=bool, sameObject=bool, currentPlayer=bool, remaining=integer,
-                           collected=bool, amount=stock, encounter=encounter,
-                           beforeMana=integer, mana=integer, knowledge=integer,
-                           intelligence=integer, specialist=bool, lastDay=integer,
-                           classes=bool, name=Text(36), learning=Range(0,5), specialty=integer,
-                           room=Array(integer,4), town=integer, progress=adventureProgress),
-      dict(change=adventureChange, task=visitTask, forget=bool,
-           gift=bool, text=Text(480), picture=picture, held=Text(240)), actions=True)
-# Access is queried only for a visitor carrying restrictions.
-# The same answer governs path planning, map passability and entry.
-adventureAccess = record("AdventureAccess", fates=Array(bool,63))
-dwellingView = record("DwellingView", site=Text(100), owner=integer, ally=bool, ownerName=Text(96),
-                      heroOnSite=bool, recruits=Array(gift,4))
-queryPurpose = Choice("value hint popup access upgrade")
-event("AdventureQuery", dict(offer=adventureOffer, purpose=queryPurpose, hint=Text(512), access=adventureAccess,
-                             stock=dwellingView,
-                             upgrades=Array(creatureId,7), difficulty=integer, discount=Range(0,90)),
-      dict(handled=bool, value=integer, hint=Text(512), picture=picture, blocked=bool,
-           upgrades=Array(bool,7)), query=True)
 
 # The level counts from 0. Only the trainer counts from 1, as the scripts do.
 companion = record("Commander", status=Choice("absent alive dead"), faction=Range(0,8),
@@ -1565,23 +1440,12 @@ def choice_prefixes():
                            ("HeroAction", records["HeroCommandResult"]["action"]),
                            ("Box", boxKind), ("Prompt", promptKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
                            ("WindowChange", windowOp), ("WindowClose", windowClose),
-                           ("VisitUnit", visitOperation),
-                           ("VisitOrigin", visitOrigin), ("Adventure", adventureMode), ("Outcome", adventureOutcome),
-                           ("VisitMark", adventureMark),
-                           ("VisitTask", visitTask), ("EntryTask", entryTask),
-                           ("QueryPurpose", queryPurpose),
                            ("TownSource", townSource), ("TownStep", townStep),
                            ("TownResponse", townResponse), ("TownPayer", townPayer),
-                           ("SiteStage", siteStage), ("SiteAction", siteAction), ("SiteQuality", siteQuality),
-                           ("Hidden", nightKind),
-                           
                            ("EquipmentPhase", equipmentPhase), ("EquipmentRank", equipmentRank),
                            ("ItemGain", itemGain),
                            ("TownNumber", townNumber),
-                           ("HarvestOwner", harvestClaim),
-                           
                            ("ArmyRole", armyRole),
-                           ("BattleCredit", battleCredit),
                            ("SlayerTarget", slayerTarget), ("DamageScope", damageScope), ("AttackRage", attackRage),
                            ("HourglassScope", hourglassScope), ("StrikeOutcome", strikeOutcome),
                            ("EffectPhase", effectPhase), ("EffectOp", effectOp),))

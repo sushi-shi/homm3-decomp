@@ -108,7 +108,10 @@
       }
     },
     "events": {
-      "MapPrepared": {"rule": "scenario_basics.skillRates", "priority": 29000},
+      "MapPrepared": [
+        {"rule": "scenario_basics.skillRates", "priority": 29000},
+        {"rule": "abyss.begin", "priority": 460}
+      ],
       "Ready": {"rule": "scenario_basics.loadedRates", "when": {"loading": true}},
       "HeroNumber": [
         {"rule": "combat_defaults.tents", "priority": 1000, "when": {"what": "tentHigh"}},
@@ -122,12 +125,14 @@
       ],
       "StackTurn": "dragonheart_summons.call",
       "Damaging": {"rule": "responses.sidestep", "when": {"beside": true, "estimate": false}},
-      "AdventureEnter": {"rule": "site_offers.enter", "priority": -500},
-      "AdventureEnd": {"rule": "site_offers.depart", "priority": -500},
-      "AdventureQuery": {"rule": "site_offers.query", "priority": -1000},
-      "AdventureUse": {"rule": "site_offers.use", "priority": -1000},
-      "Landmark": {"rule": "site_offers.landmark", "priority": -1000},
-      "Visiting": {"rule": "visit_fates.sphinx", "priority": -1000},
+      "Visiting": [
+        {"rule": "visit_fates.sphinx", "priority": -1000},
+        {"rule": "abyss.visit", "priority": -1000},
+        {"rule": "abyss.worship", "priority": -1000}
+      ],
+      "Looking": {"rule": "abyss.look", "priority": 1000},
+      "Weighing": {"rule": "abyss.weigh", "priority": 1000},
+      "WeekStarted": {"rule": "abyss.week", "priority": 1000},
       "TownCommand": "relic_rituals.lockGate",
       "TurnStarted": {"rule": "relic_rituals.gifts", "priority": 13500},
       "DayStarted": {"rule": "relic_rituals.prayer", "priority": 4900},

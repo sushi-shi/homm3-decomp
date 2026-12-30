@@ -8,7 +8,6 @@
 #include "era_beasts.h"
 #include "era_before_battle.h"
 #include "era_dwellings.h"
-#include "era_abyss.h"
 #include "era_emissary.h"
 #include "era_officers.h"
 #include "era_commanders.h"
@@ -35,7 +34,6 @@
 #include "era_roamers.h"
 #include "era_input.h"
 #include "era_hooks.h"
-#include "era_night.h"
 #include "era_sites.h"
 #include "era_factions.h"
 #include "era_factions.h"
@@ -4098,7 +4096,6 @@ void game::RandomizeEvents()
     u32 numDeadGuy = 0;
     u32 numLeanTo = 0;
     u32 numWhirlpool = 0;
-    i32 abyssPlaces[16] = {0};
 
     for (z = 0; z < GetNumMapLevels(); ++z) {
         for (y = 0; y < MAP_HEIGHT; ++y) {
@@ -4467,14 +4464,6 @@ void game::RandomizeEvents()
 
                 case PYRAMID:
                     randomize_pyramid(tempCell);
-                    break;
-
-                case Era::Warehouse:
-                    Era::prepareAbyss(tempCell, 0);
-                    break;
-
-                case Era::AbyssPlace:
-                    Era::prepareAbyss(tempCell, abyssPlaces[tempCell->objectIndex & 15]++);
                     break;
 
                 case REFUGEE_CAMP:
@@ -7042,11 +7031,6 @@ void game::PerWeek()
                     Era::dropBars(*map_cell);
                     break;
                 }
-
-                case Era::Warehouse:
-                case Era::AbyssPlace:
-                    Era::refillAbyss(map_cell);
-                    break;
 
                 case FOUNTAIN_OF_FORTUNE: {
                     luck_bonus = Random(FOUNTAIN_LUCK_NONE, FOUNTAIN_LUCK_PLUS_3);

@@ -136,11 +136,13 @@ local function profile(hero: W.Hero, c: Commanders.Commander): E.Officer
     }
 end
 
-local function enter(e: E.AdventureEnter, r: E.AdventureEnterResult)
-    local site = e.visit
-    if not e.classes or not site.human or site.object ~= C.object.obelisk then return end
-    for i, stone in ipairs(W.game:objects(C.object.obelisk)) do
-        if stone.x == site.x and stone.y == site.y and stone.z == site.z then r.text = Secrets.clue(i) or "" end
+-- An obelisk tells a player one place of the secret order.
+local function enter(e: E.Visiting, _: E.VisitingResult)
+    local stone = e.object
+    if not e.human or not stone or stone.site ~= C.object.obelisk then return end
+    for i, other in ipairs(W.game:objects(C.object.obelisk)) do
+        local clue = if other.id == stone.id then Secrets.clue(i) else nil
+        if clue then W.ui:message(clue) end
     end
 end
 

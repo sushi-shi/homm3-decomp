@@ -27,7 +27,7 @@
 #include "era_window.h"
 #include "castle.h"
 #include "spelldefs.h"
-#include "era_night.h"
+#include "era_store.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -57,7 +57,8 @@ void resetHeroOrders(const hero& who)
     if (!gpGame || unsigned(who.id)>=kNumHeroes || gpGame->GetHero(THeroID(who.id))!=&who)
         return;
     forgetSpy(who.id);
-    rouseAssassins(who.id);
+    // The assassins of a hero may strike again.
+    Store::set("night_patrols.resting", Store::ScopeHero, who.id, 0);
 }
 
 void forgetSpy(int id)

@@ -32,7 +32,6 @@
 #include "era_dialog.h"
 #include "era_rewards.h"
 #include "era_skills.h"
-#include "era_night.h"
 #include "era_repairs.h"
 #include "bridge.h"
 #include "state.h"

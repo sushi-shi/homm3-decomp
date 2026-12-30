@@ -47,7 +47,6 @@ void mapComplete();
 void firstDay();
 int choose(const char* question, const char* const* choices, int count);
 int monsterMood(const NewmapCell& cell);
-int monsterGiftAt(const type_point& point);
 int discount(const hero* who);
 void newDay();
 void updateExchange();

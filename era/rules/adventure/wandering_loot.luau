@@ -1,10 +1,8 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
-local T = require("../api/text")
 local C = require("../api/catalog")
-local Site = require("./site_codes")
-local A = require("./site_offers")
+local State = require("../api/state")
 local W = require("../api/world")
 local Sailing = require("../heroes/hero_sailing")
 local words = require("../api/text").monster_artifacts
@@ -16,37 +14,37 @@ local function joins(e: E.ObjectNumber, r: E.ObjectNumberResult)
     if hero and not Left.belongs(e.object, hero.owner) then r.value = 0 end
 end
 
-local function scan(e: E.MapScan, r: E.MapScanResult)
-    if e.stage ~= "convert" then return end
-    r.count = 1
-    r.kinds[0] = Site.monster
-    local item = C.item
-    r.excluded[item.bootsOfSpeed] = true
-    r.excluded[item.equestriansGloves] = true
-    r.excluded[item.bootsOfLevitation] = true
-    r.excluded[item.angelWings] = true
-    if Sailing.dry() then
-        r.excluded[item.necklaceOfOceanGuidance] = true
-        r.excluded[item.seaCaptainsHat] = true
-        r.excluded[item.admiralsHat] = true
-    end
-end
+local item = C.item
+-- They would make travel too easy, or are of no use without water.
+local fast = {item.bootsOfSpeed, item.equestriansGloves, item.bootsOfLevitation, item.angelWings}
+local nautical = {item.necklaceOfOceanGuidance, item.seaCaptainsHat, item.admiralsHat}
 
-local function equip(e: E.MapSite, r: E.MapSiteResult)
-    if e.stage ~= "convert" or e.object ~= Site.monster or e.artifact >= 0 or e.monster.mood == 0 then return end
-    local price = e.monster.gold * e.monster.count
-    if price < 1000 then return end
-    local chance = G.measure("chance", 0)
-    if A.percentile(chance) > chance then return end
-    r.action = "artifact"
-    r.quality = if price >= 40000 then "relic" elseif price >= 12000 then "major"
-        elseif price >= 3000 then "minor" else "treasure"
+-- Bands that are worth enough carry an artifact.
+local function equip(_: E.MapPrepared, _: E.MapPreparedResult)
+    local game, dry = W.game, Sailing.dry()
+    for _, band in ipairs(game:objects(C.object.monster)) do
+        local creature = game:creature(band.subtype)
+        if band.artifact >= 0 or band.custom or band.mood == 0 or not creature then continue end
+        local price = creature:cost(C.resource.gold) * band.amount
+        if price < 1000 or G.roll(1, 10000) > G.measure("chance", 0) then continue end
+        local quality = if price >= 40000 then 4 elseif price >= 12000 then 3 elseif price >= 3000 then 2 else 1
+        for _ = 1, 20 do
+            local id = game:drawArtifact(quality)
+            local artifact = if id then game:artifact(id) else nil
+            -- A class that the map bans gives another one, which does not count.
+            if not artifact or artifact.quality ~= quality then break end
+            if not table.find(fast, artifact.id) and not (dry and table.find(nautical, artifact.id)) then
+                band.artifact = artifact.id
+                break
+            end
+        end
+    end
 end
 
 -- A person hears of the treasure that a band carries.
 local function advertise(e: E.Visiting, _: E.VisitingResult)
     local band = e.object
-    if not e.human or not band or band.site ~= C.object.monster or band.custom or band.artifact < 0 then return end
+    if not e.human or not band or band.site ~= C.object.monster or band.artifact < 0 then return end
     local item = G.name("artifact", band.artifact)
     W.ui:message(if band.amount == 1
             then words.carrier({creature = G.name("unit", band.subtype), item = item})
@@ -54,22 +52,55 @@ local function advertise(e: E.Visiting, _: E.VisitingResult)
         {C.picture.creature, band.subtype, C.picture.artifact, band.artifact})
 end
 
--- Offer a held prize before the visitor can start another encounter.
-local function deliver(e: E.AdventureEnter, r: E.AdventureEnterResult)
-    r.task = "deliver"
-    if e.visit.human then r.text = T.monster_artifacts.delivered() end
+-- The artifacts that wait for a hero with room, first the oldest, each
+-- counted from 1.
+local waiting = State.player("monster_artifacts.waiting")
+local function held(place: number): State.Saved<W.Player>
+    return State.player("monster_artifacts.held" .. tostring(place))
 end
+-- What the band of the running visit carries, counted from 1, and where.
+local prize = State.hero("monster_artifacts.prize")
+local place = State.hero("monster_artifacts.place")
 
-local function spoils(e: E.AdventureEnd, r: E.AdventureEndResult)
-    local band = e.encounter
-    if not e.arrived or e.visit.object ~= Site.monster or band.outcome == "pending"
-        or band.taken or band.artifact < C.item.centaurAxe then return end
-    r.gift = true
-    r.held = T.monster_artifacts.held()
-    if band.room then
-        A.picture(r.picture, A.artifact, band.artifact)
-        r.text = T.monster_artifacts.recover({hero = e.name})
+-- Before a visit the player's reserve gives one artifact to a hero with room.
+local function deliver(e: E.Visiting, _: E.VisitingResult)
+    local hero, object = e.hero, e.object
+    local owner = if hero then hero.owner else nil
+    if not hero or not object or not owner then return end
+    local band = object.site == C.object.monster and object.artifact >= 0
+    prize:set(hero, if band then object.artifact + 1 else 0)
+    place:set(hero, object.id)
+    local count = waiting:get(owner)
+    for i = 1, count do
+        local id = held(i):get(owner) - 1
+        if not hero:equip(id, true) then continue end
+        for k = i, count - 1 do held(k):set(owner, held(k + 1):get(owner)) end
+        held(count):set(owner, 0)
+        waiting:set(owner, count - 1)
+        if e.human then W.ui:message(words.delivered(), {C.picture.artifact, id}) end
+        return
     end
 end
 
-return table.freeze({ joins = joins, scan = scan, equip = equip, advertise = advertise, deliver = deliver, spoils = spoils })
+-- The band is gone: it was beaten, fled or has joined.
+local function spoils(e: E.Visited, _: E.VisitedResult)
+    local hero, object = e.hero, e.object
+    local owner = if hero then hero.owner else nil
+    if not hero or not owner then return end
+    local id = prize:get(hero) - 1
+    prize:set(hero, 0)
+    if id < 0 or not object or object.id ~= place:get(hero) or object.site == C.object.monster then return end
+    local picture = {C.picture.artifact, id}
+    if hero:equip(id, true) then
+        if e.human then W.ui:message(words.recover({hero = hero.name}), picture) end
+    else
+        local count = waiting:get(owner) + 1
+        waiting:set(owner, count)
+        held(count):set(owner, id + 1)
+        if e.human then W.ui:message(words.held(), picture) end
+    end
+end
+
+return table.freeze({
+    joins = joins, equip = equip, advertise = advertise, deliver = deliver, spoils = spoils,
+})

@@ -4,83 +4,86 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
+local Encounters = require("./patrol_encounters")
 local Goods = require("./mission_goods")
-
-local function scatter(e: E.MapScan, r: E.MapScanResult)
-    if e.stage == "scatter" then r.scatter = math.min(1000000, e.squares // 36) end
-end
+local Sites = require("./patrol_sites")
 
 local function bundle(resource: number): number
     return if resource == C.resource.gold then 200 else Goods.dailyProduction(resource)
 end
 
-type Encounter = "stash" | "merchant" | "instructor" | "mentor" | "ghost"
-    | "necromancer" | "hoarder" | "conflict" | "assassins"
-local encounters: {Encounter} = {
-    "stash", "merchant", "instructor", "mentor", "ghost", "necromancer", "hoarder", "conflict", "assassins",
-}
+-- One of the fourteen creatures of a faction: a level from 0 and the upgrade.
+local function townsman(faction: number, tier: number, upgraded: number): number
+    local creature = W.game.rules:bred(faction, tier + 7 * upgraded)
+    return if creature then creature.id else -1
+end
 
--- Roll the terms once, when placing the site. Merchants request a real
--- artifact from the map's pool and complete their quote on the second pass.
-local function seed(e: E.MapSite, r: E.MapSiteResult)
-    if e.stage ~= "scatter" then return end
-    local kind: Encounter = if e.artifact < 0 then encounters[G.roll(0, #encounters - 1) + 1] else "merchant"
-    if kind == "merchant" and e.artifact < 0 then
-        r.action = "artifact"
-        r.quality = "common"
-        return
+-- A merchant has a treasure or a minor artifact, each as likely as another.
+local function ware(): number
+    local treasures, minor = 0, 0
+    for id = 7, 143 do
+        local artifact = W.game:artifact(id)
+        if not artifact or artifact.banned or artifact.disabled then continue end
+        if artifact.quality == 1 then treasures += 1 elseif artifact.quality == 2 then minor += 1 end
     end
+    return if G.roll(1, math.max(1, treasures + minor)) <= treasures then 1 else 2
+end
 
-    r.action = "encounter"
-    local site = r.site
-    site.kind = kind
-    site.unit = -1
-    site.other = -1
-    if kind == "stash" then
-        site.resource = G.roll(0, 6)
+-- The terms are drawn once, when somebody hides. Nothing for a merchant
+-- without an artifact or for creatures that this game lacks.
+local function terms(): Sites.Site?
+    local kind = G.roll(1, 9)
+    local resource, quantity, unit, other, subtype, variant = 0, 0, -1, -1, 0, 0
+    if kind == 1 then
+        resource = G.roll(0, 6)
         local size = G.roll(5, 13)
-        site.unit = G.roll(0, 7) * 14 + size - 5
-        site.subtype = G.roll(15, 25)
-        site.quantity = size * bundle(site.resource)
-    elseif kind == "merchant" then
-        site.subtype = e.artifact
-        site.resource = G.roll(0, 6)
-        local rate = if site.resource == C.resource.gold then 1000 else 2 * bundle(site.resource)
-        site.quantity = e.rarity * rate
-    elseif kind == "instructor" then
-        site.subtype = G.roll(0, 3)
-        site.variant = G.roll(0, 4)
-        site.quantity = G.roll(0, 1)
-    elseif kind == "mentor" then
-        site.subtype = G.roll(0, 3)
-        site.variant = G.roll(1, 3)
-        site.resource = G.roll(0, 6)
-        site.quantity = site.variant * 5 * bundle(site.resource)
-    elseif kind == "ghost" then
-        site.quantity = G.roll(1, 5)
-    elseif kind == "necromancer" then
-        site.subtype = G.roll(0, 3)
-        site.quantity = G.roll(1, 3)
-        site.variant = G.roll(0, 2)
-    elseif kind == "hoarder" then
-        site.quantity = G.roll(75, 125)
-    elseif kind == "conflict" then
+        unit = G.roll(0, 7) * 14 + size - 5
+        subtype = G.roll(15, 25)
+        quantity = size * bundle(resource)
+    elseif kind == 2 then
+        local id = W.game:drawArtifact(ware())
+        local artifact = if id then W.game:artifact(id) else nil
+        if not artifact then return nil end
+        subtype = artifact.id
+        resource = G.roll(0, 6)
+        quantity = 2 ^ math.max(1, artifact.quality) * (if resource == C.resource.gold then 1000 else 2 * bundle(resource))
+    elseif kind == 3 then
+        subtype, variant, quantity = G.roll(0, 3), G.roll(0, 4), G.roll(0, 1)
+    elseif kind == 4 then
+        subtype, variant, resource = G.roll(0, 3), G.roll(1, 3), G.roll(0, 6)
+        quantity = variant * 5 * bundle(resource)
+    elseif kind == 5 then quantity = G.roll(1, 5)
+    elseif kind == 6 then
+        subtype, quantity, variant = G.roll(0, 3), G.roll(1, 3), G.roll(0, 2)
+    elseif kind == 7 then quantity = G.roll(75, 125)
+    elseif kind == 8 then
         local faction = G.roll(0, 8)
-        local enemy = (faction + 3 + G.roll(0, 3)) % 9
-        local tier = G.roll(0, 6)
-        site.unit = e.troops[faction * 14 + tier + 7 * G.roll(0, 1)]
-        local rank = math.min(6, tier + 1 + G.roll(0, 2))
-        site.other = e.troops[enemy * 14 + rank + 7 * G.roll(0, 1)]
-        if site.unit < 0 or site.other < 0 then
-            r.action = "none"
-            return
-        end
-        site.quantity = G.roll(4, 12)
-    elseif kind == "assassins" then
-        site.subtype = math.clamp(e.day, 1, 999970) + G.roll(10, 30)
-        site.quantity = G.roll(50, 100) * site.subtype // 500 * 500
-        site.resource = C.resource.gold
+        local enemy, tier = (faction + 3 + G.roll(0, 3)) % 9, G.roll(0, 6)
+        unit = townsman(faction, tier, G.roll(0, 1))
+        other = townsman(enemy, math.min(6, tier + 1 + G.roll(0, 2)), G.roll(0, 1))
+        if unit < 0 or other < 0 then return nil end
+        quantity = G.roll(4, 12)
+    else
+        subtype = math.clamp(W.game.day, 1, 999970) + G.roll(10, 30)
+        quantity = G.roll(50, 100) * subtype // 500 * 500
+        resource = C.resource.gold
     end
+    return {kind = kind, resource = resource, quantity = quantity, unit = unit, other = other,
+        subtype = subtype, variant = variant}
+end
+
+-- Try one random square. Only bare land without somebody hides anybody.
+local function hide()
+    local game = W.game
+    local square = game:square(G.roll(0, game.size - 1), G.roll(0, game.size - 1), G.roll(0, game.layers - 1))
+    if not square or not square.clear or Sites.at(square) then return end
+    local site = terms()
+    if site then Sites.hide(square, site) end
+end
+
+local function scatter(_: E.MapPrepared, _: E.MapPreparedResult)
+    local game = W.game
+    for _ = 1, game.size * game.size * game.layers // 36 do hide() end
 end
 
 -- Each Scouting rank or instrument extends the search by four squares.
@@ -104,7 +107,8 @@ end
 
 local function search(e: E.TurnStarted, _: E.TurnStartedResult)
     local player, game = e.player, W.game
-    if not player or game.day == 1 or not game:hideEncounter() then return end
+    if not player or game.day == 1 then return end
+    hide()
     for _, hero in ipairs(player.heroes) do
         -- An encounter may have cost one of the next heroes.
         local home = if hero.owner == player then hero.square else nil
@@ -114,7 +118,8 @@ local function search(e: E.TurnStarted, _: E.TurnStartedResult)
         if hero:wears(C.item.spyglass) then rank += 1 end
         for step = 1, range(rank) do
             local square = game:square(home.x + path[step][1], home.y + path[step][2], home.z)
-            if square and hero:encounter(square) then break end
+            -- The hero's own square counts wherever it is.
+            if square and (step == 1 or square.clear) and Encounters.meet(hero, square) then break end
         end
     end
 end
@@ -130,4 +135,4 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     end
 end
 
-return table.freeze({scatter = scatter, seed = seed, search = search, describe = describe})
+return table.freeze({scatter = scatter, search = search, describe = describe})

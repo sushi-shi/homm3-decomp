@@ -402,9 +402,6 @@
     <ClCompile Include="era_specialty.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_night.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_object_sounds.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -561,12 +558,6 @@
     <ClCompile Include="era_settings.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_setup.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_site_battle.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_sites.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -583,9 +574,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_spell_hints.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_spell_market.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_spells.cpp">
@@ -1391,9 +1379,6 @@
     <ClInclude Include="..\..\include\Game\era_specialty.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_night.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_object_sounds.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1487,13 +1472,7 @@
     <ClInclude Include="..\..\include\Game\era_settings.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_setup.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_shop.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_site_battle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_sites.h">
@@ -1512,9 +1491,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_spell_hints.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_spell_market.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_spies.h">

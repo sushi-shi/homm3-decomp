@@ -1,7 +1,6 @@
 #include "era.h"
 #include "era_hooks.h"
 #include "era_landmarks.h"
-#include "era_visits.h"
 #include "prefs.h"
 #include "includes.h"
 

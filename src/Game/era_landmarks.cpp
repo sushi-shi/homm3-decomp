@@ -12,7 +12,6 @@
 #include "era.h"
 #include "era_landmarks.h"
 #include "era_rule_sites.h"
-#include "era_visits.h"
 #include "era_sites.h"
 #include "era_creatures.h"
 #include "era_changes.h"

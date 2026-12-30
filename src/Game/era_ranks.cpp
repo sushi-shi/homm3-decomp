@@ -342,15 +342,6 @@ int training(const armyGroup& group, int slot, int& maximum)
     return f.xp;
 }
 
-int rankTen(armyGroup& group, int slot)
-{
-    int key = slotKey(group, slot);
-    if (key < 0)
-        return 0;
-    Formation f = formation(key, group.armies[slot], group.numTroops[slot]);
-    return profile(f).steps[10];
-}
-
 int slotRank(armyGroup& group, int slot)
 {
     if (!battleRanks() || unsigned(slot)>=7 || !unitAvailable(group.armies[slot]))

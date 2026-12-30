@@ -2612,7 +2612,7 @@ static i32 find_all_destinations(hero* current_hero, searchArray* search_array,
             continue;
         mapCell = gpAdvManager->GetCell(*cell);
         if (mapCell->is_trigger && (GetMapExtra(*cell) & giCurPlayerBit)
-            && restrictions.blocked(*current_hero, *mapCell, cell, false))
+            && restrictions.blocked(*current_hero, *mapCell, false))
             continue;
         if (!mapCell->is_trigger
             && ((GetMapExtra(*cell) & giCurPlayerBit)

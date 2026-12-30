@@ -7,10 +7,10 @@ namespace Era {
 // Saved identifiers are stable. Append new fields and keep the meaning of
 // each index local to its rule. A zero value is represented by absence.
 // Gaps are retired slots. Keep each following field at its saved offset.
-enum Field { ShrineDay = 1, DisableNecromancy, Mithril = 7,
+enum Field { DisableNecromancy = 2, Mithril = 7,
              AITarget, MonsterLoot, SiteOwner = 14,
              CoverExpiry = 17, DragonNames = 32,
-             NightEvents = 53, BankNoMorale = 57,
+             BankNoMorale = 57,
              ScriptSeed = 64, WanderingTroops = 68, GearSeed = 75,
              GearDisabled, MithrilCache = 81,
              CarriedMachine = 98, ContractsWeek = 101,
@@ -25,8 +25,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, Mithril = 7,
              KeptMachines, TentHealed, BattleOwner, BankFight, EnemyLuck, SharedRank, SkeletonCount,
              MarketHero, LastShot = 187, SpellWard, EasyBuilding = 197, MachinesBefore, ManaArrowHit,
              BookClosed = 202, WorldSight, RuleSettings, UnsettledExperience,
-             Fates = 207, PlaceLocks, TrainingBegun, EmissaryPoints = 211, CarriedEmissary, AbyssVisit,
-             MarketSpell, MarketVisit, ForestFire, BattleBookmark, WarfareShown = 219,
+             Fates = 207, PlaceLocks, TrainingBegun, EmissaryPoints = 211, CarriedEmissary, ForestFire = 216, BattleBookmark, WarfareShown = 219,
              HermitStudent, BankRewardState, SiteReplay, StartingAlliance, LegacySiteOwner,
              ArtifactBans = 226, ModuleName, ModuleValue, MachineStockpile = 231,
              CurseItem, RuleDawn = 234, RuleDusk, RuleCredits, RulePractice,

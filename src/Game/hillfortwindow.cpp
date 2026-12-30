@@ -217,7 +217,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
     hero* currHero = gpGame->GetCurrHero();
 
     i32 targets[armyGroup::ARMY_GROUP_SLOT_COUNT];
-    const i32 percent = m_visit ? m_visit->quote(currHero, true, targets) : 100;
+    const i32 percent = m_visit ? m_visit->quote(currHero, targets) : 100;
     bool upgrade_all_valid = false;
     bool all_upgraded = true;
     ZeroMemory(totalCost, sizeof totalCost);

@@ -4,63 +4,6 @@ local E = require("../api/events")
 local G = require("../api/game")
 local W = require("../api/world")
 
--- Map object ID to the fate recorded on the hero. All shrines and dwellings
--- share their respective bans, while each cartographer chart has its own.
-local forbidden: {[number]: number} = {
-    [109] = 22, -- Water Wheel
-    [17] = 23, [20] = 23, [216] = 23, [217] = 23, [218] = 23,
-    [4] = 24,   -- Arena
-    [61] = 25,  -- School of Power
-    [32] = 26,  -- Garden of Revelation
-    [100] = 27, -- Training Grounds
-    [41] = 28,  -- Library
-    [23] = 29,  -- Defense Tower
-    [51] = 30,  -- Mercenary Camp
-    [47] = 31,  -- School of Magic
-    [104] = 32, -- University
-    [107] = 33, -- School of War
-    [113] = 34, -- Witch Hut
-    [103] = 35, -- Subterranean Gate
-    [101] = 36, -- Treasure Chest
-    [55] = 37,  -- Mystical Garden
-    [79] = 38,  -- Resource
-    [97] = 39,  -- Thieves' Den
-    [31] = 40,  -- Fountain of Youth
-    [84] = 41,  -- Crypt
-    [35] = 42,  -- Hill Fort
-    [88] = 43, [89] = 43, [90] = 43,
-    [42] = 44,  -- Lighthouse
-    [7] = 48,   -- Black Market
-    [43] = 49, [44] = 49, -- One-way monolith
-    [57] = 50,  -- Obelisk
-    [60] = 51,  -- Pillar of Fire
-    [99] = 52,  -- Trading Post
-    [62] = 54,  -- Prison
-    [58] = 55,  -- Observatory
-    [80] = 56,  -- Sanctuary
-    [81] = 57,  -- Scholar
-    [94] = 58,  -- Stables
-    [102] = 59, -- Tree of Knowledge
-    [95] = 60,  -- Tavern
-    [49] = 61,  -- Magic Well
-    [111] = 62, -- Whirlpool
-}
-
-local function curse(site: E.Adventure): number?
-    if site.object == 13 then
-        local charts = {47, 45, 46}
-        return charts[site.subtype + 1]
-    elseif site.object == 63 and site.subtype == 0 then
-        return 53 -- Only the plain pyramid.
-    end
-    return forbidden[site.object]
-end
-
-local function blocked(site: E.Adventure, gate: E.AdventureAccess): boolean
-    local ban = curse(site)
-    return ban ~= nil and gate.fates[ban]
-end
-
 type Fate = {kind: number, low: number, high: number}
 local blessings: {Fate} = {
     {kind = 5, low = 1, high = 3},      -- Rare resources
@@ -159,4 +102,4 @@ local function sphinx(e: E.Visiting, r: E.VisitingResult)
     end
 end
 
-return table.freeze({blocked = blocked, sphinx = sphinx})
+return table.freeze({sphinx = sphinx})

@@ -76,7 +76,8 @@ bool joinsFree(const NewmapCell& band, const type_point& at, const hero* who);
 // The status bar or the right-click text of a map object, for the rules
 // to extend. `text` is the game's own, with room for `size` bytes.
 struct Glance {
-    int picture, number;   // the picture of a popup, -1 for none
+    enum { Pictures = 4 };
+    int kinds[Pictures], numbers[Pictures];   // the pictures of a popup, kind -1 for none
 };
 Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
                char* text, unsigned size);

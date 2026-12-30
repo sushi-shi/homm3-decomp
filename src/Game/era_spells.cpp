@@ -37,7 +37,6 @@
 #include "textresource.h"
 #include "bridge.h"
 #include "era_hooks.h"
-#include "era_setup.h"
 #include "advmgr.h"
 #include "state.h"
 #include "era_options.h"

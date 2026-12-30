@@ -5,6 +5,7 @@
 #include "university_window.h"
 #include "era_rules.h"
 #include "adventureobjecttype.h"
+#include "era_abyss.h"
 #include "advmgr.h"
 #include "text.h"
 #include "era_calendar.h"
@@ -81,11 +82,11 @@ int objectClaim(NewmapCell& self, Call& c)
 bool siteStock(NewmapCell& cell, int& resource, int& amount)
 {
     const Uncovered below(&cell);
-    HarvestView site = {0};
-    snapshotHarvest(site, cell, -1);
+    HarvestView site;
+    snapshotHarvest(site, cell);
     resource = site.resource;
     amount = site.amount;
-    return site.active != 0;
+    return site.active;
 }
 
 int objectCollect(NewmapCell& self, Call& c)
@@ -93,8 +94,8 @@ int objectCollect(NewmapCell& self, Call& c)
     if (!findPlayer(c.args[0]) || gpGame->playerDead[c.args[0]])
         return refuse(c, "the player is out of the game");
     const Uncovered below(&self);
-    HarvestView site = {0};
-    snapshotHarvest(site, self, -1);
+    HarvestView site;
+    snapshotHarvest(site, self);
     if (!site.active || site.amount <= 0)
         return refuse(c, "nothing waits here");
     return collectHarvest(site, self, c.args[0]) ? Done : refuse(c, "the stock would pass the limit");
@@ -186,6 +187,8 @@ int objectFill(NewmapCell& self, Call& c)
             return refuse(c, "a garden can only change to Mithril");
         self.mystic_garden_info.resource = EGameResource(packed);
         break;
+    case Warehouse:
+        return fillWarehouse(&self, goods, amount) ? Done : refuse(c, "a warehouse holds up to 1023 of its goods");
     default:
         return refuse(c, "this object holds no goods");
     }

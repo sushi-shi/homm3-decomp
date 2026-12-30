@@ -52,10 +52,12 @@
       "TurnStarted": {"rule": "law_effects.morning", "priority": 13200},
       "HeroNumber": {"rule": "law_effects.travel", "priority": -1000},
       "Stepping": {"rule": "law_effects.conceal", "priority": 1000},
-      "Visiting": {"rule": "law_effects.approach", "priority": 10000},
+      "Visiting": [
+        {"rule": "law_effects.approach", "priority": 10000},
+        {"rule": "law_effects.ambush", "priority": 770}
+      ],
       "Visited": {"rule": "law_effects.pickUp", "priority": 10000},
       "Clicked": {"rule": "law_effects.review", "when": {"screen": "hero", "item": "questLog", "right": false}},
-      "AdventureEnter": {"rule": "law_effects.ambush", "priority": 770},
       "HeroLevel": {"rule": "law_effects.gifts", "priority": 600}
     },
     "attributes": ["chance", "health", "growth", "power", "reward", "limit"],

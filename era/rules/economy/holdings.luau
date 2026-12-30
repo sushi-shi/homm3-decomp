@@ -75,22 +75,32 @@ local function oreLeft(e: E.Looking, r: E.LookingResult)
     if not e.popup or not mine or mine.site ~= C.object.mine or not mine.owner or mine.resource < 0 then return end
     local lines = string.split(e.text, "\n")
     r.text = mine.name .. "\n    " .. (lines[2] or "")
-    r.picture, r.number = mine.resource, math.clamp(ore:get(mine) * mine.yield, 0, 2147483647)
+    r.pictures[0].kind = mine.resource
+    r.pictures[0].number = math.clamp(ore:get(mine) * mine.yield, 0, 2147483647)
 end
 
-local function harvest(e: E.AdventureUse, r: E.AdventureUseResult)
-    local stock = e.harvest
-    if not stock.active then return end
-    local visitor = e.offer.visit.wallet.player
-    local claim = G.enabled("harvest_sites") and stock.owner ~= visitor
-        and (stock.owner < 0 or stock.defeated or not stock.allied)
-    if not claim and not stock.cached then return end
-    local option = r.options[0]
-    option.id, r.pick = 1, 1
-    option.change.harvest.owner = if claim then "claim" else "keep"
-    option.change.harvest.collect = stock.cached
-    option.proceed = not stock.cached
-    r.mode = "give"
+-- A hero claims the site for the player. Bars of Mithril take the place of what
+-- a garden or a mill would give.
+local function harvest(e: E.Visiting, r: E.VisitingResult)
+    local hero, place = e.hero, e.object
+    local owner = if hero then hero.owner else nil
+    if not place or not owner then return end
+    local site, lord = place.site, place.owner
+    local garden, mill = site == C.object.mysticalGarden, site == C.object.windmill
+    if not garden and not mill and site ~= C.object.waterWheel and site ~= 142 then return end
+    if G.enabled("harvest_sites") and not (lord and lord.color == owner.color)
+        and (not lord or not lord.alive or not owner:allied(lord)) then
+        place:claim(owner)
+        if e.human then W.ui:refresh() end
+    end
+    if (garden or mill) and place.resource == C.resource.mithril then
+        local bars = place.amount
+        r.handled = true
+        if bars > 0 then place:collect(owner) end
+        if e.human then
+            W.ui:message(W.game:cell("advevent.txt", if garden then 92 else 170, 0) or "", {C.resource.mithril, bars})
+        end
+    end
 end
 
 local weekly = {55, 109, 112, 142} -- Garden, wheel, mill and warehouse.

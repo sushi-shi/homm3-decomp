@@ -334,7 +334,8 @@ end
 
 -- ------------------------------------------------------- ambushes and gifts
 
-local lastRaid = State.record().counter()
+-- The day of the last ambush on heroes of a player.
+local lastRaid = State.player("map_laws.raid")
 local raidSites = {
     O.campfire, O.creatureGenerator1, O.flotsam, O.gardenOfRevelation,
     O.leanTo, O.schoolOfMagic, O.mercenaryCamp, O.mine,
@@ -344,20 +345,28 @@ local raidSites = {
     O.university, O.wagon, O.schoolOfWar, O.waterWheel,
     O.windmill, O.witchHut,
 }
-local function ambush(e: E.AdventureEnter, r: E.AdventureEnterResult)
-    local site = e.visit
-    if not Laws.holds("rogueAmbush") or site.origin == "adjacent" or lastRaid.get(e.player) == site.day then return end
-    if not table.find(raidSites, site.object) or not Draw.succeeds(G.feature(), if site.human then 1 else 0) then return end
-
-    r.enemy = if e.water then U.waterElemental else U.rogue
-    lastRaid.set(r.player, site.day)
-    r.count = G.measure("power", 0, {rank = (site.day - 1) // 7 + 1, level = site.level, low = 1, high = 1000000})
-    if e.water then
-        r.text = L.waterRaid({hero = e.name})
-    else
-        r.text = L.landRaid({hero = e.name})
-        r.payment.change[C.resource.gold] = G.measure("reward", 0, {creature = r.enemy, quantity = r.count})
-        r.found = L.raidChest()
+local function ambush(e: E.Visiting, r: E.VisitingResult)
+    local hero, place = e.hero, e.object
+    local owner = if hero then hero.owner else nil
+    if not hero or not place or not owner or not Laws.holds("rogueAmbush") then return end
+    local day = game.day
+    if lastRaid:get(owner) == day or not table.find(raidSites, place.site)
+        or not Draw.succeeds(G.feature(), if e.human then 1 else 0) then return end
+    lastRaid:set(owner, day)
+    local water = place.square.water
+    local enemy = if water then U.waterElemental else U.rogue
+    local count = G.measure("power", 0, {rank = (day - 1) // 7 + 1, level = hero.level, low = 1, high = 1000000})
+    if e.human then
+        W.ui:message(if water then L.waterRaid({hero = hero.name}) else L.landRaid({hero = hero.name}),
+            {C.picture.creature, enemy})
+    end
+    if not hero:fight(enemy, count) then
+        r.handled = true
+    elseif not water then
+        local gold = math.min(G.measure("reward", 0, {creature = enemy, quantity = count}),
+            2147483647 - math.max(0, owner:resource(C.resource.gold)))
+        owner:give(C.resource.gold, gold)
+        if e.human then W.ui:message(L.raidChest(), {C.resource.gold, gold}) end
     end
 end
 

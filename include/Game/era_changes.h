@@ -10,7 +10,10 @@ struct Wallet;
 struct ResourceDelta;
 struct TroopSlot;
 struct TroopChange;
-struct VisitStack;
+// What a visit does with a stack. Adjust is a signed change, recruits fill an
+// empty slot, and a conversion starts with fresh training.
+enum VisitUnit { VisitUnitUnchanged, VisitUnitAdjust, VisitUnitRecruit, VisitUnitConvert, VisitUnitDismiss };
+struct VisitStack { int kind, unit, count; };
 
 // The caller supplies authorized participants. After a dialog or a
 // nested event, check every participant again before committing any edits.
@@ -45,8 +48,7 @@ class PendingArmy {
 public:
     PendingArmy() { clear(); }
     bool prepare(int heroId, int player, const TroopSlot* slots, const TroopChange* edits);
-    bool prepare(int heroId, int player, const TroopSlot* slots, const VisitStack* edits,
-                 bool acceptedHazard = false);
+    bool prepare(int heroId, int player, const TroopSlot* slots, const VisitStack* edits);
     // Counts may grow or shrink in a live hero, town, garrison or mine.
     // The caller supplies the authorized pool entry and signed deltas.
     bool resize(armyGroup& group, const TroopSlot* slots, const int* deltas);

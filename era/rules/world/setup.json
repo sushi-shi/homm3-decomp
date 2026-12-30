@@ -51,7 +51,7 @@
     },
     "events": {
       "MapPrepared": {"rule": "scenario_sites.darkness", "priority": 8600},
-      "AdventureEnter": "scenario_sites.closeShop"
+      "Visiting": "scenario_sites.closeShop"
     }
   },
   "rich_chests": {

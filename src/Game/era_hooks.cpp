@@ -360,7 +360,12 @@ bool fightAhead() { return s_fightAhead; }
 Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, int player, bool popup,
                char* text, unsigned size)
 {
-    Glance shown = { -1, 0 };
+    Glance shown;
+    int i;
+    for (i = 0; i < Glance::Pictures; ++i) {
+        shown.kinds[i] = -1;
+        shown.numbers[i] = 0;
+    }
     if (!popup)
         s_fightAhead = false;
     if (!handles(onLooking) || !cell || cell->type == NOTHING || !text || !size || unsigned(player) >= kNumPlayers)
@@ -374,14 +379,17 @@ Glance looking(const NewmapCell* cell, const type_point& at, const hero* who, in
     e.label = namingMap();
     strncpy(e.text, text, sizeof(e.text) - 1);
     strncpy(r.text, text, sizeof(r.text) - 1);
-    r.picture = -1;
+    for (i = 0; i < Glance::Pictures; ++i)
+        r.pictures[i].kind = -1;
     if (!emit(e, r))
         return shown;
     r.text[sizeof(r.text) - 1] = 0;
     strncpy(text, r.text, size - 1);
     text[size - 1] = 0;
-    shown.picture = r.picture;
-    shown.number = r.number;
+    for (i = 0; i < Glance::Pictures; ++i) {
+        shown.kinds[i] = r.pictures[i].kind;
+        shown.numbers[i] = r.pictures[i].number;
+    }
     if (!popup)
         s_fightAhead = r.fight != 0;
     return shown;

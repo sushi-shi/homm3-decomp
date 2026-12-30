@@ -5,7 +5,6 @@
 
 class hero;
 class NewmapCell;
-struct type_point;
 
 // The blessings and curses of WoG's engine (HE:Y, CurseInfo at 0x027FE810). A hero has one
 // entry of a kind, with a value and a number of days. Scripts, Sphinxes and the window of
@@ -58,10 +57,10 @@ class VisitCurses {
     bool m_kinds[63];
 public:
     explicit VisitCurses(const hero* visitor);
-    bool blocked(const hero& visitor, const NewmapCell& cell, const type_point* place, bool notify) const;
+    bool blocked(const hero& visitor, const NewmapCell& cell, bool notify) const;
 };
 
-bool barred(const hero* who, const NewmapCell* cell, bool notify = true, const type_point* place = 0);
+bool barred(const hero* who, const NewmapCell* cell, bool notify = true);
 bool acceptsFollowers(const hero* who, bool notify);
 }
 #endif

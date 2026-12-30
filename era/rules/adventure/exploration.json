@@ -35,7 +35,7 @@
   },
   "external_upgrades": {
     "description": "Train visiting troops at dwellings that recruit their upgraded form. Gold prices depend on difficulty and bargaining. Computer heroes train for free.",
-    "events": {"AdventureQuery": "dwelling_visits.train"},
+    "events": {"HeroNumber": {"rule": "dwelling_visits.train", "when": {"what": "outsideTraining"}}},
     "attributes": ["cost"],
     "bindings": [
       {"rule":"adventure_rates.training","at":[{"on":"attribute","stat":"cost","allow":{"baseRate":true}}]}
@@ -58,11 +58,12 @@
       "delivered": "Your troops deliver a recovered artifact."
     },
     "events": {
-      "MapScan": "wandering_loot.scan",
-      "MapSite": "wandering_loot.equip",
-      "Visiting": {"rule": "wandering_loot.advertise", "priority": 100},
-      "AdventureEnter": {"rule": "wandering_loot.deliver", "priority": 1000},
-      "AdventureEnd": "wandering_loot.spoils"
+      "MapPrepared": {"rule": "wandering_loot.equip", "priority": 8501},
+      "Visiting": [
+        {"rule": "wandering_loot.deliver", "priority": 1000},
+        {"rule": "wandering_loot.advertise", "priority": 100}
+      ],
+      "Visited": "wandering_loot.spoils"
     },
     "attributes": ["chance"],
     "bindings": [
@@ -112,8 +113,7 @@
       "full": "You cannot pick up this artifact, you already have a full load!"
     },
     "events": {
-      "MapScan": "grave_treasure.scan",
-      "MapSite": "grave_treasure.burial",
+      "MapPrepared": {"rule": "grave_treasure.burial", "priority": 7080},
       "Visiting": "grave_treasure.challenge",
       "BattleSetup": "grave_treasure.sentinel",
       "StackTurn": "grave_treasure.reinforce"
@@ -179,7 +179,7 @@
     "messages": {
       "owner": "{{{site}}}\n\n{owner}"
     },
-    "events": {"AdventureQuery": "dwelling_visits.stock"}
+    "events": {"Looking": {"rule": "dwelling_visits.stock", "when": {"popup": true}}}
   },
   "no_free_joining": {
     "description": "Wandering troops may offer paid service. Only troops left behind by your own player can join you for free.",

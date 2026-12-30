@@ -28,7 +28,6 @@
 #include "era_skills.h"
 #include "herotraits.h"
 #include "bridge.h"
-#include "era_setup.h"
 #include "state.h"
 #include "expansion.h"
 #include "textresource.h"

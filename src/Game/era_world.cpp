@@ -41,7 +41,6 @@
 #include "era_dwellings.h"
 #include "era_forest.h"
 #include "era_officers.h"
-#include "era_night.h"
 #include "era_input.h"
 #include "era_commanders.h"
 #include "era_gear.h"
@@ -63,7 +62,6 @@
 #include "era_emissary.h"
 #include "bridge.h"
 #include "era_rule_host.h"
-#include "era_setup.h"
 #include "state.h"
 #include "module_memory.h"
 
@@ -495,41 +493,6 @@ void store(Field field, int index, int value)
         g_state.erase(key(field, index));
 }
 
-// Two map levels fill the first 0x200000 MonsterLoot keys. After a
-// resolved encounter, overflow follows the player, never a new band at
-// the old square. Identical undelivered prizes share one count.
-static int heldSpoils(int player)
-{
-    return 0x200000 + player*kNumArtifacts;
-}
-
-void holdSpoils(int player, int artifact)
-{
-    const int row = heldSpoils(player) + artifact;
-    store(MonsterLoot,row,read(MonsterLoot,row)+1);
-}
-
-int claimSpoils(hero& visitor)
-{
-    const int first = heldSpoils(visitor.playerOwner);
-    const unsigned start = key(MonsterLoot,first);
-    State::const_iterator it = g_state.lower_bound(start);
-    for (; it != g_state.end() && it->first-start < kNumArtifacts; ++it) {
-        const int id = it->first-start;
-        if (id < eArtifactCentaursAxe || it->second <= 0 ||
-            (visitor.get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY &&
-             !visitor.can_equip_artifact(TArtifact(id),eArtifactSlotAny)))
-            continue;
-        const int count = it->second;
-        store(MonsterLoot,first+id,count-1);
-        if (visitor.GiveArtifact(type_artifact(TArtifact(id)),true,true))
-            return id;
-        store(MonsterLoot,first+id,count);
-        break;
-    }
-    return eArtifactNone;
-}
-
 // Optional trailer after recorded events. A stock save ends at this boundary.
 // Little-endian 32-bit words. Write sorted keys for reproducible saves.
 bool saveState(TAbstractFile* out)
@@ -651,24 +614,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     return true;
 }
 
-// Rules that the original asks about every object, from the first square of
-// the map to the last.
-static void setupObjects(SiteStageNames stage)
-{
-    const SiteScan scan(stage);
-    if (scan.empty())
-        return;
-    for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
-        for (int y = 0; y < MAP_HEIGHT; ++y)
-            for (int x = 0; x < MAP_WIDTH; ++x) {
-                NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
-                if (!cell->is_trigger)
-                    continue;
-                type_point point(x, y, z);
-                scan.visit(*cell,point);
-            }
-}
-
 // "!#" of the scripts: right after the map is read, before anything on it is drawn.
 void readInstructions()
 {
@@ -703,9 +648,6 @@ static void beginMap()
     restrictSources();
     organizeSkills();
     rules.before(8500);
-    // ES_OnIterateAllMapObjects follows the WoG pass. Its scholars get
-    // their numbers here, between the original monster loot draws.
-    setupObjects(SiteStageConvert);
     // 7 wog, lines 76-143. Option 769 has already put loot on the monsters
     // using the map's original classes. Merchants and chests use the new ones.
     configureGear(false);
@@ -713,26 +655,14 @@ static void beginMap()
     // OnAfterErmInstructions. The numbered ERA Scripts follow script 7.
     // 764 prices the machines before 771 can remove a hero's skills.
     rules.before(7700);                  // 771, 773
-    // Night merchants draw after monster loot and before WoG's chests.
-    SiteScan(SiteStageScatter).scatter();
     plantTrees();
     // First Money and the Tyrant run on OnAfterErmInstructions, the question
     // who sees the map before the Tyrant. The replacements of script 78 run
     // later, on the first day's timer.
-    rules.before(7090);
-    // Option 882 also runs on OnAfterErmInstructions.
-    const SiteScan supply(SiteStageStock);
-    if (supply.selected(DEAD_GUY)) {
-        type_point at(-1, 0, 0);
-        NewmapCell* cell;
-        while ((cell = nextObject(DEAD_GUY, -1, at)) != NULL)
-            supply.visit(*cell,at);
-    }
     rules.before(6950);
     // WoGification. The new chests and sites get their contents before the
     // passes over treasures and scrolls.
     scatterSites();
-    rules.before(6940);
     rules.before(6900);
     if (hasCareers())
         for (int c=0; c<kNumHeroes; ++c) {
@@ -740,10 +670,6 @@ static void beginMap()
             if (who->id==c && who->playerOwner>=0)
                 reviewCareer(who,false);
         }
-    rules.before(6860);
-    // Roll every disposition before the first change in strength.
-    // The diplomacy rule sees the resulting stacks.
-    setupObjects(SiteStageDiplomacy);
     rules.finish();
 }
 

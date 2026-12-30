@@ -1,5 +1,6 @@
 #include "era_world_impl.h"
 #include "adventureobjecttype.h"
+#include "era_abyss.h"
 #include "era_cells.h"
 #include "era_creature_bank.h"
 #include "era_sites.h"
@@ -32,7 +33,7 @@ static bool keepsVisitors(const NewmapCell& site)
 {
     switch (site.type) {
     case FOUNTAIN_OF_FORTUNE: case PYRAMID: case SHRINE1: case SHRINE2: case SHRINE3: case TREE_OF_KNOWLEDGE:
-    case WAGON: case WARRIOR_TOMB: case WATER_WHEEL: case WINDMILL: case WITCH_HUT: return true;
+    case WAGON: case Warehouse: case WARRIOR_TOMB: case WATER_WHEEL: case WINDMILL: case WITCH_HUT: return true;
     default: return bankOf(site.type, site.objectIndex) >= 0;
     }
 }

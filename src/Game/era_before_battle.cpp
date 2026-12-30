@@ -15,7 +15,6 @@
 #include "era_repairs.h"
 #include "era_rounds.h"
 #include "module_memory.h"
-#include "encounter.h"
 #include "battle_turns.h"
 #include "era_window.h"
 #include "game.h"
@@ -545,7 +544,7 @@ void BattlePreparation::startAttempt()
 // changes control, so no attempt can spend the same item or draw again.
 BattlePreparation::BattlePreparation(const hero* left, int defender)
     : m_map(MemoryActor::forMap()), m_board(gpCombatManager),
-      m_outer(s_current), m_frame(LandmarkBattle::enter()),
+      m_outer(s_current),
       m_quick(gConfig.QuickCombat), m_spells(gConfig.AutoSpells),
       m_attacker(left ? int(left->playerOwner) : NO_PLAYER), m_defender(defender),
       m_chosen(false), m_full(false), m_shortcut(COMBAT_WINNER_NONE), m_attempt(1)
@@ -631,7 +630,6 @@ BattlePreparation::~BattlePreparation()
         }
     }
     s_current = m_outer;
-    LandmarkBattle::leave(m_frame);
     byHand();
     gConfig.QuickCombat = m_quick;
 }
@@ -643,7 +641,6 @@ void BattlePreparation::retry()
         keepBattleSettings();
     startAttempt();
     m_storage.retry();
-    LandmarkBattle::retry();
     byHand();
 }
 

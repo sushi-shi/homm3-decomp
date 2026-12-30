@@ -16,7 +16,6 @@
 #include "era.h"
 #include "era_changes.h"
 #include "era_dialog.h"
-#include "era_night.h"
 #include "era_troops.h"
 #include "era_rewards.h"
 #include "era_career.h"
@@ -25,6 +24,7 @@
 #include "era_inventory.h"
 #include "era_engineering.h"
 #include "era_field.h"
+#include "era_ranks.h"
 #include "era_relics.h"
 #include "era_sites.h"
 #include "era_skills.h"
@@ -83,6 +83,29 @@ enum AwardRequest {
     DirectAward = BattleRewardRequestDirect, CreatureRequest = BattleRewardRequestCreatures,
     SpellRequest = BattleRewardRequestSpells, ArtifactRequest = BattleRewardRequestArtifact
 };
+
+// What a slot of a hero's army holds. The unit is -1 for an empty one.
+static void readCompany(Company& row, hero* owner, int slot)
+{
+    armyGroup& group = owner->heroArmy;
+    row.unit = group.armies[slot];
+    if (!unitAvailable(row.unit) || group.numTroops[slot] < 1) {
+        row.unit = -1;
+        return;
+    }
+    const TCreatureTypeTraits& t = akCreatureTypeTraits[row.unit];
+    row.level = t.level;
+    row.count = group.numTroops[slot];
+    row.fight = t.baseFightValue;
+    row.hp = t.hitPoints;
+    row.price = t.cost[GOLD];
+    int maximum;
+    row.experience = training(group, slot, maximum);
+    row.living = (t.attributes & creatureAlive) != 0;
+    row.shooter = (t.attributes & creatureShootingArmy) != 0;
+    row.flyer = (t.attributes & creatureFlyingArmy) != 0;
+    row.undead = (t.attributes & creatureUndead) != 0;
+}
 
 void describe(BattleReward& b, hero* h, int side, const int* units, const int* counts)
 {

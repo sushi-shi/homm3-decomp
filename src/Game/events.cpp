@@ -33,14 +33,12 @@
 #include "era_actions.h"
 #include "era_calendar.h"
 #include "era_roamers.h"
-#include "era_abyss.h"
 #include "era_emissary.h"
 #include "era_magic.h"
 #include "era_maps.h"
 #include "era_battle.h"
 #include "era_landmarks.h"
 #include "era_skills.h"
-#include "era_night.h"
 #include "era_actor.h"
 #include "era_specialty.h"
 #include "era_factions.h"
@@ -2253,7 +2251,6 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
                 UpdBottomView(false, true, true);
                 NormalDialog(treasure->Message.c_str(), NORMAL_DIALOG_YESNO);
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
-                    visit.refuse();
                     return;
                 }
                 if (!visit.refresh(current_hero, cell))
@@ -2261,7 +2258,6 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
                 treasure = get_treasure_data(cell);
             }
         } else if (AI_value_of_event(current_hero, point) <= 0) {
-            visit.refuse();
             return;
         }
 
@@ -3565,15 +3561,10 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     i32 event = cell->type;
     // Enter2Object calls CorrectDwellings before any visit script or curse can refuse entry.
     Era::changeMessengers(*cell, point);
-    if (Era::barred(current_hero, cell, human_player, &point))
+    if (Era::barred(current_hero, cell, human_player))
         return;
     Era::AdventureVisit visit(*current_hero, *cell, point, human_player);
     MobilizeCurrHero(DURING_HERO_MOVE, false, false);
-    // Curse checks precede the guards.
-    if (!visit.enter() || !visit.refresh(current_hero, cell)) {
-        visit.finish();
-        return;
-    }
     const bool dwelling = event == CREATURE_GENERATOR_1 || event == CREATURE_GENERATOR_4 ||
         event == REFUGEE_CAMP;
     Era::Recruitment price(dwelling ? current_hero : NULL);
@@ -3880,7 +3871,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case MAGIC_WELL:
         DoEventMagicWell(current_hero, cell, human_player);
-        visit.landmark();
+        visit.well();
         break;
     case MERC_CAMP:
         DoEventMercenaryCamp(current_hero, cell, human_player);
@@ -3994,7 +3985,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_SANCTUARY],
                          NORMAL_DIALOG_DEFAULT);
-        visit.use(true);
         break;
     case SCHOLAR:
         DoEventScholar(current_hero, cell, point, human_player);
@@ -4072,8 +4062,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             break;
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
-        if (visit.landmark() && visit.refresh(current_hero, cell))
-            DoMapTavern(point);
+        DoMapTavern(point);
         advWindow->UpdateHeroLocators();
         break;
     case TEMPLE:
@@ -4202,9 +4191,6 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case WINDMILL:
         do_event_windmill(current_hero, cell, human_player);
         break;
-    case Era::Warehouse:
-        Era::visitWarehouse(current_hero, cell, human_player);
-        break;
     case WITCH_HUT:
         do_event_witch_hut(current_hero, cell, human_player);
         break;
@@ -4218,14 +4204,12 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
 void advManager::MeetAdjacentMonster(NewmapCell* cell, hero* current_hero,
                                      type_point point, bool human_player)
 {
-    Era::AdventureVisit visit(*current_hero, *cell, point, human_player, true);
-    if (!visit.enter() || !visit.refresh(current_hero, cell)) {
-        visit.finish();
-        return;
+    Era::AdventureVisit visit(*current_hero, *cell, point, human_player);
+    if (!Era::visiting(*current_hero, point, human_player)) {
+        if (visit.use() && visit.refresh(current_hero, cell))
+            DoEventWanderingMonster(cell, current_hero, point, human_player);
+        Era::visited(*current_hero, point, human_player);
     }
-    if (!Era::visiting(*current_hero, point, human_player) &&
-        visit.use() && visit.refresh(current_hero, cell))
-        DoEventWanderingMonster(cell, current_hero, point, human_player);
     visit.finish();
 }
 
@@ -5315,8 +5299,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         summoner = leftHero;
         leftHero = encountered.deputy();
     }
-    if (rightArmyGroup)
-        Era::joinConflict(*rightArmyGroup);
     encountered.fights(COMBAT_ATTACKER, leftHero);
     // A rule may just have given the band a leader.
     if (wild)
@@ -5473,7 +5455,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
             gpMouseManager->ShowPointer(true);
         }
     }
-    Era::finishRescue();
     if (guest) {
         encountered.leave(COMBAT_DEFENDER);
         visitor.release();

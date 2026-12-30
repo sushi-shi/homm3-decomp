@@ -31,7 +31,6 @@
 #include "era_quest_log.h"
 #include "era_sites.h"
 #include "era_fate.h"
-#include "era_visits.h"
 #include "era_wog_text.h"
 #include "era_town_marks.h"
 #include "terrain.h"
@@ -1850,11 +1849,6 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
         const i32 keys = msg.qualifier | (gpInputManager ? gpInputManager->GetCurrQuals() : 0);
         const bool modified = (keys & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS |
                                        MESSAGE_MODIFIER_ALT)) != 0;
-        const bool entrance = currCell->type == HERO && (keys & MESSAGE_MODIFIER_SHIFT_KEYS) &&
-                              !(keys & (MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT));
-        if ((!modified || entrance) && gpCurPlayer == player &&
-            Era::dwellingHint(currCell, point, gpGame->GetCurrHero(), giCurPlayer, msg.mouseX, msg.mouseY, entrance))
-            return;
         const bool showCurrentHero = gpCurPlayer == player
             && lastHoverX == HERO_VIEW_TILE_X
             && lastHoverY == HERO_VIEW_TILE_Y
@@ -3163,7 +3157,6 @@ void advManager::WriteRollover(NewmapCell* testCell, i32 rx, i32 ry, const type_
     }
 
     Era::siteHint(testCell, iThisPlayer, false);
-    Era::adventureHint(currHero, testCell, where, false, iThisPlayer);
     Era::looking(testCell, where, currHero, iThisPlayer, false, gText, sizeof(gText));
     adjuster.restore_cell();
     Era::tileHint(where.x,where.y,where.z);
@@ -6343,11 +6336,12 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
             }
             }
             Era::siteHint(testCell, iPlayer, true);
-            Era::adventureHint(currHero, testCell, map_point, true, iPlayer);
             const Era::Glance shown =
                 Era::looking(testCell, map_point, currHero, iPlayer, true, gText, sizeof(gText));
-            if (shown.picture >= 0) {
-                NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, shown.picture, shown.number, -1, 0, -1, 0, -1, 0);
+            if (shown.kinds[0] >= 0) {
+                NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, shown.kinds[0], shown.numbers[0],
+                             shown.kinds[1], shown.numbers[1], shown.kinds[2], shown.numbers[2],
+                             shown.kinds[3], shown.numbers[3]);
                 return;
             }
         }
