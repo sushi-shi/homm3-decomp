@@ -6608,8 +6608,12 @@ void TTavernWindow::ShowInvitation()
     m_invitePortrait->SetImage(invited == eHeroNone
                                ? "HPSRAND4.PCX"
                                : akHeroTraits[invited].m_small_portrait_name);
+    // Only the text and the portrait are drawn again, as in the HD mod. The
+    // arrow's pressed picture has three pixels that its normal one leaves
+    // transparent; they stay dark until the whole window is drawn.
     SetRolloverText(INVITE_PORTRAIT_ID);
-    DrawWindow(true);
+    m_invitePortrait->Draw();
+    gpWindowManager->UpdateScreen(x, y, width, height);
 }
 
 // The invitation row's controls: the arrows (and the wheel, anywhere

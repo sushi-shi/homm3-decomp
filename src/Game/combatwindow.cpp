@@ -268,6 +268,8 @@ TCombatWindow::TCombatWindow(bool do_placement)
         WidgetSetStatus(COMBAT_DEFEND_ID, widget::WIDGET_DIMMED);
     } else {
         m_controlSubWindow = new TCombatControlSubWindow(this, m_layout);
+        if (m_layout == COMBAT_PANEL_QUEUE)
+            LeaveMessageStrip();
     }
     // After the panel, so that its message area takes the clicks there.
     PlaceStatusLine();
@@ -704,6 +706,26 @@ void TCombatWindow::PlaceStatusLine()
         AddWidget(m_statusLine, APPEND_PRIORITY);
     if (m_messageArea)
         AddWidget(m_messageArea, APPEND_PRIORITY);
+}
+
+// The HD mod makes the battle window in the corner of the screen and
+// centres it when it opens. The message area of the queue's panel draws
+// itself in between, and its empty strip stays on the screen, darkened
+// with the map, where the window does not cover it:
+//
+//     +------------------------------------+
+//     |      +----------------------+      |
+//     |      |        battle        |      |
+//     |  #########                  |      |  the strip from 103,616 of
+//     |      +----------------------+      |  the screen, 594 x 19
+//     +------------------------------------+
+void TCombatWindow::LeaveMessageStrip()
+{
+    const widget* messages = m_controlSubWindow->m_rolloverWidget;
+    Bitmap816* strip = ResourceManager::GetBitmap816("hdq_bsta.pcx");
+    strip->Draw(0, 0, messages->width, messages->height,
+                gpWindowManager->screenBitmap, messages->x, messages->y, false);
+    ResourceManager::Dispose(strip);
 }
 
 void TCombatWindow::SetStatusText(const char* text)
