@@ -66,7 +66,10 @@ void type_bottom_view_window::AddArmySelection(i32 slot, i32 id)
     i32 x;
     i32 y;
     ArmySlotPosition(slot, x, y);
-    Widgets.push_back(new bitmapBorder(x - 2, y - 2, 36, 36, id,
+    // The mark is a frame round the stack's icon.
+    const i32 rim = 2;
+    const i32 size = SMALL_STACK_ICON_SIZE + 2 * rim;
+    Widgets.push_back(new bitmapBorder(x - rim, y - rim, size, size, id,
         "tradesel.pcx", widget::BITMAP_BORDER));
 }
 
@@ -216,7 +219,9 @@ TBottomViewObjectMessage::TBottomViewObjectMessage(
             message.text.c_str(), "tiny.fnt", font::WHITE,
             BOTTOM_VIEW_TEXT_ID, centred));
     } else {
-        Widgets.push_back(new textWidget(10, 10, 156, 146,
+        const i32 textInset = 10;
+        Widgets.push_back(new textWidget(textInset, textInset,
+            panelWidth - 2 * textInset, panelHeight - 2 * textInset,
             message.text.c_str(), "smalfont.fnt", font::WHITE,
             BOTTOM_VIEW_TEXT_ID, font::CENTER_JUSTIFIED));
     }
@@ -228,8 +233,9 @@ TBottomViewObjectMessage::TBottomViewObjectMessage(
             BOTTOM_VIEW_RESOURCE_QUANTITY_ID, centred));
     } else if (message.layout == TObjectPanelMessage::LAYOUT_ICONS) {
         const i32 iconDrop = 8;
-        const i32 count =
-            message.icons[1].m_resource == const_no_resource ? 1 : 2;
+        const i32 singleIconLift = 12;
+        const i32 count = message.icons[1].m_resource == const_no_resource
+            ? 1 : i32(TObjectPanelMessage::ICON_COUNT);
         i32 width[TObjectPanelMessage::ICON_COUNT];
         i32 height[TObjectPanelMessage::ICON_COUNT];
         i32 i;
@@ -248,7 +254,7 @@ TBottomViewObjectMessage::TBottomViewObjectMessage(
             i32 y = (panelHeight - height[i]) / 2 + iconDrop;
             if (count == 1) {
                 x = (panelWidth - width[i]) / 2;
-                y -= 12;
+                y -= singleIconLift;
             } else {
                 x = i == 0 ? gap : 2 * gap + width[0];
             }

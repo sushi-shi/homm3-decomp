@@ -132,7 +132,7 @@ i32 TPuzzleWindow::DialogY()
 TPuzzleWindow::TPuzzleWindow(TTownType puzzlenum)
     : CAdvPopup(DialogX(), DialogY(), LAYOUT_WIDTH,
                 gScreen.highResolutionLayout ? DIALOG_HEIGHT : LAYOUT_HEIGHT,
-                gScreen.highResolutionLayout ? DROP_SHADOW : 0)
+                gScreen.highResolutionLayout ? DROP_SHADOW : NORMAL)
 {
     x = DialogX();
     y = DialogY();

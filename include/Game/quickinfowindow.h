@@ -4,6 +4,7 @@
 #include "fixed_ints.h"
 #include "armygrp.h"
 #include "dialogbox.h"
+#include "advmgr.h"
 
 class TQuickCreatureWindow : public TDialogBox {
 public:
@@ -36,7 +37,7 @@ public:
 
 private:
     // The box starts BEFORE_CELL pixels left of and above its cell.
-    enum { SIZE = 164, CELL_SIZE = 32, BEFORE_CELL = (SIZE - CELL_SIZE) / 2 };
+    enum { SIZE = 164, BEFORE_CELL = (SIZE - ADV_TILE_SIZE) / 2 };
 };
 
 #endif

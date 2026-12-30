@@ -102,13 +102,13 @@ void TQuickCreatureWindow::QuickWindowWait()
 //
 //   +--------------+
 //   |   Artifact   |  y 24, medium font
-//   |     [  ]     |  the picture at 60, 60
+//   |     [  ]     |  the picture in the middle
 //   |  Centaur's   |  y 94, small font
 //   |     Axe      |
 //   +--------------+  164 x 164
 TQuickArtifactWindow::TQuickArtifactWindow(i32 artifact, i32 cellX, i32 cellY)
-    : heroWindow(max(0, cellX * CELL_SIZE - BEFORE_CELL),
-                 min(max(0, cellY * CELL_SIZE - BEFORE_CELL),
+    : heroWindow(max(0, cellX * ADV_TILE_SIZE - BEFORE_CELL),
+                 min(max(0, cellY * ADV_TILE_SIZE - BEFORE_CELL),
                      gScreen.height - 1 - SIZE),
                  SIZE, SIZE, SAVEBACK | DROP_SHADOW)
 {
@@ -116,9 +116,12 @@ TQuickArtifactWindow::TQuickArtifactWindow(i32 artifact, i32 cellX, i32 cellY)
     const std::string title = format_string("{%s}", gQuickViewText[ARTIFACT]);
     Widgets.push_back(new textWidget(0, 24, SIZE, 32, title.c_str(),
         "medfont.fnt", font::WHITE, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
-    Widgets.push_back(new iconWidget(60, 60, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
+    const i32 iconInset = (SIZE - ARTIFACT_ICON_SIZE) / 2;
+    Widgets.push_back(new iconWidget(iconInset, iconInset,
+        ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
         NO_WIDGET_ID, "artifact.def", artifact));
-    Widgets.push_back(new textWidget(16, 94, 132, 64,
+    const i32 nameInset = 16;
+    Widgets.push_back(new textWidget(nameInset, 94, SIZE - 2 * nameInset, 64,
         akArtifactTraits[artifact].m_name, "smalfont.fnt", font::WHITE,
         NO_WIDGET_ID, font::CENTER_JUSTIFIED));
 
