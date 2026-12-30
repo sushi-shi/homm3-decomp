@@ -3,6 +3,7 @@
 #include "screengeometry.h"
 
 #include "hdoptions.h"
+#include "hdwindow.h"
 
 TScreenGeometry gScreen;
 
@@ -12,8 +13,8 @@ static const i32 MAX_SCREEN_WIDTH = 4000;
 static const i32 MIN_SCREEN_HEIGHT = LAYOUT_HEIGHT;
 static const i32 MAX_SCREEN_HEIGHT = 4000;
 
-// A size chosen from the desktop is this high and as wide as the
-// desktop's proportions allow.
+// A size chosen from the monitor is this high and as wide as the
+// monitor's proportions allow.
 static const i32 AUTOMATIC_SCREEN_HEIGHT = 664;
 
 // From this height on the battle window also shows its status line, so
@@ -93,12 +94,13 @@ void InitScreenGeometry()
     if (screenWidth < MIN_SCREEN_WIDTH || screenWidth > MAX_SCREEN_WIDTH
         || screenHeight < MIN_SCREEN_HEIGHT
         || screenHeight > MAX_SCREEN_HEIGHT) {
-        const i32 desktopWidth = GetSystemMetrics(SM_CXSCREEN);
-        const i32 desktopHeight = GetSystemMetrics(SM_CYSCREEN);
+        // With a window that starts maximised the picture takes the shape
+        // of its inside instead of the monitor's.
+        const SIZE room = OpeningMonitorRoom(gHDOptions.maximizedMode);
         screenHeight = AUTOMATIC_SCREEN_HEIGHT;
         screenWidth = MIN_SCREEN_WIDTH;
-        if (desktopHeight > 0)
-            screenWidth = desktopWidth * AUTOMATIC_SCREEN_HEIGHT / desktopHeight;
+        if (room.cy > 0)
+            screenWidth = room.cx * AUTOMATIC_SCREEN_HEIGHT / room.cy;
         // A tall desktop would give a screen narrower than the canvas.
         if (screenWidth < MIN_SCREEN_WIDTH)
             screenWidth = MIN_SCREEN_WIDTH;

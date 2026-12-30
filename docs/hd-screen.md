@@ -7,6 +7,15 @@ the game has its 800 x 600 screen and its own pictures. A screen whose HD
 picture is missing from the player's folder keeps the game's picture and
 the places that belong to it.
 
+## Screen size
+
+`Graphics.Resolution` names the size, from 800 x 600 to 4000 x 4000
+(`UI.HiRezCore = 0` keeps 800 x 600). `1x1`, as shipped, chooses it: 664
+rows, and as many columns as the shape of the monitor gives, the one the
+window was last on. With `Graphics.MaximizedMode` on, the shape is that of
+the inside of a maximised window: the monitor without the taskbar, the
+window's frame, its caption and its menu.
+
 ## Resource bar
 
 The adventure map's resource bar is one strip as wide as the screen, with
