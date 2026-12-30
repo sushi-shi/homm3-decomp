@@ -2534,7 +2534,7 @@ const i32 HD_RULE_SEED_TABLE = 10;
 // writes the entrances twice and leaves out the exits, so a template that
 // joins entrances to exits plays otherwise after loading.
 const i32 HD_RULE_SWITCHES_TABLE = 3;
-const u32 HD_RULE_SWITCH_MIRROR = 2;
+const u8 HD_RULE_SWITCH_MIRROR = 2;
 const i32 HD_RULE_ENTRANCES_TABLE = 4;
 const i32 HD_RULE_ENTRANCES_AGAIN_TABLE = 5;
 const i32 HD_RULE_TWO_WAY_TABLE = 6;
