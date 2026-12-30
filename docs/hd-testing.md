@@ -116,7 +116,7 @@ than 800 x 600, the 800 x 600 screens are centred.
 | `type TEXT` | Type letters, digits, spaces, `-` and `.`; capitals with Shift. |
 | `move X Y` | Move the pointer. It starts in the middle of the screen. |
 | `click X Y [right\|middle] [shift] [ctrl] [alt] [hold MS]` | Move, press and release a button, with modifiers held around it and an optional pause between press and release. |
-| `press X Y ...`, `release X Y ...` | The two halves of a click. |
+| `press X Y ...`, `release X Y ...` | The two halves of a click. After a release Windows reports the pointer's place again, and so does the driver: the game then looks at what lies under it now. |
 | `wheel X Y NOTCHES` | Move the pointer and turn the wheel; positive is away from the player. Only the HD edition takes the wheel and the middle button. |
 | `setup ...` | Put the running game into a state (below). |
 | `dump frame NAME [mask X Y W H]...` | Write the screen buffer to `NAME.bmp`, with the masked rectangles black: for parts that differ in every run, such as the time a file was saved. |

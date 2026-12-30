@@ -24,6 +24,11 @@ the seven amounts at the left end and the date at the right one
 Without these pictures the strip is made from the game's own bar, whose
 date box then gets longer.
 
+On a screen at least 912 pixels wide, or 830 x 664, the date has no box and
+stands 50 pixels from the end. HD shows the button of its online lobby
+there, always, whether the lobby is used or not; no setting turns it off.
+Our game has no lobby, so the place stays empty.
+
 In every bar of the high-resolution layout a resource's help belongs to
 its amount. Of the icons only the first one has any, and it is the
 gold's, as in HD.

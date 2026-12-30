@@ -17,6 +17,9 @@ wait idle 1000
 dump frame overview
 key enter
 wait window TAdventureMapWindow
+# With no hero and no town selected the panel in the corner shows the day,
+# whose sunrise ends after two and a half seconds.
+wait time 4000
 wait idle 1000
 dump frame map
 quit

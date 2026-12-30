@@ -23,7 +23,8 @@ which the mod runs on, plays it at 0,370; Complete, our game, at 0,0."""
 
 [[pictures]]
 files = ["1024x768-mode*/main-menu.png", "1024x768-mode*/new-game.png",
-         "1024x768-mode*/scenario-list.png", "1024x768-mode*/menus/*.png"]
+         "1024x768-mode*/scenario-list.png", "1024x768-mode*/menus/*.png",
+         "1024x768-mode*/hero-picker/*.png"]
 areas = [[112, 454, 4, 4], [112, 84, 4, 4]]
 reason = """The menus' background film is 4 x 4 pixels. Shadow of Death, \
 which the mod runs on, plays it at 0,370 of the menu; Complete, our game, \
@@ -31,7 +32,7 @@ at 0,0."""
 
 [[pictures]]
 files = ["800x600-mode*/scenario-list.png",
-         "800x600-mode*/menus/scenario-list.png",
+         "800x600-mode*/menus/scenario-list*.png",
          "800x600-mode*/menus/random-map-panel.png",
          "800x600-mode*/menus/advanced-options.png"]
 areas = [[637, 105, 128, 20], [637, 509, 128, 20]]
@@ -40,9 +41,10 @@ multiplayer rules they open are not part of our game."""
 
 [[pictures]]
 files = ["1024x768-mode*/scenario-list.png",
-         "1024x768-mode*/menus/scenario-list.png",
+         "1024x768-mode*/menus/scenario-list*.png",
          "1024x768-mode*/menus/random-map-panel.png",
-         "1024x768-mode*/menus/advanced-options.png"]
+         "1024x768-mode*/menus/advanced-options.png",
+         "1024x768-mode*/hero-picker/*.png"]
 areas = [[749, 189, 128, 20], [749, 593, 128, 20]]
 reason = """The buttons "PvP options" and "More Options...": the \
 multiplayer rules they open are not part of our game."""
@@ -56,7 +58,8 @@ multiplayer rules our game does not have, so it keeps the original's \
 panel."""
 
 [[pictures]]
-files = ["1024x768-mode*/menus/advanced-options.png"]
+files = ["1024x768-mode*/menus/advanced-options.png",
+         "1024x768-mode*/hero-picker/*.png"]
 areas = [[171, 94, 361, 72], [130, 614, 401, 61]]
 reason = """The mod's panel has the box "Wars of Mages" in place of the \
 help text and its list of turn timers under the players; both are \
@@ -79,9 +82,11 @@ glitter in the wood."""
 [[pictures]]
 files = ["1024x768-mode*/adventure-map.png",
          "1024x768-mode*/advmap/map.png",
-         "1024x768-mode*/advmap/quick-menu.png",
+         "1024x768-mode*/advmap/quick-menu*.png",
          "1024x768-mode*/advmap/map-grid.png",
-         "1024x768-mode*/advmap/map-dragged.png"]
+         "1024x768-mode*/advmap/map-grid-on.png",
+         "1024x768-mode*/advmap/map-dragged.png",
+         "1024x768-mode*/screen-art/map.png"]
 areas = [[208, 236, 84, 110], [380, 300, 30, 16], [313, 402, 42, 56],
          [441, 431, 84, 98], [517, 207, 20, 17]]
 reason = """Animated objects of the map in another phase: the dwelling and \
@@ -103,19 +108,108 @@ reason = """The dwelling and the treasures in the west, beside the window, in \
 another phase. The hero stands one row further south."""
 
 [[pictures]]
+files = ["1024x768-mode*/advmap/map-grid-dragged.png"]
+areas = [[308, 286, 84, 110], [480, 350, 30, 16], [413, 452, 42, 56],
+         [541, 481, 84, 98], [617, 257, 20, 17]]
+reason = """The same objects in another phase, on the map dragged by \
+100, 50."""
+
+# The movement test: the dwelling and the treasures in the west, the hero's
+# flag, the two monsters, the glitter in the wood, the windmill and the fire
+# in the skull in the south, in another phase. The areas are the same ones,
+# moved with the map.
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/walked.png"]
+areas = [[112, 108, 84, 110], [217, 274, 42, 56], [345, 303, 84, 98],
+         [421, 79, 20, 17], [378, 356, 96, 84], [210, 432, 108, 40],
+         [284, 236, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/scrolled-right.png"]
+areas = [[48, 108, 84, 110], [153, 274, 42, 56], [281, 303, 84, 98],
+         [357, 79, 20, 17], [314, 356, 96, 84], [146, 432, 108, 40],
+         [220, 236, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/scrolled-up.png"]
+areas = [[48, 172, 84, 110], [153, 338, 42, 56], [281, 367, 84, 98],
+         [357, 143, 20, 17], [314, 420, 96, 84], [146, 496, 108, 40],
+         [220, 300, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/scrolled-edge.png"]
+areas = [[336, 172, 84, 110], [441, 338, 42, 56], [569, 367, 31, 98],
+         [434, 496, 108, 40], [508, 300, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["800x600-mode*/smooth-movement/walked-again.png"]
+areas = [[112, 140, 84, 110], [217, 306, 42, 56], [345, 335, 84, 98],
+         [421, 111, 20, 17], [378, 388, 96, 84], [210, 464, 108, 40],
+         [272, 236, 42, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/walked.png"]
+areas = [[208, 172, 84, 110], [313, 338, 42, 56], [441, 367, 84, 98],
+         [517, 143, 20, 17], [474, 420, 96, 84], [306, 496, 108, 40],
+         [380, 300, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/scrolled-right.png"]
+areas = [[144, 172, 84, 110], [249, 338, 42, 56], [377, 367, 84, 98],
+         [453, 143, 20, 17], [410, 420, 96, 84], [242, 496, 108, 40],
+         [316, 300, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/scrolled-up.png"]
+areas = [[144, 236, 84, 110], [249, 402, 42, 56], [377, 431, 84, 98],
+         [453, 207, 20, 17], [410, 484, 96, 84], [242, 560, 108, 40],
+         [316, 364, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/scrolled-edge.png"]
+areas = [[432, 236, 84, 110], [537, 402, 42, 56], [665, 431, 84, 98],
+         [741, 207, 20, 17], [698, 484, 96, 84], [530, 560, 108, 40],
+         [604, 364, 30, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/smooth-movement/walked-again.png"]
+areas = [[208, 204, 84, 110], [313, 370, 42, 56], [441, 399, 84, 98],
+         [517, 175, 20, 17], [474, 452, 96, 84], [306, 528, 108, 40],
+         [368, 300, 42, 16]]
+reason = "Animated objects of the map in another phase."
+
+[[pictures]]
 files = ["800x600-mode*/adventure-screens/view-world.png"]
 areas = [[131, 108, 22, 22], [180, 126, 14, 12], [202, 170, 20, 28]]
+reason = "Animated objects of the map, reduced, in another phase."
+
+[[pictures]]
+files = ["1024x768-mode*/screen-art/view-world-corner.png"]
+areas = [[243, 192, 22, 22], [292, 210, 14, 12], [314, 254, 20, 28]]
 reason = "Animated objects of the map, reduced, in another phase."
 
 [[pictures]]
 files = ["1024x768-mode*/adventure-map.png",
          "1024x768-mode*/scenario-start.png",
          "1024x768-mode*/advmap/*.png", "1024x768-mode*/combat/*.png",
+         "1024x768-mode*/combat-spellbook/*.png",
+         "1024x768-mode*/screen-art/*.png",
+         "1024x768-mode*/smooth-movement/*.png",
+         "1024x768-mode*/spellbook-scrolls/*.png",
+         "1024x768-mode*/text-box/*.png", "1024x768-mode*/town-art/*.png",
          "1024x768-mode*/town-keys/*.png"]
-areas = [[812, 742, 210, 24]]
-reason = """The mod's bar while its online lobby is on: the date at the \
-right, without a box, and the lobby's button. Our game has no lobby and \
-shows the mod's bar without it."""
+areas = [[971, 742, 51, 24]]
+reason = """The button of the mod's online lobby at the end of the bar. Our \
+game has no lobby and leaves the place empty."""
 
 # ----------------------------------------------------------------- town
 
@@ -219,7 +313,8 @@ reason = "The Necropolis's smoke round the window in another phase."
 [[pictures]]
 files = ["800x600-mode*/university/*.png"]
 areas = [[336, 0, 96, 112], [448, 0, 64, 112], [48, 16, 160, 48],
-         [304, 16, 296, 80], [600, 16, 8, 48], [32, 32, 176, 16],
+         [43, 24, 5, 28], [106, 128, 6, 8], [304, 16, 296, 80],
+         [600, 16, 8, 48], [32, 32, 176, 16],
          [656, 48, 48, 64], [96, 64, 64, 64], [640, 64, 80, 48],
          [624, 80, 96, 16], [320, 96, 208, 16], [640, 112, 16, 16],
          [688, 112, 16, 16], [112, 128, 24, 48], [144, 128, 16, 64],
@@ -230,14 +325,6 @@ areas = [[336, 0, 96, 112], [448, 0, 64, 112], [48, 16, 160, 48],
          [768, 336, 16, 16]]
 reason = """The Conflux's sky, fire and water round the window in another \
 phase."""
-
-[[pictures]]
-files = ["1024x768-mode*/town-art/*.png",
-         "1024x768-mode*/spellbook-scrolls/*.png",
-         "1024x768-mode*/combat-spellbook/*.png"]
-areas = [[812, 742, 210, 24]]
-reason = """The right end of the mod's bar while its online lobby is on, round \
-the window: the date without a box and the lobby's button."""
 
 [[pictures]]
 files = ["1024x768-mode*/town-art/town.png"]
@@ -268,6 +355,25 @@ areas = [[138, 82, 24, 22], [184, 166, 88, 116], [188, 446, 72, 88],
          [800, 186, 60, 98], [800, 440, 60, 98]]
 reason = """The hero's flag, the four stacks and the glow round the acting \
 one in another phase of their animation."""
+
+[[pictures]]
+files = ["800x600-mode*/combat-small/panel.png"]
+areas = [[26, 20, 24, 22], [72, 104, 88, 116], [76, 384, 72, 88],
+         [688, 124, 60, 98], [688, 378, 60, 98]]
+reason = """The hero's flag, the four stacks and the glow round the acting \
+one in another phase of their animation."""
+
+[[pictures]]
+files = ["800x600-mode*/combat-small/messages.png",
+         "800x600-mode*/combat-small/wheel-*.png"]
+areas = [[26, 20, 24, 22], [72, 104, 88, 116], [76, 384, 72, 88],
+         [424, 124, 60, 98], [446, 418, 60, 98]]
+reason = "The same after two rounds, with the enemy's stacks nearer."
+
+[[pictures]]
+files = ["800x600-mode*/combat-small/log.png"]
+areas = [[26, 20, 24, 22]]
+reason = "The hero's flag beside the log in another phase of its animation."
 
 [[pictures]]
 files = ["1024x768-mode*/combat-spellbook/*.png"]
@@ -329,6 +435,14 @@ files = ["1024x768-mode5-on-1600x1200/*.screen.png"]
 areas = [[800, 600, 16, 28]]
 reason = """The pointer, a Windows cursor in the middle of the display: \
 the mod's display was saved without it."""
+
+[[pictures]]
+files = ["800x600-mode5-on-1200x900/gdi-filters/filter-4.screen.png",
+         "800x600-mode5-on-1200x900/gdi-filters/filter-5.screen.png"]
+areas = [[1198, 0, 1, 1]]
+reason = """The mod reads a pixel past its enlarged picture here, and shows \
+another colour in each run. Ours takes black there, as the mod does in the \
+other rows. Filter 5 does not draw the first row and shows filter 4's."""
 
 [[pictures]]
 files = ["800x600-mode5-on-1200x900/*.screen.png"]

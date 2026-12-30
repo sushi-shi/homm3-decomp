@@ -13,14 +13,15 @@ dump frame scrolled-right
 key ctrl+up
 wait idle 1000
 dump frame scrolled-up
-# The screen's left edge, for a few scrolls.
+# The screen's left edge, until the map goes no further: how many scrolls
+# fit into a shorter time depends on the clock.
 move 3 300
-wait time 300
+wait time 1500
 move 400 300
 wait idle 1000
 dump frame scrolled-edge
-# Back to the hero.
-key down
+# A step back north takes the view to the hero again. (South is blocked.)
+key up
 wait idle 1500
 dump frame walked-again
 quit

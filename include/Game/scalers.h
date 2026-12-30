@@ -66,10 +66,7 @@ void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
 // A small picture at a smaller size: source is reduced to all of target.
 // Each target pixel is the mean of the 4 x 4 source pixels round its
 // place, weighed by the cubic B-spline of their distance across and down;
-// pixels beyond the edges repeat the edge. The soft result is sharpened
-// against its four neighbours, a + 0.14 (4 a - left - right - up - down)
-// rounded down, except the pixels along its own edges. The sum is the HD
-// mod's to the last bit, so its pictures come out the same.
+// pixels beyond the edges repeat the edge.
 //
 //     weight  1/6 .  2/3  . 1/6        distance  0    2/3
 //            .  '  |    |  '  .                  1    1/6
@@ -77,9 +74,16 @@ void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
 //          -2     -1  0  1     2
 //
 // rgb565: both pictures are RGB565 colours widened with zeros, and the
-// target's colours stay so; the sharpening counts in that format's steps.
-void ReducePicture(const TPixelPlane& source, const TPixelPlane& target,
-                   bool rgb565);
+// target's colours stay so.
+void ReduceSoftly(const TPixelPlane& source, const TPixelPlane& target,
+                  bool rgb565);
+
+// The pixels of a reduced picture, except those along its edges, sharpened
+// in place against their four neighbours: a + strength (4 a - left - right
+// - up - down), rounded down. The sum is the HD mod's to the last bit, so
+// its small pictures come out the same. With rgb565 it counts in that
+// format's steps.
+void SharpenInside(const TPixelPlane& picture, double strength, bool rgb565);
 
 // 2xSaI, Derek Liauw Kie Fa's enlargement to twice the size, as the HD
 // edition's "BSA" filters (Graphics.GDI.Scaling 4 and 5) have it. Each

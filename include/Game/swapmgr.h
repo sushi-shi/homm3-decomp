@@ -36,12 +36,14 @@ public:
     static bool HasTallLayout();
     // Enable the HD give buttons of the side the local player gives from.
     void EnableGiveButtons(i32 side, bool enable);
-    // The faces of the move and artifact buttons follow the modifiers.
-    bool ShowModifierFaces(i32 qualifier);
+    // The faces of the move and artifact buttons follow the modifiers; to
+    // be called for every key.
+    void ShowModifierFaces(bool keyDown, i32 qualifier);
 
 private:
     void ArrangeHDLayout(hero* heroes[], bool tall);
     void SetHDButtonEnabled(i32 id, bool enable);
+    void ShowButtonFace(i32 id, i32 face);
 };
 
 enum {
@@ -298,7 +300,9 @@ private:
     // A right click on a backpack place of a hero the player may change.
     bool OnHDBackpackRightClick(i32 side, i32 index);
     bool OnHDMiddleRelease(const message& msg);
-    // The status line text of an HD button, NULL for other widgets.
+    void ShowHDRolloverText(const message& msg);
+    // The status line text of an HD button, NULL for other widgets and for
+    // the button under an empty slot.
     const char* GetHDRolloverText(i32 codeY, i32 qualifier) const;
     void GiveArmy(i32 from);
     void MoveStackButton(i32 from, i32 slot, i32 qualifier);
@@ -312,7 +316,8 @@ public:
     void SwapMons();
     void ViewMon();
 private:
-    void SetRolloverText(i32 codeY, i32 qualifier);
+    void SetRolloverText(i32 codeY);
+    void ShowRolloverText(const char* text);
 public:
     void Update();
     void HandleHeroUpdateMsg(CNetMsg* pNetMsg);

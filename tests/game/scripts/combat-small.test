@@ -1,6 +1,10 @@
 # The battle's panel on a screen under 664 rows: HD's bars, the mouse
 # wheel over the panel's messages, and the combat log by a click on the
 # messages and with H. The same battle against the peasants as in battle.
+#
+# The HD mod runs by the real clock, and its idle stacks take random numbers
+# too, so now and then a stack has a stroke of good morale that ours has not:
+# then record the mod again.
 include common/to-map
 seed 1
 key down

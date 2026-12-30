@@ -1113,6 +1113,9 @@ private:
     typedef void (advManager::*TCellDraw)(i32 srcX, i32 srcY, i32 z,
                                           i32 destX, i32 destY);
     void DrawMapGrid();
+    void DrawMapGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    void DrawBorderGround(i32 srcX, i32 srcY, i32 z, i32 destX, i32 destY);
+    // 0 for the original draw.
     static i32 MapDrawThreadCount();
 public:
     bool BandedDrawMatches(i32 threads);

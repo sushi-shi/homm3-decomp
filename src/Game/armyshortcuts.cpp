@@ -117,9 +117,3 @@ bool ArmyShortcutClick(i32 qualifier, armyGroup* army, i32 slot,
     }
     return false;
 }
-
-bool IsArmyShortcutKey(i32 keyCode)
-{
-    return keyCode == KEYCODE_LEFT_SHIFT || keyCode == KEYCODE_RIGHT_SHIFT
-        || keyCode == KEYCODE_CONTROL || keyCode == KEYCODE_ALT;
-}
