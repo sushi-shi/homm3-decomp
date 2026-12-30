@@ -37,11 +37,24 @@ enum EBackpackWidgetId {
     BACKPACK_FRAME_ID = 3000
 };
 
+// The corner of the backpack window's grid.
+enum EBackpackLayout {
+    GRID_X = 18,
+    GRID_Y = 50
+};
+
 // The grid's cells are 46 pixels apart, the picker's 47.
 const i32 kBackpackColumns = 8;
 const i32 kBackpackPitch = 46;
 const i32 kPickerPitch = ARTIFACT_SLOT_SIZE;
-const i32 kPickerMargin = 18;
+// The room left under the picker, where its shadow falls.
+const i32 kPickerBottomMargin = heroWindow::DropShadowYOffset;
+
+// No place of the backpack, and no item of the picker.
+enum {
+    NO_PLACE = -1,
+    NO_ITEM = -1
+};
 
 void AddToWindow(heroWindow& window, widget* added)
 {
@@ -93,7 +106,7 @@ private:
 TBackpackWindow::TBackpackWindow(i32 x, i32 y, hero& owner, bool dropShadow,
                                  bool anyTurn)
     : CAdvPopup(x, y, BACKPACK_WINDOW_WIDTH, BACKPACK_WINDOW_HEIGHT,
-                SAVEBACK | (dropShadow ? DROP_SHADOW : 0)),
+                SAVEBACK | (dropShadow ? DROP_SHADOW : NORMAL)),
       m_owner(owner), m_anyTurn(anyTurn), m_result(BACKPACK_WINDOW_CLOSED)
 {
     Widgets.reserve(2 * HERO_BACKPACK_CAPACITY + 40);
@@ -103,14 +116,14 @@ TBackpackWindow::TBackpackWindow(i32 x, i32 y, hero& owner, bool dropShadow,
         0, 18, width, 30, HDText("Backpack", "Backpack"), "bigfont.fnt",
         font::PRIMARY, BACKPACK_TITLE_ID, font::CENTER_JUSTIFIED));
     AddToWindow(*this, new bitmapBorder(
-        18, 50, kBackpackColumns * kBackpackPitch + 1,
+        GRID_X, GRID_Y, kBackpackColumns * kBackpackPitch + 1,
         kBackpackColumns * kBackpackPitch + 1, BACKPACK_GRID_ID, "BkPack.pcx",
         widget::BITMAP_BORDER));
     for (i32 place = 0; place < HERO_BACKPACK_CAPACITY; ++place) {
         const i32 column = place % kBackpackColumns;
         const i32 row = place / kBackpackColumns;
         AddToWindow(*this, new bitmapBorder(
-            18 + column * kBackpackPitch, 50 + row * kBackpackPitch,
+            GRID_X + column * kBackpackPitch, GRID_Y + row * kBackpackPitch,
             ARTIFACT_SLOT_SIZE, ARTIFACT_SLOT_SIZE, BACKPACK_PLACE_0_ID + place, NULL,
             widget::BITMAP_BORDER));
         const type_artifact& item = owner.get_backpack(place);
@@ -118,7 +131,7 @@ TBackpackWindow::TBackpackWindow(i32 x, i32 y, hero& owner, bool dropShadow,
             continue;
         const TArtifactPicture picture = GetArtifactPicture(item);
         iconWidget* icon = new iconWidget(
-            20 + column * kBackpackPitch, 51 + row * kBackpackPitch,
+            GRID_X + 2 + column * kBackpackPitch, GRID_Y + 1 + row * kBackpackPitch,
             ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE, BACKPACK_ITEM_0_ID + place,
             picture.m_sprite, picture.m_frame);
         icon->set_help_text(GetItemName(item).c_str(), NULL, true);
@@ -165,14 +178,14 @@ i32 TBackpackWindow::WindowHandler(message& msg)
         return EndWith(msg, BACKPACK_WINDOW_CLOSED);
     if (msg.id != MESSAGE_WIDGET || msg.codeX != widget::WIDGET_SELECT)
         return 0;
-    i32 place = -1;
+    i32 place = NO_PLACE;
     if (msg.codeY >= BACKPACK_PLACE_0_ID
         && msg.codeY < BACKPACK_PLACE_0_ID + HERO_BACKPACK_CAPACITY)
         place = msg.codeY - BACKPACK_PLACE_0_ID;
     else if (msg.codeY >= BACKPACK_ITEM_0_ID
              && msg.codeY < BACKPACK_ITEM_0_ID + HERO_BACKPACK_CAPACITY)
         place = msg.codeY - BACKPACK_ITEM_0_ID;
-    if (place == -1)
+    if (place == NO_PLACE)
         return EndWith(msg, BACKPACK_WINDOW_CLOSED);
     if (gpGame->GetLocalPlayer() != gpCurPlayer && !m_anyTurn)
         return MESSAGE_DISPATCH_CONSUME;
@@ -211,7 +224,7 @@ public:
     virtual ~TArtifactPicker();
 
     virtual i32 WindowHandler(message& msg);
-    // The backpack place chosen, or -1.
+    // The backpack place chosen, or NO_PLACE.
     i32 Chosen() const { return m_chosen; }
 
 private:
@@ -226,7 +239,7 @@ TArtifactPicker::TArtifactPicker(i32 x, i32 y, i32 width, i32 height, hero& owne
                                  const std::vector<TPickerItem>& items,
                                  i32 ordinaryCount)
     : CAdvPopup(x, y, width, height, SAVEBACK | DROP_SHADOW),
-      m_owner(owner), m_items(items), m_chosen(-1)
+      m_owner(owner), m_items(items), m_chosen(NO_PLACE)
 {
     Widgets.reserve(2 * items.size() + 40);
     AddDialogBoxFrame(*this, BACKPACK_FRAME_ID, gpGame->GetLocalPlayerGamePos());
@@ -237,13 +250,14 @@ TArtifactPicker::TArtifactPicker(i32 x, i32 y, i32 width, i32 height, hero& owne
         const i32 column = cell % kBackpackColumns;
         const i32 row = cell / kBackpackColumns + (scroll ? ordinaryRows : 0);
         AddToWindow(*this, new bitmapBorder(
-            kPickerMargin + column * kPickerPitch, kPickerMargin + row * kPickerPitch,
+            ARTIFACT_PICKER_MARGIN + column * kPickerPitch,
+            ARTIFACT_PICKER_MARGIN + row * kPickerPitch,
             kPickerPitch, kPickerPitch, BACKPACK_PLACE_0_ID + i, "artslot.pcx",
             widget::BITMAP_BORDER));
         const TArtifactPicture picture = GetArtifactPicture(items[i].item);
         AddToWindow(*this, new iconWidget(
-            kPickerMargin + 2 + column * kPickerPitch,
-            kPickerMargin + 1 + row * kPickerPitch, ARTIFACT_ICON_SIZE,
+            ARTIFACT_PICKER_MARGIN + 2 + column * kPickerPitch,
+            ARTIFACT_PICKER_MARGIN + 1 + row * kPickerPitch, ARTIFACT_ICON_SIZE,
             ARTIFACT_ICON_SIZE, BACKPACK_ITEM_0_ID + i, picture.m_sprite,
             picture.m_frame));
     }
@@ -268,11 +282,11 @@ i32 TArtifactPicker::WindowHandler(message& msg)
     if (msg.id == MESSAGE_WIDGET
         && (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT)) {
-        i32 item = -1;
+        i32 item = NO_ITEM;
         if (msg.codeY >= BACKPACK_ITEM_0_ID
             && msg.codeY < BACKPACK_ITEM_0_ID + i32(m_items.size()))
             item = msg.codeY - BACKPACK_ITEM_0_ID;
-        if (item == -1)
+        if (item == NO_ITEM)
             return EndWith(msg);
         if (msg.codeX == widget::WIDGET_RIGHT_SELECT
             || (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
@@ -325,14 +339,14 @@ bool PickArtifactForSlot(i32 x, i32 y, hero& owner, TArtifactSlot slot)
     const i32 rows = (ordinary + kBackpackColumns - 1) / kBackpackColumns
         + (scrolls + kBackpackColumns - 1) / kBackpackColumns;
     const i32 width = min(max(ordinary, scrolls), kBackpackColumns) * kPickerPitch
-        + 2 * kPickerMargin;
-    const i32 height = rows * kPickerPitch + 2 * kPickerMargin;
-    // On the screen, 8 pixels from its bottom edge; a box moved up steps
-    // aside, so that it does not hide the slot.
+        + 2 * ARTIFACT_PICKER_MARGIN;
+    const i32 height = rows * kPickerPitch + 2 * ARTIFACT_PICKER_MARGIN;
+    // On the screen, with room for its shadow at the bottom; a box moved up
+    // steps aside, so that it does not hide the slot.
     x = max(x, 0);
     y = max(y, 0);
-    if (y + height > gScreen.height - 8) {
-        y = max(gScreen.height - 8 - height, 0);
+    if (y + height > gScreen.height - kPickerBottomMargin) {
+        y = max(gScreen.height - kPickerBottomMargin - height, 0);
         x += kPickerPitch;
     }
     if (x + width > gScreen.width)
