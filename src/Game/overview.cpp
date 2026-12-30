@@ -1803,11 +1803,16 @@ TOverviewWindow::TOverviewWindow()
         if (dwelling.get_owner() != localPlayer)
             continue;
 
+        // Retail bug: opening the overview changes every owned dwelling
+        // to a single-creature generator, so the Elemental Conflux and
+        // Golem Factory show as ordinary dwellings. The HD edition keeps
+        // the class.
+#if !HOMM3_FIX_BUGS
+        if (!gHDOptions.active)
+            dwelling.genClass = CREATURE_GENERATOR_1;
+#endif
         // The four-creature dwellings have their own icons; every other
-        // class counts under its dwelling type. The original changed every
-        // owned dwelling to a single-creature generator here, so the
-        // Elemental Conflux and Golem Factory showed as ordinary
-        // dwellings.
+        // class counts under its dwelling type.
         if (dwelling.genClass == CREATURE_GENERATOR_4) {
             switch (dwelling.genType) {
             case CREATURE_GENERATOR_4_ELEMENTAL_CONFLUX:
