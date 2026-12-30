@@ -15,7 +15,7 @@
       "selectLaws": "Choose the laws of this land ({page:int} of 2)",
       "groundFlyers": "Fliers walk and cannot be retaliated against.",
       "reverseSpeed": "Slow creatures become fast and fast creatures become slow.",
-      "sundayDiscount": "Recruitment costs half as much gold on Sundays. Computers pay half from day two.",
+      "sundayDiscount": "Recruits cost half on Sundays, for computers from day two on.",
       "makePlains": "Heroes leave Magic Plains in their wake each morning.",
       "strikeTwice": "Creatures attack twice.",
       "dailyGrowth": "Each army stack grows by 4% daily up to 100,000 troops.",
