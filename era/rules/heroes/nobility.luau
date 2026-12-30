@@ -8,7 +8,7 @@ local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
 local A = require("./class_traits")
-local item, building = C.item, C.building
+local item = C.item
 local words = T.advanced_classes.adventure
 
 -- How many come: by the rank of a noble, and to an Adventurer of the fourth

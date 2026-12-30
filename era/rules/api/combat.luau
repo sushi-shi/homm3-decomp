@@ -76,7 +76,7 @@ local function order(def: Order)
         if (target.side ~= side and target.control ~= side) ~= (def.target == "enemy") then return nil end
         if stack.disabled or stack:effect(C.spell.berserk) > 0 or stack:effect(C.spell.hypnotize) > 0
             or stack:is(copy) or target:is(copy)
-            or not (def.anyone or soldier(target.creature)) then return nil end
+            or not (def.anyone or C.creatures.soldier(target.creature)) then return nil end
         return def.weigh(stack, target, e.computer)
     end
 

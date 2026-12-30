@@ -4,7 +4,6 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
-local spell = C.spell
 local item = C.item
 
 local rates = table.freeze({80, 100, 130, 160, 200})

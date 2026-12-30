@@ -11,9 +11,8 @@ local W = require("../api/world")
 local weights = require("./weights")
 local text, mastery = T.careers, C.mastery
 
--- What a hero can become, in the order of the rows below.
+-- What a hero can become: a row of `paths`, or 0 before the choice.
 export type Career = number
-local career = table.freeze({none = 0, warrior = 1, mage = 2, adventurer = 3, battlemage = 4, hunter = 5, druid = 6})
 -- The columns of the points.
 export type Axis = number
 local axis = table.freeze({warrior = 1, mage = 2, adventurer = 3})

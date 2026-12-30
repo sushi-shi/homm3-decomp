@@ -1,6 +1,5 @@
 --!strict
 local G = require("../api/game")
-local C = require("../api/catalog")
 
 local function add(amount: number): G.Term
     return {op = "add", n = amount}

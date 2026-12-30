@@ -55,8 +55,8 @@ local function terms(): Sites.Site?
         subtype, variant, quantity = G.roll(Troops.group.all, Troops.group.flying),
             G.roll(Troops.order.level, Troops.order.training), G.roll(0, 1)
     elseif kind == Sites.encounter.mentor then
-        subtype, variant, resource = G.roll(C.primary.attack, C.primary.knowledge), G.roll(1, 3),
-            G.roll(C.resource.wood, C.resource.gold)
+        subtype, variant = G.roll(C.primary.attack, C.primary.knowledge), G.roll(1, 3)
+        resource = G.roll(C.resource.wood, C.resource.gold)
         quantity = variant * 5 * bundle(resource)
     elseif kind == Sites.encounter.spirit then quantity = G.roll(1, 5)
     elseif kind == Sites.encounter.necromancer then

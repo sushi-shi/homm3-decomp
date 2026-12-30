@@ -64,7 +64,7 @@ end
 -- for the rest of the game.
 local function choose(old: W.Artifact, counters: Counters, stock: {[C.Item]: boolean},
     officer: boolean): (C.Item?, boolean)
-    local id, quality = old.id, old.quality
+    local quality = old.quality
     if old.set >= 0 then
         if due(counters, tally.sets) and not G.enabled("no_ferocity") then
             return draw(counters, tally.sets, stock), false
