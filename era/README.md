@@ -88,7 +88,7 @@ something: spells, sides, ranks, kinds of week, and none or nobody. Luau reads
 the names as `C.spell.decay`, and C++ has the engine's own enumerators or, for
 the rest, `CatalogQualityRelic` in the generated `era_choices.h`.
 [The authoring guide](AUTHORING.md#name-the-numbers) tells how a rule uses
-them. [renames.tsv](renames.tsv) lists the 190 names that changed when the
+them. [renames.tsv](renames.tsv) lists every name that changed when the
 engine's enumerators became their origin.
 
 Three passes over the rules find what is left:
