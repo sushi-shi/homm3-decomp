@@ -1452,16 +1452,22 @@ bool armyGroup::MoveStack(i32 slot, armyGroup& destination,
 }
 
 // How far a creature is upgraded, for the order of a whole-army move:
-// 1 for the upgraded half of each town and Conflux pair, 3 for the
-// four dragons of the Armageddon's Blade, 0 for the rest.
+// UPGRADED is the upgraded half of each town and Conflux pair, which has
+// the odd number, DRAGON the four dragons of the Armageddon's Blade.
+enum EUpgradeRank {
+    UPGRADE_RANK_NONE = 0,
+    UPGRADE_RANK_UPGRADED = 1,
+    UPGRADE_RANK_DRAGON = 3
+};
+
 static i32 GetUpgradeRank(TCreatureType creature)
 {
     if ((creature >= eCreaturePikeman && creature <= eCreatureChaosHydra)
         || (creature >= eCreaturePixie && creature <= eCreaturePhoenix))
-        return creature & 1;
+        return creature & 1 ? UPGRADE_RANK_UPGRADED : UPGRADE_RANK_NONE;
     if (creature >= eCreatureAzureDragon && creature <= eCreatureRustDragon)
-        return 3;
-    return 0;
+        return UPGRADE_RANK_DRAGON;
+    return UPGRADE_RANK_NONE;
 }
 
 // Higher level first, then the higher upgrade, then the faster one.

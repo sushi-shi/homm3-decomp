@@ -27,6 +27,9 @@ enum {
 
 i32 ShowBackpackWindow(i32 x, i32 y, hero& owner, bool dropShadow, bool anyTurn);
 
+// The frame round the artifact picker's cells.
+enum { ARTIFACT_PICKER_MARGIN = 18 };
+
 // The HD edition's artifact picker for a doll slot (a Shift or middle
 // click on it): the backpack items that fit the slot, the most valuable
 // first and the spell scrolls, highest level first, on rows of their
