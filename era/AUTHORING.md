@@ -339,7 +339,8 @@ An object can be replaced, removed and filled, and
 which is the `site`.
 
 When a hero comes to an object, `Visiting` runs before the game's own visit
-and can take its place with `r.handled = true`. `Visited` runs after it.
+and can take its place with `r.handled = true`. `Visited` runs after it, also
+when a rule took its place.
 `Looking` extends the text that the player sees when pointing at an object,
 and `Weighing` tells the computer what a visit is worth.
 A building that WoG adds to the map is a pyramid with a subtype.

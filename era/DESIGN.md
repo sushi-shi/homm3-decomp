@@ -93,7 +93,7 @@ cannot change anything.
 | The map | When |
 | --- | --- |
 | `Stepping` | A hero is about to take a step |
-| `Visiting`, `Visited` | A hero comes to an object, before and after the game's own visit |
+| `Visiting`, `Visited` | A hero comes to an object, before and after the game's own visit or that of a rule in its place |
 | `Crossing` | A hero is about to go through a gate, a monolith or a whirlpool |
 | `Taking` | A hero picks up an artifact, a pile or a campfire that nobody guards any more, or opens a chest |
 | `Looking` | *Asks* for the text of an object under the mouse or the right button |

@@ -87,7 +87,7 @@ end
 
 local function hint(e: E.Looking, r: E.LookingResult)
     local hut, player = assert(e.object), e.player
-    if not player or not hut:known(player) or not Commanders.enabled() then return end
+    if hut.kind ~= C.object.witchHut or not player or not hut:known(player) or not Commanders.enabled() then return end
     local topic = hut.lesson
     local lesson = lessons[topic + 1]
     if not lesson then return end
@@ -103,8 +103,9 @@ local function hint(e: E.Looking, r: E.LookingResult)
 end
 
 local function teach(e: E.Visited, _: E.VisitedResult)
-    local hero = assert(e.hero)
-    local topic = assert(e.object).lesson
+    local hero, hut = assert(e.hero), assert(e.object)
+    if hut.site ~= C.object.witchHut then return end
+    local topic = hut.lesson
     local lesson = lessons[topic + 1]
     local c = Commanders.alive(hero)
     if not lesson or not c or not available(c, lesson, topic) then return end

@@ -3555,8 +3555,12 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         event == REFUGEE_CAMP;
     Era::Recruitment price(dwelling ? current_hero : NULL);
 
-    if (Era::visiting(*current_hero, point, human_player))
+    if (Era::visiting(*current_hero, point, human_player)) {
+        // What a rule did in the game's place was a visit as well.
+        if (visit.resume(current_hero, cell, false))
+            Era::visited(*current_hero, point, human_player);
         return;
+    }
     // A rule may have fought with the hero and left the visit to the game.
     visit.resume(current_hero, cell);
     // An artifact and a pile come later, when nobody guards them any more.
@@ -4189,6 +4193,8 @@ void advManager::MeetAdjacentMonster(NewmapCell* cell, hero* current_hero,
         visit.resume(current_hero, cell);
         if (visit.refresh(current_hero, cell))
             DoEventWanderingMonster(cell, current_hero, point, human_player);
+        Era::visited(*current_hero, point, human_player);
+    } else if (visit.resume(current_hero, cell, false)) {
         Era::visited(*current_hero, point, human_player);
     }
     // The original draws neither panel again after this fight. The rules pay

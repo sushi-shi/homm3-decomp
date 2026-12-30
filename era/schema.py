@@ -133,9 +133,10 @@ creatureId = Range(-1, 196)
 gift = record("Gift", unit=creatureId, count=stock)
 
 # A hero steps onto or against a map object. "Visiting" comes before the
-# game's own visit and may take its place. "Visited" comes after it. If the
-# object was a band, "band" tells what became of it. A band that was beaten,
-# has joined or has fled is gone from the map by then.
+# game's own visit and may take its place. "Visited" comes after it, also if
+# a rule took its place. If the object was a band, "band" tells what became of
+# it. A band that was beaten, has joined or has fled is gone from the map by
+# then.
 bandEnd = Choice("none beaten joined fled")
 event("Visiting", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict(handled=bool))
 event("Visited", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool, band=bandEnd), dict())
