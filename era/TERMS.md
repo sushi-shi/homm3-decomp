@@ -1,9 +1,8 @@
-# Terms and plans
+# Terms
 
-A binding attaches a number or a small pure function to a place where the
-game computes something. It never touches the game itself. It returns what it
-wants, and the engine applies it. Only the terms of an
-[ability](#adjust-an-ability) are for new rules. For everything else
+A number of a feature can be open to other features, for example a price or a
+chance. A binding attaches a term to it: a number or a small pure function. It
+never touches the game itself. For everything else
 [write a handler](AUTHORING.md).
 
 ## Compose quantities
@@ -51,22 +50,3 @@ For example, [wages](rules/economy/calendar_rates.luau) use
 `q.creature` and `q.quantity`. [Guild prices](rules/scenario/gem_rates.luau)
 use `q.resource` and the spell's `q.level`. An absent identity is `nil`.
 An unused rank, level or quantity is zero.
-
-## What is left of the plans
-
-Rules that have not moved to the hooks yet return plans.
-[bindings.tsv](bindings.tsv) lists them. Do not write a new one.
-
-| Function | Sources in `on` | View and permitted response |
-| --- | --- | --- |
-| `value` | `mastery`, `experience`, `recovery`, `price`, `attribute` | Base, rank, level, quantity and optional hero, creature and resource. Return one arithmetic term. |
-| `use` | `training` | Day, balances, party and choice. Change what the rule remembers. |
-| `dawn` | `service` | Hero at turn start. Request resources, pools, recruits or progress. |
-| `dusk` | `closeHero` | At turn close, request resources, pools or progress. |
-| `gain` | `gain` | Earned interval `before` to `after` on a named track. Advance a different track. |
-
-All functions take `(view, state)`. A `nil` return contributes nothing. A
-step may contain `save`, `effects` or both, and `allow` grants each of them.
-With `"draw": true` a function can return weighted branches, of which the
-engine draws one. `owner` and `state` occur together. The only owner is `hero`.
-The [linker](runtime/link.cpp) checks what goes together.

@@ -32,6 +32,7 @@
 #include "bridge.h"
 #include <algorithm>
 #include <ctype.h>
+#include <limits.h>
 #include <map>
 #include <set>
 #include <stdio.h>

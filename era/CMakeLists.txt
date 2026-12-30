@@ -49,7 +49,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/schema.py"
                 "${CMAKE_CURRENT_BINARY_DIR}/generated" COMMAND_ERROR_IS_FATAL ANY)
 
-add_library(EraLuau SHARED runtime/session.cpp runtime/data.cpp runtime/state.cpp
+add_library(EraLuau SHARED runtime/session.cpp runtime/data.cpp
   runtime/link.cpp runtime/luau.cpp runtime/resolve.cpp runtime/events.cpp runtime/world.cpp)
 include(native/sources.cmake)
 if(WIN32)

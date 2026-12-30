@@ -9,7 +9,7 @@ namespace {
 // 32-bit Windows. Discard low digits only once, after every factor.
 int scaled(int64_t start, const std::vector<unsigned>& factors)
 {
-    std::array<unsigned, 6 + 2 * MaxCalls> digits{};
+    std::array<unsigned, 6 + 2 * MaxTerms> digits{};
     uint64_t magnitude = uint64_t(start < 0 ? -start : start);
     size_t count = 0;
     while (magnitude) {
@@ -40,62 +40,11 @@ int scaled(int64_t start, const std::vector<unsigned>& factors)
     const bool remainder = std::any_of(digits.begin(), digits.begin() + cut, [](unsigned d) { return d != 0; });
     return start < 0 ? -int(whole) - int(remainder) : int(whole);
 }
-
-Effect effect(const Session& s, const Node& n, int index, const Grant& grant, const Facts& facts)
-{
-    const Operation op = Operation(lookup(operations, n.at("op").string(), "effect"));
-    const int key = s.id(references[op], n.at("id").string());
-    Effect result{index, op, key, 1};
-    switch (op) {
-    case Resource: case Pool:
-        n.record({"op", "id", "delta"});
-        result.amount = n.at("delta").integer();
-        require(result.amount != 0, "empty delta");
-        break;
-    case Recruit:
-        n.record({"op", "id", "count"});
-        result.amount = n.at("count").integer(1, 1000000);
-        break;
-    case Advance:
-        n.record({"op", "id", "amount"});
-        result.amount = n.at("amount").integer(1);
-        break;
-    default: fail("unknown operation");
-    }
-    const bool matchingArmy = op == Recruit && grant.effects.count({Recruit, -1}) &&
-                              facts.hero && facts.party.troops[key] > 0;
-    require(matchingArmy || grant.effects.count({op, key}), "ungranted " + Text(operations[op]));
-    return result;
-}
-
-BranchPlan decode(const Session& session, const Trigger& t, const Grant& grant,
-                  const Binding& rule, const Node& result, int index, const Facts& facts)
-{
-    BranchPlan plan;
-    if (result.type == Node::Nil)
-        return plan;
-    if (t.moment == Value) {
-        result.record({"op", "n"});
-        Numeric op = Numeric(lookup(terms, result.at("op").string(), "term"));
-        require(grant.terms.count(op), "ungranted numeric term");
-        plan.term = Term{op, result.at("n").integer(), rule.name};
-        return plan;
-    }
-    result.record({"effects", "save"});
-    if (result.has("save")) {
-        require(grant.save, "state is read-only");
-        plan.save = rule.shape.encode(result.at("save"));
-    }
-    if (result.has("effects"))
-        for (const auto& entry : result.at("effects").list(MaxEffects, 0))
-            plan.effects.push_back(effect(session, entry, index, grant, facts));
-    return plan;
-}
 }
 
 int resolve(int base, int low, int high, const std::vector<Term>& contributions)
 {
-    require(contributions.size() <= MaxCalls, "too many terms");
+    require(contributions.size() <= MaxTerms, "too many terms");
     int64_t amount = base, rate = 0;
     Text minimum = "native minimum", maximum = "native maximum";
     std::vector<unsigned> factors;
@@ -130,34 +79,16 @@ int resolve(int base, int low, int high, const std::vector<Term>& contributions)
     return std::clamp(scaled(amount * 10000 + base * rate, factors), low, high);
 }
 
-Plan Session::evaluate(const Call& call, int index, const Memory& state) const
+std::optional<Term> Session::evaluate(const Binding& binding, const TermView& view) const
 {
-    const Trigger& t = triggers.at(call.trigger);
-    const Binding& b = bindings.at(t.binding);
-    checkOwner(t.owner, call.owner);
-    if (b.constant)
-        return Plan{{BranchPlan{1, b.constant, {}, {}}}, 1};
-    const auto& grant = grants.at(call.trigger);
-    auto previous = state.records.find({t.binding, call.owner});
-    const Text& bytes = previous == state.records.end() ? b.initial : previous->second;
-    Node result = run(*this, b, &call, b.shape.decode(bytes));
-    Plan plan;
-    if (result.type == Node::Nil && t.moment == Use)
-        return plan; // an optional command declined
-    if (result.has("draw")) {
-        result.record({"draw"});
-        require(grant.draw, "ungranted distribution");
-        for (const Node& choice : result.at("draw").list(MaxBranches)) {
-            choice.record({"weight", "value"});
-            BranchPlan p = decode(*this, t, grant, b, choice.get("value"), index, call.view);
-            p.weight = choice.at("weight").integer(1, INT_MAX - int(plan.total));
-            plan.total += p.weight;
-            plan.options.push_back(std::move(p));
-        }
-    } else {
-        plan.options.push_back(decode(*this, t, grant, b, result, index, call.view));
-        plan.total = 1;
-    }
-    return plan;
+    if (binding.constant)
+        return binding.constant;
+    const Node result = run(*this, binding, &view);
+    if (result.type == Node::Nil)
+        return {};
+    result.record({"op", "n"});
+    const Numeric op = Numeric(lookup(terms, result.at("op").string(), "term"));
+    require(binding.granted.count(op), "ungranted numeric term");
+    return Term{op, result.at("n").integer(), binding.name};
 }
 }

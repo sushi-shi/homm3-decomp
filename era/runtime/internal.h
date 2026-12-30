@@ -34,7 +34,7 @@ template<size_t N> void copy(char (&out)[N], const Text& name)
 }
 
 // A plain, bounded tree at the two untrusted boundaries. Both a content
-// declaration and a returned step lose all metatables, handles and aliases.
+// declaration and a returned term lose all metatables, handles and aliases.
 struct Node {
     enum Type { Nil, Boolean, Integer, String, Table } type = Nil;
     int number = 0;
@@ -55,32 +55,6 @@ struct Node {
     const std::vector<Node>& list(size_t maximum, size_t minimum = 1) const;
 };
 
-struct Shape {
-    enum Type { Empty, Truth, Int, Enum, Record, Array, Map, Union } type = Empty;
-    int low = 0, high = 0;
-    Names names;
-    std::vector<Shape> parts;
-
-    static Shape read(const Node&, const Catalog&, int depth = 0);
-    Text encode(const Node&) const;
-    Node decode(const Text&) const;
-};
-
-struct Key {
-    int binding;
-    unsigned owner;
-    bool operator<(const Key& k) const { return std::tie(binding, owner) < std::tie(k.binding, k.owner); }
-};
-
-struct Memory {
-    // Counts are per real source and subject. An independent pack or another
-    // player's order cannot move any existing random stream.
-    using Counter = std::tuple<int, unsigned, unsigned>;
-    std::map<Key, Text> records;
-    std::map<Counter, uint64_t> draws;
-    unsigned seed = 0;
-};
-
 enum Numeric { Add, BaseRate, Scale, Floor, Cap, Numerics };
 struct Term {
     Numeric op;
@@ -88,31 +62,18 @@ struct Term {
     Text source;
 };
 
-struct BranchPlan {
-    int weight = 1;
-    std::optional<Term> term;
-    std::optional<Text> save;
-    std::vector<Effect> effects;
+// What a term can read.
+struct TermView {
+    int base, rank, level;
+    Amount amount;
 };
 
-struct Plan {
-    std::vector<BranchPlan> options;
-    unsigned total = 0;
-};
-
+// One place where a feature adjusts an attribute, with a fixed term or a
+// function of a rule file.
 struct Binding {
     Text name, file, member;
-    Owner owner = Stateless;
-    Shape shape;
-    Text initial;
     std::optional<Term> constant;
-    std::set<Moment> methods;
-};
-
-struct Grant {
-    bool save = false, draw = false;
-    std::set<Numeric> terms;
-    std::set<std::pair<Operation, int>> effects;
+    std::set<Numeric> granted;
 };
 
 struct File {
@@ -134,19 +95,12 @@ struct Session {
     mutable std::shared_ptr<Evaluation> listeners;
     std::map<Text, Text> programs;
     std::vector<Binding> bindings;
-    std::vector<Trigger> triggers;
-    std::vector<Grant> grants;
-    Memory memory;
-    uint64_t revision = 1;
     uint64_t identity = 0;
-    bool live = false;
 
     explicit Session(std::vector<File> files);
     int id(const Text& kind, const Text& name) const;
     Api api();
-    Text serialize(const Memory& data) const;
-    Memory restore(const Text& bytes) const;
-    Plan evaluate(const Call& call, int index, const Memory& state) const;
+    std::optional<Term> evaluate(const Binding& binding, const TermView& view) const;
 };
 
 inline constexpr const char* attributes[] = {
@@ -154,16 +108,7 @@ inline constexpr const char* attributes[] = {
 };
 static_assert(std::size(attributes) == Metrics);
 
-inline constexpr const char* methods[] = {
-    "value", "use", "dawn", "dusk", "gain"
-};
 inline constexpr const char* terms[] = {"add", "baseRate", "scale", "floor", "cap"};
-inline constexpr const char* operations[] = {
-    "resource", "pool", "recruit", "advance"
-};
-inline constexpr const char* references[] = {
-    "Resource", "Pool", "Creature", "Track"
-};
 
 template<size_t N>
 int lookup(const char* const (&names)[N], const Text& key, const char* what)
@@ -190,10 +135,10 @@ void bindEvents(const Session& session, const File& source, const Node& events,
 void installEvents(Session& session, const std::vector<Handler>& handlers);
 
 bool identifier(const Text& name);
-void checkOwner(Owner scope, unsigned id);
 uint64_t fingerprint(uint64_t seed, std::string_view text);
 Node literal(const Text& source);
 Text compile(const Text& source);
-Node run(const Session&, const Binding&, const Call* call, const Node& state);
+// Without a view it only looks at what the file exports.
+Node run(const Session&, const Binding&, const TermView* view);
 int resolve(int base, int low, int high, const std::vector<Term>& contributions);
 }

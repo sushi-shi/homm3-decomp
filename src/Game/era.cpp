@@ -65,19 +65,10 @@ static std::string s_launchChoice;
 static unsigned s_menuRevision;
 static unsigned g_generation = 1;
 static Rules::Api s_ruleGame, s_ruleMenu;
-static unsigned s_pendingQuotes;
 namespace Rules {
 const Api* active() { return s_ruleGame.session ? &s_ruleGame : NULL; }
 const Api* catalogue() { return !s_ruleGame.session && s_ruleMenu.session ? &s_ruleMenu : active(); }
 unsigned generation() { return g_generation; }
-void retainRuntime() { ++s_pendingQuotes; }
-void releaseRuntime()
-{
-    if (!--s_pendingQuotes && !s_ruleMenu.session && !s_ruleGame.session && g_library) {
-        FreeLibrary(g_library);
-        g_library = NULL;
-    }
-}
 }
 
 static std::string logFile()
@@ -261,7 +252,7 @@ void closeMenu()
     }
     memset(&s_ruleMenu, 0, sizeof(s_ruleMenu));
     s_menuProfile.erase();
-    if (!s_ruleGame.session && !s_pendingQuotes && g_library) {
+    if (!s_ruleGame.session && g_library) {
         FreeLibrary(g_library);
         g_library = NULL;
     }
@@ -690,8 +681,6 @@ bool beginScenario(bool loading, const std::string& savedChoice)
         closeRuntime();
         return false;
     }
-    if (!loading)
-        s_ruleGame.start(s_ruleGame.session, unsigned(lastSeed()));
     s_ruleGame.game->settings(s_ruleGame.session, settingValues());
     configureUpgrades();
     // Keep the tables before the rules change them.

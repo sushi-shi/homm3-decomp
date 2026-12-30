@@ -13,7 +13,6 @@
 #include "era_machines.h"
 #include "sskilltraits.h"
 #include "era_specialty.h"
-#include "era_rule_host.h"
 #include "era_fate.h"
 #include "era_hooks.h"
 #include "era_troops.h"
@@ -154,10 +153,6 @@ int specialtyPicture(int id)
 // for places on the map stays.
 static void clearHistory(int id)
 {
-    const Rules::Api* api = Rules::active();
-    if (api) {
-        api->expire(api->session, Rules::Hero, id);
-    }
     Store::expire(id);
     store(JoinedSkillShown, id, 0);
     resetMachineHistory(id);

@@ -69,7 +69,7 @@ local function combatMana(q: G.Value): G.Term
     return add(9 + 3 * q.level)
 end
 
-local function formula(fn: (G.Value, nil) -> G.Decision<G.Term>?): G.Rule
+local function formula(fn: (G.Value, nil) -> G.Term?): G.Rule
     return {initial = nil, value = fn}
 end
 

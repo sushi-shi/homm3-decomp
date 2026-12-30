@@ -250,7 +250,7 @@ bool saveState(TAbstractFile* out)
         if (out->write(&it->first, 4) != 4 || out->write(&it->second, 4) != 4)
             return false;
     }
-    return !Rules::active() || (Rules::writeState(out) && Store::write(out));
+    return !Rules::active() || (Rules::writeMark(out) && Store::write(out));
 }
 
 static bool validStateValue(Field field, int value)
@@ -295,10 +295,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
         if (in->read(&id, 4) != 4 || in->read(&value, 4) != 4 ||
             id <= previous || !(id >> 24) || (id >> 24) >= LastField || !value)
             return false;
-        const unsigned field = id >> 24;
-        if ((field == RuleDawn || field == RuleDusk) &&
-            (!Rules::active() || value < 1 || value > 32767 || (id & 0xffffff) >= kNumPlayers))
-            return false;
         if (!validStateValue(Field(id >> 24), value))
             return false;
         if ((id >> 24) == Fates && !validFateEntry(id & 0xffffff, value))
@@ -318,7 +314,7 @@ bool loadState(TAbstractFile* in, bool allowModules)
         next[id] = value;
         previous = id;
     }
-    if (header[1] == RulesVersion && (!Rules::readState(in) || !Store::read(in)))
+    if (header[1] == RulesVersion && (!Rules::readMark(in) || !Store::read(in)))
         return false;
     if (header[1] != RulesVersion)
         Store::clear();

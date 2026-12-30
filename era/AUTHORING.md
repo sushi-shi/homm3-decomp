@@ -7,7 +7,7 @@ functions beside it do the work. Choose the simplest way.
 | --- | --- |
 | A number, a starting resource, a table of the game | [A definition or constant](#start-with-one-number) |
 | Anything that happens in the game | [A handler](#write-a-handler) |
-| A number of one feature that others can adjust | [A term](PLANS.md#adjust-an-ability) |
+| A number of one feature that others can adjust | [A term](TERMS.md#adjust-an-ability) |
 | Hero paths or commander training | [A progression system](#replace-a-progression-system) |
 
 For editor completion run `python3 era/pack.py --sdk --add my_mod` from
@@ -91,7 +91,7 @@ the file and the exported function. The files a handler needs:
 | `../api/catalog` | Names for numbers: `C.creature.pikeman`, `C.item.collarOfConjuring`, `C.object.mine` |
 | `../api/state` | Numbers that are saved with the game |
 | `../api/text` | A typed function for every message of a feature |
-| `../api/game` | `G.roll`, `G.measure`, `G.enabled`, `G.keep` and the types for [terms](PLANS.md) |
+| `../api/game` | `G.roll`, `G.measure`, `G.enabled`, `G.keep` and the types for [terms](TERMS.md) |
 
 * **Read** from the event `e` and from handles: `town.owner`,
   `hero:skill(C.skill.wisdom)`. A type with a `?` can be nothing, so check
@@ -469,7 +469,7 @@ beside other features with `--add era/examples/long_reach`.
 * `G.enabled("other_feature")` tells whether another feature is on.
   `G.feature()` is the current one, including inside imported helpers.
 * `G.measure(stat, base, facts)` is a number of the feature that others can
-  [adjust](PLANS.md#adjust-an-ability).
+  [adjust](TERMS.md#adjust-an-ability).
 * A listener group with `"shared": true` accompanies any enabled feature
   from its own content root. It has no entry in the launcher. This is how
   [common rules](rules/scenario/foundation.json) travel with the shipped
@@ -533,27 +533,22 @@ my_mod/
   as [the objects of the map generator](rules/world/generation.json). `place`
   is the path of a row, the other fields are its cells. Features add rows to
   one table. The same cell must agree.
-* A binding has `at` and either a named `term` or a `rule`. The latter is a
-  file stem or `stem.member` for a table of rules. A short name resolves
-  in the definition's directory first, then to a unique file elsewhere in
-  the same add-on. Use `battle/orders.attack` to name the folder explicitly.
-  Add a distinct `name` to reuse behavior in a second binding. All
-  entries of one binding share its state definition. Each `on` has its
-  own filters and `allow` list. A static term grants only itself.
-* Behavior files start with `--!strict`. Require `"../api/game"` for types,
-  `"../api/ids"` for the finite catalog and `"./helper"` for another
-  behavior file. Return the rule or collection. `initial` is `nil` for a
-  stateless rule. The packer supplies the SDK, generates an exact contract
-  for each binding and checks every module. The linker checks the
-  exported methods and initial values, including disabled features.
+* A rule is named by its file and its export, `stem.member`. A short name
+  resolves in the definition's directory first, then to a unique file elsewhere
+  in the same add-on. Use `battle/orders.rage` to name the folder explicitly.
+* A binding has `at` and either a named `term` or a `rule` that returns one, see
+  [Terms](TERMS.md). `allow` lists the operations that the rule may return. Add
+  a distinct `name` to use one rule in a second binding.
+* Behavior files start with `--!strict`. The packer supplies the SDK, checks
+  every exported function against the hook that names it and analyzes every
+  module. The linker checks the exports, including those of disabled features.
 * Directory names, behavior file stems and feature IDs start with a lowercase ASCII
   letter, followed by lowercase letters, digits or underscores, up to 64
   characters total. Two add-ons can each have `battle/helpers.luau`.
   Use `require("./helpers")` in that folder or `require("../battle/helpers")`
   in another folder of the same add-on. The runtime keeps these imports
   private. Feature IDs are shared across the pack.
-  A file may share a name with its feature. Local
-  names for choices and state fields can use camel case
+  A file may share a name with its feature. Exports can use camel case
   up to 32 characters. Treat a rename as a new pack.
 * `--add DIR` extends the base pack. Repeat it for more directories.
   `--source DIR` chooses a different base. An optional `profiles.json`

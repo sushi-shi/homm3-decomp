@@ -29,7 +29,7 @@
 #include "era_repairs.h"
 #include "era_dialog.h"
 #include "era_options.h"
-#include "era_rule_events.h"
+#include "era_services.h"
 #include "era_input.h"
 #include "adventuremapwindow.h"
 #include "state.h"
@@ -403,7 +403,7 @@ int heroPatrol(hero& self, Call& c)
     return Done;
 }
 
-int heroTrains(hero& self, Call& c) { return number(c, Rules::trainingOffered(&self)); }
+int heroTrains(hero& self, Call& c) { return number(c, servicesOffered(&self)); }
 
 int heroSkillOrder(hero& self, Call& c)
 {

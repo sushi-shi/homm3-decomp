@@ -19,8 +19,8 @@ Network games use Complete rules. A map cannot execute arbitrary code.
 
 ## Where to edit a rule
 
-Each feature keeps its description, bindings, event handlers, permissions
-and text in one definition. Follow `file.export` to the Luau function beside
+Each feature keeps its description, event handlers, numbers and text in one
+definition. Follow `file.export` to the Luau function beside
 it. For example, [Town Treasuries](rules/economy/towns.json) subscribes to
 `TownCaptured`. [The capture rule](rules/economy/conquest.luau) reads the
 town and both players, decides which conquests qualify, takes each resource
@@ -55,9 +55,8 @@ same helpers in a new pack. A mod can also use the
    It derives the SDK from [game types](rules/api/game.luau),
    [hooks and events](schema.py), [handles](world.py), [catalogs](rules/catalog.json) and each
    feature's messages. Add-ons use the same paths and permissions as WoG.
-2. [The runtime](runtime) links the selected features. A plan returns terms
-   or possible outcomes over immutable facts and typed state. The game
-   evaluates the alternatives before accepting effects and saved changes.
+2. [The runtime](runtime) links the selected features: their handlers, their
+   definitions and the [terms](TERMS.md) that adjust numbers of others.
 3. [Handlers](AUTHORING.md#write-a-handler) run on hooks. They read the game
    through handles and change it with commands, which the game checks one by
    one. [DESIGN.md](DESIGN.md) describes this interface. The mechanics that

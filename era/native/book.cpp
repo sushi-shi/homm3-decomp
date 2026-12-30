@@ -161,15 +161,15 @@ void Book::priority(const char* feature,Event stage,int order)
         if (service.owner==feature) service.order=order;
 }
 
-void Book::attach(const std::string& feature, Metric stat, int trigger)
+void Book::attach(const std::string& feature, Metric stat, int term)
 {
     const auto found=attributes.find(feature);
     if (found==attributes.end() || !found->second.count(stat))
         throw std::logic_error("undeclared attribute on "+feature);
-    if (trigger < 0 || !selected(feature.c_str())) return;
-    auto& rules=found->second.at(stat).rules;
-    Rules::require(rules.size()<Rules::MaxCalls,"too many terms on "+feature);
-    rules.push_back(trigger);
+    if (term < 0 || !selected(feature.c_str())) return;
+    auto& terms=found->second.at(stat).terms;
+    Rules::require(terms.size()<Rules::MaxTerms,"too many terms on "+feature);
+    terms.push_back(term);
 }
 
 int Book::measure(const char* feature, Metric stat, int base, int rank, int level,
@@ -184,24 +184,16 @@ int Book::measure(const char* feature, Metric stat, int base, int rank, int leve
     if (found==attributes.end() || !found->second.count(stat))
         throw std::logic_error(std::string("missing ability attribute on ")+feature);
     const auto& field=found->second.at(stat);
-    if (field.rules.empty()) return std::clamp(base,low,high);
+    if (field.terms.empty()) return std::clamp(base,low,high);
     const std::array<int,8> key{base,rank,level,low,high,amount.creature,amount.resource,amount.quantity};
     auto it=field.amounts.find(key);
     if (it!=field.amounts.end()) return it->second;
 
-    Rules::Call call{};
-    call.view.base=base;
-    call.view.rank=rank;
-    call.view.party.level=level;
-    call.view.amount=amount;
+    const Rules::TermView view{base,rank,level,amount};
     std::vector<Rules::Term> terms;
-    for (int trigger : field.rules) {
-        call.trigger=trigger;
-        const auto plan=session.evaluate(call,0,session.memory);
-        Rules::require(plan.options.size()==1,"an attribute must be definite");
-        if (const auto& term=plan.options.front().term)
+    for (int index : field.terms)
+        if (const auto term=session.evaluate(session.bindings[index],view))
             terms.push_back(*term);
-    }
     const int value=Rules::resolve(base,low,high,terms);
     // Keep an unbounded sequence of different combat estimates from
     // retaining an unbounded amount of memory for the life of a map.

@@ -231,9 +231,6 @@
     "grey", "dragon", "fearless", "fearsome", "reborn", "farShot", "overWalls", "closeShot", "charge", "cheerful",
     "shelter", "returns", "revivable", "unique"
   ],
-  "Track": [
-    "experience", "level", "attack", "defense", "power", "knowledge"
-  ],
   "Picture": [
     "wood", "mercury", "ore", "sulfur", "crystal", "gems", "gold",
     "mithril", "artifact", "spell", "flag", "goodLuck", "neutralLuck",

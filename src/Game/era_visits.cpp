@@ -10,8 +10,7 @@
 #include "secondaryskill.h"
 #include "era.h"
 #include "era_landmarks.h"
-#include "era_rule_host.h"
-#include "era_rule_orders.h"
+#include "bridge.h"
 #include "era_visits.h"
 
 namespace Era {

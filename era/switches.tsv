@@ -49,7 +49,7 @@ levelCtrl	interface	-	-	era_levels.cpp:levelAutoConfirm
 levelFirst	interface	-	-	era_levels.cpp:skip	
 manyCapitols	limit	-	-	game.cpp:HasCapitol town.cpp:destroy_extra_capitol	One capitol for each player is the game's own limit. The switch only lifts it.
 extensionHeroes	limit	-	-	era_options.cpp:extensionHeroes	Who may be hired on a standalone map is a table of the game.
-mithril	limit	-	-	era_rule_orders.cpp:snapshotDay era_bank_rewards.cpp:BankPrizes era_rewards.cpp:describe era_trainer.cpp	The engine counts eight resources. The switch tells whether the last one exists: as a currency of plans, as a prize of banks and in the tools. What Mithril does and where it is found are rules. unbuilt, unseen in play
+mithril	limit	-	-	era_bank_rewards.cpp:BankPrizes era_rewards.cpp:describe era_trainer.cpp	The engine counts eight resources. The switch tells whether the last one exists: as a prize of banks and in the tools. What Mithril does and where it is found are rules. unbuilt, unseen in play
 captureSites	interface	-	-	era_sites.cpp era_world_map.cpp:objectOwner era_world_sites.cpp:objectClaim era_trainer.cpp:canEditTile	The engine keeps and draws the flags on the map, the small map and in a replay. Who claims a site, what it delivers and how far it sees are rules. unbuilt, unseen in play
 upgradeLoops	limit	-	-	era_balance.cpp:heroUpgrade	Which trainings the game accepts. A feature that swaps two creatures turns the loops off.
 coverOfDarkness	limit	-	-	game.cpp:GrowCoverOfDarkness	The original game's own building. The switch only turns it off. unbuilt, unseen in play

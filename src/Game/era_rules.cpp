@@ -23,7 +23,6 @@
 #include "era_magic.h"
 #include "era_skills.h"
 #include "era_creatures.h"
-#include "era_rule_orders.h"
 #include "era_beasts.h"
 #include "era_dwellings.h"
 #include "era_calendar.h"
@@ -475,7 +474,6 @@ void endTurn()
 {
     if (giCurPlayer < 0 || giCurPlayer >= kNumPlayers)
         return;
-    Rules::turn(giCurPlayer, false);
     Occasion rules(onTurnEnded, giCurPlayer);
     if (!rules.before(1100))
         return;
@@ -498,7 +496,6 @@ void startTurn(int player)
         if (!rules.before(13990))
             return;
     }
-    Rules::turn(player, true);
     if (!rules.before(13800))
         return;
     beastMorning(player);

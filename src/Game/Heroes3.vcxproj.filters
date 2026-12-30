@@ -486,13 +486,7 @@
     <ClCompile Include="era_rule_host.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_rule_orders.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_rule_progress.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_rule_world.cpp">
+    <ClCompile Include="era_services.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_rules.cpp">
@@ -1349,16 +1343,10 @@
     <ClInclude Include="..\..\include\Game\era_rounds.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_rule_events.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_rule_host.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_rule_orders.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_rule_world.h">
+    <ClInclude Include="..\..\include\Game\era_services.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_settings.h">

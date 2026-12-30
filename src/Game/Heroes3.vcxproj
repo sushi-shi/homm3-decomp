@@ -220,9 +220,7 @@
     <ClCompile Include="era_store.cpp" />
     <ClCompile Include="era_troops.cpp" />
     <ClCompile Include="era_rule_host.cpp" />
-    <ClCompile Include="era_rule_orders.cpp" />
-    <ClCompile Include="era_rule_progress.cpp" />
-    <ClCompile Include="era_rule_world.cpp" />
+    <ClCompile Include="era_services.cpp" />
     <ClCompile Include="era_rules.cpp" />
     <ClCompile Include="era_settings.cpp" />
     <ClCompile Include="era_sites.cpp" />
@@ -533,10 +531,8 @@
     <ClInclude Include="..\..\include\Game\era_guild.h" />
     <ClInclude Include="..\..\include\Game\era_restart.h" />
     <ClInclude Include="..\..\include\Game\era_rounds.h" />
-    <ClInclude Include="..\..\include\Game\era_rule_events.h" />
     <ClInclude Include="..\..\include\Game\era_rule_host.h" />
-    <ClInclude Include="..\..\include\Game\era_rule_orders.h" />
-    <ClInclude Include="..\..\include\Game\era_rule_world.h" />
+    <ClInclude Include="..\..\include\Game\era_services.h" />
     <ClInclude Include="..\..\include\Game\era_settings.h" />
     <ClInclude Include="..\..\include\Game\era_shop.h" />
     <ClInclude Include="..\..\include\Game\era_sites.h" />

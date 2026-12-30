@@ -1,66 +1,20 @@
 --!strict
--- A bound rule reads one snapshot and its own stored value.
--- Snapshots and plans are values. Event handlers may also use the context below.
+-- The context of an event handler, and the terms that adjust a number of a
+-- feature, see `measure`.
 local Id = require("./ids")
 
-export type Wallet = {read [Id.Resource]: number?}
-export type Army = {read [Id.Creature]: number?}
-export type Ranks = {read [Id.Skill]: number?}
-export type Gear = {read [Id.Item]: number?}
-export type Hero = {read level: number, read power: number, read mana: number, read maxMana: number, read skills: Ranks, read worn: Gear}
-export type Town = {read garrison: boolean, read guild: number, read schools: number}
-export type Party = Hero & {
-    read movement: number, read troops: Army, read experience: number,
-    read specialty: Id.Skill?, read town: Town?,
-}
-
--- The attachment identifies a scalar, a choice or a definite occurrence.
--- For an ability attribute the game supplies the unmodified number,
--- effective rank and level. A price can name both the unit and currency.
--- Unused counts, ranks and levels are zero.
+-- What a term can read: the unmodified number and the facts that the rule
+-- gave with it. Unused counts, ranks and levels are zero.
 export type Value = {
-    read base: number, read rank: number, read level: number, read hero: Hero?,
+    read base: number, read rank: number, read level: number,
     read creature: Id.Creature?, read resource: Id.Resource?, read quantity: number,
 }
--- An enabled currency appears in funds even at zero. A missing currency
--- is unavailable. A level limit of zero means the map has no limit.
-export type Day = {
-    read day: number, read players: number, read levelLimit: number,
-    read funds: Wallet, read income: Wallet, read hero: Party?,
-}
-export type Use<C> = Day & {read choice: C}
-export type Gain = {read before: number, read after: number}
-
--- Amounts and weights are integers. Rates and factors use basis points.
+-- Amounts are integers. Rates and factors use basis points.
 export type Term = {read op: "add" | "baseRate" | "scale" | "floor" | "cap", read n: number}
-export type Resource = {read op: "resource", read id: Id.Resource, read delta: number}
-export type Pool = {read op: "pool", read id: "mana" | "movement", read delta: number}
-export type Recruit = {read op: "recruit", read id: Id.Creature, read count: number}
-export type Advance = {read op: "advance", read id: Id.Track, read amount: number}
+export type Rule = {read initial: nil, read value: (Value, nil) -> Term?}
 
-export type World = Resource | Pool | Recruit | Advance
-export type Close = Resource | Pool | Advance
-export type Step<S, E> = {read save: S?, read effects: {read [number]: E}?}
-export type Weighted<T> = {read weight: number, read value: T?}
-export type Draw<T> = {read draw: {read [number]: Weighted<T>}}
-export type Decision<T> = T | Draw<T>
-export type Plan<S, E> = Decision<Step<S, E>>
-export type PlanFn<V, S, E> = (V, S) -> Plan<S, E>?
-
--- The active slots, filters, state owner and operations are narrowed by content.
--- The selection C is a finite list of legal alternatives, or nil for one command.
--- A choice only changes what the rule remembers.
-export type Rule<S = nil, C = nil> = {
-    read initial: S,
-    read value: ((Value, S) -> Decision<Term>?)?,
-    read use: PlanFn<Use<C>, S, World>?,
-    read dawn: PlanFn<Day, S, World>?,
-    read dusk: PlanFn<Day, S, Close>?,
-    read gain: PlanFn<Gain, S, Advance>?,
-}
-
--- Optional context for event handlers. Formula and plan evaluations have no
--- access to a live turn, its random stream or another feature's mutable state.
+-- Only handlers have this context. A term has no access to a live turn, its
+-- random stream or anything that a feature saved.
 export type Attribute = "cost" | "reward" | "power" | "chance" | "limit" | "duration" | "growth" | "health"
 export type Facts = {
     read of: string?, read rank: number?, read level: number?, read low: number?, read high: number?,

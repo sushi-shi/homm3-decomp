@@ -24,7 +24,7 @@ local function mine(q: G.Value): G.Term
 end
 
 -- The same Utopia level supplies the purse and all four dragon stacks.
-type Court = {gold: number, guards: G.Army}
+type Court = {gold: number, guards: {read [Id.Creature]: number?}}
 local courts: {Court} = {
     {gold = 25000, guards = {blackDragon = 3, goldDragon = 3, redDragon = 6, greenDragon = 6}},
     {gold = 45000, guards = {darknessDragon = 2, diamondDragon = 2, blackDragon = 4, goldDragon = 4}},

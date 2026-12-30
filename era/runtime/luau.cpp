@@ -110,50 +110,17 @@ Node read(lua_State* L, int index, int depth, unsigned& budget)
     case LUA_TSTRING: return Node(stringAt(L, at));
     case LUA_TTABLE: {
         Node node(Node::Table);
-        unsigned length = 0;
         lua_pushnil(L);
         while (lua_next(L, at)) {
-            if (lua_type(L, -2) == LUA_TNUMBER) {
-                int i = integerAt(L, -2);
-                require(node.fields.empty() && i > 0 && i <= MaxBranches, "invalid list key");
-                if (size_t(i) > node.items.size())
-                    node.items.resize(i);
-                node.items[i-1] = read(L, -1, depth+1, budget);
-                ++length;
-            } else {
-                const Text key = stringAt(L, -2);
-                require(!length && identifier(key), "invalid field " + key);
-                node.fields.emplace(key, read(L, -1, depth+1, budget));
-            }
+            const Text key = stringAt(L, -2);
+            require(identifier(key), "invalid field " + key);
+            node.fields.emplace(key, read(L, -1, depth+1, budget));
             lua_pop(L, 1);
         }
-        require(node.items.size() == length, "list has a hole");
         return node;
     }
     default:
         fail("only plain data may leave a rule");
-    }
-}
-
-void push(lua_State* L, const Node& n)
-{
-    switch (n.type) {
-    case Node::Nil: lua_pushnil(L); break;
-    case Node::Boolean: lua_pushboolean(L, n.number); break;
-    case Node::Integer: lua_pushinteger(L, n.number); break;
-    case Node::String: lua_pushlstring(L, n.text.data(), n.text.size()); break;
-    case Node::Table:
-        lua_createtable(L, int(n.items.size()), int(n.fields.size()));
-        for (auto& pair : n.fields) {
-            push(L, pair.second);
-            lua_setfield(L, -2, pair.first.c_str());
-        }
-        for (size_t i = 0; i < n.items.size(); ++i) {
-            push(L, n.items[i]);
-            lua_rawseti(L, -2, int(i+1));
-        }
-        lua_setreadonly(L, -1, true);
-        break;
     }
 }
 
@@ -199,8 +166,7 @@ int scalarText(lua_State* L)
 class Evaluation {
     const Session& session;
     const Binding* rule = nullptr;
-    const Call* call = nullptr;
-    const Node* prior = nullptr;
+    const TermView* view = nullptr;
     EventFrame frame;
     std::map<Text, int> imports, chunks, sdk, kept;
     unsigned instructions = 50000;
@@ -322,95 +288,21 @@ class Evaluation {
         return 1;
     }
 
-    void amounts(lua_State* L, const char* key, const char* kind, const int* counts, size_t enabled = 0)
+    void snapshot(lua_State* L, const TermView& v)
     {
-        const auto& names = session.catalog.at(kind);
-        lua_createtable(L, 0, 8);
-        for (size_t i = 0; i < names.size(); ++i) {
-            require(counts[i] >= 0, "negative snapshot amount");
-            if (counts[i] || i < enabled)
-                number(L, names[i].c_str(), counts[i]);
+        lua_createtable(L, 0, 6);
+        number(L, "base", v.base);
+        number(L, "quantity", v.amount.quantity);
+        if (v.amount.creature) {
+            lua_pushstring(L, session.catalog.at("Creature").at(v.amount.creature-1).c_str());
+            lua_setfield(L, -2, "creature");
         }
-        lua_setreadonly(L, -1, true);
-        lua_setfield(L, -2, key);
-    }
-
-    void hero(lua_State* L, const Facts& v, bool full)
-    {
-        if (!v.hero)
-            return;
-        const Party& h = v.party;
-        lua_createtable(L, 0, 7);
-        number(L, "level", h.level);
-        number(L, "power", h.power);
-        number(L, "mana", h.mana);
-        number(L, "maxMana", h.maxMana);
-        amounts(L, "skills", "Skill", h.skills);
-        amounts(L, "worn", "Item", h.worn);
-        if (full) {
-            number(L, "movement", h.movement);
-            number(L, "experience", h.experience);
-            if (unsigned(h.specialty) < Skills) {
-                lua_pushstring(L, session.catalog.at("Skill")[h.specialty].c_str());
-                lua_setfield(L, -2, "specialty");
-            }
-            if (h.inTown) {
-                lua_createtable(L, 0, 3);
-                lua_pushboolean(L, h.garrison);
-                lua_setfield(L, -2, "garrison");
-                number(L, "guild", h.guild);
-                number(L, "schools", h.schools);
-                lua_setreadonly(L, -1, true);
-                lua_setfield(L, -2, "town");
-            }
-            amounts(L, "troops", "Creature", h.troops);
+        if (v.amount.resource) {
+            lua_pushstring(L, session.catalog.at("Resource").at(v.amount.resource-1).c_str());
+            lua_setfield(L, -2, "resource");
         }
-        lua_setreadonly(L, -1, true);
-        lua_setfield(L, -2, "hero");
-    }
-
-    void snapshot(lua_State* L, const Trigger& binding, const Facts& v)
-    {
-        lua_createtable(L, 0, 7);
-        switch (binding.moment) {
-        case Value:
-            number(L, "base", v.base);
-            number(L, "quantity", v.amount.quantity);
-            if (v.amount.creature) {
-                lua_pushstring(L, session.catalog.at("Creature").at(v.amount.creature-1).c_str());
-                lua_setfield(L, -2, "creature");
-            }
-            if (v.amount.resource) {
-                lua_pushstring(L, session.catalog.at("Resource").at(v.amount.resource-1).c_str());
-                lua_setfield(L, -2, "resource");
-            }
-            number(L, "level", v.party.level);
-            number(L, "rank", v.rank);
-            hero(L, v, false);
-            break;
-        case Use:
-            require(unsigned(v.day.choice) < unsigned(std::max(1, binding.choiceCount)), "unavailable choice");
-            if (binding.choiceCount) {
-                lua_pushstring(L, binding.choices[v.day.choice]);
-                lua_setfield(L, -2, "choice");
-            }
-            [[fallthrough]];
-        case Dawn: case Dusk:
-            require(v.day.day > 0, "invalid day");
-            number(L, "day", v.day.day);
-            number(L, "players", v.day.players);
-            number(L, "levelLimit", v.day.levelLimit);
-            amounts(L, "funds", "Resource", v.day.funds, v.day.mithril ? Resources : Resources-1);
-            amounts(L, "income", "Resource", v.day.income);
-            hero(L, v, true);
-            break;
-        case Gain:
-            require(v.before >= 0 && v.after > v.before, "expected a positive earned interval");
-            number(L, "before", v.before);
-            number(L, "after", v.after);
-            break;
-        default: fail("unknown method");
-        }
+        number(L, "level", v.level);
+        number(L, "rank", v.rank);
         lua_setreadonly(L, -1, true);
     }
 
@@ -470,28 +362,13 @@ class Evaluation {
             lua_rawgetfield(L, -1, e.rule->member.c_str());
         }
         require(lua_istable(L, -1), "expected a Rule");
-        unsigned budget = 65536;
-        if (!e.call) {
-            std::set<Moment> found;
-            lua_pushnil(L);
-            while (lua_next(L, -2)) {
-                Text key = stringAt(L, -2);
-                if (key != "initial") {
-                    Moment m = Moment(lookup(methods, key, "method"));
-                    require(lua_isfunction(L, -1), "expected a rule function");
-                    found.insert(m);
-                }
-                lua_pop(L, 1);
-            }
-            require(found == e.rule->methods, e.rule->name + " method declarations differ from its exports");
-            lua_rawgetfield(L, -1, "initial");
-        } else {
-            const Trigger& t = e.session.triggers.at(e.call->trigger);
-            lua_rawgetfield(L, -1, methods[t.moment]);
-            e.snapshot(L, t, e.call->view);
-            push(L, *e.prior);
-            lua_call(L, 2, 1);
-        }
+        lua_rawgetfield(L, -1, "value");
+        require(lua_isfunction(L, -1), e.rule->name + " needs a function called value");
+        if (!e.view)
+            return 0;
+        e.snapshot(L, *e.view);
+        lua_call(L, 1, 1);
+        unsigned budget = 16;
         e.result = read(L, -1, 0, budget);
         return 0;
     }
@@ -522,11 +399,10 @@ class Evaluation {
 public:
     explicit Evaluation(const Session& s) : session(s), frame{s} {}
 
-    Node plan(const Binding& binding, const Call* request, const Node& state)
+    Node term(const Binding& binding, const TermView* request)
     {
         rule = &binding;
-        call = request;
-        prior = &state;
+        view = request;
         evaluate();
         return std::move(result);
     }
@@ -609,8 +485,8 @@ Text compile(const Text& source)
     return builder.getBytecode();
 }
 
-Node run(const Session& s, const Binding& b, const Call* call, const Node& state)
+Node run(const Session& s, const Binding& b, const TermView* view)
 {
-    return Evaluation(s).plan(b, call, state);
+    return Evaluation(s).term(b, view);
 }
 }

@@ -16,9 +16,7 @@ execute_process(COMMAND "${Python3_EXECUTABLE}" "${era_root}/schema.py" "${era_g
 
 set(era_sources
   era_rule_host.cpp
-  era_rule_orders.cpp
-  era_rule_world.cpp
-  era_rule_progress.cpp
+  era_services.cpp
   era_world_api.cpp
   era_world_game.cpp
   era_world_hero.cpp

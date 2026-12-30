@@ -25,10 +25,7 @@ std::string ruleBookText(unsigned& count)
     if (!api)
         return "No rule profile is active.";
     std::string text;
-    bool training = api->game->handles(api->session, onHeroServices) != 0;
-    for (unsigned k = 0; k < api->triggerCount; ++k)
-        training |= api->triggers[k].source == Rules::Training;
-    if (training)
+    if (api->game->handles(api->session, onHeroServices))
         text += "{Training}  Click the experience icon on a hero's sheet.\n";
     for (;;) {
         const char* header;

@@ -80,7 +80,6 @@ void startTurn(int player);
 // the game has to reverse may impose a lower ceiling.
 int primaryCap();
 int primaryRoom(const hero* who, int primary, int limit = 249);
-int studyBuildings(const town* site, int& guild);
 int hillFort(int type);
 int hitPointBonus(const hero* owner, int type, int original);
 void tentHealing(const hero* owner, int count, int& low, int& high);

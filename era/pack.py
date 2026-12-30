@@ -82,32 +82,6 @@ def types(catalog):
     return ("\n".join(sdk) + "\n").encode()
 
 
-def state_type(shape, catalog):
-    if shape is None:
-        return "nil"
-    if shape == "boolean":
-        return "boolean"
-    if type(shape) is str and shape in catalog:
-        return f"Id.{shape}"
-    if type(shape) is list:
-        require(shape and all(type(k) is str and ID.fullmatch(k) for k in shape), "state alternatives")
-        return union(shape)
-    require(type(shape) is dict and shape, "unknown state schema")
-    if shape.keys() == {"int"}:
-        return "number"
-    if shape.keys() == {"oneOf"}:
-        return " | ".join("(" + state_type(v, catalog) + ")" for v in shape["oneOf"])
-    if shape.keys() == {"array", "limit"}:
-        return "{read [number]: " + state_type(shape["array"], catalog) + "}"
-    if shape.keys() == {"map", "of"}:
-        require(shape["map"] in catalog, "unknown state key type")
-        return "{read [Id." + shape["map"] + "]: (" + state_type(shape["of"], catalog) + ")?}"
-    require(shape.keys() == {"record"} and type(shape["record"]) is dict and shape["record"], "unknown state shape")
-    require(all(ID.fullmatch(k) for k in shape["record"]), "invalid state key")
-    return "{" + ", ".join("read " + k + ": " + state_type(v, catalog)
-                           for k, v in shape["record"].items()) + "}"
-
-
 def subscriptions(feature, table):
     """Expand short event bindings to one unambiguous representation in the pack."""
     require(type(table) is dict and table, f"{feature} needs named events")
@@ -127,11 +101,10 @@ def subscriptions(feature, table):
     return entries
 
 
-def declarations(modules, catalog):
-    # Check the consumer's narrower choice type against the actual exported
-    # function. Optional Rule fields alone would accept a misspelled method.
+def declarations(modules):
+    # Check each function that the features name against its type.
     checks = []
-    needs_ids = needs_events = needs_rules = False
+    needs_events = needs_rules = False
     for name, content in modules.items():
         for event in content.get("events", []):
             path, dot, member = event["rule"].partition(".")
@@ -146,27 +119,14 @@ def declarations(modules, catalog):
                 continue
             path, dot, member = rule["rule"].partition(".")
             require(not dot or ID.fullmatch(member), f"{name} unknown rule {rule['rule']}")
-            state = state_type(rule.get("state"), catalog)
-            choices = set()
-            for at in rule["at"]:
-                choices.update(at.get("choices", {}))
-            require(all(ID.fullmatch(c) for c in choices), f"{name} invalid choice")
-            selected = union(sorted(choices)) if choices else "nil"
-            # A single use method can serve both menus and plain commands.
-            # Other stages, such as mastery, never call that method.
-            if selected != "nil" and any("label" in at for at in rule["at"]):
-                selected += " | nil"
-            needs_ids |= "Id." in state or "Id." in selected
             needs_rules = True
             checks.extend([f"-- {name}", "do", f'    local source = require("./{path.split("/", 1)[1]}")',
-                           f"    local _contract: G.Rule<{state}, {selected}> = source{dot}{member}", "end"])
+                           f"    local _contract: G.Rule = source{dot}{member}", "end"])
     header = ["--!strict"]
     if needs_rules:
         header.append('local G = require("./api/game")')
     if needs_events:
         header.append('local E = require("./api/events")')
-    if needs_ids:
-        header.append('local Id = require("./api/ids")')
     return "\n".join(header + checks) + "\n"
 
 
@@ -362,7 +322,7 @@ def sdk_sources(modules):
     }
     for name in LIBRARIES:
         files[name] = read(ROOT / "api" / (name + ".luau"))
-    return catalog, files
+    return files
 
 
 def write_sdk(roots, files):
@@ -382,13 +342,13 @@ def stage(staged, additions=(), *, compiler=None, base=ROOT, sdk=False, developm
     programs, modules = collect(roots, development=development, packages=packages)
     selectable = {name: m for name, m in modules.items() if "with" not in m}
     profiles = presets(base, selectable)
-    catalog, generated = sdk_sources(modules)
+    generated = sdk_sources(modules)
     for scope, features in packages.items():
         folder = staged / scope
         (folder / "api").mkdir(parents=True)
         for name, source in generated.items():
             (folder / "api" / (name + ".luau")).write_bytes(source)
-        (folder / "contracts.luau").write_text(declarations(features, catalog), encoding="utf-8")
+        (folder / "contracts.luau").write_text(declarations(features), encoding="utf-8")
     for name, src in programs.items():
         path = staged / (name + ".luau")
         path.parent.mkdir(exist_ok=True)
@@ -442,7 +402,7 @@ def main():
             require(not args.development, "the public SDK excludes editor tools")
             roots = [args.source.resolve(), *args.add]
             _, modules = collect(roots)
-            _, files = sdk_sources(modules)
+            files = sdk_sources(modules)
             if not args.plan:
                 write_sdk(roots, files)
             return

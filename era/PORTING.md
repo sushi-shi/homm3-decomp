@@ -46,15 +46,10 @@ its row, or the build stops.
 
 ## Bindings
 
-An older mechanism than the events is still in use: the `bindings` of a
-feature, whose rules return a plan that C++ carries out, see
-[PLANS.md](PLANS.md). [bindings.tsv](bindings.tsv) has a row for each place
-where one of them is attached, apart from the `attribute` terms. A binding
-has moved when a handler on an ordinary hook does the work with commands and
-keeps its state in named fields. Its row then says `moved` and names the
-hook. When the last user of a kind is gone, its part of `era_rule_*.cpp`, of
-[rule_api.h](rule_api.h), of [game.luau](rules/api/game.luau) and of the
-linker goes too.
+A mechanism older than the events let the `bindings` of a feature return a plan
+that C++ carried out. All of them have moved, and the engine that ran them is
+gone. [bindings.tsv](bindings.tsv) names the hook of each. What is left of the
+bindings are the [terms](TERMS.md) that adjust a number of another feature.
 
 ## Adding to the interface
 

@@ -3,31 +3,7 @@
 
 namespace Era::Rules {
 namespace {
-constexpr const char* owners[] = {
-    "none", "hero"
-};
-constexpr const char* sources[] = {
-    "mastery", "experience", "recovery", "price",
-    "training",
-    "service", "closeHero",
-    "gain", "attribute"
-};
-constexpr Moment moments[] = {
-    Value, Value, Value, Value,
-    Use, Dawn, Dusk, Gain, Value
-};
-static_assert(std::size(owners) == Owners && std::size(sources) == Sources && std::size(moments) == Sources);
-static_assert(std::size(methods) == Moments && std::size(operations) == Operations && std::size(terms) == Numerics);
-
-bool legal(Moment when, Operation op)
-{
-    switch (when) {
-    case Dawn: return op == Resource || op == Pool || op == Recruit || op == Advance;
-    case Dusk: return op == Resource || op == Pool || op == Advance;
-    case Gain: return op == Advance;
-    default: return false;
-    }
-}
+static_assert(std::size(terms) == Numerics);
 
 // The launcher and the game use the same optional second line. Retain
 // the JSON for the active selection so the rule book follows the linked
@@ -63,13 +39,10 @@ uint64_t contentId(uint64_t seed, const Node& node)
     return seed;
 }
 
-// The linker has already consumed and checked the presentation. Only drop
-// wording at these exact positions. A mod's state field named "label" is
-// still gameplay, as are the keys for choices passed to a Luau function.
+// Keep the callable names of the messages and their parameter types.
+// Translated prose can change without invalidating the player's saves.
 uint64_t gameplayId(uint64_t seed, Node feature)
 {
-    // Keep the callable names and parameter types. Translated prose can
-    // change without invalidating the player's saves.
     if (feature.has("messages")) {
         for (auto& [name, group] : feature.fields.at("messages").fields) {
             if (group.has("pieces") && group.at("pieces").fields.empty())
@@ -79,143 +52,20 @@ uint64_t gameplayId(uint64_t seed, Node feature)
                     phrase.second.fields.erase("pieces");
         }
     }
-    if (feature.has("bindings")) {
-        for (auto& binding : feature.fields.at("bindings").items) {
-            for (auto& trigger : binding.fields.at("at").items) {
-                if (trigger.has("label"))
-                    trigger.fields.at("label").text.clear();
-                if (trigger.has("choices"))
-                    for (auto& entry : trigger.fields.at("choices").fields)
-                        entry.second.text.clear();
-            }
-        }
-    }
     return contentId(seed, feature);
 }
 
-using Dependencies = std::array<std::set<int>, Tracks>;
-
-void visit(Dependencies& graph, int track, std::set<int>& active)
-{
-    require(active.insert(track).second, "progression cycle");
-    for (int next : graph[track])
-        visit(graph, next, active);
-    graph[track].clear();
-    active.erase(track);
-}
-
-void offer(const Node& n, Trigger& t)
-{
-    if (n.has("choices")) {
-        require(!n.has("label"), "give labels to the individual choices");
-        const auto& choices = n.at("choices").fields;
-        require(!choices.empty() && choices.size() <= MaxChoices, "invalid choice count");
-        for (const auto& [id, label] : choices) {
-            copy(t.choices[t.choiceCount], id);
-            copy(t.labels[t.choiceCount], label.string());
-            ++t.choiceCount;
-        }
-    } else {
-        copy(t.labels[0], n.at("label").string());
-    }
-    require(t.labels[0][0], "a menu command needs a label");
-}
-
-void filter(const Session& session, const Node& n, Trigger& t)
-{
-    n.record({"on", "skill", "worn", "rank", "object", "track",
-              "living", "choices", "label", "allow",
-              "stat", "controller", "of"});
-    t.source = Source(lookup(sources, n.at("on").string(), "source"));
-    t.moment = moments[t.source];
-    if (n.has("controller")) {
-        require(t.moment == Dawn || t.moment == Dusk || t.source == Training,
-                "controller requires a daily owner or training order");
-        const auto& kind = n.at("controller").string();
-        require(kind == "computer" || kind == "human", "unknown player controller");
-        t.controller = kind == "human" ? HumanController : ComputerController;
-    }
-    t.stat = -1;
-    require(n.has("stat") == (t.source == Attribute), "attribute terms must name a stat");
-    require(t.source == Attribute || !n.has("of"), "only an attribute can target another ability");
-    if (t.source == Attribute) {
-        n.record({"on", "stat", "of", "allow"});
-        require(t.owner == Stateless, "an ability attribute cannot read private state");
-        t.stat = lookup(attributes, n.at("stat").string(), "ability attribute");
-    }
-    auto ref = [&](const char* name, const char* kind) {
-        return n.has(name) ? session.id(kind, n.at(name).string()) : -1;
-    };
-    t.skill = ref("skill", "Skill");
-    t.worn = ref("worn", "Item");
-    t.track = ref("track", "Track");
-    t.rank = n.has("rank") ? n.at("rank").integer(0, 100) : 0;
-    require(n.has("object") == (t.source == Experience), "a lesson on the map names its object");
-    require(!n.has("object") || n.at("object").string() == "learningStone", "unsupported map object");
-    t.living = n.has("living") && n.at("living").flag();
-    require(t.skill < 0 || !n.has("rank"), "rank already comes from a learned skill");
-    require((t.moment == Gain) == (t.track >= 0), "gain requires one track");
-    const bool party = t.source == Service || t.source == CloseHero || t.source == Training;
-    require(!t.living || party, "a living filter needs a party");
-    if (t.moment == Use)
-        offer(n, t);
-    else
-        require(!n.has("choices") && !n.has("label"), "only use accepts choices");
-}
-
-Grant grants(const Session& session, const Trigger& t, const Node& row, Dependencies& graph)
-{
-    Grant grant;
-    const Node& allowed = row.at("allow");
-    for (const auto& [name, refs] : allowed.fields) {
-        if (name == "draw") {
-            grant.draw = refs.flag();
-        } else if (name == "save") {
-            require(t.moment != Value && t.owner != Stateless, "no writable state");
-            grant.save = refs.flag();
-        } else if (t.moment == Value) {
-            refs.flag();
-            grant.terms.insert(Numeric(lookup(terms, name, "term")));
-        } else {
-            const Operation op = Operation(lookup(operations, name, "effect"));
-            require(legal(t.moment, op), name + " is unavailable at " + methods[t.moment]);
-            auto add = [&](int id) {
-                require(grant.effects.emplace(op, id).second, "repeated " + name + " grant");
-                if (op == Advance) {
-                    require(id != Level, "levels are derived from experience");
-                    if (t.moment == Gain)
-                        graph[t.track].insert(id);
-                }
-            };
-            if (op == Recruit && refs.type == Node::String) {
-                require(refs.string() == "party" && t.source == Service,
-                        "a party grant needs an on-map army");
-                add(-1);
-            } else {
-                for (const auto& id : refs.list(256))
-                    add(session.id(references[op], id.string()));
-            }
-        }
-    }
-    require(!grant.terms.empty() || !grant.effects.empty() || grant.save, "empty authority");
-    if (t.moment == Use)
-        require(!grant.draw, "a choice has one outcome");
-    if (t.moment == Value)
-        require(!grant.draw, "a quantity is definite");
-    return grant;
-}
-
+// Which attribute of which feature a binding adjusts, -1 for one that is off.
 struct Modifier {
     Text target;
     Metric stat;
-    int trigger;
+    int term;
 };
 
-void bind(Session& s, const File& file, const Node& row, Dependencies& graph,
-          std::set<Text>& names, std::vector<Modifier>& modifiers)
+void bind(Session& s, const File& file, const Node& row, std::set<Text>& names, std::vector<Modifier>& modifiers)
 {
     const auto& feature = file.name;
-    row.record({"name", "rule", "term", "owner", "state", "at"});
+    row.record({"name", "rule", "term", "at"});
     Binding rule;
     require(row.has("rule") != row.has("term"), "select one script or passive term");
     if (row.has("term")) {
@@ -223,6 +73,7 @@ void bind(Session& s, const File& file, const Node& row, Dependencies& graph,
         term.record({"op", "n"});
         rule.name = feature + "." + row.at("name").string();
         rule.constant = Term{Numeric(lookup(terms, term.at("op").string(), "term")), term.at("n").integer(), rule.name};
+        resolve(1, INT_MIN, INT_MAX, {*rule.constant});
     } else {
         const auto& path = row.at("rule").string();
         auto split = path.find('.');
@@ -234,45 +85,28 @@ void bind(Session& s, const File& file, const Node& row, Dependencies& graph,
         require(s.programs.count(rule.file), "unknown behavior " + path);
         const auto local = path.substr(path.rfind('/') + 1);
         rule.name = feature + "." + (row.has("name") ? row.at("name").string() : local);
+        run(s, rule, nullptr);
     }
     require(!row.has("name") || identifier(row.at("name").string()), "invalid attachment name");
     require(names.insert(rule.name).second, "duplicate attachment " + rule.name);
-    if (row.has("owner"))
-        rule.owner = Owner(lookup(owners, row.at("owner").string(), "owner"));
-    rule.shape = Shape::read(row.get("state"), s.catalog);
-    require((rule.owner != Stateless) == row.has("state"), "state requires an owner and type");
-    bool saves = false;
-    std::set<std::tuple<Source, int, int, Text>> seen;
+    std::set<std::pair<Text, int>> seen;
     for (const Node& n : row.at("at").list(32)) {
-        Trigger t{};
-        t.binding = int(s.bindings.size());
-        t.owner = rule.owner;
-        copy(t.name, rule.name);
-        filter(s, n, t);
-        Text target;
-        if (t.source == Attribute) {
-            target = n.has("of") ? n.at("of").string() : feature;
-            modifiers.push_back({target, Metric(t.stat), file.enabled ? int(s.triggers.size()) : -1});
-        }
-        require(seen.emplace(t.source, t.track, t.stat, target).second,
-                "duplicate trigger in " + rule.name);
-        Grant grant;
-        if (rule.constant) {
-            require(t.moment == Value && !n.has("allow"), "invalid passive term attachment");
-            grant.terms.insert(rule.constant->op);
-            resolve(1, INT_MIN, INT_MAX, {*rule.constant});
-        } else {
-            grant = grants(s, t, n, graph);
-        }
-        saves |= grant.save;
-        rule.methods.insert(t.moment);
-        s.grants.push_back(std::move(grant));
-        s.triggers.push_back(t);
+        n.record({"on", "stat", "of", "allow"});
+        require(n.at("on").string() == "attribute", "a binding adjusts an attribute, write a handler for " + n.at("on").string());
+        const int stat = lookup(attributes, n.at("stat").string(), "ability attribute");
+        const Text target = n.has("of") ? n.at("of").string() : feature;
+        require(seen.emplace(target, stat).second, "duplicate attribute in " + rule.name);
+        rule.granted.clear();
+        require(n.has("allow") != rule.constant.has_value(), "a rule says which terms it may return");
+        if (n.has("allow"))
+            for (const auto& [name, granted] : n.at("allow").fields) {
+                granted.flag();
+                rule.granted.insert(Numeric(lookup(terms, name, "term")));
+            }
+        require(rule.constant || !rule.granted.empty(), "empty authority");
+        modifiers.push_back({target, Metric(stat), file.enabled ? int(s.bindings.size()) : -1});
+        s.bindings.push_back(rule);
     }
-    require(saves == (rule.owner != Stateless), "state has no writer");
-    if (!rule.constant)
-        rule.initial = rule.shape.encode(run(s, rule, nullptr, {}));
-    s.bindings.push_back(std::move(rule));
 }
 }
 
@@ -280,11 +114,10 @@ Session::Session(std::vector<File> files) : game(*this)
 {
     catalog = {
 #include "rule_names.inc"
-        {"Pool", {"mana", "movement"}}
     };
     require(catalog.at("Creature").size() == Creatures && catalog.at("Item").size() == Items &&
-            catalog.at("Skill").size() == Skills && catalog.at("Resource").size() == Resources &&
-            catalog.at("Track").size() == Tracks, "inconsistent engine catalogue");
+            catalog.at("Skill").size() == Skills && catalog.at("Resource").size() == Resources,
+            "inconsistent engine catalogue");
     // A shared module is a pack-local listener group, never a global switch.
     // It accompanies only its own root and gets no entry in the launcher.
     std::set<Text> selected, selectable, switches;
@@ -312,7 +145,6 @@ Session::Session(std::vector<File> files) : game(*this)
         return std::tie(a.name, a.feature) < std::tie(b.name, b.feature);
     });
     std::map<Text,Node> content;
-    // Saved enum values and map keys use positions in the engine catalog.
     identity = fingerprint(14695981039346656037ULL, schemaMarker);
     for (const auto& f : files) {
         identity = fingerprint(identity, f.name);
@@ -324,8 +156,8 @@ Session::Session(std::vector<File> files) : game(*this)
             if (!f.feature) {
                 programs.emplace(f.name, compile(*f.source));
             } else {
-                // Both plans and event handlers may import a phrase from a
-                // different feature, including one later in the file order.
+                // A handler may import a phrase from a different feature,
+                // including one later in the file order.
                 auto& definition = content[f.name];
                 definition = literal(*f.source);
                 if (definition.has("messages"))
@@ -335,8 +167,6 @@ Session::Session(std::vector<File> files) : game(*this)
             fail(f.name + " " + e.what());
         }
     }
-    Dependencies graph;
-    graph[Xp].insert(Level);
     std::set<Text> keys;
     auto& exclusive = game.providers;
     std::vector<Handler> handlers;
@@ -381,15 +211,12 @@ Session::Session(std::vector<File> files) : game(*this)
                 if (f.enabled && !exclusive.emplace(role, f.name).second)
                     fail("conflicting " + role + " providers " + exclusive.at(role) + " and " + f.name);
             }
-            const auto prior = bindings.size(), installed = triggers.size();
-            Dependencies local = f.enabled ? graph : Dependencies{};
-            local[Xp].insert(Level);
+            const auto prior = bindings.size();
             if (data.has("bindings"))
                 for (const Node& row : data.at("bindings").list(64))
-                    bind(*this, f, row, local, keys, modifiers);
-            require(bindings.size() <= 1024 && triggers.size() <= 2048, "too many attachments");
+                    bind(*this, f, row, keys, modifiers);
+            require(bindings.size() <= 2048, "too many attachments");
             if (f.enabled) {
-                graph = local;
                 game.enabled.insert(f.name);
                 if (!f.shared)
                     features.push_back({f.name, featureHeader(*f.source)});
@@ -397,19 +224,14 @@ Session::Session(std::vector<File> files) : game(*this)
                 // Check the whole pack at link time, even when the profile
                 // picks a different provider. Keep only the selected rules.
                 bindings.resize(prior);
-                triggers.resize(installed);
-                grants.resize(installed);
             }
-            std::set<int> active;
-            for (int i = 0; i < Tracks; ++i)
-                visit(local, i, active);
             identity = gameplayId(identity, std::move(data));
         } catch (const std::exception& e) {
             fail(f.name + " " + e.what());
         }
     }
     for (const auto& m : modifiers)
-        game.attach(m.target, m.stat, m.trigger);
+        game.attach(m.target, m.stat, m.term);
     installEvents(*this, handlers);
     game.link();
 }

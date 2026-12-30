@@ -1,11 +1,9 @@
 #ifndef ERA_RULE_API_H
 #define ERA_RULE_API_H
 
-#include "era_choices.h"
-
-// Private game/DLL boundary. Only api/game.luau is visible to an author.
-// The game owns identities, eligibility, costs and the final world projection.
-// The DLL runs pure rules, resolves distributions and owns their typed records.
+// Private game/DLL boundary. Nothing of it is visible to an author. The game
+// opens a session for the menu and one for a scenario, and everything that a
+// rule reads or changes goes through NativeGame in bridge.h.
 #ifndef _WIN32
 #ifndef __cdecl
 #define __cdecl
@@ -17,134 +15,14 @@ namespace Era {
 struct Error;
 struct NativeGame;
 namespace Rules {
-enum {
-    Resources = 8, Skills = 28, Creatures = 197, Items = 171, ArmySize = 7,
-    MaxChoices = 16, MaxCalls = 64, MaxBranches = 256, MaxEffects = 32,
-    MaxState = 4096, MaxSave = 4 * 1024 * 1024
-};
-
-enum Moment { Value, Use, Dawn, Dusk, Gain, Moments };
-enum Controller { EitherController, HumanController, ComputerController };
-enum Owner { Stateless, Hero, Owners };
-enum Source {
-    Mastery, Experience, Recovery, Price,
-    Training,
-    Service, CloseHero,
-    Earned, Attribute, Sources
-};
-// A named ability owns a subset of these numerical attributes. Their
-// values have no write authority. Chance uses basis points.
-enum Metric { Cost, Reward, Power, Chance, Limit, Duration, Growth, Health, Metrics };
-enum Operation { Resource, Pool, Recruit, Advance, Operations };
-enum PoolId { Mana, Movement };
-enum Track {
-    Xp = CatalogTrackExperience, Level = CatalogTrackLevel, AttackPoints = CatalogTrackAttack,
-    DefensePoints = CatalogTrackDefense, PowerPoints = CatalogTrackPower, KnowledgePoints = CatalogTrackKnowledge,
-    Tracks = CatalogTrackNamesCount
-};
-
-// A trigger describes a real attachment. A negative filter means unrestricted.
-// Indices, source and ownership are internal. No handle or slot reaches Luau.
-struct Trigger {
-    int binding;
-    Moment moment;
-    Owner owner;
-    Source source;
-    int skill, worn, track, stat;
-    int rank, living;
-    Controller controller;
-    int choiceCount;
-    char name[96];
-    char choices[MaxChoices][33];
-    char labels[MaxChoices][96];
-};
-
-struct Party {
-    int level, power, mana, maxMana, movement;
-    int experience, specialty;
-    int inTown, garrison, guild, schools;
-    int skills[Skills], worn[Items], troops[Creatures];
-};
-
-struct DayView {
-    int day, funds[Resources], income[Resources];
-    int players, levelLimit, mithril;
-    int choice;
-};
-
-// Optional catalog entries are one-based here so an empty snapshot
-// can be zero-initialized by both compilers.
-struct Amount {
-    int creature, resource, quantity;
-};
-
-struct Facts {
-    int hero;
-    Party party;
-    int base, rank;
-    Amount amount;
-    DayView day;
-    int before, after;
-};
-
-// Construct with zero initialization. The engine stamps a subject separately
-// from the owner, e.g. two heroes serving the same treasury.
-struct Call {
-    int trigger;
-    unsigned owner, subject;
-    Facts view;
-};
-
-struct Batch {
-    const Call* calls;
-    unsigned count;
-    int minimum, maximum; // native bounds for a single quantity
-};
-
-struct Effect {
-    int call;
-    Operation op;
-    int id, amount;
-};
-
-// All pointers below belong to the quote until discard. The game checks every
-// reachable outcome, including the empty ones, before asking for a commit.
-struct Branch {
-    int value;
-    double probability; // presentation and AI only
-    unsigned count;
-    const Effect* effects;
-};
-
-struct Quote {
-    void* token;
-    unsigned count;
-    const Branch* branches;
-};
-
-enum Receipt { Stale = -1, AlreadyAccepted = -2, Refused = -3 };
-
 // No allocations, callbacks or exception objects cross the compiler boundary.
-// The game checks its actor, native costs and capacity again before accept.
-// A successful accept returns an index into this quote, including index zero.
 struct Api {
     void* session;
     void (__cdecl *close)(void*);
     int (__cdecl *setting)(void*, const char*);
-    unsigned triggerCount;
-    const Trigger* triggers;
-    int (__cdecl *prepare)(void*, const Batch*, Quote*, Error*);
-    int (__cdecl *accept)(void*, const Batch*, Quote*, Error*);
-    void (__cdecl *discard)(Quote*);
-    void (__cdecl *start)(void*, unsigned seed);
-    int (__cdecl *save)(void*, void*, unsigned, Error*);
-    int (__cdecl *load)(void*, const void*, unsigned, Error*);
-    void (__cdecl *expire)(void*, Owner, unsigned identity);
-    // Only the native menu for the principal can ask for its own choice
-    // label or switch state.
-    int (__cdecl *describe)(void*, unsigned trigger, unsigned identity, char*, unsigned capacity);
+    // Two words that differ for another pack and for other features.
+    void (__cdecl *mark)(void*, unsigned*);
     const NativeGame* game;
-    int (__cdecl *measure)(void*, const char*, Metric, int, int, int, int, int, const Amount*, Error*);
 };
 typedef int (__cdecl *OpenRules)(unsigned schema, unsigned size, const char* pack, const char* profile,
                                  unsigned length, Api* api, Error* error);

@@ -37,7 +37,7 @@ local function treasure(q: G.Value): G.Term
     return {op = "add", n = 100 * q.level}
 end
 
-local function formula(value: (G.Value, nil) -> G.Decision<G.Term>?): G.Rule
+local function formula(value: (G.Value, nil) -> G.Term?): G.Rule
     return {initial = nil, value = value}
 end
 

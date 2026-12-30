@@ -24,7 +24,7 @@
 #include "era_buttons.h"
 #include "era_classes.h"
 #include "era_hooks.h"
-#include "era_rule_events.h"
+#include "era_services.h"
 #include "era_troop_view.h"
 #include "era_sites.h"
 #include "era_calendar.h"
@@ -2110,7 +2110,6 @@ void hero::CheckLevel()
     }
     Level = new_level;
     if (Level > old_level) {
-        Era::Rules::gainedLevels(*this, old_level);
         Era::lookAround(this);
     }
 }
@@ -2438,7 +2437,7 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
     case EXPERIENCE_TEXT_ID:
     case EXPERIENCE_ICON_ID:
         strcpy(gText, cHeroScreen[HERO_TEXT_EXPERIENCE]);
-        if (Era::Rules::trainingOffered(gpHVHero))
+        if (Era::servicesOffered(gpHVHero))
             strcat(gText, "  (Click the icon for training)");
         break;
 
@@ -3314,7 +3313,7 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                     holding_artifact.type == eArtifactNone) {
                     const i32 modifiers = (msg.qualifier | gpInputManager->GetCurrQuals()) &
                         (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT);
-                    if (!modifiers && Era::Rules::training(*gpHVHero)) {
+                    if (!modifiers && Era::offerServices(*gpHVHero)) {
                         SetupHeroView();
                         DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                         break;
@@ -3476,15 +3475,7 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
                 if (holding_artifact.type == eArtifactNone &&
                     Era::findSkillItem(msg.codeY, skillIndex, skillPart) &&
                     m_visibleSkills[skillIndex].current(gpHVHero)) {
-                    const bool icon = skillPart == Era::SkillPartPicture;
                     i32 skill = m_visibleSkills[skillIndex].skill;
-                    // The services of the hero can train the skill.
-                    if (icon && !rightMouse && !(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_ALT)) &&
-                        gpHVHero->playerOwner == gpGame->GetLocalPlayerGamePos() &&
-                        Era::Rules::trainingOffered(gpHVHero) && Era::Rules::training(*gpHVHero, skill)) {
-                        SetupHeroView();
-                        break;
-                    }
                     strcpy(gText, Era::skillText(gpHVHero,skill));
                     NormalDialog(gText,
                                  rightMouse ? NORMAL_DIALOG_POPUP
@@ -4890,7 +4881,6 @@ i32 hero::GiveExperience(i32 howMuch, i32 bCheckLevel,
                          bool show_cap_window)
 {
     i32 origLev = Level;
-    const i32 beforeExperience = experience;
     i32 maxLevel=Era::levelCap();
     if (maxLevel > MAP_NO_HERO_LEVEL_LIMIT) {
         i32 cap=GetExperience(maxLevel);
@@ -4900,7 +4890,6 @@ i32 hero::GiveExperience(i32 howMuch, i32 bCheckLevel,
             Era::gained(*this, room);
             if (experience < cap) {
                 experience = cap;
-                Era::Rules::gainedExperience(*this, beforeExperience);
                 if (bCheckLevel)
                     CheckLevel();
             }
@@ -4922,7 +4911,6 @@ i32 hero::GiveExperience(i32 howMuch, i32 bCheckLevel,
     Era::limitExperience(*this);
     Era::experienceEarned(*this, howMuch, howMuch);
     Era::gained(*this, howMuch);
-    Era::Rules::gainedExperience(*this, beforeExperience);
     i32 newLevel = levelAfterExperience(*this);
     if (bCheckLevel)
         CheckLevel();

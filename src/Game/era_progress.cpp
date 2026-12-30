@@ -222,22 +222,4 @@ int specialtyAmount(const hero& who, int base)
     const int ordinary = int(base * (who.Level * skillSpecialty() + 1.0f));
     return specialtyAmount(who, base, ordinary, -1);
 }
-
-static int guildLevel(const town* site)
-{
-    int rank = 0;
-    while (rank < 5 && site->HasBuilding(MAGE_GUILD_ID + rank, true))
-        ++rank;
-    return rank;
-}
-
-// The buildings of learning: mage guilds and the one of the Tower, the Dungeon
-// or the Conflux.
-int studyBuildings(const town* site, int& guild)
-{
-    guild = guildLevel(site);
-    int extra = site->townType == eTownTower ? LIBRARY_ID : site->townType == eTownDungeon ? 23 :
-        site->townType == eTownConflux ? MAGIC_UNIVERSITY_ID : -1;
-    return guild + (extra >= 0 && site->HasBuilding(extra, true));
-}
 }

@@ -237,6 +237,5 @@ handles and the Luau types are generated from it.
    subscribers: visits, turns, battle preparation, rewards and training.
 2. The switches of kind `mechanic` in [switches.tsv](switches.tsv).
 3. The calls from engine files into `Era::`, which the hook points replace.
-4. The behaviour bindings that [bindings.tsv](bindings.tsv) lists as open.
 
 Progress is measured by what is left. Feature counts say nothing about it.

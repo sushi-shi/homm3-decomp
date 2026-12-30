@@ -114,11 +114,6 @@ int walletRows(const Wallet& previous, const ResourceDelta& payment)
     return int(value + payment.change[NUM_RESOURCES] != 0) - int(value != 0);
 }
 
-bool snapshotArmy(TroopSlot* slots, const hero& actor)
-{
-    return snapshotArmy(slots, actor.heroArmy);
-}
-
 // A read never repairs or creates a saved number. Armies that nobody holds
 // have no owner and no generation, even when they match a hero exactly.
 bool snapshotArmy(TroopSlot* slots, const armyGroup& group)
@@ -161,117 +156,6 @@ bool TroopSlot::plain() const
         if (values[i])
             return false;
     return true;
-}
-
-static bool sameSlot(const TroopSlot& before, const TroopSlot& now)
-{
-    return before.owner == now.owner && before.generation == now.generation &&
-        before.unit == now.unit && before.count == now.count && before.values == now.values;
-}
-
-static const hero* troopOwner(int heroId, int player)
-{
-    if (unsigned(heroId) >= kNumHeroes || !hasWallet(player))
-        return NULL;
-    const hero* actor = gpGame->GetHero(THeroID(heroId));
-    return actor && actor->id == heroId && actor->playerOwner == player ? actor : NULL;
-}
-
-static bool canResize(const TroopSlot& current, int delta)
-{
-    const __int64 after = __int64(current.count) + delta;
-    return current.count > 0 && after > 0 && after <= INT_MAX;
-}
-
-void PendingArmy::clear()
-{
-    m_army = -1;
-    memset(m_orders, 0, sizeof(m_orders));
-}
-
-void PendingArmy::plan(int slot, Edit edit, int unit, int count)
-{
-    const Order order = {edit, unit, count};
-    m_orders[slot] = order;
-}
-
-// A visit may consume a stack and fill its slot with fresh recruits in
-// one exchange.
-bool PendingArmy::prepare(int heroId, int player, const TroopSlot* slots, const VisitStack* edits)
-{
-    clear();
-    const hero* actor = troopOwner(heroId, player);
-    if (!actor)
-        return false;
-    int first = 0;
-    while (first<7 && edits[first].kind == VisitUnitUnchanged)
-        ++first;
-    if (first == 7)
-        return true;
-    TroopSlot live[7];
-    if (!snapshotArmy(live, *actor))
-        return false;
-    int total = 0;
-    for (int i=0; i<7; ++i) {
-        const VisitStack& order = edits[i];
-        const TroopSlot& old = slots[i];
-        if (live[i].count)
-            ++total;
-        if (order.kind == VisitUnitUnchanged)
-            continue;
-        if (!old.generation || !sameSlot(old, live[i]))
-            return false;
-        int unit = order.unit, count = order.count;
-        Edit edit = Fresh;
-        switch (order.kind) {
-        case VisitUnitAdjust:
-            if (!canResize(old, count))
-                return false;
-            unit = old.unit;
-            count += old.count;
-            edit = Resize;
-            break;
-        case VisitUnitRecruit:
-            if (old.count || count < 1 || !unitAvailable(unit))
-                return false;
-            ++total;
-            break;
-        case VisitUnitConvert:
-            if (!old.count || old.burdened || !unitAvailable(unit) || count < 0)
-                return false;
-            if (!count)
-                count = old.count;
-            break;
-        case VisitUnitDismiss:
-            if (!old.count || old.burdened)
-                return false;
-            unit = eCreatureNone;
-            count = 0;
-            --total;
-            break;
-        default:
-            return false;
-        }
-        plan(i, edit, unit, count);
-    }
-    if (total <= 0)
-        return false;
-    m_army = World::armyOf(World::HeldByHero, heroId);
-    return true;
-}
-
-void PendingArmy::apply()
-{
-    armyGroup* group = m_army < 0 ? NULL : World::findArmy(m_army);
-    m_army = -1;
-    for (int i=0; group && i<7; ++i) {
-        const Order& order = m_orders[i];
-        if (order.edit == Keep)
-            continue;
-        if (order.edit == Fresh)
-            Troops::leave(*group, i);
-        Troops::put(*group, i, order.unit, order.count);
-    }
 }
 
 } // namespace Era

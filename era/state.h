@@ -21,7 +21,7 @@ enum Field { Mithril = 7,
              Fates = 207, EmissaryPoints = 211, CarriedEmissary, ForestFire = 216, BattleBookmark, JoinedSkillShown = 219,
              BankRewardState = 221, SiteReplay, StartingAlliance, LegacySiteOwner,
              ArtifactBans = 226, MachineStockpile = 231,
-             CurseItem, RuleDawn = 234, RuleDusk,
+             CurseItem,
              LastField = 246 };
 // Saved ArtifactBans[0] always maps bits 0..26 to IDs 144..170, even if the table grows.
 enum { FirstExtraBan = 144, ExtraBanCount = 27 };

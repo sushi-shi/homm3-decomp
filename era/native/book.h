@@ -18,7 +18,19 @@
 #include <tuple>
 #include <vector>
 
-namespace Era::Rules { struct Node; struct Session; }
+namespace Era::Rules {
+struct Node;
+struct Session;
+enum { Resources = 8, Skills = 28, Creatures = 197, Items = 171, MaxTerms = 64 };
+// A named ability owns a subset of these numerical attributes. Their
+// values have no write authority. Chance uses basis points.
+enum Metric { Cost, Reward, Power, Chance, Limit, Duration, Growth, Health, Metrics };
+// What an attribute is asked for. The creature and the resource count from
+// one, and zero stands for none.
+struct Amount {
+    int creature, resource, quantity;
+};
+}
 
 namespace Era::Native {
 // The shared C records are the game's existing request and response types.
@@ -46,7 +58,7 @@ template<size_t N> void label(char (&buffer)[N], const std::string& value)
 
 // A fresh book is linked per menu or scenario. Its immutable tables are
 // shared by preview, AI and real orders. Persistent facts live in the
-// world's save records and the V2 state store, never in the book.
+// world's save records, never in the book.
 struct Book {
     explicit Book(const Rules::Session& s) : session(s) {}
     Book(const Book&) = delete;
@@ -55,13 +67,13 @@ struct Book {
     const Rules::Session& session;
     Messages text;
     struct Attribute {
-        std::vector<int> rules;
+        std::vector<int> terms;
         // Key by all visible facts of this stateless rule and the
         // engine's bounds so prices and previews can share answers.
         mutable std::map<std::array<int,8>,int> amounts;
     };
     std::map<std::string,std::map<Metric,Attribute>,std::less<>> attributes;
-    void attach(const std::string& feature, Metric stat, int trigger);
+    void attach(const std::string& feature, Metric stat, int term);
     int measure(const char* feature, Metric stat, int base, int rank=0, int level=0,
                 int low=0, int high=INT_MAX, Rules::Amount amount={}) const;
 

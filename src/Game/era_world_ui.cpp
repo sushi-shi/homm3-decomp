@@ -24,7 +24,7 @@
 #include "era_draft.h"
 #include "era_frame.h"
 #include "era_layout.h"
-#include "era_rule_orders.h"
+#include "era_services.h"
 #include "era_strikes.h"
 #include "era_town_menu.h"
 #include "era_input.h"
@@ -174,10 +174,7 @@ int uiPick(Call& c)
         return fault(c, "a list needs 1 to 256 rows");
     if (!watching())
         return refuse(c, "nobody can answer");
-    std::vector<Rules::Option> rows;
-    for (unsigned i = 0; i < lines.size(); ++i)
-        rows.push_back(Rules::Option(i, 0, 0, lines[i].c_str()));
-    const int row = Rules::selectOption(c.text, rows);
+    const int row = pickRow(c.text, lines);
     return row >= 0 ? number(c, row + 1) : refuse(c, "cancelled");
 }
 
