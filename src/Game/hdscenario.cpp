@@ -46,9 +46,12 @@ bool HDScenarioExtensions()
 
 namespace {
 
+// Weak, normal and strong are numbered from 0.
+const i32 kStrongMonsters = RMG_MONSTER_STRENGTH_COUNT - 1;
+
 const i32 kScenarioSettingDefaults[SCENARIO_SETTING_COUNT] = {
     GAME_DIFFICULTY_EXPERT, MAP_DIMENSION_MEDIUM, MAP_LEVELS_WITH_UNDERGROUND, 2, 0,
-    RMG_WATER_NONE, 2, 0,
+    RMG_WATER_NONE, kStrongMonsters, GAME_TEMPLATE_INDEX,
     0, 0, 0, 1, 1, 1
 };
 
@@ -156,11 +159,11 @@ void ListTemplates()
 
     // HotA's own templates come right after the game's, each one found
     // put before those already moved.
-    for (size_t i = 2; i < g_templates.size(); ++i) {
+    for (size_t i = GAME_TEMPLATE_INDEX + 2; i < g_templates.size(); ++i) {
         if (IsHotATemplate(g_templates[i].name)) {
             TRandomMapTemplate moved = g_templates[i];
             g_templates.erase(g_templates.begin() + i);
-            g_templates.insert(g_templates.begin() + 1, moved);
+            g_templates.insert(g_templates.begin() + (GAME_TEMPLATE_INDEX + 1), moved);
         }
     }
 }
@@ -170,10 +173,11 @@ void ListTemplates()
 // them has.
 TTemplateLimits ReadTemplateLimits(const TRandomMapTemplate& entry)
 {
+    const i32 aboveEverySize = 144;
     TTemplateLimits limits;
     limits.read = true;
     limits.players = 0;
-    limits.minimumSize = 144;
+    limits.minimumSize = aboveEverySize;
     limits.maximumSize = 0;
 
     TSpreadsheetResource* sheet = NULL;
@@ -245,7 +249,7 @@ TRandomMapTemplateRange RandomMapTemplateRange(i32 index, bool islands)
     TRandomMapTemplateRange range;
     const std::vector<TRandomMapTemplate>& templates = RandomMapTemplates();
     if (index < 0 || index >= static_cast<i32>(templates.size()))
-        index = 0;
+        index = GAME_TEMPLATE_INDEX;
     const TTemplateLimits& limits = TemplateLimits(index);
     i32 minimum = limits.minimumSize;
     i32 maximum = limits.maximumSize;
@@ -275,8 +279,8 @@ TRandomMapTemplateRange RandomMapTemplateRange(i32 index, bool islands)
 std::string RandomMapTemplateCaption(i32 index, bool islands)
 {
     const std::vector<TRandomMapTemplate>& templates = RandomMapTemplates();
-    if (index <= 0 || index >= static_cast<i32>(templates.size()))
-        return templates[0].name;
+    if (index <= GAME_TEMPLATE_INDEX || index >= static_cast<i32>(templates.size()))
+        return templates[GAME_TEMPLATE_INDEX].name;
     const TRandomMapTemplateRange range = RandomMapTemplateRange(index, islands);
     char text[400];
     if (range.maximumSize < range.minimumSize) {
@@ -312,7 +316,7 @@ TRandomMapChoices& RandomMapChoices()
     if (!read) {
         read = true;
         choices.templateIndex = HDScenarioExtensions()
-            ? ScenarioSetting(SCENARIO_SETTING_TEMPLATE) : 0;
+            ? ScenarioSetting(SCENARIO_SETTING_TEMPLATE) : GAME_TEMPLATE_INDEX;
         for (i32 road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road) {
             choices.roads[road] = !HDScenarioExtensions()
                 || ScenarioSetting(EScenarioSetting(SCENARIO_SETTING_DIRT_ROADS + road)) != 0;
@@ -334,8 +338,8 @@ void DrawRandomMapRoadType()
             allowed[count++] = road;
     }
     switch (count) {
-    case 3:
-        g_randomMapRoadType = eRoadDirt + number % 3;
+    case RANDOM_MAP_ROAD_KINDS:
+        g_randomMapRoadType = eRoadDirt + number % RANDOM_MAP_ROAD_KINDS;
         break;
     case 2:
         g_randomMapRoadType = eRoadDirt + allowed[number & 1];
@@ -362,6 +366,9 @@ namespace {
 const char kRandomMapMark = '\x12';
 const char kPlayerMark = '\x01';
 const char kPartMark = '\x02';
+
+// The most a map's name gives to the name of its saves.
+const size_t kLongestMapSaveName = 247;
 
 } // namespace
 
@@ -434,8 +441,8 @@ std::string MapSaveName(const char* mapName, bool nested)
 {
     if (!IsRandomMapName(mapName)) {
         std::string name(mapName ? mapName : "");
-        if (name.size() > 247)
-            name.erase(247);
+        if (name.size() > kLongestMapSaveName)
+            name.erase(kLongestMapSaveName);
         return FileSystemName(name.c_str());
     }
     const char* localPlayer = gConfig.cNetName;
@@ -513,14 +520,20 @@ public:
         ROW_WIDTH = 232,
         LIST_WIDTH = 252,
         LIST_HEIGHT = 452,
+        TEXT_INSET = 5,
+        // The box's picture ends in its arrow; only its left part is used.
+        BOX_PIECE_WIDTH = 200,
+        TEXTURE_WIDTH = 256,
         FRAME_ID = 1,
         SLIDER_ID = 2
     };
+    // No row is lit, or a point is on none.
+    enum { NO_ROW = -1 };
 
     TTemplateList(i32 screenX, i32 screenY, bool islands, i32 current)
         : CAdvPopup(screenX, screenY, LIST_WIDTH, LIST_HEIGHT, SAVEBACK),
           m_top(0),
-          m_lit(-1),
+          m_lit(NO_ROW),
           m_choice(current),
           m_rowPicture(GetInterfaceArt("DrDoCoBk.bmp")),
           m_gamePicture(NULL),
@@ -595,15 +608,15 @@ public:
     }
 
 private:
-    // The template at a screen point, or -1.
+    // The template at a screen point, or NO_ROW.
     i32 RowAt(i32 screenX, i32 screenY) const
     {
         const i32 rowX = screenX - x;
         const i32 rowY = screenY - y;
         if (rowX < 0 || rowX >= ROW_WIDTH || rowY < 0 || rowY >= ROWS * ROW_HEIGHT)
-            return -1;
+            return NO_ROW;
         const i32 row = m_top + rowY / ROW_HEIGHT;
-        return row < static_cast<i32>(m_captions.size()) ? row : -1;
+        return row < static_cast<i32>(m_captions.size()) ? row : i32(NO_ROW);
     }
 
     // Each row on a strip of the box's own picture (the game's dialog
@@ -612,8 +625,7 @@ private:
     {
         TScreenView view(*this);
         const Bitmap816* picture = m_rowPicture ? m_rowPicture : m_gamePicture;
-        // The box's picture ends in its arrow; only its left part is used.
-        const i32 pieceWidth = m_rowPicture ? 200 : 256;
+        const i32 pieceWidth = m_rowPicture ? BOX_PIECE_WIDTH : TEXTURE_WIDTH;
         for (i32 r = 0; r < ROWS; ++r) {
             const i32 top = r * ROW_HEIGHT;
             if (picture) {
@@ -629,7 +641,8 @@ private:
             const i32 index = m_top + r;
             if (index < static_cast<i32>(m_captions.size())) {
                 smallFont->DrawBoundedString(
-                    m_captions[index].c_str(), &view, 5, top, ROW_WIDTH - 10, ROW_HEIGHT,
+                    m_captions[index].c_str(), &view, TEXT_INSET, top,
+                    ROW_WIDTH - 2 * TEXT_INSET, ROW_HEIGHT,
                     index == m_lit ? font::HEADING : font::PRIMARY,
                     font::LEFT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
             }
@@ -670,12 +683,14 @@ i32 ChooseRandomMapTemplate(i32 screenX, i32 screenY, i32 current, bool islands)
 void NormalizeRandomMapTeams(const bool inPlay[kNumPlayers],
                              u8 teamOfColour[kNumPlayers])
 {
+    // Every value of the byte that holds a team.
+    const i32 teamValues = 256;
     u8 renumbered[kNumPlayers];
     i32 next = 0;
     i32 colour;
     for (colour = 0; colour < kNumPlayers; ++colour)
         renumbered[colour] = teamOfColour[colour];
-    for (i32 team = 0; team < 256; ++team) {
+    for (i32 team = 0; team < teamValues; ++team) {
         bool used = false;
         for (colour = 0; colour < kNumPlayers; ++colour) {
             if (inPlay[colour] && teamOfColour[colour] == team) {
@@ -707,8 +722,23 @@ class TTeamSetupDialog : public TDialogBox {
 public:
     enum {
         MARGIN = 32,
+        TITLE_HEIGHT = 42,
+        FIRST_ROW_Y = MARGIN + TITLE_HEIGHT,
         LABEL_WIDTH = 68,
         CELL = 31,
+        MIN_CELLS_WIDTH = 63,
+        FLAG_INSET_X = 11,
+        FLAG_INSET_Y = 8,
+        BUTTON_WIDTH = 66,
+        BUTTON_HEIGHT = 32,
+        // From the window's middle to each button.
+        BUTTON_INSET = 4,
+        BUTTONS_FROM_BOTTOM = 72,
+        // What the window has above and below its cells.
+        HEIGHT_WITHOUT_CELLS = 204,
+
+        // A cell's id tells its row and column.
+        CELL_IDS_PER_ROW = 10,
         FIRST_CELL_ID = 100,
         FIRST_FLAG_ID = 200,
         FIRST_FRAME_ID = 300
@@ -727,9 +757,9 @@ public:
         }
         NormalizeRandomMapTeams(inPlay, m_team);
 
-        const i32 cellsWidth = max(CELL * m_columns, 63);
+        const i32 cellsWidth = max(CELL * m_columns, i32(MIN_CELLS_WIDTH));
         width = cellsWidth + LABEL_WIDTH + 2 * MARGIN;
-        height = 3 * MARGIN + 108 + CELL * m_columns;
+        height = HEIGHT_WITHOUT_CELLS + CELL * m_columns;
         x = CenteredPopupX(width);
         y = CenteredPopupY(height);
         std::vector<widget*> frame;
@@ -739,12 +769,12 @@ public:
         const i32 left = MARGIN;
         m_left = left;
 
-        Add(new textWidget(0, MARGIN, width, 42,
+        Add(new textWidget(0, MARGIN, width, TITLE_HEIGHT,
             (*GameText)[GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION], "medfont.fnt",
             font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
         char text[64];
         for (i32 team = 0; team < m_columns; ++team) {
-            const i32 rowY = 74 + CELL * team;
+            const i32 rowY = FIRST_ROW_Y + CELL * team;
             sprintf(text, (*GameText)[GENERAL_TEXT_TEAM_NUMBER_FORMAT], team + 1);
             Add(new textWidget(left, rowY, LABEL_WIDTH, CELL, text, "smalfont.fnt",
                 font::PRIMARY, NO_WIDGET_ID,
@@ -758,7 +788,7 @@ public:
                     Add(new coloredBorderFrame(cellX, rowY, CELL, CELL, NO_WIDGET_ID,
                         0, widget::BITMAP_BORDER));
                 Add(new CHotspotWidget(cellX, rowY, CELL, CELL,
-                    FIRST_CELL_ID + 10 * team + column));
+                    FIRST_CELL_ID + CELL_IDS_PER_ROW * team + column));
             }
         }
         for (i32 column = 0; column < m_columns; ++column) {
@@ -768,10 +798,12 @@ public:
             Add(flag);
             PlaceFlag(column);
         }
-        Add(new button(width / 2 - 70, height - 72, 66, 32, DIALOG_RETURN_ACCEPT,
+        Add(new button(width / 2 - (BUTTON_INSET + BUTTON_WIDTH), height - BUTTONS_FROM_BOTTOM,
+            BUTTON_WIDTH, BUTTON_HEIGHT, DIALOG_RETURN_ACCEPT,
             "CAMPCHK.def", button::eButtonNormal, button::eButtonSelected, true,
             KEYCODE_ENTER));
-        Add(new button(width / 2 + 4, height - 72, 66, 32, DIALOG_RETURN_CANCEL,
+        Add(new button(width / 2 + BUTTON_INSET, height - BUTTONS_FROM_BOTTOM,
+            BUTTON_WIDTH, BUTTON_HEIGHT, DIALOG_RETURN_CANCEL,
             "CAMPCAN.def", button::eButtonNormal, button::eButtonSelected, true,
             KEYCODE_ESCAPE));
     }
@@ -787,9 +819,10 @@ public:
     virtual i32 handle_message(message& msg)
     {
         if (msg.id == MESSAGE_WIDGET && msg.codeX == widget::WIDGET_SELECT
-                && msg.codeY >= FIRST_CELL_ID && msg.codeY < FIRST_CELL_ID + 10 * kNumPlayers) {
-            const i32 team = (msg.codeY - FIRST_CELL_ID) / 10;
-            const i32 column = (msg.codeY - FIRST_CELL_ID) % 10;
+                && msg.codeY >= FIRST_CELL_ID
+                && msg.codeY < FIRST_CELL_ID + CELL_IDS_PER_ROW * kNumPlayers) {
+            const i32 team = (msg.codeY - FIRST_CELL_ID) / CELL_IDS_PER_ROW;
+            const i32 column = (msg.codeY - FIRST_CELL_ID) % CELL_IDS_PER_ROW;
             if (column < m_columns && team < m_columns) {
                 button::PlayClickSound();
                 m_team[m_colourOfColumn[column]] = static_cast<u8>(team);
@@ -817,8 +850,8 @@ private:
         i32 team = m_team[m_colourOfColumn[column]];
         if (team >= m_columns)
             team = 0;
-        flag->x = static_cast<i16>(m_left + LABEL_WIDTH + CELL * column + 11);
-        flag->y = static_cast<i16>(74 + CELL * team + 8);
+        flag->x = static_cast<i16>(m_left + LABEL_WIDTH + CELL * column + FLAG_INSET_X);
+        flag->y = static_cast<i16>(FIRST_ROW_Y + CELL * team + FLAG_INSET_Y);
     }
 
     std::vector<widget*> m_widgets;
