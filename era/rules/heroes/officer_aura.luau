@@ -14,6 +14,8 @@ local State = require("../api/state")
 local W = require("../api/world")
 local Commanders = require("./commanders")
 local Officers = require("./career_officers")
+local Records = require("./class_records")
+local leader, aura = Records.role.leader, Records.trait.aura
 
 -- What the aura adds to a stack at this moment.
 local strength, speed = State.stack("officers.auraStrength"), State.stack("officers.auraSpeed")
@@ -38,10 +40,11 @@ local function spread(battle: W.Battle, opening: boolean)
         local c = Commanders.of(hero)
         if not hero or not c or not chief then continue end
         local o = Officers.profile(hero, c)
-        local active = chief.alive and (o.path == 6 or o.inherited == 6 or hero:wears(C.item.helmOfImmortality))
-        local power = if active then math.min(1000, 4 * o.traits[7] // 100) else 0
-        local haste = if active then 2 * o.traits[7] // 100 else 0
-        local radius = if o.path == 6 and o.master then 3 else 2
+        local active = chief.alive
+            and (o.path == leader or o.inherited == leader or hero:wears(C.item.helmOfImmortality))
+        local power = if active then math.min(1000, 4 * o.traits[aura] // 100) else 0
+        local haste = if active then 2 * o.traits[aura] // 100 else 0
+        local radius = if o.path == leader and o.master then 3 else 2
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive or stack.id == chief.id then continue end
             local near = active and stack.speed - speed:get(stack) >= 1 and Hex.gap(stack, chief) <= radius

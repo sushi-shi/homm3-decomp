@@ -9,7 +9,7 @@ local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
 local weights = require("./weights")
-local text = T.careers
+local text, mastery = T.careers, C.mastery
 
 -- What a hero can become, in the order of the rows below.
 export type Career = number
@@ -20,10 +20,15 @@ local axis = table.freeze({warrior = 1, mage = 2, adventurer = 3})
 
 type Path = {read axes: {Axis}, read name: () -> string}
 local paths: {[Career]: Path} = {
-    {axes = {1}, name = text.warrior}, {axes = {2}, name = text.mage}, {axes = {3}, name = text.adventurer},
-    {axes = {1, 2}, name = text.battlemage}, {axes = {1, 3}, name = text.hunter}, {axes = {2, 3}, name = text.druid},
+    {axes = {axis.warrior}, name = text.warrior},
+    {axes = {axis.mage}, name = text.mage},
+    {axes = {axis.adventurer}, name = text.adventurer},
+    {axes = {axis.warrior, axis.mage}, name = text.battlemage},
+    {axes = {axis.warrior, axis.adventurer}, name = text.hunter},
+    {axes = {axis.mage, axis.adventurer}, name = text.druid},
 }
 local master, grandmaster = 35, 58
+local affinity = 4 -- the column of the weights that tells the track of a skill as a bit
 
 local chosen = State.hero("career.choice") :: State.Saved<W.Hero, Career>
 
@@ -36,7 +41,7 @@ local function scores(hero: W.Hero): {[Axis]: number}
         if rank <= 0 then continue end
         for axis = 1, 3 do
             totals[axis] += row[axis]
-            if rank >= 3 and row[4] == 2 ^ (axis - 1) then totals[axis] += 2 end
+            if rank >= mastery.expert and row[affinity] == 2 ^ (axis - 1) then totals[axis] += 2 end
         end
     end
     return totals
@@ -70,7 +75,9 @@ local function rank(e: E.HeroNumber, r: E.HeroNumberResult)
             active += 1
         end
     end
-    if active > 0 then r.value = math.max(r.value, if active == 1 and best >= grandmaster then 5 else 4) end
+    if active > 0 then
+        r.value = math.max(r.value, if active == 1 and best >= grandmaster then mastery.grandmaster else mastery.master)
+    end
 end
 
 local function offer(e: E.HeroServices, r: E.HeroServicesResult)

@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local G = require("../api/game")
 local Options = require("../api/options")
+local U = C.creature
 
 -- What a hero can become. The first three tracks have a bit each, and the
 -- others join two of them.
@@ -80,11 +81,15 @@ local function show(pictures: {number}, effect: number)
 end
 
 local function siegeUnit(unit: C.Creature): boolean
-    return unit >= 145 and unit <= 149
+    return unit >= U.catapult and unit <= U.arrowTower
 end
 
 local function fireproof(unit: C.Creature): boolean
-    return oneOf(unit, {33, 52, 53, 82, 83, 114, 116, 117, 121, 125, 129, 130, 131, 155, 158, 164, 195})
+    return oneOf(unit, {
+        U.ironGolem, U.efreet, U.efreetSultan, U.redDragon, U.blackDragon, U.fireElemental, U.goldGolem, U.diamondGolem,
+        U.magicElemental, U.magmaElemental, U.energyElemental, U.firebird, U.phoenix, U.darknessDragon, U.sacredPhoenix,
+        U.fireMessenger, U.hellSteed
+    })
 end
 
 return table.freeze({

@@ -11,12 +11,15 @@ local Careers = require("./careers")
 local Commanders = require("./commanders")
 local Records = require("./class_records")
 local Roles = require("./career_officer_roles")
-local ui = W.ui
+local ui, role = W.ui, Records.role
 
 local secret = Roles.secret
 local credits = 125
 -- All first classes in the order of the riddle.
-local order: {Records.Role} = {5, 7, 3, 1, 6, 4, 2, 8, 9}
+local order: {Records.Role} = {
+    role.supporter, role.scout, role.defender, role.fighter, role.leader, role.caster, role.ranger, role.undead,
+    role.fireMage
+}
 
 local known = State.profile("careers.secretClasses", 0)
 -- The same for this game, so that a save keeps what its player had, and how
@@ -44,14 +47,14 @@ local function clicked(path: Records.Role)
         return
     end
     progress:set(at + 1)
-    if at + 1 == #order then open(secret.ancient, 29) end
+    if at + 1 == #order then open(secret.ancient, role.ancient) end
 end
 
 local function fought(e: E.HeroFought, _: E.HeroFoughtResult)
     local owner = e.hero.owner
     if e.human and owner and owner.present and Commanders.of(e.hero) and Careers.credits:get(e.hero) >= credits
         and not bit32.btest(unlocks(), secret.fireMage) then
-        open(secret.fireMage, 9)
+        open(secret.fireMage, role.fireMage)
     end
 end
 

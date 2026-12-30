@@ -8,7 +8,7 @@ local World = require("../api/world")
 local A = require("./career_basics")
 local Skills = require("./career_skills")
 local Records = require("./class_records")
-local I = C.item
+local I, wear = C.item, C.wear
 
 -- Each threshold adds its four primary bonuses to the earlier tiers.
 -- Slots 161 through 170 hold the class regalia in this pack.
@@ -179,7 +179,10 @@ local function insight(e: E.HeroFought, _: E.HeroFoughtResult)
     hero:improve(power, math.min(count, hero:primaryRoom(power)))
 end
 
-local slots: {C.Wear} = {4, 6, 4, 1, 3, 8, 2, 7, 5, 7}
+local slots: {C.Wear} = {
+    wear.rightHand, wear.torso, wear.rightHand, wear.head, wear.neck, wear.feet, wear.shoulders, wear.finger,
+    wear.leftHand, wear.finger
+}
 local quality: {{C.Item}} = {
     {I.inexhaustableCartOfOre, I.inexhaustableCartOfLumber},
     {I.badgeOfCourage, I.capeOfConjuring, I.necklaceOfSwiftness, I.pendantOfLife,
@@ -201,9 +204,9 @@ local function artifact(_: E.Configuring, _r: E.ConfiguringResult)
         end
         if id >= I.axeOfSmashing and id <= I.slavasRingOfPower then row.kind = slots[id - I.axeOfSmashing + 1] end
         if A.oneOf(id, sets.Tomes.items) then
-            row.spare = 2
+            row.spare = C.spare.forAll
         elseif A.oneOf(id, sets.Fortune.items) or A.oneOf(id, sets.Eagle.items) or A.oneOf(id, spareForPeople) then
-            row.spare = 1
+            row.spare = C.spare.forPeople
         end
     end
 end
@@ -288,7 +291,7 @@ end
 -- In one week of magic a battle doubles the Power that the equipment gives.
 local function surge(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero, power = e.hero, C.primary.power
-    if not hero or World.game.magicWeek ~= 35 then return end
+    if not hero or World.game.magicWeek ~= C.magicWeek.artifactPower then return end
     local native = hero:rawPrimary(power) - hero:base(power)
     r.value += math.clamp(native + contribution(wardrobe(hero)).stats[power + 1], 0, 249)
 end
@@ -296,7 +299,7 @@ end
 local function skillText(id: C.Skill, rank: C.Mastery): string
     local name = Skills.lessonName(id)
     if rank <= 0 then return name end
-    local heading = "{" .. Skills.rankName[math.min(5, rank)] .. " " .. name .. "}\n"
+    local heading = "{" .. Skills.rankName[math.min(C.mastery.grandmaster, rank)] .. " " .. name .. "}\n"
     if Skills.warfareSkill(id) and G.enabled("warfare") then
         for _, machine in ipairs(Skills.machineSkills) do
             local curve = Skills.curves[machine]
@@ -344,7 +347,7 @@ end
 
 local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     local game = World.game
-    for id = 0, 27 do
+    for id = 0, C.skill.last do
         local skill = game:skill(id)
         if not skill then continue end
         skill.name = skillText(id, 0)
@@ -360,7 +363,8 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
         if id == I.miredInNeutrality then row.name = "Ballista Arrow" end
         if id == I.ironfistOfTheOgre then row.name = "Summoning Scroll" end
     end
-    game.rules:setBuildingText(C.faction.necropolis, 21, T.advanced_classes.training.amplifier())
+    game.rules:setBuildingText(C.faction.necropolis, C.building.necromancyAmplifier,
+        T.advanced_classes.training.amplifier())
 end
 
 -- Takes a line out of the text of an artifact and puts another one at its end.

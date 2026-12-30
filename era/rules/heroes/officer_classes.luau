@@ -21,7 +21,7 @@ local Officers = require("./career_officers")
 local Records = require("./class_records")
 local Roles = require("./career_officer_roles")
 local Secrets = require("./officer_secrets")
-local ui = W.ui
+local ui, role, trait = W.ui, Records.role, Records.trait
 
 -- The items of both windows: the classes, their names and marks, what stands
 -- above them and the pictures of the first classes, where 121 is the Fighter.
@@ -32,27 +32,27 @@ type Place = {path: Records.Role, picture: number}
 local words = T.advanced_classes.officers
 
 local function locked(path: Records.Role, unlock: number): boolean
-    return (path == 9 and not bit32.btest(unlock, Roles.secret.fireMage))
-        or (path == 29 and not bit32.btest(unlock, Roles.secret.ancient))
+    return (path == role.fireMage and not bit32.btest(unlock, Roles.secret.fireMage))
+        or (path == role.ancient and not bit32.btest(unlock, Roles.secret.ancient))
 end
 
 -- What the right button tells of a class. "former" is what an Ancient of now
 -- would inherit.
 local function about(path: Records.Role, former: Records.Role)
     if locked(path, Secrets.unlocks()) then
-        Layout.popup("com_class.txt", 275, 1, {
-            if path == 9 then words.earnCredits({credits = Secrets.credits}) else words.solveRiddle(),
+        Layout.popup("com_class.txt", Layout.dialog.officerClass, 1, {
+            if path == role.fireMage then words.earnCredits({credits = Secrets.credits}) else words.solveRiddle(),
             "", "", words.secretClass(), "",
         })
         return
     end
     local values = Officers.preview(path)
-    Layout.popup("com_class.txt", 275, 1, {
+    Layout.popup("com_class.txt", Layout.dialog.officerClass, 1, {
         Roles.details[path],
-        Roles.numbers(values, 0) .. "Resist " .. tostring(values[9]) .. "%",
-        Roles.numbers(values, 4) .. "Protection " .. tostring(values[10]) .. "%",
+        Roles.numbers(values, trait.attack) .. "Resist " .. tostring(values[trait.resistance]) .. "%",
+        Roles.numbers(values, trait.speed) .. "Protection " .. tostring(values[trait.protection]) .. "%",
         Roles.names[path],
-        if path == 29 then words.inherit({path = Roles.names[former]}) else "",
+        if path == role.ancient then words.inherit({path = Roles.names[former]}) else "",
     })
 end
 
@@ -158,7 +158,7 @@ end
 local function become(hero: W.Hero, path: Records.Role, passive: number, kills: number)
     local old = Careers.officer:get(hero)
     if path ~= old then
-        Careers.former:set(hero, if path == 29 then old else 0)
+        Careers.former:set(hero, if path == role.ancient then old else 0)
         Careers.second:set(hero, passive)
         Careers.officer:set(hero, path)
     end
@@ -171,11 +171,12 @@ local function invite(hero: W.Hero, c: Commanders.Commander): boolean
     local first = path == 0
     local function offered(to: Records.Role): boolean
         local unlock = Secrets.unlocks()
-        if first then return to <= 9 and not locked(to, unlock) end
+        if first then return to <= role.fireMage and not locked(to, unlock) end
         return Roles.promotionFrom(path, to, unlock)
     end
     local places = layout(first)
-    local window = if first then ui:layout("com_opt.txt", 274, false) else ui:layout("com_opt2.txt", 276, false)
+    local window = if first then ui:layout("com_opt.txt", Layout.dialog.firstClass, false)
+        else ui:layout("com_opt2.txt", Layout.dialog.officerPromotion, false)
     local chosen: Records.Role?
     if window then
         chosen = illustrated(window, path, places, first, offered)
@@ -185,7 +186,7 @@ local function invite(hero: W.Hero, c: Commanders.Commander): boolean
     end
     if not chosen then return false end
     local passive = 0
-    if chosen == 25 then
+    if chosen == role.arcanist then
         local second = secondPassive(c.faction)
         if not second then return false end
         passive = bit32.lshift(1, second)
@@ -195,16 +196,20 @@ local function invite(hero: W.Hero, c: Commanders.Commander): boolean
 end
 
 -- The computer's officers learn with the levels of their heroes.
-local firstClasses: {Records.Role} = {1, 2, 3, 6, 7, 8, 9}
+local firstClasses: {Records.Role} = {
+    role.fighter, role.ranger, role.defender, role.leader, role.scout, role.undead, role.fireMage
+}
 local function lesson(hero: W.Hero, level: number)
     local c = Commanders.of(hero)
     if not c or level < 6 or level > 50 then return end
     local old, kills = Careers.officer:get(hero), math.max(0, Careers.credits:get(hero))
+    -- One of the nine first classes, from Fighter to Fire Mage.
     if old >= 1 and old < 10 and level >= 20 and kills >= 30 and A.chance(50) then
         local choices: {[Records.Role]: boolean} = {}
-        for id = 11, 29 do choices[id] = Roles.promotionFrom(old, id, 2) end
+        for id = role.dragonslayer, role.ancient do choices[id] = Roles.promotionFrom(old, id, Roles.secret.ancient) end
         local path = A.weighted(choices, 30)
-        become(hero, path, if path == 25 then bit32.lshift(1, (c.faction + 1) % 9) else 0, 0)
+        become(hero, path,
+            if path == role.arcanist then bit32.lshift(1, (c.faction + 1) % C.faction.count) else 0, 0)
         return
     end
     local gain = if old ~= 0 then G.roll(1, 6) else 0

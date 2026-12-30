@@ -8,7 +8,7 @@ local W = require("../api/world")
 local A = require("./career_basics")
 local Careers = require("./careers")
 local Records = require("./class_records")
-local skill, item = C.skill, C.item
+local skill, item, mastery = C.skill, C.item, C.mastery
 
 local rankName: {[C.Mastery]: string} = {[0] = "", "Basic", "Advanced", "Expert", "Master", "Grandmaster"}
 
@@ -51,7 +51,7 @@ local curves: {[C.Skill]: Curve} = {
 
 local function rankValue(id: C.Skill, rank: C.Mastery): C.Amount
     if rank <= 0 then return 0 end
-    return curves[id].value[math.min(5, rank)] or 0
+    return curves[id].value[math.min(mastery.grandmaster, rank)] or 0
 end
 
 local machineSkills = {skill.siegeBallistics, skill.battlefieldBallistics, skill.firstAid}
@@ -100,7 +100,7 @@ local undead: {[Careers.Raised]: C.Creature} = {
 }
 local rates: {[Careers.Raised]: number} = {80, 55, 30, 25, 15}
 local function canRaise(rank: C.Mastery, index: Careers.Raised): boolean
-    return index >= 1 and index <= #undead and rank >= math.min(5, index + 2)
+    return index >= 1 and index <= #undead and rank >= math.min(mastery.grandmaster, index + 2)
 end
 
 -- The choice of a hero. A rank that is lost takes it along.
@@ -112,7 +112,8 @@ end
 local function usualUndead(hero: W.Hero): C.Creature
     if not hero:wears(item.cloakOfTheUndeadKing) then return C.creature.skeleton end
     local rank = hero:rank(skill.necromancy)
-    return if rank == 1 then C.creature.zombieLord elseif rank == 2 then C.creature.wight else C.creature.lich
+    return if rank == mastery.basic then C.creature.zombieLord
+        elseif rank == mastery.advanced then C.creature.wight else C.creature.lich
 end
 
 local function raised(e: E.HeroNumber, r: E.HeroNumberResult)
@@ -140,7 +141,8 @@ local function chooseUndead(e: E.Clicked, r: E.ClickedResult)
     for index, unit in ipairs(undead) do
         local name = G.name("units", unit)
         table.insert(rows, if canRaise(rank, index) then text.raiseUndead({creature = name, rate = rates[index]})
-            else text.lockedUndead({creature = name, rate = rates[index], rank = rankName[math.min(5, index + 2)]}))
+            else text.lockedUndead({creature = name, rate = rates[index],
+                rank = rankName[math.min(mastery.grandmaster, index + 2)]}))
     end
     table.insert(rows, "Cancel")
     local row = W.ui:radio(text.chooseUndead(), rows, current + 1)
@@ -172,7 +174,7 @@ end
 -- first day with the movement of the original game.
 local function installRates()
     local rules = W.game.rules
-    for id = 0, 27 do
+    for id = 0, skill.last do
         for rank = 1, 5 do rules:skillPower(id, rank, 100 * rankValue(id, rank)) end
     end
     rules.skillSpecialty = specialtyRate
@@ -195,7 +197,7 @@ local cart = Records.upgrade.supplyCart
 local function march(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = assert(e.hero)
     local rank = hero:rank(skill.pathfinding)
-    r.value = math.max(r.value, if rank == 5 then 1900 elseif rank == 4 then 1700 else 0)
+    r.value = math.max(r.value, if rank == mastery.grandmaster then 1900 elseif rank == mastery.master then 1700 else 0)
     if hero:machines(C.creature.ammoCart) > 0 then r.value += 100 * math.clamp(Careers.machine[cart]:get(hero), 0, 3) end
 end
 
@@ -213,7 +215,7 @@ end
 
 local function teaching(e: E.HeroNumber, r: E.HeroNumberResult)
     local rank = assert(e.hero):rank(skill.magicScholar)
-    r.value = if rank == 5 then 5 elseif rank > 0 then math.min(4, rank + 1) else 0
+    r.value = if rank == mastery.grandmaster then 5 elseif rank > 0 then math.min(4, rank + 1) else 0
 end
 
 local function specialist(hero: W.Hero, id: C.Skill): boolean
@@ -257,7 +259,7 @@ end
 -- training even without an ammo cart.
 local function extraMana(hero: W.Hero): number
     local rank, limit = hero:rank(skill.mysticism), hero.maxMana
-    local training = math.clamp(Careers.machine[3]:get(hero), 0, 3)
+    local training = math.clamp(Careers.machine[cart]:get(hero), 0, 3)
     local mana = 1 + rankValue(skill.mysticism, rank) + A.percent(limit, manaPercent[rank]) + (manaSupply[training] or 0)
     if hero:equipped(item.charmOfMana) > 0 then mana += 3 end
     if hero:equipped(item.talismanOfMana) > 0 then mana += 4 end
@@ -277,7 +279,7 @@ local function maxMana(e: E.HeroNumber, r: E.HeroNumberResult)
     -- Round the Intelligence specialty to a whole percent first.
     local bonus = rankValue(skill.intelligence, hero:rank(skill.intelligence))
     if specialist(hero, skill.intelligence) then bonus += hero.level * specialtyRate * bonus // 100 end
-    r.value = A.percent(hero:primary(3) * 10, 100 + bonus)
+    r.value = A.percent(hero:primary(C.primary.knowledge) * 10, 100 + bonus)
 end
 
 local function dailyMana(hero: W.Hero): number
@@ -306,9 +308,11 @@ end
 -- and lava less than others.
 local function terrain(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = e.hero
-    if not hero or e.amount < 3 or hero:skill(skill.pathfinding) < 3 or hero.specialty ~= C.specialty.secondarySkill
-        or hero.specialtySubject ~= skill.pathfinding then return end
-    if A.oneOf(e.id, {3, 4, 5, 7}) then r.value = math.max(1, 95 - hero.level // 2) end
+    if not hero or e.amount < mastery.expert or hero:skill(skill.pathfinding) < mastery.expert
+        or hero.specialty ~= C.specialty.secondarySkill or hero.specialtySubject ~= skill.pathfinding then return end
+    if A.oneOf(e.id, {C.step.snow, C.step.swamp, C.step.rough, C.step.lava}) then
+        r.value = math.max(1, 95 - hero.level // 2)
+    end
 end
 
 -- Nobility occupies the Navigation slot. Sailing uses the base distance,
@@ -321,7 +325,7 @@ end
 local function disposition(_: E.MapPrepared, _: E.MapPreparedResult)
     if A.enabled(A.choice.classicDiplomacy) then return end
     for _, band in ipairs(W.game:objects(C.object.monster)) do
-        if band.mood ~= 0 then band.mood = 10 end
+        if band.mood ~= C.mood.joins then band.mood = C.mood.fights end
     end
 end
 

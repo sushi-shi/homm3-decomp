@@ -57,7 +57,7 @@ local function click(window: W.Window, numbers: {C.Control}): (C.Control?, boole
     for _, number in ipairs(numbers) do
         if window:part(number) == clicked then return number, window.right end
     end
-    return -1, false
+    return button.elsewhere, false
 end
 
 -- A window of texts beside the mouse, or one message if the file is missing.
