@@ -44,6 +44,18 @@ a rule does the work on general hooks. Then its switch is deleted as well.
 Do not add a `mechanic` switch. A new `interface` or `limit` member needs
 its row, or the build stops.
 
+## Bindings
+
+An older mechanism than the events is still in use: the `bindings` of a
+feature, whose rules return a plan that C++ carries out, see
+[PLANS.md](PLANS.md). [bindings.tsv](bindings.tsv) has a row for each place
+where one of them is attached, apart from the `attribute` terms. A binding
+has moved when a handler on an ordinary hook does the work with commands and
+keeps its state in named fields. Its row then says `moved` and names the
+hook. When the last user of a kind is gone, its part of `era_rule_*.cpp`, of
+[rule_api.h](rule_api.h), of [game.luau](rules/api/game.luau) and of the
+linker goes too.
+
 ## Adding to the interface
 
 Add a hook or a member only when no existing one can express the need.

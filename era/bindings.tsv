@@ -1,0 +1,118 @@
+feature	rule	on	area	status	hook	note
+monster_resources	services.camp	result	adventure	open		object monster, has state
+monster_resources	services.camp	visit	adventure	open		object monster, has state
+letting_go	mercy	result	adventure	open		object monster
+mana_shrines	shrines	visit	adventure	open		object firstShrine
+mana_shrines	shrines	visit	adventure	open		object secondShrine
+mana_shrines	shrines	visit	adventure	open		object thirdShrine
+gate_tolls	services.toll	journey	adventure	open		object subterraneanGate
+gate_tolls	services.toll	journey	adventure	open		object monolithTwoWay
+town_estates	estates.land	service	economy	open		skill estates, has state
+estate_income	estates.income	service	economy	open		skill estates, has state
+estate_income	estates.income	training	economy	open		skill estates, controller human, has state
+daily_learning	payday.daily	service	economy	open		skill learning
+project_credit	credit	project	economy	open		has state
+project_credit	credit	market	economy	open		has state
+project_credit	credit	income	economy	open		has state
+market_loans	bank	market	economy	open		has state
+market_loans	bank	income	economy	open		has state
+surplus_trade	payday.sale	closePlayer	economy	open		controller human
+workforce	workers	training	economy	open		has state
+workforce	workers	income	economy	open		has state
+rival_trade	opponents.market	closePlayer	world	open		controller computer
+rival_handicaps	opponents.aid	income	world	open		controller computer
+rival_handicaps	opponents.practice	service	world	open		controller computer
+evening_refill	opponents.rest	closeHero	world	open		controller computer
+neutral_town	factions_rates.endurance	roster	world	open		creature fireMessenger, stat health
+neutral_town	factions_rates.endurance	roster	world	open		creature airMessenger, stat health
+neutral_town	factions_rates.endurance	roster	world	open		creature rustDragon, stat health
+rebalanced_factions	archers	roster	world	open		add -1, creature lizardWarrior, stat attack
+rebalanced_factions	armor	roster	world	open		add -2, creature lizardWarrior, stat defense
+rebalanced_factions	quivers	roster	world	open		add 20, creature lizardWarrior, stat cost gold
+stunning_boars	hits.boar	melee	battle	open		creature boar, living
+club_of_havoc	hits.club	melee	battle	open		worn ogresClubOfHavoc, living
+dwarven_guard	hits.dwarf	defending	battle	open		creature battleDwarf
+flesheaters	hits.zombie	strike	battle	open		creature zombie, living, permanent
+vampire_cowl	hits.cowl	strike	battle	open		worn vampiresCowl, living, permanent
+berserker_flies	flock.flies	melee	battle	open		creature dragonFly, living, has state
+critical_sorcery	values.critical	spell	battle	open		skill sorcery
+magic_resistance	values.resist	spell	battle	open		skill resistance, side defender
+elemental_ward	values.ward	spell	battle	open		worn surcoatOfCounterpoise, side defender
+spectral_guard	roster.wight	roster	battle	open		creature wight, stat health
+spectral_guard	roster.wraith	roster	battle	open		creature wraith, stat health
+spectral_guard	values.ghost	physical	battle	open		creature ghost, side defender
+spectral_guard	values.ghost	physical	battle	open		creature wight, side defender
+spectral_guard	values.ghost	physical	battle	open		creature wraith, side defender
+marksman_armor	ice	physical	battle	open		baseRate -1500, creature arcticSharpshooter, side defender
+marksman_armor	fire	physical	battle	open		baseRate -2000, creature lavaSharpshooter, side defender
+demonic_rage	tempo.demon	meleeOrder	battle	open		creature hornedDemon
+cutthroats	field.cutthroat	meleeOrder	battle	open		creature rogue
+maneuver	field.maneuver	moveOrder	battle	open		creature sharpshooter
+momentum	tempo.officer	moveOrder	battle	open		creature cavalier, has state
+momentum	tempo.officer	physical	battle	open		creature cavalier, rank 2, has state
+brood	field.nest	round	battle	open		creature scorpicore, rank 1, permanent
+enhanced_monsters	beasts.chill	strike	battle	open		creature wight, living
+enhanced_monsters	beasts.paralyze	strike	battle	open		creature wraith, living
+enhanced_monsters	beasts.paralyze	strike	battle	open		creature manticore, living
+enhanced_monsters	beasts.poison	strike	battle	open		creature greenDragon, living
+enhanced_monsters	beasts.petrify	strike	battle	open		creature goldDragon
+enhanced_monsters	ethereal	physical	battle	open		scale 5000, creature ghostDragon, side defender
+piercing_shot	draw	roster	battle	open		add 2, creature marksman, stat attack
+piercing_shot	guard	roster	battle	open		add 1, creature marksman, stat defense
+piercing_shot	bolts	roster	battle	open		scale 5000, creature marksman, stat shots
+battle_extender	roster.endurance	roster	battle	open		stat health
+battle_extender	armor	roster	battle	open		baseRate 3000, stat defense
+battle_extender	pace	roster	battle	open		baseRate -3000, stat speed
+battle_extender	offset	roster	battle	open		add 1, stat defense
+battle_extender	offset	roster	battle	open		add 1, stat speed
+battle_extender	quivers	roster	battle	open		scale 7500, stat shots
+battle_extender	barding	roster	battle	open		floor 2, creature champion, stat cost ore
+battle_extender	equipment	roster	battle	open		floor 1, creature warUnicorn, stat cost gems
+battle_extender	equipment	roster	battle	open		floor 1, creature nagaQueen, stat cost mercury
+battle_extender	equipment	roster	battle	open		floor 1, creature efreetSultan, stat cost sulfur
+battle_extender	equipment	roster	battle	open		floor 1, creature dreadKnight, stat cost crystal
+battle_extender	equipment	roster	battle	open		floor 1, creature scorpicore, stat cost crystal
+battle_extender	equipment	roster	battle	open		floor 1, creature cyclopsKing, stat cost gems
+battle_extender	equipment	roster	battle	open		floor 1, creature wyvernMonarch, stat cost mercury
+battle_extender	equipment	roster	battle	open		floor 1, creature magicElemental, stat cost sulfur
+conflux_growth	fairies	roster	battle	open		add -5, creature pixie, stat growth
+conflux_growth	fairies	roster	battle	open		add -5, creature sprite, stat growth
+conflux_growth	weather	roster	battle	open		add -1, creature airElemental, stat growth
+conflux_growth	weather	roster	battle	open		add -1, creature stormElemental, stat growth
+conflux_growth	weather	roster	battle	open		add -1, creature waterElemental, stat growth
+conflux_growth	weather	roster	battle	open		add -1, creature iceElemental, stat growth
+conflux_growth	earth	roster	battle	open		add 1, creature earthElemental, stat growth
+conflux_growth	earth	roster	battle	open		add 1, creature magmaElemental, stat growth
+inferno_muster	imps	roster	battle	open		add 5, creature imp, stat growth
+inferno_muster	imps	roster	battle	open		add 5, creature familiar, stat growth
+inferno_muster	hounds	roster	battle	open		add 1, creature hellHound, stat growth
+inferno_muster	hounds	roster	battle	open		add 1, creature cerberus, stat growth
+inferno_muster	armor	roster	battle	open		add 1, creature efreetSultan, stat defense
+inferno_muster	health	roster	battle	open		add 10, creature efreetSultan, stat health
+inferno_muster	sultans	roster	battle	open		add 50, creature efreetSultan, stat cost gold
+inferno_muster	lords	roster	battle	open		add -25, creature pitLord, stat cost gold
+inferno_muster	devils	roster	battle	open		add -600, creature archDevil, stat cost gold
+mysticism	values.meditate	recovery	heroes	open		skill mysticism
+meditation	values.meditate	recovery	heroes	open		skill mysticism
+mana_artifacts	values.replenish	recovery	heroes	open		
+diplomatic_prices	values.bargain	price	heroes	open		skill diplomacy
+diplomatic_prices	medal	price	heroes	open		baseRate -1000, worn statesmansMedal
+diplomatic_prices	ring	price	heroes	open		baseRate -1000, worn diplomatsRing
+diplomatic_prices	sash	price	heroes	open		baseRate -1000, worn ambassadorsSash
+careers	career	training	heroes	open		has state
+careers	career	mastery	heroes	open		has state
+damned_armor	progression.suit	gain	heroes	open		track level, worn armorOfTheDamned
+self_education	payday.learning	closeHero	heroes	open		
+stewards	payday.steward	service	heroes	open		skill estates
+scouts	payday.scouts	training	heroes	open		skill scouting, controller human, has state
+scouts	payday.scouts	service	heroes	open		skill scouting, has state
+leadership	payday.leadership	service	heroes	open		skill leadership, living
+weekly_dividend	payday.emblem	service	heroes	open		worn emblemOfCognizance
+veteran_students	values.lesson	experience	heroes	open		object learningStone
+enhanced_artifacts	treasures.forest	service	heroes	open		worn centaurAxe
+artifact_boost	treasures.recall	service	heroes	open		worn pendantOfTotalRecall
+artifact_boost	treasures.dispassion	service	heroes	open		worn pendantOfDispassion
+field_notes	notebook	castOrder	examples	open		skill wisdom, has state
+field_notes	notebook	training	examples	open		skill wisdom, has state
+field_notes	notebook	gain	examples	open		track practice, has state
+short_lessons	limit	experience	examples	open		cap 2000, object learningStone
