@@ -21,7 +21,6 @@
 #include "era_career.h"
 #include "era_calendar.h"
 #include "era_classes.h"
-#include "era_engineering.h"
 #include "era_changes.h"
 #include "era_actor.h"
 #include "era_dialog.h"
@@ -38,7 +37,6 @@
 #include "bridge.h"
 #include "state.h"
 
-#include <memory>
 #include <stdio.h>
 #include <limits.h>
 #include <string.h>
@@ -328,37 +326,10 @@ public:
     }
 };
 
-static void describeTown(const town& city,TownContext& out)
-{
-    out.town=city.id;
-    out.faction=city.townType;
-    out.visiting=city.occupyingHero;
-    out.garrison=city.garrisonHero;
-}
-
-static bool snapshotTownCommand(TownCommand& e, const town& city, int player, const hero* leader)
-{
-    if (!snapshotWallet(e.wallet,player))
-        return false;
-    describeTown(city,e.city);
-    for (int i=0; i<=DWELLING_6_UPG_ID; ++i)
-        e.built[i]=city.HasBuilding(i,false);
-    if (leader) {
-        if (unsigned(leader->id)>=kNumHeroes || leader->playerOwner!=player ||
-            unsigned(leader->hero_class)>=kNumHeroClasses)
-            return false;
-        memset(&e.leader,0,sizeof(e.leader));
-        adventurer(leader,e.leader);
-        engineering(leader,e.plan);
-    }
-    return true;
-}
-
-static bool rowsOf(const town& city,TownContext& context,TownOptions& rows)
+static bool rowsOf(const town& city,TownOptions& rows)
 {
     if (!handles(onScreenOpened) || !localOwner(city))
         return false;
-    describeTown(city,context);
     rows=townOptions(city);
     return !rows.empty();
 }
@@ -368,8 +339,7 @@ static bool rowsOf(const town& city,TownContext& context,TownOptions& rows)
 void showTownButtons(town& city,heroWindow* window)
 {
     TownOptions rows;
-    TownContext context;
-    showMenuButtons(window,rowsOf(city,context,rows));
+    showMenuButtons(window,rowsOf(city,rows));
 }
 
 int chooseTownRow(const TownOptions& rows)
@@ -380,226 +350,10 @@ int chooseTownRow(const TownOptions& rows)
     return showWindow(WindowKindTown,state, driver) ? driver.chosen : -1;
 }
 
-// A listener owns its panel until it closes. Ask again for the state of
-// the town and visitor on every step, in particular after modal dialogs.
-class TownPanel : public WindowDriver {
-    enum { Start = TownStepStart, Input = TownStepInput, Purchased = TownStepPurchased, Closed = TownStepClosed };
-    enum { Pass, Panel };
-    town& m_city;
-    TownCommand& m_event;
-    std::auto_ptr<TownCommandResult> m_result;
-    Listener m_listener;
-
-    bool tell(int step)
-    {
-        TownCommand& e=m_event;
-        if (!localOwner(m_city) || m_city.id!=e.city.town || m_city.occupyingHero!=e.city.visiting)
-            return false;
-        const hero* visitor=NULL;
-        if (unsigned(e.city.visiting)<kNumHeroes) {
-            visitor=gpGame->GetHero(THeroID(e.city.visiting));
-            if (!visitor || visitor->id!=e.city.visiting)
-                return false;
-        }
-        if (!snapshotTownCommand(e,m_city,giCurPlayer,visitor))
-            return false;
-        e.step=step;
-        TownCommandResult& r=*m_result;
-        memset(&r,0,sizeof(r));
-        beginBox(r.view.box,BoxNone,"");
-        memcpy(r.view.values,e.input.values,sizeof(r.view.values));
-        if (!emitOne(m_listener,e,r))
-            return false;
-        if (r.action!=Pass && r.action!=Panel) {
-            rejectRequest(m_listener,"inconsistent town command");
-            return false;
-        }
-        return true;
-    }
-
-    bool purchase()
-    {
-        const TownCommand& e=m_event;
-        const TownCommandResult& r=*m_result;
-        const EngineeringChange& edit=r.upgrade;
-        if (unsigned(e.city.visiting)>=kNumHeroes || !hasCareers() ||
-            !canUpgrade(e.plan,edit) ||
-            !canAdjust(e.wallet,r.payment))
-            return false;
-        for (int i=0; i<=NUM_RESOURCES; ++i)
-            if (r.payment.change[i]>0)
-                return false;
-        applyChange(e.wallet,r.payment);
-        setCareerValue(e.city.visiting,MachineUpgrades+edit.index,edit.rank);
-        if (gpTownManager && gpTownManager->currTown==&m_city && gpTownManager->townBank)
-            gpTownManager->townBank->Update(true,true);
-        return true;
-    }
-
-    // The simple workshop sends the same selections as the illustrated
-    // panel. Each quote uses current stock and the visitor's actual gear.
-    bool stepWorkshop(WindowState& state,int action,int item)
-    {
-        Window& input=m_event.input;
-        input.window=WindowKindWorkshop;
-        input.player=state.player;
-        input.subject=state.subject;
-        input.action=action;
-        input.item=item;
-        memcpy(input.values,state.values,sizeof(input.values));
-        if (!tell(Input))
-            return false;
-        if (m_result->upgrade.rank && (!purchase() || !tell(Purchased)))
-            return false;
-        memcpy(state.values,m_result->view.values,sizeof(state.values));
-        return true;
-    }
-
-    const char* workshopText(int id) const
-    {
-        const WindowResult& view=m_result->view;
-        for (int i=0; i<view.count; ++i)
-            if (view.changes[i].op==WindowChangeText && view.changes[i].item==id)
-                return view.changes[i].text;
-        return "";
-    }
-
-    bool plainWorkshop(WindowState& state)
-    {
-        const TownView opened(m_city);
-        while (opened.current() && activeListener(m_listener)) {
-            if (!stepWorkshop(state,WindowActionOpen,0))
-                return false;
-            const char* choices[6];
-            for (int i=0; i<6; ++i)
-                choices[i]=workshopText(23+i);
-            const int page=askRadio(workshopText(51),choices,6,5);
-            if (!opened.current() || !activeListener(m_listener))
-                return false;
-            if (page<0 || page>3)
-                return stepWorkshop(state,WindowActionRelease,page==4 ? 104 : 30720);
-            for (;;) {
-                if (!stepWorkshop(state,WindowActionRelease,100+page))
-                    return false;
-                const char* rows[4];
-                std::string labels[3];
-                for (int j=0; j<3; ++j) {
-                    labels[j]=std::string(workshopText(4+j))+"  "+workshopText(10+j);
-                    rows[j]=labels[j].c_str();
-                }
-                rows[3]="Back";
-                const int choice=askRadio("Select an upgrade",rows,4,3);
-                if (!opened.current() || !activeListener(m_listener))
-                    return false;
-                if (choice<0 || choice>2)
-                    break;
-                if (!stepWorkshop(state,WindowActionRight,1+choice))
-                    return false;
-                std::string effect=m_result->view.box.text;
-                if (!stepWorkshop(state,WindowActionPress,1+choice))
-                    return false;
-                std::string offer=std::string(workshopText(42))+"  "+workshopText(48)+"\n"+effect+
-                    "\n\n"+workshopText(40)+"\n"+workshopText(44)+"\n\n"+workshopText(49);
-                if (m_result->view.values[2]<0)
-                    return false;
-                NormalDialog(offer.c_str(),NORMAL_DIALOG_YESNO);
-                if (!opened.current() || !activeListener(m_listener))
-                    return false;
-                if (gpWindowManager->dialogReturn==DIALOG_RETURN_ACCEPT) {
-                    if (!stepWorkshop(state,WindowActionRelease,30722))
-                        return false;
-                    if (m_result->view.box.text[0])
-                        NormalDialog(m_result->view.box.text,NORMAL_DIALOG_DEFAULT);
-                    if (!opened.current() || !activeListener(m_listener))
-                        return false;
-                }
-            }
-        }
-        return false;
-    }
-
-public:
-    TownPanel(town& city,TownCommand& e) : m_city(city),m_event(e),m_result(new TownCommandResult) {}
-
-    virtual void answer(const Window& e,WindowResult& r)
-    {
-        m_event.input=e;
-        r.close=WindowCloseCancel;
-        if (!tell(Input))
-            return;
-        if (m_result->upgrade.rank) {
-            if (!purchase()) {
-                rejectRequest(m_listener,"invalid town purchase");
-                return;
-            }
-            if (!tell(Purchased))
-                return;
-        }
-        r=m_result->view;
-    }
-
-    bool run(const ButtonOwner* owner=NULL)
-    {
-        TownCommand& e=m_event;
-        if (!firstListener(onTownCommand,m_listener))
-            return false;
-        const int keys=gpInputManager ? gpInputManager->GetCurrQuals() : 0;
-        e.input.shift=(keys & MESSAGE_MODIFIER_SHIFT)!=0;
-        e.input.ctrl=(keys & MESSAGE_MODIFIER_CONTROL)!=0;
-        e.input.alt=(keys & MESSAGE_MODIFIER_ALT)!=0;
-        strcpy(e.skillSheet,skillSheet("secskill.def"));
-        do {
-            if (owner && (owner->module!=m_listener.module || owner->generation!=m_listener.generation))
-                continue;
-            if (!tell(Start) || m_result->action==Pass)
-                continue;
-            WindowState state;
-            state.player=giCurPlayer;
-            state.subject=e.city.visiting;
-            if (unsigned(state.subject)<kNumHeroes)
-                state.name=gpGame->GetHero(THeroID(state.subject))->name;
-            WindowResult& view=m_result->view;
-            bool again;
-            do {
-                const int kind=WindowKindWorkshop;
-                const bool illustrated=haveWindow(kind);
-                memcpy(state.values,view.values,sizeof(state.values));
-                if (view.sound[0])
-                    launch_sample(view.sound);
-                const bool accepted=illustrated ? showWindow(kind,state,*this) : plainWorkshop(state);
-                if (!illustrated && !accepted)
-                    return true;
-                memcpy(e.input.values,state.values,sizeof(state.values));
-                if (!tell(Closed))
-                    break;
-                again=accepted && m_result->action==Panel;
-                if (!again && view.sound[0])
-                    launch_sample(view.sound);
-            } while (again);
-            if (gpTownManager && gpTownManager->currTown==&m_city)
-                refreshTown();
-            return true;
-        } while (nextListener(m_listener));
-        return false;
-    }
-};
-
-bool buildingCommand(town& city,int building)
-{
-    if (unsigned(building)>DWELLING_6_UPG_ID || !handles(onTownCommand) || !localOwner(city))
-        return false;
-    TownCommand e={{0}};
-    describeTown(city,e.city);
-    e.origin=1;
-    e.building=building;
-    return TownPanel(city,e).run();
-}
-
 bool townMenu(town& city,bool keyboard)
 {
     TownOptions rows;
-    TownCommand cmd={{0}};
-    if (!rowsOf(city,cmd.city,rows))
+    if (!rowsOf(city,rows))
         return false;
     const TownView before(city);
     if (!before.current())
@@ -613,10 +367,7 @@ bool townMenu(town& city,bool keyboard)
     // A row may disappear or change hands while its sheet is open.
     // Never redirect a click to a different visitor, row or listener.
     TownOptions fresh;
-    TownContext now;
-    if (!rowsOf(city,now,fresh) || unsigned(choice)>=fresh.size() ||
-        now.town!=cmd.city.town || now.visiting!=cmd.city.visiting ||
-        now.garrison!=cmd.city.garrison || now.faction!=cmd.city.faction)
+    if (!rowsOf(city,fresh) || unsigned(choice)>=fresh.size())
         return true;
     const TownOption& selected=rows[choice];
     const TownOption& live=fresh[choice];
@@ -629,12 +380,11 @@ bool townMenu(town& city,bool keyboard)
     at.button=selected.name.c_str();
     at.where=&city;
     at.who=unsigned(city.occupyingHero)<kNumHeroes ? gpGame->GetHero(THeroID(city.occupyingHero)) : NULL;
-    if (!clicked(at,false,gpInputManager ? gpInputManager->GetCurrQuals() : 0,NULL)) {
-        strcpy(cmd.key,selected.name.c_str());
-        cmd.building=-1;
-        TownPanel(city,cmd).run(&selected);
-    } else if (gpTownManager && gpTownManager->currTown==&city)
+    if (clicked(at,false,gpInputManager ? gpInputManager->GetCurrQuals() : 0,NULL) &&
+        gpTownManager && gpTownManager->currTown==&city) {
+        gpTownManager->townBank->Update(true,true);
         refreshTown();
+    }
     return true;
 }
 }

@@ -7,7 +7,6 @@ class heroWindow;
 namespace Era {
 int upgradeTarget(const town* city,const hero* owner,int unit);
 struct Listener;
-struct TownCommand;
 struct ResourceDelta;
 // Shows the price of an upgrade in the status line of the town.
 class UpgradeLine {
@@ -23,7 +22,6 @@ void upgradeHover(town& city,int widget);
 void closeUpgradeHint();
 int chooseTownRow(const TownOptions& rows);
 bool townMenu(town& city,bool keyboard);
-bool buildingCommand(town& city,int building);
 // What a right click on a building of the town says.
 const char* buildingInfo(const town& city,int building);
 // The view of the towers in the guild of a faction.

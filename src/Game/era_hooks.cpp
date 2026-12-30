@@ -293,14 +293,11 @@ std::string autosaving(int player)
 
 // What a rule can handle in place of the game belongs to the first one that
 // says so. The others are not asked.
-// `high` and `low` limit the priorities to ask.
 template <class Input, class Result>
-static bool taken(Event hook, const Input& e, Result& r, int high = INT_MAX, int low = INT_MIN)
+static bool taken(Event hook, const Input& e, Result& r)
 {
     Listener who;
     for (bool more = firstListener(hook, who); more; more = nextListener(who)) {
-        if (who.priority > high || who.priority < low)
-            continue;
         r.handled = false;
         const bool wanted = emitOne(who, e, r) && r.handled;
         World::settle();
@@ -762,7 +759,7 @@ static void fillModifiers(Input& e, int modifiers)
     e.alt = (modifiers & MESSAGE_MODIFIER_ALT) != 0;
 }
 
-bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_point* at, int high, int low)
+bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_point* at)
 {
     if (!handles(onClicked) || !gpGame || !running())
         return false;
@@ -783,7 +780,7 @@ bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_poi
         if (gate != e.square || cell.type != NOTHING)
             e.object = gate;
     }
-    return taken(onClicked, e, r, high, low);
+    return taken(onClicked, e, r);
 }
 
 bool keyPressed(const ScreenPlace& place, int key, int modifiers)

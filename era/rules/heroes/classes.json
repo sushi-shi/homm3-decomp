@@ -134,6 +134,10 @@
         "shortOfResources": "Not enough resources",
         "purchaseUpgrade": "Purchase upgrade",
         "chooseUpgrade": "Choose an upgrade first.",
+        "level": "Level {level:int}",
+        "select": "Select an upgrade",
+        "back": "Back",
+        "exit": "Exit",
         "restoredOne": "Healed {hp:int} HP. Restored one troop.",
         "restored": "Healed {hp:int} HP. Restored {troops:int} troops.",
         "treatmentBonus": "Treatment increased {stat}.",
@@ -509,7 +513,10 @@
         {"rule": "class_machines.inspect", "when": {"screen": "meeting", "item": "artifact", "right": true}},
         {"rule": "class_controls.heroPage", "priority": -100, "when": {"screen": "meeting", "item": "mana"}},
         {"rule": "time_market.menu", "when": {"screen": "townMenu", "item": "button", "button": "ac.time"}},
-        {"rule": "time_market.inspect", "priority": -150, "when": {"screen": "town", "item": "building", "slot": 14, "right": true}}
+        {"rule": "time_market.inspect", "priority": -150, "when": {"screen": "town", "item": "building", "slot": 14, "right": true}},
+        {"rule": "class_workshop.service", "when": {"screen": "townMenu", "item": "button", "button": "ac.smith"}},
+        {"rule": "class_workshop.service", "when": {"screen": "townMenu", "item": "button", "button": "ac.enchanter"}},
+        {"rule": "class_workshop.workshop", "priority": -150, "when": {"screen": "town", "item": "building", "right": true}}
       ],
       "TownCaptured": {"rule": "nobility.plunder", "priority": -2000},
       "Stepping": [
@@ -520,7 +527,6 @@
         {"rule": "class_controls.townServices", "when": {"screen": "townMenu"}},
         {"rule": "class_career.opened", "priority": 100, "when": {"screen": "hero"}}
       ],
-      "TownCommand": {"rule": "class_workshop.workshop", "priority": 550},
       "BattleSetup": [{"rule": "officer_growth.begin", "priority": 10000}, {"rule": "class_machines.deploy", "priority": -5000}],
       "BattleStarted": [{"rule": "class_machines.muster", "priority": -5000}, {"rule": "officer_aura.start", "priority": -9000}],
       "BattleReward": {"rule": "class_rewards.reward", "priority": 550},

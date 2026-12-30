@@ -1151,6 +1151,20 @@ int windowPart(ScriptWindow& self, Call& c)
 
 int windowRight(ScriptWindow& self, Call& c) { return number(c, self.rightClicked()); }
 
+int windowBackdrop(ScriptWindow& self, Call& c)
+{
+    enum { Behind = 0 };
+    if (!plainName(c.text) || isSprite(c.text))
+        return fault(c, "a backdrop is the name of a .pcx file without a folder");
+    if (!self.GetWidget(Behind))
+        return fault(c, "only a window that a mod has laid out has a picture behind it");
+    if (!havePicture("of a rule", c.text, false))
+        return refuse(c, "the picture is missing");
+    self.GetWidget(Behind)->send_message(widget::WIDGET_SET_IMAGE, reinterpret_cast<int>(c.text));
+    self.changed();
+    return Done;
+}
+
 int windowShow(ScriptWindow& self, Call& c)
 {
     if (!watching())
@@ -1464,14 +1478,15 @@ int itemPicture(WindowItem& self, Call& c) { return words(c, among(self, Picture
 int itemPictureSet(WindowItem& self, Call& c)
 {
     WindowItem& item = among(self, Pictures);
-    if (item.type != WindowItem::Icon && item.type != WindowItem::Picture)
+    const bool sprite = item.type != WindowItem::Picture;
+    if (sprite && item.type != WindowItem::Icon && item.type != WindowItem::Button)
         return fault(c, "this item is no picture");
-    if (!plainName(c.text) || isSprite(c.text) != (item.type == WindowItem::Icon))
+    if (!plainName(c.text) || isSprite(c.text) != sprite)
         return fault(c, "a picture keeps its type, .def or .pcx");
-    if (!havePicture("of a rule", c.text, item.type == WindowItem::Icon))
+    if (!havePicture("of a rule", c.text, sprite))
         return refuse(c, "the picture is missing");
     item.picture = c.text;
-    item.window->find(item, WindowItem::Main)->send_message(item.type == WindowItem::Icon ? widget::WIDGET_SET_ICON_NAME
+    item.window->find(item, WindowItem::Main)->send_message(sprite ? widget::WIDGET_SET_ICON_NAME
         : widget::WIDGET_SET_IMAGE, reinterpret_cast<int>(item.picture.c_str()));
     item.window->changed();
     return Done;

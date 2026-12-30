@@ -155,14 +155,13 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # "x" and "y" are the mouse inside the window.
 windowKind = Choice("town battlefield "
                     "nightTwo nightThree "
-                    "workshop goblinFind spellTraining")
+                    "goblinFind spellTraining")
 windowAction = Choice("open press release right wheel key answer move outside")
 windowOp = Choice("text frame set clear color sprite picture player x y width height enable hint hotkey")
 windowClose = Choice("stay accept cancel")
 windowValues = Array(integer, 96)
 windowChange = record("WindowChange", item=integer, op=windowOp, value=integer, text=Text(720))
-# What happened in a window that C++ fills, and what changes in it. The workshop
-# of a town still hands both to its rule.
+# What happened in a window that C++ fills, and what changes in it.
 record("Window", window=windowKind, action=windowAction, item=integer, steps=integer, x=integer, y=integer,
        shift=bool, ctrl=bool, alt=bool, player=Range(-1, 7), subject=integer, name=Text(32),
        mark=integer, reply=integer, line=Text(64), marks=Array(bool, 12), values=windowValues)
@@ -793,11 +792,6 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
                     "questLog garrison visitor garrisonSlot visitorSlot general surrender guild enemyHero "
                     "movementBar manaBar building date guilds training hall fort income growth scenery crest field "
                     "skill skillLabel background")
-# Game Enhancement Mod. A negative flag value defers to the launcher's profile.
-townContext = record("TownContext", town=integer, faction=integer, visiting=integer,
-                     garrison=integer)
-# A dialog query describes one existing confirmation button by its sprite.
-# The same shortcut decision is available before a scenario starts.
 # The game works out a number that depends on a hero. "value" starts as its
 # own result and ends as what the rules make of it. "base" is what the
 # number is measured by, "id" the creature it is about and "amount" how many
@@ -1188,23 +1182,6 @@ event("SpellBook", dict(view=Choice("hero guild commander price summary target s
 
 
 
-# A click on a building or a selected row. The listener opening a
-# panel receives its input and close, including Escape. It can submit one
-# purchase on a click. A successful purchase returns a fresh snapshot for
-# repainting before the next click. Window.values persist within the panel.
-# Both origins describe city.visiting, -1 for no visitor.
-townSource=Choice("menu building")
-townStep=Choice("start input purchased closed")
-townResponse=Choice("none panel")
-event("TownCommand",dict(city=townContext,origin=townSource,building=integer,
-     built=Array(bool,44),
-     key=Text(24),step=townStep,
-     leader=adventurer,plan=workshopPlan,wallet=wallet,skillSheet=Text(16),input="Window"),
-     dict(action=townResponse,view="WindowResult",payment=resourceDelta,
-          upgrade=rankChange),actions=True)
-
-
-
 
 
 
@@ -1226,8 +1203,6 @@ def choice_prefixes():
                            ("Edit", editCommand), ("SpellNumber", spellNumber), ("HeroNumber", heroNumber), ("Target", screenRole),
                            ("Box", boxKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
                            ("WindowChange", windowOp), ("WindowClose", windowClose),
-                           ("TownSource", townSource), ("TownStep", townStep),
-                           ("TownResponse", townResponse),
                            ("TownNumber", townNumber),
                            ("EffectPhase", effectPhase), ("EffectOp", effectOp),))
 

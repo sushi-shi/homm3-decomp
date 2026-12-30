@@ -1347,6 +1347,8 @@ get("Window", "right", BOOL, "The item that `wait` gave was clicked with the rig
 query("Window", "part", [("number", INT)], Ref("Item"),
       "The item of a layout with this number, nothing if there is none or its picture is missing. Several can "
       "share one and then answer together: `text` means the one with a text, `frame` and `picture` the picture.")
+command("Window", "backdrop", [("name", TEXT)],
+        "Put another .pcx picture behind a window that a mod has laid out. Refused without the file.")
 command("Window", "show", [], "Draw the window, for a dialog on top of it before the first `wait`.")
 command("Window", "peek", [],
         "Show the window beside the mouse for as long as the right button is down, in place of `wait`.")
@@ -1364,7 +1366,7 @@ var("Button", "beside", BOOL, "Only there while the town menu has its place besi
 entity("Item", "WindowItem", "Something in a window a rule opened.")
 var("Item", "text", TEXT, "The text of a text, a label or a line to write in. The rows of a list, one per line.")
 var("Item", "frame", INT, "The frame of a .def file.")
-var("Item", "picture", TEXT, "The file of a picture. A new one has to be of the same type and keeps the size.")
+var("Item", "picture", TEXT, "The file of a picture or button. A new one has to be of the same type and keeps the size.")
 var("Item", "x", INT, "Left edge in the window.")
 var("Item", "y", INT, "Upper edge in the window.")
 var("Item", "width", INT, "Its width. A list keeps the one it has.")
