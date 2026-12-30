@@ -1,10 +1,11 @@
 # Testing the game
 
 The game can play a script instead of a person. A script presses keys,
-clicks at screen pixels, waits for windows, and writes the screen and
-pieces of game state to files. A runner starts the game for each script
-in a private copy of the installation and compares what the script wrote
-with approved references. One command builds the game and runs it all.
+clicks at screen pixels, waits for windows, and writes the screen, what
+the display shows of it and pieces of game state to files. A runner starts
+the game for each script in a private copy of the installation and compares
+what the script wrote with approved references. One command builds the game
+and runs it all.
 
 [Quick start](#quick-start) · [Scripts](#writing-a-script) ·
 [Suites](#suites) · [References](#references-and-approval) ·
@@ -118,6 +119,7 @@ than 800 x 600, the 800 x 600 screens are centred.
 | `wheel X Y NOTCHES` | Move the pointer and turn the wheel; positive is away from the player. Only the HD edition takes the wheel and the middle button. |
 | `setup ...` | Put the running game into a state (below). |
 | `dump frame NAME [mask X Y W H]...` | Write the screen buffer to `NAME.bmp`, with the masked rectangles black: for parts that differ in every run, such as the time a file was saved. |
+| `dump screen NAME` | Save what the display shows to `NAME.screen.bmp`: the picture after the window has scaled and filtered it ([below](#what-the-display-shows)). |
 | `assert absent X Y W H RRGGBB`, `assert present ...` | Fail the script when a pixel of the rectangle has the colour, or when none has. The script goes on and ends with exit code 1. |
 | `include NAME` | Read the lines of `scripts/NAME.test` here. The runner expands this. |
 | `dump windows NAME` | Write the windows, bottom to top, and the managers to `NAME.txt`. |
@@ -199,7 +201,48 @@ only: HD's frame round the battle queue's cell of the stack under the
 pointer (`hdq_sel2`; its own transparent colour is magenta). A variant's
 `key-colour-areas` in `suites.toml` names the rectangles where the colour
 is allowed. At 16 bits ordinary colours near cyan round to it, so only an
-`assert` looks there.
+`assert` looks there. Pictures of the display are not searched: filters mix
+colours of their own.
+
+### What the display shows
+
+`dump frame` writes the game's screen buffer, which is the same in every
+graphics mode of one colour depth. What a mode, a filter or a window makes of
+it is only on the display. `dump screen NAME` saves that: all of the virtual
+display at its own size, with the black bars, the window's frame and menu
+and the pointer. Use it for the [graphics modes](hd-graphics.md), and
+`dump frame` for everything the game draws.
+
+The game cannot read the display, so the driver and the runner take turns:
+
+```text
+driver, in the game                     tools/gametest.py
+waits until the window has drawn
+the last picture
+creates NAME.screen-request ----------> sees it within 50 ms
+waits, the game's clock stands still    waits until the display has not
+                                        changed for 0.4 s
+                                        writes NAME.screen.bmp
+goes on <------------------------------ deletes NAME.screen-request
+```
+
+All these waits are in real time, about half a second together. The script
+ends with exit code 2 and the reason in `driver.log` when
+
+- the window has not drawn the picture within 60 s;
+- the display still changes after 30 s (`the display never showed the same
+  picture for 0.4 s`);
+- nobody answers within 60 s, as when the game is run without the runner.
+
+`try` answers too. A picture of the display is approved, compared and shown
+in the index like any other; its file is `NAME.screen.png`, so a frame may
+have the same name. The runner takes size, depth and channels from the
+header of the display's X window dump. A variant's `screen-masks` in
+`suites.toml` are rectangles `[X, Y, W, H]` of the display that are saved
+black, for what depends on the machine's speed: the counter of
+`Graphics.OpenGL.ShowFPS`. How exactly a filter's colours repeat depends on
+the graphics driver, so approve the OpenGL ones on the machine that runs the
+tests.
 
 ## Suites
 
@@ -209,7 +252,9 @@ HD data folder, the values written to the player's settings file
 (`_HD3_Data/Settings/sod.ini`).
 
 A variant's `tests` are the only tests it runs, and its `hd-reference`
-names the pictures of the HD mod it is compared with.
+names the pictures of the HD mod it is compared with. `hd-files` names files
+of the HD mod, beside its data folder, that are copied beside the game:
+`HD_VGL2.dll`, from which the OpenGL filters 9 and 10 are read. It is not run.
 
 | Suite | Proves | Does not prove |
 | --- | --- | --- |
@@ -217,7 +262,8 @@ names the pictures of the HD mod it is compared with.
 | `hd` | With `_HD3_Data`, the scripted screens at each size and colour depth are the pictures a person approved, and, where the HD mod was recorded, the mod's outside the accepted differences. | That a screen nobody recorded on the mod looks like the mod's: approval says someone looked. |
 | `advmap`, `combat`, `hd-options` | The same for the adventure map on one and on sixteen threads, the battle, and the options that are off in a fresh installation. | The same. |
 | `hd-town` | The same for the HD features of the town, hero and trade windows, played with clicks at 800 x 600. | What needs a second player: refusals out of turn, chat from others, allied Castle Gates. |
-| `opengl` | The OpenGL modes 3 and 6 run with their filters and versions of OpenGL, and the game draws the same screens. | How the window looks: the pictures are the screen buffer, before any scaling. `driver.log` says `shown with GDI` when the display has no OpenGL. |
+| `gdi` | What the display shows in modes 1, 2 and 5, in full screen and in a window, with each filter of modes 2 and 5. | Other sizes and scales than 1024 x 768 on 1600 x 1200. |
+| `opengl` | The OpenGL modes 3 and 6 run with their filters and versions of OpenGL, the game draws the same screens, and the display shows each filter as approved. | The same picture from another graphics driver. `driver.log` says `shown with GDI` when the display has no OpenGL. |
 
 ### The reference engine build
 
@@ -242,8 +288,8 @@ nix run .#gametest -- record unchanged --game ../h3-test-base/build/test-cxx17/s
 `record` runs the suite and makes everything it wrote the references,
 dropping references the scripts no longer make. The scripts are this
 tree's; the driver branch needs a new commit only when a script of the
-suite uses a command its driver does not know (it has no `setup` and no
-wheel).
+suite uses a command its driver does not know (it has no `setup`, no
+wheel and no `dump screen`).
 
 ## References and approval
 
@@ -284,6 +330,7 @@ index.tsv                      what was recorded, how and when
 1024x768-mode5/map-windows.txt      the files of `start`
 1024x768-mode5/adventure-map.png
 1024x768-mode5/combat/battle.png    the files of any other test
+1024x768-mode6-on-1600x1200/        a display larger than the game's screen
 ```
 
 A variant with `hd-reference = "1024x768-mode5"` has each picture and
@@ -292,8 +339,10 @@ window list compared with the file of the same test and name. A picture is
 - **identical**;
 - **identical outside accepted differences**: every different pixel lies
   in a rectangle that `tests/game/hd-accepted.toml` accepts for it;
-- or it **differs**. The runner prints the number of pixels and the
-  largest regions, and the test is `unlike HD` when it has no other fault.
+- or it **differs**. The runner prints the number of pixels, the largest
+  difference of a colour level (0 to 255) and the largest regions, and the
+  test is `unlike HD` when it has no other fault. One or two levels on many
+  pixels of a filtered picture are rounding; a large step is another picture.
 
 `index.html` lists every file with its verdict, and below, for each one
 that is not identical, our picture, the mod's and their difference: the
@@ -324,6 +373,13 @@ nix run .#gametest -- compare-hd FOLDER 1024x768-mode5   # any folder of
 
 compares again without running the game.
 
+The sets `...-on-1600x1200` and `1024x768-mode1` hold pictures of the
+display for the scripts `opengl-filters`, `gdi-filters` and `window`. These
+stay on the menus, where nothing moves and no chat line covers the picture.
+The mod shows nothing in modes 2 and 4 under Wine, so there are no pictures to
+compare for those. Its display was saved without the Windows cursor, which
+ours has.
+
 The mod's pictures are only worth something while both play the same
 script: a changed step, or another seed, needs the mod recorded again. The
 mod runs by the real clock, so an animated object shows another phase in
@@ -348,7 +404,8 @@ For each test and variant `tools/gametest.py`:
    first start done, full screen);
 3. starts its own `Xvfb` of the variant's size;
 4. runs `wine HEROES3.EXE` under `nice` with the script, with a time
-   limit (300 s, `--timeout`);
+   limit (300 s, `--timeout`), and saves the display when the script asks
+   for it;
 5. ends every process of the prefix, the Wine server included, and the
    display, whether the game quit, crashed or hung;
 6. keeps saved games the run wrote (`out/games`), deletes the install

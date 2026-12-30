@@ -1,40 +1,56 @@
 # The OpenGL modes (Graphics.v2.Mode 3 and 6): every filter in turn with
 # Ctrl and the number pad's plus, back with its minus, each named in the
 # chat lines when OpenGL 3 draws; then a window and full screen again with
-# F4. The game goes on drawing the same screen.
+# F4. The game goes on drawing the same screen; what the display shows of
+# it is saved after every step.
 include common/to-map
 dump frame map
+dump screen map
 key ctrl+kpplus
 wait idle 500
+dump screen filter-step-1
 key ctrl+kpplus
 wait idle 500
+dump screen filter-step-2
 key ctrl+kpplus
 wait idle 500
+dump screen filter-step-3
 key ctrl+kpplus
 wait idle 500
+dump screen filter-step-4
 key ctrl+kpplus
 wait idle 500
+dump screen filter-step-5
 key ctrl+kpplus
 wait idle 500
+dump screen filter-step-6
 key ctrl+kpplus
 wait idle 500
+dump screen filter-step-7
 key ctrl+kpplus
 wait idle 500
+dump screen filter-step-8
 key ctrl+kpplus
 wait idle 500
+dump screen filter-step-9
 key ctrl+kpplus
 wait idle 500
+dump screen filter-step-10
 key ctrl+kpplus
 wait idle 500
+dump screen filter-step-11
 key ctrl+kpminus
 wait idle 500
 dump frame filters
+dump screen filter-step-back
 # The chat lines go away.
 wait time 21000
 key f4
 wait idle 1000
 dump frame switched
+dump screen switched
 key f4
 wait idle 1000
 dump frame switched-back
+dump screen switched-back
 quit
