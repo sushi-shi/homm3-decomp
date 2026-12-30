@@ -39,30 +39,6 @@ wogify	world	works	Back for Revenge: 17 of 19 flags, 8 of 15 Marletto Towers and
 power_stones	world	works	17 chests with Commander stones lay on the map in place of rare resources.	
 wild_relics	world	works	Five of 24 artifacts became Mithril Mail, Axe of Smashing, Helm of Immortality, Dragon Eye Ring and Gate Key, and 9 of 16 banks held a Warlord's Banner.	
 wild_banks	world	works	Two Vampire banks, one bank of Battle Dwarves and three Lost Bottles at sea stood on the converted map.	
-monster_resources	adventure	fixed	After 66 Lizard Warriors at 160 gold were beaten the camp offered +11 ore, +586 gold for 100 movement, and 42 fleeing Gnolls left +105 gold. The bars below and beside the map now show the goods at once.	4f8fac34e6
-letting_go	adventure	works	42 Gnolls allowed to flee at Normal gave 201 experience, 80% of their 252 health.	
-trapped_chests	adventure	works	Centaurs Axe and Blackshard with "Your troops suffer Disease", all five stacks had Disease in the next battle and none after it; 3000 gold or 3 Royal Griffins; 6 crystal or +1 Defense, which was added.	
-deed_chests	adventure	works	"The deed makes you the owner of the Sulfur Dune" and the view went to the dune with a red flag; Advanced Armorer or Leadership, Armorer rose; 300 gold with an Ice Bolt scroll or 60 spell points.	
-alms_house	adventure	works	Offered 1 wood, 1 sulfur, +1 Defense and 1000 experience for the remaining movement; all arrived, movement was 0, and the second visit was refused.	
-arcane_tower	adventure	works	Spell Power 5 and Attack 3 became 3 and 5, a second exchange was offered with limits lowered by 2, and then "The Arcane Tower reopens on Monday".	
-battle_academy	adventure	works	On day 2 +1 Attack 2500, +1 Defense 4000, Basic Tactics 3000 and Ogre's Club of Havoc 15000 gold.	
-school_of_wizardry	adventure	works	On day 2 +1 Spell Power 1000, +1 Knowledge 3500, Basic Earth Magic 3000, Learn Inferno 5000, and copies of two scrolls for 1000 and 2000 gold.	
-junk_merchant	adventure	works	The Centaurs Axe brought 50 Centaur Captains, the Clover 1500 gold; both rows left the list.	
-living_skull	adventure	works	The free vision showed the Blackshard and brought it for 12 mithril; a search for an Air Shield scroll cost 100 gold, 2 sulfur, 1000 gold and 6 mithril, which lay where the scroll had been.	
-market_of_time	adventure	works	Wisdom was forgotten for 2000 gold and 500 movement.	
-mirror	adventure	works	The town portal window offered Highcastle and the hero stood at its gate without paying movement or spell points.	
-palace_of_dreams	adventure	works	300 movement and 100 gold a spin; in 70 spins four matches paid 5 wood, 4 ore, 4 gems and 4174 gold. Artifact reels appear without names.	
-mysterious_dwelling	adventure	works	Seven groups of 17 Pikemen for 7140 gold joined a level 1 hero, a second visit was refused.	
-summoning_stones	adventure	works	The list of the garrison held 30 Archers and 9 Griffins, the Griffins came over, and the stones were spent for the day.	
-magic_mushrooms	adventure	works	The air mushroom gave Expert casting in air alone until day 8, without a learned skill; its hint said "active until Monday".	
-transformation_altar	adventure	works	100 spell points turned four stacks into 20 Centaurs, 7 Dwarves, 2 Wood Elves and 10 Centaurs of the Rampart.	
-forgotten_shrine	adventure	works	The prayer took all 1700 movement and gave Shield; "Loynis invokes Shield" before the next battle, all three stacks carried it, and nothing was left after it.	
-potion_fountains	adventure	works	Three doses of each brew; before the battle all three were offered, Attack rose from 1 to 13, Defense to 2, luck and morale to 3 and spell points fell to 0; afterwards all was back, one point of Power was lost "until dawn" and returned the next morning.	
-artificer	adventure	works	Blackshard to Greater Gnoll's Flail for 1500 gold and 100 movement; the Sword of Hellfire was bought from the pack for 2 mithril, with 1500 gold as the other choice.	
-death_chamber	adventure	works	Strength 1: a Power Lich with 600 health, Dread Knights, Wraiths and Liches among tombs in an evil fog, curses on my stacks and Fire Shield on his; victory paid 9000 gold, 4 mithril and 20 Ghosts, and the chamber was empty afterwards.	
-emerald_tower	adventure	works	21 Centaurs, 15 sulfur and 7 gems for +5 Attack: "Fierce Centaur" with 10 instead of 5; a second lesson cost 20 wood, 10 mercury and so on more; Flight for 15 mithril was named in the creature window. The second visit in a month was refused.	
-adventure_cave	adventure	fixed	All eight chambers, the entrance fight and the hideout were fought on their own fields: mines among the Sharpshooters, petrified Archangels, Arch Magi casting arrows, 390 Crusaders mirroring my army; 5000 to 9000 gold with goods to trade; pool, altar, orb, cache and hermit gave what they promise, one Magic Arrow struck all seven stacks and a second spell was allowed. Beating the rogues ended in a script error before.	33ccb4a401
-obelisk_runes	adventure	works	After the puzzle "Cast Town Portal from the rune without spending spell points?" took the hero home; the right click on the visited obelisk shows "Rune of Town Portal".	
 commanders	heroes	fixed	Every level opens the sheet with the skills to choose. Artifacts go to the Commander and back (Axe +5 Attack, Mail 44 of 40 health), a fallen one came back in the own town, Power Stones gave 1 Magic, 2 Attack and 1 Speed. In battle it has its badges, texts and sheet, struck twice, paralyzed, burned attackers and charmed 8 of 100 Pikemen. Maximum Damage gave 28 to 46 in place of 28.	8e1c3b53c5
 officers	heroes	works	Behind the experience icon a Commander with 30 credits became a Seer, whose arrow killed 2 Halberdiers before the first round. The next battle brought 4 credits.	
 commander_gear	heroes	works	A worn Axe of Smashing gave its hero 2 Attack and a rank of Logistics, the Helm 4 Defense and a rank of Archery, both told in the description. The draw was the same after a load.	
@@ -188,3 +164,54 @@ battle_extender	battle	works	Pikemen 7 Defense, 16 health, speed 3; Champions 21
 piercing_shot	battle	works	Marksmen did 74 damage to 30 Pikemen and 37 to the stack behind them.	
 banner_orders	battle	works	Ctrl and a click on the crest listed twelve orders; +2 Attack and the doubled rank bonus made Pikemen of rank 5 fight with 8 Attack; Ctrl and a right click put one banner back into the pack.	
 stack_experience	battle	works	Pikemen of rank 5 had 8/7, 2-4 damage, 13 health and speed 5; a battle of 1,200 experience gave every stack 1,200; 40 of rank 5 joined 40 recruits to 80 with 3,250; the window opened by button and right click, in battle too; a dismissed stack left its 2 banners; all of it was the same after saving and loading.	
+monster_resources	adventure	fixed	After 66 Lizard Warriors at 160 gold were beaten the camp offered +11 ore, +586 gold for 100 movement, and 42 fleeing Gnolls left +105 gold. The bars below and beside the map now show the goods at once.	4f8fac34e6
+letting_go	adventure	works	42 Gnolls allowed to flee at Normal gave 201 experience, 80% of their 252 health.	
+trapped_chests	adventure	works	Centaurs Axe and Blackshard with "Your troops suffer Disease", all five stacks had Disease in the next battle and none after it; 3000 gold or 3 Royal Griffins; 6 crystal or +1 Defense, which was added.	
+deed_chests	adventure	works	"The deed makes you the owner of the Sulfur Dune" and the view went to the dune with a red flag; Advanced Armorer or Leadership, Armorer rose; 300 gold with an Ice Bolt scroll or 60 spell points.	
+alms_house	adventure	works	Offered 1 wood, 1 sulfur, +1 Defense and 1000 experience for the remaining movement; all arrived, movement was 0, and the second visit was refused.	
+arcane_tower	adventure	works	Spell Power 5 and Attack 3 became 3 and 5, a second exchange was offered with limits lowered by 2, and then "The Arcane Tower reopens on Monday".	
+battle_academy	adventure	works	On day 2 +1 Attack 2500, +1 Defense 4000, Basic Tactics 3000 and Ogre's Club of Havoc 15000 gold.	
+school_of_wizardry	adventure	works	On day 2 +1 Spell Power 1000, +1 Knowledge 3500, Basic Earth Magic 3000, Learn Inferno 5000, and copies of two scrolls for 1000 and 2000 gold.	
+junk_merchant	adventure	works	The Centaurs Axe brought 50 Centaur Captains, the Clover 1500 gold; both rows left the list.	
+living_skull	adventure	works	The free vision showed the Blackshard and brought it for 12 mithril; a search for an Air Shield scroll cost 100 gold, 2 sulfur, 1000 gold and 6 mithril, which lay where the scroll had been.	
+market_of_time	adventure	works	Wisdom was forgotten for 2000 gold and 500 movement.	
+mirror	adventure	works	The town portal window offered Highcastle and the hero stood at its gate without paying movement or spell points.	
+palace_of_dreams	adventure	works	300 movement and 100 gold a spin; in 70 spins four matches paid 5 wood, 4 ore, 4 gems and 4174 gold. Artifact reels appear without names.	
+mysterious_dwelling	adventure	works	Seven groups of 17 Pikemen for 7140 gold joined a level 1 hero, a second visit was refused.	
+summoning_stones	adventure	works	The list of the garrison held 30 Archers and 9 Griffins, the Griffins came over, and the stones were spent for the day.	
+magic_mushrooms	adventure	works	The air mushroom gave Expert casting in air alone until day 8, without a learned skill; its hint said "active until Monday".	
+transformation_altar	adventure	works	100 spell points turned four stacks into 20 Centaurs, 7 Dwarves, 2 Wood Elves and 10 Centaurs of the Rampart.	
+forgotten_shrine	adventure	works	The prayer took all 1700 movement and gave Shield; "Loynis invokes Shield" before the next battle, all three stacks carried it, and nothing was left after it.	
+potion_fountains	adventure	works	Three doses of each brew; before the battle all three were offered, Attack rose from 1 to 13, Defense to 2, luck and morale to 3 and spell points fell to 0; afterwards all was back, one point of Power was lost "until dawn" and returned the next morning.	
+artificer	adventure	works	Blackshard to Greater Gnoll's Flail for 1500 gold and 100 movement; the Sword of Hellfire was bought from the pack for 2 mithril, with 1500 gold as the other choice.	
+death_chamber	adventure	works	Strength 1: a Power Lich with 600 health, Dread Knights, Wraiths and Liches among tombs in an evil fog, curses on my stacks and Fire Shield on his; victory paid 9000 gold, 4 mithril and 20 Ghosts, and the chamber was empty afterwards.	
+emerald_tower	adventure	works	21 Centaurs, 15 sulfur and 7 gems for +5 Attack: "Fierce Centaur" with 10 instead of 5; a second lesson cost 20 wood, 10 mercury and so on more; Flight for 15 mithril was named in the creature window. The second visit in a month was refused.	
+adventure_cave	adventure	fixed	All eight chambers, the entrance fight and the hideout were fought on their own fields: mines among the Sharpshooters, petrified Archangels, Arch Magi casting arrows, 390 Crusaders mirroring my army; 5000 to 9000 gold with goods to trade; pool, altar, orb, cache and hermit gave what they promise, one Magic Arrow struck all seven stacks and a second spell was allowed. Beating the rogues ended in a script error before.	33ccb4a401
+obelisk_runes	adventure	works	After the puzzle "Cast Town Portal from the rune without spending spell points?" took the hero home; the right click on the visited obelisk shows "Rune of Town Portal".	
+night_patrols	adventure	fixed	In one night eight heroes met a stash guarded by 20 Centaurs (1600 gold), a merchant with the Ogre's Club for 2000 gold, a mentor (+2 Defense), a ghost, a necromancer (30 Marksmen into 15 Wights), a hoarder, two Archers among seven Troglodytes who joined after the rescue, and 12 Assassins for 1000 gold, all in the card window. The Assassins struck a Skeleton stack and vanished; the log called them Rogues before. The instructor needs Stack Experience.	6f2aa5e764
+achievements	adventure	fixed	Treasure Hunter, Inspector and Wisdom Seeker rose with their windows, the last with +1 Knowledge; Shift and a click on the Quest Log button open the board with four earned and eleven locked badges. The line under the mouse stayed empty before.	afe0b32229
+espionage	adventure	works	The spy reached Terminus after 3 days, killed 8 Wights, sabotaged the Citadel, stole 4152 of 51040 gold and reported treasury, buildings and the hero Vokial. All of it was there after saving and loading.	
+karmic_battles	adventure	works	Reinforcements of two came to 30 Pikemen (four Pixies) and to 60 Troglodytes (Skeletons, Gremlins, Centaurs, Gnolls and Pikemen), placed when the battle opened.	
+witch_huts	adventure	works	Basic Ballistics for free, then Advanced for 3000 gold; a later visit offered to erase the skill.	
+scholars	adventure	works	Four of ten obelisks had become scholars; one asked 500 gold for Basic Luck, taught it and was gone.	
+skeleton_artifacts	adventure	works	A lone Skeleton Warrior with 303 health guarded the Still Eye of the Dragon and called 60 Skeletons before it moved; the eye came after the victory.	
+spellbook	adventure	works	A book on the ground taught Fortune, Remove Obstacle, Visions, Dispel, Protection from Fire and Haste, two of each level up to 3.	
+monster_artifacts	adventure	works	"Dwarves carry Bow of Elven Cherrywood", and "Lord Haart recovers the band's treasure" after they had fled.	
+cover_of_darkness	adventure	works	The site hid the hero through tomorrow and said "Spent this week" afterwards. The siege of a covered Necropolis was not tried.	
+neutral_exchange	adventure	works	100 Peasants became 60 Halflings at a Thatched Hut.	
+dwelling_hint	adventure	works	The right click on the own Centaur Stables showed 20 Centaur Captains.	
+external_upgrades	adventure	works	Stables with Centaur Captains trained 40 Centaurs for 800 gold and offered their recruits after that.	
+divest_dwellings	adventure	works	Shift and a click gave the Centaur Stables up; the 12 recruits became the guards and the flag was gone.	
+gate_tolls	adventure	works	100 gold for a subterranean gate and for a monolith in the first week; with 50 gold "You cannot pay for this passage".	
+mana_shrines	adventure	works	After the lesson a shrine restored 5 spell points, and nothing more on the same day.	
+fishing_well	adventure	works	After the drink three casts of 5000 movement brought eight Water Elementals, a fistful of mud and a chest with 7 mithril; then the well was empty.	
+tavern_gambling	adventure	works	Five regulars, 500 or 5000 gold: one win brought an accusation with five Rogues, which I declined, the next 10000 gold and a Pendant of Life; suspicion rose to 2 and 4, and the tavern opened after the game.	
+freelancers	adventure	works	Six companies on offer; 12 Cerberi for 120 gold set out after Xsi with my battle cry, walked one square a day, beat her on day 8 and went on after the blue kingdom. A company turning on its employer was not seen.	
+bounty_hunting	adventure	fixed	On day 15 Belrin 2 was wanted for 2250 gold with 58 Infernal Troglodytes, 16 Cerberi, 19 Mummies and 27 Wood Elves; beaten, he offered himself or the gold, and entered my service with one Rogue. The windows wrote white on the light paper before.	3641f4f200
+mortal_heroes	adventure	works	Beaten, Straker became Daron 3 of level 1 with Advanced Offense, that specialty and new troops, ready for the tavern.	
+trail_finds	adventure	works	An Expert scout found a spring of magic, which gave 20 spell points, and met a patrol of 16 Magogs whom she could challenge; they fought at once.	
+treasure_sense	adventure	fixed	A right click told of 900 gold, to which Sorcery adds 200, and of 2000 gold or 1500 experience in a chest; the pile then gave 1100. Expert Sorcery visited a Learning Stone from four squares away for 1000 experience. That visit did nothing before.	671ca98438
+hidden_enemies	adventure	works	In 11 loads of a Monday in month two no raid came at 20% for each town, so I raised the odds and moved the date for a test: two raiders of a new color stood before both unfortified towns with troops of the first dwellings, four spells and an artifact, and 30000 gold.	
+no_free_joining	adventure	works	20 Pikemen of the friendliest temper asked 1200 gold, and fled when refused.	
+battlefields	adventure	works	Four fights on grass had three different pictures, and the second fight at one place had the same one again.	
+tougher_karma	adventure	works	After 20 met bands two stacks of 42 Rogues and once 168 Lizardmen joined the guards, twice what 21 calls for.	
