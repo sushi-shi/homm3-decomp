@@ -155,7 +155,7 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # "x" and "y" are the mouse inside the window.
 windowKind = Choice("town battlefield "
                     "nightTwo nightThree "
-                    "goblinFind spellTraining")
+                    "goblinFind")
 windowAction = Choice("open press release right wheel key answer move outside")
 windowOp = Choice("text frame set clear color sprite picture player x y width height enable hint hotkey")
 windowClose = Choice("stay accept cancel")
@@ -1154,15 +1154,14 @@ event("HitPrize",dict(gold=stock, experience=stock, survived=bool, hero=Range(0,
 # A single read-only view for one hero or for the ordinary descriptions.
 # The hero's extra casts this round affect the mana surcharge. Each
 # spell can change one rank and label any combination of the four ranks.
-event("SpellBook", dict(view=Choice("hero guild commander price summary target study"),
+event("SpellBook", dict(view=Choice("hero guild commander price summary target"),
                         leader=adventurer, officer=officer, name=Text(36), hint=Text(300), force=castForce,
                         ward=Range(-1,100), spent=bool, prophecy=Text(40),
                         power=spellPower, week=Range(0,46), area=integer, boosted=bool, terrain=Range(0,15),
                         casts=stat, effect=Array(integer,280), revive=Array(integer,2),
                         upgrade=Array(stat,70), progress=Array(stock,70)),
       dict(cost=stat, effect=Array(integer,70), rank=Array(mastery,70),
-           text=Array(Text(700),70), places=Array(Range(0,15),70), pages=Array(Text(700),6),
-           labels=Array(Text(40),5)), query=True)
+           text=Array(Text(700),70), places=Array(Range(0,15),70), page=Text(700)), query=True)
 # saved: the movement points before the last step or the last click on the map.
 
 

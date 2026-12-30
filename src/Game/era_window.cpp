@@ -1055,8 +1055,7 @@ const Template s_templates[] = {
     { "custom_bf.txt", 448 },
     { "opt795_2.txt", 77 },
     { "opt795_3.txt", 77 },
-    { "goblindl.txt", 122 },
-    { "sptr.txt", 88 }
+    { "goblindl.txt", 122 }
 };
 typedef char CheckTemplates[sizeof(s_templates) / sizeof(*s_templates) == WindowKindNamesCount ? 1 : -1];
 

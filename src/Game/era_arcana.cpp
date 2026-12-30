@@ -29,7 +29,6 @@
 #include "era_arcana.h"
 #include "era_actor.h"
 #include "era_magic.h"
-#include "era_window.h"
 #include "era_mastery.h"
 #include "era_officers.h"
 #include "soundmgr.h"
@@ -149,8 +148,7 @@ static void lessons(const hero* who,int* upgrade)
 
 enum BookView {
     HeroBook = SpellBookViewHero, GuildBook = SpellBookViewGuild, CommanderSpells = SpellBookViewCommander,
-    AdventurePrice = SpellBookViewPrice, CastSummary = SpellBookViewSummary, TargetHint = SpellBookViewTarget,
-    TrainingPages = SpellBookViewStudy
+    AdventurePrice = SpellBookViewPrice, CastSummary = SpellBookViewSummary, TargetHint = SpellBookViewTarget
 };
 
 // The descriptions of seventy spells occupy more space than the stack
@@ -168,13 +166,11 @@ struct BookCall {
         adventurer(who,input.leader);
         if (view==AdventurePrice)
             return;
-        if (view==HeroBook || view==TrainingPages) {
+        if (view==HeroBook) {
             lessons(who,input.upgrade);
             for (int i=0; i<kNumSpells; ++i)
                 input.progress[i]=max(0,careerValue(who->id,SpellProgress+i));
         }
-        if (view==TrainingPages)
-            return;
         spellPower(who,side,input.power);
         if (side>=0)
             officerState(side,input.officer);
@@ -189,16 +185,10 @@ struct BookCall {
     {
         const bool full=input.view==HeroBook;
         const bool entries=full || input.view==GuildBook || input.view==CommanderSpells;
-        const int pages=input.view==TrainingPages ? 6 : (input.view==CastSummary || input.view==TargetHint);
         if (!full && input.view!=AdventurePrice && next.cost)
             return false;
-        for (int page=pages; page<6; ++page)
-            if (next.pages[page][0])
-                return false;
-        if (input.view!=TrainingPages)
-            for (int label=0; label<5; ++label)
-                if (next.labels[label][0])
-                    return false;
+        if (next.page[0] && input.view!=CastSummary && input.view!=TargetHint)
+            return false;
         for (int i=0; i<kNumSpells; ++i) {
             if ((!full || i<kFirstCombatSpell) && (next.effect[i] || next.rank[i]))
                 return false;
@@ -859,9 +849,9 @@ static bool castNote(combatManager& b,const char* hint,int resistance,char* text
     const int spell=e.power.foresight.spell;
     if (spell>0)
         strncpy(e.prophecy,akSpellTraits[spell].m_name,sizeof(e.prophecy)-1);
-    if (!book->read() || !book->result.pages[0][0])
+    if (!book->read() || !book->result.page[0])
         return false;
-    strcpy(text,book->result.pages[0]);
+    strcpy(text,book->result.page);
     return true;
 }
 
@@ -957,33 +947,6 @@ void battlemageCast(combatManager& b,int side)
     b.bSpellsCast[side]=0;
     if (b.Heroes[side]==h && h->id==e.cast.hero)
         h->mana=short(mana);
-}
-
-// 32945 the lessons of a hero.
-bool spellStudy(hero* who)
-{
-    if (!caster(who) || !handles(onSpellBook))
-        return false;
-    std::auto_ptr<BookCall> book(new BookCall(TrainingPages,who));
-    if (!book->read() || !book->result.pages[0][0])
-        return false;
-    // The four schools, the title and two lines of Fire that did not fit.
-    const char* texts[6];
-    for (int i=0; i<6; ++i)
-        texts[i]=book->result.pages[i];
-    if (!haveWindow(WindowKindSpellTraining)) {
-        const char* schools[5];
-        for (int k=0; k<5; ++k) {
-            schools[k]=book->result.labels[k];
-            if (!schools[k][0])
-                return false;
-        }
-        int page=0;
-        while ((page=askRadio(texts[4],schools,5,page))>=0 && page<4)
-            NormalDialog(texts[page],NORMAL_DIALOG_DEFAULT);
-        return true;
-    }
-    return showTexts(WindowKindSpellTraining,texts,1,6);
 }
 
 // Each side has eight saved slots. Every slot holds its creature and two

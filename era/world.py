@@ -669,8 +669,7 @@ query("Hero", "distance", [("square", Ref("Square"))], INT,
       "The movement it takes to reach an explored square, nothing when no way leads there.")
 command("Hero", "show", [], "Open the hero screen for as long as the right button is down.")
 command("Hero", "open", [("page", TEXT)],
-        "Open a panel of the engine about the hero: `screen` for the whole hero screen without its orders, or `study` for "
-        "the lessons of the spells. Refused if the panel has nothing to show.")
+        "Open a panel of the engine about the hero: `screen` for the whole hero screen without its orders.")
 command("Hero", "select", [], "Make this the hero whom the player moves. Refused for a hero of another player.")
 command("Hero", "dismiss", [], "Send the hero away for good. Refused for a prisoner or a free hero, and for the one selected.")
 command("Hero", "patrol", [("radius", INT)],

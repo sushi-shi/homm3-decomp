@@ -1,22 +1,33 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
+local W = require("../api/world")
 local A = require("./class_traits")
+local Careers = require("./careers")
+local Facts = require("./class_facts")
 local Magic = require("./class_magic")
 local Power = require("./class_spell_power")
 local Book = require("./class_spell_table")
+local ui = W.ui
 local words = T.advanced_classes.magic
 local practice = T.advanced_classes.practice
+local spell = C.spell
 
-local function lessonInfo(e: E.SpellBook, id: number): string
+-- What practice has added to a spell, with the lessons on the way to more.
+local function lessonInfo(id: number, level: number, progress: number): string
     local key = Book.trainingTrack(id)
-    local level = e.upgrade[key]
     if key >= 15 and key <= 26 then return practice.damage({bonus = level}) end
     if Book.target(key, 0) == 0 then return "" end
     local goal = Book.target(key, level)
     if goal == 0 then return practice.maxRank({level = level}) end
-    return practice.rank({level = level, progress = e.progress[key], goal = goal})
+    return practice.rank({level = level, progress = progress, goal = goal})
+end
+
+local function studied(hero: W.Hero, id: number): string
+    local key = Book.trainingTrack(id)
+    return lessonInfo(id, math.clamp(Careers.mastery(key):get(hero), 0, 1000), math.max(0, Careers.practice(key):get(hero)))
 end
 
 local pages = {
@@ -26,24 +37,46 @@ local pages = {
     {mask = 4, heading = practice.water, label = practice.waterLabel},
 }
 
-local function studyPages(e: E.SpellBook, r: E.SpellBookResult)
-    if not A.enabled(A.SpellTrainer) then return end
-    local lessons = Magic.potential(e.leader)
-    r.pages[4] = words.trainingLimit({quota = lessons.quota, chance = lessons.probability})
-    r.labels[4] = practice.done()
+-- Whether there was something to show. The window of the mod has the four
+-- schools in the items 1 to 4, then the title and a line about shared ranks.
+local function study(hero: W.Hero): boolean
+    if not A.enabled(A.SpellTrainer) then return false end
+    local limits = Magic.potential(Facts.leader(hero))
+    local title = words.trainingLimit({quota = limits.quota, chance = limits.probability})
+    local texts: {string}, labels: {string} = {}, {}
     for i, page in ipairs(pages) do
-        r.labels[i - 1] = page.label()
-        local lines = page.heading()
-        for id = 10, 69 do
+        labels[i] = page.label()
+        texts[i] = page.heading()
+        for id = spell.quicksand, spell.summonAir do
             if id ~= Book.trainingTrack(id) or Magic.school(id) ~= page.mask then continue end
-            local info = lessonInfo(e, id)
+            local info = studied(hero, id)
             if info == "" then continue end
             local name = if id == 30 then practice.protection() elseif id == 66 then practice.summoning() else G.name("spell", id)
-            lines ..= "\n" .. name .. "  " .. info
+            texts[i] ..= "\n" .. name .. "  " .. info
         end
-        r.pages[i - 1] = lines
     end
-    r.pages[5] = words.sharedRanks()
+    local w = ui:layout("sptr.txt", 88, false)
+    if not w then
+        table.insert(labels, practice.done())
+        local row = 1
+        while true do
+            local chosen = ui:radio(title, labels, row)
+            if not chosen or chosen > #pages then return true end
+            ui:message(texts[chosen])
+            row = chosen
+        end
+    end
+    table.insert(texts, title)
+    table.insert(texts, words.sharedRanks())
+    for i, text in ipairs(texts) do
+        local item = w:part(i)
+        if item then item.text = text end
+    end
+    local done = w:part(30722)
+    local item: W.Item?
+    repeat item = w:wait() until not item or item == done
+    w:close()
+    return true
 end
 
 local function castHelp(e: E.SpellBook): string
@@ -95,11 +128,8 @@ end
 local surcharge = {0, 5, 15, 30, 50, 70, 90, 110, 130, 150, 170}
 
 local function open(e: E.SpellBook, r: E.SpellBookResult)
-    if e.view == "study" then
-        studyPages(e, r)
-        return
-    elseif e.view == "summary" or e.view == "target" then
-        r.pages[0] = castHelp(e)
+    if e.view == "summary" or e.view == "target" then
+        r.page = castHelp(e)
         return
     elseif e.view == "guild" or e.view == "commander" then
         return
@@ -144,7 +174,8 @@ local function open(e: E.SpellBook, r: E.SpellBookResult)
         local rankName = if grade > 0 then A.rankName[grade] else practice.untrained()
         local text = "{" .. G.name("spell", id) .. "}  " .. rankName .. "\n" .. line
         if trainer then
-            local info = lessonInfo(e, id)
+            local key = Book.trainingTrack(id)
+            local info = lessonInfo(id, e.upgrade[key], e.progress[key])
             if info ~= "" then text ..= "\n" .. practice.training({info = info}) end
         end
         -- Magic Arrow can appear on four tabs, each at a different rank.
@@ -160,4 +191,4 @@ local function open(e: E.SpellBook, r: E.SpellBookResult)
     end
 end
 
-return table.freeze({open = open})
+return table.freeze({open = open, study = study})

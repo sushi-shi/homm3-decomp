@@ -359,8 +359,6 @@ int heroOpen(hero& self, Call& c)
         viewHero(&self);
         return Done;
     }
-    if (!strcmp(c.text, "study"))
-        return spellStudy(&self) ? Done : refuse(c, "the page has nothing to show");
     return fault(c, "unknown page");
 }
 

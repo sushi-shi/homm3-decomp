@@ -8,6 +8,7 @@ local W = require("./class_workshop")
 local Bonuses = require("./class_bonuses")
 local Career = require("./class_career")
 local Details = require("./class_details")
+local Spells = require("./class_spell_book")
 local Calendar = require("./class_calendar")
 local Windows = require("./class_windows")
 local State = require("../api/state")
@@ -63,7 +64,7 @@ local function show(hero: World.Hero, page: string, popup: boolean): boolean
         Career.review(hero, true)
         Windows.class(hero)
     elseif page == "study" then
-        return hero:open("study")
+        return Spells.study(hero)
     else
         return Details.show(hero, page :: Details.Page, popup)
     end

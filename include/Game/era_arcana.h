@@ -44,6 +44,5 @@ void castStruck(const army* target,int spell);
 void castArrow(const army* target);
 bool spellPermitted(const hero* caster,int spell);
 bool recast(const hero* caster,int spell);
-bool spellStudy(hero* who);
 }
 #endif
