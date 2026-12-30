@@ -2,6 +2,7 @@
 -- A companion of its own: every hero travels with a Mentor who learns from
 -- the experience of the hero, fights in every battle and always comes back.
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local Hex = require("../api/hex")
 local State = require("../api/state")
@@ -79,7 +80,7 @@ local function join(e: E.BattleSetup, _: E.BattleSetupResult)
     for side = 0, 1 do
         local hero = battle:hero(side)
         local hex = Hex.nearest(if side == C.side.attacker then 88 else 98, function(at) return battle:free(at) end)
-        local mentor = if hero and hex then battle:summon(side, C.creature.paladinA + 9 * side, 1, hex) else nil
+        local mentor = if hero and hex then battle:summon(side, Combat.commanderOf(C.faction.castle, side), 1, hex) else nil
         if not hero or not mentor then continue end
         local n = numbers(hero)
         mentor.attack, mentor.defense = n.attack + hero:primary(C.primary.attack),
