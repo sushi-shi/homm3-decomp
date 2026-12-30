@@ -90,6 +90,7 @@ the file and the exported function. The files a handler needs:
 | `../api/world` | `W.game` and `W.ui`, and the types of all handles |
 | `../api/catalog` | [Names for numbers](#name-the-numbers): `C.creature.pikeman`, `C.item.collarOfConjuring`, `C.object.mine` |
 | `../api/state` | Numbers that are saved with the game |
+| `../api/origins`, `../api/artifacts`, `../api/towns` | The faction and class of a hero, artifacts that help with the same thing, the stages of a mage guild |
 | `../api/text` | A typed function for every message of a feature |
 | `../api/game` | `G.roll`, `G.measure`, `G.enabled`, `G.keep` and the types for [terms](TERMS.md) |
 
