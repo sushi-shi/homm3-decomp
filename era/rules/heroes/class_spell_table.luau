@@ -170,8 +170,11 @@ local renew: {C.Spell} = table.freeze({
     S.bloodLust, S.slayer, S.curse, S.misfortune, S.protectionFromWater, S.bless, S.prayer, S.mirth, S.weakness,
     S.shield, S.protectionFromEarth, S.toughSkin, S.sorrow, S.muckAndMire
 })
-local greater: {C.Creature} = table.freeze({C.creature.energyElemental, C.creature.magmaElemental,
-    C.creature.iceElemental, C.creature.stormElemental})
+-- The upgraded elementals that a spell can call.
+local greater: {[C.Spell]: C.Creature} = table.freeze({
+    [S.summonFireElemental] = C.creature.energyElemental, [S.summonEarthElemental] = C.creature.magmaElemental,
+    [S.summonWaterElemental] = C.creature.iceElemental, [S.summonAirElemental] = C.creature.stormElemental,
+})
 
 local function define(_: E.Configuring, _r: E.ConfiguringResult)
     local game = W.game

@@ -194,6 +194,14 @@ end
 local function firstClass(path: Records.Role): boolean
     return path >= role.fighter and path <= role.fireMage
 end
+-- The three classes that an Undead can become.
+local function wasUndead(path: Records.Role): boolean
+    return path == role.lich or path == role.vampire or path == role.necromant
+end
+-- The officers whose stack counts as undead. That of a Vampire does not.
+local function undeadTroops(path: Records.Role): boolean
+    return path == role.undead or path == role.lich or path == role.necromant
+end
 -- An Ancient keeps the ability of the class that it had before.
 local function inherits(o: Records.Officer): boolean
     return o.inherited > role.none and o.inherited < role.ancient
@@ -235,6 +243,7 @@ return table.freeze({
     secret = secret,
     names = names, abilities = abilities, details = details, passives = passives, factionSpell = factionSpell,
     schools = schools, canStudy = canStudy, traits = traits, shoots = shoots,
-    passive = passive, dodge = dodge, firstClass = firstClass, inherits = inherits, creditCap = creditCap, promotionFrom = promotionFrom,
+    passive = passive, dodge = dodge, firstClass = firstClass, inherits = inherits,
+    wasUndead = wasUndead, undeadTroops = undeadTroops, creditCap = creditCap, promotionFrom = promotionFrom,
     numbers = numbers, protection = protection, spellEffect = spellEffect,
 })

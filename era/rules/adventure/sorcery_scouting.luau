@@ -76,11 +76,15 @@ local function gain(hero: W.Hero, place: W.Object): (C.Picture, C.Amount)
     return place.resource, place.amount
 end
 
+-- They teach a primary skill, and no player owns them.
+local function school(kind: C.Object): boolean
+    return kind == site.trainingGrounds or kind == site.powerSchool or kind == site.gardenOfRevelation
+end
+
 -- Sites with a flag are worth a visit for the flag alone.
 local function claimable(owner: W.Player, place: W.Object): boolean
     local kind = place.site
-    return G.enabled("harvest_sites") and place.owner ~= owner and kind ~= site.trainingGrounds
-        and kind ~= site.powerSchool and kind ~= site.gardenOfRevelation
+    return G.enabled("harvest_sites") and place.owner ~= owner and not school(kind)
 end
 
 local function call(hero: W.Hero, owner: W.Player, place: W.Object)

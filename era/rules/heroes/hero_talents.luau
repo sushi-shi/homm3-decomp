@@ -8,6 +8,11 @@ local W = require("../api/world")
 local Signature = require("./signature_spells")
 local unit = C.creature
 
+local function elemental(id: C.Creature): boolean
+    return id == unit.fireElemental or id == unit.waterElemental or id == unit.earthElemental
+        or id == unit.psychicElemental or id == unit.airElemental
+end
+
 -- Leave campaign heroes' fixed bonuses alone. Only the five elemental
 -- specialties switch to a bonus that grows with the hero.
 local function elementals(_: E.Configuring, _r: E.ConfiguringResult)
@@ -16,8 +21,7 @@ local function elementals(_: E.Configuring, _r: E.ConfiguringResult)
         local hero = game:hero(id)
         if not hero or hero.specialty ~= C.specialty.creatureUniversal then continue end
         local troops = hero.specialtySubject
-        if troops ~= unit.fireElemental and troops ~= unit.waterElemental and troops ~= unit.earthElemental
-            and troops ~= unit.psychicElemental and troops ~= unit.airElemental then continue end
+        if not elemental(troops) then continue end
         if game.rules:specialty(id, C.specialty.creature, troops, unit.none, unit.none, 0, 0, 0) then
             game.rules:specialtyText(id, "", T.creature_specialists.elemental())
         end

@@ -70,12 +70,13 @@ local function creatureSpecialty(hero: W.Hero): Detail?
     end
 end
 
--- Levels for one more cast, by spell from Fire Wall (13) to Death Ripple (24).
-local castIntervals = {10, 0, 7, 8, 10, 16, 15, 10, 10, 13, 12, 15}
--- All of them but Earthquake.
-local function gainsCasts(id: C.Spell): boolean
-    return id == C.spell.fireWall or (id >= C.spell.magicBolt and id <= C.spell.deathRipple)
-end
+-- The spells whose specialist casts again in a battle, and once more for so
+-- many levels.
+local castIntervals: {[C.Spell]: C.Amount} = {
+    [C.spell.fireWall] = 10, [C.spell.magicBolt] = 7, [C.spell.iceRay] = 8, [C.spell.lightningBolt] = 10,
+    [C.spell.decay] = 16, [C.spell.chainLightning] = 15, [C.spell.frostRing] = 10, [C.spell.spontaneousCombustion] = 10,
+    [C.spell.fireblast] = 13, [C.spell.meteorShower] = 12, [C.spell.deathRipple] = 15,
+}
 
 local function spellSpecialty(hero: W.Hero): Detail?
     local training = T.advanced_classes.training
@@ -95,8 +96,8 @@ local function spellSpecialty(hero: W.Hero): Detail?
         text ..= "\n" .. (if level >= 50 then training.quadrupleHealing() else training.doubleHealing())
     elseif id == C.spell.identify and A.oneOf(h.hero, {C.hero.lordHaart, C.hero.torosar, C.hero.vey, C.hero.pasis}) then
         text = training.commanderSkills({hero = hero.name})
-    elseif gainsCasts(id) then
-        local interval = castIntervals[id - 12]
+    elseif castIntervals[id] then
+        local interval = castIntervals[id]
         text ..= "\n" .. training.extraCasts({casts = level // interval, levels = interval})
     else
         return nil

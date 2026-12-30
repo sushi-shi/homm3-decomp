@@ -166,8 +166,7 @@ local function train(hero: W.Hero)
             if table.find(group, subject) then pool = group end
         end
         if subject == S.necromancy then pool = magical end
-    elseif kind == C.specialty.creature or kind == C.specialty.creatureUniversal
-        or kind == C.specialty.creatureUpgrade then
+    elseif Origins.leadsCreatures(kind) then
         pool = military
         first = drill(subject)
     elseif kind == C.specialty.spell then

@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local N = require("../api/numbers")
 local W = require("../api/world")
 local State = require("../api/state")
@@ -37,7 +38,7 @@ local function extraCounter(id: C.Creature): boolean
 end
 
 local function longReach(id: C.Creature): boolean
-    return id == c.devil or id == c.archDevil or id == c.hellBaron
+    return Combat.devil(id)
 end
 
 -- A short ward lasts until the next round. Dispelling it creates an

@@ -112,7 +112,7 @@ local function ready(_: E.Ready, _: E.ReadyResult)
 end
 
 local function teleports(id: C.Creature): boolean
-    return id == creature.devil or id == creature.archDevil or id == creature.hellBaron
+    return Combat.devil(id)
 end
 
 -- A stack that teleports cannot use wings, whoever gave them.
@@ -129,8 +129,7 @@ local function canLearn(kind: W.Creature, id: Lesson): boolean
         return not table.find(known, lesson.undeath) and not table.find(known, lesson.life)
     end
     if id == lesson.attackAll then
-        return not kind:is(trait.hasExtendedAttack) and kind.id ~= creature.nosferatu and kind.id ~= creature.ghost
-            and kind.id ~= creature.bloodDragon
+        return not kind:is(trait.hasExtendedAttack) and not Combat.drainsLife(kind.id)
     end
     return id ~= lesson.noMeleePenalty or kind.ranged
 end

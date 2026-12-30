@@ -51,7 +51,7 @@ local function measure(e: Career, opals: number, r: Profile)
     if path == role.ancient then
         for i = trait.attack, trait.aura do values[i] += e.ancient[i] end
         if e.inherited == role.supporter then values[trait.passive] += 20 end
-    elseif r.master and A.oneOf(path, {role.lich, role.vampire, role.necromant}) then
+    elseif r.master and Roles.wasUndead(path) then
         all = 20
     end
     local opal = 5 * math.clamp(opals, 0, 10000)

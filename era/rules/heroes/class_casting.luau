@@ -544,7 +544,7 @@ local function summons(e: E.SpellNumber, r: E.SpellNumberResult)
     local id = assert(e.spell).id
     if own and fighting and e.ordered and e.rank == C.mastery.expert
         and own.leader.career.skills[Magic.schoolSkill(Magic.school(id))] == C.mastery.grandmaster then
-        r.value = Book.greater[id - spell.summonFireElemental + 1]
+        r.value = Book.greater[id]
     end
 end
 

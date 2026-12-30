@@ -236,7 +236,7 @@ local function impact(b: Blow)
         end
     end
     if (kind == "melee" or kind == "around") and b.amount > 0 and d:is(trait.alive)
-        and not A.oneOf(a.creature, {C.creature.nosferatu, C.creature.bloodDragon, C.creature.ghost}) then
+        and not Combat.drainsLife(a.creature) then
         local rate = 0
         if b.holder then
             local worn = b.holder.leader.worn

@@ -102,13 +102,15 @@ local function revivePower(h: Records.Adventurer, id: C.Spell, power: number): n
     return power
 end
 
--- By spell, from the Fire Elemental (66) to the Air Elemental (69).
-local factors = {150, 200, 100, 50}
+local factors: {[C.Spell]: C.Amount} = {
+    [C.spell.summonFireElemental] = 150, [C.spell.summonEarthElemental] = 200, [C.spell.summonWaterElemental] = 100,
+    [C.spell.summonAirElemental] = 50,
+}
 local function spiritHealth(h: Records.Adventurer, id: C.Spell, strength: number, upgrade: number): number
     local mask = Magic.school(id)
     local rank = h.career.skills[Magic.schoolSkill(mask)]
     local base = G.measure("health", 20 * strength, {rank = rank, low = 1, high = 10000000})
-    local health = A.percent(base, factors[id - 65])
+    local health = A.percent(base, factors[id])
     if h.worn[Magic.orb(mask)] then health = A.percent(health, 125) end
     if h.hero == C.hero.alamar or h.hero == C.hero.thunar then health = A.percent(health, 122 + 3 * h.level) end
     health = A.percent(health, 100 + 4 * upgrade)

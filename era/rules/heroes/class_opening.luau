@@ -15,6 +15,7 @@ local Hex = require("../api/hex")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
+local Roles = require("./career_officer_roles")
 local A = require("./class_traits")
 local Commanders = require("./commanders")
 local Facts = require("./class_facts")
@@ -237,7 +238,7 @@ local function commander(own: Team, stack: W.Stack, t: Numbers)
         stack.shots = 24
     end
     if A.oneOf(o.path, {Records.role.caster, Records.role.archMage, Records.role.warden}) then t.casts += 1 end
-    if A.oneOf(o.path, {Records.role.undead, Records.role.lich, Records.role.necromant}) then
+    if Roles.undeadTroops(o.path) then
         stack:mark(trait.undead, true)
         stack:mark(trait.noMorale, true)
     end

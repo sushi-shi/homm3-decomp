@@ -40,13 +40,7 @@ local function armor(e: E.StackNumber, r: E.StackNumberResult)
     r.value = math.min(r.value, Lines.truncate(full * (100 - percent) / 100))
 end
 
-local function angels(id: C.Creature): boolean
-    return id == unit.angel or id == unit.archangel or id == unit.supremeArchangel
-end
-
-local function devils(id: C.Creature): boolean
-    return id == unit.devil or id == unit.archDevil or id == unit.hellBaron
-end
+local angels, devils = Combat.angel, Combat.devil
 
 local function rivals(attacker: C.Creature, enemy: C.Creature): boolean
     if angels(attacker) then return devils(enemy) end
