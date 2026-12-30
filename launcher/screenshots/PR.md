@@ -6,7 +6,7 @@
 | --- | --- |
 | [![The Tweaks page with the settings of sod.ini as text, a search, Undo and Default](https://raw.githubusercontent.com/sushi-shi/homm3-decomp/<commit>/launcher/screenshots/tweaks.png)](https://raw.githubusercontent.com/sushi-shi/homm3-decomp/<commit>/launcher/screenshots/tweaks.png) | [![The Launcher Settings page with the built game, Heroes III Complete, the HD mod and Wine all found](https://raw.githubusercontent.com/sushi-shi/homm3-decomp/<commit>/launcher/screenshots/launcher-settings.png)](https://raw.githubusercontent.com/sushi-shi/homm3-decomp/<commit>/launcher/screenshots/launcher-settings.png) |
 
-The [Rust launcher](https://github.com/sushi-shi/homm3-decomp/tree/hd-complete-4.0/launcher) rebuilds the window of the HD mod page by page. It reads the words, the banner and the Donate button from the HD mod that the player has installed. The folders on the last page are specific to this launcher. Select any screenshot to view it at full resolution.
+The [Rust launcher](https://github.com/sushi-shi/homm3-decomp/tree/review/hd-complete-4.0/launcher) rebuilds the window of the HD mod page by page. It reads the words, the banner and the Donate button from the HD mod that the player has installed. The folders on the last page are specific to this launcher. Select any screenshot to view it at full resolution.
 
 ## In the game
 
@@ -34,4 +34,4 @@ The [Rust launcher](https://github.com/sushi-shi/homm3-decomp/tree/hd-complete-4
 | --- | --- |
 | [![The hero screen at twice its size with square pixels in the letters and pictures](https://raw.githubusercontent.com/sushi-shi/homm3-decomp/<commit>/launcher/screenshots/filter-none.png)](https://raw.githubusercontent.com/sushi-shi/homm3-decomp/<commit>/launcher/screenshots/filter-none.png) | [![The hero screen at twice its size with smooth letters, outlines and pictures](https://raw.githubusercontent.com/sushi-shi/homm3-decomp/<commit>/launcher/screenshots/filter-fsr.png)](https://raw.githubusercontent.com/sushi-shi/homm3-decomp/<commit>/launcher/screenshots/filter-fsr.png) |
 
-The wide pictures are 1280 × 720. The scripts give the heroes their armies, artifacts, towns and enemy to make each picture repeatable. Run [`launcher/screenshots/make.sh`](https://github.com/sushi-shi/homm3-decomp/blob/hd-complete-4.0/launcher/screenshots/make.sh) to take all of them again.
+The wide pictures are 1280 × 720. The scripts give the heroes their armies, artifacts, towns and enemy to make each picture repeatable. Run [`launcher/screenshots/make.sh`](https://github.com/sushi-shi/homm3-decomp/blob/review/hd-complete-4.0/launcher/screenshots/make.sh) to take all of them again.
