@@ -11,7 +11,7 @@ local W = require("../api/world")
 
 type Machine = M.Machine
 -- The rear hexes of each side. A Catapult in the open stands between them.
-local places: {[Machine]: {number}} = {
+local places: {[Machine]: {C.Hex}} = {
     ballista = {51, 67}, tent = {153, 169}, cart = {18, 32}, catapult = {119, 135},
 }
 local order: {Machine} = {"ballista", "tent", "cart"}
@@ -189,7 +189,7 @@ end
 local function share(e: E.HeroesMeet, _: E.HeroesMeetResult)
     local hero, other = e.hero, e.other
     if e.human or not G.enabled("machine_stock") or not hero or not other or hero.owner ~= other.owner then return end
-    local difference = 0
+    local difference: C.Amount = 0
     local mine, theirs = hero.army, other.army
     if not mine or not theirs then return end
     for _, troop in ipairs(mine.troops) do difference += troop.count end

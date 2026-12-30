@@ -41,7 +41,7 @@ end
 -- Whom an extra blow or shot is aimed at: the enemies who weigh most, and
 -- among equals the nearest. A follow-up blow reaches only who stands beside.
 local function prey(battle: W.Battle, stack: W.Stack, beside: boolean): W.Stack?
-    local target: W.Stack?, worth, apart = nil, -1, 0
+    local target: W.Stack?, worth: C.Amount, apart: C.Amount = nil, -1, 0
     for _, enemy in ipairs(battle:stacks(1 - stack.side)) do
         if not enemy.alive or enemy.control == stack.side or enemy:is(trait.siegeWeapon)
             or (beside and H.gap(stack, enemy) ~= 1) then continue end

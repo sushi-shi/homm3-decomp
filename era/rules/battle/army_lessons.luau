@@ -106,7 +106,9 @@ end
 
 -- The first two species of a friendly line are pupil and graduate.
 -- Other teachers may participate on both sides.
-type Line = {number}
+type Learner = number
+local learner = table.freeze({pupil = 1, graduate = 2})
+type Line = {C.Creature}
 type Pair = {Line}
 local rivals: {Pair} = {
     {{c.angel, c.archangel, c.supremeArchangel}, {c.devil, c.archDevil, c.hellBaron}},
@@ -128,26 +130,26 @@ local schools: {Pair} = {
 }
 
 -- The health of a whole line in an army, and of its pupils.
-local function health(army: W.Army, line: Line): (number, number)
-    local total, pupils = 0, 0
+local function health(army: W.Army, line: Line): (C.Amount, C.Amount)
+    local total: C.Amount, pupils: C.Amount = 0, 0
     for _, troop in ipairs(army.troops) do
         local unit = W.game:creature(troop.creature)
         if unit and table.find(line, unit.id) then
             local hp = troop.count * unit.health
             total += hp
-            if unit.id == line[1] then pupils += hp end
+            if unit.id == line[1 :: Learner] then pupils += hp end
         end
     end
     return total, pupils
 end
 
-local function teach(army: W.Army, line: Line, pupils: number, teachers: number, roll: number): string
+local function teach(army: W.Army, line: Line, pupils: C.Amount, teachers: C.Amount, roll: C.Amount): string
     if pupils <= 0 or roll > math.clamp(teachers * 5 // pupils, 1, 25) then return "" end
     for _, troop in ipairs(army.troops) do
-        if troop.creature == line[1] then troop:become(line[2]) end
+        if troop.creature == line[1 :: Learner] then troop:become(line[2 :: Learner]) end
     end
     return "\n" .. T.creature_relationships.trained({
-        pupils = G.name("units", line[1]), veterans = G.name("units", line[2]),
+        pupils = G.name("units", line[1 :: Learner]), veterans = G.name("units", line[2 :: Learner]),
     })
 end
 
@@ -167,7 +169,7 @@ local function study(hero: W.Hero, army: W.Army, pair: Pair)
     local second, secondPupils = health(army, pair[2])
     if first == 0 or second == 0 or (firstPupils == 0 and secondPupils == 0) then return end
     -- One roll for both schools. Splitting a stack never changes the odds.
-    local roll = G.roll(1, 100)
+    local roll: C.Amount = G.roll(1, 100)
     local note = teach(army, pair[1], firstPupils, second, roll)
     note ..= teach(army, pair[2], secondPupils, first, roll)
     if note ~= "" then W.ui:message(T.creature_relationships.training({hero = hero.name}) .. note) end

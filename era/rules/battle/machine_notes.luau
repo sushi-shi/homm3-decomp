@@ -4,8 +4,7 @@
 --     place   14         15          16          17
 --             Ballista   Ammo Cart   First Aid   Catapult
 --
--- These are the places on the hero screen and at a meeting of two heroes. The
--- slot of a click is one less.
+-- These are the places on the hero screen and at a meeting of two heroes.
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
@@ -16,7 +15,9 @@ local M = require("./machine_profiles")
 local game, ui = W.game, W.ui
 
 type Machine = M.Machine
-local first = 13
+-- The slot of a click on a machine, one less than its place.
+type Slot = number
+local slot = table.freeze({ballista = 13, cart = 14, tent = 15, catapult = 16})
 local machines: {Machine} = {"ballista", "cart", "tent", "catapult"}
 local items: {[Machine]: number} = {
     ballista = C.item.ballista, cart = C.item.ammoCart, tent = C.item.firstAidTent, catapult = C.item.catapult,
@@ -49,7 +50,7 @@ end
 
 -- The machine of a click, and whether the hero has one.
 local function clicked(e: E.Clicked): (Machine?, boolean)
-    local machine, hero = machines[e.slot - first + 1], e.hero
+    local machine, hero = machines[e.slot - slot.ballista + 1], e.hero
     if not machine or not hero then return nil, false end
     local piece = hero:holds(e.slot + 1)
     return machine, piece ~= nil and piece.artifact == items[machine]

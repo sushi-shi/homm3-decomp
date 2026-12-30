@@ -13,9 +13,9 @@ type Order = {dwelling: number, count: number}
 -- What can be bought for one purse and one garrison, highest tier first, and
 -- the list for the question. A new kind takes a place that the next one
 -- cannot have.
-local function basket(town: W.Town, owner: W.Player): ({Order}, {number}, string, string)
+local function basket(town: W.Town, owner: W.Player): ({Order}, {C.Amount}, string, string)
     local text = T.buy_all
-    local orders: {Order}, spent = {}, {0, 0, 0, 0, 0, 0, 0}
+    local orders: {Order}, spent: {C.Amount} = {}, {0, 0, 0, 0, 0, 0, 0}
     local list, stock, room, newcomers = "", false, false, 0
     local host = town.garrison
     local army = if host then host.army else town.army

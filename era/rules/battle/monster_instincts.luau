@@ -8,7 +8,7 @@ local W = require("../api/world")
 local State = require("../api/state")
 local c, spell = C.creature, C.spell
 
-type Ward = {spell: number, rank: number}
+type Ward = {spell: C.Spell, rank: C.Mastery}
 local wards: {[number]: Ward} = {
     [c.firebird] = {spell = spell.fireShield, rank = 1},
     [c.phoenix] = {spell = spell.fireShield, rank = 1},
@@ -132,7 +132,7 @@ end
 -- Positive factors give spell power per attacker. Negative factors divide
 -- the stack size. Spells without a factor use the duration for their rank.
 -- "hold" keeps the victim from striking back if the reaction took hold.
-type Reaction = {spell: number, chance: number, factor: number?, living: boolean?, hold: boolean?}
+type Reaction = {spell: C.Spell, chance: C.Amount, factor: C.Amount?, living: boolean?, hold: boolean?}
 local blows: {[number]: Reaction} = {
     [c.zombie] = {spell = spell.disease, chance = 20, living = true},
     [c.redDragon] = {spell = spell.spontaneousCombustion, chance = 20, factor = 1, hold = true},
@@ -160,12 +160,12 @@ local function suitable(stack: W.Stack): boolean
     return stack.alive and not stack:is(C.trait.siegeWeapon) and not stack:is(C.trait.clone)
 end
 
-local function lasting(rank: number, high: number): number
+local function lasting(rank: C.Mastery, high: number): number
     return G.measure("duration", 1, {rank = rank, low = 1, high = high})
 end
 
 -- The spell takes hold without a cast, unless the stack resists it.
-local function touch(source: W.Stack, target: W.Stack, id: number, rounds: number, rank: number): boolean
+local function touch(source: W.Stack, target: W.Stack, id: C.Spell, rounds: number, rank: C.Mastery): boolean
     return not target:resist(id, source.control) and target:affect(id, rounds, rank)
 end
 
@@ -249,10 +249,10 @@ local function activate(e: E.StackReady, _: E.StackReadyResult)
     else
         for _, element in ipairs(elements) do
             if unit ~= element.base and unit ~= element.upgrade then continue end
-            local roll = G.roll(1, 100)
+            local roll: C.Amount = G.roll(1, 100)
             if roll > 30 then return end
             local id = if roll <= 15 then element.boon else element.shield
-            local rank = if unit == element.base then 1 else 2
+            local rank: C.Mastery = if unit == element.base then 1 else 2
             touch(stack, stack, id, lasting(rank, if id == spell.airShield then 3 else 255), rank)
             return
         end

@@ -63,7 +63,7 @@ local function repairHint(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 -- Repair the catapult first, then the ballista, cart and tent.
-type Machine = {unit: number, item: number}
+type Machine = {unit: C.Creature, item: C.Item}
 local repairOrder: {Machine} = {
     {unit = creature.catapult, item = C.item.catapult}, {unit = creature.ballista, item = C.item.ballista},
     {unit = creature.ammoCart, item = C.item.ammoCart}, {unit = creature.firstAidTent, item = C.item.firstAidTent},
@@ -115,10 +115,10 @@ end
 -- One equipped Ballista fires before the first turn, at the most valuable
 -- casualties. Break ties by distance and then by formation order. Keep the
 -- high and low parts exact even for a very large army.
-local function open(battle: W.Battle, gun: W.Stack, rank: number)
+local function open(battle: W.Battle, gun: W.Stack, rank: C.Mastery)
     local power = rank * 100
     local best: W.Stack? = nil
-    local high, low, distance = -1, 0, 0
+    local high: C.Amount, low: C.Amount, distance: C.Amount = -1, 0, 0
     for _, target in ipairs(battle:stacks(1 - gun.side)) do
         if not target.alive or target.control == gun.side or target:is(C.trait.siegeWeapon) then continue end
         local unit = W.game:creature(target.creature)
@@ -138,7 +138,7 @@ local function open(battle: W.Battle, gun: W.Stack, rank: number)
     end
 end
 
-local function equipped(hero: W.Hero?): number
+local function equipped(hero: W.Hero?): C.Mastery
     return if hero and hero:wears(C.item.ballista) then hero:skill(skill.battlefieldBallistics) else 0
 end
 

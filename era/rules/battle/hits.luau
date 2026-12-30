@@ -51,14 +51,14 @@ end
 local function flesh(e: E.Struck, _: E.StruckResult)
     local zombies = e.source
     if zombies.creature ~= unit.zombieLord or e.target.alive or not feeding(e) then return end
-    local health = zombies:heal(e.lost) or 0
+    local health: C.Amount = zombies:heal(e.lost) or 0
     if health > 0 then ui:log(T.flesheaters.recovered({unit = zombies.name, health = health})) end
 end
 
 local function cowl(e: E.Struck, _: E.StruckResult)
     local stack = e.source
     if e.lost < 100 or not feeding(e) or not Contact.gear(stack, item.vampiresCowl) then return end
-    local health = stack:heal(e.lost // 100) or 0
+    local health: C.Amount = stack:heal(e.lost // 100) or 0
     if health > 0 then ui:log(T.vampire_cowl.recovered({unit = stack.name, health = health})) end
 end
 

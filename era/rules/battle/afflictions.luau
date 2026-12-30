@@ -5,7 +5,7 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local spell, trait = C.spell, C.trait
 
-export type Affliction = {read spell: number, read rounds: number, read living: boolean, read mind: boolean}
+export type Affliction = {read spell: C.Spell, read rounds: C.Amount, read living: boolean, read mind: boolean}
 local paralysis: Affliction = {spell = spell.paralyze, rounds = 2, living = false, mind = false}
 local petrification: Affliction = {spell = spell.stoneGaze, rounds = 2, living = false, mind = false}
 local poison: Affliction = {spell = spell.poison, rounds = 4, living = true, mind = false}

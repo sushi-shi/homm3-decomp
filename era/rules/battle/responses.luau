@@ -5,8 +5,8 @@ local W = require("../api/world")
 local C = require("../api/catalog")
 local text = require("../api/text")
 
-local function has(unit: number, tag: string): boolean
-    return G.trait(unit, tag) ~= 0
+local function has(unit: C.Creature, tag: string): boolean
+    return G.trait(unit, tag) :: C.Flag ~= 0
 end
 
 -- An answer before the blow or to a shot spends an ordinary retaliation.
