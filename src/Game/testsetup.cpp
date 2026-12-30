@@ -55,7 +55,8 @@ bool TestSetupIsKnown(const std::vector<std::string>& words)
         || (what == "place" && arguments >= 1 && arguments <= 2)
         || (what == "skill" && arguments >= 2 && arguments <= 3)
         || (what == "offer" && arguments == 2)
-        || ((what == "mana" || what == "claim") && arguments == 1)
+        || ((what == "mana" || what == "claim" || what == "see")
+            && arguments == 1)
         || (what == "move" && arguments == 3)
         || (what == "foe" && arguments == 4);
 }
@@ -98,6 +99,14 @@ bool TestSetup(const std::vector<std::string>& words)
         offered = THeroID(value[1]);
         gpGame->heroAllocInfo[offered] = hero::HERO_AVAILABILITY_RESERVED;
         gpGame->SetRandomHeroArmies(offered, false, false);
+        return true;
+    }
+    if (what == "see") {
+        // One level of the map, all of it.
+        if (value[0] < 0 || value[0] >= gpGame->GetNumMapLevels())
+            return false;
+        gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, value[0],
+                              giCurPlayer, MAP_WIDTH, false);
         return true;
     }
     if (what == "foe") {

@@ -155,6 +155,7 @@ numbers in the game.
 | `setup skill SKILL LEVEL [HERO]` | Raise a secondary skill of the hero, or of any other by number, to this level (1 to 3). |
 | `setup mana POINTS` | Set the hero's spell points. |
 | `setup move X Y LEVEL` | Take the selected hero to free ground elsewhere on the map (LEVEL 1 is underground), which uncovers it there. |
+| `setup see LEVEL` | Uncover all of this level of the map (0 or 1). |
 | `setup foe HERO X Y LEVEL` | Take another player's hero there. |
 | `setup claim TOWN` | Give the player a town, by its place in the map's list, that nobody's hero visits. |
 | `setup offer PLACE HERO` | Put a hero nobody has into the tavern's first (0) or second (1) place. |
