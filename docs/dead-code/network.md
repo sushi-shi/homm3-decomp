@@ -18,14 +18,14 @@ The DirectPlay wrappers include two different send paths and a matching receiver
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`AddHelp`](../../src/Game/multiplayerwindow.cpp#L31) | Never called | SoD 3.1 | Builds a pair of help strings, reusing the rollover text when the second string is absent. |
-| [`OnDirectHost`](../../src/Game/multiplayerwindow.cpp#L1091) | Never read | SoD 3.1 | Sets four serial port fields but passes a null settings pointer to InitRemote. |
-| [`OnDirectJoin`](../../src/Game/multiplayerwindow.cpp#L1200) | Never read | SoD 3.1 | Prepares a 57600-baud serial connection and passes null too. Session enumeration replaces the initial failure flag. |
-| [`TMultiPlayerWindow::IsNT`](../../src/Game/multiplayerwindow.cpp#L1496) | Never called | SoD 3.1 | Tests whether Windows belongs to the NT family. |
+| [`AddHelp`](../../src/Game/multiplayerwindow.cpp#L34) | Never called | SoD 3.1 | Builds a pair of help strings, reusing the rollover text when the second string is absent. |
+| [`OnDirectHost`](../../src/Game/multiplayerwindow.cpp#L1110) | Never read | SoD 3.1 | Sets four serial port fields but passes a null settings pointer to InitRemote. |
+| [`OnDirectJoin`](../../src/Game/multiplayerwindow.cpp#L1219) | Never read | SoD 3.1 | Prepares a 57600-baud serial connection and passes null too. Session enumeration replaces the initial failure flag. |
+| [`TMultiPlayerWindow::IsNT`](../../src/Game/multiplayerwindow.cpp#L1515) | Never called | SoD 3.1 | Tests whether Windows belongs to the NT family. |
 
 ## [src/Game/remote.cpp](../../src/Game/remote.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CChatManager::HasChat`](../../src/Game/remote.cpp#L812) | Never called | SoD 3.1 | Reports whether the chat buffer holds any lines. |
-| [`GetQueueSize`](../../src/Game/remote.cpp#L2431) | Never called | SoD 3.1 | Queries the outgoing message and byte counts for a particular player. |
+| [`CChatManager::HasChat`](../../src/Game/remote.cpp#L820) | Never called | SoD 3.1 | Reports whether the chat buffer holds any lines. |
+| [`GetQueueSize`](../../src/Game/remote.cpp#L2439) | Never called | SoD 3.1 | Queries the outgoing message and byte counts for a particular player. |
