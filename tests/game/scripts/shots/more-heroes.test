@@ -1,0 +1,47 @@
+# From the map of shots/to-map: six more towns of other kinds for the player,
+# and a hero from the tavern of each of the first four. Down goes to the next
+# town.
+setup claim 0
+setup claim 2
+setup claim 5
+setup claim 3
+setup claim 7
+setup claim 8
+key t
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 500
+key t
+wait window TTavernWindow timeout 3000
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 500
+key down
+wait idle 500
+key t
+wait window TTavernWindow timeout 3000
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 500
+key down
+wait idle 500
+key t
+wait window TTavernWindow timeout 3000
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 500
+key down
+wait idle 500
+key t
+wait window TTavernWindow timeout 3000
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 500
+key esc
+wait window TAdventureMapWindow
+wait idle 500

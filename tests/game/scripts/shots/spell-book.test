@@ -1,0 +1,19 @@
+# The spell book (docs/hd-combat.md, "Spell book") on the smallest screen,
+# which it covers: 24 spells on two pages, of a hero with the four tomes of
+# magic.
+include shots/to-map
+setup artifact 0 17
+setup artifact 86 9
+setup artifact 87 10
+setup artifact 88 11
+setup artifact 89 12
+setup skill 7 3
+setup mana 150
+key c
+wait window TSpellbookWindow
+wait idle 500
+# The bookmark of the combat spells.
+click 330 485
+wait idle 1000
+dump frame spell-book
+quit

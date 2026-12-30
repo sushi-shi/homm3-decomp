@@ -1,0 +1,27 @@
+# What the display shows of the same 800 x 600 screen at twice its size with
+# two filters of the OpenGL modes (docs/hd-graphics.md): the nearest pixel,
+# with which the variant starts, and FSR.
+include shots/to-map
+include shots/rich-hero
+key enter
+wait window THeroScreenWindow
+wait idle 1000
+dump screen filter-none
+key ctrl+kpplus
+wait idle 200
+key ctrl+kpplus
+wait idle 200
+key ctrl+kpplus
+wait idle 200
+key ctrl+kpplus
+wait idle 200
+key ctrl+kpplus
+wait idle 200
+key ctrl+kpplus
+wait idle 200
+key ctrl+kpplus
+wait idle 200
+key ctrl+kpplus
+wait idle 200
+dump screen filter-fsr
+quit

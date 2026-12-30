@@ -340,6 +340,7 @@ of the HD mod, beside its data folder, that are copied beside the game:
 | `hd-town` | The same for the HD features of the town, hero and trade windows, played with clicks at 800 x 600, most of them from a saved game. | What needs a second player: refusals out of turn, chat from others, allied Castle Gates. |
 | `gdi` | What the display shows in modes 1, 2 and 5, in full screen and in a window, with each filter of modes 2 and 5. | Other sizes and scales than 1024 x 768 on 1600 x 1200 and, for mode 5, 800 x 600 on 1200 x 900. |
 | `opengl` | The OpenGL modes 3 and 6 run with their filters and versions of OpenGL, the game draws the same screens, and the display shows each filter as approved. | The same picture from another graphics driver. `driver.log` says `shown with GDI` when the display has no OpenGL. A filter the graphics driver refuses is drawn as another one; the script fails then, with the driver's reason in the log. |
+| `shots` | Nothing: it has no tests. Its variants are the screen sizes and settings of the [pictures of the launcher and the game](../launcher/screenshots/README.md), whose scripts lie in `scripts/shots`. | Anything. Nothing is compared, and `check` passes it over. |
 
 ### The reference engine build
 

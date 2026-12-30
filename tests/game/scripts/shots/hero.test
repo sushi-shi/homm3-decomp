@@ -1,0 +1,9 @@
+# The hero screen (docs/hd-town.md): every spell scroll shows its spell, on
+# the doll and in the backpack, and a button opens the whole backpack.
+include shots/to-map
+include shots/rich-hero
+key enter
+wait window THeroScreenWindow
+wait idle 1000
+dump frame hero
+quit
