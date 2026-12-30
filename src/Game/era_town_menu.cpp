@@ -25,7 +25,6 @@
 #include "era_engineering.h"
 #include "era_changes.h"
 #include "era_actor.h"
-#include "era_demolition.h"
 #include "era_dialog.h"
 #include "resourcedisplay.h"
 #include "era_enhancement.h"
@@ -343,7 +342,6 @@ bool snapshotTownCommand(TownCommand& e, const town& city, int player, const her
     if (!snapshotWallet(e.wallet,player))
         return false;
     describeTown(city,e.city);
-    e.demolition=demolition();
     for (int i=0; i<=DWELLING_6_UPG_ID; ++i)
         e.built[i]=city.HasBuilding(i,false);
     if (leader) {
@@ -418,7 +416,7 @@ bool constructionRequested(const TownCommandResult& r)
 static bool validConstruction(const TownCommand& e, const TownCommandResult& r)
 {
     const TownConstruction& plan=r.construction;
-    if (!plan.count || !plan.payer || r.resumeDemolition || r.view.count || r.view.box.kind ||
+    if (!plan.count || !plan.payer || r.view.count || r.view.box.kind ||
         r.upgrade.rank || r.upgrade.index || r.upgrade.expected)
         return false;
     for (int i=0; i<=NUM_RESOURCES; ++i)
@@ -514,7 +512,6 @@ class TownPanel : public WindowDriver {
             return false;
         }
         if (constructionRequested(r) || (e.origin==TownSourceActivate && r.action!=Pass) ||
-            (r.resumeDemolition && (step!=Closed || e.origin!=1 || !e.demolition || r.action!=Pass)) ||
             (r.action!=Pass && r.action!=Panel && !(step==Start && r.action==Market))) {
             rejectRequest(m_listener,"inconsistent town command");
             return false;
@@ -643,7 +640,7 @@ public:
         r=m_result->view;
     }
 
-    bool run(const ButtonOwner* owner=NULL,bool* resume=NULL)
+    bool run(const ButtonOwner* owner=NULL)
     {
         TownCommand& e=m_event;
         if (!firstListener(onTownCommand,m_listener))
@@ -688,8 +685,6 @@ public:
                 memcpy(e.input.values,state.values,sizeof(state.values));
                 if (!tell(Closed))
                     break;
-                if (resume)
-                    *resume=m_result->resumeDemolition;
                 again=accepted && m_result->action==Panel;
                 if (!again && view.sound[0])
                     launch_sample(view.sound);
@@ -721,23 +716,15 @@ bool activateBuilding(town& city,int building)
     return true;
 }
 
-bool buildingCommand(town& city,int building,bool* resumeDemolition)
+bool buildingCommand(town& city,int building)
 {
-    if (resumeDemolition)
-        *resumeDemolition=false;
     if (unsigned(building)>DWELLING_6_UPG_ID || !handles(onTownCommand) || !localOwner(city))
         return false;
-    const TownView before(city);
     TownCommand e={{0}};
     describeTown(city,e.city);
     e.origin=1;
     e.building=building;
-    bool resume=false;
-    if (!TownPanel(city,e).run(NULL,&resume))
-        return false;
-    if (resumeDemolition && resume && before.current())
-        *resumeDemolition=true;
-    return true;
+    return TownPanel(city,e).run();
 }
 
 bool townMenu(town& city,bool keyboard)

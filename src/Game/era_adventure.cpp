@@ -31,7 +31,6 @@
 #include "era_sorcery.h"
 #include "era_window.h"
 #include "era_dialog.h"
-#include "era_demolition.h"
 #include "era_rewards.h"
 #include "era_skills.h"
 #include "era_ranks.h"
@@ -287,8 +286,9 @@ bool timeMarket(town& city)
         showWindow(WindowKindTimeMarket,state,&driver);
     if (gpTownManager && gpTownManager->currTown==&city)
         refreshDialog(); // 35125, after closing the Market of Time
-    // Without demolition the game shows its text if no skill was chosen (35091).
-    return demolition() || driver.chosen();
+    // The game shows its text if no skill was chosen (35091), unless the
+    // next question of the right button is that of the demolition.
+    return subscribed(onClicked,"demolition") || driver.chosen();
 }
 
 // A movement quote can refund part of the cost of the current step.

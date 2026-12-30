@@ -137,7 +137,7 @@ set(era_sources
   era_site_battle.cpp
   era_henchmen.cpp
   era_beasts.cpp
-  era_demolition.cpp
+  era_town_looks.cpp
   era_dwellings.cpp
   era_gear.cpp
   era_charm.cpp

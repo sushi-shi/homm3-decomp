@@ -28,7 +28,6 @@
 #include "era_beasts.h"
 #include "era_dwellings.h"
 #include "era_calendar.h"
-#include "era_demolition.h"
 #include "era_difficulty.h"
 #include "era_factions.h"
 #include "era_roamers.h"
@@ -597,9 +596,6 @@ void startTurn(int player)
             return;
     }
     Rules::turn(player, true);
-    if (!rules.before(13900))
-        return;
-    ruinMorning(player);
     if (!rules.before(13800))
         return;
     beastMorning(player);

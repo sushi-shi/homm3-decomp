@@ -258,7 +258,7 @@
     <ClCompile Include="era_damage.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_demolition.cpp">
+    <ClCompile Include="era_town_looks.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_deploy.cpp">
@@ -1265,7 +1265,7 @@
     <ClInclude Include="..\..\include\Game\era_damage.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_demolition.h">
+    <ClInclude Include="..\..\include\Game\era_town_looks.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_deploy.h">

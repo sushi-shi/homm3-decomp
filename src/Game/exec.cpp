@@ -14,7 +14,7 @@
 #include "cmbtmgr.h"
 #include "game.h"
 #include "era.h"
-#include "era_demolition.h"
+#include "era_hooks.h"
 #include "townmgr.h"
 #include "era_repairs.h"
 #include "era_rematch.h"
@@ -189,7 +189,7 @@ void executive::CallManager(baseManager* newManager)
                 throw;
             }
             if (newManager == gpTownManager)
-                Era::leaveTowns();
+                Era::townScreenClosed(gpTownManager->currTown);
             RemoveManager(newManager);
         } catch (...) {
             if (saved == gpAdvManager) {

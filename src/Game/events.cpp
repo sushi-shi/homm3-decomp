@@ -7,7 +7,6 @@
 #include "era_language.h"
 #include "era_before_battle.h"
 #include "era_battle_keys.h"
-#include "era_demolition.h"
 #include "era_dwellings.h"
 #include "era_beasts.h"
 #include "era_enhancement.h"
@@ -3578,19 +3577,12 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         return;
     Era::AdventureVisit visit(*current_hero, *cell, point, human_player);
     MobilizeCurrHero(DURING_HERO_MOVE, false, false);
-    // Curse checks precede the guards. A ruined town checks access
-    // after the ordered visit actions.
+    // Curse checks precede the guards.
     if (!visit.enter() || !visit.refresh(current_hero, cell)) {
         visit.finish();
         return;
     }
     visit.approach(*current_hero, *cell);
-    const bool ruin = event == TOWN && Era::refusedByRuin(current_hero, point, human_player);
-    if (ruin) {
-        visit.refuse();
-        visit.finish();
-        return;
-    }
     const bool dwelling = event == CREATURE_GENERATOR_1 || event == CREATURE_GENERATOR_4 ||
         event == REFUGEE_CAMP;
     Era::Recruitment price(dwelling ? current_hero : NULL);
@@ -5600,7 +5592,7 @@ combatFinished:
                 HeroLoses(rightHero, FIZZLE_SOUND_KILL_FADE);
             break;
         case COMBAT_WINNER_RIGHT:
-            // Demolition fights run behind the open town window. The
+            // A rule's fight can run behind the open town window. The
             // visitor still leaves the town and the owner's hero list.
             if (!summoner)
                 HeroLoses(leftHero, Era::homeFight() ? FIZZLE_SKIP : FIZZLE_SOUND_KILL_FADE);

@@ -515,6 +515,7 @@ public:
     void BuildObj(i32 buildingId);
     i32 RecruitHero(i32, i32);
     void RedrawTownScreen();
+    void ShowBuildings();
     void Toggle(i32);
     void SetupCastle(heroWindow* inCasWin, i32 bIsReset);
     void SetupWell(TCastleWindow* wellWin);

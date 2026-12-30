@@ -18,6 +18,7 @@
 #include "era_cells.h"
 #include "era_hooks.h"
 #include "era_sites.h"
+#include "era_trainer.h"
 #include "era_setup.h"
 #include "era_skills.h"
 #include "era_changes.h"
@@ -62,6 +63,7 @@ int gameHasPicture(Call& c)
 int gameSeed(Call& c) { return number(c, scriptSeed()); }
 int gameDifficulty(Call& c) { return number(c, gpGame->sSetup.difficulty); }
 int gameHideEncounter(Call& c) { return scatterSite() ? Done : refuse(c, "nobody hides anything"); }
+int gameFastBuilding(Call& c) { return number(c, trainingOption(Builder)); }
 int gameMagicWeek(Call& c) { return number(c, read(CurrentMagicWeek, 0)); }
 
 int gameMagicWeekSet(Call& c)

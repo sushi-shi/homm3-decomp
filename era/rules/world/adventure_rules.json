@@ -44,7 +44,24 @@
   "leave_troops": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave a detachment from your army."},
   "loyal_troops": {"group": "Adventure rules", "description": "Leave troops on adjacent land with Ctrl. The detachment can rejoin its original side."},
   "leave_artifacts": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave an artifact or scroll from your backpack."},
-  "demolition": {"group": "Adventure rules", "description": "Allow players to demolish buildings and raze towns they control.", "definitions": {"rules": {"demolition": true}}},
+  "demolition": {
+    "group": "Adventure rules",
+    "description": "Allow players to demolish buildings and raze towns they control.",
+    "messages": {
+      "garrison": "Move the garrison hero out before demolishing the Village Hall.",
+      "chooseFaction": "Choose a type of a Castle to be built"
+    },
+    "events": {
+      "Clicked": [
+        {"rule": "demolition.hire", "priority": 1000, "when": {"screen": "town", "item": "building", "slot": 16, "right": false}},
+        {"rule": "demolition.demolish", "priority": -200, "when": {"screen": "town", "item": "building", "right": true}}
+      ],
+      "ScreenClosed": {"rule": "demolition.leave", "when": {"screen": "town"}},
+      "TurnStarted": {"rule": "demolition.morning", "priority": 13900},
+      "Visiting": {"rule": "demolition.refuse", "priority": 10000},
+      "Constructed": "demolition.repaired"
+    }
+  },
   "accumulating_dwellings": {"group": "Adventure rules", "description": "Let unclaimed recruits carry over at the start of a new week."},
   "dwelling_stocks": {
     "shared": ["accumulating_dwellings", "accumulating_guards"],

@@ -26,7 +26,9 @@ void upgradeHover(town& city,int widget);
 void closeUpgradeHint();
 int chooseTownRow(const TownOptions& rows);
 bool townMenu(town& city,bool keyboard);
-bool buildingCommand(town& city,int building,bool* resumeDemolition = NULL);
+bool buildingCommand(town& city,int building);
+// What a right click on a building of the town says.
+const char* buildingInfo(const town& city,int building);
 bool activateBuilding(town& city,int building);
 // The view of the towers in the guild of a faction.
 const char* mageGuildPicture(int faction);

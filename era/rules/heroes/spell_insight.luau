@@ -58,7 +58,7 @@ local function inspectGuild(e: E.Clicked, r: E.ClickedResult)
     local rank, limit = hero:skill(mysticism), guildLevels[town.faction + 1]
     if not limit or rank < 2 or built < 1 or built >= limit then return end
     -- The workshop of a class or the question to tear the guild down comes next.
-    r.handled = not W.game.rules.demolition and not G.enabled("advanced_classes")
+    r.handled = not G.enabled("demolition") and not G.enabled("advanced_classes")
     if not ui:ask(text.inspectGuild({hero = hero.name, town = town.name}),
         {C.picture.skill, skillPicture(rank), C.picture.castleBuilding + town.faction, limit - 1,
             C.picture.mana, -hero.mana}) then return end

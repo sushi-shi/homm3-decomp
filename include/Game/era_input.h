@@ -34,7 +34,7 @@ bool askLoad();
 int distanceTo(const hero& who, const type_point& at);
 bool showGeneral(hero* who);
 // A click on a building of the town screen. True if a rule took it.
-bool buildingClicked(const town& city, int building, bool right);
+bool buildingClicked(town& city, int building, bool right);
 // Lets the rules rewrite the line below a screen for one of its widgets,
 // and show a box for a widget the game has nothing to say about.
 void itemHint(Screen screen, int id, hero* selected, char* text, unsigned size);

@@ -564,14 +564,23 @@ bool itemPopup(Screen screen, int id, hero* selected)
     return true;
 }
 
-bool buildingClicked(const town& city, int building, bool right)
+// The panels of TownCommand answer the right button after the rules that
+// show something of their own, and before the question to tear the building
+// down.
+enum { PanelPriority = -150 };
+
+bool buildingClicked(town& city, int building, bool right)
 {
     if (unsigned(building) >= MAX_BUILDING_TYPE)
         return false;
     ScreenPlace at(TownScreen, TargetBuilding, building);
     at.where = &city;
     at.who = unsigned(city.occupyingHero) < kNumHeroes ? gpGame->GetHero(THeroID(city.occupyingHero)) : NULL;
-    return clicked(at, right, gpInputManager ? gpInputManager->GetCurrQuals() : 0, NULL);
+    const int keys = gpInputManager ? gpInputManager->GetCurrQuals() : 0;
+    if (!right)
+        return clicked(at, right, keys, NULL);
+    return clicked(at, right, keys, NULL, INT_MAX, PanelPriority) || buildingCommand(city, building) ||
+           clicked(at, right, keys, NULL, PanelPriority - 1, INT_MIN);
 }
 
 bool heldKey(int key)

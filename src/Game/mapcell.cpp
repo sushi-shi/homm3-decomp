@@ -2,7 +2,7 @@
 #include "era_creature_bank.h"
 #include "era_calendar.h"
 #include "era_dwelling_types.h"
-#include "era_demolition.h"
+#include "era_town_looks.h"
 #include "era_gear.h"
 #include "text.h"
 #include "objnames.h"
@@ -4067,7 +4067,7 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo)
     calc_cell_extra(thisCell, bSetExtraInfo);
     if (thisCell.type == GARRISON && Era::plugins())
         Era::normalizeGate(thisCell);
-    if (Era::gateLocked(thisCell) || Era::ruinClosed(thisCell))
+    if (Era::gateLocked(thisCell) || Era::gateClosed(thisCell))
         thisCell.IsBlocked = 1;
 
     if (HeroIsObscuring)

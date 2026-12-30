@@ -12,7 +12,6 @@
 #include "era_calendar.h"
 #include "era_hooks.h"
 #include "era_career.h"
-#include "era_demolition.h"
 #include "era_maps.h"
 #include "era_sites.h"
 
@@ -4172,7 +4171,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         dialogButton = new button(
             LeftButtonLoc + 1, buttonY + 1, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
             DIALOG_RETURN_ACCEPT,
-            Era::yesButton(),
+            "iOkay.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
         widgets.push_back(frame);
         widgets.push_back(dialogButton);

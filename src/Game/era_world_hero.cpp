@@ -9,6 +9,7 @@
 #include "era_ranks.h"
 #include "era_specialty.h"
 #include "advmgr.h"
+#include "townmgr.h"
 #include "cmbtmgr.h"
 #include "creaturetype.h"
 #include "herospec.h"
@@ -795,8 +796,6 @@ int heroEncounter(hero& self, Call& c)
     return meetHidden(self, squarePoint(c.args[0])) ? Done : refuse(c, "nothing hides there");
 }
 
-// The band is split like monsters that wait on the map. The engine runs the
-// whole battle, with its own hooks, before this returns.
 int heroMeet(hero& self, Call& c)
 {
     if (!findObject(c.args[0]))
@@ -807,6 +806,16 @@ int heroMeet(hero& self, Call& c)
     return Done;
 }
 
+namespace {
+bool s_homeFight;
+struct HomeFight {
+    explicit HomeFight(bool home) { s_homeFight = home; }
+    ~HomeFight() { s_homeFight = false; }
+};
+}
+
+// The band is split like monsters that wait on the map. The engine runs the
+// whole battle, with its own hooks, before this returns.
 int heroFight(hero& self, Call& c)
 {
     const int player = self.playerOwner;
@@ -814,15 +823,29 @@ int heroFight(hero& self, Call& c)
         return fault(c, "a fight needs a creature of this map and a positive count");
     const int square = squareOf(self.mapX, self.mapY, self.mapZ);
     // Before the map is on the screen, and during another battle, nobody
-    // would run this one.
-    if (!gpAdvManager || gpAdvManager->status != baseManager::STATUS_ACTIVE || unsigned(player) >= kNumPlayers || square < 0 || !self.heroArmy.HasCreatures())
+    // would run this one. Behind the town screen it can run at the gate.
+    town* const home = gpTownManager && gpTownManager->townWindow ? gpTownManager->currTown : NULL;
+    const bool gate = home && home->occupyingHero == self.id;
+    if (!gpAdvManager || (!gate && gpAdvManager->status != baseManager::STATUS_ACTIVE) ||
+        unsigned(player) >= kNumPlayers || square < 0 || !self.heroArmy.HasCreatures())
         return refuse(c, "the hero cannot fight here");
     int count = c.args[1];
     const type_point at = squarePoint(square);
-    const int winner = gpAdvManager->CombatMonsterEvent(&self, TCreatureType(c.args[0]), &count, gpGame->get_cell(at),
-        at, eCreatureNone, 0, 0, eCreatureNone, 0, 0);
+    int winner;
+    {
+        const HomeFight here(gate);
+        winner = gpAdvManager->CombatMonsterEvent(&self, TCreatureType(c.args[0]), &count, gpGame->get_cell(at),
+            at, eCreatureNone, 0, 0, eCreatureNone, 0, 0);
+    }
+    // The town screen still shows the army of a hero who is gone.
+    if (gate && home->occupyingHero < 0 && gpTownManager->currTown == home) {
+        gpTownManager->RebuildStrips();
+        refreshTown();
+    }
     return winner == COMBAT_WINNER_LEFT && self.playerOwner == player ? Done : refuse(c, "the hero did not win");
 }
 
 }
+
+bool homeFight() { return World::s_homeFight; }
 }

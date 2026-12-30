@@ -26,7 +26,7 @@
 #include <limits.h>
 #include <string.h>
 #include "era_market.h"
-#include "era_demolition.h"
+#include "era_town_looks.h"
 #include "castle.h"
 
 namespace Era {
@@ -39,7 +39,7 @@ static bool canOrder(const town& site, bool computer)
            (computer ? !gpGame->IsHuman(player) : localTurn(player)) &&
            unsigned(site.id) < gpGame->townPool.size() && &gpGame->townPool[site.id] == &site &&
            unsigned(site.townType) < kNumTownTypes && site.HasBuilding(MARKETPLACE_ID, true) &&
-           !needsRestoration(site);
+           !lacksHall(site);
 }
 
 // Only ordinary, priced projects. A Grail, a boat, a replacement hall

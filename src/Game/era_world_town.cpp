@@ -8,6 +8,8 @@
 #include "era_dialog.h"
 #include "era_options.h"
 #include "era_town_menu.h"
+#include "era_town_looks.h"
+#include "advmgr.h"
 #include "townmgr.h"
 
 #include <limits.h>
@@ -31,7 +33,7 @@ int townGarrison(town& self, Call& c) { return number(c, findHero(self.garrisonH
 int townHall(town& self, Call& c)
 {
     return number(c, self.HasBuilding(HALL_CAPITOL_ID, false) ? 4 : self.HasBuilding(HALL_CITY_ID, false) ? 3
-                     : self.HasBuilding(HALL_TOWN_ID, false) ? 2 : 1);
+                     : self.HasBuilding(HALL_TOWN_ID, false) ? 2 : !lacksHall(self));
 }
 
 int townFort(town& self, Call& c)
@@ -159,8 +161,8 @@ int townBecome(town& self, Call& c)
     const int faction = c.args[0];
     if (unsigned(faction) >= kNumTownTypes)
         return fault(c, "a faction is 0 Castle to 8 Conflux");
-    if (self.playerOwner >= 0 || unsigned(self.townType) >= kNumTownTypes || faction == self.townType)
-        return refuse(c, "only a town without an owner can change to another faction");
+    if (unsigned(self.townType) >= kNumTownTypes || faction == self.townType)
+        return refuse(c, "the town belongs to this faction");
     if (gpGame->worldMap.ObjectTypes.size() >= TMapObjectIndex::absent)
         return refuse(c, "the map has no room for another picture");
     int i;
@@ -207,11 +209,10 @@ int townBecome(town& self, Call& c)
     NewmapCell* gate = gpGame->get_cell(self.get_location());
     if (gate && canUncover(gate)) {
         const Uncovered bare(gate);
-        if (gate->is_trigger && gate->type == TOWN) {
+        if (gate->is_trigger && gate->type == TOWN)
             gate->objectIndex = short(faction);
-            gpGame->ConvertObject(gate);
-        }
     }
+    redrawTown(self);
     return Done;
 }
 
@@ -301,8 +302,50 @@ int townDemolish(town& self, Call& c)
     self.update_full_building_mask();
     if (building >= DWELLING_0_ID && building <= DWELLING_6_UPG_ID)
         self.population[building - DWELLING_0_ID] = 0;
+    if (building <= MAGE_GUILD5_ID) {
+        self.mageLevel = static_cast<signed char>(building);
+        for (int floor = building; floor < MAGE_GUILD_LEVELS; ++floor)
+            self.maxTownSpellAvailable[floor] = 0;
+    }
     // The map shows the walls and the hall.
-    gpGame->ConvertObject(gpGame->get_cell(self.get_location()));
+    redrawTown(self);
+    return Done;
+}
+
+int townLook(town& self, Call& c) { return number(c, Era::townLook(self)); }
+
+int townLookSet(town& self, Call& c)
+{
+    if (unsigned(c.args[0]) > 4)
+        return fault(c, "a look is 0 to 4");
+    return setTownLook(self, c.args[0]) ? Done : refuse(c, "the saved game is full");
+}
+
+int townClosed(town& self, Call& c) { return number(c, Era::townClosed(self)); }
+
+int townClosedSet(town& self, Call& c)
+{
+    return closeTown(self, c.args[0] != 0) ? Done : refuse(c, "the saved game is full");
+}
+
+int townExplain(town& self, Call& c)
+{
+    return unsigned(c.args[0]) < MAX_BUILDING_TYPE ? words(c, buildingInfo(self, c.args[0]))
+        : fault(c, "unknown building");
+}
+
+int townAbandon(town& self, Call& c)
+{
+    const int player = self.playerOwner;
+    if (unsigned(player) >= kNumPlayers || !gpAdvManager || !gpAdvManager->advWindow)
+        return refuse(c, "nobody owns the town");
+    if (self.garrisonHero >= 0) {
+        if (self.occupyingHero >= 0 || gpGame->player[player].numHeroes >= maxHeroes() ||
+            (!mayGiveAll() && !self.get_army().HasCreatures()))
+            return refuse(c, "the hero inside cannot leave");
+        self.remove_garrison_hero();
+    }
+    self.Deallocate();
     return Done;
 }
 

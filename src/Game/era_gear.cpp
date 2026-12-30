@@ -189,7 +189,7 @@ static bool validGateOffer(const TownCommand& e,const TownCommandResult& r)
 {
     const GateOffer& offer=r.gate;
     if (r.action!=TownResponseSecure || !offer.text[0] || constructionRequested(r) ||
-        r.resumeDemolition || r.view.count || r.view.box.kind ||
+        r.view.count || r.view.box.kind ||
         r.upgrade.rank || r.upgrade.index || r.upgrade.expected)
         return false;
     for (int i=0; i<=NUM_RESOURCES; ++i)

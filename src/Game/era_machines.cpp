@@ -15,7 +15,6 @@
 #include "misc.h"
 #include "era.h"
 #include "era_dialog.h"
-#include "era_demolition.h"
 #include "era_rounds.h"
 #include "era_ranks.h"
 #include "era_engineering.h"

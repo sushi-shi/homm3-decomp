@@ -144,7 +144,7 @@
     <ClCompile Include="era_creature_view.cpp" />
     <ClCompile Include="era_curses.cpp" />
     <ClCompile Include="era_damage.cpp" />
-    <ClCompile Include="era_demolition.cpp" />
+    <ClCompile Include="era_town_looks.cpp" />
     <ClCompile Include="era_deploy.cpp" />
     <ClCompile Include="era_dialog.cpp" />
     <ClCompile Include="era_difficulty.cpp" />
@@ -505,7 +505,7 @@
     <ClInclude Include="..\..\include\Game\era_creatures.h" />
     <ClInclude Include="..\..\include\Game\era_curses.h" />
     <ClInclude Include="..\..\include\Game\era_damage.h" />
-    <ClInclude Include="..\..\include\Game\era_demolition.h" />
+    <ClInclude Include="..\..\include\Game\era_town_looks.h" />
     <ClInclude Include="..\..\include\Game\era_deploy.h" />
     <ClInclude Include="..\..\include\Game\era_dialog.h" />
     <ClInclude Include="..\..\include\Game\era_difficulty.h" />

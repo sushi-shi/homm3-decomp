@@ -1,4 +1,3 @@
-#include "era_demolition.h"
 #include "era_hooks.h"
 #include "era_emissary.h"
 #include "era_dwellings.h"
@@ -3968,6 +3967,11 @@ static char* GetBuildingInfo(const town* this_town, i32 buildingId, bool bInclud
     return g_buildingInfoText;
 }
 
+const char* Era::buildingInfo(const town& city, int building)
+{
+    return GetBuildingInfo(&city, building, true, true);
+}
+
 void townManager::showBuildingInfo(i32 buildingId, bool rightClick)
 {
     i32 dialogType;
@@ -4151,16 +4155,7 @@ i32 townManager::Main(message& msg)
             else
                 code = msg.codeY;
             g_outlinedTownObjectId = -1;
-            // The right button may tear a building down, after the rules.
-            if (rightClick && Era::buildingClicked(*currTown, code, true)) {
-                ResetStrips();
-                break;
-            }
-            if (Era::townClick(*currTown, code, rightClick,
-                               rightClick && u32(code) <= DWELLING_6_UPG_ID
-                                   ? GetBuildingInfo(currTown, code, true, true) : ""))
-                break;
-            if (!rightClick && Era::buildingClicked(*currTown, code, false)) {
+            if (Era::buildingClicked(*currTown, code, rightClick != 0)) {
                 ResetStrips();
                 townBank->Update(true, true);
                 break;
@@ -5316,7 +5311,6 @@ i32 townManager::BuyBuild(i32 buildingId, i32 infoOnly, i32 bQuickView)
         window->DoModal(false);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
             objToBuild = buildingId;
-            Era::townRepaired(*currTown);
             for (i = 0; i < numResources; i++)
                 gpCurPlayer->resources[resources[i]] -= amounts[i];
         }
@@ -5407,6 +5401,20 @@ void townManager::CycleOutline(const i32 objectIndex, const i32 x, const i32 y,
     gpWindowManager->UpdateScreen(x, y, w, h);
 }
 
+// The panorama has all buildings of the town and shows those that stand.
+void townManager::ShowBuildings()
+{
+    for (i32 i = 0; i < numObjects; i++) {
+        if (currTown->HasBuilding(objects[i]->objId, false)) {
+            objects[i]->visible = 1;
+            objects[i]->objBorder->status |= widget::WIDGET_ACTIVE;
+        } else {
+            objects[i]->visible = 0;
+            objects[i]->objBorder->status &= ~widget::WIDGET_ACTIVE;
+        }
+    }
+}
+
 // Rampart and Necropolis hall upgrades change two parts of the
 // panorama. Animate both within a single bounding rectangle. Other
 // buildings use only the area covered by their own sprite.
@@ -5426,15 +5434,7 @@ void townManager::BuildObj(i32 buildingId)
         Era::constructed(*currTown, buildingId);
 
     i32 i;
-    for (i = 0; i < numObjects; i++) {
-        if (currTown->HasBuilding(objects[i]->objId, false)) {
-            objects[i]->visible = 1;
-            objects[i]->objBorder->status |= widget::WIDGET_ACTIVE;
-        } else {
-            objects[i]->visible = 0;
-            objects[i]->objBorder->status &= ~widget::WIDGET_ACTIVE;
-        }
-    }
+    ShowBuildings();
 
     i32 objectIndex = -1;
     for (i = 0; i < numObjects; i++) {

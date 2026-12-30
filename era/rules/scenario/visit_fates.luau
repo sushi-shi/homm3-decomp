@@ -57,12 +57,6 @@ local function curse(site: E.Adventure): number?
 end
 
 local function blocked(site: E.Adventure, gate: E.AdventureAccess): boolean
-    if gate.haunted then
-        local player = site.wallet.player
-        if gate.garrison and gate.owner == player then return false end
-        local age = site.day - gate.destroyed
-        return age < gate.duration or (age == gate.duration and gate.destroyer ~= player)
-    end
     local ban = curse(site)
     return ban ~= nil and gate.fates[ban]
 end

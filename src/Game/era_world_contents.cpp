@@ -1,3 +1,4 @@
+#include "era_forest.h"
 #include "era_world_impl.h"
 #include "era_roamers.h"
 #include "era_factions.h"
@@ -802,6 +803,12 @@ int squareGate(NewmapCell& self, Call& c)
     if (!buildGate(squarePoint(c.id), c.args[0] != 0, c.args[1] != 0))
         return refuse(c, "this game lacks the picture of the gate");
     changed(false);
+    return Done;
+}
+
+int squareIgnite(NewmapCell&, Call& c)
+{
+    setFire(squarePoint(c.id));
     return Done;
 }
 

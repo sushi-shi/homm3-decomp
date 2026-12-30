@@ -1,6 +1,6 @@
 name	kind	area	status	read by	note
 townlessDays	limit	-	-	game.cpp:NextPlayer,DoNewTurn kb.cpp:check_player_loss	The countdown of the original game.
-heroes	limit	-	-	ai_player.cpp:hire_heroes era_demolition.cpp:evacuate era_factions.cpp:editOwner,handTown,invaders,spawnRogue,bountyDay era_human_ai.cpp:describeOffers era_rewards.cpp:snapshot,legal,applyReward era_trainer.cpp:changeOwner events.cpp:DoEventPrison philai.cpp:DetermineHeroToMove,ValueOfPrison townmgr.cpp:MoveHeroFromGarrison,SetRolloverText,DoTavern	
+heroes	limit	-	-	ai_player.cpp:hire_heroes era_world_town.cpp:townAbandon era_factions.cpp:editOwner,handTown,invaders,spawnRogue,bountyDay era_human_ai.cpp:describeOffers era_rewards.cpp:snapshot,legal,applyReward era_trainer.cpp:changeOwner events.cpp:DoEventPrison philai.cpp:DetermineHeroToMove,ValueOfPrison townmgr.cpp:MoveHeroFromGarrison,SetRolloverText,DoTavern	
 skills	limit	-	-	era_career.cpp:careerInfo,choiceCommand,careerPromotion era_curses.cpp:newCup era_hero_view.cpp:heroSkills,recountSkills,sendCommand,snapshotHeroSheet era_landmarks.cpp:describeLandmark,commitVisit,snapshotStep era_party.cpp:prepareLord era_progress.cpp:describeLevel,promotion era_skills.cpp:group,setSkill era_start_options.cpp:chooseFlags era_ten_skills.cpp:findSkillItem,heroScreenPicture,layOutTenSkills,showMoraleAndLuck era_visits.cpp:describeLesson,describeHut,commit era_world_hero.cpp:heroSetSkill events.cpp:GiveBlackBoxReward,do_event_witch_hut hero.cpp:SetupHeroView,get_skill_award,GiveSS seerhut.cpp:GiveReward university_window.cpp:atSkillLimit	
 skillPages	interface	-	-	era_hero_view.cpp:snapshotHeroSheet,recountSkills,countSkills,changeSkillPage era_skills.cpp:group,setSkill hero.cpp:SetupHeroView,TakeSS	
 skillRanks	limit	-	-	era_career.cpp:skillValue,skillPercent,changeSkillLevel,skillRank,setRank,prepareLevel,careerPromotion era_trainer.cpp:skills,describe era_trainer_window.cpp:creatureAt era_world_hero.cpp:heroSetSkill	
@@ -18,7 +18,7 @@ badLuck	limit	-	-	army.cpp:CheckLuck armygrp.cpp:GetArmyLuck
 moraleTop	limit	-	-	era.cpp:goodMorale	
 moraleRoll	limit	-	-	era.cpp:goodMorale	
 badMoraleRoll	limit	-	-	cmbtmgr.cpp:CheckApplyBadMorale	
-leastStacks	limit	-	-	armygrp.cpp:SplitArmy era_demolition.cpp:evacuate era_henchmen.cpp:candidates hero.cpp:WindowHandler swapmgr.cpp:ViewMon,SwapMons townmgr.cpp:SetArmyCommand,DoCommand,MoveHeroFromGarrison	The march of a hero without troops is a rule on HeroNumber.
+leastStacks	limit	-	-	armygrp.cpp:SplitArmy era_world_town.cpp:townAbandon era_henchmen.cpp:candidates hero.cpp:WindowHandler swapmgr.cpp:ViewMon,SwapMons townmgr.cpp:SetArmyCommand,DoCommand,MoveHeroFromGarrison	The march of a hero without troops is a rule on HeroNumber.
 tavernPreview	interface	-	-	hero.cpp:WindowHandler townmgr.cpp:WindowHandler	
 artifactInfo	interface	-	-	advmgr.cpp:QuickInfo	
 exchangeSets	interface	-	-	era_repairs.cpp:workArtifact	
@@ -50,7 +50,6 @@ mithrilValue	mechanic	economy	open	era_landmarks.cpp:mithrilWorth
 captureSites	mechanic	economy	open	era_sites.cpp:harvestOwner,setHarvestOwner,snapshotHarvest,checkHarvest,revealSites,sitePictures,flaggedSite,siteCovers,siteHint era_trainer.cpp:canEditTile,describe	
 siteVision	mechanic	economy	open	era_sites.cpp:revealSites	
 upgradeLoops	limit	-	-	era_balance.cpp:heroUpgrade	Which trainings the game accepts. A feature that swaps two creatures turns the loops off.
-demolition	mechanic	world	open	era_adventure.cpp:timeMarket era_demolition.cpp:townClick era_town_menu.cpp:snapshotTownCommand,buildingCommand	Waits for: the state of a ruined town with its picture on the map, a right click on a building of the town, and a change of faction with its plans as members of Town.
 rivalDoors	limit	-	-	era_difficulty.cpp:doorsFor	The computer's own spell. The switch only turns it off.
 cheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode era_editor.cpp:localDevelopment era_input.cpp:editor era_mithril.cpp:cheatResources kb.cpp:HandleAppSpecificMenuCommands	
 dwellingGoal	limit	-	-	era.cpp:personalDwellingGoal	The game's own victory condition, for one kind of dwelling.
@@ -69,7 +68,7 @@ tacticsPhase	limit	-	-	cmbtmgr.cpp:Open era_field.cpp:begin era_henchmen.cpp:hen
 skipTactics	interface	-	-	cmbtmgr.cpp:Open	
 primaryTop	limit	-	-	hero.h:GetAdventurePrimarySkill,GetStoredPrimarySkill era_progress.cpp:primaryCap era_repairs.cpp:primaryLimit	The skill is one byte. Without the limit of 99 it counts up to 249.
 attackButton	interface	-	-	combatcontrolsubwindow.cpp combatwindow.cpp era_attack_choice.cpp:battleButton,attackChoiceIcon,offerAttacks	
-mapPictures	interface	-	-	advmgr.cpp:CompleteDraw era_enhancement.cpp:mapHero,mapTown era_demolition.cpp:yesButton	
+mapPictures	interface	-	-	advmgr.cpp:CompleteDraw era_enhancement.cpp:mapHero,mapTown	
 mapHints	interface	-	-	advmgr.cpp:Main era_map_names.cpp:pathHint,resourceHint	
 resourceBar	interface	-	-	era_repairs.cpp:bankText overview.cpp:Overview	
 artifactPicker	interface	-	-	era_picker.cpp:pickerOn	

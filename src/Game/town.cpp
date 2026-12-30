@@ -1,6 +1,6 @@
 #include "era.h"
 #include "era_hooks.h"
-#include "era_demolition.h"
+#include "era_town_looks.h"
 #include "era_market.h"
 #include "era_repairs.h"
 #include "era_guild.h"
@@ -1068,7 +1068,7 @@ bool town::buy_building(type_building_id building)
     if (playerOwner < 0)
         return false;
     const type_building_id order = building;
-    if (Era::needsRestoration(*this)) {
+    if (Era::lacksHall(*this)) {
         if (builtThisTurn || gpGame->IsHuman(playerOwner))
             return false;
         building = HALL_VILLAGE_ID;
@@ -1098,7 +1098,6 @@ bool town::buy_building(type_building_id building)
 // scripts can observe the player's resources and outstanding debt here.
 void town::finishBuildingPurchase(type_building_id building)
 {
-    Era::restoreRuin(*this);
     BuildBuilding(building, true, true);
     Era::constructed(*this, building);
 }

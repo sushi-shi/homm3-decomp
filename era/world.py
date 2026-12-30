@@ -139,6 +139,7 @@ get("Game", "difficulty", INT, "0 easy to 4 impossible.")
 command("Game", "hideEncounter", [], "Try one random square of the map. Bare land may hide an encounter there.")
 var("Game", "magicWeek", INT, "The week of magic that the advanced classes announced, 0 for an ordinary one, up to 46.")
 get("Game", "current", Ref("Player"), "The player whose turn it is.")
+get("Game", "fastBuilding", BOOL, "With WoG's trainer the towns of the player build as often as they like.")
 get("Game", "campaign", BOOL, "The scenario belongs to a campaign.")
 get("Game", "size", INT, "The side of the map in squares.")
 get("Game", "layers", INT, "1, or 2 with an underground.")
@@ -291,7 +292,6 @@ limit("siteVision", 0, 12, 0, "How far a flagged site sees.")
 switch("upgradeLoops", "A hero may train a creature into one that a town trains back into it.", True)
 switch("manyCapitols", "Every town of a player may have a capitol.")
 switch("extensionHeroes", "The special heroes of the extension wait in the taverns of a standalone map.")
-switch("demolition", "A player may tear buildings down.")
 switch("rivalDoors", "The heroes of the computer cast Dimension Door.", True)
 switch("cheats", "The game accepts cheat codes.", True)
 limit("dwellingGoal", 0, 80, 0, "In a campaign: a kind of dwelling from 1 that wins the scenario only if the player owns them all himself.")
@@ -404,7 +404,7 @@ get("Town", "id", INT, "The town's number.")
 get("Town", "name", TEXT, "Its name.")
 get("Town", "faction", INT, "0 Castle to 8 Conflux.")
 get("Town", "owner", Ref("Player"), "Nothing for a neutral town.")
-get("Town", "hall", INT, "1 village hall to 4 capitol.")
+get("Town", "hall", INT, "1 village hall to 4 capitol, 0 without one. Such a town can build nothing but a village hall.")
 get("Town", "fort", INT, "0 none to 3 castle.")
 get("Town", "visitor", Ref("Hero"), "The hero at the gate.")
 get("Town", "garrison", Ref("Hero"), "The hero inside.")
@@ -422,6 +422,11 @@ command("Town", "station", [("hero", Ref("Hero"))],
 command("Town", "transfer", [("player", Ref("Player", optional=True))],
         "Hand the town over with its troops, the hero inside and the visitor, or to nobody, which dismisses both "
         "heroes. Refused if the player has no room.")
+command("Town", "abandon", [],
+        "The owner gives the town up. The visitor stays at the gate and a hero inside goes there. Refused if he cannot, "
+        "because somebody stands there or the owner has too many heroes.")
+var("Town", "look", INT, "How damaged it looks on the map: 0 not at all, 1 to 3 more and more, 4 a haunted house.")
+var("Town", "closed", BOOL, "Nobody gets through the gate.")
 get("Town", "army", Ref("Army"), "The troops stationed there without a hero.")
 get("Town", "threatened", BOOL, "The computer sees an enemy hero who could attack the town.")
 command("Town", "hireHero", [("hero", Ref("Hero")), ("gold", INT)],
@@ -438,10 +443,11 @@ query("Town", "has", [("building", INT)], BOOL,
       "Whether the town has the use of a building, also as a part of a larger one. A castle has a citadel, and "
       "a horde building the dwelling it stands on.")
 query("Town", "title", [("building", INT)], TEXT, "What this town calls a building.")
+query("Town", "explain", [("building", INT)], TEXT, "What a right click on a building says.")
 query("Town", "allowed", [("building", INT)], BOOL, "Whether the map lets the town have a building.")
 command("Town", "become", [("faction", INT)],
-        "Turn a town without an owner into one of another faction. It keeps what the new builders know, its bans and "
-        "its troops, and draws the spells of its guild anew. Refused for a town with an owner.")
+        "Turn it into a town of another faction. It keeps what the new builders know, its bans and its troops, and "
+        "draws the spells of its guild anew. A town screen that is open shows the change the next time.")
 command("Town", "forbid", [("building", INT)],
         "Take a building from the town's plans. Refused if it stands or was forbidden before.")
 command("Town", "build", [("building", INT)],
@@ -532,7 +538,7 @@ get("Hero", "captive", BOOL, "Waits in a prison on the map.")
 get("Hero", "available", BOOL, "May appear in a tavern.")
 get("Hero", "authored", BOOL, "The map's author chose the secondary skills.")
 get("Hero", "specialty", INT, "The kind of specialty: 0 a skill, 1, 4 and 6 a creature, 2 a resource, "
-    "3 a spell, 5 speed, 7 dragons.")
+    "3 a spell, 5 speed, 7 dragons, 8 one of WoG's own: 1 darkness, 2 the building of towns.")
 get("Hero", "specialtySubject", INT, "The skill, creature, resource or spell of the specialty.")
 get("Hero", "army", Ref("Army", always=True), "The hero's troops.")
 query("Hero", "machines", [("creature", INT)], INT, "How many of a war machine the hero brings, by its creature.")
@@ -640,7 +646,7 @@ command("Hero", "meet", [("object", Ref("Object"))],
         "Deal with an object as if the hero had stepped on it, such as a band beside the way. The handler waits for all "
         "that comes of it. The hero may serve nobody afterwards. Refused outside the turn of his player.")
 command("Hero", "fight", [("creature", INT), ("count", INT)],
-        "Fight a band where the hero stands. The handler waits for the battle. "
+        "Fight a band where the hero stands, also from the town screen. The handler waits for the battle. "
         "True if the hero won and still serves the same player.")
 command("Hero", "encounter", [("square", Ref("Square"))],
         "Let the hero meet what hides on a square. True if there was something, also if the hero declined it.")
@@ -784,6 +790,7 @@ get("Square", "entrance", BOOL, "The entrance of an object.")
 get("Square", "open", BOOL, "Ground without an object or an entrance. A hero who stands there does not count.")
 get("Square", "clear", BOOL, "Dry land with nothing on it that a hero could step on.")
 get("Square", "object", Ref("Object"), "What covers it.")
+command("Square", "ignite", [], "Set fire to the trees up to three squares away. They burn for some days.")
 command("Square", "gate", [("upright", BOOL), ("warded", BOOL)],
         "Close a pass with a garrison that nobody holds. Its entrance is this square. An upright gate closes a way that "
         "runs from west to east, and no magic works in a warded one.")

@@ -157,6 +157,7 @@ cannot change anything.
 | Screens | When |
 | --- | --- |
 | `ScreenOpened` | A screen is being put together |
+| `ScreenClosed` | The player leaves the town screen |
 | `Clicked`, `KeyPressed` | Before the game acts on a click or a key |
 | `Describing` | *Asks* for the line or the box that explains an item |
 

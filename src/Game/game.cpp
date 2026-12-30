@@ -3,7 +3,7 @@
 #include "era_bank_rewards.h"
 #include "era_dwelling_types.h"
 #include "era_ranks.h"
-#include "era_demolition.h"
+#include "era_town_looks.h"
 #include "era_enhancement.h"
 #include "era_beasts.h"
 #include "era_before_battle.h"
@@ -7506,7 +7506,7 @@ void game::ConvertObject(NewmapCell* tempCell)
         case RANDOM_TOWN:
         case TOWN: {
             town* thisTown = gpGame->GetTown(tempCell->get_map_extraInfo());
-            if (const char* ruin = Era::ruinPicture(tempCell->objectIndex)) {
+            if (const char* ruin = Era::damagedTown(*thisTown)) {
                 strcpy(tempText, ruin);
             } else if (thisTown->IsCapitol()) {
                 strcpy(tempText, gCapitolSpriteNames[tempCell->objectIndex]);

@@ -1065,6 +1065,9 @@ event("TrainingOffered", dict(town=Ref("Town"), creature=Ref("Creature"), built=
 # town or battle screen, `ui:row` a line to the System Options window.
 event("ScreenOpened", dict(screen=screen, width=Range(0,4096), height=Range(0,4096),
                            player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town")), dict())
+# The player leaves a screen, which is still there. So far only the town
+# screen tells it.
+event("ScreenClosed", dict(screen=screen, player=Ref("Player"), town=Ref("Town")), dict())
 # The player presses a key on a screen of the game, before the game acts on
 # it. The first rule that sets "handled" takes it. "key" is one of the
 # catalog's `key` list. "hero" and "town" are those the screen shows, or
@@ -1221,10 +1224,9 @@ event("AdventureEnd", dict(visit=adventure, memory=memoryCells, outcome=adventur
                            room=Array(integer,4), town=integer, progress=adventureProgress),
       dict(change=adventureChange, task=visitTask, forget=bool, merit=achievement, gain=Range(-1,1),
            gift=bool, text=Text(480), picture=picture, held=Text(240)), actions=True)
-# Access is queried only for a visitor carrying restrictions or a haunted town.
+# Access is queried only for a visitor carrying restrictions.
 # The same answer governs path planning, map passability and entry.
-adventureAccess = record("AdventureAccess", fates=Array(bool,63), haunted=bool, owner=integer,
-                         garrison=bool, destroyed=integer, destroyer=integer, duration=integer)
+adventureAccess = record("AdventureAccess", fates=Array(bool,63))
 dwellingView = record("DwellingView", site=Text(100), owner=integer, ally=bool, ownerName=Text(96),
                       heroOnSite=bool, recruits=Array(gift,4))
 queryPurpose = Choice("value hint popup access upgrade")
@@ -1774,11 +1776,11 @@ townArrival=record("TownArrival", inventory=inventory, locked=stock, recovery=st
 gateOffer=record("GateOffer", slot=Range(0,18), building=Range(0,43), text=Text(420),
                  days=Range(0,365), recovery=Range(0,365))
 event("TownCommand",dict(city=townContext,origin=townSource,building=integer,works=townWorks,
-     demolition=bool,built=Array(bool,44),arrival=townArrival,
+     built=Array(bool,44),arrival=townArrival,
      key=Text(24),step=townStep,
      leader=adventurer,plan=workshopPlan,wallet=wallet,skillSheet=Text(16),input="Window"),
      dict(action=townResponse,view="WindowResult",payment=resourceDelta,
-          upgrade=rankChange,resumeDemolition=bool,construction=townConstruction,gate=gateOffer),actions=True)
+          upgrade=rankChange,construction=townConstruction,gate=gateOffer),actions=True)
 
 
 

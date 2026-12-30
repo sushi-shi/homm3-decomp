@@ -4,6 +4,7 @@
 #include "armygrp.h"
 #include "era_actor.h"
 
+#include <limits.h>
 #include <string>
 
 class hero;
@@ -153,9 +154,15 @@ struct ScreenPlace {
     ScreenPlace(int screen, int item, int slot = -1)
         : screen(screen), item(item), slot(slot), id(-1), amount(0), button(""), who(0), where(0) {}
 };
+// The player leaves the town screen, which is still there.
+void townScreenClosed(const town* site);
+// A rule has started a fight behind the open town screen.
+bool homeFight();
 // Before the game acts on the click or the key. True if a rule took it.
-// `at` is the square under the mouse for a click on the map.
-bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_point* at);
+// `at` is the square under the mouse for a click on the map. Only the rules
+// with a priority from `high` down to `low` are asked.
+bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_point* at,
+             int high = INT_MAX, int low = INT_MIN);
 bool keyPressed(const ScreenPlace& place, int key, int modifiers);
 // A number that depends on a hero, see `heroNumber` in era/schema.py.
 int heroNumber(int what, const hero* who, int value, int base = 0, int id = -1, int amount = 1);
