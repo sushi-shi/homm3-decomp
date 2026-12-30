@@ -15,7 +15,7 @@ local Skills = require("./career_skills")
 
 -- "picture" is a pair as in `ui:message`, empty for none.
 type Detail = {read text: string, read picture: {number}}
-local rampart, grail = 1, 26
+local rampart, grail = C.faction.rampart, C.building.holyGrail
 
 local function skillSpecialty(hero: W.Hero): Detail?
     local training = T.advanced_classes.training
@@ -68,6 +68,7 @@ local function creatureSpecialty(hero: W.Hero): Detail?
     end
 end
 
+-- Levels for one more cast, by spell from Fire Wall (13) to Death Ripple (24).
 local castIntervals = {10, 0, 7, 8, 10, 16, 15, 10, 10, 13, 12, 15}
 
 local function spellSpecialty(hero: W.Hero): Detail?
@@ -79,7 +80,7 @@ local function spellSpecialty(hero: W.Hero): Detail?
     if gain ~= 0 then
         text ..= "\n" .. training.spellEffect({bonus = gain})
     elseif id == C.spell.resurrection or id == C.spell.animateDead then
-        text ..= "\n" .. training.recoveredHealth({health = 20 * (level + h.primary[2])})
+        text ..= "\n" .. training.recoveredHealth({health = 20 * (level + h.primary[C.primary.power])})
     elseif id == C.spell.titansLightningBolt then
         text ..= "\n" .. training.criticalStrike()
     elseif h.hero == C.hero.alamar or h.hero == C.hero.thunar then
@@ -99,12 +100,12 @@ end
 
 local function specialty(hero: W.Hero): Detail?
     local kind = hero.specialty
-    if kind == 0 then return skillSpecialty(hero) end
-    if kind == 1 then return creatureSpecialty(hero) end
-    if kind == 2 then
+    if kind == C.specialty.secondarySkill then return skillSpecialty(hero) end
+    if kind == C.specialty.creature then return creatureSpecialty(hero) end
+    if kind == C.specialty.resource then
         return {text = T.advanced_classes.training.production({hero = hero.name, bonus = 1 + hero.level // 10}), picture = {}}
     end
-    return if kind == 3 then spellSpecialty(hero) else nil
+    return if kind == C.specialty.spell then spellSpecialty(hero) else nil
 end
 
 local function luck(hero: W.Hero): Detail
@@ -134,7 +135,7 @@ end
 -- What the troops of an Explorer have gained by themselves.
 local function gathered(hero: W.Hero): Detail?
     local career = A.following(hero)
-    if career.path ~= A.path.explorer or career.level ~= 5 then return nil end
+    if career.path ~= A.path.explorer or career.level ~= C.mastery.grandmaster then return nil end
     local text = T.advanced_classes.career.weeklyGrowth()
     for tier = 1, 7 do text ..= "\nTier " .. tostring(tier) .. "   " .. tostring(Mornings.gathered(hero, tier)) end
     return {text = text, picture = {}}

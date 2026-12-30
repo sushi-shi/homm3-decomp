@@ -8,6 +8,7 @@ local A = require("./class_traits")
 local B = require("./class_blueprints")
 local Careers = require("./careers")
 local Facts = require("./class_facts")
+local Layout = require("./career_layouts")
 local Records = require("./class_records")
 
 -- The smith and the enchanter improve the war machines of a visiting hero.
@@ -41,26 +42,30 @@ local function quote(hero: World.Hero, leader: Records.Adventurer, id: Records.U
         return {available = false, shade = shade, sign = sign, notice = notice}
     end
     local rank, machine = Careers.machine[id]:get(hero), id % 12 // 3
-    if rank >= 3 then return refuse(1, 0, text.maximumLevel()) end
-    if machine == 3 then
+    if rank >= Records.grade.ultimate then return refuse(shade.complete, sign.complete, text.maximumLevel()) end
+    if machine == B.machine.all then
         for _, item in ipairs(machines) do
-            if not leader.worn[item] then return refuse(2, 1, text.requireAll()) end
+            if not leader.worn[item] then return refuse(shade.blocked, sign.locked, text.requireAll()) end
         end
     elseif not leader.worn[machines[machine + 1]] then
-        return refuse(2, 1, text.missingMachine())
+        return refuse(shade.blocked, sign.locked, text.missingMachine())
     end
-    if rank == 2 then
+    if rank == Records.grade.second then
         local first = id // 12 * 12
         for other = first, first + 11 do
-            if Careers.machine[other]:get(hero) == 3 then return refuse(3, 1, text.ultimateLimit()) end
+            if Careers.machine[other]:get(hero) == Records.grade.ultimate then
+                return refuse(shade.onlyOneUltimate, sign.locked, text.ultimateLimit())
+            end
         end
     end
     local grade = B.design(id).grades[rank + 1]
-    if not B.trained(leader, grade) then return refuse(2, 1, text.missingSkills()) end
+    if not B.trained(leader, grade) then return refuse(shade.blocked, sign.locked, text.missingSkills()) end
     for i, cost in ipairs(grade.price) do
-        if not player or player:resource(i - 1) < cost then return refuse(2, 2, text.shortOfResources()) end
+        if not player or player:resource(i - 1) < cost then
+            return refuse(shade.blocked, sign.tooExpensive, text.shortOfResources())
+        end
     end
-    return {available = true, shade = 0, sign = nil, notice = text.purchaseUpgrade()}
+    return {available = true, shade = shade.available, sign = nil, notice = text.purchaseUpgrade()}
 end
 
 local function buy(hero: World.Hero, id: Records.Upgrade)
@@ -80,7 +85,7 @@ end
 
 -- What the next grade asks for: the skills, one a line, and the price.
 local function terms(id: Records.Upgrade, rank: Records.Grade): (string, string)
-    local grade = B.design(id).grades[math.min(3, rank + 1)]
+    local grade = B.design(id).grades[math.min(Records.grade.ultimate, rank + 1)]
     local skills, cost: {string} = "", {}
     for _, need in ipairs(grade.needs) do
         skills ..= A.rankName[need[2]] .. " " .. A.lessonName(need[1]) .. "\n"
@@ -145,21 +150,24 @@ end
 
 local function furnish(w: World.Window, shop: Artisan)
     local text = T.advanced_classes.workshop
-    draw(w, 50, shop)
-    for number = 51, 52 do write(w, number, shopName(shop)) end
+    draw(w, control.workshop, shop)
+    for number = control.workshopName, control.workshopTitle do write(w, number, shopName(shop)) end
+    -- From `control.ballista` on.
     for i, item in ipairs(machines) do write(w, 22 + i, G.name("artifact", item)) end
-    write(w, 26, text.allMachines())
-    write(w, 27, shopName(1 - shop))
-    write(w, 28, text.exit())
+    write(w, control.allMachines, text.allMachines())
+    write(w, control.otherWorkshop, shopName(1 - shop))
+    write(w, control.exit, text.exit())
     if shop == artisan.enchanter then
-        part(w, 0, function(item) item.picture = "dl_wm_1.pcx" end)
-        for _, number in ipairs({1, 2, 3, 41}) do draw(w, number, 0, "wm_ench.def") end
-        draw(w, 103, 0, "enchant.def")
-        draw(w, 104, 0, "upgrsmth.def")
-        for number = 30722, 30723 do draw(w, number, 0, "enchmage.def") end
+        part(w, control.room, function(item) item.picture = "dl_wm_1.pcx" end)
+        for _, number in ipairs({1, 2, 3, control.chosenUpgrade}) do draw(w, number, 0, "wm_ench.def") end
+        draw(w, control.allMachinesPage, 0, "enchant.def")
+        draw(w, control.otherWorkshopPage, 0, "upgrsmth.def")
+        for number = control.buy, control.buyToo do draw(w, number, 0, "enchmage.def") end
     end
-    for number = 1, 15 do part(w, number, function(item) item.clickable = true end) end
-    for number = 100, 104 do part(w, number, function(item) item.clickable = true end) end
+    for number = control.upgrade, control.lastSign do part(w, number, function(item) item.clickable = true end) end
+    for number = control.firstPage, control.otherWorkshopPage do
+        part(w, number, function(item) item.clickable = true end)
+    end
 end
 
 local function paint(w: World.Window, hero: World.Hero, shop: Artisan, page: B.Machine, chosen: Records.Upgrade?)
@@ -167,27 +175,30 @@ local function paint(w: World.Window, hero: World.Hero, shop: Artisan, page: B.M
     for i = 0, 2 do
         local id = shop * 12 + page * 3 + i
         local design, answer = B.design(id), quote(hero, leader, id)
-        draw(w, 1 + i, page * 3 + i)
-        write(w, 4 + i, design.name)
-        draw(w, 7 + i, answer.shade)
-        write(w, 10 + i, text.level({level = Careers.machine[id]:get(hero)}))
-        reveal(w, 13 + i, answer.sign ~= nil)
-        if answer.sign then draw(w, 13 + i, answer.sign) end
-        write(w, 60 + i, if leader.worn[machines[i + 1]] then "1" else "0")
-        for number = 1 + i, 13 + i, 3 do explain(w, number, design.effect) end
+        draw(w, control.upgrade + i, page * 3 + i)
+        write(w, control.name + i, design.name)
+        draw(w, control.border + i, answer.shade)
+        write(w, control.level + i, text.level({level = Careers.machine[id]:get(hero)}))
+        reveal(w, control.sign + i, answer.sign ~= nil)
+        if answer.sign then draw(w, control.sign + i, answer.sign) end
+        write(w, control.owned + i, if leader.worn[machines[i + 1]] then "1" else "0")
+        for number = control.upgrade + i, control.sign + i, 3 do explain(w, number, design.effect) end
     end
-    for number = 37, 49 do reveal(w, number, chosen ~= nil) end
+    for number = control.firstDetail, control.notice do reveal(w, number, chosen ~= nil) end
     if not chosen then return end
     local design, rank = B.design(chosen), Careers.machine[chosen]:get(hero)
     local answer, skills, cost = quote(hero, leader, chosen), terms(chosen, rank)
-    write(w, 49, answer.notice)
-    draw(w, 43, answer.shade)
-    draw(w, 41, chosen % 12)
-    write(w, 42, design.name)
-    write(w, 48, text.level({level = math.min(3, rank + 1)}))
-    for _, number in ipairs({41, 42, 48}) do explain(w, number, design.effect) end
-    local needs = design.grades[math.min(3, rank + 1)].needs
+    write(w, control.notice, answer.notice)
+    draw(w, control.chosenBorder, answer.shade)
+    draw(w, control.chosenUpgrade, chosen % 12)
+    write(w, control.chosenName, design.name)
+    write(w, control.chosenLevel, text.level({level = math.min(Records.grade.ultimate, rank + 1)}))
+    for _, number in ipairs({control.chosenUpgrade, control.chosenName, control.chosenLevel}) do
+        explain(w, number, design.effect)
+    end
+    local needs = design.grades[math.min(Records.grade.ultimate, rank + 1)].needs
     local lessons = if World.game.rules.classMedia then "acskil44.def" else "secskill.def"
+    -- From `control.lesson` on.
     for i = 1, 3 do
         local need = needs[i]
         if need then
@@ -197,26 +208,27 @@ local function paint(w: World.Window, hero: World.Hero, shop: Artisan, page: B.M
             reveal(w, 44 + i, false)
         end
     end
-    write(w, 40, skills)
-    write(w, 44, cost)
+    write(w, control.needs, skills)
+    write(w, control.cost, cost)
 end
 
 -- True if the player goes on to the other workshop.
 local function counter(w: World.Window, hero: World.Hero, shop: Artisan): boolean
-    local page: B.Machine, chosen: Records.Upgrade? = 0, nil
+    local page: B.Machine, chosen: Records.Upgrade? = B.machine.ballista, nil
     furnish(w, shop)
     while true do
         paint(w, hero, shop, page, chosen)
         local item = w:wait()
-        if not item or hit(w, item, 30720, 30721) then return false end
-        local tab, place = hit(w, item, 100, 104), hit(w, item, 1, 15)
-        if tab == 104 then
+        if not item or hit(w, item, control.leave, control.leaveToo) then return false end
+        local tab, place = hit(w, item, control.firstPage, control.otherWorkshopPage),
+            hit(w, item, control.upgrade, control.lastSign)
+        if tab == control.otherWorkshopPage then
             return true
         elseif tab then
-            page = tab - 100
+            page = tab - control.firstPage
         elseif place then
             chosen = shop * 12 + page * 3 + (place - 1) % 3
-        elseif hit(w, item, 30722, 30723) then
+        elseif hit(w, item, control.buy, control.buyToo) then
             if chosen then buy(hero, chosen) else World.ui:message(T.advanced_classes.workshop.chooseUpgrade()) end
         end
     end
@@ -245,7 +257,8 @@ local function plain(hero: World.Hero, shop: Artisan): boolean
             local id = first + row - 1
             local design, rank = B.design(id), Careers.machine[id]:get(hero)
             local skills, cost = terms(id, rank)
-            if ui:ask(design.name .. "  " .. text.level({level = math.min(3, rank + 1)}) .. "\n" .. design.effect
+            if ui:ask(design.name .. "  " .. text.level({level = math.min(Records.grade.ultimate, rank + 1)})
+                .. "\n" .. design.effect
                 .. "\n\n" .. skills .. "\n" .. cost .. "\n\n" .. quote(hero, Facts.leader(hero), id).notice) then
                 buy(hero, id)
             end
@@ -256,7 +269,7 @@ end
 local function visit(hero: World.Hero, first: Artisan)
     local ui, shop = World.ui, first
     while true do
-        local w = ui:layout("wm_upg_d.txt", 50, false)
+        local w = ui:layout("wm_upg_d.txt", Layout.dialog.workshop, false)
         local onwards = if w then counter(w, hero, shop) else plain(hero, shop)
         if w then w:close() end
         if not onwards then break end

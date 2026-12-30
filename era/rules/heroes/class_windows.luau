@@ -12,7 +12,7 @@ local A = require("./class_traits")
 local Gear = require("./career_gear")
 local Layout = require("./career_layouts")
 
-local ui = W.ui
+local ui, skill = W.ui, C.skill
 local okay = Layout.button.okay
 local picture, frame = State.game("advanced_classes.picture"), State.game("advanced_classes.frame")
 
@@ -55,30 +55,39 @@ local function read(w: W.Window)
 end
 
 local tracks: {A.Path} = {A.path.warrior, A.path.mage, A.path.explorer, A.path.hunter, A.path.druid, A.path.battlemage}
-local start: {PointsItem} = {41, 71, 91}
+local start: {PointsItem} = {pointsItem.warriorSkill, pointsItem.mageSkill, pointsItem.explorerSkill}
 -- The skills that the hero has stand in the color of their track.
 local learned = {"{~Red}", "{~DodgerBlue}", "{~LimeGreen}"}
 local skills: {{C.Skill}} = {
-    {22, 23, 1, 19, 6, 9, 20, 10, 26, 12},
-    {25, 24, 7, 8, 18, 14, 15, 16, 17, 12},
-    {27, 0, 3, 2, 4, 11, 21, 13, 5, 12},
+    {
+        skill.offense, skill.defense, skill.archery, skill.battleTactics, skill.leadership, skill.luck,
+        skill.battlefieldBallistics, skill.siegeBallistics, skill.magicResistance, skill.necromancy,
+    }, {
+        skill.sorcery, skill.intelligence, skill.wisdom, skill.mysticism, skill.magicScholar, skill.schoolOfFireMagic,
+        skill.schoolOfAirMagic, skill.schoolOfWaterMagic, skill.schoolOfEarthMagic, skill.necromancy,
+    }, {
+        skill.firstAid, skill.pathfinding, skill.scouting, skill.logistics, skill.diplomacy, skill.eagleEye,
+        skill.learning, skill.estates, skill.navigation, skill.necromancy,
+    },
 }
 
 local function points(hero: W.Hero)
     local my = A.follow(hero)
-    local w = ui:layout("class_table.txt", 270, false)
+    local w = ui:layout("class_table.txt", Layout.dialog.points, false)
     if not w then
         ui:message(A.summary(hero, my) .. "\n\n" .. A.careerBenefits(my.path))
         return
     end
     local text, shares = T.advanced_classes.guide, my.shares
-    write(w, 20, text.standing({hero = hero.name}))
+    write(w, pointsItem.standing, text.standing({hero = hero.name}))
+    -- From `pointsItem.path` and `pointsItem.benefits` on.
     for i, path in ipairs(tracks) do
         write(w, 10 + i, A.pathName[path])
         explain(w, 10 + i, A.careerBenefits(path))
         explain(w, 25 + i, A.careerBenefits(path))
     end
     local warfare = G.enabled("warfare")
+    -- The totals from `pointsItem.total` on. The last skills of the Mage and the Explorer stand apart.
     for i, row in ipairs(skills) do
         write(w, 21 + i, A.pathName[tracks[i]] .. " " .. tostring(my.points[i - 1]))
         for j, id in ipairs(row) do
@@ -92,7 +101,7 @@ local function points(hero: W.Hero)
             write(w, item + (if last then 1 else 10), worth)
         end
     end
-    write(w, 21, text.careerBonuses({
+    write(w, pointsItem.bonuses, text.careerBonuses({
         master = my.thresholds[2], grandmaster = my.thresholds[3],
         warriorPoints = shares[0], magePoints = shares[1], adventurerPoints = shares[2],
         warriorMastery = shares[3], mageMastery = shares[4], adventurerMastery = shares[5],
@@ -119,38 +128,47 @@ local portraits: {[Look]: Portrait} = {
     {file = "GMMage", icons = {56, 70, 47, 55}, lessons = {"Extra cast", "Resistance", "Foresight", "Channeling"}},
     {file = "GMAdv", icons = {81, 11, 49, 43}, lessons = {"Plunder", "Landlord", "Growth", "Unified attack"}},
 }
-local specialPortraits: {[C.Hero]: string} = {[152] = "Roland.pcx", [146] = "Catherin.pcx", [74] = "Sandro.pcx"}
+local specialPortraits: {[C.Hero]: string} = {
+    [C.hero.roland] = "Roland.pcx", [C.hero.catherine] = "Catherin.pcx", [C.hero.sandro] = "Sandro.pcx",
+}
 
 -- The picture of the class and those of its lessons, which the right button explains.
 local function paint(w: W.Window, hero: W.Hero, path: A.Path, level: C.Mastery)
     if path == 0 then return end
     local index: Look = path
-    if level == 5 then index = if path == A.path.warrior then 7 elseif path == A.path.mage then 8 else 9 end
+    if level == C.mastery.grandmaster then
+        index = if path == A.path.warrior then look.grandWarrior
+            elseif path == A.path.mage then look.grandMage else look.grandExplorer
+    end
     local row = portraits[index]
-    local variant = math.max(1, (if level == 5 or #row.icons > 2 then frame else picture):get())
+    local variant = math.max(1, (if level == C.mastery.grandmaster or #row.icons > 2 then frame else picture):get())
     local file = row.file .. tostring(variant) .. (if hero.female then "w.pcx" else "m.pcx")
     local suffix = if A.enabled(A.choice.classicIcons) then "C.pcx" else ".pcx"
-    local large = w:part(19)
+    local large = w:part(portraitItem.portrait)
     if large then large.picture = specialPortraits[hero.id] or file end
+    -- From `portraitItem.firstLesson` and `portraitItem.lessonName` on.
     for i, icon in ipairs(row.icons) do
         local small = w:part(49 + i)
         if small then small.picture = "skill" .. tostring(icon) .. suffix end
         write(w, 59 + i, row.lessons[i])
     end
-    for _, number in ipairs({19, 50, 51, 52, 53}) do explain(w, number, A.careerBenefits(path)) end
+    for _, number in ipairs({
+        portraitItem.portrait, portraitItem.firstLesson, portraitItem.secondLesson, portraitItem.thirdLesson,
+        portraitItem.fourthLesson,
+    }) do explain(w, number, A.careerBenefits(path)) end
 end
 
 local function promotion(hero: W.Hero, path: A.Path, level: C.Mastery, heading: string)
-    local w = ui:layout("adv_clas.txt", 266, false)
+    local w = ui:layout("adv_clas.txt", Layout.dialog.promotion, false)
     if not w then
         ui:message(heading)
         return
     end
     local text = T.advanced_classes.guide
-    write(w, 1, text.promoted({hero = hero.name}))
-    write(w, 2, text.classAbilities())
-    write(w, 3, A.careerBenefits(path))
-    write(w, 4, A.title(path, level))
+    write(w, promotionItem.heading, text.promoted({hero = hero.name}))
+    write(w, promotionItem.abilities, text.classAbilities())
+    write(w, promotionItem.benefits, A.careerBenefits(path))
+    write(w, promotionItem.title, A.title(path, level))
     paint(w, hero, path, level)
     read(w)
 end
@@ -163,18 +181,18 @@ local function classPage(hero: W.Hero)
         ui:message(A.summary(hero, my))
         return
     end
-    local w = ui:layout(if W.game.rules.skills >= 10 then "her_scre2.txt" else "her_scre.txt", 667, true)
+    local w = ui:layout(if W.game.rules.skills >= 10 then "her_scre2.txt" else "her_scre.txt", Layout.dialog.class, true)
     if not w then
         ui:message(A.summary(hero, my) .. "\n\n" .. A.careerBenefits(my.path))
         return
     end
     local sums = ""
     for i = 1, 3 do sums ..= A.pathName[tracks[i]] .. " " .. tostring(my.points[i - 1]) .. "\n" end
-    write(w, 20, A.title(my.path, my.level))
-    write(w, 33, sums)
+    write(w, classItem.title, A.title(my.path, my.level))
+    write(w, classItem.points, sums)
     paint(w, hero, my.path, my.level)
     -- The hero's own portrait opens the table of points. The right button closes.
-    local face, done = w:part(45), w:part(okay)
+    local face, done = w:part(classItem.face), w:part(okay)
     if face then
         face.x, face.y, face.width, face.height = 19, 19, 58, 64
         face.clickable = true
@@ -207,7 +225,7 @@ local function collections()
         names[i] = set.name
         contents[i] = text
     end
-    local w = ui:layout("acm_arts.txt", 570, false)
+    local w = ui:layout("acm_arts.txt", Layout.dialog.artifactSets, false)
     if not w then
         local row = ui:pick(title, names)
         while row do
@@ -216,13 +234,13 @@ local function collections()
         end
         return
     end
-    write(w, 500, title)
-    -- The table has no room for the last two sets.
+    write(w, setsItem.title, title)
+    -- From `setsItem.set` on. The table has no room for the last two sets.
     for i = 1, 19 do
         write(w, 399 + i, names[i])
         explain(w, 399 + i, contents[i])
     end
-    for id = 0, 170 do
+    for id = 0, C.item.last do
         local item, artifact = w:part(id), W.game:artifact(id)
         if item and artifact then item.help = artifact.description end
     end
@@ -253,11 +271,15 @@ end
 -- and the other way round. The marks have the order of the choices.
 local over: {C.Row} = {1, 2, 3, 4, 5, 6, 8, 7, 9, 10, 11, 12}
 
+-- The choices without a switch of their own, by their places in the list.
+local tenSkills, classMastery = 2, 9
+
 -- Nothing without the layout. The options are a plain list then.
 local function askOptions(before: number): number?
-    local w = ui:layout("gameop.txt", 271, false)
+    local w = ui:layout("gameop.txt", Layout.dialog.options, false)
     if not w then return nil end
     local text, choices = T.advanced_classes.guide, classChoices()
+    -- From `optionsItem.name` and `optionsItem.mark` on.
     for i, choice in ipairs(choices) do
         local shown = w:part(over[i])
         if shown then
@@ -269,7 +291,7 @@ local function askOptions(before: number): number?
         local mark = w:part(39 + i)
         if mark then mark.clickable = true end
     end
-    write(w, 60, text.title())
+    write(w, optionsItem.title, text.title())
     local done, value = w:part(okay), before
     if done then done.hint = text.beginHint() end
     while true do
@@ -277,7 +299,7 @@ local function askOptions(before: number): number?
             -- Ten skills mirrors the selected limit. The two mastery choices
             -- show opposite states of the same switch.
             local on = bit32.btest(value, choice.bit)
-            if i == 2 then on = W.game.rules.skills >= 10 elseif i == 9 then on = not on end
+            if i == tenSkills then on = W.game.rules.skills >= 10 elseif i == classMastery then on = not on end
             local mark = w:part(39 + i)
             if mark then mark.frame = if on then 1 else 0 end
         end
