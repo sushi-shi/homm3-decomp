@@ -99,6 +99,10 @@ export type Context = {
     read measure: (stat: Attribute, base: number, facts: Facts?) -> number,
     read trait: (unit: number, key: string, fallback: number?) -> number,
     read skillRate: (id: number, rank: number, fallback: number) -> number,
+    -- A table that stays the same for the whole game, such as a parsed file.
+    -- `build` makes it once. Everything else that a module holds is gone
+    -- with the end of the event, use State for what changes.
+    read keep: <T>(name: string, build: () -> T) -> T,
 }
 
 -- The runtime supplies the implementation in the sandbox.

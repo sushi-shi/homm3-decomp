@@ -20,6 +20,8 @@ struct EventFrame {
 // The innermost handler. A handler that opens a dialog or starts a battle
 // stays on the stack while the game calls other handlers.
 const EventFrame& runningFrame(lua_State* L);
+// The tables of `G.keep`: references of the running machine by name.
+std::map<Text, int>& keptTables(lua_State* L);
 void openWorld(lua_State* L);
 void importWorld(lua_State* L);
 void pushHandle(lua_State* L, int kind, int id);

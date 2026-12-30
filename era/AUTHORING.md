@@ -84,7 +84,7 @@ the file and the exported function. The files a handler needs:
 | `../api/catalog` | Names for numbers: `C.creature.pikeman`, `C.item.collarOfConjuring`, `C.object.mine` |
 | `../api/state` | Numbers that are saved with the game |
 | `../api/text` | A typed function for every message of a feature |
-| `../api/game` | `G.roll`, `G.measure`, `G.enabled` and the types for [plans](PLANS.md) |
+| `../api/game` | `G.roll`, `G.measure`, `G.enabled`, `G.keep` and the types for [plans](PLANS.md) |
 
 * **Read** from the event `e` and from handles: `town.owner`,
   `hero:skill(C.skill.wisdom)`. A type with a `?` can be nothing, so check
@@ -100,6 +100,10 @@ the file and the exported function. The files a handler needs:
 * **Wait** where you need an answer. `ui:ask`, `hero:fight` and the like
   return when the player or the battle is done, and the handler goes on.
 * **Do not keep handles.** They are valid during the call. Save the `id`.
+* **Do not keep values in a module.** Every event gets fresh copies of all
+  modules, so a table that one handler fills is empty for the next. Use
+  `State` for what changes, and `G.keep` for a table that is the same for the
+  whole game and takes long to build.
 
 [world.py](world.py) lists every handle with its properties and commands,
 and [schema.py](schema.py) explains the fields of every hook.

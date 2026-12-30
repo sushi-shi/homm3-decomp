@@ -202,7 +202,7 @@ class Evaluation {
     const Call* call = nullptr;
     const Node* prior = nullptr;
     EventFrame frame;
-    std::map<Text, int> imports, chunks, sdk;
+    std::map<Text, int> imports, chunks, sdk, kept;
     unsigned instructions = 50000;
     size_t allocated = 0;
     Node result;
@@ -610,6 +610,7 @@ public:
 
     unsigned depth = 0;
     friend const EventFrame& runningFrame(lua_State* L);
+    friend std::map<Text, int>& keptTables(lua_State* L);
 };
 
 const EventFrame& runningFrame(lua_State* L)
@@ -618,6 +619,8 @@ const EventFrame& runningFrame(lua_State* L)
     require(frame.executing && frame.handler, "the game is available only to a running event handler");
     return frame;
 }
+
+std::map<Text, int>& keptTables(lua_State* L) { return Evaluation::get(L).kept; }
 
 void runEvent(const Session& s, const Handler& h, const void* input, void* draft)
 {

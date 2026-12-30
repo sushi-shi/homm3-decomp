@@ -27,7 +27,7 @@
         {"rule": "stack_ranks.begin", "priority": -9000},
         {"rule": "talent_actions.before", "priority": -9500}
       ],
-      "Ordered": {"rule": "stack_ranks.acted", "priority": -9000},
+      "Ordered": {"rule": "talent_actions.acted", "priority": -9000},
       "BattleEnded": {"rule": "stack_ranks.ended", "priority": 9000},
       "Attacked": {"rule": "talent_actions.after", "priority": 1000},
       "Landing": "talent_actions.block",

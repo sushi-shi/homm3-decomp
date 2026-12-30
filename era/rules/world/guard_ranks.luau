@@ -59,6 +59,15 @@ local picks: {State.Saved<W.Battle>} = {}
 for slot = 1, 7 do picks[slot] = State.battle("guard_talents.picks." .. tostring(slot)) end
 local span = 31 ^ 4
 
+local function numbers(code: number): {number}
+    local list: {number} = {}
+    while code > 0 do
+        table.insert(list, code % 31)
+        code //= 31
+    end
+    return list
+end
+
 local function draw(stack: W.Stack): number
     local own = Lines.of(stack.creature)
     local available: {number} = {}
@@ -78,25 +87,29 @@ local function draw(stack: W.Stack): number
     return code
 end
 
-local function gifts(stack: W.Stack): {Lines.Line}
-    local battle, found = game.battle, {} :: {Lines.Line}
-    if not battle or stack.slot == 0 or not G.enabled("guard_talents") or not guards(battle, stack) then return found end
+-- What a stack draws as it is formed, 0 for nothing.
+local function gifts(stack: W.Stack): number
+    local battle = game.battle
+    if not battle or stack.slot == 0 or not G.enabled("guard_talents") or not guards(battle, stack) then return 0 end
     local field = picks[stack.slot]
     local code = field:get(battle)
     if code // span ~= stack.creature + 1 then
-        if battle.attempt > 1 then return found end
+        if battle.attempt > 1 then return 0 end
         code = (stack.creature + 1) * span + draw(stack)
         field:set(battle, code)
     end
-    code %= span
-    while code > 0 do
-        local n = code % 31
-        code //= 31
-        table.insert(found, drawn[n])
-        -- One spell is what a reborn stack needs to rise again.
+    -- One spell is what a reborn stack needs to rise again.
+    for _, n in ipairs(numbers(code % span)) do
         if n == 17 and stack.casts <= 0 then stack.casts = 1 end
     end
+    return code % span
+end
+
+-- The lines of such a draw.
+local function linesOf(code: number): {Lines.Line}
+    local found: {Lines.Line} = {}
+    for _, n in ipairs(numbers(code)) do table.insert(found, drawn[n]) end
     return found
 end
 
-return table.freeze({temporary = temporary, rank = rank, gifts = gifts})
+return table.freeze({temporary = temporary, rank = rank, gifts = gifts, linesOf = linesOf})

@@ -194,15 +194,12 @@ end
 
 -- ------------------------------------------------------------- healing
 
-local topHealth: number? = nil
 local function strongest(): number
-    if topHealth then return topHealth end
     local total = 0
     for faction = 0, 8 do
         local best = game:recruit(faction, 7, true)
         if best then total += best.health end
     end
-    topHealth = total
     return total
 end
 

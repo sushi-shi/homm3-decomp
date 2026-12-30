@@ -34,10 +34,6 @@ local function plain(kind: string, detail: number, level: number): Line
     return {kind = kind, detail = detail, level = table.create(11, level)}
 end
 
-local function copy(line: Line): Line
-    return {kind = line.kind, detail = line.detail, level = table.clone(line.level)}
-end
-
 local function find(lines: Lines, kind: string): number?
     for i, line in ipairs(lines) do
         if line.kind == kind then return i end
@@ -113,45 +109,47 @@ end
 
 -- ----------------------------------------------------------- the table
 
-local shared: {[number]: Lines}? = nil   -- -8 for everybody, -1 to -7 for a tier
-local own: {[number]: Lines} = {}        -- the rows of single creatures, in order
-local finished: {[number]: Lines} = {}
-
-local function load(): {[number]: Lines}
-    if shared then return shared end
-    local common: {[number]: Lines} = {}
+-- The rows of the table by their owner: a creature, -1 to -7 for a tier and
+-- -8 for everybody. Reading a row can wait until its creature is there.
+type Index = {[string]: {number}}
+local function index(): Index
+    local rows: Index = {}
     local row = 1
     while true do
         local owner = game:cell(sheet, row, 0)
-        if not owner then break end
-        local line, id = read(row), whole(owner)
+        if not owner then return rows end
+        local id = tostring(whole(owner))
+        local list = rows[id] or {}
+        rows[id] = list
+        table.insert(list, row)
         row += 1
-        if not line or id < -8 then continue end
-        local into = if id < 0 then common else own
-        local lines = into[id] or {}
-        into[id] = lines
-        if id >= 0 or #lines < most then table.insert(lines, line) end
     end
-    shared = common
-    return common
+end
+
+local function rowsOf(id: number): Lines
+    local lines: Lines = {}
+    for _, row in ipairs(G.keep("rank_lines", index)[tostring(id)] or {}) do
+        local line = read(row)
+        if line then table.insert(lines, line) end
+    end
+    return lines
 end
 
 -- The lines of a tier come first, then those of everybody, then the
 -- creature's own. Each creature has fourteen lines at most.
-local function of(id: number): Lines
-    local ready = finished[id]
-    if ready then return ready end
-    local common, lines = load(), {} :: Lines
+local function build(id: number): Lines
+    local lines: Lines = {}
     local creature = game:creature(id) or game:machine(id)
     local tier = if creature then creature.tier else 0
     for _, group in ipairs({if tier >= 1 and tier <= 7 then -tier else 0, -8}) do
-        for _, line in ipairs(common[group] or {}) do
-            if not find(lines, line.kind) and #lines < most then table.insert(lines, copy(line)) end
+        if group == 0 then continue end
+        for _, line in ipairs(rowsOf(group)) do
+            if not find(lines, line.kind) and #lines < most then table.insert(lines, line) end
         end
     end
-    for _, line in ipairs(own[id] or {}) do
+    for _, line in ipairs(rowsOf(id)) do
         local known = if string.find(numbers, line.kind, 1, true) then find(lines, line.kind) else nil
-        if known then lines[known] = copy(line) elseif #lines < most then table.insert(lines, copy(line)) end
+        if known then lines[known] = line elseif #lines < most then table.insert(lines, line) end
     end
     local basic = G.enabled("basic_ranks")
     if not basic and id == unit.earthMessenger and G.enabled("metamorphs") then metamorph(lines) end
@@ -171,8 +169,11 @@ local function of(id: number): Lines
         end
     end
     if not basic and G.enabled("veteran_curses") then curses(id, lines) end
-    finished[id] = lines
     return lines
+end
+
+local function of(id: number): Lines
+    return G.keep("rank_lines." .. tostring(id), function(): Lines return build(id) end)
 end
 
 local function has(lines: Lines, kind: string, detail: number): boolean

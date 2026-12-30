@@ -159,6 +159,8 @@ Ranks.onPromotion(function(battle: W.Battle, stack: W.Stack, _: Ranks.Fighter, b
     Numbers.abilities(stack)
     enchant(battle, stack, before)
 end)
+-- What a stack has learned with its order can raise its rank.
+local function acted(e: E.Ordered, r: E.OrderedResult) Ranks.acted(e, r) end
 
 -- ---------------------------------------------- the friends of a Gremlin
 
@@ -392,5 +394,5 @@ end
 
 return table.freeze({
     auras = auras, begin = begin, round = round, gather = gather, release = release,
-    before = before, after = after, block = block,
+    before = before, after = after, block = block, acted = acted,
 })

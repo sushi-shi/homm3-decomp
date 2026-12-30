@@ -350,6 +350,49 @@ int skillRate(lua_State* L)
     return 1;
 }
 
+// Plain data only, and nobody can change it any more.
+void freeze(lua_State* L, int index, int depth, unsigned& budget)
+{
+    require(depth < 8 && budget, "a kept table is too deep or too large");
+    --budget;
+    const int at = lua_absindex(L, index);
+    switch (lua_type(L, at)) {
+    case LUA_TNIL: case LUA_TBOOLEAN: case LUA_TNUMBER: case LUA_TSTRING: return;
+    case LUA_TTABLE: break;
+    default: fail("only plain data can be kept");
+    }
+    require(!lua_getmetatable(L, at), "only plain data can be kept");
+    luaL_checkstack(L, 4, "kept table");
+    lua_pushnil(L);
+    while (lua_next(L, at)) {
+        freeze(L, -1, depth + 1, budget);
+        lua_pop(L, 1);
+    }
+    lua_setreadonly(L, at, true);
+}
+
+// Modules start afresh with every event. A kept table outlives them, until
+// a handler fails and takes the machine along. Then it is built again.
+int keep(lua_State* L)
+{
+    current(L);
+    const Text name(text(L, 1));
+    require(lua_isfunction(L, 2), "expected a function that builds the table");
+    auto& kept = keptTables(L);
+    const auto found = kept.find(name);
+    if (found != kept.end()) {
+        lua_getref(L, found->second);
+        return 1;
+    }
+    lua_settop(L, 2);
+    lua_call(L, 0, 1);
+    require(lua_istable(L, -1), "expected a table to keep");
+    unsigned budget = 65536;
+    freeze(L, -1, 0, budget);
+    kept[name] = lua_ref(L, -1);
+    return 1;
+}
+
 int measure(lua_State* L)
 {
     const auto& frame = current(L);
@@ -413,7 +456,7 @@ void importContext(lua_State* L, EventFrame& frame)
     static const struct { const char* name; lua_CFunction call; } methods[] = {
         {"feature", owner}, {"provider", findProvider}, {"enabled", enabled}, {"setting", setting}, {"name", nameOf},
         {"measure", measure}, {"roll", roll}, {"trait", trait},
-        {"skillRate", skillRate},
+        {"skillRate", skillRate}, {"keep", keep},
     };
     lua_createtable(L, 0, int(std::size(methods)));
     for (const auto& method : methods) {
