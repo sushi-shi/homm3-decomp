@@ -232,7 +232,11 @@ i32 soundManager::Open(i32 newPriority)
             ds = openSound();
 
         if (!ds) {
-            gConfig.soundOn = 0;
+            // Without a sound device the original turns the effects off, and
+            // the setting is lost for the next start. The HD edition's
+            // sound library opens without one, so the volume stays.
+            if (!gHDOptions.active)
+                gConfig.soundOn = 0;
         } else {
             LPDIRECTSOUNDBUFFER buffer = static_cast<LPDIRECTSOUNDBUFFER>(
                 gpSoundManager->ds->lppdsb);

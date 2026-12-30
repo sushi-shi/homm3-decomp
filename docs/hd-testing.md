@@ -113,7 +113,7 @@ than 800 x 600, the 800 x 600 screens are centred.
 | `key CHORD...` | Press and release keys. A chord is a key or keys joined with `+`: `key n`, `key ctrl+s`, `key shift+tab esc`. |
 | `keydown KEY`, `keyup KEY` | Press or release one key and keep it so. |
 | `type TEXT` | Type letters, digits, spaces, `-` and `.`; capitals with Shift. |
-| `move X Y` | Move the pointer. |
+| `move X Y` | Move the pointer. It starts in the middle of the screen. |
 | `click X Y [right\|middle] [shift] [ctrl] [alt] [hold MS]` | Move, press and release a button, with modifiers held around it and an optional pause between press and release. |
 | `press X Y ...`, `release X Y ...` | The two halves of a click. |
 | `wheel X Y NOTCHES` | Move the pointer and turn the wheel; positive is away from the player. Only the HD edition takes the wheel and the middle button. |

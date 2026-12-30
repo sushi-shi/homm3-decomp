@@ -30,6 +30,7 @@
 #include "message.h"
 #include "misc.h"
 #include "presenter.h"
+#include "screengeometry.h"
 #include "window.h"
 #include "winmgr.h"
 
@@ -221,8 +222,11 @@ u32 g_idleSince = 0;
 
 bool g_running = false;
 bool g_injecting = false;
-i32 g_pointerX = 400;
-i32 g_pointerY = 300;
+// Where the script put the pointer. Until then it is in the middle of the
+// screen, where a new display has it.
+bool g_pointerMoved = false;
+i32 g_pointerX = 0;
+i32 g_pointerY = 0;
 // The keyboard as GetKeyState sees it, kept by the driver alone.
 BYTE g_keyState[256];
 
@@ -785,6 +789,7 @@ void DeliverKey(const TKey& key, bool down)
 
 void DeliverPointer(const TStep& step)
 {
+    g_pointerMoved = true;
     g_pointerX = step.x;
     g_pointerY = step.y;
     UINT message = WM_MOUSEMOVE;
@@ -1275,7 +1280,7 @@ bool TestDriverPointer(i32& x, i32& y)
 {
     if (!TestDriverActive())
         return false;
-    x = g_pointerX;
-    y = g_pointerY;
+    x = g_pointerMoved ? g_pointerX : gScreen.width / 2;
+    y = g_pointerMoved ? g_pointerY : gScreen.height / 2;
     return true;
 }
