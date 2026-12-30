@@ -81,6 +81,7 @@ int heroMoraleBonusSet(hero& self, Call& c)
     return Done;
 }
 
+int heroLuck(hero& self, Call& c) { return number(c, self.GetLuck(NULL, false, false)); }
 int heroLuckBonus(hero& self, Call& c) { return number(c, self.luckBonus); }
 int heroLuckBonusSet(hero& self, Call& c)
 {

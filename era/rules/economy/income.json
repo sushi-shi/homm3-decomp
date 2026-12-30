@@ -4,7 +4,7 @@
     "events": {"TurnStarted": {"rule": "estates.land", "priority": 14020}}
   },
   "estate_income": {
-    "description": "Estates provides income from experience and a daily delivery. At level ten deliveries rotate. Expert stewards can choose their produce at Training. Supports Mithril.",
+    "description": "Estates provides income from experience and a daily delivery. At level ten deliveries rotate. Expert stewards choose their produce at Training, also Mithril, which comes on lucky days.",
     "messages": {
       "service": "Estate produce",
       "heading": "{{Training}}  {hero}",
@@ -14,7 +14,8 @@
       "sulfur": "Estate sulfur",
       "crystal": "Estate crystals",
       "gems": "Estate gems",
-      "gold": "Estate gold"
+      "gold": "Estate gold",
+      "mithril": "Estate Mithril, {chance:int}% a day"
     },
     "events": {
       "TurnStarted": {"rule": "estates.income", "priority": 14020},

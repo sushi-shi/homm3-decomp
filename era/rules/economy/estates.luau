@@ -40,8 +40,9 @@ local function land(e: E.TurnStarted, _: E.TurnStartedResult)
 end
 
 -- What an estate can grow. Timber brings wood and ore, and the rotation goes
--- through all of them in a week, with Mithril in its own place.
-local timber, gold, rotate = 1, 6, 7
+-- through all of them in a week, with Mithril in its own place. An estate that
+-- digs for Mithril finds it with Luck and rotates on all other days.
+local timber, gold, rotate, dig = 1, 6, 7, 8
 local produce = {R.wood, R.mercury, R.sulfur, R.crystal, R.gems, R.gold, -1}
 -- 0 for a new estate. A junior's single estate is drawn, and only a specialist
 -- keeps it after level ten. Everything else is an order.
@@ -51,6 +52,10 @@ local drawn = State.hero("estate_income.drawn")
 local function specialist(hero: W.Hero): boolean
     return hero.specialty == C.specialty.skill and hero.specialtySubject == estates
 end
+
+-- The die of WoG has eleven faces, one more than its text tells. No Luck and
+-- bad Luck count as one point.
+local function finds(hero: W.Hero): number return math.clamp(hero.luck, 1, 10) end
 
 local function ship(owner: W.Player, kind: number, coins: number)
     if kind == timber then
@@ -87,14 +92,19 @@ local function deliver(hero: W.Hero, owner: W.Player, rank: number)
         ship(owner, lot, coins)
         return
     end
-    if not single and kind ~= 0 and kind ~= rotate then
+    if kind == 0 or single then
+        -- From level ten on a hero with Expert Estates digs for Mithril. A
+        -- specialist and everybody else rotates.
+        kind = if rank == 3 and mithril and not expert then dig else rotate
+        crop:set(hero, kind)
+        drawn:mark(hero, false)
+    end
+    if kind ~= rotate and kind ~= dig then
         ship(owner, kind, coins)
         return
     end
-    crop:set(hero, rotate)
-    drawn:mark(hero, false)
     local today = (game.day - 1) % 7 + 1
-    if mithril and (today == rotate or (rank == 3 and G.roll(1, 10) == 1)) then
+    if mithril and (kind == dig and G.roll(0, 10) <= finds(hero) or today == rotate) then
         owner:give(R.mithril, 1)
         if coins > 0 then owner:give(R.gold, coins) end
     else
@@ -111,21 +121,22 @@ local function income(e: E.TurnStarted, _: E.TurnStartedResult)
     end
 end
 
-type Order = {read kind: number, read label: () -> string}
 -- The list of an expert, in the order of the English names.
-local orders: {Order} = {
-    {kind = 4, label = words.crystal}, {kind = 5, label = words.gems}, {kind = gold, label = words.gold},
-    {kind = 2, label = words.mercury}, {kind = rotate, label = words.rotate}, {kind = 3, label = words.sulfur},
-    {kind = timber, label = words.timber},
+local orders = {4, 5, gold, 2, dig, rotate, 3, timber}
+local names = {
+    words.timber, words.mercury, words.sulfur, words.crystal, words.gems, words.gold, words.rotate,
 }
 
-local function choices(hero: W.Hero): {Order}
-    local found: {Order} = {}
+local function label(kind: number, hero: W.Hero): string
+    return if kind == dig then words.mithril({chance = (finds(hero) + 1) * 100 // 11}) else names[kind]()
+end
+
+local function choices(hero: W.Hero): {number}
+    local found: {number} = {}
     if hero:skill(estates) < 3 or (hero.level < 10 and not specialist(hero)) then return found end
-    local kind = if drawn:on(hero) then -1 else crop:get(hero)
-    for _, order in ipairs(orders) do
-        if order.kind == kind or (order.kind == rotate and (kind == 0 or hero.level < 10)) then continue end
-        table.insert(found, order)
+    local current = if drawn:on(hero) then -1 else crop:get(hero)
+    for _, kind in ipairs(orders) do
+        if kind ~= current and (kind ~= dig or W.game.rules.mithril) then table.insert(found, kind) end
     end
     return found
 end
@@ -134,16 +145,12 @@ end
 local function command(hero: W.Hero): boolean
     local found, rows: {string} = choices(hero), {}
     if #found == 0 then return false end
-    for i, order in ipairs(found) do rows[i] = order.label() end
+    for i, kind in ipairs(found) do rows[i] = label(kind, hero) end
     local title = words.heading({hero = hero.name})
-    if not drawn:on(hero) then
-        for _, order in ipairs(orders) do
-            if order.kind == crop:get(hero) then title ..= "\n" .. order.label() end
-        end
-    end
+    if crop:on(hero) and not drawn:on(hero) then title ..= "\n" .. label(crop:get(hero), hero) end
     local choice = W.ui:pick(title, rows)
     if choice then
-        crop:set(hero, found[choice].kind)
+        crop:set(hero, found[choice])
         drawn:mark(hero, false)
     end
     return true

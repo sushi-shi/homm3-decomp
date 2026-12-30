@@ -543,6 +543,7 @@ get("Hero", "lastStep", INT, "The movement that the last step on the map cost.")
 get("Hero", "cursedGround", BOOL, "Stands on Cursed Ground.")
 var("Hero", "movement", INT, "Movement points left today. Assignment accepts 0 upward.")
 var("Hero", "moraleBonus", INT, "Morale from events that lasts until the next battle, -128 to 127.")
+get("Hero", "luck", INT, "The luck that the hero gives to the troops, with skill, artifacts and all bonuses and without a limit.")
 var("Hero", "luckBonus", INT, "Luck from events that lasts until the next battle, -128 to 127.")
 var("Hero", "book", BOOL, "Carries a spell book. The learned spells stay with the hero.")
 query("Hero", "rawPrimary", [("stat", INT)], INT,
