@@ -5,7 +5,6 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local Weeks = require("../economy/week_forecasts")
-local specialty = require("./hero_armies").specialty
 local text = T.mysticism
 
 -- The daily recovery rule sets a floor based on mastery. Supplement that
@@ -15,7 +14,7 @@ local function replenish(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = assert(e.hero)
     local rank, limit = hero:skill(C.skill.mysticism), hero.maxMana
     if rank < 1 or limit <= 0 then return end
-    local specialist = hero.specialty == specialty.secondary and hero.specialtySubject == C.skill.mysticism
+    local specialist = hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == C.skill.mysticism
     local bonus = if specialist then G.measure("power", limit, {level = hero.level, high = 32767}) else 0
     local owner = hero.owner
     r.value += if owner and owner.human then bonus else 2 * bonus + limit * rank // 20

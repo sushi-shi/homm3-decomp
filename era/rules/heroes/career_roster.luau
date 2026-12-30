@@ -5,7 +5,6 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local Careers = require("./careers")
 local Commanders = require("./commanders")
-local Kind = require("./hero_armies").specialty
 local A = require("./career_basics")
 local S, U, I = C.skill, C.creature, C.item
 
@@ -452,7 +451,7 @@ end
 
 local function specialty(e: E.TroopStats, r: E.TroopStatsResult)
     local hero, creature = assert(e.hero), assert(e.creature)
-    if not e.specialty or hero.specialty ~= Kind.troops or creature:is(C.trait.siegeWeapon) or G.enabled("creature_specialists") then
+    if not e.specialty or hero.specialty ~= C.specialty.creature or creature:is(C.trait.siegeWeapon) or G.enabled("creature_specialists") then
         return
     end
     r.replaced = true

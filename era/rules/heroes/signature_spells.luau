@@ -6,7 +6,6 @@ local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
 local W = require("../api/world")
-local specialty = require("./hero_armies").specialty
 local spell = require("./hero_spells").id
 local unit, skill = C.creature, C.skill
 
@@ -22,10 +21,10 @@ local gifts = table.freeze({shoot = 2 ^ 4, stare = 2 ^ 12, fly = 2 ^ 14})
 
 -- The battle and the hero sheet use the same bonus of a specialty.
 local function benefit(kind: C.Specialty, subject: number, level: number): Bonus?
-    if kind == specialty.troops and subject == unit.ballista then
+    if kind == C.specialty.creature and subject == unit.ballista then
         return {kind = "commander", mask = gifts.shoot}
     end
-    if kind ~= specialty.secondary then return nil end
+    if kind ~= C.specialty.secondarySkill then return nil end
     if subject == skill.navigation then
         return {kind = "commander", mask = gifts.fly}
     elseif subject == skill.intelligence then
@@ -112,7 +111,7 @@ local function open(e: E.BattleStarted, _: E.BattleStartedResult)
         elseif bonus and bonus.kind == "opening" and battle.magic then
             cast(battle, side, bonus)
         end
-        if hero.specialty == specialty.spell and battle.magic then
+        if hero.specialty == C.specialty.spell and battle.magic then
             local id = signature(hero.specialtySubject)
             local one = if id >= 0 then W.game:spell(id) else nil
             if one and not one.banned then remaining:set(hero, interval(hero.specialtySubject, id)) end

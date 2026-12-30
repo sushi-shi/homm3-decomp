@@ -6,7 +6,6 @@ local State = require("../api/state")
 local W = require("../api/world")
 
 local skill, item = C.skill, C.item
-local specialty = table.freeze({secondary = 0, troops = 1, spell = 3, fixedTroops = 4, promotion = 6})
 
 -- A hero who fled comes back with the troops that are left. They are never
 -- drawn again.
@@ -23,8 +22,8 @@ local machineUnit: {C.Creature} = {C.creature.ballista, C.creature.ammoCart, C.c
 local function deserves(hero: W.Hero, i: number): boolean
     local machine, kind, subject = machines[i], hero.specialty, hero.specialtySubject
     return hero:skill(machine.skill) > 0 or hero:wears(machine.item)
-        or (kind == specialty.secondary and subject == machine.skill)
-        or ((kind == specialty.troops or kind == specialty.fixedTroops) and subject == machineUnit[i])
+        or (kind == C.specialty.secondarySkill and subject == machine.skill)
+        or ((kind == C.specialty.creature or kind == C.specialty.creatureUniversal) and subject == machineUnit[i])
 end
 
 -- Three stacks from the first dwellings of the hero's own town. A favorite
@@ -34,13 +33,13 @@ local function company(hero: W.Hero, budget: number): {W.Creature?}
     local troops: {W.Creature?} = {}
     for i = 1, 3 do troops[i] = W.game.rules:bred(hero.profession // 2, i - 1) end
     local kind = hero.specialty
-    if kind ~= specialty.troops and kind ~= specialty.fixedTroops and kind ~= specialty.promotion then return troops end
+    if kind ~= C.specialty.creature and kind ~= C.specialty.creatureUniversal and kind ~= C.specialty.creatureUpgrade then return troops end
     local favorite = W.game:creature(hero.specialtySubject)
     if not favorite or favorite.tier > 6 then return troops end
     -- The map supplies the actual promotion, including nonadjacent
     -- elemental forms.
     local form = favorite
-    if favorite.tier > 3 and kind ~= specialty.promotion then
+    if favorite.tier > 3 and kind ~= C.specialty.creatureUpgrade then
         local upgrade = favorite.upgrade
         -- If the machines left too little for the promotion, keep the
         -- specialist's basic troop.
@@ -130,5 +129,5 @@ local function fled(e: E.HeroLeft, _: E.HeroLeftResult)
 end
 
 return table.freeze({
-    specialty = specialty, starting = starting, offered = offered, weekly = weekly, fled = fled,
+    starting = starting, offered = offered, weekly = weekly, fled = fled,
 })

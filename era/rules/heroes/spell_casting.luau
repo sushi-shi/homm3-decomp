@@ -8,7 +8,6 @@ local W = require("../api/world")
 local Ledger = require("./spell_ledger")
 local Spells = require("./hero_spells")
 local spell = Spells.id
-local specialty = require("./hero_armies").specialty
 
 -- A portal takes a share of the whole day's movement.
 local function movement(e: E.SpellNumber, r: E.SpellNumberResult)
@@ -111,7 +110,7 @@ local function finishingBlow(e: E.Damaging, r: E.DamagingResult)
 end
 
 local function slayerText(_: E.Configuring, _r: E.ConfiguringResult)
-    W.game.rules:describeSpecialty(specialty.spell, spell.slayer, T.remagic.slayerSpecialty({bonus = slayerLimit(0)}))
+    W.game.rules:describeSpecialty(C.specialty.spell, spell.slayer, T.remagic.slayerSpecialty({bonus = slayerLimit(0)}))
 end
 
 -- The damage of a Magic Arrow that takes all spell points of the hero of a side.

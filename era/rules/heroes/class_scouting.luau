@@ -6,7 +6,6 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local A = require("./class_traits")
 local Careers = require("./careers")
-local specialty = require("./hero_armies").specialty
 local unit, item, picture = C.creature, C.item, C.picture
 local text = T.advanced_classes.adventure
 
@@ -159,7 +158,7 @@ local function scout(e: E.Stepping, _: E.SteppingResult)
     local skilled = hero:rank(C.skill.scouting)
     local rank = math.max(skilled, if traveler or pendant then 1 else 0)
     if rank == 0 then return end
-    local special = hero.specialty == specialty.secondary and hero.specialtySubject == C.skill.scouting
+    local special = hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == C.skill.scouting
     local own = if special then 1 else 0
     if human then owner:reveal(ahead, 5 + rank) end
     local limit: C.Amount = thresholds[rank] - own * (75 + 4 * hero.level)

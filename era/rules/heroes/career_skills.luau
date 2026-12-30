@@ -8,7 +8,6 @@ local W = require("../api/world")
 local A = require("./career_basics")
 local Careers = require("./careers")
 local Records = require("./class_records")
-local specialty = require("./hero_armies").specialty
 local skill, item = C.skill, C.item
 
 local rankName: {[C.Mastery]: string} = {[0] = "", "Basic", "Advanced", "Expert", "Master", "Grandmaster"}
@@ -157,11 +156,11 @@ local manaSupply: {[Records.Grade]: number} = {[0] = 0, 2, 5, 20}
 
 local function levelBonus(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = assert(e.hero)
-    if hero.specialty == specialty.secondary and hero.specialtySubject == skill.estates then
+    if hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == skill.estates then
         -- Estates keeps its five percent growth, with the increase
         -- rounded to whole gold before the hero receives it.
         r.value = e.base + math.modf(e.base * hero.level * 5 / 100)
-    elseif hero.specialty == specialty.spell then
+    elseif hero.specialty == C.specialty.spell then
         -- Level-scaled spells grant three percent per level at every tier.
         -- The original integer product precedes the floating-point rate.
         local product = (e.base * hero.level + 2147483648) % 4294967296 - 2147483648
@@ -218,7 +217,7 @@ local function teaching(e: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 local function specialist(hero: W.Hero, id: C.Skill): boolean
-    return hero.specialty == specialty.secondary and hero.specialtySubject == id
+    return hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == id
 end
 
 -- The two Scholars share the better rank. Both specialties contribute,
@@ -307,7 +306,7 @@ end
 -- and lava less than others.
 local function terrain(e: E.HeroNumber, r: E.HeroNumberResult)
     local hero = e.hero
-    if not hero or e.amount < 3 or hero:skill(skill.pathfinding) < 3 or hero.specialty ~= specialty.secondary
+    if not hero or e.amount < 3 or hero:skill(skill.pathfinding) < 3 or hero.specialty ~= C.specialty.secondarySkill
         or hero.specialtySubject ~= skill.pathfinding then return end
     if A.oneOf(e.id, {3, 4, 5, 7}) then r.value = math.max(1, 95 - hero.level // 2) end
 end

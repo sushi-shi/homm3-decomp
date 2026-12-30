@@ -89,13 +89,6 @@ end
 
 return table.freeze({
     path = path, track = track, choice = choice,
-    SpellTrainer = choice.spellTrainer, EasierClasses = choice.easierClasses,
-    UndeadChoices = choice.undeadChoices, ShortSpells = choice.shortSpells,
-    ChooseCareer = choice.chooseCareer, OpenMastery = choice.openMastery,
-    Deployment = choice.deployment, WeakOfficers = choice.weakOfficers,
-    ClassicDiplomacy = choice.classicDiplomacy, ClassicIcons = choice.classicIcons,
-    Warrior = path.warrior, Mage = path.mage, Battlemage = path.battlemage,
-    Explorer = path.explorer, Hunter = path.hunter, Druid = path.druid,
     options = options, enabled = enabled, oneOf = oneOf, amount = amount, percent = percent,
     chance = chance, weighted = weighted, tell = tell, show = show,
     siegeUnit = siegeUnit, fireproof = fireproof,

@@ -7,7 +7,6 @@ local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
 local A = require("./class_traits")
-local specialty = require("./hero_armies").specialty
 local item, building = C.item, C.building
 local words = T.advanced_classes.adventure
 
@@ -54,7 +53,7 @@ local function levy(town: W.Town, row: Company, noble: W.Hero?): {Recruits}
         if unit < 0 then continue end
         local n = growth[row][tier + 1]
         if noble then
-            if noble.specialty == specialty.secondary and noble.specialtySubject == C.skill.navigation then
+            if noble.specialty == C.specialty.secondarySkill and noble.specialtySubject == C.skill.navigation then
                 n = A.percent(n, 100 + 3 * noble.level)
             end
             if sash then n += 6 - tier end
@@ -148,7 +147,7 @@ local function plunder(e: E.TownCaptured, _: E.TownCapturedResult)
     local day = W.game.day
     if day < nextPlunder:get(town) then return end
     local career = A.following(hero)
-    if career.path ~= A.Explorer or career.level < 4 then return end
+    if career.path ~= A.path.explorer or career.level < 4 then return end
     local row: Company = if career.level == 5 then 7 else 6
     local gold = if row == 7 then 15000 else 8000
     nextPlunder:set(town, day + 14)

@@ -5,7 +5,6 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local Chance = require("../api/numbers")
 local W = require("../api/world")
-local specialty = require("./hero_armies").specialty
 local spell = require("./hero_spells").id
 local skill, item = C.skill, C.item
 
@@ -35,7 +34,7 @@ local function board(e: E.HeroNumber, r: E.HeroNumberResult)
         return
     end
     local rank = hero:skill(skill.navigation)
-    if hero.specialty == specialty.secondary and hero.specialtySubject == skill.navigation then rank += 1 end
+    if hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == skill.navigation then rank += 1 end
     r.value = math.max(0, hero.movement - boarding(rank))
 end
 
@@ -107,14 +106,14 @@ local function specialize()
     if not other then return end
     local function master(id: C.Skill): W.Hero?
         for _, hero in ipairs(game.heroes) do
-            if hero.specialty == specialty.secondary and hero.specialtySubject == id then return hero end
+            if hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == id then return hero end
         end
         return nil
     end
     local example = if other == skill.logistics then nil else master(other)
     for _, hero in ipairs(game.heroes) do
-        if hero.specialty ~= specialty.secondary or hero.specialtySubject ~= skill.navigation then continue end
-        if not game.rules:specialty(hero.id, specialty.secondary, other, -1, -1, 0, 0, 0) then continue end
+        if hero.specialty ~= C.specialty.secondarySkill or hero.specialtySubject ~= skill.navigation then continue end
+        if not game.rules:specialty(hero.id, C.specialty.secondarySkill, other, -1, -1, 0, 0, 0) then continue end
         if other == skill.logistics then
             game.rules:specialtyText(hero.id, "", T.land_navigation.logistics())
         elseif example then
@@ -151,7 +150,7 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
         if G.enabled("seamanship") then description ..= "\n" .. text.seamanship({rank = rank}) end
         navigation:setText(rank, description)
     end
-    game.rules:describeSpecialty(specialty.secondary, skill.navigation, text.specialty())
+    game.rules:describeSpecialty(C.specialty.secondarySkill, skill.navigation, text.specialty())
 end
 
 return table.freeze({

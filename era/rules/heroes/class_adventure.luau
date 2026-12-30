@@ -5,7 +5,6 @@ local T = require("../api/text")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
-local specialty = require("./hero_armies").specialty
 local A = require("./class_traits")
 local Career = require("./class_career")
 local Records = require("./class_records")
@@ -45,7 +44,7 @@ local function visited(e: E.Visited, _: E.VisitedResult)
     end
     local learning, lesson = hero:rank(C.skill.learning), lessons[site]
     if learning == 0 or not lesson or sum(hero) <= lore:get(hero) then return end
-    local special = hero.specialty == specialty.secondary and hero.specialtySubject == C.skill.learning
+    local special = hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == C.skill.learning
     if not A.chance(lessonOdds[learning] + (if special then 15 else 0)) then return end
     local stat = G.roll(lesson[1], lesson[2])
     if hero:primaryRoom(stat) < 1 then return end

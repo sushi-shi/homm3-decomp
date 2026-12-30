@@ -94,7 +94,8 @@ class Site:
             names = [k for k in out if k not in AMOUNTS]
             self.doubt = MEASURE in out and bool(names)
             sure = [k for k in names if isinstance(k, Domain)]
-            if sure and self.value == 0 and any(c.saved for cell in self.cells for c in cell.after + cell.same):
+            near = [c for cell in self.cells for c in cell.after + cell.same]
+            if sure and self.value == 0 and any(c.saved for one in near for c in (one, *one.after)):
                 # Zero is what nobody has written, whatever the domain calls it.
                 sure = [k if any(call in NOTHING for call in k.called(0)) else domains.SAVED for k in sure[:1]]
             if sure:
@@ -454,6 +455,7 @@ class Reader:
         if isinstance(table, Table):
             kind.names = {name: shape(v).value for name, v in table.fields.items()
                           if isinstance(shape(v), Number) and shape(v).value is not None}
+            kind.ends = {"first", "last", "count"} & set(kind.names)
 
     def path(self, name, file):
         """What an import means: a module, or the word for one of the SDK."""
@@ -1153,7 +1155,9 @@ class Reader:
         for arg, param in zip(args, params):
             arg = shape(arg)
             if isinstance(param, Unknown) and param.now is None and isinstance(arg, Number):
+                # A parameter of any type means what its first argument means.
                 param.now = Number(value=arg.value, call=arg.call)
+                arg.cell.like(param.now.cell)
             elif isinstance(shape(param), Number) and isinstance(arg, Number):
                 shape(param).value, shape(param).call = arg.value, arg.call
             flow(arg, param)

@@ -9,7 +9,6 @@ local Paths = require("./career_progression")
 local Skills = require("./career_skills")
 local Sailing = require("./hero_sailing")
 local W = require("../api/world")
-local specialty = require("./hero_armies").specialty
 local S = C.skill
 
 -- The kinds of skills and heroes of the third profession. A new skill can
@@ -123,14 +122,14 @@ local rates = {
     {1, 1, 3, 3, 2, 4, 6},
 }
 
-local fighters: {C.Specialty} = {specialty.troops, specialty.fixedTroops, specialty.promotion, 7}
+local fighters: {C.Specialty} = {C.specialty.creature, C.specialty.creatureUniversal, C.specialty.creatureUpgrade, 7}
 
 -- What the specialty of the hero is good for.
 local function track(hero: W.Hero): Leaning
     if G.enabled("advanced_classes") and Paths.explorer(hero.id) then return 1 end
     local kind, subject = hero.specialty, hero.specialtySubject
-    if kind == specialty.secondary and subject >= 0 and subject < 28 then return tracks[subject] end
-    if kind == specialty.spell then return 2 end
+    if kind == C.specialty.secondarySkill and subject >= 0 and subject < 28 then return tracks[subject] end
+    if kind == C.specialty.spell then return 2 end
     return if A.oneOf(kind, fighters) then 0 else 1
 end
 
@@ -146,7 +145,7 @@ end
 -- the map or a campaign gives comes later and stays.
 local function healers(_: E.MapRead, _r: E.MapReadResult)
     for _, hero in ipairs(W.game.heroes) do
-        if hero.specialty ~= specialty.secondary or hero.specialtySubject ~= S.firstAid then continue end
+        if hero.specialty ~= C.specialty.secondarySkill or hero.specialtySubject ~= S.firstAid then continue end
         hero.book = false
         for id = 0, 69 do
             if hero:knows(id) then hero:forget(id) end
