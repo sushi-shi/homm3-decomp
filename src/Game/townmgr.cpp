@@ -1091,9 +1091,50 @@ static u32 TownScreenWindowType()
     return heroWindow::BACKDROP | heroWindow::SCREEN_BACKDROP;
 }
 
+// The town's chat line (HD edition) lies over the status line and shows
+// only while the player types. Closed, it leaves the status line on the
+// screen and waits for Tab.
+class CTownChatEdit : public CGameChatEdit {
+public:
+    CTownChatEdit(const bitmapBackedTextWidget& statusLine, i32 id)
+        : CGameChatEdit(statusLine.x, statusLine.y, statusLine.width - 8,
+                        statusLine.height, CHAT_LINE_LIMIT, "", "smalfont.fnt",
+                        font::WHITE, font::LEFT_JUSTIFIED,
+                        statusLine.GetBackgroundName(), 0, id,
+                        widget::TEXT_ENTRY_WIDGET, 0, 7, 5),
+          m_statusLine(statusLine)
+    {
+    }
+
+    virtual i32 Main(message& msg)
+    {
+        if (!focus && msg.id != MESSAGE_WIDGET && msg.id != MESSAGE_KEY_DOWN)
+            return 0;
+        return CGameChatEdit::Main(msg);
+    }
+
+    virtual void Draw() const
+    {
+        if (focus)
+            CGameChatEdit::Draw();
+        else
+            m_statusLine.Draw();
+    }
+
+    virtual void SendChat(const char* text, i32 toWho)
+    {
+        ::SendChat(text, toWho);
+        SendChatCleanup();
+    }
+
+private:
+    const bitmapBackedTextWidget& m_statusLine;
+};
+
 TTownScreenWindow::TTownScreenWindow()
     : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
-                 TownScreenWindowType())
+                 TownScreenWindowType()),
+      m_chatText(NULL), m_chatEdit(NULL)
 {
     topTown = gpGame->GetLocalPlayer()->FindTown(gpTownManager->currTown->id) - 1;
     if (topTown > gpGame->GetLocalPlayer()->numTowns - 3)
@@ -1314,6 +1355,56 @@ TTownScreenWindow::TTownScreenWindow()
         else
             MemError();
     }
+    // Last: the chat line takes the place and the picture of the status
+    // line.
+    if (gHDOptions.active && (kHDTownScreenExtensions & 2))
+        AddChat();
+}
+
+void TTownScreenWindow::AddChat()
+{
+    m_chatText = new textWidget(40, 22, 720, 320, NULL, "medfont.fnt",
+                                font::CHAT, CHAT_TEXT_ID,
+                                font::BOTTOM_JUSTIFIED);
+    // The panorama under the lines keeps its clicks.
+    m_chatText->status &= ~widget::WIDGET_ACTIVE;
+    Widgets.push_back(m_chatText);
+    AddWidget(m_chatText, APPEND_PRIORITY);
+    m_chatEdit = new CTownChatEdit(
+        *static_cast<const bitmapBackedTextWidget*>(GetWidget(TOWN_TEXT_ID)),
+        CHAT_EDIT_ID);
+    Widgets.push_back(m_chatEdit);
+    AddWidget(m_chatEdit, APPEND_PRIORITY);
+    // While the map is suspended, the warnings about the turn's last
+    // seconds are not written to the chat. The town now shows them.
+    // CallManager wakes the map from either state.
+    if (gpAdvManager->status == baseManager::STATUS_SUSPENDED)
+        gpAdvManager->status = baseManager::STATUS_INACTIVE;
+}
+
+void TTownScreenWindow::UpdateChatText()
+{
+    if (m_chatText)
+        chatMan.UpdateWidget(m_chatText, true, 15);
+}
+
+void TTownScreenWindow::DrawChatText()
+{
+    if (!m_chatText)
+        return;
+    UpdateChatText();
+    m_chatText->Draw();
+}
+
+bool TTownScreenWindow::IsTyping() const
+{
+    return m_chatEdit && m_chatEdit->focus;
+}
+
+void TTownScreenWindow::DrawChatEdit() const
+{
+    if (IsTyping())
+        m_chatEdit->Draw();
 }
 
 TTownScreenWindow::~TTownScreenWindow()
@@ -2766,6 +2857,7 @@ void townManager::ShowText()
     townWindow->BroadcastMessage(msg);
     townWindow->DrawWindow(false, TTownScreenWindow::TOWN_TEXT_ID,
                             TTownScreenWindow::TOWN_TEXT_ID);
+    townWindow->DrawChatEdit();
     if (townWindow->m_framedArt)
         UpdateCanvas(4, FRAMED_SCREEN_STATUS_Y, 792, 18);
     else
@@ -4376,11 +4468,53 @@ void townManager::DoPortalOfSummoning()
                                         eCreatureNone, NULL);
         if (!g_buyCreatureWindow)
             MemError();
+        // Out of the owner's turn the window only shows the creatures, as
+        // the dwellings' windows do (HD+). The original sold them.
+        if (gHDOptions.hdPlus)
+            g_buyCreatureWindow->view_only =
+                currTown->playerOwner != giCurPlayer;
         gpExec->DoDialog(g_buyCreatureWindow);
         delete g_buyCreatureWindow;
     } else {
         NormalDialog(cTownCommand[30], NORMAL_DIALOG_DEFAULT);
     }
+}
+
+// The trade buildings that stay closed with HD+. While another player has
+// the turn, those marked o; while a hero of another player visits the
+// town, all of them:
+//
+//   Marketplace                              o
+//   Artifact Merchants (or a town's own
+//   building in the same place)              o
+//   Freelancer's Guild, Magic University     o
+//   Skeleton Transformer                     o
+//   Blacksmith, Ballista Yard
+//   Inferno's Fort, as HD has it
+//
+// An Inferno's Castle Gate stays open.
+bool townManager::RefusesBuilding(const message& msg) const
+{
+    if (!gHDOptions.hdPlus || msg.id != MESSAGE_WIDGET
+        || msg.codeX != widget::WIDGET_SELECT || msg.codeY < 0
+        || msg.codeY > DWELLING_6_UPG_ID)
+        return false;
+    const i32 building = townWindow->BuildingAt(msg.mouseX, msg.mouseY);
+    const i32 type = currTown->townType;
+    const bool ownTurnOnly = building == MARKETPLACE_ID
+        || building == SPECIAL_BUILDING_ID
+        || (building == EXTRA_0_ID
+            && (type == eTownStronghold || type == eTownConflux))
+        || (building == EXTRA_1_ID && type == eTownNecropolis);
+    if (!ownTurnOnly && building != BLACKSMITH_ID
+        && !(building == EXTRA_1_ID && type == eTownStronghold)
+        && !(building == CASTLE_FORT_ID && type == eTownInferno))
+        return false;
+    if (currTown->occupyingHero != eHeroNone
+        && gpGame->GetHero(currTown->occupyingHero)->playerOwner
+            != gpGame->GetLocalPlayerGamePos())
+        return true;
+    return ownTurnOnly && gpGame->GetLocalPlayer() != gpCurPlayer;
 }
 
 static char* GetBuildingInfo(const town* this_town, i32 buildingId, bool bIncludeTitle, bool extended)
@@ -4606,10 +4740,20 @@ i32 townManager::Main(message& msg)
         DrawTown(1, 1, false);
     }
 
+    // While the player types a chat line the keys are no commands. The
+    // line reports each letter as a click on itself.
+    if ((msg.id == MESSAGE_WIDGET && msg.codeY == TTownScreenWindow::CHAT_EDIT_ID)
+        || ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
+            && townWindow->IsTyping()))
+        return MESSAGE_DISPATCH_CONSUME;
     if (HandlePanelButton(msg))
         return MESSAGE_DISPATCH_CONSUME;
     if (HandleHDKey(msg))
         return MESSAGE_DISPATCH_CONSUME;
+    if (RefusesBuilding(msg)) {
+        ClearArmySelection();
+        return MESSAGE_DISPATCH_CONSUME;
+    }
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
@@ -4760,7 +4904,12 @@ i32 townManager::Main(message& msg)
                 // Retail bug: the berth is checked only when the town screen
                 // opens. If a boat lies there and the shipyard was built just
                 // now, a second boat can be bought on top of it.
-                if (gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS) {
+                //
+                // A town without water beside it has no berth, though a map
+                // can give it a Shipyard. The original sold the boat and
+                // put it outside the map.
+                if (currTown->CanBuildDock()
+                    && gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS) {
                     DoShipyard(currTown->GetTownType());
                     townBank->Update(true, true);
                     if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
@@ -5424,10 +5573,21 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
             HeroView(destStrip->m_thisHero->id, 1, 0, false);
             garrisonWindow->DrawWindow(false);
             gpWindowManager->UpdateScreen();
-        } else if (!srcStrip->m_pos) {
-            HeroView(currTown->garrisonHero, 1, 0, false);
         } else {
-            HeroView(currTown->occupyingHero, 1, 0, false);
+            // With HD+ the town's heroes can be dismissed from here.
+            const bool canDismiss = gHDOptions.hdPlus;
+            if (HeroView(!srcStrip->m_pos ? currTown->garrisonHero
+                                          : currTown->occupyingHero,
+                         !canDismiss, canDismiss, false)) {
+                delete heroStrip;
+                heroStrip = NULL;
+                delete garrisonStrip;
+                garrisonStrip = NULL;
+                NewStrips();
+                ResetStrips();
+                RedrawTownScreen();
+                break;
+            }
         }
         ResetStrips();
         break;
@@ -5562,6 +5722,7 @@ void townManager::RedrawTownScreen()
     garrisonStrip->DrawIcons(false, creature);
     heroStrip->DrawIcons(false, creature);
     UpdateTownInfo();
+    townWindow->UpdateChatText();
     townWindow->DrawWindow(false);
     gpWindowManager->UpdateScreen();
 }
@@ -5600,6 +5761,9 @@ void townManager::DrawTown(i32 update, i32 incFrame, bool drawHotspots)
         objects[i]->Draw(incFrame, drawHotspots);
         PollSound();
     }
+    // A redraw of the whole town draws the chat with the window.
+    if (!drawHotspots)
+        townWindow->DrawChatText();
     gpMouseManager->Enable();
     if (update)
         UpdateCanvas(0, 0, LAYOUT_WIDTH, 374);
@@ -6762,10 +6926,16 @@ void townManager::DoTownTavern()
     }
 }
 
-// An Inferno gate can send the visitor to another friendly Inferno
-// with a gate and an empty visiting slot.
-void townManager::DoTownGate()
+// The town an Inferno gate can send the visitor to: another friendly
+// Inferno with a gate and an empty visiting slot. The HD edition lists
+// them as Town Portal does, with HD+ the allies' too.
+static i32 ChooseGateTown(const town* currTown)
 {
+    if (gHDOptions.active && kHDTownPortalWindow) {
+        TTownPortalWindow gates(NULL);
+        return gates.Choose();
+    }
+
     TTownGateWindow* gateWindow = new TTownGateWindow(false);
     if (gateWindow == NULL)
         MemError();
@@ -6785,10 +6955,15 @@ void townManager::DoTownGate()
 
     gateWindow->DoModal();
     delete gateWindow;
+    return gpWindowManager->dialogReturn;
+}
 
-    if (gpWindowManager->dialogReturn != NO_TOWN_ID) {
+void townManager::DoTownGate()
+{
+    const i32 destination = ChooseGateTown(currTown);
+    if (destination != NO_TOWN_ID) {
         town* fromTown = currTown;
-        currTown = gpGame->GetTown(gpWindowManager->dialogReturn);
+        currTown = gpGame->GetTown(destination);
         MoveHero(fromTown, currTown);
 
         // Retail bug: g_activeTownSlot keeps the old town. The list on the

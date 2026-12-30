@@ -135,6 +135,7 @@ numbers in the game.
 | `setup artifact ID SLOT [SPELL]` | Put an artifact on the hero's doll; `pack` for the slot puts it in the backpack. SPELL is a scroll's spell. |
 | `setup army SLOT CREATURE COUNT` | Set a stack of the hero. |
 | `setup garrison SLOT CREATURE COUNT` | Set a stack of the open town's army. |
+| `setup class CLASS` | Give the hero another class (0 Knight, 2 Ranger ...), for windows that depend on it. |
 | `setup level` | Give the hero the experience for one more level. |
 | `setup altar` | Open the Altar of Sacrifice for the hero. |
 
@@ -196,6 +197,7 @@ HD data folder, the values written to the player's settings file
 | --- | --- | --- |
 | `unchanged` | Without `_HD3_Data`, every scripted screen and window list is identical, pixel for pixel, to what the reference engine build shows. | That unscripted screens are unchanged, or anything about sound, video timing or the network. |
 | `hd` | With `_HD3_Data`, the scripted screens at each size and colour depth are the pictures a person approved. | That they look like HD's: approval says someone looked, not that it matches the mod. |
+| `hd-town` | The same for the HD features of the town, hero and trade windows, played with clicks at 800 x 600. | What needs a second player: refusals out of turn, chat from others, allied Castle Gates. |
 
 ### The reference engine build
 

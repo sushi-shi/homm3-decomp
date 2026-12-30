@@ -23,6 +23,7 @@ class Bitmap816;
 class bitmapBorder;
 class border;
 class CSprite;
+class CTownChatEdit;
 class garrison;
 class hero;
 class iconWidget;
@@ -178,6 +179,9 @@ public:
         HALL_DOWN = 181,
         HALL_UP = 182,
         GARRISON_ID = 183,
+        // Chat in the HD edition.
+        CHAT_TEXT_ID = 7000,
+        CHAT_EDIT_ID = 7001,
         NUM_TOWN_BUTTONS = 2
     };
     // The lower part is the high-resolution interface's picture
@@ -205,8 +209,26 @@ public:
     void bonus_right_click(i32 id);
     void set_bonus_display(town* currTown);
 
+    // The HD edition's chat in the town: the last lines over the
+    // panorama, and a line to type in over the status line, opened with
+    // Tab as on the adventure map.
+    //
+    // Take over new lines and drop old ones; the next drawing of the
+    // window shows them.
+    void UpdateChatText();
+    // The same, and draw them on the panorama.
+    void DrawChatText();
+    // The typed line, over the status line, while the player types.
+    void DrawChatEdit() const;
+    bool IsTyping() const;
+
 private:
     void UpdateTownLocator(i32 i);
+    void AddChat();
+
+    // NULL without the HD data folder.
+    textWidget* m_chatText;
+    CTownChatEdit* m_chatEdit;
 };
 
 // The HD edition's G key (town screen, adventure map): the Thieves' Guild
@@ -626,6 +648,8 @@ public:
     // The HD edition's keys and wheel in the town screen; returns whether
     // it took the message.
     bool HandleHDKey(message& msg);
+    // A click on a trade building that is closed now (HD+).
+    bool RefusesBuilding(const message& msg) const;
     // S (or Space): the visiting hero into the garrison, the garrison hero
     // out, or the two swapped.
     void MoveOrSwapHeroes();

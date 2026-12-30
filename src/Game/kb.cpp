@@ -9,6 +9,7 @@
 #include "adventuremapwindow.h"
 #include "ai_player.h"
 #include "artifact.h"
+#include "artifactpicture.h"
 #include "binkmanager.h"
 #include "bitmap16.h"
 #include "border.h"
@@ -3528,11 +3529,16 @@ void type_dialog_icon::set(EGameResource _resource, i32 _qualifier)
         m_spriteFrameIndex = GOLD;
         break;
 
-    case RES_ARTIFACT:
-        m_text = akArtifactTraits[static_cast<u16>(m_qualifier)].m_name;
-        m_spriteName = "artifact.def";
-        m_spriteFrameIndex = static_cast<u16>(m_qualifier);
+    case RES_ARTIFACT: {
+        // The high word is the spell of a scroll.
+        type_artifact artifact(static_cast<TArtifact>(LOWORD(m_qualifier)));
+        artifact.spell = SpellID(HIWORD(m_qualifier));
+        const TArtifactPicture picture = GetArtifactPicture(artifact);
+        m_text = akArtifactTraits[artifact.type].m_name;
+        m_spriteName = picture.m_sprite;
+        m_spriteFrameIndex = picture.m_frame;
         break;
+    }
 
     case RES_SPELL:
         m_text = akSpellTraits[m_qualifier].m_name;

@@ -215,6 +215,11 @@ void bitmapBackedTextWidget::zBufferDraw(u16* zBuffer, i32 id) const
 {
 }
 
+const char* bitmapBackedTextWidget::GetBackgroundName() const
+{
+    return Background ? Background->get_Name() : NULL;
+}
+
 void bitmapBackedTextWidget::Draw() const
 {
     i32 drawX = parentWindow->x + x;

@@ -57,6 +57,11 @@ class town;
 // OK takes the marked town when it is free and not the hero's own,
 // on the player's turn. A right click shows the town's quick view.
 //
+// The Castle Gate of an Inferno town uses it too, for the towns with a
+// gate: the player's, and with HD+ those of the allies. The town the hero
+// leaves is listed, greyed as every town with a visiting hero, and the
+// radar stays.
+//
 //   +---------------------------+
 //   |        Town Portal        |  325 x 567, in the player's colours
 //   |          [scroll]         |
@@ -68,6 +73,7 @@ class town;
 //   +---------------------------+
 class TTownPortalWindow : public CAdvPopup {
 public:
+    // caster: the hero casting the spell, or NULL for the Castle Gate.
     explicit TTownPortalWindow(const class hero* caster);
     virtual ~TTownPortalWindow();
     // The chosen town, or NO_TOWN_ID.
@@ -89,11 +95,13 @@ private:
         SLIDER_ID = 1000
     };
     static void SliderMoved(i32 position, heroWindow* window);
+    bool Reaches(const town* entry) const;
     bool Greyed(const town* entry) const;
     void ShowRows();
     void Mark(i32 index);
 
     std::vector<i32> m_towns;
+    bool m_castleGate;
     i32 m_heroTown;
     i32 m_top;
     i32 m_marked;

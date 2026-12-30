@@ -5,7 +5,9 @@
 #include "armygrp.h"
 #include "border.h"
 #include "button.h"
+#include "castle.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "iconwdgt.h"
 #include "kb.h"
 #include "message.h"
@@ -267,7 +269,8 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
     : CAdvPopup((gScreen.width - 8 - WIDTH) / 2,
                 (gScreen.height - 8 - HEIGHT) / 2, WIDTH, HEIGHT,
                 SAVEBACK | DROP_SHADOW),
-      m_heroTown(NO_TOWN_ID), m_top(0), m_marked(-1)
+      m_castleGate(caster == NULL), m_heroTown(NO_TOWN_ID), m_top(0),
+      m_marked(-1)
 {
     g_townPortalWindow = this;
 
@@ -275,13 +278,18 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
     const playerData* player = gpGame->GetLocalPlayer();
     const i32 local = gpGame->GetLocalPlayerGamePos();
     i32 i;
-    for (i = 0; i < player->numTowns; ++i)
-        m_towns.push_back(player->towns[i]);
-    for (i = 0; i < static_cast<i32>(gpGame->townPool.size()); ++i) {
-        const i32 owner = gpGame->townPool[i].playerOwner;
-        if (owner != local && owner != NO_PLAYER
-            && gpGame->GetTeam(owner) == gpGame->GetTeam(local))
-            m_towns.push_back(i);
+    for (i = 0; i < player->numTowns; ++i) {
+        if (Reaches(gpGame->GetTown(player->towns[i])))
+            m_towns.push_back(player->towns[i]);
+    }
+    if (!m_castleGate || gHDOptions.hdPlus) {
+        for (i = 0; i < static_cast<i32>(gpGame->townPool.size()); ++i) {
+            const i32 owner = gpGame->townPool[i].playerOwner;
+            if (owner != local && owner != NO_PLAYER
+                && gpGame->GetTeam(owner) == gpGame->GetTeam(local)
+                && Reaches(&gpGame->townPool[i]))
+                m_towns.push_back(i);
+        }
     }
     if (caster) {
         const type_point at = caster->get_location();
@@ -290,10 +298,16 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
 
     AddPlayerFrame(Widgets, WIDTH, HEIGHT, local, 200, true);
     Widgets.push_back(new textWidget(0, 32, WIDTH, 30,
-        akSpellTraits[eSpellPortal].m_name, "bigfont.fnt", font::HEADING,
-        TITLE_ID, font::CENTER_JUSTIFIED));
-    Widgets.push_back(new iconWidget(121, 61, 83, 61, ICON_ID,
-        "SpellScr.def", eSpellPortal));
+        m_castleGate ? GetBuildingName(eTownInferno, CASTLE_GATE_ID)
+                     : akSpellTraits[eSpellPortal].m_name,
+        "bigfont.fnt", font::HEADING, TITLE_ID, font::CENTER_JUSTIFIED));
+    if (m_castleGate) {
+        Widgets.push_back(new iconWidget(88, 57, 150, 70, ICON_ID,
+            "hallinfr.def", CASTLE_GATE_ID));
+    } else {
+        Widgets.push_back(new iconWidget(121, 61, 83, 61, ICON_ID,
+            "SpellScr.def", eSpellPortal));
+    }
     Widgets.push_back(new textWidget(33, 142, 262, 20,
         (*GameText)[GENERAL_TEXT_SELECT_DESTINATION], "smalfont.fnt",
         font::PRIMARY, SELECT_TEXT_ID, font::CENTER_JUSTIFIED));
@@ -360,6 +374,14 @@ i32 TTownPortalWindow::Choose()
     return m_marked < 0 ? NO_TOWN_ID : m_towns[m_marked];
 }
 
+// The spell reaches any town, a gate the towns with a gate.
+bool TTownPortalWindow::Reaches(const town* entry) const
+{
+    return !m_castleGate
+        || (entry->townType == eTownInferno
+            && entry->HasBuilding(CASTLE_GATE_ID, true));
+}
+
 // A town another hero stands in, or the caster's own, cannot be chosen.
 bool TTownPortalWindow::Greyed(const town* entry) const
 {
@@ -402,10 +424,12 @@ void TTownPortalWindow::Mark(i32 index)
 {
     m_marked = index;
     const town* entry = gpGame->GetTown(m_towns[index]);
-    const type_point at = entry->get_location();
-    gpAdvManager->UpdateRadar(type_point(at.x - gScreen.heroColumn,
-                                         at.y - gScreen.heroRow, at.z),
-                              true, true, false, false, false);
+    if (!m_castleGate) {
+        const type_point at = entry->get_location();
+        gpAdvManager->UpdateRadar(type_point(at.x - gScreen.heroColumn,
+                                             at.y - gScreen.heroRow, at.z),
+                                  true, true, false, false, false);
+    }
     GetWidget(DIALOG_RETURN_OK)->enable(
         gpGame->GetLocalPlayer() == gpCurPlayer && !Greyed(entry));
     ShowRows();
@@ -422,8 +446,9 @@ i32 TTownPortalWindow::WindowHandler(message& msg)
     case widget::WIDGET_DESELECT:
         if (msg.codeY == DIALOG_RETURN_CANCEL) {
             // The radar comes back to the map view.
-            gpAdvManager->UpdateRadar(gpAdvManager->map_origin, true, true,
-                                      false, false, false);
+            if (!m_castleGate)
+                gpAdvManager->UpdateRadar(gpAdvManager->map_origin, true,
+                                          true, false, false, false);
             m_marked = -1;
             return ExitDialog(msg);
         }

@@ -17,6 +17,7 @@
 #include "creaturetype.h"
 #include "exec.h"
 #include "game.h"
+#include "hdoptions.h"
 #include "hero.h"
 #include "iconwdgt.h"
 #include "kb.h"
@@ -149,8 +150,15 @@ TSplitWindow::~TSplitWindow()
         delete *it;
 }
 
+// With HD+ there is nothing to split between a lone creature and an empty
+// slot or another lone creature. The original's window for it could only
+// move that creature.
 void armyGroup::SplitArmy(i32 srcIndex, armyGroup* ag, i32 destIndex, bool inSrcRestricted, bool inDestRestricted)
 {
+    if (gHDOptions.hdPlus && get_creature_total() < 2
+        && (ag->armies[destIndex] == eCreatureNone
+            || ag->get_creature_total() < 2))
+        return;
     g_armySplitWindow = new TSplitWindow(177, 20, armies[srcIndex]);
     if (!g_armySplitWindow)
         MemError();
@@ -695,10 +703,12 @@ void armyGroup::Swap(i32 srcIndex, armyGroup* destGroup, i32 destIndex)
     armies[srcIndex] = destGroup->armies[destIndex];
     destGroup->armies[destIndex] = army;
     // Retail bug: only the source count passes through a signed short.
-    // Counts above 32767 can become negative in the destination.
-    i16 troops = numTroops[srcIndex];
+    // Counts above 32767 can become negative in the destination. HD+
+    // carries the whole count.
+    const i32 allTroops = numTroops[srcIndex];
+    const i16 troops = static_cast<i16>(allTroops);
     numTroops[srcIndex] = destGroup->numTroops[destIndex];
-    destGroup->numTroops[destIndex] = troops;
+    destGroup->numTroops[destIndex] = gHDOptions.hdPlus ? allTroops : troops;
 }
 
 // Never called.
