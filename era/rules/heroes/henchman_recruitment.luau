@@ -16,11 +16,13 @@ local game, ui = W.game, W.ui
 
 type Henchman = Henchmen.Henchman
 local banner = C.item.warlordsBanner
+-- A row that the list lacks, and less than any creature shoots or is worth.
+local noRow, worthless = -1, -1
 
 -- The troops that can serve, none if the hero has to keep the last creature.
 -- An enhanced Henchman who still stands comes back in exchange.
 local function eligible(hero: W.Hero, h: Henchman): {W.Troop}
-    local total, list = 0, {} :: {W.Troop}
+    local total: C.Amount, list = 0, {} :: {W.Troop}
     for _, troop in ipairs(hero.army.troops) do
         total += troop.count
         if Roster.eligible(troop.creature) then table.insert(list, troop) end
@@ -77,7 +79,7 @@ local function enlist(hero: W.Hero, h: Henchman): boolean
     if #troops == 0 then return false end
     local rows: {string} = {}
     for _, troop in ipairs(troops) do table.insert(rows, assert(game:creature(troop.creature)).name) end
-    local dismiss = if h.unit >= C.creature.first then #rows + 1 else -1
+    local dismiss = if h.unit >= C.creature.first then #rows + 1 else noRow
     if dismiss > 0 then table.insert(rows, text.dismiss()) end
     table.insert(rows, T.henchman_settings.cancel())
     local row = ui:radio(text.choose(), rows, #rows)
@@ -101,7 +103,7 @@ end
 -- army as well. A Henchman of the computer never changes: a fallen one waits
 -- for the next visit to a town.
 local function appoint(battle: W.Battle, side: C.Side, hero: W.Hero, h: Henchman)
-    local best, shots, fight = C.creature.none, -1, -1
+    local best, shots, fight = C.creature.none, worthless, worthless
     local function consider(unit: C.Creature)
         local kind = if Roster.eligible(unit) then game:creature(unit) else nil
         if kind and (kind.shots > shots or (kind.shots == shots and kind.fightValue > fight)) then
@@ -120,7 +122,7 @@ local function appoint(battle: W.Battle, side: C.Side, hero: W.Hero, h: Henchman
     if Henchmen.rates().ranks and h.order == Training.order.none then
         for _, piece in ipairs(hero.pack) do
             if piece.artifact ~= banner then continue end
-            h.order = 1 + G.roll(0, 8)
+            h.order = Training.order.health + G.roll(0, 8)
             piece:remove()
             break
         end
@@ -176,7 +178,8 @@ end
 
 -- A fallen Henchman takes a banner unless it can be revived here.
 local function equip(hero: W.Hero, h: Henchman)
-    if h.unit < C.creature.first or h.order > Training.order.none or (h.status ~= "active" and Henchmen.rates().anywhere) then return end
+    if h.unit < C.creature.first or h.order > Training.order.none
+        or (h.status ~= "active" and Henchmen.rates().anywhere) then return end
     local text, piece = T.enhanced_henchmen, carried(hero)
     if not piece then
         ui:message(text.noBanner(), {C.picture.artifact, banner})
@@ -226,7 +229,8 @@ local function crest(e: E.Clicked, r: E.ClickedResult)
         else
             ui:message(help())
         end
-    elseif own and ui.held == banner and h.unit >= C.creature.first and h.order == Training.order.none and Henchmen.rates().ranks then
+    elseif own and ui.held == banner and h.unit >= C.creature.first and h.order == Training.order.none
+        and Henchmen.rates().ranks then
         -- The banner on the mouse pointer goes over to the Henchman.
         if ui:release() then
             h.order = Training.order.health

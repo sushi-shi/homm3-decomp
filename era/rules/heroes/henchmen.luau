@@ -57,8 +57,8 @@ local function of(hero: W.Hero?): Henchman?
         training = training:get(hero), order = banner:get(hero),
     }
     -- The next map of a campaign can be one of an edition without the creature.
-    if h.unit >= 0 and not game:creature(h.unit) then
-        h.status, h.unit, h.experience, h.training = "new", -1, 0, 0
+    if h.unit >= C.creature.first and not game:creature(h.unit) then
+        h.status, h.unit, h.experience, h.training = "new", C.creature.none, 0, 0
     end
     return h
 end
@@ -75,7 +75,7 @@ end
 -- who is not enhanced, and a banner where troops have no ranks.
 local function trim(hero: W.Hero)
     if not enhanced() then
-        for _, field in ipairs({unit, status, experience, banner}) do field:set(hero, 0) end
+        for _, field in ipairs({unit, status, experience, banner}) do field:set(hero, C.saved.none) end
     elseif not Ranks.lasting() then
         banner:set(hero, Training.order.none)
     end
@@ -103,9 +103,12 @@ export type Rates = {
     free: boolean,      -- and starts with one
     anywhere: boolean,  -- the hero revives it anywhere and not only in a town
 }
-local limits: {[Rate]: number} = table.freeze({1000, 1000, 100, 1000, 1000, 1000, 1, 1, 1})
-local usual: {[Rate]: number} = table.freeze({6, 4, 5, 10, 1, 100, 1, 0, 0})
--- The rates of this map, each one more than its number. Zero is the usual one.
+local yes, no = C.flag.yes, C.flag.no
+local limits: {[Rate]: number} = table.freeze({1000, 1000, 100, 1000, 1000, 1000, yes, yes, yes})
+local usual: {[Rate]: number} = table.freeze({6, 4, 5, 10, 1, 100, yes, no, no})
+-- The rates of this map, each one more than its number. Zero is the usual
+-- one, which reads as `unset`.
+local unset = -1
 local kept: {State.Global} = {}
 for i = 1, #limits do kept[i] = State.game("henchman.rate." .. tostring(i)) end
 
@@ -113,23 +116,28 @@ local function rates(): Rates
     local better = enhanced()
     local values: {[Rate]: number} = table.clone(usual)
     for i, field in ipairs(kept) do
-        local value = if better then field:get() - 1 else -1
+        local value = if better then field:get() - 1 else unset
         if value >= 0 and value <= limits[i] then values[i] = value end
     end
-    local ranks = better and Ranks.lasting() and values[7] == 1
+    local ranks = better and Ranks.lasting() and values[rate.ranks] == yes
     return {
-        victory = values[1], random = values[2], share = if better then values[3] else 0, level = values[4],
-        day = values[5], computer = values[6], ranks = ranks, free = ranks and values[8] == 1,
-        anywhere = better and values[9] == 1,
+        victory = values[rate.victory], random = values[rate.random],
+        share = if better then values[rate.share] else 0, level = values[rate.level],
+        day = values[rate.day], computer = values[rate.computer],
+        ranks = ranks, free = ranks and values[rate.free] == yes,
+        anywhere = better and values[rate.anywhere] == yes,
     }
 end
 
 local function setRates(values: {[Rate]: number})
+    -- bare number: the least of every rate, most of them are amounts
     for i, field in ipairs(kept) do field:set(1 + math.clamp(values[i], 0, limits[i])) end
     -- Whoever has a Henchman or a banner already keeps the record.
     if not rates().free or game.day > 1 then return end
     for _, hero in ipairs(game.heroes) do
-        if status:get(hero) == record.none and banner:get(hero) == Training.order.none then banner:set(hero, Training.order.health) end
+        if status:get(hero) == record.none and banner:get(hero) == Training.order.none then
+            banner:set(hero, Training.order.health)
+        end
     end
 end
 

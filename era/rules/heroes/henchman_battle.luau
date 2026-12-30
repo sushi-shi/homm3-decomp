@@ -14,6 +14,7 @@ local T = require("../api/text")
 local W = require("../api/world")
 local Ranks = require("../battle/stack_ranks")
 local Talents = require("../battle/talent_numbers")
+local Training = require("../battle/troop_training")
 local Growth = require("./henchman_growth")
 local Henchmen = require("./henchmen")
 local Recruitment = require("./henchman_recruitment")
@@ -42,7 +43,7 @@ end
 local function tactics(battle: W.Battle, side: C.Side, hero: W.Hero): number
     if not G.enabled("forced_march") then return 0 end
     local enemy = battle:hero(1 - side)
-    return hero:skill(C.skill.battleTactics) - (if enemy then enemy:skill(C.skill.battleTactics) else 0)
+    return hero:skill(C.skill.battleTactics) - (if enemy then enemy:skill(C.skill.battleTactics) else C.mastery.none)
 end
 
 local function outfit(stack: W.Stack, h: Henchman, n: Growth.Numbers)
@@ -58,7 +59,7 @@ local function outfit(stack: W.Stack, h: Henchman, n: Growth.Numbers)
     guards:set(stack, n.guards)
     -- Disguise does nothing in a battle. It colors the number of the stack.
     stack:affect(C.spell.disguise, 1000, C.mastery.none)
-    Ranks.join(stack, n.training, if Henchmen.rates().ranks then h.order else 0)
+    Ranks.join(stack, n.training, if Henchmen.rates().ranks then h.order else Training.order.none)
     Talents.abilities(stack)
 end
 
