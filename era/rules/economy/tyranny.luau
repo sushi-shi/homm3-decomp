@@ -12,7 +12,7 @@ local seat = State.game("tyrant.color") :: State.Global<C.Saved>
 
 -- Other rules leave the Tyrant alone. It neither trades nor retrains.
 local function leads(color: C.Color): boolean
-    return color >= 0 and seat:get() == color + 1
+    return color >= C.color.first and seat:get() == color + 1
 end
 
 -- Neutral towns whose gate is free.
@@ -65,7 +65,7 @@ local function unite(_: E.MapPrepared, _: E.MapPreparedResult)
     local hosts = false
     for _, town in ipairs(towns) do hosts = hosts or tavern(town) end
     local queue, common = recruits(ruler)
-    if not hosts or #queue == 0 or not ruler:enter(-1) then return end
+    if not hosts or #queue == 0 or not ruler:enter(C.deadline.usual) then return end
     seat:set(ruler.color + 1)
     endow(ruler, #towns)
 
@@ -82,7 +82,7 @@ local function unite(_: E.MapPrepared, _: E.MapPreparedResult)
     end
     for _, mine in ipairs(game:objects(O.mine)) do
         local guards = mine.guards
-        if not mine.owner and mine.resource >= 0 and (not guards or #guards.troops == 0) then mine:claim(ruler) end
+        if not mine.owner and mine.resource >= R.first and (not guards or #guards.troops == 0) then mine:claim(ruler) end
     end
     for _, kind in ipairs({O.creatureGenerator1, O.creatureGenerator4}) do
         for _, home in ipairs(game:objects(kind)) do
@@ -100,7 +100,7 @@ local function proclaim(e: E.TurnStarted, _: E.TurnStartedResult)
     local player, ruler = e.player, W.game:player(seat:get() - 1)
     if not player or not player.human or not ruler or W.game.day ~= 1 then return end
     W.ui:sound("Graveyard.wav")
-    W.ui:message(T.tyrant.united({color = ruler.colorName}), {10, ruler.color})
+    W.ui:message(T.tyrant.united({color = ruler.colorName}), {C.picture.color, ruler.color})
 end
 
 return table.freeze({unite = unite, proclaim = proclaim, leads = leads})

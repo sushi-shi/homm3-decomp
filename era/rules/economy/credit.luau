@@ -19,7 +19,7 @@ type Lines = {[C.Resource]: Line}
 local debt: {State.Saved<W.Player>}, installment: {State.Saved<W.Player>} = {}, {}
 -- The rate stays unwritten as long as it is the usual one.
 local rate: {State.Saved<W.Player, C.Saved>}, payday: {State.Saved<W.Player, C.Saved>} = {}, {}
-for id = 0, R.gold do
+for id = R.first, R.gold do
     debt[id + 1] = State.player("project_credit.debt" .. tostring(id))
     installment[id + 1] = State.player("project_credit.installment" .. tostring(id))
     rate[id + 1] = State.player("project_credit.rate" .. tostring(id))
@@ -30,17 +30,17 @@ local function lineOf(owner: W.Player, id: C.Resource): Line
     local divisor = rate[id + 1]:get(owner)
     return {
         owed = debt[id + 1]:get(owner), due = installment[id + 1]:get(owner),
-        divisor = if divisor == 0 then usual else divisor, nextDay = payday[id + 1]:get(owner),
+        divisor = if divisor == C.saved.none then usual else divisor, nextDay = payday[id + 1]:get(owner),
     }
 end
 
 local function keep(owner: W.Player, lines: Lines)
-    for id = 0, R.gold do
+    for id = R.first, R.gold do
         local line = lines[id]
         if not line then continue end
         debt[id + 1]:set(owner, line.owed)
         installment[id + 1]:set(owner, line.due)
-        rate[id + 1]:set(owner, if line.divisor == usual then 0 else line.divisor)
+        rate[id + 1]:set(owner, if line.divisor == usual then C.saved.none else line.divisor)
         payday[id + 1]:set(owner, line.nextDay)
     end
 end
@@ -103,7 +103,7 @@ local function repay(owner: W.Player, id: C.Resource, label: string): Loans.Orde
         if old.owed == 0 or owner:resource(id) < old.owed then return nil end
         -- Clearing at least half the normal line earns better future terms.
         local divisor = if old.owed * 2 >= limit(owner, id) then math.min(100000, old.divisor + 1) else old.divisor
-        local lines: Lines = {[id] = {owed = 0, due = 0, divisor = divisor, nextDay = 0}}
+        local lines: Lines = {[id] = {owed = 0, due = 0, divisor = divisor, nextDay = C.saved.none}}
         return {goods = {[id] = -old.owed}, account = describe(owner, lines), sign = function()
             if owner:take(id, old.owed) then keep(owner, lines) end
         end}
@@ -124,7 +124,7 @@ local function shortfall(town: W.Town, owner: W.Player, building: C.Building): L
     if not ordinary(building) or not town:ready(building) then return nil end
     local price: Tally.Bundle, credit: Tally.Bundle, lines: Lines = {}, {}, {}
     local short = false
-    for id = 0, R.gold do
+    for id = R.first, R.gold do
         price[id] = town:price(building, id)
         local missing = price[id] - owner:resource(id)
         if missing <= 0 then continue end
@@ -137,7 +137,7 @@ local function shortfall(town: W.Town, owner: W.Player, building: C.Building): L
 end
 
 local function lend(owner: W.Player, loan: Loan)
-    for id = 0, R.gold do
+    for id = R.first, R.gold do
         if (loan.credit[id] or 0) > 0 then owner:give(id, loan.credit[id]) end
     end
 end
@@ -147,7 +147,7 @@ local function project(town: W.Town, owner: W.Player, building: C.Building): Loa
         local loan = shortfall(town, owner, building)
         if not loan then return nil end
         local goods: Tally.Bundle = {}
-        for id = 0, R.gold do goods[id] = -math.min(owner:resource(id), loan.price[id]) end
+        for id = R.first, R.gold do goods[id] = -math.min(owner:resource(id), loan.price[id]) end
         return {
             goods = goods, price = loan.price, credit = loan.credit, account = describe(owner, loan.lines),
             sign = function()
@@ -156,7 +156,7 @@ local function project(town: W.Town, owner: W.Player, building: C.Building): Loa
                     keep(owner, loan.lines)
                     return
                 end
-                for id = 0, R.gold do
+                for id = R.first, R.gold do
                     if (loan.credit[id] or 0) > 0 then owner:take(id, loan.credit[id]) end
                 end
             end,
@@ -168,7 +168,7 @@ end
 
 local function orders(town: W.Town, owner: W.Player): {Loans.Order}
     local list: {Loans.Order} = {}
-    for building = 0, C.building.dwelling6Upg do
+    for building = C.building.first, C.building.dwelling6Upg do
         local order = project(town, owner, building)
         if order then table.insert(list, order) end
     end
@@ -200,7 +200,7 @@ local function morning(owner: W.Player, day: number): (Tally.Bundle, Lines)
     local payment: Tally.Bundle, lines: Lines = {}, {}
     local stock = owner:resource(R.gold)
     local gold = stock
-    for id = 0, R.gold do
+    for id = R.first, R.gold do
         local old = lineOf(owner, id)
         if old.owed == 0 or day < old.nextDay then continue end
         local due = math.min(old.owed, old.due)
@@ -213,7 +213,8 @@ local function morning(owner: W.Player, day: number): (Tally.Bundle, Lines)
             gold = math.max(0, gold - fine)
         end
         lines[id] = {
-            owed = left, due = math.min(left, old.due), divisor = divisor, nextDay = if left > 0 then day + 1 else 0,
+            owed = left, due = math.min(left, old.due), divisor = divisor,
+            nextDay = if left > 0 then day + 1 else C.saved.none,
         }
     end
     payment[R.gold] = stock - gold
@@ -229,7 +230,7 @@ local function collect(e: E.TurnStarted, _: E.TurnStartedResult)
     local owner = e.player
     if not owner then return end
     local payment, lines = morning(owner, W.game.day)
-    for id = 0, R.gold do
+    for id = R.first, R.gold do
         if (payment[id] or 0) > 0 then owner:take(id, payment[id]) end
     end
     keep(owner, lines)

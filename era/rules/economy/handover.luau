@@ -25,7 +25,7 @@ local movable: {[C.Object]: boolean} = {
     [kind.town] = true, [kind.mine] = true, [kind.lighthouse] = true, [kind.garrison] = true, [kind.garrison2] = true,
     [kind.creatureGenerator1] = true, [kind.creatureGenerator4] = true,
     -- Harvest Sites. Without that option they fly no flag.
-    [kind.mysticalGarden] = true, [kind.waterWheel] = true, [kind.windmill] = true, [142] = true,
+    [kind.mysticalGarden] = true, [kind.waterWheel] = true, [kind.windmill] = true, [kind.warehouse] = true,
 }
 
 -- The heroes of a town go with it.
@@ -59,14 +59,14 @@ local function click(e: E.Clicked, r: E.ClickedResult)
         ui:message(words.objective())
         return
     elseif Divine.holds(place) then
-        ui:message(words.pledged(), {21, place:unit(0)})
+        ui:message(words.pledged(), {C.picture.monster, place:unit(0)})
         return
     end
     if dwelling[place.site] and G.enabled("divest_dwellings") then
         local choice: Parting? = ui:pick(words.dwelling(), {words.give(), words.divest()})
-        if choice ~= 1 then
+        if choice ~= parting.give then
             -- The game's own way to leave a dwelling follows on this click.
-            r.handled = choice ~= 2
+            r.handled = choice ~= parting.divest
             return
         end
     end
@@ -76,7 +76,7 @@ local function click(e: E.Clicked, r: E.ClickedResult)
     end
     local color = ui:flag(words.chooseOwner(), words.release(), others)
     if not color or place.owner ~= player then return end
-    local heir = if color >= 0 then W.game:player(color) else nil
+    local heir = if color >= C.color.first then W.game:player(color) else nil
     if town then giveTown(town, player, heir) else place:claim(heir) end
 end
 

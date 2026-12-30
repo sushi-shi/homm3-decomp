@@ -11,8 +11,8 @@ local function send(dwelling: W.Object, slot: number, towns: {W.Town}, ceiling: 
     local creature = W.game:creature(unit)
     if count <= 0 or not creature or creature.tier < 1 or creature.tier > 7 then return end
     if creature.fightValue >= ceiling then return end
-    local plain = creature.tier - 1
-    local better = plain + 7
+    local plain: C.TownDwelling = creature.tier - 1
+    local better: C.TownDwelling = plain + C.townDwelling.upgraded1
     for _, town in ipairs(towns) do
         if town.faction ~= creature.faction then continue end
         if unit ~= town:unit(plain) and unit ~= town:unit(better) then continue end
@@ -32,11 +32,12 @@ local strength = table.freeze({unknown = -1})
 
 local function mobilize(e: E.TurnStarted, _: E.TurnStartedResult)
     local player, game = e.player, W.game
-    if not player or game.weekday ~= G.measure("duration", 0, {low = 1 :: C.Weekday, high = 7 :: C.Weekday}) then return end
+    if not player
+        or game.weekday ~= G.measure("duration", 0, {low = C.weekday.monday, high = C.weekday.sunday}) then return end
     local towns = player.towns
     if #towns == 0 then return end
     local dragon = game:creature(C.creature.bloodDragon)
-    local ceiling = G.measure("limit", if dragon then dragon.fightValue else -1)
+    local ceiling = G.measure("limit", if dragon then dragon.fightValue else strength.unknown)
     for _, kind in ipairs({C.object.creatureGenerator1, C.object.creatureGenerator4}) do
         for _, dwelling in ipairs(game:objects(kind)) do
             if dwelling.owner ~= player then continue end

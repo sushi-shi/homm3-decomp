@@ -71,12 +71,12 @@ local function arrange(_: E.SetupReady, _: E.SetupReadyResult)
     for count = 2, #seats - 1 do table.insert(rows, words.form({count = count})) end
     while true do
         local choice: Arrangement? = ui:pick(words.arrange(), rows)
-        if not choice or choice == 1 then return end
-        local count = if choice == 2 then #seats else choice - 1
+        if not choice or choice == arrangement.keep then return end
+        local count = if choice == arrangement.freeForAll then #seats else choice - 1
         local teams = choose(seats, count)
         if not teams then return end
         local all: {C.Team} = {}
-        for color = 0, 7 do table.insert(all, teams[color] or -1) end
+        for color = C.color.first, C.color.last do table.insert(all, teams[color] or C.team.none) end
         if not game:canAlly(all) then
             ui:message(words.conflict())
         elseif ui:ask(review(seats, teams, count)) then

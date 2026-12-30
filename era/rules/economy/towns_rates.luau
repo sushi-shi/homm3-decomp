@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local G = require("../api/game")
 
 -- One depth rank per map size, plus one for an underground level.
@@ -38,7 +39,7 @@ end
 -- upgraded dwelling costs twice the normal amount.
 local function dwelling(q: G.Value): G.Term
     local bars = if q.level <= 3 then 1 elseif q.level <= 5 then 2 else 3
-    return {op = "add", n = if q.rank > 0 then 2 * bars else bars}
+    return {op = "add", n = if q.rank > C.flag.no then 2 * bars else bars}
 end
 
 local life: G.Rule = {initial = nil, value = seam}

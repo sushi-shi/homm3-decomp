@@ -16,13 +16,14 @@ for tier = 1, 7 do breeding[tier] = State.town("town_investment.growth" .. tier)
 local lastDay = State.town("town_investment.day")
 local mostGold, mostGrowth = 1000000, 16000
 
--- Upgraded dwellings are 7 to 13 on the town's list.
+-- The upgraded dwellings follow that of the last tier on the town's list.
+local lastTier = C.townDwelling.tier7
 local function standing(town: W.Town, tier: number): boolean
-    return town:has(C.building.dwelling0Upg + tier - 1) and town:unit(tier + 6) >= 0
+    return town:has(C.building.dwelling0Upg + tier - 1) and town:unit(tier + lastTier) >= C.creature.first
 end
 
 local function richTown(town: W.Town): boolean
-    return town.hall >= 3
+    return town.hall >= C.hall.city
 end
 
 local function number(e: E.TownNumber, r: E.TownNumberResult)
@@ -30,14 +31,14 @@ local function number(e: E.TownNumber, r: E.TownNumberResult)
     if not town then return end
     if e.what == "income" then
         r.value = math.min(2147483647, r.value + reserve:get(town))
-    elseif e.what == "growth" and e.id >= 7 then
-        r.value += breeding[e.id - 6]:get(town)
+    elseif e.what == "growth" and e.id >= C.townDwelling.upgraded1 then
+        r.value += breeding[e.id - lastTier]:get(town)
     end
 end
 
 local function hint(e: E.Describing, r: E.DescribingResult)
-    if e.item == "growth" and e.town and e.slot >= 7 then
-        local more = breeding[e.slot - 6]:get(e.town)
+    if e.item == "growth" and e.town and e.slot >= C.townDwelling.upgraded1 then
+        local more = breeding[e.slot - lastTier]:get(e.town)
         if more > 0 then r.text ..= "\n" .. words.growthBonus({growth = more}) end
     elseif e.popup then
         return
@@ -74,7 +75,7 @@ local function subsidize(town: W.Town, owner: W.Player)
         owner:give(R.gold, gain)
     else
         local tier = 1 + G.roll(0, 6)
-        local unit = W.game:creature(town:unit(tier + 6))
+        local unit = W.game:creature(town:unit(tier + lastTier))
         local spent = breeding[tier]:get(town)
         if not unit or not standing(town, tier) or spent >= mostGrowth then return end
         breeding[tier]:set(town, spent + math.min(growthGain(unit), mostGrowth - spent))
@@ -103,7 +104,7 @@ local function rareMaterial(unit: W.Creature?): C.Resource?
     return nil
 end
 
-type Bill = {[C.Resource]: number}
+type Bill = {[C.Resource]: C.Amount}
 
 local function hallPrice(town: W.Town, spent: number, gain: number): Bill
     local price = G.measure("cost", 0, {rank = spent // gain, low = 1, high = 2147483})
@@ -112,7 +113,8 @@ local function hallPrice(town: W.Town, spent: number, gain: number): Bill
         bill[R.mithril] = price
     else
         bill[R.wood], bill[R.ore] = price, price
-        bill[rareMaterial(W.game:creature(town:unit(13))) or rareByFaction[town.faction + 1]] = price
+        local strongest = C.townDwelling.upgraded7
+        bill[rareMaterial(W.game:creature(town:unit(strongest))) or rareByFaction[town.faction + 1]] = price
     end
     return bill
 end
@@ -122,13 +124,13 @@ local function dwellingPrice(unit: W.Creature, spent: number, gain: number): Bil
     local multiple = 1 + spent // gain
     local bill: Bill = {}
     for _, id in ipairs({R.wood, R.ore}) do
-        local price = unit:cost(id)
+        local price: C.Amount = unit:cost(id)
         bill[id] = if price < 5 then 5 * multiple else price
     end
     -- A sale has already reduced the price of today.
     local today = unit:cost(R.gold)
     local factor = 5 * gain
-    local gold = today * factor * multiple * (if today < unit:usualCost(R.gold) then 2 else 1) // 100 * 100
+    local gold: C.Amount = today * factor * multiple * (if today < unit:usualCost(R.gold) then 2 else 1) // 100 * 100
     local rare = rareMaterial(unit)
     if gold > 2147483647 or (rare and unit:cost(rare) * factor > 2147483647) then return nil end
     bill[R.gold] = gold
@@ -141,9 +143,9 @@ local function sell(owner: W.Player, text: string, bill: Bill, order: {C.Resourc
     local ui = W.ui
     local affordable = true
     for _, id in ipairs(order) do
-        local price = bill[id] or 0
+        local price: C.Amount = bill[id] or 0
         if price > 0 then
-            table.insert(pictures, 38 :: C.Picture + id)
+            table.insert(pictures, C.picture.smallResource + id)
             table.insert(pictures, price)
             if price > owner:resource(id) then affordable = false end
         end
@@ -153,7 +155,7 @@ local function sell(owner: W.Player, text: string, bill: Bill, order: {C.Resourc
         return false
     end
     if not ui:ask(text .. "\n\n" .. words.confirm(), pictures) then return false end
-    for id = 0, 7 do
+    for id = R.first, R.last do
         if (bill[id] or 0) > 0 and not owner:take(id, bill[id]) then return false end
     end
     ui:sound("buildtwn.82M")
@@ -184,8 +186,8 @@ local function expandDwelling(town: W.Town, owner: W.Player)
     for tier = 1, 7 do
         if standing(town, tier) then
             table.insert(tiers, tier)
-            table.insert(pictures, 21)
-            table.insert(pictures, town:unit(tier + 6) + 65536 * breeding[tier]:get(town))
+            table.insert(pictures, C.picture.monster)
+            table.insert(pictures, town:unit(tier + lastTier) + 65536 * breeding[tier]:get(town))
         end
     end
     if #tiers == 0 then
@@ -195,7 +197,7 @@ local function expandDwelling(town: W.Town, owner: W.Player)
     local choice = ui:choose(words.chooseDwelling(), pictures, true)
     if not choice then return end
     local tier = tiers[choice]
-    local unit = W.game:creature(town:unit(tier + 6))
+    local unit = W.game:creature(town:unit(tier + lastTier))
     if not unit then return end
     local spent = breeding[tier]:get(town)
     if spent >= mostGrowth then
@@ -211,7 +213,7 @@ local function expandDwelling(town: W.Town, owner: W.Player)
     end
     local offer = words.dwellingOffer({current = spent, increase = more, units = G.name("units", unit.id)})
     if sell(owner, offer, bill, {R.wood, R.ore, R.gold, R.mercury, R.sulfur, R.crystal, R.gems, R.mithril},
-        {21, unit.id}) then
+        {C.picture.monster, unit.id}) then
         breeding[tier]:set(town, spent + more)
         lastDay:set(town, W.game.day)
     end

@@ -43,7 +43,7 @@ local function open(e: E.Clicked, r: E.ClickedResult)
         ui:message(words.build())
         return
     end
-    if town.hall == 0 then return end
+    if town.hall == C.hall.none then return end
     local title, account = words.title(), house.account(owner)
     if account ~= "" then title ..= "\n" .. account end
     local orders = house.orders(town, owner)
