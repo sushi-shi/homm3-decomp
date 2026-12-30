@@ -111,6 +111,11 @@ local function take(e: E.Taking, _: E.TakingResult)
     end
 end
 
+-- All three parts of the Diplomat's Vestments.
+local function vestments(h: E.Adventurer): boolean
+    return A.count(A.sets.Diplomats, h.worn) == 3
+end
+
 local function appeal(h: E.Adventurer): {probability: number, extra: number, rate: number}
     local probability = A.rankValue(C.skill.diplomacy, h.career.skills[C.skill.diplomacy])
     local extra, rate = 4, 100
