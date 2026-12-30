@@ -547,7 +547,7 @@ void TTownHeroPicker::ShowChoices()
         return;
     for (i32 i = 0; i < MAX_AVAILABLE_HEROES; ++i) {
         if (m_player.m_townType != eTownNeutral && i < m_player.m_availableHeroesCount
-                && !m_window.netPlayerHandler.IsFaceTaken(m_player.m_availableHeroes[i], m_pos)) {
+                && !m_window.HasOtherSeatHero(m_pos, m_player.m_availableHeroes[i])) {
             m_heroCells[i]->SetImage(akHeroTraits[Portrait(i)].m_small_portrait_name);
             m_heroCells[i]->show();
         } else {

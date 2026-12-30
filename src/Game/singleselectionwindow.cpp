@@ -2906,6 +2906,23 @@ void TSingleSelectionWindow::ChooseTemplate()
     FitRandomMapToTemplate(true);
 }
 
+// The panel's buttons that do nothing while a mirrored template is chosen:
+// the underground, an odd or a random number of humans and an odd number of
+// computers.
+bool TSingleSelectionWindow::IgnoredByMirrorTemplate(i32 buttonId) const
+{
+    if (buttonId < const_map_levels || buttonId > const_random_computers
+            || !HasMirrorTemplate())
+        return false;
+    if (buttonId == const_map_levels || buttonId == const_random_humans)
+        return true;
+    if (buttonId >= const_1_human && buttonId <= const_8_humans)
+        return ((buttonId - const_1_human + 1) & 1) != 0;
+    if (buttonId >= const_no_computers && buttonId <= const_7_computers)
+        return ((buttonId - const_no_computers) & 1) != 0;
+    return false;
+}
+
 // A mirrored map has one level to choose and an even number of players of
 // each kind, at least two who can be human. A random number of computers
 // stays; the generator then halves the one drawn.
@@ -5545,6 +5562,8 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
                                               bool remoteClick)
 {
     i32 r;
+    if (IgnoredByMirrorTemplate(msg.codeY))
+        return 0;
     if (gbRemoteOn && !saveGameMode && IsHost()) {
         switch (msg.codeY) {
         case EASY_ID:
