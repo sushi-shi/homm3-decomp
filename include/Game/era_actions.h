@@ -6,11 +6,10 @@ class combatManager;
 struct type_point;
 
 namespace Era {
-// The formation and wounds belong to this occupant of a battle slot.
+// The original form belongs to this occupant of a battle slot.
 // A fresh summon has no claim on the previous occupant's original form.
 struct BattleOrigin {
     int generation, type, slot;
-    bool temporaryStrike;
 };
 BattleOrigin* battleOrigin(const army& stack);
 // Before the stacks of another battle.

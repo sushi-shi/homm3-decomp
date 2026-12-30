@@ -121,9 +121,6 @@ bool isMithrilPile(const NewmapCell* cell)
     return cell && cell->type == RESOURCE && ((cell->objectIndex == 7 && plugins()) || cachedMithril(cell));
 }
 
-// The reference observer still supplies a historical map base with "cells".
-i32 g_mapInMemory = 0;
-
 // Returns the bars the hero found, zero for a pile or a fire without Mithril.
 int takeMithril(hero* who, NewmapCell* cell)
 {

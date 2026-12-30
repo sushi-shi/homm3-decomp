@@ -322,14 +322,6 @@ int menuSetting(World::Setting which)
     return values[which];
 }
 
-bool dispatchMenu(Event event, const void* input, unsigned inputSize, void* output, unsigned outputSize)
-{
-    if (!menuRevision() || !s_ruleMenu.game->handles(s_ruleMenu.session, event))
-        return false;
-    Error first;
-    return s_ruleMenu.game->combine(s_ruleMenu.session, event, input, inputSize, output, outputSize, &first) != 0;
-}
-
 GenerationLaunch::GenerationLaunch(bool generated)
 {
     if (generated && menuRevision())

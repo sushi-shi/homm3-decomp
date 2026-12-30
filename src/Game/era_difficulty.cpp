@@ -37,11 +37,6 @@
 
 namespace Era {
 
-void challenge(Challenge& options)
-{
-    options.day=max(1,int(gpGame->get_current_turn()));
-}
-
 // The effect of Dimension Door is gone while a computer player moves.
 static void closeDoors(bool closed)
 {

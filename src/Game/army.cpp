@@ -10,6 +10,7 @@
 #include "era_machines.h"
 #include "era_gifts.h"
 #include "era_actions.h"
+#include "era_arcana.h"
 #include "era_battle.h"
 #include "era_battle_hooks.h"
 #include "era_skills.h"

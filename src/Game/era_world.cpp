@@ -88,27 +88,13 @@ static unsigned key(Field field, int index)
     return (unsigned(field) << 24) | unsigned(index);
 }
 
-// Module slots are local to the save. An actor names the map, a player,
-// hero or town.
-//
-//  31      24 23        13 12      4 3   0
-// +----------+------------+---------+-----+
-// |ModuleName|    slot    | length  |word |
-// |ModuleVal |    slot    | actor   |cell |
-// +----------+------------+---------+-----+
 enum { Signature = 0x4c415245, Version = 1, RulesVersion = 4, MaxEntries = 524288,
-       ModuleSlots = 2048, FirstPlayer = 1, FirstHero = 9, FirstTown = 165, TownLimit = 72,
-       ActorLimit = FirstTown + TownLimit };
-typedef char CheckMemoryLayout[sizeof(int) == 4 && sizeof(unsigned) == 4 &&
-    ModuleName == 227 && ModuleValue == 228 && LastField <= 256 &&
-    FirstPlayer + kNumPlayers == FirstHero && FirstHero + kNumHeroes == FirstTown &&
-    ActorLimit <= 512 ? 1 : -1];
+       FirstPlayer = 1, FirstHero = 9 };
+typedef char CheckLayout[sizeof(int) == 4 && sizeof(unsigned) == 4 && LastField <= 256 &&
+    FirstPlayer + kNumPlayers == FirstHero ? 1 : -1];
 
-typedef std::map<std::string, int> ModuleSlotsByName;
-static ModuleSlotsByName s_slots;
 static State s_beforeBattle;
-static ModuleSlotsByName s_beforeNames;
-static unsigned s_mapEpoch, s_epoch, s_revision;
+static unsigned s_mapEpoch, s_epoch;
 static bool s_memoryReady, s_haveBattle;
 static bool s_dayOpens;
 
@@ -117,11 +103,8 @@ static void resetMemory()
     restoreDimensionDoor();
     s_dayOpens = false;
     ++s_epoch;
-    ++s_revision;
     s_memoryReady = s_haveBattle = false;
     s_beforeBattle.clear();
-    s_beforeNames.clear();
-    s_slots.clear();
 }
 
 void startMemory()
@@ -132,70 +115,8 @@ void startMemory()
     }
 }
 
-static bool nameByte(unsigned c)
-{
-    return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
-}
-
-static int memoryIndex(int slot, int actor, int cell)
-{
-    return (slot << 13) | (actor << 4) | cell;
-}
-
-// The trailer is sorted. Reconstruct the directory from complete names,
-// including inactive modules and modules that cleared their last cell.
-static bool directory(const State& data, ModuleSlotsByName& names, bool allow)
-{
-    State::const_iterator it = data.lower_bound(key(ModuleName, 0));
-    if (it == data.end() || (it->first >> 24) > ModuleValue)
-        return true;
-    if (!allow)
-        return false;
-    unsigned char seen[ModuleSlots] = {0};
-    while (it != data.end() && (it->first >> 24) == ModuleName) {
-        const int slot = (it->first >> 13) & (ModuleSlots-1);
-        const int length = (it->first >> 4) & 511;
-        if (!length || length > 64 || seen[slot])
-            return false;
-        char name[65];
-        for (int word = 0; word * 4 < length; ++word, ++it) {
-            if (it == data.end() || it->first != key(ModuleName, memoryIndex(slot, length, word)))
-                return false;
-            const unsigned bytes = unsigned(it->second);
-            for (int j = 0; j < 4; ++j) {
-                unsigned c = (bytes >> (j * 8)) & 255;
-                if (word * 4 + j < length ? !nameByte(c) : c != 0)
-                    return false;
-                name[word * 4 + j] = char(c);
-            }
-        }
-        name[length] = 0;
-        if (names.find(name) != names.end())
-            return false;
-        names[name] = slot;
-        seen[slot] = 1;
-    }
-    for (; it != data.end() && (it->first >> 24) == ModuleValue; ++it) {
-        const int actor = (it->first >> 4) & 511;
-        if (!seen[(it->first >> 13) & (ModuleSlots-1)] || actor >= ActorLimit)
-            return false;
-        if (actor >= FirstTown && unsigned(actor - FirstTown) >= gpGame->townPool.size())
-            return false;
-    }
-    return true;
-}
-
 MemoryActor::MemoryActor(int actor, int owner)
-    : m_actor(actor), m_owner(owner), m_x(-1), m_y(-1), m_z(-1),
-      m_mapEpoch(s_mapEpoch), m_epoch(s_epoch)
-{
-    if (actor >= FirstTown && gpGame && unsigned(actor - FirstTown) < gpGame->townPool.size()) {
-        const town& site = gpGame->townPool[actor - FirstTown];
-        m_x = site.mapX;
-        m_y = site.mapY;
-        m_z = site.mapZ;
-    }
-}
+    : m_actor(actor), m_owner(owner), m_mapEpoch(s_mapEpoch), m_epoch(s_epoch) {}
 
 MemoryActor MemoryActor::forMap()
 {
@@ -212,40 +133,19 @@ MemoryActor MemoryActor::forHero(int id, int owner)
     return MemoryActor(unsigned(id) < kNumHeroes && unsigned(owner) < kNumPlayers ? FirstHero + id : -1, owner);
 }
 
-MemoryActor MemoryActor::forTown(int id, int owner, bool neutral)
-{
-    const bool authorized = unsigned(owner) < kNumPlayers || (neutral && owner == -1);
-    return MemoryActor(unsigned(id) < TownLimit && authorized ? FirstTown + id : -1, owner);
-}
-
 bool MemoryActor::sameMap() const
 {
     return m_mapEpoch == s_mapEpoch && s_memoryReady && gpGame && !network() && running();
 }
 
-const char* MemoryActor::problem() const
+bool MemoryActor::current() const
 {
-    if (m_epoch != s_epoch || !sameMap())
-        return "module memory belongs to a different or inactive map or battle attempt";
-    if (m_actor < 0)
-        return "invalid module memory actor or owner";
-    if (m_owner >= 0 && gpGame->playerDead[m_owner])
-        return "module memory owner is no longer active";
-    if (m_actor >= FirstTown) {
-        int id = m_actor - FirstTown;
-        if (unsigned(id) >= gpGame->townPool.size())
-            return "module memory town is missing";
-        const town& site = gpGame->townPool[id];
-        if (site.id != id || site.playerOwner != m_owner ||
-            site.mapX != m_x || site.mapY != m_y || site.mapZ != m_z)
-            return "module memory town or owner changed";
-    } else if (m_actor >= FirstHero) {
-        int id = m_actor - FirstHero;
-        const hero* h = gpGame->GetHero(THeroID(id));
-        if (!h || h->id != id || h->playerOwner != m_owner)
-            return "module memory hero or owner changed";
-    }
-    return NULL;
+    if (m_epoch != s_epoch || !sameMap() || m_actor < 0 || (m_owner >= 0 && gpGame->playerDead[m_owner]))
+        return false;
+    if (m_actor < FirstHero)
+        return true;
+    const hero* h = gpGame->GetHero(THeroID(m_actor - FirstHero));
+    return h && h->id == m_actor - FirstHero && h->playerOwner == m_owner;
 }
 
 bool fitsState(int ordinaryDelta, int memoryDelta)
@@ -271,13 +171,10 @@ void keepState(bool restore)
             kept.insert(*it);
         g_state = kept;
         Store::keep(true);
-        s_slots = s_beforeNames;
         ++s_epoch;
-        ++s_revision;
     } else {
         s_beforeBattle = g_state;
         Store::keep(false);
-        s_beforeNames = s_slots;
         s_haveBattle = true;
     }
 }
@@ -335,8 +232,7 @@ int read(Field field, int index)
 
 void store(Field field, int index, int value)
 {
-    // Only commitMemory can publish a module name and its cells.
-    if (field == ModuleName || field == ModuleValue || index < 0 || index > 0xffffff)
+    if (index < 0 || index > 0xffffff)
         return;
     if (value)
         g_state[key(field, index)] = value;
@@ -432,9 +328,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
         next[id] = value;
         previous = id;
     }
-    ModuleSlotsByName names;
-    if (!directory(next, names, allowModules && running()))
-        return false;
     if (header[1] == RulesVersion && (!Rules::readState(in) || !Store::read(in)))
         return false;
     if (header[1] != RulesVersion)
@@ -443,7 +336,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     endSale();
     resetMemory();
     g_state.swap(next);
-    s_slots.swap(names);
     startMemory();
     // As on a new map, the tables of the scenario precede what rules changed
     // in them for good and the additions of the week.

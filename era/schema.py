@@ -44,7 +44,6 @@ class Ref:
 records = {}
 events = {}
 action_events = set()
-query_events = set()
 preview_events = set()
 estimate_flags = {}
 
@@ -55,15 +54,11 @@ def record(name, /, **fields):
     return name
 
 
-def event(name, inputs, outputs, *, actions=False, query=False, preview=False):
+def event(name, inputs, outputs, *, actions=False, preview=False):
     assert name not in events
-    if actions and query:
-        raise ValueError(f"{name} cannot be both an action and a query")
     events[name] = (record(name, **inputs), record(name + "Result", **outputs))
     if actions:
         action_events.add(name)
-    if query:
-        query_events.add(name)
     # A preview reads and changes nothing. The name of a flag of the event
     # makes only those calls previews that have it set.
     if isinstance(preview, str):
@@ -88,7 +83,6 @@ resourceDelta = record("ResourceDelta", change=Array(wrapping, 8))
 
 mastery = Range(0, 3)
 
-color = Choice("red blue tan green orange purple teal pink")
 # A window ERM opens with IF, drawn by src/Game/era_window.cpp. "pictures" are
 # the pictures of IF:N by their numbers there, none is -1. "start" is the row
 # or picture that is marked at first, "images" are .pcx, .jpg or .bmp files with
@@ -854,14 +848,10 @@ def generate():
         if name not in action_events:
             methods.extend([f"inline bool emit(const {view}& e, {result}& r)",
                             f"{{ return dispatch({key}, &e, sizeof(e), &r, sizeof(r)); }}"])
-        if name in query_events:
-            methods.extend([f"inline bool queryMenu(const {view}& e, {result}& r)",
-                            f"{{ return dispatchMenu({key}, &e, sizeof(e), &r, sizeof(r)); }}"])
         methods.extend([f"inline bool emitOne(const Listener& who, const {view}& e, {result}& r)",
                         f"{{ return dispatchOne({key}, who, &e, sizeof(e), &r, sizeof(r)); }}"])
     header.extend(["    eventCount", "};", "struct Listener;", "bool handles(Event);",
                    "bool dispatch(Event, const void*, unsigned, void*, unsigned);",
-                   "bool dispatchMenu(Event, const void*, unsigned, void*, unsigned);",
                    "bool dispatchOne(Event, const Listener&, const void*, unsigned, void*, unsigned);",
                    "inline const char* eventLabel(Event event) {", "    static const char* const names[] = {",
                    *(f'        "on{name}",' for name in events), "    };",

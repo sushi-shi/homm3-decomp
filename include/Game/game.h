@@ -31,9 +31,6 @@ bool running();
 // The upgrades as the scripts have changed them.
 i32 upgradeOf(i32 unit, i32 original);
 bool upgradable(i32 unit, bool original);
-// MA:U as a script reads it: -1 for each creature that no script has given a target,
-// whether it has an upgrade or not, and -2 for one that has lost its own.
-i32 upgradeEntry(i32 unit);
 }
 
 // Capturing an object and rebuilding the visibility map use the same radii.

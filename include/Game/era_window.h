@@ -47,7 +47,6 @@ void setText(WindowResult& r, int item, const char* text);
 void setHint(WindowResult& r, int item, const char* text);
 void setVisible(WindowResult& r, int item, bool shown);
 void setPlace(WindowResult& r, int item, int x, int y, int w, int h);
-void enableItem(WindowResult& r, int item, bool on);
 
 // Opens a window by its place in the windowKind list of era/schema.py. True
 // when the player left it with OK.
@@ -80,9 +79,6 @@ bool askText(const char* text, const char* title, char* line, int capacity, bool
 // WOG_SetupMultiPlayerDlg of WoG: the flags of these colors, after a neutral one if it has a name. The color,
 // -1 for the neutral flag and -2 after Cancel.
 int askFlag(const char* text, const int* colors, int count, const char* neutral);
-
-// The amount of a resource as the original writes it: 9999, 12 345, 1.23M.
-std::string amountText(int amount);
 
 // A picture of the game or a mod for a window of the game. NULL without it, which
 // is written to the log.

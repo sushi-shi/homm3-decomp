@@ -384,11 +384,6 @@ int upgradeOf(int type, int original)
     return s_trained ? upgradeAt(type, original, true) : original;
 }
 
-int upgradeEntry(int type)
-{
-    return upgradeAt(type, -1, true);
-}
-
 bool upgradable(int type, bool original)
 {
     if (!s_trained)

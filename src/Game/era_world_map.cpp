@@ -4,7 +4,7 @@
 #include "era_cells.h"
 #include "era_creature_bank.h"
 #include "era_sites.h"
-#include "era_visits.h"
+#include "era_hooks.h"
 #include "era_options.h"
 #include "era_calendar.h"
 

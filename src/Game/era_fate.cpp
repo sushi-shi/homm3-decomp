@@ -81,13 +81,9 @@ enum { Others = 8, Groups = 14 };
 void countLock(hero* who, int group, int change)
 {
     // WoG's LockedSlot starts at hero + 0x1C6, the second byte of
-    // m_lockedSlotCounts. Older port saves put curses in the trailer.
-    const int index = who->id * 16 + group;
-    const int previous = read(PlaceLocks, index);
+    // m_lockedSlotCounts.
     unsigned char& count = who->m_lockedSlotCounts[group + 1];
-    count = (unsigned char)(count + (unsigned char)previous + change);
-    if (previous)
-        store(PlaceLocks, index, 0);
+    count = (unsigned char)(count + change);
 }
 
 // A missing slot field denotes an old packed value. 1 means no item
@@ -432,8 +428,7 @@ int reservedSlots(const hero* who, int slotClass)
     // With single-slot combinations hero::equip_artifact already skips their increments.
     // The remaining counts include locks from curses even with option 730.
     const unsigned combined = who->getLockedSlotCount(slotClass);
-    return slotClass < 1 || slotClass > Groups ? combined
-        : (unsigned char)(combined + read(PlaceLocks, who->id * 16 + slotClass - 1));
+    return slotClass < 1 || slotClass > Groups ? combined : (unsigned char)combined;
 }
 
 // DoesHeroHasVisitCurse (0x0075513F).

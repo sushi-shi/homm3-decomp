@@ -1407,39 +1407,6 @@ void setPlace(WindowResult& r, int item, int x, int y, int w, int h)
     change(r, WindowChangeHeight, item, h);
 }
 
-void enableItem(WindowResult& r, int item, bool on) { change(r, WindowChangeEnable, item, on); }
-
-std::string amountText(int amount)
-{
-    char digits[16];
-    if (amount < 10000) {
-        sprintf(digits, "%d", amount);
-        return digits;
-    }
-    if (amount < 1000000) {
-        sprintf(digits, "%d %03d", amount / 1000, amount % 1000);
-        return digits;
-    }
-    // Four digits with the point after the units, without zeros alone.
-    static const char suffix[] = "MG";
-    const int scale = amount >= 1000000000;
-    const int base = scale ? 1000000000 : 1000000;
-    const int units = amount / base;
-    sprintf(digits, "%d", units);
-    std::string text = digits;
-    const int room = 4 - int(text.size());
-    if (room > 0) {
-        int rest = (amount - units * base) / (base / 1000);
-        for (int i = room; i < 3; ++i)
-            rest /= 10;
-        if (rest) {
-            sprintf(digits, ".%0*d", min(room, 3), rest);
-            text += digits;
-        }
-    }
-    return text + suffix[scale];
-}
-
 bool haveWindow(int kind)
 {
     if (unsigned(kind) >= sizeof(s_templates) / sizeof(s_templates[0]))

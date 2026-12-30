@@ -169,17 +169,6 @@ static bool sameSlot(const TroopSlot& before, const TroopSlot& now)
         before.unit == now.unit && before.count == now.count && before.values == now.values;
 }
 
-bool matchesArmy(const TroopSlot* slots, const armyGroup& group)
-{
-    TroopSlot current[armyGroup::ARMY_GROUP_SLOT_COUNT];
-    if (!snapshotArmy(current, group))
-        return false;
-    for (int i=0; i<armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
-        if (!sameSlot(slots[i], current[i]))
-            return false;
-    return true;
-}
-
 static const hero* troopOwner(int heroId, int player)
 {
     if (unsigned(heroId) >= kNumHeroes || !hasWallet(player))

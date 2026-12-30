@@ -15,7 +15,6 @@ bool banArtifact(int id);
 int cachedMithril(const NewmapCell* cell);
 bool prepareResourcePile(NewmapCell* cell);
 bool isMithrilPile(const NewmapCell* cell);
-extern i32 g_mapInMemory;
 int takeMithril(hero* who, NewmapCell* cell);
 void readLandmarks(NewfullMap& map);
 int innateSkill(const hero* who, int skill);

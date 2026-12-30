@@ -44,7 +44,7 @@ void startStack(const army& stack)
     if (!slot)
         return;
     sequence = sequence==INT_MAX ? 1 : sequence+1;
-    const BattleOrigin fresh = {sequence,-1,-1,false};
+    const BattleOrigin fresh = {sequence,-1,-1};
     *slot = fresh;
 }
 

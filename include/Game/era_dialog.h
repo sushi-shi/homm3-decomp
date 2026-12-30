@@ -10,7 +10,6 @@ void refreshHero();
 void refreshTown();
 void refreshDialog();
 void setMapWait(bool waiting);
-int boundedInput(const char* title, const char* prompt, int minimum, int maximum);
 bool validDialogPicture(int kind, int number);
 void addPicture(std::vector<type_dialog_resource>& pictures, int kind, int number);
 // Takes an empty line as an answer. Only Cancel returns false.

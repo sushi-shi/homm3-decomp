@@ -35,7 +35,6 @@ void applyChange(const Wallet& previous, const ResourceDelta& payment);
 int walletRows(const Wallet& previous, const ResourceDelta& payment);
 bool snapshotArmy(TroopSlot* slots, const hero& actor);
 bool snapshotArmy(TroopSlot* slots, const armyGroup& group);
-bool matchesArmy(const TroopSlot* slots, const armyGroup& group);
 
 // Prepare after the last modal. Only the offered slots can change. Validation
 // precedes memory reservation and applying never runs a script.
