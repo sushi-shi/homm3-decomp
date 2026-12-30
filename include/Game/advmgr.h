@@ -1088,7 +1088,7 @@ public:
     // scrolls, moves it a row.
     void ScrollListsWithWheel(const message& msg);
     // HD: the army shown in the status panel can be managed there.
-    // The slot marked for a swap, merge or split, or -1.
+    // The slot marked for a swap, merge or split, or NO_ARMY_SLOT.
     i32 BottomArmySelection() const { return m_bottomArmySlot; }
 
 private:
