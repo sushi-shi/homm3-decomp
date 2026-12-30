@@ -57,12 +57,17 @@ TPalette16* gGamePalette;
 //      +-------------------------+------------+
 //      |      unchanged          |   player   |
 //      +-------------------------+------------+
+const i32 PLAYER_COLORS = 32;
+const i32 PLAYER_FIRST_COLOR = PALETTE_COLOR_COUNT - PLAYER_COLORS;
+
 void SetPlayerPaletteColors(TPalette16& pal, i32 whichPlayer)
 {
-    memcpy(pal.Palette + 224, &gPlayerPalette->Palette[whichPlayer * 32],
-           32 * sizeof(pal.Palette[0]));
-    memcpy(pal.Palette32 + 224, &gPlayerPalette->Palette32[whichPlayer * 32],
-           32 * sizeof(pal.Palette32[0]));
+    memcpy(pal.Palette + PLAYER_FIRST_COLOR,
+           &gPlayerPalette->Palette[whichPlayer * PLAYER_COLORS],
+           PLAYER_COLORS * sizeof(pal.Palette[0]));
+    memcpy(pal.Palette32 + PLAYER_FIRST_COLOR,
+           &gPlayerPalette->Palette32[whichPlayer * PLAYER_COLORS],
+           PLAYER_COLORS * sizeof(pal.Palette32[0]));
 }
 
 void SetPlayerPaletteColors(TPalette24& pal, i32 whichPlayer)
@@ -127,7 +132,7 @@ static void DDCreatePrimary()
 {
     HRESULT result;
 
-    lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, 1);
+    lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, TRUE);
 
     // Release the clipper from a previous windowed session.
     if (lpClipper) {
@@ -212,7 +217,7 @@ static void DDInitGraphics()
 
     DDSetupClipper();
 
-    lpBackBuffer = DDCreateSurface(gScreen.width, gScreen.height, 0);
+    lpBackBuffer = DDCreateSurface(gScreen.width, gScreen.height, FALSE);
 
     DDCreateMouseSurfaces();
 }
@@ -394,7 +399,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
                      __FILE__, __LINE__);
     }
 
-    lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, 1);
+    lpFrontBuffer = DDCreateSurface(gScreen.width, gScreen.height, TRUE);
 
     // Reattach the clipper in a window or save the new full-screen setting.
     if (!gConfig.wc.bFullScreen) {
@@ -1227,7 +1232,7 @@ void CheckFullScreenMode()
     if (FullScreenModeAvailable())
         return;
     if (gpPresenter->DesktopShowsWindow()) {
-        gConfig.wc.bFullScreen = 0;
+        gConfig.wc.bFullScreen = FALSE;
         return;
     }
     char message[256];
