@@ -192,6 +192,13 @@ without HD never reads. It holds the Universities each team has visited
 by HD+ keep their visits here, and HD+ reads the ones written here; the
 turn clock such a save can hold is passed over.
 
+### Alt while loading
+
+Alt held while a saved game loads (not in a network game) gives the turn
+to the other of the first two players: red's turn becomes blue's, and
+blue's red's. Who is human stays as it was saved. A switch HD has without
+naming it.
+
 ### Restart
 
 - Restart in System Options, outside campaigns, needs the map's file: when
