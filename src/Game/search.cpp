@@ -388,8 +388,8 @@ bool searchArray::enter_trigger(const hero* current_hero,
     case WHIRLPOOL:
         if (search_type < const_AI_enemy_search)
             return false;
-        enter_lith(current_hero, gpGame->get_whirlpools(), WHIRLPOOL, 0,
-                   mapCell->extraInfo, cell, limit, search_type);
+        enter_lith(current_hero, gpGame->get_whirlpools(), WHIRLPOOL,
+                   WHIRLPOOL_COLOUR, mapCell->extraInfo, cell, limit, search_type);
         return false;
     case TOWN:
         if (search_type < const_AI_enemy_search)
