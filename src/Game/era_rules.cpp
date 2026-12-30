@@ -59,12 +59,12 @@ extern TSSkillTraits aSecSkillTable[kNumSecSkills];
 
 namespace Era {
 static bool s_flyBack[kNumCreatureAndSiegeWeaponTypes];
-static CreatureCombat s_combatTraits[kNumCreatureAndSiegeWeaponTypes];
+static CreatureDefinition s_definitions[kNumCreatureAndSiegeWeaponTypes];
 
-const CreatureCombat& combatTraits(int id)
+const CreatureDefinition& definitionOf(int id)
 {
-    static const CreatureCombat original = {0};
-    return unsigned(id) < kNumCreatureAndSiegeWeaponTypes ? s_combatTraits[id] : original;
+    static const CreatureDefinition original = {0};
+    return unsigned(id) < kNumCreatureAndSiegeWeaponTypes ? s_definitions[id] : original;
 }
 
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
@@ -89,7 +89,7 @@ static std::vector<SpecialtyText> s_specialtyTexts;
 void restoreTraits()
 {
     memset(s_flyBack, 0, sizeof(s_flyBack));
-    memset(s_combatTraits, 0, sizeof(s_combatTraits));
+    memset(s_definitions, 0, sizeof(s_definitions));
     resetRecipes();
     World::forgetTitles();
     while (g_textChanges) {
@@ -223,22 +223,10 @@ void flyBack(int id, bool on)
         s_flyBack[id] = on;
 }
 
-// The combat settings hold for a stack of this creature, also for the arrow
-// towers, whose numbers come from the town.
-static void configureCombat(int id)
+static int cell(const std::string& row, const char* name)
 {
-    Creature e = { id };
-    CreatureResult r = {{0}};
-    if (!emit(e, r))
-        return;
-    // The creature-cast command supplies one live army and one hex.
-    // Teleport and Sacrifice need an additional selection.
-    CombatCaster& caster = r.combat.caster;
-    if (caster.spell && (caster.spell < eSpellFirstCombatSpell || caster.spell >= kNumSpells ||
-        caster.spell == eSpellTeleport || caster.spell == eSpellSacrifice ||
-        !SpellTargetsASingleArmy(caster.spell, caster.rank)))
-        caster.spell = 0;
-    s_combatTraits[id] = r.combat;
+    const char* text = content(row + name);
+    return text ? atoi(text) : 0;
 }
 
 // What the features define about a creature comes after what they compute.
@@ -274,6 +262,19 @@ static void defineCreature(int id)
         const __int64 value = __int64(t.baseFightValue) * (10000 + atoi(rate)) / 10000;
         t.baseFightValue = value < 1 ? 1 : value > INT_MAX ? INT_MAX : int(value);
     }
+    CreatureDefinition& own = s_definitions[id];
+    own.spellImmune = cell(row, "spellImmune") != 0;
+    own.walksOverCorpse = cell(row, "walksOverCorpse") != 0;
+    own.teleports = cell(row, "teleports") != 0;
+    own.resistance = cell(row, "resistance");
+    own.massThreshold = cell(row, "massThreshold");
+    own.revivalTier = cell(row, "revivalTier");
+    own.resurrection = cell(row, "resurrection");
+    own.elementalGuard = cell(row, "elementalGuard");
+    own.drain = cell(row, "drain");
+    own.stare = cell(row, "stare");
+    own.lightning = cell(row, "lightning");
+    own.acid = cell(row, "acid");
 }
 
 void keepTraits()
@@ -296,8 +297,6 @@ void configureTraits()
         // The keep supplies the numbers of its own towers.
         if (i != eCreatureArrowTower)
             defineCreature(i);
-        if (handles(onCreature))
-            configureCombat(i);
     }
     configureMachines();
     applyArtifactRules();

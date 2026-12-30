@@ -7,6 +7,7 @@ local N = require("../api/numbers")
 local W = require("../api/world")
 local State = require("../api/state")
 local Rituals = require("../scenario/relic_rituals")
+local Traits = require("./combat_traits")
 local Lines = require("./rank_lines")
 local Ranks = require("./stack_ranks")
 local Numbers = require("./talent_numbers")
@@ -249,6 +250,7 @@ end
 local function before(e: E.Ordering, _: E.OrderingResult)
     local actor, target = e.stack, e.target
     if (e.order ~= "melee" and e.order ~= "shoot") or not actor or not target or e.battle.placement then return end
+    if e.order == "melee" then Traits.enrage(actor, actor:effect(spell.berserk)) end
     cast(e.battle, actor, target, "pJj")
 end
 
@@ -321,6 +323,7 @@ local function bite(battle: W.Battle, wolf: W.Stack, victim: W.Stack)
     if moon then
         wolf:show(effect.berserk)
         wolf:affect(spell.berserk, 2, 3)
+        Traits.enrage(wolf, 2)
     end
     if not canTurn(victim.creature) or not victim:is(trait.living) or not victim.alive then return end
     local chance = if moon then 40 else 20
@@ -341,8 +344,9 @@ local function thunder(actor: W.Stack): Lines.Line?
     return Lines.plain("k", spell.titanBolt, 25)
 end
 
-local function after(e: E.Attacked, _: E.AttackedResult)
+local function after(e: E.Attacked, r: E.AttackedResult)
     local battle, actor, target = e.battle, e.source, e.target
+    if Traits.struck(e) then r.silence = true end
     if battle.active == actor and actor.alive and target.alive then
         weapon(actor, target, e.ranged)
         impact(actor, target)

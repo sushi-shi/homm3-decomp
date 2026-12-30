@@ -1,81 +1,119 @@
 --!strict
-local E = require("../api/events")
+-- What single creatures of WoG do in a battle by their nature: spells that
+-- come with a blow, the souls of a Ghost, the ice of a Santa Gremlin and the
+-- rage of a Werewolf. Chances that the engine rolls itself, such as the life
+-- that a Blood Dragon drains, are definitions in creature_talents.json.
 local C = require("../api/catalog")
-local unit, spell = C.creature, C.spell
+local E = require("../api/events")
+local G = require("../api/game")
+local W = require("../api/world")
+local State = require("../api/state")
+local game, ui, unit, spell, trait, effect = W.game, W.ui, C.creature, C.spell, C.trait, C.effect
 
--- Age, Blind and Stone Gaze each use the normal comparison against 20
--- with a forty-sided die. The armor loss from acid needs no draw.
-local function contact(id: number, attack: E.StrikeSpell)
-    if id == unit.hellHydra then
-        attack.spell = spell.acidBreath
-        attack.armored = true
-        return
-    elseif id == unit.bloodDragon then
-        attack.living = true
-        attack.spell = spell.age
-    elseif id == unit.diamondDragon then
-        attack.preventReply = true
-        attack.spell = spell.blind
-    elseif id == unit.hellBaron then
-        attack.preventReply = true
-        attack.spell = spell.stoneGaze
-    else
-        return
-    end
-    attack.die = 40
-    attack.threshold = 20
+local emissaries = {unit.emissaryOfWar, unit.emissaryOfPeace, unit.emissaryOfMana, unit.emissaryOfLore}
+
+-- ------------------------------------------------- what comes with a blow
+
+-- Half of the blows of these carry a spell. Who is blinded or turned to stone
+-- does not strike back.
+type Touch = {read spell: number, read living: boolean, read silence: boolean}
+local touches: {[number]: Touch} = {
+    [unit.bloodDragon] = {spell = spell.age, living = true, silence = false},
+    [unit.diamondDragon] = {spell = spell.blind, living = false, silence = true},
+    [unit.hellBaron] = {spell = spell.stoneGaze, living = false, silence = true},
+}
+local function touch(source: W.Stack, target: W.Stack): boolean
+    local gift = touches[source.creature]
+    if not gift or (gift.living and not target:is(trait.living)) or G.roll(1, 40) > 20 then return false end
+    return source:cast(gift.spell, target.hex, 0, 3) and gift.silence
 end
 
-local function aftermath(id: number, attack: E.StrikeReward)
-    attack.ignoreClones = true
-    if id == unit.ghost then
-        attack.kind = "grow"
-        attack.growth = 1
-    elseif id == unit.bloodDragon then
-        attack.kind = "drain"
-        attack.die = 100
-        attack.threshold = 40
-    elseif id == unit.nightmare then
-        attack.kind = "stare"
-    elseif id == unit.lordOfThunder or id == unit.hellHydra then
-        -- A guaranteed hit still advances the battle's random stream.
-        attack.kind = if id == unit.lordOfThunder then "lightning" else "acid"
-        attack.die = 19
-        attack.threshold = 20
+-- The health that a blow takes closes the wound of a Ghost first. Then new
+-- Ghosts rise, no more than there were dead, and stay for good.
+local drainOne, drainMany, riseOne, riseMany = 362, 363, 364, 365
+local function devour(ghost: W.Stack, target: W.Stack, killed: number, lost: number)
+    local kind, health = game:creature(ghost.creature), ghost.health
+    if lost > 0 and kind and not target:is(trait.clone) and not target:is(trait.siege)
+        and target.creature ~= unit.ghost and not table.find(emissaries, target.creature) then
+        local gained = math.min(lost, killed * health + ghost.wound)
+        local rest = ghost.wound - gained
+        local souls = if rest < 0 then 1 + (-rest - 1) // health else 0
+        local before = ghost.count
+        if souls > 0 then
+            ghost.initial = math.max(ghost.initial, before + souls)
+            ghost.count = before + souls
+        end
+        ghost.wound = rest + souls * health
+        if gained > 0 then
+            local prey = game:creature(target.creature)
+            local victim = if not prey then target.name elseif target.count + killed == 1 then prey.name else prey.plural
+            local text = game:phrase(if before == 1 then drainOne else drainMany,
+                {if before == 1 then kind.name else kind.plural, tostring(gained), victim}) or ""
+            if souls == 1 then
+                text ..= game:phrase(riseOne, {}) or ""
+            elseif souls > 1 then
+                text ..= game:phrase(riseMany, {tostring(souls)}) or ""
+            end
+            ui:log(text)
+            ui:sound("DrainLif.wav")
+            ghost:show(effect.ghost)
+        end
+    end
+    ghost.initial = ghost.count
+end
+
+-- True if the target cannot strike back at this blow.
+local function struck(e: E.Attacked): boolean
+    if e.ranged or not e.source.alive then return false end
+    if e.source.creature == unit.ghost then devour(e.source, e.target, e.killed, e.lost) end
+    return e.target.alive and touch(e.source, e.target)
+end
+
+-- A Commander who shoots strikes twice in melee as well. The game lets only
+-- others do that.
+local function again(e: E.StackNumber, r: E.StackNumberResult)
+    local stack = e.stack
+    if stack.creature >= unit.paladinA and stack.creature <= unit.astralSpiritD
+        and stack:is(trait.shooter) and stack:is(trait.twoAttacks) then r.value += 1 end
+end
+
+-- ------------------------------------------------------- a Santa Gremlin
+
+-- Half of the Gremlins count for the power of the bolt. The odd one out may
+-- help.
+local function freeze(e: E.StackTurn, _: E.StackTurnResult)
+    local stack = e.stack
+    if stack.creature ~= unit.santaGremlin or stack.spell ~= spell.iceBolt then return end
+    local low, high = (stack.count - 1) // 2, stack.count // 2
+    stack.spellPower = if low == high then low else G.roll(low, high)
+end
+
+-- Called whenever a stack is formed or has taken another shape.
+local function arm(stack: W.Stack)
+    if stack.creature == unit.santaGremlin then
+        stack.spell = spell.iceBolt
+        stack.spellRank = 0
+        stack.spellPower = stack.count // 2
+    elseif stack.spell == spell.iceBolt then
+        stack.spell = -1
     end
 end
 
-local function creature(e: E.Creature, r: E.CreatureResult)
-    local combat = r.combat
-    local id = e.id
-    combat.critical = "total"
-    combat.luck = "total"
-    combat.shareLuck = true
-    combat.independentLuck = true
-    combat.badLuckRoll = 12
-    combat.badLuckPenalty = 50
-    combat.hourglass = "positive"
-    combat.ammoPerShot = true
-    combat.survivorsOnly = true
-    combat.minimumHit = 1
-    combat.scanArmy = true
-    combat.flyingChargePenalty = true
-    combat.doubleMelee = id >= unit.paladinA and id <= unit.astralSpiritD
-    combat.rage = if id == unit.werewolf then "retainMelee" else "existing"
+-- ------------------------------------------------------------ a Werewolf
 
-    local emissary = id >= unit.emissaryOfWar and id <= unit.emissaryOfLore
-    combat.teleport = emissary or id == unit.hellBaron
-    combat.deniesGrowth = emissary or id == unit.ghost
-    if id == unit.diamondDragon or id == unit.darknessDragon then combat.elementalGuard = 50 end
-    if id == unit.supremeArchangel then
-        combat.caster.resurrection = 100
-    elseif id == unit.santaGremlin then
-        combat.caster.spell = spell.iceBolt
-        combat.caster.rank = 0
-        combat.caster.powerDivisor = 2
-    end
-    contact(id, combat.contact)
-    aftermath(id, combat.after)
+-- A blow ends the Berserk of any stack. That of a Werewolf goes on, whether a
+-- hero or the full moon caused it.
+local fury = State.stack("talents.fury")
+local function enrage(stack: W.Stack, rounds: number)
+    if stack.creature == unit.werewolf then fury:set(stack, rounds) end
 end
 
-return table.freeze({creature = creature})
+local function rage(e: E.Ordered, _: E.OrderedResult)
+    local stack = e.stack
+    if not stack or not fury:on(stack) then return end
+    local rounds = fury:get(stack)
+    fury:set(stack, 0)
+    if stack.alive and stack:effect(spell.berserk) == 0 then stack:affect(spell.berserk, rounds, 3) end
+end
+
+return table.freeze({again = again, freeze = freeze, arm = arm, struck = struck, enrage = enrage, rage = rage})

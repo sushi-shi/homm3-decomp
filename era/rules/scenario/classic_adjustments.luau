@@ -104,10 +104,9 @@ local function ransom(e: E.HeroNumber, r: E.HeroNumberResult)
     r.value = G.measure("cost", 0, {high = 100})
 end
 
-local function combat(_e: E.Creature, r: E.CreatureResult)
-    r.combat.readyReplies = true
-    r.combat.damageFloor = 4
-    r.combat.throughLevel = 867
+-- Machines and stacks that have lost their wits do not strike back.
+local function ready(e: E.StackNumber, r: E.StackNumberResult)
+    if e.stack:is(C.trait.siege) or e.stack.disabled then r.value = 0 end
 end
 
 local function auras(_: E.Configuring, _r: E.ConfiguringResult)
@@ -169,6 +168,6 @@ return table.freeze({
     rebuilt = rebuilt,
     firstBands = firstBands, dailyBands = dailyBands, lowerBow = lowerBow, raiseBow = raiseBow, ransom = ransom,
     darkness = darkness, repairs = repairs,
-    auras = auras,  tactics = tactics, combat = combat,
+    auras = auras,  tactics = tactics, ready = ready,
     guarded = guarded, sword = sword, battles = battles, keymaster = keymaster, guildCount = guildCount,
 })

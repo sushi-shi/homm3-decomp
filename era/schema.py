@@ -204,37 +204,6 @@ event("Ready", dict(loading=bool), dict())
 
 creatureId = Range(-1, 196)
 stat = Range(0, 1000)
-# A creature's battle defaults are chosen alongside the roster. They
-# apply to stacks created with custom traits as well as native troops.
-slayerTarget = Choice("unchanged immune basic advanced expert")
-damageScope = Choice("base total disabled")
-attackRage = Choice("clear existing retainMelee retain")
-hourglassScope = Choice("all positive none")
-strikeSpell = record("StrikeSpell", spell=Range(0,80), die=stat, threshold=stat,
-                     living=bool, armored=bool, preventReply=bool)
-strikeOutcome = Choice("stock drain grow stare lightning acid none")
-strikeReward = record("StrikeReward", kind=strikeOutcome, die=stat, threshold=stat,
-                      growth=stat, ignoreClones=bool)
-# Resurrection supplies HP per troop. A fixed spell can use the whole
-# count for power or roll between (count-1)//divisor and count//divisor.
-combatCaster = record("CombatCaster", resurrection=stat, spell=Range(0,69), rank=mastery,
-                      powerDivisor=stat)
-# The Orb of Vulnerability suppresses "spellImmune", but innateResistance
-# applies even under the Orb. A mass spell needs a chance of at least
-# massThreshold percent. A zero revivalTier imposes no tier limit on whom
-# the creature raises. "walksOverCorpse": it can move onto a corpse in place of
-# raising it. The definitions of a feature set these five.
-creatureCombat = record("CreatureCombat", slayer=slayerTarget, critical=damageScope, luck=damageScope,
-                        hourglass=hourglassScope, independentLuck=bool, badLuckRoll=stat,
-                        badLuckPenalty=Range(0,100), shareLuck=bool, rage=attackRage,
-                        ammoPerShot=bool, doubleMelee=bool, readyReplies=bool,
-                        damageFloor=Range(0,100), throughLevel=amount, minimumHit=stat,
-                        flyingChargePenalty=bool, survivorsOnly=bool, teleport=bool, scanArmy=bool,
-                        elementalGuard=Range(0,100), deniesGrowth=bool, contact=strikeSpell,
-                        after=strikeReward, caster=combatCaster,
-                        spellImmune=bool, walksOverCorpse=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
-                        revivalTier=Range(0,8))
-event("Creature", dict(id=creatureId), dict(combat=creatureCombat))
 # Inventory positions are absolute. Empty slots have item -1 and only scrolls have a spell.
 itemSlot = record("ItemSlot", item=Range(-1,170), spell=Range(-1,69))
 # Parallel arrays avoid allocating 83 nested tables for every turn listener.
@@ -747,15 +716,15 @@ event("Performing", dict(battle=theBattle, stack=aStack, target=aStack, alternat
       dict(handled=bool))
 # One blow or volley: "attack" by order, "preempt" before it, "reply" to it
 # or an "extra" one. "strike" counts them and "hex" is where it is aimed.
-# "landed" means it cost health and "base" is the damage that was rolled,
-# before all bonuses. "silence" keeps the target from striking back.
+# "landed" means it cost health, "lost" how much, and "base" is the damage that
+# was rolled, before all bonuses. "silence" keeps the target from striking back.
 blowRole = Choice("attack preempt reply extra")
 event("Attacking", dict(battle=theBattle, source=aStack, target=aStack, hex=Range(0,186), ranged=bool,
                         role=blowRole, strike=stock), dict())
 # The keep or a tower of a town shoots, before the shot counts.
 event("TowerShot", dict(battle=theBattle, target=aStack), dict())
 event("Attacked", dict(battle=theBattle, source=aStack, target=aStack, ranged=bool,
-                       role=blowRole, strike=stock, killed=stock, landed=bool, base=stock), dict(silence=bool))
+                       role=blowRole, strike=stock, killed=stock, lost=stock, landed=bool, base=stock), dict(silence=bool))
 # Damage of a blow, a shot or a spell, once for each stack it reaches.
 # "magic" tells a spell from a blow. Then "source" is the stack that casts it
 # by order. "beside" is a stack that the order was not aimed at. "base" is the
@@ -1400,8 +1369,6 @@ def choice_prefixes():
                            ("ItemGain", itemGain),
                            ("TownNumber", townNumber),
                            ("ArmyRole", armyRole),
-                           ("SlayerTarget", slayerTarget), ("DamageScope", damageScope), ("AttackRage", attackRage),
-                           ("HourglassScope", hourglassScope), ("StrikeOutcome", strikeOutcome),
                            ("EffectPhase", effectPhase), ("EffectOp", effectOp),))
 
 

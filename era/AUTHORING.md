@@ -504,6 +504,13 @@ my_mod/
   several features set, the largest number wins. Other competing
   assignments must agree. See [the definitions](native/definitions.cpp) and
   [creature examples](rules/battle/beasts.json).
+* A creature in `creatures` can have the gifts that the game gives to one kind
+  alone: `drain`, `stare`, `lightning` and `acid` are the chances in percent of
+  the Vampire Lord's, the Mighty Gorgon's, the Thunderbird's and the Rust
+  Dragon's blow, `resurrection` is the health that each of them raises as an
+  Archangel does, and `teleports` lets it move like a Devil. `resistance` and
+  `spellImmune` hold against magic, `elementalGuard` against Magic Elementals.
+  See [creature_talents.json](rules/battle/creature_talents.json).
 * `artifacts` and `spells` in `definitions` ban things from the maps of the
   game, see [restrictions.json](rules/world/restrictions.json). A banned
   spell names the one a hero starts with instead. `spells.only` limits the

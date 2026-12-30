@@ -18,6 +18,12 @@ badLuck	limit	-	-	army.cpp:CheckLuck armygrp.cpp:GetArmyLuck
 moraleTop	limit	-	-	era.cpp:goodMorale	
 moraleRoll	limit	-	-	era.cpp:goodMorale	
 badMoraleRoll	limit	-	-	cmbtmgr.cpp:CheckApplyBadMorale	
+badLuckRoll	limit	-	-	army.cpp:CheckLuck	unbuilt, unseen in play
+badLuckPenalty	limit	-	-	army.cpp:ComputeAttackerDamageReduction	unbuilt, unseen in play
+sharedLuck	limit	-	-	army.cpp:CheckLuck,range_attack,do_attack,DamageEnemy	unbuilt, unseen in play
+doubledBonus	limit	-	-	army.cpp:computeAttackerBonus,ComputeAttackerDamageBonuses,adjust_damage	How the game's own luck and double damage count. unbuilt, unseen in play
+hourglassSpares	limit	-	-	army.cpp:SetLuck	What the game's own artifact does. unbuilt, unseen in play
+armorFloor	limit	-	-	army.cpp:ComputeDefenderDamageReduction	unbuilt, unseen in play
 leastStacks	limit	-	-	armygrp.cpp:SplitArmy era_world_town.cpp:townAbandon henchman_recruitment.luau hero.cpp:WindowHandler swapmgr.cpp:ViewMon,SwapMons townmgr.cpp:SetArmyCommand,DoCommand,MoveHeroFromGarrison	The march of a hero without troops is a rule on HeroNumber.
 tavernPreview	interface	-	-	hero.cpp:WindowHandler townmgr.cpp:WindowHandler	
 artifactInfo	interface	-	-	advmgr.cpp:QuickInfo	
@@ -73,6 +79,7 @@ artifactPicker	interface	-	-	era_picker.cpp:pickerOn
 backpackArrows	interface	-	-	era_buttons.cpp:backpackArrows	
 shortMessages	interface	-	-	events.cpp:RecruitAtDwelling,DoEventMine	
 engineRepairs	repair	-	-	armygrp.cpp:get_creature_value drawing.cpp:get_estimated_damage dwelling_stocks.luau era_ranks.cpp:bonuses hero.cpp:get_primary_skill_total spells.cpp:InitiateSpell,find_demonic_resurrection_target game.cpp:GetNewHeroId era_repairs.cpp:regainTurn,waterBattle,combatClamp,blockVisit,chargeDimensionDoor,limitExperience	Corrections of single lines of the game that no rule would vary. unbuilt, unseen in play
+battleRepairs	repair	-	-	army.cpp:range_attack,do_post_attack,do_attack,DamageEnemy,attack_wall,cast_enchanter_spell	Corrections of single lines of the game in battle, for every pack with the shared rules. engineRepairs comes with a feature. unbuilt, unseen in play
 buildingHints	interface	-	-	era_town_marks.cpp:mapMark,markScreenTowns,markOverviewTowns,markPicture	
 multiplayerCheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode	
 combatSpeed	interface	-	-	era_repairs.cpp:checkSpeed	

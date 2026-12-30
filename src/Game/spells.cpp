@@ -3379,7 +3379,7 @@ void combatManager::SetMassSpellInfluence(const hero* casting_hero, SpellID spel
     for (i32 side = 0; side < NUM_SIDES; side++) {
         for (i32 i = 0; i < numArmies[side]; i++) {
             army* target = &Armies[side][i];
-            const int minimum = Era::combatTraits(target->armyType).massThreshold;
+            const int minimum = Era::definitionOf(target->armyType).massThreshold;
             if (!target->spellInfluence[eSpellHypnotize]
                 && SpellCastWorks(spell, casting_side, target, false,
                                   creature_spell)
@@ -4286,7 +4286,7 @@ double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
             const army* caster = get_current_army();
             // The same limits apply when the selection outline is gone,
             // including resolution and quick battles. Levels start at zero.
-            const int tier = Era::combatTraits(caster->armyType).revivalTier;
+            const int tier = Era::definitionOf(caster->armyType).revivalTier;
             if (tier && target_army->sMonInfo.level >= tier)
                 return 0.0f;
             const i32 power = caster->resurrection_power();

@@ -90,8 +90,8 @@ local function machines(_: E.Configuring, _r: E.ConfiguringResult)
 end
 
 -- Class artillery resolves its own bonuses during the hit.
-local function artillery(e: E.Creature, r: E.CreatureResult)
-    if e.id == C.creature.ballista then r.combat.critical = "disabled" end
+local function artillery(e: E.StackNumber, r: E.StackNumberResult)
+    if e.stack.creature == C.creature.ballista then r.value = 0 end
 end
 
 -- Slot zero keeps the hero's usual undead creature.

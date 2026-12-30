@@ -35,9 +35,9 @@
       ],
       "SpellReaches": {"rule": "spell_casting.reflect", "priority": -100, "when": {"caster": "hero"}},
       "Damaging": {"rule": "spell_casting.finishingBlow", "priority": -20000, "when": {"magic": false}},
-      "Creature": "spell_casting.slayerTargets",
       "StackNumber": {"rule": "spell_casting.cloneArmor", "priority": -726, "when": {"number": "armor"}},
       "Configuring": [
+        {"rule": "spell_casting.slayerTargets", "priority": -1000},
         {"rule": "spell_casting.slayerText", "priority": -10000},
         {"rule": "spell_ledger.define", "priority": -4000}
       ]

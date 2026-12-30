@@ -119,24 +119,13 @@ void banks(Book::Content& to,const Rules::Session& s,const Node& root)
     }
 }
 
-// "traits" holds the numbers that only rules give a meaning.
+// "traits" holds the numbers that only rules give a meaning. The engine reads
+// the other fields from the content, see defineCreature in era_rules.cpp.
 constexpr std::initializer_list<std::string_view> creatureFields = {
     "traits","faction","alive","morale","freeAttack","returnAfterAttack","undead","dragon","twice","fireImmune",
-    "noMeleePenalty","fightRate","tier","shots","shooter","spellImmune","walksOverCorpse","resistance","massThreshold","revivalTier"
+    "noMeleePenalty","fightRate","tier","shots","shooter","spellImmune","walksOverCorpse","resistance","massThreshold","revivalTier",
+    "teleports","resurrection","elementalGuard","drain","stare","lightning","acid"
 };
-
-// How it fights. The engine reads the other fields from the content, see
-// defineCreature in era_rules.cpp.
-void creatureTraits(const Book& b, const Creature& e, CreatureResult& r)
-{
-    if (!b.data.traits.count(e.id)) return;
-    const auto set = [&](int& v,const char* key) { v = b.trait(e.id,key,v); };
-    set(r.combat.spellImmune,"spellImmune");
-    set(r.combat.walksOverCorpse,"walksOverCorpse");
-    set(r.combat.innateResistance,"resistance");
-    set(r.combat.massThreshold,"massThreshold");
-    set(r.combat.revivalTier,"revivalTier");
-}
 
 const auto& fields(const Node& n)
 {
@@ -286,7 +275,9 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
                         next=Rules::lookup(towns,attribute.string(),"faction");
                         if (next==9) next=-1;
                     } else if (field=="fightRate") next=attribute.integer(-9900,100000);
-                    else if (field=="resistance" || field=="massThreshold") next=attribute.integer(0,100);
+                    else if (field=="resistance" || field=="massThreshold" || field=="elementalGuard" || field=="drain" ||
+                             field=="stare" || field=="lightning" || field=="acid") next=attribute.integer(0,100);
+                    else if (field=="resurrection") next=attribute.integer(0,1000);
                     else if (field=="revivalTier") next=attribute.integer(0,8);
                     else if (field=="tier") next=attribute.integer(1,7)-1;
                     else if (field=="shots") next=attribute.integer(0,1000);
@@ -304,11 +295,5 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
             }
         }
     }
-}
-
-void definitions(Book& b)
-{
-    const auto& d=b.data;
-    if (!d.traits.empty()) b.add("traits",creatureTraits);
 }
 }

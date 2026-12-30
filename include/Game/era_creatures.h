@@ -4,8 +4,21 @@
 #include "armygrp.h"
 
 namespace Era {
-struct CreatureCombat;
-const CreatureCombat& combatTraits(int id);
+// What the definitions of the features say about a creature beside its row in
+// the table of the game, see era/AUTHORING.md. The Orb of Vulnerability lifts
+// "spellImmune" but not "resistance". A mass spell needs a chance of at least
+// "massThreshold" percent, and creatures of a tier from "revivalTier" on
+// cannot be raised by this one, 0 for no limit. "walksOverCorpse" lets it go
+// to a corpse instead of raising it. It raises "resurrection" health for each
+// of its own. The last four are the chances in percent of a blow that drains
+// life, stares to death, calls lightning or burns with acid.
+struct CreatureDefinition {
+    bool spellImmune, walksOverCorpse, teleports;
+    int resistance, massThreshold, revivalTier, resurrection;
+    int elementalGuard;   // percent less from Magic Elementals
+    int drain, stare, lightning, acid;
+};
+const CreatureDefinition& definitionOf(int id);
 
 inline bool isDevil(int id)
 {

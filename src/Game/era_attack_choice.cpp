@@ -298,7 +298,7 @@ void offerAttacks(combatManager& battle, bool afterSpell)
         if (target) {
             // A movement alternative can replace ordinary melee in the
             // cycle. An explicit melee binding or a stack order keeps it.
-            const bool move = cycling && combatTraits(type).walksOverCorpse && who->can_cast_resurrect();
+            const bool move = cycling && definitionOf(type).walksOverCorpse && who->can_cast_resurrect();
             if (move)
                 offer(CastAttack, MoveOnly);
             if (!move || preference != AnyAttack || setting(World::SettingAttackDigits))

@@ -486,7 +486,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
         // Continue with creature and hero resistance.
         break;
     }
-    const Era::CreatureCombat& magic = Era::combatTraits(target_army_type);
+    const Era::CreatureDefinition& magic = Era::definitionOf(target_army_type);
     chance = 1.0f;
     if (!(casting_hero
             && casting_hero->IsWieldingArtifact(eArtifactOrbOfVulnerability))
@@ -557,8 +557,8 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
     }
     // This part of resistance survives either Orb and applies to
     // off-field estimates that only know the creature type.
-    if (magic.innateResistance)
-        chance -= magic.innateResistance / 100.0f;
+    if (magic.resistance)
+        chance -= magic.resistance / 100.0f;
     if (chance < 0.0f)
         chance = 0.0f;
     return chance;

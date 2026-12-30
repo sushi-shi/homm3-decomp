@@ -3,6 +3,7 @@ local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local W = require("../api/world")
+local Traits = require("./combat_traits")
 local Lines = require("./rank_lines")
 local Ranks = require("./stack_ranks")
 local Training = require("./troop_training")
@@ -237,8 +238,15 @@ local function abilities(stack: W.Stack)
     for _, gift in ipairs(granted) do stack:mark(gift.what, Lines.flag(f.lines, f.rank, gift.letter) == 1) end
 end
 
-local function formed(e: E.StackFormed, _: E.StackFormedResult) abilities(e.stack) end
-local function entered(e: E.StackEntered, _: E.StackEnteredResult) abilities(e.stack) end
+local function formed(e: E.StackFormed, _: E.StackFormedResult)
+    Traits.arm(e.stack)
+    abilities(e.stack)
+end
+
+local function entered(e: E.StackEntered, _: E.StackEnteredResult)
+    Traits.arm(e.stack)
+    abilities(e.stack)
+end
 
 return table.freeze({
     armor = armor, hatred = hatred, stare = stare, doubleBlow = doubleBlow, parry = parry, answers = answers,

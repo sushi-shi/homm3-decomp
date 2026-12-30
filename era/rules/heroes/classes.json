@@ -513,7 +513,7 @@
         {"rule": "career_gear.describe", "priority": -10000},
         {"rule": "class_spell_table.define", "priority": -4000}
       ],
-      "Creature": "career_skills.artillery"
+      "StackNumber": {"rule": "career_skills.artillery", "when": {"number": "doubleBlow"}}
     },
     "bindings": [
       {"rule":"classes_rates.progression","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]},

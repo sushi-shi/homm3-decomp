@@ -84,10 +84,7 @@ local function limit(e: E.Ordered, _: E.OrderedResult)
     for side = 0, 1 do
         local stack = Henchmen.stack(e.battle, side)
         if not stack or stack.count <= most then continue end
-        -- Souls make a stack larger than it was at first.
-        stack.initial = math.max(stack.initial, stack.count)
         stack.count = most
-        stack.initial = most
         stack.wound = 0
     end
 end

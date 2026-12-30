@@ -540,7 +540,7 @@ void towerShot(const army& target)
         emit(e, r);
 }
 
-bool attacked(const army& source, const army& target, bool ranged, int killed, int landedBase)
+bool attacked(const army& source, const army& target, bool ranged, int killed, int lost, int landedBase)
 {
     if (!battleOpen() || !handles(onAttacked))
         return false;
@@ -552,6 +552,7 @@ bool attacked(const army& source, const army& target, bool ranged, int killed, i
     e.role = blow ? int(blow->role) : int(StrikeOrdinary);
     e.strike = blow ? blow->ordinal : 1;
     e.killed = max(0, killed);
+    e.lost = max(0, lost);
     e.landed = landedBase > 0;
     e.base = max(0, landedBase);
     AttackedResult r = {0};

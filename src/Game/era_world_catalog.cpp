@@ -336,7 +336,8 @@ int creatureGrant(TCreatureTypeTraits& self, Call& c)
         creatureImmuneToMindSpells | creatureNoMeleePenalty | creatureImmuneToFireSpells | creatureTwoAttacks |
         creatureFreeAttack | creatureNoMorale | creatureUndead | creatureMultiHeaded;
     // Shape and kind belong to the row of the scenario.
-    static const unsigned shape = creatureDoubleWide | creatureShootingArmy | creatureKing1 | creatureDragon;
+    static const unsigned shape = creatureDoubleWide | creatureShootingArmy | creatureKing1 | creatureKing2 |
+        creatureKing3 | creatureDragon;
     const unsigned bit = unsigned(c.args[0]) < 32 ? 1u << c.args[0] : 0;
     if (beingConfigured() && c.args[0] == TraitReturns) {
         flyBack(c.id, c.args[1] != 0);

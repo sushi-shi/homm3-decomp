@@ -259,6 +259,12 @@ limit("badLuck", 0, 12, 3, "Lowest luck of a stack, as a positive number.")
 limit("moraleTop", 0, 24, 0, "Highest morale that counts against that die.")
 limit("moraleRoll", 0, 100, 0, "The die for good morale, which strikes on a roll up to the morale. 0 for the game's own.")
 limit("badMoraleRoll", 0, 100, 0, "The die for bad morale, 0 for the game's own.")
+limit("badLuckRoll", 0, 100, 0, "The die for bad luck, which strikes on a roll up to the bad luck. 0 for none.")
+limit("badLuckPenalty", 0, 100, 0, "Percent of the damage that a stroke of bad luck costs.")
+switch("sharedLuck", "Troops without a hero can be lucky too, and one roll of luck holds for all that a blow strikes.")
+switch("doubledBonus", "Luck and a critical hit double a blow with all its bonuses, not only its base.")
+switch("hourglassSpares", "The Hourglass of the Evil Hour takes only good luck away.")
+limit("armorFloor", 0, 100, 0, "The least percentage of damage that the Armorer skill lets through, 0 for the game's own.")
 limit("leastStacks", 0, 1, 1, "How many stacks a hero has to keep, as well as a town that sends its hero out.")
 # Screens and dialogs
 switch("tavernPreview", "A click on a hero in the tavern opens the hero screen.")
@@ -371,6 +377,9 @@ switch("artifactPicker", "The middle mouse button on a place of a hero shows wha
 switch("backpackArrows", "Both arrows of the backpack answer a click even if it is empty.")
 switch("shortMessages", "No message for creatures that join for free, and the same question at every guarded mine.")
 switch("engineRepairs", "Mistakes of the game itself are corrected, see `engineRepairs` in era_repairs.h for the list.")
+switch("battleRepairs", "Mistakes of the game in battle are corrected. Every volley and every shot at a wall needs ammunition, a "
+       "stack that falls while it strikes does nothing more, a blow that is held off wakes nobody, clones give no "
+       "life to a Vampire Lord, and an Enchanter looks at every stack for a target.")
 switch("buildingHints", "Marks beside the list of towns show which can still build.")
 switch("multiplayerCheats", "Hot seat games accept cheat codes as well.")
 limit("combatSpeed", 0, 9, 0, "Highest speed setting of battles, 0 for no limit.")

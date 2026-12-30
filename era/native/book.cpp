@@ -210,12 +210,10 @@ int Book::measure(const char* feature, Metric stat, int base, int rank, int leve
     return value;
 }
 
-void definitions(Book&);
 void development(Book&);
 
 void Book::link()
 {
-    definitions(*this);
     development(*this);
     // Highest priority first. Ties follow stable feature identity and
     // declaration order, independent of how the user sorted a profile.

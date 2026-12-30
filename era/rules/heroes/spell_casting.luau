@@ -71,9 +71,16 @@ local function slayerLimit(base: number): number
     return G.measure("limit", base, {high = 100})
 end
 
--- Use the lowest Slayer band for every stack, including the AI's forecasts.
-local function slayerTargets(_e: E.Creature, r: E.CreatureResult)
-    r.combat.slayer = "basic"
+-- Even the lowest rank of Slayer works against every creature, also in what
+-- the computer expects of it.
+local function slayerTargets(_e: E.Configuring, _r: E.ConfiguringResult)
+    for id = 0, C.creature.dracolich do
+        local kind = W.game:creature(id) or W.game:machine(id)
+        if not kind then continue end
+        kind:grant(C.trait.king1, true)
+        kind:grant(C.trait.king2, false)
+        kind:grant(C.trait.king3, false)
+    end
 end
 
 local function cloneArmor(e: E.StackNumber, r: E.StackNumberResult)
