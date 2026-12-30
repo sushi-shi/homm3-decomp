@@ -9807,8 +9807,8 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
                 description,
                 // Retail bug: the town named is the one numbered like the
                 // player (red castle, blue rampart, ...), not the town
-                // chosen.
-                g_rmgTownNames[index]);
+                // chosen. HD+ names the town chosen.
+                g_rmgTownNames[m_hdPlusRules ? m_townChoices[index] : index]);
         }
     }
 
