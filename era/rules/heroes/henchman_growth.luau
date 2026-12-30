@@ -77,7 +77,7 @@ local function stats(e: E.HenchStats, r: E.HenchStatsResult)
     r.health = G.measure("health", growth(e.health, 0, damage), { high = 1000000 })
     local tactics = e.tactics
     if e.deploying then
-        tactics = if e.tacticsSpeed then e.tactics - e.enemyTactics else 0
+        tactics = if G.enabled("forced_march") then e.tactics - e.enemyTactics else 0
         -- Begin in front of the first stack. In a bank, defender stack
         -- three holds hex 2 and the attacker starts in the center.
         if e.side == 1 then

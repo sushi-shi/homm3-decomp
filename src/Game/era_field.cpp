@@ -83,11 +83,12 @@ FieldSkills::FieldSkills()
 
 void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defense)
 {
-    const bool clear=replaceTactics();
-    if (left && (clear || rates(left->SSLevel[eSecSkillBattleTactics]).clearPlacement))
-        left->formation&=~hero::PlacementFormation;
-    if (right && (clear || rates(right->SSLevel[eSecSkillBattleTactics]).clearPlacement))
-        right->formation&=~hero::PlacementFormation;
+    if (replaceTactics()) {
+        if (left)
+            left->formation&=~hero::PlacementFormation;
+        if (right)
+            right->formation&=~hero::PlacementFormation;
+    }
     if (plugins())
         clearCare();
     if (handles(onBattleTraining) || handles(onBattleReward))

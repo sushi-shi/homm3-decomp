@@ -317,7 +317,6 @@ static bool henchValues(hero* who,HenchStatsResult& r,bool human,int tactics,boo
         e.wide = (t.attributes & creatureDoubleWide)!=0;
         e.fortified = battle->fortificationLevel>eFortificationNone;
         e.defenderAtTwo = battle->cell[2].armyGroup>0;
-        e.tacticsSpeed = replaceTactics();
         e.tactics = who->SSLevel[eSecSkillBattleTactics];
         const hero* enemy = battle->Heroes[1-side];
         if (enemy)

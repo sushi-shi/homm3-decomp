@@ -692,7 +692,6 @@ void readInstructions()
 void mapComplete()
 {
     joinWarfare(true);
-    careerRates();
 }
 
 // The rules on MapPrepared run between these steps. The numbers are the

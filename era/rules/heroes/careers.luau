@@ -55,6 +55,8 @@ return table.freeze({
     rank = lasting("careers.rank", 28),
     -- The tracks the hero chose: 1 Warrior, 2 Mage, 4 Adventurer or two of them.
     path = State.hero("careers.path"),
+    -- What the hero raises by choice, 0 for the usual creature.
+    undead = State.hero("careers.undead"),
     -- Rank 0 to 3 of each improvement a hero has given to the war machines.
     machine = row("careers.machine", 24),
     -- What a scout has learned, in percent: spell strength, spell damage, the

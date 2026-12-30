@@ -180,7 +180,20 @@ local function solo(e: E.HeroNumber, r: E.HeroNumberResult)
     if e.hero and #e.hero.army.troops == 0 then r.value = 3 end
 end
 
+-- What the features on single skills say in their definitions.
+local function installRates()
+    for id = 0, 27 do
+        for rank = 1, 5 do
+            local amount = G.skillRate(id, math.min(rank, 3), -1)
+            if amount > 0 then W.game.rules:skillPower(id, rank, amount) end
+        end
+    end
+end
+local function skillRates(_: E.MapPrepared, _r: E.MapPreparedResult) installRates() end
+local function loadedRates(_: E.Ready, _r: E.ReadyResult) installRates() end
+
 return table.freeze({
+    skillRates = skillRates, loadedRates = loadedRates,
     solo = solo,
     construct = construct,
     endow = endow,

@@ -113,28 +113,6 @@ void snapshotGear(const hero* h,GearDetails& gear)
             gear.healed=max(0,read(TentHealed,side));
 }
 
-// An upgrade remains on the hero when a machine is lost. Each benefit
-// selects its own rank and can require a currently equipped machine.
-static const SkillRulesResult* supplies(const hero* h,const SupplySource& source)
-{
-    if (!h || unsigned(h->id)>=kNumHeroes || !handles(onSkillRules) ||
-        (source.machine && !machineAmount(h,source.machine-1)))
-        return NULL;
-    return &rates(upgradeRank(h,source.upgrade));
-}
-
-int supplyDistance(const hero* h)
-{
-    const SkillRulesResult* rank=eligible(h) ? supplies(h,rates(0).movementSource) : NULL;
-    return rank ? rank->movementSupplies : 0;
-}
-
-int supplyMana(const hero* h)
-{
-    const SkillRulesResult* rank=supplies(h,rates(0).manaSource);
-    return rank ? rank->manaSupplies : 0;
-}
-
 // 13609 nobody has healed anybody yet.
 void clearCare()
 {

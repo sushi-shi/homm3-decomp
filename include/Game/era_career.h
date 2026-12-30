@@ -10,9 +10,10 @@ struct Career;
 struct ClassFacts;
 void snapshotClassFacts(const hero& h, ClassFacts& facts);
 struct Adventurer;
-struct SkillRulesResult;
-const SkillRulesResult& rates(int rank);
 void adventurer(const hero* who, Adventurer& info);
+// What the ranks of the skills give for this scenario, see `rules:skillPower`.
+void plainSkillPower();
+bool setSkillPower(int skill, int rank, int amount);
 int skillValue(const hero* h, int skill, int original);
 float skillPercent(const hero* h, int skill, float original);
 float skillSpecialty();
@@ -23,7 +24,6 @@ int learnLevel(const hero* who);
 int raisedCreature(const hero* h, int original);
 float raisingFactor(const hero* h, float power);
 bool chooseUndead(hero* h);
-bool deployTactics();
 enum { kMaxCareerPath=255 };
 enum CareerField {
     ChosenPath=28, DelayedChoice, ActivePath=31, ActiveLevel,
@@ -59,7 +59,6 @@ int careerValue(int id, int field);
 void setCareerValue(int id, int field, int n);
 void countCareer(int id, int field, int n);
 void resetCareer(int id);
-void careerRates();
 void classTemplates(bool restore);
 void tableHeroes();
 int skillRank(const hero* who, int skill);

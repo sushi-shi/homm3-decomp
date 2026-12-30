@@ -511,43 +511,21 @@ int primaryRoom(const hero* who, int primary, int limit)
 
 // These percentages enter the ordinary floating-point calculation at
 // the same point as their town and artifact bonuses.
-float necromancyGrail(const hero& who)
-{
-    if (!handles(onSkillRules))
-        return 0.2f;
-    return (20 + rates(skillRank(&who, eSecSkillNecromancy)).extraGrail) / 100.0f;
-}
+float necromancyGrail(const hero&) { return setting(World::SettingGrailNecromancy) / 100.0f; }
+float elementalOrb(const hero&) { return (100 + setting(World::SettingOrbPower)) / 100.0f; }
 
-float elementalOrb(const hero& who)
+// Of a secondary skill the amount is the new total, of a spell it is what the
+// specialty adds.
+int specialtyAmount(const hero& who, int base, int ordinary, int)
 {
-    if (!handles(onSkillRules))
-        return 1.5f;
-    return (150 + rates(skillRank(&who, eSecSkillSorcery)).extraOrb) / 100.0f;
-}
-
-// Level-dependent specialties share a projection. For a secondary skill
-// the amount is the new total, for a spell it is the bonus alone.
-int specialtyAmount(const hero& who, int base, int ordinary, int targetLevel)
-{
-    if (!handles(onSkillRules) || unsigned(who.id) >= kNumHeroes)
+    if (unsigned(who.id) >= kNumHeroes)
         return ordinary;
     const THeroSpecificAbility& ability = akHeroSpecificAbilities[who.id];
-    SkillRules e = {0, SkillContextSpecialty};
-    e.level = who.Level;
-    e.ability = ability.m_type;
-    e.subject = ability.m_subject;
-    e.targetLevel = targetLevel;
-    e.base = base;
-    if (e.ability == eHeroAbilitySecondarySkill && unsigned(e.subject) < kNumSecSkills)
-        e.rank = skillRank(&who, e.subject);
-    SkillRulesResult r = {{0}};
-    r.specialtyAmount = ordinary;
-    if (!emit(e, r))
-        return ordinary;
-    if (e.ability == eHeroAbilitySecondarySkill)
-        return unsigned(r.specialtyAmount) <= 1000000 ? r.specialtyAmount : ordinary;
-    const __int64 sum = (__int64)base + r.specialtyAmount;
-    return sum >= INT_MIN && sum <= INT_MAX ? r.specialtyAmount : ordinary;
+    const int amount = heroNumber(HeroNumberSpecialty, &who, ordinary, base, ability.m_subject);
+    if (ability.m_type == eHeroAbilitySecondarySkill)
+        return unsigned(amount) <= 1000000 ? amount : ordinary;
+    const __int64 sum = (__int64)base + amount;
+    return sum >= INT_MIN && sum <= INT_MAX ? amount : ordinary;
 }
 
 int specialtyAmount(const hero& who, int base)

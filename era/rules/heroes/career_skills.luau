@@ -100,11 +100,38 @@ local function canRaise(rank: number, index: number): boolean
     return index >= 1 and index <= #undead and rank >= math.min(5, index + 2)
 end
 
+-- The choice of a hero, 0 without one. A rank that is lost takes it along.
+local function chosenUndead(hero: W.Hero): number
+    local index = Careers.undead:get(hero)
+    return if A.enabled(A.UndeadChoices) and canRaise(hero:rank(skill.necromancy), index) then index else 0
+end
+
+local function usualUndead(hero: W.Hero): number
+    if not hero:wears(item.cloakOfTheUndeadKing) then return C.creature.skeleton end
+    local rank = hero:rank(skill.necromancy)
+    return if rank == 1 then C.creature.zombie elseif rank == 2 then C.creature.wight else C.creature.lich
+end
+
+local function raised(e: E.HeroNumber, r: E.HeroNumberResult)
+    local index = chosenUndead(assert(e.hero))
+    if index > 0 then r.value = undead[index] end
+end
+
+-- The sum of skill and equipment is halved, and stronger undead are fewer.
+local function raising(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero = assert(e.hero)
+    local index = chosenUndead(hero)
+    if index > 0 and undead[index] ~= usualUndead(hero) then r.value = r.value * rates[index] // 100 end
+    r.value //= 2
+end
+
 local function necromancy(e: E.HeroCommand, r: E.HeroCommandResult)
     if e.view ~= "details" or e.skill ~= skill.necromancy or not e.interactive
         or e.mastery == 0 or not A.enabled(A.UndeadChoices) then return end
+    local hero = assert(W.game:hero(e.hero))
     local text = T.advanced_classes.training
     if e.phase == "start" then
+        if chosenUndead(hero) == 0 then Careers.undead:set(hero, 0) end
         r.action = "choose"
         r.prompt = text.chooseUndead()
     elseif e.phase == "input" and e.amount >= 1 and e.amount <= 6 then
@@ -115,7 +142,7 @@ local function necromancy(e: E.HeroCommand, r: E.HeroCommandResult)
     end
     r.count = 7
     r.cancel = 6
-    r.choices[0].label = text.usualUndead({creature = G.name("units", e.value)})
+    r.choices[0].label = text.usualUndead({creature = G.name("units", usualUndead(hero))})
     for index, unit in ipairs(undead) do
         local name = G.name("units", unit)
         r.choices[index].label = if canRaise(e.mastery, index)
@@ -130,62 +157,60 @@ local specialtyRate = 3
 local manaPercent = {[0] = 0, 5, 6, 7, 8, 10}
 local manaSupply = {[0] = 0, 2, 5, 20}
 
-local function levelBonus(e: E.SkillRules, r: E.SkillRulesResult)
-    if e.ability == specialty.secondary and e.subject == skill.estates then
+local function levelBonus(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero = assert(e.hero)
+    if hero.specialty == specialty.secondary and hero.specialtySubject == skill.estates then
         -- Estates keeps its five percent growth, with the increase
         -- rounded to whole gold before the hero receives it.
-        r.specialtyAmount = e.base + math.modf(e.base * e.level * 5 / 100)
-    elseif e.ability == specialty.spell and e.targetLevel >= 0 then
+        r.value = e.base + math.modf(e.base * hero.level * 5 / 100)
+    elseif hero.specialty == specialty.spell then
         -- Level-scaled spells grant three percent per level at every tier.
         -- The original integer product precedes the floating-point rate.
-        local product = (e.base * e.level + 2147483648) % 4294967296 - 2147483648
-        r.specialtyAmount = math.ceil(product * 0.03)
+        local product = (e.base * hero.level + 2147483648) % 4294967296 - 2147483648
+        r.value = math.ceil(product * 0.03)
     end
 end
 
-local function rules(e: E.SkillRules, r: E.SkillRulesResult)
-    if e.phase == "specialty" then
-        levelBonus(e, r)
-        return
+-- The ranks give their numbers once the map is complete. Its heroes begin the
+-- first day with the movement of the original game.
+local function installRates()
+    local rules = W.game.rules
+    for id = 0, 27 do
+        for rank = 1, 5 do rules:skillPower(id, rank, 100 * rankValue(id, rank)) end
     end
-    if e.phase ~= "rates" then return end
-    local n = e.rank
-    for id = 0, #r.skill - 1 do r.skill[id] = rankValue(id, n) end
-    if n > 3 then r.grade = rankName[n] end
-    r.specialist = specialtyRate
-    r.aim = math.max(0, n - 2)
-    r.unity = r.aim
-    r.manaPercent = manaPercent[n]
-    -- Losing the cart takes away travel supplies. The hero keeps the
-    -- workshop's mana training at the same grade.
-    if n == 0 then
-        r.movementSource.upgrade = 3
-        r.movementSource.machine = "cart"
-        r.manaSource.upgrade = 3
-        r.manaSource.machine = "none"
-    end
-    r.movementSupplies = if n <= 3 then 100 * n else 0
-    r.manaSupplies = manaSupply[n] or 0
-    r.minLand = if n == 5 then 1900 elseif n == 4 then 1700 else 0
-    r.deploy = A.enabled(A.Deployment)
-    r.clearPlacement = n > 0 and not r.deploy
-    r.raiseOther = A.enabled(A.UndeadChoices)
-    -- Double the Soul Prison contribution before halving the sum.
-    r.extraGrail = 20
-    r.raisePercent = 50
-    -- An elemental orb adds 25% instead of its usual 50%.
-    r.extraOrb = -25
-    r.usual = C.creature.skeleton
-    r.raiseItem = C.item.cloakOfTheUndeadKing
-    r.alternate = if n == 1 then C.creature.zombie elseif n == 2 then C.creature.wight else C.creature.lich
-    for i, unit in ipairs(undead) do
-        if canRaise(n, i) then
-            r.undead[i] = unit
-            r.raiseRate[i] = rates[i]
-        end
-    end
-    r.teach = if n == 5 then 5 elseif n > 0 then math.min(4, n + 1) else 0
-    r.learn = if n > 0 then math.min(5, n + 1) else 0
+    rules.skillSpecialty = specialtyRate
+    rules.grailNecromancy = 40 -- Halved with the rest.
+    rules.orbPower = 25
+    rules.tacticsPhase = A.enabled(A.Deployment)
+end
+local function skillRates(_: E.MapPrepared, _r: E.MapPreparedResult) installRates() end
+local function loadedRates(_: E.Ready, _r: E.ReadyResult) installRates() end
+
+-- High Pathfinding makes up for slow troops, and a cart that the hero has
+-- improved carries supplies.
+local cart = 3
+local function march(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero = assert(e.hero)
+    local rank = hero:rank(skill.pathfinding)
+    r.value = math.max(r.value, if rank == 5 then 1900 elseif rank == 4 then 1700 else 0)
+    if hero:machines(C.creature.ammoCart) > 0 then r.value += 100 * math.clamp(Careers.machine[cart]:get(hero), 0, 3) end
+end
+
+-- Master and Grandmaster shoot farther and unite more factions.
+local function mastered(hero: W.Hero, id: number): number
+    return math.max(0, hero:rank(id) - 2)
+end
+local function longRange(e: E.HeroNumber, r: E.HeroNumberResult)
+    r.value += mastered(assert(e.hero), skill.ballistics)
+end
+local function factions(e: E.HeroNumber, r: E.HeroNumberResult)
+    local less = mastered(assert(e.hero), skill.leadership)
+    if less > 0 and r.value > 0 then r.value = math.max(1, r.value - less) end
+end
+
+local function teaching(e: E.HeroNumber, r: E.HeroNumberResult)
+    local rank = assert(e.hero):rank(skill.scholar)
+    r.value = if rank == 5 then 5 elseif rank > 0 then math.min(4, rank + 1) else 0
 end
 
 local function specialist(hero: W.Hero, id: number): boolean
@@ -304,7 +329,9 @@ end
 return table.freeze({
     rankName = rankName, curves = curves, rankValue = rankValue,
     machineSkills = machineSkills, warfareSkill = warfareSkill, careerSkill = careerSkill, lessonName = lessonName,
-    pictures = pictures, machines = machines, necromancy = necromancy, rules = rules,
+    pictures = pictures, machines = machines, necromancy = necromancy,
+    skillRates = skillRates, loadedRates = loadedRates, levelBonus = levelBonus, march = march, longRange = longRange,
+    factions = factions, teaching = teaching, raised = raised, raising = raising,
     meeting = meeting, maxMana = maxMana, nightMana = nightMana, dailyMana = dailyMana, firstMorning = firstMorning, morning = morning,
     terrain = terrain, navigation = navigation,
     diplomacyScan = diplomacyScan, disposition = disposition,

@@ -285,7 +285,7 @@ static void stage(combatManager& b,int moment)
     // has no player. Asking game::IsHuman(-1) would look at player zero.
     e.human=b.IsHuman[0] || b.IsHuman[1];
     e.fort=b.fortificationLevel;
-    e.tactics=deployTactics();
+    e.tactics=!replaceTactics();
     int side,i,j;
     for (side=0; side<2; ++side) {
         hero* h=b.Heroes[side];

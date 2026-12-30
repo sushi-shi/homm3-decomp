@@ -118,13 +118,6 @@ void banks(Book::Content& to,const Rules::Session& s,const Node& root)
     }
 }
 
-void rates(const Book& b, const SkillRules& e, SkillRulesResult& r)
-{
-    if (e.rank < 1) return;
-    for (const auto& [id, row] : b.data.skillRates)
-        r.rate[id] = row[std::min(e.rank,3)-1];
-}
-
 // "traits" holds the numbers that only rules give a meaning.
 constexpr std::initializer_list<std::string_view> creatureFields = {
     "traits","faction","alive","morale","freeAttack","returnAfterAttack","undead","dragon","twice","fireImmune",
@@ -328,7 +321,6 @@ void Book::read(const Rules::Session& s,const Node& root,bool enabled)
 void definitions(Book& b)
 {
     const auto& d=b.data;
-    if (!d.skillRates.empty()) b.add("skill_rates",rates);
     if (!d.traits.empty()) b.add("traits",creatureTraits);
 }
 }

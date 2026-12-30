@@ -4,6 +4,9 @@ heroes	limit	-	-	ai_player.cpp:hire_heroes era_demolition.cpp:evacuate era_facti
 skills	limit	-	-	era_career.cpp:careerInfo,choiceCommand,careerPromotion era_curses.cpp:newCup era_hero_view.cpp:heroSkills,recountSkills,sendCommand,snapshotHeroSheet era_landmarks.cpp:describeLandmark,commitVisit,snapshotStep era_party.cpp:prepareLord era_progress.cpp:describeLevel,promotion era_skills.cpp:group,setSkill era_start_options.cpp:chooseFlags era_ten_skills.cpp:findSkillItem,heroScreenPicture,layOutTenSkills,showMoraleAndLuck era_visits.cpp:describeLesson,describeHut,commit era_world_hero.cpp:heroSetSkill events.cpp:GiveBlackBoxReward,do_event_witch_hut hero.cpp:SetupHeroView,get_skill_award,GiveSS seerhut.cpp:GiveReward university_window.cpp:atSkillLimit	
 skillPages	interface	-	-	era_hero_view.cpp:snapshotHeroSheet,recountSkills,countSkills,changeSkillPage era_skills.cpp:group,setSkill hero.cpp:SetupHeroView,TakeSS	
 skillRanks	limit	-	-	era_career.cpp:skillValue,skillPercent,changeSkillLevel,skillRank,setRank,prepareLevel,careerPromotion era_trainer.cpp:skills,describe era_trainer_window.cpp:creatureAt era_world_hero.cpp:heroSetSkill	
+skillSpecialty	limit	-	-	era_career.cpp:skillSpecialty	
+grailNecromancy	limit	-	-	era_progress.cpp:necromancyGrail	
+orbPower	limit	-	-	era_progress.cpp:elementalOrb	
 levelCap	limit	-	-	era_repairs.cpp:levelCap	
 levelCapNotice	interface	-	-	era_repairs.cpp:levelCap,limitExperience,levelNotice	unbuilt, unseen in play
 eagleEye	limit	-	-	spells.cpp:CastSpell	The original game's own skill. The switch only turns it off.

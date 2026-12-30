@@ -40,13 +40,13 @@
 #include "sskilltraits.h"
 #include "philai.h"
 #include "era_creatures.h"
+#include "era_rules.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "era_repairs.h"
 #include "era_hooks.h"
 #include "bridge.h"
 #include "era_store.h"
-#include "era_hooks.h"
 #include "state.h"
 
 #include <stdio.h>
@@ -55,84 +55,85 @@
 
 extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
 namespace Era {
-// Cache the distinction between an explicit zero and an unchanged skill.
-// Other event snapshots can still use the normalized nonnegative values.
-struct SkillRates {
-    SkillRulesResult rules;
-    unsigned overrides;
-};
-static SkillRates s_rates[6];
-// PI, line 2946: see mapComplete.
-static bool s_rated;
+// What the rules made of a rank of a skill, in hundredths of its own unit. The
+// places they left alone keep the number of the game.
+//
+//            pathfinding archery ...
+//   Basic         2500      -1
+//   ...
+//   Grandmaster   7500      -1
+enum { SkillGrades = 6, Untouched = -1 };
+static int s_power[SkillGrades][kNumSecSkills];
+static bool s_changed;
 
-const SkillRulesResult& rates(int rank)
+void plainSkillPower()
 {
-    return s_rates[unsigned(rank)<6 ? rank : 0].rules;
+    for (int rank=0; rank<SkillGrades; ++rank)
+        for (int skill=0; skill<kNumSecSkills; ++skill)
+            s_power[rank][skill]=Untouched;
+    s_changed=false;
 }
 
-// ProcessOnMapHeroes reveals each hero's initial sight before the
-// scripts install their rates. A later visibility pass records only gains.
+bool setSkillPower(int skill, int rank, int amount)
+{
+    if (unsigned(skill)>=kNumSecSkills || rank<1 || rank>=SkillGrades || amount<0)
+        return false;
+    s_power[rank][skill]=amount;
+    s_changed=true;
+    return true;
+}
+
+// Ordinary percentage tables end at Expert. Asking for an effective
+// career rank here would need a fresh hero snapshot, including max mana
+// and therefore this same Intelligence percentage.
+static int power(const hero* who, int skill)
+{
+    if (!s_changed || !who || unsigned(skill)>=kNumSecSkills)
+        return Untouched;
+    const int rank=skillRanks() > 3 ? skillRank(who,skill) : who->SSLevel[skill];
+    return unsigned(rank)<SkillGrades ? s_power[rank][skill] : Untouched;
+}
+
 int skillValue(const hero* who, int skill, int original)
 {
-    if (!s_rated || !who || unsigned(skill)>=kNumSecSkills)
-        return original;
-    const int rank=skillRanks() > 3 ? skillRank(who,skill) : who->SSLevel[skill];
-    if (unsigned(rank)>=6 || !(s_rates[rank].overrides & (1u<<skill)))
-        return original;
-    return rates(rank).skill[skill];
+    const int amount=power(who,skill);
+    return amount==Untouched ? original : amount/100;
 }
 
 float skillPercent(const hero* who, int skill, float original)
 {
-    if (!s_rated || !who || unsigned(skill)>=kNumSecSkills)
-        return original;
-    // Ordinary percentage tables end at Expert. Asking for an effective
-    // career rank here would need a fresh hero snapshot, including max mana
-    // and therefore this same Intelligence percentage.
-    const int rank = skillRanks() > 3 ? skillRank(who, skill) : who->SSLevel[skill];
-    const SkillRulesResult& rules = rates(rank);
-    if (rules.rate[skill])
-        return rules.rate[skill] / 10000.0f;
-    return unsigned(rank)<6 && (s_rates[rank].overrides & (1u<<skill)) ? rules.skill[skill]/100.0f : original;
+    const int amount=power(who,skill);
+    return amount==Untouched ? original : amount/10000.0f;
 }
 
-float skillSpecialty()
-{
-    return s_rated ? rates(0).specialist/100.0f : 0.05f;
-}
+float skillSpecialty() { return setting(World::SettingSkillSpecialty)/100.0f; }
 
-int volleyRange(const hero* who)
-{
-    return s_rated && who ? rates(skillRank(who,eSecSkillSiegeBallistics)).aim : 0;
-}
+int volleyRange(const hero* who) { return who ? max(0,heroNumber(HeroNumberLongRange,who,0)) : 0; }
 
-// "Combat_LeadershipDecreasesFactionsNum.dll" (0x44AB70, 0x44B852).
-// Count the Angelic Alliance towns as one before applying Leadership.
+// "Combat_LeadershipDecreasesFactionsNum.dll" (0x44AB70, 0x44B852). The
+// towns of the Angelic Alliance already count as one.
 int unite(const hero* who, int alignments)
 {
-    const int less=s_rated && who ? rates(skillRank(who,eSecSkillLeadership)).unity : 0;
-    return alignments && less ? max(1,alignments-less) : alignments;
+    return who ? max(0,heroNumber(HeroNumberFactions,who,alignments,alignments)) : alignments;
 }
-
-bool deployTactics() { return !s_rated || rates(0).deploy!=0; }
 
 int movementBySpeed(const hero& who, const type_movement_constants& table, int slowest)
 {
     const int speed=heroNumber(HeroNumberMarchSpeed,&who,slowest,slowest);
-    return max(table.m_land[min(int(type_movement_constants::MAX_LAND_SPEED),max(0,speed))],
-               rates(skillRank(&who,eSecSkillPathfinding)).minLand);
+    const int points=table.m_land[min(int(type_movement_constants::MAX_LAND_SPEED),max(0,speed))];
+    return max(0,heroNumber(HeroNumberMarch,&who,points,points));
 }
 
 int teachLevel(const hero* who)
 {
-    int rank=skillRank(who,eSecSkillMagicScholar);
-    return s_rated && rates(rank).teach>=0 ? rates(rank).teach : (rank ? rank+1 : 0);
+    const int rank=skillRank(who,eSecSkillMagicScholar), level=rank ? rank+1 : 0;
+    return max(0,heroNumber(HeroNumberTeaching,who,level,level));
 }
 
 int learnLevel(const hero* who)
 {
-    int rank=skillRank(who,eSecSkillEagleEye);
-    return s_rated && rates(rank).learn>=0 ? rates(rank).learn : (rank ? rank+1 : 0);
+    const int rank=skillRank(who,eSecSkillEagleEye);
+    return rank ? rank+1 : 0;
 }
 
 // Each equipped kind grants its effect once, even with two equal rings.
@@ -187,43 +188,18 @@ bool showHeroNote(const hero* who, int topic, bool popup)
     return true;
 }
 
-// 5225 and 5311 recheck the choice on opening the list and before raising
-// troops. A choice lost with the rank stays lost when the rank returns.
-static int selectedUndead(const hero* who, bool clearInvalid)
-{
-    if (!s_rated || !rates(0).raiseOther || !who)
-        return 0;
-    int index=careerValue(who->id,NecroTarget);
-    if (unsigned(index)<6 && rates(skillRank(who,eSecSkillNecromancy)).undead[index])
-        return index;
-    if (index && clearInvalid)
-        setCareerValue(who->id,NecroTarget,0);
-    return 0;
-}
-
 int raisedCreature(const hero* h, int original)
 {
-    int index=selectedUndead(h,true);
-    return index ? rates(skillRank(h,eSecSkillNecromancy)).undead[index] : original;
+    const int unit=h ? heroNumber(HeroNumberRaised,h,original) : original;
+    return unitAvailable(unit) ? unit : original;
 }
 
-// The creature the skill raises without a choice.
-static int usualUndead(const hero* h, int rank)
-{
-    const SkillRulesResult& rule=rates(rank);
-    return rule.raiseItem>=0 && rule.alternate>=0 && h->IsWieldingArtifact(TArtifact(rule.raiseItem)) ?
-        rule.alternate : rule.usual;
-}
-
+// The rules work in millionths, which keeps every percentage of a percentage.
 float raisingFactor(const hero* h, float power)
 {
-    if (!s_rated || !h)
-        return power;
-    int index=selectedUndead(h,false);
-    int rank=skillRank(h,eSecSkillNecromancy);
-    if (index && rates(rank).undead[index]!=usualUndead(h,rank))
-        power*=rates(rank).raiseRate[index]/100.0f;
-    return power*(rates(rank).raisePercent/100.0f);
+    const int share=int(power*1000000+0.5f);
+    const int raised=h ? heroNumber(HeroNumberRaising,h,share,share) : share;
+    return raised==share ? power : max(0,raised)/1000000.0f;
 }
 
 // Expert remains the highest rank in the original tables, icon sheets,
@@ -322,8 +298,6 @@ void setRank(hero* who, int skill, int level)
 
 const char* rankName(int rank)
 {
-    if (s_rated && rates(rank).grade[0])
-        return rates(rank).grade;
     if (rank==4)
         return "Master";
     if (rank==5)
@@ -395,38 +369,8 @@ void tableHeroes()
     }
 }
 
-void careerRates()
-{
-    memset(s_rates,0,sizeof(s_rates));
-    s_rated=handles(onSkillRules);
-    if (s_rated)
-        for (int rank=0; rank<=5; ++rank) {
-            SkillRules e={rank};
-            SkillRates& entry=s_rates[rank];
-            SkillRulesResult& r=entry.rules;
-            int i;
-            for (i=0; i<kNumSecSkills; ++i)
-                r.skill[i]=-1;
-            r.teach=r.learn=-1;
-            r.specialist=5;
-            r.deploy=true;
-            r.raisePercent=100;
-            r.raiseItem=-1;
-            r.usual=r.alternate=-1;
-            emit(e,r);
-            for (i=0; i<kNumSecSkills; ++i) {
-                if (r.skill[i]>=0)
-                    entry.overrides|=1u<<i;
-                else
-                    r.skill[i]=0;
-            }
-        }
-}
-
 void classTemplates(bool restore)
 {
-    memset(s_rates,0,sizeof(s_rates));
-    s_rated=false;
     if (handles(onHeroTemplate)) {
         if (restore)
             memcpy(g_heroTraitsStorage,s_templates,sizeof(s_templates));
@@ -596,8 +540,7 @@ static void choiceCommand(const hero& h, int view, bool interactive, HeroCommand
     else {
         e.skill=eSecSkillNecromancy;
         e.mastery=e.ranks[e.skill];
-        e.slot=selectedUndead(&h,false);
-        e.value=usualUndead(&h,e.mastery);
+        e.slot=max(0,careerValue(h.id,NecroTarget));
     }
 }
 
@@ -699,8 +642,7 @@ static bool answerChoice(hero*& h, const MemoryActor& actor, Listener& listener,
     }
     if (preference) {
         if (answer.action==CommandPreference && !extraChoiceAction(answer) && !changedClass(answer) &&
-            !answer.delay && !answer.prompt[0] && (!answer.amount ||
-             (answer.amount==index && rates(e.mastery).undead[index])))
+            !answer.delay && !answer.prompt[0] && (!answer.amount || answer.amount==index))
             return true;
     } else if (validAdvance(current,answer,&offer.choices[index]))
         return true;
@@ -711,11 +653,8 @@ static bool answerChoice(hero*& h, const MemoryActor& actor, Listener& listener,
 bool chooseUndead(hero* h)
 {
     Listener listener;
-    if (!validHero(h) || !localHero(h) || !rates(0).raiseOther ||
-        !h->SSLevel[eSecSkillNecromancy] || !firstListener(onHeroCommand,listener))
+    if (!validHero(h) || !localHero(h) || !h->SSLevel[eSecSkillNecromancy] || !firstListener(onHeroCommand,listener))
         return false;
-    // Losing the skill clears the old preference even when Cancel follows.
-    selectedUndead(h,true);
     HeroCommand e;
     choiceCommand(*h,SheetDetails,true,e);
     const MemoryActor actor=MemoryActor::forHero(e.hero,e.owner);

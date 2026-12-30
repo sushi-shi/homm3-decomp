@@ -70,8 +70,6 @@ static void applyFlags(const Listener& who, int original, int value)
     if (original == value || !activeListener(who))
         return;
     changeModuleSetting(who.module, value);
-    if (provides(who, "careers"))
-        careerRates();
     Preferences e = {original, value, true};
     PreferencesResult redraw = {{0}};
     if (emitOne(who, e, redraw)) {

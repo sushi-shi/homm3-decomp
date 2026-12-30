@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local World = require("../api/world")
 local A = require("./class_traits")
 local P = require("./class_panels")
 local Bonuses = require("./class_bonuses")
@@ -29,6 +30,7 @@ end
 
 local function preferences(e: E.Preferences, r: E.PreferencesResult)
     if e.applied then
+        World.game.rules.tacticsPhase = A.enabled(A.Deployment)
         if bit32.btest(bit32.bxor(e.original, e.value), A.SpellTrainer) then
             local item = C.item
             for _, id in ipairs({item.collarOfConjuring, item.ringOfConjuring, item.capeOfConjuring, item.ringOfTheMagi}) do

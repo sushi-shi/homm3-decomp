@@ -345,7 +345,7 @@ event("HeroCommand", dict(view=heroView, hero=Range(0, 155), owner=Range(-1, 7),
                           part=Choice("icon name rank"), skill=Range(-1, 27), mastery=Range(0, 5),
                           held=integer, ctrl=bool, shift=bool, alt=bool, right=bool, down=bool,
                           button=Text(64), phase=Choice("start accept input"), amount=stock,
-                          value=integer, disabled=bool, description=Text(900),
+                          disabled=bool, description=Text(900),
                           name=Text(16), level=integer, limit=Range(0, 28), ranks=Array(advanced,28),
                           career=classFacts, interactive=bool, artifact=artifactControl, study=commanderStudy),
       dict(action=Choice("pass consume notice confirm preference choose advance assignment consumeItem study"),
@@ -1031,9 +1031,19 @@ townContext = record("TownContext", town=integer, faction=integer, visiting=inte
 #                 with the hero's own side in "id"
 #   eagleEye      percentage to learn the spell "id" of an enemy hero, 0 if the
 #                 hero could not
+#   march         movement points on land for the speed of the troops, before
+#                 any skill or artifact
+#   longRange     hexes beyond the usual ten that shooters reach undiminished
+#   factions      as how many factions the troops count for their morale
+#   teaching      the highest level of spells that the hero teaches another
+#   raised        the creature that Necromancy raises, -1 for the game's choice
+#   raising       the share of the fallen that rises in the end, in millionths
+#   specialty     what the hero's specialty makes of "base": the whole number of
+#                 a skill, or what it adds to a spell. "id" is its subject
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
-                    "sacrifice mastery diplomacy renown officerGifts navigation boarding fallen towerShots eagleEye")
+                    "sacrifice mastery diplomacy renown officerGifts navigation boarding fallen towerShots eagleEye "
+                    "march longRange factions teaching raised raising specialty")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -1324,7 +1334,7 @@ event("HenchStats", dict(settings=henchRules, npc=hench, day=amount, level=integ
                          difficulty=integer, human=bool, faction=integer, tier=integer,
                          rank=Range(0,10), tactics=integer, offer=bool,
                          deploying=bool, side=Range(0,1), wide=bool, fortified=bool, defenderAtTwo=bool,
-                         enemyTactics=integer, tacticsSpeed=bool), dict(level=stock, experience=stock,
+                         enemyTactics=integer), dict(level=stock, experience=stock,
                          requirement=stock, price=stock, info=Text(700), revive=Text(180),
                          hint=Text(80), attack=amount, defense=amount, speed=Range(0,99),
                          low=amount, high=amount, health=amount, stackXP=amount,
@@ -1468,25 +1478,6 @@ event("HeroTemplate",dict(hero=Range(0,155)),
            unit=Array(creatureId,3), low=Array(Range(0,32767),3), high=Array(Range(0,32767),3),
            expansion=bool, special=bool))
 
-# The rank-zero entry chooses a workshop upgrade for each benefit. A
-# machine requirement applies while that machine is equipped.
-supplySource=record("SupplySource", upgrade=Range(0,23), machine=Choice("none ballista cart tent"))
-# A skill value of -1 keeps the game's own value, including any specialty.
-# Zero is an explicit replacement. Teach and learn use the same convention.
-# Grail and orb adjustments are percentage points added to the game's
-# Necromancy and spell damage bonuses. Specialty receives the unscaled
-# amount and the ordinary level-dependent result in the draft.
-skillContext = Choice("rates specialty")
-event("SkillRules",dict(rank=advanced, phase=skillContext,
-    level=integer, ability=integer, subject=integer, targetLevel=integer, base=wrapping),dict(
-    skill=Array(Range(-1,10000),28), rate=Array(Range(0,50000),28),
-    specialist=Range(0,25), manaPercent=Range(0,100), movementSupplies=stat, manaSupplies=stat,
-    movementSource=supplySource, manaSource=supplySource,
-    minLand=Range(0,5000), deploy=bool, clearPlacement=bool, raiseOther=bool, grade=Text(36),
-    raisePercent=Range(0,100), usual=creatureId, alternate=creatureId, raiseItem=Range(-1,170),
-    undead=Array(Range(0,196),6), raiseRate=Array(Range(0,100),6),
-    aim=Range(0,5), unity=Range(0,5), teach=Range(-1,5), learn=Range(-1,5),
-    extraGrail=Range(-20,80), extraOrb=Range(-50,150), specialtyAmount=wrapping), query=True)
 # Each listener sees the previous accepted quantity. No award or travel
 # refund is committed until the visitor takes the offer.
 event("AdventureQuote", dict(visit=adventure, goods=adventureGoods, leader=adventurer, classes=bool,
@@ -1921,7 +1912,6 @@ def choice_prefixes():
                            ("Subject", lessonKind),
                            ("EquipmentPhase", equipmentPhase), ("EquipmentRank", equipmentRank),
                            ("ItemGain", itemGain),
-                           ("SkillContext", skillContext),
                            ("TownNumber", townNumber),
                            ("HarvestOwner", harvestClaim),
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),

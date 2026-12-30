@@ -108,6 +108,8 @@
       }
     },
     "events": {
+      "MapPrepared": {"rule": "scenario_basics.skillRates", "priority": 29000},
+      "Ready": {"rule": "scenario_basics.loadedRates", "when": {"loading": true}},
       "Creature": {"rule": "combat_defaults.creature", "priority": 1000},
       "HeroNumber": [
         {"rule": "combat_defaults.tents", "priority": 1000, "when": {"what": "tentHigh"}},

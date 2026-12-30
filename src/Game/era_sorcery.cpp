@@ -130,7 +130,8 @@ static void look(const hero* h, NewmapCell* c, const type_point& point, Adventur
         guards(e, c);
         break;
     case TREASURE_CHEST:
-        if (c->objectIndex && handles(onCoffers))
+        // The chests of rules say themselves what is in them.
+        if (c->objectIndex)
             break;
         if (c->TreasureIsArtifact())
             holds(e, AwardArtifact, c->GetTreasureArtifact(), 1);

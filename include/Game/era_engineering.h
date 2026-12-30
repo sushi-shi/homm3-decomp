@@ -14,8 +14,6 @@ void engineering(const hero* who,Engineering& plan);
 struct GearDetails;
 void snapshotGear(const hero* who,GearDetails& gear);
 int upgradeRank(const hero* who,int id);
-int supplyDistance(const hero* who);
-int supplyMana(const hero* who);
 // Good morale is certain for whoever has any.
 bool machineMorale();
 void clearCare();

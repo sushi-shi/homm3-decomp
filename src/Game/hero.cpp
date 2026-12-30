@@ -4318,7 +4318,7 @@ void THeroScreenWindow::SetupHeroView()
     // page; WoG's own Tactics (option 218) turns it off for good.
     if ((gpHVHero->HasSecondarySkill(eSecSkillBattleTactics)
             || (Era::pagedSkills() && gpHVHero->SSLevel[eSecSkillBattleTactics] > 0))
-        && Era::deployTactics() && !Era::replaceTactics()) {
+        && !Era::replaceTactics()) {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
                          widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TACTICS_ID,
@@ -5489,8 +5489,7 @@ i32 hero::GetMobility(bool sea_movement) const
             }
         }
 
-        mobility = Era::movementBySpeed(*this, move_constants, slowest)
-                 + Era::supplyDistance(this);
+        mobility = Era::movementBySpeed(*this, move_constants, slowest);
         mobility = static_cast<i32>(mobility * GetLogisticsFactor());
 
         if (IsWieldingArtifact(eArtifactBootsOfSpeed))

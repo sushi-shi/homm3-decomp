@@ -237,6 +237,9 @@ limit("heroes", 1, 8, 8, "Heroes a player may have on the map.")
 limit("skills", 8, 28, 8, "Secondary skills a hero may learn. From 10 on the hero screen shows ten at once.")
 limit("skillPages", 0, 4, 0, "Pages of secondary skills on the hero screen.")
 limit("skillRanks", 3, 5, 3, "Ranks of a secondary skill. Above 3 needs a career system.")
+limit("skillSpecialty", 0, 25, 5, "Percent that a specialty for a secondary skill adds to it with every level.")
+limit("grailNecromancy", 0, 100, 20, "Percent that the Grail of a Necropolis adds to Necromancy.")
+limit("orbPower", 0, 200, 50, "Percent that an orb of an element adds to the damage of its spells.")
 limit("levelCap", 0, 74, 0, "Highest level of a hero, 0 for the scenario's own.")
 switch("levelCapNotice", "The game tells only once that a hero has reached the highest level.")
 limit("machines", 1, 1000000, 1, "How many of each war machine a hero may own. Above 1 the screens count them.")
@@ -308,6 +311,9 @@ command("Rules", "slowCastle", [("faction", INT), ("tier", INT), ("less", INT)],
 command("Rules", "speed", [("creature", INT), ("hexes", INT)], "Give a creature another speed for this scenario.")
 command("Rules", "trait", [("creature", INT), ("trait", INT), ("on", BOOL)],
         "Give a creature a trait of the catalog or take it away for this scenario.")
+command("Rules", "skillPower", [("skill", INT), ("rank", INT), ("amount", INT)],
+        "What a rank 1 to 5 of a secondary skill gives for this scenario, in hundredths: 2500 is 25 percent, or 25 points, "
+        "gold or squares.")
 command("Rules", "aura", [("creature", INT), ("kind", TEXT), ("amount", INT)],
         "Let a kind of creature lift the `morale` or `luck` of its own side, or sap the `enemyMorale` or `enemyLuck`, "
         "by 0 to 5. Refused for a creature this game lacks.")

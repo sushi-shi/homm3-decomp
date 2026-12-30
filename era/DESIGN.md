@@ -118,7 +118,7 @@ cannot change anything.
 
 | Numbers, all *ask* | What |
 | --- | --- |
-| `HeroNumber` | Twenty-eight numbers of a hero, from movement to necromancy |
+| `HeroNumber` | Thirty-five numbers of a hero, from movement to necromancy |
 | `TownNumber` | Income, growth, worth of a conquest |
 | `ObjectNumber` | The yield of a mine, the growth of a band |
 | `StackNumber` | Fifteen numbers of a stack, from its morale to its resistance |

@@ -3,6 +3,7 @@
 #include "era_world_impl.h"
 #include "era_creatures.h"
 #include "resourcemanager.h"
+#include "era_career.h"
 #include "era_repairs.h"
 #include "era_frame.h"
 #include "modpicture.h"
@@ -54,6 +55,7 @@ void plainRules()
     for (int i = 0; i < World::SettingCount; ++i)
         s_values[i] = s_rows[i].start;
     s_filled = true;
+    plainSkillPower();
     clearAuras();
     for (int k = 0; k < Professions; ++k)
         s_generals[k][0] = s_generals[k][1] = "";
@@ -202,6 +204,12 @@ int rulesRepaint(Call& c)
     ResourceManager::RedirectFrame(sprite.c_str(), c.args[1], c.more);
     s_repainted.push_back(std::make_pair(sprite, c.args[1]));
     return Done;
+}
+
+int rulesSkillPower(Call& c)
+{
+    return setSkillPower(c.args[0], c.args[1], c.args[2]) ? Done
+        : fault(c, "expected a secondary skill, a rank from 1 to 5 and an amount from 0 upward");
 }
 
 int rulesAura(Call& c)
