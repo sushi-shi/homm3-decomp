@@ -9,10 +9,13 @@ local W = require("../api/world")
 local text = require("../api/text").long_reach
 local unit = C.creature
 
+-- What the player can switch on, a bit for each.
+export type Option = number
+local option = table.freeze({computer = 1})
 local settings = Options.of("long_reach")
 
 local function options(_: E.SetupReady, _r: E.SetupReadyResult)
-    settings.choose(text.title(), {{bit = 1, label = text.allowAI()}})
+    settings.choose(text.title(), {{bit = 1 :: Option, label = text.allowAI()}})
 end
 
 -- The cursor, the computer and the final order all ask this same question.
@@ -38,10 +41,10 @@ local reach = Combat.order({
     units = {unit.pikeman, unit.halberdier},
     target = "enemy",
     alternate = true,
-    computer = function() return settings.has(1) end,
+    computer = function() return settings.has(1 :: Option) end,
     hint = function(_unit: number): string return text.hint() end,
     weigh = thrust,
 })
 
-return table.freeze({options = options, simulate = reach.simulate, offer = reach.propose, thrust = reach.perform,
-    describe = reach.describe})
+return table.freeze({option = option, options = options, simulate = reach.simulate, offer = reach.propose,
+    thrust = reach.perform, describe = reach.describe})

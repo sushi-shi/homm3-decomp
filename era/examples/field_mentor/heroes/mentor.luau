@@ -9,14 +9,20 @@ local W = require("../api/world")
 local words = require("../api/text").field_mentor
 local ui = W.ui
 
+-- What a Mentor can learn at the fifth promotion.
+export type Lesson = number
+local lesson = table.freeze({none = 0, doubleStrike = 1, noRetaliation = 2})
+-- The drills of the other promotions.
+export type Exercise = number
+local exercise = table.freeze({none = 0, offensive = 1, defensive = 2})
+
 -- What the Mentor of a hero keeps, also on the next map of a campaign.
 local experience = State.career("mentor.experience")
 local level = State.career("mentor.level")
 local attack, defense = State.career("mentor.attack"), State.career("mentor.defense")
-local talent = State.career("mentor.talent")
-local last, balanced = State.career("mentor.drill"), State.career("mentor.balanced")
+local talent = State.career("mentor.talent") :: State.Saved<W.Hero, Lesson>
+local last, balanced = State.career("mentor.drill") :: State.Saved<W.Hero, Exercise>, State.career("mentor.balanced")
 local mostLevels, mostRanks = 10, 4
-local twice, unanswered = 1, 2
 
 -- The first promotion costs 500 experience, the second another 1,000 ...
 local function needed(promotions: number): number
@@ -29,10 +35,11 @@ local function drill(hero: W.Hero, asking: W.Player?)
     -- The computer prefers the weaker skill. So does a full one.
     local first = d == mostRanks or a <= d
     if asking and a < mostRanks and d < mostRanks then
-        local picked = asking:choose(words.drill(), {C.picture.primarySkillAttack, 3, C.picture.primarySkillDefense, 3})
+        local picked: Exercise? = asking:choose(words.drill(),
+            {C.picture.primarySkillAttack, 3, C.picture.primarySkillDefense, 3})
         first = picked ~= 2
     end
-    local chosen = if first then 1 else 2
+    local chosen: Exercise = if first then 1 else 2
     balanced:mark(hero, last:get(hero) > 0 and last:get(hero) ~= chosen)
     last:set(hero, chosen)
     if first then attack:set(hero, a + 1) else defense:set(hero, d + 1) end
@@ -49,7 +56,7 @@ local function learned(e: E.Learned, _: E.LearnedResult)
         -- The first promotion brings health, the fifth a talent.
         if reached == 5 then
             local taught = not asking or asking:ask(words.talent())
-            talent:set(hero, if taught then twice else unanswered)
+            talent:set(hero, if taught then lesson.doubleStrike else lesson.noRetaliation)
         elseif reached > 1 then
             drill(hero, asking)
         end
@@ -81,8 +88,8 @@ local function join(e: E.BattleSetup, _: E.BattleSetupResult)
         mentor.casts, mentor.shots = 0, 0
         mentor:mark(C.trait.shootingArmy, false)
         mentor:mark(C.trait.flyingArmy, false)
-        mentor:mark(C.trait.twoAttacks, talent:get(hero) == twice)
-        mentor:mark(C.trait.freeAttack, talent:get(hero) == unanswered)
+        mentor:mark(C.trait.twoAttacks, talent:get(hero) == lesson.doubleStrike)
+        mentor:mark(C.trait.freeAttack, talent:get(hero) == lesson.noRetaliation)
     end
 end
 
@@ -111,4 +118,5 @@ local function click(e: E.Clicked, r: E.ClickedResult)
     }))
 end
 
-return table.freeze({learned = learned, join = join, engage = engage, button = button, click = click})
+return table.freeze({lesson = lesson, exercise = exercise, learned = learned, join = join, engage = engage,
+    button = button, click = click})
