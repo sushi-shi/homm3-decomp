@@ -28,8 +28,7 @@ static bool LoadFunction(T& function, const char* name)
 }
 
 namespace {
-// "4.60 NVIDIA" is 0x0460 for GLSL, "4.6.0 ..." 0x0406 for OpenGL: the
-// major number, and the minor one as it stands.
+// The two numbers a version text begins with: 4 and 60 of "4.60 NVIDIA".
 bool ReadVersion(const char* text, i32& major, i32& minor)
 {
     if (!text)

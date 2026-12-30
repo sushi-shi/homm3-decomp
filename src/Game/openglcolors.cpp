@@ -286,9 +286,10 @@ float TColorDialog::ThroughLevels(i32 channel, float value) const
     else
         value = value < right ? 0.0f : 1.0f;
     const double curve = OpenGlGammaCurve(m_colors.gamma[channel]);
-    value = curve > 0.0 ? static_cast<float>(pow(value, 1.0 / curve)) : 0.0f;
+    const double bent = curve > 0.0 ? pow(static_cast<double>(value), 1.0 / curve) : 0.0;
     return Clamp(m_colors.outputLeft[channel]
-                 + value * (m_colors.outputRight[channel] - m_colors.outputLeft[channel]));
+                 + static_cast<float>(bent)
+                     * (m_colors.outputRight[channel] - m_colors.outputLeft[channel]));
 }
 
 // How often each level occurs in the picture with the colours as they are
