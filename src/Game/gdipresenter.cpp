@@ -184,7 +184,8 @@ private:
     TScreenBuffers m_buffers;
     TDibPicture m_picture;
     TDibPicture m_scaled;
-    // The bilinear picture before the five-tap sharpening.
+    // The bilinear picture before the five-tap sharpening: a column and a
+    // row more than m_scaled has.
     u32* m_unsharpened;
     // The picture enlarged twice with 2xSaI, and whether it shows the
     // picture as it is now.
@@ -308,7 +309,7 @@ void TGdiPresenter::Fit()
         // Room for the largest picture seen so far.
         m_scaled.Create(max(width, m_scaled.width), max(height, m_scaled.height));
         delete[] m_unsharpened;
-        m_unsharpened = new u32[m_scaled.width * m_scaled.height];
+        m_unsharpened = new u32[(m_scaled.width + 1) * (m_scaled.height + 1)];
     }
 }
 
@@ -601,6 +602,7 @@ void TGdiPresenter::Enlarge(const RECT& changed)
     TScalePass pass;
     pass.kernel = TScalePass::KERNEL_2XSAI;
     pass.sharpening = SHARPEN_NONE;
+    pass.step = STEP_PLAIN;
     pass.source.bits = m_picture.bits;
     pass.source.width = m_picture.width;
     pass.source.height = m_picture.height;
@@ -625,6 +627,7 @@ void TGdiPresenter::Scale(const RECT& out)
     TScalePass pass;
     pass.kernel = TScalePass::KERNEL_BILINEAR;
     pass.sharpening = SHARPEN_NONE;
+    pass.step = m_32BitFilters ? STEP_HALF_PIXEL_MORE : STEP_PLAIN;
     pass.source.bits = m_picture.bits;
     pass.source.width = m_picture.width;
     pass.source.height = m_picture.height;
@@ -661,20 +664,31 @@ void TGdiPresenter::Scale(const RECT& out)
         break;
     case FILTER_LINEAR_AND_SHARPEN:
     case FILTER_BSA_AND_SHARPEN: {
-        // The sharpening reads one bilinear pixel round each of its own.
+        // The sharpening reads one bilinear pixel round each of its own, on
+        // the right and below past the window's last ones too.
         RECT around = out;
         InflateRect(&around, 1, 1);
-        RECT whole = {0, 0, scaledWidth, scaledHeight};
+        RECT whole = {0, 0, scaledWidth + 1, scaledHeight + 1};
         IntersectRect(&around, &around, &whole);
-        TPixelPlane scaled = pass.target;
+        const TPixelPlane scaled = pass.target;
         pass.target.bits = m_unsharpened;
+        pass.target.pitch = m_scaled.width + 1;
         m_threads.Run(pass, around, rows);
         pass.kernel = TScalePass::KERNEL_FIVE_TAP;
         pass.sharpening = Filter() == FILTER_BSA_AND_SHARPEN
             ? SHARPEN_CROSS_QUARTER : SHARPEN_CROSS_FIFTH;
         pass.source = pass.target;
+        pass.source.width = scaledWidth + 1;
+        pass.source.height = scaledHeight + 1;
         pass.target = scaled;
-        break;
+        // The first column and row have no pixel before them. As in the HD
+        // edition they are left out: they keep what the filter before this
+        // one drew there, or stay black.
+        RECT sharpened = out;
+        sharpened.left = max(1, sharpened.left);
+        sharpened.top = max(1, sharpened.top);
+        m_threads.Run(pass, sharpened, rows);
+        return;
     }
     }
     m_threads.Run(pass, out, rows);
