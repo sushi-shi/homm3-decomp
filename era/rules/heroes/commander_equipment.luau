@@ -9,23 +9,33 @@ local W = require("../api/world")
 -- One assignment per artifact type for the entire map. A place on the body
 -- records a separate loan whenever a copy is worn there.
 local words = T.commander_gear
-local I = C.item
+local I, wear = C.item, C.wear
 
 -- The primary skills that a piece raises, one bit for each.
 export type Raised = number
 local raised = table.freeze({attack = 1, defense = 2, power = 4, knowledge = 8, powerAndKnowledge = 12, all = 15})
 
 local pieces = {
-    { id = I.axeOfSmashing, slot = C.wear.rightHand, primary = raised.attack, attribute = words.attack, effect = words.axe },
-    { id = I.mithrilMail, slot = C.wear.torso, primary = raised.defense, attribute = words.defense, effect = words.mail },
-    { id = I.swordOfSharpness, slot = C.wear.rightHand, primary = raised.attack, attribute = words.attack, effect = words.sword },
-    { id = I.helmOfImmortality, slot = C.wear.head, primary = raised.defense, attribute = words.defense, effect = words.helm },
-    { id = I.pendantOfSorcery, slot = C.wear.neck, primary = raised.power, attribute = words.power, effect = words.pendant },
-    { id = I.bootsOfHaste, slot = C.wear.feet, primary = raised.knowledge, attribute = words.knowledge, effect = words.boots },
-    { id = I.bowOfSeeking, slot = C.wear.leftHand, primary = raised.attack, attribute = words.attack, effect = words.bow },
-    { id = I.dragonEyeRing, slot = C.wear.finger, primary = raised.powerAndKnowledge, attribute = words.powerAndKnowledge, effect = words.dragonEye },
-    { id = I.hardenedShield, slot = C.wear.leftHand, primary = raised.defense, attribute = words.defense, effect = words.shield },
-    { id = I.slavasRingOfPower, slot = C.wear.finger, primary = raised.all, attribute = words.allPrimarySkills, effect = words.ring },
+    { id = I.axeOfSmashing, slot = wear.rightHand, primary = raised.attack,
+        attribute = words.attack, effect = words.axe },
+    { id = I.mithrilMail, slot = wear.torso, primary = raised.defense,
+        attribute = words.defense, effect = words.mail },
+    { id = I.swordOfSharpness, slot = wear.rightHand, primary = raised.attack,
+        attribute = words.attack, effect = words.sword },
+    { id = I.helmOfImmortality, slot = wear.head, primary = raised.defense,
+        attribute = words.defense, effect = words.helm },
+    { id = I.pendantOfSorcery, slot = wear.neck, primary = raised.power,
+        attribute = words.power, effect = words.pendant },
+    { id = I.bootsOfHaste, slot = wear.feet, primary = raised.knowledge,
+        attribute = words.knowledge, effect = words.boots },
+    { id = I.bowOfSeeking, slot = wear.leftHand, primary = raised.attack,
+        attribute = words.attack, effect = words.bow },
+    { id = I.dragonEyeRing, slot = wear.finger, primary = raised.powerAndKnowledge,
+        attribute = words.powerAndKnowledge, effect = words.dragonEye },
+    { id = I.hardenedShield, slot = wear.leftHand, primary = raised.defense,
+        attribute = words.defense, effect = words.shield },
+    { id = I.slavasRingOfPower, slot = wear.finger, primary = raised.all,
+        attribute = words.allPrimarySkills, effect = words.ring },
 }
 
 type Piece = {id: C.Item, slot: C.Wear, primary: Raised, attribute: () -> string, effect: () -> string}
@@ -35,7 +45,8 @@ local function drawn(kind: string, i: number): State.Global
     return State.game("commander_gear." .. kind .. "." .. tostring(i))
 end
 
--- The skill plus one that the hero owes to the artifact in a place.
+-- The skill plus one that the hero owes to the artifact in a place, or
+-- `C.saved.none`.
 local function loan(place: C.Place): State.Saved<W.Hero>
     return State.hero("commander_gear.loan." .. tostring(place))
 end
@@ -101,7 +112,7 @@ local function lend(e: E.Equipped, _: E.EquippedResult)
             if piece.id == e.artifact then skill = drawn("skill", i):get() - 1 end
         end
     end
-    debt:set(hero, 0)
+    debt:set(hero, C.saved.none)
     if skill < C.skill.first then return end
     local rank = hero:skill(skill)
     if rank >= C.mastery.expert or (rank == C.mastery.none and not e.on) then return end

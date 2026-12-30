@@ -9,13 +9,14 @@ local State = require("../api/state")
 local W = require("../api/world")
 local Machines = require("../battle/machine_profiles")
 local Commanders = require("./commanders")
+local Roster = require("./companion_roster")
 local Numbers = require("./commander_numbers")
 local Officers = require("./career_officers")
 local Service = require("./commander_service")
 local game, ui = W.game, W.ui
 
 type Commander = Commanders.Commander
-local class = Commanders.class
+local class, line, talent = Commanders.class, Commanders.line, Commanders.talent
 local trait, spell = C.trait, C.spell
 
 -- What a stack has from its talents beside the traits that the game knows.
@@ -65,34 +66,41 @@ local function empower(stack: W.Stack, n: Numbers.Numbers, level: number)
     absorb:set(stack, n.absorb)
     counters:set(stack, n.counters)
     second:set(stack, n.additional + 1)
-    local kept: C.Saved = if n.ward == "mirror" then spell.backlash elseif n.ward == "fireShield" then spell.fireShield else C.saved.none
+    local kept: C.Saved = if n.ward == "mirror" then spell.backlash
+        elseif n.ward == "fireShield" then spell.fireShield else C.saved.none
     ward:set(stack, kept)
     if kept > C.saved.none then stack:affect(kept, 1000, C.mastery.expert) end
 end
 
 local function cell(row: Commanders.Line, values: {string}): string
     local enhanced = Commanders.enhanced() and not game.rules.classMedia
-    return game:cell(if enhanced then "znpc00a.txt" else "znpc00.txt", row, 1, values) or ""
+    return game:cell(if enhanced then "znpc00a.txt" else "znpc00.txt", row, Commanders.column.text, values) or ""
 end
 
--- The abbreviations of the talents in row 199 have an order of their own.
-local letters: {Commanders.Talent} = {Commanders.talent.maximum, Commanders.talent.paralyze, Commanders.talent.regenerate, Commanders.talent.unlimited, Commanders.talent.charge, Commanders.talent.twice, Commanders.talent.pierce, Commanders.talent.freeAttack, Commanders.talent.fear, Commanders.talent.shooting, Commanders.talent.adjacent, Commanders.talent.shield, Commanders.talent.block, Commanders.talent.stare, Commanders.talent.flight}
+-- The abbreviations of the talents, `line.talentLetters`, have an order of their own.
+local letters: {Commanders.Talent} = {
+    talent.maximum, talent.paralyze, talent.regenerate, talent.unlimited, talent.charge, talent.twice, talent.pierce,
+    talent.freeAttack, talent.fear, talent.shooting, talent.adjacent, talent.shield, talent.block, talent.stare,
+    talent.flight,
+}
 local function describe(stack: W.Stack, c: Commander, n: Numbers.Numbers)
-    local marks, learned = cell(Commanders.line.talentLetters, {}), ""
+    local marks, learned = cell(line.talentLetters, {}), ""
     for i, id in ipairs(letters) do
         if Commanders.has(c.abilities, id) then learned ..= string.sub(marks, i, i) end
     end
-    local text = cell(Commanders.line.levelAndPower, {tostring(c.level + 1), tostring(n.displayPower)})
-    text = cell(Commanders.line.resistanceAndTalents, {text, tostring(n.resistance), learned})
-    stack.powers = cell(Commanders.line.casts, {text, cell(1 + c.faction, {}), tostring(stack.casts)})
+    local text = cell(line.levelAndPower, {tostring(c.level + 1), tostring(n.displayPower)})
+    text = cell(line.resistanceAndTalents, {text, tostring(n.resistance), learned})
+    stack.powers = cell(line.casts, {text, cell(line.spellName + c.faction, {}), tostring(stack.casts)})
 end
 
 local function badges(stack: W.Stack, c: Commander)
-    local marks = cell(Commanders.line.talentLetters, {})
+    local marks = cell(line.talentLetters, {})
     for i, id in ipairs(letters) do
         if not Commanders.has(c.abilities, id) then continue end
         local a, b = Commanders.parents(id)
-        stack:badge("dlg_npc3.def", 2 * id + 1, {cell(28 + 6 * a + b, {}), cell(64 + 6 * a + b, {}), string.sub(marks, i, i)})
+        stack:badge("dlg_npc3.def", 2 * id + 1, {
+            cell(line.talentHint + 6 * a + b, {}), cell(line.talentText + 6 * a + b, {}), string.sub(marks, i, i),
+        })
     end
 end
 
@@ -112,7 +120,9 @@ local function support(battle: W.Battle, side: C.Side, hero: W.Hero, c: Commande
             return
         end
     end
-    if battle.surrounded or (machine == "ballista" and side == C.side.defender and battle.fort > C.fort.none) then return end
+    if battle.surrounded or (machine == "ballista" and side == C.side.defender and battle.fort > C.fort.none) then
+        return
+    end
     local places: {C.Hex} = if machine == "tent" then {153, 169} else {51, 67}
     battle:summon(side, unit, number, places[side + 1])
 end
@@ -170,7 +180,8 @@ local function restore(battle: W.Battle, side: C.Side, stack: W.Stack, c: Comman
         mana:set(side, hero.mana)
         return
     end
-    local capacity = hero:primary(C.primary.knowledge) * 10 * (intelligence[hero:skill(C.skill.intelligence)] or 100) // 100
+    local capacity = hero:primary(C.primary.knowledge) * 10
+        * (intelligence[hero:skill(C.skill.intelligence)] or 100) // 100
     if hero.mana >= capacity then return end
     local share = lost * (20 + (c.level + 1) * 5) // 100
     hero.mana = math.min(32767, hero.mana + math.min(capacity - hero.mana, math.max(1, math.min(share, lost * 90 // 100))))
@@ -207,7 +218,8 @@ end
 -- What a Commander beside the troops is worth to the computer.
 local function worth(hero: W.Hero?): number
     local c = Commanders.alive(hero)
-    return if hero and c then Numbers.measure(c, hero:rawPrimary(C.primary.attack), hero:rawPrimary(C.primary.defense)).worth else 0
+    return if hero and c
+        then Numbers.measure(c, hero:rawPrimary(C.primary.attack), hero:rawPrimary(C.primary.defense)).worth else 0
 end
 
 local function replies(e: E.StackNumber, r: E.StackNumberResult)
@@ -235,7 +247,7 @@ local function block(e: E.Landing, r: E.LandingResult)
     if r.blocked or not shield:on(e.stack) or G.roll(1, 100) > shield:get(e.stack) then return end
     r.blocked = true
     e.stack:show(C.effect.officerBlock)
-    ui:log(game:cell("znpc00.txt", 250, 1) or "")
+    ui:log(game:cell("znpc00.txt", line.blocked, Commanders.column.text) or "")
 end
 
 -- A blow may paralyze, which also keeps the target from striking back. After
@@ -276,7 +288,9 @@ local function cast(e: E.Ordered, _: E.OrderedResult)
     end
     local hero = if Commanders.leads(stack) then stack.owner else nil
     local c = Commanders.of(hero)
-    if hero and c then describe(stack, c, Numbers.measure(c, hero:primary(C.primary.attack), hero:primary(C.primary.defense))) end
+    if hero and c then
+        describe(stack, c, Numbers.measure(c, hero:primary(C.primary.attack), hero:primary(C.primary.defense)))
+    end
 end
 
 local function company(e: E.HeroNumber, r: E.HeroNumberResult)
@@ -293,7 +307,9 @@ local function decide(e: E.BattleEnded, _: E.BattleEndedResult)
     local battle = e.battle
     for side = C.side.attacker, C.side.defender do
         local stack, hero = Commanders.stack(battle, side), battle:hero(side)
-        if stack and hero then Service.fate:set(hero, if stack.alive then 1 else 2) end
+        if stack and hero then
+            Service.fate:set(hero, if stack.alive then Roster.outcome.stood else Roster.outcome.fell)
+        end
     end
 end
 

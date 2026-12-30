@@ -9,6 +9,7 @@ local W = require("../api/world")
 local Commanders = require("./commanders")
 local Numbers = require("./commander_numbers")
 local game, ui = W.game, W.ui
+local nobody = C.creature.none
 
 type Row = {State.Saved<W.Hero>}
 local function row(name: string): Row
@@ -17,13 +18,13 @@ local function row(name: string): Row
     return table.freeze(fields)
 end
 -- What waits for a hero at home, by the place it left. The unit is one more
--- than its number, 0 for nobody.
+-- than its number, `C.saved.none` for nobody.
 local units, counts = row("commander.lured"), row("commander.luredCount")
 
 -- Splitting a species among several stacks must preserve its total levy.
 -- Give out the whole shares, then the largest fractions in army order.
 local function levy(army: W.Army, percent: number): ({C.Creature}, {number})
-    local kinds, take = {C.creature.none, C.creature.none, C.creature.none, C.creature.none, C.creature.none, C.creature.none, C.creature.none}, {0, 0, 0, 0, 0, 0, 0}
+    local kinds, take = {nobody, nobody, nobody, nobody, nobody, nobody, nobody}, {0, 0, 0, 0, 0, 0, 0}
     local fractions = {0, 0, 0, 0, 0, 0, 0}
     for _, troop in ipairs(army.troops) do
         local scaled = troop.count * percent
@@ -91,7 +92,7 @@ local function meet(e: E.HeroFights, _: E.HeroFightsResult)
     if e.side == C.side.attacker and not opponent and not e.enemy and n.bribe > 0 then
         local kinds, take = levy(foe, n.bribe)
         if not player.present then fit(hero.army, kinds, take) end
-        hero:winOver(foe, take, game:cell("znpc00.txt", 172, 1) or "")
+        hero:winOver(foe, take, game:cell("znpc00.txt", Commanders.line.charmed, Commanders.column.text) or "")
     elseif opponent and not opponent.guest and n.lure > 0 then
         local attacker = if e.side == C.side.attacker then player else e.enemy
         if attacker and attacker.present then lure(opponent, foe, n.lure) end
@@ -126,7 +127,7 @@ local function part(e: E.HeroFought, _: E.HeroFoughtResult)
     for i = 1, 7 do
         local unit, count = units[i]:get(hero) - 1, counts[i]:get(hero)
         if unit < C.creature.first then continue end
-        units[i]:set(hero, 0)
+        units[i]:set(hero, C.saved.none)
         counts[i]:set(hero, 0)
         if not e.won or not hero.owner then continue end
         local home: W.Troop? = nil

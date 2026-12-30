@@ -115,7 +115,7 @@ local levels = {
     140979298, 169174736, 203009261, 243610691, 292332407, 350798469, 420957739, 505148863, 606178211, 727413428,
     872895688, 1047474816, 1256969772, 1508363724, 1810036464,
 }
-local maxLevel, maxRank = #levels - 1, 5
+local maxLevel, maxRank = #levels - 1, C.mastery.last
 
 export type Status = "absent" | "alive" | "dead"
 export type Commander = {
@@ -193,11 +193,13 @@ local function gifts(hero: W.Hero): number
 end
 
 local function none(faction: Class): Commander
+    local unlearned, nothing = C.mastery.none, C.item.none
     return {
         status = "absent", faction = faction, level = 0, experience = 0, abilities = 0, lessons = 0,
-        skills = {[0] = C.mastery.none, C.mastery.none, C.mastery.none, C.mastery.none, C.mastery.none, C.mastery.none}, equipment = {[0] = C.item.none, C.item.none, C.item.none, C.item.none, C.item.none, C.item.none},
-        battles = {[0] = 0, 0, 0, 0, 0, 0}, stones = {[0] = 0, 0, 0, 0},
-        spoils = false, resistanceRank = C.mastery.none,
+        skills = {[stat.attack] = unlearned, unlearned, unlearned, unlearned, unlearned, unlearned},
+        equipment = {[place.first] = nothing, nothing, nothing, nothing, nothing, nothing},
+        battles = {[place.first] = 0, 0, 0, 0, 0, 0}, stones = {[stone.magic] = 0, 0, 0, 0},
+        spoils = false, resistanceRank = unlearned,
     }
 end
 
@@ -213,7 +215,7 @@ end
 
 local function read(hero: W.Hero): Commander
     local state = kept:get(hero)
-    if state == 0 then return fresh(hero) end
+    if state == record.none then return fresh(hero) end
     local c = none(single.faction:get(hero))
     c.status = states[state]
     c.level, c.experience = single.level:get(hero), single.experience:get(hero)
@@ -318,7 +320,8 @@ local function figure(creature: C.Creature): boolean
 end
 
 local function leads(stack: W.Stack): boolean
-    return stack.slot == C.row.none and stack.owner ~= nil and enabled() and figure(stack.creature) and stack:is(C.trait.unique)
+    return stack.slot == C.row.none and stack.owner ~= nil and enabled() and figure(stack.creature)
+        and stack:is(C.trait.unique)
 end
 
 local function stack(battle: W.Battle, side: C.Side): W.Stack?
@@ -330,7 +333,7 @@ end
 
 -- Its name in the tables of WoG, one for each hero.
 local function name(hero: W.Hero): string
-    local text = game:cell("znpc01.txt", hero.id, C.textColumn.first)
+    local text = game:cell("znpc01.txt", hero.id, personalColumn.name)
     return if text then string.sub(text, 1, 31) else ""
 end
 

@@ -37,11 +37,12 @@ local weights: {{number}} = {
     {15, 10, 20, 30, 5, 20}, {30, 20, 20, 15, 5, 10},
 }
 
--- Up to six lessons for the next level: basic skills 0 to 5 and talents from
--- 6 on. A pair at the fourth rank opens one talent. "first" is the first of
--- those, which the computer prefers.
+-- Up to six lessons for the next level: basic skills and, from
+-- `Commanders.promotion.talent` on, talents. A pair at the fourth rank opens
+-- one talent. "first" is the first of those, which the computer prefers.
 local function lessons(c: Commander): ({Commanders.Promotion}, Commanders.Promotion)
-    local known: C.Amount, advanced: C.Amount = Commanders.trained(c.skills, C.mastery.basic), Commanders.trained(c.skills, C.mastery.advanced)
+    local known: C.Amount, advanced: C.Amount = Commanders.trained(c.skills, C.mastery.basic),
+        Commanders.trained(c.skills, C.mastery.advanced)
     local choices: {Commanders.Promotion} = {}
     for i: Commanders.Stat = Commanders.stat.attack, Commanders.stat.speed do
         local rank: C.Mastery = c.skills[i]
@@ -53,9 +54,10 @@ local function lessons(c: Commander): ({Commanders.Promotion}, Commanders.Promot
     local first: Commanders.Promotion, id: Commanders.Talent = Commanders.promotion.none, Commanders.talent.pierce
     for a: Commanders.Stat = Commanders.stat.attack, Commanders.stat.magic do
         for b: Commanders.Stat = a + 1, Commanders.stat.speed do
-            if c.skills[a] >= C.mastery.master and c.skills[b] >= C.mastery.master and not Commanders.has(c.abilities, id) then
-                if first < Commanders.promotion.skill then first = 6 + id end
-                if #choices < 6 then table.insert(choices, 6 + id) end
+            if c.skills[a] >= C.mastery.master and c.skills[b] >= C.mastery.master
+                and not Commanders.has(c.abilities, id) then
+                if first < Commanders.promotion.skill then first = Commanders.promotion.talent + id end
+                if #choices < 6 then table.insert(choices, Commanders.promotion.talent + id) end
             end
             id += 1
         end
@@ -79,7 +81,7 @@ end
 
 local function learn(c: Commander, lesson: Commanders.Promotion)
     if lesson >= Commanders.promotion.talent then
-        c.abilities = bit32.bor(c.abilities, bit32.lshift(1, lesson - 6))
+        c.abilities = bit32.bor(c.abilities, bit32.lshift(1, lesson - Commanders.promotion.talent))
     elseif lesson >= Commanders.promotion.skill then
         c.skills[lesson] += 1
         if lesson == Commanders.stat.magic and c.resistanceRank < Commanders.maxRank then c.resistanceRank += 1 end
@@ -144,7 +146,9 @@ local function learned(e: E.Learned, _: E.LearnedResult)
         Commanders.save(hero, c)
         if owner and pay > 0 then
             pay = math.min(pay, maxValue - owner:resource(gold))
-            if owner:give(gold, pay) then ui:found(game:cell("znpc00.txt", 175, 1) or "", gold, pay) end
+            if owner:give(gold, pay) then
+                ui:found(game:cell("znpc00.txt", Commanders.line.bodiesSold, Commanders.column.text) or "", gold, pay)
+            end
         end
     end
     train(hero, c, not e.setup and owner ~= nil and owner.present)
@@ -200,7 +204,7 @@ local function chooseClass(): ClassChoice?
     end
     table.insert(rows, text.automatic())
     table.insert(rows, text.cancel())
-    local row: ClassRow? = ui:radio(text.title(), rows, 1)
+    local row: ClassRow? = ui:radio(text.title(), rows, classRow.paladin)
     return if row and row <= classRow.automatic then row - 1 else nil
 end
 
@@ -218,7 +222,10 @@ local function offer(hero: W.Hero, town: W.Town, asking: boolean): boolean
         local built = 0
         while built < 5 and town:has(C.building.mageGuild1 + built) do built += 1 end
         if built < guild then
-            if asking then ui:message(game:cell("znpc00.txt", 182 + guild, 1) or "", portrait) end
+            if asking then
+                ui:message(game:cell("znpc00.txt", Commanders.line.needsGuild + guild, Commanders.column.text) or "",
+                    portrait)
+            end
             return true
         end
     end
