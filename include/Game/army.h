@@ -631,12 +631,15 @@ inline ECombatSide army::get_controlling_side() const
 
 inline const char* army::GetName() const
     {
-        return GetArmyName(armyType, numTroops);
+        return GetName(numTroops);
     }
 
 inline const char* army::GetName(i32 count) const
     {
-        return GetArmyName(armyType, count);
+        // A rule can rename a stack for the battle. The table still has the
+        // name of the creature then.
+        const char* name = count == 1 ? sMonInfo.m_name : sMonInfo.m_plural_name;
+        return name ? name : GetArmyName(armyType, count);
     }
 
 // External readers use the getter.
