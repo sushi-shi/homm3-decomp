@@ -699,13 +699,19 @@ public:
     // list, artifact names on the map.
     static bool ShowsAdventureHints();
     // HD+: a University a team has visited names its four skills to
-    // that team. Kept for the game being played; HD+ saves it in its
-    // own block of the saved game, which is not carried over yet.
+    // that team. Kept for the game being played and in HD+'s block at the
+    // end of a saved game (game.cpp).
     void NoteUniversityVisit(const struct type_university* university,
                              i32 player);
     bool UniversityKnown(const struct type_university* university,
                          i32 player) const;
     void ForgetUniversityVisits();
+    // One byte per University, a bit per player, as in the saved game.
+    const std::vector<u8>& UniversityVisits() const { return m_universityVisits; }
+    void SetUniversityVisits(const std::vector<u8>& visits)
+    {
+        m_universityVisits = visits;
+    }
     // The HD edition checks the map (game::RepairMapConsistency) on the
     // local player's turn when the adventure screen is about to be drawn
     // for the first time since another window was drawn or a game was

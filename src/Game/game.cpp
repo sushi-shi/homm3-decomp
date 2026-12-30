@@ -2482,6 +2482,76 @@ void game::setup_shipyards()
     }
 }
 
+// HD+ keeps what the original has no place for in a block after the end of
+// a save, where the original stops reading:
+//
+//   "HD3" 0 | edition | clock on | [turn clock] | clock on | 0 | n | n visits
+//      4    |    4    |    1     |   48 or 44   |    4     | 1 | 4 |   n
+//
+// The turn clock belongs to network games. It is off in the blocks written
+// here and passed over in HD's own; editions before 4000220 had one field
+// less. Each byte of the visits stands for a University, each bit for a
+// player whose team knows its skills.
+static const char g_hdPlusBlockMark[4] = "HD3";
+// The edition whose blocks these are, as HD numbers them.
+const i32 HD_PLUS_BLOCK_EDITION = 5008340;
+const i32 HD_PLUS_BLOCK_OLDEST = 3380000;
+const i32 HD_PLUS_BLOCK_CLOCK_START = 4000220;
+
+static void SaveHDPlusBlock(TAbstractFile* outfile)
+{
+    if (!gHDOptions.hdPlus || !gpAdvManager)
+        return;
+    const std::vector<u8>& visits = gpAdvManager->UniversityVisits();
+    outfile->write(g_hdPlusBlockMark, sizeof(g_hdPlusBlockMark));
+    write_long(outfile, HD_PLUS_BLOCK_EDITION);
+    write_char(outfile, 0);
+    write_long(outfile, 0);
+    write_char(outfile, 0);
+    write_long(outfile, static_cast<i32>(visits.size()));
+    if (!visits.empty())
+        outfile->write(&visits[0], visits.size());
+}
+
+// A save without the block, or with a damaged one, knows of no visits.
+static void LoadHDPlusBlock(TAbstractFile* infile)
+{
+    if (!gHDOptions.hdPlus || !gpAdvManager)
+        return;
+    char mark[sizeof(g_hdPlusBlockMark)];
+    i32 edition;
+    char clockOn;
+    if (infile->read(mark, sizeof(mark)) != sizeof(mark)
+        || memcmp(mark, g_hdPlusBlockMark, sizeof(mark)) != 0
+        || infile->read(&edition, sizeof(edition)) != sizeof(edition)
+        || edition < HD_PLUS_BLOCK_OLDEST
+        || infile->read(&clockOn, sizeof(clockOn)) != sizeof(clockOn))
+        return;
+    if (clockOn) {
+        // The start time, three settings and each player's time left.
+        i32 clock[4 + kNumPlayers];
+        const u32 clockSize = edition >= HD_PLUS_BLOCK_CLOCK_START
+            ? sizeof(clock) : sizeof(clock) - sizeof(clock[0]);
+        if (infile->read(clock, clockSize) != clockSize)
+            return;
+    }
+    i32 waits;
+    char unused;
+    i32 count;
+    if (infile->read(&waits, sizeof(waits)) != sizeof(waits)
+        || infile->read(&unused, sizeof(unused)) != sizeof(unused)
+        || infile->read(&count, sizeof(count)) != sizeof(count))
+        return;
+    std::vector<u8> visits;
+    for (i32 i = 0; i < count; ++i) {
+        u8 players;
+        if (infile->read(&players, sizeof(players)) != sizeof(players))
+            return;
+        visits.push_back(players);
+    }
+    gpAdvManager->SetUniversityVisits(visits);
+}
+
 // Restore the header first. Its save version determines the remaining
 // table sizes and which fields must be supplied for older games.
 i32 game::Load(TAbstractFile* infile)
@@ -2494,8 +2564,7 @@ i32 game::Load(TAbstractFile* infile)
     i32 count;
     t_save_game_header saved;
 
-    // HD+ would read the Universities' visits from its own block of the
-    // saved game; that block is not carried over, so they are forgotten.
+    // LoadHDPlusBlock sets them again at the end.
     if (gpAdvManager)
         gpAdvManager->ForgetUniversityVisits();
     if (saved.load(infile))
@@ -2700,6 +2769,7 @@ i32 game::Load(TAbstractFile* infile)
     bShowIt = gpGame->IsLocalHuman(giCurPlayer);
     SetupAdjacentMons();
     AI_examine_map();
+    LoadHDPlusBlock(infile);
 
     return 0;
 }
@@ -2940,6 +3010,7 @@ i32 game::Save(TAbstractFile* outfile)
     if (save_recorded_events(outfile) == false)
         return -1;
 
+    SaveHDPlusBlock(outfile);
     return 0;
 }
 

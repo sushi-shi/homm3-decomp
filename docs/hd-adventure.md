@@ -106,7 +106,7 @@ modes (`Graphics.v2.Mode` 3 and 6) a 2 counts as 1.
   on the radar, and a right click shows its quick view.
 - Universities (with HD+ on): once your team has visited a University,
   pointing at it or right-clicking it names its four skills. The visits
-  are not kept in saved games yet.
+  are kept in saved games.
 - Quick views: the hero and town quick views have a frame in the
   owner's colours; a garrison's quick view shows its seven places in
   one row.
