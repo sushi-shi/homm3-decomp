@@ -4506,9 +4506,6 @@ void townManager::DoPortalOfSummoning()
 //   Freelancer's Guild, Magic University     o
 //   Skeleton Transformer                     o
 //   Blacksmith, Ballista Yard
-//   Inferno's Fort, as HD has it
-//
-// An Inferno's Castle Gate stays open.
 bool townManager::RefusesBuilding(const message& msg) const
 {
     if (!gHDOptions.hdPlus || msg.id != MESSAGE_WIDGET
@@ -4523,8 +4520,7 @@ bool townManager::RefusesBuilding(const message& msg) const
             && (type == eTownStronghold || type == eTownConflux))
         || (building == EXTRA_1_ID && type == eTownNecropolis);
     if (!ownTurnOnly && building != BLACKSMITH_ID
-        && !(building == EXTRA_1_ID && type == eTownStronghold)
-        && !(building == CASTLE_FORT_ID && type == eTownInferno))
+        && !(building == EXTRA_1_ID && type == eTownStronghold))
         return false;
     if (currTown->occupyingHero != eHeroNone
         && gpGame->GetHero(currTown->occupyingHero)->playerOwner
