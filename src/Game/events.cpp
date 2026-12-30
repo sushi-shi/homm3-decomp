@@ -4191,6 +4191,12 @@ void advManager::MeetAdjacentMonster(NewmapCell* cell, hero* current_hero,
             DoEventWanderingMonster(cell, current_hero, point, human_player);
         Era::visited(*current_hero, point, human_player);
     }
+    // The original draws neither panel again after this fight. The rules pay
+    // out goods here, and the player has to see them.
+    if (human_player && Era::plugins()) {
+        Era::refreshMapLocators();
+        Era::refreshMapResources();
+    }
 }
 
 void advManager::DoEvent(NewmapCell* eventCell, type_point point)
