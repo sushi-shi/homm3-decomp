@@ -5,6 +5,7 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local Laws = require("../world/laws")
 local State = require("../api/state")
+local Dwellings = require("../adventure/dwelling_visits")
 local words = require("../api/text").mithril
 local R, O = C.resource, C.object
 
@@ -335,6 +336,11 @@ local function click(e: E.Clicked, r: E.ClickedResult)
     local deal = quote(site, player, balance)
     if not deal then return end
     r.handled = true
+    -- The right button shows the recruits first, as long as it is down.
+    if e.right and G.enabled("dwelling_hint") then
+        local text, pictures = Dwellings.recruits(site, player)
+        if text then W.ui:popup(text, pictures) end
+    end
     if not W.ui:ask(deal.question, deal.pictures) or not player:take(R.mithril, deal.price) then return end
     if not deal.build() then
         player:give(R.mithril, deal.price)

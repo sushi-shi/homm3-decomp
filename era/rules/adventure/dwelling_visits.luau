@@ -17,23 +17,32 @@ end
 
 -- A right click on a dwelling of the player's side tells of its recruits.
 -- With Shift it looks beneath a hero in the doorway.
-local function stock(e: E.Looking, r: E.LookingResult)
-    local place, player = e.object, e.player
-    if not place or not player then return end
-    local site = place.site
-    if site ~= C.object.creatureGenerator1 and site ~= C.object.creatureGenerator4 then return end
-    if place.kind ~= site and not (W.ui:pressed(C.key.leftShift) or W.ui:pressed(C.key.rightShift)) then return end
+-- Who owns a dwelling of the player's team and what waits there for hire, in
+-- pairs of pictures. Nothing for any other place.
+local function recruits(place: W.Object, player: W.Player): (string?, {number})
+    local site, pictures: {number} = place.site, {}
+    if site ~= C.object.creatureGenerator1 and site ~= C.object.creatureGenerator4 then return nil, pictures end
     local lord = place.owner
-    if not lord or not player:allied(lord) then return end
-    local n = 0
+    if not lord or not player:allied(lord) then return nil, pictures end
     for slot = 0, 3 do
         local unit, count = place:unit(slot), place:recruits(slot)
         if unit < 0 or count < 0 then continue end
-        r.pictures[n].kind = C.picture.creature
-        r.pictures[n].number = math.min(count, 32767) * 65536 + unit
-        n += 1
+        table.insert(pictures, C.picture.creature)
+        table.insert(pictures, math.min(count, 32767) * 65536 + unit)
     end
-    if n > 0 then r.text = words.owner({owner = lord.banner, site = place.name}) end
+    return if #pictures > 0 then words.owner({owner = lord.banner, site = place.name}) else nil, pictures
 end
 
-return table.freeze({train = train, stock = stock})
+local function stock(e: E.Looking, r: E.LookingResult)
+    local place, player = e.object, e.player
+    if not place or not player then return end
+    if place.kind ~= place.site and not (W.ui:pressed(C.key.leftShift) or W.ui:pressed(C.key.rightShift)) then return end
+    local text, pictures = recruits(place, player)
+    if not text then return end
+    for i = 1, #pictures // 2 do
+        r.pictures[i - 1].kind, r.pictures[i - 1].number = pictures[2 * i - 1], pictures[2 * i]
+    end
+    r.text = text
+end
+
+return table.freeze({recruits = recruits, train = train, stock = stock})

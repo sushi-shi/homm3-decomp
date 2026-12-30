@@ -1320,7 +1320,8 @@ command("UI", "window", [("width", INT), ("height", INT)],
 command("UI", "layout", [("file", TEXT), ("number", INT), ("flat", BOOL)],
         "Open a window that a mod has laid out in a table: the name of the file and the number of the window in it. "
         "Its items answer to their numbers in the file, see `window:part`. A change that does not fit the kind of an "
-        "item is left out. A flat one casts no shadow. Refused if the file is not installed.", result=Ref("Window"))
+        "item is left out. A flat one casts no shadow. Of two buttons with one key the last one in the file takes it, as "
+        "everywhere in the game. Refused if the file is not installed.", result=Ref("Window"))
 
 # A window is laid out in pixels from its upper left corner. The player sees
 # it from the first `wait`, and every change of an item with the next one.

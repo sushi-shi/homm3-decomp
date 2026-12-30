@@ -69,27 +69,6 @@ sacrifice	heroes	works	A scroll of Bless gave 15 spell points, a Centaur's Axe 5
 study_scrolls	heroes	works	The own guild taught Fireball from a scroll for 1125 gold and offered the next one.	
 artifact_boost	heroes	works	On Monday relics brought 6 Royal Griffins, 3 Mighty Gorgons, 3 Arch Magi, 24 Sprites, 2 Knowledge and Marksmen. Boots of Polarity gave 1700 movement, the Garniture Air Magic, the Ring twice the Familiars, the Orb a double strike, and 30 Ogres came for their shield. A right click stopped the Griffins and allowed them again.	
 enhanced_artifacts	heroes	works	On Monday Centaurs, Dwarves and Skeletons were trained, and the forest set brought 8 Centaur Captains, 4 Battle Dwarves, 2 Dendroid Soldiers and a War Unicorn. In battle 50 rounds of Bless and Protection from Earth lay on the own troops and Disease on the enemy's, and a Ring of Conjuring made 140 of 128 damage.	
-attack_modes	scenario	works	Wood Elves in a battle: 1 turned the button to the sword and forbade the far enemy, 2 and 3 went back to the bow.	
-disable_necromancy	scenario	works	Ctrl and a click asked, the skill read 'Necromancy (off)', 200 Peasants raised nobody; resumed, the next 200 raised 20 Skeletons at 30 percent. Hero screen only, not at a meeting.	
-ten_skills	scenario	works	The hero screen shows ten places, eight skills learned without trouble.	
-quick_savings	scenario	works	S wrote 'P1 Day 3' with a line on the map, a click on End Turn wrote 'P1 End 3', the E key the ordinary autosave. F5 does not reach the test display.	
-movement_bar	scenario	works	Right button: 'Gurnisson, Movement remaining: 1560, Has not visited the Stables this week.'	
-mana_bar	scenario	works	Right button: 'Spell points remaining: 10, Has not used a Magic Well today.'	
-list_reordering	scenario	works	Three heroes: Shift put the second first, Alt exchanged the third with the first. Towns use the same code, not tried.	
-message_settings	scenario	works	The row Messages in the options opened a list of the three reports with check marks.	
-rename_hero	scenario	works	A click on the name asked, 'Bronislaw th' stood on the screen, and the line stops at 12 letters now. The hint shows.	
-rename_town	scenario	works	A click on the name asked, a name of 41 letters was typed and kept.	
-skill_text	scenario	works	Tactics reads 'Army speed +1 instead of deployment', Necromancy names 20 percent and the Ctrl-click.	
-town_training	scenario	works	Hold A: '20 Wood Elves -> Grand Elves 500 gold'; A-click trained 20 Skeletons for 200; the button listed garrison and visitor and took 8610 gold and 5 crystal.	
-manual_vortex	scenario	works	Asked to give 170 points to a hero with 50 of 110, hero then had 220, second click: already used this week.	
-portal_routes	scenario	works	Ctrl and the right button on a monolith listed 'Underground (0, 27)', the choice moved the view there.	
-group_orders	scenario	works	Alt+W let all four stacks wait, Alt+D let them defend, the next round began with a free choice.	
-quick_commands	scenario	works	Clock in the box of the date, 'cannot reach this destination', the hero screen on Alt, both generals and the price of a surrender on the right button, Ctrl+L to the load menu. Dismissing and banners not tried.	
-gem_settings	scenario	works	Nine choices, two switched, reopened as chosen, labels of the map with Alt.	
-spell_research	scenario	fixed	Fireball became Teleport for 1000 gold and 6 of each rare resource, a second draw the same day was refused, the scroll is permanent. A town rebuilt by another faction had spells twice in its reserve.	7d9b0ba3b9
-battle_choice	scenario	works	Asked before every battle; Yes fought it unseen with the results window, No by hand.	
-universal_training	scenario	works	A Dungeon with upgraded dwellings trained Wood Elves, Centaurs, a Green Dragon and Skeletons.	
-artifact_details	scenario	works	The right button on the worn Centaur's Axe told its text.	
 advanced_classes	class options window	fixed	The twelve options open during map setup; names 7 and 8 stood over each other's marks. Now the defaults read Choose a career on, Open mastery off, and Tactics switched on there gave a deployment phase in the next battle.	1c4b2055ec
 advanced_classes	class question on the hero screen	works	Opening the screen of a level 1 hero with 53 Warrior points asked 'Master Warrior 53/45' with four ways to wait; the choice made the title Level 1 Master Warrior.	
 advanced_classes	promotion window	fixed	Its button and Enter did nothing with the mod's pictures. Both close it now. Seen for Master and Grandmaster, Warrior and Mage, also between two levels.	b48e0af838
@@ -216,3 +195,77 @@ hidden_enemies	adventure	works	In 11 loads of a Monday in month two no raid came
 no_free_joining	adventure	works	20 Pikemen of the friendliest temper asked 1200 gold, and fled when refused.	
 battlefields	adventure	works	Four fights on grass had three different pictures, and the second fight at one place had the same one again.	
 tougher_karma	adventure	works	After 20 met bands two stacks of 42 Rogues and once 168 Lizardmen joined the guards, twice what 21 calls for.	
+alms_house	adventure	works	Offered 1 wood, 1 sulfur, +1 Defense and 1000 experience for the remaining movement; all arrived, movement was 0, and the second visit was refused.	
+arcane_tower	adventure	works	Spell Power 5 and Attack 3 became 3 and 5, a second exchange was offered with limits lowered by 2, and then "The Arcane Tower reopens on Monday".	
+battle_academy	adventure	works	On day 2 +1 Attack 2500, +1 Defense 4000, Basic Tactics 3000 and Ogre's Club of Havoc 15000 gold.	
+school_of_wizardry	adventure	works	On day 2 +1 Spell Power 1000, +1 Knowledge 3500, Basic Earth Magic 3000, Learn Inferno 5000, and copies of two scrolls for 1000 and 2000 gold.	
+summoning_stones	adventure	works	The list of the garrison held 30 Archers and 9 Griffins, the Griffins came over, and the stones were spent for the day.	
+magic_mushrooms	adventure	works	The air mushroom gave Expert casting in air alone until day 8, without a learned skill; its hint said "active until Monday".	
+transformation_altar	adventure	works	100 spell points turned four stacks into 20 Centaurs, 7 Dwarves, 2 Wood Elves and 10 Centaurs of the Rampart.	
+forgotten_shrine	adventure	works	The prayer took all 1700 movement and gave Shield; "Loynis invokes Shield" before the next battle, all three stacks carried it, and nothing was left after it.	
+potion_fountains	adventure	works	Three doses of each brew; before the battle all three were offered, Attack rose from 1 to 13, Defense to 2, luck and morale to 3 and spell points fell to 0; afterwards all was back, one point of Power was lost "until dawn" and returned the next morning.	
+emerald_tower	adventure	works	21 Centaurs, 15 sulfur and 7 gems for +5 Attack: "Fierce Centaur" with 10 instead of 5; a second lesson cost 20 wood, 10 mercury and so on more; Flight for 15 mithril was named in the creature window. The second visit in a month was refused.	
+commanders	heroes	fixed	Every level opens the sheet with the skills to choose. Artifacts go to the Commander and back (Axe +5 Attack, Mail 44 of 40 health), a fallen one came back in the own town, Power Stones gave 1 Magic, 2 Attack and 1 Speed. In battle it has its badges, texts and sheet, struck twice, paralyzed, burned attackers and charmed 8 of 100 Pikemen. Maximum Damage gave 28 to 46 in place of 28.	8e1c3b53c5
+commander_gear	heroes	works	A worn Axe of Smashing gave its hero 2 Attack and a rank of Logistics, the Helm 4 Defense and a rank of Archery, both told in the description. The draw was the same after a load.	
+enhanced_commanders	heroes	works	The Shaman began with Poison and 5 Speed, and the Opal of Magic taught Maximum damage. The second spells were not seen.	
+six_commander_skills	heroes	not reached	Switched on without an error. No Commander got a fifth skill in the time.	
+mana_artifacts	heroes	works	With the Charm, the Wizard's Well and 100 spell points the night brings 102, the line on the hero screen tells it.	
+diplomatic_prices	heroes	works	Advanced Diplomacy and the Statesman's Medal make 20 percent. Only the number was read, no price paid.	
+stewards	heroes	works	Expert Estates added 225 to an income of 1500.	
+scouts	heroes	works	Advanced Scouting with a Spyglass brought 4 Rogues in the morning. The experience icon stops it.	
+weekly_dividend	heroes	works	An Emblem and 142 soldiers brought about 2100 gold on Monday.	
+enhanced_artifacts	heroes	works	On Monday Centaurs, Dwarves and Skeletons were trained, and the forest set brought 8 Centaur Captains, 4 Battle Dwarves, 2 Dendroid Soldiers and a War Unicorn. The spells of pendants and orbs in battle were not looked at.	
+attack_modes	scenario	works	Wood Elves in a battle: 1 turned the button to the sword and forbade the far enemy, 2 and 3 went back to the bow.	
+disable_necromancy	scenario	works	Ctrl and a click asked, the skill read 'Necromancy (off)', 200 Peasants raised nobody; resumed, the next 200 raised 20 Skeletons at 30 percent. Hero screen only, not at a meeting.	
+ten_skills	scenario	works	The hero screen shows ten places, eight skills learned without trouble.	
+quick_savings	scenario	works	S wrote 'P1 Day 3' with a line on the map, a click on End Turn wrote 'P1 End 3', the E key the ordinary autosave. F5 does not reach the test display.	
+movement_bar	scenario	works	Right button: 'Gurnisson, Movement remaining: 1560, Has not visited the Stables this week.'	
+mana_bar	scenario	works	Right button: 'Spell points remaining: 10, Has not used a Magic Well today.'	
+list_reordering	scenario	works	Three heroes: Shift put the second first, Alt exchanged the third with the first. Towns use the same code, not tried.	
+message_settings	scenario	works	The row Messages in the options opened a list of the three reports with check marks.	
+rename_hero	scenario	works	A click on the name asked, 'Bronislaw th' stood on the screen, and the line stops at 12 letters now. The hint shows.	
+rename_town	scenario	works	A click on the name asked, a name of 41 letters was typed and kept.	
+skill_text	scenario	works	Tactics reads 'Army speed +1 instead of deployment', Necromancy names 20 percent and the Ctrl-click.	
+town_training	scenario	works	Hold A: '20 Wood Elves -> Grand Elves 500 gold'; A-click trained 20 Skeletons for 200; the button listed garrison and visitor and took 8610 gold and 5 crystal.	
+manual_vortex	scenario	works	Asked to give 170 points to a hero with 50 of 110, hero then had 220, second click: already used this week.	
+portal_routes	scenario	works	Ctrl and the right button on a monolith listed 'Underground (0, 27)', the choice moved the view there.	
+group_orders	scenario	works	Alt+W let all four stacks wait, Alt+D let them defend, the next round began with a free choice.	
+quick_commands	scenario	works	Clock in the box of the date, 'cannot reach this destination', the hero screen on Alt, both generals and the price of a surrender on the right button, Ctrl+L to the load menu. Dismissing and banners not tried.	
+gem_settings	scenario	works	Nine choices, two switched, reopened as chosen, labels of the map with Alt.	
+spell_research	scenario	fixed	Fireball became Teleport for 1000 gold and 6 of each rare resource, a second draw the same day was refused, the scroll is permanent. A town rebuilt by another faction had spells twice in its reserve.	7d9b0ba3b9
+battle_choice	scenario	works	Asked before every battle; Yes fought it unseen with the results window, No by hand.	
+universal_training	scenario	works	A Dungeon with upgraded dwellings trained Wood Elves, Centaurs, a Green Dragon and Skeletons.	
+artifact_details	scenario	works	The right button on the worn Centaur's Axe told its text.	
+open_map	scenario	works	A list of the four colours before the first day, only Red marked; the whole map lay open afterwards.	
+endowment	scenario	works	Every seat began with 20 wood and ore, 10 of each rare material and 12,000 gold more: Red 40/20/40/20/25/20/32000.	
+unfortified_towns	scenario	works	No town of the map had a fort on day one, 7 is missing among the buildings of all eight; towns that a map names not tried.	
+secondary_skills	scenario	works	A hero learned twelve skills, the screen showed ten and the other two on the next page; the thirteenth was refused.	
+secondary_skills_scrolling	scenario	works	Page Down showed the last two of twelve skills, Page Up went back, the two arrows stand beside the skills.	
+hidden_skills	scenario	works	Alt listed the two further skills, Shift put the last one first, Ctrl offered Wisdom for Luck and then the next pair. Closing a question goes on to the next.	
+custom_primary	scenario	works	With Advanced Scholar a level banked 1.50 points, two levels 3.00; Shift and a click on Attack spent 2 and raised it from 1 to 3.	
+compact_skill_text	scenario	works	'Negotiate with weaker armies. Surrender cost -60%.' for Expert Diplomacy.	
+terrain_costs	scenario	works	One step over dirt costs 130, 120, 110 and 100 from no Pathfinding to Expert.	
+forced_march	scenario	works	Expert Tactics: Dwarves 6 for 3, Green Dragons 13 for 10, Walking Dead 7 for 4, and no tactics phase.	
+medicine	scenario	works	Expert First Aid: Dwarves 23 health for 20, Green Dragons 183 for 180, Walking Dead unchanged; a tent took 88 to 100 points off a dragon's wound.	
+field_hospital	scenario	works	Expert First Aid without a tent of its own brings one, at level 3 with an own tent two, at level 15 five. The spells of a specialist not tried.	
+first_aid	scenario	works	20 Dwarves fell, 'Xyron saves 12 soldiers', and 92 of 100 stood after the battle.	
+life_relics	scenario	works	Both rings and the vial: Dwarves 24 for 20, Angels 240 for 200, Walking Dead unchanged.	
+elemental_protection	scenario	works	A Curse of a hero with 10 Power lasted 5 rounds on a stack under Advanced Protection from Fire, 10 without.	
+elusive_halflings	scenario	works	A Fireball cast beside 34 Halflings hurt none of them. A spell that a rule casts still reaches them.	
+quiet_shots	scenario	works	A Ballista killed 10 of 34 blinded Halflings, and Blind stayed for its 5 rounds.	
+raising_limit	scenario	works	With 900 Skeleton Warriors exactly 90 Skeletons rose from 4,000 Peasants, a tenth of what stood; 700 with heavy losses raised 198.	
+first_strike	scenario	works	30 Gnoll Marauders struck Angels before their blow ('preempt'). They fell to that blow, so whether they answer once more was not to be seen.	
+return_fire	scenario	works	15 Lizard Warriors shot back at the volley of 40 Wood Elves, and not at the shots of a Ballista.	
+marching	scenario	works	Dwarves alone: 1500 movement without Pathfinding, 1700 with Basic and 1830 with Expert, the numbers of speed 6 and 8.	
+dwelling_limits	scenario	works	900 Pikemen waiting in a town with a citadel were 63 on Monday, three weeks of 21.	
+affiliations	scenario	works	The Enchanter belongs to Tower and the Sharpshooter to Rampart, the Nomad to nobody.	
+extended_training	scenario	works	The Archangel, Titan, Zealot and Sharpshooter have an upgrade now: Supreme Archangel, Lord of Thunder, War Zealot, Arctic Sharpshooter. The training itself only seen for ordinary ones.	
+hero_limit	scenario	works	Red reached five heroes, every further one was refused. The tavern itself not tried.	
+armorer	scenario	works	Pikemen did 1.18 for each of them to Dwarves of a hero with Expert Armorer, 1.5 without the skill.	
+creature_auras	scenario	works	A Hell Baron, a Blood Dragon and a Ghost Behemoth: enemy luck 0 to -2, enemy morale 1 to -1, own luck 0 to 2. On the map not looked at.	
+lone_heroes	scenario	works	A hero gave up the last troop, had 1500 movement the next day (speed 3), and an attack on a band ended at once without a battle, the hero still there.	
+single_slot	scenario	works	The Angelic Alliance and five of its six parts were worn at the same time.	
+resistance_set	scenario	works	The three pieces alone gave 50 percent, 30 of their own and 20 for the set; Expert Resistance reads 30 in its text.	
+signs	scenario	works	The visit asked for a new message, 'Beware of the dragon' was written and came back with the right button.	
+nomads	scenario	works	A player with one hero and no town was still there on day 10 without a warning; without the feature the count of six days began on day 2.	
+extremes	scenario	works	With 24 more of each Green Dragons got a second turn ('High morale enables ...') and a lucky blow in one round; not every blow was lucky. The windows show 3 at most, as before the move.	
