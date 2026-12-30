@@ -966,7 +966,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 if (!curr->IsFlying(true) && !curr->CanWalkOnWater(true)) {
                     // Between two steps at 60 frames a second there is no
                     // time to wait for input.
-                    TNoIdleWait awake(gHDOptions.higherFps != 0);
+                    TNoIdleWait awake(gHDOptions.higherFps != HIGHER_FPS_OFF);
                     Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
                     while (msg.id) {
@@ -1099,7 +1099,8 @@ i32 advManager::Main(message& msg)
     // HD: Space acts when released.
     if (gHDOptions.active && msg.id == MESSAGE_KEY_UP
         && msg.codeX == KEYCODE_SPACE
-        && (HDAdventureScreenExtensions(gScreen.height) & (1 | 2))) {
+        && (HDAdventureScreenExtensions(gScreen.height)
+            & (HD_ADVENTURE_CONTROLS | HD_ADVENTURE_TALL_PANEL))) {
         m_spaceReleased = true;
         msg.id = MESSAGE_KEY_DOWN;
         const i32 result = Main(msg);
@@ -3897,7 +3898,7 @@ i32 TMapDrawThreads::Count()
 {
     if (s_forcedCount > 0)
         return s_forcedCount;
-    if (!gHDOptions.active || gHDOptions.adventureMapThreads == 0)
+    if (!gHDOptions.active || gHDOptions.adventureMapThreads == MAP_THREADS_OFF)
         return 0;
     i32 count = gHDOptions.adventureMapThreads;
     if (count < 0) {
@@ -7037,7 +7038,7 @@ bool advManager::ObjectMessagesInPanel()
 bool advManager::ShowsAdventureHints()
 {
     return gHDOptions.active
-        && (HDAdventureScreenExtensions(gScreen.height) & 4) != 0;
+        && (HDAdventureScreenExtensions(gScreen.height) & HD_ADVENTURE_HINTS) != 0;
 }
 
 void advManager::NoteUniversityVisit(const type_university* university,
@@ -8431,7 +8432,7 @@ void advManager::ScreenScroll(EMapDirection iDir, i32 bChangeMouse)
         map_origin.x = newMapOriginX;
         map_origin.y = newMapOriginY;
         UpdateRadar(true, true, false, false, false);
-        TNoIdleWait awake(gHDOptions.higherFps != 0);
+        TNoIdleWait awake(gHDOptions.higherFps != HIGHER_FPS_OFF);
         if (SmoothMovementIsOn())
             GlideView(oldMapOriginX, oldMapOriginY);
         CompleteDraw(false);
@@ -8497,9 +8498,9 @@ void advManager::CheckScreenScroll()
     EMapDirection direction = MAP_DIRECTION_NONE;
 
     // The pointer at the screen's edge does not scroll while it drags the
-    // map, nor ever with drag setting 2.
+    // map, nor ever with that drag setting.
     if (MapDragEnabled()) {
-        if (gHDOptions.dragMap == 2)
+        if (gHDOptions.dragMap == DRAG_MAP_NO_EDGE_SCROLL)
             return;
         if (m_mapDrag.active
             && ((GetKeyState(VK_RBUTTON) | GetKeyState(VK_MBUTTON)) & 0x8000))
@@ -8556,7 +8557,7 @@ void advManager::CheckScreenScroll()
 
 bool advManager::MapDragEnabled()
 {
-    return gHDOptions.active && gHDOptions.dragMap != 0;
+    return gHDOptions.active && gHDOptions.dragMap != DRAG_MAP_OFF;
 }
 
 // The map view, edges included.

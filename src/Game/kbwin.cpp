@@ -322,7 +322,7 @@ static void DispatchQueuedMessage(const MSG& queued)
 {
     TranslateMessage(&queued);
     DispatchMessageA(&queued);
-    if (gHDOptions.cpuIdleMode == 0)
+    if (gHDOptions.cpuIdleMode == CPU_IDLE_NEVER)
         return;
     // WM_UNICHAR and WM_MOUSEHWHEEL, which the SDK of the original build
     // does not name.
@@ -343,7 +343,7 @@ static void WaitWhenIdle()
 {
     const u32 idleAfterMs = 10;
     const i32 mode = gHDOptions.cpuIdleMode;
-    if ((mode != 1 && mode != 2) || TNoIdleWait::Any())
+    if ((mode != CPU_IDLE_UNLESS_INPUT && mode != CPU_IDLE_ALWAYS) || TNoIdleWait::Any())
         return;
 #if HOMM3_TEST_DRIVER
     // The script's clock counts passes of the pump: a wait would only
@@ -351,7 +351,7 @@ static void WaitWhenIdle()
     if (TestDriverActive())
         return;
 #endif
-    if ((mode == 2 && !gbRemoteOn) || IsIconic(hwndApp)
+    if ((mode == CPU_IDLE_ALWAYS && !gbRemoteOn) || IsIconic(hwndApp)
         || GameTime::Get() - g_lastInputTime > idleAfterMs)
         MsgWaitForMultipleObjects(0, NULL, FALSE, 1, QS_ALLINPUT);
 }

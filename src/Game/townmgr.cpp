@@ -1345,7 +1345,7 @@ TTownScreenWindow::TTownScreenWindow()
     }
     // Last: the chat line takes the place and the picture of the status
     // line.
-    if (gHDOptions.active && (kHDTownScreenExtensions & 2))
+    if (gHDOptions.active && (kHDTownScreenExtensions & HD_TOWN_CHAT))
         AddChat();
 }
 
@@ -2080,7 +2080,7 @@ void townManager::SetArmyCommand(i32 splitEnabled, bool join_dialog)
 {
     // The HD edition lets a hero's only stack go to the other army
     // except one creature, which stays with the hero.
-    if (gHDOptions.active && (kHDTownScreenExtensions & 1) && !splitEnabled
+    if (gHDOptions.active && (kHDTownScreenExtensions & HD_TOWN_CONTROLS) && !splitEnabled
         && srcStrip && destStrip && srcStrip != destStrip
         && srcStrip->m_owner == gpGame->GetLocalPlayerGamePos()
         && gpGame->GetLocalPlayer() == gpCurPlayer && srcStrip->m_thisHero
@@ -2384,7 +2384,7 @@ void townManager::SetCommandAndText(message& msg)
                townWindow
                    ->growth_bonus_icon[code - TTownScreenWindow::BONUS_0_ID]
                    ->get_help_text());
-        if (gHDOptions.active && (kHDTownScreenExtensions & 1))
+        if (gHDOptions.active && (kHDTownScreenExtensions & HD_TOWN_CONTROLS))
             SetPanelText(code - TTownScreenWindow::BONUS_0_ID, true);
         break;
     case TTownScreenWindow::BONUS_0_TEXT_ID:
@@ -2405,7 +2405,7 @@ void townManager::SetCommandAndText(message& msg)
                    ->growth_bonus_icon[code
                                        - TTownScreenWindow::BONUS_0_TEXT_ID]
                    ->get_help_text());
-        if (gHDOptions.active && (kHDTownScreenExtensions & 1))
+        if (gHDOptions.active && (kHDTownScreenExtensions & HD_TOWN_CONTROLS))
             SetPanelText(code - TTownScreenWindow::BONUS_0_TEXT_ID, false);
         break;
     case TResourceDisplay::WOOD_ICON_ID:
@@ -2450,7 +2450,7 @@ void townManager::SetCommandAndText(message& msg)
             strcpy(townText, cTownCommand[18]);
         else
             strcpy(townText, "");
-        if (gHDOptions.active && (kHDTownScreenExtensions & 1))
+        if (gHDOptions.active && (kHDTownScreenExtensions & HD_TOWN_CONTROLS))
             strcpy(townText,
                    HDText("Town.BuyAllAvailable",
                           "Recruit all available creatures {([Ctrl] - without "
@@ -2521,7 +2521,7 @@ void townManager::ArmyCommand(strip* whichStrip, i32 i, i32 shift,
 static bool CanUseArmyShortcut(const townManager& manager,
                                const strip* clicked, i32 slot, i32 qualifier)
 {
-    if (!gHDOptions.active || !(kHDTownScreenExtensions & 1) || !clicked
+    if (!gHDOptions.active || !(kHDTownScreenExtensions & HD_TOWN_CONTROLS) || !clicked
         || !clicked->m_group || clicked->m_owner != giCurPlayer
         || gpGame->GetLocalPlayer() != gpCurPlayer)
         return false;
@@ -2562,7 +2562,7 @@ strip* townManager::GetTownArmySlot(i32 id, i32& slot) const
 
 bool townManager::DoArmyShortcut(strip* clicked, i32 slot, i32 qualifier)
 {
-    if (!gHDOptions.active || !(kHDTownScreenExtensions & 1) || !clicked)
+    if (!gHDOptions.active || !(kHDTownScreenExtensions & HD_TOWN_CONTROLS) || !clicked)
         return false;
     if (slot < 0 && qualifier == MESSAGE_MODIFIER_CONTROL) {
         SwapStripArmies();
@@ -2698,7 +2698,7 @@ void townManager::RefreshAfterRecruit()
 
 void townManager::RecruitFromPanel(i32 slot, i32 qualifier)
 {
-    if (!gHDOptions.active || !(kHDTownScreenExtensions & 1))
+    if (!gHDOptions.active || !(kHDTownScreenExtensions & HD_TOWN_CONTROLS))
         return;
     const i32 level = GetPanelLevel(slot);
     if (level == -1)
@@ -2779,7 +2779,7 @@ i32 townManager::GetPanelPlaceAt(i32 screenX, i32 screenY) const
 // The HD edition's panel buttons come with its high-resolution layout.
 bool townManager::HasPanelButtons() const
 {
-    return gHDOptions.active && (kHDTownScreenExtensions & 1)
+    return gHDOptions.active && (kHDTownScreenExtensions & HD_TOWN_CONTROLS)
         && gScreen.highResolutionLayout;
 }
 
@@ -3903,7 +3903,7 @@ i32 type_garrison_base_window::HandleMessage(message& msg)
 
     // Z or F10 swap the two armies (HD edition), as in the town screen.
     if (msg.id == MESSAGE_KEY_DOWN && gHDOptions.active
-        && (kHDTownScreenExtensions & 1)
+        && (kHDTownScreenExtensions & HD_TOWN_CONTROLS)
         && (msg.codeX == KEYCODE_Z || msg.codeX == KEYCODE_F10)) {
         gpTownManager->SwapStripArmies();
         gpTownManager->ClearArmySelection();
@@ -8415,7 +8415,7 @@ void townManager::MoveOrSwapHeroes()
 // swaps the heroes; the wheel scrolls the town list.
 bool townManager::HandleHDKey(message& msg)
 {
-    if (!gHDOptions.active || !(kHDTownScreenExtensions & 1))
+    if (!gHDOptions.active || !(kHDTownScreenExtensions & HD_TOWN_CONTROLS))
         return false;
     const bool ownTurn = gpGame->GetLocalPlayer() == gpCurPlayer;
     if (msg.id == MESSAGE_MOUSE_WHEEL) {

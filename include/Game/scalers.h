@@ -145,6 +145,8 @@ struct TScalePass {
 //        +----------------+
 class TScalerThreads {
 public:
+    // The most Graphics.Threads can ask for, the calling thread among them.
+    enum { MAX_THREADS = 16 };
     TScalerThreads();
     ~TScalerThreads();
 
@@ -169,7 +171,7 @@ private:
     };
     static unsigned __stdcall WorkerMain(void* worker);
 
-    enum { MAX_WORKERS = 15 };
+    enum { MAX_WORKERS = MAX_THREADS - 1 };
     TWorker m_worker[MAX_WORKERS];
     i32 m_workers;
     const TScalePass* m_pass;

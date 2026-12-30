@@ -119,13 +119,13 @@ TPresenter* NewOpenGlPresenter()
 
 static bool WantsSingleWindow(i32 setting)
 {
-    if (setting == -10)
+    if (setting == OPENGL_WINDOW_CHILD_ALWAYS)
         return false;
-    if (setting == -11)
+    if (setting == OPENGL_WINDOW_GAME_ALWAYS)
         return true;
     if (UnderWine())
         return !UnderWineOnMac();
-    return setting != 0;
+    return setting != OPENGL_WINDOW_CHILD;
 }
 
 static bool WantsMonitorSize(i32 setting)

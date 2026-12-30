@@ -205,15 +205,7 @@ void HDWindowPositionChanged(HWND window, const WINDOWPOS& position)
 }
 
 namespace {
-// UI.ClipCursor and UI.AdvMgr.DragMap values.
-enum {
-    CLIP_CURSOR_NEVER = 0,
-    CLIP_CURSOR_WHILE_CTRL = 1,
-    CLIP_CURSOR_TOGGLED = 2
-};
-const i32 DRAG_MAP_NO_EDGE_SCROLL = 2;
-
-// Ctrl+Enter's choice with UI.ClipCursor 2, and the keys and window
+// Ctrl+Enter's choice with CLIP_CURSOR_TOGGLED, and the keys and window
 // states the confinement depends on.
 bool g_confinementToggled = false;
 bool g_ctrlHeld = false;
@@ -364,7 +356,8 @@ bool UnderWineOnMac()
 // The pointer stays on the picture in full screen while the game is in
 // front, unless the map does not scroll at the screen edge. In a window
 // it is free, unless Ctrl+Enter confined it. Holding Ctrl confines it
-// (UI.ClipCursor 1) or turns Ctrl+Enter's choice round (2).
+// (CLIP_CURSOR_WHILE_CTRL) or turns Ctrl+Enter's choice round
+// (CLIP_CURSOR_TOGGLED).
 void UpdatePointerConfinement()
 {
     if (!gHDOptions.active || !hwndApp)

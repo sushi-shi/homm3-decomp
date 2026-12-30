@@ -289,7 +289,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     LossConditionStruct* lc = &gpGame->sMapHeader.m_lossCondition;
 
     // The HD edition writes the name in the medium font, a little lower.
-    if (gHDOptions.active && (kHDScenarioWindowExtensions & 1))
+    if (gHDOptions.active && (kHDScenarioWindowExtensions & HD_SCENARIO_CHOICES))
         Widgets.push_back(new textWidget(
             419, 46, 324, 30, mapHeader.Name.c_str(),
             "medfont.fnt", font::HEADING_HIGHLIGHT, 100, font::LEFT_JUSTIFIED));

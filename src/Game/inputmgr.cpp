@@ -56,7 +56,7 @@ static i32 TypedKey(u32 virtualKey, u32 scanCode)
     // on; older versions ignore the flag).
     const UINT keepKeyboardState = 4;
 
-    if (!gHDOptions.active || !(kHDTextEditExtensions & 1))
+    if (!gHDOptions.active || !(kHDTextEditExtensions & HD_TEXT_KEYBOARD_LAYOUT))
         return 0;
     if (virtualKey == VK_BACK)
         return MESSAGE_KEY_TYPED | KEYCODE_ASCII_DEL;

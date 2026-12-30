@@ -1641,7 +1641,7 @@ i32 type_sacrifice_window::WindowHandler(message& msg)
     // The wheel turns the backpack strip as its arrows do (HD edition), and
     // unseen while creatures are offered.
     if (msg.id == MESSAGE_MOUSE_WHEEL && gHDOptions.active
-        && (kHDArtifactMerchantExtensions & 1)) {
+        && (kHDArtifactMerchantExtensions & HD_MERCHANT_WHEEL)) {
         if (current_hero->get_number_in_backpack(true)
                 > i32(backpack_widgets.size())) {
             const bool left = msg.codeX > 0;

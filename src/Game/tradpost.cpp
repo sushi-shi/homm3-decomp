@@ -2302,7 +2302,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
 
 bool TSellArtifactWindow::HasHDSellPane()
 {
-    return gHDOptions.active && (kHDArtifactMerchantExtensions & 2);
+    return gHDOptions.active && (kHDArtifactMerchantExtensions & HD_MERCHANT_SALE);
 }
 
 // The fifth miscellaneous slot's icon and frame, as
@@ -3373,7 +3373,7 @@ i32 TSellArtifactWindow::WindowHandler(message& msg)
 
     // The wheel turns the backpack strip as its arrows do (HD edition).
     if (msg.id == MESSAGE_MOUSE_WHEEL && gHDOptions.active
-        && (kHDArtifactMerchantExtensions & 1)) {
+        && (kHDArtifactMerchantExtensions & HD_MERCHANT_WHEEL)) {
         msg.id = MESSAGE_WIDGET;
         msg.codeY = msg.codeX > 0 ? MARKET_ARTIFACT_LEFT_ARROW_ID
                                   : MARKET_ARTIFACT_RIGHT_ARROW_ID;

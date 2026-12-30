@@ -1771,7 +1771,7 @@ public:
     // The HD edition's text boxes keep every key while they have the focus.
     virtual bool IgnoreKey(message& msg)
     {
-        if (gHDOptions.active && (kHDTextEditExtensions & 1))
+        if (gHDOptions.active && (kHDTextEditExtensions & HD_TEXT_KEYBOARD_LAYOUT))
             return false;
         switch (msg.codeX) {
         case KEYCODE_ESCAPE:
@@ -1852,7 +1852,7 @@ public:
     // Ctrl+Del reaches the box.
     virtual bool IgnoreKey(message& msg)
     {
-        if (gHDOptions.active && (kHDTextEditExtensions & 1)) {
+        if (gHDOptions.active && (kHDTextEditExtensions & HD_TEXT_KEYBOARD_LAYOUT)) {
             switch (msg.codeX) {
             case KEYCODE_ESCAPE:
             case KEYCODE_TAB:

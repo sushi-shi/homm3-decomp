@@ -738,13 +738,13 @@ TSwapWindow::TSwapWindow(hero* heroes[])
 
 bool TSwapWindow::HasHDControls()
 {
-    return gHDOptions.active && HDSwapWindowExtensions(gScreen.height) != 0;
+    return gHDOptions.active && HDSwapWindowExtensions(gScreen.height) != HD_SWAP_ORIGINAL;
 }
 
 bool TSwapWindow::HasTallLayout()
 {
     return HasHDControls() && gScreen.highResolutionLayout
-        && HDSwapWindowExtensions(gScreen.height) == 2;
+        && HDSwapWindowExtensions(gScreen.height) == HD_SWAP_TALL;
 }
 
 static button* NewHDButton(i32 x, i32 y, i32 id, const char* image,

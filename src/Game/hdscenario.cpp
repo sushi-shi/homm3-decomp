@@ -39,7 +39,7 @@
 
 bool HDScenarioExtensions()
 {
-    return gHDOptions.active && (kHDScenarioWindowExtensions & 1) != 0;
+    return gHDOptions.active && (kHDScenarioWindowExtensions & HD_SCENARIO_CHOICES) != 0;
 }
 
 namespace {

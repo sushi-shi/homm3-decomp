@@ -255,7 +255,7 @@ i32 textEntryWidget::OnKeyPress(message& msg)
 // that places the cursor (UI.Ext.TextEditBox).
 static bool HasHDTextEditing()
 {
-    return gHDOptions.active && (kHDTextEditExtensions & 2);
+    return gHDOptions.active && (kHDTextEditExtensions & HD_TEXT_EDITING);
 }
 
 // The start of the word before a position: back over spaces, then over
