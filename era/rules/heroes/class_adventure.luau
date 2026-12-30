@@ -8,6 +8,7 @@ local State = require("../api/state")
 local specialty = require("./hero_armies").specialty
 local A = require("./class_traits")
 local Career = require("./class_career")
+local Records = require("./class_records")
 
 local sites = C.object
 
@@ -112,11 +113,11 @@ local function take(e: E.Taking, _: E.TakingResult)
 end
 
 -- All three parts of the Diplomat's Vestments.
-local function vestments(h: E.Adventurer): boolean
+local function vestments(h: Records.Adventurer): boolean
     return A.count(A.sets.Diplomats, h.worn) == 3
 end
 
-local function appeal(h: E.Adventurer): {probability: number, extra: number, rate: number}
+local function appeal(h: Records.Adventurer): {probability: number, extra: number, rate: number}
     local probability = A.rankValue(C.skill.diplomacy, h.career.skills[C.skill.diplomacy])
     local extra, rate = 4, 100
     local multiplier = if vestments(h) then 2 else 1
@@ -135,7 +136,7 @@ local function diplomacyPrice(): number
     return if A.enabled(A.ClassicDiplomacy) then 250 else 200
 end
 
-local function growthRank(h: E.Adventurer): number
+local function growthRank(h: Records.Adventurer): number
     if A.count(A.sets.Traveler, h.worn) ~= 3 then return 0 end
     return math.min(5, h.victories[2] // 20)
 end

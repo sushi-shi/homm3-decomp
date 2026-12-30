@@ -3,6 +3,7 @@ local E = require("../api/events")
 local C = require("../api/catalog")
 local A = require("./career_basics")
 local Skills = require("./career_skills")
+local Records = require("./class_records")
 
 -- The first nine paths lead to variants ten and twenty places later.
 -- The two empty positions keep those IDs stable through promotion.
@@ -117,7 +118,7 @@ local function shoots(path: number): boolean
     return A.oneOf(path, {2, 12, 22, 18})
 end
 
-local function passive(o: E.Officer, faction: number): boolean
+local function passive(o: Records.Officer, faction: number): boolean
     -- An Arcanist's second passive can help a tent even when the officer
     -- is absent from the battlefield.
     return (not o.reserve and o.faction == faction) or bit32.btest(o.second, bit32.lshift(1, faction))
@@ -156,7 +157,7 @@ end
 
 -- Magic skill already supplies the commander's resistance on this panel.
 local magic = {[0] = 0, 10, 15, 20, 30, 40}
-local function protection(o: E.Officer, resistance: number): number
+local function protection(o: Records.Officer, resistance: number): number
     return math.clamp(o.golem + magic[o.magic] + Skills.rankValue(C.skill.resistance, resistance), 0, 100)
 end
 

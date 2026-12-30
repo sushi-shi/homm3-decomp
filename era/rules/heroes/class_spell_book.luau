@@ -15,6 +15,7 @@ local Facts = require("./class_facts")
 local Field = require("./class_field")
 local Magic = require("./class_magic")
 local Power = require("./class_spell_power")
+local Records = require("./class_records")
 local game, ui = W.game, W.ui
 local words = T.advanced_classes.magic
 local practice = T.advanced_classes.practice
@@ -39,7 +40,7 @@ end
 
 -- The side that the hero leads in the present battle, and the officer with
 -- the hero there or on the map.
-local function placeOf(hero: W.Hero): (number?, E.Officer)
+local function placeOf(hero: W.Hero): (number?, Records.Officer)
     local battle = game.battle
     for side = 0, 1 do
         local own = if battle and battle:hero(side) == hero then Field.team(battle, side) else nil
@@ -59,7 +60,7 @@ local function price(e: E.SpellNumber, r: E.SpellNumberResult)
 end
 
 -- The rank of the class in the best school of a spell here.
-local function gradeOf(hero: W.Hero, h: E.Adventurer, id: number): number
+local function gradeOf(hero: W.Hero, h: Records.Adventurer, id: number): number
     local battle = game.battle
     if battle then return Magic.bestSchool(h, id, Magic.ground(battle.ground)) end
     return math.max(Magic.bestSchool(h, id), hero:mastery(id))
@@ -75,7 +76,7 @@ local function masteryHint(id: number, grade: number): string
     return ""
 end
 
-local function restoration(h: E.Adventurer, id: number, effect: number, grade: number, upgrade: number): number
+local function restoration(h: Records.Adventurer, id: number, effect: number, grade: number, upgrade: number): number
     local sp = h.primary[2]
     local health = sp * Power.revivePower(h, id, assert(game:spell(id)).force) + effect
     if id == spell.cure then

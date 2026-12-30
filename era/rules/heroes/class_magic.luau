@@ -1,10 +1,10 @@
 --!strict
-local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local A = require("./class_traits")
 local M = require("./class_machines")
 local Book = require("./class_spell_table")
+local Records = require("./class_records")
 local sets = A.sets
 local count = A.count
 local percent = A.percent
@@ -37,7 +37,7 @@ local function bolt(id: number): boolean
     return (id >= 15 and id <= 26) or id == 57
 end
 
-local function grandmage(h: E.Adventurer): boolean
+local function grandmage(h: Records.Adventurer): boolean
     return h.career.path == A.Mage and h.career.level == 5
 end
 
@@ -49,7 +49,7 @@ local function fortune(luck: number, rank: number, specialist: boolean, level: n
     return {chance = chance, power = power}
 end
 
-local function volley(h: E.Adventurer, efficiency: number, kind: number, subject: number)
+local function volley(h: Records.Adventurer, efficiency: number, kind: number, subject: number)
     local w, item = h.worn, C.item
     local factor = 1 + h.career.skills[C.skill.artillery] + point(w[item.ammoCart]) + point(w[item.speculum])
         + point(w[item.spyglass]) + point(w[item.goldTowerArrow]) + point(kind == 1 or subject == C.creature.ballista)
@@ -57,7 +57,7 @@ local function volley(h: E.Adventurer, efficiency: number, kind: number, subject
     return {low = percent((base + 1) * factor, efficiency), high = percent((base + 50) * factor, efficiency)}
 end
 
-local function ray(h: E.Adventurer)
+local function ray(h: Records.Adventurer)
     local w, item = h.worn, C.item
     local times = 1 + h.career.skills[C.skill.eagleEye] + point(w[item.ammoCart])
         + point(w[item.birdOfPerception]) + point(w[item.stoicWatchman])
@@ -93,7 +93,7 @@ local function orb(mask: number): number
     return if mask == 1 then 79 elseif mask == 2 then 81 elseif mask == 4 then 82 else 80
 end
 
-local function bestSchool(h: E.Adventurer, id: number, terrain: number?): number
+local function bestSchool(h: Records.Adventurer, id: number, terrain: number?): number
     local rank = 0
     for _, mask in ipairs({1, 2, 4, 8}) do
         if bit32.btest(Book.spells[id].schools, mask) then
@@ -104,7 +104,7 @@ local function bestSchool(h: E.Adventurer, id: number, terrain: number?): number
     return rank
 end
 
-local function share(h: E.Adventurer, id: number, p: E.SpellPower, upgrade: number): number
+local function share(h: Records.Adventurer, id: number, p: Records.SpellPower, upgrade: number): number
     local w = h.worn
     local rate = 100 + 15 * (point(w[124]) + point(w[128])) + 4 * point(w[76]) + 6 * point(w[77]) + 10 * point(w[78])
     if id == 17 and w[106] then rate += 25 end
@@ -136,7 +136,7 @@ local function share(h: E.Adventurer, id: number, p: E.SpellPower, upgrade: numb
     return rate + upgrade
 end
 
-local function critical(h: E.Adventurer, other: E.Adventurer?, o: E.Officer, week: number, shocked: boolean)
+local function critical(h: Records.Adventurer, other: Records.Adventurer?, o: Records.Officer, week: number, shocked: boolean)
     local s, w = h.career.skills, h.worn
     local chance = skillAt(s[7], 0, 0, 0, 5, 10) + skillAt(s[8], 3, 4, 5, 7, 10)
         + skillAt(s[18], 6, 8, 10, 15, 20) + s[24] + 2 * s[25]
@@ -194,7 +194,7 @@ local function critical(h: E.Adventurer, other: E.Adventurer?, o: E.Officer, wee
     return {chance = chance + h.discoveries[2], power = power + h.discoveries[3]}
 end
 
-local function physicalCritical(h: E.Adventurer)
+local function physicalCritical(h: Records.Adventurer)
     local chance, power = 0, 120
     if bit32.btest(h.career.path, A.Warrior) then
         chance = if h.career.level == 5 then 20 elseif h.career.level >= 4 then 10 else 0
@@ -217,7 +217,7 @@ local function physicalCritical(h: E.Adventurer)
     return {chance = chance + h.discoveries[4], power = power + h.discoveries[5]}
 end
 
-local function piercing(h: E.Adventurer): number
+local function piercing(h: Records.Adventurer): number
     local rate = 5 * point(h.worn[141]) + 10 * point(h.worn[150])
     if count(sets.Orbs, h.worn) == 4 then rate += 5 end
     if bit32.btest(h.career.path, A.Mage) and h.career.level >= 4 then
@@ -226,7 +226,7 @@ local function piercing(h: E.Adventurer): number
     return rate
 end
 
-local function potential(h: E.Adventurer)
+local function potential(h: Records.Adventurer)
     local s = h.career.skills
     local adventure = A.explorer(h.hero)
     local mage = not adventure and h.profession % 2 == 1
@@ -239,7 +239,7 @@ local function potential(h: E.Adventurer)
     return {quota = quota, probability = G.measure("chance", 100 * chance, {rank = s[18]}) // 100}
 end
 
-local function strength(h: E.Adventurer, o: E.Officer, mana: number, maximum: number, week: number,
+local function strength(h: Records.Adventurer, o: Records.Officer, mana: number, maximum: number, week: number,
     area: number, boosted: boolean): number
     local s, w = h.career.skills, h.worn
     local orbs = count(sets.Orbs, w)
@@ -261,7 +261,7 @@ local function strength(h: E.Adventurer, o: E.Officer, mana: number, maximum: nu
     return math.max(1, power)
 end
 
-local function specialtyEffect(h: E.Adventurer, id: number): number
+local function specialtyEffect(h: Records.Adventurer, id: number): number
     if h.spellSpecialty ~= id then return 0 end
     local base = h.level + h.primary[2]
     if A.oneOf(id, {43, 45, 46}) then return base // 10 end

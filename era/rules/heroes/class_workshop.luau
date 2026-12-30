@@ -8,6 +8,7 @@ local A = require("./class_traits")
 local B = require("./class_blueprints")
 local Careers = require("./careers")
 local Facts = require("./class_facts")
+local Records = require("./class_records")
 
 -- The smith and the enchanter improve the war machines of a visiting hero.
 -- Each has twelve upgrades, three for one machine and three that need all of
@@ -25,7 +26,7 @@ end
 -- and "sign" the mark on it, nothing if the hero can have it.
 type Quote = {available: boolean, shade: number, sign: number?, notice: string}
 
-local function quote(hero: World.Hero, leader: E.Adventurer, id: number): Quote
+local function quote(hero: World.Hero, leader: Records.Adventurer, id: number): Quote
     local text, player = T.advanced_classes.workshop, hero.owner
     local function refuse(shade: number, sign: number, notice: string): Quote
         return {available = false, shade = shade, sign = sign, notice = notice}

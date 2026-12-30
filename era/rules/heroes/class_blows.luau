@@ -22,17 +22,18 @@ local Magic = require("./class_magic")
 local Officers = require("./career_officers")
 local Reaction = require("./class_reaction")
 local Spells = require("./officer_spells")
+local Records = require("./class_records")
 local text, trait, kept, mark, percent = T.advanced_classes.battle, C.trait, Field.kept, Field.mark, A.percent
 local ui = W.ui
 
 export type Blow = Reaction.Blow
 
-local function mastery(o: E.Officer, path: number): boolean
+local function mastery(o: Records.Officer, path: number): boolean
     return (o.path == path and o.master) or o.inherited == path
 end
 
 -- The gift of a faction works for its own officer and as a second passive.
-local function gift(unit: number, o: E.Officer, town: number): boolean
+local function gift(unit: number, o: Records.Officer, town: number): boolean
     return (unit - C.creature.paladinA) % 9 == town or bit32.btest(o.second, bit32.lshift(1, town))
 end
 

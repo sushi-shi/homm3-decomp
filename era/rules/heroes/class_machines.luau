@@ -12,6 +12,7 @@ local Officers = require("./career_officers")
 local Careers = require("./careers")
 local Facts = require("./class_facts")
 local Field = require("./class_field")
+local Records = require("./class_records")
 local game, ui = W.game, W.ui
 
 local machine = Field.machine
@@ -40,7 +41,7 @@ end
 
 local shotsByRank = {1, 1, 2, 2, 3, 4}
 
-local function output(h: E.Adventurer, plan: E.Engineering): {shots: number, efficiency: number}
+local function output(h: Records.Adventurer, plan: Records.Engineering): {shots: number, efficiency: number}
     local skills, levels = h.career.skills, plan.levels
     local rate = 100 + 5 * skills[10] + plan.maintained + plan.resisted + A.efficiencyBonus(h)
     for id = 0, #levels - 1 do
@@ -68,7 +69,7 @@ local function output(h: E.Adventurer, plan: E.Engineering): {shots: number, eff
     return {shots = shots, efficiency = math.clamp(rate, 1, 2000)}
 end
 
-local function refill(h: E.Adventurer, plan: E.Engineering, mana: number, maximum: number): number
+local function refill(h: Records.Adventurer, plan: Records.Engineering, mana: number, maximum: number): number
     if not h.worn[5] and not h.worn[19] then return 0 end
     local grade = plan.levels[16]
     local gain = gradeValue(grade, 5, 10, 30) + output(h, plan).efficiency // 20 - 5
@@ -79,7 +80,7 @@ local function refill(h: E.Adventurer, plan: E.Engineering, mana: number, maximu
     return math.max(0, math.min(gain, maximum - mana))
 end
 
-local function healing(h: E.Adventurer, plan: E.Engineering, officer: E.Officer?): number
+local function healing(h: Records.Adventurer, plan: Records.Engineering, officer: Records.Officer?): number
     local rank = h.career.skills[27]
     local hp = if rank > 0 then A.rankValue(27, rank) + h.level * (if h.level < 25 then 8 else 12) else 20
     if h.specialty == 27 then hp = A.percent(hp, 110 + h.level) end
@@ -89,8 +90,8 @@ local function healing(h: E.Adventurer, plan: E.Engineering, officer: E.Officer?
 end
 
 -- What the First Aid Tent can still do in a battle, and who helps it.
-type Tent = {officer: E.Officer?, capacity: number}
-type Gear = {read leader: E.Adventurer, read plan: E.Engineering, read mana: number, read maximum: number, read healed: number}
+type Tent = {officer: Records.Officer?, capacity: number}
+type Gear = {read leader: Records.Adventurer, read plan: Records.Engineering, read mana: number, read maximum: number, read healed: number}
 local function machineCard(gear: Gear, index: number, tent: Tent?): string
     local report = T.advanced_classes.workshop
     local stats = output(gear.leader, gear.plan)

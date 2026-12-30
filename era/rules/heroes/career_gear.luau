@@ -7,6 +7,7 @@ local State = require("../api/state")
 local World = require("../api/world")
 local A = require("./career_basics")
 local Skills = require("./career_skills")
+local Records = require("./class_records")
 local I = C.item
 
 -- Each threshold adds its four primary bonuses to the earlier tiers.
@@ -130,12 +131,12 @@ local function count(set: Collection, worn: {boolean}): number
     return pieces
 end
 
-local function efficiencyBonus(h: E.Adventurer): number
+local function efficiencyBonus(h: Records.Adventurer): number
     local pieces = count(sets.Honor, h.worn)
     return if pieces >= 4 then 40 elseif pieces == 3 then 10 else 0
 end
 
-local function omen(h: E.Adventurer): number
+local function omen(h: Records.Adventurer): number
     local n = if count(sets.Fortune, h.worn) >= 3 then 1 else 0
     for _, id in ipairs({I.cardsOfProphecy, I.shieldOfTheYawningDead, I.birdOfPerception}) do
         if h.worn[id] then n += 1 end

@@ -73,13 +73,9 @@ wrapping = Range(-2147483648, 2147483647)
 amount = Range(0, 1000000)
 stock = Range(0, 2147483647)
 
-# One current listener, one host-selected actor, sixteen private cells.
-
-
-# Snapshots and requests shared by visits, combat rewards and turns.
-# Only the host chooses a wallet or the actor whose army is in view.
-wallet = record("Wallet", player=Range(-1, 7), resources=Array(wrapping, 8))
-resourceDelta = record("ResourceDelta", change=Array(wrapping, 8))
+# The stock of a player and a change of it, for src/Game/era_changes.cpp.
+record("Wallet", player=Range(-1, 7), resources=Array(wrapping, 8))
+record("ResourceDelta", change=Array(wrapping, 8))
 
 mastery = Range(0, 3)
 
@@ -133,38 +129,8 @@ event("Configuring", dict(loading=bool), dict())
 # saved of the tables are there again. The additions of the week come later.
 event("Ready", dict(loading=bool), dict())
 
-
-# Action tracking covers both sides, using humanTraining for battles
-# with a human participant. Hero awards and daily drills use the owner.
-
-
 creatureId = Range(-1, 196)
-stat = Range(0, 1000)
 gift = record("Gift", unit=creatureId, count=stock)
-advanced = Range(0,5)
-# A provider assigns its own path IDs. Zero means no path or a suspended one.
-careerPath = Range(0,255)
-career = record("Career", path=careerPath, level=advanced, skills=Array(advanced,28))
-adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), level=integer,
-        human=bool, specialty=Range(-1,27), spellSpecialty=Range(-1,69), career=career, worn=Array(bool,171),
-        discoveries=Array(stat,6),
-        primary=Array(integer,4), points=Array(integer,3), commander=integer, kills=stock,
-        victories=Array(stat,3))
-
-
-improvements=Array(mastery,24)
-workshopPlan=record("Engineering", levels=improvements, maintained=stat, resisted=stat)
-
-
-damage = Range(0, 2147483647)
-officerClass = Range(0,29)
-officerBonus = Array(Range(0,50000),8)
-officer = record("Officer", path=officerClass, kills=Range(0,9999), maximum=Range(0,9999), master=bool, level=Range(0,75),
-                 magic=Range(0,5), faction=Range(0,8), traits=officerBonus, constant=integer, dwarf=stat, golem=stat,
-                 inherited=officerClass, second=Range(0,511), total=stock, spell=Range(-1,69),
-                 hero=Range(0,155), experienceLevel=integer, reserve=bool)
-foresight=record("Foresight", spell=Range(0,69), power=stat)
-spellPower=record("SpellPower", mana=integer, maximum=integer, arrows=stat, rings=stat, foresight=foresight)
 
 # A hero steps onto or against a map object. "Visiting" comes before the
 # game's own visit and may take its place. "Visited" comes after it. If the
@@ -724,13 +690,6 @@ companion = record("Commander", status=Choice("absent alive dead"), faction=Rang
 # What the tools of developers show of a Henchman, see henchmen.luau.
 hench = record("Henchman", unit=creatureId, status=Choice("new declined active dead"),
                experience=stock, stackXP=amount, banner=Range(-1,8))
-
-# What the Freelancer's Guild says. "names" are the title of a window or the names of two pictures.
-
-
-# Option 231 can turn on stack experience just for this battle. These
-# queries leave the map's option 900 and permanent experience records alone.
-
 
 # One step of the WoG cheat menu or of TrainerX. The game shows the menu, asks
 # for the text, looks the name up or changes one thing, and asks again.

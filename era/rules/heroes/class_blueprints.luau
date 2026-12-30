@@ -1,5 +1,5 @@
 --!strict
-local E = require("../api/events")
+local Records = require("./class_records")
 
 export type Grade = {
     price: {number},
@@ -220,7 +220,7 @@ local function design(id: number): Blueprint
     return designs[id + 1]
 end
 
-local function trained(hero: E.Adventurer, upgrade: Grade): boolean
+local function trained(hero: Records.Adventurer, upgrade: Grade): boolean
     for _, need in ipairs(upgrade.needs) do
         if hero.career.skills[need[1]] < need[2] then return false end
     end

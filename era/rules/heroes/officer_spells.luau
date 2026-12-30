@@ -22,6 +22,7 @@ local Commanders = require("./commanders")
 local Layout = require("./career_layouts")
 local Officers = require("./career_officers")
 local Roles = require("./career_officer_roles")
+local Records = require("./class_records")
 local game, ui = W.game, W.ui
 local words = T.advanced_classes.officers
 local spell = C.spell
@@ -138,7 +139,7 @@ local function charged(stack: W.Stack?, id: number): boolean
     return stack ~= nil and charge:get(stack) == id and stack:effect(id) > 0
 end
 
-local function elemental(battle: W.Battle, side: number, o: E.Officer, hero: W.Hero)
+local function elemental(battle: W.Battle, side: number, o: Records.Officer, hero: W.Hero)
     local level = o.level
     local factor = if level >= 55 then 25 elseif level >= 50 then 20 elseif level >= 30 then 10 else 5
     local power = o.traits[5]

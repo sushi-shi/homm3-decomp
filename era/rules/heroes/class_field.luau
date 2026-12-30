@@ -2,12 +2,12 @@
 -- What the rules of the advanced classes know about a battle: the hero and the
 -- officer of each side, and the numbers that they keep until it is over.
 local C = require("../api/catalog")
-local E = require("../api/events")
 local State = require("../api/state")
 local W = require("../api/world")
 local Careers = require("./careers")
 local Commanders = require("./commanders")
 local Facts = require("./class_facts")
+local Records = require("./class_records")
 local ui = W.ui
 
 type PerSide = State.Saved<number>
@@ -38,7 +38,7 @@ local closed: {PerSide} = {}
 for id = 10, spells - 1 do closed[id] = side("closed." .. tostring(id)) end
 
 export type Team = {
-    read side: number, read hero: W.Hero, read leader: E.Adventurer, read officer: E.Officer, read power: number,
+    read side: number, read hero: W.Hero, read leader: Records.Adventurer, read officer: Records.Officer, read power: number,
 }
 
 -- The hero of a side with the officer that stands in the battle or has fallen
@@ -55,7 +55,7 @@ end
 
 -- The officer whose training helps a First Aid Tent, also from outside the
 -- battle.
-local function nurse(battle: W.Battle, number: number): E.Officer?
+local function nurse(battle: W.Battle, number: number): Records.Officer?
     local hero = battle:hero(number)
     local officer = if hero then Facts.officer(hero) else nil
     if officer and not Commanders.stack(battle, number) then
@@ -125,7 +125,7 @@ local kept = table.freeze({
 })
 
 -- What the damage of the hero's spells depends on in this battle.
-local function power(number: number, hero: W.Hero): E.SpellPower
+local function power(number: number, hero: W.Hero): Records.SpellPower
     return Facts.power(hero, {spell = kept.foreseen:get(number), power = kept.foresight:get(number)})
 end
 

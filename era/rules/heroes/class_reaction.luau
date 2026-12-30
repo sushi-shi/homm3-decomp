@@ -12,6 +12,7 @@ local A = require("./class_traits")
 local Careers = require("./careers")
 local Field = require("./class_field")
 local Magic = require("./class_magic")
+local Records = require("./class_records")
 local spell, skill, trait = C.spell, C.skill, C.trait
 local text, mark, rank = T.advanced_classes.battle, Field.mark, Field.rank
 local ui = W.ui
@@ -279,7 +280,7 @@ local function flames(own: Field.Team, upgrade: number): number
     return if own.leader.worn[C.item.orbOfTempestuousFire] then A.percent(n, 125) else n
 end
 
-local function protected(damage: number, h: E.Adventurer): number
+local function protected(damage: number, h: Records.Adventurer): number
     if h.worn[C.item.quietEyeOfTheDragon] then damage -= 50 end
     if h.worn[C.item.dragonScaleShield] then damage -= 50 end
     if h.worn[C.item.necklaceOfDragonteeth] then damage -= 50 end

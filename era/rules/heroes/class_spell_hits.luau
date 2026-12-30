@@ -11,6 +11,7 @@ local Careers = require("./careers")
 local Field = require("./class_field")
 local Magic = require("./class_magic")
 local Reaction = require("./class_reaction")
+local Records = require("./class_records")
 local words, battleText = T.advanced_classes.magic, T.advanced_classes.battle
 local spell, skill, trait, kept, percent = C.spell, C.skill, C.trait, Field.kept, A.percent
 local ui = W.ui
@@ -21,8 +22,8 @@ local factors = {75, 90, 100, 140, 75, 70, 50, 70, 75, 60, 60, 100}
 local surcharge = {1, 2, 3, 15, 12, 5, 5, 7, 7, 9, 9, 15}
 local golemRates = {[32] = 60, [33] = 40, [116] = 20, [117] = 5}
 
-local function commanderDamage(h: E.Adventurer, o: E.Officer, mana: number, multiplier: number,
-    id: number, unit: number, guard: E.Adventurer?, live: boolean)
+local function commanderDamage(h: Records.Adventurer, o: Records.Officer, mana: number, multiplier: number,
+    id: number, unit: number, guard: Records.Adventurer?, live: boolean)
     local factor = factors[id - 14] or 0
     local cost = o.magic + (surcharge[id - 14] or 0)
     local damage = forces[o.magic + 1] + o.level * (1 + Magic.thresholds(o.level, {21, 31, 41, 46, 51}))

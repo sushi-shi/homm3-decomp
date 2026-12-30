@@ -20,6 +20,7 @@ local Facts = require("./class_facts")
 local Field = require("./class_field")
 local Magic = require("./class_magic")
 local Power = require("./class_spell_power")
+local Records = require("./class_records")
 local spell, skill, kept, words = C.spell, C.skill, Field.kept, T.advanced_classes.magic
 local game, ui = W.game, W.ui
 type Team = Field.Team
@@ -48,7 +49,7 @@ local function trained(hero: W.Hero, id: number): number
 end
 
 -- What the class adds to the damage of a spell, before Sorcery and the orbs.
-local function training(hero: W.Hero, h: E.Adventurer, side: number?, id: number, rank: number): number
+local function training(hero: W.Hero, h: Records.Adventurer, side: number?, id: number, rank: number): number
     if G.enabled("remagic") then return 0 end
     local upgrade = if A.enabled(A.SpellTrainer) then trained(hero, Book.trainingTrack(id)) else 0
     if id == spell.landMine then return 50 * upgrade end
@@ -325,7 +326,7 @@ local function picture(e: E.SpellPicture, r: E.SpellPictureResult)
     if file and own and Field.current(e.battle) == "hero" and own.leader.career.skills[skill.earthMagic] >= 4 then r.sprite = file end
 end
 
-local function duration(h: E.Adventurer): number
+local function duration(h: Records.Adventurer): number
     local worn, skills = h.worn, h.career.skills
     local turns = h.primary[2] + 13
     if worn[C.item.collarOfConjuring] then turns += 5 end

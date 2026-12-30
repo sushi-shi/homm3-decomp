@@ -15,6 +15,7 @@ local Commanders = require("./commanders")
 local Facts = require("./class_facts")
 local Field = require("./class_field")
 local Scout = require("./class_scouting")
+local Records = require("./class_records")
 local text, gold, picture = T.advanced_classes.adventure, C.resource.gold, C.picture
 local game = W.game
 
@@ -36,7 +37,7 @@ local function pay(owner: W.Player, resource: number, amount: number)
     owner:give(resource, math.min(amount, maximum - owner:resource(resource)))
 end
 
-local function attract(hero: W.Hero, h: E.Adventurer, owner: W.Player)
+local function attract(hero: W.Hero, h: Records.Adventurer, owner: W.Player)
     if h.career.skills[C.skill.diplomacy] == 0 then return end
     local terms = D.appeal(h)
     if not A.chance(terms.probability) then return end
@@ -78,7 +79,7 @@ local function attract(hero: W.Hero, h: E.Adventurer, owner: W.Player)
     W.ui:refresh()
 end
 
-local function estates(hero: W.Hero, h: E.Adventurer, owner: W.Player)
+local function estates(hero: W.Hero, h: Records.Adventurer, owner: W.Player)
     local rank = h.career.skills[C.skill.estates]
     if rank == 0 then return end
     local good = G.roll(0, 9)
@@ -96,7 +97,7 @@ local function estates(hero: W.Hero, h: E.Adventurer, owner: W.Player)
     if game.current == owner then tell(hero, text.estates({hero = hero.name}), {good, amount}) end
 end
 
-local function relief(h: E.Adventurer, plan: E.Engineering, rank: number): number
+local function relief(h: Records.Adventurer, plan: Records.Engineering, rank: number): number
     local factor = 1 + rank
     if h.worn[C.item.ammoCart] then factor += 1 end
     if h.specialty == C.skill.firstAid then factor += 1 end
@@ -105,7 +106,7 @@ local function relief(h: E.Adventurer, plan: E.Engineering, rank: number): numbe
 end
 
 -- The tent and a Druid look after the wounded, each of them after one stack.
-local function rescue(e: E.HeroFought, h: E.Adventurer, plan: E.Engineering)
+local function rescue(e: E.HeroFought, h: Records.Adventurer, plan: Records.Engineering)
     local hero, rank, tent = e.hero, h.career.skills[C.skill.firstAid], 0
     if h.worn[C.item.firstAidTent] and rank > 0 then
         tent = if h.specialty == C.skill.firstAid and h.level >= 20 then 2 else 1
@@ -131,7 +132,7 @@ local function rescue(e: E.HeroFought, h: E.Adventurer, plan: E.Engineering)
     end
 end
 
-local function treatment(hero: W.Hero, h: E.Adventurer, plan: E.Engineering, owner: W.Player)
+local function treatment(hero: W.Hero, h: Records.Adventurer, plan: Records.Engineering, owner: W.Player)
     local rank, healed = plan.levels[8], M.healed:get(hero)
     if not owner.present or rank == 0 or not h.worn[C.item.firstAidTent] or healed == 0 then return end
     local amount = A.amount(healed * M.gradeValue(rank, 1, 3, 5))
@@ -171,7 +172,7 @@ local function earnings(hero: W.Hero)
 end
 
 local relics = Careers.one("relics")
-local function findRegalia(hero: W.Hero, h: E.Adventurer)
+local function findRegalia(hero: W.Hero, h: Records.Adventurer)
     if h.level < 20 or not h.human then return end
     local fortune = A.count(A.sets.Fortune, h.worn) >= 4
     for i = 0, 2 do
@@ -239,7 +240,7 @@ local function spoils(e: E.HeroFought)
     end
 end
 
-local function supplies(e: E.HeroFought, h: E.Adventurer)
+local function supplies(e: E.HeroFought, h: Records.Adventurer)
     local hero, owner = e.hero, assert(e.hero.owner)
     if e.won and e.bank and h.worn[C.item.statesmansMedal] then
         local amount = (1000 + 200 * h.level) * (if D.vestments(h) then 2 else 1)

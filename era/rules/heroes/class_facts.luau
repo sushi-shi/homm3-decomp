@@ -1,14 +1,14 @@
 --!strict
 -- What the formulas of the advanced classes ask of a hero, read from the
 -- hero. The records are those that the formulas have always taken.
-local E = require("../api/events")
 local W = require("../api/world")
 local Careers = require("./careers")
 local Commanders = require("./commanders")
 local Officers = require("./career_officers")
 local Paths = require("./career_progression")
+local Records = require("./class_records")
 
-local function leader(hero: W.Hero): E.Adventurer
+local function leader(hero: W.Hero): Records.Adventurer
     local career = Paths.follow(hero)
     local worn: {boolean}, discoveries: {number}, primary: {number}, victories: {number} = {}, {}, {}, {}
     for id = 0, 170 do worn[id] = false end
@@ -31,7 +31,7 @@ local function leader(hero: W.Hero): E.Adventurer
 end
 
 -- The improvements of the war machines.
-local function plan(hero: W.Hero): E.Engineering
+local function plan(hero: W.Hero): Records.Engineering
     local levels: {number} = {}
     for i = 0, 23 do levels[i] = math.clamp(Careers.machine[i]:get(hero), 0, 3) end
     return {
@@ -41,7 +41,7 @@ local function plan(hero: W.Hero): E.Engineering
 end
 
 -- The officer beside the hero, also one that has fallen.
-local function officer(hero: W.Hero): E.Officer?
+local function officer(hero: W.Hero): Records.Officer?
     local c = Commanders.of(hero)
     return if c then Officers.profile(hero, c) else nil
 end
@@ -53,7 +53,7 @@ end
 
 -- What the damage of a hero's spells depends on beside the class. A battle
 -- can have foretold a spell.
-local function power(hero: W.Hero, foresight: E.Foresight?): E.SpellPower
+local function power(hero: W.Hero, foresight: Records.Foresight?): Records.SpellPower
     return {
         mana = hero.mana, maximum = hero.maxMana, arrows = math.clamp(Careers.arrowWins:get(hero), 0, 1000),
         rings = math.clamp(Careers.ringWins:get(hero), 0, 1000), foresight = foresight or {spell = 0, power = 0},
@@ -61,7 +61,7 @@ local function power(hero: W.Hero, foresight: E.Foresight?): E.SpellPower
 end
 
 -- For formulas that want an officer where a hero has none.
-local nobody: E.Officer = {
+local nobody: Records.Officer = {
     path = 0, kills = 0, maximum = 0, master = false, level = 0, magic = 0, faction = 0,
     traits = {[0] = 0, 0, 0, 0, 0, 0, 0, 0}, constant = 0, dwarf = 0, golem = 0, inherited = 0, second = 0,
     total = 0, spell = -1, hero = 0, experienceLevel = 0, reserve = false,

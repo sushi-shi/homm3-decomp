@@ -23,6 +23,7 @@ local Layout = require("./career_layouts")
 local Magic = require("./class_magic")
 local Hits = require("./class_spell_hits")
 local Spells = require("./officer_spells")
+local Records = require("./class_records")
 local game, ui = W.game, W.ui
 local maxStock = 2147483647
 
@@ -31,7 +32,7 @@ local minutes, since = State.player("careers.minutes"), State.player("careers.tu
 
 -- Everything that the texts ask for. The officer counts with its hero, also
 -- a second passive without anybody on the field.
-type View = {hero: W.Hero, leader: E.Adventurer, plan: E.Engineering, officer: E.Officer?, commanded: boolean, power: E.SpellPower}
+type View = {hero: W.Hero, leader: Records.Adventurer, plan: Records.Engineering, officer: Records.Officer?, commanded: boolean, power: Records.SpellPower}
 local function view(hero: W.Hero): View
     local officer = Facts.officer(hero)
     return {
@@ -50,11 +51,11 @@ local function subjects(): {string}
     }
 end
 
-local function pathOf(o: E.Officer): number
+local function pathOf(o: Records.Officer): number
     return if o.path >= 0 and o.path <= 29 then o.path else 0
 end
 
-local function officerAbility(o: E.Officer): string
+local function officerAbility(o: Records.Officer): string
     local ability = A.abilities[pathOf(o)]
     if o.inherited > 0 and o.inherited < 29 then ability ..= "\n" .. A.abilities[o.inherited] end
     local spell = game:spell(o.spell)
@@ -62,7 +63,7 @@ local function officerAbility(o: E.Officer): string
     return ability
 end
 
-local function classReport(hero: W.Hero, o: E.Officer)
+local function classReport(hero: W.Hero, o: Records.Officer)
     local text, path = T.advanced_classes.bonuses, pathOf(o)
     if path == 0 then
         ui:popup(text.earnClass())
@@ -116,7 +117,7 @@ local function gearReport(e: View, efficiency: number): string
     return result
 end
 
-local function careerReport(h: E.Adventurer): string
+local function careerReport(h: Records.Adventurer): string
     local text = T.advanced_classes.bonuses
     local critical = Magic.physicalCritical(h)
     local result = text.careerReport({
@@ -130,7 +131,7 @@ local function careerReport(h: E.Adventurer): string
     return result
 end
 
-local function commanderReport(e: View, o: E.Officer): string
+local function commanderReport(e: View, o: Records.Officer): string
     local h, text = e.leader, T.advanced_classes.bonuses
     local result = text.commanderReport({level = o.level, credits = o.kills, maximum = o.maximum})
     for i = 0, 8 do
@@ -194,7 +195,7 @@ local function explain(field: number)
 end
 
 -- The passives of an officer and its spell.
-local function ability(o: E.Officer)
+local function ability(o: Records.Officer)
     local second = ""
     for i = 0, 8 do
         if bit32.btest(o.second, bit32.lshift(1, i)) then second = A.passives[i] end

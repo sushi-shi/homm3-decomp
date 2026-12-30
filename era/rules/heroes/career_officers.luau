@@ -11,6 +11,7 @@ local Commanders = require("./commanders")
 local Numbers = require("./commander_numbers")
 local State = require("../api/state")
 local Secrets = require("./officer_secrets")
+local Records = require("./class_records")
 
 local specialists: {[number]: {number}} = {
     [4] = {0, -20, 10, -10, 0, 10, 10},
@@ -105,7 +106,7 @@ local function equipped(hero: W.Hero): {boolean}
 end
 
 -- The officer that a Commander is in the class system.
-local function profile(hero: W.Hero, c: Commanders.Commander): E.Officer
+local function profile(hero: W.Hero, c: Commanders.Commander): Records.Officer
     local npc = table.clone(c)
     npc.abilities = bit32.bor(npc.abilities, Commanders.gifts(hero))
     local path, kills = Careers.officer:get(hero), Careers.credits:get(hero)
@@ -149,7 +150,7 @@ local function opal(e: E.Visiting, _: E.VisitingResult)
 end
 
 -- The numbers of the sheet with the percentages of the class.
-local function sheet(o: E.Officer, npc: Commanders.Commander, attack: number, defense: number, resistance: number,
+local function sheet(o: Records.Officer, npc: Commanders.Commander, attack: number, defense: number, resistance: number,
     r: Numbers.Numbers)
     local v = o.traits
     r.spell = o.spell
@@ -164,7 +165,7 @@ end
 
 -- What the class changes before the creature is put on the field. The
 -- percentages follow once for the complete stack.
-local function deployed(o: E.Officer, r: Numbers.Numbers)
+local function deployed(o: Records.Officer, r: Numbers.Numbers)
     r.spell = o.spell
     if o.faction == 7 then r.share = 50 end
     r.closeShot = o.path == 12 and o.master
@@ -173,7 +174,7 @@ end
 -- What the spell of an officer does with its training, 0 for the number in
 -- the game's table. The Soul Eaters raise by their own measure.
 local healing = {[0] = 85, 100, 150, 200, 250, 350}
-local function spellEffect(o: E.Officer): number
+local function spellEffect(o: Records.Officer): number
     local power = o.traits[5]
     if o.faction == 4 and (o.spell == C.spell.resurrection or o.spell == C.spell.animateDead) then
         return A.percent(healing[o.magic], power)
@@ -184,7 +185,7 @@ end
 -- The class that the powers of the stack belong to, plus one, and whether it
 -- was mastered. A promotion in the middle of a battle changes them.
 local fittedPath, fittedMaster = State.stack("officers.path"), State.stack("officers.master")
-local function fit(stack: W.Stack, o: E.Officer)
+local function fit(stack: W.Stack, o: Records.Officer)
     if o.spell >= 0 then
         stack.spell = o.spell
         stack.spellEffect = spellEffect(o)
@@ -219,7 +220,7 @@ end
 -- What the creature window tells of an officer. The way a Lancer has come
 -- and the chance of a Prospector belong to the battle.
 local distance, chance = State.side("officers.distance"), State.side("officers.chance")
-local function describe(o: E.Officer, side: number): string
+local function describe(o: Records.Officer, side: number): string
     local words = T.advanced_classes.officers
     local heading = if o.master then words.masterReport else words.classReport
     local text = heading({path = Roles.names[o.path], credits = o.kills, maximum = o.maximum})
