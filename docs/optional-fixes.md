@@ -49,6 +49,7 @@ use the same setting because fixes can change game state and AI decisions.
 | Reserve ranking | Inspect [calculate_reserve](../src/Game/ai_player.cpp) with one Castle offering 1 Pikeman, 1 Archer and 4 Archangels. | The Archangels score −30,432 and the AI reserves 160 gold. | Their score is 35,104 and the AI reserves 20,100 gold. |
 | Single-stack reserve | Repeat with just 1 Pikeman. | Unsigned subtraction skips the town, reserving zero. | Reserves 60 gold. An empty town still contributes zero. |
 | Angelic Alliance | Let a computer hero with the Angelic Alliance [weigh up a neutral stack](../src/Game/ai_player.cpp). | Asks for town −1 and crashes. | Leaves neutral creatures out of the alliance. |
+| Large stacks | Let a computer hero [take over or put in order](../src/Game/ai_player.cpp) a stack of more than 32,767 troops. | Counts in 16 bits. The stack is worth less than nothing, or its troops become a negative number. Of more than 65,535 the hero keeps the remainder, and the rest is gone. | Counts and values keep their full size. |
 | Splitting shooters | The [AI splits its shooters](../src/Game/ai_player.cpp) against a stack worth a multiple of 65,536 when taken five times. | Cuts the value to 16 bits and divides by zero. | Uses the whole value, so the AI also splits differently against strong enemies. |
 
 ## Battles

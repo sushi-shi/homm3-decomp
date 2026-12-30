@@ -174,6 +174,10 @@ branch can fix some of them with a build option. A second page lists
   played. The defeated army is counted after its losses are taken off, so
   Necromancy usually finds nobody.
   (`do_aftermath`, [ai_combat.cpp](../src/Game/ai_combat.cpp))
+- **They lose troops of very large stacks.** Above 32,767 troops the number
+  turns negative when they exchange or rearrange an army, and above 65,535
+  most of them can vanish. (`do_best_swap`, `AI_arrange_army`,
+  [ai_player.cpp](../src/Game/ai_player.cpp))
 - **They can save up for the wrong creatures.** The value of a stack is cut
   to 16 bits, which ranks four Archangels below one Pikeman.
   (`calculate_reserve`, [ai_player.cpp](../src/Game/ai_player.cpp))
