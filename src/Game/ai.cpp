@@ -1944,7 +1944,7 @@ void combatManager::berserk_attack_nearer_hex(army* current_army, const army* ta
     giNextActionExtra = standHex;
     giNextActionGridIndex = targetHex;
     if (target->group == current_army->group)
-        PlayDoh[target->group] = 1;
+        PlayDoh[target->group] = true;
 }
 
 // Remember the exact stack for ValidAttack. A berserk army can strike

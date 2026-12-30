@@ -724,8 +724,13 @@ bool combatManager::LoadWallTraitsTable()
     return true;
 }
 
-// The battle's music waits for the opening fanfare at most this long.
+// The opening fanfares (battle00.wav on) and the battle's music
+// (combat01 on). The music waits for the fanfare at most this long.
+static const i32 FANFARE_COUNT = 8;
+static const i32 BATTLE_TRACK_COUNT = 4;
 static const i32 FANFARE_WAIT_MS = 10000;
+// How long the hint about the tactics phase stays up.
+static const i32 PLACEMENT_HELP_MS = 10000;
 
 // Quick combat skips the visible setup, including the code that restores
 // the mouse hex setting and releases the lock on pointer changes.
@@ -743,7 +748,7 @@ i32 combatManager::Open(i32 newPriority)
     const bool keepMouseHex = gHDOptions.active;
     i32 iSaveCombatShowMouseHex = gConfig.bCombatShowMouseHex;
     if (!keepMouseHex)
-        gConfig.bCombatShowMouseHex = 0;
+        gConfig.bCombatShowMouseHex = false;
     bCombatShowIt = 0;
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 
@@ -754,7 +759,7 @@ i32 combatManager::Open(i32 newPriority)
         char tempText[20];
         sprintf(tempText,
                 "battle%02d.wav",
-                DisplayRandom(1, 8) - 1);
+                DisplayRandom(1, FANFARE_COUNT) - 1);
         if (SoundsPlayWithoutWaiting())
             sample2 = LoadPlaySampleOn(tempText, SOUND_CHANNEL_EFFECTS);
         else
@@ -844,7 +849,7 @@ i32 combatManager::Open(i32 newPriority)
         char tempName[100];
         sprintf(tempName,
                 "combat%02d",
-                DisplayRandom(1, 4));
+                DisplayRandom(1, BATTLE_TRACK_COUNT));
         if (SoundsPlayWithoutWaiting())
             gpSoundManager->QueueMP3AfterSample(sample2, tempName, FANFARE_WAIT_MS);
         else
@@ -872,7 +877,7 @@ i32 combatManager::Open(i32 newPriority)
         // either; it is spent all the same.
         if (!advManager::ObjectMessagesInPanel())
             NormalDialogTimeOut((*GameText)[GENERAL_TEXT_COMBAT_PLACEMENT_HELP],
-                                NORMAL_DIALOG_DEFAULT, 10000);
+                                NORMAL_DIALOG_DEFAULT, PLACEMENT_HELP_MS);
         gpGame->player[iPlayer[currControl]].placement_help_enabled = 0;
     }
 
@@ -924,7 +929,8 @@ static Bitmap816* LoadHDPicture(const char* name)
     if (!gHDOptions.active)
         return NULL;
     std::string bmpName = name;
-    bmpName.replace(bmpName.size() - 3, 3, "bmp");
+    const u32 extensionLength = 3;
+    bmpName.replace(bmpName.size() - extensionLength, extensionLength, "bmp");
     if (!ResourceManager::FindOverrideFile(name)
         && !ResourceManager::FindOverrideFile(bmpName.c_str()))
         return NULL;
@@ -1746,11 +1752,11 @@ bool combatManager::moves_first(
     const army* incumbent, const army* candidate)
 {
     TTurnOrderKey first = {
-        incumbent->Is(creatureMorale) != 0, incumbent->armyType,
+        incumbent->Is(creatureMorale), incumbent->armyType,
         incumbent->GetSpeed(), incumbent->group, incumbent->index
     };
     TTurnOrderKey second = {
-        candidate->Is(creatureMorale) != 0, candidate->armyType,
+        candidate->Is(creatureMorale), candidate->armyType,
         candidate->GetSpeed(), candidate->group, candidate->index
     };
     return acts_first(first, second, in_second_phase, currArmyGroup);
@@ -1793,6 +1799,9 @@ void combatManager::PredictTurnOrder(std::vector<TPredictedTurn>& turns,
     const i32 lastRound = 2 * static_cast<i32>(count) + 2;
     u32 flags[NUM_SIDES][MAX_COMBAT_ARMIES + 1];
     const u32 turnFlags = creatureDone | creatureWaiting | creatureMorale;
+    // A round's two phases: the stacks in their order, then those that waited.
+    const i32 orderPhase = 1;
+    const i32 waitPhase = 2;
     i32 group;
     i32 i;
 
@@ -1825,7 +1834,8 @@ void combatManager::PredictTurnOrder(std::vector<TPredictedTurn>& turns,
                     flags[group][i] = 0;
             }
         }
-        for (i32 phase = secondPhase + 1; phase <= 2 && turns.size() < count; phase++) {
+        for (i32 phase = secondPhase + orderPhase; phase <= waitPhase && turns.size() < count;
+             phase++) {
             for (;;) {
                 army* best = NULL;
                 TTurnOrderKey bestKey = { false, eCreatureNone, 0, COMBAT_ATTACKER, 0 };
@@ -1857,7 +1867,7 @@ void combatManager::PredictTurnOrder(std::vector<TPredictedTurn>& turns,
                     && best->group == COMBAT_ATTACKER
                     ? COMBAT_DEFENDER : best->group;
             }
-            if (phase == 1) {
+            if (phase == orderPhase) {
                 secondPhase = true;
                 for (group = 0; group < NUM_SIDES; group++) {
                     for (i = 0; i < numArmies[group]; i++)
@@ -2609,8 +2619,9 @@ void combatManager::RemoveObstacle(i32 index)
     // cells another obstacle may hold by then and playing its dispel over
     // an empty spot; the original could crash there. With HD+ a removed
     // obstacle no longer counts down.
+    const i32 noCountdown = -1;
     if (gHDOptions.hdPlus)
-        obstacle->duration = -1;
+        obstacle->duration = noCountdown;
 }
 
 void combatManager::InitializeArchers()
@@ -3138,7 +3149,7 @@ void combatManager::CombatSystemOptions()
 // remembered from one battle to the next.
 void combatManager::LeaveBattle(i32 command)
 {
-    UpdateMouseGrid(INVALID_HEX_INDEX, 1);
+    UpdateMouseGrid(INVALID_HEX_INDEX, true);
     throw TLeaveGame(command);
 }
 

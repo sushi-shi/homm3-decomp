@@ -1898,7 +1898,7 @@ void combatManager::ShowHoverRange(army* stack)
     m_hoverRangeStack = stack;
     if (stack)
         FindHoverRange();
-    bBackgroundDrawn = 0;
+    bBackgroundDrawn = false;
     ResetLimitCreature();
     DrawFrame(true, false, false, 0, true, false);
 }
@@ -1918,7 +1918,7 @@ void combatManager::FindHoverRange()
     SetupGridForArmy(m_hoverRangeStack);
     i32 i;
     for (i = 0; i < COMBAT_GRID_CELLS; i++)
-        m_hoverRange[i] = iCurDrawGridShade[i] ? HOVER_RANGE_REACH : 0;
+        m_hoverRange[i] = iCurDrawGridShade[i] ? HOVER_RANGE_REACH : HOVER_RANGE_NONE;
     for (i = 0; i < COMBAT_GRID_CELLS; i++)
         cell[i].armyGroup = NO_COMBAT_STACK;
     SetupGridForArmy(m_hoverRangeStack);
@@ -1935,12 +1935,14 @@ void combatManager::FindHoverRange()
 
 // A lava field (a lava battlefield or an Inferno siege), on which the
 // HD edition can light the other stack's range up instead of darkening it.
+// The backgrounds' names are made of parts of four letters: CmBkLava.pcx.
 static bool LavaField(const char* background)
 {
+    const size_t partLength = 4;
     return background
-        && (strncmp(background + 4, "Lava", 4) == 0
-            || strncmp(background + 4, "LvSt", 4) == 0
-            || strncmp(background, "SgIn", 4) == 0);
+        && (strncmp(background + partLength, "Lava", partLength) == 0
+            || strncmp(background + partLength, "LvSt", partLength) == 0
+            || strncmp(background, "SgIn", partLength) == 0);
 }
 
 // Over the current stack's shading the other stack's range darkens its
