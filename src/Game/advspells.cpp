@@ -296,7 +296,8 @@ void advManager::SkuttleBoat(TSkillMastery level)
 }
 
 // The daily limit uses the hero's spell level. A valid selection
-// costs movement and mana even when the terrain blocks the jump.
+// costs movement and mana even when the terrain blocks the jump; with HD+
+// a blocked jump costs nothing and does not count for the day.
 void advManager::DimensionDoor(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellDimensionWalk];
@@ -340,6 +341,8 @@ void advManager::DimensionDoor(TSkillMastery level)
                              NORMAL_DIALOG_DEFAULT);
             }
             UpdateRadar(true, true, false, false, false);
+            if (gHDOptions.active && gHDOptions.hdPlus)
+                return;
         } else {
             TBattleSaver::DimensionDoorLands(destination);
             TeleportTo(who, destination, traits.m_sample, false, true, false);
