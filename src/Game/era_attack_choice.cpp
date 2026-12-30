@@ -316,7 +316,8 @@ void offerAttacks(combatManager& battle, bool afterSpell)
         if (afterSpell)
             selectAttack(previous);
     }
-    show(battle, afterSpell);
+    // Without a choice to show the line of the spell stays.
+    show(battle, afterSpell && (cycling || s_offered > 0));
 }
 
 void restoreMode(combatManager&)
