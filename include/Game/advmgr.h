@@ -75,6 +75,12 @@ struct TObjectPanelMessage {
 
 // QuickInfo indexes these names by terrain type on empty ground.
 extern const char* gTerrainNames[];
+// The HD edition draws the radar anew, in its high-resolution layout and in
+// the 32-bit modes: all obstacles, large maps scaled evenly, and a frame of
+// the real view's size.
+bool HasHDRadar();
+// How many of the radar's 144 pixels a tile of the map takes.
+double RadarPixelsPerTile();
 extern i32 giCurWatchPlayer;
 // The player whose knowledge and riches the map's texts, right-click boxes
 // and panels show. The original takes the player on turn: while the

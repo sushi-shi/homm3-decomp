@@ -44,6 +44,10 @@ white frame stands in on larger screens and the game's own frames at
 Rocks and reefs are as dark on the radar as the other obstacles. The
 original leaves these two out, and they look like open ground.
 
+On a large map three squares share four pixels. HD draws the first row of
+each three twice, the original the last one. A click on every fourth pixel
+goes to the square before the one shown there, as in the HD mod.
+
 In View World a drag past the radar's right or bottom edge goes to the
 edge of the map on every map size. In the original it jumps back to the
 middle of a small map.

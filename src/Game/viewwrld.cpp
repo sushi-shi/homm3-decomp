@@ -1524,7 +1524,7 @@ void TViewWorldWindow::update_view_world(message& msg)
     gpWindowManager->UpdateScreen();
 }
 
-void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
+void TViewWorldWindow::update_radar(i32 mrx, i32 mry, double fRadarDivisor)
 {
     i32 rx = gpAdvManager->advWindow->RadarWidget->x;
     i32 ry = gpAdvManager->advWindow->RadarWidget->y;
@@ -1536,7 +1536,7 @@ void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
     // map at the closest zoom, dragging past the bottom of the radar shows
     // the top of the map instead of the bottom.
     // The HD edition's radar has limits past the largest map's.
-    const bool exactRadar = gScreen.highResolutionLayout || TrueColorScreen();
+    const bool exactRadar = HasHDRadar();
     const i32 limitX = exactRadar ? ADVENTURE_RADAR_SIZE : MAP_WIDTH;
     const i32 limitY = exactRadar ? ADVENTURE_RADAR_SIZE : MAP_HEIGHT;
     if (mrx < rx)
@@ -1548,8 +1548,8 @@ void TViewWorldWindow::update_radar(i32 mrx, i32 mry, float fRadarDivisor)
     if (mry >= ry + rh)
         mry = ry + limitY * 2 - 1;
 
-    i32 mapX = (mrx - rx) / fRadarDivisor;
-    i32 mapY = (mry - ry) / fRadarDivisor;
+    i32 mapX = static_cast<i32>((mrx - rx) / fRadarDivisor);
+    i32 mapY = static_cast<i32>((mry - ry) / fRadarDivisor);
     origin.x = mapX - iVWCenterOffsetW;
     origin.y = mapY - iVWCenterOffsetH;
     origin.x = max(origin.x, 0);
@@ -1591,21 +1591,7 @@ i32 TViewWorldWindow::WindowHandler(message& msg)
             if (msg.codeY == RADAR_ID) {
                 if (viewable_width == MAP_WIDTH && viewable_height == MAP_HEIGHT)
                     break;
-                float radarDivisor;
-                switch (MAP_HEIGHT) {
-                case MAP_DIMENSION_SMALL:
-                    radarDivisor = 4.0f;
-                    break;
-                case MAP_DIMENSION_MEDIUM:
-                    radarDivisor = 2.0f;
-                    break;
-                case MAP_DIMENSION_LARGE:
-                    radarDivisor = 1.3333f;
-                    break;
-                default:
-                    radarDivisor = 1.0f;
-                    break;
-                }
+                const double radarDivisor = RadarPixelsPerTile();
                 i32 mouseX = msg.mouseX;
                 i32 mouseY = msg.mouseY;
                 update_radar(mouseX, mouseY, radarDivisor);
