@@ -57,8 +57,8 @@ The adventure window asks for more information than it displays. Some queries st
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`TBottomViewHero`](../../src/Game/bottomviewsubwindow.cpp#L206) | Never read | SoD 3.1 | Advances x by 28 pixels per slot alongside the table that actually places the icons. |
-| [`TBottomViewTown`](../../src/Game/bottomviewsubwindow.cpp#L303) | Never read | Complete | Builds the hall name even though the panel displays only its icon. |
+| [`TBottomViewHero`](../../src/Game/bottomviewsubwindow.cpp#L210) | Never read | SoD 3.1 | Advances x by 28 pixels per slot alongside the table that actually places the icons. |
+| [`TBottomViewTown`](../../src/Game/bottomviewsubwindow.cpp#L307) | Never read | Complete | Builds the hall name even though the panel displays only its icon. |
 
 ## [src/Game/cursor.cpp](../../src/Game/cursor.cpp)
 

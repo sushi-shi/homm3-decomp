@@ -187,15 +187,15 @@ src/Game/advmgr.cpp	0fc53afcbf840bdb	123	128
 src/Game/advspells.cpp	8f050df69d7dd82b	118	128
 src/Game/ai.cpp	a7ea4484e3b9ac5b	98	128
 src/Game/ai_combat.cpp	34e8566c1c48589c	103	132
-src/Game/ai_player.cpp	8ea71495d47e2b25	99	132
+src/Game/ai_player.cpp	fe612685592cfefb	99	132
 src/Game/ai_tactical.cpp	97cefe5cec21a5aa	94	128
-src/Game/army.cpp	97414fda2c54a62e	112	128
+src/Game/army.cpp	b8de6f0f41f95f31	112	128
 src/Game/armygrp.cpp	30d844fd6d398169	109	129
 src/Game/artifact.cpp	734874473c1614fb	112	128
 src/Game/binkmanager.cpp	ee7caf4c08c21a2e	104	131
 src/Game/bitmap8.cpp	4cdbf186615eafa9	106	128
 src/Game/border.cpp	0eb0518c4f0ec585	98	128
-src/Game/bottomviewsubwindow.cpp	301f0144811d3b81	98	128
+src/Game/bottomviewsubwindow.cpp	3c1a3af2f546c614	99	129
 src/Game/button.cpp	2d314387e977a9b0	99	128
 src/Game/campaign.cpp	8640c1c0e6fb91f4	100	128
 src/Game/campaignbrief.cpp	d2675d33779d0417	112	128
@@ -269,7 +269,7 @@ src/Game/smackmgr.cpp	14b02055d0e79c67	120	128
 src/Game/soundmgr.cpp	78c8b1edd05939f9	112	136
 src/Game/spellbookwindow.cpp	714e93705b275264	102	128
 src/Game/spelldefs.cpp	4964d02b65ac2c54	124	128
-src/Game/spells.cpp	b63e189f77ca9220	118	128
+src/Game/spells.cpp	084a0f6d4832e2a6	118	128
 src/Game/strip.cpp	f8fb685739108177	99	128
 src/Game/subwindow.cpp	08ac3204fadd918d	84	128
 src/Game/swapmgr.cpp	04d2d700ad2d2135	99	128
