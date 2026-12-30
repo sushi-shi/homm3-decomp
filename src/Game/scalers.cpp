@@ -7,6 +7,7 @@
 
 #include "scalers.h"
 
+#include "truecolor.h"
 #ifdef HOMM3_HAS_2XSAI
 #include "scale2xsai.h"
 
@@ -23,7 +24,7 @@ namespace {
 // Channels of a pixel, blue first, as they lie in memory.
 inline i32 Channel(u32 pixel, i32 shift)
 {
-    return static_cast<i32>((pixel >> shift) & 0xff);
+    return static_cast<i32>((pixel >> shift) & kPixel32ChannelMask);
 }
 
 inline u32 Clamp(i32 value)
@@ -69,7 +70,7 @@ u32 BilinearPixel(const TPixelPlane& source, u32 sx,
     const u32 c = SourcePixel(source, x, y + 1);
     const u32 d = SourcePixel(source, x + 1, y + 1);
     u32 result = 0;
-    for (i32 shift = 0; shift < 24; shift += 8) {
+    for (i32 shift = 0; shift < kPixel32ColorBits; shift += kPixel32ChannelBits) {
         const i32 top = Mix(Channel(a, shift), Channel(b, shift), wx);
         const i32 bottom = Mix(Channel(c, shift), Channel(d, shift), wx);
         result |= static_cast<u32>(Mix(top, bottom, wy)) << shift;
@@ -135,7 +136,7 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
         u32* to = target.Row(y) + out.left;
         for (i32 i = 0; i < width - 1; ++i) {
             u32 result = 0;
-            for (i32 shift = 0; shift < 24; shift += 8) {
+            for (i32 shift = 0; shift < kPixel32ColorBits; shift += kPixel32ChannelBits) {
                 const i32 value = Sharpened(Channel(above[i], shift),
                                             Channel(above[i + 1], shift),
                                             Channel(below[i], shift), sharpening);
@@ -164,7 +165,7 @@ void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
             const i32 left = x > 0 ? x - 1 : x;
             const i32 right = x + 1 < source.width ? x + 1 : x;
             u32 result = 0;
-            for (i32 shift = 0; shift < 24; shift += 8) {
+            for (i32 shift = 0; shift < kPixel32ColorBits; shift += kPixel32ChannelBits) {
                 const i32 around = Channel(row[left], shift) + Channel(row[right], shift)
                                    + Channel(up[x], shift) + Channel(down[x], shift);
                 const i32 value = (Channel(row[x], shift) * CENTRE - around * NEIGHBOUR) >> 16;
@@ -344,7 +345,7 @@ void Scale2xSaI(const TPixelPlane& source, const TPixelPlane& target,
                 x = 0;
             if (x >= source.width)
                 x = source.width - 1;
-            to[column] = from[x] & 0xffffff;
+            to[column] = from[x] & kPixel32ColorMask;
         }
     }
     _2xSaI32(reinterpret_cast<uint8_t*>(copy + copyWidth + 1), copyWidth * 4, NULL,
@@ -380,9 +381,9 @@ static void FillColorLengths(const TPixelPlane& table, const RECT& out)
         u32* to = table.Row(y);
         for (i32 x = out.left; x < out.right; ++x) {
             const u32 color = static_cast<u32>(y) * table.pitch + x;
-            const double red = static_cast<double>((color >> 16) & 0xff);
-            const double green = static_cast<double>((color >> 8) & 0xff);
-            const double blue = static_cast<double>(color & 0xff);
+            const double red = static_cast<double>(RedOfPixel32(color));
+            const double green = static_cast<double>(GreenOfPixel32(color));
+            const double blue = static_cast<double>(BlueOfPixel32(color));
             const double luma
                 = Stored(Stored(green * GREEN + red * 0.2627) + blue * 0.0593);
             const double blueDifference = blue - luma;

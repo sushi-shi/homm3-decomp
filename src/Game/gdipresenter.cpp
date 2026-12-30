@@ -78,7 +78,7 @@ struct TDibPicture {
         info.bmiHeader.biWidth = w;
         info.bmiHeader.biHeight = -h;
         info.bmiHeader.biPlanes = 1;
-        info.bmiHeader.biBitCount = 32;
+        info.bmiHeader.biBitCount = kPixel32Bits;
         info.bmiHeader.biCompression = BI_RGB;
         void* memory = NULL;
         bitmap = CreateDIBSection(NULL, &info, DIB_RGB_COLORS, &memory, NULL, 0);
@@ -330,7 +330,7 @@ void TGdiPresenter::Show(HDC window, const RECT& requested, bool painting)
             // The unused byte of a 32-bit pixel is cleared.
             const TPixel32* source = shown.GetMap32(rect.left, y);
             for (i32 x = 0; x < width; ++x)
-                target[x] = source[x] & 0xffffff;
+                target[x] = source[x] & kPixel32ColorMask;
         } else {
             // The window that never scales shows 16-bit pixels as Windows
             // would; the scalers start from zeros in the low bits.

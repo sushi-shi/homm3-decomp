@@ -2727,8 +2727,10 @@ u8 g_boltSpectrumColors[15][3] = {
 static u16 BoltColor(i32 r, i32 g, i32 b)
 {
     if (TrueColorScreen()) {
-        return static_cast<u16>(((r * 0xf800 / 255) & 0xf800)
-            | ((g * 0x7e0 / 255) & 0x7e0) | ((b * 0x1f / 255) & 0x1f));
+        const i32 full = kPixel32ChannelMask;
+        return static_cast<u16>(((r * i32(RED_MASK_565) / full) & RED_MASK_565)
+            | ((g * i32(GREEN_MASK_565) / full) & GREEN_MASK_565)
+            | ((b * i32(BLUE_MASK_565) / full) & BLUE_MASK_565));
     }
     return static_cast<u16>(RGBto16(r, g, b));
 }

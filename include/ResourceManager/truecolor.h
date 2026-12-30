@@ -22,6 +22,8 @@
 // threads at once, reads it without a lock.
 typedef u16 TPixel16;
 typedef u32 TPixel32;
+const i32 kPixel16Bits = 16;
+const i32 kPixel32Bits = 32;
 
 // Whether the screen bitmaps hold 32-bit pixels.
 bool TrueColorScreen();
@@ -31,7 +33,7 @@ void SetTrueColorScreen(bool trueColor);
 // Bytes in one screen pixel: 2 or 4.
 inline i32 ScreenPixelSize()
 {
-    return TrueColorScreen() ? 4 : 2;
+    return TrueColorScreen() ? i32(sizeof(TPixel32)) : i32(sizeof(TPixel16));
 }
 
 // Where pixels of the screen's format begin in memory: what the sprites
@@ -61,12 +63,47 @@ private:
 // widened colours leave it zero.
 const TPixel32 kPixel32PaletteBits = 0xff000000;
 
+// The colour of a 32-bit pixel without the unused byte: three channels of a
+// byte each, from blue in the lowest byte to red.
+const TPixel32 kPixel32ColorMask = 0xffffff;
+const u32 kPixel32ChannelMask = 0xff;
+const i32 kPixel32ChannelBits = 8;
+const i32 kPixel32ColorBits = 3 * kPixel32ChannelBits;
+
+inline u32 RedOfPixel32(TPixel32 pixel)
+{
+    return (pixel >> 16) & kPixel32ChannelMask;
+}
+
+inline u32 GreenOfPixel32(TPixel32 pixel)
+{
+    return (pixel >> 8) & kPixel32ChannelMask;
+}
+
+inline u32 BlueOfPixel32(TPixel32 pixel)
+{
+    return pixel & kPixel32ChannelMask;
+}
+
+inline TPixel32 MakePixel32(u32 red, u32 green, u32 blue)
+{
+    return (red << 16) | (green << 8) | blue;
+}
+
+// The channels of the 16-bit formats, which share the blue one.
+const u32 RED_MASK_565 = 0xf800;
+const u32 GREEN_MASK_565 = 0x7e0;
+const u32 BLUE_MASK_565 = 0x1f;
+const u32 RED_MASK_555 = 0x7c00;
+const u32 GREEN_MASK_555 = 0x3e0;
+const u32 BLUE_MASK_555 = BLUE_MASK_565;
+
 // An RGB565 colour in the 32-bit format. Each channel moves to the top
 // of its byte and the low bits stay zero: white 0xffff becomes 0xf8fcf8.
 inline TPixel32 Pixel32FromRGB565(u32 color)
 {
-    return ((color & 0xf800) << 8) | ((color & 0x7e0) << 5)
-        | ((color & 0x1f) << 3);
+    return ((color & RED_MASK_565) << 8) | ((color & GREEN_MASK_565) << 5)
+        | ((color & BLUE_MASK_565) << 3);
 }
 
 // The same with the low bits filled from the high ones, as Windows and

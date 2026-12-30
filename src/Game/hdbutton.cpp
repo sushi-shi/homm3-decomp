@@ -84,7 +84,7 @@ TWritingPlane::TWritingPlane(i32 width, i32 height)
     info.bmiHeader.biWidth = width;
     info.bmiHeader.biHeight = -height;
     info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
+    info.bmiHeader.biBitCount = kPixel32Bits;
     info.bmiHeader.biCompression = BI_RGB;
     void* memory = NULL;
     m_bitmap = CreateDIBSection(m_dc, &info, DIB_RGB_COLORS, &memory, NULL, 0);
@@ -201,10 +201,8 @@ void WriteCaption(TWritingPlane& plane, i32 width, i32 height, const char* capti
 // Every channel at so many 256ths.
 u32 Shade(u32 color, u32 level)
 {
-    const u32 red = ((color >> 16) & 0xff) * level >> 8;
-    const u32 green = ((color >> 8) & 0xff) * level >> 8;
-    const u32 blue = (color & 0xff) * level >> 8;
-    return (red << 16) | (green << 8) | blue;
+    return MakePixel32(RedOfPixel32(color) * level >> 8, GreenOfPixel32(color) * level >> 8,
+                       BlueOfPixel32(color) * level >> 8);
 }
 
 // The pressed button: darker, a dark line along the inside of the edge and

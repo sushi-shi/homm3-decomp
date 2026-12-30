@@ -9,6 +9,7 @@
 
 #include "inputmgr.h"
 #include "kbwin.h"
+#include "truecolor.h"
 
 // Dialog 104 of heroes3.rc, Color Adjustment. The numbers of its controls:
 // a slider's value stands beside it with the number before the slider's.
@@ -377,7 +378,7 @@ void TColorDialog::DrawDiagram(const DRAWITEMSTRUCT& item) const
     info.bmiHeader.biWidth = width;
     info.bmiHeader.biHeight = -height;
     info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
+    info.bmiHeader.biBitCount = kPixel32Bits;
     info.bmiHeader.biCompression = BI_RGB;
     SetDIBitsToDevice(item.hDC, item.rcItem.left, item.rcItem.top, width, height, 0, 0, 0,
                       height, &pixels[0], &info, DIB_RGB_COLORS);

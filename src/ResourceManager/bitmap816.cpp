@@ -124,8 +124,8 @@ i32 Bitmap816::importPCXFile(const char* filename, i32 rbits, i32 rshift,
                 ((pcxfile.palette[i].rgbGreen >> (8 - gbits)) << gshift) |
                 ((pcxfile.palette[i].rgbBlue >> (8 - bbits)) << bshift));
         Palette.Palette32[i] = kPixel32PaletteBits
-            | (pcxfile.palette[i].rgbRed << 16)
-            | (pcxfile.palette[i].rgbGreen << 8) | pcxfile.palette[i].rgbBlue;
+            | MakePixel32(pcxfile.palette[i].rgbRed, pcxfile.palette[i].rgbGreen,
+                          pcxfile.palette[i].rgbBlue);
     }
 
     freeimage(&pcxfile);

@@ -90,7 +90,7 @@ void CopyRows(const TOpenGlPicture& picture, i32 x, i32 y, i32 width, i32 firstR
 // A 32-bit pixel with red in the lowest byte.
 u32 RedFirst(u32 pixel)
 {
-    return ((pixel & 0xff) << 16) | (pixel & 0xff00) | ((pixel >> 16) & 0xff);
+    return MakePixel32(BlueOfPixel32(pixel), GreenOfPixel32(pixel), RedOfPixel32(pixel));
 }
 
 // Black everywhere, and the output set to the picture's place. OpenGL

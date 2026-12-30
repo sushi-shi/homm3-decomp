@@ -18,6 +18,7 @@
 #include "remote.h"
 #include "screenbuffers.h"
 #include "screengeometry.h"
+#include "truecolor.h"
 #include "wingraph.h"
 
 // The window class of the child window that OpenGL draws into.
@@ -580,9 +581,9 @@ static void CountColors(const Bitmap16Bit& picture, TColorCounts& counts)
         for (i32 x = 0; x < picture.GetWidth(); ++x) {
             const TPixel32 pixel
                 = TrueColorScreen() ? row32[x] : Pixel32FromRGB565(row16[x]);
-            ++counts.count[0][(pixel >> 16) & 0xff];
-            ++counts.count[1][(pixel >> 8) & 0xff];
-            ++counts.count[2][pixel & 0xff];
+            ++counts.count[0][RedOfPixel32(pixel)];
+            ++counts.count[1][GreenOfPixel32(pixel)];
+            ++counts.count[2][BlueOfPixel32(pixel)];
         }
     }
 }

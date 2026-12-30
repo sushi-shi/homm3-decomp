@@ -551,19 +551,18 @@ void heroWindowManager::SaveFizzleSourceX(i32 startX, i32 startY, i32 width,
 static inline TPixel32 ScalePixel32(TPixel32 pixel, u32 weight,
                                     i32 shift)
 {
-    return ((((pixel >> 16) & 0xff) * weight >> shift) << 16)
-        | ((((pixel >> 8) & 0xff) * weight >> shift) << 8)
-        | ((pixel & 0xff) * weight >> shift);
+    return MakePixel32(RedOfPixel32(pixel) * weight >> shift,
+                       GreenOfPixel32(pixel) * weight >> shift,
+                       BlueOfPixel32(pixel) * weight >> shift);
 }
 
 static inline TPixel32 MixPixel32(TPixel32 to, u32 toWeight,
                                   TPixel32 from, u32 fromWeight)
 {
-    return ((((to >> 16) & 0xff) * toWeight
-             + ((from >> 16) & 0xff) * fromWeight) >> 3 << 16)
-        | ((((to >> 8) & 0xff) * toWeight
-            + ((from >> 8) & 0xff) * fromWeight) >> 3 << 8)
-        | (((to & 0xff) * toWeight + (from & 0xff) * fromWeight) >> 3);
+    return MakePixel32(
+        (RedOfPixel32(to) * toWeight + RedOfPixel32(from) * fromWeight) >> 3,
+        (GreenOfPixel32(to) * toWeight + GreenOfPixel32(from) * fromWeight) >> 3,
+        (BlueOfPixel32(to) * toWeight + BlueOfPixel32(from) * fromWeight) >> 3);
 }
 
 static void ScaleScreen32(Bitmap16Bit* screen, const Bitmap16Bit& source,

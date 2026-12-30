@@ -7,12 +7,10 @@
 #include "resourcemanager.h"
 #include "screengeometry.h"
 #include "smackmgr.h"
+#include "truecolor.h"
 #include "wingraph.h"
 #include "winmgr.h"
 
-static const u32 RED_MASK_565 = 0xf800;
-static const u32 GREEN_MASK_565 = 0x07e0;
-static const u32 BLUE_MASK_565 = 0x001f;
 
 bool ClipToScreen(const RECT& rect, RECT& clipped)
 {
@@ -33,7 +31,7 @@ void TScreenBuffers::Open()
 {
     if (m_back)
         return;
-    PixelFormat.dwRGBBitCount = 16;
+    PixelFormat.dwRGBBitCount = kPixel16Bits;
     PixelFormat.dwRBitMask = RED_MASK_565;
     PixelFormat.dwGBitMask = GREEN_MASK_565;
     PixelFormat.dwBBitMask = BLUE_MASK_565;
