@@ -14,17 +14,22 @@ local Careers = require("./careers")
 local Signature = require("./signature_spells")
 local game = W.game
 
+-- The classes. Each faction has one, with the number of the faction.
+export type Class = number
 local class = table.freeze({
     paladin = 0, hierophant = 1, guardian = 2, succubus = 3, soulEater = 4,
     brute = 5, ogre = 6, shaman = 7, spirit = 8,
 })
+-- The six basic skills. Resistance has a rank of its own beside them.
+export type Stat = number
 local stat = table.freeze({
-    attack = 0, defense = 1, health = 2, damage = 3, magic = 4, speed = 5,
+    attack = 0, defense = 1, health = 2, damage = 3, magic = 4, speed = 5, resistance = 6,
 })
 local stats = table.freeze({"Attack", "Defense", "Health", "Damage", "Magic", "Speed"})
 
 -- The fifteen talents follow the pairs of basic skills: attack with defense,
 -- attack with health and so on. They are bits of `abilities`.
+export type Talent = number
 local talent = table.freeze({
     pierce = 0, fear = 1, maximum = 2, freeAttack = 3, shooting = 4,
     unlimited = 5, adjacent = 6, shield = 7, block = 8, twice = 9,
@@ -35,6 +40,55 @@ local talents = {
     "Endless retaliation", "Attack all adjacent", "Fire Shield", "Block", "Double strike",
     "Paralysis", "Regeneration", "Death stare", "Charge", "Flight",
 }
+
+-- What a new level can teach: a basic skill, or from 6 on a talent.
+export type Promotion = number
+local promotion = table.freeze({none = -1, skill = 0, talent = 6})
+
+-- The six places for its artifacts have no names of their own. The search for
+-- a free one ends with `full`.
+export type Place = number
+local place = table.freeze({none = -1, first = 0, last = 5, full = 6})
+
+-- The Power Stones by what they strengthen.
+export type Stone = number
+local stone = table.freeze({magic = 0, attack = 1, defense = 2, speed = 3})
+
+-- The rows of znpc00.txt. In znpc00a.txt enhanced Commanders have words of
+-- their own in the same rows. Where several rows belong together this is the
+-- first one, and what chooses the row counts from 0.
+export type Line = number
+local line = table.freeze({
+    spellName = 1, classHint = 10, classText = 19,         -- one for each class
+    talentHint = 28, talentText = 64,                      -- by the two basic skills of a talent, 6 * a + b
+    skillHint = 100, skillText = 136,                      -- by skill and rank, 6 * skill + rank
+    charmed = 172, foesLeft = 173, troopsLeft = 174, bodiesSold = 175,
+    noGoldToHire = 176, hire = 177, noGoldToRevive = 178, revive = 179,
+    about = 180, noCommander = 181, notForHire = 182,
+    needsGuild = 182,                                      -- and the level of the guild, from 1
+    biography = 186,                                       -- one for each class
+    levelReached = 195, levelAndPower = 196, resistanceAndTalents = 197, casts = 198, talentLetters = 199,
+    amountOf = 200,
+    portrait = 201,                                        -- one for each class
+    unknownArtifact = 210, uselessNow = 211, placesFull = 212, noPassing = 213, backpackFull = 214,
+    biographyHint = 215,
+    className = 216,                                       -- one for each class
+    artifactHint = 225,
+    artifactText = 226,                                    -- one for each of its artifacts
+    ringSkillText = 236,                                   -- one for each basic skill
+    classNameHint = 242, sameArtifact = 243,
+    bowArcher = 244, bowArcherTrained = 245, bowTrainee = 246, bowRanged = 247, bowWalls = 248, bowTrained = 249,
+    blocked = 250,
+    opal = 251, ruby = 252, sapphire = 253, emerald = 254, -- the four Power Stones
+    yours = 255, permanentBonus = 256, returned = 257,
+})
+-- The columns of znpc00.txt after the notes of its authors. A few rows have a
+-- second text: the spell of a class, and a talent that is still to come.
+export type Column = number
+local column = table.freeze({note = 0, text = 1, other = 2})
+-- The columns of znpc01.txt, which has a row for each hero.
+export type PersonalColumn = number
+local personalColumn = table.freeze({name = 0, biography = 1})
 
 -- "spell" is what the class casts, "second" what an enhanced one adds.
 local roles = table.freeze({
@@ -66,17 +120,17 @@ local maxLevel, maxRank = #levels - 1, 5
 export type Status = "absent" | "alive" | "dead"
 export type Commander = {
     status: Status,
-    faction: number,
+    faction: Class,
     level: number,           -- from 0
     experience: number,
-    skills: {number},        -- 0 to 5, rank 0 to 5 of each `stat`
+    skills: {[Stat]: C.Mastery},
     abilities: number,       -- one bit for each `talent`
     lessons: number,         -- one bit for each Witch Hut subject it studied
-    equipment: {number},     -- 0 to 5, an artifact or -1
-    battles: {number},       -- the battles won with each of them
-    stones: {number},        -- 0 to 3, gains in magic, attack, defense and speed
+    equipment: {[Place]: C.Item},
+    battles: {[Place]: number},     -- the battles won with each of them
+    stones: {[Stone]: number},      -- what they have added
     spoils: boolean,         -- the next experience after a battle pays a Brute
-    resistanceRank: number,
+    resistanceRank: C.Mastery,
 }
 
 type Field = State.Saved<W.Hero>
@@ -86,8 +140,10 @@ local function row(name: string, count: number): {Field}
     return table.freeze(fields)
 end
 
--- 0 nobody asked yet, 1 none, 2 alive, 3 dead.
-local kept = State.career("commander.status")
+-- How the status is saved. `none` is a hero whom nobody asked about yet.
+export type Record = number
+local record = table.freeze({none = 0, absent = 1, alive = 2, dead = 3})
+local kept = State.career("commander.status") :: State.Saved<W.Hero, Record>
 local states: {Status} = {"absent", "alive", "dead"}
 local single = {
     faction = State.career("commander.faction"), level = State.career("commander.level"),
@@ -115,7 +171,7 @@ local function starts(): boolean
 end
 
 -- How many of the six basic skills a Commander can learn.
-local function limit(): number
+local function limit(): C.Amount
     return if G.enabled("six_commander_skills")
         then G.measure("limit", 4, { of = "six_commander_skills", low = 4, high = 6 })
         else 4
@@ -125,7 +181,7 @@ local function has(bits: number, id: number): boolean
     return bit32.btest(bits, bit32.lshift(1, id))
 end
 
-local function innate(faction: number): number
+local function innate(faction: Class): number
     return bit32.lshift(1, roles[faction + 1].innate)
 end
 
@@ -136,7 +192,7 @@ local function gifts(hero: W.Hero): number
     return if bonus and bonus.kind == "commander" then bonus.mask else 0
 end
 
-local function none(faction: number): Commander
+local function none(faction: Class): Commander
     return {
         status = "absent", faction = faction, level = 0, experience = 0, abilities = 0, lessons = 0,
         skills = {[0] = 0, 0, 0, 0, 0, 0}, equipment = {[0] = -1, -1, -1, -1, -1, -1},
@@ -163,12 +219,12 @@ local function read(hero: W.Hero): Commander
     c.level, c.experience = single.level:get(hero), single.experience:get(hero)
     c.abilities, c.lessons = single.abilities:get(hero), single.lessons:get(hero)
     c.resistanceRank, c.spoils = single.resistanceRank:get(hero), spoils:on(hero)
-    for i = 0, 5 do
+    for i: C.Amount = 0, 5 do
         c.skills[i] = skills[i]:get(hero)
         c.equipment[i] = equipment[i]:get(hero) - 1
         c.battles[i] = battles[i]:get(hero)
     end
-    for i = 0, 3 do c.stones[i] = stones[i]:get(hero) end
+    for i: Stone = 0, 3 do c.stones[i] = stones[i]:get(hero) end
     return c
 end
 
@@ -188,12 +244,12 @@ local function save(hero: W.Hero, c: Commander)
     single.lessons:set(hero, c.lessons)
     single.resistanceRank:set(hero, c.resistanceRank)
     spoils:mark(hero, c.spoils)
-    for i = 0, 5 do
+    for i: C.Amount = 0, 5 do
         skills[i]:set(hero, c.skills[i])
         equipment[i]:set(hero, c.equipment[i] + 1)
         battles[i]:set(hero, c.battles[i])
     end
-    for i = 0, 3 do stones[i]:set(hero, c.stones[i]) end
+    for i: Stone = 0, 3 do stones[i]:set(hero, c.stones[i]) end
 end
 
 -- The Commander of a hero, dead or alive. Nothing without one.
@@ -208,22 +264,22 @@ local function alive(hero: W.Hero?): Commander?
     return if c and c.status == "alive" then c else nil
 end
 
-local function trained(ranks: {number}, threshold: number): number
+local function trained(ranks: {[Stat]: C.Mastery}, threshold: C.Mastery): C.Amount
     local count = 0
-    for i = 0, 5 do
+    for i: Stat = 0, 5 do
         if ranks[i] >= threshold then count += 1 end
     end
     return count
 end
 
 -- Whether it could learn a basic skill or improve it.
-local function canStudy(c: Commander, id: number): boolean
-    local rank = c.skills[id]
+local function canStudy(c: Commander, id: Stat): boolean
+    local rank: C.Mastery = c.skills[id]
     return rank < maxRank and (rank > 0 or trained(c.skills, 1) < limit())
 end
 
 -- The two basic skills that a talent belongs to.
-local function parents(id: number): (number, number)
+local function parents(id: Talent): (Stat, Stat)
     local a = 0
     while id >= 5 - a do
         id -= 5 - a
@@ -232,19 +288,19 @@ local function parents(id: number): (number, number)
     return a, a + 1 + id
 end
 
-local function wearing(c: {read equipment: {number}}, item: number): boolean
-    for i = 0, 5 do
+local function wearing(c: {read equipment: {[Place]: C.Item}}, item: C.Item): boolean
+    for i: Place = 0, 5 do
         if c.equipment[i] == item then return true end
     end
     return false
 end
 
 -- Its own artifacts, the ten from the Axe of Smashing to Slava's Ring.
-local function wearable(item: number): boolean
+local function wearable(item: C.Item): boolean
     return item >= C.item.axeOfSmashing and item <= C.item.slavasRingOfPower
 end
 
-local function talentName(id: number, better: boolean): string
+local function talentName(id: Talent, better: boolean): string
     if better and id == talent.shield then return "Magic Mirror" end
     if better and id == talent.stare then return "Poison" end
     return talents[id + 1]
@@ -257,7 +313,7 @@ end
 -- The stack of a hero's own Commander. The guards of a site and a summons
 -- have the same creatures but no record.
 -- A side of the field has nine such creatures, the attacker's come first.
-local function figure(creature: number): boolean
+local function figure(creature: C.Creature): boolean
     return creature >= C.creature.paladinA and creature < C.creature.paladinA + 18
 end
 
@@ -265,7 +321,7 @@ local function leads(stack: W.Stack): boolean
     return stack.slot == 0 and stack.owner ~= nil and enabled() and figure(stack.creature) and stack:is(C.trait.unique)
 end
 
-local function stack(battle: W.Battle, side: number): W.Stack?
+local function stack(battle: W.Battle, side: C.Side): W.Stack?
     for _, one in ipairs(battle:stacks(side)) do
         if leads(one) then return one end
     end
@@ -279,7 +335,9 @@ local function name(hero: W.Hero): string
 end
 
 return table.freeze({
-    class = class, stat = stat, stats = stats, talent = talent, roles = roles,
+    record = record, class = class, stat = stat, talent = talent, promotion = promotion, place = place, stone = stone,
+    line = line, column = column, personalColumn = personalColumn,
+    stats = stats, roles = roles,
     maxLevel = maxLevel, maxRank = maxRank, nextLevel = nextLevel,
     enabled = enabled, enhanced = enhanced, chosen = chosen, starts = starts, limit = limit,
     of = of, alive = alive, read = read, save = save, none = none, fresh = fresh, kept = kept,

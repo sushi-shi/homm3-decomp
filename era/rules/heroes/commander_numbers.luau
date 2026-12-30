@@ -5,7 +5,7 @@ local T = require("../api/text")
 local Traits = require("./commanders")
 
 local stat = Traits.stat
-local resistance = 6 -- Resistance has its own rank outside the six basic skills.
+local resistance = stat.resistance
 local class = Traits.class
 local talent = Traits.talent
 
@@ -22,7 +22,7 @@ local enhanced = {
 local careerArmor = {3, 7, 12, 18, 25}
 local careerResistance = {5, 10, 15, 25, 35}
 
-local function grow(values: {number}, index: number, bonus: number)
+local function grow(values: {number}, index: Traits.Stat, bonus: number)
     local slot = index + 1
     if index == stat.health or index == stat.damage then
         values[slot] += values[slot] * bonus // 100
@@ -45,9 +45,9 @@ export type Numbers = {
     resistance: number,      -- in percent
     power: number,           -- of its spell, `displayPower` on the sheet
     displayPower: number,
-    spell: number,
+    spell: C.Spell,
     taught: boolean,         -- the player chose it, the texts of its class are about another one
-    additional: number, casts: number, spellRank: number, shots: number,
+    additional: C.Spell, casts: number, spellRank: C.Mastery, shots: number,
     ranged: boolean, flight: boolean, twice: boolean, freeAttack: boolean, adjacent: boolean, breath: boolean,
     charge: boolean, fear: boolean, regeneration: boolean, overWalls: boolean, longShot: boolean, closeShot: boolean,
     block: number, penetration: number, paralyze: number, absorb: number,  -- in percent
@@ -61,11 +61,11 @@ export type Numbers = {
     title: string,
     classText: string,       -- replaces the text about the first power of the class
     worth: number,
-    gear: {Gear},
+    gear: {[Traits.Place]: Gear},
 }
 
 local function blank(): Numbers
-    local gear: {Gear} = {}
+    local gear: {[Traits.Place]: Gear} = {}
     for i = 0, 5 do
         gear[i] = {bonus = 0, nextBonus = 0, winsToNext = 0, bow = "ordinary",
             winsToShoot = 0, winsToClearWalls = 0, winsToLongShot = 0}
@@ -90,7 +90,7 @@ local function trainedValues(e: Facts, ring: boolean, classes: boolean): {number
         1 + c.stones[0], (if e.enhanced then 5 else 4) + c.stones[3], 5,
     }
     for i = stat.attack, resistance do
-        local rank = if i == resistance then c.resistanceRank else c.skills[i]
+        local rank: C.Mastery = if i == resistance then c.resistanceRank else c.skills[i]
         if ring then rank = math.max(2, rank) end
         if rank == 0 then continue end
         local curve = if e.enhanced then enhanced[i + 1] else ordinary[i + 1]
@@ -149,7 +149,7 @@ local function equipment(c: Traits.Commander, r: Numbers, values: {number})
 end
 
 local summonWeights = {1, 1, 4, 27, 256, 3125}
-local function summonPower(rank: number, power: number): number
+local function summonPower(rank: C.Mastery, power: number): number
     local weight = summonWeights[rank + 1]
     local amount = math.round((power * weight + 1) / (weight + 1))
     local value = 0
@@ -175,7 +175,7 @@ end
 local function talents(bits: number, owned: boolean, enhanced: boolean, r: Numbers)
     local classes = G.enabled("advanced_classes")
     local officer = owned and classes
-    local function has(id: number): boolean
+    local function has(id: Traits.Talent): boolean
         return Traits.has(bits, id)
     end
     r.shots, r.spellRank = 24, 2
@@ -211,7 +211,7 @@ local function numbers(e: Facts, r: Numbers)
     local values = trainedValues(e, ring, classes)
     equipment(c, r, values)
 
-    local function has(id: number): boolean
+    local function has(id: Traits.Talent): boolean
         return Traits.has(c.abilities, id)
     end
     r.attack = math.clamp(values[stat.attack + 1], 0, 1000)

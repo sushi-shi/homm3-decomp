@@ -1,6 +1,7 @@
 --!strict
 -- A Succubus wins some of the wild creatures over for good. An Astral Spirit
 -- sends some troops of an enemy hero home until the fight is over.
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
@@ -21,7 +22,7 @@ local units, counts = row("commander.lured"), row("commander.luredCount")
 
 -- Splitting a species among several stacks must preserve its total levy.
 -- Give out the whole shares, then the largest fractions in army order.
-local function levy(army: W.Army, percent: number): ({number}, {number})
+local function levy(army: W.Army, percent: number): ({C.Creature}, {number})
     local kinds, take = {-1, -1, -1, -1, -1, -1, -1}, {0, 0, 0, 0, 0, 0, 0}
     local fractions = {0, 0, 0, 0, 0, 0, 0}
     for _, troop in ipairs(army.troops) do
@@ -50,8 +51,8 @@ local function levy(army: W.Army, percent: number): ({number}, {number})
 end
 
 -- The computer takes only what fits: a stack of the kind or a free place.
-local function fit(army: W.Army, kinds: {number}, take: {number})
-    local held: {[number]: boolean} = {}
+local function fit(army: W.Army, kinds: {C.Creature}, take: {number})
+    local held: {[C.Creature]: boolean} = {}
     local free = 7
     for _, troop in ipairs(army.troops) do
         held[troop.creature] = true

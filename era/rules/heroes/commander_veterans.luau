@@ -10,15 +10,18 @@ local W = require("../api/world")
 local Commanders = require("./commanders")
 local game, ui = W.game, W.ui
 
-local credits, path = State.career("veterans.credits"), State.career("veterans.path")
+-- What the player makes of a Commander, in the order of the titles.
+export type Calling = number
+local calling = table.freeze({none = 0, seer = 1, warden = 2})
+
+local credits, path = State.career("veterans.credits"), State.career("veterans.path") :: State.Saved<W.Hero, Calling>
 local earned = State.side("veterans.earned")
-local junior, seer, warden = 0, 1, 2
 local titles = {"Become a Seer", "Become a Warden"}
 local needed, most = 30, 4
 
 local function reset(hero: W.Hero)
     credits:set(hero, 0)
-    path:set(hero, junior)
+    path:set(hero, calling.none)
 end
 
 local function strike(e: E.TroopsLost, _: E.TroopsLostResult)
@@ -40,7 +43,7 @@ local function vision(e: E.RoundStarted, _: E.RoundStartedResult)
     for side = 0, 1 do
         local chief = Commanders.stack(battle, side)
         if not chief or not chief.alive or chief.disabled or chief.control ~= side
-            or path:get(assert(chief.owner)) ~= seer then continue end
+            or path:get(assert(chief.owner)) ~= calling.seer then continue end
         local target: W.Stack?, best = nil, -1
         for _, enemy in ipairs(battle:stacks(1 - side)) do
             local kind = game:creature(enemy.creature)
@@ -57,12 +60,12 @@ end
 
 local function protection(e: E.Damaging, r: E.DamagingResult)
     local target = assert(e.target)
-    if e.magic or not Commanders.leads(target) or path:get(assert(target.owner)) ~= warden then return end
+    if e.magic or not Commanders.leads(target) or path:get(assert(target.owner)) ~= calling.warden then return end
     r.amount = r.amount // 2
 end
 
 local function eligible(hero: W.Hero): boolean
-    return path:get(hero) == junior and credits:get(hero) >= needed and Commanders.alive(hero) ~= nil
+    return path:get(hero) == calling.none and credits:get(hero) >= needed and Commanders.alive(hero) ~= nil
 end
 
 local function offer(e: E.HeroServices, r: E.HeroServicesResult)
@@ -72,7 +75,7 @@ end
 local function promote(e: E.ServiceChosen, _: E.ServiceChosenResult)
     local hero = assert(e.hero)
     if not eligible(hero) then return end
-    local choice = ui:pick("Commander credits  " .. tostring(credits:get(hero)), titles)
+    local choice: Calling? = ui:pick("Commander credits  " .. tostring(credits:get(hero)), titles)
     if choice then path:set(hero, choice) end
 end
 

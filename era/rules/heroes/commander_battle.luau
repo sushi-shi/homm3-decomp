@@ -25,7 +25,7 @@ local stare = State.stack("commander.stare")       -- the level that looks, from
 local poison = State.stack("commander.poison")
 local absorb = State.stack("commander.absorb")
 local counters = State.stack("commander.counters")
-local ward = State.stack("commander.ward")         -- the spell, 0 for none
+local ward = State.stack("commander.ward")         -- the spell, if there is one
 local shield = State.stack("commander.shield")     -- the chance to turn a blow aside
 local regenerates = State.stack("commander.regenerates")
 local second = State.stack("commander.second")     -- the spell after its own, plus 1
@@ -65,18 +65,18 @@ local function empower(stack: W.Stack, n: Numbers.Numbers, level: number)
     absorb:set(stack, n.absorb)
     counters:set(stack, n.counters)
     second:set(stack, n.additional + 1)
-    local kept = if n.ward == "mirror" then spell.backlash elseif n.ward == "fireShield" then spell.fireShield else 0
+    local kept: C.Saved = if n.ward == "mirror" then spell.backlash elseif n.ward == "fireShield" then spell.fireShield else 0
     ward:set(stack, kept)
     if kept > 0 then stack:affect(kept, 1000, 3) end
 end
 
-local function cell(row: number, values: {string}): string
+local function cell(row: Commanders.Line, values: {string}): string
     local enhanced = Commanders.enhanced() and not game.rules.classMedia
     return game:cell(if enhanced then "znpc00a.txt" else "znpc00.txt", row, 1, values) or ""
 end
 
 -- The abbreviations of the talents in row 199 have an order of their own.
-local letters = {2, 10, 11, 5, 13, 9, 0, 3, 1, 4, 6, 7, 8, 12, 14}
+local letters: {Commanders.Talent} = {2, 10, 11, 5, 13, 9, 0, 3, 1, 4, 6, 7, 8, 12, 14}
 local function describe(stack: W.Stack, c: Commander, n: Numbers.Numbers)
     local marks, learned = cell(199, {}), ""
     for i, id in ipairs(letters) do
@@ -97,7 +97,7 @@ local function badges(stack: W.Stack, c: Commander)
 end
 
 -- A Hierophant brings First Aid Tents and an Ogre Leader Ballistas.
-local function support(battle: W.Battle, side: number, hero: W.Hero, c: Commander)
+local function support(battle: W.Battle, side: C.Side, hero: W.Hero, c: Commander)
     local machine: Machines.Machine = if c.faction == class.ogre then "ballista" else "tent"
     if c.faction ~= class.ogre and c.faction ~= class.hierophant then return end
     local number = if machine == "tent" then c.level + 1 else (c.level + 1) // 4 + 1
@@ -113,7 +113,7 @@ local function support(battle: W.Battle, side: number, hero: W.Hero, c: Commande
         end
     end
     if battle.surrounded or (machine == "ballista" and side == 1 and battle.fort > 0) then return end
-    local places = if machine == "tent" then {153, 169} else {51, 67}
+    local places: {C.Hex} = if machine == "tent" then {153, 169} else {51, 67}
     battle:summon(side, unit, number, places[side + 1])
 end
 
@@ -162,7 +162,7 @@ end
 -- spent since the last round.
 local intelligence = {125, 150, 200}
 local manaEffect = 75
-local function restore(battle: W.Battle, side: number, stack: W.Stack, c: Commander)
+local function restore(battle: W.Battle, side: C.Side, stack: W.Stack, c: Commander)
     local hero = assert(battle:hero(side))
     if c.faction ~= class.guardian or stack.count ~= 1 or G.enabled("advanced_classes") then return end
     local lost = mana:get(side) - hero.mana
@@ -196,7 +196,7 @@ local function turn(e: E.StackTurn, _: E.StackTurnResult)
     local stack = e.stack
     if not Commanders.enhanced() or G.enabled("advanced_classes") or not Commanders.figure(stack.creature)
         or stack.spell < 0 then return end
-    local kind = (stack.creature - C.creature.paladinA) % 9
+    local kind: Commanders.Class = (stack.creature - C.creature.paladinA) % 9
     if kind == class.guardian then
         stack.spell = spell.prayer
     elseif kind == class.spirit then

@@ -10,6 +10,11 @@ local W = require("../api/world")
 -- records a separate loan whenever a copy is worn there.
 local words = T.commander_gear
 local I = C.item
+
+-- The primary skills that a piece raises, one bit for each.
+export type Raised = number
+local raised = table.freeze({attack = 1, defense = 2, power = 4, knowledge = 8, powerAndKnowledge = 12, all = 15})
+
 local pieces = {
     { id = I.axeOfSmashing, slot = 4, primary = 1, attribute = words.attack, effect = words.axe },
     { id = I.mithrilMail, slot = 6, primary = 2, attribute = words.defense, effect = words.mail },
@@ -23,7 +28,7 @@ local pieces = {
     { id = I.slavasRingOfPower, slot = 7, primary = 15, attribute = words.allPrimarySkills, effect = words.ring },
 }
 
-type Piece = typeof(pieces[1])
+type Piece = {id: C.Item, slot: C.Wear, primary: Raised, attribute: () -> string, effect: () -> string}
 
 -- The bonus, zero for a piece that got none, and the skill plus one.
 local function drawn(kind: string, i: number): State.Global
@@ -31,11 +36,11 @@ local function drawn(kind: string, i: number): State.Global
 end
 
 -- The skill plus one that the hero owes to the artifact in a place.
-local function loan(place: number): State.Saved<W.Hero>
+local function loan(place: C.Place): State.Saved<W.Hero>
     return State.hero("commander_gear.loan." .. tostring(place))
 end
 
-local function prepare(piece: Piece, value: number, lesson: number)
+local function prepare(piece: Piece, value: number, lesson: C.Skill)
     local row = W.game:artifact(piece.id)
     if not row then return end
     row.kind = piece.slot
@@ -52,7 +57,7 @@ end
 local function draw(_: E.MapPrepared, _r: E.MapPreparedResult)
     local game = W.game
     if not game:artifact(I.axeOfSmashing) then return end
-    local pool: {number} = {}
+    local pool: {C.Skill} = {}
     for id = 0, 27 do
         local topic = game:skill(id)
         local machine = id == C.skill.siegeBallistics or id == C.skill.battlefieldBallistics or id == C.skill.firstAid

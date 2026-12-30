@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local G = require("../api/game")
 
 -- The first level has the starting stats and costs nothing to revive.
@@ -23,9 +24,10 @@ local function recruitPrice(q: G.Value): G.Term
     return {op = "add", n = gold - q.base}
 end
 
--- Enhanced Henchmen train in blocks of ten experience points.
+-- Enhanced Henchmen train in blocks of ten experience points. The rank tells
+-- whether this is one.
 local function training(q: G.Value): G.Term
-    if q.rank == 0 then return {op = "scale", n = 800} end
+    if q.rank :: C.Flag == 0 then return {op = "scale", n = 800} end
     local points = (q.base * 3 // 10) * 10
     return {op = "add", n = points - q.base}
 end
