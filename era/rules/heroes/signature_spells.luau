@@ -55,9 +55,9 @@ local function signature(id: C.Spell): C.Spell
     if id == spell.precision then return spell.airShield end
     if id == spell.resurrection or id == spell.animateDead then return spell.muckAndMire end
     if id == spell.deathRipple then return spell.magicBolt end
-    if id < spell.quicksand or id > spell.summonAirElemental then return -1 end
+    if id < spell.quicksand or id > spell.summonAirElemental then return spell.none end
     local one = W.game:spell(id)
-    if not one then return -1 end
+    if not one then return spell.none end
     if one.damaging and (one.level > 2 or one.area) then return spell.magicBolt end
     if one.area or id == spell.sacrifice or id == spell.teleport or id >= spell.removeObstacle then
         return spell.muckAndMire
@@ -88,13 +88,13 @@ local change = State.hero("specialization.change")
 local function cast(battle: W.Battle, side: C.Side, bonus: {read spell: C.Spell, read hostile: boolean})
     if not battle:allows(side, bonus.spell) then return end
     for _, stack in ipairs(battle:stacks(if bonus.hostile then 1 - side else side)) do
-        if stack.alive and stack:accepts(bonus.spell, side) then stack:affect(bonus.spell, 5, 3) end
+        if stack.alive and stack:accepts(bonus.spell, side) then stack:affect(bonus.spell, 5, C.mastery.expert) end
     end
 end
 
 local function open(e: E.BattleStarted, _: E.BattleStartedResult)
     local battle, delta: {[C.Side]: number} = e.battle, {[0] = 0, 0}
-    for side: C.Side = 0, 1 do
+    for side: C.Side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
         if not hero then continue end
         remaining:set(hero, 0)
@@ -113,11 +113,11 @@ local function open(e: E.BattleStarted, _: E.BattleStartedResult)
         end
         if hero.specialty == C.specialty.spell and battle.magic then
             local id = signature(hero.specialtySubject)
-            local one = if id >= 0 then W.game:spell(id) else nil
+            local one = if id >= spell.first then W.game:spell(id) else nil
             if one and not one.banned then remaining:set(hero, interval(hero.specialtySubject, id)) end
         end
     end
-    for side: C.Side = 0, 1 do
+    for side: C.Side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
         if not hero or delta[side] == 0 then continue end
         local mana = hero.mana
@@ -136,7 +136,7 @@ local function turn(e: E.StackTurn, _: E.StackTurnResult)
     local left = remaining:get(hero)
     if left <= 0 or not battle.magic or not hero.book then return end
     local id = signature(hero.specialtySubject)
-    local one = if id >= 0 then W.game:spell(id) else nil
+    local one = if id >= spell.first then W.game:spell(id) else nil
     if not one or not battle:allows(side, id) then return end
     local enemy = one.damaging or one.hostile
     local targets: {W.Stack} = {}
@@ -155,7 +155,7 @@ end
 
 -- What was gained goes first. What was lost comes back.
 local function close(e: E.BattleEnded, _: E.BattleEndedResult)
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local hero = e.battle:hero(side)
         if not hero then continue end
         local gain, start, mana = change:get(hero), before:get(hero), hero.mana

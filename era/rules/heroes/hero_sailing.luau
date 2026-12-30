@@ -30,7 +30,7 @@ local function board(e: E.HeroNumber, r: E.HeroNumberResult)
     if G.enabled("advanced_classes") then
         -- Original bug: Advanced Classes only takes the bonus of the skill away,
         -- but the fixed price goes with it, and boarding costs the whole day.
-        if G.enabled("original_fixes") then r.value = math.max(0, hero.movement - boarding(0)) end
+        if G.enabled("original_fixes") then r.value = math.max(0, hero.movement - boarding(C.mastery.none)) end
         return
     end
     local rank = hero:skill(skill.navigation)
@@ -69,7 +69,7 @@ local function replacement(knows: (C.Skill) -> boolean): C.Skill?
     for _, id in ipairs({skill.logistics, skill.pathfinding, skill.scouting, skill.learning}) do
         if free(id) then return id end
     end
-    for id = 0, 27 do
+    for id = skill.first, skill.last do
         if id ~= skill.navigation and free(id) then return id end
     end
     return nil
@@ -113,7 +113,7 @@ local function specialize()
     local example = if other == skill.logistics then nil else master(other)
     for _, hero in ipairs(game.heroes) do
         if hero.specialty ~= C.specialty.secondarySkill or hero.specialtySubject ~= skill.navigation then continue end
-        if not game.rules:specialty(hero.id, C.specialty.secondarySkill, other, -1, -1, 0, 0, 0) then continue end
+        if not game.rules:specialty(hero.id, C.specialty.secondarySkill, other, C.creature.none, C.creature.none, 0, 0, 0) then continue end
         if other == skill.logistics then
             game.rules:specialtyText(hero.id, "", T.land_navigation.logistics())
         elseif example then
@@ -126,10 +126,10 @@ local function navigators(_: E.MapPrepared, _r: E.MapPreparedResult)
     if not dry() then return end
     for _, hero in ipairs(W.game.heroes) do
         local rank = hero:skill(skill.navigation)
-        if rank == 0 then continue end
-        local other = replacement(function(id: C.Skill): boolean return hero:skill(id) > 0 end)
+        if rank == C.mastery.none then continue end
+        local other = replacement(function(id: C.Skill): boolean return hero:skill(id) > C.mastery.none end)
         if not other then continue end
-        hero:setSkill(skill.navigation, 0)
+        hero:setSkill(skill.navigation, C.mastery.none)
         hero:setSkill(other, rank)
     end
     specialize()
@@ -143,7 +143,7 @@ local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     local text, game = T.land_navigation, W.game
     local navigation = game:skill(skill.navigation)
     if G.enabled("advanced_classes") or not navigation then return end
-    for rank: C.Mastery = 1, 3 do
+    for rank: C.Mastery = C.mastery.basic, C.mastery.expert do
         local description = text.sailing({
             bonus = Chance.percentage(rank * 50 * navigationRate()), cost = boarding(rank), rank = game:rankName(rank),
         })

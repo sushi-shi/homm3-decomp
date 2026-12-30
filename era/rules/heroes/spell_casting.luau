@@ -23,9 +23,9 @@ local pits = table.freeze({4, 4, 6, 8})
 local function quicksand(e: E.SpellNumber): number
     local hero, battle = e.hero, W.game.battle
     if not hero then return 0 end
-    local ground = if battle then battle.ground else -1
+    local ground = if battle then battle.ground else C.ground.invalid
     if ground == C.ground.rocklands or ground == C.ground.magicPlains then return pits[4] end
-    return pits[if hero:skill(C.skill.schoolOfEarthMagic) > 0 then 3 else 1]
+    return pits[if hero:skill(C.skill.schoolOfEarthMagic) > C.mastery.none then 3 else 1]
 end
 
 local function quantity(e: E.SpellNumber, r: E.SpellNumberResult)
@@ -73,7 +73,7 @@ end
 -- Even the lowest rank of Slayer works against every creature, also in what
 -- the computer expects of it.
 local function slayerTargets(_e: E.Configuring, _r: E.ConfiguringResult)
-    for id = 0, C.creature.dracolich do
+    for id = C.creature.first, C.creature.dracolich do
         local kind = W.game:creature(id) or W.game:machine(id)
         if not kind then continue end
         kind:grant(C.trait.king1, true)
@@ -133,8 +133,8 @@ local function manaArrow(e: E.Aiming, r: E.AimingResult)
     if e.order ~= "spell" or r.spell ~= spell.magicBolt or not hero or not target or hero.mana <= 0
         or W.game.network then return end
     local rank = battle:mastery(side, spell.magicBolt, target)
-    if rank < 0 then return end
-    local learned, power = 0, math.max(1, hero:primary(2))
+    if rank < C.mastery.none then return end
+    local learned, power = 0, math.max(1, hero:primary(C.primary.power))
     for id = C.skill.schoolOfFireMagic, C.skill.schoolOfEarthMagic do learned = math.max(learned, hero:skill(id)) end
     local hit = G.measure("power", hero.mana, {rank = learned, level = power})
     if hero.specialty == C.specialty.spell and hero.specialtySubject == spell.magicBolt then hit += hit * hero.level // 20 end

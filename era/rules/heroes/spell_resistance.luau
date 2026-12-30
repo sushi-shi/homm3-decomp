@@ -48,7 +48,7 @@ local function counterspell(e: E.Ordering, r: E.OrderingResult)
     if e.order == "spell" and owner then
         local cost = battle:spellCost(side, e.spell) or 0
         owner.mana = math.max(0, owner.mana - cost)
-        battle:showAt(effect.magicChannelSpew, if side == 1 then 16 else 0)
+        battle:showAt(effect.magicChannelSpew, if side == C.side.defender then 16 else 0)
         W.ui:log(text.countered({hero = hero.name, victim = owner.name}) .. "  " .. text.manaSpent({cost = cost}))
     else
         caster.casts -= 1

@@ -13,7 +13,7 @@ local function relic(_: E.Configuring, _r: E.ConfiguringResult)
     local artifact = W.game:artifact(hourglass)
     if not artifact then return end
     artifact.price = G.measure("cost", artifact.price, { high = 1000000 })
-    artifact.quality = 2
+    artifact.quality = C.quality.minor
 end
 
 local function describe(_: E.Configuring, _r: E.ConfiguringResult)
@@ -31,7 +31,7 @@ local skills = {
 local spells = {
     spell.fireWall, spell.berserk, spell.fireblast, spell.fireShield, spell.spontaneousCombustion, spell.sacrifice, spell.firestorm,
 }
-local power, knowledge = 2, 3
+local power, knowledge = C.primary.power, C.primary.knowledge
 local basis, highest = 13, 95
 
 -- What his victories have added to each of the demon's primary skills.
@@ -48,8 +48,8 @@ local function bargain(e: E.Engaging, r: E.EngagingResult)
     local lord = hero:appoint(text.demon(), likeness, C.profession.heretic, 31, false)
     if not lord then return end
     pact:mark(hero, true)
-    for stat = 0, 3 do lord:setPrimary(stat, basis + growth:get()) end
-    for _, id in ipairs(skills) do lord:setSkill(id, 3) end
+    for stat = C.primary.attack, C.primary.knowledge do lord:setPrimary(stat, basis + growth:get()) end
+    for _, id in ipairs(skills) do lord:setSkill(id, C.mastery.expert) end
     for _, id in ipairs(spells) do lord:teach(id) end
     lord.mana = 20 * lord:primary(knowledge)
 end

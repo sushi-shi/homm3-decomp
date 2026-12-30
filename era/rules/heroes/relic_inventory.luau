@@ -32,7 +32,7 @@ local function toggle(e: E.Clicked, r: E.ClickedResult, relic: C.Item, mask: num
     local hero = e.hero
     local piece = if hero then hero:holds(e.slot + 1) else nil
     if r.handled or not hero or not hero.owner or not hero.owner.present or not piece or piece.artifact ~= relic
-        or W.ui.held >= 0 then return end
+        or W.ui.held >= C.item.first then return end
     r.handled = true
     local bits = stopped:get(hero)
     local stop = not bit32.btest(bits, mask)
@@ -48,7 +48,7 @@ end
 -- The heroes whose relics work on this first morning of a week.
 local function monday(e: E.TurnStarted): {W.Hero}
     local player = e.player
-    return if player and W.game.day > 1 and W.game.weekday == 1 then player.allHeroes else {}
+    return if player and W.game.day > 1 and W.game.weekday == C.weekday.monday then player.allHeroes else {}
 end
 
 return table.freeze({ gift = gift, spell = spell, append = append, toggle = toggle, paused = paused, monday = monday })

@@ -19,7 +19,7 @@ for place = 1, 7 do stripped[place] = State.hero("disarm.place." .. tostring(pla
 -- have the same upgrade, the first one counts.
 local function basics(): {[C.Creature]: W.Creature}
     local found: {[C.Creature]: W.Creature} = {}
-    for id = 0, C.creature.dracolich do
+    for id = C.creature.first, C.creature.dracolich do
         local base = W.game:creature(id)
         local up = base and base.upgrade
         if base and up and up.id ~= id and not found[up.id] and (up:cost(gold) or 0) > (base:cost(gold) or 0) then
@@ -62,16 +62,16 @@ end
 
 local function reveal(e: E.BattleStarted, _: E.BattleStartedResult)
     local battle = e.battle
-    local hero = battle:hero(0)
+    local hero = battle:hero(C.side.attacker)
     if not hero or battle.quick then return end
     local reduced: {number} = {}
-    for _, stack in ipairs(battle:stacks(1)) do
-        if stack.alive and stack.slot > 0 and stripped[stack.slot]:get(hero) > 0 then table.insert(reduced, stack.id) end
+    for _, stack in ipairs(battle:stacks(C.side.defender)) do
+        if stack.alive and stack.slot > C.row.none and stripped[stack.slot]:get(hero) > 0 then table.insert(reduced, stack.id) end
     end
     if #reduced == 0 then return end
     W.ui:sound("Resurect.wav")
     battle:show(C.effect.landMineExplosion, reduced)
-    local defender = battle:hero(1)
+    local defender = battle:hero(C.side.defender)
     W.ui:log(if defender
         then T.disarm.enemyArmy({defender = defender.name, hero = hero.name})
         else T.disarm.wanderingMonsters({hero = hero.name}))
@@ -84,7 +84,7 @@ local function restore(e: E.HeroFought, _: E.HeroFoughtResult)
         local original = stripped[troop.slot]:get(hero) - 1
         local unit = W.game:creature(troop.creature)
         local up = unit and unit.upgrade
-        if original >= 0 and up and up.id == original then troop:become(original) end
+        if original >= C.creature.first and up and up.id == original then troop:become(original) end
     end
     for _, field in ipairs(stripped) do
         if field:get(hero) > 0 then field:set(hero, 0) end

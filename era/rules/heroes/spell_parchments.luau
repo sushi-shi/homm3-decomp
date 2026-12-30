@@ -41,7 +41,7 @@ local function percent(): number
 end
 
 local function scroll(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = 0, spell.summonAirElemental do
+    for id = spell.first, spell.summonAirElemental do
         local one = game:spell(id)
         if not one then continue end
         one.scrollNote = if known(id) == "none" then text.ordinary({spell = one.name})
@@ -53,11 +53,11 @@ end
 -- on the field holds back.
 local function hand(battle: W.Battle): {C.Spell}
     local found: {C.Spell} = {}
-    local hero, place = battle:hero(0), battle.place
-    if not hero or battle:player(1) or not place or place.kind ~= C.object.monster
+    local hero, place = battle:hero(C.side.attacker), battle.place
+    if not hero or battle:player(C.side.defender) or not place or place.kind ~= C.object.monster
         or not battle.magic or battle.ground == C.ground.cursedGround then return found end
     local cloaked = false
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local one = battle:hero(side)
         if one and one:wears(C.item.recantersCloak) then cloaked = true end
     end
@@ -86,7 +86,7 @@ end
 local function members(battle: W.Battle, side: C.Side, id: C.Spell): {C.Hex}
     local found: {C.Hex} = {}
     for _, stack in ipairs(battle:stacks(side)) do
-        if stack.alive and stack:accepts(id, 0) and (side == 0 or not stack.disabled) then table.insert(found, stack.hex) end
+        if stack.alive and stack:accepts(id, C.side.attacker) and (side == C.side.attacker or not stack.disabled) then table.insert(found, stack.hex) end
     end
     return found
 end
@@ -101,10 +101,10 @@ end
 
 local function cast(battle: W.Battle, id: C.Spell): boolean
     local function at(hex: C.Hex): boolean
-        return battle:castScroll(0, id, hex, -1)
+        return battle:castScroll(C.side.attacker, id, hex, C.hex.none)
     end
     local way = known(id)
-    if way == "ally" then return attempt(members(battle, 0, id), at) end
+    if way == "ally" then return attempt(members(battle, C.side.attacker, id), at) end
     if way == "hex" then return attempt(field(battle, false), at) end
     if way == "trap" then
         local free = field(battle, true)[1]
@@ -112,19 +112,19 @@ local function cast(battle: W.Battle, id: C.Spell): boolean
     end
     if way == "dispel" then
         -- An Advanced caster can also free an enemy from a blessing.
-        local hero = battle:hero(0)
-        local side = if hero and hero:mastery(id) >= 2 then G.roll(0, 1) else 0
+        local hero = battle:hero(C.side.attacker)
+        local side = if hero and hero:mastery(id) >= C.mastery.advanced then G.roll(C.side.attacker, C.side.defender) else C.side.attacker
         if attempt(members(battle, side, id), at) then return true end
-        return hero ~= nil and hero:mastery(id) >= 2 and attempt(members(battle, 1 - side, id), at)
+        return hero ~= nil and hero:mastery(id) >= C.mastery.advanced and attempt(members(battle, 1 - side, id), at)
     end
     if way == "teleport" then
-        return attempt(members(battle, 0, id), function(hex: C.Hex): boolean
+        return attempt(members(battle, C.side.attacker, id), function(hex: C.Hex): boolean
             return attempt(field(battle, true), function(landing: C.Hex): boolean
-                return battle:castScroll(0, id, hex, landing)
+                return battle:castScroll(C.side.attacker, id, hex, landing)
             end)
         end)
     end
-    return attempt(members(battle, 1, id), function(hex: C.Hex): boolean
+    return attempt(members(battle, C.side.defender, id), function(hex: C.Hex): boolean
         if id ~= spell.frostRing then return at(hex) end
         -- Frost Ring leaves its center untouched. Aim beside the chosen
         -- stack so at least that stack lies within the ring.
@@ -139,7 +139,7 @@ local function release(e: E.Ordered, _: E.OrderedResult)
     local chance = charge:get(battle)
     if chance == 0 or battle.placement or not e.stack or not table.find(orders, e.order) then return end
     local standing = 0
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local fighting = false
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive then continue end

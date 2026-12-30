@@ -42,7 +42,7 @@ local function recruit(hero: W.Hero, factor: number)
     local army = hero.army
     for _, company in ipairs(companies) do
         if Inventory.paused(hero, company.mask) then continue end
-        local base = companySize(company, hero:skill(C.skill.wisdom), hero:rawPrimary(1))
+        local base = companySize(company, hero:skill(C.skill.wisdom), hero:rawPrimary(C.primary.defense))
         local amount = math.min(maxRecruits, base * hero:equipped(company.relic) * factor)
         if amount == 0 or army:count(company.unit) + amount > maxStack then continue end
         if not army:add(company.unit, amount) then hero:offerTroops(company.unit, amount) end
@@ -90,7 +90,7 @@ local effects: {[C.Item]: () -> string} = {
 local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     local append = Inventory.append
     for _, company in ipairs(companies) do
-        local count = companySize(company, 0, 0)
+        local count = companySize(company, C.mastery.none, 0)
         local unit = if count == 1 then G.name("unit", company.unit) else G.name("units", company.unit)
         local args = { count = count, unit = unit }
         append(company.relic, if company.unit == m.archMage then text.wisdomRecruits(args)

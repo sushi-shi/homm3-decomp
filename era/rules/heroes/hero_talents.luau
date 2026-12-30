@@ -12,13 +12,13 @@ local unit = C.creature
 -- specialties switch to a bonus that grows with the hero.
 local function elementals(_: E.Configuring, _r: E.ConfiguringResult)
     local game = W.game
-    for id = 0, 155 do
+    for id = C.hero.first, C.hero.last do
         local hero = game:hero(id)
         if not hero or hero.specialty ~= C.specialty.creatureUniversal then continue end
         local troops = hero.specialtySubject
         if troops ~= unit.fireElemental and troops ~= unit.waterElemental and troops ~= unit.earthElemental
             and troops ~= unit.psychicElemental and troops ~= unit.airElemental then continue end
-        if game.rules:specialty(id, C.specialty.creature, troops, -1, -1, 0, 0, 0) then
+        if game.rules:specialty(id, C.specialty.creature, troops, unit.none, unit.none, 0, 0, 0) then
             game.rules:specialtyText(id, "", T.creature_specialists.elemental())
         end
     end
@@ -44,7 +44,7 @@ local function troops(_: E.Configuring, _r: E.ConfiguringResult)
     local attack = attackPoints(5)
     local bonus = {attack = attack, defense = 5 - attack}
     local text, rules = T.creature_specialists, W.game.rules
-    rules:describeSpecialty(C.specialty.creature, -1, text.troops(bonus))
+    rules:describeSpecialty(C.specialty.creature, unit.none, text.troops(bonus))
     rules:describeSpecialty(C.specialty.creature, unit.ballista, text.ballista(bonus))
 end
 
@@ -115,7 +115,7 @@ local function describe(e: E.HeroText, r: E.HeroTextResult)
         end
     elseif kind == C.specialty.spell then
         local id = Signature.spell(subject)
-        if id < 0 then return end
+        if id < C.spell.first then return end
         r.text ..= "\n\n" .. words.freeCast({frequency = Signature.interval(subject, id), spell = G.name("spell", id)})
         local chance = Signature.nextCast(hero)
         if chance > 0 then r.text ..= " " .. words.nextCast({chance = chance}) end

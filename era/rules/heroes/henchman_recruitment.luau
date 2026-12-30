@@ -49,14 +49,14 @@ end
 
 local function choose(hero: W.Hero, h: Henchman, troop: W.Troop): boolean
     local enhanced = Henchmen.enhanced()
-    local old = {unit = if enhanced and h.status == "active" then h.unit else -1, points = h.training}
+    local old = {unit = if enhanced and h.status == "active" then h.unit else C.creature.none, points = h.training}
     -- The last of a stack leaves its banners with the hero.
     if troop.count == 1 and Training.banners:get(troop) > hero.packRoom then return false end
     h.unit, h.status = troop.creature, "active"
     if not enhanced then h.experience = 0 end
     h.training = if Henchmen.rates().ranks then Training.experience:get(troop) else 0
     troop.count -= 1
-    if old.unit >= 0 then comeBack(hero, old.unit, old.points) end
+    if old.unit >= C.creature.first then comeBack(hero, old.unit, old.points) end
     Henchmen.save(hero, h)
     return true
 end
@@ -64,10 +64,10 @@ end
 -- The hero has no Henchman and the game does not ask again. A banner comes
 -- back, and without room for it the Henchman stays.
 local function refuse(hero: W.Hero, h: Henchman)
-    if h.unit >= 0 and h.order > 0 and not hero:stow(banner) then return end
+    if h.unit >= C.creature.first and h.order > Training.order.none and not hero:stow(banner) then return end
     -- Whoever refuses at once keeps the banner that comes for free.
-    if h.status ~= "new" then h.order = 0 end
-    h.status, h.unit, h.experience, h.training = "declined", -1, 0, 0
+    if h.status ~= "new" then h.order = Training.order.none end
+    h.status, h.unit, h.experience, h.training = "declined", C.creature.none, 0, 0
     Henchmen.save(hero, h)
 end
 
@@ -77,7 +77,7 @@ local function enlist(hero: W.Hero, h: Henchman): boolean
     if #troops == 0 then return false end
     local rows: {string} = {}
     for _, troop in ipairs(troops) do table.insert(rows, assert(game:creature(troop.creature)).name) end
-    local dismiss = if h.unit >= 0 then #rows + 1 else -1
+    local dismiss = if h.unit >= C.creature.first then #rows + 1 else -1
     if dismiss > 0 then table.insert(rows, text.dismiss()) end
     table.insert(rows, T.henchman_settings.cancel())
     local row = ui:radio(text.choose(), rows, #rows)
@@ -101,7 +101,7 @@ end
 -- army as well. A Henchman of the computer never changes: a fallen one waits
 -- for the next visit to a town.
 local function appoint(battle: W.Battle, side: C.Side, hero: W.Hero, h: Henchman)
-    local best, shots, fight = -1, -1, -1
+    local best, shots, fight = C.creature.none, -1, -1
     local function consider(unit: C.Creature)
         local kind = if Roster.eligible(unit) then game:creature(unit) else nil
         if kind and (kind.shots > shots or (kind.shots == shots and kind.fightValue > fight)) then
@@ -110,14 +110,14 @@ local function appoint(battle: W.Battle, side: C.Side, hero: W.Hero, h: Henchman
     end
     if h.status == "new" then
         for _, troop in ipairs(hero.army.troops) do consider(troop.creature) end
-        for _, stack in ipairs(if best < 0 then battle:stacks(side) else {}) do
+        for _, stack in ipairs(if best < C.creature.first then battle:stacks(side) else {}) do
             if stack.alive then consider(stack.creature) end
         end
-        if best < 0 then return end
+        if best < C.creature.first then return end
         h.unit, h.status = best, "active"
     end
     if h.status ~= "active" then return end
-    if Henchmen.rates().ranks and h.order == 0 then
+    if Henchmen.rates().ranks and h.order == Training.order.none then
         for _, piece in ipairs(hero.pack) do
             if piece.artifact ~= banner then continue end
             h.order = 1 + G.roll(0, 8)
@@ -163,7 +163,7 @@ local function command(hero: W.Hero, h: Henchman)
         text.piercing(), text.blocking(), text.retaliation(), text.returnBanner(), T.henchman_settings.cancel(),
     }, h.order)
     if not row or row > bannerRow.returned or (row == bannerRow.returned and not hero:stow(banner)) then return end
-    h.order = if row == bannerRow.returned then 0 else row
+    h.order = if row == bannerRow.returned then Training.order.none else row
     Henchmen.save(hero, h)
 end
 
@@ -176,12 +176,12 @@ end
 
 -- A fallen Henchman takes a banner unless it can be revived here.
 local function equip(hero: W.Hero, h: Henchman)
-    if h.unit < 0 or h.order > 0 or (h.status ~= "active" and Henchmen.rates().anywhere) then return end
+    if h.unit < C.creature.first or h.order > Training.order.none or (h.status ~= "active" and Henchmen.rates().anywhere) then return end
     local text, piece = T.enhanced_henchmen, carried(hero)
     if not piece then
         ui:message(text.noBanner(), {C.picture.artifact, banner})
     elseif ui:ask(text.giveBanner(), {C.picture.artifact, banner}) and piece:remove() then
-        h.order = 1
+        h.order = Training.order.health
         Henchmen.save(hero, h)
     end
 end
@@ -200,11 +200,11 @@ end
 -- A right click does all that applies, one after another.
 local function manage(hero: W.Hero, h: Henchman)
     local rates = Henchmen.rates()
-    if h.unit < 0 and enlist(hero, h) and (rates.ranks or not rates.anywhere) then ui:refresh() end
+    if h.unit < C.creature.first and enlist(hero, h) and (rates.ranks or not rates.anywhere) then ui:refresh() end
     if rates.anywhere then revive(hero, h, true) end
     if rates.ranks then
         equip(hero, h)
-        if h.order > 0 and h.unit >= 0 then command(hero, h) end
+        if h.order > Training.order.none and h.unit >= C.creature.first then command(hero, h) end
     elseif not rates.anywhere then
         ui:message(help())
     end
@@ -226,14 +226,14 @@ local function crest(e: E.Clicked, r: E.ClickedResult)
         else
             ui:message(help())
         end
-    elseif own and ui.held == banner and h.unit >= 0 and h.order == 0 and Henchmen.rates().ranks then
+    elseif own and ui.held == banner and h.unit >= C.creature.first and h.order == Training.order.none and Henchmen.rates().ranks then
         -- The banner on the mouse pointer goes over to the Henchman.
         if ui:release() then
-            h.order = 1
+            h.order = Training.order.health
             Henchmen.save(hero, h)
             command(hero, h)
         end
-    elseif h.unit >= 0 then
+    elseif h.unit >= C.creature.first then
         local offers = own and #eligible(hero, h) > 0
         local words, picture = Growth.sheet(hero, h, offers), {C.picture.monster, h.unit}
         if not offers then

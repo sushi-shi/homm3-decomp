@@ -43,14 +43,14 @@ local function levy(town: W.Town, row: Company, noble: W.Hero?): {Recruits}
         sash = noble:wears(item.ambassadorsSash)
         vestments = sash and noble:wears(item.statesmansMedal) and noble:wears(item.diplomatsRing)
     end
-    for tier = 0, 6 do
+    for tier = C.townDwelling.first, C.townDwelling.tier7 do
         local dwelling = tier + 7
         if not town:has(building.dwelling0Upg + tier) then
             dwelling = tier
             if not town:has(building.dwelling0 + tier) then continue end
         end
-        local unit = town:unit(dwelling) or -1
-        if unit < 0 then continue end
+        local unit = town:unit(dwelling) or C.creature.none
+        if unit < C.creature.first then continue end
         local n = growth[row][tier + 1]
         if noble then
             if noble.specialty == C.specialty.secondarySkill and noble.specialtySubject == C.skill.navigation then
@@ -81,7 +81,7 @@ local function invite(hero: W.Hero?, town: W.Town, fort: boolean)
     local owner = if hero then hero.owner else nil
     if not hero or not owner or not owner.human then return end
     local rank: C.Mastery, day = hero:rank(C.skill.navigation), W.game.day
-    if rank == 0 or day < nextLevy:get(hero) then return end
+    if rank == C.mastery.none or day < nextLevy:get(hero) then return end
     if not fort and day < declinedUntil:get(hero) then return end
     local found = levy(town, rank, hero)
     if #found == 0 then return end
@@ -129,7 +129,7 @@ local function depart(e: E.Stepping, _: E.SteppingResult)
         return
     end
     local rank: C.Mastery = hero:rank(C.skill.navigation)
-    if rank == 0 or W.game.day < nextLevy:get(hero) then return end
+    if rank == C.mastery.none or W.game.day < nextLevy:get(hero) then return end
     local town = townOf(hero, owner)
     local lord = if town then town.owner else nil
     if not town or not lord or lord.human then return end
@@ -147,9 +147,9 @@ local function plunder(e: E.TownCaptured, _: E.TownCapturedResult)
     local day = W.game.day
     if day < nextPlunder:get(town) then return end
     local career = A.following(hero)
-    if career.path ~= A.path.explorer or career.level < 4 then return end
-    local row: Company = if career.level == 5 then 7 else 6
-    local gold = if row == 7 then 15000 else 8000
+    if career.path ~= A.path.explorer or career.level < C.mastery.master then return end
+    local row: Company = if career.level == C.mastery.grandmaster then company.greatPlunder else company.plunder
+    local gold = if row == company.greatPlunder then 15000 else 8000
     nextPlunder:set(town, day + 14)
     settle(town, levy(town, row, nil))
     incoming:give(C.resource.gold, gold)

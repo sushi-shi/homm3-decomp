@@ -53,7 +53,7 @@ end
 
 local function name(c: Commander?, lesson: Lesson): string
     if lesson.kind == "ability" then return Commanders.talentName(lesson.trait, Commanders.enhanced()) end
-    local known: C.Mastery = if c then c.skills[lesson.trait] else 0
+    local known: C.Mastery = if c then c.skills[lesson.trait] else C.mastery.none
     return Commanders.stats[lesson.trait + 1] .. " " .. tostring(math.min(Commanders.maxRank, known + 1))
 end
 
@@ -126,8 +126,8 @@ local skillPairs: {{Commanders.Stat}} = {
 -- skill from the others.
 local function stoneLesson(c: Commander, kind: Commanders.Stone): Lesson?
     local pool: {number} = {}
-    if kind == 0 then
-        for id: Commanders.Talent = 0, 14 do
+    if kind == Commanders.stone.magic then
+        for id: Commanders.Talent = talent.pierce, talent.flight do
             if not Commanders.has(c.abilities, id) then table.insert(pool, id) end
         end
     else
@@ -145,7 +145,7 @@ local function stoneLesson(c: Commander, kind: Commanders.Stone): Lesson?
     end
     if #pool == 0 then return nil end
     local selected = pool[G.roll(0, #pool - 1) + 1]
-    return if kind == 0 then ability(selected) else rank(selected)
+    return if kind == Commanders.stone.magic then ability(selected) else rank(selected)
 end
 
 -- The Power Stones among the treasure chests.

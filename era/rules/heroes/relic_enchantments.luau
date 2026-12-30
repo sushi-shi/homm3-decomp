@@ -55,7 +55,7 @@ local function rarity(_: E.MapPrepared, _r: E.MapPreparedResult)
             if artifact then artifact.quality = quality end
         end
     end
-    classify(diplomacy, 1)
+    classify(diplomacy, C.quality.treasure)
     for quality, items in ipairs(classes) do classify(items, quality) end
 end
 
@@ -70,7 +70,7 @@ local function regalia(e: E.HeroNumber, r: E.HeroNumberResult)
         if hero:equipped(id) > 0 then points += 1 end
     end
     if e.what == "diplomacy" then
-        r.value = math.min(3, r.value + points)
+        r.value = math.min(C.mastery.expert, r.value + points)
     elseif points == 3 then
         -- An army beyond counting stays beyond counting.
         r.value = if r.value < 0 then 2147483647 else math.min(2147483647, 3 * r.value)
@@ -100,13 +100,13 @@ end
 local function aura(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle, rounds = e.battle, G.measure("duration", 0, { high = 100 })
     if rounds == 0 then return end
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
         if not hero then continue end
         local function lay(group: C.Side, id: C.Spell, livingOnly: boolean)
             for _, stack in ipairs(battle:stacks(group)) do
                 if stack.alive and (not livingOnly or stack:is(C.trait.alive)) and stack:accepts(id, side) then
-                    stack:affect(id, rounds, 0)
+                    stack:affect(id, rounds, C.mastery.none)
                 end
             end
         end

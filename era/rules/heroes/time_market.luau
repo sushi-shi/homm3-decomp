@@ -38,7 +38,7 @@ local function try(hero: W.Hero, skill: C.Skill, blow: boolean): Answer
         return {text = text, accept = accept, more = more, over = over}
     end
     local owner, rank: C.Mastery, name = hero.owner, hero:rank(skill), A.lessonName(skill)
-    if rank == 0 then return answer(words.marketForgotten({skill = name}), done, false, true) end
+    if rank == C.mastery.none then return answer(words.marketForgotten({skill = name}), done, false, true) end
     local offer = {rank = A.rankName[rank], skill = name, gold = fee}
     if not owner or owner:resource(C.resource.gold) < fee then
         return answer(words.marketPoor(offer), onwards, false, false)
@@ -50,7 +50,7 @@ local function try(hero: W.Hero, skill: C.Skill, blow: boolean): Answer
     if not lowered then return answer(words.marketUnchanged(offer), pay, true, false) end
     hero:setSkill(skill, rank - 1)
     Career.review(hero, false)
-    if rank == 1 then
+    if rank == C.mastery.basic then
         return answer(words.marketLastRank({rank = A.rankName[rank], skill = name}), done, true, false)
     end
     return answer(words.marketLowered(offer), pay, true, false)
@@ -66,9 +66,9 @@ end
 --    |    [OK]     [Stop]   |
 --    +----------------------+
 local function counter(w: W.Window, hero: W.Hero, known: {C.Skill}): boolean
-    local hit, leave = w:part(30722), w:part(30721)
+    local hit, leave = w:part(C.control.ok), w:part(C.control.cancel)
     -- A place counts from 1, so `names` and `icons` are one less than the first.
-    local marks: {Control}, names, icons = {5, 6}, 19, 9
+    local marks: {Control}, names, icons = {control.iconMark, control.nameMark}, 19, 9
     local function write(number: Control, text: string)
         local item = w:part(number)
         if item then item.text = text end
@@ -103,9 +103,9 @@ local function counter(w: W.Window, hero: W.Hero, known: {C.Skill}): boolean
         if item then item.clickable = true end
     end
     clear()
-    write(2, words.marketWelcome({gold = fee}))
-    write(3, onwards)
-    write(4, stop)
+    write(control.speech, words.marketWelcome({gold = fee}))
+    write(control.acceptText, onwards)
+    write(control.stopText, stop)
 
     local skill: C.Skill? = nil
     local looked, over, chosen = false, false, false
@@ -123,13 +123,13 @@ local function counter(w: W.Window, hero: W.Hero, known: {C.Skill}): boolean
         if picked then
             skill, looked = known[picked], false
             local x, y = corner(picked)
-            move(5, x - 5, y - 2)
-            move(6, x + 119, y - 2)
+            move(control.iconMark, x - 5, y - 2)
+            move(control.nameMark, x + 119, y - 2)
             for _, mark in ipairs(marks) do reveal(mark, true) end
             if hit then hit.enabled = true end
         elseif not skill then
             if hit then hit.enabled = false end
-            write(2, words.marketChoose())
+            write(control.speech, words.marketChoose())
             for place, id in ipairs(known) do
                 local x, y = corner(place)
                 local icon = w:part(icons + place)
@@ -146,8 +146,8 @@ local function counter(w: W.Window, hero: W.Hero, known: {C.Skill}): boolean
             local answer = try(hero, skill, looked)
             chosen, over = true, answer.over
             looked = looked or answer.more
-            write(2, answer.text)
-            write(3, answer.accept)
+            write(control.speech, answer.text)
+            write(control.acceptText, answer.accept)
         end
     end
     return chosen
@@ -176,7 +176,7 @@ local function plain(hero: W.Hero, known: {C.Skill}): boolean
     while skill do
         local answer = try(hero, skill, looked)
         looked = true
-        if not answer.more or hero:rank(skill) == 0 then
+        if not answer.more or hero:rank(skill) == C.mastery.none then
             ui:message(answer.text)
             break
         end

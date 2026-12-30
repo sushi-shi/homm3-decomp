@@ -27,7 +27,7 @@ end
 -- Enhanced Henchmen train in blocks of ten experience points. The rank tells
 -- whether this is one.
 local function training(q: G.Value): G.Term
-    if q.rank :: C.Flag == 0 then return {op = "scale", n = 800} end
+    if q.rank :: C.Flag == C.flag.no then return {op = "scale", n = 800} end
     local points = (q.base * 3 // 10) * 10
     return {op = "add", n = points - q.base}
 end

@@ -21,7 +21,7 @@ local machineUnit: {C.Creature} = {C.creature.ballista, C.creature.ammoCart, C.c
 
 local function deserves(hero: W.Hero, i: number): boolean
     local machine, kind, subject = machines[i], hero.specialty, hero.specialtySubject
-    return hero:skill(machine.skill) > 0 or hero:wears(machine.item)
+    return hero:skill(machine.skill) > C.mastery.none or hero:wears(machine.item)
         or (kind == C.specialty.secondarySkill and subject == machine.skill)
         or ((kind == C.specialty.creature or kind == C.specialty.creatureUniversal) and subject == machineUnit[i])
 end
@@ -120,7 +120,7 @@ local function offered(e: E.HeroOffered, _: E.HeroOfferedResult)
 end
 
 local function weekly(e: E.TurnStarted, _: E.TurnStartedResult)
-    if W.game.weekday ~= 1 then return end
+    if W.game.weekday ~= C.weekday.monday then return end
     for _, hero in ipairs(assert(e.player).tavern) do recruit(hero) end
 end
 

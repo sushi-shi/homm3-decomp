@@ -53,7 +53,7 @@ local function empower(stack: W.Stack, n: Numbers.Numbers, level: number)
     if n.ranged then stack.shots = n.shots end
     stack.casts = n.casts
     stack.spell = n.spell
-    if n.spell >= 0 then
+    if n.spell >= spell.first then
         stack.spellRank = n.spellRank
         stack.spellPower = n.power
     end
@@ -65,9 +65,9 @@ local function empower(stack: W.Stack, n: Numbers.Numbers, level: number)
     absorb:set(stack, n.absorb)
     counters:set(stack, n.counters)
     second:set(stack, n.additional + 1)
-    local kept: C.Saved = if n.ward == "mirror" then spell.backlash elseif n.ward == "fireShield" then spell.fireShield else 0
+    local kept: C.Saved = if n.ward == "mirror" then spell.backlash elseif n.ward == "fireShield" then spell.fireShield else C.saved.none
     ward:set(stack, kept)
-    if kept > 0 then stack:affect(kept, 1000, 3) end
+    if kept > C.saved.none then stack:affect(kept, 1000, C.mastery.expert) end
 end
 
 local function cell(row: Commanders.Line, values: {string}): string
@@ -76,19 +76,19 @@ local function cell(row: Commanders.Line, values: {string}): string
 end
 
 -- The abbreviations of the talents in row 199 have an order of their own.
-local letters: {Commanders.Talent} = {2, 10, 11, 5, 13, 9, 0, 3, 1, 4, 6, 7, 8, 12, 14}
+local letters: {Commanders.Talent} = {Commanders.talent.maximum, Commanders.talent.paralyze, Commanders.talent.regenerate, Commanders.talent.unlimited, Commanders.talent.charge, Commanders.talent.twice, Commanders.talent.pierce, Commanders.talent.freeAttack, Commanders.talent.fear, Commanders.talent.shooting, Commanders.talent.adjacent, Commanders.talent.shield, Commanders.talent.block, Commanders.talent.stare, Commanders.talent.flight}
 local function describe(stack: W.Stack, c: Commander, n: Numbers.Numbers)
-    local marks, learned = cell(199, {}), ""
+    local marks, learned = cell(Commanders.line.talentLetters, {}), ""
     for i, id in ipairs(letters) do
         if Commanders.has(c.abilities, id) then learned ..= string.sub(marks, i, i) end
     end
-    local text = cell(196, {tostring(c.level + 1), tostring(n.displayPower)})
-    text = cell(197, {text, tostring(n.resistance), learned})
-    stack.powers = cell(198, {text, cell(1 + c.faction, {}), tostring(stack.casts)})
+    local text = cell(Commanders.line.levelAndPower, {tostring(c.level + 1), tostring(n.displayPower)})
+    text = cell(Commanders.line.resistanceAndTalents, {text, tostring(n.resistance), learned})
+    stack.powers = cell(Commanders.line.casts, {text, cell(1 + c.faction, {}), tostring(stack.casts)})
 end
 
 local function badges(stack: W.Stack, c: Commander)
-    local marks = cell(199, {})
+    local marks = cell(Commanders.line.talentLetters, {})
     for i, id in ipairs(letters) do
         if not Commanders.has(c.abilities, id) then continue end
         local a, b = Commanders.parents(id)
@@ -112,7 +112,7 @@ local function support(battle: W.Battle, side: C.Side, hero: W.Hero, c: Commande
             return
         end
     end
-    if battle.surrounded or (machine == "ballista" and side == 1 and battle.fort > 0) then return end
+    if battle.surrounded or (machine == "ballista" and side == C.side.defender and battle.fort > C.fort.none) then return end
     local places: {C.Hex} = if machine == "tent" then {153, 169} else {51, 67}
     battle:summon(side, unit, number, places[side + 1])
 end
@@ -134,14 +134,14 @@ end
 
 local function deploy(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = e.battle
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
         local c = Commanders.alive(hero)
         if not hero or not c or not hero.owner then continue end
-        local hex = Hex.nearest(if side == 0 then 88 else 98, function(at) return battle:free(at) end)
+        local hex = Hex.nearest(if side == C.side.attacker then 88 else 98, function(at) return battle:free(at) end)
         local stack = if hex then battle:summon(side, C.creature.paladinA + 9 * side + c.faction, 1, hex) else nil
         if not stack then continue end
-        local n = Numbers.measure(c, hero:primary(0), hero:primary(1))
+        local n = Numbers.measure(c, hero:primary(C.primary.attack), hero:primary(C.primary.defense))
         local officer = if G.enabled("advanced_classes") then Officers.profile(hero, c) else nil
         if officer then Officers.deployed(officer, n) end
         outfit(stack, hero, c, n)
@@ -161,7 +161,7 @@ end
 -- A Temple Guardian gives back a part of the spell points that the hero has
 -- spent since the last round.
 local intelligence = {125, 150, 200}
-local manaEffect = 75
+local manaEffect = C.effect.magicChannelSuck
 local function restore(battle: W.Battle, side: C.Side, stack: W.Stack, c: Commander)
     local hero = assert(battle:hero(side))
     if c.faction ~= class.guardian or stack.count ~= 1 or G.enabled("advanced_classes") then return end
@@ -170,19 +170,19 @@ local function restore(battle: W.Battle, side: C.Side, stack: W.Stack, c: Comman
         mana:set(side, hero.mana)
         return
     end
-    local capacity = hero:primary(3) * 10 * (intelligence[hero:skill(C.skill.intelligence)] or 100) // 100
+    local capacity = hero:primary(C.primary.knowledge) * 10 * (intelligence[hero:skill(C.skill.intelligence)] or 100) // 100
     if hero.mana >= capacity then return end
     local share = lost * (20 + (c.level + 1) * 5) // 100
     hero.mana = math.min(32767, hero.mana + math.min(capacity - hero.mana, math.max(1, math.min(share, lost * 90 // 100))))
     mana:set(side, hero.mana)
-    battle:showAt(manaEffect, if side == 0 then 0 else 16)
+    battle:showAt(manaEffect, if side == C.side.attacker then 0 else 16)
 end
 
 local function round(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = e.battle
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         for _, stack in ipairs(battle:stacks(side)) do
-            if stack.alive and ward:on(stack) then stack:affect(ward:get(stack), 1000, 3) end
+            if stack.alive and ward:on(stack) then stack:affect(ward:get(stack), 1000, C.mastery.expert) end
         end
         local stack = Commanders.stack(battle, side)
         local c = if stack and stack.alive then Commanders.of(battle:hero(side)) else nil
@@ -195,7 +195,7 @@ end
 local function turn(e: E.StackTurn, _: E.StackTurnResult)
     local stack = e.stack
     if not Commanders.enhanced() or G.enabled("advanced_classes") or not Commanders.figure(stack.creature)
-        or stack.spell < 0 then return end
+        or stack.spell < spell.first then return end
     local kind: Commanders.Class = (stack.creature - C.creature.paladinA) % 9
     if kind == class.guardian then
         stack.spell = spell.prayer
@@ -207,7 +207,7 @@ end
 -- What a Commander beside the troops is worth to the computer.
 local function worth(hero: W.Hero?): number
     local c = Commanders.alive(hero)
-    return if hero and c then Numbers.measure(c, hero:rawPrimary(0), hero:rawPrimary(1)).worth else 0
+    return if hero and c then Numbers.measure(c, hero:rawPrimary(C.primary.attack), hero:rawPrimary(C.primary.defense)).worth else 0
 end
 
 local function replies(e: E.StackNumber, r: E.StackNumberResult)
@@ -240,14 +240,14 @@ end
 
 -- A blow may paralyze, which also keeps the target from striking back. After
 -- it a stare kills by the level of the one who looks, or poisons.
-local deathStareOne, deathStareMany = 119, 120
+local deathStareOne, deathStareMany = C.phrase.deathStareOneFormat, C.phrase.deathStareManyFormat
 local function strike(e: E.Attacked, r: E.AttackedResult)
     local source, target = e.source, e.target
     if not target.alive then return end
     local frozen = false
     if paralyze:on(source) and G.roll(1, 100) > 100 - paralyze:get(source)
         and not target:resist(spell.paralyze, source.control) then
-        frozen = target:affect(spell.paralyze, 3, 0)
+        frozen = target:affect(spell.paralyze, 3, C.mastery.none)
         if frozen then r.silence = true end
     end
     if not stare:on(source) or not target:is(trait.alive) then return end
@@ -262,7 +262,7 @@ local function strike(e: E.Attacked, r: E.AttackedResult)
     elseif not G.enabled("advanced_classes") and (frozen or kills > 0) and G.roll(1, 100) <= 50
         and not target:resist(spell.poison, source.control) then
         -- With Advanced Classes poison resolves after the action instead.
-        target:affect(spell.poison, 3, 0)
+        target:affect(spell.poison, 3, C.mastery.none)
     end
 end
 
@@ -276,7 +276,7 @@ local function cast(e: E.Ordered, _: E.OrderedResult)
     end
     local hero = if Commanders.leads(stack) then stack.owner else nil
     local c = Commanders.of(hero)
-    if hero and c then describe(stack, c, Numbers.measure(c, hero:primary(0), hero:primary(1))) end
+    if hero and c then describe(stack, c, Numbers.measure(c, hero:primary(C.primary.attack), hero:primary(C.primary.defense))) end
 end
 
 local function company(e: E.HeroNumber, r: E.HeroNumberResult)
@@ -285,13 +285,13 @@ end
 
 local function aim(e: E.HeroNumber, r: E.HeroNumberResult)
     local c = Commanders.alive(e.hero)
-    if c and c.faction == class.ogre then r.value = math.max(1, r.value) end
+    if c and c.faction == class.ogre then r.value = math.max(C.flag.yes, r.value) end
 end
 
 -- The survivors still stand. If the battle is fought again this is undone.
 local function decide(e: E.BattleEnded, _: E.BattleEndedResult)
     local battle = e.battle
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local stack, hero = Commanders.stack(battle, side), battle:hero(side)
         if stack and hero then Service.fate:set(hero, if stack.alive then 1 else 2) end
     end

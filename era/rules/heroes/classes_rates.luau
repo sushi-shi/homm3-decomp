@@ -40,7 +40,7 @@ end
 
 -- Scholar improves the chance that practice counts toward an upgrade.
 local function training(q: G.Value): G.Term?
-    if q.rank :: C.Mastery == 0 then return nil end
+    if q.rank :: C.Mastery == C.mastery.none then return nil end
     return {op = "add", n = 2500}
 end
 

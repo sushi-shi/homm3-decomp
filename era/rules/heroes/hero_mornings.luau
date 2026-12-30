@@ -11,7 +11,7 @@ local gold = C.resource.gold
 local game = W.game
 
 local function newWeek(): boolean
-    return game.weekday == 1 and game.day > 1
+    return game.weekday == C.weekday.monday and game.day > 1
 end
 
 -- Each week two in a hundred of every living kind for a rank of Leadership.
@@ -52,7 +52,7 @@ local function stewards(e: E.TurnStarted, _: E.TurnStartedResult)
     if not player then return end
     local income = player:income(gold)
     for _, hero in ipairs(player.allHeroes) do
-        if hero:skill(skill.estates) == 0 then continue end
+        if hero:skill(skill.estates) == C.mastery.none then continue end
         local special = hero.specialty == C.specialty.secondarySkill and hero.specialtySubject == skill.estates
         local share = income * (Gifts.rank(hero, skill.estates) + (if special then 1 else 0)) // 20
         if share > 0 then player:give(gold, share) end

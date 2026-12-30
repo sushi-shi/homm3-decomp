@@ -29,7 +29,7 @@ local function edit()
     while true do
         local rows: {string} = {}
         for i: Row, label in ipairs(labels) do
-            table.insert(rows, label .. "    " .. tostring(values[i]) .. (if i == 3 or i == 6 then "%" else ""))
+            table.insert(rows, label .. "    " .. tostring(values[i]) .. (if i == row.share or i == row.computer then "%" else ""))
         end
         table.insert(rows, if values[7] == 0 then text.ranksOff() elseif values[8] == 1 then text.freeBanners()
             else text.earnedBanners())

@@ -66,13 +66,13 @@ export type Numbers = {
 
 local function blank(): Numbers
     local gear: {[Traits.Place]: Gear} = {}
-    for i = 0, 5 do
+    for i = Traits.place.first, Traits.place.last do
         gear[i] = {bonus = 0, nextBonus = 0, winsToNext = 0, bow = "ordinary",
             winsToShoot = 0, winsToClearWalls = 0, winsToLongShot = 0}
     end
     return {
         attack = 0, defense = 0, hp = 1, low = 0, high = 0, speed = 1, resistance = 0, power = 0, displayPower = 0,
-        spell = -1, taught = false, additional = -1, casts = 0, spellRank = 0, shots = 0,
+        spell = C.spell.none, taught = false, additional = C.spell.none, casts = 0, spellRank = C.mastery.none, shots = 0,
         ranged = false, flight = false, twice = false, freeAttack = false, adjacent = false, breath = false,
         charge = false, fear = false, regeneration = false, overWalls = false, longShot = false, closeShot = false,
         block = 0, penetration = 0, paralyze = 0, absorb = 0, deathStare = false, poison = false,
@@ -86,13 +86,13 @@ local function trainedValues(e: Facts, ring: boolean, classes: boolean): {number
     local hp = G.measure("health", 40, { of = "wog_commanders", level = c.level + 1, low = 1, high = 1000000 })
     local damage = G.measure("power", 12, { of = "wog_commanders", level = c.level + 1, low = 1, high = 1000000 })
     local values = {
-        5 + c.stones[1], 5 + c.stones[2], hp, damage,
-        1 + c.stones[0], (if e.enhanced then 5 else 4) + c.stones[3], 5,
+        5 + c.stones[Traits.stone.attack], 5 + c.stones[Traits.stone.defense], hp, damage,
+        1 + c.stones[Traits.stone.magic], (if e.enhanced then 5 else 4) + c.stones[Traits.stone.speed], 5,
     }
     for i = stat.attack, resistance do
         local rank: C.Mastery = if i == resistance then c.resistanceRank else c.skills[i]
-        if ring then rank = math.max(2, rank) end
-        if rank == 0 then continue end
+        if ring then rank = math.max(C.mastery.advanced, rank) end
+        if rank == C.mastery.none then continue end
         local curve = if e.enhanced then enhanced[i + 1] else ordinary[i + 1]
         if classes and not e.enhanced then
             if i == stat.attack or i == stat.defense then curve = careerArmor end
@@ -134,7 +134,7 @@ local growth = {
 local function equipment(c: Traits.Commander, r: Numbers, values: {number})
     local archer = Traits.has(c.abilities, talent.shooting)
     r.ranged = archer
-    for i = 0, #c.equipment - 1 do
+    for i = Traits.place.first, #c.equipment - 1 do
         local id = c.equipment[i]
         local won = c.battles[i]
         if id == item.bowOfSeeking then bow(r, r.gear[i], won, archer) end
@@ -178,7 +178,7 @@ local function talents(bits: number, owned: boolean, enhanced: boolean, r: Numbe
     local function has(id: Traits.Talent): boolean
         return Traits.has(bits, id)
     end
-    r.shots, r.spellRank = 24, 2
+    r.shots, r.spellRank = 24, C.mastery.advanced
     r.penetration = if has(talent.pierce) then (if classes then 25 else 50) else 0
     r.fear = has(talent.fear)
     r.freeAttack = has(talent.freeAttack)
@@ -225,8 +225,8 @@ local function numbers(e: Facts, r: Numbers)
     r.power = r.displayPower
     if e.enhanced and c.faction == class.spirit then r.power = summonPower(c.skills[stat.magic], r.power) end
     if c.faction == class.soulEater then r.power = math.max(1, r.power // 4) end
-    r.spell = if e.enhanced and c.faction == class.guardian then 48 else role.spell
-    r.additional = if e.enhanced then role.second else -1
+    r.spell = if e.enhanced and c.faction == class.guardian then C.spell.prayer else role.spell
+    r.additional = if e.enhanced then role.second else C.spell.none
     r.casts = math.max(if ring then 2 else 1, c.skills[stat.magic] + 1)
     local percent = math.min(20, 5 + c.level // 2)
     r.share = if c.faction == class.shaman and not classes then 50 else 0

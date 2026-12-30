@@ -26,7 +26,7 @@ end
 
 local function strike(e: E.TroopsLost, _: E.TroopsLostResult)
     local battle, stack, source = assert(e.battle), assert(e.stack), e.source
-    if not source or not Commanders.leads(source) or source.side == stack.side or stack.slot == 0 then return end
+    if not source or not Commanders.leads(source) or source.side == stack.side or stack.slot == C.row.none then return end
     local acting = battle.active
     if not acting or acting.id ~= source.id then return end
     local gain = math.min(e.count, most - earned:get(source.side))
@@ -40,7 +40,7 @@ end
 local function vision(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle = assert(e.battle)
     if battle.round ~= 1 or not battle.magic then return end
-    for side = 0, 1 do
+    for side = C.side.attacker, C.side.defender do
         local chief = Commanders.stack(battle, side)
         if not chief or not chief.alive or chief.disabled or chief.control ~= side
             or path:get(assert(chief.owner)) ~= calling.seer then continue end
@@ -54,7 +54,7 @@ local function vision(e: E.RoundStarted, _: E.RoundStartedResult)
                 target, best = enemy, value
             end
         end
-        if target then chief:cast(C.spell.magicBolt, target.hex, 1, 1) end
+        if target then chief:cast(C.spell.magicBolt, target.hex, C.mastery.basic, 1) end
     end
 end
 

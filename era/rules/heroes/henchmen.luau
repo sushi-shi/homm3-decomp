@@ -64,7 +64,7 @@ local function of(hero: W.Hero?): Henchman?
 end
 
 local function save(hero: W.Hero, h: Henchman)
-    status:set(hero, table.find(states, h.status) or 0)
+    status:set(hero, table.find(states, h.status) or record.none)
     unit:set(hero, h.unit + 1)
     experience:set(hero, h.experience)
     training:set(hero, h.training)
@@ -77,7 +77,7 @@ local function trim(hero: W.Hero)
     if not enhanced() then
         for _, field in ipairs({unit, status, experience, banner}) do field:set(hero, 0) end
     elseif not Ranks.lasting() then
-        banner:set(hero, 0)
+        banner:set(hero, Training.order.none)
     end
 end
 
@@ -129,7 +129,7 @@ local function setRates(values: {[Rate]: number})
     -- Whoever has a Henchman or a banner already keeps the record.
     if not rates().free or game.day > 1 then return end
     for _, hero in ipairs(game.heroes) do
-        if status:get(hero) == 0 and banner:get(hero) == 0 then banner:set(hero, 1) end
+        if status:get(hero) == record.none and banner:get(hero) == Training.order.none then banner:set(hero, Training.order.health) end
     end
 end
 
@@ -139,7 +139,7 @@ end
 local post = State.side("henchman.stack")
 
 local function stack(battle: W.Battle, side: C.Side): W.Stack?
-    return if post:get(side) > 0 then battle:stack(post:get(side)) else nil
+    return if post:get(side) > C.saved.none then battle:stack(post:get(side)) else nil
 end
 
 local function leads(one: W.Stack): boolean

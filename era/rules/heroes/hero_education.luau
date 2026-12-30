@@ -31,7 +31,7 @@ end
 local function award(e: E.LevelGained, _: E.LevelGainedResult)
     local hero = assert(e.hero)
     local rank = hero:skill(skill.magicScholar)
-    if rank <= 0 or e.level <= 0 then return end
+    if rank <= C.mastery.none or e.level <= 0 then return end
     local total = tutoring:get(hero) + credit(rank, e.level)
     if total <= Chance.maximum then tutoring:set(hero, total) end
 end
@@ -41,7 +41,7 @@ end
 local function teach(teacher: W.Hero, student: W.Hero, balance: number, human: boolean)
     local rank = teacher:skill(skill.magicScholar)
     local owner = teacher.owner
-    if rank < 1 or balance <= 0 or not owner or owner ~= student.owner then return end
+    if rank < C.mastery.basic or balance <= 0 or not owner or owner ~= student.owner then return end
     local size = lessonSize(rank)
     local saved = tutoring:get(teacher)
     local cost = math.min(teacher.movement, student.movement, math.min(balance, saved, student.experienceRoom) // size)
@@ -68,7 +68,7 @@ end
 local function extend(id: C.Skill, note: (rank: C.Mastery) -> string)
     local lesson = W.game:skill(id)
     if not lesson then return end
-    for rank: C.Mastery = 1, 3 do lesson:setText(rank, lesson:text(rank) .. "\n" .. note(rank)) end
+    for rank: C.Mastery = C.mastery.basic, C.mastery.expert do lesson:setText(rank, lesson:text(rank) .. "\n" .. note(rank)) end
 end
 
 local function tutoringText(_: E.Configuring, _r: E.ConfiguringResult)
@@ -85,7 +85,7 @@ end
 local function candidates(hero: W.Hero, rank: C.Mastery, wisdom: C.Mastery): {C.Spell}
     local highest = math.min(studyLimit(rank), wisdom + 2)
     local pool: {C.Spell} = {}
-    local id = 0
+    local id = spell.summonBoat
     local s = W.game:spell(id)
     while s do
         if s.level >= 1 and s.level <= highest and id ~= spell.titansLightningBolt and not s.banned and not hero:knows(id) then
@@ -109,7 +109,7 @@ local function eagle(e: E.LevelGained, _: E.LevelGainedResult)
     local hero = assert(e.hero)
     local rank = hero:rank(skill.eagleEye)
     local owner = hero.owner
-    if e.setup or not owner or rank < 1 then return end
+    if e.setup or not owner or rank < C.mastery.basic then return end
     local text = T.eagle_eye_lessons
     if not hero.book then
         owner:message(text.needsBook())
@@ -125,7 +125,7 @@ local function eagle(e: E.LevelGained, _: E.LevelGainedResult)
         local second = takeOne(pool)
         local choice: Discovery? = owner:choose(text.chooseSpell(), {C.picture.spell, learned, C.picture.spell, second})
         if not choice then return end
-        if choice == 2 then learned = second end
+        if choice == discovery.second then learned = second end
     else
         owner:message(text.revealed(), {C.picture.spell, learned})
     end
@@ -144,10 +144,10 @@ end
 
 local function research(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = assert(e.player)
-    if W.game.day <= 1 or W.game.weekday ~= 1 then return end
+    if W.game.day <= 1 or W.game.weekday ~= C.weekday.monday then return end
     for _, hero in ipairs(player.allHeroes) do
         local rank = hero:skill(skill.magicScholar)
-        if not hero.book or rank < 1 then continue end
+        if not hero.book or rank < C.mastery.basic then continue end
         local pool = candidates(hero, rank, hero:skill(skill.wisdom))
         if #pool == 0 or not Chance.succeeds(chance(rank)) then continue end
         local learned = takeOne(pool)
@@ -165,9 +165,9 @@ end
 local function learn(e: E.LevelGained, r: E.LevelGainedResult)
     local hero = assert(e.hero)
     local rank = hero:rank(skill.learning)
-    if e.setup or not hero.owner or rank < 1 then return end
+    if e.setup or not hero.owner or rank < C.mastery.basic then return end
     local eligible: {C.Primary} = {}
-    for stat = 0, 3 do
+    for stat = C.primary.attack, C.primary.knowledge do
         if hero:primaryRoom(stat) > 0 then table.insert(eligible, stat) end
     end
     if #eligible == 0 or not Chance.succeeds(chance(rank)) then return end
@@ -207,7 +207,7 @@ local function study(e: E.Clicked, r: E.ClickedResult)
             local scroll = game:spell(id)
             if not scroll or copies[id] or scroll.banned or id == spell.titansLightningBolt or hero:knows(id)
                 or scroll.level < 1 or scroll.level > reach then continue end
-            offers[id] = G.measure("cost", scroll:mana(0))
+            offers[id] = G.measure("cost", scroll:mana(C.mastery.none))
             copies[id] = piece
             table.insert(order, id)
         end
@@ -220,7 +220,7 @@ local function study(e: E.Clicked, r: E.ClickedResult)
             return
         end
         local row: Desk? = ui:pick(words.title(), rows)
-        if row == 1 then
+        if row == desk.guild then
             r.handled = false
             return
         end
