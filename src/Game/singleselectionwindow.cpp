@@ -5315,7 +5315,7 @@ void TSingleSelectionWindow::SetDifficultyHiLite()
 // pair move those of the second as well, which has no arrows of its own.
 void TSingleSelectionWindow::StepTwinSeat(const message& msg, i32 seat)
 {
-    if (!HasMirrorTemplate() || TMirroredMap::IsTwin(seat))
+    if (!m_randomMapSelected || !HasMirrorTemplate() || TMirroredMap::IsTwin(seat))
         return;
     message next = msg;
     ++next.codeY;
@@ -7431,7 +7431,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(i32 pos)
             // to choose from, takes the town and hero along.
             // With a mirrored template town, hero and bonus stay with the
             // seat instead.
-            const bool seatsKeepChoices = HasMirrorTemplate();
+            const bool seatsKeepChoices = m_randomMapSelected && HasMirrorTemplate();
             if (seatsKeepChoices)
                 netPlayerHandler.LeaveChoicesToSeats();
             netPlayerHandler.SetNextPlayer(pos,
@@ -7461,7 +7461,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(i32 pos)
                 }
                 setup->playerPos[player->m_playerPos] = setup->playerPos[pos];
                 setup->playerPos[pos] = pos;
-                if (HasMirrorTemplate()) {
+                if (m_randomMapSelected && HasMirrorTemplate()) {
                     netPlayerHandler.LeaveChoicesToSeats();
                     player->m_playerPos = pos;
                     netPlayerHandler.TakeChoicesOfSeats();
@@ -7766,7 +7766,7 @@ void TSingleSelectionWindow::TakeTown(i32 pos, TTownType town)
 void TSingleSelectionWindow::TakeHero(i32 pos, i32 heroIndex)
 {
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(pos);
-    if (!player && HasMirrorTemplate())
+    if (!player && m_randomMapSelected && HasMirrorTemplate())
         player = netPlayerHandler.GetCompPlayerInPos(pos);
     if (!player || player->m_heroIndex == heroIndex)
         return;
@@ -8693,7 +8693,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(i32 playerPos,
         TTownType townType = GetDisplayTown(playerPos);
         widget* left = GetWidget(playerPos + TOWN_LEFT1_ID);
         widget* rite = GetWidget(playerPos + TOWN_RITE1_ID);
-        const bool twin = HasMirrorTemplate() && TMirroredMap::IsTwin(playerPos);
+        const bool twin = m_randomMapSelected && HasMirrorTemplate()
+            && TMirroredMap::IsTwin(playerPos);
         if (CanChooseTown(playerPos) && !twin) {
             left->enable(true);
             rite->enable(true);
