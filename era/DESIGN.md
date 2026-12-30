@@ -2,8 +2,8 @@
 
 This page describes the interface between the game and its rules, what is
 built of it and why it looks like this. [AUTHORING.md](AUTHORING.md) teaches
-it to an author. [PORTING.md](PORTING.md) says how the remaining mechanics
-move to it, and [port.tsv](port.tsv) lists them.
+it to an author. [PORTING.md](PORTING.md) says how a mechanic moves to it,
+and [port.tsv](port.tsv) records where each event of the first version went.
 
 ## Why there is a new one
 
@@ -12,16 +12,17 @@ every mechanic needed its own pair of records and a C++ file that built
 one and interpreted the other. The interface grew with every mechanic, and
 nobody could add a mechanic without C++.
 
-| | 29 December 2026, before | When this page was last revised |
+| | 29 December 2026, before | 30 December 2026 |
 | --- | ---: | ---: |
-| Events of the old kind | 313 | 96 |
-| Hooks | 0 | 71 |
-| Members of the handles, without the switches | 0 | 661 |
-| Lines of C++ in `src/Game/era_*.cpp` | 93,000 | 81,000 |
-| Lines of Luau in `era/rules` | 32,600 | 39,800 |
+| Events of the old kind | 313 | 1, the window of the developer tools |
+| Hooks | 0 | 91 |
+| Members of the handles, without the switches and limits | 0 | 732 |
+| Lines of C++ in `src/Game/era_*.cpp` | 93,000 | 48,600 |
+| Lines of Luau in `era/rules` | 32,600 | 46,200 |
 
-The C++ still holds the adapters of the old events, the members of the
-handles and the engine features named [below](#what-does-not-become-a-hook).
+The C++ now holds the hooks, the members of the handles and the engine
+features named [below](#what-does-not-become-a-hook), and nine files that
+still carry a mechanic ([engine.tsv](engine.tsv)).
 
 ## The contract
 

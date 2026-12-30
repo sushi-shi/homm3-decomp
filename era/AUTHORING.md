@@ -525,10 +525,11 @@ safe to run: a rule may do whatever the interface allows.
 
 ## Old events
 
-Mechanics that have not moved yet use events of an older kind, which
-[port.tsv](port.tsv) lists as `open`. Such an event copies facts into `e`
-and takes a plan in `r`, and an adapter in C++ carries it out. Do not use
-one in a new rule. [PORTING.md](PORTING.md) says how the rest will move.
+The first version of these rules had 313 events of an older kind. Each
+copied facts into `e` and took a plan in `r`, and an adapter in C++ carried
+it out. All have moved to the hooks of this guide except the window of the
+developer tools. [port.tsv](port.tsv) records for each old event which
+hook or member took its place, for anyone who reads an old rule.
 
 ## Package layout
 
