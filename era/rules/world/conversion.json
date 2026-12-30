@@ -81,11 +81,11 @@
     "description": "Scatter rare WoG artifacts, Commander gear and Warlord's Banners among ordinary treasures. Trained armies may also find banners at creature banks.",
     "definitions": {"artifacts": {"allow": ["magicWand", "goldTowerArrow", "monstersPower"]}},
     "events": {
-      "Artifact": "wild_treasures.rarities",
       "MapPrepared": [
         {"rule": "wild_treasures.scatter", "priority": 6920},
         {"rule": "wild_treasures.banners", "priority": 6906}
-      ]
+      ],
+      "Configuring": {"rule": "wild_treasures.rarities", "priority": -2000}
     },
     "attributes": ["chance", "limit"],
     "media": "wog",

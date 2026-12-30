@@ -7,8 +7,11 @@ local W = require("../api/world")
 local Draw = require("./world_draws")
 local game, O = W.game, C.object
 
-local function rarities(e: E.Artifact, r: E.ArtifactResult)
-    if e.id == I.slavasRingOfPower or e.id == I.crimsonShieldOfRetribution then r.rarity = 3 end
+local function rarities(_: E.Configuring, _r: E.ConfiguringResult)
+    for _, id in ipairs({I.slavasRingOfPower, I.crimsonShieldOfRetribution}) do
+        local artifact = W.game:artifact(id)
+        if artifact then artifact.quality = 3 end
+    end
 end
 
 -- The first five counters measure spacing between drops. The last three

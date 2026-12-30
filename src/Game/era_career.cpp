@@ -306,44 +306,6 @@ const char* rankName(int rank)
 
 static THeroTraits s_templates[kNumHeroes];
 
-static void applyTemplate(int id, THeroTraits& t)
-{
-    HeroTemplate e={id};
-    HeroTemplateResult r={{t.m_1stSkill,t.m_2ndSkill},
-        {t.m_1stSkillLevel,t.m_2ndSkillLevel},t.m_startsWithSpellbook,t.m_startingSpell,
-        {t.m_1stStack,t.m_2ndStack,t.m_3rdStack},
-        {t.m_1stStackLow,t.m_2ndStackLow,t.m_3rdStackLow},
-        {t.m_1stStackHigh,t.m_2ndStackHigh,t.m_3rdStackHigh},t.m_availableInExpansion,t.m_special};
-    if (!emit(e,r))
-        return;
-    int i;
-    for (i=0; i<2; ++i)
-        if ((r.skills[i]>=0)!=(r.ranks[i]>0))
-            return;
-    for (i=0; i<3; ++i) {
-        int type=r.unit[i];
-        if (type<0)
-            continue;
-        if ((!unitAvailable(type) && !(i==1 && (type==eCreatureBallista ||
-                type==eCreatureFirstAidTent))) || r.low[i]>r.high[i])
-            return;
-    }
-    t.m_availableInExpansion=r.expansion!=0;
-    t.m_special=r.special!=0;
-    t.m_1stSkill=TSecondarySkill(r.skills[0]);
-    t.m_2ndSkill=TSecondarySkill(r.skills[1]);
-    t.m_1stSkillLevel=TSkillMastery(r.ranks[0]);
-    t.m_2ndSkillLevel=TSkillMastery(r.ranks[1]);
-    t.m_startsWithSpellbook=r.book!=0;
-    t.m_startingSpell=SpellID(r.spell);
-    t.m_1stStack=TCreatureType(r.unit[0]);
-    t.m_2ndStack=TCreatureType(r.unit[1]);
-    t.m_3rdStack=TCreatureType(r.unit[2]);
-    t.m_1stStackLow=r.low[0]; t.m_1stStackHigh=r.high[0];
-    t.m_2ndStackLow=r.low[1]; t.m_2ndStackHigh=r.high[1];
-    t.m_3rdStackLow=r.low[2]; t.m_3rdStackHigh=r.high[2];
-}
-
 // The heroes were made before the scenario opened its scripts, so they still have what
 // the table says without them and without pluginTables().
 void tableHeroes()
@@ -368,17 +330,13 @@ void tableHeroes()
     }
 }
 
+// The rows with which heroes begin, before the rules change them.
 void classTemplates(bool restore)
 {
-    if (handles(onHeroTemplate)) {
-        if (restore)
-            memcpy(g_heroTraitsStorage,s_templates,sizeof(s_templates));
-        else {
-            memcpy(s_templates,g_heroTraitsStorage,sizeof(s_templates));
-            for (int i=0; i<kNumHeroes; ++i)
-                applyTemplate(i,g_heroTraitsStorage[i]);
-        }
-    }
+    static bool kept;
+    if (restore ? kept : !kept)
+        memcpy(restore ? g_heroTraitsStorage : s_templates, restore ? s_templates : g_heroTraitsStorage, sizeof(s_templates));
+    kept = !restore;
 }
 
 static bool validHero(const hero* h)

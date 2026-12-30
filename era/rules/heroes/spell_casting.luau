@@ -103,10 +103,8 @@ local function finishingBlow(e: E.Damaging, r: E.DamagingResult)
     target:show(C.effect.slayer)
 end
 
-local function slayerText(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "specialty" and e.ability == specialty.spell and e.subject == spell.slayer then
-        r.text = T.remagic.slayerSpecialty({bonus = slayerLimit(0)})
-    end
+local function slayerText(_: E.Configuring, _r: E.ConfiguringResult)
+    W.game.rules:describeSpecialty(specialty.spell, spell.slayer, T.remagic.slayerSpecialty({bonus = slayerLimit(0)}))
 end
 
 -- The damage of a Magic Arrow that takes all spell points of the hero of a side.

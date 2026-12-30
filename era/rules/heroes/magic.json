@@ -38,7 +38,7 @@
       "Damaging": {"rule": "spell_casting.finishingBlow", "priority": -20000, "when": {"magic": false}},
       "Creature": "spell_casting.slayerTargets",
       "StackNumber": {"rule": "spell_casting.cloneArmor", "priority": -726, "when": {"number": "armor"}},
-      "Description": "spell_casting.slayerText"
+      "Configuring": {"rule": "spell_casting.slayerText", "priority": -10000}
     },
     "attributes": ["cost", "power", "health", "limit"],
     "media": "wog",
@@ -76,7 +76,7 @@
     "events": {
       "HeroFights": {"rule": "prophecy_draw.draw", "priority": 10000},
       "HeroFought": {"rule": "prophecy_draw.giveBack", "priority": 19000},
-      "Description": "prophecy_draw.describe"
+      "Configuring": {"rule": "prophecy_draw.describe", "priority": -10000}
     },
     "attributes": ["power", "reward"],
     "bindings": [

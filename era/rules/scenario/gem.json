@@ -91,7 +91,7 @@
     "events": {
       "HeroNumber": {"rule": "town_shortcuts.vortexMana", "when": {"what": "vortexMana"}},
       "Clicked": {"rule": "town_shortcuts.vortex", "when": {"screen": "town", "item": "building", "slot": 21}},
-      "Description": "town_shortcuts.vortexDescription"
+      "Configuring": {"rule": "town_shortcuts.vortexDescription", "priority": -10000}
     },
     "attributes": ["power"],
     "bindings": [{"name": "capacity", "term": {"op": "scale", "n": 20000}, "at": [{"on": "attribute", "stat": "power"}]}]

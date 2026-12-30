@@ -281,8 +281,26 @@ a band that stands on the map cannot.
 What rules set in `game.rules`, the speeds and the traits of creatures are
 not saved. Set the first in `Configuring` and the others in `Ready`. Both
 run for a new map and after every load. [The laws of a map](rules/world/law_effects.luau)
-do it this way. An assignment to a row of the game's tables, such as
-`game:creature(id).growth = 12`, lasts for the running game and is saved.
+do it this way.
+
+`Configuring` is also the place for the rows of the game's tables: the
+numbers, prices and texts of creatures, artifacts and skills, and how
+heroes begin. They hold for the scenario and are not saved either:
+
+```luau
+local function crossbows(_: E.Configuring, _: E.ConfiguringResult)
+    local archer = game:creature(C.creature.archer)
+    if not archer then return end
+    archer.attack = 7
+    archer.ability ..= " They ignore a tenth of the target's defense."
+end
+```
+
+Other features write into the same rows. By convention the numbers of
+creatures have a priority of about -1000, artifacts -2000, new sets of
+artifacts -3000 and all texts -10000, so that a text can quote any number.
+A few properties, such as `creature.growth`, can also be assigned during
+the game. That lasts and is saved.
 
 ## The map and the calendar
 

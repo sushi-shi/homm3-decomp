@@ -8,10 +8,14 @@ local stopped = State.hero("relic_gifts.stopped")
 
 local spell = require("../api/catalog").spell
 
-local function append(r: E.DescriptionResult, note: string)
-    local text = r.text
+-- A note of a rule below what the game says about an artifact, once and only
+-- as long as there is room.
+local function append(id: number, note: string)
+    local artifact = W.game:artifact(id)
+    if not artifact then return end
+    local text = artifact.description
     if #text + 2 + #note <= 639 and not string.find(text, note, 1, true) then
-        r.text = text .. "\n\n" .. note
+        artifact.description = text .. "\n\n" .. note
     end
 end
 

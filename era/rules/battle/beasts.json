@@ -4,7 +4,7 @@
       "Engaging": "creature_orders.stareBattle",
       "Proposing": "creature_orders.stareOffer",
       "Performing": "creature_orders.stare",
-      "Description": "creature_orders.stareHint"
+      "Configuring": {"rule": "creature_orders.stareHint", "priority": -10000}
     },
     "attributes": ["power", "limit"],
     "bindings": [
@@ -20,10 +20,12 @@
   "devils_sacrifice": {
     "events": {
       "Engaging": "creature_orders.sacrificeBattle",
-      "Creature": "creature_orders.devilCasts",
       "Proposing": "creature_orders.sacrificeOffer",
       "Performing": "creature_orders.sacrifice",
-      "Description": "creature_orders.sacrificeHint"
+      "Configuring": [
+        {"rule": "creature_orders.devilCasts", "priority": -1000},
+        {"rule": "creature_orders.sacrificeHint", "priority": -10000}
+      ]
     },
     "attributes": ["health", "limit", "cost"],
     "bindings": [
@@ -42,7 +44,7 @@
     "events": {
       "Engaging": "army_lessons.tactical",
       "HeroNumber": {"rule": "army_lessons.suppress", "priority": 320, "when": {"what": "mastery"}},
-      "Description": "army_lessons.suppressionHint"
+      "Configuring": {"rule": "army_lessons.suppressionHint", "priority": -10000}
     },
     "description": "Eagle Eye replaces spell learning with elemental suppression. Each point of advantage from training, specialty and relics takes one rank from all four of the opposing hero's magic schools in combat.",
     "messages": {
@@ -56,7 +58,7 @@
     "events": {
       "Engaging": "field_requirements.intercept",
       "SpellReaches": "army_lessons.intercept",
-      "Description": "army_lessons.guardHint"
+      "Configuring": {"rule": "army_lessons.guardHint", "priority": -10000}
     },
     "attributes": ["chance"],
     "media": "wog",
@@ -85,7 +87,6 @@
   "enhanced_monsters": {
     "events": {
       "Engaging": "field_requirements.monsters",
-      "Creature": "monster_roster.stats",
       "TurnStarted": {"rule": "monster_instincts.decay", "priority": 2150},
       "Damaging": {"rule": "monster_instincts.exposure", "when": {"magic": true}},
       "BattleSetup": "monster_instincts.guard",
@@ -96,7 +97,10 @@
       "Attacking": {"rule": "monster_instincts.aim", "when": {"ranged": false}},
       "Attacked": {"rule": "monster_instincts.hit", "when": {"landed": true}},
       "StackReady": "monster_instincts.activate",
-      "Description": "monster_instincts.describe"
+      "Configuring": [
+        {"rule": "monster_roster.stats", "priority": -1000},
+        {"rule": "monster_instincts.describe", "priority": -10000}
+      ]
     },
     "attributes": ["growth", "chance", "health", "power", "duration"],
     "media": "wog",
@@ -169,7 +173,7 @@
       "StackTurn": {"rule": "metamorph_forms.open", "priority": 1000},
       "Attacked": {"rule": "metamorph_forms.devour", "priority": -1000},
       "BattleEnded": "metamorph_forms.restore",
-      "Description": "metamorph_forms.describe"
+      "Configuring": {"rule": "metamorph_forms.describe", "priority": -10000}
     },
     "attributes": ["limit", "power"],
     "media": "wog",
@@ -189,11 +193,13 @@
   "piercing_shot": {
     "events": {
       "Engaging": "field_requirements.pierce",
-      "Creature": "creature_orders.crossbow",
       "StackNumber": {"rule": "creature_orders.bolt", "when": {"number": "defense", "ranged": true}},
       "Attacking": {"rule": "creature_orders.sight", "when": {"ranged": true}},
       "Attacked": {"rule": "creature_orders.pierce", "when": {"ranged": true, "landed": true}},
-      "Description": "creature_orders.boltHint"
+      "Configuring": [
+        {"rule": "creature_orders.crossbow", "priority": -1000},
+        {"rule": "creature_orders.boltHint", "priority": -10000}
+      ]
     },
     "attributes": ["power"],
     "description": "Crossbowmen ignore 10% of Defense. Marksmen trade their second shot for a heavier bolt that ignores 20% plus three Defense and can pierce through to the next enemy. Air Shield stops penetration.",

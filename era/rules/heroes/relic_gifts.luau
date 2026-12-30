@@ -87,29 +87,22 @@ local effects: {[number]: () -> string} = {
     [a.statesmansMedal] = text.medal,
 }
 
-local function describe(e: E.Description, r: E.DescriptionResult)
-    if e.kind ~= "artifact" then return end
+local function describe(_: E.Configuring, _r: E.ConfiguringResult)
+    local append = Inventory.append
     for _, company in ipairs(companies) do
-        if company.relic ~= e.id then continue end
         local count = companySize(company, 0, 0)
         local unit = if count == 1 then G.name("unit", company.unit) else G.name("units", company.unit)
         local args = { count = count, unit = unit }
-        if company.unit == m.archMage then
-            Inventory.append(r, text.wisdomRecruits(args))
-        elseif company.unit == m.mightyGorgon then
-            Inventory.append(r, text.defenseRecruits(args))
-        else
-            Inventory.append(r, text.weeklyRecruits(args))
-        end
+        append(company.relic, if company.unit == m.archMage then text.wisdomRecruits(args)
+            elseif company.unit == m.mightyGorgon then text.defenseRecruits(args)
+            else text.weeklyRecruits(args))
     end
-    local effect = effects[e.id]
-    if effect then
-        Inventory.append(r, effect())
-    elseif e.id == a.emblemOfCognizance then
-        Inventory.append(r, if G.enabled("backpack") then text.backpackPay() else text.soldierPay())
-    elseif e.id == a.bootsOfPolarity then
-        Inventory.append(r, text.boots({ movement = movement() }))
+    for id = a.spellBook, a.dragonheart do
+        local effect = effects[id]
+        if effect then append(id, effect()) end
     end
+    append(a.emblemOfCognizance, if G.enabled("backpack") then text.backpackPay() else text.soldierPay())
+    append(a.bootsOfPolarity, text.boots({ movement = movement() }))
 end
 
 local function medal(e: E.TownCommand, r: E.TownCommandResult)

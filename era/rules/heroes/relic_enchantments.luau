@@ -35,21 +35,28 @@ local conjuring = {
     { relic = a.capeOfConjuring, percent = 15 },
 }
 
-local function rarity(e: E.Artifact, r: E.ArtifactResult)
-    local id = e.id
-    if table.find(diplomacy, id) or id == a.ringOfLife then
-        r.rarity = 1
-    elseif id == a.vialOfLifeblood or id == a.pendantOfDispassion or id == a.pendantOfSecondSight
-        or id == a.pendantOfFreeWill or id == a.pendantOfTotalRecall then
-        r.rarity = 2
-    elseif id == a.pendantOfLife or id == a.pendantOfDeath or id == a.pendantOfHoliness then
-        r.rarity = 3
-        if id == a.pendantOfLife then r.cost = 5000 end
-        if id == a.pendantOfDeath then r.cost = 4000 end
-    else
-        return
+local function prices(_: E.Configuring, _r: E.ConfiguringResult)
+    local life, death = W.game:artifact(a.pendantOfLife), W.game:artifact(a.pendantOfDeath)
+    if life then life.price = 5000 end
+    if death then death.price = 4000 end
+end
+
+-- The map has drawn its own treasures by the old classes. The new ones hold
+-- for everything that comes later.
+local classes: {{number}} = {
+    {a.ringOfLife},
+    {a.vialOfLifeblood, a.pendantOfDispassion, a.pendantOfSecondSight, a.pendantOfFreeWill, a.pendantOfTotalRecall},
+    {a.pendantOfLife, a.pendantOfDeath, a.pendantOfHoliness},
+}
+local function rarity(_: E.MapPrepared, _r: E.MapPreparedResult)
+    local function classify(items: {number}, quality: number)
+        for _, id in ipairs(items) do
+            local artifact = W.game:artifact(id)
+            if artifact then artifact.quality = quality end
+        end
     end
-    r.late = true
+    classify(diplomacy, 1)
+    for quality, items in ipairs(classes) do classify(items, quality) end
 end
 
 local function undeadBonus(): number
@@ -123,39 +130,27 @@ local function magic(e: E.SpellNumber, r: E.SpellNumberResult)
     r.value = math.min(2147483647, r.value + e.base * bonus // 100)
 end
 
-local function describe(e: E.Description, r: E.DescriptionResult)
-    if e.kind ~= "artifact" then return end
-    local id = e.id
-    local text = T.enhanced_artifacts
-    local append = Inventory.append
+local function describe(_: E.Configuring, _r: E.ConfiguringResult)
+    local text, append = T.enhanced_artifacts, Inventory.append
     for _, p in ipairs(promotions) do
-        if p.relic == id then
-            append(r, text.upgrade({ from = G.name("units", p.unit), to = G.name("units", p.upgrade) }))
-            if not p.undead then append(r, text.forestSet()) end
-        end
+        append(p.relic, text.upgrade({ from = G.name("units", p.unit), to = G.name("units", p.upgrade) }))
+        if not p.undead then append(p.relic, text.forestSet()) end
     end
     for _, effect in ipairs(protections) do
-        if effect.relic == id then append(r, text.openingSpell({ spell = G.name("spell", effect.spell) })) end
+        append(effect.relic, text.openingSpell({ spell = G.name("spell", effect.spell) }))
     end
     for _, piece in ipairs(conjuring) do
-        if piece.relic == id then append(r, text.spellDamage({ percent = piece.percent })) end
+        append(piece.relic, text.spellDamage({ percent = piece.percent }))
     end
-    if id == a.deadMansBoots or id == a.cloakOfTheUndeadKing then
-        if id == a.cloakOfTheUndeadKing then append(r, text.undeadUpgrades()) end
-        append(r, text.keepSkeletons())
-    elseif table.find(diplomacy, id) then
-        append(r, text.diplomacy())
-    elseif id == a.pendantOfLife then
-        append(r, text.pendantOfLife())
-    elseif id == a.pendantOfDeath then
-        append(r, text.pendantOfDeath({ bonus = undeadBonus() }))
-    elseif id == a.sphereOfPermanence then
-        append(r, text.sphereOfPermanence())
-    elseif id == a.orbOfVulnerability then
-        append(r, text.orbOfVulnerability())
-    elseif id == a.ringOfTheMagi then
-        append(r, text.ringOfTheMagi())
-    end
+    append(a.cloakOfTheUndeadKing, text.undeadUpgrades())
+    append(a.cloakOfTheUndeadKing, text.keepSkeletons())
+    append(a.deadMansBoots, text.keepSkeletons())
+    for _, id in ipairs(diplomacy) do append(id, text.diplomacy()) end
+    append(a.pendantOfLife, text.pendantOfLife())
+    append(a.pendantOfDeath, text.pendantOfDeath({ bonus = undeadBonus() }))
+    append(a.sphereOfPermanence, text.sphereOfPermanence())
+    append(a.orbOfVulnerability, text.orbOfVulnerability())
+    append(a.ringOfTheMagi, text.ringOfTheMagi())
 end
 
 local function skeletons(e: E.HeroCommand, r: E.HeroCommandResult)
@@ -182,6 +177,6 @@ local function promote(e: E.TurnStarted, _: E.TurnStartedResult)
 end
 
 return table.freeze({
-    rarity = rarity, regalia = regalia, power = power, aura = aura, magic = magic,
+    prices = prices, rarity = rarity, regalia = regalia, power = power, aura = aura, magic = magic,
     describe = describe, skeletons = skeletons, promote = promote,
 })

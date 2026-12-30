@@ -68,24 +68,25 @@ local function haul(e: E.Stepping, _: E.SteppingResult)
     end
 end
 
-local function weapons(e: E.Creature, r: E.CreatureResult)
-    if e.id == C.creature.ballista then
-        r.minDamage = 4
-        r.maxDamage = 6
-    elseif e.id == C.creature.ammoCart or e.id == C.creature.firstAidTent then
-        r.hitPoints = 150
+local function weapons(_: E.Configuring, _r: E.ConfiguringResult)
+    local ballista = W.game:machine(C.creature.ballista)
+    if ballista then
+        ballista.minDamage = 4
+        ballista.maxDamage = 6
+    end
+    for _, id in ipairs({C.creature.ammoCart, C.creature.firstAidTent}) do
+        local machine = W.game:machine(id)
+        if machine then machine.health = 150 end
     end
 end
 
-local function fieldHint(e: E.Description, r: E.DescriptionResult)
-    if e.kind ~= "creature" then return end
-    if e.id == C.creature.catapult then
-        r.text = T.field_artillery.catapult()
-    elseif e.id == C.creature.firstAidTent then
-        r.text = T.field_artillery.tent()
-    elseif e.id == C.creature.ammoCart then
-        r.text = T.field_artillery.cart()
-    end
+local function fieldHint(_: E.Configuring, _r: E.ConfiguringResult)
+    local text = T.field_artillery
+    local catapult = W.game:machine(C.creature.catapult)
+    local tent, cart = W.game:machine(C.creature.firstAidTent), W.game:machine(C.creature.ammoCart)
+    if catapult then catapult.ability = text.catapult() end
+    if tent then tent.ability = text.tent() end
+    if cart then cart.ability = text.cart() end
 end
 
 -- The workshop quote, equipment panel and battle use the same profile.

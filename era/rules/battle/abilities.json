@@ -90,9 +90,9 @@
       "skillHint": "The ballista can fire before the first turn."
     },
     "events": {
-      "Description": "machine_skills.artilleryHint",
       "BattleStarted": "machine_skills.volley",
-      "Engaging": "machine_skills.volleyBattle"
+      "Engaging": "machine_skills.volleyBattle",
+      "Configuring": {"rule": "machine_skills.artilleryHint", "priority": -10000}
     }
   },
   "demonic_rage": {

@@ -8,6 +8,7 @@ local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
 local A = require("./class_traits")
+local Gear = require("./career_gear")
 
 local ui = W.ui
 local okay = 30722
@@ -192,7 +193,7 @@ local function collections()
     end
     for id = 0, 170 do
         local item, artifact = w:part(id), W.game:artifact(id)
-        if item and artifact then item.help = artifact.text end
+        if item and artifact then item.help = artifact.description end
     end
     read(w)
 end
@@ -259,10 +260,7 @@ local function preferences(e: E.Preferences, r: E.PreferencesResult)
     if e.stage == "applied" then
         W.game.rules.tacticsPhase = A.enabled(A.Deployment)
         if bit32.btest(bit32.bxor(e.original, e.value), A.SpellTrainer) then
-            local item = C.item
-            for _, id in ipairs({item.collarOfConjuring, item.ringOfConjuring, item.capeOfConjuring, item.ringOfTheMagi}) do
-                r.describe[id] = true
-            end
+            Gear.retell()
         end
         return
     elseif e.stage == "ask" then

@@ -277,22 +277,25 @@ local function special(id: number): string
     return ""
 end
 
-local function describe(e: E.Description, r: E.DescriptionResult)
-    if e.kind ~= "creature" then return end
-    local text = r.text
+local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     local hint = T.enhanced_monsters
-    local blow, shot, ward = blows[e.id], shots[e.id], wards[e.id]
-    if blow then text ..= " " .. hint.melee({chance = blow.chance, spell = G.name("spell", blow.spell)}) end
-    if shot then text ..= " " .. hint.ranged({chance = shot.chance, spell = G.name("spell", shot.spell)}) end
-    if ward then text ..= " " .. G.name("spell", ward.spell) .. "." end
-    for _, element in ipairs(elements) do
-        if e.id == element.base or e.id == element.upgrade then
-            text ..= " " .. hint.elemental({boon = G.name("spell", element.boon), shield = G.name("spell", element.shield)})
+    for id = 0, c.dracolich do
+        local creature = W.game:creature(id)
+        if not creature then continue end
+        local text = ""
+        local blow, shot, ward = blows[id], shots[id], wards[id]
+        if blow then text ..= " " .. hint.melee({chance = blow.chance, spell = G.name("spell", blow.spell)}) end
+        if shot then text ..= " " .. hint.ranged({chance = shot.chance, spell = G.name("spell", shot.spell)}) end
+        if ward then text ..= " " .. G.name("spell", ward.spell) .. "." end
+        for _, element in ipairs(elements) do
+            if id == element.base or id == element.upgrade then
+                text ..= " " .. hint.elemental({boon = G.name("spell", element.boon), shield = G.name("spell", element.shield)})
+            end
         end
+        local extra = special(id)
+        if extra ~= "" then text ..= " " .. extra end
+        if text ~= "" then creature.ability ..= text end
     end
-    local extra = special(e.id)
-    if extra ~= "" then text ..= " " .. extra end
-    r.text = text
 end
 
 return table.freeze({decay = decay, exposure = exposure,

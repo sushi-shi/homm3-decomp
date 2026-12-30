@@ -3,6 +3,7 @@ local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
+local W = require("../api/world")
 local Inventory = require("./relic_inventory")
 
 local item = C.item
@@ -10,8 +11,11 @@ local function income(id: number): boolean
     return (id >= item.everflowingCrystalCloak and id <= item.endlessPurseOfGold) or id == item.cornucopia
 end
 
-local function pocket(e: E.Artifact, r: E.ArtifactResult)
-    if income(e.id) then r.backpackIncome = true end
+local function pocket(_: E.Configuring, _r: E.ConfiguringResult)
+    for id = item.everflowingCrystalCloak, item.cornucopia do
+        local artifact = if income(id) then W.game:artifact(id) else nil
+        if artifact then artifact.packIncome = true end
+    end
 end
 
 -- Count each effect once. A packed Admiral's Hat supplies only the
@@ -33,43 +37,39 @@ local function travel(e: E.HeroNumber, r: E.HeroNumberResult)
     r.value += bonus
 end
 
-local function pocketText(e: E.Description, r: E.DescriptionResult)
-    if e.kind ~= "artifact" then return end
-    if income(e.id) then Inventory.append(r, T.backpack.income()) end
-    if e.id == item.equestriansGloves or e.id == item.bootsOfSpeed or e.id == item.seaCaptainsHat
-        or e.id == item.necklaceOfOceanGuidance or e.id == item.admiralsHat then
-        Inventory.append(r, T.backpack.travel())
+local function pocketText(_: E.Configuring, _r: E.ConfiguringResult)
+    for id = item.everflowingCrystalCloak, item.cornucopia do
+        if income(id) then Inventory.append(id, T.backpack.income()) end
     end
+    for _, id in ipairs({item.equestriansGloves, item.bootsOfSpeed, item.seaCaptainsHat, item.necklaceOfOceanGuidance,
+        item.admiralsHat}) do Inventory.append(id, T.backpack.travel()) end
 end
 
 local buckler = item.blankShield
 local parts = { item.swordOfHellfire, item.shieldOfTheDamned, item.hellstormHelmet, item.breastplateOfBrimstone }
 
-local function recipe(e: E.Combination, r: E.CombinationResult)
-    if e.slot ~= 1 then return end
-    r.product = buckler
-    r.count = #parts
-    for i = 0, #r.parts - 1 do r.parts[i] = parts[i + 1] or 0 end
+local function recipe(_: E.Configuring, _r: E.ConfiguringResult)
+    W.game.rules:addSet(buckler, parts)
 end
 
 local function power(): number
     return G.measure("power", 0, { high = 20 })
 end
 
-local function shield(e: E.Artifact, r: E.ArtifactResult)
-    if e.id ~= buckler then return end
-    r.slot = 5 -- left hand
-    local bonus = power()
-    for i = 0, #r.stats - 1 do r.stats[i] = math.min(20, r.stats[i] + bonus) end
-    r.spell = Inventory.spell.dimensionDoor
-    r.freeAttack = true
+local function shield(_: E.Configuring, _r: E.ConfiguringResult)
+    local artifact = W.game:artifact(buckler)
+    if not artifact then return end
+    artifact.kind = 5 -- left hand
+    for stat = 0, 3 do artifact:strengthen(stat, power()) end
+    artifact:lend(Inventory.spell.dimensionDoor)
+    artifact.freeAttack = true
 end
 
-local function shieldText(e: E.Description, r: E.DescriptionResult)
-    if e.id ~= buckler then return end
-    local text = T.beelzebub
-    if e.kind == "artifactName" then r.text = text.name() end
-    if e.kind == "artifact" then r.text = text.effect({ artifact = text.name(), power = power() }) end
+local function shieldText(_: E.Configuring, _r: E.ConfiguringResult)
+    local artifact, text = W.game:artifact(buckler), T.beelzebub
+    if not artifact then return end
+    artifact.name = text.name()
+    artifact.description = text.effect({ artifact = text.name(), power = power() })
 end
 
 return table.freeze({

@@ -56,12 +56,17 @@ local function meet(e: E.HeroesMeet, _: E.HeroesMeetResult)
     teach(other, hero, second, e.human)
 end
 
-local function tutoringText(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "skill" and e.id == skill.scholar and e.rank ~= 0 then
-        r.text ..= "\n" .. T.experience_exchange.tutoring({
-            credit = credit(e.rank, 10), experience = lessonSize(e.rank),
-        })
-    end
+-- Add a line to what the game says about each rank of a skill.
+local function extend(id: number, note: (rank: number) -> string)
+    local lesson = W.game:skill(id)
+    if not lesson then return end
+    for rank = 1, 3 do lesson:setText(rank, lesson:text(rank) .. "\n" .. note(rank)) end
+end
+
+local function tutoringText(_: E.Configuring, _r: E.ConfiguringResult)
+    extend(skill.scholar, function(rank: number): string
+        return T.experience_exchange.tutoring({credit = credit(rank, 10), experience = lessonSize(rank)})
+    end)
 end
 
 local function studyLimit(rank: number): number
@@ -119,10 +124,10 @@ local function eagle(e: E.LevelGained, _: E.LevelGainedResult)
     hero:teach(learned)
 end
 
-local function eagleText(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "skill" and e.id == skill.eagleEye and e.rank ~= 0 then
-        r.text ..= "\n" .. T.eagle_eye_lessons.skill({level = studyLimit(e.rank)})
-    end
+local function eagleText(_: E.Configuring, _r: E.ConfiguringResult)
+    extend(skill.eagleEye, function(rank: number): string
+        return T.eagle_eye_lessons.skill({level = studyLimit(rank)})
+    end)
 end
 
 local function chance(rank: number): number
@@ -143,12 +148,10 @@ local function research(e: E.TurnStarted, _: E.TurnStartedResult)
     end
 end
 
-local function scholarText(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "skill" and e.id == skill.scholar and e.rank ~= 0 then
-        r.text ..= "\n" .. T.scholar.skill({
-            chance = Chance.percentage(chance(e.rank)), level = studyLimit(e.rank),
-        })
-    end
+local function scholarText(_: E.Configuring, _r: E.ConfiguringResult)
+    extend(skill.scholar, function(rank: number): string
+        return T.scholar.skill({chance = Chance.percentage(chance(rank)), level = studyLimit(rank)})
+    end)
 end
 
 local function learn(e: E.LevelGained, r: E.LevelGainedResult)
@@ -165,10 +168,10 @@ local function learn(e: E.LevelGained, r: E.LevelGainedResult)
     r.note = T.learning.granted({stat = W.game:primaryName(chosen)})
 end
 
-local function learningText(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "skill" and e.id == skill.learning and e.rank ~= 0 then
-        r.text ..= "\n" .. T.learning.skill({chance = Chance.percentage(chance(e.rank))})
-    end
+local function learningText(_: E.Configuring, _r: E.ConfiguringResult)
+    extend(skill.learning, function(rank: number): string
+        return T.learning.skill({chance = Chance.percentage(chance(rank))})
+    end)
 end
 
 -- Worn pieces come before those in the backpack.

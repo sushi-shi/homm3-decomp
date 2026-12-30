@@ -1,7 +1,8 @@
 --!strict
 local E = require("../api/events")
 local C = require("../api/catalog")
-local c, resource = C.creature, C.resource
+local W = require("../api/world")
+local c, resource, trait = C.creature, C.resource, C.trait
 
 -- Absolute changes to base species, before faction replacements,
 -- roster modifiers and permanent training.
@@ -127,32 +128,37 @@ local changes: {[number]: Change} = {
     [c.sorceress] = {maxDamage = 13},
 }
 
-local function stats(e: E.Creature, r: E.CreatureResult)
-    local change = changes[e.id]
-    if not change then return end
-    if change.hitPoints then r.hitPoints = change.hitPoints end
-    if change.attack then r.attack = change.attack end
-    if change.defense then r.defense = change.defense end
-    if change.speed then r.speed = change.speed end
-    if change.minDamage then r.minDamage = change.minDamage end
-    if change.maxDamage then r.maxDamage = change.maxDamage end
-    if change.shots then r.shots = change.shots end
-    if change.growth then r.growth = change.growth end
-    if change.low then r.low = change.low end
-    if change.high then r.high = change.high end
-    if change.tier then r.tier = change.tier end
-    if change.town then r.town = change.town end
-    if change.gold then r.cost[resource.gold] = change.gold end
-    if change.gems then r.cost[resource.gems] = change.gems end
-    if change.crystal then r.cost[resource.crystal] = change.crystal end
-    if change.mercury then r.cost[resource.mercury] = change.mercury end
-    if change.sulfur then r.cost[resource.sulfur] = change.sulfur end
-    if change.flying ~= nil then r.flying = change.flying end
-    if change.mindImmune ~= nil then r.mindImmune = change.mindImmune end
-    if change.wide ~= nil then r.wide = change.wide end
-    if change.king ~= nil then r.king = change.king end
-    if change.breath ~= nil then r.breath = change.breath end
-    if change.around ~= nil then r.around = change.around end
+local function rewrite(creature: W.Creature, change: Change)
+    if change.hitPoints then creature.health = change.hitPoints end
+    if change.attack then creature.attack = change.attack end
+    if change.defense then creature.defense = change.defense end
+    if change.speed then creature.speed = change.speed end
+    if change.minDamage then creature.minDamage = change.minDamage end
+    if change.maxDamage then creature.maxDamage = change.maxDamage end
+    if change.shots then creature.shots = change.shots end
+    if change.growth then creature.growth = change.growth end
+    if change.low then creature.bandLow = change.low end
+    if change.high then creature.bandHigh = change.high end
+    if change.tier then creature.tier = change.tier + 1 end
+    if change.town then creature.faction = change.town end
+    if change.gold then creature:setCost(resource.gold, change.gold) end
+    if change.gems then creature:setCost(resource.gems, change.gems) end
+    if change.crystal then creature:setCost(resource.crystal, change.crystal) end
+    if change.mercury then creature:setCost(resource.mercury, change.mercury) end
+    if change.sulfur then creature:setCost(resource.sulfur, change.sulfur) end
+    if change.flying ~= nil then creature:grant(trait.flying, change.flying) end
+    if change.mindImmune ~= nil then creature:grant(trait.mindImmune, change.mindImmune) end
+    if change.wide ~= nil then creature:grant(trait.wide, change.wide) end
+    if change.king ~= nil then creature:grant(trait.king1, change.king) end
+    if change.breath ~= nil then creature:grant(trait.breath, change.breath) end
+    if change.around ~= nil then creature:grant(trait.manyHeads, change.around) end
+end
+
+local function stats(_: E.Configuring, _r: E.ConfiguringResult)
+    for id = 0, c.dracolich do
+        local creature, change = W.game:creature(id), changes[id]
+        if creature and change then rewrite(creature, change) end
+    end
 end
 
 return table.freeze({stats = stats})

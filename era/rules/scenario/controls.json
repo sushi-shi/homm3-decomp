@@ -158,7 +158,7 @@
   "skill_and_artifact_descriptions": {
     "description": "Describe secondary skills and artifacts using the active options and rates.",
     "shared": ["skill_text", "compact_skill_text"],
-    "events": {"Description": {"rule": "skill_descriptions.describe", "priority": 500}}
+    "events": {"Configuring": {"rule": "skill_descriptions.describe", "priority": -9500}}
   },
   "skill_text": {
     "description": "Include the active skill rates, extra abilities and artifact effects in their descriptions.",

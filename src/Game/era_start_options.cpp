@@ -72,11 +72,7 @@ static void applyFlags(const Listener& who, int original, int value)
     changeModuleSetting(who.module, value);
     Preferences e = {PreferencesStageApplied, original, value};
     PreferencesResult redraw = {{0}};
-    if (emitOne(who, e, redraw)) {
-        for (int id = 0; id < kNumArtifactTypes && id < sizeof(redraw.describe)/sizeof(redraw.describe[0]); ++id)
-            if (redraw.describe[id])
-                describeArtifact(id);
-    }
+    emitOne(who, e, redraw);
 }
 
 static void chooseFlags(const Listener& who)

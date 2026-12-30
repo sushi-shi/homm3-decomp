@@ -204,7 +204,6 @@ event("Ready", dict(loading=bool), dict())
 
 creatureId = Range(-1, 196)
 stat = Range(0, 1000)
-creatureBase = record("CreatureBase", fight=integer, value=integer, growth=integer, horde=integer)
 # A creature's battle defaults are chosen alongside the roster. They
 # apply to stacks created with custom traits as well as native troops.
 slayerTarget = Choice("unchanged immune basic advanced expert")
@@ -235,19 +234,7 @@ creatureCombat = record("CreatureCombat", slayer=slayerTarget, critical=damageSc
                         after=strikeReward, caster=combatCaster,
                         spellImmune=bool, walksOverCorpse=bool, innateResistance=Range(0,100), massThreshold=Range(0,100),
                         revivalTier=Range(0,8))
-event("Creature", dict(id=creatureId, level=integer, expanded=bool,
-                       original=Array(creatureBase,197)),
-      dict(town=Range(-1, 8), growth=stat, fight=amount, value=amount, alive=bool,
-           morale=bool, hitPoints=amount, speed=stat, attack=stat, defense=stat,
-           minDamage=stat, maxDamage=stat, shots=stat, casts=stat,
-           cost=Array(amount, 7), freeAttack=bool, returnAfterAttack=bool, twice=bool,
-           tier=Range(-1,9), horde=stat, flying=bool, mindImmune=bool, breath=bool, shooter=bool,
-           noMeleePenalty=bool, wide=bool, fireImmune=bool, high=amount, low=amount,
-           undead=bool, dragon=bool, king=bool, around=bool, combat=creatureCombat))
-event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName building mastery"),
-                          id=integer, rank=integer, ability=integer, subject=integer, difficulty=Range(0, 4),
-                          rankName=Text(48)),
-      dict(text=Text(2048), afterQuests=bool), preview=True)
+event("Creature", dict(id=creatureId), dict(combat=creatureCombat))
 # Inventory positions are absolute. Empty slots have item -1 and only scrolls have a spell.
 itemSlot = record("ItemSlot", item=Range(-1,170), spell=Range(-1,69))
 # Parallel arrays avoid allocating 83 nested tables for every turn listener.
@@ -506,10 +493,6 @@ event("BattleEstimate", dict(hit=damageContext, cast=castContext, leader=adventu
            roundChance=bool, fortune=Choice("stock good bad"), radius=Range(0,2), applies=bool), query=True, preview=True)
 
 
-event("Artifact", dict(id=integer), dict(cost=amount, rarity=Range(0, 5), late=bool, disabled=bool,
-                                     spell=Range(-1, 69), stats=Array(Range(-20, 20), 4),
-                                     freeAttack=bool, backpackIncome=bool, slot=Range(0, 14),
-                                     stowDuplicate=Choice("never human always")))
 # The table covers all four movement masteries. Level -1 is the base
 # table, otherwise mastery is the traveler's actual Pathfinding skill.
 event("TerrainCost", dict(surface=Range(0, 12), level=integer, mastery=mastery,
@@ -520,8 +503,6 @@ event("MapRules", dict(surface=amount, water=amount),
 event("SailingSkill", dict(known=Array(mastery, 28), university=bool), dict(replace=Range(-1, 27)))
 
 
-event("Combination", dict(slot=Range(0, 3)),
-      dict(product=Range(-1, 170), count=Range(0, 12), parts=Array(Range(0, 170), 12)))
 # A hero steps onto or against a map object. "Visiting" comes before the
 # game's own visit and may take its place. "Visited" comes after it.
 event("Visiting", dict(hero=Ref("Hero"), object=Ref("Object"), human=bool), dict(handled=bool))
@@ -1360,7 +1341,7 @@ event("HeroAssignment", dict(stage=Choice("open answer authorize resolve survey"
 # the choices, remembers them in the profile and restores them on load.
 optionFlag = record("OptionFlag", bit=Range(0,1<<29), label=Text(128))
 event("Preferences", dict(stage=Choice("flags ask applied"), original=stock, value=stock),
-      dict(title=Text(128), flags=Array(optionFlag,12), answered=bool, value=stock, describe=Array(bool,171)), actions=True)
+      dict(title=Text(128), flags=Array(optionFlag,12), answered=bool, value=stock), actions=True)
 
 
 
@@ -1399,10 +1380,6 @@ event("EditDialog",dict(trainer=bool,command=editCommand,slot=Range(-1,6),index=
 # Weights and reserves are the bits of 32-bit floats, as ERM counts them.
 
 
-event("HeroTemplate",dict(hero=Range(0,155)),
-      dict(skills=Array(Range(-1,27),2), ranks=Array(mastery,2), book=bool, spell=Range(-1,69),
-           unit=Array(creatureId,3), low=Array(Range(0,32767),3), high=Array(Range(0,32767),3),
-           expansion=bool, special=bool))
 
 # A zero rank requests no change. Both purchases and lessons advance one
 # selected upgrade from its observed rank, at most to rank three.

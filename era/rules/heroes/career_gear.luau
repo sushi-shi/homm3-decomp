@@ -179,28 +179,31 @@ local function insight(e: E.HeroFought, _: E.HeroFoughtResult)
 end
 
 local slots = {4, 6, 4, 1, 3, 8, 2, 7, 5, 7}
-local function artifact(e: E.Artifact, r: E.ArtifactResult)
-    local id = e.id
-    r.cost = A.amount(r.cost + 1000, 1000000)
-    if id == I.inexhaustibleCartOfOre or id == I.inexhaustibleCartOfLumber then
-        r.rarity = 1
-    elseif A.oneOf(id, {I.badgeOfCourage, I.capeOfConjuring, I.necklaceOfSwiftness, I.pendantOfLife,
+local quality: {{number}} = {
+    {I.inexhaustibleCartOfOre, I.inexhaustibleCartOfLumber},
+    {I.badgeOfCourage, I.capeOfConjuring, I.necklaceOfSwiftness, I.pendantOfLife,
         I.ambassadorsSash, I.endlessBagOfGold, I.endlessPurseOfGold, I.everflowingCrystalCloak,
         I.everpouringVialOfMercury, I.eversmokingRingOfSulfur, I.ringOfInfiniteGems, I.statesmansMedal,
-        I.garnitureOfInterference, I.necklaceOfOceanGuidance, I.goldTowerArrow}) then
-        r.rarity = 2
-    elseif A.oneOf(id, {I.crownOfTheSupremeMagi, I.redDragonFlameTongue, I.bootsOfSpeed, I.equestriansGloves,
-        I.bootsOfPolarity, I.endlessSackOfGold, I.seaCaptainsHat, I.magicWand, I.monstersPower, I.gateKey}) then
-        r.rarity = 3
-    elseif id == I.pendantOfCourage then
-        r.rarity = 4
-    end
-    if id >= I.axeOfSmashing and id <= I.slavasRingOfPower then r.slot = slots[id - I.axeOfSmashing + 1] end
-    if A.oneOf(id, sets.Tomes.items) then
-        r.stowDuplicate = "always"
-    elseif A.oneOf(id, sets.Fortune.items) or A.oneOf(id, sets.Eagle.items) or
-        A.oneOf(id, {I.badgeOfCourage, I.crestOfValor, I.glyphOfGallantry, I.blankHornedRing, I.blankGemmedRing}) then
-        r.stowDuplicate = "human"
+        I.garnitureOfInterference, I.necklaceOfOceanGuidance, I.goldTowerArrow},
+    {I.crownOfTheSupremeMagi, I.redDragonFlameTongue, I.bootsOfSpeed, I.equestriansGloves,
+        I.bootsOfPolarity, I.endlessSackOfGold, I.seaCaptainsHat, I.magicWand, I.monstersPower, I.gateKey},
+    {I.pendantOfCourage},
+}
+local function artifact(_: E.Configuring, _r: E.ConfiguringResult)
+    local spareForPeople = {I.badgeOfCourage, I.crestOfValor, I.glyphOfGallantry, I.blankHornedRing, I.blankGemmedRing}
+    for id = I.spellBook, I.blankHorn do
+        local row = World.game:artifact(id)
+        if not row then continue end
+        row.price = A.amount(row.price + 1000, 1000000)
+        for class, items in ipairs(quality) do
+            if A.oneOf(id, items) then row.quality = class end
+        end
+        if id >= I.axeOfSmashing and id <= I.slavasRingOfPower then row.kind = slots[id - I.axeOfSmashing + 1] end
+        if A.oneOf(id, sets.Tomes.items) then
+            row.spare = 2
+        elseif A.oneOf(id, sets.Fortune.items) or A.oneOf(id, sets.Eagle.items) or A.oneOf(id, spareForPeople) then
+            row.spare = 1
+        end
     end
 end
 
@@ -307,35 +310,61 @@ local names = {
     "Heavy Boots of Quicksand", "Horn of Magic Energy",
 }
 
-local function describe(e: E.Description, r: E.DescriptionResult)
-    local training = T.advanced_classes.training
-    local id = e.id
-    if (e.kind == "skill" or e.kind == "mastery") and id >= 0 and id < 28 then
-        r.text = skillText(id, e.rank)
-    elseif e.kind == "artifactName" then
-        if id >= I.blankHelmet and id <= I.blankHorn then r.text = names[id - I.blankHelmet + 1] end
-        if id == I.goldTowerArrow then r.text = "Ballista Arrow" end
-        if id == I.monstersPower then r.text = "Summoning Scroll" end
-    elseif e.kind == "artifact" then
-        local text = if id >= I.blankHelmet and id <= I.blankHorn then G.name("artifact", id) else r.text
-        local stats = personal[id]
-        if stats then
-            text ..= "\nAttack, Defense, Power, Knowledge"
-            for _, n in ipairs(stats) do text ..= " " .. tostring(n) end
-        end
-        if id == I.badgeOfCourage then text ..= "\n" .. training.careerPoint() end
-        if id == I.ringOfTheMagi and A.enabled(A.SpellTrainer) then text ..= "\n" .. training.spellTraining() end
-        for _, set in ipairs(collections) do
-            if A.oneOf(id, set.items) then text ..= "\n" .. training.setPiece({set = set.name}) end
-        end
-        if #text < 640 then r.text = text end
-    elseif e.kind == "building" and id == 4 and e.subject == 21 then
-        r.text = training.amplifier()
+-- The line about the option for spell training, which can change in the game.
+local function trainingNote(id: number): string
+    return if id == I.ringOfTheMagi and A.enabled(A.SpellTrainer)
+        then "\n" .. T.advanced_classes.training.spellTraining() else ""
+end
+
+local function artifactNote(id: number): string
+    local training, text = T.advanced_classes.training, ""
+    local stats = personal[id]
+    if stats then
+        text ..= "\nAttack, Defense, Power, Knowledge"
+        for _, n in ipairs(stats) do text ..= " " .. tostring(n) end
     end
+    if id == I.badgeOfCourage then text ..= "\n" .. training.careerPoint() end
+    text ..= trainingNote(id)
+    for _, set in ipairs(collections) do
+        if A.oneOf(id, set.items) then text ..= "\n" .. training.setPiece({set = set.name}) end
+    end
+    return text
+end
+
+local function describe(_: E.Configuring, _r: E.ConfiguringResult)
+    local game = World.game
+    for id = 0, 27 do
+        local skill = game:skill(id)
+        if not skill then continue end
+        skill.name = skillText(id, 0)
+        for rank = 1, 5 do skill:setText(rank, skillText(id, rank)) end
+    end
+    for id = I.spellBook, I.blankHorn do
+        local row = game:artifact(id)
+        if not row then continue end
+        local own = id >= I.blankHelmet
+        local text = (if own then row.name else row.description) .. artifactNote(id)
+        if #text < 640 then row.description = text end
+        if own then row.name = names[id - I.blankHelmet + 1] end
+        if id == I.goldTowerArrow then row.name = "Ballista Arrow" end
+        if id == I.monstersPower then row.name = "Summoning Scroll" end
+    end
+    game.rules:setBuildingText(C.faction.necropolis, 21, T.advanced_classes.training.amplifier())
+end
+
+-- After a change of the option during the game.
+local function retell()
+    local ring = World.game:artifact(I.ringOfTheMagi)
+    local note = "\n" .. T.advanced_classes.training.spellTraining()
+    if not ring then return end
+    local text = ring.description
+    local first, last = string.find(text, note, 1, true)
+    if first and last then text = string.sub(text, 1, first - 1) .. string.sub(text, last + 1) end
+    ring.description = text .. trainingNote(I.ringOfTheMagi)
 end
 
 return table.freeze({
-    artifact = artifact, equipment = equipment, describe = describe, recipe = recipe,
+    artifact = artifact, equipment = equipment, describe = describe, retell = retell, recipe = recipe,
     study = study, overhear = overhear, insight = insight,
     sets = sets, collections = collections, regalia = regalia, count = count,
     efficiencyBonus = efficiencyBonus, omen = omen,

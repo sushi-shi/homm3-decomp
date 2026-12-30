@@ -8,7 +8,7 @@
     "events": {
       "HeroFights": {"rule": "machine_skills.inspectMachines", "priority": 5000},
       "HeroFought": {"rule": "machine_skills.repairs", "priority": -500},
-      "Description": "machine_skills.repairHint"
+      "Configuring": {"rule": "machine_skills.repairHint", "priority": -10000}
     },
     "attributes": ["cost", "duration"],
     "bindings": [
@@ -116,10 +116,12 @@
     },
     "definitions": {"rules": {"extraMachines": 1}},
     "events": {
-      "Configuring": "machine_profiles.prices",
+      "Configuring": [
+        "machine_profiles.prices",
+        {"rule": "machine_profiles.weapons", "priority": -1000},
+        {"rule": "machine_profiles.fieldHint", "priority": -10000}
+      ],
       "Stepping": "machine_profiles.haul",
-      "Creature": "machine_profiles.weapons",
-      "Description": "machine_profiles.fieldHint",
       "Damaging": {"rule": "machine_combat.critical", "when": {"ranged": true, "estimate": false}}
     },
     "attributes": ["cost", "chance"],
@@ -165,7 +167,7 @@
     "events": {
       "Warfare": "machine_skills.warfare",
       "HeroLevel": "machine_skills.offer",
-      "Description": "machine_skills.skillName"
+      "Configuring": {"rule": "machine_skills.skillName", "priority": -10000}
     }
   }
 }

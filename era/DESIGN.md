@@ -77,7 +77,7 @@ cannot change anything.
 
 | Scenario and time | When |
 | --- | --- |
-| `Configuring` | The switches and limits of the engine are set. There is no map yet. Also after a load |
+| `Configuring` | The switches and limits of the engine are set, and the rows and texts of its tables. There is no map yet. Also after a load |
 | `MapRead` | The map is read and nothing on it is drawn |
 | `SetupReady` | Everybody has heroes and towns. The last moment to ask how to play |
 | `MapPrepared` | The whole map is in place, before the first day |

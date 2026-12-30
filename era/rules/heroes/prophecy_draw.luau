@@ -11,10 +11,9 @@ local faces = table.freeze({words.invertedAce, words.ace, words.page, words.knig
 local suits = table.freeze({words.swords, words.pentacles, words.wands, words.cups})
 local inverted = table.freeze({words.emperor, words.empress, words.magician, words.hermit})
 
-local function describe(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "artifact" and e.id == C.item.cardsOfProphecy then
-        r.text ..= "\n\n" .. words.effect()
-    end
+local function describe(_: E.Configuring, _r: E.ConfiguringResult)
+    local cards = W.game:artifact(C.item.cardsOfProphecy)
+    if cards then cards.description ..= "\n\n" .. words.effect() end
 end
 
 -- The Fool chooses uniformly among all other orders, including orders

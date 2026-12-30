@@ -50,9 +50,11 @@ local function charges(unit: number): number
     return G.measure("limit", if unit == c.hellBaron then 1 else 0)
 end
 
-local function devilCasts(e: E.Creature, r: E.CreatureResult)
-    local extra = charges(e.id)
-    if extra > 0 then r.casts = math.min(1000, r.casts + extra) end
+local function devilCasts(_: E.Configuring, _r: E.ConfiguringResult)
+    for _, id in ipairs({c.archDevil, c.hellBaron}) do
+        local devil = W.game:creature(id)
+        if devil then devil.casts = math.min(1000, devil.casts + charges(id)) end
+    end
 end
 
 local function sacrifice(devil: W.Stack, donor: W.Stack, computer: boolean): Combat.Offer?
@@ -109,9 +111,10 @@ local offering = Combat.order({
     end,
 })
 
-local function crossbow(e: E.Creature, r: E.CreatureResult)
-    if e.id == c.marksman then
-        r.maxDamage = G.measure("power", r.maxDamage, {low = r.minDamage, high = 1000})
+local function crossbow(_: E.Configuring, _r: E.ConfiguringResult)
+    local marksman = W.game:creature(c.marksman)
+    if marksman then
+        marksman.maxDamage = G.measure("power", marksman.maxDamage, {low = marksman.minDamage, high = 1000})
     end
 end
 
@@ -155,19 +158,15 @@ local function pierce(e: E.Attacked, _: E.AttackedResult)
     if rear and rear.alive then archer:splash(rear, math.max(1, e.base // 2), true) end
 end
 
-local function boltHint(e: E.Description, r: E.DescriptionResult)
+local function boltHint(_: E.Configuring, _r: E.ConfiguringResult)
     local text = T.piercing_shot
-    if e.id == c.archer then
-        if e.kind == "singular" then
-            r.text = text.singular()
-        elseif e.kind == "plural" then
-            r.text = text.plural()
-        elseif e.kind == "creature" then
-            r.text = text.crossbow()
-        end
-    elseif e.id == c.marksman and e.kind == "creature" then
-        r.text = text.marksman()
+    local archer, marksman = W.game:creature(c.archer), W.game:creature(c.marksman)
+    if archer then
+        archer.ability = text.crossbow()
+        archer.name = text.singular()
+        archer.plural = text.plural()
     end
+    if marksman then marksman.ability = text.marksman() end
 end
 
 return table.freeze({

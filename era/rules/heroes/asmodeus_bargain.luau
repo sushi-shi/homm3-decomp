@@ -9,16 +9,18 @@ local W = require("../api/world")
 local hourglass = C.item.hourglassOfTheEvilHour
 local text = T.hourglass
 
-local function relic(e: E.Artifact, r: E.ArtifactResult)
-    if e.id ~= hourglass then return end
-    r.cost = G.measure("cost", r.cost, { high = 1000000 })
-    r.rarity = 2
+local function relic(_: E.Configuring, _r: E.ConfiguringResult)
+    local artifact = W.game:artifact(hourglass)
+    if not artifact then return end
+    artifact.price = G.measure("cost", artifact.price, { high = 1000000 })
+    artifact.quality = 2
 end
 
-local function describe(e: E.Description, r: E.DescriptionResult)
-    if e.id ~= hourglass then return end
-    if e.kind == "artifactName" then r.text = text.name() end
-    if e.kind == "artifact" then r.text = text.effect({ artifact = text.name() }) end
+local function describe(_: E.Configuring, _r: E.ConfiguringResult)
+    local artifact = W.game:artifact(hourglass)
+    if not artifact then return end
+    artifact.name = text.name()
+    artifact.description = text.effect({ artifact = text.name() })
 end
 
 local skill, spell = C.skill, C.spell

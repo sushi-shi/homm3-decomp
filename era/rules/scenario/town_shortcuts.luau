@@ -139,11 +139,8 @@ local function vortexRate(): number
     return G.measure("power", 100)
 end
 
-local function vortexDescription(e: E.Description, r: E.DescriptionResult)
-    local dungeon, vortex = 5, 21
-    if e.kind == "building" and e.id == dungeon and e.subject == vortex then
-        r.text = T.manual_vortex.capacity({rate = vortexRate()})
-    end
+local function vortexDescription(_: E.Configuring, _r: E.ConfiguringResult)
+    W.game.rules:setBuildingText(C.faction.dungeon, 21, T.manual_vortex.capacity({rate = vortexRate()}))
 end
 
 -- The charge waits for a person's choice. The computer takes it by itself.

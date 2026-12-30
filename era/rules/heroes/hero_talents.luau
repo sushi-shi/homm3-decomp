@@ -42,12 +42,12 @@ local function growth(e: E.TroopStats, r: E.TroopStatsResult)
     if not creature:is(C.trait.machine) then r.speed += 1 end
 end
 
-local function troops(e: E.Description, r: E.DescriptionResult)
-    if e.kind ~= "specialty" or e.ability ~= specialty.troops then return end
+local function troops(_: E.Configuring, _r: E.ConfiguringResult)
     local attack = attackPoints(5)
     local bonus = {attack = attack, defense = 5 - attack}
-    local text = T.creature_specialists
-    r.text = if e.subject == unit.ballista then text.ballista(bonus) else text.troops(bonus)
+    local text, rules = T.creature_specialists, W.game.rules
+    rules:describeSpecialty(specialty.troops, -1, text.troops(bonus))
+    rules:describeSpecialty(specialty.troops, unit.ballista, text.ballista(bonus))
 end
 
 local function damageBoost(tier: number): number

@@ -4,8 +4,9 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
 
-local function creature(e: E.Creature, r: E.CreatureResult)
-    if e.id == C.creature.darknessDragon then r.returnAfterAttack = true end
+local function creature(_: E.Configuring, _r: E.ConfiguringResult)
+    local dragon = W.game:creature(C.creature.darknessDragon)
+    if dragon then dragon:grant(C.trait.returns, true) end
 end
 
 -- Several tents heal together. Medicine works out the whole range itself.

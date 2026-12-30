@@ -22,7 +22,7 @@
     "events": {
       "Champion": "hero_talents.elementals",
       "TroopStats": {"rule": "hero_talents.growth", "priority": 100},
-      "Description": "hero_talents.troops"
+      "Configuring": {"rule": "hero_talents.troops", "priority": -10000}
     },
     "attributes": ["power"],
     "bindings": [
@@ -38,7 +38,7 @@
     "events": {
       "LevelGained": "hero_education.award",
       "HeroesMeet": "hero_education.meet",
-      "Description": "hero_education.tutoringText"
+      "Configuring": {"rule": "hero_education.tutoringText", "priority": -10000}
     },
     "attributes": ["reward", "power"],
     "bindings": [
@@ -61,7 +61,7 @@
       ],
       "MapRules": "hero_sailing.travel",
       "SailingSkill": "hero_sailing.school",
-      "Description": "hero_sailing.describe"
+      "Configuring": {"rule": "hero_sailing.describe", "priority": -10000}
     },
     "attributes": ["duration", "power"],
     "bindings": [
@@ -118,7 +118,7 @@
     },
     "events": {
       "LevelGained": "hero_education.eagle",
-      "Description": "hero_education.eagleText"
+      "Configuring": {"rule": "hero_education.eagleText", "priority": -10000}
     },
     "attributes": ["limit"],
     "bindings": [
@@ -131,7 +131,7 @@
       "granted": "Learning grants +1 {stat}.",
       "skill": "Each level brings a {chance} chance of an extra primary skill point."
     },
-    "events": {"LevelGained": "hero_education.learn", "Description": "hero_education.learningText"},
+    "events": {"LevelGained": "hero_education.learn", "Configuring": {"rule": "hero_education.learningText", "priority": -10000}},
     "attributes": ["chance"],
     "bindings": [
       {"rule":"heroes_rates.learning","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]}
@@ -143,7 +143,7 @@
       "discovery": "{hero} discovers a new spell through weekly research.",
       "skill": "Each week a Scholar with a spellbook has a {chance} chance to discover an unknown spell up to level {level:int} if Wisdom permits."
     },
-    "events": {"TurnStarted": {"rule": "hero_education.research", "priority": 12300}, "Description": "hero_education.scholarText"},
+    "events": {"TurnStarted": {"rule": "hero_education.research", "priority": 12300}, "Configuring": {"rule": "hero_education.scholarText", "priority": -10000}},
     "attributes": ["chance", "limit"],
     "bindings": [
       {"rule":"heroes_rates.research","at":[{"on":"attribute","stat":"chance","allow":{"add":true}}]},

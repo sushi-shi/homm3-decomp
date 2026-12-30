@@ -73,9 +73,10 @@ int currentCampaignId();
 // Shows a hero with two other .pcx files until the scenario ends.
 bool portray(int id, const char* smallName, const char* largeName);
 bool beginScenario(bool loading, const std::string& savedChoice = std::string());
+// The rules write into the tables on Configuring. The engine keeps the rows of
+// before and finishes them afterwards.
+void keepTraits();
 void configureTraits();
-void lateClasses();
-void describeArtifact(int id);
 const char* plainSkillName(int id);
 // Borrowed until the corresponding game or menu closes.
 const char* providerId(const char* role);

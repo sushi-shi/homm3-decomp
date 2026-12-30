@@ -222,7 +222,7 @@
         {"rule": "assassin_company.orders", "priority": -100,
          "when": {"screen": "hero", "item": "portrait", "right": false, "shift": true}}
       ],
-      "Description": "patrol_routes.describe"
+      "Configuring": {"rule": "patrol_routes.describe", "priority": -10000}
     },
     "attributes": ["limit", "duration", "reward"], "media": "wog",
     "bindings": [

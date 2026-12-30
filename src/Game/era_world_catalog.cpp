@@ -10,8 +10,11 @@
 #include "era_creatures.h"
 #include "era_gear.h"
 #include "era_hooks.h"
+#include "era_battle_hooks.h"
 #include "era_landmarks.h"
 #include "era_options.h"
+#include "era_relics.h"
+#include "era_rules.h"
 #include "era_sale.h"
 #include "era_skills.h"
 #include "era_store.h"
@@ -95,6 +98,22 @@ static int change(Call& c, const char* column, i32& cell, int low, int high)
     return Done;
 }
 
+// The row of the scenario, which nothing saves: Configuring comes again.
+static int row(Call& c, i32& cell, int low, int high)
+{
+    if (c.args[0] < low || c.args[0] > high)
+        return fault(c, "the value is out of range");
+    if (!beingConfigured())
+        return refuse(c, "only Configuring can write into the table");
+    cell = c.args[0];
+    return Done;
+}
+
+static int text(Call& c, int kind, int rank = 0)
+{
+    return rewrite(kind, c.id, rank, c.text ? c.text : "") ? Done : refuse(c, "the text is too long");
+}
+
 static void restore(const char* column, int id, i32& cell)
 {
     const int saved = Store::get(column, Store::ScopeRow, id);
@@ -174,8 +193,28 @@ void restoreCatalog()
 int creatureId(TCreatureTypeTraits&, Call& c) { return number(c, c.id); }
 int creatureName(TCreatureTypeTraits& self, Call& c) { return words(c, self.m_name); }
 int creaturePlural(TCreatureTypeTraits& self, Call& c) { return words(c, self.m_plural_name); }
+int creatureNameSet(TCreatureTypeTraits&, Call& c) { return text(c, TextUnit); }
+int creaturePluralSet(TCreatureTypeTraits&, Call& c) { return text(c, TextUnits); }
+int creatureAbility(TCreatureTypeTraits&, Call& c) { return words(c, tableText(TextAbility, c.id)); }
+int creatureAbilitySet(TCreatureTypeTraits&, Call& c) { return text(c, TextAbility); }
 int creatureFaction(TCreatureTypeTraits& self, Call& c) { return number(c, self.townType); }
+int creatureFactionSet(TCreatureTypeTraits& self, Call& c)
+{
+    i32 town;
+    const int answer = row(c, town, -1, kNumTownTypes - 1);
+    if (answer == Done)
+        self.townType = TTownType(town);
+    return answer;
+}
 int creatureTier(TCreatureTypeTraits& self, Call& c) { return number(c, self.level + 1); }
+int creatureTierSet(TCreatureTypeTraits& self, Call& c)
+{
+    i32 tier;
+    const int answer = row(c, tier, 1, 10);
+    if (answer == Done)
+        self.level = tier - 1;
+    return answer;
+}
 int creatureUpgrade(TCreatureTypeTraits&, Call& c)
 {
     const int next = gpGame->get_upgraded_creature_type(TCreatureType(c.id));
@@ -198,6 +237,38 @@ int creatureMinDamage(TCreatureTypeTraits& self, Call& c) { return number(c, sel
 int creatureMaxDamage(TCreatureTypeTraits& self, Call& c) { return number(c, self.damageHighBound); }
 int creatureHealth(TCreatureTypeTraits& self, Call& c) { return number(c, self.hitPoints); }
 int creatureSpeed(TCreatureTypeTraits& self, Call& c) { return number(c, self.speed); }
+int creatureAttackSet(TCreatureTypeTraits& self, Call& c) { return row(c, self.attackSkill, 0, 1000); }
+int creatureDefenseSet(TCreatureTypeTraits& self, Call& c) { return row(c, self.defenseSkill, 0, 1000); }
+int creatureMinDamageSet(TCreatureTypeTraits& self, Call& c) { return row(c, self.damageLowBound, 0, 1000); }
+int creatureMaxDamageSet(TCreatureTypeTraits& self, Call& c) { return row(c, self.damageHighBound, 0, 1000); }
+int creatureSpeedSet(TCreatureTypeTraits& self, Call& c) { return row(c, self.speed, 0, 1000); }
+int creatureShotsSet(TCreatureTypeTraits& self, Call& c) { return row(c, self.numShots, 0, 1000); }
+int creatureCastsSet(TCreatureTypeTraits& self, Call& c) { return row(c, self.m_numSpells, 0, 1000); }
+int creatureBandLowSet(TCreatureTypeTraits& self, Call& c) { return row(c, self.wanderingLow, 0, 1000000); }
+int creatureBandHighSet(TCreatureTypeTraits& self, Call& c) { return row(c, self.wanderingHigh, 0, 1000000); }
+int creatureFightValueSet(TCreatureTypeTraits& self, Call& c) { return row(c, self.baseFightValue, 0, 1000000); }
+int creatureWorthSet(TCreatureTypeTraits& self, Call& c) { return row(c, self.AI_value, 0, 1000000); }
+
+int creatureSetCost(TCreatureTypeTraits& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= NUM_RESOURCES || c.args[1] < 0 || c.args[1] > 1000000)
+        return fault(c, "expected a resource and a price up to 1000000");
+    if (!beingConfigured())
+        return refuse(c, "only Configuring can write into the table, see raiseCost");
+    self.cost[c.args[0]] = c.args[1];
+    return Done;
+}
+
+int creatureHordeGrowth(TCreatureTypeTraits& self, Call& c) { return number(c, self.horde_growth_rate); }
+int creatureHordeGrowthSet(TCreatureTypeTraits& self, Call& c)
+{
+    i32 growth;
+    const int answer = row(c, growth, 0, 1000);
+    if (answer == Done)
+        self.horde_growth_rate = short(growth);
+    return answer;
+}
+
 int creatureNativeUpgrade(TCreatureTypeTraits&, Call& c)
 {
     const int better = UpgradedCreatureType(TCreatureType(c.id));
@@ -252,7 +323,17 @@ int creatureGrant(TCreatureTypeTraits& self, Call& c)
     static const unsigned lasting = creatureFlyingArmy | creatureHasExtendedAttack | creatureAlive |
         creatureImmuneToMindSpells | creatureNoMeleePenalty | creatureImmuneToFireSpells | creatureTwoAttacks |
         creatureFreeAttack | creatureNoMorale | creatureUndead | creatureMultiHeaded;
+    // Shape and kind belong to the row of the scenario.
+    static const unsigned shape = creatureDoubleWide | creatureShootingArmy | creatureKing1 | creatureDragon;
     const unsigned bit = unsigned(c.args[0]) < 32 ? 1u << c.args[0] : 0;
+    if (beingConfigured() && c.args[0] == TraitReturns) {
+        flyBack(c.id, c.args[1] != 0);
+        return Done;
+    }
+    if (beingConfigured() && (bit & (lasting | shape))) {
+        self.attributes = c.args[1] ? self.attributes | bit : self.attributes & ~bit;
+        return Done;
+    }
     if (!(bit & lasting))
         return refuse(c, "only a stack in a battle can have this trait");
     const unsigned changed = Store::get(creatureTraitColumn, Store::ScopeRow, c.id) | bit;
@@ -299,6 +380,8 @@ int creatureWorth(TCreatureTypeTraits& self, Call& c) { return number(c, self.AI
 
 int creatureHealthSet(TCreatureTypeTraits& self, Call& c)
 {
+    if (beingConfigured())
+        return row(c, self.hitPoints, 1, 1000000);
     // Save the lasting part. What the week adds lies on top of it.
     if (c.args[0] < 1 || c.args[0] > 1000000)
         return fault(c, "the value is out of range");
@@ -378,6 +461,8 @@ int creatureWanders(TCreatureTypeTraits&, Call& c) { return number(c, hasTemplat
 int creatureGrowth(TCreatureTypeTraits& self, Call& c) { return number(c, self.growthRate); }
 int creatureGrowthSet(TCreatureTypeTraits& self, Call& c)
 {
+    if (beingConfigured())
+        return row(c, self.growthRate, 0, 1000);
     // Save the lasting part. What the week adds lies on top of it.
     const int week = weekGrowth(c.id);
     if (c.args[0] < 0 || c.args[0] > 1000)
@@ -392,7 +477,88 @@ int creatureGrowthSet(TCreatureTypeTraits& self, Call& c)
 
 int artifactId(TArtifactTraits&, Call& c) { return number(c, c.id); }
 int artifactName(TArtifactTraits& self, Call& c) { return words(c, self.m_name); }
-int artifactText(TArtifactTraits& self, Call& c) { return words(c, self.m_description); }
+int artifactNameSet(TArtifactTraits&, Call& c) { return text(c, TextArtifactName); }
+int artifactDescription(TArtifactTraits&, Call& c) { return words(c, tableText(TextArtifact, c.id)); }
+int artifactDescriptionSet(TArtifactTraits&, Call& c) { return text(c, TextArtifact); }
+int artifactPriceSet(TArtifactTraits& self, Call& c) { return row(c, self.m_cost, 0, 1000000); }
+
+int artifactKind(TArtifactTraits& self, Call& c) { return number(c, self.m_allowableSlotMask); }
+int artifactKindSet(TArtifactTraits& self, Call& c) { return row(c, self.m_allowableSlotMask, 1, 14); }
+
+// What the engine does for the bearer, if anybody can wear the artifact.
+static ArtifactEffects* effectsOf(Call& c, int& answer)
+{
+    ArtifactEffects* effects = beingConfigured() ? artifactEffects(c.id) : NULL;
+    answer = effects ? Done : refuse(c, "only Configuring can give this to an artifact, and only if it can be worn");
+    return effects;
+}
+
+int artifactStrengthen(TArtifactTraits&, Call& c)
+{
+    int answer;
+    if (unsigned(c.args[0]) >= kNumPrimarySkills)
+        return fault(c, "a primary skill is 0 to 3");
+    if (ArtifactEffects* effects = effectsOf(c, answer)) {
+        int& bonus = effects->primary[c.args[0]];
+        bonus = max(-20, min(20, bonus + max(-40, min(40, c.args[1]))));
+    }
+    return answer;
+}
+
+int artifactLend(TArtifactTraits&, Call& c)
+{
+    int answer;
+    if (unsigned(c.args[0]) >= kNumSpells)
+        return fault(c, "unknown spell");
+    if (effectsOf(c, answer))
+        lendSpell(c.id, c.args[0]);
+    return answer;
+}
+
+int artifactFreeAttack(TArtifactTraits&, Call& c)
+{
+    const ArtifactEffects* effects = artifactEffects(c.id);
+    return number(c, effects && effects->freeAttack);
+}
+
+int artifactFreeAttackSet(TArtifactTraits&, Call& c)
+{
+    int answer;
+    if (ArtifactEffects* effects = effectsOf(c, answer))
+        effects->freeAttack = c.args[0] != 0;
+    return answer;
+}
+
+int artifactPackIncome(TArtifactTraits&, Call& c)
+{
+    const ArtifactEffects* effects = artifactEffects(c.id);
+    return number(c, effects && effects->packIncome);
+}
+
+int artifactPackIncomeSet(TArtifactTraits&, Call& c)
+{
+    int answer;
+    if (ArtifactEffects* effects = effectsOf(c, answer))
+        effects->packIncome = c.args[0] != 0;
+    return answer;
+}
+
+int artifactSpare(TArtifactTraits&, Call& c)
+{
+    const ArtifactEffects* effects = artifactEffects(c.id);
+    return number(c, effects ? effects->spare : int(SpareAnywhere));
+}
+
+int artifactSpareSet(TArtifactTraits&, Call& c)
+{
+    int answer;
+    if (unsigned(c.args[0]) > SpareForAll)
+        return fault(c, "expected 0 to 2");
+    if (ArtifactEffects* effects = effectsOf(c, answer))
+        effects->spare = c.args[0];
+    return answer;
+}
+
 int artifactGoal(TArtifactTraits&, Call& c) { return number(c, wantedArtifact(c.id)); }
 int artifactBanned(TArtifactTraits&, Call& c) { return number(c, visitArtifactBan(c.id)); }
 int artifactPrice(TArtifactTraits& self, Call& c) { return number(c, self.m_cost); }
@@ -429,7 +595,7 @@ int artifactQuality(TArtifactTraits& self, Call& c)
 int artifactQualitySet(TArtifactTraits& self, Call& c)
 {
     i32 quality;
-    const int answer = change(c, artifactQualityColumn, quality, 0, 4);
+    const int answer = beingConfigured() ? row(c, quality, 0, 4) : change(c, artifactQualityColumn, quality, 0, 4);
     if (answer == Done)
         self.m_class = 1 << quality;
     return answer;
@@ -438,6 +604,50 @@ int artifactQualitySet(TArtifactTraits& self, Call& c)
 // ----------------------------------------------------------------- Skill
 
 int skillId(const TSSkillTraits&, Call& c) { return number(c, c.id); }
+int skillName(const TSSkillTraits&, Call& c) { return words(c, tableText(TextSkill, c.id)); }
+int skillNameSet(const TSSkillTraits&, Call& c) { return text(c, TextSkill); }
+int skillText(const TSSkillTraits&, Call& c)
+{
+    return c.args[0] >= 1 && c.args[0] <= 5 ? words(c, tableText(TextSkill, c.id, c.args[0])) : fault(c, "a rank is 1 to 5");
+}
+int skillSetText(const TSSkillTraits&, Call& c)
+{
+    return c.args[0] >= 1 && c.args[0] <= 5 ? text(c, TextSkill, c.args[0]) : fault(c, "a rank is 1 to 5");
+}
+
+int rulesBuildingText(Call& c)
+{
+    const int place = c.args[1] - SPECIAL_BUILDING_ID;
+    return unsigned(c.args[0]) < kNumTownTypes && unsigned(place) < 11 ? words(c, tableText(TextBuilding, c.args[0], place))
+        : fault(c, "expected a faction and a special building");
+}
+
+int rulesSetBuildingText(Call& c)
+{
+    const int place = c.args[1] - SPECIAL_BUILDING_ID;
+    if (unsigned(c.args[0]) >= kNumTownTypes || unsigned(place) >= 11)
+        return fault(c, "expected a faction and a special building");
+    return rewrite(TextBuilding, c.args[0], place, c.text ? c.text : "") ? Done : refuse(c, "the text is too long");
+}
+
+int rulesDescribeSpecialty(Call& c)
+{
+    if (!beingConfigured())
+        return refuse(c, "only Configuring can write into the table");
+    return describeSpecialty(c.args[0], c.args[1], c.text ? c.text : "") ? Done : refuse(c, "the text is too long");
+}
+
+int rulesAddSet(Call& c)
+{
+    if (!findArtifact(c.args[0]))
+        return fault(c, "this game lacks the artifact");
+    for (int i = 0; i < c.listc; ++i)
+        if (!findArtifact(c.list[i]))
+            return fault(c, "this game lacks one of the parts");
+    return beingConfigured() && addRecipe(c.args[0], c.list, c.listc) ? Done
+        : refuse(c, "the parts do not fit on a body, a part belongs to another set, or there are too many sets");
+}
+
 int skillBanned(const TSSkillTraits&, Call& c) { return number(c, gpGame->m_ssDisabled[c.id]); }
 
 // ----------------------------------------------------------------- Spell

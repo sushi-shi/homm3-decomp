@@ -95,10 +95,13 @@ local function order(def: Order)
         found.act(e.battle)
     end
 
-    local function describe(e: E.Description, r: E.DescriptionResult)
-        if e.kind ~= "creature" or not table.find(def.units, e.id) then return end
-        local hint = def.hint(e.id)
-        if hint and hint ~= "" then r.text ..= (if r.text == "" then "" else "\n") .. hint end
+    local function describe(_: E.Configuring, _r: E.ConfiguringResult)
+        for _, id in ipairs(def.units) do
+            local creature, hint = W.game:creature(id), def.hint(id)
+            if creature and hint and hint ~= "" then
+                creature.ability ..= (if creature.ability == "" then "" else "\n") .. hint
+            end
+        end
     end
 
     return table.freeze({propose = propose, perform = perform, simulate = tactical(def.units, def.computer), describe = describe})

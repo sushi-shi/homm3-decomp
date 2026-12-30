@@ -17,8 +17,8 @@ local known = State.object("cover_of_darkness.known")
 -- A player who has been to any of them knows what they are.
 local learned = State.player("cover_of_darkness.learned")
 
-local function shroud(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "building" and e.id == necropolis and e.subject == shroudGenerator then r.text = words.morale() end
+local function shroud(_: E.Configuring, _r: E.ConfiguringResult)
+    W.game.rules:setBuildingText(necropolis, shroudGenerator, words.morale())
 end
 
 local function visit(e: E.Visiting, r: E.VisitingResult)

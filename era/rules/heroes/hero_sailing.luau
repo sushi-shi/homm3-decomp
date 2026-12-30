@@ -4,6 +4,7 @@ local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
 local Chance = require("../api/numbers")
+local W = require("../api/world")
 local specialty = require("./hero_armies").specialty
 local spell = require("./hero_spells").id
 local skill, item = C.skill, C.item
@@ -62,18 +63,18 @@ local function school(e: E.SailingSkill, r: E.SailingSkillResult)
     end
 end
 
-local function describe(e: E.Description, r: E.DescriptionResult)
-    if G.enabled("advanced_classes") then return end
-    local text = T.land_navigation
-    if e.kind == "skill" and e.id == skill.navigation and e.rank ~= 0 then
+local function describe(_: E.Configuring, _r: E.ConfiguringResult)
+    local text, game = T.land_navigation, W.game
+    local navigation = game:skill(skill.navigation)
+    if G.enabled("advanced_classes") or not navigation then return end
+    for rank = 1, 3 do
         local description = text.sailing({
-            bonus = Chance.percentage(e.rank * 50 * navigationRate()), cost = boarding(e.rank), rank = e.rankName,
+            bonus = Chance.percentage(rank * 50 * navigationRate()), cost = boarding(rank), rank = game:rankName(rank),
         })
-        if G.enabled("seamanship") then description ..= "\n" .. text.seamanship({rank = e.rank}) end
-        r.text = description
-    elseif e.kind == "specialty" and e.ability == specialty.secondary and e.subject == skill.navigation then
-        r.text = text.specialty()
+        if G.enabled("seamanship") then description ..= "\n" .. text.seamanship({rank = rank}) end
+        navigation:setText(rank, description)
     end
+    game.rules:describeSpecialty(specialty.secondary, skill.navigation, text.specialty())
 end
 
 return table.freeze({sailing = sailing, board = board, travel = travel, school = school, describe = describe})

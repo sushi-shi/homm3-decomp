@@ -10,8 +10,9 @@ local game = W.game
 local unit = C.creature
 local maxStock = 2147483647
 
-local function valuePits(e: E.Creature, r: E.CreatureResult)
-    if e.id == unit.pitFiend then r.value = math.min(1000000, r.value * 6 // 5) end
+local function valuePits(_: E.Configuring, _r: E.ConfiguringResult)
+    local fiend = game:creature(unit.pitFiend)
+    if fiend then fiend.worth = math.min(1000000, fiend.worth * 6 // 5) end
 end
 
 local demonLine = {[unit.demon] = true, [unit.hornedDemon] = true}

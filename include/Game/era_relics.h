@@ -30,6 +30,21 @@ public:
     ~BattleEquipment();
 };
 
+// What an artifact does by a rule beside its row in the table. The primary
+// skills come on top of its own.
+enum SpareCopies { SpareAnywhere, SpareForPeople, SpareForAll };
+struct ArtifactEffects {
+    int spell;                    // it lends the bearer, -1 for none
+    int primary[4];
+    bool freeAttack, packIncome;
+    int spare;                    // whose second copy goes into the backpack
+};
+// NULL for an artifact that nobody can wear.
+ArtifactEffects* artifactEffects(int id);
+void lendSpell(int id, int spell);
+// A new set. False if it does not fit on a body or there is no place for it.
+bool addRecipe(int product, const int* parts, int count);
+
 // The old copy goes into the backpack only when the rule for this artifact requires it.
 int duplicateSlot(const hero* who,int item);
 void changeEquipment(hero* who,int slot,const type_artifact& item,bool equip);

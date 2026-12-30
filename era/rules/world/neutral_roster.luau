@@ -7,7 +7,7 @@ local W = require("../api/world")
 local Policy = require("./roster_policy")
 local Settlements = require("./settlements")
 
-local unit, skill, resource = C.creature, C.skill, C.resource
+local unit, skill, resource, trait = C.creature, C.skill, C.resource, C.trait
 local conflux = 8
 
 -- The towns breed the new lines. The old creatures keep their upgrades.
@@ -24,66 +24,74 @@ local function configure(_: E.Configuring, _r: E.ConfiguringResult)
     end
 end
 
-local function messenger(e: E.Creature, r: E.CreatureResult)
-    local air = e.id == unit.airMessenger
-    local griffin = e.original[if air then unit.royalGriffin else unit.griffin]
-    r.fight = griffin.fight
-    r.value = griffin.value
-    r.growth = griffin.growth
-    r.horde = griffin.horde
-    r.speed = if air then 8 else 5
-    r.attack = if air then 10 else 8
-    r.defense = 8
-    r.minDamage = if air then 4 else 3
-    r.maxDamage = if air then 6 else 5
-    r.flying = air
-    r.mindImmune = false
-    r.wide = false
-    r.breath = false
-    r.around = false
-    r.shooter = false
-    r.king = false
-end
-
-local function traits(e: E.Creature, r: E.CreatureResult)
-    if not Policy.neutralTown() then return end
-    for level, line in ipairs(Settlements.lines) do
-        if e.id ~= line.basic and e.id ~= line.elite then continue end
-        r.town = conflux
-        r.tier = level - 1
-        if level ~= 3 then
-            r.growth = G.measure("growth", r.growth, {rank = level, creature = e.id, low = 1, high = 255})
-        end
-
-        -- Morning training makes Rogues cost the same as Halflings.
-        local shared = level == 1 and G.enabled("masters_of_life")
-        if shared or e.id == unit.rogue or level == 3 or level == 7 then
-            r.cost[resource.gold] = G.measure("cost", r.cost[resource.gold], {
-                rank = if shared or e.id == line.basic then 1 else 2,
-                level = level, resource = resource.gold, creature = e.id, high = 1000000,
-            })
-        end
-        if level == 3 then
-            messenger(e, r)
-        elseif e.id == unit.gorynych then
-            r.cost[resource.mercury] = 1
-        elseif e.id == unit.rustDragon then
-            r.minDamage = 30
-            r.speed = 15
-            r.cost[resource.mercury] = 5
-            r.cost[resource.sulfur] = 0
-            local dragon = e.original[unit.blackDragon]
-            r.fight = G.measure("power", dragon.fight, {high = 1000000})
-            r.value = G.measure("power", dragon.value, {high = 1000000})
-        end
-        return
+-- The messengers of the third dwelling breed and count like Griffins.
+local function messenger(creature: W.Creature)
+    local air = creature.id == unit.airMessenger
+    local griffin = W.game:creature(if air then unit.royalGriffin else unit.griffin)
+    if griffin then
+        creature.fightValue = griffin.fightValue
+        creature.worth = griffin.worth
+        creature.growth = griffin.growth
+        creature.hordeGrowth = griffin.hordeGrowth
+    end
+    creature.speed = if air then 8 else 5
+    creature.attack = if air then 10 else 8
+    creature.defense = 8
+    creature.minDamage = if air then 4 else 3
+    creature.maxDamage = if air then 6 else 5
+    creature:grant(trait.flying, air)
+    for _, id in ipairs({trait.mindImmune, trait.wide, trait.breath, trait.manyHeads, trait.shooter, trait.king1}) do
+        creature:grant(id, false)
     end
 end
 
-local function describe(e: E.Description, r: E.DescriptionResult)
-    if e.kind ~= "creature" then return end
-    if e.id == unit.fireMessenger then r.text = T.neutral_town.fireMessenger()
-    elseif e.id == unit.airMessenger then r.text = T.neutral_town.airMessenger() end
+local function settle(creature: W.Creature, level: number, basic: boolean)
+    local id = creature.id
+    creature.faction = conflux
+    creature.tier = level
+    if level ~= 3 then
+        creature.growth = G.measure("growth", creature.growth, {rank = level, creature = id, low = 1, high = 255})
+    end
+
+    -- Morning training makes Rogues cost the same as Halflings.
+    local shared = level == 1 and G.enabled("masters_of_life")
+    if shared or id == unit.rogue or level == 3 or level == 7 then
+        creature:setCost(resource.gold, G.measure("cost", creature:cost(resource.gold), {
+            rank = if shared or basic then 1 else 2,
+            level = level, resource = resource.gold, creature = id, high = 1000000,
+        }))
+    end
+    if level == 3 then
+        messenger(creature)
+    elseif id == unit.gorynych then
+        creature:setCost(resource.mercury, 1)
+    elseif id == unit.rustDragon then
+        creature.minDamage = 30
+        creature.speed = 15
+        creature:setCost(resource.mercury, 5)
+        creature:setCost(resource.sulfur, 0)
+        local dragon = W.game:creature(unit.blackDragon)
+        if dragon then
+            creature.fightValue = G.measure("power", dragon.fightValue, {high = 1000000})
+            creature.worth = G.measure("power", dragon.worth, {high = 1000000})
+        end
+    end
+end
+
+local function traits(_: E.Configuring, _r: E.ConfiguringResult)
+    if not Policy.neutralTown() then return end
+    for level, line in ipairs(Settlements.lines) do
+        for _, id in ipairs({line.basic, line.elite}) do
+            local creature = W.game:creature(id)
+            if creature then settle(creature, level, id == line.basic) end
+        end
+    end
+end
+
+local function describe(_: E.Configuring, _r: E.ConfiguringResult)
+    local fire, air = W.game:creature(unit.fireMessenger), W.game:creature(unit.airMessenger)
+    if fire then fire.ability = T.neutral_town.fireMessenger() end
+    if air then air.ability = T.neutral_town.airMessenger() end
 end
 
 local function recruits(e: E.HeroTroops, r: E.HeroTroopsResult)

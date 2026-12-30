@@ -47,6 +47,7 @@
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
+#include <string>
 #include <vector>
 
 // The game loads the English names and statistics into these tables once.
@@ -65,13 +66,9 @@ const CreatureCombat& combatTraits(int id)
 }
 
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
-void itemEffects(int id, const ArtifactResult& effects);
-void configureRecipes();
 void resetRecipes();
 static TCreatureTypeTraits* g_originalCreatures;
 static TArtifactTraits* g_originalArtifacts;
-static unsigned char s_lateClass[kNumArtifactTypes];
-static const char* s_lateName[kNumArtifactTypes];
 
 struct TextChange {
     const char** target;
@@ -81,17 +78,11 @@ struct TextChange {
 };
 static TextChange* g_textChanges;
 
-// By now the game has filled the Seer texts and assigned the monster loot.
-// Later visits see the new labels, but the requests keep their original wording.
-void lateClasses()
-{
-    for (int i = 0; i < kNumArtifactTypes; ++i) {
-        if (s_lateClass[i])
-            artifactTable[i].m_class = s_lateClass[i];
-        if (s_lateName[i])
-            artifactTable[i].m_name = s_lateName[i];
-    }
-}
+struct SpecialtyText {
+    int kind, subject;
+    std::string text;
+};
+static std::vector<SpecialtyText> s_specialtyTexts;
 
 void restoreTraits()
 {
@@ -107,8 +98,7 @@ void restoreTraits()
         delete[] entry->replacement;
         delete entry;
     }
-    memset(s_lateClass, 0, sizeof(s_lateClass));
-    memset(s_lateName, 0, sizeof(s_lateName));
+    s_specialtyTexts.clear();
     if (g_originalArtifacts) {
         memcpy(artifactTable, g_originalArtifacts, sizeof(artifactTable));
         delete[] g_originalArtifacts;
@@ -154,7 +144,7 @@ const char* offerText(int offer)
     return skillDescription(offeredSkill(offer),offeredRank(offer));
 }
 
-static void replaceText(const char*& target, const char* text, const char** deferred = NULL)
+static void replaceText(const char*& target, const char* text)
 {
     TextChange* entry = new TextChange;
     entry->target = &target;
@@ -163,39 +153,71 @@ static void replaceText(const char*& target, const char* text, const char** defe
     strcpy(entry->replacement, text);
     entry->previous = g_textChanges;
     g_textChanges = entry;
-    if (deferred)
-        *deferred = entry->replacement;
-    else
-        target = entry->replacement;
+    target = entry->replacement;
 }
 
-static void description(const char*& target, int kind, int id, int rank = 0,
-                        int ability = -1, int subject = -1)
+// The old callers copy a label into a buffer of fixed width. Names and
+// descriptions of artifacts go only into gText, dialogs and events.
+static const char** textCell(int kind, int id, int rank, unsigned& longest)
 {
-    Description e = { kind, id, rank, ability, subject, gpGame ? gpGame->sSetup.difficulty : 0 };
-    if ((kind == 2 || kind == 9) && rank >= 1 && rank <= 5) {
-        const char* name = rankName(rank);
-        if (name)
-            strncpy(e.rankName, name, sizeof(e.rankName)-1);
+    longest = 511;
+    switch (kind) {
+    case TextAbility:
+        return &creatureTable[id].special_ability;
+    case TextUnit:
+        longest = 39;
+        return &creatureTable[id].m_name;
+    case TextUnits:
+        longest = 39;
+        return &creatureTable[id].m_plural_name;
+    case TextArtifact:
+        longest = 639;
+        return &artifactTable[id].m_description;
+    case TextArtifactName:
+        longest = 63;
+        return &artifactTable[id].m_name;
+    case TextSkill:
+        if (!rank) {
+            longest = 39;
+            return &aSecSkillTable[id].m_name;
+        }
+        // The higher ranks have texts of their own beside the three rows.
+        return rank > kNumMasteries ? &s_masterSkills[id][rank - 4] : &aSecSkillTable[id].m_levelDescriptions[rank - 1];
+    case TextBuilding:
+        return &gBuildingInfoSpecial[id][rank];
     }
-    DescriptionResult r = { {0}, 0 };
-    const char* source = target ? target : "";
-    if (strlen(source) >= sizeof(r.text))
-        return;
-    strcpy(r.text, source);
-    if (!emit(e, r) || !strcmp(source, r.text))
-        return;
-    // The existing labels have fixed-width callers. Names and descriptions of
-    // artifacts go only into gText, dialogs and the texts of the events.
-    const unsigned limit = kind == 1 ? 639 : kind == 7 ? 63 :
-        kind == 5 || kind == 6 || (kind == 2 && rank == 0) ? 39 : 511;
-    if (strlen(r.text) > limit) {
-        char text[160];
-        sprintf(text, "Description of kind %d, id %d, rank %d is too long (%d) and stays unchanged", kind, id, rank, strlen(r.text));
-        report(text);
-        return;
-    }
-    replaceText(target, r.text, kind == 7 && r.afterQuests ? &s_lateName[id] : NULL);
+    return NULL;
+}
+
+const char* tableText(int kind, int id, int rank)
+{
+    unsigned longest;
+    const char** cell = textCell(kind, id, rank, longest);
+    return cell && *cell ? *cell : "";
+}
+
+bool rewrite(int kind, int id, int rank, const char* text)
+{
+    unsigned longest;
+    const char** cell = textCell(kind, id, rank, longest);
+    if (!cell || strlen(text) > longest)
+        return false;
+    if (strcmp(text, *cell ? *cell : ""))
+        replaceText(*cell, text);
+    return true;
+}
+
+// The specialties can still change after the rules have spoken.
+bool describeSpecialty(int kind, int subject, const char* text)
+{
+    SpecialtyText one;
+    if (strlen(text) > 511)
+        return false;
+    one.kind = kind;
+    one.subject = subject;
+    one.text = text;
+    s_specialtyTexts.push_back(one);
+    return true;
 }
 
 static bool g_converted[kNumHeroes];
@@ -225,44 +247,19 @@ bool fliesBack(int id)
            (unsigned(id) < kNumCreatureAndSiegeWeaponTypes && s_flyBack[id]);
 }
 
-static void configureCreature(int id)
+void flyBack(int id, bool on)
 {
-    TCreatureTypeTraits& t = creatureTable[id];
-    Creature e = { id, t.level, unitAvailable(eCreatureDiamondDragon) };
-    // Reference prices and growth must be independent of visit order.
-    for (int other = 0; other < kNumCreatureAndSiegeWeaponTypes; ++other) {
-        const TCreatureTypeTraits& source = g_originalCreatures[other];
-        CreatureBase& original = e.original[other];
-        original.fight = source.baseFightValue;
-        original.value = source.AI_value;
-        original.growth = source.growthRate;
-        original.horde = source.horde_growth_rate;
-    }
-    CreatureResult r = { t.townType, t.growthRate, t.baseFightValue, t.AI_value,
-        (t.attributes & creatureAlive) != 0, (t.attributes & creatureNoMorale) == 0,
-        t.hitPoints, t.speed, t.attackSkill, t.defenseSkill, t.damageLowBound,
-        t.damageHighBound, t.numShots, t.m_numSpells };
-    r.undead = (t.attributes & creatureUndead) != 0;
-    r.dragon = (t.attributes & creatureDragon) != 0;
-    r.king = (t.attributes & creatureKing1) != 0;
-    r.tier = t.level;
-    r.horde = t.horde_growth_rate;
-    r.low = t.wanderingLow;
-    r.high = t.wanderingHigh;
-    r.flying = (t.attributes & creatureFlyingArmy) != 0;
-    r.mindImmune = (t.attributes & creatureImmuneToMindSpells) != 0;
-    r.breath = (t.attributes & creatureHasExtendedAttack) != 0;
-    r.shooter = (t.attributes & creatureShootingArmy) != 0;
-    r.noMeleePenalty = (t.attributes & creatureNoMeleePenalty) != 0;
-    r.wide = (t.attributes & creatureDoubleWide) != 0;
-    r.fireImmune = (t.attributes & creatureImmuneToFireSpells) != 0;
-    r.twice = (t.attributes & creatureTwoAttacks) != 0;
-    r.freeAttack = (t.attributes & creatureFreeAttack) != 0;
-    r.around = (t.attributes & creatureMultiHeaded) != 0;
-    int i;
-    for (i = 0; i < NUM_RESOURCES; ++i)
-        r.cost[i] = t.cost[i];
-    if (!emit(e, r) || r.maxDamage < r.minDamage || (!r.hitPoints && t.hitPoints > 0))
+    if (unsigned(id) < kNumCreatureAndSiegeWeaponTypes)
+        s_flyBack[id] = on;
+}
+
+// The combat settings hold for a stack of this creature, also for the arrow
+// towers, whose numbers come from the town.
+static void configureCombat(int id)
+{
+    Creature e = { id };
+    CreatureResult r = {{0}};
+    if (!emit(e, r))
         return;
     // The creature-cast command supplies one live army and one hex.
     // Teleport and Sacrifice need an additional selection.
@@ -272,132 +269,36 @@ static void configureCreature(int id)
         !SpellTargetsASingleArmy(caster.spell, caster.rank)))
         caster.spell = 0;
     s_combatTraits[id] = r.combat;
-    // The keep supplies its own tower stats. It still uses the combat
-    // settings of its creature type when the stack enters the battle.
-    if (id == eCreatureArrowTower)
-        return;
-    for (i = 0; i < NUM_RESOURCES; ++i)
-        t.cost[i] = r.cost[i];
-    t.townType = TTownType(r.town);
-    if (r.undead) t.attributes |= creatureUndead;
-    else t.attributes &= ~creatureUndead;
-    if (r.dragon) t.attributes |= creatureDragon;
-    else t.attributes &= ~creatureDragon;
-    if (r.king) t.attributes |= creatureKing1;
-    else t.attributes &= ~creatureKing1;
-    t.level = r.tier;
-    t.horde_growth_rate = short(r.horde);
-    t.wanderingLow = r.low;
-    t.wanderingHigh = r.high;
-    if (r.flying) t.attributes |= creatureFlyingArmy;
-    else t.attributes &= ~creatureFlyingArmy;
-    if (r.mindImmune) t.attributes |= creatureImmuneToMindSpells;
-    else t.attributes &= ~creatureImmuneToMindSpells;
-    if (r.breath) t.attributes |= creatureHasExtendedAttack;
-    else t.attributes &= ~creatureHasExtendedAttack;
-    if (r.shooter) t.attributes |= creatureShootingArmy;
-    else t.attributes &= ~creatureShootingArmy;
-    if (r.noMeleePenalty) t.attributes |= creatureNoMeleePenalty;
-    else t.attributes &= ~creatureNoMeleePenalty;
-    if (r.wide) t.attributes |= creatureDoubleWide;
-    else t.attributes &= ~creatureDoubleWide;
-    if (r.fireImmune) t.attributes |= creatureImmuneToFireSpells;
-    else t.attributes &= ~creatureImmuneToFireSpells;
-    if (r.twice) t.attributes |= creatureTwoAttacks;
-    else t.attributes &= ~creatureTwoAttacks;
-    if (r.freeAttack) t.attributes |= creatureFreeAttack;
-    else t.attributes &= ~creatureFreeAttack;
-    if (r.around) t.attributes |= creatureMultiHeaded;
-    else t.attributes &= ~creatureMultiHeaded;
-    s_flyBack[id] = r.returnAfterAttack != 0;
-    t.growthRate = r.growth;
-    t.baseFightValue = r.fight;
-    t.AI_value = r.value;
-    if (r.alive) t.attributes |= creatureAlive;
-    else t.attributes &= ~creatureAlive;
-    if (r.morale) t.attributes &= ~creatureNoMorale;
-    else t.attributes |= creatureNoMorale;
-    t.hitPoints = r.hitPoints;
-    t.speed = r.speed;
-    t.attackSkill = r.attack;
-    t.defenseSkill = r.defense;
-    t.damageLowBound = r.minDamage;
-    t.damageHighBound = r.maxDamage;
-    t.numShots = r.shots;
-    t.m_numSpells = r.casts;
+}
+
+void keepTraits()
+{
+    g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
+    memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
+    g_originalArtifacts = new TArtifactTraits[kNumArtifactTypes];
+    memcpy(g_originalArtifacts, artifactTable, sizeof(artifactTable));
 }
 
 void configureTraits()
 {
     int i;
-    g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
-    memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
-    if (handles(onCreature)) {
-        for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
-            if (unitAvailable(i) || (i>=eCreatureCatapult && i<=eCreatureArrowTower))
-                configureCreature(i);
+    for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
+        TCreatureTypeTraits& t = creatureTable[i];
+        if (t.damageHighBound < t.damageLowBound)
+            t.damageHighBound = t.damageLowBound;
+        if (handles(onCreature) && (unitAvailable(i) || (i >= eCreatureCatapult && i <= eCreatureArrowTower)))
+            configureCombat(i);
     }
     configureMachines();
-    if (handles(onArtifact) || handles(onCombination) || handles(onGearRoll) || content("artifacts") ||
-        setting(World::SettingPersistentRanks) != 0) {
-        g_originalArtifacts = new TArtifactTraits[kNumArtifactTypes];
-        memcpy(g_originalArtifacts, artifactTable, sizeof(artifactTable));
-        for (i = 0; i < kNumArtifactTypes; ++i) {
-            TArtifactTraits& t = artifactTable[i];
-            int rarity = 0;
-            while (rarity < 5 && (1 << rarity) != t.m_class)
-                ++rarity;
-            Artifact e = { i };
-            ArtifactResult r = { t.m_cost, rarity, false, t.m_disabled, -1 };
-            if (emit(e, r)) {
-                t.m_cost = r.cost;
-                if (r.rarity < 5 && r.late)
-                    s_lateClass[i] = (unsigned char)(1 << r.rarity);
-                else if (r.rarity < 5)
-                    t.m_class = 1 << r.rarity;
-                t.m_disabled = r.disabled != 0;
-                if (r.slot && t.m_name && t.m_name[0])
-                    t.m_allowableSlotMask = r.slot;
-                itemEffects(i, r);
-            }
-        }
-    }
-    configureRecipes();
     applyArtifactRules();
-    if (!handles(onDescription))
-        return;
-    for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
-        if (unitAvailable(i) || (i>=eCreatureCatapult && i<=eCreatureAmmoCart)) {
-            description(creatureTable[i].special_ability, 0, i);
-            description(creatureTable[i].m_name, 5, i);
-            description(creatureTable[i].m_plural_name, 6, i);
+    for (unsigned n = 0; n < s_specialtyTexts.size(); ++n) {
+        const SpecialtyText& one = s_specialtyTexts[n];
+        for (i = 0; i < kNumHeroes; ++i) {
+            THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[i];
+            if (a.m_type == one.kind && (one.subject < 0 || a.m_subject == one.subject))
+                replaceText(a.m_longText, one.text.c_str());
         }
-    for (i = 0; i < kNumArtifactTypes; ++i) {
-        description(artifactTable[i].m_description, 1, i);
-        description(artifactTable[i].m_name, 7, i);
     }
-    for (i = 0; i < kNumSecSkills; ++i) {
-        description(aSecSkillTable[i].m_name, 2, i);
-        for (int j = 0; j < kNumMasteries; ++j)
-            description(aSecSkillTable[i].m_levelDescriptions[j], 2, i, j + 1);
-        // Extra ranks have separate captions from the three stock rows.
-        for (int rank = 4; rank <= 5; ++rank)
-            description(s_masterSkills[i][rank-4], 9, i, rank);
-    }
-    for (i = 0; i < kNumTownTypes; ++i)
-        for (int slot = 0; slot < 11; ++slot)
-            description(gBuildingInfoSpecial[i][slot], 8, i, 0, 0, SPECIAL_BUILDING_ID + slot);
-    for (i = 0; i < kNumHeroes; ++i) {
-        THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[i];
-        description(a.m_longText, 3, i, 0, a.m_type, a.m_subject);
-    }
-}
-
-// Again after a change of the options, from the text as it stands.
-void describeArtifact(int id)
-{
-    if (handles(onDescription))
-        description(artifactTable[id].m_description, 1, id);
 }
 
 // What a creature can become. `usual` comes from the definitions and holds

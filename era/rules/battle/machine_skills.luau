@@ -51,12 +51,19 @@ local function offer(e: E.HeroLevel, r: E.HeroLevelResult)
     end
 end
 
-local function skillName(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "skill" and e.rank == 0 and member(e.id) then r.text = T.warfare.skill() end
+local function skillName(_: E.Configuring, _r: E.ConfiguringResult)
+    for id = 0, 27 do
+        local skill = if member(id) then W.game:skill(id) else nil
+        if skill then skill.name = T.warfare.skill() end
+    end
 end
 
-local function repairHint(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "skill" and e.rank ~= 0 and member(e.id) then r.text ..= "\n" .. T.field_repairs.hint() end
+local function repairHint(_: E.Configuring, _r: E.ConfiguringResult)
+    for id = 0, 27 do
+        local skill = if member(id) then W.game:skill(id) else nil
+        if not skill then continue end
+        for rank = 1, 3 do skill:setText(rank, skill:text(rank) .. "\n" .. T.field_repairs.hint()) end
+    end
 end
 
 -- Repair the catapult first, then the ballista, cart and tent.
@@ -120,8 +127,9 @@ local function discard(e: E.HeroCommand, r: E.HeroCommandResult)
     end
 end
 
-local function artilleryHint(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "artifact" and e.id == C.item.ballista then r.text = T.opening_artillery.hint() end
+local function artilleryHint(_: E.Configuring, _r: E.ConfiguringResult)
+    local ballista = W.game:artifact(C.item.ballista)
+    if ballista then ballista.description = T.opening_artillery.hint() end
 end
 
 -- One equipped Ballista fires before the first turn, at the most valuable

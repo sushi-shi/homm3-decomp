@@ -30,14 +30,20 @@ local function sidestep(e: E.Damaging, r: E.DamagingResult)
     if e.magic then e.target:show(C.effect.partialBlock) end
 end
 
-local function describe(e: E.Description, r: E.DescriptionResult)
-    if e.kind ~= "creature" then return end
-    if e.id == C.creature.ballista and G.enabled("quiet_shots") then r.text ..= " " .. text.quiet_shots.hint() end
-    if has(e.id, "firstStrike") then r.text ..= " " .. text.first_strike.hint() end
-    if has(e.id, "returnShot") then r.text ..= " " .. text.return_fire.hint() end
-    if has(e.id, "avoidArea") then r.text ..= " " .. text.elusive_halflings.hint() end
-    if has(e.id, "returnAfterAttack") then r.text ..= " " .. text.berserker_flies.returns() end
-    if has(e.id, "freeAttack") then r.text ..= " " .. text.berserker_flies.free() end
+local function describe(_: E.Configuring, _r: E.ConfiguringResult)
+    local ballista = W.game:machine(C.creature.ballista)
+    if ballista and G.enabled("quiet_shots") then ballista.ability ..= " " .. text.quiet_shots.hint() end
+    local function note(tag: string, hint: string)
+        for id = 0, C.creature.dracolich do
+            local creature = if has(id, tag) then W.game:creature(id) else nil
+            if creature then creature.ability ..= " " .. hint end
+        end
+    end
+    note("firstStrike", text.first_strike.hint())
+    note("returnShot", text.return_fire.hint())
+    note("avoidArea", text.elusive_halflings.hint())
+    note("returnAfterAttack", text.berserker_flies.returns())
+    note("freeAttack", text.berserker_flies.free())
 end
 
 return table.freeze({

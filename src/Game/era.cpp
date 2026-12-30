@@ -737,12 +737,14 @@ bool beginScenario(bool loading, const std::string& savedChoice)
         s_ruleGame.start(s_ruleGame.session, unsigned(lastSeed()));
     s_ruleGame.game->settings(s_ruleGame.session, settingValues());
     configureUpgrades();
+    // Keep the tables before the rules change them.
+    pluginTables(false);
+    classTemplates(false);
+    keepTraits();
     configuring(loading);
     ResourceManager::ShowClassPictures(classMedia());
     if (setting(World::SettingWallpapers))
         chooseWallpapers();
-    pluginTables(false);
-    classTemplates(false);
     if (loading)
         mapComplete();
     else
@@ -750,8 +752,6 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     configureOptions();
     configureBalance(loading);
     configureTraits();
-    if (loading)
-        lateClasses();
     configureRoster();
     if (!loading)
         Rules::loadRosterValues();

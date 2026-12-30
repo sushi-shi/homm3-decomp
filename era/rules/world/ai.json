@@ -46,8 +46,8 @@
   "rival_recovery": {
     "events": {
       "HeroLevel": {"rule": "rival_schooling.retrain", "priority": 400},
-      "Creature": "rival_battles.valuePits",
-      "Visited": "rival_battles.passage"
+      "Visited": "rival_battles.passage",
+      "Configuring": {"rule": "rival_battles.valuePits", "priority": -1000}
     },
     "attributes": ["power", "health"],
     "description": "Computer leaders retrain weak skills, recover casualties after computer battles, manage demon sacrifices and break repeated monolith loops.",

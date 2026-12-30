@@ -140,6 +140,7 @@ command("Game", "hideEncounter", [], "Try one random square of the map. Bare lan
 var("Game", "magicWeek", INT, "The week of magic that the advanced classes announced, 0 for an ordinary one, up to 46.")
 get("Game", "current", Ref("Player"), "The player whose turn it is.")
 get("Game", "fastBuilding", BOOL, "With WoG's trainer the towns of the player build as often as they like.")
+query("Game", "rankName", [("rank", INT)], TEXT, "What the game calls a rank 1 to 5 of a secondary skill.")
 get("Game", "campaign", BOOL, "The scenario belongs to a campaign.")
 get("Game", "size", INT, "The side of the map in squares.")
 get("Game", "layers", INT, "1, or 2 with an underground.")
@@ -302,6 +303,22 @@ query("Rules", "bred", [("faction", INT), ("dwelling", INT)], Ref("Creature"),
       "The creature that the towns of a faction breed in a dwelling 0 to 13, the upgraded ones from 7 on.")
 command("Rules", "breed", [("faction", INT), ("dwelling", INT), ("creature", INT)],
         "Let that dwelling breed another creature for this scenario. The creature belongs to the faction then.")
+# How a hero begins, by number. The heroes have no handles yet.
+command("Rules", "openSkills", [("hero", INT), ("first", INT), ("firstRank", INT), ("second", INT), ("secondRank", INT)],
+        "The two secondary skills with their ranks 1 to 3, -1 and 0 for none.")
+command("Rules", "openBook", [("hero", INT), ("book", BOOL), ("spell", INT)],
+        "Whether the hero begins with a spell book, and the spell in it. -1 leaves the spell as it is.")
+command("Rules", "openTroops", [("hero", INT), ("place", INT), ("creature", INT), ("low", INT), ("high", INT)],
+        "The troops in a place 1 to 3 and how many there may be. The second one can hold a war machine.")
+command("Rules", "admit", [("hero", INT)], "The taverns may offer a hero who belongs to another edition or to a campaign.")
+command("Rules", "describeSpecialty", [("kind", INT), ("subject", INT), ("text", TEXT)],
+        "What the hero screen says about a specialty, see `hero.specialty`. With a subject of -1 it holds for all of the kind.")
+query("Rules", "buildingText", [("faction", INT), ("building", INT)], TEXT,
+      "What the game says about a building that only this faction has, 17 to 27.")
+command("Rules", "setBuildingText", [("faction", INT), ("building", INT), ("text", TEXT)], "Write another text for it.")
+command("Rules", "addSet", [("artifact", INT), ("parts", List(INT))],
+        "These artifacts can be joined into another one. Refused if they do not fit on a body, if one belongs to "
+        "another set, and after four new sets.")
 command("Rules", "setLine", [("faction", INT), ("tier", INT), ("basic", INT), ("upgraded", INT)],
         "The towns of a faction breed other creatures in a tier 1 to 7, which stay with their own faction. Refused outside "
         "of Configuring.")
@@ -849,25 +866,29 @@ command("Troop", "join", [("other", Ref("Troop")), ("count", INT)],
         "Send some of its creatures to a stack of another army. They become what that stack is and bring the numbers "
         "that rules keep. Refused for a band of the map.")
 
-# Rows of the game's tables. A change lasts for the running game: it is
-# saved, and undone when the game ends.
+# Rows of the game's tables. On Configuring a rule writes the rows of this
+# scenario: numbers, prices, traits and texts. Nothing of it is saved, for
+# Configuring comes again after a load. Later the commands `improve`,
+# `raiseCost`, `grant` and the few properties that say so change a row for
+# good: that is saved, and undone when the game ends.
 entity("Creature", "TCreatureTypeTraits", "A kind of creature.")
 get("Creature", "id", INT, "The creature's number.")
-get("Creature", "name", TEXT, "One of them.")
-get("Creature", "plural", TEXT, "Several of them.")
-get("Creature", "faction", INT, "0 Castle to 8 Conflux, -1 neutral.")
-get("Creature", "tier", INT, "1 to 7, more for the strongest creatures of the extensions.")
+var("Creature", "name", TEXT, "One of them, up to 39 characters.")
+var("Creature", "plural", TEXT, "Several of them, up to 39 characters.")
+var("Creature", "ability", TEXT, "What its window says about its abilities, up to 511 characters.")
+var("Creature", "faction", INT, "0 Castle to 8 Conflux, -1 neutral.")
+var("Creature", "tier", INT, "1 to 7, more for the strongest creatures of the extensions.")
 get("Creature", "upgrade", Ref("Creature"), "What it can be trained into, nothing for the best of its line.")
 query("Creature", "trainingCost", [("into", INT), ("resource", INT)], INT,
       "What it costs to train one of them into another creature, in one resource.")
 get("Creature", "townUpgrade", Ref("Creature"), "The upgraded form of a town's basic creature, nothing for others.")
-get("Creature", "attack", INT, "Attack skill.")
-get("Creature", "defense", INT, "Defense skill.")
+var("Creature", "attack", INT, "Attack skill.")
+var("Creature", "defense", INT, "Defense skill.")
 get("Creature", "living", BOOL, "Neither undead nor a construct or an elemental.")
-get("Creature", "minDamage", INT, "Least damage.")
-get("Creature", "maxDamage", INT, "Most damage.")
-var("Creature", "health", INT, "Hit points, 1 to 1000000.")
-get("Creature", "speed", INT, "Hexes per turn.")
+var("Creature", "minDamage", INT, "Least damage.")
+var("Creature", "maxDamage", INT, "Most damage.")
+var("Creature", "health", INT, "Hit points, 1 to 1000000. Can be assigned at any time.")
+var("Creature", "speed", INT, "Hexes per turn.")
 get("Creature", "nativeUpgrade", Ref("Creature"),
     "Its upgrade in the game itself, whatever an extension trains it into. Nothing for the best of a kind.")
 get("Creature", "goal", BOOL, "The victory condition or a quest asks for it.")
@@ -877,23 +898,25 @@ command("Creature", "boost", [("stat", INT), ("amount", INT)],
 command("Creature", "improve", [("stat", INT), ("amount", INT)],
         "Add for good to a stat of `boost`, to shots 7, to spells 8 or to its worth for the computer 9.")
 command("Creature", "grant", [("trait", INT), ("on", BOOL)],
-        "Give a trait of the catalog to all of its kind for good, or take it away. Refused for its size and for traits of "
-        "a single stack.")
+        "Give a trait of the catalog to all of its kind for good, or take it away. Refused for traits of a single "
+        "stack. Size, shooting, `dragon`, `king1` and `returns` can change on Configuring only.")
 command("Creature", "entitle", [("title", TEXT), ("note", TEXT)],
         "Put a title before its name and a note below its description. Empty texts bring back the game's own. "
         "The game forgets both when it is saved, so a rule says them again on `Ready`.")
 get("Creature", "favored", BOOL, "The running week makes it stronger.")
 get("Creature", "ranged", BOOL, "Whether it shoots.")
-get("Creature", "fightValue", INT, "The game's estimate of its strength in battle.")
+var("Creature", "fightValue", INT, "The game's estimate of its strength in battle.")
 get("Creature", "wanders", BOOL, "The game has a picture for a band of them on the map.")
-get("Creature", "bandLow", INT, "The smallest band that wanders the map.")
-get("Creature", "bandHigh", INT, "The largest band that wanders the map.")
-get("Creature", "shots", INT, "Shots in a battle.")
-get("Creature", "casts", INT, "Spells in a battle.")
-get("Creature", "worth", INT, "What the computer thinks of it in all.")
+var("Creature", "bandLow", INT, "The smallest band that wanders the map.")
+var("Creature", "bandHigh", INT, "The largest band that wanders the map.")
+var("Creature", "shots", INT, "Shots in a battle.")
+var("Creature", "casts", INT, "Spells in a battle.")
+var("Creature", "worth", INT, "What the computer thinks of it in all.")
 get("Creature", "usualGrowth", INT, "How many a dwelling breeds in a week, without what the running week adds.")
 query("Creature", "cost", [("resource", INT)], INT, "The price of one.")
 query("Creature", "usualCost", [("resource", INT)], INT, "The price of one on a day without a sale.")
+var("Creature", "hordeGrowth", INT, "How many more a building for hordes adds to that.")
+command("Creature", "setCost", [("resource", INT), ("amount", INT)], "Set the price of one on Configuring, up to 1000000.")
 command("Creature", "raiseCost", [("resource", INT), ("amount", INT)],
         "Add to the price of one, or take off it. A day of sales halves the new price. Refused below 0 and above 1000000.")
 query("Creature", "is", [("trait", INT)], BOOL, "Whether it has a trait of the catalog.")
@@ -901,15 +924,15 @@ command("Creature", "trainInto", [("creature", INT)],
         "It can become another creature wherever troops are upgraded. Refused outside of Configuring.")
 command("Creature", "retrain", [("creature", INT), ("free", BOOL)],
         "Only a Hill Fort makes it another creature. Refused if it has an upgrade, and outside of Configuring.")
-var("Creature", "growth", INT, "How many a dwelling breeds in a week, 0 to 1000.")
+var("Creature", "growth", INT, "How many a dwelling breeds in a week, 0 to 1000. Can be assigned at any time.")
 
 entity("Artifact", "TArtifactTraits", "An artifact.")
 get("Artifact", "id", INT, "The artifact's number.")
-get("Artifact", "name", TEXT, "Its name.")
-get("Artifact", "text", TEXT, "What the game tells about it.")
+var("Artifact", "name", TEXT, "Its name, up to 63 characters.")
+var("Artifact", "description", TEXT, "What a right click on it explains, up to 639 characters.")
 get("Artifact", "goal", BOOL, "The victory condition or a quest asks for it, or for a set it belongs to.")
 get("Artifact", "banned", BOOL, "The map forbids it.")
-get("Artifact", "price", INT, "What it is worth in gold.")
+var("Artifact", "price", INT, "What it is worth in gold.")
 get("Artifact", "places", INT, "How many places on the body are made for it.")
 query("Artifact", "goesOn", [("place", INT)], BOOL, "Whether it can be worn in a place on the body, see `Piece.place`.")
 get("Artifact", "set", INT, "The number of the set that it is, -1 for others.")
@@ -918,11 +941,23 @@ query("Artifact", "offer", [("resource", INT)], INT, "How much of a resource a b
 get("Artifact", "finished", BOOL, "False for the last three artifacts of the original game, which do nothing and are never found. "
     "A mod can make something of them, such as the Gold Tower Arrow. True for all others.")
 get("Artifact", "disabled", BOOL, "The game never draws it.")
-var("Artifact", "quality", INT, "0 special, 1 treasure, 2 minor, 3 major, 4 relic.")
+var("Artifact", "quality", INT, "0 special, 1 treasure, 2 minor, 3 major, 4 relic. Can be assigned at any time.")
+# What an artifact can do for its bearer beside its row. For Configuring.
+var("Artifact", "kind", INT, "Where it is worn: 1 head, 2 shoulders, 3 neck, 4 right hand, 5 left hand, 6 torso, 7 a finger, 8 feet, "
+    "9 one of the places for other items, 10 to 14 the places of the war machines and the spell book.")
+command("Artifact", "strengthen", [("stat", INT), ("amount", INT)],
+        "It adds more to a primary skill, see `hero:primary`. All such gifts together reach from -20 to 20.")
+command("Artifact", "lend", [("spell", INT)], "Its bearer can cast a spell without knowing it.")
+var("Artifact", "freeAttack", BOOL, "Nobody strikes back at the army of its bearer.")
+var("Artifact", "packIncome", BOOL, "It brings its daily resources in the backpack too.")
+var("Artifact", "spare", INT, "Whether a second copy goes to the backpack and not to another place: 0 never, 1 for people, 2 for everybody.")
 
 entity("Skill", "const TSSkillTraits", "A secondary skill.")
 get("Skill", "id", INT, "The skill's number.")
 get("Skill", "banned", BOOL, "No hero of this map learns it.")
+var("Skill", "name", TEXT, "Its name, up to 39 characters.")
+query("Skill", "text", [("rank", INT)], TEXT, "What the game says about a rank 1 to 5.")
+command("Skill", "setText", [("rank", INT), ("text", TEXT)], "Write another text for a rank 1 to 5, up to 511 characters.")
 
 entity("Spell", "const TSpellTraits", "A spell.")
 get("Spell", "id", INT, "The spell's number.")

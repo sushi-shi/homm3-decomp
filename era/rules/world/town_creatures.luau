@@ -40,23 +40,28 @@ local function exchanges(_: E.Configuring, _r: E.ConfiguringResult)
     offer(unit.faerieDragon, unit.rustDragon, true)
 end
 
-local function dragonTraits(e: E.Creature, r: E.CreatureResult)
-    if not Policy.rampartDragons() or (e.id ~= unit.faerieDragon and e.id ~= unit.diamondDragon) then return end
-    r.tier = 6
-    if e.id == unit.faerieDragon then r.cost[resource.gems] = 0 end
-    if G.enabled("enhanced_monsters") then
-        if e.id == unit.faerieDragon then r.cost[resource.crystal] = 8 end
-        return
-    end
-
-    -- Only positive differences are charged, so each direction can cost
-    -- a different resource.
-    local grade = if e.id == unit.faerieDragon then 1 else 2
-    for i = 0, #r.cost - 1 do
-        if i == resource.crystal or i == resource.gold then
-            r.cost[i] = G.measure("cost", 0, {rank = grade, resource = i, creature = e.id, low = 1, high = 1000000})
-        else
-            r.cost[i] = 0
+local function dragonTraits(_: E.Configuring, _r: E.ConfiguringResult)
+    if not Policy.rampartDragons() then return end
+    local enhanced = G.enabled("enhanced_monsters")
+    for grade, id in ipairs({unit.faerieDragon, unit.diamondDragon}) do
+        local dragon = game:creature(id)
+        if not dragon then continue end
+        dragon.tier = 7
+        if enhanced then
+            if id == unit.faerieDragon then
+                dragon:setCost(resource.gems, 0)
+                dragon:setCost(resource.crystal, 8)
+            end
+            continue
+        end
+        -- Only positive differences are charged, so each direction can cost
+        -- a different resource.
+        for kind = resource.wood, resource.gold do
+            local price = 0
+            if kind == resource.crystal or kind == resource.gold then
+                price = G.measure("cost", 0, {rank = grade, resource = kind, creature = id, low = 1, high = 1000000})
+            end
+            dragon:setCost(kind, price)
         end
     end
 end
@@ -69,68 +74,58 @@ local function dragonExchange(e: E.TrainingOffered, r: E.TrainingOfferedResult)
 end
 
 -- Inferno Muster already supplies the shared changes when enabled.
-local function balance(e: E.Creature, r: E.CreatureResult)
-    local inferno = not G.enabled("inferno_muster")
-    local enhanced = G.enabled("enhanced_monsters")
-    local id = e.id
-    local gold = resource.gold
-    if id == unit.halfling then
-        if Policy.neutralTown() then return end
-        r.defense = math.min(1000, r.defense + 2)
-        r.shots = math.max(0, r.shots - 10)
-        r.speed = math.min(1000, r.speed + 1)
-        r.maxDamage = math.max(r.minDamage, r.maxDamage - 1)
-    elseif id == unit.imp or id == unit.familiar then
-        if inferno and not enhanced then r.growth = math.min(1000, r.growth + 5) end
-    elseif id == unit.gog or id == unit.magog then
-        if enhanced then return end
-        r.defense = math.min(1000, r.defense + 1)
-        r.hitPoints = math.min(1000000, r.hitPoints + 2)
-        if id == unit.gog then
-            r.cost[gold] = math.min(1000000, r.cost[gold] + 10)
-        else
-            r.maxDamage = math.min(1000, r.maxDamage + 1)
-            r.twice = true
-        end
-    elseif id == unit.hellHound or id == unit.cerberus then
-        if inferno then r.growth = math.min(1000, r.growth + 1) end
-    elseif id == unit.hornedDemon then
-        if enhanced then return end
-        r.hitPoints = math.min(1000000, r.hitPoints + 5)
-        r.maxDamage = math.min(1000, r.maxDamage + 1)
-        r.cost[gold] = math.min(1000000, r.cost[gold] + 20)
-    elseif id == unit.pitLord or id == unit.archDevil then
-        if inferno and not enhanced then
-            local discount = if id == unit.pitLord then 25 else 600
-            r.cost[gold] = math.max(0, r.cost[gold] - discount)
-        end
-    elseif id == unit.efreetSultan then
-        if not inferno then return end
-        r.defense = math.min(1000, r.defense + 1)
-        r.hitPoints = math.min(1000000, r.hitPoints + 10)
-        r.cost[gold] = math.min(1000000, r.cost[gold] + 50)
-    elseif id == unit.lizardWarrior then
-        r.maxDamage = math.max(r.minDamage, r.maxDamage - 2)
-    elseif id == unit.wyvernMonarch then
-        if enhanced then return end
-        r.attack = math.min(1000, r.attack + 2)
-        r.defense = math.min(1000, r.defense + 1)
-    elseif id == unit.chaosHydra then
-        if enhanced then return end
-        r.attack = math.min(1000, r.attack + 2)
-        r.hitPoints = math.min(1000000, r.hitPoints + 50)
-        r.speed = math.min(1000, r.speed + 2)
-        r.cost[gold] = math.min(1000000, r.cost[gold] + 500)
-    elseif id == unit.phoenix and not enhanced and not Policy.birds() then
-        r.hitPoints = math.max(1, r.hitPoints - 50)
+type Change = {
+    attack: number?, defense: number?, health: number?, speed: number?, maxDamage: number?, shots: number?,
+    growth: number?, gold: number?,
+}
+local function raise(id: number, by: Change)
+    local creature = game:creature(id)
+    if not creature then return end
+    if by.attack then creature.attack = math.min(1000, creature.attack + by.attack) end
+    if by.defense then creature.defense = math.min(1000, creature.defense + by.defense) end
+    if by.health then creature.health = math.clamp(creature.health + by.health, 1, 1000000) end
+    if by.speed then creature.speed = math.min(1000, creature.speed + by.speed) end
+    if by.maxDamage then
+        creature.maxDamage = math.clamp(creature.maxDamage + by.maxDamage, creature.minDamage, 1000)
+    end
+    if by.shots then creature.shots = math.max(0, creature.shots + by.shots) end
+    if by.growth then creature.growth = math.min(1000, creature.growth + by.growth) end
+    if by.gold then
+        creature:setCost(resource.gold, math.clamp(creature:cost(resource.gold) + by.gold, 0, 1000000))
     end
 end
 
-local function doubleShot(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "creature" and (e.id == unit.lizardWarrior or
-        (e.id == unit.magog and not G.enabled("enhanced_monsters"))) then
-        r.text ..= " " .. T.rebalanced_factions.doubleShot()
+local function balance(_: E.Configuring, _r: E.ConfiguringResult)
+    local inferno, enhanced = not G.enabled("inferno_muster"), G.enabled("enhanced_monsters")
+    if not Policy.neutralTown() then raise(unit.halfling, {defense = 2, shots = -10, speed = 1, maxDamage = -1}) end
+    raise(unit.lizardWarrior, {maxDamage = -2})
+    if inferno then
+        raise(unit.hellHound, {growth = 1})
+        raise(unit.cerberus, {growth = 1})
+        raise(unit.efreetSultan, {defense = 1, health = 10, gold = 50})
     end
+    if enhanced then return end
+    if inferno then
+        raise(unit.imp, {growth = 5})
+        raise(unit.familiar, {growth = 5})
+        raise(unit.pitLord, {gold = -25})
+        raise(unit.archDevil, {gold = -600})
+    end
+    raise(unit.gog, {defense = 1, health = 2, gold = 10})
+    raise(unit.magog, {defense = 1, health = 2, maxDamage = 1})
+    local magog = game:creature(unit.magog)
+    if magog then magog:grant(C.trait.twoAttacks, true) end
+    raise(unit.hornedDemon, {health = 5, maxDamage = 1, gold = 20})
+    raise(unit.wyvernMonarch, {attack = 2, defense = 1})
+    raise(unit.chaosHydra, {attack = 2, health = 50, speed = 2, gold = 500})
+    if not Policy.birds() then raise(unit.phoenix, {health = -50}) end
+end
+
+local function doubleShot(_: E.Configuring, _r: E.ConfiguringResult)
+    local lizard, magog = game:creature(unit.lizardWarrior), game:creature(unit.magog)
+    local note = " " .. T.rebalanced_factions.doubleShot()
+    if lizard then lizard.ability ..= note end
+    if magog and not G.enabled("enhanced_monsters") then magog.ability ..= note end
 end
 
 -- Every Monday the monarchs gain what the week adds to the one before.

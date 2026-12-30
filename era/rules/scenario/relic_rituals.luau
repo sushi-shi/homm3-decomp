@@ -219,21 +219,17 @@ local function prayer(_: E.DayStarted, _r: E.DayStartedResult)
     end
 end
 
-local function properties(e: E.Artifact, r: E.ArtifactResult)
-    if e.id == item.crimsonShieldOfRetribution then
-        r.stats[1] = math.min(20, r.stats[1] + 2)
-    end
+local function properties(_: E.Configuring, _r: E.ConfiguringResult)
+    local shield = W.game:artifact(item.crimsonShieldOfRetribution)
+    if shield then shield:strengthen(1, 2) end
 end
 
 local axeParts = {
     item.ogresClubOfHavoc, item.targOfTheRampagingOgre, item.crownOfTheSupremeMagi, item.tunicOfTheCyclopsKing,
 }
 
-local function recipe(e: E.Combination, r: E.CombinationResult)
-    if e.slot ~= 0 or r.product >= 0 then return end
-    r.product = item.barbarianLordsAxeOfFerocity
-    r.count = #axeParts
-    for i, id in ipairs(axeParts) do r.parts[i - 1] = id end
+local function recipe(_: E.Configuring, _r: E.ConfiguringResult)
+    W.game.rules:addSet(item.barbarianLordsAxeOfFerocity, axeParts)
 end
 
 local function lockGate(e: E.TownCommand, r: E.TownCommandResult)

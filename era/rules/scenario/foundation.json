@@ -110,7 +110,6 @@
     "events": {
       "MapPrepared": {"rule": "scenario_basics.skillRates", "priority": 29000},
       "Ready": {"rule": "scenario_basics.loadedRates", "when": {"loading": true}},
-      "Creature": {"rule": "combat_defaults.creature", "priority": 1000},
       "HeroNumber": [
         {"rule": "combat_defaults.tents", "priority": 1000, "when": {"what": "tentHigh"}},
         {"rule": "dragonheart_summons.towers", "when": {"what": "towerShots"}}
@@ -122,7 +121,6 @@
         {"rule": "dragonheart_summons.courage", "when": {"number": "morale"}}
       ],
       "StackTurn": "dragonheart_summons.call",
-      "Description": "responses.describe",
       "Damaging": {"rule": "responses.sidestep", "when": {"beside": true, "estimate": false}},
       "AdventureEnter": {"rule": "site_offers.enter", "priority": -500},
       "AdventureEnd": {"rule": "site_offers.depart", "priority": -500},
@@ -130,12 +128,17 @@
       "AdventureUse": {"rule": "site_offers.use", "priority": -1000},
       "Landmark": {"rule": "site_offers.landmark", "priority": -1000},
       "Visiting": {"rule": "visit_fates.sphinx", "priority": -1000},
-      "Artifact": "relic_rituals.properties",
-      "Combination": "relic_rituals.recipe",
       "TownCommand": "relic_rituals.lockGate",
       "TurnStarted": {"rule": "relic_rituals.gifts", "priority": 13500},
       "DayStarted": {"rule": "relic_rituals.prayer", "priority": 4900},
-      "Configuring": [{"rule": "combat_defaults.auras", "priority": 1000}, {"rule": "hero_skill_pages.policy", "priority": 0}],
+      "Configuring": [
+        {"rule": "combat_defaults.auras", "priority": 1000},
+        {"rule": "hero_skill_pages.policy", "priority": 0},
+        {"rule": "combat_defaults.creature", "priority": -999},
+        {"rule": "relic_rituals.properties", "priority": -2000},
+        {"rule": "relic_rituals.recipe", "priority": -2999},
+        {"rule": "responses.describe", "priority": -10000}
+      ],
       "Engaging": {"rule": "combat_defaults.opening", "priority": 500},
       "BattleEnded": {"rule": "combat_defaults.rematch", "priority": 500},
       "SpellDefinition": [

@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local W = require("../api/world")
 local credit = require("./hero_points")
 
 local function percentage(basis: number): string
@@ -14,10 +15,8 @@ local function resistanceBonus(): number
     return G.measure("chance", 0, {of = "resistance_set"}) // 100
 end
 
-local function skillInfo(e: E.Description, r: E.DescriptionResult)
-    local n, id = e.rank, e.id
-    if n < 1 or n > 3 or G.enabled("advanced_classes") then return end
-    local skill = C.skill
+local function skillInfo(lesson: W.Skill, n: number)
+    local skill, id = C.skill, lesson.id
     if G.enabled("warfare") and (id == skill.artillery or id == skill.ballistics or id == skill.firstAid) then return end
 
     local text = T.skill_text
@@ -122,7 +121,7 @@ local function skillInfo(e: E.Description, r: E.DescriptionResult)
         brief = text.estates({gold = 125 * 2 ^ (n - 1)})
         if G.enabled("stewards") then add(text.stewards({rate = rate(n * 5)})) end
     elseif id == skill.fireMagic or id == skill.airMagic or id == skill.waterMagic or id == skill.earthMagic then
-        brief = if n == 1 then text.school() else text.mastery({rank = e.rankName})
+        brief = if n == 1 then text.school() else text.mastery({rank = W.game:rankName(n)})
     elseif id == skill.scholar then
         brief = text.scholar({level = n + 1})
         if not G.enabled("third_class") and G.enabled("custom_primary") then
@@ -180,21 +179,22 @@ local function skillInfo(e: E.Description, r: E.DescriptionResult)
         return
     end
 
-    if replace or #r.text + #additions >= 511 then
-        local heading = "{" .. e.rankName .. " " .. G.name("skill", id) .. "}\n\n"
-        r.text = heading .. brief .. additions
+    local before = lesson:text(n)
+    if replace or #before + #additions >= 511 then
+        lesson:setText(n, "{" .. W.game:rankName(n) .. " " .. lesson.name .. "}\n\n" .. brief .. additions)
     elseif additions ~= "" then
-        r.text ..= "\n" .. additions
+        lesson:setText(n, before .. "\n" .. additions)
     end
 end
 
-local function artifactInfo(e: E.Description, r: E.DescriptionResult)
-    -- Only append effects. Quest setup still sees the original artifact name.
+local function artifactInfo(artifact: W.Artifact)
+    -- Only append effects.
     local text = T.skill_text
-    local item, id = C.item, e.id
+    local item, id = C.item, artifact.id
     local function append(note: string)
-        if #r.text + 1 + #note <= 639 and not string.find(r.text, note, 1, true) then
-            r.text ..= "\n" .. note
+        local before = artifact.description
+        if #before + 1 + #note <= 639 and not string.find(before, note, 1, true) then
+            artifact.description = before .. "\n" .. note
         end
     end
 
@@ -224,11 +224,15 @@ local function artifactInfo(e: E.Description, r: E.DescriptionResult)
     end
 end
 
-local function describe(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "skill" then
-        skillInfo(e, r)
-    elseif e.kind == "artifact" then
-        artifactInfo(e, r)
+local function describe(_: E.Configuring, _r: E.ConfiguringResult)
+    for id = 0, if G.enabled("advanced_classes") then -1 else 27 do
+        local skill = W.game:skill(id)
+        if not skill then continue end
+        for rank = 1, 3 do skillInfo(skill, rank) end
+    end
+    for id = 0, C.item.blankHorn do
+        local artifact = W.game:artifact(id)
+        if artifact then artifactInfo(artifact) end
     end
 end
 

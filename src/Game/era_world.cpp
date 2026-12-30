@@ -712,7 +712,6 @@ static void beginMap()
     // using the map's original classes. Merchants and chests use the new ones.
     configureGear(false);
     applyArtifactRules();
-    lateClasses();
     // OnAfterErmInstructions. The numbered ERA Scripts follow script 7.
     // 764 prices the machines before 771 can remove a hero's skills.
     rules.before(7700);                  // 771

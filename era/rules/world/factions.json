@@ -42,9 +42,11 @@
     },
     "media": "wog",
     "events": {
-      "Configuring": "neutral_roster.configure",
-      "Creature": "neutral_roster.traits",
-      "Description": "neutral_roster.describe",
+      "Configuring": [
+        "neutral_roster.configure",
+        {"rule": "neutral_roster.traits", "priority": -1000},
+        {"rule": "neutral_roster.describe", "priority": -10000}
+      ],
       "HeroTroops": "neutral_roster.recruits",
       "MapRead": {"rule": "neutral_roster.start", "priority": 9000},
       "Champion": "champion_perks.neutral",
@@ -83,8 +85,10 @@
     "description": "Rampart trains Faerie and Diamond Dragons with lower Castle growth. Without Enhanced Monsters, pay 500 gold to upgrade or 1 crystal to retrain. Green Dragons can still become Gold Dragons.",
     "media": "wog",
     "events": {
-      "Configuring": "town_creatures.dragons",
-      "Creature": "town_creatures.dragonTraits",
+      "Configuring": [
+        "town_creatures.dragons",
+        {"rule": "town_creatures.dragonTraits", "priority": -1000}
+      ],
       "TrainingOffered": {"rule": "town_creatures.dragonExchange", "when": {"built": true}}
     },
     "attributes": ["growth", "cost"],
@@ -103,10 +107,12 @@
       "doubleShot": "Shoots twice."
     },
     "events": {
-      "Creature": "town_creatures.balance",
-      "Description": "town_creatures.doubleShot",
       "DayStarted": {"rule": "town_creatures.mature", "priority": 4000},
-      "Configuring": "town_creatures.exchanges"
+      "Configuring": [
+        "town_creatures.exchanges",
+        {"rule": "town_creatures.balance", "priority": -1000},
+        {"rule": "town_creatures.doubleShot", "priority": -10000}
+      ]
     },
     "attributes": ["health", "cost"],
     "definitions": {"creatures": {"lizardWarrior": {"twice": true}}},

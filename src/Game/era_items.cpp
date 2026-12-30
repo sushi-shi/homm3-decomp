@@ -192,11 +192,14 @@ bool useItem(hero& h, const ItemUse& use, int item, int spell)
 
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 extern TArtifactComboTraits (&recipeTable)[kNumCombinationArtifacts];
-static ArtifactResult g_effects[kNumArtifactTypes];
+static ArtifactEffects g_effects[kNumArtifactTypes];
+// The sets that rules have added.
+static int s_recipes;
 
 void resetRecipes()
 {
     memset(g_effects, 0, sizeof(g_effects));
+    s_recipes = 0;
     int i;
     for (i = 0; i < kNumArtifactTypes; ++i)
         g_effects[i].spell = -1;
@@ -204,66 +207,64 @@ void resetRecipes()
         recipeTable[i] = TArtifactComboTraits();
 }
 
-void itemEffects(int id, const ArtifactResult& effects)
+ArtifactEffects* artifactEffects(int id)
 {
-    if (id >= kNumArtifacts && !artifactTable[id].m_allowableSlotMask)
-        return;
-    g_effects[id] = effects;
-    if (effects.spell >= 0)
-        artifactTable[id].m_givesSpells = true;
+    return unsigned(id) < kNumArtifactTypes && (id < kNumArtifacts || artifactTable[id].m_allowableSlotMask) ? &g_effects[id] : NULL;
 }
 
-static void install(int slot, const CombinationResult& r)
+void lendSpell(int id, int spell)
 {
-    if (r.product < 0 || r.count < 2)
-        return;
-    TArtifactTraits& product = artifactTable[r.product];
-    if (!product.m_allowableSlotMask || product.m_comboType >= 0 || product.m_targetCombo >= 0)
-        return;
+    g_effects[id].spell = spell;
+    artifactTable[id].m_givesSpells = true;
+}
+
+static bool install(int slot, int result, const int* items, int count)
+{
+    TArtifactTraits& product = artifactTable[result];
+    if (count < 2 || !product.m_allowableSlotMask || product.m_comboType >= 0 || product.m_targetCombo >= 0)
+        return false;
 
     std::bitset<kNumArtifactTypes> parts;
     bool slotCovered = false;
     int capacities[15] = {0};
     int i;
-    for (i = 0; i < r.count; ++i) {
-        int id = r.parts[i];
+    for (i = 0; i < count; ++i) {
+        int id = items[i];
         const TArtifactTraits& part = artifactTable[id];
         int mask = part.m_allowableSlotMask;
         if (!mask || part.m_targetCombo >= 0 || part.m_comboType >= 0 ||
-            id == r.product || parts[id])
-            return;
+            id == result || parts[id])
+            return false;
         // Recipes must fit a hero, must leave a slot for their result and
         // cannot form cycles or consume the same equipped piece twice.
         if (++capacities[mask] > part.getAllowableSlots().count())
-            return;
+            return false;
         if (mask == product.m_allowableSlotMask)
             slotCovered = true;
         parts[id] = true;
     }
     if (!slotCovered)
-        return;
-    recipeTable[slot] = TArtifactComboTraits(TArtifact(r.product), parts);
+        return false;
+    recipeTable[slot] = TArtifactComboTraits(TArtifact(result), parts);
     product.m_comboType = slot;
-    for (i = 0; i < r.count; ++i)
-        artifactTable[r.parts[i]].m_targetCombo = slot;
+    for (i = 0; i < count; ++i)
+        artifactTable[items[i]].m_targetCombo = slot;
+    ++s_recipes;
+    return true;
 }
 
-void configureRecipes()
+bool addRecipe(int product, const int* parts, int count)
 {
-    for (int i = kNumStockCombinations; i < kNumCombinationArtifacts; ++i) {
-        Combination e = { i - kNumStockCombinations };
-        CombinationResult r = { -1 };
-        if (handles(onCombination) && emit(e, r) && r.product >= 0)
-            install(i, r);
-    }
+    const int slot = kNumStockCombinations + s_recipes;
+    return slot < kNumCombinationArtifacts && install(slot, product, parts, count);
 }
 
 int duplicateSlot(const hero* who,int item)
 {
-    if (unsigned(item)>=kNumArtifactTypes || !g_effects[item].stowDuplicate || !running())
+    if (unsigned(item)>=kNumArtifactTypes || !g_effects[item].spare || !running())
         return -1;
     const int player=unsigned(who->playerOwner)<kNumPlayers ? who->playerOwner : giCurPlayer;
-    if (g_effects[item].stowDuplicate==ArtifactResultStowDuplicateHuman && (unsigned(player)>=kNumPlayers || !gpGame->IsHuman(player)))
+    if (g_effects[item].spare==SpareForPeople && (unsigned(player)>=kNumPlayers || !gpGame->IsHuman(player)))
         return -1;
     for (int i=0; i<kNumArtifactSlots; ++i)
         if (who->get_artifact(TArtifactSlot(i)).type==item)
@@ -278,7 +279,7 @@ int artifactSpell(int id)
 
 int artifactBonus(int id, int skill)
 {
-    return g_effects[id].stats[skill];
+    return g_effects[id].primary[skill];
 }
 
 bool freeAttack(const hero* who)
@@ -293,7 +294,7 @@ bool freeAttack(const hero* who)
 
 int packIncome(const hero* who, int id)
 {
-    if (!g_effects[id].backpackIncome)
+    if (!g_effects[id].packIncome)
         return 0;
     int count = 0;
     for (int i = 0; i < HERO_BACKPACK_CAPACITY; ++i)

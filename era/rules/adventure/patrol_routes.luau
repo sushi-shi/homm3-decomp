@@ -119,11 +119,14 @@ local function search(e: E.TurnStarted, _: E.TurnStartedResult)
     end
 end
 
-local function describe(e: E.Description, r: E.DescriptionResult)
-    if e.kind ~= "artifact" or (e.id ~= C.item.speculum and e.id ~= C.item.spyglass) then return end
+local function describe(_: E.Configuring, _r: E.ConfiguringResult)
     local extra = range(1) - range(0)
-    if extra > 0 then
-        r.text = T.night_patrols.searchRange({description = r.text, squares = extra})
+    if extra <= 0 then return end
+    for _, id in ipairs({C.item.speculum, C.item.spyglass}) do
+        local glass = W.game:artifact(id)
+        if glass then
+            glass.description = T.night_patrols.searchRange({description = glass.description, squares = extra})
+        end
     end
 end
 

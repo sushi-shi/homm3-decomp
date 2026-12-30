@@ -378,25 +378,20 @@ local pictures = {
     144, 145, 162, 147, 148, 215, 197, 151, 162, 151, 212, 191,
 }
 
-local function template(e: E.HeroTemplate, r: E.HeroTemplateResult)
-    r.expansion = true
-    r.special = false
-    local hero = templates[e.hero]
-    if not hero then return end
-    if hero.skills then
-        for i = 0, 1 do
-            local lesson = hero.skills[i + 1]
-            r.skills[i] = if lesson then lesson.id else -1
-            r.ranks[i] = if lesson then lesson.rank else 0
+local function template(_: E.Configuring, _r: E.ConfiguringResult)
+    local rules = W.game.rules
+    for id = 0, 155 do
+        rules:admit(id)
+        local hero = templates[id]
+        if not hero then continue end
+        if hero.skills then
+            local first, second = hero.skills[1], hero.skills[2]
+            rules:openSkills(id, if first then first.id else -1, if first then first.rank else 0,
+                if second then second.id else -1, if second then second.rank else 0)
         end
-    end
-    if hero.book ~= nil then r.book = hero.book end
-    if hero.spell then r.spell = hero.spell end
-    if hero.troops then
-        for _, troop in ipairs(hero.troops) do
-            r.unit[troop.slot] = troop.unit
-            r.low[troop.slot] = troop.low
-            r.high[troop.slot] = troop.high
+        if hero.book ~= nil then rules:openBook(id, hero.book, hero.spell or -1) end
+        for _, troop in ipairs(hero.troops or {}) do
+            rules:openTroops(id, troop.slot + 1, troop.unit, troop.low, troop.high)
         end
     end
 end

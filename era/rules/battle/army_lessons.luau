@@ -36,24 +36,29 @@ local function suppress(e: E.HeroNumber, r: E.HeroNumberResult)
     if margin > 0 then r.value = math.max(0, r.value - margin) end
 end
 
-local function suppressionHint(e: E.Description, r: E.DescriptionResult)
-    local text = T.elemental_suppression
-    if e.kind == "skill" and e.id == skill.eagleEye then
-        r.text = if e.rank == 0 then text.skill() else text.training({rank = e.rankName, points = e.rank})
-    elseif e.kind == "specialty" and e.ability == 0 and e.subject == skill.eagleEye then
-        r.text = text.specialty()
-    elseif e.kind == "artifact" and e.id >= item.birdOfPerception and e.id <= item.emblemOfCognizance then
-        local close = string.find(r.text, "}", 1, true)
-        local title = if close then string.sub(r.text, 1, close) .. "\n\n" else ""
-        r.text = title .. text.artifact({points = if e.id == item.emblemOfCognizance then 2 else 1})
+local function suppressionHint(_: E.Configuring, _r: E.ConfiguringResult)
+    local text, game = T.elemental_suppression, W.game
+    local eagleEye = game:skill(skill.eagleEye)
+    if eagleEye then
+        eagleEye.name = text.skill()
+        for rank = 1, 3 do eagleEye:setText(rank, text.training({rank = game:rankName(rank), points = rank})) end
+    end
+    game.rules:describeSpecialty(C.specialty.skill, skill.eagleEye, text.specialty())
+    for id = item.birdOfPerception, item.emblemOfCognizance do
+        local artifact = game:artifact(id)
+        if not artifact then continue end
+        local before = artifact.description
+        local close = string.find(before, "}", 1, true)
+        local title = if close then string.sub(before, 1, close) .. "\n\n" else ""
+        artifact.description = title .. text.artifact({points = if id == item.emblemOfCognizance then 2 else 1})
     end
 end
 
-local function guardHint(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "creature" and e.id == c.warZealot then
-        local chance = G.measure("chance", 0, {creature = c.warZealot, quantity = 1})
-        r.text ..= " " .. T.interceptors.hint({chance = tostring(chance / 100) .. "%"})
-    end
+local function guardHint(_: E.Configuring, _r: E.ConfiguringResult)
+    local zealot = W.game:creature(c.warZealot)
+    if not zealot then return end
+    local chance = G.measure("chance", 0, {creature = c.warZealot, quantity = 1})
+    zealot.ability ..= " " .. T.interceptors.hint({chance = tostring(chance / 100) .. "%"})
 end
 
 -- Each eligible stack gets one attempt in formation order. The first

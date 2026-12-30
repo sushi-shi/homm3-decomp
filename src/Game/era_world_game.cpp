@@ -64,6 +64,10 @@ int gameHasPicture(Call& c)
 int gameSeed(Call& c) { return number(c, scriptSeed()); }
 int gameDifficulty(Call& c) { return number(c, gpGame->sSetup.difficulty); }
 int gameHideEncounter(Call& c) { return scatterSite() ? Done : refuse(c, "nobody hides anything"); }
+int gameRankName(Call& c)
+{
+    return c.args[0] >= 1 && c.args[0] <= 5 ? words(c, rankName(c.args[0])) : fault(c, "a rank is 1 to 5");
+}
 int gameFastBuilding(Call& c) { return number(c, trainingOption(Builder)); }
 int gameMagicWeek(Call& c) { return number(c, read(CurrentMagicWeek, 0)); }
 

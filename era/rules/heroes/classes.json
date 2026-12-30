@@ -401,13 +401,9 @@
     "attributes": ["limit", "reward", "cost", "growth", "power", "health", "chance", "duration"],
     "setting": 21,
     "events": {
-      "HeroTemplate": "career_roster.template",
       "Champion": "career_roster.champion",
       "TroopStats": {"rule": "career_roster.specialty", "priority": 100},
-      "Creature": "career_skills.machines",
-      "Artifact": "career_gear.artifact",
       "Equipment": "career_gear.equipment",
-      "Description": "career_gear.describe",
       "MapPrepared": {"rule": "career_skills.skillRates", "priority": 30000},
       "Ready": {"rule": "career_skills.loadedRates", "priority": 100, "when": {"loading": true}},
       "TerrainCost": "career_skills.terrain",
@@ -502,7 +498,14 @@
       "TimeMarket": "class_adventure.timeMarket",
       "BattleSetup": [{"rule": "officer_growth.begin", "priority": 10000}, {"rule": "class_machines.deploy", "priority": -5000}],
       "BattleStarted": [{"rule": "class_machines.muster", "priority": -5000}, {"rule": "officer_aura.start", "priority": -9000}],
-      "BattleReward": {"rule": "class_rewards.reward", "priority": 550}
+      "BattleReward": {"rule": "class_rewards.reward", "priority": 550},
+      "Configuring": [
+        {"rule": "career_skills.machines", "priority": -1000},
+        {"rule": "career_roster.template", "priority": -500},
+        {"rule": "career_gear.artifact", "priority": -2000},
+        {"rule": "career_gear.describe", "priority": -10000}
+      ],
+      "Creature": "career_skills.artillery"
     },
     "bindings": [
       {"rule":"classes_rates.progression","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]},

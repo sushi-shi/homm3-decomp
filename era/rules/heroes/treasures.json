@@ -6,12 +6,14 @@
       "travel": "The travel bonus also works from the backpack, once per effect."
     },
     "events": {
-      "Artifact": "pack_and_buckler.pocket",
       "HeroNumber": [
         {"rule": "pack_and_buckler.travel", "when": {"what": "movement"}},
         {"rule": "pack_and_buckler.travel", "when": {"what": "sailing"}}
       ],
-      "Description": "pack_and_buckler.pocketText"
+      "Configuring": [
+        {"rule": "pack_and_buckler.pocket", "priority": -2000},
+        {"rule": "pack_and_buckler.pocketText", "priority": -10000}
+      ]
     },
     "attributes": ["duration"],
     "bindings": [
@@ -26,9 +28,11 @@
     },
     "media": "wog",
     "events": {
-      "Combination": "pack_and_buckler.recipe",
-      "Artifact": "pack_and_buckler.shield",
-      "Description": "pack_and_buckler.shieldText"
+      "Configuring": [
+        {"rule": "pack_and_buckler.shield", "priority": -2000},
+        {"rule": "pack_and_buckler.recipe", "priority": -3000},
+        {"rule": "pack_and_buckler.shieldText", "priority": -10000}
+      ]
     },
     "attributes": ["power"],
     "bindings": [
@@ -54,7 +58,6 @@
       "ringOfTheMagi": "+50% spell damage in place of its three component bonuses."
     },
     "events": {
-      "Artifact": "relic_enchantments.rarity",
       "HeroNumber": [
         {"rule": "relic_enchantments.regalia", "when": {"what": "diplomacy"}},
         {"rule": "relic_enchantments.regalia", "when": {"what": "renown"}}
@@ -62,9 +65,13 @@
       "TroopStats": {"rule": "relic_enchantments.power", "priority": 300},
       "BattleSetup": "relic_enchantments.aura",
       "SpellNumber": {"rule": "relic_enchantments.magic", "when": {"what": "damage"}},
-      "Description": "relic_enchantments.describe",
       "TurnStarted": {"rule": "relic_enchantments.promote", "priority": 14100},
-      "HeroCommand": {"rule": "relic_enchantments.skeletons", "priority": 490}
+      "HeroCommand": {"rule": "relic_enchantments.skeletons", "priority": 490},
+      "Configuring": [
+        {"rule": "relic_enchantments.prices", "priority": -2000},
+        {"rule": "relic_enchantments.describe", "priority": -10000}
+      ],
+      "MapPrepared": {"rule": "relic_enchantments.rarity", "priority": 8300}
     },
     "attributes": ["health", "power", "duration"],
     "bindings": [
@@ -117,7 +124,7 @@
       "TurnStarted": {"rule": "relic_week.powers", "priority": 13100},
       "HeroCommand": {"rule": "relic_gifts.recruitment", "priority": 480},
       "TownCommand": {"rule": "relic_gifts.medal", "priority": 310},
-      "Description": "relic_gifts.describe"
+      "Configuring": {"rule": "relic_gifts.describe", "priority": -10000}
     },
     "attributes": ["growth", "limit", "reward", "duration"],
     "bindings": [
@@ -148,10 +155,12 @@
       "forfeiture": "Asmodeus takes the Hourglass. Three Devils arrive to collect the balance."
     },
     "events": {
-      "Artifact": "asmodeus_bargain.relic",
-      "Description": "asmodeus_bargain.describe",
       "Engaging": {"rule": "asmodeus_bargain.bargain", "priority": -1000},
-      "HeroFought": "asmodeus_bargain.offering"
+      "HeroFought": "asmodeus_bargain.offering",
+      "Configuring": [
+        {"rule": "asmodeus_bargain.relic", "priority": -2000},
+        {"rule": "asmodeus_bargain.describe", "priority": -10000}
+      ]
     },
     "attributes": ["cost", "reward"],
     "bindings": [

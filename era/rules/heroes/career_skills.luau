@@ -73,17 +73,25 @@ local function lessonName(id: number): string
     return curves[id].name
 end
 
-local function machines(e: E.Creature, r: E.CreatureResult)
-    if e.id == C.creature.ballista then
-        -- Class artillery resolves its own bonuses during the hit.
-        r.combat.critical = "disabled"
-        r.attack = 6
-        r.minDamage = 3
-        r.maxDamage = 5
-    elseif e.id == C.creature.firstAidTent or e.id == C.creature.ammoCart then
-        r.hitPoints = 150
-        r.cost[C.resource.gold] = 1000
+local function machines(_: E.Configuring, _r: E.ConfiguringResult)
+    local ballista = W.game:machine(C.creature.ballista)
+    if ballista then
+        ballista.attack = 6
+        ballista.minDamage = 3
+        ballista.maxDamage = 5
     end
+    for _, id in ipairs({C.creature.firstAidTent, C.creature.ammoCart}) do
+        local machine = W.game:machine(id)
+        if machine then
+            machine.health = 150
+            machine:setCost(C.resource.gold, 1000)
+        end
+    end
+end
+
+-- Class artillery resolves its own bonuses during the hit.
+local function artillery(e: E.Creature, r: E.CreatureResult)
+    if e.id == C.creature.ballista then r.combat.critical = "disabled" end
 end
 
 -- Slot zero keeps the hero's usual undead creature.
@@ -328,7 +336,7 @@ end
 return table.freeze({
     rankName = rankName, curves = curves, rankValue = rankValue,
     machineSkills = machineSkills, warfareSkill = warfareSkill, careerSkill = careerSkill, lessonName = lessonName,
-    machines = machines, necromancy = necromancy,
+    machines = machines, artillery = artillery, necromancy = necromancy,
     skillRates = skillRates, loadedRates = loadedRates, levelBonus = levelBonus, march = march, longRange = longRange,
     factions = factions, teaching = teaching, raised = raised, raising = raising,
     meeting = meeting, maxMana = maxMana, nightMana = nightMana, dailyMana = dailyMana, firstMorning = firstMorning, morning = morning,

@@ -14,10 +14,10 @@
     },
     "definitions": {"rules": {"veil": true, "veilMorale": 1, "veilTown": 4, "veilBuilding": 17, "disguiseUnit": 155, "disguiseComputer": 3}},
     "events": {
-      "Description": "veil_visits.shroud",
       "Visiting": "veil_visits.visit",
       "Looking": "veil_visits.look",
-      "HeroFought": "veil_visits.reveal"
+      "HeroFought": "veil_visits.reveal",
+      "Configuring": {"rule": "veil_visits.shroud", "priority": -10000}
     }
   },
   "divest_dwellings": {

@@ -8,10 +8,16 @@
 #include "era_frame.h"
 #include "modpicture.h"
 #include "era_rules.h"
+#include "creaturetype.h"
+#include "herotraits.h"
+#include "secondaryskill.h"
 #include "bridge.h"
 
+#include <limits.h>
 #include <string>
 #include <string.h>
+
+extern THeroTraits g_heroTraitsStorage[kNumHeroPortraits];
 
 namespace Era {
 namespace {
@@ -182,6 +188,83 @@ int rulesTrait(Call& c)
     else
         creatureTable[c.args[0]].attributes &= ~(1U << c.args[1]);
     return Done;
+}
+
+static THeroTraits* openingOf(Call& c, int& answer)
+{
+    if (unsigned(c.args[0]) >= kNumHeroes) {
+        answer = fault(c, "unknown hero");
+        return NULL;
+    }
+    answer = beingConfigured() ? Done : refuse(c, "the heroes are ready");
+    return answer == Done ? &g_heroTraitsStorage[c.args[0]] : NULL;
+}
+
+int rulesOpenSkills(Call& c)
+{
+    int answer;
+    THeroTraits* row = openingOf(c, answer);
+    if (!row)
+        return answer;
+    const int first = c.args[1], second = c.args[3];
+    if (first >= kNumSecSkills || second >= kNumSecSkills || (first >= 0) != (c.args[2] > 0) || (second >= 0) != (c.args[4] > 0) ||
+        c.args[2] > eMasteryExpert || c.args[4] > eMasteryExpert)
+        return fault(c, "expected two skills, each with a rank 1 to 3, or -1 and 0 for none");
+    row->m_1stSkill = TSecondarySkill(first < 0 ? int(eSecSkillNone) : first);
+    row->m_2ndSkill = TSecondarySkill(second < 0 ? int(eSecSkillNone) : second);
+    row->m_1stSkillLevel = TSkillMastery(max(0, c.args[2]));
+    row->m_2ndSkillLevel = TSkillMastery(max(0, c.args[4]));
+    return Done;
+}
+
+int rulesOpenBook(Call& c)
+{
+    int answer;
+    THeroTraits* row = openingOf(c, answer);
+    if (!row)
+        return answer;
+    if (c.args[2] < -1 || c.args[2] >= kNumSpells)
+        return fault(c, "expected a spell, or -1");
+    row->m_startsWithSpellbook = c.args[1] != 0;
+    if (c.args[2] >= 0)
+        row->m_startingSpell = SpellID(c.args[2]);
+    return Done;
+}
+
+int rulesOpenTroops(Call& c)
+{
+    int answer;
+    THeroTraits* row = openingOf(c, answer);
+    if (!row)
+        return answer;
+    const int place = c.args[1] - 1, unit = c.args[2], low = c.args[3], high = c.args[4];
+    // The second place can hold a war machine.
+    const bool machine = place == 1 && (unit == eCreatureBallista || unit == eCreatureFirstAidTent);
+    if (unsigned(place) >= 3 || !(unitAvailable(unit) || machine) || low < 0 || high < low || high > SHRT_MAX)
+        return fault(c, "expected a place 1 to 3, a creature and its least and largest number");
+    TCreatureType* const units[] = { &row->m_1stStack, &row->m_2ndStack, &row->m_3rdStack };
+    *units[place] = TCreatureType(unit);
+    if (!place) {
+        row->m_1stStackLow = low;
+        row->m_1stStackHigh = high;
+    } else if (place == 1) {
+        row->m_2ndStackLow = low;
+        row->m_2ndStackHigh = high;
+    } else {
+        row->m_3rdStackLow = low;
+        row->m_3rdStackHigh = high;
+    }
+    return Done;
+}
+
+int rulesAdmit(Call& c)
+{
+    int answer;
+    if (THeroTraits* row = openingOf(c, answer)) {
+        row->m_availableInExpansion = true;
+        row->m_special = false;
+    }
+    return answer;
 }
 
 int rulesGeneral(Call& c)

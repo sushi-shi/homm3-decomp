@@ -102,15 +102,12 @@ local function restore(e: E.BattleEnded, _: E.BattleEndedResult)
     end
 end
 
-local function describe(e: E.Description, r: E.DescriptionResult)
-    if e.id ~= original then return end
-    if e.kind == "singular" then
-        r.text = T.metamorphs.singular()
-    elseif e.kind == "plural" then
-        r.text = T.metamorphs.plural()
-    elseif e.kind == "creature" then
-        r.text = T.metamorphs.hint()
-    end
+local function describe(_: E.Configuring, _r: E.ConfiguringResult)
+    local creature = W.game:creature(original)
+    if not creature then return end
+    creature.ability = T.metamorphs.hint()
+    creature.name = T.metamorphs.singular()
+    creature.plural = T.metamorphs.plural()
 end
 
 return table.freeze({gather = gather, open = open, devour = devour, restore = restore, describe = describe})
