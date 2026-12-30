@@ -30,9 +30,9 @@ end
 
 -- All guilds draw without replacement from the same weekly pool.
 local function roster(_: E.DayStarted, _r: E.DayStartedResult)
-    if W.game.weekday ~= 1 then return end
+    if W.game.weekday ~= C.weekday.monday then return end
     local pool: {number} = {}
-    for id = 0, 196 do
+    for id = 0, unit.last do
         local creature = W.game:creature(id)
         if creature and creature.wanders and available(id) then table.insert(pool, id) end
     end
@@ -150,7 +150,7 @@ local function send(square: W.Square, player: W.Player, company: Company, prey: 
     local band = square.object
     if not band then return false end
     band.amount = company.count
-    band.mood = 10
+    band.mood = C.mood.fights
     band.steadfast = true
     if not band:inscribe(cry) or not band:roam() or not band:pursue(W.game.size, prey.hero, prey.player) then
         band:remove()
@@ -198,8 +198,8 @@ local function hire(player: W.Player, square: W.Square)
 
     while true do
         local hunt: Aim? = ui:pick(words.target(), {words.hero(), words.kingdom(), words.leave()})
-        if hunt ~= 1 and hunt ~= 2 then return end
-        local prey = if hunt == 1 then chooseHero(player, square.z) else chooseKingdom(player)
+        if hunt ~= aim.hero and hunt ~= aim.kingdom then return end
+        local prey = if hunt == aim.hero then chooseHero(player, square.z) else chooseKingdom(player)
         if not prey then
             if ui:ask(words.newTarget()) then continue end
             return
@@ -229,8 +229,8 @@ local function talk(player: W.Player, guild: W.Object): boolean
     local square = yard(guild)
     if not square then return false end
     local choice: Business? = W.ui:pick(words.welcome(), {words.sell(), words.hire(), words.leave()})
-    if choice == 1 then return false end
-    if choice == 2 then
+    if choice == business.sell then return false end
+    if choice == business.hire then
         if square.clear and W.game.roamers < 48 then hire(player, square) else W.ui:message(words.busy()) end
     end
     return true

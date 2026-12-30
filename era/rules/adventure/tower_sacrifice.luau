@@ -14,7 +14,9 @@ local mithril = resource.mithril
 local largest = 2147483647
 
 -- The numbers of `Creature.improve`.
-local attack, defense, minDamage, maxDamage, health, speed, growth, shots, casts, worth = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+local attack, defense, minDamage, maxDamage = C.boost.attack, C.boost.defense, C.boost.minDamage, C.boost.maxDamage
+local health, speed, growth = C.boost.health, C.boost.speed, C.boost.growth
+local shots, casts, worth = C.boost.shots, C.boost.casts, C.boost.worth
 
 type Option = "attack" | "defense" | "damage" | "health" | "speed" | "growth" | "shots" | "charges" | "ability"
 local options: {Option} = {"attack", "defense", "damage", "health", "speed", "growth", "shots", "charges", "ability"}
@@ -301,7 +303,7 @@ local function consult(hero: W.Hero, tower: W.Object, owner: W.Player, kinds: {W
     if not row then return end
     local option = open[row]
     if option ~= "ability" then
-        buy(hero, tower, owner, kind, option, 0)
+        buy(hero, tower, owner, kind, option, lesson.none)
         return
     end
     local teachable: {Lesson} = {}
@@ -338,7 +340,7 @@ local function visit(hero: W.Hero, tower: W.Object, owner: W.Player): boolean
         local sum = supply(hero, kind) * kind.worth
         if sum > value then best, value = kind, sum end
     end
-    return best ~= nil and buy(hero, tower, owner, best, options[1 + (hero.id + W.game.day) % 5], 0)
+    return best ~= nil and buy(hero, tower, owner, best, options[1 + (hero.id + W.game.day) % 5], lesson.none)
 end
 
 local site = Site.define("emerald_tower", {{

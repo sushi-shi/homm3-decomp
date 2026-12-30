@@ -7,8 +7,13 @@ local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").forgotten_shrine
 
-local blessings = {27, 28, 29, 30, 31, 32, 33, 34, 36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58}
-local expert = 3
+local blessings = {
+    C.spell.shield, C.spell.airShield, C.spell.fireShield, C.spell.protectionFromAir,
+    C.spell.protectionFromFire, C.spell.protectionFromWater, C.spell.protectionFromEarth, C.spell.antiMagic,
+    C.spell.backlash, C.spell.bless, C.spell.bloodLust, C.spell.precision, C.spell.toughSkin, C.spell.prayer,
+    C.spell.mirth, C.spell.fortune, C.spell.tailWind, C.spell.slayer, C.spell.frenzy, C.spell.counterstroke
+}
+local expert = C.mastery.expert
 -- The spell that waits for the next battle, 0 for none.
 local prayer = State.hero("forgotten_shrine.spell") :: State.Saved<W.Hero, C.Spell>
 

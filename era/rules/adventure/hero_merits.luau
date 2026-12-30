@@ -36,7 +36,8 @@ local function chance(hero: W.Hero, place: W.Object): C.Flag
     local kind = place.site
     local open = false
     if table.find(schools, kind) then open = not place:visitedBy(hero)
-    elseif kind == sites.dragonCity or (kind == sites.creatureBank and (place.variant < 13 or place.variant > 16)) then
+    elseif kind == sites.dragonCity or (kind == sites.creatureBank
+        and (place.variant < C.bank.martialSpirit or place.variant > C.bank.legends)) then
         open = not place.emptied
     elseif table.find(shrines, kind) then open = hero.book and place.spell >= 0 and not hero:knows(place.spell)
     elseif kind == sites.witchHut then open = place.lesson >= 0 and hero:skill(place.lesson) == 0
@@ -56,19 +57,19 @@ end
 local function take(e: E.Taking, _: E.TakingResult)
     local hero, place = e.hero, e.object
     if not hero or not place then return end
-    if place.site == sites.treasureChest and place.variant == 0 then
+    if place.site == sites.treasureChest and place.variant == C.chest.ordinary then
         if place.artifact < 0 then
             local extra = Merits.effect(hero, "treasure") // 500 * 500
             if extra > 0 then place.amount = math.min(7500, place.amount + extra) end
         end
-        find:set(hero, 1)
+        find:set(hero, haul.chest)
         resource:set(hero, gold)
         amount:set(hero, place.amount)
     elseif place.site == sites.resource then
         local rank = Merits.rankOf(hero, "collector")
         local extra = rank // 4 + (if rank % 4 > 0 and G.roll(0, 3) < rank % 4 then 1 else 0)
         if extra > 0 then place.amount += extra * (if place.resource == gold then 100 else 1) end
-        find:set(hero, 2)
+        find:set(hero, haul.pile)
         resource:set(hero, place.resource)
         amount:set(hero, place.amount)
     end
@@ -88,7 +89,7 @@ end
 local function study(hero: W.Hero, human: boolean)
     local odds = Merits.effect(hero, "scholar")
     if odds == 0 or G.roll(0, 9) * 10 >= odds then return end
-    local stat = G.roll(0, 3)
+    local stat = G.roll(C.primary.attack, C.primary.knowledge)
     if hero:primaryRoom(stat) < 1 then return end
     hero:improve(stat, 1)
     if human then W.ui:message(words.extraLesson({hero = hero.name}), {C.picture.primarySkillAttack + stat, 1}) end
@@ -102,7 +103,7 @@ local function leave(e: E.Visited, _: E.VisitedResult)
     before:set(hero, 0)
     find:set(hero, 0)
     if found > 0 then
-        Merits.credit(hero, if found == 1 then "treasure" else "collector", 1, e.human,
+        Merits.credit(hero, if found == haul.chest then "treasure" else "collector", 1, e.human,
             {resource = resource:get(hero), amount = amount:get(hero)})
         return
     end

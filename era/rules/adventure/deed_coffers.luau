@@ -35,7 +35,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
         if vacant(mine) then table.insert(mines, mine) end
     end
     local shelf: {{C.Spell}} = {{}, {}, {}, {}, {}}
-    for id = 0, 69 do
+    for id = 0, C.spell.lastCombatSpell do
         local spell = W.game:spell(id)
         if spell and spell.sold and id ~= C.spell.titansLightningBolt and shelf[spell.level] then
             table.insert(shelf[spell.level], id)
@@ -77,7 +77,7 @@ local function subjects(hero: W.Hero): {number}
     local list: {number} = {}
     for _, id in ipairs(hero.skillOrder) do
         local rank = hero:skill(id)
-        if rank >= 1 and rank < 3 then table.insert(list, id) end
+        if rank >= C.mastery.basic and rank < C.mastery.expert then table.insert(list, id) end
     end
     table.sort(list)
     return list
@@ -98,7 +98,7 @@ local function study(hero: W.Hero, human: boolean, number: number): boolean?
         local pictures: {number} = {}
         for i, id in ipairs(pair) do
             local rank, name = hero:skill(id), G.name("skill", id)
-            lines[i] = if rank == 1 then words.advanced({skill = name}) else words.expert({skill = name})
+            lines[i] = if rank == C.mastery.basic then words.advanced({skill = name}) else words.expert({skill = name})
             table.insert(pictures, picture.secondarySkill)
             table.insert(pictures, 3 * id + 3 + rank)
         end
@@ -120,7 +120,7 @@ local function read(hero: W.Hero, owner: W.Player, human: boolean, place: W.Obje
     local chance = 1 + number % 10 + hero.level % 5
     local bonus = if chance >= 14 then 2 elseif chance >= 10 then 1 else 0
     local tier = math.clamp(hero.level // 10 + 1 + bonus, 1, 5)
-    local amount = coins:get(place) * (if journal.mastered(hero, journal.wealth) then 2 else 1)
+    local amount = coins:get(place) * (if journal.mastered(hero, journal.discipline.wealth) then 2 else 1)
     local mana = G.measure("power", 0, {level = tier, high = 32767})
     -- The spell points are those of the full tier even if no scroll of it is there.
     local rank = tier
@@ -138,14 +138,14 @@ local function read(hero: W.Hero, owner: W.Player, human: boolean, place: W.Obje
         hero.mana = math.min(32767, hero.mana + mana)
         return true
     end
-    local choice: Boon? = 1
+    local choice: Boon? = boon.scroll
     if human then
         choice = W.ui:choose(words.chooseScroll({gold = amount, spell = found.name, mana = mana}),
             {picture.spell, found.id, picture.mana, mana}, true)
     end
     if not choice then return false end
     journal.pay(owner, gold, amount)
-    if choice == 1 then hero:giveScroll(found.id) else hero.mana = math.min(32767, hero.mana + mana) end
+    if choice == boon.scroll then hero:giveScroll(found.id) else hero.mana = math.min(32767, hero.mana + mana) end
     return true
 end
 
@@ -154,7 +154,7 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
     if not hero or not place or not owner then return end
     r.handled = true
     local content = kind:get(place)
-    if content == 0 then return end
+    if content == filling.nothing then return end
     local open: boolean? = nil
     local mine = if content == filling.deed then estate(owner, claim:get(place) - 1) else nil
     if mine then
@@ -167,7 +167,7 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
     end
     if open == nil then open = read(hero, owner, e.human, place) end
     if open then
-        kind:set(place, 0)
+        kind:set(place, filling.nothing)
         chest.empty(place, e.human)
     end
 end

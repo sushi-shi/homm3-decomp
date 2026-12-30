@@ -6,7 +6,7 @@ local Hex = require("../api/hex")
 local W = require("../api/world")
 
 -- Where a side has its back: the middle row, one hex from the edge.
-local homes: {read [C.Side]: C.Hex} = table.freeze({[0] = 87, [1] = 99})
+local homes: {read [C.Side]: C.Hex} = table.freeze({[C.side.attacker] = 87, [C.side.defender] = 99})
 
 -- A new stack takes the nearest open hex if somebody stands on its own. The
 -- one it gets among hexes of the same distance is drawn.
@@ -33,7 +33,7 @@ local function join(battle: W.Battle, side: C.Side, unit: C.Creature, count: num
     local home = homes[side]
     for ring = 0, Hex.columns + Hex.rows do
         for i = 0, Hex.cells - 1 do
-            local at = if side == 0 then i else Hex.cells - 1 - i
+            local at = if side == C.side.attacker then i else Hex.cells - 1 - i
             if not Hex.valid(at) or Hex.distance(home, at) ~= ring or not battle:free(at) then continue end
             local stack = battle:summon(side, unit, count, at)
             if stack then

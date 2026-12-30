@@ -78,13 +78,14 @@ local function neutral(level: number, pick: (number) -> number): C.Creature
             consider(unit.dracolich)
         end
     end
-    return if #choices == 0 then -1 else choices[pick(#choices) + 1]
+    return if #choices == 0 then unit.none else choices[pick(#choices) + 1]
 end
 
 local function deploy(e: E.BattleStarted, _: E.BattleStartedResult)
     local battle = e.battle
-    local hero = battle:hero(0)
-    if not hero or not battle:human(0) or battle:player(1) or not wandering(battle.place) then return end
+    local hero = battle:hero(C.side.attacker)
+    if not hero or not battle:human(C.side.attacker) or battle:player(C.side.defender)
+        or not wandering(battle.place) then return end
     local met, roll = karma:get(hero), die:get(hero)
     if roll == 0 or met <= 0 then return end
 
@@ -98,7 +99,7 @@ local function deploy(e: E.BattleStarted, _: E.BattleStartedResult)
         for hex = start, start + 7 do
             if battle:free(hex) and battle:free(hex + offset) then table.insert(spaces, hex) end
         end
-        if #spaces > 0 then battle:summon(1, id, math.min(1000000, count), spaces[pick(#spaces) + 1]) end
+        if #spaces > 0 then battle:summon(C.side.defender, id, math.min(1000000, count), spaces[pick(#spaces) + 1]) end
     end
 
     local level, troops = met // 10, met
@@ -116,14 +117,14 @@ local function deploy(e: E.BattleStarted, _: E.BattleStartedResult)
     local start = if groups == 1 then 91 elseif groups == 3 then 39 else 5
     troops *= if groups == 1 then 4 elseif groups == 3 then 2 else 1
     level = math.min(level, 13)
-    local dwelling = level // 2 + (if level >= 7 then 7 else 0)
+    local dwelling = level // 2 + (if level >= 7 then C.townDwelling.upgraded1 else 0)
 
     -- Choose the entire roster before looking for landing spaces. A rematch
     -- keeps these choices even if different hexes are free this time.
     local wave: {number} = {}
     for i = 1, groups do
         local bred = game.rules:bred(pick(8), dwelling)
-        wave[i] = if bred then bred.id else -1
+        wave[i] = if bred then bred.id else unit.none
     end
     for i = 1, groups do add(wave[i], troops, start + (i - 1) * 34) end
 end

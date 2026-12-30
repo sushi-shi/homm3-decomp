@@ -3,7 +3,7 @@ local C = require("../api/catalog")
 
 -- Words and limits that the buildings of WoG share.
 local function minimum(stat: C.Primary): number
-    return if stat < 2 then 0 else 1
+    return if stat < C.primary.power then 0 else 1
 end
 
 local function machine(id: C.Skill): boolean

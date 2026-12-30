@@ -18,8 +18,8 @@ local recast = State.side("adventure_cave.recast")
 local function begin(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle, round = e.battle, e.battle.round
     if round == 1 then
-        recast:mark(0, false)
-        recast:mark(1, false)
+        recast:mark(C.side.attacker, false)
+        recast:mark(C.side.defender, false)
     end
     if round > 21 then return end
     for side = 0, 1 do
@@ -33,7 +33,7 @@ local function begin(e: E.RoundStarted, _: E.RoundStartedResult)
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive or stack:is(trait.catapult) then continue end
             for i, blessing in ipairs(journal.spells) do
-                if bit32.extract(pools, i - 1) ~= 0 then stack:affect(blessing, 255, 3) end
+                if bit32.extract(pools, i - 1) ~= 0 then stack:affect(blessing, 255, C.mastery.expert) end
             end
             if vital and stack.tier == 1 and stack.health <= 1000000 then stack.health *= 2 end
             if grown then
@@ -50,7 +50,7 @@ local function ordered(e: E.Ordered, _: E.OrderedResult)
     local battle = e.battle
     if e.order ~= "spell" or battle.round ~= 1 then return end
     local side = battle.control
-    if recast:get(side) == 0 and journal.mastered(battle:hero(side), journal.magic) then
+    if recast:get(side) == 0 and journal.mastered(battle:hero(side), journal.discipline.magic) then
         recast:mark(side, true)
         battle:recast(side)
     end
@@ -71,7 +71,7 @@ local function aiming(e: E.Aiming, _: E.AimingResult)
         end
     elseif (e.order == "melee" or e.order == "shoot") and target and target:is(trait.alive)
         and bit32.btest(altars, favor.venom) then
-        target:affect(spell.poison, 3, 1)
+        target:affect(spell.poison, 3, C.mastery.basic)
     end
 end
 
@@ -82,7 +82,7 @@ local function attacked(e: E.Attacked, _: E.AttackedResult)
     if e.ranged or not target.alive then return end
     local actor = battle.active
     if not actor or actor.id ~= source.id then return end
-    if journal.mastered(battle:hero(source.side), journal.voodoo)
+    if journal.mastered(battle:hero(source.side), journal.discipline.voodoo)
         and (target:is(trait.flyingArmy) or target:is(trait.shootingArmy)) then
         target:mark(trait.flyingArmy, false)
         target:mark(trait.shootingArmy, false)
@@ -93,7 +93,7 @@ local function attacked(e: E.Attacked, _: E.AttackedResult)
         end
     end
     if target.replies < 5000 and not target:is(trait.catapult) and target.creature ~= C.creature.notUsed2
-        and journal.mastered(battle:hero(target.side), journal.combat) then
+        and journal.mastered(battle:hero(target.side), journal.discipline.combat) then
         target.replies += 1
     end
 end

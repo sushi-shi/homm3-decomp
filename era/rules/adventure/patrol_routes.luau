@@ -7,6 +7,7 @@ local W = require("../api/world")
 local Encounters = require("./patrol_encounters")
 local Goods = require("./mission_goods")
 local Sites = require("./patrol_sites")
+local Troops = require("./patrol_troops")
 
 local function bundle(resource: C.Resource): number
     return if resource == C.resource.gold then 200 else Goods.dailyProduction(resource)
@@ -15,51 +16,56 @@ end
 -- One of the fourteen creatures of a faction: a level from 0 and the upgrade.
 local function townsman(faction: C.Faction, tier: number, upgraded: number): C.Creature
     local creature = W.game.rules:bred(faction, tier + 7 * upgraded)
-    return if creature then creature.id else -1
+    return if creature then creature.id else C.creature.none
 end
 
 -- A merchant has a treasure or a minor artifact, each as likely as another.
 local function ware(): C.Quality
     local treasures, minor = 0, 0
-    for id = 7, 143 do
+    for id = C.item.centaursAxe, C.item.ironfistOfTheOgre do
         local artifact = W.game:artifact(id)
         if not artifact or artifact.banned or artifact.disabled then continue end
-        if artifact.quality == 1 then treasures += 1 elseif artifact.quality == 2 then minor += 1 end
+        if artifact.quality == C.quality.treasure then treasures += 1
+        elseif artifact.quality == C.quality.minor then minor += 1 end
     end
-    return if G.roll(1, math.max(1, treasures + minor)) <= treasures then 1 else 2
+    return if G.roll(1, math.max(1, treasures + minor)) <= treasures then C.quality.treasure else C.quality.minor
 end
 
 -- The terms are drawn once, when somebody hides. Nothing for a merchant
 -- without an artifact or for creatures that this game lacks.
 local function terms(): Sites.Site?
-    local kind: Sites.Encounter = G.roll(1, 9)
+    local kind: Sites.Encounter = G.roll(Sites.encounter.stash, Sites.encounter.captives)
     local resource: C.Resource, quantity: C.Amount, unit: C.Creature, other: C.Creature, subtype: C.Amount,
-        variant: C.Amount = 0, 0, -1, -1, 0, 0
-    if kind == 1 then
-        resource = G.roll(0, 6)
+        variant: C.Amount = 0, 0, C.creature.none, C.creature.none, 0, 0
+    if kind == Sites.encounter.stash then
+        resource = G.roll(C.resource.wood, C.resource.gold)
         local size = G.roll(5, 13)
-        unit = G.roll(0, 7) * 14 + size - 5
+        unit = G.roll(C.faction.castle, C.faction.fortress) * 14 + size - 5
         subtype = G.roll(15, 25)
         quantity = size * bundle(resource)
-    elseif kind == 2 then
+    elseif kind == Sites.encounter.merchant then
         local id = W.game:drawArtifact(ware())
         local artifact = if id then W.game:artifact(id) else nil
         if not artifact then return nil end
         subtype = artifact.id
-        resource = G.roll(0, 6)
+        resource = G.roll(C.resource.wood, C.resource.gold)
         quantity = 2 ^ math.max(1, artifact.quality) * (if resource == C.resource.gold then 1000 else 2 * bundle(resource))
-    elseif kind == 3 then
-        subtype, variant, quantity = G.roll(0, 3), G.roll(0, 4), G.roll(0, 1)
-    elseif kind == 4 then
-        subtype, variant, resource = G.roll(0, 3), G.roll(1, 3), G.roll(0, 6)
+    elseif kind == Sites.encounter.instructor then
+        -- Which troops, by what they are compared, and whether the least of it counts.
+        subtype, variant, quantity = G.roll(Troops.group.all, Troops.group.flying),
+            G.roll(Troops.order.level, Troops.order.training), G.roll(0, 1)
+    elseif kind == Sites.encounter.mentor then
+        subtype, variant, resource = G.roll(C.primary.attack, C.primary.knowledge), G.roll(1, 3),
+            G.roll(C.resource.wood, C.resource.gold)
         quantity = variant * 5 * bundle(resource)
-    elseif kind == 5 then quantity = G.roll(1, 5)
-    elseif kind == 6 then
-        subtype, quantity, variant = G.roll(0, 3), G.roll(1, 3), G.roll(0, 2)
-    elseif kind == 7 then quantity = G.roll(75, 125)
-    elseif kind == 8 then
-        local faction = G.roll(0, 8)
-        local enemy, tier = (faction + 3 + G.roll(0, 3)) % 9, G.roll(0, 6)
+    elseif kind == Sites.encounter.spirit then quantity = G.roll(1, 5)
+    elseif kind == Sites.encounter.necromancer then
+        subtype, quantity, variant = G.roll(Encounters.taste.lowly, Encounters.taste.untrained),
+            G.roll(1, 3), G.roll(0, 2)
+    elseif kind == Sites.encounter.collector then quantity = G.roll(75, 125)
+    elseif kind == Sites.encounter.conflict then
+        local faction = G.roll(C.faction.castle, C.faction.conflux)
+        local enemy, tier = (faction + 3 + G.roll(0, 3)) % C.faction.count, G.roll(0, 6)
         unit = townsman(faction, tier, G.roll(0, 1))
         other = townsman(enemy, math.min(6, tier + 1 + G.roll(0, 2)), G.roll(0, 1))
         if unit < 0 or other < 0 then return nil end

@@ -11,6 +11,7 @@ local words = require("../api/text").adventure_cave
 
 local gold, gems = C.resource.gold, C.resource.gems
 local rogue, picture = C.creature.rogue, C.picture
+local I = C.item
 local recruits = 15
 
 -- What the rogues have been paid for. The deed itself is done at once, except
@@ -39,15 +40,33 @@ end
 -- In increasing order of the rogues' interest. Each group of ten
 -- increases the price of theft by the base fee.
 local booty = {
-    52, 53, 46, 47, 48, 49, 50, 51, 64, 63, 65, 112, 114, 111, 80,
-    82, 81, 79, 92, 93, 117, 116, 115, 125, 126, 91, 86, 88, 89, 87,
+    I.speculum, I.spyglass, I.cloverOfFortune, I.cardsOfProphecy, I.ladybirdOfLuck, I.badgeOfCourage,
+    I.crestOfValor, I.glyphOfGallantry, I.stoicWatchman, I.birdOfPerception, I.emblemOfCognizance,
+    I.inexhaustableCartOfOre, I.inexhaustableCartOfLumber, I.everpouringVialOfMercury, I.orbOfSilt,
+    I.orbOfDrivingRain, I.orbOfTempestuousFire, I.orbOfTheFirmament, I.sphereOfPermanence, I.orbOfVulnerability,
+    I.endlessPurseOfGold, I.endlessBagOfGold, I.endlessSackOfGold, I.shacklesOfWar, I.orbOfInhibition,
+    I.goldenBow, I.tomeOfFireMagic, I.tomeOfWaterMagic, I.tomeOfEarthMagic, I.tomeOfAirMagic,
 }
-local pockets = {8, 14, 20, 26, 37, 45, 105, 107, 56, 52}
-local prizes = {{9, 17, 22, 27, 31, 38, 41, 97, 69, 91}, {56, 57, 63, 65, 100, 107, 59, 66, 67, 92}}
+local pockets = {
+    I.blackshardOfTheDeadKnight, I.shieldOfTheYawningDead, I.skullHelmet, I.ribCage, I.quietEyeOfTheDragon,
+    I.stillEyeOfTheDragon, I.pendantOfFreeWill, I.pendantOfTotalRecall, I.deadMansBoots, I.speculum
+}
+local prizes = {
+    {
+        I.greaterGnollsFlail, I.shieldOfTheDamned, I.crownOfTheSupremeMagi, I.scalesOfTheGreaterBasilisk,
+        I.armorOfWonder, I.redDragonFlameTongue, I.dragonboneGreaves, I.necklaceOfSwiftness,
+        I.ringOfTheWayfarer, I.goldenBow
+    },
+    {
+        I.deadMansBoots, I.garnitureOfInterference, I.birdOfPerception, I.emblemOfCognizance,
+        I.pendantOfDispassion, I.pendantOfTotalRecall, I.bootsOfPolarity, I.statesmansMedal, I.diplomatsRing,
+        I.sphereOfPermanence
+    }
+}
 
 -- War machines and the spell book have these places.
 local function carried(piece: W.Piece): boolean
-    return piece.place < 14 or piece.place > 18
+    return piece.place < C.place.warMachine1 or piece.place > C.place.spellbook
 end
 
 -- The heroes of the other players, by number.
@@ -178,9 +197,10 @@ local function survivor(hero: W.Hero, owner: W.Player, at: number)
         ui:message(words.treasureClue())
         return
     end
-    local mood = if hero.id < 48 then -2 elseif hero.id < 96 then 2 else 0
+    -- Fiona is the first hero of the Inferno and Yog the first of the Stronghold.
+    local mood = if hero.id < C.hero.fion then -2 elseif hero.id < C.hero.yog then 2 else 0
     if mood ~= 0 then hero.moraleBonus = math.clamp(hero.moraleBonus + mood, -3, 3) end
-    if hero.id >= 48 and G.roll(1, 4) == 1 then
+    if hero.id >= C.hero.fion and G.roll(1, 4) == 1 then
         local item = pockets[1 + G.roll(0, #pockets - 1)]
         if journal.permitted(item) then
             if hero.packRoom > 0 then
@@ -228,7 +248,7 @@ local function hideout(hero: W.Hero, cave: W.Object, owner: W.Player, at: number
     end
     local row: Dealing? = ui:pick(if asleep then words.sleepingRogues() else words.rogueContract(), rows)
     if not row then return false end
-    if row > 1 then
+    if row > dealing.fight then
         local contract = offers[row - 1]
         if owner:resource(gold) < contract.fee then
             ui:message(words.advancePayment())
@@ -240,7 +260,7 @@ local function hideout(hero: W.Hero, cave: W.Object, owner: W.Player, at: number
         end
         return false
     end
-    if not terrain.fight(hero, rogue, count, terrain.camp) then return false end
+    if not terrain.fight(hero, rogue, count, terrain.arena.camp) then return false end
     local coins = journal.pay(owner, gold, 2000 + 100 * G.roll(0, 20))
     local stones = journal.pay(owner, gems, G.roll(3, 8))
     ui:message(words.robRogues(), {gold, coins, gems, stones})

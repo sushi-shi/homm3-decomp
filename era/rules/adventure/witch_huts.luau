@@ -11,16 +11,17 @@ local gold, picture = C.resource.gold, C.picture
 -- True if the hero has learned a rank.
 local function teach(hero: W.Hero, owner: W.Player, human: boolean, skill: C.Skill): boolean
     local ui, rank, name = W.ui, hero:skill(skill), G.name("skill", skill)
-    local pictures = {picture.secondarySkill, 3 * skill + 2 + math.clamp(if rank == 1 then 2 else rank, 1, 3)}
+    local pictures = {picture.secondarySkill,
+        3 * skill + 2 + math.clamp(if rank == C.mastery.basic then C.mastery.advanced else rank, 1, 3)}
     if rank == 0 then
         if hero.freeSkills < 1 then
             if human then ui:message(words.full({skill = name}), pictures) end
             return false
         end
         if human and not ui:ask(words.basic({skill = name}), pictures) then return false end
-        hero:setSkill(skill, 1)
+        hero:setSkill(skill, C.mastery.basic)
         return true
-    elseif rank == 1 then
+    elseif rank == C.mastery.basic then
         local fee = G.measure("cost", 0)
         table.insert(pictures, gold)
         table.insert(pictures, fee)
@@ -30,10 +31,10 @@ local function teach(hero: W.Hero, owner: W.Player, human: boolean, skill: C.Ski
         end
         if human and not ui:ask(words.advanced({skill = name, gold = fee}), pictures) then return false end
         owner:take(gold, fee)
-        hero:setSkill(skill, 2)
+        hero:setSkill(skill, C.mastery.advanced)
         return true
     elseif human and ui:ask(words.forget({skill = name}), pictures) then
-        hero:setSkill(skill, 0)
+        hero:setSkill(skill, C.mastery.none)
         ui:message(words.removed({skill = name}), pictures)
     end
     return false

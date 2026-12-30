@@ -12,7 +12,7 @@ local Left = require("../world/left_behind")
 -- author made compliant join for nothing.
 local function joins(e: E.ObjectNumber, r: E.ObjectNumberResult)
     local hero, band = e.hero, e.object
-    if hero and band and band.mood > 0 and not Left.belongs(band, hero.owner) then r.value = 0 end
+    if hero and band and band.mood > C.mood.joins and not Left.belongs(band, hero.owner) then r.value = C.flag.no end
 end
 
 local item = C.item
@@ -25,10 +25,11 @@ local function equip(_: E.MapPrepared, _: E.MapPreparedResult)
     local game, dry = W.game, Sailing.dry()
     for _, band in ipairs(game:objects(C.object.monster)) do
         local creature = game:creature(band.subtype)
-        if band.artifact >= 0 or band.custom or band.mood == 0 or not creature then continue end
+        if band.artifact >= 0 or band.custom or band.mood == C.mood.joins or not creature then continue end
         local price = creature:cost(C.resource.gold) * band.amount
         if price < 1000 or G.roll(1, 10000) > G.measure("chance", 0) then continue end
-        local quality = if price >= 40000 then 4 elseif price >= 12000 then 3 elseif price >= 3000 then 2 else 1
+        local quality = if price >= 40000 then C.quality.relic elseif price >= 12000 then C.quality.major
+            elseif price >= 3000 then C.quality.minor else C.quality.treasure
         for _ = 1, 20 do
             local id = game:drawArtifact(quality)
             local artifact = if id then game:artifact(id) else nil

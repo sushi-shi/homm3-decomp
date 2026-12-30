@@ -43,7 +43,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
     local chosen = list[row]
     if not ui:ask(words.confirm({gold = price, movement = movement, skill = chosen.name}),
         {C.picture.secondarySkill, 3 * chosen.id + 2 + chosen.rank}) then return true end
-    if not hero:setSkill(chosen.id, 0) then return true end
+    if not hero:setSkill(chosen.id, C.mastery.none) then return true end
     owner:take(gold, price)
     hero.movement -= movement
     ui:refresh()
@@ -58,7 +58,9 @@ local function place(_: E.MapPrepared, _: E.MapPreparedResult)
     for _, kind in ipairs({C.object.defenseTower, C.object.rallyFlag, C.object.creatureBank}) do
         for _, one in ipairs(W.game:objects(kind)) do
             if one.kind ~= kind then continue end
-            if kind ~= C.object.creatureBank or one.subtype == 2 or one.subtype == 3 then table.insert(sites, one) end
+            if kind ~= C.object.creatureBank or one.subtype == C.bank.griffin or one.subtype == C.bank.imp then
+                table.insert(sites, one)
+            end
         end
     end
     table.sort(sites, function(a: W.Object, b: W.Object): boolean return a.id < b.id end)

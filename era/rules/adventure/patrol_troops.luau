@@ -22,10 +22,10 @@ export type Order = number
 local order = table.freeze({level = 0, value = 1, number = 2, strength = 3, training = 4})
 
 local function eligible(creature: W.Creature, kind: Group): boolean
-    if kind == 1 then return not creature.ranged and not creature:is(C.trait.flyingArmy) end
-    if kind == 2 then return creature.ranged end
-    if kind == 3 then return creature:is(C.trait.flyingArmy) end
-    if kind == 4 then return creature.living end
+    if kind == group.walking then return not creature.ranged and not creature:is(C.trait.flyingArmy) end
+    if kind == group.shooting then return creature.ranged end
+    if kind == group.flying then return creature:is(C.trait.flyingArmy) end
+    if kind == group.living then return creature.living end
     return true
 end
 
@@ -36,8 +36,9 @@ local function select(hero: W.Hero, kind: Group, by: Order, least: boolean, trai
     for _, troop in ipairs(hero.army.troops) do
         local creature = W.game:creature(troop.creature)
         if not creature or not eligible(creature, kind) then continue end
-        local value = if by == 0 then creature.tier elseif by == 1 then creature.fightValue
-            elseif by == 2 then troop.count elseif by == 3 then strength(troop) else training(troop)
+        local value = if by == order.level then creature.tier elseif by == order.value then creature.fightValue
+            elseif by == order.number then troop.count
+            elseif by == order.strength then strength(troop) else training(troop)
         if not chosen or (if least then value < best else value > best) then chosen, best = troop, value end
     end
     return chosen
@@ -51,7 +52,7 @@ local function house(hero: W.Hero, unit: C.Creature, count: number, force: numbe
     for slot = 1, 7 do
         if not used[slot] then return hero.army:set(slot, unit, count) end
     end
-    local weakest = select(hero, 0, 3, true, function(_: W.Troop) return 0 end)
+    local weakest = select(hero, group.all, order.strength, true, function(_: W.Troop) return 0 end)
     if not weakest or strength(weakest) >= force // 3 then return false end
     local slot = weakest.slot
     hero.army:set(slot, 0, 0)

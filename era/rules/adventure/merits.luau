@@ -18,7 +18,7 @@ local scores: {[string]: State.Saved<W.Hero>} = {}
 for _, kind in ipairs(kinds) do scores[kind] = State.hero("achievements." .. kind) end
 
 local highest = 9
-local haste = 65
+local haste = C.fate.hastened
 
 type Track = {
     interval: number,
@@ -189,7 +189,7 @@ local awardPart = table.freeze({heading = 4, portrait = 5, story = 7, sign = 8, 
 -- A click on a picture changes between what an achievement gives and what it
 -- takes to earn it.
 local function board(hero: W.Hero)
-    local window = W.ui:layout("opt760_1.txt", 79, false)
+    local window = W.ui:layout("opt760_1.txt", dialog.board, false)
     if not window then return end
     local cards: {Card} = {}
     for rank = highest, 0, -1 do
@@ -236,7 +236,7 @@ local function award(hero: W.Hero, one: Card)
     local heading, portrait, text, picture, rank =
         awardPart.heading, awardPart.portrait, awardPart.story, awardPart.sign, awardPart.grade
     local title = words.promotion({hero = hero.name})
-    local window = W.ui:layout("opt760_2.txt", 79, false)
+    local window = W.ui:layout("opt760_2.txt", dialog.award, false)
     if not window then
         W.ui:message("{" .. title .. "}\n\n" .. one.text)
         return

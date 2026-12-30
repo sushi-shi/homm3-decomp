@@ -23,7 +23,7 @@ local function draw(chance: number): Discovery
         return G.roll(1, 120000 // chance)
     end
     if G.roll(1, 10000) > chance then return 0 end
-    return G.roll(1, 12)
+    return G.roll(discovery.magicSpring, discovery.camp)
 end
 
 local function excluded(id: C.Creature): boolean
@@ -56,11 +56,12 @@ end
 local function meet(hero: W.Hero, human: boolean, scouts: number, n: Discovery)
     local found = stray()
     if not found then return end
-    local count = if n == 5 then found.growth elseif n == 11 then found.bandLow else found.bandHigh
+    local count = if n == discovery.recruits then found.growth
+        elseif n == discovery.patrol then found.bandLow else found.bandHigh
     if count <= 0 then return end
     local troops = if count == 1 then found.name else found.plural
     local pictures = {picture.secondarySkill, scouts, picture.monster, found.id}
-    if n == 5 then
+    if n == discovery.recruits then
         if human then
             W.ui:message(words.recruits({count = count, hero = hero.name, troops = troops}), pictures)
         end
@@ -68,7 +69,7 @@ local function meet(hero: W.Hero, human: boolean, scouts: number, n: Discovery)
         if human then W.ui:refresh() end
         return
     end
-    local text = if n == 11 then words.patrol else words.camp
+    local text = if n == discovery.patrol then words.patrol else words.camp
     if W.ui:ask(text({count = count, troops = troops}), pictures) then
         local owner = hero.owner
         hero:fight(found.id, count)
@@ -84,11 +85,11 @@ local function find(e: E.Stepping, _: E.SteppingResult)
     local rank: C.Mastery = hero:skill(C.skill.scouting)
     if not owner or here.terrain == C.terrain.water or not here.open or rank <= 0 then return end
     local human = owner.human
-    local n = draw(G.measure("chance", 0, {rank = math.min(rank, 3)}))
-    if n == 0 or n > 12 or (not human and n > 10) then return end
+    local n = draw(G.measure("chance", 0, {rank = math.min(rank, C.mastery.expert)}))
+    if n == 0 or n > discovery.camp or (not human and n > discovery.lookout) then return end
 
     local scouts = 3 * C.skill.scouting + 2 + rank
-    if n == 5 or n > 10 then
+    if n == discovery.recruits or n > discovery.lookout then
         meet(hero, human, scouts, n)
         return
     end
@@ -103,30 +104,30 @@ local function find(e: E.Stepping, _: E.SteppingResult)
     end
 
     local name = {hero = hero.name}
-    if n == 1 then
+    if n == discovery.magicSpring then
         tell(words.magicSpring(name), picture.mana, 20)
         hero.mana = math.min(32767, hero.mana + 20)
-    elseif n == 2 then
+    elseif n == discovery.buriedPurse then
         local amount = G.roll(1, 25) * 100
         tell(words.buriedPurse(name), gold, amount)
         owner:give(gold, amount)
-    elseif n <= 4 then
-        local kind = G.roll(0, 5)
-        local amount = G.roll(1, 3) + (if n == 4 then 3 else 0)
+    elseif n <= discovery.largeCart then
+        local kind = G.roll(C.resource.wood, C.resource.gems)
+        local amount = G.roll(1, 3) + (if n == discovery.largeCart then 3 else 0)
         if kind == ore or kind == wood then amount *= 2 end
         tell(words.abandonedCart(name), kind, amount)
         owner:give(kind, amount)
-    elseif n == 6 then
+    elseif n == discovery.goodNews then
         tell(words.goodNews(name), picture.goodMorale, 1)
         hero.moraleBonus = math.min(127, hero.moraleBonus + 1)
-    elseif n == 7 then
+    elseif n == discovery.clover then
         tell(words.clover(name), picture.goodLuck, 1)
         hero.luckBonus = math.min(127, hero.luckBonus + 1)
-    elseif n == 8 then
+    elseif n == discovery.fieldManual then
         local amount = (hero.level + G.roll(0, 20)) * 50
         tell(words.fieldManual(name), picture.experience, amount)
         hero:addExperience(amount)
-    elseif n == 9 then
+    elseif n == discovery.shortcut then
         tell(words.shortcut(name))
         hero.movement += 400
     else

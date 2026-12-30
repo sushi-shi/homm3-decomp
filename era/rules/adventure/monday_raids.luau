@@ -67,25 +67,26 @@ local percent = {100, 125, 150, 200}
 local function equip(hero: W.Hero, day: number)
     local game = W.game
     local spells: {number}, gifts: {number} = {}, {}
-    for id = 10, 69 do
+    for id = C.spell.firstCombatSpell, C.spell.lastCombatSpell do
         local spell = game:spell(id)
         if spell and not spell.banned and spell.level <= 3 then table.insert(spells, id) end
     end
     local learned: {number} = {}
     for _ = 1, if #spells > 0 then 4 else 0 do table.insert(learned, spells[G.roll(1, #spells)]) end
-    for id = 7, 122 do
+    for id = C.item.centaursAxe, C.item.headOfLegion do
         local item = game:artifact(id)
-        if item and not item.disabled and not item.banned and (item.quality == 1 or item.quality == 2) then
+        if item and not item.disabled and not item.banned
+            and (item.quality == C.quality.treasure or item.quality == C.quality.minor) then
             table.insert(gifts, id)
         end
     end
-    local gift = if #gifts > 0 then gifts[G.roll(1, #gifts)] else -1
+    local gift = if #gifts > 0 then gifts[G.roll(1, #gifts)] else C.item.none
 
     hero:addExperience(G.measure("reward", 0, {rank = day, high = 1000000}))
     hero.book = true
     for _, id in ipairs(learned) do hero:teach(id) end
     if gift >= 0 then hero:equip(gift) end
-    hero.mana = hero:primary(3) * percent[math.min(3, hero:skill(C.skill.intelligence)) + 1] // 10
+    hero.mana = hero:primary(C.primary.knowledge) * percent[math.min(3, hero:skill(C.skill.intelligence)) + 1] // 10
 end
 
 -- The color of the raiders. It enters the game with the first of them.
@@ -104,7 +105,7 @@ end
 
 local function invade(e: E.TurnStarted, _: E.TurnStartedResult)
     local game = W.game
-    if not e.first or game.weekday ~= 1 or game.day <= 28 or not game.vacancy then return end
+    if not e.first or game.weekday ~= C.weekday.monday or game.day <= 28 or not game.vacancy then return end
     local pool: {W.Hero} = {}
     for _, hero in ipairs(game.heroes) do
         if hero.idle then table.insert(pool, hero) end

@@ -11,7 +11,7 @@ local sorcery, text = C.skill.sorcery, T.treasure_sense
 local picture, gold = C.picture, C.resource.gold
 
 local function extra(resource: C.Resource, level: number, mastery: C.Mastery): number
-    if mastery < 2 then return 0 end
+    if mastery < C.mastery.advanced then return 0 end
     return G.measure("reward", 0, {
         rank = mastery, level = level, resource = resource, quantity = 1, high = 32767,
     })
@@ -26,8 +26,8 @@ local function enrich(e: E.Taking, _: E.TakingResult)
     local owner = if hero then hero.owner else nil
     if not hero or not place or not owner then return end
     local rank: C.Mastery = hero:skill(sorcery)
-    if rank < 2 then return end
-    if place.site == C.object.treasureChest and place.variant == 0 and place.artifact < 0 then
+    if rank < C.mastery.advanced then return end
+    if place.site == C.object.treasureChest and place.variant == C.chest.ordinary and place.artifact < 0 then
         place.amount = math.min(7500, place.amount + 500 * (rank - 1))
     elseif place.site == C.object.resource then
         local id = place.resource
@@ -47,10 +47,10 @@ local known = {
     site.shrine1, site.shrine2, site.shrine3, site.witchHut, site.treeOfKnowledge, site.university,
     site.creatureBank, site.sepulcher, site.dragonCity, site.derelictShip, site.shipwreck,
 }
--- These a hero can visit from afar. 142 are the warehouses.
+-- These a hero can visit from afar.
 local afar = {
     site.trainingGrounds, site.powerSchool, site.gardenOfRevelation,
-    site.mysticalGarden, site.waterWheel, site.windmill, 142,
+    site.mysticalGarden, site.waterWheel, site.windmill, site.warehouse,
 }
 local prizes = {
     site.resource, site.campfire, site.artifact, site.spellScroll, site.scholar, site.pyramid, site.shipwreckSurvivor,
@@ -91,9 +91,9 @@ local function visit(hero: W.Hero, owner: W.Player, place: W.Object): boolean
     local kind, amount: C.Amount = gain(hero, place)
     if amount <= 0 and place.site == site.mysticalGarden then place:markKnown(owner) end
     if amount <= 0 and not claimable(owner, place) then return false end
-    local name = if place.site == 142 then Abyss.title(place) else place.name
+    local name = if place.site == site.warehouse then Abyss.title(place) else place.name
     local pictures = if amount > 0 then {kind, amount} else {}
-    if hero:skill(sorcery) < 3 then W.ui:popup(name, pictures)
+    if hero:skill(sorcery) < C.mastery.expert then W.ui:popup(name, pictures)
     elseif W.ui:ask(text.visit({site = name}), pictures) then
         call(hero, owner, place)
         W.ui:refresh()
@@ -139,7 +139,7 @@ local function prize(hero: W.Hero, place: W.Object): (string, {number})
     if line and line ~= "" then message ..= "\n" .. line end
     local guards = place.guards
     if guards then
-        message ..= "\n\n" .. (W.game:phrase(203, {}) or "")
+        message ..= "\n\n" .. (W.game:phrase(C.phrase.armyHelpPrefix, {}) or "")
         for _, troop in ipairs(guards.troops) do
             message ..= "\n" .. text.guard({
                 count = troop.count, troops = G.name(if troop.count == 1 then "unit" else "units", troop.creature),
@@ -159,14 +159,14 @@ local function inspect(e: E.Clicked, r: E.ClickedResult)
     elseif kind == site.sign or kind == site.oceanBottle then
         r.handled = true
         W.ui:popup(place.inscription, {})
-    elseif kind == site.treasureChest and place.variant == 0 then
+    elseif kind == site.treasureChest and place.variant == C.chest.ordinary then
         local artifact: C.Item, amount: C.Amount = place.artifact, place.amount
         local pictures = if artifact >= 0 then {picture.artifact, artifact}
             else {gold, amount, picture.experience, amount - 500}
         if artifact < 0 and amount <= 500 then return end
         r.handled = true
         W.ui:popup(place.name, pictures)
-    elseif table.find(prizes, kind) and (kind ~= site.pyramid or place.variant == 0) then
+    elseif table.find(prizes, kind) and (kind ~= site.pyramid or place.variant == C.landmark.pyramid) then
         r.handled = true
         W.ui:popup(prize(hero, place))
     end
@@ -192,7 +192,8 @@ local function scout(e: E.TurnStarted | E.TurnEnded)
     for _, kind in ipairs(afar) do
         for _, place in ipairs(W.game:objects(kind)) do
             for _, hero in ipairs(scouts) do
-                if hero.owner ~= owner or hero:skill(sorcery) < 3 or not reaches(hero, owner, place) then continue end
+                if hero.owner ~= owner or hero:skill(sorcery) < C.mastery.expert
+                    or not reaches(hero, owner, place) then continue end
                 local _, amount = gain(hero, place)
                 if amount > 0 or claimable(owner, place) then call(hero, owner, place) end
             end

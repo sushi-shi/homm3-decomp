@@ -17,46 +17,74 @@ local jobsDone = State.object("artificer.jobs")
 -- specify the result explicitly. Prices are for the first job of the day.
 type Upgrade = {read cost: number, read bars: number?, read to: C.Item?}
 local upgrades: {[C.Item]: Upgrade} = {
-    [7] = {cost = 1000}, [13] = {cost = 1000}, [19] = {cost = 1000},
-    [25] = {cost = 1000}, [76] = {cost = 1000}, [118] = {cost = 1000},
-    [8] = {cost = 1500}, [14] = {cost = 1500}, [20] = {cost = 1500}, [26] = {cost = 1500},
-    [54] = {cost = 1500}, [57] = {cost = 1500}, [60] = {cost = 1500}, [63] = {cost = 1500},
-    [66] = {cost = 1500}, [73] = {cost = 1500}, [119] = {cost = 1500},
-    [9] = {cost = 2000}, [15] = {cost = 2000}, [21] = {cost = 2000}, [27] = {cost = 2000},
-    [31] = {cost = 2000, bars = 2}, [37] = {cost = 2000}, [41] = {cost = 2000},
-    [77] = {cost = 2000}, [120] = {cost = 2000},
-    [10] = {cost = 2500}, [16] = {cost = 2500}, [22] = {cost = 2500}, [28] = {cost = 2500},
-    [117] = {cost = 2500, to = 116}, [121] = {cost = 2500},
-    [38] = {cost = 3000}, [42] = {cost = 3000}, [55] = {cost = 3000}, [58] = {cost = 3000},
-    [61] = {cost = 3000}, [64] = {cost = 3000}, [67] = {cost = 3000}, [74] = {cost = 3000},
-    [116] = {cost = 3000, to = 115},
-    [32] = {cost = 4000, bars = 4}, [39] = {cost = 4000}, [43] = {cost = 4000},
-    [94] = {cost = 4000, to = 96}, [95] = {cost = 4000, to = 96},
-    [45] = {cost = 5000, bars = 1, to = 108}, [71] = {cost = 5000, to = 123},
-    [33] = {cost = 6000, bars = 6},
-    [11] = {cost = 7500, bars = 1}, [17] = {cost = 7500, bars = 1},
-    [23] = {cost = 7500, bars = 1}, [29] = {cost = 7500, bars = 1},
-    [70] = {cost = 7500, bars = 3, to = 98}, [34] = {cost = 8000, bars = 8},
-    [69] = {cost = 8000, to = 99}, [97] = {cost = 8000, to = 99},
-    [35] = {cost = 10000, bars = 10}, [83] = {cost = 10000, bars = 5, to = 126},
+    [item.centaursAxe] = {cost = 1000}, [item.shieldOfTheDwarvenLords] = {cost = 1000},
+    [item.helmOfTheAlabasterUnicorn] = {cost = 1000},
+    [item.breastplateOfPetrifiedWood] = {cost = 1000}, [item.collarOfConjuring] = {cost = 1000},
+    [item.legsOfLegion] = {cost = 1000},
+    [item.blackshardOfTheDeadKnight] = {cost = 1500}, [item.shieldOfTheYawningDead] = {cost = 1500},
+    [item.skullHelmet] = {cost = 1500}, [item.ribCage] = {cost = 1500},
+    [item.amuletOfTheUndertaker] = {cost = 1500}, [item.garnitureOfInterference] = {cost = 1500},
+    [item.bowOfElvenCherrywood] = {cost = 1500}, [item.birdOfPerception] = {cost = 1500},
+    [item.statesmansMedal] = {cost = 1500}, [item.charmOfMana] = {cost = 1500},
+    [item.hipsOfLegion] = {cost = 1500},
+    [item.greaterGnollsFlail] = {cost = 2000}, [item.bucklerOfTheGnollKing] = {cost = 2000},
+    [item.helmOfTheChaos] = {cost = 2000}, [item.scalesOfTheGreaterBasilisk] = {cost = 2000},
+    [item.armorOfWonder] = {cost = 2000, bars = 2}, [item.quietEyeOfTheDragon] = {cost = 2000},
+    [item.dragonboneGreaves] = {cost = 2000},
+    [item.ringOfConjuring] = {cost = 2000}, [item.torsoOfLegion] = {cost = 2000},
+    [item.ogresClubOfHavoc] = {cost = 2500}, [item.targOfTheRampagingOgre] = {cost = 2500},
+    [item.crownOfTheSupremeMagi] = {cost = 2500}, [item.tunicOfTheCyclopsKing] = {cost = 2500},
+    [item.endlessPurseOfGold] = {cost = 2500, to = item.endlessBagOfGold}, [item.armsOfLegion] = {cost = 2500},
+    [item.redDragonFlameTongue] = {cost = 3000}, [item.dragonWingTabard] = {cost = 3000},
+    [item.vampiresCowl] = {cost = 3000}, [item.surcoatOfCounterpoise] = {cost = 3000},
+    [item.bowstringOfTheUnicornsMane] = {cost = 3000}, [item.stoicWatchman] = {cost = 3000},
+    [item.diplomatsRing] = {cost = 3000}, [item.talismanOfMana] = {cost = 3000},
+    [item.endlessBagOfGold] = {cost = 3000, to = item.endlessSackOfGold},
+    [item.sandalsOfTheSaint] = {cost = 4000, bars = 4}, [item.dragonScaleShield] = {cost = 4000},
+    [item.necklaceOfDragonteeth] = {cost = 4000},
+    [item.ringOfVitality] = {cost = 4000, to = item.vialOfLifeblood},
+    [item.ringOfLife] = {cost = 4000, to = item.vialOfLifeblood},
+    [item.stillEyeOfTheDragon] = {cost = 5000, bars = 1, to = item.pendantOfCourage},
+    [item.necklaceOfOceanGuidance] = {cost = 5000, to = item.seaCaptainsHat},
+    [item.celestialNecklaceOfBliss] = {cost = 6000, bars = 6},
+    [item.swordOfHellfire] = {cost = 7500, bars = 1}, [item.shieldOfTheDamned] = {cost = 7500, bars = 1},
+    [item.hellstormHelmet] = {cost = 7500, bars = 1}, [item.breastplateOfBrimstone] = {cost = 7500, bars = 1},
+    [item.equestriansGloves] = {cost = 7500, bars = 3, to = item.bootsOfSpeed},
+    [item.lionsShieldOfCourage] = {cost = 8000, bars = 8},
+    [item.ringOfTheWayfarer] = {cost = 8000, to = item.capeOfVelocity},
+    [item.necklaceOfSwiftness] = {cost = 8000, to = item.capeOfVelocity},
+    [item.swordOfJudgement] = {cost = 10000, bars = 10},
+    [item.recantersCloak] = {cost = 10000, bars = 5, to = item.orbOfInhibition},
 }
 
 local swaps = {
-    {ids = {46, 47, 48}, cost = 1000, bars = 0},
-    {ids = {49, 50, 51}, cost = 1000, bars = 0},
-    {ids = {52, 53}, cost = 1000, bars = 0},
-    {ids = {79, 80, 81, 82}, cost = 2500, bars = 1},
-    {ids = {84, 85}, cost = 1500, bars = 0},
-    {ids = {86, 87, 88, 89}, cost = 10000, bars = 10},
-    {ids = {94, 95}, cost = 2500, bars = 0},
-    {ids = {103, 104}, cost = 1000, bars = 1},
-    {ids = {109, 110, 111, 113}, cost = 2500, bars = 0},
-    {ids = {112, 114}, cost = 1500, bars = 0},
+    {ids = {item.cloverOfFortune, item.cardsOfProphecy, item.ladybirdOfLuck}, cost = 1000, bars = 0},
+    {ids = {item.badgeOfCourage, item.crestOfValor, item.glyphOfGallantry}, cost = 1000, bars = 0},
+    {ids = {item.speculum, item.spyglass}, cost = 1000, bars = 0},
+    {ids = {
+        item.orbOfTheFirmament, item.orbOfSilt, item.orbOfTempestuousFire, item.orbOfDrivingRain
+    }, cost = 2500, bars = 1},
+    {ids = {item.spiritOfOppression, item.hourglassOfTheEvilHour}, cost = 1500, bars = 0},
+    {ids = {
+        item.tomeOfFireMagic, item.tomeOfAirMagic, item.tomeOfWaterMagic, item.tomeOfEarthMagic
+    }, cost = 10000, bars = 10},
+    {ids = {item.ringOfVitality, item.ringOfLife}, cost = 2500, bars = 0},
+    {ids = {item.pendantOfLife, item.pendantOfDeath}, cost = 1000, bars = 1},
+    {ids = {
+        item.everflowingCrystalCloak, item.ringOfInfiniteGems, item.everpouringVialOfMercury,
+        item.eversmokingRingOfSulfur
+    }, cost = 2500, bars = 0},
+    {ids = {item.inexhaustableCartOfOre, item.inexhaustableCartOfLumber}, cost = 1500, bars = 0},
 }
 local recipes = {
-    {pieces = {37, 45}, to = 153, cost = 5000, bars = 5},
-    {pieces = {46, 47, 48, 49, 50, 51}, to = 108, cost = 2500, bars = 0},
-    {pieces = {79, 80, 81, 82}, to = 93, cost = 10000, bars = 10},
+    {pieces = {item.quietEyeOfTheDragon, item.stillEyeOfTheDragon}, to = item.dragonEyeRing, cost = 5000, bars = 5},
+    {pieces = {
+        item.cloverOfFortune, item.cardsOfProphecy, item.ladybirdOfLuck, item.badgeOfCourage, item.crestOfValor,
+        item.glyphOfGallantry
+    }, to = item.pendantOfCourage, cost = 2500, bars = 0},
+    {pieces = {
+        item.orbOfTheFirmament, item.orbOfSilt, item.orbOfTempestuousFire, item.orbOfDrivingRain
+    }, to = item.orbOfVulnerability, cost = 10000, bars = 10},
 }
 
 type Service = "improve" | "exchange" | "combine" | "craft"
@@ -84,7 +112,7 @@ end
 local function gear(hero: W.Hero): {W.Piece}
     local list: {W.Piece} = {}
     for _, piece in ipairs(hero.worn) do
-        if piece.place <= 13 or piece.place == 19 then table.insert(list, piece) end
+        if piece.place <= C.place.misc4 or piece.place == C.place.misc5 then table.insert(list, piece) end
     end
     return list
 end
@@ -107,8 +135,11 @@ local function improvements(hero: W.Hero): {Job}
         local to = upgrade.to or from + 1
         if not allowed(to) then continue end
         local cost = upgrade.cost
-        if G.enabled("enhanced_artifacts") and (from == 76 or from == 77) then cost += cost // 2 end
-        if G.enabled("artifact_boost") and (from == 57 or from == 58) then cost += 1000 end
+        if G.enabled("enhanced_artifacts") and (from == item.collarOfConjuring or from == item.ringOfConjuring) then
+            cost += cost // 2
+        end
+        if G.enabled("artifact_boost")
+            and (from == item.garnitureOfInterference or from == item.surcoatOfCounterpoise) then cost += 1000 end
         table.insert(list, {uses = {piece}, from = from, to = to, cost = cost, bars = upgrade.bars or 0, combines = false})
     end
     return list
@@ -121,8 +152,8 @@ local function exchanges(hero: W.Hero): {Job}
         local from = piece.artifact
         for _, group in ipairs(swaps) do
             if not table.find(group.ids, from) then continue end
-            local cost = if enhanced and group.ids[1] == 103 then 7500 else group.cost
-            local bars = if enhanced and group.ids[1] == 79 then 3 else group.bars
+            local cost = if enhanced and group.ids[1] == item.pendantOfLife then 7500 else group.cost
+            local bars = if enhanced and group.ids[1] == item.orbOfTheFirmament then 3 else group.bars
             for _, to in ipairs(group.ids) do
                 if to ~= from and allowed(to) then
                     table.insert(list, {uses = {piece}, from = from, to = to, cost = cost, bars = bars, combines = false})
@@ -142,8 +173,9 @@ local function combinations(hero: W.Hero): {Job}
             if piece then table.insert(uses, piece) end
         end
         if #uses < #recipe.pieces or not allowed(recipe.to) then continue end
-        local cost = if recipe.to == 153 and G.enabled("enhanced_artifacts") then 7500 else recipe.cost
-        table.insert(list, {uses = uses, from = -1, to = recipe.to, cost = cost, bars = recipe.bars, combines = true})
+        local cost = if recipe.to == item.dragonEyeRing and G.enabled("enhanced_artifacts") then 7500 else recipe.cost
+        table.insert(list, {uses = uses, from = item.none, to = recipe.to, cost = cost, bars = recipe.bars,
+            combines = true})
     end
     return list
 end
@@ -153,7 +185,7 @@ local function commissions(): {Job}
     local nothing: {W.Piece} = {}
     for _, id in ipairs({item.bootsOfSpeed, item.ringOfVitality}) do
         if allowed(id) then
-            table.insert(list, {uses = nothing, from = -1, to = id, cost = 3000, bars = 0, combines = false})
+            table.insert(list, {uses = nothing, from = item.none, to = id, cost = 3000, bars = 0, combines = false})
         end
     end
     return list
@@ -279,8 +311,8 @@ local function sell(hero: W.Hero, owner: W.Player)
     if G.enabled("mithril") then table.insert(prices, words.mithrilPrice({mithril = worth(id) // 4000 + 1})) end
     local way: Payment? = ui:pick(words.sellItem({artifact = G.name("artifact", id)}), prices)
     if not way then return end
-    local currency = if way == 2 then mithril else gold
-    local amount = if way == 2 then worth(id) // 4000 + 1 else G.measure("reward", worth(id))
+    local currency = if way == payment.mithril then mithril else gold
+    local amount = if way == payment.mithril then worth(id) // 4000 + 1 else G.measure("reward", worth(id))
     if amount <= 0 or owner:resource(currency) > largest - amount or not goods[row]:remove() then return end
     owner:give(currency, amount)
     ui:refresh()
@@ -317,7 +349,7 @@ local function choose(hero: W.Hero, owner: W.Player): Job?
     local value = 0
     local rings: {W.Piece} = {}
     for _, piece in ipairs(gear(hero)) do
-        if piece.place == 7 or piece.place == 8 then table.insert(rings, piece) end
+        if piece.place == C.place.rightRing or piece.place == C.place.leftRing then table.insert(rings, piece) end
     end
     local twins = #rings == 2 and rings[1].artifact == rings[2].artifact
     local services: {Service} = {"improve", "combine", "exchange"}

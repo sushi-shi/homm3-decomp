@@ -57,7 +57,7 @@ local function ambush(e: E.StackReady, _: E.StackReadyResult)
     team.maxDamage = 7
     team.minDamage = 5
     team.luck = 0
-    team:affect(C.spell.antiMagic, 10, 3)
+    team:affect(C.spell.antiMagic, 10, C.mastery.expert)
     team:strike(target.stack)
     if not team.alive then return end
     battle:showAt(C.effect.resurrection, team.hex)
@@ -82,7 +82,8 @@ local function capture(e: E.HeroFought, _: E.HeroFoughtResult)
     hired:set(loser, 0)
     local gold = C.resource.gold
     local ransom = math.min(2147483647 - math.max(0, player:resource(gold)), count * G.measure("reward", 0))
-    if player:choose(words.ransom(), {C.picture.gold, ransom, C.picture.monster, C.creature.rogue + 65536 * count}) == 1 then
+    if player:choose(words.ransom(),
+        {C.picture.gold, ransom, C.picture.monster, C.creature.rogue + 65536 * count}) == spoils.ransom then
         player:give(gold, ransom)
     else
         hired:set(winner, math.min(1000000, hired:get(winner) + count))

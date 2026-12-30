@@ -26,7 +26,7 @@ local function open(e: E.ObjectNumber, r: E.ObjectNumberResult)
     local hero, current = e.hero, W.game.current
     local owner = if hero then hero.owner else nil
     if not hero or not owner or not current or owner.color ~= current.color or not tolled(e.object) then return end
-    if poor(hero, owner) then r.value = 0 end
+    if poor(hero, owner) then r.value = C.flag.no end
 end
 
 local function refuse(e: E.Visiting, r: E.VisitingResult)

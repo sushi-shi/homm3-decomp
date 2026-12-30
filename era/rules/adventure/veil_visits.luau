@@ -8,7 +8,7 @@ local words = require("../api/text").cover_of_darkness
 
 local days = 2
 -- The building of a Necropolis that spreads the darkness.
-local necropolis, shroudGenerator = 4, 17
+local necropolis, shroudGenerator = C.faction.necropolis, C.building.specialBuilding
 
 -- The week in which a site was last drawn on. The players who have been
 -- there, a bit for each, know whether it has recovered.
@@ -25,7 +25,8 @@ end
 -- back when the battle is over.
 local function besieger(battle: W.Battle): W.Hero?
     local town = battle.town
-    return if town and town.faction == necropolis and town:built(shroudGenerator) then battle:hero(0) else nil
+    return if town and town.faction == necropolis and town:built(shroudGenerator)
+        then battle:hero(C.side.attacker) else nil
 end
 
 local function daunt(e: E.BattleSetup, _: E.BattleSetupResult)
@@ -42,7 +43,9 @@ end
 local function disguise(_: E.DayStarted, _r: E.DayStartedResult)
     for _, hero in ipairs(W.game.heroes) do
         local owner = hero.owner
-        if owner and not owner.human and hero.army:count(C.creature.darknessDragon) > 0 then hero.disguise = 3 end
+        if owner and not owner.human and hero.army:count(C.creature.darknessDragon) > 0 then
+            hero.disguise = C.mastery.expert
+        end
     end
 end
 

@@ -6,13 +6,13 @@ local State = require("../api/state")
 local W = require("../api/world")
 local words = require("../api/text").obelisk_runes
 
-local flight, waterWalk, lastMapSpell = 6, 7, 9
+local flight, waterWalk = C.spell.flight, C.spell.waterWalk
 -- The spell of each rune, 0 for a bare obelisk.
 local rune = State.object("obelisk_runes.spell") :: State.Saved<W.Object, C.Spell>
 
 local function carve(_: E.MapPrepared, _: E.MapPreparedResult)
     local spells: {number} = {}
-    for id = 1, lastMapSpell do
+    for id = 1, C.spell.lastAdventureSpell do
         local one = W.game:spell(id)
         if one and one.sold then table.insert(spells, id) end
     end

@@ -8,7 +8,7 @@ local T = require("../api/text")
 local W = require("../api/world")
 
 local words = T.potion_fountains
-local attack, defense, power = 0, 1, 2
+local attack, defense, power = C.primary.attack, C.primary.defense, C.primary.power
 local picture = C.picture
 
 -- `pictures` goes by twos, a kind of picture and its amount.

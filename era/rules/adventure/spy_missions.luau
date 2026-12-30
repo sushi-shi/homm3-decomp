@@ -84,7 +84,7 @@ local function post(hero: W.Hero, owner: W.Player, guard: boolean)
 end
 
 local function spellNamed(name: string): W.Spell?
-    for id = 0, 69 do
+    for id = 0, C.spell.lastCombatSpell do
         local spell = game:spell(id)
         if spell and id ~= C.spell.titansLightningBolt and string.lower(spell.name) == name then return spell end
     end
@@ -129,13 +129,13 @@ local function missions(hero: W.Hero, town: W.Town)
     end}}
     local function add(label: string, run: () -> ()) table.insert(rows, {label = label, run = run}) end
     local function job(what: Spy.Job): () -> ()
-        return function() Spy.carryOut(hero, town, what, 0) end
+        return function() Spy.carryOut(hero, town, what, Spy.aim.none) end
     end
     if not Spy.guards:on(hero) then
         add(words.requestReport(), job("report"))
         if town.owner then add(words.steal(), function() theft(hero, town) end) end
-        if rank >= 2 then add(words.sabotage(), job("sabotage")) end
-        if rank >= 3 then
+        if rank >= C.mastery.advanced then add(words.sabotage(), job("sabotage")) end
+        if rank >= C.mastery.expert then
             add(words.attackGarrison(), job("garrison"))
             add(words.attackDwelling(), function() raid(hero, town) end)
         end
@@ -159,7 +159,7 @@ local function orders(e: E.Clicked, r: E.ClickedResult)
     end
     if not town then
         local rows: {Row} = {{label = words.infiltrate(), run = function() post(hero, owner, false) end}}
-        if hero:skill(scouting) >= 3 then
+        if hero:skill(scouting) >= C.mastery.expert then
             table.insert(rows, {label = words.protect(), run = function() post(hero, owner, true) end})
         end
         menu(words.post(), rows)

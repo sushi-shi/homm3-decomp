@@ -63,10 +63,10 @@ local function draw(window: W.Window, number: C.Control, kind: Motif, id: Detail
     local file, index: Figure = "opt795he.def", id
     if kind == picture.monster then file, index = "twcrport.def", id + 2
     elseif kind == picture.artifact then file = "artifact.def"
-    elseif kind == picture.mana then file, index = "opt795ps.def", 5
+    elseif kind == picture.mana then file, index = "opt795ps.def", figure.spellPoints
     elseif kind >= picture.primarySkillAttack then file, index = "opt795ps.def", kind - picture.primarySkillAttack
-    elseif kind == picture.experience then file, index = "opt795ps.def", 4
-    elseif kind >= 0 then file, index = "BoRes.def", if kind > C.resource.gold then 8 else kind end
+    elseif kind == picture.experience then file, index = "opt795ps.def", figure.experience
+    elseif kind >= 0 then file, index = "BoRes.def", if kind > C.resource.gold then figure.goods else kind end
     item.picture = file
     item.frame = index
 end
@@ -85,7 +85,7 @@ end
 -- hero screen, where the army may have changed.
 local function ask(hero: W.Hero, kind: C.Frame, offer: Offer): "accept" | "decline" | "look"
     local three = #offer.cards > 2
-    local window = W.ui:layout(if three then "opt795_3.txt" else "opt795_2.txt", 77, false)
+    local window = W.ui:layout(if three then "opt795_3.txt" else "opt795_2.txt", dialog.encounter, false)
     if not window then
         return if W.ui:ask(offer.story .. "\n\n" .. offer.question) then "accept" else "decline"
     end

@@ -88,11 +88,16 @@ end
 -- Each buyer takes all lots of one kind at once. A town only buys toys if it
 -- has a marketplace.
 local buyers: {[C.Object]: {item: Ware, price: number}} = {
-    [C.object.shrine1] = {item = 1, price = 1000}, [C.object.shrine2] = {item = 1, price = 2000},
-    [C.object.shrine3] = {item = 1, price = 3000}, [C.object.windmill] = {item = 3, price = 2000},
-    [C.object.witchHut] = {item = 2, price = 5000}, [C.object.town] = {item = 4, price = 1000},
-    [C.object.tavern] = {item = 5, price = 2000}, [C.object.defenseTower] = {item = 6, price = 2000},
-    [C.object.mercCamp] = {item = 7, price = 2000}, [C.object.magicSchool] = {item = 8, price = 4000},
+    [C.object.shrine1] = {item = ware.rareBooks, price = 1000},
+    [C.object.shrine2] = {item = ware.rareBooks, price = 2000},
+    [C.object.shrine3] = {item = ware.rareBooks, price = 3000},
+    [C.object.windmill] = {item = ware.tulipBulbs, price = 2000},
+    [C.object.witchHut] = {item = ware.mandrakeRoots, price = 5000},
+    [C.object.town] = {item = ware.toys, price = 1000},
+    [C.object.tavern] = {item = ware.wine, price = 2000},
+    [C.object.defenseTower] = {item = ware.dogArmor, price = 2000},
+    [C.object.mercCamp] = {item = ware.threeHandedSwords, price = 2000},
+    [C.object.magicSchool] = {item = ware.spentWands, price = 4000},
 }
 
 local function sell(e: E.Visiting, _: E.VisitingResult)
@@ -123,16 +128,15 @@ end
 -- A master of Wealth finds twice the gold in a chest.
 local function take(e: E.Taking, _: E.TakingResult)
     local place = e.object
-    if place and place.site == C.object.treasureChest and place.variant == 0 and place.artifact < 0
-        and mastered(e.hero, discipline.wealth) then
+    if place and place.site == C.object.treasureChest and place.variant == C.chest.ordinary
+        and place.artifact < 0 and mastered(e.hero, discipline.wealth) then
         place.amount = math.min(7500, 2 * place.amount)
     end
 end
 
 return table.freeze({
     studied = studied, lessons = lessons, mastery = mastery, mastered = mastered,
-    discipline = discipline, wealth = discipline.wealth, combat = discipline.combat, magic = discipline.magic,
-    voodoo = discipline.voodoo, ware = ware,
+    discipline = discipline, ware = ware,
     pools = pools, altars = altars, spells = spells, active = active, receive = receive,
     goods = goods, load = load, pay = pay, permitted = permitted,
     sell = sell, take = take,

@@ -9,6 +9,7 @@ local Goods = require("./mission_goods")
 local Reborn = require("./reborn_specialties")
 local words = T.bounty_hunting
 local gold = C.resource.gold
+local U = C.creature
 
 -- The color of the outlaws plus one, zero while there are none, and the day
 -- from which the next one may come.
@@ -61,7 +62,7 @@ local function sheet(): Sheet?
     -- Dark letters on the paper, white ones where the mod's pictures are missing.
     local ground = window:picture(14, 88, "opt725bg.def")
     window:picture(14, 19, "opt725hd.def")
-    return {window = window, ink = if ground then 23 else 1}
+    return {window = window, ink = if ground then C.textColor.ink else C.textColor.primary}
 end
 
 local function line(
@@ -94,16 +95,16 @@ local function showWanted(hero: W.Hero)
     local paper = sheet()
     if not paper then return end
     local window = paper.window
-    line(paper, 20, 111, 260, 20, words.wanted(), 3)
-    line(paper, 92, 134, 192, 20, hero.name, 3).centered = false
+    line(paper, 20, 111, 260, 20, words.wanted(), C.textSize.large)
+    line(paper, 92, 134, 192, 20, hero.name, C.textSize.large).centered = false
     window:outline(27, 144, 60, 66)
     window:picture(28, 145, hero.portrait)
-    for stat: C.Primary = 0, 3 do
+    for stat: C.Primary = C.primary.attack, C.primary.knowledge do
         local x = 91 + 46 * stat
         window:outline(x - 1, 157, 44, 44)
         local picture = window:picture(x, 158, "PSKIL42.def")
         if picture then picture.frame = stat end
-        line(paper, x, 199, 42, 20, tostring(hero:primary(stat)), 1)
+        line(paper, x, 199, 42, 20, tostring(hero:primary(stat)), C.textSize.small)
     end
     for _, troop in ipairs(hero.army.troops) do
         if troop.slot > 4 then continue end
@@ -111,10 +112,10 @@ local function showWanted(hero: W.Hero)
         window:outline(x - 1, 217, 60, 66)
         local picture = window:picture(x, 218, "TwCrPort.def")
         if picture then picture.frame = troop.creature + 2 end
-        line(paper, x, 281, 58, 20, tostring(troop.count), 1)
+        line(paper, x, 281, 58, 20, tostring(troop.count), C.textSize.small)
     end
-    line(paper, 20, 310, 260, 20, words.bounty(), 3)
-    line(paper, 90, 330, 120, 20, words.reward({gold = price:get(hero)}), 3)
+    line(paper, 20, 310, 260, 20, words.bounty(), C.textSize.large)
+    line(paper, 90, 330, 120, 20, words.reward({gold = price:get(hero)}), C.textSize.large)
     window:picture(30, 320, "opt725gl.def")
     okay(window, 230, 317)
 end
@@ -123,11 +124,11 @@ local function showKingdom(color: C.Color)
     local paper = sheet()
     if not paper then return end
     local window = paper.window
-    line(paper, 25, 112, 250, 60, words.townTaken(), 3)
+    line(paper, 25, 112, 250, 60, words.townTaken(), C.textSize.large)
     window:outline(120, 180, 60, 66)
     local crest = window:picture(121, 181, "CREST58.def")
     if crest then crest.frame = color end
-    line(paper, 20, 255, 260, 60, words.newKingdom(), 3)
+    line(paper, 20, 255, 260, 60, words.newKingdom(), C.textSize.large)
     okay(window, 129, 322)
 end
 
@@ -137,8 +138,8 @@ local function choose(hero: W.Hero, captive: boolean, reward: number): boolean
     local paper = sheet()
     if not paper then return false end
     local window = paper.window
-    line(paper, 25, 110, 250, 20, words.earned(), 3)
-    line(paper, 25, 135, 250, 80, if captive then words.chooseReward() else words.collectReward(), 2)
+    line(paper, 25, 110, 250, 20, words.earned(), C.textSize.large)
+    line(paper, 25, 135, 250, 80, if captive then words.chooseReward() else words.collectReward(), C.textSize.medium)
     window:outline(69, 224, 60, 66)
     local face = window:picture(70, 225, hero.portrait)
     if face then face.help = words.leader() end
@@ -148,11 +149,11 @@ local function choose(hero: W.Hero, captive: boolean, reward: number): boolean
         coins.frame = gold
         coins.help = words.gold()
     end
-    line(paper, 50, 290, 98, 20, hero.name, 2)
-    line(paper, 172, 290, 58, 20, tostring(reward), 2)
+    line(paper, 50, 290, 98, 20, hero.name, C.textSize.medium)
+    line(paper, 172, 290, 58, 20, tostring(reward), C.textSize.medium)
     local hire: W.Item? = nil
     if captive then
-        hire = window:button(73, 317, "opt725sh.def", 0) or window:label(20, 330, 125, words.recruit())
+        hire = window:button(73, 317, "opt725sh.def", C.key.none) or window:label(20, 330, 125, words.recruit())
         if hire then hire.help = words.recruit() end
     end
     local take = window:button(if captive then 175 else 124, 317, "opt725sm.def", C.key.enter)
@@ -168,8 +169,14 @@ end
 -- The first eight factions each have ten consecutive creatures in the
 -- first five tiers. Conflux and the wandering troops have gaps.
 local extraTroops = {
-    {112, 113, 114, 115, 116, 117, 118, 119, 123, 127},
-    {137, 138, 139, 140, 141, 142, 143, 144, 125, 129},
+    {
+        U.airElemental, U.earthElemental, U.fireElemental, U.waterElemental, U.goldGolem, U.diamondGolem,
+        U.pixie, U.sprite, U.iceElemental, U.stormElemental
+    },
+    {
+        U.sharpshooter, U.halfling, U.peasant, U.boar, U.mummy, U.nomad, U.rogue, U.troll, U.magmaElemental,
+        U.energyElemental
+    },
 }
 
 type Band = {read creature: C.Creature, read count: number}
@@ -184,7 +191,7 @@ local function muster(day: number): {Band}?
         local id = if group < 8 then group * 14 + place else extraTroops[group - 7][place + 1]
         local creature = W.game:creature(id)
         if creature and creature.fightValue <= 0 then
-            id = C.creature.rogue
+            id = U.rogue
             creature = W.game:creature(id)
         end
         if not creature then complete = false end
@@ -200,15 +207,15 @@ end
 -- Knowledge, enough mana and an artifact for every month.
 local function equip(hero: W.Hero, items: number)
     local game = W.game
-    local knowledge = hero:primary(3)
+    local knowledge = hero:primary(C.primary.knowledge)
     local specialty = Reborn.mastered(hero)
     if knowledge > 3 then hero.book = true end
-    local specialist = specialty >= 10
+    local specialist = specialty >= C.spell.firstCombatSpell
     if hero.book or specialist then
         if specialist then hero:teach(specialty) end
         local level = math.clamp(math.min(knowledge, hero:skill(C.skill.wisdom) + 2), 2, 5)
         local spells: {number} = {}
-        for id = 10, 69 do
+        for id = C.spell.firstCombatSpell, C.spell.lastCombatSpell do
             local spell = game:spell(id)
             if spell and not spell.banned and spell.level <= level then table.insert(spells, id) end
         end
@@ -218,7 +225,7 @@ local function equip(hero: W.Hero, items: number)
     end
     hero.mana = math.max(hero.mana, knowledge * 10)
     for _ = 1, items do
-        local item = game:drawArtifact(G.roll(1, 2))
+        local item = game:drawArtifact(G.roll(C.quality.treasure, C.quality.minor))
         if item then hero:equip(item) end
     end
 end
@@ -281,7 +288,7 @@ local function recruit()
     equip(hero, math.min(64, (day - 1) // 28 + 1))
     for slot = 1, 7 do
         local band = bands[slot]
-        if band then hero.army:set(slot, band.creature, band.count) else hero.army:set(slot, -1, 0) end
+        if band then hero.army:set(slot, band.creature, band.count) else hero.army:set(slot, U.none, 0) end
     end
     hero:rest()
     hero:patrol(10)
@@ -320,10 +327,10 @@ local function review(): W.Player?
     end
     if not color then return nil end
     if #color.towns > 0 then
-        for _, hero in ipairs(wanted()) do hero:patrol(-1) end
+        for _, hero in ipairs(wanted()) do hero:patrol(C.patrol.anywhere) end
         disband()
         post(-1 - color.color)
-        color.deadline = -1
+        color.deadline = C.deadline.usual
         due:set(W.game.day + 3)
         return nil
     end
@@ -409,15 +416,15 @@ local function claim(e: E.HeroFought, _: E.HeroFoughtResult)
     elseif winner.present then
         local text = if captive then words.chooseReward() else words.collectReward()
         if captive then
-            hire = winner:choose(text, {C.picture.gold, payment, C.picture.hero, hero.id}) == 2
+            hire = winner:choose(text, {C.picture.gold, payment, C.picture.hero, hero.id}) == spoils.leader
         else
             winner:message(text, {C.picture.gold, payment})
         end
     end
     if hire and square then
-        if #hero.army.troops == 0 then hero.army:set(1, C.creature.rogue, 1) end
+        if #hero.army.troops == 0 then hero.army:set(1, U.rogue, 1) end
         if hero:enlist(winner, square) then
-            hero:patrol(-1)
+            hero:patrol(C.patrol.anywhere)
             hero.movement = 0
             if winner == W.game.current and winner.present then
                 W.ui:sound("telptout.wav")

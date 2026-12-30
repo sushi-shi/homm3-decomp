@@ -28,14 +28,14 @@ local recipes: {read [C.Item]: Trade?} = {
     [item.shieldOfTheDwarvenLords] = trade("recruits", unit.battleDwarf, 15),
     [item.bucklerOfTheGnollKing] = trade("artifact", item.targOfTheRampagingOgre, 1),
     [item.helmOfTheAlabasterUnicorn] = trade("materials", resource.gems, 5),
-    [item.breastplateOfPetrifiedWood] = trade("power", 2, 1),
+    [item.breastplateOfPetrifiedWood] = trade("power", C.primary.power, 1),
     [item.cloverOfFortune] = gold(1500),
     [item.cardsOfProphecy] = gold(1500),
     [item.ladybirdOfLuck] = gold(1500),
     [item.badgeOfCourage] = gold(1500),
     [item.crestOfValor] = gold(1500),
     [item.glyphOfGallantry] = gold(1500),
-    [item.speculum] = trade("vision", 0, 30),
+    [item.speculum] = trade("vision", thing.none, 30),
     [item.spyglass] = gold(1830),
     [item.amuletOfTheUndertaker] = gold(600),
     [item.vampiresCowl] = gold(2500),
@@ -47,14 +47,14 @@ local recipes: {read [C.Item]: Trade?} = {
     [item.ambassadorsSash] = trade("materials", resource.mercury, 10),
     [item.necklaceOfOceanGuidance] = trade("materials", resource.wood, 15),
     [item.angelWings] = trade("recruits", unit.supremeArchangel, 2),
-    [item.charmOfMana] = trade("mana", 0, 0),
-    [item.collarOfConjuring] = trade("spell", 54, 1),
+    [item.charmOfMana] = trade("mana", thing.none, 0),
+    [item.collarOfConjuring] = trade("spell", C.spell.muckAndMire, 1),
     [item.recantersCloak] = gold(2500),
     [item.spiritOfOppression] = gold(2000),
     [item.hourglassOfTheEvilHour] = gold(500),
-    [item.sphereOfPermanence] = trade("experience", 0, 2000),
+    [item.sphereOfPermanence] = trade("experience", thing.none, 2000),
     [item.orbOfVulnerability] = trade("artifact", item.orbOfTheFirmament, 1),
-    [item.pendantOfAgitation] = trade("spell", 17, 1),
+    [item.pendantOfAgitation] = trade("spell", C.spell.lightningBolt, 1),
     [item.legsOfLegion] = trade("materials", resource.ore, 15),
 }
 
@@ -144,7 +144,7 @@ local function offers(hero: W.Hero, owner: W.Player, traded: {[number]: boolean}
             deal = buyout
         end
         if deal.reward == "mana" then
-            deal = trade("mana", 0, G.measure("power", 0, {low = 1, high = 32767 - hero.mana}))
+            deal = trade("mana", thing.none, G.measure("power", 0, {low = 1, high = 32767 - hero.mana}))
         end
         local name = if scroll then words.scroll({spell = G.name("spell", goods.spell)}) else G.name("artifact", id)
         table.insert(list, {

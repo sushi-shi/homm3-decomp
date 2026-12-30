@@ -24,7 +24,9 @@ local function destination(hero: W.Hero): W.Town?
         if lord == owner then
             score = 1
             for level = 0, 6 do
-                if (town:recruits(level) or 0) > 0 or (town:recruits(level + 7) or 0) > 0 then score += level + 1 end
+                if (town:recruits(level) or 0) > 0 or (town:recruits(level + C.townDwelling.upgraded1) or 0) > 0 then
+                    score += level + 1
+                end
             end
         end
         if score > most then best, most = town, score end

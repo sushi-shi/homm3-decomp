@@ -32,7 +32,7 @@ local function mushroom(
 
     local function visit(hero: W.Hero, _: W.Object, _: W.Player): boolean
         if active(hero, school) then return Site.refuse(words.stillActive()) end
-        if hero:skill(school) >= 3 then return Site.refuse(words.alreadyExpert()) end
+        if hero:skill(school) >= C.mastery.expert then return Site.refuse(words.alreadyExpert()) end
         local monday = Site.week() * 7 + 1
         ends[school]:set(hero, monday)
         W.ui:message(words.learned({day = monday, school = G.name("skill", school)}),
@@ -45,7 +45,7 @@ end
 
 -- The hero casts from the school like an expert and learns nothing.
 local function cast(e: E.HeroNumber, r: E.HeroNumberResult)
-    if r.value < 3 and e.hero and ends[e.id] and active(e.hero, e.id) then r.value = 3 end
+    if r.value < C.mastery.expert and e.hero and ends[e.id] and active(e.hero, e.id) then r.value = C.mastery.expert end
 end
 
 local site = Site.define("magic_mushrooms", {
