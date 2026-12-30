@@ -5039,15 +5039,13 @@ void TSingleSelectionWindow::SetCurrentMap(i32 map, bool bUpdate)
 {
     if (map >= static_cast<i32>(SelectionHeaders.size()))
         return;
-    // A folder's row is selected without changing the game but for the
-    // difficulty: the description empties, the size shown is "All", Begin
-    // and Load wait for a file, and a save starts from an empty name.
+    // A folder's row is selected without changing the game: the description
+    // empties, the size shown is "All", Begin and Load wait for a file, and a
+    // save starts from an empty name.
     if (!m_randomMapSelected && IsFolderRow(map)) {
         mapChanged = currentMap != map || saveGameMode;
         currentMap = map;
         m_currentHeader = &SelectionHeaders[map];
-        if (loadGameMode || saveGameMode)
-            lastDiff = m_currentHeader->m_setup.difficulty;
         UpdateGameVars();
         m_descriptionWidget->set_text("");
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
@@ -5305,6 +5303,9 @@ void TSingleSelectionWindow::SetDifficultyHiLite()
         msg.codeY = i;
         GetWidget(i)->Main(msg);
     }
+    // A folder among the saved games has none.
+    if ((loadGameMode || saveGameMode) && !m_randomMapSelected && IsFolderRow(currentMap))
+        return;
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.codeY = EASY_ID + gpGame->sSetup.difficulty;
     BroadcastMessage(msg);
@@ -8446,23 +8447,20 @@ void TSingleSelectionWindow::ListFolders()
 // sequence; the same is done here, so that a list with folders leaves the
 // sequence where the mod's does. For the lists of saved games the mod
 // keeps the map as a save, made the first time a list is shown: from the
-// map itself, at Normal difficulty, when that is the list to load from,
-// else from the game as it stands. A selected folder shows that difficulty
-// for the rest of the session.
+// map itself when that is the list to load from, else from the game as it
+// stands.
 void TSingleSelectionWindow::SetUpFolderRows()
 {
-    static i32 savedRowDifficulty = -1;
-    if (savedRowDifficulty < 0) {
-        savedRowDifficulty = gpGame->sSetup.difficulty;
-        if (loadGameMode) {
+    static bool savedRowMade = false;
+    if (!savedRowMade) {
+        savedRowMade = true;
+        if (loadGameMode)
             Random(eTownCastle, kNumTownTypes - 1);
-            savedRowDifficulty = GAME_DIFFICULTY_NORMAL;
-        }
     }
     if (!ShowsFolders())
         return;
     const bool saves = loadGameMode || saveGameMode;
-    const i32 difficulty = saves ? savedRowDifficulty : RememberedDifficulty();
+    const i32 difficulty = saves ? gpGame->sSetup.difficulty : RememberedDifficulty();
     for (size_t row = 0; row < m_folderRows.size(); ++row) {
         if (!saveGameMode)
             gpGame->SetupOrigData();
