@@ -15,8 +15,8 @@ void ShowStartingHeroCard(const hero& startingHero);
 
 // The town and hero picker of a seat, its top left corner at a screen
 // point. The towns offered are a mask of TTownType, none for no panel of
-// towns; with heroes the
-// chosen town's heroes stand beside them. Each choice is taken at once
+// towns; with heroes the chosen town's heroes stand beside them. Each
+// choice is taken at once
 // (TSingleSelectionWindow::TakeTown, TakeHero).
 void PickTownAndHero(TSingleSelectionWindow& window, i32 pos, u16 towns,
                      bool heroes, i32 screenX, i32 screenY);

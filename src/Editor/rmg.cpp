@@ -3909,9 +3909,9 @@ void type_random_map_generator::nameMirrorPortals()
 }
 
 // Numbers for the names some portal of fromType has, among the highest
-// free ones of toType. Everything with the name gets the number. A name with an exit
-// joins entrances to it; any other makes all its portals toType. Without a
-// free number the name waits for the next kind.
+// free ones of toType. Everything with the name gets the number. A name
+// with an exit joins entrances to it; any other makes all its portals
+// toType. Without a free number the name waits for the next kind.
 void type_random_map_generator::drawNamedPortals(i32 fromType, i32 toType, u32& state)
 {
     size_t i;

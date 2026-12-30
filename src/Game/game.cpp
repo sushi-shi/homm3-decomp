@@ -7818,16 +7818,14 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
                 chosen = gHDOptions.hdPlus
                     && heroAllocInfo[startingHeroIds[i]] == hero::HERO_AVAILABILITY_FREE;
 
-            // The former campaign-specific choice now makes the same call
-            // as a normal game.
+            HeroID = eHeroNone;
             if (chosen)
                 HeroID = startingHeroIds[i];
-            else if (gMirroredMap.active
-                     && (HeroID = gMirroredMap.StartingHero(i, sSetup.alignment[i])) != eHeroNone)
-                ;
-            else if (gbInCampaign)
-                HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
-            else
+            else if (gMirroredMap.active)
+                HeroID = gMirroredMap.StartingHero(i, sSetup.alignment[i]);
+            // The former campaign-specific choice now makes the same call
+            // as a normal game.
+            if (HeroID == eHeroNone)
                 HeroID = GetStartingHeroId(sSetup.alignment[i], i, 0);
 
             // Retail bug: after a restart the computer players draw new
