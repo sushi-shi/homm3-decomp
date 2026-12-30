@@ -604,6 +604,7 @@ command("Hero", "equip", [("artifact", INT), ("assemble", BOOL)],
 command("Hero", "giveScroll", [("spell", INT)],
         "Give a scroll with a spell, worn if a place is free. Refused if the pack is full.")
 get("Hero", "worn", List(Ref("Piece")), "The artifacts the hero wears, by their places on the body.")
+get("Hero", "outfit", List(INT), "The numbers of the artifacts that `worn` lists, for a rule that needs them all.")
 get("Hero", "pack", List(Ref("Piece")), "The artifacts in the backpack, from the first to the last.")
 get("Hero", "packRoom", INT, "Free places in the backpack.")
 command("Hero", "stow", [("artifact", INT)], "Put an artifact into the backpack. Refused if it is full.")
@@ -628,6 +629,7 @@ get("Hero", "necromancy", INT, "Percent of the fallen that rise for the hero, wi
 get("Hero", "freeSkills", INT, "How many more secondary skills the hero can learn.")
 query("Hero", "rank", [("id", INT)], INT,
       "Effective rank of a secondary skill. Rules can raise an expert to 4 and 5.")
+get("Hero", "ranks", List(INT), "The effective ranks of all secondary skills by number, see `rank`. The first is skill 0.")
 query("Hero", "equipped", [("artifact", INT)], INT,
       "How many copies of an artifact the hero wears. An assembled one hides its parts.")
 query("Hero", "mayLearn", [("id", INT)], BOOL,

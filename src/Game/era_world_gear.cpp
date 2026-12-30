@@ -47,6 +47,16 @@ static int pieces(hero& self, Call& c, int from, int to)
 int heroWorn(hero& self, Call& c) { return pieces(self, c, 0, Body); }
 int heroPack(hero& self, Call& c) { return pieces(self, c, Body, AllPlaces); }
 
+int heroOutfit(hero& self, Call& c)
+{
+    for (int place = 0; place < Body; ++place) {
+        const int type = itemAt(self, place).type;
+        if (unsigned(type) < kNumArtifactTypes)
+            append(c, type);
+    }
+    return Done;
+}
+
 int pieceArtifact(hero& self, Call& c)
 {
     const int type = pieceAt(self, c.id).type;

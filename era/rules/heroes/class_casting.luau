@@ -297,7 +297,7 @@ end
 local function harm(e: E.SpellNumber, r: E.SpellNumberResult)
     local battle, hero, id = game.battle, e.hero, assert(e.spell).id
     if not battle or not hero or not (Magic.bolt(id) or id == spell.landMine or id == spell.fireWall) then return end
-    local own = Field.team(battle, if battle:hero(0) == hero then 0 else 1)
+    local own = Field.head(battle, if battle:hero(0) == hero then 0 else 1)
     if not own or own.hero ~= hero then return end
     local rank = math.min(3, Magic.bestSchool(own.leader, id, Magic.ground(battle.ground)))
     if e.rank == rank then r.value += training(hero, own.leader, own.side, id, rank) end

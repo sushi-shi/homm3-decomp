@@ -15,7 +15,7 @@ local Records = require("./class_records")
 local words, battleText = T.advanced_classes.magic, T.advanced_classes.battle
 local spell, skill, trait, kept, percent = C.spell, C.skill, C.trait, Field.kept, A.percent
 local ui = W.ui
-type Team = Field.Team
+type Head = Field.Head
 
 local forces = {20, 20, 30, 60, 100, 200}
 local factors = {75, 90, 100, 140, 75, 70, 50, 70, 75, 60, 60, 100}
@@ -45,7 +45,7 @@ local function commanderDamage(h: Records.Adventurer, o: Records.Officer, mana: 
     return {damage = damage, cost = cost, factor = factor}
 end
 
-local function weekDamage(damage: number, week: number, own: Team, id: number, live: boolean): number
+local function weekDamage(damage: number, week: number, own: Head, id: number, live: boolean): number
     if week == 36 then damage = A.amount(damage + own.hero.mana) end
     if week == 8 and live then own.hero.mana = math.min(32767, own.hero.mana + 3) end
     local mask, skills = Magic.school(id), own.leader.career.skills
@@ -76,7 +76,7 @@ local function weekDamage(damage: number, week: number, own: Team, id: number, l
 end
 
 -- A mine or a wall of fire on the way of a stack whose enemy masters fire.
-local function trapDamage(battle: W.Battle, d: W.Stack, id: number, damage: number, foe: Team): number
+local function trapDamage(battle: W.Battle, d: W.Stack, id: number, damage: number, foe: Head): number
     local a = battle.active
     if not a then return damage end
     if id == spell.landMine then
@@ -105,7 +105,7 @@ local function trapDamage(battle: W.Battle, d: W.Stack, id: number, damage: numb
 end
 
 -- What a Master or Grandmaster of a school leaves in a stack that was hit.
-local function masteryEffects(battle: W.Battle, own: Team, d: W.Stack, id: number, damage: number)
+local function masteryEffects(battle: W.Battle, own: Head, d: W.Stack, id: number, damage: number)
     local skills = own.leader.career.skills
     local fire, air, water, earth = skills[skill.fireMagic], skills[skill.airMagic], skills[skill.waterMagic], skills[skill.earthMagic]
     if id == spell.magicArrow and math.max(fire, air, water, earth) >= 4 then
@@ -134,14 +134,14 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
     local battle, d, id, live = e.battle, e.target, e.spell, not e.estimate
     if id >= 70 then return end
     local side, amount = battle.control, r.amount
-    local own, foe = Field.team(battle, side), Field.team(battle, 1 - side)
+    local own, foe = Field.head(battle, side), Field.head(battle, 1 - side)
     local home = if d.side == side then own else foe
     local order = Field.current(battle)
     if not live then order = if e.source then "cast" elseif e.hero and battle:human(side) then "hero" else "none" end
     local a = if live then battle.active else e.source
     local cast, officer, reduced = order == "hero" and id >= 10, Magic.officer(d.creature), false
-    local function critical()
-        return Magic.critical(assert(own).leader, if foe then foe.leader else nil, assert(own).officer, W.game.magicWeek,
+    local function critical(o: Records.Officer)
+        return Magic.critical(assert(own).leader, if foe then foe.leader else nil, o, W.game.magicWeek,
             d:effect(spell.chainLightning) > 0)
     end
     if cast then
@@ -157,7 +157,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
     end
     if own and live and kept.opened:get(side) == id and own.leader.career.path == A.Battlemage then amount = A.amount(amount * 3) end
     if order == "cast" and a and Magic.officer(a.creature) and own then
-        local trainer, o, aim = A.enabled(A.SpellTrainer), own.officer, battle:stack(Field.goal:get(battle))
+        local trainer, o, aim = A.enabled(A.SpellTrainer), Field.chief(battle, own), battle:stack(Field.goal:get(battle))
         local function upgrade(of: number): number
             return if trainer then math.clamp(Careers.mastery(of):get(own.hero), 0, 1000) else 0
         end
@@ -183,7 +183,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
             own.hero.mana = math.max(0, own.hero.mana - attack.cost)
         end
         if live and side ~= d.side then
-            local odds = critical()
+            local odds = critical(o)
             local chance = odds.chance
             if o.master and o.path == 4 then chance += 15 end
             if o.inherited == 4 then chance += 15 end
@@ -198,7 +198,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
         local total = Careers.one("spellDamage")
         total:set(own.hero, math.min(2147483647, total:get(own.hero) + math.min(amount, d.life)))
         if own.leader.human and side ~= d.side then
-            local odds = critical()
+            local odds = critical(Field.chief(battle, own))
             if A.chance(odds.chance) then
                 amount = percent(amount, if id >= spell.deathRipple and id <= spell.armageddon then odds.power - 25 else odds.power)
                 d:show(C.effect.poof)
@@ -206,7 +206,7 @@ local function damage(e: E.Damaging, r: E.DamagingResult)
         end
     end
     if officer and home then
-        amount = percent(e.base, 100 - A.officerProtection(home.officer, home.leader.career.skills[skill.resistance]))
+        amount = percent(e.base, 100 - A.officerProtection(Field.chief(battle, home), home.leader.career.skills[skill.resistance]))
         reduced = false
     end
     if not reduced and home and (id == spell.landMine or id == spell.fireWall or Magic.bolt(id)) then
@@ -242,14 +242,14 @@ local machines = {C.creature.ammoCart, C.creature.ballista, C.creature.firstAidT
 -- The percentage of spells that fail in the end.
 local function resistance(e: E.StackNumber, r: E.StackNumberResult)
     local battle, d, chance = e.battle, e.stack, r.value
-    local home, foe = Field.team(battle, d.side), Field.team(battle, 1 - d.side)
+    local home, foe = Field.head(battle, d.side), Field.head(battle, 1 - d.side)
     if foe and not e.friendly and not Field.engine(d.creature) and (e.spell ~= spell.forgetfulness or d:is(trait.shooter)) then
         chance = math.max(0, chance - Magic.piercing(foe.leader))
     end
     if home and not e.friendly then
         local worn, career = home.leader.worn, home.leader.career
         if battle.round <= 1 and career.path == A.Hunter then chance += 50 end
-        if Magic.officer(d.creature) then chance += home.officer.dwarf end
+        if Magic.officer(d.creature) then chance += Field.chief(battle, home).dwarf end
         for id = C.item.garnitureOfInterference, C.item.bootsOfPolarity do
             if worn[id] then chance += 5 end
         end

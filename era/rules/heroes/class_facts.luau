@@ -12,8 +12,8 @@ local function leader(hero: W.Hero): Records.Adventurer
     local career = Paths.follow(hero)
     local worn: {boolean}, discoveries: {number}, primary: {number}, victories: {number} = {}, {}, {}, {}
     for id = 0, 170 do worn[id] = false end
-    for _, piece in ipairs(hero.worn) do
-        if piece.artifact >= 0 and piece.artifact <= 170 then worn[piece.artifact] = true end
+    for _, id in ipairs(hero.outfit) do
+        if id <= 170 then worn[id] = true end
     end
     for i = 0, 5 do discoveries[i] = math.clamp(Careers.discoveries[i]:get(hero), 0, 1000) end
     for i = 0, 3 do primary[i] = hero:primary(i) end

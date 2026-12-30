@@ -40,20 +40,31 @@ end
 local closed: {PerSide} = {}
 for id = 10, spells - 1 do closed[id] = side("closed." .. tostring(id)) end
 
-export type Team = {
-    read side: number, read hero: W.Hero, read leader: Records.Adventurer, read officer: Records.Officer, read power: number,
+export type Head = {
+    read side: number, read hero: W.Hero, read leader: Records.Adventurer, read power: number,
 }
+export type Team = Head & {read officer: Records.Officer}
 
--- The hero of a side with the officer that stands in the battle or has fallen
--- in it. Nothing without a hero.
-local function team(battle: W.Battle, number: number): Team?
+-- The hero of a side, nothing without one. The computer asks for thousands of
+-- spells and blows in one turn what the heroes make of them, so a rule that
+-- answers there takes only the hero and asks for the officer when it needs one.
+local function head(battle: W.Battle, number: number): Head?
     local hero = battle:hero(number)
     if not hero then return nil end
-    local officer = if Commanders.stack(battle, number) then Facts.officer(hero) else nil
-    return {
-        side = number, hero = hero, leader = Facts.leader(hero), officer = officer or Facts.nobody,
-        power = hero:primary(2),
-    }
+    return {side = number, hero = hero, leader = Facts.leader(hero), power = hero:primary(2)}
+end
+
+-- The officer that stands in the battle or has fallen in it.
+local function chief(battle: W.Battle, own: Head): Records.Officer
+    local officer = if Commanders.stack(battle, own.side) then Facts.officer(own.hero) else nil
+    return officer or Facts.nobody
+end
+
+-- Both of them.
+local function team(battle: W.Battle, number: number): Team?
+    local own = head(battle, number)
+    if not own then return nil end
+    return {side = own.side, hero = own.hero, leader = own.leader, power = own.power, officer = chief(battle, own)}
 end
 
 -- The officer whose training helps a First Aid Tent, also from outside the
@@ -68,7 +79,7 @@ local function nurse(battle: W.Battle, number: number): Records.Officer?
     return officer
 end
 
-local function rank(own: Team?, skill: number): number
+local function rank(own: Head?, skill: number): number
     return if own then own.leader.career.skills[skill] else 0
 end
 
@@ -184,7 +195,7 @@ end
 local fire = State.battle("classes.fire")
 
 return table.freeze({
-    ledger = ledger, fire = fire, begin = begin, team = team, nurse = nurse, rank = rank, played = played, cue = cue,
+    ledger = ledger, fire = fire, begin = begin, head = head, chief = chief, team = team, nurse = nurse, rank = rank, played = played, cue = cue,
     machine = machine, engine = engine, power = power, treated = treated, current = current, give = give, actor = actor, goal = goal, struck = struck,
     commander = commander, mark = mark,
     combatSpells = combatSpells, inBattle = inBattle, inRound = inRound, closed = closed,

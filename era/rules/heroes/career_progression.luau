@@ -156,9 +156,9 @@ local function follow(hero: W.Hero, path: number?): Following
     local chosen = path or Careers.path:get(hero)
     if chosen < 0 or chosen > #pathName then chosen = 0 end
     local ranks: {number}, equipped: {number} = {}, {}
-    for id = 0, 27 do ranks[id] = hero:rank(id) end
+    for i, rank in ipairs(hero.ranks) do ranks[i - 1] = rank end
     for id = 0, 255 do equipped[id] = 0 end
-    for _, piece in ipairs(hero.worn) do equipped[piece.artifact] = (equipped[piece.artifact] or 0) + 1 end
+    for _, id in ipairs(hero.outfit) do equipped[id] = (equipped[id] or 0) + 1 end
     local tally = {points = {[0] = 0, 0, 0}, thresholds = {[0] = 0, 0, 0, 0}, shares = {[0] = 0, 0, 0, 0, 0, 0, 0, 0, 0}}
     local deeds = {commander = Careers.officer:get(hero), kills = math.max(0, Careers.credits:get(hero)), equipped = equipped}
     scores(hero.id, hero.level, W.game.rules.skills, ranks, deeds, tally, G.enabled("warfare"))

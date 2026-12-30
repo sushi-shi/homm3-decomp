@@ -54,8 +54,10 @@ local surcharge = {0, 5, 15, 30, 50, 70, 90, 110, 130, 150, 170}
 local function price(e: E.SpellNumber, r: E.SpellNumberResult)
     local hero = e.hero
     if not hero then return end
-    local side = placeOf(hero)
-    local casts = if side then Casting.force.casts:get(side) else 0
+    local battle, casts = game.battle, 0
+    for side = 0, 1 do
+        if battle and battle:hero(side) == hero then casts = Casting.force.casts:get(side) end
+    end
     r.value += hero:rank(C.skill.sorcery) + surcharge[1 + math.clamp(casts, 0, 10)]
 end
 

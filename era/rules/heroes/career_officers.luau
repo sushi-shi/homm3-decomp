@@ -99,9 +99,7 @@ end
 local function equipped(hero: W.Hero): {boolean}
     local worn: {boolean} = {}
     for id = 0, 170 do worn[id] = false end
-    for _, piece in ipairs(hero.worn) do
-        if piece.artifact >= 0 then worn[piece.artifact] = true end
-    end
+    for _, id in ipairs(hero.outfit) do worn[id] = true end
     return worn
 end
 

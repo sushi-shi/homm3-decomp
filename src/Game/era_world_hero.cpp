@@ -120,6 +120,13 @@ int heroRank(hero& self, Call& c)
     return number(c, skillRank(&self, c.args[0]));
 }
 
+int heroRanks(hero& self, Call& c)
+{
+    for (int i = 0; i < kNumSecSkills; ++i)
+        append(c, skillRank(&self, i));
+    return Done;
+}
+
 static int statRoom(const hero& self, int stat)
 {
     return min(255, max(0, primaryLimit() - self.GetStoredPrimarySkill(stat)));
