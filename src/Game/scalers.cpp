@@ -118,7 +118,8 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
     }
 
     // Each pixel is sharpened against the unsharpened pixels to its right
-    // and below it, so one more row and column are interpolated.
+    // and below it, so one more row and column are interpolated. The
+    // picture's last row has none below it and stays as it is.
     const i32 width = out.right - out.left + 1;
     u32* const rows = static_cast<u32*>(malloc(width * 2 * sizeof(u32)));
     if (!rows)
@@ -128,6 +129,10 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
     for (i32 first = 0; first < width; ++first)
         above[first] = BilinearPixel(source, (out.left + first) * stepX, out.top * stepY);
     for (i32 y = out.top; y < out.bottom; ++y) {
+        if (y + 1 >= target.height) {
+            memcpy(target.Row(y) + out.left, above, (width - 1) * sizeof(u32));
+            break;
+        }
         for (i32 next = 0; next < width; ++next)
             below[next] = BilinearPixel(source, (out.left + next) * stepX, (y + 1) * stepY);
         u32* to = target.Row(y) + out.left;
