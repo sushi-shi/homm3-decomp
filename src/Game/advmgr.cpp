@@ -37,6 +37,7 @@
 #include "campaignbrief.h"
 #include "creature_bank.h"
 #include "creaturegenerator.h"
+#include "cursor.h"
 #include "exec.h"
 #include "global.h"
 #include "herospec.h"
@@ -949,6 +950,9 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
                 // last step. The hero can stop on the entrance of a mine
                 // without taking it, or beside a monster without a fight.
                 if (!curr->IsFlying(true) && !curr->CanWalkOnWater(true)) {
+                    // Between two steps at 60 frames a second there is no
+                    // time to wait for input.
+                    TNoIdleWait awake(gHDOptions.higherFps != 0);
                     Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
                     while (msg.id) {
@@ -8320,12 +8324,67 @@ void advManager::ScreenScroll(EMapDirection iDir, i32 bChangeMouse)
 
     if (newMapOriginX != map_origin.x || newMapOriginY != map_origin.y) {
         DemobilizeCurrHero(false, false);
+        const i32 oldMapOriginX = map_origin.x;
+        const i32 oldMapOriginY = map_origin.y;
         map_origin.x = newMapOriginX;
         map_origin.y = newMapOriginY;
         UpdateRadar(true, true, false, false, false);
+        TNoIdleWait awake(gHDOptions.higherFps != 0);
+        if (SmoothMovementIsOn())
+            GlideView(oldMapOriginX, oldMapOriginY);
         CompleteDraw(false);
         UpdateScreen();
     }
+}
+
+// A glide covers 5/21 of its distance in each frame of 1/60 second, so
+// that the fifth would pass the end and four are drawn, in the 70 ms
+// between two scrolls at the screen's edge.
+enum { VIEW_GLIDE_PARTS = 21, VIEW_GLIDE_STEP = 5 };
+
+// One axis of a glide with `left` of its parts still to go. The view's
+// edge stands between two cells: origin is the farther one on the way,
+// and the offset, 0 to 31 pixels, moves the picture back from there.
+//
+//     from                  edge        from + distance
+//      |--------|--------|---v----|--------|
+//                            +-------------+  still to go
+//                            +----+           offset
+static void GlideAxis(i32 from, i32 distance, i32 left, i32& origin,
+                      i32& offset)
+{
+    const i32 direction = distance > 0 ? 1 : -1;
+    const i32 cells = abs(distance);
+    const i32 remaining = cells * left;
+    origin = from
+        + direction * (((cells + 1) * VIEW_GLIDE_PARTS - remaining) / VIEW_GLIDE_PARTS);
+    offset = direction * ((remaining * ADV_TILE_SIZE / VIEW_GLIDE_PARTS) % ADV_TILE_SIZE);
+}
+
+// The caller has set the new origin and draws the last picture, with the
+// view on its cells: an axis that did not scroll loses the offset of a
+// dragged map there.
+void advManager::GlideView(i32 fromX, i32 fromY)
+{
+    const u32 startTime = iLastScrollTime;
+    const i32 distanceX = map_origin.x - fromX;
+    const i32 distanceY = map_origin.y - fromY;
+    for (i32 frame = 1; frame * VIEW_GLIDE_STEP < VIEW_GLIDE_PARTS; ++frame) {
+        const i32 left = VIEW_GLIDE_PARTS - frame * VIEW_GLIDE_STEP;
+        i32 viewX = map_origin.x;
+        i32 viewY = map_origin.y;
+        if (distanceX != 0)
+            GlideAxis(fromX, distanceX, left, viewX, scrollX);
+        if (distanceY != 0)
+            GlideAxis(fromY, distanceY, left, viewY, scrollY);
+        CompleteDraw(viewX, viewY, map_origin.z, false, true);
+        gpWindowManager->UpdateScreen(ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
+                                      gScreen.MapUpdateWidth(),
+                                      gScreen.MapViewHeight());
+        GameTime::DelayTil(startTime + SmoothFrameTime(frame));
+    }
+    scrollX = 0;
+    scrollY = 0;
 }
 
 void advManager::CheckScreenScroll()

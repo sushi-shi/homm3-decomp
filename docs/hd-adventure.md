@@ -67,6 +67,26 @@ screen also stops holding the pointer in); 0 drag off.
   Dimension Door and Scuttle Boat reach. Releasing the right or middle
   button closes it.
 
+## Smooth movement
+
+Setting: `UI.AdvMgr.HigherFPS`: 2 (default) smooth while the game draws
+fast enough; 1 always; 0 as in the original. With the OpenGL picture
+modes (`Graphics.v2.Mode` 3 and 6) a 2 counts as 1.
+
+- A walking hero glides at 60 frames a second, one to five pixels a
+  frame, instead of jumping 8 to 16 pixels twenty times a second. A walk
+  still takes 200 ms a cell and a gallop 100 ms; a canter takes 133 ms
+  instead of 150. The hero's legs move at the old pace. The fourth speed
+  still jumps from cell to cell.
+- Scrolling at the screen's edge or with Ctrl and the arrow keys glides
+  the one to three cells in 70 ms. A map dragged part of a cell off the
+  grid is back on it after a scroll.
+- With 2 the game starts with the old steps and changes over when a step
+  leaves it more than 33 of its 50 ms to spare; it goes back when frames
+  come late (3 of the last 30 by a whole frame, or 10 by more than 3 ms).
+- The pointer the game draws itself (`Graphics.SystemCursors = 0`) follows
+  the mouse every 16 ms instead of 33.
+
 ## Hints and confirmations
 
 - Hero list: pointing at a hero's portrait, movement bar or mana bar

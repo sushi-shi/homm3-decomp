@@ -80,8 +80,9 @@ struct THDOptions {
     bool adventureMapShowFps;
 
     // UI.AdvMgr.HigherFPS (player's file only): map scrolling and hero
-    // movement at 60 frames a second; 0 off, 1, 2 (2 counts as 1 in the
-    // OpenGL modes 3 and 6). 2.
+    // movement at 60 frames a second; 0 off, 1 on, 2 on while the game
+    // draws fast enough (cursor.cpp). In the OpenGL modes 3 and 6 a 2
+    // counts as 1. 2.
     i32 higherFps;
     // UI.AdvMgr.DragMap: drag the adventure map with the right or middle
     // button, a middle click opening the quick menu; 2 also stops the map

@@ -1036,6 +1036,9 @@ public:
     void ForceNewHover();
     void ScreenScroll(EMapDirection iDir, i32 bChangeMouse);
     void CheckScreenScroll();
+    // HD (UI.AdvMgr.HigherFPS): the view glides from an old origin to the
+    // present one.
+    void GlideView(i32 fromX, i32 fromY);
 
     // HD's quick menu, at a point of the screen: the marketplace, the
     // Thieves' Guild and the adventure map switches.
@@ -1141,6 +1144,8 @@ public:
     void ProcessMapChangeNew(class CMapChange* pMapChange);
 
     void animate_move(class hero* curr, EMapDirection direction, i32 xInc, i32 yInc);
+    // HD (UI.AdvMgr.HigherFPS): one step of a hero at 60 frames a second.
+    void GlideHero(i32 speedIndex, i32 xInc, i32 yInc);
     i32 ValidMove(const class hero* currHero, EMapDirection direction, i32 bWithEvent,
                   bool normal_move_only);
     i32 ValidMoveWithEvent(class hero* thisHero, EMapDirection direction);

@@ -1,0 +1,26 @@
+# HD's movement at 60 frames a second (UI.AdvMgr.HigherFPS = 2): the first
+# step of the hero turns it on, the next ones and the scrolling map glide.
+# At rest the map stands on its cells and the hero in the middle.
+include common/to-map
+key down
+wait idle 1500
+key down
+wait idle 1500
+dump frame walked
+key ctrl+right
+wait idle 1000
+dump frame scrolled-right
+key ctrl+up
+wait idle 1000
+dump frame scrolled-up
+# The screen's left edge, for a few scrolls.
+move 3 300
+wait time 300
+move 400 300
+wait idle 1000
+dump frame scrolled-edge
+# Back to the hero.
+key down
+wait idle 1500
+dump frame walked-again
+quit
