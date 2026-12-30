@@ -5,11 +5,11 @@ era_actions.cpp	113	general	Numbers for the stacks of a battle and where they ca
 era_active_spells.cpp	85	feature	The list of the spells on a stack.
 era_adventure.cpp	52	general	The movement points before a step, for `hero.lastStep`.
 era_arcana.cpp	131	general	A spell that is being cast: its hooks and numbers.
-era_attack_choice.cpp	364	feature	The button and the right-click list for shooting, striking, casting or returning.
+era_attack_choice.cpp	365	feature	The button and the right-click list for shooting, striking, casting or returning.
 era_balance.cpp	265	general	Changes of a rule to the table of heroes, and back.
 era_bank_rewards.cpp	355	mechanic	Rolls the additional prizes of a creature bank from the files of a mod and pays them after the fight: experience, spell points, luck, morale, primary skills, spells, land and Mithril. A handler of `Visited` can pay them. It needs a hook for a bank that draws its stock, and the prizes in saved fields of the object.
-era_battle_bars.cpp	356	feature	The turn order and the spells below the field.
-era_battle_hooks.cpp	810	general	The hooks of a battle.
+era_battle_bars.cpp	358	feature	The turn order and the spells below the field.
+era_battle_hooks.cpp	814	general	The hooks of a battle.
 era_battle_keys.cpp	138	feature	Keys that finish a battle or let the computer fight.
 era_battle_log.cpp	85	feature	The window with the lines of a battle.
 era_battle_panel.cpp	382	feature	The panel of a stack beside the field.
@@ -26,19 +26,19 @@ era_combat.cpp	195	general	Free hexes, damage and spells for `era_world_battle.c
 era_commanders.cpp	92	feature	The record of a Commander for the trainer. Rules keep it in commanders.luau.
 era_config_export.cpp	387	feature	Writes the tables of the game as JSON.
 era_conversion.cpp	125	feature	Repairs lists of heroes of a damaged save or map.
-era_creature_bank.cpp	321	feature	Texts, pictures, formations and more kinds of creature banks from the files of a mod.
+era_creature_bank.cpp	323	feature	Texts, pictures, formations and more kinds of creature banks from the files of a mod.
 era_creature_options.cpp	119	feature	Options of the window of a creature.
-era_creature_view.cpp	554	feature	The larger window of a creature.
+era_creature_view.cpp	567	feature	The larger window of a creature.
 era_curses.cpp	138	mechanic	The two cups on the hero screen and the window that lists blessings and curses. It goes with era_fate.cpp, as buttons and a window of a rule.
 era_deploy.cpp	122	general	Where the stacks of both armies start.
-era_dialog.cpp	523	general	Dialogs with pictures, lists and an input line, and the refresh of the screens.
+era_dialog.cpp	532	general	Dialogs with pictures, lists and an input line, and the refresh of the screens.
 era_difficulty.cpp	65	general	The limit `rivalDoors`.
 era_dwellings.cpp	63	general	`Enlisting` and `Enlisted`.
 era_economy.cpp	62	general	`TownCaptured`.
 era_editor.cpp	513	feature	The development editor.
 era_emissary.cpp	355	mechanic	The Emissaries of the gods: joining, the points of a week, their loss, banks, the next map of a campaign and their way in battle. A library with `State.career`, `TurnStarted`, `Visiting` and `HeroFought` can carry most. It needs a hook for troops that go from one army to another, and an `Aiming` that can turn an attack into a move or a defense.
 era_enhancement.cpp	179	feature	Portraits, map pictures and settings of the Game Enhancement Mod.
-era_factions.cpp	658	general	Teams, and heroes, towns and turns that change hands.
+era_factions.cpp	661	general	Teams, and heroes, towns and turns that change hands.
 era_fate.cpp	503	mechanic	The 65 timed blessings and curses: what each day gives and takes, faster banners, short sight, places that a hero may not visit, bands that do not join, and locked places for artifacts. A library with saved fields, `TurnStarted`, `Visiting` and `HeroNumber` can carry most. It needs a member that locks a place on the body, a `HeroNumber` for the sight, and an `ObjectNumber` for bands that join for gold.
 era_field.cpp	84	general	`HeroNumber` of the resistance, and a turn that a countered spell does not take.
 era_forest.cpp	121	mechanic	The trees that burn near a Dragon Ruin, stage by stage, and grow again. `DayStarted` can carry it. It needs members for the picture of an object and for whether a hero can pass it.
@@ -54,12 +54,12 @@ era_help.cpp	1782	feature	The help library.
 era_help_objects.cpp	970	feature	The cards and tables of the help library.
 era_hero_view.cpp	122	feature	Pages of skills on the hero screen.
 era_hooks.cpp	1094	general	The hooks of the map, the heroes, the towns and the screens.
-era_input.cpp	689	general	Keys and clicks for `KeyPressed` and `Clicked`.
+era_input.cpp	691	general	Keys and clicks for `KeyPressed` and `Clicked`.
 era_items.cpp	192	general	Artifacts: room, recipes, skills, spells and income that a rule sets.
 era_landmarks.cpp	161	general	Templates of WoG's objects, Mithril in a pile or a campfire, bans of artifacts.
 era_lang.cpp	42	feature	Texts and numbers of an object of the map from a mod.
 era_language.cpp	814	feature	Translations and the texts of mods.
-era_language_window.cpp	498	feature	The windows for the language and the export.
+era_language_window.cpp	500	feature	The windows for the language and the export.
 era_levels.cpp	153	feature	Skipping and confirming the windows of many levels.
 era_machines.cpp	280	mechanic	Several Ballistas, Ammo Carts and First Aid Tents of one hero: the saved count, buying one more, its label, sharing at a meeting and the next map of a campaign. `State.hero` and `Clicked` can carry the count and the sharing. It needs a `HeroNumber` for the count of each machine in a battle, as `tents` is for the tents, a hook for a machine that is bought while another one is worn, and a mark over a place of the hero screen. switches.tsv counts it as a limit, `extraMachines`.
 era_map_drag.cpp	311	feature	Dragging the map with the mouse.
@@ -83,7 +83,7 @@ era_profile.cpp	246	feature	The folder for saved games and settings.
 era_progress.cpp	225	general	The hooks of a level.
 era_quest_log.cpp	320	feature	The quest log.
 era_relics.cpp	89	general	What worn equipment adds, for `HeroNumber`.
-era_rematch.cpp	190	general	`battle:rematch` and the question after a battle.
+era_rematch.cpp	189	general	`battle:rematch` and the question after a battle.
 era_repairs.cpp	597	feature	Switches of the engine, corrections of single lines, hints of artifacts. Also the auras of creatures and four table rows of the plugin.
 era_restart.cpp	64	feature	Starts the game again.
 era_roamers.cpp	389	mechanic	How a wandering band finds its prey and its way, waits at a gate, steps and attacks. `object:pursue` only names the prey. `DayStarted` and `TurnStarted` can carry it. It needs a member for the first step of the shortest way, a command that moves a band by a square, and one that lets it attack a hero.
@@ -102,7 +102,7 @@ era_spell_hints.cpp	311	feature	The effect of a spell under the mouse and in the
 era_spells.cpp	260	general	`SpellNumber`, and changes to the table of spells.
 era_stock.cpp	97	general	A recruitment window for the stock of a rule.
 era_store.cpp	417	general	The saved fields.
-era_strikes.cpp	66	general	The blow that is being struck.
+era_strikes.cpp	70	general	The blow that is being struck.
 era_system_options.cpp	484	feature	The system options.
 era_talents.cpp	124	general	`StackNumber`.
 era_ten_skills.cpp	172	feature	Ten skills on the hero screen.
@@ -117,19 +117,19 @@ era_troops.cpp	710	general	Numbers that troops carry through splits, trades and 
 era_turns.cpp	223	feature	The forecast of the turn order.
 era_visits.cpp	110	general	A visit that goes on after a dialog or a battle.
 era_wallpaper.cpp	215	feature	The pictures of the main menu.
-era_window.cpp	1463	general	The windows of the rules, and boxes with pictures.
-era_world.cpp	438	general	The state of a scenario in a saved game.
-era_world_api.cpp	196	general	The gate: checks and calls every member.
+era_window.cpp	1467	general	The windows of the rules, and boxes with pictures.
+era_world.cpp	463	general	The state of a scenario in a saved game.
+era_world_api.cpp	197	general	The gate: checks and calls every member.
 era_world_army.cpp	308	general	Members of `Army` and `Troop`.
-era_world_battle.cpp	1406	general	Members of `Battle` and `Stack`.
+era_world_battle.cpp	1429	general	Members of `Battle` and `Stack`.
 era_world_catalog.cpp	880	general	Members of `Creature`, `Artifact`, `Skill` and `Spell`.
 era_world_contents.cpp	929	general	Members of `Object` for its contents, and `square:place`.
-era_world_game.cpp	662	general	Members of `Game` and `Player`.
-era_world_gear.cpp	283	general	Members of `Piece`.
+era_world_game.cpp	665	general	Members of `Game` and `Player`.
+era_world_gear.cpp	293	general	Members of `Piece`.
 era_world_guild.cpp	124	general	Members of `Town` for the mage guild.
-era_world_hero.cpp	932	general	Members of `Hero`.
-era_world_map.cpp	226	general	Members of `Object` and `Square`.
+era_world_hero.cpp	946	general	Members of `Hero`.
+era_world_map.cpp	228	general	Members of `Object` and `Square`.
 era_world_rules.cpp	342	general	Members of `Rules`.
 era_world_sites.cpp	399	general	Members of `Object` for flags, stock and wares.
-era_world_town.cpp	472	general	Members of `Town`.
-era_world_ui.cpp	1708	general	Members of `UI`, `Window`, `Button` and `Item`.
+era_world_town.cpp	498	general	Members of `Town`.
+era_world_ui.cpp	1724	general	Members of `UI`, `Window`, `Button` and `Item`.
