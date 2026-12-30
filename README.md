@@ -13,8 +13,9 @@ while it runs; here nothing is patched.
 
 The game looks for the mod's `_HD3_Data` folder beside its program. With
 it, the HD features are on and the settings come from the mod's own
-`sod.ini`. Without it, the game is the engine branch's, picture for
-picture. The mod's pictures, fonts and words are read from your own
+`sod.ini`. Without it, the game plays as the engine branch's; only the
+[fixes](docs/hd-fixes.md) of crashes and memory errors are in every
+build. The mod's pictures, fonts and words are read from your own
 installed copy of the mod; none of them are in this repository. The
 [launcher](launcher/README.md) is the mod's launcher rebuilt in Rust; it
 finds the build, your game and your mod, edits the settings and
