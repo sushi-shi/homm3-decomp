@@ -90,7 +90,7 @@ local portraits: {Portrait} = {
     {file = "Druid", icons = {53, 63, 68, 61}, lessons = {"Extra cast", "Healing", "Resistance", "Concentration"}},
     {file = "GMWar", icons = {5, 80, 44, 52}, lessons = {"Elite troops", "Critical hits", "Retaliation", "Commander"}},
     {file = "GMMage", icons = {56, 70, 47, 55}, lessons = {"Extra cast", "Resistance", "Foresight", "Channeling"}},
-    {file = "GMAdv", icons = {81, 11, 49, 43}, lessons = {"Plunder", "Landlord", "Growth", "Coordinated attack"}},
+    {file = "GMAdv", icons = {81, 11, 49, 43}, lessons = {"Plunder", "Landlord", "Growth", "Unified attack"}},
 }
 local specialPortraits: {[number]: string} = {[152] = "Roland.pcx", [146] = "Catherin.pcx", [74] = "Sandro.pcx"}
 
