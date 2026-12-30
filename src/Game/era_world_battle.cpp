@@ -76,6 +76,13 @@ static bool visible(const combatManager& battle)
     return !battle.IsQuickCombat() && battle.mainWindow;
 }
 
+// A battle without a tactics phase starts before the field is drawn for the
+// first time. The adventure map is still on the screen then.
+static bool onScreen(const combatManager& battle)
+{
+    return visible(battle) && battle.status == baseManager::STATUS_ACTIVE;
+}
+
 
 // -------------------------------------------------------- timed changes
 
@@ -402,7 +409,7 @@ int battleShowAt(combatManager& self, Call& c)
 {
     if (c.args[0] < 0 || c.args[0] >= kNumSpellEffects || !combatManager::ValidHex(c.args[1]))
         return fault(c, "expected a picture effect and a hex");
-    if (!visible(self))
+    if (!onScreen(self))
         return refuse(c, "nobody is watching");
     self.SpellEffect(c.args[0], c.args[1], combatManager::DEFAULT_FRAME_DELAY, false);
     return Done;
@@ -412,7 +419,7 @@ int battleShow(combatManager& self, Call& c)
 {
     if (c.args[0] < 0 || c.args[0] >= kNumSpellEffects)
         return fault(c, "unknown picture effect");
-    if (!visible(self))
+    if (!onScreen(self))
         return refuse(c, "nobody is watching");
     bool lit[2][combatManager::MAX_COMBAT_ARMIES] = {{false}};
     for (int side = 0; side < 2; ++side)
@@ -442,8 +449,7 @@ int battleSummon(combatManager& self, Call& c)
         if (rear / COMBAT_GRID_ROW_STRIDE != hex / COMBAT_GRID_ROW_STRIDE || !openHex(self, rear))
             return refuse(c, "a wide creature needs two free hexes");
     }
-    // During the setup the field is not on the screen yet.
-    army* arrival = self.AddArmy(ECombatSide(side), TCreatureType(unit), count, hex, 0, self.mainWindow != NULL);
+    army* arrival = self.AddArmy(ECombatSide(side), TCreatureType(unit), count, hex, 0, onScreen(self));
     return arrival ? number(c, stackHandle(arrival)) : refuse(c, "this side has no free slot");
 }
 
@@ -1396,7 +1402,7 @@ int stackShow(army& self, Call& c)
 {
     if (c.args[0] < 0 || c.args[0] >= kNumSpellEffects)
         return fault(c, "unknown picture effect");
-    if (!visible(*gpCombatManager))
+    if (!onScreen(*gpCombatManager))
         return refuse(c, "nobody is watching");
     gpCombatManager->SpellEffect(c.args[0], &self, combatManager::DEFAULT_FRAME_DELAY, false);
     return Done;
