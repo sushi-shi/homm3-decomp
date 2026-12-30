@@ -9,27 +9,27 @@ key enter
 wait idle 2000
 key t
 wait idle 1000
-dump frame tavern
+dump frame tavern layout-mask 272 104 256 120
 # The next arrow: the first candidate.
 click 471 491
 wait idle 500
-dump frame invite-first
+dump frame invite-first layout-mask 272 104 256 120
 # The previous arrow twice: the random hero, then the last candidate.
 click 408 491
 wait idle 500
 click 408 491
 wait idle 500
-dump frame invite-last
+dump frame invite-last layout-mask 272 104 256 120
 press 440 491 right
 wait idle 500
-dump frame invite-view
+dump frame invite-view layout-mask 272 104 256 120
 release 440 491 right
 wait idle 500
 # Key 2 chooses the second offer; the invited hero stays, as in the HD mod
 # (only a click on an offer starts the invitation again).
 key 2
 wait idle 500
-dump frame second-offer
+dump frame second-offer layout-mask 272 104 256 120
 key esc
 wait idle 1000
 # Move the visiting hero into the garrison so that a hero can be hired,
@@ -44,7 +44,7 @@ key enter
 wait idle 2000
 key t
 wait idle 1000
-dump frame after-hire
+dump frame after-hire layout-mask 272 104 256 120
 key esc
 wait idle 1000
 quit

@@ -990,14 +990,23 @@ bool Execute(const TWords& words, bool run)
     if (command == "dump") {
         // dump frame NAME [mask X Y W H]...: rectangles that change from
         // run to run, such as the time a file was saved, are blacked out.
+        // "layout-mask" counts from the corner of the 800 x 600 layout in
+        // the middle of a larger screen, where the game's own windows
+        // stand, so one line fits every screen size.
         std::vector<RECT> masks;
         size_t at = 3;
         while (words.size() >= 3 && words[1] == "frame"
-               && at + 5 <= words.size() && words[at] == "mask") {
+               && at + 5 <= words.size()
+               && (words[at] == "mask" || words[at] == "layout-mask")) {
             i32 box[4];
             for (i32 i = 0; i < 4; ++i) {
                 if (!ParseNumber(words[at + 1 + i], box[i]))
                     return false;
+            }
+            if (words[at] == "layout-mask" && gpWindowManager
+                && gpWindowManager->screenBitmap) {
+                box[0] += (gpWindowManager->screenBitmap->GetWidth() - 800) / 2;
+                box[1] += (gpWindowManager->screenBitmap->GetHeight() - 600) / 2;
             }
             RECT mask;
             SetRect(&mask, box[0], box[1], box[0] + box[2], box[1] + box[3]);
