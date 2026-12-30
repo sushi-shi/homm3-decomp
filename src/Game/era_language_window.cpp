@@ -369,7 +369,9 @@ class LanguageList : public PanelWindow {
         const int w = pictured ? entry->GetWidth() : m_look.w, h = pictured ? entry->GetHeight() : m_look.h;
         Bitmap16Bit source(w, h);
         Bitmap816* leather = ResourceManager::GetBitmap816(m_look.leather);
-        for (int top = 0; top < h; top += leather->GetHeight())
+        if (!leather)
+            source.FillRect(0, 0, w, h, 0);
+        for (int top = 0; leather && top < h; top += leather->GetHeight())
             for (int left = 0; left < w; left += leather->GetWidth())
                 leather->Draw(0, 0, min(leather->GetWidth(), w - left), min(leather->GetHeight(), h - top), &source, left, top, false);
         ResourceManager::Dispose(leather);

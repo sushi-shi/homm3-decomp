@@ -29,6 +29,7 @@
 #include "era_battle_panel.h"
 #include "era_gifts.h"
 #include "era_creature_view.h"
+#include "era_frame.h"
 #include "era_creatures.h"
 #include "era_language.h"
 #include "era_pixels.h"
@@ -107,9 +108,15 @@ bool nativeCreatureDialogs(ViewPlace place)
     return plugins() || (place == KindView && installed());
 }
 
+// The pictures come with WoG and its mods. Without the plate the game's own
+// window stays, without a picture on it the part that it belongs to.
+static bool pictured(const char* name, bool sprite = true) { return havePicture("of a creature", name, sprite); }
+
+static const char g_plate[] = "gemCrIBg.pcx";
+
 bool viewEnlarged(ViewPlace place)
 {
-    if (!nativeCreatureDialogs(place))
+    if (!nativeCreatureDialogs(place) || !pictured(g_plate, false))
         return false;
     return place == BattleView ? settings().battleDialog : place == ArmyView ? settings().armyDialog
                                                                              : settings().recruitmentDialog;
@@ -170,6 +177,8 @@ public:
     // False if there is no such frame.
     bool set(const char* def, int frame, const std::string& text, const std::string& hint)
     {
+        if (!pictured(def))
+            return false;
         CSprite* sprite = ResourceManager::GetSprite(def);
         const bool there = frame >= 0 && frame < sprite->GetNumFrames();
         if (there) {
@@ -252,7 +261,8 @@ static void put(widget& item, int x, int y, int width, int height)
 
 static void setPicture(widget& item, const char* name)
 {
-    item.send_message(widget::WIDGET_SET_ICON_NAME, reinterpret_cast<int>(name));
+    if (pictured(name))
+        item.send_message(widget::WIDGET_SET_ICON_NAME, reinterpret_cast<int>(name));
 }
 
 void CreatureView::arrange(int player)
@@ -263,7 +273,7 @@ void CreatureView::arrange(int player)
         switch (one.id) {
         case Background: {
             bitmapBorder& plate = static_cast<bitmapBorder&>(one);
-            plate.SetImage("gemCrIBg.pcx");
+            plate.SetImage(g_plate);
             if (unsigned(player) < kNumPlayers)
                 plate.SetPlayerPaletteColors(player);
             put(plate, 0, 0, Width, Height);
@@ -283,7 +293,8 @@ void CreatureView::arrange(int player)
             one.hide();
             break;
         case Rollover:
-            static_cast<bitmapBackedTextWidget&>(one).SetBackground("gemCrVar.pcx");
+            if (pictured("gemCrVar.pcx", false))
+                static_cast<bitmapBackedTextWidget&>(one).SetBackground("gemCrVar.pcx");
             put(one, 7, 380 - one.height, 336, one.height);
             break;
         case OkayBox:
@@ -291,8 +302,9 @@ void CreatureView::arrange(int player)
             put(one, 285, ButtonTop - 1, ButtonWidth + 2, ButtonHeight + 2);
             break;
         case DIALOG_RETURN_OK:
+            // The game's own button is wider, and both end at the same edge.
             setPicture(one, "iOkay2.def");
-            put(one, 286, ButtonTop, ButtonWidth, ButtonHeight);
+            put(one, 286 + ButtonWidth - one.GetRealWidth(), ButtonTop, one.GetRealWidth(), ButtonHeight);
             m_closes = true;
             break;
         case TViewArmyWindow::UPGRADE_ID:
@@ -474,12 +486,13 @@ void CreatureView::scrollTo(int position)
 
 void CreatureView::addDetails()
 {
+    const char* const image = "CrExpBut.def";
     std::vector<ViewPicture> shown;
-    if (!m_closes || (figure() && !m_subject.fighter) || !creatureShown(m_subject, shown))
+    if (!m_closes || (figure() && !m_subject.fighter) || !creatureShown(m_subject, shown) || !pictured(image))
         return;
     add(new bitmapBorder(179, ButtonTop - 1, ButtonWidth + 2, ButtonHeight + 2, NO_WIDGET_ID, "Box46x32.pcx",
                          widget::BITMAP_BORDER));
-    button* open = new button(180, ButtonTop, ButtonWidth, ButtonHeight, Experience, "CrExpBut.def", 0, 1, false,
+    button* open = new button(180, ButtonTop, ButtonWidth, ButtonHeight, Experience, image, 0, 1, false,
                               KEYCODE_E);
     open->set_help_text(modText(figure() ? "eci.combat_dialog.creature_info.npc_hint"
                                             : "eci.combat_dialog.creature_info.stack_exp_hint"), "", true);
@@ -506,7 +519,7 @@ void CreatureView::addSpells()
         setSpellRounds(*number, *picture, rounds);
         add(number);
     }
-    if (shown < active.count) {
+    if (shown < active.count && pictured("iBaff.def")) {
         button* list = new button(SpellLeft, SpellTop + shown * SpellStep, ACTIVE_SPELL_ICON_WIDTH,
                                   ACTIVE_SPELL_ICON_HEIGHT, AllSpells, "iBaff.def", 0, 1, false, KEYCODE_S);
         list->set_help_text(modText("eci.combat_dialog.creature_info.spell_list_hint"), "", true);

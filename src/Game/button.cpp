@@ -58,6 +58,8 @@ button::~button()
 
 void button::SetPalette(const char* palette_name)
 {
+    if (!buttonIcon)
+        return;
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
         buttonIcon->SetPalette(newPalette->Palette);
@@ -264,14 +266,16 @@ i32 button::Deselect(message& msg)
 }
 
 // Report the sprite dimensions. The mouse tests in Main use the widget box.
+// The picture of a button that a mod brings can be missing. Such a button
+// draws nothing, only a caption, and keeps its keys.
 i32 button::GetRealWidth() const
 {
-    return buttonIcon->GetWidth();
+    return buttonIcon ? buttonIcon->GetWidth() : 0;
 }
 
 i32 button::GetRealHeight() const
 {
-    return buttonIcon->GetHeight();
+    return buttonIcon ? buttonIcon->GetHeight() : 0;
 }
 
 void button::zBufferDraw(u16* zBuffer, i32 id) const
@@ -283,7 +287,7 @@ void button::zBufferDraw(u16* zBuffer, i32 id) const
 i32 button::FrameNow() const
 {
     i32 frame = normalFrame;
-    i32 frameCount = buttonIcon->GetNumFrames();
+    i32 frameCount = buttonIcon ? buttonIcon->GetNumFrames() : 0;
     if ((status & WIDGET_HIGHLIGHTED) && !(status & WIDGET_SELECTED))
         frame = m_highlightedFrame;
     else if ((status & WIDGET_DIMMED) || (status & WIDGET_DISABLED))
@@ -298,7 +302,7 @@ i32 button::FrameNow() const
 void button::Draw() const
 {
     Era::buttonDrawn(*this);
-    if (!(status & WIDGET_DRAWN))
+    if (!(status & WIDGET_DRAWN) || !buttonIcon)
         return;
     i32 frame = FrameNow();
     Era::restoreMenu(*this, buttonIcon->get_Name(), frame);
@@ -315,6 +319,8 @@ void button::Dim() const
 
 void button::SetPlayerPaletteColors(i32 whichPlayer)
 {
+    if (!buttonIcon)
+        return;
     ::SetPlayerPaletteColors(buttonIcon->GetPalette(), whichPlayer);
     ::SetPlayerPaletteColors(buttonIcon->GetPalette24(), whichPlayer);
     ::SetPlayerPaletteColors(buttonIcon->get_Name(), whichPlayer);

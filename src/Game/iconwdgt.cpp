@@ -161,12 +161,12 @@ bool iconWidget::handle_click(bool down_click, bool right_click)
 
 i32 iconWidget::GetRealWidth() const
 {
-    return Sprite->GetWidth();
+    return Sprite ? Sprite->GetWidth() : 0;
 }
 
 i32 iconWidget::GetRealHeight() const
 {
-    return Sprite->GetHeight();
+    return Sprite ? Sprite->GetHeight() : 0;
 }
 
 void iconWidget::zBufferDraw(u16* zBuffer, i32 id) const
@@ -293,6 +293,8 @@ void iconWidget::SetIconSequence(i32 new_sequence)
 
 void iconWidget::SetPalette(const char* palette_name)
 {
+    if (!Sprite)
+        return;
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
         Sprite->SetPalette(newPalette->Palette);
@@ -302,6 +304,8 @@ void iconWidget::SetPalette(const char* palette_name)
 
 void iconWidget::SetPlayerPaletteColors(i32 whichPlayer)
 {
+    if (!Sprite)
+        return;
     ::SetPlayerPaletteColors(Sprite->GetPalette(), whichPlayer);
     ::SetPlayerPaletteColors(Sprite->GetPalette24(), whichPlayer);
     ::SetPlayerPaletteColors(Sprite->get_Name(), whichPlayer);
@@ -320,6 +324,8 @@ void iconWidget::SetSprite(const char* new_sprite)
 //   other --> prewalk --> walk --> postwalk --> chosen pose
 void iconWidget::NextRandomFrame()
 {
+    if (!Sprite)
+        return;
     if (Frame + 1 < Sprite->GetNumFrames(seqId)) {
         SetIconFrame(Frame + 1);
         return;
@@ -371,6 +377,8 @@ void iconWidget::NextRandomFrame()
 
 void iconWidget::NextRandomSiegeEngineFrame()
 {
+    if (!Sprite)
+        return;
     if (Frame + 1 < Sprite->GetNumFrames(seqId)) {
         SetIconFrame(Frame + 1);
         return;

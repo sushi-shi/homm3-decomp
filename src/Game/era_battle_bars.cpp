@@ -39,7 +39,9 @@ enum {
 static void panelGround(Bitmap16Bit& image, const char* name)
 {
     TResourcePtr<Bitmap816> leather(ResourceManager::GetBitmap816(name));
-    for (int y = 0; y < BarHeight; y += 256)
+    if (!leather.get())
+        image.FillRect(0, 0, image.GetWidth(), BarHeight, 0);
+    for (int y = 0; leather.get() && y < BarHeight; y += 256)
         leather->Draw(0, 0, image.GetWidth(), min(256, BarHeight - y), &image, 0, y, false);
     drawPanelEdge(image);
 }

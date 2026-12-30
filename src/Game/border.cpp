@@ -230,6 +230,8 @@ void bitmapBorder::SetImage(const char* bitmap_name)
 
 void bitmapBorder::SetPlayerPaletteColors(i32 whichPlayer)
 {
+    if (!borderBitmap)
+        return;
     ::SetPlayerPaletteColors(borderBitmap->GetPalette().Palette, whichPlayer);
     ::SetPlayerPaletteColors(borderBitmap->GetPalette24(), whichPlayer);
     ::SetPlayerPaletteColors(borderBitmap->get_Name(), whichPlayer);
