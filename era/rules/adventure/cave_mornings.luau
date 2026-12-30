@@ -18,14 +18,14 @@ local robbed = State.player("adventure_cave.robbed") :: State.Saved<W.Player, C.
 local function ambush(hero: W.Hero)
     local payer = game:hero(buyer:get(hero) - 1)
     -- The battle may be fought again, but the order holds only once.
-    buyer:set(hero, C.saved.none)
+    buyer:set(hero, 0)
     ui:message(words.ambush({customer = if payer then payer.name else "", hero = hero.name}))
     hero:fight(C.creature.rogue, 210)
 end
 
 local function theft(hero: W.Hero)
     local artifact = stolen:get(hero)
-    stolen:set(hero, C.saved.none)
+    stolen:set(hero, 0)
     ui:message(words.theft({artifact = G.name("artifact", artifact), hero = hero.name}), {C.picture.artifact, artifact})
 end
 
@@ -38,7 +38,7 @@ local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
     end
     if not robbed:on(player) then return end
     local at = robbed:get(player) - 1
-    robbed:set(player, C.saved.none)
+    robbed:set(player, 0)
     ui:message(words.mineSeized())
     local mine = game:square(at % 256, at // 256 % 256, at // 65536)
     if mine then ui:look(mine, 0) end

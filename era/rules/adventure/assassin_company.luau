@@ -36,9 +36,7 @@ local function ambush(e: E.StackReady, _: E.StackReadyResult)
 
     local targets: {{stack: W.Stack, hexes: {number}}} = {}
     for _, enemy in ipairs(battle:stacks(1 - side)) do
-        if not enemy.alive or enemy.disabled or enemy.speed <= 0 or not W.game:creature(enemy.creature) then
-            continue
-        end
+        if not enemy.alive or enemy.disabled or enemy.speed <= 0 or not W.game:creature(enemy.creature) then continue end
         local hexes = landings(battle, enemy)
         if #hexes > 0 then table.insert(targets, {stack = enemy, hexes = hexes}) end
     end
@@ -52,9 +50,7 @@ local function ambush(e: E.StackReady, _: E.StackReadyResult)
     W.ui:sound("CLONE.82M")
     team:rename(words.assassin(), words.assassins())
     team:mark(trait.alive, false)
-    for _, id in ipairs({trait.summoned, trait.freeAttack, trait.noMorale, trait.immuneToFireSpells}) do
-        team:mark(id, true)
-    end
+    for _, id in ipairs({trait.summoned, trait.freeAttack, trait.noMorale, trait.immuneToFireSpells}) do team:mark(id, true) end
     team.attack = 10
     team.defense = 10
     team.health = 20
@@ -104,7 +100,7 @@ end
 
 local function orders(e: E.Clicked, r: E.ClickedResult)
     local hero, ui = e.hero, W.ui
-    if not hero or (e.item == "portrait" and ui.held >= C.item.first) then return end
+    if not hero or (e.item == "portrait" and ui.held >= 0) then return end
     r.handled = true
     local count = hired:get(hero)
     local picture, caption = {C.picture.monster, C.creature.rogue}, {company(count)}
@@ -113,14 +109,14 @@ local function orders(e: E.Clicked, r: E.ClickedResult)
         ui:message(text, picture, caption)
         return
     end
-    local idle = resting:get(hero) ~= C.flag.no
+    local idle = resting:get(hero) ~= 0
     text ..= "\n\n" .. (if idle then words.resume() else words.suspend())
-    if ui:ask(text, picture, caption) then resting:set(hero, if idle then C.flag.no else C.flag.yes) end
+    if ui:ask(text, picture, caption) then resting:set(hero, if idle then 0 else 1) end
 end
 
 -- The next master gives his own orders. The company stays.
 local function released(e: E.HeroLeft, _: E.HeroLeftResult)
-    if e.hero and not e.fled then resting:set(e.hero, C.flag.no) end
+    if e.hero and not e.fled then resting:set(e.hero, 0) end
 end
 
 return table.freeze({released = released, ambush = ambush, capture = capture, controls = controls, orders = orders})

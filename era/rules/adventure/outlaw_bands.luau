@@ -40,18 +40,15 @@ local function places(): number
 end
 
 local function post(notice: C.Saved)
-    for color = C.color.first, C.color.last do
+    for color = 0, 7 do
         local player = W.game:player(color)
-        if player then
-            poster:set(player,
-                if player.alive and (notice > C.saved.none or player.human) then notice else C.saved.none)
-        end
+        if player then poster:set(player, if player.alive and (notice > 0 or player.human) then notice else 0) end
     end
 end
 
 local function disband()
     for _, hero in ipairs(wanted()) do price:set(hero, 0) end
-    gang:set(C.saved.none)
+    gang:set(0)
 end
 
 -- ------------------------------------------------------------ the windows
@@ -170,8 +167,7 @@ end
 -- ----------------------------------------------------------- a new outlaw
 
 -- The first eight factions each have ten consecutive creatures in the
--- first five tiers. Conflux and the wandering troops, who come after all
--- factions, have gaps.
+-- first five tiers. Conflux and the wandering troops have gaps.
 local extraTroops = {
     {
         U.airElemental, U.earthElemental, U.fireElemental, U.waterElemental, U.goldGolem, U.diamondGolem,
@@ -190,9 +186,9 @@ local function muster(day: number): {Band}?
     local budget = day * 1300
     local bands: {Band}, complete = {}, true
     for slot = 1, 4 do
-        local group = G.roll(C.faction.first, C.faction.count)
+        local group = G.roll(0, 9)
         local place = G.roll(0, 9)
-        local id = if group < C.faction.conflux then group * 14 + place else extraTroops[group - 7][place + 1]
+        local id = if group < 8 then group * 14 + place else extraTroops[group - 7][place + 1]
         local creature = W.game:creature(id)
         if creature and creature.fightValue <= 0 then
             id = U.rogue
@@ -242,7 +238,7 @@ local function camp(): W.Square?
     local game = W.game
     for _ = 1, 30 do
         local x, y = G.roll(1, game.size - 2), G.roll(1, game.size - 2)
-        local z = G.roll(C.layer.surface, game.layers - 1)
+        local z = G.roll(0, game.layers - 1)
         local centre, clear = game:square(x, y, z), 0
         if not centre or not centre.clear then continue end
         for dx = -1, 1 do
@@ -260,7 +256,7 @@ end
 local function seat(): W.Player?
     local gone = outlaws()
     if gone then return gone end
-    for color = C.color.first, C.color.last do
+    for color = 0, 7 do
         local player = W.game:player(color)
         if player and player.vacant then return player end
     end
@@ -321,13 +317,13 @@ end
 -- like any other. The outlaws there still are.
 local function review(): W.Player?
     local color = outlaws()
-    for c = C.color.first, C.color.last do
+    for c = 0, 7 do
         local player = W.game:player(c)
-        local notice = if player then poster:get(player) else C.saved.none
-        if not player or notice == C.saved.none then continue end
+        local notice = if player then poster:get(player) else 0
+        if not player or notice == 0 then continue end
         local hero = W.game:hero(notice - 1)
-        local stale = notice > C.saved.none and (not color or not hero or hero.owner ~= color or price:get(hero) == 0)
-        if stale or not player.alive then poster:set(player, C.saved.none) end
+        local stale = notice > 0 and (not color or not hero or hero.owner ~= color or price:get(hero) == 0)
+        if stale or not player.alive then poster:set(player, 0) end
     end
     if not color then return nil end
     if #color.towns > 0 then
@@ -343,7 +339,7 @@ local function review(): W.Player?
         if color.alive and hero.owner == color then kept += 1 else price:set(hero, 0) end
     end
     if kept > 0 then return color end
-    post(C.saved.none)
+    post(0)
     disband()
     return nil
 end
@@ -366,13 +362,13 @@ local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
     if color and not contested(player, color) then
         for _, hero in ipairs(wanted()) do hero:dismiss() end
         disband()
-        post(C.saved.none)
+        post(0)
         if player.human then ui:message(words.disbanded()) end
         return
     end
 
     local notice = poster:get(player)
-    if notice > C.saved.none then
+    if notice > 0 then
         local hero = W.game:hero(notice - 1)
         local square = if hero then hero.square else nil
         if hero and square and color and hero.owner == color then
@@ -380,16 +376,16 @@ local function morning(e: E.TurnStarted, _: E.TurnStartedResult)
             player:reveal(square, 3)
             if player.human then ui:look(square, 5000) end
         end
-        poster:set(player, C.saved.none)
-    elseif notice < C.saved.none and player.human then
+        poster:set(player, 0)
+    elseif notice < 0 and player.human then
         showKingdom(-1 - notice)
-        poster:set(player, C.saved.none)
+        poster:set(player, 0)
     end
     if player.human and #wanted() < places() then recruit() end
 
     -- Everybody gets a chance to see a new leader before the gang moves.
     if player ~= outlaws() then return end
-    for c = C.color.first, C.color.last do
+    for c = 0, 7 do
         local other = W.game:player(c)
         local hero = if other then W.game:hero(poster:get(other) - 1) else nil
         if hero then hero.movement = 0 end

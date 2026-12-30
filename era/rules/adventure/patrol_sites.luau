@@ -25,7 +25,7 @@ local unit, other = field("night_patrols.unit"), field("night_patrols.other")
 local subtype, variant = field("night_patrols.subtype"), field("night_patrols.variant")
 
 local function at(square: W.Square): Site?
-    if kind:get(square) == encounter.none then return nil end
+    if kind:get(square) == 0 then return nil end
     return {
         kind = kind:get(square), resource = resource:get(square), quantity = quantity:get(square),
         unit = unit:get(square) - 1, other = other:get(square) - 1,
@@ -45,7 +45,7 @@ end
 
 local function forget(square: W.Square)
     for _, one: State.Saved<W.Square, C.Saved> in ipairs({kind, resource, quantity, unit, other, subtype, variant}) do
-        one:set(square, C.saved.none)
+        one:set(square, 0)
     end
 end
 

@@ -13,7 +13,7 @@ export type Favor = number
 local favor = table.freeze({venom = 1, fork = 2, vitality = 4, growth = 8})
 
 -- The second spell of the first round has been given away.
-local recast = State.side("adventure_cave.recast") :: State.Saved<C.Side, C.Flag>
+local recast = State.side("adventure_cave.recast")
 
 local function begin(e: E.RoundStarted, _: E.RoundStartedResult)
     local battle, round = e.battle, e.battle.round
@@ -22,14 +22,14 @@ local function begin(e: E.RoundStarted, _: E.RoundStartedResult)
         recast:mark(C.side.defender, false)
     end
     if round > 21 then return end
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local hero = battle:hero(side)
         if not hero then continue end
         local altars = journal.active(hero, journal.altars)
-        local pools = if round == 1 then journal.active(hero, journal.pools) else C.saved.none
+        local pools = if round == 1 then journal.active(hero, journal.pools) else 0
         local grown = round > 1 and bit32.btest(altars, favor.growth)
         local vital = round == 1 and bit32.btest(altars, favor.vitality)
-        if pools == C.saved.none and not grown and not vital then continue end
+        if pools == 0 and not grown and not vital then continue end
         for _, stack in ipairs(battle:stacks(side)) do
             if not stack.alive or stack:is(trait.catapult) then continue end
             for i, blessing in ipairs(journal.spells) do
@@ -50,7 +50,7 @@ local function ordered(e: E.Ordered, _: E.OrderedResult)
     local battle = e.battle
     if e.order ~= "spell" or battle.round ~= 1 then return end
     local side = battle.control
-    if recast:get(side) == C.flag.no and journal.mastered(battle:hero(side), journal.discipline.magic) then
+    if recast:get(side) == 0 and journal.mastered(battle:hero(side), journal.discipline.magic) then
         recast:mark(side, true)
         battle:recast(side)
     end

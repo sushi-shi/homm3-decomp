@@ -84,7 +84,7 @@ local function richest(owner: W.Player): W.Object?
     local best: W.Object? = nil
     for _, mine in ipairs(W.game:objects(C.object.mine)) do
         local lord = mine.owner
-        if mine.resource == gold and lord and lord.color ~= owner.color and robbed:get(lord) == C.saved.none
+        if mine.resource == gold and lord and lord.color ~= owner.color and robbed:get(lord) == 0
             and (not best or mine.id > best.id) then best = mine end
     end
     return best
@@ -100,7 +100,7 @@ local function weakest(owner: W.Player): W.Hero?
             local creature = W.game:creature(troop.creature)
             if creature then strength += creature.health * troop.count // 10 end
         end
-        if strength < least and buyer:get(other) == C.saved.none then best, least = other, strength end
+        if strength < least and buyer:get(other) == 0 then best, least = other, strength end
     end
     return best
 end
@@ -111,7 +111,7 @@ local function loot(owner: W.Player): (W.Hero?, W.Piece?, number)
     local prey: W.Piece? = nil
     local best = 0
     for _, other in ipairs(strangers(owner)) do
-        if stolen:get(other) ~= C.saved.none then continue end
+        if stolen:get(other) ~= 0 then continue end
         for _, piece in ipairs(other.worn) do
             local interest = table.find(booty, piece.artifact) or 0
             if carried(piece) and interest > best then victim, prey, best = other, piece, interest end
@@ -219,9 +219,9 @@ end
 -- What a rogue left for this hero. False while the pack is full.
 local function collect(hero: W.Hero): boolean
     local item = treasure:get(hero)
-    if item == C.saved.none then return true end
+    if item == 0 then return true end
     if hero.packRoom < 1 then return Site.refuse(words.fullBackpack()) end
-    treasure:set(hero, C.saved.none)
+    treasure:set(hero, 0)
     if journal.permitted(item) then
         W.ui:message(words.collectTreasure(), {picture.artifact, item})
         hero:stow(item)
@@ -249,7 +249,7 @@ local function hideout(hero: W.Hero, cave: W.Object, owner: W.Player, at: number
     local row: Dealing? = ui:pick(if asleep then words.sleepingRogues() else words.rogueContract(), rows)
     if not row then return false end
     if row > dealing.fight then
-        local contract = offers[row - dealing.fight]
+        local contract = offers[row - 1]
         if owner:resource(gold) < contract.fee then
             ui:message(words.advancePayment())
         elseif contract.sign() then
@@ -270,10 +270,10 @@ end
 
 -- Dig out what lies under an obelisk. What does not fit stays there.
 local function dig(hero: W.Hero, stone: W.Object, owner: W.Player, pending: number, tell: boolean)
-    local left, full = C.saved.none, false
+    local left, full = 0, false
     for i = 0, 1 do
         local item = bit32.extract(pending, 8 * i, 8) - 1
-        if item < I.first then continue end
+        if item < 0 then continue end
         if hero.packRoom > 0 and hero:stow(item) then
             if tell then W.ui:message(G.name("artifact", item), {picture.artifact, item}) end
         else
@@ -292,7 +292,7 @@ local function trail(e: E.Visiting, _: E.VisitingResult)
     local owner = if hero then hero.owner else nil
     if not e.human or not hero or not stone or not owner or stone.site ~= C.object.obelisk then return end
     local pending = buried(owner):get(stone)
-    if pending ~= C.saved.none then
+    if pending ~= 0 then
         dig(hero, stone, owner, pending, true)
         return
     end

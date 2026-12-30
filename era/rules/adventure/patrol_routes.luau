@@ -15,7 +15,7 @@ end
 
 -- One of the fourteen creatures of a faction: a level from 0 and the upgrade.
 local function townsman(faction: C.Faction, tier: number, upgraded: number): C.Creature
-    local creature = W.game.rules:bred(faction, tier + C.townDwelling.upgraded1 * upgraded)
+    local creature = W.game.rules:bred(faction, tier + 7 * upgraded)
     return if creature then creature.id else C.creature.none
 end
 
@@ -36,7 +36,7 @@ end
 local function terms(): Sites.Site?
     local kind: Sites.Encounter = G.roll(Sites.encounter.stash, Sites.encounter.captives)
     local resource: C.Resource, quantity: C.Amount, unit: C.Creature, other: C.Creature, subtype: C.Amount,
-        variant: C.Amount = C.resource.wood, 0, C.creature.none, C.creature.none, 0, 0
+        variant: C.Amount = 0, 0, C.creature.none, C.creature.none, 0, 0
     if kind == Sites.encounter.stash then
         resource = G.roll(C.resource.wood, C.resource.gold)
         local size = G.roll(5, 13)
@@ -49,12 +49,11 @@ local function terms(): Sites.Site?
         if not artifact then return nil end
         subtype = artifact.id
         resource = G.roll(C.resource.wood, C.resource.gold)
-        quantity = 2 ^ math.max(C.quality.treasure, artifact.quality)
-            * (if resource == C.resource.gold then 1000 else 2 * bundle(resource))
+        quantity = 2 ^ math.max(1, artifact.quality) * (if resource == C.resource.gold then 1000 else 2 * bundle(resource))
     elseif kind == Sites.encounter.instructor then
         -- Which troops, by what they are compared, and whether the least of it counts.
         subtype, variant, quantity = G.roll(Troops.group.all, Troops.group.flying),
-            G.roll(Troops.order.level, Troops.order.training), G.roll(C.flag.no, C.flag.yes)
+            G.roll(Troops.order.level, Troops.order.training), G.roll(0, 1)
     elseif kind == Sites.encounter.mentor then
         subtype, variant, resource = G.roll(C.primary.attack, C.primary.knowledge), G.roll(1, 3),
             G.roll(C.resource.wood, C.resource.gold)
@@ -69,7 +68,7 @@ local function terms(): Sites.Site?
         local enemy, tier = (faction + 3 + G.roll(0, 3)) % C.faction.count, G.roll(0, 6)
         unit = townsman(faction, tier, G.roll(0, 1))
         other = townsman(enemy, math.min(6, tier + 1 + G.roll(0, 2)), G.roll(0, 1))
-        if unit < C.creature.first or other < C.creature.first then return nil end
+        if unit < 0 or other < 0 then return nil end
         quantity = G.roll(4, 12)
     else
         subtype = math.clamp(W.game.day, 1, 999970) + G.roll(10, 30)
@@ -83,8 +82,7 @@ end
 -- Try one random square. Only bare land without somebody hides anybody.
 local function hide()
     local game = W.game
-    local square = game:square(G.roll(0, game.size - 1), G.roll(0, game.size - 1),
-        G.roll(C.layer.surface, game.layers - 1))
+    local square = game:square(G.roll(0, game.size - 1), G.roll(0, game.size - 1), G.roll(0, game.layers - 1))
     if not square or not square.clear or Sites.at(square) then return end
     local site = terms()
     if site then Sites.hide(square, site) end

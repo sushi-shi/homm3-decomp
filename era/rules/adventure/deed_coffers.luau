@@ -26,7 +26,7 @@ for level = 1, 5 do spells[level] = State.object("deed_chests.spell" .. tostring
 -- Nobody owns the mine and nobody holds it.
 local function vacant(mine: W.Object): boolean
     local guards = mine.guards
-    return mine.owner == nil and mine.resource >= C.resource.first and (not guards or #guards.troops == 0)
+    return mine.owner == nil and mine.resource >= 0 and (not guards or #guards.troops == 0)
 end
 
 local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
@@ -35,7 +35,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
         if vacant(mine) then table.insert(mines, mine) end
     end
     local shelf: {{C.Spell}} = {{}, {}, {}, {}, {}}
-    for id = C.spell.first, C.spell.summonAirElemental do
+    for id = 0, C.spell.lastCombatSpell do
         local spell = W.game:spell(id)
         if spell and spell.sold and id ~= C.spell.titansLightningBolt and shelf[spell.level] then
             table.insert(shelf[spell.level], id)
@@ -65,7 +65,7 @@ local function estate(owner: W.Player, id: number): W.Object?
     local others = 0
     for _, mine in ipairs(W.game:objects(C.object.mine)) do
         local lord = mine.owner
-        if mine.resource >= C.resource.first and not (lord and lord.color == owner.color) then others += 1 end
+        if mine.resource >= 0 and not (lord and lord.color == owner.color) then others += 1 end
         if mine.id == id and vacant(mine) then found = mine end
     end
     return if others >= 2 then found else nil
@@ -120,14 +120,14 @@ local function read(hero: W.Hero, owner: W.Player, human: boolean, place: W.Obje
     local chance = 1 + number % 10 + hero.level % 5
     local bonus = if chance >= 14 then 2 elseif chance >= 10 then 1 else 0
     local tier = math.clamp(hero.level // 10 + 1 + bonus, 1, 5)
-    local amount = coins:get(place) * (if journal.mastered(hero, journal.wealth) then 2 else 1)
+    local amount = coins:get(place) * (if journal.mastered(hero, journal.discipline.wealth) then 2 else 1)
     local mana = G.measure("power", 0, {level = tier, high = 32767})
     -- The spell points are those of the full tier even if no scroll of it is there.
     local rank = tier
     local found: W.Spell? = nil
     while rank > 0 and not found do
         local id = spells[rank]:get(place)
-        local spell = if id > C.spell.first then W.game:spell(id) else nil
+        local spell = if id > 0 then W.game:spell(id) else nil
         if spell and spell.sold then found = spell else rank -= 1 end
     end
     if not found or hero.packRoom < 1 then

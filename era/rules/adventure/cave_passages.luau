@@ -49,7 +49,7 @@ local sight = table.freeze({enemyHeroes = 1, enemyTowns = 2, ownHeroes = 3, ownT
 
 -- A cave has two to four passages with a room behind each, or nothing
 -- once it is empty. `kinds` holds four bits for each passage that say more about it.
-local count = State.object("adventure_cave.passages") :: State.Saved<W.Object, C.Saved>
+local count = State.object("adventure_cave.passages")
 local kinds = State.object("adventure_cave.kinds")
 local entered = State.object("adventure_cave.entered")
 -- The passages, a bit for each, whose hermit has been healed.
@@ -85,7 +85,7 @@ local function describe(_: W.Hero, cave: W.Object): string
     if not entered:on(cave) then return words.guarded() end
     local open = 0
     for _, passage in ipairs(passages) do
-        if passage:get(cave) > behind.nothing then open += 1 end
+        if passage:get(cave) > 0 then open += 1 end
     end
     return if open > 0 then words.openPassages({count = open}) else words.cleared()
 end
@@ -111,7 +111,7 @@ end
 local function guarded(cave: W.Object): boolean
     for _, passage in ipairs(passages) do
         local room = passage:get(cave)
-        if room > behind.nothing and room <= behind.hideout then return true end
+        if room > 0 and room <= behind.hideout then return true end
     end
     return false
 end
@@ -164,9 +164,9 @@ local function encounter(hero: W.Hero, cave: W.Object, owner: W.Player, at: numb
     if not ui:ask(words.challenge({count = chamber.count, room = rooms[room], troops = G.name("units", unit)})) then
         return
     end
-    -- The fields of the chambers follow that of the camp, and the harder ones follow the last.
+    -- The fields of the chambers follow that of the camp. The harder form of a field is 10 further on.
     if not terrain.fight(hero, unit, chamber.count,
-        room + terrain.arena.camp + (if harder then terrain.arena.last else terrain.arena.none)) then return end
+        room + terrain.arena.camp + (if harder then 10 else 0)) then return end
     passages[at + 1]:set(cave, behind.nothing)
     local coins = journal.pay(owner, gold, chamber.gold)
     ui:refresh()
@@ -234,7 +234,7 @@ end
 local function visit(hero: W.Hero, cave: W.Object, owner: W.Player): boolean
     if not owner.human then return false end
     if not rogues.collect(hero) then return true end
-    if count:get(cave) == C.saved.none then generate(cave) end
+    if count:get(cave) == 0 then generate(cave) end
     local ui = W.ui
     if not entered:on(cave) then
         if not ui:ask(words.enter())
@@ -247,7 +247,7 @@ local function visit(hero: W.Hero, cave: W.Object, owner: W.Player): boolean
     local ways: {number} = {}
     for i, passage in ipairs(passages) do
         local room = passage:get(cave)
-        if room > behind.nothing then
+        if room > 0 then
             table.insert(rows, words.passage({number = i, room = rooms[room]}))
             table.insert(ways, i - 1)
         end

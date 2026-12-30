@@ -49,6 +49,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
         local amount = if bonus <= 2 then 6 elseif bonus <= 9 then 5 else G.roll(2, 4)
         size:set(place, amount)
         material:set(place, rare[1 + G.roll(0, 3)])
+        -- Four materials come with Attack or Spell Power.
         lesson:set(place, if amount <= 2 then C.primary.knowledge elseif amount == 3 then C.primary.defense
             elseif amount == 4 then 2 * G.roll(0, 1) else G.roll(C.primary.attack, C.primary.knowledge))
     end
@@ -57,7 +58,7 @@ end
 -- Nothing if the chest has no artifacts, else whether it is open now.
 local function spring(hero: W.Hero, place: W.Object, human: boolean): boolean?
     local first, second = prizes[1]:get(place), prizes[2]:get(place)
-    if first == C.item.spellbook or second == C.item.spellbook then return nil end
+    if first == 0 or second == 0 then return nil end
     if hero.packRoom < 2 then
         if human then W.ui:message(words.full()) end
         return false
@@ -133,7 +134,7 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
     r.handled = true
     local content = kind:get(place)
     if content == filling.nothing then return end
-    local amount = size:get(place) * (if journal.mastered(hero, journal.wealth) then 2 else 1)
+    local amount = size:get(place) * (if journal.mastered(hero, journal.discipline.wealth) then 2 else 1)
     local open: boolean? = nil
     if content == filling.trappedArtifacts then open = spring(hero, place, e.human)
     elseif content == filling.upgrade then open = train(hero, owner, e.human, amount) end
@@ -145,7 +146,7 @@ local function visit(e: E.Visiting, r: E.VisitingResult)
 end
 
 local function curse(e: E.BattleSetup, _: E.BattleSetupResult)
-    for side = C.side.attacker, C.side.defender do
+    for side = 0, 1 do
         local hero = e.battle:hero(side)
         local mask = if hero and hero.owner then curses:get(hero) else 0
         if mask == 0 then continue end

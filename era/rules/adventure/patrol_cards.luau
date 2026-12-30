@@ -66,7 +66,7 @@ local function draw(window: W.Window, number: C.Control, kind: Motif, id: Detail
     elseif kind == picture.mana then file, index = "opt795ps.def", figure.spellPoints
     elseif kind >= picture.primarySkillAttack then file, index = "opt795ps.def", kind - picture.primarySkillAttack
     elseif kind == picture.experience then file, index = "opt795ps.def", figure.experience
-    elseif kind >= picture.wood then file, index = "BoRes.def", if kind > C.resource.gold then figure.goods else kind end
+    elseif kind >= 0 then file, index = "BoRes.def", if kind > C.resource.gold then figure.goods else kind end
     item.picture = file
     item.frame = index
 end

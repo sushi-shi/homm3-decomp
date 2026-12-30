@@ -32,7 +32,7 @@ local function threatened(town: W.Town): boolean
     local scaled = not owner or owner.human
     local chance = G.measure("chance", if scaled then 500 else 1000, {
         rank = if scaled then W.game.difficulty else 0,
-        level = if town.fort > C.fort.none then C.flag.yes else C.flag.no,
+        level = if town.fort > 0 then 1 else 0,
     })
     return G.roll(0, 99) < chance // 100
 end
@@ -45,8 +45,7 @@ local function muster(hero: W.Hero, weeks: number): {Band}?
     local faction = hero.profession // 2
     local plain: {W.Creature}, elite: {W.Creature} = {}, {}
     for level = 1, 7 do
-        local first, second = W.game.rules:bred(faction, level - 1),
-            W.game.rules:bred(faction, level + C.townDwelling.tier7)
+        local first, second = W.game.rules:bred(faction, level - 1), W.game.rules:bred(faction, level + 6)
         if not first or not second then return nil end
         plain[level], elite[level] = first, second
     end
@@ -86,9 +85,8 @@ local function equip(hero: W.Hero, day: number)
     hero:addExperience(G.measure("reward", 0, {rank = day, high = 1000000}))
     hero.book = true
     for _, id in ipairs(learned) do hero:teach(id) end
-    if gift >= C.item.first then hero:equip(gift) end
-    hero.mana = hero:primary(C.primary.knowledge)
-        * percent[math.min(C.mastery.expert, hero:skill(C.skill.intelligence)) + 1] // 10
+    if gift >= 0 then hero:equip(gift) end
+    hero.mana = hero:primary(C.primary.knowledge) * percent[math.min(3, hero:skill(C.skill.intelligence)) + 1] // 10
 end
 
 -- The color of the raiders. It enters the game with the first of them.
