@@ -15,7 +15,10 @@ bool SmoothMovementIsOn();
 // start: 17, 33, 50, 67...
 inline i32 SmoothFrameTime(i32 frame)
 {
-    return (frame * 100 + 3) / 6;
+    // Six frames take 100 ms. The time is rounded to the nearest one.
+    const i32 frames = 6;
+    const i32 framesTime = 100;
+    return (frame * framesTime + frames / 2) / frames;
 }
 
 #endif
