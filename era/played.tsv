@@ -269,3 +269,10 @@ signs	scenario	works	The visit asked for a new message, 'Beware of the dragon' w
 nomads	scenario	works	A player with one hero and no town was still there on day 10 without a warning; without the feature the count of six days began on day 2.	
 extremes	scenario	works	With 24 more of each Green Dragons got a second turn ('High morale enables ...') and a lucky blow in one round; not every blow was lucky. The windows show 3 at most, as before the move.	
 quick_commands	scenario	works	Clock in the box of the date, 'cannot reach this destination', the hero screen on Alt, both generals and the price of a surrender on the right button, Ctrl+L to the load menu. Dismissing and banners not tried.	
+balanced_army	scenario	fixed	On a random map seven heroes had armies worth 3,934 to 4,000, one 3,192 beside a tent for 750. A founder replaced on day one kept 5,850 worth of Skeletons before. Fleeing and the tavern not tried.	e35a85d649
+summon_elementals	scenario	works	Air Elemental cost 250 points on the map, ten times its price in battle, and 10 Air Elementals joined for good. The second one in a week not tried.	
+april_chaos	scenario	works	Goblins belonged to Rampart and Gold Dragons to Inferno, Skeletons have speed 2 and so has what they are trained into now (Sprites), Grand Elves with 24 shots only struck. Stray shots, sounds and the weak Sacrifice not met.	
+computer_battles	scenario	works	Battles of computers were fought out unseen in 1 to 11 rounds in every turn, in a pack where no other rule asks for it.	
+fallen_allies	scenario	works	Of 150 own Pikemen lost 75 rose with Expert and 22 with Basic Necromancy, the 30 dead Peasants did not count.	
+random_wallpaper	scenario	works	Three starts showed other pictures behind the menu and the scenario list, with the ERA logo.	
+spell_bar	scenario	works	In the wide window a click pinned Meteor Shower to place 1, the right button explained it, key 1 cast it for 15 dead Pikemen, Ctrl and a click cleared it. At 800 by 600 there is no room for it.	
