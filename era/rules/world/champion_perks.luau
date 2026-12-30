@@ -17,10 +17,10 @@ type Talent = {
 
 local function apply(hero: C.Hero, talent: Talent)
     local rules = W.game.rules
-    if not rules:specialty(hero, talent.kind, talent.target, talent.alternate or -1, talent.upgrade or -1,
+    if not rules:specialty(hero, talent.kind, talent.target, talent.alternate or unit.none, talent.upgrade or unit.none,
         talent.attack or 0, talent.defense or 0, talent.damage or 0) then return end
     rules:specialtyText(hero, talent.title, talent.detail)
-    rules:specialtyPicture(hero, -1)
+    rules:specialtyPicture(hero, C.specialtyPicture.none)
 end
 
 local function specialty(id: C.Skill): Talent
@@ -68,14 +68,15 @@ local function ability(hero: C.Hero): Talent?
     elseif hero == C.hero.erdamon then return training(unit.earthElemental, unit.magmaElemental)
     elseif hero == C.hero.fiur then return specialty(skill.offense)
     elseif hero == C.hero.kalt then
-        return {kind = -1, target = -1, title = text.experience(), detail = text.experienceBonus()}
+        return {kind = C.specialty.none, target = C.subject.none, title = text.experience(),
+            detail = text.experienceBonus()}
     end
     return nil
 end
 
 local function champions(_: E.Configuring, _r: E.ConfiguringResult)
     if not Policy.heroes() then return end
-    for hero = 0, 155 do
+    for hero = 0, C.hero.last do
         local talent = ability(hero)
         if talent then apply(hero, talent) end
     end
@@ -102,7 +103,7 @@ local function neutral(_: E.Configuring, _r: E.ConfiguringResult)
         detail = note.learningBonus({experience = neutralExperience()})})
 end
 
-local daysOfBlessing, gainsExperience = 999, 9
+local daysOfBlessing, gainsExperience = 999, C.fate.gainsExperience
 local function neutralBonus(_: E.MapPrepared, _: E.MapPreparedResult)
     local kalt = W.game:hero(C.hero.kalt)
     local daily = neutralExperience()

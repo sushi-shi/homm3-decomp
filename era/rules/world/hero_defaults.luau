@@ -8,6 +8,7 @@ local Policy = require("./roster_policy")
 local perks = require("./champion_perks")
 
 local skill = C.skill
+local none, basic, advanced, expert = C.mastery.none, C.mastery.basic, C.mastery.advanced, C.mastery.expert
 
 -- A war machine that a hero starts with.
 type Machine = number
@@ -34,25 +35,25 @@ local function opening(id: C.Hero): Opening
     local h: Opening = {skills = {}, spells = {}}
     local ordinary = not G.enabled("specialization")
     local estatesChanged, neutral = Policy.estates(), Policy.neutralTown()
-    if id >= 136 and id <= 143 then h.stats = {0, 0, 2, 3} end
+    if id >= C.hero.luna and id <= C.hero.grindan then h.stats = {0, 0, 2, 3} end
     if id == C.hero.cuthbert or id == C.hero.voy then
-        h.skills = {{skill.navigation, 3}}
+        h.skills = {{skill.navigation, expert}}
     elseif id == C.hero.lordHaart then
-        if not estatesChanged then h.skills = {{skill.estates, 2}} end
+        if not estatesChanged then h.skills = {{skill.estates, advanced}} end
     elseif id == C.hero.sirChristian then
         h.stats = {3, 1, 1, 1}
         h.machine = machine.ballista
     elseif id == C.hero.rion or id == C.hero.verdish then
         h.machine = machine.tent
     elseif id == C.hero.adela or id == C.hero.cyra then
-        h.skills = {{skill.diplomacy, 0}, {skill.leadership, 1}}
+        h.skills = {{skill.diplomacy, none}, {skill.leadership, basic}}
     elseif id == C.hero.hester then
-        h.skills = {{skill.estates, 0}, {skill.schoolOfWaterMagic, 1}}
+        h.skills = {{skill.estates, none}, {skill.schoolOfWaterMagic, basic}}
     elseif id == C.hero.galdwyn then
-        h.skills = {{skill.wisdom, 0}, {skill.schoolOfWaterMagic, 2}}
+        h.skills = {{skill.wisdom, none}, {skill.schoolOfWaterMagic, advanced}}
         if ordinary then h.spells = {spell.identify, spell.cure} end
     elseif id == C.hero.sanya or id == C.hero.kyriell then
-        if not Policy.eagleEye() and (id == C.hero.kyriell or ordinary) then h.skills = {{skill.eagleEye, 3}} end
+        if not Policy.eagleEye() and (id == C.hero.kyriell or ordinary) then h.skills = {{skill.eagleEye, expert}} end
     elseif id == C.hero.loynis or id == C.hero.jeddite then
         h.stats = {0, 0, 2, 2}
         if id == C.hero.jeddite then
@@ -61,49 +62,50 @@ local function opening(id: C.Hero): Opening
         end
     elseif id == C.hero.ufretin or id == C.hero.thorgrim or id == C.hero.clancy then
         if not Policy.resistance() then
-            h.skills = {{skill.magicResistance, if id == C.hero.thorgrim then 3 else 2}}
+            h.skills = {{skill.magicResistance, if id == C.hero.thorgrim then expert else advanced}}
         end
     elseif id == C.hero.ryland then
-        h.skills = {{skill.diplomacy, 0}, {skill.leadership, 2}}
+        h.skills = {{skill.diplomacy, none}, {skill.leadership, advanced}}
     elseif id == C.hero.elleshar or id == C.hero.gunnar or id == C.hero.dessa then
         h.stats = {1, 1, 1, 1}
     elseif id == C.hero.clova then
-        h.skills = {{skill.siegeBallistics, 0}, {skill.schoolOfWaterMagic, 2}, {skill.wisdom, 1}}
+        h.skills = {{skill.siegeBallistics, none}, {skill.schoolOfWaterMagic, advanced}, {skill.wisdom, basic}}
     elseif id == C.hero.gem then
         h.machine = machine.tent
         h.remove = spell.summonBoat
         h.spells = {spell.bless}
     elseif id == C.hero.melodia then
-        h.skills = {{skill.luck, 0}, {skill.schoolOfAirMagic, 1}}
+        h.skills = {{skill.luck, none}, {skill.schoolOfAirMagic, basic}}
         h.spells = {spell.viewAir}
     elseif id == C.hero.jenova then
         if ordinary then
-            h.skills = {{skill.schoolOfWaterMagic, 1}}
+            h.skills = {{skill.schoolOfWaterMagic, basic}}
             h.spells = {spell.identify, spell.cure}
         end
     elseif id == C.hero.torosar then
         h.machine = machine.ballista
-        h.skills = {{skill.battlefieldBallistics, 1}, {skill.mysticism, 0}}
+        h.skills = {{skill.battlefieldBallistics, basic}, {skill.mysticism, none}}
     elseif id == C.hero.astral then
-        h.skills = {{skill.wisdom, 1}, {skill.schoolOfAirMagic, 1}}
+        h.skills = {{skill.wisdom, basic}, {skill.schoolOfAirMagic, basic}}
         h.spells = {spell.lightningBolt}
     elseif id == C.hero.solmyr then
         h.stats = {0, 0, 1, 3}
-        h.skills = {{skill.sorcery, 0}, {skill.wisdom, 2}}
+        h.skills = {{skill.sorcery, none}, {skill.wisdom, advanced}}
     elseif id == C.hero.aragorn then
-        h.skills = {{skill.magicScholar, 0}, {skill.offense, 1}}
+        h.skills = {{skill.magicScholar, none}, {skill.offense, basic}}
     elseif id == C.hero.pyre then
-        h.skills = {{skill.logistics, 0}, {skill.battlefieldBallistics, 2}}
+        h.skills = {{skill.logistics, none}, {skill.battlefieldBallistics, advanced}}
         h.machine = machine.ballista
     elseif id == C.hero.rashka then
-        h.skills = {{skill.magicScholar, 0}, {skill.schoolOfFireMagic, 1}}
+        h.skills = {{skill.magicScholar, none}, {skill.schoolOfFireMagic, basic}}
         h.spells = {spell.magicBolt}
         h.stats = {1, 1, 1, 2}
     elseif id == C.hero.olema then
-        h.skills = {{skill.schoolOfWaterMagic, 1}, {skill.siegeBallistics, 0}, {skill.wisdom, 0}, {skill.leadership, 1}}
+        h.skills = {{skill.schoolOfWaterMagic, basic}, {skill.siegeBallistics, none}, {skill.wisdom, none},
+            {skill.leadership, basic}}
     elseif id == C.hero.xarfax then
         if ordinary then
-            h.skills = {{skill.wisdom, 2}, {skill.leadership, 2}}
+            h.skills = {{skill.wisdom, advanced}, {skill.leadership, advanced}}
             h.spells = {spell.magicBolt, spell.identify}
         end
         h.stats = {1, 1, 1, 2}
@@ -113,7 +115,7 @@ local function opening(id: C.Hero): Opening
     elseif id == C.hero.septienna then
         h.spells = {spell.identify, spell.stoneWall}
         if ordinary then
-            h.skills = {{skill.schoolOfEarthMagic, 1}, {skill.magicScholar, 0}}
+            h.skills = {{skill.schoolOfEarthMagic, basic}, {skill.magicScholar, none}}
         else
             table.insert(h.spells, spell.disruptiveRay)
         end
@@ -128,16 +130,16 @@ local function opening(id: C.Hero): Opening
         h.machine = machine.ballista
     elseif id == C.hero.alamar then
         h.stats = {0, 0, 1, 2}
-        h.skills = {{skill.magicScholar, 0}, {skill.wisdom, 2}}
+        h.skills = {{skill.magicScholar, none}, {skill.wisdom, advanced}}
     elseif id == C.hero.deemer then
         h.stats = {0, 0, 1, 2}
-        h.skills = {{skill.scouting, 1}, {skill.wisdom, 1}}
+        h.skills = {{skill.scouting, basic}, {skill.wisdom, basic}}
     elseif id == C.hero.darkstorn or id == C.hero.merist then
-        if ordinary then h.skills = {{skill.schoolOfEarthMagic, 1}} end
+        if ordinary then h.skills = {{skill.schoolOfEarthMagic, basic}} end
     elseif id == C.hero.gurnisson then
-        h.skills = {{skill.battlefieldBallistics, 0}, {skill.archery, 1}}
+        h.skills = {{skill.battlefieldBallistics, none}, {skill.archery, basic}}
     elseif id == C.hero.vey then
-        if ordinary then h.skills = {{skill.wisdom, 2}, {skill.leadership, 2}} end
+        if ordinary then h.skills = {{skill.wisdom, advanced}, {skill.leadership, advanced}} end
     elseif id == C.hero.zubin then
         if ordinary then h.machine = machine.ballista end
     elseif id == C.hero.gerwulf then
@@ -145,30 +147,33 @@ local function opening(id: C.Hero): Opening
         if ordinary then h.stats = {3, 1, 1, 1} end
     elseif id == C.hero.mirlanda then
         if ordinary then
-            h.skills = {{skill.wisdom, 0}, {skill.schoolOfWaterMagic, 1}, {skill.schoolOfFireMagic, 1}}
+            h.skills = {{skill.wisdom, none}, {skill.schoolOfWaterMagic, basic}, {skill.schoolOfFireMagic, basic}}
             h.spells = {spell.blind}
         end
     elseif id == C.hero.rosic then
         h.spells = {spell.bless}
     elseif id == C.hero.thunar then
-        if not estatesChanged and not neutral then h.skills = {{skill.estates, 0}, {skill.battleTactics, 2}} end
+        if not estatesChanged and not neutral then
+            h.skills = {{skill.estates, none}, {skill.battleTactics, advanced}}
+        end
     elseif id == C.hero.lacus then
         if neutral then h.stats = {1, 0, 1, 1} end
     elseif id == C.hero.monere then
-        h.skills = {{skill.logistics, 0}, if ordinary then {skill.intelligence, 1} else {skill.offense, 2}}
+        h.skills = {{skill.logistics, none},
+            if ordinary then {skill.intelligence, basic} else {skill.offense, advanced}}
     elseif id == C.hero.erdamon then
-        if not estatesChanged and not neutral then h.skills = {{skill.estates, 0}, {skill.defense, 1}} end
+        if not estatesChanged and not neutral then h.skills = {{skill.estates, none}, {skill.defense, basic}} end
     elseif id == C.hero.luna then
         if ordinary then h.spells = {spell.identify} end
     elseif id == C.hero.labetha or id == C.hero.grindan then
-        h.skills = {{skill.wisdom, 0}}
+        h.skills = {{skill.wisdom, none}}
     elseif id == C.hero.inteus then
         if ordinary then
-            h.skills = {{skill.schoolOfFireMagic, 2}}
+            h.skills = {{skill.schoolOfFireMagic, advanced}}
             h.spells = {spell.identify}
         end
     elseif id == C.hero.sirMullich then
-        h.skills = {{skill.leadership, 1}}
+        h.skills = {{skill.leadership, basic}}
         h.stats = {1, 1, 1, 1}
     end
     return h
@@ -183,9 +188,9 @@ local function prepare(_: E.MapRead, _: E.MapReadResult)
         for i, value in ipairs(h.stats or {}) do hero:setPrimary(i - 1, value) end
         -- Free the places of lost skills before new ones take them.
         for _, pair in ipairs(h.skills) do
-            if pair[2] == 0 then hero:setSkill(pair[1], 0) end
+            if pair[2] == none then hero:setSkill(pair[1], none) end
         end
-        for id = 0, 27 do
+        for id = 0, skill.last do
             for _, pair in ipairs(h.skills) do
                 if pair[1] == id and pair[2] > 0 then hero:setSkill(id, pair[2]) end
             end
@@ -229,7 +234,7 @@ local function daily(hero: C.Hero): Bonus
             b.gold = 150
         elseif hero == C.hero.kalt and not neutral then
             b.experience = G.measure("reward", 0, {
-                rank = if G.enabled("daily_learning") then 1 :: C.Flag else 0 :: C.Flag, high = 1000000
+                rank = if G.enabled("daily_learning") then 1 else 0, high = 1000000
             })
         end
     end
@@ -237,7 +242,7 @@ local function daily(hero: C.Hero): Bonus
 end
 
 -- The blessings stay for 999 days.
-local mana, experience, gold, haste = 7, 9, 21, 65
+local mana, experience, gold, haste = C.fate.gainsMana, C.fate.gainsExperience, C.fate.gainsGold, C.fate.hastened
 local function bless(hero: W.Hero, b: Bonus)
     if b.mana > 0 then hero:afflict(mana, b.mana, 999) end
     if b.experience > 0 then hero:afflict(experience, b.experience, 999) end
@@ -266,9 +271,9 @@ local function notice(e: E.Clicked, r: E.ClickedResult)
     for _, pair in ipairs(h.skills) do
         local name = G.name("skill", pair[1])
         local rank: C.Mastery = pair[2]
-        local line = if rank == 0 then note.removeSkill({skill = name})
-            elseif rank == 1 then note.basic({skill = name})
-            elseif rank == 2 then note.advanced({skill = name})
+        local line = if rank == none then note.removeSkill({skill = name})
+            elseif rank == basic then note.basic({skill = name})
+            elseif rank == advanced then note.advanced({skill = name})
             else note.expert({skill = name})
         changes ..= "\n" .. line
     end

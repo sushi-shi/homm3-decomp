@@ -26,24 +26,24 @@ local function recruits(e: E.HeroTroops, r: E.HeroTroopsResult)
         r.high[slot] = high
     end
 
-    if hero < 8 or (hero >= 16 and hero <= 23) then
-        local row = if hero < 8 then knights[hero + 1] else rangers[hero - 16 + 1]
+    if hero < C.hero.rion or (hero >= C.hero.mephala and hero <= C.hero.elleshar) then
+        local row = if hero < C.hero.rion then knights[hero + 1] else rangers[hero - C.hero.mephala + 1]
         stack(2, row[1], row[2], row[3])
     end
     if hero == C.hero.ufretin then
         stack(0, unit.battleDwarf, 5, 6)
         stack(1, unit.battleDwarf, 4, 6)
-    elseif hero >= 18 and hero <= 31 then
+    elseif hero >= C.hero.alagar and hero <= C.hero.aeris then
         stack(0, unit.centaur, 13, 17)
         if hero == C.hero.ivor then stack(1, unit.woodElf, 2, 3) end
-        if hero >= 24 then stack(2, -1, 0, 0) end
+        if hero >= C.hero.coronius then stack(2, unit.none, 0, 0) end
     elseif hero == C.hero.rugard then
         stack(2, unit.ironGolem, 1, 1)
     elseif hero == C.hero.straker then
         for i = 0, 2 do stack(i, unit.zombieLord, 4, 5) end
     elseif hero == C.hero.galThran or hero == C.hero.shakti then
-        stack(1, -1, 0, 0)
-        stack(2, -1, 0, 0)
+        stack(1, unit.none, 0, 0)
+        stack(2, unit.none, 0, 0)
     elseif hero == C.hero.bron then
         stack(1, unit.gnoll, 10, 15)
         stack(2, unit.gnoll, 10, 15)
@@ -65,14 +65,14 @@ local function rearm(hero: C.Hero, army: {Stack})
 
     for i = 0, 6 do
         local id, count = army[i + 1].unit, army[i + 1].count
-        if hero >= 16 and hero <= 31 then
+        if hero >= C.hero.mephala and hero <= C.hero.aeris then
             if id == unit.dwarf then put(i, if hero == C.hero.ufretin then unit.battleDwarf else unit.centaur, 5) end
             if id == unit.woodElf then put(i, unit.centaur, 10) end
-        elseif hero >= 32 and hero <= 47 and id == unit.stoneGolem then
+        elseif hero >= C.hero.piquedram and hero <= C.hero.aine and id == unit.stoneGolem then
             if hero == C.hero.rugard then put(i, unit.ironGolem, 2) else put(i, unit.stoneGargoyle, count) end
-        elseif hero >= 48 and hero <= 63 and G.enabled("enhanced_monsters") and id == unit.gog then
+        elseif hero >= C.hero.fion and hero <= C.hero.xarfax and G.enabled("enhanced_monsters") and id == unit.gog then
             put(i, unit.gog, 3)
-        elseif hero >= 65 and hero <= 79 and id == unit.zombie then
+        elseif hero >= C.hero.vokial and hero <= C.hero.nagash and id == unit.zombie then
             put(i, unit.wight, 3)
         elseif hero == C.hero.bron and id == unit.basilisk then
             put(i, unit.gnoll, 15)
@@ -89,10 +89,10 @@ local function rearm(hero: C.Hero, army: {Stack})
         put(1, unit.zombieLord, 4)
         put(2, unit.zombieLord, 5)
     elseif hero == C.hero.galThran then
-        put(1, -1, 0)
-        put(2, -1, 0)
+        put(1, unit.none, 0)
+        put(2, unit.none, 0)
     elseif hero == C.hero.shakti or hero == C.hero.gretchin then
-        put(2, -1, 0)
+        put(2, unit.none, 0)
     elseif hero == C.hero.drakon then
         put(2, unit.gnollMarauder, 1)
         put(3, unit.gnollMarauder, 1)
@@ -108,7 +108,7 @@ local function startingArmies(_: E.MapRead, _: E.MapReadResult)
         local army = hero.army
         if not army then continue end
         local stacks: {Stack} = {}
-        for i = 1, 7 do stacks[i] = {unit = -1, count = 0} end
+        for i = 1, 7 do stacks[i] = {unit = unit.none, count = 0} end
         for _, troop in ipairs(army.troops) do stacks[troop.slot] = {unit = troop.creature, count = troop.count} end
         local before = table.clone(stacks)
         rearm(hero.id, stacks)
