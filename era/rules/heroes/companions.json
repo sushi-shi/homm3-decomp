@@ -177,10 +177,14 @@
     },
     "media": "wog",
     "events": {
-      "GearRoll": "commander_equipment.assign",
-      "GearText": "commander_equipment.describe",
-      "Equipment": "commander_equipment.equip"
-    }
+      "MapPrepared": {"rule": "commander_equipment.draw", "priority": 8500},
+      "Ready": {"rule": "commander_equipment.restore", "priority": 1000, "when": {"loading": true}},
+      "Equipped": {"rule": "commander_equipment.lend", "when": {"battle": false}}
+    },
+    "definitions": {"artifacts": {"wornByCompanions": [
+      "axeOfSmashing", "mithrilMail", "swordOfSharpness", "helmOfImmortality", "pendantOfSorcery",
+      "bootsOfHaste", "bowOfSeeking", "dragonEyeRing", "hardenedShield", "slavasRingOfPower"
+    ]}}
   },
   "commander_sanctuary": {
     "description": "A sanctuary can revive a fallen Commander for two crystals or two gems. Heroes who lack both offerings receive help for free.",

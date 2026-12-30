@@ -622,6 +622,11 @@ event("LevelGained", dict(hero=Ref("Hero"), level=integer, setup=bool), dict(not
 # map replaces what the hero had. "setup" is before the first day.
 # "LevelGained" follows for each new level.
 event("Learned", dict(hero=Ref("Hero", always=True), gained=integer, setup=bool), dict())
+# A hero has put an artifact on or, without "on", taken it off, by whatever
+# way. It is in its "place" already, 1 to 19, or gone from there. "battle"
+# tells that this is equipment for the length of a fight. What the victor
+# takes from the beaten is not. A rule that listens must not dress the hero.
+event("Equipped", dict(hero=Ref("Hero", always=True), artifact=Range(0,170), place=Range(1,19), on=bool, battle=bool), dict())
 # A town has paid for a building, which stands now. Neither a boat nor what
 # the map or a rule gives a town counts.
 event("Constructed", dict(town=Ref("Town", always=True), building=integer), dict())
@@ -956,6 +961,7 @@ townContext = record("TownContext", town=integer, faction=integer, visiting=inte
 #   company       what fights beside the hero's troops is worth to the
 #                 computer. With any the hero defends a town without troops
 #   aim           above 0 a person aims the hero's Ballista
+#   battlePower   what a battle adds to the hero's Power, asked as it begins, 0 to 249
 #   step          movement points of one step over the surface "id" with the
 #                 rank "amount" of Pathfinding: 0 to 9 a ground of the catalog,
 #                 10 to 12 a road of dirt, gravel or stone. "hero" can be
@@ -966,7 +972,8 @@ townContext = record("TownContext", town=integer, faction=integer, visiting=inte
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
                     "sacrifice mastery diplomacy renown officerGifts navigation boarding fallen towerShots eagleEye "
-                    "march longRange factions teaching raised raising specialty company aim step outsideTraining")
+                    "march longRange factions teaching raised raising specialty company aim step "
+                    "outsideTraining battlePower")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -1064,24 +1071,6 @@ companion = record("Commander", status=Choice("absent alive dead"), faction=Rang
                    spoils=bool,
                    resistanceRank=Range(0,5))
 wornItems = Array(Range(0,19),171)
-# A row binds one item to a primary bonus and optional skill. A zero
-# slot leaves it unused. The binding persists across reloads.
-event("GearRoll", dict(available=Array(bool,28), warfare=bool, present=Array(bool,171)),
-      dict(items=Array(Range(-1,170),10), enable=Array(bool,10),
-           slots=Array(Range(0,9),10), values=Array(Range(0,5),10),
-           mask=Array(Range(0,15),10), lessons=Array(Range(-1,27),10)))
-event("GearText", dict(item=Range(0,170), value=Range(1,5), skill=Text(40)), dict(text=Text(500)))
-# The inventory is the final layout. A removal also reports the former occupant of slot.
-# A loan is a skill ID, -1 for no grant or -2 for a legacy save without a slot record.
-# Only a saved slot can request a review by the provider of hero careers.
-equipmentPhase = Choice("remove equip restore combat")
-equipmentRank = Choice("none lend teach release")
-event("Equipment", dict(phase=equipmentPhase, hero=integer, owner=integer, human=bool,
-      inventory=inventory, slot=Range(-1,18), changed=itemSlot, temporary=bool, skills=Array(mastery,28),
-      assigned=Range(-1,27), loan=Range(-2,27), week=Range(0,46), nativePower=integer,
-      saved=bool, chosen=careerPath),
-      dict(stats=Array(Range(-50,50),4), morale=Range(-2,2), luck=Range(-1,1), extraPower=Range(0,249),
-           rank=equipmentRank, skill=Range(0,27), review=bool), actions=True)
 
 
 # What the tools of developers show of a Henchman, see henchmen.luau.
@@ -1442,7 +1431,6 @@ def choice_prefixes():
                            ("WindowChange", windowOp), ("WindowClose", windowClose),
                            ("TownSource", townSource), ("TownStep", townStep),
                            ("TownResponse", townResponse), ("TownPayer", townPayer),
-                           ("EquipmentPhase", equipmentPhase), ("EquipmentRank", equipmentRank),
                            ("ItemGain", itemGain),
                            ("TownNumber", townNumber),
                            ("ArmyRole", armyRole),

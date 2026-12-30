@@ -47,8 +47,6 @@ bool addRecipe(int product, const int* parts, int count);
 
 // The old copy goes into the backpack only when the rule for this artifact requires it.
 int duplicateSlot(const hero* who,int item);
-void changeEquipment(hero* who,int slot,const type_artifact& item,bool equip);
-void restoreEquipment(hero* h);
 // How many of a kind the hero wears and has in the backpack.
 int carried(const hero* h,int item);
 // The parts of a set for the right click in the hero screen, behind "text".

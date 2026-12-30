@@ -107,11 +107,11 @@ static int change(Call& c, const char* column, i32& cell, int low, int high)
 }
 
 // The row of the scenario, which nothing saves: Configuring comes again.
-static int row(Call& c, i32& cell, int low, int high)
+static int row(Call& c, i32& cell, int low, int high, bool open = beingConfigured())
 {
     if (c.args[0] < low || c.args[0] > high)
         return fault(c, "the value is out of range");
-    if (!beingConfigured())
+    if (!open)
         return refuse(c, "only Configuring can write into the table");
     cell = c.args[0];
     return Done;
@@ -495,12 +495,12 @@ int artifactDescriptionSet(TArtifactTraits&, Call& c) { return text(c, TextArtif
 int artifactPriceSet(TArtifactTraits& self, Call& c) { return row(c, self.m_cost, 0, 1000000); }
 
 int artifactKind(TArtifactTraits& self, Call& c) { return number(c, self.m_allowableSlotMask); }
-int artifactKindSet(TArtifactTraits& self, Call& c) { return row(c, self.m_allowableSlotMask, 1, 14); }
+int artifactKindSet(TArtifactTraits& self, Call& c) { return row(c, self.m_allowableSlotMask, 1, 14, tablesOpen()); }
 
 // What the engine does for the bearer, if anybody can wear the artifact.
-static ArtifactEffects* effectsOf(Call& c, int& answer)
+static ArtifactEffects* effectsOf(Call& c, int& answer, bool open = beingConfigured())
 {
-    ArtifactEffects* effects = beingConfigured() ? artifactEffects(c.id) : NULL;
+    ArtifactEffects* effects = open ? artifactEffects(c.id) : NULL;
     answer = effects ? Done : refuse(c, "only Configuring can give this to an artifact, and only if it can be worn");
     return effects;
 }
@@ -510,9 +510,17 @@ int artifactStrengthen(TArtifactTraits&, Call& c)
     int answer;
     if (unsigned(c.args[0]) >= kNumPrimarySkills)
         return fault(c, "a primary skill is 0 to 3");
-    if (ArtifactEffects* effects = effectsOf(c, answer)) {
+    if (ArtifactEffects* effects = effectsOf(c, answer, tablesOpen())) {
         int& bonus = effects->primary[c.args[0]];
+        const int before = bonus;
         bonus = max(-20, min(20, bonus + max(-40, min(40, c.args[1]))));
+        // The heroes of the map wear their equipment already.
+        for (int id = 0; beingPrepared() && id < kNumHeroes; ++id) {
+            hero& who = gpGame->heroPool[id];
+            for (int slot = 0; slot < kNumArtifactSlots; ++slot)
+                if (who.get_artifact(TArtifactSlot(slot)).type == c.id)
+                    who.AdjustPrimarySkill(c.args[0], bonus - before);
+        }
     }
     return answer;
 }
@@ -601,6 +609,14 @@ int artifactFinished(TArtifactTraits&, Call& c)
 }
 
 int artifactDisabled(TArtifactTraits& self, Call& c) { return number(c, self.m_disabled); }
+int artifactDisabledSet(TArtifactTraits& self, Call& c)
+{
+    if (!tablesOpen())
+        return refuse(c, "the map has drawn its artifacts");
+    self.m_disabled = c.args[0] != 0;
+    return Done;
+}
+
 int artifactPlaces(TArtifactTraits& self, Call& c) { return number(c, int(self.getAllowableSlots().count())); }
 int artifactGoesOn(TArtifactTraits& self, Call& c)
 {

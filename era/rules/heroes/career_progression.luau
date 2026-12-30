@@ -114,35 +114,47 @@ local function scores(hero: number, level: number, limit: number, ranks: {number
     end
 end
 
-local function choose(hero: Career.Hero, info: E.ClassInfo, review: Career.Review,
-    chosen: number, previous: number): number
-    local manual = A.enabled(A.ChooseCareer) and hero.facts.human
-    local options: {Career.Option} = {}
-    local master, grand = info.thresholds[2], info.thresholds[3]
-    local preferred, best = 0, 0
+-- The paths that add to the chosen one and that the points allow.
+type Opening = {read path: number, read level: number, read weight: number}
+local function openings(chosen: number, info: Tally): {Opening}
+    local open: {Opening} = {}
     for _, path in ipairs(paths) do
         if chosen == path or bit32.band(path, chosen) ~= chosen then continue end
-        local option = standing(path, info.points, master, grand)
+        local option = standing(path, info.points, info.thresholds[2], info.thresholds[3])
         if option.path ~= path then continue end
-
         -- Prefer a Grandmaster specialty, then the best pair of compatible tracks.
         local weight = if option.level == 5 then 50000 else 0
-        local line = title(path, option.level)
         for i = 0, 2 do
-            if bit32.btest(path, bit32.lshift(1, i)) then
-                weight += 10001 + info.points[i]
-                line ..= " " .. tostring(info.points[i]) .. "/" .. tostring(master)
+            if bit32.btest(path, bit32.lshift(1, i)) then weight += 10001 + info.points[i] end
+        end
+        table.insert(open, {path = path, level = option.level, weight = weight})
+    end
+    return open
+end
+
+-- A hero who does not choose takes the best path until the class is complete.
+local function advance(open: {Opening}, chosen: number, previous: number): number
+    local best: Opening? = nil
+    for _, option in ipairs(open) do
+        if option.weight > (if best then best.weight else 0) then best = option end
+    end
+    return if best and previous ~= 5 then best.path else chosen
+end
+
+local function choose(hero: Career.Hero, info: E.ClassInfo, review: Career.Review,
+    chosen: number, previous: number): number
+    local open = openings(chosen, info)
+    if not (A.enabled(A.ChooseCareer) and hero.facts.human) then return advance(open, chosen, previous) end
+    local options: {Career.Option} = {}
+    for _, option in ipairs(if review.interactive then open else {}) do
+        local line = title(option.path, option.level)
+        for i = 0, 2 do
+            if bit32.btest(option.path, bit32.lshift(1, i)) then
+                line ..= " " .. tostring(info.points[i]) .. "/" .. tostring(info.thresholds[2])
             end
         end
-        if weight > best then
-            best = weight
-            preferred = path
-        end
-        if manual and review.interactive then
-            table.insert(options, {path = path, label = line})
-        end
+        table.insert(options, {path = option.path, label = line})
     end
-    if not manual and preferred ~= 0 and previous ~= 5 then chosen = preferred end
     if #options == 0 then return chosen end
 
     local text = T.advanced_classes.career
@@ -218,13 +230,30 @@ local function following(hero: W.Hero): {path: number, level: number}
     return follow(hero)
 end
 
+-- The regalia count for a class, so it follows what the hero wears. Nobody is
+-- asked: a person who chooses the classes keeps the last choice.
+local function dressed(e: E.Equipped, _: E.EquippedResult)
+    local hero = e.hero
+    if hero.guest or Careers.path:get(hero) <= 0 then return end
+    local my = follow(hero)
+    local chosen = my.chosen
+    local person = hero.owner ~= nil and hero.owner.human
+    if Careers.one("delay"):get(hero) <= hero.level and not (person and A.enabled(A.ChooseCareer)) then
+        chosen = advance(openings(chosen, my), chosen, my.level)
+    end
+    local now = standing(chosen, my.points, my.thresholds[2], my.thresholds[3])
+    Careers.path:set(hero, chosen)
+    Careers.one("shownPath"):set(hero, now.path)
+    Careers.one("shownLevel"):set(hero, now.level)
+end
+
 -- The title and the points of a hero in a few lines.
 local function summary(hero: W.Hero, my: Following): string
     return outline(hero.name, my.chosen, my.level, my)
 end
 
 return table.freeze({
-    following = following, follow = follow, summary = summary,
+    following = following, follow = follow, dressed = dressed, summary = summary,
     careers = table.freeze(careers), pathName = pathName, explorer = explorer, title = title,
     careerBenefits = careerBenefits, standing = standing, career = Career.paths(career),
 })

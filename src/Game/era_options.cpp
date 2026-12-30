@@ -73,7 +73,7 @@ static int artifactOption(int id)
 {
     const bool ranks=setting(World::SettingPersistentRanks) != 0;
     if (contentRow("artifacts.ban",id) || (!ranks && contentRow("artifacts.banWithoutRanks",id)) ||
-        (!contentRow("artifacts.wornByCompanions",id) && !handles(onGearRoll) && contentRow("artifacts.banUnworn",id)))
+        (!contentRow("artifacts.wornByCompanions",id) && contentRow("artifacts.banUnworn",id)))
         return 1;
     return contentRow("artifacts.allow",id) || (ranks && contentRow("artifacts.allowWithRanks",id)) ? 0 : -1;
 }

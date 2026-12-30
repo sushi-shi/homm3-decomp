@@ -585,8 +585,9 @@ query("Hero", "afflicted", [("kind", INT)], BOOL, "Whether a timed blessing or c
 get("Hero", "sight", INT, "How many squares the hero sees around.")
 query("Hero", "sees", [("object", Ref("Object"))], BOOL, "Whether something lies within the hero's sight.")
 query("Hero", "identifies", [("object", Ref("Object"))], BOOL, "Whether the hero's Visions tell all about it.")
-command("Hero", "setSkill", [("id", INT), ("rank", INT)],
-        "Set the rank of a secondary skill, 0 to forget it. Refused if no place is free.")
+command("Hero", "setSkill", [("id", INT), ("rank", INT), ("beyond", BOOL)],
+        "Set the rank of a secondary skill, 0 to forget it. Refused if no place is free. With `beyond` the hero learns it "
+        "all the same, and the hero screen has no place to show it.")
 command("Hero", "equip", [("artifact", INT), ("assemble", BOOL)],
         "Give an artifact, worn if its place is free. Refused if the pack is full. With `assemble` it can complete a "
         "combination, as one that a hero picks up.")
@@ -608,6 +609,9 @@ query("Hero", "primaryRoom", [("stat", INT)], INT, "How much a primary skill can
 command("Hero", "setPrimary", [("stat", INT), ("value", INT)], "Set a primary skill without the help of artifacts, 0 to 127.")
 command("Hero", "improve", [("stat", INT), ("amount", INT)],
         "Raise a primary skill for good, or lower it with a negative amount. Refused beyond the limits of the game.")
+command("Hero", "adjust", [("stat", INT), ("amount", INT)],
+        "Add to a primary skill what something that the hero wears gives, or take it off again with a negative amount. "
+        "The skill can fall below the least that counts, so that the way back leads to the same number.")
 query("Hero", "skill", [("id", INT)], INT, "Learned rank of a secondary skill, 0 for none to 3 expert.")
 get("Hero", "necromancy", INT, "Percent of the fallen that rise for the hero, with all bonuses.")
 get("Hero", "freeSkills", INT, "How many more secondary skills the hero can learn.")
@@ -960,9 +964,12 @@ get("Artifact", "part", INT, "The number of the set that it belongs to, -1 for n
 query("Artifact", "offer", [("resource", INT)], INT, "How much of a resource a black market asks for it.")
 get("Artifact", "finished", BOOL, "False for the last three artifacts of the original game, which do nothing and are never found. "
     "A mod can make something of them, such as the Gold Tower Arrow. True for all others.")
-get("Artifact", "disabled", BOOL, "The game never draws it.")
 var("Artifact", "quality", INT, "0 special, 1 treasure, 2 minor, 3 major, 4 relic. Can be assigned at any time.")
-# What an artifact can do for its bearer beside its row. For Configuring.
+# What an artifact can do for its bearer beside its row. For Configuring. The
+# first three also change on MapPrepared, where a rule can draw them for the
+# map, and on Ready, where it gives them again after a load. The bearers in
+# a saved game have the bonus already.
+var("Artifact", "disabled", BOOL, "The game never draws it.")
 var("Artifact", "kind", INT, "Where it is worn: 1 head, 2 shoulders, 3 neck, 4 right hand, 5 left hand, 6 torso, 7 a finger, 8 feet, "
     "9 one of the places for other items, 10 to 14 the places of the war machines and the spell book.")
 command("Artifact", "strengthen", [("stat", INT), ("amount", INT)],

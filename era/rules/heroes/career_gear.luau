@@ -209,21 +209,16 @@ end
 
 -- Individual bonuses stack with every copy. Collections require distinct
 -- pieces, so only membership affects their thresholds.
-local function contribution(e: E.Equipment, changed: number?)
+local function contribution(items: {number})
     local worn: {boolean} = {}
     local stats = {0, 0, 0, 0}
-    local function add(id: number)
-        if id < 0 then return end
+    for _, id in ipairs(items) do
         worn[id] = true
         local bonus = personal[id]
         if bonus then
             for i, n in ipairs(bonus) do stats[i] += n end
         end
     end
-    for slot = 0, #e.inventory.body - 1 do
-        if slot ~= e.slot then add(e.inventory.body[slot]) end
-    end
-    if changed then add(changed) end
     for _, set in ipairs(collections) do
         for threshold = 2, count(set, worn) do
             local bonus = set.tiers[threshold]
@@ -237,23 +232,48 @@ local function contribution(e: E.Equipment, changed: number?)
     return {stats = stats, morale = morale, luck = luck}
 end
 
-local function equipment(e: E.Equipment, r: E.EquipmentResult)
-    local base = contribution(e, nil)
-    if e.saved and e.chosen > 0 then r.review = true end
-    if e.phase == "combat" then
-        if e.week == 35 then r.extraPower = math.clamp(e.nativePower + base.stats[3], 0, 249) end
-    elseif e.phase == "restore" then
-        r.morale = base.morale
-        r.luck = base.luck
-    elseif e.changed.item >= 0 then
-        local plus = contribution(e, e.changed.item)
-        local sign = if e.phase == "equip" then 1 else -1
-        for i = 1, 4 do
-            r.stats[i - 1] = sign * (plus.stats[i] - base.stats[i])
-        end
-        r.morale = sign * (plus.morale - base.morale)
-        r.luck = sign * (plus.luck - base.luck)
+-- What the hero wears, but for one place.
+local function wardrobe(hero: World.Hero, except: number?): {number}
+    local items: {number} = {}
+    for _, piece in ipairs(hero.worn) do
+        if piece.place ~= except then table.insert(items, piece.artifact) end
     end
+    return items
+end
+
+local function byte(value: number): number return math.clamp(value, -128, 127) end
+
+local function equipped(e: E.Equipped, _: E.EquippedResult)
+    local hero = e.hero
+    local items = wardrobe(hero, e.place)
+    local base = contribution(items)
+    table.insert(items, e.artifact)
+    local plus = contribution(items)
+    local sign = if e.on then 1 else -1
+    for i = 1, 4 do
+        local change = sign * (plus.stats[i] - base.stats[i])
+        if change ~= 0 then hero:adjust(i - 1, change) end
+    end
+    hero.moraleBonus = byte(hero.moraleBonus + sign * (plus.morale - base.morale))
+    hero.luckBonus = byte(hero.luckBonus + sign * (plus.luck - base.luck))
+end
+
+-- With a fight the game forgets all morale and luck of a hero that was to last
+-- until then. That of the equipment stays.
+local function lasting(e: E.HeroFought, _: E.HeroFoughtResult)
+    local hero = e.hero
+    if hero.guest then return end
+    local gear = contribution(wardrobe(hero))
+    hero.moraleBonus = gear.morale
+    hero.luckBonus = gear.luck
+end
+
+-- In one week of magic a battle doubles the Power that the equipment gives.
+local function surge(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero, power = e.hero, C.primary.power
+    if not hero or World.game.magicWeek ~= 35 then return end
+    local native = hero:rawPrimary(power) - hero:base(power)
+    r.value += math.clamp(native + contribution(wardrobe(hero)).stats[power + 1], 0, 249)
 end
 
 local function contains(slotsById: {number}, id: number): boolean
@@ -364,7 +384,7 @@ local function retell()
 end
 
 return table.freeze({
-    artifact = artifact, equipment = equipment, describe = describe, retell = retell, recipe = recipe,
+    artifact = artifact, equipped = equipped, lasting = lasting, surge = surge, describe = describe, retell = retell, recipe = recipe,
     study = study, overhear = overhear, insight = insight,
     sets = sets, collections = collections, regalia = regalia, count = count,
     efficiencyBonus = efficiencyBonus, omen = omen,

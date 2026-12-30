@@ -344,7 +344,7 @@ static bool artifactSkills(int id,int* skills)
     const TArtifactTraits& t=akArtifactTraits[id];
     int i,j;
     for (j=0;j<4;++j)
-        skills[j]=g_artifactPrimarySkillBonuses[id][j]+artifactBonus(id,j)+gearBonus(id,j);
+        skills[j]=g_artifactPrimarySkillBonuses[id][j]+artifactBonus(id,j);
     if (unsigned(t.m_comboType)<kNumCombinationArtifacts)
         for (i=0;i<kNumArtifactTypes;++i)
             if (g_combinationArtifacts[t.m_comboType].m_components[i])

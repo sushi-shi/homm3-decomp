@@ -1850,7 +1850,6 @@ i32 hero::GetLevel(i32 iExperience)
 void hero::ApplyBattleWinTemps()
 {
     moraleBonus = luckBonus = 0;
-    Era::restoreEquipment(this);
     if (flags & HERO_FLAG_VISITED_MERMAID)
         flags -= HERO_FLAG_VISITED_MERMAID;
     if (flags & HERO_FLAG_EMPTY_SEPULCHER)
@@ -3441,10 +3440,6 @@ i32 THeroScreenWindow::WindowHandler(message& msg)
             case ARTIFACT_SLOT_16_ID: case ARTIFACT_SLOT_17_ID:
             case ARTIFACT_SLOT_18_ID:
                 handle_artifact_click(msg.codeY, rightMouse);
-                if (!rightMouse && Era::gearLessons()) {
-                    SetupHeroView();
-                    DrawWindow(true);
-                }
                 break;
 
             case BACKPACK_SLOT_0_ID: case BACKPACK_SLOT_1_ID:
@@ -4736,7 +4731,7 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
     for (i32 skill = 0; skill < kNumPrimarySkills; skill++)
         AdjustPrimarySkill(skill, Era::wornBonus(artifact.type, skill));
 
-    Era::changeEquipment(this,slot,artifact,true);
+    Era::equipped(*this, artifact.type, slot, true);
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)
         update_spell_list();
@@ -4757,7 +4752,7 @@ void hero::remove_artifact(TArtifactSlot slot)
     equipped[slot] = eArtifactNone;
     for (i32 skill = 0; skill < kNumPrimarySkills; skill++)
         AdjustPrimarySkill(skill, -Era::wornBonus(artifact.type, skill));
-    Era::changeEquipment(this,slot,artifact,false);
+    Era::equipped(*this, artifact.type, slot, false);
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)
         update_spell_list();

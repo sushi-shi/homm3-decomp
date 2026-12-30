@@ -11,12 +11,7 @@ class NewmapCell;
 struct TCreatureTypeTraits;
 namespace Era {
 bool relicAvailable(int id);
-void configureGear(bool loading);
-void resetGear();
-int gearLesson(int item);
 bool temporaryEquipment();
-int gearBonus(int item,int skill);
-bool gearLessons();
 // Battle-only equipment must not teach skills. Loot is a lasting transfer.
 class BattleGear {
 public:

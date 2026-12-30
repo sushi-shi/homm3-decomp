@@ -151,6 +151,14 @@ int heroImprove(hero& self, Call& c)
     return Done;
 }
 
+int heroAdjust(hero& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumPrimarySkills || c.args[1] < -100 || c.args[1] > 100)
+        return fault(c, "a primary skill is 0 to 3, and the amount -100 to 100");
+    self.AdjustPrimarySkill(c.args[0], c.args[1]);
+    return Done;
+}
+
 int heroEquipped(hero& self, Call& c)
 {
     if (unsigned(c.args[0]) >= kNumArtifactTypes)
@@ -635,7 +643,7 @@ int heroSetSkill(hero& self, Call& c)
         return fault(c, "unknown secondary skill or rank");
     if (c.id >= kNumHeroes)
         return guestSkill(self, id, rank) ? Done : refuse(c, "a guest has no rank above Expert");
-    if (rank && !self.SSLevel[id] && self.numSSs >= maxSkills())
+    if (rank && !self.SSLevel[id] && self.numSSs >= maxSkills() && !c.args[2])
         return refuse(c, "the hero has no place for another skill");
     const int before = self.SSLevel[id];
     setRank(&self, id, rank);

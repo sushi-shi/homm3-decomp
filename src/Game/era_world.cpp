@@ -603,7 +603,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     // As on a new map, the base roster precedes what rules changed in it
     // and the additions of the week.
     Rules::loadRosterValues();
-    configureGear(true);
     applyArtifactRules();
     World::restoreCatalog();
     loadArtifactLocks();
@@ -650,7 +649,6 @@ static void beginMap()
     rules.before(8500);
     // 7 wog, lines 76-143. Option 769 has already put loot on the monsters
     // using the map's original classes. Merchants and chests use the new ones.
-    configureGear(false);
     applyArtifactRules();
     // OnAfterErmInstructions. The numbered ERA Scripts follow script 7.
     // 764 prices the machines before 771 can remove a hero's skills.

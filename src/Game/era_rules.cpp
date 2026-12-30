@@ -91,7 +91,6 @@ void restoreTraits()
     memset(s_flyBack, 0, sizeof(s_flyBack));
     memset(s_combatTraits, 0, sizeof(s_combatTraits));
     resetRecipes();
-    resetGear();
     World::forgetTitles();
     while (g_textChanges) {
         TextChange* entry = g_textChanges;
@@ -111,16 +110,6 @@ void restoreTraits()
         delete[] g_originalCreatures;
         g_originalCreatures = NULL;
     }
-}
-
-// The name of a skill before the scripts change any.
-const char* plainSkillName(int id)
-{
-    const char* name = aSecSkillTable[id].m_name;
-    for (const TextChange* i = g_textChanges; i; i = i->previous)
-        if (i->target == &aSecSkillTable[id].m_name)
-            name = i->original;
-    return name ? name : "";
 }
 
 // The higher ranks share the base skill name. Their descriptions belong

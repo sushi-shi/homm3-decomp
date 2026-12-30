@@ -66,7 +66,6 @@ bool beginScenario(bool loading, const std::string& savedChoice = std::string())
 // before and finishes them afterwards.
 void keepTraits();
 void configureTraits();
-const char* plainSkillName(int id);
 // Borrowed until the corresponding game or menu closes.
 const char* providerId(const char* role);
 bool nextProvider(const char* role);

@@ -15,6 +15,7 @@
 #include "era_creature_bank.h"
 #include "era_creatures.h"
 #include "era_factions.h"
+#include "era_gear.h"
 #include "creaturetype.h"
 #include "cmbtmgr.h"
 #include "era_hooks.h"
@@ -48,6 +49,21 @@ bool inPlay(const hero& who)
 
 }
 
+// When a rule can write into the tables of the scenario.
+enum TableStage { TablesClosed, TablesConfiguring, TablesPreparing, TablesLoaded };
+static TableStage s_tables;
+namespace {
+class OpenTables {
+    TableStage m_before;
+public:
+    explicit OpenTables(TableStage now) : m_before(s_tables) { s_tables = now; }
+    ~OpenTables() { s_tables = m_before; }
+};
+}
+bool beingConfigured() { return s_tables == TablesConfiguring; }
+bool beingPrepared() { return s_tables == TablesPreparing; }
+bool tablesOpen() { return s_tables != TablesClosed; }
+
 Occasion::Occasion(Event hook, int player, bool first)
     : m_map(MemoryActor::forMap()), m_player(player), m_seat(giCurPlayer), m_first(first),
       m_pending(firstListener(hook, m_next)), m_running(m_map.sameMap())
@@ -80,6 +96,7 @@ void Occasion::run()
     case onMapPrepared: {
         MapPrepared e;
         MapPreparedResult r;
+        const OpenTables open(TablesPreparing);
         emitOne(m_next, e, r);
         break;
     }
@@ -254,18 +271,14 @@ int incomeOf(const town& site, int base) { return numberOf(site, TownNumberIncom
 int growthOf(const town& site, int dwelling, int base) { return numberOf(site, TownNumberGrowth, dwelling, base); }
 int conquestOf(const town& site, const hero& who, int base) { return numberOf(site, TownNumberConquest, who.id, base); }
 
-static bool s_configuring;
-bool beingConfigured() { return s_configuring; }
-
 void configuring(bool loading)
 {
     if (!handles(onConfiguring))
         return;
     Configuring e = { loading };
     ConfiguringResult r;
-    s_configuring = true;
+    const OpenTables open(TablesConfiguring);
     emit(e, r);
-    s_configuring = false;
 }
 
 std::string autosaving(int player)
@@ -638,6 +651,7 @@ void scenarioReady(bool loading)
 {
     Ready e = {loading};
     ReadyResult r;
+    const OpenTables open(loading ? TablesLoaded : TablesPreparing);
     if (handles(onReady) && emit(e, r))
         World::settle();
 }
@@ -828,6 +842,19 @@ void townScreenClosed(const town* site)
     emit(e, r);
     World::settle();
 }
+
+void equipped(const hero& who, int artifact, int slot, bool on)
+{
+    const int id = World::heroHandle(&who);
+    if (!handles(onEquipped) || !running() || id < 0 || unsigned(artifact) >= kNumArtifactTypes || unsigned(slot) >= kNumArtifactSlots)
+        return;
+    Equipped e = { id, artifact, slot + 1, on, temporaryEquipment() };
+    EquippedResult r;
+    emit(e, r);
+    World::settle();
+}
+
+int battlePower(const hero* who) { return who ? min(249, max(0, heroNumber(HeroNumberBattlePower, who, 0))) : 0; }
 
 void constructed(const town& site, int building)
 {

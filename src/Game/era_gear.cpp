@@ -47,105 +47,7 @@ namespace Era {
 
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
-static GearRollResult s_assignment;
-static char s_labels[10][501];
 static bool s_temporary;
-
-void resetGear()
-{
-    memset(&s_assignment,0,sizeof(s_assignment));
-}
-
-static void wear(int (&worn)[kNumArtifactTypes],const hero* who)
-{
-    for (int i = 0; i < kNumArtifactSlots; ++i) {
-        int id = who->get_artifact(TArtifactSlot(i)).type;
-        if (unsigned(id) < kNumArtifactTypes)
-            ++worn[id];
-    }
-}
-
-void configureGear(bool loading)
-{
-    resetGear();
-    if (!handles(onGearRoll))
-        return;
-    GearRollResult& r = s_assignment;
-    const int version = loading ? read(GearSeed,0) : 0;
-    if (version) {
-        for (int i = 0; i < 10; ++i) {
-            unsigned value = read(GearSeed,i+1);
-            r.items[i] = version == 1 ? eArtifactAxeOfSmashing + i : int(value >> 17 & 255) - 1;
-            r.enable[i] = version == 1 || (value & (1 << 25)) != 0;
-            r.slots[i] = value & 15;
-            r.values[i] = value >> 4 & 7;
-            r.mask[i] = value >> 8 & 15;
-            r.lessons[i] = int(value >> 12 & 31)-1;
-        }
-    } else {
-        GearRoll e = {{0}};
-        int i;
-        for (i = 0; i < kNumSecSkills; ++i)
-            e.available[i] = !gpGame->m_ssDisabled[i];
-        for (i = 0; i < kNumArtifactTypes; ++i)
-            e.present[i] = artifactTable[i].m_name && artifactTable[i].m_name[0];
-        e.warfare = handles(onWarfare);
-        for (i = 0; i < 10; ++i)
-            r.items[i] = r.lessons[i] = -1;
-        if (!emit(e,r)) {
-            resetGear();
-            return;
-        }
-        store(GearSeed,0,2);
-        for (i = 0; i < 10; ++i)
-            store(GearSeed,i+1,r.slots[i] | r.values[i]<<4 | r.mask[i]<<8 | (r.lessons[i]+1)<<12 |
-                  (r.items[i]+1)<<17 | r.enable[i]<<25);
-    }
-    bool assigned[kNumArtifactTypes] = {false};
-    for (int i = 0; i < 10; ++i) {
-        const int id = r.items[i];
-        if (id < eArtifactCentaursAxe || id >= kNumArtifactTypes || assigned[id] ||
-            (id >= kNumArtifacts && id < eArtifactAxeOfSmashing)) {
-            r.slots[i] = 0;
-            continue;
-        }
-        TArtifactTraits& t = artifactTable[id];
-        if (!t.m_name || !t.m_name[0] || !r.slots[i] || r.slots[i] > 9 || !r.values[i] ||
-            r.values[i] > 5 || r.lessons[i] < -1 || r.lessons[i] >= kNumSecSkills ||
-            ((t.m_comboType >= 0 || t.m_targetCombo >= 0) && r.slots[i] != t.m_allowableSlotMask)) {
-            r.slots[i] = 0;
-            continue;
-        }
-        assigned[id] = true;
-        t.m_allowableSlotMask = r.slots[i];
-        if (r.enable[i])
-            t.m_disabled = false;
-        GearText e = {id,r.values[i]};
-        // A map can leave fewer than ten eligible skills. Remaining
-        // pieces still grant their primary bonus without a duplicate loan.
-        if (r.lessons[i] >= 0)
-            strncpy(e.skill,plainSkillName(r.lessons[i]),sizeof(e.skill)-1);
-        GearTextResult label = {{0}};
-        if (emit(e,label) && label.text[0]) {
-            strcpy(s_labels[i],label.text);
-            t.m_description = s_labels[i];
-        }
-    }
-}
-
-static int gearRow(int item)
-{
-    for (int i=0; i<10; ++i)
-        if (s_assignment.slots[i] && s_assignment.items[i]==item)
-            return i;
-    return -1;
-}
-
-int gearBonus(int item,int skill)
-{
-    const int i=gearRow(item);
-    return i>=0 && (s_assignment.mask[i] & (1<<skill)) ? s_assignment.values[i] : 0;
-}
 
 BattleGear::BattleGear(Phase phase) : m_previous(s_temporary)
 {
@@ -157,14 +59,7 @@ BattleGear::~BattleGear()
     s_temporary=m_previous;
 }
 
-bool gearLessons() { return handles(onGearRoll); }
 bool temporaryEquipment() { return s_temporary; }
-
-int gearLesson(int item)
-{
-    const int i=gearRow(item);
-    return i>=0 ? s_assignment.lessons[i] : -1;
-}
 
 // A hero who starts anew has all weekly effects switched on (stdlib line 205).
 void enableGear(int id)

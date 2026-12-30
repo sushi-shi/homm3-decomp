@@ -19,6 +19,7 @@
 #include "era_window.h"
 #include "era_relics.h"
 #include "era_gear.h"
+#include "era_hooks.h"
 #include "era_skills.h"
 #include "era_creatures.h"
 #include "era_creature_bank.h"
@@ -35,7 +36,7 @@ namespace Era {
 
 int wornBonus(int item,int skill)
 {
-    return g_artifactPrimarySkillBonuses[item][skill] + artifactBonus(item,skill) + gearBonus(item,skill);
+    return g_artifactPrimarySkillBonuses[item][skill] + artifactBonus(item,skill);
 }
 
 static ItemSlot position(const type_artifact& artifact)
@@ -102,55 +103,6 @@ int equippedBonus(const hero& who,int skill)
     return bonus;
 }
 
-static void equipmentView(Equipment& e,const hero& who,EquipmentPhaseNames phase,int slot,
-                          const type_artifact& changed,int loan)
-{
-    e.phase=phase;
-    e.hero=who.id;
-    e.owner=who.playerOwner;
-    const int player=unsigned(e.owner)<kNumPlayers ? e.owner : giCurPlayer;
-    e.human=gpGame && unsigned(player)<kNumPlayers && gpGame->IsHuman(player);
-    snapshotInventory(e.inventory,who);
-    e.slot=slot;
-    e.changed=position(changed);
-    e.temporary=temporaryEquipment();
-    for (int i=0; i<kNumSecSkills; ++i)
-        e.skills[i]=unsigned(who.SSLevel[i])<=eMasteryExpert ? who.SSLevel[i] : 0;
-    e.assigned=gearLesson(e.changed.item);
-    e.loan=loan;
-    e.week=read(CurrentMagicWeek,0);
-    e.nativePower=phase==EquipmentPhaseCombat ? equippedBonus(who,ePriSkillPower) : 0;
-}
-
-static bool altersStats(const EquipmentResult& r)
-{
-    for (int i=0; i<kNumPrimarySkills; ++i)
-        if (r.stats[i])
-            return true;
-    return false;
-}
-
-static int equipmentPower(const hero* who)
-{
-    Listener listener;
-    if (!who || !firstListener(onEquipment,listener))
-        return 0;
-    int total=0;
-    do {
-        Equipment e={0};
-        equipmentView(e,*who,EquipmentPhaseCombat,-1,type_artifact(),-1);
-        EquipmentResult r={{0}};
-        if (!emitOne(listener,e,r) || !activeListener(listener))
-            continue;
-        if (altersStats(r) || r.morale || r.luck || r.rank!=EquipmentRankNone || r.review) {
-            rejectRequest(listener,"a combat equipment query permits only temporary Power");
-            continue;
-        }
-        total=min(249,total+r.extraPower);
-    } while (nextListener(listener));
-    return total;
-}
-
 static const BattleEquipment* s_equipment;
 
 BattleEquipment::BattleEquipment(const hero* left,const hero* right,const combatManager* battle)
@@ -158,8 +110,8 @@ BattleEquipment::BattleEquipment(const hero* left,const hero* right,const combat
 {
     m_owners[0]=left;
     m_owners[1]=right;
-    m_power[0]=equipmentPower(left);
-    m_power[1]=equipmentPower(right);
+    m_power[0]=battlePower(left);
+    m_power[1]=battlePower(right);
     s_equipment=m_power[0] || m_power[1] ? this : NULL;
 }
 
@@ -177,91 +129,6 @@ int combatPower(const hero* who,int base)
         if (who==fight->m_owners[side])
             return min(primaryCap(),base+fight->m_power[side]);
     return base;
-}
-
-// Only a single listener may claim a rank from one slot. A removal must
-// address the exact skill lent on equip, even if assignments have changed.
-static bool validEquipment(const Equipment& e,const EquipmentResult& r,const hero& who,bool claimed)
-{
-    if (r.extraPower || (e.phase==EquipmentPhaseRestore && altersStats(r)))
-        return false;
-    const int morale=who.moraleBonus+r.morale, luck=who.luckBonus+r.luck;
-    if (morale<SCHAR_MIN || morale>SCHAR_MAX || luck<SCHAR_MIN || luck>SCHAR_MAX)
-        return false;
-    if (r.rank==EquipmentRankNone)
-        return true;
-    if (claimed || e.temporary || e.slot<0 || who.SSLevel[r.skill]!=e.skills[r.skill])
-        return false;
-    if (r.rank==EquipmentRankRelease)
-        return e.phase==EquipmentPhaseRemove && e.skills[r.skill]>0 &&
-               (e.loan==r.skill || (e.loan==-2 && e.assigned==r.skill));
-    return e.phase==EquipmentPhaseEquip && e.skills[r.skill]<eMasteryExpert;
-}
-
-static void applyEquipment(hero& who,int slot,const type_artifact& item,EquipmentPhaseNames phase)
-{
-    Listener listener;
-    if (!firstListener(onEquipment,listener))
-        return;
-    // GearSeed keys 0..10 hold assignments. A real worn slot stores the
-    // borrowed skill + 1, or -1 if the grant was declined or permanent.
-    // Old saves have no record. A trial hero never writes to the original.
-    const bool saved=slot>=0 && !temporaryEquipment() && gpGame && unsigned(who.id)<kNumHeroes &&
-                     &who==gpGame->GetHero(who.id);
-    const int key=16+who.id*kNumArtifactSlots+slot;
-    const int grant=saved ? read(GearSeed,key) : 0;
-    const int loan=phase!=EquipmentPhaseRemove ? -1 : !grant ? -2 :
-                   grant>0 && grant<=kNumSecSkills ? grant-1 : -1;
-    bool claimed=false, review=false;
-    int lent=-1;
-    do {
-        Equipment e={0};
-        equipmentView(e,who,phase,slot,item,loan);
-        e.saved=saved;
-        if (saved) {
-            const int path=careerValue(who.id,ChosenPath);
-            e.chosen=unsigned(path)<=kMaxCareerPath ? path : 0;
-        }
-        EquipmentResult r={{0}};
-        if (!emitOne(listener,e,r) || !activeListener(listener))
-            continue;
-        if (who.id!=e.hero || who.playerOwner!=e.owner || !matchesInventory(e.inventory,who) ||
-            !validEquipment(e,r,who,claimed) || (r.review && (!saved || !provides(listener,"careers")))) {
-            rejectRequest(listener,"equipment request exceeds its current slot, grant or phase");
-            continue;
-        }
-        if (r.rank!=EquipmentRankNone) {
-            claimed=true;
-            const int level=e.skills[r.skill]+(r.rank==EquipmentRankRelease ? -1 : 1);
-            setSkill(&who,r.skill,level);
-            if (r.rank==EquipmentRankLend)
-                lent=r.skill;
-        }
-        for (int i=0; i<kNumPrimarySkills; ++i)
-            if (r.stats[i])
-                who.AdjustPrimarySkill(i,r.stats[i]);
-        who.moraleBonus+=r.morale;
-        who.luckBonus+=r.luck;
-        if (r.review)
-            review=true;
-    } while (nextListener(listener));
-    if (saved && (grant || claimed || gearLesson(item.type)>=0))
-        store(GearSeed,key,phase==EquipmentPhaseRemove ? 0 : lent>=0 ? lent+1 : -1);
-    // Review the final layout, including loans issued by later listeners.
-    if (review)
-        reviewCareer(&who,false);
-}
-
-void changeEquipment(hero* who,int slot,const type_artifact& item,bool equip)
-{
-    // Equipment won in battle goes through the same transition as a manual change.
-    if (unsigned(slot)<kNumArtifactSlots && unsigned(item.type)<kNumArtifactTypes)
-        applyEquipment(*who,slot,item,equip ? EquipmentPhaseEquip : EquipmentPhaseRemove);
-}
-
-void restoreEquipment(hero* who)
-{
-    applyEquipment(*who,-1,type_artifact(),EquipmentPhaseRestore);
 }
 
 bool relicList(const hero* h,int item,std::string& text)

@@ -111,6 +111,7 @@ cannot change anything.
 | `LevelGained` | A hero has reached a level, before the choice of skills |
 | `HeroText` | *Asks* for the words of a class or a specialty |
 | `HeroServices`, `ServiceChosen` | The menu behind the experience icon, and a row of it chosen |
+| `Equipped` | A hero has put on an artifact or taken it off |
 | `TownCaptured` | A town is about to change hands |
 | `Constructed` | A town has paid for a building |
 | `Enlisting`, `Enlisted` | The window of a dwelling opens, and what was hired there |
@@ -118,7 +119,7 @@ cannot change anything.
 
 | Numbers, all *ask* | What |
 | --- | --- |
-| `HeroNumber` | Thirty-nine numbers of a hero, from movement to necromancy |
+| `HeroNumber` | Forty numbers of a hero, from movement to necromancy |
 | `TownNumber` | Income, growth, worth of a conquest |
 | `ObjectNumber` | The yield of a mine, the growth of a band, whether it flees or joins |
 | `StackNumber` | Sixteen numbers of a stack, from its morale to its resistance |

@@ -52,6 +52,10 @@ void configuring(bool loading);
 // The place for a rule to change the game's tables, see Ready in era/schema.py.
 void scenarioReady(bool loading);
 bool beingConfigured();
+// Since then the map is complete, but nobody has moved: MapPrepared and Ready.
+bool beingPrepared();
+// One of these moments, or Ready after a load.
+bool tablesOpen();
 // The name for the automatic save of this player, empty for the usual one.
 std::string autosaving(int player);
 // Before the game's own visit. True if a rule took the visit over.
@@ -207,6 +211,10 @@ int spellPayment(const hero& who, int spell, int points);
 // a creature's own spell. See SpellNumber in era/schema.py.
 int spellExtent(int what, const hero* who, int spell, int value, int base, int power, int rank, bool ordered);
 int spellMovement(const hero& who, int spell, int points);
+// A hero has put on an artifact or taken it off. A copy of a hero tells nobody.
+void equipped(const hero& who, int artifact, int slot, bool on);
+// What a battle that begins now adds to the Power of a hero, 0 to 249.
+int battlePower(const hero* who);
 // A town has paid for a building, whoever ordered it.
 void constructed(const town& site, int building);
 int diplomacy(const hero& who);

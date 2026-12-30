@@ -402,7 +402,9 @@
     "setting": 21,
     "events": {
       "TroopStats": {"rule": "career_roster.specialty", "priority": 100},
-      "Equipment": "career_gear.equipment",
+      "Equipped": [
+        "career_gear.equipped", {"rule": "career_progression.dressed", "priority": -1000, "when": {"battle": false}}
+      ],
       "MapPrepared": [
         {"rule": "career_skills.skillRates", "priority": 30000},
         {"rule": "career_skills.disposition", "priority": 6850}
@@ -421,7 +423,8 @@
         {"rule": "career_skills.teaching", "when": {"what": "teaching"}},
         {"rule": "career_skills.raised", "when": {"what": "raised"}},
         {"rule": "career_skills.raising", "when": {"what": "raising"}},
-        {"rule": "career_gear.study", "when": {"what": "eagleEye"}}
+        {"rule": "career_gear.study", "when": {"what": "eagleEye"}},
+        {"rule": "career_gear.surge", "when": {"what": "battlePower"}}
       ],
       "HeroesMeet": "career_skills.meeting",
       "DayStarted": [
@@ -443,6 +446,7 @@
       "BattleCast": {"rule": "class_casting.cast", "priority": 550},
       "BattleEnded": "career_gear.overhear",
       "HeroFought": [
+        {"rule": "career_gear.lasting", "priority": 30000},
         {"rule": "career_gear.insight", "priority": 10000},
         "officer_growth.wear",
         {"rule": "officer_secrets.fought", "priority": -9000}
