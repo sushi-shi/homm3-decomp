@@ -38,7 +38,6 @@
 #include "resourcemanager.h"
 #include "sacrifice_window.h"
 #include "seerhut.h"
-#include "hdoptions.h"
 #include "soundmgr.h"
 #include "swapmgr.h"
 #include "textresource.h"

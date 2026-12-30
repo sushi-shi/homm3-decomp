@@ -275,10 +275,10 @@ static bitmapBorder* NewQuestPicture(int x, int y, int id, const char* name)
     return picture;
 }
 
-static textWidget* NewQuestLabel(int x, int y, int width, const char* font,
+static textWidget* NewQuestLabel(int x, int y, int width, const char* fontName,
                                  unsigned justify)
 {
-    return new textWidget(x, y, width, QUEST_LIST_LABEL_HEIGHT, "", font,
+    return new textWidget(x, y, width, QUEST_LIST_LABEL_HEIGHT, "", fontName,
                           font::PRIMARY, NO_WIDGET_ID, justify);
 }
 

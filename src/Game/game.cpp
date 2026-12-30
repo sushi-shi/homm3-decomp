@@ -40,7 +40,6 @@
 #include "exec.h"
 #include "findpath.h"
 #include "global.h"
-#include "hdoptions.h"
 #include "herospec.h"
 #include "initialize.h"
 #include "inputmgr.h"

@@ -16,7 +16,6 @@
 #include "testdriver.h"
 #include "textntry.h"
 #include "winmgr.h"
-#include "hdoptions.h"
 
 // Unused. It sits between the Rough and Swamp terrain masks in the
 // Windows build.
