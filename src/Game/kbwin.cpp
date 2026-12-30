@@ -12,6 +12,7 @@
 #include "forcefeedback.h"
 #include "game.h"
 #include "hdoptions.h"
+#include "hdtext.h"
 #include "hdwindow.h"
 #include "inputmgr.h"
 #include "kb.h"
@@ -405,9 +406,11 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
                 && gpPresenter->ChangesDisplayMode()
                 && !FullScreenModeAvailable()) {
                 sprintf(gText,
-                        "Full-screen mode is not available at resolution %dx%d"
-                        " in the current color mode.\n\n"
-                        "Try one of the standard resolutions.",
+                        HDText("FSModeNotAvailable",
+                               "Full-screen mode is not available at resolution %dx%d"
+                               " in the current color mode.\n\n"
+                               "Try one of the standard resolutions, or use a"
+                               " {stretchable} color mode."),
                         gScreen.width, gScreen.height);
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             } else if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
