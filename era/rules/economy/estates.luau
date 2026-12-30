@@ -53,9 +53,12 @@ local function specialist(hero: W.Hero): boolean
     return hero.specialty == C.specialty.skill and hero.specialtySubject == estates
 end
 
--- The die of WoG has eleven faces, one more than its text tells. No Luck and
--- bad Luck count as one point.
-local function finds(hero: W.Hero): number return math.clamp(hero.luck, 1, 10) end
+-- No Luck and bad Luck count as one point.
+--
+-- Original bug: the text promises 10% a day for each point of Luck, but the die
+-- has eleven faces, from 0 to 10. One point finds Mithril on 18% of the days.
+local function lucky(hero: W.Hero): number return math.clamp(hero.luck, 1, 10) end
+local function lowest(): number return if G.enabled("original_fixes") then 1 else 0 end
 
 local function ship(owner: W.Player, kind: number, coins: number)
     if kind == timber then
@@ -104,7 +107,7 @@ local function deliver(hero: W.Hero, owner: W.Player, rank: number)
         return
     end
     local today = (game.day - 1) % 7 + 1
-    if mithril and (kind == dig and G.roll(0, 10) <= finds(hero) or today == rotate) then
+    if mithril and (kind == dig and G.roll(lowest(), 10) <= lucky(hero) or today == rotate) then
         owner:give(R.mithril, 1)
         if coins > 0 then owner:give(R.gold, coins) end
     else
@@ -128,7 +131,7 @@ local names = {
 }
 
 local function label(kind: number, hero: W.Hero): string
-    return if kind == dig then words.mithril({chance = (finds(hero) + 1) * 100 // 11}) else names[kind]()
+    return if kind == dig then words.mithril({chance = (lucky(hero) + 1 - lowest()) * 100 // (11 - lowest())}) else names[kind]()
 end
 
 local function choices(hero: W.Hero): {number}
