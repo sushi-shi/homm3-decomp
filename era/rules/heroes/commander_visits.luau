@@ -181,8 +181,9 @@ local function stone(e: E.Visiting, r: E.VisitingResult)
             else text.stoneLessonUnnamed({ lesson = subject })
     end
     Commanders.save(hero, c)
-    site:remove()
+    -- The stone lies there until the player has read what it did.
     tell(result)
+    site:remove()
 end
 
 return table.freeze({ sanctuary = sanctuary, hint = hint, teach = teach, stone = stone })
