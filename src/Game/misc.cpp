@@ -278,6 +278,8 @@ static const char* const g_prefShowIntro =
 // the game keeps its default. As with the registry, opening rereads the
 // file and closing writes it, so copies of the game running side by side
 // see each other's preferences.
+//
+// access is for a key that exists: one made here asks for no rights.
 static LONG OpenPreferences(bool create, REGSAM access, HKEY* key)
 {
     if (gHDOptions.PreferencesInSettingsFile()) {

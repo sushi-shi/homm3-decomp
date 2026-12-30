@@ -191,7 +191,7 @@ HCURSOR MakeCursor(CSprite& sprite, i32 frame, POINT hotSpot)
         }
 
         // A bottom-up 32-bit picture with its opacity in the top byte,
-        // and an empty mask.
+        // and an empty mask of one bit a pixel.
         BITMAPINFO info;
         memset(&info, 0, sizeof(info));
         info.bmiHeader.biSize = sizeof(info.bmiHeader);
