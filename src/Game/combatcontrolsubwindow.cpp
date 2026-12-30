@@ -3,6 +3,7 @@
 #include "combatcontrolsubwindow.h"
 
 #include "advmgr.h"
+#include "bitmap16.h"
 #include "bitmap816.h"
 #include "border.h"
 #include "button.h"
@@ -16,9 +17,11 @@
 #include "inputmgr.h"
 #include "kb.h"
 #include "resourcemanager.h"
+#include "scalers.h"
 #include "screengeometry.h"
 #include "slider.h"
 #include "terrain.h"
+#include "town.h"
 #include "textresource.h"
 #include "textwdgt.h"
 #include "widget.h"
@@ -245,7 +248,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent,
         for (i32 cell = 0; cell < QUEUE_CELL_COUNT; cell++) {
             TBattleQueueCell* queueCell = new TBattleQueueCell(
                 QUEUE_CELL_X + cell * QUEUE_CELL_STEP, QUEUE_CELL_Y,
-                FIRST_QUEUE_CELL_ID + cell);
+                FIRST_QUEUE_CELL_ID + cell, &m_queuePortraits);
             m_queueCells.push_back(queueCell);
             new_widgets.push_back(queueCell);
         }
@@ -366,7 +369,100 @@ void TCombatControlSubWindow::FrameQueueStack(const army* stack)
     FrameQueueCell(framed);
 }
 
-TBattleQueueCell::TBattleQueueCell(i32 x, i32 y, i32 id)
+namespace {
+// A pixel of a screen format picture as 0x00RRGGBB, and back.
+u32 GetPictureColor(const Bitmap16Bit& picture, i32 x, i32 y)
+{
+    if (TrueColorScreen())
+        return *picture.GetMap32(x, y) & 0xffffff;
+    const u32 pixel = *picture.GetMap(x, y);
+    if (Bitmap16Bit::green_mask == 0x7e0)
+        return Pixel32FromRGB565(pixel);
+    return ((pixel & 0x7c00) << 9) | ((pixel & 0x3e0) << 6) | ((pixel & 0x1f) << 3);
+}
+
+void SetPictureColor(Bitmap16Bit& picture, i32 x, i32 y, u32 color)
+{
+    if (TrueColorScreen())
+        *picture.GetMap32(x, y) = color;
+    else if (Bitmap16Bit::green_mask == 0x7e0)
+        *picture.GetMap(x, y) = static_cast<u16>(((color >> 8) & 0xf800)
+            | ((color >> 5) & 0x7e0) | ((color >> 3) & 0x1f));
+    else
+        *picture.GetMap(x, y) = static_cast<u16>(((color >> 9) & 0x7c00)
+            | ((color >> 6) & 0x3e0) | ((color >> 3) & 0x1f));
+}
+
+// A frame of one of the game's portrait sets at the queue's size, or NULL
+// when the set has no such frame.
+Bitmap16Bit* MakeQueuePortrait(const char* spriteName, i32 frame)
+{
+    CSprite* sprite = ResourceManager::GetSprite(spriteName);
+    if (!sprite)
+        return NULL;
+    Bitmap16Bit* portrait = NULL;
+    if (frame >= 0 && frame < sprite->GetNumFrames()) {
+        const i32 width = sprite->GetWidth();
+        const i32 height = sprite->GetHeight();
+        Bitmap16Bit full(width, height);
+        full.FillRect(0, 0, width, height, 0);
+        sprite->Draw(0, frame, 0, 0, width, height, &full, 0, 0, false, true);
+
+        std::vector<u32> from(width * height);
+        std::vector<u32> to(TQueuePortraits::WIDTH * TQueuePortraits::HEIGHT);
+        TPixelPlane source = { &from[0], width, height, width };
+        TPixelPlane target = {
+            &to[0], TQueuePortraits::WIDTH, TQueuePortraits::HEIGHT, TQueuePortraits::WIDTH
+        };
+        i32 x;
+        i32 y;
+        for (y = 0; y < height; y++) {
+            for (x = 0; x < width; x++)
+                source.Row(y)[x] = GetPictureColor(full, x, y);
+        }
+        ReducePicture(source, target, !TrueColorScreen());
+        portrait = new Bitmap16Bit(target.width, target.height);
+        for (y = 0; y < target.height; y++) {
+            for (x = 0; x < target.width; x++)
+                SetPictureColor(*portrait, x, y, target.Row(y)[x]);
+        }
+    }
+    ResourceManager::Dispose(sprite);
+    return portrait;
+}
+}
+
+TQueuePortraits::TQueuePortraits()
+    : m_town(NULL)
+{
+}
+
+TQueuePortraits::~TQueuePortraits()
+{
+    for (u32 creature = 0; creature < m_creatures.size(); creature++)
+        delete m_creatures[creature];
+    delete m_town;
+}
+
+const Bitmap16Bit* TQueuePortraits::Get(i32 creature)
+{
+    if (creature == eCreatureArrowTower) {
+        const town* besieged = gpCombatManager->combatTown;
+        if (!m_town && besieged)
+            m_town = MakeQueuePortrait("itpt.def", besieged->townType * 2);
+        return m_town;
+    }
+    if (creature < 0)
+        return NULL;
+    if (static_cast<u32>(creature) >= m_creatures.size())
+        m_creatures.resize(creature + 1, NULL);
+    if (!m_creatures[creature])
+        m_creatures[creature] = MakeQueuePortrait(
+            "TwCrPort.def", creature + CREATURE_PORTRAIT_FIRST_FRAME);
+    return m_creatures[creature];
+}
+
+TBattleQueueCell::TBattleQueueCell(i32 x, i32 y, i32 id, TQueuePortraits* portraits)
 {
     initialize(x, y, WIDTH, HEIGHT, id, widget::BORDER);
     m_stack = NULL;
@@ -381,7 +477,7 @@ TBattleQueueCell::TBattleQueueCell(i32 x, i32 y, i32 id)
     m_frames[FRAME_PLAIN] = ResourceManager::GetBitmap816("hdq_frm0.pcx");
     m_frames[FRAME_CURRENT] = ResourceManager::GetBitmap816("hdq_sel1.pcx");
     m_frames[FRAME_OTHER] = ResourceManager::GetBitmap816("hdq_sel2.pcx");
-    m_portraits = ResourceManager::GetSprite("cprsmall.def");
+    m_portraits = portraits;
 }
 
 TBattleQueueCell::~TBattleQueueCell()
@@ -391,7 +487,6 @@ TBattleQueueCell::~TBattleQueueCell()
     ResourceManager::Dispose(m_neutralStrip);
     for (i32 frame = 0; frame < 3; frame++)
         ResourceManager::Dispose(m_frames[frame]);
-    ResourceManager::Dispose(m_portraits);
 }
 
 void TBattleQueueCell::ShowStack(army* stack, i32 player)
@@ -420,13 +515,12 @@ void TBattleQueueCell::ShowNothing()
 
 //   +--------------------------------------+  38 x 54, the frame on top
 //   | +----------------------------------+ |
-//   | | portrait, or the round's number  | |  background 36 x 50 at 1, 2
-//   | | and the word "round"             | |
+//   | | portrait, or the round's number  | |  background 36 x 50 at 1, 2,
+//   | | and the word "round"             | |  portrait 37 x 39 over it
 //   | +----------------------------------+ |
 //   | count on the owner's colour, 38 x 13 |  at 0, 40
 //   +--------------------------------------+
 //
-// Small portraits (32 x 32) stand centred in the place of the picture.
 // A tower shows a count of one: it shoots as one archer.
 void TBattleQueueCell::Draw() const
 {
@@ -439,9 +533,10 @@ void TBattleQueueCell::Draw() const
     m_background->Draw(0, 0, m_background->GetWidth(), m_background->GetHeight(),
                        screen, left + 1, top + 2, true);
     if (m_stack) {
-        m_portraits->Draw(0, m_type + CREATURE_PORTRAIT_FIRST_FRAME, 0, 0,
-                          m_portraits->GetWidth(), m_portraits->GetHeight(),
-                          screen, left + 3, top + 5, false, true);
+        const Bitmap16Bit* portrait = m_portraits->Get(m_type);
+        if (portrait)
+            portrait->Draw(0, 0, portrait->GetWidth(), portrait->GetHeight(),
+                           screen, left + 1, top + 2, false);
         Bitmap816* strip = m_neutralStrip;
         if (m_player >= 0) {
             strip = m_ownerStrip;

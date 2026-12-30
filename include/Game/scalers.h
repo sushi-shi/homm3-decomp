@@ -51,6 +51,23 @@ void ScaleBilinear(const TPixelPlane& source, const TPixelPlane& target,
 void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
                     const RECT& out);
 
+// A small picture at a smaller size: source is reduced to all of target.
+// Each target pixel is the mean of the 4 x 4 source pixels round its
+// place, weighed by the cubic B-spline of their distance across and down;
+// pixels beyond the edges repeat the edge. The soft result is sharpened
+// against its four neighbours, a + 0.14 (4 a - left - right - up - down),
+// except the pixels along its own edges.
+//
+//     weight  1/6 .  2/3  . 1/6        distance  0    2/3
+//            .  '  |    |  '  .                  1    1/6
+//       ____.______|____|______.____             2    0
+//          -2     -1  0  1     2
+//
+// rgb565: both pictures are RGB565 colours widened with zeros, and the
+// target's colours stay so; the sharpening counts in that format's steps.
+void ReducePicture(const TPixelPlane& source, const TPixelPlane& target,
+                   bool rgb565);
+
 // 2xSaI, Derek Liauw Kie Fa's enlargement to twice the size, as the HD
 // edition's "BSA" filters (Graphics.GDI.Scaling 4 and 5) have it. Each
 // source pixel A of the rectangle blocks (in source pixels) becomes a

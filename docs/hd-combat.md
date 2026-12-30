@@ -43,8 +43,9 @@ stacks will still do to each other.
 
 Pictures: the panel, cells and frames come from the HD files
 (`hdq_cbar`, `hdq_roun`, `hdq_colr`, `hdq_gray`, `hdq_frm0`, `hdq_sel1`,
-`hdq_sel2`, `icm001q`..`icm007q`); the portraits are the game's small
-creature portraits.
+`hdq_sel2`, `icm001q`..`icm007q`). The portraits are the town screen's
+large ones (`TwCrPort.def`), reduced to 37 x 39 and sharpened as the panel
+shows them; an arrow tower has the besieged town's picture (`itpt.def`).
 
 ## Status line and combat log
 

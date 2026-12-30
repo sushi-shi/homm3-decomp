@@ -3,6 +3,7 @@
 #include <process.h>
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
 
 #include "scalers.h"
 
@@ -171,6 +172,97 @@ void SharpenFiveTap(const TPixelPlane& source, const TPixelPlane& target,
             }
             to[x] = result;
         }
+    }
+}
+
+namespace {
+const i32 SPLINE_ONE = 0x4000;
+
+// The weight of the source pixels before, at, and one and two after a
+// position in 16.16 source pixels, together about SPLINE_ONE.
+void SplineWeights(i32 position, i32 weights[4])
+{
+    const double fraction = (position & 0xffff) / 65536.0;
+    for (i32 i = 0; i < 4; ++i) {
+        const double distance = fabs(i - 1 - fraction);
+        double weight = 0.0;
+        if (distance < 1.0)
+            weight = 2.0 / 3.0 - distance * distance + distance * distance * distance / 2.0;
+        else if (distance < 2.0)
+            weight = (2.0 - distance) * (2.0 - distance) * (2.0 - distance) / 6.0;
+        weights[i] = static_cast<i32>(weight * SPLINE_ONE + 0.5);
+    }
+}
+
+inline i32 Within(i32 value, i32 size)
+{
+    return value < 0 ? 0 : value >= size ? size - 1 : value;
+}
+}
+
+void ReducePicture(const TPixelPlane& source, const TPixelPlane& target,
+                   bool rgb565)
+{
+    // The bits an RGB565 colour lacks in each channel, blue first.
+    const i32 lacking[3] = { rgb565 ? 3 : 0, rgb565 ? 2 : 0, rgb565 ? 3 : 0 };
+    const i32 stepX = (source.width << 16) / target.width;
+    const i32 stepY = (source.height << 16) / target.height;
+    i32 x;
+    i32 y;
+    i32 channel;
+
+    for (y = 0; y < target.height; ++y) {
+        const i32 positionY = 0x8000 + y * stepY;
+        i32 down[4];
+        SplineWeights(positionY, down);
+        for (x = 0; x < target.width; ++x) {
+            const i32 positionX = 0x8000 + x * stepX;
+            i32 across[4];
+            SplineWeights(positionX, across);
+            i32 sums[3] = { 0, 0, 0 };
+            for (i32 row = 0; row < 4; ++row) {
+                const u32* from = source.Row(
+                    Within((positionY >> 16) + row - 1, source.height));
+                for (i32 column = 0; column < 4; ++column) {
+                    const u32 pixel = from[Within((positionX >> 16) + column - 1, source.width)];
+                    const i32 weight = across[column] * down[row] / SPLINE_ONE;
+                    for (channel = 0; channel < 3; ++channel)
+                        sums[channel] += Channel(pixel, channel * 8) * weight;
+                }
+            }
+            u32 result = 0;
+            for (channel = 0; channel < 3; ++channel) {
+                const u32 level = Clamp((sums[channel] + SPLINE_ONE / 2) / SPLINE_ONE);
+                result |= ((level >> lacking[channel]) << lacking[channel]) << (channel * 8);
+            }
+            target.Row(y)[x] = result;
+        }
+    }
+
+    // The two rows still to be read before they were sharpened.
+    std::vector<u32> above(target.Row(0), target.Row(0) + target.width);
+    std::vector<u32> current(target.width);
+    for (y = 1; y < target.height - 1; ++y) {
+        u32* to = target.Row(y);
+        const u32* below = target.Row(y + 1);
+        memcpy(&current[0], to, target.width * sizeof(u32));
+        for (x = 1; x < target.width - 1; ++x) {
+            u32 result = 0;
+            for (channel = 0; channel < 3; ++channel) {
+                const i32 shift = channel * 8;
+                const i32 drop = lacking[channel];
+                const i32 around = (Channel(current[x - 1], shift) >> drop)
+                    + (Channel(current[x + 1], shift) >> drop)
+                    + (Channel(above[x], shift) >> drop) + (Channel(below[x], shift) >> drop);
+                const i32 value = (Channel(current[x], shift) >> drop) * 156 - around * 14;
+                i32 level = value <= 0 ? 0 : (value + 50) / 100;
+                if (level > (255 >> drop))
+                    level = 255 >> drop;
+                result |= static_cast<u32>(level << drop) << shift;
+            }
+            to[x] = result;
+        }
+        above.swap(current);
     }
 }
 

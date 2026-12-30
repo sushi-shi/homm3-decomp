@@ -11,6 +11,7 @@
 class bitmapBackedTextWidget;
 struct message;
 class bitmapBorder;
+class Bitmap16Bit;
 class Bitmap816;
 class CSprite;
 class hero;
@@ -43,6 +44,31 @@ enum ECombatPanelLayout {
 // The panel's height in each layout.
 i32 CombatPanelHeight(ECombatPanelLayout layout);
 
+// The battle queue's portraits: the town screen's 58 x 64 pictures of the
+// creatures, reduced to 37 x 39. Each is made when it is first shown and
+// kept as long as the panel.
+class TQueuePortraits {
+public:
+    enum {
+        WIDTH = 37,
+        HEIGHT = 39
+    };
+
+    TQueuePortraits();
+    ~TQueuePortraits();
+
+    // The creature's portrait; for an arrow tower the picture of the
+    // besieged town. NULL when there is none.
+    const Bitmap16Bit* Get(i32 creature);
+
+private:
+    TQueuePortraits(const TQueuePortraits&);
+    TQueuePortraits& operator=(const TQueuePortraits&);
+
+    std::vector<Bitmap16Bit*> m_creatures;
+    Bitmap16Bit* m_town;
+};
+
 // One place of the battle queue: a stack, with its portrait, its count on
 // its owner's colour (grey for neutral stacks) and a frame, or the start
 // of the next round with its number.
@@ -60,7 +86,8 @@ public:
         FRAME_OTHER
     };
 
-    TBattleQueueCell(i32 x, i32 y, i32 id);
+    // The cells of a panel share its portraits.
+    TBattleQueueCell(i32 x, i32 y, i32 id, TQueuePortraits* portraits);
     virtual ~TBattleQueueCell();
     virtual void Draw() const;
 
@@ -84,7 +111,7 @@ private:
     Bitmap816* m_ownerStrip;
     Bitmap816* m_neutralStrip;
     Bitmap816* m_frames[3];
-    CSprite* m_portraits;
+    TQueuePortraits* m_portraits;
 };
 
 // The combat controls and the placement bar share seven commands. Only
@@ -119,6 +146,7 @@ public:
     type_func_button* m_logScrollDownButton;
     // The battle queue, empty in the other layouts.
     std::vector<TBattleQueueCell*> m_queueCells;
+    TQueuePortraits m_queuePortraits;
 
     TCombatControlSubWindow(heroWindow* parent,
                             ECombatPanelLayout layout = COMBAT_PANEL_ORIGINAL);
