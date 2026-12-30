@@ -5,7 +5,6 @@ class armyGroup;
 struct type_point;
 namespace Era {
 void removeMix(const type_point& point, const type_point* movedTo);
-void mixDisposition(NewmapCell* cell, const type_point& point);
 bool mixedArmy(const armyGroup* army);
 bool bandRoster(const NewmapCell& cell,const type_point& point,armyGroup& group);
 int rememberBand(const NewmapCell& cell,const type_point& point,const armyGroup& group);

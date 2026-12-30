@@ -557,6 +557,10 @@ get("Hero", "worn", List(Ref("Piece")), "The artifacts the hero wears, by their 
 get("Hero", "pack", List(Ref("Piece")), "The artifacts in the backpack, from the first to the last.")
 get("Hero", "packRoom", INT, "Free places in the backpack.")
 command("Hero", "stow", [("artifact", INT)], "Put an artifact into the backpack. Refused if it is full.")
+get("Hero", "concealed", INT,
+    "For how many more days the other teams do not see the hero on the map, today included.")
+command("Hero", "conceal", [("days", INT)],
+        "Hide the hero from the other teams for so many days, today included. 0 ends it.")
 command("Hero", "afflict", [("kind", INT), ("value", INT), ("days", INT), ("more", BOOL)],
         "Lay one of the 65 timed blessings and curses on the hero. A second one of a kind renews the first, or adds to it "
         "with `more`.")

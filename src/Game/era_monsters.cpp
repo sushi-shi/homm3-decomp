@@ -111,24 +111,6 @@ int monsterGiftAt(const type_point& point)
     return item >= 0 && item < kNumArtifacts && akArtifactTraits[item].m_name ? item : -1;
 }
 
-void announceMonster(NewmapCell* cell, const type_point& point)
-{
-    if (!handles(onAdventureQuery))
-        return;
-    int id = monsterGiftAt(point);
-    if (id < 0 || !unitAvailable(cell->objectIndex))
-        return;
-    AdventureQuery e = {{{0}}};
-    e.purpose = QueryPurposeNotice;
-    e.band.count = cell->monster_info.qty;
-    strncpy(e.band.name, GetArmyName(TCreatureType(cell->objectIndex), e.band.count), sizeof(e.band.name) - 1);
-    strncpy(e.band.item, akArtifactTraits[id].m_name, sizeof(e.band.item) - 1);
-    AdventureQueryResult r = {0};
-    if (queryAdventure(e,r,NULL,*cell,point,giCurPlayer) && r.hint[0])
-        NormalDialog(r.hint, NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
-                     cell->objectIndex, RES_ARTIFACT, id, -1, 0, -1, 0);
-}
-
 static int g_hiringDiscount;
 
 Recruitment::Recruitment(const hero* who) : m_previous(g_hiringDiscount)

@@ -72,15 +72,9 @@ void startSiege(hero* attacker, const town* site)
         unsigned(veilBuilding()) < MAX_BUILDING_TYPE && site->HasBuilding(veilBuilding(), false) ? attacker : NULL;
 }
 
-void endSiege(hero* attacker, hero* defender)
+void endSiege()
 {
     g_intruder = NULL;
-    if (veil()) {
-        if (attacker)
-            store(CoverExpiry, attacker->id, 0);
-        if (defender)
-            store(CoverExpiry, defender->id, 0);
-    }
 }
 
 int siegePenalty(const hero* who)
@@ -88,9 +82,19 @@ int siegePenalty(const hero* who)
     return who && who == g_intruder ? veilMorale() : 0;
 }
 
+int concealedDays(const hero& who)
+{
+    return unsigned(who.id) < kNumHeroes ? max(0, read(CoverExpiry, who.id) - gpGame->get_current_turn()) : 0;
+}
+
+void conceal(hero& who, int days)
+{
+    store(CoverExpiry, who.id, days ? gpGame->get_current_turn() + days : 0);
+}
+
 bool covered(const hero* who)
 {
-    return veil() && who && read(CoverExpiry, who->id) > gpGame->get_current_turn();
+    return who && concealedDays(*who) > 0;
 }
 
 bool hiddenByCover(const hero* who, int observer)
@@ -105,7 +109,7 @@ bool hiddenByCover(const hero* who, int observer)
 
 bool hiddenVisitor(const NewmapCell* cell, int observer)
 {
-    return veil() && cell && cell->type == HERO && cell->extraInfo < kNumHeroes &&
+    return cell && cell->type == HERO && cell->extraInfo < kNumHeroes &&
            hiddenByCover(gpGame->GetHero(cell->GetHeroId()),observer);
 }
 
@@ -601,27 +605,15 @@ void addTown(const type_point& gate,int faction,int owner,const char* name,int g
     addTown(gate,setup);
 }
 
-bool offersFreeJoin(const hero* who, const NewmapCell& cell, const type_point& point)
-{
-    if (!who || cell.type != MONSTER || !handles(onAdventureQuery))
-        return true;
-    AdventureQuery e = {{{0}}};
-    AdventureQueryResult r = {0};
-    e.purpose = QueryPurposeJoin;
-    e.disposition = cell.monster_info.disposition;
-    return !queryAdventure(e,r,who,cell,point) || !r.blocked;
-}
-
 JoinPreview previewJoin(const hero* who, const NewmapCell& cell, const type_point& point)
 {
     // Match DoWanderingMonsterResult up to its offer, without applying
-    // Mixed Neutrals or Bargaining to the real troops on a right click.
+    // changes to the real troops on a right click.
     NewmapCell view = cell;
     if (plugins())
-        mixDisposition(&view, point);
+        view.monster_info.never_flee = standsGround(view, point);
     JoinPreview r;
-    r.free = offersFreeJoin(who,view,point);
-    bargainMonster(who, &view);
+    r.free = joinsFree(view, point, who);
     r.disposition = view.monster_info.disposition;
     r.neverFlee = view.monster_info.never_flee != 0;
     r.diplomacy = who ? diplomacy(*who) : 0;

@@ -191,7 +191,7 @@ static void look(const hero* h, NewmapCell* c, const type_point& point, Adventur
         break;
     case TRAINING_GROUNDS:
         e.item = RES_EXPERIENCE;
-        e.amount = int(h->GetExperienceBonusFactor()*adventureExperience(*h,*c,point,e.human != 0));
+        e.amount = int(h->GetExperienceBonusFactor()*adventureExperience(*h,*c));
         break;
     case POWER_SCHOOL:
         e.item = RES_PRIMARY_SKILL_POWER;

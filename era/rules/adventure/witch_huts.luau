@@ -2,45 +2,55 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
-local T = require("../api/text")
-local A = require("./site_offers")
-local Site = require("./site_codes")
+local W = require("../api/world")
+local words = require("../api/text").witch_huts
 
-local function witch(e: E.AdventureUse, r: E.AdventureUseResult)
-    local visit, lesson = e.offer.visit, e.offer.lesson
-    if visit.object ~= Site.witchHut or lesson.kind ~= "secondary" then return end
-    local text = T.witch_huts
-    local skill = lesson.name
-    A.picture(r.pictures[0], A.skill,
-        3 * lesson.topic + 2 + math.clamp(if lesson.mastery == 1 then 2 else lesson.mastery, 1, 3))
-    if lesson.mastery == 0 then
-        if lesson.full then
-            r.mode = "refuse"
-            r.text = text.full({skill = skill})
-            return
+local gold, picture = C.resource.gold, C.picture
+
+-- The second rank costs a fee. A person can also ask to forget the skill.
+-- True if the hero has learned a rank.
+local function teach(hero: W.Hero, owner: W.Player, human: boolean, skill: number): boolean
+    local ui, rank, name = W.ui, hero:skill(skill), G.name("skill", skill)
+    local pictures = {picture.skill, 3 * skill + 2 + math.clamp(if rank == 1 then 2 else rank, 1, 3)}
+    if rank == 0 then
+        if hero.freeSkills < 1 then
+            if human then ui:message(words.full({skill = name}), pictures) end
+            return false
         end
-        A.offer(r, "confirm").promote = true
-        r.options[0].again = true
-        r.text = text.basic({skill = skill})
-    elseif lesson.mastery == 1 then
+        if human and not ui:ask(words.basic({skill = name}), pictures) then return false end
+        hero:setSkill(skill, 1)
+        return true
+    elseif rank == 1 then
         local fee = G.measure("cost", 0)
-        A.picture(r.pictures[1], C.resource.gold, fee)
-        if visit.wallet.resources[C.resource.gold] < fee then
-            r.mode = "refuse"
-            r.text = text.poor({skill = skill, gold = fee})
-            return
+        table.insert(pictures, gold)
+        table.insert(pictures, fee)
+        if owner:resource(gold) < fee then
+            if human then ui:message(words.poor({skill = name, gold = fee}), pictures) end
+            return false
         end
-        local change = A.offer(r, "confirm")
-        change.promote = true
-        change.payment.change[C.resource.gold] = -fee
-        r.text = text.advanced({skill = skill, gold = fee})
-    elseif visit.human then
-        A.offer(r, "confirm").forgetSkill = true
-        r.text = text.forget({skill = skill})
-        r.options[0].after = text.removed({skill = skill})
-    else
-        r.mode = "refuse"
+        if human and not ui:ask(words.advanced({skill = name, gold = fee}), pictures) then return false end
+        owner:take(gold, fee)
+        hero:setSkill(skill, 2)
+        return true
+    elseif human and ui:ask(words.forget({skill = name}), pictures) then
+        hero:setSkill(skill, 0)
+        ui:message(words.removed({skill = name}), pictures)
     end
+    return false
 end
 
-return table.freeze({witch = witch})
+local function visit(e: E.Visiting, r: E.VisitingResult)
+    local hero, place = e.hero, e.object
+    local owner = if hero then hero.owner else nil
+    if not hero or not place or not owner or place.site ~= C.object.witchHut then return end
+    local skill = place.lesson
+    if skill < 0 then return end
+    r.handled = true
+    place:markKnown(owner)
+    -- Whoever learns the skill here can pay for the next rank at once.
+    local first = hero:skill(skill) == 0
+    if teach(hero, owner, e.human, skill) and first then teach(hero, owner, e.human, skill) end
+    if e.human then W.ui:refresh() end
+end
+
+return table.freeze({visit = visit})

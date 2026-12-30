@@ -101,13 +101,10 @@ local function strengths(_: E.MapPrepared, _r: E.MapPreparedResult)
     end
 end
 
-local function standGround(e: E.AdventureQuery, r: E.AdventureQueryResult)
-    local v = e.offer.visit
-    local band = if e.purpose == "disposition" then game:object(v.x, v.y, v.z) else nil
-    if not band or Left.lord:get(band) > 0 or e.disposition <= 0 or e.disposition > 10 then return end
-    r.handled = true
-    r.stay = true
-    r.mood = e.disposition
+local function standGround(e: E.ObjectNumber, r: E.ObjectNumberResult)
+    local band = e.object
+    if band.custom or not band.grows or Left.lord:get(band) > 0 or band.mood <= 0 or band.mood > 10 then return end
+    r.value = 1
 end
 
 -- The rule sees the size after a week's growth before the limit of 4,000,

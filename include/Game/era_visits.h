@@ -54,7 +54,7 @@ class AdventureVisit {
     AdventureVisit(const AdventureVisit&);
     AdventureVisit& operator=(const AdventureVisit&);
     bool same(const NewmapCell& cell) const;
-    bool offer(const Listener* again);
+    bool offer();
     bool commit(const Listener& listener, const AdventureOffer& offer, const int* memory,
                 const AdventureChange& change, const AdventureUse* use = 0);
 public:
@@ -85,7 +85,7 @@ public:
 bool quoteAdventure(AdventureGoods& out, const hero& h, const NewmapCell& cell, const type_point& point,
                     bool human, int origin = 0, bool follow = false);
 void priceApproach(hero& h, NewmapCell& cell, const type_point& point, bool human, int origin, bool follow);
-int adventureExperience(const hero& visitor, const NewmapCell& cell, const type_point& point, bool human);
+int adventureExperience(const hero& visitor, const NewmapCell& cell);
 // Lightweight quotes and previews can supply their own visit snapshot.
 bool answerQuery(const AdventureQuery& e, AdventureQueryResult& r);
 bool queryAdventure(AdventureQuery& e, AdventureQueryResult& r, const hero* visitor,
@@ -93,7 +93,6 @@ bool queryAdventure(AdventureQuery& e, AdventureQueryResult& r, const hero* visi
 // Map and AI checks can be silent. A town can have no visiting hero.
 bool adventureBlocked(AdventureQuery& e, int player, const hero* visitor, bool notify, Wog::Message fallback);
 i32 adventureValue(const hero& visitor, const NewmapCell& cell, const type_point& point);
-bool hutPopup(const hero* visitor, const NewmapCell* cell, const type_point& point, int observer);
 void adventureHint(const hero* visitor, const NewmapCell* cell, const type_point& point, bool popup, int observer = -1);
 }
 

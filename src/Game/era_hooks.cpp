@@ -187,11 +187,11 @@ WeekNews weekAnnounced(int player, const char* text)
     return news;
 }
 
-static int numberOf(const type_point& at, int what, int id, int value, int base)
+static int numberOf(const type_point& at, int what, int id, int value, int base, const hero* who = NULL)
 {
     if (!handles(onObjectNumber))
         return value;
-    ObjectNumber e = { what, square(at), id, base };
+    ObjectNumber e = { what, square(at), who && inPlay(*who) ? int(who->id) : -1, id, base };
     ObjectNumberResult r = { value };
     return emit(e, r) ? r.value : value;
 }
@@ -205,6 +205,17 @@ int bandGrowth(const type_point& at, int creature, int grown, int size)
 {
     const int value = numberOf(at, ObjectNumberGrowth, creature, size, grown);
     return value > 0 ? value : size;
+}
+
+bool standsGround(const NewmapCell& band, const type_point& at)
+{
+    const int base = band.monster_info.never_flee != 0;
+    return numberOf(at, ObjectNumberSteadfast, band.objectIndex, base, base) != 0;
+}
+
+bool joinsFree(const NewmapCell& band, const type_point& at, const hero* who)
+{
+    return !who || band.type != MONSTER || numberOf(at, ObjectNumberJoins, band.objectIndex, 1, 1, who) != 0;
 }
 
 void weekStarted()

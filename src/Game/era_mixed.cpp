@@ -178,25 +178,6 @@ void reinforceBand(NewmapCell& cell,const type_point& p,int weeklyCount)
         setBandSize(cell,p,next);
 }
 
-void mixDisposition(NewmapCell* cell,const type_point& p)
-{
-    if (!handles(onAdventureQuery) || cell->IsCustomized() || cell->monster_info.dont_grow)
-        return;
-    AdventureQuery e={{{0}}};
-    e.purpose=QueryPurposeDisposition;
-    e.offer.visit.object=MONSTER;
-    e.offer.visit.subtype=cell->objectIndex;
-    e.offer.visit.x=p.x;
-    e.offer.visit.y=p.y;
-    e.offer.visit.z=p.z;
-    e.offer.visit.hero=-1;
-    e.band.count=cell->monster_info.qty;
-    e.disposition=monsterMood(*cell);
-    AdventureQueryResult r={0};
-    if (answerQuery(e,r) && r.stay)
-        cell->monster_info.never_flee=1;
-}
-
 bool mixedArmy(const armyGroup* army)
 {
     return army && army==defenders;

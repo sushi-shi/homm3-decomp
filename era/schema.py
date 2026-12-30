@@ -589,8 +589,10 @@ event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=int
 # a day, of the resource "id". "growth" is the size of a band after a new
 # week: "id" is the creature, "base" what the band has grown to, and "value"
 # starts as what the game makes of it, never more than 4,000 for the first time.
-objectNumber = Choice("yield growth")
-event("ObjectNumber", dict(what=objectNumber, object=Ref("Object", always=True), id=integer, base=integer),
+# "steadfast" is 1 for a band that never flees, and "joins" is 1 if a band may
+# join "hero" for nothing.
+objectNumber = Choice("yield growth steadfast joins")
+event("ObjectNumber", dict(what=objectNumber, object=Ref("Object", always=True), hero=Ref("Hero"), id=integer, base=integer),
       dict(value=integer), preview=True)
 # The computer asks what a visit is worth to its hero. "value" and the result
 # start as the game's own estimate. At zero the hero does not go there.
@@ -1157,15 +1159,10 @@ adventure = record("Adventure", object=integer, subtype=integer, x=integer, y=in
                    origin=visitOrigin, human=bool, hero=integer, level=integer,
                    day=integer, week=integer, wallet=wallet, army=Array(troopSlot,7))
 lesson = record("AdventureSpell", id=Range(-1,69), level=integer, known=bool, value=integer, name=Text(96))
-lessonKind = Choice("none secondary")
-siteLesson = record("SiteLesson", kind=lessonKind, topic=Range(-1,69), name=Text(128),
-                    mastery=mastery, full=bool, human=bool)
 adventureOffer = record("AdventureOffer", visit=adventure, used=bool, book=bool, wisdom=integer,
-                        lesson=siteLesson,
-                        seen=bool, known=bool, remaining=stat,
                         spells=Array(lesson,2), primary=Array(integer,4), experienceFactor=integer,
                         experienceIncrement=integer, experienceValue=integer, goldValue=integer)
-adventureMark = Choice("none seen used today pickup weekly")
+adventureMark = Choice("none seen used today pickup")
 goodsKind = Choice("none chest pile fire bank")
 adventureGoods = record("AdventureGoods", kind=goodsKind, resource=Range(-1,7),
                         original=stock, quantity=stock, limit=stock, unit=integer,
@@ -1182,11 +1179,10 @@ visitStack = record("VisitStack", kind=visitOperation, unit=creatureId, count=wr
 adventureChange = record("AdventureChange", payment=resourceDelta, army=Array(visitStack,7),
                          memory=memoryEdits, teach=Choice("none first second"), take=bool,
                          mark=adventureMark, primary=Array(Range(0,127),4),
-                         promote=bool, forgetSkill=bool,
-                         duration=Range(0,7), harvest=harvestChange,
+                         harvest=harvestChange,
                          experience=stock, mana=Range(0,32767))
 adventureOption = record("AdventureOption", id=Range(0,255), change=adventureChange,
-                         proceed=bool, again=bool, after=Text(400), denied=Text(256), receipt=picture)
+                         proceed=bool, after=Text(400), denied=Text(256), receipt=picture)
 adventureMode = Choice("pass normal refuse give confirm choose select cards")
 adventureOutcome = Choice("normal refused cancelled accepted")
 entryTask = Choice("none monsters deliver")
@@ -1231,14 +1227,12 @@ adventureAccess = record("AdventureAccess", fates=Array(bool,63), haunted=bool, 
                          garrison=bool, destroyed=integer, destroyer=integer, duration=integer)
 dwellingView = record("DwellingView", site=Text(100), owner=integer, ally=bool, ownerName=Text(96),
                       heroOnSite=bool, recruits=Array(gift,4))
-band = record("AdventureBand", count=stock, name=Text(96), item=Text(128))
-queryPurpose = Choice("value hint popup experience access join terms upgrade disposition notice")
+queryPurpose = Choice("value hint popup access upgrade")
 event("AdventureQuery", dict(offer=adventureOffer, purpose=queryPurpose, hint=Text(512), access=adventureAccess,
-                             stock=dwellingView, disposition=integer,
-                             mastery=mastery, artifacts=Range(0,3), band=band,
+                             stock=dwellingView,
                              upgrades=Array(creatureId,7), difficulty=integer, discount=Range(0,90)),
-      dict(handled=bool, value=integer, hint=Text(512), picture=picture, blocked=bool, mood=Range(0,31),
-           stay=bool, upgrades=Array(bool,7)), query=True)
+      dict(handled=bool, value=integer, hint=Text(512), picture=picture, blocked=bool,
+           upgrades=Array(bool,7)), query=True)
 
 # The level counts from 0. Only the trainer counts from 1, as the scripts do.
 companion = record("Commander", status=Choice("absent alive dead"), faction=Range(0,8),
@@ -1820,7 +1814,6 @@ def choice_prefixes():
                            ("SiteStage", siteStage), ("SiteAction", siteAction), ("SiteQuality", siteQuality),
                            ("Hidden", nightKind),
                            
-                           ("Subject", lessonKind),
                            ("EquipmentPhase", equipmentPhase), ("EquipmentRank", equipmentRank),
                            ("ItemGain", itemGain),
                            ("TownNumber", townNumber),

@@ -1,42 +1,55 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
-local T = require("../api/text")
-local Site = require("./site_codes")
-local A = require("./site_offers")
-local necropolis, coverBuilding = 4, 17
+local Site = require("../api/site")
+local State = require("../api/state")
+local W = require("../api/world")
+local words = require("../api/text").cover_of_darkness
+
+local days = 2
+-- The building of a Necropolis that spreads the darkness.
+local necropolis, shroudGenerator = 4, 17
+
+-- The week in which a site was last drawn on. The players who have been
+-- there, a bit for each, know whether it has recovered.
+local spent = State.object("cover_of_darkness.week")
+local known = State.object("cover_of_darkness.known")
+-- A player who has been to any of them knows what they are.
+local learned = State.player("cover_of_darkness.learned")
 
 local function shroud(e: E.Description, r: E.DescriptionResult)
-    if e.kind == "building" and e.id == necropolis and e.subject == coverBuilding then
-        r.text = T.cover_of_darkness.morale()
-    end
+    if e.kind == "building" and e.id == necropolis and e.subject == shroudGenerator then r.text = words.morale() end
 end
 
-local function shelter(e: E.AdventureUse, r: E.AdventureUseResult)
-    local site = e.offer
-    if site.visit.object ~= Site.cover then return end
-    local change = A.offer(r, "give")
-    change.mark = "weekly"
-    if site.used then
-        r.text = T.cover_of_darkness.spent()
-    elseif site.remaining >= 2 then
-        r.text = T.cover_of_darkness.alreadyHidden()
-    else
-        change.duration = 2
-        r.text = T.cover_of_darkness.concealed()
-    end
-end
-
-local function hint(e: E.AdventureQuery, r: E.AdventureQueryResult)
-    local site = e.offer
-    if site.visit.object ~= Site.cover or (e.purpose ~= "hint" and e.purpose ~= "popup") then return end
-    local cover = T.cover_of_darkness
-    local text = if not site.known then cover.name()
-        elseif e.purpose == "popup" then cover.description() else cover.hint()
-    if site.seen then
-        text ..= " " .. (if site.used then cover.used() else cover.available())
-    end
+local function visit(e: E.Visiting, r: E.VisitingResult)
+    local hero, place = e.hero, e.object
+    local owner = if hero then hero.owner else nil
+    if not hero or not place or not owner or place.site ~= C.object.coverOfDarkness then return end
     r.handled = true
-    r.hint = text
+    known:set(place, bit32.bor(known:get(place), bit32.lshift(1, owner.color)))
+    learned:mark(owner, true)
+    local text = words.concealed()
+    if spent:get(place) == Site.week() then text = words.spent()
+    elseif hero.concealed >= days then text = words.alreadyHidden()
+    else
+        spent:set(place, Site.week())
+        hero:conceal(days)
+    end
+    if e.human then W.ui:message(text) end
 end
 
-return table.freeze({ shroud = shroud, shelter = shelter, hint = hint })
+local function look(e: E.Looking, r: E.LookingResult)
+    local place, player = e.object, e.player
+    if not place or not player or place.site ~= C.object.coverOfDarkness or e.label then return end
+    r.text = if not learned:on(player) then words.name() elseif e.popup then words.description() else words.hint()
+    if bit32.btest(known:get(place), bit32.lshift(1, player.color)) then
+        r.text ..= " " .. (if spent:get(place) == Site.week() then words.used() else words.available())
+    end
+end
+
+-- A battle ends the concealment.
+local function reveal(e: E.HeroFought, _: E.HeroFoughtResult)
+    if e.hero.concealed > 0 then e.hero:conceal(0) end
+end
+
+return table.freeze({shroud = shroud, visit = visit, look = look, reveal = reveal})

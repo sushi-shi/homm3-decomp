@@ -6338,8 +6338,6 @@ void advManager::QuickInfo(i32 cellX, i32 cellY, i32 z)
                 set_windmill_help_text(gText, testCell, "\n\n");
                 break;
             case WITCH_HUT:
-                if (Era::hutPopup(currHero, testCell, map_point, iPlayer))
-                    return;
                 set_witch_hut_help_text(gText, currHero, testCell,
                                         "\n", "\n\n");
                 break;

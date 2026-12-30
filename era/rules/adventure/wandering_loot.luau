@@ -6,14 +6,13 @@ local C = require("../api/catalog")
 local Site = require("./site_codes")
 local A = require("./site_offers")
 local W = require("../api/world")
+local words = require("../api/text").monster_artifacts
 local Left = require("../world/left_behind")
 
-local function hiring(e: E.AdventureQuery, r: E.AdventureQueryResult)
-    if e.purpose ~= "join" or e.offer.visit.object ~= Site.monster then return end
-    r.handled = true
-    local v = e.offer.visit
-    local player = W.game:player(v.wallet.player)
-    r.blocked = not Left.belongs(W.game:object(v.x, v.y, v.z), player)
+-- Only a band that the visitor's own side left behind joins for nothing.
+local function joins(e: E.ObjectNumber, r: E.ObjectNumberResult)
+    local hero = e.hero
+    if hero and not Left.belongs(e.object, hero.owner) then r.value = 0 end
 end
 
 local function scan(e: E.MapScan, r: E.MapScanResult)
@@ -43,13 +42,15 @@ local function equip(e: E.MapSite, r: E.MapSiteResult)
         elseif price >= 3000 then "minor" else "treasure"
 end
 
-local function advertise(e: E.AdventureQuery, r: E.AdventureQueryResult)
-    local band = e.band
-    if e.purpose ~= "notice" or e.offer.visit.object ~= Site.monster or not e.offer.visit.human or band.item == "" then return end
-    r.handled = true
-    local loot = T.monster_artifacts
-    r.hint = if band.count == 1 then loot.carrier({creature = band.name, item = band.item})
-        else loot.band({creatures = band.name, item = band.item})
+-- A person hears of the treasure that a band carries.
+local function advertise(e: E.Visiting, _: E.VisitingResult)
+    local band = e.object
+    if not e.human or not band or band.site ~= C.object.monster or band.custom or band.artifact < 0 then return end
+    local item = G.name("artifact", band.artifact)
+    W.ui:message(if band.amount == 1
+            then words.carrier({creature = G.name("unit", band.subtype), item = item})
+            else words.band({creatures = G.name("units", band.subtype), item = item}),
+        {C.picture.creature, band.subtype, C.picture.artifact, band.artifact})
 end
 
 -- Offer a held prize before the visitor can start another encounter.
@@ -70,4 +71,4 @@ local function spoils(e: E.AdventureEnd, r: E.AdventureEndResult)
     end
 end
 
-return table.freeze({ hiring = hiring, scan = scan, equip = equip, advertise = advertise, deliver = deliver, spoils = spoils })
+return table.freeze({ joins = joins, scan = scan, equip = equip, advertise = advertise, deliver = deliver, spoils = spoils })

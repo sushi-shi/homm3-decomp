@@ -15,8 +15,9 @@
     "definitions": {"rules": {"veil": true, "veilMorale": 1, "veilTown": 4, "veilBuilding": 17, "disguiseUnit": 155, "disguiseComputer": 3}},
     "events": {
       "Description": "veil_visits.shroud",
-      "AdventureUse": "veil_visits.shelter",
-      "AdventureQuery": "veil_visits.hint"
+      "Visiting": "veil_visits.visit",
+      "Looking": "veil_visits.look",
+      "HeroFought": "veil_visits.reveal"
     }
   },
   "divest_dwellings": {
@@ -59,7 +60,7 @@
     "events": {
       "MapScan": "wandering_loot.scan",
       "MapSite": "wandering_loot.equip",
-      "AdventureQuery": "wandering_loot.advertise",
+      "Visiting": {"rule": "wandering_loot.advertise", "priority": 100},
       "AdventureEnter": {"rule": "wandering_loot.deliver", "priority": 1000},
       "AdventureEnd": "wandering_loot.spoils"
     },
@@ -182,7 +183,7 @@
   },
   "no_free_joining": {
     "description": "Wandering troops may offer paid service. Only troops left behind by your own player can join you for free.",
-    "events": {"AdventureQuery": "wandering_loot.hiring"}
+    "events": {"ObjectNumber": {"rule": "wandering_loot.joins", "when": {"what": "joins"}}}
   },
   "obelisk_runes": {
     "description": "Obelisks carry a random allowed adventure spell. After viewing the puzzle, cast it for free. Right-click a visited obelisk to see its rune.",
@@ -217,7 +218,7 @@
       "forget": "Ask the witch to erase {skill}? You will lose every rank and free a skill slot.",
       "removed": "The witch has removed {skill}."
     },
-    "events": {"AdventureUse": "witch_huts.witch"},
+    "events": {"Visiting": "witch_huts.visit"},
     "attributes": ["cost"],
     "bindings": [
       {"name":"advanced","term":{"op":"add","n":3000},"at":[{"on":"attribute","stat":"cost"}]}

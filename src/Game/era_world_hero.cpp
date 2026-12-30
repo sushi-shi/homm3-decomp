@@ -750,6 +750,16 @@ int heroAfflicted(hero& self, Call& c)
     return number(c, fated(&self, c.args[0]));
 }
 
+int heroConcealed(hero& self, Call& c) { return number(c, concealedDays(self)); }
+
+int heroConceal(hero& self, Call& c)
+{
+    if (c.args[0] < 0 || c.args[0] > 10000)
+        return fault(c, "a number of days from 0 to 10000");
+    conceal(self, c.args[0]);
+    return Done;
+}
+
 int heroAfflict(hero& self, Call& c)
 {
     if (c.args[0] <= 0 || c.args[0] >= FateKinds || c.args[2] <= 0)

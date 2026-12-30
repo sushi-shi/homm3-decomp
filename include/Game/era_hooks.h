@@ -69,6 +69,9 @@ int victoryExperience(const hero& who, const hero* foe, bool attacker, bool work
 // The size of a band after a week. `grown` may pass the 4,000 at which the
 // game stops, and `size` is what it makes of that.
 int bandGrowth(const type_point& at, int creature, int grown, int size);
+// Whether a band never flees, and whether it may join this hero for nothing.
+bool standsGround(const NewmapCell& band, const type_point& at);
+bool joinsFree(const NewmapCell& band, const type_point& at, const hero* who);
 // The status bar or the right-click text of a map object, for the rules
 // to extend. `text` is the game's own, with room for `size` bytes.
 struct Glance {

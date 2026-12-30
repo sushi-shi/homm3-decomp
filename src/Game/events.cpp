@@ -2710,7 +2710,7 @@ void advManager::DoEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
     }
 
     i32 amount = static_cast<i32>(current_hero->GetExperienceBonusFactor()
-                                  * Era::adventureExperience(*current_hero, *cell, point, human_player));
+                                  * Era::adventureExperience(*current_hero, *cell));
     if (human_player)
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_TRAINING_GROUNDS],
                      NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
@@ -3199,13 +3199,10 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     iMonType = cell->GetCreatureType();
     i32 iNumTroops = cell->monster_info.qty;
     float strengthRatio;
-    Era::mixDisposition(cell, point);
+    cell->monster_info.never_flee = Era::standsGround(*cell, point);
     const bool mayJoin = Era::acceptsFollowers(current_hero, human_player);
-    const bool freeJoin = mayJoin && Era::offersFreeJoin(current_hero, *cell, point);
-    Era::bargainMonster(current_hero, cell);
+    const bool freeJoin = mayJoin && Era::joinsFree(*cell, point, current_hero);
     i32 creature_join_value = cell->monster_info.disposition;
-    if (human_player)
-        Era::announceMonster(cell, point);
     i32 heroStrength;
     i32 monsterStrength;
     i16 like_modifier;
@@ -5547,7 +5544,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
 combatFinished:
     ruleBattle.settle();
     loans.end();
-    Era::endSiege(leftHero, rightHero);
+    Era::endSiege();
     const i32 iWinner = gpCombatManager->winner;
     const bool retreated = gbRetreatWin, surrendered = gbSurrenderWin;
     Era::Rules::battleExit(point, leftHero, retreated, surrendered);

@@ -52,12 +52,13 @@ int veilBuilding();
 void disguiseHeroes();
 int veilMorale();
 bool covered(const hero* who);
+int concealedDays(const hero& who);
+void conceal(hero& who, int days);
 bool hiddenByCover(const hero* who, int observer);
 bool hiddenVisitor(const NewmapCell* cell, int observer);
 void startSiege(hero* attacker, const town* site);
-void endSiege(hero* attacker, hero* defender);
+void endSiege();
 int siegePenalty(const hero* who);
-bool offersFreeJoin(const hero* who, const NewmapCell& cell, const type_point& point);
 struct JoinPreview {
     int disposition, diplomacy;
     bool free, neverFlee;

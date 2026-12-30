@@ -71,7 +71,7 @@
   },
   "relentless_bands": {
     "description": "Ordinary roaming troops start more hostile and stand their ground when outnumbered. Friendly troops and troops left by heroes keep their orders.",
-    "events": {"AdventureQuery": "wandering_bands.standGround"}
+    "events": {"ObjectNumber": {"rule": "wandering_bands.standGround", "when": {"what": "steadfast"}}}
   },
   "mixed_neutrals": {
     "description": "Wandering monsters recruit allies into two to seven stacks of similar total strength. The same troops appear in reports, fight and join. Survivors keep their identities and numbers.",
