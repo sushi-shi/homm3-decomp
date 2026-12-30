@@ -238,7 +238,7 @@ what the file is, judged by its content and not by its name:
 
 | Kind | Files | Lines | What it is |
 | --- | --- | --- | --- |
-| general | 71 | 24,787 | The hooks, the members of the handles, saved fields, limits |
+| general | 71 | 24,788 | The hooks, the members of the handles, saved fields, limits |
 | feature | 54 | 21,667 | Windows, help, translation, the map generator, developer tools |
 | mechanic | 9 | 2,707 | Gameplay that by [PORTING.md](PORTING.md) should be a rule |
 

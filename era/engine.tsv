@@ -14,7 +14,7 @@ era_battle_keys.cpp	138	feature	Keys that finish a battle or let the computer fi
 era_battle_log.cpp	85	feature	The window with the lines of a battle.
 era_battle_panel.cpp	382	feature	The panel of a stack beside the field.
 era_beasts.cpp	163	mechanic	The darkness around Darkness Dragons and Nagash and its price in spell points, the Messengers that change with the day, and the message about silent towers. `TurnStarted` and `Stepping` with `player:shroud`, and `Visiting` with `object:populate` and `object.guards`, can carry the first two. The message needs a hook for a tower that does not shoot. A third of the file only moves what a band carries.
-era_before_battle.cpp	437	general	`Engaging`, and a saved game before each battle.
+era_before_battle.cpp	438	general	`Engaging`, and a saved game before each battle.
 era_buttons.cpp	371	general	The buttons that rules add to a screen.
 era_calendar.cpp	368	general	What a week adds to creatures, the news of a week, and free entries of the map for `square:place`.
 era_career.cpp	332	general	Two ranks above Expert, the numbers of the skills and the choice of a level that has them.

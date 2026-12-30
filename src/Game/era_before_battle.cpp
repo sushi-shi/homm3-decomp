@@ -10,6 +10,7 @@
 #include "era_settings.h"
 #include "era_repairs.h"
 #include "era_actor.h"
+#include "bridge.h"
 #include "battle_turns.h"
 #include "era_window.h"
 #include "game.h"
