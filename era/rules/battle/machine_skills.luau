@@ -101,8 +101,9 @@ local function repairs(e: E.HeroFought, _: E.HeroFoughtResult)
         local time = G.measure("duration", 200, {rank = points, high = 1000000})
         if player.human and not player:ask(T.field_repairs.offer({
             gold = fee, hero = hero.name, machine = kept.name, movement = time,
-        }), {C.picture.creature, machine.unit, C.picture.gold, -fee}) then continue end
+        }), {C.picture.creature, machine.unit, C.picture.gold, fee}) then continue end
         if player:take(gold, fee) and hero:equip(machine.item) then hero.movement = math.max(0, hero.movement - time) end
+        W.ui:refresh()
     end
 end
 

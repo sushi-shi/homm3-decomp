@@ -339,7 +339,8 @@ bool validDialogPicture(int kind, int number)
     if (kind == RES_ARTIFACT)
         return unsigned(number) < kNumArtifactTypes;
     if (kind == RES_MONSTER)
-        return unitAvailable(number & 0xffff);
+        return unitAvailable(number & 0xffff) ||
+            ((number & 0xffff) >= eCreatureCatapult && (number & 0xffff) <= eCreatureAmmoCart);
     if (kind == RES_SECONDARY_SKILL)
         return number >= 3 && number < 3 + 3 * kNumSecSkills;
     if (kind == RES_MANA)
