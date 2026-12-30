@@ -979,9 +979,8 @@ void advManager::DoEventIdol(hero* current_hero, NewmapCell* cell,
     } else {
         if (gpGame->day == DAY_OF_WEEK_SUNDAY) {
             if (human_player)
-                NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
-                             NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                             RES_GOOD_LUCK, 0, RES_GOOD_MORALE, 0);
+                ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
+                              RES_GOOD_LUCK, 0, RES_GOOD_MORALE, 0);
             current_hero->luckBonus++;
             current_hero->moraleBonus++;
             current_hero->flags |= hero::HERO_FLAG_IDOL_LUCK;
@@ -994,9 +993,8 @@ void advManager::DoEventIdol(hero* current_hero, NewmapCell* cell,
             current_hero->flags |= hero::HERO_FLAG_IDOL_LUCK;
         } else {
             if (human_player)
-                NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
-                             NORMAL_DIALOG_DEFAULT, DIALOG_CENTER, DIALOG_CENTER,
-                             RES_GOOD_MORALE, 0);
+                ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_IDOL],
+                              RES_GOOD_MORALE, 0);
             current_hero->moraleBonus++;
             current_hero->flags |= hero::HERO_FLAG_IDOL_MORALE;
         }

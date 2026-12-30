@@ -37,8 +37,8 @@ waiting, which join for free, so the question still matters), and so do
 the Refugee Camp and the War Machine Factory. The recruit windows can be
 closed without buying, as before. The battle's tactics hint is not shown
 either. Messages that HD leaves as dialogs stay dialogs: treasure chests
-and other choices, Scholars, the Idol of Fortune except on odd weekdays,
-map events, the Eye and Hut of Magi, and the like.
+and other choices, Scholars, map events, the Eye and Hut of Magi, and the
+like.
 
 Nothing here changes what a visit does: the panel only replaces the
 dialog, and the setting is not saved in games or sent to other players.
