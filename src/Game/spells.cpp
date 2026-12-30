@@ -199,16 +199,18 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     giNextActionGridIndex = INVALID_HEX_INDEX;
     giNextActionGridIndex2 = INVALID_HEX_INDEX;
 
-    // Retail bug: a Faerie Dragon can get here without a hero, for example
-    // in the garrison of a town. There is no hero to ask, and the game
-    // crashes.
+    // A Faerie Dragon can get here without a hero, for example in the
+    // garrison of a town. The original asked the missing hero for the
+    // skill and crashed; the HD edition takes it as advanced. The spells a
+    // dragon casts come out the same with either skill.
 #if HOMM3_FIX_BUGS
     TSkillMastery mastery = eMasteryNone;
     if (Heroes[currControl])
         mastery = Heroes[currControl]->get_spell_level(spellToCast, m_magicTerrain);
 #else
-    TSkillMastery mastery = Heroes[currControl]->get_spell_level(spellToCast,
-                                                        m_magicTerrain);
+    TSkillMastery mastery = eMasteryAdvanced;
+    if (Heroes[currControl])
+        mastery = Heroes[currControl]->get_spell_level(spellToCast, m_magicTerrain);
 #endif
     switch (spellToCast) {
     case eSpellQuicksand:
