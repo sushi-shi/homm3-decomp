@@ -283,6 +283,7 @@ local function loot(e: E.Visited, _: E.VisitedResult)
     if second >= 0 then owner:give(second, more) end
     owner:give(material.gold, gold)
     if artifact >= 0 then hero:equip(artifact) end
+    if e.human then W.ui:refresh() end
 end
 
 return table.freeze({

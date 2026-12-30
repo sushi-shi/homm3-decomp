@@ -380,6 +380,7 @@ local function study(e: E.Visited, _: E.VisitedResult)
     end
     local id = lessons[choice]
     if owner:take(R.gold, price) and hero:setSkill(id, 2) then
+        ui:refresh()
         ui:message(words.learned({skill = G.name("skill", id)}), {20, 3 * (id + 1) + 1})
     end
 end
