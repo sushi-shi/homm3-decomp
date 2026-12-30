@@ -128,6 +128,9 @@ static void ColorizeTable(TColor* table, const TPaletteChannels& mask,
     }
 }
 
+// What AdjustTable gets for an adjustment it is not asked to make.
+static const float NOT_READ = 0.0f;
+
 // Adjust saturation before brightness, each only where asked. The hue
 // moves along the shorter arc around the color wheel.
 template <class TColor>
@@ -409,6 +412,7 @@ void TPalette16::ConvertRGBQUADto16(const tagRGBQUAD* quad, i32 rbits,
 // works on 8 bits a channel.
 TPaletteChannels TPalette16::DisplayChannels()
 {
+    // A 16-bit color has no fixed bits.
     TPaletteChannels channels = { red_mask, green_mask, blue_mask, 0 };
     return channels;
 }
@@ -427,25 +431,25 @@ void TPalette16::Colorize(float hue, float saturation)
 
 void TPalette16::AdjustHue(float hue, float amount)
 {
-    AdjustTable(Palette, DisplayChannels(), hue, amount, 0.0f, 0.0f,
+    AdjustTable(Palette, DisplayChannels(), hue, amount, NOT_READ, NOT_READ,
                 true, false, false);
-    AdjustTable(Palette32, kChannels32, hue, amount, 0.0f, 0.0f,
+    AdjustTable(Palette32, kChannels32, hue, amount, NOT_READ, NOT_READ,
                 true, false, false);
 }
 
 void TPalette16::AdjustSaturation(float amount)
 {
-    AdjustTable(Palette, DisplayChannels(), 0.0f, 0.0f, amount, 0.0f,
+    AdjustTable(Palette, DisplayChannels(), NOT_READ, NOT_READ, amount, NOT_READ,
                 false, true, false);
-    AdjustTable(Palette32, kChannels32, 0.0f, 0.0f, amount, 0.0f,
+    AdjustTable(Palette32, kChannels32, NOT_READ, NOT_READ, amount, NOT_READ,
                 false, true, false);
 }
 
 void TPalette16::AdjustValue(float amount)
 {
-    AdjustTable(Palette, DisplayChannels(), 0.0f, 0.0f, 0.0f, amount,
+    AdjustTable(Palette, DisplayChannels(), NOT_READ, NOT_READ, NOT_READ, amount,
                 false, false, true);
-    AdjustTable(Palette32, kChannels32, 0.0f, 0.0f, 0.0f, amount,
+    AdjustTable(Palette32, kChannels32, NOT_READ, NOT_READ, NOT_READ, amount,
                 false, false, true);
 }
 
