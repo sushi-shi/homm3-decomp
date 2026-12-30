@@ -33,6 +33,7 @@ enum EOverviewFlaggableAction {
 // position within its *_COUNT_FIRST_ID group as its icon has in the
 // preceding group.
 enum EOverviewIconId {
+    OVERVIEW_BACKGROUND_ID = 0,
     // Four strip controls and a command that closes the dialog.
     // No known button sets the close command.
     OVERVIEW_FLAGGABLE_HOME_ID = 12,

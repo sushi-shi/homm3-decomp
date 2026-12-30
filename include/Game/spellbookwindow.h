@@ -78,6 +78,10 @@ public:
     };
 
     enum { NWIDGETS = 51, SPELLS_PER_PAGE = 12 };
+    // The left and the right side of the open book. A slot has the
+    // picture of the spell's level, the spell's icon and its name.
+    enum { BOOK_SIDES = 2, WIDGETS_PER_SLOT = 3 };
+    enum { NO_SPELL_SLOT = -1 };
     // The HD book's slots, numbered past the other widgets.
     enum {
         HD_SPELLS_PER_PAGE = 24,
@@ -181,7 +185,7 @@ private:
     void DisplayNewSchool(i32 position);
     static const TLayout& ChooseLayout();
     i32 SpellsPerPage() const;
-    // The slot of a spell icon widget, or -1.
+    // The slot of a spell icon widget, or NO_SPELL_SLOT.
     i32 SpellSlot(i32 id) const;
     // A page or school change shows the page turning.
     bool AnimatesPages() const;

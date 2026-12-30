@@ -138,9 +138,9 @@ struct TSpellbookWindow::TLayout {
     // between them; the name sits under the icon.
     i32 columns;
     i32 rows;
-    i32 spellLeft[2];
+    i32 spellLeft[BOOK_SIDES];
     i32 spellTop;
-    i32 nameLeft[2];
+    i32 nameLeft[BOOK_SIDES];
     i32 nameTop;
     i32 nameWidth;
     i32 columnStep;
@@ -201,22 +201,24 @@ const TSpellbookWindow::TLayout& TSpellbookWindow::ChooseLayout()
 // for both round the canvas.
 static u32 SpellbookWindowType(const TSpellbookWindow::TLayout& layout)
 {
-    if (&layout == &kHDBook && gScreen.width >= LAYOUT_WIDTH + 17
-        && gScreen.height >= LAYOUT_HEIGHT + 17)
+    const i32 roomForBoth = 2 * TScreenGeometry::SCREEN_FRAME_WIDTH
+        + heroWindow::DropShadowXOffset + 1;
+    if (&layout == &kHDBook && gScreen.width >= LAYOUT_WIDTH + roomForBoth
+        && gScreen.height >= LAYOUT_HEIGHT + roomForBoth)
         return layout.type | heroWindow::FRAMED | heroWindow::DROP_SHADOW;
     return layout.type;
 }
 
 i32 TSpellbookWindow::SpellsPerPage() const
 {
-    return 2 * m_layout.columns * m_layout.rows;
+    return BOOK_SIDES * m_layout.columns * m_layout.rows;
 }
 
 i32 TSpellbookWindow::SpellSlot(i32 id) const
 {
     if (id >= m_layout.firstSpellId && id < m_layout.firstSpellId + SpellsPerPage())
         return id - m_layout.firstSpellId;
-    return -1;
+    return NO_SPELL_SLOT;
 }
 
 bool TSpellbookWindow::AnimatesPages() const
@@ -243,7 +245,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     }
     g_spellbook = this;
 
-    Widgets.reserve(NWIDGETS + 3 * (SpellsPerPage() - SPELLS_PER_PAGE));
+    Widgets.reserve(NWIDGETS + WIDGETS_PER_SLOT * (SpellsPerPage() - SPELLS_PER_PAGE));
 
     bitmapBorder* const background = new bitmapBorder(
         0, 0, m_layout.width, m_layout.height, BACKGROUND_ID,
@@ -267,7 +269,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
 
     i32 spell_level_widgets_index = Widgets.size();
     i32 id = m_layout.firstLevelId;
-    for (side = 0; side < 2; ++side) {
+    for (side = 0; side < BOOK_SIDES; ++side) {
         for (row = 0; row < m_layout.rows; ++row) {
             for (column = 0; column < m_layout.columns; ++column) {
                 Widgets.push_back(new iconWidget(
@@ -280,7 +282,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
 
     i32 spell_icon_widgets_index = Widgets.size();
     id = m_layout.firstSpellId;
-    for (side = 0; side < 2; ++side) {
+    for (side = 0; side < BOOK_SIDES; ++side) {
         for (row = 0; row < m_layout.rows; ++row) {
             for (column = 0; column < m_layout.columns; ++column) {
                 Widgets.push_back(new iconWidget(
@@ -293,7 +295,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
 
     i32 spell_name_widgets_index = Widgets.size();
     id = m_layout.firstNameId;
-    for (side = 0; side < 2; ++side) {
+    for (side = 0; side < BOOK_SIDES; ++side) {
         for (row = 0; row < m_layout.rows; ++row) {
             for (column = 0; column < m_layout.columns; ++column) {
                 Widgets.push_back(new textWidget(
@@ -311,17 +313,24 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         "schools.def");
     Widgets.push_back(HeadingWidget);
 
+    const i32 tabWidth = 83;
     SchoolTabsWidget = new iconWidget(
-        m_layout.tabsX, m_layout.tabsY, 83, 294, SCHOOL_TABS_ID,
+        m_layout.tabsX, m_layout.tabsY, tabWidth, 294, SCHOOL_TABS_ID,
         "SpelTab.def");
     Widgets.push_back(SchoolTabsWidget);
 
     const i32 tabsLeft = m_layout.schoolBorderX;
-    Widgets.push_back(new border(tabsLeft, 87, 83, 43, AIR_SCHOOL_ID, widget::BORDER));
-    Widgets.push_back(new border(tabsLeft, 205, 83, 43, FIRE_SCHOOL_ID, widget::BORDER));
-    Widgets.push_back(new border(tabsLeft, 268, 83, 43, WATER_SCHOOL_ID, widget::BORDER));
-    Widgets.push_back(new border(tabsLeft, 145, 83, 43, EARTH_SCHOOL_ID, widget::BORDER));
-    Widgets.push_back(new border(tabsLeft, 329, 83, 43, ALL_SCHOOL_ID, widget::BORDER));
+    const i32 tabHeight = 43;
+    Widgets.push_back(new border(tabsLeft, 87, tabWidth, tabHeight, AIR_SCHOOL_ID,
+                                 widget::BORDER));
+    Widgets.push_back(new border(tabsLeft, 205, tabWidth, tabHeight, FIRE_SCHOOL_ID,
+                                 widget::BORDER));
+    Widgets.push_back(new border(tabsLeft, 268, tabWidth, tabHeight, WATER_SCHOOL_ID,
+                                 widget::BORDER));
+    Widgets.push_back(new border(tabsLeft, 145, tabWidth, tabHeight, EARTH_SCHOOL_ID,
+                                 widget::BORDER));
+    Widgets.push_back(new border(tabsLeft, 329, tabWidth, tabHeight, ALL_SCHOOL_ID,
+                                 widget::BORDER));
 
     PreviousPageWidget = new bitmapBorder(
         m_layout.previousPageX, m_layout.previousPageY, 33, 39, PREVIOUS_PAGE_ID,
