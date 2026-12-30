@@ -40,7 +40,7 @@ enum EBackpackWidgetId {
 // The grid's cells are 46 pixels apart, the picker's 47.
 const i32 kBackpackColumns = 8;
 const i32 kBackpackPitch = 46;
-const i32 kPickerPitch = 47;
+const i32 kPickerPitch = ARTIFACT_SLOT_SIZE;
 const i32 kPickerMargin = 18;
 
 void AddToWindow(heroWindow& window, widget* added)
@@ -110,15 +110,17 @@ TBackpackWindow::TBackpackWindow(i32 x, i32 y, hero& owner, bool dropShadow,
         const i32 column = place % kBackpackColumns;
         const i32 row = place / kBackpackColumns;
         AddToWindow(*this, new bitmapBorder(
-            18 + column * kBackpackPitch, 50 + row * kBackpackPitch, 47, 47,
-            BACKPACK_PLACE_0_ID + place, NULL, widget::BITMAP_BORDER));
+            18 + column * kBackpackPitch, 50 + row * kBackpackPitch,
+            ARTIFACT_SLOT_SIZE, ARTIFACT_SLOT_SIZE, BACKPACK_PLACE_0_ID + place, NULL,
+            widget::BITMAP_BORDER));
         const type_artifact& item = owner.get_backpack(place);
         if (item.type == eArtifactNone)
             continue;
         const TArtifactPicture picture = GetArtifactPicture(item);
         iconWidget* icon = new iconWidget(
-            20 + column * kBackpackPitch, 51 + row * kBackpackPitch, 44, 44,
-            BACKPACK_ITEM_0_ID + place, picture.m_sprite, picture.m_frame);
+            20 + column * kBackpackPitch, 51 + row * kBackpackPitch,
+            ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE, BACKPACK_ITEM_0_ID + place,
+            picture.m_sprite, picture.m_frame);
         icon->set_help_text(GetItemName(item).c_str(), NULL, true);
         AddToWindow(*this, icon);
     }
@@ -241,8 +243,9 @@ TArtifactPicker::TArtifactPicker(i32 x, i32 y, i32 width, i32 height, hero& owne
         const TArtifactPicture picture = GetArtifactPicture(items[i].item);
         AddToWindow(*this, new iconWidget(
             kPickerMargin + 2 + column * kPickerPitch,
-            kPickerMargin + 1 + row * kPickerPitch, 44, 44, BACKPACK_ITEM_0_ID + i,
-            picture.m_sprite, picture.m_frame));
+            kPickerMargin + 1 + row * kPickerPitch, ARTIFACT_ICON_SIZE,
+            ARTIFACT_ICON_SIZE, BACKPACK_ITEM_0_ID + i, picture.m_sprite,
+            picture.m_frame));
     }
 }
 

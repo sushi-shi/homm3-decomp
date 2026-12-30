@@ -250,7 +250,8 @@ void TStartingHeroCard::AddSpellBook(const hero& startingHero)
     for (i32 spell = 0; spell < kNumSpells; ++spell) {
         if (!startingHero.is_in_spellbook(SpellID(spell)))
             continue;
-        Add(new iconWidget(318, 425, 48, 36, NO_WIDGET_ID, "SpellInt.def", spell + 1));
+        Add(new iconWidget(318, 425, ACTIVE_SPELL_ICON_WIDTH, ACTIVE_SPELL_ICON_HEIGHT,
+                           NO_WIDGET_ID, "SpellInt.def", ACTIVE_SPELL_FIRST_FRAME + spell));
         AddText(372, 426, 86, 35, akSpellTraits[spell].m_name, "smalfont.fnt",
                 font::PRIMARY, kLeftMiddle);
         break;

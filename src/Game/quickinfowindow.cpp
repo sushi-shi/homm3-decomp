@@ -116,8 +116,8 @@ TQuickArtifactWindow::TQuickArtifactWindow(i32 artifact, i32 cellX, i32 cellY)
     const std::string title = format_string("{%s}", gQuickViewText[ARTIFACT]);
     Widgets.push_back(new textWidget(0, 24, SIZE, 32, title.c_str(),
         "medfont.fnt", font::WHITE, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
-    Widgets.push_back(new iconWidget(60, 60, 44, 44, NO_WIDGET_ID,
-        "artifact.def", artifact));
+    Widgets.push_back(new iconWidget(60, 60, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
+        NO_WIDGET_ID, "artifact.def", artifact));
     Widgets.push_back(new textWidget(16, 94, 132, 64,
         akArtifactTraits[artifact].m_name, "smalfont.fnt", font::WHITE,
         NO_WIDGET_ID, font::CENTER_JUSTIFIED));

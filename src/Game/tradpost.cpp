@@ -1018,8 +1018,9 @@ TSellArtifactWindow::TSellArtifactWindow(i32 x2, i32 y2)
     // of HD's when the player has it, the artifact and its frame.
     if (HasHDSellPane()) {
         if (ResourceManager::FindOverrideFile("artslot.bmp"))
-            Widgets.push_back(new bitmapBorder(18, 339, 47, 47, MARKET_MISC5_BACKGROUND_ID,
-                                               "artslot.pcx", widget::BITMAP_BORDER));
+            Widgets.push_back(new bitmapBorder(
+                18, 339, ARTIFACT_SLOT_SIZE, ARTIFACT_SLOT_SIZE,
+                MARKET_MISC5_BACKGROUND_ID, "artslot.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new iconWidget(
             19, 340, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE, MARKET_MISC5_ICON_ID,
             "artifact.def"));

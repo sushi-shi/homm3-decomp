@@ -1397,8 +1397,8 @@ void TRecruitAllWindow::AddButton(i32 buttonX, i32 buttonY, i32 id,
                                   const char* image, i32 hotkey)
 {
     bitmapBorder* box = new bitmapBorder(
-        buttonX - 1, buttonY - 1, 66, 34, RECRUIT_ALL_BOX_ID + id, "box64x32.pcx",
-        widget::BITMAP_BORDER);
+        buttonX - 1, buttonY - 1, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT,
+        RECRUIT_ALL_BOX_ID + id, "box64x32.pcx", widget::BITMAP_BORDER);
     Widgets.push_back(box);
     AddWidget(box, APPEND_PRIORITY);
     button* control = new button(buttonX, buttonY, 0, 0, id, image,
@@ -1439,7 +1439,7 @@ void TRecruitAllWindow::AddLevelWidgets(i32 level, i32 columnX)
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, NULL, 0,
         RECRUIT_ALL_COUNT_0_ID + level, 0, textEntryWidget::READ_TYPE_INSET, 0, 0));
     m_slider[level] = new slider(
-        columnX + 2, 221, 96, 16, RECRUIT_ALL_SLIDER_0_ID + level, entry.pool + 1,
+        columnX + 2, 221, 96, SLIDER_FRAME_SIZE, RECRUIT_ALL_SLIDER_0_ID + level, entry.pool + 1,
         SliderMoved, slider::BROWN);
     added.push_back(m_slider[level]);
     button* minimum = new button(columnX, 241, 0, 0, RECRUIT_ALL_MINIMUM_0_ID + level,
@@ -1459,7 +1459,8 @@ void TRecruitAllWindow::AddLevelWidgets(i32 level, i32 columnX)
         const i32 offset = entry.costResourceCount == 2
             ? i * kRecruitAllCostPitch + 12 : 34;
         added.push_back(new iconWidget(
-            columnX + offset, 278, 32, 32, RECRUIT_ALL_COST_ICON_0_ID + level * 2 + i,
+            columnX + offset, 278, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE,
+            RECRUIT_ALL_COST_ICON_0_ID + level * 2 + i,
             "resource.def", entry.costResources[i]));
         added.push_back(new textWidget(
             columnX + offset - 12, 313, 56, 20, "", "smalfont.fnt", font::PRIMARY,
@@ -1492,7 +1493,8 @@ void TRecruitAllWindow::AddTotalWidgets()
     i32 iconX = (width - (m_totalResourceCount * kRecruitAllCostPitch - 12)) / 2;
     for (i32 i = 0; i < m_totalResourceCount; ++i) {
         widget* icon = new iconWidget(
-            iconX, lineHeight + 332, 32, 32, RECRUIT_ALL_TOTAL_ICON_0_ID + i,
+            iconX, lineHeight + 332, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE,
+            RECRUIT_ALL_TOTAL_ICON_0_ID + i,
             "resource.def", m_totalResources[i]);
         widget* total = new textWidget(
             iconX - 16, lineHeight + 364, 64, 32, "", "smalfont.fnt", font::PRIMARY,

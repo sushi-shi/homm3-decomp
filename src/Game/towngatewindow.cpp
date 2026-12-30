@@ -345,12 +345,13 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
         NO_WIDGET_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(227, 482, boxWidth, boxHeight,
         NO_WIDGET_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
-    button* ok = new button(32, 483, 64, 30, DIALOG_RETURN_OK, "iOkay.def",
-        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
+    button* ok = new button(32, 483, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
+        DIALOG_RETURN_OK, "iOkay.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_ENTER);
     Widgets.push_back(ok);
-    Widgets.push_back(new button(228, 483, 64, 30, DIALOG_RETURN_CANCEL,
-        "iCancel.def", button::eButtonNormal, button::eButtonSelected, false,
-        KEYCODE_ESCAPE));
+    Widgets.push_back(new button(228, 483, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
+        DIALOG_RETURN_CANCEL, "iCancel.def", button::eButtonNormal,
+        button::eButtonSelected, false, KEYCODE_ESCAPE));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
         AddWidget(*it, APPEND_PRIORITY);

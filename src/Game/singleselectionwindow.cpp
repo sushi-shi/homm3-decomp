@@ -2833,7 +2833,8 @@ void TSingleSelectionWindow::CreateHDRandomMapWidgets()
     };
     for (i32 road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road) {
         added.push_back(new iconWidget(
-            72 + 103 * road, 354, 32, 24, RMG_DIRT_ROADS_ID + road, checkBox,
+            72 + 103 * road, 354, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+            RMG_DIRT_ROADS_ID + road, checkBox,
             RandomMapChoices().roads[road] ? 1 : 0));
         added.push_back(new iconWidget(
             110 + 103 * road, 351, 32, 32, RMG_DIRT_PICTURE_ID + road,

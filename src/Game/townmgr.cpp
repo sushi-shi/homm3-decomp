@@ -6483,8 +6483,9 @@ TTavernWindow::TTavernWindow(i32 x2, i32 y2)
     // candidates for the first offer's place.
     if (TTavernInvitation::Offered()) {
         gTavernInvitation.Rebuild(0);
-        m_invitePortrait = new bitmapBorder(214, 427, 48, 32, INVITE_PORTRAIT_ID,
-                                            "HPSRAND4.PCX", widget::BITMAP_BORDER);
+        m_invitePortrait = new bitmapBorder(
+            214, 427, SMALL_HERO_PORTRAIT_WIDTH, SMALL_HERO_PORTRAIT_HEIGHT,
+            INVITE_PORTRAIT_ID, "HPSRAND4.PCX", widget::BITMAP_BORDER);
         Widgets.push_back(m_invitePortrait);
         Widgets.push_back(new button(201, 431, 11, 24, INVITE_PREVIOUS_ID,
                                      "ADOPLFA.DEF"));

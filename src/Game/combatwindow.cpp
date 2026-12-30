@@ -826,10 +826,12 @@ void TCombatWindow::ShowCombatLog()
     type_text_scroller* scroller = new type_text_scroller(
         text.c_str(), 38, 34, 567, 350, "medfont.fnt", font::PRIMARY, slider::BROWN);
     widgets.push_back(scroller);
-    widgets.push_back(new bitmapBorder(287, 402, 66, 32, NO_WIDGET_ID, "Box64x30.pcx",
+    widgets.push_back(new bitmapBorder(287, 402, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
+                                       NO_WIDGET_ID, "Box64x30.pcx",
                                        widget::BITMAP_BORDER));
-    button* close = new button(288, 403, 64, 30, DIALOG_RETURN_CANCEL, "iCancel.def",
-                               0, 1, false, KEYCODE_ENTER);
+    button* close = new button(288, 403, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
+                               DIALOG_RETURN_CANCEL, "iCancel.def", button::eButtonNormal,
+                               button::eButtonSelected, false, KEYCODE_ENTER);
     close->set_hotkey(KEYCODE_ESCAPE);
     widgets.push_back(close);
     for (u32 added = 0; added < widgets.size(); added++)
