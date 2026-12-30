@@ -14,6 +14,7 @@
 #include "artifact.h"
 #include "heroid.h"
 #include "herospec.h"
+#include "mapformat.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
 #include "struct.h"
@@ -215,6 +216,16 @@ public:
     TArtifact artifact : 10;
 };
 
+// The secondary skills a witch hut may teach, one bit each. A Restoration
+// of Erathia map does not name them: its huts have the first sixteen
+// skills but Leadership and Necromancy. HD+'s huts have every skill but
+// Navigation, Leadership and Necromancy (the map keeps the low 28 bits).
+const u32 ROE_WITCH_HUT_SKILLS = 0xffffU
+    & ~((1U << eSecSkillLeadership) | (1U << eSecSkillNecromancy));
+const u32 HD_PLUS_WITCH_HUT_SKILLS = 0xffffffffU
+    & ~((1U << eSecSkillNavigation) | (1U << eSecSkillLeadership)
+        | (1U << eSecSkillNecromancy));
+
 struct WitchHutInfo {
 public:
     u32 unused : 5;
@@ -356,6 +367,8 @@ public:
 // The word of an object that has no data of its own. In a cell whose object
 // is found by an index it means that there is no such object.
 const u32 NO_EXTRA_INFO = 0xffffffff;
+// In place of an index into the map's objects.
+const i32 NO_OBJECT_INDEX = -1;
 
 // Map cells and objects share a single word of type-specific data.
 struct ExtraInfoUnion {
@@ -909,7 +922,7 @@ inline bool NewfullMap::contains(type_point point) const
 // place left or right of the map still names a cell of a neighbouring row.
 inline bool NewfullMap::names_cell(i32 x, i32 y, i32 z) const
 {
-    const i32 levels = HasTwoLevels ? 2 : 1;
+    const i32 levels = HasTwoLevels ? MAP_LEVELS_WITH_UNDERGROUND : MAP_LEVELS_SURFACE_ONLY;
     const i32 index = x + y * Size + z * Size * Size;
     return index >= 0 && index < Size * Size * levels;
 }
