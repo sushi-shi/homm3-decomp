@@ -363,6 +363,9 @@ CHARGE = own("Charge", "The charge of the battery in percent.", "none=-1", measu
 # those of the heroes, by their numbers.
 SPECIALTY_PICTURE = own("SpecialtyPicture", "A frame of un44.def.", "none=-1", measure=True)
 
+TOWN_DWELLING = own("TownDwelling", "A dwelling of a town by its tier, then the upgraded ones.",
+                    "tier1 tier2 tier3 tier4 tier5 tier6 tier7 upgraded1 upgraded2 upgraded3 upgraded4 upgraded5 upgraded6 "
+                    "upgraded7")
 LANDMARK = own(
     "Landmark", "A building that WoG adds to the map, a subtype of `C.object.pyramid`. The four Sphinxes ask a riddle.",
     "none=-1 pyramid=0 venus=2 mysteriousDwelling junkMerchant=8 arcaneTower sandSphinx otherSphinx grassSphinx snowSphinx "

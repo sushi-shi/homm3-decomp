@@ -10,12 +10,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from domains import (
-    ABOUT_OBJECT, ABOUT_PICTURE, ABOUT_SITE, ABOUT_SPECIALTY, ANSWER, BOOST, BUILDING, CAMPAIGN, CHARGE, COLOR, CONTROL, CREATURE,
-    DEADLINE, DIFFICULTY, DWELLING, EFFECT, FACTION, FATE, FOR_COUNT, FORT, FRAME, GROUND, HALL, HERO, HEX, ID, ITEM, KEY, KEY_COLOR,
-    LAYER, MASTERY, MOOD, OBJECT, OBSTACLE, OWN_SPECIALTY, PATROL, PHRASE, PICTURE, PICTURES, PLACE, PRIMARY, PROFESSION, QUALITY, RANSOM,
-    RECIPIENT, RESOURCE, ROW, SCHOOL, SCOPE, SHARING, SIDE, SKILL, SPARE, SPECIALTY, SPECIALTY_PICTURE, SPELL, STAT, TEAM,
-    TERRAIN, TEXT_COLOR, TEXT_COLUMN, TEXT_ROW, TEXT_SIZE, TOWN_LOOK, TRAIT, TRAP, TROOPS, VICTORY, WEAR, WEEK, WEEKDAY,
-    WINDOW, By, Domain, Pairs)
+    ABOUT_OBJECT, ABOUT_PICTURE, ABOUT_SITE, ABOUT_SPECIALTY, ANSWER, BOOST, BUILDING, CAMPAIGN, CHARGE, COLOR, CONTROL,
+    CREATURE, DEADLINE, DIFFICULTY, DWELLING, EFFECT, FACTION, FATE, FORT, FOR_COUNT, FRAME, GROUND, HALL, HERO, HEX, ID,
+    ITEM, KEY, KEY_COLOR, LAYER, MASTERY, MOOD, OBJECT, OBSTACLE, OWN_SPECIALTY, PATROL, PHRASE, PICTURE, PICTURES, PLACE,
+    PRIMARY, PROFESSION, QUALITY, RANSOM, RECIPIENT, RESOURCE, ROW, SCHOOL, SCOPE, SHARING, SIDE, SKILL, SPARE, SPECIALTY,
+    SPECIALTY_PICTURE, SPELL, STAT, TEAM, TERRAIN, TEXT_COLOR, TEXT_COLUMN, TEXT_ROW, TEXT_SIZE, TOWN_DWELLING, TOWN_LOOK,
+    TRAIT, TRAP, TROOPS, VICTORY, WEAR, WEEK, WEEKDAY, WINDOW, By, Domain, Pairs)
 
 # A plain INT measures something. A number that names something says so with
 # its domain, see era/domains.py.
@@ -316,9 +316,9 @@ command("Rules", "general", [("profession", PROFESSION), ("female", BOOL), ("spr
         "Draw the heroes of a class with another .def file in battles. Refused without the file.")
 command("Rules", "repaint", [("sprite", TEXT), ("frame", FRAME), ("picture", TEXT)],
         "Show a .pcx picture in place of a frame of a .def file for this scenario. Refused without the picture.")
-query("Rules", "bred", [("faction", FACTION), ("dwelling", INT)], Ref("Creature"),
+query("Rules", "bred", [("faction", FACTION), ("dwelling", TOWN_DWELLING)], Ref("Creature"),
       "The creature that the towns of a faction breed in a dwelling 0 to 13, the upgraded ones from 7 on.")
-command("Rules", "breed", [("faction", FACTION), ("dwelling", INT), ("creature", CREATURE)],
+command("Rules", "breed", [("faction", FACTION), ("dwelling", TOWN_DWELLING), ("creature", CREATURE)],
         "Let that dwelling breed another creature for this scenario. The creature belongs to the faction then.")
 # How a hero begins, by number. The heroes have no handles yet.
 command("Rules", "openSkills", [("hero", HERO), ("first", SKILL), ("firstRank", MASTERY), ("second", SKILL),
@@ -480,7 +480,7 @@ query("Town", "room", [("creature", CREATURE)], INT,
       "How many of a creature fit into the garrison. Untrained stacks of one kind join to make room.")
 query("Town", "quarters", [("stacks", INT)], BOOL,
       "Whether that many new kinds of troops fit into the garrison, after untrained stacks of one kind have joined.")
-command("Town", "hire", [("dwelling", INT), ("count", INT)],
+command("Town", "hire", [("dwelling", TOWN_DWELLING), ("count", INT)],
         "The owner buys recruits of a dwelling 0 to 13 into the garrison. Refused without enough of them, room or resources.")
 query("Town", "built", [("building", BUILDING)], BOOL, "Whether a building stands.")
 query("Town", "has", [("building", BUILDING)], BOOL,
@@ -529,10 +529,10 @@ command("Town", "demolish", [("building", BUILDING)],
         "Take a building away. The one it was built over stands again, and recruits leave a dwelling.")
 get("Town", "income", INT, "The gold it brings in a day.")
 # A town has 14 dwellings: 0 to 6 by tier, 7 to 13 the upgraded ones.
-query("Town", "unit", [("dwelling", INT)], CREATURE, "The creature of a dwelling 0 to 13, -1 if this game lacks it.")
-query("Town", "recruits", [("dwelling", INT)], INT, "How many wait for hire in a dwelling 0 to 13.")
-command("Town", "setRecruits", [("dwelling", INT), ("count", INT)], "Change how many wait. Refused above 32767.")
-query("Town", "growth", [("dwelling", INT)], INT, "How many a dwelling breeds in a week, 0 if it does not stand.")
+query("Town", "unit", [("dwelling", TOWN_DWELLING)], CREATURE, "The creature of a dwelling 0 to 13, -1 if this game lacks it.")
+query("Town", "recruits", [("dwelling", TOWN_DWELLING)], INT, "How many wait for hire in a dwelling 0 to 13.")
+command("Town", "setRecruits", [("dwelling", TOWN_DWELLING), ("count", INT)], "Change how many wait. Refused above 32767.")
+query("Town", "growth", [("dwelling", TOWN_DWELLING)], INT, "How many a dwelling breeds in a week, 0 if it does not stand.")
 var("Town", "vortex", BOOL, "The Mana Vortex is charged. It is once a week.")
 query("Town", "training", [("creature", CREATURE)], Ref("Creature"),
       "What the town trains a creature into today, nothing if it cannot.")

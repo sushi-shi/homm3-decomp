@@ -11,8 +11,8 @@ import json
 
 from domains import (
     ABOUT_PICTURE, BUILDING, COLOR, CREATURE, FACTION, FLAG, FRAME, GROUND, HERO, HEX, ID, ITEM, KEY, LAYER, MASTERY, OBJECT,
-    PICTURE, PLACE, PRIMARY, REPLY, RESOURCE, SIDE, SKILL, SKILL_OFFER, SPELL, STANCE, STEP, SUBTYPE, TERRAIN, WEEKDAY, By,
-    domains, missing)
+    PICTURE, PLACE, PRIMARY, REPLY, RESOURCE, SIDE, SKILL, SKILL_OFFER, SPELL, STANCE, STEP, SUBTYPE, TERRAIN, TOWN_DWELLING,
+    WEEKDAY, By, domains, missing)
 
 
 @dataclass(frozen=True)
@@ -210,7 +210,7 @@ event("PlayerLost", dict(player=Ref("Player")), dict())
 # "growth" is what the dwelling "id", 0 to 13, breeds in a week. "conquest"
 # is what the town is worth to the hero "id" of the computer, who may take it.
 townNumber = Choice("income growth conquest")
-event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=named(By("what", {"conquest": HERO})), base=integer),
+event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=named(By("what", {"growth": TOWN_DWELLING, "conquest": HERO})), base=integer),
       dict(value=integer), preview=True)
 # The same for something on the map. "yield" is what a mine brings its owner in
 # a day, of the resource "id". "growth" is the size of a band after a new
