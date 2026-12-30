@@ -4231,6 +4231,8 @@ void TSingleSelectionWindow::MakeHeroFilter()
         if (loadGameMode && gpGame->playerDead[i])
             continue;
         pPlayer = netPlayerHandler.GetPlayerInPos(i);
+        if (!pPlayer && PicksComputerHeroes())
+            pPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (!pPlayer)
             continue;
         town = GetDisplayTown(i);
@@ -5610,10 +5612,12 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             i32 clickPos = msg.codeY - HERO_LEFT1_ID;
             CNetPlayerHandlerPlayer* pThisPlayer =
                 netPlayerHandler.GetPlayerInPos(clickPos);
+            if (!pThisPlayer && PicksComputerHeroes())
+                pThisPlayer = netPlayerHandler.GetCompPlayerInPos(clickPos);
             if (pThisPlayer) {
                 GetHeroFace(-1, pThisPlayer);
                 CRequestHeroFaceReplyMsg netMsg(
-                    pThisPlayer->m_playerPos, pThisPlayer->m_heroIndex);
+                    clickPos, pThisPlayer->m_heroIndex);
                 TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
                 DrawHeroAdvancedOption(clickPos, true, -1);
             }
@@ -5635,10 +5639,12 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             i32 clickPos = msg.codeY - HERO_RITE1_ID;
             CNetPlayerHandlerPlayer* pThisPlayer =
                 netPlayerHandler.GetPlayerInPos(clickPos);
+            if (!pThisPlayer && PicksComputerHeroes())
+                pThisPlayer = netPlayerHandler.GetCompPlayerInPos(clickPos);
             if (pThisPlayer) {
                 GetHeroFace(1, pThisPlayer);
                 CRequestHeroFaceReplyMsg netMsg(
-                    pThisPlayer->m_playerPos, pThisPlayer->m_heroIndex);
+                    clickPos, pThisPlayer->m_heroIndex);
                 TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
                 DrawHeroAdvancedOption(clickPos, true, -1);
             }
@@ -7024,6 +7030,49 @@ void TSingleSelectionWindow::DisplayChat()
     }
 }
 
+bool TSingleSelectionWindow::PicksComputerHeroes() const
+{
+    return gHDOptions.active && gHDOptions.hdPlus && !gbRemoteOn
+        && m_randomMapSelected && !loadGameMode && !saveGameMode;
+}
+
+bool TSingleSelectionWindow::HasOtherSeatHero(i32 pos, THeroID heroId)
+{
+    for (i32 seat = 0; seat < kNumPlayers; ++seat) {
+        if (seat == pos)
+            continue;
+        CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(seat);
+        if (!player)
+            player = netPlayerHandler.GetCompPlayerInPos(seat);
+        if (player->m_heroIndex != DEFAULT_HERO_INDEX
+                && player->m_availableHeroes[player->m_heroIndex] == heroId)
+            return true;
+    }
+    return false;
+}
+
+// The game passes over the heroes other human seats have. HD+ passes over
+// the place in the list that any other seat with the same town chosen has,
+// a computer's too. Two seats with a fixed town each count as having the
+// same one, "none chosen", so an arrow can pass over a free hero there.
+bool TSingleSelectionWindow::SkipsHero(CNetPlayerHandlerPlayer* player, i32 heroIndex)
+{
+    if (netPlayerHandler.IsFaceTaken(player->m_availableHeroes[heroIndex],
+                                     netPlayerHandler.GetGamePos(player->dpid)))
+        return true;
+    if (!gHDOptions.active || !gHDOptions.hdPlus)
+        return false;
+    for (i32 seat = 0; seat < kNumPlayers; ++seat) {
+        CNetPlayerHandlerPlayer* other = netPlayerHandler.GetPlayerInPos(seat);
+        if (!other)
+            other = netPlayerHandler.GetCompPlayerInPos(seat);
+        if (other != player && other->m_townType == player->m_townType
+                && other->m_heroIndex == heroIndex)
+            return true;
+    }
+    return false;
+}
+
 void TSingleSelectionWindow::GetHeroFace(i32 which, CNetPlayerHandlerPlayer* pPlayer)
 {
     i32 currFace = pPlayer->m_heroIndex;
@@ -7039,9 +7088,7 @@ void TSingleSelectionWindow::GetHeroFace(i32 which, CNetPlayerHandlerPlayer* pPl
                 currFace = DEFAULT_HERO_INDEX;
                 break;
             }
-            if (!netPlayerHandler.IsFaceTaken(
-                    pPlayer->m_availableHeroes[currFace],
-                    netPlayerHandler.GetGamePos(pPlayer->dpid)))
+            if (!SkipsHero(pPlayer, currFace))
                 break;
         }
     } else {
@@ -7054,9 +7101,7 @@ void TSingleSelectionWindow::GetHeroFace(i32 which, CNetPlayerHandlerPlayer* pPl
                 currFace = DEFAULT_HERO_INDEX;
                 break;
             }
-            if (!netPlayerHandler.IsFaceTaken(
-                    pPlayer->m_availableHeroes[currFace],
-                    netPlayerHandler.GetGamePos(pPlayer->dpid)))
+            if (!SkipsHero(pPlayer, currFace))
                 break;
         }
     }
@@ -7528,7 +7573,7 @@ void TSingleSelectionWindow::TakeHero(i32 pos, i32 heroIndex)
     if (!player || player->m_heroIndex == heroIndex)
         return;
     if (heroIndex != DEFAULT_HERO_INDEX
-            && netPlayerHandler.IsFaceTaken(player->m_availableHeroes[heroIndex], pos))
+            && HasOtherSeatHero(pos, player->m_availableHeroes[heroIndex]))
         heroIndex = DEFAULT_HERO_INDEX;
     player->m_heroIndex = heroIndex;
     CRequestHeroFaceReplyMsg netMsg(pos, player->m_heroIndex);
@@ -7991,8 +8036,11 @@ bool TSingleSelectionWindow::CanChooseHero(i32 gamePos)
         return false;
     if (GetDisplayTown(gamePos) == eTownNeutral)
         return false;
+    // The hero chosen for a computer player is shown and kept out of
+    // the map's prisons, but as in HD the player does not start with it:
+    // BeginNewGame hands on the choices of human players only.
     if (!player->IsHuman())
-        return false;
+        return PicksComputerHeroes();
     if (slotAtt->GenerateHero)
         return true;
     if (slotAtt->hasRandomHero)

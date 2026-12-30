@@ -826,6 +826,14 @@ private:
     // nothing to pick or is not the player's.
     bool PickTownOrHero(i32 pos, i32 mouseY);
     void SaveGameBegin();
+    // With HD+ the seats of the computer players of a new random map have
+    // the arrows for the hero too. (HD's host has them in a network game as
+    // well; not done.)
+    bool PicksComputerHeroes() const;
+    // Whether another seat has the hero, and whether the hero arrows pass
+    // over it for the seat's player.
+    bool HasOtherSeatHero(i32 pos, THeroID heroId);
+    bool SkipsHero(CNetPlayerHandlerPlayer* player, i32 heroIndex);
     // HD+'s new map from the last random map's set-up, made by a window
     // that is never shown.
     bool Regenerate();
