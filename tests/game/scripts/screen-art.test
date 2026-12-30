@@ -2,9 +2,16 @@
 # (docs/hd-screen.md), at 1024 x 768: the resource bar across the screen,
 # the dashed frame on the radar, the kingdom overview with its status line
 # on the last rows, the puzzle map, and View World's radar dragged past
-# its corner.
+# its corner; and the hero screen's two lines for the specialty.
 include common/to-map
 dump frame map
+key enter
+wait window THeroScreenWindow
+wait idle 1000
+dump frame hero
+key esc
+wait window TAdventureMapWindow
+wait idle 500
 key k
 wait window TOverviewWindow
 wait idle 1000

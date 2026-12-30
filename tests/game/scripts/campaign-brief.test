@@ -1,0 +1,24 @@
+# The campaign briefing in HD's frame (docs/hd-screen.md), at 1024 x 768:
+# the first campaign of the Shadow of Death set, "Hack and Slash". A video
+# shows right of the briefing and below it.
+wait window TMainMenu
+wait idle 500
+key n
+wait window TGameTypeWindow
+wait idle 500
+key c
+wait window t_campaign_type_window
+wait idle 500
+key s
+wait window TCampaignWindow
+wait idle 500
+click 254 384
+wait window TCampaignBrief
+# The regions flash six times first.
+wait idle 2000
+dump windows campaign-brief-windows
+dump frame campaign-brief mask 871 0 153 768 mask 0 660 1024 108
+key esc
+wait window TCampaignWindow
+wait idle 500
+quit
