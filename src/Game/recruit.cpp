@@ -1256,7 +1256,9 @@ public:
 
     virtual i32 WindowHandler(message& msg);
 
-private:
+    // Public, because Visual C++ 6.0 gives TLevel below no access to
+    // private enumerators.
+    //
     // A column is as wide as the creature's picture. Its frame stands one
     // pixel out on every side:
     //
@@ -1294,6 +1296,8 @@ private:
         // The buffer of a typed number: six digits and their end.
         NUMBER_BUFFER_SIZE = 7
     };
+
+private:
     struct TLevel {
         bool built;
         TCreatureType basic;
