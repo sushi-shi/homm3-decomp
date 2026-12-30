@@ -75,6 +75,10 @@ option, and [some are always fixed here](optional-fixes.md#always-fixed-here). A
 - **A hero can start with artifacts of an earlier map.** They stay in memory
   when the next map gives the hero fewer. (`HeroExtra::initialize`,
   [game.cpp](../src/Game/game.cpp))
+- **The sound of a new day is started twice.** The game builds the panel with
+  the day again when it selects your first hero, and the two copies play over
+  each other. (`TBottomViewNewTurn`,
+  [bottomviewsubwindow.cpp](../src/Game/bottomviewsubwindow.cpp))
 - **A new point of Knowledge shows the wrong picture.** The level-up window
   has the one for spell points. (`TLevelUpWindow`,
   [levelupwindow.cpp](../src/Game/levelupwindow.cpp))
@@ -87,6 +91,10 @@ option, and [some are always fixed here](optional-fixes.md#always-fixed-here). A
 - **The tavern can show an empty portrait.** This happens when only the
   second hero is left to hire. (`DoTavern`,
   [townmgr.cpp](../src/Game/townmgr.cpp))
+- **The cheat for complete towns stays on** after you load a game or start
+  another scenario. The next town you open gets every building, and the game
+  does not count you as a cheater. (`LoadGame`,
+  [game.cpp](../src/Game/game.cpp))
 - **The altar can lose your artifacts.** When a turn runs out while the
   window is open, only the artifact on the cursor comes back. Troops left
   in the Skeleton Transformer are lost in the same way. (`ExitDialog`,
@@ -129,6 +137,9 @@ option, and [some are always fixed here](optional-fixes.md#always-fixed-here). A
 - **Dispel can be cast on a stack that only has Poison or Disrupting Ray**,
   which it cannot remove. (`SpellCastWorkChance`,
   [spells.cpp](../src/Game/spells.cpp))
+- **Expert Cure leaves hypnotized troops with the enemy.** Cast on a single
+  stack, the spell frees it. (`CastSpell`,
+  [spells.cpp](../src/Game/spells.cpp))
 - **Enchanters only check the first stack** when they decide whether a
   spell has a useful target. (`enchanterSpellHasTarget`,
   [army.cpp](../src/Game/army.cpp))
@@ -153,6 +164,9 @@ option, and [some are always fixed here](optional-fixes.md#always-fixed-here). A
   stack. ([spelldefs.cpp](../src/Game/spelldefs.cpp))
 - **Faerie Dragons cast without their own sound.** It ships with the game,
   but is never loaded. (`LoadResources`, [army.cpp](../src/Game/army.cpp))
+- **A stack with more than 2,147 million hit points counts as dead** for the
+  computer. Raising its fallen gives it a negative number of troops.
+  (`get_total_hit_points`, [army.cpp](../src/Game/army.cpp))
 - **After 20 stacks nothing more can be summoned or cloned,** even if most
   of them are dead. (`AbleToSummonElemental`,
   [spells.cpp](../src/Game/spells.cpp))
@@ -163,6 +177,10 @@ option, and [some are always fixed here](optional-fixes.md#always-fixed-here). A
   played. The defeated army is counted after its losses are taken off, so
   Necromancy usually finds nobody.
   (`do_aftermath`, [ai_combat.cpp](../src/Game/ai_combat.cpp))
+- **They lose troops of very large stacks.** Above 32,767 troops the number
+  turns negative when they exchange or rearrange an army, and above 65,535
+  most of them can vanish. (`do_best_swap`, `AI_arrange_army`,
+  [ai_player.cpp](../src/Game/ai_player.cpp))
 - **They can save up for the wrong creatures.** The value of a stack is cut
   to 16 bits, which ranks four Archangels below one Pikeman.
   (`calculate_reserve`, [ai_player.cpp](../src/Game/ai_player.cpp))

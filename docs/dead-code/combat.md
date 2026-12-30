@@ -24,11 +24,11 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`do_best_purchase`](../../src/Game/ai_player.cpp#L2022) | Redundant | SoD 3.1 | Resets bestSource and best_slot to -1 when both already hold -1. |
-| [`mark_destinations`](../../src/Game/ai_player.cpp#L2440) | Never read | SoD 3.1 | Fetches a starting cell that the next lookup immediately replaces. |
-| [`build_path`](../../src/Game/ai_player.cpp#L3069) | Never read | Complete | Accepts a search array but gets every step from the global search array. |
-| [`attempt_teleport`](../../src/Game/ai_player.cpp#L3183) | Redundant | SoD 3.1 | Clears the mana-source flag before determining its value from the target type. |
-| [`get_full_value`](../../src/Game/ai_player.cpp#L4766) | Never read | SoD 3.1 | Creates an empty artifact that the slot loop immediately replaces. |
+| [`do_best_purchase`](../../src/Game/ai_player.cpp#L2056) | Redundant | SoD 3.1 | Resets bestSource and best_slot to -1 when both already hold -1. |
+| [`mark_destinations`](../../src/Game/ai_player.cpp#L2475) | Never read | SoD 3.1 | Fetches a starting cell that the next lookup immediately replaces. |
+| [`build_path`](../../src/Game/ai_player.cpp#L3104) | Never read | Complete | Accepts a search array but gets every step from the global search array. |
+| [`attempt_teleport`](../../src/Game/ai_player.cpp#L3218) | Redundant | SoD 3.1 | Clears the mana-source flag before determining its value from the target type. |
+| [`get_full_value`](../../src/Game/ai_player.cpp#L4801) | Never read | SoD 3.1 | Creates an empty artifact that the slot loop immediately replaces. |
 
 ## [src/Game/ai_tactical.cpp](../../src/Game/ai_tactical.cpp)
 
@@ -43,8 +43,8 @@ The ballista's target picker receives the attack skill but uses average damage t
 | --- | --- | --- | --- |
 | [`do_post_attack`](../../src/Game/army.cpp#L1339) | Unused | Complete | Creates a local string in the Rust Dragon branch without using it. |
 | [`get_defense_damage_modifier`](../../src/Game/army.cpp#L1892) | Never called | Other | Returns a neutral multiplier, leaving the damage unchanged. |
-| [`Strength`](../../src/Game/army.cpp#L2473) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
-| [`can_cast_resurrect`](../../src/Game/army.cpp#L3730) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
+| [`Strength`](../../src/Game/army.cpp#L2488) | Never called | SoD 3.1 | Returns the raw fighting strength of the stack before bonuses. |
+| [`can_cast_resurrect`](../../src/Game/army.cpp#L3745) | Redundant | SoD 3.1 | Checks the remaining spell count a second time after requiring one cast. |
 
 ## [src/Game/armygrp.cpp](../../src/Game/armygrp.cpp)
 
@@ -98,10 +98,10 @@ The ballista's target picker receives the attack skill but uses average damage t
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CastSpell`](../../src/Game/spells.cpp#L1463) | Never read | Complete | Formats the old Disrupting Ray message into gText. The combat log displays a separate Acid Breath message. |
-| [`MirrorImage`](../../src/Game/spells.cpp#L3367) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
-| [`DoLuck`](../../src/Game/spells.cpp#L3517) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
-| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L3948) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
+| [`CastSpell`](../../src/Game/spells.cpp#L1468) | Never read | Complete | Formats the old Disrupting Ray message into gText. The combat log displays a separate Acid Breath message. |
+| [`MirrorImage`](../../src/Game/spells.cpp#L3372) | Never read | SoD 3.1 | Calculates a speed-adjusted delay. Frames use the base period. |
+| [`DoLuck`](../../src/Game/spells.cpp#L3522) | Never called | SoD 3.1 | Animates a rainbow toward the stack from above or a screen edge. CheckLuck plays the Fortune effect. |
+| [`g_waveColumnOffsets`](../../src/Game/spells.cpp#L3965) | Never read | Complete | Stores 51 vertical offsets describing the moving wave's profile. |
 
 ## [include/Game/creaturetype.h](../../include/Game/creaturetype.h)
 

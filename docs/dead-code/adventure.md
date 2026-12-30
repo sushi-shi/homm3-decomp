@@ -29,13 +29,13 @@ The adventure window asks for more information than it displays. Some queries st
 | [`DrawAdvObjShadow`](../../src/Game/advmgr.cpp#L4171) | Never read | SoD 3.1 | Does the same before the shadow scan. |
 | [`QuickInfo`](../../src/Game/advmgr.cpp#L5446) | Never read | SoD 3.1 | Reads the general fountain information level, then uses the individual fountain's state. |
 | [`OverrideBottomView`](../../src/Game/advmgr.cpp#L6135) | Never read | SoD 3.1 | Copies the delay constants to locals that the view switch never consults. |
-| [`SetInitialMapOrigin`](../../src/Game/advmgr.cpp#L7494) | Unreachable | Complete | Tries to fall back to the current player after the earlier cases have already handled local humans. |
+| [`SetInitialMapOrigin`](../../src/Game/advmgr.cpp#L7511) | Unreachable | Complete | Tries to fall back to the current player after the earlier cases have already handled local humans. |
 
 ## [src/Game/bottomviewsubwindow.cpp](../../src/Game/bottomviewsubwindow.cpp)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`TBottomViewTown`](../../src/Game/bottomviewsubwindow.cpp#L300) | Never read | Complete | Builds the hall name even though the panel displays only its icon. |
+| [`TBottomViewTown`](../../src/Game/bottomviewsubwindow.cpp#L311) | Never read | Complete | Builds the hall name even though the panel displays only its icon. |
 
 ## [src/Game/events.cpp](../../src/Game/events.cpp)
 

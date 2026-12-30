@@ -77,7 +77,11 @@ public:
     i32 m_frameDelay;              // ticks between steps
     u32 m_lastStepTime;            // GameTime::Get at the last step
 
+#if HOMM3_FIX_BUGS
+    TBottomViewNewTurn(heroWindow* parent, bool playSound);
+#else
     TBottomViewNewTurn(heroWindow* parent);
+#endif
     virtual void animate();
 };
 
