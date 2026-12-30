@@ -61,6 +61,10 @@ bool transfer(armyGroup& from, int slot, armyGroup& to, int other, int size, int
 bool split(const Load& from, const Load& to, int left, int right, int type, bool guestsFirst, Load after[2]);
 bool swap(armyGroup& from, int slot, armyGroup& to, int other);
 bool train(armyGroup& group, int slot, int type);
+// Other creatures take the place of the same number of troops. What each of the
+// troops had is gone. What belongs to the stack as a whole stays with
+// `originalRepairs`.
+void transform(armyGroup& group, int slot, int type);
 
 // These change the army themselves.
 //
@@ -79,6 +83,25 @@ void clean(armyGroup& group);
 void arrive(hero& who);
 // The survivors of a battle are back in their places.
 void comeHome(const combatManager& battle);
+
+// A window keeps an army of its own for as long as it is open. That army has
+// no place, and its troops would lose what they carry. This holds it for them.
+//
+//     army of a hero             army of the window
+//     [ A 20, x=300 ]  ------->  [ A 20 ]  x=300 is here
+class Shelter {
+    Shelter* m_parent;
+    const armyGroup* m_group;
+    Load m_loads[7];
+    Shelter(const Shelter&);
+    void operator=(const Shelter&);
+public:
+    // Holds nothing without `on` or if the army has places.
+    Shelter(const armyGroup& group, bool on);
+    ~Shelter();
+    bool covers(const armyGroup& group) const { return m_group == &group; }
+    Load& at(int slot) { return m_loads[slot]; }
+};
 
 // Joining two armies works on copies and can fail when both have seven kinds
 // of creatures. The origin of each stack is carried until it succeeds.

@@ -2,6 +2,7 @@
 #include "cmbtmgr.h"
 #include "creaturetype.h"
 #include "era_creatures.h"
+#include "era_repairs.h"
 #include "era_store.h"
 #include "era_troops.h"
 
@@ -28,6 +29,10 @@ const char* const s_kind = "troops.creature";
 const char* const s_count = "troops.count";
 
 typedef std::vector<Load> Loads;
+
+// The places of the army of an open window follow those of all others.
+enum { ShelterPlace = 0x40000000 };
+Shelter* s_shelter;
 
 // So many go from one place of an operation to another.
 struct Flow {
@@ -91,6 +96,8 @@ bool better(int from, int to)
 // What the place noted last, whoever stands there now.
 Load noted(int place)
 {
+    if (place >= ShelterPlace)
+        return s_shelter ? s_shelter->at(place - ShelterPlace) : bare(eCreatureNone, 0);
     Load load = bare(place < 0 ? int(eCreatureNone) : Store::get(s_kind, Store::ScopeTroop, place) - 1,
                      place < 0 ? 0 : Store::get(s_count, Store::ScopeTroop, place));
     const Store::SharedFields& fields = Store::sharedFields();
@@ -117,6 +124,11 @@ bool write(int place, const Load& load)
 {
     if (place < 0)
         return true;
+    if (place >= ShelterPlace) {
+        if (s_shelter)
+            s_shelter->at(place - ShelterPlace) = load;
+        return true;
+    }
     bool some = false;
     size_t i;
     for (i = 0; load.count > 0 && i < load.values.size(); ++i)
@@ -146,7 +158,7 @@ int another()
 
 void replaced(int place)
 {
-    if (place >= 0)
+    if (place >= 0 && place < ShelterPlace)
         s_occupants[place] = another();
 }
 
@@ -255,6 +267,29 @@ int place(const armyGroup& group, int slot)
     return army < 0 ? -1 : army * 8 + slot;
 }
 
+// The same, or the place that an open window has for its army.
+static int spot(const armyGroup& group, int slot)
+{
+    const int here = place(group, slot);
+    return here < 0 && unsigned(slot) < Places && s_shelter && s_shelter->covers(group) ? ShelterPlace + slot : here;
+}
+
+Shelter::Shelter(const armyGroup& group, bool on) : m_parent(s_shelter), m_group(NULL)
+{
+    if (!on || !plugins() || Store::sharedFields().empty() || World::armyNumber(group) >= 0)
+        return;
+    for (int i = 0; i < Places; ++i)
+        m_loads[i] = bare(group.armies[i], group.numTroops[i]);
+    m_group = &group;
+    s_shelter = this;
+}
+
+Shelter::~Shelter()
+{
+    if (s_shelter == this)
+        s_shelter = m_parent;
+}
+
 // The armies that are about to fight have names of their own for a while.
 // Their numbers belong to the hero, the town or the site behind them.
 static int home(int name)
@@ -329,7 +364,7 @@ Load look(const armyGroup& group, int slot)
 {
     if (unsigned(slot) >= Places)
         return bare(eCreatureNone, 0);
-    return read(place(group, slot), group.armies[slot], group.numTroops[slot]);
+    return read(spot(group, slot), group.armies[slot], group.numTroops[slot]);
 }
 
 bool burdened(const armyGroup& group, int slot) { return burdened(look(group, slot)); }
@@ -345,7 +380,7 @@ void leave(armyGroup& group, int slot)
 {
     if (!plugins() || Trade::covers(group))
         return;
-    const int here = place(group, slot);
+    const int here = spot(group, slot);
     if (here < 0)
         return;
     replaced(here);
@@ -363,7 +398,7 @@ bool recruit(armyGroup& group, int slot, int type, int count)
         return false;
     if (Trade::covers(group))
         return true;
-    const int here = place(group, slot);
+    const int here = spot(group, slot);
     if (here < 0)
         return true;
     Load load = look(group, slot);
@@ -418,7 +453,7 @@ bool transfer(armyGroup& from, int slot, armyGroup& to, int other, int size, int
         (joined < 0 && resident && kind != to.armies[other]) ||
         (joined >= 0 && (size < resident || (type != kind && type != to.armies[other]))))
         return false;
-    const int here = place(from, slot), there = place(to, other);
+    const int here = spot(from, slot), there = spot(to, other);
     if (here < 0 && there < 0)
         return true;
     const Load giver = look(from, slot), taker = look(to, other);
@@ -437,7 +472,7 @@ bool swap(armyGroup& from, int slot, armyGroup& to, int other)
         return true;
     if (unsigned(slot) >= Places || unsigned(other) >= Places || (&from == &to && slot == other))
         return false;
-    const int here = place(from, slot), there = place(to, other);
+    const int here = spot(from, slot), there = spot(to, other);
     if (here < 0 && there < 0)
         return true;
     const Load first = look(from, slot), second = look(to, other);
@@ -456,7 +491,7 @@ bool train(armyGroup& group, int slot, int type)
         return true;
     if (unsigned(slot) >= Places || group.armies[slot] == type || !unitAvailable(type) || group.numTroops[slot] <= 0)
         return false;
-    const int here = place(group, slot);
+    const int here = spot(group, slot);
     if (here < 0)
         return true;
     write(here, trained(look(group, slot), type));
@@ -464,11 +499,29 @@ bool train(armyGroup& group, int slot, int type)
     return true;
 }
 
+void transform(armyGroup& group, int slot, int type)
+{
+    if (unsigned(slot) >= Places || !unitAvailable(type))
+        return;
+    const int here = plugins() ? spot(group, slot) : -1;
+    if (here >= 0) {
+        // Original bug: a banner is lost with the creatures that carried it.
+        const Load before = look(group, slot);
+        Load after = bare(type, before.count);
+        for (size_t i = 0; originalRepairs() && i < after.values.size(); ++i)
+            if (whole(shared(i)))
+                after.values[i] = before.values[i];
+        write(here, after);
+        replaced(here);
+    }
+    group.armies[slot] = TCreatureType(type);
+}
+
 void become(armyGroup& group, int slot, int type, int count)
 {
     if (unsigned(slot) >= Places || !unitAvailable(type))
         return;
-    const int here = plugins() ? place(group, slot) : -1;
+    const int here = plugins() ? spot(group, slot) : -1;
     Load load = look(group, slot);
     group.armies[slot] = TCreatureType(type);
     if (count > 0)
@@ -486,7 +539,7 @@ void put(armyGroup& group, int slot, int type, int count)
     if (unsigned(slot) >= Places)
         return;
     count = max(0, count);
-    const int here = plugins() ? place(group, slot) : -1;
+    const int here = plugins() ? spot(group, slot) : -1;
     const bool same = count && group.numTroops[slot] > 0 && group.armies[slot] == type;
     if (here >= 0) {
         Load load = same ? look(group, slot) : bare(type, count);
@@ -581,7 +634,7 @@ bool Merge::commit(const armyGroup& target, const armyGroup& after, const armyGr
         return true;
     if (&target == source)
         return false;
-    const int first = place(target, 0), other = source ? place(*source, 0) : -1;
+    const int first = spot(target, 0), other = source ? spot(*source, 0) : -1;
     if (first < 0 && other < 0)
         return true;
     Loads before, results;

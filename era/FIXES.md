@@ -24,6 +24,13 @@ setting it began with.
 | Haunted house | Pull down all buildings of a town. When the ghosts have left the haunted house, [restore the town](rules/world/demolition.luau) with a right click on it. | The people ask you to get rid of the house and then demand 500 gold for it, and more if you pulled down other buildings that day. | They ask for no money. Experience, army and the limit of the day still count. |
 | Mithril of an estate | Bring a hero with Expert Estates to level ten, or let the hero [order Mithril](rules/economy/estates.luau). | One point of Luck finds a bar on 18% of the days, two points on 27%. The original's text promises 10% for each point. The list of this version tells the real chance. | 10% a day for each point of Luck. |
 
+## Armies
+
+| Fix | Trigger | Off | On |
+| --- | --- | --- | --- |
+| Banners in the Skeleton Transformer | Change a stack that carries a Warlord's Banner in the [transformer](../src/Game/sacrifice_window.cpp). | The banners are gone. | The skeletons carry them. Their experience still begins at zero, as with every change into other creatures. |
+| Making room for new troops | With a full army accept troops as a reward. In the [window that opens](../src/Game/townmgr.cpp) put a stack into the upper row and take it back. | Its experience is gone. A stack with a banner cannot be moved. | The stack keeps both. Whoever stays in the upper row is dismissed with all it has. |
+
 ## Battles
 
 | Fix | Trigger | Off | On |

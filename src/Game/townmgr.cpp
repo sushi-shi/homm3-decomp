@@ -10,6 +10,7 @@
 #include "era_before_battle.h"
 #include "era_calendar.h"
 #include "era_input.h"
+#include "era_repairs.h"
 #include "era_buttons.h"
 #include "era_troops.h"
 #include "era_town_marks.h"
@@ -3517,6 +3518,9 @@ void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards)
     // the dialog so the hero can leave a garrison.
     if (!leaveGuards && !monsters.HasCreatures())
         return;
+    // Original bug: a stack that visits the upper row of this window comes back
+    // without its experience.
+    const Era::Troops::Shelter guests(monsters, Era::originalRepairs());
     type_monster_join_window monster_window(inHero, monsters, leaveGuards);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_troops.h"
 
 #include "terrain.h"
 #include "game.h"
@@ -1653,7 +1654,8 @@ static TCreatureType transformation(TCreatureType type)
 // See the altar's create_creature_widgets for the shared layout.
 type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     : CAdvPopup(100, 67, 600, 485,
-                SAVEBACK | DROP_SHADOW)
+                SAVEBACK | DROP_SHADOW),
+      m_shelter(selected_creatures, true)
 {
     i32 widget_id = 100;
     selected_creatures.Initialize();
@@ -1841,7 +1843,12 @@ void type_skeleton_window::creature_click(
         select_border[side][slot]->Draw();
         DrawWindow(true);
     } else {
-        if (type
+        if (Era::plugins()) {
+            if (type != eCreatureNone && type == armies[selected_group]->armies[selected_index])
+                armies[selected_group]->Combine(selected_index, *armies[side], slot);
+            else
+                armies[selected_group]->Swap(selected_index, armies[side], slot);
+        } else if (type
             == armies[selected_group]->armies[selected_index]) {
             armies[side]->Add(
                 type,
@@ -1956,6 +1963,9 @@ static void move_all_armies(armyGroup* source, armyGroup* dest)
         i32 destIndex = i;
         if (dest->armies[i] != eCreatureNone)
             destIndex = -1;
+        // The stack takes along what rules keep with it.
+        if (Era::plugins() && source->Combine(i, *dest, destIndex))
+            continue;
         dest->Add(source->armies[i], source->numTroops[i], destIndex);
         source->Dismiss(i);
     }
@@ -2037,7 +2047,7 @@ i32 type_skeleton_window::sacrifice(message& msg)
             sample* new_sample = ResourceManager::GetSample(gText);
             window->death_samples.push_back(new_sample);
             gpSoundManager->MemorySample(new_sample);
-            window->armies[1]->armies[i] = transformation(creatureType);
+            Era::Troops::transform(*window->armies[1], i, transformation(creatureType));
             window->update(1, i);
         }
         window->update_buttons();
