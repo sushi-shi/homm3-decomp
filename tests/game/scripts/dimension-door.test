@@ -1,0 +1,52 @@
+# With HD+ a Dimension Door onto forbidden ground, here the lake, costs
+# neither spell points nor movement and does not count for the day
+# (docs/hd-fixes.md): a hero without Air Magic has two jumps a day, and
+# still has both after three such attempts.
+saved-game dimension-door
+key enter
+wait window THeroScreenWindow
+wait idle 1000
+dump frame hero-before
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+include common/jump-into-the-lake
+dump frame blocked
+key enter
+wait window TAdventureMapWindow
+wait idle 1000
+include common/jump-into-the-lake
+key enter
+wait window TAdventureMapWindow
+wait idle 1000
+include common/jump-into-the-lake
+key enter
+wait window TAdventureMapWindow
+wait idle 1000
+key enter
+wait window THeroScreenWindow
+wait idle 1000
+dump frame hero-after-three
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+# Onto open ground: 25 spell points and the movement.
+key c
+wait window TSpellbookWindow
+wait idle 500
+click 145 90
+wait window TDimensionDoorWindow
+wait idle 500
+click 368 312
+wait window TAdventureMapWindow
+wait time 2000
+wait idle 1000
+dump frame jumped
+key enter
+wait window THeroScreenWindow
+wait idle 1000
+dump frame hero-after-jump
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+quit

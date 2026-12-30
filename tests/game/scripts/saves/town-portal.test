@@ -1,0 +1,12 @@
+# The saved game of the test town-portal: the hero in the south-east, with a
+# spell book, the scroll of Town Portal and 100 spell points. The towns
+# Fleogan Mills on the hero's level, 4 squares east and 2 north, and Death's
+# Gate below, 3 east and 3 south, are the player's.
+include common/to-map
+setup artifact 0 17
+setup artifact 1 9 9
+setup mana 100
+setup claim 2
+setup claim 5
+setup move 28 24 0
+include common/save-game

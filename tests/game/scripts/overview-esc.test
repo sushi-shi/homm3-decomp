@@ -6,5 +6,5 @@ wait idle 1000
 key esc
 wait window TAdventureMapWindow
 wait idle 500
-dump windows after-esc
+dump windows after-esc-windows
 quit

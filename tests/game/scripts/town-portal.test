@@ -1,0 +1,18 @@
+# With HD+ the Town Portal of a hero without Earth Magic takes a town on the
+# other level for a little further away (docs/hd-fixes.md): Fleogan
+# Mills, on the hero's level, although Death's Gate below is nearer.
+saved-game town-portal
+dump frame before
+key c
+wait window TSpellbookWindow
+wait idle 500
+click 145 90
+wait window TDialogBox
+wait idle 500
+dump frame question
+key enter
+wait window TAdventureMapWindow
+wait time 2000
+wait idle 1000
+dump frame arrived
+quit

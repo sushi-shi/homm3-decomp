@@ -1,5 +1,5 @@
 # With HD+ a hero who puts on a Speculum sees one square further at once
-# (docs/hd-adventure.md), not only after the next step.
+# (docs/hd-fixes.md), not only after the next step.
 saved-game speculum
 dump frame before
 key enter
