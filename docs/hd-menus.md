@@ -206,10 +206,9 @@ before, so that its maps could differ.
 
 With `HD+` on, a template whose name in the Template box begins with
 `_mir`, `mir`, `mt` or `h` and a digit gives a mirrored map: `mt_Diamond`,
-`mt_Skirmish` and `h3dm1` among the HD mod's own. Two players each have a
-world of their own, one on the surface and one underground, with the same
-land and everything in the same place. Nothing is turned round or flipped:
-what lies at a place above lies at the same place below.
+`mt_Skirmish` and `h3dm1` among the HD mod's own. Half the players live on
+the surface and half underground, where the same land lies once more with
+everything in the same place. Nothing is turned round or flipped.
 
 The set-up window works in pairs: red with blue, tan with green, and so on.
 
@@ -224,11 +223,12 @@ The set-up window works in pairs: red with blue, tan with green, and so on.
 ```text
         surface                  underground
   +------------------+       +------------------+
-  | R      m     *   |       | B      m     *   |    R red, B blue: a town
-  |    g          <==|=======|==>  g            |    of the same type
-  |  *     T1     t  |       |  *     T2     t  |    T1 T2 tan and green
-  +------------------+       +------------------+    <==> a way across
-    generated                  the same again
+  | R      m     *   |       | B      m     *   |    R red, B blue: towns of
+  |    1             |       |    2             |    one type; T tan, G green
+  |  *     T     t   |       |  *     G     t   |    m t * a mine, a town, a
+  |             2    |       |             1    |    treasure: the same twice
+  +------------------+       +------------------+    1 2 ways across: 1 leads
+    generated                  the same again        to 1, and 2 to 2
 ```
 
 The same on both levels: terrain, roads and rivers, scenery, towns, mines,
@@ -241,8 +241,9 @@ the like. Different are only
   class (or of the town's other class when none is left), with as many
   troops of each kind; so do the heroes in the tavern and in prisons;
 - the ways across that the template names: monoliths, or a Subterranean Gate,
-  that lead from one level to the other. All other monoliths and whirlpools
-  stay on their level.
+  that lead from one level to the other, each to the one of its colour, which
+  lies in another part of the land. All other monoliths and whirlpools stay on
+  their level.
 
 The game keeps the levels alike: the second player gets the first one's
 bonus and resources, and each week's and month's changes (growth, new
