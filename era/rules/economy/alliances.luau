@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local W = require("../api/world")
 local words = require("../api/text").custom_alliances
@@ -6,8 +7,12 @@ local words = require("../api/text").custom_alliances
 local colors = {words.red(), words.blue(), words.tan(), words.green(),
     words.orange(), words.purple(), words.teal(), words.pink()}
 
--- Nobody has a team yet at -1. Teams count from 0.
-type Teams = {[number]: number}
+-- The first rows of the question. More teams follow, one row for each number.
+export type Arrangement = number
+local arrangement = table.freeze({keep = 1, freeForAll = 2, twoTeams = 3})
+
+-- The team of each color.
+type Teams = {[C.Color]: C.Team}
 
 local function label(seat: W.Player): string
     local option = {color = colors[seat.color + 1]}
@@ -65,12 +70,12 @@ local function arrange(_: E.SetupReady, _: E.SetupReadyResult)
     local rows = {words.keep(), words.freeForAll()}
     for count = 2, #seats - 1 do table.insert(rows, words.form({count = count})) end
     while true do
-        local choice = ui:pick(words.arrange(), rows)
+        local choice: Arrangement? = ui:pick(words.arrange(), rows)
         if not choice or choice == 1 then return end
         local count = if choice == 2 then #seats else choice - 1
         local teams = choose(seats, count)
         if not teams then return end
-        local all: {number} = {}
+        local all: {C.Team} = {}
         for color = 0, 7 do table.insert(all, teams[color] or -1) end
         if not game:canAlly(all) then
             ui:message(words.conflict())
@@ -81,4 +86,4 @@ local function arrange(_: E.SetupReady, _: E.SetupReadyResult)
     end
 end
 
-return table.freeze({arrange = arrange})
+return table.freeze({arrangement = arrangement, arrange = arrange})

@@ -20,8 +20,8 @@ local function captured(e: E.TownCaptured, _: E.TownCapturedResult)
 end
 
 local kind = C.object
-local dwelling = {[kind.creatureGenerator1] = true, [kind.creatureGenerator4] = true}
-local movable = {
+local dwelling: {[C.Object]: boolean} = {[kind.creatureGenerator1] = true, [kind.creatureGenerator4] = true}
+local movable: {[C.Object]: boolean} = {
     [kind.town] = true, [kind.mine] = true, [kind.lighthouse] = true, [kind.garrison] = true, [kind.garrison2] = true,
     [kind.creatureGenerator1] = true, [kind.creatureGenerator4] = true,
     -- Harvest Sites. Without that option they fly no flag.
@@ -45,6 +45,10 @@ local function giveTown(town: W.Town, giver: W.Player, heir: W.Player?)
     end
 end
 
+-- What the owner of a dwelling can do with it.
+export type Parting = number
+local parting = table.freeze({give = 1, divest = 2})
+
 local function click(e: E.Clicked, r: E.ClickedResult)
     local player, place = e.player, e.object
     if not e.shift or e.right or not player or not place then return end
@@ -59,14 +63,14 @@ local function click(e: E.Clicked, r: E.ClickedResult)
         return
     end
     if dwelling[place.site] and G.enabled("divest_dwellings") then
-        local choice = ui:pick(words.dwelling(), {words.give(), words.divest()})
+        local choice: Parting? = ui:pick(words.dwelling(), {words.give(), words.divest()})
         if choice ~= 1 then
             -- The game's own way to leave a dwelling follows on this click.
             r.handled = choice ~= 2
             return
         end
     end
-    local others: {number} = {}
+    local others: {C.Color} = {}
     for _, other in ipairs(W.game.players) do
         if other ~= player then table.insert(others, other.color) end
     end
@@ -76,4 +80,4 @@ local function click(e: E.Clicked, r: E.ClickedResult)
     if town then giveTown(town, player, heir) else place:claim(heir) end
 end
 
-return table.freeze({click = click, captured = captured, returned = returned})
+return table.freeze({parting = parting, click = click, captured = captured, returned = returned})

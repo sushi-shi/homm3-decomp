@@ -1,9 +1,10 @@
 --!strict
 -- Goods in words, in the order of the game's list. A bundle has an amount for
 -- the number of each resource.
+local C = require("../api/catalog")
 local W = require("../api/world")
 
-export type Bundle = {[number]: number}
+export type Bundle = {[C.Resource]: number}
 
 local function list(goods: Bundle, signed: boolean): string
     local parts: {string} = {}

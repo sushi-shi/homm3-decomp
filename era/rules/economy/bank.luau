@@ -12,11 +12,11 @@ local words = require("../api/text").market_loans
 local R, most = C.resource, Loans.most
 
 -- The borrowed resource, what is still owed and the day of the next collection.
-local asset = State.player("market_loans.asset")
+local asset = State.player("market_loans.asset") :: State.Saved<W.Player, C.Resource>
 local debt = State.player("market_loans.debt")
-local payday = State.player("market_loans.payday")
+local payday = State.player("market_loans.payday") :: State.Saved<W.Player, C.Saved>
 
-local function describe(id: number, owed: number, day: number): string
+local function describe(id: C.Resource, owed: number, day: number): string
     return if owed == 0 then "" else words.line({asset = Loans.names[id], owed = owed, day = day})
 end
 
@@ -24,13 +24,13 @@ local function account(owner: W.Player): string
     return describe(asset:get(owner), debt:get(owner), payday:get(owner))
 end
 
-local function keep(owner: W.Player, id: number, owed: number, day: number)
+local function keep(owner: W.Player, id: C.Resource, owed: number, day: number)
     asset:set(owner, if owed == 0 then 0 else id)
     debt:set(owner, owed)
     payday:set(owner, if owed == 0 then 0 else day)
 end
 
-local function borrow(owner: W.Player, id: number, label: string): Loans.Order
+local function borrow(owner: W.Player, id: C.Resource, label: string): Loans.Order
     local today = W.game.day
     local limit = if id == R.gold then (today + 49) * 100 else today // 14 + 5
     local function quote(amount: number): Loans.Terms?

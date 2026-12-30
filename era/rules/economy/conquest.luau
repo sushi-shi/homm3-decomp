@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
@@ -41,7 +42,7 @@ local function capture(e: E.TownCaptured, _: E.TownCapturedResult)
 end
 
 local function penalty(q: G.Value): G.Term
-    return {op = "scale", n = 10000 - 2000 * math.clamp(q.rank, 0, 4)}
+    return {op = "scale", n = 10000 - 2000 * math.clamp(q.rank :: C.Difficulty, 0, 4)}
 end
 
 local difficulty: G.Rule = {initial = nil, value = penalty}

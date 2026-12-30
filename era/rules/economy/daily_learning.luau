@@ -11,7 +11,7 @@ local function lessons(e: E.TurnStarted, _: E.TurnStartedResult)
     for _, hero in ipairs(player.allHeroes) do
         -- Whoever chose a career can know more than an Expert. The Masters of
         -- Advanced Classes count as Experts here.
-        local rank = if game.rules.skillRanks > 3 then hero:skill(learning) else hero:rank(learning)
+        local rank: C.Mastery = if game.rules.skillRanks > 3 then hero:skill(learning) else hero:rank(learning)
         local gain = math.min(2147483647 - hero.experience, 100 * rank)
         if gain > 0 and hero.experienceRoom > 0 then hero:addExperience(gain) end
     end
