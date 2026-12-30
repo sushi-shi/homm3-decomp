@@ -22,6 +22,7 @@
 #include "iconwdgt.h"
 #include "includes.h"
 #include "inputmgr.h"
+#include "kb.h"
 #include "message.h"
 #include "resourcemanager.h"
 #include "screengeometry.h"
@@ -59,12 +60,48 @@ namespace {
 //     +------------------------------+   +-------------+ 461
 class TStartingHeroCard : public TDialogBox {
 public:
-    enum {
+    enum ECardLayout {
         CARD_WIDTH = 477,
         CARD_HEIGHT = 482,
-        // The skill boxes at the right are 51 pixels apart.
+
+        // The name and the class beside the portrait.
+        NAME_X = 82,
+        NAME_Y = 22,
+        NAME_WIDTH = 214,
+        NAME_HEIGHT = 30,
+        // The primary skills, a column each, over the specialty's icon.
+        LEFT_BOXES_X = 18,
+        PRIMARY_SKILL_WIDTH = 70,
+        PRIMARY_SKILL_TEXT_HEIGHT = 18,
+        // The specialty: its label and its name in two lines.
+        SPECIALTY_TEXT_X = 72,
+        SPECIALTY_TEXT_Y = 326,
+        SPECIALTY_TEXT_WIDTH = 226,
+        SPECIALTY_LINE_HEIGHT = 21,
+
+        // The boxes at the right. An artifact stands two pixels further
+        // inside than a skill or a spell.
+        RIGHT_BOXES_X = 318,
+        RIGHT_ARTIFACT_X = RIGHT_BOXES_X + 2,
+        RIGHT_TEXT_X = 372,
+        RIGHT_TEXT_WIDTH = 88,
+        RIGHT_TEXT_HEIGHT = 43,
         SKILL_ROWS = 2,
-        SKILL_ROW_HEIGHT = 51
+        SKILL_ROW_HEIGHT = 51,
+        SKILL_TEXT_X = 369,
+        SKILL_LINE_STEP = 21,
+        SKILL_LINE_HEIGHT = 22,
+        FIRST_STACK_X = 322,
+        SECOND_STACK_X = 371,
+        THIRD_STACK_X = 421,
+        WAR_MACHINE_Y = 289,
+        SPELL_BOOK_Y = 375,
+        SPELL_Y = 425
+    };
+    // The hero screen's labels in jktext.txt.
+    enum {
+        LABEL_FIRST_PRIMARY_SKILL = 1,
+        LABEL_SPECIALTY = LABEL_FIRST_PRIMARY_SKILL + kNumPrimarySkills
     };
 
     explicit TStartingHeroCard(const hero& startingHero);
@@ -108,21 +145,25 @@ TStartingHeroCard::TStartingHeroCard(const hero& startingHero)
     Add(new bitmapBorder(19, 19, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT, NO_WIDGET_ID,
                          akHeroTraits[startingHero.portrait].m_large_portrait_name,
                          widget::BITMAP_BORDER));
-    AddText(82, 22, 214, 30, startingHero.name, "bigfont.fnt", font::HEADING, kCentred);
-    AddText(82, 52, 214, 30, startingHero.get_class_name(), "medfont.fnt",
-            font::PRIMARY, kCentred);
+    AddText(NAME_X, NAME_Y, NAME_WIDTH, NAME_HEIGHT, startingHero.name, "bigfont.fnt",
+            font::HEADING, kCentred);
+    AddText(NAME_X, NAME_Y + NAME_HEIGHT, NAME_WIDTH, NAME_HEIGHT,
+            startingHero.get_class_name(), "medfont.fnt", font::PRIMARY, kCentred);
     if (labels)
         AddPrimarySkills(startingHero, *labels);
     AddText(21, 184, 275, 130, gHeroBio[startingHero.id], "smalfont.fnt",
             font::PRIMARY, font::LEFT_JUSTIFIED);
 
-    Add(new iconWidget(18, 325, SECONDARY_SKILL_ICON_SIZE, SECONDARY_SKILL_ICON_SIZE,
-                       NO_WIDGET_ID, "UN44.def", startingHero.id));
+    Add(new iconWidget(LEFT_BOXES_X, SPECIALTY_TEXT_Y - 1, SECONDARY_SKILL_ICON_SIZE,
+                       SECONDARY_SKILL_ICON_SIZE, NO_WIDGET_ID, "UN44.def",
+                       startingHero.id));
     if (labels)
-        AddText(72, 326, 226, 21, labels->GetText(5), "smalfont.fnt", font::PRIMARY,
-                kLeftMiddle);
-    AddText(72, 347, 226, 21, specialty.m_shortText, "smalfont.fnt", font::PRIMARY,
-            kLeftMiddle);
+        AddText(SPECIALTY_TEXT_X, SPECIALTY_TEXT_Y, SPECIALTY_TEXT_WIDTH,
+                SPECIALTY_LINE_HEIGHT, labels->GetText(LABEL_SPECIALTY), "smalfont.fnt",
+                font::PRIMARY, kLeftMiddle);
+    AddText(SPECIALTY_TEXT_X, SPECIALTY_TEXT_Y + SPECIALTY_LINE_HEIGHT,
+            SPECIALTY_TEXT_WIDTH, SPECIALTY_LINE_HEIGHT, specialty.m_shortText,
+            "smalfont.fnt", font::PRIMARY, kLeftMiddle);
     AddText(22, 378, 274, 86, specialty.m_longText, "smalfont.fnt", font::PRIMARY,
             font::LEFT_JUSTIFIED);
     if (labels)
@@ -135,13 +176,16 @@ TStartingHeroCard::TStartingHeroCard(const hero& startingHero)
     // the third stack moves up.
     AddLabel(157, "StartingArmy", "Starting Army");
     AddLabel(257, "WarMachine", "War Machine");
-    AddStack(322, traits.m_1stStack, traits.m_1stStackLow, traits.m_1stStackHigh);
+    AddStack(FIRST_STACK_X, traits.m_1stStack, traits.m_1stStackLow, traits.m_1stStackHigh);
     if (traits.m_2ndStack >= eCreatureCatapult && traits.m_2ndStack <= eCreatureArrowTower) {
         AddWarMachine(traits.m_2ndStack);
-        AddStack(371, traits.m_3rdStack, traits.m_3rdStackLow, traits.m_3rdStackHigh);
+        AddStack(SECOND_STACK_X, traits.m_3rdStack, traits.m_3rdStackLow,
+                 traits.m_3rdStackHigh);
     } else {
-        AddStack(371, traits.m_2ndStack, traits.m_2ndStackLow, traits.m_2ndStackHigh);
-        AddStack(421, traits.m_3rdStack, traits.m_3rdStackLow, traits.m_3rdStackHigh);
+        AddStack(SECOND_STACK_X, traits.m_2ndStack, traits.m_2ndStackLow,
+                 traits.m_2ndStackHigh);
+        AddStack(THIRD_STACK_X, traits.m_3rdStack, traits.m_3rdStackLow,
+                 traits.m_3rdStackHigh);
     }
 
     AddLabel(342, "SpellBook", "Spell Book");
@@ -198,25 +242,29 @@ void TStartingHeroCard::AddWarMachine(TCreatureType machine)
     default:
         return;
     }
-    Add(new iconWidget(320, 289, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
-                       NO_WIDGET_ID, "artifact.def", artifact));
-    AddText(372, 290, 88, 43, akArtifactTraits[artifact].m_name, "smalfont.fnt",
-            font::PRIMARY, kLeftMiddle);
+    Add(new iconWidget(RIGHT_ARTIFACT_X, WAR_MACHINE_Y, ARTIFACT_ICON_SIZE,
+                       ARTIFACT_ICON_SIZE, NO_WIDGET_ID, "artifact.def", artifact));
+    AddText(RIGHT_TEXT_X, WAR_MACHINE_Y + 1, RIGHT_TEXT_WIDTH, RIGHT_TEXT_HEIGHT,
+            akArtifactTraits[artifact].m_name, "smalfont.fnt", font::PRIMARY, kLeftMiddle);
 }
 
 void TStartingHeroCard::AddPrimarySkills(const hero& startingHero, TTextResource& labels)
 {
-    // PSkil42.def has Knowledge in frame 5.
-    static const i32 frames[kNumPrimarySkills] = { 0, 1, 2, 5 };
+    static const i32 frames[kNumPrimarySkills] = {
+        ePriSkillAttack, ePriSkillDefense, ePriSkillPower, PSKIL42_KNOWLEDGE_FRAME
+    };
     for (i32 skill = 0; skill < kNumPrimarySkills; ++skill) {
-        const i32 left = 18 + 70 * skill;
-        AddText(left, 89, 70, 18, labels.GetText(1 + skill), "smalfont.fnt",
+        const i32 left = LEFT_BOXES_X + PRIMARY_SKILL_WIDTH * skill;
+        AddText(left, 89, PRIMARY_SKILL_WIDTH, PRIMARY_SKILL_TEXT_HEIGHT,
+                labels.GetText(LABEL_FIRST_PRIMARY_SKILL + skill), "smalfont.fnt",
                 font::PRIMARY, kCentred);
-        Add(new iconWidget(left + 14, 111, PRIMARY_SKILL_ICON_SIZE, PRIMARY_SKILL_ICON_SIZE,
+        Add(new iconWidget(left + (PRIMARY_SKILL_WIDTH - PRIMARY_SKILL_ICON_SIZE) / 2, 111,
+                           PRIMARY_SKILL_ICON_SIZE, PRIMARY_SKILL_ICON_SIZE,
                            NO_WIDGET_ID, "pskil42.def", frames[skill]));
         char value[16];
         sprintf(value, "%d", startingHero.GetStoredPrimarySkill(skill));
-        AddText(left + 13, 156, 45, 18, value, "smalfont.fnt", font::PRIMARY, kCentred);
+        AddText(left + 13, 156, 45, PRIMARY_SKILL_TEXT_HEIGHT, value, "smalfont.fnt",
+                font::PRIMARY, kCentred);
     }
 }
 
@@ -228,12 +276,15 @@ void TStartingHeroCard::AddSecondarySkills(const hero& startingHero)
         if (order < 1 || order > SKILL_ROWS || level < eMasteryBasic || level > eMasteryExpert)
             continue;
         const i32 top = 53 + SKILL_ROW_HEIGHT * (order - 1);
-        Add(new iconWidget(318, top, SECONDARY_SKILL_ICON_SIZE, SECONDARY_SKILL_ICON_SIZE,
-                           NO_WIDGET_ID, "Secskill.def", skill * 3 + level + 2));
-        AddText(369, top, 88, 22, gSecondarySkillLevels[level - 1], "smalfont.fnt",
+        // Three pictures stand before those of the first skill.
+        Add(new iconWidget(RIGHT_BOXES_X, top, SECONDARY_SKILL_ICON_SIZE,
+                           SECONDARY_SKILL_ICON_SIZE, NO_WIDGET_ID, "Secskill.def",
+                           skill * kNumMasteries + level + (kNumMasteries - eMasteryBasic)));
+        AddText(SKILL_TEXT_X, top, RIGHT_TEXT_WIDTH, SKILL_LINE_HEIGHT,
+                gSecondarySkillLevels[level - eMasteryBasic], "smalfont.fnt",
                 font::PRIMARY, kLeftMiddle);
-        AddText(369, top + 21, 88, 22, akSSkillTraits[skill].m_name, "smalfont.fnt",
-                font::PRIMARY, kLeftMiddle);
+        AddText(SKILL_TEXT_X, top + SKILL_LINE_STEP, RIGHT_TEXT_WIDTH, SKILL_LINE_HEIGHT,
+                akSSkillTraits[skill].m_name, "smalfont.fnt", font::PRIMARY, kLeftMiddle);
     }
 }
 
@@ -243,17 +294,18 @@ void TStartingHeroCard::AddSpellBook(const hero& startingHero)
 {
     if (startingHero.get_artifact(eArtifactSlotSpellbook).type != eArtifactSpellbook)
         return;
-    Add(new iconWidget(320, 375, ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
-                       NO_WIDGET_ID, "artifact.def", eArtifactSpellbook));
-    AddText(372, 375, 85, 43, HDText("InStock", ""), "smalfont.fnt", font::PRIMARY,
-            kLeftMiddle);
+    Add(new iconWidget(RIGHT_ARTIFACT_X, SPELL_BOOK_Y, ARTIFACT_ICON_SIZE,
+                       ARTIFACT_ICON_SIZE, NO_WIDGET_ID, "artifact.def", eArtifactSpellbook));
+    AddText(RIGHT_TEXT_X, SPELL_BOOK_Y, 85, RIGHT_TEXT_HEIGHT, HDText("InStock", ""),
+            "smalfont.fnt", font::PRIMARY, kLeftMiddle);
     for (i32 spell = 0; spell < kNumSpells; ++spell) {
         if (!startingHero.is_in_spellbook(SpellID(spell)))
             continue;
-        Add(new iconWidget(318, 425, ACTIVE_SPELL_ICON_WIDTH, ACTIVE_SPELL_ICON_HEIGHT,
-                           NO_WIDGET_ID, "SpellInt.def", ACTIVE_SPELL_FIRST_FRAME + spell));
-        AddText(372, 426, 86, 35, akSpellTraits[spell].m_name, "smalfont.fnt",
-                font::PRIMARY, kLeftMiddle);
+        Add(new iconWidget(RIGHT_BOXES_X, SPELL_Y, ACTIVE_SPELL_ICON_WIDTH,
+                           ACTIVE_SPELL_ICON_HEIGHT, NO_WIDGET_ID, "SpellInt.def",
+                           ACTIVE_SPELL_FIRST_FRAME + spell));
+        AddText(RIGHT_TEXT_X, SPELL_Y + 1, 86, 35, akSpellTraits[spell].m_name,
+                "smalfont.fnt", font::PRIMARY, kLeftMiddle);
         break;
     }
 }
@@ -263,7 +315,7 @@ void TStartingHeroCard::AddSpellBook(const hero& startingHero)
 
 // A panel of the picker: HD's blue dialog texture with its frame
 // (DlgBluBk, DlgBluBo), else the game's dialog texture and frame. Both
-// sprites hold the frame's pieces in the same order:
+// sprites hold the frame's pieces in the same order, as frames:
 //
 //     0 6 6 6 1
 //     4       5
@@ -280,7 +332,17 @@ public:
     virtual void Draw() const;
 
 private:
-    void DrawPiece(i32 frame, i32 left, i32 top) const;
+    enum EFramePiece {
+        PIECE_TOP_LEFT,
+        PIECE_TOP_RIGHT,
+        PIECE_BOTTOM_LEFT,
+        PIECE_BOTTOM_RIGHT,
+        PIECE_LEFT,
+        PIECE_RIGHT,
+        PIECE_TOP,
+        PIECE_BOTTOM
+    };
+    void DrawPiece(EFramePiece piece, i32 left, i32 top) const;
     void DrawShadow() const;
 
     Bitmap816* m_texture;
@@ -327,22 +389,22 @@ void TPickerPanel::Draw() const
     if (pieceWidth <= 0 || pieceHeight <= 0)
         return;
     for (left = width - 2 * pieceWidth; left > 0; left -= pieceWidth) {
-        DrawPiece(6, left, 0);
-        DrawPiece(7, left, height - pieceHeight);
+        DrawPiece(PIECE_TOP, left, 0);
+        DrawPiece(PIECE_BOTTOM, left, height - pieceHeight);
     }
     for (top = height - 2 * pieceHeight; top > 0; top -= pieceHeight) {
-        DrawPiece(4, 0, top);
-        DrawPiece(5, width - pieceWidth, top);
+        DrawPiece(PIECE_LEFT, 0, top);
+        DrawPiece(PIECE_RIGHT, width - pieceWidth, top);
     }
-    DrawPiece(0, 0, 0);
-    DrawPiece(1, width - pieceWidth, 0);
-    DrawPiece(2, 0, height - pieceHeight);
-    DrawPiece(3, width - pieceWidth, height - pieceHeight);
+    DrawPiece(PIECE_TOP_LEFT, 0, 0);
+    DrawPiece(PIECE_TOP_RIGHT, width - pieceWidth, 0);
+    DrawPiece(PIECE_BOTTOM_LEFT, 0, height - pieceHeight);
+    DrawPiece(PIECE_BOTTOM_RIGHT, width - pieceWidth, height - pieceHeight);
 }
 
-void TPickerPanel::DrawPiece(i32 frame, i32 left, i32 top) const
+void TPickerPanel::DrawPiece(EFramePiece piece, i32 left, i32 top) const
 {
-    m_frame->Draw(0, frame, 0, 0, m_frame->GetWidth(), m_frame->GetHeight(),
+    m_frame->Draw(0, piece, 0, 0, m_frame->GetWidth(), m_frame->GetHeight(),
                   gpWindowManager->screenBitmap, parentWindow->x + x + left,
                   parentWindow->y + y + top, false, true);
 }
@@ -401,6 +463,11 @@ public:
         FIRST_HERO_ID = RANDOM_HERO_ID + 1,
         TOWN_FRAME_ID = 5000,
         HERO_FRAME_ID = 5444
+    };
+    // itpa.def has two pictures of each town, after two others.
+    enum {
+        FIRST_TOWN_PICTURE = 2,
+        PICTURES_PER_TOWN = 2
     };
 
     TTownHeroPicker(TSingleSelectionWindow& window, i32 pos, u16 towns,
@@ -473,7 +540,8 @@ TTownHeroPicker::TTownHeroPicker(TSingleSelectionWindow& window, i32 pos, u16 to
         Add(new iconWidget(CELL_X + CELL_STEP_X * (cell % TOWN_COLUMNS),
                            CELL_Y + CELL_STEP_Y * (cell / TOWN_COLUMNS),
                            SMALL_HERO_PORTRAIT_WIDTH, SMALL_HERO_PORTRAIT_HEIGHT,
-                           FIRST_TOWN_ID + i, "itpa.def", i * 2 + 2));
+                           FIRST_TOWN_ID + i, "itpa.def",
+                           i * PICTURES_PER_TOWN + FIRST_TOWN_PICTURE));
         ++cell;
     }
     if (count > 0)
@@ -572,7 +640,7 @@ void TTownHeroPicker::ShowTown(TTownType town)
     if (town == eTownNeutral)
         return;
     CTownDlg popup(true);
-    popup.CreateWin(m_window.TownPix, town * 2 + 2, town);
+    popup.CreateWin(m_window.TownPix, town * PICTURES_PER_TOWN + FIRST_TOWN_PICTURE, town);
     popup.DoModal(false);
 }
 
