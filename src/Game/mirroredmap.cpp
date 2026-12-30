@@ -382,7 +382,8 @@ bool GuildHasLevel(const town& where, i32 level)
         && (level < MAGE_GUILD_LEVELS || where.townType != eTownCastle);
 }
 
-// The library of a Tower adds a spell to each level.
+// The first level has as many spells as a guild has levels, each next one a
+// spell fewer. The library of a Tower adds a spell to each level.
 i32 GuildSpells(const town& where, i32 level)
 {
     return MAGE_GUILD_LEVELS + 1 - level + (where.townType == eTownTower ? 1 : 0);
@@ -445,13 +446,14 @@ void OfferTravelSpells()
         PutGuildSpell(PORTAL_LEVEL, Random(0, fourth - 1), eSpellPortal, eSpellNone);
 
     const i32 highest = MAGE_GUILD_LEVELS;
+    const i32 firstPlace = 0;
     const i32 fifth = CountGuildPlaces(highest);
     if (fifth > 0 && CountGuildSpell(highest, eSpellDimensionWalk) == 0) {
         const i32 others = fifth - CountGuildSpell(highest, eSpellFlight);
         if (others > 0)
             PutGuildSpell(highest, Random(0, others - 1), eSpellDimensionWalk, eSpellFlight);
         else
-            PutGuildSpell(highest, 0, eSpellDimensionWalk, eSpellNone);
+            PutGuildSpell(highest, firstPlace, eSpellDimensionWalk, eSpellNone);
     }
     if (fifth > 0 && CountGuildSpell(highest, eSpellFlight) == 0) {
         const i32 doors = CountGuildSpell(highest, eSpellDimensionWalk);
@@ -459,7 +461,7 @@ void OfferTravelSpells()
             PutGuildSpell(highest, Random(0, fifth - doors - 1), eSpellFlight,
                           eSpellDimensionWalk);
         else if (doors > 1)
-            PutGuildSpell(highest, 0, eSpellFlight, eSpellNone);
+            PutGuildSpell(highest, firstPlace, eSpellFlight, eSpellNone);
     }
 }
 
