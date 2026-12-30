@@ -19,6 +19,9 @@ struct TArtifactPicture {
 
 TArtifactPicture GetArtifactPicture(const type_artifact& artifact);
 
+// Whether that is the picture of a spell.
+bool ShowsSpellPicture(const type_artifact& artifact);
+
 // Show the picture on an icon, or on the icon with this widget ID in a
 // window. The icon may have shown a scroll before; artifact.def's own
 // marks, ARTIFACT_LOCKED_FRAME and ARTIFACT_HIGHLIGHT_FRAME, go through

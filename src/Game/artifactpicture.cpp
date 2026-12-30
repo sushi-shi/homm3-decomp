@@ -142,13 +142,6 @@ i32 CountScrollPictures()
     return count;
 }
 
-bool ShowsSpell(const type_artifact& artifact)
-{
-    return artifact.type == eArtifactSpellScroll && gHDOptions.active
-        && kHDSpellScrollExtensions && artifact.spell >= 0
-        && artifact.spell < CountScrollPictures();
-}
-
 // Without the HD data folder an artifact's icon always has artifact.def.
 void ChooseSprite(iconWidget& icon, const char* name)
 {
@@ -158,10 +151,17 @@ void ChooseSprite(iconWidget& icon, const char* name)
 }
 }
 
+bool ShowsSpellPicture(const type_artifact& artifact)
+{
+    return artifact.type == eArtifactSpellScroll && gHDOptions.active
+        && kHDSpellScrollExtensions && artifact.spell >= 0
+        && artifact.spell < CountScrollPictures();
+}
+
 TArtifactPicture GetArtifactPicture(const type_artifact& artifact)
 {
     TArtifactPicture picture;
-    if (ShowsSpell(artifact)) {
+    if (ShowsSpellPicture(artifact)) {
         picture.m_sprite = SCROLL_SPRITE;
         picture.m_frame = artifact.spell;
     } else {
@@ -191,7 +191,7 @@ void SetArtifactIcon(heroWindow& window, i32 widgetId,
 
 void SetArtifactPointer(const type_artifact& artifact)
 {
-    if (ShowsSpell(artifact))
+    if (ShowsSpellPicture(artifact))
         gpMouseManager->SetPointer(artifact.spell, mouseManager::SCROLL_SET);
     else
         gpMouseManager->SetPointer(artifact.type, mouseManager::ARTIFACT_SET);
