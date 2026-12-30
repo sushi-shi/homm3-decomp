@@ -51,10 +51,7 @@ public:
     virtual bool DesktopShowsWindow();
     virtual bool ChangesDisplayMode() const { return false; }
     virtual bool Resizable() const { return true; }
-    // A row more than the monitor has, so that Windows does not take the
-    // window for a display mode of its own and the menus and messages of
-    // other programs can still lie over it.
-    virtual i32 FullScreenExtraRows() const { return 1; }
+    virtual i32 FullScreenExtraRows() const { return EXTRA_ROWS; }
     virtual void Resize();
     virtual bool WindowMessage(UINT msg, WPARAM wParam, LPARAM lParam, LRESULT& result);
     virtual void PrepareMenu(HMENU menu);
@@ -74,6 +71,11 @@ public:
     virtual std::string Description() const { return m_renderer.Description(); }
 
 private:
+    // A full screen has a row more than the monitor, so that Windows does
+    // not take the window for a display mode of its own and the menus and
+    // messages of other programs can still lie over it.
+    enum { EXTRA_ROWS = 1 };
+
     virtual void ShowColors(const TOpenGlColors& colors);
 
     // The window OpenGL draws into, and the renderer for it.
@@ -167,7 +169,7 @@ static LRESULT CALLBACK SurfaceWndProc(HWND window, UINT msg, WPARAM wParam, LPA
     case WM_SETCURSOR:
         return SendMessageA(GetParent(window), msg, wParam, lParam);
     case WM_ERASEBKGND:
-        return 1;
+        return TRUE;
     case WM_PAINT:
         ValidateRect(window, NULL);
         GetClientRect(window, &client);
@@ -253,7 +255,7 @@ void TOpenGlPresenter::FitSurface(i32 clientWidth, i32 clientHeight)
     if (!m_singleWindow && m_monitorSize) {
         const RECT monitor = WindowMonitorArea();
         const i32 monitorWidth = monitor.right - monitor.left;
-        const i32 monitorHeight = monitor.bottom - monitor.top + 1;
+        const i32 monitorHeight = monitor.bottom - monitor.top + EXTRA_ROWS;
         width = max(max(width, m_surfaceWidth), monitorWidth);
         height = max(max(height, m_surfaceHeight), monitorHeight);
     }
@@ -387,7 +389,7 @@ bool TOpenGlPresenter::OverPicture() const
     POINT pointer;
     GetCursorPos(&pointer);
     ScreenToClient(hwndApp, &pointer);
-    return PtInRect(&m_pictureRect, pointer) != 0;
+    return PtInRect(&m_pictureRect, pointer) != FALSE;
 }
 
 void TOpenGlPresenter::PrepareMenu(HMENU menu)
@@ -424,13 +426,17 @@ bool TOpenGlPresenter::WindowMessage(UINT msg, WPARAM wParam, LPARAM lParam, LRE
         return true;
     case WM_GETMINMAXINFO:
         if (!gConfig.wc.bFullScreen) {
-            RECT smallest = {0, 0, 240, 180};
+            // The picture's smallest size, and the largest window there is.
+            const i32 smallestWidth = 240;
+            const i32 smallestHeight = 180;
+            const i32 largestSize = 0x7fff;
+            RECT smallest = {0, 0, smallestWidth, smallestHeight};
             AdjustWindowRect(&smallest, GetWindowLongA(hwndApp, GWL_STYLE), TRUE);
             MINMAXINFO* sizes = reinterpret_cast<MINMAXINFO*>(lParam);
             sizes->ptMinTrackSize.x = smallest.right - smallest.left;
             sizes->ptMinTrackSize.y = smallest.bottom - smallest.top;
-            sizes->ptMaxTrackSize.x = 0x7fff;
-            sizes->ptMaxTrackSize.y = 0x7fff;
+            sizes->ptMaxTrackSize.x = largestSize;
+            sizes->ptMaxTrackSize.y = largestSize;
             return true;
         }
         break;
@@ -528,7 +534,7 @@ bool TOpenGlPresenter::Command(i32 command)
         Resize();
         return true;
     case OPENGL_COMMAND_VSYNC:
-        options.vSync = options.vSync ? 0 : 1;
+        options.vSync = options.vSync ? OPENGL_VSYNC_OFF : OPENGL_VSYNC_ON;
         gHDOptions.SaveOpenGlOption("VSync", options.vSync);
         OptionsChanged();
         return true;
@@ -581,9 +587,9 @@ static void CountColors(const Bitmap16Bit& picture, TColorCounts& counts)
         for (i32 x = 0; x < picture.GetWidth(); ++x) {
             const TPixel32 pixel
                 = TrueColorScreen() ? row32[x] : Pixel32FromRGB565(row16[x]);
-            ++counts.count[0][RedOfPixel32(pixel)];
-            ++counts.count[1][GreenOfPixel32(pixel)];
-            ++counts.count[2][BlueOfPixel32(pixel)];
+            ++counts.count[TColorCounts::RED][RedOfPixel32(pixel)];
+            ++counts.count[TColorCounts::GREEN][GreenOfPixel32(pixel)];
+            ++counts.count[TColorCounts::BLUE][BlueOfPixel32(pixel)];
         }
     }
 }

@@ -34,19 +34,31 @@ namespace {
 const i32 HUE_STEPS = 360;
 const i32 LEVEL_STEPS = 255;
 const i32 FINE_STEPS = 1000;
+// The colours of the diagram, red, green and blue.
+const i32 COLOR_COUNT = TColorCounts::COLOR_COUNT;
+// The exponent of the diagram's heights at first, and what a notch of the
+// wheel adds.
+const double FIRST_ZOOM = 0.7;
+const double ZOOM_STEP = 0.025;
+
+// The number of the text that shows a slider's value.
+i32 ValueId(i32 slider)
+{
+    return slider - 1;
+}
 
 float Clamp(float value)
 {
-    if (value < 0.0f)
-        return 0.0f;
-    return value > 1.0f ? 1.0f : value;
+    if (value < OPENGL_LEVEL_BLACK)
+        return OPENGL_LEVEL_BLACK;
+    return value > OPENGL_LEVEL_FULL ? OPENGL_LEVEL_FULL : value;
 }
 
 class TColorDialog {
 public:
     TColorDialog(const TColorCounts& counts, TOpenGlColorView& view, const TOpenGlColors& colors)
         : m_dialog(NULL), m_counts(counts), m_view(view), m_colors(colors),
-          m_channel(TOpenGlColors::CHANNEL_ALL), m_zoom(0.7)
+          m_channel(TOpenGlColors::CHANNEL_ALL), m_zoom(FIRST_ZOOM)
     {
     }
 
@@ -101,15 +113,19 @@ BOOL CALLBACK TColorDialog::Procedure(HWND window, UINT message, WPARAM wParam, 
 
 void TColorDialog::Open()
 {
-    static const i32 ranges[][2] = {
+    struct TRange {
+        i32 slider;
+        i32 steps;
+    };
+    static const TRange ranges[] = {
         {COLORS_HUE, HUE_STEPS}, {COLORS_SATURATION, FINE_STEPS},
         {COLORS_INPUT_LEFT, LEVEL_STEPS}, {COLORS_INPUT_RIGHT, LEVEL_STEPS},
         {COLORS_GAMMA, FINE_STEPS}, {COLORS_OUTPUT_LEFT, LEVEL_STEPS},
         {COLORS_OUTPUT_RIGHT, LEVEL_STEPS}
     };
     for (i32 i = 0; i < static_cast<i32>(sizeof(ranges) / sizeof(ranges[0])); ++i)
-        SendDlgItemMessageA(m_dialog, ranges[i][0], TBM_SETRANGE, FALSE,
-                            MAKELONG(0, ranges[i][1]));
+        SendDlgItemMessageA(m_dialog, ranges[i].slider, TBM_SETRANGE, FALSE,
+                            MAKELONG(0, ranges[i].steps));
     CheckRadioButton(m_dialog, COLORS_CHANNEL, COLORS_CHANNEL_LAST, COLORS_CHANNEL + m_channel);
     ShowSliders();
 }
@@ -141,18 +157,18 @@ void TColorDialog::ShowNumbers()
     char text[32];
     const i32 degrees = Steps(m_colors.hue, HUE_STEPS) - HUE_STEPS / 2;
     sprintf(text, degrees ? "%+d" : "%d", degrees);
-    SetDlgItemTextA(m_dialog, COLORS_HUE - 1, text);
+    SetDlgItemTextA(m_dialog, ValueId(COLORS_HUE), text);
     sprintf(text, "%.2f", m_colors.saturation * 2.0);
-    SetDlgItemTextA(m_dialog, COLORS_SATURATION - 1, text);
-    SetDlgItemInt(m_dialog, COLORS_INPUT_LEFT - 1,
+    SetDlgItemTextA(m_dialog, ValueId(COLORS_SATURATION), text);
+    SetDlgItemInt(m_dialog, ValueId(COLORS_INPUT_LEFT),
                   Steps(m_colors.inputLeft[m_channel], LEVEL_STEPS), FALSE);
-    SetDlgItemInt(m_dialog, COLORS_INPUT_RIGHT - 1,
+    SetDlgItemInt(m_dialog, ValueId(COLORS_INPUT_RIGHT),
                   Steps(m_colors.inputRight[m_channel], LEVEL_STEPS), FALSE);
     sprintf(text, "%.2f", OpenGlGammaCurve(m_colors.gamma[m_channel]));
-    SetDlgItemTextA(m_dialog, COLORS_GAMMA - 1, text);
-    SetDlgItemInt(m_dialog, COLORS_OUTPUT_LEFT - 1,
+    SetDlgItemTextA(m_dialog, ValueId(COLORS_GAMMA), text);
+    SetDlgItemInt(m_dialog, ValueId(COLORS_OUTPUT_LEFT),
                   Steps(m_colors.outputLeft[m_channel], LEVEL_STEPS), FALSE);
-    SetDlgItemInt(m_dialog, COLORS_OUTPUT_RIGHT - 1,
+    SetDlgItemInt(m_dialog, ValueId(COLORS_OUTPUT_RIGHT),
                   Steps(m_colors.outputRight[m_channel], LEVEL_STEPS), FALSE);
 }
 
@@ -205,8 +221,9 @@ void TColorDialog::SliderMoved(i32 slider)
 void TColorDialog::SetAuto()
 {
     m_colors.Reset();
-    const double cut = 0.007 * m_counts.pixels;
-    for (i32 color = 0; color < 3; ++color) {
+    const double cutShare = 0.007;
+    const double cut = cutShare * m_counts.pixels;
+    for (i32 color = 0; color < COLOR_COUNT; ++color) {
         const u32* const count = m_counts.count[color];
         const i32 channel = TOpenGlColors::CHANNEL_RED + color;
         double sum = 0.0;
@@ -263,7 +280,7 @@ BOOL TColorDialog::Handle(UINT message, WPARAM wParam, LPARAM lParam)
         POINT pointer;
         pointer.x = static_cast<i16>(LOWORD(lParam));
         pointer.y = static_cast<i16>(HIWORD(lParam));
-        const double zoom = m_zoom + static_cast<i16>(HIWORD(wParam)) * 0.025 / 120.0;
+        const double zoom = m_zoom + static_cast<i16>(HIWORD(wParam)) * ZOOM_STEP / WHEEL_DELTA;
         if (!PtInRect(&diagram, pointer) || zoom <= 0.0 || zoom >= 1.0)
             return FALSE;
         m_zoom = zoom;
@@ -286,7 +303,7 @@ float TColorDialog::ThroughLevels(i32 channel, float value) const
     if (right > left)
         value = Clamp((value - left) / (right - left));
     else
-        value = value < right ? 0.0f : 1.0f;
+        value = value < right ? OPENGL_LEVEL_BLACK : OPENGL_LEVEL_FULL;
     const double curve = OpenGlGammaCurve(m_colors.gamma[channel]);
     const double bent = curve > 0.0 ? pow(static_cast<double>(value), 1.0 / curve) : 0.0;
     return Clamp(m_colors.outputLeft[channel]
@@ -301,27 +318,31 @@ float TColorDialog::ThroughLevels(i32 channel, float value) const
 void TColorDialog::DrawDiagram(const DRAWITEMSTRUCT& item) const
 {
     enum { LEVELS = TColorCounts::VALUES };
-    float share[LEVELS][3];
+    float share[LEVELS][COLOR_COUNT];
     memset(share, 0, sizeof(share));
 
     // The channels turn round by whole places and part of the next.
     float way = m_colors.hue * 2.0f - 1.0f;
     i32 turned = 0;
+    // Back by a part of a place is on by two places and the rest.
     if (way < 0.0f) {
         way += 1.0f;
-        turned = 2;
+        turned = COLOR_COUNT - 1;
     }
     const float strength = m_colors.saturation * m_colors.saturation * 4.0f;
     for (i32 level = 0; level < LEVELS; ++level) {
-        float mixed[3];
-        for (i32 color = 0; color < 3; ++color) {
-            const float here = static_cast<float>(m_counts.count[(color + turned) % 3][level]);
-            const float next
-                = static_cast<float>(m_counts.count[(color + turned + 1) % 3][level]);
+        float mixed[COLOR_COUNT];
+        for (i32 color = 0; color < COLOR_COUNT; ++color) {
+            const float here = static_cast<float>(
+                m_counts.count[(color + turned) % COLOR_COUNT][level]);
+            const float next = static_cast<float>(
+                m_counts.count[(color + turned + 1) % COLOR_COUNT][level]);
             mixed[color] = here + way * (next - here);
         }
-        const float grey = (mixed[0] + mixed[1] + mixed[2]) / 3.0f;
-        for (i32 target = 0; target < 3; ++target) {
+        const float grey
+            = (mixed[TColorCounts::RED] + mixed[TColorCounts::GREEN] + mixed[TColorCounts::BLUE])
+            / COLOR_COUNT;
+        for (i32 target = 0; target < COLOR_COUNT; ++target) {
             float value = static_cast<float>(level) / LEVEL_STEPS;
             value = ThroughLevels(TOpenGlColors::CHANNEL_RED + target, value);
             value = ThroughLevels(TOpenGlColors::CHANNEL_ALL, value);
@@ -330,11 +351,14 @@ void TColorDialog::DrawDiagram(const DRAWITEMSTRUCT& item) const
     }
 
     // A few levels that nothing falls on would make a comb of it.
-    for (i32 pass = 0; pass < 4; ++pass) {
-        float before[3] = {share[0][0], share[0][1], share[0][2]};
+    const i32 smoothingPasses = 4;
+    for (i32 pass = 0; pass < smoothingPasses; ++pass) {
+        float before[COLOR_COUNT] = {
+            share[0][TColorCounts::RED], share[0][TColorCounts::GREEN], share[0][TColorCounts::BLUE]
+        };
         for (i32 at = 0; at < LEVELS; ++at) {
             const float* const after = share[at + 1 < LEVELS ? at + 1 : at];
-            for (i32 channel = 0; channel < 3; ++channel) {
+            for (i32 channel = 0; channel < COLOR_COUNT; ++channel) {
                 const float here = share[at][channel];
                 share[at][channel] = (before[channel] + 2.0f * here + after[channel]) / 4.0f;
                 before[channel] = here;
@@ -345,7 +369,7 @@ void TColorDialog::DrawDiagram(const DRAWITEMSTRUCT& item) const
     // On average the three bars of a level fill a quarter of the height.
     double sum = 0.0;
     for (i32 bar = 0; bar < LEVELS; ++bar) {
-        for (i32 part = 0; part < 3; ++part) {
+        for (i32 part = 0; part < COLOR_COUNT; ++part) {
             const double value = share[bar][part] / m_counts.pixels;
             share[bar][part] = static_cast<float>(value > 0.0 ? pow(value, m_zoom) : 0.0);
             sum += share[bar][part];
@@ -355,20 +379,26 @@ void TColorDialog::DrawDiagram(const DRAWITEMSTRUCT& item) const
     const i32 height = item.rcItem.bottom - item.rcItem.top;
     if (width <= 0 || height <= 0)
         return;
-    const double unit = sum > 0.0 ? LEVELS * 3 / 4.0 / sum : 0.0;
+    const double unit = sum > 0.0 ? LEVELS * COLOR_COUNT / 4.0 / sum : 0.0;
 
+    // The brightness of the bars and of the ground. The chosen channel stands
+    // out.
+    const u32 allBright = 0xd0;
+    const u32 chosenBright = 0xff;
+    const u32 otherBright = 0x60;
+    const u32 groundBright = 0x20;
     std::vector<u32> pixels(width * height);
     for (i32 x = 0; x < width; ++x) {
         const float* const column = share[x * LEVELS / width];
-        for (i32 color = 0; color < 3; ++color) {
+        for (i32 color = 0; color < COLOR_COUNT; ++color) {
             const i32 top = height - static_cast<i32>(column[color] * unit * height);
-            // The chosen channel stands out.
             const bool chosen = m_channel == TOpenGlColors::CHANNEL_RED + color;
-            const u32 bright
-                = m_channel == TOpenGlColors::CHANNEL_ALL ? 0xd0 : (chosen ? 0xff : 0x60);
-            const i32 shift = 16 - 8 * color;
+            const u32 bright = m_channel == TOpenGlColors::CHANNEL_ALL
+                ? allBright : (chosen ? chosenBright : otherBright);
+            // Blue is the lowest channel of a pixel.
+            const i32 shift = kPixel32ChannelBits * (TColorCounts::BLUE - color);
             for (i32 y = 0; y < height; ++y)
-                pixels[y * width + x] |= (y < top ? 0x20 : bright) << shift;
+                pixels[y * width + x] |= (y < top ? groundBright : bright) << shift;
         }
     }
 
