@@ -1,0 +1,49 @@
+# Restart after a game on a new random map (docs/hd-menus.md): the HD
+# edition's question with its own buttons. The maps differ in every run, so
+# the pictures keep only the window, 538 x 108 with a shadow of 8.
+wait window TMainMenu
+seed 1
+key n
+wait window TGameTypeWindow
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+key r
+wait idle 1000
+key b
+wait window TAdventureMapWindow timeout 600000
+wait idle 1000
+click 728 305
+wait window TSystemOptionsWindow
+wait idle 500
+key r
+wait window TRandomMapRestartDialog
+wait idle 500
+dump windows restart-windows
+dump frame restart mask 0 0 800 242 mask 0 350 800 250 mask 0 242 127 108 mask 665 242 135 108
+press 460 295
+wait idle 300
+dump frame generate-held mask 0 0 800 242 mask 0 350 800 250 mask 0 242 127 108 mask 665 242 135 108
+# Released beside the button, it does nothing.
+move 400 260
+wait idle 300
+release 400 260
+wait idle 500
+# No key answers. The cross goes back to the map.
+key esc
+wait idle 500
+dump windows restart-after-esc-windows
+click 604 295
+wait window TAdventureMapWindow
+wait idle 500
+# The same map again.
+click 728 305
+wait window TSystemOptionsWindow
+wait idle 500
+key r
+wait window TRandomMapRestartDialog
+wait idle 500
+click 264 295
+wait window TAdventureMapWindow timeout 600000
+wait idle 1000
+quit

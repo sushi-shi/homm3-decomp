@@ -89,6 +89,10 @@ public:
     const u16* GetMap(i32 x, i32 y) const;
     TPixel32* GetMap32(i32 x = 0, i32 y = 0);
     const TPixel32* GetMap32(i32 x, i32 y) const;
+    // A pixel as 0x00RRGGBB whatever the format, and back. A 16-bit pixel
+    // keeps the high bits of each channel.
+    u32 GetColor(i32 x, i32 y) const;
+    void SetColor(i32 x, i32 y, u32 color);
     void Remap(i32 old_green_bits);
 
 private:
@@ -126,6 +130,28 @@ inline TPixel32* Bitmap16Bit::GetMap32(i32 x, i32 y)
 inline const TPixel32* Bitmap16Bit::GetMap32(i32 x, i32 y) const
 {
     return reinterpret_cast<const TPixel32*>(GetMap(x, y));
+}
+
+inline u32 Bitmap16Bit::GetColor(i32 x, i32 y) const
+{
+    if (TrueColorScreen())
+        return *GetMap32(x, y) & 0xffffff;
+    const u32 pixel = *GetMap(x, y);
+    if (green_mask == 0x7e0)
+        return Pixel32FromRGB565(pixel);
+    return ((pixel & 0x7c00) << 9) | ((pixel & 0x3e0) << 6) | ((pixel & 0x1f) << 3);
+}
+
+inline void Bitmap16Bit::SetColor(i32 x, i32 y, u32 color)
+{
+    if (TrueColorScreen())
+        *GetMap32(x, y) = color;
+    else if (green_mask == 0x7e0)
+        *GetMap(x, y) = static_cast<u16>(((color >> 8) & 0xf800)
+            | ((color >> 5) & 0x7e0) | ((color >> 3) & 0x1f));
+    else
+        *GetMap(x, y) = static_cast<u16>(((color >> 9) & 0x7c00)
+            | ((color >> 6) & 0x3e0) | ((color >> 3) & 0x1f));
 }
 
 inline void Bitmap16Bit::Draw(i32 sx, i32 sy, i32 sw, i32 sh,

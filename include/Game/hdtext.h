@@ -15,6 +15,8 @@
 // texts are not among them. A language file older than this edition of
 // the game expects is passed over for the English one.
 const char* HDText(const char* key, const char* english);
+// A number of the language file, 0 when it has none by that name.
+i32 HDTextNumber(const char* key);
 // The Windows code page the texts are written in (1252 for English).
 i32 HDTextCodePage();
 // Unicode text from a key or the clipboard in that code page. When the

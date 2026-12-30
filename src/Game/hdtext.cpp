@@ -46,6 +46,11 @@ const char* HDText(const char* key, const char* english)
     return text;
 }
 
+i32 HDTextNumber(const char* key)
+{
+    return g_texts.GetInt(key, 0, g_englishTexts.GetInt(key, 0, 0));
+}
+
 i32 HDTextCodePage()
 {
     return g_texts.GetInt("CodePage", 0, g_englishTexts.GetInt("CodePage", 0, 1252));

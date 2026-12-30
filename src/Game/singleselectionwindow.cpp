@@ -66,6 +66,7 @@
 #include "canvas.h"
 #include "crashreport.h"
 #include "gamefolders.h"
+#include "hdbutton.h"
 #include "hdheropicker.h"
 #include "hdoptions.h"
 #include "hdscenario.h"
@@ -7539,14 +7540,15 @@ bool RandomMapRestartOffered()
         && !gbRemoteOn;
 }
 
-namespace {
-
-// The choice of a random map's restart: two buttons and a close button.
+// The choice of a random map's restart: two buttons and a close button in
+// one row, HD's own plates, which no key presses.
 //
-//     +------------------------------------------------+
-//     |                                            [X] |
-//     |   [     RESTART     ]   [   GENERATE NEW   ]   |
-//     +------------------------------------------------+
+//     +-------------------------------------------------+
+//     |   [     RESTART     ] [   GENERATE NEW   ] [ X ]  |
+//     +-------------------------------------------------+
+//         37                  245                453
+//
+// Without HD's picture of the plate the game's text buttons stand there.
 class TRandomMapRestartDialog : public TDialogBox {
 public:
     enum {
@@ -7564,12 +7566,24 @@ public:
         x = CenteredPopupX(width);
         y = CenteredPopupY(height);
         AddDialogBoxFrame(*this, FRAME_FIRST_ID, gpGame->GetLocalPlayerGamePos());
+        const char* const restart = HDText("LC_Restart", "RESTART");
+        const char* const generate = HDText("LC_Regen", "GENERATE NEW");
+        if (THDButton::HasPlate()) {
+            const i32 captionHeight = THDButton::CaptionHeight();
+            Add(new THDButton(37, 37, 200, 32, RESTART_ID, restart, THDButton::TEXT_FACE,
+                              captionHeight));
+            Add(new THDButton(245, 37, 200, 32, GENERATE_ID, generate, THDButton::TEXT_FACE,
+                              captionHeight));
+            Add(new THDButton(453, 37, 48, 32, CLOSE_ID, "1", THDButton::SYMBOL_FACE,
+                              THDButton::SYMBOL_HEIGHT));
+            return;
+        }
         const i32 buttonY = (height - 20) / 2;
         Add(new textButton(width / 2 - 220, buttonY, 200, 20, RESTART_ID, "gspbutt.def",
-            HDText("LC_Restart", "RESTART"), "smalfont.fnt", 0, 1, true, KEYCODE_R,
+            restart, "smalfont.fnt", 0, 1, true, KEYCODE_R,
             widget::BUTTON, font::WHITE));
         Add(new textButton(width / 2 + 20, buttonY, 200, 20, GENERATE_ID, "gspbutt.def",
-            HDText("LC_Regen", "GENERATE NEW"), "smalfont.fnt", 0, 1, true, 0,
+            generate, "smalfont.fnt", 0, 1, true, 0,
             widget::BUTTON, font::WHITE));
         Add(new textButton(width - 60, 18, 40, 20, CLOSE_ID, "GSPBUT2.DEF", "X",
             "smalfont.fnt", 0, 1, true, KEYCODE_ESCAPE, widget::BUTTON, font::WHITE));
@@ -7590,8 +7604,6 @@ private:
 
     std::vector<widget*> m_widgets;
 };
-
-} // namespace
 
 bool AskRandomMapRestart()
 {
