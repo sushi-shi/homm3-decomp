@@ -2909,7 +2909,7 @@ void TSingleSelectionWindow::CreateHDRandomMapWidgets()
     added.push_back(new textButton(
         75, 291, 128, 20, RMG_TEAMS_SETUP_ID, "GSPBUT2.DEF",
         HDText("TeamsSetup", "{Setup...}"), "smalfont.fnt", button::eButtonNormal,
-        button::eButtonSelected, false, 0, widget::BUTTON, whiteInBraces));
+        button::eButtonSelected, false, KEYCODE_NONE, widget::BUTTON, whiteInBraces));
 
     added.push_back(new textWidget(
         RMG_LABEL_X, RMG_COMPUTER_TEAMS_Y, RMG_LABEL_WIDTH, RMG_LABEL_HEIGHT,
@@ -7852,7 +7852,7 @@ void TSingleSelectionWindow::RememberGameChoices()
     const TRandomMapChoices& choices = RandomMapChoices();
     values[SCENARIO_SETTING_TEMPLATE] = choices.templateIndex;
     for (i32 road = 0; road < RANDOM_MAP_ROAD_KINDS; ++road)
-        values[SCENARIO_SETTING_DIRT_ROADS + road] = choices.roads[road] ? 1 : 0;
+        values[SCENARIO_SETTING_DIRT_ROADS + road] = choices.roads[road];
     gHDOptions.SetScenarioSettings(values);
 }
 
@@ -7903,7 +7903,7 @@ bool TSingleSelectionWindow::PickTownOrHero(i32 pos, i32 mouseY)
         return false;
     const CMapHeaderData::TPlayerSlotAttributes& slot =
         gpGame->sMapHeader.PlayerSlotAttributes[pos];
-    u16 towns = slot.legal_alignments & ((1 << kNumTownTypes) - 1);
+    u16 towns = slot.legal_alignments & ALL_TOWN_TYPES_MASK;
     if (m_commonInstallLevel == GAME_CONTEXT_ROE)
         towns &= ~(1 << eTownConflux);
     i32 townCount = 0;
@@ -8112,7 +8112,7 @@ bool TSingleSelectionWindow::BeginSavedGame()
     type_week_type iWeekType = giWeekType;
     i32 iWeekTypeExtra = giWeekTypeExtra;
 
-    gpGame->LoadGame(gpGame->sSetup.cFilename, 0, 0, m_folder.c_str());
+    gpGame->LoadGame(gpGame->sSetup.cFilename, false, false, m_folder.c_str());
 
     giMonthType = iMonthType;
     giMonthTypeExtra = iMonthTypeExtra;
@@ -8677,6 +8677,7 @@ i32 TSingleSelectionWindow::RememberedRow() const
                                    &SelectionHeaders[newest].m_fileTime) > 0)
             newest = row;
     }
+    // With folders alone, the first of them.
     return newest == NO_LIST_ROW ? 0 : newest;
 }
 
@@ -8684,7 +8685,9 @@ i32 TSingleSelectionWindow::RememberedRow() const
 // name, centred. The strip's picture holds the 18 rows of the list,
 // the first and last a pixel taller:
 //
+//     x     23  33     57
 //     y 121 +---------------------------+  row 0, 26 high
+//           |   [icon] |      name      |
 //     y 147 +---------------------------+  rows 1 to 16, 25 high
 //           ...
 //     y 547 +---------------------------+  row 17, 26 high
@@ -8713,6 +8716,7 @@ void TSingleSelectionWindow::DrawFolderRow(
     if (m_folderIcon)
         m_folderIcon->Draw(0, 0, m_folderIcon->GetWidth(), m_folderIcon->GetHeight(),
                            view, 33, rowY + 6, true);
+    // The name has the strip without the icon's part.
     const i32 usualStripWidth = 352;
     const i32 nameWidth = (m_folderStrip ? m_folderStrip->GetWidth() : usualStripWidth) - 33;
     smallFont->DrawBoundedString(
