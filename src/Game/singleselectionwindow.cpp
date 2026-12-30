@@ -80,6 +80,7 @@ char lastSaveName[260] = "NEWGAME.gm1";
 
 char saved_game_filename[GAME_PATH_SIZE];
 char saved_game_folder[GAME_DIRECTORY_SIZE];
+bool g_saveNamed = false;
 
 // The HD edition remembers for the session the folder the scenario list
 // showed last, the folder the saved-game lists showed last (loading and
@@ -324,6 +325,7 @@ bool SaveValid(const char* folder, const char* filename)
             strcpy(saved_game_folder, folder);
             strcpy(lastSaveName, tempText);
             strcat(lastSaveName, suffix);
+            g_saveNamed = true;
             exitFlag = true;
         }
     }
@@ -4672,6 +4674,19 @@ void TSingleSelectionWindow::DoModal(bool fade)
         durationSlider->SetState(TURN_DURATION_COUNT); // Clamps to unlimited.
     gpWindowManager->DoDialogDraw(this,
         heroWindow::HeroWindowHandler, ::Update, 0);
+}
+
+// With HD+ the Save window of a hot-seat game proposes the date, "113 M"
+// for month 1, week 1, day 3, instead of the last save's name, until the
+// player has named a save of this game.
+void TSingleSelectionWindow::ProposeHotSeatSaveName()
+{
+    if (!gHDOptions.active || !gHDOptions.hdPlus || !saveGameMode || !saveGameEdit
+            || iMPNetProtocol != MP_HOTSEAT || g_saveNamed)
+        return;
+    char name[32];
+    sprintf(name, "%d%d%d M", gpGame->month, gpGame->week, gpGame->day);
+    saveGameEdit->SetText(name);
 }
 
 // Assign the joining player to the first free human seat.

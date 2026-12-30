@@ -645,6 +645,8 @@ public:
     TSingleSelectionWindow(i32 gameMode);
     virtual ~TSingleSelectionWindow();
     virtual void DoModal(bool fade);
+    // Fill in the name HD+ proposes for a hot-seat game's first save.
+    void ProposeHotSeatSaveName();
     void UpdatePlayerPositions(bool updateCurPlayer);
     virtual i32 WindowHandler(message& msg);
     void OnChatWindowSlider(i32 newIndex);
@@ -874,6 +876,8 @@ extern char saved_game_filename[];
 // The folder of GAMES the save window showed, relative to GAMES; empty
 // for GAMES itself.
 extern char saved_game_folder[];
+// Whether the player has named a save since the adventure map opened.
+extern bool g_saveNamed;
 
 // HD+'s restart of a newly generated random map, in single player and hot
 // seat: System Options' Restart offers the same map again or a new map

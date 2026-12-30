@@ -7819,6 +7819,7 @@ bool SaveGame(bool bCampaignWinMode)
 
     {
         TSingleSelectionWindow single_selection_window(SINGLE_SELECTION_SAVE_GAME);
+        single_selection_window.ProposeHotSeatSaveName();
         single_selection_window.DoModal(false);
     }
 
