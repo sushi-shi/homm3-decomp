@@ -238,6 +238,12 @@ scan codes the keyboard driver sends. Keys the game has no use for
 (Pause, the Windows keys, F13 and up, media keys, the extra key of ISO
 keyboards) are not passed to it.
 
+## Markets in an ally's town
+
+With `HD+` (on by default), the market of a town does not let a hero of
+another player, such as an ally's visiting hero, trade or give resources:
+the two tabs are hidden.
+
 ## Building outline and kingdom overview
 
 When a building is bought the town shows its outline cycling through

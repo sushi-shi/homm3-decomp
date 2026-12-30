@@ -2076,10 +2076,26 @@ void TGiveResourceWindow::Update(bool bUpdate)
         DrawWindow(true);
 }
 
+// HD+: in the market of a town the hero of another player (an ally's
+// visiting hero) neither trades nor gives resources: the two tabs are
+// hidden.
+static void HideTabsForAnotherPlayersHero(heroWindow* window)
+{
+    if (!gHDOptions.active || !gHDOptions.hdPlus || !gpTownManager
+        || !gpTownManager->currTown || !g_dealHero
+        || g_dealHero->playerOwner == gpTownManager->currTown->playerOwner)
+        return;
+    const int hidden =
+        widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN | widget::WIDGET_DIMMED_NODRAW;
+    window->WidgetClearStatus(MARKET_TAB_TRADE_ID, hidden);
+    window->WidgetClearStatus(MARKET_TAB_GIVE_ID, hidden);
+}
+
 // The right column quotes each available artifact in the resource
 // selected on the left.
 void TBuyArtifactWindow::Update(bool bUpdate)
 {
+    HideTabsForAnotherPlayersHero(this);
     message msg;
     int col;
     int i;
@@ -2272,6 +2288,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
 
 void TSellArtifactWindow::Update(bool bUpdate)
 {
+    HideTabsForAnotherPlayersHero(this);
     message msg;
     int side;
     int i;
@@ -2433,6 +2450,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
 
 void TSellCreatureWindow::Update(bool bUpdate)
 {
+    HideTabsForAnotherPlayersHero(this);
     message msg;
     int side;
     int row;
