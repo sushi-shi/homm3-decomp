@@ -141,7 +141,6 @@ public:
     border* m_messageArea;
 private:
     void PlaceStatusLine();
-    void LeaveMessageStrip();
 public:
     void combat_message(const char* new_text, bool keep,
                         bool priority);
