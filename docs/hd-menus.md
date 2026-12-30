@@ -268,9 +268,8 @@ as in the HD mod.
 With `HD+` on, in a single-player or hot-seat game on a new random map:
 
 - Once a town is chosen for a computer player, the arrows beside the hero
-  choose its hero too. As in the HD mod the choice is only shown, and keeps
-  that hero out of the map's prisons: the computer player still starts with
-  a hero drawn at random, but on a [mirrored map](#mirrored-maps).
+  choose its hero too. The computer player starts with that hero, who is
+  kept out of the map's prisons.
 - The hero arrows pass over the hero another seat with the same town has, a
   computer's too.
 - The towns, heroes and starting bonuses chosen for the computer players come

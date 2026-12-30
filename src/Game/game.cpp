@@ -3595,7 +3595,12 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     if (gpAdvManager)
         gpAdvManager->ForgetUniversityVisits();
 
-    if (gMirroredMap.active && gMirroredMap.justMade)
+    // On a random map just made the computer players get the heroes chosen for
+    // them in the set-up window too: on a mirrored map, and with HD+, whose
+    // window has the arrows for them. (The HD mod shows the choice but gives
+    // them others.)
+    if (gMirroredMap.justMade
+        && (gMirroredMap.active || (gHDOptions.hdPlus && !gbRemoteOn)))
         playerHeroFaces = gMirroredMap.chosenHeroes;
 
     gbInNewGameSetup = 1;

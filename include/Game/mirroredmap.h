@@ -28,8 +28,7 @@ struct TMirroredMap {
     TMirrorPortals portals;
 
     // The heroes chosen in the set-up window for the map just made, by
-    // colour. The computer players get theirs too, which they do not on
-    // other maps.
+    // colour, the computer players' too.
     bool justMade;
     THeroID chosenHeroes[kNumPlayers];
 

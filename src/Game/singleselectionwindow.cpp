@@ -8242,9 +8242,8 @@ bool TSingleSelectionWindow::CanChooseHero(i32 gamePos)
         return false;
     if (GetDisplayTown(gamePos) == eTownNeutral)
         return false;
-    // The hero chosen for a computer player is shown and kept out of
-    // the map's prisons, but as in HD the player does not start with it:
-    // BeginNewGame hands on the choices of human players only.
+    // The hero chosen for a computer player is kept out of the map's
+    // prisons, and the player starts with it (game::start_map).
     if (!player->IsHuman())
         return PicksComputerHeroes();
     if (slotAtt->GenerateHero)
