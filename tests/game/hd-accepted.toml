@@ -167,6 +167,11 @@ reason = """The menus' background film, as above, scaled, with the pixels \
 a filter mixes with it."""
 
 [[pictures]]
+files = ["800x600-mode*-on-1200x900/*-filters/*.screen.png"]
+areas = [[0, 0, 11, 12], [0, 550, 11, 18]]
+reason = "The same without the space beside the menu."
+
+[[pictures]]
 files = ["1024x768-mode*/window/in-window.screen.png"]
 areas = [[116, 503, 4, 4], [116, 133, 4, 4]]
 reason = "The menus' background film, as above, in the window."
@@ -198,6 +203,11 @@ files = ["1024x768-mode5-on-1600x1200/*.screen.png"]
 areas = [[800, 600, 16, 28]]
 reason = """The pointer, a Windows cursor in the middle of the display: \
 the mod's display was saved without it."""
+
+[[pictures]]
+files = ["800x600-mode5-on-1200x900/*.screen.png"]
+areas = [[600, 450, 16, 28]]
+reason = "The pointer, as above."
 
 [[pictures]]
 files = ["1024x768-mode1/*.screen.png"]
