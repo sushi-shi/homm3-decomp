@@ -27,20 +27,20 @@ end
 
 local function rankMark(font: string, rank: Training.Grade): string
     local one = letter(font, glyph.sword)
-    if rank >= Training.grade.ace then return "{" .. one .. one .. "}" end
-    local line = if rank >= Training.grade.veteran then "{" .. one .. "}" else ""
+    if rank >= 10 then return "{" .. one .. one .. "}" end
+    local line = if rank >= 5 then "{" .. one .. "}" else ""
     local rest = rank % 5
     return if rest > 0 then line .. letter(font, glyph.chevrons + rest) else line
 end
 
 -- The line above the number of a stack.
 local function count(e: E.CountShown, r: E.CountShownResult)
-    local font, rank: Training.Grade, banners = "Verd10B.fnt", Training.grade.basic, 0
+    local font, rank: Training.Grade, banners = "Verd10B.fnt", 0, 0
     local stack, troop = e.stack, e.troop
     if stack then
         local f = Ranks.of(stack)
-        if f.rank < Training.grade.basic then return end
-        rank, banners = f.rank, if f.order > Training.order.none then 1 else 0
+        if f.rank < 0 then return end
+        rank, banners = f.rank, if f.order > 0 then 1 else 0
     elseif not Ranks.lasting() then
         return
     elseif troop then

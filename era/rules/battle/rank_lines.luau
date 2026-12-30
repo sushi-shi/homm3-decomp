@@ -16,7 +16,7 @@ local game, unit = W.game, C.creature
 --     139  c  #45    0  0  5      20     Peasants cast spell 45 when they hit
 --
 -- What a detail or a level is depends on the kind. Say it where a line of a
--- known kind is written or read: `10 :: C.Spell`, `1 :: Grant`.
+-- known kind is read: `line.detail :: C.Spell`, `Lines.at(line, rank) :: Lines.Grant`.
 export type Line = {kind: string, detail: number, level: {C.Amount}}
 export type Lines = {Line}
 
@@ -81,13 +81,15 @@ local function find(lines: Lines, kind: string): number?
 end
 
 -- Only # introduces a number. The Paladin's "140" counts as the letter 1.
-local function read(row: number): Line?
-    local kind = string.sub(game:cell(sheet, row, column.kind :: Column) or "", 1, 1)
-    if kind == "" or kind == " " or kind == "\t" or not game:cell(sheet, row, column.lastRank :: Column) then return nil end
-    local sign = game:cell(sheet, row, column.detail :: Column) or ""
+local function read(row: Record): Line?
+    local kind = string.sub(game:cell(sheet, row, column.kind) or "", 1, 1)
+    if kind == "" or kind == " " or kind == "\t" or not game:cell(sheet, row, column.lastRank) then return nil end
+    local sign = game:cell(sheet, row, column.detail) or ""
     local detail: C.Amount = if string.sub(sign, 1, 1) == "#" then whole(string.sub(sign, 2)) % 256 else string.byte(sign) or 0
     local line = plain(kind, detail, 0)
-    for rank: Training.Grade = Training.grade.basic, Training.grade.ace do line.level[rank + 1] = whole(game:cell(sheet, row, column.firstRank :: Column + rank)) % 256 end
+    for rank: Training.Grade = 0, 10 do
+        line.level[rank + 1] = whole(game:cell(sheet, row, column.firstRank + rank)) % 256
+    end
     return line
 end
 
@@ -96,7 +98,7 @@ end
 local function metamorph(lines: Lines)
     local function replace(oldKind: string, oldDetail: number, kind: string, detail: number, base: C.Amount)
         local new = plain(kind, detail, 0)
-        for rank: Training.Grade = Training.grade.novice, Training.grade.ace do
+        for rank: Training.Grade = 1, 10 do
             new.level[rank + 1] = G.measure("power", base, {of = "metamorphs", rank = rank, high = 255})
         end
         for i, line in ipairs(lines) do
@@ -107,8 +109,8 @@ local function metamorph(lines: Lines)
         end
         if #lines < most then table.insert(lines, new) end
     end
-    replace("a", C.spell.quicksand :: C.Spell, "W", string.byte("+"), 0)
-    replace("p", C.spell.summonEarthElemental :: C.Spell, "r", 75 :: C.Amount, 30)
+    replace("a", C.spell.quicksand, "W", string.byte("+"), 0)
+    replace("p", C.spell.summonEarthElemental, "r", 75 :: C.Amount, 30)
 end
 
 -- Class summons are handled by their own combat rules, so the sheet must
@@ -123,7 +125,7 @@ end
 
 -- Veterans curse instead of casting area spells. Cyclopes lose the penalty
 -- of shooters in close combat.
-local function curses(id: number, lines: Lines)
+local function curses(id: C.Creature, lines: Lines)
     local cyclops = id == unit.cyclops or id == unit.cyclopsLord
     local sorrow = id == unit.lich or id == unit.powerLich or id == unit.nightmare
     local after = id == unit.hellSteed
@@ -136,11 +138,11 @@ local function curses(id: number, lines: Lines)
         if cyclops then
             local unlock = G.measure("limit", 0, {of = "veteran_curses", high = 11})
             local new = plain("f", string.byte("E"), 0)
-            for rank: Training.Grade = Training.grade.basic, Training.grade.ace do new.level[rank + 1] = if rank >= unlock then grant.yes :: Grant else grant.no :: Grant end
+            for rank: Training.Grade = 0, 10 do new.level[rank + 1] = if rank >= unlock then grant.yes else grant.no end
             lines[i] = new
         elseif (line.kind == "a") == after then
-            local new = plain(if after then "K" else "J", if sorrow then C.spell.sorrow :: C.Spell else C.spell.curse :: C.Spell, 0)
-            for rank: Training.Grade = Training.grade.basic, Training.grade.ace do
+            local new = plain(if after then "K" else "J", if sorrow then C.spell.sorrow else C.spell.curse, 0)
+            for rank: Training.Grade = 0, 10 do
                 new.level[rank + 1] = G.measure("chance", 0, {of = "veteran_curses", rank = rank}) // 100
             end
             lines[i] = new
@@ -152,12 +154,12 @@ end
 
 -- The rows of the table by their owner. Reading a row can wait until its
 -- creature is there.
-type Index = {[string]: {number}}
+type Index = {[string]: {Record}}
 local function index(): Index
     local rows: Index = {}
     local row: Record = record.first
     while true do
-        local owner = game:cell(sheet, row, column.owner :: Column)
+        local owner = game:cell(sheet, row, column.owner)
         if not owner then return rows end
         local id = tostring(whole(owner))
         local list = rows[id] or {}
@@ -178,12 +180,12 @@ end
 
 -- The lines of a tier come first, then those of everybody, then the
 -- creature's own. Each creature has fourteen lines at most.
-local function build(id: number): Lines
+local function build(id: C.Creature): Lines
     local lines: Lines = {}
     local creature = game:creature(id) or game:machine(id)
     local tier = if creature then creature.tier else 0
-    for _, group: Owner in ipairs({if tier >= 1 and tier <= 7 then -tier else owner.none, owner.everybody}) do
-        if group == owner.none then continue end
+    for _, group: Owner in ipairs({if tier >= 1 and tier <= 7 then -tier else 0, owner.everybody}) do
+        if group == 0 then continue end
         for _, line in ipairs(rowsOf(group)) do
             if not find(lines, line.kind) and #lines < most then table.insert(lines, line) end
         end
@@ -206,14 +208,14 @@ local function build(id: number): Lines
         if id == unit.ancientBehemoth or id == unit.ghostBehemoth then
             table.insert(lines, plain("b", string.byte("="), 40))
         elseif id == unit.nomad then
-            table.insert(lines, plain("w", string.byte("S"), grant.yes :: Grant))
+            table.insert(lines, plain("w", string.byte("S"), grant.yes))
         end
     end
     if not basic and G.enabled("veteran_curses") then curses(id, lines) end
     return lines
 end
 
-local function of(id: number): Lines
+local function of(id: C.Creature): Lines
     return G.keep("rank_lines." .. tostring(id), function(): Lines return build(id) end)
 end
 
@@ -226,7 +228,7 @@ end
 
 -- Without the file ranks give plain bonuses.
 local function present(): boolean
-    return game:cell(sheet, record.first :: Record, column.owner :: Column) ~= nil
+    return game:cell(sheet, record.first, column.owner) ~= nil
 end
 
 -- ------------------------------------------------------ reading a line

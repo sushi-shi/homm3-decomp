@@ -45,13 +45,13 @@ local function details(s: Reports.Sheet, popup: boolean)
     local w = ui:window(width, height)
     if not w then return end
     local figure = w:picture(width // 2 - 41, 26, "PSKILL.def")
-    if figure then figure.frame = emblem.experience :: Emblem end
+    if figure then figure.frame = emblem.experience end
     local title = w:text(20, 126, width - 40, 20, wording("wnd.dlg_crexpo.line0"))
     title.size, title.color = large, white
     local kind, plan, next = game:creature(s.creature), s.plan, Reports.need(s, s.rank + 1)
     local values = {
         if kind then kind.name else "",
-        say(s.rank + 1) .. " (" .. tostring(s.rank) .. ")",
+        say(s.rank + Reports.phrase.basicRank) .. " (" .. tostring(s.rank) .. ")",
         tostring(s.points),
         tostring(math.max(0, next - s.points)),
         tostring(plan.single * 100 // math.max(plan.limit, 1)) .. "% (" .. tostring(plan.single) .. ")",
@@ -80,13 +80,13 @@ end
 
 -- What the bonus of the banner is good for is the choice of its owner.
 local function chooseBonus(troop: W.Troop?)
-    local order: Training.Order = if troop then Training.banner:get(troop) else Training.order.none
-    if not troop or order == Training.order.none then
+    local order: Training.Order = if troop then Training.banner:get(troop) else 0
+    if not troop or order == 0 then
         ui:popup(say(Reports.phrase.bannerFixed))
         return
     end
     local rows: {string} = {}
-    for i: Training.Order = Training.order.health, Training.order.response do table.insert(rows, say(Reports.phrase.orders :: Reports.Phrase + i)) end
+    for i: Training.Order = 1, 9 do table.insert(rows, say(Reports.phrase.orders + i)) end
     local row = ui:radio(say(Reports.phrase.orders), rows, order)
     if row and Training.banner:on(troop) then Training.banner:set(troop, row) end
 end
@@ -144,19 +144,19 @@ local function open(s: Reports.Sheet, troop: W.Troop?, other: boolean, popup: bo
 
     local portrait = w:picture(18, 35, "TwCrPort.def")
     if portrait then
-        portrait.frame = s.creature + creatureFrame.creatures :: CreatureFrame
+        portrait.frame = s.creature + creatureFrame.creatures
         part(portrait, say(Reports.phrase.details))
     end
     local edge = w:picture(18, 35, "TwCrPort.def")
     if edge then
-        edge.frame = creatureFrame.edge :: CreatureFrame
+        edge.frame = creatureFrame.edge
         part(edge, say(Reports.phrase.details))
     end
-    w:text(18, 100, 60, 15, game:cell("genrltxt.txt", C.phrase.viewWorldArtifact :: C.Phrase, C.textColumn.first) or "")
+    w:text(18, 100, 60, 15, game:cell("genrltxt.txt", C.phrase.viewWorldArtifact, 0) or "")
     local box = w:picture(22, 116, pictures)
-    if box then box.frame, box.hint = Reports.picture.place :: Reports.Picture, r.banner end
+    if box then box.frame, box.hint = Reports.picture.place, r.banner end
     local flag: W.Item? = nil
-    if s.order > Training.order.none then
+    if s.order > 0 then
         flag = w:picture(25, 119, "Artifact.def")
         if flag then
             flag.frame, flag.hint, flag.clickable, flag.inspectable = C.item.warlordsBanner, r.banner, true, true
@@ -165,7 +165,9 @@ local function open(s: Reports.Sheet, troop: W.Troop?, other: boolean, popup: bo
     end
 
     w:outline(164 + s.rank * step, tableTop, step, tall)
-    for rank: Training.Grade = Training.grade.basic, Training.grade.ace do part(text(168 + rank * step, 34, 58, 16, say(rank + 1), yellow), say(Reports.phrase.ranks)) end
+    for rank: Training.Grade = 0, 10 do
+        part(text(168 + rank * step, 34, 58, 16, say(rank + Reports.phrase.basicRank), yellow), say(Reports.phrase.ranks))
+    end
     for i, row in ipairs(r.rows) do
         local top = tableTop + (i - 1) * rowHeight
         part(text(80, top, 80, 16, row.caption, yellow), row.about)
@@ -248,7 +250,7 @@ local function show(e: E.CreatureShown, r: E.CreatureShownResult)
         one.file, one.frame, one.idle, one.text, one.hint = pictures, tile.frame, tile.idle, tile.text, tile.hint
         n += 1
     end
-    if s.order > Training.order.none and n < #r.pictures then
+    if s.order > 0 and n < #r.pictures then
         local one = r.pictures[n]
         one.file, one.frame, one.text, one.hint = "Artifact.def", C.item.warlordsBanner, report.banner, report.banner
     end
