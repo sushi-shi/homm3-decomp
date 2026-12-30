@@ -30,6 +30,9 @@ local function read(e: E.Visited, _: E.VisitedResult)
         if W.ui:ask(words.cast({spell = G.name("spell", spell)}), {C.picture.spell, spell}) then hero:cast(spell) end
     elseif spell == flight or spell == waterWalk then
         hero:cast(spell)
+    else
+        -- The computer has no use for the others and takes their power.
+        hero.mana = math.min(32767, hero.mana + 10)
     end
 end
 
