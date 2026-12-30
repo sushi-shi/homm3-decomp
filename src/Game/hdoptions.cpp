@@ -20,8 +20,8 @@ THDOptions gHDOptions;
 THDOptions::THDOptions()
     : active(false),
       noMenuFilm(false),
-      resolutionX(800),
-      resolutionY(600),
+      resolutionX(LAYOUT_WIDTH),
+      resolutionY(LAYOUT_HEIGHT),
       hiRezCore(false),
       presentationMode(GRAPHICS_MODE_DIRECTDRAW),
       maximizedMode(false),

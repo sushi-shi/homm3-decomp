@@ -6,6 +6,7 @@
 
 #include "armygrp.h"
 #include "border.h"
+#include "canvas.h"
 #include "game.h"
 #include "hdoptions.h"
 #include "netmsg.h"
@@ -180,7 +181,8 @@ static const TSpellbookWindow::TLayout kHDBook = {
     TSpellbookWindow::HD_SPELL_LEVEL_0_ID, TSpellbookWindow::HD_SPELL_0_ID,
     TSpellbookWindow::HD_SPELL_0_NAME_ID,
     113, 34, 713, 88, 712, 87, 40, 683, 36, 311, 463, 444, 464, 540, 464,
-    634, 466, 4, 578, 792, "HD_TStat.pcx"
+    634, 466, FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, FRAMED_SCREEN_STATUS_WIDTH,
+    "HD_TStat.pcx"
 };
 
 // The HD book when its pictures are in the HD data folder.

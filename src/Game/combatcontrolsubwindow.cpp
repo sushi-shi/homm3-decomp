@@ -178,15 +178,10 @@ const char* const kPlacementBarPicture[COMBAT_PANEL_LAYOUT_COUNT] = {
     "CoPlacbr.pcx", "hd3_copl.pcx", "hdq_copl.pcx", "hd_copla.pcx"
 };
 
-// The queue's cells and the status line of the queue layout, panel
-// relative.
+// The queue's cells, panel relative.
 const i32 QUEUE_CELL_X = 101;
 const i32 QUEUE_CELL_Y = 1;
 const i32 QUEUE_CELL_STEP = 40;
-const i32 QUEUE_STATUS_X = 103;
-const i32 QUEUE_STATUS_Y = 60;
-const i32 QUEUE_STATUS_WIDTH = 594;
-const i32 QUEUE_STATUS_HEIGHT = 19;
 }
 
 // Keep even null entries in Widgets, but register only live widgets.

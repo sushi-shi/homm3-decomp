@@ -29,7 +29,6 @@ public:
 
 // The HD edition's popups, their shadow counted, stand in the middle of
 // the screen: the left and the top edge of one that size.
-enum { POPUP_SHADOW = 8 };
 i32 CenteredPopupX(i32 width);
 i32 CenteredPopupY(i32 height);
 
@@ -38,6 +37,10 @@ i32 CenteredPopupY(i32 height);
 // and its widgets (ids from firstId on). Returns the next free id.
 i32 AddDialogBoxFrame(heroWindow& window, i32 firstId, i32 player,
                       bool barBelow = false);
+
+// The first id for the frame of a small window whose own widgets have lower
+// ones or start far enough above it.
+enum { POPUP_FRAME_FIRST_ID = 200 };
 
 class textWidget;
 // The HD edition's status line in such a box: its bar picture

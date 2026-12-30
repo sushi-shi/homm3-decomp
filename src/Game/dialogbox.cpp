@@ -211,12 +211,12 @@ void CTextDialog::UpdateText(const char* cNewText)
 
 i32 CenteredPopupX(i32 width)
 {
-    return (gScreen.width - POPUP_SHADOW - width) / 2;
+    return (gScreen.width - heroWindow::DropShadowXOffset - width) / 2;
 }
 
 i32 CenteredPopupY(i32 height)
 {
-    return (gScreen.height - POPUP_SHADOW - height) / 2;
+    return (gScreen.height - heroWindow::DropShadowYOffset - height) / 2;
 }
 
 i32 AddDialogBoxFrame(heroWindow& window, i32 firstId, i32 player,
@@ -232,12 +232,12 @@ i32 AddDialogBoxFrame(heroWindow& window, i32 firstId, i32 player,
 
 textWidget* AddStatusLine(heroWindow& window, i32 x, i32 y, i32 width, i32 id)
 {
-    bitmapBorder* bar = new bitmapBorder(x, y, width, 18, id, "HD_TStat.pcx",
+    bitmapBorder* bar = new bitmapBorder(x, y, width, STATUS_BAR_HEIGHT, id, "HD_TStat.pcx",
                                          widget::BITMAP_BORDER);
     window.Widgets.push_back(bar);
     window.AddWidget(bar, APPEND_PRIORITY);
     textWidget* text = new textWidget(
-        x, y, width, 18, "", "smalfont.fnt", font::PRIMARY, id,
+        x, y, width, STATUS_BAR_HEIGHT, "", "smalfont.fnt", font::PRIMARY, id,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     window.Widgets.push_back(text);
     window.AddWidget(text, APPEND_PRIORITY);

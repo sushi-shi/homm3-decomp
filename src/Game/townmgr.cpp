@@ -1325,7 +1325,8 @@ TTownScreenWindow::TTownScreenWindow()
 
     if (m_framedArt)
         Widgets.push_back(new bitmapBackedTextWidget(
-            4, FRAMED_SCREEN_STATUS_Y, 792, 18, NULL,
+            FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, FRAMED_SCREEN_STATUS_WIDTH,
+            STATUS_BAR_HEIGHT, NULL,
             "smalfont.fnt", "HD_TStat.pcx",
             font::PRIMARY, TOWN_TEXT_ID, font::CENTER_JUSTIFIED, 0));
     else
@@ -2859,7 +2860,8 @@ void townManager::ShowText()
                             TTownScreenWindow::TOWN_TEXT_ID);
     townWindow->DrawChatEdit();
     if (townWindow->m_framedArt)
-        UpdateCanvas(4, FRAMED_SCREEN_STATUS_Y, 792, 18);
+        UpdateCanvas(FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, FRAMED_SCREEN_STATUS_WIDTH,
+                     STATUS_BAR_HEIGHT);
     else
         UpdateCanvas(7, 555, 734, 19);
 }
@@ -2949,13 +2951,14 @@ TThievesGuildWindow::TThievesGuildWindow(i32 num_guilds)
     Widgets.push_back(new textWidget(26, 500, 224, 30, NULL, "medfont.fnt",
                                      font::HEADING, 622, font::CENTER_JUSTIFIED));
 
-    const i32 statusX = m_framedArt ? 4 : 9;
+    const i32 statusX = m_framedArt ? i32(FRAMED_SCREEN_STATUS_X) : 9;
     const i32 statusY = m_framedArt ? FRAMED_SCREEN_STATUS_Y : 556;
     Widgets.push_back(new bitmapBorder(
-        statusX, statusY, 734, 18, ROLLOVER_BACK_ID,
+        statusX, statusY, 734, STATUS_BAR_HEIGHT, ROLLOVER_BACK_ID,
         m_framedArt ? "HD_TStat.pcx" : "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(statusX, statusY, 734, 18, NULL, "smalfont.fnt",
-                                     font::PRIMARY, ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
+    Widgets.push_back(new textWidget(statusX, statusY, 734, STATUS_BAR_HEIGHT, NULL,
+                                     "smalfont.fnt", font::PRIMARY, ROLLOVER_TEXT_ID,
+                                     font::CENTER_JUSTIFIED));
 
     button* exitButton = new button(747, 556, 48, 40, DIALOG_RETURN_CLOSE,
                                     "TPMage1.def",
@@ -3027,9 +3030,10 @@ void TThievesGuildWindow::SetRolloverText(i32 codeY)
                      reinterpret_cast<intptr_t>(gText));
     DrawWindow(false, ROLLOVER_BACK_ID, ROLLOVER_TEXT_ID);
     if (m_framedArt)
-        gpWindowManager->UpdateScreen(x + 4, y + FRAMED_SCREEN_STATUS_Y, 740, 18);
+        gpWindowManager->UpdateScreen(x + FRAMED_SCREEN_STATUS_X, y + FRAMED_SCREEN_STATUS_Y,
+                                      740, STATUS_BAR_HEIGHT);
     else
-        gpWindowManager->UpdateScreen(x + 8, y + 556, 736, 18);
+        gpWindowManager->UpdateScreen(x + 8, y + 556, 736, STATUS_BAR_HEIGHT);
 }
 
 // On a larger screen the guilds' windows leave a pointer outside them
@@ -3206,9 +3210,9 @@ THallWindow::THallWindow(TTownType which)
 
     const i32 statusY = m_framedArt ? FRAMED_SCREEN_STATUS_Y : 555;
     Widgets.push_back(new bitmapBorder(
-        3, statusY, 741, 18, CASTLE_ROLLOVER_DRAW_FIRST_ID,
+        3, statusY, 741, STATUS_BAR_HEIGHT, CASTLE_ROLLOVER_DRAW_FIRST_ID,
         m_framedArt ? "HD_TStat.pcx" : "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(3, statusY, 741, 18, NULL, "smalfont.fnt",
+    Widgets.push_back(new textWidget(3, statusY, 741, STATUS_BAR_HEIGHT, NULL, "smalfont.fnt",
                                      font::PRIMARY, CASTLE_ROLLOVER_TEXT_ID,
                                      font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(0, 0, LAYOUT_WIDTH, 30,
@@ -3319,10 +3323,11 @@ TMageGuildWindow::TMageGuildWindow()
             (*placed)->y = static_cast<i16>((*placed)->y + titleHeight);
 
         Widgets.push_back(new bitmapBorder(
-            4, FRAMED_SCREEN_STATUS_Y, 734, 18, 2, "HD_TStat.pcx",
-            widget::BITMAP_BORDER));
+            FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, 734, STATUS_BAR_HEIGHT, 2,
+            "HD_TStat.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new textWidget(
-            4, FRAMED_SCREEN_STATUS_Y, 736, 18, NULL, "smalfont.fnt",
+            FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, 736, STATUS_BAR_HEIGHT, NULL,
+            "smalfont.fnt",
             font::PRIMARY, 3, font::CENTER_JUSTIFIED));
         bitmapBorder* title = new bitmapBorder(
             0, 0, LAYOUT_WIDTH, titleHeight + 1, TITLE_BACK_ID, "HD_THBCs.pcx",
@@ -3334,9 +3339,9 @@ TMageGuildWindow::TMageGuildWindow()
             font::PRIMARY, TITLE_TEXT_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     } else {
-        Widgets.push_back(new bitmapBorder(9, 556, 734, 18, 2,
+        Widgets.push_back(new bitmapBorder(9, 556, 734, STATUS_BAR_HEIGHT, 2,
                                            "TStatBar.pcx", widget::BITMAP_BORDER));
-        Widgets.push_back(new textWidget(8, 556, 736, 18, NULL, "smalfont.fnt",
+        Widgets.push_back(new textWidget(8, 556, 736, STATUS_BAR_HEIGHT, NULL, "smalfont.fnt",
                                          font::PRIMARY, 3, font::CENTER_JUSTIFIED));
     }
 
@@ -3395,9 +3400,10 @@ void TMageGuildWindow::SetRolloverText(i32 codeY)
                      reinterpret_cast<intptr_t>(gText));
     DrawWindow(false, 2, 3);
     if (m_framedArt)
-        gpWindowManager->UpdateScreen(x + 4, y + FRAMED_SCREEN_STATUS_Y, 740, 18);
+        gpWindowManager->UpdateScreen(x + FRAMED_SCREEN_STATUS_X, y + FRAMED_SCREEN_STATUS_Y,
+                                      740, STATUS_BAR_HEIGHT);
     else
-        gpWindowManager->UpdateScreen(x + 8, y + 556, 736, 18);
+        gpWindowManager->UpdateScreen(x + 8, y + 556, 736, STATUS_BAR_HEIGHT);
 }
 
 // The Grail in Conflux makes all spells available. Every slot then
@@ -7579,9 +7585,9 @@ TCastleWindow::TCastleWindow()
 
     const i32 statusY = m_framedArt ? FRAMED_SCREEN_STATUS_Y : 555;
     Widgets.push_back(new bitmapBorder(
-        3, statusY, 741, 18, ROLLOVER_BACK_ID,
+        3, statusY, 741, STATUS_BAR_HEIGHT, ROLLOVER_BACK_ID,
         m_framedArt ? "HD_TStat.pcx" : "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(3, statusY, 741, 18, NULL, "smalfont.fnt",
+    Widgets.push_back(new textWidget(3, statusY, 741, STATUS_BAR_HEIGHT, NULL, "smalfont.fnt",
         font::PRIMARY, ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
 
     button* exitButton = new button(748, 556, 48, 40, DIALOG_RETURN_CLOSE,

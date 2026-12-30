@@ -230,7 +230,7 @@ TQuickMenuWindow::TQuickMenuWindow(i32 x, i32 y)
                 WIDTH, Height(Items().size()), SAVEBACK | DROP_SHADOW)
 {
     const std::vector<TItem> items = Items();
-    AddPlayerFrame(Widgets, WIDTH, height, gpGame->GetLocalPlayerGamePos(), 200);
+    AddPlayerFrame(Widgets, WIDTH, height, gpGame->GetLocalPlayerGamePos(), POPUP_FRAME_FIRST_ID);
     for (size_t i = 0; i < items.size(); ++i) {
         Widgets.push_back(new button(MARGIN, MARGIN + i * BUTTON_STEP,
             BUTTON_WIDTH, BUTTON_HEIGHT, items[i].id, items[i].sprite,

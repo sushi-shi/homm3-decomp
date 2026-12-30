@@ -45,6 +45,14 @@ enum ECombatPanelLayout {
     COMBAT_PANEL_LAYOUT_COUNT
 };
 
+// The status line of the queue layout, panel relative.
+enum EQueueStatusLine {
+    QUEUE_STATUS_X = 103,
+    QUEUE_STATUS_Y = 60,
+    QUEUE_STATUS_WIDTH = 594,
+    QUEUE_STATUS_HEIGHT = 19
+};
+
 // The panel's height in each layout.
 i32 CombatPanelHeight(ECombatPanelLayout layout);
 

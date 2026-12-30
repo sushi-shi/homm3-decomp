@@ -2068,10 +2068,12 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     bitmapBorder* tempBack;
     if (m_hdLayout)
         tempBack = new bitmapBorder(
-            3, 6, 763, 585, BACKGROUND_ID, "hd_gselp.pcx", widget::BITMAP_BORDER);
+            PICTURE_X, PICTURE_Y, PICTURE_WIDTH, PICTURE_HEIGHT, BACKGROUND_ID,
+            "hd_gselp.pcx", widget::BITMAP_BORDER);
     else
         tempBack = new bitmapBorder(
-            396, 6, 370, 585, BACKGROUND_ID, "GSelPop1.pcx", widget::BITMAP_BORDER);
+            PICTURE_X + PICTURE_WIDTH - INFO_PANEL_WIDTH, PICTURE_Y, INFO_PANEL_WIDTH,
+            PICTURE_HEIGHT, BACKGROUND_ID, "GSelPop1.pcx", widget::BITMAP_BORDER);
     Widgets.push_back(tempBack);
     tempBack->borderBitmap->Draw(0, 0, tempBack->borderBitmap->GetWidth(),
         tempBack->borderBitmap->GetHeight(), gpWindowManager->screenBitmap,
@@ -7846,8 +7848,7 @@ public:
     enum {
         RESTART_ID = 1,
         GENERATE_ID = 2,
-        CLOSE_ID = DIALOG_RETURN_CANCEL,
-        FRAME_FIRST_ID = 200
+        CLOSE_ID = DIALOG_RETURN_CANCEL
     };
 
     TRandomMapRestartDialog()
@@ -7857,7 +7858,7 @@ public:
         height = 108;
         x = CenteredPopupX(width);
         y = CenteredPopupY(height);
-        AddDialogBoxFrame(*this, FRAME_FIRST_ID, gpGame->GetLocalPlayerGamePos());
+        AddDialogBoxFrame(*this, POPUP_FRAME_FIRST_ID, gpGame->GetLocalPlayerGamePos());
         const char* const restart = HDText("LC_Restart", "RESTART");
         const char* const generate = HDText("LC_Regen", "GENERATE NEW");
         if (THDButton::HasPlate()) {

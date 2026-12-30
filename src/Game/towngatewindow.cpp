@@ -266,8 +266,7 @@ void TTownGateWindow::TownGateSliderCallback(i32 state, heroWindow* parent_windo
 static TTownPortalWindow* g_townPortalWindow;
 
 TTownPortalWindow::TTownPortalWindow(const hero* caster)
-    : CAdvPopup((gScreen.width - 8 - WIDTH) / 2,
-                (gScreen.height - 8 - HEIGHT) / 2, WIDTH, HEIGHT,
+    : CAdvPopup(CenteredPopupX(WIDTH), CenteredPopupY(HEIGHT), WIDTH, HEIGHT,
                 SAVEBACK | DROP_SHADOW),
       m_castleGate(caster == NULL), m_heroTown(NO_TOWN_ID), m_top(0),
       m_marked(-1)
@@ -296,7 +295,7 @@ TTownPortalWindow::TTownPortalWindow(const hero* caster)
         m_heroTown = gpGame->GetTownId(at.x, at.y, at.z);
     }
 
-    AddPlayerFrame(Widgets, WIDTH, HEIGHT, local, 200, true);
+    AddPlayerFrame(Widgets, WIDTH, HEIGHT, local, POPUP_FRAME_FIRST_ID, true);
     Widgets.push_back(new textWidget(0, 32, WIDTH, 30,
         m_castleGate ? GetBuildingName(eTownInferno, CASTLE_GATE_ID)
                      : akSpellTraits[eSpellPortal].m_name,

@@ -7528,8 +7528,8 @@ static void DrawAdventureFrame(const Bitmap816* bmp)
                   gpWindowManager->screenBitmap, 0, 0, false);
         return;
     }
-    const i32 panelLeft = 600;
-    const i32 barTop = 552;
+    const i32 panelLeft = ADVENTURE_VIEW_RIGHT;
+    const i32 barTop = ADVENTURE_VIEW_BOTTOM;
     const i32 dateTop = 575;
     const i32 frame = TScreenGeometry::MAP_VIEW_FRAME;
     // The left and top frame, and the corner they meet in.
@@ -7544,7 +7544,7 @@ static void DrawAdventureFrame(const Bitmap816* bmp)
     // and its lower part that much further down.
     const i32 panelWidth = LAYOUT_WIDTH - panelLeft;
     const i32 extra = gScreen.panelExtraHeight;
-    const i32 listsBottom = 389;
+    const i32 listsBottom = TAdventureMapWindow::PANEL_LISTS_BOTTOM;
     if (!extra) {
         bmp->Draw(panelLeft, 0, panelWidth, dateTop,
                   gpWindowManager->screenBitmap, S + panelLeft, 0, false);
@@ -8778,8 +8778,8 @@ armyGroup* advManager::BottomPanelArmy(hero*& owner)
 //   +------------------+
 i32 advManager::BottomArmySlotAt(i32 x, i32 y) const
 {
-    const i32 panelX = gScreen.stretchX + 614;
-    const i32 panelY = 400 + gScreen.panelExtraHeight;
+    const i32 panelX = gScreen.stretchX + type_bottom_view_window::BOTTOM_VIEW_X;
+    const i32 panelY = type_bottom_view_window::BOTTOM_VIEW_Y + gScreen.panelExtraHeight;
     for (i32 slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         i32 slotX;
         i32 slotY;

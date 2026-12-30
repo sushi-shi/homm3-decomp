@@ -592,11 +592,11 @@ void TAdventureMapWindow::FitToScreen()
     const i32 stretchY = gScreen.stretchY;
     if (stretchX == 0 && stretchY == 0)
         return;
-    const i32 panelLeft = 600;
+    const i32 panelLeft = ADVENTURE_VIEW_RIGHT;
     const i32 buttonBlockLeft = 678;
     const i32 buttonBlockRight = 742;
     const i32 buttonBlockTop = 227;
-    const i32 buttonBlockBottom = 389;
+    const i32 buttonBlockBottom = PANEL_LISTS_BOTTOM;
     for (widget* w = headWidget; w; w = w->nextWidget) {
         if (gScreen.panelExtraHeight
             && ((w->x >= buttonBlockLeft && w->x <= buttonBlockRight

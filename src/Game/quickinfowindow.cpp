@@ -112,7 +112,7 @@ TQuickArtifactWindow::TQuickArtifactWindow(i32 artifact, i32 cellX, i32 cellY)
                      gScreen.height - 1 - SIZE),
                  SIZE, SIZE, SAVEBACK | DROP_SHADOW)
 {
-    AddPlayerFrame(Widgets, SIZE, SIZE, gpGame->GetLocalPlayerGamePos(), 200);
+    AddPlayerFrame(Widgets, SIZE, SIZE, gpGame->GetLocalPlayerGamePos(), POPUP_FRAME_FIRST_ID);
     const std::string title = format_string("{%s}", gQuickViewText[ARTIFACT]);
     Widgets.push_back(new textWidget(0, 24, SIZE, 32, title.c_str(),
         "medfont.fnt", font::WHITE, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
