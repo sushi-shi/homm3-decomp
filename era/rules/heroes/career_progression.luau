@@ -190,9 +190,10 @@ end
 
 -- The tracks a hero chose that still count with the skills, the items and the
 -- officer of this moment. "level" is 4 for a Master and 5 for a Grandmaster.
-local function following(hero: W.Hero): {path: number, level: number}
+type Following = {path: number, level: number, points: {number}, skills: {number}}
+local function follow(hero: W.Hero): Following
     local chosen = Careers.path:get(hero)
-    if chosen <= 0 or chosen > #pathName then return {path = 0, level = 0} end
+    if chosen < 0 or chosen > #pathName then chosen = 0 end
     local ranks: {number}, equipped: {number} = {}, {}
     for id = 0, 27 do ranks[id] = hero:rank(id) end
     for id = 0, 255 do equipped[id] = 0 end
@@ -200,11 +201,17 @@ local function following(hero: W.Hero): {path: number, level: number}
     local tally = {points = {[0] = 0, 0, 0}, thresholds = {[0] = 0, 0, 0, 0}, shares = {[0] = 0, 0, 0, 0, 0, 0, 0, 0, 0}}
     local deeds = {commander = Careers.officer:get(hero), kills = math.max(0, Careers.credits:get(hero)), equipped = equipped}
     scores(hero.id, hero.level, W.game.rules.skills, ranks, deeds, tally, G.enabled("warfare"))
-    return standing(chosen, tally.points, tally.thresholds[2], tally.thresholds[3])
+    local now = standing(chosen, tally.points, tally.thresholds[2], tally.thresholds[3])
+    return {path = now.path, level = now.level, points = tally.points, skills = ranks}
+end
+
+local function following(hero: W.Hero): {path: number, level: number}
+    if Careers.path:get(hero) <= 0 then return {path = 0, level = 0} end
+    return follow(hero)
 end
 
 return table.freeze({
-    following = following,
+    following = following, follow = follow,
     careers = table.freeze(careers), pathName = pathName, explorer = explorer, title = title,
     careerBenefits = careerBenefits, standing = standing, career = Career.paths(career),
 })

@@ -1285,7 +1285,7 @@ def _target(t):
 # These would look the hero up there and change somebody else.
 resident = {"hasten", "townPortal", "offerTroops", "detach", "teleport", "select", "dismiss", "patrol", "row", "portray",
             "fight", "appoint", "enlist", "renew", "specialize", "offer", "giveWay", "addExperience",
-            "encounter"}
+            "encounter", "winOver"}
 
 
 def _guests(m):

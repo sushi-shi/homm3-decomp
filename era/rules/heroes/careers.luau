@@ -32,6 +32,16 @@ local gearWins = row("careers.gearWins", 10)
 -- Opals of Magic strengthen the spell and the passive of an officer.
 local opals = State.hero("careers.opals")
 
+-- One number of a hero under a name of its own, for fields that few rules
+-- ask for.
+local function one(name: string): State.Saved<W.Hero>
+    return State.hero("careers." .. name)
+end
+
+-- What a hero has practised with a spell and the rank that practice brought.
+local function practice(spell: number): State.Saved<W.Hero> return one("practice." .. tostring(spell)) end
+local function mastery(spell: number): State.Saved<W.Hero> return one("mastery." .. tostring(spell)) end
+
 -- A new Commander has neither the class nor the training of the last one.
 local function dismissOfficer(hero: W.Hero)
     for _, field in ipairs({officer, credits, former, second, officerSpell, ancientTotal, opals}) do field:set(hero, 0) end
@@ -62,6 +72,13 @@ return table.freeze({
     -- What a scout has learned, in percent: spell strength, spell damage, the
     -- chance and the damage of critical spells, the same two of critical blows.
     discoveries = row("careers.discoveries", 6),
+    one = one, practice = practice, mastery = mastery,
+    -- Lessons of machine care and of resistance that are not improvements.
+    service = one("service"), resistance = one("resistance"),
+    -- The battles won in complete sets of a Warrior, a Mage and an Adventurer.
+    setVictories = row("careers.setVictories", 3),
+    -- What an Arrow of the Magi and three Rings of the Magi have learned.
+    arrowWins = one("arrowWins"), ringWins = one("ringWins"),
     -- One step in so many brings a find, and the gold of all finds.
     scoutLimit = State.hero("careers.scoutLimit"),
     scoutingGold = State.hero("careers.scoutingGold"),
