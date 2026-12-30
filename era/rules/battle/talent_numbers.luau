@@ -11,7 +11,6 @@ local game, unit, spell, trait = W.game, C.creature, C.spell, C.trait
 
 -- The numbers that creatures change by their nature, with their experience
 -- or under a banner. A rule answers for the stack of the event.
-local piercing = 7
 
 -- Claws have already reduced the supplied defense. Compare their result
 -- with the earned reduction applied to the full value, including Frenzy.
@@ -28,7 +27,7 @@ local function armor(e: E.StackNumber, r: E.StackNumberResult)
     elseif attacker.creature == unit.ancientBehemoth then
         full = Lines.truncate(full + e.stack.defense * 0.8)
     end
-    local flat = if f.order == piercing then 25 else 0
+    local flat = if f.order == Training.order.piercing then 25 else 0
     local percent = flat
     for _, line in ipairs(f.lines) do
         if line.kind == "b" then
@@ -102,7 +101,7 @@ end
 
 -- Lowercase school wards also stop helpful magic. The digit ranges
 -- give maximum spell levels, separately for hostile and all casters.
-local schools: {[string]: number} = {a = 1, f = 2, w = 4, e = 8}
+local schools: {[string]: C.School} = {a = 1, f = 2, w = 4, e = 8}
 local wards: {[string]: {number}} = {
     C = {spell.iceRay, spell.frostRing},
     L = {spell.lightningBolt, spell.chainLightning, spell.titansLightningBolt},
@@ -138,7 +137,7 @@ local function resistance(e: E.StackNumber, r: E.StackNumberResult)
     if f.rank < 0 then return end
     if not e.friendly then r.value = Lines.truncate(Lines.rate(f.lines, f.rank, "W", r.value)) end
     for _, line in ipairs(f.lines) do
-        if line.kind ~= "w" or Lines.at(line, f.rank) ~= 1 then continue end
+        if line.kind ~= "w" or Lines.at(line, f.rank) :: Lines.Grant ~= 1 then continue end
         if e.friendly and line.detail == string.byte("0") then
             r.value = 0
         elseif protected(line.detail, e.spell, e.friendly) then
@@ -151,7 +150,7 @@ end
 local function preserve(e: E.StackNumber, r: E.StackNumberResult)
     local f = Ranks.of(e.stack)
     for _, line in ipairs(f.lines) do
-        if line.kind ~= "w" or Lines.at(line, f.rank) ~= 1 then continue end
+        if line.kind ~= "w" or Lines.at(line, f.rank) :: Lines.Grant ~= 1 then continue end
         local key = string.char(line.detail)
         if (e.spell == spell.dispel and (key == "P" or (key == "p" and not e.friendly)))
             or (e.spell == spell.dispelHelpful and key == "N") then
@@ -166,7 +165,7 @@ end
 local function shield(e: E.StackNumber, r: E.StackNumberResult)
     local f, absorb = Ranks.of(e.stack), nil :: number?
     for _, line in ipairs(f.lines) do
-        if e.spell == spell.fireShield and line.kind == "w" and Lines.at(line, f.rank) == 1
+        if e.spell == spell.fireShield and line.kind == "w" and Lines.at(line, f.rank) :: Lines.Grant == 1
             and string.find("9:45ODFf", string.char(line.detail), 1, true) then
             r.value = 0
             return
@@ -214,7 +213,7 @@ local function regenerate(e: E.Regenerating, r: E.RegeneratingResult)
     local f = Ranks.of(stack)
     for _, line in ipairs(f.lines) do
         if line.kind ~= "r" then continue end
-        if G.roll(1, 100) <= line.detail then r.amount += Lines.at(line, f.rank) end
+        if G.roll(1, 100) <= line.detail :: C.Amount then r.amount += Lines.at(line, f.rank) end
         break
     end
 end

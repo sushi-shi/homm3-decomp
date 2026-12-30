@@ -3,6 +3,7 @@ local C = require("../api/catalog")
 local G = require("../api/game")
 local N = require("../api/numbers")
 local W = require("../api/world")
+local Training = require("./troop_training")
 local game, unit = W.game, C.creature
 
 -- What troops gain with experience: the table crexpbon.txt of WoG. A line
@@ -13,14 +14,53 @@ local game, unit = W.game, C.creature
 --     -8   H  %      0  5 10      50     everybody: 5% health for each rank
 --     -1   A  +      0  0  1       3     first tier
 --     139  c  #45    0  0  5      20     Peasants cast spell 45 when they hit
-export type Line = {kind: string, detail: number, level: {number}}
+--
+-- What a detail or a level is depends on the kind. Say it where a line of a
+-- known kind is written or read: `10 :: C.Spell`, `1 :: Grant`.
+export type Line = {kind: string, detail: number, level: {C.Amount}}
 export type Lines = {Line}
 
 local sheet, most = "crexpbon.txt", 14
+
+-- The columns of the table. The other ranks stand between the first and the last.
+type Column = number
+local column = table.freeze({owner = 0, kind = 1, detail = 2, firstRank = 3, lastRank = 13, remark = 14})
+
+-- Its rows: first the names of the columns, then the lines.
+type Record = number
+local record = table.freeze({heading = 0, first = 1})
+
+-- Whose line it is, if not that of a single creature. Those have their number.
+type Owner = number
+local owner = table.freeze({
+    everybody = -8, seventhTier = -7, sixthTier = -6, fifthTier = -5, fourthTier = -4, thirdTier = -3, secondTier = -2,
+    firstTier = -1, none = 0,
+})
+
+-- The plain numbers of a stack that a line can change. They are saved in this
+-- order, which is not that of `C.stat`.
+export type Figure = number
+local figure = table.freeze({
+    health = 1, attack = 2, defense = 3, minDamage = 4, maxDamage = 5, speed = 6, shots = 7, casts = 8, replies = 9,
+})
+
+-- What a line about an ability (f) or a ward (w) says at a rank. Without a
+-- setting the creature stays as it is by its nature.
+export type Grant = number
+local grant = table.freeze({no = 0, yes = 1, unset = 2})
+
+-- How well an enchantment (s) is cast on the stack at a rank. From `army` on it
+-- is an expert spell on all of its side, which everybody may resist with
+-- `armyMayResist` and everybody but the stack itself with `othersMayResist`.
+export type Enchantment = number
+local enchantment = table.freeze({
+    none = 0, basic = 1, advanced = 2, expert = 3, army = 4, armyMayResist = 5, othersMayResist = 6,
+})
+
 -- Kinds that change a plain number. A creature has one line of each.
 local numbers = "ADHmMS"
 
-local function at(line: Line, rank: number): number
+local function at(line: Line, rank: Training.Grade): C.Amount
     return line.level[rank + 1]
 end
 
@@ -29,7 +69,7 @@ local function whole(text: string?): number
     return tonumber(digits) or 0
 end
 
-local function plain(kind: string, detail: number, level: number): Line
+local function plain(kind: string, detail: number, level: C.Amount): Line
     return {kind = kind, detail = detail, level = table.create(11, level)}
 end
 
@@ -42,21 +82,21 @@ end
 
 -- Only # introduces a number. The Paladin's "140" counts as the letter 1.
 local function read(row: number): Line?
-    local kind = string.sub(game:cell(sheet, row, 1) or "", 1, 1)
-    if kind == "" or kind == " " or kind == "\t" or not game:cell(sheet, row, 13) then return nil end
-    local sign = game:cell(sheet, row, 2) or ""
-    local detail = if string.sub(sign, 1, 1) == "#" then whole(string.sub(sign, 2)) % 256 else string.byte(sign) or 0
+    local kind = string.sub(game:cell(sheet, row, 1 :: Column) or "", 1, 1)
+    if kind == "" or kind == " " or kind == "\t" or not game:cell(sheet, row, 13 :: Column) then return nil end
+    local sign = game:cell(sheet, row, 2 :: Column) or ""
+    local detail: C.Amount = if string.sub(sign, 1, 1) == "#" then whole(string.sub(sign, 2)) % 256 else string.byte(sign) or 0
     local line = plain(kind, detail, 0)
-    for rank = 0, 10 do line.level[rank + 1] = whole(game:cell(sheet, row, 3 + rank)) % 256 end
+    for rank: Training.Grade = 0, 10 do line.level[rank + 1] = whole(game:cell(sheet, row, 3 :: Column + rank)) % 256 end
     return line
 end
 
 -- ------------------------------------------- what other options change
 
 local function metamorph(lines: Lines)
-    local function replace(oldKind: string, oldDetail: number, kind: string, detail: number, base: number)
+    local function replace(oldKind: string, oldDetail: number, kind: string, detail: number, base: C.Amount)
         local new = plain(kind, detail, 0)
-        for rank = 1, 10 do
+        for rank: Training.Grade = 1, 10 do
             new.level[rank + 1] = G.measure("power", base, {of = "metamorphs", rank = rank, high = 255})
         end
         for i, line in ipairs(lines) do
@@ -67,8 +107,8 @@ local function metamorph(lines: Lines)
         end
         if #lines < most then table.insert(lines, new) end
     end
-    replace("a", 10, "W", string.byte("+"), 0)
-    replace("p", 67, "r", 75, 30)
+    replace("a", 10 :: C.Spell, "W", string.byte("+"), 0)
+    replace("p", 67 :: C.Spell, "r", 75 :: C.Amount, 30)
 end
 
 -- Class summons are handled by their own combat rules, so the sheet must
@@ -76,7 +116,8 @@ end
 local function withoutSummons(lines: Lines)
     for i = #lines, 1, -1 do
         local line = lines[i]
-        if line.detail >= 66 and line.detail <= 69 and string.find("Jacjps", line.kind, 1, true) then table.remove(lines, i) end
+        if line.detail :: C.Spell >= 66 and line.detail :: C.Spell <= 69
+            and string.find("Jacjps", line.kind, 1, true) then table.remove(lines, i) end
     end
 end
 
@@ -90,15 +131,16 @@ local function curses(id: number, lines: Lines)
     local earthquake, fireball, deathRipple = 14, 21, 24
     for i, line in ipairs(lines) do
         if (line.kind ~= "a" and line.kind ~= "p")
-            or (line.detail ~= deathRipple and line.detail ~= fireball and line.detail ~= earthquake) then continue end
+            or (line.detail :: C.Spell ~= deathRipple and line.detail :: C.Spell ~= fireball
+                and line.detail :: C.Spell ~= earthquake) then continue end
         if cyclops then
             local unlock = G.measure("limit", 0, {of = "veteran_curses", high = 11})
             local new = plain("f", string.byte("E"), 0)
-            for rank = 0, 10 do new.level[rank + 1] = if rank >= unlock then 1 else 0 end
+            for rank: Training.Grade = 0, 10 do new.level[rank + 1] = if rank >= unlock then 1 :: Grant else 0 :: Grant end
             lines[i] = new
         elseif (line.kind == "a") == after then
-            local new = plain(if after then "K" else "J", if sorrow then 50 else 42, 0)
-            for rank = 0, 10 do
+            local new = plain(if after then "K" else "J", if sorrow then 50 :: C.Spell else 42 :: C.Spell, 0)
+            for rank: Training.Grade = 0, 10 do
                 new.level[rank + 1] = G.measure("chance", 0, {of = "veteran_curses", rank = rank}) // 100
             end
             lines[i] = new
@@ -108,14 +150,14 @@ end
 
 -- ----------------------------------------------------------- the table
 
--- The rows of the table by their owner: a creature, -1 to -7 for a tier and
--- -8 for everybody. Reading a row can wait until its creature is there.
+-- The rows of the table by their owner. Reading a row can wait until its
+-- creature is there.
 type Index = {[string]: {number}}
 local function index(): Index
     local rows: Index = {}
-    local row = 1
+    local row: Record = 1
     while true do
-        local owner = game:cell(sheet, row, 0)
+        local owner = game:cell(sheet, row, 0 :: Column)
         if not owner then return rows end
         local id = tostring(whole(owner))
         local list = rows[id] or {}
@@ -140,7 +182,7 @@ local function build(id: number): Lines
     local lines: Lines = {}
     local creature = game:creature(id) or game:machine(id)
     local tier = if creature then creature.tier else 0
-    for _, group in ipairs({if tier >= 1 and tier <= 7 then -tier else 0, -8}) do
+    for _, group: Owner in ipairs({if tier >= 1 and tier <= 7 then -tier else 0, -8}) do
         if group == 0 then continue end
         for _, line in ipairs(rowsOf(group)) do
             if not find(lines, line.kind) and #lines < most then table.insert(lines, line) end
@@ -164,7 +206,7 @@ local function build(id: number): Lines
         if id == unit.ancientBehemoth or id == unit.ghostBehemoth then
             table.insert(lines, plain("b", string.byte("="), 40))
         elseif id == unit.nomad then
-            table.insert(lines, plain("w", string.byte("S"), 1))
+            table.insert(lines, plain("w", string.byte("S"), 1 :: Grant))
         end
     end
     if not basic and G.enabled("veteran_curses") then curses(id, lines) end
@@ -184,14 +226,14 @@ end
 
 -- Without the file ranks give plain bonuses.
 local function present(): boolean
-    return game:cell(sheet, 1, 0) ~= nil
+    return game:cell(sheet, 1 :: Record, 0 :: Column) ~= nil
 end
 
 -- ------------------------------------------------------ reading a line
 
 -- The table stores single-precision intermediate values, including the
 -- half point added by a percentage operator. Truncate only at the use site.
-local function modify(value: number, line: Line, rank: number): number
+local function modify(value: number, line: Line, rank: Training.Grade): number
     local sign, amount = string.char(line.detail), at(line, rank)
     if sign == "+" then return N.single(value + amount) end
     if sign == "-" then return N.single(value - amount) end
@@ -205,7 +247,7 @@ local function truncate(value: number): number
     return math.clamp(result, -2147483648, 2147483647)
 end
 
-local function rate(lines: Lines, rank: number, kind: string, value: number): number
+local function rate(lines: Lines, rank: Training.Grade, kind: string, value: number): number
     value = N.single(value)
     for _, line in ipairs(lines) do
         if line.kind == kind then value = modify(value, line, rank) end
@@ -213,7 +255,7 @@ local function rate(lines: Lines, rank: number, kind: string, value: number): nu
     return value
 end
 
-local function flag(lines: Lines, rank: number, letter: string): number
+local function flag(lines: Lines, rank: Training.Grade, letter: string): Grant
     local detail = string.byte(letter)
     for i = #lines, 1, -1 do
         if lines[i].kind == "f" and lines[i].detail == detail then return at(lines[i], rank) end
@@ -222,6 +264,7 @@ local function flag(lines: Lines, rank: number, letter: string): number
 end
 
 return table.freeze({
+    figure = figure, grant = grant, enchantment = enchantment,
     most = most, at = at, plain = plain, of = of, has = has, present = present,
     modify = modify, truncate = truncate, rate = rate, flag = flag,
 })

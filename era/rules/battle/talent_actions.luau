@@ -10,13 +10,20 @@ local Rituals = require("../scenario/relic_rituals")
 local Traits = require("./combat_traits")
 local Lines = require("./rank_lines")
 local Ranks = require("./stack_ranks")
+local Reports = require("./rank_report")
 local Numbers = require("./talent_numbers")
+local Training = require("./troop_training")
 local game, ui, unit, spell, trait, effect = W.game, W.ui, C.creature, C.spell, C.trait, C.effect
 
 -- What creatures do in a battle by their nature, with their experience or
 -- under a banner: wards, reinforcements, spells around a blow and the blows
 -- that never land.
-local guarding = 8
+
+-- The rows of zmess00.txt that tell of a bite, and its one column.
+type Message = number
+local message = table.freeze({turnedByOne = 235, turnedByMany = 236})
+type MessageColumn = number
+local messageColumn = table.freeze({text = 0})
 
 -- A line of WoG's own texts in the battle log. The values take the places of
 -- its %s and %d in turn.
@@ -89,11 +96,11 @@ end
 -- An enchantment of a rank stays for the battle. From the fourth level on it
 -- reaches the whole side, which may resist it from the fifth on. A promotion
 -- grants only what is new.
-local function enchant(battle: W.Battle, stack: W.Stack, before: number)
+local function enchant(battle: W.Battle, stack: W.Stack, before: Training.Grade)
     local f = Ranks.of(stack)
     for _, line in ipairs(f.lines) do
         if line.kind ~= "s" then continue end
-        local level = Lines.at(line, f.rank)
+        local level: Lines.Enchantment = Lines.at(line, f.rank)
         if level == 0 or line.detail > spell.acidBreathDefense or (before >= 0 and Lines.at(line, before) >= level) then continue end
         local rank = math.min(level, 3)
         if level < 4 or level == 6 then stack:affect(line.detail, 999, rank) end
@@ -157,7 +164,7 @@ local function round(e: E.RoundStarted, _: E.RoundStartedResult)
 end
 
 -- What a higher rank brings at once.
-local function promoted(battle: W.Battle, stack: W.Stack, before: number)
+local function promoted(battle: W.Battle, stack: W.Stack, before: Training.Grade)
     Numbers.abilities(stack)
     enchant(battle, stack, before)
 end
@@ -188,7 +195,7 @@ local function escort(battle: W.Battle, stack: W.Stack)
     for _, line in ipairs(f.lines) do
         if line.kind ~= "G" then continue end
         if line.detail == string.byte("=") then
-            if Lines.at(line, f.rank) == 1 then id += 1 end
+            if Lines.at(line, f.rank) :: Lines.Grant == 1 then id += 1 end
         else
             count = Lines.modify(count, line, f.rank)
         end
@@ -256,7 +263,7 @@ end
 
 -- Ordered pairs of spell and weight. A target's immunities can change
 -- the sum, so each row is sampled only after filtering for this strike.
-local sorcery = {
+local sorcery: {{{C.Amount}}} = {
     {{spell.weakness,25},{spell.disruptiveRay,25},{spell.misfortune,25},{spell.disease,25}},
     {{spell.muckAndMire,20},{spell.curse,20},{spell.dispelHelpful,20},{spell.misfortune,10},
         {spell.disruptiveRay,10},{spell.disease,10},{spell.weakness,10}},
@@ -326,14 +333,15 @@ local function bite(battle: W.Battle, wolf: W.Stack, victim: W.Stack)
         Traits.enrage(wolf, 2)
     end
     if not canTurn(victim.creature) or not victim:is(trait.alive) or not victim.alive then return end
-    local chance = if moon then 40 else 20
+    local chance: C.Amount = if moon then 40 else 20
     local kind = game:creature(wolf.creature)
     if G.roll(1, 100) > chance or not kind or kind.health <= 0 then return end
     local count = N.bounded(math.max(1, victim.health * victim.count // kind.health))
     local name = victim.name
     if not victim:become(unit.werewolf, count) then return end
     victim:show(effect.sacrificeSlay)
-    say("zmess00.txt", if wolf.count == 1 then 235 else 236, 0, {wolf.name, name, victim.name})
+    say("zmess00.txt", if wolf.count == 1 then 235 :: Message else 236 :: Message, 0 :: MessageColumn,
+        {wolf.name, name, victim.name})
 end
 
 -- Titan's Thunder also strikes after a blow of trained troops.
@@ -361,15 +369,15 @@ end
 local function block(e: E.Landing, r: E.LandingResult)
     local stack = e.stack
     local f = Ranks.of(stack)
-    local percent = if stack.creature == unit.dracolich then 20 else 0
-    local part: number, chance: number = 0, 0
+    local percent: C.Amount = if stack.creature == unit.dracolich then 20 else 0
+    local part: C.Amount, chance: C.Amount = 0, 0
     for _, line in ipairs(f.lines) do
         if line.kind == "B" then
             percent = Lines.truncate(Lines.modify(0, line, f.rank) + 0.5)
         elseif line.kind == "L" then
             -- Above 100 the detail gives the odds, below it the part
             -- of a successful blow that can be held off.
-            if line.detail >= 100 then
+            if line.detail :: C.Amount >= 100 then
                 chance, part = line.detail - 100, Lines.at(line, f.rank)
             else
                 chance, part = Lines.at(line, f.rank), line.detail + 1
@@ -379,21 +387,21 @@ local function block(e: E.Landing, r: E.LandingResult)
     if percent ~= 0 and G.roll(1, 100) <= percent then
         r.blocked = true
         stack:show(effect.block)
-        say("zcrexp.txt", 12, 1, {})
+        say("zcrexp.txt", 12 :: Reports.Phrase, 1 :: Reports.Column, {})
         return
     end
     if f.rank < 0 then return end
     local held = chance > 0 and G.roll(1, 100) <= chance
     -- The analyzer loses the type of `part` after the loop above.
     local share: number = part or 0
-    if f.order == guarding and G.roll(1, 100) <= 25 then
+    if f.order == Training.order.guard and G.roll(1, 100) <= 25 then
         share = if held then math.max(share, 50) else 50
         held = true
         chance = math.max(chance, 25)
     end
     if not held or share < 1 then return end
     stack:show(effect.partialBlock)
-    say("zcrexp.txt", 256, 1, {tostring(share), tostring(chance)})
+    say("zcrexp.txt", 256 :: Reports.Phrase, 1 :: Reports.Column, {tostring(share), tostring(chance)})
     r.amount = Lines.truncate(r.amount * (100 - math.min(100, share)) / 100)
 end
 

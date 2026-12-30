@@ -6,20 +6,22 @@ local C = require("../api/catalog")
 local N = require("../api/numbers")
 local W = require("../api/world")
 local State = require("../api/state")
+local Reports = require("./rank_report")
 local Training = require("./troop_training")
-type Saved = State.Saved<W.Hero>
+type Saved = State.Saved<W.Hero, Training.Order>
 
 local ui = W.ui
 local banners, order = Training.banners, Training.banner
-local save, recall, cancel = 10, 11, 12
+-- What a player can choose for all banners: one of the nine orders, or these.
+type Choice = number
+local choice = table.freeze({save = 10, recall = 11, cancel = 12})
 
 -- The order that the banner in each place had when the player saved them.
 local saved: {Saved} = {}
 for slot = 1, 7 do saved[slot] = State.hero("banner_orders.saved." .. tostring(slot)) end
 
--- The texts of WoG are in the second column of its table.
-local function refusal(row: number): string
-    return W.game:cell("zcrexp.txt", row, 1) or ""
+local function refusal(row: Reports.Phrase): string
+    return W.game:cell("zcrexp.txt", row, 1 :: Reports.Column) or ""
 end
 
 -- One banner goes back to its hero. The last one takes its order along.
@@ -49,19 +51,19 @@ local function orders(e: E.Clicked, r: E.ClickedResult)
         ui:message(text.unequipped({hero = hero.name}), {C.picture.artifact, C.item.warlordsBanner})
         return
     end
-    local row = ui:radio(text.choose({hero = hero.name}), {
+    local row: Choice? = ui:radio(text.choose({hero = hero.name}), {
         text.health(), text.attack(), text.defense(), text.damage(), text.speed(), text.training(),
         text.piercing(), text.guard(), text.response(), text.save(), text.recall(), text.cancel(),
-    }, cancel)
-    if not row or row == cancel then return end
-    if row == save then
+    }, choice.cancel)
+    if not row or row == choice.cancel then return end
+    if row == choice.save then
         for _, field in ipairs(saved) do field:set(hero, 0) end
     end
     for _, troop in ipairs(bearers) do
         local kept = saved[troop.slot]
-        if row == save then
+        if row == choice.save then
             kept:set(hero, order:get(troop))
-        elseif row ~= recall then
+        elseif row ~= choice.recall then
             order:set(troop, row)
         elseif kept:on(hero) then
             order:set(troop, kept:get(hero))

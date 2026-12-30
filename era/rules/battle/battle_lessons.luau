@@ -59,7 +59,7 @@ local function award(battle: W.Battle, stack: W.Stack, over: boolean)
     local percent = if battle:human(stack.side) then rates.human elseif battle:hero(stack.side) then rates.army else rates.garrison
     local rate = G.measure("reward", percent * plan.share, {of = "battle_training", rank = tier, high = 100000000})
     -- Tier and banner count before the gain is rounded.
-    local factor = (if f.order == Training.trainingOrder then 3 else 2) * rate
+    local factor = (if f.order == Training.order.training then 3 else 2) * rate
     local rest = N.divideProduct(earned % stack.count, factor, stack.count, 0)
     local gain = (earned // stack.count * factor + rest) // (20000 * tier)
     local now = math.clamp(known + gain, 0, plan.most)

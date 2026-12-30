@@ -15,6 +15,16 @@ local white, yellow, red = 1, 7, 27
 local small, large = 1, 3
 local pictures = "DlgCrExp.def"
 
+-- The pictures of PSKILL.def.
+type Emblem = number
+local emblem = table.freeze({attack = 0, defense = 1, power = 2, knowledge = 3, experience = 4, mana = 5})
+-- The frames of TwCrPort.def. After the edge come the creatures by their number.
+type CreatureFrame = number
+local creatureFrame = table.freeze({edge = 1, creatures = 2})
+-- The one column of the game's general texts.
+type TextColumn = number
+local textColumn = table.freeze({phrase = 0})
+
 local function wording(place: string): string
     return game:wording(place) or ""
 end
@@ -38,7 +48,7 @@ local function details(s: Reports.Sheet, popup: boolean)
     local w = ui:window(width, height)
     if not w then return end
     local figure = w:picture(width // 2 - 41, 26, "PSKILL.def")
-    if figure then figure.frame = 4 end
+    if figure then figure.frame = 4 :: Emblem end
     local title = w:text(20, 126, width - 40, 20, wording("wnd.dlg_crexpo.line0"))
     title.size, title.color = large, white
     local kind, plan, next = game:creature(s.creature), s.plan, Reports.need(s, s.rank + 1)
@@ -73,13 +83,13 @@ end
 
 -- What the bonus of the banner is good for is the choice of its owner.
 local function chooseBonus(troop: W.Troop?)
-    local order = if troop then Training.banner:get(troop) else 0
+    local order: Training.Order = if troop then Training.banner:get(troop) else 0
     if not troop or order == 0 then
         ui:popup(say(454))
         return
     end
     local rows: {string} = {}
-    for i = 1, 9 do table.insert(rows, say(339 + i)) end
+    for i: Training.Order = 1, 9 do table.insert(rows, say(339 :: Reports.Phrase + i)) end
     local row = ui:radio(say(339), rows, order)
     if row and Training.banner:on(troop) then Training.banner:set(troop, row) end
 end
@@ -137,17 +147,17 @@ local function open(s: Reports.Sheet, troop: W.Troop?, other: boolean, popup: bo
 
     local portrait = w:picture(18, 35, "TwCrPort.def")
     if portrait then
-        portrait.frame = s.creature + 2
+        portrait.frame = s.creature + 2 :: CreatureFrame
         part(portrait, say(455))
     end
     local edge = w:picture(18, 35, "TwCrPort.def")
     if edge then
-        edge.frame = 1
+        edge.frame = 1 :: CreatureFrame
         part(edge, say(455))
     end
-    w:text(18, 100, 60, 15, game:cell("genrltxt.txt", 615, 0) or "")
+    w:text(18, 100, 60, 15, game:cell("genrltxt.txt", 615 :: C.Phrase, 0 :: TextColumn) or "")
     local box = w:picture(22, 116, pictures)
-    if box then box.frame, box.hint = 159, r.banner end
+    if box then box.frame, box.hint = 159 :: Reports.Picture, r.banner end
     local flag: W.Item? = nil
     if s.order > 0 then
         flag = w:picture(25, 119, "Artifact.def")
@@ -158,7 +168,7 @@ local function open(s: Reports.Sheet, troop: W.Troop?, other: boolean, popup: bo
     end
 
     w:outline(164 + s.rank * step, tableTop, step, tall)
-    for rank = 0, 10 do part(text(168 + rank * step, 34, 58, 16, say(rank + 1), yellow), say(122)) end
+    for rank: Training.Grade = 0, 10 do part(text(168 + rank * step, 34, 58, 16, say(rank + 1), yellow), say(122)) end
     for i, row in ipairs(r.rows) do
         local top = tableTop + (i - 1) * rowHeight
         part(text(80, top, 80, 16, row.caption, yellow), row.about)

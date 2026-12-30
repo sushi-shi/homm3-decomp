@@ -19,28 +19,31 @@ local game, unit, trait = W.game, C.creature, C.trait
 -- Other rules and the window of a stack read these. A stack without an army
 -- place, such as a Henchman, brings its own through `join`.
 local points = State.stack("ranks.points")
-local banner = State.stack("ranks.banner")
+local banner = State.stack("ranks.banner") :: State.Saved<W.Stack, Training.Order>
 local shown = State.battle("ranks.shown")
 
 export type Fighter = {
-    origin: number,      -- the creature that came with the army
+    origin: C.Creature,      -- the one that came with the army
     lines: Lines.Lines,
-    rank: number,        -- 0 to 10, -1 when nobody has ranks in this battle
-    order: number,       -- of the Warlord's Banners from 1, 0 without one
+    rank: Training.Grade,    -- none when nobody has ranks in this battle
+    order: Training.Order,   -- of the Warlord's Banners
 }
 -- What a stack was when it was formed. A creature and a rank count from 1
 -- here, so that 0 stands for a stack without them.
-local origins = State.stack("ranks.origin")
-local ranks = State.stack("ranks.rank")
-local gifts = State.stack("ranks.gifts")
+local origins = State.stack("ranks.origin") :: State.Saved<W.Stack, C.Saved>
+local ranks = State.stack("ranks.rank") :: State.Saved<W.Stack, C.Saved>
+local gifts = State.stack("ranks.gifts") :: State.Saved<W.Stack, C.Saved>
 local counted = State.stack("ranks.counted")
 -- The numbers of a stack without its rank, and what the rank adds now.
-local function numberOf(part: "base" | "gain", what: number): State.Saved<W.Stack>
+local function numberOf(part: "base" | "gain", what: Lines.Figure): State.Saved<W.Stack, C.Amount>
     return State.stack("ranks." .. part .. "." .. tostring(what))
 end
 
 -- The order of the numbers in `base` and `gain`.
-local hp, attack, defense, low, high, speed, shots, casts, replies = 1, 2, 3, 4, 5, 6, 7, 8, 9
+local figure = Lines.figure
+local hp, attack, defense, low, high, speed, shots, casts, replies =
+    figure.health, figure.attack, figure.defense, figure.minDamage, figure.maxDamage, figure.speed, figure.shots, figure.casts,
+    figure.replies
 
 local persistent = {"stack_experience", "battle_training", "basic_ranks", "elite_training", "banner_orders", "army_training"}
 local function lasting(): boolean
@@ -50,7 +53,7 @@ local function lasting(): boolean
     return false
 end
 
-local function officer(creature: number): boolean
+local function officer(creature: C.Creature): boolean
     return creature >= unit.paladinA and creature <= unit.astralSpiritD
 end
 
@@ -79,14 +82,14 @@ local maxima = table.freeze({
     {8, 8, 7, 7}, {9, 9, 9, 8}, {10, 10, 10, 10},
 })
 
-local kinds: {[string]: number} = {H = hp, A = attack, D = defense, m = low, M = high, S = speed, O = shots, P = casts, R = replies}
+local kinds: {[string]: Lines.Figure} = {H = hp, A = attack, D = defense, m = low, M = high, S = speed, O = shots, P = casts, R = replies}
 
 -- The whole bonus over the numbers without a rank. A banner adds its flat
 -- part and doubles the line of the same number.
 local function bonuses(f: Fighter, stack: W.Stack, base: {number}): {number}
     local out = table.create(9, 0)
     if stack.slot == 0 and (stack.creature == unit.arrowTower or officer(stack.creature)) then return out end
-    local flat = table.create(9, 0)
+    local flat: {C.Amount} = table.create(9, 0)
     if f.order == 1 then flat[hp] = 2
     elseif f.order == 2 then flat[attack] = 2
     elseif f.order == 3 then flat[defense] = 2
@@ -124,14 +127,14 @@ local letters: {[string]: number} = {
 
 -- One in a line gives an ability, two leaves it and anything else takes it
 -- away, unless the repairs of the Enhancement Mod keep what a creature has.
-local function abilities(f: Fighter, stack: W.Stack, previous: number)
+local function abilities(f: Fighter, stack: W.Stack, previous: Training.Grade)
     local creature = game:creature(f.origin)
     local disarmed = creature ~= nil and Laws.disarmed:on(creature)
     for _, line in ipairs(f.lines) do
         local letter = if line.kind == "f" then string.char(line.detail) else ""
         local granted = letters[letter]
         if not granted or (disarmed and (letter == "S" or letter == "E")) then continue end
-        local now = Lines.at(line, f.rank)
+        local now: Lines.Grant = Lines.at(line, f.rank)
         if previous >= 0 and Lines.at(line, previous) == now then continue end
         if now == 1 then
             stack:mark(granted, true)
@@ -143,14 +146,14 @@ end
 
 -- Spent shots, spells and replies and the changes of other rules belong to
 -- the battle. Only the difference to the last rank is applied.
-local function count(f: Fighter, stack: W.Stack, previous: number)
+local function count(f: Fighter, stack: W.Stack, previous: Training.Grade)
     local base, was = table.create(9, 0), table.create(9, 0)
-    for what = 1, 9 do
+    for what: Lines.Figure = 1, 9 do
         base[what] = numberOf("base", what):get(stack)
         was[what] = numberOf("gain", what):get(stack)
     end
     local now = bonuses(f, stack, base)
-    local function change(what: number): number return now[what] - was[what] end
+    local function change(what: Lines.Figure): number return now[what] - was[what] end
     if change(hp) ~= 0 then stack.health = math.max(1, stack.health + change(hp)) end
     if change(attack) ~= 0 then stack.attack = math.max(0, stack.attack + change(attack)) end
     if change(defense) ~= 0 then stack.defense = math.max(0, stack.defense + change(defense)) end
@@ -161,7 +164,7 @@ local function count(f: Fighter, stack: W.Stack, previous: number)
     if change(casts) ~= 0 then stack.casts = math.max(0, stack.casts + change(casts)) end
     -- answers() counts these from the next round on.
     if counted:on(stack) and change(replies) ~= 0 then stack.replies = math.max(0, stack.replies + change(replies)) end
-    for what = 1, 9 do
+    for what: Lines.Figure = 1, 9 do
         if change(what) ~= 0 then numberOf("gain", what):set(stack, now[what]) end
     end
     counted:mark(stack, true)
@@ -170,7 +173,8 @@ end
 
 -- A stack with a new shape starts with the numbers of that shape.
 local function measure(stack: W.Stack)
-    local base = {stack.health, stack.attack, stack.defense, stack.minDamage, stack.maxDamage, stack.speed, stack.shots, stack.casts, 0}
+    local base: {C.Amount} =
+        {stack.health, stack.attack, stack.defense, stack.minDamage, stack.maxDamage, stack.speed, stack.shots, stack.casts, 0}
     for what, value in ipairs(base) do
         numberOf("base", what):set(stack, value)
         numberOf("gain", what):set(stack, 0)
@@ -180,14 +184,14 @@ end
 
 -- ------------------------------------------- the stacks of a battle
 
-local function rankOf(creature: number, xp: number): number
+local function rankOf(creature: C.Creature, xp: number): Training.Grade
     local kind = game:creature(creature)
     if not kind then return 0 end
     return Training.rankAt(Training.schedule(creature, kind.tier - 1), xp)
 end
 
 -- The abilities that guards draw for one battle stand behind their own.
-local function linesFor(origin: number, code: number): Lines.Lines
+local function linesFor(origin: C.Creature, code: C.Saved): Lines.Lines
     local own = Lines.of(origin)
     if code == 0 then return own end
     local all = table.clone(own)
@@ -210,14 +214,14 @@ end
 -- A computer hero hands no banners out on the map. Those in the pack go with
 -- the best troops, one for each stack, for the length of a battle and with an
 -- order that is drawn. ParseAIExpErt and StartAllBF of WoG, crexpo.cpp 4934.
-local function worth(troop: W.Troop): number
+local function worth(troop: W.Troop): C.Amount
     local kind = game:creature(troop.creature)
     if not kind or troop.count <= 0 then return 0 end
     local steps = rankOf(troop.creature, Training.experience:get(troop)) + 1
     return kind.tier ^ 3 * steps ^ 2 * troop.count
 end
 
-local function handed(stack: W.Stack, troop: W.Troop): number?
+local function handed(stack: W.Stack, troop: W.Troop): Training.Order?
     local hero = troop.hero
     local owner = if hero then hero.owner else nil
     if not hero or not owner or owner.human then return nil end
@@ -228,8 +232,9 @@ local function handed(stack: W.Stack, troop: W.Troop): number?
         if value > own or value == own and other.slot < troop.slot then left -= 1 end
     end
     if left <= 0 then return nil end
-    -- Orders 1 to 5 for a defender. An attacker can draw 7 to 9 as well.
-    local drawn = G.roll(1, if stack.side == 0 then 8 else 5)
+    -- The first five orders for a defender. An attacker can draw those after the
+    -- one of training as well.
+    local drawn: C.Amount = G.roll(1, if stack.side == 0 then 8 else 5)
     return if drawn > 5 then drawn + 1 else drawn
 end
 
@@ -240,7 +245,7 @@ local function enlist(battle: W.Battle, stack: W.Stack, joins: boolean)
     ranks:set(stack, 0)
     gifts:set(stack, 0)
     if officer(origin) then return end
-    local rank = -1
+    local rank: Training.Grade = -1
     if lasting() or Guards.temporary(battle) then
         local troop = stack.troop
         if troop then
@@ -282,7 +287,7 @@ end
 
 -- A stack that comes from no place of an army brings its points and the order
 -- of its banner itself, once it has all its other numbers.
-local function join(stack: W.Stack, xp: number, order: number)
+local function join(stack: W.Stack, xp: number, order: Training.Order)
     points:set(stack, xp)
     banner:set(stack, order)
     enlist(assert(game.battle), stack, false)
@@ -292,7 +297,7 @@ local function join(stack: W.Stack, xp: number, order: number)
 end
 
 -- The lines of a stack, its rank and the order of its banner. No lines and
--- a rank of -1 when it has none in this battle.
+-- no rank when it has none in this battle.
 local none: Fighter = {origin = -1, lines = {}, rank = -1, order = 0}
 local function of(stack: W.Stack): Fighter
     return if ranks:on(stack) then known(stack) or none else none
@@ -307,7 +312,7 @@ end
 
 -- Give a stack a higher rank. The rank it had, or nothing if this is none.
 -- battle_lessons.luau adds what a promotion brings besides numbers.
-local function raise(stack: W.Stack, rank: number): number?
+local function raise(stack: W.Stack, rank: Training.Grade): Training.Grade?
     local f = of(stack)
     if f.rank < 0 or rank <= f.rank then return nil end
     local before = f.rank
