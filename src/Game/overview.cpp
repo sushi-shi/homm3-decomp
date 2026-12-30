@@ -9,6 +9,7 @@
 #include "army.h"
 #include "border.h"
 #include "button.h"
+#include "canvas.h"
 #include "creaturegenerator.h"
 #include "creaturetype.h"
 #include "exec.h"
@@ -1050,7 +1051,9 @@ void game::Overview()
 
     SetWinText(overWin, WIN_TEXT_OVERVIEW);
 
-    overviewBank = new TResourceDisplay(overWin, TResourceDisplay::BAR_NARROW);
+    overviewBank = new TResourceDisplay(
+        overWin, overWin->m_framedArt ? TResourceDisplay::BAR_FRAMED_OVERVIEW
+                                      : TResourceDisplay::BAR_NARROW);
     overviewBank->Update(true, false);
 
     // Retail bug: a player with more than 127 mines of one kind sees a
@@ -1665,10 +1668,13 @@ TOverviewWindow::TOverviewWindow()
     : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
                 OverviewWindowType())
 {
+    m_framedArt = HasFramedScreenArt("HD_OvCas.pcx", "HD_kResB.pcx");
+
     Widgets.reserve(100);
 
     Widgets.push_back(new bitmapBorder(
-        0, 0, width, height, 0, "OvCast.pcx", widget::BITMAP_BORDER));
+        0, 0, width, height, 0, m_framedArt ? "HD_OvCas.pcx" : "OvCast.pcx",
+        widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
         22, 4, 702, 20, OVERVIEW_TITLE_BACK_ID,
         "OvTitle.pcx", widget::BITMAP_BORDER));
@@ -1745,12 +1751,21 @@ TOverviewWindow::TOverviewWindow()
 
     Widgets.push_back(
         new border(590, 505, 126, 57, OVERVIEW_DAILY_INCOME_ID, widget::BORDER));
-    Widgets.push_back(new bitmapBorder(
-        9, 555, 730, 19, OVERVIEW_ROLLOVER_BACK_ID,
-        "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(
-        9, 556, 730, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, OVERVIEW_ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
+    if (m_framedArt) {
+        Widgets.push_back(new bitmapBorder(
+            4, FRAMED_SCREEN_STATUS_Y, 740, 19, OVERVIEW_ROLLOVER_BACK_ID,
+            "HD_TStat.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new textWidget(
+            4, FRAMED_SCREEN_STATUS_Y, 740, 19, NULL, "smalfont.fnt",
+            font::PRIMARY, OVERVIEW_ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
+    } else {
+        Widgets.push_back(new bitmapBorder(
+            9, 555, 730, 19, OVERVIEW_ROLLOVER_BACK_ID,
+            "TStatBar.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new textWidget(
+            9, 556, 730, 18, NULL, "smalfont.fnt",
+            font::PRIMARY, OVERVIEW_ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
+    }
 
     Widgets.push_back(new button(
         733, 4, 61, 18, OVERVIEW_FLAGGABLE_HOME_ID, "OvButn4.def"));

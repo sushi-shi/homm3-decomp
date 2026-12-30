@@ -1,0 +1,36 @@
+# HD's pictures on the adventure map and the screens over it
+# (docs/hd-screen.md), at 1024 x 768: the resource bar across the screen,
+# the dashed frame on the radar, the kingdom overview with its status line
+# on the last rows, the puzzle map, and View World's radar dragged past
+# its corner.
+include common/to-map
+dump frame map
+key k
+wait window TOverviewWindow
+wait idle 1000
+# The amount of wood, named in the status line.
+move 187 650
+wait idle 500
+dump frame overview
+key enter
+wait window TAdventureMapWindow
+wait idle 500
+key p
+wait window TPuzzleWindow
+wait idle 1000
+dump frame puzzle
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+key v
+wait window TViewWorldWindow
+wait idle 1000
+press 900 90
+move 1015 180
+wait idle 500
+release 1015 180
+wait idle 500
+dump frame view-world-corner
+key esc
+wait window TAdventureMapWindow
+quit

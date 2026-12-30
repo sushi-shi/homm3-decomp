@@ -50,6 +50,7 @@ with it move:
 | Fort, citadel, castle | `HD_TPCa7`, `HD_TPCa8` | As in the town |
 | Mage guild | `HD_TPMag`, with a title bar | None |
 | Thieves' guild | `HD_TPRan` | None |
+| Kingdom overview | `HD_OvCas` | Above the status line, without the date (`HD_kResB`) |
 
 The status line's own picture is `HD_TStat`; the garrison window uses it
 at every screen size. The scrolls of the mage guild hang 22 pixels lower,

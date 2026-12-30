@@ -118,6 +118,10 @@ public:
 
     void UpdateFlaggableIcons();
 
+    // The background is the high-resolution interface's
+    // (HasFramedScreenArt in canvas.h).
+    bool m_framedArt;
+
 private:
     void add_generator(i32 itemType);
     void UpdateFlaggableIcon(i32 i);
