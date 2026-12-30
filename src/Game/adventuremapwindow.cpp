@@ -1193,15 +1193,17 @@ void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
         CAST_SPELL_ID, widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
 }
 
+// The Surface/Underworld button's picture for each level of the view, and
+// the level it shows.
+static const char* const g_elevationToggleSprites[2] = { "iam010.def", "iam003.def" };
+static int g_elevationToggleLevel = -1;
+
 bool TAdventureMapWindow::SetElevationToggleImage(int level)
 {
-    static const char* button_sprites[2] = { "iam010.def", "iam003.def" };
-
-    static int current_level = -1;
-    if (level != current_level) {
-        current_level = level;
+    if (level != g_elevationToggleLevel) {
+        g_elevationToggleLevel = level;
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
-            ELEVATION_TOGGLE_ID, reinterpret_cast<int>(button_sprites[level]));
+            ELEVATION_TOGGLE_ID, reinterpret_cast<int>(g_elevationToggleSprites[level]));
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
             ELEVATION_TOGGLE_ID, gpGame->GetLocalPlayerGamePos());
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW,
@@ -1210,6 +1212,18 @@ bool TAdventureMapWindow::SetElevationToggleImage(int level)
         return true;
     }
     return false;
+}
+
+// A sleeping window's widgets take no messages, so the button is changed
+// directly.
+void TAdventureMapWindow::PresetElevationToggleImage(int level)
+{
+    button* toggle = static_cast<button*>(GetWidget(ELEVATION_TOGGLE_ID));
+    if (level == g_elevationToggleLevel || !toggle)
+        return;
+    g_elevationToggleLevel = level;
+    toggle->SetSprite(g_elevationToggleSprites[level]);
+    toggle->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
 }
 
 // The Sleep and Wake buttons share a widget. Swap the hotkey with the image.

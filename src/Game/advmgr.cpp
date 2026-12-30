@@ -1571,6 +1571,9 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
 
     case TAdventureMapWindow::QUEST_LOG_ID:
         DoQuestLog(gpGame->GetLocalPlayerGamePos());
+        // The HD edition's log may have moved the view to a quest.
+        if (gHDOptions.active)
+            RedrawAdvScreen(true, false);
         break;
 
     case TAdventureMapWindow::HERO_UP_ID:

@@ -128,9 +128,7 @@ int button::Main(message& msg)
                 SetPalette(reinterpret_cast<const char*>(msg.extra));
                 return MESSAGE_DISPATCH_CONSUME;
             case widget::WIDGET_SET_ICON_NAME:
-                if (buttonIcon)
-                    ResourceManager::Dispose(buttonIcon);
-                buttonIcon = ResourceManager::GetSprite(reinterpret_cast<const char*>(msg.extra));
+                SetSprite(reinterpret_cast<const char*>(msg.extra));
                 return MESSAGE_DISPATCH_CONSUME;
             case widget::WIDGET_SET_TEXT:
                 SetText(reinterpret_cast<const char*>(msg.extra));
@@ -395,6 +393,13 @@ int type_func_button::Main(message& msg)
         return result;
     msg.window = parentWindow;
     return m_handler(msg);
+}
+
+void button::SetSprite(const char* image)
+{
+    if (buttonIcon)
+        ResourceManager::Dispose(buttonIcon);
+    buttonIcon = ResourceManager::GetSprite(image);
 }
 
 void button::FitToImage()

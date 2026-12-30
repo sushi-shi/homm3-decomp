@@ -112,6 +112,21 @@ are ten, shared by every hero, kept until the game is closed and not
 saved. After any key the status bar describes again whatever the
 pointer is on.
 
+## Quest log
+
+The quest log (Q or its button on the map, the buttons in the hero and
+exchange screens) lists every Seer's Hut and Quest Guard whose quest you
+have heard and can still finish, four at a time, five on screens at least
+664 pixels high. Each has its picture, its name and the days left, and
+beside them what it asks for in pictures: a level, skills, a hero or a
+monster to defeat, artifacts, creatures, resources, a hero to be or a
+flag to fly. The status line names what the pointer is on, or the quest's
+requirement.
+
+A click on a hut's or guard's picture, or on the monster of a monster
+quest, closes the log and shows that place on the map; from the hero
+screen it closes that screen too.
+
 ## Map grid and drawing
 
 - The quick menu's grid button lays a darkened line along every cell
