@@ -3414,10 +3414,8 @@ void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
 {
     TSecondarySkill skill = cell->get_witch_skill();
 
-    if (!Era::plugins()) {
-        cell->SetCellVisited(current_hero->playerOwner);
-        gpGame->SetInfoFlag(WitchHutInfo, giCurPlayer);
-    }
+    cell->SetCellVisited(current_hero->playerOwner);
+    gpGame->SetInfoFlag(WitchHutInfo, giCurPlayer);
     if (skill == eSecSkillNone) {
         if (human_player)
             NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_WITCH_HUT_NO_SKILL],
