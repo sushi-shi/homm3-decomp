@@ -8905,11 +8905,14 @@ void game::SetCannedRumour()
             // A roll of 256 has no row, and a text table shorter than
             // 256 rows leaves rows without text: both give an empty
             // rumour. The original read past the table.
+            //
+            // The HD edition shows the row it marks: its guard against the
+            // bad rolls takes the text by the slot, not by the roll.
             rumourAllocInfo[x] = true;
 #if HOMM3_FIX_BUGS
             const i32 row = x;
 #else
-            const i32 row = rumourIndex;
+            const i32 row = gHDOptions.active ? x : rumourIndex;
 #endif
             const char* text = NULL;
             if (row < RANDOM_TAVERN_RUMOUR_COUNT)
