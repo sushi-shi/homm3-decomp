@@ -56,17 +56,10 @@ class BattleOutcome {
 public:
     BattleOutcome(int side, const hero* left, const hero* right, bool town = false,
                   bool simulated = false, bool retreated = false, bool surrendered = false);
-    void finishCommanders(combatManager& battle);
-    void settleCommanders();
     int casualties();
     int experience(int amount);
     void screen();
 private:
-    void decide(int stage, int subject = -1);
-    // Battle stacks disappear before the results window. Keep only the
-    // participating identities and the survival decision for this attempt.
-    struct Participant { int id, owner, faction; bool survived; };
-    Participant m_commanders[2];
     MemoryActor m_scene;
     const hero* m_winner;
     const hero* m_loser;

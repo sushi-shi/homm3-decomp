@@ -21,7 +21,6 @@
 #include "era_store.h"
 #include "era_rules.h"
 #include "era_career.h"
-#include "era_commanders.h"
 #include "era_factions.h"
 #include "era_profile.h"
 #include "era_trainer.h"
@@ -74,7 +73,7 @@ static int artifactOption(int id)
 {
     const bool ranks=setting(World::SettingPersistentRanks) != 0;
     if (contentRow("artifacts.ban",id) || (!ranks && contentRow("artifacts.banWithoutRanks",id)) ||
-        (!commandersEnabled() && !handles(onGearRoll) && contentRow("artifacts.banWithoutCommanders",id)))
+        (!contentRow("artifacts.wornByCompanions",id) && !handles(onGearRoll) && contentRow("artifacts.banUnworn",id)))
         return 1;
     return contentRow("artifacts.allow",id) || (ranks && contentRow("artifacts.allowWithRanks",id)) ? 0 : -1;
 }

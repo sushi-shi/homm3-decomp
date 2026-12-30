@@ -14,7 +14,6 @@
 #include "armygrp.h"
 #include "misc.h"
 #include "era.h"
-#include "era_commanders.h"
 #include "era_changes.h"
 #include "era_dialog.h"
 #include "era_classes.h"
@@ -218,23 +217,15 @@ static bool train(hero& who, bool ai, int skill)
     Menu menu(player, id);
     std::string heading = "{Training}  ";
     heading += who.name;
-    bool shown = false;
     for (unsigned i = 0; api && i < api->triggerCount; ++i) {
         const Trigger& t = api->triggers[i];
         if (t.source != Training || (skill >= 0 && t.skill != skill) || !eligible(t, view) ||
-            (t.controller != EitherController && t.controller != (ai ? ComputerController : HumanController)) ||
-            (t.owner == Companion && !commanderGuards(id)))
+            (t.controller != EitherController && t.controller != (ai ? ComputerController : HumanController)))
             continue;
         // Never toggle an AI preference back and forth every morning.
         // Leave paid alternatives to explicit purchasing decisions.
         if (ai && (!t.choiceCount || !amountList(t.bill, false).empty()))
             continue;
-        if (!ai && t.owner == Companion && !shown) {
-            char credits[80];
-            sprintf(credits, "\nCompanion credits  %d", read(RuleCredits, id));
-            heading += credits;
-            shown = true;
-        }
         const Call c = lesson(i, who, view);
         char state[513];
         if (!ai && api->describe(api->session, i, c.owner, state, sizeof(state))) {
@@ -283,7 +274,7 @@ static bool train(hero& who, bool ai, int skill)
         return true;
     const int index = menu.option(selected).index;
     const Trigger& selectedRule = active()->triggers[index];
-    if (eligible(selectedRule, now) && (selectedRule.owner != Companion || commanderGuards(id)))
+    if (eligible(selectedRule, now))
         menu.commit(selected, wallet, lesson(index, fresh, now));
     return true;
 }

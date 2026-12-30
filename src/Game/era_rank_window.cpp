@@ -20,7 +20,7 @@
 #include "textwdgt.h"
 #include "era.h"
 #include "era_language.h"
-#include "era_commanders.h"
+#include "era_battle_hooks.h"
 #include "era_creatures.h"
 #include "era_frame.h"
 #include "era_rank_window.h"
@@ -755,7 +755,6 @@ public:
     }
 };
 
-bool isCommander(int unit) { return unit >= 174 && unit <= 191; }
 }
 
 bool rankAbilities(const RankSubject& subject, std::vector<RankAbility>& abilities, std::string& banner)
@@ -792,9 +791,9 @@ bool rankWindow(const RankSubject& requested, bool popup)
     RankSheet sheet = {0};
     const int unit = subject.fighter ? subject.fighter->armyType
         : subject.group ? subject.group->armies[subject.slot] : subject.unit;
-    // CrExpBon::ShowInfo falls through at 0x724B49 for a Commander
-    // creature that has neither the hero's nor the bank's record.
-    if (isCommander(unit) && (!subject.fighter || commanderSheet(*subject.fighter)))
+    // CrExpBon::ShowInfo falls through at 0x724B49 for a figure that no rule
+    // knows better.
+    if (subject.fighter ? inspected(*subject.fighter, popup) : figureUnit(unit))
         return true;
     // The F1 catalogue also takes the one-creature path (0x764644)
     // before the first map loads the experience and ability tables.

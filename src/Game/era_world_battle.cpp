@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_gifts.h"
 #include "era_troops.h"
 #include "era_factions.h"
 #include "era_hooks.h"
@@ -411,7 +412,7 @@ int battleSummon(combatManager& self, Call& c)
 {
     const int side = c.args[0], unit = c.args[1], count = c.args[2], hex = c.args[3];
     if (!validSide(side) || count < 1 ||
-        (!ordinaryUnit(unit) && !commanderUnit(unit) && (unit < eCreatureCatapult || unit > eCreatureAmmoCart)))
+        (!ordinaryUnit(unit) && !figureUnit(unit) && (unit < eCreatureCatapult || unit > eCreatureAmmoCart)))
         return fault(c, "a summons needs a side, a creature of this map and a positive count");
     const TCreatureTypeTraits& t = akCreatureTypeTraits[unit];
     if (count > INT_MAX / max(1, int(t.hitPoints)))
@@ -838,6 +839,64 @@ int stackMark(army& self, Call& c)
         self.sMonInfo.attributes |= 1U << c.args[0];
     else
         self.sMonInfo.attributes &= ~(1U << c.args[0]);
+    return Done;
+}
+
+static GivenSpell spellOf(const army& self)
+{
+    GivenSpell cast = {-1, 0, 0};
+    castsGiven(self, cast);
+    return cast;
+}
+
+int stackSpell(army& self, Call& c) { return number(c, spellOf(self).spell); }
+int stackSpellRank(army& self, Call& c) { return number(c, spellOf(self).rank); }
+int stackSpellPower(army& self, Call& c) { return number(c, spellOf(self).power); }
+
+int stackSpellSet(army& self, Call& c)
+{
+    if (c.args[0] != -1 && (!combatSpell(c.args[0]) || c.args[0] >= kNumSpells))
+        return fault(c, "a stack casts a battle spell of a hero, or -1 for none");
+    GivenSpell cast = spellOf(self);
+    cast.spell = c.args[0];
+    giveSpell(self, cast);
+    return Done;
+}
+
+int stackSpellRankSet(army& self, Call& c)
+{
+    GivenSpell cast = spellOf(self);
+    if (cast.spell < 0 || unsigned(c.args[0]) > eMasteryExpert)
+        return fault(c, "a rank from 0 to 3 belongs to a spell, which comes first");
+    cast.rank = c.args[0];
+    giveSpell(self, cast);
+    return Done;
+}
+
+int stackSpellPowerSet(army& self, Call& c)
+{
+    GivenSpell cast = spellOf(self);
+    if (cast.spell < 0 || c.args[0] < 0)
+        return fault(c, "a power from 0 upward belongs to a spell, which comes first");
+    cast.power = c.args[0];
+    giveSpell(self, cast);
+    return Done;
+}
+
+int stackBadge(army& self, Call& c)
+{
+    std::vector<std::string> words;
+    splitRows(c.more, words);
+    Badge badge;
+    if (!strlen(c.text) || c.args[1] < 0 || words.size() < 2 || words.size() > 3)
+        return fault(c, "a badge needs a .def file, a frame, a hint and an explanation");
+    badge.sprite = c.text;
+    badge.frame = c.args[1];
+    badge.hint = words[0];
+    badge.text = words[1];
+    if (words.size() == 3)
+        badge.letter = words[2];
+    giveBadge(self, badge);
     return Done;
 }
 

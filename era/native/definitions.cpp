@@ -17,11 +17,12 @@ static_assert(std::size(settingRows) == World::SettingCount);
 //   allow               is drawn, although the game would not, unless banned
 //   allowWithRanks      the same if creatures gain experience
 //   banWithoutRanks     and banned if they do not
-//   banWithoutCommanders
+//   wornByCompanions    is of use, because somebody beside a hero wears it
+//   banUnworn           banned if nobody does
 //   loose               is not assembled into a combination artifact
 void artifacts(Book::Content& to,const Rules::Session& s,const Node& root)
 {
-    root.record({"ban","allow","allowWithRanks","banWithoutRanks","banWithoutCommanders","loose"});
+    root.record({"ban","allow","allowWithRanks","banWithoutRanks","wornByCompanions","banUnworn","loose"});
     for (const auto& [use,items] : root.fields)
         for (const Node& name : items.list(171))
             to.rows["artifacts"].rows[use].rows[std::to_string(s.id("Item",name.string()))].text="1";

@@ -32,16 +32,6 @@
 namespace Era {
 namespace Rules {
 
-bool companions()
-{
-    const Api* api = active();
-    if (api)
-        for (unsigned i = 0; i < api->triggerCount; ++i)
-            if (api->triggers[i].owner == Companion || api->triggers[i].companion)
-                return true;
-    return false;
-}
-
 static Source actionKind(int action)
 {
     switch (action) {

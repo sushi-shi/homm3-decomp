@@ -525,7 +525,7 @@ int __cdecl describe(void* handle, unsigned index, unsigned id, char* display, u
     return protect(&error, 0, [&] {
         const auto& s = *static_cast<Session*>(handle);
         const auto& t = s.triggers.at(index);
-        if (!s.live || t.moment != Use || (t.owner != Hero && t.owner != Player && t.owner != Companion))
+        if (!s.live || t.moment != Use || (t.owner != Hero && t.owner != Player))
             return 0;
         checkOwner(t.owner, id);
         const auto& rule = s.bindings[t.binding];

@@ -234,9 +234,6 @@
     <ClCompile Include="era_combat.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_commander_window.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_commanders.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -475,6 +472,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_world_guild.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="era_gifts.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_restart.cpp">
@@ -1238,7 +1238,7 @@
     <ClInclude Include="..\..\include\Game\era_classes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_commander_window.h">
+    <ClInclude Include="..\..\include\Game\era_gifts.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_commanders.h">

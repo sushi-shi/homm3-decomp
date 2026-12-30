@@ -25,7 +25,7 @@ enum {
 
 enum Moment { Value, Use, Dawn, Dusk, Deploy, Round, Hit, Acted, Result, Gain, Moments };
 enum Controller { EitherController, HumanController, ComputerController };
-enum Owner { Stateless, Player, Hero, Site, Species, Companion, BattleStack, SideTargetRound, Owners };
+enum Owner { Stateless, Player, Hero, Site, Species, BattleStack, SideTargetRound, Owners };
 enum Source {
     Physical, Spell, Roster, Mastery, Experience, Recovery, Price,
     Project, Market, Visit, Journey, Training,
@@ -66,7 +66,7 @@ struct Trigger {
     Owner owner;
     Source source;
     int skill, worn, creature, object, subtype, track, encounter, stat;
-    int rank, living, permanent, companion, defender;
+    int rank, living, permanent, defender;
     Controller controller;
     // A single status reaction first checks immunity on its recipient.
     int status;

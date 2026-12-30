@@ -80,7 +80,7 @@ int stackHandle(const army* stack)
 
 // The computer weighs its moves on copies of a stack. The rules see the
 // stack that the copy was made from.
-static int original(const army* stack)
+int originalStack(const army* stack)
 {
     if (!stack || !gpCombatManager || unsigned(stack->group) >= 2 ||
         unsigned(stack->index) >= combatManager::MAX_COMBAT_ARMIES)
@@ -184,7 +184,7 @@ void armiesFormed(combatManager& battle)
 
 bool marked(const army* stack, StackTrait trait)
 {
-    const std::map<int, unsigned>::const_iterator found = battleOpen() ? s_marks.find(original(stack)) : s_marks.end();
+    const std::map<int, unsigned>::const_iterator found = battleOpen() ? s_marks.find(originalStack(stack)) : s_marks.end();
     return found != s_marks.end() && (found->second & (1U << (trait - TraitFearless))) != 0;
 }
 
@@ -550,8 +550,8 @@ int damaging(const army* source, const army& target, const hero* caster, int spe
         return amount;
     const StrikeFrame* blow = estimate ? NULL : StrikeFrame::current();
     Damaging e = {0};
-    e.source = estimate ? original(source) : stackHandle(source);
-    e.target = estimate ? original(&target) : stackHandle(&target);
+    e.source = estimate ? originalStack(source) : stackHandle(source);
+    e.target = estimate ? originalStack(&target) : stackHandle(&target);
     e.hero = World::heroHandle(caster);
     e.spell = unsigned(spell) < kNumSpellsAndCreatureEffects ? spell : -1;
     e.magic = e.spell >= 0;
@@ -604,12 +604,23 @@ void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, in
     emit(e, r);
 }
 
+bool inspected(const army& stack, bool popup)
+{
+    if (!battleOpen() || !handles(onInspecting))
+        return false;
+    Inspecting e = {0, originalStack(&stack), popup};
+    InspectingResult r = {false};
+    const bool answered = e.stack > 0 && emit(e, r);
+    World::settle();
+    return answered && r.handled;
+}
+
 static int askNumber(const army& stack, StackNumbers number, int value, int base, const army* other, bool ranged, int spell,
                      bool friendly)
 {
     if (!battleOpen() || !handles(onStackNumber))
         return value;
-    StackNumber e = {0, original(&stack), number, base, original(other), ranged, spell, friendly};
+    StackNumber e = {0, originalStack(&stack), number, base, originalStack(other), ranged, spell, friendly};
     StackNumberResult r = {value};
     return e.stack > 0 && emit(e, r) ? r.value : value;
 }

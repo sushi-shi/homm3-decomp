@@ -23,7 +23,7 @@
 #include "era_rematch.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
-#include "era_commanders.h"
+#include "era_gifts.h"
 #include "era_beasts.h"
 #include "era_officers.h"
 #include "era_actions.h"
@@ -907,7 +907,6 @@ i32 combatManager::Open(i32 newPriority)
     chatMan.ResumeTimeOuts();
     netMsgHandlerPause = new CNetMsgHandlerPause();
     if (Era::plugins() && !InPlacementPhase && !IsQuickCombat()) {
-        Era::tellAbsent(*this);
         Era::roundLine(*this, 0);
     }
     NextArmy(false);
@@ -1037,7 +1036,9 @@ void combatManager::LoadArmies(bool is_surrounded)
     const Era::OpeningFormation formation(*this, is_surrounded);
     i32 i;
     Era::machineStart(*this);
-    Era::beginCommanders();
+    Era::forgetGifts();
+    Era::beginOfficers();
+    Era::beginHits();
     for (i32 sideIndex = 0; sideIndex < NUM_SIDES; ++sideIndex) {
         const ECombatSide side = ECombatSide(sideIndex);
         for (i = 0; i < MAX_COMBAT_ARMIES; i++) {
@@ -1110,7 +1111,6 @@ void combatManager::LoadArmies(bool is_surrounded)
                 placed++;
             }
         }
-        placed += Era::putCommander(*this, side, placed, is_surrounded);
         numArmies[side] = placed;
     }
     Era::clearRounds();
@@ -1121,6 +1121,7 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::putHenchmen(*this);
     Era::guardBattle(*this,map_point);
     Era::battleSetup(*this);
+    Era::bindOfficers(*this);
     Era::describeMachines(*this);
     Era::fieldTraining(*this);
     // The guards of a creature bank leave no room for more tents.
@@ -2175,9 +2176,9 @@ i32 combatManager::ExperienceValueOfStack(i32 whichGroup)
         const army& a = Armies[whichGroup][slot];
         if (a.armyType != eCreatureNone && !a.Is(creatureSummoned)
             && !a.Is(creatureSiegeWeapon)) {
-            // A deployed Commander has its own starting health. Ordinary
+            // A figure beside the army has its own starting health. Ordinary
             // troops and bank guards still use the standard experience.
-            const i32 hp = Heroes[whichGroup] && a.origPos < 0 && Era::commanderUnit(a.armyType) && Era::plugins()
+            const i32 hp = Heroes[whichGroup] && a.origPos < 0 && Era::figureUnit(a.armyType) && Era::plugins()
                 ? a.origHitPoints : akCreatureTypeTraits[a.armyType].hitPoints;
             total += (a.origNumTroops - a.numTroops) * hp;
         }
@@ -2743,7 +2744,7 @@ bool combatManager::ShotIsThroughWall(const army* shooter, i32 sourceIndex,
     if (shooterType == eCreatureMage
             || shooterType == eCreatureArchMage
             || shooterType == eCreatureEnchanter
-            || Era::sharpshooter(shooterType) || Era::commanderOverWalls(shooter) || Era::marked(shooter, Era::TraitOverWalls)
+            || Era::sharpshooter(shooterType) || Era::marked(shooter, Era::TraitOverWalls)
             || shooterType == eCreatureArrowTower)
         return false;
     if (InCastle(sourceIndex) || !InCastle(destIndex))
@@ -2759,7 +2760,6 @@ bool combatManager::ShotIsThroughWall(const army* shooter, i32 sourceIndex,
 // A double-wide shooter measures from its second hex.
 bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender) const
 {
-    if (Era::commanderLongShot(attacker)) return false;
     const i32 maxShotRange = Era::stackNumber(*attacker, Era::NumberRange,
         10 + Era::volleyRange(attacker->get_controller()), defender, true);
     i32 side = attacker->get_controlling_side();

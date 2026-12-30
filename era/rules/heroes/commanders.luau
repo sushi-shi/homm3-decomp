@@ -222,6 +222,16 @@ local function canStudy(c: Commander, id: number): boolean
     return rank < maxRank and (rank > 0 or trained(c.skills, 1) < limit())
 end
 
+-- The two basic skills that a talent belongs to.
+local function parents(id: number): (number, number)
+    local a = 0
+    while id >= 5 - a do
+        id -= 5 - a
+        a += 1
+    end
+    return a, a + 1 + id
+end
+
 local function wearing(c: {read equipment: {number}}, item: number): boolean
     for i = 0, 5 do
         if c.equipment[i] == item then return true end
@@ -246,9 +256,13 @@ end
 
 -- The stack of a hero's own Commander. The guards of a site and a summons
 -- have the same creatures but no record.
+-- A side of the field has nine such creatures, the attacker's come first.
+local function figure(creature: number): boolean
+    return creature >= C.creature.paladinA and creature < C.creature.paladinA + 18
+end
+
 local function leads(stack: W.Stack): boolean
-    return stack.slot == 0 and stack.owner ~= nil and enabled()
-        and stack.creature >= C.creature.paladinA and stack.creature < C.creature.paladinA + 18
+    return stack.slot == 0 and stack.owner ~= nil and enabled() and figure(stack.creature) and stack:is(C.trait.unique)
 end
 
 local function stack(battle: W.Battle, side: number): W.Stack?
@@ -270,5 +284,5 @@ return table.freeze({
     enabled = enabled, enhanced = enhanced, chosen = chosen, starts = starts, limit = limit,
     of = of, alive = alive, read = read, save = save, none = none, fresh = fresh, kept = kept,
     has = has, innate = innate, gifts = gifts, trained = trained, canStudy = canStudy, wearing = wearing,
-    wearable = wearable, leads = leads, stack = stack, talentName = talentName, name = name,
+    wearable = wearable, leads = leads, stack = stack, figure = figure, parents = parents, talentName = talentName, name = name,
 })

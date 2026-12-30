@@ -133,6 +133,7 @@ end
 
 local function learned(e: E.Learned, _: E.LearnedResult)
     local hero = assert(e.hero)
+    Service.settle(hero)
     if e.gained == 0 and Commanders.kept:get(hero) == 0 then return end
     local c = Commanders.alive(hero)
     if not c then return end

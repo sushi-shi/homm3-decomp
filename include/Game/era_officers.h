@@ -5,16 +5,19 @@ class army;
 class combatManager;
 namespace Era {
 struct Commander;
-struct CommanderStats;
-struct CommanderStatsResult;
 struct Officer;
 struct OfficerLessonResult;
 struct Adventurer;
 struct HeroLevel;
 struct HeroLevelResult;
-void officerStats(const hero* who, CommanderStats& stats);
 void beginOfficers();
-void joinOfficer(army* a, hero* who, const Officer& officer, const CommanderStatsResult& stats);
+// After a rule has put the individual of a hero on the field.
+void bindOfficers(combatManager& battle);
+void finishOfficers(combatManager& battle);
+// Talents that the class system resolves itself.
+bool officerHeals(const army* a);
+bool officerIntercepts(const army* a);
+bool officerPoisons(const army* a);
 // The commander's class, for officerIn only while it stands.
 bool officerIn(int side, Officer& officer);
 bool officerState(int side, Officer& officer);
@@ -42,9 +45,7 @@ bool validOfficerLesson(const Commander& npc, const Adventurer& leader, const Of
 void applyOfficerLesson(int heroId, int former, const OfficerLessonResult& lesson);
 bool checkOfficer(const HeroLevel& level, const HeroLevelResult& result);
 void applyOfficer(hero* who, const HeroLevel& level, const HeroLevelResult& result);
-void finishOfficer(int side);
 void castOfficer(int spell, int hex, int quantity, int mastery);
-bool officerCloseShot(const army* a);
 // Heals a stack that had "count" creatures and "lost" hit points.
 void nourish(army& a, int count, int lost, int amount);
 bool officerCast(army& a, int hex, int id, int power);

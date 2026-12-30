@@ -391,7 +391,7 @@ void snapshotPhysical(DamageContext& hit, const army& a, const army& d)
     }
     snapshotReaction(hit, a, d);
     const bool terminal = hit.step == PhysicalImpact;
-    out.block = terminal && commanderBlocks(&d);
+    out.block = terminal && officerIntercepts(&d);
     snapshotActor(out.guard, terminal ? protector(&d,out.guardDistance) : NULL);
     if (terminal)
         neighbors(d,out.neighbors);
@@ -564,7 +564,7 @@ static int hit(int part,const army* a,const army* d,int damage,int constant,bool
     bool good=false, lots=false;
     army* guard=NULL;
     if (last) {
-        e.block=commanderBlocks(d);
+        e.block=officerIntercepts(d);
         guard=protector(d,e.guardDistance);
         e.guard=healthOf(guard);
         e.saver=!s_side[d->group].rescued;
@@ -866,7 +866,7 @@ struct AreaCast {
 };
 static const AreaCast* s_area;
 
-int commanderFire(const army* target, int spell)
+int areaFire(const army* target, int spell)
 {
     if (!s_area || spell != s_area->spell || s_area->depth != CasterSide::depth() ||
         stackGeneration(*s_area->source) != s_area->generation)
@@ -1040,8 +1040,8 @@ static void describeEnd(combatManager& b,army& actor,HitOver& e,EndPhase phase)
     snapshotActor(e.target,target);
     stackInfo(&actor,e.acting);
     sideInfo(side,e.side);
-    e.poison=commanderPoison(&actor);
-    e.retaliationPoison=target && commanderPoison(target);
+    e.poison=officerPoisons(&actor);
+    e.retaliationPoison=target && officerPoisons(target);
     e.ready=s_side[side].repeatRound!=roundNow()+2;
     for (int i=0; i<kSlots; ++i) {
         snapshotStack(e.allies[i],i<b.numArmies[side] ? &b.Armies[side][i] : NULL);

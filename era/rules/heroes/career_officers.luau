@@ -9,6 +9,8 @@ local Roles = require("./career_officer_roles")
 local W = require("../api/world")
 local Careers = require("./careers")
 local Commanders = require("./commanders")
+local Numbers = require("./commander_numbers")
+local State = require("../api/state")
 local spells = require("./class_influences").spell
 
 local specialists: {[number]: {number}} = {
@@ -322,8 +324,8 @@ local function secret(e: E.OfficerSecret, r: E.OfficerSecretResult)
 end
 
 -- The numbers of the sheet with the percentages of the class.
-local function sheet(o: E.Officer, npc: E.Commander, attack: number, defense: number, resistance: number,
-    r: E.CommanderStatsResult)
+local function sheet(o: E.Officer, npc: Commanders.Commander, attack: number, defense: number, resistance: number,
+    r: Numbers.Numbers)
     local v = o.traits
     r.spell = o.spell
     r.attack = A.amount((r.attack + attack) * v[0] // 100 - attack, 1000)
@@ -335,35 +337,38 @@ local function sheet(o: E.Officer, npc: E.Commander, attack: number, defense: nu
     r.resistance = Roles.protection(o, resistance)
 end
 
-local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
-    local o = e.officer
-    if o.level == 0 or (e.context ~= "panel" and e.context ~= "deployment") then return end
+-- What the class changes before the creature is put on the field. The
+-- percentages follow once for the complete stack.
+local function deployed(o: E.Officer, r: Numbers.Numbers)
     r.spell = o.spell
-    if e.context == "deployment" then
-        -- Deployment applies the percentages once to the complete formed stack.
-        if o.faction == 7 then r.share = 50 end
-        r.closeShot = o.path == 12 and o.master
-        local old = e.previous
-        r.refresh = old.path ~= o.path or old.master ~= o.master
-        local function enchant(index: number, id: number)
-            local effect = r.enchantments[index]
-            effect.spell = id
-            effect.turns = 1000
-            effect.rank = 3
-        end
-        if o.path == 21 and o.master then
-            enchant(0, spells.bless)
-            enchant(1, spells.prayer)
-        elseif o.path == 11 and old.path ~= o.path then
-            enchant(0, spells.slayer)
-        end
-        return
+    if o.faction == 7 then r.share = 50 end
+    r.closeShot = o.path == 12 and o.master
+end
+
+-- The class that the powers of the stack belong to, plus one, and whether it
+-- was mastered. A promotion in the middle of a battle changes them.
+local fittedPath, fittedMaster = State.stack("officer.path"), State.stack("officer.master")
+local function fit(stack: W.Stack, o: E.Officer)
+    local old, master = fittedPath:get(stack) - 1, fittedMaster:on(stack)
+    if old == o.path and master == o.master then return end
+    fittedPath:set(stack, o.path + 1)
+    fittedMaster:mark(stack, o.master)
+    stack:mark(C.trait.closeShot, o.path == 12 and o.master)
+    if stack.spell >= 0 then stack.spell = o.spell end
+    if o.path == 21 and o.master then
+        stack:affect(spells.bless, 1000, 3)
+        stack:affect(spells.prayer, 1000, 3)
+    elseif o.path == 11 and old ~= o.path then
+        stack:affect(spells.slayer, 1000, 3)
     end
-    sheet(o, e.npc, e.heroAttack, e.heroDefense, e.heroResistance, r)
-    if o.path ~= 0 then r.title = Roles.names[o.path] end
-    r.description = r.title .. "  Level " .. tostring(o.level) .. "\nExperience " .. tostring(e.npc.experience)
-        .. "\nHP " .. tostring(r.hp) .. "   Damage " .. tostring(r.low) .. "-" .. tostring(r.high) .. "\n"
-        .. Roles.numbers(o.traits, 4) .. "Resistance " .. tostring(r.resistance) .. "%"
+end
+
+local function promoted(e: E.StackTurn, _: E.StackTurnResult)
+    for side = 0, 1 do
+        local hero, stack = e.battle:hero(side), Commanders.stack(e.battle, side)
+        local c = Commanders.of(hero)
+        if hero and c and stack and stack.alive then fit(stack, profile(hero, c)) end
+    end
 end
 
 local function aura(e: E.OfficerAura, r: E.OfficerAuraResult)
@@ -466,5 +471,5 @@ end
 
 return table.freeze({
     enter = enter, opal = opal, profile = profile, sheet = sheet, career = career, growth = growth, lesson = lesson, menu = menu, secret = secret,
-    stats = stats, aura = aura, spell = spell, book = book, study = study,
+    deployed = deployed, fit = fit, promoted = promoted, aura = aura, spell = spell, book = book, study = study,
 })

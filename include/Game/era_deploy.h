@@ -26,7 +26,6 @@ struct OpeningFormation {
 };
 
 struct BattleDeploy;
-void commanderDeployment(BattleDeploy& e, const combatManager& battle, int side, bool bank);
 void rescueDeployment(BattleDeploy& e);
 void reinforce(combatManager& battle);
 // After initial field effects, before the first turn.

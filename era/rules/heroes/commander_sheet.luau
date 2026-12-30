@@ -31,29 +31,10 @@ type Picture = {frame: number, hint: string, text: string}
 export type Answer = {choice: number, skip: boolean, dismissed: boolean, give: number}
 local white, yellow, red = 1, 7, 27
 
-local function blank(): Numbers.Numbers
-    local gear: {E.GearProgress} = {}
-    for i = 0, 5 do
-        gear[i] = {bonus = 0, nextBonus = 0, winsToNext = 0, bow = "ordinary",
-            winsToShoot = 0, winsToClearWalls = 0, winsToLongShot = 0}
-    end
-    return {
-        attack = 0, defense = 0, hp = 0, low = 0, high = 0, speed = 0, resistance = 0, power = 0, spell = -1, casts = 0,
-        additional = -1, ranged = false, flight = false, twice = false, freeAttack = false, adjacent = false, breath = false,
-        block = 0, charge = false, penetration = 0, paralyze = 0, deathStare = false, ward = "none", wardRounds = 0,
-        wardMastery = 0, counters = 0, regeneration = false, shots = 0, spellRank = 0, mixedSummons = false, aim = false,
-        absorb = 0, intercept = false, heal = false, poison = false, fear = false, undead = false, next = 0,
-        sheet = "standard", title = "", description = "", classText = "", share = 0, bribe = 0, lure = 0,
-        overWalls = false, longShot = false, displayPower = 0, worth = 0, gear = gear, enchantments = {},
-        closeShot = false, refresh = false,
-    }
-end
-
 -- What the sheet shows of the Commander of a hero.
 local function view(hero: W.Hero, c: Commander): Numbers.Numbers
-    local r = blank()
     local attack, defense = hero:primary(0), hero:primary(1)
-    Numbers.numbers({npc = c, enhanced = Commanders.enhanced(), heroAttack = attack, heroDefense = defense}, r)
+    local r = Numbers.measure(c, attack, defense)
     if G.enabled("advanced_classes") then
         Officers.sheet(Officers.profile(hero, c), c, attack, defense, hero:rank(C.skill.resistance), r)
     end
@@ -74,16 +55,6 @@ local function label(row: number, fallback: string): string
     return game:wording("dialogs." .. tostring(row)) or fallback
 end
 
--- A talent has the number of its pair of basic skills: 0 with 1, 0 with 2 ...
-local function parents(id: number): (number, number)
-    local a = 0
-    while id >= 5 - a do
-        id -= 5 - a
-        a += 1
-    end
-    return a, a + 1 + id
-end
-
 local function basic(id: number, rank: number, ring: boolean): Picture
     local offset = 6 * id + (if ring then 2 else rank)
     return {
@@ -93,14 +64,14 @@ local function basic(id: number, rank: number, ring: boolean): Picture
 end
 
 local function extra(id: number, frame: number, open: boolean): Picture
-    local a, b = parents(id)
+    local a, b = Commanders.parents(id)
     return {frame = frame, hint = cell(28 + 6 * a + b, if open then 2 else 1), text = cell(64 + 6 * a + b)}
 end
 
 local bows = {
     archer = 244, archerTrained = 245, trainee = 246, ranged = 247, walls = 248, trained = 249,
 }
-local function gearText(item: number, p: E.GearProgress): string
+local function gearText(item: number, p: Numbers.Gear): string
     local function row(at: number, values: {number}): string
         local words: {string} = {}
         for _, value in ipairs(values) do table.insert(words, tostring(value)) end
@@ -114,21 +85,21 @@ local function gearText(item: number, p: E.GearProgress): string
     return row(bows[p.bow], values)
 end
 
-local function open(hero: W.Hero, c: Commander, commands: boolean, choices: {number}?, many: boolean): Answer
+-- The captain of a creature bank has no hero.
+local function open(hero: W.Hero?, c: Commander, r: Numbers.Numbers, commands: boolean, choices: {number}?, many: boolean): Answer
     local answer: Answer = {choice = -1, skip = false, dismissed = false, give = -1}
     local height = if choices and #choices > 0 then 600 else 505
-    local owner = hero.owner
+    local owner = if hero then hero.owner else nil
     local w = if owner and owner.present then owner:window(634, height) else ui:window(634, height)
     if not w then
         if choices and #choices > 0 then answer.choice = choices[1] end
         return answer
     end
-    local r = view(hero, c)
 
     local back = w:picture(0, 0, if height == 600 then "Dlg_NPCu.pcx" else "Dlg_NPCn.pcx")
     if back then back.flag = if owner then owner.color else assert(game.current).color end
     local figure = w:creature(20, 70, C.creature.paladinA + c.faction)
-    figure.hint, figure.help = cell(215), game:cell("znpc01.txt", hero.id, 1) or ""
+    figure.hint, figure.help = cell(215), if hero then game:cell("znpc01.txt", hero.id, 1) or "" else ""
 
     local function text(x: number, y: number, width: number, words: string, color: number, side: "left" | "right" | "middle"): W.Item
         local item = w:text(x, y, width, 20, words)
@@ -149,14 +120,14 @@ local function open(hero: W.Hero, c: Commander, commands: boolean, choices: {num
         text(131, 18, 370, dead, red, "left")
         text(131, 18, 370, dead, red, "right")
     end
-    local name = Commanders.name(hero)
+    local name = if hero then Commanders.name(hero) else cell(1 + c.faction)
     local title = text(131, 18, 370, if choices then cell(195, 1, {name, tostring(c.level + 1)}) else name, yellow, "middle")
     title.hint, title.help = label(73, "The Name of your Commander"), figure.help
     line(22, 46, 96, label(66, "Level:"), tostring(c.level + 1))
     text(16, 205, 110, label(64, "Commander Class:"), yellow, "middle")
     local class = text(16, 220, 110, cell(216 + c.faction), white, "middle")
     class.hint, class.help = cell(242), cell(186 + c.faction)
-    line(128, 46, 192, label(67, "Hero owner:"), hero.name)
+    line(128, 46, 192, label(67, "Hero owner:"), if hero then hero.name else "")
     line(330, 46, 284, label(70, "Experience:"), tostring(c.experience))
     line(330, 68, 284, label(71, "Next Level At:"), tostring(r.next))
     heading(377, 90, 192, label(76, "Class specific skills"))
@@ -165,7 +136,7 @@ local function open(hero: W.Hero, c: Commander, commands: boolean, choices: {num
     heading(377, 159, 192, label(77, "Artifacts"))
 
     local function led(stat: number, own: number): string
-        local bonus = hero:primary(stat)
+        local bonus = if hero then hero:primary(stat) else 0
         return tostring(own) .. " (" .. tostring(own + bonus + bonus * r.share // 100) .. ")"
     end
     local rows = {
@@ -209,7 +180,7 @@ local function open(hero: W.Hero, c: Commander, commands: boolean, choices: {num
         if Commanders.has(c.abilities, id) then table.insert(extras, extra(id, 2 * id + 1, false)) end
     end
     for id = 0, 14 do
-        local a, b = parents(id)
+        local a, b = Commanders.parents(id)
         if not Commanders.has(c.abilities, id) and c.skills[a] > 0 and c.skills[b] > 0 then
             table.insert(extras, extra(id, 2 * id + 2, true))
         end
@@ -332,7 +303,7 @@ local function open(hero: W.Hero, c: Commander, commands: boolean, choices: {num
 end
 
 local function promotion(hero: W.Hero, c: Commander, choices: {number}, many: boolean): Answer
-    return open(hero, c, true, choices, many)
+    return open(hero, c, view(hero, c), true, choices, many)
 end
 
 -- The hero hands an artifact over. True when the Commander has taken it.
@@ -360,7 +331,7 @@ local function inspect(hero: W.Hero, commands: boolean)
     while true do
         local c = Commanders.of(hero)
         if not c then return end
-        local answer = open(hero, c, commands, nil, false)
+        local answer = open(hero, c, view(hero, c), commands, nil, false)
         if answer.dismissed then Service.dismiss(hero, c) end
         if answer.give < 0 then return end
         if hero:stow(c.equipment[answer.give]) then
@@ -370,6 +341,18 @@ local function inspect(hero: W.Hero, commands: boolean)
             ui:message(notice(214))
         end
     end
+end
+
+-- On the battlefield the sheet shows the Commander and gives no commands.
+local function examine(e: E.Inspecting, r: E.InspectingResult)
+    local hero = if Commanders.leads(e.stack) then e.stack.owner else nil
+    if not hero then return end
+    r.handled = true
+    inspect(hero, false)
+end
+
+local function captain(c: Commander, r: Numbers.Numbers)
+    open(nil, c, r, false, nil, false)
 end
 
 local buttonName = "Commander"
@@ -414,5 +397,5 @@ local function repaint(_e: E.Configuring, _: E.ConfiguringResult)
 end
 
 return table.freeze({
-    view = view, promotion = promotion, inspect = inspect, give = give, button = button, click = click, repaint = repaint,
+    view = view, promotion = promotion, inspect = inspect, examine = examine, captain = captain, give = give, button = button, click = click, repaint = repaint,
 })

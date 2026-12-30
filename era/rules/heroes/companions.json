@@ -16,12 +16,22 @@
         {"rule": "commander_sheet.click", "when": {"screen": "hero", "item": "button"}},
         {"rule": "commander_training.tavern", "when": {"screen": "town", "item": "building", "slot": 5, "right": false, "shift": true}}
       ],
-      "CommanderRules": "commander_combat.rules",
-      "CommanderStats": "commander_numbers.stats",
-      "CommanderAction": "commander_combat.action",
-      "BattleDeploy": "companion_battles.deploy",
-      "BattleResult": "companion_battles.settle"
+      "HeroFights": {"rule": "commander_charm.meet", "priority": -9000},
+      "BattleSetup": {"rule": "commander_battle.deploy", "priority": 9000},
+      "BattleStarted": "commander_charm.tell",
+      "Inspecting": "commander_sheet.examine",
+      "StackNumber": {"rule": "commander_battle.weigh", "when": {"number": "worth"}},
+      "HeroNumber": [
+        {"rule": "commander_battle.company", "when": {"what": "company"}},
+        {"rule": "commander_battle.aim", "when": {"what": "aim"}}
+      ],
+      "BattleEnded": "commander_battle.decide",
+      "HeroFought": [{"rule": "commander_battle.finish", "priority": 9000}, "commander_charm.part"]
     },
+    "definitions": {"artifacts": {"wornByCompanions": [
+      "axeOfSmashing", "mithrilMail", "swordOfSharpness", "helmOfImmortality", "pendantOfSorcery",
+      "bootsOfHaste", "bowOfSeeking", "dragonEyeRing", "hardenedShield", "slavasRingOfPower"
+    ]}},
     "attributes": ["cost", "reward", "health", "power"],
     "bindings": [
       {"rule": "companions_rates.commanderRevival", "at": [{"on": "attribute", "stat": "cost", "allow": {"add": true}}]},
@@ -50,10 +60,30 @@
       {"rule": "companions_rates.share", "at": [{"on": "attribute", "stat": "reward", "allow": {"add": true}}]}
     ]
   },
+  "commander_powers": {
+    "description": "Battle powers of Commanders and of the captains of creature banks.",
+    "shared": [
+      "commanders", "enhanced_commanders", "hire_commanders", "commander_class", "officers",
+      "neutral_training", "veteran_guards", "guard_talents", "guard_growth", "hardened_guards", "silence_guards"
+    ],
+    "events": {
+      "RoundStarted": "commander_battle.round",
+      "StackTurn": "commander_battle.turn",
+      "StackNumber": [
+        {"rule": "commander_battle.replies", "when": {"number": "replies"}},
+        {"rule": "commander_battle.pierced", "when": {"number": "defense"}}
+      ],
+      "Attacked": "commander_battle.strike",
+      "Landing": {"rule": "commander_battle.block", "priority": 100},
+      "Regenerating": {"rule": "commander_battle.heal", "priority": 100},
+      "Damaging": {"rule": "commander_battle.resist", "when": {"magic": true}},
+      "Ordered": {"rule": "commander_battle.cast", "when": {"order": "creatureSpell"}}
+    }
+  },
   "companion_battles": {
-    "description": "Field companions in tactical battles.",
+    "description": "Let companions fight in the battles between computers.",
     "shared": ["commanders", "enhanced_commanders", "hire_commanders", "commander_class", "officers", "henchmen", "enhanced_henchmen", "henchman_settings"],
-    "events": {"Engaging": "companion_battles.engage", "BattlePrepare": "companion_battles.prepare"}
+    "events": {"Engaging": "commander_battle.engage"}
   },
   "commanders": {
     "description": "Each hero starts with a Commander. Train four skills, combine them into battle talents, wear up to six artifacts and revive fallen veterans at a friendly town.",

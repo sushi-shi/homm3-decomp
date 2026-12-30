@@ -20,7 +20,6 @@
 #include "spelldefs.h"
 #include "textresource.h"
 #include "era.h"
-#include "era_commanders.h"
 #include "era_repairs.h"
 #include "era_creatures.h"
 #include "era_ranks.h"
@@ -91,11 +90,11 @@ static const army* s_blocked;
 // ApplyDamage (Monsters.cpp 8732) stands in for army::Damage at 0x43F95B and twelve
 // other calls: blows, shots, stares, acid, thunder, a Fire Shield, arrow towers, the
 // moat and Death Ripple can be blocked, all other spells cannot. The scripts change
-// the damage first, then the Commander and the creatures block.
+// the damage first, then the stacks block.
 bool landed(army* target, int& damage)
 {
-    bool lands = !commanderBlock(target);
-    if (lands && target && gpCombatManager && !landing(*target, damage)) {
+    bool lands = true;
+    if (target && gpCombatManager && !landing(*target, damage)) {
         lands = false;
         s_blocked = target;
         target->bShowAttackFrames = true;
@@ -138,7 +137,7 @@ int fearsome(const combatManager& battle, int side)
     int count = 0;
     for (int i = 0; i < battle.numArmies[side]; ++i) {
         const army& stack = battle.Armies[side][i];
-        if (stack.numTroops > 0 && (stack.armyType == eCreatureAzureDragon || marked(&stack, TraitFearsome) || dreadful(&stack)))
+        if (stack.numTroops > 0 && (stack.armyType == eCreatureAzureDragon || marked(&stack, TraitFearsome)))
             count += stack.numTroops;
     }
     return count;
@@ -155,7 +154,7 @@ int healing(const army* who)
     const hero* leader = gpCombatManager->Heroes[who->group];
     const bool elixir = leader && leader->IsWieldingArtifact(eArtifactElixirOfLife);
     const bool heals = type == eCreatureWight || type == eCreatureWraith || type == eCreatureTroll ||
-        (elixir && (akCreatureTypeTraits[type].attributes & creatureAlive)) || commanderRegen(who, elixir);
+        (elixir && (akCreatureTypeTraits[type].attributes & creatureAlive));
     return regenerated(*who, heals ? 50 : 0);
 }
 

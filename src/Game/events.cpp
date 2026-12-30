@@ -32,8 +32,6 @@
 #include "era_mithril.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
-#include "era_commanders.h"
-#include "era_commander_window.h"
 #include "era_actions.h"
 #include "era_calendar.h"
 #include "era_roamers.h"
@@ -4408,7 +4406,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             thisTown->View(0);
         else
             AI_enter_town(currentHero, thisTown);
-    } else if (thisTown->get_army().HasCreatures() || Era::commanderGuards(thisTown->garrisonHero)
+    } else if (thisTown->get_army().HasCreatures() || Era::companyWorth(thisTown->garrisonHero) > 0
                || (thisTown->occupyingHero >= 0
                    && thisTown->occupyingHero != currentHero->id)) {
         armyGroup* enemy_army = NULL;
@@ -5316,7 +5314,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     bool leftHuman;
     CTurnDurationPause turnDurationPause;
     Era::BattleGear gear;
-    preparation.supplies(leftHero, rightHero, leftArmyGroup, rightArmyGroup);
     Era::startSiege(leftHero, rightTown);
     Era::Encounter encountered(leftHero, rightHero, leftArmyGroup, rightArmyGroup, iRightPlayer, point);
     Era::SpellLoans loans;
@@ -5367,7 +5364,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     encountered.fights(COMBAT_DEFENDER, rightHero);
     loans.close();
     skills.begin(leftHero,rightHero,leftArmyGroup,rightArmyGroup);
-    preparation.reserves(leftHero, rightHero, leftArmyGroup, rightArmyGroup);
     if (computers)
         gConfig.QuickCombat = 1;
     if (!rightHuman && !leftHuman && !replay && !computers) {

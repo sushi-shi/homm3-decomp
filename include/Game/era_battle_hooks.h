@@ -27,6 +27,8 @@ bool battleOpen();
 bool battleSettles();
 // The number of a stack in the rules, -1 for one that is not in the battle.
 int stackHandle(const army* stack);
+// The same for a copy that the computer weighs its moves on.
+int originalStack(const army* stack);
 
 // The side whose fallen the victor's Necromancy raises.
 int raisedSide(const hero& who, int side);
@@ -43,7 +45,7 @@ void armiesFormed(combatManager& battle);
 // attributes of the game's creatures. The computer's copies have them too.
 enum StackTrait {
     TraitFearless = 32, TraitFearsome, TraitReborn, TraitFarShot, TraitOverWalls, TraitCloseShot, TraitCharge,
-    TraitCheerful, TraitShelter, TraitReturns, TraitEnd
+    TraitCheerful, TraitShelter, TraitReturns, TraitRevivable, TraitUnique, TraitEnd
 };
 bool marked(const army* stack, StackTrait trait);
 void markStack(const army& stack, int trait, bool on);
@@ -116,11 +118,13 @@ namespace World {
 bool volley(const army& stack, int& count, int& percent);
 }
 void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, int power);
+// The person wants to see more of a stack. True when a rule has shown it.
+bool inspected(const army& stack, bool popup);
 // A number of a stack that the game has just worked out. The names follow
 // the choice in era/schema.py.
 enum StackNumbers {
     NumberReplies = StackNumberNumberReplies, NumberDefense = StackNumberNumberDefense,
-    NumberRange = StackNumberNumberRange, NumberRounds = StackNumberNumberRounds,
+    NumberRange = StackNumberNumberRange, NumberRounds = StackNumberNumberRounds, NumberWorth = StackNumberNumberWorth,
     NumberArmor = StackNumberNumberArmor, NumberHatred = StackNumberNumberHatred,
     NumberStare = StackNumberNumberStare, NumberDoubleBlow = StackNumberNumberDoubleBlow,
     NumberParry = StackNumberNumberParry, NumberResistance = StackNumberNumberResistance,

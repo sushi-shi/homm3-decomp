@@ -1290,7 +1290,7 @@ int windowCreature(ScriptWindow& self, Call& c)
     WindowItem* item = self.add(WindowItem::Figure, c.args[0], c.args[1], Width, Height);
     if (item) {
         const TCreatureTypeTraits& t = akCreatureTypeTraits[c.args[2]];
-        const int town = commanderUnit(c.args[2]) ? (c.args[2] - eCreatureCommanderAttacker) % kNumTownTypes : int(t.townType);
+        const int town = figureUnit(c.args[2]) ? (c.args[2] - eCreatureCommanderAttacker) % kNumTownTypes : int(t.townType);
         self.part(new bitmapBorder(item->x, item->y, Width, Height, item->id(WindowItem::Edge),
                                    CreatureBackgroundNames[town + 1], widget::BITMAP_BORDER));
         self.part(new iconWidget(item->x, item->y, Width, Height, item->id(WindowItem::Main), t.m_sprite_name, 0, cs_walk,

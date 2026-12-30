@@ -15,6 +15,8 @@
 #include "misc.h"
 #include "era.h"
 #include "era_commanders.h"
+#include "era_gifts.h"
+#include "era_battle_hooks.h"
 #include "module_memory.h"
 #include "era_changes.h"
 #include "era_hero_view.h"
@@ -635,7 +637,8 @@ struct OfficerBattle {
     army* stack;
     int type, generation;
     Officer officer;
-    bool closeShot, deferred;
+    int talents;
+    bool deferred;
     // Aura of Command: whether it can work, which slots it strengthens and by
     // how much.
     OfficerAuraResult aura;
@@ -699,13 +702,8 @@ static void trainOfficer(int side,int kind)
     f.deferred=f.deferred || deferred;
     s_credits[side]=e.credits;
     refresh(f);
-    if (gpCombatManager && active(f) && memcmp(&previous,&f.officer,sizeof(previous))) {
-        CommanderStatsResult stats;
-        if (commanderStats(f.owner,stats,commanderBattle,&previous) && stats.refresh && active(f)) {
-            joinOfficer(f.stack,f.owner,f.officer,stats);
-            officerAuras(*gpCombatManager,true);
-        }
-    }
+    if (gpCombatManager && active(f) && (previous.path!=f.officer.path || previous.master!=f.officer.master))
+        officerAuras(*gpCombatManager,true);
 }
 
 // A burst has its own training opportunity even when no stack died.
@@ -714,47 +712,52 @@ void officerLesson(int side)
     trainOfficer(side,growthBurst);
 }
 
-void officerStats(const hero* who,CommanderStats& e)
+// The class system resolves some talents of a Commander itself.
+enum { TalentBlock = 8, TalentRegenerate = 11, TalentStare = 12 };
+
+static bool talented(const army* a,int talent)
 {
-    if (!e.npc.status)
-        return;
-    OfficerCareerResult r={0};
-    // Estimates see only the saved training record. Recomputing a full
-    // hero view while valuing an army would reenter the same estimate.
-    const bool full=e.context==commanderWindow || e.context==commanderBattle;
-    if (!full || !career(who,e.npc,r))
-        baseCareer(r);
-    profile(who,e.npc,r,e.officer);
-    if (!full)
-        return;
-    e.heroResistance=skillRank(who,eSecSkillMagicResistance);
-    e.axe=careerValue(who->id,GearWins);
-    e.boots=careerValue(who->id,GearWins+5);
-    e.shield=careerValue(who->id,GearWins+8);
+    const OfficerBattle* f=identify(a);
+    return f && (f->talents & 1<<talent);
 }
 
-// Asking for stats does not bind or refresh a combat stack. A failed
-// placement leaves that side without an officer.
-void joinOfficer(army* stack,hero* who,const Officer& officer,const CommanderStatsResult& stats)
+bool officerHeals(const army* a) { return talented(a,TalentRegenerate); }
+bool officerIntercepts(const army* a) { return talented(a,TalentBlock); }
+bool officerPoisons(const army* a) { return talented(a,TalentStare) && moduleSetting("enhanced_commanders")>0; }
+
+// A rule has put the individual of a hero beside the army.
+void bindOfficers(combatManager& battle)
 {
-    if (!officer.level || !who || officer.hero!=who->id || !stack || unsigned(stack->group)>=2 ||
-        !gpCombatManager || gpCombatManager->Heroes[stack->group]!=who)
+    if (!handles(onOfficerCareer) && !handles(onOfficerGrowth) && !handles(onOfficerSpell) && !handles(onOfficerAura))
         return;
-    const int generation=stackGeneration(*stack);
-    if (handles(onOfficerCareer) || handles(onOfficerGrowth) || handles(onOfficerSpell) ||
-        handles(onOfficerAura) || stats.closeShot) {
-        OfficerBattle& f=s_force[stack->group];
-        f.owner=who;
-        f.officer=officer;
-        f.closeShot=stats.closeShot!=0;
-        f.stack=stack;
-        f.type=stack->armyType;
-        f.generation=generation;
+    for (int side=0; side<2; ++side) {
+        hero* who=battle.Heroes[side];
+        for (int i=0; who && i<battle.numArmies[side]; ++i) {
+            army& a=battle.Armies[side][i];
+            Officer officer={0};
+            Commander npc;
+            if (a.origPos>=0 || !marked(&a,TraitUnique) || !describe(who,officer,&npc))
+                continue;
+            OfficerBattle& f=s_force[side];
+            f.owner=who;
+            f.officer=officer;
+            f.talents=npc.abilities;
+            f.stack=&a;
+            f.type=a.armyType;
+            f.generation=stackGeneration(a);
+            break;
+        }
     }
-    for (int i=0; i<3; ++i) {
-        const HitCast& effect=stats.enchantments[i];
-        if (effect.turns && generation && generation==stackGeneration(*stack))
-            stack->SetSpellInfluence(effect.spell,effect.turns,TSkillMastery(effect.rank),NULL);
+}
+
+// Save what the hits collected before the field and its stacks disappear.
+void finishOfficers(combatManager& battle)
+{
+    for (int side=0; side<2; ++side) {
+        const OfficerBattle& f=s_force[side];
+        if (f.owner && battle.Heroes[side]==f.owner)
+            finishHits(f.owner,side,active(f));
+        memset(&s_force[side],0,sizeof(s_force[side]));
     }
 }
 
@@ -793,11 +796,6 @@ void officerWear(hero* who)
         if (unsigned(c.equipment[i]-eArtifactAxeOfSmashing)<10)
             c.battles[i]=r.battles[i];
     saveCommander(who->id,c);
-}
-
-void finishOfficer(int side)
-{
-    memset(&s_force[side],0,sizeof(s_force[side]));
 }
 
 // 37113 Com_Spell.txt, the spells of the Arch Mage and the Warden. A click on a
@@ -1107,7 +1105,11 @@ bool officerSpells(combatManager& b,int hex)
     f=identify(a);
     if (f && f->owner==gpGame->GetHero(THeroID(id))) {
         refresh(*f);
-        commanderSpellChange(*a,f->officer.spell);
+        GivenSpell cast;
+        if (castsGiven(*a,cast)) {
+            cast.spell=f->officer.spell;
+            giveSpell(*a,cast);
+        }
     }
     return true;
 }
@@ -1221,12 +1223,6 @@ void officerAuras(combatManager& b,bool opening)
             b.UpdateGrid(0,1);
         }
     }
-}
-
-bool officerCloseShot(const army* a)
-{
-    OfficerBattle* f=identify(a);
-    return f && f->closeShot;
 }
 
 // 11946 one more stack counts for the class.

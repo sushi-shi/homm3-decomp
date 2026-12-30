@@ -49,6 +49,7 @@ set(era_sources
   era_repairs.cpp
   era_town_menu.cpp
   era_world_guild.cpp
+  era_gifts.cpp
   era_enhancement.cpp
   era_difficulty.cpp
   era_mastery.cpp
@@ -69,7 +70,6 @@ set(era_sources
   era_career.cpp
   era_changes.cpp
   era_choice.cpp
-  era_commander_window.cpp
   era_help.cpp
   era_help_objects.cpp
   era_language.cpp

@@ -130,8 +130,8 @@ one it is 0. Listeners of equal priority run by the name of their feature,
 and those of one feature in the order of its list. Each sees the result as
 the ones before it have left it, and every change they made to the game.
 
-* `Visiting`, `Taking`, `SpellCasting`, `Clicked`, `KeyPressed` and
-  `Performing` can take the place of what the game does. The first handler that sets
+* `Visiting`, `Taking`, `SpellCasting`, `Clicked`, `KeyPressed`,
+  `Inspecting` and `Performing` can take the place of what the game does. The first handler that sets
   `r.handled` takes it, and the rest are not asked.
 * `MapRead`, `MapPrepared`, `DayStarted`, `TurnStarted` and `TurnEnded` have
   steps of the game between their listeners. The priority is the place among

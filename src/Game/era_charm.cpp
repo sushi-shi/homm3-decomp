@@ -12,8 +12,6 @@
 #include "townmgr.h"
 #include "creaturetype.h"
 #include "era.h"
-#include "era_commanders.h"
-#include "era_commander_window.h"
 #include "era_before_battle.h"
 #include "module_memory.h"
 #include "era_landmarks.h"
@@ -58,167 +56,56 @@ static bool receive(armyGroup& group, TCreatureType type, int count, int origina
     return true;
 }
 
-static std::string s_guestTitle;
+static std::string s_guestHeading;
 
-std::string guestTitle()
+std::string guestHeading()
 {
-    std::string title = s_guestTitle;
-    s_guestTitle = "";
-    return title;
+    const std::string heading = s_guestHeading;
+    s_guestHeading = "";
+    return heading;
 }
 
-static bool sameArmy(const armyGroup& group, const Gift* slots)
+bool winOver(hero& who, armyGroup& from, const int* counts, const char* heading)
 {
-    for (int i = 0; i < Slots; ++i)
-        if (group.armies[i] != slots[i].unit ||
-            (slots[i].unit >= 0 && group.numTroops[i] != slots[i].count))
-            return false;
-    return true;
-}
-
-bool BattlePreparation::transfer(const Listener& listener, const BattlePrepare& e, const BattlePrepareResult& r,
-                                 hero& actor, hero* rival, armyGroup& own, armyGroup& enemy, bool reserve)
-{
-    bool any = false, stays = false;
     int taken[Slots];
     int i;
-    for (i = 0; i < Slots; ++i) {
-        taken[i] = r.take[i];
-        if (taken[i] > e.enemy[i].count)
-            return false;
-        any = any || taken[i] > 0;
-        stays = stays || taken[i] < e.enemy[i].count;
-    }
-    if (!any)
-        return !r.prompt[0];
-    if (!stays || !sameArmy(own, e.army) || !sameArmy(enemy, e.enemy))
-        return false;
-    if (reserve) {
-        if (!rival || !e.localAttacker || rival == &actor)
-            return false;
-        Reserve& away = m_reserve[1 - e.side];
-        if (away.id != -1 && (away.id != rival->id || away.owner != rival->playerOwner))
-            return false;
+    for (i = 0; i < Slots; ++i)
+        taken[i] = counts[i];
+    if (gpGame->IsLocalHuman(who.playerOwner)) {
+        armyGroup guests;
+        guests.Initialize();
         for (i = 0; i < Slots; ++i)
-            if (taken[i] && away.count[i] &&
-                (away.type[i] != e.enemy[i].unit || away.count[i] > INT_MAX - taken[i]))
-                return false;
-        away.id = rival->id;
-        away.owner = rival->playerOwner;
-        for (i = 0; i < Slots; ++i)
-            if (taken[i]) {
-                away.type[i] = e.enemy[i].unit;
-                away.count[i] += taken[i];
-            }
-    } else {
-        // Extended bug fixes (0x75A615) protect other players' garrisons.
-        if (e.defendingPlayer >= 0 || e.defender >= 0 || (e.localAttacker && &own != &actor.heroArmy))
-            return false;
-        if (e.localAttacker) {
-            armyGroup guests;
-            guests.Initialize();
-            for (i = 0; i < Slots; ++i)
-                if (taken[i])
-                    guests.Add(TCreatureType(e.enemy[i].unit), taken[i], i);
-            // The creatures window permits partial acceptance and slot changes.
-            const MemoryActor before = MemoryActor::forHero(actor.id, actor.playerOwner);
-            // Native dialogs use the Commander message as their default title.
-            s_guestTitle = r.prompt[0] ? std::string(r.prompt) : CommanderTexts::notice(CommanderTexts::WonOver);
-            do_monster_join_dialog(&actor, guests, true);
-            s_guestTitle = "";
-            if (!activeListener(listener) || !before.current() || s_current != this ||
-                gpGame->GetHero(THeroID(e.id)) != &actor || !sameArmy(enemy, e.enemy))
-                return false;
-            for (int j = 0; j < Slots; ++j) {
-                int back = guests.numTroops[j];
-                for (i = 0; i < Slots && back > 0; ++i)
-                    if (taken[i] && e.enemy[i].unit == guests.armies[j]) {
-                        const int count = min(back, taken[i]);
-                        taken[i] -= count;
-                        back -= count;
-                    }
-            }
-        } else {
-            // Validate every incoming stack before touching either army.
-            armyGroup next = own;
-            for (i = 0; i < Slots; ++i)
-                if (taken[i] && !receive(next, TCreatureType(e.enemy[i].unit), taken[i], -1))
-                    return false;
-            own = next;
-            Troops::settle(own);
+            if (taken[i])
+                guests.Add(from.armies[i], taken[i], i);
+        // The window lets the player take a part and change the places.
+        s_guestHeading = heading;
+        do_monster_join_dialog(&who, guests, true);
+        s_guestHeading = "";
+        for (int j = 0; j < Slots; ++j) {
+            int back = guests.numTroops[j];
+            for (i = 0; i < Slots && back > 0; ++i)
+                if (taken[i] && from.armies[i] == guests.armies[j]) {
+                    const int count = min(back, taken[i]);
+                    taken[i] -= count;
+                    back -= count;
+                }
         }
+    } else {
+        // Check every incoming stack before touching either army.
+        armyGroup next = who.heroArmy;
+        for (i = 0; i < Slots; ++i)
+            if (taken[i] && !receive(next, from.armies[i], taken[i], -1))
+                return false;
+        who.heroArmy = next;
+        Troops::settle(who.heroArmy);
     }
     for (i = 0; i < Slots; ++i)
         if (taken[i]) {
-            enemy.numTroops[i] -= taken[i];
-            if (!enemy.numTroops[i])
-                enemy.Dismiss(i);
+            from.numTroops[i] -= taken[i];
+            if (!from.numTroops[i])
+                from.Dismiss(i);
         }
-    Troops::settle(enemy);
+    Troops::settle(from);
     return true;
 }
-
-// "wog native dialogs.era" (0x1001B6B0). It leaves out WoG's messages before and
-// after the battle (0x76D03B, 0x76D2CD, 0x76C695).
-void tellAbsent(combatManager& battle)
-{
-    if (!BattlePreparation::s_current)
-        return;
-    for (int side = 0; side < 2; ++side) {
-        const BattlePreparation::Reserve& taken = BattlePreparation::s_current->m_reserve[side];
-        std::string text;
-        for (int i = 0; i < Slots; ++i) {
-            if (!taken.count[i])
-                continue;
-            const TCreatureType type = TCreatureType(taken.type[i]);
-            const char* name = GetArmyName(type, taken.count[i]);
-            text += format_string("%s%d %s", text.empty() ? "" : ", ", taken.count[i], name);
-        }
-        if (text.empty())
-            continue;
-        text += ".";
-        const char* heading = side ? "wnd.combat.army_decreased_attacker" : "wnd.combat.army_decreased_defender";
-        battle.mainWindow->combat_message(modText(heading), true, false);
-        battle.mainWindow->combat_message(text.c_str(), true, false);
-    }
-}
-
-void welcomeBack(int winner)
-{
-    if (!BattlePreparation::s_current)
-        return;
-    for (int side = 0; side < 2; ++side) {
-        BattlePreparation::Reserve& held = BattlePreparation::s_current->m_reserve[side];
-        const BattlePreparation::Reserve taken = held;
-        memset(&held, 0, sizeof held);
-        held.id = -1;
-        if (side != winner || taken.id < 0)
-            continue;
-        hero* who = gpGame->GetHero(THeroID(taken.id));
-        if (!who || who->id != taken.id || who->playerOwner != taken.owner)
-            continue;
-        for (int i = 0; i < Slots; ++i) {
-            const int count = taken.count[i];
-            const TCreatureType type = TCreatureType(taken.type[i]);
-            if (!count || receive(who->heroArmy, type, count, i))
-                continue;
-            if (who->heroArmy.IsMember(type)) {
-                // All seven slots are occupied and even adding to an existing
-                // stack would overflow. Fill any spare capacity without wrapping.
-                int left = count;
-                for (int j = 0; j < Slots && left; ++j)
-                    if (who->heroArmy.armies[j] == type) {
-                        const int add = min(left, INT_MAX - who->heroArmy.numTroops[j]);
-                        who->heroArmy.numTroops[j] += add;
-                        left -= add;
-                    }
-                if (left)
-                    report("Returning troops exceed the army's storage capacity");
-            } else
-                joinArmy(who, type, count, gpGame->IsLocalHuman(who->playerOwner));
-        }
-        Troops::settle(who->heroArmy);
-    }
-}
-
 }

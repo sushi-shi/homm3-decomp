@@ -158,7 +158,6 @@ static void clearHistory(int id)
     const Rules::Api* api = Rules::active();
     if (api) {
         api->expire(api->session, Rules::Hero, id);
-        api->expire(api->session, Rules::Companion, id);
     }
     Store::expire(id);
     static const Field single[] = {RuleCredits, RulePractice, KarmicBattles,

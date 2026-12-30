@@ -4,7 +4,7 @@
 namespace Era::Rules {
 namespace {
 constexpr const char* owners[] = {
-    "none", "player", "hero", "site", "species", "companion", "battleStack", "sideTargetRound"
+    "none", "player", "hero", "site", "species", "battleStack", "sideTargetRound"
 };
 constexpr const char* placements[] = {
     "crypt", "mysticalGarden", "dwarvenTreasury", "firstShrine", "learningStone", "witchHut", "windmill"
@@ -196,7 +196,7 @@ void offer(const Session& session, const Node& n, Trigger& t)
 void filter(const Session& session, const Node& n, Trigger& t)
 {
     n.record({"on", "skill", "worn", "creature", "rank", "object", "subtype", "track", "encounter",
-              "living", "permanent", "companion", "side", "choices", "quantity", "label", "bill", "allow",
+              "living", "permanent", "side", "choices", "quantity", "label", "bill", "allow",
               "title", "scatter", "troops", "interval", "stat", "controller", "of"});
     t.source = Source(lookup(sources, n.at("on").string(), "source"));
     t.moment = moments[t.source];
@@ -241,7 +241,6 @@ void filter(const Session& session, const Node& n, Trigger& t)
     t.subtype = n.has("subtype") ? n.at("subtype").integer(0, 255) : -1;
     t.permanent = n.has("permanent") && n.at("permanent").flag();
     t.living = n.has("living") && n.at("living").flag();
-    t.companion = n.has("companion") && n.at("companion").flag();
     if (n.has("side")) {
         const bool site = t.encounter >= 0 && (t.moment == Deploy || t.moment == Round);
         require(n.at("side").string() == "defender" && (t.source == Physical || t.source == Spell || site),
@@ -280,12 +279,11 @@ void filter(const Session& session, const Node& n, Trigger& t)
     const bool field = (t.moment >= Deploy && t.moment <= Acted) || t.source == Physical ||
                        t.source == Spell || t.source == Roster;
     const bool party = t.source == Service || t.source == CloseHero || t.source == Visit || t.source == Training;
-    require(field || (t.creature < 0 && !t.permanent && !t.companion), "misplaced combat filter");
+    require(field || (t.creature < 0 && !t.permanent), "misplaced combat filter");
     require(!t.living || party || t.moment == Hit || t.source == Physical || t.source == Spell,
             "a living filter needs an opponent or a party");
-    require(!t.companion || !t.permanent, "companions occupy their own place in a formation");
     if (t.moment == Deploy || t.moment == Round) {
-        const bool stack = t.creature >= 0 || t.companion || t.permanent;
+        const bool stack = t.creature >= 0 || t.permanent;
         require(stack || t.owner != BattleStack, "a formation has no private stack record");
         require(!stack || t.encounter < 0, "an encounter acts once for the indicated side");
         require(stack || t.encounter >= 0 || t.skill >= 0 || t.worn >= 0,
@@ -309,7 +307,7 @@ void filter(const Session& session, const Node& n, Trigger& t)
         require(t.troopRate != 0, "a species purchase requires a real party selection");
     if (t.source == Roster)
         require((t.owner == Stateless || t.owner == Species) && t.worn < 0 && t.skill < 0 &&
-                !t.companion && !t.permanent, "species strength is common to all armies");
+                !t.permanent, "species strength is common to all armies");
     if (t.source == Training || t.source == Project || t.source == Market || t.source == Visit)
         require(t.labels[0][0], "a menu command needs a label");
     if (t.source == Journey)
@@ -367,7 +365,7 @@ Grant grants(const Session& session, const Trigger& t, const Node& row, Dependen
     if (t.moment == Acted)
         for (const auto& [op, target, id] : grant.effects) {
             require(op != Advance || id == Credit || id == Practice, "battle training requires a settlement track");
-            require(t.source != CastOrder || t.creature >= 0 || t.companion || t.permanent ||
+            require(t.source != CastOrder || t.creature >= 0 || t.permanent ||
                     (op != Act && (op != Apply || target != Bearer)),
                     "a hero cast cannot issue a stack order or a self condition");
         }
@@ -475,7 +473,7 @@ void bind(Session& s, const File& file, const Node& row, Dependencies& graph,
     rule.shape = Shape::read(row.get("state"), s.catalog);
     require((rule.owner != Stateless) == row.has("state"), "state requires an owner and type");
     if (row.has("receipt")) {
-        require(rule.owner == Player || rule.owner == Hero || rule.owner == Companion, "private receipt requires a principal");
+        require(rule.owner == Player || rule.owner == Hero, "private receipt requires a principal");
         rule.receipt = receipt(rule.shape, row.at("receipt"));
     }
     bool saves = false;
@@ -511,7 +509,7 @@ void bind(Session& s, const File& file, const Node& row, Dependencies& graph,
             }
         }
         if (t.moment == Round || t.moment == Deploy) {
-            const bool stack = t.creature >= 0 || t.companion || t.permanent;
+            const bool stack = t.creature >= 0 || t.permanent;
             require(!grant.save || !stack || t.owner == BattleStack, "coincident stacks cannot replace shared state");
             for (const auto& [op, target, id] : grant.effects) {
                 require(op != Act || stack, "an order requires a real acting stack");

@@ -805,7 +805,9 @@ event("SpellCast", dict(battle=theBattle, spell=Range(0,80), hex=Range(-1,186), 
 # The game works out a number of a stack. "replies" is how often it can
 # strike back in a round. "defense" is what meets a blow or a shot of
 # "other", and "range" how far it shoots at "other" with full strength.
-# "rounds" is how long the "spell" of a hero will last on it.
+# "rounds" is how long the "spell" of a hero will last on it. "worth" is
+# what it adds to the strength of its side for a computer that thinks of
+# retreat.
 # "armor" is what a blow of "other" leaves of that defense. "hatred" is the
 # percentage of damage that the stack adds against "other". "stare" and
 # "doubleBlow" are chances in percent, and "parry" is what defending adds.
@@ -818,10 +820,13 @@ event("SpellCast", dict(battle=theBattle, spell=Range(0,80), hex=Range(-1,186), 
 # many blows or shots at "other" one order brings beyond those of its kind.
 # Other rules may have changed the value already.
 event("StackNumber", dict(battle=theBattle, stack=aStack,
-                          number=Choice("replies defense range rounds armor hatred stare doubleBlow parry "
+                          number=Choice("replies defense range rounds worth armor hatred stare doubleBlow parry "
                                         "resistance keepsSpells spellDamage morale answer blows"), base=integer,
                           other=Ref("Stack"), ranged=bool, spell=Range(-1,80), friendly=bool),
       dict(value=integer), preview=True)
+# The person wants to see more of a stack than its window tells. "handled"
+# takes the place of the game's window about its experience.
+event("Inspecting", dict(battle=theBattle, stack=aStack, popup=bool), dict(handled=bool))
 # The battle is decided and the survivors still stand. If the player fights
 # it again, what rules did to heroes, players and saved fields is undone.
 event("BattleEnded", dict(battle=theBattle, winner=Range(-1,1), retreat=bool, surrender=bool), dict())
@@ -1040,10 +1045,13 @@ townContext = record("TownContext", town=integer, faction=integer, visiting=inte
 #   raising       the share of the fallen that rises in the end, in millionths
 #   specialty     what the hero's specialty makes of "base": the whole number of
 #                 a skill, or what it adds to a spell. "id" is its subject
+#   company       what fights beside the hero's troops is worth to the
+#                 computer. With any the hero defends a town without troops
+#   aim           above 0 a person aims the hero's Ballista
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
                     "sacrifice mastery diplomacy renown officerGifts navigation boarding fallen towerShots eagleEye "
-                    "march longRange factions teaching raised raising specialty")
+                    "march longRange factions teaching raised raising specialty company aim")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -1239,19 +1247,17 @@ battleEncounter = record("BattleEncounter", unit=creatureId, count=stock, human=
 
 # System options precede supplies. Route selection follows reseeding.
 # The two effect stages describe one hero at a time, in side order.
-prepareStage = Choice("effects recruit reserve encounter")
+prepareStage = Choice("effects encounter")
 event("BattlePrepare", dict(stage=prepareStage,
                             encounter=battleEncounter, options=challenge,
                             attacker=integer, defender=integer, remote=bool,
-                            localAttacker=bool, defendingPlayer=integer, army=Array(gift,7), enemy=Array(gift,7),
-                            bribe=Range(0,100), lure=Range(0,100),
+                            localAttacker=bool, defendingPlayer=integer,
                             side=Range(-1,1), id=integer, hero=Text(16), human=bool, rival=integer,
                             enemyHuman=bool, difficulty=Range(0,4),
                             mana=integer, worn=Array(bool,171), power=Array(integer,4),
                             capacityByKnowledge=Array(stock,256), unsignedStats=bool),
       dict(prompt=Text(700),
            setEncounter=bool, counter=stock, roll=Range(0,9), seed=stock,
-           take=Array(stock,7),
            mana=Range(-32767,32767),
            change=Array(Range(-512,512),4), borrowed=Range(-32767,32767), artifact=Range(0,170), notice=Text(400)), actions=True)
 
@@ -1267,15 +1273,6 @@ companion = record("Commander", status=Choice("absent alive dead"), faction=Rang
                    # The next experience after a survived battle pays a Brute.
                    spoils=bool,
                    resistanceRank=Range(0,5))
-# Starting ranks only apply before a hero's first saved Commander. A faction
-# of -1 follows the hero. Resistance -1 follows the initial Magic rank.
-# The saved spell is one-based, with zero meaning the class default.
-event("CommanderRules", dict(hero=integer, faction=Range(0,8), changing=bool, selection=wrapping, purchased=bool,
-                              starting=bool, profession=Range(-1,17)),
-      dict(enabled=bool, starts=bool, choose=bool, enhanced=bool, limit=Range(0,6), initialAbilities=Range(0,32767),
-           startingFaction=Range(-1,8), initialSkills=Array(Range(0,5),6), initialResistance=Range(-1,5),
-           guards=bool, resurrect=bool, maxLevel=Range(0,74), maxRank=Range(0,5), forgetSpell=bool,
-           title=Text(64), automatic=Text(64), cancel=Text(80)), query=True)
 # Both the hero's lesson and the commander's own promotion can train a
 # class. Only newly earned credits draw on the bounded award for the level.
 officerLesson=record("OfficerLessonResult", train=bool, path=officerClass, retained=Range(0,9999), earned=Range(0,6),
@@ -1347,7 +1344,6 @@ event("HenchReward", dict(settings=henchRules, npc=hench, human=bool, level=inte
 # Original army slot and ordinal among occupied slots are distinct. A
 # proposal uses side * 7 + slot and zero means leave the current hex alone.
 deploySlot = record("DeploySlot", unit=integer, count=stock, ordinal=Range(-1,6), wide=bool, hex=Range(0,186))
-support = Choice("none tent ballista")
 deployLeader = record("DeployLeader", id=integer, specialty=integer, skills=Array(mastery,28),
                       worn=Array(bool,171), plan=workshopPlan)
 # Once field troops exist, stacks use side * 21 + slot. A nonzero unit
@@ -1355,19 +1351,17 @@ deployLeader = record("DeployLeader", id=integer, specialty=integer, skills=Arra
 # even for a single-hex tent. Stat changes apply to the resulting stack.
 deployChange = record("DeployChange", unit=Range(0,148), hex=Range(0,186), extra=Range(0,186),
                       morale=bool, health=stat, attack=stat, defense=stat)
-event("BattleDeploy", dict(stage=Choice("formation commander rescue opening field opened reinforce"),
+event("BattleDeploy", dict(stage=Choice("formation rescue opening field opened reinforce"),
                            encounter=battleEncounter, options=challenge,
                            footprint=Array(Range(0,2),197), roster=Array(creatureId,112),
                            leaders=Array(deployLeader,2), human=Array(bool,2), wide=Array(bool,3),
                            stacks=Array(battleStack,42), vacant=Array(bool,42),
-                           surrounded=bool, fortified=bool, side=Range(-1,1), hero=integer,
+                           surrounded=bool, fortified=bool,
                            slots=Array(deploySlot,14), blocked=Array(bool,187),
-                           level=integer, faction=integer, limit=amount,
-                           commanderHex=Range(0,186), support=support, number=amount,
                            enemy=integer, enemies=stock, groups=Range(0,7), rescueHex=Range(0,186),
                            left=battleCells, right=battleCells),
       dict(left=battleEdits, right=battleEdits, arrivals=Array(reinforcementHex,15),
-           positions=Array(Range(0,186),14), commanderHex=Range(0,186), support=support, number=amount,
+           positions=Array(Range(0,186),14),
            groups=Range(0,7), rescueHex=Range(0,186), skillChanges=Array(Range(-3,3),56),
            stacks=Array(deployChange,42)), actions=True)
 
@@ -1627,48 +1621,10 @@ event("OfficerMenu",dict(step=officerStep, path=officerClass, faction=Range(0,8)
 event("OfficerSecret",dict(kind=Choice("kills click"), unlock=stock, number=integer, progress=stock),
       dict(unlock=stock, progress=stock, sound=Text(24), message=Text(420), picture=bool, unit=Range(0,196)),
       actions=True)
-# Training and bonuses are gameplay facts. The installed Commander sheet
-# chooses their wording for the artifact already present in the slot.
-bowStage = Choice("ordinary archer archerTrained trainee ranged walls trained")
-commanderSheet = Choice("standard custom")
-gearProgress = record("GearProgress", bonus=stock, nextBonus=stock, winsToNext=stock,
-                      bow=bowStage, winsToShoot=stock, winsToClearWalls=stock, winsToLongShot=stock)
-# "next" is the experience for the next level, "classText" what the window tells of the first
-# power of the class when it is not the text of the table.
-# The panel and deployment include a current officer when available. During
-# a mid-battle promotion previous is the profile before the change.
-# A custom sheet uses title for the role, classText for its short summary
-# and description for right-click help. Only learned talents appear.
-event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=Range(0,255), heroDefense=Range(0,255),
-                             context=Choice("plain panel deployment estimate promotion"), hero=Range(0,155),
-                             officer=officer, previous=officer, heroResistance=advanced, axe=stock, boots=stock, shield=stock),
-      dict(attack=stat, defense=stat, hp=amount, low=amount, high=amount, speed=Range(0,99),
-           resistance=Range(0,100), power=amount, spell=Range(-1,69), casts=Range(0,20),
-           additional=Range(-1,69), ranged=bool, flight=bool, twice=bool, freeAttack=bool,
-           adjacent=bool, breath=bool, block=Range(0,100), charge=bool, penetration=Range(0,100),
-           paralyze=Range(0,100), deathStare=bool, ward=Choice("none fireShield mirror"),
-           wardRounds=stat, wardMastery=mastery, counters=stat, regeneration=bool,
-           shots=Range(0,255), spellRank=mastery, mixedSummons=bool, aim=bool,
-           absorb=Range(0,100), intercept=bool, heal=bool, poison=bool,
-           fear=bool, undead=bool, next=stock, sheet=commanderSheet, title=Text(48), description=Text(640), classText=Text(80),
-           # "share" is the percent of the hero's attack and defense that counts again.
-           share=Range(0,100), bribe=Range(0,100), lure=Range(0,100), overWalls=bool, longShot=bool,
-           # The window and the creature table show magic power before cast-time modifiers.
-           displayPower=amount, worth=stock, gear=Array(gearProgress,6),
-           enchantments=Array(hitCast,3), closeShot=bool, refresh=bool), preview=True)
-# A Commander reacts to a new round, a stack's turn or a successful attack.
-# A turn may choose a fixed spell or a range for the battle's own draw.
-event("CommanderAction", dict(phase=Choice("round turn strike"), faction=Range(0,8), hero=Range(-1,155),
-                              level=Range(0,75), abilities=Range(0,32767), enhanced=bool, record=bool,
-                              mana=integer, previous=integer, knowledge=integer, intelligence=integer,
-                              target=creatureId, tier=integer, count=stock, paralyzed=bool),
-      dict(restore=Range(0,32767), remember=bool, spell=Range(-1,69), through=Range(-1,69),
-           kills=stock, poison=Range(0,100), clearEffect=bool))
 # One stack that defends a place. "attacker" is a person's hero, "owned" a stack
 # of a player. A stack is asked for as the field is set up, after the placement and
 # in the first round, or once as it joins a running battle. Health grows after the
-# rank: by "fifteenths", then by each "percent". A neutral captain has the same
-# combat attributes as a hero's Commander, without a permanent training record.
+# rank: by "fifteenths", then by each "percent".
 event("GuardForce",dict(day=amount,difficulty=Range(0,4),heroLevel=integer,object=integer,
       subtype=integer,side=Range(0,1),human=bool,neutral=bool,ai=bool,unit=creatureId,
       tier=Range(-1,7),faction=Range(-1,8),health=stock,shooter=bool,living=bool,options=challenge,
@@ -1676,9 +1632,8 @@ event("GuardForce",dict(day=amount,difficulty=Range(0,4),heroLevel=integer,objec
       leader=bool,summoned=bool,original=integer),
       dict(attack=amount,defense=amount,health=stock,speed=stat,
            bless=bool,precision=bool,extra=Range(-1,69),mastery=Range(0,3),
-           mind=bool,fire=bool,abilities=Range(0,32767),commander=bool,spell=Range(-1,69),
-           casts=Range(0,1),fifteenths=amount,info=Text(48),percent=Array(amount,2),
-           captain="CommanderStatsResult"))
+           mind=bool,fire=bool,spell=Range(-1,69),
+           casts=Range(0,1),fifteenths=amount,percent=Array(amount,2)))
 # A commander preview can have no field slot. For a live inspection,
 # reserve is this listener's own side and the stack includes current stats.
 event("StackDescription",dict(stack=battleStack, commander=bool, gear=gearDetails,
@@ -1814,22 +1769,6 @@ event("TimeMarket",dict(phase=Choice("welcome choose blow forgotten"), skill=Ran
 
 
 
-# Relative to the victorious side. A draw, a neutral hero or a missing
-# participant still reaches the local screen with winner or loser set to -1.
-# Settle runs once per deployed Commander after the accepted results window.
-# The hero may have leveled since the stacks left. Only survival was captured then.
-# A surviving Commander can earn one battle per occupied equipment slot.
-event("BattleResult", dict(stage=Choice("settle"), options=challenge,
-                           npc=companion, survived=bool,
-                           subject=Range(-1,1), id=integer, hero=Text(32), human=bool,
-                           side=Range(-1,1), winner=integer, loser=integer, town=bool, computer=bool,
-                           simulated=bool, retreated=bool, surrendered=bool, own=bool,
-                           attempt=stock,
-                           left=battleCells, right=battleCells),
-      dict(left=battleEdits, right=battleEdits,
-           commander=Choice("pass survive protect fall"), credit=Array(bool,6)), actions=True)
-
-
 # The first day of a map and each Monday. The new settings go into the save.
 
 
@@ -1903,7 +1842,6 @@ def choice_prefixes():
                            ("VisitMark", adventureMark), ("Goods", goodsKind),
                            ("VisitTask", visitTask), ("EntryTask", entryTask),
                            ("QueryPurpose", queryPurpose),
-                           ("BowStage", bowStage), ("CommanderSheet", commanderSheet),
                            ("TownSource", townSource), ("TownStep", townStep),
                            ("TownResponse", townResponse), ("TownPayer", townPayer),
                            ("SiteStage", siteStage), ("SiteAction", siteAction), ("SiteQuality", siteQuality),

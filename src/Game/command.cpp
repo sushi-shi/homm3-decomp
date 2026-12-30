@@ -23,7 +23,8 @@
 #include "era_field.h"
 #include "era_machines.h"
 #include "era_henchmen.h"
-#include "era_commanders.h"
+#include "era_gifts.h"
+#include "era_hooks.h"
 #include "era_actions.h"
 #include "era_battle.h"
 #include "era_battle_hooks.h"
@@ -652,7 +653,7 @@ bool combatManager::is_computer_action(const army* currentArmy) const
             return true;
         if (owner == NULL)
             return true;
-        if (owner->SSLevel[eSecSkillBattlefieldBallistics] == eMasteryNone && !Era::ballistaMaster(owner))
+        if (!Era::heroNumber(Era::HeroNumberAim, owner, owner->SSLevel[eSecSkillBattlefieldBallistics]))
             return true;
         if (gbGoSolo && gbThisNetHasControl)
             return true;
@@ -1052,12 +1053,12 @@ i32 combatManager::ProcessCombatMsg(message& msg)
                     && is_computer_action())
                 break;
             army* currentArmy = get_current_army();
-            i32 spell = Era::commanderSpell(*currentArmy);
+            i32 spell = Era::givenSpell(*currentArmy);
             if (spell >= 0) {
                 InitiateSpell(SpellID(spell),eCasterCreature);
                 if (giNextAction == COMBAT_ACTION_CAST_SPELL) {
                     giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
-                    // Summoning asks for no place, and the commander points at itself.
+                    // Summoning asks for no place, and the stack points at itself.
                     if (spell >= eSpellSummonFireElemental)
                         giNextActionGridIndex = currentArmy->gridIndex;
                 }
@@ -1130,8 +1131,6 @@ void combatManager::ResetRound()
             army* stack = &Armies[side][slot];
             if (stack->armyType != eCreatureNone) {
                 stack->ResetRound();
-                if (Era::plugins())
-                    Era::commanderRound(*stack);
                 if (counted) {
                     counted = false;
                     Era::battleRound(*this);
@@ -1656,7 +1655,7 @@ void combatManager::DoVictory(i32 winningGroup)
     const bool guest = Era::randomLeader();
     Era::BattleOutcome outcome(winningGroup, Heroes[COMBAT_ATTACKER], guest ? NULL : Heroes[COMBAT_DEFENDER],
                                combatTown != NULL, false, gbRetreatWin, gbSurrenderWin);
-    outcome.finishCommanders(*this);
+    Era::finishOfficers(*this);
     i32 iLastAliveSideIndex = 1 - winningGroup;
     if (iLastAliveSideIndex == COMBAT_ATTACKER && Heroes[COMBAT_ATTACKER]) {
         Heroes[COMBAT_ATTACKER]->remove_artifact(eArtifactHolyGrail);
@@ -1829,10 +1828,6 @@ void combatManager::DoVictory(i32 winningGroup)
             EndResultMusic();
     }
 
-    // 0x76C616 leaves the lured troops away while the battle is to be fought again.
-    if (!Era::rematchAsked())
-        Era::welcomeBack(winningGroup);
-    outcome.settleCommanders();
     Era::finishHenchmen(*this);
     giDialogTimeout = 0;
 }

@@ -8,7 +8,7 @@
 #include "era_arcana.h"
 #include "era_talents.h"
 #include "era_battle_hooks.h"
-#include "era_commanders.h"
+#include "era_gifts.h"
 #include "era_field_training.h"
 
 #include "csprite.h"
@@ -427,7 +427,7 @@ i32 type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
 static bool charges(const army* attacker)
 {
     return Era::plugins() && !attacker->Is(creatureFlyingArmy)
-        && (Era::marked(attacker, Era::TraitCharge) || Era::commanderCharge(attacker));
+        && Era::marked(attacker, Era::TraitCharge);
 }
 
 void type_AI_attack_hex_chooser::check_adjacent_hexes(i32 enemy_hex,
@@ -1874,7 +1874,7 @@ void type_AI_spellcaster::consider_resurrect(type_spell_choice& choice) const
         if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, ourArmy, true,
                                              creatureCast))
             continue;
-        // Commander spells must point at an occupied hex, even when raising troops.
+        // A spell that a rule gave must point at an occupied hex, even when raising troops.
         if (is_creature_spell && ourArmy->Is(creatureDead))
             continue;
         hex = ourArmy->gridIndex;
@@ -2507,15 +2507,16 @@ i32 type_AI_spellcaster::get_dragon_value(
 
 // Use the spell's actual effect and power in the same units as the alternative attack.
 // The creature action needs an occupied target even for a mass spell or an elemental.
-i32 type_AI_spellcaster::chooseCommanderTarget(const army& actor, i32& bestValue)
+i32 type_AI_spellcaster::chooseGivenTarget(const army& actor, i32& bestValue)
 {
-    const i32 id = Era::commanderSpell(actor);
-    if (u32(id) >= kNumSpells)
+    Era::GivenSpell given;
+    const i32 id = Era::givenSpell(actor);
+    if (u32(id) >= kNumSpells || !Era::castsGiven(actor, given))
         return combatManager::INVALID_HEX_INDEX;
     const SpellID spell = SpellID(id);
-    const i32 power = Era::commanderPower(actor);
+    const i32 power = given.power;
     const TSkillMastery mastery = special_terrain_boosts_school(spell, gpCombatManager->m_magicTerrain)
-        ? eMasteryExpert : eMasteryAdvanced;
+        ? eMasteryExpert : TSkillMastery(given.rank);
     type_spell_choice choice(spell, mastery, power, power);
     const bool area = spell == eSpellSpontaneousCombustion || spell == eSpellFrostRing ||
                       spell == eSpellFireblast || spell == eSpellMeteorShower;
@@ -2523,7 +2524,7 @@ i32 type_AI_spellcaster::chooseCommanderTarget(const army& actor, i32& bestValue
         consider_spell(choice);
     if (choice.target_hex < 0 && (area || choice.value > 0)) {
         for (i32 i = 0; i < COMBAT_GRID_CELLS; ++i) {
-            if (!Era::commanderCanCast(actor, i))
+            if (!Era::canCastGiven(actor, i))
                 continue;
             if (!area) {
                 choice.target_hex = i;
@@ -2537,7 +2538,7 @@ i32 type_AI_spellcaster::chooseCommanderTarget(const army& actor, i32& bestValue
         }
     }
     if (choice.value <= 0 || choice.value <= bestValue ||
-        !Era::commanderCanCast(actor, choice.target_hex))
+        !Era::canCastGiven(actor, choice.target_hex))
         return combatManager::INVALID_HEX_INDEX;
     bestValue = choice.value;
     return choice.target_hex;

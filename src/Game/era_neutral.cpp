@@ -14,7 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
-#include "era_commanders.h"
+#include "era_gifts.h"
 #include "era_difficulty.h"
 #include "era_creatures.h"
 #include "era_neutral.h"
@@ -45,7 +45,6 @@ enum {
 // stacks that join it.
 static bool s_asked[combatManager::NUM_SIDES];
 static GuardForce s_force[combatManager::NUM_SIDES];
-static char s_officerInfo[48];
 
 void clearDefense()
 {
@@ -68,45 +67,24 @@ static void guardStack(army& actor,GuardForce& e,int stage)
     e.summoned=actor.Is(creatureSummoned);
     GuardForceResult r={0};
     r.extra=-1;
-    r.captain.spell=r.captain.additional=-1;
-    // At placement each bank stack already has its copy of CO-4.
-    // Only the presence of a charge is needed. A retained cast count
-    // can exceed one on a creature or a borrowed hero's Commander.
+    // Only the presence of a charge is needed. A retained cast count can
+    // exceed one.
     const bool caster=(stage==stagePlaced || stage==stageJoined) && e.side==1 && t.m_numSpells>0;
-    r.spell=caster ? commanderSpell(actor) : -1;
+    r.spell=caster ? givenSpell(actor) : -1;
     if (caster)
         r.casts=1;
     r.health=e.health;
     if (!emit(e,r) || r.health<1)
         return;
-    if (r.commander) {
-        const CommanderStatsResult& s=r.captain;
-        if (stage!=stageSetup || !e.neutral || e.side!=1 || e.summoned ||
-            e.unit<eCreatureCommanderDefender || !commanderUnit(e.unit) ||
-            !s.hp || !s.speed || s.low>s.high)
-            return;
-        t.attackSkill=s.attack;
-        t.defenseSkill=s.defense;
-        t.damageLowBound=s.low;
-        t.damageHighBound=s.high;
-        t.speed=actor.origSpeed=s.speed;
-        t.hitPoints=actor.origHitPoints=s.hp;
-        if (*r.info) {
-            strncpy(s_officerInfo,r.info,sizeof(s_officerInfo)-1);
-            t.special_ability=s_officerInfo;
-        }
-        guardOfficer(actor,r.abilities,s);
-    } else {
-        if (caster && !r.casts)
-            t.m_numSpells=0;
-        t.attackSkill+=r.attack;
-        t.defenseSkill+=r.defense;
-        t.speed+=r.speed;
-        actor.origSpeed+=r.speed;
-        int health=r.health-e.health+t.hitPoints/15*r.fifteenths;
-        t.hitPoints+=health;
-        actor.origHitPoints+=health;
-    }
+    if (caster && !r.casts)
+        t.m_numSpells=0;
+    t.attackSkill+=r.attack;
+    t.defenseSkill+=r.defense;
+    t.speed+=r.speed;
+    actor.origSpeed+=r.speed;
+    int health=r.health-e.health+t.hitPoints/15*r.fifteenths;
+    t.hitPoints+=health;
+    actor.origHitPoints+=health;
     for (int i=0; i<2; ++i)
         if (r.percent[i]) {
             __int64 grown=__int64(t.hitPoints)*(100+r.percent[i])/100;
@@ -127,7 +105,6 @@ static void guardStack(army& actor,GuardForce& e,int stage)
 void joinDefense(army& actor)
 {
     if (actor.group==1 && s_asked[1] && s_force[1].neutral) {
-        applyGuardOfficer(actor);
         guardStack(actor,s_force[1],stageJoined);
     }
 }
@@ -156,9 +133,6 @@ void guardBattle(combatManager& battle,const type_point& p)
             continue;
         for (int i=0; i<battle.numArmies[side]; ++i)
             guardStack(battle.Armies[side][i],e,stageSetup);
-        if (side==1 && e.neutral)
-            for (int j=0; j<battle.numArmies[side]; ++j)
-                applyGuardOfficer(battle.Armies[side][j]);
         s_force[side]=e;
         s_asked[side]=true;
     }

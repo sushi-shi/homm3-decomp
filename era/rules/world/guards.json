@@ -19,7 +19,8 @@
     ],
     "events": {
       "GuardForce": "guard_combat.forces",
-      "CommanderAction": "guard_combat.command"
+      "BattleSetup": {"rule": "guard_combat.captains", "priority": 9000},
+      "Inspecting": "guard_combat.inspect"
     }
   },
   "guard_battles": {

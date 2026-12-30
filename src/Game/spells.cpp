@@ -19,7 +19,7 @@
 #include "era_henchmen.h"
 #include "era_talents.h"
 #include "era_gear.h"
-#include "era_commanders.h"
+#include "era_gifts.h"
 #include "era_magic.h"
 #include "era_events.h"
 #include "era_repairs.h"
@@ -2201,6 +2201,13 @@ bool combatManager::ValidSpellTargetArmy(SpellID spellId,
                                first_target, creature_spell) > 0.0;
 }
 
+// A rule can let Resurrection reach a stack that is not alive (0x5A4029 and
+// 0x5A40C1).
+static bool revivable(const army* fallen)
+{
+    return fallen->Is(creatureAlive) || Era::marked(fallen, Era::TraitRevivable);
+}
+
 // A wounded stack takes precedence over bodies beneath it. On an empty
 // hex, search from the most recent death back. A wide stack needs both
 // of its original hexes clear.
@@ -2213,7 +2220,7 @@ army* combatManager::find_resurrection_target(i32 iArmyGroup, i32 targetIndex,
     if (tcell.HasArmy()) {
         army* target = tcell.get_army();
         if (target->get_owning_side() == iArmyGroup
-            && Era::revivable(target)
+            && revivable(target)
             && target->numTroops < target->origNumTroops
             && ValidSpellTargetArmy(tested, iArmyGroup, target, true,
                                     creature_spell))
@@ -2236,7 +2243,7 @@ army* combatManager::find_resurrection_target(i32 iArmyGroup, i32 targetIndex,
             i32 group = tcell.deadArmyGroup[i];
             i32 index = tcell.deadArmyIndex[i];
             army* corpse = &Armies[group][index];
-            if (group != iArmyGroup || !Era::revivable(corpse))
+            if (group != iArmyGroup || !revivable(corpse))
                 continue;
             if (tcell.deadPartOfDouble[i] == 0) {
                 if (cell[targetIndex + 1].HasArmy())
@@ -3943,7 +3950,6 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
             damage = Era::wardImpact(*this, *targetArmy, iSpellType, damage);
         const i32 original = damage;
         damage = ::modify_spell_damage(damage, static_cast<SpellID>(iSpellType), targetArmy->armyType);
-        damage = Era::commanderResist(targetArmy, damage);
         damage = Era::spellShield(targetArmy, iSpellType, original, damage);
         // OnMagicCorrectedResistance.
         damage = Era::henchDamage(*this,damage);
@@ -4268,7 +4274,7 @@ double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
             return 0.0f;
         break;
     case eSpellClone:
-        if (target_army->Is(creatureClone) || Era::commanderUnit(target_army->armyType) ||
+        if (target_army->Is(creatureClone) || Era::figureUnit(target_army->armyType) ||
                 target_army->iMirrorDestIndex != NO_COMBAT_STACK)
             return 0.0f;
         {
@@ -4346,7 +4352,7 @@ bool combatManager::SpellCastWorks(SpellID spellId, i32 casting_side,
                                    bool redirected,
                                    TSpellCasterType creature_spell) const
 {
-    const i32 fire = target_army ? Era::commanderFire(target_army, spellId) : -1;
+    const i32 fire = target_army ? Era::areaFire(target_army, spellId) : -1;
     if (fire >= 0)
         return fire > 0;
     const i32 success = i32(SpellCastWorkChance(

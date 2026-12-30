@@ -46,11 +46,13 @@ Values s_values;
 SharedFields s_shared;
 Names s_keptNames;
 Values s_keptValues;
+unsigned s_revision = 1;
 SharedFields s_keptShared;
 
 // Drops the numbers one owner has in a scope.
 void drop(Scope scope, int owner)
 {
+    ++s_revision;
     for (Values::iterator it = s_values.begin(); it != s_values.end();)
         if (it->first.field % ScopeSpan == unsigned(scope) && it->first.owner == owner)
             s_values.erase(it++);
@@ -226,6 +228,7 @@ bool set(const char* name, int scope, int owner, int value)
             fields.erase(at);
         return true;
     }
+    ++s_revision;
     Key key;
     if (!findField(name, scope, owner, value != 0, key))
         return value == 0 && validName(name) && validOwner(scope, owner);
@@ -244,8 +247,11 @@ bool set(const char* name, int scope, int owner, int value)
     return true;
 }
 
+unsigned revision() { return s_revision; }
+
 void clear()
 {
+    ++s_revision;
     s_names.clear();
     s_values.clear();
     s_shared.clear();
@@ -256,6 +262,7 @@ void clear()
 
 void clearMap()
 {
+    ++s_revision;
     for (Values::iterator it = s_values.begin(); it != s_values.end();)
         if (it->first.field % ScopeSpan == ScopeLuggage)
             ++it;
@@ -270,6 +277,7 @@ void arrive(int hero) { copy(ScopeLuggage, ScopeCareer, hero); }
 
 void follow(int from, int to)
 {
+    ++s_revision;
     if (from == to)
         return;
     drop(ScopeBand, to);
@@ -292,6 +300,7 @@ void expire(int hero)
 void keep(bool restore)
 {
     if (restore) {
+        ++s_revision;
         s_names = s_keptNames;
         s_values = s_keptValues;
         s_shared = s_keptShared;
@@ -333,6 +342,7 @@ bool write(TAbstractFile* out)
 
 bool read(TAbstractFile* in)
 {
+    ++s_revision;
     unsigned signature, names, values;
     if (!readWord(in, signature) || (signature != Signature && signature != SharingSignature) || !readWord(in, names) || names > MaxNames ||
         !readWord(in, values) || values > MaxValues)

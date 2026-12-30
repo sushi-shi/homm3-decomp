@@ -156,6 +156,12 @@ bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_poi
 bool keyPressed(const ScreenPlace& place, int key, int modifiers);
 // A number that depends on a hero, see `heroNumber` in era/schema.py.
 int heroNumber(int what, const hero* who, int value, int base = 0, int id = -1, int amount = 1);
+// What fights beside the troops of a hero is worth to the computer, 0 for
+// nobody. Such a hero defends a town without any troops.
+int companyWorth(int hero);
+enum { MostWorth = 20000000 };
+// The worth of an army with the company of the hero who leads it.
+int commandedValue(const armyGroup& group, int creatures);
 // The line below a screen or, with `popup`, the box beside the mouse.
 // True if a rule wrote into `text`, which holds the game's own.
 bool describing(const ScreenPlace& place, bool popup, char* text, unsigned size);

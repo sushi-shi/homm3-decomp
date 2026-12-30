@@ -35,8 +35,8 @@ void creatureInfoOptions();
 struct CreatureDescription {
     int left, top, width, height, alignment;
     CreatureDescription();
-    // Size of a commander's skill icon. Zero leaves the skills in the text.
-    int commanderSize(int count, int& columns) const;
+    // Size of the badges of a stack. Zero leaves their letters in the text.
+    int badgeSize(int count, int& columns) const;
 };
 
 // The larger window. It takes the widgets that the game has made and gives them other places and
@@ -66,10 +66,10 @@ class CreatureView {
     std::vector<int> m_stops;           // a line of pictures or of text each
     bool m_ready;                       // the window has its widgets
 
-    bool commander() const;
+    bool figure() const;
     void add(widget* item);
     void arrange(int player);
-    void addSkills();
+    void addBadges();
     void addExperience();
     void addSpells();
     void describe();

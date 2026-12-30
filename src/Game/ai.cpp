@@ -1,7 +1,8 @@
 #include "era.h"
 #include "era_battle_keys.h"
 #include "era_attack_choice.h"
-#include "era_commanders.h"
+#include "era_gifts.h"
+#include "era_battle_hooks.h"
 #include "era_creatures.h"
 #include "era_skills.h"
 #include "era_machines.h"
@@ -134,8 +135,8 @@ bool combatManager::failed_siege()
     return true;
 }
 
-// Value an actual, living Commander once, on either side. Its own
-// strength replaces the generic creature value before the siege bonus.
+// A rule can value a single stack. Its number replaces that of the
+// creature before the siege bonus.
 i32 combatManager::retreatValue(ECombatSide side) const
 {
     i32 total = 0;
@@ -143,12 +144,12 @@ i32 combatManager::retreatValue(ECombatSide side) const
         const army& stack = Armies[side][i];
         if (!stack.IsActive())
             continue;
-        if (Heroes[side] && stack.origPos < 0 && Era::commanderHasRecord(stack)) {
-            const i32 bonus = Era::commanderWorth(Heroes[side]);
-            total = total > INT_MAX-bonus ? INT_MAX : total+bonus;
+        i32 value = stack.numTroops * stack.sMonInfo.baseFightValue;
+        const i32 other = Era::stackNumber(stack, Era::NumberWorth, value);
+        if (other != value) {
+            total = total > INT_MAX-other ? INT_MAX : total+other;
             continue;
         }
-        i32 value = stack.numTroops * stack.sMonInfo.baseFightValue;
         if (!(stack.sMonInfo.attributes & creatureDone))
             value = static_cast<i32>(value * 1.2);
         total += value;
@@ -1468,10 +1469,10 @@ bool combatManager::choose_spell_action(const army* current_army, i32& best_valu
     case eCreatureFaerieDragon:
         return choose_dragon_spell(current_army, best_value, estimate);
     default:
-        if (Era::commanderSpell(*current_army) < 0)
+        if (Era::givenSpell(*current_army) < 0)
             return false;
         type_AI_spellcaster caster(this, estimate.get_group(), true);
-        const i32 hex = caster.chooseCommanderTarget(*current_army, best_value);
+        const i32 hex = caster.chooseGivenTarget(*current_army, best_value);
         if (hex < 0)
             return false;
         giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;

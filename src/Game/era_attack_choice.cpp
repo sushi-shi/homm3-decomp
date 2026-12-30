@@ -21,7 +21,7 @@
 #include "resourcemanager.h"
 #include "era_frame.h"
 #include "era_language.h"
-#include "era_commanders.h"
+#include "era_gifts.h"
 #include "era_creatures.h"
 #include "era_modes.h"
 #include "era_rules.h"
@@ -37,8 +37,9 @@
 namespace Era {
 static AttackChoice s_choice, s_offers[8];
 static int s_offered, s_selected;
-// The choice of each hero for the commander, until the game is closed.
-static unsigned char s_commander[kNumHeroes];
+// The choice of each hero for the stack with a spell from a rule, until the
+// game is closed.
+static unsigned char s_choices[kNumHeroes];
 
 // A stack's right-click order lasts for this battle. Keyboard choices
 // override the order for the current action only.
@@ -66,7 +67,7 @@ AttackOrderRows::AttackOrderRows(int type, bool talent, bool casts) : kind(None)
 {
     if (unsigned(type) >= kNumCreatureAndSiegeWeaponTypes)
         return;
-    // The commander's weapon type is independent of the chosen order.
+    // The weapon type of a figure is independent of the chosen order.
     if (akCreatureTypeTraits[type].attributes & creatureShootingArmy) {
         kind = Weapon;
         labels[count++] = Wog::Melee;
@@ -245,7 +246,7 @@ static void show(combatManager& battle, bool refresh)
 }
 
 // Hypnotize changes control, never the physical slot. A temporary
-// controller cannot read or overwrite another commander's preference.
+// controller cannot read or overwrite another hero's preference.
 static const army* choiceStack(const combatManager& battle)
 {
     if (unsigned(battle.currControl) >= combatManager::NUM_SIDES || selectedUnit(battle) < 0)
@@ -311,8 +312,8 @@ void offerAttacks(combatManager& battle, bool afterSpell)
         const hero* lead = choiceOwner(battle);
         if (!cycling)
             s_choice = AnyAttack;
-        else if (lead && commanderUnit(type))
-            selectAttack(AttackChoice(s_commander[lead->id]));
+        else if (lead && figureUnit(type))
+            selectAttack(AttackChoice(s_choices[lead->id]));
         selectAttack(preference);
         if (afterSpell)
             selectAttack(previous);
@@ -334,7 +335,7 @@ bool switchMode(combatManager& battle, int digit)
     const army* who = choiceStack(battle);
     const int key = digit == MeleeDigit ? MeleeAttack : digit == ShotDigit ? RangedAttack : CastAttack;
     if (!setting(World::SettingAttackDigits) || digit < MeleeDigit || digit > SpellDigit || !who ||
-        // The Astral Spirit, last of the commanders, has no other attack.
+        // The last figure of each side, the Astral Spirit, has no other attack.
         who->armyType == eCreatureCommanderAttacker + kNumTownTypes - 1 ||
         who->armyType == eCreatureCommanderDefender + kNumTownTypes - 1 ||
         !battle.IsLocalHuman[battle.currControl] || !selectAttack(AttackChoice(key)))
@@ -351,8 +352,8 @@ void nextAttack(combatManager& battle)
     s_choice = s_offers[s_selected];
     const hero* lead = choiceOwner(battle);
     const army* who = choiceStack(battle);
-    if (lead && who && commanderUnit(who->armyType))
-        s_commander[lead->id] = static_cast<unsigned char>(s_choice);
+    if (lead && who && figureUnit(who->armyType))
+        s_choices[lead->id] = static_cast<unsigned char>(s_choice);
     show(battle, true);
 }
 

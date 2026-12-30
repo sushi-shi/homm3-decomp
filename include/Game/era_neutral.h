@@ -15,8 +15,5 @@ void rivalsRound(combatManager& battle);
 // Marks the start of a battle; joinDefense treats every stack that enters it later.
 void clearDefense();
 void joinDefense(army& actor);
-struct CommanderStatsResult;
-void guardOfficer(army& actor,int flags,const CommanderStatsResult& stats);
-void applyGuardOfficer(army& actor);
 }
 #endif

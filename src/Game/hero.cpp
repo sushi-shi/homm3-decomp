@@ -23,7 +23,6 @@
 #include "era_ten_skills.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
-#include "era_commanders.h"
 #include "era_levels.h"
 #include "era_actions.h"
 #include "era_skills.h"

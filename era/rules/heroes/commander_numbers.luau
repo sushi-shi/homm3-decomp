@@ -1,10 +1,8 @@
 --!strict
 local C = require("../api/catalog")
-local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local Traits = require("./commanders")
-local Combat = require("./commander_combat")
 
 local stat = Traits.stat
 local resistance = 6 -- Resistance has its own rank outside the six basic skills.
@@ -33,9 +31,53 @@ local function grow(values: {number}, index: number, bonus: number)
     end
 end
 
--- What the numbers depend on besides the record.
-export type Facts = {read npc: E.Commander, read enhanced: boolean, read heroAttack: number, read heroDefense: number}
-export type Numbers = E.CommanderStatsResult
+-- What the numbers depend on: the record and the skills of the hero.
+type Facts = {read npc: Traits.Commander, read enhanced: boolean, read heroAttack: number, read heroDefense: number}
+
+-- How far an artifact has come. The sheet chooses the words for it.
+export type Gear = {
+    bonus: number, nextBonus: number, winsToNext: number,
+    bow: "ordinary" | "archer" | "archerTrained" | "trainee" | "ranged" | "walls" | "trained",
+    winsToShoot: number, winsToClearWalls: number, winsToLongShot: number,
+}
+export type Numbers = {
+    attack: number, defense: number, hp: number, low: number, high: number, speed: number,
+    resistance: number,      -- in percent
+    power: number,           -- of its spell, `displayPower` on the sheet
+    displayPower: number,
+    spell: number, additional: number, casts: number, spellRank: number, shots: number,
+    ranged: boolean, flight: boolean, twice: boolean, freeAttack: boolean, adjacent: boolean, breath: boolean,
+    charge: boolean, fear: boolean, regeneration: boolean, overWalls: boolean, longShot: boolean, closeShot: boolean,
+    block: number, penetration: number, paralyze: number, absorb: number,  -- in percent
+    deathStare: boolean, poison: boolean,
+    ward: "none" | "fireShield" | "mirror",
+    counters: number,
+    aim: boolean,            -- the hero's player aims the Ballista
+    share: number,           -- percent of the hero's skills that count again
+    bribe: number, lure: number,
+    next: number,            -- the experience for the next level
+    title: string,
+    classText: string,       -- replaces the text about the first power of the class
+    worth: number,
+    gear: {Gear},
+}
+
+local function blank(): Numbers
+    local gear: {Gear} = {}
+    for i = 0, 5 do
+        gear[i] = {bonus = 0, nextBonus = 0, winsToNext = 0, bow = "ordinary",
+            winsToShoot = 0, winsToClearWalls = 0, winsToLongShot = 0}
+    end
+    return {
+        attack = 0, defense = 0, hp = 1, low = 0, high = 0, speed = 1, resistance = 0, power = 0, displayPower = 0,
+        spell = -1, additional = -1, casts = 0, spellRank = 0, shots = 0,
+        ranged = false, flight = false, twice = false, freeAttack = false, adjacent = false, breath = false,
+        charge = false, fear = false, regeneration = false, overWalls = false, longShot = false, closeShot = false,
+        block = 0, penetration = 0, paralyze = 0, absorb = 0, deathStare = false, poison = false,
+        ward = "none", counters = 0, aim = false, share = 0, bribe = 0, lure = 0, next = 0,
+        title = "", classText = "", worth = 0, gear = gear,
+    }
+end
 
 local function trainedValues(e: Facts, ring: boolean, classes: boolean): {number}
     local c = e.npc
@@ -59,7 +101,7 @@ local function trainedValues(e: Facts, ring: boolean, classes: boolean): {number
     return values
 end
 
-local function bow(r: E.CommanderStatsResult, gear: E.GearProgress, wins: number, archer: boolean)
+local function bow(r: Numbers, gear: Gear, wins: number, archer: boolean)
     gear.winsToShoot = if archer then 0 else math.max(0, 5 - wins)
     gear.winsToClearWalls = if archer then 0 else math.max(0, 25 - wins)
     gear.winsToLongShot = math.max(0, (if archer then 25 else 50) - wins)
@@ -87,7 +129,7 @@ local growth = {
     [item.hardenedShield] = { stat = stat.defense, base = 5, interval = 6 },
 }
 
-local function equipment(c: E.Commander, r: E.CommanderStatsResult, values: {number})
+local function equipment(c: Traits.Commander, r: Numbers, values: {number})
     local archer = Traits.has(c.abilities, talent.shooting)
     r.ranged = archer
     for i = 0, #c.equipment - 1 do
@@ -123,17 +165,33 @@ local function describe(e: Facts, r: Numbers)
         if c.faction == class.hierophant then r.classText = T.field_artillery.openGroundTent() end
         if c.faction == class.ogre then r.classText = T.field_artillery.openGroundBallista() end
     end
-    local learned: {string} = {}
-    for id = 0, 14 do
-        if Traits.has(c.abilities, id) then
-            table.insert(learned, Traits.talentName(id, e.enhanced))
-        end
+end
+
+-- What the talents add. The captain of a bank has them without a hero. In
+-- Advanced Classes the class system resolves blocking, healing and
+-- resistance of an officer itself.
+local function talents(bits: number, owned: boolean, enhanced: boolean, r: Numbers)
+    local classes = G.enabled("advanced_classes")
+    local officer = owned and classes
+    local function has(id: number): boolean
+        return Traits.has(bits, id)
     end
-    r.description = T.commanders.sheet({
-        role = r.title, level = c.level + 1, experience = c.experience,
-        attack = r.attack, defense = r.defense, health = r.hp, low = r.low, high = r.high,
-        speed = r.speed, power = r.displayPower, resistance = r.resistance, talents = table.concat(learned, ", "),
-    })
+    r.shots, r.spellRank = 24, 2
+    r.penetration = if has(talent.pierce) then (if classes then 25 else 50) else 0
+    r.fear = has(talent.fear)
+    r.freeAttack = has(talent.freeAttack)
+    r.counters = if has(talent.unlimited) then 1000 else 0
+    r.adjacent = has(talent.adjacent)
+    if has(talent.shield) then r.ward = if enhanced then "mirror" else "fireShield" end
+    r.block = if not officer and has(talent.block) then 30 else 0
+    r.twice = has(talent.twice)
+    r.paralyze = if has(talent.paralyze) then 50 else 0
+    r.regeneration = not officer and has(talent.regenerate)
+    r.absorb = if officer then 0 else r.resistance
+    r.deathStare = has(talent.stare)
+    r.poison = enhanced and r.deathStare
+    r.charge = has(talent.charge)
+    r.flight = has(talent.flight)
 end
 
 -- The computer compares armies with this estimate.
@@ -172,7 +230,7 @@ local function numbers(e: Facts, r: Numbers)
     r.share = if c.faction == class.shaman and not classes then 50 else 0
     r.bribe = if c.faction == class.succubus and not classes then percent else 0
     r.lure = if c.faction == class.spirit and not classes then percent else 0
-    Combat.talents(c.abilities, true, e.enhanced, r)
+    talents(c.abilities, true, e.enhanced, r)
     r.aim = c.faction == class.ogre
     r.breath = Traits.wearing(c, item.dragonEyeRing)
     r.worth = worth(e, r)
@@ -180,8 +238,11 @@ local function numbers(e: Facts, r: Numbers)
     describe(e, r)
 end
 
-local function stats(e: E.CommanderStats, r: E.CommanderStatsResult)
-    numbers(e, r)
+-- The numbers of a Commander, with the skills that its hero has now.
+local function measure(c: Traits.Commander, attack: number, defense: number): Numbers
+    local r = blank()
+    numbers({npc = c, enhanced = Traits.enhanced(), heroAttack = attack, heroDefense = defense}, r)
+    return r
 end
 
-return table.freeze({numbers = numbers, stats = stats})
+return table.freeze({blank = blank, measure = measure, talents = talents})

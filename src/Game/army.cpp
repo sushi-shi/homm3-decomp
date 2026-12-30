@@ -16,7 +16,7 @@
 #include "era_field.h"
 #include "era_training.h"
 #include "era_machines.h"
-#include "era_commanders.h"
+#include "era_gifts.h"
 #include "era_actions.h"
 #include "era_battle.h"
 #include "era_battle_hooks.h"
@@ -127,7 +127,7 @@ army::~army()
 // Royal griffins use a large fixed count for unlimited retaliation.
 void army::set_retaliation_count()
 {
-    retaliationCount = 1 + Era::commanderRetals(this);
+    retaliationCount = 1;
     if (armyType == eCreatureGriffin)
         retaliationCount++;
     if (armyType == eCreatureRoyalGriffin)
@@ -474,8 +474,8 @@ void army::LoadResources()
                                              .m_sprite_name);
     image_height = OFFSET_Y - stdIcon->GetCroppedY(cs_wait, 0);
 
-    // Commanders have one at hand: they may learn to shoot later (0x43DA74).
-    const char* missileName = Is(creatureShootingArmy) || Era::commanderUnit(armyType)
+    // A figure of the extension has one at hand: it may learn to shoot later (0x43DA74).
+    const char* missileName = Is(creatureShootingArmy) || Era::figureUnit(armyType)
         ? missileSpriteName(armyType) : NULL;
     missileIcon = missileName ? ResourceManager::GetSprite(missileName) : NULL;
 }
@@ -1396,13 +1396,6 @@ void army::do_multi_head_attack(u32 attackMask, i32* damage, i32* killed,
 // blindness, petrification or paralysis to prevent retaliation.
 bool army::check_special_attack(army* target)
 {
-    if (Era::commanderParalyzes(this) && target->numTroops > 0
-        && gpCombatManager->SpellCastWorks(eSpellParalyze,
-                                           get_controlling_side(),
-                                           target, true, combatManager::eCasterCreature)) {
-        target->iPostPowSpellToCast = eSpellParalyze;
-        return true;
-    }
     const Era::StrikeSpell& contact = Era::combatTraits(armyType).contact;
     if (contact.spell >= eSpellFirstCombatSpell && contact.spell < kNumSpellsAndCreatureEffects) {
         if ((contact.living && !target->Is(creatureAlive)) ||
@@ -1538,7 +1531,7 @@ void army::do_fire_shield(i32 damage)
         WaitEndSample(sample);
 }
 
-// Kill the creatures that a gorgon's or a Commander's eyes have found.
+// Kill the creatures that a gorgon's eyes have found.
 void army::stare(army* target, i32 stares)
 {
     i32 damage =
@@ -1578,11 +1571,6 @@ void army::stare(army* target, i32 stares)
 void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
                           i32 total_life, bool special)
 {
-    if (target->Is(creatureAlive)) {
-        const i32 stares = Era::commanderStare(this, target, special);
-        if (stares > 0)
-            stare(target, stares);
-    }
     const Era::StrikeReward& reward = Era::combatTraits(armyType).after;
     i32 outcome = reward.kind;
     if (outcome == Era::StrikeOutcomeStock) {
@@ -2323,7 +2311,7 @@ bool army::can_shoot(const army* excluded) const
     hero* controller = gpCombatManager->Heroes[get_controlling_side()];
     return ((controller
              && controller->IsWieldingArtifact(eArtifactBowOfTheSharpshooter))
-            || Era::marked(this, Era::TraitCloseShot) || Era::officerCloseShot(this) || !enemy_is_adjacent(excluded))
+            || Era::marked(this, Era::TraitCloseShot) || !enemy_is_adjacent(excluded))
            && (spellInfluence[eSpellForgetfulness] == 0 || forgetfulness_level < eMasteryAdvanced);
 }
 
@@ -2510,8 +2498,7 @@ i32 army::computeAttackerBonus(i32 baseDamage, bool isShooting,
     i32 bonus = 0;
     // Jousting adds 5% per hex traveled. Pikemen and Halberdiers are immune.
     if ((armyType == eCreatureCavalier
-         || armyType == eCreatureChampion || Era::marked(this, Era::TraitCharge)
-         || Era::commanderCharge(this))
+         || armyType == eCreatureChampion || Era::marked(this, Era::TraitCharge))
         && defender->armyType != eCreaturePikeman
         && defender->armyType != eCreatureHalberdier
         && !(Era::combatTraits(armyType).flyingChargePenalty && Is(creatureFlyingArmy)))
@@ -3984,7 +3971,6 @@ void army::new_turn()
     if (gpCombatManager->InPlacementPhase != 0)
         return;
     Era::battleAction(*gpCombatManager, Era::ReadyStack, this);
-    Era::commanderTurn(*this);
     Era::battlemageCast(*gpCombatManager, group);
     Era::battleAction(*gpCombatManager, Era::ActivateStack, this);
     Era::masterTurn(*this);
@@ -4169,8 +4155,8 @@ bool army::can_cast_spell(i32 hex) const
 {
     if (Era::Rules::silenced(*this))
         return false;
-    if (Era::commanderSpell(*this) >= 0)
-        return Era::commanderCanCast(*this,hex);
+    if (Era::givenSpell(*this) >= 0)
+        return Era::canCastGiven(*this, hex);
     if (sMonInfo.m_numSpells == 0)
         return false;
     if (!gpCombatManager->can_cast_spells(get_controlling_side(), false))
@@ -4382,7 +4368,11 @@ army::SpellStrength army::get_creature_spell_strength() const
 {
     SpellStrength strength;
     const Era::CombatCaster& caster = Era::combatTraits(armyType).caster;
-    if (caster.spell >= eSpellFirstCombatSpell) {
+    Era::GivenSpell given;
+    if (Era::castsGiven(*this, given)) {
+        strength.mastery = TSkillMastery(given.rank);
+        strength.minimum = strength.maximum = given.power;
+    } else if (caster.spell >= eSpellFirstCombatSpell) {
         strength.mastery = TSkillMastery(caster.rank);
         if (caster.powerDivisor) {
             strength.minimum = (numTroops - 1) / caster.powerDivisor;
@@ -4391,8 +4381,7 @@ army::SpellStrength army::get_creature_spell_strength() const
             strength.minimum = strength.maximum = numTroops;
     } else {
         strength.mastery = eMasteryAdvanced;
-        strength.minimum = strength.maximum = Era::commanderUnit(armyType)
-            ? Era::commanderPower(*this) : numTroops * FAERIE_DRAGON_SPELL_POWER;
+        strength.minimum = strength.maximum = numTroops * FAERIE_DRAGON_SPELL_POWER;
     }
     return strength;
 }
@@ -4477,7 +4466,7 @@ bool army::cast_enchanter_spell()
 
 void army::cast_spell(i32 hex)
 {
-    if (Era::commanderUnit(armyType) && !Era::commanderCanCast(*this, hex))
+    if (Era::givenSpell(*this) >= 0 && !Era::canCastGiven(*this, hex))
         return;
     const Era::CombatCaster& caster = Era::combatTraits(armyType).caster;
     if ((caster.resurrection || caster.spell >= eSpellFirstCombatSpell) && !can_cast_spell(hex))
@@ -4583,10 +4572,9 @@ void army::cast_spell(i32 hex)
             CREATURE_ENCHANTMENT_POWER);
         break;
     default:
-        // MoJumper2 (0x44825F) dispatches a Commander after the cast
+        // MoJumper2 (0x44825F) casts a spell that a rule gave after the cast
         // animation and spell debit, just like a Faerie Dragon.
-        if (Era::commanderUnit(armyType))
-            Era::commanderCast(*this, hex);
+        Era::castGiven(*this, hex);
         break;
     }
     WaitSample(SHOOT_SAMPLE);

@@ -64,7 +64,7 @@ void snapshotSchool(DamageContext& hit, const army& target, const army* actor);
 bool validSchool(const DamageContext& hit, const BattleDamageResult& result, const army& target);
 void applySchool(const DamageContext& hit, const BattleDamageResult& result, army& target);
 // The fire of a commander: 1 burns surely, 0 never, -1 for any other spell.
-int commanderFire(const army* target,int spell);
+int areaFire(const army* target,int spell);
 void spellSide(int side,HitSide& s);
 int siegeStrength(const hero* defender,int damage);
 int between(const army* a,const army* b);

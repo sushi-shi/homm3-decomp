@@ -58,15 +58,13 @@ std::string rankText(int row, const char* fallback = "");
 
 // A picture in the larger window of a creature.
 struct RankAbility {
-    int picture;             // of DlgCrExp.def, or of dlg_npc3.def for a Commander
+    int picture;             // of DlgCrExp.def
     std::string text;
     std::string hint;
 };
 // The skill pictures enabled for this window and what the banner does, "" without one.
 // False when experience or its pictures are switched off.
 bool rankAbilities(const RankSubject& subject, std::vector<RankAbility>& abilities, std::string& banner);
-// The letters identifying these skills in the stack description.
-std::string commanderExtras(const army* actor, hero* owner, std::vector<RankAbility>& skills);
 
 // The window itself. False when there is none for the stack. A popup lasts as long as the
 // right button is down.

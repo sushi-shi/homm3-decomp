@@ -17,7 +17,6 @@
 #include "era.h"
 #include "era_actions.h"
 #include "era_battle_hooks.h"
-#include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_machines.h"
 #include "era_strikes.h"
@@ -194,7 +193,7 @@ static void collect(combatManager& b, Formation& plan, Source source, int side, 
         const Trigger& t = api->triggers[i];
         if (t.source != source)
             continue;
-        const bool stack = t.creature >= 0 || t.companion || t.permanent;
+        const bool stack = t.creature >= 0 || t.permanent;
         if (stack != (bearer != NULL) || (t.encounter >= 0 && t.defender != side))
             continue;
         attach(calls, i, b.Heroes[side], bearer, NULL, bearer ? key : BothSides + side, view);
@@ -241,21 +240,6 @@ static army* resolve(combatManager& b, const Formation& plan, int key)
     return standing(a) && stackGeneration(a) == plan.spawn[key] ? &a : NULL;
 }
 
-// Bind companion rules to this attempt's actual Commander. A dead or
-// unhired Commander has no stack. Reusing the slot expires the binding.
-static void identifyCommander(combatManager& b, Attempt& battle, int side)
-{
-    if (!b.Heroes[side])
-        return;
-    for (int i = 0; i < b.numArmies[side]; ++i) {
-        const army& a = b.Armies[side][i];
-        if (standing(a) && commanderHasRecord(a)) {
-            battle.companion[side] = stackGeneration(a);
-            return;
-        }
-    }
-}
-
 void field(combatManager& b, bool deploy)
 {
     Attempt* battle = attempt();
@@ -267,10 +251,6 @@ void field(combatManager& b, bool deploy)
         battle->deployed = 1;
     else
         battle->opened = battle->round;
-    if (deploy && companions()) {
-        identifyCommander(b, *battle, COMBAT_ATTACKER);
-        identifyCommander(b, *battle, COMBAT_DEFENDER);
-    }
     const Source source = deploy ? Deployment : NewRound;
     if (!available(source))
         return;

@@ -30,7 +30,7 @@
 #include "era_specialty.h"
 #include "era_magic.h"
 #include "era_arcana.h"
-#include "era_commanders.h"
+#include "era_gifts.h"
 #include "era_henchmen.h"
 #include "era_mastery.h"
 #include "era_officers.h"
@@ -78,7 +78,7 @@ bool snapshotStack(BattleStack& out, const army* stack)
         out.slot = stack->index;
     out.unit = stack->armyType;
     out.life = stack->numTroops > 0 ? 1 : 2;
-    if (out.generation && commanderHasRecord(*stack))
+    if (out.generation && marked(&stack, TraitUnique))
         out.origin = 4;
     else if (stack->Is(creatureSiegeWeapon))
         out.origin = 3;
@@ -280,7 +280,6 @@ void actionScripts(combatManager& b)
 void actionEnds(combatManager& b)
 {
     ActionRecord& action = BattleStorage::turns().action;
-    commanderSecondSpell(b);
     if (action.active)
         battleAction(b, ConcludingOrder, resolveStack(action.actor), action.requested,
                      action.order, action.hex, resolveStack(action.target), action.placement);

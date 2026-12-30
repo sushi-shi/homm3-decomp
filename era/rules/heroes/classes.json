@@ -437,7 +437,7 @@
       "OfficerMenu": "career_officers.menu",
       "OfficerSecret": "career_officers.secret",
       "OfficerAura": "career_officers.aura",
-      "CommanderStats": {"rule": "career_officers.stats", "priority": -1},
+      "StackTurn": "career_officers.promoted",
       "OfficerSpell": "career_officers.spell",
       "BattleDamage": "career_mastery.damage",
       "BattleEffects": "class_effects.effects",

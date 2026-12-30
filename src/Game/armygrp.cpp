@@ -2,7 +2,7 @@
 #include "era_creatures.h"
 #include "era_wog_text.h"
 #include "era_repairs.h"
-#include "era_commanders.h"
+#include "era_hooks.h"
 #include "era_career.h"
 #include "era_magic.h"
 #include "era_events.h"

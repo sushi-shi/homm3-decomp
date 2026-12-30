@@ -25,7 +25,6 @@
 #include "era_damage.h"
 #include "era_machines.h"
 #include "era_health_bars.h"
-#include "era_commanders.h"
 #include "era_battle.h"
 #include "era_battle_hooks.h"
 #include "era_actions.h"
@@ -84,7 +83,7 @@ void actionNotice(const army& actor, const char* text, bool frenzy)
 
 int armor(const army* enemy, const army* target, int defense)
 {
-    return creatureArmor(enemy, target, commanderDefense(enemy, defense));
+    return creatureArmor(enemy, target, defense);
 }
 
 static bool vacant(combatManager& battle, int hex)

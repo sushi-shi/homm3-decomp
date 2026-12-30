@@ -118,10 +118,10 @@ cannot change anything.
 
 | Numbers, all *ask* | What |
 | --- | --- |
-| `HeroNumber` | Thirty-five numbers of a hero, from movement to necromancy |
+| `HeroNumber` | Thirty-seven numbers of a hero, from movement to necromancy |
 | `TownNumber` | Income, growth, worth of a conquest |
 | `ObjectNumber` | The yield of a mine, the growth of a band |
-| `StackNumber` | Fifteen numbers of a stack, from its morale to its resistance |
+| `StackNumber` | Sixteen numbers of a stack, from its morale to its resistance |
 | `SpellNumber` | Cost and damage of a hero's spell |
 | `TroopStats` | What a hero makes of a kind of creature |
 
@@ -149,6 +149,7 @@ cannot change anything.
 | `Damaging` | The damage to one stack. Sometimes it only *asks* |
 | `Landing` | Damage reaches a stack, which may hold it off |
 | `Regenerating` | The first creature of a stack gets health back as its turn begins |
+| `Inspecting` | A person asks for more about a stack than its window tells |
 | `TroopsLost` | Creatures of a stack have died |
 | `SpellCast` | A spell has been cast |
 | `BattleEnded` | The battle is decided, the survivors still stand |

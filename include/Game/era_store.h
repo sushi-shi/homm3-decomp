@@ -68,6 +68,8 @@ bool validOwner(int scope, int owner);
 int get(const char* name, int scope, int owner);
 // False when the saved game cannot hold another number.
 bool set(const char* name, int scope, int owner, int value);
+// Another number after every change of a saved field.
+unsigned revision();
 void clear();
 // Before the next map of a campaign: everything but the luggage.
 void clearMap();

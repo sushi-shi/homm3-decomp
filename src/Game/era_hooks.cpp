@@ -21,6 +21,8 @@
 #include "era_occasion.h"
 #include "era_world_api.h"
 #include "era_world_impl.h"
+#include "era_store.h"
+#include "misc.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -631,6 +633,48 @@ int heroNumber(int what, const hero* who, int value, int base, int id, int amoun
     HeroNumber e = { what, who ? numbered(*who) : -1, id, amount, base };
     HeroNumberResult r = { value };
     return emit(e, r) ? r.value : value;
+}
+
+// The computer asks for the same heroes again and again. The answer can only
+// change with a saved number, the level or the hero's own skills.
+struct Company {
+    unsigned revision;
+    int skills, level, worth;
+};
+static Company s_company[kNumHeroes];
+
+int companyWorth(int id)
+{
+    if (unsigned(id) >= kNumHeroes || !gpGame || !handles(onHeroNumber))
+        return 0;
+    const hero& who = *gpGame->GetHero(THeroID(id));
+    const int skills = (who.GetStoredPrimarySkill(ePriSkillAttack) & 255) | (who.GetStoredPrimarySkill(ePriSkillDefense) & 255) << 8;
+    Company& known = s_company[id];
+    if (known.revision != Store::revision() || known.skills != skills || known.level != who.Level) {
+        known.revision = Store::revision();
+        known.skills = skills;
+        known.level = who.Level;
+        known.worth = max(0, heroNumber(HeroNumberCompany, &who, 0));
+    }
+    return known.worth;
+}
+
+int commandedValue(const armyGroup& group, int creatures)
+{
+    if (!plugins() || !gpGame)
+        return creatures;
+    // A town, a detached estimate and a hero's own army can all be queried in
+    // any order. Only the exact army of a hero has company.
+    const size_t first = reinterpret_cast<size_t>(gpGame->GetHero(THeroID(0)));
+    const size_t offset = reinterpret_cast<size_t>(&group) - first;
+    if (offset >= kNumHeroes * sizeof(hero))
+        return creatures;
+    const hero* owner = gpGame->GetHero(THeroID(offset / sizeof(hero)));
+    if (&owner->heroArmy != &group)
+        return creatures;
+    const __int64 value = __int64(creatures) + companyWorth(owner->id);
+    // GEM caps creatures alone before this separate overflow fallback.
+    return value < 0 || value >= INT_MAX - 500 ? INT_MAX - Random(550, 600) : int(value);
 }
 
 static int heroNumber(int what, const hero& who, int value)

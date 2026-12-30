@@ -27,7 +27,7 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_battle_panel.h"
-#include "era_commanders.h"
+#include "era_gifts.h"
 #include "era_creature_view.h"
 #include "era_creatures.h"
 #include "era_language.h"
@@ -94,7 +94,7 @@ enum {
     SpellRounds = 1100,
     AllSpells = 0x115B,
     Experience = 0x115C,
-    CommanderSkill = 0x1194,
+    BadgePicture = 0x1194,
     AbilityPicture = 0x11F8,
     TextLines = 0x125C,
     TextBar = 0x12C0
@@ -140,7 +140,7 @@ CreatureDescription::CreatureDescription()
 }
 
 // AddCommanderSkills (0x10009D20) tries smaller icons in steps of two.
-int CreatureDescription::commanderSize(int count, int& columns) const
+int CreatureDescription::badgeSize(int count, int& columns) const
 {
     columns = 0;
     for (int size = Side; count > 0 && size >= 12; size -= 2) {
@@ -225,7 +225,7 @@ CreatureView::CreatureView(ViewPlace place, heroWindow& window, const RankSubjec
     window.width = Width;
     window.height = Height;
     arrange(owner && owner->playerOwner >= 0 ? owner->playerOwner : gpGame->GetLocalPlayerGamePos());
-    addSkills();
+    addBadges();
     describe();
     addExperience();
     if (place == BattleView)
@@ -233,7 +233,7 @@ CreatureView::CreatureView(ViewPlace place, heroWindow& window, const RankSubjec
     m_ready = true;
 }
 
-bool CreatureView::commander() const { return commanderUnit(m_creature); }
+bool CreatureView::figure() const { return figureUnit(m_creature); }
 
 void CreatureView::add(widget* item)
 {
@@ -320,46 +320,45 @@ void CreatureView::arrange(int player)
         }
     }
     if (!m_description) {
-        const char* text = commander() && m_subject.fighter ? m_subject.fighter->sMonInfo.special_ability
+        const char* text = figure() && m_subject.fighter ? m_subject.fighter->sMonInfo.special_ability
                                                             : akCreatureTypeTraits[m_creature].special_ability;
         m_description = new textWidget(0, 0, 0, 0, text, "tiny.fnt", font::WHITE, NO_WIDGET_ID, m_area.alignment);
         add(m_description);
     }
 }
 
-// The skills that a Commander has gained from two others stand above its text.
-void CreatureView::addSkills()
+// The badges that a rule gave to a single stack stand above its text.
+void CreatureView::addBadges()
 {
-    if (!commander())
-        return;
-    std::vector<RankAbility> skills;
-    const std::string letters = commanderExtras(m_subject.fighter, m_owner, skills);
-    if (skills.empty())
+    const std::vector<Badge>* badges = settings().commanderSkills ? badgesOf(m_subject.fighter) : NULL;
+    if (!badges || badges->empty())
         return;
     int across;
-    const int size = m_area.commanderSize(skills.size(), across);
+    const int size = m_area.badgeSize(badges->size(), across);
     if (!size)
         return;
     const int step = size + 4;
-    int shown = 0;
-    for (; shown < skills.size(); ++shown) {
-        const RankAbility& skill = skills[shown];
-        Picture* picture = new Picture(m_area.left + shown % across * step, m_area.top + shown / across * step,
-                                       CommanderSkill + shown, size);
-        if (!picture->set("dlg_npc3.def", skill.picture, skill.text, skill.hint)) {
+    std::string letters;
+    unsigned shown = 0;
+    for (; shown < badges->size(); ++shown) {
+        const Badge& badge = (*badges)[shown];
+        Picture* picture = new Picture(m_area.left + int(shown) % across * step, m_area.top + int(shown) / across * step,
+                                       BadgePicture + shown, size);
+        if (!picture->set(badge.sprite.c_str(), badge.frame, badge.text, badge.hint)) {
             delete picture;
             break;
         }
         add(picture);
+        letters += badge.letter;
     }
     if (!shown)
         return;
-    const int used = (shown - 1 + across) / across * step;
+    const int used = (int(shown) - 1 + across) / across * step;
     m_area.top += used;
     m_area.height = max(14, m_area.height - used);
-    // Change the actual label, whether supplied by the game or created here.
-    // Keep the text when a picture is missing or the brackets contain prose.
-    if (shown != skills.size() || letters.empty())
+    // The pictures take the place of the letters in brackets. Keep them when a
+    // picture is missing or the brackets contain prose.
+    if (shown != badges->size() || letters.empty())
         return;
     const std::string tag = "[" + letters + "]";
     std::string& text = m_description->Text;
@@ -373,7 +372,7 @@ void CreatureView::describe()
 {
     std::vector<RankAbility> abilities;
     std::string banner;
-    if (!commander())
+    if (!figure())
         rankAbilities(m_subject, abilities, banner);
     int count = 0;
     int i;
@@ -482,13 +481,13 @@ void CreatureView::addExperience()
     // The F1 catalogue already has the experience button before the first map
     // (0x100050D0, 0x10005CA0). Its table then has two rows of zeroes.
     RankSheet sheet;
-    if (!m_closes || (plugins() && !rankSheet(m_subject, sheet)) || (commander() && !m_subject.fighter))
+    if (!m_closes || (plugins() && !rankSheet(m_subject, sheet)) || (figure() && !m_subject.fighter))
         return;
     add(new bitmapBorder(179, ButtonTop - 1, ButtonWidth + 2, ButtonHeight + 2, NO_WIDGET_ID, "Box46x32.pcx",
                          widget::BITMAP_BORDER));
     button* open = new button(180, ButtonTop, ButtonWidth, ButtonHeight, Experience, "CrExpBut.def", 0, 1, false,
                               KEYCODE_E);
-    open->set_help_text(modText(commander() ? "eci.combat_dialog.creature_info.npc_hint"
+    open->set_help_text(modText(figure() ? "eci.combat_dialog.creature_info.npc_hint"
                                             : "eci.combat_dialog.creature_info.stack_exp_hint"), "", true);
     add(open);
 }
@@ -549,7 +548,7 @@ bool CreatureView::answer(message& msg)
     }
     rankWindow(m_subject, right);
     // The banner may have gone back to the hero.
-    if (!commander()) {
+    if (!figure()) {
         describe();
         if (widget* hint = m_window.GetWidget(Rollover))
             static_cast<textWidget*>(hint)->SetText("");

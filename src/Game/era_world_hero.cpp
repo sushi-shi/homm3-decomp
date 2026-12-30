@@ -1,4 +1,5 @@
 #include "era_machines.h"
+#include "era_before_battle.h"
 #include "era_rules.h"
 #include "era_calendar.h"
 #include "era_achievements.h"
@@ -490,6 +491,26 @@ int heroDetach(hero& self, Call& c)
             append(c, away.numTroops[slot]);
         }
     return Done;
+}
+
+int heroWinOver(hero& self, Call& c)
+{
+    armyGroup* from = findArmy(c.args[0]);
+    if (!from || from == &self.heroArmy || c.listc != armyGroup::ARMY_GROUP_SLOT_COUNT)
+        return fault(c, "another army and a count for each of its seven places");
+    bool any = false, stay = false;
+    for (int i = 0; i < c.listc; ++i) {
+        const int there = from->armies[i] == eCreatureNone ? 0 : max(0, int(from->numTroops[i]));
+        if (c.list[i] < 0 || c.list[i] > there)
+            return fault(c, "a count is larger than the troop");
+        any = any || c.list[i];
+        stay = stay || c.list[i] < there;
+    }
+    if (!any || !stay || unsigned(self.playerOwner) >= kNumPlayers)
+        return refuse(c, "somebody has to come and somebody to stay");
+    if (gpGame->IsLocalHuman(self.playerOwner) && !watching())
+        return refuse(c, "nobody is watching");
+    return winOver(self, *from, c.list, c.text) ? Done : refuse(c, "the army has no room");
 }
 
 int heroOfferTroops(hero& self, Call& c)

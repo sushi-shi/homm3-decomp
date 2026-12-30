@@ -6,8 +6,11 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 local U, trait = C.creature, C.trait
 local Guard = require("./guard_helpers")
-local Combat = require("../heroes/commander_combat")
-local Traits = require("../heroes/commanders")
+local State = require("../api/state")
+local Commanders = require("../heroes/commanders")
+local Numbers = require("../heroes/commander_numbers")
+local Battle = require("../heroes/commander_battle")
+local Sheet = require("../heroes/commander_sheet")
 
 local function tactical(e: E.Engaging, r: E.EngagingResult)
     if e.people == 0 and not e.defendingPlayer and not e.defender and e.attacker and not e.empty then r.play = true end
@@ -20,40 +23,77 @@ local powers = {
     {2, 0, 1, 9, 13, 4}, {7, 1, 6, 11, 10, 4}, {14, 5, 13, 6, 11, 3},
 }
 local symbols = "DOMNSEAIB2PRGCF"
-local function captain(e: E.GuardForce, r: E.GuardForceResult)
-    -- The seventh army slot supplies the shared record for all defenders.
-    if e.original ~= 6 then return end
-    local class = 1 + e.unit - U.paladinD
-    local week = math.clamp((e.day - 1) // 7, 1, 120)
+local talentsOf = State.side("guard.captain") -- the talents of the captain, plus 1
+local function captainOf(class: number, bits: number): Numbers.Numbers
+    local week = math.clamp((W.game.day - 1) // 7, 1, 120)
     local veteran = G.enabled("veteran_guards")
-    r.commander = true
-    local s = r.captain
+    local s = Numbers.blank()
     s.casts = 1
     s.attack = 6 + (if veteran then 4 else 2) * week
     s.defense = s.attack
     s.hp = 50 + (if veteran then 100 else 50) * week
     s.high = 9 + (if veteran then 12 else 2) * week
+    s.low = if Commanders.has(bits, Commanders.talent.maximum) then s.high else s.high // 2
     s.speed = 6 + week // 3
     s.spell = spells[class]
-    s.additional = -1
     s.power = math.min(6, 2 + week // 3)
     s.displayPower = s.power
     s.resistance = math.min(100, 3 + 2 * week)
-    s.next = Traits.nextLevel(0)
-    local info = T.guard_growth.abilities()
-    for i = 1, math.min(6, 1 + week // 3) do
-        local power = powers[class][i]
-        r.abilities = bit32.bor(r.abilities, bit32.lshift(1, power))
-        info ..= " " .. string.sub(symbols, power + 1, power + 1)
-    end
-    s.low = if Traits.has(r.abilities, Traits.talent.maximum) then s.high else s.high // 2
-    s.ranged = Traits.has(r.abilities, Traits.talent.shooting)
-    Combat.talents(r.abilities, false, false, s)
-    r.info = info
+    s.next = Commanders.nextLevel(0)
+    s.ranged = Commanders.has(bits, Commanders.talent.shooting)
+    Numbers.talents(bits, false, false, s)
+    return s
 end
 
-local function command(e: E.CommanderAction, r: E.CommanderActionResult)
-    if not G.provider("commanders") then Combat.react(e, r) end
+-- The seventh place of a creature bank can hold a captain. All creatures of
+-- that sort beside it fight with its numbers.
+local function captainIn(battle: W.Battle): W.Stack?
+    local place = battle.place
+    if battle:hero(1) or battle:player(1) or not place or Guard.encounter(place.kind, place.subtype) ~= "bank" then
+        return nil
+    end
+    for _, stack in ipairs(battle:stacks(1)) do
+        if stack.slot == 7 and stack.creature >= U.paladinD and stack.creature <= U.astralSpiritD then return stack end
+    end
+    return nil
+end
+
+local function appoint(stack: W.Stack, s: Numbers.Numbers)
+    stack.attack, stack.defense = s.attack, s.defense
+    stack.maxDamage = s.high
+    stack.minDamage = s.low
+    stack.speed, stack.health = s.speed, s.hp
+    Battle.empower(stack, s, 1)
+end
+
+local function captains(e: E.BattleSetup, _: E.BattleSetupResult)
+    local captain = captainIn(e.battle)
+    if not captain then return end
+    local class = 1 + captain.creature - U.paladinD
+    local week = math.clamp((W.game.day - 1) // 7, 1, 120)
+    local bits, info = 0, T.guard_growth.abilities()
+    for i = 1, math.min(6, 1 + week // 3) do
+        local power = powers[class][i]
+        bits = bit32.bor(bits, bit32.lshift(1, power))
+        info ..= " " .. string.sub(symbols, power + 1, power + 1)
+    end
+    talentsOf:set(1, bits + 1)
+    for _, stack in ipairs(e.battle:stacks(1)) do
+        if Commanders.figure(stack.creature) then appoint(stack, captainOf(class, bits)) end
+    end
+    captain.powers = info
+end
+
+local function inspect(e: E.Inspecting, r: E.InspectingResult)
+    local bits = talentsOf:get(1) - 1
+    if bits < 0 or e.stack.side ~= 1 or not Commanders.figure(e.stack.creature) then return end
+    local captain = captainIn(e.battle)
+    if not captain then return end
+    local class = captain.creature - U.paladinD
+    r.handled = true
+    local c = Commanders.none(class)
+    c.status, c.abilities = "alive", bits
+    Sheet.captain(c, captainOf(1 + class, bits))
 end
 
 local airShield = {
@@ -87,10 +127,6 @@ local function forces(e: E.GuardForce, r: E.GuardForceResult)
     if e.side ~= 1 or not e.neutral or e.summoned or e.stage == "round" then return end
     local kind = Guard.encounter(e.object, e.subtype)
     if kind == "other" then return end
-    if e.stage == "setup" and e.unit >= U.paladinD and e.unit <= U.astralSpiritD and kind == "bank" then
-        captain(e, r)
-        return
-    end
     if G.enabled("silence_guards") and r.casts ~= 0 and (e.stage == "placed" or e.stage == "joined") then
         if (r.spell >= 27 and r.spell <= 34) or table.find(supportSpells, r.spell) or table.find(supportCasters, e.unit) then
             r.casts = 0
@@ -142,6 +178,6 @@ local function buffs(e: E.RoundStarted, _: E.RoundStartedResult)
 end
 
 return table.freeze({
-    command = command,
+    captains = captains, inspect = inspect,
     tactical = tactical, forces = forces, buffs = buffs,
 })

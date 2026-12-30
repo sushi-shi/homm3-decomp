@@ -17,7 +17,6 @@
 #include "era.h"
 #include "era_language.h"
 #include "bridge.h"
-#include "era_commanders.h"
 #include "era_wog_text.h"
 #include "era_magic.h"
 #include "era_damage.h"
@@ -136,10 +135,7 @@ static int previewAmount(const combatManager& battle, int spell, const army* tar
     }
     if (!(traits.m_flags & SPELL_FLAG_CALIPH_SPELL)) {
         const int original = amount;
-        if (target->armyType >= eCreatureCommanderAttacker && target->armyType <= 191)
-            amount = commanderResist(target,original);
-        else
-            amount = ::modify_spell_damage(original,SpellID(spell),target->armyType);
+        amount = ::modify_spell_damage(original,SpellID(spell),target->armyType);
         amount = spellShield(target,spell,original,amount);
         if (traits.m_flags & SPELL_FLAG_DAMAGE)
             amount = spellImpact(battle, *target, spell, original, amount, false, actor ? NULL : caster, actor);

@@ -22,7 +22,6 @@
 #include "era_rematch.h"
 #include "era_editor.h"
 #include "era_window.h"
-#include "era_commanders.h"
 #include "era_before_battle.h"
 #include "era_landmarks.h"
 #include "era_actor.h"
@@ -165,41 +164,6 @@ Rematch::~Rematch()
     gConfig.QuickCombat = m_speed;
 }
 
-namespace {
-enum DecisionStage { SettleCommander = BattleResultStageSettle };
-enum CommanderFate {
-    PassCommander = BattleResultResultCommanderPass, SurviveBattle = BattleResultResultCommanderSurvive,
-    ProtectCommander = BattleResultResultCommanderProtect, LoseCommander = BattleResultResultCommanderFall
-};
-
-bool validCommander(const BattleResult& e, const BattleResultResult& r)
-{
-    if (r.commander != PassCommander &&
-        (e.stage != SettleCommander || (r.commander == SurviveBattle) != (e.survived != 0)))
-        return false;
-    for (int i = 0; i < 6; ++i)
-        if (r.credit[i] && (r.commander != SurviveBattle || e.npc.equipment[i] < 0 ||
-                           e.npc.battles[i] >= 32767))
-            return false;
-    return true;
-}
-
-void applyCommander(BattleResult& e, const BattleResultResult& r)
-{
-    e.npc.spoils = r.commander == SurviveBattle;
-    if (r.commander == LoseCommander) {
-        // Fallen veterans keep the earned bonuses of the gear they wore.
-        e.npc.status = 2;
-    } else {
-        for (int j = 0; j < 6; ++j)
-            if (r.credit[j])
-                ++e.npc.battles[j];
-    }
-    saveCommander(e.id,e.npc);
-}
-
-}
-
 BattleOutcome::BattleOutcome(int side, const hero* left, const hero* right, bool town,
                              bool simulated, bool retreated, bool surrendered)
     : m_scene(MemoryActor::forMap()), m_winner(side == 0 ? left : side == 1 ? right : NULL),
@@ -207,72 +171,6 @@ BattleOutcome::BattleOutcome(int side, const hero* left, const hero* right, bool
       m_town(town), m_simulated(simulated), m_retreated(retreated),
       m_surrendered(surrendered), m_own(false)
 {
-    m_commanders[0].id = m_commanders[1].id = -1;
-}
-
-void BattleOutcome::settleCommanders()
-{
-    for (int side = 0; side < 2; ++side) {
-        if (m_commanders[side].id >= 0 && m_scene.current() && !rematchAsked())
-            decide(SettleCommander,side);
-        m_commanders[side].id = -1;
-    }
-}
-
-void BattleOutcome::decide(int stage, int subject)
-{
-    Rematch* fight = m_simulated ? NULL : s_fight;
-    const bool owned = m_winner && unsigned(m_winner->playerOwner) < kNumPlayers;
-    const MemoryActor map = MemoryActor::forMap();
-    Listener who;
-    for (bool more = firstListener(onBattleResult, who); more; more = nextListener(who)) {
-        if (!map.current())
-            return;
-        BattleResult e = {0};
-        e.stage = stage;
-        e.subject = subject;
-        e.id = -1;
-        hero* h = NULL;
-        if (stage == SettleCommander) {
-            const Participant& p = m_commanders[subject];
-            if (unsigned(p.id) >= kNumHeroes || unsigned(p.owner) >= kNumPlayers)
-                return;
-            h = gpGame->GetHero(THeroID(p.id));
-            if (!h || h->id != p.id || h->playerOwner != p.owner ||
-                !commanderState(h,e.npc) || e.npc.status != 1 || e.npc.faction != p.faction)
-                return;
-            e.id = p.id;
-            e.survived = p.survived;
-            e.human = gpGame->IsHuman(p.owner);
-            sprintf(e.hero, "%.31s", h->name);
-        }
-        challenge(e.options);
-        e.side = m_side;
-        e.winner = m_winner ? int(m_winner->id) : -1;
-        e.loser = m_loser ? int(m_loser->id) : -1;
-        e.town = m_town;
-        e.computer = owned && !gpGame->IsHuman(m_winner->playerOwner);
-        e.simulated = m_simulated;
-        e.retreated = m_retreated;
-        e.surrendered = m_surrendered;
-        e.own = m_own;
-        e.attempt = fight ? fight->m_attempt : 1;
-        BattleMemory cells(who, e.left, e.right);
-        BattleResultResult r = {{{0}}};
-        if (!emitOne(who, e, r))
-            continue;
-        if (!validCommander(e,r)) {
-            rejectRequest(who, "invalid battle result");
-            continue;
-        }
-        if (!cells.prepare(r.left, r.right))
-            continue;
-        cells.commit();
-        if (r.commander != PassCommander) {
-            applyCommander(e,r);
-            return;
-        }
-    }
 }
 
 int BattleOutcome::casualties()

@@ -269,7 +269,7 @@ static void readiness(combatManager& b, const army& actor, BattleAction& e)
     BattleReadiness& options = e.options;
     if (unsigned(actor.group) < 2 && b.Heroes[actor.group] && officerStack(actor.group) == &actor) {
         options.commander = officerState(actor.group, options.officer);
-        options.heals = commanderHeals(&actor);
+        options.heals = officerHeals(&actor);
     }
     options.revivable = canRaise(b, actor);
     if (e.stage == ActivateStack)

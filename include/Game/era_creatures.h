@@ -31,7 +31,7 @@ inline bool unitAvailable(int id)
          akCreatureTypeTraits[id].m_name != NULL && akCreatureTypeTraits[id].hitPoints > 0));
 }
 
-inline bool commanderUnit(int id)
+inline bool figureUnit(int id)
 {
     return id >= eCreatureCommanderAttacker && id < eCreatureCommanderDefender + kNumTownTypes;
 }

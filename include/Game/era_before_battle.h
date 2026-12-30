@@ -1,5 +1,6 @@
 #ifndef HOMM3_ERA_BEFORE_BATTLE_H
 #define HOMM3_ERA_BEFORE_BATTLE_H
+#include <string>
 #include "fixed_ints.h"
 #include "era_battle_memory.h"
 #include "era_actor.h"
@@ -70,32 +71,23 @@ class BattlePreparation {
     struct Loan {
         int id, owner, stats[4], mana;
     } m_loan[2];
-    struct Reserve {
-        int id, owner, type[7], count[7];
-    } m_reserve[2];
     BattlePreparation* m_outer;
     LandmarkBattle* m_frame;
     MonsterEncounter* m_monsters;
     static BattlePreparation* s_current;
     friend bool unseenBattle();
-    friend void tellAbsent(combatManager& battle);
-    friend void welcomeBack(int winner);
-    bool transfer(const Listener& listener, const BattlePrepare& e, const BattlePrepareResult& r,
-                  hero& actor, hero* rival, armyGroup& own, armyGroup& enemy, bool reserve);
     const int m_quick, m_spells, m_attacker, m_defender;
     bool m_chosen, m_full;
     int m_shortcut, m_attempt;
 
     BattlePreparation(const BattlePreparation&);
     void operator=(const BattlePreparation&);
-    void phase(int stage, const hero* left, const hero* right, armyGroup* a, armyGroup* b);
+    void phase(int stage, const hero* left, const hero* right);
     void engage(const hero* left, const hero* right, const armyGroup* a, const armyGroup* b);
 
 public:
     BattlePreparation(const hero* left, int defender, MonsterEncounter* monsters = 0);
     ~BattlePreparation();
-    void supplies(const hero* left, const hero* right, armyGroup* a, armyGroup* b);
-    void reserves(const hero* left, const hero* right, armyGroup* a, armyGroup* b);
     void route(const hero* left, const hero* right, armyGroup* a, armyGroup* b);
     bool fullBattle() const { return m_full; }
     int shortcut() const { return m_shortcut; }
@@ -107,5 +99,10 @@ public:
     void retry();
 };
 bool unseenBattle();
+// The heading of the window for creatures that a rule lets join, given out once.
+std::string guestHeading();
+// Part of an army comes over to a hero, as many of each place as "counts"
+// tells. A person makes room in a window and can leave some behind.
+bool winOver(hero& who, armyGroup& from, const int* counts, const char* heading);
 }
 #endif

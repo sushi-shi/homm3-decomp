@@ -229,7 +229,7 @@
     "undead", "manyHeads", "fireball", "fallen", "summoned", "clone",
     "morale", "waiting", "done", "defending", "noBody", "red",
     "grey", "dragon", "fearless", "fearsome", "reborn", "farShot", "overWalls", "closeShot", "charge", "cheerful",
-    "shelter", "returns"
+    "shelter", "returns", "revivable", "unique"
   ],
   "Track": [
     "experience", "level", "credit", "practice", "attack", "defense",

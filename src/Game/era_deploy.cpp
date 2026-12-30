@@ -29,10 +29,9 @@ namespace Era {
 
 namespace {
 enum Stage {
-    FormationStage = BattleDeployStageFormation, CommanderStage = BattleDeployStageCommander,
-    RescueStage = BattleDeployStageRescue, OpeningStage = BattleDeployStageOpening,
-    FieldStage = BattleDeployStageField, OpenedStage = BattleDeployStageOpened,
-    ReinforceStage = BattleDeployStageReinforce
+    FormationStage = BattleDeployStageFormation, RescueStage = BattleDeployStageRescue,
+    OpeningStage = BattleDeployStageOpening, FieldStage = BattleDeployStageField,
+    OpenedStage = BattleDeployStageOpened, ReinforceStage = BattleDeployStageReinforce
 };
 enum { Slots = combatManager::MAX_COMBAT_ARMIES + 1 };
 
@@ -241,10 +240,8 @@ bool accept(BattleDeploy& e, const BattleDeployResult& r, combatManager* battle)
     int i;
     for (i = 0; i < 14 && !r.positions[i]; ++i) {}
     const bool positions = i < 14;
-    const bool commander = r.commanderHex || r.support || r.number;
     const bool rescue = r.groups || r.rescueHex;
-    if ((positions && e.stage != FormationStage) || (commander && e.stage != CommanderStage) ||
-        (rescue && e.stage != RescueStage))
+    if ((positions && e.stage != FormationStage) || (rescue && e.stage != RescueStage))
         return false;
     // Each listener sees the preceding accepted ranks. Check both sides
     // before applying a single edit, even for an otherwise valid layout.
@@ -267,16 +264,6 @@ bool accept(BattleDeploy& e, const BattleDeployResult& r, combatManager* battle)
         for (i = 0; i < 14; ++i)
             if (r.positions[i])
                 e.slots[i].hex = r.positions[i];
-    } else if (commander) {
-        if ((r.commanderHex && e.blocked[r.commanderHex]) || (r.support != 0) != (r.number != 0) ||
-            (r.support && e.limit && (e.surrounded || r.number > e.limit)))
-            return false;
-        if (r.commanderHex)
-            e.commanderHex = r.commanderHex;
-        if (r.support) {
-            e.support = r.support;
-            e.number = r.number;
-        }
     } else if (rescue) {
         if ((r.groups && (r.groups > e.enemies || e.enemies % r.groups)) ||
             (r.rescueHex && combatManager::InInvisibleColumn(r.rescueHex)))
@@ -321,7 +308,6 @@ BattleSkills::BattleSkills(hero* left, hero* right)
         return;
     BattleDeploy e = {0};
     e.stage = OpeningStage;
-    e.side = e.hero = -1;
     int side;
     for (side = 0; side < 2; ++side)
         describeLeader(m_owner[side], e.leaders[side]);
@@ -388,7 +374,6 @@ OpeningFormation::OpeningFormation(const combatManager& battle, bool surrounded)
         { 0, 1, 2, 3, 4, 5, 6 }
     };
     BattleDeploy e = {0};
-    e.side = e.hero = -1;
     e.stage = FormationStage;
     int side;
     for (side = 0; side < 2; ++side) {
@@ -434,22 +419,12 @@ OpeningFormation::OpeningFormation(const combatManager& battle, bool surrounded)
         hex[j] = e.slots[j].hex;
 }
 
-void commanderDeployment(BattleDeploy& e, const combatManager& battle, int side, bool bank)
-{
-    e.stage = CommanderStage;
-    e.side = side;
-    e.hero = battle.Heroes[side]->id;
-    board(e, battle, bank);
-    deploy(e);
-}
-
 void fieldDeployment(combatManager& battle)
 {
     if (!handles(onBattleDeploy))
         return;
     BattleDeploy e = {0};
     e.stage = FieldStage;
-    e.side = e.hero = -1;
     deploy(e, &battle);
 }
 
@@ -459,7 +434,6 @@ void reinforce(combatManager& battle)
     if (!BattlePreparation::wandering(e.encounter))
         return;
     e.stage = ReinforceStage;
-    e.side = e.hero = -1;
     challenge(e.options);
     int i;
     for (i = 0; i < 112; ++i)
@@ -476,7 +450,6 @@ void openedDeployment(const combatManager& battle)
         return;
     BattleDeploy e = {0};
     e.stage = OpenedStage;
-    e.side = e.hero = -1;
     describeLeaders(e, battle);
     deploy(e);
 }
@@ -484,7 +457,6 @@ void openedDeployment(const combatManager& battle)
 void rescueDeployment(BattleDeploy& e)
 {
     e.stage = RescueStage;
-    e.side = e.hero = -1;
     e.groups = 1;
     deploy(e);
 }

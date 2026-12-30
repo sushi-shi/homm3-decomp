@@ -183,7 +183,7 @@ static bool examine(const WorldOrder& order, const hero& who, const Wallet& wall
                     label = GetArmyName(TCreatureType(e.id), e.amount);
                 } else if (e.op == Advance) {
                     static const char* const tracks[Tracks] = {
-                        "experience", "levels", "companion credits", "practice",
+                        "experience", "levels", "credits", "practice",
                         "Attack", "Defense", "Spell Power", "Knowledge"
                     };
                     reward += __int64(e.amount) * (e.id == Xp ? 1 : 1000);
@@ -336,7 +336,7 @@ static void finish(int binding, int encounter, int player, THeroID id, const typ
     std::vector<Call> calls;
     for (unsigned i = 0; i < api->triggerCount; ++i) {
         const Trigger& t = api->triggers[i];
-        if (t.source != EncounterEnd || (!present && (t.owner == Hero || t.owner == Companion)) ||
+        if (t.source != EncounterEnd || (!present && t.owner == Hero) ||
             !eligible(t, view))
             continue;
         if (species >= 0) {

@@ -15,7 +15,7 @@
 #include "era_options.h"
 #include "era_machines.h"
 #include "era_maps.h"
-#include "era_commanders.h"
+#include "era_before_battle.h"
 #include "era_calendar.h"
 #include "era_input.h"
 #include "era_buttons.h"
@@ -3462,7 +3462,7 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
     std::string title;
     is_join_dialog = true;
     if (leaveGuards) {
-        title = Era::guestTitle();
+        title = Era::guestHeading();
         if (title.empty())
             title = (*GameText)[GENERAL_TEXT_LEAVE_GUARDS];
     } else {

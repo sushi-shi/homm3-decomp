@@ -9,7 +9,6 @@
 #include "era_options.h"
 #include "era_spies.h"
 #include "era_skills.h"
-#include "era_commanders.h"
 
 #include <algorithm>
 #include <stdlib.h>
@@ -669,7 +668,7 @@ void town::initialize_hordes()
 
 i32 town::HasGarrison()
 {
-    return occupyingHero >= 0 || get_army().HasCreatures() || Era::commanderGuards(garrisonHero);
+    return occupyingHero >= 0 || get_army().HasCreatures() || Era::companyWorth(garrisonHero) > 0;
 }
 
 void town::GiveSpells(hero* forceHero) const

@@ -600,6 +600,10 @@ command("Hero", "townPortal", [("town", Ref("Town", optional=True))],
         "A person chooses the town unless one is given. False if nobody travelled.")
 command("Hero", "offerTroops", [("creature", INT), ("count", INT)],
         "Creatures ask to join. A person makes room for them in a dialog, the computer decides itself.")
+command("Hero", "winOver", [("army", Ref("Army")), ("counts", List(INT)), ("text", TEXT)],
+        "Let a part of another army come over, as many of each of its seven places as `counts` tells. A person makes room "
+        "in a window with the text above it and can leave some behind. Refused if nobody would stay, and for a computer "
+        "without room.")
 command("Hero", "teleport", [("square", Ref("Square"))],
         "Put the hero on another square, as a spell does. Refused if nobody can stand there.")
 query("Hero", "distance", [("square", Ref("Square"))], INT,
@@ -1053,6 +1057,14 @@ command("Stack", "dispel", [("spell", INT)], "Take a spell off it. Refused if it
 command("Stack", "change", [("stat", INT), ("amount", INT), ("rounds", INT)],
         "Add to a stat of the catalog for some rounds, this one included, or for the battle with 0.")
 command("Stack", "mark", [("trait", INT), ("on", BOOL)], "Give it a trait or take it away for this battle.")
+# Beside what its kind can do, a stack can cast one spell by order, as often as
+# `casts` tells.
+var("Stack", "spell", INT, "The spell that a rule lets it cast by order, -1 for none.")
+var("Stack", "spellRank", INT, "The rank of that spell, 0 to 3 expert.")
+var("Stack", "spellPower", INT, "The spell power of that spell.")
+command("Stack", "badge", [("sprite", TEXT), ("frame", INT), ("words", List(TEXT))],
+        "Show a small picture above its `powers` in the creature window: a frame of a .def file with a hint and an "
+        "explanation. A third text is the letter that stands for it in brackets in `powers`, and goes when the picture shows.")
 command("Stack", "cast", [("spell", INT), ("hex", INT), ("rank", INT), ("power", INT)],
         "It casts a spell at a hex, outside its own turn. False if the target is missing, immune or resists.")
 command("Stack", "trap", [("spell", INT), ("hex", INT)],

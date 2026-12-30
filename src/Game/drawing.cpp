@@ -1,5 +1,6 @@
 #include <string.h>
 
+#include "era_gifts.h"
 #include "era.h"
 #include "era_rule_battle.h"
 #include "era_language.h"
@@ -54,10 +55,10 @@ static void get_creature_spell_message(char* buffer,
 
     army* targetArmy;
     i32 currentSide = current_army->get_controlling_side();
-    // "game bug fixes extended.dll" (0x492A56): the Santa Gremlin and the commanders
+    // "game bug fixes extended.dll" (0x492A56): the Santa Gremlin and the figures
     // speak of their spell as the Faerie Dragon does.
     const bool names = current_army->armyType == eCreatureSantaGremlin
-        || Era::commanderUnit(current_army->armyType);
+        || Era::givenSpell(*current_army) >= 0;
     switch (names ? eCreatureFaerieDragon : current_army->armyType) {
     case eCreatureArchangel:
     case eCreatureSupremeArchangel:

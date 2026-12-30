@@ -122,14 +122,7 @@ void born(const army& occupant)
 bool permanent(const army& a)
 {
     return unsigned(a.origPos) < ArmySize && !a.Is(creatureSummoned | creatureClone | creatureSiegeWeapon)
-           && !commanderUnit(a.armyType);
-}
-
-bool companion(const army& a)
-{
-    const Attempt* battle = attempt();
-    return battle && unsigned(a.group) < 2 && battle->companion[a.group] &&
-        battle->companion[a.group] == stackGeneration(a);
+           && !figureUnit(a.armyType);
 }
 
 const hero* leader(const combatManager& board, const army* bearer)
@@ -145,8 +138,6 @@ bool onField(const Trigger& t, const army* bearer, const army* other)
     if (t.encounter >= 0 && t.encounter != encounter())
         return false;
     if (t.creature >= 0 && (!bearer || t.creature != bearer->armyType))
-        return false;
-    if (t.companion && (!bearer || !companion(*bearer)))
         return false;
     if (t.permanent && (!bearer || !permanent(*bearer)))
         return false;
@@ -177,7 +168,7 @@ bool attach(std::vector<Call>& calls, int index, const hero* h, const army* bear
                 return false;
         }
         break;
-    case Hero: case Companion:
+    case Hero:
         if (!present)
             return false;
         break;
@@ -221,7 +212,7 @@ bool tactical(const hero* h, const armyGroup* army)
     const Api* api = active();
     Facts view = {0};
     const bool present = h && snapshotHero(*h, view);
-    if ((present && companions()) || modified(army))
+    if (modified(army))
         return true;
     for (unsigned i = 0; i < api->triggerCount; ++i) {
         const Trigger& t = api->triggers[i];
