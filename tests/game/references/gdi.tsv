@@ -1,0 +1,47 @@
+# Approved references of the gdi suite: file, SHA-256 and, for
+# a picture, the screen format the hash covers (tools/gametest.py).
+
+1024x768-16-2x-sharper/window/full-screen.screen.png	a5ed38e40a606fecf5179fe3e37d259202c9a0768ce29e041d6066b5c88ebccd	1600x1200 32 ff0000 ff00 ff
+1024x768-16-2x-sharper/window/in-window.screen.png	a37e2bbed2f4b18f6e8d0001a8bdb0df3becdae64aea44e7966c70897c410718	1600x1200 32 ff0000 ff00 ff
+1024x768-16-2x-sharper/window/main-menu.screen.png	47b18a7a9917cd4cc5a0cc4311c70091e270a077334651a8ea85d0bc7858806f	1600x1200 32 ff0000 ff00 ff
+1024x768-16-2x-sharper/window/new-game.png	f77990dc34ab82090bf9280002aaaf884836faa8111ed36f40b94f05571d6af1	1024x768 16 f800 7e0 1f
+1024x768-16-2x-sharper/window/new-game.screen.png	a5ed38e40a606fecf5179fe3e37d259202c9a0768ce29e041d6066b5c88ebccd	1600x1200 32 ff0000 ff00 ff
+1024x768-16-3x-sharper/window/full-screen.screen.png	0c0d7a5a5afc7cd9a2e9954b88f5e2971d869de3360c28646b6c9a223d1b1a35	1600x1200 32 ff0000 ff00 ff
+1024x768-16-3x-sharper/window/in-window.screen.png	a37e2bbed2f4b18f6e8d0001a8bdb0df3becdae64aea44e7966c70897c410718	1600x1200 32 ff0000 ff00 ff
+1024x768-16-3x-sharper/window/main-menu.screen.png	c9344806ffe46711dbd35fed7e588b1e6f8be12fabb096b785e5e47eed59f9e2	1600x1200 32 ff0000 ff00 ff
+1024x768-16-3x-sharper/window/new-game.png	f77990dc34ab82090bf9280002aaaf884836faa8111ed36f40b94f05571d6af1	1024x768 16 f800 7e0 1f
+1024x768-16-3x-sharper/window/new-game.screen.png	0c0d7a5a5afc7cd9a2e9954b88f5e2971d869de3360c28646b6c9a223d1b1a35	1600x1200 32 ff0000 ff00 ff
+1024x768-16-bilinear/window/full-screen.screen.png	b27efd4cd94cf6f1dc1a16a4e453bbcfebfd2a7afc2875d52272e07da2de501e	1600x1200 32 ff0000 ff00 ff
+1024x768-16-bilinear/window/in-window.screen.png	a37e2bbed2f4b18f6e8d0001a8bdb0df3becdae64aea44e7966c70897c410718	1600x1200 32 ff0000 ff00 ff
+1024x768-16-bilinear/window/main-menu.screen.png	2db1b27e1a01cbd4a30894710de26827b2f82c97ae2e7e16fb750e9eebdbf4ba	1600x1200 32 ff0000 ff00 ff
+1024x768-16-bilinear/window/new-game.png	f77990dc34ab82090bf9280002aaaf884836faa8111ed36f40b94f05571d6af1	1024x768 16 f800 7e0 1f
+1024x768-16-bilinear/window/new-game.screen.png	b27efd4cd94cf6f1dc1a16a4e453bbcfebfd2a7afc2875d52272e07da2de501e	1600x1200 32 ff0000 ff00 ff
+1024x768-16-mode1/window/full-screen.screen.png	0a180f39d6725ed61e704be515192047b0e0aa18578fc7651cfaab43e016e630	1024x768 32 ff0000 ff00 ff
+1024x768-16-mode1/window/in-window.screen.png	04b845d2ca7dafcd526e7fb3095e3ef1b3ef04781d9104d6546fd2cbe8cffff2	1024x768 32 ff0000 ff00 ff
+1024x768-16-mode1/window/main-menu.screen.png	9b04f7dc3879a702b652d605462f9d637df55732e2b835780219fc4e227e764a	1024x768 32 ff0000 ff00 ff
+1024x768-16-mode1/window/new-game.png	f77990dc34ab82090bf9280002aaaf884836faa8111ed36f40b94f05571d6af1	1024x768 16 f800 7e0 1f
+1024x768-16-mode1/window/new-game.screen.png	0a180f39d6725ed61e704be515192047b0e0aa18578fc7651cfaab43e016e630	1024x768 32 ff0000 ff00 ff
+1024x768-16-sharper/window/full-screen.screen.png	b9fa9698a5c098e2a29277a0bf1bbb960090761b37230069c1f9c1001f532847	1600x1200 32 ff0000 ff00 ff
+1024x768-16-sharper/window/in-window.screen.png	a37e2bbed2f4b18f6e8d0001a8bdb0df3becdae64aea44e7966c70897c410718	1600x1200 32 ff0000 ff00 ff
+1024x768-16-sharper/window/main-menu.screen.png	84c1de251464ff1f48b15c3573618a1dc1473bcca3dd25739756491b69cc7e02	1600x1200 32 ff0000 ff00 ff
+1024x768-16-sharper/window/new-game.png	f77990dc34ab82090bf9280002aaaf884836faa8111ed36f40b94f05571d6af1	1024x768 16 f800 7e0 1f
+1024x768-16-sharper/window/new-game.screen.png	b9fa9698a5c098e2a29277a0bf1bbb960090761b37230069c1f9c1001f532847	1600x1200 32 ff0000 ff00 ff
+1024x768-32-filters/gdi-filters/filter-0.screen.png	a56ccc2adbb7ca5e21618c3950744dd6f5b51983222863af56bc3b1b31cc2cb7	1600x1200 32 ff0000 ff00 ff
+1024x768-32-filters/gdi-filters/filter-1.screen.png	e58da16f1b40a3813eb8585827c7f6cc8928d62aa4e80b3100abf98f61ef4490	1600x1200 32 ff0000 ff00 ff
+1024x768-32-filters/gdi-filters/filter-2.screen.png	429efb3843ee38a5d3aa3d20fac26f3c6472ff6943ec59f6d52ee07522fa5710	1600x1200 32 ff0000 ff00 ff
+1024x768-32-filters/gdi-filters/filter-3.screen.png	fe3e1fdee5c81d1774cb4d79cc178af881eed55725c41808949f634cb7ab6d0b	1600x1200 32 ff0000 ff00 ff
+1024x768-32-filters/gdi-filters/filter-4.screen.png	433ac16fc5008a2e997fac41c1bbf253a00d272404a2bc6d404c64f4539f5558	1600x1200 32 ff0000 ff00 ff
+1024x768-32-filters/gdi-filters/filter-5.screen.png	7385b9e96eeff68855275aba676ef07ee462ce84ff65b406c713868cda9b52b2	1600x1200 32 ff0000 ff00 ff
+1024x768-32-filters/gdi-filters/filter-6.screen.png	a56ccc2adbb7ca5e21618c3950744dd6f5b51983222863af56bc3b1b31cc2cb7	1600x1200 32 ff0000 ff00 ff
+1024x768-32/window/full-screen.screen.png	48ea94c3d9507ad856d792bd83dea6398f06dcb492a61b50b8fd73a5d1eccc6d	1600x1200 32 ff0000 ff00 ff
+1024x768-32/window/in-window.screen.png	bef709164438b5968fff262f15624d2ae3e1c077e2e10f14110728d0dd5069c1	1600x1200 32 ff0000 ff00 ff
+1024x768-32/window/main-menu.screen.png	429efb3843ee38a5d3aa3d20fac26f3c6472ff6943ec59f6d52ee07522fa5710	1600x1200 32 ff0000 ff00 ff
+1024x768-32/window/new-game.png	32709a8c2e82bf91eb8429038d425695202b0da1ef44487614296e8e3d7aa963	1024x768 32 ff0000 ff00 ff
+1024x768-32/window/new-game.screen.png	48ea94c3d9507ad856d792bd83dea6398f06dcb492a61b50b8fd73a5d1eccc6d	1600x1200 32 ff0000 ff00 ff
+800x600-32-filters/gdi-filters/filter-0.screen.png	0562f108e8c1bbe66361c44bf5a54a166e949b33b51cc5b0ff7f1f549f089b48	1200x900 32 ff0000 ff00 ff
+800x600-32-filters/gdi-filters/filter-1.screen.png	4c94e1b27c29ff60c2285f989942b35a4493d71ee495c8f60b39a6553957f68b	1200x900 32 ff0000 ff00 ff
+800x600-32-filters/gdi-filters/filter-2.screen.png	0977ac931eeab21f10c734543feebc94f72c05f26c5c96629539367d2beae348	1200x900 32 ff0000 ff00 ff
+800x600-32-filters/gdi-filters/filter-3.screen.png	80ae40774d843410d55616e8b4ad90ea54b212f015d9eebb43391607e822f0a2	1200x900 32 ff0000 ff00 ff
+800x600-32-filters/gdi-filters/filter-4.screen.png	36ee3f1281844ec3a18b395481dae12412f5cf13a0b89e8eca31cfac6f12b3e6	1200x900 32 ff0000 ff00 ff
+800x600-32-filters/gdi-filters/filter-5.screen.png	e3c9a8c5ececec3cb7b470907687e5a4a1a7449dcaa48c36f2b96efed5e630a1	1200x900 32 ff0000 ff00 ff
+800x600-32-filters/gdi-filters/filter-6.screen.png	0562f108e8c1bbe66361c44bf5a54a166e949b33b51cc5b0ff7f1f549f089b48	1200x900 32 ff0000 ff00 ff
