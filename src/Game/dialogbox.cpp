@@ -248,8 +248,9 @@ textWidget* AddStatusLine(heroWindow& window, i32 x, i32 y, i32 width, i32 id)
 // A 256-pixel texture under the corners and sides of a frame sprite, whose
 // pieces are edge pixels square. The pieces of a side are laid from its
 // far corner back, so that on a side that is not a multiple of their size
-// the first corner overlaps the last piece. The corners are drawn last and overlap on a box smaller than two frame
-// pieces. With NO_PLAYER the frame keeps the sprite's colours.
+// the first corner overlaps the last piece. The corners are drawn last
+// and overlap on a box smaller than two frame pieces. With NO_PLAYER the
+// frame keeps the sprite's colours.
 static void AddBox(std::vector<widget*>& widgets, i32 boxWidth, i32 boxHeight,
                    i32 firstId, const char* texture, const char* sprite,
                    i32 edge, i32 player, bool barBelow)
