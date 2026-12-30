@@ -1280,6 +1280,8 @@ public:
         COLUMN_PITCH = CREATURE_WIDTH + COLUMN_GAP,
         HALF_COLUMN = CREATURE_WIDTH / 2,
         COLUMNS_Y = 64,
+        // The height of the frame's picture, BuyAllBk.pcx (102 x 270).
+        COLUMN_FRAME_HEIGHT = 270,
         NUMBERS_Y = 195,
         NUMBERS_HEIGHT = 24,
         LIMIT_BUTTONS_Y = 241,
@@ -1460,7 +1462,7 @@ void TRecruitAllWindow::AddLevelWidgets(i32 level, i32 columnX)
     TLevel& entry = m_level[level];
     std::vector<widget*> added;
     added.push_back(new bitmapBorder(
-        columnX - 1, COLUMNS_Y - 1, CREATURE_WIDTH + 2, 300,
+        columnX - 1, COLUMNS_Y - 1, CREATURE_WIDTH + 2, COLUMN_FRAME_HEIGHT,
         RECRUIT_ALL_FRAME_0_ID + level, "BuyAllBk.pcx", widget::BITMAP_BORDER));
     added.push_back(new bitmapBorder(
         columnX, COLUMNS_Y, CREATURE_WIDTH, CREATURE_HEIGHT,
