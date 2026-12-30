@@ -127,7 +127,7 @@ local function inspire(hero: W.Hero)
 end
 
 local function serve(hero: W.Hero, player: W.Player)
-    local factor = if worn(hero, a.surcoatOfCounterpoise) then 2 else 1
+    local factor: C.Amount = if worn(hero, a.surcoatOfCounterpoise) then 2 else 1
     local here = hero.square
     Gifts.recruit(hero, factor)
     if worn(hero, a.deadMansBoots) and hero.packRoom > 0 and hero:packed(a.deadMansBoots) == 0 then

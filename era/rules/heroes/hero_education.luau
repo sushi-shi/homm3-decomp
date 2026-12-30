@@ -68,7 +68,9 @@ end
 local function extend(id: C.Skill, note: (rank: C.Mastery) -> string)
     local lesson = W.game:skill(id)
     if not lesson then return end
-    for rank: C.Mastery = C.mastery.basic, C.mastery.expert do lesson:setText(rank, lesson:text(rank) .. "\n" .. note(rank)) end
+    for rank: C.Mastery = C.mastery.basic, C.mastery.expert do
+        lesson:setText(rank, lesson:text(rank) .. "\n" .. note(rank))
+    end
 end
 
 local function tutoringText(_: E.Configuring, _r: E.ConfiguringResult)
@@ -85,7 +87,7 @@ end
 local function candidates(hero: W.Hero, rank: C.Mastery, wisdom: C.Mastery): {C.Spell}
     local highest = math.min(studyLimit(rank), wisdom + 2)
     local pool: {C.Spell} = {}
-    local id = spell.summonBoat
+    local id = spell.first
     local s = W.game:spell(id)
     while s do
         if s.level >= 1 and s.level <= highest and id ~= spell.titansLightningBolt and not s.banned and not hero:knows(id) then

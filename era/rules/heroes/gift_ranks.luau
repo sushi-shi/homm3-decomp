@@ -6,7 +6,7 @@ local C = require("../api/catalog")
 local W = require("../api/world")
 
 local function rank(hero: W.Hero, skill: C.Skill): C.Mastery
-    return if W.game.rules.skillRanks > 3 then hero:skill(skill) else hero:rank(skill)
+    return if W.game.rules.skillRanks > C.mastery.expert then hero:skill(skill) else hero:rank(skill)
 end
 
 return table.freeze({rank = rank})

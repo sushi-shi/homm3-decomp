@@ -6,17 +6,17 @@ local T = require("../api/text")
 local W = require("../api/world")
 local Inventory = require("./relic_inventory")
 
-local a, m = C.item, C.creature
+local a, m, gift = C.item, C.creature, Inventory.gift
 local text = T.artifact_boost
 local maxStack = 2147483647
 local maxRecruits = 32767 -- The army join decision receives a signed short.
 type Company = { relic: C.Item, unit: C.Creature, count: number, mask: number } -- its bit of `Inventory.gift`
 local companies: {Company} = {
-    { relic = a.birdOfPerception, unit = m.royalGriffin, count = 6, mask = bit32.lshift(1, 7) },
-    { relic = a.sphereOfPermanence, unit = m.bronzeGorgon, count = 1, mask = bit32.lshift(1, 8) },
-    { relic = a.orbOfVulnerability, unit = m.archMage, count = 1, mask = bit32.lshift(1, 9) },
-    { relic = a.pendantOfLife, unit = m.sprite, count = 24, mask = bit32.lshift(1, 10) },
-    { relic = a.pendantOfDeath, unit = m.zombieLord, count = 12, mask = bit32.lshift(1, 11) },
+    { relic = a.birdOfPerception, unit = m.royalGriffin, count = 6, mask = bit32.lshift(1, gift.royalGriffins) },
+    { relic = a.sphereOfPermanence, unit = m.bronzeGorgon, count = 1, mask = bit32.lshift(1, gift.bronzeGorgons) },
+    { relic = a.orbOfVulnerability, unit = m.archMage, count = 1, mask = bit32.lshift(1, gift.archMages) },
+    { relic = a.pendantOfLife, unit = m.sprite, count = 24, mask = bit32.lshift(1, gift.sprites) },
+    { relic = a.pendantOfDeath, unit = m.zombieLord, count = 12, mask = bit32.lshift(1, gift.zombieLords) },
 }
 
 local function recruitment(e: E.Clicked, r: E.ClickedResult)
@@ -31,7 +31,7 @@ end
 local function companySize(company: Company, wisdom: C.Mastery, defense: number): number
     if company.unit ~= m.archMage and company.unit ~= m.bronzeGorgon then return company.count end
     return G.measure("growth", company.count, {
-        rank = if company.unit == m.archMage then wisdom else 0,
+        rank = if company.unit == m.archMage then wisdom else C.mastery.none,
         level = if company.unit == m.bronzeGorgon and defense > 0 and defense <= 249 then defense else 0,
         high = maxRecruits, creature = company.unit, quantity = company.count,
     })

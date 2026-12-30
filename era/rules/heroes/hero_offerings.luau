@@ -131,7 +131,8 @@ local function giveUp(hero: W.Hero, rate: number)
     for _, piece in ipairs(hero.pack) do
         local id = piece.artifact
         local artifact = W.game:artifact(id)
-        if not artifact or id <= item.firstAidTent or artifact.quality > C.quality.minor or artifact.set >= 0 or artifact.part >= 0
+        if not artifact or id <= item.firstAidTent or artifact.quality > C.quality.minor
+            or artifact.set >= 0 or artifact.part >= 0
             or (id >= item.axeOfSmashing and id < item.crimsonShieldOfRetribution) or id > item.gateKey then
             continue
         end

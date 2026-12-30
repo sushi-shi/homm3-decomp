@@ -7,7 +7,7 @@ local W = require("../api/world")
 local Inventory = require("./relic_inventory")
 
 local a, m, spell = C.item, C.creature, Inventory.spell
-local keepSkeletons = bit32.lshift(1, 6)
+local keepSkeletons = bit32.lshift(1, Inventory.gift.skeletonWarriors)
 local promotions = {
     { relic = a.deadMansBoots, unit = m.skeleton, upgrade = m.skeletonWarrior, undead = true },
     { relic = a.vampiresCowl, unit = m.vampire, upgrade = m.nosferatu, undead = true },
@@ -73,6 +73,7 @@ local function regalia(e: E.HeroNumber, r: E.HeroNumberResult)
         r.value = math.min(C.mastery.expert, r.value + points)
     elseif points == 3 then
         -- An army beyond counting stays beyond counting.
+        -- bare number: these are strengths of an army
         r.value = if r.value < 0 then 2147483647 else math.min(2147483647, 3 * r.value)
     end
 end

@@ -8,6 +8,10 @@ local W = require("../api/world")
 local words = T.cards_of_prophecy
 
 local faces = table.freeze({words.invertedAce, words.ace, words.page, words.knight, words.queen, words.king})
+-- The suits by the primary skill that each one adds to, one more than the
+-- number of the skill. All lists of this file go by them.
+export type Suit = number
+local suit = table.freeze({attack = 1, defense = 2, power = 3, knowledge = 4})
 local suits = table.freeze({words.swords, words.pentacles, words.wands, words.cups})
 local inverted = table.freeze({words.emperor, words.empress, words.magician, words.hermit})
 
@@ -28,12 +32,12 @@ local tarot = table.freeze({
 -- whose values happen to coincide. Keep Power and Knowledge positive.
 local function shuffled(initial: {number}): {number}
     local choices: {{number}} = {}
-    for attack = 1, 4 do
-        for defense = 1, 4 do
+    for attack: Suit = suit.attack, suit.knowledge do
+        for defense: Suit = suit.attack, suit.knowledge do
             if defense == attack then continue end
-            for power = 1, 4 do
+            for power: Suit = suit.attack, suit.knowledge do
                 if power == attack or power == defense then continue end
-                if attack == 1 and defense == 2 and power == 3 then continue end
+                if attack == suit.attack and defense == suit.defense and power == suit.power then continue end
                 local knowledge = 10 - attack - defense - power
                 if initial[power] < 1 or initial[knowledge] < 1 then continue end
                 table.insert(choices, {initial[attack], initial[defense], initial[power], initial[knowledge]})
@@ -43,28 +47,29 @@ local function shuffled(initial: {number}): {number}
     return choices[1 + G.roll(0, #choices - 1)]
 end
 
-local function minimum(stat: number): number
-    return if stat >= 3 then 1 else 0
+local function minimum(stat: Suit): number
+    return if stat >= suit.power then 1 else 0
 end
 
 local function project(initial: {number}, limit: number, draw: Tarot): ({number}, string)
     local result = table.clone(initial)
     if draw < tarot.hierophant then
-        local stat = draw % 4 + 1
+        local stat: Suit = draw % 4 + 1
         local face = draw // 4
         result[stat] = G.measure("power", initial[stat], {rank = face, low = minimum(stat), high = limit})
         return result, words.suit({face = faces[face + 1](), suit = suits[stat]()})
     elseif draw == tarot.hierophant then
-        local average = (initial[1] + initial[2] + initial[3] + initial[4] + 3) // 4
+        local average = (initial[suit.attack] + initial[suit.defense] + initial[suit.power]
+            + initial[suit.knowledge] + 3) // 4
         return {average, average, average, average}, words.hierophant()
     elseif draw == tarot.fool then
         return shuffled(initial), words.fool()
     end
 
-    local sacrificed = draw - 26 + 1
+    local sacrificed: Suit = draw - tarot.emperor + 1
     local floor = minimum(sacrificed)
     local share = G.measure("reward", initial[sacrificed] - floor, {high = limit})
-    for stat = 1, 4 do
+    for stat: Suit = suit.attack, suit.knowledge do
         result[stat] = if stat == sacrificed then floor else initial[stat] + share
     end
     return result, words.inverted({card = inverted[sacrificed]()})
@@ -91,13 +96,14 @@ local function draw(e: E.HeroFights, _: E.HeroFightsResult)
     if player.human and enemy and enemy.human and not (player.present and enemy.present) then return end
     local limit = W.game.rules.primaryTop
     local initial: {number} = {}
-    for stat = 1, 4 do
+    for stat: Suit = suit.attack, suit.knowledge do
         local value = hero:rawPrimary(stat - 1)
         initial[stat] = if value > 0 and (limit == 99 or value <= limit) then math.min(value, limit) else minimum(stat)
     end
-    local projected, card = project(initial, limit, G.roll(tarot.firstOfSuits, if W.game.difficulty <= C.difficulty.normal then tarot.fool else tarot.hermit))
+    local projected, card = project(initial, limit, G.roll(tarot.firstOfSuits,
+        if W.game.difficulty <= C.difficulty.normal then tarot.fool else tarot.hermit))
     local capacity = hero.maxMana
-    for stat = 1, 4 do
+    for stat: Suit = suit.attack, suit.knowledge do
         projected[stat] = math.clamp(projected[stat], minimum(stat), limit)
         local change = if projected[stat] == initial[stat] then 0 else projected[stat] - hero:rawPrimary(stat - 1)
         loans[stat]:set(hero, lend(hero, stat - 1, change))
@@ -109,15 +115,15 @@ local function draw(e: E.HeroFights, _: E.HeroFightsResult)
     borrowed:set(hero, mana)
     if muted:on(player) then return end
     player:message(words.draw({
-        card = card, hero = hero.name, attack = projected[1], defense = projected[2],
-        power = projected[3], knowledge = projected[4],
+        card = card, hero = hero.name, attack = projected[suit.attack], defense = projected[suit.defense],
+        power = projected[suit.power], knowledge = projected[suit.knowledge],
     }), {C.picture.artifact, C.item.cardsOfProphecy})
 end
 
 local function giveBack(e: E.HeroFought, _: E.HeroFoughtResult)
     local hero = e.hero
     if hero.guest then return end
-    for stat = 1, 4 do
+    for stat: Suit = suit.attack, suit.knowledge do
         lend(hero, stat - 1, -loans[stat]:get(hero))
         loans[stat]:set(hero, 0)
     end

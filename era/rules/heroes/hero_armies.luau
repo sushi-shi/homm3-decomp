@@ -26,14 +26,19 @@ local function deserves(hero: W.Hero, i: number): boolean
         or ((kind == C.specialty.creature or kind == C.specialty.creatureUniversal) and subject == machineUnit[i])
 end
 
+-- The three stacks of a new army. A specialist's creature is in the last.
+export type Stack = number
+local stack = table.freeze({first = 1, second = 2, last = 3})
+
 -- Three stacks from the first dwellings of the hero's own town. A favorite
 -- creature takes the last place, a weak one the second place as well. The
 -- strongest kinds stay in town for recruitment.
 local function company(hero: W.Hero, budget: number): {W.Creature?}
     local troops: {W.Creature?} = {}
-    for i = 1, 3 do troops[i] = W.game.rules:bred(hero.profession // 2, i - 1) end
+    for i: Stack = stack.first, stack.last do troops[i] = W.game.rules:bred(hero.profession // 2, i - 1) end
     local kind = hero.specialty
-    if kind ~= C.specialty.creature and kind ~= C.specialty.creatureUniversal and kind ~= C.specialty.creatureUpgrade then return troops end
+    if kind ~= C.specialty.creature and kind ~= C.specialty.creatureUniversal
+        and kind ~= C.specialty.creatureUpgrade then return troops end
     local favorite = W.game:creature(hero.specialtySubject)
     if not favorite or favorite.tier > 6 then return troops end
     -- The map supplies the actual promotion, including nonadjacent
@@ -45,8 +50,8 @@ local function company(hero: W.Hero, budget: number): {W.Creature?}
         -- specialist's basic troop.
         if upgrade and upgrade.tier <= 6 and upgrade.fightValue <= budget then form = upgrade end
     end
-    troops[2] = if favorite.tier > 3 then troops[1] else form
-    troops[3] = form
+    troops[stack.second] = if favorite.tier > 3 then troops[stack.first] else form
+    troops[stack.last] = form
     return troops
 end
 
@@ -54,26 +59,26 @@ end
 -- the unspent share of each group on to the cheaper recruits.
 local function distribute(troops: {W.Creature?}, budget: number): {number}
     local counts, prices = {0, 0, 0}, {0, 0, 0}
-    for i = 1, 3 do
+    for i: Stack = stack.first, stack.last do
         local troop = troops[i]
         if troop then prices[i] = troop.fightValue end
     end
     local balance = budget
-    for _, i in ipairs({3, 1, 2}) do
+    for _, i in ipairs({stack.last, stack.first, stack.second}) do
         if prices[i] > 0 and prices[i] <= balance then
             counts[i] = 1
             balance -= prices[i]
         end
     end
-    for _, i in ipairs({3, 2}) do
+    for _, i in ipairs({stack.last, stack.second}) do
         if counts[i] == 0 then continue end
-        local share = if i == 3 then 3 else 4
+        local share = if i == stack.last then 3 else 4
         local high = balance * share // 5 // prices[i]
         local extra = G.roll(high // 2, high)
         counts[i] += extra
         balance -= extra * prices[i]
     end
-    for i = 1, 3 do
+    for i: Stack = stack.first, stack.last do
         if counts[i] == 0 then continue end
         counts[i] += balance // prices[i]
         balance %= prices[i]
@@ -91,7 +96,7 @@ local function draft(hero: W.Hero)
     local troops = company(hero, budget)
     local counts = distribute(troops, budget)
     local army, place = hero.army, 0
-    for i = 1, 3 do
+    for i: Stack = stack.first, stack.last do
         local troop = troops[i]
         if troop and counts[i] > 0 then
             place += 1
@@ -99,7 +104,7 @@ local function draft(hero: W.Hero)
         end
     end
     if place == 0 then return end
-    for slot = place + 1, 3 do army:set(slot, 0, 0) end
+    for slot = place + 1, stack.last do army:set(slot, 0, 0) end
     for i, machine in ipairs(machines) do
         if deserves(hero, i) and hero:equipped(machine.item) == 0 then hero:equip(machine.item) end
     end

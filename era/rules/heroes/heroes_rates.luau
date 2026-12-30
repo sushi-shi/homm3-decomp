@@ -1,5 +1,8 @@
 --!strict
+local C = require("../api/catalog")
 local G = require("../api/game")
+
+local expert = C.mastery.expert
 
 local function add(amount: number): G.Term
     return {op = "add", n = amount}
@@ -22,11 +25,11 @@ local function spellLimit(q: G.Value): G.Term
 end
 
 local function research(q: G.Value): G.Term
-    return add(3000 + 1000 * math.min(q.rank, 3))
+    return add(3000 + 1000 * math.min(q.rank, expert))
 end
 
 local function learning(q: G.Value): G.Term
-    return add(500 + 1500 * math.min(q.rank, 3))
+    return add(500 + 1500 * math.min(q.rank, expert))
 end
 
 -- A specialist counts as one additional rank for boarding and landing.

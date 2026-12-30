@@ -7,6 +7,7 @@ local Chance = require("../api/numbers")
 local W = require("../api/world")
 local spell = require("./hero_spells").id
 local skill, item = C.skill, C.item
+local nobody = C.creature.none
 
 local function boarding(rank: C.Mastery): number
     return G.measure("duration", 600, {rank = rank, high = 20000})
@@ -113,7 +114,9 @@ local function specialize()
     local example = if other == skill.logistics then nil else master(other)
     for _, hero in ipairs(game.heroes) do
         if hero.specialty ~= C.specialty.secondarySkill or hero.specialtySubject ~= skill.navigation then continue end
-        if not game.rules:specialty(hero.id, C.specialty.secondarySkill, other, C.creature.none, C.creature.none, 0, 0, 0) then continue end
+        if not game.rules:specialty(hero.id, C.specialty.secondarySkill, other, nobody, nobody, 0, 0, 0) then
+            continue
+        end
         if other == skill.logistics then
             game.rules:specialtyText(hero.id, "", T.land_navigation.logistics())
         elseif example then
