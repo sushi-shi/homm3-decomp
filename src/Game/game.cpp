@@ -89,13 +89,27 @@ const i32 g_campaignVictoryOverrideDays = 112;
 
 static const char gcGamePath[] = ".\\GAMES\\";
 
-// With HD+ a save holds nothing but the game: the bytes the game leaves
-// unset (reserved bytes, the ends of name buffers, the ends of the
-// players' system ids) are written as zeros, so two machines with the
-// same game write the same file. What loads is the same either way.
-static bool DeterministicSaves()
+bool DeterministicSaves()
 {
     return gHDOptions.active && gHDOptions.hdPlus;
+}
+
+void ClearUnusedBits(type_point& point)
+{
+    if (!DeterministicSaves())
+        return;
+    u16 halves[2];
+    memcpy(halves, &point, sizeof(halves));
+    halves[0] &= 0x03ff;
+    halves[1] &= 0x3fff;
+    memcpy(&point, halves, sizeof(halves));
+}
+
+static void ClearUnusedBits(std::vector<type_point>& points)
+{
+    for (std::vector<type_point>::iterator point = points.begin();
+         point != points.end(); ++point)
+        ClearUnusedBits(*point);
 }
 
 // Zero a name buffer after its end, and its last byte.
@@ -1237,6 +1251,7 @@ i32 playerData::save(TAbstractFile* outfile)
     if (count < sizeof(char))
         return -1;
 
+    ClearUnusedBits(puzzle_guess);
     if (outfile->write(&puzzle_guess, sizeof(puzzle_guess)) < sizeof(puzzle_guess))
         return -1;
 
@@ -2993,6 +3008,12 @@ i32 game::Save(TAbstractFile* outfile)
     // Only the two monolith loops check the return value. The next five
     // pool writes can fail without changing Save's result.
     i32 i;
+    for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
+        ClearUnusedBits(two_way_liths[i]);
+        ClearUnusedBits(lith_exits[i]);
+    }
+    ClearUnusedBits(whirlpools);
+    ClearUnusedBits(underground_gates);
     for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
         if (save_vector(outfile, two_way_liths[i]) == false)
             return -1;

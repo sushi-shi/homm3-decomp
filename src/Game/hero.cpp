@@ -672,6 +672,7 @@ bool type_obscuring_object::save(TAbstractFile* outfile)
         return false;
     if (outfile->write(&valid, sizeof(valid)) < sizeof(valid))
         return false;
+    ClearUnusedBits(obscured_location);
     if (outfile->write(&obscured_location, sizeof(obscured_location))
             < sizeof(obscured_location))
         return false;
@@ -960,7 +961,7 @@ i32 hero::save(TAbstractFile* outfile)
     heroArmy.save(outfile);
 
     // With HD+ the name's buffer is written as zeros after the name.
-    if (gHDOptions.active && gHDOptions.hdPlus) {
+    if (DeterministicSaves()) {
         name[sizeof(name) - 1] = 0;
         memset(name + strlen(name), 0, sizeof(name) - strlen(name));
     }
