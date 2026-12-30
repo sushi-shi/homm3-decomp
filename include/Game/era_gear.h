@@ -11,8 +11,6 @@ class NewmapCell;
 struct TCreatureTypeTraits;
 namespace Era {
 bool relicAvailable(int id);
-int towerShots(const combatManager& battle);
-bool relicMorale(const hero* who,const army& unit);
 void configureGear(bool loading);
 void resetGear();
 int gearLesson(int item);
@@ -30,10 +28,6 @@ private:
     bool m_previous;
 };
 void enableGear(int id);
-bool answersAll(const army* target);
-bool extraBlow(const army* actor, const army* target);
-void dragonheart(combatManager& battle, hero* who);
-int dragonCount();
 void offerGateKey(hero* who, town* city);
 void gateDay();
 bool gateLocked(const NewmapCell& cell);

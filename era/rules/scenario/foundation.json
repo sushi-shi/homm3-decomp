@@ -109,7 +109,16 @@
     },
     "events": {
       "Creature": {"rule": "combat_defaults.creature", "priority": 1000},
-      "HeroNumber": {"rule": "combat_defaults.tents", "priority": 1000, "when": {"what": "tentHigh"}},
+      "HeroNumber": [
+        {"rule": "combat_defaults.tents", "priority": 1000, "when": {"what": "tentHigh"}},
+        {"rule": "dragonheart_summons.towers", "when": {"what": "towerShots"}}
+      ],
+      "StackNumber": [
+        {"rule": "dragonheart_summons.answer", "when": {"number": "answer"}},
+        {"rule": "dragonheart_summons.secondBlow", "when": {"number": "blows"}},
+        {"rule": "dragonheart_summons.courage", "when": {"number": "morale"}}
+      ],
+      "StackTurn": "dragonheart_summons.call",
       "Description": "responses.describe",
       "BattleStrike": "responses.defend",
       "Damaging": {"rule": "responses.sidestep", "when": {"magic": true, "beside": true, "estimate": false}},
@@ -121,7 +130,6 @@
       "AdventureUse": {"rule": "site_offers.use", "priority": -1000},
       "Landmark": {"rule": "site_offers.landmark", "priority": -1000},
       "Visiting": {"rule": "visit_fates.sphinx", "priority": -1000},
-      "BattleRelic": "dragonheart_summons.relic",
       "Artifact": "relic_rituals.properties",
       "Combination": "relic_rituals.recipe",
       "TownCommand": "relic_rituals.lockGate",

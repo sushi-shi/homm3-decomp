@@ -624,6 +624,27 @@ int stackNumber(const army& stack, StackNumbers number, int value, int base, int
     return askNumber(stack, number, value, base, NULL, false, spell, false);
 }
 
+bool answers(const army& stack, const army& attacker, bool ranged)
+{
+    if (stack.retaliationCount <= 0 || stack.spellInfluence[eSpellStoneGaze])
+        return false;
+    return stackNumber(stack, NumberAnswer, !ranged && stack.can_retaliate(attacker), &attacker, ranged) > 0;
+}
+
+int extraBlows(const army& source, const army& target, bool ranged)
+{
+    return max(0, min(20, stackNumber(source, NumberBlows, 0, &target, ranged)));
+}
+
+int towerShots(const combatManager& battle)
+{
+    int shots = 1;
+    for (int side = COMBAT_DEFENDER; side >= COMBAT_ATTACKER; --side)
+        if (battle.Heroes[side])
+            shots = heroNumber(HeroNumberTowerShots, battle.Heroes[side], shots, 1, side);
+    return max(0, min(20, shots));
+}
+
 void battleEnds(combatManager&, int winner, bool retreat, bool surrender)
 {
     if (!battleOpen())

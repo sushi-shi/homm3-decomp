@@ -621,8 +621,6 @@ int Cast::quantity(const combatManager& battle, int power, int level, int ordina
 
 int elemental(const hero* who, int spell, int power, int level, int& creature, const combatManager* battle)
 {
-    if (dragonCount())
-        return dragonCount();
     if (unsigned(level) > eMasteryExpert || spell < eSpellSummonFireElemental || spell > eSpellSummonAirElemental)
         return 0;
     const int ordinary = akSpellTraits[spell].m_mastery_bonus[level] * power;

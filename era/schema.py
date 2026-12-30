@@ -812,10 +812,14 @@ event("SpellCast", dict(battle=theBattle, spell=Range(0,80), hex=Range(-1,186), 
 # "resistance" is the percentage of "spell" that fails, "keepsSpells" more
 # than zero if "spell" cannot dispel anything, and "spellDamage" what the
 # damage "base" of "spell" does. "friendly" tells who casts it.
+# "morale" is its morale, before a Spirit of Oppression takes away what is good
+# of it. "answer" is 1 if it strikes back at a blow of "other", or with "ranged" at a shot,
+# and 0 if not. It does so only while it has "replies" left. "blows" is how
+# many blows or shots at "other" one order brings beyond those of its kind.
 # Other rules may have changed the value already.
 event("StackNumber", dict(battle=theBattle, stack=aStack,
                           number=Choice("replies defense range rounds armor hatred stare doubleBlow parry "
-                                        "resistance keepsSpells spellDamage"), base=integer,
+                                        "resistance keepsSpells spellDamage morale answer blows"), base=integer,
                           other=Ref("Stack"), ranged=bool, spell=Range(-1,80), friendly=bool),
       dict(value=integer), preview=True)
 # The battle is decided and the survivors still stand. If the player fights
@@ -1022,9 +1026,14 @@ townContext = record("TownContext", town=integer, faction=integer, visiting=inte
 #   boarding      movement left after boarding or landing, by itself none
 #   fallen        the side whose fallen rise for a victor, at first the other
 #                 one. "id" is the hero's own side
+#   towerShots    how often the arrow towers of a siege shoot in their turn. The
+#                 game asks for the defender first and then for the attacker,
+#                 with the hero's own side in "id"
+#   eagleEye      percentage to learn the spell "id" of an enemy hero, 0 if the
+#                 hero could not
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
-                    "sacrifice mastery diplomacy renown officerGifts navigation boarding fallen")
+                    "sacrifice mastery diplomacy renown officerGifts navigation boarding fallen towerShots eagleEye")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
       dict(value=integer), preview=True)
 # Troops stand in a town that may train them. "target" starts as the game's
@@ -1280,13 +1289,6 @@ event("Equipment", dict(phase=equipmentPhase, hero=integer, owner=integer, human
       saved=bool, chosen=careerPath),
       dict(stats=Array(Range(-50,50),4), morale=Range(-2,2), luck=Range(-1,1), extraPower=Range(0,249),
            rank=equipmentRank, skill=Range(0,27), review=bool), actions=True)
-# A tower consults the defender first. A volley of -1 passes to the next
-# participant. Relics identifies the expanded versions of the last three
-# Complete artifacts. A positive summoning budget buys at least one unit.
-event("BattleRelic", dict(moment=Choice("towers morale summon answer strike study"), worn=wornItems, defending=bool,
-                          level=Range(-32768,32767), ballistics=mastery, terrain=integer, magic=integer,
-                          relics=Array(bool,3), unit=creatureId, dragon=bool, undead=bool, shooting=bool),
-      dict(shots=Range(-1,5), cheerful=bool, unit=creatureId, health=stock, retaliate=bool, extraStrike=bool, study=bool))
 
 
 henchRules = record("HenchSettings", enhanced=bool, minimum=amount, maximum=amount,

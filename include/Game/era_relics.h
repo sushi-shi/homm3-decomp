@@ -40,7 +40,6 @@ int carried(const hero* h,int item);
 bool artifactSets();
 // The parts of a set for the right click in the hero screen, behind "text".
 bool relicList(const hero* h,int item,std::string& text);
-bool eagleSet(const hero* h);
 void battleOwners(const hero* attacker,const hero* defender);
 bool keptOwner(const hero* h,int side);
 }

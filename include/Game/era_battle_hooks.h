@@ -124,12 +124,19 @@ enum StackNumbers {
     NumberArmor = StackNumberNumberArmor, NumberHatred = StackNumberNumberHatred,
     NumberStare = StackNumberNumberStare, NumberDoubleBlow = StackNumberNumberDoubleBlow,
     NumberParry = StackNumberNumberParry, NumberResistance = StackNumberNumberResistance,
-    NumberKeepsSpells = StackNumberNumberKeepsSpells, NumberSpellDamage = StackNumberNumberSpellDamage
+    NumberKeepsSpells = StackNumberNumberKeepsSpells, NumberSpellDamage = StackNumberNumberSpellDamage,
+    NumberMorale = StackNumberNumberMorale, NumberAnswer = StackNumberNumberAnswer, NumberBlows = StackNumberNumberBlows
 };
 int stackNumber(const army& stack, StackNumbers number, int value, const army* other = 0, bool ranged = false,
                 int spell = -1, bool friendly = false);
 // `base` when it is not the value that other rules begin with.
 int stackNumber(const army& stack, StackNumbers number, int value, int base, int spell);
+// Whether a stack strikes back at a blow, or shoots back at a shot, of another.
+bool answers(const army& stack, const army& attacker, bool ranged);
+// What an order brings beyond the blows or shots of the creature itself.
+int extraBlows(const army& source, const army& target, bool ranged);
+// How often the towers of a siege shoot in their turn.
+int towerShots(const combatManager& battle);
 // The battle is decided and the last stacks still stand.
 void battleEnds(combatManager& battle, int winner, bool retreat, bool surrender);
 }

@@ -2,8 +2,10 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local State = require("../api/state")
+local W = require("../api/world")
 
-local unit = C.creature
+local unit, item, trait = C.creature, C.item, C.trait
 local allKinds = {
     unit.greenDragon, unit.goldDragon, unit.diamondDragon, unit.redDragon, unit.blackDragon,
     unit.darknessDragon, unit.boneDragon, unit.ghostDragon, unit.bloodDragon, unit.dracolich,
@@ -64,22 +66,58 @@ local function dragon(terrain: number, magic: number): number
     return row[#row].unit
 end
 
-local function relic(e: E.BattleRelic, r: E.BattleRelicResult)
-    local worn, item = e.worn, C.item
-    if e.moment == "towers" then
-        if e.relics[1] and worn[item.goldTowerArrow] > 0 and not G.enabled("advanced_classes") then
-            r.shots = if e.defending then 2 + e.ballistics else 0
-        end
-    elseif e.moment == "answer" and worn[item.crimsonShieldOfRetribution] > 0 then
-        r.retaliate = true
-    elseif e.moment == "strike" and not e.shooting and worn[item.barbarianLordsAxeOfFerocity] > 0 then
-        r.extraStrike = true
-    elseif e.moment == "morale" and worn[item.dragonheart] > 0 and e.dragon and not e.undead then
-        r.cheerful = true
-    elseif e.moment == "summon" and worn[item.dragonheart] > 0 then
-        r.unit = dragon(e.terrain, e.magic)
-        r.health = math.max(1, e.level * 100)
+-- The Gold Tower Arrow strengthens the towers of a besieged hero. A besieger
+-- silences them with it, unless they have it too.
+local function towers(e: E.HeroNumber, r: E.HeroNumberResult)
+    local hero, arrow = e.hero, W.game:artifact(item.goldTowerArrow)
+    if not hero or not arrow or not arrow.finished or hero:equipped(arrow.id) == 0 or G.enabled("advanced_classes") then return end
+    if e.id == 1 then
+        r.value = 2 + hero:skill(C.skill.ballistics)
+    elseif r.value == e.base then
+        r.value = 0
     end
 end
 
-return table.freeze({relic = relic})
+local function wears(stack: W.Stack, artifact: number): boolean
+    local hero = stack.hero
+    return hero ~= nil and hero:equipped(artifact) > 0
+end
+
+local function answer(e: E.StackNumber, r: E.StackNumberResult)
+    if not e.ranged and wears(e.stack, item.crimsonShieldOfRetribution) then r.value = 1 end
+end
+
+local function secondBlow(e: E.StackNumber, r: E.StackNumberResult)
+    if not e.ranged and not e.stack:is(trait.shooter) and wears(e.stack, item.barbarianLordsAxeOfFerocity) then r.value += 1 end
+end
+
+local function courage(e: E.StackNumber, r: E.StackNumberResult)
+    local stack = e.stack
+    if r.value < 1 and stack:is(trait.dragon) and not stack:is(trait.undead) and wears(stack, item.dragonheart) then r.value = 1 end
+end
+
+-- The attempt at the battle in which the Dragonheart of a side has called.
+local called = State.side("dragonheart.called")
+
+-- The first turn of a side calls a dragon to a hero with the Dragonheart. The
+-- hero can still call elementals later.
+local function call(e: E.StackTurn, _: E.StackTurnResult)
+    local battle = e.battle
+    local side = battle.control
+    local hero = battle:hero(side)
+    if not hero or called:get(side) == battle.attempt then return end
+    called:set(side, battle.attempt)
+    if hero:equipped(item.dragonheart) == 0 then return end
+    local place = battle.place
+    local terrain = if place then place.square.terrain else -1
+    local kind = W.game:creature(dragon(terrain, battle.ground))
+    if not kind then return end
+    local count = math.max(1, math.max(1, hero.level * 100) // kind.health)
+    local hex = battle:landing(side, kind.id)
+    if not hex then return end
+    W.ui:log(W.game:phrase(676, {hero.name, tostring(count), if count == 1 then kind.name else kind.plural}) or "")
+    local stack = battle:summon(side, kind.id, count, hex)
+    if stack then stack:mark(trait.summoned, true) end
+end
+
+return table.freeze({towers = towers, answer = answer, secondBlow = secondBlow, courage = courage, call = call})

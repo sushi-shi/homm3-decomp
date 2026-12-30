@@ -118,10 +118,10 @@ cannot change anything.
 
 | Numbers, all *ask* | What |
 | --- | --- |
-| `HeroNumber` | Twenty-six numbers of a hero, from movement to necromancy |
+| `HeroNumber` | Twenty-eight numbers of a hero, from movement to necromancy |
 | `TownNumber` | Income, growth, worth of a conquest |
 | `ObjectNumber` | The yield of a mine, the growth of a band |
-| `StackNumber` | Twelve numbers of a stack, from the answers in a round to its resistance |
+| `StackNumber` | Fifteen numbers of a stack, from its morale to its resistance |
 | `SpellNumber` | Cost and damage of a hero's spell |
 | `TroopStats` | What a hero makes of a kind of creature |
 

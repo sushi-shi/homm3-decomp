@@ -3,6 +3,8 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local State = require("../api/state")
+local World = require("../api/world")
 local A = require("./career_basics")
 local Skills = require("./career_skills")
 local I = C.item
@@ -141,12 +143,39 @@ local function omen(h: E.Adventurer): number
     return math.min(3, n)
 end
 
-local function study(e: E.BattleRelic, r: E.BattleRelicResult)
-    if e.moment ~= "study" then return end
+local function visionary(hero: World.Hero): boolean
     for _, piece in ipairs(sets.Eagle.items) do
-        if e.worn[piece] == 0 then return end
+        if hero:equipped(piece) == 0 then return false end
     end
-    r.study = true
+    return true
+end
+
+-- The Vision of the Eagle learns every spell of an enemy hero, and each new
+-- one adds a point of Power once the battle is over.
+local function study(e: E.HeroNumber, r: E.HeroNumberResult)
+    if e.hero and visionary(e.hero) then r.value = 100 end
+end
+
+local insights = State.hero("advanced_classes.insights")
+
+local function overhear(e: E.BattleEnded, _: E.BattleEndedResult)
+    local hero = if e.winner >= 0 then e.battle:hero(e.winner) else nil
+    if not hero or hero.guest or not hero.book or not visionary(hero) then return end
+    local count = 0
+    for _, id in ipairs(e.battle:overheard(e.winner)) do
+        local spell = World.game:spell(id)
+        if spell and spell.level <= hero:skill(C.skill.wisdom) + 2 and not hero:knows(id) then count += 1 end
+    end
+    insights:set(hero, count)
+end
+
+local function insight(e: E.HeroFought, _: E.HeroFoughtResult)
+    local hero = e.hero
+    local count = if hero.guest then 0 else insights:get(hero)
+    if count == 0 then return end
+    insights:set(hero, 0)
+    local power = C.primary.power
+    hero:improve(power, math.min(count, hero:primaryRoom(power)))
 end
 
 local slots = {4, 6, 4, 1, 3, 8, 2, 7, 5, 7}
@@ -306,7 +335,8 @@ local function describe(e: E.Description, r: E.DescriptionResult)
 end
 
 return table.freeze({
-    artifact = artifact, equipment = equipment, describe = describe, recipe = recipe, study = study,
+    artifact = artifact, equipment = equipment, describe = describe, recipe = recipe,
+    study = study, overhear = overhear, insight = insight,
     sets = sets, collections = collections, regalia = regalia, count = count,
     efficiencyBonus = efficiencyBonus, omen = omen,
 })

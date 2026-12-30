@@ -888,6 +888,8 @@ query("Artifact", "goesOn", [("place", INT)], BOOL, "Whether it can be worn in a
 get("Artifact", "set", INT, "The number of the set that it is, -1 for others.")
 get("Artifact", "part", INT, "The number of the set that it belongs to, -1 for none.")
 query("Artifact", "offer", [("resource", INT)], INT, "How much of a resource a black market asks for it.")
+get("Artifact", "finished", BOOL, "False for the last three artifacts of the original game, which do nothing and are never found. "
+    "A mod can make something of them, such as the Gold Tower Arrow. True for all others.")
 get("Artifact", "disabled", BOOL, "The game never draws it.")
 var("Artifact", "quality", INT, "0 special, 1 treasure, 2 minor, 3 major, 4 relic.")
 
@@ -975,6 +977,10 @@ command("Battle", "showAt", [("effect", INT), ("hex", INT)], "Play a picture eff
 command("Battle", "summon", [("side", INT), ("creature", INT), ("count", INT), ("hex", INT)],
         "Put a new stack on a free hex. It does not stay in the army. "
         "Refused when the hex is taken or the side has no slot left.", result=Ref("Stack"))
+command("Battle", "landing", [("side", INT), ("creature", INT)],
+        "Draw a free hex for a stack that is called to a side, near its edge of the field as for an elemental. "
+        "Nothing without room.", result=INT)
+query("Battle", "overheard", [("side", INT)], List(INT), "The spells that the hero of a side has caught with Eagle Eye and learns after a victory.")
 command("Battle", "cast", [("side", INT), ("spell", INT), ("hex", INT), ("rank", INT), ("power", INT)],
         "An artifact of the hero of a side casts a spell with this rank and power. Refused without a hero or a target.")
 

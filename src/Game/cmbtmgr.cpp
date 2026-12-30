@@ -1851,7 +1851,6 @@ void combatManager::SetNextArmy(ECombatSide group, i32 index)
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
             if (castingHero) {
-                Era::dragonheart(*this, castingHero);
                 if (castingHero->IsWieldingArtifact(
                         eArtifactAngelicAlliance)) {
                     if (HasValidSpellTarget(eSpellPrayer, eMasteryExpert, currControl, true, eCasterArtifact))
@@ -3723,8 +3722,6 @@ void combatManager::LearnSpellFromEagleEye(i32 side)
         if (Heroes[side]->IsWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[spell].m_level
                 <= Heroes[side]->SSLevel[eSecSkillWisdom] + MAX_SPELL_LEVEL_WITHOUT_WISDOM) {
-            if (Era::eagleSet(Heroes[side]) && !Heroes[side]->is_in_spellbook(spell))
-                Heroes[side]->AdjustPrimarySkill(2,1);
             Heroes[side]->AddSpell(spell);
         }
     }

@@ -664,12 +664,12 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         }
 
         if (Era::canLearnInBattle() && other_hero
-            && (other_hero->SSLevel[eSecSkillEagleEye] > eMasteryNone || Era::eagleSet(other_hero))
-            && !other_hero->is_in_spellbook(spellId)
-            && (Era::learnLevel(other_hero)>=traits->m_level || Era::eagleSet(other_hero))) {
-            if (SRandom(1, 100)
-                <= static_cast<i32>(other_hero->GetEagleEyeChance()
-                                    * 100.0f))
+            && !other_hero->is_in_spellbook(spellId)) {
+            i32 chance = 0;
+            if (other_hero->SSLevel[eSecSkillEagleEye] > eMasteryNone && Era::learnLevel(other_hero) >= traits->m_level)
+                chance = static_cast<i32>(other_hero->GetEagleEyeChance() * 100.0f);
+            chance = Era::heroNumber(Era::HeroNumberEagleEye, other_hero, chance, chance, spellId);
+            if (chance > 0 && SRandom(1, 100) <= chance)
                 EagleEyeSpellLearned[other_side].insert(spellId);
         }
 
@@ -3606,6 +3606,16 @@ found:
     return mirror;
 }
 
+// Stand in for a summons that is not on the field yet.
+static void initSummon(army& test_army, ECombatSide side, TCreatureType type)
+{
+    test_army.InitClean();
+    test_army.sMonInfo = akCreatureTypeTraits[type];
+    test_army.group = side;
+    test_army.index = NO_COMBAT_STACK;
+    test_army.facing = initial_combat_facing(side);
+}
+
 // Try columns from the caster's side inward. In each column draw rows
 // without replacement. A temporary army tests the fit before AddArmy
 // creates the permanent stack.
@@ -3613,25 +3623,13 @@ found:
 // Retail bug: if every placement fails, summonHex stays -1. With an army
 // slot free, AddArmy reads cell[-1]. A Water Elemental needs two adjacent
 // hexes in one row even when many isolated hexes are free.
-void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
-                                    i32 iSpellPower, i32 level)
+i32 combatManager::summonHex(ECombatSide side, TCreatureType type)
 {
-    TCreatureType school = iMonType;
-    i32 type = iMonType;
-    i32 count = Era::elemental(Heroes[currControl], spell, iSpellPower, level, type, this);
-    iMonType = TCreatureType(type);
     army test_army;
-    test_army.InitClean();
-    // The summon must fit its landing hex even if a Messenger replaces
-    // an elemental of a different width.
-    test_army.sMonInfo = akCreatureTypeTraits[iMonType];
-    test_army.group = currControl;
-    test_army.index = NO_COMBAT_STACK;
-    test_army.facing = initial_combat_facing(currControl);
-    i32 summonHex = INVALID_HEX_INDEX;
+    initSummon(test_army, side, type);
     for (i32 i = COMBAT_GRID_FIRST_PLAYABLE_COLUMN;
             i < COMBAT_GRID_LAST_COLUMN; i++) {
-        const i32 col = currControl == COMBAT_ATTACKER
+        const i32 col = side == COMBAT_ATTACKER
             ? i : COMBAT_GRID_LAST_COLUMN - i;
         i32 pick;
         TPickANumber row_picker(0, COMBAT_GRID_ROW_COUNT - 1);
@@ -3639,15 +3637,28 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
             pick = row_picker.Pick();
             const i32 hex = GetHexIndex(col, pick);
             if (pick >= 0 && test_army.CanFit(hex, 0, NULL))
-                summonHex = hex;
-        } while (pick >= 0 && summonHex == INVALID_HEX_INDEX);
-        if (summonHex != INVALID_HEX_INDEX)
-            break;
+                return hex;
+        } while (pick >= 0);
     }
-    if (summonHex == INVALID_HEX_INDEX || count <= 0)
+    return INVALID_HEX_INDEX;
+}
+
+void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
+                                    i32 iSpellPower, i32 level)
+{
+    TCreatureType school = iMonType;
+    i32 type = iMonType;
+    i32 count = Era::elemental(Heroes[currControl], spell, iSpellPower, level, type, this);
+    iMonType = TCreatureType(type);
+    // The summon must fit its landing hex even if a Messenger replaces
+    // an elemental of a different width.
+    const i32 hex = summonHex(currControl, iMonType);
+    if (hex == INVALID_HEX_INDEX || count <= 0)
         return;
+    army test_army;
+    initSummon(test_army, currControl, iMonType);
     SummonedElemental[currControl] = school;
-    if (should_lower_door(&test_army, summonHex)) {
+    if (should_lower_door(&test_army, hex)) {
         DrawFrame();
         LowerDoor();
     }
@@ -3659,8 +3670,8 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
                 .c_str(),
             true, false);
     }
-    army* elemental = AddArmy(currControl, iMonType, count, summonHex, creatureSummoned, 1);
-    if (!Era::dragonCount() && Heroes[currControl] && giNextAction == COMBAT_ACTION_CAST_SPELL)
+    army* elemental = AddArmy(currControl, iMonType, count, hex, creatureSummoned, 1);
+    if (Heroes[currControl] && giNextAction == COMBAT_ACTION_CAST_SPELL)
         Era::elementalCalled(elemental, spell);
 }
 

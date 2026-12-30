@@ -430,6 +430,25 @@ int battleSummon(combatManager& self, Call& c)
     return arrival ? number(c, stackHandle(arrival)) : refuse(c, "this side has no free slot");
 }
 
+int battleLanding(combatManager& self, Call& c)
+{
+    const int side = c.args[0], unit = c.args[1];
+    if (!validSide(side) || !ordinaryUnit(unit))
+        return fault(c, "expected a side and a creature of this map");
+    const int hex = self.summonHex(ECombatSide(side), TCreatureType(unit));
+    return hex == combatManager::INVALID_HEX_INDEX ? refuse(c, "no room for another stack") : number(c, hex);
+}
+
+int battleOverheard(combatManager& self, Call& c)
+{
+    if (!validSide(c.args[0]))
+        return fault(c, "a side is 0 for the attacker or 1 for the defender");
+    const std::set<SpellID>& caught = self.EagleEyeSpellLearned[c.args[0]];
+    for (std::set<SpellID>::const_iterator spell = caught.begin(); spell != caught.end(); ++spell)
+        append(c, *spell);
+    return Done;
+}
+
 // A spell without its target would end the game. Two spells need a second
 // choice, which a command has no room for.
 static bool aimed(combatManager& battle, int side, SpellID spell, int hex, int rank, combatManager::TSpellCasterType kind)

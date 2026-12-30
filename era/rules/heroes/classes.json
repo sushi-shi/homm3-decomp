@@ -407,7 +407,6 @@
       "TroopStats": {"rule": "career_roster.specialty", "priority": 100},
       "Creature": "career_skills.machines",
       "Artifact": "career_gear.artifact",
-      "BattleRelic": "career_gear.study",
       "Equipment": "career_gear.equipment",
       "Description": "career_gear.describe",
       "SkillRules": "career_skills.rules",
@@ -416,7 +415,8 @@
       "HeroNumber": [
         {"rule": "career_skills.maxMana", "when": {"what": "maxMana"}},
         {"rule": "career_skills.nightMana", "when": {"what": "nightMana"}},
-        {"rule": "career_skills.navigation", "when": {"what": "navigation"}}
+        {"rule": "career_skills.navigation", "when": {"what": "navigation"}},
+        {"rule": "career_gear.study", "when": {"what": "eagleEye"}}
       ],
       "HeroesMeet": "career_skills.meeting",
       "DayStarted": [
@@ -436,6 +436,8 @@
       "SpellDefinition": "class_spell_table.define",
       "SpellBook": "class_spell_book.open",
       "BattleCast": {"rule": "class_casting.cast", "priority": 550},
+      "BattleEnded": "career_gear.overhear",
+      "HeroFought": {"rule": "career_gear.insight", "priority": 10000},
       "BattleTraining": "class_magic.training",
       "BattleStage": "class_stage.stage",
       "Hit": "class_hits.hit",

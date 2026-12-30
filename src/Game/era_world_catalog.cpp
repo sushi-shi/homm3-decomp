@@ -8,6 +8,7 @@
 #include "seerhut.h"
 #include "era_calendar.h"
 #include "era_creatures.h"
+#include "era_gear.h"
 #include "era_hooks.h"
 #include "era_landmarks.h"
 #include "era_neutral.h"
@@ -404,6 +405,11 @@ int artifactOffer(TArtifactTraits&, Call& c)
     return unsigned(c.args[0]) < NUM_RESOURCES ? number(c, artifactOfferPrice(TArtifact(c.id), c.args[0], ADVENTURE_MARKET_COUNT))
         : fault(c, "unknown resource");
 }
+int artifactFinished(TArtifactTraits&, Call& c)
+{
+    return number(c, c.id < eArtifactDiplomatsSuit || c.id > eArtifactIronfistOfTheOgre || relicAvailable(c.id));
+}
+
 int artifactDisabled(TArtifactTraits& self, Call& c) { return number(c, self.m_disabled); }
 int artifactPlaces(TArtifactTraits& self, Call& c) { return number(c, int(self.getAllowableSlots().count())); }
 int artifactGoesOn(TArtifactTraits& self, Call& c)

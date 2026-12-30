@@ -1050,6 +1050,9 @@ public:
     // The effect mask uses the same side and slot order as ArmyEffected.
     void ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES], i32 spellEffect,
                        bool bShowWince);
+    // A free hex for a summons, in the column nearest to the side's edge that
+    // has one. The row is drawn. INVALID_HEX_INDEX without any.
+    i32 summonHex(ECombatSide side, TCreatureType type);
     void SummonElemental(SpellID spell, TCreatureType iMonType,
                          i32 iSpellPower, i32 level);
     void ResetBoltAngle(SBolt* psBolt);

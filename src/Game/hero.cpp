@@ -5297,8 +5297,6 @@ float hero::GetEagleEyeChance() const
         { 0.0f, 0.4f, 0.5f, 0.6f };
     float factor = SSEagleEyeChance[SSLevel[eSecSkillEagleEye]];
     factor = Era::skillPercent(this,eSecSkillEagleEye,factor);
-    if (Era::eagleSet(this))
-        factor=1.0f;
     if (SSLevel[eSecSkillEagleEye] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEagleEye)

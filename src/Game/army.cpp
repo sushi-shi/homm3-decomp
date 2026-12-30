@@ -560,10 +560,10 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
         }
 
         if ((armyType == eCreatureMinotaur
-             || armyType == eCreatureMinotaurKing || Era::marked(this, Era::TraitCheerful)
-             || Era::relicMorale(ownerHero,*this)) && morale < 1) {
+             || armyType == eCreatureMinotaurKing || Era::marked(this, Era::TraitCheerful)) && morale < 1) {
             morale = 1;
         }
+        morale = Era::stackNumber(*this, Era::NumberMorale, morale);
         if (ownerHero
             && ownerHero->IsWieldingArtifact(
                 eArtifactSpiritOfOppression)
@@ -1972,7 +1972,7 @@ void army::do_attack(ECombatDirection direction)
         && (!combat.survivorsOnly || numTroops > 0)
         && !(Era::combatTraits(armyToAttack->armyType).readyReplies &&
              (armyToAttack->Is(creatureSiegeWeapon) || armyToAttack->IsIncapacitated()))
-        && (armyToAttack->can_retaliate(*this) || Era::answersAll(armyToAttack)) && !incapacitated) {
+        && Era::answers(*armyToAttack, *this, false) && !incapacitated) {
         // Game Bug Fixes Extended skips the animation delay at 0x441B25
         // in quick combat, just as it does for the second strike.
         if (!Era::plugins() || !gpCombatManager->IsQuickCombat())
@@ -1999,7 +1999,8 @@ void army::do_attack(ECombatDirection direction)
                 150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
         do_attack(armyToAttack, direction, Era::StrikeOrdinary, ++ordinal);
     }
-    if (Era::extraBlow(this, armyToAttack)) {
+    for (i32 more = Era::extraBlows(*this, *armyToAttack, false);
+         more > 0 && numTroops > 0 && !IsIncapacitated() && armyToAttack->numTroops > 0; --more) {
         GameTime::Delay(static_cast<i32>(
             150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
         do_attack(armyToAttack, direction, Era::StrikeOrdinary, ++ordinal);
