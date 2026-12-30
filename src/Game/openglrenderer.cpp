@@ -141,7 +141,7 @@ TOpenGlRenderer::TOpenGlRenderer()
     : m_window(NULL), m_width(0), m_height(0), m_context(NULL), m_driverVersion(0),
       m_version(0), m_coreProfile(false), m_thread(NULL), m_wake(NULL), m_firstRow(0),
       m_endRow(0), m_surfaceWidth(0), m_surfaceHeight(0), m_visible(true), m_changed(true),
-      m_stopping(false)
+      m_stopping(false), m_framesBegun(0), m_framesShown(0), m_frameRequested(0)
 {
     memset(&m_gl, 0, sizeof(m_gl));
     memset(&m_picture, 0, sizeof(m_picture));
@@ -509,6 +509,24 @@ void TOpenGlRenderer::Redraw()
         SetEvent(m_wake);
 }
 
+// A frame that has begun may have missed the last change, so the next one
+// is asked for.
+void TOpenGlRenderer::RequestFrame()
+{
+    EnterCriticalSection(&m_lock);
+    m_frameRequested = m_framesBegun + 1;
+    LeaveCriticalSection(&m_lock);
+    Redraw();
+}
+
+bool TOpenGlRenderer::FrameShown()
+{
+    EnterCriticalSection(&m_lock);
+    const bool shown = static_cast<i32>(m_framesShown - m_frameRequested) >= 0;
+    LeaveCriticalSection(&m_lock);
+    return shown;
+}
+
 unsigned __stdcall TOpenGlRenderer::ThreadMain(void* renderer)
 {
     static_cast<TOpenGlRenderer*>(renderer)->Run();
@@ -567,6 +585,7 @@ void TOpenGlRenderer::DrawFrames(HDC dc)
         const bool visible = m_visible && m_surfaceWidth > 0 && m_surfaceHeight > 0
             && !IsRectEmpty(&m_place);
         if (!stopping && visible) {
+            ++m_framesBegun;
             if (m_changed) {
                 m_changed = false;
                 shown = 0;
@@ -611,6 +630,9 @@ void TOpenGlRenderer::DrawFrames(HDC dc)
             DrawFrameRate(frame.picture, counter.Count(), options.benchmark);
         drawing->Draw(frame);
         SwapBuffers(dc);
+        EnterCriticalSection(&m_lock);
+        m_framesShown = m_framesBegun;
+        LeaveCriticalSection(&m_lock);
         if (shown < 2)
             ++shown;
         if (shown == 2 && !options.benchmark)

@@ -44,6 +44,10 @@ public:
     void SetOptions(const TOpenGlOptions& options);
     // Show the picture again.
     void Redraw();
+    // Show it again, and whether that frame is in the window: it has every
+    // change made before the request (TPresenter::RequestFrame).
+    void RequestFrame();
+    bool FrameShown();
 
     // The version of OpenGL that draws, 0x0302 for 3.2: the driver's, or
     // less when Graphics.OpenGL.Renderer asks for less.
@@ -103,6 +107,11 @@ private:
     bool m_changed;
     bool m_stopping;
     TOpenGlOptions m_options;
+    // The frames the thread has begun, with the picture as it was then,
+    // those it has shown, and the one RequestFrame waits for.
+    u32 m_framesBegun;
+    u32 m_framesShown;
+    u32 m_frameRequested;
 };
 
 #endif

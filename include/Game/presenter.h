@@ -111,6 +111,13 @@ public:
     // The pixel layout Bink decodes into the screen buffer.
     virtual i32 BinkSurfaceType() const = 0;
 
+    // For the test driver, which saves what the display shows. A presenter
+    // that draws on a thread of its own shows a picture some time after
+    // Present: RequestFrame has it draw everything presented so far once
+    // more, and FrameShown tells when that frame is in the window.
+    virtual void RequestFrame() {}
+    virtual bool FrameShown() { return true; }
+
     // How the picture is shown, for the test driver's log.
     virtual std::string Description() const = 0;
 };
