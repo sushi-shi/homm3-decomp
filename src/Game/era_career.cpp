@@ -135,15 +135,6 @@ int learnLevel(const hero* who)
     return rank ? rank+1 : 0;
 }
 
-// Each equipped kind grants its effect once, even with two equal rings.
-bool wornOnce(const hero* who, int artifact)
-{
-    for (int i=0; i<kNumArtifactSlots; ++i)
-        if (who->get_artifact(TArtifactSlot(i)).type==artifact)
-            return true;
-    return false;
-}
-
 // Computing the capacity never calls a refill or a meeting.
 int spellLimit(const hero* who)
 {
@@ -300,11 +291,6 @@ void classTemplates(bool restore)
     kept = !restore;
 }
 
-static bool validHero(const hero* h)
-{
-    return h && unsigned(h->id)<kNumHeroes && unsigned(h->hero_class)<kNumHeroClasses;
-}
-
 // The class that counted when the rules last looked at the hero.
 static void currentCareer(const hero* h, Career& state)
 {
@@ -377,13 +363,8 @@ int offeredRank(int offer)
     return offer<87 ? offer%3+1 : (offer-87)%2+4;
 }
 
-// The skill as the message box takes it, and the frame that shows it. Without
-// the original's archive the higher ranks look like Expert.
-int skillPicture(const hero* who, int skill)
-{
-    return skillOffer(skill,skillRank(who,skill));
-}
-
+// The frame that shows an offer. Without the original's archive the higher
+// ranks look like Expert.
 int offeredFrame(int offer)
 {
     return offer<87 || (classMedia() && ResourceManager::OpenClassSheets()) ? offer : 3*offeredSkill(offer)+5;

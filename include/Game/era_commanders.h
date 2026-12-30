@@ -14,8 +14,6 @@ enum { CommanderStatus, CommanderFaction, CommanderLevel, CommanderExperience, C
        CommanderFields };
 // False for a hero whose record no rule has written.
 bool commanderState(const hero* who, Commander& c);
-// The numbers of a new one with status 0 for such a hero.
-void commanderRecord(const hero* who, Commander& c);
 void saveCommander(int heroId, const Commander& c);
 }
 #endif

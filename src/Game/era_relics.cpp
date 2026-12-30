@@ -39,48 +39,6 @@ int wornBonus(int item,int skill)
     return g_artifactPrimarySkillBonuses[item][skill] + artifactBonus(item,skill);
 }
 
-static ItemSlot position(const type_artifact& artifact)
-{
-    ItemSlot item;
-    item.item=unsigned(artifact.type)<kNumArtifactTypes ? artifact.type : -1;
-    item.spell=item.item==eArtifactSpellScroll && unsigned(artifact.spell)<kNumSpells ? artifact.spell : -1;
-    return item;
-}
-
-void snapshotInventory(Inventory& inventory,const hero& who)
-{
-    for (int i=0; i<kNumArtifactSlots; ++i) {
-        const ItemSlot item=position(who.get_artifact(TArtifactSlot(i)));
-        inventory.body[i]=item.item;
-        inventory.bodySpells[i]=item.spell;
-    }
-    for (int j=0; j<HERO_BACKPACK_CAPACITY; ++j) {
-        const ItemSlot item=position(who.get_backpack(j));
-        inventory.pack[j]=item.item;
-        inventory.packSpells[j]=item.spell;
-    }
-}
-
-bool matchesInventory(const Inventory& inventory,const hero& who)
-{
-    Inventory live;
-    snapshotInventory(live,who);
-    return !memcmp(&inventory,&live,sizeof(live));
-}
-
-int carried(const hero* h,int item)
-{
-    int n=0;
-    int i;
-    for (i=0; i<kNumArtifactSlots; ++i)
-        if (h->get_artifact(TArtifactSlot(i)).type==item)
-            ++n;
-    for (i=0; i<HERO_BACKPACK_CAPACITY; ++i)
-        if (h->get_backpack(i).type==item)
-            ++n;
-    return n;
-}
-
 // Match equip_artifact without taking the hero's gear off. The combination
 // grants each component's built-in stats and only the product's script bonuses.
 int equippedBonus(const hero& who,int skill)

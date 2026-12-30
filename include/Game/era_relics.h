@@ -5,11 +5,6 @@ class hero;
 class combatManager;
 struct type_artifact;
 namespace Era {
-struct Inventory;
-// Absolute equipped and backpack slots retain gaps and individual scroll spells.
-void snapshotInventory(Inventory& inventory,const hero& who);
-bool matchesInventory(const Inventory& inventory,const hero& who);
-
 // The primary skill bonus of the item itself, before combination and set effects.
 int wornBonus(int item,int skill);
 // The sum applied by equip_artifact, including locked combination pieces.
@@ -47,8 +42,6 @@ bool addRecipe(int product, const int* parts, int count);
 
 // The old copy goes into the backpack only when the rule for this artifact requires it.
 int duplicateSlot(const hero* who,int item);
-// How many of a kind the hero wears and has in the backpack.
-int carried(const hero* h,int item);
 void battleOwners(const hero* attacker,const hero* defender);
 bool keptOwner(const hero* h,int side);
 }

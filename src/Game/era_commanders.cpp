@@ -55,14 +55,6 @@ void saveCommander(int heroId, const Commander& c)
     record(heroId,CommanderResistance,c.resistanceRank);
 }
 
-static void empty(Commander& c, int type)
-{
-    memset(&c,0,sizeof(c));
-    c.faction = type;
-    for (int i = 0; i < 6; ++i)
-        c.equipment[i] = -1;
-}
-
 bool commanderState(const hero* who, Commander& c)
 {
     if (!plugins() || !who || unsigned(who->id) >= kNumHeroes)
@@ -96,11 +88,5 @@ bool commanderState(const hero* who, Commander& c)
     return unsigned(c.status) <= 2 && unsigned(c.faction) < kNumTownTypes &&
         unsigned(c.level) <= 74 && c.experience >= -INT_MAX && unsigned(c.abilities) <= 32767 &&
         unsigned(c.resistanceRank) <= 5;
-}
-
-void commanderRecord(const hero* who, Commander& c)
-{
-    if (!commanderState(who,c))
-        empty(c, unsigned(who->hero_class) < kNumHeroClasses ? who->hero_class/2 : 0);
 }
 }

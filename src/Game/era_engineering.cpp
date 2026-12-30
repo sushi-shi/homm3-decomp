@@ -26,12 +26,6 @@ namespace Era {
 
 enum { kUpgrades=24 };
 
-static bool eligible(const hero* h)
-{
-    return h && unsigned(h->id)<kNumHeroes &&
-        unsigned(h->hero_class)<kNumHeroClasses && unsigned(h->playerOwner)<kNumPlayers;
-}
-
 int upgradeRank(const hero* h,int id)
 {
     if (!h || unsigned(h->id)>=kNumHeroes || unsigned(id)>=kUpgrades)
@@ -45,12 +39,6 @@ void engineering(const hero* h,Engineering& plan)
         plan.levels[i]=upgradeRank(h,i);
     plan.maintained=min(1000,max(0,careerValue(h->id,ServiceBonus)));
     plan.resisted=min(1000,max(0,careerValue(h->id,ResistanceBonus)));
-}
-
-bool canUpgrade(const Engineering& plan,const EngineeringChange& edit)
-{
-    return unsigned(edit.index)<kUpgrades && edit.expected==plan.levels[edit.index] &&
-        edit.rank==edit.expected+1 && edit.rank<=3;
 }
 
 // 13609 nobody has healed anybody yet.

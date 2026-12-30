@@ -44,7 +44,6 @@ enum CareerField {
 bool hasCareers();
 int skillRanks();
 bool classMedia();
-bool wornOnce(const hero* who,int artifact);
 int volleyRange(const hero* who);
 int unite(const hero* who, int alignments);
 void noteStride(hero* who);
@@ -64,7 +63,6 @@ int offeredSkill(int offer);
 int offeredRank(int offer);
 const char* offerText(int offer);
 int offeredFrame(int offer);
-int skillPicture(const hero* who, int skill);
 const char* skillSheet(const char* name);
 const char* skillText(const hero* who, int skill);
 void getCareer(const hero* who, Career& state);
