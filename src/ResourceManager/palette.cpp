@@ -39,7 +39,7 @@ struct TPaletteChannels {
 };
 
 static const TPaletteChannels kChannels32 = {
-    0xff0000, 0xff00, 0xff, kPixel32PaletteBits
+    kPixel32RedMask, kPixel32GreenMask, kPixel32BlueMask, kPixel32PaletteBits
 };
 
 static inline TPixel32 PaletteColor32(u32 red, u32 green,
