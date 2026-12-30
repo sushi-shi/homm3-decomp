@@ -319,7 +319,8 @@ inline i32 HDSwapWindowExtensions(i32 screenHeight)
 
 // The parts of the battle screen extensions.
 enum {
-    // The status line under the panel, the combat log window, H and L.
+    // The status line under the panel and the log of one-line messages it
+    // shows. The combat log window, H and L are on every screen.
     HD_COMBAT_STATUS_LINE = 1,
     // Movement range on hover, the two-hex cursor shadow, tactics
     // click-select, the network confirmations and Q.

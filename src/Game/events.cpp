@@ -4958,7 +4958,7 @@ public:
                 gpGame->player[m_player[side]].resources[GOLD] = m_gold[side];
         }
         gpGame->bIsCheater = m_cheater;
-        gpGame->sCampaign.set_cheated(m_campaignCheater);
+        gpGame->sCampaign.bIsCheater = m_campaignCheater;
     }
 
 private:
