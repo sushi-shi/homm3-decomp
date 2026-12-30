@@ -39,7 +39,7 @@ nix-shell launcher/shell.nix --run 'cargo run --manifest-path launcher/Cargo.tom
 | Folder | How it is known | Without it |
 | --- | --- | --- |
 | Game build | A `HEROES3.EXE` that names HD's settings. The original program has the same name and is refused. | Nothing can start. |
-| Heroes III Complete | `Data` with its eight archives, and `binkw32.dll`, `smackw32.dll`, `mss32.dll` and `IFC20.dll` | Nothing can start. |
+| Heroes III Complete | `Data` with its eight archives, and `binkw32.dll`, `smackw32.dll`, `mss32.dll` and `IFC20.dll`. The game opens the four `.lod` archives for writing, though it only reads them, so they must not be read-only. | Nothing can start. |
 | HD mod | A folder with `_HD3_Data`, and `Common`, `Lang` and `Settings` in it | The game runs as plain Complete: 800 × 600, no HD windows, none of the settings here. The launcher says so and still starts it. |
 
 It looks in the folder it lies in, in `build/src/Game`,

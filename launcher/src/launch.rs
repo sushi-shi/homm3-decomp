@@ -244,6 +244,22 @@ impl Complete {
         if !missing.is_empty() {
             damaged.insert(0, format!("Missing game files: {}.", missing.join(", ")));
         }
+        // The game opens the LOD archives with "rb+" (LODFile::open). It does
+        // not write into them, but it finds nothing in one it may not write.
+        let locked: Vec<_> = DATA
+            .into_iter()
+            .filter(|name| name.ends_with(".lod"))
+            .filter(|name| {
+                let path = data.file(name);
+                path.is_file() && !platform::can_write(&path)
+            })
+            .collect();
+        if !locked.is_empty() {
+            damaged.push(format!(
+                "The game cannot open {} in Data without the right to write there. Change the rights, or choose a copy of the game that you own.",
+                locked.join(", ")
+            ));
+        }
         if !damaged.is_empty() {
             return Err(damaged.join("\n"));
         }

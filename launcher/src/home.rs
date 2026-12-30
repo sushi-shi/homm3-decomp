@@ -332,11 +332,13 @@ fn overview(ui: &mut Ui, view: &View) -> Option<Action> {
             .clicked()
             .then_some(Action::Open(Page::Installation));
     }
-    note(
-        ui,
-        "In the game",
-        "F4 switches between a window and full screen. F5 opens a menu on the map and System Options in the main menu.",
-    );
+    let keys = match view.preset {
+        Preset::Complete => "F4 switches between a window and full screen.",
+        Preset::Hd | Preset::HdPlus => {
+            "F4 switches between a window and full screen. F5 opens a menu on the map and System Options in the main menu."
+        }
+    };
+    note(ui, "In the game", keys);
     None
 }
 

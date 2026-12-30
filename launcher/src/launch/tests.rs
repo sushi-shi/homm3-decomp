@@ -121,6 +121,28 @@ fn a_damaged_or_missing_archive_is_named() {
 }
 
 #[test]
+fn archives_that_the_game_may_not_write_are_named() {
+    let folder = Folder::new("read-only");
+    complete_folder(&folder);
+    let lock = |name: &str, locked: bool| {
+        let path = folder.path(name);
+        let mut rights = fs::metadata(&path).unwrap().permissions();
+        rights.set_readonly(locked);
+        fs::set_permissions(&path, rights).unwrap();
+    };
+    let read = || Complete::read(Directory::read(&folder.path("game")).unwrap());
+    // The game only reads the sounds.
+    lock("game/data/HEROES3.SND", true);
+    assert!(read().is_ok());
+    lock("game/data/H3SPRITE.LOD", true);
+    let reason = read().err().unwrap();
+    assert!(reason.contains("cannot open H3sprite.lod"), "{reason}");
+    lock("game/data/H3SPRITE.LOD", false);
+    lock("game/data/HEROES3.SND", false);
+    assert!(read().is_ok());
+}
+
+#[test]
 fn the_hd_data_may_be_chosen_itself() {
     let folder = Folder::new("hd");
     hd_folder(&folder);

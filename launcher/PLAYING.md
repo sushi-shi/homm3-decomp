@@ -57,6 +57,7 @@ of a network game needs the same choice between HD and HD+.
 | What you see | What to do |
 | --- | --- |
 | "is not the one built from this branch" | You chose the folder of the original game as **Game build**. Choose the folder you unpacked. |
+| "The game cannot open ... in Data without the right to write there" | The files in `Data` are read-only, or belong to another user. Make them writable, or choose a copy of the game that belongs to you. |
 | The game starts small and without the HD windows | **Home** says "Complete". Choose **HD** or **HD+**; if that opens Installation, choose the folder of your HD mod there. |
 | Windows says that `VCRUNTIME140.dll` is missing | Install Microsoft's Visual C++ Redistributable, the x86 version. |
 | A black picture or an error about the display | Choose another graphics mode under **Screen**. On Linux also try **Wine desktop** under **Installation**. |

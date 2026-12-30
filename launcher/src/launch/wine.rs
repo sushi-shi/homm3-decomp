@@ -74,6 +74,15 @@ pub(super) fn drive_path(devices: &Path, path: &Path) -> Result<String, String> 
     ))
 }
 
+/// Open the file as the game does. Nothing is written.
+pub(super) fn can_write(path: &Path) -> bool {
+    fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(path)
+        .is_ok()
+}
+
 /// The Wine that will run. It is found before the child changes its folder.
 pub(super) fn runner(settings: &Settings) -> Result<PathBuf, String> {
     let wine = if settings.wine.as_os_str().is_empty() {
