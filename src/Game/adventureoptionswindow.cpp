@@ -19,8 +19,8 @@
 #include "winmgr.h"
 
 TAdventureOptionsWindow::TAdventureOptionsWindow()
-    : CAdvPopup(gScreen.originX + (LAYOUT_WIDTH - 289) / 2,
-                gScreen.originY + (LAYOUT_HEIGHT - 387) / 2, 289, 387,
+    : CAdvPopup(gScreen.originX + (LAYOUT_WIDTH - WIDTH) / 2,
+                gScreen.originY + (LAYOUT_HEIGHT - HEIGHT) / 2, WIDTH, HEIGHT,
                 SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(NWIDGETS);
@@ -234,7 +234,8 @@ TQuickMenuWindow::TQuickMenuWindow(i32 x, i32 y)
     for (size_t i = 0; i < items.size(); ++i) {
         Widgets.push_back(new button(MARGIN, MARGIN + i * BUTTON_STEP,
             BUTTON_WIDTH, BUTTON_HEIGHT, items[i].id, items[i].sprite,
-            items[i].on ? 2 : button::eButtonNormal, button::eButtonSelected));
+            items[i].on ? i32(SWITCH_ON_FRAME) : button::eButtonNormal,
+            button::eButtonSelected));
     }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
