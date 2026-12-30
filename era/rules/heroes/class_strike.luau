@@ -260,7 +260,6 @@ local function shootOn(battle: W.Battle, a: W.Stack, d: W.Stack)
     if target and target ~= a then a:shoot(target) end
 end
 
-local clouds = {C.creature.magog, C.creature.lich, C.creature.powerLich, C.creature.dracolich}
 local function after(e: E.Attacked, _: E.AttackedResult)
     local battle, a, d = e.battle, e.source, e.target
     if mark.blinds:on(a) then
@@ -271,7 +270,7 @@ local function after(e: E.Attacked, _: E.AttackedResult)
         end
     end
     -- Neither the fire of a Magog nor the cloud of a Lich gets any further.
-    if (e.ranged and A.oneOf(a.creature, clouds)) or kept.opening:on(a.side) then return end
+    if (e.ranged and Combat.burstingShot(a.creature)) or kept.opening:on(a.side) then return end
     local own = Field.team(battle, a.side)
     local officer = own ~= nil and Magic.officer(a.creature)
     if own and not e.ranged and (a == battle.active or e.role == "reply") and d.count > 1 and d:is(trait.alive) and not d:is(trait.done)

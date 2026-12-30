@@ -32,8 +32,9 @@ local golemRates: {[C.Creature]: number} = {
 
 local function commanderDamage(h: Records.Adventurer, o: Records.Officer, mana: number, multiplier: number,
     id: C.Spell, unit: C.Creature, guard: Records.Adventurer?, live: boolean)
-    local factor = factors[id - 14] or 0
-    local cost = o.magic + (surcharge[id - 14] or 0)
+    local place = id - spell.magicBolt + 1
+    local factor = factors[place] or 0
+    local cost = o.magic + (surcharge[place] or 0)
     local damage = forces[o.magic + 1] + o.level * (1 + Magic.thresholds(o.level, {21, 31, 41, 46, 51}))
     damage = percent(damage, 100 + 10 * h.career.skills[skill.sorcery])
     damage = percent(damage, multiplier + o.traits[Records.trait.spell] - 100 + o.level)

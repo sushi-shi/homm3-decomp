@@ -1,5 +1,6 @@
 --!strict
 local C = require("../api/catalog")
+local Combat = require("../api/combat")
 local E = require("../api/events")
 local G = require("../api/game")
 local State = require("../api/state")
@@ -87,12 +88,11 @@ local function cloneArmor(e: E.StackNumber, r: E.StackNumberResult)
 end
 
 -- Slayer kills a creature that a blow at one stack leaves almost dead.
-local clouds = table.freeze({C.creature.magog, C.creature.lich, C.creature.powerLich, C.creature.dracolich})
 local function finishingBlow(e: E.Damaging, r: E.DamagingResult)
     local attacker, target = e.source, e.target
     local health, life = target.health, target.life
     if not attacker or e.beside or attacker:effect(spell.slayer) == 0 or health <= 0 or r.amount <= 0 or r.amount >= life
-        or (if e.ranged then table.find(clouds, attacker.creature) ~= nil else attacker:is(C.trait.multiHeaded)) then return end
+        or (if e.ranged then Combat.burstingShot(attacker.creature) else attacker:is(C.trait.multiHeaded)) then return end
     local slayer, owner = W.game:spell(spell.slayer), attacker.owner
     local threshold = if slayer then slayer:effect(attacker:effectRank(spell.slayer)) else 0
     if threshold <= 0 then return end

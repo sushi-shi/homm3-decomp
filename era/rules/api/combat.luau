@@ -70,6 +70,15 @@ local function drainsLife(id: C.Creature): boolean
     return id == unit.nosferatu or id == unit.bloodDragon or id == unit.ghost
 end
 
+-- A shot of these also hits the troops around its target: the death cloud of the
+-- Liches and the fire of a Magog.
+local function deathCloud(id: C.Creature): boolean
+    return id == unit.lich or id == unit.powerLich or id == unit.dracolich
+end
+local function burstingShot(id: C.Creature): boolean
+    return id == unit.magog or deathCloud(id)
+end
+
 -- The troops of an army: neither a placeholder nor a piece of a siege, an
 -- Emissary or a Commander.
 local siege = {unit.catapult, unit.ballista, unit.firstAidTent, unit.ammoCart, unit.arrowTower}
@@ -195,5 +204,6 @@ return table.freeze({
     soldier = soldier, original = original, placeholder = placeholder, neutralDragon = neutralDragon,
     eighthLevel = eighthLevel, eighthOf = eighthOf, eighthFaction = eighthFaction, emissary = emissary,
     commander = commander, commanderOf = commanderOf, commanderFaction = commanderFaction,
-    angel = angel, devil = devil, drainsLife = drainsLife, native = native,
+    angel = angel, devil = devil, drainsLife = drainsLife,
+    deathCloud = deathCloud, burstingShot = burstingShot, native = native,
 })

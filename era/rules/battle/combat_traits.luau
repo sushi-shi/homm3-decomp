@@ -11,8 +11,6 @@ local W = require("../api/world")
 local State = require("../api/state")
 local game, ui, unit, spell, trait, effect = W.game, W.ui, C.creature, C.spell, C.trait, C.effect
 
-local emissaries = {unit.emissaryOfWar, unit.emissaryOfPeace, unit.emissaryOfMana, unit.emissaryOfLore}
-
 -- ------------------------------------------------- what comes with a blow
 
 -- Half of the blows of these carry a spell. Who is blinded or turned to stone
@@ -36,7 +34,7 @@ local riseOne, riseMany = C.phrase.lifeDrainRaiseOneSuffix, C.phrase.lifeDrainRa
 local function devour(ghost: W.Stack, target: W.Stack, killed: number, lost: number)
     local kind, health = game:creature(ghost.creature), ghost.health
     if lost > 0 and kind and not target:is(trait.clone) and not target:is(trait.catapult)
-        and target.creature ~= unit.ghost and not table.find(emissaries, target.creature) then
+        and target.creature ~= unit.ghost and not Combat.emissary(target.creature) then
         local gained = math.min(lost, killed * health + ghost.wound)
         local rest = ghost.wound - gained
         local souls = if rest < 0 then 1 + (-rest - 1) // health else 0

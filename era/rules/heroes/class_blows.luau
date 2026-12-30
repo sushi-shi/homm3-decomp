@@ -40,11 +40,10 @@ local function gift(unit: C.Creature, o: Records.Officer, town: Records.Passive)
     return Combat.commanderFaction(unit) == town or N.has(o.second, town)
 end
 
-local clouds = table.freeze({C.creature.lich, C.creature.powerLich, C.creature.dracolich})
 local function kindOf(e: E.Damaging, source: W.Stack): Reaction.Kind
     if e.ranged then
         return if source.creature == C.creature.magog then "fireball"
-            elseif table.find(clouds, source.creature) then "cloud" else "shot"
+            elseif Combat.deathCloud(source.creature) then "cloud" else "shot"
     end
     return if source:is(trait.multiHeaded) then "around" elseif e.beside then "behind" else "melee"
 end
