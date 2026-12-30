@@ -255,7 +255,7 @@ thin_hives	world	works	Of two Dragon Fly Hives one became a Witch Hut.
 scroll_treasure	world	works	Of seven scrolls of the first two levels three became 600 to 800 gold and one a chest of 1500 gold. The three of higher levels stayed.	
 filter_shrines	world	works	Shrines with Summon Boat and Visions taught another spell of the first level, one with Scuttle Boat one of the second.	
 filter_scholars	world	works	Scholars with Dimension Door and Town Portal taught Magic Mirror and Chain Lightning instead, of the same levels.	
-filter_scrolls	world	works	Scrolls of Dimension Door, Town Portal and Armageddon became others, five more kept their spell. Pandora's Boxes were not opened.	
+filter_scrolls	world	works	Scrolls of Dimension Door, Town Portal and Armageddon became others, five more kept their spell. A Pandora's Box with Dimension Door and Town Portal was empty.	
 ban_boats	world	works	Summon Boat, Scuttle Boat and Water Walk counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
 ban_flight	world	works	Fly and Dimension Door counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
 ban_town_portal	world	works	Town Portal counted as banned and were in none of 160 guild scrolls, no shrine, scholar, scroll or starting book.	
