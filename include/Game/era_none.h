@@ -8,8 +8,7 @@ namespace Era {
 enum Nothing {
     NoSlot = -1,    // no place in an army or on a hero, or any for armyGroup::Add
     NoRow = -1,     // no row of a list, control of a window or answer to a choice
-    NotSet = -1,    // a setting, column or option that nobody gave
-    AnySubtype = -1 // all of a kind of map object, for nextObject() and placeKey()
+    NotSet = -1     // a setting, column or option that nobody gave
 };
 }
 

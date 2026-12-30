@@ -1,5 +1,4 @@
 #include "era_world_impl.h"
-#include "era_none.h"
 #include "era_roamers.h"
 #include "textresource.h"
 #include "kb.h"
@@ -235,7 +234,7 @@ int gameObjects(Call& c)
     if (c.args[0] <= NOTHING || c.args[0] >= ADVENTURE_OBJECT_TRAIT_COUNT)
         return fault(c, "unknown kind of map object");
     type_point at(-1, 0, 0);
-    while (nextObject(c.args[0], AnySubtype, at))
+    while (nextObject(c.args[0], CatalogSubtypeAny, at))
         append(c, squareOf(at.x, at.y, at.z));
     return Done;
 }

@@ -914,7 +914,6 @@ static std::string townName(int faction)
 }
 
 enum { NoBank=-1 };
-enum { PlainChest=0, DeedChest=5 };     // subtypes, the second one of WoG
 
 // UN:I (AddStrObject in WoG's common.cpp), which asks nobody whether the cells
 // are free. The clicked cell is the bottom right corner (@) of the object, and
@@ -1002,7 +1001,7 @@ static bool place(const type_point& corner,int kind,int subtype)
         if (!found || gpGame->get_cell(gate)->is_trigger)
             return false;
         // WoG reserves other subtypes for scripted encounters.
-        if (subtype==PlainChest)
+        if (subtype==CatalogChestOrdinary)
             RandomizeTreasure(&data,true);
         break;
     case PRISON: {
@@ -1304,7 +1303,7 @@ static bool teleport(const type_point& p,const EditDialogResult& r,bool ask)
     NewmapCell* tile=gpGame->get_cell(p);
     if (tile->is_trigger && (tile->type==HERO || tile->type==PRISON))
         return true;
-    if (tile->type==TREASURE_CHEST && tile->objectIndex==DeedChest)
+    if (tile->type==TREASURE_CHEST && tile->objectIndex==CatalogChestDeed)
         return true;
     hero* who=activeHero(giCurPlayer,false);
     s_problem=NoHero;

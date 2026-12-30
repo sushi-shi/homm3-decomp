@@ -871,15 +871,12 @@ const char* hintName(const NewmapCell* cell)
     return gQuickViewText[cell->type];
 }
 
-// The kinds of SHRINE1 that the mods add to the game's own.
-enum { FourthLevelShrine = 3, FifthLevelShrine = 4 };
-
 // RMG_CustomizeObjectProperties at 0x4C1974: shrines of the fourth and fifth level.
 int shrineLevel(const NewmapCell* cell, int level)
 {
     if (!plugins() || cell->type != SHRINE1 || cell->objectIndex <= 0)
         return level;
-    return cell->objectIndex > FifthLevelShrine ? MAX_SPELL_LEVEL : cell->objectIndex + 1;
+    return cell->objectIndex > CatalogShrineFifthLevel ? MAX_SPELL_LEVEL : cell->objectIndex + 1;
 }
 
 // The plugin has rules for the kinds above 0 of the first two shrines.
@@ -943,19 +940,18 @@ const char* shrineHint(const NewmapCell* cell, const char* text)
         return text;
     if (cell->type == SHRINE2)
         return modText(placeKey(cell->type, cell->objectIndex) + ".text.hint");
-    if (cell->type == SHRINE1 && cell->objectIndex == FourthLevelShrine)
+    if (cell->type == SHRINE1 && cell->objectIndex == CatalogShrineFourthLevel)
         text = "(Learn 4th level spell)";
-    else if (cell->type == SHRINE1 && cell->objectIndex == FifthLevelShrine)
+    else if (cell->type == SHRINE1 && cell->objectIndex == CatalogShrineFifthLevel)
         text = "(Learn 5th level spell)";
     return placeText(cell->type, cell->objectIndex, "text.hint", text);
 }
 
 // The Power Stones look like chests and are subtypes of them.
-enum { FirstPowerStone = 7, LastPowerStone = 10 };
-
 static bool isPowerStone(const NewmapCell* cell)
 {
-    return cell->type == TREASURE_CHEST && cell->objectIndex >= FirstPowerStone && cell->objectIndex <= LastPowerStone;
+    return cell->type == TREASURE_CHEST && cell->objectIndex >= CatalogChestMagicStone &&
+           cell->objectIndex <= CatalogChestSpeedStone;
 }
 
 void siteHint(const NewmapCell* cell, int player, bool popup)

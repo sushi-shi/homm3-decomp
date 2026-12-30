@@ -42,8 +42,6 @@ namespace Era {
 // WoG's buildings stand on the map as Pyramids of kinds above 0. Four of them
 // are Sphinxes, which ask a riddle.
 enum { LandmarkKinds = 100 };
-// The kinds of chests that WoG adds. The last four are the Power Stones.
-enum { FirstChest = 1, LastChest = 10 };
 // The bits of a campfire that hold its resource.
 enum { CampfireResource = 15 };
 
@@ -68,7 +66,8 @@ void readLandmarks(NewfullMap& map)
             !((kind == PYRAMID && id > 0 && id < LandmarkKinds) || (kind == GARRISON && (id == UprightGate || id == UprightAntiMagicGate)) ||
               (kind == CREATURE_GENERATOR_1 && id>=CatalogDwellingSupremeArchangel && id<=CatalogDwellingDracolich) ||
               (kind == CREATURE_BANK && id>=CatalogBankHuntingLodge && id<=CatalogBankGrotto) ||
-              (kind == TREASURE_CHEST && id>=FirstChest && id<=LastChest) || (kind == RESOURCE && id == ABANDONED) ||
+              // The chests that WoG adds. The last four are the Power Stones.
+              (kind == TREASURE_CHEST && id>=CatalogChestTrapped && id<=CatalogChestSpeedStone) || (kind == RESOURCE && id == ABANDONED) ||
               // Complete starts with the Centaur's Axe. WoG also places the
               // spellbook (script 78), the Grail and war machines on the map.
               (kind == ARTIFACT && (id == eArtifactSpellbook ||

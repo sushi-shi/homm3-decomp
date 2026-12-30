@@ -214,7 +214,7 @@ void restrictSources()
     if (restricted("shrines"))
         for (int kind=SHRINE1; kind<=SHRINE3; ++kind) {
             type_point at(-1,0,0);
-            while ((c=nextObject(kind,AnySubtype,at))!=NULL) {
+            while ((c=nextObject(kind,CatalogSubtypeAny,at))!=NULL) {
                 if (unsigned(c->GetShrineSpell())<kNumSpells && !forbidden(c->GetShrineSpell()))
                     continue;
                 int spell=drawSpell(kind-SHRINE1+1);
@@ -226,7 +226,7 @@ void restrictSources()
         }
     if (restricted("scholars")) {
         type_point at(-1,0,0);
-        while ((c=nextObject(SCHOLAR,AnySubtype,at))!=NULL) {
+        while ((c=nextObject(SCHOLAR,CatalogSubtypeAny,at))!=NULL) {
             if (c->GetScholarAward()!=const_scholar_spell)
                 continue;
             // The typed ten-bit field already holds the spell ID.
@@ -245,7 +245,7 @@ void restrictSources()
     if (!restricted("scrolls"))
         return;
     type_point scroll(-1,0,0);
-    while ((c=nextObject(SPELL_SCROLL,AnySubtype,scroll))!=NULL) {
+    while ((c=nextObject(SPELL_SCROLL,CatalogSubtypeAny,scroll))!=NULL) {
         int old=c->IsCustomized() ? c->custom_spell_scroll_info.spell : c->extraInfo;
         if (unsigned(old)<kNumSpells && !optionBan(old))
             continue;
@@ -260,7 +260,7 @@ void restrictSources()
     }
     // Keep the order of the surviving rewards, including duplicates.
     type_point box(-1,0,0);
-    while ((c=nextObject(BLACK_BOX,AnySubtype,box))!=NULL) {
+    while ((c=nextObject(BLACK_BOX,CatalogSubtypeAny,box))!=NULL) {
         if (unsigned(c->black_box_info.get_index())>=gpGame->worldMap.BlackBoxList.size())
             continue;
         BlackBoxData::TSpellList& contents=gpGame->worldMap.BlackBoxList[c->black_box_info.get_index()].Spells;

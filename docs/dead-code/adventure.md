@@ -62,6 +62,6 @@ The adventure window asks for more information than it displays. Some queries st
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`iVWPlayerColor`](../../src/Game/viewwrld.cpp#L53) | Unused | Complete | Reserves a single color for the world view. Each object's owner determines its actual color. |
-| [`eVWLevel`](../../src/Game/viewwrld.cpp#L63) | Unused | Complete | Reserves a mastery level. ViewWorld uses the level passed by its caller. |
-| [`VWDrawGround`](../../src/Game/viewwrld.cpp#L1024) | Unreachable | Complete | Would draw a border for off-map positions. The entry guard has already rejected those coordinates. |
+| [`iVWPlayerColor`](../../src/Game/viewwrld.cpp#L54) | Unused | Complete | Reserves a single color for the world view. Each object's owner determines its actual color. |
+| [`eVWLevel`](../../src/Game/viewwrld.cpp#L64) | Unused | Complete | Reserves a mastery level. ViewWorld uses the level passed by its caller. |
+| [`VWDrawGround`](../../src/Game/viewwrld.cpp#L1025) | Unreachable | Complete | Would draw a border for off-map positions. The entry guard has already rejected those coordinates. |

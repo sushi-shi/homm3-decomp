@@ -28,7 +28,7 @@ namespace {
 // Keep the banner's clock in the saved list. Public queries still use Hastened.
 enum { Entries = 1000, BannerHaste = FateKinds };
 enum { Forever = 9999 };                // so many days last for the rest of the game
-enum { NoFate = 0, PyramidForbidden = 53 };
+enum { NoFate = 0 };
 enum Part { Kind, Owner, Start, Length, Value, Parts };
 
 int part(int entry, Part which) { return read(Fates, entry * Parts + which); }
@@ -498,7 +498,7 @@ static int visitBan(const NewmapCell& cell)
     if (cell.type == CARTOGRAPHER)
         return unsigned(cell.objectIndex) < CartographerKinds ? charts[cell.objectIndex] : NoFate;
     if (cell.type == PYRAMID)
-        return cell.objectIndex ? NoFate : PyramidForbidden;
+        return cell.objectIndex ? int(NoFate) : CatalogFatePyramidForbidden;
     for (int i = 0; i < sizeof(bans) / sizeof(bans[0]); ++i)
         if (bans[i][Site] == cell.type)
             return bans[i][Ban];

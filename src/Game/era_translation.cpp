@@ -513,7 +513,7 @@ private:
         AddedBanks& extra = m_saved.addedBanks;
         if (m_action == Start) {
             extra.clear();
-            const std::vector<std::string> ids = modNames(placeKey(CREATURE_BANK, AnySubtype));
+            const std::vector<std::string> ids = modNames(placeKey(CREATURE_BANK, CatalogSubtypeAny));
             for (unsigned int j = 0; j < ids.size(); ++j) {
                 const std::string& id = ids[j];
                 if (id.empty() || id.size() > 5 || id.find_first_not_of("0123456789") != std::string::npos)
@@ -589,7 +589,7 @@ private:
         }
         Dwellings& rows = dwellingTable(type).extra;
         if (m_action == Start) {
-            const std::vector<std::string> ids = modNames(placeKey(type, AnySubtype));
+            const std::vector<std::string> ids = modNames(placeKey(type, CatalogSubtypeAny));
             for (unsigned int j = 0; j < ids.size(); ++j) {
                 const std::string& id = ids[j];
                 if (id.empty() || id.size() > 5 || id.find_first_not_of("0123456789") != std::string::npos)

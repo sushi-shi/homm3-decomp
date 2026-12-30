@@ -250,8 +250,6 @@ bool altShortcut(unsigned key)
 
 namespace {
 enum Device { InputKeyboard, InputLeft, InputRight };
-// The arrows of the backpack, and the two heroes of a meeting.
-enum { LeftOne, RightOne };
 enum { BackpackViewId = 8000 };
 
 // One press or release and the place of the screen that it hits.
@@ -314,8 +312,8 @@ int heroRole(Press& e, int id)
     case Card::HERO_NAME_ID: return TargetName;
     case Card::HERO_LEVEL_CLASS_ID: return TargetClassLabel;
     case Card::ARTIFACT_SLOT_17_ID: return TargetSpellbook;
-    case Card::BACKPACK_SCROLL_LEFT_ID: return place(e, TargetBackpackArrow, LeftOne);
-    case Card::BACKPACK_SCROLL_RIGHT_ID: return place(e, TargetBackpackArrow, RightOne);
+    case Card::BACKPACK_SCROLL_LEFT_ID: return place(e, TargetBackpackArrow, CatalogScreenSideLeft);
+    case Card::BACKPACK_SCROLL_RIGHT_ID: return place(e, TargetBackpackArrow, CatalogScreenSideRight);
     case BackpackViewId: return TargetBackpackView;
     case Card::EXPERIENCE_TEXT_ID:
     case Card::EXPERIENCE_LABEL_ID: return TargetExperience;
@@ -391,9 +389,9 @@ int roleOf(Press& e, const message& msg)
         return heroRole(e, id);
     case MeetingScreen:
         if (id == kSwapLeftSpellPoints || id == kSwapRolloverSpellPointsLeft)
-            return place(e, TargetMana, LeftOne);
+            return place(e, TargetMana, CatalogScreenSideLeft);
         if (id == kSwapRightSpellPoints || id == kSwapRolloverSpellPointsRight)
-            return place(e, TargetMana, RightOne);
+            return place(e, TargetMana, CatalogScreenSideRight);
         if (unsigned(id - kSwapRolloverLeftArtifact0) < kNumArtifactSlots)
             return place(e, TargetArtifact, id - kSwapRolloverLeftArtifact0);
         if (unsigned(id - kSwapRolloverRightArtifact0) < kNumArtifactSlots)
