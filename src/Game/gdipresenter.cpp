@@ -89,7 +89,7 @@ struct TDibPicture {
         bits = static_cast<u32*>(memory);
         width = w;
         height = h;
-        memset(bits, 0, static_cast<size_t>(w) * h * 4);
+        memset(bits, 0, static_cast<size_t>(w) * h * sizeof(u32));
         return true;
     }
 
@@ -110,6 +110,16 @@ struct TDibPicture {
 
     u32* Row(i32 y) const { return bits + static_cast<size_t>(y) * width; }
 };
+
+// How many more source pixels count on each side of a changed rectangle
+// for the filters, and for 2xSaI, whose blocks also read that far.
+static const i32 FILTER_REACH = 2;
+static const i32 ENLARGING_REACH = 2;
+// How many bilinear pixels the five-tap sharpening reads on each side of
+// its own.
+static const i32 SHARPENING_REACH = 1;
+// How many times wider and higher 2xSaI makes the picture.
+static const i32 ENLARGEMENT = 2;
 
 // The game in a window shown through GDI, from the picture of the screen
 // buffers (screenbuffers.h):
@@ -175,6 +185,7 @@ private:
     // its memory becomes Linear + Sharpen.
     void PrepareFilter();
     // Ctrl+NumPad+ and Ctrl+NumPad- in the 32-bit window.
+    enum { PREVIOUS_FILTER = -1, NEXT_FILTER = 1 };
     void ChangeFilter(i32 step);
     bool SetDisplayMode(bool fullScreen);
 
@@ -242,7 +253,7 @@ bool TGdiPresenter::Open()
     PrepareFilter();
 
     if (!m_resizable && gConfig.wc.bFullScreen && !SetDisplayMode(true))
-        gConfig.wc.bFullScreen = 0;
+        gConfig.wc.bFullScreen = false;
     Fit();
     return true;
 }
@@ -310,7 +321,8 @@ void TGdiPresenter::Fit()
         // Room for the largest picture seen so far.
         m_scaled.Create(max(width, m_scaled.width), max(height, m_scaled.height));
         delete[] m_unsharpened;
-        m_unsharpened = new u32[(m_scaled.width + 1) * (m_scaled.height + 1)];
+        m_unsharpened = new u32[(m_scaled.width + SHARPENING_REACH)
+                                * (m_scaled.height + SHARPENING_REACH)];
     }
 }
 
@@ -357,16 +369,17 @@ void TGdiPresenter::Show(HDC window, const RECT& requested, bool painting)
     // The scaled pixels whose source lies in rect, left and top rounded
     // down, right and bottom up. A filter also reads the neighbours of
     // its source pixels and sharpens against the neighbours of its own,
-    // so two more source pixels count on every side, and 2xSaI reads two
-    // more again.
+    // so more source pixels count on every side, and 2xSaI reads further
+    // again.
     const i32 scaledWidth = m_pictureRect.right - m_pictureRect.left;
     const i32 scaledHeight = m_pictureRect.bottom - m_pictureRect.top;
     RECT source = rect;
     if (Enlarges()) {
         Enlarge(rect);
-        InflateRect(&source, 4, 4);
+        const i32 reach = FILTER_REACH + ENLARGING_REACH;
+        InflateRect(&source, reach, reach);
     } else if (Filter() != FILTER_NONE) {
-        InflateRect(&source, 2, 2);
+        InflateRect(&source, FILTER_REACH, FILTER_REACH);
     }
     RECT out;
     out.left = max(0, source.left) * scaledWidth / gScreen.width;
@@ -529,9 +542,9 @@ bool TGdiPresenter::WindowMessage(UINT msg, WPARAM wParam, LPARAM, LRESULT&)
     case WM_SYSKEYDOWN:
         if (m_32BitFilters && KeyHeld(VK_CONTROL)) {
             if (wParam == VK_ADD)
-                ChangeFilter(1);
+                ChangeFilter(NEXT_FILTER);
             else if (wParam == VK_SUBTRACT)
-                ChangeFilter(-1);
+                ChangeFilter(PREVIOUS_FILTER);
         }
         break;
     case WM_ACTIVATE:
@@ -587,7 +600,8 @@ void TGdiPresenter::PrepareFilter()
     }
     if (!m_enlarged) {
         m_enlarged = static_cast<u32*>(
-            malloc(static_cast<size_t>(gScreen.width) * 2 * gScreen.height * 2 * sizeof(u32)));
+            malloc(static_cast<size_t>(gScreen.width) * ENLARGEMENT
+                   * gScreen.height * ENLARGEMENT * sizeof(u32)));
         m_enlargedCurrent = false;
         if (!m_enlarged)
             m_filter = GDI_SCALING_LINEAR_SHARPEN;
@@ -599,9 +613,9 @@ static const i32 ENLARGED_ROWS_PER_THREAD = 3;
 
 void TGdiPresenter::Enlarge(const RECT& changed)
 {
-    // A changed pixel is read by the blocks of the pixels up to two away.
+    // A changed pixel is read by the blocks of the pixels round it.
     RECT blocks = changed;
-    InflateRect(&blocks, 2, 2);
+    InflateRect(&blocks, ENLARGING_REACH, ENLARGING_REACH);
     RECT screen = {0, 0, gScreen.width, gScreen.height};
     if (!m_enlargedCurrent)
         blocks = screen;
@@ -615,9 +629,9 @@ void TGdiPresenter::Enlarge(const RECT& changed)
     pass.source.height = m_picture.height;
     pass.source.pitch = m_picture.width;
     pass.target.bits = m_enlarged;
-    pass.target.width = gScreen.width * 2;
-    pass.target.height = gScreen.height * 2;
-    pass.target.pitch = gScreen.width * 2;
+    pass.target.width = gScreen.width * ENLARGEMENT;
+    pass.target.height = gScreen.height * ENLARGEMENT;
+    pass.target.pitch = gScreen.width * ENLARGEMENT;
     m_threads.Run(pass, blocks, ENLARGED_ROWS_PER_THREAD);
     m_enlargedCurrent = true;
 }
@@ -647,9 +661,9 @@ void TGdiPresenter::Scale(const RECT& out)
     if (Enlarges()) {
         // The window shows the enlarged picture.
         pass.source.bits = m_enlarged;
-        pass.source.width = gScreen.width * 2;
-        pass.source.height = gScreen.height * 2;
-        pass.source.pitch = gScreen.width * 2;
+        pass.source.width = gScreen.width * ENLARGEMENT;
+        pass.source.height = gScreen.height * ENLARGEMENT;
+        pass.source.pitch = gScreen.width * ENLARGEMENT;
         rows = ROWS_PER_THREAD_AFTER_2XSAI;
     }
     switch (Filter()) {
@@ -674,26 +688,26 @@ void TGdiPresenter::Scale(const RECT& out)
         // The sharpening reads one bilinear pixel round each of its own, on
         // the right and below past the window's last ones too.
         RECT around = out;
-        InflateRect(&around, 1, 1);
-        RECT whole = {0, 0, scaledWidth + 1, scaledHeight + 1};
+        InflateRect(&around, SHARPENING_REACH, SHARPENING_REACH);
+        RECT whole = {0, 0, scaledWidth + SHARPENING_REACH, scaledHeight + SHARPENING_REACH};
         IntersectRect(&around, &around, &whole);
         const TPixelPlane scaled = pass.target;
         pass.target.bits = m_unsharpened;
-        pass.target.pitch = m_scaled.width + 1;
+        pass.target.pitch = m_scaled.width + SHARPENING_REACH;
         m_threads.Run(pass, around, rows);
         pass.kernel = TScalePass::KERNEL_FIVE_TAP;
         pass.sharpening = Filter() == FILTER_BSA_AND_SHARPEN
             ? SHARPEN_CROSS_QUARTER : SHARPEN_CROSS_FIFTH;
         pass.source = pass.target;
-        pass.source.width = scaledWidth + 1;
-        pass.source.height = scaledHeight + 1;
+        pass.source.width = scaledWidth + SHARPENING_REACH;
+        pass.source.height = scaledHeight + SHARPENING_REACH;
         pass.target = scaled;
         // The first column and row have no pixel before them. As in the HD
         // edition they are left out: they keep what the filter before this
         // one drew there, or stay black.
         RECT sharpened = out;
-        sharpened.left = max(1, sharpened.left);
-        sharpened.top = max(1, sharpened.top);
+        sharpened.left = max(SHARPENING_REACH, sharpened.left);
+        sharpened.top = max(SHARPENING_REACH, sharpened.top);
         m_threads.Run(pass, sharpened, rows);
         return;
     }
