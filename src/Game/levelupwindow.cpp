@@ -76,7 +76,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, i32 gained_skill, const char* les
     // Without a primary skill the lesson has a rule's words for it.
     gText[0] = 0;
     if (!banked)
-        sprintf(gText, "%s +1", gStatNames[gained_skill]);
+        sprintf(gText, lesson[0] ? "%s +1  " : "%s +1", gStatNames[gained_skill]);
     strcat(gText, lesson);
     Widgets.push_back(new textWidget(
         23, banked ? 190 : 242, 339, banked ? 75 : 23, gText, "medfont.fnt", font::PRIMARY,
