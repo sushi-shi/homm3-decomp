@@ -490,34 +490,6 @@ static bool localHero(const hero* h)
     return !gbInNewGameSetup && unsigned(h->playerOwner)<kNumPlayers && gpGame->IsLocalHuman(h->playerOwner);
 }
 
-static void showClass(const hero* h, int window, const ClassInfo& r)
-{
-    if (!haveWindow(window)) {
-        NormalDialog(r.heading, NORMAL_DIALOG_DEFAULT);
-        return;
-    }
-    enum { Points=0, Chosen=3, Limits=4, Woman=8, Pictures=9, OldIcons=11, Ranks=16, Shares=44 };
-    WindowState state;
-    state.player=h->playerOwner;
-    state.subject=h->id;
-    state.name=h->name;
-    int i;
-    for (i=0; i<3; ++i)
-        state.values[Points+i]=r.points[i];
-    state.values[Chosen]=r.chosen;
-    for (i=0; i<4; ++i)
-        state.values[Limits+i]=r.thresholds[i];
-    state.values[Woman]=h->get_sex()!=eSexMale;
-    for (i=0; i<2; ++i)
-        state.values[Pictures+i]=max(1,read(ClassPicture,i));
-    state.values[OldIcons]=r.oldIcons;
-    for (i=0; i<kNumSecSkills; ++i)
-        state.values[Ranks+i]=skillRank(h,i);
-    for (i=0; i<9; ++i)
-        state.values[Shares+i]=r.shares[i];
-    showWindow(window,state);
-}
-
 static void choiceCommand(const hero& h, int view, bool interactive, HeroCommand& e)
 {
     memset(&e,0,sizeof(e));
@@ -709,10 +681,6 @@ static bool review(hero* h, bool interactive, ClassInfo& r)
         setCareerValue(e.hero,ChosenPath,r.chosen);
         setCareerValue(e.hero,ActivePath,r.path);
         setCareerValue(e.hero,ActiveLevel,r.level);
-        if (e.interactive && r.promoted) {
-            showClass(h,WindowKindPromotion,r);
-            return actor.current();
-        }
         return true;
     } while (nextListener(listener));
     return false;
@@ -740,27 +708,16 @@ bool careerInfo(hero* who, int view, bool popup)
         return showHeroNote(who,view==5 ? TopicLuck : TopicMana,popup);
     if (view==7)
         return showHeroNote(who,TopicSpecialty,popup);
-    if (view==9)
-        return artifactSets();
     if (view==8)
         return bonusTable(who);
     if (view==3)
         return spellStudy(who);
     ClassInfo r;
-    if (view==1 && !review(who,true,r))
-        return false;
+    if (view==1)
+        return review(who,true,r);
     if (!evaluate(who,r))
         return false;
-    if (view==0)
-        showClass(who,WindowKindClassTable,r);
-    else if (view==1 && r.path) {
-        // 2773, 2776. Rebuild the hero screen even with a stack selected.
-        // Split dims behind window 667 and its saved background restores
-        // that state on close.
-        refreshHero();
-        showClass(who,shownSkills()<10 ? WindowKindHeroClass : WindowKindHeroClassTen,r);
-    } else
-        NormalDialog(view==1 ? r.notice : r.heading, view==1 ? NORMAL_DIALOG_DEFAULT : NORMAL_DIALOG_POPUP);
+    NormalDialog(r.heading, popup ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT);
     return true;
 }
 

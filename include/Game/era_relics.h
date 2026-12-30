@@ -36,8 +36,6 @@ void changeEquipment(hero* who,int slot,const type_artifact& item,bool equip);
 void restoreEquipment(hero* h);
 // How many of a kind the hero wears and has in the backpack.
 int carried(const hero* h,int item);
-// The window with all sets of Advanced Classes.
-bool artifactSets();
 // The parts of a set for the right click in the hero screen, behind "text".
 bool relicList(const hero* h,int item,std::string& text);
 void battleOwners(const hero* attacker,const hero* defender);

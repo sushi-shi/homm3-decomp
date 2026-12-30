@@ -154,6 +154,14 @@ local function choose(hero: Career.Hero, info: E.ClassInfo, review: Career.Revie
     return if selected == 0 then chosen else selected
 end
 
+local function outline(name: string, chosen: number, level: number, info: Tally): string
+    local summary = name .. " - " .. title(chosen, level) .. "\n"
+    for i = 0, 2 do
+        summary ..= pathName[bit32.lshift(1, i)] .. " " .. tostring(info.points[i]) .. "  "
+    end
+    return summary .. "\nMaster " .. tostring(info.thresholds[2]) .. "   Grandmaster " .. tostring(info.thresholds[3])
+end
+
 local function career(hero: Career.Hero, info: E.ClassInfo, review: Career.Review?)
     local ranks, facts = hero.ranks, hero.facts
     local joined = G.enabled("warfare")
@@ -179,18 +187,15 @@ local function career(hero: Career.Hero, info: E.ClassInfo, review: Career.Revie
     elseif explorer(hero.id) then
         info.title = professions[facts.profession // 2 + 1]
     end
-    local summary = hero.name .. " - " .. title(chosen, current.level) .. "\n"
-    for i = 0, 2 do
-        summary ..= pathName[bit32.lshift(1, i)] .. " " .. tostring(info.points[i]) .. "  "
-    end
-    summary ..= "\nMaster " .. tostring(master) .. "   Grandmaster " .. tostring(grand)
+    local summary = outline(hero.name, chosen, current.level, info)
     info.heading = summary .. "\n\n" .. careerBenefits(current.path)
     info.notice = summary
 end
 
--- The tracks a hero chose that still count with the skills, the items and the
--- officer of this moment. "level" is 4 for a Master and 5 for a Grandmaster.
-type Following = {path: number, level: number, points: {number}, skills: {number}}
+-- The class of a hero with the skills, the items and the officer of this
+-- moment. "chosen" are the tracks the hero took and "path" those that count.
+-- "level" is 4 for a Master of them, 5 for a Grandmaster, 0 without one.
+type Following = Tally & {path: number, level: number, points: {number}, skills: {number}, chosen: number}
 local function follow(hero: W.Hero): Following
     local chosen = Careers.path:get(hero)
     if chosen < 0 or chosen > #pathName then chosen = 0 end
@@ -202,7 +207,10 @@ local function follow(hero: W.Hero): Following
     local deeds = {commander = Careers.officer:get(hero), kills = math.max(0, Careers.credits:get(hero)), equipped = equipped}
     scores(hero.id, hero.level, W.game.rules.skills, ranks, deeds, tally, G.enabled("warfare"))
     local now = standing(chosen, tally.points, tally.thresholds[2], tally.thresholds[3])
-    return {path = now.path, level = now.level, points = tally.points, skills = ranks}
+    return {
+        path = now.path, level = now.level, points = tally.points, skills = ranks, chosen = chosen,
+        thresholds = tally.thresholds, shares = tally.shares,
+    }
 end
 
 local function following(hero: W.Hero): {path: number, level: number}
@@ -210,8 +218,13 @@ local function following(hero: W.Hero): {path: number, level: number}
     return follow(hero)
 end
 
+-- The title and the points of a hero in a few lines.
+local function summary(hero: W.Hero, my: Following): string
+    return outline(hero.name, my.chosen, my.level, my)
+end
+
 return table.freeze({
-    following = following, follow = follow,
+    following = following, follow = follow, summary = summary,
     careers = table.freeze(careers), pathName = pathName, explorer = explorer, title = title,
     careerBenefits = careerBenefits, standing = standing, career = Career.paths(career),
 })

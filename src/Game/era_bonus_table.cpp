@@ -33,7 +33,7 @@ namespace Era {
 
 enum BonusPart {
     PartTable = BonusTablePartTable, PartClass = BonusTablePartClass, PartAbility = BonusTablePartAbility,
-    PartSpell = BonusTablePartSpell
+    PartSpell = BonusTablePartSpell, PartPage = BonusTablePartPage
 };
 enum { ShownTexts = 12 };
 
@@ -96,7 +96,7 @@ static bool collect(hero& who, BonusTable& e, int& side)
     return true;
 }
 
-static bool compose(hero& who, int part, BonusTableResult& words)
+static bool compose(hero& who, int part, BonusTableResult& words, int subject = 0)
 {
     static BonusTable e;
     int side = -1;
@@ -111,6 +111,7 @@ static bool compose(hero& who, int part, BonusTableResult& words)
     if (unsigned(e.side.officer.spell) < kNumSpells)
         strncpy(e.spell, akSpellTraits[e.side.officer.spell].m_name, sizeof(e.spell) - 1);
     e.part = part;
+    e.subject = subject;
     return battleWords(side, e, words);
 }
 
@@ -190,10 +191,9 @@ public:
                 if (!left && compose(m_who, PartAbility, words))
                     showPage(WindowKindCommanderAbility, words, 10, 3);
             } else if (e.item > 0 && e.item < ShownTexts && e.item != 5) {
-                WindowState state;
-                state.subject = e.item;
-                state.popup = true;
-                showWindow(WindowKindBonusPage, state);
+                static BonusTableResult words;
+                if (compose(m_who, PartPage, words, e.item))
+                    showPage(WindowKindBonusPage, words, 10, 8);
             }
         }
     }
@@ -237,7 +237,7 @@ bool bonusTable(hero* who)
     state.player = who->playerOwner;
     state.subject = who->id;
     state.name = who->name;
-    showWindow(WindowKindBonusTable, state, &driver);
+    showWindow(WindowKindBonusTable, state, driver);
     return true;
 }
 

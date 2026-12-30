@@ -281,7 +281,7 @@ bool timeMarket(town& city)
     if (!haveWindow(WindowKindTimeMarket) || !driver.fits())
         driver.choosePlain();
     else
-        showWindow(WindowKindTimeMarket,state,&driver);
+        showWindow(WindowKindTimeMarket,state, driver);
     if (gpTownManager && gpTownManager->currTown==&city)
         refreshDialog(); // 35125, after closing the Market of Time
     // The game shows its text if no skill was chosen (35091), unless the

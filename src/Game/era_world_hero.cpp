@@ -342,8 +342,8 @@ int heroShow(hero& self, Call& c)
 int heroOpen(hero& self, Call& c)
 {
     static const struct { const char* name; int view; } pages[] = {
-        { "points", 0 }, { "class", 1 }, { "study", 3 }, { "title", 4 }, { "luck", 5 }, { "mana", 6 },
-        { "specialty", 7 }, { "bonuses", 8 }, { "sets", 9 }
+        { "review", 1 }, { "study", 3 }, { "title", 4 }, { "luck", 5 }, { "mana", 6 }, { "specialty", 7 },
+        { "bonuses", 8 }
     };
     if (!watching())
         return refuse(c, "nobody is watching");
@@ -430,6 +430,8 @@ int heroRowSet(hero& self, Call& c)
 {
     return moveLocator(self.playerOwner, false, self.id, c.args[0]) ? Done : refuse(c, "the hero is not in this list");
 }
+
+int heroFemale(hero& self, Call& c) { return number(c, self.get_sex() != eSexMale); }
 
 int heroPortrait(hero& self, Call& c)
 {

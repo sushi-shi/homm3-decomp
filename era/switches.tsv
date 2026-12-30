@@ -31,8 +31,6 @@ artifactSkills	interface	-	-	era_repairs.cpp:artifactDetails
 artifactParts	interface	-	-	era_repairs.cpp:artifactDetails	
 wallpapers	interface	-	-	era.cpp:beginScenario	
 classMedia	interface	-	-	era.cpp:beginScenario era_balance.cpp:configureBalance era_career.cpp:skillSheet era_commander_window.cpp:CommanderTexts era_repairs.cpp:skillLine,artifactDetails era_trainer_window.cpp:creatureAt hero.cpp:SetupHeroView kb.cpp:set overview.cpp:SetupDynamicStuff swapmgr.cpp:updateSkillCards	
-classPicture	interface	-	-	era.cpp:beginScenario	
-classFrame	interface	-	-	era.cpp:beginScenario	
 levelWindows	interface	-	-	era_levels.cpp:LevelBatch	
 doubleClick	interface	-	-	era_levels.cpp:input	
 levelSpace	interface	-	-	era_levels.cpp:openLevel	

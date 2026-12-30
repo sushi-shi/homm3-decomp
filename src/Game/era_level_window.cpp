@@ -110,7 +110,7 @@ int askThreeSkills(hero* who, int wins, const int* offers)
     launch_sample("nwherolv.82m");
     LevelWindow driver(who, wins, offers, r, cards);
     WindowState state;
-    showWindow(WindowKindLevel, state, &driver);
+    showWindow(WindowKindLevel, state, driver);
     return driver.choice;
 }
 

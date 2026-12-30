@@ -392,6 +392,7 @@ int creatureGrowthSet(TCreatureTypeTraits& self, Call& c)
 
 int artifactId(TArtifactTraits&, Call& c) { return number(c, c.id); }
 int artifactName(TArtifactTraits& self, Call& c) { return words(c, self.m_name); }
+int artifactText(TArtifactTraits& self, Call& c) { return words(c, self.m_description); }
 int artifactGoal(TArtifactTraits&, Call& c) { return number(c, wantedArtifact(c.id)); }
 int artifactBanned(TArtifactTraits&, Call& c) { return number(c, visitArtifactBan(c.id)); }
 int artifactPrice(TArtifactTraits& self, Call& c) { return number(c, self.m_cost); }

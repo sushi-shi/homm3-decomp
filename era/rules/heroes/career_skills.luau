@@ -3,6 +3,7 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local State = require("../api/state")
 local W = require("../api/world")
 local A = require("./career_basics")
 local Careers = require("./careers")
@@ -70,14 +71,6 @@ local function lessonName(id: number): string
         if id == skill.tactics then return "Tactics" end
     end
     return curves[id].name
-end
-
--- Each game draws the pictures of its class window once.
-local function pictures(e: E.Configuring, _: E.ConfiguringResult)
-    if e.loading then return end
-    local rules = W.game.rules
-    rules.classPicture = G.roll(1, 10)
-    rules.classFrame = G.roll(1, 6)
 end
 
 local function machines(e: E.Creature, r: E.CreatureResult)
@@ -183,7 +176,13 @@ local function installRates()
     rules.orbPower = 25
     rules.tacticsPhase = A.enabled(A.Deployment)
 end
-local function skillRates(_: E.MapPrepared, _r: E.MapPreparedResult) installRates() end
+-- Each game draws the pictures of its class window once.
+local picture, frame = State.game("advanced_classes.picture"), State.game("advanced_classes.frame")
+local function skillRates(_: E.MapPrepared, _r: E.MapPreparedResult)
+    installRates()
+    picture:set(G.roll(1, 10))
+    frame:set(G.roll(1, 6))
+end
 local function loadedRates(_: E.Ready, _r: E.ReadyResult) installRates() end
 
 -- High Pathfinding makes up for slow troops, and a cart that the hero has
@@ -329,7 +328,7 @@ end
 return table.freeze({
     rankName = rankName, curves = curves, rankValue = rankValue,
     machineSkills = machineSkills, warfareSkill = warfareSkill, careerSkill = careerSkill, lessonName = lessonName,
-    pictures = pictures, machines = machines, necromancy = necromancy,
+    machines = machines, necromancy = necromancy,
     skillRates = skillRates, loadedRates = loadedRates, levelBonus = levelBonus, march = march, longRange = longRange,
     factions = factions, teaching = teaching, raised = raised, raising = raising,
     meeting = meeting, maxMana = maxMana, nightMana = nightMana, dailyMana = dailyMana, firstMorning = firstMorning, morning = morning,

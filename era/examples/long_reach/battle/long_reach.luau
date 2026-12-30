@@ -9,7 +9,7 @@ local text = require("../api/text").long_reach
 local unit = C.creature
 
 local function options(e: E.Preferences, r: E.PreferencesResult)
-    if e.applied then return end
+    if e.stage ~= "flags" then return end
     r.title = text.title()
     r.flags[0].bit = 1
     r.flags[0].label = text.allowAI()

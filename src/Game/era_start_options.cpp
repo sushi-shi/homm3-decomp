@@ -18,6 +18,7 @@
 #include "era_henchmen.h"
 #include "kbwin.h"
 #include "era_window.h"
+#include "era_world_api.h"
 #include "bridge.h"
 #include "state.h"
 #include "module_memory.h"
@@ -69,7 +70,7 @@ static void applyFlags(const Listener& who, int original, int value)
     if (original == value || !activeListener(who))
         return;
     changeModuleSetting(who.module, value);
-    Preferences e = {original, value, true};
+    Preferences e = {PreferencesStageApplied, original, value};
     PreferencesResult redraw = {{0}};
     if (emitOne(who, e, redraw)) {
         for (int id = 0; id < kNumArtifactTypes && id < sizeof(redraw.describe)/sizeof(redraw.describe[0]); ++id)
@@ -83,7 +84,7 @@ static void chooseFlags(const Listener& who)
     const int initial = moduleSetting(who.module);
     if (initial < 0 || initial >= (1 << 30))
         return;
-    Preferences e = {initial, initial, false};
+    Preferences e = {PreferencesStageFlags, initial, initial};
     PreferencesResult choices = {{0}};
     if (!emitOne(who, e, choices) || !*choices.title || !choices.flags[0].bit)
         return;
@@ -107,13 +108,17 @@ static void chooseFlags(const Listener& who)
         const int past = GetPrivateProfileIntA(who.module, "value", initial, path.c_str());
         value = (initial & ~mask) | (past & mask);
     }
-    if (provides(who, "careers") && subscribed(onWindow, who.module) && haveWindow(WindowKindClassOptions)) {
-        WindowState state;
-        state.player = giCurPlayer;
-        state.values[0] = value;
-        state.values[1] = maxSkills() >= 10;
-        if (showWindow(WindowKindClassOptions, state))
-            value = (initial & ~mask) | (state.values[0] & mask);
+    // The rule may ask with a window of its own.
+    e.stage = PreferencesStageAsk;
+    e.value = value;
+    PreferencesResult own = {{0}};
+    bool asked;
+    {
+        const World::Questions open;
+        asked = emitOne(who, e, own) && own.answered;
+    }
+    if (asked) {
+        value = (initial & ~mask) | (own.value & mask);
     } else {
         int row;
         for (row = 0; row < box.count; ++row)

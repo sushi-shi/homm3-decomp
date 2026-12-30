@@ -369,7 +369,7 @@ static NightAnswer askCards(const NightHero& actor, const Listener& listener,
         return NightDeclined;
     CardWindow driver(actor,listener,e,r);
     WindowState state;
-    showWindow(driver.three() ? WindowKindNightThree : WindowKindNightTwo,state,&driver);
+    showWindow(driver.three() ? WindowKindNightThree : WindowKindNightTwo,state, driver);
     return driver.choice;
 }
 

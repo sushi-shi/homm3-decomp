@@ -29,10 +29,9 @@ struct WindowState {
 };
 
 // A template can reuse an item number for two different controls.
-int templateItemId(int window,char kind,int item,const char* resource);
+int templateItemId(int window,char kind,int item);
 
-// Answers a window in place of the scripts, for windows that show what only the
-// game knows.
+// Answers a window.
 class WindowDriver {
 public:
     enum { Frame = 30000 };   // the item that is the background
@@ -55,9 +54,9 @@ void enableItem(WindowResult& r, int item, bool on);
 // The colour of the frame.
 void setOwner(WindowResult& r, int player);
 
-// Opens the window of a script by its place in the windowKind list of
-// era/schema.py. True when the player left it with OK.
-bool showWindow(int kind, WindowState& state, WindowDriver* driver = 0);
+// Opens a window by its place in the windowKind list of era/schema.py. True
+// when the player left it with OK.
+bool showWindow(int kind, WindowState& state, WindowDriver& driver);
 // A window that only shows texts, in the items from "first" on, and closes with OK
 // or as a popup with the right button.
 bool showTexts(int kind, const char* const* texts, int first, int count, bool popup = false);

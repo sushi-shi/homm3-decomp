@@ -738,10 +738,6 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     s_ruleGame.game->settings(s_ruleGame.session, settingValues());
     configureUpgrades();
     configuring(loading);
-    if (!loading) {
-        store(ClassPicture, 0, setting(World::SettingClassPicture));
-        store(ClassPicture, 1, setting(World::SettingClassFrame));
-    }
     ResourceManager::ShowClassPictures(classMedia());
     if (setting(World::SettingWallpapers))
         chooseWallpapers();

@@ -148,7 +148,7 @@ color = Choice("red blue tan green orange purple teal pink")
 # a message, question or popup of IF:N; without it they are those of IF:M and IF:Q.
 # One with "zeros" writes "0" before the
 # name of a creature without a number.
-boxKind = Choice("none message question popup choose chooseOrCancel radio check line image creature window")
+boxKind = Choice("none message question popup choose chooseOrCancel radio check line image creature")
 boxItem = record("BoxItem", kind=Range(-1, 64), number=integer)
 box = record("Box", kind=boxKind, text=Text(1600), pictures=Array(boxItem, 8), start=Range(-1, 11),
              title=Text(128), caption=Text(128), line=Text(64), images=Array(Text(16), 4),
@@ -171,19 +171,20 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # mouse in a window that follows it, "outside" a click beside the window, and
 # "x" and "y" are the mouse inside the window.
 windowKind = Choice("town battlefield "
-                    "promotion heroClass heroClassTen classTable level nightTwo nightThree "
-                    "bonusTable commanderClass commanderAbility bonusPage commanderChoice commanderPromotion commanderSpells workshop goblinFind spellTraining timeMarket artifactSets classOptions")
+                    "level nightTwo nightThree "
+                    "bonusTable commanderClass commanderAbility bonusPage commanderChoice commanderPromotion commanderSpells workshop goblinFind spellTraining timeMarket")
 windowAction = Choice("open press release right wheel key answer move outside")
 windowOp = Choice("text frame set clear color sprite picture player x y width height enable hint hotkey")
 windowClose = Choice("stay accept cancel")
 windowValues = Array(integer, 96)
 windowChange = record("WindowChange", item=integer, op=windowOp, value=integer, text=Text(720))
-event("Window", dict(window=windowKind, action=windowAction, item=integer, steps=integer, x=integer, y=integer,
-                     shift=bool, ctrl=bool, alt=bool, player=Range(-1, 7), subject=integer, name=Text(32),
-                     mark=integer, reply=integer, line=Text(64), marks=Array(bool, 12), values=windowValues),
-      dict(values=windowValues, count=Range(0, 220), changes=Array(windowChange, 220), close=windowClose,
-           sound=Text(24), mark=integer, box=box, next=windowKind,
-           subject=integer))
+# What happened in a window that C++ fills, and what changes in it. The workshop
+# of a town still hands both to its rule.
+record("Window", window=windowKind, action=windowAction, item=integer, steps=integer, x=integer, y=integer,
+       shift=bool, ctrl=bool, alt=bool, player=Range(-1, 7), subject=integer, name=Text(32),
+       mark=integer, reply=integer, line=Text(64), marks=Array(bool, 12), values=windowValues)
+record("WindowResult", values=windowValues, count=Range(0, 220), changes=Array(windowChange, 220), close=windowClose,
+       sound=Text(24), mark=integer, box=box)
 # The engine takes its switches and limits from the definitions of the
 # features, at the start of a scenario and after every load. This is the
 # place to set `game.rules` where a value depends on the scenario. The map
@@ -1402,8 +1403,8 @@ event("HeroAssignment", dict(stage=Choice("open answer authorize resolve survey"
 # A private flag set belongs to one selectable feature. The game presents
 # the choices, remembers them in the profile and restores them on load.
 optionFlag = record("OptionFlag", bit=Range(0,1<<29), label=Text(128))
-event("Preferences", dict(original=stock, value=stock, applied=bool),
-      dict(title=Text(128), flags=Array(optionFlag,12), describe=Array(bool,171)), actions=True, preview=True)
+event("Preferences", dict(stage=Choice("flags ask applied"), original=stock, value=stock),
+      dict(title=Text(128), flags=Array(optionFlag,12), answered=bool, value=stock, describe=Array(bool,171)), actions=True)
 
 
 
@@ -1704,7 +1705,8 @@ event("SpellBook", dict(view=Choice("hero guild commander price summary target s
 # the finds of its Prospectors and "found" the gold by scouting, Estates, the
 # Brute, treated troops and goblins. "plain" means that only "more" is shown.
 # "spell" refreshes only the selected spell after the commander window closes.
-event("BonusTable",dict(part=Choice("table class ability spell"), side=hitSide, commanded=bool, plan=workshopPlan, power=spellPower,
+# "page" explains the field "subject" of the table, its title first.
+event("BonusTable",dict(part=Choice("table class ability spell page"), subject=Range(0,12), side=hitSide, commanded=bool, plan=workshopPlan, power=spellPower,
                         upgrade=Array(stat,70), week=Range(0,46), area=integer, boosted=bool, specialtyKind=integer,
                         specialtySubject=integer, necromancy=integer, limit=integer, capacity=integer, threshold=integer,
                         distance=stock, chance=stat, reserve=battleCells, spell=Text(64),

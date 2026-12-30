@@ -377,7 +377,7 @@ int chooseTownRow(const TownOptions& rows)
     TownRows driver(rows);
     WindowState state;
     state.player=giCurPlayer;
-    return showWindow(WindowKindTown,state,&driver) ? driver.chosen : -1;
+    return showWindow(WindowKindTown,state, driver) ? driver.chosen : -1;
 }
 
 // A building order can spend only a worn artifact belonging to the
@@ -678,7 +678,7 @@ public:
                 memcpy(state.values,view.values,sizeof(state.values));
                 if (view.sound[0])
                     launch_sample(view.sound);
-                const bool accepted=illustrated ? showWindow(kind,state,this) : plainWorkshop(state);
+                const bool accepted=illustrated ? showWindow(kind,state,*this) : plainWorkshop(state);
                 if (!illustrated && !accepted)
                     return true;
                 memcpy(e.input.values,state.values,sizeof(state.values));

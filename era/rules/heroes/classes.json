@@ -401,7 +401,6 @@
     "attributes": ["limit", "reward", "cost", "growth", "power", "health", "chance", "duration"],
     "setting": 21,
     "events": {
-      "Configuring": "career_skills.pictures",
       "HeroTemplate": "career_roster.template",
       "Champion": "career_roster.champion",
       "TroopStats": {"rule": "career_roster.specialty", "priority": 100},
@@ -469,7 +468,6 @@
       "KeyPressed": {"rule": "class_controls.heroKey", "priority": -100, "when": {"screen": "hero"}},
       "BonusTable": "class_bonuses.bonusTable",
       "Preferences": "class_windows.preferences",
-      "Window": "class_windows.classWindow",
       "AdventureEnter": {"rule": "career_officers.enter", "priority": 100},
       "Visiting": [
         {"rule": "career_officers.opal", "priority": 100},

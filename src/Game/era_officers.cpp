@@ -408,7 +408,7 @@ static int choosePath(hero* who,int step,int proposed=0)
     const int kind=step==stepFirst ? WindowKindCommanderChoice : WindowKindCommanderPromotion;
     int chosen=-1;
     if (illustrated && haveWindow(kind)) {
-        if (showWindow(kind,state,&driver))
+        if (showWindow(kind,state, driver))
             chosen=driver.chosen();
     } else {
         // A radio box can hold twelve rows including next page and cancel.
@@ -1079,7 +1079,7 @@ bool studySpell(hero* who,bool battle)
     state.subject=who->id;
     state.name=who->name;
     if (haveWindow(WindowKindCommanderSpells))
-        showWindow(WindowKindCommanderSpells,state,&driver);
+        showWindow(WindowKindCommanderSpells,state, driver);
     else
         driver.choosePlain();
     return true;

@@ -1024,17 +1024,13 @@ int takeWheel()
 // ------------------------------------------------ windows from the mods' files
 
 // Resolve duplicate widget numbers before building the controls and their hints.
-int templateItemId(int window,char kind,int item,const char* resource)
+int templateItemId(int window,char kind,int item)
 {
     if (kind=='D') {
         // Custom_BF.pac assigns 38 to both the Fiery Fields frame and Random.
         // Keep the button and move the nine surrounding frames together.
         if (window==WindowKindBattlefield && item>=32 && item<=40)
             return item+10;
-        // ACM_Arts.txt uses 25 for both the title background and a portrait.
-        // Put the decoration next to the heading (500) outside the artifact range.
-        if (window==WindowKindArtifactSets && item==25 && !_stricmp(resource,"classttl.def"))
-            return 501;
     }
     return item;
 }
@@ -1057,10 +1053,6 @@ struct Template {
 const Template s_templates[] = {
     { "gem_town_menu", 500, Template::Flat | Template::Placed | Template::Follows, 0, 222 },
     { "custom_bf.txt", 448 },
-    { "adv_clas.txt", 266 },
-    { "her_scre.txt", 667, Template::Flat },
-    { "her_scre2.txt", 667, Template::Flat },
-    { "class_table.txt", 270 },
     { "opt733.txt", 78 },
     { "opt795_2.txt", 77 },
     { "opt795_3.txt", 77 },
@@ -1074,9 +1066,7 @@ const Template s_templates[] = {
     { "wm_upg_d.txt", 50 },
     { "goblindl.txt", 122 },
     { "sptr.txt", 88 },
-    { "ss_popup.txt", 233 },
-    { "acm_arts.txt", 570 },
-    { "gameop.txt", 271 }
+    { "ss_popup.txt", 233 }
 };
 typedef char CheckTemplates[sizeof(s_templates) / sizeof(*s_templates) == WindowKindNamesCount ? 1 : -1];
 
@@ -1088,7 +1078,7 @@ class TemplateWindow : public FrameWindow {
     const Template& m_template;
     WindowState& m_state;
     std::vector<Hint> m_hints;
-    WindowDriver* m_driver;
+    WindowDriver& m_driver;
     int m_hintItem;
     int m_hovered;
     bool m_closing;
@@ -1181,18 +1171,6 @@ class TemplateWindow : public FrameWindow {
     // One question of the script, answered with the next event.
     void ask(const WindowResult& r)
     {
-        if (r.box.kind == BoxWindow) {
-            WindowState next;
-            next.player = m_state.player;
-            next.subject = r.subject;
-            next.name = m_state.name;
-            memcpy(next.values, m_state.values, sizeof(next.values));
-            m_event.reply = showWindow(r.next, next);
-            // A nested window hands back what it kept, also after Cancel: its
-            // script has put the old values there.
-            memcpy(m_state.values, next.values, sizeof(next.values));
-            return;
-        }
         BoxResult answer;
         m_event.reply = showBox(r.box, answer);
         memcpy(m_event.line, answer.line, sizeof(m_event.line));
@@ -1203,14 +1181,13 @@ public:
     // The window whose driver is answering.
     static TemplateWindow* s_driven;
 
-    TemplateWindow(int kind, WindowState& state, WindowDriver* driver, int x, int y, int w, int h)
+    TemplateWindow(int kind, WindowState& state, WindowDriver& driver, int x, int y, int w, int h)
         : FrameWindow(x, y, w, h, !(s_templates[kind].style & Template::Flat)), m_template(s_templates[kind]),
           m_state(state), m_driver(driver), m_hintItem(0),
           m_hovered(NO_WIDGET_ID), m_closing(false), m_accepted(false), m_changed(false),
           m_result(new WindowResult)
     {
-        if (m_driver)
-            m_driver->window = this;
+        m_driver.window = this;
         memset(&m_event, 0, sizeof(m_event));
         m_event.window = kind;
         m_event.player = state.player;
@@ -1228,7 +1205,7 @@ public:
             const SheetRow row(sheet, i);
             if (row.kind() == '#')
                 break;
-            const int id = templateItemId(m_event.window, row.kind(), row.number(2), row.text(7));
+            const int id = templateItemId(m_event.window, row.kind(), row.number(2));
             if (*layoutHint(row))
                 setHint(id, layoutHint(row));
             widget* item = layoutWidget(m_template.sheet, row, id);
@@ -1269,15 +1246,10 @@ public:
             memset(&r, 0, sizeof(r));
             beginBox(r.box, BoxNone, "");
             memcpy(r.values, m_state.values, sizeof(r.values));
-            if (m_driver) {
-                TemplateWindow* outer = s_driven;
-                s_driven = this;
-                m_driver->answer(m_event, r);
-                s_driven = outer;
-            } else if (!emit(m_event, r)) {
-                m_closing = true;
-                return;
-            }
+            TemplateWindow* outer = s_driven;
+            s_driven = this;
+            m_driver.answer(m_event, r);
+            s_driven = outer;
             memcpy(m_state.values, r.values, sizeof(r.values));
             applyAll(r);
             if (m_changed && status == VISIBLE)
@@ -1366,16 +1338,6 @@ public:
         if ((m_template.style & Template::Popup) || m_state.popup) {
             gpWindowManager->DoQuickView(this);
         } else {
-            // Advanced Classes 1081-82, UN:R7/1/0 R5/1/0. The loading
-            // hourglass changes to the adventure arrow before window 271.
-            // The modal shows the default arrow and restores the saved
-            // pointer when it closes (0x7291D5 to 0x729232).
-            if (m_event.window == WindowKindClassOptions && gpMouseManager &&
-                gpMouseManager->status == baseManager::STATUS_ACTIVE) {
-                gpMouseManager->HidePointer();
-                gpMouseManager->bNoChangePointer = 0;
-                gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-            }
             show();
         }
         return m_accepted;
@@ -1538,9 +1500,9 @@ widget* newPicture(int x, int y, int w, int h, int id, const char* name)
     return havePicture("in battle", name, false) ? new PictureItem(x, y, w, h, id, name, widget::BITMAP_BORDER) : NULL;
 }
 
-bool showWindow(int kind, WindowState& state, WindowDriver* driver)
+bool showWindow(int kind, WindowState& state, WindowDriver& driver)
 {
-    if ((!driver && !handles(onWindow)) || !haveWindow(kind))
+    if (!haveWindow(kind))
         return false;
     const Template& one = s_templates[kind];
     char line[160];
@@ -1596,6 +1558,6 @@ bool showTexts(int kind, const char* const* texts, int first, int count, bool po
     TextWindow driver(texts, first, count);
     WindowState state;
     state.popup = popup;
-    return showWindow(kind, state, &driver);
+    return showWindow(kind, state, driver);
 }
 }

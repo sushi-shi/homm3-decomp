@@ -6,7 +6,6 @@ local C = require("../api/catalog")
 local A = require("./class_traits")
 local D = require("./class_adventure")
 local M = require("./class_machines")
-local P = require("./class_panels")
 local Magic = require("./class_magic")
 local Hits = require("./class_spell_hits")
 
@@ -114,6 +113,17 @@ local function commanderReport(e: E.BonusTable): string
     return result
 end
 
+-- What a field of the table means.
+local function explain(subject: number): {string}
+    local text = T.advanced_classes.bonuses
+    if subject == 1 then return {text.strengthHelp(), text.damageHelp(), text.piercingHelp(), text.trainingHelp()} end
+    if subject == 2 then return {text.recordHelp(), text.timeHelp()} end
+    if subject == 3 then return {text.efficiencyHelp(), text.machinesHelp()} end
+    if subject == 6 then return {text.artilleryHelp(), text.setsHelp()} end
+    if subject == 7 then return {text.criticalHelp(), text.growthHelp()} end
+    return if subject == 11 then {text.incomeHelp()} else {}
+end
+
 local function bonusTable(e: E.BonusTable, r: E.BonusTableResult)
     local text = T.advanced_classes.bonuses
     local h, o = e.side.leader, e.side.officer
@@ -130,6 +140,10 @@ local function bonusTable(e: E.BonusTable, r: E.BonusTableResult)
         return
     elseif e.part == "class" then
         classReport(e, r, path)
+        return
+    elseif e.part == "page" then
+        r.text[1] = subjects()[e.subject + 1] or ""
+        for i, line in ipairs(explain(e.subject)) do r.text[i + 1] = line end
         return
     end
 
@@ -160,32 +174,4 @@ local function bonusTable(e: E.BonusTable, r: E.BonusTableResult)
     r.text[12] = A.officerNames[path]
 end
 
-local function bonusPage(e: E.Window, r: E.WindowResult)
-    if e.action ~= "open" then return end
-    local titles = subjects()
-    if e.subject < 0 or e.subject >= #titles then return end
-    local text = T.advanced_classes.bonuses
-    P.write(r, 10, titles[e.subject + 1])
-    if e.subject == 1 then
-        P.write(r, 11, text.strengthHelp())
-        P.write(r, 12, text.damageHelp())
-        P.write(r, 13, text.piercingHelp())
-        P.write(r, 14, text.trainingHelp())
-    elseif e.subject == 2 then
-        P.write(r, 11, text.recordHelp())
-        P.write(r, 12, text.timeHelp())
-    elseif e.subject == 3 then
-        P.write(r, 11, text.efficiencyHelp())
-        P.write(r, 12, text.machinesHelp())
-    elseif e.subject == 6 then
-        P.write(r, 11, text.artilleryHelp())
-        P.write(r, 12, text.setsHelp())
-    elseif e.subject == 7 then
-        P.write(r, 11, text.criticalHelp())
-        P.write(r, 12, text.growthHelp())
-    elseif e.subject == 11 then
-        P.write(r, 11, text.incomeHelp())
-    end
-end
-
-return table.freeze({bonusTable = bonusTable, bonusPage = bonusPage})
+return table.freeze({bonusTable = bonusTable})

@@ -9,6 +9,7 @@ local M = require("./class_machines")
 local W = require("./class_workshop")
 local Magic = require("./class_magic")
 local Calendar = require("./class_calendar")
+local Windows = require("./class_windows")
 local Mornings = require("./class_mornings")
 local Skills = require("./career_skills")
 local State = require("../api/state")
@@ -163,6 +164,9 @@ local function personControl(e: E.HeroCommand, r: E.HeroCommandResult)
         A.officerStudy(e, r)
     else
         A.career.command(e, r)
+        if e.interactive and r.action == "advance" and r.career.promoted then
+            Windows.promotion(assert(World.game:hero(e.hero)), r.career.path, r.career.level, r.career.heading)
+        end
     end
 end
 
@@ -218,6 +222,21 @@ local function weekNote(_: E.Clicked, _r: E.ClickedResult)
     if week then World.ui:message(week.text(), {week.icon, week.item}) end
 end
 
+-- "points", "class" and "sets" are windows of these rules, the others of the engine.
+local function show(hero: World.Hero, page: string, popup: boolean): boolean
+    if page == "points" then
+        Windows.points(hero)
+    elseif page == "sets" then
+        Windows.sets()
+    elseif page == "class" then
+        if not hero:open("review", false) then return false end
+        Windows.class(hero)
+    else
+        return hero:open(page, popup)
+    end
+    return true
+end
+
 local function heroPage(e: E.Clicked, r: E.ClickedResult)
     local hero, item, right = e.hero, e.item, e.right
     if not hero then return end
@@ -246,7 +265,7 @@ local function heroPage(e: E.Clicked, r: E.ClickedResult)
     elseif item == "backpackArrow" then
         page = "sets"
     end
-    if page and hero:open(page, right) then r.handled = true end
+    if page and show(hero, page, right) then r.handled = true end
 end
 
 local keyPages: {[number]: string} = {
@@ -255,7 +274,7 @@ local keyPages: {[number]: string} = {
 local function heroKey(e: E.KeyPressed, r: E.KeyPressedResult)
     local hero, page = e.hero, keyPages[e.key]
     if not hero or not page or (page == "study" and not A.enabled(A.SpellTrainer)) then return end
-    if hero:open(page, false) then r.handled = true end
+    if show(hero, page, false) then r.handled = true end
 end
 
 return table.freeze({

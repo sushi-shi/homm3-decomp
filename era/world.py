@@ -272,8 +272,6 @@ switch("artifactSkills", "The description of an artifact tells what it adds to t
 switch("artifactParts", "The description of an artifact lists the other parts of its set.")
 switch("wallpapers", "Every scenario draws its backgrounds anew.")
 switch("classMedia", "Pictures of classes come from the class system.")
-limit("classPicture", 0, 255, 0, "The large picture of the class window, kept with the saved game.")
-limit("classFrame", 0, 255, 0, "The frame of the class window, kept with the saved game.")
 limit("levelWindows", 0, 255, 0, "From how many levels at once the player may skip the windows, 0 for never.")
 limit("doubleClick", 0, 5000, 0, "Milliseconds in which a second click takes a skill in the level window.")
 switch("levelSpace", "The space bar takes the marked skill in the level window.")
@@ -621,9 +619,9 @@ query("Hero", "distance", [("square", Ref("Square"))], INT,
       "The movement it takes to reach an explored square, nothing when no way leads there.")
 command("Hero", "show", [], "Open the hero screen for as long as the right button is down.")
 command("Hero", "open", [("page", TEXT), ("popup", BOOL)],
-        "Open a panel of the engine about the hero: `screen` for the whole hero screen without its orders, "
-        "or a page of the class system: `points`, `class`, `title`, `study`, `luck`, `mana`, `specialty`, "
-        "`bonuses` and `sets`. A popup stays while the right button is down. Refused if the page has nothing to show.")
+        "Open a panel of the engine about the hero: `screen` for the whole hero screen without its orders, or a page of "
+        "the class system: `review` to choose a career that is open, `title`, `study`, `luck`, `mana`, `specialty` and "
+        "`bonuses`. A popup stays while the right button is down. Refused if the page has nothing to show.")
 command("Hero", "select", [], "Make this the hero whom the player moves. Refused for a hero of another player.")
 command("Hero", "dismiss", [], "Send the hero away for good. Refused for a prisoner or a free hero, and for the one selected.")
 command("Hero", "patrol", [("radius", INT)],
@@ -640,6 +638,7 @@ command("Hero", "rename", [("name", TEXT)],
         "Give the hero another name of 1 to 12 characters. Refused for a blank name or one with a percent sign.")
 var("Hero", "row", INT, "The row in the owner's list on the adventure map, from 1. Assignment moves the hero there, "
     "the others keep their order. 0 for a hero who is not in the list.")
+get("Hero", "female", BOOL, "A woman.")
 get("Hero", "portrait", TEXT, "The file of the large picture of the hero, 58 by 64 pixels.")
 command("Hero", "portray", [("small", TEXT), ("large", TEXT)],
         "Show the hero with two other .pcx pictures for as long as the scenario runs. Refused without the files.")
@@ -905,6 +904,7 @@ var("Creature", "growth", INT, "How many a dwelling breeds in a week, 0 to 1000.
 entity("Artifact", "TArtifactTraits", "An artifact.")
 get("Artifact", "id", INT, "The artifact's number.")
 get("Artifact", "name", TEXT, "Its name.")
+get("Artifact", "text", TEXT, "What the game tells about it.")
 get("Artifact", "goal", BOOL, "The victory condition or a quest asks for it, or for a set it belongs to.")
 get("Artifact", "banned", BOOL, "The map forbids it.")
 get("Artifact", "price", INT, "What it is worth in gold.")
@@ -1249,7 +1249,7 @@ var("Item", "frame", INT, "The frame of a .def file.")
 var("Item", "picture", TEXT, "The file of a picture. A new one has to be of the same type and keeps the size.")
 var("Item", "x", INT, "Left edge in the window.")
 var("Item", "y", INT, "Upper edge in the window.")
-get("Item", "width", INT, "Its width.")
+var("Item", "width", INT, "Its width. A list keeps the one it has.")
 var("Item", "height", INT, "Its height. A list keeps the one it has.")
 var("Item", "centered", BOOL, "Whether a text stands in the middle of its rectangle, as at first, or at the left.")
 var("Item", "color", INT, "The color of a text: 1 white, 2 yellow, or another of the game's text colors.")

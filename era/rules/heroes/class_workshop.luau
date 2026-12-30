@@ -5,7 +5,6 @@ local T = require("../api/text")
 local World = require("../api/world")
 local A = require("./class_traits")
 local B = require("./class_blueprints")
-local P = require("./class_panels")
 
 local function workshopLesson(e: E.HeroLevel, r: E.EquipmentLesson)
     local levels = e.plan.levels

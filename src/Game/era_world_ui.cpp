@@ -1563,6 +1563,16 @@ int itemInspectableSet(WindowItem& self, Call& c)
 int itemWidth(WindowItem& self, Call& c) { return number(c, self.width); }
 int itemHeight(WindowItem& self, Call& c) { return number(c, self.height); }
 
+int itemWidthSet(WindowItem& self, Call& c)
+{
+    if (self.type == WindowItem::List || !inside(*self.window, self.x, self.y, c.args[0], self.height))
+        return fault(c, outside);
+    self.width = c.args[0];
+    self.window->find(self, WindowItem::Main)->width = short(self.width);
+    self.window->changed();
+    return Done;
+}
+
 int itemHeightSet(WindowItem& self, Call& c)
 {
     if (self.type == WindowItem::List || !inside(*self.window, self.x, self.y, self.width, c.args[0]))
