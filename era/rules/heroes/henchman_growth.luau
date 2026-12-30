@@ -66,7 +66,8 @@ local function price(hero: W.Hero, h: Henchman, level: number): number
     return G.measure("cost", math.max(0, kind:cost(C.resource.gold)), {of = "wog_henchmen", level = level})
 end
 
-local banners = {
+-- By the order of a banner, see `Henchmen.order`.
+local banners: {[Henchmen.Order]: string} = {
     "Health", "Attack", "Defense", "Damage", "Speed", "Experience", "Piercing", "Blocking", "Retaliation",
 }
 -- What the player reads about a Henchman, with "offer" a question.

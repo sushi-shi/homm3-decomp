@@ -9,21 +9,26 @@ local Ranks = require("../battle/stack_ranks")
 local Henchmen = require("./henchmen")
 local game, ui = W.game, W.ui
 
--- The first six rows are numbers. Then come the ranks: none, with banners
--- that have to be found, with a banner for everybody.
-local ranks, places, apply, cancel = 7, 8, 9, 10
+-- The rows of the window. The first six are numbers and the same as in
+-- `Henchmen.rate`. Then come the ranks, which are none, with banners that
+-- have to be found, or with a banner for everybody, and the places where a
+-- fallen Henchman comes back.
+export type Row = number
+local row = table.freeze({
+    victory = 1, random = 2, share = 3, level = 4, day = 5, computer = 6, ranks = 7, places = 8, apply = 9, cancel = 10,
+})
 
 local function edit()
     local text, rates = T.henchman_settings, Henchmen.rates()
-    local values = {
+    local values: {[Henchmen.Rate]: number} = {
         rates.victory, rates.random, rates.share, rates.level, rates.day, rates.computer,
         if rates.ranks then 1 else 0, if rates.free then 1 else 0, if rates.anywhere then 1 else 0,
     }
     local labels = {text.victory(), text.random(), text.share(), text.perLevel(), text.perDay(), text.computer()}
-    local marked: number? = apply
+    local marked: Row? = row.apply
     while true do
         local rows: {string} = {}
-        for i, label in ipairs(labels) do
+        for i: Row, label in ipairs(labels) do
             table.insert(rows, label .. "    " .. tostring(values[i]) .. (if i == 3 or i == 6 then "%" else ""))
         end
         table.insert(rows, if values[7] == 0 then text.ranksOff() elseif values[8] == 1 then text.freeBanners()
@@ -31,14 +36,14 @@ local function edit()
         table.insert(rows, if values[9] == 1 then text.anywhere() else text.inTown())
         table.insert(rows, text.apply())
         table.insert(rows, text.cancel())
-        marked = ui:radio(text.title(), rows, marked or apply)
-        if not marked or marked == cancel then return end
-        if marked == apply then
+        marked = ui:radio(text.title(), rows, marked or row.apply)
+        if not marked or marked == row.cancel then return end
+        if marked == row.apply then
             Henchmen.setRates(values)
             return
-        elseif marked == places then
+        elseif marked == row.places then
             values[9] = 1 - values[9]
-        elseif marked == ranks then
+        elseif marked == row.ranks then
             if not Ranks.lasting() then
                 ui:message(text.needRanks())
             elseif values[7] == 0 then

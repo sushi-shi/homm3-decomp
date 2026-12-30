@@ -31,7 +31,7 @@ end
 
 -- The old Henchman joins the troops and shares what it has learned with
 -- them. With a full army the player has to make room.
-local function comeBack(hero: W.Hero, unit: number, points: number)
+local function comeBack(hero: W.Hero, unit: C.Creature, points: number)
     local counts, sums = table.create(7, 0), table.create(7, 0)
     for _, troop in ipairs(hero.army.troops) do
         if troop.creature ~= unit then continue end
@@ -100,9 +100,9 @@ end
 -- The best shooter, or the strongest without one. The creature stays in the
 -- army as well. A Henchman of the computer never changes: a fallen one waits
 -- for the next visit to a town.
-local function appoint(battle: W.Battle, side: number, hero: W.Hero, h: Henchman)
+local function appoint(battle: W.Battle, side: C.Side, hero: W.Hero, h: Henchman)
     local best, shots, fight = -1, -1, -1
-    local function consider(unit: number)
+    local function consider(unit: C.Creature)
         local kind = if Roster.eligible(unit) then game:creature(unit) else nil
         if kind and (kind.shots > shots or (kind.shots == shots and kind.fightValue > fight)) then
             best, shots, fight = unit, kind.shots, kind.fightValue
@@ -150,16 +150,20 @@ end
 
 -- ------------------------------------------------------ the banner
 
--- Nine orders, back to the hero, and Cancel.
-local returned = 10
+-- The list for a banner: the nine orders, back to the hero, and Cancel.
+export type BannerRow = number
+local bannerRow = table.freeze({
+    health = 1, attack = 2, defense = 3, damage = 4, speed = 5, learning = 6, piercing = 7, guard = 8,
+    response = 9, returned = 10, cancel = 11,
+})
 local function command(hero: W.Hero, h: Henchman)
     local text = T.enhanced_henchmen
-    local row = ui:radio(text.bannerTitle(), {
+    local row: BannerRow? = ui:radio(text.bannerTitle(), {
         text.health(), text.attack(), text.defense(), text.damage(), text.speed(), text.experience(),
         text.piercing(), text.blocking(), text.retaliation(), text.returnBanner(), T.henchman_settings.cancel(),
     }, h.order)
-    if not row or row > returned or (row == returned and not hero:stow(banner)) then return end
-    h.order = if row == returned then 0 else row
+    if not row or row > bannerRow.returned or (row == bannerRow.returned and not hero:stow(banner)) then return end
+    h.order = if row == bannerRow.returned then 0 else row
     Henchmen.save(hero, h)
 end
 
