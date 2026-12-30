@@ -7,6 +7,10 @@
     nix run .#check -- --full          both compilers, the editors too,
                                        every suite with both games
 
+The table at the end counts, for every suite, the tests that passed,
+failed or only differ from the HD mod's own pictures ("unlike HD"), the
+pictures waiting for approval and the files that are as the mod's.
+
 Quick mode is for a lane's own area: name the suites, or narrow them
 with --only SUITE/VARIANT/TEST globs. Full mode is what the coordinator
 runs before integrating a branch. Builds treat warnings as errors, as the
@@ -23,6 +27,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GAMETEST = ROOT / "tools" / "gametest.py"
+sys.path.append(str(ROOT / "tools"))
+import gametest  # noqa: E402
 
 # Build folders: the programs as shipped, and the game with the driver.
 PLAIN = {"cxx17": ROOT / "build" / "cxx17", "vc6": ROOT / "build"}
@@ -75,7 +81,8 @@ def run_suites(compiler, args):
         "--game", str(game), "--label", label, "--jobs", str(args.jobs)]
     for pattern in args.only or []:
         command += ["--only", pattern]
-    for option in ("install", "hd_data", "references", "work"):
+    for option in ("install", "hd_data", "references", "hd_references",
+                   "work"):
         value = getattr(args, option)
         if value:
             command += ["--" + option.replace("_", "-"), value]
@@ -86,6 +93,8 @@ def run_suites(compiler, args):
     if not runs:
         return []
     data = json.loads((runs[-1] / "results.json").read_text())
+    if data.get("hd_note"):
+        print(data["hd_note"])
     for result in data["results"]:
         result["compiler"] = compiler
     return data["results"]
@@ -117,7 +126,8 @@ def main():
                         help="test the games already built")
     parser.add_argument("--build-only", action="store_true",
                         help="build, run no tests")
-    for option in ("--install", "--hd-data", "--references", "--work"):
+    for option in ("--install", "--hd-data", "--references",
+                   "--hd-references", "--work"):
         parser.add_argument(option)
     args = parser.parse_args()
     compilers = ["cxx17", "vc6"] if args.full else ["cxx17"]
@@ -164,20 +174,18 @@ def main():
                 compiler, game.relative_to(ROOT), time.strftime(
                     "%Y-%m-%d %H:%M:%S",
                     time.localtime(game.stat().st_mtime))))
-    print("%-22s %6s %7s %7s %8s %9s" % ("suite", "tests", "passed",
-                                          "failed", "skipped", "pictures"))
+    print("%-22s %6s %7s %7s %9s %8s %9s %8s" % (
+        ("suite",) + gametest.SUMMARY_HEADINGS))
     rows = {}
     for result in results:
-        key = "%s (%s)" % (result["suite"], result["compiler"])
-        row = rows.setdefault(key, [0, 0, 0, 0, 0])
-        row[0] += 1
-        status = result["status"]
-        row[1 if status == "passed" else 3 if status == "skipped" else 2] += 1
-        row[4] += sum(1 for item in result.get("artifacts", [])
-                      if item["state"] in ("new", "changed")
-                      and item.get("format") != "text")
+        result["suite"] = "%s (%s)" % (result["suite"], result["compiler"])
+        row = rows.setdefault(result["suite"], [0] * 7)
+        for column, value in enumerate(gametest.summary_columns(result)):
+            row[column] += value
     for key, row in rows.items():
-        print("%-22s %6d %7d %7d %8d %9d" % ((key,) + tuple(row)))
+        print("%-22s %6d %7d %7d %9d %8d %9d %8s" % (
+            (key,) + tuple(row[:6])
+            + (gametest.hd_column(results, key, row[6]),)))
     for item in builds:
         if not item["ok"]:
             print("%-22s build failed: %s" % ("", item["name"]))
