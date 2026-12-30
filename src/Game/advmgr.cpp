@@ -745,6 +745,10 @@ i32 advManager::Open(i32 newPriority)
     if (gpCurPlayer && gpCurPlayer->heroes[0] != eHeroNone
         && (!gHDOptions.active || gpCurPlayer->numHeroes > 0))
         SetHeroContext(gpCurPlayer->heroes[0]);
+    // With HD+ the debug menu's View All ends with the game it was chosen
+    // in. The original keeps it for every later game.
+    if (gHDOptions.hdPlus)
+        DebugViewAll = false;
     return 0;
 }
 
