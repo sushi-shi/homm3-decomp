@@ -419,7 +419,7 @@ public:
         ranks();
         // CrExpBon::ShowInfo (crexpo.cpp 4055) reads the battle slot's
         // lines, including any abilities the Difficulty Mod gave a guard.
-        const Talent* all = plugins() ? talents(sheet.rankUnit, fighter) : NULL;
+        const Talent* all = plugins() ? talents(sheet.rankUnit) : NULL;
         for (int i = 0; all && i < TALENTS; ++i) {
             const Talent& t = all[i];
             if (!t.kind || plain(t) || cast(t) || summon(t))

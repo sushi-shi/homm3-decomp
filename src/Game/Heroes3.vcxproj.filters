@@ -225,9 +225,6 @@
     <ClCompile Include="era_cells.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_challenge.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_changes.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -1248,9 +1245,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_cells.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_challenge.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_changes.h">

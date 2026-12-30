@@ -7,7 +7,6 @@ class hero;
 class town;
 
 namespace Era {
-class FieldTraining;
 struct BattleEncounter;
 
 // Checkpoints for each participant, in the order of the rules.
@@ -32,7 +31,7 @@ public:
     BattleRewards(const hero* left, const hero* right, const town* city);
     void borrowedAttacker() { m_id[0] = -1; }
     void complete(int side, bool simulated, bool finishHeroes, bool retreated,
-                  bool surrendered, FieldTraining* training);
+                  bool surrendered);
 };
 }
 #endif

@@ -635,7 +635,7 @@ static bool resolveCards(NightHero actor, const Listener& listener, const type_p
             refreshMapLocators();
     }
     if (r.train)
-        changeTraining(who->heroArmy, r.slot, e.troops[r.slot].tenth, SetPoints);
+        setTraining(who->heroArmy, r.slot, e.troops[r.slot].tenth);
     if (r.hire)
         enlist(who->id, r.hire);
     if (visit.human && r.ally < 0 && r.done[0]) {

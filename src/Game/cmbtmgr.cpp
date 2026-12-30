@@ -7,7 +7,6 @@
 #include "era_creatures.h"
 #include "era_repairs.h"
 #include "era_enhancement.h"
-#include "era_challenge.h"
 #include "era_relics.h"
 #include "era_engineering.h"
 #include "era_field_training.h"
@@ -26,6 +25,7 @@
 #include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_commanders.h"
+#include "era_beasts.h"
 #include "era_officers.h"
 #include "era_actions.h"
 #include "era_battle.h"
@@ -1030,7 +1030,7 @@ void combatManager::FreeIcons()
 void combatManager::LoadArmies(bool is_surrounded)
 {
     Era::clearTraining();
-    Era::startBattleRanks(*this, map_point);
+    Era::battleOpens(*this);
     Era::clearDefense();
     const Era::OpeningFormation formation(*this, is_surrounded);
     i32 i;
@@ -1053,7 +1053,6 @@ void combatManager::LoadArmies(bool is_surrounded)
                 const i32 hex = formation.hex[side * 7 + i];
                 thisArmy.Init(group->armies[i], group->numTroops[i], combatHero,
                               side, placed, hex, i);
-                Era::prepareRank(thisArmy, group);
                 thisArmy.LoadResources();
                 placed++;
             }
@@ -1114,7 +1113,8 @@ void combatManager::LoadArmies(bool is_surrounded)
     }
     Era::clearRounds();
     // OnSetupBattlefield, from the file with the highest number to those without one.
-    Era::creatureStart(*this);
+    Era::armiesFormed(*this);
+    Era::towersFree();
     Era::actionSetup(*this,map_point);
     Era::putHenchmen(*this);
     Era::guardBattle(*this,map_point);
@@ -1125,7 +1125,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     // The guards of a creature bank leave no room for more tents.
     if (!is_surrounded && !Era::skipMachines())
         Era::pitchTents(*this);
-    Era::beginChallenge(*this,map_point);
     Era::battleMerits(*this, map_point);
     Era::joinBattle(*this);
     // OnSetupBattlefield_Quit.
@@ -1689,7 +1688,7 @@ i32 combatManager::CheckApplyBadMorale(ECombatSide group, i32 index)
 
 bool combatManager::check_fear(army* selected)
 {
-    if (selected->Is(creatureNoMorale) || Era::braveTalent(selected))
+    if (selected->Is(creatureNoMorale) || Era::marked(selected, Era::TraitFearless))
         return false;
     if (selected->armyType == eCreatureAzureDragon)
         return false;
@@ -1834,8 +1833,6 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
 // Creature abilities use the active stack and its controlling hero.
 void combatManager::SetNextArmy(ECombatSide group, i32 index)
 {
-    if (!InPlacementPhase)
-        Era::rewardAction(false);
     army* stack = &Armies[group][index];
     currArmyGroup = group;
     currArmyIndex = index;
@@ -2766,7 +2763,7 @@ bool combatManager::ShotIsThroughWall(const army* shooter, i32 sourceIndex,
     if (shooterType == eCreatureMage
             || shooterType == eCreatureArchMage
             || shooterType == eCreatureEnchanter
-            || Era::sharpshooter(shooterType) || Era::commanderOverWalls(shooter) || Era::pastWalls(shooter)
+            || Era::sharpshooter(shooterType) || Era::commanderOverWalls(shooter) || Era::marked(shooter, Era::TraitOverWalls)
             || shooterType == eCreatureArrowTower)
         return false;
     if (InCastle(sourceIndex) || !InCastle(destIndex))
@@ -2792,7 +2789,7 @@ bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender)
                     eArtifactBowOfTheSharpshooter)))
         return false;
     if (attacker->armyType == eCreatureArrowTower
-            || Era::sharpshooter(attacker->armyType) || Era::farShot(attacker))
+            || Era::sharpshooter(attacker->armyType) || Era::marked(attacker, Era::TraitFarShot))
         return false;
 
     i32 source = attacker->gridIndex;
@@ -3435,7 +3432,7 @@ void combatManager::checkRebirth()
         for (slot = 0; slot < numArmies[side]; slot++, stack++) {
             // The minimum of one belongs only to a Sacred Phoenix.
             const bool certain = stack->armyType == eCreatureSacredPhoenix && Era::plugins();
-            if (!certain && stack->armyType != eCreaturePhoenix && !Era::rebornTalent(stack))
+            if (!certain && stack->armyType != eCreaturePhoenix && !Era::marked(stack, Era::TraitReborn))
                 continue;
             if (!stack->Is(creatureDead))
                 continue;

@@ -11,26 +11,8 @@ class armyGroup;
 class combatManager;
 
 namespace Era {
-struct TrainingPolicy;
-void trainingRates(TrainingPolicy& rates);
 // Option 900, including a temporary activation for a fight with guards.
 bool battleRanks();
-void resetRanks();
-// A battle between two armies runs from here to the end of the scope. Stacks
-// learn with their hero only then.
-struct TrainingFrame;
-class FieldTraining {
-    TrainingFrame* m_frame;
-    town* m_city;
-    FieldTraining(const FieldTraining&);
-    void operator=(const FieldTraining&);
-public:
-    FieldTraining(hero* left, hero* right, town* city, bool human);
-    ~FieldTraining();
-    void prepared();
-    void retry();
-    void finish(bool retain, int winner = -1);
-};
 // The troops of a place with their experience, for a calculation.
 struct Formation {
     int type, count, xp, standard, banners;
@@ -62,34 +44,14 @@ public:
 int training(const armyGroup& group, int slot, int& maximum);
 // What a stack needs for rank ten. The most that it can hold is more.
 int rankTen(armyGroup& group, int slot);
-void henchRank(army& stack,int experience,int banner);
 bool releaseBanners(hero* who,int slot);
 bool releaseBanners(const armyGroup& group, int slot);
 void setTraining(armyGroup& group,int slot,int experience);
-// HE:C0 of WoG with an experience, by the numbers of its modes.
-enum TrainingMode { SetPoints = 2, AddPoints = 3, AddRanks = 4, SetRanks = 12 };
-void changeTraining(armyGroup& group,int slot,int value,TrainingMode mode);
 int rankOf(int unit,int experience);
 // The number of a stack, with the marks of its experience and of its banners in a
 // line above it.
 void showCount(class heroWindow& window,int label,const armyGroup& group,int slot,char* text);
-void prepareRank(army& stack, armyGroup* group);
-void plainRank(army& stack);
-void inheritRank(army& actor, const army& former);
-// Battle experience: before an action, and before the next turn of a stack or
-// after the battle.
-void measureAction(army* actor, int action, int hex);
-bool measuringRanks();
-void recordCombatants(const army* actor, const army* target);
-void rankLoss(const army& victim, int killed);
-void rewardAction(bool over);
-void recordVeterans(const combatManager& battle);
-int extraCounters(const army& stack);
-int currentRank(const army& stack);
-int talentRank(const army& stack);
 int slotRank(armyGroup& group, int slot);
-int bannerKind(const army& stack);
-void bareRank(army& stack);
 // Return one equipped copy to its hero when the backpack has room.
 bool takeBanner(hero* who, int slot);
 }

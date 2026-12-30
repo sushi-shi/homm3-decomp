@@ -26,6 +26,7 @@
 #include "bridge.h"
 
 #include <limits.h>
+#include <map>
 #include <string.h>
 
 // A battle hook hands over the battle and its stacks by their numbers.
@@ -143,12 +144,77 @@ void looting(const hero& winner, const hero& loser, std::vector<type_artifact>& 
             trophies.push_back(type_artifact(TArtifact(r.trophies[i])));
 }
 
-void battleSetup(combatManager& battle)
+// The traits that rules gave the stacks of this battle, by their number.
+static std::map<int, unsigned> s_marks;
+// Both armies stand. Until then a stack is formed, afterwards it enters.
+static bool s_placed;
+
+void battleOpens(combatManager& battle)
 {
     s_waitingFor = -1;
+    s_placed = false;
+    s_marks.clear();
+    clearOrigins();
     s_open = &battle == gpCombatManager ? BattleStorage::serial() : 0;
+}
+
+void stackFormed(const army& stack, bool again)
+{
+    if (!battleOpen() || !handles(onStackFormed))
+        return;
+    StackFormed e = {0, stackHandle(&stack), again};
+    StackFormedResult r;
+    if (e.stack > 0)
+        emit(e, r);
+}
+
+void armiesFormed(combatManager& battle)
+{
+    for (int side = 0; side < 2; ++side)
+        for (int slot = 0; slot < battle.numArmies[side]; ++slot)
+            stackFormed(battle.Armies[side][slot], false);
+}
+
+bool marked(const army* stack, StackTrait trait)
+{
+    const std::map<int, unsigned>::const_iterator found = battleOpen() ? s_marks.find(original(stack)) : s_marks.end();
+    return found != s_marks.end() && (found->second & (1U << (trait - TraitFearless))) != 0;
+}
+
+void markStack(const army& stack, int trait, bool on)
+{
+    unsigned& marks = s_marks[stackHandle(&stack)];
+    const unsigned bit = 1U << (trait - TraitFearless);
+    marks = on ? marks | bit : marks & ~bit;
+}
+
+bool landing(army& target, int& damage)
+{
+    if (damage <= 0 || !battleOpen() || !handles(onLanding))
+        return true;
+    Landing e = {0, stackHandle(&target)};
+    LandingResult r = {damage, false};
+    if (e.stack <= 0 || !emit(e, r))
+        return true;
+    if (r.amount < damage)
+        damage = r.amount;
+    return !r.blocked;
+}
+
+int regenerated(const army& stack, int amount)
+{
+    if (!battleOpen() || !handles(onRegenerating))
+        return amount;
+    Regenerating e = {0, stackHandle(&stack)};
+    RegeneratingResult r = {amount};
+    return e.stack > 0 && emit(e, r) ? r.amount : amount;
+}
+
+void battleSetup(combatManager& battle)
+{
     if (!battleOpen())
         return;
+    s_placed = true;
     // What came with the army keeps its ranks through any change of shape.
     for (int home = 0; home < 2; ++home)
         for (int place = 0; place < battle.numArmies[home]; ++place) {
@@ -194,7 +260,9 @@ void roundStart(combatManager&)
 
 void stackEntered(const army& stack)
 {
-    if (!battleOpen() || !handles(onStackEntered))
+    if (!s_placed)
+        stackFormed(stack, false);
+    if (!battleOpen() || !s_placed || !handles(onStackEntered))
         return;
     StackEntered e = {0, stackHandle(&stack)};
     StackEnteredResult r;
@@ -529,13 +597,24 @@ void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, in
     emit(e, r);
 }
 
-int stackNumber(const army& stack, StackNumbers number, int value, const army* other, bool ranged, int spell)
+static int askNumber(const army& stack, StackNumbers number, int value, int base, const army* other, bool ranged, int spell,
+                     bool friendly)
 {
     if (!battleOpen() || !handles(onStackNumber))
         return value;
-    StackNumber e = {0, original(&stack), number, value, original(other), ranged, spell};
+    StackNumber e = {0, original(&stack), number, base, original(other), ranged, spell, friendly};
     StackNumberResult r = {value};
     return e.stack > 0 && emit(e, r) ? r.value : value;
+}
+
+int stackNumber(const army& stack, StackNumbers number, int value, const army* other, bool ranged, int spell, bool friendly)
+{
+    return askNumber(stack, number, value, value, other, ranged, spell, friendly);
+}
+
+int stackNumber(const army& stack, StackNumbers number, int value, int base, int spell)
+{
+    return askNumber(stack, number, value, base, NULL, false, spell, false);
 }
 
 void battleEnds(combatManager&, int winner, bool retreat, bool surrender)

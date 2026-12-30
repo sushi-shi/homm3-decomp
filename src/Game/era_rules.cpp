@@ -39,6 +39,7 @@
 #include "era_training.h"
 #include "era_hooks.h"
 #include "era_world_api.h"
+#include "era_rules.h"
 #include "bridge.h"
 #include "era_rule_host.h"
 #include "era_turn_order.h"
@@ -339,7 +340,7 @@ void configureTraits()
     }
     configureMachines();
     if (handles(onArtifact) || handles(onCombination) || handles(onGearRoll) || content("artifacts") ||
-        handles(onBattleExperience)) {
+        setting(World::SettingPersistentRanks) != 0) {
         g_originalArtifacts = new TArtifactTraits[kNumArtifactTypes];
         memcpy(g_originalArtifacts, artifactTable, sizeof(artifactTable));
         for (i = 0; i < kNumArtifactTypes; ++i) {

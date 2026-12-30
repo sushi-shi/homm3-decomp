@@ -29,6 +29,7 @@
 #include "era_repairs.h"
 #include "era_skills.h"
 #include "era_talents.h"
+#include "era_battle_hooks.h"
 #include "bridge.h"
 
 #include <string.h>
@@ -147,7 +148,7 @@ void chooseAttackOrder(combatManager& battle)
         return;
     army& stack = *battle.get_current_army();
     AttackOrder& order = s_orders[stack.group][stack.index];
-    const bool talent = returnTalent(&stack);
+    const bool talent = marked(&stack, TraitReturns);
     const AttackOrderRows rows(type, talent, stack.sMonInfo.m_numSpells != 0);
     if (!rows.count)
         return;
@@ -305,7 +306,7 @@ void offerAttacks(combatManager& battle, bool afterSpell)
         }
         if (who->can_shoot(NULL))
             offer(RangedAttack, MeleeAttack);
-        if ((cycling || preference != AnyAttack) && (fliesBack(type) || returnTalent(who)))
+        if ((cycling || preference != AnyAttack) && (fliesBack(type) || marked(who, TraitReturns)))
             offer(StrikeAndReturn, StrikeAndStay);
         const hero* lead = choiceOwner(battle);
         if (!cycling)

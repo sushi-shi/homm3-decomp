@@ -99,8 +99,6 @@ static void guardStack(army& actor,GuardForce& e,int stage)
     } else {
         if (caster && !r.casts)
             t.m_numSpells=0;
-        if (r.rank)
-            guardRank(actor,r.rank,r.exact!=0);
         t.attackSkill+=r.attack;
         t.defenseSkill+=r.defense;
         t.speed+=r.speed;
@@ -128,7 +126,6 @@ static void guardStack(army& actor,GuardForce& e,int stage)
 
 void joinDefense(army& actor)
 {
-    forgetRank(actor);
     if (actor.group==1 && s_asked[1] && s_force[1].neutral) {
         applyGuardOfficer(actor);
         guardStack(actor,s_force[1],stageJoined);
@@ -153,7 +150,7 @@ void guardBattle(combatManager& battle,const type_point& p)
         const hero* lead=battle.Heroes[1];
         e.leader=side==1 && lead && randomLeader();
         e.owned=battle.iPlayer[side]>=0;
-        e.neutral=side==1 && (!lead || e.leader) && guardEncounter(battle,*c);
+        e.neutral=side==1 && (!lead || e.leader) && battle.iPlayer[1]<0 && (!battle.combatTown || battle.combatTown->playerOwner<0);
         e.ai=e.owned && !battle.IsHuman[side];
         if (!e.neutral && !e.ai)
             continue;

@@ -310,6 +310,25 @@ bool formFits(const army& who, int id)
                                     : openHex(battle,front));
 }
 
+static BattleOrigin s_origins[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES+1];
+
+void clearOrigins()
+{
+    memset(s_origins,0,sizeof(s_origins));
+    for (int side=0; side<combatManager::NUM_SIDES; ++side)
+        for (int i=0; i<=combatManager::MAX_COMBAT_ARMIES; ++i)
+            s_origins[side][i].type=s_origins[side][i].slot=-1;
+}
+
+BattleOrigin* battleOrigin(const army& stack)
+{
+    if (!plugins() || !gpCombatManager || unsigned(stack.group)>=combatManager::NUM_SIDES ||
+        unsigned(stack.index)>combatManager::MAX_COMBAT_ARMIES ||
+        &gpCombatManager->Armies[stack.group][stack.index]!=&stack || stack.armyType==eCreatureNone)
+        return NULL;
+    return &s_origins[stack.group][stack.index];
+}
+
 // A changed shape keeps the ranks of the creature that came with the army.
 int rankCreature(const army& who)
 {

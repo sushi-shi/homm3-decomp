@@ -15,6 +15,8 @@ struct BattleOrigin {
     bool temporaryStrike;
 };
 BattleOrigin* battleOrigin(const army& stack);
+// Before the stacks of another battle.
+void clearOrigins();
 // A spawn keeps its identity through damage, resurrection and changes of shape. Zero means
 // the argument is not a registered stack of this combat manager.
 void startStack(const army& stack);
@@ -27,7 +29,7 @@ enum ActionStage {
     RoundBegins = BattleActionStageRound, TurnBegins = BattleActionStageTurn,
     ScrollEquipment = BattleActionStageEquipment, ScrollAim = BattleActionStageAim,
     RegroupSide = BattleActionStageRegroup, ActivateStack = BattleActionStageActivate,
-    EnvironmentRound = BattleActionStageEnvironment, MeasureOrder = BattleActionStageMeasure,
+    EnvironmentRound = BattleActionStageEnvironment,
     ReadyStack = BattleActionStageReady, OrderModifiers = BattleActionStageModifiers,
     ActedStack = BattleActionStageActed, SelectedStack = BattleActionStageSelected,
     AimHeroSpell = BattleActionStageAimed, SpentHeroSpell = BattleActionStageSpent,

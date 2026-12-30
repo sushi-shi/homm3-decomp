@@ -310,9 +310,6 @@ command("Rules", "aura", [("creature", INT), ("kind", TEXT), ("amount", INT)],
         "by 0 to 5. Refused for a creature this game lacks.")
 # Creatures and ranks
 switch("persistentRanks", "Troops gather experience and keep it.")
-switch("temporaryRanks", "Guards of the map fight with a rank that grows by the week.")
-switch("basicRanks", "Ranks give their basic bonuses only.")
-switch("trainActions", "The troops of a person learn from their own deeds in battle.")
 # The Cover of Darkness and its disguises
 switch("veil", "A town building of one faction covers the land in darkness.")
 limit("veilMorale", 0, 3, 0, "Morale that the attackers of a covered town lose.")
@@ -848,6 +845,7 @@ command("Creature", "entitle", [("title", TEXT), ("note", TEXT)],
 get("Creature", "favored", BOOL, "The running week makes it stronger.")
 get("Creature", "archery", BOOL, "Experience teaches it to shoot.")
 get("Creature", "ranged", BOOL, "Whether it shoots.")
+get("Creature", "blessed", BOOL, "Prayers of this week lie on all of its kind.")
 get("Creature", "fightValue", INT, "The game's estimate of its strength in battle.")
 get("Creature", "wanders", BOOL, "The game has a picture for a band of them on the map.")
 get("Creature", "bandLow", INT, "The smallest band that wanders the map.")
@@ -1052,6 +1050,8 @@ command("Stack", "settle", [("creature", INT), ("count", INT), ("initial", INT)]
         "Say what of it goes home and what it had been, for casualties, experience and necromancy. "
         "Only while the battle ends, for the fallen too.")
 command("Stack", "show", [("effect", INT)], "Play a picture effect of the catalog on it.")
+command("Stack", "play", [("sprite", TEXT)], "Play a .def file of the game or a mod at its feet. Refused without the file.")
+command("Stack", "fade", [], "Make it a copy that vanishes with its first wound.")
 
 # Pictures are pairs of a kind and a number: a kind of the catalog's `picture`
 # list, such as a resource with its amount, an artifact, a spell, or a

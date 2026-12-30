@@ -1,7 +1,6 @@
 --!strict
 local E = require("../api/events")
 local G = require("../api/game")
-local T = require("../api/text")
 local C = require("../api/catalog")
 local N = require("../api/numbers")
 local W = require("../api/world")
@@ -9,7 +8,8 @@ local State = require("../api/state")
 local Rates = require("./drill_rates")
 local game = W.game
 local c = C.creature
-local trainingBanner = 5
+-- The order of a banner under which troops learn half as much again.
+local trainingOrder = 6
 
 -- The experience of a stack, how many Warlord's Banners it carries and the
 -- order of those banners from 1, 0 without one. An upgrade costs a quarter
@@ -17,23 +17,6 @@ local trainingBanner = 5
 local experience = State.troop("ranks.experience", "average", {upgrade = 75})
 local banners = State.troop("ranks.banners", "total", {limit = 4})
 local banner = State.troop("ranks.banner", "first")
-
-local function rates(_: E.TrainingRates, r: E.TrainingRatesResult)
-    local now = Rates.current()
-    r.rates.army, r.rates.garrison, r.rates.base, r.rates.human = now.army, now.garrison, now.base, now.human
-end
-
--- Some imported stacks have the high bit set in their unsigned XP word.
-local function points(experience: number): number
-    return if experience < 0 then experience + 4294967296 else experience
-end
-
-local function position(profile: E.StackProfileResult, xp: number): number
-    if xp == profile.steps[11] then return 11 end
-    local rank = 0
-    while rank < 10 and xp >= profile.steps[rank + 1] do rank += 1 end
-    return rank
-end
 
 local function advanced(unit: number): boolean
     return (unit >= c.azureDragon and unit <= c.rustDragon)
@@ -69,13 +52,24 @@ local function schedule(creature: number, level: number, originalLevel: number?)
     return {limit = limit, most = limit + reserve[tier], single = limit * portion[tier] // 100, share = share}
 end
 
+-- The rank from 0 to 10 that experience gives a creature of a schedule.
+local function rankAt(plan: Schedule, xp: number): number
+    local rank = 0
+    while rank < 10 and xp >= steps[rank + 2] * plan.limit // steps[11] do rank += 1 end
+    return rank
+end
+
+-- What a rank needs.
+local function pointsFor(plan: Schedule, rank: number): number
+    return steps[rank + 1] * plan.limit // steps[11]
+end
+
+-- The windows of the engine still ask for the limits of a creature.
 local function profile(e: E.StackProfile, r: E.StackProfileResult)
     local plan = schedule(e.creature, e.level, if e.original >= 0 and e.originalLevel >= 0 then e.originalLevel else nil)
-    for i, threshold in ipairs(steps) do
-        r.steps[i - 1] = threshold * plan.limit // steps[11]
-    end
+    for i, threshold in ipairs(steps) do r.steps[i - 1] = threshold * plan.limit // steps[11] end
     r.steps[11] = plan.most
-    r.rank = position(r, points(e.experience))
+    r.rank = if e.experience == plan.most then 11 else rankAt(plan, e.experience)
     r.single = plan.single
     r.share = plan.share
 end
@@ -88,7 +82,7 @@ local function teach(army: W.Army, amount: number, rate: number)
         if not creature then continue end
         local plan = schedule(creature.id, creature.tier - 1)
         local gain = math.min(plan.single, (math.modf(amount * rate * plan.share / 10000)))
-        if banner:get(troop) == trainingBanner + 1 then gain += math.modf(gain / 2) end
+        if banner:get(troop) == trainingOrder then gain += math.modf(gain / 2) end
         experience:set(troop, math.clamp(experience:get(troop) + gain, 0, plan.most))
     end
 end
@@ -150,98 +144,17 @@ local function daily(e: E.TurnStarted, _: E.TurnStartedResult)
     trained:set(player.color + 1)
 end
 
-local function train(e: E.StackTraining, r: E.StackTrainingResult)
-    local p, amount = e.profile, e.value
-    local limit = p.steps[11]
-    local xp = points(e.experience)
-    if e.mode == "share" then
-        -- Mixed formations copy the leader's progress, even beyond the
-        -- receiving creature's reserve. Preserve the entire unsigned word.
-        r.experience = amount
-        return
-    elseif e.mode == "set" then
-        xp = amount
-    elseif e.mode == "add" then
-        xp += amount
-    elseif e.mode == "rank" or e.mode == "offset" or e.mode == "guard" then
-        local rank = math.clamp(amount + (if e.mode == "offset" then p.rank else 0), 0, 11)
-        r.changedRank = rank ~= p.rank
-        xp = p.steps[rank]
-    elseif e.mode == "shift" then
-        -- Keep the progress earned within the old rank up to the new rank's end.
-        local old = math.min(p.rank, 10)
-        local rank = old + amount
-        if rank < 0 then
-            xp = 0
-        elseif rank > 10 then
-            xp = limit
-        else
-            local ceiling = if rank == 10 then limit else p.steps[rank + 1] - 1
-            xp = math.min(ceiling, p.steps[rank] + xp - p.steps[old])
-        end
-    elseif e.mode == "grant" then
-        xp += math.max(0, amount)
-    elseif e.mode == "settle" then
-        -- Recruits joined after the battle. Include the remainder left
-        -- by their first division so the full stack rounds only once.
-        if e.count > e.survivors then
-            local _, rest = N.divideProduct(e.survivors, points(e.initial), e.count, 0)
-            amount = N.divideProduct(e.survivors, amount, e.count, rest)
-        end
-        if amount <= 0 then return end
-        xp += amount
-    end
-    r.experience = math.clamp(xp, 0, limit)
-end
-
-local function lesson(e: E.BattleAction, r: E.BattleActionResult)
-    if e.stage == "measure" and e.training and not e.battle.placement
-        and e.actor.generation ~= 0 and e.actor.life == "alive" then
-        r.measure = e.order == "melee" or e.order == "shoot" or e.order == "cast"
-    end
-end
-
-local function award(e: E.BattleExperience, r: E.BattleExperienceResult)
-    if e.stage == "loss" then
-        if e.victim >= 0 and e.killed > 0 then r.value = math.max(0, e.fight[e.victim]) end
-        return
-    end
-    if e.troops < 1 then return end
-    local p = e.profile
-    local threshold = e.fight[c.bloodDragon]
-    local tier = if threshold > 0 and e.fight[e.creature] >= threshold then 8 else tierOf(e.level)
-    local percent = if e.human then e.rates.human elseif e.garrison then e.rates.garrison else e.rates.army
-    local rate = G.measure("reward", percent * p.share, {of = "battle_training", rank = tier, high = 100000000})
-    -- The host supplies the quotient and remainder of fight value per
-    -- survivor. Apply tier and banner fractions before rounding the gain.
-    local factor = (if e.banner == trainingBanner then 3 else 2) * rate
-    local remainder = N.divideProduct(e.defeated, factor, e.troops, 0)
-    local gain = (e.defeatedShares * factor + remainder) // (20000 * tier)
-    r.experience = math.clamp(e.experience + gain, 0, p.steps[11])
-    r.rank = position(p, r.experience)
-    r.promoted = math.min(10, r.rank) > math.min(10, p.rank)
-    if r.promoted then r.notice = T.stack_experience.promoted() end
-end
-
-local function settlement(e: E.BattleReward, r: E.BattleRewardResult)
-    if e.stage == "final" and e.training then
-        r.ranks = if e.surrendered then "both" else "survivors"
-    end
-end
-
 return table.freeze({
     experience = experience,
     banners = banners,
     banner = banner,
-    rates = rates,
     daily = daily,
     follow = follow,
     fallen = fallen,
-    points = points,
     tierOf = tierOf,
     profile = profile,
-    train = train,
-    lesson = lesson,
-    award = award,
-    settlement = settlement,
+    schedule = schedule,
+    rankAt = rankAt,
+    pointsFor = pointsFor,
+    trainingOrder = trainingOrder,
 })

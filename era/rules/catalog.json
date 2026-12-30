@@ -228,7 +228,8 @@
     "noMeleePenalty", "unused", "fireImmune", "twoAttacks", "freeAttack", "noMorale",
     "undead", "manyHeads", "fireball", "fallen", "summoned", "clone",
     "morale", "waiting", "done", "defending", "noBody", "red",
-    "grey", "dragon"
+    "grey", "dragon", "fearless", "fearsome", "reborn", "farShot", "overWalls", "closeShot", "charge", "cheerful",
+    "shelter", "returns"
   ],
   "Track": [
     "experience", "level", "credit", "practice", "attack", "defense",

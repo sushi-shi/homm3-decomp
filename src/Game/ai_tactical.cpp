@@ -7,6 +7,7 @@
 #include "ai_tactical.h"
 #include "era_arcana.h"
 #include "era_talents.h"
+#include "era_battle_hooks.h"
 #include "era_commanders.h"
 #include "era_field_training.h"
 
@@ -426,7 +427,7 @@ i32 type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
 static bool charges(const army* attacker)
 {
     return Era::plugins() && !attacker->Is(creatureFlyingArmy)
-        && (Era::chargeTalent(attacker) || Era::commanderCharge(attacker));
+        && (Era::marked(attacker, Era::TraitCharge) || Era::commanderCharge(attacker));
 }
 
 void type_AI_attack_hex_chooser::check_adjacent_hexes(i32 enemy_hex,

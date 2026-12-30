@@ -12,7 +12,6 @@
 #include "era_beasts.h"
 #include "era_enhancement.h"
 #include "era_difficulty.h"
-#include "era_challenge.h"
 #include "era_engineering.h"
 #include "era_officers.h"
 #include "era_career.h"
@@ -5307,9 +5306,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     Era::Rules::Battle ruleBattle;
     Era::BattleEmissaries emissaries(leftHero, rightHero);
     Era::BattlePreparation preparation(leftHero, iRightPlayer, encounter);
-    Era::FieldTraining training(leftHero, rightHero, rightTown,
-        (leftHero && leftHero->playerOwner >= 0 && gpGame->IsHuman(leftHero->playerOwner)) ||
-        (iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer)));
     // A rule may give the band a leader when it hears of the fight.
     const bool band = leftHero && leftHero->playerOwner >= 0 && gpGame->IsHuman(leftHero->playerOwner) &&
         !rightHero && !rightTown && iRightPlayer < 0 && rightArmyGroup && encounter &&
@@ -5352,7 +5348,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         goto combatFinished;
     }
     // A rule may have found another leader for the attacker's own army. The
-    // army pointer and its training records remain bound to the hero.
+    // army pointer remains bound to the hero.
     if (encountered.deputy()) {
         summoner = leftHero;
         rewards.borrowedAttacker();
@@ -5405,7 +5401,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         skills.reward(leftHero, rightHero, leftWon ? 0 : 1, false);
         // A simulated loss dismisses the hero even without bFinishHeroes.
         // ERA disables flight in this route (AI aftermath at 0x426F41).
-        rewards.complete(leftWon ? COMBAT_ATTACKER : COMBAT_DEFENDER, true, true, false, false, NULL);
+        rewards.complete(leftWon ? COMBAT_ATTACKER : COMBAT_DEFENDER, true, true, false, false);
         ruleBattle.settle();
         encountered.fought(leftWon ? COMBAT_DEFENDER : COMBAT_ATTACKER, false, false);
         return leftWon ? COMBAT_WINNER_LEFT : COMBAT_WINNER_RIGHT;
@@ -5492,7 +5488,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         // Combat_BattleReplay.era puts its loop around the battle alone (0x75AEB0). What comes
         // before the first fight is not asked, drawn or paid for again: potions, cards, the
         // henchman, the leader of wild creatures and the visitor all stay.
-        training.prepared();
         Era::Rematch rematch(leftHero, leftArmyGroup, iRightPlayer, rightTown, rightHero,
                              rightArmyGroup);
         for (;;) {
@@ -5518,10 +5513,8 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
             }
             // An estimate or a canceled fight may have no last action.
             loans.end();
-            Era::rewardAction(true);
             if (abandoned || !rematch.again())
                 break;
-            training.retry();
             preparation.retry();
             ruleBattle.retry();
             loans.again();
@@ -5686,7 +5679,7 @@ combatFinished:
     if (rightWon)
         encountered.fought(COMBAT_DEFENDER, true, false);
     skills.reward(summoner ? NULL : leftHero, rightHero, leftWon ? 0 : rightWon ? 1 : -1, people);
-    rewards.complete(iWinner, false, bFinishHeroes, retreated, surrendered, &training);
+    rewards.complete(iWinner, false, bFinishHeroes, retreated, surrendered);
     if (!leftWon && !summoner)
         encountered.fought(COMBAT_ATTACKER, false, escaped);
     if (!rightWon)

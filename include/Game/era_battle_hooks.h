@@ -33,6 +33,25 @@ int raisedSide(const hero& who, int side);
 // The loot is taken. What the rules add to it is shown with the rest.
 void looting(const hero& winner, const hero& loser, std::vector<type_artifact>& trophies);
 
+// Before the first stack is formed. From here on the rules can see the battle.
+void battleOpens(combatManager& battle);
+// A stack has the numbers of its creature and its hero, `again` after a
+// change of shape. armiesFormed tells of all that have taken the field.
+void stackFormed(const army& stack, bool again);
+void armiesFormed(combatManager& battle);
+// Abilities that a rule gives a stack, numbered in the catalog behind the
+// attributes of the game's creatures. The computer's copies have them too.
+enum StackTrait {
+    TraitFearless = 32, TraitFearsome, TraitReborn, TraitFarShot, TraitOverWalls, TraitCloseShot, TraitCharge,
+    TraitCheerful, TraitShelter, TraitReturns, TraitEnd
+};
+bool marked(const army* stack, StackTrait trait);
+void markStack(const army& stack, int trait, bool on);
+// Damage reaches a stack. False if the rules hold all of it off.
+bool landing(army& target, int& damage);
+// The health that the first creature gets back as its turn begins.
+int regenerated(const army& stack, int amount);
+
 // Both armies stand on the field, before anybody is moved.
 void battleSetup(combatManager& battle);
 // The place of the battle is known. Rules may change its magical ground and
@@ -100,10 +119,16 @@ void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, in
 // the choice in era/schema.py.
 enum StackNumbers {
     NumberReplies = StackNumberNumberReplies, NumberDefense = StackNumberNumberDefense,
-    NumberRange = StackNumberNumberRange, NumberRounds = StackNumberNumberRounds
+    NumberRange = StackNumberNumberRange, NumberRounds = StackNumberNumberRounds,
+    NumberArmor = StackNumberNumberArmor, NumberHatred = StackNumberNumberHatred,
+    NumberStare = StackNumberNumberStare, NumberDoubleBlow = StackNumberNumberDoubleBlow,
+    NumberParry = StackNumberNumberParry, NumberResistance = StackNumberNumberResistance,
+    NumberKeepsSpells = StackNumberNumberKeepsSpells, NumberSpellDamage = StackNumberNumberSpellDamage
 };
 int stackNumber(const army& stack, StackNumbers number, int value, const army* other = 0, bool ranged = false,
-                int spell = -1);
+                int spell = -1, bool friendly = false);
+// `base` when it is not the value that other rules begin with.
+int stackNumber(const army& stack, StackNumbers number, int value, int base, int spell);
 // The battle is decided and the last stacks still stand.
 void battleEnds(combatManager& battle, int winner, bool retreat, bool surrender);
 }

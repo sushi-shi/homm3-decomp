@@ -133,7 +133,6 @@
     <ClCompile Include="era_career.cpp" />
     <ClCompile Include="era_cave.cpp" />
     <ClCompile Include="era_cells.cpp" />
-    <ClCompile Include="era_challenge.cpp" />
     <ClCompile Include="era_changes.cpp" />
     <ClCompile Include="era_charm.cpp" />
     <ClCompile Include="era_chests.cpp" />
@@ -500,7 +499,6 @@
     <ClInclude Include="..\..\include\Game\era_career.h" />
     <ClInclude Include="..\..\include\Game\era_cave.h" />
     <ClInclude Include="..\..\include\Game\era_cells.h" />
-    <ClInclude Include="..\..\include\Game\era_challenge.h" />
     <ClInclude Include="..\..\include\Game\era_changes.h" />
     <ClInclude Include="..\..\include\Game\era_choice.h" />
     <ClInclude Include="..\..\include\Game\era_classes.h" />

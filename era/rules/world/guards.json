@@ -12,18 +12,12 @@
     "shared": ["scouting_reports", "mixed_neutrals", "neutral_growth"],
     "events": {"Looking": "mixed_patrols.scout"}
   },
-  "temporary_guard_ranks": {
-    "description": "Allow temporary troop ranks in battles against guards.",
-    "shared": ["neutral_training", "veteran_guards", "guard_talents"],
-    "definitions": {"rules": {"temporaryRanks": true}}
-  },
   "neutral_defenders": {
     "description": "Prepare neutral defenders and their commanders for battle.",
     "shared": [
       "neutral_training", "veteran_guards", "guard_talents", "guard_growth", "hardened_guards", "silence_guards"
     ],
     "events": {
-      "GuardTraining": "guard_combat.training",
       "GuardForce": "guard_combat.forces",
       "CommanderAction": "guard_combat.command"
     }
@@ -143,7 +137,6 @@
   },
   "guard_talents": {
     "description": "Each defending neutral stack learns up to two temporary combat abilities. The draw respects existing talents and available space. A rematch keeps the same abilities.",
-    "events": {"GuardTalent": "guard_combat.talents"},
     "media": "wog"
   },
   "guard_enchantments": {

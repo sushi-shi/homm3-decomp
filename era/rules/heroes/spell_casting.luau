@@ -1,4 +1,5 @@
 --!strict
+local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
@@ -66,8 +67,8 @@ local function slayerTargets(_e: E.Creature, r: E.CreatureResult)
     r.combat.slayer = "basic"
 end
 
-local function cloneArmor(e: E.StackTalent, r: E.StackTalentResult)
-    if e.test == "armor" and e.clone then r.value = 0 end
+local function cloneArmor(e: E.StackNumber, r: E.StackNumberResult)
+    if e.other and e.other:is(C.trait.clone) then r.value = 0 end
 end
 
 local function finishingBlow(hit: E.DamageContext, damage: number): number

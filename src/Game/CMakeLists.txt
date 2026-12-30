@@ -50,7 +50,6 @@ set(era_sources
   era_town_menu.cpp
   era_world_guild.cpp
   era_enhancement.cpp
-  era_challenge.cpp
   era_difficulty.cpp
   era_mastery.cpp
   era_arcana.cpp

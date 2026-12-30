@@ -27,7 +27,6 @@ void finishHenchmen(combatManager& battle);
 void trainHenchmen(hero* attacker,hero* defender);
 int henchDamage(const combatManager& battle,int damage);
 bool isHench(const army* stack);
-int henchGuards(const army* santa);
 bool henchHint(const army* stack);
 void henchHover(const combatManager& battle,int hex,char* text);
 bool keepsSpell(int spell);

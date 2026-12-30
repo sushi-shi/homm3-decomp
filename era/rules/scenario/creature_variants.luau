@@ -5,36 +5,6 @@ local C = require("../api/catalog")
 local State = require("../api/state")
 local W = require("../api/world")
 
-local function curses(e: E.CreatureRanks, r: E.CreatureRanksResult)
-    if e.basic then return end
-    local unit = C.creature
-    local cyclops = e.unit == unit.cyclops or e.unit == unit.cyclopsKing
-    local sorrow = e.unit == unit.lich or e.unit == unit.powerLich or e.unit == unit.nightmare
-    local after = e.unit == unit.hellSteed
-    if not cyclops and not sorrow and not after and e.unit ~= unit.magog then return end
-    local earthquake, fireball, deathRipple = 14, 21, 24
-    for i = 0, #r.rows - 1 do
-        local row = r.rows[i]
-        if row.kind ~= string.byte("a") and row.kind ~= string.byte("p") then continue end
-        if row.detail ~= deathRipple and row.detail ~= fireball and row.detail ~= earthquake then continue end
-        if cyclops then
-            row.kind = string.byte("f")
-            row.detail = string.byte("E")
-            local unlock = G.measure("limit", 0, {high = 11})
-            for rank = 0, #row.level - 1 do
-                row.level[rank] = if rank >= unlock then 1 else 0
-            end
-        elseif (row.kind == string.byte("a")) == after then
-            row.kind = if after then string.byte("K") else string.byte("J")
-            row.detail = if sorrow then 50 else 42
-            -- Rank records and combat rolls use whole percentages.
-            for rank = 0, #row.level - 1 do
-                row.level[rank] = G.measure("chance", 0, {rank = rank}) // 100
-            end
-        end
-    end
-end
-
 -- Set for the rest of a map whose dwellings are shuffled. Two numbers for
 -- each town keep the original town of its basic and its upgraded creatures,
 -- one digit to base nine for each tier.
@@ -147,6 +117,6 @@ local function sacrifice(_: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 return table.freeze({
-    curses = curses, mix = mix, stray = stray, cast = cast, cheers = cheers, calm = calm, sacrifice = sacrifice,
+    mix = mix, stray = stray, cast = cast, cheers = cheers, calm = calm, sacrifice = sacrifice,
     discount = discount,
 })

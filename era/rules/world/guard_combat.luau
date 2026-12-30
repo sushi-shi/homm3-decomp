@@ -9,14 +9,6 @@ local Guard = require("./guard_helpers")
 local Combat = require("../heroes/commander_combat")
 local Traits = require("../heroes/commanders")
 
-local function training(e: E.GuardTraining, r: E.GuardTrainingResult)
-    r.neutral = not e.townOwned and not e.owned
-    if r.neutral and Guard.encounter(e.object, e.subtype) ~= "other"
-        and (G.enabled("neutral_training") or G.enabled("veteran_guards") or G.enabled("guard_talents")) then
-        r.enabled = true
-    end
-end
-
 local function tactical(e: E.Engaging, r: E.EngagingResult)
     if e.people == 0 and not e.defendingPlayer and not e.defender and e.attacker and not e.empty then r.play = true end
 end
@@ -107,18 +99,6 @@ local function forces(e: E.GuardForce, r: E.GuardForceResult)
     if not Guard.soldier(e.unit) then return end
 
     local veteran = G.enabled("veteran_guards")
-    if e.stage == "setup" or e.stage == "joined" then
-        if veteran then
-            r.rank = 10
-        elseif G.enabled("neutral_training") and kind ~= "chamber" then
-            local days = G.measure("duration", 0, {
-                of = "neutral_training", rank = 1 + math.max(0, e.tier), level = 1 + e.difficulty, low = 1,
-            })
-            r.rank = math.min(math.max(0, e.day - 1) // days, math.clamp(e.heroLevel + e.difficulty, 1, 10))
-        end
-        -- A temporary floor never removes earned rank.
-        r.exact = false
-    end
     if e.stage ~= "placed" and e.stage ~= "joined" then return end
     if G.enabled("hardened_guards") then
         local gain = math.min(100, 1 + e.day // (if veteran then 4 else 14))
@@ -129,25 +109,6 @@ local function forces(e: E.GuardForce, r: E.GuardForceResult)
         if veteran and e.day >= 169 then speed += 1 end
         r.speed = math.min(1000, r.speed + speed)
         enchant(e, r)
-    end
-end
-
-local function talents(e: E.GuardTalent, r: E.GuardTalentResult)
-    if not Guard.soldier(e.unit) or e.room <= 0 or Guard.encounter(e.object, e.subtype) == "other" then return end
-    local available: {number} = {}
-    for n = 1, 30 do
-        -- Entries two and three describe the same ability.
-        if n == 3 or bit32.btest(e.owned, bit32.lshift(1, n - 1)) or (n == 17 and e.casts > 3)
-            or ((n == 13 or n == 16) and e.shots <= 0) then continue end
-        table.insert(available, n)
-    end
-    local count = math.min(e.room, if G.enabled("veteran_guards") then 4 else 2)
-    for i = 0, count - 1 do
-        if #available == 0 then break end
-        local pos = 1 + G.roll(0, #available - 1)
-        r.picks[i] = available[pos]
-        available[pos] = available[#available]
-        table.remove(available)
     end
 end
 
@@ -182,5 +143,5 @@ end
 
 return table.freeze({
     command = command,
-    training = training, tactical = tactical, forces = forces, talents = talents, buffs = buffs,
+    tactical = tactical, forces = forces, buffs = buffs,
 })

@@ -5,7 +5,6 @@
 #include "era_attack_choice.h"
 #include "era_henchmen.h"
 #include "era_creatures.h"
-#include "era_challenge.h"
 #include "era_mastery.h"
 #include "era_arcana.h"
 #include "era_officers.h"
@@ -286,7 +285,6 @@ void army::Init(TCreatureType armyId, i32 newNumTroops, const hero* owner, EComb
     // A deliberate change of shape keeps the guard's training and
     // abilities. Only a new occupant joins the defense.
     if (!keepSpawn)
-        Era::clearGuard(*this);
     Era::masterStack(*this);
     set_retaliation_count();
     if (!keepSpawn)
@@ -312,7 +310,7 @@ void army::changeForm(TCreatureType form, i32 count)
     sMonInfo.attributes |= flags;
     reset_this_round = activated;
     iMirrorDestIndex = mirror;
-    Era::bareRank(*this);
+    Era::stackFormed(*this, true);
     retaliationCount = replies;
 }
 
@@ -566,7 +564,7 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
         }
 
         if ((armyType == eCreatureMinotaur
-             || armyType == eCreatureMinotaurKing || Era::cheerfulTalent(this)
+             || armyType == eCreatureMinotaurKing || Era::marked(this, Era::TraitCheerful)
              || Era::relicMorale(ownerHero,*this)) && morale < 1) {
             morale = 1;
         }
@@ -844,14 +842,14 @@ void army::add_aura()
             continue;
 
         if ((other->armyType == eCreatureUnicorn
-             || other->armyType == eCreatureWarUnicorn || Era::shelterTalent(other))
+             || other->armyType == eCreatureWarUnicorn || Era::marked(other, Era::TraitShelter))
             && other->get_controlling_side() == get_owning_side()
             && !other->Is(creatureDead)) {
             add_item(other->aura_clients, this);
             add_item(aura_sources, other);
         }
         if ((armyType == eCreatureUnicorn
-             || armyType == eCreatureWarUnicorn || Era::shelterTalent(this))
+             || armyType == eCreatureWarUnicorn || Era::marked(this, Era::TraitShelter))
             && other->get_owning_side() == get_controlling_side()
             && !other->Is(creatureDead)) {
             add_item(other->aura_sources, this);
@@ -1245,7 +1243,6 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
         i32 iKilled;
         DamageEnemy(armyToAttack, &iDamage, &iKilled, true, false, NULL, &landed);
         gpCombatManager->PowEffect(eSpellEffectNone, 0);
-        Era::talentHit(*this, armyToAttack, true);
         gpCombatManager->damage_message(GetName(), numTroops, iDamage,
                                         armyToAttack, iKilled);
     }
@@ -1679,7 +1676,7 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
         i32 stares = 0;
         if (!target->Is(creatureAlive))
             break;
-        const i32 chance = Era::deathStare(this);
+        const i32 chance = Era::stackNumber(*this, Era::NumberStare, 10);
         for (i32 i = 0; i < numTroops; i++) {
             if (Random(1, 100) <= chance)
                 stares++;
@@ -1893,7 +1890,6 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
     }
     special = check_special_attack(armyToAttack);
     gpCombatManager->PowEffect(eSpellEffectNone, 0);
-    Era::talentHit(*this, armyToAttack, false);
     if (!Is(creatureMultiHeaded)) {
         // Retail bug: if a breath attack hits two stacks of the same
         // creature, the message only gives the damage and losses of the
@@ -1909,8 +1905,6 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
     if (!Era::combatTraits(armyType).survivorsOnly || numTroops > 0) {
         do_post_attack(armyToAttack, iDamage, iKilled, total_life, special);
         Era::meleeHit(*this, *armyToAttack);
-        Era::lycanthropy(*this, *armyToAttack);
-        Era::talentCast(*this, *armyToAttack, true);
         if (Era::attacked(*this, *armyToAttack, false, iKilled, landed))
             special = true;
         Era::afterHit(this, armyToAttack, false, devoured);
@@ -2334,7 +2328,7 @@ bool army::can_shoot(const army* excluded) const
     hero* controller = gpCombatManager->Heroes[get_controlling_side()];
     return ((controller
              && controller->IsWieldingArtifact(eArtifactBowOfTheSharpshooter))
-            || Era::closeShot(this) || Era::officerCloseShot(this) || !enemy_is_adjacent(excluded))
+            || Era::marked(this, Era::TraitCloseShot) || Era::officerCloseShot(this) || !enemy_is_adjacent(excluded))
            && (spellInfluence[eSpellForgetfulness] == 0 || forgetfulness_level < eMasteryAdvanced);
 }
 
@@ -2521,7 +2515,7 @@ i32 army::computeAttackerBonus(i32 baseDamage, bool isShooting,
     i32 bonus = 0;
     // Jousting adds 5% per hex traveled. Pikemen and Halberdiers are immune.
     if ((armyType == eCreatureCavalier
-         || armyType == eCreatureChampion || Era::chargeTalent(this)
+         || armyType == eCreatureChampion || Era::marked(this, Era::TraitCharge)
          || Era::commanderCharge(this))
         && defender->armyType != eCreaturePikeman
         && defender->armyType != eCreatureHalberdier
@@ -2572,8 +2566,8 @@ i32 army::computeAttackerBonus(i32 baseDamage, bool isShooting,
             break;
         }
 
-        const i32 hatred = Era::hatred(this, defender->armyType,
-                                       is_natural_enemy(armyType, defender->armyType));
+        const i32 hatred = Era::stackNumber(*this, Era::NumberHatred,
+                                            is_natural_enemy(armyType, defender->armyType) ? 50 : 0, defender);
         // PersonalHate multiplies first. A fractional point rounds down
         // before the test for the combat message (WoG at 0x443195).
         const i32 hatredDamage = i32(i64(baseDamage) * hatred / 100);
@@ -2886,8 +2880,6 @@ i32 army::Damage(i32 damage)
     if (killed > numTroops)
         killed = numTroops;
     numTroops -= killed;
-    if (killed > 0)
-        Era::rankLoss(*this, killed);
     Era::troopsLost(*this, killed);
     if (numTroops <= 0)
         bAllUnitsKilled = true;
@@ -3996,7 +3988,6 @@ void army::new_turn()
     }
     if (gpCombatManager->InPlacementPhase != 0)
         return;
-    Era::rewardAction(false);
     Era::battleAction(*gpCombatManager, Era::ReadyStack, this);
     Era::commanderTurn(*this);
     Era::battlemageCast(*gpCombatManager, group);

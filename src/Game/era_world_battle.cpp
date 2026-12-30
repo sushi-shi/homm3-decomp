@@ -25,6 +25,8 @@
 #include "era_rule_combat.h"
 #include "era_strikes.h"
 #include "era_talents.h"
+#include "era_store.h"
+#include "resourcemanager.h"
 #include "bridge.h"
 
 #include <limits.h>
@@ -117,6 +119,8 @@ static bool setStat(army& stack, int stat, int value)
         return false;
     if (stat == StatHealth && value > INT_MAX / max(1, max(int(stack.numTroops), int(stack.origNumTroops))))
         return false;
+    if (stat == StatSpeed)
+        stack.origSpeed += value - *place;
     *place = value;
     if (stat == StatHealth) {
         stack.origHitPoints = value;
@@ -570,9 +574,36 @@ int stackRepliesSet(army& self, Call& c) { return writeStat(self, c, StatReplies
 
 int stackIs(army& self, Call& c)
 {
+    if (c.args[0] >= TraitFearless && c.args[0] < TraitEnd)
+        return number(c, marked(&self, StackTrait(c.args[0])));
     if (unsigned(c.args[0]) >= 32)
         return fault(c, "unknown trait");
     return number(c, self.Is(1U << c.args[0]));
+}
+
+int stackFade(army& self, Call&)
+{
+    self.sMonInfo.attributes |= creatureClone;
+    return Done;
+}
+
+// Drawn in the place of the effect "Poof", as ES_PlayCustomAnimationOnStack
+// of WoG does it (lines 851 to 885).
+int stackPlay(army& self, Call& c)
+{
+    combatManager& battle = *gpCombatManager;
+    if (!Store::validName(c.text))
+        return fault(c, "a picture is the name of a .def file");
+    if (!ResourceManager::PointToSpriteResource(c.text))
+        return refuse(c, "the picture is missing");
+    if (battle.IsQuickCombat())
+        return Done;
+    battle.LoadSpellEffect(eSpellEffectNone);
+    battle.gCurLoadedSpellIcon = ResourceManager::GetSprite(c.text);
+    battle.gCurLoadedSpellEffect = eSpellEffectPoof;
+    battle.SpellEffect(eSpellEffectPoof, &self, 100, false);
+    battle.LoadSpellEffect(eSpellEffectNone);
+    return Done;
 }
 
 int stackEffect(army& self, Call& c)
@@ -714,6 +745,10 @@ int stackChange(army& self, Call& c)
 
 int stackMark(army& self, Call& c)
 {
+    if (c.args[0] >= TraitFearless && c.args[0] < TraitEnd) {
+        markStack(self, c.args[0], c.args[1] != 0);
+        return Done;
+    }
     // The engine owns the shape of a stack and whether it lives.
     const unsigned fixed = creatureDoubleWide | creatureSiegeWeapon | creatureDead | creatureClone | creatureUnused;
     if (unsigned(c.args[0]) >= 32 || (1U << c.args[0]) & fixed)

@@ -64,10 +64,6 @@ BattleRewards::BattleRewards(const hero* left, const hero* right, const town* ci
 
 namespace {
 enum Offer { NoOffer, Question };
-enum Ranks {
-    NoTransfer = BattleRewardResultRanksNone, Survivors = BattleRewardResultRanksSurvivors,
-    BothArmies = BattleRewardResultRanksBoth
-};
 
 hero* participant(int id)
 {
@@ -609,7 +605,7 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
                  !roomForProgress(e.recipient, progress, r.field.token))) ||
                 (r.setCounter && (stage != FieldDefeat || unsigned(e.attacker) >= kNumHeroes)) ||
                 (r.counter && !r.setCounter) || (stage == FieldDefeat && (r.next || r.field.kind)) ||
-                edits(r) || r.followers || r.followerUnit || r.ranks || r.more || r.merits[0].gain || r.merits[1].gain ||
+                edits(r) || r.followers || r.followerUnit || r.more || r.merits[0].gain || r.merits[1].gain ||
                 (ask && (request != DirectAward || r.field.kind || e.recipient.owner < 0)) ||
                 (r.next == ArtifactDraw && r.field.quality != 2 && r.field.quality != 4) ||
                 (!ask && r.next && step == 5) || !allowed(actor.h, e, r.field)) {
@@ -655,7 +651,7 @@ bool fieldRewards(RewardStage stage, hero* const* sides, int winner, bool human,
 // The AI estimate and the accepted, fully played battle both arrive here,
 // after army recovery. Training and repairs also run without HeroLoses.
 void BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool retreated,
-                             bool surrendered, FieldTraining* training)
+                             bool surrendered)
 {
     if (!handles(onBattleReward))
         return;
@@ -693,7 +689,6 @@ void BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
             BattleReward& e = *live;
             e = result;
             e.step = step;
-            e.training = training != NULL;
             if (!snapshot(e, owner, before)) {
                 rejectRequest(who, "battle reward owner or army changed");
                 break;
@@ -715,14 +710,14 @@ void BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
             const bool invalidOffer = offer ? !e.interactive || !unitAvailable(r.followerUnit) ||
                 !*r.prompt || !*r.hints[0] || r.payment.change[GOLD] < 0 || !canAdjust(e.wallet, r.payment)
                 : r.followerUnit != 0;
-            if (invalidOffer || (r.followers && (edit || r.more || award || r.ranks || !e.finishHeroes ||
+            if (invalidOffer || (r.followers && (edit || r.more || award || !e.finishHeroes ||
                 e.retreated || e.surrendered || e.winner < 0 || e.winner == e.loser || !e.followers))) {
                 rejectRequest(who, "invalid follower transfer or payment");
                 break;
             }
             if (r.setCounter || r.counter || r.next || r.field.kind || r.field.token || progressBits(r.field.progress) ||
-                (step == 3 && r.more) || int(award) + int(edit) + int(r.ranks != NoTransfer) > 1 ||
-                (r.ranks && !training) || (award && (e.winner < 0 || !handles(onAchievement)))) {
+                (step == 3 && r.more) || int(award) + int(edit) > 1 ||
+                (award && (e.winner < 0 || !handles(onAchievement)))) {
                 rejectRequest(who, "incompatible battle rewards or too many steps");
                 break;
             }
@@ -732,10 +727,7 @@ void BattleRewards::complete(int side, bool simulated, bool finishHeroes, bool r
                 break;
             if (!edit)
                 cells.commit();
-            if (r.ranks) {
-                training->finish(r.ranks == BothArmies, e.side);
-                training = NULL;
-            } else if (award) {
+            if (award) {
                 for (int i = 0; i < 2; ++i) {
                     const RewardMerit& merit = r.merits[i];
                     if (merit.gain && activeListener(who) && actor.current())

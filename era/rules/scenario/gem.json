@@ -186,7 +186,6 @@
   },
   "veteran_curses": {
     "description": "Veteran Magogs and Hell Steeds gain Curse and Liches and Nightmares gain Sorrow in place of area spells. Veteran Cyclopes lose their melee penalty.",
-    "events": {"CreatureRanks": {"rule": "creature_variants.curses", "priority": -50}},
     "attributes": ["limit", "chance"], "media": "wog",
     "bindings": [
       {"name": "cyclopsRank", "term": {"op": "add", "n": 4}, "at": [{"on": "attribute", "stat": "limit"}]},

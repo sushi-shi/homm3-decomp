@@ -29,6 +29,7 @@
 #include "window.h"
 #include "era.h"
 #include "era_actions.h"
+#include "era_battle_hooks.h"
 #include "era_commanders.h"
 #include "era_hooks.h"
 #include "era_conversion.h"
@@ -62,78 +63,18 @@
 
 namespace Era {
 
-struct Training {
-    army* stack;
-    int key, rank, generation;
-    Formation f;
-    // The values that the stack came with. Its gains are worked out from them.
-    bool based;
-    StackStats base;
-    StackStats applied;
-};
-// Seven stacks of an army, its henchman, then ranks given to guards, which have
-// them even when creatures gain no experience.
-enum { HENCHMAN = 7, GUARDS = 8 };
+static bool g_enabled;
+// Ranks count in this battle, if only for the guards of the map.
+bool battleRanks() { return g_enabled || Store::get("ranks.shown", Store::ScopeBattle, 0) != 0; }
 
-
-// A blow can hit several stacks. Its counterattacks have a different
-// source even though all are part of the same order.
-struct Blow {
-    int side, index, generation, place;
-    __int64 points;
-};
-struct Loss {
-    int generation, type, survivors;
-};
-struct StackMerit {
-    int key, generation, type, earned, initial, survivors;
-};
-
-// All borrowed forms, temporary guards and pending awards have the same
-// lifetime. A nested battle gets a fresh frame, then restores its parent.
-struct TrainingFrame {
-    TrainingFrame* parent;
-    bool watched, temporary;
-    hero* owners[2];
-    BattleOrigin origins[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES+1];
-    Training rows[2][GUARDS+combatManager::MAX_COMBAT_ARMIES];
-    StackMerit merits[2][7];
-    Blow blows[2];
-    Loss losses[2][combatManager::MAX_COMBAT_ARMIES+1];
-};
-static TrainingFrame s_idle;
-static TrainingFrame* s_frame = &s_idle;
-
-BattleOrigin* battleOrigin(const army& stack)
-{
-    if (!plugins() || !gpCombatManager || unsigned(stack.group)>=combatManager::NUM_SIDES ||
-        unsigned(stack.index)>combatManager::MAX_COMBAT_ARMIES ||
-        &gpCombatManager->Armies[stack.group][stack.index]!=&stack || stack.armyType==eCreatureNone)
-        return NULL;
-    return &s_frame->origins[stack.group][stack.index];
-}
-
-static bool g_enabled, g_guardRules;
-// Script 21 turns on option 900 only for this fight. Its ranked stacks
-// have no map record and the hero's experience does not train the army.
-bool battleRanks() { return g_enabled || s_frame->temporary; }
-
-// The troops of a person learn from their own deeds.
-static bool learnsFromDeeds(bool human) { return g_enabled && human && setting(World::SettingTrainActions); }
-
-static TSpreadsheetResource* g_sheet;
 void configureRanks(bool playing)
 {
-    resetRanks();
-    delete g_sheet;
     Troops::newOccupants();
     g_enabled = playing && setting(World::SettingPersistentRanks);
-    g_guardRules = playing && setting(World::SettingTemporaryRanks);
-    g_sheet = g_enabled || g_guardRules ? ResourceManager::ExpansionSheet("crexpbon.txt") : NULL;
-    loadTalents(g_sheet, playing && setting(World::SettingBasicRanks));
+    loadTalents();
 }
 
-// The numbers of the stack experience library, era/rules/battle/ranks.luau,
+// The numbers of stack experience, era/rules/battle/troop_training.luau,
 // for the readers here that have not moved yet.
 static const char* const s_points = "ranks.experience";
 static const char* const s_standard = "ranks.banner";
@@ -239,14 +180,6 @@ static int slotKey(const armyGroup& group, int slot)
     return first < 0 ? -1 : first + slot;
 }
 
-void trainingRates(TrainingPolicy& rates)
-{
-    TrainingRates e = {gpGame->sSetup.difficulty};
-    TrainingRatesResult r = {{0}};
-    emit(e, r);
-    rates = r.rates;
-}
-
 static bool inRank(const StackProfileResult& p, int rank, int points)
 {
     if (rank == 11)
@@ -282,234 +215,6 @@ static StackProfileResult profile(const Formation& f, int original = -1)
             rejectRequest(listener, "inconsistent stack rank thresholds");
     }
     return accepted;
-}
-
-// Editor, trainer, ordinary hero experience, AI awards and script grants
-// use the same validated profile as the rank window and battlefield.
-static bool train(Formation& f, StackTraining& e, bool* changed=NULL)
-{
-    e.profile = profile(f);
-    e.experience = f.xp;
-    e.unit = f.type;
-    e.count = max(0, f.count);
-    e.banner = f.standard - 1;
-    if (!e.profile.steps[11])
-        return false;
-    bool accepted = false;
-    StackTrainingResult result = {f.xp};
-    Listener listener;
-    for (bool more=firstListener(onStackTraining, listener); more; more=nextListener(listener)) {
-        StackTrainingResult r = result;
-        if (!emitOne(listener, e, r))
-            continue;
-        // A temporary copy may include unsigned legacy points above the
-        // recipient's reserve. No permanent grant can create such a value.
-        const unsigned cap = e.mode == TrainShare ? unsigned(e.value) : unsigned(e.profile.steps[11]);
-        if (e.mode == TrainGuard && r.experience == f.xp && !inRank(e.profile, e.value, r.experience))
-            continue;
-        if ((r.experience != f.xp && unsigned(r.experience) > cap) ||
-            (e.mode == TrainGuard && !inRank(e.profile, e.value, r.experience)) ||
-            (e.mode == TrainSettle && (unsigned(r.experience) < (cap < unsigned(f.xp) ? cap : unsigned(f.xp)) ||
-             (__int64)unsigned(r.experience) - unsigned(f.xp) > e.value))) {
-            rejectRequest(listener, "invalid stack training award");
-            continue;
-        }
-        accepted = true;
-        result = r;
-    }
-    if (e.mode == TrainSettle && result.experience == f.xp)
-        return false;
-    if (accepted) {
-        f.xp = result.experience;
-        if (changed && result.changedRank)
-            *changed = true;
-    }
-    return accepted;
-}
-
-static bool train(Formation& f, int mode, int value, bool* changed=NULL)
-{
-    StackTraining e = {mode};
-    e.value = value;
-    return train(f, e, changed);
-}
-
-static void fightValues(BattleExperience& e)
-{
-    for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
-        e.fight[i] = akCreatureTypeTraits[i].baseFightValue;
-}
-
-static BattleExperienceResult award(Formation& f, int troops, __int64 defeated, bool human,
-                                    int original = -1, bool garrison = false)
-{
-    BattleExperienceResult result = {0};
-    if (troops<=0 || defeated<=0 || s_frame->temporary)
-        return result;
-    const StackProfileResult p = profile(f, original);
-    if (!p.steps[11] || unsigned(f.xp)>=unsigned(p.steps[11]))
-        return result;
-    // Keep the entire remainder even when a blow's value is too large
-    // to send through an integer event field.
-    const __int64 each = defeated / troops;
-    const int shares = each > INT_MAX ? INT_MAX : int(each);
-    BattleExperience e = {f.type, akCreatureTypeTraits[f.type].level, troops, int(defeated % troops),
-                          human, garrison, f.xp, f.standard - 1, shares, BattleCreditAward, -1};
-    trainingRates(e.rates);
-    fightValues(e);
-    e.profile = p;
-    result.experience = f.xp;
-    result.rank = p.rank;
-    Listener listener;
-    for (bool more=firstListener(onBattleExperience, listener); more; more=nextListener(listener)) {
-        BattleExperienceResult r = result;
-        if (!emitOne(listener, e, r))
-            continue;
-        if (r.experience < f.xp || r.experience > p.steps[11] || !inRank(p, r.rank, r.experience) ||
-            bool(r.promoted) != (min(10, int(r.rank)) > min(10, int(p.rank)))) {
-            rejectRequest(listener, "invalid stack experience award");
-            continue;
-        }
-        result = r;
-    }
-    f.xp = result.experience;
-    return result;
-}
-
-FieldTraining::FieldTraining(hero* left, hero* right, town* city, bool human)
-    : m_frame(NULL), m_city(city)
-{
-    if (!plugins())
-        return;
-    m_frame = new TrainingFrame;
-    memset(m_frame, 0, sizeof(*m_frame));
-    m_frame->parent = s_frame;
-    m_frame->watched = learnsFromDeeds(human);
-    m_frame->owners[0] = left;
-    m_frame->owners[1] = right;
-    s_frame = m_frame;
-    prepared();
-}
-
-// Capture the original army owners. DoCombat refreshes their eligible
-// slots after paid preparations and before substituting any combat losses.
-void FieldTraining::prepared()
-{
-    if (!m_frame || !g_enabled || !m_frame->watched)
-        return;
-    memset(m_frame->merits, 0, sizeof(m_frame->merits));
-    for (int side=0; side<2; ++side) {
-        const armyGroup* group = m_frame->owners[side] ? &m_frame->owners[side]->heroArmy :
-                                  side && m_city ? &m_city->defenders() : NULL;
-        for (int i=0; group && i<7; ++i) {
-            StackMerit& seat = m_frame->merits[side][i];
-            seat.key = slotKey(*group, i);
-            if (seat.key < 0)
-                continue;
-            seat.generation = generation(seat.key);
-            seat.type = group->armies[i];
-        }
-    }
-}
-
-// The rematch restored the paid armies and their saved experience.
-void FieldTraining::retry()
-{
-    if (!m_frame)
-        return;
-    resetRanks();
-    for (int side=0; side<2; ++side)
-        for (int i=0; i<=combatManager::MAX_COMBAT_ARMIES; ++i) {
-            BattleOrigin& origin = m_frame->origins[side][i];
-            origin.type = origin.slot = -1;
-        }
-    prepared();
-}
-
-FieldTraining::~FieldTraining()
-{
-    if (m_frame) {
-        s_frame = m_frame->parent;
-        delete m_frame;
-    }
-}
-
-static bool matchesMerit(const StackMerit& seat, int key, int type)
-{
-    return key>=0 && seat.key==key && seat.generation==generation(key) && seat.type==type;
-}
-
-// Both map armies now contain only permanent survivors. Freeze their
-// counts before raised troops, purchases or recovery enlarge the stacks.
-// The battle award itself still waits for the accepted outcome.
-void recordVeterans(const combatManager& battle)
-{
-    if (!g_enabled)
-        return;
-    for (int side=0; side<2; ++side) {
-        armyGroup& group = *battle.ArmyGroups[side];
-        const int first = firstSlot(group);
-        if (first < 0)
-            continue;
-        for (int i=0; i<7; ++i) {
-            const int count = group.numTroops[i], type = group.armies[i];
-            if (count < 1 || !unitAvailable(type))
-                continue;
-            const int key = first+i;
-            const Formation f = formation(key, type, count);
-            StackMerit& seat = s_frame->merits[side][i];
-            if (seat.earned && matchesMerit(seat, key, type)) {
-                seat.initial = f.xp;
-                seat.survivors = count;
-            }
-        }
-    }
-}
-
-// Commit earned experience once for each surviving original stack.
-// A later occupant of an old slot has no claim on the award.
-void FieldTraining::finish(bool retain, int winner)
-{
-    if (!m_frame)
-        return;
-    if (m_frame->temporary)
-        resetRanks();
-    if (!g_enabled || !m_frame->watched)
-        return;
-    m_frame->watched = false;
-    for (int side=0; side<2; ++side) {
-        hero* who = m_frame->owners[side];
-        armyGroup* group = NULL;
-        if (who) {
-            if (retain || (winner>=0 ? side==winner : who->playerOwner>=0))
-                group = &who->heroArmy;
-        } else if (side && m_city && (winner>=0 ? side==winner :
-                   m_frame->owners[0] && m_frame->owners[0]->playerOwner<0)) {
-            group = &m_city->defenders();
-        }
-        for (int i=0; i<7; ++i) {
-            const StackMerit& seat = m_frame->merits[side][i];
-            if (!seat.earned || !seat.survivors)
-                continue;
-            // A mine or pass can defend itself without a leading hero.
-            // Resolve the original map record again after combat.
-            armyGroup* survivors = group;
-            if (!survivors && !who && side==winner && seat.key>=0 && Troops::heroOf(seat.key)<0)
-                survivors = World::findArmy(seat.key>>3);
-            if (!survivors)
-                continue;
-            const int key = slotKey(*survivors, i);
-            if (matchesMerit(seat, key, survivors->armies[i])) {
-                Formation f = formation(key, survivors->armies[i], survivors->numTroops[i]);
-                StackTraining e = {TrainSettle};
-                e.value = seat.earned;
-                e.initial = seat.initial;
-                e.survivors = seat.survivors;
-                if (train(f, e))
-                    save(key, f);
-            }
-        }
-    }
 }
 
 // FixAllDblHeroes (crexpo.cpp 4300, 0x7258DF) runs before the experience
@@ -783,19 +488,7 @@ void showCount(heroWindow& window,int label,const armyGroup& group,int slot,char
     markCount(window,label,&f,text);
 }
 
-void changeTraining(armyGroup& group, int slot, int value, TrainingMode mode)
-{
-    const int key = slotKey(group, slot);
-    if (key < 0)
-        return;
-    Formation f = formation(key, group.armies[slot], group.numTroops[slot]);
-    const int change = mode == SetPoints ? TrainSet : mode == AddPoints ? TrainAdd :
-                       mode == SetRanks ? TrainRank : TrainShift;
-    if (train(f, change, value))
-        save(key, f);
-}
-
-
+// For the tools of developers: set or add points, or go to a rank.
 bool editTraining(hero* who,int slot,int value,bool ranks,bool assign,bool& changedRank)
 {
     changedRank=false;
@@ -803,15 +496,17 @@ bool editTraining(hero* who,int slot,int value,bool ranks,bool assign,bool& chan
         return false;
     bool changed=false;
     for (int i=0;i<7;++i) {
-        if (slot>=0 && slot!=i)
-            continue;
-        int key=slotKey(who->heroArmy,i);
+        const int key=slot<0 || slot==i ? slotKey(who->heroArmy,i) : -1;
         if (key<0)
             continue;
         Formation f=formation(key,who->heroArmy.armies[i],who->heroArmy.numTroops[i]);
-        const int change = ranks ? (assign ? TrainRank : TrainOffset) : (assign ? TrainSet : TrainAdd);
-        if (!train(f, change, value, &changedRank))
+        const StackProfileResult p=profile(f);
+        if (!p.steps[11])
             continue;
+        const int rank=max(0,min(11,value+(assign ? 0 : int(p.rank))));
+        const __int64 xp=ranks ? p.steps[rank] : assign ? __int64(value) : __int64(f.xp)+value;
+        changedRank=changedRank || (ranks && rank!=p.rank);
+        f.xp=int(max(__int64(0),min(xp,__int64(p.steps[11]))));
         save(key,f);
         changed=true;
     }
@@ -838,166 +533,6 @@ int rankTen(armyGroup& group, int slot)
     return profile(f).steps[10];
 }
 
-static Training* active(const army& stack)
-{
-    if (!gpCombatManager || unsigned(stack.group)>=2)
-        return NULL;
-    const int generation = stackGeneration(stack);
-    for (int i=0; i<GUARDS+combatManager::MAX_COMBAT_ARMIES; ++i) {
-        Training& t = s_frame->rows[stack.group][i];
-        if (t.stack==&stack && t.generation==generation && (i<7 || t.f.type==rankCreature(stack)))
-            return &t;
-    }
-    return NULL;
-}
-
-static unsigned ability(char code)
-{
-    switch (code) {
-    case 'F': return creatureFlyingArmy;
-    case 'S': return creatureShootingArmy;
-    case 'B': return creatureHasExtendedAttack;
-    case 'L': return creatureAlive;
-    case '1': return creatureKing1;
-    case '2': return creatureKing2;
-    case '3': return creatureKing3;
-    case 'P': return creatureImmuneToMindSpells;
-    case 'E': return creatureNoMeleePenalty;
-    case 'I': return creatureImmuneToFireSpells;
-    case 'D': return creatureTwoAttacks;
-    case 'R': return creatureFreeAttack;
-    case 'M': return creatureNoMorale;
-    case 'U': return creatureUndead;
-    case 'A': return creatureMultiHeaded;
-    case 'G': return creatureDragon;
-    }
-    return 0;
-}
-
-static bool fitsStat(int current, int prior, int gain, bool health = false)
-{
-    const __int64 delta = (__int64)gain - prior;
-    const __int64 result = current + delta;
-    return delta >= INT_MIN && delta <= INT_MAX && result >= INT_MIN && result <= INT_MAX &&
-           (!health || current <= 0 || result > 0);
-}
-
-static bool fitsStack(const army& stack, const StackStats& old, const StackStats& b)
-{
-    const TCreatureTypeTraits& c = stack.sMonInfo;
-    return fitsStat(c.hitPoints, old.hp, b.hp, true) &&
-           fitsStat(stack.origHitPoints, old.hp, b.hp, true) &&
-           fitsStat(c.speed, old.speed, b.speed) && fitsStat(stack.origSpeed, old.speed, b.speed) &&
-           fitsStat(c.attackSkill, old.attack, b.attack) && fitsStat(c.defenseSkill, old.defense, b.defense) &&
-           fitsStat(c.damageLowBound, old.low, b.low) && fitsStat(c.damageHighBound, old.high, b.high) &&
-           fitsStat(c.numShots, old.shots, b.shots) && fitsStat(c.m_numSpells, old.spells, b.spells) &&
-           fitsStat(stack.retaliationCount, old.responses, b.responses);
-}
-
-// A rank may grant or remove a flag from an actual ability row. A script
-// cannot assign arbitrary combat flags or overwrite unrelated live stats.
-static StackStats bonuses(const Training& t, int rank, unsigned& attributes, int previous, bool plain)
-{
-    StackBonuses e = {t.f.type, min(10, rank), previous, akCreatureTypeTraits[t.f.type].level,
-                      t.f.standard - 1, g_sheet != NULL, engineRepairs(),
-                      plain, t.stack->origPos};
-    e.base = t.base;
-    if (e.sheet)
-        snapshotTalents(e.rows, talents(t.f.type, t.stack));
-    StackBonusesResult accepted = {{0}};
-    bool found = false;
-    Listener listener;
-    for (bool more = firstListener(onStackBonuses, listener); more; more = nextListener(listener)) {
-        StackBonusesResult r = accepted;
-        if (!emitOne(listener, e, r))
-            continue;
-        bool valid = fitsStack(*t.stack, t.applied, r.gain);
-        for (int i = 0; i < TALENTS; ++i)
-            if (r.traits[i] && e.rows[i].kind != 'f')
-                valid = false;
-        if (!valid) {
-            rejectRequest(listener, "invalid stack bonus or ability row");
-            continue;
-        }
-        accepted = r;
-        found = true;
-    }
-    if (!found)
-        return t.applied;
-    for (int row = 0; row < TALENTS; ++row) {
-        const unsigned flag = ability(char(e.rows[row].detail));
-        if (accepted.traits[row] > 0)
-            attributes |= flag;
-        else if (accepted.traits[row] < 0)
-            attributes &= ~flag;
-    }
-    return accepted.gain;
-}
-
-static StackStats baseValues(const army& stack)
-{
-    const TCreatureTypeTraits& c = stack.sMonInfo;
-    const StackStats base = {stack.origHitPoints, c.speed, c.attackSkill, c.defenseSkill, c.damageLowBound,
-                            c.damageHighBound, c.numShots, c.m_numSpells, stack.retaliationCount};
-    return base;
-}
-
-// Apply the difference to live values. Spent shots, spells, responses
-// and modifiers from other sources belong to the current battle.
-static void applyRank(Training& t, int rank, bool plain=false)
-{
-    rank = max(0, min(10, rank));
-    if (t.based && t.rank == rank)
-        return;
-    army& stack = *t.stack;
-    TCreatureTypeTraits& c = stack.sMonInfo;
-    const int previous = t.based ? t.rank : -1;
-    if (!t.based) {
-        t.base = baseValues(stack);
-        t.based = true;
-    }
-    unsigned attributes = c.attributes;
-    StackStats b = bonuses(t, rank, attributes, previous, plain);
-    const StackStats& old = t.applied;
-    c.hitPoints += b.hp - old.hp;
-    stack.origHitPoints += b.hp - old.hp;
-    c.speed += b.speed - old.speed;
-    stack.origSpeed += b.speed - old.speed;
-    c.attackSkill += b.attack - old.attack;
-    c.defenseSkill += b.defense - old.defense;
-    c.damageLowBound += b.low - old.low;
-    c.damageHighBound += b.high - old.high;
-    c.numShots += b.shots - old.shots;
-    c.m_numSpells += b.spells - old.spells;
-    stack.retaliationCount += b.responses - old.responses;
-    c.attributes = attributes;
-    t.applied = b;
-    t.rank = rank;
-}
-
-static void earnedSpells(army& stack, int before, int now)
-{
-    if (now > before && g_sheet && gpCombatManager && plugins())
-        applyLines(*gpCombatManager, stack, before);
-}
-
-static void learnRank(Training& t, int rank)
-{
-    const int before = t.rank;
-    applyRank(t, rank);
-    earnedSpells(*t.stack, before, t.rank);
-}
-
-// The rank for the lines of the experience table, from 0 to 10, or -1 when
-// nobody gains experience. New stacks and those without a history have 0.
-int talentRank(const army& stack)
-{
-    const Training* t = active(stack);
-    if (t)
-        return max(0, min(10, t->rank));
-    return battleRanks() ? 0 : -1;
-}
-
 int slotRank(armyGroup& group, int slot)
 {
     if (!battleRanks() || unsigned(slot)>=7 || !unitAvailable(group.armies[slot]))
@@ -1007,91 +542,6 @@ int slotRank(armyGroup& group, int slot)
         return 0;
     Formation f = formation(key, group.armies[slot], group.numTroops[slot]);
     return max(0, min(10, int(profile(f).rank)));
-}
-
-// The kind of the Warlord's Banner that a stack bears, from 0 to 8, or -1.
-int bannerKind(const army& stack)
-{
-    const Training* t = active(stack);
-    return t ? t->f.standard - 1 : -1;
-}
-
-int currentRank(const army& stack)
-{
-    Training* t = active(stack);
-    return t ? t->rank : 0;
-}
-
-// The new form starts with its own base stats. Reapply the original
-// formation's training once, then use these values for later rank gains.
-void bareRank(army& stack)
-{
-    Training* t = active(stack);
-    if (!t)
-        return;
-    memset(&t->applied, 0, sizeof(t->applied));
-    t->based = false;
-    applyRank(*t,t->rank);
-}
-
-int extraCounters(const army& stack)
-{
-    Training* t = active(stack);
-    return t ? t->applied.responses : 0;
-}
-
-void resetRanks()
-{
-    s_frame->temporary = false;
-    memset(s_frame->rows, 0, sizeof(s_frame->rows));
-    memset(s_frame->blows, 0, sizeof(s_frame->blows));
-    memset(s_frame->losses, 0, sizeof(s_frame->losses));
-}
-
-// The same eligibility query serves temporary training before deployment
-// and guard bonuses when the battlefield is ready. Both use the live owner.
-static GuardTrainingResult guardTraining(const combatManager& battle, const NewmapCell& cell)
-{
-    GuardTraining e = {battle.combatTown ? TOWN : cell.type, cell.objectIndex, battle.IsHuman[0] != 0};
-    challenge(e.options);
-    e.owned = battle.iPlayer[1] >= 0;
-    e.townOwned = battle.combatTown && battle.combatTown->playerOwner >= 0;
-    GuardTrainingResult r = {0};
-    emit(e, r);
-    return r;
-}
-
-bool guardEncounter(const combatManager& battle, const NewmapCell& cell)
-{
-    return guardTraining(battle, cell).neutral != 0;
-}
-
-// OnBeforeBattleUniversal, WoG 21:219 and Difficulty Mod 21:229.
-void startBattleRanks(const combatManager& battle, const type_point& p)
-{
-    resetRanks();
-    if (g_enabled || !g_guardRules || unsigned(p.x) >= MAP_WIDTH || unsigned(p.y) >= MAP_HEIGHT ||
-        unsigned(p.z) >= gpGame->GetNumMapLevels())
-        return;
-    const NewmapCell* cell = gpGame->worldMap.cell(p.x, p.y, p.z);
-    s_frame->temporary = guardTraining(battle, *cell).enabled != 0;
-}
-
-void henchRank(army& stack,int experience,int banner)
-{
-    if (!battleRanks() || unsigned(stack.group)>=2)
-        return;
-    Training& t = s_frame->rows[stack.group][HENCHMAN];
-    t.stack = &stack;
-    t.generation = stackGeneration(stack);
-    t.key = -1;
-    t.f = formation(-1,stack.armyType,1);
-    t.f.xp = experience;
-    t.f.standard = banner+1;
-    t.f.banners = banner>=0;
-    memset(&t.applied,0,sizeof(t.applied));
-    t.based = false;
-    applyRank(t,profile(t.f).rank);
 }
 
 // A hero may take one banner, or recover all copies before a voluntary
@@ -1158,182 +608,19 @@ int rankOf(int unit,int experience)
     return min(10,int(profile(f).rank));
 }
 
-// A stack that joins the battle can take the place of a dead one.
-void forgetRank(const army& actor)
-{
-    for (int side=0; side<2; ++side)
-        for (int i=GUARDS; i<GUARDS+combatManager::MAX_COMBAT_ARMIES; ++i)
-            if (s_frame->rows[side][i].stack==&actor)
-                memset(&s_frame->rows[side][i],0,sizeof(Training));
-}
-
-// EA:F searches the active rows after the map scripts have changed them.
-// The Emerald Tower checks for Shooting and neutral guards skip abilities
-// their creature already has (WoG 34:334-336, Difficulty Mod 2844-2873).
-bool hasLine(int unit,char kind,int detail)
-{
-    if (unsigned(unit) >= kNumCreatureAndSiegeWeaponTypes)
-        return false;
-    const Talent* lines = talents(unit);
-    for (int i = 0; i < TALENTS; ++i)
-        if (lines[i].kind == kind && lines[i].detail == detail)
-            return true;
-    return false;
-}
-
-int freeLines(int unit)
-{
-    if (unsigned(unit) >= kNumCreatureAndSiegeWeaponTypes)
-        return 0;
-    const Talent* lines = talents(unit);
-    int count = 0;
-    for (int i = 0; i < TALENTS; ++i)
-        if (!lines[i].kind)
-            ++count;
-    return count;
-}
-
-static Training* guardRecord(army& actor)
-{
-    Training* prior=active(actor);
-    if (prior)
-        return prior;
-    int i=GUARDS;
-    while (s_frame->rows[actor.group][i].stack)
-        if (++i==GUARDS+combatManager::MAX_COMBAT_ARMIES)
-            return NULL;
-    Training& t=s_frame->rows[actor.group][i];
-    t.stack=&actor;
-    t.generation=stackGeneration(actor);
-    t.key=-1;
-    t.f=formation(-1,actor.armyType,actor.numTroops);
-    return &t;
-}
-
-void guardRank(army& actor,int rank,bool exact)
-{
-    if (!unitAvailable(actor.armyType) || rank<=0)
-        return;
-    Training* t=guardRecord(actor);
-    if (!t || (!exact && t->rank>=rank))
-        return;
-    // The rank selected at deployment and the points copied to other
-    // stacks must describe the same place in the creature's profile.
-    if (battleRanks() && !train(t->f, TrainGuard, min(10, rank)))
-        return;
-    learnRank(*t,rank);
-}
-
-// A replacement starts with its own base stats. Transfer only the
-// projected training and equipment into the new generation.
-void inheritRank(army& actor, const army& former)
-{
-    const Training* old=active(former);
-    if (!old)
-        return;
-    int i=GUARDS;
-    while (s_frame->rows[actor.group][i].stack)
-        if (++i==GUARDS+combatManager::MAX_COMBAT_ARMIES)
-            return;
-    Training t={0};
-    t.stack=&actor;
-    t.generation=stackGeneration(actor);
-    t.key=-1;
-    t.f=old->f;
-    t.f.type=actor.armyType;
-    t.f.count=actor.numTroops;
-    t.rank=min(10,int(profile(t.f).rank));
-    s_frame->rows[actor.group][i]=t;
-}
-
-// The leader's raw point total can include progress between ranks and
-// points beyond another creature's reserve.
-void shareRank(army* stacks,int count)
-{
-    if (!battleRanks() || !stacks || count < 2 || !unitAvailable(stacks[0].armyType))
-        return;
-    const Training* lead = active(stacks[0]);
-    const int points = lead ? lead->f.xp : 0;
-    count = min(count, 7);
-    int earlier[7], i;
-    // Every recipient needs its own rank in place before a mass spell
-    // tests resistance. The leader has already received its effects.
-    for (i = 1; i < count; ++i) {
-        army& stack = stacks[i];
-        earlier[i] = -1;
-        if (unsigned(stack.origPos) >= 7 || !unitAvailable(stack.armyType) || stack.numTroops <= 0)
-            continue;
-        Training* own = guardRecord(stack);
-        if (!own || !train(own->f, TrainShare, points))
-            continue;
-        earlier[i] = own->rank;
-        applyRank(*own, profile(own->f).rank);
-    }
-    for (i = 1; i < count; ++i)
-        if (earlier[i] >= 0)
-            earnedSpells(stacks[i], earlier[i], currentRank(stacks[i]));
-}
-
-// A stack without a history still has a rank-zero entry in the ability table.
-void plainRank(army& stack)
-{
-    if (!battleRanks() || active(stack) || unsigned(stack.armyType) >= kNumCreatureAndSiegeWeaponTypes)
-        return;
-    // A neutral can receive a temporary guard rank after deployment.
-    // Keep its original stats so rank zero is not applied a second time.
-    if (Rules::permanent(stack) && unsigned(stack.group)<2) {
-        Training* guard = guardRecord(stack);
-        if (guard) {
-            applyRank(*guard, 0, true);
-            return;
-        }
-    }
-    Training t = {0};
-    t.stack = &stack;
-    t.generation = stackGeneration(stack);
-    t.f = formation(-1, stack.armyType, stack.numTroops);
-    applyRank(t, 0, true);
-}
-
-void prepareRank(army& stack, armyGroup* group)
-{
-    if (!group || unsigned(stack.group)>=2 || unsigned(stack.origPos)>=7)
-        return;
-    int key = slotKey(*group, stack.origPos);
-    // A guest hero leads a neutral army with no permanent map record.
-    // Only the active battle may retain its pending awards.
-    if (key < 0 && !(g_enabled && s_frame->watched && stack.group == COMBAT_DEFENDER &&
-                     unsigned(stack.origPos) < 7 && randomLeader() && !active(stack)))
-        return;
-    Training& t = s_frame->rows[stack.group][stack.origPos];
-    t.stack = &stack;
-    t.generation = stackGeneration(stack);
-    t.key = key;
-    if (s_frame->watched && key>=0 && Troops::heroOf(key)<0) {
-        StackMerit& seat = s_frame->merits[stack.group][stack.origPos];
-        seat.key = key;
-        seat.generation = generation(key);
-        seat.type = group->armies[stack.origPos];
-    }
-    // Read the live map stack, before the counts of the battlefield.
-    t.f = formation(key, group->armies[stack.origPos], group->numTroops[stack.origPos]);
-    t.f.type = stack.armyType;
-    t.f.count = stack.numTroops;
-    memset(&t.applied, 0, sizeof(t.applied));
-    t.based = false;
-    applyRank(t, profile(t.f).rank);
-}
-
 // What the window with the details of a stack shows.
 static bool subjectOf(const RankSubject& subject, Formation& f)
 {
-    if (!g_enabled && !(s_frame->temporary && subject.fighter))
+    if (!g_enabled && !(subject.fighter && battleRanks()))
         return false;
     if (subject.fighter) {
-        const Training* t = active(*subject.fighter);
-        f = t ? t->f : formation(-1, subject.fighter->armyType, 0);
-        f.type = rankCreature(*subject.fighter);
+        // era/rules/battle/stack_ranks.luau keeps these for each stack.
+        const int stack = stackHandle(subject.fighter);
+        f = formation(-1, rankCreature(*subject.fighter), 1);
         f.count = subject.fighter->numTroops;
+        f.xp = stack > 0 ? Store::get("ranks.points", Store::ScopeStack, stack) : 0;
+        f.standard = stack > 0 ? Store::get("ranks.banner", Store::ScopeStack, stack) : 0;
+        f.banners = f.standard > 0;
     } else if (subject.group) {
         if (unsigned(subject.slot) >= 7)
             return false;
@@ -1405,174 +692,6 @@ void showMarks(heroWindow& window, int label, const RankSubject& subject)
     sprintf(text, "%d", f.count);
     markCount(window, label, &f, text);
     window.BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, label, reinterpret_cast<int>(text));
-}
-
-// Damage has already capped kills at the actual troop count. Accumulate
-// the value now, so a summon or transformation elsewhere on the field
-// cannot create or erase credit. A resurrected soldier pays only once.
-void rankLoss(const army& victim, int killed)
-{
-    if (!s_frame->watched || !gpCombatManager || killed <= 0 || !Rules::permanent(victim) ||
-        !unitAvailable(victim.armyType))
-        return;
-    const int spawn = stackGeneration(victim);
-    if (!spawn)
-        return;
-    Loss& lost = s_frame->losses[victim.group][victim.index];
-    if (lost.generation != spawn || lost.type != victim.armyType) {
-        lost.generation = spawn;
-        lost.type = victim.armyType;
-        lost.survivors = victim.numTroops + killed;
-    }
-    if (victim.numTroops >= lost.survivors)
-        return;
-    killed = min(killed, lost.survivors - victim.numTroops);
-    lost.survivors = victim.numTroops;
-
-    const StrikeFrame* strike = StrikeFrame::current();
-    const army* source;
-    if (strike) {
-        // A Fire Shield reflects onto the attacker during the same blow.
-        const bool returned = strike->source == &victim;
-        source = returned ? strike->target : strike->source;
-        if (!source || stackGeneration(*source) !=
-            (returned ? strike->targetGeneration : strike->sourceGeneration))
-            return;
-    } else {
-        // Creature spells and on-order effects can land outside a blow.
-        const Blow& actor = s_frame->blows[0];
-        if (!actor.generation || actor.side != gpCombatManager->currArmyGroup ||
-            actor.index != gpCombatManager->currArmyIndex)
-            return;
-        source = gpCombatManager->get_current_army();
-    }
-    if (!source || !unitAvailable(source->armyType) || source->group == victim.group ||
-        source->get_controlling_side() == victim.get_controlling_side())
-        return;
-    for (int i=0; i<2; ++i) {
-        Blow& blow = s_frame->blows[i];
-        if (!blow.generation || blow.side != source->group || blow.index != source->index ||
-            blow.generation != stackGeneration(*source))
-            continue;
-        const Training* row = active(*source);
-        BattleExperience e = {source->armyType, akCreatureTypeTraits[source->armyType].level,
-                              max(0, source->numTroops), 0, gpCombatManager->IsHuman[blow.side] != 0,
-                              !gpCombatManager->Heroes[blow.side], row ? row->f.xp : 0,
-                              row ? row->f.standard - 1 : -1, 0, BattleCreditLoss, victim.armyType, killed};
-        fightValues(e);
-        BattleExperienceResult r = {0};
-        if (!emit(e, r) || !r.value)
-            break;
-        // Keep exact products until the per-troop division. The largest
-        // representable army has INT_MAX troops and INT_MAX per share.
-        const __int64 limit = (__int64)INT_MAX * INT_MAX;
-        const __int64 points = (__int64)r.value * killed;
-        blow.points += points < limit - blow.points ? points : limit - blow.points;
-        break;
-    }
-}
-
-// ES_PlayCustomAnimationOnStack, lines 851 to 885: a picture of the mod is
-// drawn at the feet of the troop, in place of the effect "Poof".
-static void rankPicture(army* who)
-{
-    combatManager& battle = *gpCombatManager;
-    if (!ResourceManager::PointToSpriteResource("Chevron.def"))
-        return;
-    battle.LoadSpellEffect(eSpellEffectNone);
-    battle.gCurLoadedSpellIcon = ResourceManager::GetSprite("Chevron.def");
-    battle.gCurLoadedSpellEffect = eSpellEffectPoof;
-    battle.SpellEffect(eSpellEffectPoof, who, 100, false);
-    battle.LoadSpellEffect(eSpellEffectNone);
-}
-
-// The place in the army is that of before the blow.
-static void reward(army* who, int place, __int64 delta, bool over)
-{
-    if (delta <= 0 || !who || unsigned(place) >= 7 || who->numTroops < 1 || !unitAvailable(who->armyType))
-        return;
-    Training* t = active(*who);
-    if (!t)
-        return;
-    const int slot = t - s_frame->rows[who->group];
-    if (unsigned(slot)>=7 || slot!=place || who->origPos!=place ||
-        (t->key<0 && !(who->group==COMBAT_DEFENDER && randomLeader())))
-        return;
-    StackMerit& seat = s_frame->merits[who->group][slot];
-    if (t->key>=0 && !matchesMerit(seat, t->key, t->f.type))
-        return;
-    bool human = gpCombatManager->IsHuman[who->group] != 0;
-    const int origin = rankCreature(*who);
-    Formation current = t->f;
-    current.type = who->armyType;
-    BattleExperienceResult r = award(current, who->numTroops, delta, human,
-                                    origin == who->armyType ? -1 : origin, !gpCombatManager->Heroes[who->group]);
-    if (current.xp <= t->f.xp)
-        return;
-    // Keep only earned points. A temporary guard rank or a guest leader
-    // cannot donate their starting experience to a permanent army.
-    if (t->key >= 0)
-        seat.earned += current.xp - t->f.xp;
-    t->f.xp = current.xp;
-    if (!over)
-        learnRank(*t, r.rank);
-    else if (r.rank > t->rank)
-        applyRank(*t, r.rank);
-    // Line 300: nothing is shown when the battle is over.
-    if (r.promoted && !over && !gpCombatManager->IsQuickCombat() && gpCombatManager->mainWindow) {
-        strcpy(gText, r.notice);
-        gpCombatManager->mainWindow->combat_message(gText, true, false);
-        launch_sample("GOODLUCK.82M");
-        rankPicture(who);
-    }
-}
-
-bool measuringRanks()
-{
-    return g_enabled && s_frame->watched;
-}
-
-// The script chooses the qualifying order after equipment and festival
-// effects. The native action owns both participants and the timing.
-void measureAction(army* actor, int action, int hex)
-{
-    memset(s_frame->blows, 0, sizeof(s_frame->blows));
-    if (!measuringRanks() || !actor || !gpCombatManager || gpCombatManager->InPlacementPhase)
-        return;
-    const army* target = combatManager::ValidHex(hex) ? gpCombatManager->cell[hex].get_army() : NULL;
-    battleAction(*gpCombatManager, MeasureOrder, actor, action, action, hex, target);
-}
-
-void recordCombatants(const army* actor, const army* target)
-{
-    for (int i=0; i<2; ++i) {
-        const army* who = i ? target : actor;
-        if (!who || (i && who==actor) || who->numTroops<=0 || !Rules::permanent(*who) ||
-            !stackGeneration(*who))
-            continue;
-        Blow& blow = s_frame->blows[i];
-        blow.side = who->group;
-        blow.index = who->index;
-        blow.generation = stackGeneration(*who);
-        blow.place = who->origPos;
-        blow.points = 0;
-    }
-}
-
-void rewardAction(bool over)
-{
-    // Detach both pending awards before promotion spells can run a nested action.
-    Blow pending[2];
-    memcpy(pending,s_frame->blows,sizeof(pending));
-    memset(s_frame->blows,0,sizeof(s_frame->blows));
-    for (int i=0; i<2; ++i) {
-        const Blow& blow = pending[i];
-        if (!s_frame->watched || !gpCombatManager || !blow.generation)
-            continue;
-        army& who = gpCombatManager->Armies[blow.side][blow.index];
-        if (stackGeneration(who)==blow.generation)
-            reward(&who, blow.place, blow.points, over);
-    }
 }
 
 bool takeBanner(hero* who, int slot)

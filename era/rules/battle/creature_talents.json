@@ -4,9 +4,47 @@
     "shared": true,
     "events": {
       "Creature": {"rule": "combat_traits.creature", "priority": 1000},
-      "StackTalent": {"rule": "talent_queries.evaluate", "priority": 1000},
-      "StackTrigger": {"rule": "talent_triggers.trigger", "priority": 1000},
-      "BattleSetup": {"rule": "talent_deployment.auras", "priority": 10000}
+      "CreatureRanks": "rank_lines.show",
+      "StackFormed": [
+        {"rule": "stack_ranks.formed", "priority": 1000},
+        {"rule": "talent_numbers.formed", "priority": 900}
+      ],
+      "StackEntered": [
+        {"rule": "stack_ranks.entered", "priority": 1000},
+        {"rule": "talent_numbers.entered", "priority": 900}
+      ],
+      "BattleSetup": [
+        {"rule": "talent_actions.auras", "priority": 10000},
+        {"rule": "talent_actions.begin", "priority": 9000}
+      ],
+      "BattleStarted": {"rule": "talent_actions.gather", "priority": 9000},
+      "RoundStarted": {"rule": "talent_actions.round", "priority": 9000},
+      "TroopsLost": [
+        {"rule": "stack_ranks.loss", "priority": 1000},
+        "talent_actions.release"
+      ],
+      "Ordering": [
+        {"rule": "stack_ranks.begin", "priority": -9000},
+        {"rule": "talent_actions.before", "priority": -9500}
+      ],
+      "Ordered": {"rule": "stack_ranks.acted", "priority": -9000},
+      "BattleEnded": {"rule": "stack_ranks.ended", "priority": 9000},
+      "Attacked": {"rule": "talent_actions.after", "priority": 1000},
+      "Landing": "talent_actions.block",
+      "Regenerating": "talent_numbers.regenerate",
+      "HeroNumber": {"rule": "talent_numbers.discount", "priority": 1000, "when": {"what": "spellDiscount"}},
+      "StackNumber": [
+        {"rule": "stack_ranks.answers", "priority": 1000, "when": {"number": "replies"}},
+        {"rule": "talent_numbers.answers", "priority": 900, "when": {"number": "replies"}},
+        {"rule": "talent_numbers.armor", "priority": 1000, "when": {"number": "armor"}},
+        {"rule": "talent_numbers.hatred", "priority": 1000, "when": {"number": "hatred"}},
+        {"rule": "talent_numbers.stare", "priority": 1000, "when": {"number": "stare"}},
+        {"rule": "talent_numbers.doubleBlow", "priority": 1000, "when": {"number": "doubleBlow"}},
+        {"rule": "talent_numbers.parry", "priority": 1000, "when": {"number": "parry"}},
+        {"rule": "talent_numbers.resistance", "priority": 1000, "when": {"number": "resistance"}},
+        {"rule": "talent_numbers.preserve", "priority": 1000, "when": {"number": "keepsSpells"}},
+        {"rule": "talent_numbers.shield", "priority": 1000, "when": {"number": "spellDamage"}}
+      ]
     }
   }
 }

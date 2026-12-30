@@ -804,6 +804,11 @@ event("HeroFought", dict(aFight, won=bool, escaped=bool, mana=stock, army=Array(
 event("BattleStarted", dict(battle=theBattle), dict())
 event("RoundStarted", dict(battle=theBattle), dict())
 event("StackEntered", dict(battle=theBattle, stack=aStack), dict())
+# A stack has just got the numbers of its creature and its hero: as the
+# armies take the field, before other rules change anything, and with "again"
+# after a change of its shape. A stack that joins later comes with
+# StackEntered instead.
+event("StackFormed", dict(battle=theBattle, stack=aStack, again=bool), dict())
 # Once a round a stack's turn comes up. Fear, bad morale or a spell can take
 # it away before "StackTurn", when the stack acts.
 event("StackReady", dict(battle=theBattle, stack=aStack), dict())
@@ -854,6 +859,12 @@ event("Damaging", dict(battle=theBattle, source=Ref("Stack"), target=aStack, her
                        spell=Range(-1,80), magic=bool, ranged=bool, beside=bool, base=stock,
                        estimate=bool),
       dict(amount=stock), preview="estimate")
+# Damage reaches a stack, after everything that changes it. "blocked" holds
+# all of it off, a smaller "amount" a part.
+event("Landing", dict(battle=theBattle, stack=aStack), dict(amount=stock, blocked=bool))
+# A wounded stack begins its turn. "amount" is the health that its first
+# creature gets back, more than zero if its kind or its hero heals it.
+event("Regenerating", dict(battle=theBattle, stack=aStack), dict(amount=stock))
 # Creatures of a stack have died. The stack has fallen when none is left.
 # "source" is the stack whose blow it was.
 event("TroopsLost", dict(battle=theBattle, stack=aStack, source=Ref("Stack"), count=stock), dict())
@@ -864,9 +875,17 @@ event("SpellCast", dict(battle=theBattle, spell=Range(0,80), hex=Range(-1,186), 
 # strike back in a round. "defense" is what meets a blow or a shot of
 # "other", and "range" how far it shoots at "other" with full strength.
 # "rounds" is how long the "spell" of a hero will last on it.
+# "armor" is what a blow of "other" leaves of that defense. "hatred" is the
+# percentage of damage that the stack adds against "other". "stare" and
+# "doubleBlow" are chances in percent, and "parry" is what defending adds.
+# "resistance" is the percentage of "spell" that fails, "keepsSpells" more
+# than zero if "spell" cannot dispel anything, and "spellDamage" what the
+# damage "base" of "spell" does. "friendly" tells who casts it.
 # Other rules may have changed the value already.
-event("StackNumber", dict(battle=theBattle, stack=aStack, number=Choice("replies defense range rounds"), base=integer,
-                          other=Ref("Stack"), ranged=bool, spell=Range(-1,80)),
+event("StackNumber", dict(battle=theBattle, stack=aStack,
+                          number=Choice("replies defense range rounds armor hatred stare doubleBlow parry "
+                                        "resistance keepsSpells spellDamage"), base=integer,
+                          other=Ref("Stack"), ranged=bool, spell=Range(-1,80), friendly=bool),
       dict(value=integer), preview=True)
 # The battle is decided and the survivors still stand. If the player fights
 # it again, what rules did to heroes, players and saved fields is undone.
@@ -968,19 +987,19 @@ raidOrder = record("RaidOrder", strike=bool, slot=Range(0,20), hex=Range(0,186),
                    antiMagic=Range(0,255), mastery=mastery,
                    sound=Text(9), leaveEffect=Range(0,86), leaveDelay=Range(0,1000),
                    single=Text(24), plural=Text(24), appear=Text(80), leave=Text(80))
-event("BattleAction", dict(stage=Choice("before order concluding after round turn equipment aim regroup activate environment measure ready modifiers acted selected aimed spent redirect"),
+event("BattleAction", dict(stage=Choice("before order concluding after round turn equipment aim regroup activate environment ready modifiers acted selected aimed spent redirect"),
                            battle=battleContext, actor=battleStack, target=battleStack,
                            requested=battleOrder, order=battleOrder, spell=integer,
                            attacker=integer, defender=integer, guards=Array(redirectStack,21),
                            receivers=Array(stock,21),
-                           hand=battleScrolls, scene=battleScene, memory=memoryCells, training=bool, options=battleReadiness, raid=raidParty,
+                           hand=battleScrolls, scene=battleScene, memory=memoryCells, options=battleReadiness, raid=raidParty,
                            previous=battleStack, human=bool, army=orderArmy, spent=Array(bool,2), allies=Array(orderAlly,21),
                            left=battleCells, right=battleCells),
       dict(left=battleEdits, right=battleEdits,
            attack=Range(-10000,10000), defense=Range(-10000,10000), frenzy=bool,
            notice=Text(256), command=Choice("keep cancel defend skip"),
            redirect=bool, through=Range(0,20), reflect=bool, destination=Range(0,20), redirectCue=battleCue,
-           scene=scenePlan, memory=memoryEdits, measure=bool, support=battleSupport,
+           scene=scenePlan, memory=memoryEdits, support=battleSupport,
            change=orderChange, recovery=orderRecovery, raid=raidOrder,
            scroll=Choice("keep enable disable charge cast aim"), chance=Range(0,200),
            index=Range(0,4), target=Range(0,186)), actions=True)
@@ -994,80 +1013,16 @@ event("BattleAction", dict(stage=Choice("before order concluding after round tur
 rankByte = Range(0,255)
 rankRow = record("RankRow", kind=rankByte, detail=rankByte, level=Array(rankByte,11))
 rankRows = Array(rankRow,14)
-event("CreatureRanks", dict(unit=creatureId, basic=bool),
+event("CreatureRanks", dict(unit=creatureId),
       dict(rows=rankRows), query=True)
-# Stat gains are relative to the original values. Each flag request
-# applies to the matching ability row only, once when it changes.
-stackStats = record("StackStats", hp=wrapping, speed=wrapping, attack=wrapping, defense=wrapping,
-                    low=wrapping, high=wrapping, shots=wrapping, spells=wrapping, responses=wrapping)
-event("StackBonuses", dict(unit=creatureId, rank=Range(0,10), previous=Range(-1,10),
-                           level=integer, banner=Range(-1,8), sheet=bool,
-                           keepAbilities=bool, plain=bool, original=integer, base=stackStats, rows=rankRows),
-      dict(gain=stackStats, traits=Array(Range(-1,1),14)), query=True)
-
-# The current form and the lines it actually uses can differ, particularly
-# for guards, transformed stacks and commanders. A rank of -1 has no lines.
-activeTalent = record("ActiveTalent", kind=rankByte, detail=rankByte, level=rankByte, previous=rankByte)
-stackPowers = record("StackPowers", unit=creatureId, count=stock, initial=stock, rank=Range(-1,10),
-                     banner=Range(-1,8), commander=bool, rows=Array(activeTalent,14))
-talentTest = Choice("armor brave fear rebirth stare blow hatred defense farShot pastWalls closeShot "
-                    "charge cheerful shelter returnAttack discount resist preserve shield")
-event("StackTalent", dict(test=talentTest, stack=stackPowers, enemy=creatureId, base=integer,
-                          original=integer, fear=bool, spell=integer, level=integer,
-                          schools=integer, friendly=bool, clone=bool),
-      dict(value=wrapping, active=bool), query=True)
-
-# Resolve one effect before asking for the next. A continuation must move
-# forward, so even nested casts and summons have a bounded number of steps.
-talentStep = Choice("block regenerate deploy turn enchant guard before after hit impact")
-talentScope = Choice("self allies both")
-talentWard = record("TalentWard", spell=Range(0,80), rank=mastery, turns=Range(0,1000),
-                    scope=talentScope, resisted=bool)
-talentBlock = Choice("none full partial")
-# The hit phase samples an ordered list after dropping illegal spells.
-# With no eligible choices the direct spell remains the fallback.
-weightedCast = record("WeightedCast", spell=Range(0,80), weight=stat)
-event("StackTrigger", dict(step=talentStep, cursor=Range(0,42), stack=stackPowers, earlier=Range(-1,10),
-                           hp=integer, baseHp=integer, living=bool, summoned=bool, clone=bool, trained=bool,
-                           opponent=creatureId, opponentHp=integer, opponents=stock, opponentLiving=bool,
-                           active=bool, day=integer, round=integer, human=bool, profession=integer,
-                           worn=Array(bool,171), prayer=bool, commanderRegen=bool,
-                           nativeRegen=bool, topHealth=Array(integer,9), damage=integer, multiplier=stock,
-                           shot=bool),
-      dict(resume=Range(0,42), block=talentBlock, part=rankByte, chance=rankByte, damage=integer, heal=stock,
-           rearm=bool, counters=Range(-1,1000), wards=Array(talentWard,3),
-           spell=Range(-1,80), rank=mastery, power=stat, turns=Range(0,1000),
-           unit=creatureId, count=stock, clone=bool, redraw=bool, copies=Range(0,6), stationary=bool,
-           multiplier=stock, effect=Range(-1,86), note=Text(512),
-           candidates=Array(weightedCast,16), pause=bool))
-
 # Cumulative rank thresholds include zero and the reserve limit (11).
 # Levels are the raw zero-based creature levels. The original form is
 # absent when the stack has not changed shape.
-rate = Range(0,10000)
-training = record("TrainingPolicy", army=rate,garrison=rate,base=rate,human=rate)
 event("StackProfile", dict(creature=creatureId, level=integer, original=creatureId,
                            originalLevel=integer, experience=wrapping),
       dict(steps=Array(amount,12), rank=Range(0,11), single=amount,
            share=Range(0,100)), query=True)
-trainingMode = Choice("set add rank shift offset grant settle share guard")
-# Settle carries a pending battle award for the survivors at the moment
-# combat ended. Share copies from a live leader, including unsigned XP.
-event("StackTraining", dict(mode=trainingMode,
-                            profile="StackProfileResult", value=wrapping, experience=wrapping,
-                            unit=creatureId, count=stock, banner=Range(-1,8),
-                            initial=wrapping, survivors=stock),
-      dict(experience=wrapping, changedRank=bool), query=True)
-# A loss supplies the victim and fresh kills. Value is per casualty.
-# At award time defeatedShares and defeated are the quotient and
-# remainder of the accumulated value divided among surviving troops.
-battleCredit = Choice("award loss")
-event("BattleExperience", dict(creature=creatureId, level=integer, troops=stock, defeated=stock,
-                               human=bool, garrison=bool, experience=wrapping, banner=Range(-1,8),
-                               defeatedShares=stock, stage=battleCredit, victim=creatureId, killed=stock,
-                               rates=training, fight=Array(wrapping,197),
-                               profile="StackProfileResult"),
-      dict(experience=stock, rank=Range(0,11), notice=Text(80), promoted=bool, value=stock), query=True)
+
 
 
 
@@ -1734,10 +1689,6 @@ event("Preferences", dict(original=stock, value=stock, applied=bool),
 
 # Option 231 can turn on stack experience just for this battle. These
 # queries leave the map's option 900 and permanent experience records alone.
-event("GuardTraining", dict(object=integer, subtype=integer, human=bool, options=challenge,
-                           owned=bool, townOwned=bool),
-      dict(enabled=bool, neutral=bool), query=True)
-event("TrainingRates", dict(difficulty=Range(0,4)), dict(rates=training), query=True)
 
 
 
@@ -1874,7 +1825,7 @@ event("BattleReward", dict(stage=Choice("final recovery trophies supplies earnin
                            town=bool, fortified=bool, side=Range(-1, 1),
                            attacker=integer, defender=integer, winner=integer, loser=integer,
                            human=bool, interactive=bool, hero=Text(64), level=integer,
-                           defeated=bool, training=bool, followers=amount,
+                           defeated=bool, followers=amount,
                            siege=mastery, artillery=mastery, aid=mastery, ability=integer, subject=integer,
                            machines=Array(rewardMachine, 4), step=Range(0, 5), wallet=wallet,
                            troops=Array(troopSlot, 7), memory=memoryCells,
@@ -1887,7 +1838,7 @@ event("BattleReward", dict(stage=Choice("final recovery trophies supplies earnin
            followerUnit=Range(0,196),
            prompt=Text(360), hints=Array(Text(80), 4),
            equip=bool, slot=Range(0, 3), time=amount, more=bool,
-           ranks=Choice("none survivors both"), merits=Array(rewardMerit, 2)), actions=True)
+           merits=Array(rewardMerit, 2)), actions=True)
 
 # Prepare the army before deployment. At the opening volley and the first
 # stack's turn, the prepared bonuses are the initial draft again, with an
@@ -1991,10 +1942,10 @@ event("GuardForce",dict(day=amount,difficulty=Range(0,4),heroLevel=integer,objec
       tier=Range(-1,7),faction=Range(-1,8),health=stock,shooter=bool,living=bool,options=challenge,
       attacker=bool,stage=Choice("setup placed round joined"),owned=bool,
       leader=bool,summoned=bool,original=integer),
-      dict(rank=Range(0,10),attack=amount,defense=amount,health=stock,speed=stat,
+      dict(attack=amount,defense=amount,health=stock,speed=stat,
            bless=bool,precision=bool,extra=Range(-1,69),mastery=Range(0,3),
            mind=bool,fire=bool,abilities=Range(0,32767),commander=bool,spell=Range(-1,69),
-           casts=Range(0,1),exact=bool,fifteenths=amount,info=Text(48),percent=Array(amount,2),
+           casts=Range(0,1),fifteenths=amount,info=Text(48),percent=Array(amount,2),
            captain="CommanderStatsResult"))
 # A commander preview can have no field slot. For a live inspection,
 # reserve is this listener's own side and the stack includes current stats.
@@ -2149,13 +2100,6 @@ event("BattleResult", dict(stage=Choice("settle"), options=challenge,
 
 # The first day of a map and each Monday. The new settings go into the save.
 
-# "owned" marks the entries of the list of 30 abilities that the creature has by
-# itself, "room" is the number of free lines. A pick counts from one.
-event("GuardTalent",dict(options=challenge,unit=creatureId,object=integer,subtype=integer,shots=stat,casts=stat,owned=stock,
-        room=Range(0,14)),
-      dict(picks=Array(Range(0,30),4)))
-
-
 
 
 # A person right-clicks a map object, or a computer's hero considers it. A
@@ -2245,10 +2189,9 @@ def choice_prefixes():
                            ("ActorSubject", actorSubject), ("ActorAction", actorAction),
                            ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
                            ("Aim", spellAim), ("BookLine", bookLine),
-                           ("ArmyRole", armyRole), ("Train", trainingMode),
+                           ("ArmyRole", armyRole),
                            ("BattleCredit", battleCredit),
-                           ("TalentTest", talentTest), ("TalentStep", talentStep),
-                           ("TalentScope", talentScope), ("TalentBlock", talentBlock), ("PrepareStage", prepareStage),
+                           ("PrepareStage", prepareStage),
                            ("SlayerTarget", slayerTarget), ("DamageScope", damageScope), ("AttackRage", attackRage),
                            ("HourglassScope", hourglassScope), ("StrikeOutcome", strikeOutcome),
                            ("EffectPhase", effectPhase), ("EffectOp", effectOp),))

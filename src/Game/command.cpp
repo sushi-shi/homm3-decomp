@@ -1131,7 +1131,8 @@ void combatManager::ResetRound()
             army* stack = &Armies[side][slot];
             if (stack->armyType != eCreatureNone) {
                 stack->ResetRound();
-                Era::creatureTurn(*stack);
+                if (Era::plugins())
+                    Era::commanderRound(*stack);
                 if (counted) {
                     counted = false;
                     Era::battleRound(*this);
@@ -1649,8 +1650,6 @@ void combatManager::show_looted_artifacts(
 
 void combatManager::DoVictory(i32 winningGroup)
 {
-    // The last order still has its acting form and its battlefield count.
-    Era::rewardAction(true);
     Era::keepBattleSettings();
     Era::volleyLosses(*this);
     Era::castOver(*this);
@@ -1737,7 +1736,6 @@ void combatManager::DoVictory(i32 winningGroup)
 
     UpdateArmyGroup(COMBAT_ATTACKER);
     UpdateArmyGroup(COMBAT_DEFENDER);
-    Era::recordVeterans(*this);
     Era::Troops::comeHome(*this);
     if (Heroes[COMBAT_DEFENDER]) {
         Heroes[COMBAT_DEFENDER]->SetPrimarySkill(ePriSkillAttack, OriginalAttackSkill);
@@ -2269,7 +2267,7 @@ bool combatManager::process_move_then_attack(message& msg, Era::Rules::Order& or
         order.finish();
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra
             && !Era::staysAfterAttack(*current_army)
-            && (Era::fliesBack(current_army->armyType) || Era::returnTalent(current_army))
+            && (Era::fliesBack(current_army->armyType) || Era::marked(current_army, Era::TraitReturns))
             && !current_army->Is(creatureDead)
             && !current_army->IsIncapacitated()
             && !(Era::plugins() && current_army->spellInfluence[eSpellBind])) {
@@ -2531,7 +2529,7 @@ i32 combatManager::ProcessNextAction(message& msg, bool automaticTurn)
                 currentArmy->sMonInfo.attributes |= creatureDefending;
                 currentArmy->DefendBonus = max(
                     currentArmy->sMonInfo.defenseSkill * 20 / 100, 1);
-                currentArmy->DefendBonus = Era::defending(currentArmy, currentArmy->DefendBonus);
+                currentArmy->DefendBonus = Era::stackNumber(*currentArmy, Era::NumberParry, currentArmy->DefendBonus);
 
                 if (currentArmy->numTroops == 1)
                     message = format_string((*GameText)[GENERAL_TEXT_COMBAT_DEFEND_ONE_FORMAT],

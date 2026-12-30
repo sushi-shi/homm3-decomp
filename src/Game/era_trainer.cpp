@@ -50,6 +50,7 @@
 #include "townmgr.h"
 #include "creature_bank.h"
 #include "seerhut.h"
+#include "era_rules.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -1585,7 +1586,7 @@ static void describe(EditDialog& e,hero* who,int player,const type_point* pointe
     hero* active=activeHero(giCurPlayer,false);
     e.current=active && gpGame->player[giCurPlayer].currHero>=0 ? active->id : -1;
     e.mithril=hasMithril();
-    e.veterans=handles(onBattleExperience);
+    e.veterans=setting(World::SettingPersistentRanks) != 0;
     e.mills=capturesSites();
     e.top=skillRanks();
     copy(e.color,unsigned(player)<kNumPlayers ? gColors[player] : "",sizeof(e.color));

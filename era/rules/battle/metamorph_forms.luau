@@ -113,31 +113,4 @@ local function describe(e: E.Description, r: E.DescriptionResult)
     end
 end
 
-local function replace(r: E.CreatureRanksResult, oldKind: number, oldDetail: number,
-                       kind: number, detail: number, base: number)
-    local slot = -1
-    for i = 0, #r.rows - 1 do
-        local row = r.rows[i]
-        if row.kind == oldKind and row.detail == oldDetail then
-            slot = i
-            break
-        end
-        if row.kind == 0 and slot < 0 then slot = i end
-    end
-    if slot < 0 then return end
-    local row = r.rows[slot]
-    row.kind = kind
-    row.detail = detail
-    row.level[0] = 0
-    for rank = 1, #row.level - 1 do
-        row.level[rank] = G.measure("power", base, {rank = rank, high = 255})
-    end
-end
-
-local function abilities(e: E.CreatureRanks, r: E.CreatureRanksResult)
-    if e.unit ~= original or e.basic then return end
-    replace(r, string.byte("a"), 10, string.byte("W"), string.byte("+"), 0)
-    replace(r, string.byte("p"), 67, string.byte("r"), 75, 30)
-end
-
-return table.freeze({gather = gather, open = open, devour = devour, restore = restore, describe = describe, abilities = abilities})
+return table.freeze({gather = gather, open = open, devour = devour, restore = restore, describe = describe})

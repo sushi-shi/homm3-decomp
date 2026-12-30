@@ -27,7 +27,6 @@
 #include "era_engineering.h"
 #include "era_achievements.h"
 #include "era_neutral.h"
-#include "era_challenge.h"
 #include "era_modes.h"
 #include "era_specialty.h"
 #include "era_magic.h"
@@ -132,7 +131,6 @@ int roundNow()
 void endTactics(combatManager& battle)
 {
     addSiteTroops(battle, true);
-    santaGuards(battle);
     reinforce(battle);
     clearResumedTurn();
     guardsPlaced(battle);
@@ -205,8 +203,7 @@ void beforeAction(combatManager& b)
         battleAction(b, AimHeroSpell, b.get_current_army(), COMBAT_ACTION_CAST_SPELL,
                      COMBAT_ACTION_CAST_SPELL, hex, b.ValidHex(hex) ? b.cell[hex].get_army() : NULL);
         castBegin(b,b.giNextActionExtra,hex);
-    } else if (!b.InPlacementPhase && strikes(b) && combatManager::ValidHex(hex) && b.cell[hex].get_army())
-        talentCast(*b.get_current_army(),*b.cell[hex].get_army(),false);
+    }
 }
 
 // The scripts run in file order. Each sees the earlier scripts' effects.
@@ -254,7 +251,6 @@ void actionScripts(combatManager& b)
         stackLesson(b);
     aiming(b);
     if (fight) {
-        measureAction(actor,order,hex);
         if (order==COMBAT_ACTION_CATAPULT_SHOOT)
             catapultChance();
         // A stack in fright still walks, but strikes nobody.

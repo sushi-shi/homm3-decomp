@@ -121,7 +121,7 @@ cannot change anything.
 | `HeroNumber` | Twenty-six numbers of a hero, from movement to necromancy |
 | `TownNumber` | Income, growth, worth of a conquest |
 | `ObjectNumber` | The yield of a mine, the growth of a band |
-| `StackNumber` | Answers in a round, defense, range, rounds of a spell |
+| `StackNumber` | Twelve numbers of a stack, from the answers in a round to its resistance |
 | `SpellNumber` | Cost and damage of a hero's spell |
 | `TroopStats` | What a hero makes of a kind of creature |
 
@@ -135,6 +135,7 @@ cannot change anything.
 
 | In a battle | When |
 | --- | --- |
+| `StackFormed` | A stack has the numbers of its creature and its hero, or has changed its shape |
 | `BattleSetup` | Both armies stand on the field |
 | `FieldChosen` | *Asks* for the picture and the magical ground of the field |
 | `FieldLaid` | The field is about to get its obstacles |
@@ -146,6 +147,8 @@ cannot change anything.
 | `Proposing`, `Performing` | *Asks* for a special order, and carries it out |
 | `Attacking`, `Attacked` | One blow or volley |
 | `Damaging` | The damage to one stack. Sometimes it only *asks* |
+| `Landing` | Damage reaches a stack, which may hold it off |
+| `Regenerating` | The first creature of a stack gets health back as its turn begins |
 | `TroopsLost` | Creatures of a stack have died |
 | `SpellCast` | A spell has been cast |
 | `BattleEnded` | The battle is decided, the survivors still stand |

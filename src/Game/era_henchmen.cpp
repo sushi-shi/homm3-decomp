@@ -33,6 +33,8 @@
 #include "combatwindow.h"
 #include "path.h"
 #include "spelldefs.h"
+#include "era_battle_hooks.h"
+#include "era_store.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -551,7 +553,7 @@ bool henchPanel(hero* who,bool right,bool ctrl)
 struct Retainer {
     hero* who;
     army* stack;
-    int type,generation,initial,damage,guards,troopLimit;
+    int type,generation,initial,damage,troopLimit;
     bool human;
 };
 static Retainer s_hired[2];
@@ -578,11 +580,6 @@ bool henchHint(const army* stack)
 
 // hench_ManageSantaGuards (line 1026), at the start of the first round: each
 // guard of a Santa Gremlin in service counts as many times as its level.
-int henchGuards(const army* santa)
-{
-    return isHench(santa) ? s_hired[santa->group].guards : 1;
-}
-
 static army* position(combatManager& b,int side,int type,int pos)
 {
     // AddArmy itself only checks the rear hex. A wide recruit needs both.
@@ -621,7 +618,6 @@ void putHenchmen(combatManager& battle)
         v.type = n.unit;
         v.generation = stackGeneration(*a);
         v.damage = r.bonusDamage;
-        v.guards = r.guards;
         v.troopLimit = r.troopLimit;
         TCreatureTypeTraits& t = a->sMonInfo;
         t.attackSkill += r.attack;
@@ -634,8 +630,16 @@ void putHenchmen(combatManager& battle)
         // Disguise has no effect in a battle. It colors the number of the stack.
         a->SetSpellInfluence(eSpellDisguise,1000,eMasteryNone,NULL);
         t.m_numSpells += r.bonusCasts;
-        if (s.ranks)
-            henchRank(*a,r.stackXP,s.banners ? n.banner : -1);
+        // The rules of these mechanics find them with the stack.
+        const int stack = stackHandle(a);
+        if (stack > 0) {
+            Store::set("henchmen.guards",Store::ScopeStack,stack,r.guards);
+            if (s.ranks) {
+                Store::set("ranks.points",Store::ScopeStack,stack,r.stackXP);
+                Store::set("ranks.banner",Store::ScopeStack,stack,s.banners ? n.banner+1 : 0);
+            }
+            stackFormed(*a,false);
+        }
     }
 }
 

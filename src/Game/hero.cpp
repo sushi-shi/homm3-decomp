@@ -5610,7 +5610,7 @@ i32 hero::GetManaCost(SpellID iWhichSpell, const armyGroup* enemy,
             || enemy->IsMember(eCreatureSilverPegasus)))
             cost += 2;
         // gem_scripts.erm 771 sees the largest reduction after stack experience.
-        const i32 reduction = Era::thriftTalent(this, 2, HasArmy(eCreatureMage) || HasArmy(eCreatureArchMage));
+        const i32 reduction = HasArmy(eCreatureMage) || HasArmy(eCreatureArchMage) ? 2 : 0;
         cost -= Era::spellDiscount(*this, iWhichSpell, reduction);
     }
     if (cost < 1)

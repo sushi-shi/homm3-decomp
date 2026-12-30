@@ -53,9 +53,6 @@ rivalDoors	limit	-	-	era_difficulty.cpp:doorsFor	The computer's own spell. The s
 cheats	interface	-	-	adventuremapwindow.cpp:enterSolo combatwindow.cpp:CheckCombatCheatCode era_editor.cpp:localDevelopment era_input.cpp:editor era_mithril.cpp:cheatResources kb.cpp:HandleAppSpecificMenuCommands	
 dwellingGoal	limit	-	-	era.cpp:personalDwellingGoal	The game's own victory condition, for one kind of dwelling.
 persistentRanks	mechanic	battle	open	era.cpp:beginScenario era_ranks.cpp:configureRanks	
-temporaryRanks	mechanic	battle	open	era_ranks.cpp:configureRanks	
-basicRanks	mechanic	battle	open	era_ranks.cpp:configureRanks	
-trainActions	mechanic	battle	open	era_ranks.cpp:battleLessons	
 veil	mechanic	adventure	open	era_sites.cpp:startSiege,endSiege,hiddenVisitor,hiddenByCover,disguiseHeroes era_visits.cpp:describeCover,commit,adventureHint events.cpp:do_event_hero game.cpp:GrowCoverOfDarkness philai.cpp:value_of_hero_event	
 veilMorale	mechanic	adventure	open	hero.cpp:GetMorale	
 veilTown	mechanic	adventure	open	era_sites.cpp:startSiege	

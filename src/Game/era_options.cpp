@@ -72,7 +72,7 @@ void configureOptions()
 // not, -1 to leave it as it is.
 static int artifactOption(int id)
 {
-    const bool ranks=handles(onBattleExperience);
+    const bool ranks=setting(World::SettingPersistentRanks) != 0;
     if (contentRow("artifacts.ban",id) || (!ranks && contentRow("artifacts.banWithoutRanks",id)) ||
         (!commandersEnabled() && !handles(onGearRoll) && contentRow("artifacts.banWithoutCommanders",id)))
         return 1;

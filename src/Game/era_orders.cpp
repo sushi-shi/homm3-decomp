@@ -335,7 +335,7 @@ bool valid(combatManager& b, const BattleAction& e, const BattleActionResult& r)
 {
     if (r.raid.strike) {
         if (!validRaid(b, e, r.raid) || wantsSupport(r.support) || r.command ||
-            r.attack || r.defense || r.frenzy || r.notice[0] || r.redirect || r.scroll || r.measure)
+            r.attack || r.defense || r.frenzy || r.notice[0] || r.redirect || r.scroll)
             return false;
         for (int i = 0; i < 16; ++i)
             if (r.memory[i].write)
@@ -344,15 +344,9 @@ bool valid(combatManager& b, const BattleAction& e, const BattleActionResult& r)
     if (!validSupport(b, e, r.support))
         return false;
     if (wantsSupport(r.support) && (r.command || r.attack || r.defense || r.frenzy ||
-                                   r.notice[0] || r.redirect || r.scroll || r.measure))
+                                   r.notice[0] || r.redirect || r.scroll))
         return false;
     if (!validScroll(e, r) || !validEffects(b, e, r) || !validScene(b, e, r.scene))
-        return false;
-    if (e.stage==MeasureOrder && (r.command || r.attack || r.defense ||
-        r.frenzy || r.notice[0] || r.scroll || r.redirect))
-        return false;
-    if (r.measure && (e.stage!=MeasureOrder || !e.training || e.battle.placement ||
-        !e.actor.count || !resolveStack(e.actor) || (e.target.generation && !resolveStack(e.target))))
         return false;
     if (r.command || r.attack || r.defense || r.frenzy || r.notice[0]) {
         const army* stack = resolveStack(e.actor);
@@ -535,7 +529,6 @@ void battleAction(combatManager& b, ActionStage stage, const army* actor, int re
         return;
     std::auto_ptr<OrderCall> call(new OrderCall);
     const MemoryActor map = MemoryActor::forMap();
-    bool measured = false;
     BattleStack source, aim;
     snapshotStack(source, actor);
     snapshotStack(aim, target);
@@ -551,7 +544,6 @@ void battleAction(combatManager& b, ActionStage stage, const army* actor, int re
         memset(&e, 0, sizeof(e));
         snapshotBattle(e.battle, b);
         e.stage = stage;
-        e.training = stage==MeasureOrder && !measured && measuringRanks();
         e.battle.placement = e.battle.placement || placement;
         e.battle.order = e.order = unsigned(order) <= COMBAT_ACTION_STACK_ABILITY ? order : COMBAT_ACTION_NONE;
         e.requested = unsigned(requested) <= COMBAT_ACTION_STACK_ABILITY ? requested : COMBAT_ACTION_NONE;
@@ -618,10 +610,6 @@ void battleAction(combatManager& b, ActionStage stage, const army* actor, int re
         cells.commit();
         commitMemory(pending);
         applyEffects(b, who, e, r);
-        if (r.measure) {
-            recordCombatants(acting, resolveStack(e.target));
-            measured = true;
-        }
         applyScene(b, e, r.scene, cells, map);
         if (r.scroll)
             useScrolls(b, who, e, r);

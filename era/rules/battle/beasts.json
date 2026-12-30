@@ -86,7 +86,6 @@
     "events": {
       "Engaging": "field_requirements.monsters",
       "Creature": "monster_roster.stats",
-      "CreatureRanks": {"rule": "monster_instincts.training", "priority": -10},
       "TurnStarted": {"rule": "monster_instincts.decay", "priority": 2150},
       "Damaging": {"rule": "monster_instincts.exposure", "when": {"magic": true}},
       "BattleSetup": "monster_instincts.guard",
@@ -170,8 +169,7 @@
       "StackTurn": {"rule": "metamorph_forms.open", "priority": 1000},
       "Attacked": {"rule": "metamorph_forms.devour", "priority": -1000},
       "BattleEnded": "metamorph_forms.restore",
-      "Description": "metamorph_forms.describe",
-      "CreatureRanks": {"rule": "metamorph_forms.abilities", "priority": 1100}
+      "Description": "metamorph_forms.describe"
     },
     "attributes": ["limit", "power"],
     "media": "wog",
