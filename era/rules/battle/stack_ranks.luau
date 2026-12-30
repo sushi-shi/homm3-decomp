@@ -207,6 +207,32 @@ local function known(stack: W.Stack): Fighter?
     }
 end
 
+-- A computer hero hands no banners out on the map. Those in the pack go with
+-- the best troops, one for each stack, for the length of a battle and with an
+-- order that is drawn. ParseAIExpErt and StartAllBF of WoG, crexpo.cpp 4934.
+local function worth(troop: W.Troop): number
+    local kind = game:creature(troop.creature)
+    if not kind or troop.count <= 0 then return 0 end
+    local steps = rankOf(troop.creature, Training.experience:get(troop)) + 1
+    return kind.tier ^ 3 * steps ^ 2 * troop.count
+end
+
+local function handed(stack: W.Stack, troop: W.Troop): number?
+    local hero = troop.hero
+    local owner = if hero then hero.owner else nil
+    if not hero or not owner or owner.human then return nil end
+    local left, own = hero:packed(C.item.warlordsBanner), worth(troop)
+    if left == 0 or own == 0 then return nil end
+    for _, other in ipairs(hero.army.troops) do
+        local value = worth(other)
+        if value > own or value == own and other.slot < troop.slot then left -= 1 end
+    end
+    if left <= 0 then return nil end
+    -- Orders 1 to 5 for a defender. An attacker can draw 7 to 9 as well.
+    local drawn = G.roll(1, if stack.side == 0 then 8 else 5)
+    return if drawn > 5 then drawn + 1 else drawn
+end
+
 local function enlist(battle: W.Battle, stack: W.Stack, joins: boolean)
     local origin = stack.creature
     measure(stack)
@@ -219,7 +245,7 @@ local function enlist(battle: W.Battle, stack: W.Stack, joins: boolean)
         local troop = stack.troop
         if troop then
             points:set(stack, Training.experience:get(troop))
-            banner:set(stack, Training.banner:get(troop))
+            banner:set(stack, handed(stack, troop) or Training.banner:get(troop))
         end
         shown:mark(battle, true)
         -- A lent rank comes with the experience that belongs to it.
