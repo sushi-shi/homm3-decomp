@@ -1115,16 +1115,6 @@ event("HeroAssignment", dict(stage=Choice("open answer authorize resolve survey"
 
 
 
-# The selected mask belongs to the pack. Resolve the marks once before
-# saving. Apply the same passive effects again on loading a saved map.
-# A private flag set belongs to one selectable feature. The game presents
-# the choices, remembers them in the profile and restores them on load.
-optionFlag = record("OptionFlag", bit=Range(0,1<<29), label=Text(128))
-event("Preferences", dict(stage=Choice("flags ask applied"), original=stock, value=stock),
-      dict(title=Text(128), flags=Array(optionFlag,12), answered=bool, value=stock), actions=True)
-
-
-
 # Option 231 can turn on stack experience just for this battle. These
 # queries leave the map's option 900 and permanent experience records alone.
 

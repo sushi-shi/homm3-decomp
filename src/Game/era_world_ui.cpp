@@ -19,7 +19,6 @@
 #include "textwdgt.h"
 #include "era_creatures.h"
 #include "era_dialog.h"
-#include "era_start_options.h"
 #include "era_stock.h"
 #include "era_window.h"
 #include "era_draft.h"
@@ -194,6 +193,40 @@ int uiRadio(Call& c)
         lines[i] = rows[i].c_str();
     const int row = askRadio(c.text, lines, rows.size(), c.args[2] - 1);
     return row >= 0 ? number(c, row + 1) : refuse(c, "cancelled");
+}
+
+// Keep a custom set atomic. Cancelling or entering only part of a line
+// leaves all of the current values in force.
+static bool enterRates(const char* prompt, const char* title, int* values, int count, int maximum)
+{
+    Box box;
+    beginBox(box, BoxLine, prompt);
+    box.cancel = true;
+    strncpy(box.title, title, sizeof(box.title) - 1);
+    int i, entered[4];
+    if (count < 1 || count > 4)
+        return false;
+    for (i = 0; i < count; ++i)
+        sprintf(box.line + strlen(box.line), "%s%d", i ? " " : "", values[i]);
+    BoxResult result;
+    if (showBox(box, result) < 0)
+        return false;
+    char* at = result.line;
+    for (i = 0; i < count; ++i) {
+        while (*at == ' ') ++at;
+        if (*at < '0' || *at > '9')
+            return false;
+        const long value = strtol(at, &at, 10);
+        if (value < 0 || value > maximum || (*at && *at != ' '))
+            return false;
+        entered[i] = int(value);
+    }
+    while (*at == ' ') ++at;
+    if (*at)
+        return false;
+    for (i = 0; i < count; ++i)
+        values[i] = entered[i];
+    return true;
 }
 
 int uiNumbers(Call& c)

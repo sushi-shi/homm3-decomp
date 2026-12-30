@@ -56,7 +56,6 @@ set(era_sources
   era_arcana.cpp
   era_relics.cpp
   era_picker.cpp
-  era_start_options.cpp
   era_creature_bank.cpp
   era_object_sounds.cpp
   era_bank_rewards.cpp

@@ -550,17 +550,12 @@ bool applies(const Handler& h, const void* input)
 
 void bindEvents(const Session& session, const File& source, const Node& events, std::vector<Handler>& handlers)
 {
-    bool preferences = false;
     for (const Node& binding : events.list(256)) {
         binding.record({"on", "rule", "priority", "when"});
         const auto& channel = binding.at("on").string();
         auto it = std::find_if(std::begin(channels), std::end(channels),
                                [&](const auto& c) { return channel == c.name; });
         require(it != std::end(channels) && channel != "EditDialog", "unknown event " + channel);
-        if (channel == "Preferences") {
-            require(!source.shared && !preferences, "expected one preferences handler per feature");
-            preferences = true;
-        }
         const auto& path = binding.at("rule").string();
         const auto dot = path.find('.');
         require(dot != Text::npos, "expected an exported event function");

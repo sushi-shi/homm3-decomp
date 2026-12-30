@@ -252,7 +252,6 @@
     <ClCompile Include="era_spell_hints.cpp" />
     <ClCompile Include="era_spells.cpp" />
     <ClCompile Include="era_spies.cpp" />
-    <ClCompile Include="era_start_options.cpp" />
     <ClCompile Include="era_stock.cpp" />
     <ClCompile Include="era_strikes.cpp" />
     <ClCompile Include="era_system_options.cpp" />
@@ -582,7 +581,6 @@
     <ClInclude Include="..\..\include\Game\era_specialist.h" />
     <ClInclude Include="..\..\include\Game\era_spell_hints.h" />
     <ClInclude Include="..\..\include\Game\era_spies.h" />
-    <ClInclude Include="..\..\include\Game\era_start_options.h" />
     <ClInclude Include="..\..\include\Game\era_stock.h" />
     <ClInclude Include="..\..\include\Game\era_strikes.h" />
     <ClInclude Include="..\..\include\Game\era_system_options.h" />

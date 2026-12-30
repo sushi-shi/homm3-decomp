@@ -1,9 +1,11 @@
 --!strict
 local G = require("../api/game")
+local Options = require("../api/options")
 
--- Map choices use the same persistent mask as the starting options window.
+-- What a person has chosen for this map in the window before the first day.
+local options = Options.of("advanced_classes")
 local function enabled(option: number): boolean
-    return G.enabled("advanced_classes") and bit32.btest(G.setting("advanced_classes"), option)
+    return G.enabled("advanced_classes") and options.has(option)
 end
 
 local function oneOf<T>(value: T, options: {T}): boolean
@@ -72,7 +74,7 @@ return table.freeze({
     ChooseCareer = 16, OpenMastery = 32, Deployment = 64, WeakOfficers = 128,
     ClassicDiplomacy = 256, ClassicIcons = 512,
     Warrior = 1, Mage = 2, Battlemage = 3, Explorer = 4, Hunter = 5, Druid = 6,
-    enabled = enabled, oneOf = oneOf, amount = amount, percent = percent,
+    options = options, enabled = enabled, oneOf = oneOf, amount = amount, percent = percent,
     chance = chance, weighted = weighted, tell = tell, show = show,
     siegeUnit = siegeUnit, fireproof = fireproof,
 })

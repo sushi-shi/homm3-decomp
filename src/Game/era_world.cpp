@@ -35,7 +35,6 @@
 #include "era_options.h"
 #include "era_rules.h"
 #include "era_garrison.h"
-#include "era_start_options.h"
 #include "era_balance.h"
 #include "era_mithril.h"
 #include "era_dwellings.h"
@@ -599,7 +598,6 @@ bool loadState(TAbstractFile* in, bool allowModules)
     g_state.swap(next);
     s_slots.swap(names);
     startMemory();
-    loadRuleSettings();
     // As on a new map, the base roster precedes what rules changed in it
     // and the additions of the week.
     Rules::loadRosterValues();

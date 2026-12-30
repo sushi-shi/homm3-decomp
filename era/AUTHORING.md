@@ -453,12 +453,11 @@ beside other features with `--add era/examples/long_reach`.
 
 ## Settings and shared features
 
-* `"setting"` gives a feature an initial integer. A `Preferences`
-  handler can offer up to twelve flags with labels. The game remembers the
-  selection in the profile and in the map. `G.setting(feature)` reads it.
-  The handler gives title and flags when `e.stage` is "flags". At "ask" it
-  can open a window of its own, set `r.answered` and return the new number in
-  `r.value`. Otherwise the game shows a plain list. "applied" follows a change.
+* `"setting"` gives a feature an initial integer, which `G.setting(feature)`
+  reads. If its bits are options, [Options](rules/api/options.luau) lets a
+  person choose them on `SetupReady`, in a plain list or in a window of the
+  rule. The choice is saved with the game and remembered in the profile.
+  [Long Reach](examples/long_reach/battle/long_reach.luau) does it this way.
 * `G.enabled("other_feature")` tells whether another feature is on.
   `G.feature()` is the current one, including inside imported helpers.
 * `G.measure(stat, base, facts)` is a number of the feature that others can

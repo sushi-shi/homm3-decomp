@@ -197,7 +197,6 @@ struct Api {
     // label, switch state or explicitly disclosed receipt fields.
     int (__cdecl *describe)(void*, unsigned trigger, unsigned identity, char*, unsigned capacity);
     const NativeGame* game;
-    void (__cdecl *configure)(void*, const char*, int);
     int (__cdecl *measure)(void*, const char*, Metric, int, int, int, int, int, const Amount*, Error*);
 };
 enum BattlePhase { Enter, Retry, Settle, Abandon, EndRound };

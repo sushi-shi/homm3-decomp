@@ -409,7 +409,10 @@
         {"rule": "career_skills.skillRates", "priority": 30000},
         {"rule": "career_skills.disposition", "priority": 6850}
       ],
-      "Ready": {"rule": "career_skills.loadedRates", "priority": 100, "when": {"loading": true}},
+      "Ready": [
+        {"rule": "career_skills.loadedRates", "priority": 100, "when": {"loading": true}},
+        {"rule": "class_windows.loaded", "priority": 90, "when": {"loading": true}}
+      ],
       "MapRead": {"rule": "career_roster.preset", "priority": 3000},
       "HeroNumber": [
         {"rule": "career_skills.maxMana", "when": {"what": "maxMana"}},
@@ -473,7 +476,7 @@
       ],
       "TurnEnded": [{"rule": "class_controls.evening", "priority": 1250}, "class_bonuses.ended"],
       "KeyPressed": {"rule": "class_controls.heroKey", "priority": -100, "when": {"screen": "hero"}},
-      "Preferences": "class_windows.preferences",
+      "SetupReady": {"rule": "class_windows.options", "priority": -20000},
       "Visiting": [
         {"rule": "career_officers.enter", "priority": 101},
         {"rule": "career_officers.opal", "priority": 100},

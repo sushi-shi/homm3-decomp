@@ -631,13 +631,8 @@ Session::Session(std::vector<File> files) : game(*this)
                     require(stats.try_emplace(stat).second, "duplicate attribute");
                 }
             }
-            if (data.has("events")) {
-                const auto begin = handlers.size();
+            if (data.has("events"))
                 bindEvents(*this, f, data.at("events"), handlers);
-                for (auto i = begin; i < handlers.size(); ++i)
-                    if (handlers[i].channel == onPreferences)
-                        data.at("setting").integer(0, (1 << 30) - 1);
-            }
             if (data.has("definitions"))
                 game.read(*this, data.at("definitions"), f.enabled);
             if (data.has("exclusive")) {

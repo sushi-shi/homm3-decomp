@@ -73,7 +73,6 @@ bool nextProvider(const char* role);
 int moduleSetting(const char* module);
 // The same, and between the scenarios the setting for the next one.
 int chosenModule(const char* module);
-void changeModuleSetting(const char* module, int value);
 void restoreTraits();
 void endTurn();
 void startTurn(int player);

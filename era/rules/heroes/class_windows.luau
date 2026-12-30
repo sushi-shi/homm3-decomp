@@ -4,6 +4,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local Options = require("../api/options")
 local State = require("../api/state")
 local T = require("../api/text")
 local W = require("../api/world")
@@ -218,7 +219,7 @@ local function classChoices(): {Option}
     }
 end
 
--- Nothing without the layout. The game shows a plain list of the flags then.
+-- Nothing without the layout. The options are a plain list then.
 local function askOptions(before: number): number?
     local w = ui:layout("gameop.txt", 271, false)
     if not w then return nil end
@@ -256,33 +257,20 @@ local function askOptions(before: number): number?
     return value
 end
 
-local function preferences(e: E.Preferences, r: E.PreferencesResult)
-    if e.stage == "applied" then
-        W.game.rules.tacticsPhase = A.enabled(A.Deployment)
-        if bit32.btest(bit32.bxor(e.original, e.value), A.SpellTrainer) then
-            Gear.retell()
-        end
-        return
-    elseif e.stage == "ask" then
-        local value = askOptions(e.value)
-        if value then
-            r.answered = true
-            r.value = value
-        end
-        return
-    end
-    r.title = T.advanced_classes.guide.title()
-    local mask, row = 0, 0
+local function options(_: E.SetupReady, _r: E.SetupReadyResult)
+    local rows: {Options.Option}, mask = {}, 0
     for _, option in ipairs(classChoices()) do
         if option.bit ~= 0 and not bit32.btest(mask, option.bit) then
-            r.flags[row].bit = option.bit
-            r.flags[row].label = option.name()
+            table.insert(rows, {bit = option.bit, label = option.name()})
             mask = bit32.bor(mask, option.bit)
-            row += 1
         end
     end
+    A.options.choose(T.advanced_classes.guide.title(), rows, askOptions)
+    Gear.retell()
 end
 
+local function loaded(_: E.Ready, _r: E.ReadyResult) Gear.retell() end
+
 return table.freeze({
-    points = points, promotion = promotion, class = classPage, sets = collections, preferences = preferences,
+    points = points, promotion = promotion, class = classPage, sets = collections, options = options, loaded = loaded,
 })

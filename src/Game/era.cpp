@@ -380,12 +380,6 @@ int chosenModule(const char* module)
     return running() ? moduleSetting(module) : nextSetting(module);
 }
 
-void changeModuleSetting(const char* module, int value)
-{
-    if (s_ruleGame.session)
-        s_ruleGame.configure(s_ruleGame.session, module, value);
-}
-
 // The first failure of each module at each event in a scenario, as "module onEvent: error". The
 // player sees them from s_told on.
 static std::vector<std::string> s_failures;

@@ -4,15 +4,15 @@ local Combat = require("../api/combat")
 local G = require("../api/game")
 local C = require("../api/catalog")
 local H = require("../api/hex")
+local Options = require("../api/options")
 local W = require("../api/world")
 local text = require("../api/text").long_reach
 local unit = C.creature
 
-local function options(e: E.Preferences, r: E.PreferencesResult)
-    if e.stage ~= "flags" then return end
-    r.title = text.title()
-    r.flags[0].bit = 1
-    r.flags[0].label = text.allowAI()
+local settings = Options.of("long_reach")
+
+local function options(_: E.SetupReady, _r: E.SetupReadyResult)
+    settings.choose(text.title(), {{bit = 1, label = text.allowAI()}})
 end
 
 -- The cursor, the computer and the final order all ask this same question.
@@ -38,7 +38,7 @@ local reach = Combat.order({
     units = {unit.pikeman, unit.halberdier},
     target = "enemy",
     alternate = true,
-    computer = function() return G.setting(G.feature()) ~= 0 end,
+    computer = function() return settings.has(1) end,
     hint = function(_unit: number): string return text.hint() end,
     weigh = thrust,
 })

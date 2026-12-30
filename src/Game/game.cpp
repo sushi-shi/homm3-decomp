@@ -20,7 +20,6 @@
 #include "era_human_ai.h"
 #include "era_conversion.h"
 #include "era_options.h"
-#include "era_start_options.h"
 #include "era_training.h"
 #include "era_skills.h"
 #include "era_machines.h"
@@ -3595,7 +3594,6 @@ bool game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     // difficulty, line 4099). The players and their holdings are known,
     // but NewMap has not returned and the adventure map is not drawn yet.
     Era::setupReady();
-    Era::chooseRuleSettings();
 
     gbInNewGameSetup = 0;
     if (gbRemoteOn)

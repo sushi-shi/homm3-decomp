@@ -1,0 +1,69 @@
+--!strict
+-- Options of a feature that a person switches on or off as a scenario begins,
+-- for a handler of SetupReady. The number `setting` of the feature holds them
+-- at first, a bit for each. The choice is saved with the game, and the next
+-- scenario of the player begins with it.
+--
+--     local options = Options.of("camp")
+--     options.choose("The camp", {{bit = 1, label = "Computer players use it"}})
+--     if options.has(1) then ... end
+local G = require("./game")
+local State = require("./state")
+local W = require("./world")
+
+export type Option = {read bit: number, read label: string}
+export type Options = {
+    read value: () -> number,
+    read has: (bit: number) -> boolean,
+    -- A `window` of the rule gets the bits and returns new ones, or nothing for
+    -- a plain list of up to twelve rows.
+    read choose: (title: string, rows: {Option}, window: ((before: number) -> number?)?) -> (),
+}
+
+local function of(feature: string): Options
+    -- Plus one, because zero is a game without a choice.
+    local chosen = State.game(feature .. ".options")
+
+    local function value(): number
+        local saved = chosen:get()
+        return if saved > 0 then saved - 1 else G.setting(feature)
+    end
+
+    local function has(bit: number): boolean
+        return bit32.btest(value(), bit)
+    end
+
+    local function ask(title: string, rows: {Option}, before: number): number?
+        local labels: {string}, marked: {number} = {}, {}
+        for i, row in ipairs(rows) do
+            table.insert(labels, row.label)
+            if bit32.btest(before, row.bit) then table.insert(marked, i) end
+        end
+        local answer = W.ui:check(title, labels, marked)
+        if not answer then return nil end
+        local bits = 0
+        for _, i in ipairs(answer) do bits = bit32.bor(bits, rows[i].bit) end
+        return bits
+    end
+
+    local function choose(title: string, rows: {Option}, window: ((before: number) -> number?)?)
+        local initial, mask = G.setting(feature), 0
+        for _, row in ipairs(rows) do mask = bit32.bor(mask, row.bit) end
+        local rest = bit32.band(initial, bit32.bnot(mask))
+        -- The last choice counts as long as the feature has the same setting.
+        local under = State.profile(feature .. ".options.setting", -1)
+        local last = State.profile(feature .. ".options", initial)
+        local before = if under:get() == initial then bit32.bor(rest, bit32.band(last:get(), mask)) else initial
+        local answer = if window then window(before) else nil
+        if not answer then answer = ask(title, rows, before) end
+        if not answer then return end
+        local new = bit32.bor(rest, bit32.band(answer, mask))
+        under:set(initial)
+        last:set(new)
+        chosen:set(new + 1)
+    end
+
+    return table.freeze({value = value, has = has, choose = choose})
+end
+
+return table.freeze({of = of})

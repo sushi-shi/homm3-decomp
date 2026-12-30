@@ -566,19 +566,12 @@ int __cdecl measure(void* handle, const char* feature, Metric stat, int base, in
     });
 }
 
-void __cdecl configure(void* handle, const char* name, int value)
-{
-    if (!handle || !name) return;
-    auto& options=static_cast<Session*>(handle)->game.options;
-    const auto found=options.find(name);
-    if (found!=options.end()) found->second=value;
-}
 }
 
 Api Session::api()
 {
     return {this, close, setting, unsigned(triggers.size()), triggers.data(), unsigned(encounters.size()), encounters.data(),
-            prepare, project, accept, discard, start, save, load, battle, expire, describe, Native::interface(), configure, measure};
+            prepare, project, accept, discard, start, save, load, battle, expire, describe, Native::interface(), measure};
 }
 
 ERA_API int __cdecl EraOpenRulesV2(unsigned version, unsigned size, const char* path,

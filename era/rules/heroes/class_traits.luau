@@ -20,7 +20,7 @@ return table.freeze({
     Warrior = A.Warrior, Mage = A.Mage, Battlemage = A.Battlemage,
     Explorer = A.Explorer, Hunter = A.Hunter, Druid = A.Druid,
 
-    enabled = A.enabled, oneOf = A.oneOf, amount = A.amount, percent = A.percent,
+    options = A.options, enabled = A.enabled, oneOf = A.oneOf, amount = A.amount, percent = A.percent,
     weighted = A.weighted, chance = A.chance, tell = A.tell, show = A.show,
     siegeUnit = A.siegeUnit, fireproof = A.fireproof,
 
