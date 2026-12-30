@@ -78,6 +78,15 @@ const u32 kDefaultTimeout = 120000;
 // through the message pump before the clock moves on by itself.
 const u32 kReadsPerTick = 100000;
 
+// "dump screen" in real time, in milliseconds: what the window gets at
+// least to catch up with the game, and the most the driver waits, first
+// for the window and then for the runner's answer.
+const u32 kWindowSettles = 100;
+const u32 kScreenTimeout = 60000;
+// The files the driver and the runner exchange for it.
+const char kScreenRequest[] = ".screen-request";
+const char kScreenRefusal[] = ".screen-refusal";
+
 struct TKey {
     const char* name;
     u8 virtualKey;
@@ -475,6 +484,75 @@ void Fail(i32 code, const char* format, ...)
     WriteScreen(OutputPath("failure.bmp"));
     WriteWindows(OutputPath("failure-windows.txt"));
     Quit(code, "failed");
+}
+
+// Let a moment of real time pass for the window: Windows and Wine bring
+// what was drawn to the display while a program waits for messages. The
+// window answers messages sent to it and paints what was uncovered; posted
+// messages stay for the game.
+void LetWindowCatchUp()
+{
+    MSG message;
+    MsgWaitForMultipleObjects(0, NULL, FALSE, 20, QS_SENDMESSAGE);
+    PeekMessageA(&message, NULL, 0, 0, PM_NOREMOVE);
+    RedrawWindow(hwndApp, NULL, NULL, RDW_UPDATENOW | RDW_ALLCHILDREN);
+}
+
+bool FileExists(const std::string& path)
+{
+    return GetFileAttributesA(path.c_str()) != static_cast<DWORD>(-1);
+}
+
+// Save what the display shows, after the presenter has scaled the picture.
+// Only the owner of the virtual display can read it, so the driver asks the
+// runner (tools/gametest.py) and waits with the virtual clock stopped:
+//
+//   driver                               runner
+//   the window shows the last picture
+//   creates NAME.screen-request -------> waits until the display holds still,
+//                                        writes NAME.screen.bmp
+//   goes on <--------------------------- deletes NAME.screen-request
+//
+// When there is no picture, the runner first writes the reason to
+// NAME.screen-refusal.
+void DumpDisplay(const std::string& name)
+{
+    u32 start = GetTickCount();
+    do {
+        LetWindowCatchUp();
+    } while (GetTickCount() - start < kWindowSettles);
+    gpPresenter->RequestFrame();
+    while (!gpPresenter->FrameShown()) {
+        if (GetTickCount() - start > kScreenTimeout)
+            Fail(EXIT_SCRIPT_ERROR, "the window was not drawn within %u s",
+                 kScreenTimeout / 1000);
+        LetWindowCatchUp();
+    }
+
+    const std::string request = OutputPath(name + kScreenRequest);
+    FILE* file = fopen(request.c_str(), "w");
+    if (!file)
+        Fail(EXIT_SCRIPT_ERROR, "cannot write %s", request.c_str());
+    fclose(file);
+    start = GetTickCount();
+    while (FileExists(request)) {
+        if (GetTickCount() - start > kScreenTimeout) {
+            remove(request.c_str());
+            Fail(EXIT_SCRIPT_ERROR, "nobody saved the display within %u s;"
+                 " tools/gametest.py does when it runs the game",
+                 kScreenTimeout / 1000);
+        }
+        LetWindowCatchUp();
+    }
+
+    file = fopen(OutputPath(name + kScreenRefusal).c_str(), "r");
+    if (file) {
+        char reason[256] = "";
+        fgets(reason, sizeof(reason), file);
+        fclose(file);
+        reason[strcspn(reason, "\r\n")] = 0;
+        Fail(EXIT_SCRIPT_ERROR, "no picture of the display: %s", reason);
+    }
 }
 
 bool ParseNumber(const std::string& word, i32& value)
@@ -902,9 +980,9 @@ bool Execute(const TWords& words, bool run)
             masks.push_back(mask);
             at += 5;
         }
-        if (words.size() < 3 || (words[1] == "frame" && at != words.size())
-            || (words[1] == "windows" && words.size() != 3)
-            || (words[1] != "frame" && words[1] != "windows"))
+        if (words.size() < 3 || at != words.size()
+            || (words[1] != "frame" && words[1] != "windows"
+                && words[1] != "screen"))
             return false;
         if (!run)
             return true;
@@ -921,7 +999,10 @@ bool Execute(const TWords& words, bool run)
                 Fail(EXIT_SCRIPT_ERROR, "cannot write %s.txt",
                      words[2].c_str());
             Log("windows %s", words[2].c_str());
+            return true;
         }
+        DumpDisplay(words[2]);
+        Log("screen %s (%s on top)", words[2].c_str(), TopWindowName().c_str());
         return true;
     }
     if (command == "assert") {

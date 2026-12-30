@@ -67,6 +67,8 @@ public:
     {
         return TrueColorScreen() ? BINKSURFACE32 : BINKSURFACE565;
     }
+    virtual void RequestFrame() { m_renderer.RequestFrame(); }
+    virtual bool FrameShown() { return m_renderer.FrameShown(); }
     virtual std::string Description() const { return m_renderer.Description(); }
 
 private:

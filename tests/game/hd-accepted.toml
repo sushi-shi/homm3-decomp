@@ -175,6 +175,36 @@ areas = [[138, 82, 24, 22], [836, 186, 24, 98], [836, 440, 24, 98]]
 reason = """The hero's flag and what the log leaves of the enemy's stacks \
 in another phase of their animation."""
 
+# --------------------------------------- the display (NAME.screen.png)
+
+[[pictures]]
+files = ["1024x768-mode*-on-1600x1200/*-filters/*.screen.png",
+         "1024x768-mode*-on-1600x1200/window/main-menu.screen.png",
+         "1024x768-mode*-on-1600x1200/window/new-game.screen.png",
+         "1024x768-mode*-on-1600x1200/window/full-screen.screen.png"]
+areas = [[166, 124, 22, 22], [166, 702, 22, 22]]
+reason = """The menus' background film, as above, scaled, with the pixels \
+a filter mixes with it."""
+
+[[pictures]]
+files = ["1024x768-mode1/window/main-menu.screen.png",
+         "1024x768-mode1/window/new-game.screen.png",
+         "1024x768-mode1/window/full-screen.screen.png"]
+areas = [[112, 454, 4, 4], [112, 84, 4, 4]]
+reason = "The menus' background film, as above."
+
+[[pictures]]
+files = ["1024x768-mode5-on-1600x1200/*.screen.png"]
+areas = [[780, 580, 90, 90]]
+reason = """The pointer, a Windows cursor in the middle of the display: \
+the mod's display was saved without it."""
+
+[[pictures]]
+files = ["1024x768-mode1/*.screen.png"]
+areas = [[500, 372, 60, 60]]
+reason = """The pointer, a Windows cursor in the middle of the display: \
+the mod's display was saved without it."""
+
 # --------------------------------------------------------- window lists
 
 [[windows]]
