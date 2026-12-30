@@ -37,9 +37,9 @@ local function drill(hero: W.Hero, asking: W.Player?)
     if asking and a < mostRanks and d < mostRanks then
         local picked: Exercise? = asking:choose(words.drill(),
             {C.picture.primarySkillAttack, 3, C.picture.primarySkillDefense, 3})
-        first = picked ~= 2
+        first = picked ~= exercise.defensive
     end
-    local chosen: Exercise = if first then 1 else 2
+    local chosen: Exercise = if first then exercise.offensive else exercise.defensive
     balanced:mark(hero, last:get(hero) > 0 and last:get(hero) ~= chosen)
     last:set(hero, chosen)
     if first then attack:set(hero, a + 1) else defense:set(hero, d + 1) end
@@ -78,11 +78,12 @@ local function join(e: E.BattleSetup, _: E.BattleSetupResult)
     local battle = assert(e.battle)
     for side = 0, 1 do
         local hero = battle:hero(side)
-        local hex = Hex.nearest(if side == 0 then 88 else 98, function(at) return battle:free(at) end)
+        local hex = Hex.nearest(if side == C.side.attacker then 88 else 98, function(at) return battle:free(at) end)
         local mentor = if hero and hex then battle:summon(side, C.creature.paladinA + 9 * side, 1, hex) else nil
         if not hero or not mentor then continue end
         local n = numbers(hero)
-        mentor.attack, mentor.defense = n.attack + hero:primary(0), n.defense + hero:primary(1)
+        mentor.attack, mentor.defense = n.attack + hero:primary(C.primary.attack),
+            n.defense + hero:primary(C.primary.defense)
         mentor.health, mentor.speed = n.health, n.speed
         mentor.minDamage, mentor.maxDamage = n.low, n.high
         mentor.casts, mentor.shots = 0, 0
