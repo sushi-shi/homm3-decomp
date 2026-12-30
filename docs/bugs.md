@@ -155,6 +155,9 @@ branch can fix some of them with a build option. A second page lists
   stack. ([spelldefs.cpp](../src/Game/spelldefs.cpp))
 - **Faerie Dragons cast without their own sound.** It ships with the game,
   but is never loaded. (`LoadResources`, [army.cpp](../src/Game/army.cpp))
+- **A stack with more than 2,147 million hit points counts as dead** for the
+  computer. Raising its fallen gives it a negative number of troops.
+  (`get_total_hit_points`, [army.cpp](../src/Game/army.cpp))
 - **After 20 stacks nothing more can be summoned or cloned,** even if most
   of them are dead. (`AbleToSummonElemental`,
   [spells.cpp](../src/Game/spells.cpp))

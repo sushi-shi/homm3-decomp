@@ -60,6 +60,7 @@ use the same setting because fixes can change game state and AI decisions.
 | Faerie Dragon sound | Let a Faerie Dragon [cast its spell](../src/Game/army.cpp). | Never loads the sound that belongs to it. | Plays it. |
 | First Aid Tent | Point at an enemy beside a [First Aid Tent](../src/Game/command.cpp) under your control. | Offers a strike the tent has no pictures for. | Offers nothing. |
 | Defending twice | Raise a stack that defended last round and died before its turn, while others still wait ([Defend](../src/Game/command.cpp)). | Defend does nothing, and the computer orders it forever. | Ends the old defence first. |
+| Huge stacks | Let a stack with more than 2,147,483,647 [hit points](../src/Game/army.cpp) fight, such as 2,200,000 Azure Dragons. | The total turns negative. The computer takes the stack for dead, Vampire Lords who bite it are hurt instead of healed, and [raising](../src/Game/spells.cpp) its fallen leaves a negative number of troops. | The total stops at 1,073,741,823. Raising the fallen counts exactly. |
 | Ending Hypnotize | The [AI rates](../src/Game/ai_tactical.cpp) Dispel, Cure or Anti-Magic on a hypnotized stack beside Unicorns. | The neighbours keep a pointer to a temporary copy. | Unlinks the copy. |
 
 ## Names and movies
