@@ -71,10 +71,11 @@ i32 MonitorMetric(HMONITOR monitor, i32 metric)
     TGetDpiForMonitor dpiForMonitor = shcore
         ? reinterpret_cast<TGetDpiForMonitor>(GetProcAddress(shcore, "GetDpiForMonitor"))
         : NULL;
+    const i32 MDT_EFFECTIVE_DPI = 0;
     UINT dpiX = 0;
     UINT dpiY = 0;
     if (metricsForDpi && dpiForMonitor
-        && SUCCEEDED(dpiForMonitor(monitor, 0, &dpiX, &dpiY)) && dpiX)
+        && SUCCEEDED(dpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &dpiX, &dpiY)) && dpiX)
         return metricsForDpi(metric, dpiX);
     return GetSystemMetrics(metric);
 }
@@ -110,15 +111,30 @@ RECT MonitorArea(HMONITOR monitor, bool workArea)
     return area;
 }
 
-// Which copy of the game this is, 1 to 4, while Debug.Multi.Count asks
-// for copies in the corners; 0 for a further one. Each copy holds a mutex
-// with its number, by the names HD's launcher uses.
+// The copies of the game Debug.Multi.Count puts in the corners.
+//
+//     +-----+-----+
+//     |  1  |  2  |
+//     +-----+-----+
+//     |  3  |  4  |
+//     +-----+-----+
+enum ETestCopy {
+    NO_TEST_COPY,
+    TEST_COPY_TOP_LEFT,
+    TEST_COPY_TOP_RIGHT,
+    TEST_COPY_BOTTOM_LEFT,
+    TEST_COPY_BOTTOM_RIGHT
+};
+
+// Which copy of the game this is while Debug.Multi.Count asks for them;
+// NO_TEST_COPY for a further one. Each copy holds a mutex with its number,
+// by the names HD's launcher uses.
 i32 TestCopyNumber()
 {
-    const i32 corners = 4;
+    const i32 corners = TEST_COPY_BOTTOM_RIGHT;
     char name[32];
     i32 running;
-    for (running = corners; running > 0; --running) {
+    for (running = corners; running > NO_TEST_COPY; --running) {
         sprintf(name, "HoMM3_HD+ instance %d", running);
         const HANDLE other = OpenMutexA(SYNCHRONIZE, FALSE, name);
         if (other) {
@@ -127,7 +143,7 @@ i32 TestCopyNumber()
         }
     }
     if (running == corners)
-        return 0;
+        return NO_TEST_COPY;
     sprintf(name, "HoMM3_HD+ instance %d", running + 1);
     // Held until the game ends.
     CreateMutexA(NULL, FALSE, name);
@@ -137,30 +153,24 @@ i32 TestCopyNumber()
 // For testing several copies on one screen: each runs in a window in its
 // corner of the monitor's work area, and with Sys.AutoLobbyIn starts
 // without the films.
-//
-//     +-----+-----+
-//     |  1  |  2  |
-//     +-----+-----+
-//     |  3  |  4  |
-//     +-----+-----+
 void PlaceTestCopy()
 {
     if (gHDOptions.autoLobbyIn) {
-        giShowIntro = 0;
-        gbFirstTimeThrough = 0;
+        giShowIntro = false;
+        gbFirstTimeThrough = false;
     }
     const i32 copy = TestCopyNumber();
-    if (copy == 0)
+    if (copy == NO_TEST_COPY)
         return;
-    gConfig.wc.bFullScreen = 0;
+    gConfig.wc.bFullScreen = false;
     gHDOptions.maximizedMode = false;
     DWORD style;
     DWORD exStyle;
     RECT window;
     GameWindowShape(false, style, exStyle, window);
     const RECT work = MonitorArea(g_windowMonitor, true);
-    const bool right = copy == 2 || copy == 4;
-    const bool bottom = copy >= 3;
+    const bool right = copy == TEST_COPY_TOP_RIGHT || copy == TEST_COPY_BOTTOM_RIGHT;
+    const bool bottom = copy >= TEST_COPY_BOTTOM_LEFT;
     gConfig.wc.winX = right ? work.right - (window.right - window.left) : work.left;
     gConfig.wc.winY = bottom ? work.bottom - (window.bottom - window.top) : work.top;
 }
@@ -395,7 +405,9 @@ bool HandleWindowRules(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     if (!gHDOptions.active || hwnd != hwndApp)
         return false;
-    const bool repeated = (lParam & (1 << 30)) != 0;
+    // In the lParam of the key messages: the key was down before.
+    const LPARAM keyWasDown = 1 << 30;
+    const bool repeated = (lParam & keyWasDown) != 0;
     switch (msg) {
     case WM_KEYDOWN:
     case WM_SYSKEYDOWN:

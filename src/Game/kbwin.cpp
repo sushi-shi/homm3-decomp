@@ -338,6 +338,7 @@ static void DispatchQueuedMessage(const MSG& queued)
 static void WaitWhenIdle()
 {
     const u32 idleAfterMs = 10;
+    const DWORD longestWaitMs = 1;
     const i32 mode = gHDOptions.cpuIdleMode;
     if ((mode != CPU_IDLE_UNLESS_INPUT && mode != CPU_IDLE_ALWAYS) || TNoIdleWait::Any())
         return;
@@ -349,7 +350,7 @@ static void WaitWhenIdle()
 #endif
     if ((mode == CPU_IDLE_ALWAYS && !gbRemoteOn) || IsIconic(hwndApp)
         || GameTime::Get() - g_lastInputTime > idleAfterMs)
-        MsgWaitForMultipleObjects(0, NULL, FALSE, 1, QS_ALLINPUT);
+        MsgWaitForMultipleObjects(0, NULL, FALSE, longestWaitMs, QS_ALLINPUT);
 }
 
 // A minimized local game waits for messages. A network game must
@@ -471,7 +472,8 @@ void SetNoDialogMenus(i32 bEnabled)
     if (!hmnuApp)
         return;
     gbNoDialogMenusOn = 1 - bEnabled;
-    SetMenus(gpPresenter->AddsMenus() ? GetSubMenu(hmnuApp, 0) : hmnuApp, bEnabled);
+    const i32 gameMenuPosition = 0;
+    SetMenus(gpPresenter->AddsMenus() ? GetSubMenu(hmnuApp, gameMenuPosition) : hmnuApp, bEnabled);
 }
 
 static void SetMenus(HMENU menu, i32 enabled)

@@ -286,7 +286,7 @@ CFindFile::CFindFile()
 {
     m_searchHandle = INVALID_HANDLE_VALUE;
     memset(&m_findData, 0, sizeof(m_findData));
-    m_folder[0] = 0;
+    m_folder[0] = '\0';
 }
 
 CFindFile::~CFindFile()
@@ -298,11 +298,11 @@ bool CFindFile::FindFile(const char* sFile)
 {
     Close();
     // The folder part of the pattern, so that names can be tested there.
-    m_folder[0] = 0;
+    m_folder[0] = '\0';
     const char* slash = strrchr(sFile, '\\');
     if (slash && slash - sFile + 1 < static_cast<i32>(sizeof(m_folder))) {
         memcpy(m_folder, sFile, slash - sFile + 1);
-        m_folder[slash - sFile + 1] = 0;
+        m_folder[slash - sFile + 1] = '\0';
     }
     m_searchHandle = FindFirstFileA(sFile, &m_findData);
     if (m_searchHandle == INVALID_HANDLE_VALUE)
@@ -329,7 +329,7 @@ void CFindFile::UseOpenableName()
 {
     if (!gHDOptions.active)
         return;
-    if (m_findData.cAlternateFileName[0] == 0)
+    if (m_findData.cAlternateFileName[0] == '\0')
         return;
     char path[MAX_PATH * 2];
     strcpy(path, m_folder);

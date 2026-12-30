@@ -17,10 +17,11 @@
 const char* HDText(const char* key, const char* english);
 // A number of the language file, 0 when it has none by that name.
 i32 HDTextNumber(const char* key);
-// The Windows code page the texts are written in (1252 for English).
+// The Windows code page the texts are written in (CODE_PAGE_WESTERN for
+// English).
 i32 HDTextCodePage();
-// The Windows code page of the Cyrillic letters.
-enum { CODE_PAGE_CYRILLIC = 1251 };
+// The Windows code pages of the Cyrillic letters and of Western Europe.
+enum { CODE_PAGE_CYRILLIC = 1251, CODE_PAGE_WESTERN = 1252 };
 // Unicode text from a key or the clipboard in that code page. When the
 // page lacks one of the characters the whole text is written in the other
 // page, if that has them all, else with the nearest characters there are.

@@ -22,6 +22,10 @@ static const i32 AUTOMATIC_SCREEN_HEIGHT = kHDFullExtensionsHeight;
 // drawn half as much higher than centred.
 static const i32 BATTLE_STATUS_LINE_HEIGHT = 22;
 
+// Framed popups open this part of the screen up and to the left of the
+// canvas.
+static const i32 POPUP_SHIFT_DIVISOR = 32;
+
 // The taller right-hand panel's extra height.
 static const i32 TALL_PANEL_EXTRA_HEIGHT = 64;
 
@@ -53,8 +57,8 @@ void TScreenGeometry::Compute(i32 screenWidth, i32 screenHeight,
         battleY -= BATTLE_STATUS_LINE_HEIGHT / 2;
     }
     const i32 popupFrame = SCREEN_FRAME_WIDTH;
-    popupX = max(originX - width / 32, min(originX, popupFrame));
-    popupY = max(originY - height / 32, min(originY, popupFrame));
+    popupX = max(originX - width / POPUP_SHIFT_DIVISOR, min(originX, popupFrame));
+    popupY = max(originY - height / POPUP_SHIFT_DIVISOR, min(originY, popupFrame));
 
     // The 800 x 600 screen's map view and its cells grow by the difference;
     // the panel and the bottom bar beside them keep their size.

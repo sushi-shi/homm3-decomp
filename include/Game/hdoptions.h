@@ -57,6 +57,8 @@ enum EGraphicsMode {
     GRAPHICS_MODE_OPENGL_32 = 6,
     GRAPHICS_MODE_COUNT
 };
+// The mode follows from the copy of the game.
+const i32 GRAPHICS_MODE_NOT_CHOSEN = -1;
 
 // Graphics.DD.Scaling: the filter of the resizable 16-bit window.
 enum EWindowScaling {

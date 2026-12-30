@@ -96,7 +96,7 @@ void soundManager::SetMusicVolume()
             char tempName[100];
 
             sprintf(tempName, "combat%02d",
-                    DisplayRandom(1, 4));
+                    DisplayRandom(1, BATTLE_MUSIC_COUNT));
             gpSoundManager->StartMP3(tempName);
         } else {
             SwitchAmbientMusic(giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
@@ -236,7 +236,7 @@ i32 soundManager::Open(i32 newPriority)
             // the setting is lost for the next start. The HD edition's
             // sound library opens without one, so the volume stays.
             if (!gHDOptions.active)
-                gConfig.soundOn = 0;
+                gConfig.soundOn = VOLUME_OFF;
         } else {
             LPDIRECTSOUNDBUFFER buffer = static_cast<LPDIRECTSOUNDBUFFER>(
                 gpSoundManager->ds->lppdsb);
@@ -662,7 +662,8 @@ void launch_sample(const char* sample_name, i32 max_time, i32 channel)
     if (!bInShutDown) {
         InterlockedIncrement(&g_sampleWorkerCount);
         // Without a thread nobody would release the sample.
-        if (static_cast<i32>(_beginthread(waitEndSampleThread, 0, launched)) == -1) {
+        const i32 noThread = -1;
+        if (static_cast<i32>(_beginthread(waitEndSampleThread, 0, launched)) == noThread) {
             ClearMemSample(launched->m_sample2);
             delete launched;
             InterlockedDecrement(&g_sampleWorkerCount);
