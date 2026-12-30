@@ -289,18 +289,13 @@ void savedBattleSlot(const char* slot)
 }
 
 namespace {
-enum StartMode {
-    KeepMode = EngagingResultModeKeep, ManualMode = EngagingResultModeManual,
-    SpellsMode = EngagingResultModeSpells, ConserveMode = EngagingResultModeConserve,
-    MenuMode = EngagingResultModeMenu
-};
 enum QuickChoice {
     KeepQuick = EngagingResultQuickKeep, ShowQuickly = EngagingResultQuickYes, ShowAll = EngagingResultQuickNo
 };
 
 int chooseMode(int mode)
 {
-    if (mode != MenuMode)
+    if (mode != StartModeMenu)
         return mode;
     static int answer = ManualCombat;
     const char* const rows[] = { modText("era.opt.map.quickCombatManual.menu"),
@@ -308,7 +303,7 @@ int chooseMode(int mode)
                                  modText("era.opt.map.quickCombatManaFree.menu") };
     const int selected = askRadio(modText("era.opt.map.quickCombat.menu"), rows, 3, answer);
     answer = selected < 0 ? ManualCombat : selected;
-    return ManualMode + answer;
+    return StartModeManual + answer;
 }
 } // namespace
 
@@ -378,16 +373,16 @@ void BattlePreparation::engage(const hero* left, const hero* right, const armyGr
     e.empty = a && b && (!a->HasCreatures() || !b->HasCreatures());
     e.tutorial = gpGame->is_tutorial;
     e.remote = attacks && defends && (!gpGame->IsLocalHuman(m_attacker) || !gpGame->IsLocalHuman(m_defender));
-    e.preference = ManualMode + settings().quickCombatType;
+    e.preference = StartModeManual + settings().quickCombatType;
     EngagingResult r = {0};
     if (!emit(e, r) || !map.current())
         return;
     if (e.people) {
         const int mode = chooseMode(r.mode);
-        if (mode != KeepMode) {
-            m_chosen = mode != ManualMode;
+        if (mode != StartModeKeep) {
+            m_chosen = mode != StartModeManual;
             gConfig.QuickCombat = m_chosen;
-            gConfig.AutoSpells = m_chosen ? mode == SpellsMode : m_spells;
+            gConfig.AutoSpells = m_chosen ? mode == StartModeSpells : m_spells;
         }
         if (r.quick)
             gConfig.QuickCombat = r.quick == ShowQuickly;

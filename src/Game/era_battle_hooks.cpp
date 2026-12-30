@@ -46,10 +46,10 @@ typedef char CheckOrders[ORDER_AGREES(COMBAT_ACTION_NONE, None) && ORDER_AGREES(
     ORDER_AGREES(COMBAT_ACTION_FIRST_AID_TENT_CURE, Heal) && ORDER_AGREES(COMBAT_ACTION_SKIP_TURN, Skip) &&
     ORDER_AGREES(COMBAT_ACTION_STACK_ABILITY, Ability) ? 1 : -1];
 #undef ORDER_AGREES
-typedef char CheckCasters[int(combatManager::eCasterHero) == SpellCastCasterHero &&
-    int(combatManager::eCasterCreature) == SpellCastCasterCreature &&
-    int(combatManager::eCasterArtifact) == SpellCastCasterArtifact &&
-    int(combatManager::eCasterScroll) == SpellCastCasterScroll ? 1 : -1];
+typedef char CheckCasters[int(combatManager::eCasterHero) == SpellCasterHero &&
+    int(combatManager::eCasterCreature) == SpellCasterCreature &&
+    int(combatManager::eCasterArtifact) == SpellCasterArtifact &&
+    int(combatManager::eCasterScroll) == SpellCasterScroll ? 1 : -1];
 typedef char CheckBlows[int(StrikeOrdinary) == BlowRoleAttack && int(StrikePreemptive) == BlowRolePreempt &&
     int(StrikeCounter) == BlowRoleReply && int(StrikeExtraCounter) == BlowRoleExtra ? 1 : -1];
 
