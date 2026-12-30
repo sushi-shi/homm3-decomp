@@ -50,31 +50,6 @@
 #include <string.h>
 
 namespace Era {
-static void replace(std::string& line, const char* key, const char* value)
-{
-    size_t pos = line.find(key);
-    if (pos != std::string::npos)
-        line.replace(pos, strlen(key), value);
-}
-
-static void show(const army* stack, const char* text, TSpellEffectID effect,
-                 const char* sound = NULL)
-{
-    if (!text[0] || !gpCombatManager || gpCombatManager->IsQuickCombat() || !gpCombatManager->mainWindow)
-        return;
-    std::string line = text;
-    const char* name = stack->GetName();
-    replace(line, "@mon@", name);
-    replace(line, "@halfling@", name);
-    gpCombatManager->mainWindow->combat_message(line.c_str(), true, false);
-    // ES 750 and 995 all use SN:P followed by BM:V.
-    // The animation starts with the sound and never waits for it to finish.
-    if (sound)
-        launch_sample(sound);
-    if (effect != eSpellEffectNone)
-        gpCombatManager->SpellEffect(effect, const_cast<army*>(stack), 100, false);
-}
-
 
 int armor(const army* enemy, const army* target, int defense)
 {

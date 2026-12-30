@@ -51,7 +51,6 @@ public:
 };
 
 int physical(const army& from, const army& target, int base, bool simulated);
-int openingRank(const army& source);
 int spell(const combatManager& board, const hero* caster, const army* from, const army& target,
           int base, bool simulated);
 bool forecastSpell(const combatManager& board, int spell, const army* target, char* text, int limit);
