@@ -15,6 +15,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_creature_bank.h"
 #include "era_bank_rewards.h"
 #include "era_dwelling_types.h"
@@ -34,6 +35,7 @@
 #include "era_window.h"
 #include "era_factions.h"
 #include "era_commanders.h"
+#include "era_garrison.h"
 #include "era_sites.h"
 #include "era_troops.h"
 #include "era_calendar.h"
@@ -62,10 +64,13 @@ namespace Era {
 
 // Fields of TrainerState after the switches.
 enum { ToolChoice=6, ObjectKind, ObjectSubtype, OwnerChoice };
+enum { LastTool=9, Tools };
+enum { SwitchedOff=-1, SwitchedOn=1 };  // 0 before anybody uses the switch
 
 static bool s_trainer;
 static bool s_coordinates;
-// Which of the texts for a refused change applies, or -1 for none.
+// Which of the texts for a refused change applies.
+enum Problem { NoProblem=-1, NotPossible, NoHero, HeroAway };
 static int s_problem;
 // The change worked, but the original plays no sound for it.
 static bool s_quiet;
@@ -77,8 +82,8 @@ void startTrainer(bool active)
     // Inspection preferences live for this session, never in the saved game.
     s_coordinates=active && moduleSetting("development_tiles")>0;
     if (s_trainer) {
-        store(TrainerState,ShowEvents,0);
-        store(TrainerState,Passability,0);
+        store(TrainerState,ShowEvents,false);
+        store(TrainerState,Passability,false);
     }
 }
 
@@ -93,7 +98,7 @@ bool trainingOption(TrainerOption option)
 static int currentTool()
 {
     int tool=read(TrainerState,ToolChoice);
-    return unsigned(tool)<10 ? tool : 9;
+    return unsigned(tool)<Tools ? tool : LastTool;
 }
 
 struct TileView { int object, subtype, hero, city; };
@@ -103,7 +108,7 @@ static TileView inspectTile(const type_point& point)
     NewmapCell* tile=gpGame->get_cell(point);
     // A mobile hero is temporarily absent from the cell. An obscuring
     // hero leaves the subtype in place and retains the underlying type.
-    TileView e={ tile->get_map_object(), tile->objectIndex, -1, -1 };
+    TileView e={ tile->get_map_object(), tile->objectIndex, eHeroNone, -1 };
     if (tile->type==HERO)
         e.hero=tile->extraInfo;
     else if (gpCurPlayer && gpGame->GetCurrHero() && gpGame->GetCurrHero()->get_location()==point)
@@ -205,7 +210,7 @@ void TrainerOverlay::showMapFlags(int x,int y,int left,int top) const
 
 static void allowHeroSpell(combatManager& battle,int side)
 {
-    battle.bSpellsCast[side]=0;
+    battle.bSpellsCast[side]=false;
     if (side==battle.currControl && !battle.IsQuickCombat() && battle.mainWindow &&
         battle.Heroes[side] && battle.Heroes[side]->IsWieldingArtifact(eArtifactSpellbook))
         battle.mainWindow->WidgetClearStatus(TCombatWindow::COMBAT_CAST_SPELL_ID,
@@ -217,7 +222,7 @@ void trainerAfterCast(combatManager& battle)
     if (battle.giNextAction!=COMBAT_ACTION_CAST_SPELL || !trainingOption(Multicast))
         return;
     const int side=battle.currControl;
-    if (unsigned(side)<2 && battle.IsLocalHuman[side] && !battle.IsHuman[1-side])
+    if (unsigned(side)<combatManager::NUM_SIDES && battle.IsLocalHuman[side] && !battle.IsHuman[1-side])
         allowHeroSpell(battle,side);
 }
 
@@ -228,7 +233,7 @@ static bool isMachine(int id)
 
 static bool battleAction(const EditDialogResult& change,bool draw)
 {
-    if (!gpCombatManager || unsigned(gpCombatManager->currControl)>=2)
+    if (!gpCombatManager || unsigned(gpCombatManager->currControl)>=combatManager::NUM_SIDES)
         return false;
     combatManager& b=*gpCombatManager;
     int side=b.currControl;
@@ -255,7 +260,7 @@ static bool battleAction(const EditDialogResult& change,bool draw)
             if (target.armyType>eCreatureNone && target.numTroops>0 && !isMachine(target.armyType))
                 target.Damage(2000000000);
         }
-        b.PowEffect(eSpellEffectNone,1);
+        b.PowEffect(eSpellEffectNone,true);
         return true;
     }
     }
@@ -279,7 +284,7 @@ static const char* entryName(int command,int id,bool plural)
             return NULL;
         return akArtifactTraits[id].m_name;
     case EditScroll: case EditSpells:
-        return id<70 ? akSpellTraits[id].m_name : NULL;
+        return id<kNumSpells ? akSpellTraits[id].m_name : NULL;
     case EditSkills:
         return id<kNumSecSkills ? akSSkillTraits[id].m_name : NULL;
     }
@@ -311,6 +316,9 @@ static int identify(int command,const char* text)
     return -1;
 }
 
+// A Commander has six skills with ranks up to five and as many places for gear.
+enum { MagicPower=4, MostPower=5 };
+
 static bool trainCommander(hero* h,const EditDialogResult& r)
 {
     Commander c;
@@ -319,14 +327,14 @@ static bool trainCommander(hero* h,const EditDialogResult& r)
     int v=r.value;
     switch (r.command) {
     case EditCommander:
-        if (v!=1 && !(v==2 && c.status==1))
+        if (v!=CommanderStatusAlive && !(v==CommanderStatusDead && c.status==CommanderStatusAlive))
             return false;
         c.status=v;
         break;
     case EditCommandClass:
-        if (unsigned(v)>8)
+        if (unsigned(v)>eTownConflux)
             return false;
-        c.status=1;
+        c.status=CommanderStatusAlive;
         c.faction=v;
         break;
     case EditCommandLevel:
@@ -335,20 +343,22 @@ static bool trainCommander(hero* h,const EditDialogResult& r)
         c.experience=hero::GetExperience(v);
         break;
     case EditCommandPower:
-        if (unsigned(r.index)>=6 || unsigned(v)>5)
+        if (unsigned(r.index)>=CommanderSkills || unsigned(v)>MostPower)
             return false;
         // The arrows adjust S4 and S6 by the same step. Alt and
         // the wheel set both absolutely (trainer.erm 2905, 3572).
-        if (r.index==4)
-            c.resistanceRank = r.mode==EditDialogResultModeSet ? v : max(0,min(5,c.resistanceRank+v-c.skills[4]));
+        if (r.index==MagicPower)
+            c.resistanceRank = r.mode==EditDialogResultModeSet ? v :
+                max(0,min(int(MostPower),c.resistanceRank+v-c.skills[MagicPower]));
         c.skills[r.index]=v;
         break;
     case EditCommandGear:
         // The object is the item, 0 for none, and the amount its victories.
-        if (unsigned(r.index)>=6 || (r.object && (r.object<146 || r.object>155)))
+        if (unsigned(r.index)>=CommanderSkills ||
+            (r.object && (r.object<eArtifactAxeOfSmashing || r.object>155)))
             return false;
-        c.equipment[r.index]=r.object ? r.object : -1;
-        c.battles[r.index]=min(32767,r.amount);
+        c.equipment[r.index]=r.object ? r.object : eArtifactNone;
+        c.battles[r.index]=min(SHRT_MAX,r.amount);
         break;
     default:
         return false;
@@ -361,36 +371,39 @@ static bool trainCommander(hero* h,const EditDialogResult& r)
 // era/rules/battle/troop_training.luau: what a creature needs for a rank from
 // 0 to 10, and for 11 the most that it can hold.
 static const char s_points[]="ranks.experience";
+enum { HighestRank=10, FullRank };
 
 static int rankNeeds(int unit,int rank)
 {
     static const int steps[]={0,1000,2000,3200,4600,6200,8000,10000,12200,14700,17500};
     static const int reserve[]={12250,21000,26250,28000,26250,21000,12250,14700};
     const bool elite=(unit>=eCreatureAzureDragon && unit<=eCreatureRustDragon) || unit==eCreatureDracolich ||
-        (unit>=eCreatureSupremeArchangel && unit<=eCreatureSacredPhoenix) || (unitAvailable(unit) && unit>=160 && unit<=163);
+        (unit>=eCreatureSupremeArchangel && unit<=eCreatureSacredPhoenix) ||
+        (unitAvailable(unit) && unit>=eCreatureEmissaryOfWar && unit<=eCreatureEmissaryOfLore);
     const int level=akCreatureTypeTraits[unit].level;
     const int tier=elite ? 8 : unsigned(level)<7 ? level+1 : 7;
-    const int limit=elite ? 147000 : tier*steps[10];
-    return rank>10 ? limit+reserve[tier-1] : int(__int64(steps[rank])*limit/steps[10]);
+    const int limit=elite ? 147000 : tier*steps[HighestRank];
+    return rank>HighestRank ? limit+reserve[tier-1] : int(__int64(steps[rank])*limit/steps[HighestRank]);
 }
 
 static int rankAt(int unit,int points)
 {
     int rank=0;
-    while (rank<11 && points>=rankNeeds(unit,rank+1))
+    while (rank<FullRank && points>=rankNeeds(unit,rank+1))
         ++rank;
     return rank;
 }
 
 static int trainedPlace(const armyGroup& group,int slot)
 {
-    return unsigned(slot)<7 && group.numTroops[slot]>0 && unitAvailable(group.armies[slot]) ? Troops::place(group,slot) : -1;
+    return unsigned(slot)<armyGroup::ARMY_GROUP_SLOT_COUNT && group.numTroops[slot]>0 &&
+        unitAvailable(group.armies[slot]) ? Troops::place(group,slot) : -1;
 }
 
 int training(const armyGroup& group,int slot,int& maximum)
 {
     const int place=trainedPlace(group,slot);
-    maximum=place<0 ? 0 : rankNeeds(group.armies[slot],11);
+    maximum=place<0 ? 0 : rankNeeds(group.armies[slot],FullRank);
     return place<0 ? 0 : Troops::get(place,s_points);
 }
 
@@ -400,16 +413,16 @@ bool editTraining(hero* who,int slot,int value,bool ranks,bool assign,bool& chan
     static const Store::Share average={Store::ShareAverage,0,75};
     changedRank=false;
     bool changed=false;
-    for (int i=0;who && i<7;++i) {
+    for (int i=0;who && i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i) {
         const int place=slot<0 || slot==i ? trainedPlace(who->heroArmy,i) : -1;
         if (place<0)
             continue;
         const int unit=who->heroArmy.armies[i], points=Troops::get(place,s_points), old=rankAt(unit,points);
-        const int rank=max(0,min(11,value+(assign ? 0 : old)));
+        const int rank=max(0,min(int(FullRank),value+(assign ? 0 : old)));
         const __int64 next=ranks ? rankNeeds(unit,rank) : assign ? __int64(value) : __int64(points)+value;
         changedRank=changedRank || (ranks && rank!=old);
         Store::share(s_points,average);
-        const __int64 most=rankNeeds(unit,11);
+        const __int64 most=rankNeeds(unit,FullRank);
         const __int64 kept=next<0 ? 0 : next>most ? most : next;
         Troops::set(place,s_points,int(kept));
         changed=true;
@@ -418,16 +431,17 @@ bool editTraining(hero* who,int slot,int value,bool ranks,bool assign,bool& chan
 }
 
 // The record belongs to the rules, see era/rules/heroes/henchmen.luau.
+enum { HenchUnit, HenchStatus, HenchExperience, HenchBanner };
 static const char* const s_hench[]={"henchman.unit","henchman.status","henchman.experience","henchman.banner"};
 
 static bool henchState(int id,Henchman& n)
 {
     if (!providerId("henchmen"))
         return false;
-    n.unit=Store::get(s_hench[0],Store::ScopeCareer,id)-1;
-    n.status=Store::get(s_hench[1],Store::ScopeCareer,id);
-    n.experience=Store::get(s_hench[2],Store::ScopeCareer,id);
-    n.banner=Store::get(s_hench[3],Store::ScopeCareer,id)-1;
+    n.unit=Store::get(s_hench[HenchUnit],Store::ScopeCareer,id)-1;
+    n.status=Store::get(s_hench[HenchStatus],Store::ScopeCareer,id);
+    n.experience=Store::get(s_hench[HenchExperience],Store::ScopeCareer,id);
+    n.banner=Store::get(s_hench[HenchBanner],Store::ScopeCareer,id)-1;
     n.stackXP=Store::get("henchman.training",Store::ScopeHero,id);
     return true;
 }
@@ -440,10 +454,10 @@ static bool trainHench(hero* h,const EditDialogResult& r)
     if (r.command==EditHenchUnit) {
         if (!unitAvailable(r.value))
             return false;
-        Store::set(s_hench[0],Store::ScopeCareer,h->id,r.value+1);
-        Store::set(s_hench[1],Store::ScopeCareer,h->id,HenchmanStatusActive);
+        Store::set(s_hench[HenchUnit],Store::ScopeCareer,h->id,r.value+1);
+        Store::set(s_hench[HenchStatus],Store::ScopeCareer,h->id,HenchmanStatusActive);
     } else
-        Store::set(s_hench[2],Store::ScopeCareer,h->id,r.value);
+        Store::set(s_hench[HenchExperience],Store::ScopeCareer,h->id,r.value);
     return true;
 }
 
@@ -476,17 +490,19 @@ static void giveBook(hero* h)
         h->GiveArtifact(type_artifact(eArtifactSpellbook),false,false);
 }
 
+enum { AllPages=-1, PagePlaces=18 };
+
 // trainer.erm 639-705. A page has 18 places. Free places repeat Magic Arrow
 // and Visions; Titan's Lightning Bolt closes the page of Air.
 static int trainerSpell(int page,int place)
 {
     static const TSpellSchool schools[]={eSchoolAir,eSchoolFire,eSchoolWater,eSchoolEarth};
     int count=0;
-    for (int i=0;i<70;++i)
+    for (int i=0;i<kNumSpells;++i)
         if (i!=eSpellTitansLightningBolt && i!=eSpellMagicBolt && i!=eSpellIdentify &&
             akSpellTraits[i].m_school==schools[page] && count++==place)
             return i;
-    if (!page && place==17)
+    if (!page && place==PagePlaces-1)
         return eSpellTitansLightningBolt;
     return (place-count+page%2)%2 ? eSpellIdentify : eSpellMagicBolt;
 }
@@ -494,7 +510,7 @@ static int trainerSpell(int page,int place)
 static bool onPage(int page,int spell)
 {
     if (spell!=eSpellTitansLightningBolt)
-        for (int place=0;place<18;++place)
+        for (int place=0;place<PagePlaces;++place)
             if (trainerSpell(page,place)==spell)
                 return true;
     return false;
@@ -505,7 +521,7 @@ static void spells(hero* h,int page,bool learn)
     if (learn)
         giveBook(h);
     bool changed=false;
-    for (int i=0;i<70;++i)
+    for (int i=0;i<kNumSpells;++i)
         if (page>=0 ? onPage(page,i) : !learn || i!=eSpellTitansLightningBolt) {
             changed=changed || h->is_in_spellbook(SpellID(i))!=learn;
             if (learn)
@@ -593,7 +609,7 @@ static void hideMap(int player)
 static bool supplies(hero* h,int player,bool full)
 {
     if (h) {
-        for (int j=0;j<7;++j) {
+        for (int j=0;j<armyGroup::ARMY_GROUP_SLOT_COUNT;++j) {
             if (!full && h->heroArmy.armies[j]!=eCreatureNone)
                 h->heroArmy.Dismiss(j);
             else if (full && (h->heroArmy.armies[j]==eCreatureNone || h->heroArmy.numTroops[j]<=0))
@@ -602,7 +618,7 @@ static bool supplies(hero* h,int player,bool full)
         h->currMobility=full ? 1000000 : 0;
         h->mana=full ? 10000 : 0;
         h->flightLevel=full ? eMasteryExpert : eMasteryInvalid;
-        spells(h,-1,full);
+        spells(h,AllPages,full);
         if (!full && h->IsWieldingArtifact(eArtifactSpellbook)) {
             h->remove_artifact(eArtifactSlotSpellbook);
             h->add_to_backpack(type_artifact(eArtifactSpellbook));
@@ -625,12 +641,12 @@ static bool supplies(hero* h,int player,bool full)
 // lower levels, and the heroes of others, only get the numbers.
 static bool changeLevel(hero* h,const EditDialogResult& r,bool ask)
 {
-    int before=h->Level,normal=min(int(r.level),74);
+    int before=h->Level,normal=min(int(r.level),int(HighestLevel));
     bool own=h->playerOwner==giCurPlayer;
     if (own && normal>before)
         h->GiveExperience(hero::GetExperience(normal)-h->experience,ask,false);
     if (!own || r.level>normal || r.level<before) {
-        h->experience=r.level<=74 ? hero::GetExperience(r.level) : r.amount;
+        h->experience=r.level<=HighestLevel ? hero::GetExperience(r.level) : r.amount;
         h->Level=short(r.level);
     }
     return true;
@@ -642,17 +658,17 @@ static bool restart(hero* h)
     h->experience=0;
     h->Level=1;
     for (int skill=0;skill<kNumSecSkills;++skill)
-        setRank(h,skill,0);
+        setRank(h,skill,eMasteryNone);
     Undressed bare(h);
-    for (int i=0;i<4;++i)
-        h->SetPrimarySkill(i,i<2 ? 0 : 1);
+    for (int i=0;i<kNumPrimarySkills;++i)
+        h->SetPrimarySkill(i,i<ePriSkillPower ? 0 : 1);
     return true;
 }
 
 static bool changeStack(hero* h,const EditDialogResult& r)
 {
     armyGroup& group=h->heroArmy;
-    if (unsigned(r.index)>=7 || group.armies[r.index]==eCreatureNone)
+    if (unsigned(r.index)>=armyGroup::ARMY_GROUP_SLOT_COUNT || group.armies[r.index]==eCreatureNone)
         return false;
     if (r.value<=0)
         group.Dismiss(r.index);
@@ -669,23 +685,23 @@ static bool creatures(hero* h,const EditDialogResult& r,bool ask)
     armyGroup& group=h->heroArmy;
     int i;
     if (r.mode==EditDialogResultModeRemove) {
-        for (i=0;i<7;++i)
+        for (i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i)
             if (group.armies[i]==r.index)
                 group.Dismiss(i);
         return true;
     }
     if (!unitAvailable(r.index) && !isMachine(r.index))
         return false;
-    for (i=0;i<7;++i)
+    for (i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i)
         if (group.armies[i]==r.index && group.numTroops[i]>INT_MAX-r.value)
             return false;
-    if (group.Add(TCreatureType(r.index),r.value,-1))
+    if (group.Add(TCreatureType(r.index),r.value,NoSlot))
         return true;
     if (!ask)
         return false;
     do_monster_join_dialog(h,TCreatureType(r.index),r.value);
     s_quiet=true;
-    for (i=0;i<7;++i)
+    for (i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i)
         if (group.armies[i]==r.index || group.armies[i]==eCreatureNone)
             s_quiet=false;
     return true;
@@ -711,7 +727,7 @@ static bool artifacts(hero* h,const EditDialogResult& r,bool ask)
         h->GiveArtifact(type_artifact(TArtifact(r.index)),false,false);
     if (r.amount==1 && ask)
         NormalDialog(akArtifactTraits[r.index].m_description,NORMAL_DIALOG_DEFAULT,-1,-1,
-                     RES_ARTIFACT,r.index,-1,0,-1,0,-1,0);
+                     RES_ARTIFACT,r.index,const_no_resource,0,NORMAL_DIALOG_NO_SPECIAL,0,const_no_resource,0);
     return true;
 }
 
@@ -729,10 +745,10 @@ static bool skills(hero* h,const EditDialogResult& r)
 
 static bool primary(hero* h,const EditDialogResult& r)
 {
-    for (int i=0;i<4;++i)
-        if (r.index==4 || r.index==i) {
+    for (int i=0;i<kNumPrimarySkills;++i)
+        if (r.index==AllPrimary || r.index==i) {
             int value=r.value+(r.mode==EditDialogResultModeAdd ? h->GetStoredPrimarySkill(i) : 0);
-            h->SetPrimarySkill(i,max(i<2 ? 0 : 1,min(primaryCap(),value)));
+            h->SetPrimarySkill(i,max(i<ePriSkillPower ? 0 : 1,min(primaryCap(),value)));
         }
     return true;
 }
@@ -761,7 +777,7 @@ static bool isMill(int object)
 
 static bool changeOwner(NewmapCell* tile,int owner)
 {
-    if (owner < -1 || owner>=kNumPlayers)
+    if (owner < NO_PLAYER || owner>=kNumPlayers)
         return false;
     int id=tile->get_map_extraInfo();
     if (tile->type==HERO) {
@@ -857,7 +873,7 @@ static void insertGuardedSite(const type_point& corner,const CObjectType& shape,
         gpGame->InsertObject(corner.x,corner.y,corner.z,shape.Type,shape.Extra,id);
         return;
     }
-    model.m_mapTypeId=-1;
+    model.m_mapTypeId=TMapObjectIndex::absent;
     for (int i=0;i<map.ObjectTypes.size();++i) {
         const CObjectType& old=map.ObjectTypes[i];
         if (old.Type==model.Type && old.Extra==model.Extra && old.ImageName==model.ImageName) {
@@ -897,6 +913,9 @@ static std::string townName(int faction)
     return std::string(type && *type ? type : "Town")+number;
 }
 
+enum { NoBank=-1 };
+enum { PlainChest=0, DeedChest=5 };     // subtypes, the second one of WoG
+
 // UN:I (AddStrObject in WoG's common.cpp), which asks nobody whether the cells
 // are free. The clicked cell is the bottom right corner (@) of the object, and
 // the records keep the cell that heroes enter (+).
@@ -906,14 +925,14 @@ static bool place(const type_point& corner,int kind,int subtype)
 {
     if (kind==RANDOM_RESOURCE) {
         kind=RESOURCE;
-        subtype=Random(0,NUM_RESOURCES-1);
+        subtype=Random(WOOD,NUM_RESOURCES-1);
     }
     if (kind==HOLY_GRAIL) {
         gpGame->ultimateX=corner.x;
         gpGame->ultimateY=corner.y;
         gpGame->ultimateZ=corner.z;
         gpGame->ultimateRadius=0;
-        gpGame->ultimateValid=1;
+        gpGame->ultimateValid=true;
         return true;
     }
     // The second number of these is the skill, the owner or the spell.
@@ -942,7 +961,7 @@ static bool place(const type_point& corner,int kind,int subtype)
 
     ExtraInfoUnion data;
     data.extraInfo=0;
-    int bank=-1;
+    int bank=NoBank;
     switch (kind) {
     case ARTIFACT:
         if (unsigned(subtype)>=kNumArtifactTypes || !akArtifactTraits[subtype].m_name ||
@@ -964,7 +983,7 @@ static bool place(const type_point& corner,int kind,int subtype)
             return false;
         data.monster_info.qty=5;
         data.monster_info.disposition=10;
-        data.monster_info.never_flee=1;
+        data.monster_info.never_flee=true;
         break;
     case WITCH_HUT:
         if (unsigned(subtype)>=kNumSecSkills)
@@ -972,7 +991,7 @@ static bool place(const type_point& corner,int kind,int subtype)
         data.set_witch_skill(TSecondarySkill(subtype));
         break;
     case SHIPYARD:
-        if (subtype<-1 || subtype>=kNumPlayers)
+        if (subtype<NO_PLAYER || subtype>=kNumPlayers)
             return false;
         data.shipyard_info.owner=subtype;
         data.shipyard_info.boatX=corner.x+1;
@@ -983,7 +1002,7 @@ static bool place(const type_point& corner,int kind,int subtype)
         if (!found || gpGame->get_cell(gate)->is_trigger)
             return false;
         // WoG reserves other subtypes for scripted encounters.
-        if (subtype==0)
+        if (subtype==PlainChest)
             RandomizeTreasure(&data,true);
         break;
     case PRISON: {
@@ -997,8 +1016,8 @@ static bool place(const type_point& corner,int kind,int subtype)
     }
     case TOWN:
         if (!found || gpGame->get_cell(gate)->is_trigger ||
-            unsigned(subtype)>=kNumTownTypes || gpGame->townPool.size()>=48 ||
-            gpGame->townPool.capacity()<48)
+            unsigned(subtype)>=kNumTownTypes || gpGame->townPool.size()>=MAX_TOWNS_ON_MAP ||
+            gpGame->townPool.capacity()<MAX_TOWNS_ON_MAP)
             return false;
         data.extraInfo=gpGame->townPool.size();
         break;
@@ -1012,7 +1031,7 @@ static bool place(const type_point& corner,int kind,int subtype)
         site.mapX=gate.x;
         site.mapY=gate.y;
         site.mapZ=gate.z;
-        site.Initialize(-1);
+        site.Initialize(NO_PLAYER);
         // A dwelling that stood here before keeps its record at the first cell.
         for (i=0;i<gpGame->generatorPool.size();++i) {
             generator& old=gpGame->generatorPool[i];
@@ -1043,7 +1062,7 @@ static bool place(const type_point& corner,int kind,int subtype)
             // TAbandonedMine's default pool excludes wood. start_map guards
             // the entrance until its first capture.
             source.type=char(Random(MERCURY,GOLD));
-            source.is_abandoned=1;
+            source.is_abandoned=true;
             source.m_guards.Add(eCreatureTroglodyte,Random(100,200),0);
         } else
             source.type=char(subtype);
@@ -1056,16 +1075,16 @@ static bool place(const type_point& corner,int kind,int subtype)
     }
     case GARRISON: case GARRISON2: {
         if (!found || gpGame->garrisonPool.size()>=USHRT_MAX || gpGame->get_cell(gate)->is_trigger ||
-            unsigned(subtype)>(kind==GARRISON ? 3 : 1))
+            unsigned(subtype)>(kind==GARRISON ? int(UprightAntiMagicGate) : int(GARRISON_ANTI_MAGIC)))
             return false;
         const int before=map.Objects.size();
         insertGuardedSite(corner,*shape,gpGame->garrisonPool.size());
         if (before==map.Objects.size())
             return false;
         garrison guard;
-        guard.playerOwner=-1;
+        guard.playerOwner=NO_PLAYER;
         guard.garrisonArmy.Initialize();
-        guard.m_removableTroops=1;
+        guard.m_removableTroops=true;
         guard.mapX=gate.x;
         guard.mapY=gate.y;
         guard.mapZ=gate.z;
@@ -1102,7 +1121,7 @@ static bool place(const type_point& corner,int kind,int subtype)
         box.Guardians.Initialize();
         box.Creatures.Initialize();
         data.event_info.set_index(map.BlackBoxList.size());
-        data.event_info.allow_player=0xff;
+        data.event_info.allow_player=ALL_PLAYERS_MASK;
         map.BlackBoxList.push_back(box);
         break;
     }
@@ -1113,7 +1132,7 @@ static bool place(const type_point& corner,int kind,int subtype)
     if (!setUpPlaced(bank<0 ? kind : CREATURE_BANK,data))
         return false;
     const int object=map.Objects.size();
-    gpGame->InsertObject(corner.x,corner.y,corner.z,TAdventureObjectType(kind),look,bank<0 ? data.extraInfo : -1);
+    gpGame->InsertObject(corner.x,corner.y,corner.z,TAdventureObjectType(kind),look,bank<0 ? data.extraInfo : NotSet);
     if (bank>=0) {
         if (object==map.Objects.size())
             return false;
@@ -1138,19 +1157,19 @@ static bool place(const type_point& corner,int kind,int subtype)
         // A neutral town with a fort, the usual buildings and troops.
         TownExtra setup;
         setup.m_mapIdentifier=0;
-        setup.playerOwner=-1;
-        setup.bCustomBuildings=setup.bCustomArmies=setup.bIsGrouped=0;
-        setup.bCustomName=1;
+        setup.playerOwner=NO_PLAYER;
+        setup.bCustomBuildings=setup.bCustomArmies=setup.bIsGrouped=false;
+        setup.bCustomName=true;
         setup.cName=townName(subtype);
         setup.BuildingBuiltMask=setup.BuildingDisabledMask=0;
-        setup.HasFort=1;
+        setup.HasFort=true;
         setup.townArmy.Initialize();
         setup.townType=TTownType(subtype);
         addTown(gate,setup);
     } else if (kind==UNIVERSITY) {
         gpGame->openUniversity(map.cell(gate.x,gate.y,gate.z));
     } else if (kind==BOAT) {
-        gpGame->CreateBoat(gate.x,gate.y,gate.z,-1,true,char(subtype));
+        gpGame->CreateBoat(gate.x,gate.y,gate.z,NO_PLAYER,true,char(subtype));
     }
     gpGame->SetupAdjacentMons();
     return true;
@@ -1190,10 +1209,11 @@ static bool roomFor(const type_point& point,int kind,int subtype)
             return false;
         break;
     case ARTIFACT:
-        if (unsigned(subtype)>=kNumArtifactTypes || subtype==144 || subtype==145)
+        if (unsigned(subtype)>=kNumArtifactTypes || subtype==144 ||
+            subtype==145)
             return false;
         break;
-    case SPELL_SCROLL: if (unsigned(subtype)>=70) return false; break;
+    case SPELL_SCROLL: if (unsigned(subtype)>=kNumSpells) return false; break;
     case WITCH_HUT: if (unsigned(subtype)>=kNumSecSkills) return false; break;
     case SHIPYARD: case LIGHTHOUSE: if (subtype!=giCurPlayer) return false; break;
     case TOWN: case CREATURE_GENERATOR_1: case CREATURE_GENERATOR_4: case MINE: case ABANDONED_MINE:
@@ -1234,10 +1254,10 @@ bool canEditTile(const type_point& point,const EditDialogResult& change)
         !(GetMapExtra(point)&(1<<giCurPlayer)))
         return false;
     NewmapCell* cell=gpGame->get_cell(point);
-    if (change.index==4)
+    if (change.index==PlaceObject)
         return roomFor(point,change.object,change.subtype);
     hero* active=gpGame->GetCurrHero();
-    if (change.index==1)
+    if (change.index==JumpHere)
         return active && active->playerOwner==giCurPlayer && !(active->flags & hero::HERO_FLAG_IN_BOAT) &&
                cell->GroundSet<eTerrainWater && !cell->is_trigger && !cell->IsBlocked && cell->Passable;
     type_point p=point;
@@ -1245,7 +1265,7 @@ bool canEditTile(const type_point& point,const EditDialogResult& change)
     if (!(GetMapExtra(p)&(1<<giCurPlayer)) || !gate->is_trigger || gate->type==BOAT ||
         (gate->type==HERO && gpGame->GetHero(gate->GetHeroId())->playerOwner!=giCurPlayer))
         return false;
-    if (change.index==5 || change.index==6)
+    if (change.index==CloseEvent || change.index==OpenEvent)
         return gate->get_map_object()==EVENT;
     if (gate->type==HERO || (active && active->get_location()==p))
         return false;
@@ -1253,8 +1273,8 @@ bool canEditTile(const type_point& point,const EditDialogResult& change)
     const int owner=mill ? harvestOwner(gate) : GetFlaggedObjectOwner(gate);
     if (owner!=NO_PLAYER && owner!=giCurPlayer)
         return false;
-    if (change.index==2) {
-        if (change.value!=(owner==giCurPlayer ? 8 : giCurPlayer))
+    if (change.index==ChangeOwner) {
+        if (change.value!=(owner==giCurPlayer ? int(NeutralOwner) : giCurPlayer))
             return false;
         switch (gate->type) {
         case TOWN: case LIGHTHOUSE: case MINE: case CREATURE_GENERATOR_1: case CREATURE_GENERATOR_4:
@@ -1265,7 +1285,7 @@ bool canEditTile(const type_point& point,const EditDialogResult& change)
     }
     // A town, mine or dwelling owns live arrays and may be the target
     // of a quest. Only ordinary removable encounters may be erased.
-    if (change.index!=3)
+    if (change.index!=EraseObject)
         return false;
     switch (gate->type) {
     case ARTIFACT: case RESOURCE: case SPELL_SCROLL: case TREASURE_CHEST: case MONSTER:
@@ -1276,24 +1296,26 @@ bool canEditTile(const type_point& point,const EditDialogResult& change)
     }
 }
 
+enum { ActiveHeroJumps=1 };     // otherwise the one that the text names
+
 // trainer.erm 4065. The hero lands on the clicked cell itself.
 static bool teleport(const type_point& p,const EditDialogResult& r,bool ask)
 {
     NewmapCell* tile=gpGame->get_cell(p);
     if (tile->is_trigger && (tile->type==HERO || tile->type==PRISON))
         return true;
-    if (tile->type==TREASURE_CHEST && tile->objectIndex==5)
+    if (tile->type==TREASURE_CHEST && tile->objectIndex==DeedChest)
         return true;
     hero* who=activeHero(giCurPlayer,false);
-    s_problem=1;
-    if (r.value!=1 && r.target[0]) {
-        s_problem=0;
+    s_problem=NoHero;
+    if (r.value!=ActiveHeroJumps && r.target[0]) {
+        s_problem=NotPossible;
         int id=identify(EditSelectHero,r.target);
         who=id<0 ? NULL : gpGame->GetHero(THeroID(id));
     }
     if (!who || !gpAdvManager)
         return false;
-    s_problem=2;
+    s_problem=HeroAway;
     if (who->playerOwner<0 || !standsOnMap(who))
         return false;
     town* destination=NULL;
@@ -1340,12 +1362,12 @@ static bool erase(NewmapCell* tile,const type_point& p)
         !(gpGame->obeliskPool[tile->extraInfo] & (1<<giCurPlayer))))
         return true;
     if (tile->type==HERO)
-        return changeOwner(tile,-1);
+        return changeOwner(tile,NO_PLAYER);
     if (tile->type==TOWN)
-        changeOwner(tile,-1);
+        changeOwner(tile,NO_PLAYER);
     // UN:O removes the object without a visit. Mixed Neutrals keeps
     // the square's marker until a hero clears a stack there.
-    const int prisoner=tile->type==PRISON ? int(tile->GetHeroId()) : -1;
+    const int prisoner=tile->type==PRISON ? int(tile->GetHeroId()) : eHeroNone;
     gpAdvManager->EraseObj(tile,p,true);
     if (unsigned(prisoner)<eHeroSirMullich && tile->type!=PRISON &&
         gpGame->heroAllocInfo[prisoner]==hero::HERO_AVAILABILITY_PRISON &&
@@ -1369,25 +1391,26 @@ static bool scan(const type_point* point,const EditDialogResult& r,bool ask)
     hero* guest=tile->type==HERO ? gpGame->GetHero(tile->GetHeroId()) : NULL;
     int id=tile->get_map_extraInfo();
     switch (r.index) {
-    case 1:
+    case JumpHere:
         return teleport(*point,r,ask);
-    case 2: case 3: {
-        const bool done=r.index==2 ? changeOwner(tile,r.value==8 ? -1 : r.value) : erase(tile,p);
-        if (done && r.index==2)
+    case ChangeOwner: case EraseObject: {
+        const bool done=r.index==ChangeOwner ? changeOwner(tile,r.value==NeutralOwner ? NO_PLAYER : r.value) :
+            erase(tile,p);
+        if (done && r.index==ChangeOwner)
             store(TrainerState,OwnerChoice,r.value+1);
         // Both ways of killing a hero show the place after HE:K (3933, 4221).
-        if (done && ask && guest && (r.index==3 || r.value==8) && gpAdvManager)
+        if (done && ask && guest && (r.index==EraseObject || r.value==NeutralOwner) && gpAdvManager)
             gpAdvManager->showPlace(p,10);
         return done;
     }
-    case 4: {
+    case PlaceObject: {
         bool again=!strcmp(r.target,".");
         // Grass hills until something else is placed (3791).
         int before=read(TrainerState,ObjectKind);
-        int kind=again ? (before ? before : 208) : r.object;
+        int kind=again ? (before ? before : int(TERRAIN_GRASS_HILLS)) : r.object;
         int subtype=again ? read(TrainerState,ObjectSubtype) : r.subtype;
-        if (kind==TOWN && gpGame->townPool.size()>=48) {
-            s_problem=0;
+        if (kind==TOWN && gpGame->townPool.size()>=MAX_TOWNS_ON_MAP) {
+            s_problem=NotPossible;
             return false;
         }
         if (!place(*point,kind,subtype))
@@ -1396,14 +1419,14 @@ static bool scan(const type_point* point,const EditDialogResult& r,bool ask)
         store(TrainerState,ObjectSubtype,subtype);
         return true;
     }
-    case 5: case 6: {
+    case CloseEvent: case OpenEvent: {
         if (tile->get_map_object()!=EVENT || unsigned(giCurPlayer)>=kNumPlayers) {
             s_quiet=true;
             return true;
         }
         if (guest)
             guest->restore_cell();
-        if (r.index==6)
+        if (r.index==OpenEvent)
             tile->event_info.allow_player|=1<<giCurPlayer;
         else
             tile->event_info.allow_player&=~(1<<giCurPlayer);
@@ -1411,11 +1434,11 @@ static bool scan(const type_point* point,const EditDialogResult& r,bool ask)
             guest->obscure_cell();
         return true;
     }
-    case 7: case 8:
+    case BuildAll: case RazeAll:
         s_quiet=tile->get_map_object()!=TOWN || unsigned(id)>=gpGame->townPool.size();
         if (!s_quiet) {
             town& city=*gpGame->GetTown(id);
-            editBuildings(city,r.index==7);
+            editBuildings(city,r.index==BuildAll);
             city.destroy_extra_capitol();
         }
         return true;
@@ -1429,11 +1452,11 @@ static bool toggleOption(TrainerOption option,bool draw=false)
     if (option==Coordinates)
         s_coordinates=enable;
     else
-        store(TrainerState,option,enable ? 1 : -1);
+        store(TrainerState,option,enable ? SwitchedOn : SwitchedOff);
     if (option==Builder && enable) {
         for (int i=0;i<gpGame->townPool.size();++i)
             if (gpGame->townPool[i].playerOwner==giCurPlayer)
-                gpGame->townPool[i].builtThisTurn=0;
+                gpGame->townPool[i].builtThisTurn=false;
         // The F6 chooser opens again before the final map redraw. Update
         // the town portraits behind it first (trainer.erm 4523, 4582).
         if (draw)
@@ -1449,7 +1472,7 @@ static bool heroScreen(hero* h,bool ask)
         return true;
     char owner=h->playerOwner;
     h->playerOwner=char(giCurPlayer);
-    HeroView(h->id,1,1,false);
+    HeroView(h->id,true,true,false);
     h->playerOwner=owner;
     return true;
 }
@@ -1459,7 +1482,7 @@ bool trainerAction(hero* who,town*,const type_point* point,const EditDialogResul
     if (!s_trainer || !localDevelopment() || (who && who->playerOwner!=gpGame->GetLocalPlayerGamePos()) ||
         (owner>=0 && owner!=gpGame->GetLocalPlayerGamePos()))
         return false;
-    s_problem=-1;
+    s_problem=NoProblem;
     s_quiet=false;
     int player=who ? int(who->playerOwner) : owner>=0 ? owner : giCurPlayer;
     switch (r.command) {
@@ -1471,14 +1494,14 @@ bool trainerAction(hero* who,town*,const type_point* point,const EditDialogResul
     case EditFastBuild: return toggleOption(Builder,ask);
     case EditScanner: return toggleOption(Scanner);
     case EditChooseTool:
-        if (unsigned(r.index)>9)
+        if (unsigned(r.index)>LastTool)
             return false;
         store(TrainerState,ToolChoice,r.index);
         return true;
     case EditMap:
         return point && canEditTile(*point,r) && scan(point,r,ask);
     case EditDay:
-        if (!r.month || unsigned(r.week-1)>=4 || unsigned(r.day-1)>=7)
+        if (!r.month || unsigned(r.week-1)>=WEEKS_PER_MONTH || unsigned(r.day-1)>=DAYS_PER_WEEK)
             return false;
         gpGame->month=(unsigned short)(r.month);
         gpGame->week=(unsigned short)(r.week);
@@ -1489,7 +1512,7 @@ bool trainerAction(hero* who,town*,const type_point* point,const EditDialogResul
     case EditLimit: case EditReset:
         return supplies(who,player,r.command==EditLimit);
     case EditResources:
-        if (unsigned(player)>=kNumPlayers || unsigned(r.index)>=8)
+        if (unsigned(player)>=kNumPlayers || unsigned(r.index)>=NUM_RESOURCES+1)
             return false;
         if (r.index==7)
             store(Mithril,player,r.value);
@@ -1538,7 +1561,7 @@ bool trainerAction(hero* who,town*,const type_point* point,const EditDialogResul
     case EditTroops: return creatures(who,r,ask);
     case EditStack: return changeStack(who,r);
     case EditRanks: {
-        if (unsigned(r.index)>=7)
+        if (unsigned(r.index)>=armyGroup::ARMY_GROUP_SLOT_COUNT)
             return false;
         bool changed;
         if (!editTraining(who,r.index,r.mode==EditDialogResultModeRemove ? -r.value : r.value,true,r.mode==EditDialogResultModeSet,changed))
@@ -1583,22 +1606,25 @@ static void copy(char* target,const char* text,int size)
     target[size-1]=0;
 }
 
+// What the command view keeps in the names, see describeEditor.
+enum { TileName, TroopNames, LuckName=8, MoraleName, EditorNames };
+
 static void listNames(EditDialog& e,const hero* who)
 {
     int i;
-    for (i=0;i<10;++i) {
+    for (i=0;i<EditorNames;++i) {
         const char* text="";
         switch (e.command) {
-        case EditPrimary: text=i<4 ? gStatNames[i] : ""; break;
+        case EditPrimary: text=i<kNumPrimarySkills ? gStatNames[i] : ""; break;
         case EditResources: text=i<=7 ? gResourceNames[i] : ""; break;
         case EditSpells: text=i ? "" : akArtifactTraits[eArtifactSpellbook].m_name; break;
         case EditCommander: case EditCommandClass: case EditReport:
-            text=i<9 ? akCreatureTypeTraits[eCreatureCommanderAttacker+i].m_name : "";
+            text=i<kNumTownTypes ? akCreatureTypeTraits[eCreatureCommanderAttacker+i].m_name : "";
             break;
-        case EditCommandGear: case EditVictories: text=akArtifactTraits[146+i].m_name; break;
-        case EditMap: case EditOwner: case EditChooseTool: text=i<8 ? gColors[i] : ""; break;
+        case EditCommandGear: case EditVictories: text=akArtifactTraits[eArtifactAxeOfSmashing+i].m_name; break;
+        case EditMap: case EditOwner: case EditChooseTool: text=i<kNumPlayers ? gColors[i] : ""; break;
         default:
-            if (who && i<7 && who->heroArmy.armies[i]!=eCreatureNone)
+            if (who && i<armyGroup::ARMY_GROUP_SLOT_COUNT && who->heroArmy.armies[i]!=eCreatureNone)
                 text=GetArmyName(who->heroArmy.armies[i],who->heroArmy.numTroops[i]);
         }
         copy(e.names[i],text,sizeof(e.names[i]));
@@ -1608,7 +1634,7 @@ static void listNames(EditDialog& e,const hero* who)
 static void describe(EditDialog& e,hero* who,int player,const type_point* pointer)
 {
     int i;
-    for (i=0;i<6;++i)
+    for (i=0;i<TrainerOptions;++i)
         e.flags[i]=trainingOption(TrainerOption(i));
     e.month=gpGame->month;
     e.week=gpGame->week;
@@ -1618,9 +1644,9 @@ static void describe(EditDialog& e,hero* who,int player,const type_point* pointe
     for (i=0;e.recipient<0 && i<kNumPlayers;++i)
         if (gpGame->player[i].IsHuman())
             e.recipient=i;
-    e.recipient=max(0,min(8,e.recipient));
+    e.recipient=max(0,min(int(NeutralOwner),e.recipient));
     e.x=e.y=e.z=e.object=e.subtype=-1;
-    e.holder=8;
+    e.holder=NeutralOwner;
     if (pointer && pointer->is_valid()) {
         e.x=pointer->x;
         e.y=pointer->y;
@@ -1635,7 +1661,7 @@ static void describe(EditDialog& e,hero* who,int player,const type_point* pointe
         int owner=target ? int(target->playerOwner) :
             isMill(gate->type) && gate->object_type_index>=0 ? harvestOwner(gate) :
             GetFlaggedObjectOwner(gate);
-        if (e.command==EditMap && e.index==2) {
+        if (e.command==EditMap && e.index==ChangeOwner) {
             const char* name=target ? target->name : NULL;
             int id=gate->get_map_extraInfo();
             if (!name && gate->type==TOWN && unsigned(id)<gpGame->townPool.size())
@@ -1656,16 +1682,16 @@ static void describe(EditDialog& e,hero* who,int player,const type_point* pointe
     e.owner=player;
     e.own=player==giCurPlayer;
     hero* active=activeHero(giCurPlayer,false);
-    e.current=active && gpGame->player[giCurPlayer].currHero>=0 ? active->id : -1;
+    e.current=active && gpGame->player[giCurPlayer].currHero>=0 ? active->id : eHeroNone;
     e.mithril=hasMithril();
     e.mills=capturesSites();
     e.top=skillRanks();
     copy(e.color,unsigned(player)<kNumPlayers ? gColors[player] : "",sizeof(e.color));
-    for (i=0;i<8;++i)
+    for (i=0;i<NUM_RESOURCES+1;++i)
         e.stocks[i]=unsigned(player)>=kNumPlayers ? 0 :
             i==7 ? read(Mithril,player) : max(0L,gpGame->player[player].resources[i]);
     listNames(e,who);
-    e.hero=who ? who->id : -1;
+    e.hero=who ? who->id : eHeroNone;
     e.officers=e.helpers=false;
     copy(e.subject,who ? who->name : "",sizeof(e.subject));
     if (!who)
@@ -1674,11 +1700,11 @@ static void describe(EditDialog& e,hero* who,int player,const type_point* pointe
     e.mana=who->mana;
     e.movement=who->currMobility;
     e.faction=who->hero_class/2;
-    for (i=0;i<4;++i)
+    for (i=0;i<kNumPrimarySkills;++i)
         e.primary[i]=who->GetStoredPrimarySkill(i);
     for (i=0;i<kNumSecSkills;++i)
         e.skills[i]=skillRank(who,i);
-    for (i=0;i<7;++i) {
+    for (i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i) {
         e.units[i]=who->heroArmy.armies[i];
         e.counts[i]=max(0,who->heroArmy.numTroops[i]);
     }
@@ -1701,21 +1727,21 @@ void describeEditor(EditDialog& e,hero* who,town* city,const type_point* pointer
     e.mithril=hasMithril();
     // In the command view, name 0 describes the tile, 1..7 the troop
     // experience in each slot and 8..9 the hero's current battle bonuses.
-    for (int i=0;i<7;++i) {
-        e.names[i+1][0]=0;
+    for (int i=0;i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i) {
+        e.names[i+TroopNames][0]=0;
         if (who && e.units[i]>=0) {
             int maximum;
             const int xp=training(who->heroArmy,i,maximum);
-            sprintf(e.names[i+1],"  Rank %d  XP %d/%d",min(10,rankAt(e.units[i],xp)),xp,maximum);
+            sprintf(e.names[i+TroopNames],"  Rank %d  XP %d/%d",min(int(HighestRank),rankAt(e.units[i],xp)),xp,maximum);
         }
     }
     if (who) {
-        sprintf(e.names[8],"Luck bonus %d",int(who->luckBonus));
-        sprintf(e.names[9],"Morale bonus %d",int(who->moraleBonus));
+        sprintf(e.names[LuckName],"Luck bonus %d",int(who->luckBonus));
+        sprintf(e.names[MoraleName],"Morale bonus %d",int(who->moraleBonus));
     }
     e.town=city ? city->id : -1;
     copy(e.name,city ? city->cName.c_str() : "",sizeof(e.name));
-    e.names[0][0]=0;
+    e.names[TileName][0]=0;
     if (pointer) {
         const TileView tile=inspectTile(*pointer);
         e.x=pointer->x;
@@ -1723,7 +1749,7 @@ void describeEditor(EditDialog& e,hero* who,town* city,const type_point* pointer
         e.z=pointer->z;
         e.object=tile.object;
         e.subtype=tile.subtype;
-        copy(e.names[0],tilePeople(tile).c_str(),sizeof(e.names[0]));
+        copy(e.names[TileName],tilePeople(tile).c_str(),sizeof(e.names[TileName]));
     }
 }
 
@@ -1758,7 +1784,8 @@ bool developerKey(int screen,int key,int modifiers,const type_point* pointer)
         entry=key==KEYCODE_F3 ? EditBattle : EditClose;
     else
         entry=key==KEYCODE_F2 ? EditRoster : key==KEYCODE_F3 ? EditScanner : key==KEYCODE_F6 ? EditSelectHero : EditClose;
-    return entry!=EditClose && openTool(screen,gpCurPlayer ? gpGame->GetCurrHero() : NULL,pointer,entry,-1);
+    return entry!=EditClose &&
+        openTool(screen,gpCurPlayer ? gpGame->GetCurrHero() : NULL,pointer,entry,NoRow);
 }
 
 bool developerClick(int item,int slot,const type_point* pointer)
@@ -1766,7 +1793,7 @@ bool developerClick(int item,int slot,const type_point* pointer)
     if (!localDevelopment())
         return false;
     switch (item) {
-    case TargetMap: return pointer && openTool(AdventureScreen,NULL,pointer,EditHero,-1);
+    case TargetMap: return pointer && openTool(AdventureScreen,NULL,pointer,EditHero,NoRow);
     case TargetHeroLocator:
     case TargetHeroPortrait: return openTool(AdventureScreen,NULL,NULL,EditHero,slot);
     case TargetTownLocator: return openTool(AdventureScreen,NULL,NULL,EditTown,slot);

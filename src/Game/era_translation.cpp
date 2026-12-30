@@ -12,6 +12,7 @@
 #include "creaturegenerator.h"
 #include "creaturetype.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_profile.h"
 #include "era_config_export.h"
 #include "era_creature_bank.h"
@@ -23,6 +24,7 @@
 #include "bridge.h"
 #include "era_lang.h"
 #include "era_language.h"
+#include "era_magic.h"
 #include "era_translation.h"
 #include "herotraits.h"
 #include "objnames.h"
@@ -47,6 +49,8 @@ extern TSSkillTraits aSecSkillTable[kNumSecSkills];
 namespace Era {
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 namespace {
+
+enum { AllClasses = 31 };               // the sum of the classes of an artifact, ArtifactClassSpecial...
 
 struct Number {
     int initial, configured;
@@ -210,7 +214,7 @@ private:
     std::string m_prefix;
     bool m_changeData;
 
-    void row(int category, int id, const std::string& prefix, int objectType = -1)
+    void row(int category, int id, const std::string& prefix, int objectType = NotSet)
     {
         if (m_output)
             m_row = &m_output->record(category, id, objectType);
@@ -325,14 +329,15 @@ private:
             text("event", gArtifactEvent[i]);
             number("cost", artifact.m_cost, 0, INT_MAX);
             number("position", artifact.m_allowableSlotMask, 0, kNumArtifactSlotClasses - 1);
-            number("type", artifact.m_class, 0, 31);
-            number("comboArtifactId", artifact.m_comboType, -1, kNumCombinationArtifacts - 1);
-            number("partOfComboArtifactId", artifact.m_targetCombo, -1, kNumCombinationArtifacts - 1);
+            number("type", artifact.m_class, 0, AllClasses);
+            number("comboArtifactId", artifact.m_comboType, NO_ARTIFACT_COMBINATION, kNumCombinationArtifacts - 1);
+            number("partOfComboArtifactId", artifact.m_targetCombo, NO_ARTIFACT_COMBINATION,
+                   kNumCombinationArtifacts - 1);
             // The port protects empty artifact slots from allocation.
             // Their menu records have the usual zero disabled flag until
             // an override or scenario actually disables them.
             if (m_output && !plugins() && i >= kNumArtifacts && !hasModText(m_prefix + "disabled"))
-                m_row->number(m_prefix + "disabled", 0);
+                m_row->number(m_prefix + "disabled", false);
             else
                 flag("disabled", artifact.m_disabled);
             flag("hasSpell", artifact.m_givesSpells);
@@ -395,7 +400,7 @@ private:
         bool occupied[COMBAT_GRID_CELLS] = {false};
         bool valid = true;
         int side;
-        for (side = 0; side < 2; ++side) {
+        for (side = 0; side < combatManager::NUM_SIDES; ++side) {
             const std::string key = side ? "troopPlacement.defenders." : "troopPlacement.attackers.";
             for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
                 int& hex = side ? places.defenders[i] : places.attackers[i];
@@ -411,7 +416,7 @@ private:
         if (m_action == Start && !valid) {
             places = original;
             report(("Invalid army placement for " + m_prefix + "troopPlacement").c_str());
-            for (side = 0; side < 2; ++side) {
+            for (side = 0; side < combatManager::NUM_SIDES; ++side) {
                 const std::string key = side ? "troopPlacement.defenders." : "troopPlacement.attackers.";
                 for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
                     m_saved.numbers.erase(m_prefix + key + numberText(i));
@@ -430,13 +435,14 @@ private:
         number("creatureRewardCount", level.m_rewardCreatures, 0, SCHAR_MAX);
         number("chance", level.m_chance, 0, 100);
         number("upgrade", level.m_upgradeChance, 0, 100);
+        enum { Treasure, Minor, Major, Relic, RewardClasses };
         int artifacts[] = { level.m_treasureArtifacts, level.m_minorArtifacts, level.m_majorArtifacts, level.m_relicArtifacts };
-        numbers("artifactTypeCounts", artifacts, 4, 0, SCHAR_MAX);
+        numbers("artifactTypeCounts", artifacts, RewardClasses, 0, SCHAR_MAX);
         if (m_changeData) {
-            level.m_treasureArtifacts = static_cast<signed char>(artifacts[0]);
-            level.m_minorArtifacts = static_cast<signed char>(artifacts[1]);
-            level.m_majorArtifacts = static_cast<signed char>(artifacts[2]);
-            level.m_relicArtifacts = static_cast<signed char>(artifacts[3]);
+            level.m_treasureArtifacts = static_cast<signed char>(artifacts[Treasure]);
+            level.m_minorArtifacts = static_cast<signed char>(artifacts[Minor]);
+            level.m_majorArtifacts = static_cast<signed char>(artifacts[Major]);
+            level.m_relicArtifacts = static_cast<signed char>(artifacts[Relic]);
         }
         units("guardians.type", level.m_guards.armies, armyGroup::ARMY_GROUP_SLOT_COUNT, false);
         numbers("guardians.count", level.m_guards.numTroops, armyGroup::ARMY_GROUP_SLOT_COUNT, 0, INT_MAX);
@@ -507,13 +513,14 @@ private:
         AddedBanks& extra = m_saved.addedBanks;
         if (m_action == Start) {
             extra.clear();
-            const std::vector<std::string> ids = modNames(placeKey(CREATURE_BANK, -1));
+            const std::vector<std::string> ids = modNames(placeKey(CREATURE_BANK, AnySubtype));
             for (unsigned int j = 0; j < ids.size(); ++j) {
                 const std::string& id = ids[j];
                 if (id.empty() || id.size() > 5 || id.find_first_not_of("0123456789") != std::string::npos)
                     continue;
                 const int kind = atoi(id.c_str());
-                if (kind > SHRT_MAX || (kind < const_expanded_creature_bank_types && kind != 22 && kind != 23))
+                if (kind > SHRT_MAX || (kind < const_expanded_creature_bank_types && kind != FirstUnusedBank &&
+                                        kind != SecondUnusedBank))
                     continue;
                 if (!modNames(placeKey(CREATURE_BANK, kind) + ".states").empty())
                     extra.insert(AddedBanks::value_type(kind, AddedBank()));
@@ -521,7 +528,7 @@ private:
             const std::vector<int> declared = declaredVariants(CREATURE_BANK);
             for (unsigned index = 0; index < declared.size(); ++index) {
                 const int id = declared[index];
-                if (id >= const_expanded_creature_bank_types || id == 22 || id == 23)
+                if (id >= const_expanded_creature_bank_types || id == FirstUnusedBank || id == SecondUnusedBank)
                     extra.insert(AddedBanks::value_type(id, AddedBank()));
             }
         }
@@ -562,7 +569,7 @@ private:
         DwellingPortrait& face = dwellingTable(type).portraits[id];
         face.frame = frame;
         face.image = findModText(m_prefix + "image");
-        face.imageFrame = unsigned(image) <= 65535 ? image : 0;
+        face.imageFrame = unsigned(image) <= USHRT_MAX ? image : 0;
     }
 
     // ERA_DwellingsExtender 0x100054F0 and 0x10005750. Object rows
@@ -582,7 +589,7 @@ private:
         }
         Dwellings& rows = dwellingTable(type).extra;
         if (m_action == Start) {
-            const std::vector<std::string> ids = modNames(placeKey(type, -1));
+            const std::vector<std::string> ids = modNames(placeKey(type, AnySubtype));
             for (unsigned int j = 0; j < ids.size(); ++j) {
                 const std::string& id = ids[j];
                 if (id.empty() || id.size() > 5 || id.find_first_not_of("0123456789") != std::string::npos)
@@ -645,7 +652,7 @@ private:
         // DWELLING. Its exported town number is -1. It has no list of
         // town names or blacksmith row.
         for (int i = 0; i <= kNumTownTypes; ++i) {
-            const int town = i == kNumTownTypes ? -1 : i;
+            const int town = i == kNumTownTypes ? eTownNeutral : i;
             const std::string key = "era.towns." + numberText(town) + ".";
             row(ExportTowns, i, key);
             text("name", gTownTypeNames[town + 1]);
@@ -708,7 +715,7 @@ private:
             text("largePortrait", traits.m_large_portrait_name, "", true);
             number("isFemale", traits.m_sex, eSexMale, eSexFemale);
             number("race", traits.m_race, eRaceDemon, eRaceVampire);
-            number("heroClass", traits.m_class, 0, kNumHeroClasses - 1);
+            number("heroClass", traits.m_class, eClassKnight, kNumHeroClasses - 1);
             number("sskills.0.type", traits.m_1stSkill, eSecSkillNone, kNumSecSkills - 1);
             skillRank("sskills.0.level", i, 0, traits.m_1stSkillLevel);
             number("sskills.1.type", traits.m_2ndSkill, eSecSkillNone, kNumSecSkills - 1);
@@ -742,17 +749,17 @@ private:
             text("shortName", spell.m_abbreviated_name);
             descriptions(spell.m_description, kNumMasteries + 1);
             text("soundName", spell.m_sample, "", true);
-            number("type", spell.m_karma, -1, 1);
+            number("type", spell.m_karma, HostileKarma, HelpfulKarma);
             if (m_output && spell.m_effect == eSpellEffectNone)
                 m_row->data[m_prefix + "animationIndex"] = "4294967295";
             else
-                number("animationIndex", spell.m_effect, -1, kNumSpellEffects - 1);
+                number("animationIndex", spell.m_effect, eSpellEffectNone, kNumSpellEffects - 1);
             if (m_output && !plugins())
                 m_row->number(m_prefix + "flags", pluginSpellFlags(i, spell.m_flags));
             else
                 number("flags", spell.m_flags, 0, INT_MAX);
-            number("level", spell.m_level, 0, 5);
-            number("school", spell.m_school, 0, eSchoolAll);
+            number("level", spell.m_level, 0, MAX_SPELL_LEVEL);
+            number("school", spell.m_school, const_invalid_school, eSchoolAll);
             number("spEffect", spell.m_power_factor, INT_MIN, INT_MAX);
             numbers("manaCost", spell.m_manaCost, kNumMasteries + 1, 0, INT_MAX);
             numbers("baseValue", spell.m_mastery_bonus, kNumMasteries + 1, INT_MIN, INT_MAX);

@@ -13,6 +13,7 @@
 #include "kb.h"
 #include "misc.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_wog_text.h"
 #include "era_hooks.h"
 #include "era_fate.h"
@@ -26,6 +27,8 @@ namespace {
 // The engine has 1000 places. A new entry takes the first free one.
 // Keep the banner's clock in the saved list. Public queries still use Hastened.
 enum { Entries = 1000, BannerHaste = FateKinds };
+enum { Forever = 9999 };                // so many days last for the rest of the game
+enum { NoFate = 0, PyramidForbidden = 53 };
 enum Part { Kind, Owner, Start, Length, Value, Parts };
 
 int part(int entry, Part which) { return read(Fates, entry * Parts + which); }
@@ -44,7 +47,7 @@ int find(const hero* who, int kind)
     for (int i = 0; i < used(); ++i)
         if (part(i, Kind) == kind && part(i, Owner) == who->id)
             return i;
-    return -1;
+    return NoRow;
 }
 
 // A banner buys three mornings from the day of its own sacrifice.
@@ -52,7 +55,7 @@ int find(const hero* who, int kind)
 // total with the ordinary blessing. Expired entries can await cleanup.
 int activeHaste(const hero* who, int* value = NULL)
 {
-    int first = -1, normal = 0;
+    int first = NoRow, normal = 0;
     __int64 banners = 0;
     for (int i = 0; i < used(); ++i) {
         const int kind = part(i, Kind);
@@ -77,6 +80,12 @@ int activeHaste(const hero* who, int* value = NULL)
 //
 enum { Others = 8, Groups = 14 };
 
+enum { AnyGroup = -1, NoGroup = -1, Feet = 7 };
+// What a seal keeps of the artifact that it took off: three numbers of an entry.
+enum Seal { WornPlace, WornItem, WornSpell, SealParts };
+// An old save has the group in the low five bits and the artifact above them.
+enum { PackedGroup = 31, PackedGroups = 32 };
+
 void countLock(hero* who, int group, int change)
 {
     // WoG's LockedSlot starts at hero + 0x1C6, the second byte of
@@ -89,9 +98,9 @@ void countLock(hero* who, int group, int change)
 // was displaced. Otherwise preserve both parts of the worn artifact.
 void remember(int entry, TArtifactSlot slot, const type_artifact& item)
 {
-    store(CurseItem, 3 * entry, slot + 2);
-    store(CurseItem, 3 * entry + 1, item.type + 1);
-    store(CurseItem, 3 * entry + 2, item.spell + 1);
+    store(CurseItem, SealParts * entry, slot + 2);
+    store(CurseItem, SealParts * entry + WornItem, item.type + 1);
+    store(CurseItem, SealParts * entry + WornSpell, item.spell + 1);
 }
 
 int capacity(int group)
@@ -106,20 +115,20 @@ int capacity(int group)
 // as in WoG's _AddCurse. Combination artifacts can reserve whole classes.
 int lock(hero* who, int entry, int group)
 {
-    if (group == -1) {
+    if (group == AnyGroup) {
         int choices[Others + 1], count = 0;
         for (int i = 0; i <= Others; ++i)
             if (reservedSlots(who, i + 1) < capacity(i))
                 choices[count++] = i;
         if (!count)
-            return -1;
+            return NoGroup;
         group = choices[Random(0, count - 1)];
     }
     if (unsigned(group) > Others)
-        return -1;
+        return NoGroup;
     int freePlaces = capacity(group) - reservedSlots(who, group + 1);
     if (freePlaces <= 0)
-        return -1;
+        return NoGroup;
     TArtifactSlot first = eArtifactSlotAny;
     for (int i = 0; i < kNumArtifactSlots; ++i) {
         TArtifactSlot slot = TArtifactSlot(i);
@@ -143,31 +152,31 @@ bool unlock(hero* who, int entry)
     const int group = part(entry, Value);
     if (unsigned(group) > Others)
         return false;
-    const int slot = read(CurseItem, 3 * entry) - 2;
-    const int item = read(CurseItem, 3 * entry + 1) - 1;
+    const int slot = read(CurseItem, SealParts * entry) - 2;
+    const int item = read(CurseItem, SealParts * entry + WornItem) - 1;
     if (slot >= 0 && (slot >= kNumArtifactSlots || unsigned(item) >= kNumArtifactTypes ||
                       !aArtifactSlotMasks[group + 1][slot]))
         return false;
-    if (item == eArtifactSpellScroll && !read(CurseItem, 3 * entry + 2))
+    if (item == eArtifactSpellScroll && !read(CurseItem, SealParts * entry + WornSpell))
         return false;
     const bool reserved = reservedSlots(who, group + 1) != 0;
     if (reserved)
         countLock(who, group, -1);
     if (slot >= 0) {
         type_artifact restored = type_artifact(TArtifact(item));
-        restored.spell = SpellID(read(CurseItem, 3 * entry + 2) - 1);
+        restored.spell = SpellID(read(CurseItem, SealParts * entry + WornSpell) - 1);
         // Returning a combination may now require places occupied by
         // other artifacts. Never replace one or discard the sealed item.
         if (!who->equip_artifact(restored, TArtifactSlot(slot)) &&
             !who->equip_artifact(restored, eArtifactSlotAny) &&
-            !who->add_to_backpack(restored, -1)) {
+            !who->add_to_backpack(restored, eArtifactSlotAny)) {
             if (reserved)
                 countLock(who, group, 1);
             return false; // retry on the next morning
         }
     }
-    for (int i = 0; i < 3; ++i)
-        store(CurseItem, 3 * entry + i, 0);
+    for (int i = 0; i < SealParts; ++i)
+        store(CurseItem, SealParts * entry + i, 0);
     return true;
 }
 
@@ -192,7 +201,7 @@ bool lay(hero* who, int kind, int value, int days, bool add)
         report("A blessing or a curse has no hero or an unknown kind");
         return false;
     }
-    int entry = kind == BannerHaste ? -1 : find(who, kind);
+    int entry = kind == BannerHaste ? NoRow : find(who, kind);
     if (entry >= 0) {
         if (add)
             days += part(entry, Length);
@@ -316,7 +325,7 @@ int fateValue(const hero* who, int kind)
         activeHaste(who, &value);
         return value;
     }
-    const int entry = who ? find(who, kind) : -1;
+    const int entry = who ? find(who, kind) : NoRow;
     return entry < 0 ? 0 : part(entry, Value);
 }
 
@@ -328,7 +337,7 @@ void listFates(const hero* who, std::vector<FateLine>& all)
             line.kind = part(i, Kind) == BannerHaste ? Hastened : part(i, Kind);
             line.value = part(i, Value);
             line.days = daysLeft(i);
-            line.permanent = part(i, Length) == 9999;
+            line.permanent = part(i, Length) == Forever;
             all.push_back(line);
         }
 }
@@ -367,11 +376,11 @@ bool validFateEntry(int index, int value)
 
 bool validSealedItem(int index, int value)
 {
-    if (index >= 3 * Entries || value < 1)
+    if (index >= SealParts * Entries || value < 1)
         return false;
-    switch (index % 3) {
-    case 0: return value <= kNumArtifactSlots + 1;
-    case 1: return value <= kNumArtifactTypes;
+    switch (index % SealParts) {
+    case WornPlace: return value <= kNumArtifactSlots + 1;
+    case WornItem: return value <= kNumArtifactTypes;
     default: return value <= kNumSpells;
     }
 }
@@ -379,14 +388,15 @@ bool validSealedItem(int index, int value)
 void loadArtifactLocks()
 {
     for (int i = 0; i < used(); ++i) {
-        if (part(i, Kind) != LockedPlace || read(CurseItem, 3 * i))
+        if (part(i, Kind) != LockedPlace || read(CurseItem, SealParts * i))
             continue;
         hero* who = gpGame->GetHero(THeroID(part(i, Owner)));
         int packed = part(i, Value);
-        if ((packed & 31) == 31 && packed < kNumArtifactTypes * 32 && reservedSlots(who, 1))
+        if ((packed & PackedGroup) == PackedGroup && packed < kNumArtifactTypes * PackedGroups &&
+            reservedSlots(who, 1))
             ++packed; // minus one from a head slot also borrowed from the item
-        int group = packed & 31;
-        const int id = packed / 32 - 1;
+        int group = packed & PackedGroup;
+        const int id = packed / PackedGroups - 1;
         if (unsigned(id) < kNumArtifactTypes) {
             // A second Sphinx could subtract one from the packed number.
             // Trust the item's slot class only when a lock confirms it.
@@ -400,7 +410,7 @@ void loadArtifactLocks()
         remember(i, eArtifactSlotAny, type_artifact());
         if (unsigned(id) >= kNumArtifactTypes || group == Others)
             continue;
-        const TArtifactSlot slot = group == 7 ? eArtifactSlotFeet : TArtifactSlot(group);
+        const TArtifactSlot slot = group == Feet ? eArtifactSlotFeet : TArtifactSlot(group);
         const type_artifact item = type_artifact(TArtifact(id));
         if (!artifactAllowedInSlot(item.type, slot))
             continue;
@@ -431,7 +441,7 @@ int reservedSlots(const hero* who, int slotClass)
 }
 
 // DoesHeroHasVisitCurse (0x0075513F).
-VisitCurses::VisitCurses(const hero* visitor) : m_hero(-1)
+VisitCurses::VisitCurses(const hero* visitor) : m_hero(eHeroNone)
 {
     if (!visitor || !plugins())
         return;
@@ -442,7 +452,8 @@ VisitCurses::VisitCurses(const hero* visitor) : m_hero(-1)
         m_kinds[id] = false;
     for (int i = 0; i < count; ++i) {
         const int kind = part(i,Kind);
-        if (kind >= 22 && kind <= 62 && part(i,Owner) == visitor->id) {
+        if (kind >= 22 && kind <= 62 &&
+            part(i,Owner) == visitor->id) {
             m_kinds[kind] = true;
             m_hero = visitor->id;
         }
@@ -453,26 +464,45 @@ VisitCurses::VisitCurses(const hero* visitor) : m_hero(-1)
 // shrines and dwellings share one, while each cartographer has its own.
 static int visitBan(const NewmapCell& cell)
 {
+    enum { Site, Ban };
     static const short bans[][2] = {
-        {WATER_WHEEL, 22}, {CREATURE_GENERATOR_1, 23}, {CREATURE_GENERATOR_4, 23}, {RANDOM_DWELLING, 23},
-        {RANDOM_DWELLING_LVL, 23}, {RANDOM_DWELLING_FACTION, 23}, {ARENA, 24}, {POWER_SCHOOL, 25},
-        {GARDEN_OF_REVELATION, 26}, {TRAINING_GROUNDS, 27}, {LIBRARY, 28}, {DEFENSE_TOWER, 29}, {MERC_CAMP, 30},
-        {MAGIC_SCHOOL, 31}, {UNIVERSITY, 32}, {WAR_SCHOOL, 33}, {WITCH_HUT, 34}, {UNDERGROUND_GATE, 35},
-        {TREASURE_CHEST, 36}, {MYSTICAL_GARDEN, 37}, {RESOURCE, 38}, {THIEVES_DEN, 39}, {FOUNTAIN_OF_YOUTH, 40},
-        {SEPULCHER, 41}, {HILL_FORT, 42}, {SHRINE1, 43}, {SHRINE2, 43}, {SHRINE3, 43}, {LIGHTHOUSE, 44},
-        {BLACK_MARKET, 48}, {LITH_ONEWAY_ENTRANCE, 49}, {LITH_ONEWAY_EXIT, 49}, {OBELISK, 50}, {PILLAR_OF_FIRE, 51},
-        {TRADING_POST, 52}, {PRISON, 54}, {OBSERVATORY, 55}, {SANCTUARY, 56}, {SCHOLAR, 57}, {STABLES, 58},
-        {TREE_OF_KNOWLEDGE, 59}, {TAVERN, 60}, {MAGIC_WELL, 61}, {WHIRLPOOL, 62}
+        {WATER_WHEEL, 22}, {CREATURE_GENERATOR_1, 23},
+        {CREATURE_GENERATOR_4, 23}, {RANDOM_DWELLING, 23},
+        {RANDOM_DWELLING_LVL, 23}, {RANDOM_DWELLING_FACTION, 23},
+        {ARENA, 24}, {POWER_SCHOOL, 25},
+        {GARDEN_OF_REVELATION, 26},
+        {TRAINING_GROUNDS, 27}, {LIBRARY, 28},
+        {DEFENSE_TOWER, 29}, {MERC_CAMP, 30},
+        {MAGIC_SCHOOL, 31}, {UNIVERSITY, 32},
+        {WAR_SCHOOL, 33}, {WITCH_HUT, 34},
+        {UNDERGROUND_GATE, 35}, {TREASURE_CHEST, 36},
+        {MYSTICAL_GARDEN, 37}, {RESOURCE, 38},
+        {THIEVES_DEN, 39}, {FOUNTAIN_OF_YOUTH, 40},
+        {SEPULCHER, 41}, {HILL_FORT, 42},
+        {SHRINE1, 43}, {SHRINE2, 43},
+        {SHRINE3, 43}, {LIGHTHOUSE, 44},
+        {BLACK_MARKET, 48}, {LITH_ONEWAY_ENTRANCE, 49},
+        {LITH_ONEWAY_EXIT, 49}, {OBELISK, 50},
+        {PILLAR_OF_FIRE, 51}, {TRADING_POST, 52},
+        {PRISON, 54}, {OBSERVATORY, 55},
+        {SANCTUARY, 56}, {SCHOLAR, ScholarForbidden},
+        {STABLES, 58}, {TREE_OF_KNOWLEDGE, 59},
+        {TAVERN, 60}, {MAGIC_WELL, 61},
+        {WHIRLPOOL, 62}
     };
-    static const short charts[] = {47, 45, 46};
+    enum { CartographerKinds = 3 };     // see ECartographerType
+    static const short charts[] = {
+        47, 45,
+        46
+    };
     if (cell.type == CARTOGRAPHER)
-        return unsigned(cell.objectIndex) < 3 ? charts[cell.objectIndex] : 0;
+        return unsigned(cell.objectIndex) < CartographerKinds ? charts[cell.objectIndex] : NoFate;
     if (cell.type == PYRAMID)
-        return cell.objectIndex ? 0 : 53;
+        return cell.objectIndex ? NoFate : PyramidForbidden;
     for (int i = 0; i < sizeof(bans) / sizeof(bans[0]); ++i)
-        if (bans[i][0] == cell.type)
-            return bans[i][1];
-    return 0;
+        if (bans[i][Site] == cell.type)
+            return bans[i][Ban];
+    return NoFate;
 }
 
 bool VisitCurses::blocked(const hero& visitor, const NewmapCell& cell, bool notify) const

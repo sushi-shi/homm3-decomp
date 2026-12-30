@@ -120,17 +120,19 @@ static bool readRow(const char* line, ObjectRow& row)
     return sscanf(line, "%15s %*s %*s %*s %*s %d %d", row.picture, &row.type, &row.subtype) == 3;
 }
 
+enum { NoNumber = -1 };     // of a type or subtype
+
 static int childNumber(const std::string& child)
 {
     if (child.empty() || child.find_first_not_of("0123456789") != std::string::npos)
-        return -1;
+        return NoNumber;
     int value;
-    return parseModNumber(child.c_str(), value) ? value : -1;
+    return parseModNumber(child.c_str(), value) ? value : NoNumber;
 }
 
 static bool supportedKind(int type, int subtype)
 {
-    if (type < 0 || type >= ADVENTURE_OBJECT_TRAIT_COUNT || subtype < 0 || subtype > 32767)
+    if (type < 0 || type >= ADVENTURE_OBJECT_TRAIT_COUNT || subtype < 0 || subtype > SHRT_MAX)
         return false;
     switch (type) {
     case CREATURE_BANK: return bankOf(type, subtype) >= 0;
@@ -160,35 +162,43 @@ std::vector<TRmgKind> configuredKinds()
     return kinds;
 }
 
+// The fields of a row of objects.txt. The recommended grounds and the allowed
+// ones have a bit for each terrain but rock.
+enum ObjectField {
+    Picture, Passable, Entrances, Grounds, Recommended, Kind, Subtype, Category, Underlay,
+    ObjectFields
+};
+enum { GroundCount = eTerrainRock };
+
 // 0x1001FA00. A malformed property must never reach the game's objects.txt
 // reader. It assumes nine complete fields and exactly nine terrain bits.
 static bool propertyRow(const char* line, std::string& text, bool& disable)
 {
     std::istrstream input(line);
-    std::string fields[9], extra;
+    std::string fields[ObjectFields], extra;
     int i;
-    for (i = 0; i < 9; ++i)
+    for (i = 0; i < ObjectFields; ++i)
         if (!(input >> fields[i]))
             return false;
     if (input >> extra)
         return false;
-    if (fields[0].size() > 15 || fields[0].find_first_of("\\/:") != std::string::npos)
+    if (fields[Picture].size() > 15 || fields[Picture].find_first_of("\\/:") != std::string::npos)
         return false;
-    for (i = 1; i <= 4; ++i) {
+    for (i = Passable; i <= Recommended; ++i) {
         const unsigned int size = fields[i].size();
         if (fields[i].find_first_not_of("01") != std::string::npos ||
-            (i < 3 ? size != 48 : (size < 9 || size > 32)))
+            (i < Grounds ? size != OBJECT_MASK_CELLS : (size < GroundCount || size > 32)))
             return false;
-        if (i >= 3)
-            fields[i].erase(0, size - 9);
+        if (i >= Grounds)
+            fields[i].erase(0, size - GroundCount);
     }
-    const int category = childNumber(fields[7]), underlay = childNumber(fields[8]);
-    if (!supportedKind(childNumber(fields[5]), childNumber(fields[6])) ||
+    const int category = childNumber(fields[Category]), underlay = childNumber(fields[Underlay]);
+    if (!supportedKind(childNumber(fields[Kind]), childNumber(fields[Subtype])) ||
         category < 0 || category >= kNumSlotCategories || underlay < 0 || underlay > 1)
         return false;
-    disable = fields[4] == "000000000";
-    text = fields[0];
-    for (i = 1; i < 9; ++i)
+    disable = fields[Recommended] == "000000000";
+    text = fields[Picture];
+    for (i = Passable; i < ObjectFields; ++i)
         text += " " + fields[i];
     return true;
 }
@@ -230,7 +240,7 @@ std::string mirrorTemplate()
 static void disablePicture(std::string& line)
 {
     std::string::size_type at = line.find_first_not_of(" \t");
-    for (int i = 0; i < 4 && at != std::string::npos; ++i)
+    for (int i = 0; i < Recommended && at != std::string::npos; ++i)
         at = line.find_first_not_of(" \t", line.find_first_of(" \t", at));
     if (at != std::string::npos)
         line.replace(at, line.find_first_of(" \t", at) - at, "000000000");
@@ -285,7 +295,7 @@ static bool addRows(std::vector<std::string>& lines, std::vector<ObjectRow>* app
     int i;
     for (i = 0; i < lines.size(); ++i)
         if (!readRow(lines[i].c_str(), rows[i]))
-            rows[i].type = rows[i].subtype = -1;
+            rows[i].type = rows[i].subtype = NoNumber;
     const std::vector<TRmgKind> kinds = configuredKinds();
     std::set<TRmgKind> pictured;
     for (i = 0; i < kinds.size(); ++i)
@@ -328,7 +338,8 @@ std::string missingObjectResources()
     for (std::set<std::string>::const_iterator name = names.begin(); name != names.end(); ++name) {
         const char* file = name->c_str();
         if (ResourceManager::PointToSpriteResource(file) || ResourceManager::PointToBitmapResource(file) ||
-            GetFileAttributesA(file) != DWORD(-1) || GetFileAttributesA(("Data\\" + *name).c_str()) != DWORD(-1))
+            GetFileAttributesA(file) != INVALID_FILE_ATTRIBUTES ||
+            GetFileAttributesA(("Data\\" + *name).c_str()) != INVALID_FILE_ATTRIBUTES)
             continue;
         if (missing.empty()) {
             const char* intro = findModText("RMG.text.missingObjectResources");
@@ -438,7 +449,7 @@ void exportMapObjects(ConfigurationExport& output)
     int limits[ADVENTURE_OBJECT_TRAIT_COUNT];
     int i;
     for (i = 0; i < ADVENTURE_OBJECT_TRAIT_COUNT; ++i)
-        limits[i] = -1;
+        limits[i] = NoNumber;
     ObjectRow row;
     typedef std::pair<int, int> Key;
     typedef std::map<Key, std::vector<std::string> > Pictures;
@@ -559,7 +570,7 @@ static KindSettings readKind(const std::string& place, const char* (*text)(const
         s.zoneLimit = max(value, 0);
     s.hasValue = parseModNumber(text(place + ".value"), value);
     if (s.hasValue)
-        s.value = max(-1, value);
+        s.value = max(int(Same), value);
     s.hasDensity = parseModNumber(text(place + ".density"), s.density);
     return s;
 }
@@ -580,7 +591,8 @@ static void applyKind(const KindSettings& s, TRmgKindRule& rule)
 
 static bool dwellingEnabled(int variant)
 {
-    return variant < 80 || variant > 100 || chosenModule(variant < 89 ? "elite_dwellings" : "wild_dwellings") > 0;
+    return variant < 80 || variant > 100 ||
+        chosenModule(variant < 89 ? "elite_dwellings" : "wild_dwellings") > 0;
 }
 
 // The prototype table can contain several pictures of the same subtype.
@@ -618,7 +630,7 @@ static DrawOrder drawOrder(const TRmgKind& kind, bool pictured, bool extended, c
     const std::string place = placeKey(kind.m_type, kind.m_variant);
     if (kind.m_type == CREATURE_GENERATOR_1 && !dwellingEnabled(kind.m_variant))
         return DrawnByGame;
-    if (kind.m_type == SPELL_SCROLL && kind.m_variant == 6)
+    if (kind.m_type == SPELL_SCROLL && kind.m_variant == TRmgExtension::SpellPool::MaxScrollLevel)
         return DrawnLast;
     if (kind.m_variant < 0 || !pictured)
         return DrawnByGame;
@@ -626,7 +638,8 @@ static DrawOrder drawOrder(const TRmgKind& kind, bool pictured, bool extended, c
         const char* feature = menuContent(place + ".feature");
         return feature && chosenModule(feature) > 0 ? DrawnExtra : DrawnByGame;
     }
-    if (kind.m_type == CREATURE_BANK && kind.m_variant >= 11 && kind.m_variant <= 20)
+    if (kind.m_type == CREATURE_BANK && kind.m_variant >= 11 &&
+        kind.m_variant <= 20)
         return chosenModule("wild_banks") > 0 ? DrawnExtra : DrawnByGame;
     const bool listed = menuContent(place) != NULL &&
         (kind.m_type == CREATURE_BANK || kind.m_type == CREATURE_GENERATOR_4 || kind.m_type == Warehouse ||
@@ -740,6 +753,8 @@ static void readSettings(TRmgExtension& extension)
     extension.m_treasures.insert(extension.m_treasures.end(), last.begin(), last.end());
 }
 
+enum { NotOffered = -1 };   // RMG_TREASURE_NOT_OFFERED of the generator
+
 // The price of a dwelling once all main towns stand. The Conflux and the
 // Golem Factory use the mean weekly value over all four slots. The first
 // resident decides which zone can take it.
@@ -748,7 +763,7 @@ static void priceDwelling(const TRmgKind& kind, int value, const TCreatureType* 
 {
     int i;
     for (i = 0; i <= kNumTownTypes; ++i)
-        prices[i] = -1;
+        prices[i] = NotOffered;
     const bool single = kind.m_type == CREATURE_GENERATOR_1;
     if (unsigned(row[0]) >= kNumCreatureAndSiegeWeaponTypes || (single && !dwellingEnabled(kind.m_variant)))
         return;
@@ -764,7 +779,7 @@ static void priceDwelling(const TRmgKind& kind, int value, const TCreatureType* 
         if (weekly > INT_MAX)
             weekly = INT_MAX;
         total += weekly;
-        if (unit.townType >= 0 && towns > 0) {
+        if (unit.townType >= eTownCastle && towns > 0) {
             const int matching = generator.m_primaryTownZoneCountsByAlignment[unit.townType];
             total += weekly * matching / towns + price * (single ? matching : towns) / 2;
         }
@@ -772,6 +787,8 @@ static void priceDwelling(const TRmgKind& kind, int value, const TCreatureType* 
     total /= slots;
     prices[akCreatureTypeTraits[row[0]].townType + 1] = total > INT_MAX ? INT_MAX : int(total);
 }
+
+enum { NeverDrawn = TRmgExtension::SpellPool::MaxScrollLevel + 1 };
 
 // Travel spells get a scroll draw of their own, the sixth. Water travel is
 // left out of landlocked maps, also from boxes with spells of a school.
@@ -787,13 +804,13 @@ static void readSpells(TRmgExtension& extension)
             const TSpellTraits& spell = akSpellTraits[id];
             int level = spell.m_level;
             if (!water && (id == eSpellSummonBoat || id == eSpellSkuttleBoat || id == eSpellWaterWalk))
-                level = 7;
+                level = NeverDrawn;
             else if (id == eSpellFlight || id == eSpellWaterWalk || id == eSpellDimensionWalk || id == eSpellPortal)
-                level = 6;
+                level = TRmgExtension::SpellPool::MaxScrollLevel;
             const bool available = level >= 1 && !(spell.m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) &&
                 !(everywhere && menuContent("spells.ban." + numberText(id)));
             pool.levels[id] = level;
-            pool.boxes[id] = available && level <= 5;
+            pool.boxes[id] = available && level <= MAX_SPELL_LEVEL;
             if (available && spell.m_school != const_invalid_school &&
                 level <= TRmgExtension::SpellPool::MaxScrollLevel)
                 pool.scrolls[level].push_back(static_cast<SpellID>(id));

@@ -28,10 +28,9 @@ namespace Era {
 
 // ---------------------------------------------------------------- the names
 
-// The variant of a box with spells: RMG_BOX_SPELLS + least level * 256 + most * 16 + schools.
-static int leastLevel(int variant) { return variant >> 8 & 15; }
-static int mostLevel(int variant) { return variant >> 4 & 15; }
-static int schoolsOf(int variant) { return variant & 15; }
+static int leastLevel(int variant) { return variant >> LeastLevelShift & LevelMask; }
+static int mostLevel(int variant) { return variant >> MostLevelShift & LevelMask; }
+static int schoolsOf(int variant) { return variant & eSchoolAll; }
 
 BoxContent boxContent(int variant)
 {
@@ -67,7 +66,7 @@ static std::string schoolNames(int schools)
         "RMG.text.dlg.pandora.school.water", "RMG.text.dlg.pandora.school.earth"
     };
     std::string text;
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < kNumSpellSchools; ++i)
         if (schools & 1 << i) {
             if (!text.empty())
                 text += modText("RMG.text.dlg.pandora.school.separator");
@@ -170,11 +169,12 @@ PluginRandom g_generationRandom;
 // Any negative number leaves the limit or the price to the game.
 void generationRule(TRmgKindRule& rule)
 {
-    rule.m_enabled = rule.m_enabled && rule.m_mapLimit && rule.m_zoneLimit && rule.m_weight && rule.m_weight >= -1;
-    rule.m_mapLimit = max(-1, rule.m_mapLimit);
-    rule.m_zoneLimit = max(-1, rule.m_zoneLimit);
-    rule.m_value = max(-1, rule.m_value);
-    rule.m_weight = max(-1, min(99999, rule.m_weight));
+    rule.m_enabled = rule.m_enabled && rule.m_mapLimit && rule.m_zoneLimit && rule.m_weight &&
+        rule.m_weight >= TRmgKindRule::OfGame;
+    rule.m_mapLimit = max(int(TRmgKindRule::OfGame), rule.m_mapLimit);
+    rule.m_zoneLimit = max(int(TRmgKindRule::OfGame), rule.m_zoneLimit);
+    rule.m_value = max(int(TRmgKindRule::OfGame), rule.m_value);
+    rule.m_weight = max(int(TRmgKindRule::OfGame), min(99999, rule.m_weight));
 }
 
 TRmgKindRule GenerationEntry::limited(const TRmgKindRule& rule) const
@@ -212,21 +212,32 @@ TRmgKindRule GenerationEntry::random() const
 // The pages of the settings window. Landmarks depend on their subtype.
 int GenerationEntry::pageOf(int type, int subtype)
 {
-    static const int places[] = {7, 13, 14, 22, 28, 30, 31, 35, 38, 48, 49, 51, 56, 57, 58, 60, 64, 78, 80, 94, 95, 96, 97,
-                                 99, 105, 106, 108, 110, FREELANCERS_GUILD, -1};
-    static const int lessons[] = {2, 4, 23, 32, 41, 47, 61, 81, 88, 89, 90, 92, 100, 102, 104, 107, 113, -1};
-    static const int income[] = {39, 55, 109, 112, Warehouse, -1};
-    static const int banks[] = {CREATURE_BANK, 24, 25, 84, 85, -1};
-    static const int dwellings[] = {CREATURE_GENERATOR_1, CREATURE_GENERATOR_4, -1};
-    static const int prisons[] = {PRISON, -1};
-    static const int landmarks[] = {PYRAMID, -1};
-    static const int treasure[] = {12, 29, 76, 79, 82, 86, 101, -1};
-    static const int boxes[] = {BLACK_BOX, -1};
+    enum { EndOfPage = -1 };
+    static const int places[] = {
+        BLACK_MARKET, CARTOGRAPHER, CLOVER_FIELD, DEAD_GUY, FAERIE_RING, FOUNTAIN_OF_FORTUNE, FOUNTAIN_OF_YOUTH,
+        HILL_FORT, IDOL_OF_FORTUNE, MAGIC_SPRING, MAGIC_WELL, MERC_CAMP, OASIS, OBELISK, OBSERVATORY, PILLAR_OF_FIRE,
+        RALLY_FLAG, REFUGEE_CAMP, SANCTUARY, STABLES, TAVERN, TEMPLE, THIEVES_DEN, TRADING_POST, WAGON,
+        WAR_MACHINE_FACTORY, WARRIOR_TOMB, WATERING_HOLE, FREELANCERS_GUILD, EndOfPage
+    };
+    static const int lessons[] = {
+        ALTAR_OF_SACRIFICE, ARENA, DEFENSE_TOWER, GARDEN_OF_REVELATION, LIBRARY, MAGIC_SCHOOL, POWER_SCHOOL, SCHOLAR,
+        SHRINE1, SHRINE2, SHRINE3, SIREN, TRAINING_GROUNDS, TREE_OF_KNOWLEDGE, UNIVERSITY, WAR_SCHOOL, WITCH_HUT,
+        EndOfPage
+    };
+    static const int income[] = {LEAN_TO, MYSTICAL_GARDEN, WATER_WHEEL, WINDMILL, Warehouse, EndOfPage};
+    static const int banks[] = {CREATURE_BANK, DERELICT_SHIP, DRAGON_CITY, SEPULCHER, SHIPWRECK, EndOfPage};
+    static const int dwellings[] = {CREATURE_GENERATOR_1, CREATURE_GENERATOR_4, EndOfPage};
+    static const int prisons[] = {PRISON, EndOfPage};
+    static const int landmarks[] = {PYRAMID, EndOfPage};
+    static const int treasure[] = {
+        CAMPFIRE, FLOTSAM, RANDOM_RESOURCE, RESOURCE, SEA_CHEST, SHIPWRECK_SURVIVOR, TREASURE_CHEST, EndOfPage
+    };
+    static const int boxes[] = {BLACK_BOX, EndOfPage};
     static const int* const pages[] = {places, lessons, income, banks, dwellings, prisons, landmarks, treasure, boxes};
     if (type == PYRAMID && !subtype)
-        return 1;
+        return LearningPage;
     if (type == AbyssPlace)
-        return subtype == 2 || subtype == 6 ? 1 : 0;
+        return subtype == Colosseum || subtype == Gazebo ? LearningPage : PlacePage;
     for (int page = 0; page < sizeof(pages) / sizeof(*pages); ++page)
         for (const int* kind = pages[page]; *kind >= 0; ++kind)
             if (*kind == type)
@@ -378,6 +389,7 @@ void GenerationSettings::apply(TRmgExtension& extension) const
 
 static const char* const g_dialogSection = "DlgSettings";
 
+
 // "Runtime/RMG_CustomizeObjectsProperties.ini" of the original, with the same names:
 //
 //     [DlgSettings]
@@ -402,9 +414,10 @@ static int readNumber(const std::string& path, const std::string& section, const
 void GenerationSettings::read()
 {
     const std::string path = settingsFile();
-    const bool found = GetFileAttributesA(path.c_str()) != DWORD(-1);
-    page = found ? limit(0, readNumber(path, g_dialogSection, "lastPageId", 0), GenerationPages - 1) : 0;
-    alwaysRandom = found && readNumber(path, g_dialogSection, "alwaysRandom", 0);
+    const bool found = GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES;
+    page = found ? limit(PlacePage, readNumber(path, g_dialogSection, "lastPageId", PlacePage), GenerationPages - 1)
+                 : PlacePage;
+    alwaysRandom = found && readNumber(path, g_dialogSection, "alwaysRandom", false);
     for (int i = 0; i < entries.size(); ++i) {
         GenerationEntry& entry = entries[i];
         entry.chosen = entry.standard;

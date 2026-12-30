@@ -34,6 +34,8 @@ std::string getArmyHelpText(const armyGroup* source, bool showFullList);
 
 namespace Era {
 
+enum { NoBank = -1 };   // no kind of creature bank
+
 // 0x10009D90: a picture of each kind of guard, equal stacks together, with their
 // number in words before the name: "Lots (20-49) of Cyclopes".
 static bool askWithPictures(const char* text, const armyGroup& guards)
@@ -112,7 +114,8 @@ static void askGuards(std::string question, const armyGroup* guards, bool list, 
 bool askBank(const NewmapCell& cell, const char* text)
 {
     askGuards(bankMessage(cell,BankChallenge,text), running() ? &cell.get_creature_bank().guards : NULL,
-              setting(World::SettingBankGuardList) != 0, setting(World::SettingBankPictures) != 0);
+              setting(World::SettingBankGuardList) != 0,
+              setting(World::SettingBankPictures) != 0);
     return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
 
@@ -262,21 +265,21 @@ int bankOf(int type, int subtype)
             return subtype;
         if (unsigned(subtype) < const_expanded_creature_bank_types && !bankTraits(subtype).m_name.empty())
             return subtype;
-        return addedBank(subtype) ? subtype : -1;
+        return addedBank(subtype) ? subtype : NoBank;
     }
     if (subtype == 0)
         for (int kind = const_shipwreck_bank; kind <= const_dragon_bank; ++kind)
             if (bankObject(kind) == type)
                 return kind;
-    return -1;
+    return NoBank;
 }
 
 // The kind of the bank whose guards fight now.
-static int g_fight = -1;
+static int g_fight = NoBank;
 
 BankFight::BankFight(const NewmapCell* cell) : m_previous(g_fight)
 {
-    g_fight = running() ? bankOf(cell->type, cell->objectIndex) : -1;
+    g_fight = running() ? bankOf(cell->type, cell->objectIndex) : NoBank;
 }
 
 BankFight::~BankFight() { g_fight = m_previous; }
