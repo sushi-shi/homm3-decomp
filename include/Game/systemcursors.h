@@ -32,7 +32,7 @@ public:
     void Clear();
 
 private:
-    enum { SETS = 5, FRAMES = 144 };
+    enum { SETS = 6, FRAMES = 144 };
     HCURSOR m_cursor[SETS][FRAMES];
 };
 

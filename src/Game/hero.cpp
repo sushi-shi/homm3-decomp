@@ -19,6 +19,7 @@
 #include "hero.h"
 
 #include "advmgr.h"
+#include "artifactpicture.h"
 #include "adventuremapwindow.h"
 #include "army.h"
 #include "armyshortcuts.h"
@@ -1627,7 +1628,7 @@ i32 hero::showAssembleArtifactDialog(TArtifact artifact)
 }
 
 // Release the town's garrison before broadcasting a hero's death.
-void hero::Deallocate(bool bGameLoaded, bool remote_move)
+void hero::Deallocate(bool bGameLoaded, bool remote_move, bool behindScreen)
 {
     i32 i;
     i32 townId;
@@ -1652,7 +1653,8 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     // the current player's hero (usually the attacker of the siege, still
     // in the battle's aftermath), moving the view to it, and hides its
     // route.
-    const bool leaveCurrentHero = gHDOptions.active && wasTownGarrison;
+    const bool leaveCurrentHero =
+        behindScreen || (gHDOptions.active && wasTownGarrison);
     i32 oldOwner = playerOwner;
     playerData* player = &gpGame->player[playerOwner];
     if (bGameLoaded && !leaveCurrentHero)
@@ -1691,7 +1693,13 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         if (oldOwner == InformedPlayer())
             gpAdvManager->bCurHeroMobile = false;
     }
-    gpAdvManager->advWindow->UpdateHeroLocators(0);
+    // The map updates its hero list when it is shown again. With HD+ the
+    // list, always the local player's, does not scroll back to its top
+    // when another player loses a hero.
+    if (behindScreen)
+        gpAdvManager->advWindow->UpdateHeroLocators(0, false, false);
+    else if (!gHDOptions.hdPlus || oldOwner == giCurWatchPlayer)
+        gpAdvManager->advWindow->UpdateHeroLocators(0);
     gpGame->heroAllocInfo[id] = HERO_AVAILABILITY_FREE;
 
     if (gbRetreatWin || gbSurrenderWin) {
@@ -2143,18 +2151,16 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
     return eSecSkillNone;
 }
 
-void update_artifact_slot(i32 id, TArtifact artifact)
+void update_artifact_slot(i32 id, const type_artifact& artifact)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = id;
-    if (artifact == eArtifactNone) {
+    if (artifact.type == eArtifactNone) {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     } else {
-        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.extra = artifact;
-        heroWin->BroadcastMessage(msg);
+        SetArtifactIcon(*heroWin, id, artifact);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     }
@@ -2163,8 +2169,8 @@ void update_artifact_slot(i32 id, TArtifact artifact)
 
 void THeroScreenWindow::update_slot(TArtifactSlot slot)
 {
-    TArtifact artifact = gpHVHero->get_artifact(slot).type;
-    if (artifact == eArtifactNone) {
+    type_artifact artifact = gpHVHero->get_artifact(slot);
+    if (artifact.type == eArtifactNone) {
         i32 slotType = akArtifactSlotTraits[slot].m_type;
         u32 remaining = gpHVHero->getLockedSlotCount(slotType);
         if (remaining > 0) {
@@ -2176,7 +2182,7 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
                 if (!slots[i])
                     continue;
                 if (i == slot) {
-                    artifact = TArtifact(ARTIFACT_LOCKED_FRAME);
+                    artifact.type = TArtifact(ARTIFACT_LOCKED_FRAME);
                     break;
                 }
                 if (gpHVHero->get_artifact(TArtifactSlot(i)).type == eArtifactNone
@@ -2208,7 +2214,7 @@ void THeroScreenWindow::update_all_slots()
 void UpdateBackpackItem(i32 i)
 {
     update_artifact_slot(i + THeroScreenWindow::BACKPACK_SLOT_0_ID,
-                       gpHVHero->get_backpack(i).type);
+                         gpHVHero->get_backpack(i));
 }
 
 void UpdateBackpack()
@@ -2526,9 +2532,7 @@ static void handle_artifact_click(i32 code, u8 right_mouse)
                 gpHVHero->UpdateStats();
                 heroWin->update_all_slots();
                 heroWin->DrawWindow(true);
-                gpMouseManager->SetPointer(
-                    holding_artifact.type,
-                    mouseManager::ARTIFACT_SET);
+                SetArtifactPointer(holding_artifact);
             }
         }
     } else if (!right_mouse && gpHVHero->canReplaceArtifactInSlot(
@@ -2554,9 +2558,7 @@ static void handle_artifact_click(i32 code, u8 right_mouse)
             holding_artifact = old_artifact;
             heroWin->update_all_slots();
             heroWin->DrawWindow(true);
-            gpMouseManager->SetPointer(
-                holding_artifact.type,
-                mouseManager::ARTIFACT_SET);
+            SetArtifactPointer(holding_artifact);
         }
     }
 }
@@ -2929,9 +2931,7 @@ static void handle_backpack_click(i32 code, u8 right_mouse)
             UpdateBackpack();
             heroWin->update_all_slots();
             heroWin->DrawWindow(true);
-            gpMouseManager->SetPointer(
-                holding_artifact.type,
-                mouseManager::ARTIFACT_SET);
+            SetArtifactPointer(holding_artifact);
         }
     } else if (!right_mouse) {
         if (!gpHVHero->add_to_backpack(
@@ -3065,7 +3065,7 @@ void THeroScreenWindow::OpenBackpackWindow()
         }
         holding_artifact = item;
         gpHVHero->remove_backpack_artifact(static_cast<i16>(place));
-        gpMouseManager->SetPointer(holding_artifact.type, mouseManager::ARTIFACT_SET);
+        SetArtifactPointer(holding_artifact);
         break;
     }
     gpHVHero->compact_backpack();
@@ -3634,8 +3634,11 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new textWidget(
         230, 91, 66, 18, NULL, "smalfont.fnt",
         font::HEADING, 0x6a, font::CENTER_JUSTIFIED));
+    // The HD edition gives the specialty's name two lines beside its
+    // picture and moves the label above it up a little.
+    const bool tallSpecialty = gHDOptions.active && kHDMiscChecks;
     Widgets.push_back(new textWidget(
-        68, 184, 90, 18, NULL, "smalfont.fnt",
+        68, tallSpecialty ? 182 : 184, 90, 18, NULL, "smalfont.fnt",
         font::PRIMARY, SPECIALTY_LABEL_ID, font::LEFT_JUSTIFIED));
     Widgets.push_back(new textWidget(
         68, 232, 90, 18, NULL, "smalfont.fnt",
@@ -3952,7 +3955,8 @@ THeroScreenWindow::THeroScreenWindow()
         8, 559, 656, 19, NULL, "smalfont.fnt",
         font::PRIMARY, STATUS_BAR_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
-        68, 204, 90, 18, NULL, "smalfont.fnt",
+        68, tallSpecialty ? 195 : 204, tallSpecialty ? 86 : 90,
+        tallSpecialty ? 36 : 18, NULL, "smalfont.fnt",
         font::PRIMARY, SPECIALTY_TEXT_ID, font::LEFT_JUSTIFIED));
     Widgets.push_back(new textWidget(
         68, 252, 90, 18, NULL, "smalfont.fnt",
@@ -4103,7 +4107,9 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
         MemError();
     SetWinText(heroWin, WIN_TEXT_HERO);
 
-    if (gpCurPlayer->IsLocalHuman()
+    // A dismissed hero must stand on its cell. The level-up window's hero
+    // cannot be dismissed, and may be in the middle of a visit.
+    if (!g_heroScreenFromLevelUp && gpCurPlayer->IsLocalHuman()
         && gpCurPlayer->currHero == gpHVHero->id) {
         NewmapCell* cell = gpAdvManager->GetCell(gpHVHero->get_location());
         if (cell->type != HERO || !cell->is_trigger)
@@ -4126,7 +4132,7 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
     delete heroWin;
 
     if (gpWindowManager->dialogReturn == THeroScreenWindow::DISMISS_ID) {
-        gpHVHero->Deallocate(true, false);
+        gpHVHero->Deallocate(true, false, gHDOptions.hdPlus && bAlreadyFaded);
         if (!bAlreadyFaded) {
             gpAdvManager->FizzleCenter(advManager::FIZZLE_SOUND_KILL_FADE);
             gpAdvManager->UpdateRadar(true, true, false, false, false);
@@ -4147,7 +4153,9 @@ i32 HeroView(THeroID iHeroID, i32 bNoDismiss, i32 bAlreadyFaded, bool bQuickView
 void THeroScreenWindow::SetupHeroView()
 {
     i32 noDismiss = gbNoDismiss;
-    if (gpHVHero->obscures_town())
+    // The original keeps a hero who visits a town. With HD+ that hero can
+    // be dismissed as well, on the town screen too.
+    if (!gHDOptions.hdPlus && gpHVHero->obscures_town())
         noDismiss = 1;
     if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedHeroLoss(gpHVHero))
         noDismiss = 1;

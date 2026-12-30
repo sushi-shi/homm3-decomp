@@ -1091,9 +1091,50 @@ static u32 TownScreenWindowType()
     return heroWindow::BACKDROP | heroWindow::SCREEN_BACKDROP;
 }
 
+// The town's chat line (HD edition) lies over the status line and shows
+// only while the player types. Closed, it leaves the status line on the
+// screen and waits for Tab.
+class CTownChatEdit : public CGameChatEdit {
+public:
+    CTownChatEdit(const bitmapBackedTextWidget& statusLine, i32 id)
+        : CGameChatEdit(statusLine.x, statusLine.y, statusLine.width - 8,
+                        statusLine.height, CHAT_LINE_LIMIT, "", "smalfont.fnt",
+                        font::WHITE, font::LEFT_JUSTIFIED,
+                        statusLine.GetBackgroundName(), 0, id,
+                        widget::TEXT_ENTRY_WIDGET, 0, 7, 5),
+          m_statusLine(statusLine)
+    {
+    }
+
+    virtual i32 Main(message& msg)
+    {
+        if (!focus && msg.id != MESSAGE_WIDGET && msg.id != MESSAGE_KEY_DOWN)
+            return 0;
+        return CGameChatEdit::Main(msg);
+    }
+
+    virtual void Draw() const
+    {
+        if (focus)
+            CGameChatEdit::Draw();
+        else
+            m_statusLine.Draw();
+    }
+
+    virtual void SendChat(const char* text, i32 toWho)
+    {
+        ::SendChat(text, toWho);
+        SendChatCleanup();
+    }
+
+private:
+    const bitmapBackedTextWidget& m_statusLine;
+};
+
 TTownScreenWindow::TTownScreenWindow()
     : heroWindow(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
-                 TownScreenWindowType())
+                 TownScreenWindowType()),
+      m_chatText(NULL), m_chatEdit(NULL)
 {
     topTown = gpGame->GetLocalPlayer()->FindTown(gpTownManager->currTown->id) - 1;
     if (topTown > gpGame->GetLocalPlayer()->numTowns - 3)
@@ -1104,12 +1145,15 @@ TTownScreenWindow::TTownScreenWindow()
     zBuffer = new u16[width * height];
     ZeroMemory(zBuffer, width * height * sizeof(zBuffer[0]));
 
+    m_framedArt = HasFramedScreenArt("HD_TownS.pcx", "HD_kRes4.pcx");
+
     Widgets.reserve(96);
 
     Widgets.push_back(new border(0, 0, LAYOUT_WIDTH, 375,
                                  PANORAMA_ID, widget::BORDER));
-    Widgets.push_back(new bitmapBorder(0, 374, LAYOUT_WIDTH, 226, TOWN_BOTTOM_ID,
-                                       "townscrn.pcx", widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        0, 374, LAYOUT_WIDTH, 226, TOWN_BOTTOM_ID,
+        m_framedArt ? "HD_TownS.pcx" : "townscrn.pcx", widget::BITMAP_BORDER));
 
     Widgets.push_back(new iconWidget(
         241, 387, PLAYER_CREST_WIDTH, PLAYER_CREST_HEIGHT, CREST_ID, "crest58.def"));
@@ -1291,10 +1335,16 @@ TTownScreenWindow::TTownScreenWindow()
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
 
-    Widgets.push_back(new bitmapBackedTextWidget(
-        7, 555, 734, 19, NULL,
-        "smalfont.fnt", "TStatBar.pcx",
-        font::PRIMARY, TOWN_TEXT_ID, font::CENTER_JUSTIFIED, 0));
+    if (m_framedArt)
+        Widgets.push_back(new bitmapBackedTextWidget(
+            4, FRAMED_SCREEN_STATUS_Y, 792, 18, NULL,
+            "smalfont.fnt", "HD_TStat.pcx",
+            font::PRIMARY, TOWN_TEXT_ID, font::CENTER_JUSTIFIED, 0));
+    else
+        Widgets.push_back(new bitmapBackedTextWidget(
+            7, 555, 734, 19, NULL,
+            "smalfont.fnt", "TStatBar.pcx",
+            font::PRIMARY, TOWN_TEXT_ID, font::CENTER_JUSTIFIED, 0));
     Widgets.push_back(new textWidget(
         85, 387, 147, 20, NULL, "medfont.fnt",
         font::PRIMARY, TOWN_NAME_ID, font::LEFT_JUSTIFIED));
@@ -1305,6 +1355,56 @@ TTownScreenWindow::TTownScreenWindow()
         else
             MemError();
     }
+    // Last: the chat line takes the place and the picture of the status
+    // line.
+    if (gHDOptions.active && (kHDTownScreenExtensions & 2))
+        AddChat();
+}
+
+void TTownScreenWindow::AddChat()
+{
+    m_chatText = new textWidget(40, 22, 720, 320, NULL, "medfont.fnt",
+                                font::CHAT, CHAT_TEXT_ID,
+                                font::BOTTOM_JUSTIFIED);
+    // The panorama under the lines keeps its clicks.
+    m_chatText->status &= ~widget::WIDGET_ACTIVE;
+    Widgets.push_back(m_chatText);
+    AddWidget(m_chatText, APPEND_PRIORITY);
+    m_chatEdit = new CTownChatEdit(
+        *static_cast<const bitmapBackedTextWidget*>(GetWidget(TOWN_TEXT_ID)),
+        CHAT_EDIT_ID);
+    Widgets.push_back(m_chatEdit);
+    AddWidget(m_chatEdit, APPEND_PRIORITY);
+    // While the map is suspended, the warnings about the turn's last
+    // seconds are not written to the chat. The town now shows them.
+    // CallManager wakes the map from either state.
+    if (gpAdvManager->status == baseManager::STATUS_SUSPENDED)
+        gpAdvManager->status = baseManager::STATUS_INACTIVE;
+}
+
+void TTownScreenWindow::UpdateChatText()
+{
+    if (m_chatText)
+        chatMan.UpdateWidget(m_chatText, true, 15);
+}
+
+void TTownScreenWindow::DrawChatText()
+{
+    if (!m_chatText)
+        return;
+    UpdateChatText();
+    m_chatText->Draw();
+}
+
+bool TTownScreenWindow::IsTyping() const
+{
+    return m_chatEdit && m_chatEdit->focus;
+}
+
+void TTownScreenWindow::DrawChatEdit() const
+{
+    if (IsTyping())
+        m_chatEdit->Draw();
 }
 
 TTownScreenWindow::~TTownScreenWindow()
@@ -1621,7 +1721,9 @@ i32 townManager::Open(i32 newPriority)
     g_activeTownSlot = gpGame->GetLocalPlayer()->FindTown(currTown->id);
     SetupExtraStuff();
 
-    townBank = new TResourceDisplay(townWindow, false);
+    townBank = new TResourceDisplay(
+        townWindow, townWindow->m_framedArt ? TResourceDisplay::BAR_FRAMED_TOWN
+                                            : TResourceDisplay::BAR_WIDE);
     SetupTown(true);
     StopMouseThread();
 
@@ -2767,20 +2869,29 @@ void townManager::ShowText()
     townWindow->BroadcastMessage(msg);
     townWindow->DrawWindow(false, TTownScreenWindow::TOWN_TEXT_ID,
                             TTownScreenWindow::TOWN_TEXT_ID);
-    UpdateCanvas(7, 555, 734, 19);
+    townWindow->DrawChatEdit();
+    if (townWindow->m_framedArt)
+        UpdateCanvas(4, FRAMED_SCREEN_STATUS_Y, 792, 18);
+    else
+        UpdateCanvas(7, 555, 734, 19);
 }
 
-// The high-resolution layout frames the guild's screen, with a shadow,
-// up and to the left of the canvas.
+// On a screen with room for frames the high-resolution layout frames the
+// guild's screen, with a shadow, up and to the left of the canvas.
 TThievesGuildWindow::TThievesGuildWindow(i32 num_guilds)
-    : CAdvPopup(gScreen.popupX, gScreen.popupY, LAYOUT_WIDTH, LAYOUT_HEIGHT,
-                gScreen.highResolutionLayout ? SAVEBACK | FRAMED | DROP_SHADOW
-                                             : SAVEBACK)
+    : CAdvPopup(gScreen.HasRoomForFrames() ? gScreen.popupX : gScreen.originX,
+                gScreen.HasRoomForFrames() ? gScreen.popupY : gScreen.originY,
+                LAYOUT_WIDTH, LAYOUT_HEIGHT,
+                gScreen.HasRoomForFrames() ? SAVEBACK | FRAMED | DROP_SHADOW
+                                           : SAVEBACK)
 {
+    m_framedArt = HasFramedScreenArt("HD_TPRan.pcx", NULL);
+
     Widgets.reserve(30);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
-        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0, "TPRank.pcx", widget::BITMAP_BORDER);
+        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
+        m_framedArt ? "HD_TPRan.pcx" : "TPRank.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
@@ -2850,9 +2961,12 @@ TThievesGuildWindow::TThievesGuildWindow(i32 num_guilds)
     Widgets.push_back(new textWidget(26, 500, 224, 30, NULL, "medfont.fnt",
                                      font::HEADING, 622, font::CENTER_JUSTIFIED));
 
-    Widgets.push_back(new bitmapBorder(9, 556, 734, 18, ROLLOVER_BACK_ID,
-                                       "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(9, 556, 734, 18, NULL, "smalfont.fnt",
+    const i32 statusX = m_framedArt ? 4 : 9;
+    const i32 statusY = m_framedArt ? FRAMED_SCREEN_STATUS_Y : 556;
+    Widgets.push_back(new bitmapBorder(
+        statusX, statusY, 734, 18, ROLLOVER_BACK_ID,
+        m_framedArt ? "HD_TStat.pcx" : "TStatBar.pcx", widget::BITMAP_BORDER));
+    Widgets.push_back(new textWidget(statusX, statusY, 734, 18, NULL, "smalfont.fnt",
                                      font::PRIMARY, ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
 
     button* exitButton = new button(747, 556, 48, 40, DIALOG_RETURN_CLOSE,
@@ -2924,13 +3038,26 @@ void TThievesGuildWindow::SetRolloverText(i32 codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, ROLLOVER_TEXT_ID,
                      reinterpret_cast<intptr_t>(gText));
     DrawWindow(false, ROLLOVER_BACK_ID, ROLLOVER_TEXT_ID);
-    gpWindowManager->UpdateScreen(x + 8, y + 556, 736, 18);
+    if (m_framedArt)
+        gpWindowManager->UpdateScreen(x + 4, y + FRAMED_SCREEN_STATUS_Y, 740, 18);
+    else
+        gpWindowManager->UpdateScreen(x + 8, y + 556, 736, 18);
+}
+
+// On a larger screen the guilds' windows leave a pointer outside them
+// alone, so the status line keeps its text.
+static bool IsPointerOutside(const heroWindow& window, const message& msg)
+{
+    return gScreen.highResolutionLayout && msg.id == MESSAGE_MOUSE_MOVE
+        && !window.Contains(msg.mouseX, msg.mouseY);
 }
 
 // Only the local player's portraits open detailed views. Right-clicking
 // a primary skill in any column displays its description.
 i32 TThievesGuildWindow::WindowHandler(message& msg)
 {
+    if (IsPointerOutside(*this, msg))
+        return MESSAGE_DISPATCH_CONSUME;
     i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
@@ -3005,6 +3132,8 @@ THallWindow::THallWindow(TTownType which)
     };
     struct HallLayout {
         const char* background;
+        // The high-resolution interface's picture of the same grid.
+        const char* framedBackground;
         const char* icons;
         HallSlot buildings[CASTLE_HALL_SLOT_COUNT - kNumCreatureTypesPerTown];
     };
@@ -3018,49 +3147,53 @@ THallWindow::THallWindow(TTownType which)
     };
     static const HallLayout layouts[kNumTownTypes] = {
         { // Castle
-            "TPTHBkCs.pcx", "hallcstl.def",
+            "TPTHBkCs.pcx", "HD_THBCs.pcx", "hallcstl.def",
             { {3, 1}, {4, 0}, {5, 1}, {1, 1}, {2, 0}, {0, 0}, {6, 0}, {4, 2}, {2, 2} }
         },
         { // Rampart
-            "TPTHBkRm.pcx", "hallramp.def",
+            "TPTHBkRm.pcx", "HD_THBRm.pcx", "hallramp.def",
             { {3, 1}, {4, 0}, {1, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {3, 2}, {1, 2}, {5, 1} }
         },
         { // Tower
-            "TPTHBkTw.pcx", "halltowr.def",
+            "TPTHBkTw.pcx", "HD_THBTw.pcx", "halltowr.def",
             { {2, 1}, {4, 0}, {4, 1}, {0, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {3, 2}, {6, 1}, {1, 2} }
         },
         { // Inferno
-            "TPTHBkTw.pcx", "hallinfr.def",
+            "TPTHBkTw.pcx", "HD_THBTw.pcx", "hallinfr.def",
             { {2, 1}, {4, 0}, {0, 1}, {2, 0}, {0, 0}, {6, 0}, {3, 2}, {6, 1}, {1, 2}, {4, 1}, {5, 2} }
         },
         { // Necropolis
-            "TPTHBkTw.pcx", "hallnecr.def",
+            "TPTHBkTw.pcx", "HD_THBTw.pcx", "hallnecr.def",
             { {2, 1}, {4, 0}, {6, 1}, {0, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {4, 1}, {3, 2}, {1, 2} }
         },
         { // Dungeon
-            "TPTHBkTw.pcx", "halldung.def",
+            "TPTHBkTw.pcx", "HD_THBTw.pcx", "halldung.def",
             { {2, 1}, {4, 0}, {0, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {1, 2}, {4, 1}, {6, 1}, {3, 2} }
         },
         { // Stronghold
-            "TPTHBkTw.pcx", "hallstrn.def",
+            "TPTHBkTw.pcx", "HD_THBTw.pcx", "hallstrn.def",
             { {2, 1}, {4, 0}, {0, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {1, 2}, {3, 2}, {4, 1}, {6, 1} }
         },
         { // Fortress
-            "TPTHBkRm.pcx", "hallfort.def",
+            "TPTHBkRm.pcx", "HD_THBRm.pcx", "hallfort.def",
             { {3, 1}, {4, 0}, {5, 1}, {1, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {3, 2}, {1, 2} }
         },
         { // Conflux
-            "TPTHBkRm.pcx", "hallelem.def",
+            "TPTHBkRm.pcx", "HD_THBRm.pcx", "hallelem.def",
             { {3, 1}, {4, 0}, {5, 1}, {1, 1}, {2, 0}, {0, 0}, {6, 0}, {5, 2}, {3, 2}, {1, 2} }
         }
     };
 
     // One background, four widgets per building and four common controls.
     Widgets.reserve(1 + 4 * CASTLE_HALL_SLOT_COUNT + 4);
+    m_framedArt = false;
     if (which >= eTownCastle && which < kNumTownTypes) {
         const HallLayout& layout = layouts[which];
-        Widgets.push_back(new bitmapBorder(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
-                                          layout.background, widget::BITMAP_BORDER));
+        m_framedArt = HasFramedScreenArt(layout.framedBackground, "HD_kRes4.pcx");
+        Widgets.push_back(new bitmapBorder(
+            0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
+            m_framedArt ? layout.framedBackground : layout.background,
+            widget::BITMAP_BORDER));
         for (i32 i = 0; i < g_hallBuildingCounts[which]; ++i) {
             const HallSlot slot = i < kNumCreatureTypesPerTown
                 ? dwellings[i] : layout.buildings[i - kNumCreatureTypesPerTown];
@@ -3083,10 +3216,11 @@ THallWindow::THallWindow(TTownType which)
         }
     }
 
+    const i32 statusY = m_framedArt ? FRAMED_SCREEN_STATUS_Y : 555;
     Widgets.push_back(new bitmapBorder(
-        3, 555, 741, 18, CASTLE_ROLLOVER_DRAW_FIRST_ID, "TStatBar.pcx",
-        widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(3, 555, 741, 18, NULL, "smalfont.fnt",
+        3, statusY, 741, 18, CASTLE_ROLLOVER_DRAW_FIRST_ID,
+        m_framedArt ? "HD_TStat.pcx" : "TStatBar.pcx", widget::BITMAP_BORDER));
+    Widgets.push_back(new textWidget(3, statusY, 741, 18, NULL, "smalfont.fnt",
                                      font::PRIMARY, CASTLE_ROLLOVER_TEXT_ID,
                                      font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(0, 0, LAYOUT_WIDTH, 30,
@@ -3126,10 +3260,16 @@ THallWindow::~THallWindow()
 TMageGuildWindow::TMageGuildWindow()
     : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
 {
-    Widgets.reserve(77);
+    // The high-resolution interface takes the title bar from the top of
+    // the Castle's hall.
+    m_framedArt = HasFramedScreenArt("HD_TPMag.pcx", NULL)
+        && HasInterfaceArt("HD_THBCs.pcx");
 
-    Widgets.push_back(new bitmapBorder16(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
-                                         "TPMage.pcx", widget::BITMAP_BORDER));
+    Widgets.reserve(79);
+
+    Widgets.push_back(new bitmapBorder16(
+        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
+        m_framedArt ? "HD_TPMag.pcx" : "TPMage.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
         332, 76, 141, 217, 1,
         g_mageGuildBackgroundNames[gpTownManager->currTown->townType], widget::BITMAP_BORDER));
@@ -3182,12 +3322,38 @@ TMageGuildWindow::TMageGuildWindow()
     Widgets.push_back(new iconWidget(491, 325, 83, 61, 64, "spellscr.def"));
     Widgets.push_back(new iconWidget(591, 325, 83, 61, 65, "spellscr.def"));
 
-    Widgets.push_back(new bitmapBorder(9, 556, 734, 18, 2,
-                                       "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(8, 556, 736, 18, NULL, "smalfont.fnt",
-                                     font::PRIMARY, 3, font::CENTER_JUSTIFIED));
+    if (m_framedArt) {
+        // The town's wall behind the window, the frames and the scrolls
+        // hang lower.
+        const i32 titleHeight = 22;
+        for (std::vector<widget*>::iterator placed = Widgets.begin() + 1;
+             placed != Widgets.end(); ++placed)
+            (*placed)->y = static_cast<i16>((*placed)->y + titleHeight);
 
-    button* exitButton = new button(747, 556, 48, 40, DIALOG_RETURN_CLOSE,
+        Widgets.push_back(new bitmapBorder(
+            4, FRAMED_SCREEN_STATUS_Y, 734, 18, 2, "HD_TStat.pcx",
+            widget::BITMAP_BORDER));
+        Widgets.push_back(new textWidget(
+            4, FRAMED_SCREEN_STATUS_Y, 736, 18, NULL, "smalfont.fnt",
+            font::PRIMARY, 3, font::CENTER_JUSTIFIED));
+        bitmapBorder* title = new bitmapBorder(
+            0, 0, LAYOUT_WIDTH, titleHeight + 1, TITLE_BACK_ID, "HD_THBCs.pcx",
+            widget::BITMAP_BORDER);
+        title->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
+        Widgets.push_back(title);
+        Widgets.push_back(new textWidget(
+            -1, 0, LAYOUT_WIDTH, 26, cTownCommand[14], "bigfont.fnt",
+            font::PRIMARY, TITLE_TEXT_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
+    } else {
+        Widgets.push_back(new bitmapBorder(9, 556, 734, 18, 2,
+                                           "TStatBar.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new textWidget(8, 556, 736, 18, NULL, "smalfont.fnt",
+                                         font::PRIMARY, 3, font::CENTER_JUSTIFIED));
+    }
+
+    button* exitButton = new button(m_framedArt ? 748 : 747, 556, 48, 40,
+                                    DIALOG_RETURN_CLOSE,
                                     "TPMage1.def",
                                     button::eButtonNormal, button::eButtonSelected,
                                     true, KEYCODE_ENTER);
@@ -3240,13 +3406,18 @@ void TMageGuildWindow::SetRolloverText(i32 codeY)
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 3,
                      reinterpret_cast<intptr_t>(gText));
     DrawWindow(false, 2, 3);
-    gpWindowManager->UpdateScreen(x + 8, y + 556, 736, 18);
+    if (m_framedArt)
+        gpWindowManager->UpdateScreen(x + 4, y + FRAMED_SCREEN_STATUS_Y, 740, 18);
+    else
+        gpWindowManager->UpdateScreen(x + 8, y + 556, 736, 18);
 }
 
 // The Grail in Conflux makes all spells available. Every slot then
 // displays the Grail message. Otherwise only occupied slots respond.
 i32 TMageGuildWindow::WindowHandler(message& msg)
 {
+    if (IsPointerOutside(*this, msg))
+        return MESSAGE_DISPATCH_CONSUME;
     i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
@@ -3305,13 +3476,14 @@ i32 TMageGuildWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-void townManager::create_popup_bank(heroWindow* parent)
+void townManager::create_popup_bank(heroWindow* parent,
+                                    TResourceDisplay::ELayout layout)
 {
     if (townPopupBank) {
         delete townPopupBank;
         townPopupBank = NULL;
     }
-    townPopupBank = new TResourceDisplay(parent, true);
+    townPopupBank = new TResourceDisplay(parent, layout);
     townPopupBank->Update(true, false);
 }
 
@@ -3350,12 +3522,14 @@ void townManager::handle_mage_guild_click()
         gpCurPlayer->resources[GOLD] -= SPELLBOOK_GOLD_COST;
     }
 
-    dialogWindow = new TMageGuildWindow();
+    TMageGuildWindow* const guild = new TMageGuildWindow();
+    dialogWindow = guild;
     if (!dialogWindow)
         MemError();
     SetupMage(dialogWindow);
 
-    create_popup_bank(dialogWindow);
+    create_popup_bank(guild, guild->m_framedArt ? TResourceDisplay::BAR_HIDDEN
+                                                : TResourceDisplay::BAR_NARROW);
     // The popup resource bar goes into the active network handler after
     // the helper returns.
     if (pNetMsgHandler)
@@ -3372,11 +3546,18 @@ void townManager::handle_mage_guild_click()
     delete dialogWindow;
 }
 
+// The game cuts three rows off the lower edge of the window's picture;
+// the HD edition shows them.
+static i32 GarrisonWindowHeight()
+{
+    return gHDOptions.active && kHDFixCosmetic ? 395 : 392;
+}
+
 type_garrison_base_window::type_garrison_base_window(hero* inHero,
                                                      i32 garrison_owner,
                                                      armyGroup& garrison_army)
-    : CAdvPopup(gScreen.originX + 125, gScreen.originY + 102, 549, 392,
-                SAVEBACK | DROP_SHADOW)
+    : CAdvPopup(gScreen.originX + 125, gScreen.originY + 102, 549,
+                GarrisonWindowHeight(), SAVEBACK | DROP_SHADOW)
 {
     thisHero = inHero;
     is_join_dialog = false;
@@ -3524,8 +3705,11 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
         464, 222, STACK_ICON_WIDTH, STACK_ICON_HEIGHT, STRIP_BOTTOM_SELECTOR_ID + 6,
         "twcrport.def", CREATURE_PORTRAIT_SELECTION_FRAME));
 
+    const char* const statusBar =
+        gScreen.highResolutionLayout && HasInterfaceArt("HD_TStat.pcx")
+            ? "HD_TStat.pcx" : "TStatBar.pcx";
     Widgets.push_back(new bitmapBorder(7, 369, 535, 19, ROLLOVER_BACK_ID,
-                                       "TStatBar.pcx", widget::BITMAP_BORDER));
+                                       statusBar, widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(0, 369, 549, 19, "",
                                      "smalfont.fnt", font::WHITE, ROLLOVER_TEXT_ID,
                                      font::CENTER_JUSTIFIED));
@@ -4256,12 +4440,15 @@ void DoShipyard(TTownType type)
 
 void townManager::DoHall()
 {
-    dialogWindow = new THallWindow(currTown->GetTownType());
+    THallWindow* const hall = new THallWindow(currTown->GetTownType());
+    dialogWindow = hall;
     if (!dialogWindow)
         MemError();
     SetupCastle(dialogWindow, 0);
 
-    create_popup_bank(dialogWindow);
+    create_popup_bank(hall, hall->m_framedArt
+                                ? TResourceDisplay::BAR_FRAMED_TOWN
+                                : TResourceDisplay::BAR_NARROW);
     if (pNetMsgHandler)
         pNetMsgHandler->SetResourceDisplay(townPopupBank);
 
@@ -4297,11 +4484,53 @@ void townManager::DoPortalOfSummoning()
                                         eCreatureNone, NULL);
         if (!g_buyCreatureWindow)
             MemError();
+        // Out of the owner's turn the window only shows the creatures, as
+        // the dwellings' windows do (HD+). The original sold them.
+        if (gHDOptions.hdPlus)
+            g_buyCreatureWindow->view_only =
+                currTown->playerOwner != giCurPlayer;
         gpExec->DoDialog(g_buyCreatureWindow);
         delete g_buyCreatureWindow;
     } else {
         NormalDialog(cTownCommand[30], NORMAL_DIALOG_DEFAULT);
     }
+}
+
+// The trade buildings that stay closed with HD+. While another player has
+// the turn, those marked o; while a hero of another player visits the
+// town, all of them:
+//
+//   Marketplace                              o
+//   Artifact Merchants (or a town's own
+//   building in the same place)              o
+//   Freelancer's Guild, Magic University     o
+//   Skeleton Transformer                     o
+//   Blacksmith, Ballista Yard
+//   Inferno's Fort, as HD has it
+//
+// An Inferno's Castle Gate stays open.
+bool townManager::RefusesBuilding(const message& msg) const
+{
+    if (!gHDOptions.hdPlus || msg.id != MESSAGE_WIDGET
+        || msg.codeX != widget::WIDGET_SELECT || msg.codeY < 0
+        || msg.codeY > DWELLING_6_UPG_ID)
+        return false;
+    const i32 building = townWindow->BuildingAt(msg.mouseX, msg.mouseY);
+    const i32 type = currTown->townType;
+    const bool ownTurnOnly = building == MARKETPLACE_ID
+        || building == SPECIAL_BUILDING_ID
+        || (building == EXTRA_0_ID
+            && (type == eTownStronghold || type == eTownConflux))
+        || (building == EXTRA_1_ID && type == eTownNecropolis);
+    if (!ownTurnOnly && building != BLACKSMITH_ID
+        && !(building == EXTRA_1_ID && type == eTownStronghold)
+        && !(building == CASTLE_FORT_ID && type == eTownInferno))
+        return false;
+    if (currTown->occupyingHero != eHeroNone
+        && gpGame->GetHero(currTown->occupyingHero)->playerOwner
+            != gpGame->GetLocalPlayerGamePos())
+        return true;
+    return ownTurnOnly && gpGame->GetLocalPlayer() != gpCurPlayer;
 }
 
 static char* GetBuildingInfo(const town* this_town, i32 buildingId, bool bIncludeTitle, bool extended)
@@ -4527,10 +4756,20 @@ i32 townManager::Main(message& msg)
         DrawTown(1, 1, false);
     }
 
+    // While the player types a chat line the keys are no commands. The
+    // line reports each letter as a click on itself.
+    if ((msg.id == MESSAGE_WIDGET && msg.codeY == TTownScreenWindow::CHAT_EDIT_ID)
+        || ((msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP)
+            && townWindow->IsTyping()))
+        return MESSAGE_DISPATCH_CONSUME;
     if (HandlePanelButton(msg))
         return MESSAGE_DISPATCH_CONSUME;
     if (HandleHDKey(msg))
         return MESSAGE_DISPATCH_CONSUME;
+    if (RefusesBuilding(msg)) {
+        ClearArmySelection();
+        return MESSAGE_DISPATCH_CONSUME;
+    }
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
@@ -4642,8 +4881,10 @@ i32 townManager::Main(message& msg)
                     if (!castleWin)
                         MemError();
                     SetupWell(castleWin);
-                    castleWin->CastleBank =
-                        new TResourceDisplay(castleWin, true);
+                    castleWin->CastleBank = new TResourceDisplay(
+                        castleWin, castleWin->m_framedArt
+                            ? TResourceDisplay::BAR_FRAMED_TOWN
+                            : TResourceDisplay::BAR_NARROW);
                     castleWin->CastleBank->Update(true, false);
                     castleWin->DrawWindow(true);
                     glTimers[GLOBAL_ANIMATION_TIMER_SLOT] =
@@ -4679,7 +4920,12 @@ i32 townManager::Main(message& msg)
                 // Retail bug: the berth is checked only when the town screen
                 // opens. If a boat lies there and the shipyard was built just
                 // now, a second boat can be bought on top of it.
-                if (gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS) {
+                //
+                // A town without water beside it has no berth, though a map
+                // can give it a Shipyard. The original sold the boat and
+                // put it outside the map.
+                if (currTown->CanBuildDock()
+                    && gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS) {
                     DoShipyard(currTown->GetTownType());
                     townBank->Update(true, true);
                     if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
@@ -5360,10 +5606,21 @@ void townManager::DoCommand(i32 inCommand, bool isGarrison,
                 gpAdvManager->RedrawAdvScreen(false);
             garrisonWindow->DrawWindow(false);
             gpWindowManager->UpdateScreen();
-        } else if (!srcStrip->m_pos) {
-            HeroView(currTown->garrisonHero, 1, 0, false);
         } else {
-            HeroView(currTown->occupyingHero, 1, 0, false);
+            // With HD+ the town's heroes can be dismissed from here.
+            const bool canDismiss = gHDOptions.hdPlus;
+            if (HeroView(!srcStrip->m_pos ? currTown->garrisonHero
+                                          : currTown->occupyingHero,
+                         !canDismiss, canDismiss, false)) {
+                delete heroStrip;
+                heroStrip = NULL;
+                delete garrisonStrip;
+                garrisonStrip = NULL;
+                NewStrips();
+                ResetStrips();
+                RedrawTownScreen();
+                break;
+            }
         }
         ResetStrips();
         break;
@@ -5498,6 +5755,7 @@ void townManager::RedrawTownScreen()
     garrisonStrip->DrawIcons(false, creature);
     heroStrip->DrawIcons(false, creature);
     UpdateTownInfo();
+    townWindow->UpdateChatText();
     townWindow->DrawWindow(false);
     gpWindowManager->UpdateScreen();
 }
@@ -5536,6 +5794,9 @@ void townManager::DrawTown(i32 update, i32 incFrame, bool drawHotspots)
         objects[i]->Draw(incFrame, drawHotspots);
         PollSound();
     }
+    // A redraw of the whole town draws the chat with the window.
+    if (!drawHotspots)
+        townWindow->DrawChatText();
     gpMouseManager->Enable();
     if (update)
         UpdateCanvas(0, 0, LAYOUT_WIDTH, 374);
@@ -6698,10 +6959,16 @@ void townManager::DoTownTavern()
     }
 }
 
-// An Inferno gate can send the visitor to another friendly Inferno
-// with a gate and an empty visiting slot.
-void townManager::DoTownGate()
+// The town an Inferno gate can send the visitor to: another friendly
+// Inferno with a gate and an empty visiting slot. The HD edition lists
+// them as Town Portal does, with HD+ the allies' too.
+static i32 ChooseGateTown(const town* currTown)
 {
+    if (gHDOptions.active && kHDTownPortalWindow) {
+        TTownPortalWindow gates(NULL);
+        return gates.Choose();
+    }
+
     TTownGateWindow* gateWindow = new TTownGateWindow(false);
     if (gateWindow == NULL)
         MemError();
@@ -6721,10 +6988,15 @@ void townManager::DoTownGate()
 
     gateWindow->DoModal();
     delete gateWindow;
+    return gpWindowManager->dialogReturn;
+}
 
-    if (gpWindowManager->dialogReturn != NO_TOWN_ID) {
+void townManager::DoTownGate()
+{
+    const i32 destination = ChooseGateTown(currTown);
+    if (destination != NO_TOWN_ID) {
         town* fromTown = currTown;
-        currTown = gpGame->GetTown(gpWindowManager->dialogReturn);
+        currTown = gpGame->GetTown(destination);
         MoveHero(fromTown, currTown);
 
         // Retail bug: g_activeTownSlot keeps the old town. The list on the
@@ -6776,14 +7048,16 @@ TCastleWindow::TCastleWindow()
     if (gpTownManager->currTown->townType == eTownDungeon
         && (gpTownManager->currTown->HasBuilding(const_portal_of_summoning, false))
         && gpTownManager->currTown->summoningType != eCreatureNone) {
+        m_framedArt = HasFramedScreenArt("HD_TPCa8.pcx", "HD_kRes4.pcx");
         Widgets.push_back(new bitmapBorder(
             0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
-            "TPCastl8.pcx", widget::BITMAP_BORDER));
+            m_framedArt ? "HD_TPCa8.pcx" : "TPCastl8.pcx", widget::BITMAP_BORDER));
         use8 = true;
     } else {
+        m_framedArt = HasFramedScreenArt("HD_TPCa7.pcx", "HD_kRes4.pcx");
         Widgets.push_back(new bitmapBorder(
             0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
-            "TPCastl7.pcx", widget::BITMAP_BORDER));
+            m_framedArt ? "HD_TPCa7.pcx" : "TPCastl7.pcx", widget::BITMAP_BORDER));
         use8 = false;
     }
 
@@ -7311,9 +7585,11 @@ TCastleWindow::TCastleWindow()
             (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
             font::PRIMARY, ROW_GROWTH_LABEL_ID + 6, font::LEFT_JUSTIFIED));
 
+    const i32 statusY = m_framedArt ? FRAMED_SCREEN_STATUS_Y : 555;
     Widgets.push_back(new bitmapBorder(
-        3, 555, 741, 18, ROLLOVER_BACK_ID, "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(3, 555, 741, 18, NULL, "smalfont.fnt",
+        3, statusY, 741, 18, ROLLOVER_BACK_ID,
+        m_framedArt ? "HD_TStat.pcx" : "TStatBar.pcx", widget::BITMAP_BORDER));
+    Widgets.push_back(new textWidget(3, statusY, 741, 18, NULL, "smalfont.fnt",
         font::PRIMARY, ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
 
     button* exitButton = new button(748, 556, 48, 40, DIALOG_RETURN_CLOSE,
@@ -7346,7 +7622,8 @@ void TCastleWindow::ShowText()
     msg.extra = reinterpret_cast<intptr_t>(gText);
     BroadcastMessage(msg);
     DrawWindow(false, ROLLOVER_BACK_ID, ROLLOVER_TEXT_ID);
-    gpWindowManager->UpdateScreen(x + 10, y + 556, 726, 19);
+    gpWindowManager->UpdateScreen(
+        x + 10, y + (m_framedArt ? FRAMED_SCREEN_STATUS_Y : 556), 726, 19);
 }
 
 // The six statistic labels each span eight creature slots. A dwelling
@@ -7990,7 +8267,9 @@ void TThievesGuildWindow::SetupThievesGuild(i32 iThievesGuilds)
         playerIndex++;
     }
 
-    m_resourceDisplay = new TResourceDisplay(this, true);
+    m_resourceDisplay = new TResourceDisplay(
+        this, m_framedArt ? TResourceDisplay::BAR_HIDDEN
+                          : TResourceDisplay::BAR_NARROW);
     m_resourceDisplay->Update(false, false);
 }
 

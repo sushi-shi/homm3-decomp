@@ -3099,6 +3099,8 @@ i32 TimeSeed()
 
 } // namespace
 
+i32 g_lastRandomMapSeed = 0;
+
 // The part of the generator the random map and the map editor's object
 // placer share: the map, the object prototypes and the obstacle filler.
 // The random numbers are seeded from the clock here, so no two maps come
@@ -3116,6 +3118,7 @@ t_abstract_random_generator::t_abstract_random_generator(i32 width, i32 height, 
         m_randomSeed = TimeSeed();
     else
         m_randomSeed = time(NULL);
+    g_lastRandomMapSeed = m_randomSeed;
     srand(m_randomSeed);
     loadObjectPrototypes();
 }

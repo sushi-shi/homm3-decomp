@@ -525,6 +525,15 @@ void town::SetSummoningGenerator()
 
 void town::ApplySpecialBuildingEffect(hero* townHero)
 {
+    // The HD edition gives the local player's heroes nothing while another
+    // player has the turn: the town screen can be opened then, and the
+    // bonus would change this machine's hero alone. It also holds back the
+    // bonus of a building an allied computer player finishes round the
+    // visiting hero, until the hero visits again in its own turn.
+    if (gHDOptions.active
+        && townHero->playerOwner == gpGame->GetLocalPlayerGamePos()
+        && gpGame->GetLocalPlayer() != gpCurPlayer)
+        return;
     if (townType == eTownDungeon && ManaVortexFull
         && HasBuilding(const_mana_vortex, false)) {
         i32 maxMana = townHero->GetMaxMana() * 2;
@@ -1032,9 +1041,12 @@ type_building_id town::BuildBuilding(i32 buildingId,
     return built;
 }
 
+// A map can give a Shipyard to a town with no water beside it. Such a
+// town has no berth; the original looked for the boat at 255, 255,
+// outside the map.
 void town::update_shipyard()
 {
-    if (!HasBuilding(DOCK_ID, true))
+    if (!HasBuilding(DOCK_ID, true) || !CanBuildDock())
         return;
     type_point point(boatX, boatY, mapZ);
 

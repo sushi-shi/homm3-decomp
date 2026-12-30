@@ -19,6 +19,9 @@ enum type_map_generator_error {
     RANDOM_MAP_GENERATION_FAILED = 3
 };
 
+// The seed of the last random map generated, for a report of a failure.
+extern i32 g_lastRandomMapSeed;
+
 // The player a neutral town belongs to: the town placers' player argument
 // (place_first_town, place_town).
 enum ERmgTownOwner {

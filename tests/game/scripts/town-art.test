@@ -1,0 +1,56 @@
+# The town and the screens over it in HD's pictures (docs/hd-screen.md),
+# at 1024 x 768: the status line on the last rows, the resource bar above
+# it in the town, its hall and its castle, no resources in the mage guild
+# and the thieves guild, and the mage guild's title bar. The town is a
+# Castle, whose buildings stand at the places clicked here.
+include common/to-map
+setup town 0
+# A hero without a spell book would be asked to buy one in the guild.
+setup artifact 0 17
+key t
+wait idle 500
+key enter
+# The set-up Castle has Stables, whose groom greets the visiting hero.
+wait window TDialogBox
+wait idle 500
+key enter
+wait window TTownScreenWindow
+wait idle 1000
+# The amount of wood, named in the status line.
+move 187 650
+wait idle 500
+dump frame town
+key h
+wait window THallWindow
+wait idle 1000
+dump frame hall
+key esc
+wait window TTownScreenWindow
+wait idle 500
+click 790 212
+wait window TCastleWindow
+wait idle 1000
+dump frame castle
+key esc
+wait window TTownScreenWindow
+wait idle 500
+click 871 315
+wait window TMageGuildWindow
+wait idle 1000
+# A scroll of the first level; outside the window the line keeps its name.
+move 375 581
+wait idle 500
+move 20 20
+wait idle 500
+dump frame mage-guild
+key esc
+wait window TTownScreenWindow
+wait idle 500
+key g
+wait window TThievesGuildWindow
+wait idle 1000
+dump windows thieves-guild-windows
+dump frame thieves-guild
+key g
+wait window TTownScreenWindow
+quit

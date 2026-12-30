@@ -2802,10 +2802,12 @@ void NewfullMap::read_quest_guard(TAbstractFile* infile, CObject* tempObject)
 // Retail bug: on a Restoration of Erathia map a Witch Hut teaches only the
 // first sixteen secondary skills, except Leadership and Necromancy. No hut
 // there has Water Magic, Earth Magic, Tactics, Offense or the others after.
+// HD+ allows every skill but Navigation, Leadership and Necromancy, as in
+// the random maps it makes.
 static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
 {
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        tempObject->extraInfo = 0xefbf;
+        tempObject->extraInfo = gHDOptions.hdPlus ? 0xffffef9fU : 0xefbfU;
     } else {
         tempObject->extraInfo = read_ulong(infile);
     }

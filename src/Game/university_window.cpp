@@ -371,6 +371,14 @@ i32 type_university_window::WindowHandler(message& msg)
     i32 result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
+    // Keys 1 to 4 choose the skills as a click on their icons does (HD
+    // edition), on the purchase page too.
+    if (msg.id == MESSAGE_KEY_DOWN && gHDOptions.active
+        && msg.codeX >= KEYCODE_1
+        && msg.codeX < KEYCODE_1 + UNIVERSITY_SKILL_COUNT) {
+        skills[msg.codeX - KEYCODE_1].m_button->handle_click(true, false);
+        return MESSAGE_DISPATCH_CONSUME;
+    }
     if (msg.id == MESSAGE_MOUSE_MOVE)
         return gpWindowManager->ConvertToHover(msg);
     return 0;

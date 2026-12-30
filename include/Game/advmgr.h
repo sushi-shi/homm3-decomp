@@ -332,6 +332,7 @@ class textEntryWidget;
 
 class NewfullMap;
 class NewmapCell;
+class Bitmap816;
 class CSprite;
 
 // Bit mask for the player whose map we are viewing.
@@ -558,6 +559,11 @@ public:
     CSprite* gemIcons[4];
     CSprite* starTileset;
     CSprite* radarIcons;
+    // The high-resolution interface's lines for the frame round the map
+    // view on the radar: a row and a column of pixels. NULL when the
+    // player's copy has none.
+    Bitmap816* radarFrameRow;
+    Bitmap816* radarFrameColumn;
     CSprite* cloudIcons;
     // Close releases each cached resource before clearing the list.
     std::vector<resource*> CachedGraphics;

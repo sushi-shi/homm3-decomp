@@ -18,6 +18,12 @@ void HDPlaceWindow();
 void HDWindowMoved(HWND window, const RECT& frame);
 void HDWindowPositionChanged(HWND window, const WINDOWPOS& position);
 
+// The room for the picture on the monitor the window will open on, the
+// one it was last on: the whole monitor, or with maximized the inside of
+// a window with a menu that fills what the taskbar leaves. The automatic
+// screen size takes its shape. Can be asked before any window exists.
+SIZE OpeningMonitorRoom(bool maximized);
+
 // Per-monitor DPI awareness for a window that scales its own picture, so
 // Windows does not scale it a second time. Call before any window exists.
 void SetDpiAwareness(bool scalesItself);

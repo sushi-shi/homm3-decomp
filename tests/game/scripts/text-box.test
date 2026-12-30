@@ -1,0 +1,36 @@
+# The HD edition's text boxes (docs/hd-menus.md, "Lists and text boxes"),
+# in the Save window's name box: typing, the word keys, copy and paste, and
+# the characters a name cannot have.
+include common/to-map
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+# Whatever name is proposed goes, a word at a time.
+key ctrl+backspace ctrl+backspace ctrl+backspace ctrl+backspace
+wait idle 200
+type one two
+wait idle 500
+dump frame typed
+# "one two" -> "one x-two" -> "x-two"
+key ctrl+left
+type x-
+wait idle 200
+key ctrl+left ctrl+left home ctrl+right
+key ctrl+backspace
+wait idle 500
+dump frame word-keys
+# Copied whole and pasted at the end, "x-twox-two", then that at the
+# start: "x-twox-twox-twox-two".
+key ctrl+c
+key end ctrl+v
+key home ctrl+insert shift+insert
+wait idle 500
+dump frame pasted
+# A colon is refused.
+key end shift+semicolon
+wait idle 200
+dump frame refused
+key esc
+wait window TAdventureMapWindow
+wait idle 500
+quit

@@ -11,6 +11,24 @@ class textWidget;
 
 class TResourceDisplay : public TSubWindow {
 public:
+    // The places a bar can take.
+    enum ELayout {
+        // The game's bars: 794 pixels wide in the town, 738 in the
+        // windows over it and in the kingdom overview.
+        BAR_WIDE,
+        BAR_NARROW,
+        // The adventure map's: at the bottom of the screen and as wide.
+        BAR_MAP,
+        // The high-resolution interface's bars, above the status line of
+        // its framed screens (HasFramedScreenArt in canvas.h): the town,
+        // its hall and its castle, and the kingdom overview. They have
+        // no date.
+        BAR_FRAMED_TOWN,
+        BAR_FRAMED_OVERVIEW,
+        // Nothing at all: the guilds' framed screens show no resources.
+        BAR_HIDDEN
+    };
+
     // Each resource has a quantity and a separate icon target. The day
     // label follows the quantities. The town screen checks eight IDs in
     // each group for rollover text.
@@ -45,15 +63,15 @@ public:
         HELP_DAY
     };
 
-    TResourceDisplay(heroWindow* parent, bool is_small);
+    TResourceDisplay(heroWindow* parent, ELayout layout);
     virtual ~TResourceDisplay();
 
 private:
-    bool IsSmall;
-
     textWidget* ResourceWidgets[NUM_RESOURCES];
     border* ResourceIconWidgets[NUM_RESOURCES];
+    // NULL when the bar is hidden.
     bitmapBorder* BackgroundWidget;
+    // NULL when the bar has no date.
     textWidget* DayWidget;
     static const char* const BackgroundPalettes[];
 

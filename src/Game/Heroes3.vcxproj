@@ -75,6 +75,7 @@
     <ClCompile Include="armyshortcuts.cpp" />
     <ClCompile Include="backpackwindow.cpp" />
     <ClCompile Include="artifact.cpp" />
+    <ClCompile Include="artifactpicture.cpp" />
     <ClCompile Include="basemgr.cpp" />
     <ClCompile Include="binkmanager.cpp" />
     <ClCompile Include="..\ResourceManager\bitmap16.cpp" />
@@ -268,6 +269,7 @@
     <ClInclude Include="..\..\include\Game\backpackwindow.h" />
     <ClInclude Include="..\..\include\Game\array.h" />
     <ClInclude Include="..\..\include\Game\artifact.h" />
+    <ClInclude Include="..\..\include\Game\artifactpicture.h" />
     <ClInclude Include="..\..\include\Game\artifact_type.h" />
     <ClInclude Include="..\..\include\Game\autoarrayptr.h" />
     <ClInclude Include="..\..\include\Game\basemgr.h" />

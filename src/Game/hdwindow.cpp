@@ -1,4 +1,5 @@
 #include "platform.h"
+#include <stdio.h>
 #include <string.h>
 
 // Windows 95 and NT 4 have no monitor functions; the stubs find them at
@@ -11,6 +12,7 @@
 #include "button.h"
 #include "hdoptions.h"
 #include "kbwin.h"
+#include "misc.h"
 #include "prefs.h"
 #include "presenter.h"
 #include "screengeometry.h"
@@ -37,6 +39,45 @@ BOOL CALLBACK FindMonitorByName(HMONITOR monitor, HDC, LPRECT, LPARAM data)
     return TRUE;
 }
 
+// The monitor the window opens on: the one it was last on, else the
+// primary one.
+HMONITOR OpeningMonitor()
+{
+    TMonitorSearch search;
+    search.name = gHDOptions.windowMonitor.c_str();
+    search.found = NULL;
+    if (*search.name)
+        EnumDisplayMonitors(NULL, NULL, FindMonitorByName, reinterpret_cast<LPARAM>(&search));
+    if (!search.found) {
+        POINT primary;
+        primary.x = 0;
+        primary.y = 0;
+        search.found = MonitorFromPoint(primary, MONITOR_DEFAULTTOPRIMARY);
+    }
+    return search.found;
+}
+
+// A system metric at the monitor's own DPI where Windows can tell it
+// (Windows 10), else at the system's.
+i32 MonitorMetric(HMONITOR monitor, i32 metric)
+{
+    typedef HRESULT(WINAPI * TGetDpiForMonitor)(HMONITOR, int, UINT*, UINT*);
+    typedef int(WINAPI * TGetSystemMetricsForDpi)(int, UINT);
+    TGetSystemMetricsForDpi metricsForDpi
+        = reinterpret_cast<TGetSystemMetricsForDpi>(GetProcAddress(
+            GetModuleHandleA("user32.dll"), "GetSystemMetricsForDpi"));
+    HMODULE shcore = LoadLibraryA("shcore.dll");
+    TGetDpiForMonitor dpiForMonitor = shcore
+        ? reinterpret_cast<TGetDpiForMonitor>(GetProcAddress(shcore, "GetDpiForMonitor"))
+        : NULL;
+    UINT dpiX = 0;
+    UINT dpiY = 0;
+    if (metricsForDpi && dpiForMonitor
+        && SUCCEEDED(dpiForMonitor(monitor, 0, &dpiX, &dpiY)) && dpiX)
+        return metricsForDpi(metric, dpiX);
+    return GetSystemMetrics(metric);
+}
+
 POINT MonitorOrigin(HMONITOR monitor)
 {
     MONITORINFO info;
@@ -50,27 +91,90 @@ POINT MonitorOrigin(HMONITOR monitor)
     }
     return origin;
 }
+
+// The whole monitor, and the part the taskbar leaves.
+RECT MonitorArea(HMONITOR monitor, bool workArea)
+{
+    MONITORINFO info;
+    info.cbSize = sizeof(info);
+    if (GetMonitorInfo(monitor, &info))
+        return workArea ? info.rcWork : info.rcMonitor;
+    RECT area;
+    if (workArea) {
+        SystemParametersInfoA(SPI_GETWORKAREA, 0, &area, 0);
+    } else {
+        SetRect(&area, 0, 0, GetSystemMetrics(SM_CXSCREEN),
+                GetSystemMetrics(SM_CYSCREEN));
+    }
+    return area;
+}
+
+// Which copy of the game this is, 1 to 4, while Debug.Multi.Count asks
+// for copies in the corners; 0 for a further one. Each copy holds a mutex
+// with its number, by the names HD's launcher uses.
+i32 TestCopyNumber()
+{
+    const i32 corners = 4;
+    char name[32];
+    i32 running;
+    for (running = corners; running > 0; --running) {
+        sprintf(name, "HoMM3_HD+ instance %d", running);
+        const HANDLE other = OpenMutexA(SYNCHRONIZE, FALSE, name);
+        if (other) {
+            CloseHandle(other);
+            break;
+        }
+    }
+    if (running == corners)
+        return 0;
+    sprintf(name, "HoMM3_HD+ instance %d", running + 1);
+    // Held until the game ends.
+    CreateMutexA(NULL, FALSE, name);
+    return running + 1;
+}
+
+// For testing several copies on one screen: each runs in a window in its
+// corner of the monitor's work area, and with Sys.AutoLobbyIn starts
+// without the films.
+//
+//     +-----+-----+
+//     |  1  |  2  |
+//     +-----+-----+
+//     |  3  |  4  |
+//     +-----+-----+
+void PlaceTestCopy()
+{
+    if (gHDOptions.autoLobbyIn) {
+        giShowIntro = 0;
+        gbFirstTimeThrough = 0;
+    }
+    const i32 copy = TestCopyNumber();
+    if (copy == 0)
+        return;
+    gConfig.wc.bFullScreen = 0;
+    gHDOptions.maximizedMode = false;
+    DWORD style;
+    DWORD exStyle;
+    RECT window;
+    GameWindowShape(false, style, exStyle, window);
+    const RECT work = MonitorArea(g_windowMonitor, true);
+    const bool right = copy == 2 || copy == 4;
+    const bool bottom = copy >= 3;
+    gConfig.wc.winX = right ? work.right - (window.right - window.left) : work.left;
+    gConfig.wc.winY = bottom ? work.bottom - (window.bottom - window.top) : work.top;
+}
 }
 
 void HDPlaceWindow()
 {
     if (!gHDOptions.active)
         return;
-    TMonitorSearch search;
-    search.name = gHDOptions.windowMonitor.c_str();
-    search.found = NULL;
-    if (*search.name)
-        EnumDisplayMonitors(NULL, NULL, FindMonitorByName, reinterpret_cast<LPARAM>(&search));
-    if (!search.found) {
-        POINT primary;
-        primary.x = 0;
-        primary.y = 0;
-        search.found = MonitorFromPoint(primary, MONITOR_DEFAULTTOPRIMARY);
-    }
-    g_windowMonitor = search.found;
+    g_windowMonitor = OpeningMonitor();
     const POINT origin = MonitorOrigin(g_windowMonitor);
     gConfig.wc.winX = origin.x + gHDOptions.windowX;
     gConfig.wc.winY = origin.y + gHDOptions.windowY;
+    if (gHDOptions.debugInstanceCount > 0)
+        PlaceTestCopy();
 }
 
 void HDWindowMoved(HWND window, const RECT& frame)
@@ -116,23 +220,6 @@ bool g_ctrlHeld = false;
 bool g_enterHeld = false;
 bool g_sizingOrMoving = false;
 
-// The whole monitor, and the part the taskbar leaves.
-RECT MonitorArea(HMONITOR monitor, bool workArea)
-{
-    MONITORINFO info;
-    info.cbSize = sizeof(info);
-    if (GetMonitorInfo(monitor, &info))
-        return workArea ? info.rcWork : info.rcMonitor;
-    RECT area;
-    if (workArea) {
-        SystemParametersInfoA(SPI_GETWORKAREA, 0, &area, 0);
-    } else {
-        SetRect(&area, 0, 0, GetSystemMetrics(SM_CXSCREEN),
-                GetSystemMetrics(SM_CYSCREEN));
-    }
-    return area;
-}
-
 bool KeyHeld(i32 key)
 {
     return (GetKeyState(key) & 0x8000) != 0;
@@ -162,6 +249,22 @@ void SetDpiAwareness(bool scalesItself)
             GetModuleHandleA("user32.dll"), "SetThreadDpiAwarenessContext"));
     if (setThread)
         setThread(PER_MONITOR_AWARE_V2);
+}
+
+SIZE OpeningMonitorRoom(bool maximized)
+{
+    const HMONITOR monitor = OpeningMonitor();
+    const RECT area = MonitorArea(monitor, maximized);
+    SIZE room;
+    room.cx = area.right - area.left;
+    room.cy = area.bottom - area.top;
+    if (maximized) {
+        room.cx -= 2 * MonitorMetric(monitor, SM_CXSIZEFRAME);
+        room.cy -= 2 * MonitorMetric(monitor, SM_CYSIZEFRAME)
+            + MonitorMetric(monitor, SM_CYMENU)
+            + MonitorMetric(monitor, SM_CYCAPTION);
+    }
+    return room;
 }
 
 i32 PointerDpi()

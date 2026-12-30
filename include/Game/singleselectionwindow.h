@@ -752,6 +752,11 @@ public:
     void remove_player(u32 dpid);
     void SetupLoadGameMode();
     void SetupNewGameMode();
+    // Give a seat the town or hero its player picked (eTownNeutral or
+    // DEFAULT_HERO_INDEX for random) and tell the other players, as the
+    // seat's arrows do. A hero another seat has gives the random one.
+    void TakeTown(i32 pos, TTownType town);
+    void TakeHero(i32 pos, i32 heroIndex);
     t_install_level calc_max_common_install_level() const;
     // Apply the selected header and game setup after transfer.
     void UpdateGameVars();

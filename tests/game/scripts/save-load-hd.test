@@ -24,6 +24,14 @@ wait idle 500
 key s
 wait window TSingleSelectionWindow
 wait idle 1000
+# HD keeps a map's saves in a folder of the map's name, and the list opens
+# above it: open the folder, which selects its first file.
+click 230 135
+click 230 135
+wait idle 1000
+click 230 135
+wait idle 1000
+dump frame load-list
 # The Load button.
 click 497 555
 wait window TAdventureMapWindow
@@ -39,6 +47,8 @@ wait idle 500
 key s
 wait window TSingleSelectionWindow
 wait idle 1000
+# The list opens in the folder the game was loaded from.
+dump frame load-list-again
 click 497 555 alt
 wait window TAdventureMapWindow
 wait idle 5000

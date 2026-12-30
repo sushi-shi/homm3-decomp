@@ -19,6 +19,7 @@ target_sources(Heroes3 PRIVATE
   armygrp.cpp
   armyshortcuts.cpp
   artifact.cpp
+  artifactpicture.cpp
   backpackwindow.cpp
   basemgr.cpp
   binkmanager.cpp
@@ -43,6 +44,7 @@ target_sources(Heroes3 PRIVATE
   combatresultswindow.cpp
   combatwindow.cpp
   command.cpp
+  crashreport.cpp
   creature_bank.cpp
   creaturetype.cpp
   ../ResourceManager/csequence.cpp
@@ -73,6 +75,7 @@ target_sources(Heroes3 PRIVATE
   global.cpp
   gzinflatebuf.cpp
   gzfile.cpp
+  hdheropicker.cpp
   hdini.cpp
   hdoptions.cpp
   hdscenario.cpp
