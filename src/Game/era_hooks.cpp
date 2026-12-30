@@ -238,6 +238,12 @@ bool joinsFree(const NewmapCell& band, const type_point& at, const hero* who)
     return !who || band.type != MONSTER || numberOf(at, ObjectNumberJoins, band.objectIndex, 1, 1, who) != 0;
 }
 
+int bandStance(const NewmapCell& band, const type_point& at, const hero* who, int stance)
+{
+    return !who || band.type != MONSTER ? stance :
+           max(0, min(3, numberOf(at, ObjectNumberStance, band.objectIndex, stance, stance, who)));
+}
+
 bool passes(const NewmapCell& gate, const type_point& at, const hero& who)
 {
     return numberOf(at, ObjectNumberPasses, gate.objectIndex, 1, 1, &who) != 0;

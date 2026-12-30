@@ -124,7 +124,7 @@ cannot change anything.
 | --- | --- |
 | `HeroNumber` | Forty-four numbers of a hero, from movement to necromancy |
 | `TownNumber` | Income, growth, worth of a conquest |
-| `ObjectNumber` | The yield of a mine, the growth of a band, whether it flees or joins, whether a gate is open, the lesson of a Learning Stone |
+| `ObjectNumber` | The yield of a mine, the growth of a band, whether it flees or joins and what its window says of that, whether a gate is open, the lesson of a Learning Stone |
 | `StackNumber` | Nineteen numbers of a stack, from its morale and luck to its resistance |
 | `SpellNumber` | Cost, damage, extent and duration of a spell, what it summons, and whether a hero can cast it now |
 | `TroopStats` | What a hero makes of a kind of creature |

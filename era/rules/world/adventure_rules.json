@@ -38,7 +38,8 @@
     },
     "events": {
       "Clicked": {"rule": "left_behind.click", "when": {"screen": "adventure", "item": "map", "right": true, "ctrl": true}},
-      "Visiting": {"rule": "left_behind.recall", "priority": 9000}
+      "Visiting": {"rule": "left_behind.recall", "priority": 9000},
+      "ObjectNumber": {"rule": "left_behind.stance", "when": {"what": "stance"}}
     }
   },
   "leave_troops": {"group": "Adventure rules", "description": "Hold Ctrl over adjacent empty land to leave a detachment from your army."},

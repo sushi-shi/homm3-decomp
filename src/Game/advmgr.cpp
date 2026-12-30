@@ -6767,6 +6767,8 @@ void advManager::MonsterQuickView(const NewmapCell* cell, i32 cellx, i32 celly)
             disposition = TQuickCreatureWindow::Attack;
         else
             disposition = TQuickCreatureWindow::Flee;
+        disposition = TQuickCreatureWindow::TDisposition(
+            Era::bandStance(*cell, point, currHero, disposition));
 
         i32 cost = saved ? Era::bandValue(band, true) : akCreatureTypeTraits[id].cost[GOLD] * count;
         infowin = new TQuickCreatureWindow(

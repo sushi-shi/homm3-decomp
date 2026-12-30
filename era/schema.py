@@ -204,8 +204,10 @@ event("TownNumber", dict(what=townNumber, town=Ref("Town"), id=integer, base=int
 # "steadfast" is 1 for a band that never flees, and "joins" is 1 if a band may
 # join "hero" for nothing. "passes" is 1 if "hero" could go through a gate, a
 # monolith or a whirlpool now. The search for a way asks it. "experience" is
-# what a Learning Stone teaches "hero", before the skill Learning.
-objectNumber = Choice("yield growth steadfast joins passes experience")
+# what a Learning Stone teaches "hero", before the skill Learning. "stance" is
+# what the window of a band says that it would do when "hero" comes: 0 it
+# flees, 1 it fights, 2 it joins for nothing, 3 it joins for gold.
+objectNumber = Choice("yield growth steadfast joins passes experience stance")
 event("ObjectNumber", dict(what=objectNumber, object=Ref("Object", always=True), hero=Ref("Hero"), id=integer, base=integer),
       dict(value=integer), preview=True)
 # The computer asks what a visit is worth to its hero. "value" and the result

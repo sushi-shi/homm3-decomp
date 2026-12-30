@@ -23,6 +23,8 @@ setting it began with.
 | --- | --- | --- | --- |
 | Haunted house | Pull down all buildings of a town. When the ghosts have left the haunted house, [restore the town](rules/world/demolition.luau) with a right click on it. | The people ask you to get rid of the house and then demand 500 gold for it, and more if you pulled down other buildings that day. | They ask for no money. Experience, army and the limit of the day still count. |
 | Mithril of an estate | Bring a hero with Expert Estates to level ten, or let the hero [order Mithril](rules/economy/estates.luau). | One point of Luck finds a bar on 18% of the days, two points on 27%. The original's text promises 10% for each point. The list of this version tells the real chance. | 10% a day for each point of Luck. |
+| Troops left behind | [Leave troops](rules/world/left_behind.luau) on the map with Ctrl and a right click beside the hero and wait for the next week. | They grow by a tenth every week like a wild band. | Their number stays the same. |
+| Window of troops left behind | Cast Visions and right-click your own troops that you left on the map. | The window says that they are in the mood for a fight, although they ask to come back when you visit them. | It says that they are willing to join, or that they will flee if they were left without Loyal Troops. |
 
 ## Armies
 

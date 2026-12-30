@@ -58,6 +58,8 @@ local function leaveTroops(hero: W.Hero, player: W.Player, square: W.Square)
     end
     band.amount = total
     band.mood = 10
+    -- Original bug: troops that wait for their hero grow every week like a wild band.
+    if G.enabled("original_fixes") then band.grows = false end
     lord:set(band, player.color + 1)
     loyal:mark(band, G.enabled("loyal_troops"))
 end
@@ -161,4 +163,12 @@ local function recall(e: E.Visiting, r: E.VisitingResult)
     band:remove()
 end
 
-return table.freeze({belongs = belongs, lord = lord, click = click, recall = recall})
+-- Original bug: the window of a band takes the own troops for wild ones of the
+-- worst temper, which fight. Loyal ones join (2) and the others run away (0).
+local function stance(e: E.ObjectNumber, r: E.ObjectNumberResult)
+    if G.enabled("original_fixes") and e.hero and belongs(e.object, e.hero.owner) then
+        r.value = if loyal:on(e.object) then 2 else 0
+    end
+end
+
+return table.freeze({belongs = belongs, lord = lord, click = click, recall = recall, stance = stance})

@@ -83,6 +83,8 @@ int bandGrowth(const type_point& at, int creature, int grown, int size);
 // Whether a band never flees, and whether it may join this hero for nothing.
 bool standsGround(const NewmapCell& band, const type_point& at);
 bool joinsFree(const NewmapCell& band, const type_point& at, const hero* who);
+// What the window of a band says that it would do, see TQuickCreatureWindow.
+int bandStance(const NewmapCell& band, const type_point& at, const hero* who, int stance);
 // The status bar or the right-click text of a map object, for the rules
 // to extend. `text` is the game's own, with room for `size` bytes.
 struct Glance {
