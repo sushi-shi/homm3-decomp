@@ -1639,19 +1639,9 @@ void advManager::DoEventMagicSchool(hero* current_hero, NewmapCell* cell,
 }
 
 // The status panel of a spell point refill: the label over the mana
-// picture with the points gained, reckoned from the hero's knowledge as
-// stored (a negative value counts as above 127) times the spell point
-// factors, times refills (2 at a Magic Spring), less the hero's mana.
-// For knowledge 1 to 99 that is the real gain.
-static TObjectPanelMessage spell_points_panel(const hero* visitor,
-                                              i32 refills)
+// picture with the points gained.
+static TObjectPanelMessage spell_points_panel(i32 gained)
 {
-    const i32 knowledge =
-        static_cast<u8>(
-            visitor->GetStoredPrimarySkill(ePriSkillKnowledge));
-    const i32 gained = static_cast<i32>(
-        knowledge * 10 * visitor->GetIntelligenceFactor()) * refills
-        - visitor->mana;
     TObjectPanelMessage panel(TObjectPanelMessage::LAYOUT_ICONS,
                               (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
                               RES_MANA, gained);
@@ -1689,7 +1679,7 @@ void advManager::DoEventMagicSpring(hero* current_hero, NewmapCell* cell,
     } else {
         if (human_player) {
             const TObjectPanelMessage panel =
-                spell_points_panel(current_hero, 2);
+                spell_points_panel(cap - current_hero->mana);
             ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_SPRING],
                           const_no_resource, 0, const_no_resource, 0, &panel);
         }
@@ -1718,7 +1708,7 @@ void advManager::DoEventMagicWell(hero* current_hero, NewmapCell* cell,
     } else {
         if (human_player) {
             const TObjectPanelMessage panel =
-                spell_points_panel(current_hero, 1);
+                spell_points_panel(cap - current_hero->mana);
             ObjectMessage((*AdventureEventText)[ADV_EVENT_TEXT_MAGIC_WELL],
                           const_no_resource, 0, const_no_resource, 0, &panel);
         }
