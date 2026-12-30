@@ -1846,8 +1846,8 @@ void hero::ApplyBattleLossTemps()
 }
 
 // The army is not the hero's to put back: it may have fought for a town.
-// The flags that name the map visits behind the morale and luck bonuses
-// stay cleared, as in the HD edition; the bonuses themselves return.
+// The flags name the map visits behind the morale and luck bonuses, and
+// keep the hero from having them twice.
 void hero::UndoBattle(const hero& before)
 {
     i32 i;
@@ -1877,6 +1877,7 @@ void hero::UndoBattle(const hero& before)
     waterWalkLevel = before.waterWalkLevel;
     moraleBonus = before.moraleBonus;
     luckBonus = before.luckBonus;
+    flags = before.flags;
 }
 
 static TSecondarySkill get_skill_award(const hero* current_hero,

@@ -107,9 +107,9 @@ result", with a cancel button at the left (**Esc**) beside the usual one
 at the right (**Enter**). Cancel puts both sides back as they were before
 the battle, and the same battle is fought again, by hand; its results
 window offers the same. Put back are both armies, the heroes' artifacts,
-spells, spell points, experience, level, skills and movement points, the
-gold a surrender cost, and the mark a cheat code left. Nothing else of the
-first result has been applied by then.
+spells, spell points, experience, level, skills, movement points and the
+morale and luck of places visited, the gold a surrender cost, and the mark a
+cheat code left. Nothing else of the first result has been applied by then.
 
 - A quick battle offers it always; a battle fought by hand only in a
   single-player game. In a hot-seat game a battle can be fought again
