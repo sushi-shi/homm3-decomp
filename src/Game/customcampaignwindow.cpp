@@ -41,6 +41,17 @@
 // window is a popup of 773 x 587 with a shadow, 12 pixels right of and 4
 // below the canvas's corner; the buttons and the list sit a little
 // higher and further left to fit it.
+enum ECustomCampaignLayout {
+    HD_WINDOW_X = 12,
+    HD_WINDOW_Y = 4,
+    HD_WINDOW_WIDTH = 773,
+    HD_WINDOW_HEIGHT = 587,
+    BUTTONS_Y = 535,
+    HD_BUTTONS_Y = 528,
+    SCENARIO_BUTTON_WIDTH = 166,
+    SCENARIO_BUTTON_HEIGHT = 40
+};
+
 static bool UsesHDCampaignLayout()
 {
     return gScreen.highResolutionLayout
@@ -49,18 +60,18 @@ static bool UsesHDCampaignLayout()
 
 t_custom_campaign_window::t_custom_campaign_window()
     : CHeroWindowEx(gScreen.originX, gScreen.originY, LAYOUT_WIDTH,
-                    LAYOUT_HEIGHT, 0)
+                    LAYOUT_HEIGHT, NORMAL)
 {
     i32 widgetId = 200;
     const bool hdLayout = UsesHDCampaignLayout();
     if (hdLayout) {
-        x += 12;
-        y += 4;
-        width = 773;
-        height = 587;
+        x += HD_WINDOW_X;
+        y += HD_WINDOW_Y;
+        width = HD_WINDOW_WIDTH;
+        height = HD_WINDOW_HEIGHT;
         type = SAVEBACK | DROP_SHADOW;
     }
-    const i32 buttonY = hdLayout ? 528 : 535;
+    const i32 buttonY = hdLayout ? HD_BUTTONS_Y : BUTTONS_Y;
 
     bitmapBorder* border = new bitmapBorder(
         0, 0, width, height, widgetId++,
@@ -77,11 +88,11 @@ t_custom_campaign_window::t_custom_campaign_window()
         "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new type_func_button(
-        414, buttonY, 166, 40, widgetId++,
+        414, buttonY, SCENARIO_BUTTON_WIDTH, SCENARIO_BUTTON_HEIGHT, widgetId++,
         "scnrbeg.def", start_campaign));
 
     type_func_button* backButton = new type_func_button(
-        584, buttonY, 166, 40, widgetId++,
+        584, buttonY, SCENARIO_BUTTON_WIDTH, SCENARIO_BUTTON_HEIGHT, widgetId++,
         "scnrback.def", close_window);
     backButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(backButton);

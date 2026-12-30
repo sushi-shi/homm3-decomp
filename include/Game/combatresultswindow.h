@@ -45,7 +45,11 @@ public:
         // HD+: fight the battle again instead of taking its result.
         REPLAY_BATTLE_ID = 222
     };
-    enum { NWIDGETS = 21 };
+    enum {
+        NWIDGETS = 21,
+        WINDOW_WIDTH = 470,
+        WINDOW_HEIGHT = 561
+    };
 };
 
 // The results window chooses the track and DoVictory plays it. The

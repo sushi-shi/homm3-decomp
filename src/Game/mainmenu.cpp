@@ -78,7 +78,8 @@ TMainMenu::TMainMenu()
         else
             MemError();
     }
-    for (i32 i = 0; i < 5; ++i)
+    const i32 menuButtons = MENU_QUIT - MENU_NEW_GAME + 1;
+    for (i32 i = 0; i < menuButtons; ++i)
         PlaceMenuItem(Widgets[i], EMenuItem(MENU_NEW_GAME + i));
 
     if (g_lobbyLaunched) {

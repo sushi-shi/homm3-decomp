@@ -1225,7 +1225,7 @@ public:
     // shadow covers. The other stack's range holds the hexes it reaches
     // past the other stacks (HOVER_RANGE_REACH) and those it would reach
     // if no stack stood in its way (HOVER_RANGE_FREE_REACH).
-    enum { HOVER_RANGE_REACH = 1, HOVER_RANGE_FREE_REACH = 2 };
+    enum { HOVER_RANGE_NONE = 0, HOVER_RANGE_REACH = 1, HOVER_RANGE_FREE_REACH = 2 };
     void ShowHoverRange(army* stack);
     void FindHoverRange();
     void DrawHoverRange();

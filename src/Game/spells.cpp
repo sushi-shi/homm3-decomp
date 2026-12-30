@@ -3431,7 +3431,7 @@ static bool CopyFits(const army* source, i32 hex)
                 || hex == source->gridIndex - source->OffsetToFront()))
             return false;
     }
-    return source->CanFit(hex, 0, NULL) != 0;
+    return source->CanFit(hex, false, NULL) != 0;
 }
 
 // Find room along a ray from either occupied hex. Try the directions in
@@ -3518,7 +3518,7 @@ found:
     // went on with the missing stack and crashed; only the computer
     // could get here.
     if (!AddArmy(currControl, source->armyType, source->numTroops, hex,
-                 creatureClone, 0)) {
+                 creatureClone, false)) {
         NormalDialog((*GameText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED], NORMAL_DIALOG_DEFAULT);
         return;
     }
