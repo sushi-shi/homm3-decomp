@@ -3249,7 +3249,8 @@ THallWindow::THallWindow(TTownType which)
     Widgets.push_back(new bitmapBorder(
         STATUS_X, statusY, STATUS_WIDTH, STATUS_BAR_HEIGHT, CASTLE_ROLLOVER_DRAW_FIRST_ID,
         m_framedArt ? "HD_TStat.pcx" : "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(STATUS_X, statusY, STATUS_WIDTH, STATUS_BAR_HEIGHT, NULL, "smalfont.fnt",
+    Widgets.push_back(new textWidget(STATUS_X, statusY, STATUS_WIDTH, STATUS_BAR_HEIGHT,
+                                     NULL, "smalfont.fnt",
                                      font::PRIMARY, CASTLE_ROLLOVER_TEXT_ID,
                                      font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(0, 0, LAYOUT_WIDTH, 30,
@@ -6521,7 +6522,7 @@ TTavernWindow::TTavernWindow(i32 x2, i32 y2)
     // random hero's at first) and the arrows that step through the
     // candidates for the first offer's place.
     if (TTavernInvitation::Offered()) {
-        gTavernInvitation.Rebuild(0);
+        gTavernInvitation.Rebuild(TTavernInvitation::FIRST_OFFER);
         m_invitePortrait = new bitmapBorder(
             INVITE_X, INVITE_Y, SMALL_HERO_PORTRAIT_WIDTH, SMALL_HERO_PORTRAIT_HEIGHT,
             INVITE_PORTRAIT_ID, "HPSRAND4.PCX", widget::BITMAP_BORDER);
@@ -6535,7 +6536,8 @@ TTavernWindow::TTavernWindow(i32 x2, i32 y2)
             INVITE_X + SMALL_HERO_PORTRAIT_WIDTH + INVITE_ARROW_GAP, arrowY,
             INVITE_ARROW_WIDTH, INVITE_ARROW_HEIGHT, INVITE_NEXT_ID, "ADOPRTA.DEF"));
         Widgets.push_back(new textWidget(
-            121, INVITE_Y, 74, SMALL_HERO_PORTRAIT_HEIGHT, HDText("InviteHero", "Invite a Hero"), "smalfont.fnt",
+            121, INVITE_Y, 74, SMALL_HERO_PORTRAIT_HEIGHT,
+            HDText("InviteHero", "Invite a Hero"), "smalfont.fnt",
             font::PRIMARY, INVITE_LABEL_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     }
@@ -7635,7 +7637,8 @@ TCastleWindow::TCastleWindow()
     Widgets.push_back(new bitmapBorder(
         STATUS_X, statusY, STATUS_WIDTH, STATUS_BAR_HEIGHT, ROLLOVER_BACK_ID,
         m_framedArt ? "HD_TStat.pcx" : "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(STATUS_X, statusY, STATUS_WIDTH, STATUS_BAR_HEIGHT, NULL, "smalfont.fnt",
+    Widgets.push_back(new textWidget(STATUS_X, statusY, STATUS_WIDTH, STATUS_BAR_HEIGHT,
+        NULL, "smalfont.fnt",
         font::PRIMARY, ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
 
     button* exitButton = new button(748, 556, 48, 40, DIALOG_RETURN_CLOSE,

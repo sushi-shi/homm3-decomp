@@ -487,6 +487,7 @@ public:
     // local player's pool, of another class than the other offer when
     // there are such heroes. Without another offer the list is empty.
     // The choice goes back to a random hero.
+    enum { FIRST_OFFER = 0 };
     void Rebuild(i32 slot);
     // Step through the candidates; before the first and after the last
     // comes the random hero.
