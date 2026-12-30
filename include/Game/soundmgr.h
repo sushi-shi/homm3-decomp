@@ -32,6 +32,8 @@ enum ESoundChannel {
 #define SOUND_CHANNEL_EFFECTS 3
 #define SAMPLE_HANDLE_CAPACITY 14
 #define VOLUME_STEPS 10
+// The volume setting below the first step: silence.
+#define VOLUME_OFF 0
 #define BUTTON_CLICK_VOLUME 64
 // The pickup sounds run from pickup01.82M through pickup07.82M.
 #define PICKUP_SAMPLE_COUNT 7
@@ -148,7 +150,7 @@ public:
 private:
     SAMPLE2 m_musicCue;
     u32 m_musicCueDeadline;
-    char m_queuedMusic[260];
+    char m_queuedMusic[MAX_PATH];
 };
 
 // A nonzero value disables sound.
@@ -158,6 +160,9 @@ extern i32 gbNoSound;
 extern i32 gbDontTryDigital;
 
 extern HSTREAM MP3stream;
+
+// The battles' music runs from combat01.mp3 through combat04.mp3.
+#define BATTLE_MUSIC_COUNT 4
 
 // MusicStreamStatus when no music stream is open.
 #define MUSIC_STREAM_NONE (-1L)
