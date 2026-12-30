@@ -72,6 +72,7 @@
 #include "hdscenario.h"
 #include "hdtext.h"
 #include "screengeometry.h"
+#include "testdriver.h"
 
 static char g_mapFileName[260] = "Arrogance.h3m";
 
@@ -5362,6 +5363,10 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
             if (gHDOptions.hdPlus)
                 request.m_leftOutObjects = HDPlusLeftOutObjects(m_mapSize);
         }
+
+#if HOMM3_TEST_DRIVER
+        request.m_seed = TestDriverMapSeed();
+#endif
 
         for (i32 i = 0; i < kNumPlayers; ++i) {
             CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(i);

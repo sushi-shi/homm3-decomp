@@ -3105,16 +3105,19 @@ i32 g_lastRandomMapSeed = 0;
 // placer share: the map, the object prototypes and the obstacle filler.
 // The random numbers are seeded from the clock here, so no two maps come
 // out alike. HD+'s generator seeds from the time of generation (TimeSeed).
+// A seed that is not 0 stands for the time.
 t_abstract_random_generator::t_abstract_random_generator(i32 width, i32 height, i32 levels,
     type_progress_bar* progress, i32 additionalSteps, type_release_version version,
-    bool timeSeed)
+    bool timeSeed, i32 seed)
     : m_map(width, height, levels)
 {
     m_progress = progress;
     m_mapVersion = version;
     if (progress)
         progress->set_max_value(progress->get_max_value() + additionalSteps + RMG_PROTOTYPE_LOAD_PROGRESS);
-    if (timeSeed)
+    if (seed != 0)
+        m_randomSeed = seed;
+    else if (timeSeed)
         m_randomSeed = TimeSeed();
     else
         m_randomSeed = time(NULL);
@@ -3707,7 +3710,7 @@ type_random_map_generator::type_random_map_generator(
     const type_map_generator& request, type_progress_bar* progress)
     : t_abstract_random_generator(request.m_width, request.m_height, request.m_levels,
         progress, request.m_width * request.m_height + 326900, request.m_mapVersion,
-        request.m_hdPlusRules),
+        request.m_hdPlusRules, request.m_seed),
       m_nextObjectId(1),
       m_humanPlayerCount(request.m_humanPlayerCount),
       m_humanTeamCount(request.m_humanTeamCount),
@@ -10646,6 +10649,7 @@ type_map_generator::type_map_generator(i32 width, i32 height, i32 levels)
     memset(m_teamOfColour, 0, sizeof(m_teamOfColour));
     m_hdPlusRules = false;
     m_leftOutObjects = 0;
+    m_seed = 0;
     for (i32 player = 0; player < kNumPlayers; ++player) {
         m_townChoices[player] = eTownNeutral;
         m_heroChoices[player] = eHeroNone;

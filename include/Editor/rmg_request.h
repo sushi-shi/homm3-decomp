@@ -120,6 +120,8 @@ public:
     bool m_hdPlusRules;
     // A sum of ERmgLeftOutObjects, for HD+'s generator.
     u32 m_leftOutObjects;
+    // The seed to generate from; 0 takes the time.
+    i32 m_seed;
 
     type_map_generator(i32 width, i32 height, i32 levels);
     // The requested numbers of computer and human players and of their

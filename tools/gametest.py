@@ -48,6 +48,7 @@ import datetime
 import difflib
 import fcntl
 import fnmatch
+import gzip
 import hashlib
 import html
 import json
@@ -671,14 +672,14 @@ class Display:
 def write_hd_settings(settings_folder, overrides):
     """The player's settings file: the shipped defaults, the game's
     preferences (the HD edition keeps them in this file) and the
-    variant's values. Only numbers, and numbers joined by x, may stand
-    without quotes: another word reads as a comment."""
+    variant's values. Only numbers, numbers joined by x and lists of
+    numbers may stand without quotes: another word reads as a comment."""
     defaults = settings_folder / "#default#sod.ini"
     lines = defaults.read_text(encoding="latin-1").splitlines()
     values = {name: str(value)
               for name, value in {**GAME_PREFERENCES, **overrides}.items()}
     for name, value in values.items():
-        if not re.fullmatch(r"-?\d+(x\d+)*", value):
+        if not re.fullmatch(r"-?\d+(x\d+|, ?-?\d+)*", value):
             values[name] = '"%s"' % value
     out = []
     for line in lines:
@@ -908,6 +909,7 @@ def run_test(job, prefix, timeout):
     result["seconds"] = round(time.time() - started, 1)
     collect_games(install, job["install"], out,
                   {Path(SAVED_GAME)} if job["saved_game"] else set())
+    collect_random_maps(install, job["install"], out)
     shutil.rmtree(install, ignore_errors=True)
     judge_exit(result, run_dir)
     if job["makes_saved_game"]:
@@ -926,6 +928,30 @@ def collect_games(install, original, out, given):
         if path.is_file() and name not in before:
             (out / "games" / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, out / "games" / name)
+
+
+def collect_random_maps(install, original, out):
+    """Keep the random maps the run made, as random-map.h3m, random-map-2.h3m
+    and so on in the order they were made: their own names hold the time."""
+    before = {path.name for path in (original / "random_maps").glob("*")}
+    made = sorted((path for path in (install / "random_maps").glob("*.h3m")
+                   if path.name not in before),
+                  key=lambda path: path.stat().st_mtime_ns)
+    # A generator that gave up leaves an empty file.
+    made = [path for path in made if gzip.decompress(path.read_bytes())]
+    for number, path in enumerate(made, 1):
+        shutil.copy2(path, out / ("random-map%s.h3m" % (
+            "-%d" % number if number > 1 else "")))
+
+
+def random_map_contents(path):
+    """What a random map file holds, without the map's name: the HD edition
+    puts the time into it. Before the name stand the format, a flag, the
+    size and whether there is an underground (docs/formats)."""
+    contents = gzip.decompress(Path(path).read_bytes())
+    name = 4 + 1 + 4 + 1
+    length, = struct.unpack_from("<I", contents, name)
+    return contents[:name] + contents[name + 4 + length:]
 
 
 def keep_saved_game(result, out, target):
@@ -1010,6 +1036,10 @@ def compare(result, run_dir, references, manifest, suite, hd_root, accepted):
             produced[path.name] = {"hash": hashlib.sha256(
                 path.read_bytes()).hexdigest(), "format": "text",
                 "source": path}
+        elif path.suffix == ".h3m":
+            produced[path.name] = {"hash": hashlib.sha256(
+                random_map_contents(path)).hexdigest(), "format": "map",
+                "source": path}
     result["artifacts"] = []
     for name, item in produced.items():
         key = prefix + name
@@ -1038,7 +1068,9 @@ def compare(result, run_dir, references, manifest, suite, hd_root, accepted):
                     item["frame"].rgb())
              for name, item in produced.items() if "frame" in item},
             {name: item["source"].read_text()
-             for name, item in produced.items() if "frame" not in item},
+             for name, item in produced.items() if item["format"] == "text"},
+            {name: random_map_contents(item["source"])
+             for name, item in produced.items() if item["format"] == "map"},
             run_dir / "preview")
         result["problems"] += [hd_problem(record)
                                for record in unlike_hd(result)]
@@ -1058,7 +1090,7 @@ def compare(result, run_dir, references, manifest, suite, hd_root, accepted):
 def preview(record, item, run_dir, references, suite, entry):
     """PNG copies of a new or changed picture, the reference and their
     difference, for the index."""
-    if item["format"] == "text":
+    if "frame" not in item:
         return
     frame = item["frame"]
     rgb = frame.rgb()
@@ -1259,25 +1291,43 @@ def hd_problem(record):
                                       for region in regions[:3])))
 
 
-def compare_run_with_hd(result, root, accepted, pictures, texts, shown):
-    """Compare a run's pictures {name: (width, height, rgb)} and window
-    lists {name: text} with the mod's of the same script. The verdicts go
-    to the result's records; the mod's pictures without one of ours, and
+def compare_map_with_hd(key, contents, reference):
+    """A random map from the same seed is the mod's to the last byte."""
+    record = {"key": key, "picture": str(reference), "verdict": HD_SAME,
+              "regions": [], "accepted": []}
+    theirs = random_map_contents(reference)
+    if contents != theirs:
+        first = next((at for at, pair in enumerate(zip(contents, theirs))
+                      if pair[0] != pair[1]), min(len(contents), len(theirs)))
+        record["verdict"] = HD_DIFFERS
+        record["note"] = ("another map: %d bytes, the mod's %d, the first"
+                          " different one at %d" % (len(contents),
+                                                    len(theirs), first))
+    return record
+
+
+def compare_run_with_hd(result, root, accepted, pictures, texts, maps,
+                        shown):
+    """Compare a run's pictures {name: (width, height, rgb)}, window lists
+    {name: text} and random maps {name: contents} with the mod's of the same
+    script. The verdicts go to the result's records; the mod's pictures without one of ours, and
     ours without one of the mod's, are listed."""
     folder = Path(result["hd_set"])
     if result["test"] != "start":
         folder = folder / result["test"]
     recorded = {path.name for path in (root / folder).glob("*")
-                if path.suffix in (".png", ".txt")} \
+                if path.suffix in (".png", ".txt", ".h3m")} \
         if (root / folder).is_dir() else set()
     result["hd_folder"] = str(folder)
-    result["hd_not_recorded"] = sorted((set(pictures) | set(texts))
-                                       - recorded)
-    result["hd_not_made"] = sorted(recorded - set(pictures) - set(texts))
+    made = set(pictures) | set(texts) | set(maps)
+    result["hd_not_recorded"] = sorted(made - recorded)
+    result["hd_not_made"] = sorted(recorded - made)
     result["hd"] = []
-    for name in sorted(recorded & (set(pictures) | set(texts))):
+    for name in sorted(recorded & made):
         key = (folder / name).as_posix()
-        if name in texts:
+        if name in maps:
+            record = compare_map_with_hd(key, maps[name], root / key)
+        elif name in texts:
             record = compare_windows_with_hd(key, texts[name],
                                              root / key, accepted)
         else:
@@ -1808,6 +1858,8 @@ def command_compare_hd(args):
                  and path.name not in DRIVER_FILES},
                 {path.name: path.read_text() for path in files
                  if path.suffix == ".txt" and path.name not in DRIVER_FILES},
+                {path.name: random_map_contents(path) for path in files
+                 if path.suffix == ".h3m"},
                 folder.parent / "preview" if data
                 else out / "preview" / args.set / result["test"])
         result["problems"] = [
@@ -2012,7 +2064,7 @@ def approve(results_dir, references, suite_filter, patterns,
                           file=sys.stderr)
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
-            if item["format"] == "text":
+            if item["format"] in ("text", "map"):
                 shutil.copy2(item["source"], target)
             else:
                 frame = read_bmp(item["source"])

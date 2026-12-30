@@ -773,7 +773,7 @@ public:
     type_progress_bar* m_progress;
     t_abstract_random_generator(i32 width, i32 height, i32 levels,
         type_progress_bar* progress, i32 additionalSteps, type_release_version version,
-        bool timeSeed = false);
+        bool timeSeed = false, i32 seed = 0);
     // Load the object templates before associating the placement rules.
     void loadObjectPrototypes();
 protected:
