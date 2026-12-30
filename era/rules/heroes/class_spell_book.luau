@@ -10,6 +10,8 @@ local Facts = require("./class_facts")
 local Magic = require("./class_magic")
 local Power = require("./class_spell_power")
 local Book = require("./class_spell_table")
+local Casting = require("./class_casting")
+local Field = require("./class_field")
 local ui = W.ui
 local words = T.advanced_classes.magic
 local practice = T.advanced_classes.practice
@@ -78,20 +80,30 @@ local function study(hero: W.Hero): boolean
     return true
 end
 
+-- The side that the hero leads in the present battle, and the officer with
+-- the hero there or on the map.
+local function placeOf(hero: W.Hero): (number?, E.Officer)
+    local battle = W.game.battle
+    for side = 0, 1 do
+        local own = if battle and battle:hero(side) == hero then Field.team(battle, side) else nil
+        if own then return side, own.officer end
+    end
+    return nil, Facts.officer(hero) or Facts.nobody
+end
+
 local function castHelp(e: E.SpellBook): string
-    local h, f, p = e.leader, e.force, e.power
-    local odds = Magic.critical(h, nil, e.officer, e.week, false)
+    local h, hero, f = e.leader, assert(W.game:hero(e.leader.hero)), Casting.force
+    local side, officer = placeOf(hero)
+    local odds = Magic.critical(h, nil, officer, e.week, false)
     local text = if e.view == "target" then e.hint else e.name
-    if e.view == "summary" then
-        local total = f.week + f.expert
-        if f.master then total += 1 end
-        if f.grand then total += 1 end
-        if f.tomes then total += 1 end
-        if f.special then total += 1 end
+    if e.view == "summary" and side then
+        local total = 0
+        for _, field in ipairs({f.week, f.expert, f.master, f.grand, f.tomes, f.special}) do total += field:get(side) end
         text ..= "\n" .. (if e.spent then words.castSpent({remaining = total}) else words.castReady({remaining = total}))
-        if Magic.grandmage(h) and p.mana >= A.percent(p.maximum, 95) then text ..= "\n" .. words.channeling() end
-        if p.foresight.spell > 0 then
-            text ..= "\n" .. words.foresight({spell = e.prophecy, bonus = p.foresight.power})
+        if Magic.grandmage(h) and hero.mana >= A.percent(hero.maxMana, 95) then text ..= "\n" .. words.channeling() end
+        local foreseen = W.game:spell(Field.kept.foreseen:get(side))
+        if foreseen and Field.kept.foreseen:on(side) then
+            text ..= "\n" .. words.foresight({spell = foreseen.name, bonus = Field.kept.foresight:get(side)})
         end
     end
     text ..= "\n" .. words.criticalOdds({chance = odds.chance, damage = odds.power})
@@ -134,11 +146,16 @@ local function open(e: E.SpellBook, r: E.SpellBookResult)
         return
     end
 
-    local h = e.leader
-    r.cost = h.career.skills[25] + surcharge[1 + math.clamp(e.casts, 0, 10)]
+    local h, hero = e.leader, W.game:hero(e.leader.hero)
+    if not hero then return end
+    local side, officer = placeOf(hero)
+    local casts = if side and e.view ~= "price" then Casting.force.casts:get(side) else 0
+    r.cost = h.career.skills[25] + surcharge[1 + math.clamp(casts, 0, 10)]
     if e.view == "price" or G.enabled("remagic") then return end
 
-    local strength = Magic.strength(h, e.officer, e.power.mana, e.power.maximum, e.week, e.area, e.boosted)
+    local power = if side then Field.power(side, hero) else Facts.power(hero)
+    local strength = Magic.strength(h, officer, power.mana, power.maximum, e.week, e.area,
+        side ~= nil and Field.kept.boosted:on(side))
     local trainer = A.enabled(A.SpellTrainer)
     for id = 10, 69 do
         local entry = Book.spells[id]
@@ -151,7 +168,7 @@ local function open(e: E.SpellBook, r: E.SpellBookResult)
             local plain = h.primary[2] * entry.power + entry.effect[rank + 1]
             r.rank[id] = rank
             r.effect[id] = if id == 11 then 50 * upgrade elseif id == 13 then 35 * upgrade
-                else A.percent(plain, Magic.share(h, id, e.power, upgrade)) - plain
+                else A.percent(plain, Magic.share(h, id, power, upgrade)) - plain
             line = words.baseDamage({damage = plain + r.effect[id]}) .. masteryHint(id, grade)
         elseif id >= 66 then
             local total = Power.spiritHealth(h, id, strength, upgrade)

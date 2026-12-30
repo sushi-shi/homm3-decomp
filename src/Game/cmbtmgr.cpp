@@ -8,11 +8,7 @@
 #include "era_repairs.h"
 #include "era_enhancement.h"
 #include "era_relics.h"
-#include "era_engineering.h"
-#include "era_field_training.h"
-#include "era_hits.h"
 #include "era_arcana.h"
-#include "era_mastery.h"
 #include "era_career.h"
 #include "era_modes.h"
 #include "era_training.h"
@@ -23,7 +19,6 @@
 #include "era_gear.h"
 #include "era_gifts.h"
 #include "era_beasts.h"
-#include "era_officers.h"
 #include "era_actions.h"
 #include "era_battle.h"
 #include "era_battle_hooks.h"
@@ -829,7 +824,7 @@ i32 combatManager::Open(i32 newPriority)
     }
 
     if (!InPlacementPhase)
-        Era::endTactics(*this);
+        Era::endTactics(*this, false);
     UpdateArmyLuckAndMorale();
     if (InPlacementPhase && !IsQuickCombat()) {
         currControl = BattleTacticsAdvantage <= 0 ? COMBAT_DEFENDER : COMBAT_ATTACKER;
@@ -905,7 +900,6 @@ i32 combatManager::Open(i32 newPriority)
         Era::roundLine(*this, 0);
     }
     NextArmy(false);
-    Era::fieldVisible(*this);
     if (!InPlacementPhase)
         Era::firstRound(*this, 0);
     Era::openBattleBars(*this);
@@ -1025,14 +1019,12 @@ void combatManager::FreeIcons()
 // adds two towers with half as many archers each, rounded up.
 void combatManager::LoadArmies(bool is_surrounded)
 {
-    Era::clearTraining();
+    Era::castField();
     Era::battleOpens(*this);
     const Era::OpeningFormation formation(*this, is_surrounded);
     i32 i;
     Era::machineStart(*this);
     Era::forgetGifts();
-    Era::beginOfficers();
-    Era::beginHits();
     for (i32 sideIndex = 0; sideIndex < NUM_SIDES; ++sideIndex) {
         const ECombatSide side = ECombatSide(sideIndex);
         for (i = 0; i < MAX_COMBAT_ARMIES; i++) {
@@ -1112,8 +1104,6 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::armiesFormed(*this);
     Era::towersFree();
     Era::battleSetup(*this);
-    Era::bindOfficers(*this);
-    Era::fieldTraining(*this);
     // The guards of a creature bank leave no room for more tents.
     if (!is_surrounded && !Era::fieldWithoutMachines())
         Era::pitchTents(*this);
@@ -1123,7 +1113,7 @@ void combatManager::LoadArmies(bool is_surrounded)
 // to be stopped here.
 void combatManager::FreeArmies()
 {
-    Era::clearTraining();
+    Era::castOver();
     gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 }
 
@@ -1820,17 +1810,13 @@ void combatManager::SetNextArmy(ECombatSide group, i32 index)
     currArmyGroup = group;
     currArmyIndex = index;
     currControl = stack->get_controlling_side();
-    if (InPlacementPhase) {
-        Era::openingRays(*this);
-    } else {
+    if (!InPlacementPhase) {
         Era::regainTurn(*stack);
         // A new shape keeps the actor's slot but loses its spells.
         const TCreatureType before = stack->armyType;
         Era::stackTurn(*this, *stack, in_second_phase || stack->Is(creatureMorale));
         if (stack->armyType != before)
             currControl = stack->get_controlling_side();
-        Era::openingRays(*this);
-        Era::battleAction(*this, Era::SelectedStack, stack);
         Era::castTurn(*this);
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
@@ -2102,8 +2088,6 @@ void combatManager::KeepAttack(i32 iTowerPos)
         scaledDamage * target->ComputeDefenderDamageReduction(true));
     if (damage <= 0)
         damage = 1;
-    Era::countDamage(*target, damage);
-    damage = Era::siegeStrength(Heroes[COMBAT_DEFENDER], damage);
     damage = Era::siegeDamage(Heroes[COMBAT_DEFENDER], damage, false);
     Era::towerShot(*target);
 
@@ -2521,7 +2505,6 @@ void combatManager::RemoveObstacle(i32 index)
     hexcell& anchor = cell[obstacle->grid_index];
     anchor.attributes &= ~hexcell::IS_OBSTACLE_ORIGIN;
     anchor.obstacleIndex = -1;
-    Era::masterWallRemoved(*this, index, obstacle->grid_index);
     // Like 0x46681B in Game Bug Fixes Extended, Dispose accepts a missing
     // sprite after clearing the occupied hexes.
     ResourceManager::Dispose(obstacle->sprite);
@@ -3666,8 +3649,6 @@ bool combatManager::check_moat_damage(
         stack->stop_sample(army::WALK_SAMPLE);
 
     i32 damage = g_moatDamage[combatTown->townType];
-    Era::countDamage(*stack, damage);
-    damage = Era::siegeStrength(Heroes[1], damage);
     damage = Era::siegeDamage(Heroes[1], damage, true);
     if (!damage)
         return false;

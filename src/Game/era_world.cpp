@@ -39,7 +39,6 @@
 #include "era_mithril.h"
 #include "era_dwellings.h"
 #include "era_forest.h"
-#include "era_officers.h"
 #include "era_input.h"
 #include "era_commanders.h"
 #include "era_gear.h"
@@ -136,14 +135,6 @@ void startMemory()
 static bool nameByte(unsigned c)
 {
     return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
-}
-
-static int nameLength(const char* name)
-{
-    int n = 0;
-    while (n < 64 && nameByte(name[n]))
-        ++n;
-    return name[n] ? 0 : n;
 }
 
 static int memoryIndex(int slot, int actor, int cell)
@@ -257,150 +248,11 @@ const char* MemoryActor::problem() const
     return NULL;
 }
 
-static int moduleSlot(const char* name)
-{
-    ModuleSlotsByName::const_iterator it = s_slots.find(name);
-    return it != s_slots.end() ? it->second : -1;
-}
-
-static int availableSlot()
-{
-    int slot = 0;
-    for (State::const_iterator it = g_state.lower_bound(key(ModuleName, 0));
-         it != g_state.end() && (it->first >> 24) == ModuleName; ++it) {
-        int used = (it->first >> 13) & (ModuleSlots-1);
-        if (used > slot)
-            break;
-        slot = used + 1;
-    }
-    return slot;
-}
-
-static bool rejectMemory(const Listener& who, const char* reason)
-{
-    rejectRequest(who, reason);
-    return false;
-}
-
-static bool rejectCell(const Listener& who, const char* reason, int cell)
-{
-    char message[100];
-    sprintf(message, "%s at module memory cell %d", reason, cell);
-    return rejectMemory(who, message);
-}
-
-bool readMemory(const Listener& who, const MemoryActor& actor, int* cells)
-{
-    memset(cells, 0, 16 * sizeof(*cells));
-    if (!activeListener(who) || !nameLength(who.module))
-        return rejectMemory(who, "invalid module memory listener");
-    const char* reason = actor.problem();
-    if (reason)
-        return rejectMemory(who, reason);
-    int slot = moduleSlot(who.module);
-    if (slot >= 0)
-        for (int i = 0; i < 16; ++i)
-            cells[i] = read(ModuleValue, memoryIndex(slot, actor.m_actor, i));
-    return true;
-}
-
 bool fitsState(int ordinaryDelta, int memoryDelta)
 {
     const __int64 ordinary = __int64(g_state.size()) + ordinaryDelta;
     return ordinaryDelta >= -MaxEntries && ordinaryDelta <= MaxEntries && ordinary >= 0 &&
            ordinary + memoryDelta >= 0 && ordinary + memoryDelta <= MaxEntries;
-}
-
-bool prepareMemory(const Listener& who, const MemoryActor& actor, const int* cells,
-                   const MemoryEdit* edits, PendingMemory& pending, int ordinaryDelta)
-{
-    const MemoryChange change = {&actor,cells,edits};
-    return pending.prepare(who,&change,1,ordinaryDelta);
-}
-
-bool PendingMemory::prepare(const Listener& who, const MemoryChange* changes, int count, int ordinaryDelta)
-{
-    m_count = 0;
-    if (count < 1 || count > MaxOwners)
-        return rejectMemory(who,"invalid number of owners");
-    unsigned changed = 0;
-    int delta = 0;
-    for (int group = 0; group < count; ++group) {
-        const MemoryChange& change = changes[group];
-        // The primary owner is also the authority for this action. Extra
-        // owners may have left or been replaced during an encounter.
-        if (group > 0) {
-            int field = 0;
-            while (field < Cells && !change.after[field].write)
-                ++field;
-            if (field == Cells)
-                continue;
-            for (int prior = 0; prior < group; ++prior)
-                if (change.actor->m_actor == changes[prior].actor->m_actor)
-                    return rejectMemory(who,"duplicate owner in memory request");
-        }
-        int live[Cells];
-        if (!readMemory(who, *change.actor, live))
-            return false;
-        for (int i = 0; i < Cells; ++i) {
-            if (change.before[i] != live[i])
-                return rejectCell(who, "snapshot changed", i);
-            const MemoryEdit& edit = change.after[i];
-            if (unsigned(edit.write) > 1)
-                return rejectCell(who, "invalid write flag", i);
-            if (edit.write && edit.value != live[i]) {
-                m_keys[changed] = memoryIndex(0,change.actor->m_actor,i);
-                m_values[changed] = edit.value;
-                ++changed;
-                delta += (edit.value != 0) - (live[i] != 0);
-            }
-        }
-    }
-    int slot = moduleSlot(who.module);
-    if (slot < 0 && changed) {
-        slot = availableSlot();
-        if (slot >= ModuleSlots)
-            return rejectMemory(who, "no free module memory slot");
-        delta += (nameLength(who.module) + 3) / 4;
-    }
-    if (!fitsState(ordinaryDelta, delta))
-        return rejectMemory(who, "module memory would exceed the saved game capacity");
-    if (changed) {
-        strcpy(m_module, who.module);
-        m_slot = slot;
-        for (unsigned cell = 0; cell < changed; ++cell)
-            m_keys[cell] = key(ModuleValue, memoryIndex(slot,0,0) | m_keys[cell]);
-        m_revision = s_revision;
-        m_count = changed;
-    }
-    return true;
-}
-
-void commitMemory(PendingMemory& pending)
-{
-    const unsigned changed = pending.m_count;
-    pending.m_count = 0;
-    if (!changed || pending.m_revision != s_revision || network() || !running())
-        return;
-    ++s_revision;
-    const int slot = pending.m_slot;
-    if (slot >= 0 && moduleSlot(pending.m_module) < 0) {
-        const int length = nameLength(pending.m_module);
-        for (int word = 0; word * 4 < length; ++word) {
-            unsigned bytes = 0;
-            for (int j = 0; j < 4 && word * 4 + j < length; ++j)
-                bytes |= unsigned(pending.m_module[word * 4 + j]) << (j * 8);
-            g_state[key(ModuleName, memoryIndex(slot, length, word))] = int(bytes);
-        }
-        s_slots[pending.m_module] = slot;
-    }
-    for (unsigned i = 0; i < changed; ++i) {
-        const unsigned id = pending.m_keys[i];
-        if (pending.m_values[i])
-            g_state[id] = pending.m_values[i];
-        else
-            g_state.erase(id);
-    }
 }
 
 // The rules' memory before a battle that may be fought again.

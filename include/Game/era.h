@@ -124,6 +124,8 @@ public:
     ~Cast();
     static bool active(int spell);
     static const hero* source();
+    // The spell that resolves now, -1 for none.
+    static int present();
 private:
     const hero* m_who;
     int m_spell;
@@ -147,12 +149,6 @@ void townLesson(hero* first, hero* second);
 int luckLimit(int luck);
 int moraleLimit(int morale);
 int stackDamage(const army* attacker, const army* defender, int damage, bool ranged, bool simulated);
-// A devour request is provisional until the defender takes lethal damage.
-int physicalDamage(const army* attacker, const army* defender, int damage, bool ranged, bool indirect,
-                   bool& lands, int* preyHp = NULL, bool* blind = NULL);
-void afterHit(army* attacker, army* defender, bool ranged, int devoured = 0);
-void afterMelee(army* attacker, army* defender);
-void meleeHit(army& attacker, army& defender);
 bool firstSpellTargetLives(const combatManager& battle, int hex);
 void castAs(const army& who, int spell, int hex, int mastery, int power, bool look);
 const army& spellCasterSlot(const combatManager& battle);

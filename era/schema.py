@@ -79,53 +79,14 @@ amount = Range(0, 1000000)
 stock = Range(0, 2147483647)
 
 # One current listener, one host-selected actor, sixteen private cells.
-memoryEdit = record("MemoryEdit", write=bool, value=wrapping)
-memoryCells = Array(wrapping, 16)
-memoryEdits = Array(memoryEdit, 16)
 
-# Per-module, per-attempt cells. A listener shares its own left and
-# right banks across battle hooks. No saved state is allocated.
-battleCells = Array(wrapping, 32)
-battleEdits = Array(memoryEdit, 32)
 
 # Snapshots and requests shared by visits, combat rewards and turns.
 # Only the host chooses a wallet or the actor whose army is in view.
 wallet = record("Wallet", player=Range(-1, 7), resources=Array(wrapping, 8))
 resourceDelta = record("ResourceDelta", change=Array(wrapping, 8))
-# A slot may be reused within one action. Predictions and absent stacks have
-# generation zero. The lifetime of a summoned stack includes its corpse.
-battleStack = record("BattleStack", side=Range(-1,1), slot=Range(-1,20), generation=stock,
-                     original=Range(-1,6), unit=integer, life=Choice("absent alive fallen"),
-                     origin=Choice("none army summon machine commander"),
-                     controller=Range(-1,1), hex=integer, count=stock, initial=stock,
-                     attack=integer, defense=integer, speed=integer, shots=integer,
-                     health=integer, wound=integer)
-battleContext = record("BattleContext", attempt=stock, action=stock, round=integer,
-                       order=integer, hex=integer, controller=Range(-1,1),
-                       placement=bool, quick=bool)
 
-# A blow has an actual source, a victim and a contact hex. Both sides
-# can respond, even while the original order still belongs to the other.
-hitKind = Choice("melee shot around fireball cloud behind")
-battleActor = record("BattleActor", stack=battleStack, hp=stock, maximum=stock, name=Text(256),
-                     hero=integer, tier=integer, low=integer, high=integer, active=bool, living=bool, clone=bool, siege=bool, summoned=bool,
-                     freeAttack=bool, disabled=bool, acted=bool, retaliations=integer, morale=bool,
-                     flying=bool, shooting=bool, undead=bool, dragon=bool, fireproof=bool, steadfast=bool)
-battleImpact = record("BattleImpact", source=battleActor, target=battleActor,
-                      hex=integer, distance=integer, ranged=bool, direct=bool,
-                      kind=hitKind, role=Choice("ordinary preemptive counter extraCounter"), ordinal=stock)
-battleCue = record("BattleCue", message=Text(512), sound=Text(32), effect=Range(0,86), delay=Range(0,1000))
 mastery = Range(0, 3)
-battleSpell = record("BattleSpell", spell=Range(0,69), rank=mastery, power=Range(0,1000))
-# The first hex touches the summoner. Wide stacks need the next hex
-# toward the enemy as well. A zero count makes no deployment request.
-battleSpace = record("BattleSpace", hex=integer, open=bool, wide=bool)
-formation = record("BattleFormation", room=bool, standing=Range(0,21), spaces=Array(battleSpace,6))
-arrival = record("BattleArrival", unit=Range(0,196), count=Range(0,10000), hex=Range(0,186),
-                 health=stock, attack=stock, defense=stock, damage=stock, bonus=stock)
-strikeChange = record("StrikeChange", endTurn=bool, clearAnswers=bool, attack=integer, defense=integer, speed=integer,
-                      restore=stock, mark=bool, cue=battleCue, ground=bool, disarm=bool, restoreAnswer=bool)
-strikeArea = record("StrikeArea", spell=Range(0,69), quantity=stock, rank=mastery, hostile=bool)
 
 color = Choice("red blue tan green orange purple teal pink")
 # A window ERM opens with IF, drawn by src/Game/era_window.cpp. "pictures" are
@@ -154,8 +115,7 @@ record("BoxResult", reply=integer, line=Text(64), marks=Array(bool, 12))
 # mouse in a window that follows it, "outside" a click beside the window, and
 # "x" and "y" are the mouse inside the window.
 windowKind = Choice("town battlefield "
-                    "nightTwo nightThree "
-                    "goblinFind")
+                    "nightTwo nightThree")
 windowAction = Choice("open press release right wheel key answer move outside")
 windowOp = Choice("text frame set clear color sprite picture player x y width height enable hint hotkey")
 windowClose = Choice("stay accept cancel")
@@ -197,170 +157,20 @@ adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), lev
         primary=Array(integer,4), points=Array(integer,3), commander=integer, kills=stock,
         victories=Array(stat,3))
 
-chance = Range(0, 99)
-
 
 improvements=Array(mastery,24)
 workshopPlan=record("Engineering", levels=improvements, maintained=stat, resisted=stat)
 
 
 damage = Range(0, 2147483647)
-# Combat dispatches prepare before native payment. The best learned
-# school can differ from mastery on terrain that grants Expert.
-castContext = record("CastContext", spell=Range(0,80), hero=Range(-1,155), level=integer,
-                     spellSpecialty=Range(-1,69), mana=integer, power=integer, mastery=mastery,
-                     schools=Array(mastery,4), factor=integer, effect=Array(integer,4),
-                     terrain=Range(0,15), elemental=creatureId, elementalHp=amount, tier=integer)
-castBonus = record("CastBonus", attack=Range(-32767,32767), defense=Range(0,5),
-                   speed=Range(-1,1), morale=Range(-1,1), health=stock, damage=stock)
 officerClass = Range(0,29)
 officerBonus = Array(Range(0,50000),8)
 officer = record("Officer", path=officerClass, kills=Range(0,9999), maximum=Range(0,9999), master=bool, level=Range(0,75),
                  magic=Range(0,5), faction=Range(0,8), traits=officerBonus, constant=integer, dwarf=stat, golem=stat,
                  inherited=officerClass, second=Range(0,511), total=stock, spell=Range(-1,69),
                  hero=Range(0,155), experienceLevel=integer, reserve=bool)
-# Remaining casts for each side. Quick lessons are rolled on every order.
-castForce=record("CastForce", casts=stat, grand=bool, master=bool, tomes=bool, special=bool, expert=stat, week=Range(0,2),
-                 hastened=bool, slowed=bool, quickLesson=bool, weekSchool=Range(0,8))
-# The rolls for the current spell stay with its cast. Counters last at most
-# a battle and are never saved as modifications to the shared spell table.
-castState=record("CastState", force=Array(castForce,2), sorcery=stat, elemental=stat, lessons=stat, arrows=stat)
-spellGift=record("SpellGift", mana=stat, spells=Array(bool,70))
-# Watch addresses the opposing leader. Offer, begin and resolve address
-# the hero whose order opened this cast, even if the active side changed.
-castOrder = record("CastOrder", side=Range(0,1), officer=officer, maximum=integer, humanBattle=bool,
-                   week=Range(0,46), area=integer, automatic=bool, costs=Array(integer,4),
-                   upgrade=Array(stat,70), boosted=bool, spent=bool, lesson=bool, elemental=bool,
-                   hitSpell=Range(0,69), arrow=bool, arrows=stat)
-spellPractice = record("SpellPractice", state=castState, progress=Array(stock,70), upgrade=Array(stat,70))
-# Target indices are side * 21 + slot. Redirection selects a slot on the
-# caster's side and an opening strike selects one on the opposite side.
-castTarget = record("CastTarget", unit=integer, count=stock, active=bool, speed=integer)
-castChange = record("CastChange", effect=integer, factor=integer, mana=Range(0,32767), mirror=bool, lesson=bool,
-                    elemental=bool, speed=Array(Range(0,1000),42), renew=Choice("none target own enemy"),
-                    originalSprite=Text(32), sprite=Text(32))
-# Memory keeps up to twenty timed effects per slot. The script supplies
-# the same ordered list at both ends of a save. Zero leaves an entry unused.
-castMemory = record("CastMemory", slots=Range(0,255), spells=Array(Range(0,69),20),
-                    maxRounds=stat, turns=stat, sound=Text(32))
-# One extra cast, one Arrow victory, the order's lesson and a hit lesson.
-castMessage = record("CastMessage", text=Text(200), sound=Text(13))
-castFinish = record("CastFinish", recast=bool, turns=stat, arrowWins=stat, closed=Array(bool,70),
-                    messages=Array(castMessage,4))
-event("BattleCast", dict(step=Choice("quantity watch summon boost offer begin resolve setup visible round turn opening remember recall"), battle=battleContext,
-      cast=castContext, hex=integer, leader=adventurer, name=Text(40), known=bool,
-      subject=battleStack, armies=Range(0,21), vacant=Array(bool,187), health=stock, tier=integer,
-      order=castOrder, targets=Array(castTarget,42), learned=Array(bool,70),
-      afterMorale=bool, afterTactics=bool, savedSlots=Range(0,255)),
-      dict(charge=stock, prompt=Text(300),
-           quantity=stock, creature=creatureId, learn=bool, lessonPower=Range(0,2),
-           notice=Text(220), locations=Range(0,22), hexes=Array(Range(0,186),22), summonSound=Text(32),
-           bonus=castBonus, practice=spellPractice, change=castChange, finish=castFinish,
-           force=castForce, opening=Range(0,69), gift=spellGift, openingRounds=stat, openingMastery=mastery,
-           openingTargets=Array(bool,21), target=Range(-1,20), strike=battleSpell, memory=castMemory), actions=True)
-# Live and estimated spell damage after creature resistance, before school
-# protection. The base is the amount before creature resistance. Caster means
-# a hero casting as an action. Source is a casting stack, with selection -1
-# for its own spell. Guard is the target's leader. Absent IDs are -1.
-# Worn lists physical slots, including an assembly only once.
-damageHero = record("DamageHero", hero=Range(-1,155), level=integer, specialty=Range(-1,27),
-                    spellSpecialty=Range(-1,69), skills=Array(mastery,28),
-                    worn=Array(Range(-1,170),19))
-# A pair of battlefield leaders, indexed by army side. These stay tied
-# to their armies even when the acting stack is controlled by its enemy.
-damageTeam = record("DamageTeam", leader=damageHero, human=bool, name=Text(36), career=career,
-                    officer=officer, power=integer, mana=integer, maximum=integer,
-                    ward=mastery, aura=mastery, resisted=stat, efficiency=integer,
-                    victories=Array(stat,3), discoveries=Array(stat,6))
 foresight=record("Foresight", spell=Range(0,69), power=stat)
 spellPower=record("SpellPower", mana=integer, maximum=integer, arrows=stat, rings=stat, foresight=foresight)
-strikeQuote = record("StrikeQuote", spell=Range(0,69), power=spellPower, upgrade=stat, factor=integer)
-strikeCandidate = record("StrikeCandidate", stack=battleStack, disabled=bool)
-event("BattleStrike", dict(battle=battleContext, impact=battleImpact,
-                           step=Range(0,8), visible=bool, teams=Array(damageTeam,2),
-                           quote=strikeQuote, fired=bool, kills=Range(0,42), fresh=bool, drain=stock, slayer=bool,
-                           stage=Choice("after contact complete"), ambush=bool, acting=bool, formation=formation,
-                           consumed=stock, sourceMarked=bool, targetMarked=bool,
-                           foes=Array(strikeCandidate,21), left=battleCells, right=battleCells),
-      dict(source=strikeChange, target=strikeChange,
-           resume=Range(0,8), quote=Range(0,69), area=strikeArea,
-           follow=Choice("none counter shot"), followTarget=Range(-1,20),
-           cast=battleSpell, extraTurn=bool, arrival=arrival,
-           left=battleEdits, right=battleEdits), actions=True)
-
-hitOrder=Choice("none move defend attack shoot cast other hero")
-hitCast=record("HitCast", spell=Range(0,69), turns=stat, rank=mastery)
-# Spell state includes creature effects such as paralysis.
-spellState = record("SpellState", turns=Array(integer,81), rank=Array(integer,81))
-# Advanced Classes adjust a spell before dodge. The acting stack is the
-# source of the impact. A Brute values the aimed army independently of the
-# victim. Only a live correction may request changes to troops or rewards.
-schoolImpact = record("SchoolImpact", order=hitOrder, automatic=bool, paid=bool,
-                      opening=bool, boosted=bool, week=Range(0,46), mines=stat,
-                      gold=stock, tier=integer, effects=spellState,
-                      aim=battleStack, power=spellPower, upgrade=stat, upgrades=Array(stat,70),
-                      cast=bool, guarded=bool, accumulated=stock)
-schoolEffects = record("SchoolEffects", cost=stat, mana=stat, gold=amount, dealt=stock,
-                       stride=integer, speed=integer, defense=integer, influence=hitCast,
-                       burn=Range(-1,2147483647), gains=stat, mine=bool, arrow=bool, lesson=bool,
-                       notes=Array(Text(200),2))
-# Adjacent cells follow the game's six directions. The engine resolves a
-# single impact per stack even when a wide creature occupies two cells.
-impactNeighbor = record("ImpactNeighbor", stack=battleStack, living=bool, undead=bool)
-impactNeighbors = Array(impactNeighbor,6)
-# A live physical reaction sees the original action and the spell
-# history of each side. The current impact can be only one of its hits.
-spellHistory = record("SpellHistory", battle=Array(bool,70), round=Array(bool,70), water=bool, earth=bool)
-# A mark follows a single occupant. A rule can tie its lifetime to the
-# cancellation of one influence or consume it on a physical reaction.
-spellMark = Range(0,80)
-spellMarks = record("SpellMarks", value=Array(stock,81), expire=spellMark)
-reactionFacts = record("ReactionFacts", casts=Array(spellHistory,2), source=spellMarks, target=spellMarks,
-                       controller=Range(0,1), casting=bool, aimed=bool, probe=spellMark, vulnerable=bool,
-                       aim=battleStack, aimMarks=spellMarks, aimSpells=spellState, formation=formation)
-reactionEffects = record("ReactionEffects", sourceShown=Range(0,86), healingShown=Range(0,86),
-                         steal=Choice("none attack defense speed damage"), stolen=stock,
-                         leech=spellMark, healing=stock, consume=Array(spellMark,2),
-                         summon=spellMark, arrival=arrival, sound=Text(32),
-                         scatter=spellMark, splash=stock, reflection=memoryEdit, reflectSpell=spellMark)
-physicalFacts = record("PhysicalFacts", source=spellState, target=spellState, guard=battleActor,
-                       guardDistance=integer, neighbors=impactNeighbors,
-                       opening=bool, block=bool, luck=integer,
-                       aimed=bool, fortunate=bool, order=Choice("none attack shoot"), reaction=reactionFacts,
-                       human=bool, plans=Array(workshopPlan,2))
-physicalEffects = record("PhysicalEffects", sounds=Array(Text(32),10), shown=Array(Range(0,86),6),
-                         notes=Array(Text(200),16), casts=Array(hitCast,4),
-                         attack=integer, defense=integer, speed=integer, blind=bool,
-                         mana=stock, goods=Array(stock,7), dealt=stock, drain=stock, burn=stock,
-                         emptyShots=bool, showLuck=bool,
-                         redirect=bool, transfer=stock, absorbed=Text(200), cloud=bool, splash=stock,
-                         spread=Array(bool,6), track=bool, trackPower=Range(0,50000), reaction=reactionEffects)
-# Secondary damage can hit other occupants on the defender's side,
-# cast a fixed-power bolt, change HP per creature or recoil on the source.
-secondaryImpact=record("SecondaryImpact", radius=Range(0,2), nearby=stock, effect=Range(0,86),
-                       flash=Range(0,86), spell=Range(0,69), power=stock, health=Range(-1000,1000),
-                       recoil=stock, cue=battleCue)
-# Physical adjustment runs on hits and estimates, before impact. Base
-# stays unchanged as each listener starts with the latest damage. At impact
-# a stopped blow can still have a reported amount. Zero alone is a contact.
-damageContext = record("DamageContext", battle=battleContext, impact=battleImpact,
-                       caster=damageHero, guard=damageHero, spell=integer, selection=integer, base=damage,
-                       step=Choice("magic adjust impact quantity ward correction study chance fortune artillery shield burn contact reaction secondary radius activeSpell siege"), slayer=integer, stopped=bool,
-                       teams=Array(damageTeam, 2), school=schoolImpact, physical=physicalFacts)
-event("BattleDamage", dict(hit=damageContext, left=battleCells, right=battleCells, targetMark=wrapping),
-      dict(damage=damage, cue=battleCue, pose=bool, stop=bool, consume=bool, school=schoolEffects, physical=physicalEffects,
-           secondary=secondaryImpact,
-           left=battleEdits, right=battleEdits, targetMark=memoryEdit), actions=True)
-# Chance is the target's resistance before the Unicorn aura. Posts are
-# the Ammo Cart, Ballista and Tent on their own side of the battlefield.
-spellResistance = record("SpellResistance", friendly=bool, shooter=bool, antiMagic=bool, posts=Array(bool,3))
-artillery = record("Artillery", side=Range(0,1), blocked=bool, bonus=stock, multiplier=Range(0,20))
-event("BattleEstimate", dict(hit=damageContext, cast=castContext, leader=adventurer, order=castOrder, answer=bool,
-                             left=battleCells, right=battleCells,
-                             resistance=spellResistance, luck=integer, artillery=artillery),
-      dict(damage=damage, quantity=stock, creature=creatureId, help=Text(400), chance=Range(0,100),
-           roundChance=bool, fortune=Choice("stock good bad"), radius=Range(0,2), applies=bool), query=True, preview=True)
-
 
 # A hero steps onto or against a map object. "Visiting" comes before the
 # game's own visit and may take its place. "Visited" comes after it.
@@ -460,8 +270,12 @@ event("SpellCasting", dict(hero=Ref("Hero"), spell=Ref("Spell")), dict(handled=b
 # many pits of Quicksand, rounds of a Force Field or elementals the spell makes,
 # and "creature" which of them it calls. For a "quantity" of creatures "base" is
 # the creature. "power" and "rank" are those of the caster. "ordered" tells a
-# spell that a hero casts from one of an artifact or a creature.
-spellNumber = Choice("cost movement damage strength specialty payment quantity creature")
+# spell that a hero casts from one of an artifact or a creature. "effect" and
+# "force" are the numbers of the spell table for the time that a hero casts the
+# spell in a battle, see `spell:effect` and `spell.force`. "mass" is 1 if an
+# expert's spell reaches the whole army, "radius" how far a Berserk does, and
+# "open" 0 for a spell that a hero cannot cast in this battle now.
+spellNumber = Choice("cost movement damage strength specialty payment quantity creature effect force mass radius open")
 event("SpellNumber", dict(what=spellNumber, hero=Ref("Hero"), spell=Ref("Spell"), base=integer,
                           power=integer, rank=mastery, ordered=bool),
       dict(value=integer), preview=True)
@@ -650,10 +464,12 @@ event("Attacked", dict(battle=theBattle, source=aStack, target=aStack, ranged=bo
 # damage before resistances and "amount" what other rules have made of it. The
 # game also asks for the forecast that a player sees and for the computer's plans.
 # Then "estimate" is set and a rule can neither change anything nor draw.
+# "role" is that of the blow. A blow or shot that is "blocked" does not even
+# wake its target, and nothing that a hit brings comes of it.
 event("Damaging", dict(battle=theBattle, source=Ref("Stack"), target=aStack, hero=Ref("Hero"),
                        spell=Range(-1,80), magic=bool, ranged=bool, beside=bool, base=stock,
-                       estimate=bool),
-      dict(amount=stock), preview="estimate")
+                       estimate=bool, role=blowRole),
+      dict(amount=stock, blocked=bool), preview="estimate")
 # Damage reaches a stack, after everything that changes it. "blocked" holds
 # all of it off, a smaller "amount" a part.
 event("Landing", dict(battle=theBattle, stack=aStack), dict(amount=stock, blocked=bool))
@@ -674,6 +490,15 @@ event("SpellCast", dict(battle=theBattle, spell=Range(0,80), hex=Range(-1,186), 
 event("SpellReaches", dict(battle=theBattle, spell=Range(0,80), side=Range(0,1),
                            caster=Choice("hero creature artifact scroll"), target=aStack),
       dict(taker=integer, mirror=integer))
+# A spell lies on a stack from now on, or lies on it longer or stronger than
+# before. "hero" is who cast it, nothing for a creature, an artifact or a rule.
+event("SpellTook", dict(battle=theBattle, stack=aStack, spell=Range(0,80), rank=mastery, hero=Ref("Hero")), dict())
+# A spell is about to leave a stack, because its time is over, because it was
+# dispelled or because the stack has fallen.
+event("SpellLeft", dict(battle=theBattle, stack=aStack, spell=Range(0,80), rank=mastery), dict())
+# The game loads the picture of a spell that a hero or a creature casts.
+# "sprite" is a .def file and starts as the game's own.
+event("SpellPicture", dict(battle=theBattle, spell=Range(0,80)), dict(sprite=Text(24)), preview=True)
 # The game works out a number of a stack. "replies" is how often it can
 # strike back in a round. "defense" is what meets a blow or a shot of
 # "other", and "range" how far it shoots at "other" with full strength.
@@ -690,11 +515,13 @@ event("SpellReaches", dict(battle=theBattle, spell=Range(0,80), side=Range(0,1),
 # of it. "answer" is 1 if it strikes back at a blow of "other", or with "ranged" at a shot,
 # 2 if it does so before the blow, and 0 if not. It does so only while it has
 # "replies" left. "blows" is how many blows or shots at "other" one order brings
-# beyond those of its kind.
+# beyond those of its kind. "luck" is its luck, "failure" the percentage of
+# "spell" that fails in the end, after the resistance of its hero, and
+# "reflection" what a Fire Shield does to it for a blow of its own.
 # Other rules may have changed the value already.
 event("StackNumber", dict(battle=theBattle, stack=aStack,
                           number=Choice("replies defense range rounds worth armor hatred stare doubleBlow parry "
-                                        "resistance keepsSpells spellDamage morale answer blows"), base=integer,
+                                        "resistance keepsSpells spellDamage morale answer blows luck failure reflection"), base=integer,
                           other=Ref("Stack"), ranged=bool, spell=Range(-1,80), friendly=bool),
       dict(value=integer), preview=True)
 # The battle is decided and the survivors still stand. If the player fights
@@ -706,62 +533,6 @@ event("BattleEnded", dict(battle=theBattle, winner=Range(-1,1), retreat=bool, su
 event("Looting", dict(winner=Ref("Hero", always=True), loser=Ref("Hero", always=True)),
       dict(trophies=Array(Range(-1,170), 4)))
 
-
-# ECombatAction in game order. Keep the requested order across changes of
-# controller and carry the selected action through the end of its turn.
-battleOrder = Choice("none spell move defend retreat surrender melee shoot wait catapult cast cure skip ability")
-# Effects run in request order. Resume requests fresh stack identities and
-# active spells after the preceding batch has finished. The history is public
-# combat state, while left and right are private to the listener.
-effectPhase = Choice("order resolve round turn summoned terrain")
-effectOp = Choice("none influence duration cancel heal count grow speed attack shots trap burn withdraw boost fortify release")
-effectCommand = record("EffectCommand", op=effectOp, target=Range(0,41), spell=spellMark,
-                       rank=mastery, value=stock, hex=Range(0,186), visual=Range(0,86), sound=Text(32))
-effectMember = record("EffectMember", actor=battleActor, spells=spellState, affected=bool,
-                      previousHex=integer, before=integer, removed=Range(0,4),
-                      wide=bool, second=integer, nearWall=bool, fortified=bool,
-                      originalHealth=integer, boosted=bool)
-effectCell = record("EffectCell", adjacent=Array(integer,6), open=bool)
-effectScale = record("EffectScale", times=stock, divisor=stock)
-effectReturn = record("EffectReturn", count=Range(0,10000), health=effectScale, damage=effectScale, spells=Array(hitCast,2))
-event("BattleEffects", dict(phase=effectPhase, step=Range(0,5), battle=battleContext,
-      order=battleOrder, side=Range(0,1), actor=Range(-1,41), aim=Range(-1,41), donor=Range(-1,41),
-      cast=castContext, schools=Range(0,15), expert=integer, pending=bool, life=stock, bodies=bool,
-      wall=bool, fire=stock, returned=bool, returnable=bool,
-      teams=Array(damageTeam,2), members=Array(effectMember,42), hexes=Array(effectCell,187),
-      left=battleCells, right=battleCells),
-      dict(resume=Range(0,5), history=Array(spellHistory,2), marks=Array(spellMarks,42),
-           track=bool, watch=spellMark, removal=spellMark, probe=spellMark,
-           wall=bool, mines=Range(0,1), clearFire=bool, resetMorale=bool, morale=Choice("none own foe"),
-           arrival=effectReturn, count=Range(0,400), commands=Array(effectCommand,400),
-           massEffect=Range(0,86), massSound=Text(32), left=battleEdits, right=battleEdits), actions=True)
-battleReadiness = record("BattleReadiness", commander=bool, heals=bool, revivable=bool,
-                         officer=officer, formation=formation)
-battleSupport = record("BattleSupport", heal=stock, revive=stock, reload=Range(0,255),
-                       arrival=arrival, cue=battleCue)
-# Modifiers address the order's actual target. A listener can remember
-# both stacks for a single follow-up after the next stack is selected.
-# The same generation follows a change of form, never a replacement.
-orderArmy=record("OrderArmy", present=bool, leader=adventurer, plan=workshopPlan, name=Text(36),
-                 officer=officer, commanded=bool, capacity=integer, marked=bool, tier=integer, tent=Text(64))
-orderAlly=record("OrderAlly", generation=stock, count=stock, initial=stock, wound=integer, temporary=bool)
-orderChange=record("OrderChange", morale=bool, follow=bool, again=Array(bool,2), note=Text(120),
-                   wound=Array(bool,21), dispel=Array(bool,76), attack=stat, defense=stat, speed=stat, health=stat)
-orderRecovery=record("OrderRecovery", count=stock, initial=stock, wound=stock, capacity=stock, healed=stock,
-                     improve=Range(-1,4), learned=Text(200), note=Text(200), extra=Text(200), empty=Text(200))
-event("BattleAction", dict(stage=Choice("round regroup activate modifiers acted selected"),
-                           battle=battleContext, actor=battleStack, target=battleStack,
-                           requested=battleOrder, order=battleOrder, spell=integer,
-                           attacker=integer, defender=integer, memory=memoryCells, options=battleReadiness,
-                           previous=battleStack, human=bool, army=orderArmy, spent=Array(bool,2), allies=Array(orderAlly,21),
-                           left=battleCells, right=battleCells),
-      dict(left=battleEdits, right=battleEdits,
-           memory=memoryEdits, support=battleSupport, change=orderChange, recovery=orderRecovery), actions=True)
-
-
-troop = record("Company", unit=creatureId, count=stock, level=integer, fight=integer, hp=integer,
-               price=integer, living=bool,
-               shooter=bool, flyer=bool, undead=bool)
 
 editCommand = Choice("close toggle hero town more troops training gear experience bonus spells primary skills owner resources report luck morale movement mana building slot reveal hide scroll levels ranks roster selectHero selectPlayer machines book commander henchman items map tools battle day terrain event fastBuild teleport place inspect multicast damage coordinates passability clear activate deactivate scanner chooseTool selectTown removeAll spellsAll maxMachines limit artifactsAll next reset commandClass commandPower commandLevel commandAbility commandGear henchUnit henchLevel henchRank henchBanner skillTable clearSkills spellTable stack victories center")
 # Every offer describes one whole stack. Slot 0..6 is the garrison,
@@ -804,7 +575,6 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
 #                 magic. "id" is the skill
 #   diplomacy     the rank that monsters respect
 #   renown        the strength that others see in the hero's army
-#   officerGifts  talents that the Commander gets from this hero, a sum of 2 ^ talent
 #   navigation    percentage that the skill adds to the movement at sea
 #   boarding      movement left after boarding or landing, by itself none
 #   fallen        the side whose fallen rise for a victor, at first the other
@@ -840,7 +610,7 @@ screenRole = Choice("none button map kingdom adventureOptions systemOptions next
 #                 the one the hero has or 0
 heroNumber = Choice("health healthBonus speed necromancy tentLow tentHigh towerDamage moatDamage vortexMana "
                     "movement sailing maxMana nightMana tents marchSpeed resistance spellDiscount ransom "
-                    "sacrifice mastery diplomacy renown officerGifts navigation boarding fallen towerShots eagleEye "
+                    "sacrifice mastery diplomacy renown navigation boarding fallen towerShots eagleEye "
                     "march longRange factions teaching raised raising specialty company aim step "
                     "outsideTraining battlePower skillCap joinedSkill")
 event("HeroNumber", dict(what=heroNumber, hero=Ref("Hero"), id=integer, amount=stock, base=integer),
@@ -968,159 +738,16 @@ event("EditDialog",dict(trainer=bool,command=editCommand,slot=Range(-1,6),index=
 # Weights and reserves are the bits of 32-bit floats, as ERM counts them.
 
 
-materialCost=record("MaterialCost", units=Array(stock,6))
 # Luck of an attack: chance and damage in percent. The same numbers stand in
 # the message behind the luck picture of the hero window.
-# Recovery, spoils, trophies and supplies each start at the attacker. A listener
-# can advance to either participant up to five times. Each step reads the
-# actor again. An extra creature, spell or artifact request resumes that
-# same step once. Human means either combatant is human, interactive means
-# the current player is local. A defeated hero can still recover equipment.
-recipient = record("BattleRecipient", side=Range(0,1), id=integer, owner=integer,
-                   retained=bool, atTurn=bool, seated=bool, leader=adventurer, name=Text(36),
-                   selected=bool, guarding=bool, experience=stock, claimed=stock, rings=stock,
-                   plan=workshopPlan, materials=Array(materialCost,7), troops=Array(troop,7),
-                   mithril=bool, lost=Array(stock,7), vitality=Array(stock,7), crowd=Array(stock,7),
-                   names=Array(Text(64),7), vacant=Array(bool,3), healed=stock,
-                   mana=integer, maximum=integer, movement=stock, day=integer, wisdom=integer,
-                   spells=Array(Range(0,5),70))
-# Restore bits address slots 13, 14 and 15. Credit names the gold counter
-# that tracks a resource award. The artifact pool reserves the first draw
-# before the second call. A zero quality there keeps the reserved item.
-# Stow grants a specific item without a draw. A nonzero token (1..31)
-# marks its bit in claimed only when the item entered the backpack.
-# The careers provider owns the tokens and may advance each progress
-# field once per retained participant in spoils.
-fieldProgress = record("FieldProgress", sets=Array(bool,3), ring=bool, chamber=bool, battle=bool, duel=bool)
-fieldAward = record("FieldAward", kind=Choice("none offer recover restore mana resource creature experience artifact spell primary stow movement"),
-                    recruit=Range(-1,6), count=amount, cost=Array(stock,7), denied=bool, compensation=amount,
-                    offer=Text(480), insult=Text(420), slot=Array(Range(-1,6),3),
-                    healed=Array(stock,3), notes=Array(Text(200),3), mana=integer, restore=Range(0,7),
-                    time=amount, service=stat, credit=Choice("none estates treatment loot"),
-                    item=integer, amount=stock, quality=Range(0,16), show=Choice("none map coins find notice"),
-                    token=Range(0,31), progress=fieldProgress,
-                    hint=Text(200), text=Text(300))
-# Final runs after recovery. Outcomes there use the original participants
-# even after a hire. The wallet and army are the winning map hero's.
-event("BattleReward", dict(stage=Choice("recovery trophies supplies earnings spoils"), recipient=recipient,
-                           request=Choice("direct creatures spells artifact"), side=Range(-1, 1),
-                           attacker=integer, defender=integer, winner=integer, loser=integer,
-                           human=bool, interactive=bool, step=Range(0, 5), wallet=wallet,
-                           left=battleCells, right=battleCells),
-      dict(left=battleEdits, right=battleEdits,
-           next=Choice("stop attacker defender creatures spells artifact"), field=fieldAward,
-           payment=resourceDelta, memory=memoryEdits), actions=True)
-
-# Prepare the army before deployment. At the opening volley and the first
-# stack's turn, the prepared bonuses are the initial draft again, with an
-# empty order. The shooter is a friendly slot and the target an enemy slot.
-# Each shot sees the accepted volley again, including its target. Only its
-# roll applies, so a reaction can spend battle draws between successive shots.
-openingOrder=record("OpeningOrder", enabled=bool, blocked=bool, target=Range(-1,20),
-                    shooter=Range(-1,20), shots=Range(0,20), permanent=bool, roll=amount, cue=battleCue)
-event("BattleTraining",dict(leader=adventurer, specialtyKind=integer, specialtySubject=integer,
-                            enemy=bool, other=adventurer, attack=bool, plan=workshopPlan, week=Range(0,46),
-                            phase=Choice("prepare volley ray shot"), shot=Range(0,20), known=Array(bool,70),
-                            army=Array(battleStack,21), foes=Array(battleStack,21)),
-      dict(omen=Range(0,3), volleyMin=amount, volleyMax=amount, boltBase=stock, boltTimes=Range(0,20), shots=Range(0,20),
-           efficiency=Range(0,2000), foresight=foresight, order=openingOrder))
-
-
-# What Check_Com_Masteries says about a commander: the eight percentages
-# (attack, defense, damage, health, speed, spell, passive, aura), the constant
-# speed and the two kinds of magic resistance. "inherited" is the class an
-# Ancient had before, "second" the added passive abilities as bits by town,
-# and "pendant" the battles with a Pendant of Sorcery.
-# Only a purchased selection overrides the current faction spell. Otherwise selected is -1.
-event("OfficerCareer",dict(leader=adventurer, npc=companion, ancient=officerBonus, inherited=officerClass,
-                         pendant=stock, selected=Range(-1,69)),
-      dict(maximum=Range(0,9999), master=bool, traits=officerBonus, constant=integer, dwarf=stat, golem=stat, spell=Range(0,69)),
-      preview=True)
-# The stacks of both sides as the battle scripts of the Advanced Classes Mod
-# count them: 0..20 attack, 21..41 defend. treated holds what the First Aid
-# Tent taught this creature: Attack, Defense, Health, Damage, Speed.
-fighter=record("Fighter", unit=creatureId, count=stock, hex=integer, attack=integer, defense=integer, health=integer,
-               low=integer, high=integer, speed=integer, tier=integer, shooter=bool, living=bool, undead=bool,
-               summoned=bool, treated=Array(stat,5), casts=integer, shots=integer, circling=bool, steady=bool)
-fighterStats=record("FighterStats", attack=integer, defense=integer, health=integer, low=integer, high=integer,
-                    speed=integer, casts=integer, shots=integer, shooter=bool, undead=bool,
-                    circling=bool, steady=bool)
-# One entry per neighbouring hex in beside. A wide stack can receive both bonuses.
-machineAura=record("MachineAura", bonus=stock, glow=Range(0,99))
-stageSpell=record("StageSpell", enabled=bool, side=Range(0,1), targets=Array(bool,21),
-                  spell=Range(0,80), turns=Range(0,999), rank=Range(0,3), effect=Range(0,100))
-stageDialog=record("StageDialog", text=Text(600), picture=Range(-1,40), item=integer)
-# field: the stacks stand, before the tactics phase. ready: after deployment
-# has placed any extra stacks, still before tactics. visible: the battlefield
-# opens ("aided": the commander helps the tent, maybe a dead one). deployed: the tactics phase is over; without one this comes before the
-# first stack is chosen and before visible. opening: the first round starts, up
-# to the opening shot. first: the rest of the first round up to the commanders'
-# auras, last: behind them. second: the second round starts.
-event("BattleStage",dict(stage=Choice("field visible deployed opening first last second ready"), human=bool, shown=bool, fort=Range(0,3), tactics=bool,
-                         defenderHuman=bool, ai=Array(bool,2),
-                         specialtyUnit=Array(creatureId,2), present=Array(bool,2), leaders=Array(adventurer,2),
-                         names=Array(Text(36),2), plans=Array(workshopPlan,2),
-                         officers=Array(officer,2), officerSlot=Array(Range(-1,20),2), aided=Array(bool,2),
-                         stacks=Array(fighter,42), beside=Array(Range(-1,41),36),
-                         foresight=Array(foresight,2), toggle=Array(bool,2)),
-      dict(stacks=Array(fighterStats,42), casts=Array(stageSpell,16), auras=Array(machineAura,36), notes=Array(Text(160),8),
-           budget=Array(stock,2), saveBudget=Array(bool,2), dialogs=Array(stageDialog,2), sound=Text(13)))
-# A blow or shot. Estimates use "weigh" too. The two live impact phases
-# bracket spell reactions. "indirect" can credit damage from another source
-# during the action. A tracked victim's
-# losses and the proposed power are available again at HitOver.
-hitStack=record("HitStack", hex=integer, unit=creatureId, side=Range(0,1), control=Range(0,1), count=stock, initial=stock, health=stock, life=stock,
-                tier=integer, attack=integer, defense=integer, speed=integer, low=integer, high=integer, living=bool, undead=bool, done=bool,
-                shooter=bool, dragon=bool, fireproof=bool, steadfast=bool, summoned=bool, turns=Array(integer,70), rank=Array(integer,70))
-hitSide=record("HitSide", present=bool, human=bool, leader=adventurer, name=Text(36), officer=officer, mana=integer, maximum=integer,
-               efficiency=integer, distance=stock, gold=stock, experience=stock, chance=Range(0,100), hardened=bool)
-event("Hit",dict(part=Choice("weigh strike finish indirect"), kind=hitKind,
-                 action=Choice("none attack shoot"), preview=bool, visible=bool, quick=bool, aimed=bool, answer=bool,
-                 shooting=bool, targetSlot=Range(0,20), acting=Range(0,1), luck=integer, constant=stock, damage=stock, blocked=bool, officer=bool,
-                 block=bool, guard=stock, guardDistance=integer,
-                 saver=bool, neighbors=impactNeighbors,
-                 attacker=hitStack, target=hitStack, sides=Array(hitSide,2)),
-      dict(damage=stock, blocked=bool, notes=Array(Text(200),16), sounds=Array(Text(13),8),
-           shown=Array(Range(0,86),4), casts=Array(hitCast,4),
-           mana=stock, gold=stock, experience=stock, goods=Array(stock,7), chance=Range(0,100),
-           attack=integer, defense=integer, speed=integer, burn=stock, drain=stock, cloud=bool, splash=stock,
-           # A zero transfer still updates damaged stacks and resurrects Phoenixes.
-           transfer=Range(-1,2147483647), absorbed=Text(200), saved=bool,
-           hardened=bool, spent=bool, dealt=stock,
-           spread=Array(bool,6), track=bool, trackPower=Range(0,50000)))
-# A stack begins an order. The physical secondary skill levels are separate
-# from effective career ranks. Trained shots come from BattleTraining.
-event("HitStart",dict(action=hitOrder, visible=bool, quick=bool, aimed=bool, distance=stock, name=Text(64), foe=Text(64),
-                      actor=hitStack, target=hitStack, side=hitSide, trainedShots=Range(0,20), skills=Array(mastery,28)),
-      dict(strikes=Range(0,20), distance=integer, influence=hitCast, charmLimit=stock, cue=battleCue, resurrect=amount))
-# Settle the blow before the game counts casualties. At "next" the game
-# has selected another actor and the same two stacks may react to the order.
-# "before" and "after" count the last tracked victim. Eligible permanent
-# stacks belong to the side that dealt the hit, even during a retaliation.
-boneStack=record("BoneStack",unit=creatureId,room=stock)
-afterCast=record("AfterCast", spell=Range(0,80), rank=mastery, power=stat)
-rallyBonus=record("RallyBonus", attack=stat, defense=stat, speed=stat)
-event("HitOver",dict(phase=Choice("settle next"), action=hitOrder, visible=bool, before=stock, after=stock, shooting=bool,
-                     passive=stock, bones=Array(boneStack,8), ready=bool, acting=hitStack, side=hitSide,
-                     target=battleActor, original=creatureId, answers=bool, freeAttack=bool, rally=bool,
-                     poison=bool, retaliationPoison=bool, allies=Array(battleStack,21), foes=Array(battleStack,21),
-                     distance=Array(integer,21)),
-      dict(raised=stock, slot=Range(0,7), raiseCue=battleCue, frighten=Array(bool,21), fearCue=battleCue, again=bool,
-           rally=bool, rallyCue=battleCue, bonuses=Array(rallyBonus,21), attack=afterCast, answer=afterCast))
-# A script can award at most the amounts earned by this hero. When the
-# hero no longer has an owner, paying the current player is an explicit choice.
-event("HitPrize",dict(gold=stock, experience=stock, survived=bool, hero=Range(0,155), owner=integer),
-      dict(gold=Text(200), experience=Text(200), pay=stock, award=stock, currentPlayer=bool))
-
 
 # A single read-only view for one hero or for the ordinary descriptions.
 # The hero's extra casts this round affect the mana surcharge. Each
 # spell can change one rank and label any combination of the four ranks.
 event("SpellBook", dict(view=Choice("hero guild commander price summary target"),
-                        leader=adventurer, officer=officer, name=Text(36), hint=Text(300), force=castForce,
-                        ward=Range(-1,100), spent=bool, prophecy=Text(40),
-                        power=spellPower, week=Range(0,46), area=integer, boosted=bool, terrain=Range(0,15),
-                        casts=stat, effect=Array(integer,280), revive=Array(integer,2),
+                        leader=adventurer, name=Text(36), hint=Text(300),
+                        ward=Range(-1,100), spent=bool, week=Range(0,46), area=integer, terrain=Range(0,15),
+                        effect=Array(integer,280), revive=Array(integer,2),
                         upgrade=Array(stat,70), progress=Array(stock,70)),
       dict(cost=stat, effect=Array(integer,70), rank=Array(mastery,70),
            text=Array(Text(700),70), places=Array(Range(0,15),70), page=Text(700)), query=True)
@@ -1145,8 +772,7 @@ def choice_prefixes():
                            ("Edit", editCommand), ("SpellNumber", spellNumber), ("HeroNumber", heroNumber), ("Target", screenRole),
                            ("Box", boxKind), ("WindowKind", windowKind), ("WindowAction", windowAction),
                            ("WindowChange", windowOp), ("WindowClose", windowClose),
-                           ("TownNumber", townNumber),
-                           ("EffectPhase", effectPhase), ("EffectOp", effectOp),))
+                           ("TownNumber", townNumber),))
 
 
 def choices_header():

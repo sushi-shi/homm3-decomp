@@ -21,8 +21,6 @@
 #include "era.h"
 #include "era_arcana.h"
 #include "era_rule_events.h"
-#include "era_engineering.h"
-#include "era_officers.h"
 #include "era_commanders.h"
 #include "era_relics.h"
 #include "era_classes.h"
@@ -198,12 +196,6 @@ void setCareerValue(int id, int field, int n)
         s_record.set(careerScope(field),id,field,n);
 }
 
-void countCareer(int id, int field, int n)
-{
-    const int total=careerValue(id,field);
-    setCareerValue(id,field,n>0 && total>INT_MAX-n ? INT_MAX : total+n);
-}
-
 void resetCareer(int id)
 {
     for (int i=0; i<s_record.size(); ++i)
@@ -303,11 +295,6 @@ static void currentCareer(const hero* h, Career& state)
         state.path=path;
         state.level=level;
     }
-}
-
-void getCareer(const hero* h, Career& state)
-{
-    currentCareer(h,state);
 }
 
 void adventurer(const hero* who, Adventurer& info)

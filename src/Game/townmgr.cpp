@@ -10,7 +10,6 @@
 #include "era_display.h"
 #include "era_language.h"
 #include "era_career.h"
-#include "era_engineering.h"
 #include "era_options.h"
 #include "era_machines.h"
 #include "era_maps.h"

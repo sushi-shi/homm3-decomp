@@ -27,7 +27,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "era_hits.h"
 
 namespace Era {
 namespace Rules {

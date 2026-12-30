@@ -88,18 +88,4 @@ int combatPower(const hero* who,int base)
     return base;
 }
 
-// The AI estimate skips battlefield setup. Capture both sides before
-// that branch, including battles against an unled army.
-void battleOwners(const hero* attacker,const hero* defender)
-{
-    store(BattleOwner,0,attacker ? attacker->playerOwner : -1);
-    store(BattleOwner,1,defender ? defender->playerOwner : -1);
-}
-
-bool keptOwner(const hero* h,int side)
-{
-    return h && unsigned(h->id)<kNumHeroes && unsigned(h->playerOwner)<kNumPlayers &&
-        h->playerOwner==read(BattleOwner,side);
-}
-
 }

@@ -3,19 +3,25 @@ local E = require("../api/events")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")
+local State = require("../api/state")
 local W = require("../api/world")
 local A = require("./class_traits")
 local B = require("./class_blueprints")
-local cell = require("./class_cells")
 local Commanders = require("./commanders")
 local Officers = require("./career_officers")
-local World = require("../api/world")
 local Careers = require("./careers")
 local Facts = require("./class_facts")
-local game = World.game
+local Field = require("./class_field")
+local game, ui = W.game, W.ui
 
-local function machine(id: number): boolean
-    return id >= C.creature.catapult and id <= C.creature.ammoCart
+local machine = Field.machine
+
+-- What the tent can still give in this battle, and what it has given. The
+-- windows ask the hero. The leader of a band has no fields of its own.
+local capacity, healed = Careers.one("tentCapacity"), Careers.one("tentHealed")
+local function supply(hero: W.Hero, side: number, amount: number)
+    Field.kept.budget:set(side, amount)
+    if not hero.guest then capacity:set(hero, amount) end
 end
 
 local function gradeValue(grade: number, first: number, second: number, last: number): number
@@ -127,7 +133,7 @@ local function inspect(e: E.Clicked, r: E.ClickedResult)
     r.handled = true
     W.ui:popup(artifact.description .. "\n\n" .. machineCard({
         leader = Facts.leader(hero), plan = Facts.plan(hero), mana = hero.mana, maximum = hero.maxMana,
-        healed = Careers.one("tentHealed"):get(hero),
+        healed = healed:get(hero),
     }, index, nil), {C.picture.artifact, artifact.id})
 end
 
@@ -144,23 +150,18 @@ local function describeStack(e: E.Describing, r: E.DescribingResult)
         if officer then r.text = Officers.describe(officer, stack.side) end
     elseif machine(stack.creature) then
         r.text = machineCard({
-            leader = Facts.leader(hero), plan = Facts.plan(hero), mana = hero.mana, maximum = hero.maxMana, healed = 0,
+            leader = Facts.leader(hero), plan = Facts.plan(hero), mana = hero.mana, maximum = hero.maxMana, healed = healed:get(hero),
         }, machinePages[stack.creature - C.creature.catapult + 1], {
-            officer = officer, capacity = Careers.one("tentCapacity"):get(hero),
+            officer = officer, capacity = capacity:get(hero),
         })
     end
-end
-
-local function remember(edit: E.MemoryEdit, value: number)
-    edit.write = true
-    edit.value = value
 end
 
 local machines = {C.creature.ballista, C.creature.ammoCart, C.creature.firstAidTent}
 local tools = {C.item.ballista, C.item.ammoCart, C.item.firstAidTent}
 
 -- The improvements of the machines of a side. The leader of a band has none.
-local function workshop(battle: World.Battle, side: number): {number}?
+local function workshop(battle: W.Battle, side: number): {number}?
     local hero = battle:hero(side)
     return if hero and hero.owner then Facts.plan(hero).levels else nil
 end
@@ -237,115 +238,148 @@ local overhealGains = {
 }
 local overhealOdds = {80, 75, 70, 65, 63, 58, 35}
 
-local function treat(e: E.BattleAction, r: E.OrderRecovery)
-    local a, target = e.army, e.target
-    if e.battle.quick or e.previous.unit ~= C.creature.firstAidTent or not a.present
-        or a.leader.career.skills[27] == 0 or a.capacity <= 0 or target.count > target.initial
-        or target.initial <= 0 or target.health <= 0 or (target.count == target.initial and target.wound == 0)
-    then return end
-
-    local text = T.advanced_classes.workshop
-    local half = healing(a.leader, a.plan, if a.commanded then a.officer else nil) // 2
+-- A trained hand at the tent also raises the dead, after the usual healing.
+local function treat(battle: W.Battle, target: W.Stack)
+    local hero = battle:hero(target.side)
+    if not hero then return end
+    local h, plan, tier = Facts.leader(hero), Facts.plan(hero), target.tier
+    local budget = Field.kept.budget:get(target.side)
+    if battle.quick or h.career.skills[C.skill.firstAid] == 0 or budget <= 0 or target.count > target.initial
+        or (target.count == target.initial and target.wound == 0) then return end
+    local text, health, short = T.advanced_classes.workshop, target.health, target.count < target.initial
+    local half = healing(h, plan, Field.nurse(battle, target.side)) // 2
     local hp = half + G.roll(0, half)
-    local left = math.max(0, a.capacity - hp)
+    local left = math.max(0, budget - hp)
 
     -- Heal the wounded creature first. A partially restored casualty carries
     -- its missing hit points into the next hit.
     local excess = hp - target.wound
-    local raised = math.clamp(math.ceil(excess / target.health), 0, target.initial - target.count)
-    r.count = target.count + raised
-    r.initial = target.initial
-    r.wound = A.amount(raised * target.health - excess)
-    r.healed = hp
-    r.improve = -1
-    r.note = if raised == 1 then text.restoredOne({hp = hp}) else text.restored({hp = hp, troops = raised})
-
-    if left > 0 and a.plan.levels[8] == 3 and A.chance(50) then
-        r.improve = treatmentRolls[1 + G.roll(0, 6)]
-        r.learned = text.treatmentBonus({stat = treatmentStats[r.improve + 1]})
+    local raised = math.clamp(math.ceil(excess / health), 0, target.initial - target.count)
+    local wound = A.amount(raised * health - excess)
+    target.wound = 0
+    if raised > 0 then target.count += raised end
+    if wound > 0 then target.wound = math.min(wound, health - 1) end
+    if not hero.guest then healed:set(hero, math.min(2147483647, healed:get(hero) + hp)) end
+    local learned: string? = nil
+    if left > 0 and plan.levels[8] == 3 and A.chance(50) then
+        local stat = treatmentRolls[1 + G.roll(0, 6)]
+        local field = Field.treated(target.creature, stat)
+        field:set(hero, math.min(1000, field:get(hero) + 1))
+        learned = text.treatmentBonus({stat = treatmentStats[stat + 1]})
     end
-    local over = a.plan.levels[19]
-    if over > 0 and left > 0 and target.count < target.initial and not a.marked
-        and (target.unit < 174 or target.unit > 191) and a.tier >= 0 and a.tier < 7
-    then
-        local extra = math.min(2147483647 - target.initial, overhealGains[over][a.tier + 1])
-        if extra > 0 and A.chance(overhealOdds[a.tier + 1] + gradeValue(over, 0, 10, 25)) then
-            r.count += extra
-            r.initial += extra
-            left = math.max(0, left - extra * target.health - 100)
-            r.extra = if extra == 1 then text.overhealOne() else text.overheal({troops = extra})
+    if learned then ui:log(learned) end
+    ui:log(if raised == 1 then text.restoredOne({hp = hp}) else text.restored({hp = hp, troops = raised}))
+    local over = plan.levels[19]
+    if over > 0 and left > 0 and short and not Commanders.figure(target.creature) and tier >= 1 and tier <= 7 then
+        local extra = overhealGains[over][tier]
+        if A.chance(overhealOdds[tier] + gradeValue(over, 0, 10, 25)) then
+            target.initial += extra
+            target.count += extra
+            left = math.max(0, left - extra * health - 100)
+            ui:log(if extra == 1 then text.overhealOne() else text.overheal({troops = extra}))
         end
     end
-    r.capacity = left
-    if left == 0 then r.empty = text.suppliesSpent({hero = a.name}) end
+    supply(hero, target.side, left)
+    if left == 0 then ui:log(text.suppliesSpent({hero = hero.name})) end
 end
 
-local ailments = {42, 45, 50, 52, 54, 59, 60, 61, 62, 70, 71, 72, 73, 74, 75}
+local ailments = {
+    C.spell.curse, C.spell.weakness, C.spell.sorrow, C.spell.misfortune, C.spell.slow, C.spell.berserk, C.spell.hypnotize,
+    C.spell.forgetfulness, C.spell.blind, C.spell.stoneGaze, C.spell.poison, C.spell.bind, C.spell.disease,
+    C.spell.paralyze, C.spell.age,
+}
 
-local function machineOrder(e: E.BattleAction, out: E.BattleActionResult)
-    if e.stage == "round" and not e.battle.placement then
-        if e.left[cell.firedVolley] ~= 0 then remember(out.left[cell.firedVolley], 0) end
-        if e.right[cell.firedVolley] ~= 0 then remember(out.right[cell.firedVolley], 0) end
-        return
-    elseif e.stage == "selected" then
-        treat(e, out.recovery)
+-- A lucky crew loads twice. It is drawn before the shot.
+local eager = State.stack("classes.eager")
+-- The round in which the machine has had its second turn, for a quick crew
+-- in the first round and for the assistants of the tent.
+local rushed, assisted = State.stack("classes.rushed"), State.stack("classes.assisted")
+
+local function medicine(e: E.Aiming, _: E.AimingResult)
+    local battle, machine, target = e.battle, e.stack, e.target
+    if not machine or battle.placement then return end
+    eager:set(machine, 0)
+    local levels = workshop(battle, battle.control)
+    if not levels then return end
+    if machine.creature == C.creature.ballista and e.order == "shoot" then
+        if Field.played(battle) and machine.count == 1 and A.chance(gradeValue(levels[0], 10, 20, 20)) then eager:set(machine, 1) end
         return
     end
-    local actor, r = e.actor, out.change
-    if actor.side < 0 then return end
-    local old = if actor.side == 0 then e.left else e.right
-    local edits = if actor.side == 0 then out.left else out.right
-    if e.stage == "activate" and not e.battle.quick and actor.unit == C.creature.firstAidTent
-        and (if actor.side == 0 then e.attacker else e.defender) >= 0
-    then
-        for i = 0, 20 do
-            local ally = e.allies[i]
-            r.wound[i] = ally.generation > 0 and not ally.temporary and ally.count > 0
-                and ally.wound == 0 and ally.count ~= ally.initial
-        end
-    elseif e.stage == "modifiers" and e.battle.controller >= 0 and e.army.present then
-        local v = e.army.plan.levels
-        local tent = actor.unit == C.creature.firstAidTent and e.order == "cure"
-        if tent and e.target.count > 0 then
-            r.follow = e.army.leader.career.skills[27] > 0
-            if v[18] > 0 then
-                for _, id in ipairs(ailments) do r.dispel[id] = true end
-            end
-            if v[18] >= 2 then
-                r.attack = if v[18] == 2 then 3 else 5
-                r.defense = r.attack
-            end
-            if v[18] == 3 then
-                r.speed = 1
-                r.health = 2
-            end
-        end
-        if e.human and e.order == "shoot" and actor.unit == C.creature.ballista
-            and actor.count == 1 and A.chance(gradeValue(v[0], 10, 20, 20))
-        then r.morale = true end
-        if e.battle.placement then return end
+    local grade = levels[18]
+    if machine.creature ~= C.creature.firstAidTent or e.order ~= "heal" or not target or not target.alive or grade == 0 then return end
+    for _, id in ipairs(ailments) do
+        if target:effect(id) > 0 then target:dispel(id) end
+    end
+    if grade >= 2 then
+        local strength = if grade == 2 then 3 else 5
+        target.attack += strength
+        target.defense += strength
+    end
+    if grade == 3 then
+        target.speed += 1
+        target.health += 2
+    end
+end
 
-        local flags = 0
-        if not e.spent[0] and e.battle.round <= 0 and v[0] == 3 and (actor.unit == C.creature.ballista or tent) then
-            flags += 1
+local moraleText = 34
+local function served(e: E.Ordered, _: E.OrderedResult)
+    local battle, machine, target = e.battle, e.stack, e.target
+    if not machine or battle.placement or not machine.alive then return end
+    local tent = machine.creature == C.creature.firstAidTent and e.order == "heal"
+    local hero, levels = battle:hero(battle.control), workshop(battle, battle.control)
+    if not hero or not levels then return end
+    if tent and target and target.alive and Facts.leader(hero).career.skills[C.skill.firstAid] > 0 then treat(battle, target) end
+    if eager:on(machine) then
+        eager:set(machine, 0)
+        if machine.morale >= 1 and not machine:is(C.trait.morale) then
+            machine:mark(C.trait.done, false)
+            machine:mark(C.trait.morale, true)
+            ui:sound("GoodMrle.wav")
+            machine:show(C.effect.mirth)
+            ui:log(game:phrase(moraleText, {machine.name}) or "")
         end
-        if not e.spent[1] and v[6] == 3 and tent then flags += 2 end
-        if flags > 0 or old[cell.orderActor] ~= 0 then
-            remember(edits[cell.orderActor], if flags > 0 then actor.generation else 0)
-            remember(edits[cell.extraOrders], flags)
+    end
+    local first = battle.round == 1 and levels[0] == 3 and rushed:get(machine) ~= battle.round
+        and (tent or machine.creature == C.creature.ballista)
+    local second = tent and levels[6] == 3 and assisted:get(machine) ~= battle.round
+    if not first and not second then return end
+    if first then rushed:set(machine, battle.round) end
+    if second then assisted:set(machine, battle.round) end
+    machine:mark(C.trait.done, false)
+    if second then ui:log(T.advanced_classes.workshop.secondAction()) end
+end
+
+-- The tent finds work at every stack that has lost somebody.
+local function bandage(e: E.StackReady, _: E.StackReadyResult)
+    local battle, tent = e.battle, e.stack
+    if battle.quick or tent.creature ~= C.creature.firstAidTent or not battle:hero(tent.side) then return end
+    for _, ally in ipairs(battle:stacks(tent.side)) do
+        if ally.alive and ally.wound == 0 and ally.count ~= ally.initial and ally.health > 1
+            and not ally:is(C.trait.clone) and not ally:is(C.trait.summoned) then ally.wound = 1 end
+    end
+end
+
+-- Nobody has healed anybody yet.
+local function empty(e: E.BattleSetup, _: E.BattleSetupResult)
+    for side = 0, 1 do
+        local hero = e.battle:hero(side)
+        if hero and not hero.guest then healed:set(hero, 0) end
+    end
+end
+
+local function towers(e: E.HeroNumber, r: E.HeroNumberResult)
+    local battle = W.game.battle
+    if not battle or not e.hero then return end
+    for side = 0, 1 do
+        if battle:hero(side) == e.hero then
+            local scaled = A.percent(r.value, Field.kept.efficiency:get(side))
+            if scaled > 0 then r.value = scaled end
         end
-    elseif e.stage == "acted" and old[cell.orderActor] ~= 0 then
-        remember(edits[cell.orderActor], 0)
-        remember(edits[cell.extraOrders], 0)
-        if e.battle.placement or actor.count == 0 or actor.generation ~= old[cell.orderActor] then return end
-        for i = 0, 1 do
-            r.again[i] = not e.spent[i] and bit32.band(old[cell.extraOrders], bit32.lshift(1, i)) ~= 0
-        end
-        if r.again[1] then r.note = T.advanced_classes.workshop.secondAction() end
     end
 end
 
 return table.freeze({
-    cell = cell, machine = machine, gradeValue = gradeValue, output = output, healing = healing, refill = refill,
-    inspect = inspect, describeStack = describeStack, deploy = deploy, muster = muster, machineOrder = machineOrder,
+    machine = machine, gradeValue = gradeValue, output = output, healing = healing, refill = refill,
+    inspect = inspect, describeStack = describeStack, deploy = deploy, muster = muster, supply = supply, healed = healed,
+    medicine = medicine, served = served, bandage = bandage, empty = empty, towers = towers,
 })

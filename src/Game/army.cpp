@@ -4,13 +4,7 @@
 #include "bridge.h"
 #include "era_attack_choice.h"
 #include "era_creatures.h"
-#include "era_mastery.h"
-#include "era_arcana.h"
-#include "era_officers.h"
-#include "era_field_training.h"
-#include "era_hits.h"
 #include "era_health_bars.h"
-#include "era_engineering.h"
 #include "era_modes.h"
 #include "era_field.h"
 #include "era_training.h"
@@ -251,10 +245,8 @@ void army::Init(TCreatureType armyId, i32 newNumTroops, const hero* owner, EComb
 {
     initialize(armyId, newNumTroops, owner, side, inIndex,
                iGridIndex, traits);
-    if (!keepSpawn) {
+    if (!keepSpawn)
         Era::startStack(*this);
-        Era::resetRoundMarks(*this);
-    }
     if (gpCombatManager->ValidHex(gridIndex)) {
         hexcell* cell = &gpCombatManager->cell[gridIndex];
         cell->armyGroup = static_cast<i8>(group);
@@ -271,11 +263,6 @@ void army::Init(TCreatureType armyId, i32 newNumTroops, const hero* owner, EComb
         add_aura();
     }
     origPos = iOrigPos;
-    Era::clearOfficerSlot(*this);
-    // A deliberate change of shape keeps the guard's training and
-    // abilities. Only a new occupant joins the defense.
-    if (!keepSpawn)
-    Era::masterStack(*this);
     set_retaliation_count();
 }
 
@@ -511,7 +498,7 @@ void army::SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                      eArtifactHourglassOfTheEvilHour))))
             luck = 0;
     }
-    iLuck = luck - Era::omen(this);
+    iLuck = Era::stackNumber(*this, Era::NumberLuck, luck);
 }
 
 // Windows passes a separate flag for the Angelic Alliance.
@@ -535,7 +522,6 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
             morale += mirthBonus;
         if (spellInfluence[eSpellSorrow])
             morale -= sorrowPenalty;
-        morale += Era::masterMorale(*this);
 
         if (magicTerrain == MAGIC_TERRAIN_HOLY_GROUND) {
             i32 alignment = classifyTownAlignment(sMonInfo.townType);
@@ -1089,16 +1075,10 @@ void army::followUp(army* target)
         do_attack(target, direction, Era::StrikeExtraCounter);
 }
 
-void army::strikeBack(army* target)
-{
-    do_attack(target, COMBAT_DIRECTION_NORTHEAST, Era::StrikeExtraCounter);
-}
-
 // Hit each stack only once in the seven-hex blast. A lich's death
 // cloud spares non-living stacks outside the target hex.
 void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
 {
-    Era::aimAt(armyToAttack);
     const Era::StrikeFrame blow(this, armyToAttack, true, role, ordinal);
     const i32 standing = armyToAttack->numTroops;
     const i32 life = lifeOf(*armyToAttack);
@@ -1155,7 +1135,7 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
                         first = a;
                     else if (first->armyType != a->armyType)
                         multiple_targets = true;
-                    DamageEnemy(a, &damage, &killed, true, a != armyToAttack, NULL,
+                    DamageEnemy(a, &damage, &killed, true, a != armyToAttack,
                                 a == armyToAttack ? &landed : NULL);
                     total_damage += damage;
                     total_killed += killed;
@@ -1208,7 +1188,7 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
                 if ((i == COMBAT_DIRECTION_COUNT || a->Is(creatureAlive))
                     && gpCombatManager->ArmyEffected[group][index] == 0) {
                     gpCombatManager->ArmyEffected[group][index] = true;
-                    DamageEnemy(a, &damage, &killed, true, a != armyToAttack, NULL,
+                    DamageEnemy(a, &damage, &killed, true, a != armyToAttack,
                                 a == armyToAttack ? &landed : NULL);
                     total_damage += damage;
                     total_killed += killed;
@@ -1230,18 +1210,14 @@ void army::range_attack(army* armyToAttack, Era::StrikeRole role, i32 ordinal)
     } else {
         i32 iDamage;
         i32 iKilled;
-        DamageEnemy(armyToAttack, &iDamage, &iKilled, true, false, NULL, &landed);
+        DamageEnemy(armyToAttack, &iDamage, &iKilled, true, false, &landed);
         gpCombatManager->PowEffect(eSpellEffectNone, 0);
         gpCombatManager->damage_message(GetName(), numTroops, iDamage,
                                         armyToAttack, iKilled);
     }
     Era::attacked(*this, *armyToAttack, true, standing - armyToAttack->numTroops, life - lifeOf(*armyToAttack), landed);
-    if (!blast) {
-        // Neither the fire of a Magog nor the cloud of a Lich gets here (0x43FAD9).
-        Era::afterHit(this, armyToAttack, true);
-        if (!gpCombatManager->IsQuickCombat())
-            WaitSample(SHOOT_SAMPLE);
-    }
+    if (!blast && !gpCombatManager->IsQuickCombat())
+        WaitSample(SHOOT_SAMPLE);
     if (battleRule(Era::World::SettingSharedLuck))
         iLuckStatus = 0;
 }
@@ -1291,7 +1267,8 @@ void army::range_attack()
         && get_controller()->SSLevel[eSecSkillBattlefieldBallistics] > eMasteryBasic
         && (!counted || sMonInfo.numShots > 0))
         range_attack(target, Era::StrikeOrdinary, ++ordinal);
-    while (Era::moreStrikes(this, target, true))
+    for (i32 more = Era::extraBlows(*this, *target, true); more > 0 && numTroops > 0 && !IsIncapacitated()
+         && target->numTroops > 0 && sMonInfo.numShots > 0; --more)
         range_attack(target, Era::StrikeOrdinary, ++ordinal);
     if (facing != oldFacing) {
         SetupAnimation();
@@ -1343,7 +1320,7 @@ ECombatDirection army::get_counter_clockwise(ECombatDirection direction) const
 // A set bit skips a direction. The caller collects the damage,
 // kills and fire shield damage across all targets.
 void army::do_multi_head_attack(u32 attackMask, i32* damage, i32* killed,
-                                i32* fire_damage, const army* primary, i32* devoured,
+                                i32* fire_damage, const army* primary,
                                 i32* landedBase)
 {
     army* first_target = NULL;
@@ -1360,7 +1337,7 @@ void army::do_multi_head_attack(u32 attackMask, i32* damage, i32* killed,
                     i32 iTempDamage;
                     i32 iTempKilled;
                     i32 fireShieldDamage = DamageEnemy(
-                        target, &iTempDamage, &iTempKilled, false, target != primary, devoured,
+                        target, &iTempDamage, &iTempKilled, false, target != primary,
                         target == primary ? landedBase : NULL);
                     if (fireShieldDamage > 0) {
                         target->show_fire_shield = true;
@@ -1496,8 +1473,7 @@ void army::do_fire_shield(i32 damage)
         for (i = gpCombatManager->numArmies[side]; i-- > 0; a++)
             a->show_fire_shield = false;
     }
-    Era::countDamage(*this, damage);
-    i32 burned = Era::shieldBurn(this, damage);
+    i32 burned = max(0, Era::stackNumber(*this, Era::NumberReflection, damage));
     i32 killed = Era::strike(*this, burned);
     SAMPLE2 sample;
     if (!gpCombatManager->IsQuickCombat())
@@ -1533,7 +1509,6 @@ void army::stare(army* target, i32 stares)
         gpCombatManager->SpellEffect(eSpellEffectDeathStare, target,
             combatManager::DEFAULT_FRAME_DELAY, false);
     }
-    Era::countDamage(*target, damage);
     Era::strike(*target, damage);
     gpCombatManager->PowEffect(eSpellEffectNone, 1);
     if (!gpCombatManager->IsQuickCombat())
@@ -1657,7 +1632,6 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
                         gpCombatManager->SpellEffect(eSpellEffectLightning_Bolt, target,
                             combatManager::LIGHTNING_BOLT_DELAY, false);
                     }
-                    Era::countDamage(*target, damage);
                     killed = Era::strike(*target, damage);
                     gpCombatManager->damage_message(
                         akSpellTraits[eSpellLightningBolt].m_name, 1,
@@ -1702,7 +1676,6 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
                     sample = LoadPlaySample(
                         akSpellTraits[eSpellAcidBreathDefense]
                             .m_sample);
-                Era::countDamage(*target, damage);
                 killed = Era::strike(*target, damage);
                 gpCombatManager->damage_message(
                     akSpellTraits[eSpellAcidBreathDefense].m_name, 1,
@@ -1725,7 +1698,6 @@ void army::do_post_attack(army* target, i32 iDamage, i32 iKilled,
 // Return true if the defender cannot retaliate after this strike.
 bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::StrikeRole role, i32 ordinal)
 {
-    Era::aimAt(armyToAttack);
     const Era::StrikeFrame blow(this, armyToAttack, false, role, ordinal);
     Era::attacking(*this, *armyToAttack, false);
     bool special = false;
@@ -1773,23 +1745,22 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
     i32 iNextKilled = 0;
     i32 fire_damage = 0;
     i32 total_life = 0;
-    i32 devoured = 0;
     i32 landed = 0;
     const i32 life = lifeOf(*armyToAttack);
     if (Is(creatureMultiHeaded)) {
         do_multi_head_attack(attackMask, &iDamage, &iKilled,
-                             &fire_damage, armyToAttack, &devoured, &landed);
+                             &fire_damage, armyToAttack, &landed);
     } else {
         gpCombatManager->MarkCreatureEffect(armyToAttack->group,
                                             armyToAttack->index);
         if (behind)
             gpCombatManager->MarkCreatureEffect(behind->group, behind->index);
         total_life = armyToAttack->get_total_hit_points(false);
-        fire_damage = DamageEnemy(armyToAttack, &iDamage, &iKilled, false, false, &devoured, &landed);
+        fire_damage = DamageEnemy(armyToAttack, &iDamage, &iKilled, false, false, &landed);
         if (fire_damage > 0)
             armyToAttack->show_fire_shield = true;
         if (behind)
-            DamageEnemy(behind, &iNextDamage, &iNextKilled, false, true, &devoured);
+            DamageEnemy(behind, &iNextDamage, &iNextKilled, false, true);
     }
     gpCombatManager->ComputeMaxExtent();
     bShowAttackFrames = true;
@@ -1839,10 +1810,8 @@ bool army::do_attack(army* armyToAttack, ECombatDirection direction, Era::Strike
     }
     if (numTroops > 0 || !battleRule(Era::World::SettingBattleRepairs)) {
         do_post_attack(armyToAttack, iDamage, iKilled, total_life, special);
-        Era::meleeHit(*this, *armyToAttack);
         if (Era::attacked(*this, *armyToAttack, false, iKilled, lost, landed))
             special = true;
-        Era::afterHit(this, armyToAttack, false, devoured);
         if (fire_damage > 0)
             do_fire_shield(fire_damage);
     }
@@ -1939,11 +1908,6 @@ void army::do_attack(ECombatDirection direction)
     }
     for (i32 more = Era::extraBlows(*this, *armyToAttack, false);
          more > 0 && numTroops > 0 && !IsIncapacitated() && armyToAttack->numTroops > 0; --more) {
-        GameTime::Delay(static_cast<i32>(
-            150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
-        do_attack(armyToAttack, direction, Era::StrikeOrdinary, ++ordinal);
-    }
-    while (Era::moreStrikes(this, armyToAttack, false)) {
         GameTime::Delay(static_cast<i32>(
             150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
         do_attack(armyToAttack, direction, Era::StrikeOrdinary, ++ordinal);
@@ -2742,7 +2706,7 @@ i32 army::adjust_damage(army* enemy, i32 base_damage, bool bIsShot,
 }
 
 i32 army::DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
-                      bool bIsShot, bool indirect, i32* devoured, i32* landedBase, i32 base)
+                      bool bIsShot, bool indirect, i32* landedBase, i32 base)
 {
     i32 fire_damage = 0;
     if (landedBase)
@@ -2754,9 +2718,7 @@ i32 army::DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
                                  &fire_damage);
     // The Fire Shield burns however the blow ends: its damage was worked out
     // before the scripts of ERA (0x44172E to 0x441752).
-    bool lands, hypnotizedHit;
-    i32 preyHp;
-    adjusted = Era::physicalDamage(this, enemy, adjusted, bIsShot, indirect, lands, &preyHp, &hypnotizedHit);
+    bool lands = !Era::heldOff();
     i32 dealt = adjusted;
     // A completely prevented hit cannot wake a victim or break its
     // mirror image. The original engine still processes ordinary zeroes.
@@ -2771,21 +2733,6 @@ i32 army::DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
         if (landedBase && before > after)
             *landedBase = damage;
         Era::Rules::contact(*this, *enemy, min(dealt, before - after), bIsShot, indirect);
-    }
-    // A block or a partial defense can save the predicted victim. Mark
-    // only confirmed deaths before ProcessDeath decides whether to leave
-    // a body. The caller collects healing for this blow, including cleaves.
-    if (preyHp > 0 && *iKilled > 0 && !enemy->numTroops) {
-        enemy->sMonInfo.attributes |= creatureSacrificed | creatureRedColoring;
-        enemy->sMonInfo.m_numSpells = 0;
-        if (devoured)
-            *devoured += min(preyHp, INT_MAX - *devoured);
-    }
-    // Damage cancels existing Blind before a hypnotized attacker can inflict it.
-    if (hypnotizedHit && lands && enemy->numTroops > 0) {
-        enemy->SetSpellInfluence(eSpellBlind, 2, eMasteryExpert, NULL);
-        Era::hitSound("BLIND.wav");
-        Era::hitPicture(6, enemy);
     }
     if (!battleRule(Era::World::SettingSharedLuck))
         iLuckStatus = 0;
@@ -2948,7 +2895,7 @@ void army::CancelIndividualSpell(i32 spell)
     // spell of a battle lifts it.
     if (spell == eSpellDisruptiveRay || spell < eSpellFirstCombatSpell)
         return;
-    Era::masterCanceled(*this, spell);
+    Era::spellLeft(*this, spell);
     numSpellInfluences--;
     spellInfluence[spell] = 0;
     switch (spell) {
@@ -3035,7 +2982,7 @@ void army::SetSpellInfluence(i32 spell, i32 power, TSkillMastery mastery,
     }
     if (spellInfluence[spell]>0 && Era::recast(casting_hero,spell))
         CancelIndividualSpell(spell);
-    Era::masterApplied(*this, spell, casting_hero);
+    const Era::SpellTaken taken(*this, spell, mastery, casting_hero);
     // Retail bug: A stronger recast raises the stored mastery but skips
     // the effect setup. Slayer still tests the first cast's slayerLevel.
     if (spellInfluence[spell] > 0) {
@@ -3921,9 +3868,6 @@ void army::new_turn()
     }
     if (gpCombatManager->InPlacementPhase != 0)
         return;
-    Era::battlemageCast(*gpCombatManager, group);
-    Era::battleAction(*gpCombatManager, Era::ActivateStack, this);
-    Era::masterTurn(*this);
     if (residualDamage > 0) {
         // Retail bug: A Troll with the Elixir of Life has more than 50
         // hit points, so its top creature may not heal completely.
@@ -3970,7 +3914,6 @@ void army::ResetRound()
 
     sMonInfo.attributes &= ~(creatureMorale | creatureWaiting | creatureDone);
     reset_this_round = false;
-    Era::resetRoundMarks(*this);
     set_retaliation_count();
 
     if (!gpCombatManager->InPlacementPhase) {

@@ -249,9 +249,6 @@
     <ClCompile Include="era_curses.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_damage.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_town_looks.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -276,9 +273,6 @@
     <ClCompile Include="era_emissary.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_engineering.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_enhancement.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -289,9 +283,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_field.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_field_training.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_forest.cpp">
@@ -328,9 +319,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_hero_view.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_hits.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_input.cpp">
@@ -375,9 +363,6 @@
     <ClCompile Include="era_marked_spells.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_mastery.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_menu_list.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -399,16 +384,10 @@
     <ClCompile Include="era_object_sounds.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="era_officers.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="era_options.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_options_window.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_orders.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_panels.cpp">
@@ -448,9 +427,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_restart.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="era_rewards.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="era_rounds.cpp">
@@ -1211,9 +1187,6 @@
     <ClInclude Include="..\..\include\Game\era_curses.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_damage.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_town_looks.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1241,9 +1214,6 @@
     <ClInclude Include="..\..\include\Game\era_emissary.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_engineering.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_enhancement.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1254,9 +1224,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_field.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_field_training.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_forest.h">
@@ -1290,9 +1257,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_hero_view.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_hits.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_input.h">
@@ -1340,9 +1304,6 @@
     <ClInclude Include="..\..\include\Game\era_marked_spells.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_mastery.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\include\Game\era_menu_list.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1359,9 +1320,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_object_sounds.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_officers.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_options.h">
@@ -1413,9 +1371,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_restart.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\include\Game\era_rewards.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\Game\era_rounds.h">

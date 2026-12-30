@@ -7,7 +7,6 @@
 #include "era_landmarks.h"
 #include <limits.h>
 #include "era_relics.h"
-#include "era_engineering.h"
 #include "era_career.h"
 #include "era_hero_view.h"
 #include "era_options.h"

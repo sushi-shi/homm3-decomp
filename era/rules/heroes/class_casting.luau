@@ -1,48 +1,61 @@
 --!strict
+-- A hero of the advanced classes casts in battle. One spell passes through
+-- these steps:
+--
+--     Aiming       an offer of more power, then what training makes of it
+--     SpellNumber  effect and strength of the spell table while it is cast
+--     SpellCast    the enemy may learn it
+--     Ordered      lessons, and another spell from a career, tomes or the week
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local State = require("../api/state")
 local T = require("../api/text")
+local W = require("../api/world")
 local A = require("./class_traits")
+local Book = require("./class_spell_table")
+local Careers = require("./careers")
+local Commanders = require("./commanders")
+local Facts = require("./class_facts")
+local Field = require("./class_field")
 local Magic = require("./class_magic")
 local Power = require("./class_spell_power")
-local Book = require("./class_spell_table")
-local Orders = require("./class_cast_orders")
-local words = T.advanced_classes.magic
+local spell, skill, kept, words = C.spell, C.skill, Field.kept, T.advanced_classes.magic
+local game, ui = W.game, W.ui
+type Team = Field.Team
 
-local elemental = {114, 113, 115, 112}
-local function officerSummon(e: E.BattleCast, r: E.BattleCastResult)
-    local id, side = e.cast.spell, e.battle.controller
-    if id < 66 or id > 69 or side < 0 then return end
-    if e.armies >= 20 then
-        r.notice = words.armyFull()
-        return
-    end
-    -- The two columns behind the army run from top to bottom on both sides.
-    local choices: {number} = {}
-    for row = 0, 10 do
-        for offset = 0, 1 do
-            local hex = row * 17 + 1 + side * 13 + offset
-            if e.vacant[hex] then table.insert(choices, hex) end
-        end
-    end
-    if #choices == 0 then
-        r.notice = words.noSummonSpace()
-        return
-    end
-    local mask = Magic.school(id)
-    local count = (e.order.officer.magic + 1) * (if bit32.btest(e.cast.terrain, mask) then 3 else 2)
-    r.quantity = if e.leader.worn[Magic.orb(mask)] then A.percent(count, 125) else count
-    r.creature = elemental[id - 65]
-    r.locations = 1
-    r.hexes[0] = choices[if #choices == 1 then 1 else G.roll(0, #choices - 1) + 1]
-    r.summonSound = "SUMNELM.wav"
+-- What is left of a hero's extra spells in this battle.
+local force = table.freeze({
+    weekSchool = Field.side("force.weekSchool"), hastened = Field.side("force.hastened"), slowed = Field.side("force.slowed"),
+    master = Field.side("force.master"), special = Field.side("force.special"), expert = Field.side("force.expert"),
+    tomes = Field.side("force.tomes"), week = Field.side("force.week"), grand = Field.side("force.grand"),
+    -- The spells of this round, and what the battle has taught already.
+    casts = Field.side("force.casts"), lessons = Field.side("force.lessons"), arrows = Field.side("force.arrows"),
+    sorcery = Field.side("force.sorcery"), schools = Field.side("force.schools"),
+})
+-- What training adds to the present spell: its number, the power of the
+-- hero, the whole army as target, a lesson and a repeat by the week.
+local change = table.freeze({
+    spell = Field.side("change.spell"), effect = Field.side("change.effect"), force = Field.side("change.force"),
+    mass = Field.side("change.mass"), lesson = Field.side("change.lesson"), elemental = Field.side("change.elemental"),
+})
+
+local function book(id: number): W.Spell return assert(game:spell(id)) end
+
+-- What has been practised with a spell, and the rank that brought.
+local function trained(hero: W.Hero, id: number): number
+    return math.clamp(Careers.mastery(id):get(hero), 0, 1000)
+end
+
+local function strengthOf(own: Team, boosted: boolean): number
+    return Magic.strength(own.leader, own.officer, own.hero.mana, own.hero.maxMana, game.magicWeek, game.size, boosted)
 end
 
 local function specialtyLevel(hero: number): number
-    if A.oneOf(hero, {C.hero.cuthbert, C.hero.uland, C.hero.olema, C.hero.ash, C.hero.xsi, C.hero.darkstorn, C.hero.zubin, C.hero.mirlanda, C.hero.labetha}) then return 5 end
-    if A.oneOf(hero, {C.hero.adela, C.hero.loynis, C.hero.coronius, C.hero.thane, C.hero.astral, C.hero.cyra, C.hero.xarfax, C.hero.terek, C.hero.brissa}) then return 10 end
-    if hero == C.hero.alamar or hero == C.hero.thunar then return 25 end
+    local H = C.hero
+    if A.oneOf(hero, {H.cuthbert, H.uland, H.olema, H.ash, H.xsi, H.darkstorn, H.zubin, H.mirlanda, H.labetha}) then return 5 end
+    if A.oneOf(hero, {H.adela, H.loynis, H.coronius, H.thane, H.astral, H.cyra, H.xarfax, H.terek, H.brissa}) then return 10 end
+    if hero == H.alamar or hero == H.thunar then return 25 end
     return 0
 end
 
@@ -51,295 +64,520 @@ local intervals: {[number]: number} = {
     [20] = 10, [21] = 10, [22] = 13, [23] = 12, [24] = 15, [38] = 12, [39] = 12,
 }
 local extraSchools = {2, 4, 8, 1}
-local function setup(e: E.BattleCast, r: E.BattleCastResult)
-    local h, f = e.leader, r.force
-    local week, human = e.order.week, e.order.humanBattle
-    f.weekSchool = if human and week >= 37 and week <= 40 then extraSchools[week - 36] else 0
-    f.quickLesson = human and e.cast.hero >= 0 and h.human and A.enabled(A.SpellTrainer)
-    if human then
-        f.hastened = false
-        f.slowed = false
+local openings = {[31] = spell.bless, [32] = spell.bloodlust, [33] = spell.stoneSkin}
+local function restart(_e: E.BattleSetup, _: E.BattleSetupResult)
+    Field.begin()
+end
+
+local function setup(e: E.BattleSetup, _: E.BattleSetupResult)
+    local battle, week = e.battle, game.magicWeek
+    local played = Field.played(battle)
+    for side = 0, 1 do
+        if played and week >= 37 and week <= 40 then force.weekSchool:set(side, extraSchools[week - 36]) end
+        local own = Field.team(battle, side)
+        if not own then continue end
+        local h = own.leader
+        if bit32.btest(h.career.path, A.Mage) and h.career.level == 4 then force.master:set(side, 1) end
+        local needed = specialtyLevel(h.hero)
+        if needed > 0 and h.level >= needed then force.special:set(side, 1) end
+        local id = h.spellSpecialty
+        if id >= 13 and id <= 39 and id ~= 37 and own.hero:knows(id) then force.expert:set(side, h.level // (intervals[id] or 1)) end
+        if not played then continue end
+        local books = A.count(A.sets.Tomes, h.worn)
+        if books == 4 or (books == 3 and A.chance(50)) then force.tomes:set(side, 1) end
+        force.week:set(side, if week == 34 then 1 elseif week == 41 then 2 else 0)
     end
-    if e.cast.hero < 0 then return end
-    f.master = bit32.btest(h.career.path, A.Mage) and h.career.level == 4
-    local needed = specialtyLevel(h.hero)
-    f.special = needed > 0 and h.level >= needed
-    local id = h.spellSpecialty
-    if id >= 13 and id <= 39 and id ~= 37 and e.known then
-        f.expert = math.clamp(h.level // (intervals[id] or 1), 0, 1000)
-    end
-    if not human then return end
-    local books = A.count(A.sets.Tomes, h.worn)
-    f.tomes = books == 4 or (books == 3 and A.chance(50))
-    f.week = if week == 34 then 1 elseif week == 41 then 2 else 0
-    local opening = if week == 31 then 41 elseif week == 32 then 43 elseif week == 33 then 46 else 0
-    if opening > 0 then
-        r.opening = opening
-        r.openingRounds = 99
-        r.openingMastery = 3
-        for i = 0, #r.openingTargets - 1 do
-            r.openingTargets[i] = e.targets[e.order.side * 21 + i].count > 0
+    local opening = if played then openings[week] else nil
+    if not opening then return end
+    for side = 0, 1 do
+        if not battle:hero(side) then continue end
+        for _, stack in ipairs(battle:stacks(side)) do
+            if stack.alive then stack:affect(opening, 99, 3) end
         end
     end
 end
 
-local function offer(e: E.BattleCast, r: E.BattleCastResult)
-    local h, order, id = e.leader, e.order, e.cast.spell
-    if not h.human or not A.oneOf(h.specialty, {8, 24}) or order.automatic or e.battle.quick or id < 10 or id > 69 then
-        return
+-- Some weeks lend a school or a little mana to those who go into battle.
+local freeSchools = {2, 1, 8, 4}
+local function lend(e: E.HeroFights, _: E.HeroFightsResult)
+    local week, hero = game.magicWeek, e.hero
+    if not e.human then return end
+    if week == 44 then hero.mana = math.min(32767, hero.mana + 10) end
+    if week < 23 or week > 26 then return end
+    for id = 0, 69 do
+        if id ~= spell.magicArrow and Magic.school(id) == freeSchools[week - 22] and not hero:canCast(id) then hero:lend(id) end
     end
-    local direct = id >= 15 and id <= 26
-    local stat = (id >= 41 and id <= 53) or id == 55
-    if not direct and not stat and not Power.reduction(id) and id ~= 36 and id < 66 then return end
-    local mask = Magic.school(id)
-    local cost = order.costs[math.min(3, h.career.skills[Magic.schoolSkill(mask)])]
-    if cost <= 0 or 2 * cost >= e.cast.mana then return end
+end
+
+local function round(e: E.RoundStarted, _: E.RoundStartedResult)
+    for side = 0, 1 do
+        for _, one in ipairs(Field.combatSpells) do
+            if Field.closed[one]:on(side) then Field.closed[one]:set(side, 0) end
+        end
+        force.casts:set(side, 0)
+        local own = Field.team(e.battle, side)
+        if own then force.grand:set(side, if Magic.grandmage(own.leader) then 1 else 0) end
+    end
+end
+
+-- A Battlemage strikes before anybody else on the own side acts. Drawing
+-- from the full book range keeps the extra chance for Fireball and Ice Bolt.
+local function open(e: E.StackReady, _: E.StackReadyResult)
+    local battle, side = e.battle, e.stack.side
+    if kept.opened:on(side) then return end
+    local own = Field.team(battle, side)
+    if not own or not own.leader.worn[C.item.spellBook] then return end
+    kept.opened:set(side, 1)
+    if battle.quick or own.leader.career.path ~= A.Battlemage then return end
+    local id = 0
+    for _ = 1, 49 do
+        id = G.roll(spell.magicArrow, spell.meteorShower)
+        if id == spell.chainLightning then id = spell.fireball elseif id == spell.frostRing then id = spell.iceBolt end
+        if own.hero:knows(id) then break end
+        id = 0
+    end
+    if id == 0 then return end
+    local targets: {W.Stack} = {}
+    for i, stack in ipairs(battle:stacks(1 - side)) do
+        if i <= 7 and stack.alive and not Field.engine(stack.creature) then table.insert(targets, stack) end
+    end
+    if #targets == 0 then return end
+    kept.opened:set(side, id)
+    battle:castAsHero(side, id, targets[G.roll(1, #targets)].hex)
+    kept.opened:set(side, 1)
+end
+
+-- More power for the same spell once more, at its price.
+local function offer(battle: W.Battle, own: Team, id: number)
+    local h, player = own.leader, own.hero.owner
+    if not player or not player.present or game.network or not A.oneOf(h.specialty, {skill.mysticism, skill.intelligence})
+        or battle.automatic or battle.quick or id < 10 or id > 69 then return end
+    local direct = id >= spell.magicArrow and id <= spell.armageddon
+    local stat = (id >= spell.bless and id <= spell.haste) or id == spell.slayer
+    local calls = id >= spell.summonFire
+    if not direct and not stat and not Power.reduction(id) and id ~= spell.magicMirror and not calls then return end
+    local mask, row = Magic.school(id), book(id)
+    local cost = row:mana(math.min(3, h.career.skills[Magic.schoolSkill(mask)]))
+    if cost <= 0 or 2 * cost >= own.hero.mana then return end
     local gain: number
     if direct then
-        local damage = h.primary[2] * e.cast.factor + e.cast.effect[math.min(3, Magic.bestSchool(h, id))]
-        damage = A.percent(damage, 100 + 10 * h.career.skills[25])
+        local damage = h.primary[2] * row.force + row:effect(math.min(3, Magic.bestSchool(h, id)))
+        damage = A.percent(damage, 100 + 10 * h.career.skills[skill.sorcery])
         if h.worn[Magic.orb(mask)] then damage = A.percent(damage, 125) end
         gain = damage // 4
     else
-        local base = Magic.strength(h, order.officer, e.cast.mana, order.maximum, order.week, order.area, false)
-        local boosted = Magic.strength(h, order.officer, e.cast.mana, order.maximum, order.week, order.area, true)
-        if id >= 66 then
+        local base, boosted = strengthOf(own, false), strengthOf(own, true)
+        if calls then
             if G.enabled("remagic") then return end
-            local upgrade = order.upgrade[Book.trainingTrack(id)]
+            local upgrade = trained(own.hero, Book.trainingTrack(id))
             gain = Power.spiritHealth(h, id, boosted, upgrade) - Power.spiritHealth(h, id, base, upgrade)
         else
             gain = Power.scaling(h, id, boosted) - Power.scaling(h, id, base)
         end
     end
     if gain <= 0 then return end
-    r.charge = cost
-    local prompt = if direct then words.boostDamage elseif id >= 66 then words.boostSummons
+    local prompt = if direct then words.boostDamage elseif calls then words.boostSummons
         elseif stat then words.boostPoints else words.boostPercent
-    r.prompt = prompt({mana = cost, gain = gain})
+    if not player:ask(prompt({mana = cost, gain = gain}), {C.picture.spell, id}) then return end
+    kept.boosted:set(own.side, 1)
+    own.hero.mana = math.max(0, own.hero.mana - cost)
 end
 
-local function beginCast(e: E.BattleCast, out: E.BattleCastResult)
-    local h, order, id = e.leader, e.order, e.cast.spell
-    if id < 10 or id >= 70 then return end
-    local change, practice = out.change, out.practice
-    local force = practice.state.force[order.side]
-    if A.oneOf(id, Book.renew) then
-        change.renew = if e.cast.mastery < 3 then "target" elseif A.oneOf(id, {42, 52, 45, 50, 54}) then "enemy" else "own"
+-- The weeks of Haste and Slow reach a whole army once.
+local function pace(battle: W.Battle, side: number, bonus: number)
+    for _, stack in ipairs(battle:stacks(side)) do
+        if stack.alive and stack.creature < C.creature.catapult then
+            stack.speed = math.clamp(stack.speed + bonus, if bonus < 0 then 2 else 1, 1000)
+        end
     end
+end
+
+-- A spell that is on a stack already starts anew.
+local function renew(battle: W.Battle, side: number, id: number, rank: number, target: W.Stack?)
+    if rank < 3 then
+        if target and target:effect(id) > 0 then target:dispel(id) end
+        return
+    end
+    local curse = A.oneOf(id, {spell.curse, spell.misfortune, spell.weakness, spell.sorrow, spell.slow})
+    for _, stack in ipairs(battle:stacks(if curse then 1 - side else side)) do
+        if stack:effect(id) > 0 then stack:dispel(id) end
+    end
+end
+
+local function begin(e: E.Aiming, r: E.AimingResult)
+    local battle, id = e.battle, r.spell
+    local side = battle.control
+    kept.boosted:set(side, 0)
+    kept.paid:set(side, 0)
+    kept.hitSpell:set(side, 0)
+    kept.arrow:set(side, 0)
+    for _, field in ipairs({change.spell, change.effect, change.force, change.mass, change.lesson, change.elemental}) do
+        field:set(side, 0)
+    end
+    if e.order ~= "spell" or battle.placement or id < 10 or id >= 70 then return end
+    local own = Field.team(battle, side)
+    if not own then return end
+    offer(battle, own, id)
+    local hero, h, target, row = own.hero, own.leader, e.target, book(id)
+    local rank = math.max(0, hero:mastery(id))
+    local base, factor = row:effect(rank), row.force
+    local effect, strong = base, factor
+    if A.oneOf(id, Book.renew) then renew(battle, side, id, rank, target) end
     if h.human then
-        change.factor = Power.revivePower(h, id, change.factor)
-        if id == 36 and A.count(A.sets.Veil, h.worn) == 3 then change.mirror = true end
-        local strength = Magic.strength(h, order.officer, e.cast.mana, order.maximum, order.week, order.area, order.boosted)
-        change.effect += Power.statBonus(h, id, strength)
+        strong = Power.revivePower(h, id, strong)
+        if id == spell.magicMirror and A.count(A.sets.Veil, h.worn) == 3 then change.mass:set(side, 1) end
+        effect += Power.statBonus(h, id, strengthOf(own, kept.boosted:on(side)))
     end
-    if not e.battle.quick then change.effect += Magic.specialtyEffect(h, id) end
-    Orders.begin(e, change, force)
-    change.elemental = force.weekSchool ~= 0 and not force.grand and Magic.school(id) == force.weekSchool and A.chance(25)
-    if id == 65 and order.humanBattle and e.subject.life == "alive" and e.health >= 2000 then
-        local cost = math.min(e.health // 2000, math.max(0, change.mana - 18))
-        change.mana -= cost
-        if cost > 0 then out.notice = words.cloneCost({hero = e.name, mana = cost}) end
+    if not battle.quick then effect += Magic.specialtyEffect(h, id) end
+    local week = game.magicWeek
+    if week == 30 and id == spell.haste and not force.hastened:on(side) then
+        force.hastened:set(side, 1)
+        pace(battle, side, 1)
+    elseif week == 29 and id == spell.slow and not force.slowed:on(side) then
+        force.slowed:set(side, 1)
+        pace(battle, 1 - side, -1)
     end
-    if not A.enabled(A.SpellTrainer) or not h.human or Book.target(id, 0) == 0 then return end
-    local key = Book.trainingTrack(id)
-    change.effect += Power.lessonEffect(id) * practice.upgrade[key]
-    local lessons = Magic.potential(h)
-    if practice.state.lessons >= lessons.quota or Book.target(id, practice.upgrade[key]) == 0 then return end
-    if (not e.battle.quick or A.chance(30)) and A.chance(lessons.probability) then
-        change.lesson = true
-        practice.progress[key] = A.amount(practice.progress[key] + 1)
+    if force.weekSchool:on(side) and not force.grand:on(side) and Magic.school(id) == force.weekSchool:get(side) and A.chance(25) then
+        change.elemental:set(side, 1)
     end
+    local health = if target then target.count * target.health else 0
+    if id == spell.clone and Field.played(battle) and target and target.alive and health >= 2000 then
+        local cost = math.min(health // 2000, math.max(0, hero.mana - 18))
+        if cost > 0 then
+            hero.mana -= cost
+            ui:log(words.cloneCost({hero = hero.name, mana = cost}))
+        end
+    end
+    if A.enabled(A.SpellTrainer) and h.human and Book.target(id, 0) ~= 0 then
+        local key, lessons = Book.trainingTrack(id), Magic.potential(h)
+        local upgrade = trained(hero, key)
+        effect += Power.lessonEffect(id) * upgrade
+        if force.lessons:get(side) < lessons.quota and Book.target(id, upgrade) ~= 0
+            and (not battle.quick or A.chance(30)) and A.chance(lessons.probability) then
+            change.lesson:set(side, 1)
+            local progress = Careers.practice(key)
+            progress:set(hero, math.min(2147483647, progress:get(hero) + 1))
+        end
+    end
+    change.spell:set(side, id)
+    change.effect:set(side, effect - base)
+    change.force:set(side, strong - factor)
+    kept.strength:set(side, if rank == 3 then effect else row:effect(3))
+    kept.lifeBefore:set(side, if target then target.life else 0)
+end
+
+-- The spell table of the present spell.
+local function present(e: E.SpellNumber): number?
+    local battle, id = game.battle, assert(e.spell).id
+    if not battle or not e.hero or battle:hero(battle.control) ~= e.hero then return nil end
+    return if change.spell:get(battle.control) == id then battle.control else nil
+end
+local function effect(e: E.SpellNumber, r: E.SpellNumberResult)
+    local side = present(e)
+    if side then r.value += change.effect:get(side) end
+end
+local function strong(e: E.SpellNumber, r: E.SpellNumberResult)
+    local side = present(e)
+    if side then r.value += change.force:get(side) end
+end
+local function mass(e: E.SpellNumber, r: E.SpellNumberResult)
+    local side = present(e)
+    if side and change.mass:on(side) then r.value = 1 end
+end
+
+-- A specialist who casts once more has to stay with some spells.
+local function allowed(e: E.SpellNumber, r: E.SpellNumberResult)
+    local battle, id = game.battle, assert(e.spell).id
+    if not battle or not e.hero or id < 10 then return end
+    for side = 0, 1 do
+        if battle:hero(side) == e.hero and Field.closed[id]:on(side) then r.value = 0 end
+    end
+end
+
+-- Masters of Earth have their own pictures of two spells.
+local pictures = {[spell.meteorShower] = "Meteor.def", [spell.implosion] = "Implosion.def"}
+local function picture(e: E.SpellPicture, r: E.SpellPictureResult)
+    local file, own = pictures[e.spell], Field.team(e.battle, e.battle.control)
+    if file and own and Field.current(e.battle) == "hero" and own.leader.career.skills[skill.earthMagic] >= 4 then r.sprite = file end
 end
 
 local function duration(h: E.Adventurer): number
-    local w, skills = h.worn, h.career.skills
+    local worn, skills = h.worn, h.career.skills
     local turns = h.primary[2] + 13
-    if w[76] then turns += 5 end
-    if w[77] then turns += 10 end
-    if w[78] then turns += 15 end
-    if w[139] then turns += 100 end
-    for skill = 14, 17 do
-        if skills[skill] >= 3 then turns += 2 end
+    if worn[C.item.collarOfConjuring] then turns += 5 end
+    if worn[C.item.ringOfConjuring] then turns += 10 end
+    if worn[C.item.capeOfConjuring] then turns += 15 end
+    if worn[C.item.ringOfTheMagi] then turns += 100 end
+    for id = skill.fireMagic, skill.earthMagic do
+        if skills[id] >= 3 then turns += 2 end
     end
-    if skills[25] == 5 then turns += 10 end
+    if skills[skill.sorcery] == 5 then turns += 10 end
     return G.measure("duration", turns, {low = 0, high = 1000})
 end
 
-local function improve(e: E.BattleCast, practice: E.SpellPractice, log: (string, string) -> ())
-    local h, order, id = e.leader, e.order, e.cast.spell
-    local state = practice.state
-    local lessons = Magic.potential(h)
-    local key = Book.trainingTrack(id)
-    local goal = Book.target(key, practice.upgrade[key])
-    if order.lesson and state.lessons < lessons.quota and goal > 0 and practice.progress[key] >= goal then
-        practice.upgrade[key] += 1
-        state.lessons += 1
-        log("CLIMAX.wav", words.lessonReached({spell = G.name("spell", id), lesson = practice.upgrade[key]}))
+local lasting = {
+    spell.dispel, spell.cure, spell.resurrection, spell.animateDead, spell.sacrifice, spell.disruptingRay, spell.frenzy,
+    spell.titanBolt, spell.berserk,
+}
+local function rounds(e: E.StackNumber, r: E.StackNumberResult)
+    local hero = e.battle:hero(e.battle.control)
+    if hero and A.enabled(A.ShortSpells) and e.spell >= spell.shield and e.spell <= spell.blind and not A.oneOf(e.spell, lasting) then
+        r.value = math.max(1, duration(Facts.leader(hero)))
+    end
+end
+
+-- The enemy hero watches with Eagle Eye.
+local function watch(battle: W.Battle, id: number)
+    local own = Field.team(battle, 1 - battle.control)
+    if not own or not Field.played(battle) then return end
+    local hero, h = own.hero, own.leader
+    local rank, pieces = h.career.skills[skill.eagleEye], A.count(A.sets.Eagle, h.worn)
+    if (rank == 0 and pieces < 3) or not h.worn[C.item.spellBook] or id < 10 or hero:knows(id)
+        or h.career.skills[skill.wisdom] < book(id).level - 2 then return end
+    local chance = Magic.skillAt(rank, 40, 55, 65, 75, 100)
+    if h.worn[C.item.birdOfPerception] then chance += 15 end
+    if h.worn[C.item.stoicWatchman] then chance += 20 end
+    if h.worn[C.item.emblemOfCognizance] then chance += 25 end
+    if not A.chance(chance) or not hero:teach(id) then return end
+    Field.closed[id]:set(own.side, 0)
+    if not h.human then return end
+    if not battle.quick then ui:message(words.eagleEye({hero = hero.name, spell = book(id).name}), {C.picture.spell, id}) end
+    if hero:primary(2) < 99 then hero:improve(2, if pieces == 3 and rank > 0 then 2 else 1) end
+end
+
+local function seen(e: E.SpellCast, _: E.SpellCastResult)
+    if Field.current(e.battle) == "hero" and e.side == e.battle.control then watch(e.battle, e.spell) end
+end
+
+local function improve(battle: W.Battle, own: Team, id: number)
+    local hero, h, side = own.hero, own.leader, own.side
+    local lessons, key = Magic.potential(h), Book.trainingTrack(id)
+    local rank = trained(hero, key)
+    local goal = Book.target(key, rank)
+    if change.lesson:on(side) and force.lessons:get(side) < lessons.quota and goal > 0 and Careers.practice(key):get(hero) >= goal then
+        Careers.mastery(key):set(hero, rank + 1)
+        force.lessons:set(side, force.lessons:get(side) + 1)
+        ui:log(words.lessonReached({spell = book(id).name, lesson = rank + 1}))
+        ui:sound("CLIMAX.wav")
     end
 
-    local hit = order.hitSpell
-    if hit < 15 or hit > 26 or state.lessons >= lessons.quota or e.subject.life == "absent"
+    local hit, struck = kept.hitSpell:get(side), battle:stack(kept.hitStack:get(side))
+    if hit < spell.magicArrow or hit > spell.armageddon or force.lessons:get(side) >= lessons.quota or not struck
         or not A.chance(lessons.probability) then return end
     -- Only Chain Lightning and the battlefield-wide spells can improve
     -- without killing the target.
-    if e.subject.life == "alive" and hit ~= 19 and hit < 24 then return end
-    if hit == 18 and e.tier <= 2 then return end
-    if (hit == 22 or hit == 23) and e.tier <= 0 then return end
-    if hit == 19 and (h.career.skills[15] == 0 or not A.chance(25)) then return end
-    local over = practice.progress[hit] - h.level - (if h.worn[139] or h.worn[78] then 5 else 0)
+    if struck.alive and hit ~= spell.chainLightning and hit < spell.deathRipple then return end
+    if hit == spell.implosion and struck.tier <= 3 then return end
+    if (hit == spell.inferno or hit == spell.meteorShower) and struck.tier <= 1 then return end
+    if hit == spell.chainLightning and (h.career.skills[skill.airMagic] == 0 or not A.chance(25)) then return end
+    local progress, ring = Careers.practice(hit), h.worn[C.item.ringOfTheMagi]
+    local over = progress:get(hero) - h.level - (if ring or h.worn[C.item.capeOfConjuring] then 5 else 0)
     if G.roll(0, 10) <= over then return end
-    practice.progress[hit] = A.amount(practice.progress[hit] + (if h.worn[139] then 2 else 1))
-    practice.upgrade[hit] = math.min(1000, practice.progress[hit])
-    state.lessons += 1
-    log("CLIMAX.wav", words.damageImproved({spell = e.name, bonus = practice.upgrade[hit]}))
+    local bonus = progress:get(hero) + (if ring then 2 else 1)
+    progress:set(hero, bonus)
+    Careers.mastery(hit):set(hero, math.min(1000, bonus))
+    force.lessons:set(side, force.lessons:get(side) + 1)
+    ui:log(words.damageImproved({spell = book(hit).name, bonus = math.min(1000, bonus)}))
+    ui:sound("CLIMAX.wav")
 end
 
-local function resolve(e: E.BattleCast, out: E.BattleCastResult)
-    local h, order, id = e.leader, e.order, e.cast.spell
-    if id < 10 or id >= 70 then return end
-    local finish, state = out.finish, out.practice.state
-    local force = state.force[order.side]
-    local notes = 0
-    local function log(sound: string, text: string)
-        if notes >= #finish.messages then return end
-        local message = finish.messages[notes]
-        message.sound = sound
-        message.text = text
-        notes += 1
-    end
-    local spent = order.spent
+-- One recast per order. Later sources stay available when an earlier one
+-- pays for this cast, and a specialty may restrict the next spell.
+local function finish(e: E.Ordered, _: E.OrderedResult)
+    local battle, side, id = e.battle, Field.commander:get(e.battle), e.spell
+    if battle.placement or id < 10 or id >= 70 then return end
+    local own = Field.team(battle, side)
+    if not own then return end
+    local h, hero, repeats = own.leader, own.hero, change.elemental:on(side)
+    local spent = battle:spent(side)
     local function recast(message: string)
         spent = false
-        finish.recast = true
-        force.casts = math.min(1000, force.casts + 1)
-        log("FORTUNE.wav", message)
+        battle:recast(side)
+        force.casts:set(side, math.min(1000, force.casts:get(side) + 1))
+        ui:log(message)
+        ui:sound("FORTUNE.wav")
     end
+    local function close(stays: (number) -> boolean)
+        for _, other in ipairs(Field.combatSpells) do
+            if not stays(other) then Field.closed[other]:set(side, 1) end
+        end
+    end
+    local function less(field: State.Saved<number>) field:set(side, field:get(side) - 1) end
 
-    -- One recast per order. Later sources stay available when an earlier
-    -- one pays for this cast, and a specialty may restrict the next spell.
-    if spent and force.master and not order.elemental then
-        force.master = false
+    if spent and force.master:on(side) and not repeats then
+        less(force.master)
         recast(words.masterCast())
     end
-    if spent and force.grand then
-        force.grand = false
+    if spent and force.grand:on(side) then
+        less(force.grand)
         recast(words.grandmasterCast())
     end
-    if spent and force.tomes and force.week == 0 and not order.elemental and not force.master then
-        force.tomes = false
+    if spent and force.tomes:on(side) and not force.week:on(side) and not repeats and not force.master:on(side) then
+        less(force.tomes)
         recast(words.tomeCast())
     end
-    if id == 15 and h.human and not e.battle.quick and order.arrow and state.arrows < 2 and order.arrows <= 4 * h.level then
-        state.arrows += 1
-        finish.arrowWins = math.min(1000, order.arrows + 1)
-        log("CLIMAX.wav", words.arrowImproved())
+    local arrow, wins = battle:stack(kept.arrow:get(side)), Careers.arrowWins:get(hero)
+    if id == spell.magicArrow and h.human and not battle.quick and arrow and not arrow.alive
+        and force.arrows:get(side) < 2 and wins <= 4 * h.level then
+        force.arrows:set(side, force.arrows:get(side) + 1)
+        Careers.arrowWins:set(hero, math.min(1000, wins + 1))
+        ui:log(words.arrowImproved())
+        ui:sound("CLIMAX.wav")
     end
-    if id == 64 and h.human and not e.battle.quick and h.career.skills[14] >= 4
-        and spent and not force.grand and A.chance(h.primary[2] + 30) then
+    if id == spell.removeObstacle and h.human and not battle.quick and h.career.skills[skill.fireMagic] >= 4
+        and spent and not force.grand:on(side) and A.chance(h.primary[2] + 30) then
         recast(words.obstacleCast())
     end
-    if spent and not e.battle.quick and not force.grand and force.week == 0 and not order.elemental
-        and not force.tomes and not force.master then
-        if force.special then
-            force.special = false
+    if spent and not battle.quick and not force.grand:on(side) and not force.week:on(side) and not repeats
+        and not force.tomes:on(side) and not force.master:on(side) then
+        if force.special:on(side) then
+            less(force.special)
             recast(words.specialistCast())
-        elseif force.expert > 0 then
-            force.expert -= 1
+        elseif force.expert:on(side) then
+            less(force.expert)
             recast(words.spellSpecialtyCast())
             if h.spellSpecialty >= 13 and h.spellSpecialty <= 39 and id ~= h.spellSpecialty then
-                for spell = 10, 69 do
-                    if spell ~= h.spellSpecialty then finish.closed[spell] = true end
-                end
+                close(function(other) return other == h.spellSpecialty end)
             end
-        elseif h.specialty == 25 and state.sorcery <= Magic.thresholds(h.level, {20, 40, 50, 80, 100})
+        elseif h.specialty == skill.sorcery and force.sorcery:get(side) <= Magic.thresholds(h.level, {20, 40, 50, 80, 100})
             and A.chance(h.level + 9) then
-            state.sorcery += 1
+            force.sorcery:set(side, force.sorcery:get(side) + 1)
             recast(words.sorceryCast())
-            for spell = 10, 69 do
-                if spell >= 27 or A.oneOf(spell, {10, 12, 14}) then finish.closed[spell] = true end
-            end
-        elseif h.specialty >= 14 and h.specialty <= 17
-            and state.elemental <= Magic.thresholds(h.level, {25, 40, 60, 80, 100}) and A.chance(h.level + 9) then
-            state.elemental += 1
+            close(function(other)
+                return other < spell.shield and not A.oneOf(other, {spell.quicksand, spell.forceField, spell.earthquake})
+            end)
+        elseif h.specialty >= skill.fireMagic and h.specialty <= skill.earthMagic
+            and force.schools:get(side) <= Magic.thresholds(h.level, {25, 40, 60, 80, 100}) and A.chance(h.level + 9) then
+            force.schools:set(side, force.schools:get(side) + 1)
             recast(words.schoolCast())
             if Magic.schoolSkill(Magic.school(id)) ~= h.specialty then
-                for spell = 10, 69 do
-                    if Magic.schoolSkill(Magic.school(spell)) ~= h.specialty then finish.closed[spell] = true end
-                end
+                close(function(other) return Magic.schoolSkill(Magic.school(other)) == h.specialty end)
             end
         end
     end
-    if spent and order.elemental and order.week >= 37 and order.week <= 40 then recast(words.weekCast()) end
-    if spent and force.week > 0 and not force.grand then
-        force.week -= 1
+    if spent and repeats and game.magicWeek >= 37 and game.magicWeek <= 40 then recast(words.weekCast()) end
+    if spent and force.week:on(side) and not force.grand:on(side) then
+        less(force.week)
         recast(words.weekCast())
     end
-    if A.enabled(A.ShortSpells) and id >= 27 and id <= 62 and not A.oneOf(id, {35, 37, 38, 39, 40, 47, 56, 57, 59}) then
-        finish.turns = duration(h)
-    end
-    if A.enabled(A.SpellTrainer) and h.human then improve(e, out.practice, log) end
+    if A.enabled(A.SpellTrainer) and h.human then improve(battle, own, id) end
+    change.spell:set(side, 0)
+    kept.boosted:set(side, 0)
 end
 
-local function watch(e: E.BattleCast, r: E.BattleCastResult)
-    local h = e.leader
-    local rank, pieces = h.career.skills[11], A.count(A.sets.Eagle, h.worn)
-    if (rank == 0 and pieces < 3) or not h.worn[0] or e.cast.spell < 10 or e.known
-        or h.career.skills[7] < e.cast.tier - 2 then return end
-    local chance = Magic.skillAt(rank, 40, 55, 65, 75, 100)
-    if h.worn[63] then chance += 15 end
-    if h.worn[64] then chance += 20 end
-    if h.worn[65] then chance += 25 end
-    if not A.chance(chance) then return end
-    r.learn = true
-    if h.human then
-        r.lessonPower = if pieces == 3 and rank > 0 then 2 else 1
-        r.notice = words.eagleEye({hero = e.name, spell = G.name("spell", e.cast.spell)})
+-- The health of all the elementals that a hero calls decides their number.
+-- Only a Grandmaster casting at Expert rank calls upgraded ones in combat.
+-- An officer calls them by its magic.
+local function calls(e: E.SpellNumber): (Team?, boolean)
+    local id, battle = assert(e.spell).id, game.battle
+    if G.enabled("remagic") or id < spell.summonFire or id > spell.summonAir or not e.hero then return nil, false end
+    if battle then
+        local own = Field.team(battle, battle.control)
+        return if own and own.hero == e.hero then own else nil, true
     end
+    return {
+        side = 0, hero = e.hero, leader = Facts.leader(e.hero), officer = Facts.officer(e.hero) or Facts.nobody, power = e.power,
+    }, false
 end
 
-local function boost(e: E.BattleCast, bonus: E.CastBonus)
-    local id = e.cast.spell
-    if id == 12 then
-        bonus.health = e.health // 2 + e.health % 2
-        bonus.damage = A.amount(e.tier + 2)
-    elseif id == 46 then bonus.defense = 5
-    elseif id == 43 then bonus.attack = math.clamp(e.cast.effect[3], -32767, 32767)
-    elseif id == 53 then bonus.speed = 1
-    elseif id == 54 then bonus.speed = -1
-    elseif id == 24 then bonus.morale = -1
-    elseif id == 25 then bonus.morale = 1
+local function summons(e: E.SpellNumber, r: E.SpellNumberResult)
+    local own, fighting = calls(e)
+    local id = assert(e.spell).id
+    if own and fighting and e.ordered and e.rank == 3 and own.leader.career.skills[Magic.schoolSkill(Magic.school(id))] == 5 then
+        r.value = Book.greater[id - spell.summonFire + 1]
     end
 end
 
-local freeSchools = {2, 1, 8, 4}
-local function cast(e: E.BattleCast, r: E.BattleCastResult)
-    if e.step == "quantity" then Power.summon(e.cast, e.leader, e.order, r, false)
-    elseif e.step == "watch" and e.order.humanBattle then watch(e, r)
-    elseif e.step == "summon" then officerSummon(e, r)
-    elseif e.step == "boost" then boost(e, r.bonus)
-    elseif e.step == "offer" then offer(e, r)
-    elseif e.step == "begin" then beginCast(e, r)
-    elseif e.step == "resolve" then resolve(e, r)
-    elseif e.step == "setup" then setup(e, r)
-    elseif e.step == "round" then r.force.grand = Magic.grandmage(e.leader)
-    -- The two rolls straddle the Ballista morale roll on ordinary orders.
-    elseif e.step == "turn" then
-        if e.afterMorale then
-            if r.force.quickLesson and e.battle.quick then G.roll(0, 99) end
-        elseif r.force.weekSchool ~= 0 then
-            G.roll(0, 99)
+local function quantity(e: E.SpellNumber, r: E.SpellNumberResult)
+    local own, fighting = calls(e)
+    local id, unit, battle = assert(e.spell).id, game:creature(e.base), game.battle
+    if not own or not unit then return end
+    if not e.ordered then
+        local active = if battle then battle.active else nil
+        if not battle or not active or not Commanders.leads(active) then return end
+        local mask = Magic.school(id)
+        local count = (own.officer.magic + 1) * (if bit32.btest(Magic.ground(battle.ground), mask) then 3 else 2)
+        r.value = if own.leader.worn[Magic.orb(mask)] then A.percent(count, 125) else count
+        return
+    end
+    local strength = strengthOf(own, fighting and kept.boosted:on(own.side))
+    local upgrade = if A.enabled(A.SpellTrainer) then trained(own.hero, Book.trainingTrack(id)) else 0
+    r.value = 1 + (Power.spiritHealth(own.leader, id, strength, upgrade) - 1) // math.max(1, unit.health)
+end
+
+-- A Druid keeps up to three stacks' enchantments for the next battle. Each
+-- of the eight places has the creature plus one and two words of ten ranks
+-- of three bits, zero for none. Record 0 has a bit for each place that was
+-- drawn, from bit 4 on.
+local carried = table.freeze({27, 28, 29, 30, 31, 32, 33, 34, 36, 41, 43, 44, 46, 48, 49, 51, 53, 55, 56, 58})
+local record: {State.Saved<W.Hero>} = {}
+for i = 0, 48 do record[i] = Careers.one("druid." .. tostring(i)) end
+
+local function remember(e: E.BattleEnded, _: E.BattleEndedResult)
+    local battle = e.battle
+    if not Field.played(battle) then return end
+    for side = 0, 1 do
+        local hero = battle:hero(side)
+        if not hero or hero.guest or not hero.owner or A.follow(hero).path ~= A.Druid then continue end
+        local previous, places = -1, 0
+        for _ = 1, 3 do
+            local place = G.roll(0, 7)
+            if place == previous then place = G.roll(0, 7) end
+            previous = place
+            places = bit32.bor(places, bit32.lshift(1, place))
         end
-    elseif e.step == "opening" then Orders.opening(e, r)
-    elseif e.step == "remember" or e.step == "recall" then Orders.memory(e, r.memory)
-    elseif e.step == "visible" and e.order.humanBattle then
-        local week = e.order.week
-        if week == 44 then r.gift.mana = 10 end
-        if week >= 23 and week <= 26 then
-            for id = 0, 69 do
-                if id ~= 15 and Magic.school(id) == freeSchools[week - 22] then r.gift.spells[id] = true end
+        -- An empty draw still replaces what the place held before.
+        for i = 0, 48 do
+            if record[i]:on(hero) then record[i]:set(hero, 0) end
+        end
+        for i, stack in ipairs(battle:stacks(side)) do
+            if i > 8 then break end
+            if not bit32.btest(places, bit32.lshift(1, i - 1)) or not stack.alive then continue end
+            local bits = {0, 0}
+            for n, id in ipairs(carried) do
+                local left = stack:effect(id)
+                if left > 0 and left <= 99 then
+                    local word = 1 + (n - 1) // 10
+                    bits[word] = bit32.bor(bits[word], bit32.lshift(1 + stack:effectRank(id), (n - 1) % 10 * 3))
+                end
+            end
+            local first = 1 + (i - 1) * 3
+            record[first]:set(hero, stack.creature + 1)
+            record[first + 1]:set(hero, bits[1])
+            record[first + 2]:set(hero, bits[2])
+        end
+        record[0]:set(hero, bit32.bor(bit32.lshift(places, 4), 1))
+    end
+end
+
+local function recall(e: E.RoundStarted, _: E.RoundStartedResult)
+    local battle = e.battle
+    if battle.round ~= 1 then return end
+    for side = 0, 1 do
+        local hero = battle:hero(side)
+        if not hero or not record[0]:on(hero) then continue end
+        local places = bit32.rshift(record[0]:get(hero), 4)
+        record[0]:set(hero, 0)
+        for i, stack in ipairs(battle:stacks(side)) do
+            if i > 8 then break end
+            local first = 1 + (i - 1) * 3
+            if not stack.alive or not bit32.btest(places, bit32.lshift(1, i - 1)) or record[first]:get(hero) ~= stack.creature + 1 then
+                continue
+            end
+            for n, id in ipairs(carried) do
+                local word = record[first + 1 + (n - 1) // 10]:get(hero)
+                local rank = bit32.band(bit32.rshift(word, (n - 1) % 10 * 3), 7)
+                if rank < 1 or rank > 4 then continue end
+                -- Leaving tactics still has one round reset ahead of it.
+                stack:affect(id, if battle.arranged then 3 else 2, rank - 1)
+                ui:sound("PRAYER.wav")
             end
         end
     end
 end
 
-return table.freeze({cast = cast})
+return table.freeze({
+    force = force, restart = restart, setup = setup, lend = lend, round = round, open = open, begin = begin, effect = effect, strong = strong,
+    mass = mass, allowed = allowed, picture = picture, rounds = rounds, seen = seen, finish = finish, summons = summons,
+    quantity = quantity, remember = remember, recall = recall,
+})

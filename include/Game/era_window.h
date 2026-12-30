@@ -52,9 +52,6 @@ void enableItem(WindowResult& r, int item, bool on);
 // Opens a window by its place in the windowKind list of era/schema.py. True
 // when the player left it with OK.
 bool showWindow(int kind, WindowState& state, WindowDriver& driver);
-// A window that only shows texts, in the items from "first" on, and closes with OK
-// or as a popup with the right button.
-bool showTexts(int kind, const char* const* texts, int first, int count, bool popup = false);
 // Whether its template is there. A missing one is written to the log.
 bool haveWindow(int kind);
 

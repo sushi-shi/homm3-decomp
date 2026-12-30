@@ -9,12 +9,7 @@
 #include "era_rematch.h"
 #include "era_before_battle.h"
 #include "era_enhancement.h"
-#include "era_mastery.h"
 #include "era_arcana.h"
-#include "era_engineering.h"
-#include "era_officers.h"
-#include "era_field_training.h"
-#include "era_hits.h"
 #include "era_modes.h"
 #include "era_gear.h"
 #include "era_specialist.h"
@@ -263,7 +258,7 @@ void combatManager::end_placement()
         turn_number = 0;
         if (!IsQuickCombat())
             mainWindow->EndPlacementPhase();
-        Era::endTactics(*this);
+        Era::endTactics(*this, true);
         Era::firstRound(*this, 1);
         // Retail bug: This logs the next round before the first one has
         // begun. A battle without a tactics phase starts without the
@@ -1630,13 +1625,11 @@ void combatManager::show_looted_artifacts(
 void combatManager::DoVictory(i32 winningGroup)
 {
     Era::keepBattleSettings();
-    Era::volleyLosses(*this);
-    Era::castOver(*this);
+    Era::castOver();
     Era::battleEnds(*this, winningGroup, gbRetreatWin, gbSurrenderWin);
     const bool guest = Era::randomLeader();
     Era::BattleOutcome outcome(winningGroup, Heroes[COMBAT_ATTACKER], guest ? NULL : Heroes[COMBAT_DEFENDER],
                                combatTown != NULL, false, gbRetreatWin, gbSurrenderWin);
-    Era::finishOfficers(*this);
     i32 iLastAliveSideIndex = 1 - winningGroup;
     if (iLastAliveSideIndex == COMBAT_ATTACKER && Heroes[COMBAT_ATTACKER]) {
         Heroes[COMBAT_ATTACKER]->remove_artifact(eArtifactHolyGrail);
@@ -2216,9 +2209,6 @@ bool combatManager::process_move_then_attack(message& msg, Era::Rules::Order& or
 
     ResetCyclingCreatures();
     bool struck = false;
-    army* meleeTarget = ValidHex(giNextActionGridIndex) ? cell[giNextActionGridIndex].get_army() : NULL;
-    const i32 actorGeneration = Era::stackGeneration(*current_army);
-    const i32 targetGeneration = meleeTarget ? Era::stackGeneration(*meleeTarget) : 0;
     current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra) {
         if (current_army->move_to(giNextActionExtra, false)) {
@@ -2233,9 +2223,6 @@ bool combatManager::process_move_then_attack(message& msg, Era::Rules::Order& or
     }
 
     current_army->sMonInfo.attributes |= creatureDone;
-    if (actorGeneration && targetGeneration && Era::stackGeneration(*current_army) == actorGeneration &&
-        Era::stackGeneration(*meleeTarget) == targetGeneration)
-        Era::afterMelee(current_army, meleeTarget);
     current_army->joustBonus = 0;
     if (struck)
         order.finish();

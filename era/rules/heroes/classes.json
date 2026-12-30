@@ -433,45 +433,100 @@
         {"rule": "career_skills.raising", "when": {"what": "raising"}},
         {"rule": "career_gear.study", "when": {"what": "eagleEye"}},
         {"rule": "career_gear.surge", "when": {"what": "battlePower"}},
-        {"rule": "class_career.cap", "when": {"what": "skillCap"}}
+        {"rule": "class_career.cap", "when": {"what": "skillCap"}},
+        {"rule": "class_machines.towers", "priority": 100, "when": {"what": "towerDamage"}},
+        {"rule": "class_machines.towers", "priority": 100, "when": {"what": "moatDamage"}}
       ],
       "HeroesMeet": "career_skills.meeting",
       "DayStarted": [
         {"rule": "career_skills.morning", "priority": 9000}, {"rule": "career_skills.firstMorning", "priority": -9000}
       ],
-      "OfficerCareer": "career_officers.career",
-      "StackTurn": ["officer_aura.turn", "officer_spells.turn"],
+      "StackTurn": ["officer_aura.turn", "officer_spells.turn", {"rule": "class_opening.ray", "priority": -20000}],
+      "StackReady": [
+        {"rule": "class_casting.open", "priority": 5000},
+        {"rule": "class_strike.construct", "priority": 4900},
+        {"rule": "class_machines.bandage", "priority": 4800},
+        {"rule": "class_masteries.turn", "priority": 4700}
+      ],
       "TroopsLost": "officer_growth.fallen",
-      "Attacked": {"rule": "officer_growth.struck", "priority": -100},
+      "Attacking": {"rule": "class_strike.attacking", "priority": 10000},
+      "Damaging": [
+        {"rule": "class_masteries.shelter", "priority": 20000, "when": {"magic": true, "estimate": false}},
+        {"rule": "class_spell_hits.damage", "priority": -10000, "when": {"magic": true}},
+        {"rule": "class_blows.damage", "priority": -15000, "when": {"magic": false}}
+      ],
+      "Landing": {"rule": "class_strike.tally", "priority": -10000},
+      "Attacked": [
+        {"rule": "class_strike.after", "priority": 100}, {"rule": "officer_growth.struck", "priority": -100}
+      ],
+      "Aiming": [
+        {"rule": "class_strike.aim", "priority": 20000},
+        {"rule": "class_masteries.order", "priority": 19900},
+        {"rule": "class_machines.medicine", "priority": 19800},
+        {"rule": "class_casting.begin", "priority": -20000}
+      ],
+      "Regenerating": {"rule": "class_strike.heal", "priority": 200},
+      "StackNumber": [
+        {"rule": "career_skills.artillery", "when": {"number": "doubleBlow"}},
+        {"rule": "class_opening.luck", "when": {"number": "luck"}},
+        {"rule": "class_masteries.morale", "when": {"number": "morale"}},
+        {"rule": "class_strike.blows", "when": {"number": "blows"}},
+        {"rule": "class_reaction.reflected", "when": {"number": "reflection"}},
+        {"rule": "class_spell_hits.resistance", "when": {"number": "failure"}},
+        {"rule": "class_casting.rounds", "priority": -10000, "when": {"number": "rounds"}}
+      ],
+      "SpellNumber": [
+        {"rule": "class_casting.effect", "when": {"what": "effect"}},
+        {"rule": "class_casting.strong", "when": {"what": "force"}},
+        {"rule": "class_casting.mass", "when": {"what": "mass"}},
+        {"rule": "class_casting.allowed", "when": {"what": "open"}},
+        {"rule": "class_casting.quantity", "when": {"what": "quantity"}},
+        {"rule": "class_casting.summons", "when": {"what": "creature"}},
+        {"rule": "class_masteries.reach", "when": {"what": "radius"}}
+      ],
+      "SpellTook": "class_masteries.took",
+      "SpellLeft": "class_masteries.left",
+      "SpellCast": [
+        {"rule": "class_masteries.called"},
+        {"rule": "class_casting.seen", "when": {"caster": "hero"}}
+      ],
+      "SpellPicture": "class_casting.picture",
+      "RoundStarted": [
+        {"rule": "class_casting.round", "priority": -5000},
+        {"rule": "class_opening.besiege", "priority": -5100},
+        {"rule": "class_casting.recall", "priority": -5200},
+        {"rule": "class_opening.assemble", "priority": -5300},
+        {"rule": "class_masteries.round", "priority": -5400},
+        {"rule": "class_opening.strengthen", "priority": -5500},
+        {"rule": "class_strike.regroup", "priority": -5600}
+      ],
       "Ordered": [
         {"rule": "officer_spells.cast", "priority": 100, "when": {"order": "creatureSpell"}},
         {"rule": "officer_growth.cast", "when": {"order": "creatureSpell"}},
-        {"rule": "officer_aura.ordered", "priority": -9000}
+        {"rule": "officer_aura.ordered", "priority": -9000},
+        {"rule": "class_machines.served", "priority": -9500},
+        {"rule": "class_strike.finish", "priority": -10000},
+        {"rule": "class_casting.finish", "priority": -10500, "when": {"order": "spell"}},
+        {"rule": "class_masteries.resolve", "priority": -10600},
+        {"rule": "class_strike.rest", "priority": -30000}
       ],
       "Describing": [
         {"rule": "class_machines.describeStack", "when": {"screen": "battle", "item": "field", "popup": true}},
         {"rule": "class_details.artifact", "when": {"screen": "hero", "item": "artifact", "popup": true}}
       ],
-      "BattleDamage": "career_mastery.damage",
-      "BattleEffects": "class_effects.effects",
       "SpellBook": "class_spell_book.open",
-      "BattleCast": {"rule": "class_casting.cast", "priority": 550},
-      "BattleEnded": "career_gear.overhear",
+      "BattleEnded": [
+        {"rule": "class_opening.count", "priority": 20000},
+        "career_gear.overhear", "class_casting.remember", "class_rewards.collect"
+      ],
+      "HeroFights": {"rule": "class_casting.lend", "priority": -100},
       "HeroFought": [
         {"rule": "career_gear.lasting", "priority": 30000},
         {"rule": "career_gear.insight", "priority": 10000},
+        {"rule": "class_rewards.reward", "priority": 500},
         "officer_growth.wear",
         {"rule": "officer_secrets.fought", "priority": -9000}
       ],
-      "BattleTraining": "class_magic.training",
-      "BattleStage": "class_stage.stage",
-      "Hit": "class_hits.hit",
-      "HitStart": "class_hits.start",
-      "HitOver": "class_hits.finish",
-      "HitPrize": "class_hits.prize",
-      "BattleAction": {"rule": "class_strike.action", "priority": 550},
-      "BattleStrike": {"rule": "class_strike.strike", "priority": 600},
-      "BattleEstimate": "class_spell_hits.estimate",
       "LevelGained": [{"rule": "class_career.gained", "priority": 560}, {"rule": "class_career.lessons", "priority": 550}],
       "LevelOffered": {"rule": "career_lessons.careerOffers", "priority": 550},
       "LevelSettled": {"rule": "class_career.settled", "priority": 550},
@@ -527,9 +582,20 @@
         {"rule": "class_controls.townServices", "when": {"screen": "townMenu"}},
         {"rule": "class_career.opened", "priority": 100, "when": {"screen": "hero"}}
       ],
-      "BattleSetup": [{"rule": "officer_growth.begin", "priority": 10000}, {"rule": "class_machines.deploy", "priority": -5000}],
-      "BattleStarted": [{"rule": "class_machines.muster", "priority": -5000}, {"rule": "officer_aura.start", "priority": -9000}],
-      "BattleReward": {"rule": "class_rewards.reward", "priority": 550},
+      "BattleSetup": [
+        {"rule": "class_casting.restart", "priority": 30000},
+        {"rule": "class_masteries.begin", "priority": 29500},
+        {"rule": "class_machines.empty", "priority": 29000},
+        {"rule": "officer_growth.begin", "priority": 10000},
+        {"rule": "class_machines.deploy", "priority": -5000},
+        {"rule": "class_casting.setup", "priority": -5900},
+        {"rule": "class_opening.prepare", "priority": -6000}
+      ],
+      "BattleStarted": [
+        {"rule": "class_opening.start", "priority": 20000},
+        {"rule": "class_machines.muster", "priority": -5000},
+        {"rule": "officer_aura.start", "priority": -9000}
+      ],
       "Configuring": [
         "career_roster.champions",
         {"rule": "career_skills.machines", "priority": -1000},
@@ -537,8 +603,7 @@
         {"rule": "career_gear.artifact", "priority": -2000},
         {"rule": "career_gear.describe", "priority": -10000},
         {"rule": "class_spell_table.define", "priority": -4000}
-      ],
-      "StackNumber": {"rule": "career_skills.artillery", "when": {"number": "doubleBlow"}}
+      ]
     },
     "bindings": [
       {"rule":"classes_rates.progression","at":[{"on":"attribute","stat":"limit","allow":{"add":true}}]},

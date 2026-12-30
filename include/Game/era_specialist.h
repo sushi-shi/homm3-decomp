@@ -5,7 +5,6 @@ class hero;
 class combatManager;
 
 namespace Era {
-int commandAbility(const hero& h);
 // While it lives, this spell costs its hero nothing.
 class FreeSpell {
     int m_outer;

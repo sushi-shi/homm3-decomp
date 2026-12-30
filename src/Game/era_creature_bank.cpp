@@ -281,8 +281,6 @@ BankFight::BankFight(const NewmapCell* cell) : m_previous(g_fight)
 BankFight::~BankFight() { g_fight = m_previous; }
 bool BankFight::active() { return g_fight >= 0; }
 
-bool guardingBank() { return g_fight >= 0; }
-
 bool BankFight::surrounded() const
 {
     return g_fight < 0 || bankFormation(g_fight).isBank;

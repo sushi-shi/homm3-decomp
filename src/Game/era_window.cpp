@@ -1039,8 +1039,7 @@ const Template s_templates[] = {
     { "gem_town_menu", 500, Template::Flat | Template::Placed | Template::Follows, 0, 222 },
     { "custom_bf.txt", 448 },
     { "opt795_2.txt", 77 },
-    { "opt795_3.txt", 77 },
-    { "goblindl.txt", 122 }
+    { "opt795_3.txt", 77 }
 };
 typedef char CheckTemplates[sizeof(s_templates) / sizeof(*s_templates) == WindowKindNamesCount ? 1 : -1];
 
@@ -1495,29 +1494,4 @@ bool showWindow(int kind, WindowState& state, WindowDriver& driver)
     return accepted;
 }
 
-class TextWindow : public WindowDriver {
-    const char* const* m_texts;
-    int m_first;
-    int m_count;
-
-public:
-    TextWindow(const char* const* texts, int first, int count) : m_texts(texts), m_first(first), m_count(count) {}
-    virtual void answer(const Window& e, WindowResult& r)
-    {
-        if (e.action == WindowActionOpen) {
-            for (int i = 0; i < m_count; ++i)
-                setText(r, m_first + i, m_texts[i]);
-        } else if (e.action == WindowActionRelease && e.item == DIALOG_RETURN_OK) {
-            r.close = WindowCloseAccept;
-        }
-    }
-};
-
-bool showTexts(int kind, const char* const* texts, int first, int count, bool popup)
-{
-    TextWindow driver(texts, first, count);
-    WindowState state;
-    state.popup = popup;
-    return showWindow(kind, state, driver);
-}
 }

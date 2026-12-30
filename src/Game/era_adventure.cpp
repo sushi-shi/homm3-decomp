@@ -22,14 +22,11 @@
 #include "era_arcana.h"
 #include "era_actor.h"
 #include "module_memory.h"
-#include "era_hits.h"
-#include "era_officers.h"
 #include "era_relics.h"
 #include "era_creatures.h"
 #include "era_career.h"
 #include "era_window.h"
 #include "era_dialog.h"
-#include "era_rewards.h"
 #include "era_skills.h"
 #include "era_repairs.h"
 #include "bridge.h"
@@ -55,21 +52,4 @@ void noteStride(hero* who)
         store(StepStart,who->id,max(0,int(who->currMobility)));
 }
 
-// The original's handlers after a battle, in their order.
-void spoils(hero* const* sides,const int units[2][7],const int counts[2][7],int winner,bool human)
-{
-    if (!fieldRewards(FieldRecovery,sides,winner,human,units,counts))
-        return;
-    if (human) {
-        // 8993. Only the accepted fight counts, after the losing hero has lost its owner.
-        rememberMagic(sides);
-    }
-    if (handles(onHitPrize))
-        payHits();
-    if (!fieldRewards(FieldSpoils,sides,winner,human))
-        return;
-    if (!fieldRewards(FieldTrophies,sides,winner,human))
-        return;
-    fieldRewards(FieldSupplies,sides,winner,human);
-}
 }

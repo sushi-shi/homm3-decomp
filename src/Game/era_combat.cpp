@@ -16,13 +16,7 @@
 #include "era_repairs.h"
 #include "era_dialog.h"
 #include "era_difficulty.h"
-#include "era_mastery.h"
-#include "era_engineering.h"
-#include "era_officers.h"
-#include "era_field_training.h"
-#include "era_hits.h"
 #include "era_strikes.h"
-#include "era_damage.h"
 #include "era_machines.h"
 #include "era_health_bars.h"
 #include "era_battle.h"
@@ -72,33 +66,10 @@ bool openHex(combatManager& battle, int hex)
 int stackDamage(const army* attacker, const army* defender, int damage, bool ranged, bool simulated)
 {
     damage = combatClamp(damage);
-    const int untouched = damage;
-    damage = damaging(attacker, *defender, attacker->get_controller(), -1, untouched, damage, ranged, simulated);
-    if (!simulated && openingShot())
-        damage = openingShot();
-    damage = weighHit(attacker,defender,damage,untouched,ranged,simulated);
-    return adjustImpact(*attacker, *defender, untouched, damage, ranged, !simulated);
-}
-
-// OnMonsterPhysicalDamage for blows and shots. "lands" is false for a blow that
-// the scripts have stopped, which still counts in the report with its damage.
-int physicalDamage(const army* attacker, const army* defender, int damage, bool ranged, bool indirect,
-                   bool& lands, int* preyHp, bool* blind)
-{
-    if (preyHp)
-        *preyHp = 0;
-    if (blind)
-        *blind = false;
-    bool blocked = false;
-    const int kind = hitKind(attacker,ranged,indirect);
-    damage = strikeHit(attacker,defender,damage,ranged,indirect,false,blocked);
-    if (kind != kindBehind)
-        damage = physicalImpact(PhysicalReaction, *attacker, *defender, damage, ranged, indirect, blocked, NULL, blind);
-    damage = physicalImpact(PhysicalSecondary, *attacker, *defender, damage, ranged, indirect, blocked);
-    damage = strikeHit(attacker,defender,damage,ranged,indirect,true,blocked);
-    damage = physicalImpact(PhysicalImpact, *attacker, *defender, damage, ranged, indirect, blocked, preyHp);
-    lands = !blocked;
-    return damage;
+    // A rule can fix the damage of a shot before all that changes it.
+    if (!simulated && fixedShot())
+        damage = fixedShot();
+    return damaging(attacker, *defender, attacker->get_controller(), -1, damage, damage, ranged, simulated);
 }
 
 // BM:C and BH:C ask about the live occupant. The cell names the same

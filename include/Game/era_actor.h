@@ -2,10 +2,6 @@
 #define HOMM3_ERA_ACTOR_H
 
 namespace Era {
-struct Listener;
-struct MemoryEdit;
-class PendingMemory;
-
 // Keep this identity from the snapshot through the last authority check.
 // The caller additionally verifies the event's role, e.g. the visiting hero.
 class MemoryActor {
@@ -13,8 +9,6 @@ class MemoryActor {
     unsigned m_mapEpoch, m_epoch;
     MemoryActor(int actor, int owner);
     const char* problem() const;
-    friend bool readMemory(const Listener&, const MemoryActor&, int*);
-    friend class PendingMemory;
 public:
     // A caller resuming after combat may take a fresh snapshot on this
     // map. Only current() validates the original actor and battle attempt.

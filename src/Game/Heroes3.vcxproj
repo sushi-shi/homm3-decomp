@@ -141,7 +141,6 @@
     <ClCompile Include="era_creature_options.cpp" />
     <ClCompile Include="era_creature_view.cpp" />
     <ClCompile Include="era_curses.cpp" />
-    <ClCompile Include="era_damage.cpp" />
     <ClCompile Include="era_town_looks.cpp" />
     <ClCompile Include="era_deploy.cpp" />
     <ClCompile Include="era_dialog.cpp" />
@@ -150,12 +149,10 @@
     <ClCompile Include="era_economy.cpp" />
     <ClCompile Include="era_editor.cpp" />
     <ClCompile Include="era_emissary.cpp" />
-    <ClCompile Include="era_engineering.cpp" />
     <ClCompile Include="era_enhancement.cpp" />
     <ClCompile Include="era_factions.cpp" />
     <ClCompile Include="era_fate.cpp" />
     <ClCompile Include="era_field.cpp" />
-    <ClCompile Include="era_field_training.cpp" />
     <ClCompile Include="era_forest.cpp" />
     <ClCompile Include="era_roamers.cpp" />
     <ClCompile Include="era_garrison.cpp" />
@@ -168,7 +165,6 @@
     <ClCompile Include="era_help.cpp" />
     <ClCompile Include="era_help_objects.cpp" />
     <ClCompile Include="era_hero_view.cpp" />
-    <ClCompile Include="era_hits.cpp" />
     <ClCompile Include="era_input.cpp" />
     <ClCompile Include="era_items.cpp" />
     <ClCompile Include="era_landmarks.cpp" />
@@ -183,7 +179,6 @@
     <ClCompile Include="era_maps.cpp" />
     <ClCompile Include="era_margin.cpp" />
     <ClCompile Include="era_marked_spells.cpp" />
-    <ClCompile Include="era_mastery.cpp" />
     <ClCompile Include="era_menu_list.cpp" />
     <ClCompile Include="era_mithril.cpp" />
     <ClCompile Include="era_mixed.cpp" />
@@ -191,10 +186,8 @@
     <ClCompile Include="era_monsters.cpp" />
     <ClCompile Include="era_specialty.cpp" />
     <ClCompile Include="era_object_sounds.cpp" />
-    <ClCompile Include="era_officers.cpp" />
     <ClCompile Include="era_options.cpp" />
     <ClCompile Include="era_options_window.cpp" />
-    <ClCompile Include="era_orders.cpp" />
     <ClCompile Include="era_panels.cpp" />
     <ClCompile Include="era_picker.cpp" />
     <ClCompile Include="era_pixels.cpp" />
@@ -208,7 +201,6 @@
     <ClCompile Include="era_world_guild.cpp" />
     <ClCompile Include="era_gifts.cpp" />
     <ClCompile Include="era_restart.cpp" />
-    <ClCompile Include="era_rewards.cpp" />
     <ClCompile Include="era_rounds.cpp" />
     <ClCompile Include="era_rule_actions.cpp" />
     <ClCompile Include="era_world_api.cpp" />
@@ -487,7 +479,6 @@
     <ClInclude Include="..\..\include\Game\era_creature_view.h" />
     <ClInclude Include="..\..\include\Game\era_creatures.h" />
     <ClInclude Include="..\..\include\Game\era_curses.h" />
-    <ClInclude Include="..\..\include\Game\era_damage.h" />
     <ClInclude Include="..\..\include\Game\era_town_looks.h" />
     <ClInclude Include="..\..\include\Game\era_deploy.h" />
     <ClInclude Include="..\..\include\Game\era_dialog.h" />
@@ -497,12 +488,10 @@
     <ClInclude Include="..\..\include\Game\era_dwellings.h" />
     <ClInclude Include="..\..\include\Game\era_editor.h" />
     <ClInclude Include="..\..\include\Game\era_emissary.h" />
-    <ClInclude Include="..\..\include\Game\era_engineering.h" />
     <ClInclude Include="..\..\include\Game\era_enhancement.h" />
     <ClInclude Include="..\..\include\Game\era_factions.h" />
     <ClInclude Include="..\..\include\Game\era_fate.h" />
     <ClInclude Include="..\..\include\Game\era_field.h" />
-    <ClInclude Include="..\..\include\Game\era_field_training.h" />
     <ClInclude Include="..\..\include\Game\era_forest.h" />
     <ClInclude Include="..\..\include\Game\era_frame.h" />
     <ClInclude Include="..\..\include\Game\era_roamers.h" />
@@ -514,7 +503,6 @@
     <ClInclude Include="..\..\include\Game\era_help.h" />
     <ClInclude Include="..\..\include\Game\era_help_objects.h" />
     <ClInclude Include="..\..\include\Game\era_hero_view.h" />
-    <ClInclude Include="..\..\include\Game\era_hits.h" />
     <ClInclude Include="..\..\include\Game\era_input.h" />
     <ClInclude Include="..\..\include\Game\era_inventory.h" />
     <ClInclude Include="..\..\include\Game\era_landmarks.h" />
@@ -530,14 +518,12 @@
     <ClInclude Include="..\..\include\Game\era_map_selection.h" />
     <ClInclude Include="..\..\include\Game\era_maps.h" />
     <ClInclude Include="..\..\include\Game\era_marked_spells.h" />
-    <ClInclude Include="..\..\include\Game\era_mastery.h" />
     <ClInclude Include="..\..\include\Game\era_menu_list.h" />
     <ClInclude Include="..\..\include\Game\era_mithril.h" />
     <ClInclude Include="..\..\include\Game\era_mixed.h" />
     <ClInclude Include="..\..\include\Game\era_modes.h" />
     <ClInclude Include="..\..\include\Game\era_specialty.h" />
     <ClInclude Include="..\..\include\Game\era_object_sounds.h" />
-    <ClInclude Include="..\..\include\Game\era_officers.h" />
     <ClInclude Include="..\..\include\Game\era_options.h" />
     <ClInclude Include="..\..\include\Game\era_options_window.h" />
     <ClInclude Include="..\..\include\Game\era_panels.h" />
@@ -555,7 +541,6 @@
     <ClInclude Include="..\..\include\Game\era_repairs.h" />
     <ClInclude Include="..\..\include\Game\era_guild.h" />
     <ClInclude Include="..\..\include\Game\era_restart.h" />
-    <ClInclude Include="..\..\include\Game\era_rewards.h" />
     <ClInclude Include="..\..\include\Game\era_rounds.h" />
     <ClInclude Include="..\..\include\Game\era_rule_battle.h" />
     <ClInclude Include="..\..\include\Game\era_rule_combat.h" />

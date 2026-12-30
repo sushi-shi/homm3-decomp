@@ -10,7 +10,6 @@
 #include "era_before_battle.h"
 #include "era_dwellings.h"
 #include "era_emissary.h"
-#include "era_officers.h"
 #include "era_commanders.h"
 #include "era_hooks.h"
 #include "era_career.h"

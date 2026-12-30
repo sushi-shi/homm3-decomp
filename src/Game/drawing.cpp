@@ -5,7 +5,6 @@
 #include "era_rule_battle.h"
 #include "era_language.h"
 #include "era_input.h"
-#include "era_hits.h"
 #include "era_repairs.h"
 #include "era_spell_hints.h"
 #include "era_creatures.h"
@@ -1908,12 +1907,3 @@ void combatManager::SpellEffect(i32 effect, i32 hex, i32 iDelay,
         playHexEffect(*this, hex, iDelay, leave_last_frame, traits.m_flags, traits.m_immName);
 }
 
-// ACM_PlayCustomAnimation (38169, 38195-38218) gives effect 0 the Death Cloud
-// sprite and flags 1. The ordinary Lich positions its own shot manually.
-void Era::showLichCloud(combatManager& battle, i32 hex)
-{
-    if (battle.LoadSpellEffect(eSpellEffectDeathCloud))
-        playHexEffect(battle, hex, 100, false, SPELL_EFFECT_PLACE_CENTERED,
-                      akSpellEffectTraits[eSpellEffectPrayer].m_immName);
-    battle.LoadSpellEffect(eSpellEffectNone);
-}

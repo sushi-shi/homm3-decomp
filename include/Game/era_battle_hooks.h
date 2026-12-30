@@ -133,15 +133,44 @@ enum StackNumbers {
     NumberStare = StackNumberNumberStare, NumberDoubleBlow = StackNumberNumberDoubleBlow,
     NumberParry = StackNumberNumberParry, NumberResistance = StackNumberNumberResistance,
     NumberKeepsSpells = StackNumberNumberKeepsSpells, NumberSpellDamage = StackNumberNumberSpellDamage,
-    NumberMorale = StackNumberNumberMorale, NumberAnswer = StackNumberNumberAnswer, NumberBlows = StackNumberNumberBlows
+    NumberMorale = StackNumberNumberMorale, NumberLuck = StackNumberNumberLuck,
+    NumberFailure = StackNumberNumberFailure, NumberReflection = StackNumberNumberReflection, NumberAnswer = StackNumberNumberAnswer, NumberBlows = StackNumberNumberBlows
 };
 int stackNumber(const army& stack, StackNumbers number, int value, const army* other = 0, bool ranged = false,
                 int spell = -1, bool friendly = false);
 // `base` when it is not the value that other rules begin with.
 int stackNumber(const army& stack, StackNumbers number, int value, int base, int spell);
+// A spell takes hold of a stack or leaves it.
+class SpellTaken {
+    const army& m_stack;
+    const hero* m_caster;
+    int m_spell, m_rank;
+    SpellTaken(const SpellTaken&);
+    void operator=(const SpellTaken&);
+public:
+    SpellTaken(const army& stack, int spell, int rank, const hero* caster)
+        : m_stack(stack), m_caster(caster), m_spell(spell), m_rank(rank) {}
+    ~SpellTaken();
+};
+void spellLeft(const army& stack, int spell);
+// The .def file of an effect while a spell with that effect is cast.
+const char* spellPicture(int effect, const char* standard);
+// A blow that the rules held off since the last call of this function.
+bool heldOff();
+// Whether a tactics phase came before the first round.
+bool arranged();
+void setArranged(bool phase);
+// What the commands of a stack do to the next trap, shot or spell.
+int trapHex();
+int fixedShot();
+bool bombarded();
+int blastDamage(int spell, int usual);
+int blastReaches(const army& target, int spell);
 // Whether a stack strikes back at a blow, or shoots back at a shot, of another.
 enum Reply { NoReply, ReplyAfter, ReplyBefore };
 Reply answers(const army& stack, const army& attacker, bool ranged);
+// The percentage of a spell that fails in the end.
+int failure(const army& stack, int spell, int percent, bool friendly);
 // What an order brings beyond the blows or shots of the creature itself.
 int extraBlows(const army& source, const army& target, bool ranged);
 // How often the towers of a siege shoot in their turn.

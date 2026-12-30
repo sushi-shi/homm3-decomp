@@ -16,19 +16,14 @@
 #include "era_actions.h"
 #include "era_battle_hooks.h"
 #include "era_field.h"
-#include "era_field_training.h"
 #include "era_machines.h"
-#include "era_hits.h"
 #include "era_emissary.h"
 #include "era_health_bars.h"
-#include "era_engineering.h"
 #include "era_modes.h"
 #include "era_specialty.h"
 #include "era_magic.h"
 #include "era_arcana.h"
 #include "era_gifts.h"
-#include "era_mastery.h"
-#include "era_officers.h"
 #include "era_sites.h"
 #include "era_skills.h"
 #include "army.h"
@@ -44,71 +39,10 @@
 
 namespace Era {
 
-void snapshotBattle(BattleContext& out, const combatManager& battle)
-{
-    const BattleTurns& turns = BattleStorage::turns();
-    out.attempt = battleAttempt();
-    out.action = turns.number;
-    out.round = turns.round;
-    out.order = battle.giNextAction;
-    out.hex = battle.giNextActionGridIndex;
-    out.controller = unsigned(battle.currControl) < 2 ? int(battle.currControl) : -1;
-    out.placement = battle.InPlacementPhase;
-    out.quick = battle.IsQuickCombat();
-}
-
-bool snapshotStack(BattleStack& out, const army* stack)
-{
-    memset(&out, 0, sizeof out);
-    out.side = out.slot = out.original = out.unit = out.controller = out.hex = -1;
-    if (!stack || stack->armyType == eCreatureNone)
-        return false;
-    out.generation = stackGeneration(*stack);
-    if (unsigned(stack->group) < 2) {
-        out.side = stack->group;
-        out.controller = stack->get_controlling_side();
-    }
-    if (unsigned(stack->index) <= combatManager::MAX_COMBAT_ARMIES)
-        out.slot = stack->index;
-    out.unit = stack->armyType;
-    out.life = stack->numTroops > 0 ? 1 : 2;
-    if (out.generation && marked(&stack, TraitUnique))
-        out.origin = 4;
-    else if (stack->Is(creatureSiegeWeapon))
-        out.origin = 3;
-    else if (stack->Is(creatureSummoned))
-        out.origin = 2;
-    else {
-        out.origin = 1;
-        if (unsigned(stack->origPos) < 7)
-            out.original = stack->origPos;
-    }
-    out.hex = stack->gridIndex;
-    out.count = max(0, stack->numTroops);
-    out.initial = max(0, stack->origNumTroops);
-    out.attack = stack->sMonInfo.attackSkill;
-    out.defense = stack->sMonInfo.defenseSkill;
-    out.speed = stack->sMonInfo.speed;
-    out.shots = stack->sMonInfo.numShots;
-    out.health = stack->sMonInfo.hitPoints;
-    out.wound = stack->residualDamage;
-    return out.generation != 0;
-}
-
-army* resolveStack(const BattleStack& previous)
-{
-    if (!gpCombatManager || !previous.generation || unsigned(previous.side) >= 2 ||
-        unsigned(previous.slot) > combatManager::MAX_COMBAT_ARMIES)
-        return NULL;
-    army& stack = gpCombatManager->Armies[previous.side][previous.slot];
-    return stack.armyType == previous.unit && stackGeneration(stack) == previous.generation ? &stack : NULL;
-}
-
 void clearRounds()
 {
     BattleTurns& turns = BattleStorage::turns();
     turns.round = turns.turn = -1;
-    turns.number = 0;
     memset(&turns.action, 0, sizeof turns.action);
     clearAttackOrders();
     emissaryBattle();
@@ -121,10 +55,10 @@ int roundNow()
 }
 
 // _NoMoreTactic (0x75D04A), then the scripts by the number of their file.
-void endTactics(combatManager& battle)
+void endTactics(combatManager& battle, bool placement)
 {
+    setArranged(placement);
     clearResumedTurn();
-    deployTraining(battle);
     battleStart(battle);
     Rules::field(battle, true);
 }
@@ -160,18 +94,12 @@ bool countRound(const combatManager& battle)
 void battleRound(combatManager& battle)
 {
     BattleTurns& turns = BattleStorage::turns();
-    const bool first = !turns.round;
     Rules::startRound(turns.round + 1);
     roundStart(battle);
-    battleAction(battle, RoundBegins, NULL);
-    trainingRound(battle,first && turns.turn==1);
-    regroup(battle);
+    // The stack that was about to move may be gone.
+    if (bombarded())
+        battle.NextArmy(false);
     Rules::field(battle, false);
-}
-
-static bool strikes(const combatManager& b)
-{
-    return b.giNextAction==COMBAT_ACTION_ARMY_MELEE_ATTACK || b.giNextAction==COMBAT_ACTION_ARMY_SHOOT_ATTACK;
 }
 
 // The engine's order for Emissaries, the scripts, then the spells of CrExpBon (0x75C96C).
@@ -179,74 +107,54 @@ void beforeAction(combatManager& b)
 {
     emissaryOrder(b);
     actionScripts(b);
-    const int hex=b.giNextActionGridIndex;
-    if (b.giNextAction==COMBAT_ACTION_CAST_SPELL) {
-        castBegin(b,b.giNextActionExtra,hex);
-    }
+    if (b.giNextAction==COMBAT_ACTION_CAST_SPELL)
+        castBegin(b,b.giNextActionExtra);
+}
+
+// The stack on a hex by its number, 0 for none.
+static int occupant(const combatManager& b, int hex)
+{
+    const army* stack = combatManager::ValidHex(hex) ? b.cell[hex].get_army() : NULL;
+    return stack ? stackGeneration(*stack) : 0;
 }
 
 // The scripts run in file order. Each sees the earlier scripts' effects.
 void actionScripts(combatManager& b)
 {
-    BattleTurns& turns = BattleStorage::turns();
-    turns.number = turns.number == INT_MAX ? 1 : turns.number + 1;
-    ActionRecord& action = turns.action;
+    ActionRecord& action = BattleStorage::turns().action;
     army* actor=b.get_current_army();
     int& order=b.giNextAction;
     int& hex=b.giNextActionGridIndex;
     const bool fight=!b.InPlacementPhase;
     ordering(b);
-    if (fight && actor && (strikes(b) || order == COMBAT_ACTION_ARMY_MOVE ||
+    if (fight && actor && (order == COMBAT_ACTION_ARMY_MELEE_ATTACK || order == COMBAT_ACTION_ARMY_SHOOT_ATTACK ||
+            order == COMBAT_ACTION_ARMY_MOVE ||
             order == COMBAT_ACTION_ARMY_WAIT || order == COMBAT_ACTION_ARMY_DEFENSE) &&
         b.is_computer_action())
         computerProposal(b);
     // Both controllers choose a particular stack. Never consume a new
     // occupant of the chosen hex if a pre-order effect replaced either one.
-    BattleStack recipient;
-    const bool ability = order == COMBAT_ACTION_STACK_ABILITY && combatManager::ValidHex(hex) &&
-                         snapshotStack(recipient, b.cell[hex].get_army());
-    snapshotStack(action.actor, actor);
-    action.requested = order;
-    action.placement = b.InPlacementPhase;
+    const int recipient = order == COMBAT_ACTION_STACK_ABILITY ? occupant(b, hex) : 0;
+    action.actor = actor ? stackGeneration(*actor) : 0;
     action.active = true;
-    if (fight)
-        castLots(b,strikes(b) ? actor : NULL,hex,order==COMBAT_ACTION_ARMY_SHOOT_ATTACK);
-    // At 0x75C96C ERA fires BG0 during Tactics too. The commander (11795)
-    // and Ballista (31531) draw even when neither is on the field.
-    beginAction(b,actor,order,hex);
-    if (fight) {
-        masterOrder(b,actor,order,hex,b.giNextActionExtra);
-    }
-    if (order!=COMBAT_ACTION_CAST_SPELL)
-        stackWeek(b);
-    battleAction(b, OrderModifiers, actor, action.requested, order, hex,
-                 combatManager::ValidHex(hex) ? b.cell[hex].get_army() : NULL);
-    if (order!=COMBAT_ACTION_CAST_SPELL)
-        stackLesson(b);
     aiming(b);
     if (order>COMBAT_ACTION_CAST_SPELL)
         restoreMode(b);
     if (order == COMBAT_ACTION_STACK_ABILITY &&
-        (!ability || !actor || resolveStack(action.actor) != actor ||
-         !combatManager::ValidHex(hex) || !b.cell[hex].get_army() ||
-         resolveStack(recipient) != b.cell[hex].get_army())) {
+        (!recipient || !actor || stackGeneration(*actor) != action.actor || occupant(b, hex) != recipient)) {
         order = COMBAT_ACTION_NONE;
         hex = combatManager::INVALID_HEX_INDEX;
     }
     action.order = order;
     action.hex = hex;
-    snapshotStack(action.target, combatManager::ValidHex(hex) ? b.cell[hex].get_army() : NULL);
+    action.target = occupant(b, hex);
 }
 
 void actionEnds(combatManager& b)
 {
     ActionRecord& action = BattleStorage::turns().action;
     if (action.active)
-        ordered(b, action.actor.generation, action.order, action.hex, action.target.generation);
-    if (action.active)
-        battleAction(b, ActedStack, resolveStack(action.actor), action.requested,
-                     action.order, action.hex, resolveStack(action.target), action.placement);
-    endAction(b, resolveStack(action.actor));
+        ordered(b, action.actor, action.order, action.hex, action.target);
     trainerAfterCast(b);
 }
 
@@ -257,13 +165,10 @@ void afterAction(combatManager& b)
         // DoVictory has dismissed the stacks.
         action.active = false;
         returnLoans();
-        action.morale = false;
         return;
     }
     action.active = false;
-    closeAction(b);
-    castEnd(b);
-    action.morale = false;
+    castEnd();
     woundsSeen();
 }
 

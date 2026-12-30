@@ -42,7 +42,5 @@ bool addRecipe(int product, const int* parts, int count);
 
 // The old copy goes into the backpack only when the rule for this artifact requires it.
 int duplicateSlot(const hero* who,int item);
-void battleOwners(const hero* attacker,const hero* defender);
-bool keptOwner(const hero* h,int side);
 }
 #endif

@@ -52,19 +52,13 @@ set(era_sources
   era_gifts.cpp
   era_enhancement.cpp
   era_difficulty.cpp
-  era_mastery.cpp
   era_arcana.cpp
   era_relics.cpp
   era_picker.cpp
   era_creature_bank.cpp
   era_object_sounds.cpp
   era_bank_rewards.cpp
-  era_rewards.cpp
   era_visits.cpp
-  era_engineering.cpp
-  era_officers.cpp
-  era_field_training.cpp
-  era_hits.cpp
   era_adventure.cpp
   era_career.cpp
   era_changes.cpp
@@ -157,8 +151,6 @@ set(era_sources
   era_progress.cpp
   era_spells.cpp
   era_combat.cpp
-  era_damage.cpp
-  era_orders.cpp
   era_strikes.cpp
   era_hero_view.cpp
   era_deploy.cpp

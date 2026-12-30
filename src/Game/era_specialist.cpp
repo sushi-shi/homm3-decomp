@@ -33,8 +33,6 @@
 
 namespace Era {
 
-int commandAbility(const hero& h) { return heroNumber(HeroNumberOfficerGifts,&h,0) & 32767; }
-
 const char* specialtyNote(const hero* h)
 {
     static char s_text[1400];

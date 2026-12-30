@@ -50,7 +50,6 @@ namespace World {
 
 // ------------------------------------------------------------------ Game
 
-int gameOnline(Call& c) { return number(c, network()); }
 int gameDay(Call& c) { return number(c, gpGame->get_current_turn()); }
 int gameWeekday(Call& c) { return number(c, gpGame->day); }
 int gameWeek(Call& c) { return number(c, gpGame->week); }
@@ -536,6 +535,8 @@ int playerTowns(playerData& self, Call& c)
     }
     return Done;
 }
+
+int playerSelected(playerData& self, Call& c) { return handle(c, findHero(self.currHero) ? int(self.currHero) : -1); }
 
 int playerHeroes(playerData& self, Call& c)
 {

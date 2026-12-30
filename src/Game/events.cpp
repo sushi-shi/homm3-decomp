@@ -11,8 +11,6 @@
 #include "era_beasts.h"
 #include "era_enhancement.h"
 #include "era_difficulty.h"
-#include "era_engineering.h"
-#include "era_officers.h"
 #include "era_career.h"
 #include "era_mixed.h"
 #include "era_options.h"
@@ -50,7 +48,6 @@
 #include "era_repairs.h"
 #include "era_rematch.h"
 #include "era_modes.h"
-#include "era_rewards.h"
 #include "terrain.h"
 #include "includes.h"
 
@@ -5270,7 +5267,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     Era::BattleGear gear;
     Era::Encounter encountered(leftHero, rightHero, leftArmyGroup, rightArmyGroup, iRightPlayer, point);
     Era::SpellLoans loans;
-    Era::FieldSkills skills;
 
     rightHuman = iRightPlayer >= 0 && gpGame->IsHuman(iRightPlayer);
     leftHuman = iLeftPlayer >= 0 && gpGame->IsHuman(iLeftPlayer);
@@ -5287,7 +5283,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
     const bool computers = preparation.fullBattle();
     const i32 iSavePlayer = giCurPlayer;
     const i32 bSaveShowIt = bShowIt;
-    const bool people = rightHuman || leftHuman || replay;
     if (preparation.shortcut() != COMBAT_WINNER_NONE) {
         gpCombatManager->winner = preparation.shortcut();
         gpCombatManager->SkeletonsCreated = 0;
@@ -5307,7 +5302,7 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         rightHero = guest;
     encountered.fights(COMBAT_DEFENDER, rightHero);
     loans.close();
-    skills.begin(leftHero,rightHero,leftArmyGroup,rightArmyGroup);
+    Era::forgetPlacement(leftHero, rightHero);
     if (computers)
         gConfig.QuickCombat = 1;
     if (!rightHuman && !leftHuman && !replay && !computers) {
@@ -5329,7 +5324,6 @@ i32 advManager::DoCombat(type_point point, hero* leftHero,
         // G2B_After follows the whole estimate too. Human AI (AMER)
         // restores losses before 725 can hire a defeated hero.
         encountered.fought(leftWon ? COMBAT_ATTACKER : COMBAT_DEFENDER, true, false);
-        skills.reward(leftHero, rightHero, leftWon ? 0 : 1, false);
         // A simulated loss dismisses the hero even without bFinishHeroes.
         // ERA disables flight in this route (AI aftermath at 0x426F41).
         ruleBattle.settle();
@@ -5599,7 +5593,6 @@ combatFinished:
         encountered.fought(COMBAT_ATTACKER, true, false);
     if (rightWon)
         encountered.fought(COMBAT_DEFENDER, true, false);
-    skills.reward(summoner ? NULL : leftHero, rightHero, leftWon ? 0 : rightWon ? 1 : -1, people);
     if (!leftWon && !summoner)
         encountered.fought(COMBAT_ATTACKER, false, escaped);
     if (!rightWon)

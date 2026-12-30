@@ -6,7 +6,6 @@
 #include "era_creatures.h"
 #include "era_skills.h"
 #include "era_machines.h"
-#include "era_mastery.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -1962,7 +1961,7 @@ i32 combatManager::compute_fire_shield_damage(i32 damage, const army* attacker,
     if (!target->get_spell_time(eSpellFireShield)
             && target->armyType != eCreatureEfreetSultan)
         return 0;
-    if (attacker->Is(creatureImmuneToFireSpells) || Era::flameProof(attacker))
+    if (attacker->Is(creatureImmuneToFireSpells))
         return 0;
     damage = min(damage, target_hits);
     i32 result = static_cast<i32>(damage * target->get_fire_shield_strength());

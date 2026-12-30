@@ -1,8 +1,6 @@
 #ifndef HOMM3_ERA_ACTIONS_H
 #define HOMM3_ERA_ACTIONS_H
 
-#include "era_choices.h"
-
 class army;
 class combatManager;
 struct type_point;
@@ -23,16 +21,6 @@ void startStack(const army& stack);
 int stackGeneration(const army& stack);
 // Whether anything on the field keeps the spell of a scroll from working.
 bool scrollAllowed(const combatManager& battle, int spell);
-enum ActionStage {
-    RoundBegins = BattleActionStageRound, RegroupSide = BattleActionStageRegroup,
-    ActivateStack = BattleActionStageActivate, OrderModifiers = BattleActionStageModifiers,
-    ActedStack = BattleActionStageActed, SelectedStack = BattleActionStageSelected
-};
-// Retain the requested order and the actual target through a change of turn.
-void battleAction(combatManager& battle, ActionStage stage, const army* actor,
-                  int requested = 0, int order = 0, int hex = -1, const army* target = 0,
-                  bool placement = false);
-void regroup(combatManager& battle);
 // Whether a creature has room where the stack stands.
 bool formFits(const army& who, int id);
 const char* scrollHint(int spell);

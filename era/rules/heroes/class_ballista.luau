@@ -1,116 +1,108 @@
 --!strict
+-- The improvements of the war machines that show in a blow or a shot. The
+-- numbers of `levels` are those of class_blueprints.luau.
 local C = require("../api/catalog")
-local E = require("../api/events")
 local G = require("../api/game")
+local Hex = require("../api/hex")
 local T = require("../api/text")
+local W = require("../api/world")
 local A = require("./class_traits")
+local Facts = require("./class_facts")
+local Field = require("./class_field")
 local M = require("./class_machines")
 local Magic = require("./class_magic")
-local cell = M.cell
+local Reaction = require("./class_reaction")
+local spell, mark, kept = C.spell, Field.mark, Field.kept
+local ui = W.ui
+
+local function levelsOf(own: Field.Team?): {number}?
+    return if own and own.hero.owner then Facts.plan(own.hero).levels else nil
+end
 
 local boltPower = {20, 30, 50, 80}
-local function volley(e: E.BattleDamage, r: E.BattleDamageResult, side: number)
-    local hit, extra = e.hit, r.secondary
-    local team = hit.teams[side]
-    local levels = hit.physical.plans[side].levels
+local function volley(b: Reaction.Blow, own: Field.Team, levels: {number})
+    local battle, a, d = b.battle, b.source, b.target
     local rank = levels[12]
     if rank > 0 then
-        local old = if side == 1 then e.right else e.left
-        local edits = if side == 1 then r.right else r.left
-        local inferno = rank == 3 and old[cell.firedVolley] == 0
-        extra.effect = if inferno then 9 else 53
-        extra.radius = if inferno then 2 else 1
-        extra.nearby = r.damage // M.gradeValue(rank, 5, 3, 2)
-        edits[cell.firedVolley].write = true
-        edits[cell.firedVolley].value = 1
+        -- The first shot of a round sets a wider place on fire.
+        local inferno = rank == 3 and not kept.volley:on(a.side)
+        local nearby, radius = b.amount // M.gradeValue(rank, 5, 3, 2), if inferno then 2 else 1
+        kept.volley:set(a.side, 1)
+        d:show(if inferno then C.effect.fireblast else C.effect.spontaneousCombustion)
+        for _, stack in ipairs(battle:stacks(d.side)) do
+            if nearby > 0 and stack ~= d and stack.alive and Hex.distance(stack.front, d.front) <= radius then
+                stack:lose(math.min(nearby, stack.life), -1)
+            end
+        end
     end
     rank = levels[13]
     if rank > 0 then
-        r.damage = A.amount(r.damage + M.gradeValue(rank, 20, 30, 50) + team.power * M.gradeValue(rank, 5, 10, 15))
+        b.amount = A.amount(b.amount + M.gradeValue(rank, 20, 30, 50) + own.power * M.gradeValue(rank, 5, 10, 15))
         if rank == 3 then
-            local foe = Magic.spellLeader(hit.teams[1 - side])
-            local odds = Magic.critical(Magic.spellLeader(team), if foe.hero >= 0 then foe else nil,
-                team.officer, hit.school.week, hit.physical.target.turns[19] > 0)
+            local odds = Magic.critical(own.leader, if b.rival then b.rival.leader else nil, own.officer,
+                W.game.magicWeek, d:effect(spell.chainLightning) > 0)
             if A.chance(odds.chance) then
-                r.damage = A.percent(r.damage, odds.power)
-                extra.flash = 82
+                b.amount = A.percent(b.amount, odds.power)
+                d:show(C.effect.poof)
             end
         end
     end
     rank = levels[14]
-    if A.chance(M.gradeValue(rank, 15, 20, 50)) then
+    if A.chance(M.gradeValue(rank, 15, 20, 50)) and a.alive and d.alive then
         local offset = G.roll(0, 6) // 2
-        extra.spell = 15 + offset
-        extra.power = A.amount(math.max(1, team.power // M.gradeValue(rank, 4, 2, 1)) * boltPower[offset + 1])
+        a:blast(spell.magicArrow + offset, d.hex,
+            A.amount(math.max(1, own.power // M.gradeValue(rank, 4, 2, 1)) * boltPower[offset + 1]), false)
     end
 end
 
 local rates = {{50, 25, 10}, {75, 30, 15}, {100, 35, 20}}
 local losses = {1, 2, 3, 4, 5, 10, 15, 25, 100, 1000}
-local function cripple(e: E.BattleDamage, r: E.BattleDamageResult, owner: number)
-    local rank = e.hit.physical.plans[owner].levels[2]
-    if rank == 0 or e.hit.teams[owner].leader.hero < 0 then return end
-    local hits = bit32.rshift(bit32.band(e.targetMark, cell.cripplingMask), cell.cripplingShift)
+local function cripple(b: Reaction.Blow, levels: {number}?)
+    local rank, d = if levels then levels[2] else 0, b.target
+    if rank == 0 then return end
+    local hits = mark.crippled:get(d)
     if not A.chance(rates[rank][1 + math.min(hits, 2)]) then return end
-    local target = e.hit.impact.target.stack
-    local p = r.physical
-    p.attack = -math.clamp(target.attack - 1, 0, 4)
-    p.defense = -math.clamp(target.defense - 1, 0, 4)
-    p.speed = -math.clamp(target.speed - 3, 0, 1)
+    d.attack -= math.clamp(d.attack - 1, 0, 4)
+    d.defense -= math.clamp(d.defense - 1, 0, 4)
+    d.speed -= math.clamp(d.speed - 3, 0, 1)
     if rank == 3 then
-        local index = Magic.thresholds(target.health, {21, 51, 76, 101, 201, 401, 601, 1001, 100001})
-        r.secondary.health = -math.clamp(target.health - 3, 0, losses[index + 1])
+        local index = Magic.thresholds(d.health, {21, 51, 76, 101, 201, 401, 601, 1001, 100001})
+        d.health -= math.clamp(d.health - 3, 0, losses[index + 1])
     end
-    if hits < 3 then
-        r.targetMark.write = true
-        r.targetMark.value = e.targetMark + bit32.lshift(1, cell.cripplingShift)
-    end
-    p.shown[0] = 14
-    r.cue.sound = "DWRFDFND.wav"
+    if hits < 3 then mark.crippled:set(d, hits + 1) end
+    d:show(C.effect.disruptiveRayBurst)
+    ui:sound("DWRFDFND.wav")
 end
 
-local function machineDamage(e: E.BattleDamage, r: E.BattleDamageResult)
-    local hit = e.hit
-    local impact, physical = hit.impact, hit.physical
-    local a, d = impact.source.stack, impact.target.stack
-    local owner = hit.battle.controller
-    if a.side < 0 or d.side < 0 or owner < 0 then return end
-    local team = hit.teams[a.side]
-    local shot = impact.ranged and not physical.opening and hit.battle.order == 7
-    if shot and impact.kind == "shot" and a.unit == 146 then
-        if team.leader.hero >= 0 then volley(e, r, a.side) end
-        cripple(e, r, owner)
+local function shoot(b: Reaction.Blow)
+    local battle, a, d = b.battle, b.source, b.target
+    local levels, trapped = levelsOf(b.own), levelsOf(b.foe)
+    local shot = b.event.ranged and b.fought and Field.current(battle) == "shoot"
+    if shot and b.kind == "shot" and a.creature == C.creature.ballista then
+        if b.own and levels then volley(b, b.own, levels) end
+        cripple(b, levelsOf(b.acting))
     end
 
-    local fire = physical.plans[a.side].levels[17]
-    if shot and (impact.kind == "shot" or impact.kind == "fireball") and team.leader.hero >= 0 and fire > 0
-        and not A.fireproof(d.unit) and not (physical.target.turns[31] > 0 and physical.target.rank[31] == 3) then
-        local h = Magic.spellLeader(team)
-        if h.worn[5] then
-            local rate = M.gradeValue(fire, 10, 15, 30) + (if h.worn[81] then 5 else 0)
-            r.physical.burn = A.percent(r.damage, rate)
-            if r.physical.burn > 0 then
-                local cast = r.physical.casts[0]
-                cast.spell = 21
-                cast.turns = if d.side == 0 and d.slot == 0 then 2 else 1
-                cast.rank = 3
-            end
-        end
+    local fire = if levels then levels[17] else 0
+    if shot and (b.kind == "shot" or b.kind == "fireball") and b.own and fire > 0 and b.own.leader.worn[C.item.ammoCart]
+        and not A.fireproof(d.creature) and not (d:effect(spell.protectFire) > 0 and d:effectRank(spell.protectFire) == 3) then
+        local rate = M.gradeValue(fire, 10, 15, 30) + (if b.own.leader.worn[C.item.orbOfTempestuousFire] then 5 else 0)
+        local burn = A.percent(b.amount, rate)
+        if burn > 0 then Reaction.ignite(battle, d, burn) end
     end
 
-    local trap = physical.plans[d.side].levels[15]
-    if trap > 0 and (d.unit == 148 or (trap == 3 and M.machine(d.unit))) and hit.teams[d.side].leader.hero >= 0
-        and physical.human and not impact.ranged and (impact.kind == "melee" or impact.kind == "around")
-        and impact.target.hp > 0 and r.damage >= impact.target.hp then
-        local rank = if team.leader.hero >= 0 then team.career.skills[26] else 0
+    local trap = if trapped then trapped[15] else 0
+    if trap > 0 and (d.creature == C.creature.ammoCart or (trap == 3 and Field.machine(d.creature))) and Field.played(battle)
+        and (b.kind == "melee" or b.kind == "around") and d.alive and b.amount >= d.life then
         local base = a.count * a.health // 4 + M.gradeValue(trap, 2000, 2500, 3500)
-        r.secondary.recoil = A.percent(base, 100 - 5 * rank)
-        local cue = r.secondary.cue
-        cue.message = T.advanced_classes.battle.boobyTrap({target = impact.target.name})
-        cue.sound = "ExplosionMine.wav"
-        cue.effect = C.effect.fireblast
-        cue.delay = 100
+        local recoil = A.percent(base, 100 - 5 * Field.rank(b.own, C.skill.resistance))
+        ui:log(T.advanced_classes.battle.boobyTrap({target = d.name}))
+        ui:sound("ExplosionMine.wav")
+        a:show(C.effect.fireblast)
+        -- Nothing is left of a stack that the mine tears apart.
+        if recoil >= a.life then a:fade() end
+        if recoil > 0 then a:lose(math.min(recoil, a.life), -1) end
     end
 end
 
-return table.freeze({machineDamage = machineDamage})
+return table.freeze({shoot = shoot, levelsOf = levelsOf})

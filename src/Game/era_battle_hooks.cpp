@@ -23,6 +23,7 @@
 #include "era_rule_combat.h"
 #include "era_strikes.h"
 #include "era_world_impl.h"
+#include "resourcemanager.h"
 #include "bridge.h"
 
 #include <limits.h>
@@ -559,6 +560,55 @@ bool attacked(const army& source, const army& target, bool ranged, int killed, i
     return e.source > 0 && e.target > 0 && emit(e, r) && r.silence;
 }
 
+SpellTaken::~SpellTaken()
+{
+    if (!battleOpen() || !handles(onSpellTook) || unsigned(m_spell) >= kNumSpellsAndCreatureEffects ||
+        m_stack.spellInfluence[m_spell] == 0)
+        return;
+    SpellTook e = {0, stackHandle(&m_stack), m_spell, max(0, min(3, m_rank)), World::heroHandle(m_caster)};
+    SpellTookResult r;
+    if (e.stack > 0)
+        emit(e, r);
+}
+
+void spellLeft(const army& stack, int spell)
+{
+    if (!battleOpen() || !handles(onSpellLeft) || unsigned(spell) >= kNumSpellsAndCreatureEffects)
+        return;
+    SpellLeft e = {0, stackHandle(&stack), spell, max(0, min(3, int(stack.spell_level[spell])))};
+    SpellLeftResult r;
+    if (e.stack > 0)
+        emit(e, r);
+}
+
+const char* spellPicture(int effect, const char* standard)
+{
+    static char s_file[24];
+    const int spell = Cast::present();
+    if (!standard || !battleOpen() || !handles(onSpellPicture) || unsigned(spell) >= kNumSpellsAndCreatureEffects ||
+        akSpellTraits[spell].m_effect != effect || strlen(standard) >= sizeof(s_file))
+        return standard;
+    SpellPicture e = {0, spell};
+    SpellPictureResult r = {""};
+    strcpy(r.sprite, standard);
+    if (!emit(e, r) || !strcmp(r.sprite, standard) || !ResourceManager::PointToSpriteResource(r.sprite))
+        return standard;
+    strcpy(s_file, r.sprite);
+    return s_file;
+}
+
+static bool s_held;
+bool heldOff()
+{
+    const bool was = s_held;
+    s_held = false;
+    return was;
+}
+
+static bool s_arranged;
+bool arranged() { return s_arranged; }
+void setArranged(bool phase) { s_arranged = phase; }
+
 int damaging(const army* source, const army& target, const hero* caster, int spell, int base, int amount,
              bool ranged, bool estimate)
 {
@@ -583,10 +633,15 @@ int damaging(const army* source, const army& target, const hero* caster, int spe
         e.beside = target.gridIndex != gpCombatManager->giNextActionGridIndex;
     e.base = max(0, base);
     e.estimate = estimate;
+    e.role = blow ? int(blow->role) : int(StrikeOrdinary);
     if (e.target <= 0)
         return amount;
     DamagingResult r = {amount};
-    return emit(e, r) ? r.amount : amount;
+    if (!emit(e, r))
+        return amount;
+    if (r.blocked && !estimate && !e.magic)
+        s_held = true;
+    return r.amount;
 }
 
 void troopsLost(const army& stack, int count)
@@ -691,6 +746,11 @@ Reply answers(const army& stack, const army& attacker, bool ranged)
         return NoReply;
     const int value = stackNumber(stack, NumberAnswer, !ranged && stack.can_retaliate(attacker), &attacker, ranged);
     return value <= 0 ? NoReply : value == 1 ? ReplyAfter : ReplyBefore;
+}
+
+int failure(const army& stack, int spell, int percent, bool friendly)
+{
+    return stackNumber(stack, NumberFailure, percent, NULL, false, spell, friendly);
 }
 
 int extraBlows(const army& source, const army& target, bool ranged)

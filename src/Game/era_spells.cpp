@@ -18,14 +18,10 @@
 #include "era_calendar.h"
 #include "era_gear.h"
 #include "era_arcana.h"
-#include "era_field_training.h"
 #include "era_creatures.h"
 #include "era_career.h"
 #include "era_skills.h"
 #include "era_magic.h"
-#include "era_damage.h"
-#include "era_strikes.h"
-#include "era_rounds.h"
 #include "era_landmarks.h"
 #include "soundmgr.h"
 #include "era_cells.h"
@@ -217,12 +213,6 @@ void keepSpellTable()
         s_limits[spell] = ordinaryLimits(spell);
 }
 
-static bool activeTarget(const army& stack)
-{
-    return stack.IsActive() && stack.armyType != eCreatureArrowTower &&
-           combatManager::ValidHex(stack.gridIndex);
-}
-
 bool reflectsSpell(const army* target, int spell, int side)
 {
     return target && target->IsActive() && !target->Is(creatureDead) &&
@@ -251,265 +241,9 @@ const hero* Cast::source()
     return g_cast ? g_cast->m_who : NULL;
 }
 
-void snapshotCast(CastContext& cast, const hero* caster, int spell, int power, int mastery)
+int Cast::present()
 {
-    cast.spell = spell;
-    cast.hero = cast.spellSpecialty = cast.elemental = -1;
-    cast.power = power;
-    cast.mastery = mastery;
-    const TSpellTraits& traits = akSpellTraits[spell];
-    cast.factor = traits.m_power_factor;
-    cast.tier = traits.m_level;
-    for (int i = 0; i < 4; ++i)
-        cast.effect[i] = traits.m_mastery_bonus[i];
-    if (!caster || unsigned(caster->id) >= kNumHeroes)
-        return;
-    cast.hero = caster->id;
-    cast.level = caster->Level;
-    cast.mana = caster->mana;
-    const THeroSpecificAbility& ability = akHeroSpecificAbilities[caster->id];
-    if (ability.m_type == eHeroAbilitySpell && unsigned(ability.m_subject) < kNumSpells)
-        cast.spellSpecialty = ability.m_subject;
-    for (int k = 0; k < 4; ++k)
-        cast.schools[k] = caster->SSLevel[eSecSkillSchoolOfFireMagic + k];
-}
-
-struct CastPacket {
-    BattleCast input;
-    BattleCastResult result, next;
-};
-
-CastDelivery::CastDelivery(CastStep step, const combatManager& battle)
-    : m_packet(new CastPacket), input(m_packet->input), result(m_packet->result)
-{
-    memset(m_packet, 0, sizeof *m_packet);
-    input.step = step;
-    snapshotBattle(input.battle, battle);
-    input.hex = input.battle.hex;
-    snapshotStack(input.subject, NULL);
-    result.creature = -1;
-    result.target = -1;
-    if (step==CastSetup || step==CastStart || step==CastOpening ||
-        step==CastRemember || step==CastRecall)
-        for (int side=0; side<2; ++side)
-            for (int i=0; i<21; ++i) {
-                CastTarget& target = input.targets[side*21+i];
-                target.unit = -1;
-                if (i >= battle.numArmies[side])
-                    continue;
-                const army& a = battle.Armies[side][i];
-                if (a.armyType==eCreatureNone)
-                    continue;
-                target.unit = a.armyType;
-                target.count = max(0,a.numTroops);
-                target.active = activeTarget(a);
-                target.speed = a.sMonInfo.speed;
-            }
-}
-
-CastDelivery::~CastDelivery()
-{
-    delete m_packet;
-}
-
-static bool validMemory(const BattleCast& e,const CastMemory& m)
-{
-    static const CastMemory empty = {0};
-    if (!memcmp(&m,&empty,sizeof empty))
-        return true;
-    if (e.step==CastRemember) {
-        if (!m.maxRounds || m.turns || m.sound[0])
-            return false;
-    } else if (e.step==CastRecall) {
-        if (!m.turns || m.maxRounds || (m.slots & ~e.savedSlots) || !validSample(m.sound,sizeof m.sound))
-            return false;
-    } else
-        return false;
-    for (int i=0; i<20; ++i) {
-        const int id=m.spells[i];
-        if (!id)
-            continue;
-        // Some enchantments end on a stack action instead of counting
-        // down a duration based on the caster's spell power.
-        if (id<eSpellFirstCombatSpell ||
-            !(akSpellTraits[id].m_flags & (SPELL_FLAG_DURATION|SPELL_FLAG_AI_ENCHANTMENT)))
-            return false;
-        for (int j=0; j<i; ++j)
-            if (m.spells[j]==id)
-                return false;
-    }
-    return true;
-}
-
-static bool validTarget(const BattleCast& e,const BattleCastResult& r)
-{
-    const BattleSpell& strike=r.strike;
-    if (r.target<0)
-        return !strike.spell && !strike.rank && !strike.power;
-    if (e.step!=CastOpening || strike.spell<eSpellFirstCombatSpell || !e.learned[strike.spell])
-        return false;
-    const int flags=akSpellTraits[strike.spell].m_flags;
-    const CastTarget& target=e.targets[(1-e.order.side)*21+r.target];
-    return target.active && target.count>0 && (flags & SPELL_FLAG_COMBAT) &&
-        (flags & SPELL_FLAG_DAMAGE) && (flags & (SPELL_TARGET_ALWAYS_SINGLE|SPELL_TARGET_AREA));
-}
-
-static bool validCastReply(const BattleCast& e, const BattleCastResult& r)
-{
-    const int step = e.step;
-    if (!validTarget(e,r) || !validMemory(e,r.memory))
-        return false;
-    if (step != CastOffer && (r.charge || r.prompt[0]))
-        return false;
-    if (step != CastQuantity && step != CastSummon && (r.quantity || r.creature != -1))
-        return false;
-    if (step != CastObservation && (r.learn || r.lessonPower))
-        return false;
-    if (step != CastObservation && step != CastSummon && step != CastOffer && step != CastStart && r.notice[0])
-        return false;
-    if (step != CastSummon && (r.locations || r.summonSound[0]))
-        return false;
-    if (r.summonSound[0] && (!r.quantity || !validSample(r.summonSound,sizeof r.summonSound)))
-        return false;
-    const CastBonus& b = r.bonus;
-    if (step != CastBoost && (b.attack || b.defense || b.speed || b.morale || b.health || b.damage))
-        return false;
-    static const CastForce noForce = {0};
-    static const SpellGift noGift = {0};
-    if (step != CastVisible && memcmp(&r.gift, &noGift, sizeof noGift))
-        return false;
-    if (step != CastSetup && (r.opening || r.openingRounds || r.openingMastery))
-        return false;
-    for (int slot=0; slot<21; ++slot)
-        if (r.openingTargets[slot] && (!r.opening || !e.targets[e.order.side*21+slot].count))
-            return false;
-    if (step != CastSetup && step != CastRound && step != CastTurn && memcmp(&r.force, &noForce, sizeof noForce))
-        return false;
-    if (step == CastSetup || step == CastRound || step == CastTurn) {
-        const int school = r.force.weekSchool;
-        if (school & (school - 1))
-            return false;
-        if (r.opening && (!r.openingRounds || e.cast.hero < 0 || r.opening < eSpellFirstCombatSpell ||
-            !(akSpellTraits[r.opening].m_flags & SPELL_FLAG_DURATION)))
-            return false;
-        if (!r.opening && (r.openingRounds || r.openingMastery))
-            return false;
-    }
-    static const SpellPractice noPractice = {{{{0}}}};
-    static const CastChange noChange = {0};
-    static const CastFinish noFinish = {0};
-    if (step != CastStart && step != CastResolve && memcmp(&r.practice, &noPractice, sizeof noPractice))
-        return false;
-    if (step != CastStart && memcmp(&r.change, &noChange, sizeof noChange))
-        return false;
-    if (step != CastResolve && memcmp(&r.finish, &noFinish, sizeof noFinish))
-        return false;
-    if (step == CastOffer)
-        return (!r.prompt[0] ? !r.charge : !r.notice[0] && r.charge <= e.cast.mana);
-    if (step == CastStart) {
-        const CastChange& change = r.change;
-        if ((change.originalSprite[0] || change.sprite[0]) &&
-            (!resourceName(change.originalSprite,".def") || !resourceName(change.sprite,".def")))
-            return false;
-        for (int i=0; i<42; ++i)
-            if (change.speed[i] && !e.targets[i].count)
-                return false;
-        return !change.mirror || e.cast.spell == eSpellBacklash;
-    }
-    if (step == CastResolve) {
-        if ((r.finish.arrowWins && !e.order.arrow) || (r.finish.recast && !e.order.spent))
-            return false;
-        for (int i = 0; i < 4; ++i) {
-            BattleCue cue = {{0}};
-            strcpy(cue.sound, r.finish.messages[i].sound);
-            if (!validCue(cue))
-                return false;
-        }
-    }
-    return true;
-}
-
-bool CastDelivery::send(const Listener& who)
-{
-    BattleCastResult& next = m_packet->next;
-    next = result;
-    if (!emitOne(who, input, next))
-        return false;
-    if (!validCastReply(input, next)) {
-        rejectRequest(who, "invalid response for this casting stage");
-        return false;
-    }
-    result = next;
-    return true;
-}
-
-bool CastDelivery::collect()
-{
-    Listener who;
-    bool heard = false;
-    for (bool more = firstListener(onBattleCast, who); more; more = nextListener(who))
-        if (send(who))
-            heard = true;
-    return heard;
-}
-
-bool validQuantity(int spell, int amount, int creature, bool summon)
-{
-    if (summon)
-        return amount > 0 && unitAvailable(creature);
-    if (creature != -1)
-        return false;
-    if (spell == eSpellQuicksand)
-        return amount <= COMBAT_GRID_CELLS;
-    if (spell == eSpellStoneWall)
-        return amount > 0 && amount <= 127;
-    return true;
-}
-
-static int spellQuantity(const combatManager* battle, const CastContext& cast, int ordinary, int* creature,
-                         const hero* summoner = 0)
-{
-    int amount = ordinary;
-    int type = creature ? *creature : -1;
-    if (!battle) {
-        BattleEstimate e = {{{0}}};
-        e.hit.step = SpellQuantity;
-        e.cast = cast;
-        if (summoner)
-            snapshotCastingHero(*summoner, -1, e.leader, e.order);
-        BattleEstimateResult r = {0};
-        r.quantity = amount;
-        r.creature = type;
-        if (!estimateBattle(e, r))
-            return ordinary;
-        amount = r.quantity;
-        type = r.creature;
-    } else {
-        CastDelivery call(CastQuantity, *battle);
-        call.input.cast = cast;
-        if (summoner) {
-            snapshotCastingHero(*summoner, summoner == battle->Heroes[1], call.input.leader, call.input.order);
-            call.input.order.boosted = castBoosted();
-        }
-        Listener who;
-        for (bool more = firstListener(onBattleCast, who); more; more = nextListener(who)) {
-            BattleCastResult& r = call.result;
-            r.quantity = amount;
-            r.creature = type;
-            if (!call.send(who))
-                continue;
-            const bool changed = r.quantity != amount || r.creature != type;
-            if (changed && !validQuantity(cast.spell, r.quantity, r.creature, creature != NULL)) {
-                rejectRequest(who, "invalid spell quantity");
-                continue;
-            }
-            amount = r.quantity;
-            type = r.creature;
-        }
-    }
-    if (creature)
-        *creature = type;
-    return amount;
+    return g_cast ? g_cast->m_spell : -1;
 }
 
 int elemental(const hero* who, int spell, int power, int level, int& creature, const combatManager* battle)
@@ -523,25 +257,7 @@ int elemental(const hero* who, int spell, int power, int level, int& creature, c
         creature = chosen;
     const int usual = akSpellTraits[spell].m_mastery_bonus[level] * power;
     const int asked = spellExtent(SpellNumberQuantity, who, spell, usual, creature, power, level, ordered);
-    const int ordinary = asked > 0 ? asked : usual;
-    if (!handles(battle ? onBattleCast : onBattleEstimate))
-        return ordinary;
-    CastContext cast = {0};
-    snapshotCast(cast, who, spell, power, level);
-    if (battle)
-        cast.terrain = boostedSpellSchools(battle->m_magicTerrain);
-
-    // Hero and creature actions can share a caster pointer. Only a hero
-    // order supplies the hero's book and the ordinary elemental.
-    const hero* summoner = NULL;
-    if (who && unsigned(who->id) < kNumHeroes && unsigned(who->hero_class) < kNumHeroClasses &&
-        unitAvailable(creature) && (!battle || (battle->giNextAction == COMBAT_ACTION_CAST_SPELL &&
-        creature == get_elemental_type(SpellID(spell)) && (who == battle->Heroes[0] || who == battle->Heroes[1])))) {
-        summoner = who;
-        cast.elemental = creature;
-        cast.elementalHp = max(1, akCreatureTypeTraits[creature].hitPoints);
-    }
-    return spellQuantity(battle, cast, ordinary, &creature, summoner);
+    return asked > 0 ? asked : usual;
 }
 
 }

@@ -134,7 +134,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         LastHero = Hero.id;
     }
     g_spellbook = this;
-    Era::bookOpened(Hero, context == eContextCombat, magicTerrain);
+    Era::bookOpened(Hero, magicTerrain);
 
     Widgets.reserve(NWIDGETS);
 

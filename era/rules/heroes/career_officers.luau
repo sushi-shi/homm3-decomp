@@ -11,7 +11,6 @@ local Commanders = require("./commanders")
 local Numbers = require("./commander_numbers")
 local State = require("../api/state")
 local Secrets = require("./officer_secrets")
-local spells = require("./class_influences").spell
 
 local specialists: {[number]: {number}} = {
     [4] = {0, -20, 10, -10, 0, 10, 10},
@@ -94,11 +93,6 @@ local function measure(e: Career, opals: number, r: Profile)
     r.constant = values[8]
     r.dwarf = values[9]
     r.golem = values[10]
-end
-
-local function career(e: E.OfficerCareer, r: E.OfficerCareerResult)
-    local hero = W.game:hero(e.leader.hero)
-    measure(e, if hero then Careers.opals:get(hero) else 0, r)
 end
 
 local function equipped(hero: W.Hero): {boolean}
@@ -201,10 +195,10 @@ local function fit(stack: W.Stack, o: E.Officer)
     fittedMaster:mark(stack, o.master)
     stack:mark(C.trait.closeShot, o.path == 12 and o.master)
     if o.path == 21 and o.master then
-        stack:affect(spells.bless, 1000, 3)
-        stack:affect(spells.prayer, 1000, 3)
+        stack:affect(C.spell.bless, 1000, 3)
+        stack:affect(C.spell.prayer, 1000, 3)
     elseif o.path == 11 and old ~= o.path then
-        stack:affect(spells.slayer, 1000, 3)
+        stack:affect(C.spell.slayer, 1000, 3)
     end
 end
 
@@ -243,7 +237,7 @@ local function describe(o: E.Officer, side: number): string
 end
 
 return table.freeze({
-    enter = enter, opal = opal, profile = profile, sheet = sheet, career = career, deployed = deployed, fit = fit,
+    enter = enter, opal = opal, profile = profile, sheet = sheet, deployed = deployed, fit = fit,
     preview = preview, creditCap = creditCap, healing = healing,
     describe = describe, distance = distance, chance = chance,
 })

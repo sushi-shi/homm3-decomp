@@ -7,7 +7,6 @@
 #include "era_battle_keys.h"
 #include "era_difficulty.h"
 #include "era_hooks.h"
-#include "era_rewards.h"
 #include "state.h"
 #include "era_language.h"
 #include "era_settings.h"
@@ -37,27 +36,12 @@
 
 namespace Era {
 
-// Listeners share their own two sides across combat phases. Registration
-// order and event indices can differ, so use the module and runtime.
-enum { BattleCellCount = 32 };
-struct StackCell {
-    int generation, value;
-};
-struct BattleRow {
-    BattleRow* next;
-    char module[65];
-    unsigned generation, revision;
-    int cells[2][BattleCellCount];
-    StackCell marks[2][combatManager::MAX_COMBAT_ARMIES + 1];
-    BattleStack actor, target;
-};
-
 static const BattleTurns s_beforePlacement = {-1, -1};
 static unsigned s_attemptId;
 BattleStorage* BattleStorage::s_active;
 
 BattleStorage::BattleStorage()
-    : m_outer(s_active), m_rows(NULL), m_turns(NULL), m_id(++s_attemptId)
+    : m_outer(s_active), m_turns(NULL), m_id(++s_attemptId)
 {
     s_active = this;
 }
@@ -79,195 +63,17 @@ unsigned BattleStorage::serial()
     return s_active ? s_active->m_id : 0;
 }
 
-std::vector<RoundMark>& BattleStorage::marks()
-{
-    // Standalone previews have no encounter and cannot affect a live one.
-    static std::vector<RoundMark> standalone;
-    return s_active ? s_active->m_marks : standalone;
-}
-
-static RoundMark* roundMark(const Listener& who, const BattleStack& stack)
-{
-    std::vector<RoundMark>& list = BattleStorage::marks();
-    for (size_t i = 0; i < list.size(); ++i)
-        if (list[i].generation == stack.generation && list[i].profile == who.generation &&
-            !strcmp(list[i].module, who.module))
-            return &list[i];
-    return NULL;
-}
-
-int BattleStorage::marked(const Listener& who, const BattleStack& stack)
-{
-    const RoundMark* current = roundMark(who, stack);
-    return current ? current->flags : 0;
-}
-
-void BattleStorage::mark(const Listener& who, const BattleStack& stack, int flags)
-{
-    RoundMark* current = roundMark(who, stack);
-    if (current)
-        current->flags |= flags;
-    else {
-        RoundMark fresh = { stack.side, stack.slot, stack.generation, who.generation, flags };
-        strcpy(fresh.module, who.module);
-        marks().push_back(fresh);
-    }
-}
-
-void BattleStorage::clear()
-{
-    m_marks.clear();
-    while (m_rows) {
-        BattleRow* row = m_rows;
-        m_rows = row->next;
-        delete row;
-    }
-}
-
 BattleStorage::~BattleStorage()
 {
-    clear();
     delete m_turns;
     s_active = m_outer;
 }
 
 void BattleStorage::retry()
 {
-    clear();
     if (m_turns)
         *m_turns = s_beforePlacement;
     m_id = ++s_attemptId;
-}
-
-BattleRow* BattleStorage::find(const Listener& who) const
-{
-    for (BattleRow* row = m_rows; row; row = row->next)
-        if (row->generation == who.generation && !strcmp(row->module, who.module))
-            return row;
-    return NULL;
-}
-
-BattleMemory::BattleMemory(const Listener& who, int* left, int* right)
-    : m_who(who), m_generation(who.generation), m_index(who.index), m_event(who.event),
-      m_owner(BattleStorage::s_active), m_id(m_owner ? m_owner->m_id : 0), m_revision(0), m_pending(NULL), m_follow(NULL)
-{
-    const BattleRow* row = m_owner ? m_owner->find(who) : NULL;
-    if (row) {
-        m_revision = row->revision;
-        memcpy(left, row->cells[0], sizeof row->cells[0]);
-        memcpy(right, row->cells[1], sizeof row->cells[1]);
-    } else {
-        memset(left, 0, BattleCellCount * sizeof(int));
-        memset(right, 0, BattleCellCount * sizeof(int));
-    }
-}
-
-bool BattleMemory::sameAttempt() const
-{
-    if (m_owner != BattleStorage::s_active || m_generation != m_who.generation ||
-        m_event != m_who.event || m_index != m_who.index || !activeListener(m_who))
-        return false;
-    return !m_owner || m_id == m_owner->m_id;
-}
-
-bool BattleMemory::current() const
-{
-    if (!sameAttempt())
-        return false;
-    if (!m_owner)
-        return true;
-    const BattleRow* row = m_owner->find(m_who);
-    return m_revision == (row ? row->revision : 0);
-}
-
-bool BattleMemory::recall(BattleStack& actor, BattleStack& target)
-{
-    if (!m_owner || !current())
-        return false;
-    BattleRow* row = m_owner->find(m_who);
-    if (!row || !row->actor.generation)
-        return false;
-    actor = row->actor;
-    target = row->target;
-    row->actor.generation = 0;
-    m_revision = ++row->revision;
-    return true;
-}
-
-// A stack keeps its own mark through death and revival. The next occupant
-// of that slot has a new generation, even for the same creature type.
-int BattleMemory::mark(const BattleStack& target) const
-{
-    if (!m_owner || !target.generation || unsigned(target.side) >= 2 ||
-        unsigned(target.slot) > combatManager::MAX_COMBAT_ARMIES)
-        return 0;
-    const BattleRow* row = m_owner->find(m_who);
-    if (!row)
-        return 0;
-    const StackCell& cell = row->marks[target.side][target.slot];
-    return cell.generation == target.generation ? cell.value : 0;
-}
-
-bool BattleMemory::prepare(const MemoryEdit* left, const MemoryEdit* right,
-                           const BattleStack* target, const MemoryEdit* mark)
-{
-    m_pending = NULL;
-    if (!current()) {
-        rejectRequest(m_who, "battle memory belongs to a different attempt or changed listener");
-        return false;
-    }
-    int i;
-    for (i = 0; i < BattleCellCount && !left[i].write && !right[i].write; ++i) {}
-    m_mark = mark && mark->write ? mark : NULL;
-    if (m_mark && (!target || !resolveStack(*target))) {
-        rejectRequest(m_who, "stack memory needs the original occupant");
-        return false;
-    }
-    m_target = target;
-    if (i == BattleCellCount && !m_mark && !m_follow)
-        return true;
-    if (!m_owner) {
-        rejectRequest(m_who, "battle memory needs an active encounter");
-        return false;
-    }
-    BattleRow* row = m_owner->find(m_who);
-    if (!row) {
-        row = new BattleRow;
-        memset(row, 0, sizeof *row);
-        strcpy(row->module, m_who.module);
-        row->generation = m_generation;
-        row->next = m_owner->m_rows;
-        m_owner->m_rows = row;
-    }
-    m_pending = row;
-    m_edits[0] = left;
-    m_edits[1] = right;
-    return true;
-}
-
-void BattleMemory::commit()
-{
-    if (!m_pending)
-        return;
-    if (!current()) {
-        rejectRequest(m_who, "stale battle memory");
-        return;
-    }
-    for (int side = 0; side < 2; ++side)
-        for (int i = 0; i < BattleCellCount; ++i)
-            if (m_edits[side][i].write)
-                m_pending->cells[side][i] = m_edits[side][i].value;
-    if (m_mark) {
-        StackCell& cell = m_pending->marks[m_target->side][m_target->slot];
-        cell.generation = m_target->generation;
-        cell.value = m_mark->value;
-    }
-    if (m_follow) {
-        m_pending->actor = m_follow->actor;
-        m_pending->target = m_follow->target;
-    }
-    ++m_pending->revision;
-    m_pending = NULL;
 }
 
 namespace {

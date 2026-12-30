@@ -132,7 +132,7 @@ local function manaArrow(e: E.Aiming, r: E.AimingResult)
     charge:set(side, 0)
     local hero, player = battle:hero(side), battle:player(side)
     if e.order ~= "spell" or r.spell ~= spell.magicArrow or not hero or not target or hero.mana <= 0
-        or W.game.online then return end
+        or W.game.network then return end
     local rank = battle:mastery(side, spell.magicArrow, target)
     if rank < 0 then return end
     local learned, power = 0, math.max(1, hero:primary(2))

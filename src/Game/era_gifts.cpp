@@ -13,7 +13,6 @@
 #include "era.h"
 #include "era_battle_hooks.h"
 #include "era_gifts.h"
-#include "era_mastery.h"
 
 #include <map>
 #include <string>
@@ -113,9 +112,8 @@ void castGiven(army& stack, int hex)
             table.m_mastery_bonus[rank] = cast.effect;
         table.m_power_factor = 0;
     }
-    if (!marked(&stack, TraitUnique) || !officerCall(stack, cast.spell))
-        battle.CastSpell(SpellID(cast.spell), summons ? 0 : hex, combatManager::eCasterCreature, -1,
-                         TSkillMastery(cast.rank), cast.power);
+    battle.CastSpell(SpellID(cast.spell), summons ? 0 : hex, combatManager::eCasterCreature, -1,
+                     TSkillMastery(cast.rank), cast.power);
     table = saved;
     // Only a hero's own elementals keep other kinds from the field.
     if (summons)

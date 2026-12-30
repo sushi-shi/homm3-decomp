@@ -40,7 +40,6 @@ bool firstListener(Event event, Listener& who);
 bool nextListener(Listener& who);
 bool activeListener(const Listener& who);
 bool subscribed(Event event, const char* module);
-bool provides(const Listener& who, const char* role);
 bool hasProvider(const char* role);
 bool provider(Event event, const char* role, Listener& who);
 void rejectRequest(const Listener& who, const char* reason);

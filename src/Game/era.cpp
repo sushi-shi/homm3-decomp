@@ -25,7 +25,6 @@
 #include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_generation.h"
-#include "era_engineering.h"
 #include "era_trainer.h"
 #include "era_balance.h"
 #include "era_profile.h"
@@ -516,11 +515,6 @@ bool hasProvider(const char* role)
     return providerId(role) != NULL;
 }
 
-bool provides(const Listener& who, const char* role)
-{
-    const char* owner = providerId(role);
-    return owner && activeListener(who) && !strcmp(owner, who.module);
-}
 
 bool provider(Event event, const char* role, Listener& who)
 {
@@ -841,8 +835,6 @@ int moraleLimit(int morale)
 // A roll of 1 to the first number that does not exceed the second acts.
 bool goodMorale(int score)
 {
-    if (machineMorale())
-        return (setting(World::SettingMoraleRoll) ? min(score, setting(World::SettingMoraleTop)) : moraleLimit(score)) >= 1;
     if (!setting(World::SettingMoraleRoll))
         return SRandom(1, GOOD_MORALE_LUCK_ROLL) <= moraleLimit(score);
     return SRandom(1, setting(World::SettingMoraleRoll)) <= min(score, setting(World::SettingMoraleTop));

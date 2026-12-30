@@ -1,6 +1,5 @@
 --!strict
 local E = require("../api/events")
-local Combat = require("../api/combat")
 local G = require("../api/game")
 local T = require("../api/text")
 local C = require("../api/catalog")

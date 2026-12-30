@@ -32,7 +32,6 @@
 #include "era_creatures.h"
 #include "era_commanders.h"
 #include "era_gear.h"
-#include "era_officers.h"
 #include "era_options.h"
 #include "era_rules.h"
 #include "era_store.h"

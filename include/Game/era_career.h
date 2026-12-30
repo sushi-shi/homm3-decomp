@@ -47,10 +47,8 @@ bool classMedia();
 int volleyRange(const hero* who);
 int unite(const hero* who, int alignments);
 void noteStride(hero* who);
-void spoils(hero* const* sides,const int units[2][7],const int counts[2][7],int winner,bool human);
 int careerValue(int id, int field);
 void setCareerValue(int id, int field, int n);
-void countCareer(int id, int field, int n);
 void resetCareer(int id);
 void classTemplates(bool restore);
 void tableHeroes();
@@ -65,7 +63,6 @@ const char* offerText(int offer);
 int offeredFrame(int offer);
 const char* skillSheet(const char* name);
 const char* skillText(const hero* who, int skill);
-void getCareer(const hero* who, Career& state);
 struct LevelPlan;
 bool rankedLevel(hero* who, LevelPlan& plan, const char* note, const int* offered);
 }

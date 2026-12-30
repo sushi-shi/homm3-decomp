@@ -17,9 +17,7 @@
 #include "era_battle_memory.h"
 #include "era_creatures.h"
 #include "era_health_bars.h"
-#include "era_hits.h"
 #include "era_magic.h"
-#include "era_mastery.h"
 #include "era_rematch.h"
 #include "era_rounds.h"
 #include "era_rule_combat.h"
@@ -187,6 +185,23 @@ int battleOfferRematch(combatManager&, Call& c)
 }
 
 int battleLate(combatManager& self, Call& c) { return number(c, self.is_in_second_phase()); }
+int battleArranged(combatManager&, Call& c) { return number(c, arranged()); }
+
+int battleSpent(combatManager& self, Call& c)
+{
+    return validSide(c.args[0]) ? number(c, self.bSpellsCast[c.args[0]] != 0)
+        : fault(c, "a side is 0 for the attacker or 1 for the defender");
+}
+
+int battleWall(combatManager& self, Call& c)
+{
+    const int hex = c.args[0];
+    if (!combatManager::ValidHex(hex) || !(self.cell[hex].attributes & hexcell::IS_STONEWALL) ||
+        unsigned(self.cell[hex].obstacleIndex) >= self.Obstacles.size())
+        return refuse(c, "no wall stands there");
+    return number(c, self.Obstacles[self.cell[hex].obstacleIndex].grid_index);
+}
+
 int battleControl(combatManager& self, Call& c) { return number(c, validSide(self.currControl) ? int(self.currControl) : -1); }
 
 int battleSurrounded(combatManager& self, Call& c) { return number(c, self.IsSurrounded); }
@@ -627,6 +642,8 @@ int stackMoraleSet(army& self, Call& c)
     return Done;
 }
 
+int stackRawLuck(army& self, Call& c) { return number(c, self.GetLuck(false)); }
+
 int stackLuckSet(army& self, Call& c)
 {
     if (abs(c.args[0]) > 24)
@@ -798,7 +815,6 @@ int stackDamage(army& self, Call& c)
         return refuse(c, "the stack has fallen");
     const int life = Era::stackHealth(self.numTroops, self.sMonInfo.hitPoints, self.residualDamage);
     int damage = min(c.args[0], min(life, INT_MAX - int(self.residualDamage)));
-    countDamage(self, damage);
     const int killed = strike(self, damage);
     if (*c.text)
         gpCombatManager->damage_message(c.text, 1, damage, &self, killed);
@@ -854,6 +870,21 @@ int stackRaise(army& self, Call& c)
     return number(c, self.numTroops - before);
 }
 
+int stackMend(army& self, Call& c)
+{
+    const int hp = self.sMonInfo.hitPoints, before = self.numTroops;
+    if (c.args[0] < 1)
+        return fault(c, "mending needs a positive amount of health");
+    if (!standing(self) || self.origNumTroops < before || hp < 1)
+        return refuse(c, "the stack has fallen or outgrown its initial number");
+    const __int64 life = min(__int64(before) * hp - self.residualDamage + c.args[0], __int64(self.origNumTroops) * hp);
+    // Rounding up once leaves no wound for whole creatures.
+    self.numTroops = 1 + int((life - 1) / hp);
+    self.residualDamage = int(__int64(self.numTroops) * hp - life);
+    woundSeen(self);
+    return number(c, self.numTroops - before);
+}
+
 int stackAffect(army& self, Call& c)
 {
     if (unsigned(c.args[0]) >= kNumSpellsAndCreatureEffects || c.args[1] < 1 || unsigned(c.args[2]) > eMasteryExpert)
@@ -861,6 +892,25 @@ int stackAffect(army& self, Call& c)
     if (!standing(self))
         return refuse(c, "the stack has fallen");
     self.SetSpellInfluence(c.args[0], c.args[1], TSkillMastery(c.args[2]), findHero(c.args[3]));
+    return Done;
+}
+
+int stackImbue(army& self, Call& c)
+{
+    const int spell = c.args[0], percent = c.args[3];
+    if ((spell != eSpellShield && spell != eSpellAirShield && spell != eSpellFireShield) || c.args[1] < 1 ||
+        unsigned(c.args[2]) > eMasteryExpert || percent < 0 || percent > 1000)
+        return fault(c, "one of the three shields needs a number of rounds, a rank from 0 to 3 and 0 to 1000 percent");
+    if (!standing(self))
+        return refuse(c, "the stack has fallen");
+    const bool fresh = !self.spellInfluence[spell];
+    self.SetSpellInfluence(spell, c.args[1], TSkillMastery(c.args[2]), NULL);
+    if (fresh && spell == eSpellShield)
+        self.shieldDamageFactor = percent / 100.0;
+    else if (fresh && spell == eSpellAirShield)
+        self.airShieldDamageFactor = percent / 100.0;
+    else if (fresh)
+        self.fire_shield_strength = percent / 100.0;
     return Done;
 }
 
@@ -987,12 +1037,69 @@ static bool lands(const army& caster, const army& target, SpellID spell, int ran
     return battle.SpellCastWorks(spell, side, &target, false, combatManager::eCasterCreature);
 }
 
+// The hex plus one that the next Quicksand or Land Mine has to take.
+static int s_trap;
+
+int trapHex() { return s_trap - 1; }
+
 int stackTrap(army& self, Call& c)
 {
     const int spell = c.args[0], hex = c.args[1];
     if (spell != eSpellQuicksand && spell != eSpellLandMine)
         return fault(c, "only Quicksand and Land Mine lie in hiding");
-    return layTrap(*gpCombatManager, &self, spell, hex, false) ? Done : refuse(c, "something is there");
+    combatManager& battle = *gpCombatManager;
+    if (!standing(self) || !combatManager::ValidHex(hex) || combatManager::InInvisibleColumn(hex) ||
+        (battle.cell[hex].attributes & 0x3F) || battle.cell[hex].HasArmy() || battle.cell[hex].iBodiesInHex)
+        return refuse(c, "something is there");
+    const int previous = s_trap, quick = gConfig.QuickCombat;
+    gConfig.QuickCombat = 1;
+    s_trap = hex + 1;
+    castAs(self, spell, hex, eMasteryExpert, 3, false);
+    s_trap = previous;
+    gConfig.QuickCombat = quick;
+    return Done;
+}
+
+// One spell of a rule at a time. A cast inside of it has a depth of its own.
+static const struct Blast* s_blast;
+struct Blast {
+    const Blast* outer;
+    int stack, spell, damage, depth;
+    bool spares;
+
+    Blast(int caster, int id, int amount, bool friends)
+        : outer(s_blast), stack(caster), spell(id), damage(amount), depth(CasterSide::depth() + 1), spares(friends)
+    {
+        s_blast = this;
+    }
+    ~Blast() { s_blast = outer; }
+    bool casts(int id) const { return id == spell && CasterSide::depth() == depth; }
+};
+
+int blastDamage(int spell, int usual)
+{
+    return s_blast && s_blast->casts(spell) ? s_blast->damage : usual;
+}
+
+int blastReaches(const army& target, int spell)
+{
+    const army* caster = s_blast && s_blast->spares && s_blast->casts(spell) ? findStack(s_blast->stack) : NULL;
+    return caster ? &target != caster && target.group != caster->get_controlling_side() : -1;
+}
+
+int stackBlast(army& self, Call& c)
+{
+    const int spell = c.args[0], hex = c.args[1], damage = c.args[2];
+    if (unsigned(spell) >= kNumSpells || !(akSpellTraits[spell].m_flags & SPELL_FLAG_DAMAGE) ||
+        spell == eSpellLandMine || spell == eSpellFireWall || damage < 1)
+        return fault(c, "expected a spell that deals damage at once, and how much");
+    if (!standing(self))
+        return refuse(c, "the stack has fallen");
+    if (!aimed(*gpCombatManager, self.get_controlling_side(), SpellID(spell), hex, eMasteryExpert, combatManager::eCasterCreature))
+        return refuse(c, "nothing there can be its target");
+    const Blast fixed(c.id, spell, damage, c.args[3] != 0);
+    castAs(self, spell, combatManager::ValidHex(hex) ? hex : combatManager::INVALID_HEX_INDEX, eMasteryExpert, 1, false);
+    return Done;
 }
 
 int stackCast(army& self, Call& c)
@@ -1065,7 +1172,7 @@ int stackSplash(army& self, Call& c)
     if (c.args[1] < 1)
         return fault(c, "a splash needs a positive base damage");
     i32 damage = 0, killed = 0;
-    self.DamageEnemy(target, &damage, &killed, c.args[2] != 0, true, NULL, NULL, c.args[1]);
+    self.DamageEnemy(target, &damage, &killed, c.args[2] != 0, true, NULL, c.args[1]);
     gpCombatManager->PowEffect(eSpellEffectNone, 1);
     gpCombatManager->damage_message(self.GetName(), self.numTroops, damage, target, killed);
     return Done;
@@ -1087,6 +1194,54 @@ int stackForecast(army& self, Call& c)
     const VolleyScope part(c.id, c.args[1], c.args[2]);
     return number(c, max(0, self.adjust_damage(target, self.ComputeBaseDamage(true), c.args[3] != 0, true,
                                                self.joustBonus, NULL)));
+}
+
+// The damage of a shot that a rule has fixed, 0 for any other.
+static int s_fixedShot;
+// The stack whose turn comes first may have fallen to such a shot.
+static bool s_bombarded;
+
+int fixedShot() { return s_fixedShot; }
+
+bool bombarded()
+{
+    const bool was = s_bombarded;
+    s_bombarded = false;
+    return was;
+}
+
+int stackBombard(army& self, Call& c)
+{
+    army* target = victim(self, c);
+    if (c.args[1] < 1)
+        return fault(c, "a shot needs a positive damage");
+    if (!target || !self.Is(creatureShootingArmy))
+        return refuse(c, "the stack cannot shoot at it");
+    combatManager& b = *gpCombatManager;
+    const ECombatSide group = b.currArmyGroup, control = b.currControl;
+    const int index = b.currArmyIndex, hex = b.giNextActionGridIndex, previous = s_fixedShot;
+    army* selector = b.m_selectorArmy;
+    const unsigned attempt = BattleStorage::serial();
+    b.giNextActionGridIndex = target->gridIndex;
+    b.currControl = self.get_controlling_side();
+    b.currArmyGroup = self.group;
+    b.currArmyIndex = self.index;
+    b.m_selectorArmy = &self;
+    self.groupToAttack = target->group;
+    self.indexToAttack = target->index;
+    self.targetCellIndex = target->gridIndex;
+    s_fixedShot = c.args[1];
+    self.openingShot(target);
+    s_fixedShot = previous;
+    if (BattleStorage::serial() != attempt)
+        return Done;
+    b.giNextActionGridIndex = hex;
+    b.currControl = control;
+    b.currArmyGroup = group;
+    b.currArmyIndex = index;
+    b.m_selectorArmy = selector;
+    s_bombarded = true;
+    return Done;
 }
 
 int stackVolley(army& self, Call& c)

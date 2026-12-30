@@ -123,7 +123,7 @@
         {"rule": "dragonheart_summons.courage", "when": {"number": "morale"}}
       ],
       "StackTurn": "dragonheart_summons.call",
-      "Damaging": {"rule": "responses.sidestep", "when": {"beside": true, "estimate": false}},
+      "Damaging": {"rule": "responses.sidestep", "priority": -16000, "when": {"beside": true, "estimate": false}},
       "Visiting": [
         {"rule": "visit_fates.sphinx", "priority": -1000},
         {"rule": "abyss.visit", "priority": -1000},

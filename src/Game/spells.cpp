@@ -2,16 +2,10 @@
 #include "era_rule_battle.h"
 #include "era_wog_text.h"
 #include "era_hooks.h"
-#include "era_mastery.h"
 #include "era_arcana.h"
 #include "era_relics.h"
 #include "era_hooks.h"
-#include "era_field_training.h"
-#include "era_hits.h"
-#include "era_engineering.h"
-#include "era_officers.h"
 #include "era_career.h"
-#include "era_damage.h"
 #include "era_field.h"
 #include "era_machines.h"
 #include "era_battle.h"
@@ -2445,7 +2439,8 @@ void combatManager::mark_berserk_area_effect(i32 target_hex, TSkillMastery maste
                                              std::vector<i32>& result)
 {
     static const i32 radius[kNumMasteries + 1] = { 0, 0, 1, 2 };
-    const i32 reach = Era::berserkReach(mastery, radius[mastery]);
+    const i32 reach = max(0, min(2, Era::spellExtent(Era::SpellNumberRadius, Heroes[currControl], eSpellBerserk,
+        radius[mastery], radius[mastery], 0, mastery, giNextAction == COMBAT_ACTION_CAST_SPELL)));
     i32 hex;
     tagPOINT center = hex_to_point(target_hex);
     tagPOINT point;
@@ -3677,9 +3672,7 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
                 .c_str(),
             true, false);
     }
-    army* elemental = AddArmy(currControl, iMonType, count, hex, creatureSummoned, 1);
-    if (Heroes[currControl] && giNextAction == COMBAT_ACTION_CAST_SPELL)
-        Era::elementalCalled(elemental, spell);
+    AddArmy(currControl, iMonType, count, hex, creatureSummoned, 1);
 }
 
 // Never called.
@@ -3890,7 +3883,6 @@ void combatManager::Resurrect(SpellID spell, i32 target_hex,
     if (casting_hero && !Era::plugins())
         hitPointsResurrected += casting_hero->GetHeroSpellBonus(
             spell, targetArmy->sMonInfo.level, hitPointsResurrected);
-    hitPointsResurrected = Era::officerQuantity(spell,hitPointsResurrected);
     bool temporary =
         spell == eSpellResurrection && mastery < eMasteryAdvanced;
     Resurrect(targetArmy, hitPointsResurrected, temporary);
@@ -3919,7 +3911,7 @@ i32 combatManager::ComputeSpellDamage(SpellID id, i32 power, i32 spell_level,
 {
     i32 damage = akSpellTraits[id].m_power_factor * power
         + akSpellTraits[id].m_mastery_bonus[spell_level];
-    damage = Era::officerQuantity(id,damage);
+    damage = Era::blastDamage(id, damage);
     damage = ModifySpellDamage(damage, id, casting_hero, affected_hero,
                                target_army, purpose);
     return damage;
@@ -3943,8 +3935,6 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
         const hero* wearer = Era::Cast::active(iSpellType) ? Era::Cast::source() : NULL;
         if (wearer && damage > 0 && giNextAction == COMBAT_ACTION_CAST_SPELL)
             damage = Era::spellDamage(*wearer, iSpellType, damage);
-        if (real)
-            damage = Era::wardImpact(*this, *targetArmy, iSpellType, damage);
         const i32 original = damage;
         damage = ::modify_spell_damage(damage, static_cast<SpellID>(iSpellType), targetArmy->armyType);
         damage = Era::spellShield(targetArmy, iSpellType, original, damage);
@@ -3953,7 +3943,6 @@ i32 combatManager::ModifySpellDamage(i32 base_damage, i32 iSpellType,
             u32(currArmyGroup) < 2 && u32(currArmyIndex) < MAX_COMBAT_ARMIES ?
             get_current_army() : NULL;
         damage = Era::damaging(source, *targetArmy, castingHero, iSpellType, original, damage, false, !real);
-        damage = Era::spellImpact(*this, *targetArmy, iSpellType, original, damage, real, castingHero);
         damage = ModifySpellDamageForSpells(damage, iSpellType, targetArmy);
         if (u32(iSpellType) < kNumSpells && (akSpellTraits[iSpellType].m_flags & SPELL_FLAG_DAMAGE))
             damage = Era::Rules::spell(*this, source ? NULL : castingHero, source, *targetArmy, damage, !real);
@@ -4338,7 +4327,13 @@ double combatManager::SpellCastWorkChance(SpellID spellId, i32 casting_side,
     }
     if (karma <= 0)
         chance = Era::resistanceSet(targetHero, casting_hero, chance);
-    chance = Era::spellGuard(*this, casting_side, target_army, spellId, chance, hostile);
+    if (Era::plugins()) {
+        // The rules think in whole percent. What they leave alone stays exact.
+        const i32 before = 100 - i32(chance * 100.0f + 0.5f);
+        const i32 failing = Era::failure(*target_army, spellId, before, casting_side == target_army->group);
+        if (failing != before)
+            chance = (100 - min(100, max(0, failing))) / 100.0f;
+    }
     return karma <= 0 && target_army->is_in_aura() ? static_cast<double>(chance) * 0.8f : chance;
 }
 
@@ -4347,9 +4342,9 @@ bool combatManager::SpellCastWorks(SpellID spellId, i32 casting_side,
                                    bool redirected,
                                    TSpellCasterType creature_spell) const
 {
-    const i32 fire = target_army ? Era::areaFire(target_army, spellId) : -1;
-    if (fire >= 0)
-        return fire > 0;
+    const i32 reached = target_army ? Era::blastReaches(*target_army, spellId) : -1;
+    if (reached >= 0)
+        return reached > 0;
     const i32 success = i32(SpellCastWorkChance(
         spellId, casting_side, target_army, redirected, true, creature_spell) * 100.0f);
     Era::noteSpellChance(*this, casting_side, target_army, spellId, success);
@@ -4547,7 +4542,7 @@ CSprite* combatManager::LoadSpellEffect(i32 effect)
             ResourceManager::Dispose(gCurLoadedSpellIcon);
         if (effect != eSpellEffectNone)
             gCurLoadedSpellIcon = ResourceManager::GetSprite(
-                Era::castSprite(akSpellEffectTraits[effect].m_name));
+                Era::spellPicture(effect, akSpellEffectTraits[effect].m_name));
         else
             gCurLoadedSpellIcon = NULL;
         gCurLoadedSpellEffect = effect;

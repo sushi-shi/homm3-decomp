@@ -8,29 +8,19 @@ struct message;
 
 namespace Era {
 
-struct BattleContext;
-struct BattleStack;
-void snapshotBattle(BattleContext& out, const combatManager& battle);
-// A prediction copy still supplies its stats but returns false and has
-// no generation. A corpse keeps its slot until another stack reuses it.
-bool snapshotStack(BattleStack& out, const army* stack);
-// Reacquire the same creature and spawn. The caller checks any required
-// owner, life, count, position and stat values before applying a change.
-army* resolveStack(const BattleStack& previous);
-
 // The rounds of a battle as the scripts count them: 0 is the first one, with
 // and without a tactics phase. The game's turn_number is 1 in that round after
 // a tactics phase and 0 without one.
 //
-//   no tactics   endTactics | first stack up | fieldVisible | 0 | 1 | 2 ...
-//   tactics      first stack up | fieldVisible | placement | endTactics | 0 | 1 ...
-//                                                                         ^ ResetRound
+//   no tactics   endTactics | first stack up | 0 | 1 | 2 ...
+//   tactics      first stack up | placement | endTactics | 0 | 1 ...
+//                                                          ^ ResetRound
 
 // The setup of a battle. Until round 0 the number is negative.
 void clearRounds();
 int roundNow();
 // OnAfterTacticsPhase. Without such a phase it comes before the first stack is chosen.
-void endTactics(combatManager& battle);
+void endTactics(combatManager& battle, bool placement);
 // Round 0. "turn" is the game's number for it.
 void firstRound(combatManager& battle, int turn);
 // The line of a new round in the log. The first round has one too if there is no placement.

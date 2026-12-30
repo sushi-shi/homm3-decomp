@@ -15,7 +15,6 @@
 #include "misc.h"
 #include "era.h"
 #include "era_career.h"
-#include "era_engineering.h"
 #include "era_sites.h"
 #include "era_landmarks.h"
 #include "era_skills.h"
@@ -71,47 +70,15 @@ army* resumeTurn(army* next)
     return stack;
 }
 
-FieldSkills::FieldSkills()
+// Without Tactics nobody arranges the troops before a battle.
+void forgetPlacement(hero* left,hero* right)
 {
-    owners[0]=owners[1]=NULL;
-    groups[0]=groups[1]=NULL;
-    memset(units,-1,sizeof(units));
-    memset(quantity,0,sizeof(quantity));
-}
-
-void FieldSkills::begin(hero* left,hero* right,armyGroup* attack,armyGroup* defense)
-{
-    if (replaceTactics()) {
-        if (left)
-            left->formation&=~hero::PlacementFormation;
-        if (right)
-            right->formation&=~hero::PlacementFormation;
-    }
-    if (plugins())
-        clearCare();
-    if (handles(onBattleTraining) || handles(onBattleReward))
-        battleOwners(left,right);
-    if (!handles(onBattleReward))
+    if (!replaceTactics())
         return;
-    owners[0]=left;
-    owners[1]=right;
-    groups[0]=attack;
-    groups[1]=defense;
-    for (int side=0; side<2; ++side) {
-        if (!owners[side])
-            continue;
-        if (groups[side])
-            for (int i=0; i<7; ++i) {
-                units[side][i]=groups[side]->armies[i];
-                quantity[side][i]=groups[side]->numTroops[i];
-            }
-    }
-}
-
-void FieldSkills::reward(hero* left,hero* right,int winner,bool human)
-{
-    hero* sides[2]={left,right};
-    spoils(sides,units,quantity,winner,human);
+    if (left)
+        left->formation&=~hero::PlacementFormation;
+    if (right)
+        right->formation&=~hero::PlacementFormation;
 }
 
 void clearResumedTurn()

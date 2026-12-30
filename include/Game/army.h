@@ -305,7 +305,7 @@ public:
     void changeForm(TCreatureType form, i32 count);
 
     void do_multi_head_attack(u32 attackMask, i32* damage, i32* killed,
-                              i32* fire_damage, const army* primary, i32* devoured = NULL,
+                              i32* fire_damage, const army* primary,
                               i32* landedBase = NULL);
 
 private:
@@ -317,7 +317,6 @@ public:
     void openingShot(army* target);
     // One more shot or blow of the ERA rules, without an order.
     void shootAt(army* target);
-    void strikeBack(army* target);
     void followUp(army* target);
     void AttackWall(i32 iTargetGridIndex);
     void Turn(bool play_animation);
@@ -420,7 +419,7 @@ public:
     bool ValidFlight(i32 destIndex, bool bLiteralTest) const;
     i32 ValidRange(i32 destIndex);
     i32 DamageEnemy(army* enemy, i32* iDamage, i32* iKilled,
-                    bool bIsShot, bool indirect = false, i32* devoured = NULL,
+                    bool bIsShot, bool indirect = false,
                     i32* landedBase = NULL, i32 base = 0);
     i32 Damage(i32 damage);
     i32 ComputeBaseDamage(bool simulate_only) const;
@@ -494,8 +493,6 @@ public:
     // NextArmy checks this before testing for incapacitation.
     bool was_reset_this_round() const { return reset_this_round; }
     // Reads the luck of the next attack and leaves none for the usual roll.
-    i32 takeLuck() { i32 luck = iLuck; iLuck = 0; return luck; }
-    bool hasLuck() const { return iLuck != 0; }
     void SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                  const town* ownerTown, const hero* otherHero,
                  const armyGroup* otherGroup, TSpecialTerrainType magicTerrain);

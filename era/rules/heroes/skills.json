@@ -171,7 +171,6 @@
     },
     "events": {
       "Configuring": "hero_talents.elementals",
-      "HeroNumber": {"rule": "hero_talents.gifts", "when": {"what": "officerGifts"}},
       "BattleStarted": "signature_spells.open",
       "StackTurn": "signature_spells.turn",
       "BattleEnded": "signature_spells.close",

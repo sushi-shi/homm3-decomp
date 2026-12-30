@@ -138,7 +138,7 @@ var("Game", "magicWeek", INT, "The week of magic that the advanced classes annou
 get("Game", "current", Ref("Player"), "The player whose turn it is.")
 get("Game", "fastBuilding", BOOL, "With WoG's trainer the towns of the player build as often as they like.")
 query("Game", "rankName", [("rank", INT)], TEXT, "What the game calls a rank 1 to 5 of a secondary skill.")
-get("Game", "network", BOOL, "Some of the players sit at other computers.")
+get("Game", "network", BOOL, "Some of the players sit at other computers. A question to one of them must not decide what happens in the game.")
 get("Game", "campaign", BOOL, "The scenario belongs to a campaign.")
 get("Game", "size", INT, "The side of the map in squares.")
 get("Game", "layers", INT, "1, or 2 with an underground.")
@@ -155,7 +155,6 @@ get("Game", "players", List(Ref("Player")), "The players still in the game, by c
 get("Game", "towns", List(Ref("Town")), "Every town, by number.")
 get("Game", "heroes", List(Ref("Hero")), "Every hero, also those in the pool, in prison and dead.")
 get("Game", "battle", Ref("Battle"), "The battle being fought.")
-get("Game", "online", BOOL, "The players sit at different computers. A question to one of them must not decide what happens in the game.")
 get("Game", "rules", Ref("Rules", always=True), "The switches and limits of the engine.")
 command("Game", "save", [("name", TEXT)],
         "Save the game under a name of letters, digits, spaces, - and _. A campaign adds its own ending to the name. "
@@ -392,6 +391,7 @@ get("Player", "present", BOOL, "A person plays this color at this computer.")
 get("Player", "alive", BOOL, "Still in the game.")
 get("Player", "team", INT, "Players of one team are allies.")
 get("Player", "towns", List(Ref("Town")), "The towns of this player.")
+get("Player", "selected", Ref("Hero"), "The hero whom the player moves.")
 get("Player", "heroes", List(Ref("Hero")), "The heroes of this player on the map.")
 get("Player", "allHeroes", List(Ref("Hero")), "Every hero of this player by number, also those inside a town.")
 get("Player", "tavern", List(Ref("Hero")), "The heroes in the taverns of this player.")
@@ -1074,6 +1074,9 @@ query("Battle", "mastery", [("side", INT), ("spell", INT), ("target", Ref("Stack
 command("Battle", "offerRematch", [],
         "Let the player fight this battle again from the window of its results. Only a handler of `BattleEnded` can "
         "offer it. Refused if no person at this computer took part or the battle is part of another one.")
+get("Battle", "arranged", BOOL, "The troops were arranged in a tactics phase, which has cost the spells on them a round.")
+query("Battle", "spent", [("side", INT)], BOOL, "The hero of a side has cast the spell of this round.")
+query("Battle", "wall", [("hex", INT)], INT, "The hex on which the Force Field that covers this hex was laid. Nothing without one.")
 get("Battle", "control", INT, "The side that gives the current order.")
 get("Battle", "active", Ref("Stack"), "The stack whose turn it is.")
 query("Battle", "hero", [("side", INT)], Ref("Hero"), "The hero of a side.")
@@ -1141,6 +1144,7 @@ get("Stack", "native", BOOL, "It fights on its home ground, which adds one to at
 get("Stack", "life", INT, "The health of all its creatures together.")
 var("Stack", "morale", INT, "-3 to 3. The game works it out again with the next turn of any stack, see `StackNumber`.")
 var("Stack", "luck", INT, "-3 to 3. Like the morale.")
+get("Stack", "rawLuck", INT, "Its luck without the limits of the game.")
 get("Stack", "mirror", INT, "The chance in percent that it throws an enemy's spell back.")
 get("Stack", "effects", List(INT), "The spells on it.")
 var("Stack", "count", INT, "How many creatures stand. Assignment accepts 1 to the initial number.")
@@ -1176,10 +1180,16 @@ command("Stack", "heal", [("amount", INT)], "Close the wound of its first creatu
 command("Stack", "raise", [("health", INT), ("lasting", BOOL)],
         "Heal it and bring back creatures up to its initial number, for this battle or for good. "
         "How many rose.", result=INT)
+command("Stack", "mend", [("health", INT)],
+        "Heal it and bring back creatures up to its initial number for good, without a picture or a word. How many rose.",
+        result=INT)
 command("Stack", "affect", [("spell", INT), ("rounds", INT), ("rank", INT), ("caster", Ref("Hero", optional=True))],
         "Put the effect of a spell on it, without a cast and without resistance. One of the map does nothing there, but "
         "its number shows it and nothing lifts it. "
         "A caster adds what a specialist's spell gains.")
+command("Stack", "imbue", [("spell", INT), ("rounds", INT), ("rank", INT), ("percent", INT)],
+        "As `affect`, with a share of its own for a Shield or an Air Shield, which let so much of the damage through, and "
+        "for a Fire Shield, which throws so much of it back. A stack that has the spell already keeps its old share.")
 command("Stack", "dispel", [("spell", INT)], "Take a spell off it. Refused if it has none.")
 command("Stack", "change", [("stat", INT), ("amount", INT), ("rounds", INT)],
         "Add to a stat of the catalog for some rounds, this one included, or for the battle with 0.")
@@ -1204,6 +1214,12 @@ query("Stack", "forecast", [("target", Ref("Stack")), ("count", INT), ("percent"
 command("Stack", "volley", [("target", Ref("Stack")), ("count", INT), ("percent", INT)],
         "A shot of `count` of its creatures at a percentage of their strength. It counts as an order, "
         "costs no ammunition and is never lucky.")
+command("Stack", "bombard", [("target", Ref("Stack")), ("damage", INT)],
+        "A shot that does just this much damage before the rules about blows. It is no order, costs no ammunition and is "
+        "never lucky.")
+command("Stack", "blast", [("spell", INT), ("hex", INT), ("damage", INT), ("spare", BOOL)],
+        "It casts a damaging spell that does just this much before resistances, outside its own turn. With `spare` the "
+        "spell reaches enemies alone, and all of them surely. Refused without a target.")
 command("Stack", "splash", [("target", Ref("Stack")), ("base", INT), ("ranged", BOOL)],
         "Its blow or shot reaches one more stack. The base damage gains and loses like any other.")
 get("Stack", "awaits", BOOL, "It is this stack's turn and the player at this computer is to give it an order.")

@@ -36,7 +36,6 @@ struct BankFormation {
     int defenders[armyGroup::ARMY_GROUP_SLOT_COUNT];
 };
 BankFormation& bankFormation(int kind);
-bool guardingBank();
 int bankHex(int side, int place, bool standard = false);
 // Startup overrides write the rows owned by the bank loader.
 type_creature_bank_traits& bankTraits(int kind);

@@ -83,12 +83,6 @@ end
 
 local gifts = Signature.gifts
 
-local function gift(e: E.HeroNumber, r: E.HeroNumberResult)
-    local hero = assert(e.hero)
-    local bonus = Signature.benefit(hero.specialty, hero.specialtySubject, math.max(1, hero.level))
-    if bonus and bonus.kind == "commander" then r.value = bit32.bor(r.value, bonus.mask) end
-end
-
 local function bonusText(bonus: Signature.Bonus): string?
     local words = T.specialization
     if bonus.kind == "opening" then
@@ -135,5 +129,5 @@ end
 
 return table.freeze({
     elementals = elementals, growth = growth, hardened = hardened, troops = troops,
-    gifts = gift, describe = describe,
+    describe = describe,
 })

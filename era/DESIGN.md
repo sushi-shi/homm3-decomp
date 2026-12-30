@@ -124,8 +124,8 @@ cannot change anything.
 | `HeroNumber` | Forty-two numbers of a hero, from movement to necromancy |
 | `TownNumber` | Income, growth, worth of a conquest |
 | `ObjectNumber` | The yield of a mine, the growth of a band, whether it flees or joins |
-| `StackNumber` | Sixteen numbers of a stack, from its morale to its resistance |
-| `SpellNumber` | Cost, damage and extent of a spell, and what it summons |
+| `StackNumber` | Nineteen numbers of a stack, from its morale and luck to its resistance |
+| `SpellNumber` | Cost, damage, extent and duration of a spell, what it summons, and whether a hero can cast it now |
 | `TroopStats` | What a hero makes of a kind of creature |
 
 | Fights | When |
@@ -155,6 +155,8 @@ cannot change anything.
 | `Regenerating` | The first creature of a stack gets health back as its turn begins |
 | `TroopsLost` | Creatures of a stack have died |
 | `SpellReaches` | An enemy's spell is about to strike the stack it was aimed at |
+| `SpellTook`, `SpellLeft` | A spell lies on a stack from now on, or is about to leave it |
+| `SpellPicture` | *Asks* for the picture of a spell that is being cast |
 | `SpellCast` | A spell has been cast |
 | `BattleEnded` | The battle is decided, the survivors still stand |
 

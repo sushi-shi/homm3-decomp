@@ -65,101 +65,13 @@ local function ray(h: E.Adventurer)
     return {base = 1 + 4 * h.primary[2], multiplier = times}
 end
 
--- Each living enemy stack gets one ticket, except for siege units and
--- the unused elemental slot. The whole volley shares the first target.
-local function openingTarget(e: E.BattleTraining): number
-    local tickets: {number} = {}
-    for slot = 0, #e.foes - 1 do
-        local foe = e.foes[slot]
-        if foe.count > 0 and foe.unit ~= C.creature.notUsed3 and not A.siegeUnit(foe.unit) then
-            table.insert(tickets, slot)
-        end
-    end
-    if #tickets == 0 then return -1 end
-    return tickets[1 + G.roll(0, #tickets - 1)]
-end
-
-local function opening(e: E.BattleTraining, r: E.BattleTrainingResult)
-    local order = r.order
-    if e.phase == "shot" then
-        if r.volleyMin <= r.volleyMax then order.roll = G.roll(r.volleyMin, r.volleyMax) end
-        return
-    end
-    local guarded = e.enemy and e.other.worn[C.item.emblemOfCognizance]
-    if e.phase == "volley" then
-        if guarded or r.volleyMax == 0 or r.volleyMin > r.volleyMax then return end
-        for slot = 0, #e.army - 1 do
-            local source = e.army[slot]
-            if source.unit ~= C.creature.ballista or source.count == 0 then continue end
-            order.target = openingTarget(e)
-            if order.target < 0 then return end
-            order.enabled = true
-            order.shooter = slot
-            order.shots = if e.leader.worn[C.item.goldTowerArrow] then 2 else 1
-            order.permanent = true
-            return
-        end
-    elseif e.phase == "ray" and r.boltTimes > 0 then
-        order.enabled = true
-        order.blocked = guarded
-        if guarded then return end
-        -- Eagle Eye rolls its power even when no eligible target remains.
-        order.roll = G.roll(0, 49)
-        order.target = openingTarget(e)
-        order.cue.sound = "mag_ray.wav"
-        order.cue.effect = 49
-        order.cue.delay = 100
-    end
-end
-
-local function training(e: E.BattleTraining, r: E.BattleTrainingResult)
-    if e.phase ~= "prepare" then
-        opening(e, r)
-        return
-    end
-    local h = e.leader
-    local w, item = h.worn, C.item
-    local plan = M.output(h, e.plan)
-    r.shots = plan.shots
-    r.efficiency = plan.efficiency
-    if h.career.skills[C.skill.artillery] > 0 and w[item.ballista] and not G.enabled("opening_artillery") then
-        local shots = volley(h, r.efficiency, e.specialtyKind, e.specialtySubject)
-        r.volleyMin = math.min(1000000, shots.low)
-        r.volleyMax = math.min(1000000, shots.high)
-    end
-    if h.career.skills[C.skill.eagleEye] > 0 then
-        local magic = ray(h)
-        r.boltBase = magic.base
-        r.boltTimes = magic.multiplier
-    end
-    r.omen = A.omen(h)
-    if grandmage(h) and G.roll(0, 10) <= 3 + point(w[item.charmOfMana])
-        + 2 * point(w[item.talismanOfMana]) + 3 * point(w[item.wizardsWell]) then
-        local id = G.roll(15, 23)
-        if e.known[id] then
-            r.foresight.spell = id
-            r.foresight.power = G.roll(10, 100) + 40 * (point(w[item.mysticOrbOfMana]) + point(w[item.wizardsWell]))
-        end
-    end
-end
-
--- Damage events list physical artifact slots. Convert them to the same
--- membership flags the hero sheet and spell book use, including empty slot 0.
-local function spellLeader(team: E.DamageTeam): E.Adventurer
-    local leader = team.leader
-    local worn: {boolean} = table.create(170, false)
-    worn[0] = false
-    for slot = 0, #leader.worn - 1 do
-        local id = leader.worn[slot]
-        if id >= 0 and id <= 170 then worn[id] = true end
-    end
-    return {
-        hero = leader.hero, level = leader.level, specialty = leader.specialty,
-        spellSpecialty = leader.spellSpecialty, human = team.human,
-        career = team.career, worn = worn, victories = team.victories,
-        discoveries = team.discoveries, profession = 0, commander = 0, kills = 0,
-        primary = {[0] = 0, 0, 0, 0}, points = {[0] = 0, 0, 0},
-    }
+-- The schools that a magical ground strengthens.
+local grounds = {
+    [C.ground.magicPlains] = 15, [C.ground.lucidPools] = 4, [C.ground.fieryFields] = 2, [C.ground.rocklands] = 8,
+    [C.ground.magicClouds] = 1,
+}
+local function ground(id: number): number
+    return grounds[id] or 0
 end
 
 -- Magic Arrow uses Earth for bonuses tied to one school, but its best
@@ -360,7 +272,7 @@ end
 
 return table.freeze({
     skillAt = skillAt, thresholds = thresholds, officer = officer, bolt = bolt, grandmage = grandmage,
-    fortune = fortune, volley = volley, ray = ray, training = training, spellLeader = spellLeader,
+    fortune = fortune, volley = volley, ray = ray, ground = ground,
     school = school, schoolSkill = schoolSkill, orb = orb, bestSchool = bestSchool, share = share,
     critical = critical, physicalCritical = physicalCritical, piercing = piercing, potential = potential,
     strength = strength, specialtyEffect = specialtyEffect,
