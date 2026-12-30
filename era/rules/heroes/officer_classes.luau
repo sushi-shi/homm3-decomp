@@ -40,7 +40,7 @@ local function about(path: number, former: number)
     end
     local values = Officers.preview(path)
     Layout.popup("com_class.txt", 275, 1, {
-        Roles.abilities[path],
+        Roles.details[path],
         Roles.numbers(values, 0) .. "Resist " .. tostring(values[9]) .. "%",
         Roles.numbers(values, 4) .. "Protection " .. tostring(values[10]) .. "%",
         Roles.names[path],
@@ -122,7 +122,7 @@ local function listed(places: {Place}, first: boolean, offered: (number) -> bool
         if first then Secrets.clicked(path) end
         if not offered(path) then
             ui:message(words.locked())
-        elseif ui:ask(Roles.names[path] .. "\n\n" .. Roles.abilities[path] .. "\n\n" .. words.classQuestion()) then
+        elseif ui:ask(Roles.names[path] .. "\n\n" .. Roles.details[path] .. "\n\n" .. words.classQuestion()) then
             return path
         end
     end

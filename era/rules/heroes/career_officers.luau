@@ -159,6 +159,12 @@ local function sheet(o: Records.Officer, npc: Commanders.Commander, attack: numb
     r.low = if bit32.btest(npc.abilities, 4) then r.high else r.high // 2
     r.speed = math.clamp(A.percent(r.speed, v[4]) + o.constant, 1, 99)
     r.resistance = Roles.protection(o, resistance)
+    if Roles.shoots(o.path) then
+        -- A Sniper has one shot in each round.
+        r.ranged, r.shots = true, if o.path == 12 then 1 else 24
+    elseif o.path == 9 then
+        r.ranged = false
+    end
 end
 
 -- What the class changes before the creature is put on the field. The
