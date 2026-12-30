@@ -18,6 +18,12 @@ local function prepare(e: E.HeroFights, _: E.HeroFightsResult)
     local hero = e.hero
     die:set(hero, 0)
     if not wandering(e.object) or e.enemy then return end
+    -- Before a fight with a wandering band the game seeds its random numbers
+    -- from the band's square alone, and this is the first draw after that.
+    -- So a square always gives the same die, also on another day or to
+    -- another hero. The script of the mod reads as if it wanted a fresh draw
+    -- for every battle. Decided 2026-12-30: it stays as the game seeds it.
+    -- For a fresh draw, mix the day and the hero into the die here.
     local roll = G.roll(0, 9)
     die:set(hero, roll)
     karma:set(hero, math.min(2147483647, math.max(1, karma:get(hero)) + (if roll == 0 then 0 else 1)))
