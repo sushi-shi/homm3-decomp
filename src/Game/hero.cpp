@@ -19,6 +19,7 @@
 #include "hero.h"
 
 #include "advmgr.h"
+#include "artifactpicture.h"
 #include "adventuremapwindow.h"
 #include "army.h"
 #include "armyshortcuts.h"
@@ -2119,18 +2120,16 @@ static TSecondarySkill get_skill_award(const hero* current_hero,
     return eSecSkillNone;
 }
 
-void update_artifact_slot(i32 id, TArtifact artifact)
+void update_artifact_slot(i32 id, const type_artifact& artifact)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = id;
-    if (artifact == eArtifactNone) {
+    if (artifact.type == eArtifactNone) {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     } else {
-        msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.extra = artifact;
-        heroWin->BroadcastMessage(msg);
+        SetArtifactIcon(*heroWin, id, artifact);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     }
@@ -2139,8 +2138,8 @@ void update_artifact_slot(i32 id, TArtifact artifact)
 
 void THeroScreenWindow::update_slot(TArtifactSlot slot)
 {
-    TArtifact artifact = gpHVHero->get_artifact(slot).type;
-    if (artifact == eArtifactNone) {
+    type_artifact artifact = gpHVHero->get_artifact(slot);
+    if (artifact.type == eArtifactNone) {
         i32 slotType = akArtifactSlotTraits[slot].m_type;
         u32 remaining = gpHVHero->getLockedSlotCount(slotType);
         if (remaining > 0) {
@@ -2152,7 +2151,7 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
                 if (!slots[i])
                     continue;
                 if (i == slot) {
-                    artifact = TArtifact(ARTIFACT_LOCKED_FRAME);
+                    artifact.type = TArtifact(ARTIFACT_LOCKED_FRAME);
                     break;
                 }
                 if (gpHVHero->get_artifact(TArtifactSlot(i)).type == eArtifactNone
@@ -2184,7 +2183,7 @@ void THeroScreenWindow::update_all_slots()
 void UpdateBackpackItem(i32 i)
 {
     update_artifact_slot(i + THeroScreenWindow::BACKPACK_SLOT_0_ID,
-                       gpHVHero->get_backpack(i).type);
+                         gpHVHero->get_backpack(i));
 }
 
 void UpdateBackpack()
@@ -2502,9 +2501,7 @@ static void handle_artifact_click(i32 code, u8 right_mouse)
                 gpHVHero->UpdateStats();
                 heroWin->update_all_slots();
                 heroWin->DrawWindow(true);
-                gpMouseManager->SetPointer(
-                    holding_artifact.type,
-                    mouseManager::ARTIFACT_SET);
+                SetArtifactPointer(holding_artifact);
             }
         }
     } else if (!right_mouse && gpHVHero->canReplaceArtifactInSlot(
@@ -2530,9 +2527,7 @@ static void handle_artifact_click(i32 code, u8 right_mouse)
             holding_artifact = old_artifact;
             heroWin->update_all_slots();
             heroWin->DrawWindow(true);
-            gpMouseManager->SetPointer(
-                holding_artifact.type,
-                mouseManager::ARTIFACT_SET);
+            SetArtifactPointer(holding_artifact);
         }
     }
 }
@@ -2905,9 +2900,7 @@ static void handle_backpack_click(i32 code, u8 right_mouse)
             UpdateBackpack();
             heroWin->update_all_slots();
             heroWin->DrawWindow(true);
-            gpMouseManager->SetPointer(
-                holding_artifact.type,
-                mouseManager::ARTIFACT_SET);
+            SetArtifactPointer(holding_artifact);
         }
     } else if (!right_mouse) {
         if (!gpHVHero->add_to_backpack(
@@ -3041,7 +3034,7 @@ void THeroScreenWindow::OpenBackpackWindow()
         }
         holding_artifact = item;
         gpHVHero->remove_backpack_artifact(static_cast<i16>(place));
-        gpMouseManager->SetPointer(holding_artifact.type, mouseManager::ARTIFACT_SET);
+        SetArtifactPointer(holding_artifact);
         break;
     }
     gpHVHero->compact_backpack();

@@ -2,6 +2,7 @@
 #include "game.h"
 #include "sacrifice_window.h"
 
+#include "artifactpicture.h"
 #include "border.h"
 #include "button.h"
 #include "creaturetype.h"
@@ -693,7 +694,7 @@ static void update_artifact_widget(iconWidget* slot_widget, type_artifact artifa
         slot_widget->set_visible(false);
         slot_widget->set_help_text(NULL, NULL, true);
     } else {
-        slot_widget->SetIconFrame(artifact.type);
+        SetArtifactIcon(*slot_widget, artifact);
         slot_widget->set_visible(true);
         slot_widget->set_help_text(
             akArtifactTraits[artifact.type].m_name, NULL, true);
@@ -731,7 +732,8 @@ void type_sacrifice_window::update_slot(TArtifactSlot slot)
         update_artifact_widget(slot_back_widgets[slot], artifact);
 
         slot_widgets[slot]->set_visible(true);
-        slot_widgets[slot]->SetIconFrame(ARTIFACT_HIGHLIGHT_FRAME);
+        SetArtifactIcon(*slot_widgets[slot],
+                        TArtifact(ARTIFACT_HIGHLIGHT_FRAME));
         slot_widgets[slot]->set_help_text(
             slot_back_widgets[slot]->get_help_text(), NULL, true);
     } else {
@@ -906,8 +908,7 @@ void type_sacrifice_window::pick_up_artifact(
     }
     update_offering(current_artifact_widget, current_artifact_value,
                     holding_artifact);
-    gpMouseManager->SetPointer(holding_artifact.type,
-                               mouseManager::ARTIFACT_SET);
+    SetArtifactPointer(holding_artifact);
     update_all_slots();
     DrawWindow(true);
 }

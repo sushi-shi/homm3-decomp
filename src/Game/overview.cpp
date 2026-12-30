@@ -7,6 +7,7 @@
 
 #include "advmgr.h"
 #include "army.h"
+#include "artifactpicture.h"
 #include "border.h"
 #include "button.h"
 #include "creaturegenerator.h"
@@ -696,11 +697,12 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                     artifact = currHero->get_backpack(
                         (g_overviewBackpackStarts[iHero] + item)
                             % backpackCount);
+                    const TArtifactPicture picture = GetArtifactPicture(artifact);
                     iconWidgetDynamic[row * g_rowSlots + curIcon] = new iconWidget(
                         item * 48 + 316, row * g_rowHeight + 90,
                         ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
                         rowWidgetId + item + OVERVIEW_HERO_BACKPACK_FIRST_ID,
-                        "artifact.def", artifact.type);
+                        picture.m_sprite, picture.m_frame);
                     if (!iconWidgetDynamic[row * g_rowSlots + curIcon])
                         MemError();
                     overWin->AddWidget(
@@ -746,11 +748,12 @@ void game::SetupDynamicStuff(i32 bUpdate, i32 bForceUpdate)
                                 * (kNumRoEArtifactSlots / 2) + item)
                             % kNumRoEArtifactSlots;
                     artifact = currHero->get_artifact(TArtifactSlot(artifactSlot));
+                    const TArtifactPicture picture = GetArtifactPicture(artifact);
                     (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
                         item * 48 + 292, row * g_rowHeight + 90,
                         ARTIFACT_ICON_SIZE, ARTIFACT_ICON_SIZE,
                         rowWidgetId + item + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
-                        "artifact.def", artifact.type);
+                        picture.m_sprite, picture.m_frame);
                     if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
                         MemError();
                     overWin->AddWidget(
@@ -1145,17 +1148,13 @@ static void UpdateBackpack(i32 iSlot)
     hero* currHero = gpGame->GetHero(g_overviewHeroesIds[heroNumber]);
     i32 backpackCount = currHero->get_last_backpack_index() + 1;
     type_artifact artifact;
-    message msg;
-
-    msg.id = MESSAGE_WIDGET;
-    msg.codeX = widget::WIDGET_SET_ICON_FRAME;
 
     while (i < g_backpackSlotsShown && i < backpackCount) {
-        msg.codeY = iSlotOff + i + OVERVIEW_HERO_BACKPACK_FIRST_ID;
         artifact = currHero->get_backpack(
             (g_overviewBackpackStarts[heroNumber] + i) % backpackCount);
-        msg.extra = artifact.type;
-        overWin->BroadcastMessage(msg);
+        SetArtifactIcon(*overWin,
+                        iSlotOff + i + OVERVIEW_HERO_BACKPACK_FIRST_ID,
+                        artifact);
 
         if (artifact.type == eArtifactNone)
             overWin->WidgetClearStatus(

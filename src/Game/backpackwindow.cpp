@@ -10,6 +10,7 @@
 
 #include "advmgr_popup.h"
 #include "armygrp.h"
+#include "artifactpicture.h"
 #include "border.h"
 #include "button.h"
 #include "dialogbox.h"
@@ -113,9 +114,10 @@ TBackpackWindow::TBackpackWindow(i32 x, i32 y, hero& owner, bool dropShadow,
         const type_artifact& item = owner.get_backpack(place);
         if (item.type == eArtifactNone)
             continue;
+        const TArtifactPicture picture = GetArtifactPicture(item);
         iconWidget* icon = new iconWidget(
             20 + column * kBackpackPitch, 51 + row * kBackpackPitch, 44, 44,
-            BACKPACK_ITEM_0_ID + place, "artifact.def", item.type);
+            BACKPACK_ITEM_0_ID + place, picture.m_sprite, picture.m_frame);
         icon->set_help_text(GetItemName(item).c_str(), NULL, true);
         AddToWindow(*this, icon);
     }
@@ -235,10 +237,11 @@ TArtifactPicker::TArtifactPicker(i32 x, i32 y, i32 width, i32 height, hero& owne
             kPickerMargin + column * kPickerPitch, kPickerMargin + row * kPickerPitch,
             kPickerPitch, kPickerPitch, BACKPACK_PLACE_0_ID + i, "artslot.pcx",
             widget::BITMAP_BORDER));
+        const TArtifactPicture picture = GetArtifactPicture(items[i].item);
         AddToWindow(*this, new iconWidget(
             kPickerMargin + 2 + column * kPickerPitch,
             kPickerMargin + 1 + row * kPickerPitch, 44, 44, BACKPACK_ITEM_0_ID + i,
-            "artifact.def", items[i].item.type));
+            picture.m_sprite, picture.m_frame));
     }
 }
 

@@ -1900,6 +1900,16 @@ CSprite* ResourceManager::GetSprite(const char* name)
     return sprite;
 }
 
+void ResourceManager::AddSprite(CSprite* sprite)
+{
+    add_to_cache(sprite);
+}
+
+bool ResourceManager::IsCached(const char* name)
+{
+    return g_resourceCacheMap.find(name) != g_resourceCacheMap.end();
+}
+
 void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
 {
     Bitmap816* source = GetBitmap816(resName);

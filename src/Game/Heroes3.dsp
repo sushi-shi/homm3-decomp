@@ -106,6 +106,10 @@ SOURCE=.\artifact.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\artifactpicture.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\basemgr.cpp
 # End Source File
 # Begin Source File
@@ -800,6 +804,10 @@ SOURCE=..\..\include\Game\array.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\artifact.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\artifactpicture.h
 # End Source File
 # Begin Source File
 
