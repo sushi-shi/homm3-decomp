@@ -2188,7 +2188,7 @@ void advManager::DoEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
 static void resourceNotice(advManager& manager, i32 type, i32 amount)
 {
     char prompt[200];
-    strcpy(prompt, type == 7 ? "Mithril" : gResourceNames[type]);
+    strcpy(prompt, type == Era::CatalogResourceMithril ? "Mithril" : gResourceNames[type]);
     prompt[0] = tolower(prompt[0]);
     sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT], prompt);
     manager.BVResMsg(gText, type, amount);
@@ -4028,7 +4028,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case SIGN:
         if (!human_player)
             break;
-        if (cell->extraInfo != -1)
+        if (cell->extraInfo != Era::CatalogIdNone)
             NormalDialog(Era::signLine(*cell,point), NORMAL_DIALOG_DEFAULT);
         break;
     case SIREN:

@@ -18,6 +18,7 @@
 #include "savegame.h"
 #include "mapcell.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_none.h"
 #include "era_maps.h"
 #include "era_cells.h"
@@ -378,7 +379,7 @@ bool wogMap(int version)
 int versionFrame(int version, const CSprite* icons)
 {
     if (!wogMap(version))
-        return -1;
+        return CatalogFrameNone;
     return icons->HasFrame(0, kNumGameVersions) ? kNumGameVersions : GAME_VERSION_SOD;
 }
 

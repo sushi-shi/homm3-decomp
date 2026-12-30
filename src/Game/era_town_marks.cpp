@@ -13,6 +13,7 @@
 #include "widget.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_repairs.h"
 #include "era_town_marks.h"
 
@@ -84,7 +85,7 @@ void setMark(iconWidget& mark, int id)
 int townInList(const playerData* player, int slot)
 {
     return player && slot >= 0 && slot < player->numTowns && slot < playerData::TOWN_SLOT_COUNT
-        ? player->towns[slot] : -1;
+        ? player->towns[slot] : CatalogIdNone;
 }
 
 void refresh(const heroWindow& window, const widget& mark)
@@ -109,7 +110,7 @@ iconWidget* mapMark(TAdventureMapWindow& window, int which)
     const playerData* player = gpGame->GetLocalPlayer();
     const bool shown = buildingHints() && player && !gbAllBlack && player->color == giCurPlayer;
     setMark(*mark, shown && window.topTown + which < player->numTowns ?
-                   listedTown(player, window.topTown + which) : -1);
+                   listedTown(player, window.topTown + which) : CatalogIdNone);
     return mark;
 }
 
@@ -149,8 +150,8 @@ void markScreenTowns(TTownScreenWindow& window)
             mark->y = picture->y + (row ? 15 : 48);
         }
         const town* shown = gpTownManager->currTown;
-        setMark(*mark, !picture ? -1 : row ? townInList(gpGame->GetLocalPlayer(), window.topTown + i)
-                                           : shown ? shown->id : -1);
+        setMark(*mark, !picture ? CatalogIdNone : row ? townInList(gpGame->GetLocalPlayer(), window.topTown + i)
+                                           : shown ? shown->id : CatalogIdNone);
     }
 }
 
@@ -164,7 +165,7 @@ void markOverviewTowns(heroWindow& window, int top)
         const int first = OVERVIEW_ROW_FIRST_ID + row * OVERVIEW_ROW_STRIDE;
         iconWidget* mark = findMark(window, FirstMark + row);
         const widget* picture = window.GetWidget(first + OVERVIEW_TOWN_PORTRAIT_ID);
-        const int id = top < 0 ? -1 : townInList(player, top + row);
+        const int id = top < 0 ? CatalogIdNone : townInList(player, top + row);
         if (id < 0 || !picture || !(picture->status & widget::WIDGET_DRAWN)) {
             if (mark)
                 mark->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);

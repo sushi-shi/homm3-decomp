@@ -55,13 +55,13 @@ static void keepSpecialties()
     s_kept = true;
     memcpy(s_original,g_heroSpecificAbilitiesImp,sizeof(s_original));
     for (int id=0; id<kNumHeroes; ++id)
-        s_pictures[id] = -1;
+        s_pictures[id] = CatalogSpecialtyPictureNone;
 }
 
 static bool allowed(int kind, int subject, int other, int into)
 {
     switch (kind) {
-    case -1: return true;
+    case CatalogSpecialtyNone: return true;
     case eHeroAbilitySecondarySkill: return unsigned(subject) < kNumSecSkills;
     case eHeroAbilityCreature:
     case eHeroAbilityCreatureUniversal: return subject == eCreatureBallista || unitAvailable(subject);

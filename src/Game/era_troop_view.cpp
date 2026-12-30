@@ -34,7 +34,7 @@ static bool identify(const CreatureSubject& subject, int& creature, int& count, 
 {
     creature = subject.unit;
     count = 1;
-    troop = stack = -1;
+    troop = stack = CatalogIdNone;
     if (subject.fighter) {
         creature = subject.fighter->armyType;
         count = subject.fighter->numTroops;
@@ -174,7 +174,7 @@ bool dismissing(const armyGroup& group, int slot)
 }
 
 StackSelection::StackSelection(const armyGroup* group, int slot)
-    : m_group(group), m_slot(slot), m_place(-1), m_owner(NO_PLAYER), m_generation(0),
+    : m_group(group), m_slot(slot), m_place(CatalogIdNone), m_owner(NO_PLAYER), m_generation(0),
       m_unit(eCreatureNone), m_count(0)
 {
     if (!group || unsigned(slot) >= armyGroup::ARMY_GROUP_SLOT_COUNT || !plugins())

@@ -2175,7 +2175,7 @@ static void putObstacle(combatManager& battle, const combatManager::TObstacleInf
     new_obstacle.sprite = ResourceManager::GetSprite(shape->FileName);
     new_obstacle.info = shape;
     new_obstacle.grid_index = static_cast<u8>(hex);
-    new_obstacle.owner = -1;
+    new_obstacle.owner = Era::CatalogSideNone;
     new_obstacle.is_visible = true;
     new_obstacle.damage = 0;
     new_obstacle.duration = 0;

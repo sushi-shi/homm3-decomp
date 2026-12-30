@@ -27,6 +27,7 @@
 #include "town.h"
 #include "viewarmywindow.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_none.h"
 #include "era_balance.h"
 #include "era_help_objects.h"
@@ -80,8 +81,8 @@ void listCreatures(std::vector<HelpObject>& list)
     for (int id = 0; id < kNumCreatureAndSiegeWeaponTypes; ++id) {
         const TCreatureTypeTraits& kind = akCreatureTypeTraits[id];
         // Four places in the table that the game never filled.
-        if (!*text(kind.m_name) || id == 122 || id == 124 ||
-            id == 126 || id == 128)
+        if (!*text(kind.m_name) || id == CatalogCreatureNotUsed1 || id == CatalogCreatureNotUsed2 ||
+            id == CatalogCreatureNotUsed3 || id == CatalogCreatureNotUsed4)
             continue;
         HelpObject made = object(id, kind.m_name, "TwCrPort.def", id + CREATURE_PORTRAIT_FIRST_FRAME);
         made.town = kind.townType;
@@ -234,7 +235,7 @@ struct Card {
     const char* sprite;
     int frame;
 
-    Card() : table(HelpNoTable), id(-1), portrait(NULL), sprite(NULL), frame(0) {}
+    Card() : table(HelpNoTable), id(CatalogIdNone), portrait(NULL), sprite(NULL), frame(0) {}
 
     void stat(const char* name, const std::string& value) { stats.push_back(std::make_pair(name, value)); }
     void row(const char* name, const std::string& value)

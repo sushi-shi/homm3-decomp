@@ -3,6 +3,7 @@
 
 #include "armygrp.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_none.h"
 #include "era_actor.h"
 
@@ -136,7 +137,7 @@ public:
     // An army of the encounter that is under way, none outside of one.
     static armyGroup* army(int side);
     // Its handle for the rules.
-    static int troops(int side) { return s_current ? s_current->handle(side) : -1; }
+    static int troops(int side) { return s_current ? s_current->handle(side) : CatalogIdNone; }
     // A hero who exists for this battle only: who leads a band, or fights in
     // the place of another. Their handles follow those of the map's heroes.
     static hero* standIn(int side);
@@ -166,7 +167,7 @@ struct ScreenPlace {
     const hero* who;
     const town* where;
     ScreenPlace(int screen, int item, int slot = NoRow)
-        : screen(screen), item(item), slot(slot), id(-1), amount(0), button(""), who(NULL), where(NULL) {}
+        : screen(screen), item(item), slot(slot), id(CatalogIdNone), amount(0), button(""), who(NULL), where(NULL) {}
 };
 // The player leaves the town screen, which is still there.
 void townScreenClosed(const town* site);
@@ -177,7 +178,7 @@ bool homeFight();
 bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_point* at);
 bool keyPressed(const ScreenPlace& place, int key, int modifiers);
 // A number that depends on a hero, see `heroNumber` in era/schema.py.
-int heroNumber(int what, const hero* who, int value, int base = 0, int id = -1, int amount = 1);
+int heroNumber(int what, const hero* who, int value, int base = 0, int id = CatalogIdNone, int amount = 1);
 // What fights beside the troops of a hero is worth to the computer, 0 for
 // nobody. Such a hero defends a town without any troops.
 int companyWorth(int hero);

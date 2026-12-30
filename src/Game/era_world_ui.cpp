@@ -413,7 +413,7 @@ int uiBattery(Call& c)
     enum { NoBattery = 128 };
     SYSTEM_POWER_STATUS power;
     const bool known = GetSystemPowerStatus(&power) && power.BatteryLifePercent <= 100 && !(power.BatteryFlag & NoBattery);
-    return number(c, known ? power.BatteryLifePercent : -1);
+    return number(c, known ? power.BatteryLifePercent : CatalogChargeNone);
 }
 
 int uiPressed(Call& c)
@@ -871,7 +871,7 @@ public:
         item->width = w;
         item->height = h;
         item->color = font::PRIMARY;
-        item->letters = 2;
+        item->letters = CatalogTextSizeMedium;
         item->clickable = type == WindowItem::Label || type == WindowItem::Button || type == WindowItem::List;
         item->visible = item->enabled = true;
         item->inspectable = false;
@@ -919,7 +919,7 @@ public:
         bar->SetResolution(item.highestTop() + 1);
         bar->set_visible(item.visible && item.highestTop() > 0);
         if (item.marked > int(item.rows.size()))
-            item.marked = 0;
+            item.marked = CatalogRowNone;
         scroll(item, item.top);
         bar->SetState(item.top);
     }
@@ -1177,7 +1177,7 @@ int uiLayout(Call& c)
 int windowPart(ScriptWindow& self, Call& c)
 {
     WindowItem* item = self.laidOut(c.args[0]);
-    return handle(c, item ? self.serial * ItemBase + item->number : -1);
+    return handle(c, item ? self.serial * ItemBase + item->number : CatalogIdNone);
 }
 
 int windowRight(ScriptWindow& self, Call& c) { return number(c, self.rightClicked()); }
@@ -1589,7 +1589,7 @@ int itemSize(WindowItem& self, Call& c)
 int itemSizeSet(WindowItem& self, Call& c)
 {
     textWidget* text = textOf(self);
-    if (!text || c.args[0] < 1 || c.args[0] > int(sizeof(s_letters) / sizeof(s_letters[0])))
+    if (!text || c.args[0] < CatalogTextSizeSmall || c.args[0] > int(sizeof(s_letters) / sizeof(s_letters[0])))
         return fault(c, "a text has the size 1 to 3");
     self.letters = c.args[0];
     font* before = text->Font;

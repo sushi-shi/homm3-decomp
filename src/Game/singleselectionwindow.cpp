@@ -1972,7 +1972,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(i32 gameMode)
     if (Era::installed())
         Widgets.push_back(new textButton(
             622, 105, 128, 20, ACTIVE_RULES_ID, "gspbut2.def", Era::ruleBookTitle(),
-            "smalfont.fnt", button::eButtonNormal, button::eButtonSelected, false, 0, widget::BUTTON, font::PRIMARY));
+            "smalfont.fnt", button::eButtonNormal, button::eButtonSelected, false, Era::CatalogKeyNone, widget::BUTTON, font::PRIMARY));
 
     iconWidget* mapSizeIcon = new iconWidget(
         714, 28, MAP_SIZE_ICON_WIDTH, MAP_SIZE_ICON_HEIGHT, WHICHMAP_ID,

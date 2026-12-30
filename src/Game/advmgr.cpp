@@ -3811,7 +3811,7 @@ bool advManager::ScanForHeroOrBoat(i32 srcX, i32 srcY, i32 z,
                 && srcX + cx < MAP_WIDTH && srcY + cy < MAP_HEIGHT) {
                 tempCell = GetCell(type_point(srcX + cx, srcY + cy, z));
                 if (tempCell->type == type && tempCell->is_trigger
-                    && tempCell->extraInfo != u32(-1)
+                    && tempCell->extraInfo != u32(Era::CatalogIdNone)
                     && !Era::hiddenVisitor(tempCell,giCurWatchPlayer)) {
                     parts[partNum].IsValid = true;
                     parts[partNum].X = cx;

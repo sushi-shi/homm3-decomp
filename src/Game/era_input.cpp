@@ -442,7 +442,7 @@ int catalogKey(int scan)
 {
     const unsigned key = MapVirtualKeyA(scan, MAPVK_VSC_TO_VK) & 255;
     if (key < 'A' || key > 'Z')
-        return scan <= KEYCODE_F12 ? scan : 0;
+        return scan <= KEYCODE_F12 ? scan : CatalogKeyNone;
     static const char rows[] = "QWERTYUIOP\0\0\0\0ASDFGHJKL\0\0\0\0\0ZXCVBNM";
     int at = 0;
     while (rows[at] != char(key))

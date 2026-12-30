@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "era.h"
+#include "era_choices.h"
 #include "town_type.h"
 
 class heroWindow;
@@ -19,7 +20,7 @@ class HelpQuery {
 
 public:
     explicit HelpQuery(const std::string& query);
-    bool matches(const std::string& title, int id = -1) const;
+    bool matches(const std::string& title, int id = CatalogIdNone) const;
 };
 
 // Opens it over the window that is open. Does nothing while it is open already.

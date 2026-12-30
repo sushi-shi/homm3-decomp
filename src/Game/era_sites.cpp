@@ -306,7 +306,7 @@ bool replaceSite(NewmapCell* cell, const type_point& point, int kind, int subtyp
 // would leave an extra type and shift every later type in the save.
 bool placeMithril(NewmapCell* cell, const type_point& point, int bars)
 {
-    return replaceSite(cell, point, RESOURCE, 7, bars, EraseAndPlace);
+    return replaceSite(cell, point, RESOURCE, CatalogResourceMithril, bars, EraseAndPlace);
 }
 
 // The number of an object type with this picture in the list of the map.
@@ -534,7 +534,7 @@ void addTown(const type_point& gate,const TownExtra& setup)
 void addTown(const type_point& gate,int faction,int owner,const char* name,int guild,int fort)
 {
     TownExtra setup;
-    setup.m_mapIdentifier = -1;
+    setup.m_mapIdentifier = CatalogIdNone;
     setup.playerOwner = owner;
     setup.bCustomBuildings = setup.bCustomArmies = setup.bCustomName = true;
     setup.cName = name;
@@ -733,7 +733,7 @@ void snapshotHarvest(HarvestView& e, const NewmapCell& cell)
     if (cell.type == MYSTICAL_GARDEN || cell.type == WINDMILL) {
         const int bars = read(MithrilCache,cell.object_type_index);
         if (bars > 0) {
-            e.resource = 7;
+            e.resource = CatalogResourceMithril;
             e.amount = bars;
             e.cached = true;
         }

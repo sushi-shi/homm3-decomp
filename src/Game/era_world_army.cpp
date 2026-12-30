@@ -21,7 +21,7 @@ enum { Places = armyGroup::ARMY_GROUP_SLOT_COUNT, HolderShift = 20 };
 
 int armyOf(Holder holder, int index)
 {
-    return index < 0 ? -1 : (int(holder) << HolderShift) | index;
+    return index < 0 ? CatalogIdNone : (int(holder) << HolderShift) | index;
 }
 
 Holder holderOf(int army) { return Holder(army >> HolderShift); }
@@ -45,7 +45,7 @@ static int rowOf(const std::vector<Row>& rows, const armyGroup& group)
 int armyNumber(const armyGroup& group)
 {
     if (!gpGame)
-        return -1;
+        return CatalogIdNone;
     const int rows[] = {
         rowOf(gpGame->heroPool, kNumHeroes, group), rowOf(gpGame->townPool, group), rowOf(gpGame->garrisonPool, group),
         rowOf(gpGame->minePool, group), rowOf(gpGame->generatorPool, group), rowOf(gpGame->creature_banks, group),
@@ -54,7 +54,7 @@ int armyNumber(const armyGroup& group)
     for (int holder = 0; holder < sizeof(rows) / sizeof(rows[0]); ++holder)
         if (rows[holder] >= 0 && findArmy(armyOf(Holder(holder), rows[holder])) == &group)
             return armyOf(Holder(holder), rows[holder]);
-    return -1;
+    return CatalogIdNone;
 }
 
 // A band on the map is a creature and a number, or a saved formation. It

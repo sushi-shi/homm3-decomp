@@ -63,7 +63,7 @@ class RuleBook : public FrameWindow {
 public:
     RuleBook(const std::string& text, unsigned count) : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, 608, 504)
     {
-        frame(0, false);
+        frame(CatalogColorRed, false);
         char title[80];
         sprintf(title, "%s  (%u)", running() ? "Rules of this scenario" : ruleBookTitle(), count);
         append(new textWidget(30, 22, 548, 32, title, "bigfont.fnt", font::HEADING, Title,

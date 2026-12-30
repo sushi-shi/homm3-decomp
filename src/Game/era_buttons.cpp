@@ -152,7 +152,7 @@ void openScreen(Screen screen, int width, int height, const town* where, const s
     e.hero = screen == HeroScreen && s_hero ? int(s_hero->id) : eHeroNone;
     if (!where && screen == TownScreen && gpTownManager)
         where = gpTownManager->currTown;
-    e.town = where ? int(where->id) : -1;
+    e.town = where ? int(where->id) : CatalogIdNone;
     const unsigned most = screen == TownMenuScreen ? MaximumTownRows : MaximumControls;
     Listener who;
     for (bool more = firstListener(onScreenOpened, who); more; more = nextListener(who)) {

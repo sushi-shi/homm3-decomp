@@ -396,7 +396,7 @@ bool arrangeSkills(hero& who, const int* skills, int count)
     for (i = 0; i < count; ++i) {
         if (std::find(known.begin(), known.end(), skills[i]) == known.end() || std::find(skills, skills + i, skills[i]) != skills + i)
             return false;
-        placed += who.SSOrder[skills[i]] != 0;
+        placed += who.SSOrder[skills[i]] != CatalogRowNone;
     }
     for (i = 0; i < count; ++i)
         who.SSOrder[skills[i]] = static_cast<unsigned char>(i < min(placed, int(Places)) ? i + 1 : 0);

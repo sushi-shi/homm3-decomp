@@ -7,6 +7,7 @@
 #include "hero.h"
 #include "town.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_conversion.h"
 
 namespace Era {
@@ -67,7 +68,7 @@ static void repairMobileHero(hero& who, THeroID id)
 
 static int rosterTeam(int player)
 {
-    return unsigned(player) < kNumPlayers ? gpGame->GetTeam(player) : -1;
+    return unsigned(player) < kNumPlayers ? gpGame->GetTeam(player) : CatalogTeamNone;
 }
 
 void repairHeroLists()

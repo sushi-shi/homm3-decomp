@@ -271,7 +271,7 @@ static void planBand(int band, const type_point& at)
         if (field(band,Plan)!=Wait)
             return;
     }
-    nearest = -1;
+    nearest = CatalogIdNone;
     distance = INT_MAX;
     for (i=0; i<gpGame->townPool.size(); ++i) {
         const town& t = gpGame->townPool[i];

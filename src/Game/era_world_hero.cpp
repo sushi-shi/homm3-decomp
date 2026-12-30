@@ -402,7 +402,7 @@ int heroDismiss(hero& self, Call& c)
 
 int heroPatrol(hero& self, Call& c)
 {
-    if (c.args[0] < -1 || c.args[0] > SCHAR_MAX)
+    if (c.args[0] < CatalogPatrolAnywhere || c.args[0] > SCHAR_MAX)
         return fault(c, "a patrol has a radius of 0 to 127, or -1");
     if (c.args[0] >= 0) {
         self.patrolX = self.mapX;
@@ -451,7 +451,7 @@ int heroRename(hero& self, Call& c)
 
 int heroRow(hero& self, Call& c)
 {
-    return number(c, findPlayer(self.playerOwner) ? locatorRow(findPlayer(self.playerOwner), false, self.id) + 1 : 0);
+    return number(c, findPlayer(self.playerOwner) ? locatorRow(findPlayer(self.playerOwner), false, self.id) + 1 : CatalogRowNone);
 }
 
 int heroRowSet(hero& self, Call& c)

@@ -107,7 +107,7 @@ enum { MessengerKinds = 4 };
 // player's garrison and the normal weekly growth alone after capture.
 void changeMessengers(const NewmapCell& cell, const type_point& point)
 {
-    if (cell.type != CREATURE_GENERATOR_1 || cell.objectIndex != 93 || !plugins())
+    if (cell.type != CREATURE_GENERATOR_1 || cell.objectIndex != CatalogDwellingFireMessenger || !plugins())
         return;
     const int id = gpGame->GetGeneratorId(point.x, point.y, point.z);
     if (id < 0)
@@ -134,7 +134,7 @@ static void removeTroops(const type_point& point, const type_point* movedTo)
         store(MonsterLoot,key,0);
     }
     Store::follow(World::squareOf(point.x,point.y,point.z),
-                  movedTo ? World::squareOf(movedTo->x,movedTo->y,movedTo->z) : int(-1));
+                  movedTo ? World::squareOf(movedTo->x,movedTo->y,movedTo->z) : int(CatalogIdNone));
     removeMix(point,movedTo);
 }
 

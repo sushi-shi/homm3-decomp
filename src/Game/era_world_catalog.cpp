@@ -143,7 +143,7 @@ static const char* const spellBanColumn = "spell.banned";
 
 // The lasting stats in the order of `improve`. The first seven are those
 // that a week can raise.
-enum { CreatureStats = 9 + 1 };
+enum { CreatureStats = CatalogBoostWorth + 1 };
 static const char* const creatureStatColumns[CreatureStats] = {
     "creature.attack", "creature.defense", "creature.min_damage", "creature.max_damage", creatureHealthColumn,
     "creature.speed", creatureGrowthColumn, "creature.shots", "creature.casts", "creature.worth"
@@ -312,7 +312,7 @@ int creatureOrdinary(TCreatureTypeTraits&, Call& c) { return number(c, ordinaryU
 
 int creatureBoost(TCreatureTypeTraits&, Call& c)
 {
-    if (unsigned(c.args[0]) > 6 || c.args[1] < 0)
+    if (unsigned(c.args[0]) > CatalogBoostGrowth || c.args[1] < 0)
         return fault(c, "a boost adds to one of the stats 0 to 6");
     return boostCreature(c.id, c.args[0], c.args[1]) ? Done : refuse(c, "the value would pass the limit");
 }
@@ -499,7 +499,7 @@ int artifactDescriptionSet(TArtifactTraits&, Call& c) { return text(c, TextArtif
 int artifactPriceSet(TArtifactTraits& self, Call& c) { return row(c, self.m_cost, 0, 1000000); }
 
 int artifactKind(TArtifactTraits& self, Call& c) { return number(c, self.m_allowableSlotMask); }
-int artifactKindSet(TArtifactTraits& self, Call& c) { return row(c, self.m_allowableSlotMask, 1, 14, tablesOpen()); }
+int artifactKindSet(TArtifactTraits& self, Call& c) { return row(c, self.m_allowableSlotMask, CatalogWearHead, CatalogWearSpellbook, tablesOpen()); }
 
 // What the engine does for the bearer, if anybody can wear the artifact.
 static ArtifactEffects* effectsOf(Call& c, int& answer, bool open = beingConfigured())
@@ -650,17 +650,17 @@ int artifactGoesOn(TArtifactTraits& self, Call& c)
 // The table keeps the class as one of five bits.
 int artifactQuality(TArtifactTraits& self, Call& c)
 {
-    int quality = 0;
-    while (quality < 4 && self.m_class != 1 << quality)
+    int quality = CatalogQualitySpecial;
+    while (quality < CatalogQualityRelic && self.m_class != 1 << quality)
         ++quality;
-    return number(c, self.m_class == 1 << quality ? quality : 0);
+    return number(c, self.m_class == 1 << quality ? quality : CatalogQualitySpecial);
 }
 
 int artifactQualitySet(TArtifactTraits& self, Call& c)
 {
     i32 quality;
-    const int answer = beingConfigured() ? row(c, quality, 0, 4)
-        : change(c, artifactQualityColumn, quality, 0, 4);
+    const int answer = beingConfigured() ? row(c, quality, CatalogQualitySpecial, CatalogQualityRelic)
+        : change(c, artifactQualityColumn, quality, CatalogQualitySpecial, CatalogQualityRelic);
     if (answer == Done)
         self.m_class = 1 << quality;
     return answer;
@@ -673,12 +673,12 @@ int skillName(const TSSkillTraits&, Call& c) { return words(c, tableText(TextSki
 int skillNameSet(const TSSkillTraits&, Call& c) { return text(c, TextSkill); }
 int skillText(const TSSkillTraits&, Call& c)
 {
-    return c.args[0] >= eMasteryBasic && c.args[0] <= 5
+    return c.args[0] >= eMasteryBasic && c.args[0] <= CatalogMasteryGrandmaster
         ? words(c, tableText(TextSkill, c.id, c.args[0])) : fault(c, "a rank is 1 to 5");
 }
 int skillSetText(const TSSkillTraits&, Call& c)
 {
-    return c.args[0] >= eMasteryBasic && c.args[0] <= 5
+    return c.args[0] >= eMasteryBasic && c.args[0] <= CatalogMasteryGrandmaster
         ? text(c, TextSkill, c.args[0]) : fault(c, "a rank is 1 to 5");
 }
 

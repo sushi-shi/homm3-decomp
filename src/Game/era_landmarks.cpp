@@ -66,8 +66,8 @@ void readLandmarks(NewfullMap& map)
         int kind, id;
         if (sscanf(line, "%*s %*s %*s %*s %*s %d %d", &kind, &id) != 2 ||
             !((kind == PYRAMID && id > 0 && id < LandmarkKinds) || (kind == GARRISON && (id == UprightGate || id == UprightAntiMagicGate)) ||
-              (kind == CREATURE_GENERATOR_1 && id>=80 && id<=100) ||
-              (kind == CREATURE_BANK && id>=11 && id<=20) ||
+              (kind == CREATURE_GENERATOR_1 && id>=CatalogDwellingSupremeArchangel && id<=CatalogDwellingDracolich) ||
+              (kind == CREATURE_BANK && id>=CatalogBankHuntingLodge && id<=CatalogBankGrotto) ||
               (kind == TREASURE_CHEST && id>=FirstChest && id<=LastChest) || (kind == RESOURCE && id == ABANDONED) ||
               // Complete starts with the Centaur's Axe. WoG also places the
               // spellbook (script 78), the Grail and war machines on the map.
@@ -97,7 +97,7 @@ int cachedMithril(const NewmapCell* cell)
     if (!cell || cell->object_type_index < 0)
         return 0;
     if (cell->type != CAMPFIRE &&
-        (cell->type != RESOURCE || (cell->objectIndex != CRYSTAL && cell->objectIndex != 7)))
+        (cell->type != RESOURCE || (cell->objectIndex != CRYSTAL && cell->objectIndex != CatalogResourceMithril)))
         return 0;
     return read(MithrilCache, cell->object_type_index);
 }
@@ -106,7 +106,7 @@ int cachedMithril(const NewmapCell* cell)
 // has beaten the guards. A rule may put other goods into it then.
 bool prepareResourcePile(NewmapCell* cell)
 {
-    if (cell->objectIndex != 7 || !plugins())
+    if (cell->objectIndex != CatalogResourceMithril || !plugins())
         return unsigned(cell->objectIndex) < NUM_RESOURCES;
     if (cell->object_type_index < 0)
         return false;
@@ -120,7 +120,7 @@ bool prepareResourcePile(NewmapCell* cell)
 // subtype 7 as an index into Complete's seven resource names or icons.
 bool isMithrilPile(const NewmapCell* cell)
 {
-    return cell && cell->type == RESOURCE && ((cell->objectIndex == 7 && plugins()) || cachedMithril(cell));
+    return cell && cell->type == RESOURCE && ((cell->objectIndex == CatalogResourceMithril && plugins()) || cachedMithril(cell));
 }
 
 // Returns the bars the hero found, zero for a pile or a fire without Mithril.
@@ -136,9 +136,9 @@ int takeMithril(hero* who, NewmapCell* cell)
     // the square. A fire packs the kind below its quantity. A second
     // object uncovered by the pickup will supply its own subtype.
     if (cell->type == RESOURCE)
-        cell->objectIndex = 7;
+        cell->objectIndex = CatalogResourceMithril;
     else if (cell->type == CAMPFIRE)
-        cell->extraInfo = (cell->extraInfo & ~CampfireResource) | 7;
+        cell->extraInfo = (cell->extraInfo & ~CampfireResource) | CatalogResourceMithril;
     return amount;
 }
 

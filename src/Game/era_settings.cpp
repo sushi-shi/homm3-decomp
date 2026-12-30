@@ -4,6 +4,7 @@
 #include "inputmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_settings.h"
 
 #include <ctype.h>
@@ -79,9 +80,9 @@ const int numFractions = sizeof(g_fractions) / sizeof(g_fractions[0]);
 bool barKeyAllowed(int key)
 {
     const int scan = MapVirtualKeyA(key, MAPVK_VK_TO_VSC);
-    return (scan >= KEYCODE_1 && scan <= 14) ||
-           (scan >= KEYCODE_Q && scan <= 27) ||
-           (scan >= 29 && scan <= KEYCODE_ALT);
+    return (scan >= KEYCODE_1 && scan <= CatalogKeyBackspace) ||
+           (scan >= KEYCODE_Q && scan <= CatalogKeyRightBracket) ||
+           (scan >= CatalogKeyControl && scan <= KEYCODE_ALT);
 }
 
 static void reset(Settings& values, const char* part)

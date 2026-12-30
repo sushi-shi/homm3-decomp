@@ -95,7 +95,7 @@ bool LevelPlan::unchanged(const hero* who) const
 
 bool LevelPlan::mayOffer(const hero* who, int skill) const
 {
-    if (unsigned(skill) >= kNumSecSkills || levels[skill] >= eMasteryExpert || ranks[skill] >= 5 ||
+    if (unsigned(skill) >= kNumSecSkills || levels[skill] >= eMasteryExpert || ranks[skill] >= CatalogMasteryGrandmaster ||
         (joined && joinedSkill(skill) && skill != joined))
         return false;
     return ranks[skill] || (!forbidden[skill] && learnedSkills(who) < maxSkills());

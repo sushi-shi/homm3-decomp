@@ -108,7 +108,7 @@ static TileView inspectTile(const type_point& point)
     NewmapCell* tile=gpGame->get_cell(point);
     // A mobile hero is temporarily absent from the cell. An obscuring
     // hero leaves the subtype in place and retains the underlying type.
-    TileView e={ tile->get_map_object(), tile->objectIndex, eHeroNone, -1 };
+    TileView e={ tile->get_map_object(), tile->objectIndex, eHeroNone, CatalogIdNone };
     if (tile->type==HERO)
         e.hero=tile->extraInfo;
     else if (gpCurPlayer && gpGame->GetCurrHero() && gpGame->GetCurrHero()->get_location()==point)
@@ -313,7 +313,7 @@ static int identify(int command,const char* text)
                 return id;
             }
         }
-    return -1;
+    return CatalogIdNone;
 }
 
 // A Commander has six skills with ranks up to five and as many places for gear.
@@ -355,7 +355,7 @@ static bool trainCommander(hero* h,const EditDialogResult& r)
     case EditCommandGear:
         // The object is the item, 0 for none, and the amount its victories.
         if (unsigned(r.index)>=CommanderSkills ||
-            (r.object && (r.object<eArtifactAxeOfSmashing || r.object>155)))
+            (r.object && (r.object<eArtifactAxeOfSmashing || r.object>CatalogItemSlavasRingOfPower)))
             return false;
         c.equipment[r.index]=r.object ? r.object : eArtifactNone;
         c.battles[r.index]=min(SHRT_MAX,r.amount);
@@ -397,7 +397,7 @@ static int rankAt(int unit,int points)
 static int trainedPlace(const armyGroup& group,int slot)
 {
     return unsigned(slot)<armyGroup::ARMY_GROUP_SLOT_COUNT && group.numTroops[slot]>0 &&
-        unitAvailable(group.armies[slot]) ? Troops::place(group,slot) : -1;
+        unitAvailable(group.armies[slot]) ? Troops::place(group,slot) : CatalogIdNone;
 }
 
 int training(const armyGroup& group,int slot,int& maximum)
@@ -414,7 +414,7 @@ bool editTraining(hero* who,int slot,int value,bool ranks,bool assign,bool& chan
     changedRank=false;
     bool changed=false;
     for (int i=0;who && i<armyGroup::ARMY_GROUP_SLOT_COUNT;++i) {
-        const int place=slot<0 || slot==i ? trainedPlace(who->heroArmy,i) : -1;
+        const int place=slot<0 || slot==i ? trainedPlace(who->heroArmy,i) : CatalogIdNone;
         if (place<0)
             continue;
         const int unit=who->heroArmy.armies[i], points=Troops::get(place,s_points), old=rankAt(unit,points);
@@ -982,7 +982,7 @@ static bool place(const type_point& corner,int kind,int subtype)
         if (!unitAvailable(subtype))
             return false;
         data.monster_info.qty=5;
-        data.monster_info.disposition=10;
+        data.monster_info.disposition=CatalogMoodFights;
         data.monster_info.never_flee=true;
         break;
     case WITCH_HUT:
@@ -1209,8 +1209,8 @@ static bool roomFor(const type_point& point,int kind,int subtype)
             return false;
         break;
     case ARTIFACT:
-        if (unsigned(subtype)>=kNumArtifactTypes || subtype==144 ||
-            subtype==145)
+        if (unsigned(subtype)>=kNumArtifactTypes || subtype==CatalogItemHighlightedSlot ||
+            subtype==CatalogItemArtifactLock)
             return false;
         break;
     case SPELL_SCROLL: if (unsigned(subtype)>=kNumSpells) return false; break;
@@ -1375,7 +1375,7 @@ static bool erase(NewmapCell* tile,const type_point& p)
         gpGame->m_heroPoolMap[prisoner].count()==kNumPlayers) {
         hero* who=gpGame->GetHero(THeroID(prisoner));
         if (who->playerOwner==NO_PLAYER && who->mapX==p.x && who->mapY==p.y && who->mapZ==p.z) {
-            who->mapX=who->mapY=who->mapZ=-1;
+            who->mapX=who->mapY=who->mapZ=CatalogIdNone;
             gpGame->heroAllocInfo[prisoner]=hero::HERO_AVAILABILITY_FREE;
         }
     }
@@ -1514,7 +1514,7 @@ bool trainerAction(hero* who,town*,const type_point* point,const EditDialogResul
     case EditResources:
         if (unsigned(player)>=kNumPlayers || unsigned(r.index)>=NUM_RESOURCES+1)
             return false;
-        if (r.index==7)
+        if (r.index==CatalogResourceMithril)
             store(Mithril,player,r.value);
         else
             gpGame->player[player].resources[r.index]=r.value;
@@ -1616,7 +1616,7 @@ static void listNames(EditDialog& e,const hero* who)
         const char* text="";
         switch (e.command) {
         case EditPrimary: text=i<kNumPrimarySkills ? gStatNames[i] : ""; break;
-        case EditResources: text=i<=7 ? gResourceNames[i] : ""; break;
+        case EditResources: text=i<=CatalogResourceMithril ? gResourceNames[i] : ""; break;
         case EditSpells: text=i ? "" : akArtifactTraits[eArtifactSpellbook].m_name; break;
         case EditCommander: case EditCommandClass: case EditReport:
             text=i<kNumTownTypes ? akCreatureTypeTraits[eCreatureCommanderAttacker+i].m_name : "";
@@ -1645,7 +1645,7 @@ static void describe(EditDialog& e,hero* who,int player,const type_point* pointe
         if (gpGame->player[i].IsHuman())
             e.recipient=i;
     e.recipient=max(0,min(int(NeutralOwner),e.recipient));
-    e.x=e.y=e.z=e.object=e.subtype=-1;
+    e.x=e.y=e.z=e.object=e.subtype=CatalogIdNone;
     e.holder=NeutralOwner;
     if (pointer && pointer->is_valid()) {
         e.x=pointer->x;
@@ -1689,7 +1689,7 @@ static void describe(EditDialog& e,hero* who,int player,const type_point* pointe
     copy(e.color,unsigned(player)<kNumPlayers ? gColors[player] : "",sizeof(e.color));
     for (i=0;i<NUM_RESOURCES+1;++i)
         e.stocks[i]=unsigned(player)>=kNumPlayers ? 0 :
-            i==7 ? read(Mithril,player) : max(0L,gpGame->player[player].resources[i]);
+            i==CatalogResourceMithril ? read(Mithril,player) : max(0L,gpGame->player[player].resources[i]);
     listNames(e,who);
     e.hero=who ? who->id : eHeroNone;
     e.officers=e.helpers=false;
@@ -1739,7 +1739,7 @@ void describeEditor(EditDialog& e,hero* who,town* city,const type_point* pointer
         sprintf(e.names[LuckName],"Luck bonus %d",int(who->luckBonus));
         sprintf(e.names[MoraleName],"Morale bonus %d",int(who->moraleBonus));
     }
-    e.town=city ? city->id : -1;
+    e.town=city ? city->id : CatalogIdNone;
     copy(e.name,city ? city->cName.c_str() : "",sizeof(e.name));
     e.names[TileName][0]=0;
     if (pointer) {

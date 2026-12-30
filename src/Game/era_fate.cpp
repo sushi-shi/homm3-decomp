@@ -393,7 +393,7 @@ void loadArtifactLocks()
         hero* who = gpGame->GetHero(THeroID(part(i, Owner)));
         int packed = part(i, Value);
         if ((packed & PackedGroup) == PackedGroup && packed < kNumArtifactTypes * PackedGroups &&
-            reservedSlots(who, 1))
+            reservedSlots(who, CatalogWearHead))
             ++packed; // minus one from a head slot also borrowed from the item
         int group = packed & PackedGroup;
         const int id = packed / PackedGroups - 1;
@@ -437,7 +437,7 @@ int reservedSlots(const hero* who, int slotClass)
     // With single-slot combinations hero::equip_artifact already skips their increments.
     // The remaining counts include locks from curses even with option 730.
     const unsigned combined = who->getLockedSlotCount(slotClass);
-    return slotClass < 1 || slotClass > Groups ? combined : (unsigned char)combined;
+    return slotClass < CatalogWearHead || slotClass > Groups ? combined : (unsigned char)combined;
 }
 
 // DoesHeroHasVisitCurse (0x0075513F).
@@ -448,11 +448,11 @@ VisitCurses::VisitCurses(const hero* visitor) : m_hero(eHeroNone)
     const int count = used();
     if (!count)
         return;
-    for (int id = 22; id <= 62; ++id)
+    for (int id = CatalogFateWaterWheelForbidden; id <= CatalogFateWhirlpoolForbidden; ++id)
         m_kinds[id] = false;
     for (int i = 0; i < count; ++i) {
         const int kind = part(i,Kind);
-        if (kind >= 22 && kind <= 62 &&
+        if (kind >= CatalogFateWaterWheelForbidden && kind <= CatalogFateWhirlpoolForbidden &&
             part(i,Owner) == visitor->id) {
             m_kinds[kind] = true;
             m_hero = visitor->id;
@@ -466,34 +466,34 @@ static int visitBan(const NewmapCell& cell)
 {
     enum { Site, Ban };
     static const short bans[][2] = {
-        {WATER_WHEEL, 22}, {CREATURE_GENERATOR_1, 23},
-        {CREATURE_GENERATOR_4, 23}, {RANDOM_DWELLING, 23},
-        {RANDOM_DWELLING_LVL, 23}, {RANDOM_DWELLING_FACTION, 23},
-        {ARENA, 24}, {POWER_SCHOOL, 25},
-        {GARDEN_OF_REVELATION, 26},
-        {TRAINING_GROUNDS, 27}, {LIBRARY, 28},
-        {DEFENSE_TOWER, 29}, {MERC_CAMP, 30},
-        {MAGIC_SCHOOL, 31}, {UNIVERSITY, 32},
-        {WAR_SCHOOL, 33}, {WITCH_HUT, 34},
-        {UNDERGROUND_GATE, 35}, {TREASURE_CHEST, 36},
-        {MYSTICAL_GARDEN, 37}, {RESOURCE, 38},
-        {THIEVES_DEN, 39}, {FOUNTAIN_OF_YOUTH, 40},
-        {SEPULCHER, 41}, {HILL_FORT, 42},
-        {SHRINE1, 43}, {SHRINE2, 43},
-        {SHRINE3, 43}, {LIGHTHOUSE, 44},
-        {BLACK_MARKET, 48}, {LITH_ONEWAY_ENTRANCE, 49},
-        {LITH_ONEWAY_EXIT, 49}, {OBELISK, 50},
-        {PILLAR_OF_FIRE, 51}, {TRADING_POST, 52},
-        {PRISON, 54}, {OBSERVATORY, 55},
-        {SANCTUARY, 56}, {SCHOLAR, ScholarForbidden},
-        {STABLES, 58}, {TREE_OF_KNOWLEDGE, 59},
-        {TAVERN, 60}, {MAGIC_WELL, 61},
-        {WHIRLPOOL, 62}
+        {WATER_WHEEL, CatalogFateWaterWheelForbidden}, {CREATURE_GENERATOR_1, CatalogFateDwellingForbidden},
+        {CREATURE_GENERATOR_4, CatalogFateDwellingForbidden}, {RANDOM_DWELLING, CatalogFateDwellingForbidden},
+        {RANDOM_DWELLING_LVL, CatalogFateDwellingForbidden}, {RANDOM_DWELLING_FACTION, CatalogFateDwellingForbidden},
+        {ARENA, CatalogFateArenaForbidden}, {POWER_SCHOOL, CatalogFatePowerSchoolForbidden},
+        {GARDEN_OF_REVELATION, CatalogFateGardenOfRevelationForbidden},
+        {TRAINING_GROUNDS, CatalogFateTrainingGroundsForbidden}, {LIBRARY, CatalogFateLibraryForbidden},
+        {DEFENSE_TOWER, CatalogFateDefenseTowerForbidden}, {MERC_CAMP, CatalogFateMercCampForbidden},
+        {MAGIC_SCHOOL, CatalogFateMagicSchoolForbidden}, {UNIVERSITY, CatalogFateUniversityForbidden},
+        {WAR_SCHOOL, CatalogFateWarSchoolForbidden}, {WITCH_HUT, CatalogFateWitchHutForbidden},
+        {UNDERGROUND_GATE, CatalogFateUndergroundGateForbidden}, {TREASURE_CHEST, CatalogFateTreasureChestForbidden},
+        {MYSTICAL_GARDEN, CatalogFateMysticalGardenForbidden}, {RESOURCE, CatalogFateResourceForbidden},
+        {THIEVES_DEN, CatalogFateThievesDenForbidden}, {FOUNTAIN_OF_YOUTH, CatalogFateFountainOfYouthForbidden},
+        {SEPULCHER, CatalogFateSepulcherForbidden}, {HILL_FORT, CatalogFateHillFortForbidden},
+        {SHRINE1, CatalogFateShrineForbidden}, {SHRINE2, CatalogFateShrineForbidden},
+        {SHRINE3, CatalogFateShrineForbidden}, {LIGHTHOUSE, CatalogFateLighthouseForbidden},
+        {BLACK_MARKET, CatalogFateBlackMarketForbidden}, {LITH_ONEWAY_ENTRANCE, CatalogFateLithOnewayForbidden},
+        {LITH_ONEWAY_EXIT, CatalogFateLithOnewayForbidden}, {OBELISK, CatalogFateObeliskForbidden},
+        {PILLAR_OF_FIRE, CatalogFatePillarOfFireForbidden}, {TRADING_POST, CatalogFateTradingPostForbidden},
+        {PRISON, CatalogFatePrisonForbidden}, {OBSERVATORY, CatalogFateObservatoryForbidden},
+        {SANCTUARY, CatalogFateSanctuaryForbidden}, {SCHOLAR, ScholarForbidden},
+        {STABLES, CatalogFateStablesForbidden}, {TREE_OF_KNOWLEDGE, CatalogFateTreeOfKnowledgeForbidden},
+        {TAVERN, CatalogFateTavernForbidden}, {MAGIC_WELL, CatalogFateMagicWellForbidden},
+        {WHIRLPOOL, CatalogFateWhirlpoolForbidden}
     };
     enum { CartographerKinds = 3 };     // see ECartographerType
     static const short charts[] = {
-        47, 45,
-        46
+        CatalogFateWaterCartographerForbidden, CatalogFateLandCartographerForbidden,
+        CatalogFateUndergroundCartographerForbidden
     };
     if (cell.type == CARTOGRAPHER)
         return unsigned(cell.objectIndex) < CartographerKinds ? charts[cell.objectIndex] : NoFate;

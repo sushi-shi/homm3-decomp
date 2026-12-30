@@ -9,6 +9,7 @@
 #include "advmgr.h"
 #include "resrce.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_abyss.h"
 #include "era_generation.h"
 #include "era_lang.h"
@@ -30,19 +31,19 @@ struct SiteSound {
 };
 
 static const SiteSound g_siteSounds[] = {
-    {CREATURE_BANK, 13, "WOGMAP11.wav", invalid_sound},
-    {CREATURE_BANK, 14, "WOGMAP11.wav", invalid_sound},
-    {CREATURE_BANK, 15, "WOGMAP11.wav", invalid_sound},
-    {CREATURE_BANK, 16, "WOGMAP11.wav", invalid_sound},
-    {CREATURE_BANK, 21, NULL, beholder_bank_sound},
-    {CREATURE_BANK, 24, "mansionv.wav", mansion_sound},
-    {CREATURE_BANK, 25, NULL, spit_sound},
-    {CREATURE_BANK, 26, "REDTWRVS.wav", red_tower_sound},
-    {CREATURE_BANK, 27, "BLCKTWRS.wav", black_tower_sound},
-    {CREATURE_BANK, 28, "IVORYTOW.wav", ivory_tower_sound},
-    {CREATURE_BANK, 29, "CEMETRY.wav", churchyard_sound},
-    {CREATURE_BANK, 30, NULL, experimental_shop_sound},
-    {CREATURE_BANK, 31, NULL, picket_sound},
+    {CREATURE_BANK, CatalogBankMartialSpirit, "WOGMAP11.wav", invalid_sound},
+    {CREATURE_BANK, CatalogBankPacification, "WOGMAP11.wav", invalid_sound},
+    {CREATURE_BANK, CatalogBankMagicians, "WOGMAP11.wav", invalid_sound},
+    {CREATURE_BANK, CatalogBankLegends, "WOGMAP11.wav", invalid_sound},
+    {CREATURE_BANK, CatalogBankSanctuary, NULL, beholder_bank_sound},
+    {CREATURE_BANK, CatalogBankMansion, "mansionv.wav", mansion_sound},
+    {CREATURE_BANK, CatalogBankSpit, NULL, spit_sound},
+    {CREATURE_BANK, CatalogBankRedTower, "REDTWRVS.wav", red_tower_sound},
+    {CREATURE_BANK, CatalogBankBlackTower, "BLCKTWRS.wav", black_tower_sound},
+    {CREATURE_BANK, CatalogBankIvoryTower, "IVORYTOW.wav", ivory_tower_sound},
+    {CREATURE_BANK, CatalogBankChurchyard, "CEMETRY.wav", churchyard_sound},
+    {CREATURE_BANK, CatalogBankShop, NULL, experimental_shop_sound},
+    {CREATURE_BANK, CatalogBankPicket, NULL, picket_sound},
     // WoG's own objects are kinds of pyramids.
     {PYRAMID, 2, "LUCK.wav", fountain_of_youth_sound},
     {PYRAMID, 3, "MILITARY.wav", invalid_sound},
@@ -76,7 +77,7 @@ static const SiteSound g_siteSounds[] = {
     {Warehouse, CRYSTAL, "WERHOUSE.wav", crystal_warehouse_sound},
     {Warehouse, GEMS, "WERHOUSE.wav", gem_warehouse_sound},
     {Warehouse, GOLD, "WERHOUSE.wav", gold_warehouse_sound},
-    {Warehouse, 7, "WERHOUSE.wav", crystal_warehouse_sound},
+    {Warehouse, CatalogResourceMithril, "WERHOUSE.wav", crystal_warehouse_sound},
     {AbyssPlace, Colosseum, "GAZEBO.wav", ivory_tower_sound},
     {AbyssPlace, Gazebo, "GAZEBO.wav", invalid_sound}
 };

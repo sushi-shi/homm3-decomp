@@ -198,7 +198,7 @@ public:
 
 TurnBar* s_queue;
 bool s_wideBattle;
-int s_spellSide = -1;
+int s_spellSide = CatalogSideNone;
 int s_pressedSlot = NoRow;
 
 bool enabled(const combatManager& battle)

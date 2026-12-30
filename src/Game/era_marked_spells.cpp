@@ -45,12 +45,12 @@ int spellPanelSide(const combatManager& battle, int player)
 {
     if (unsigned(player) >= kNumPlayers || (!battle.IsHuman[COMBAT_ATTACKER] && !battle.IsHuman[COMBAT_DEFENDER])
         || (battle.IsLocalHuman[COMBAT_ATTACKER] && battle.IsLocalHuman[COMBAT_DEFENDER]) || !setting(World::SettingSpellBar))
-        return -1;
+        return CatalogSideNone;
     for (int side = 0; side < combatManager::NUM_SIDES; ++side)
         if (battle.IsLocalHuman[side] && battle.iPlayer[side] == player && battle.Heroes[side]
             && battle.can_cast_spells(ECombatSide(side), true))
             return side;
-    return -1;
+    return CatalogSideNone;
 }
 
 SpellID markedSpell(int player, int slot)

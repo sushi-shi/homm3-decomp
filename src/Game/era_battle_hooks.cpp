@@ -64,7 +64,7 @@ bool battleOpen()
 static bool s_settles;
 // Set while stackTurn asks the rules, and the order they gave meanwhile.
 static bool s_turning;
-static int s_waitingFor = -1, s_waitingOrder;
+static int s_waitingFor = CatalogIdNone, s_waitingOrder;
 
 bool battleSettles()
 {
@@ -74,9 +74,9 @@ bool battleSettles()
 int stackHandle(const army* stack)
 {
     if (!stack || stack->armyType == eCreatureNone)
-        return -1;
+        return CatalogIdNone;
     const int id = stackGeneration(*stack);
-    return id > NoStack ? id : -1;
+    return id > NoStack ? id : CatalogIdNone;
 }
 
 // The computer weighs its moves on copies of a stack. The rules see the
@@ -85,7 +85,7 @@ int originalStack(const army* stack)
 {
     if (!stack || !gpCombatManager || unsigned(stack->group) >= combatManager::NUM_SIDES ||
         unsigned(stack->index) >= combatManager::MAX_COMBAT_ARMIES)
-        return -1;
+        return CatalogIdNone;
     return stackHandle(&gpCombatManager->Armies[stack->group][stack->index]);
 }
 
@@ -104,7 +104,7 @@ void fieldChosen(combatManager& battle, const type_point& at)
     const int terrain = gpGame->get_cell(at)->GroundSet;
     FieldChosen e = { World::squareOf(at.x, at.y, at.z),
                       randomLeader() ? eHeroNone : World::heroHandle(battle.Heroes[COMBAT_DEFENDER]),
-                      battle.combatTown ? int(battle.combatTown->id) : -1, terrain,
+                      battle.combatTown ? int(battle.combatTown->id) : CatalogIdNone, terrain,
                       battle.m_magicTerrain, battle.IsQuickCombat() };
     FieldChosenResult r = { battle.combatTerrain, battle.m_magicTerrain };
     r.machines = true;
@@ -160,7 +160,7 @@ static bool s_placed;
 
 void battleOpens(combatManager& battle)
 {
-    s_waitingFor = -1;
+    s_waitingFor = CatalogIdNone;
     s_placed = false;
     s_marks.clear();
     clearOrigins();
@@ -304,7 +304,7 @@ void stackTurn(combatManager&, const army& stack, bool again)
         return;
     StackTurn e = {World::RunningBattle, stackHandle(&stack), again};
     StackTurnResult r;
-    s_waitingFor = -1;
+    s_waitingFor = CatalogIdNone;
     s_turning = true;
     if (e.stack > 0)
         emit(e, r);
@@ -334,7 +334,7 @@ bool giveOrder(combatManager& battle, const army& stack, int order)
 void takeOrder(combatManager& battle)
 {
     const army* stack = s_waitingFor > 0 && battleOpen() ? World::findStack(s_waitingFor) : NULL;
-    s_waitingFor = -1;
+    s_waitingFor = CatalogIdNone;
     if (stack)
         giveOrder(battle, *stack, s_waitingOrder);
 }
@@ -356,7 +356,7 @@ bool ordering(combatManager& battle)
     e.order = battle.giNextAction;
     e.spell = spellOf(battle, battle.giNextAction);
     e.hex = onField ? hex : combatManager::INVALID_HEX_INDEX;
-    e.target = onField ? stackHandle(battle.cell[hex].get_army()) : -1;
+    e.target = onField ? stackHandle(battle.cell[hex].get_army()) : CatalogIdNone;
     e.computer = battle.is_computer_action();
     OrderingResult r = {0};
     if (!emit(e, r) || !r.cancel)
@@ -418,11 +418,11 @@ void ordered(combatManager& battle, int actor, int order, int hex, int target)
     if (!battleOpen() || !handles(onOrdered))
         return;
     Ordered e = {0};
-    e.stack = World::findStack(actor) ? actor : -1;
+    e.stack = World::findStack(actor) ? actor : CatalogIdNone;
     e.order = order;
     e.spell = spellOf(battle, order);
     e.hex = combatManager::ValidHex(hex) ? hex : combatManager::INVALID_HEX_INDEX;
-    e.target = World::findStack(target) ? target : -1;
+    e.target = World::findStack(target) ? target : CatalogIdNone;
     OrderedResult r;
     emit(e, r);
     World::showCounts();
@@ -683,7 +683,7 @@ void troopsLost(const army& stack, int count)
     e.count = count;
     // A Fire Shield burns the attacker during its own blow.
     const StrikeFrame* blow = StrikeFrame::current();
-    e.source = blow ? stackHandle(blow->source == &stack ? blow->target : blow->source) : -1;
+    e.source = blow ? stackHandle(blow->source == &stack ? blow->target : blow->source) : CatalogIdNone;
     TroopsLostResult r;
     if (e.stack > 0)
         emit(e, r);
@@ -702,7 +702,7 @@ void spellCast(combatManager& battle, int spell, int hex, int kind, int rank, in
     e.side = battle.currControl;
     e.caster = kind;
     e.hero = World::heroHandle(caster);
-    e.source = creature ? stackHandle(battle.get_current_army()) : -1;
+    e.source = creature ? stackHandle(battle.get_current_army()) : CatalogIdNone;
     e.rank = rank;
     e.power = max(0, power);
     SpellCastResult r;
@@ -735,7 +735,7 @@ army* spellReaches(combatManager& battle, army& target, int spell, int caster, i
     e.side = side;
     e.caster = caster;
     e.target = stackHandle(&target);
-    SpellReachesResult r = {e.target, -1};
+    SpellReachesResult r = {e.target, CatalogIdNone};
     if (e.target <= 0 || !emit(e, r) || battle.bBattleOver)
         return &target;
     army* taker = World::findStack(r.taker);

@@ -254,7 +254,7 @@ int adventureExperience(const hero& who, const NewmapCell& cell, const type_poin
 {
     if (cell.type != TRAINING_GROUNDS || (who.TrainingGroundFlags & (1UL << cell.GetItemId())))
         return 0;
-    return min(10000000, max(0, numberOf(at, ObjectNumberExperience, -1, 1000, 1000, &who)));
+    return min(10000000, max(0, numberOf(at, ObjectNumberExperience, CatalogIdNone, 1000, 1000, &who)));
 }
 
 void weekStarted()
@@ -445,7 +445,7 @@ Encounter* Encounter::s_current;
 
 Encounter::Encounter(const hero* left, const hero* right, armyGroup* attack, armyGroup* defense, int defender,
                      const type_point& at)
-    : m_map(MemoryActor::forMap()), m_object(-1), m_human(false), m_bank(BankFight::active()),
+    : m_map(MemoryActor::forMap()), m_object(CatalogIdNone), m_human(false), m_bank(BankFight::active()),
       m_yields(left && attack == &left->heroArmy), m_deputy(NULL), m_outer(s_current)
 {
     const hero* leaders[combatManager::NUM_SIDES] = { left, right };
@@ -525,7 +525,7 @@ int Encounter::sideOf(const hero* who)
     for (int side = 0; side < combatManager::NUM_SIDES; ++side)
         if (who && who == standIn(side))
             return side;
-    return -1;
+    return CatalogSideNone;
 }
 
 bool Encounter::fighting(int hero)
@@ -784,7 +784,7 @@ static void fill(Input& e, const ScreenPlace& place)
     e.screen = place.screen;
     e.player = unsigned(giCurPlayer) < kNumPlayers ? giCurPlayer : NO_PLAYER;
     e.hero = World::heroHandle(place.who);
-    e.town = place.where ? place.where->id : -1;
+    e.town = place.where ? place.where->id : CatalogIdNone;
 }
 
 template <class Input>
@@ -807,7 +807,7 @@ bool clicked(const ScreenPlace& place, bool right, int modifiers, const type_poi
     e.slot = place.slot;
     strncpy(e.button, place.button, sizeof(e.button) - 1);
     e.right = right;
-    e.square = e.object = -1;
+    e.square = e.object = CatalogIdNone;
     if (at) {
         const NewmapCell& cell = *gpGame->get_cell(*at);
         const int gate = entrance(cell, *at);
@@ -917,7 +917,7 @@ int nightMana(const hero& who, int points)
 
 int expertRank(const hero& who, int skill)
 {
-    return min(int(5), max(int(eMasteryExpert), heroNumber(HeroNumberRank, &who, eMasteryExpert, eMasteryExpert, skill)));
+    return min(int(CatalogMasteryGrandmaster), max(int(eMasteryExpert), heroNumber(HeroNumberRank, &who, eMasteryExpert, eMasteryExpert, skill)));
 }
 
 int discount(const hero* who) { return who ? min(90, max(0, heroNumber(HeroNumberBargain, who, 0))) : 0; }

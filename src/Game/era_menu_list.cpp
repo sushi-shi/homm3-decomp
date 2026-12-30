@@ -470,7 +470,7 @@ MenuList::MenuList(heroWindow* window, int place)
         // The first ten have the keys 1 to 0.
         textButton* item = new textButton(Border, Border + i * Pitch, EntryWidth, EntryHeight, FirstEntryId + i,
                                           EntrySprite, caption(*m_entries[i]).c_str(), "medfont.fnt", button::eButtonNormal,
-                                          button::eButtonSelected, false, i < 10 ? KEYCODE_1 + i : 0,
+                                          button::eButtonSelected, false, i < 10 ? KEYCODE_1 + i : CatalogKeyNone,
                                           widget::BUTTON,
                                           font::PRIMARY);
         // The menus mark the button under the mouse and know only their own when they take the mark away.
@@ -767,7 +767,7 @@ void followLink(const std::string& link, const std::string& owner)
     }
     text.replace(gap, 2, target);
     beginBox(box, BoxQuestion, text.c_str());
-    if (showBox(box) != 1)
+    if (showBox(box) != CatalogFlagYes)
         return;
     const int result = linkOpener(target.c_str());
     if (result > HINSTANCE_ERROR)

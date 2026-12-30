@@ -275,7 +275,7 @@ public:
 
     // The line holds less than `capacity` characters.
     LineWindow(const Box& box, int capacity)
-        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, Width, heightFor(box)), m_chosen(0),
+        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, Width, heightFor(box)), m_chosen(CatalogRowNone),
           m_buttons(box.count), m_field(NULL),
           m_title(box.title)
     {
@@ -730,7 +730,7 @@ static int nativeBox(const Box& box, int type)
     const int answer = gpWindowManager->dialogReturn;
     if (choose)
         return unsigned(answer - DIALOG_RETURN_CHOICE_1) < unsigned(count) ? answer - DIALOG_RETURN_CHOICE_1 + 1
-                                                                         : 0;
+                                                                         : CatalogRowNone;
     return answer == DIALOG_RETURN_ACCEPT;
 }
 

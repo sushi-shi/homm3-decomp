@@ -28,6 +28,7 @@
 #include "textntry.h"
 #include "textscroller.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_none.h"
 #include "era_help.h"
 #include "era_help_objects.h"
@@ -72,13 +73,13 @@ int parseHelpId(const std::string& text)
     char* end;
     errno = 0;
     const long number = strtol(first, &end, 10);
-    return first == end || *end || errno == ERANGE || number < 0 ? -1 : int(number);
+    return first == end || *end || errno == ERANGE || number < 0 ? CatalogIdNone : int(number);
 }
 }
 
 // SearchObjectId (0x1002cdd0), MatchesWords (0x1002cf40) and
 // SearchPanel::Rebuild (0x1002e0a0). Ctrl+F starts with every title.
-HelpQuery::HelpQuery(const std::string& query) : m_number(-1)
+HelpQuery::HelpQuery(const std::string& query) : m_number(CatalogIdNone)
 {
     unsigned at = 0;
     while (at < query.size()) {
@@ -622,7 +623,7 @@ struct PageState {
     enum { Any = 0 };   // a category, level or filter that leaves nothing out
     int category, categoryTop, levels, sort, row, facets[HelpObject::Facets];
     int framed;   // the search result, until the category changes
-    PageState() : category(Any), categoryTop(NotSet), levels(Any), sort(SortId), row(0), framed(-1)
+    PageState() : category(Any), categoryTop(NotSet), levels(Any), sort(SortId), row(0), framed(CatalogIdNone)
     {
         facets[0] = facets[1] = Any;
     }
@@ -780,7 +781,7 @@ void HelpWindow::keepState(int page, const char* name, int value)
 HelpWindow::HelpWindow(int town)
     : PanelWindow(0, 0, Width, Height, false), m_page(ModsPage), m_back(ModsPage), m_mod(NoRow),
       m_context(AllContexts), m_scope(SearchPage), m_result(0),
-      m_firstResult(0), m_target(-1), m_keepsPage(town < 0), m_shownText(NULL)
+      m_firstResult(0), m_target(CatalogIdNone), m_keepsPage(town < 0), m_shownText(NULL)
 {
     static const int tables[] = { HelpCreatures, HelpArtifacts, HelpHeroes, HelpSpells, HelpSkills, HelpTowns };
     int i;
@@ -1026,7 +1027,7 @@ void HelpWindow::keyRows(int mod, int context)
     if (target >= 0) {
         // The heading stays in sight above the first key of a context.
         m_right->put(max(0, target - 1));
-        m_target = -1;
+        m_target = CatalogIdNone;
     }
     if (mod < 0)
         m_keyTop = m_right->currentState;
@@ -1208,7 +1209,7 @@ void HelpWindow::tablePage()
                 now.row = i / columns;
                 break;
             }
-        m_target = -1;
+        m_target = CatalogIdNone;
     }
     m_right->put(now.row);
     now.row = m_right->currentState;
@@ -1272,7 +1273,7 @@ void HelpWindow::searchPage()
         made.atOnce = true;
         // SearchPanel::Redraw (0x1002E393) includes the object ID in
         // the hover text. The visible search result stays unnumbered.
-        const std::string title = helpTitle(result.title, table(result.page) ? result.id : -1);
+        const std::string title = helpTitle(result.title, table(result.page) ? result.id : CatalogIdNone);
         made.does(OpenResult, row).says(fillText(helpText("formats.object_hint"), title, helpText("ui.search_result_hint")));
         if (row == m_result)
             outline(made.x, made.y, made.w, made.h);
@@ -1359,7 +1360,7 @@ void HelpWindow::find()
         const Found& one = m_index[i];
         if (m_scope && one.page != m_scope)
             continue;
-        if (query.matches(one.title, table(one.page) ? one.id : -1))
+        if (query.matches(one.title, table(one.page) ? one.id : CatalogIdNone))
             m_results.push_back(one);
     }
 }
@@ -1385,7 +1386,7 @@ void HelpWindow::open(int page)
         m_right->put(0);
     }
     m_left->put(0);
-    m_target = -1;
+    m_target = CatalogIdNone;
 }
 
 void HelpWindow::closeSearch()
@@ -1635,7 +1636,7 @@ void HelpWindow::act(int action, int value)
         } else {
             state().category = value;
             state().row = 0;
-            state().framed = -1;
+            state().framed = CatalogIdNone;
         }
         break;
     case AnyLevel:

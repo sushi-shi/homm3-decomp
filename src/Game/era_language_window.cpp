@@ -38,7 +38,7 @@ bool ask(const std::string& text)
 {
     Box box;
     beginBox(box, BoxQuestion, richText(text).c_str());
-    return showBox(box) == 1;
+    return showBox(box) == CatalogFlagYes;
 }
 
 void tell(const std::string& text)
@@ -491,7 +491,7 @@ bool chooseLanguage(const LanguageEntry& entry)
         return false;
     }
     LanguageList list(entry, languages, entry.inMenu ? g_menuLook : g_optionsLook);
-    return list.run() == 1;
+    return list.run() == CatalogFlagYes;
 }
 
 void offerLanguageRestart()

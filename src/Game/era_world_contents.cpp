@@ -303,8 +303,8 @@ int objectTalent(NewmapCell& self, Call& c)
 {
     const Uncovered below(&self);
     const int skill = self.type == SCHOLAR && self.GetScholarAward() == const_scholar_primary_skill ?
-        int(self.GetScholarPrimarySkill()) : int(-1);
-    return number(c, unsigned(skill) < kNumPrimarySkills ? skill : -1);
+        int(self.GetScholarPrimarySkill()) : int(CatalogPrimaryNone);
+    return number(c, unsigned(skill) < kNumPrimarySkills ? skill : CatalogPrimaryNone);
 }
 
 int objectTalentSet(NewmapCell& self, Call& c)
@@ -335,11 +335,11 @@ int objectLessonSet(NewmapCell& self, Call& c)
 
 // ------------------------------------------------------------ bands
 
-int objectMood(NewmapCell& self, Call& c) { return number(c, self.type == MONSTER ? monsterMood(self) : 0); }
+int objectMood(NewmapCell& self, Call& c) { return number(c, self.type == MONSTER ? monsterMood(self) : CatalogMoodJoins); }
 
 int objectMoodSet(NewmapCell& self, Call& c)
 {
-    if (unsigned(c.args[0]) > 10)
+    if (unsigned(c.args[0]) > CatalogMoodFights)
         return fault(c, "a mood is 0 to 10");
     if (self.type != MONSTER)
         return refuse(c, "only a band has a mood");
@@ -528,7 +528,7 @@ int objectGrade(NewmapCell& self, Call& c)
     for (int i = 0; store && row >= 0 && i < CREATURE_BANK_LEVEL_COUNT; ++i)
         if (!memcmp(store->resources, bankTraits(row).m_levels[i].m_resources, sizeof(store->resources)))
             return number(c, i + 1);
-    return number(c, 0);
+    return number(c, CatalogRowNone);
 }
 
 int objectSetPrize(NewmapCell& self, Call& c)
@@ -845,7 +845,7 @@ int squareOpen(NewmapCell& self, Call& c)
 }
 
 int squareClear(NewmapCell& self, Call& c) { return number(c, clearLand(self)); }
-int squareObject(NewmapCell& self, Call& c) { return handle(c, self.type != NOTHING ? c.id : -1); }
+int squareObject(NewmapCell& self, Call& c) { return handle(c, self.type != NOTHING ? c.id : CatalogIdNone); }
 
 static bool open(const NewmapCell& cell, bool water)
 {

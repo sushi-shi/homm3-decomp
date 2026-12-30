@@ -23,6 +23,7 @@
 #include "textscroller.h"
 #include "textwdgt.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_none.h"
 #include "era_calendar.h"
 #include "era_frame.h"
@@ -754,7 +755,7 @@ class GenerationWindow : public FrameWindow {
             m_categories[i] = new textButton(24 + 188 * i, 96, 180, 24, CategoryId + i, "ecptsml1.def",
                                              format_string("%s (%d)", name.c_str(), counts[i]).c_str(),
                                              "smalfont.fnt", button::eButtonNormal, button::eButtonSelected, false,
-                                             0, widget::BUTTON, font::HEADING);
+                                             CatalogKeyNone, widget::BUTTON, font::HEADING);
             append(m_categories[i]);
             updateBoxCategory(*m_categories[i], m_open[i]);
         }
@@ -1063,7 +1064,7 @@ class GenerationWindow : public FrameWindow {
 public:
     GenerationWindow(GenerationSettings& settings, int initialPage)
         : FrameWindow(-1, -1, Width, Height), m_saved(settings), m_work(settings),
-          m_player(running() ? gpGame->GetLocalPlayerGamePos() : 0), m_hovered(NULL), m_lastTurn(0),
+          m_player(running() ? gpGame->GetLocalPlayerGamePos() : CatalogColorRed), m_hovered(NULL), m_lastTurn(0),
           m_pictureIndex(settings.entries.size(), 0)
     {
         int i;
@@ -1088,9 +1089,9 @@ public:
         addTabs();
         addButton(720, 550, 55, 32, CancelId, "rmg_cncl.def", "cancel", KEYCODE_ESCAPE, KEYCODE_S);
         addButton(657, 550, 55, 32, OkId, "rmg_okay.def", "ok", KEYCODE_ENTER, KEYCODE_SPACE);
-        addButton(88, 550, 55, 32, StandardId, "rmg_dflt.def", "default", KEYCODE_D, 0);
-        addButton(25, 550, 55, 32, DiceId, "RanRand.def", "random", KEYCODE_R, 0);
-        addButton(720, 13, 55, 32, HelpId, "rmg_help.def", "help", KEYCODE_H, 0);
+        addButton(88, 550, 55, 32, StandardId, "rmg_dflt.def", "default", KEYCODE_D, CatalogKeyNone);
+        addButton(25, 550, 55, 32, DiceId, "RanRand.def", "random", KEYCODE_R, CatalogKeyNone);
+        addButton(720, 13, 55, 32, HelpId, "rmg_help.def", "help", KEYCODE_H, CatalogKeyNone);
         // The plugin creates the status bar at 0x100374CF without
         // assigning the available RMG.text.dlg.hintBar.rmc translation.
         picture(151, 549, 498, 34, HintId, "rmghntbr.pcx");

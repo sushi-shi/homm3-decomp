@@ -235,7 +235,7 @@ bool feasible(const EditDialogResult& r,hero* who,town* city,const type_point* p
 {
     if (battle)
         return r.command==EditMulticast || r.command==EditDamage ||
-               (r.command==EditSpellsAll && r.value==1 && who);
+               (r.command==EditSpellsAll && r.value==CatalogFlagYes && who);
     switch (r.command) {
     case EditBuilding:
         if (!city || unsigned(city->townType)>=kNumTownTypes)
@@ -381,7 +381,7 @@ bool commit(const EditDialog& e,const EditDialogResult& r,hero* who,town* city,c
         for (i=0;i<NUM_RESOURCES;++i)
             if (r.index==AllResources || r.index==i)
                 gpGame->player[e.owner].resources[i]=r.value;
-        if (e.mithril && (r.index==7 || r.index==AllResources))
+        if (e.mithril && (r.index==CatalogResourceMithril || r.index==AllResources))
             store(Mithril,e.owner,r.value);
         return true;
     case Development::Supplies: cheatResources(e.owner); return true;
@@ -409,7 +409,7 @@ bool edit(hero* selected,const type_point* pointer,int entry,int selection)
     if (battle ? !combatSeat(player) : giCurPlayer!=player || !gpCurPlayer->IsLocalHuman())
         return false;
     const MemoryActor seat=MemoryActor::forPlayer(player);
-    type_point position=pointer ? *pointer : type_point(-1,-1,-1);
+    type_point position=pointer ? *pointer : type_point(CatalogIdNone,CatalogIdNone,CatalogIdNone);
     pointer=!battle && visible(position,player) ? &position : NULL;
     hero* who=battle ? gpCombatManager->Heroes[gpCombatManager->currControl] : selected;
     town* city=!battle && unsigned(gpCurPlayer->currTown)<gpGame->townPool.size() ?
@@ -423,7 +423,7 @@ bool edit(hero* selected,const type_point* pointer,int entry,int selection)
     }
     if ((who && who->playerOwner!=player) || (city && city->playerOwner!=player))
         return false;
-    const int townId=city ? city->id : -1;
+    const int townId=city ? city->id : CatalogIdNone;
     const int heroId=who ? who->id : eHeroNone;
     EditDialog e={0};
     e.trainer=true;

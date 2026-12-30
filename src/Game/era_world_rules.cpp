@@ -322,7 +322,7 @@ int rulesSpecialtyText(Call& c)
 int rulesSpecialtyPicture(Call& c)
 {
     enum { Frames = 357 };
-    if (unsigned(c.args[0]) >= kNumHeroes || c.args[1] < -1 || c.args[1] >= Frames)
+    if (unsigned(c.args[0]) >= kNumHeroes || c.args[1] < CatalogSpecialtyPictureNone || c.args[1] >= Frames)
         return fault(c, "a hero is 0 to 155 and a picture up to 356");
     drawSpecialty(c.args[0], c.args[1]);
     return Done;

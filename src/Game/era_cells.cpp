@@ -6,6 +6,7 @@
 #include "hero.h"
 #include "mapcell.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_cells.h"
 #include "artifact.h"
 #include "spelldefs.h"
@@ -106,15 +107,15 @@ static int poolIndex(const MapTarget& object, const ExtraInfoUnion& info)
         }
         return gpGame->GetGeneratorId(object.x,object.y,object.z);
     case MINE:
-        return info.extraInfo < gpGame->minePool.size() ? int(info.extraInfo) : -1;
+        return info.extraInfo < gpGame->minePool.size() ? int(info.extraInfo) : CatalogIdNone;
     case TOWN:
-        return info.extraInfo < gpGame->townPool.size() ? int(info.extraInfo) : -1;
+        return info.extraInfo < gpGame->townPool.size() ? int(info.extraInfo) : CatalogIdNone;
     case GARRISON:
         return gpGame->GetGarrisonId(object.x,object.y,object.z);
     }
     if (bankOf(object.kind,object.subtype) >= 0 && info.creature_bank_info.index < gpGame->creature_banks.size())
         return int(info.creature_bank_info.index);
-    return -1;
+    return CatalogIdNone;
 }
 
 bool targetAt(const type_point& point, MapTarget& out)
@@ -148,7 +149,7 @@ bool targetAt(const type_point& point, MapTarget& out)
     out.subtype = cell->objectIndex;
     out.instance = instance;
     out.visible = cell->type;
-    out.occupant = out.visible == HERO || out.visible == BOAT ? int(cell->extraInfo) : -1;
+    out.occupant = out.visible == HERO || out.visible == BOAT ? int(cell->extraInfo) : CatalogIdNone;
     // Cover replaces type, trigger and extraInfo only. Read the stored
     // bits without lifting the visitor or altering the map for a query.
     ExtraInfoUnion info;
@@ -171,7 +172,7 @@ bool closedMine(int index)
     if (unsigned(source.type) >= NUM_RESOURCES || !onMap(at))
         return false;
     const NewmapCell* gate = gpGame->get_cell(at);
-    return gate->type == TAdventureObjectType(1) && !gate->is_trigger;
+    return gate->type == TAdventureObjectType(CatalogObjectUnused1) && !gate->is_trigger;
 }
 
 } // namespace Era

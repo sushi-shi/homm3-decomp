@@ -1063,7 +1063,7 @@ void convert_extra_info(NewmapCell* cell, i32 saveVersion)
 // before it narrows to a short on the square.
 static bool validPileSubtype(i32 id)
 {
-    return u32(id) < NUM_RESOURCES || (id == 7 && Era::plugins());
+    return u32(id) < NUM_RESOURCES || (id == Era::CatalogResourceMithril && Era::plugins());
 }
 
 i32 NewfullMap::loadMapLayer(TAbstractFile* infile, i32 size, i32 layer,
@@ -4019,7 +4019,7 @@ void NewfullMap::calc_cell_extra(NewmapCell& thisCell, bool bSetExtraInfo)
             // Its other blocked squares retain the initial all-ones word.
             if (bSetExtraInfo)
                 thisCell.extraInfo = object_type.Type == CREATURE_BANK && Era::plugins()
-                    ? u32(-1) : object.extraInfo;
+                    ? u32(Era::CatalogIdNone) : object.extraInfo;
             thisCell.IsBlocked = 1;
             thisCell.Passable = 0;
             return;

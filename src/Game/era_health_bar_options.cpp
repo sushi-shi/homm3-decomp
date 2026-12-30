@@ -13,6 +13,7 @@
 #include "slider.h"
 #include "textwdgt.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_frame.h"
 #include "era_health_bars.h"
 #include "era_language.h"
@@ -299,7 +300,7 @@ public:
         GetWidget(switchItem(Switches - 1))->set_help_text(
             NULL, modText("gem_plugin.combat_hints.text.progressive_hint"), true);
         button* change = new button(24, 176, 0, 0, Key, "iam009.def",
-                                    button::eButtonNormal, button::eButtonSelected, false, 0);
+                                    button::eButtonNormal, button::eButtonSelected, false, CatalogKeyNone);
         change->width = change->GetRealWidth();
         change->height = change->GetRealHeight();
         change->SetPlayerPaletteColors(player);

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_choices.h"
 #include "era_landmarks.h"
 #include "era_maps.h"
 #include "era_sites.h"
@@ -1272,9 +1273,9 @@ TViewWorldWindow::TViewWorldWindow()
     // WoG starts with the surface controls. On a two-level map, init
     // selects the actual layer once the adventure map center is known.
     const i32 level = Era::plugins() ? 0 : origin.z;
-    if (level == 1 || gpGame->worldMap.GetNumLevels() == 1)
+    if (level == Era::CatalogLayerUnderground || gpGame->worldMap.GetNumLevels() == 1)
         m_undergroundButton->hide();
-    if (level == 0)
+    if (level == Era::CatalogLayerSurface)
         m_surfaceButton->hide();
 }
 

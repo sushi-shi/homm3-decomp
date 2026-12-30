@@ -378,7 +378,7 @@ struct LocatorList {
     int saved(int id) const
     {
         const int value = Store::get(name(), scope(), id);
-        return value >> OwnerShift == owner + 1 ? value & RowMask : 0;
+        return value >> OwnerShift == owner + 1 ? value & RowMask : CatalogRowNone;
     }
 
     LocatorList(const playerData& p, bool ofTowns) : count(0), owner(p.color), towns(ofTowns)
@@ -408,13 +408,13 @@ struct LocatorList {
         for (int id = 0; id < all; ++id) {
             const int row = find(id);
             if ((row >= 0 || saved(id)) &&
-                !Store::set(name(), scope(), id, row < 0 ? 0 : (owner + 1) << OwnerShift | (row + 1)))
+                !Store::set(name(), scope(), id, row < 0 ? CatalogRowNone : (owner + 1) << OwnerShift | (row + 1)))
                 return false;
         }
         return true;
     }
 
-    int at(int row) const { return unsigned(row) < unsigned(count) ? rows[row] : -1; }
+    int at(int row) const { return unsigned(row) < unsigned(count) ? rows[row] : CatalogIdNone; }
     int find(int id) const
     {
         for (int i = 0; i < count; ++i)
@@ -437,7 +437,7 @@ THeroID listedHero(const playerData* player, int row)
 int listedTown(const playerData* player, int row)
 {
     if (!player || unsigned(row) >= playerData::TOWN_SLOT_COUNT)
-        return -1;
+        return CatalogIdNone;
     if (!plugins())
         return player->towns[row];
     return LocatorList(*player, true).at(row);

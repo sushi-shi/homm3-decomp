@@ -73,7 +73,7 @@ void append(Call& c, int value)
 
 int handle(Call& c, int id)
 {
-    return number(c, id < 0 ? -1 : id);
+    return number(c, id < 0 ? CatalogIdNone : id);
 }
 
 playerData* findPlayer(int color)
@@ -121,7 +121,7 @@ int squareOf(int x, int y, int z)
 {
     if (!gpGame || unsigned(x) >= unsigned(MAP_WIDTH) || unsigned(y) >= unsigned(MAP_HEIGHT) ||
         unsigned(z) >= unsigned(gpGame->GetNumMapLevels()) || x > SquareMask || y > SquareMask)
-        return -1;
+        return CatalogIdNone;
     return x | (y << SquareBits) | (z << LayerShift);
 }
 

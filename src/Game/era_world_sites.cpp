@@ -270,7 +270,7 @@ int objectClose(NewmapCell& self, Call& c)
         gpGame->InsertObject(at.x, at.y, at.z, SIGN, 0, 0);
     // UN:I uses a sign for the drawing and OBJ_BLANK_1 for the object.
     // TR:E1 P0 clears the entrance and sets the blocked bit.
-    self.type = TAdventureObjectType(1);
+    self.type = TAdventureObjectType(CatalogObjectUnused1);
     self.objectIndex = 0;
     self.is_trigger = false;
     self.IsBlocked = true;

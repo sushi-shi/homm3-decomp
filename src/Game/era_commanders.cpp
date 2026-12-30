@@ -76,8 +76,8 @@ bool commanderState(const hero* who, Commander& c)
         c.skills[i] = recorded(id,CommanderRanks+i);
         c.equipment[i] = recorded(id,CommanderGear+i)-1;
         c.battles[i] = recorded(id,CommanderBattles+i);
-        if (unsigned(c.skills[i]) > 5 || c.equipment[i] < eArtifactNone ||
-            (c.equipment[i] >= 0 && (c.equipment[i] < eArtifactAxeOfSmashing || c.equipment[i] > 155)) ||
+        if (unsigned(c.skills[i]) > CatalogMasteryGrandmaster || c.equipment[i] < eArtifactNone ||
+            (c.equipment[i] >= 0 && (c.equipment[i] < eArtifactAxeOfSmashing || c.equipment[i] > CatalogItemSlavasRingOfPower)) ||
             unsigned(c.battles[i]) > SHRT_MAX)
             return false;
     }
@@ -90,6 +90,6 @@ bool commanderState(const hero* who, Commander& c)
     c.resistanceRank = recorded(id,CommanderResistance);
     return unsigned(c.status) <= CommanderStatusDead && unsigned(c.faction) < kNumTownTypes &&
         unsigned(c.level) <= HighestLevel && c.experience >= -INT_MAX && unsigned(c.abilities) <= 32767 &&
-        unsigned(c.resistanceRank) <= 5;
+        unsigned(c.resistanceRank) <= CatalogMasteryGrandmaster;
 }
 }

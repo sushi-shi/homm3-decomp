@@ -53,7 +53,7 @@ namespace Era {
 //   Basic         2500      -1
 //   ...
 //   Grandmaster   7500      -1
-enum { SkillGrades = 5+1, Untouched = -1 };
+enum { SkillGrades = CatalogMasteryGrandmaster+1, Untouched = -1 };
 static int s_power[SkillGrades][kNumSecSkills];
 static bool s_changed;
 
@@ -208,9 +208,9 @@ void setRank(hero* who, int skill, int level)
 
 const char* rankName(int rank)
 {
-    if (rank==4)
+    if (rank==CatalogMasteryMaster)
         return "Master";
-    if (rank==5)
+    if (rank==CatalogMasteryGrandmaster)
         return "Grandmaster";
     return rank>eMasteryNone && rank<=eMasteryExpert ? gSecondarySkillLevels[rank-1] : "";
 }
@@ -263,7 +263,7 @@ static bool localHero(const hero* h)
 enum { OrdinaryRanks = 3, HigherRanks = 2, BeforeBasic = 2, ExpertOffer = BeforeBasic+eMasteryExpert, HigherOffers = 87 };
 int skillOffer(int skill, int rank)
 {
-    return rank>eMasteryExpert ? HigherOffers+HigherRanks*skill+rank-4 : OrdinaryRanks*skill+BeforeBasic+rank;
+    return rank>eMasteryExpert ? HigherOffers+HigherRanks*skill+rank-CatalogMasteryMaster : OrdinaryRanks*skill+BeforeBasic+rank;
 }
 
 int offeredSkill(int offer)
@@ -273,7 +273,7 @@ int offeredSkill(int offer)
 
 int offeredRank(int offer)
 {
-    return offer<HigherOffers ? offer%OrdinaryRanks+eMasteryBasic : (offer-HigherOffers)%HigherRanks+4;
+    return offer<HigherOffers ? offer%OrdinaryRanks+eMasteryBasic : (offer-HigherOffers)%HigherRanks+CatalogMasteryMaster;
 }
 
 // The frame that shows an offer. Without the original's archive the higher

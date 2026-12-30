@@ -2708,7 +2708,7 @@ i32 game::Load(TAbstractFile* infile)
         underground_gate_exits.size() != underground_gates.size())
         return -1;
     for (i = 0; i < underground_gate_exits.size(); ++i)
-        if (underground_gate_exits[i] != -1 && u32(underground_gate_exits[i]) >= underground_gates.size())
+        if (underground_gate_exits[i] != Era::CatalogIdNone && u32(underground_gate_exits[i]) >= underground_gates.size())
             return -1;
     if (!load_vector(infile, university_pool) ||
         !load_object_vector(infile, creature_banks) ||
@@ -9233,7 +9233,7 @@ bool game::get_random_lith(const std::vector<type_point>& points,
 
 bool game::get_random_lith_exit(i32 color, type_point& result) const
 {
-    return get_random_lith(get_lith_exits(color), result, LITH_ONEWAY_EXIT, -1);
+    return get_random_lith(get_lith_exits(color), result, LITH_ONEWAY_EXIT, Era::CatalogIdNone);
 }
 
 bool game::get_random_lith(i32 color, i32 excluded, type_point& result) const

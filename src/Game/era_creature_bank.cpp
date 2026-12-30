@@ -62,7 +62,7 @@ static bool askWithPictures(const char* text, const armyGroup& guards)
         words.add(RES_MONSTER, type, name.c_str());
         boxPicture(box, RES_MONSTER, type);
     }
-    return showBox(box) == 1;
+    return showBox(box) == CatalogFlagYes;
 }
 
 // Objects_CreatureBanksExtender 0x1000BF90 and 0x1000BA60 copy custom visit

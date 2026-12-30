@@ -49,9 +49,9 @@ int townGarrison(town& self, Call& c) { return number(c, findHero(self.garrisonH
 
 int townHall(town& self, Call& c)
 {
-    return number(c, self.HasBuilding(HALL_CAPITOL_ID, false) ? 4
-                     : self.HasBuilding(HALL_CITY_ID, false) ? 3
-                     : self.HasBuilding(HALL_TOWN_ID, false) ? 2 : !lacksHall(self));
+    return number(c, self.HasBuilding(HALL_CAPITOL_ID, false) ? CatalogHallCapitol
+                     : self.HasBuilding(HALL_CITY_ID, false) ? CatalogHallCity
+                     : self.HasBuilding(HALL_TOWN_ID, false) ? CatalogHallTown : !lacksHall(self));
 }
 
 int townFort(town& self, Call& c)
@@ -384,7 +384,7 @@ int townLook(town& self, Call& c) { return number(c, Era::townLook(self)); }
 
 int townLookSet(town& self, Call& c)
 {
-    if (unsigned(c.args[0]) > 4)
+    if (unsigned(c.args[0]) > CatalogTownLookHaunted)
         return fault(c, "a look is 0 to 4");
     return setTownLook(self, c.args[0]) ? Done : refuse(c, "the saved game is full");
 }
@@ -482,7 +482,7 @@ int townRename(town& self, Call& c)
 
 int townRow(town& self, Call& c)
 {
-    return number(c, findPlayer(self.playerOwner) ? locatorRow(findPlayer(self.playerOwner), true, self.id) + 1 : 0);
+    return number(c, findPlayer(self.playerOwner) ? locatorRow(findPlayer(self.playerOwner), true, self.id) + 1 : CatalogRowNone);
 }
 
 int townRowSet(town& self, Call& c)

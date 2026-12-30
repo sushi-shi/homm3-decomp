@@ -6,6 +6,7 @@
 #include "army.h"
 #include "cmbtmgr.h"
 #include "era.h"
+#include "era_choices.h"
 #include "era_turns.h"
 #include "era_machines.h"
 #include "resourcemanager.h"
@@ -119,7 +120,7 @@ enum { Slots = combatManager::MAX_COMBAT_ARMIES + 1, PerRound = combatManager::N
 int upcomingTurns(combatManager& battle, bool secondPhase, BattleTurn (&turns)[QueueSize])
 {
     bool wounded[combatManager::NUM_SIDES] = { false, false };
-    int shown = 0, previous = -1, remaining = QueueLimit;
+    int shown = 0, previous = CatalogSideNone, remaining = QueueLimit;
     for (int round = 0; round < QueueLimit && remaining && shown < QueueSize; ++round) {
         Move moves[PerRound];
         int count = 0;

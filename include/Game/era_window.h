@@ -4,6 +4,7 @@
 #include <string>
 
 #include "era.h"
+#include "era_choices.h"
 #include "fixed_ints.h"
 #include "playercount.h"
 
@@ -27,7 +28,7 @@ struct WindowState {
     std::string name;   // and its name
     int values[Values];
     bool popup;   // stays as long as the right button is down
-    WindowState() : player(NO_PLAYER), subject(-1), popup(false) { memset(values, 0, sizeof(values)); }
+    WindowState() : player(NO_PLAYER), subject(CatalogIdNone), popup(false) { memset(values, 0, sizeof(values)); }
 };
 
 // A template can reuse an item number for two different controls.

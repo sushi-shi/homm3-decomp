@@ -97,7 +97,7 @@ enum { MoodMask = 31, CompliantMood = 28 };
 int monsterMood(const NewmapCell& cell)
 {
     int mood = cell.monster_info.disposition & MoodMask;
-    return mood == CompliantMood ? 0 : mood;
+    return mood == CompliantMood ? CatalogMoodJoins : mood;
 }
 
 static int g_hiringDiscount;

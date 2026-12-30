@@ -265,8 +265,8 @@ void add(Flows& flows, int from, int to, int count)
 
 int place(const armyGroup& group, int slot)
 {
-    const int army = unsigned(slot) < Places ? World::armyNumber(group) : -1;
-    return army < 0 ? -1 : army * World::SlotRange + slot;
+    const int army = unsigned(slot) < Places ? World::armyNumber(group) : CatalogIdNone;
+    return army < 0 ? CatalogIdNone : army * World::SlotRange + slot;
 }
 
 // The same, or the place that an open window has for its army.
@@ -297,7 +297,7 @@ Shelter::~Shelter()
 static int home(int name)
 {
     const armyGroup* group = World::findTroop(name);
-    return group ? place(*group, name & World::SlotMask) : -1;
+    return group ? place(*group, name & World::SlotMask) : CatalogIdNone;
 }
 
 bool keeps(int name) { return home(name) >= 0; }
@@ -506,7 +506,7 @@ void transform(armyGroup& group, int slot, int type)
 {
     if (unsigned(slot) >= Places || !unitAvailable(type))
         return;
-    const int here = plugins() ? spot(group, slot) : -1;
+    const int here = plugins() ? spot(group, slot) : CatalogIdNone;
     if (here >= 0) {
         // Original bug: a banner is lost with the creatures that carried it.
         const Load before = look(group, slot);
@@ -524,7 +524,7 @@ void become(armyGroup& group, int slot, int type, int count)
 {
     if (unsigned(slot) >= Places || !unitAvailable(type))
         return;
-    const int here = plugins() ? spot(group, slot) : -1;
+    const int here = plugins() ? spot(group, slot) : CatalogIdNone;
     Load load = look(group, slot);
     group.armies[slot] = TCreatureType(type);
     if (count > 0)
@@ -542,7 +542,7 @@ void put(armyGroup& group, int slot, int type, int count)
     if (unsigned(slot) >= Places)
         return;
     count = max(0, count);
-    const int here = plugins() ? spot(group, slot) : -1;
+    const int here = plugins() ? spot(group, slot) : CatalogIdNone;
     const bool same = count && group.numTroops[slot] > 0 && group.armies[slot] == type;
     if (here >= 0) {
         Load load = same ? look(group, slot) : bare(type, count);
@@ -637,7 +637,7 @@ bool Merge::commit(const armyGroup& target, const armyGroup& after, const armyGr
         return true;
     if (&target == source)
         return false;
-    const int first = spot(target, 0), other = source ? spot(*source, 0) : -1;
+    const int first = spot(target, 0), other = source ? spot(*source, 0) : CatalogIdNone;
     if (first < 0 && other < 0)
         return true;
     Loads before, results;
@@ -679,8 +679,8 @@ bool Merge::commit(const armyGroup& target, const armyGroup& after, const armyGr
         if (first < 0 && burdened(results[i]))
             return false;
     for (i = 0; i < slots; ++i)
-        change(i < Places ? (first < 0 ? -1 : first + i) :
-                                     (other < 0 ? -1 : other + i - Places),
+        change(i < Places ? (first < 0 ? CatalogIdNone : first + i) :
+                                     (other < 0 ? CatalogIdNone : other + i - Places),
                before[i], results[i]);
     return true;
 }
@@ -724,7 +724,7 @@ void Trade::commit(bool camp)
     if (s_trade != this)
         return;
     s_trade = m_parent;
-    const int first = place(*m_groups[First], 0), other = m_groups[Second] ? place(*m_groups[Second], 0) : -1;
+    const int first = place(*m_groups[First], 0), other = m_groups[Second] ? place(*m_groups[Second], 0) : CatalogIdNone;
     if (first < 0 && other < 0)
         return;
     const int slots = m_groups[Second] ? 2 * Places : int(Places);

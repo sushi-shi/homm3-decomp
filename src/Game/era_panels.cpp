@@ -227,7 +227,7 @@ bool PanelField::IgnoreKey(message& msg)
 }
 
 PanelWindow::PanelWindow(int left, int top, int w, int h, bool shadow, Border border)
-    : FrameWindow(left, top, w, h, shadow), m_pressed(NoRow), m_pressedKey(0),
+    : FrameWindow(left, top, w, h, shadow), m_pressed(NoRow), m_pressedKey(CatalogKeyNone),
       m_mouseX(Nowhere), m_mouseY(Nowhere), m_over(NoRow),
       m_leaving(false), m_result(NoRow), m_border(border)
 {
@@ -247,7 +247,7 @@ PanelWindow::PanelWindow(int left, int top, int w, int h, bool shadow, Border bo
         }
         corners(false);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS, FrameWidget,
-                         running() ? gpGame->GetLocalPlayerGamePos() : 0);
+                         running() ? gpGame->GetLocalPlayerGamePos() : CatalogColorRed);
     }
     append(new PanelPainter(*this));
 }
@@ -522,7 +522,7 @@ int PanelWindow::listen(message& msg)
             press(chosen);
         } else {
             m_pressed = chosen;
-            m_pressedKey = 0;
+            m_pressedKey = CatalogKeyNone;
             DrawWindow(true);
         }
         break;
@@ -575,7 +575,7 @@ int PanelWindow::listen(message& msg)
             return 0;
         const int chosen = m_pressed;
         m_pressed = NoRow;
-        m_pressedKey = 0;
+        m_pressedKey = CatalogKeyNone;
         DrawWindow(true);
         releaseSound();
         press(chosen);
@@ -600,7 +600,7 @@ void PanelWindow::rebuild()
 {
     m_parts.clear();
     m_pressed = NoRow;
-    m_pressedKey = 0;
+    m_pressedKey = CatalogKeyNone;
     build();
     m_over = partAt(m_mouseX, m_mouseY);
     hinted(m_over < 0 ? std::string() : m_parts[m_over].hint);

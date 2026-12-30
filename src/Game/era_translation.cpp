@@ -305,9 +305,9 @@ private:
     void flag(const char* field, bool& slot)
     {
         if (m_output)
-            m_row->number(m_prefix + field, slot ? 1 : 0);
+            m_row->number(m_prefix + field, slot ? CatalogFlagYes : CatalogFlagNo);
         else if (m_changeData)
-            slot = value(field, slot ? 1 : 0, 0, 1) != 0;
+            slot = value(field, slot ? CatalogFlagYes : CatalogFlagNo, CatalogFlagNo, CatalogFlagYes) != 0;
     }
 
     void numbers(const std::string& field, int* slots, int count, int low, int high)
@@ -328,7 +328,7 @@ private:
             text("description", artifact.m_description);
             text("event", gArtifactEvent[i]);
             number("cost", artifact.m_cost, 0, INT_MAX);
-            number("position", artifact.m_allowableSlotMask, 0, kNumArtifactSlotClasses - 1);
+            number("position", artifact.m_allowableSlotMask, CatalogWearNone, kNumArtifactSlotClasses - 1);
             number("type", artifact.m_class, 0, AllClasses);
             number("comboArtifactId", artifact.m_comboType, NO_ARTIFACT_COMBINATION, kNumCombinationArtifacts - 1);
             number("partOfComboArtifactId", artifact.m_targetCombo, NO_ARTIFACT_COMBINATION,
@@ -564,7 +564,7 @@ private:
         const int available = frames > 0 && frames <= limit ? frames : baseDwellings(type);
         int frame = modNumber(m_prefix + "frame", id);
         if (unsigned(frame) >= unsigned(available))
-            frame = id < available ? id : -1;
+            frame = id < available ? id : CatalogFrameNone;
         const int image = modNumber(m_prefix + "imageFrame", 0);
         DwellingPortrait& face = dwellingTable(type).portraits[id];
         face.frame = frame;
@@ -641,7 +641,7 @@ private:
     // special text row. The blacksmith is in the neutral spreadsheet.
     void towns()
     {
-        row(ExportTowns, -1, "era.towns.buildings.");
+        row(ExportTowns, CatalogIdNone, "era.towns.buildings.");
         int slot;
         for (slot = 0; slot < SPECIAL_BUILDING_ID; ++slot) {
             const std::string key = numberText(slot);

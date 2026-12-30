@@ -177,7 +177,7 @@ void endTimedChanges()
 
 // ---------------------------------------------------------------- Battle
 
-int gameBattle(Call& c) { return handle(c, battleOpen() ? int(RunningBattle) : -1); }
+int gameBattle(Call& c) { return handle(c, battleOpen() ? int(RunningBattle) : CatalogIdNone); }
 int battleRound(combatManager&, Call& c) { return number(c, max(0, roundNow() + 1)); }
 int battleAttempt(combatManager&, Call& c) { return number(c, Era::battleAttempt()); }
 int battlePlacement(combatManager& self, Call& c) { return number(c, self.InPlacementPhase); }
@@ -187,7 +187,7 @@ int battleTerrain(combatManager& self, Call& c) { return number(c, self.combatTe
 int battleGround(combatManager& self, Call& c) { return number(c, self.m_magicTerrain); }
 int battleFort(combatManager& self, Call& c) { return number(c, self.fortificationLevel); }
 int battleShips(combatManager& self, Call& c) { return number(c, self.OnBoats); }
-int battleTown(combatManager& self, Call& c) { return number(c, self.combatTown ? int(self.combatTown->id) : -1); }
+int battleTown(combatManager& self, Call& c) { return number(c, self.combatTown ? int(self.combatTown->id) : CatalogIdNone); }
 int battleMaySurrender(combatManager& self, Call& c)
 {
     const int side = self.currControl;
@@ -202,7 +202,7 @@ int battleMaySurrender(combatManager& self, Call& c)
 int battleRansom(combatManager& self, Call& c)
 {
     return number(c, validSide(self.currControl) && self.Heroes[COMBAT_ATTACKER] && self.Heroes[COMBAT_DEFENDER]
-                     ? self.get_surrender_cost() : -1);
+                     ? self.get_surrender_cost() : CatalogRansomNone);
 }
 
 int battleOfferRematch(combatManager&, Call& c)
@@ -228,7 +228,7 @@ int battleWall(combatManager& self, Call& c)
     return number(c, self.Obstacles[self.cell[hex].obstacleIndex].grid_index);
 }
 
-int battleControl(combatManager& self, Call& c) { return number(c, validSide(self.currControl) ? int(self.currControl) : -1); }
+int battleControl(combatManager& self, Call& c) { return number(c, validSide(self.currControl) ? int(self.currControl) : CatalogSideNone); }
 
 int battleSurrounded(combatManager& self, Call& c) { return number(c, self.IsSurrounded); }
 int battleMachines(combatManager& self, Call& c) { return number(c, !self.IsSurrounded && !fieldWithoutMachines()); }
@@ -237,13 +237,13 @@ int battlePlace(combatManager& self, Call& c)
 {
     const type_point at = self.GetMapPoint();
     const int square = squareOf(at.x, at.y, at.z);
-    return number(c, findObject(square) ? square : -1);
+    return number(c, findObject(square) ? square : CatalogIdNone);
 }
 
 int battleActive(combatManager& self, Call& c)
 {
     if (!validSide(self.currArmyGroup) || unsigned(self.currArmyIndex) >= combatManager::MAX_COMBAT_ARMIES)
-        return number(c, -1);
+        return number(c, CatalogIdNone);
     return number(c, stackHandle(turnStack()));
 }
 
@@ -301,13 +301,13 @@ int battleStacks(combatManager& self, Call& c)
 
 int battleStack(combatManager&, Call& c)
 {
-    return number(c, findStack(c.args[0]) ? c.args[0] : -1);
+    return number(c, findStack(c.args[0]) ? c.args[0] : CatalogIdNone);
 }
 
 int battleAt(combatManager& self, Call& c)
 {
     const int hex = c.args[0];
-    return number(c, combatManager::ValidHex(hex) ? stackHandle(self.cell[hex].get_army()) : -1);
+    return number(c, combatManager::ValidHex(hex) ? stackHandle(self.cell[hex].get_army()) : CatalogIdNone);
 }
 
 int battleFree(combatManager& self, Call& c)
@@ -646,11 +646,11 @@ int stackSide(army& self, Call& c) { return number(c, self.group); }
 int stackControl(army& self, Call& c) { return number(c, self.get_controlling_side()); }
 int stackHero(army& self, Call& c) { return number(c, heroHandle(self.get_controller())); }
 int stackOwner(army& self, Call& c) { return number(c, heroHandle(self.get_owner())); }
-int stackSlot(army& self, Call& c) { return number(c, permanent(self) ? int(self.origPos) + 1 : 0); }
+int stackSlot(army& self, Call& c) { return number(c, permanent(self) ? int(self.origPos) + 1 : CatalogRowNone); }
 int stackTroop(army& self, Call& c)
 {
     const armyGroup* group = unsigned(self.group) < combatManager::NUM_SIDES ? gpCombatManager->ArmyGroups[self.group] : NULL;
-    return handle(c, group && permanent(self) ? Troops::place(*group, self.origPos) : -1);
+    return handle(c, group && permanent(self) ? Troops::place(*group, self.origPos) : CatalogIdNone);
 }
 int stackHex(army& self, Call& c) { return number(c, self.gridIndex); }
 int stackAlive(army& self, Call& c) { return number(c, standing(self)); }

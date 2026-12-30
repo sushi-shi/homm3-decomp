@@ -113,7 +113,7 @@ static bool install(int slot, int result, const int* items, int count)
 
     std::bitset<kNumArtifactTypes> parts;
     bool slotCovered = false;
-    int capacities[14 + 1] = {0};
+    int capacities[CatalogWearSpellbook + 1] = {0};
     int i;
     for (i = 0; i < count; ++i) {
         int id = items[i];
