@@ -43,6 +43,7 @@ target_sources(Heroes3 PRIVATE
   combatresultswindow.cpp
   combatwindow.cpp
   command.cpp
+  crashreport.cpp
   creature_bank.cpp
   creaturetype.cpp
   ../ResourceManager/csequence.cpp

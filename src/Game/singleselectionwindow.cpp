@@ -64,6 +64,7 @@
 #include "winfile.h"
 #include "winmgr.h"
 #include "canvas.h"
+#include "crashreport.h"
 #include "gamefolders.h"
 #include "hdheropicker.h"
 #include "hdoptions.h"
@@ -5170,15 +5171,16 @@ bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
 // Resolve random player and team counts before building the request.
 // The generator can fail on some templates and settings with an access
 // violation or an exception, which ended the game. False when it does; the
-// map file is then left unfinished. The guard needs a function without
-// objects of its own.
+// map file is then left unfinished, and the HD edition writes its crash
+// report with the seed. The guard needs a function without objects of its
+// own.
 static bool MakeMapGuarded(type_map_generator& request, const char* path,
                            type_progress_bar* progress,
                            type_map_generator_error& result)
 {
     __try {
         result = request.make_map(path, progress);
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    } __except (HDReportFailure(GetExceptionInformation())) {
         return false;
     }
     return true;

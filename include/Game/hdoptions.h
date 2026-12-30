@@ -280,8 +280,8 @@ private:
 
 extern THDOptions gHDOptions;
 
-// Start-up after Load: HD's texts, the resource folders and the processor
-// choice. Called once from WinMain.
+// Start-up after Load: HD's texts, the crash report, the resource folders
+// and the processor choice. Called once from WinMain.
 void HDStartUp();
 
 class widget;

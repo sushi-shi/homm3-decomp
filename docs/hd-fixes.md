@@ -92,7 +92,7 @@ same build.
 | Empty seat | In Advanced Options of a network or hot-seat game, cycle a player into a seat, let that player leave and click the seat again. See [SetNextPlayer](../src/Game/singleselectionwindow.cpp). | Writes through the missing player. | Skips both writes. |
 | Right arrows | Open Advanced Options. See [the selection window](../src/Game/singleselectionwindow.cpp). | The town, hero and bonus right arrows look pressed until clicked. | They use the same frames as the left arrows. |
 | Starting heroes in prisons | Choose a starting hero in Advanced Options and generate a random map with prisons. See [pick_hero](../src/Editor/rmg.cpp). | The chosen hero can also sit in a prison. The draw counts downwards over the first 145 heroes (or the RoE heroes). | No chosen hero is put in a prison. The draw counts upwards over the whole table, so the same seed gives another prisoner. The map editor's generator uses the new order too. |
-| Generator failures | Generate a random map with a template or settings that make the generator fail. See [MakeMapGuarded](../src/Game/singleselectionwindow.cpp). | An access violation or an exception in the generator ends the game. | Says that an error occurred and goes back to the set-up window. The causes are not known; the unfinished file stays in `random_maps`. |
+| Generator failures | Generate a random map with a template or settings that make the generator fail. See [MakeMapGuarded](../src/Game/singleselectionwindow.cpp). | An access violation or an exception in the generator ends the game. | Says that an error occurred and goes back to the set-up window. The causes are not known; the unfinished file stays in `random_maps`, and with the HD data folder the [crash report](#crash-report) is written, the seed included. |
 | Free disk space | Save on a disk with 4 GiB or more free, or where the free space cannot be read. See [get_available_disk_space](../src/Game/misc.cpp). | Multiplies in 32 bits, which wraps and can refuse the save; a failed query counts as no space. | Computes in 64 bits and caps the result; a failed query does not block saving. A full disk still refuses. **HD only.** |
 | System ID | Start the game without a stored system ID on a computer up for more than eight days, or with an ID that holds a character file names cannot have. See [GenerateUniqueSystemID and ReadPrefs](../src/Game/misc.cpp). | Reads the new ID's characters from in front of the table; the files of a network transfer (`RMT<ID>RC.BIN` and the others) may be impossible to make. | The ID always comes from the table. **HD only:** in a stored ID such a character becomes `_` and spaces at the end go. |
 | Messages during popups | A network message arrives while a dialog is open over the selection window. See [CheckHandleNet](../src/Game/singleselectionwindow.cpp). | Handles chat, town and hero changes and pings inside the dialog, and leaks a copy of every compressed packet it peeks at. | Leaves the messages queued until the dialog closes; the window then handles them. |
@@ -135,6 +135,17 @@ without it the game behaves as the original.
 | Fix | Trigger | Original | Now |
 | --- | --- | --- | --- |
 | Missing archives | Start the game with one of its `.lod` archives missing. See [EarlySetup](../src/Game/kb.cpp). | Refuses to start: "Files from Heroes III are missing" or a disk problem. | Starts without that archive; its files are looked for in the HD resource folders. |
+
+### Crash report
+
+When the game crashes it writes `HD_CRASH_LOG.TXT` beside the executable
+and says so: the place of the failure and the calls that led there as
+module and offset, the registers, the map, the day and the current player,
+the seed of the last random map, the loaded modules and the player's
+`sod.ini`. `hd_crash.dmp` beside it is a minidump for a debugger; with
+`Sys.FullDump` on it holds the game's whole memory. Nothing is sent
+anywhere. Build with `HOMM3_LINK_MAP` to look an offset up. See
+[crashreport.cpp](../src/Game/crashreport.cpp).
 
 ## With HD+
 

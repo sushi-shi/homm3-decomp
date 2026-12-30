@@ -5,6 +5,7 @@
 
 #include "hdoptions.h"
 
+#include "crashreport.h"
 #include "hdtext.h"
 #include "presenter.h"
 #include "resourcemanager.h"
@@ -516,6 +517,7 @@ void HDStartUp()
     if (gHDOptions.useSingleCpuCore)
         UseSingleProcessor();
     HDLoadTexts();
+    HDInstallCrashReport();
     AddResourceFolders();
 }
 
