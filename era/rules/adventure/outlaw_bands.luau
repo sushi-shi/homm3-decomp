@@ -52,22 +52,23 @@ end
 
 -- ------------------------------------------------------------ the windows
 
-type Sheet = {read window: W.Window, read close: () -> ()}
+type Sheet = {read window: W.Window, read ink: number}
 
 -- All windows of the bounties are the same sheet of paper.
 local function sheet(): Sheet?
     local window = W.ui:window(300, 440)
     if not window then return nil end
-    window:picture(14, 88, "opt725bg.def")
+    -- Dark letters on the paper, white ones where the mod's pictures are missing.
+    local ground = window:picture(14, 88, "opt725bg.def")
     window:picture(14, 19, "opt725hd.def")
-    return {window = window, close = function()
-        while window:wait() do end
-    end}
+    return {window = window, ink = if ground then 23 else 1}
 end
 
-local function line(window: W.Window, x: number, y: number, width: number, height: number, text: string, size: number): W.Item
-    local item = window:text(x, y, width, height, text)
+-- `size` is 1 for small letters, 2 for the usual and 3 for large ones.
+local function line(paper: Sheet, x: number, y: number, width: number, height: number, text: string, size: number): W.Item
+    local item = paper.window:text(x, y, width, height, text)
     item.size = size
+    item.color = paper.ink
     return item
 end
 
@@ -92,8 +93,8 @@ local function showWanted(hero: W.Hero)
     local paper = sheet()
     if not paper then return end
     local window = paper.window
-    line(window, 20, 111, 260, 20, words.wanted(), 3)
-    line(window, 92, 134, 192, 20, hero.name, 3)
+    line(paper, 20, 111, 260, 20, words.wanted(), 3)
+    line(paper, 92, 134, 192, 20, hero.name, 3).centered = false
     window:outline(27, 144, 60, 66)
     window:picture(28, 145, hero.portrait)
     for stat = 0, 3 do
@@ -101,7 +102,7 @@ local function showWanted(hero: W.Hero)
         window:outline(x - 1, 157, 44, 44)
         local picture = window:picture(x, 158, "PSKIL42.def")
         if picture then picture.frame = stat end
-        line(window, x, 199, 42, 20, tostring(hero:primary(stat)), 1)
+        line(paper, x, 199, 42, 20, tostring(hero:primary(stat)), 1)
     end
     for _, troop in ipairs(hero.army.troops) do
         if troop.slot > 4 then continue end
@@ -109,10 +110,10 @@ local function showWanted(hero: W.Hero)
         window:outline(x - 1, 217, 60, 66)
         local picture = window:picture(x, 218, "TwCrPort.def")
         if picture then picture.frame = troop.creature + 2 end
-        line(window, x, 281, 58, 20, tostring(troop.count), 1)
+        line(paper, x, 281, 58, 20, tostring(troop.count), 1)
     end
-    line(window, 20, 310, 260, 20, words.bounty(), 3)
-    line(window, 90, 330, 120, 20, words.reward({gold = price:get(hero)}), 3)
+    line(paper, 20, 310, 260, 20, words.bounty(), 3)
+    line(paper, 90, 330, 120, 20, words.reward({gold = price:get(hero)}), 3)
     window:picture(30, 320, "opt725gl.def")
     okay(window, 230, 317)
 end
@@ -121,11 +122,11 @@ local function showKingdom(color: number)
     local paper = sheet()
     if not paper then return end
     local window = paper.window
-    line(window, 25, 112, 250, 60, words.townTaken(), 3)
+    line(paper, 25, 112, 250, 60, words.townTaken(), 3)
     window:outline(120, 180, 60, 66)
     local crest = window:picture(121, 181, "CREST58.def")
     if crest then crest.frame = color end
-    line(window, 20, 255, 260, 60, words.newKingdom(), 3)
+    line(paper, 20, 255, 260, 60, words.newKingdom(), 3)
     okay(window, 129, 322)
 end
 
@@ -135,8 +136,8 @@ local function choose(hero: W.Hero, captive: boolean, reward: number): boolean
     local paper = sheet()
     if not paper then return false end
     local window = paper.window
-    line(window, 25, 110, 250, 20, words.earned(), 3)
-    window:text(25, 135, 250, 80, if captive then words.chooseReward() else words.collectReward())
+    line(paper, 25, 110, 250, 20, words.earned(), 3)
+    line(paper, 25, 135, 250, 80, if captive then words.chooseReward() else words.collectReward(), 2)
     window:outline(69, 224, 60, 66)
     local face = window:picture(70, 225, hero.portrait)
     if face then face.help = words.leader() end
@@ -146,8 +147,8 @@ local function choose(hero: W.Hero, captive: boolean, reward: number): boolean
         coins.frame = gold
         coins.help = words.gold()
     end
-    window:text(50, 290, 98, 20, hero.name)
-    window:text(172, 290, 58, 20, tostring(reward))
+    line(paper, 50, 290, 98, 20, hero.name, 2)
+    line(paper, 172, 290, 58, 20, tostring(reward), 2)
     local hire: W.Item? = nil
     if captive then
         hire = window:button(73, 317, "opt725sh.def", 0) or window:label(20, 330, 125, words.recruit())
