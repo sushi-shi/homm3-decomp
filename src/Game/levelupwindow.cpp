@@ -190,9 +190,8 @@ void TLevelUpWindow::ShowHero(bool quickView)
     gpCurPlayer = turnPlayer;
 }
 
-// Two presses on a skill within SKILL_DOUBLE_CLICK_MS accept the window's
-// choice (HD edition). The presses on the left and on the right skill are
-// told apart, and the times outlive the window, as in HD.
+// Two presses on a skill within SKILL_DOUBLE_CLICK_MS, with none on the
+// other between them, accept the window's choice (HD edition).
 const u32 SKILL_DOUBLE_CLICK_MS = 300;
 
 struct TSkillPress {
@@ -230,10 +229,12 @@ i32 TLevelUpWindow::WindowHandler(message& msg)
             case SKILLICON_1_ID:
             case SKILLBORDER_1_ID:
                 accept = g_leftSkillPress.IsSecond();
+                g_rightSkillPress.m_pending = false;
                 break;
             case SKILLICON_2_ID:
             case SKILLBORDER_2_ID:
                 accept = g_rightSkillPress.IsSecond();
+                g_leftSkillPress.m_pending = false;
                 break;
             }
             // As the release of OK.
