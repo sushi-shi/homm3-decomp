@@ -9,7 +9,7 @@ from how small it is.
     python3 era/rule_names.py tables [DOMAIN ...]      the tables of names, repeated and unused ones
     python3 era/rule_names.py literals [AREA ...]      the numbers that stand where a name is due
     python3 era/rule_names.py fix FILE ...             write the names that are beyond doubt
-    python3 era/rule_names.py same REF                 the rules do the same as at a commit
+    python3 era/rule_names.py same REF [AREA ...]      the rules do the same as at a commit
     python3 era/rule_names.py lists DIRECTORY          what is left to do, one file per area
     python3 era/rule_names.py names FILE               every name of the Luau side
 
@@ -123,6 +123,9 @@ class Rules:
                 found.state = "amount"
             elif kind.open and site.how in ("constant", "field"):
                 found.state = "definition"
+            elif kind.open and not found.names:
+                found.state = "unnamed"
+                found.names = self.near(site, value)
             elif site.doubt:
                 found.state = "likely"
             else:
@@ -143,6 +146,20 @@ class Rules:
                 calls = ends + [c for c in calls if c not in ends]
         head = self.table(site, kind)
         return [f"{head}.{call}" for call in calls]
+
+    def near(self, site, value):
+        """The names that the tables of a file or of its imports have for a
+        number. One of them can be meant where the domain has no names."""
+        out = []
+        for name, table in site.scope.visible(site.at) if site.scope else ():
+            table = flow.shape(table)
+            if not isinstance(table, flow.Table) or table.names is not None or table.module == "catalog":
+                continue
+            for head, one in [(name, table), *((f"{name}.{part}", flow.shape(v)) for part, v in table.fields.items())]:
+                if names_of(one) and one.names is None:
+                    out.extend(f"{head}.{call}" for call, v in one.fields.items() if flow.shape(v).value == value)
+        # Those of the file itself first.
+        return sorted(out, key=lambda name: name.count("."))[:5]
 
     def table(self, site, kind):
         """What the names of a domain are called at a place of a file."""
@@ -222,7 +239,7 @@ def check(folder):
     out = []
     for one in rules.findings():
         if one.state in ("due", "unnamed"):
-            what = f"write {one.names[0]}" if one.names else "give it a name"
+            what = f"write {one.names[0]}" if one.names and one.state == "due" else "give it a name"
             out.append(f"{one.site.module}:{one.line}: {one.site.value} is a {one.domain}, {what}")
     for module, marks in rules.marks.items():
         for line, (reason, at) in marks.items():
@@ -437,7 +454,7 @@ def lists(rules, options):
     target.mkdir(parents=True, exist_ok=True)
     areas = defaultdict(list)
     for one in rules.findings():
-        if one.state in DUE or one.state == "open" and one.site.how in ("compared", "key", "limit"):
+        if one.state in DUE or one.state == "open" and one.site.how != "field":
             areas[one.site.module.split("/")[-2]].append(row(one))
     for area, rows in sorted(areas.items()):
         states = Counter(r[5] for r in rows)
@@ -611,6 +628,9 @@ def same(options, additions):
     with folder:
         before = spelled(read(root, (), catalog))
     after = spelled(read(ROOT, additions, None))
+    if options.what[1:]:
+        before, after = ({name: file for name, file in files.items() if name.startswith(tuple(options.what[1:]))}
+                         for files in (before, after))
     differences = 0
     for module in sorted({*before, *after}):
         if module not in before or module not in after:

@@ -49,7 +49,7 @@ end
 local function wells(kind: C.Object): {W.Object}
     local list: {W.Object} = {}
     for _, one in ipairs(W.game:objects(kind)) do
-        if one.site ~= C.object.pyramid or one.variant == C.landmark.fishingWell then table.insert(list, one) end
+        if one.site ~= C.object.pyramid or one.variant == C.landmark.well then table.insert(list, one) end
     end
     return list
 end
@@ -329,7 +329,7 @@ local function visit(hero: W.Hero, well: W.Object, owner: W.Player): boolean
 end
 
 local site = Site.define("fishing_well", {{
-    subtype = C.landmark.fishingWell, also = C.object.magicWell, shared = {first = false, hint = true},
+    subtype = C.landmark.well, also = C.object.magicWell, shared = {first = false, hint = true},
     name = words.name, visit = visit,
     hint = function(): string return if W.game.generated then words.randomMap() else words.fixedMap() end,
 }})

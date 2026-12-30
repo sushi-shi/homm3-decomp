@@ -11,8 +11,8 @@ import json
 
 from domains import (
     ABOUT_PICTURE, BUILDING, COLOR, CREATURE, FACTION, FLAG, FRAME, GROUND, HERO, HEX, ID, ITEM, KEY, LAYER, MASTERY, OBJECT,
-    PICTURE, PLACE, PRIMARY, REPLY, RESOURCE, SIDE, SKILL, SKILL_OFFER, SPELL, STANCE, STEP, SUBTYPE, TERRAIN, TOWN_DWELLING,
-    WEEKDAY, By, domains, missing)
+    PICTURE, PLACE, PRIMARY, REPLY, RESOURCE, SCREEN_SIDE, SIDE, SKILL, SKILL_OFFER, SPELL, STANCE, STEP, SUBTYPE, TERRAIN,
+    TOWN_DWELLING, WEEKDAY, By, domains, missing)
 
 
 @dataclass(frozen=True)
@@ -666,7 +666,8 @@ event("KeyPressed", dict(screen=screen, key=Range(0,88,KEY), shift=bool, ctrl=bo
 # The hexes of a battle are its "field", with their numbers in "slot".
 # A "skill" has its own number there. "background" is the empty part of the
 # hero screen.
-screenPlace = Range(-1, 186, By("item", {"skill": SKILL, "skillLabel": SKILL, "field": HEX, "primary": PRIMARY}, ID))
+screenPlace = Range(-1, 186, By("item", {"skill": SKILL, "skillLabel": SKILL, "field": HEX, "primary": PRIMARY,
+                                       "backpackArrow": SCREEN_SIDE, "mana": SCREEN_SIDE}, ID))
 event("Clicked", dict(screen=screen, item=screenRole, slot=screenPlace, button=Text(24),
                       right=bool, shift=bool, ctrl=bool, alt=bool,
                       player=Ref("Player"), hero=Ref("Hero"), town=Ref("Town"),

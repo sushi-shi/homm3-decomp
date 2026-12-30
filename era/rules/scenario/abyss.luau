@@ -231,7 +231,7 @@ end
 
 -- Shrines that a mod has added have texts of their own. The second kind asks
 -- for a hero of the fifteenth level.
-local shrines: {[C.Object]: EventText} = {[C.object.shrine1] = 127, [C.object.shrine2] = 128, [C.object.shrine3] = 129}
+local shrines: {[C.Object]: C.EventText} = {[C.object.shrine1] = 127, [C.object.shrine2] = 128, [C.object.shrine3] = 129}
 local function worship(e: E.Visiting, r: E.VisitingResult)
     local hero, place = e.hero, e.object
     local owner = if hero then hero.owner else nil

@@ -139,6 +139,6 @@ local function visit(hero: W.Hero, stones: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("summoning_stones", {{
-    subtype = C.landmark.summoningStones, name = words.name, hint = words.hint, spent = spent, visit = visit,
+    subtype = C.landmark.stones, name = words.name, hint = words.hint, spent = spent, visit = visit,
     worth = function(_: W.Hero, _: W.Object): number return 1000 end,
 }})

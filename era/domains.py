@@ -373,12 +373,15 @@ TOWN_DWELLING = own("TownDwelling", "A dwelling of a town by its tier, then the 
                     "upgraded7")
 LANDMARK = own(
     "Landmark", "A building that WoG adds to the map, a subtype of `C.object.pyramid`. The four Sphinxes ask a riddle.",
-    "none=-1 pyramid=0 venus=2 mysteriousDwelling junkMerchant=8 arcaneTower sandSphinx otherSphinx grassSphinx snowSphinx "
-    "airMushroom deathChamber waterMushroom=18 transformationAltar=20 summoningStones forgottenShrine earthMushroom "
-    "almsHouse fireMushroom=29 hydromel battleAcademy=32 palaceOfDreams berserker=48 fishingWell livingSkull marketOfTime "
-    "workshop adventureCave=57 schoolOfWizardry=62 emeraldTower=65 mirror")
+    "none=-1 pyramid=0 venus=2 dwelling merchant=8 tower firstSphinx secondSphinx thirdSphinx fourthSphinx air chamber "
+    "water=18 altar=20 stones shrine earth alms fire=29 hydromel academy=32 palace berserker=48 well skull market workshop "
+    "cave=57 school=62 sacrifice=65 mirror")
 CHEST = own("Chest", "A kind of treasure chest, a subtype of `C.object.treasureChest`. The stones strengthen a Commander.",
             "ordinary=0 trapped deed=5 magicStone=7 attackStone defenseStone speedStone")
+
+SHRINE = own("Shrine", "A kind of the first shrine, a subtype of `C.object.shrine1`. WoG adds two for higher levels.",
+             "usual=0 fourthLevel=3 fifthLevel")
+SCREEN_SIDE = own("ScreenSide", "A half of the screen where two heroes meet.", "left right")
 
 TEXT_ROW = described("TextRow", "A row of a table of texts.")
 TEXT_COLUMN = described("TextColumn", "A column of a table of texts.", "first=0")
@@ -399,7 +402,7 @@ ABOUT_PICTURE = By("kind", {
     **{f"buildingTt{i}": BUILDING for i in range(9)}}, of=PICTURE)
 _subtypes = {
     "creatureBank": BANK, "creatureGenerator1": DWELLING, "garrison": GARRISON, "garrison2": GARRISON, "mine": MINE, "abandonedMine": MINE,
-    "pyramid": LANDMARK, "treasureChest": CHEST,
+    "pyramid": LANDMARK, "treasureChest": CHEST, "shrine1": SHRINE,
     "resource": RESOURCE, "warehouse": RESOURCE, "artifact": ITEM,
     "monster": CREATURE, "borderGuard": KEY_COLOR, "borderTent": KEY_COLOR,
     "borderGate": KEY_COLOR, "town": FACTION, "hero": HERO, "prison": HERO, "spellScroll": SPELL}

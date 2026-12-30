@@ -1029,7 +1029,7 @@ class Reader:
         if not isinstance(value, Number):
             return
         site = value.site
-        if site is None or node.kind == "name":
+        if site is None or node.kind not in ("number", "unary"):
             value.cell.to(Cell(CALCULATED))
             return
         site.how = "calculated"

@@ -49,9 +49,9 @@ local function cast(e: E.HeroNumber, r: E.HeroNumberResult)
 end
 
 local site = Site.define("magic_mushrooms", {
-    mushroom(C.landmark.airMushroom, C.skill.schoolOfAirMagic, words.airName, words.airHint),
-    mushroom(C.landmark.waterMushroom, C.skill.schoolOfWaterMagic, words.waterName, words.waterHint),
-    mushroom(C.landmark.earthMushroom, C.skill.schoolOfEarthMagic, words.earthName, words.earthHint),
-    mushroom(C.landmark.fireMushroom, C.skill.schoolOfFireMagic, words.fireName, words.fireHint),
+    mushroom(C.landmark.air, C.skill.schoolOfAirMagic, words.airName, words.airHint),
+    mushroom(C.landmark.water, C.skill.schoolOfWaterMagic, words.waterName, words.waterHint),
+    mushroom(C.landmark.earth, C.skill.schoolOfEarthMagic, words.earthName, words.earthHint),
+    mushroom(C.landmark.fire, C.skill.schoolOfFireMagic, words.fireName, words.fireHint),
 })
 return table.freeze({look = site.look, weigh = site.weigh, visit = site.visit, cast = cast})

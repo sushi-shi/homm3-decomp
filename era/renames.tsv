@@ -189,3 +189,22 @@ Picture	34	knowledge	primarySkillKnowledge
 Picture	37	town	townIcon
 Key	41	tilde	grave
 Key	76	keypad5	kp5
+Slot	0	head	C.place.head, which is 1
+Slot	1	shoulders	C.place.shoulders, which is 2
+Slot	2	neck	C.place.neck, which is 3
+Slot	3	rightHand	C.place.rightHand, which is 4
+Slot	4	leftHand	C.place.leftHand, which is 5
+Slot	5	torso	C.place.torso, which is 6
+Slot	6	rightRing	C.place.rightRing, which is 7
+Slot	7	leftRing	C.place.leftRing, which is 8
+Slot	8	feet	C.place.feet, which is 9
+Slot	9	misc1	C.place.misc1, which is 10
+Slot	10	misc2	C.place.misc2, which is 11
+Slot	11	misc3	C.place.misc3, which is 12
+Slot	12	misc4	C.place.misc4, which is 13
+Slot	13	ballista	C.place.warMachine1, which is 14
+Slot	14	ammoCart	C.place.warMachine2, which is 15
+Slot	15	firstAidTent	C.place.warMachine3, which is 16
+Slot	16	catapult	C.place.warMachine4, which is 17
+Slot	17	spellbook	C.place.spellbook, which is 18
+Slot	18	misc5	C.place.misc5, which is 19

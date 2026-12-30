@@ -96,7 +96,7 @@ local function part(e: E.HeroFought, _: E.HeroFoughtResult)
 end
 
 local site = Site.define("forgotten_shrine", {{
-    subtype = C.landmark.forgottenShrine, name = words.name, hint = words.hint, visit = visit,
+    subtype = C.landmark.shrine, name = words.name, hint = words.hint, visit = visit,
     spent = function(hero: W.Hero, _: W.Object): string?
         local spell = prayer:get(hero)
         return if spell ~= 0 then words.awaiting({spell = G.name("spell", spell)}) else nil

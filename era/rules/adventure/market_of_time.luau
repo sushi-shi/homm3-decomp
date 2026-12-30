@@ -63,12 +63,12 @@ local function place(_: E.MapPrepared, _: E.MapPreparedResult)
     end
     table.sort(sites, function(a: W.Object, b: W.Object): boolean return a.id < b.id end)
     for _, one in ipairs(sites) do
-        if G.roll(1, 10) == 1 then one:replace(C.object.pyramid, C.landmark.marketOfTime) end
+        if G.roll(1, 10) == 1 then one:replace(C.object.pyramid, C.landmark.market) end
     end
 end
 
 local site = Site.define("market_of_time", {{
-    subtype = C.landmark.marketOfTime, also = C.object.marketOfTime,
+    subtype = C.landmark.market, also = C.object.marketOfTime,
     name = words.name, hint = words.hint, visit = visit,
 }})
 return table.freeze({look = site.look, weigh = site.weigh, visit = site.visit, place = place})

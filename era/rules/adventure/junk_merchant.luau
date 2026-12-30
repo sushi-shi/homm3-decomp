@@ -178,7 +178,7 @@ local function visit(hero: W.Hero, merchant: W.Object, owner: W.Player): boolean
 end
 
 return Site.define("junk_merchant", {{
-    subtype = C.landmark.junkMerchant, name = words.name, hint = words.hint, visit = visit,
+    subtype = C.landmark.merchant, name = words.name, hint = words.hint, visit = visit,
     worth = function(hero: W.Hero, _: W.Object): number
         return if #hero.pack > 0 then 250 else 0
     end,
