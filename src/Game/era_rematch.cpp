@@ -157,12 +157,11 @@ Rematch::~Rematch()
     gConfig.QuickCombat = m_speed;
 }
 
-BattleOutcome::BattleOutcome(int side, const hero* left, const hero* right, bool town,
-                             bool simulated, bool retreated, bool surrendered)
+BattleOutcome::BattleOutcome(int side, const hero* left, const hero* right, bool,
+                             bool simulated, bool, bool)
     : m_scene(MemoryActor::forMap()), m_winner(side == 0 ? left : side == 1 ? right : NULL),
       m_loser(side == 0 ? right : side == 1 ? left : NULL), m_side(side),
-      m_town(town), m_simulated(simulated), m_retreated(retreated),
-      m_surrendered(surrendered), m_own(false)
+      m_simulated(simulated), m_own(false)
 {
 }
 

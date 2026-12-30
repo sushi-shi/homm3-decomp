@@ -4263,7 +4263,6 @@ void THeroScreenWindow::SetupHeroView()
     gpHVHero->UpdateArmies();
 
     i32 pages;
-    const bool preview = m_tavernPreview || m_quickView || gpHVHero->playerOwner != gpGame->GetLocalPlayerGamePos();
     if (m_skillHero != gpHVHero->id)
         m_skillPage = 0;
     m_skillPage = Era::heroSkills(gpHVHero, m_skillPage, m_visibleSkills, pages);

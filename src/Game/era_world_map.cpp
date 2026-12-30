@@ -89,6 +89,8 @@ int objectVisitedBy(NewmapCell& self, Call& c)
         place = self.GetItemId();
         been = who->TrainingGroundFlags;
         break;
+    default:
+        break;
     }
     return number(c, unsigned(place) < 32 && (been & (1UL << place)) != 0);
 }

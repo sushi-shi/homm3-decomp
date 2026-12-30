@@ -414,6 +414,8 @@ int roleOf(Press& e, const message& msg)
                 return place(e, TargetField, battle.lastCellIndex);
         }
         break;
+    default:
+        break;
     }
     return TargetNone;
 }

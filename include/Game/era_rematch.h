@@ -62,7 +62,7 @@ private:
     const hero* m_winner;
     const hero* m_loser;
     int m_side;
-    bool m_town, m_simulated, m_retreated, m_surrendered, m_own;
+    bool m_simulated, m_own;
 };
 }
 #endif
