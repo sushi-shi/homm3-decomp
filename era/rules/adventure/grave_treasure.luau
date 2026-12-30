@@ -11,7 +11,8 @@ local Hex = require("../api/hex")
 local function burial(_: E.MapPrepared, _: E.MapPreparedResult)
     for _, grave in ipairs(W.game:objects(C.object.deadGuy)) do
         local roll = G.roll(1, 100)
-        local quality = if roll <= 50 then C.quality.treasure elseif roll <= 85 then C.quality.minor else C.quality.major
+        local quality = if roll <= 50 then C.quality.treasure
+            elseif roll <= 85 then C.quality.minor else C.quality.major
         local id = W.game:drawArtifact(quality)
         local artifact = if id then W.game:artifact(id) else nil
         if artifact and artifact.quality == quality then grave.artifact = artifact.id end
@@ -42,7 +43,7 @@ end
 -- The skeleton gives up its treasure only to a hero who beats the guard.
 local function challenge(e: E.Visiting, r: E.VisitingResult)
     local hero, object, ui = e.hero, e.object, W.ui
-    if not hero or not object or object.site ~= C.object.deadGuy or object.artifact < C.item.first then return end
+    if not hero or not object or object.site ~= C.object.deadGuy or object.artifact < 0 then return end
     if not W.game:creature(warrior) then return end
     local artifact, text = object.artifact, T.skeleton_artifacts
     r.handled = true
@@ -54,7 +55,7 @@ local function challenge(e: E.Visiting, r: E.VisitingResult)
         {C.picture.monster, 65536 + warrior, C.picture.artifact, artifact}) then return end
     prize:set(hero, artifact + 1)
     local won = hero:fight(warrior, 1)
-    prize:set(hero, C.saved.none)
+    prize:set(hero, 0)
     r.handled = not won
 end
 
@@ -63,7 +64,7 @@ local function sentinel(e: E.BattleSetup, _: E.BattleSetupResult)
     local hero = battle:hero(C.side.attacker)
     local artifact = if hero then prize:get(hero) - 1 else C.item.none
     local stack, plain = battle:stacks(C.side.defender)[1], game:creature(warrior)
-    if artifact < C.item.first or not stack or not plain or stack.creature ~= warrior then return end
+    if artifact < 0 or not stack or not plain or stack.creature ~= warrior then return end
     local scale = G.measure("power", 100, {rank = game.day, level = game.difficulty, low = 100, high = 10000})
     local able = powers(artifact)
     guard:mark(stack, true)

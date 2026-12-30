@@ -34,7 +34,7 @@ end
 -- The computer weighs the goods against the movement.
 local function worthwhile(goods: Tally.Bundle): boolean
     local value = -march
-    for id = R.first, R.last do
+    for id = 0, R.mithril do
         value += (goods[id] or 0) * (if id == R.gold then 1 elseif id == R.wood or id == R.ore then 100 else 250)
     end
     return value > 0
@@ -48,7 +48,7 @@ local function search(e: E.Visited, _: E.VisitedResult)
     local value = if band.fled then price // 2 else price
     if value < 10 or price > most or hero.movement < march then return end
     local goods = loot(band.creature.id, value)
-    for id = R.first, R.last do
+    for id = 0, R.mithril do
         if owner:resource(id) > most - (goods[id] or 0) then return end
     end
     if e.human then
@@ -57,7 +57,7 @@ local function search(e: E.Visited, _: E.VisitedResult)
         return
     end
     hero.movement -= march
-    for id = R.first, R.last do
+    for id = 0, R.mithril do
         local amount = goods[id] or 0
         if amount > 0 then owner:give(id, amount) end
     end

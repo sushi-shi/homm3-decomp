@@ -57,7 +57,7 @@ end
 local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
     local spells: {number} = {}
     local gear: {number} = {}
-    for id = C.spell.first, C.spell.summonAirElemental do
+    for id = 0, C.spell.lastCombatSpell do
         local one = W.game:spell(id)
         if one and one.sold then table.insert(spells, id) end
     end
@@ -75,7 +75,7 @@ local function begin(_: E.MapPrepared, _: E.MapPreparedResult)
             relic:set(well, 1 + pick(gear))
             parchment:set(well, 1 + pick(spells))
             quantity:set(well, G.roll(3, 8))
-            material:set(well, G.roll(C.saved.none, C.resource.gold))
+            material:set(well, G.roll(C.resource.wood, C.resource.gold))
             severity:set(well, G.roll(1, 3))
         end
     end
@@ -101,7 +101,8 @@ local function beforeUpgrade(unit: C.Creature): C.Creature
     if unit >= creature.supremeArchangel and unit < creature.sacredPhoenix then
         return creature.archangel + (unit - creature.supremeArchangel) * 14
     end
-    if unit > creature.first and unit < creature.azureDragon and unit % 2 == 1 and unit ~= creature.earthElemental and unit ~= creature.waterElemental then
+    if unit > 0 and unit < creature.azureDragon and unit % 2 == 1
+        and unit ~= creature.earthElemental and unit ~= creature.waterElemental then
         return unit - 1
     end
     return creature.none
@@ -162,7 +163,7 @@ local function oddity(hero: W.Hero, well: W.Object, owner: W.Player)
     local ui = W.ui
     local kind: Curiosity = G.roll(curiosity.junk, curiosity.lastPassenger)
     local spell = lore:get(well) - 1
-    local magic = if spell >= C.spell.first then W.game:spell(spell) else nil
+    local magic = if spell >= 0 then W.game:spell(spell) else nil
     if kind < #finds then
         ui:message(words.caught({catchName = finds[kind + 1]}))
     elseif kind == curiosity.tent and hero:machines(creature.firstAidTent) == 0 then
@@ -186,14 +187,14 @@ local function oddity(hero: W.Hero, well: W.Object, owner: W.Player)
         gnome(hero, owner, victim(hero, well))
     elseif kind >= curiosity.passenger then
         local passengers: {number} = {}
-        for id = creature.first, creature.troll do
+        for id = 0, creature.troll do
             local one = W.game:creature(id)
             if one and one.health > 0 and (id < creature.azureDragon or id > creature.rustDragon) then
                 table.insert(passengers, id)
             end
         end
         local unit = pick(passengers)
-        if unit < creature.first then return end
+        if unit < 0 then return end
         ui:message(words.passenger())
         if not hero.army:add(unit, 1) then hero:offerTroops(unit, 1) end
     else
@@ -207,9 +208,9 @@ local function chest(hero: W.Hero, well: W.Object, owner: W.Player)
     local kind = hoard:get(well)
     local troop = victim(hero, well)
     local base = if troop then beforeUpgrade(troop.creature) else creature.none
-    if kind == content.retraining and base < creature.first then kind = content.trap end
+    if kind == content.retraining and base < 0 then kind = content.trap end
     local id, scroll, amount: C.Amount = relic:get(well) - 1, parchment:get(well) - 1, math.max(3, quantity:get(well))
-    local magic = if scroll >= C.spell.first then W.game:spell(scroll) else nil
+    local magic = if scroll >= 0 then W.game:spell(scroll) else nil
     if kind == content.reinforcements and troop and troop.count < largest then
         local more = G.measure("growth", troop.count, {low = troop.count}) - troop.count
         if more == 0 then return end
@@ -221,7 +222,7 @@ local function chest(hero: W.Hero, well: W.Object, owner: W.Player)
         local gain = collect(owner, currency, amount)
         ui:refresh()
         ui:message(words.resources(), {currency, gain})
-    elseif kind == content.artifact and id >= item.first and hero:equip(id) then
+    elseif kind == content.artifact and id >= 0 and hero:equip(id) then
         ui:message(words.artifact({artifact = G.name("artifact", id)}), {picture.artifact, id})
     elseif kind == content.retraining and troop then
         local unit = troop.creature
@@ -253,7 +254,8 @@ end
 local function deadEnd(hero: W.Hero, owner: W.Player)
     local expanded = W.game:creature(creature.supremeArchangel) ~= nil
     local unit = if expanded then G.roll(creature.supremeArchangel, creature.sacredPhoenix) else creature.blackDragon
-    local mineral: C.Resource, spoils: C.Amount, coins: C.Amount = G.roll(C.resource.wood, C.resource.gems), G.roll(4, 8), G.roll(2000, 4000)
+    local mineral: C.Resource, spoils: C.Amount, coins: C.Amount =
+        G.roll(C.resource.wood, C.resource.gems), G.roll(4, 8), G.roll(2000, 4000)
     if not W.ui:ask(words.challenge({guardian = G.name("unit", unit)})) or not hero:fight(unit, 1) then return end
     local stones, money = collect(owner, mineral, spoils), collect(owner, gold, coins)
     W.ui:refresh()
@@ -279,7 +281,7 @@ end
 
 local function fight(hero: W.Hero, well: W.Object, owner: W.Player)
     local won = hero:fight(creature.waterElemental, 8)
-    pending:set(well, C.row.none)
+    pending:set(well, 0)
     if won then collect(owner, gold, 1200) end
 end
 
@@ -291,7 +293,7 @@ local function land(hero: W.Hero, well: W.Object, owner: W.Player)
         fight(hero, well, owner)
         return
     end
-    pending:set(well, C.row.none)
+    pending:set(well, 0)
     if catch == "oddity" then oddity(hero, well, owner)
     elseif catch == "chest" then chest(hero, well, owner)
     elseif catch == "tunnel" then tunnel(hero, well, owner) end
@@ -303,9 +305,9 @@ local function visit(hero: W.Hero, well: W.Object, owner: W.Player): boolean
     if month:get(well) ~= thisMonth() then
         month:set(well, thisMonth())
         left:set(well, if W.game.generated then stock.randomMap else stock.fixedMap)
-        pending:set(well, C.row.none)
+        pending:set(well, 0)
     end
-    if pending:get(well) == C.row.none then
+    if pending:get(well) == 0 then
         if hero.movement <= 0 then
             ui:message(words.noMovement())
             return true

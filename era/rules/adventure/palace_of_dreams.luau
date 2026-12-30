@@ -23,7 +23,9 @@ local function prizes(): {W.Artifact}
     local pool: {W.Artifact} = {}
     for id = C.item.centaursAxe, C.item.gateKey do
         local one = W.game:artifact(id)
-        if one and not one.banned and not one.disabled and one.quality > C.quality.special then table.insert(pool, one) end
+        if one and not one.banned and not one.disabled and one.quality > C.quality.special then
+            table.insert(pool, one)
+        end
     end
     return pool
 end
@@ -39,7 +41,7 @@ local function draw(pool: {W.Artifact}?): {number}
             end
             reels[i] = choice.id
         else
-            reels[i] = G.roll(C.picture.wood, if G.enabled("mithril") then mithril else gold)
+            reels[i] = G.roll(C.resource.wood, if G.enabled("mithril") then mithril else gold)
         end
     end
     -- Nudge each reel in order. A copied symbol can carry to the next reel.

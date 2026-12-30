@@ -7,6 +7,8 @@ local Names = require("./landmark_sites")
 local words = require("../api/text").summoning_stones
 
 local gold = C.resource.gold
+-- How far behind a dwelling of a town its upgrade comes.
+local upgraded = C.townDwelling.upgraded1
 -- The day of the last order at each set of stones.
 local used = State.object("summoning_stones.day")
 
@@ -17,15 +19,15 @@ type Offer = {read text: string, read affordable: boolean, read take: () -> bool
 local function recruits(hero: W.Hero, owner: W.Player, town: W.Town): {Offer}
     local offers: {Offer} = {}
     local army = hero.army
-    for level = C.townDwelling.first, C.townDwelling.tier7 do
-        local dwelling = if (town:recruits(level + 7) or 0) > 0 then level + 7 else level
+    for level = 0, 6 do
+        local dwelling = if (town:recruits(level + upgraded) or 0) > 0 then level + upgraded else level
         local count = town:recruits(dwelling) or 0
         local unit = W.game:creature(town:unit(dwelling) or C.creature.none)
         if not army or not unit or count < 1 or not army:room(unit.id) then continue end
         local text = words.troops({count = count, troops = if count == 1 then unit.name else unit.plural})
         local affordable = true
         local price: {{id: C.Resource, amount: number}} = {}
-        for id = gold, C.resource.first, -1 do
+        for id = gold, 0, -1 do
             local amount = unit:cost(id) * count
             if amount == 0 then continue end
             if amount > owner:resource(id) then affordable = false end
@@ -35,7 +37,7 @@ local function recruits(hero: W.Hero, owner: W.Player, town: W.Town): {Offer}
         table.insert(offers, {text = text, affordable = affordable, take = function(): boolean
             if not army:add(unit.id, count) then return false end
             for _, part in ipairs(price) do owner:take(part.id, part.amount) end
-            for _, line in ipairs({level, level + 7}) do
+            for _, line in ipairs({level, level + upgraded}) do
                 town:setRecruits(line, math.max(0, (town:recruits(line) or 0) - count))
             end
             return true

@@ -68,7 +68,7 @@ local function school(feature: string, subtype: C.Landmark, magic: boolean, word
         local stock: {number} = {}
         if magic then
             local tier = spellTier()
-            for id = C.spell.first, #spellPrices - 1 do
+            for id = 0, #spellPrices - 1 do
                 local one = W.game:spell(id)
                 if one and one.sold and one.level == tier then table.insert(stock, id) end
             end
@@ -82,7 +82,7 @@ local function school(feature: string, subtype: C.Landmark, magic: boolean, word
         for _, place in ipairs(W.game:objects(C.object.pyramid)) do
             if place.subtype ~= subtype then continue end
             todaysSkill:set(place, 1 + skills[1 + G.roll(0, #skills - 1)])
-            todaysStock:set(place, if #stock > 0 then 1 + stock[1 + G.roll(0, #stock - 1)] else C.saved.none)
+            todaysStock:set(place, if #stock > 0 then 1 + stock[1 + G.roll(0, #stock - 1)] else 0)
         end
     end
 
@@ -102,9 +102,11 @@ local function school(feature: string, subtype: C.Landmark, magic: boolean, word
             if base <= 99 - gain then fee = math.min(fee, primaryCost(stat, base)) end
         end
         local id = todaysSkill:get(place) - 1
-        if id >= skill.first then
+        if id >= 0 then
             local rank = hero:skill(id)
-            if rank < C.mastery.expert and (rank > C.mastery.none or hero.freeSkills > 0) then fee = math.min(fee, tuition) end
+            if rank < C.mastery.expert and (rank > 0 or hero.freeSkills > 0) then
+                fee = math.min(fee, tuition)
+            end
         end
         if fee == Names.maxInt or fee > owner:resource(gold) then return 0 end
         local value = hero.levelStep * hero.experienceWorth - fee * owner:worth(gold)
@@ -139,11 +141,12 @@ local function school(feature: string, subtype: C.Landmark, magic: boolean, word
                     math.max(5, 90 - cost // 100), true, function() return hero:improve(stat, gain) end)
             end
             local id = todaysSkill:get(place) - 1
-            local rank: C.Mastery = if id >= skill.first then hero:skill(id) else C.mastery.expert
-            if rank < C.mastery.expert and (rank > C.mastery.none or hero.freeSkills > 0) then
+            local rank: C.Mastery = if id >= 0 then hero:skill(id) else C.mastery.expert
+            if rank < C.mastery.expert and (rank > 0 or hero.freeSkills > 0) then
                 local title = if Names.machine(id) and G.enabled("warfare") then words.warfare() else G.name("skill", id)
-                local name = if rank == C.mastery.none then words.basic({skill = title})
-                    elseif rank == C.mastery.basic then words.advanced({skill = title}) else words.expert({skill = title})
+                local name = if rank == 0 then words.basic({skill = title})
+                    elseif rank == C.mastery.basic then words.advanced({skill = title})
+                    else words.expert({skill = title})
                 offer(name, tuition, 75 + rank, true, function() return hero:setSkill(id, rank + 1) end)
             end
             local stock: C.Id = todaysStock:get(place) - 1

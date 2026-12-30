@@ -34,7 +34,8 @@ local function find(kind: Kind, wanted: C.Id?): {Find}
     for _, place in ipairs(W.game:objects(objects[kind])) do
         -- A hero on top of it hides a thing from the skull.
         if place.kind ~= objects[kind] then continue end
-        local id: C.Id = if kind == "artifact" then place.subtype elseif kind == "scroll" then place.spell else C.id.none
+        local id: C.Id = if kind == "artifact" then place.subtype
+            elseif kind == "scroll" then place.spell else C.id.none
         if kind == "artifact" and not W.game:artifact(id) then continue end
         if kind == "scroll" and id < 0 then continue end
         if not wanted or wanted == id then table.insert(finds, {place = place, kind = kind, id = id}) end
@@ -100,7 +101,7 @@ end
 local function catalog(kind: Kind): {{id: number, text: string}}
     local rows: {{id: number, text: string}} = {}
     if kind == "artifact" then
-        for id: C.Item = item.first, item.gateKey do
+        for id: C.Item = 0, item.gateKey do
             local one = W.game:artifact(id)
             if one and not one.banned and not one.disabled and id ~= item.spellScroll and id ~= item.artifactLock
                 and id ~= item.highlightedSlot then
@@ -108,7 +109,7 @@ local function catalog(kind: Kind): {{id: number, text: string}}
             end
         end
     else
-        for id: C.Spell = C.spell.first, C.spell.summonAirElemental do
+        for id: C.Spell = 0, C.spell.lastCombatSpell do
             table.insert(rows, {id = id, text = name(kind, id)})
         end
     end
@@ -135,7 +136,8 @@ local function sell(hero: W.Hero, skull: W.Object, owner: W.Player, target: Find
     local ui = W.ui
     local title = name(target.kind, target.id)
     local terms = {amount = directionsCost, item = title, resource = Names.goods[fee + 1]}
-    if not ui:ask(if target.place.z ~= C.layer.surface then words.underground(terms) else words.surface(terms)) then return end
+    if not ui:ask(if target.place.z ~= C.layer.surface then words.underground(terms)
+        else words.surface(terms)) then return end
     if not owner:take(fee, directionsCost) then
         ui:message(words.directionsCost())
         return

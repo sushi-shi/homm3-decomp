@@ -28,7 +28,7 @@ local recipes: {read [C.Item]: Trade?} = {
     [item.shieldOfTheDwarvenLords] = trade("recruits", unit.battleDwarf, 15),
     [item.bucklerOfTheGnollKing] = trade("artifact", item.targOfTheRampagingOgre, 1),
     [item.helmOfTheAlabasterUnicorn] = trade("materials", resource.gems, 5),
-    [item.breastplateOfPetrifiedWood] = trade("power", 2, 1),
+    [item.breastplateOfPetrifiedWood] = trade("power", C.primary.power, 1),
     [item.cloverOfFortune] = gold(1500),
     [item.cardsOfProphecy] = gold(1500),
     [item.ladybirdOfLuck] = gold(1500),
@@ -48,13 +48,13 @@ local recipes: {read [C.Item]: Trade?} = {
     [item.necklaceOfOceanGuidance] = trade("materials", resource.wood, 15),
     [item.angelWings] = trade("recruits", unit.supremeArchangel, 2),
     [item.charmOfMana] = trade("mana", thing.none, 0),
-    [item.collarOfConjuring] = trade("spell", 54, 1),
+    [item.collarOfConjuring] = trade("spell", C.spell.muckAndMire, 1),
     [item.recantersCloak] = gold(2500),
     [item.spiritOfOppression] = gold(2000),
     [item.hourglassOfTheEvilHour] = gold(500),
     [item.sphereOfPermanence] = trade("experience", thing.none, 2000),
     [item.orbOfVulnerability] = trade("artifact", item.orbOfTheFirmament, 1),
-    [item.pendantOfAgitation] = trade("spell", 17, 1),
+    [item.pendantOfAgitation] = trade("spell", C.spell.lightningBolt, 1),
     [item.legsOfLegion] = trade("materials", resource.ore, 15),
 }
 
@@ -136,7 +136,7 @@ local function offers(hero: W.Hero, owner: W.Player, traded: {[number]: boolean}
         local scroll = id == item.spellScroll
         local key = if scroll then 200 + goods.spell else id
         local recipe = if scroll then buyout else recipes[id]
-        if not recipe or listed[key] or (scroll and goods.spell < C.spell.first) then continue end
+        if not recipe or listed[key] or (scroll and goods.spell < 0) then continue end
         listed[key] = true
         local deal = recipe
         if not payable(hero, owner, deal) then

@@ -17,46 +17,74 @@ local jobsDone = State.object("artificer.jobs")
 -- specify the result explicitly. Prices are for the first job of the day.
 type Upgrade = {read cost: number, read bars: number?, read to: C.Item?}
 local upgrades: {[C.Item]: Upgrade} = {
-    [item.centaursAxe] = {cost = 1000}, [item.shieldOfTheDwarvenLords] = {cost = 1000}, [item.helmOfTheAlabasterUnicorn] = {cost = 1000},
-    [item.breastplateOfPetrifiedWood] = {cost = 1000}, [item.collarOfConjuring] = {cost = 1000}, [item.legsOfLegion] = {cost = 1000},
-    [item.blackshardOfTheDeadKnight] = {cost = 1500}, [item.shieldOfTheYawningDead] = {cost = 1500}, [item.skullHelmet] = {cost = 1500}, [item.ribCage] = {cost = 1500},
-    [item.amuletOfTheUndertaker] = {cost = 1500}, [item.garnitureOfInterference] = {cost = 1500}, [item.bowOfElvenCherrywood] = {cost = 1500}, [item.birdOfPerception] = {cost = 1500},
-    [item.statesmansMedal] = {cost = 1500}, [item.charmOfMana] = {cost = 1500}, [item.hipsOfLegion] = {cost = 1500},
-    [item.greaterGnollsFlail] = {cost = 2000}, [item.bucklerOfTheGnollKing] = {cost = 2000}, [item.helmOfTheChaos] = {cost = 2000}, [item.scalesOfTheGreaterBasilisk] = {cost = 2000},
-    [item.armorOfWonder] = {cost = 2000, bars = 2}, [item.quietEyeOfTheDragon] = {cost = 2000}, [item.dragonboneGreaves] = {cost = 2000},
+    [item.centaursAxe] = {cost = 1000}, [item.shieldOfTheDwarvenLords] = {cost = 1000},
+    [item.helmOfTheAlabasterUnicorn] = {cost = 1000},
+    [item.breastplateOfPetrifiedWood] = {cost = 1000}, [item.collarOfConjuring] = {cost = 1000},
+    [item.legsOfLegion] = {cost = 1000},
+    [item.blackshardOfTheDeadKnight] = {cost = 1500}, [item.shieldOfTheYawningDead] = {cost = 1500},
+    [item.skullHelmet] = {cost = 1500}, [item.ribCage] = {cost = 1500},
+    [item.amuletOfTheUndertaker] = {cost = 1500}, [item.garnitureOfInterference] = {cost = 1500},
+    [item.bowOfElvenCherrywood] = {cost = 1500}, [item.birdOfPerception] = {cost = 1500},
+    [item.statesmansMedal] = {cost = 1500}, [item.charmOfMana] = {cost = 1500},
+    [item.hipsOfLegion] = {cost = 1500},
+    [item.greaterGnollsFlail] = {cost = 2000}, [item.bucklerOfTheGnollKing] = {cost = 2000},
+    [item.helmOfTheChaos] = {cost = 2000}, [item.scalesOfTheGreaterBasilisk] = {cost = 2000},
+    [item.armorOfWonder] = {cost = 2000, bars = 2}, [item.quietEyeOfTheDragon] = {cost = 2000},
+    [item.dragonboneGreaves] = {cost = 2000},
     [item.ringOfConjuring] = {cost = 2000}, [item.torsoOfLegion] = {cost = 2000},
-    [item.ogresClubOfHavoc] = {cost = 2500}, [item.targOfTheRampagingOgre] = {cost = 2500}, [item.crownOfTheSupremeMagi] = {cost = 2500}, [item.tunicOfTheCyclopsKing] = {cost = 2500},
+    [item.ogresClubOfHavoc] = {cost = 2500}, [item.targOfTheRampagingOgre] = {cost = 2500},
+    [item.crownOfTheSupremeMagi] = {cost = 2500}, [item.tunicOfTheCyclopsKing] = {cost = 2500},
     [item.endlessPurseOfGold] = {cost = 2500, to = item.endlessBagOfGold}, [item.armsOfLegion] = {cost = 2500},
-    [item.redDragonFlameTongue] = {cost = 3000}, [item.dragonWingTabard] = {cost = 3000}, [item.vampiresCowl] = {cost = 3000}, [item.surcoatOfCounterpoise] = {cost = 3000},
-    [item.bowstringOfTheUnicornsMane] = {cost = 3000}, [item.stoicWatchman] = {cost = 3000}, [item.diplomatsRing] = {cost = 3000}, [item.talismanOfMana] = {cost = 3000},
+    [item.redDragonFlameTongue] = {cost = 3000}, [item.dragonWingTabard] = {cost = 3000},
+    [item.vampiresCowl] = {cost = 3000}, [item.surcoatOfCounterpoise] = {cost = 3000},
+    [item.bowstringOfTheUnicornsMane] = {cost = 3000}, [item.stoicWatchman] = {cost = 3000},
+    [item.diplomatsRing] = {cost = 3000}, [item.talismanOfMana] = {cost = 3000},
     [item.endlessBagOfGold] = {cost = 3000, to = item.endlessSackOfGold},
-    [item.sandalsOfTheSaint] = {cost = 4000, bars = 4}, [item.dragonScaleShield] = {cost = 4000}, [item.necklaceOfDragonteeth] = {cost = 4000},
-    [item.ringOfVitality] = {cost = 4000, to = item.vialOfLifeblood}, [item.ringOfLife] = {cost = 4000, to = item.vialOfLifeblood},
-    [item.stillEyeOfTheDragon] = {cost = 5000, bars = 1, to = item.pendantOfCourage}, [item.necklaceOfOceanGuidance] = {cost = 5000, to = item.seaCaptainsHat},
+    [item.sandalsOfTheSaint] = {cost = 4000, bars = 4}, [item.dragonScaleShield] = {cost = 4000},
+    [item.necklaceOfDragonteeth] = {cost = 4000},
+    [item.ringOfVitality] = {cost = 4000, to = item.vialOfLifeblood},
+    [item.ringOfLife] = {cost = 4000, to = item.vialOfLifeblood},
+    [item.stillEyeOfTheDragon] = {cost = 5000, bars = 1, to = item.pendantOfCourage},
+    [item.necklaceOfOceanGuidance] = {cost = 5000, to = item.seaCaptainsHat},
     [item.celestialNecklaceOfBliss] = {cost = 6000, bars = 6},
     [item.swordOfHellfire] = {cost = 7500, bars = 1}, [item.shieldOfTheDamned] = {cost = 7500, bars = 1},
     [item.hellstormHelmet] = {cost = 7500, bars = 1}, [item.breastplateOfBrimstone] = {cost = 7500, bars = 1},
-    [item.equestriansGloves] = {cost = 7500, bars = 3, to = item.bootsOfSpeed}, [item.lionsShieldOfCourage] = {cost = 8000, bars = 8},
-    [item.ringOfTheWayfarer] = {cost = 8000, to = item.capeOfVelocity}, [item.necklaceOfSwiftness] = {cost = 8000, to = item.capeOfVelocity},
-    [item.swordOfJudgement] = {cost = 10000, bars = 10}, [item.recantersCloak] = {cost = 10000, bars = 5, to = item.orbOfInhibition},
+    [item.equestriansGloves] = {cost = 7500, bars = 3, to = item.bootsOfSpeed},
+    [item.lionsShieldOfCourage] = {cost = 8000, bars = 8},
+    [item.ringOfTheWayfarer] = {cost = 8000, to = item.capeOfVelocity},
+    [item.necklaceOfSwiftness] = {cost = 8000, to = item.capeOfVelocity},
+    [item.swordOfJudgement] = {cost = 10000, bars = 10},
+    [item.recantersCloak] = {cost = 10000, bars = 5, to = item.orbOfInhibition},
 }
 
 local swaps = {
     {ids = {item.cloverOfFortune, item.cardsOfProphecy, item.ladybirdOfLuck}, cost = 1000, bars = 0},
     {ids = {item.badgeOfCourage, item.crestOfValor, item.glyphOfGallantry}, cost = 1000, bars = 0},
     {ids = {item.speculum, item.spyglass}, cost = 1000, bars = 0},
-    {ids = {item.orbOfTheFirmament, item.orbOfSilt, item.orbOfTempestuousFire, item.orbOfDrivingRain}, cost = 2500, bars = 1},
+    {ids = {
+        item.orbOfTheFirmament, item.orbOfSilt, item.orbOfTempestuousFire, item.orbOfDrivingRain
+    }, cost = 2500, bars = 1},
     {ids = {item.spiritOfOppression, item.hourglassOfTheEvilHour}, cost = 1500, bars = 0},
-    {ids = {item.tomeOfFireMagic, item.tomeOfAirMagic, item.tomeOfWaterMagic, item.tomeOfEarthMagic}, cost = 10000, bars = 10},
+    {ids = {
+        item.tomeOfFireMagic, item.tomeOfAirMagic, item.tomeOfWaterMagic, item.tomeOfEarthMagic
+    }, cost = 10000, bars = 10},
     {ids = {item.ringOfVitality, item.ringOfLife}, cost = 2500, bars = 0},
     {ids = {item.pendantOfLife, item.pendantOfDeath}, cost = 1000, bars = 1},
-    {ids = {item.everflowingCrystalCloak, item.ringOfInfiniteGems, item.everpouringVialOfMercury, item.eversmokingRingOfSulfur}, cost = 2500, bars = 0},
+    {ids = {
+        item.everflowingCrystalCloak, item.ringOfInfiniteGems, item.everpouringVialOfMercury,
+        item.eversmokingRingOfSulfur
+    }, cost = 2500, bars = 0},
     {ids = {item.inexhaustableCartOfOre, item.inexhaustableCartOfLumber}, cost = 1500, bars = 0},
 }
 local recipes = {
     {pieces = {item.quietEyeOfTheDragon, item.stillEyeOfTheDragon}, to = item.dragonEyeRing, cost = 5000, bars = 5},
-    {pieces = {item.cloverOfFortune, item.cardsOfProphecy, item.ladybirdOfLuck, item.badgeOfCourage, item.crestOfValor, item.glyphOfGallantry}, to = item.pendantOfCourage, cost = 2500, bars = 0},
-    {pieces = {item.orbOfTheFirmament, item.orbOfSilt, item.orbOfTempestuousFire, item.orbOfDrivingRain}, to = item.orbOfVulnerability, cost = 10000, bars = 10},
+    {pieces = {
+        item.cloverOfFortune, item.cardsOfProphecy, item.ladybirdOfLuck, item.badgeOfCourage, item.crestOfValor,
+        item.glyphOfGallantry
+    }, to = item.pendantOfCourage, cost = 2500, bars = 0},
+    {pieces = {
+        item.orbOfTheFirmament, item.orbOfSilt, item.orbOfTempestuousFire, item.orbOfDrivingRain
+    }, to = item.orbOfVulnerability, cost = 10000, bars = 10},
 }
 
 type Service = "improve" | "exchange" | "combine" | "craft"
@@ -107,8 +135,11 @@ local function improvements(hero: W.Hero): {Job}
         local to = upgrade.to or from + 1
         if not allowed(to) then continue end
         local cost = upgrade.cost
-        if G.enabled("enhanced_artifacts") and (from == item.collarOfConjuring or from == item.ringOfConjuring) then cost += cost // 2 end
-        if G.enabled("artifact_boost") and (from == item.garnitureOfInterference or from == item.surcoatOfCounterpoise) then cost += 1000 end
+        if G.enabled("enhanced_artifacts") and (from == item.collarOfConjuring or from == item.ringOfConjuring) then
+            cost += cost // 2
+        end
+        if G.enabled("artifact_boost")
+            and (from == item.garnitureOfInterference or from == item.surcoatOfCounterpoise) then cost += 1000 end
         table.insert(list, {uses = {piece}, from = from, to = to, cost = cost, bars = upgrade.bars or 0, combines = false})
     end
     return list
@@ -143,7 +174,8 @@ local function combinations(hero: W.Hero): {Job}
         end
         if #uses < #recipe.pieces or not allowed(recipe.to) then continue end
         local cost = if recipe.to == item.dragonEyeRing and G.enabled("enhanced_artifacts") then 7500 else recipe.cost
-        table.insert(list, {uses = uses, from = item.none, to = recipe.to, cost = cost, bars = recipe.bars, combines = true})
+        table.insert(list, {uses = uses, from = item.none, to = recipe.to, cost = cost, bars = recipe.bars,
+            combines = true})
     end
     return list
 end
@@ -176,7 +208,7 @@ end
 
 local function description(job: Job): string
     local result = G.name("artifact", job.to)
-    return if job.from >= item.first then words.exchange({artifact = G.name("artifact", job.from), result = result}) else result
+    return if job.from >= 0 then words.exchange({artifact = G.name("artifact", job.from), result = result}) else result
 end
 
 local function used(job: Job, piece: W.Piece): boolean

@@ -14,13 +14,13 @@ local water = C.terrain.water
 -- The name that a set of pictures shares, for what the armies meet at.
 local function set(e: E.FieldChosen): string?
     local place = e.square.object
-    local site = if place then place.site else C.object.nothing
+    local site = if place then place.site else 0
     if e.quick or e.town or site == C.object.town or e.terrain > water then return nil end
     if not e.rival and place then
         if site == C.object.dragonCity then return "BnUt" end
         if site == C.object.creatureBank then return "BnNg" end
         if site == C.object.sepulcher then return "BnCr" end
-        if site == C.object.mine and place.variant == 7 then return "GrMn" end
+        if site == C.object.mine and place.variant == C.mine.abandoned then return "GrMn" end
     elseif e.terrain == water then
         return nil
     end

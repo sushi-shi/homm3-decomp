@@ -20,7 +20,7 @@ local function learned(hero: W.Hero): {Lesson}
     for id = C.skill.pathfinding, C.skill.firstAid do
         local rank = hero:skill(id)
         local machine = warfare and Names.machine(id)
-        if rank == C.mastery.none or (machine and not shown[id]) then continue end
+        if rank == 0 or (machine and not shown[id]) then continue end
         table.insert(list, {id = id, rank = rank, name = if machine then words.warfare() else G.name("skill", id)})
     end
     return list
@@ -58,7 +58,9 @@ local function place(_: E.MapPrepared, _: E.MapPreparedResult)
     for _, kind in ipairs({C.object.defenseTower, C.object.rallyFlag, C.object.creatureBank}) do
         for _, one in ipairs(W.game:objects(kind)) do
             if one.kind ~= kind then continue end
-            if kind ~= C.object.creatureBank or one.subtype == 2 or one.subtype == 3 then table.insert(sites, one) end
+            if kind ~= C.object.creatureBank or one.subtype == C.bank.griffin or one.subtype == C.bank.imp then
+                table.insert(sites, one)
+            end
         end
     end
     table.sort(sites, function(a: W.Object, b: W.Object): boolean return a.id < b.id end)

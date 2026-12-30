@@ -17,7 +17,7 @@ local function meet(e: E.Visiting, _: E.VisitingResult)
     local hero, band = e.hero, e.object
     if not hero or not band or band.kind ~= C.object.monster then return end
     place:set(hero, band.id)
-    kind:set(hero, if band.custom then C.saved.none else band.subtype + 1)
+    kind:set(hero, if band.custom then 0 else band.subtype + 1)
     size:set(hero, math.min(shown, band.amount))
 end
 

@@ -14,7 +14,9 @@ local mithril = resource.mithril
 local largest = 2147483647
 
 -- The numbers of `Creature.improve`.
-local attack, defense, minDamage, maxDamage, health, speed, growth, shots, casts, worth = C.boost.attack, C.boost.defense, C.boost.minDamage, C.boost.maxDamage, C.boost.health, C.boost.speed, C.boost.growth, C.boost.shots, C.boost.casts, C.boost.worth
+local attack, defense, minDamage, maxDamage = C.boost.attack, C.boost.defense, C.boost.minDamage, C.boost.maxDamage
+local health, speed, growth = C.boost.health, C.boost.speed, C.boost.growth
+local shots, casts, worth = C.boost.shots, C.boost.casts, C.boost.worth
 
 type Option = "attack" | "defense" | "damage" | "health" | "speed" | "growth" | "shots" | "charges" | "ability"
 local options: {Option} = {"attack", "defense", "damage", "health", "speed", "growth", "shots", "charges", "ability"}
@@ -83,7 +85,7 @@ local function lessons(kind: W.Creature): {Lesson}
     local list: {Lesson} = {}
     for _, field in ipairs(bought) do
         local id = field:get(kind)
-        if id == lesson.none then break end
+        if id == 0 then break end
         table.insert(list, id)
     end
     return list
@@ -101,7 +103,7 @@ local function label(kind: W.Creature)
 end
 
 local function ready(_: E.Ready, _: E.ReadyResult)
-    for id = creature.first, creature.sacredPhoenix do
+    for id = 0, creature.sacredPhoenix do
         local kind = W.game:creature(id)
         if kind and times:get(kind) > 0 then label(kind) end
     end
@@ -159,7 +161,7 @@ local function offer(kind: W.Creature, step: Steps, option: Option): string?
         return if kind.shots < 24 and shoots then words.ammunition() else nil
     elseif not G.enabled("mithril") then return nil
     elseif option == "charges" then return if step.bars ~= 0 then words.charge() else nil end
-    for id = lesson.flight, #abilities do
+    for id = 1, #abilities do
         if canLearn(kind, id) then return words.teach() end
     end
     return nil
@@ -185,7 +187,7 @@ end
 
 local function bill(kind: W.Creature, step: Steps, option: Option, id: Lesson): {number}
     local price: {number} = {}
-    for one = resource.first, mithril do
+    for one = 0, mithril do
         local again = if one == resource.wood or one == resource.ore then 20 elseif one < resource.gold then 10 else 0
         price[one + 1] = times:get(kind) * again
     end
@@ -202,8 +204,8 @@ local function buy(
 ): boolean
     local ui = W.ui
     local step = measure(kind)
-    local benefit = if option == "ability" and id > lesson.none then abilities[id].name else offer(kind, step, option)
-    if not benefit or (option == "ability" and id == lesson.none) then return false end
+    local benefit = if option == "ability" and id > 0 then abilities[id].name else offer(kind, step, option)
+    if not benefit or (option == "ability" and id == 0) then return false end
     local price = bill(kind, step, option, id)
     local parts: {string} = {}
     for one, amount in ipairs(price) do
@@ -229,7 +231,7 @@ local function buy(
     end
     local value = 0
     if option ~= "growth" and option ~= "shots" then
-        value = math.min(largest - 1 - kind.worth, kind.worth // (if id > lesson.none and abilities[id].major then 10 else 20))
+        value = math.min(largest - 1 - kind.worth, kind.worth // (if id > 0 and abilities[id].major then 10 else 20))
     end
     if option == "attack" then kind:improve(attack, 5)
     elseif option == "defense" then kind:improve(defense, 5)

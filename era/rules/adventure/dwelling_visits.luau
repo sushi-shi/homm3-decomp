@@ -26,7 +26,7 @@ local function recruits(place: W.Object, player: W.Player): (string?, {number})
     if not lord or not player:allied(lord) then return nil, pictures end
     for slot = 0, 3 do
         local unit, count = place:unit(slot), place:recruits(slot)
-        if unit < C.creature.first or count < 0 then continue end
+        if unit < 0 or count < 0 then continue end
         table.insert(pictures, C.picture.monster)
         table.insert(pictures, math.min(count, 32767) * 65536 + unit)
     end

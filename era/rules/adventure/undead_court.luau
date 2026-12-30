@@ -11,7 +11,8 @@ local words = require("../api/text").death_chamber
 local gold, mithril = C.resource.gold, C.resource.mithril
 local creature, picture, trait = C.creature, C.picture, C.trait
 local largest = 2147483647
-local deathRipple, aging, fireShield, counterstrike = C.spell.deathRipple, C.spell.age, C.spell.fireShield, C.spell.counterstroke
+local deathRipple, aging = C.spell.deathRipple, C.spell.age
+local fireShield, counterstrike = C.spell.fireShield, C.spell.counterstroke
 
 -- A court begins with a strength of 1 to 4 and grows every week. After its
 -- defeat the chamber is empty for some days.
@@ -61,7 +62,7 @@ local function visit(hero: W.Hero, chamber: W.Object, owner: W.Player): boolean
     if not ui:ask(words.challenge({strength = court}), {picture.monster, creature.powerLich}) then return true end
     trial:set(court)
     local won = hero:fight(creature.powerLich, 1)
-    trial:set(C.saved.none)
+    trial:set(0)
     if not won then return true end
 
     local function pay(resource: C.Resource, amount: number): number
@@ -94,13 +95,13 @@ local walls = {
 
 -- The chamber lies in an evil fog, without a picture of the land above.
 local function descend(_: E.FieldChosen, r: E.FieldChosenResult)
-    if trial:get() == C.saved.none then return end
+    if trial:get() == 0 then return end
     r.ground = C.ground.evilFog
     r.picture = ""
 end
 
 local function furnish(e: E.FieldLaid, r: E.FieldLaidResult)
-    if trial:get() == C.saved.none then return end
+    if trial:get() == 0 then return end
     r.own = true
     r.tactics = false
     for _, wall in ipairs(walls) do
@@ -142,7 +143,7 @@ end
 
 -- The king while he stands.
 local function ruler(battle: W.Battle): W.Stack?
-    local stack = if trial:get() > C.saved.none then battle:stack(king:get(battle)) else nil
+    local stack = if trial:get() > 0 then battle:stack(king:get(battle)) else nil
     return if stack and stack.alive then stack else nil
 end
 
@@ -180,7 +181,8 @@ local function curse(e: E.Ordered, _: E.OrderedResult)
         if actor:effect(fireShield) == 0 then lord:cast(fireShield, actor.hex, C.mastery.basic, power) end
         if actor:effect(counterstrike) == 0 then lord:cast(counterstrike, actor.hex, C.mastery.basic, power) end
     elseif e.order == "move" or e.order == "melee" or e.order == "shoot" or e.order == "defend" then
-        lord:cast(curses[if strength > 4 then 1 + G.roll(0, 3) else strength], actor.hex, C.mastery.basic, math.min(strength, 20))
+        lord:cast(curses[if strength > 4 then 1 + G.roll(0, 3) else strength], actor.hex, C.mastery.basic,
+            math.min(strength, 20))
     end
 end
 

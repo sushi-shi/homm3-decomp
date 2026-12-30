@@ -17,7 +17,7 @@ end
 local function worth(hero: W.Hero, _: W.Object): number
     local value = if hero.level <= 1 then 500 else 0
     local owner = hero.owner
-    for i = C.resource.first, gold do
+    for i = 0, gold do
         if owner and owner:resource(i) == 0 then value += 50 end
     end
     for i = C.primary.attack, C.primary.knowledge do
@@ -33,7 +33,7 @@ local function visit(hero: W.Hero, _: W.Object, owner: W.Player): boolean
 
     local list: {string} = {}
     local goods: {{id: C.Resource, amount: number}} = {}
-    for i = C.resource.first, gold do
+    for i = 0, gold do
         if owner:resource(i) == 0 then
             local amount = if i == gold then 100 else 1
             table.insert(goods, {id = i, amount = amount})
