@@ -2,11 +2,9 @@
 # shows the hero, a right click while the button is held and a left click
 # as the hero screen without Dismiss; a double click takes a skill.
 saved-game level-up
-# The hero stands on a Learning Stone.
+# The hero stands on a Learning Stone, whose news goes to the panel in the
+# corner (the HD edition's object messages), not into a box.
 key space
-wait window TDialogBox
-wait idle 500
-key enter
 wait window TLevelUpWindow
 wait idle 500
 dump frame level-up
