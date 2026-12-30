@@ -95,6 +95,47 @@ struct Aim {
 
 static std::string spellName(int spell) { return akSpellTraits[spell].m_name; }
 
+// What the line for the target of a spell tells, and what the spell book adds.
+enum SpellAim { AimStock, AimPlain, AimDamage, AimRevive, AimAnimate, AimCure, AimSacrifice, AimTeleport, AimObstacle };
+enum BookLine {
+    BookLineStock, BookLinePlain, BookLineDamage, BookLineHeal, BookLineHypnotize, BookLineMine, BookLineRise,
+    BookLineChain, BookLineSummon
+};
+
+static int aimOf(int spell)
+{
+    switch (spell) {
+    case eSpellCure: return AimCure;
+    case eSpellResurrection: return AimRevive;
+    case eSpellAnimateDead: return AimAnimate;
+    case eSpellSacrifice: return AimSacrifice;
+    case eSpellTeleport: return AimTeleport;
+    case eSpellRemoveObstacle: return AimObstacle;
+    // Magic Arrow, Ice Bolt, Lightning Bolt, Implosion, Chain Lightning,
+    // Fireball, Inferno, Meteor Shower
+    case eSpellMagicBolt: case eSpellIceRay: case eSpellLightningBolt: case eSpellDecay:
+    case eSpellChainLightning: case eSpellSpontaneousCombustion: case eSpellFireblast: case eSpellMeteorShower:
+    case eSpellTitansLightningBolt: return AimDamage;
+    }
+    return unsigned(spell) < kNumSpells ? AimPlain : AimStock;
+}
+
+static int bookLineOf(int spell)
+{
+    if (unsigned(spell) >= kNumSpells || !spellLimits(spell).amountShown)
+        return BookLineStock;
+    switch (spell) {
+    case eSpellLandMine: return BookLineMine;
+    case eSpellFireWall: return BookLineDamage;
+    case eSpellChainLightning: return BookLineChain;
+    case eSpellCure: return BookLineHeal;
+    case eSpellResurrection: case eSpellAnimateDead: return BookLineRise;
+    case eSpellHypnotize: return BookLineHypnotize;
+    }
+    return spell >= eSpellSummonFireElemental ? BookLineSummon
+        : akSpellTraits[spell].m_flags & SPELL_FLAG_DAMAGE ? BookLineDamage : BookLinePlain;
+}
+
 bool sacrificeHint(combatManager& battle, int hex, bool first, char* text)
 {
     if (!hasSpellDescriptions() || battle.giNextAction != COMBAT_ACTION_CAST_SPELL ||
@@ -148,7 +189,7 @@ static int previewAmount(const combatManager& battle, int spell, const army* tar
 
 static bool estimate(const combatManager& battle, int spell, const army* target, const army* actor, char* text)
 {
-    const int kind = spellCaption(spell).aim;
+    const int kind = aimOf(spell);
     if (!target || (kind != AimDamage && kind != AimCure && kind != AimRevive && kind != AimAnimate))
         return false;
     const ECombatSide side = battle.currControl;
@@ -208,7 +249,7 @@ bool spellHint(combatManager& battle, int spell, int hex, bool first, bool origi
 {
     if (!hasSpellDescriptions())
         return false;
-    const int kind = spellCaption(spell).aim;
+    const int kind = aimOf(spell);
     if (kind == AimStock)
         return false;
     army* target = battle.cell[hex].get_army();
@@ -242,7 +283,7 @@ bool spellHint(combatManager& battle, int spell, int hex, bool first, bool origi
 // whenever the active sheet leaves the book line to the game.
 bool bookNote(const hero& who, int spell, int mastery, std::string& text)
 {
-    const int note = spellCaption(spell).book;
+    const int note = bookLineOf(spell);
     if (note == BookLineStock || !hasSpellDescriptions())
         return false;
     if (note == BookLinePlain)

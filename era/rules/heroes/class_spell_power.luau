@@ -2,6 +2,7 @@
 local C = require("../api/catalog")
 local E = require("../api/events")
 local G = require("../api/game")
+local W = require("../api/world")
 local A = require("./class_traits")
 local M = require("./class_machines")
 local Magic = require("./class_magic")
@@ -91,8 +92,7 @@ local function spiritHealth(h: E.Adventurer, id: number, strength: number, upgra
     return math.max(1, health)
 end
 
--- Messengers can replace elementals on the adventure map. Only a
--- Grandmaster casting at Expert mastery calls upgraded troops in combat.
+-- Only a Grandmaster casting at Expert mastery calls upgraded troops in combat.
 local function summon(cast: E.CastContext, h: E.Adventurer, order: E.CastOrder,
     r: E.BattleCastResult | E.BattleEstimateResult, adventure: boolean)
     local id = cast.spell
@@ -100,11 +100,10 @@ local function summon(cast: E.CastContext, h: E.Adventurer, order: E.CastOrder,
     local strength = Magic.strength(h, order.officer, cast.mana, order.maximum, order.week, order.area, order.boosted)
     local health = spiritHealth(h, id, strength, if A.enabled(A.SpellTrainer) then order.upgrade[Book.trainingTrack(id)] else 0)
     local hp, unit = cast.elementalHp, cast.elemental
-    if adventure and r.creature == cast.messenger and cast.messengerHp > 0 then
-        hp, unit = cast.messengerHp, cast.messenger
-    elseif not adventure and cast.mastery == 3 and cast.greaterHp > 0
+    local greater = W.game:creature(Book.greater[id - 65])
+    if greater and not adventure and cast.mastery == 3
         and h.career.skills[Magic.schoolSkill(Magic.school(id))] == 5 then
-        hp, unit = cast.greaterHp, cast.greater
+        hp, unit = greater.health, greater.id
     end
     r.creature = unit
     r.quantity = 1 + (health - 1) // hp

@@ -88,7 +88,10 @@ bool warMachine(int id);
 TCreatureTypeTraits* findCreature(int id);
 TArtifactTraits* findArtifact(int id);
 const TSSkillTraits* findSkill(int id);
-const TSpellTraits* findSpell(int id);
+// With the effects of creatures behind the spells.
+TSpellTraits* findSpell(int id);
+// NULL for what no hero can learn.
+const TSpellTraits* heroSpell(int id);
 int squareOf(int x, int y, int z);
 int colorOf(const playerData& self);
 // A value of the computer in ten thousandths, 0 for none.

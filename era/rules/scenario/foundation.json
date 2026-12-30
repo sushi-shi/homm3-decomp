@@ -137,14 +137,11 @@
         {"rule": "combat_defaults.creature", "priority": -999},
         {"rule": "relic_rituals.properties", "priority": -2000},
         {"rule": "relic_rituals.recipe", "priority": -2999},
-        {"rule": "responses.describe", "priority": -10000}
+        {"rule": "responses.describe", "priority": -10000},
+        {"rule": "combat_defaults.guild", "priority": -3900}
       ],
       "Engaging": {"rule": "combat_defaults.opening", "priority": 500},
       "BattleEnded": {"rule": "combat_defaults.rematch", "priority": 500},
-      "SpellDefinition": [
-        {"rule": "combat_defaults.guild", "priority": 1000},
-        {"rule": "combat_defaults.captions", "priority": -500}
-      ],
       "HeroSheet": [
         {"rule": "hero_conditions.details", "priority": 1000},
         {"rule": "hero_skill_pages.sheet", "priority": -100}

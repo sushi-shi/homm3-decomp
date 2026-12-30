@@ -195,7 +195,7 @@ int heroBookSet(hero& self, Call& c)
 
 int heroForget(hero& self, Call& c)
 {
-    if (!findSpell(c.args[0]))
+    if (!heroSpell(c.args[0]))
         return fault(c, "unknown spell");
     if (!self.is_in_spellbook(SpellID(c.args[0])))
         return refuse(c, "the hero does not know this spell");
@@ -208,19 +208,19 @@ int heroCursedGround(hero& self, Call& c) { return number(c, self.get_special_te
 
 int heroCanCast(hero& self, Call& c)
 {
-    return findSpell(c.args[0]) ? number(c, self.SpellIsAvailable(c.args[0])) : fault(c, "unknown spell");
+    return heroSpell(c.args[0]) ? number(c, self.SpellIsAvailable(c.args[0])) : fault(c, "unknown spell");
 }
 
 int heroMastery(hero& self, Call& c)
 {
-    if (!findSpell(c.args[0]))
+    if (!heroSpell(c.args[0]))
         return fault(c, "unknown spell");
     return number(c, max(0, int(self.get_spell_level(SpellID(c.args[0])))));
 }
 
 int heroSpellCost(hero& self, Call& c)
 {
-    if (!findSpell(c.args[0]))
+    if (!heroSpell(c.args[0]))
         return fault(c, "unknown spell");
     const int points = summonPrice(self, c.args[0], self.get_location_special_terrain());
     return number(c, spellCost(self, c.args[0], points));
@@ -242,14 +242,14 @@ int heroSummons(hero& self, Call& c)
 
 int heroKnows(hero& self, Call& c)
 {
-    if (!findSpell(c.args[0]))
+    if (!heroSpell(c.args[0]))
         return fault(c, "unknown spell");
     return number(c, self.is_in_spellbook(SpellID(c.args[0])));
 }
 
 int heroLend(hero& self, Call& c)
 {
-    const TSpellTraits* spell = findSpell(c.args[0]);
+    const TSpellTraits* spell = heroSpell(c.args[0]);
     if (!spell || !(spell->m_flags & SPELL_FLAG_COMBAT))
         return fault(c, "expected a battle spell");
     return lendSpell(self, SpellID(c.args[0])) ? Done : refuse(c, "no battle of this hero is about to begin");
@@ -290,7 +290,7 @@ int heroCast(hero& self, Call& c)
 
 int heroTeach(hero& self, Call& c)
 {
-    if (!findSpell(c.args[0]))
+    if (!heroSpell(c.args[0]))
         return fault(c, "unknown spell");
     if (self.is_in_spellbook(SpellID(c.args[0])))
         return refuse(c, "the hero knows this spell");

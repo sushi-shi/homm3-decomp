@@ -11,8 +11,11 @@ local spell, skill = C.spell, C.skill
 -- The week in which a hero last called allies, for all four schools.
 local called = State.hero("summon_elementals.week")
 
-local function allow(e: E.SpellDefinition, r: E.SpellDefinitionResult)
-    if not e.source and Spells.elemental(e.id) then r.adventure = true end
+local function allow(_: E.Configuring, _r: E.ConfiguringResult)
+    for id = C.spell.summonFire, C.spell.summonAir do
+        local one = W.game:spell(id)
+        if one then one.adventure = true end
+    end
 end
 
 -- Permanent allies cost ten times the price in battle.

@@ -114,35 +114,32 @@ local messengers = table.freeze({
     [spell.summonAir] = {creature = C.creature.airMessenger, orb = C.item.orbOfTheFirmament},
 })
 
-local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
-    if e.source then
-        r.sheet = "opt726.txt"
-        r.text = "scripts"
-        return
-    end
-    if e.id == spell.deathRipple then r.limits.recipient = "living" end
-    if e.id >= spell.summonFire and e.id <= spell.summonAir then
-        r.limits.mixedSummons = true
-        r.limits.fullArmyWarning = true
-    end
-    local rule = sheet[e.id + 1]
-    if not rule then return end
-    r.level = rule.level
-    r.schools = rule.schools
-    r.power = rule.power
-    local fixed = rule.effect
-    for rank = 0, 3 do
-        if e.id > spell.summonAir or e.id == spell.titanBolt then
-            r.cost[rank] = 0
-        else
-            r.cost[rank] = G.measure("cost", r.cost[rank], {rank = rank, level = rule.level, low = 1, high = 1000})
+local function define(_: E.Configuring, _r: E.ConfiguringResult)
+    local game = W.game
+    game.rules:readSpells("opt726.txt", false, #sheet - 1)
+    for i, rule in ipairs(sheet) do
+        local id = i - 1
+        local one = if id <= spell.summonAir then game:spell(id) else game:creatureSpell(id)
+        if not one then continue end
+        if id == spell.deathRipple then one.victims = 1 end
+        if id >= spell.summonFire and id <= spell.summonAir then
+            one:mixSummons(true)
+            one.amountShown = false
         end
-        r.effect[rank] = if fixed then fixed[rank + 1] else G.measure("power", rule.power, {rank = rank})
-        r.value[rank] = rule.value[rank + 1]
+        one.level = rule.level
+        one.schools = rule.schools
+        one.force = rule.power
+        local fixed = rule.effect
+        for rank = 0, 3 do
+            local free = id > spell.summonAir or id == spell.titanBolt
+            one:setMana(rank, if free then 0
+                else G.measure("cost", one:mana(rank), {rank = rank, level = rule.level, low = 1, high = 1000}))
+            one:setEffect(rank, if fixed then fixed[rank + 1] else G.measure("power", rule.power, {rank = rank}))
+            one:setWorth(rank, rule.value[rank + 1])
+        end
+        for faction = 0, 8 do one:setOdds(faction, rule.probability[faction + 1]) end
+        if id == spell.landMine or id == spell.fireWall then one.damaging = true end
     end
-    for town = 0, 8 do r.probability[town] = rule.probability[town + 1] end
-    if e.id == spell.landMine or e.id == spell.fireWall then r.damage = true end
-    r.text = "scripts"
 end
 
 -- Attack, Defense, Power and Knowledge by hero.

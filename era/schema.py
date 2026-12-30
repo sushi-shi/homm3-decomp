@@ -339,9 +339,7 @@ damage = Range(0, 2147483647)
 castContext = record("CastContext", spell=Range(0,80), hero=Range(-1,155), level=integer,
                      spellSpecialty=Range(-1,69), mana=integer, power=integer, mastery=mastery,
                      schools=Array(mastery,4), factor=integer, effect=Array(integer,4),
-                     terrain=Range(0,15), orb=bool, messenger=creatureId, messengerHp=amount,
-                     elemental=creatureId, elementalHp=amount, greater=creatureId, greaterHp=amount,
-                     tier=integer)
+                     terrain=Range(0,15), elemental=creatureId, elementalHp=amount, tier=integer)
 castBonus = record("CastBonus", attack=Range(-32767,32767), defense=Range(0,5),
                    speed=Range(-1,1), morale=Range(-1,1), health=stock, damage=stock)
 officerClass = Range(0,29)
@@ -889,25 +887,6 @@ event("StackProfile", dict(creature=creatureId, level=integer, original=creature
 
 
 
-# Resolve names and flags once for the book, the scroll and the combat log.
-spellAim = Choice("stock plain damage revive animate cure sacrifice teleport obstacle")
-bookLine = Choice("stock plain damage heal hypnotize mine rise chain summon")
-spellCaption = record("SpellCaption", aim=spellAim, book=bookLine)
-# The source call chooses the mounted text sheets. The subsequent calls
-# resolve every row against the names in the chosen sheet.
-summonChoices = record("SummonChoices", messenger=creatureId, greater=creatureId, orb=Range(-1,170))
-# A ward is a worn artifact subject to the Orb of Vulnerability. Hidden
-# traps require surprise. Hostile traps can also hit enemies who see them.
-spellRecipient = Choice("any living undead nonliving")
-spellTrap = Choice("ordinary hidden hostile")
-spellLimits = record("SpellLimits", ward=Range(-1,170), recipient=spellRecipient, trap=spellTrap,
-                     creatureResistance=bool, mixedSummons=bool, fullArmyWarning=bool)
-event("SpellDefinition", dict(id=Range(0, 80), flags=integer, karma=integer, name=Text(40), sheetName=Text(40), source=bool),
-      dict(level=Range(0, 5), schools=Range(0, 15), cost=Array(stat, 4), power=integer,
-           effect=Array(integer, 4), probability=Array(Range(0, 100), 9),
-           value=Array(integer, 4), damage=bool, text=Choice("stock scripts classes"), adventure=bool,
-           scroll=Text(480), caption=spellCaption, sheet=Text(32), rumours=Text(32),
-           summon=summonChoices, recast=bool, limits=spellLimits), query=True)
 
 
 
@@ -1609,8 +1588,7 @@ def choice_prefixes():
                            ("ItemGain", itemGain),
                            ("TownNumber", townNumber),
                            ("HarvestOwner", harvestClaim),
-                           ("SpellRecipient", spellRecipient), ("SpellTrap", spellTrap),
-                           ("Aim", spellAim), ("BookLine", bookLine),
+                           
                            ("ArmyRole", armyRole),
                            ("BattleCredit", battleCredit),
                            ("SlayerTarget", slayerTarget), ("DamageScope", damageScope), ("AttackRage", attackRage),

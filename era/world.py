@@ -190,6 +190,7 @@ query("Game", "artifact", [("id", INT)], Ref("Artifact"), "An artifact, nothing 
 query("Game", "factionName", [("faction", INT)], TEXT, "The name of a faction, 0 Castle to 8 Conflux.")
 query("Game", "skill", [("id", INT)], Ref("Skill"), "A secondary skill.")
 query("Game", "spell", [("id", INT)], Ref("Spell"), "A spell.")
+query("Game", "creatureSpell", [("id", INT)], Ref("Spell"), "An effect that only creatures cause, 70 to 80.")
 query("Game", "primaryName", [("stat", INT)], TEXT, "The name of a primary skill, 0 attack to 3 knowledge.")
 query("Game", "phrase", [("row", INT), ("values", List(TEXT))], TEXT,
       "A row of the game's general texts. The values take the places of its %s and %d in turn.")
@@ -317,6 +318,10 @@ command("Rules", "describeSpecialty", [("kind", INT), ("subject", INT), ("text",
 query("Rules", "buildingText", [("faction", INT), ("building", INT)], TEXT,
       "What the game says about a building that only this faction has, 17 to 27.")
 command("Rules", "setBuildingText", [("faction", INT), ("building", INT), ("text", TEXT)], "Write another text for it.")
+command("Rules", "readSpells", [("file", TEXT), ("classes", BOOL), ("last", INT)],
+        "Take the names and descriptions of the spells up to a number from a table with the columns of sptraits.txt: "
+        "one of Advanced Classes, or one of the ERA scripts. Refused without the file.")
+command("Rules", "readRumours", [("file", TEXT)], "Take the talk in the taverns from a table of Advanced Classes.")
 command("Rules", "addSet", [("artifact", INT), ("parts", List(INT))],
         "These artifacts can be joined into another one. Refused if they do not fit on a body, if one belongs to "
         "another set, and after four new sets.")
@@ -976,24 +981,41 @@ var("Skill", "name", TEXT, "Its name, up to 39 characters.")
 query("Skill", "text", [("rank", INT)], TEXT, "What the game says about a rank 1 to 5.")
 command("Skill", "setText", [("rank", INT), ("text", TEXT)], "Write another text for a rank 1 to 5, up to 511 characters.")
 
-entity("Spell", "const TSpellTraits", "A spell.")
+# Like the other rows, those of the spells are written on Configuring.
+entity("Spell", "TSpellTraits", "A spell.")
 get("Spell", "id", INT, "The spell's number.")
 get("Spell", "name", TEXT, "Its name.")
 get("Spell", "shortName", TEXT, "Its name where there is little room.")
 get("Spell", "text", TEXT, "What the game says about it, for a hero without the skill of its school.")
-get("Spell", "level", INT, "1 to 5.")
+var("Spell", "level", INT, "1 to 5, 0 for some effects of creatures.")
 get("Spell", "banned", BOOL, "The map forbids it.")
 command("Spell", "ban", [], "Forbid it from now on. Spell books keep it. Refused for the last spell of a level.")
 get("Spell", "sold", BOOL, "Shops, schools and scrolls may offer it. Neither the map nor an option of this game forbids it.")
 get("Spell", "barred", BOOL, "An option keeps it out of scrolls and shrines, whether or not the map forbids it.")
 query("Spell", "effect", [("mastery", INT)], INT, "The number in the spell table for a mastery, 0 to 3.")
-get("Spell", "force", INT, "What the spell table adds to that for each point of the caster's Power.")
+var("Spell", "force", INT, "What the spell table adds to that for each point of the caster's Power.")
 get("Spell", "helpful", BOOL, "Meant for friends.")
 get("Spell", "hostile", BOOL, "Meant for enemies.")
-get("Spell", "damaging", BOOL, "It deals damage.")
+var("Spell", "damaging", BOOL, "It deals damage.")
 get("Spell", "area", BOOL, "Aimed at a hex and not at a stack.")
 query("Spell", "mana", [("mastery", INT)], INT, "The spell points it costs at a mastery, 0 to 3.")
-get("Spell", "schools", INT, "The sum of its schools: 1 air, 2 fire, 4 water, 8 earth.")
+var("Spell", "schools", INT, "The sum of its schools: 1 air, 2 fire, 4 water, 8 earth.")
+var("Spell", "adventure", BOOL, "Heroes can cast it on the map.")
+command("Spell", "setMana", [("mastery", INT), ("points", INT)], "Set the spell points it costs at a mastery, 0 to 1000.")
+command("Spell", "setEffect", [("mastery", INT), ("number", INT)], "Set the number in the spell table for a mastery.")
+command("Spell", "setWorth", [("mastery", INT), ("value", INT)], "What the computer thinks of it at a mastery.")
+command("Spell", "setOdds", [("faction", INT), ("weight", INT)],
+        "How often the guilds of a faction teach it, 0 to 100 compared with the other spells of its level.")
+var("Spell", "ward", INT, "An artifact that keeps the spell off the troops of its bearer, -1 for none.")
+var("Spell", "victims", INT, "On whom it works: 0 anybody, 1 the living, 2 the undead, 3 all but the living.")
+var("Spell", "trap", INT, "For a trap: 0 it lies open, 1 it works only as long as the enemy cannot see it, 2 it can "
+    "also harm enemies who see it.")
+var("Spell", "resistible", BOOL, "A target can resist it when a creature casts it.")
+command("Spell", "mixSummons", [("warn", BOOL)],
+        "One side can call more than one kind of creature with it. With `warn` a person hears when the field is full.")
+var("Spell", "renews", BOOL, "A second cast makes it last longer.")
+var("Spell", "amountShown", BOOL, "The spell book tells how much it does, if the game has the lines for it.")
+var("Spell", "scrollNote", TEXT, "What a right click on a scroll with it explains, empty for the game's own text.")
 get("Spell", "enchants", BOOL, "Lies on a stack for a number of rounds.")
 get("Object", "hero", Ref("Hero"), "The hero who stands there.")
 get("Object", "entrance", Ref("Square"), "The square a visitor steps on.")

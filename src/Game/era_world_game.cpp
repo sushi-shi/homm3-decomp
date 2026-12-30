@@ -249,7 +249,11 @@ int gameCreature(Call& c)
 }
 int gameMachine(Call& c) { return handle(c, warMachine(c.args[0]) ? c.args[0] : -1); }
 int gameSkill(Call& c) { return handle(c, findSkill(c.args[0]) ? c.args[0] : -1); }
-int gameSpell(Call& c) { return handle(c, findSpell(c.args[0]) ? c.args[0] : -1); }
+int gameSpell(Call& c) { return handle(c, heroSpell(c.args[0]) ? c.args[0] : -1); }
+int gameCreatureSpell(Call& c)
+{
+    return handle(c, c.args[0] >= kNumSpells && c.args[0] < kNumSpellsAndCreatureEffects ? c.args[0] : -1);
+}
 
 int gameGenerated(Call& c) { return number(c, generatedMap()); }
 

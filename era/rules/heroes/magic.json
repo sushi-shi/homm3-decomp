@@ -27,7 +27,6 @@
       "slayerSpecialty": "Slayer can finish a wounded creature with {bonus:int} additional percentage points of health remaining."
     },
     "events": {
-      "SpellDefinition": "spell_ledger.define",
       "MapRead": {"rule": "spell_ledger.startingMagic", "priority": 2274},
       "SpellNumber": [
         {"rule": "spell_casting.movement", "priority": 726, "when": {"what": "movement"}},
@@ -38,7 +37,10 @@
       "Damaging": {"rule": "spell_casting.finishingBlow", "priority": -20000, "when": {"magic": false}},
       "Creature": "spell_casting.slayerTargets",
       "StackNumber": {"rule": "spell_casting.cloneArmor", "priority": -726, "when": {"number": "armor"}},
-      "Configuring": {"rule": "spell_casting.slayerText", "priority": -10000}
+      "Configuring": [
+        {"rule": "spell_casting.slayerText", "priority": -10000},
+        {"rule": "spell_ledger.define", "priority": -4000}
+      ]
     },
     "attributes": ["cost", "power", "health", "limit"],
     "media": "wog",
@@ -106,9 +108,9 @@
       "noTarget": "{spell} found no legal target for its Living Scroll."
     },
     "events": {
-      "SpellDefinition": {"rule": "spell_parchments.scroll", "priority": -450},
       "RoundStarted": {"rule": "spell_parchments.ready", "priority": 450},
-      "Ordered": {"rule": "spell_parchments.release", "priority": -450}
+      "Ordered": {"rule": "spell_parchments.release", "priority": -450},
+      "Configuring": {"rule": "spell_parchments.scroll", "priority": -10000}
     },
     "attributes": ["chance"],
     "bindings": [
@@ -180,10 +182,10 @@
       "noMana": "You do not have enough spell points."
     },
     "events": {
-      "SpellDefinition": "spell_recruitment.allow",
       "SpellNumber": {"rule": "spell_recruitment.price", "priority": 74},
       "SpellCasting": {"rule": "spell_recruitment.summon", "priority": 74},
-      "TurnEnded": {"rule": "spell_recruitment.dusk", "priority": 1400}
+      "TurnEnded": {"rule": "spell_recruitment.dusk", "priority": 1400},
+      "Configuring": {"rule": "spell_recruitment.allow", "priority": -4000}
     },
     "attributes": ["cost"],
     "bindings": [

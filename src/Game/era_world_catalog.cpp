@@ -12,6 +12,7 @@
 #include "era_hooks.h"
 #include "era_battle_hooks.h"
 #include "era_landmarks.h"
+#include "era_magic.h"
 #include "era_options.h"
 #include "era_relics.h"
 #include "era_rules.h"
@@ -27,6 +28,8 @@
 // Rows of the game's tables. A rule's change is written to the table and
 // kept as a saved number, so it comes back with the saved game. The tables
 // are put back when the game ends, see restoreTraits.
+extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
+
 namespace Era {
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 
@@ -79,9 +82,14 @@ const TSSkillTraits* findSkill(int id)
     return unsigned(id) < kNumSecSkills ? &akSSkillTraits[id] : NULL;
 }
 
-const TSpellTraits* findSpell(int id)
+const TSpellTraits* heroSpell(int id)
 {
     return unsigned(id) < kNumSpells ? &akSpellTraits[id] : NULL;
+}
+
+TSpellTraits* findSpell(int id)
+{
+    return unsigned(id) < kNumSpellsAndCreatureEffects ? &g_spellTraitsImp[id] : NULL;
 }
 
 // -------------------------------------------------------------- Creature
@@ -682,21 +690,23 @@ int skillBan(const TSSkillTraits&, Call& c)
 
 // ----------------------------------------------------------------- Spell
 
-int spellForce(const TSpellTraits& self, Call& c) { return number(c, self.m_power_factor); }
-int spellId(const TSpellTraits&, Call& c) { return number(c, c.id); }
-int spellName(const TSpellTraits& self, Call& c) { return words(c, self.m_name); }
-int spellShortName(const TSpellTraits& self, Call& c) { return words(c, self.m_abbreviated_name); }
-int spellText(const TSpellTraits& self, Call& c) { return words(c, self.m_description[0]); }
-int spellMana(const TSpellTraits& self, Call& c)
+int spellForce(TSpellTraits& self, Call& c) { return number(c, self.m_power_factor); }
+int spellId(TSpellTraits&, Call& c) { return number(c, c.id); }
+int spellName(TSpellTraits& self, Call& c) { return words(c, self.m_name); }
+int spellShortName(TSpellTraits& self, Call& c) { return words(c, self.m_abbreviated_name); }
+int spellText(TSpellTraits& self, Call& c) { return words(c, self.m_description[0]); }
+int spellMana(TSpellTraits& self, Call& c)
 {
     return unsigned(c.args[0]) <= kNumMasteries ? number(c, self.m_manaCost[c.args[0]]) : fault(c, "a mastery is 0 to 3");
 }
-int spellBarred(const TSpellTraits&, Call& c) { return number(c, optionBan(c.id)); }
-int spellLevel(const TSpellTraits& self, Call& c) { return number(c, self.m_level); }
-int spellBanned(const TSpellTraits&, Call& c) { return number(c, gpGame->m_spellDisabledInfo[c.id]); }
+int spellBarred(TSpellTraits&, Call& c) { return number(c, optionBan(c.id)); }
+int spellLevel(TSpellTraits& self, Call& c) { return number(c, self.m_level); }
+int spellBanned(TSpellTraits&, Call& c) { return number(c, c.id < kNumSpells && gpGame->m_spellDisabledInfo[c.id]); }
 
-int spellBan(const TSpellTraits& self, Call& c)
+int spellBan(TSpellTraits& self, Call& c)
 {
+    if (c.id >= kNumSpells)
+        return refuse(c, "no hero can learn it");
     int other = 0;
     while (other < kNumSpells && (other == c.id || gpGame->m_spellDisabledInfo[other] ||
                                   akSpellTraits[other].m_level != self.m_level ||
@@ -710,19 +720,126 @@ int spellBan(const TSpellTraits& self, Call& c)
     return Done;
 }
 
-int spellSold(const TSpellTraits&, Call& c) { return number(c, !gpGame->m_spellDisabledInfo[c.id] && !optionBan(c.id)); }
-int spellEffect(const TSpellTraits& self, Call& c)
+int spellSold(TSpellTraits&, Call& c) { return number(c, c.id < kNumSpells && !gpGame->m_spellDisabledInfo[c.id] && !optionBan(c.id)); }
+int spellEffect(TSpellTraits& self, Call& c)
 {
     return unsigned(c.args[0]) <= eMasteryExpert ? number(c, self.m_mastery_bonus[c.args[0]])
                                                  : fault(c, "a mastery is 0 to 3");
 }
 
-int spellHelpful(const TSpellTraits& self, Call& c) { return number(c, self.m_karma == 1); }
-int spellHostile(const TSpellTraits& self, Call& c) { return number(c, self.m_karma == -1); }
-int spellDamaging(const TSpellTraits& self, Call& c) { return number(c, (self.m_flags & SPELL_FLAG_DAMAGE) != 0); }
-int spellArea(const TSpellTraits& self, Call& c) { return number(c, (self.m_flags & SPELL_TARGET_AREA) != 0); }
-int spellSchools(const TSpellTraits& self, Call& c) { return number(c, self.m_school); }
-int spellEnchants(const TSpellTraits& self, Call& c) { return number(c, (self.m_flags & SPELL_FLAG_AI_ENCHANTMENT) != 0); }
+int spellHelpful(TSpellTraits& self, Call& c) { return number(c, self.m_karma == 1); }
+int spellHostile(TSpellTraits& self, Call& c) { return number(c, self.m_karma == -1); }
+int spellDamaging(TSpellTraits& self, Call& c) { return number(c, (self.m_flags & SPELL_FLAG_DAMAGE) != 0); }
+int spellArea(TSpellTraits& self, Call& c) { return number(c, (self.m_flags & SPELL_TARGET_AREA) != 0); }
+int spellSchools(TSpellTraits& self, Call& c) { return number(c, self.m_school); }
+int spellEnchants(TSpellTraits& self, Call& c) { return number(c, (self.m_flags & SPELL_FLAG_AI_ENCHANTMENT) != 0); }
+
+static int spellFlag(TSpellTraits& self, Call& c, unsigned bit)
+{
+    i32 on;
+    const int answer = row(c, on, 0, 1);
+    if (answer == Done)
+        self.m_flags = on ? self.m_flags | bit : self.m_flags & ~bit;
+    return answer;
+}
+
+// One of the four numbers by mastery.
+static int byMastery(Call& c, i32 (&cells)[kNumMasteries + 1], int low, int high)
+{
+    if (unsigned(c.args[0]) > eMasteryExpert || c.args[1] < low || c.args[1] > high)
+        return fault(c, "a mastery is 0 to 3, or the number is out of range");
+    if (!beingConfigured())
+        return refuse(c, "only Configuring can write into the table");
+    cells[c.args[0]] = c.args[1];
+    return Done;
+}
+
+static int limit(Call& c, int SpellLimits::*field, int low, int high)
+{
+    SpellLimits* rules = changeLimits(c.id);
+    if (c.args[0] < low || c.args[0] > high)
+        return fault(c, "the value is out of range");
+    if (!rules)
+        return refuse(c, "only Configuring can write into the table");
+    rules->*field = c.args[0];
+    return Done;
+}
+
+static int limit(Call& c, bool SpellLimits::*field)
+{
+    SpellLimits* rules = changeLimits(c.id);
+    if (!rules)
+        return refuse(c, "only Configuring can write into the table");
+    rules->*field = c.args[0] != 0;
+    return Done;
+}
+
+int spellLevelSet(TSpellTraits& self, Call& c) { return row(c, self.m_level, 0, 5); }
+int spellForceSet(TSpellTraits& self, Call& c) { return row(c, self.m_power_factor, -100000, 100000); }
+int spellDamagingSet(TSpellTraits& self, Call& c) { return spellFlag(self, c, SPELL_FLAG_DAMAGE); }
+int spellAdventure(TSpellTraits& self, Call& c) { return number(c, (self.m_flags & SPELL_FLAG_ADVENTURE) != 0); }
+int spellAdventureSet(TSpellTraits& self, Call& c) { return spellFlag(self, c, SPELL_FLAG_ADVENTURE); }
+int spellSchoolsSet(TSpellTraits& self, Call& c)
+{
+    i32 schools;
+    const int answer = row(c, schools, 0, 15);
+    if (answer == Done)
+        self.m_school = TSpellSchool(schools);
+    return answer;
+}
+
+int spellSetMana(TSpellTraits& self, Call& c) { return byMastery(c, self.m_manaCost, 0, 1000); }
+int spellSetEffect(TSpellTraits& self, Call& c) { return byMastery(c, self.m_mastery_bonus, INT_MIN, INT_MAX); }
+int spellSetWorth(TSpellTraits& self, Call& c) { return byMastery(c, self.m_AI_value, INT_MIN, INT_MAX); }
+int spellSetOdds(TSpellTraits& self, Call& c)
+{
+    if (unsigned(c.args[0]) >= kNumTownTypes || c.args[1] < 0 || c.args[1] > 100)
+        return fault(c, "expected a faction and a weight up to 100");
+    if (!beingConfigured())
+        return refuse(c, "only Configuring can write into the table");
+    self.m_townGetsItChance[c.args[0]] = c.args[1];
+    return Done;
+}
+
+int spellWard(TSpellTraits&, Call& c) { return number(c, spellLimits(c.id).ward); }
+int spellWardSet(TSpellTraits&, Call& c) { return limit(c, &SpellLimits::ward, -1, kNumArtifactTypes - 1); }
+int spellVictims(TSpellTraits&, Call& c) { return number(c, spellLimits(c.id).recipient); }
+int spellVictimsSet(TSpellTraits&, Call& c) { return limit(c, &SpellLimits::recipient, SpellRecipientAny, SpellRecipientNonliving); }
+int spellTrap(TSpellTraits&, Call& c) { return number(c, spellLimits(c.id).trap); }
+int spellTrapSet(TSpellTraits&, Call& c) { return limit(c, &SpellLimits::trap, SpellTrapOrdinary, SpellTrapHostile); }
+int spellResistible(TSpellTraits&, Call& c) { return number(c, spellLimits(c.id).creatureResistance); }
+int spellResistibleSet(TSpellTraits&, Call& c) { return limit(c, &SpellLimits::creatureResistance); }
+int spellRenews(TSpellTraits&, Call& c) { return number(c, spellLimits(c.id).renews); }
+int spellRenewsSet(TSpellTraits&, Call& c) { return limit(c, &SpellLimits::renews); }
+int spellAmountShown(TSpellTraits&, Call& c) { return number(c, spellLimits(c.id).amountShown); }
+int spellAmountShownSet(TSpellTraits&, Call& c) { return limit(c, &SpellLimits::amountShown); }
+
+int spellMixSummons(TSpellTraits&, Call& c)
+{
+    SpellLimits* rules = changeLimits(c.id);
+    if (!rules)
+        return refuse(c, "only Configuring can write into the table");
+    rules->mixedSummons = true;
+    rules->fullArmyWarning = rules->fullArmyWarning || c.args[0] != 0;
+    return Done;
+}
+
+int spellScrollNote(TSpellTraits&, Call& c) { return words(c, scrollNote(c.id)); }
+int spellScrollNoteSet(TSpellTraits&, Call& c)
+{
+    writeScroll(c.id, c.text ? c.text : "");
+    return Done;
+}
+
+int rulesReadSpells(Call& c)
+{
+    return beingConfigured() && readSpells(c.text, c.args[1] != 0, c.args[2]) ? Done : refuse(c, "the table is missing");
+}
+
+int rulesReadRumours(Call& c)
+{
+    return beingConfigured() && readRumours(c.text) ? Done : refuse(c, "the table is missing or was read before");
+}
 
 }
 }

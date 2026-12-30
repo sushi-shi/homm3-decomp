@@ -55,7 +55,7 @@ int townScroll(town& self, Call& c)
 
 int townSetScroll(town& self, Call& c)
 {
-    const TSpellTraits* spell = findSpell(c.args[2]);
+    const TSpellTraits* spell = heroSpell(c.args[2]);
     if (!shelf(c) || c.args[1] - 1 > gSpellLimits[c.args[0] - 1])
         return fault(c, noShelf);
     if (!spell || spell->m_level != c.args[0])
@@ -80,7 +80,7 @@ int townWithheld(town& self, Call& c)
 
 int townDemands(town& self, Call& c)
 {
-    if (!findSpell(c.args[0]))
+    if (!heroSpell(c.args[0]))
         return fault(c, "unknown spell");
     // Only the towns of the map have a setup, and only until it was saved.
     return number(c, unsigned(self.id) < gpGame->townExtraPool.size() &&
@@ -89,7 +89,7 @@ int townDemands(town& self, Call& c)
 
 int townSuits(town& self, Call& c)
 {
-    const TSpellTraits* spell = findSpell(c.args[0]);
+    const TSpellTraits* spell = heroSpell(c.args[0]);
     if (!spell)
         return fault(c, "unknown spell");
     return number(c, spell->m_name && unsigned(self.townType) < kNumTownTypes && spell->m_townGetsItChance[self.townType] > 0 &&

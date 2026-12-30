@@ -438,7 +438,6 @@
       "Describing": {"rule": "class_machines.describeStack", "when": {"screen": "battle", "item": "field", "popup": true}},
       "BattleDamage": "career_mastery.damage",
       "BattleEffects": "class_effects.effects",
-      "SpellDefinition": "class_spell_table.define",
       "SpellBook": "class_spell_book.open",
       "BattleCast": {"rule": "class_casting.cast", "priority": 550},
       "BattleEnded": "career_gear.overhear",
@@ -503,7 +502,8 @@
         {"rule": "career_skills.machines", "priority": -1000},
         {"rule": "career_roster.template", "priority": -500},
         {"rule": "career_gear.artifact", "priority": -2000},
-        {"rule": "career_gear.describe", "priority": -10000}
+        {"rule": "career_gear.describe", "priority": -10000},
+        {"rule": "class_spell_table.define", "priority": -4000}
       ],
       "Creature": "career_skills.artillery"
     },

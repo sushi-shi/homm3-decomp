@@ -739,6 +739,7 @@ bool beginScenario(bool loading, const std::string& savedChoice)
     pluginTables(false);
     classTemplates(false);
     keepTraits();
+    keepSpellTable();
     configureBalance(loading);
     configuring(loading);
     ResourceManager::ShowClassPictures(classMedia());
@@ -755,7 +756,6 @@ bool beginScenario(bool loading, const std::string& savedChoice)
         Rules::loadRosterValues();
     configureAbyss();
     sitePictures();
-    configureSpells();
     keepSpells();
     configureRanks(true);
     return true;

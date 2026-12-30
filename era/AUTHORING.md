@@ -284,8 +284,8 @@ run for a new map and after every load. [The laws of a map](rules/world/law_effe
 do it this way.
 
 `Configuring` is also the place for the rows of the game's tables: the
-numbers, prices and texts of creatures, artifacts and skills, and how
-heroes begin. They hold for the scenario and are not saved either:
+numbers, prices and texts of creatures, artifacts, spells and skills, and
+how heroes begin. They hold for the scenario and are not saved either:
 
 ```luau
 local function crossbows(_: E.Configuring, _: E.ConfiguringResult)
@@ -298,7 +298,8 @@ end
 
 Other features write into the same rows. By convention the numbers of
 creatures have a priority of about -1000, artifacts -2000, new sets of
-artifacts -3000 and all texts -10000, so that a text can quote any number.
+artifacts -3000, spells -4000 and all texts -10000, so that a text can
+quote any number.
 A few properties, such as `creature.growth`, can also be assigned during
 the game. That lasts and is saved.
 

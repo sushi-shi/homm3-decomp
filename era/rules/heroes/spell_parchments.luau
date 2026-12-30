@@ -40,10 +40,13 @@ local function percent(): number
     return G.measure("chance", 0) // 100
 end
 
-local function scroll(e: E.SpellDefinition, r: E.SpellDefinitionResult)
-    if e.source or e.id > spell.summonAir then return end
-    local name = if r.text ~= "stock" and e.sheetName ~= "" then e.sheetName else e.name
-    r.scroll = if aim(e.id, r.damage, e.karma < 0, e.karma > 0) == "none" then text.ordinary({spell = name}) else text.living({chance = percent(), spell = name})
+local function scroll(_: E.Configuring, _r: E.ConfiguringResult)
+    for id = 0, spell.summonAir do
+        local one = game:spell(id)
+        if not one then continue end
+        one.scrollNote = if known(id) == "none" then text.ordinary({spell = one.name})
+            else text.living({chance = percent(), spell = one.name})
+    end
 end
 
 -- The spells of the Living Scrolls that the attacker wears and that nothing

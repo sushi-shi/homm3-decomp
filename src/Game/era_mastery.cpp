@@ -405,7 +405,7 @@ static void snapshotBoard(combatManager& b,EffectPacket& data,int phase,int step
             e.expert=expertEffect;
         e.schools=akSpellTraits[spell].m_school&eSchoolAll;
     } else {
-        e.cast.hero=e.cast.spellSpecialty=e.cast.messenger=e.cast.elemental=e.cast.greater=-1;
+        e.cast.hero=e.cast.spellSpecialty=e.cast.elemental=-1;
     }
     r.probe=state.probe;
     for (int team=0; team<2; ++team) {

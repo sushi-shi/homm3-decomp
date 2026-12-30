@@ -2,6 +2,7 @@
 local E = require("../api/events")
 local G = require("../api/game")
 local C = require("../api/catalog")
+local W = require("../api/world")
 
 -- Four entries run from untrained to Expert. Master and Grandmaster
 -- use the Expert entry and grant extra abilities in combat.
@@ -92,39 +93,34 @@ local renew = table.freeze({28, 30, 44, 53, 58, 29, 31, 43, 55, 42, 52, 32, 41, 
 local greater = table.freeze({C.creature.energyElemental, C.creature.magmaElemental,
     C.creature.iceElemental, C.creature.stormElemental})
 
-local function define(e: E.SpellDefinition, r: E.SpellDefinitionResult)
-    if e.source then
-        r.rumours = "randtvrn.txt"
-        if not G.enabled("remagic") then
-            r.sheet = "sptraits.txt"
-            r.text = "classes"
+local function define(_: E.Configuring, _r: E.ConfiguringResult)
+    local game, first = W.game, C.spell.summonFire
+    local replaced = G.enabled("remagic")
+    game.rules:readRumours("randtvrn.txt")
+    if not replaced then game.rules:readSpells("sptraits.txt", true, C.spell.summonAir) end
+    for id = 0, 80 do
+        local one = if id <= C.spell.summonAir then game:spell(id) else game:creatureSpell(id)
+        if not one then continue end
+        one.amountShown = false
+        if table.find(renew, id) then one.renews = true end
+        -- These combat rules also apply when another mod supplies the sheet.
+        if id >= C.spell.quicksand then one.resistible = true end
+        if one.ward == C.item.badgeOfCourage then one.ward = -1 end
+        if id == C.spell.landMine then one.trap = 2 end
+        if id >= first and id <= C.spell.summonAir then one:mixSummons(false) end
+        local entry = spells[id]
+        if replaced or not entry then continue end
+        one.level = entry.level
+        one.schools = entry.schools
+        one.force = entry.power
+        for rank = 0, 3 do
+            one:setMana(rank, entry.costs[rank + 1])
+            one:setEffect(rank, entry.effect[rank + 1])
+            one:setWorth(rank, entry.value[rank + 1])
         end
-        return
+        for faction = 0, 8 do one:setOdds(faction, entry.probability[faction + 1]) end
+        if id == C.spell.landMine or id == C.spell.fireWall then one.damaging = true end
     end
-    if table.find(renew, e.id) then r.recast = true end
-    -- These combat rules also apply when another mod supplies the sheet.
-    if e.id >= C.spell.quicksand then r.limits.creatureResistance = true end
-    if r.limits.ward == C.item.badgeOfCourage then r.limits.ward = -1 end
-    if e.id == C.spell.landMine then r.limits.trap = "hostile" end
-    if e.id >= C.spell.summonFire and e.id <= C.spell.summonAir then
-        r.limits.mixedSummons = true
-        r.summon.greater = greater[e.id - C.spell.summonFire + 1]
-    end
-    if e.id >= 70 or G.enabled("remagic") then return end
-    local entry = spells[e.id]
-    r.level = entry.level
-    r.schools = entry.schools
-    r.power = entry.power
-    for i = 0, 3 do
-        r.cost[i] = entry.costs[i + 1]
-        r.effect[i] = entry.effect[i + 1]
-        r.value[i] = entry.value[i + 1]
-    end
-    for i = 0, 8 do
-        r.probability[i] = entry.probability[i + 1]
-    end
-    if e.id == C.spell.landMine or e.id == C.spell.fireWall then r.damage = true end
-    r.text = "classes"
 end
 
 -- Each threshold is the total practice needed to reach the next rank.
@@ -166,6 +162,7 @@ return table.freeze({
     spells = spells,
     renew = renew,
     define = define,
+    greater = greater,
     trainingTrack = trainingTrack,
     target = target,
 })

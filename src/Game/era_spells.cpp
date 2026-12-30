@@ -44,6 +44,8 @@
 #include <limits.h>
 
 #include <string.h>
+#include <string>
+#include <vector>
 
 extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
 extern const char* cRandomTavernText[RANDOM_TAVERN_RUMOUR_COUNT];
@@ -73,22 +75,17 @@ SpellQuote spellQuote(const hero& who, int spell, const armyGroup* enemy, int te
     return quote;
 }
 
-// Resolve the target and description types once per active spell sheet.
-// Hovering a stack still uses its live health and the current caster.
-static char s_scrolls[kNumSpells][sizeof(((SpellDefinitionResult*)0)->scroll)];
-static SpellCaption s_captions[kNumSpells];
-static SummonChoices s_summons[kNumSpells];
-static bool s_recast[kNumSpells];
+static std::string s_scrolls[kNumSpells];
 static SpellLimits s_limits[kNumSpellsAndCreatureEffects];
 static TSpellTraits* g_spells;
 
-// Seed the draft with Complete's restrictions. Creature effects have
-// their own rows even when they cannot appear in a hero's spellbook.
+// The game's own restrictions. Creature effects have their own rows even
+// when they cannot appear in a hero's spellbook.
 static const SpellLimits& ordinaryLimits(int spell)
 {
-    static const SpellLimits ordinary = {-1};
-    static const SpellLimits mind = {eArtifactBadgeOfCourage};
-    static const SpellLimits mine = {-1,SpellRecipientAny,SpellTrapHidden};
+    static const SpellLimits ordinary = {-1, SpellRecipientAny, SpellTrapOrdinary, false, false, false, false, true};
+    static const SpellLimits mind = {eArtifactBadgeOfCourage, SpellRecipientAny, SpellTrapOrdinary, false, false, false, false, true};
+    static const SpellLimits mine = {-1, SpellRecipientAny, SpellTrapHidden, false, false, false, false, true};
     if (spell == eSpellLandMine)
         return mine;
     return unsigned(spell)<kNumSpellsAndCreatureEffects && IsMindSpell(spell) ? mind : ordinary;
@@ -98,6 +95,11 @@ const SpellLimits& spellLimits(int spell)
 {
     return g_spells && unsigned(spell)<kNumSpellsAndCreatureEffects
         ? s_limits[spell] : ordinaryLimits(spell);
+}
+
+SpellLimits* changeLimits(int spell)
+{
+    return beingConfigured() && g_spells && unsigned(spell)<kNumSpellsAndCreatureEffects ? &s_limits[spell] : NULL;
 }
 
 bool canLayTrap(int spell,bool enemyNative)
@@ -124,21 +126,23 @@ bool spellWard(int spell,const hero* defender)
 
 bool recast(const hero* who,int spell)
 {
-    return who && unsigned(spell)<kNumSpells && s_recast[spell];
-}
-
-const SpellCaption& spellCaption(int spell)
-{
-    static const SpellCaption stock = {0};
-    return unsigned(spell) < kNumSpells ? s_captions[spell] : stock;
+    return who && unsigned(spell)<kNumSpells && spellLimits(spell).renews &&
+           (akSpellTraits[spell].m_flags & SPELL_FLAG_DURATION);
 }
 
 const char* scrollNote(int spell)
 {
-    return unsigned(spell) < kNumSpells ? s_scrolls[spell] : "";
+    return unsigned(spell) < kNumSpells ? s_scrolls[spell].c_str() : "";
 }
 
-static TSpreadsheetResource* g_spellText;
+void writeScroll(int spell, const char* text)
+{
+    if (unsigned(spell) < kNumSpells)
+        s_scrolls[spell] = text;
+}
+
+// The table points into these texts until the scenario is over.
+static std::vector<TSpreadsheetResource*> g_spellTexts;
 static const char* g_rumours[RANDOM_TAVERN_RUMOUR_COUNT];
 static TSpreadsheetResource* g_rumourText;
 
@@ -149,23 +153,48 @@ static bool resourceName(const char* name,const char* extension)
     return n && !stricmp(name+n,extension);
 }
 
-static void replaceRumours(const char* sheet)
+bool readRumours(const char* sheet)
 {
+    if (g_rumourText || !resourceName(sheet, ".txt"))
+        return false;
     g_rumourText = ResourceManager::ClassTable(sheet);
     if (!g_rumourText)
-        return;
+        return false;
     memcpy(g_rumours, cRandomTavernText, sizeof(g_rumours));
     for (int i = 0; i < RANDOM_TAVERN_RUMOUR_COUNT && i < g_rumourText->GetNumberOfRows(); ++i)
         if (g_rumourText->GetNumberOfColumns(i))
             cRandomTavernText[i] = g_rumourText->GetSpreadsheet(i, 0);
+    return true;
+}
+
+// Table row by spell. The sheet has titles above each part.
+//
+//     0..9 on the map: 5     10..69 in battles: 8     70..80 of creatures: 11
+bool readSpells(const char* name, bool classes, int last)
+{
+    if (!resourceName(name, ".txt"))
+        return false;
+    TSpreadsheetResource* sheet = classes ? ResourceManager::ClassTable(name) : ResourceManager::EraScriptsSheet(name);
+    if (!sheet)
+        return false;
+    g_spellTexts.push_back(sheet);
+    for (int id = 0; id <= last && id < kNumSpellsAndCreatureEffects; ++id) {
+        const int row = id + (id < kNumAdventureSpells ? 5 : id < kNumSpells ? 8 : 11);
+        if (row >= sheet->GetNumberOfRows() || sheet->GetNumberOfColumns(row) < 33)
+            continue;
+        TSpellTraits& t = g_spellTraitsImp[id];
+        t.m_name = sheet->GetSpreadsheet(row, 0);
+        t.m_abbreviated_name = sheet->GetSpreadsheet(row, 1);
+        for (int i = 0; i < 4; ++i)
+            t.m_description[i] = sheet->GetSpreadsheet(row, 29 + i);
+    }
+    return true;
 }
 
 void restoreSpells()
 {
-    memset(s_scrolls,0,sizeof(s_scrolls));
-    memset(s_captions,0,sizeof(s_captions));
-    memset(s_recast,0,sizeof(s_recast));
-    memset(s_summons,-1,sizeof(s_summons));
+    for (int spell = 0; spell < kNumSpells; ++spell)
+        s_scrolls[spell].erase();
     if (g_rumourText) {
         memcpy(cRandomTavernText, g_rumours, sizeof(g_rumours));
         delete g_rumourText;
@@ -176,89 +205,17 @@ void restoreSpells()
         delete[] g_spells;
         g_spells = NULL;
     }
-    delete g_spellText;
-    g_spellText = NULL;
+    for (unsigned i = 0; i < g_spellTexts.size(); ++i)
+        delete g_spellTexts[i];
+    g_spellTexts.clear();
 }
 
-void configureSpells()
+void keepSpellTable()
 {
-    // A mod can listen to casts without replacing any spell definitions.
-    memset(s_summons,-1,sizeof(s_summons));
-    if (!plugins() || !handles(onSpellDefinition))
-        return;
     g_spells = new TSpellTraits[kNumSpellsAndCreatureEffects];
     memcpy(g_spells, g_spellTraitsImp, sizeof(g_spellTraitsImp));
-    for (int spell=0; spell<kNumSpellsAndCreatureEffects; ++spell)
-        s_limits[spell]=ordinaryLimits(spell);
-    SpellDefinition source = {0};
-    source.source = true;
-    SpellDefinitionResult files = {0};
-    if (emit(source,files)) {
-        if (resourceName(files.sheet,".txt")) {
-            if (files.text == 1)
-                g_spellText = ResourceManager::EraScriptsSheet(files.sheet);
-            else if (files.text == 2)
-                g_spellText = ResourceManager::ClassTable(files.sheet);
-        }
-        if (resourceName(files.rumours,".txt"))
-            replaceRumours(files.rumours);
-    }
-    for (int id = 0; id < kNumSpellsAndCreatureEffects; ++id) {
-        TSpellTraits& t = g_spellTraitsImp[id];
-        const int row = id + (id < kNumAdventureSpells ? 5 : id < kNumSpells ? 8 : 11);
-        const bool hasRow = g_spellText && row < g_spellText->GetNumberOfRows() &&
-                            g_spellText->GetNumberOfColumns(row) >= 33;
-        SpellDefinition e = {id};
-        e.flags = t.m_flags;
-        e.karma = t.m_karma;
-        if (t.m_name)
-            strncpy(e.name,t.m_name,sizeof(e.name)-1);
-        if (hasRow)
-            strncpy(e.sheetName,g_spellText->GetSpreadsheet(row,0),sizeof(e.sheetName)-1);
-        SpellDefinitionResult r = {t.m_level, t.m_school};
-        r.limits = s_limits[id];
-        r.summon.messenger = r.summon.greater = r.summon.orb = -1;
-        r.power = t.m_power_factor;
-        r.damage = (t.m_flags & SPELL_FLAG_DAMAGE) != 0;
-        r.adventure = (t.m_flags & SPELL_FLAG_ADVENTURE) != 0;
-        int i;
-        for (i = 0; i < 4; ++i) {
-            r.cost[i] = t.m_manaCost[i];
-            r.effect[i] = t.m_mastery_bonus[i];
-            r.value[i] = t.m_AI_value[i];
-        }
-        for (i = 0; i < kNumTownTypes; ++i)
-            r.probability[i] = t.m_townGetsItChance[i];
-        if (!emit(e, r))
-            continue;
-        s_limits[id] = r.limits;
-        t.m_level = r.level;
-        t.m_school = TSpellSchool(r.schools);
-        t.m_power_factor = r.power;
-        if (r.damage) t.m_flags |= SPELL_FLAG_DAMAGE;
-        else t.m_flags &= ~SPELL_FLAG_DAMAGE;
-        if (r.adventure) t.m_flags |= SPELL_FLAG_ADVENTURE;
-        else t.m_flags &= ~SPELL_FLAG_ADVENTURE;
-        for (i = 0; i < 4; ++i) {
-            t.m_manaCost[i] = r.cost[i];
-            t.m_mastery_bonus[i] = r.effect[i];
-            t.m_AI_value[i] = r.value[i];
-        }
-        for (i = 0; i < kNumTownTypes; ++i)
-            t.m_townGetsItChance[i] = r.probability[i];
-        if (id < kNumSpells) {
-            strcpy(s_scrolls[id], r.scroll);
-            s_captions[id] = r.caption;
-            s_summons[id] = r.summon;
-            s_recast[id] = r.recast && (t.m_flags & SPELL_FLAG_DURATION);
-        }
-        if (r.text && r.text == files.text && hasRow) {
-            t.m_name = g_spellText->GetSpreadsheet(row, 0);
-            t.m_abbreviated_name = g_spellText->GetSpreadsheet(row, 1);
-            for (i = 0; i < 4; ++i)
-                t.m_description[i] = g_spellText->GetSpreadsheet(row, 29+i);
-        }
-    }
+    for (int spell = 0; spell < kNumSpellsAndCreatureEffects; ++spell)
+        s_limits[spell] = ordinaryLimits(spell);
 }
 
 static bool activeTarget(const army& stack)
@@ -298,7 +255,7 @@ const hero* Cast::source()
 void snapshotCast(CastContext& cast, const hero* caster, int spell, int power, int mastery)
 {
     cast.spell = spell;
-    cast.hero = cast.spellSpecialty = cast.messenger = cast.elemental = cast.greater = -1;
+    cast.hero = cast.spellSpecialty = cast.elemental = -1;
     cast.power = power;
     cast.mastery = mastery;
     const TSpellTraits& traits = akSpellTraits[spell];
@@ -570,18 +527,8 @@ int elemental(const hero* who, int spell, int power, int level, int& creature, c
     const int ordinary = asked > 0 ? asked : usual;
     if (!handles(battle ? onBattleCast : onBattleEstimate))
         return ordinary;
-    const SummonChoices& choices = s_summons[spell];
     CastContext cast = {0};
     snapshotCast(cast, who, spell, power, level);
-    cast.orb = who && unsigned(choices.orb)<kNumArtifactTypes &&
-               who->IsWieldingArtifact(TArtifact(choices.orb));
-    if (choices.messenger >= 0) {
-        const int type = unitAvailable(choices.messenger) ? choices.messenger : creature;
-        if (unitAvailable(type)) {
-            cast.messenger = type;
-            cast.messengerHp = akCreatureTypeTraits[type].hitPoints;
-        }
-    }
     if (battle)
         cast.terrain = boostedSpellSchools(battle->m_magicTerrain);
 
@@ -594,10 +541,6 @@ int elemental(const hero* who, int spell, int power, int level, int& creature, c
         summoner = who;
         cast.elemental = creature;
         cast.elementalHp = max(1, akCreatureTypeTraits[creature].hitPoints);
-        if (battle && choices.greater >= 0 && unitAvailable(choices.greater)) {
-            cast.greater = choices.greater;
-            cast.greaterHp = max(1, akCreatureTypeTraits[cast.greater].hitPoints);
-        }
     }
     return spellQuantity(battle, cast, ordinary, &creature, summoner);
 }

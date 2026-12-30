@@ -65,7 +65,7 @@ int pieceName(hero& self, Call& c)
     if (unsigned(piece.type) >= kNumArtifactTypes)
         return words(c, "");
     std::string name = akArtifactTraits[piece.type].m_name;
-    if (piece.type == eArtifactSpellScroll && findSpell(piece.spell))
+    if (piece.type == eArtifactSpellScroll && heroSpell(piece.spell))
         name += std::string(": ") + akSpellTraits[piece.spell].m_name;
     return words(c, name.c_str());
 }
