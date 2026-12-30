@@ -1882,7 +1882,7 @@ void t_campaign_movie::play()
         music = g_campaignMusicTraits[m_audio].m_name;
 
     // The movie plays on the canvas, with the backdrop round it.
-    TScreenView().FillRect(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0);
+    TScreenView().FillRect(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, kBlackPixel);
     DrawScreenBackdrop();
 
     if (m_subtitles.length() > 0 && (gConfig.VideoSubtitles || !speechName)) {

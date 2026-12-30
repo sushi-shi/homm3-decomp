@@ -76,6 +76,9 @@ const TPixel32 kPixel32RedMask = kPixel32ChannelMask << kPixel32RedShift;
 const TPixel32 kPixel32GreenMask = kPixel32ChannelMask << kPixel32GreenShift;
 const TPixel32 kPixel32BlueMask = kPixel32ChannelMask;
 
+// Black in either format, for the bitmaps' FillRect.
+const TPixel16 kBlackPixel = 0;
+
 inline u32 RedOfPixel32(TPixel32 pixel)
 {
     return (pixel >> kPixel32RedShift) & kPixel32ChannelMask;
