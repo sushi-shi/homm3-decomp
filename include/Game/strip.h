@@ -30,6 +30,24 @@ enum EStripWidgetIds {
     STRIP_BOTTOM_SELECTOR_ID = 140
 };
 
+// strip::m_pos: the garrison's strip stands above the visiting hero's.
+enum EStripPosition {
+    STRIP_TOP = 0,
+    STRIP_BOTTOM = 1
+};
+
+// The owner's picture and the seven troop slots.
+enum EStripLayout {
+    STRIP_WIDTH = 494,
+    STRIP_HEIGHT = 64
+};
+
+// strip::m_current, and the slots the town manager remembers, when nothing
+// is selected. NO_ARMY_SLOT stands for the owner's picture.
+#define NO_STRIP_SELECTION (-2)
+// strip::m_iconFrame of a strip without an owner.
+#define NO_OWNER_PICTURE (-1)
+
 class strip {
 public:
     char m_pad00[0x1c];  // unused, probably Heroes II's window pointer and unused bytes

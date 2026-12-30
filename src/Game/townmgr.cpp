@@ -55,6 +55,18 @@
 #include "screengeometry.h"
 #include "canvas.h"
 
+// Rows of cTownCommand, the texts of the town's status line (text.h).
+enum ETownCommandText {
+    TOWN_TEXT_MERGE_FORMAT = 2,
+    TOWN_TEXT_VIEW_FORMAT = 4,
+    TOWN_TEXT_MOVE_FORMAT = 6,
+    TOWN_TEXT_MAGE_GUILD = 14
+};
+
+// How much of their status line the two guilds show again in the
+// high-resolution interface's picture.
+const i32 FRAMED_GUILD_STATUS_WIDTH = 740;
+
 // The town and its dialogs take turns using the same animation timer.
 const i32 TOWN_ANIMATION_INTERVAL = 150;
 const i32 TOWN_DIALOG_ANIMATION_INTERVAL = 100;
@@ -1137,10 +1149,10 @@ TTownScreenWindow::TTownScreenWindow()
 
     Widgets.reserve(96);
 
-    Widgets.push_back(new border(0, 0, LAYOUT_WIDTH, 375,
+    Widgets.push_back(new border(0, 0, LAYOUT_WIDTH, PANORAMA_HEIGHT + 1,
                                  PANORAMA_ID, widget::BORDER));
     Widgets.push_back(new bitmapBorder(
-        0, 374, LAYOUT_WIDTH, 226, TOWN_BOTTOM_ID,
+        0, PANORAMA_HEIGHT, LAYOUT_WIDTH, LAYOUT_HEIGHT - PANORAMA_HEIGHT, TOWN_BOTTOM_ID,
         m_framedArt ? "HD_TownS.pcx" : "townscrn.pcx", widget::BITMAP_BORDER));
 
     Widgets.push_back(new iconWidget(
@@ -1328,12 +1340,12 @@ TTownScreenWindow::TTownScreenWindow()
             FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, FRAMED_SCREEN_STATUS_WIDTH,
             STATUS_BAR_HEIGHT, NULL,
             "smalfont.fnt", "HD_TStat.pcx",
-            font::PRIMARY, TOWN_TEXT_ID, font::CENTER_JUSTIFIED, 0));
+            font::PRIMARY, TOWN_TEXT_ID, font::CENTER_JUSTIFIED, widget::NULL_WIDGET));
     else
         Widgets.push_back(new bitmapBackedTextWidget(
-            7, 555, 734, 19, NULL,
+            STATUS_X, STATUS_Y, STATUS_WIDTH, STATUS_HEIGHT, NULL,
             "smalfont.fnt", "TStatBar.pcx",
-            font::PRIMARY, TOWN_TEXT_ID, font::CENTER_JUSTIFIED, 0));
+            font::PRIMARY, TOWN_TEXT_ID, font::CENTER_JUSTIFIED, widget::NULL_WIDGET));
     Widgets.push_back(new textWidget(
         85, 387, 147, 20, NULL, "medfont.fnt",
         font::PRIMARY, TOWN_NAME_ID, font::LEFT_JUSTIFIED));
@@ -1374,7 +1386,7 @@ void TTownScreenWindow::AddChat()
 void TTownScreenWindow::UpdateChatText()
 {
     if (m_chatText)
-        chatMan.UpdateWidget(m_chatText, true, 15);
+        chatMan.UpdateWidget(m_chatText, true, CHAT_LINES);
 }
 
 void TTownScreenWindow::DrawChatText()
@@ -1840,7 +1852,7 @@ void townManager::SetupTown(bool fade)
         sprintf(gText, "%sBack.pcx", g_townBackgroundPrefix[currTown->townType]);
         // Drawn by itself at a screen position: the canvas's top.
         panorama = new bitmapBorder16(gScreen.originX, gScreen.originY,
-                                      LAYOUT_WIDTH, 374,
+                                      LAYOUT_WIDTH, TTownScreenWindow::PANORAMA_HEIGHT,
                                      TTownScreenWindow::PANORAMA_ID, gText, widget::BITMAP_BORDER);
         numObjects = 0;
         for (i = 0; i < MAX_BUILDING_TYPE; i++) {
@@ -1911,7 +1923,7 @@ void townManager::SetupTown(bool fade)
     destIndex = -2;
     srcIndex = -2;
     currIndex = -2;
-    divideStatus = 0;
+    divideStatus = NOT_DIVIDING;
     if (gHDOptions.active)
         townWindow->BroadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
@@ -1940,7 +1952,9 @@ void townManager::NewStrips()
     if (currTown->garrisonHero != eHeroNone) {
         hero* garrisonHero = gpGame->GetHero(currTown->garrisonHero);
         garrisonStrip = new strip(
-            gScreen.originX + 241, gScreen.originY + 387, 0, TTownScreenWindow::HERO_ICONS,
+            gScreen.originX + TTownScreenWindow::STRIP_X,
+            gScreen.originY + TTownScreenWindow::GARRISON_STRIP_Y,
+            STRIP_TOP, TTownScreenWindow::HERO_ICONS,
             gpGame->GetHero(currTown->garrisonHero)->portrait,
             currTown->playerOwner,
             garrisonHero, &garrisonHero->heroArmy,
@@ -1949,7 +1963,9 @@ void townManager::NewStrips()
             MemError();
     } else {
         garrisonStrip = new strip(
-            gScreen.originX + 241, gScreen.originY + 387, 0, TTownScreenWindow::CREST_ICONS,
+            gScreen.originX + TTownScreenWindow::STRIP_X,
+            gScreen.originY + TTownScreenWindow::GARRISON_STRIP_Y,
+            STRIP_TOP, TTownScreenWindow::CREST_ICONS,
             currTown->playerOwner, currTown->playerOwner, NULL,
             &currTown->get_army(),
             TTownScreenWindow::CREST_ID, false, townWindow);
@@ -1960,7 +1976,9 @@ void townManager::NewStrips()
     if (currTown->occupyingHero != eHeroNone) {
         hero* visitingHero = gpGame->GetHero(currTown->occupyingHero);
         heroStrip = new strip(
-            gScreen.originX + 241, gScreen.originY + 483, 1, TTownScreenWindow::HERO_ICONS,
+            gScreen.originX + TTownScreenWindow::STRIP_X,
+            gScreen.originY + TTownScreenWindow::VISITING_STRIP_Y,
+            STRIP_BOTTOM, TTownScreenWindow::HERO_ICONS,
             visitingHero->portrait, visitingHero->playerOwner,
             visitingHero, &visitingHero->heroArmy,
             TTownScreenWindow::PORTRAIT_ID, false, townWindow);
@@ -1970,7 +1988,9 @@ void townManager::NewStrips()
             currTown->GiveSpells(NULL);
     } else {
         heroStrip = new strip(
-            gScreen.originX + 241, gScreen.originY + 483, 1, TTownScreenWindow::HERO_ICONS, -1,
+            gScreen.originX + TTownScreenWindow::STRIP_X,
+            gScreen.originY + TTownScreenWindow::VISITING_STRIP_Y,
+            STRIP_BOTTOM, TTownScreenWindow::HERO_ICONS, NO_OWNER_PICTURE,
             gpGame->GetLocalPlayerGamePos(), NULL, NULL, -1, false, townWindow);
         if (!heroStrip)
             MemError();
@@ -2090,12 +2110,12 @@ void townManager::SetArmyCommand(i32 splitEnabled, bool join_dialog)
         TCreatureType moving = srcStrip->m_group->armies[srcIndex];
         TCreatureType target = destStrip->m_group->armies[destIndex];
         if (target == eCreatureNone) {
-            sprintf(townText, cTownCommand[6], GetArmyName(moving));
+            sprintf(townText, cTownCommand[TOWN_TEXT_MOVE_FORMAT], GetArmyName(moving));
             command = TOWN_COMMAND_MOVE_ALL_BUT_ONE;
             return;
         }
         if (target == moving) {
-            sprintf(townText, cTownCommand[2], GetArmyName(moving));
+            sprintf(townText, cTownCommand[TOWN_TEXT_MERGE_FORMAT], GetArmyName(moving));
             command = TOWN_COMMAND_MERGE_ALL_BUT_ONE;
             return;
         }
@@ -2364,7 +2384,7 @@ void townManager::SetCommandAndText(message& msg)
         if (listedTown == NO_TOWN_ID)
             strcpy(townText, "");
         else
-            sprintf(townText, cTownCommand[4],
+            sprintf(townText, cTownCommand[TOWN_TEXT_VIEW_FORMAT],
                     gpGame->GetTownName(listedTown));
         break;
     }
@@ -2608,7 +2628,7 @@ i32 townManager::GetPanelLevel(i32 slot) const
         && currTown->HasBuilding(const_portal_of_summoning, false)
         && currTown->summoningType != eCreatureNone)
         return kNumCreatureTypesPerTown;
-    return -1;
+    return NO_PANEL_LEVEL;
 }
 
 // The creatures join the garrison's largest stack of their kind, else
@@ -2657,7 +2677,7 @@ i32 townManager::BuyAvailable(i32 level, bool basic)
 std::string townManager::GetPanelText(i32 slot, bool onIcon) const
 {
     i32 level = GetPanelLevel(slot);
-    if (level == -1)
+    if (level == NO_PANEL_LEVEL)
         return std::string();
     TCreatureType creature;
     i32 pool;
@@ -2702,14 +2722,14 @@ void townManager::RecruitFromPanel(i32 slot, i32 qualifier)
     if (!gHDOptions.active || !(kHDTownScreenExtensions & HD_TOWN_CONTROLS))
         return;
     const i32 level = GetPanelLevel(slot);
-    if (level == -1)
+    if (level == NO_PANEL_LEVEL)
         return;
     if (qualifier & (MESSAGE_MODIFIER_CONTROL | MESSAGE_MODIFIER_ALT)) {
         BuyAvailable(level, (qualifier & MESSAGE_MODIFIER_ALT) != 0);
     } else if (level == kNumCreatureTypesPerTown) {
         DoPortalOfSummoning();
     } else {
-        g_buyCreatureWindow = new recruitUnit(currTown, currentDwellingIDOff[level], 1);
+        g_buyCreatureWindow = new recruitUnit(currTown, currentDwellingIDOff[level], true);
         if (!g_buyCreatureWindow)
             MemError();
         gpExec->DoDialog(g_buyCreatureWindow);
@@ -2739,27 +2759,42 @@ void townManager::RecruitAllFromPanel(i32 qualifier)
 //     [0]  [1]  [2]  [3]            x 14 + 55 i, y 458, 48 x 34
 //     [4]  [5]  [6]  [7]            y 506
 enum EPanelPlace {
+    NO_PANEL_PLACE = -1,
     PANEL_PLACE_FORT = GROWTH_BONUS_SLOTS,
     PANEL_PLACE_HALL,
     PANEL_PLACE_COUNT
 };
 
+enum EPanelLayout {
+    PANEL_ICON_Y = 413,
+    PANEL_ICON_SIZE = 38,
+    PANEL_HALL_X = 80,
+    PANEL_FORT_X = 122,
+    PANEL_PORTRAITS_X = 14,
+    PANEL_PORTRAITS_Y = 458,
+    PANEL_PORTRAIT_WIDTH = 48,
+    PANEL_PORTRAIT_HEIGHT = 34,
+    PANEL_PORTRAIT_COLUMNS = 4,
+    PANEL_PORTRAIT_PITCH_X = 55,
+    PANEL_PORTRAIT_PITCH_Y = 48
+};
+
 static void GetPanelPlace(i32 place, i32& x, i32& y, i32& width, i32& height)
 {
     if (place < GROWTH_BONUS_SLOTS) {
-        x = 14 + 55 * (place % 4);
-        y = 458 + 48 * (place / 4);
-        width = 48;
-        height = 34;
+        x = PANEL_PORTRAITS_X + PANEL_PORTRAIT_PITCH_X * (place % PANEL_PORTRAIT_COLUMNS);
+        y = PANEL_PORTRAITS_Y + PANEL_PORTRAIT_PITCH_Y * (place / PANEL_PORTRAIT_COLUMNS);
+        width = PANEL_PORTRAIT_WIDTH;
+        height = PANEL_PORTRAIT_HEIGHT;
     } else {
-        x = place == PANEL_PLACE_FORT ? 122 : 80;
-        y = 413;
-        width = 38;
-        height = 38;
+        x = place == PANEL_PLACE_FORT ? PANEL_FORT_X : PANEL_HALL_X;
+        y = PANEL_ICON_Y;
+        width = PANEL_ICON_SIZE;
+        height = PANEL_ICON_SIZE;
     }
 }
 
-// The place under a point of the screen, edges included; -1 for none.
+// The place under a point of the screen, edges included, or NO_PANEL_PLACE.
 i32 townManager::GetPanelPlaceAt(i32 screenX, i32 screenY) const
 {
     const i32 windowX = screenX - townWindow->x;
@@ -2774,7 +2809,7 @@ i32 townManager::GetPanelPlaceAt(i32 screenX, i32 screenY) const
             && windowY <= y + height)
             return place;
     }
-    return -1;
+    return NO_PANEL_PLACE;
 }
 
 // The HD edition's panel buttons come with its high-resolution layout.
@@ -2784,7 +2819,7 @@ bool townManager::HasPanelButtons() const
         && gScreen.highResolutionLayout;
 }
 
-static i32 g_pressedPanelPlace = -1;
+static i32 g_pressedPanelPlace = NO_PANEL_PLACE;
 static TPressedArea g_pressedPanelArea;
 
 // A left press on a place shows it pressed with the click sound; the
@@ -2801,7 +2836,7 @@ bool townManager::HandlePanelButton(message& msg)
         if (g_pressedPanelPlace < 0)
             return false;
         const i32 pressed = g_pressedPanelPlace;
-        g_pressedPanelPlace = -1;
+        g_pressedPanelPlace = NO_PANEL_PLACE;
         g_pressedPanelArea.Release();
         if (GetPanelPlaceAt(msg.mouseX, msg.mouseY) != pressed)
             return true;
@@ -2840,11 +2875,11 @@ bool townManager::HandlePanelButton(message& msg)
 
 void townManager::ClearArmySelection()
 {
-    command = -2;
+    command = TOWN_COMMAND_CLEARED;
     currStrip = NULL;
-    currIndex = -2;
-    garrisonStrip->m_current = -2;
-    heroStrip->m_current = -2;
+    currIndex = NO_STRIP_SELECTION;
+    garrisonStrip->m_current = NO_STRIP_SELECTION;
+    heroStrip->m_current = NO_STRIP_SELECTION;
     ResetStrips();
 }
 
@@ -2863,7 +2898,8 @@ void townManager::ShowText()
         UpdateCanvas(FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, FRAMED_SCREEN_STATUS_WIDTH,
                      STATUS_BAR_HEIGHT);
     else
-        UpdateCanvas(7, 555, 734, 19);
+        UpdateCanvas(TTownScreenWindow::STATUS_X, TTownScreenWindow::STATUS_Y,
+                     TTownScreenWindow::STATUS_WIDTH, TTownScreenWindow::STATUS_HEIGHT);
 }
 
 // On a screen with room for frames the high-resolution layout frames the
@@ -2880,7 +2916,7 @@ TThievesGuildWindow::TThievesGuildWindow(i32 num_guilds)
     Widgets.reserve(30);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
-        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
+        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID,
         m_framedArt ? "HD_TPRan.pcx" : "TPRank.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
@@ -2951,12 +2987,12 @@ TThievesGuildWindow::TThievesGuildWindow(i32 num_guilds)
     Widgets.push_back(new textWidget(26, 500, 224, 30, NULL, "medfont.fnt",
                                      font::HEADING, 622, font::CENTER_JUSTIFIED));
 
-    const i32 statusX = m_framedArt ? i32(FRAMED_SCREEN_STATUS_X) : 9;
-    const i32 statusY = m_framedArt ? FRAMED_SCREEN_STATUS_Y : 556;
+    const i32 statusX = m_framedArt ? i32(FRAMED_SCREEN_STATUS_X) : i32(STATUS_X);
+    const i32 statusY = m_framedArt ? i32(FRAMED_SCREEN_STATUS_Y) : i32(STATUS_Y);
     Widgets.push_back(new bitmapBorder(
-        statusX, statusY, 734, STATUS_BAR_HEIGHT, ROLLOVER_BACK_ID,
+        statusX, statusY, STATUS_WIDTH, STATUS_BAR_HEIGHT, ROLLOVER_BACK_ID,
         m_framedArt ? "HD_TStat.pcx" : "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(statusX, statusY, 734, STATUS_BAR_HEIGHT, NULL,
+    Widgets.push_back(new textWidget(statusX, statusY, STATUS_WIDTH, STATUS_BAR_HEIGHT, NULL,
                                      "smalfont.fnt", font::PRIMARY, ROLLOVER_TEXT_ID,
                                      font::CENTER_JUSTIFIED));
 
@@ -3031,9 +3067,10 @@ void TThievesGuildWindow::SetRolloverText(i32 codeY)
     DrawWindow(false, ROLLOVER_BACK_ID, ROLLOVER_TEXT_ID);
     if (m_framedArt)
         gpWindowManager->UpdateScreen(x + FRAMED_SCREEN_STATUS_X, y + FRAMED_SCREEN_STATUS_Y,
-                                      740, STATUS_BAR_HEIGHT);
+                                      FRAMED_GUILD_STATUS_WIDTH, STATUS_BAR_HEIGHT);
     else
-        gpWindowManager->UpdateScreen(x + 8, y + 556, 736, STATUS_BAR_HEIGHT);
+        gpWindowManager->UpdateScreen(x + STATUS_X - 1, y + STATUS_Y, STATUS_WIDTH + 2,
+                                      STATUS_BAR_HEIGHT);
 }
 
 // On a larger screen the guilds' windows leave a pointer outside them
@@ -3116,7 +3153,7 @@ i32 TThievesGuildWindow::WindowHandler(message& msg)
 //     349 dwell 0         dwell 1         dwell 2         dwell 3
 //     453         dwell 4         dwell 5         dwell 6
 THallWindow::THallWindow(TTownType which)
-    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, NORMAL)
 {
     struct HallSlot {
         u8 column;
@@ -3183,7 +3220,7 @@ THallWindow::THallWindow(TTownType which)
         const HallLayout& layout = layouts[which];
         m_framedArt = HasFramedScreenArt(layout.framedBackground, "HD_kRes4.pcx");
         Widgets.push_back(new bitmapBorder(
-            0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
+            0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID,
             m_framedArt ? layout.framedBackground : layout.background,
             widget::BITMAP_BORDER));
         for (i32 i = 0; i < g_hallBuildingCounts[which]; ++i) {
@@ -3208,11 +3245,12 @@ THallWindow::THallWindow(TTownType which)
         }
     }
 
-    const i32 statusY = m_framedArt ? FRAMED_SCREEN_STATUS_Y : 555;
+    const i32 statusY = m_framedArt ? i32(FRAMED_SCREEN_STATUS_Y) : i32(STATUS_Y);
     Widgets.push_back(new bitmapBorder(
-        3, statusY, 741, STATUS_BAR_HEIGHT, CASTLE_ROLLOVER_DRAW_FIRST_ID,
+        STATUS_X, statusY, STATUS_WIDTH, STATUS_BAR_HEIGHT, CASTLE_ROLLOVER_DRAW_FIRST_ID,
         m_framedArt ? "HD_TStat.pcx" : "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(3, statusY, 741, STATUS_BAR_HEIGHT, NULL, "smalfont.fnt",
+    Widgets.push_back(new textWidget(STATUS_X, statusY, STATUS_WIDTH, STATUS_BAR_HEIGHT,
+                                     NULL, "smalfont.fnt",
                                      font::PRIMARY, CASTLE_ROLLOVER_TEXT_ID,
                                      font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(0, 0, LAYOUT_WIDTH, 30,
@@ -3250,7 +3288,7 @@ THallWindow::~THallWindow()
 //     4      28 29 30  .  .  .     58 59 60  .  .  .
 //     5      34 35  .  .  .  .     64 65  .  .  .  .
 TMageGuildWindow::TMageGuildWindow()
-    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, NORMAL)
 {
     // The high-resolution interface takes the title bar from the top of
     // the Castle's hall.
@@ -3260,7 +3298,7 @@ TMageGuildWindow::TMageGuildWindow()
     Widgets.reserve(79);
 
     Widgets.push_back(new bitmapBorder16(
-        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
+        0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID,
         m_framedArt ? "HD_TPMag.pcx" : "TPMage.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
         332, 76, 141, 217, 1,
@@ -3323,26 +3361,28 @@ TMageGuildWindow::TMageGuildWindow()
             (*placed)->y = static_cast<i16>((*placed)->y + titleHeight);
 
         Widgets.push_back(new bitmapBorder(
-            FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, 734, STATUS_BAR_HEIGHT, 2,
-            "HD_TStat.pcx", widget::BITMAP_BORDER));
+            FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, STATUS_WIDTH - 2, STATUS_BAR_HEIGHT,
+            ROLLOVER_BACK_ID, "HD_TStat.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new textWidget(
-            FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, 736, STATUS_BAR_HEIGHT, NULL,
+            FRAMED_SCREEN_STATUS_X, FRAMED_SCREEN_STATUS_Y, STATUS_WIDTH, STATUS_BAR_HEIGHT, NULL,
             "smalfont.fnt",
-            font::PRIMARY, 3, font::CENTER_JUSTIFIED));
+            font::PRIMARY, ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
         bitmapBorder* title = new bitmapBorder(
             0, 0, LAYOUT_WIDTH, titleHeight + 1, TITLE_BACK_ID, "HD_THBCs.pcx",
             widget::BITMAP_BORDER);
         title->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
         Widgets.push_back(title);
         Widgets.push_back(new textWidget(
-            -1, 0, LAYOUT_WIDTH, 26, cTownCommand[14], "bigfont.fnt",
+            -1, 0, LAYOUT_WIDTH, 26, cTownCommand[TOWN_TEXT_MAGE_GUILD], "bigfont.fnt",
             font::PRIMARY, TITLE_TEXT_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     } else {
-        Widgets.push_back(new bitmapBorder(9, 556, 734, STATUS_BAR_HEIGHT, 2,
+        Widgets.push_back(new bitmapBorder(STATUS_X + 1, STATUS_Y, STATUS_WIDTH - 2,
+                                           STATUS_BAR_HEIGHT, ROLLOVER_BACK_ID,
                                            "TStatBar.pcx", widget::BITMAP_BORDER));
-        Widgets.push_back(new textWidget(8, 556, 736, STATUS_BAR_HEIGHT, NULL, "smalfont.fnt",
-                                         font::PRIMARY, 3, font::CENTER_JUSTIFIED));
+        Widgets.push_back(new textWidget(STATUS_X, STATUS_Y, STATUS_WIDTH, STATUS_BAR_HEIGHT,
+                                         NULL, "smalfont.fnt", font::PRIMARY, ROLLOVER_TEXT_ID,
+                                         font::CENTER_JUSTIFIED));
     }
 
     button* exitButton = new button(m_framedArt ? 748 : 747, 556, 48, 40,
@@ -3401,9 +3441,9 @@ void TMageGuildWindow::SetRolloverText(i32 codeY)
     DrawWindow(false, 2, 3);
     if (m_framedArt)
         gpWindowManager->UpdateScreen(x + FRAMED_SCREEN_STATUS_X, y + FRAMED_SCREEN_STATUS_Y,
-                                      740, STATUS_BAR_HEIGHT);
+                                      FRAMED_GUILD_STATUS_WIDTH, STATUS_BAR_HEIGHT);
     else
-        gpWindowManager->UpdateScreen(x + 8, y + 556, 736, STATUS_BAR_HEIGHT);
+        gpWindowManager->UpdateScreen(x + STATUS_X, y + STATUS_Y, STATUS_WIDTH, STATUS_BAR_HEIGHT);
 }
 
 // The Grail in Conflux makes all spells available. Every slot then
@@ -3770,11 +3810,11 @@ type_garrison_base_window::~type_garrison_base_window()
         delete *it;
 }
 
-// The strip of a garrison window army widget and its slot, -1 for the
-// crest or the hero's portrait.
+// The strip of a garrison window army widget and its slot, NO_ARMY_SLOT for
+// the crest or the hero's portrait.
 static strip* GetArmySlot(i32 id, i32& slot)
 {
-    slot = -1;
+    slot = NO_ARMY_SLOT;
     if (id >= STRIP_TOP_SELECTOR_ID
         && id < STRIP_TOP_SELECTOR_ID + armyGroup::ARMY_GROUP_SLOT_COUNT) {
         slot = id - STRIP_TOP_SELECTOR_ID;
@@ -3925,7 +3965,7 @@ i32 type_garrison_base_window::HandleMessage(message& msg)
             // Only the army shortcuts use the crest.
             case STRIP_TOP_OWNER_CREST_ID:
                 if (gpTownManager->DoArmyShortcut(gpTownManager->garrisonStrip,
-                                                  -1, msg.qualifier))
+                                                  NO_ARMY_SLOT, msg.qualifier))
                     win->SetCommandAndText(msg);
                 break;
             case STRIP_TOP_SELECTOR_ID + 0:
@@ -5108,8 +5148,8 @@ buildingPopup:
                         break;
                     TQuickTownWindow infowin(gpGame->GetTown(townId),
                                              TQuickTownWindow::ViewAll);
-                    infowin.x = gScreen.originX + 0x208;
-                    infowin.y = gScreen.originY + 0x172;
+                    infowin.x = gScreen.originX + TTownScreenWindow::TOWN_VIEW_X;
+                    infowin.y = gScreen.originY + TTownScreenWindow::QUICK_VIEW_Y;
                     infowin.QuickWindowWait();
                 } else {
                     i32 index =
@@ -5271,8 +5311,8 @@ buildingPopup:
                         TQuickHeroWindow infowin(
                             gpGame->GetHero(currTown->occupyingHero),
                             TQuickHeroWindow::ViewAll);
-                        infowin.x = gScreen.originX + 0x140;
-                        infowin.y = gScreen.originY + 0x172;
+                        infowin.x = gScreen.originX + TTownScreenWindow::HERO_VIEW_X;
+                        infowin.y = gScreen.originY + TTownScreenWindow::QUICK_VIEW_Y;
                         infowin.QuickWindowWait();
                     } else if (msg.codeY
                                    == TTownScreenWindow::
@@ -5281,8 +5321,8 @@ buildingPopup:
                         TQuickHeroWindow infowin(
                             gpGame->GetHero(currTown->garrisonHero),
                             TQuickHeroWindow::ViewAll);
-                        infowin.x = gScreen.originX + 0x140;
-                        infowin.y = gScreen.originY + 0x172;
+                        infowin.x = gScreen.originX + TTownScreenWindow::HERO_VIEW_X;
+                        infowin.y = gScreen.originY + TTownScreenWindow::QUICK_VIEW_Y;
                         infowin.QuickWindowWait();
                     } else {
                         i32 found = 0;
@@ -5464,8 +5504,8 @@ bool townManager::IsCommandAllowed(i32 inCommand, bool isGarrison) const
         } else {
             if (!srcStrip)
                 return false;
-            THeroID id = srcStrip->m_pos == 0 ? currTown->garrisonHero
-                                              : currTown->occupyingHero;
+            THeroID id = srcStrip->m_pos == STRIP_TOP ? currTown->garrisonHero
+                                                      : currTown->occupyingHero;
             if (id != eHeroNone)
                 viewed = gpGame->GetHero(id);
         }
@@ -5790,7 +5830,7 @@ void townManager::DrawTown(i32 update, i32 incFrame, bool drawHotspots)
         townWindow->DrawChatText();
     gpMouseManager->Enable();
     if (update)
-        UpdateCanvas(0, 0, LAYOUT_WIDTH, 374);
+        UpdateCanvas(0, 0, LAYOUT_WIDTH, TTownScreenWindow::PANORAMA_HEIGHT);
 }
 
 TBuyBuildWindow::TBuyBuildWindow(i32 x2, i32 y2, i32 Id)
@@ -6346,7 +6386,7 @@ enum ETavernLabelId {
 TTavernInvitation gTavernInvitation;
 
 TTavernInvitation::TTavernInvitation()
-    : m_chosen(-1)
+    : m_chosen(RANDOM_HERO)
 {
 }
 
@@ -6359,7 +6399,7 @@ bool TTavernInvitation::Offered()
 void TTavernInvitation::Rebuild(i32 slot)
 {
     m_candidates.clear();
-    m_chosen = -1;
+    m_chosen = RANDOM_HERO;
     const i32 playerPos = gpGame->GetLocalPlayerGamePos();
     const THeroID other = gpGame->GetLocalPlayer()->recruits[1 - slot];
     if (other == eHeroNone)
@@ -6389,14 +6429,14 @@ void TTavernInvitation::Rebuild(i32 slot)
 
 void TTavernInvitation::Previous()
 {
-    if (--m_chosen < -1)
+    if (--m_chosen < RANDOM_HERO)
         m_chosen = static_cast<i32>(m_candidates.size()) - 1;
 }
 
 void TTavernInvitation::Next()
 {
     if (++m_chosen >= static_cast<i32>(m_candidates.size()))
-        m_chosen = -1;
+        m_chosen = RANDOM_HERO;
 }
 
 THeroID TTavernInvitation::Chosen() const
@@ -6482,17 +6522,22 @@ TTavernWindow::TTavernWindow(i32 x2, i32 y2)
     // random hero's at first) and the arrows that step through the
     // candidates for the first offer's place.
     if (TTavernInvitation::Offered()) {
-        gTavernInvitation.Rebuild(0);
+        gTavernInvitation.Rebuild(TTavernInvitation::FIRST_OFFER);
         m_invitePortrait = new bitmapBorder(
-            214, 427, SMALL_HERO_PORTRAIT_WIDTH, SMALL_HERO_PORTRAIT_HEIGHT,
+            INVITE_X, INVITE_Y, SMALL_HERO_PORTRAIT_WIDTH, SMALL_HERO_PORTRAIT_HEIGHT,
             INVITE_PORTRAIT_ID, "HPSRAND4.PCX", widget::BITMAP_BORDER);
         Widgets.push_back(m_invitePortrait);
-        Widgets.push_back(new button(201, 431, 11, 24, INVITE_PREVIOUS_ID,
-                                     "ADOPLFA.DEF"));
-        Widgets.push_back(new button(264, 431, 11, 24, INVITE_NEXT_ID,
-                                     "ADOPRTA.DEF"));
+        const i32 arrowY =
+            INVITE_Y + (SMALL_HERO_PORTRAIT_HEIGHT - INVITE_ARROW_HEIGHT) / 2;
+        Widgets.push_back(new button(
+            INVITE_X - INVITE_ARROW_GAP - INVITE_ARROW_WIDTH, arrowY,
+            INVITE_ARROW_WIDTH, INVITE_ARROW_HEIGHT, INVITE_PREVIOUS_ID, "ADOPLFA.DEF"));
+        Widgets.push_back(new button(
+            INVITE_X + SMALL_HERO_PORTRAIT_WIDTH + INVITE_ARROW_GAP, arrowY,
+            INVITE_ARROW_WIDTH, INVITE_ARROW_HEIGHT, INVITE_NEXT_ID, "ADOPRTA.DEF"));
         Widgets.push_back(new textWidget(
-            121, 427, 74, 32, HDText("InviteHero", "Invite a Hero"), "smalfont.fnt",
+            121, INVITE_Y, 74, SMALL_HERO_PORTRAIT_HEIGHT,
+            HDText("InviteHero", "Invite a Hero"), "smalfont.fnt",
             font::PRIMARY, INVITE_LABEL_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     }
@@ -6577,7 +6622,7 @@ void TTavernWindow::SetRolloverText(i32 codeY)
     case INVITE_NEXT_ID: {
         const THeroID invited = gTavernInvitation.Chosen();
         if (invited == eHeroNone)
-            gText[0] = 0;
+            gText[0] = '\0';
         else
             sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                     gpGame->GetHero(invited)->name,
@@ -6629,7 +6674,7 @@ i32 TTavernWindow::HandleInvitation(message& msg)
             // The hero is shown with one creature of its lowest stack.
             armyGroup& army = gpGame->GetHero(invited)->heroArmy;
             const armyGroup kept = army;
-            i32 lowest = -1;
+            i32 lowest = NO_ARMY_SLOT;
             i32 slot;
             for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
                 if (army.armies[slot] != eCreatureNone
@@ -6648,7 +6693,7 @@ i32 TTavernWindow::HandleInvitation(message& msg)
                 army.numTroops[lowest] = 1;
             }
             VideoPause();
-            HeroView(invited, 1, 0, true);
+            HeroView(invited, true, false, true);
             VideoResume();
             army = kept;
         }
@@ -6931,11 +6976,14 @@ void townManager::DoTownTavern()
     if (DoTavern()) {
         currTown->hire(g_tavernRecruit, gpGame->GetLocalPlayerGamePos());
         RedrawTownScreen();
-        gpWindowManager->SaveFizzleSourceX(gScreen.originX + 0xf1,
-                                           gScreen.originY + 0x1e3, 0x1ee, 0x40);
+        gpWindowManager->SaveFizzleSourceX(
+            gScreen.originX + TTownScreenWindow::STRIP_X,
+            gScreen.originY + TTownScreenWindow::VISITING_STRIP_Y, STRIP_WIDTH, STRIP_HEIGHT);
 
         delete heroStrip;
-        heroStrip = new strip(gScreen.originX + 241, gScreen.originY + 483, 1,
+        heroStrip = new strip(gScreen.originX + TTownScreenWindow::STRIP_X,
+                              gScreen.originY + TTownScreenWindow::VISITING_STRIP_Y,
+                              STRIP_BOTTOM,
                               TTownScreenWindow::HERO_ICONS,
                               gpGame->GetHero(currTown->occupyingHero)->portrait,
                               gpGame->GetLocalPlayerGamePos(), g_tavernRecruit,
@@ -6950,7 +6998,8 @@ void townManager::DoTownTavern()
         garrisonStrip->DrawIcons(false, eCreatureNone);
         heroStrip->DrawIcons(false, eCreatureNone);
         gpWindowManager->FizzleForwardX(
-            gScreen.originX + 0xf1, gScreen.originY + 0x1e3, 0x1ee, 0x40,
+            gScreen.originX + TTownScreenWindow::STRIP_X,
+            gScreen.originY + TTownScreenWindow::VISITING_STRIP_Y, STRIP_WIDTH, STRIP_HEIGHT,
             USE_DEFAULT_FADE_TIME);
         WaitEndSample(sample);
         currTown->ApplySpecialBuildingEffect(
@@ -7035,7 +7084,7 @@ enum EFortDisplayId {
 // row. When the Portal of Summoning has a creature available, it takes
 // the right half of that row and the seventh dwelling moves left.
 TCastleWindow::TCastleWindow()
-    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CAdvPopup(gScreen.originX, gScreen.originY, LAYOUT_WIDTH, LAYOUT_HEIGHT, NORMAL)
 {
     Widgets.reserve(156);
 
@@ -7049,13 +7098,13 @@ TCastleWindow::TCastleWindow()
         && gpTownManager->currTown->summoningType != eCreatureNone) {
         m_framedArt = HasFramedScreenArt("HD_TPCa8.pcx", "HD_kRes4.pcx");
         Widgets.push_back(new bitmapBorder(
-            0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
+            0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID,
             m_framedArt ? "HD_TPCa8.pcx" : "TPCastl8.pcx", widget::BITMAP_BORDER));
         use8 = true;
     } else {
         m_framedArt = HasFramedScreenArt("HD_TPCa7.pcx", "HD_kRes4.pcx");
         Widgets.push_back(new bitmapBorder(
-            0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0,
+            0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, BACKGROUND_ID,
             m_framedArt ? "HD_TPCa7.pcx" : "TPCastl7.pcx", widget::BITMAP_BORDER));
         use8 = false;
     }
@@ -7584,11 +7633,12 @@ TCastleWindow::TCastleWindow()
             (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
             font::PRIMARY, ROW_GROWTH_LABEL_ID + 6, font::LEFT_JUSTIFIED));
 
-    const i32 statusY = m_framedArt ? FRAMED_SCREEN_STATUS_Y : 555;
+    const i32 statusY = m_framedArt ? i32(FRAMED_SCREEN_STATUS_Y) : i32(STATUS_Y);
     Widgets.push_back(new bitmapBorder(
-        3, statusY, 741, STATUS_BAR_HEIGHT, ROLLOVER_BACK_ID,
+        STATUS_X, statusY, STATUS_WIDTH, STATUS_BAR_HEIGHT, ROLLOVER_BACK_ID,
         m_framedArt ? "HD_TStat.pcx" : "TStatBar.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new textWidget(3, statusY, 741, STATUS_BAR_HEIGHT, NULL, "smalfont.fnt",
+    Widgets.push_back(new textWidget(STATUS_X, statusY, STATUS_WIDTH, STATUS_BAR_HEIGHT,
+        NULL, "smalfont.fnt",
         font::PRIMARY, ROLLOVER_TEXT_ID, font::CENTER_JUSTIFIED));
 
     button* exitButton = new button(748, 556, 48, 40, DIALOG_RETURN_CLOSE,
@@ -8380,7 +8430,8 @@ bool OpenKingdomThievesGuild()
     }
     if (!available)
         return false;
-    TThievesGuildWindow* guild = new TThievesGuildWindow(-1);
+    TThievesGuildWindow* guild =
+        new TThievesGuildWindow(TThievesGuildWindow::OWN_GUILDS);
     VideoPause();
     guild->DoModal(false);
     VideoResume();
@@ -8453,7 +8504,7 @@ bool townManager::HandleHDKey(message& msg)
         case KEYCODE_Z:
         case KEYCODE_F10:
             SwapStripArmies();
-            command = -1;
+            command = TOWN_COMMAND_NONE;
             ClearArmySelection();
             button::PlayClickSound();
             return true;

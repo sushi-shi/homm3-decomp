@@ -65,7 +65,7 @@ bool type_university_skill_button::handle_click(
 type_university_window::type_university_window(
     hero* new_hero, const type_university* university,
     bool townUniversity)
-    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, 0)
+    : CAdvPopup(0, 0, LAYOUT_WIDTH, LAYOUT_HEIGHT, NORMAL)
 {
     static const POINT top_bar_positions[UNIVERSITY_SKILL_COUNT] = {
         {26, 212}, {130, 212}, {234, 212}, {338, 212}

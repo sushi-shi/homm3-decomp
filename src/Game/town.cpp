@@ -1511,7 +1511,8 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
             const bool second = Random(1, 100) <= 30;
             if (gMirroredMap.active && current_town->mapZ == MAP_LEVEL_UNDERGROUND) {
                 const town* first = gpGame->GetTown(
-                    gpGame->GetTownId(current_town->mapX, current_town->mapY, 0));
+                    gpGame->GetTownId(current_town->mapX, current_town->mapY,
+                                      MAP_LEVEL_SURFACE));
                 if (first && first->HasBuilding(DWELLING_1_ID, true))
                     current_town->create_building(DWELLING_1_ID);
             } else if (second) {

@@ -155,6 +155,9 @@ public:
     virtual i32 Open(i32 newPriority);
     virtual void Close();
 
+    // slot: the creature card to show, or SELECTED_SLOT to stay with the one
+    // that is chosen now.
+    enum { SELECTED_SLOT = -1 };
     void Update(bool new_monster, i32 slot);
     // Set the count to buy, within what can be afforded, and redraw.
     void SetQuantity(i32 count);

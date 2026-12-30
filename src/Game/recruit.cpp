@@ -316,7 +316,7 @@ void recruitUnit::SetQuantity(i32 count)
     numberToBuy = max(0, min(count, maxAvail));
     g_recruitWindow->m_quantitySlider->SetState(numberToBuy);
     g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
-    Update(false, -1);
+    Update(false, SELECTED_SLOT);
     g_recruitWindow->DrawWindow(true);
 }
 
@@ -1240,9 +1240,8 @@ enum ERecruitAllWidgetId {
     RECRUIT_ALL_DIALOG_FRAME_ID = 2000
 };
 
-const i32 kRecruitAllColumnWidth = 108;
-const i32 kRecruitAllHeight = 512;
-const i32 kRecruitAllCostPitch = 44;
+// The row of gRecruitHelp for the Maximum button.
+enum { RECRUIT_HELP_MAXIMUM = 0 };
 
 class TRecruitAllWindow : public CAdvPopup {
 public:
@@ -1258,6 +1257,43 @@ public:
     virtual i32 WindowHandler(message& msg);
 
 private:
+    // A column is as wide as the creature's picture. Its frame stands one
+    // pixel out on every side:
+    //
+    //        +------ 100 ------+  8  +---
+    //     64 |                 |     |
+    //        |    creature     |     |
+    //    195 | left   | number |     |
+    //        | ==== slider === |     |
+    //    241 | min    |    max |     |
+    //        | cost       cost |     |
+    //        +-----------------+     +---
+    enum ELayout {
+        HEIGHT = 512,
+        SIDE_MARGIN = 22,
+        MINIMUM_COLUMNS = 2,
+        CREATURE_WIDTH = 100,
+        CREATURE_HEIGHT = 130,
+        COLUMN_GAP = 8,
+        COLUMN_PITCH = CREATURE_WIDTH + COLUMN_GAP,
+        HALF_COLUMN = CREATURE_WIDTH / 2,
+        COLUMNS_Y = 64,
+        NUMBERS_Y = 195,
+        NUMBERS_HEIGHT = 24,
+        LIMIT_BUTTONS_Y = 241,
+        // What a level's cost shows: gold and one other resource.
+        COST_RESOURCES = 2,
+        COST_GAP = 12,
+        COST_PITCH = RESOURCE_ICON_SIZE + COST_GAP,
+        TOTALS_Y = 332,
+        // The total's number may be wider than its icon.
+        TOTAL_TEXT_MARGIN = 16,
+        BUTTON_GAP = 16,
+        BUTTON_PITCH = DIALOG_BUTTON_WIDTH + BUTTON_GAP,
+        STATUS_MARGIN = 8,
+        // The buffer of a typed number: six digits and their end.
+        NUMBER_BUFFER_SIZE = 7
+    };
     struct TLevel {
         bool built;
         TCreatureType basic;
@@ -1267,7 +1303,7 @@ private:
         i32 pool;
         i32 count;
         // The resources the dwelling's own creature costs, gold first.
-        i32 costResources[2];
+        i32 costResources[COST_RESOURCES];
         i32 costResourceCount;
     };
 
@@ -1306,7 +1342,7 @@ private:
 };
 
 TRecruitAllWindow::TRecruitAllWindow(town* recruitTown)
-    : CAdvPopup(0, 0, 0, kRecruitAllHeight, SAVEBACK | DROP_SHADOW),
+    : CAdvPopup(0, 0, 0, HEIGHT, SAVEBACK | DROP_SHADOW),
       m_town(recruitTown), m_builtLevels(0), m_totalResourceCount(0),
       m_status(NULL), m_accepted(false), m_nextFrame(0)
 {
@@ -1330,7 +1366,7 @@ TRecruitAllWindow::TRecruitAllWindow(town* recruitTown)
         entry.costResourceCount = 0;
         for (resource = NUM_RESOURCES - 1; resource >= 0; --resource) {
             if (akCreatureTypeTraits[entry.upgraded].cost[resource] != 0
-                && entry.costResourceCount < 2)
+                && entry.costResourceCount < COST_RESOURCES)
                 entry.costResources[entry.costResourceCount++] = resource;
         }
         m_slider[level] = NULL;
@@ -1344,7 +1380,8 @@ TRecruitAllWindow::TRecruitAllWindow(town* recruitTown)
     if (!m_builtLevels)
         return;
 
-    width = max(m_builtLevels, 2) * kRecruitAllColumnWidth + 36;
+    width = max(m_builtLevels, i32(MINIMUM_COLUMNS)) * COLUMN_PITCH - COLUMN_GAP
+        + 2 * SIDE_MARGIN;
     x = CenteredPopupX(width);
     y = CenteredPopupY(height) - 16;
     Widgets.reserve(200);
@@ -1352,37 +1389,39 @@ TRecruitAllWindow::TRecruitAllWindow(town* recruitTown)
                       gpGame->GetLocalPlayerGamePos(), true);
 
     textWidget* title = new textWidget(
-        0, 0, width, 64, (*GameText)[GENERAL_TEXT_RECRUIT_TITLE], "bigfont.fnt",
+        0, 0, width, COLUMNS_Y, (*GameText)[GENERAL_TEXT_RECRUIT_TITLE], "bigfont.fnt",
         font::PRIMARY, RECRUIT_ALL_TITLE_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     Widgets.push_back(title);
     AddWidget(title, APPEND_PRIORITY);
 
     // A single column stands in the middle of a two-column window.
-    const i32 firstX = (m_builtLevels == 1 ? 54 : 0) + 22;
+    const i32 firstX = (m_builtLevels == 1 ? COLUMN_PITCH / 2 : 0) + SIDE_MARGIN;
     i32 column = 0;
     for (level = 0; level < kNumCreatureTypesPerTown; ++level) {
         if (!m_level[level].built)
             continue;
-        AddLevelWidgets(level, firstX + column * kRecruitAllColumnWidth);
+        AddLevelWidgets(level, firstX + column * COLUMN_PITCH);
         ++column;
     }
     AddTotalWidgets();
 
-    const i32 buttonX = (width - 224) / 2;
+    const i32 buttonX = (width - (2 * BUTTON_PITCH + DIALOG_BUTTON_WIDTH)) / 2;
     const i32 buttonY = height - 80;
     const bool ownTurn = local == gpCurPlayer;
     AddButton(buttonX, buttonY, RECRUIT_ALL_MAXIMUM_ID, "ircbtns.def", KEYCODE_M);
-    AddButton(buttonX + 80, buttonY, RECRUIT_ALL_ACCEPT_ID, "IBY6432.def",
+    AddButton(buttonX + BUTTON_PITCH, buttonY, RECRUIT_ALL_ACCEPT_ID, "IBY6432.def",
               KEYCODE_ENTER);
-    AddButton(buttonX + 160, buttonY, RECRUIT_ALL_CANCEL_ID, "ICN6432.def",
+    AddButton(buttonX + 2 * BUTTON_PITCH, buttonY, RECRUIT_ALL_CANCEL_ID, "ICN6432.def",
               KEYCODE_ESCAPE);
     i32 pool = 0;
     for (level = 0; level < kNumCreatureTypesPerTown; ++level)
         pool += m_level[level].built ? m_level[level].pool : 0;
     GetWidget(RECRUIT_ALL_MAXIMUM_ID)->enable(ownTurn && pool > 0);
 
-    m_status = AddStatusLine(*this, 8, height - 26, width - 16, RECRUIT_ALL_STATUS_ID);
+    m_status = AddStatusLine(*this, STATUS_MARGIN,
+                             height - STATUS_BAR_HEIGHT - STATUS_MARGIN,
+                             width - 2 * STATUS_MARGIN, RECRUIT_ALL_STATUS_ID);
 
     Refresh();
 }
@@ -1417,54 +1456,56 @@ void TRecruitAllWindow::AddLevelWidgets(i32 level, i32 columnX)
     TLevel& entry = m_level[level];
     std::vector<widget*> added;
     added.push_back(new bitmapBorder(
-        columnX - 1, 63, 102, 300, RECRUIT_ALL_FRAME_0_ID + level, "BuyAllBk.pcx",
-        widget::BITMAP_BORDER));
+        columnX - 1, COLUMNS_Y - 1, CREATURE_WIDTH + 2, 300,
+        RECRUIT_ALL_FRAME_0_ID + level, "BuyAllBk.pcx", widget::BITMAP_BORDER));
     added.push_back(new bitmapBorder(
-        columnX, 64, 100, 130, RECRUIT_ALL_BACKGROUND_0_ID + level,
+        columnX, COLUMNS_Y, CREATURE_WIDTH, CREATURE_HEIGHT,
+        RECRUIT_ALL_BACKGROUND_0_ID + level,
         CreatureBackgroundNames[m_town->townType + 1], widget::BITMAP_BORDER));
     m_creature[level] = new iconWidget(
-        columnX, 64, 100, 130, RECRUIT_ALL_CREATURE_0_ID + level,
+        columnX, COLUMNS_Y, CREATURE_WIDTH, CREATURE_HEIGHT,
+        RECRUIT_ALL_CREATURE_0_ID + level,
         akCreatureTypeTraits[entry.chosen].m_sprite_name, 0, cs_wait, false, 0,
         widget::ICON_WIDGET_CREATURE);
     added.push_back(m_creature[level]);
     textWidget* left = new textWidget(
-        columnX, 195, 51, 24, "", "smalfont.fnt", font::PRIMARY,
+        columnX, NUMBERS_Y, 51, NUMBERS_HEIGHT, "", "smalfont.fnt", font::PRIMARY,
         RECRUIT_ALL_LEFT_0_ID + level,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     left->set_help_text((*GameText)[GENERAL_TEXT_RECRUIT_AVAILABLE_LABEL], NULL,
                         false);
     added.push_back(left);
     added.push_back(new textEntryWidget(
-        columnX + 50, 195, 52, 24, 7, "0", "medfont.fnt", font::PRIMARY,
+        columnX + HALF_COLUMN, NUMBERS_Y, 52, NUMBERS_HEIGHT, NUMBER_BUFFER_SIZE, "0",
+        "medfont.fnt", font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, NULL, 0,
-        RECRUIT_ALL_COUNT_0_ID + level, 0, textEntryWidget::READ_TYPE_INSET, 0, 0));
+        RECRUIT_ALL_COUNT_0_ID + level, widget::NULL_WIDGET,
+        textEntryWidget::READ_TYPE_INSET, 0, 0));
     m_slider[level] = new slider(
         columnX + 2, 221, 96, SLIDER_FRAME_SIZE, RECRUIT_ALL_SLIDER_0_ID + level, entry.pool + 1,
         SliderMoved, slider::BROWN);
     added.push_back(m_slider[level]);
-    button* minimum = new button(columnX, 241, 0, 0, RECRUIT_ALL_MINIMUM_0_ID + level,
-                                 "ircmi.def", button::eButtonNormal,
-                                 button::eButtonSelected, false, 0);
+    button* minimum = new button(columnX, LIMIT_BUTTONS_Y, 0, 0,
+                                 RECRUIT_ALL_MINIMUM_0_ID + level, "ircmi.def");
     minimum->FitToImage();
     minimum->set_help_text("0", NULL, false);
     added.push_back(minimum);
-    button* maximum = new button(columnX + 50, 241, 0, 0,
-                                 RECRUIT_ALL_MAXIMUM_0_ID + level, "ircma.def",
-                                 button::eButtonNormal, button::eButtonSelected,
-                                 false, 0);
+    button* maximum = new button(columnX + HALF_COLUMN, LIMIT_BUTTONS_Y, 0, 0,
+                                 RECRUIT_ALL_MAXIMUM_0_ID + level, "ircma.def");
     maximum->FitToImage();
-    maximum->set_help_text(gRecruitHelp[0].Rollover, NULL, false);
+    maximum->set_help_text(gRecruitHelp[RECRUIT_HELP_MAXIMUM].Rollover, NULL, false);
     added.push_back(maximum);
     for (i32 i = 0; i < entry.costResourceCount; ++i) {
-        const i32 offset = entry.costResourceCount == 2
-            ? i * kRecruitAllCostPitch + 12 : 34;
+        const i32 offset = entry.costResourceCount == COST_RESOURCES
+            ? i * COST_PITCH + COST_GAP : (CREATURE_WIDTH - RESOURCE_ICON_SIZE) / 2;
         added.push_back(new iconWidget(
             columnX + offset, 278, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE,
-            RECRUIT_ALL_COST_ICON_0_ID + level * 2 + i,
+            RECRUIT_ALL_COST_ICON_0_ID + level * COST_RESOURCES + i,
             "resource.def", entry.costResources[i]));
         added.push_back(new textWidget(
-            columnX + offset - 12, 313, 56, 20, "", "smalfont.fnt", font::PRIMARY,
-            RECRUIT_ALL_COST_0_ID + level * 2 + i,
+            columnX + offset - COST_GAP, 313, RESOURCE_ICON_SIZE + 2 * COST_GAP, 20,
+            "", "smalfont.fnt", font::PRIMARY,
+            RECRUIT_ALL_COST_0_ID + level * COST_RESOURCES + i,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     }
     for (size_t next = 0; next < added.size(); ++next) {
@@ -1490,21 +1531,23 @@ void TRecruitAllWindow::AddTotalWidgets()
         }
     }
     const i32 lineHeight = smallFont->fs.height * 3 / 2;
-    i32 iconX = (width - (m_totalResourceCount * kRecruitAllCostPitch - 12)) / 2;
+    i32 iconX = (width - (m_totalResourceCount * COST_PITCH - COST_GAP)) / 2;
     for (i32 i = 0; i < m_totalResourceCount; ++i) {
         widget* icon = new iconWidget(
-            iconX, lineHeight + 332, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE,
+            iconX, lineHeight + TOTALS_Y, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE,
             RECRUIT_ALL_TOTAL_ICON_0_ID + i,
             "resource.def", m_totalResources[i]);
         widget* total = new textWidget(
-            iconX - 16, lineHeight + 364, 64, 32, "", "smalfont.fnt", font::PRIMARY,
+            iconX - TOTAL_TEXT_MARGIN, lineHeight + TOTALS_Y + RESOURCE_ICON_SIZE,
+            RESOURCE_ICON_SIZE + 2 * TOTAL_TEXT_MARGIN, 32,
+            "", "smalfont.fnt", font::PRIMARY,
             RECRUIT_ALL_TOTAL_0_ID + i,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         Widgets.push_back(icon);
         AddWidget(icon, APPEND_PRIORITY);
         Widgets.push_back(total);
         AddWidget(total, APPEND_PRIORITY);
-        iconX += kRecruitAllCostPitch;
+        iconX += COST_PITCH;
     }
 }
 
@@ -1601,7 +1644,7 @@ void TRecruitAllWindow::Refresh()
         GetWidget(RECRUIT_ALL_MAXIMUM_0_ID + level)->enable(most > entry.count);
         for (i32 i = 0; i < entry.costResourceCount; ++i) {
             sprintf(gText, "%d", Cost(level)[entry.costResources[i]] * entry.count);
-            static_cast<textWidget*>(GetWidget(RECRUIT_ALL_COST_0_ID + level * 2 + i))
+            static_cast<textWidget*>(GetWidget(RECRUIT_ALL_COST_0_ID + level * COST_RESOURCES + i))
                 ->SetText(gText);
         }
     }
