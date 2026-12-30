@@ -2513,11 +2513,47 @@ const i32 HD_PLUS_BLOCK_EDITION = 5008340;
 const i32 HD_PLUS_BLOCK_OLDEST = 3380000;
 const i32 HD_PLUS_BLOCK_CLOCK_START = 4000220;
 
+// Before that block the mod puts one of its tournament rules, which our
+// game has none of: the number of tables and then the tables, all zero but
+// for the number of rows of the two longest. The mod does not find its own
+// block without this one.
+const i32 HD_RULE_TABLES = 11;
+const i32 HD_RULE_ROWS_TABLE = 7;
+const u8 HD_RULE_ROWS = 48;
+static const u32 g_hdRuleTableSizes[HD_RULE_TABLES] = {
+    8, 8, 32, 4, 4, 4, 4, 2, 48 * 4, 48 * 80, 4
+};
+
+static void SaveHDRulesBlock(TAbstractFile* outfile)
+{
+    write_long(outfile, HD_RULE_TABLES);
+    for (i32 i = 0; i < HD_RULE_TABLES; ++i) {
+        std::vector<u8> rules(g_hdRuleTableSizes[i], 0);
+        if (i == HD_RULE_ROWS_TABLE)
+            rules[0] = HD_RULE_ROWS;
+        outfile->write(&rules[0], rules.size());
+    }
+}
+
+// Pass over the rules whose number of tables has been read.
+static bool SkipHDRulesBlock(TAbstractFile* infile, i32 tables)
+{
+    if (tables < 0 || tables > HD_RULE_TABLES)
+        return false;
+    for (i32 i = 0; i < tables; ++i) {
+        std::vector<u8> rules(g_hdRuleTableSizes[i]);
+        if (infile->read(&rules[0], rules.size()) != rules.size())
+            return false;
+    }
+    return true;
+}
+
 static void SaveHDPlusBlock(TAbstractFile* outfile)
 {
     if (!gHDOptions.hdPlus || !gpAdvManager)
         return;
     const std::vector<u8>& visits = gpAdvManager->UniversityVisits();
+    SaveHDRulesBlock(outfile);
     outfile->write(g_hdPlusBlockMark, sizeof(g_hdPlusBlockMark));
     write_long(outfile, HD_PLUS_BLOCK_EDITION);
     write_char(outfile, 0);
@@ -2536,8 +2572,17 @@ static void LoadHDPlusBlock(TAbstractFile* infile)
     char mark[sizeof(g_hdPlusBlockMark)];
     i32 edition;
     char clockOn;
-    if (infile->read(mark, sizeof(mark)) != sizeof(mark)
-        || memcmp(mark, g_hdPlusBlockMark, sizeof(mark)) != 0
+    if (infile->read(mark, sizeof(mark)) != sizeof(mark))
+        return;
+    // Our own older saves have no rules before the mark.
+    if (memcmp(mark, g_hdPlusBlockMark, sizeof(mark)) != 0) {
+        i32 tables;
+        memcpy(&tables, mark, sizeof(tables));
+        if (!SkipHDRulesBlock(infile, tables)
+            || infile->read(mark, sizeof(mark)) != sizeof(mark))
+            return;
+    }
+    if (memcmp(mark, g_hdPlusBlockMark, sizeof(mark)) != 0
         || infile->read(&edition, sizeof(edition)) != sizeof(edition)
         || edition < HD_PLUS_BLOCK_OLDEST
         || infile->read(&clockOn, sizeof(clockOn)) != sizeof(clockOn))
