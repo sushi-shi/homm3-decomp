@@ -309,7 +309,10 @@ turn and under another player's visiting hero; see
 
 The lines of the chat are shown over the town as on the adventure map.
 Tab opens a line to type in over the status line, Enter sends it and
-Escape closes it; meanwhile the town's keys are off.
+Escape closes it; meanwhile the town's keys are off. The closed line
+empties the status line whenever the whole town is drawn again, for
+instance after another window has closed; the text comes back when the
+pointer moves on to something else.
 
 ## Building outline and kingdom overview
 
