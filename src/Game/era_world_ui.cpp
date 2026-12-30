@@ -835,7 +835,12 @@ public:
     void changed() { m_changed = true; }
     bool doubled() const { return m_doubled; }
     void figure(WindowItem* item) { m_figures.push_back(item); }
-    void hintLine(WindowItem* item) { m_line = item; }
+    void hintLine(WindowItem* item, bool foot)
+    {
+        m_line = item;
+        if (foot)
+            addHintFoot();
+    }
     void hinted(const WindowItem* item)
     {
         if (item == m_hovered)
@@ -1371,9 +1376,15 @@ int windowHintLine(ScriptWindow& self, Call& c)
         return fault(c, outside);
     WindowItem* item = self.add(WindowItem::HintLine, c.args[0], c.args[1], c.args[2], Height);
     if (item) {
-        self.part(new bitmapBackedTextWidget(item->x, item->y, item->width, Height, "", "smalfont.fnt", "AdRollvr.pcx",
-                                             font::PRIMARY, item->id(WindowItem::Main), middle, widget::TEXT_WIDGET));
-        self.hintLine(item);
+        // At the foot of a window the frame has a place for the line.
+        const bool foot = self.height - (item->y + Height) <= 8;
+        if (foot)
+            self.part(new textWidget(item->x, item->y, item->width, Height, "", "smalfont.fnt", font::PRIMARY,
+                                     item->id(WindowItem::Main), middle));
+        else
+            self.part(new bitmapBackedTextWidget(item->x, item->y, item->width, Height, "", "smalfont.fnt", "AdRollvr.pcx",
+                                                 font::PRIMARY, item->id(WindowItem::Main), middle, widget::TEXT_WIDGET));
+        self.hintLine(item, foot);
     }
     return given(c, item);
 }

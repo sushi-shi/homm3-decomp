@@ -55,7 +55,7 @@
     "media": "wog"
   },
   "banner_orders": {
-    "description": "Enable stack ranks. Ctrl-click a hero portrait to set all Warlord's Banners or save and recall orders by army slot. Ctrl-right-click a troop to return one banner.",
+    "description": "Enable stack ranks. Ctrl-click the crest on the hero screen or the hero's picture below the map to set all Warlord's Banners or save and recall orders by army slot. Ctrl-right-click a troop to return one banner.",
     "messages": {
       "choose": "{{Warlord's Banners}}\n\nGive an order to all of {hero}'s equipped banners.",
       "unequipped": "{hero} has no equipped banners.",

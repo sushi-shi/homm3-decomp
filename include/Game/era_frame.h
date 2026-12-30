@@ -68,7 +68,23 @@ protected:
 
     void piece(int x, int y, int id, int frame)
     {
-        append(new iconWidget(x, y, Edge, Edge, id, "dialgbox.def", frame));
+        iconWidget* one = new iconWidget(x, y, Edge, Edge, id, "dialgbox.def", frame);
+        m_pieces.push_back(one);
+        append(one);
+    }
+
+    // Give a frame() that was drawn without it a line for hints.
+    void addHintFoot()
+    {
+        for (unsigned i = 0; i < m_pieces.size(); ++i) {
+            iconWidget& one = *m_pieces[i];
+            if (one.Frame == 2 || one.Frame == 3)
+                one.Frame += 6;
+            else if (one.Frame == 7)
+                one.Frame = 10;
+            else if (one.Frame == 4 || one.Frame == 5)
+                one.y = min(int(one.y), height - HintLine - Edge);
+        }
     }
 
     void leather()
@@ -171,6 +187,9 @@ protected:
     }
 
     enum { Edge = 64, Tile = 256, HintLine = 26, FrameWidget = 30000, YellowLine = 45 };
+
+private:
+    std::vector<iconWidget*> m_pieces;
 };
 
 // A window that names the item under the mouse in the line at its bottom.
