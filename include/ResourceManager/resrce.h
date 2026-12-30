@@ -48,14 +48,11 @@ public:
 
     const char* get_Name() const { return Name; }
 
-    i32 AddRef() { return ++ReferenceCount; }
-
-    i32 Release()
-    {
-        if (ReferenceCount > 0)
-            --ReferenceCount;
-        return ReferenceCount;
-    }
+    // The game's thread and the threads that play sounds count references
+    // to the same samples. Both functions hold the cache's lock.
+    i32 AddRef();
+    // Stops at zero.
+    i32 Release();
     inline i32 GetReferenceCount() const;
 
 private:

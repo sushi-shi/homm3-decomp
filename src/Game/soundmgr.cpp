@@ -69,8 +69,9 @@ PCMWAVEFORMAT g_driverFormat;
 
 const i32 g_musicFadeSteps = 10;
 
-// Close gives the sample workers up to one second to finish.
-i32 g_sampleWorkerCount = 0;
+// Close gives the sample workers up to one second to finish. The game's
+// thread counts a worker before it starts, the worker itself when it ends.
+LONG g_sampleWorkerCount = 0;
 i32 g_sampleWasPlaying[SAMPLE_HANDLE_CAPACITY] = {0};
 char currentStream[260] = {0};
 char waitingStream[260] = {0};
@@ -653,15 +654,21 @@ void launch_sample(const char* sample_name, i32 max_time, i32 channel)
     launched->m_sample2.playSample =
         gpSoundManager->MemorySample(launched->m_sample2.resSample);
     gpSoundManager->service_sounds();
-    if (!bInShutDown)
-        _beginthread(waitEndSampleThread, 0, launched);
+    if (!bInShutDown) {
+        InterlockedIncrement(&g_sampleWorkerCount);
+        // Without a thread nobody would release the sample.
+        if (static_cast<i32>(_beginthread(waitEndSampleThread, 0, launched)) == -1) {
+            ClearMemSample(launched->m_sample2);
+            delete launched;
+            InterlockedDecrement(&g_sampleWorkerCount);
+        }
+    }
 }
 
 // Check for shutdown before querying the device, then wait in tenths of
 // a second. Even a failed playback request needs its resource released.
 static void __cdecl waitEndSampleThread(void* arglist)
 {
-    ++g_sampleWorkerCount;
     LaunchedSample* launched = static_cast<LaunchedSample*>(arglist);
     i32 elapsed = 0;
     if (launched->m_sample2.playSample) {
@@ -674,7 +681,7 @@ static void __cdecl waitEndSampleThread(void* arglist)
     }
     ClearMemSample(launched->m_sample2);
     delete launched;
-    --g_sampleWorkerCount;
+    InterlockedDecrement(&g_sampleWorkerCount);
     _endthread();
 }
 
