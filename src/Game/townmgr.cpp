@@ -6610,8 +6610,7 @@ void TTavernWindow::ShowInvitation()
                                : akHeroTraits[gpGame->GetHero(invited)->portrait]
                                      .m_small_portrait_name);
     SetRolloverText(INVITE_PORTRAIT_ID);
-    m_invitePortrait->Draw();
-    gpWindowManager->UpdateScreen(x, y, width, height);
+    DrawWindow(true);
 }
 
 // The invitation row's controls: the arrows (and the wheel, anywhere
