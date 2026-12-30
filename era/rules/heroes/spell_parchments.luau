@@ -86,7 +86,9 @@ end
 local function members(battle: W.Battle, side: C.Side, id: C.Spell): {C.Hex}
     local found: {C.Hex} = {}
     for _, stack in ipairs(battle:stacks(side)) do
-        if stack.alive and stack:accepts(id, C.side.attacker) and (side == C.side.attacker or not stack.disabled) then table.insert(found, stack.hex) end
+        if stack.alive and stack:accepts(id, C.side.attacker) and (side == C.side.attacker or not stack.disabled) then
+            table.insert(found, stack.hex)
+        end
     end
     return found
 end
@@ -113,7 +115,8 @@ local function cast(battle: W.Battle, id: C.Spell): boolean
     if way == "dispel" then
         -- An Advanced caster can also free an enemy from a blessing.
         local hero = battle:hero(C.side.attacker)
-        local side = if hero and hero:mastery(id) >= C.mastery.advanced then G.roll(C.side.attacker, C.side.defender) else C.side.attacker
+        local side = if hero and hero:mastery(id) >= C.mastery.advanced
+            then G.roll(C.side.attacker, C.side.defender) else C.side.attacker
         if attempt(members(battle, side, id), at) then return true end
         return hero ~= nil and hero:mastery(id) >= C.mastery.advanced and attempt(members(battle, 1 - side, id), at)
     end

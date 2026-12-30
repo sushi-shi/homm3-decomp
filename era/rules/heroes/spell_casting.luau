@@ -20,12 +20,14 @@ end
 -- Quicksand gains the pits of a second rank: that of an Expert on ground that
 -- strengthens Earth, that of an Advanced caster with any Earth Magic.
 local pits = table.freeze({4, 4, 6, 8})
+-- The places in that list, one more than the rank of `C.mastery`.
+local untrained, advanced, expert = 1, 3, 4
 local function quicksand(e: E.SpellNumber): number
     local hero, battle = e.hero, W.game.battle
     if not hero then return 0 end
     local ground = if battle then battle.ground else C.ground.invalid
-    if ground == C.ground.rocklands or ground == C.ground.magicPlains then return pits[4] end
-    return pits[if hero:skill(C.skill.schoolOfEarthMagic) > C.mastery.none then 3 else 1]
+    if ground == C.ground.rocklands or ground == C.ground.magicPlains then return pits[expert] end
+    return pits[if hero:skill(C.skill.schoolOfEarthMagic) > C.mastery.none then advanced else untrained]
 end
 
 local function quantity(e: E.SpellNumber, r: E.SpellNumberResult)
@@ -134,7 +136,7 @@ local function manaArrow(e: E.Aiming, r: E.AimingResult)
         or W.game.network then return end
     local rank = battle:mastery(side, spell.magicBolt, target)
     if rank < C.mastery.none then return end
-    local learned, power = 0, math.max(1, hero:primary(C.primary.power))
+    local learned, power = C.mastery.none, math.max(1, hero:primary(C.primary.power))
     for id = C.skill.schoolOfFireMagic, C.skill.schoolOfEarthMagic do learned = math.max(learned, hero:skill(id)) end
     local hit = G.measure("power", hero.mana, {rank = learned, level = power})
     if hero.specialty == C.specialty.spell and hero.specialtySubject == spell.magicBolt then hit += hit * hero.level // 20 end

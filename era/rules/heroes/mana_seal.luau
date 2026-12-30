@@ -21,7 +21,7 @@ end
 
 local function lock(hero: W.Hero, rival: W.Hero, first: W.Hero, second: W.Hero)
     local rank, mana = hero:skill(mysticism), rival.mana
-    if rank < 1 or mana <= 0 then return end
+    if rank < C.mastery.basic or mana <= 0 then return end
     local points = mana - G.measure("power", mana, {rank = rank, high = mana})
     if points <= 0 then return end
     tell(first, second, T.mana_seal.sealed({hero = hero.name, mana = points, rival = rival.name}),

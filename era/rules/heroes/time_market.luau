@@ -24,7 +24,7 @@ local window = table.freeze({market = 233})
 export type Control = number
 local control = table.freeze({
     shaman = 1, speech = 2, acceptText = 3, stopText = 4, iconMark = 5, nameMark = 6, acceptBox = 9,
-    firstIcon = 10, lastIcon = 19, firstName = 20, lastName = 29, stopBox = 39, stop = 30721, accept = 30722,
+    firstIcon = 10, lastIcon = 19, firstName = 20, lastName = 29, stopBox = 39,
 })
 
 local onwards, stop, done = "Continue", "Stop", "Done"
@@ -190,7 +190,7 @@ local function open(hero: W.Hero): boolean
     local known = table.clone(hero.skillOrder)
     table.sort(known)
     ui:sound("Warlock Bank 01.wav")
-    local w = if #known <= places then ui:layout("ss_popup.txt", 233, false) else nil
+    local w = if #known <= places then ui:layout("ss_popup.txt", window.market, false) else nil
     local chosen = if w then counter(w, hero, known) else plain(hero, known)
     if w then w:close() end
     ui:refresh()

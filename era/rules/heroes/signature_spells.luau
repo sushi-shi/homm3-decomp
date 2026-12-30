@@ -16,7 +16,8 @@ export type Bonus = {kind: "commander", mask: number}
     | {kind: "flight"}
 
 -- The talents of a Commander that a specialty teaches, by their bits in
--- `Commanders.talent`: shooting, stare and flight.
+-- `Commanders.talent`: shooting, stare and flight. That module requires this
+-- one, so the bits are numbers here.
 local gifts = table.freeze({shoot = 2 ^ 4, stare = 2 ^ 12, fly = 2 ^ 14})
 
 -- The battle and the hero sheet use the same bonus of a specialty.
@@ -93,7 +94,7 @@ local function cast(battle: W.Battle, side: C.Side, bonus: {read spell: C.Spell,
 end
 
 local function open(e: E.BattleStarted, _: E.BattleStartedResult)
-    local battle, delta: {[C.Side]: number} = e.battle, {[0] = 0, 0}
+    local battle, delta: {[C.Side]: number} = e.battle, {[C.side.attacker] = 0, 0}
     for side: C.Side = C.side.attacker, C.side.defender do
         local hero = battle:hero(side)
         if not hero then continue end

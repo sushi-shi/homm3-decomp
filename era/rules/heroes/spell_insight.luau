@@ -84,7 +84,9 @@ end
 -- next one brings.
 local function forecast(e: E.TurnStarted, _: E.TurnStartedResult)
     local player = e.player
-    if not player or not player.human or W.game.weekday ~= C.weekday.tuesday or not G.provider("calendar") then return end
+    if not player or not player.human or W.game.weekday ~= C.weekday.tuesday or not G.provider("calendar") then
+        return
+    end
     for _, hero in ipairs(player.heroes) do
         local rank = hero:skill(C.skill.mysticism)
         if rank > C.mastery.none then

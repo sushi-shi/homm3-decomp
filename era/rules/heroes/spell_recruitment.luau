@@ -12,7 +12,7 @@ local spell, skill = C.spell, C.skill
 local called = State.hero("summon_elementals.week")
 
 local function allow(_: E.Configuring, _r: E.ConfiguringResult)
-    for id = C.spell.summonFireElemental, C.spell.summonAirElemental do
+    for id = spell.summonFireElemental, spell.summonAirElemental do
         local one = W.game:spell(id)
         if one then one.adventure = true end
     end
