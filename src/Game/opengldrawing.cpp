@@ -284,7 +284,12 @@ public:
     TShaderDrawing(const TOpenGlFunctions& gl, const TOpenGlShaderTexts& texts,
                    const std::string& shaderVersion, i32 version, i32 width, i32 height);
     virtual ~TShaderDrawing();
-    bool Works() { return m_programs[FindProgram(OPENGL_SHADER_PLAIN, 0)].name != 0; }
+    // The index first: FindProgram adds the program, which moves the list.
+    bool Works()
+    {
+        const size_t plain = FindProgram(OPENGL_SHADER_PLAIN, 0);
+        return m_programs[plain].name != 0;
+    }
     virtual void Draw(const TOpenGlFrame& frame);
 
 private:

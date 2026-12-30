@@ -366,7 +366,7 @@ def wine_environment(prefix, extra=None):
     runtime.mkdir(mode=0o700, exist_ok=True)
     env.update({
         "WINEPREFIX": str(prefix),
-        "WINEDEBUG": "-all",
+        "WINEDEBUG": os.environ.get("HOMM3_TEST_WINEDEBUG", "-all"),
         "WINEDLLOVERRIDES": DLL_OVERRIDES,
         # No sound server: an address that leads nowhere, and a private
         # runtime folder without the session's sockets.
