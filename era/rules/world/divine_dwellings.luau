@@ -10,7 +10,7 @@ local W = require("../api/world")
 local State = require("../api/state")
 
 local game, ui, O, U = W.game, W.ui, C.object, C.creature
-local firstHome, homes = C.dwelling.supremeArchangel, 9
+local firstHome, homes = C.dwelling.supremeArchangel, C.faction.count
 -- The town offers the creature beside the best one of each faction.
 local neighbors = {
     U.archangel, U.goldDragon, U.titan, U.archDevil, U.ghostDragon, U.blackDragon, U.ancientBehemoth, U.chaosHydra,

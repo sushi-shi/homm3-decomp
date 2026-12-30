@@ -11,7 +11,7 @@ export type Rates = {read army: number, read garrison: number, read base: number
 
 -- Difficulty zero is the normal preset. One row below it disables
 -- computer drills while leaving human battles unchanged.
-local function preset(difficulty: C.Difficulty): Rates
+local function preset(difficulty: C.Amount): Rates
     if difficulty < 0 then return {army = 0, garrison = 0, base = 0, human = 100} end
     if difficulty == 0 then return {army = 100, garrison = 10, base = 50, human = 100} end
     return {army = (difficulty + 1) * 100, garrison = difficulty * 25, base = difficulty * 100, human = 100}

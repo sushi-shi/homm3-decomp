@@ -350,7 +350,7 @@ local function surround(e: E.HeroFights, _: E.HeroFightsResult)
     local groups = if total % 3 == 0 then 3 elseif total % 2 == 0 then 2 else 1
     for slot = 1, 7 do
         e.foe:set(slot,
-            if slot <= groups then enemy else 0, -- bare number: an empty place, whatever the creature is
+            if slot <= groups then enemy else 0, -- an empty place, whatever the creature is
             if slot <= groups then total // groups else 0)
     end
 end

@@ -279,7 +279,7 @@ local gains: {Gain} = {
 -- Spells that the creature casts at some odds, and creatures that join it.
 type Entry = number
 local entry = table.freeze({caption = 1, story = 2, picture = 3})
-local casts: {[string]: {number}} = {
+local casts: {[string]: {Phrase}} = {
     c = {phrase.castWithBlow, phrase.castWithBlowStory, picture.castWithBlow},
     p = {phrase.expertCastBefore, phrase.expertCastBeforeStory, picture.castBefore},
     J = {phrase.advancedCastBefore, phrase.castBeforeStory, picture.castBefore},
@@ -288,7 +288,7 @@ local casts: {[string]: {number}} = {
     K = {phrase.advancedCastAfter, phrase.castAfterStory, picture.castAfter},
     k = {phrase.basicCastAfter, phrase.castAfterStory, picture.castAfter},
 }
-local summons: {[string]: {number}} = {
+local summons: {[string]: {Phrase}} = {
     U = {phrase.summonOften, phrase.summonOftenStory, picture.summonOften},
     u = {phrase.summonOnce, phrase.summonOnceStory, picture.summonOnce},
     l = {phrase.summonClones, phrase.summonClonesStory, picture.summonClones}
@@ -298,7 +298,7 @@ local summons: {[string]: {number}} = {
 -- them, where there are such.
 type WardEntry = number
 local wardEntry = table.freeze({caption = 1, helpful = 2, story = 3, picture = 4})
-local wards: {[string]: {number}} = {
+local wards: {[string]: {Phrase}} = {
     ["6"] = {phrase.levelOneWard, phrase.withHelpful, phrase.levelOneWardStory, picture.levelOneWard},
     ["1"] = {phrase.levelOneWard, phrase.withoutHelpful, phrase.levelOneHostileWardStory, picture.levelOneWard},
     ["7"] = {phrase.levelTwoWard, phrase.withHelpful, phrase.levelTwoWardStory, picture.levelTwoWard},

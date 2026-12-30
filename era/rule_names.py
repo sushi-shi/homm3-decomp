@@ -1,9 +1,9 @@
 """Find the numbers of the rules that name something and have no name.
 
-A number that counts or measures stays a number. One that stands for a spell,
-the side of a battle or nobody at all takes its name, see era/AUTHORING.md.
-What a number is follows from where it comes from and where it goes, never
-from how small it is.
+A number that counts or measures stays a number. One that stands for a spell or
+the side of a battle takes its name, see era/AUTHORING.md. What a number is
+follows from where it comes from and where it goes. Where a name would make the
+line no easier to read the number stays as well, see `Rules.plain`.
 
     python3 era/rule_names.py constants [NUMBER ...]   names and bare uses of each value
     python3 era/rule_names.py tables [DOMAIN ...]      the tables of names, repeated and unused ones
@@ -42,6 +42,8 @@ ROOT = HERE.parent
 MARK = "-- bare number: "
 # What a number that wants a name can be. The check refuses the first two.
 DUE = ("due", "unnamed", "likely", "several", "depends")
+# A loop or a roll up to here is short: the sides, the colors, a skill's ranks.
+SHORT = 16
 
 
 @dataclass
@@ -53,7 +55,7 @@ class Finding:
                         #   likely    amounts go to the same place
                         #   several   names of several domains do
                         #   depends   the domain follows from another number
-                        # or "kept", "amount", "definition" or "open"
+                        # or "plain", "kept", "amount", "definition" or "open"
     domain: str
     names: list         # to write in its place, the best one first
     line: int
@@ -70,6 +72,15 @@ class Rules:
         self.lines = {name: file.source.split("\n") for name, file in self.reader.modules.items()}
         self.marks = {name: self._marks(file) for name, file in self.reader.modules.items()}
         self.used = set()
+        # The numbers that a table beside `type Path = number` defines. Where
+        # such a name goes says nothing about its own number.
+        self.defined = {}
+        for name, file in self.reader.modules.items():
+            for kind in file.domains.values():
+                table = flow.shape(file.scope.get(kind.table, flow.Value()))
+                for one in map(flow.shape, table.fields.values() if isinstance(table, flow.Table) else ()):
+                    if isinstance(one, flow.Number) and one.site is not None and one.site.module == name:
+                        self.defined[name, one.site.at] = kind
 
     @staticmethod
     def _marks(file):
@@ -90,14 +101,16 @@ class Rules:
         line = file.line(site.at)
         found = Finding(site, "open", "", [], line, site.at - file.source.rfind("\n", 0, site.at),
                         self.lines[site.module][line - 1].strip())
+        if (site.module, site.at) in self.defined:
+            found.state, found.domain = "definition", label(self.defined[site.module, site.at])
+            return found
         kinds = site.found()
         # An amount whose few names do not meet this number leaves the word to others.
         named = [k for k in kinds if isinstance(k, By) or not k.measure or k.called(site.value)]
         kinds = named or kinds[:1]
         # What a mod declares is meant more closely than what the interface says.
         close = [k for k in kinds if isinstance(k, Domain) and k.origin in self.reader.modules]
-        defined = next((k for k in close if k.origin == site.module and site.how == "field" and site.name in k.names), None)
-        kinds = [defined] if defined else close if len(close) == 1 else kinds
+        kinds = close if len(close) == 1 else kinds
         found.domain = " or ".join(sorted(label(kind) for kind in kinds))
         value = site.value if isinstance(site.value, int) else None
         if not kinds:
@@ -117,11 +130,9 @@ class Rules:
         else:
             kind = kinds[0]
             found.names = self.names(site, kind, value)
-            if kind.origin == site.module and site.how == "field" and site.name in kind.names:
-                found.state = "definition"
-            elif kind.measure and not found.names:
+            if kind.measure and not found.names:
                 found.state = "amount"
-            elif kind.open and site.how in ("constant", "field"):
+            elif kind.open and (site.how in ("constant", "field", "named") or site.place == "named"):
                 found.state = "definition"
             elif kind.open and not found.names:
                 found.state = "unnamed"
@@ -130,10 +141,49 @@ class Rules:
                 found.state = "likely"
             else:
                 found.state = "due" if found.names else "unnamed"
-        if found.state in DUE and line in self.marks[site.module]:
+        if found.state in ("due", "unnamed") and self.plain(site, kinds, value):
+            found.state = "plain"
+        elif found.state in DUE and line in self.marks[site.module]:
             found.state = "kept"
             self.used.add((site.module, line))
         return found
+
+    def plain(self, site, kinds, value):
+        """What stands in the place of a name and reads as well without it."""
+        how, place = site.how, site.place
+        # `x < 0`, whatever x counts.
+        if how == "limit" and value == 0:
+            return "sign"
+        # `for side = 0, 1`, or a roll among the same few.
+        if (how in ("loop first", "loop last") or place == "roll") and 0 <= value <= SHORT:
+            return "loop"
+        # A yes or no that is kept as a number.
+        if value in (0, 1) and all(kind is domains.FLAG for kind in kinds):
+            return "flag"
+        # The first row of a list, the first column, one answer or the other.
+        if value in (0, 1) and all(kind.open or kind is domains.ROW for kind in kinds) or (
+                value == 2 and kinds == [domains.ANSWER]):
+            return "first"
+        # `{0, 1, 2, 3}` counts what it lists.
+        if place == "count":
+            return "count"
+        # `[0] = "None", "Basic"` counts the rest of the list as well.
+        if place == "head" and value == 0:
+            return "head"
+        nothing = all(not kind.called(value) or any(call in flow.NOTHING for call in kind.called(value)) for kind in kinds)
+        # Zero where the names say none, no or not yet as well.
+        if value == 0 and nothing:
+            return "none"
+        # `x < 1` is the same test for a whole number.
+        if value == 1 and how == "limit" and all(
+                not kind.called(0) or any(call in flow.NOTHING for call in kind.called(0)) for kind in kinds):
+            return "none"
+        # What a function answers without an answer, `or -1`, the start of a
+        # variable that gets its value later, a list that is filled later.
+        if value in (0, -1) and (place in ("answer", "filler") or how == "named" and site.name in
+                                 self.reader.modules[site.module].changed):
+            return "nothing yet"
+        return ""
 
     def names(self, site, kind, value):
         """How the rule writes the names of a number, the best one first."""
@@ -180,7 +230,7 @@ class Rules:
                 whole = whole or f"{name}.{kind.table}"
         if whole:
             return whole
-        return f"C.{kind.table}" if kind.name in domains.domains else f"{kind.origin}.{kind.table}"
+        return f"C.{kind.table}" if domains.domains.get(kind.name) is kind else f"{kind.origin}.{kind.table}"
 
 
 def label(kind):
@@ -431,7 +481,7 @@ def literals(rules, options):
         found = [f for f in found if any(f.site.module.startswith(w) for w in options.what)]
     states = Counter(f.state for f in found)
     print(f"{len(found)} numbers: " + ", ".join(f"{states[s]} {s}" for s in
-          (*DUE, "open", "kept", "definition", "amount") if states[s]))
+          (*DUE, "open", "plain", "kept", "definition", "amount") if states[s]))
     kinds = Counter((f.state, f.domain) for f in found if f.state in DUE)
     for (state, domain), n in kinds.most_common(10000 if options.all else 40):
         print(f"{n:6} {state:8} {domain}")
@@ -476,10 +526,11 @@ def names(rules, target):
 
 
 def fix(rules, options, paths):
-    """Write the names that are beyond doubt."""
+    """Write the names that are beyond doubt. What a zero means, only a reader
+    can tell: the attacker, a Pikeman or nothing at all."""
     edits = defaultdict(list)
     for one in rules.findings():
-        if one.state == "due" and "/" not in one.names[0]:
+        if one.state == "due" and one.site.value != 0 and "/" not in one.names[0]:
             edits[one.site.module].append(one)
     total = 0
     for module, found in sorted(edits.items()):

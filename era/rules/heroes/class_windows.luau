@@ -103,10 +103,11 @@ local function points(hero: W.Hero)
         end
     end
     write(w, pointsItem.bonuses, text.careerBonuses({
-        master = my.thresholds[2], grandmaster = my.thresholds[3],
-        warriorPoints = shares[0], magePoints = shares[1], adventurerPoints = shares[2],
-        warriorMastery = shares[3], mageMastery = shares[4], adventurerMastery = shares[5],
-        levels = shares[6], badge = shares[8],
+        master = my.thresholds[A.threshold.master], grandmaster = my.thresholds[A.threshold.grandmaster],
+        warriorPoints = shares[A.share.warriorPoints], magePoints = shares[A.share.magePoints],
+        adventurerPoints = shares[A.share.explorerPoints], warriorMastery = shares[A.share.warriorMastery],
+        mageMastery = shares[A.share.mageMastery], adventurerMastery = shares[A.share.explorerMastery],
+        levels = shares[A.share.levels], badge = shares[A.share.badge],
     }))
     read(w)
 end

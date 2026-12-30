@@ -294,11 +294,22 @@ end
 return table.freeze({path = path, title = title})
 ```
 
-The packer follows every number to where it goes and names each one that
-stands bare in such a place. It judges by the place, not by the number: 0 and
--1 have names too. The type `C.Amount` tells it that a number measures
-something after all, for instance in a table whose rows mean different things.
-If a single number has to stay bare, say why, in the line or above it:
+The packer follows every number to where it goes and refuses one that stands bare
+in the place of a name, such as `hero:skill(10)` or `stack.side == 1`. It passes
+the numbers that read as well without one:
+
+* zero where it says none, unset or not learned: `rank == 0`, `kept:set(hero, 0)`,
+* a test of the sign, `x < 0`, and `x < 1` for a rank,
+* the 0 or -1 that a function or a choice answers for nothing, `return -1`, `or -1`,
+  and the one that a variable or a record starts with,
+* a short loop and a roll over all of a kind, `for side = 0, 1`, `G.roll(0, 6)`,
+* a yes or no that is kept as 1 and 0, the first row, column or answer,
+* a list that counts from zero, `{[0] = "None", "Basic", "Advanced"}`.
+
+Zero is the name of a thing as well, and then it wants that name:
+`stack.side == C.side.attacker`. The type `C.Amount` tells the packer that a number
+measures something after all, for instance in a table whose rows mean different
+things. If a single number has to stay bare, say why, in the line or above it:
 
 ```luau
 local shape = 3 -- bare number: the picture file counts from there

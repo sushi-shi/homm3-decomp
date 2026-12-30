@@ -172,7 +172,8 @@ local function outline(name: string, chosen: A.Path, level: C.Mastery, info: Tal
     for i = 0, 2 do
         summary ..= pathName[bit32.lshift(1, i)] .. " " .. tostring(info.points[i]) .. "  "
     end
-    return summary .. "\nMaster " .. tostring(info.thresholds[2]) .. "   Grandmaster " .. tostring(info.thresholds[3])
+    return summary .. "\nMaster " .. tostring(info.thresholds[threshold.master])
+        .. "   Grandmaster " .. tostring(info.thresholds[threshold.grandmaster])
 end
 
 -- The class of a hero with the skills, the items and the officer of this

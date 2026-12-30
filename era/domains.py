@@ -668,7 +668,7 @@ _subtypes = {
     "pyramid": LANDMARK, "treasureChest": CHEST, "shrine1": SHRINE,
     "resource": RESOURCE, "warehouse": RESOURCE, "artifact": ITEM,
     "monster": CREATURE, "borderGuard": KEY_COLOR, "keymastersTent": KEY_COLOR,
-    "borderGate": KEY_COLOR, "town": FACTION, "hero": HERO, "prison": HERO, "spellScroll": SPELL}
+    "borderGate": KEY_COLOR, "town": FACTION, "hero": HERO, "prison": HERO}
 ABOUT_OBJECT = By("kind", _subtypes, SUBTYPE, OBJECT)
 ABOUT_SITE = By("site", _subtypes, SUBTYPE, OBJECT)
 # A place of an army with a count of 0 is empty, whatever the creature is.

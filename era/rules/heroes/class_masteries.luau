@@ -452,7 +452,8 @@ end
 local function turn(e: E.StackReady, _: E.StackReadyResult)
     local battle, water, earth = e.battle, Field.inBattle[spell.summonWaterElemental], Field.inBattle[spell.summonEarthElemental]
     if battle.quick or not e.stack.hero then return end
-    if not (water:on(0) or water:on(1) or earth:on(0) or earth:on(1)) then return end
+    local attacker, defender = C.side.attacker, C.side.defender
+    if not (water:on(attacker) or water:on(defender) or earth:on(attacker) or earth:on(defender)) then return end
     for side = 0, 1 do
         local wet: C.Flag, stony: C.Flag = 0, 0
         for _, stack in ipairs(battle:stacks(side)) do

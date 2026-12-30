@@ -120,7 +120,7 @@ end
 --     30720 to 30723  leave twice, buy twice
 export type Control = number
 local control = table.freeze({
-    room = 0, upgrade = 1, name = 4, border = 7, level = 10, sign = 13, lastSign = 15,
+    room = 0, upgrade = 1, secondUpgrade = 2, thirdUpgrade = 3, name = 4, border = 7, level = 10, sign = 13, lastSign = 15,
     ballista = 23, ammoCart = 24, firstAidTent = 25, allMachines = 26, otherWorkshop = 27, exit = 28,
     firstDetail = 37, needs = 40, chosenUpgrade = 41, chosenName = 42, chosenBorder = 43, cost = 44, lesson = 45,
     chosenLevel = 48, notice = 49,
@@ -171,7 +171,9 @@ local function furnish(w: World.Window, shop: Artisan)
     write(w, control.exit, text.exit())
     if shop == artisan.enchanter then
         part(w, control.room, function(item) item.picture = "dl_wm_1.pcx" end)
-        for _, number in ipairs({1, 2, 3, control.chosenUpgrade}) do draw(w, number, 0, "wm_ench.def") end
+        for _, number in ipairs({control.upgrade, control.secondUpgrade, control.thirdUpgrade, control.chosenUpgrade}) do
+            draw(w, number, 0, "wm_ench.def")
+        end
         draw(w, control.allMachinesPage, 0, "enchant.def")
         draw(w, control.otherWorkshopPage, 0, "upgrsmth.def")
         for number = control.buy, control.buyToo do draw(w, number, 0, "enchmage.def") end

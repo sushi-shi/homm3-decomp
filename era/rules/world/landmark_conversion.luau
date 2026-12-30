@@ -11,17 +11,17 @@ local O, bank, dwelling, landmark, terrain = C.object, C.bank, C.dwelling, C.lan
 local creatureBank, creatureGenerator1, pyramid, treasureChest = O.creatureBank, O.creatureGenerator1, O.pyramid,
     O.treasureChest
 local any = terrain.none
-local every = -1 -- the subtype of a source that takes all objects of its kind
+local every = C.subtype.any -- the subtype of a source that takes all objects of its kind
 
-type Source = {object: C.Object, subtype: number, percent: C.Amount}
+type Source = {object: C.Object, subtype: C.Subtype, percent: C.Amount}
 type Footprint = "single" | "left" | "right" | "both" | "dreams" | "academy"
 -- The closed ground that a site needs.
 type Wall = number
 local wall = table.freeze({none = 0, behind = 1, beside = 2})
-type Site = {feature: string, object: C.Object, subtype: number, footprint: Footprint, terrain: C.Terrain, wall: Wall}
+type Site = {feature: string, object: C.Object, subtype: C.Subtype, footprint: Footprint, terrain: C.Terrain, wall: Wall}
 type Pass = {sources: {Source}, sites: {Site}, afterGeneration: boolean?}
 
-local function from(object: C.Object, subtype: number, percent: C.Amount): Source
+local function from(object: C.Object, subtype: C.Subtype, percent: C.Amount): Source
     return {object = object, subtype = subtype, percent = percent}
 end
 
@@ -33,7 +33,7 @@ end
 --   single     left      right      both
 --     #        # #        # #      # # #
 --     E          E        E          E      J . E
-local function site(feature: string, object: C.Object, subtype: number, footprint: Footprint,
+local function site(feature: string, object: C.Object, subtype: C.Subtype, footprint: Footprint,
                     terrain: C.Terrain, wall: Wall): Site
     return {
         feature = feature, object = object, subtype = subtype, footprint = footprint,

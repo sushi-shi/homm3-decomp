@@ -62,9 +62,9 @@ local function dig(_: E.DayStarted, _: E.DayStartedResult)
     for _, mine in ipairs(mines) do
         if not mine.owner then continue end
         local days = ore:get(mine)
-        if days > 1 then
+        if days > seam.lastDay then
             ore:set(mine, days - 1)
-        elseif days == 1 then
+        elseif days == seam.lastDay then
             ore:set(mine, seam.dry)
             mine:close()
         end

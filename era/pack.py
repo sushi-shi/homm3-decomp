@@ -20,9 +20,9 @@ ID = re.compile(r"[a-z][a-zA-Z_0-9]{0,31}")
 FILE = re.compile(r"[a-z][a-z_0-9]{0,63}")
 MAX_SOURCE = 1024 * 1024
 PRESETS = ("Era", "WoG", "AdvancedClasses")
-# Whether a bare number in place of a name stops the build. Until all rules
-# have their names it only says how many are left.
-REFUSE = False
+# A bare number in place of a name stops the build. Without this it only says
+# how many there are.
+REFUSE = True
 # These are ordinary source modules bundled once, even with multiple add-ons.
 LIBRARIES = ("artifacts", "career", "combat", "hex", "numbers", "options", "origins", "site", "state", "towns")
 # So is the generated catalog, for the functions of its parts.

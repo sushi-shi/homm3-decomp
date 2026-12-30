@@ -47,7 +47,8 @@ end
 -- Level and skills count, without what artifacts add, so that heroes in a
 -- tavern compare with those on the map.
 function Ranks.score(hero: W.Hero): number
-    local attack, defense, power, knowledge = hero:base(0), hero:base(1), hero:base(2), hero:base(3)
+    local attack, defense = hero:base(C.primary.attack), hero:base(C.primary.defense)
+    local power, knowledge = hero:base(C.primary.power), hero:base(C.primary.knowledge)
     return math.clamp(hero.level * 6 * Ranks.specialty(hero) + (attack + defense) * 150 + (power + knowledge) * 100
         - math.max(0, knowledge - 18) * 50, 0, 2147483647)
 end

@@ -76,6 +76,9 @@ class Site:
     end: int
     value: object
     how: str = ""                                    # what the rule does with it
+    place: str = ""                                  # and where: "answer" of a function or of a choice, a "roll",
+                                                     # "filler" of a list or a record without content, "head" of a
+                                                     # list that counts from 0, "count" 1, 2, 3 or a "named" list
     cells: list = field(default_factory=list)
     beside: list = field(default_factory=list)       # the other side of a calculation
     mates: list = field(default_factory=list)        # what stands in the same call or table
@@ -94,8 +97,7 @@ class Site:
             names = [k for k in out if k not in AMOUNTS]
             self.doubt = MEASURE in out and bool(names)
             sure = [k for k in names if isinstance(k, Domain)]
-            near = [c for cell in self.cells for c in cell.after + cell.same]
-            if sure and self.value == 0 and any(c.saved for one in near for c in (one, *one.after)):
+            if sure and self.value == 0 and self.kept():
                 # Zero is what nobody has written, whatever the domain calls it.
                 sure = [k if any(call in NOTHING for call in k.called(0)) else domains.SAVED for k in sure[:1]]
             if sure:
@@ -112,6 +114,18 @@ class Site:
             self.doubt = True
             return list(names)
         return next(([k] for k in AMOUNTS if k in weak or k in beside), [])
+
+    def kept(self):
+        """Whether it goes to a number that is saved with the game, or meets one
+        that comes from there."""
+        near = [c for cell in self.cells for c in cell.after + cell.same]
+        if any(c.saved for one in near for c in (one, *one.after)):
+            return True
+        for _ in range(4):
+            near = [c for one in near if one.known is None for c in one.before]
+            if any(c.saved for c in near):
+                return True
+        return False
 
     def settled(self, names):
         """A subject beside a specialty that is written out, or the like."""
@@ -388,6 +402,24 @@ def _size(node):
     return 0
 
 
+def plain_number(node):
+    """What a written number says, a cast one as well."""
+    while node.kind in ("group", "cast"):
+        node = node.of
+    if node.kind == "unary" and node.sign == "-":
+        inside = plain_number(node.of)
+        return None if inside is None else -inside
+    return node.value if node.kind == "number" else None
+
+
+def blank(node):
+    """Whether a record or a list has nothing in it yet: 0, -1, false, "" and
+    tables of these."""
+    if node.kind == "table":
+        return all(blank(one.value) for one in node.fields)
+    return plain_number(node) in (0, -1) or node.kind == "nil" or node.kind in ("text", "flag") and not node.value
+
+
 def assigned(node, found):
     """The names and fields that something is assigned to."""
     if isinstance(node, list):
@@ -567,9 +599,9 @@ class Reader:
         if name not in file.known:
             file.known[name] = made = Unknown()
             made.now = self.type(alias.type, Scope(None, file, {}))
-            if isinstance(shape(made), Saved):
+            if isinstance(shape(made), (Saved, Number)):
                 del file.known[name]
-                return made
+                return shape(made)
         return file.known[name]
 
     # ------------------------------------------------------ statements
@@ -608,7 +640,7 @@ class Reader:
             self.inside(one.other, scope, results)
 
     def on_count(self, one, scope, results):
-        name = Number(self.type(one.name.type, scope).cell if one.name.type is not None else None)
+        name = Number(shape(self.type(one.name.type, scope)).cell if one.name.type is not None else None)
         for part, how in ((one.first, "first"), (one.last, "last")):
             value = shape(self.value(part, scope, "loop " + how))
             if isinstance(value, Number):
@@ -708,6 +740,7 @@ class Reader:
     def on_return(self, one, scope, results):
         for value, result in zip(self.many(one.values, scope, len(results)), results):
             flow(value, result)
+        self.stands(one.values, scope, "answer")
 
     def on_perform(self, one, scope, results):
         self.value(one.call, scope)
@@ -775,7 +808,9 @@ class Reader:
             self.facts.append(self.learned(node.test, scope))
             then = self.value(node.then, scope, how, call)
             self.facts.pop()
-            return self.either([then, self.value(node.other, scope, how, call)])
+            other = self.value(node.other, scope, how, call)
+            self.stands([node.then, node.other], scope, "answer")
+            return self.either([then, other])
         if kind == "unary":
             return self.unary(node, scope, how, call)
         if kind == "binary":
@@ -784,6 +819,15 @@ class Reader:
             for part in node.parts:
                 self.value(part, scope)
         return Value()
+
+    def stands(self, nodes, scope, place):
+        """Tells the numbers among some expressions where they stand."""
+        for node in nodes:
+            while node.kind in ("group", "cast"):
+                node = node.of
+            site = self.sites.get((scope.file.name, node.at)) if node.kind in ("number", "unary") else None
+            if site is not None:
+                site.place = place
 
     def written(self, node, value, at, scope, how, call=""):
         key = scope.file.name, at
@@ -962,7 +1006,22 @@ class Reader:
                 else:
                     self.put(made, key, value)
         self.meet([*made.fields.values(), *made.listed])
+        self.lay(node, scope, fixed)
         return made
+
+    def lay(self, node, scope, fixed):
+        """What a constructor as a whole says about the numbers in it."""
+        listed = [one.value for one in node.fields if one.kind == "listed"]
+        keyed = [one for one in node.fields if one.kind not in ("named", "listed")]
+        numbers = [plain_number(v) for v in listed]
+        if listed:
+            self.stands([one.key for one in keyed], scope, "head")
+            if None not in numbers and fixed:
+                self.stands(listed, scope, "named")
+            if len(numbers) > 3 and None not in numbers and all(b == a + 1 for a, b in zip(numbers, numbers[1:])):
+                self.stands(listed, scope, "count")
+        if len(node.fields) > 1 and blank(node):
+            self.stands([one.value for one in node.fields], scope, "filler")
 
     @staticmethod
     def put(table, key, value):
@@ -1011,7 +1070,9 @@ class Reader:
             self.facts.pop()
             return right
         if sign == "or":
-            return self.either([self.value(node.left, scope, how, call), self.value(node.right, scope, how, call)])
+            made = self.either([self.value(node.left, scope, how, call), self.value(node.right, scope, how, call)])
+            self.stands([node.right], scope, "answer")
+            return made
         if sign in ("==", "~=", "<", ">", "<=", ">="):
             how = "compared" if sign in ("==", "~=") else "limit"
             left, right = shape(self.value(node.left, scope, how)), shape(self.value(node.right, scope, how))
@@ -1134,6 +1195,9 @@ class Reader:
             return self.library(of.builtin, node, scope)
         args = [self.value(a, scope, "argument") for a in node.args]
         self.meet(args)
+        unused = [a for a in node.args if plain_number(a) == 0]
+        if len(unused) > 2:
+            self.stands(unused, scope, "filler")
         if isinstance(callee, luau.Node) and callee.kind == "field" and callee.method:
             args.insert(0, self.value(callee.of, scope))
         if isinstance(of, Unknown):
@@ -1225,6 +1289,7 @@ class Reader:
                 return [Number(Cell(MEASURE))]
             elif call == "roll":
                 # A roll among names is a name again: `G.roll(0, 6)` a resource.
+                self.stands(node.args, scope, "roll")
                 made = Number()
                 Cell(DRAWN).to(made.cell)
                 for arg in args:

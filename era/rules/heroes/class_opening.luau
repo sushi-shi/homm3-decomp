@@ -587,7 +587,7 @@ local function announce(battle: W.Battle)
     if battle.quick then return end
     for side = 0, 1 do
         local hero, id = battle:hero(side), kept.foreseen:get(side)
-        local spell = if id > 0 then game:spell(id) else nil -- bare number: 0 is no vision
+        local spell = if id > 0 then game:spell(id) else nil -- 0 is no vision
         if hero and spell and hero.owner and hero.owner.human then
             ui:message(T.advanced_classes.magic.vision({
                 hero = hero.name, spell = spell.name, bonus = kept.foresight:get(side),

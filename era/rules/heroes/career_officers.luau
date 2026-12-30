@@ -129,7 +129,7 @@ local function profile(hero: W.Hero, c: Commanders.Commander): Records.Officer
     local inherited = Careers.former:get(hero)
     local r: Profile = {
         maximum = 0, master = false, traits = {[0] = 0, 0, 0, 0, 0, 0, 0, 0}, constant = 0, dwarf = 0,
-        golem = 0, spell = 0, -- bare number: a filler, measure writes the spell first
+        golem = 0, spell = 0, -- `measure` writes the spell first
     }
     measure({
         leader = {commander = path, kills = kills, hero = hero.id, level = hero.level, worn = equipped(hero)},

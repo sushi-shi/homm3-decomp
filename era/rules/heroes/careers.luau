@@ -12,7 +12,7 @@ export type Row = {State.Saved<W.Hero>}
 
 -- What a hero raises with Necromancy by choice, none for the usual creature.
 export type Raised = number
-local raised = table.freeze({none = 0, zombie = 1, wight = 2, vampire = 3, lich = 4, blackKnight = 5})
+local raised = table.freeze({none = 0, walkingDead = 1, wight = 2, vampire = 3, lich = 4, blackKnight = 5})
 
 -- How far a secondary skill has come beyond Expert.
 export type Promotion = number
@@ -71,7 +71,7 @@ end
 local function dismissOfficer(hero: W.Hero)
     for _, field in ipairs({officer, credits, former, second, officerSpell, ancientTotal, opals}) do field:set(hero, 0) end
     for i = 0, 7 do ancient[i]:set(hero, 0) end
-    for i = 0, 69 do officerBook[i]:set(hero, 0) end
+    for i = 0, C.spell.lastCombatSpell do officerBook[i]:set(hero, 0) end
 end
 
 -- The spell of the old faction was free. One that was bought stays.

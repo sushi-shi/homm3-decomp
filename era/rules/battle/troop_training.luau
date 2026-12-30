@@ -11,7 +11,7 @@ local c = C.creature
 
 -- The ranks of troops by the names that the player reads. There is none where
 -- nobody has ranks.
-export type Grade = number
+export type Grade = C.Amount
 local grade = table.freeze({
     none = -1, basic = 0, novice = 1, trained = 2, skilled = 3, proven = 4, veteran = 5, adept = 6, expert = 7, elite = 8,
     master = 9, ace = 10,

@@ -62,7 +62,7 @@ end
 local function power(hero: W.Hero, foresight: Records.Foresight?): Records.SpellPower
     return {
         mana = hero.mana, maximum = hero.maxMana, arrows = math.clamp(Careers.arrowWins:get(hero), 0, 1000),
-        -- bare number: 0 foretells no spell
+        -- 0 foretells no spell
         rings = math.clamp(Careers.ringWins:get(hero), 0, 1000), foresight = foresight or {spell = 0, power = 0},
     }
 end

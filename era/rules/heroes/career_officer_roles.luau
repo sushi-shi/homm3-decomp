@@ -85,15 +85,15 @@ local details: {[Records.Role]: string} = {
     [role.ancient] = "Has no limit of credits and keeps the mastery of its former class.\nEach credit: +2% of a trait that is drawn.\nAbove 100 credits: +4%.",
 }
 local passives: {[Records.Passive]: string} = {
-    [0] = "Paladin - experience",
-    [1] = "Hierophant - tent healing",
-    [2] = "Temple Guardian - mana",
-    [3] = "Succubus - charm",
-    [4] = "Soul Eater - skeletons",
-    [5] = "Brute - gold",
-    [6] = "Ogre Leader - ballista",
-    [7] = "Shaman - attack and defense",
-    [8] = "Astral Spirit - weaken enemies",
+    [Records.passive.experience] = "Paladin - experience",
+    [Records.passive.tentHealing] = "Hierophant - tent healing",
+    [Records.passive.mana] = "Temple Guardian - mana",
+    [Records.passive.charm] = "Succubus - charm",
+    [Records.passive.skeletons] = "Soul Eater - skeletons",
+    [Records.passive.gold] = "Brute - gold",
+    [Records.passive.ballista] = "Ogre Leader - ballista",
+    [Records.passive.attackAndDefense] = "Shaman - attack and defense",
+    [Records.passive.weakenEnemies] = "Astral Spirit - weaken enemies",
 }
 
 local factionSpell: {[C.Faction]: C.Spell} = {

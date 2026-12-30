@@ -29,7 +29,7 @@ local function portals(e: E.Clicked, r: E.ClickedResult)
         if not incoming and owner and player:allied(owner) then continue end
         local at = {x = square.x, y = square.y}
         table.insert(places, square)
-        table.insert(rows, if square.z == 0 then text.surface(at) else text.underground(at))
+        table.insert(rows, if square.z == C.layer.surface then text.surface(at) else text.underground(at))
     end
     r.handled = true
     if #places == 0 then
