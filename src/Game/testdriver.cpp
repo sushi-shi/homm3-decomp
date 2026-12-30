@@ -25,6 +25,7 @@
 #include "basemgr.h"
 #include "bitmap16.h"
 #include "exec.h"
+#include "hdoptions.h"
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "message.h"
@@ -840,7 +841,9 @@ void DeliverPointer(const TStep& step)
         }
     }
     DeliverMouseMessage(message, step.x, step.y);
-    if (step.kind == TStep::BUTTON_UP)
+    // Only with the HD folder: the references of the suite "unchanged" come
+    // from a build whose driver does not send it.
+    if (gHDOptions.active && step.kind == TStep::BUTTON_UP)
         DeliverMouseMessage(WM_MOUSEMOVE, step.x, step.y);
 }
 
