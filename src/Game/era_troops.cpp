@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_none.h"
 #include "cmbtmgr.h"
 #include "creaturetype.h"
 #include "era_creatures.h"
@@ -147,12 +148,13 @@ bool write(int place, const Load& load)
 // An occupant is remembered while a dialog is open. These numbers start
 // again with every map.
 std::map<int, int> s_occupants;
+enum { NoOccupant, FirstOccupant };
 int s_last;
-int s_first = 1;
+int s_first = FirstOccupant;
 
 int another()
 {
-    s_last = s_last == INT_MAX ? 1 : s_last + 1;
+    s_last = s_last == INT_MAX ? FirstOccupant : s_last + 1;
     return s_last;
 }
 
@@ -176,7 +178,7 @@ void change(int place, const Load& before, const Load& after)
 // vanished, nobody does.
 int bearer(const Load& stack, const Flows& flows, int from)
 {
-    int last = -1, left = stack.count;
+    int last = NoRow, left = stack.count;
     for (size_t i = 0; i < flows.size(); ++i) {
         if (flows[i].from != from)
             continue;
@@ -185,7 +187,7 @@ int bearer(const Load& stack, const Flows& flows, int from)
         left -= flows[i].count;
         last = int(i);
     }
-    return left > 0 ? -1 : last;
+    return left > 0 ? NoRow : last;
 }
 
 // Works out what every stack carries after the flows. `after` comes with
@@ -264,7 +266,7 @@ void add(Flows& flows, int from, int to, int count)
 int place(const armyGroup& group, int slot)
 {
     const int army = unsigned(slot) < Places ? World::armyNumber(group) : -1;
-    return army < 0 ? -1 : army * 8 + slot;
+    return army < 0 ? -1 : army * World::SlotRange + slot;
 }
 
 // The same, or the place that an open window has for its army.
@@ -295,7 +297,7 @@ Shelter::~Shelter()
 static int home(int name)
 {
     const armyGroup* group = World::findTroop(name);
-    return group ? place(*group, name & 7) : -1;
+    return group ? place(*group, name & World::SlotMask) : -1;
 }
 
 bool keeps(int name) { return home(name) >= 0; }
@@ -303,7 +305,8 @@ bool keeps(int name) { return home(name) >= 0; }
 int heroOf(int name)
 {
     const int here = home(name);
-    return here >= 0 && World::holderOf(here >> 3) == World::HeldByHero ? World::holderIndex(here >> 3) : -1;
+    return here >= 0 && World::holderOf(here >> World::SlotBits) == World::HeldByHero
+        ? World::holderIndex(here >> World::SlotBits) : eHeroNone;
 }
 
 static Load at(int name)
@@ -312,7 +315,7 @@ static Load at(int name)
     if (here < 0)
         return bare(eCreatureNone, 0);
     const armyGroup& group = *World::findTroop(here);
-    return read(here, group.armies[here & 7], group.numTroops[here & 7]);
+    return read(here, group.armies[here & World::SlotMask], group.numTroops[here & World::SlotMask]);
 }
 
 int valueOf(const Load& load, const char* name)
@@ -349,7 +352,7 @@ bool set(int place, const char* name, int value)
 int occupant(int place)
 {
     if (place < 0)
-        return 0;
+        return NoOccupant;
     const std::map<int, int>::const_iterator found = s_occupants.find(place);
     return found != s_occupants.end() ? found->second : s_first;
 }
@@ -414,7 +417,7 @@ bool recruit(armyGroup& group, int slot, int type, int count)
     return true;
 }
 
-bool split(const Load& from, const Load& to, int left, int right, int type, bool guestsFirst, Load after[2])
+bool split(const Load& from, const Load& to, int left, int right, int type, bool guestsFirst, Load after[Ends])
 {
     if (left < 0 || right < 0 || __int64(left) + right != __int64(from.count) + to.count)
         return false;
@@ -423,7 +426,7 @@ bool split(const Load& from, const Load& to, int left, int right, int type, bool
     before.push_back(to);
     results.push_back(bare(from.unit, left));
     results.push_back(bare(type, right));
-    const int giver = left < from.count ? 0 : 1, taker = 1 - giver;
+    const int giver = left < from.count ? From : To, taker = 1 - giver;
     const int moving = before[giver].count - results[giver].count;
     Flows flows;
     add(flows, giver, giver, results[giver].count);
@@ -434,8 +437,8 @@ bool split(const Load& from, const Load& to, int left, int right, int type, bool
         add(flows, giver, taker, moving);
     if (!pour(before, results, flows, true))
         return false;
-    after[0] = results[0];
-    after[1] = results[1];
+    after[From] = results[From];
+    after[To] = results[To];
     return true;
 }
 
@@ -457,12 +460,12 @@ bool transfer(armyGroup& from, int slot, armyGroup& to, int other, int size, int
     if (here < 0 && there < 0)
         return true;
     const Load giver = look(from, slot), taker = look(to, other);
-    Load after[2];
-    if (!split(giver, taker, int(left), size, type, guestsFirst, after) || (here < 0 && burdened(after[0])) ||
-        (there < 0 && burdened(after[1])))
+    Load after[Ends];
+    if (!split(giver, taker, int(left), size, type, guestsFirst, after) || (here < 0 && burdened(after[From])) ||
+        (there < 0 && burdened(after[To])))
         return false;
-    change(here, giver, after[0]);
-    change(there, taker, after[1]);
+    change(here, giver, after[From]);
+    change(there, taker, after[To]);
     return true;
 }
 
@@ -593,7 +596,7 @@ void comeHome(const combatManager& battle)
 {
     if (!plugins())
         return;
-    for (int side = 0; side < 2; ++side) {
+    for (int side = 0; side < combatManager::NUM_SIDES; ++side) {
         armyGroup* group = battle.ArmyGroups[side];
         for (int i = 0; group && i < Places; ++i) {
             const int here = place(*group, i);
@@ -676,7 +679,9 @@ bool Merge::commit(const armyGroup& target, const armyGroup& after, const armyGr
         if (first < 0 && burdened(results[i]))
             return false;
     for (i = 0; i < slots; ++i)
-        change(i < Places ? (first < 0 ? -1 : first + i) : (other < 0 ? -1 : other + i - Places), before[i], results[i]);
+        change(i < Places ? (first < 0 ? -1 : first + i) :
+                                     (other < 0 ? -1 : other + i - Places),
+               before[i], results[i]);
     return true;
 }
 
@@ -685,18 +690,18 @@ static Trade* s_trade;
 bool Trade::covers(const armyGroup& group)
 {
     for (Trade* trade = s_trade; trade; trade = trade->m_parent)
-        if (&group == trade->m_groups[0] || &group == trade->m_groups[1])
+        if (&group == trade->m_groups[First] || &group == trade->m_groups[Second])
             return true;
     return false;
 }
 
 Trade::Trade(armyGroup& first, armyGroup* second) : m_parent(s_trade)
 {
-    m_groups[0] = m_groups[1] = NULL;
+    m_groups[First] = m_groups[Second] = NULL;
     if (!plugins() || covers(first) || (second && covers(*second)))
         return;
-    m_groups[0] = &first;
-    m_groups[1] = second == &first ? NULL : second;
+    m_groups[First] = &first;
+    m_groups[Second] = second == &first ? NULL : second;
     for (int i = 0; i < 2 * Places && m_groups[i / Places]; ++i)
         m_before[i] = look(*m_groups[i / Places], i % Places);
     s_trade = this;
@@ -719,10 +724,10 @@ void Trade::commit(bool camp)
     if (s_trade != this)
         return;
     s_trade = m_parent;
-    const int first = place(*m_groups[0], 0), other = m_groups[1] ? place(*m_groups[1], 0) : -1;
+    const int first = place(*m_groups[First], 0), other = m_groups[Second] ? place(*m_groups[Second], 0) : -1;
     if (first < 0 && other < 0)
         return;
-    const int slots = m_groups[1] ? 2 * Places : int(Places);
+    const int slots = m_groups[Second] ? 2 * Places : int(Places);
     Loads before, results;
     int retained[2 * Places], available[2 * Places];
     bool changed = false;

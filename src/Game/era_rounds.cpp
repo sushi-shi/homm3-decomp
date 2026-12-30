@@ -37,7 +37,7 @@ namespace Era {
 void clearRounds()
 {
     BattleTurns& turns = BattleStorage::turns();
-    turns.round = turns.turn = -1;
+    turns.round = turns.turn = BeforeFirstRound;
     memset(&turns.action, 0, sizeof turns.action);
     clearAttackOrders();
     emissaryBattle();
@@ -60,7 +60,7 @@ void endTactics(combatManager& battle, bool placement)
 void firstRound(combatManager& battle, int turn)
 {
     BattleTurns& turns = BattleStorage::turns();
-    turns.round = 0;
+    turns.round = FirstRound;
     turns.turn = turn;
     battleRound(battle);
 }
@@ -106,7 +106,7 @@ void beforeAction(combatManager& b)
 static int occupant(const combatManager& b, int hex)
 {
     const army* stack = combatManager::ValidHex(hex) ? b.cell[hex].get_army() : NULL;
-    return stack ? stackGeneration(*stack) : 0;
+    return stack ? stackGeneration(*stack) : NoStack;
 }
 
 // The scripts run in file order. Each sees the earlier scripts' effects.
@@ -125,8 +125,8 @@ void actionScripts(combatManager& b)
         computerProposal(b);
     // Both controllers choose a particular stack. Never consume a new
     // occupant of the chosen hex if a pre-order effect replaced either one.
-    const int recipient = order == COMBAT_ACTION_STACK_ABILITY ? occupant(b, hex) : 0;
-    action.actor = actor ? stackGeneration(*actor) : 0;
+    const int recipient = order == COMBAT_ACTION_STACK_ABILITY ? occupant(b, hex) : NoStack;
+    action.actor = actor ? stackGeneration(*actor) : NoStack;
     action.active = true;
     aiming(b);
     if (order>COMBAT_ACTION_CAST_SPELL)

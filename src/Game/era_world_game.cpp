@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_none.h"
 #include "era_roamers.h"
 #include "textresource.h"
 #include "kb.h"
@@ -41,7 +42,7 @@
 #include <string>
 #include <vector>
 
-extern const char* cRandomTavernText[256];
+extern const char* cRandomTavernText[RANDOM_TAVERN_RUMOUR_COUNT];
 
 namespace Era {
 namespace World {
@@ -61,7 +62,8 @@ int gameSeed(Call& c) { return number(c, scriptSeed()); }
 int gameDifficulty(Call& c) { return number(c, gpGame->sSetup.difficulty); }
 int gameRankName(Call& c)
 {
-    return c.args[0] >= 1 && c.args[0] <= 5 ? words(c, rankName(c.args[0])) : fault(c, "a rank is 1 to 5");
+    return c.args[0] >= eMasteryBasic && c.args[0] <= 5
+        ? words(c, rankName(c.args[0])) : fault(c, "a rank is 1 to 5");
 }
 int gameFastBuilding(Call& c) { return number(c, trainingOption(Builder)); }
 int gameMagicWeek(Call& c) { return number(c, read(CurrentMagicWeek, 0)); }
@@ -123,7 +125,7 @@ int gameCampaignFile(Call& c)
 }
 
 int gamePlayer(Call& c) { return number(c, owner(c.args[0])); }
-int gameHero(Call& c) { return number(c, findHero(c.args[0]) ? c.args[0] : -1); }
+int gameHero(Call& c) { return number(c, findHero(c.args[0]) ? c.args[0] : eHeroNone); }
 int gameTown(Call& c) { return number(c, findTown(c.args[0]) ? c.args[0] : -1); }
 
 int gameObject(Call& c)
@@ -233,21 +235,21 @@ int gameObjects(Call& c)
     if (c.args[0] <= NOTHING || c.args[0] >= ADVENTURE_OBJECT_TRAIT_COUNT)
         return fault(c, "unknown kind of map object");
     type_point at(-1, 0, 0);
-    while (nextObject(c.args[0], -1, at))
+    while (nextObject(c.args[0], AnySubtype, at))
         append(c, squareOf(at.x, at.y, at.z));
     return Done;
 }
 
 int gameCreature(Call& c)
 {
-    return handle(c, findCreature(c.args[0]) && !warMachine(c.args[0]) ? c.args[0] : -1);
+    return handle(c, findCreature(c.args[0]) && !warMachine(c.args[0]) ? c.args[0] : eCreatureNone);
 }
-int gameMachine(Call& c) { return handle(c, warMachine(c.args[0]) ? c.args[0] : -1); }
-int gameSkill(Call& c) { return handle(c, findSkill(c.args[0]) ? c.args[0] : -1); }
-int gameSpell(Call& c) { return handle(c, heroSpell(c.args[0]) ? c.args[0] : -1); }
+int gameMachine(Call& c) { return handle(c, warMachine(c.args[0]) ? c.args[0] : eCreatureNone); }
+int gameSkill(Call& c) { return handle(c, findSkill(c.args[0]) ? c.args[0] : eSecSkillNone); }
+int gameSpell(Call& c) { return handle(c, heroSpell(c.args[0]) ? c.args[0] : eSpellNone); }
 int gameCreatureSpell(Call& c)
 {
-    return handle(c, c.args[0] >= kNumSpells && c.args[0] < kNumSpellsAndCreatureEffects ? c.args[0] : -1);
+    return handle(c, c.args[0] >= kNumSpells && c.args[0] < kNumSpellsAndCreatureEffects ? c.args[0] : eSpellNone);
 }
 
 int gameGenerated(Call& c) { return number(c, generatedMap()); }
@@ -279,13 +281,13 @@ int gameSailable(Call& c)
         for (int y = 0; y < MAP_HEIGHT; ++y)
             for (int x = 0; x < MAP_WIDTH; ++x)
                 if (sailingRoute(x, y, z))
-                    return number(c, 1);
-    return number(c, 0);
+                    return number(c, true);
+    return number(c, false);
 }
 
 int gameVictory(Call& c) { return number(c, gpGame->sMapHeader.m_victoryCondition.Type); }
 int gameSquare(Call& c) { return handle(c, squareOf(c.args[0], c.args[1], c.args[2])); }
-int gameArtifact(Call& c) { return handle(c, findArtifact(c.args[0]) ? c.args[0] : -1); }
+int gameArtifact(Call& c) { return handle(c, findArtifact(c.args[0]) ? c.args[0] : eArtifactNone); }
 
 int gameDrawArtifact(Call& c)
 {
@@ -297,7 +299,7 @@ int gameDrawArtifact(Call& c)
 
 int gameGossip(Call& c)
 {
-    return words(c, cRandomTavernText[Random(0, 255)]);
+    return words(c, cRandomTavernText[Random(0, RANDOM_TAVERN_RUMOUR_COUNT - 1)]);
 }
 
 int gameFactionName(Call& c)
@@ -454,7 +456,7 @@ int gameNote(Call& c)
     char line[1024];
     sprintf(line, "%.200s: %.800s", c.feature, c.text);
     report(line);
-    return number(c, 1);
+    return number(c, true);
 }
 
 int gameStored(Call& c)
@@ -534,7 +536,7 @@ int playerTowns(playerData& self, Call& c)
     return Done;
 }
 
-int playerSelected(playerData& self, Call& c) { return handle(c, findHero(self.currHero) ? int(self.currHero) : -1); }
+int playerSelected(playerData& self, Call& c) { return handle(c, findHero(self.currHero) ? int(self.currHero) : eHeroNone); }
 
 int playerHeroes(playerData& self, Call& c)
 {

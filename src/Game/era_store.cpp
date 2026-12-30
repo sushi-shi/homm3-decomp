@@ -163,21 +163,24 @@ bool validName(const char* name)
     return word;
 }
 
+// The game and the battle are one owner each.
+enum { OnlyOwner = 0, SideNumbers = 2, SquareNumbers = 0x20000, RowNumbers = 1024 };
+
 bool validOwner(int scope, int owner)
 {
     switch (scope) {
-    case ScopeGame: return owner == 0;
+    case ScopeGame: return owner == OnlyOwner;
     case ScopePlayer: return unsigned(owner) < kNumPlayers;
     case ScopeHero:
     case ScopeCareer: return unsigned(owner) < kNumHeroes;
     case ScopeTown: return gpGame && unsigned(owner) < gpGame->townPool.size();
     // A square is x + y * 256 + z * 65536.
     case ScopeSquare:
-    case ScopeBand: return unsigned(owner) < 0x20000;
-    case ScopeRow: return unsigned(owner) < 1024;
+    case ScopeBand: return unsigned(owner) < SquareNumbers;
+    case ScopeRow: return unsigned(owner) < RowNumbers;
     case ScopeTroop: return Troops::keeps(owner);
-    case ScopeBattle: return BattleStorage::fields() && owner == 0;
-    case ScopeSide: return BattleStorage::fields() && unsigned(owner) < 2;
+    case ScopeBattle: return BattleStorage::fields() && owner == OnlyOwner;
+    case ScopeSide: return BattleStorage::fields() && unsigned(owner) < SideNumbers;
     case ScopeStack: return BattleStorage::fields() && owner > 0;
     default: return false;
     }

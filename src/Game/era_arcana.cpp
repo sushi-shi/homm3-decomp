@@ -41,7 +41,7 @@ namespace Era {
 struct CastPlan {
     int spell, rank, effect, power, flags;
 };
-static CastPlan s_cast = {-1};
+static CastPlan s_cast = {eSpellNone};
 
 static void restoreCast()
 {
@@ -51,7 +51,7 @@ static void restoreCast()
     t.m_mastery_bonus[s_cast.rank]=s_cast.effect;
     t.m_power_factor=s_cast.power;
     t.m_flags=s_cast.flags;
-    s_cast.spell=-1;
+    s_cast.spell=eSpellNone;
 }
 
 static bool s_battle;
@@ -84,7 +84,7 @@ int spellEffect(int spell,int rank)
 {
     const int usual=akSpellTraits[spell].m_mastery_bonus[rank];
     const combatManager* b=gpCombatManager;
-    if (!s_battle || !b || b->InPlacementPhase || s_cast.spell==spell || unsigned(b->currArmyGroup)>1)
+    if (!s_battle || !b || b->InPlacementPhase || s_cast.spell==spell || unsigned(b->currArmyGroup)>COMBAT_DEFENDER)
         return usual;
     const hero* h=b->Heroes[b->currArmyGroup];
     return caster(h) ? asked(SpellNumberEffect,*h,spell,usual,rank,false) : usual;
@@ -94,13 +94,13 @@ void castBegin(combatManager& b,int spell)
 {
     restoreCast();
     const int side=b.currControl;
-    if (!s_battle || unsigned(spell)>=kNumSpells || unsigned(side)>1)
+    if (!s_battle || unsigned(spell)>=kNumSpells || unsigned(side)>COMBAT_DEFENDER)
         return;
     const hero* h=b.Heroes[side];
     if (!caster(h) || !spellPermitted(h,spell))
         return;
     TSpellTraits& t=g_spellTraitsImp[spell];
-    const int rank=min(3,max(0,int(h->get_spell_level(SpellID(spell),b.m_magicTerrain))));
+    const int rank=min(int(eMasteryExpert),max(int(eMasteryNone),int(h->get_spell_level(SpellID(spell),b.m_magicTerrain))));
     const CastPlan row={spell,rank,t.m_mastery_bonus[rank],t.m_power_factor,t.m_flags};
     const bool single=(t.m_flags&SPELL_TARGET_ALWAYS_SINGLE)!=0;
     const int effect=asked(SpellNumberEffect,*h,spell,row.effect,rank);
@@ -126,6 +126,6 @@ bool spellPermitted(const hero* who,int spell)
 {
     if (!s_battle || !who || unsigned(spell)>=kNumSpells)
         return true;
-    return asked(SpellNumberOpen,*who,spell,1,0)!=0;
+    return asked(SpellNumberOpen,*who,spell,true,eMasteryNone)!=0;
 }
 }

@@ -15,6 +15,7 @@
 #include "widget.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_attack_choice.h"
 #include "era_enhancement.h"
 #include "csprite.h"
@@ -35,6 +36,8 @@
 namespace Era {
 static AttackChoice s_choice, s_offers[8];
 static int s_offered, s_selected;
+enum { FramesPerChoice = 3 };       // in the sheet of the button
+enum { ReturnRow = 0 };             // the first label of AttackOrderRows::Return
 // The choice of each hero for the stack with a spell from a rule, until the
 // game is closed.
 static unsigned char s_choices[kNumHeroes];
@@ -85,7 +88,7 @@ AttackOrderRows::AttackOrderRows(int type, bool talent, bool casts) : kind(None)
 
 int AttackOrderRows::row(int buttonId) const
 {
-    return buttonId >= First && buttonId < First + count ? buttonId - First : -1;
+    return buttonId >= First && buttonId < First + count ? buttonId - First : NoRow;
 }
 
 // ShowRadio (wog native dialogs.era 0x1000FA10) anchors the window above
@@ -97,25 +100,26 @@ int AttackOrderRows::row(int buttonId) const
 //     +------------------------+
 //    ... [Spell] [Wait] [Defend]
 class AttackOrderWindow : public FrameWindow {
-    enum { Row = 27 };
+    enum { Row = 27, TitleId = 3, OutlineId = 4, LabelId = 7 };
     const AttackOrderRows& m_rows;
     int m_choice;
 
 public:
     explicit AttackOrderWindow(const AttackOrderRows& rows)
         : FrameWindow(485, 530 - (83 + Row * rows.count), 300, 83 + Row * rows.count),
-          m_rows(rows), m_choice(-1)
+          m_rows(rows), m_choice(NoRow)
     {
         frame(gpGame->GetLocalPlayerGamePos(), false);
-        append(new textWidget(20, 20, width - 40, 46, wogText(Wog::ChooseAttackOrder), "medfont2.fnt", font::PRIMARY, 3,
+        append(new textWidget(20, 20, width - 40, 46, wogText(Wog::ChooseAttackOrder), "medfont2.fnt", font::PRIMARY, TitleId,
                               font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
         for (int i = 0; i < rows.count; ++i) {
             const int top = 70 + Row * i;
-            outline(18, top - 4, width - 36, 24, 4 + i, yellow());
+            outline(18, top - 4, width - 36, 24, OutlineId + i, yellow());
             const std::string label = std::string("{") + wogText(rows.labels[i]) + "}";
             append(new textWidget(44, top, width - 66, 16, label.c_str(), "smalfont2.fnt", font::PRIMARY,
-                                  7 + i, font::VERT_CENTER_JUSTIFIED));
-            append(new button(22, top, width - 44, 18, AttackOrderRows::First + i, "radiobttn.def", 0, 3));
+                                  LabelId + i, font::VERT_CENTER_JUSTIFIED));
+            append(new button(22, top, width - 44, 18, AttackOrderRows::First + i, "radiobttn.def",
+                              button::eButtonNormal, button::eButtonHighlighted));
         }
     }
 
@@ -158,7 +162,7 @@ void chooseAttackOrder(combatManager& battle)
         order.stay = talent && !chosen;
         order.preferred = chosen == rows.count - 1 ? RangedAttack : MeleeAttack;
     } else if (rows.kind == AttackOrderRows::Return) {
-        order.stay = chosen != 0;
+        order.stay = chosen != ReturnRow;
         order.preferred = order.stay ? StrikeAndStay : StrikeAndReturn;
     } else {
         order.preferred = chosen ? CastAttack : MeleeAttack;
@@ -230,12 +234,12 @@ static void show(combatManager& battle, bool refresh)
 {
     widget* icon = battle.mainWindow ? battle.mainWindow->GetWidget(TCombatWindow::COMBAT_ATTACK_CHOICE_ID) : NULL;
     if (icon) {
-        static_cast<button*>(icon)->SetFrames(3 * s_choice, 3 * s_choice + 1);
+        static_cast<button*>(icon)->SetFrames(FramesPerChoice * s_choice, FramesPerChoice * s_choice + 1);
         icon->send_message(s_choice ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED);
         icon->set_help_text(attackChoiceText(false), attackChoiceText(true), true);
     }
     if (refresh && battle.mainWindow) {
-        battle.UpdateGrid(0, 1);
+        battle.UpdateGrid(false, true);
         battle.mainWindow->DrawWindow(false);
         gpWindowManager->UpdateScreen(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
         battle.ResetMouse();

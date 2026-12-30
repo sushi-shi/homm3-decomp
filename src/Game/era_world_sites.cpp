@@ -119,9 +119,9 @@ int objectCourse(NewmapCell& self, Call& c)
 {
     const Uncovered below(&self);
     type_university* school = self.type == UNIVERSITY ? self.get_university() : NULL;
-    if (unsigned(c.args[0]) >= 4)
+    if (unsigned(c.args[0]) >= UNIVERSITY_SKILL_COUNT)
         return fault(c, "a university has slots 0 to 3");
-    return number(c, school ? school->skills[c.args[0]] : -1);
+    return number(c, school ? school->skills[c.args[0]] : eSecSkillNone);
 }
 
 int objectSetCourse(NewmapCell& self, Call& c)
@@ -181,7 +181,7 @@ int objectFill(NewmapCell& self, Call& c)
     case CAMPFIRE:
         if (packed == GOLD || amount > 0xffff)
             return refuse(c, "a campfire holds up to 65535 of the goods besides gold");
-        self.extraInfo = unsigned(amount) << 4 | packed;
+        self.extraInfo = unsigned(amount) << CampfireBits | packed;
         break;
     case WINDMILL:
         if (packed == GOLD || packed == WOOD || (!bars && amount > 15))
@@ -346,8 +346,8 @@ int objectUnit(NewmapCell& self, Call& c)
         return fault(c, "a dwelling has slots 0 to 3");
     const Uncovered below(&self);
     if (camp(self))
-        return number(c, c.args[0] ? -1 : self.objectIndex);
-    return number(c, site && unitAvailable(site->type[c.args[0]]) ? site->type[c.args[0]] : -1);
+        return number(c, c.args[0] ? int(eCreatureNone) : self.objectIndex);
+    return number(c, site && unitAvailable(site->type[c.args[0]]) ? site->type[c.args[0]] : eCreatureNone);
 }
 
 int objectRecruits(NewmapCell& self, Call& c)

@@ -10,6 +10,7 @@
 #include "cmbtmgr.h"
 #include "csprite.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_battle_bars.h"
 #include "era_display.h"
 #include "era_language.h"
@@ -33,7 +34,8 @@ namespace Era {
 namespace {
 enum {
     BarTop = -4, BarHeight = 630,
-    QueueLeft = 803, QueueWidth = 54, CellLeft = 809, CellWidth = 42, CellHeight = 50, Step = 52
+    QueueLeft = 803, QueueWidth = 54, CellLeft = 809, CellWidth = 42, CellHeight = 50, Step = 52,
+    AttackDigits = 3        // 1 to 3 choose how the stack attacks, see switchMode
 };
 
 static void panelGround(Bitmap16Bit& image, const char* name)
@@ -102,13 +104,13 @@ class TurnBar {
         const int x = CellLeft - QueueLeft;
         const int y = Step * i - BarTop;
         const army* stack = at(i);
-        int player = stack ? battle.iPlayer[stack->group] : -1;
-        drawIcon(*frames, unsigned(player) < 8 ? player : 8, image, x, y);
+        int player = stack ? battle.iPlayer[stack->group] : NO_PLAYER;
+        drawIcon(*frames, unsigned(player) < kNumPlayers ? player : kNumPlayers, image, x, y);
         bool tower = stack && stack->armyType == eCreatureArrowTower;
         if (tower && turret.get())
             turret->Draw(0, 0, 32, 32, &image, x + 5, y + 4, false);
         else
-            drawIcon(*portraits, stack && !tower ? stack->armyType + 2 : 0, image, x + 5, y + 4);
+            drawIcon(*portraits, stack && !tower ? stack->armyType + CREATURE_PORTRAIT_FIRST_FRAME : 0, image, x + 5, y + 4);
         if (!stack)
             return;
         char troops[16];
@@ -129,7 +131,7 @@ class TurnBar {
 
 public:
     TurnBar()
-        : count(0), selected(-1), outlined(NULL), ground(QueueWidth, BarHeight), image(QueueWidth, BarHeight),
+        : count(0), selected(NoRow), outlined(NULL), ground(QueueWidth, BarHeight), image(QueueWidth, BarHeight),
           frames(ResourceManager::GetSprite("BQframes.def")), portraits(ResourceManager::GetSprite("cprsmall.def")),
           turret(ResourceManager::PointToBitmapResource("BQTurret.pcx")
                      ? ResourceManager::GetBitmap816("BQTurret.pcx") : NULL),
@@ -157,7 +159,7 @@ public:
         for (int i = 0; i < count; ++i)
             if (turns[i].stack == who)
                 return i;
-        return -1;
+        return NoRow;
     }
 
     void mark(combatManager& battle, int index, bool fromQueue)
@@ -185,7 +187,7 @@ public:
             outlined->set_queue_outline(false);
             outlined = NULL;
         }
-        selected = -1;
+        selected = NoRow;
         count = upcomingTurns(battle, battle.is_in_second_phase(), turns);
         ground.Draw(0, 0, QueueWidth, BarHeight, &image, 0, 0, false);
         for (int i = 0; i < QueueSize; ++i)
@@ -197,7 +199,7 @@ public:
 TurnBar* s_queue;
 bool s_wideBattle;
 int s_spellSide = -1;
-int s_pressedSlot = -1;
+int s_pressedSlot = NoRow;
 
 bool enabled(const combatManager& battle)
 {
@@ -221,7 +223,7 @@ void drawSpells(const combatManager& battle)
     for (int i = 0; i < SpellSlots; ++i) {
         int y = SpellFirstY + SpellStep * i - BarTop;
         int spell = markedSpell(battle.iPlayer[s_spellSide], i);
-        drawIcon(*pictures, spell + 1, image, 6, y);
+        drawIcon(*pictures, spell + ACTIVE_SPELL_FIRST_FRAME, image, 6, y);
         char key[2] = { char('0' + (i + 1) % SpellSlots), 0 };
         numbers->DrawBoundedString(key, &image, 7, y, 47, 36, font::PRIMARY,
                                    font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED);
@@ -234,7 +236,7 @@ void drawSpells(const combatManager& battle)
 int queueCellAt(int x, int y)
 {
     if (x < CellLeft || x >= CellLeft + CellWidth || y < 0 || y >= Step * QueueSize || y % Step >= CellHeight)
-        return -1;
+        return NoRow;
     return y / Step;
 }
 
@@ -258,7 +260,7 @@ void closeBattleBars()
         clearBar(SCREEN_WIDTH, fieldLeft());
         s_wideBattle = false;
     }
-    s_spellSide = s_pressedSlot = -1;
+    s_spellSide = s_pressedSlot = NoRow;
 }
 
 void openBattleBars(combatManager& battle)
@@ -326,7 +328,7 @@ bool battleBarInput(combatManager& battle, const message& msg)
             // indexed by the digit printed on the key.
             const int slot = msg.codeX - KEYCODE_1;
             const bool mode = (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) && unsigned(slot) < SpellSlots &&
-                slot < 3 && setting(World::SettingAttackDigits);
+                slot < AttackDigits && setting(World::SettingAttackDigits);
             if (!mode && markedSpellKey(battle, s_spellSide, msg.codeX))
                 return true;
         }
@@ -338,7 +340,7 @@ bool battleBarInput(combatManager& battle, const message& msg)
         if (msg.id == MESSAGE_LEFT_BUTTON_UP || msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
             const int slot = spellSlotAt(msg.mouseX, msg.mouseY);
             const bool clicked = msg.id == MESSAGE_RIGHT_BUTTON_DOWN || s_pressedSlot == slot;
-            s_pressedSlot = -1;
+            s_pressedSlot = NoRow;
             if (slot >= 0 && clicked) {
                 if (markedSpellClick(battle, s_spellSide, slot, msg) && s_spellSide >= 0)
                     drawSpells(battle);
@@ -351,7 +353,7 @@ bool battleBarInput(combatManager& battle, const message& msg)
     army* stack = s_queue->at(queueCellAt(msg.mouseX, msg.mouseY));
     if (!stack || !combatManager::ValidHex(stack->gridIndex))
         return false;
-    battle.ViewArmy(stack, 1);
+    battle.ViewArmy(stack, true);
     battle.ResetMouse();
     return true;
 }

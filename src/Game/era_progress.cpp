@@ -10,6 +10,7 @@
 #include "kb.h"
 #include "misc.h"
 #include "era_rules.h"
+#include "era_none.h"
 #include "era.h"
 #include "era_career.h"
 #include "era_classes.h"
@@ -37,7 +38,7 @@ namespace Era {
 int experienceRoom(const hero& h)
 {
     const int limit = levelCap();
-    const int cap = limit > 0 && limit <= 75 ? hero::GetExperience(limit) : INT_MAX;
+    const int cap = limit > 0 && limit <= HighestLevel + 1 ? hero::GetExperience(limit) : INT_MAX;
     return max(0, cap - max(0, int(h.experience)));
 }
 
@@ -53,7 +54,7 @@ const char* className(const hero* who)
 static const LevelPlan* s_plan;
 
 LevelPlan::LevelPlan(const hero* who, int stat, const bool* bans)
-    : primary(stat), learned(-1), heroId(who->id), owner(who->playerOwner), level(who->Level), joined(0),
+    : primary(stat), learned(eSecSkillNone), heroId(who->id), owner(who->playerOwner), level(who->Level), joined(NoJoinedSkill),
       scope(MemoryActor::forMap()), active(scope.current()), forbidden(bans ? bans : gpGame->m_ssDisabled)
 {
     note[0] = words[0] = 0;
@@ -64,11 +65,12 @@ LevelPlan::LevelPlan(const hero* who, int stat, const bool* bans)
 void LevelPlan::read(const hero* who)
 {
     memcpy(levels, who->SSLevel, sizeof(levels));
-    const bool rises = skillRanks() > 3 && who->playerOwner >= 0 && !gbInNewGameSetup;
+    const bool rises = skillRanks() > eMasteryExpert && who->playerOwner >= 0 && !gbInNewGameSetup;
     for (int i = 0; i < kNumSecSkills; ++i) {
         ranks[i] = skillRank(who, i);
-        if (rises && ranks[i] >= 3 && ranks[i] < skillRanks() && heroNumber(HeroNumberSkillCap, who, 3, 3, i) > ranks[i])
-            levels[i] = 2;
+        if (rises && ranks[i] >= eMasteryExpert && ranks[i] < skillRanks() &&
+            heroNumber(HeroNumberSkillCap, who, eMasteryExpert, eMasteryExpert, i) > ranks[i])
+            levels[i] = eMasteryAdvanced;
     }
     const int icon = joinedIcon(who);
     const int offered = heroNumber(HeroNumberJoinedSkill, who, icon, icon);
@@ -93,7 +95,7 @@ bool LevelPlan::unchanged(const hero* who) const
 
 bool LevelPlan::mayOffer(const hero* who, int skill) const
 {
-    if (unsigned(skill) >= kNumSecSkills || levels[skill] >= 3 || ranks[skill] >= 5 ||
+    if (unsigned(skill) >= kNumSecSkills || levels[skill] >= eMasteryExpert || ranks[skill] >= 5 ||
         (joined && joinedSkill(skill) && skill != joined))
         return false;
     return ranks[skill] || (!forbidden[skill] && learnedSkills(who) < maxSkills());
@@ -109,7 +111,7 @@ const char* LevelPlan::lines(char* text) const
 
 bool mayLearn(const hero& who, int skill)
 {
-    return s_plan && s_plan->current(&who) ? s_plan->mayOffer(&who, skill) : LevelPlan(&who, 0).mayOffer(&who, skill);
+    return s_plan && s_plan->current(&who) ? s_plan->mayOffer(&who, skill) : LevelPlan(&who, ePriSkillAttack).mayOffer(&who, skill);
 }
 
 static bool known(const hero& who)
@@ -220,6 +222,6 @@ int specialtyAmount(const hero& who, int base, int ordinary, int)
 int specialtyAmount(const hero& who, int base)
 {
     const int ordinary = int(base * (who.Level * skillSpecialty() + 1.0f));
-    return specialtyAmount(who, base, ordinary, -1);
+    return specialtyAmount(who, base, ordinary, NotSet);
 }
 }

@@ -55,8 +55,8 @@ static void finishBattle()
         turn.savedAutoSpells = gConfig.AutoSpells;
         turn.finishing = true;
     }
-    gConfig.QuickCombat = 1;
-    gConfig.AutoSpells = 0;
+    gConfig.QuickCombat = true;
+    gConfig.AutoSpells = false;
     closeBattleBars();
 }
 
@@ -125,12 +125,12 @@ void playScenario()
     } catch (const LeaveGame&) {
         // Era.dll (NormalizeFastQuitState) and what the end of a battle returns.
         keepBattleSettings();
-        gbInCombat = 0;
+        gbInCombat = false;
         gAdvDisposeLevel = ADV_RELEASE_GRAPHICS;
         gpAdvManager->monAttackObjIndex = -1;
-        gpAdvManager->monAttackSpriteIndex = -1;
-        gpAdvManager->monAttackFlip = 0;
-        gpMouseManager->bNoChangePointer = 0;
+        gpAdvManager->monAttackSpriteIndex = eCreatureNone;
+        gpAdvManager->monAttackFlip = false;
+        gpMouseManager->bNoChangePointer = false;
         gpMouseManager->ShowPointer(true);
     }
 }

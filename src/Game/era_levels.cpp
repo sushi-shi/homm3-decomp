@@ -24,7 +24,8 @@ const char* skipHint()
 }
 
 namespace {
-enum { SkipButton = 0x7e4 };
+enum { SkipButton = 0x7e4, NothingPicked = 0 };
+enum { NotAnswered = 0 };       // the message goes on to the window
 LevelBatch* s_batch;
 }
 
@@ -112,12 +113,12 @@ bool levelAutoConfirm(const message& msg)
            (msg.codeX == widget::WIDGET_SELECT || msg.codeX == widget::WIDGET_DESELECT);
 }
 
-LevelClicks::LevelClicks(const hero* who) : m_hero(who->id), m_picked(0), m_clicked(0) {}
+LevelClicks::LevelClicks(const hero* who) : m_hero(who->id), m_picked(NothingPicked), m_clicked(0) {}
 
 int LevelClicks::input(int selected, message& msg)
 {
     if (!plugins())
-        return 0;
+        return NotAnswered;
     const hero* who = gpGame->GetHero(THeroID(m_hero));
     if (LevelBatch::many(who)) {
         const bool skip = msg.id == MESSAGE_WIDGET && msg.codeY == SkipButton;
@@ -131,23 +132,23 @@ int LevelClicks::input(int selected, message& msg)
         }
     }
     if (msg.id != MESSAGE_WIDGET)
-        return 0;
+        return NotAnswered;
     const bool right = msg.codeX == widget::WIDGET_RIGHT_SELECT;
     if (setting(World::SettingLevelPortrait) && msg.codeY == TLevelUpWindow::PORTRAIT_ID &&
         (right || msg.codeX == widget::WIDGET_SELECT)) {
-        HeroView(who->id, 1, 1, right);
+        HeroView(who->id, true, true, right);
         return MESSAGE_DISPATCH_CONSUME;
     }
     if (msg.codeX == widget::WIDGET_SELECT &&
         (msg.codeY == TLevelUpWindow::SKILLICON_1_ID || msg.codeY == TLevelUpWindow::SKILLICON_2_ID)) {
         const u32 now = GameTime::Get();
         if (m_picked == msg.codeY && selected == msg.codeY && now - m_clicked < u32(setting(World::SettingDoubleClick))) {
-            m_picked = 0;
+            m_picked = NothingPicked;
             return leave(msg, msg.codeY);
         }
         m_picked = msg.codeY;
         m_clicked = now;
     }
-    return 0;
+    return NotAnswered;
 }
 }

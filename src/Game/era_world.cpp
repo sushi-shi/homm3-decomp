@@ -7,6 +7,7 @@
 #include "advmgr.h"
 #include "inputmgr.h"
 #include "era_rematch.h"
+#include "era_none.h"
 #include "era_dwelling_types.h"
 #include "hero.h"
 #include "town.h"
@@ -74,13 +75,19 @@ int townUpgrade(const town* site, int unit, int ordinary)
 typedef std::map<unsigned, int> State;
 static State g_state;
 
+// A number is kept under its field in the highest byte and an index below it.
+enum { FieldShift = 24, LastIndex = 0xffffff };
+
 static unsigned key(Field field, int index)
 {
-    return (unsigned(field) << 24) | unsigned(index);
+    return (unsigned(field) << FieldShift) | unsigned(index);
 }
 
 enum { Signature = 0x4c415245, Version = 1, RulesVersion = 4, MaxEntries = 524288,
-       FirstPlayer = 1, FirstHero = 9 };
+       NoActor = -1, MapActor = 0, FirstPlayer = 1, FirstHero = 9 };
+// The kinds of machines that a hero can own more than one of, see era_machines.cpp.
+// The words before the saved numbers.
+enum { SignatureWord, VersionWord, CountWord, HeaderWords };
 typedef char CheckLayout[sizeof(int) == 4 && sizeof(unsigned) == 4 && LastField <= 256 &&
     FirstPlayer + kNumPlayers == FirstHero ? 1 : -1];
 
@@ -111,17 +118,17 @@ MemoryActor::MemoryActor(int actor, int owner)
 
 MemoryActor MemoryActor::forMap()
 {
-    return MemoryActor(0, -1);
+    return MemoryActor(MapActor, NO_PLAYER);
 }
 
 MemoryActor MemoryActor::forPlayer(int seat)
 {
-    return MemoryActor(unsigned(seat) < kNumPlayers ? FirstPlayer + seat : -1, seat);
+    return MemoryActor(unsigned(seat) < kNumPlayers ? FirstPlayer + seat : NoActor, seat);
 }
 
 MemoryActor MemoryActor::forHero(int id, int owner)
 {
-    return MemoryActor(unsigned(id) < kNumHeroes && unsigned(owner) < kNumPlayers ? FirstHero + id : -1, owner);
+    return MemoryActor(unsigned(id) < kNumHeroes && unsigned(owner) < kNumPlayers ? FirstHero + id : NoActor, owner);
 }
 
 bool MemoryActor::sameMap() const
@@ -155,7 +162,7 @@ void keepState(bool restore)
         // The player's spell slots belong to the interface. In ERA they are
         // saved separately by BattleSpellsPanel, outside the rules' memory.
         // Keep both new assignments and slots cleared during this attempt.
-        unsigned first = key(BattleBookmark, 0), last = key(BattleBookmark, 0xffffff);
+        unsigned first = key(BattleBookmark, 0), last = key(BattleBookmark, LastIndex);
         kept.erase(kept.lower_bound(first), kept.upper_bound(last));
         for (State::const_iterator it = g_state.lower_bound(first); it != g_state.end() && it->first <= last; ++it)
             kept.insert(*it);
@@ -183,7 +190,7 @@ void clearMapState()
     // A campaign can change maps in memory or save after the victory screen.
     // Keep only the values captured with its pool of returning heroes.
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
-        const unsigned field = it->first >> 24;
+        const unsigned field = it->first >> FieldShift;
         if (field == CarriedMachine || field == CarriedEmissary)
             ++it;
         else
@@ -209,9 +216,11 @@ void transferHero(const hero& recipient, int owner)
     }
 }
 
+enum { TileSpan = 1024 };       // more than any map is wide
+
 int tile(const type_point& point)
 {
-    return (point.z * 1024 + point.y) * 1024 + point.x;
+    return (point.z * TileSpan + point.y) * TileSpan + point.x;
 }
 
 int read(Field field, int index)
@@ -222,7 +231,7 @@ int read(Field field, int index)
 
 void store(Field field, int index, int value)
 {
-    if (index < 0 || index > 0xffffff)
+    if (index < 0 || index > LastIndex)
         return;
     if (value)
         g_state[key(field, index)] = value;
@@ -239,8 +248,8 @@ bool saveState(TAbstractFile* out)
     saveTeams();
     if (g_state.empty() && !Rules::active())
         return true;
-    unsigned header[3] = { Signature, Rules::active() ? RulesVersion : Version, g_state.size() };
-    if (header[2] > MaxEntries) {
+    unsigned header[HeaderWords] = { Signature, Rules::active() ? RulesVersion : Version, g_state.size() };
+    if (header[CountWord] > MaxEntries) {
         report("The script data exceeds the saved game capacity.");
         return false;
     }
@@ -287,14 +296,14 @@ private:
 
 bool loadState(TAbstractFile* in, bool allowModules)
 {
-    unsigned header[3];
+    unsigned header[HeaderWords];
     unsigned count = in->read(header, sizeof(header));
     if (network()) {
-        if (count == sizeof(header) && header[0] == Signature)
+        if (count == sizeof(header) && header[SignatureWord] == Signature)
             report("The data of the scripts in this saved game is not used in a network game.");
         return true;
     }
-    if (Rules::active() && allowModules && (!count || (count == sizeof(header) && header[1] != RulesVersion))) {
+    if (Rules::active() && allowModules && (!count || (count == sizeof(header) && header[VersionWord] != RulesVersion))) {
         report("The saved scenario is missing its rule state");
         return false;
     }
@@ -305,39 +314,39 @@ bool loadState(TAbstractFile* in, bool allowModules)
         startMemory();
         return true;
     }
-    if (count != sizeof(header) || header[0] != Signature ||
-        header[1] != (Rules::active() && allowModules ? RulesVersion : Version) || header[2] > MaxEntries)
+    if (count != sizeof(header) || header[SignatureWord] != Signature ||
+        header[VersionWord] != (Rules::active() && allowModules ? RulesVersion : Version) || header[CountWord] > MaxEntries)
         return false;
     State next;
     unsigned previous = 0;
-    for (unsigned i = 0; i < header[2]; ++i) {
+    for (unsigned i = 0; i < header[CountWord]; ++i) {
         unsigned id;
         int value;
         if (in->read(&id, 4) != 4 || in->read(&value, 4) != 4 ||
-            id <= previous || !(id >> 24) || (id >> 24) >= LastField || !value)
+            id <= previous || !(id >> FieldShift) || (id >> FieldShift) >= LastField || !value)
             return false;
-        if (!validStateValue(Field(id >> 24), value))
+        if (!validStateValue(Field(id >> FieldShift), value))
             return false;
-        if ((id >> 24) == Fates && !validFateEntry(id & 0xffffff, value))
+        if ((id >> FieldShift) == Fates && !validFateEntry(id & LastIndex, value))
             return false;
-        if ((id >> 24) == CurseItem && !validSealedItem(id & 0xffffff, value))
+        if ((id >> FieldShift) == CurseItem && !validSealedItem(id & LastIndex, value))
             return false;
-        if ((id >> 24) == MachineStockpile) {
-            unsigned slot = id & 0xffffff;
-            if (slot > 3*kNumHeroes || (slot==3*kNumHeroes ? value!=1 : value<1 || value>=1000000))
+        if ((id >> FieldShift) == MachineStockpile) {
+            unsigned slot = id & LastIndex;
+            if (slot > StockedMachines*kNumHeroes || (slot==StockedMachines*kNumHeroes ? value!=1 : value<1 || value>=1000000))
                 return false;
         }
-        if ((id >> 24) == ArtifactBans && (id != key(ArtifactBans, 0) || unsigned(value) >= (1u << ExtraBanCount)))
+        if ((id >> FieldShift) == ArtifactBans && (id != key(ArtifactBans, 0) || unsigned(value) >= (1u << ExtraBanCount)))
             return false;
         // Each stored site transfer requires at least a move and a site.
-        if (id == key(SiteReplay, 0) && unsigned(value) > header[2] / 2)
+        if (id == key(SiteReplay, 0) && unsigned(value) > header[CountWord] / 2)
             return false;
         next[id] = value;
         previous = id;
     }
-    if (header[1] == RulesVersion && (!Rules::readMark(in) || !Store::read(in)))
+    if (header[VersionWord] == RulesVersion && (!Rules::readMark(in) || !Store::read(in)))
         return false;
-    if (header[1] != RulesVersion)
+    if (header[VersionWord] != RulesVersion)
         Store::clear();
     clearWeek();
     endSale();
@@ -409,10 +418,10 @@ static void beginMap()
 // CalledBeforeTurn1New of WoG (0x4F04F6), after "newday.wav" and before the events of the map.
 void firstDay()
 {
-    gbInNewGameSetup = 1;
+    gbInNewGameSetup = true;
     beginMap();
     newDay();
-    gbInNewGameSetup = 0;
+    gbInNewGameSetup = false;
     ready(false);
 }
 
@@ -420,23 +429,27 @@ void refreshRoute()
 {
     if (!plugins())
         return;
-    gpAdvManager->ShowRoute(1, 1, 1);
-    gpAdvManager->lastHoverX = -1;
+    gpAdvManager->ShowRoute(true, true, true);
+    gpAdvManager->lastHoverX = NotSet;
     gpInputManager->ForceMouseMove();
 }
 
 // "wog native dialogs.era" (0x10020190, 0x10020200) keeps the best spell of the
 // player until the next turn of that player (0x10020360).
+//
+//     (turn * SightSpan) + rank + 1, for each player and each of the two spells
+enum { PlayerViews = 2, SightSpan = 8, NothingSeen = 0 };
+
 int worldSight(int player, bool air)
 {
-    const int seen = read(WorldSight, 2 * player + air);
-    return seen / 8 == gpGame->get_current_turn() ? seen % 8 : 0;
+    const int seen = read(WorldSight, PlayerViews * player + air);
+    return seen / SightSpan == gpGame->get_current_turn() ? seen % SightSpan : NothingSeen;
 }
 
 void rememberSight(int player, bool air, int level)
 {
     if (level + 1 > worldSight(player, air))
-        store(WorldSight, 2 * player + air, 8 * gpGame->get_current_turn() + level + 1);
+        store(WorldSight, PlayerViews * player + air, SightSpan * gpGame->get_current_turn() + level + 1);
 }
 
 bool opensDay()

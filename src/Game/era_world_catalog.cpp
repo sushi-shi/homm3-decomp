@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_none.h"
 #include "era_sites.h"
 #include "adventureobjecttype.h"
 #include "tradpost.h"
@@ -6,6 +7,7 @@
 #include "artifact.h"
 #include "creaturetype.h"
 #include "seerhut.h"
+#include "text.h"
 #include "era_calendar.h"
 #include "era_creatures.h"
 #include "era_gear.h"
@@ -33,12 +35,13 @@ extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
 namespace Era {
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 
-static int s_sale = 1;
+enum { NoSale = 1 };        // a price is divided by it
+static int s_sale = NoSale;
 static int s_fullPrice[kNumCreatureAndSiegeWeaponTypes];
 
 int regularPrice(int unit)
 {
-    return s_sale > 1 ? s_fullPrice[unit] : creatureTable[unit].cost[GOLD];
+    return s_sale > NoSale ? s_fullPrice[unit] : creatureTable[unit].cost[GOLD];
 }
 
 void changePrice(int unit, int full)
@@ -60,7 +63,7 @@ void setSale(int divisor)
     s_sale = divisor;
 }
 
-void endSale() { setSale(1); }
+void endSale() { setSale(NoSale); }
 
 namespace World {
 
@@ -140,7 +143,7 @@ static const char* const spellBanColumn = "spell.banned";
 
 // The lasting stats in the order of `improve`. The first seven are those
 // that a week can raise.
-enum { CreatureStats = 10 };
+enum { CreatureStats = 9 + 1 };
 static const char* const creatureStatColumns[CreatureStats] = {
     "creature.attack", "creature.defense", "creature.min_damage", "creature.max_damage", creatureHealthColumn,
     "creature.speed", creatureGrowthColumn, "creature.shots", "creature.casts", "creature.worth"
@@ -192,7 +195,7 @@ void restoreCatalog()
     }
     for (id = 0; id < kNumArtifactTypes; ++id) {
         TArtifactTraits* item = findArtifact(id);
-        i32 quality = -1;
+        i32 quality = NotSet;
         restore(artifactQualityColumn, id, quality);
         if (item && quality >= 0)
             item->m_class = 1 << quality;
@@ -213,7 +216,7 @@ int creatureFaction(TCreatureTypeTraits& self, Call& c) { return number(c, self.
 int creatureFactionSet(TCreatureTypeTraits& self, Call& c)
 {
     i32 town;
-    const int answer = row(c, town, -1, kNumTownTypes - 1);
+    const int answer = row(c, town, eTownNeutral, kNumTownTypes - 1);
     if (answer == Done)
         self.townType = TTownType(town);
     return answer;
@@ -230,7 +233,7 @@ int creatureTierSet(TCreatureTypeTraits& self, Call& c)
 int creatureUpgrade(TCreatureTypeTraits&, Call& c)
 {
     const int next = gpGame->get_upgraded_creature_type(TCreatureType(c.id));
-    return number(c, unitAvailable(next) ? next : -1);
+    return number(c, unitAvailable(next) ? next : eCreatureNone);
 }
 
 int creatureTrainingCost(TCreatureTypeTraits&, Call& c)
@@ -284,7 +287,7 @@ int creatureHordeGrowthSet(TCreatureTypeTraits& self, Call& c)
 int creatureNativeUpgrade(TCreatureTypeTraits&, Call& c)
 {
     const int better = UpgradedCreatureType(TCreatureType(c.id));
-    return handle(c, unitAvailable(better) && better != c.id ? better : -1);
+    return handle(c, unitAvailable(better) && better != c.id ? better : eCreatureNone);
 }
 // The victory condition or the task of a seer asks for the creature.
 static bool wantedCreature(int base)
@@ -338,7 +341,7 @@ int creatureGrant(TCreatureTypeTraits& self, Call& c)
     // Shape and kind belong to the row of the scenario.
     static const unsigned shape = creatureDoubleWide | creatureShootingArmy | creatureKing1 | creatureKing2 |
         creatureKing3 | creatureDragon;
-    const unsigned bit = unsigned(c.args[0]) < 32 ? 1u << c.args[0] : 0;
+    const unsigned bit = unsigned(c.args[0]) < TraitFearless ? 1u << c.args[0] : 0;
     if (beingConfigured() && c.args[0] == TraitReturns) {
         flyBack(c.id, c.args[1] != 0);
         return Done;
@@ -442,7 +445,7 @@ int creatureRetrain(TCreatureTypeTraits&, Call& c)
 
 int creatureIs(TCreatureTypeTraits& self, Call& c)
 {
-    if (unsigned(c.args[0]) >= 32)
+    if (unsigned(c.args[0]) >= TraitFearless)
         return fault(c, "unknown trait");
     return number(c, (self.attributes >> c.args[0]) & 1);
 }
@@ -465,9 +468,9 @@ int creatureTownUpgrade(TCreatureTypeTraits& self, Call& c)
 {
     if (unsigned(self.townType) >= kNumTownTypes || unsigned(self.level) >= kNumCreatureTypesPerTown ||
         originalDwelling(self.townType, self.level) != c.id)
-        return handle(c, -1);
+        return handle(c, eCreatureNone);
     const int next = originalDwelling(self.townType, self.level + kNumCreatureTypesPerTown);
-    return handle(c, next != c.id && findCreature(next) && creatureTable[next].level == self.level ? next : -1);
+    return handle(c, next != c.id && findCreature(next) && creatureTable[next].level == self.level ? next : eCreatureNone);
 }
 
 int creatureWanders(TCreatureTypeTraits&, Call& c) { return number(c, hasTemplate(MONSTER, c.id)); }
@@ -601,7 +604,7 @@ int artifactSet(TArtifactTraits& self, Call& c) { return number(c, self.m_comboT
 int artifactWhole(TArtifactTraits& self, Call& c)
 {
     const int set = self.m_targetCombo;
-    return number(c, unsigned(set) < kNumCombinationArtifacts ? int(g_combinationArtifacts[set].m_artifactId) : -1);
+    return number(c, unsigned(set) < kNumCombinationArtifacts ? int(g_combinationArtifacts[set].m_artifactId) : eArtifactNone);
 }
 
 int artifactParts(TArtifactTraits&, Call& c)
@@ -656,7 +659,8 @@ int artifactQuality(TArtifactTraits& self, Call& c)
 int artifactQualitySet(TArtifactTraits& self, Call& c)
 {
     i32 quality;
-    const int answer = beingConfigured() ? row(c, quality, 0, 4) : change(c, artifactQualityColumn, quality, 0, 4);
+    const int answer = beingConfigured() ? row(c, quality, 0, 4)
+        : change(c, artifactQualityColumn, quality, 0, 4);
     if (answer == Done)
         self.m_class = 1 << quality;
     return answer;
@@ -669,24 +673,27 @@ int skillName(const TSSkillTraits&, Call& c) { return words(c, tableText(TextSki
 int skillNameSet(const TSSkillTraits&, Call& c) { return text(c, TextSkill); }
 int skillText(const TSSkillTraits&, Call& c)
 {
-    return c.args[0] >= 1 && c.args[0] <= 5 ? words(c, tableText(TextSkill, c.id, c.args[0])) : fault(c, "a rank is 1 to 5");
+    return c.args[0] >= eMasteryBasic && c.args[0] <= 5
+        ? words(c, tableText(TextSkill, c.id, c.args[0])) : fault(c, "a rank is 1 to 5");
 }
 int skillSetText(const TSSkillTraits&, Call& c)
 {
-    return c.args[0] >= 1 && c.args[0] <= 5 ? text(c, TextSkill, c.args[0]) : fault(c, "a rank is 1 to 5");
+    return c.args[0] >= eMasteryBasic && c.args[0] <= 5
+        ? text(c, TextSkill, c.args[0]) : fault(c, "a rank is 1 to 5");
 }
 
 int rulesBuildingText(Call& c)
 {
     const int place = c.args[1] - SPECIAL_BUILDING_ID;
-    return unsigned(c.args[0]) < kNumTownTypes && unsigned(place) < 11 ? words(c, tableText(TextBuilding, c.args[0], place))
+    return unsigned(c.args[0]) < kNumTownTypes && unsigned(place) < SPECIAL_BUILDING_TEXT_ROWS
+        ? words(c, tableText(TextBuilding, c.args[0], place))
         : fault(c, "expected a faction and a special building");
 }
 
 int rulesSetBuildingText(Call& c)
 {
     const int place = c.args[1] - SPECIAL_BUILDING_ID;
-    if (unsigned(c.args[0]) >= kNumTownTypes || unsigned(place) >= 11)
+    if (unsigned(c.args[0]) >= kNumTownTypes || unsigned(place) >= SPECIAL_BUILDING_TEXT_ROWS)
         return fault(c, "expected a faction and a special building");
     return rewrite(TextBuilding, c.args[0], place, c.text ? c.text : "") ? Done : refuse(c, "the text is too long");
 }
@@ -729,7 +736,7 @@ int spellForce(TSpellTraits& self, Call& c) { return number(c, self.m_power_fact
 int spellId(TSpellTraits&, Call& c) { return number(c, c.id); }
 int spellName(TSpellTraits& self, Call& c) { return words(c, self.m_name); }
 int spellShortName(TSpellTraits& self, Call& c) { return words(c, self.m_abbreviated_name); }
-int spellText(TSpellTraits& self, Call& c) { return words(c, self.m_description[0]); }
+int spellText(TSpellTraits& self, Call& c) { return words(c, self.m_description[eMasteryNone]); }
 int spellDescribed(TSpellTraits& self, Call& c)
 {
     return unsigned(c.args[0]) <= kNumMasteries ? words(c, self.m_description[c.args[0]]) : fault(c, "a mastery is 0 to 3");
@@ -753,7 +760,7 @@ int spellBan(TSpellTraits& self, Call& c)
         ++other;
     if (other == kNumSpells)
         return refuse(c, "it is the last spell of its level");
-    if (!Store::set(spellBanColumn, Store::ScopeRow, c.id, 1))
+    if (!Store::set(spellBanColumn, Store::ScopeRow, c.id, true))
         return refuse(c, "the saved game is full");
     gpGame->spellAllocInfo[c.id] = gpGame->m_spellDisabledInfo[c.id] = true;
     return Done;
@@ -766,8 +773,8 @@ int spellEffect(TSpellTraits& self, Call& c)
                                                  : fault(c, "a mastery is 0 to 3");
 }
 
-int spellHelpful(TSpellTraits& self, Call& c) { return number(c, self.m_karma == 1); }
-int spellHostile(TSpellTraits& self, Call& c) { return number(c, self.m_karma == -1); }
+int spellHelpful(TSpellTraits& self, Call& c) { return number(c, self.m_karma == HelpfulKarma); }
+int spellHostile(TSpellTraits& self, Call& c) { return number(c, self.m_karma == HostileKarma); }
 int spellDamaging(TSpellTraits& self, Call& c) { return number(c, (self.m_flags & SPELL_FLAG_DAMAGE) != 0); }
 int spellArea(TSpellTraits& self, Call& c) { return number(c, (self.m_flags & SPELL_TARGET_AREA) != 0); }
 int spellSchools(TSpellTraits& self, Call& c) { return number(c, self.m_school); }
@@ -776,7 +783,7 @@ int spellEnchants(TSpellTraits& self, Call& c) { return number(c, (self.m_flags 
 static int spellFlag(TSpellTraits& self, Call& c, unsigned bit)
 {
     i32 on;
-    const int answer = row(c, on, 0, 1);
+    const int answer = row(c, on, false, true);
     if (answer == Done)
         self.m_flags = on ? self.m_flags | bit : self.m_flags & ~bit;
     return answer;
@@ -813,7 +820,7 @@ static int limit(Call& c, bool SpellLimits::*field)
     return Done;
 }
 
-int spellLevelSet(TSpellTraits& self, Call& c) { return row(c, self.m_level, 0, 5); }
+int spellLevelSet(TSpellTraits& self, Call& c) { return row(c, self.m_level, 0, MAX_SPELL_LEVEL); }
 int spellForceSet(TSpellTraits& self, Call& c) { return row(c, self.m_power_factor, -100000, 100000); }
 int spellDamagingSet(TSpellTraits& self, Call& c) { return spellFlag(self, c, SPELL_FLAG_DAMAGE); }
 int spellAdventure(TSpellTraits& self, Call& c) { return number(c, (self.m_flags & SPELL_FLAG_ADVENTURE) != 0); }
@@ -821,7 +828,7 @@ int spellAdventureSet(TSpellTraits& self, Call& c) { return spellFlag(self, c, S
 int spellSchoolsSet(TSpellTraits& self, Call& c)
 {
     i32 schools;
-    const int answer = row(c, schools, 0, 15);
+    const int answer = row(c, schools, const_invalid_school, eSchoolAll);
     if (answer == Done)
         self.m_school = TSpellSchool(schools);
     return answer;
@@ -841,7 +848,7 @@ int spellSetOdds(TSpellTraits& self, Call& c)
 }
 
 int spellWard(TSpellTraits&, Call& c) { return number(c, spellLimits(c.id).ward); }
-int spellWardSet(TSpellTraits&, Call& c) { return limit(c, &SpellLimits::ward, -1, kNumArtifactTypes - 1); }
+int spellWardSet(TSpellTraits&, Call& c) { return limit(c, &SpellLimits::ward, eArtifactNone, kNumArtifactTypes - 1); }
 int spellVictims(TSpellTraits&, Call& c) { return number(c, spellLimits(c.id).recipient); }
 int spellVictimsSet(TSpellTraits&, Call& c) { return limit(c, &SpellLimits::recipient, SpellRecipientAny, SpellRecipientNonliving); }
 int spellTrap(TSpellTraits&, Call& c) { return number(c, spellLimits(c.id).trap); }

@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_skills.h"
 #include "era_sites.h"
 #include "era_shop.h"
@@ -30,19 +31,19 @@
 namespace Era {
 bool UpgradeVisit::offer(hero* who, bool human) const
 {
-    int targets[7];
+    int targets[armyGroup::ARMY_GROUP_SLOT_COUNT];
     const int percent = quote(who,targets);
     if (percent < 0)
         return false;
     if (human) {
         THillFortWindow window(this);
-        window.CenterWindow(-1, -1);
+        window.CenterWindow(DIALOG_CENTER, DIALOG_CENTER);
         window.DoModal();
         return true;
     }
     if (percent)
         return false;
-    for (int i = 0; i < 7; ++i)
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         if (targets[i] != eCreatureNone)
             who->heroArmy.armies[i] = TCreatureType(targets[i]);
     return true;
@@ -51,10 +52,10 @@ bool UpgradeVisit::offer(hero* who, bool human) const
 // What the visitor's troops become here. The price covers every slot, as a
 // share of the ordinary one. Only the local price sheet changes, never the
 // upgrade table shared by the Hill Fort and other dwellings.
-int UpgradeVisit::quote(const hero* who, int (&targets)[7]) const
+int UpgradeVisit::quote(const hero* who, int (&targets)[armyGroup::ARMY_GROUP_SLOT_COUNT]) const
 {
     bool any = false;
-    for (int i = 0; i < 7; ++i) {
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         targets[i] = eCreatureNone;
         const int unit = who ? who->heroArmy.armies[i] : eCreatureNone;
         if (!unitAvailable(unit) || who->heroArmy.numTroops[i] < 1)
@@ -65,8 +66,8 @@ int UpgradeVisit::quote(const hero* who, int (&targets)[7]) const
                 targets[i] = better;
         any |= targets[i] != eCreatureNone;
     }
-    const int percent = any ? heroNumber(HeroNumberOutsideTraining, who, -1, -1) : -1;
-    return percent > 300 ? -1 : percent;
+    const int percent = any ? heroNumber(HeroNumberOutsideTraining, who, NotSet, NotSet) : NotSet;
+    return percent > 300 ? NotSet : percent;
 }
 
 float hillRate(const hero* who, int level)
@@ -87,15 +88,16 @@ int randomArtifact(int category)
         if (!akArtifactTraits[id].m_disabled && (akArtifactTraits[id].m_class & all)
             && !gpGame->reservedArtifactInfo[id])
             return gpGame->GetRandomArtifactId(category);
-    return -1;
+    return eArtifactNone;
 }
 
 // MO:R?/1 reads five unsigned bits. A compliant map stack carries -4
 // in the game's signed field and appears to scripts as zero.
+enum { MoodMask = 31, CompliantMood = 28 };
 int monsterMood(const NewmapCell& cell)
 {
-    int mood = cell.monster_info.disposition & 31;
-    return mood == 28 ? 0 : mood;
+    int mood = cell.monster_info.disposition & MoodMask;
+    return mood == CompliantMood ? 0 : mood;
 }
 
 static int g_hiringDiscount;

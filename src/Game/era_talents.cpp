@@ -65,7 +65,7 @@ bool blockedReport(const army* target)
 {
     if (!target || target != s_blocked)
         return false;
-    s_blocked = 0;
+    s_blocked = NULL;
     return true;
 }
 
@@ -113,7 +113,7 @@ int resistance(const army* who, int spell, int percent, bool friendly)
 
 bool keepsSpells(const army* who, int spell, int side)
 {
-    return who && stackNumber(*who, NumberKeepsSpells, 0, NULL, false, spell, side == who->get_controlling_side()) > 0;
+    return who && stackNumber(*who, NumberKeepsSpells, false, NULL, false, spell, side == who->get_controlling_side()) > 0;
 }
 
 int spellShield(const army* who, int spell, int original, int damage)

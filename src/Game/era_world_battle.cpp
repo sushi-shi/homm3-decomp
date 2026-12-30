@@ -1,4 +1,5 @@
 #include "era_world_impl.h"
+#include "era_none.h"
 #include "era_gifts.h"
 #include "era_troops.h"
 #include "era_factions.h"
@@ -42,14 +43,14 @@ namespace World {
 // so a handle dies with its stack and never reaches the next one in the slot.
 combatManager* findBattle(int id)
 {
-    return id == 0 && battleOpen() ? gpCombatManager : NULL;
+    return id == RunningBattle && battleOpen() ? gpCombatManager : NULL;
 }
 
 army* findStack(int id)
 {
     if (id <= 0 || !battleOpen())
         return NULL;
-    for (int side = 0; side < 2; ++side)
+    for (int side = 0; side < combatManager::NUM_SIDES; ++side)
         // A stack that is just being placed is not counted yet.
         for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; ++slot) {
             army& stack = gpCombatManager->Armies[side][slot];
@@ -59,7 +60,7 @@ army* findStack(int id)
     return NULL;
 }
 
-static bool validSide(int side) { return unsigned(side) < 2; }
+static bool validSide(int side) { return unsigned(side) < combatManager::NUM_SIDES; }
 
 static bool combatSpell(int spell)
 {
@@ -176,7 +177,7 @@ void endTimedChanges()
 
 // ---------------------------------------------------------------- Battle
 
-int gameBattle(Call& c) { return handle(c, battleOpen() ? 0 : -1); }
+int gameBattle(Call& c) { return handle(c, battleOpen() ? int(RunningBattle) : -1); }
 int battleRound(combatManager&, Call& c) { return number(c, max(0, roundNow() + 1)); }
 int battleAttempt(combatManager&, Call& c) { return number(c, Era::battleAttempt()); }
 int battlePlacement(combatManager& self, Call& c) { return number(c, self.InPlacementPhase); }
@@ -190,8 +191,9 @@ int battleTown(combatManager& self, Call& c) { return number(c, self.combatTown 
 int battleMaySurrender(combatManager& self, Call& c)
 {
     const int side = self.currControl;
-    const bool heroes = validSide(side) && self.Heroes[0] && self.Heroes[1] && unsigned(self.iPlayer[0]) < kNumPlayers &&
-                        unsigned(self.iPlayer[1]) < kNumPlayers && !randomLeader();
+    const bool heroes = validSide(side) && self.Heroes[COMBAT_ATTACKER] && self.Heroes[COMBAT_DEFENDER] &&
+                        unsigned(self.iPlayer[COMBAT_ATTACKER]) < kNumPlayers &&
+                        unsigned(self.iPlayer[COMBAT_DEFENDER]) < kNumPlayers && !randomLeader();
     const widget* button = self.mainWindow ? self.mainWindow->GetWidget(TCombatWindow::COMBAT_SURRENDER_ID) : NULL;
     return number(c, heroes && !(self.combatTown && side == COMBAT_DEFENDER) &&
                      !(button && (button->status & widget::WIDGET_DIMMED)));
@@ -199,7 +201,8 @@ int battleMaySurrender(combatManager& self, Call& c)
 
 int battleRansom(combatManager& self, Call& c)
 {
-    return number(c, validSide(self.currControl) && self.Heroes[0] && self.Heroes[1] ? self.get_surrender_cost() : -1);
+    return number(c, validSide(self.currControl) && self.Heroes[COMBAT_ATTACKER] && self.Heroes[COMBAT_DEFENDER]
+                     ? self.get_surrender_cost() : -1);
 }
 
 int battleOfferRematch(combatManager&, Call& c)
@@ -258,7 +261,7 @@ int spellMastery(combatManager& battle, int side, int spell, const army* target)
     if (!caster || !combatSpell(spell) || !caster->is_in_spellbook(id) ||
         caster->GetManaCost(id, battle.ArmyGroups[1 - side], battle.m_magicTerrain) > caster->mana ||
         !battle.ValidSpellTargetArmy(id, side, target, true, combatManager::eCasterHero))
-        return -1;
+        return eMasteryInvalid;
     return caster->get_spell_level(id, battle.m_magicTerrain);
 }
 
@@ -320,7 +323,7 @@ static bool vacantCell(const combatManager& battle, int hex)
 // Every stack leaves its hexes before the first one stands on its new ones.
 int battleArrange(combatManager& self, Call& c)
 {
-    if (roundNow() >= 0 || layingField())
+    if (roundNow() >= FirstRound || layingField())
         return refuse(c, "the battle has begun");
     if (c.listc % 2)
         return fault(c, "expected pairs of a stack and a hex");
@@ -342,7 +345,7 @@ int battleArrange(combatManager& self, Call& c)
         used[hex] = used[front] = true;
         stacks[i / 2] = stack;
     }
-    for (side = 0; side < 2; ++side)
+    for (side = 0; side < combatManager::NUM_SIDES; ++side)
         for (slot = 0; slot < self.numArmies[side]; ++slot) {
             const army& stack = self.Armies[side][slot];
             for (i = 0; i < c.listc && stacks[i / 2] != &stack; i += 2) {}
@@ -372,7 +375,7 @@ int battleObstruct(combatManager& self, Call& c)
 int battleMagic(combatManager& self, Call& c)
 {
     bool works = !self.OnAntiMagicGarrison;
-    for (int side = 0; side < 2; ++side)
+    for (int side = 0; side < combatManager::NUM_SIDES; ++side)
         works = works && !(self.Heroes[side] && self.Heroes[side]->IsWieldingArtifact(eArtifactOrbOfInhibition));
     return number(c, works);
 }
@@ -390,7 +393,7 @@ int battleTargets(combatManager& self, Call& c)
     const int side = c.args[0], spell = c.args[1];
     if (!validSide(side) || !combatSpell(spell))
         return fault(c, "expected a side and a battle spell");
-    for (int group = 0; group < 2 && self.Heroes[side]; ++group)
+    for (int group = 0; group < combatManager::NUM_SIDES && self.Heroes[side]; ++group)
         for (int slot = 0; slot < self.numArmies[group] && slot < combatManager::MAX_COMBAT_ARMIES; ++slot) {
             army& stack = self.Armies[group][slot];
             if (stack.numTroops > 0 && combatManager::ValidHex(stack.gridIndex) && stackHandle(&stack) > 0 &&
@@ -405,7 +408,7 @@ int battleRecast(combatManager& self, Call& c)
     const int side = c.args[0];
     if (!validSide(side) || !self.Heroes[side])
         return refuse(c, "no hero leads this side");
-    self.bSpellsCast[side] = 0;
+    self.bSpellsCast[side] = false;
     if (visible(self) && side == self.currControl && self.IsLocalHuman[side])
         self.mainWindow->WidgetClearStatus(TCombatWindow::COMBAT_CAST_SPELL_ID,
                                            widget::WIDGET_DIMMED | widget::WIDGET_DIMMED_NODRAW);
@@ -438,8 +441,8 @@ int battleShow(combatManager& self, Call& c)
         return fault(c, "unknown picture effect");
     if (!onScreen(self))
         return refuse(c, "nobody is watching");
-    bool lit[2][combatManager::MAX_COMBAT_ARMIES] = {{false}};
-    for (int side = 0; side < 2; ++side)
+    bool lit[combatManager::NUM_SIDES][combatManager::MAX_COMBAT_ARMIES] = {{false}};
+    for (int side = 0; side < combatManager::NUM_SIDES; ++side)
         for (int slot = 0; slot < self.numArmies[side] && slot < combatManager::MAX_COMBAT_ARMIES; ++slot)
             for (int i = 0; i < c.listc; ++i)
                 if (stackHandle(&self.Armies[side][slot]) == c.list[i] && self.Armies[side][slot].numTroops > 0)
@@ -646,7 +649,7 @@ int stackOwner(army& self, Call& c) { return number(c, heroHandle(self.get_owner
 int stackSlot(army& self, Call& c) { return number(c, permanent(self) ? int(self.origPos) + 1 : 0); }
 int stackTroop(army& self, Call& c)
 {
-    const armyGroup* group = unsigned(self.group) < 2 ? gpCombatManager->ArmyGroups[self.group] : NULL;
+    const armyGroup* group = unsigned(self.group) < combatManager::NUM_SIDES ? gpCombatManager->ArmyGroups[self.group] : NULL;
     return handle(c, group && permanent(self) ? Troops::place(*group, self.origPos) : -1);
 }
 int stackHex(army& self, Call& c) { return number(c, self.gridIndex); }
@@ -761,7 +764,7 @@ int stackIs(army& self, Call& c)
 {
     if (c.args[0] >= TraitFearless && c.args[0] < TraitEnd)
         return number(c, marked(&self, StackTrait(c.args[0])));
-    if (unsigned(c.args[0]) >= 32)
+    if (unsigned(c.args[0]) >= TraitFearless)
         return fault(c, "unknown trait");
     return number(c, self.Is(1U << c.args[0]));
 }
@@ -802,7 +805,7 @@ int stackEffectRank(army& self, Call& c)
 {
     if (unsigned(c.args[0]) >= kNumSpellsAndCreatureEffects)
         return fault(c, "unknown spell");
-    return number(c, self.spellInfluence[c.args[0]] ? int(self.spell_level[c.args[0]]) : 0);
+    return number(c, self.spellInfluence[c.args[0]] ? int(self.spell_level[c.args[0]]) : int(eMasteryNone));
 }
 
 int stackEffects(army& self, Call& c)
@@ -850,21 +853,21 @@ int stackDamage(army& self, Call& c)
     if (*c.text)
         gpCombatManager->damage_message(c.text, 1, damage, &self, killed);
     if (damage > 0)
-        gpCombatManager->PowEffect(eSpellEffectNone, 1);
+        gpCombatManager->PowEffect(eSpellEffectNone, true);
     return number(c, killed);
 }
 
 int stackLose(army& self, Call& c)
 {
     const int effect = c.args[1];
-    if (c.args[0] < 1 || effect < -1 || effect >= kNumSpellEffects)
+    if (c.args[0] < 1 || effect < eSpellEffectNone || effect >= kNumSpellEffects)
         return fault(c, "a loss needs a positive amount and a picture effect or -1");
     if (!standing(self))
         return refuse(c, "the stack has fallen");
     const int before = self.numTroops;
     self.Damage(min(c.args[0], Era::stackHealth(self.numTroops, self.sMonInfo.hitPoints, self.residualDamage)));
     self.bShowPowEffect = effect >= 0;
-    gpCombatManager->PowEffect(TSpellEffectID(effect), 1);
+    gpCombatManager->PowEffect(TSpellEffectID(effect), true);
     gpCombatManager->checkRebirth();
     return number(c, before - max(0, int(self.numTroops)));
 }
@@ -980,7 +983,7 @@ int stackMark(army& self, Call& c)
     }
     // The engine owns the shape of a stack and whether it lives.
     const unsigned fixed = creatureDoubleWide | creatureSiegeWeapon | creatureDead | creatureClone | creatureUnused;
-    if (unsigned(c.args[0]) >= 32 || (1U << c.args[0]) & fixed)
+    if (unsigned(c.args[0]) >= TraitFearless || (1U << c.args[0]) & fixed)
         return fault(c, "this trait cannot be changed");
     if (c.args[1])
         self.sMonInfo.attributes |= 1U << c.args[0];
@@ -991,7 +994,7 @@ int stackMark(army& self, Call& c)
 
 static GivenSpell spellOf(const army& self)
 {
-    GivenSpell cast = {-1, 0, 0, 0};
+    GivenSpell cast = {eSpellNone, eMasteryNone, 0, 0};
     castsGiven(self, cast);
     return cast;
 }
@@ -1002,7 +1005,7 @@ int stackSpellPower(army& self, Call& c) { return number(c, spellOf(self).power)
 
 int stackSpellSet(army& self, Call& c)
 {
-    if (c.args[0] != -1 && (!combatSpell(c.args[0]) || c.args[0] >= kNumSpells))
+    if (c.args[0] != eSpellNone && (!combatSpell(c.args[0]) || c.args[0] >= kNumSpells))
         return fault(c, "a stack casts a battle spell of a hero, or -1 for none");
     GivenSpell cast = spellOf(self);
     cast.spell = c.args[0];
@@ -1042,19 +1045,22 @@ int stackSpellEffectSet(army& self, Call& c)
     return Done;
 }
 
+// The texts of a badge. The last one can be left out.
+enum { HintWord, TextWord, LetterWord, Words };
+
 int stackBadge(army& self, Call& c)
 {
     std::vector<std::string> words;
     splitRows(c.more, words);
     Badge badge;
-    if (!strlen(c.text) || c.args[1] < 0 || words.size() < 2 || words.size() > 3)
+    if (!strlen(c.text) || c.args[1] < 0 || words.size() < LetterWord || words.size() > Words)
         return fault(c, "a badge needs a .def file, a frame, a hint and an explanation");
     badge.sprite = c.text;
     badge.frame = c.args[1];
-    badge.hint = words[0];
-    badge.text = words[1];
-    if (words.size() == 3)
-        badge.letter = words[2];
+    badge.hint = words[HintWord];
+    badge.text = words[TextWord];
+    if (words.size() == Words)
+        badge.letter = words[LetterWord];
     giveBadge(self, badge);
     return Done;
 }
@@ -1082,10 +1088,10 @@ int stackTrap(army& self, Call& c)
         return fault(c, "only Quicksand and Land Mine lie in hiding");
     combatManager& battle = *gpCombatManager;
     if (!standing(self) || !combatManager::ValidHex(hex) || combatManager::InInvisibleColumn(hex) ||
-        (battle.cell[hex].attributes & 0x3F) || battle.cell[hex].HasArmy() || battle.cell[hex].iBodiesInHex)
+        (battle.cell[hex].attributes & hexcell::IS_OBSTACLIZED) || battle.cell[hex].HasArmy() || battle.cell[hex].iBodiesInHex)
         return refuse(c, "something is there");
     const int previous = s_trap, quick = gConfig.QuickCombat;
-    gConfig.QuickCombat = 1;
+    gConfig.QuickCombat = true;
     s_trap = hex + 1;
     castAs(self, spell, hex, eMasteryExpert, 3, false);
     s_trap = previous;
@@ -1117,7 +1123,7 @@ int blastDamage(int spell, int usual)
 int blastReaches(const army& target, int spell)
 {
     const army* caster = s_blast && s_blast->spares && s_blast->casts(spell) ? findStack(s_blast->stack) : NULL;
-    return caster ? &target != caster && target.group != caster->get_controlling_side() : -1;
+    return caster ? &target != caster && target.group != caster->get_controlling_side() : NotSet;
 }
 
 int stackBlast(army& self, Call& c)
@@ -1162,7 +1168,7 @@ struct VolleyScope {
         s_volley.count = count;
         s_volley.percent = percent;
     }
-    ~VolleyScope() { s_volley.stack = 0; }
+    ~VolleyScope() { s_volley.stack = NoStack; }
 };
 
 bool volley(const army& stack, int& count, int& percent)
@@ -1206,7 +1212,7 @@ int stackSplash(army& self, Call& c)
         return fault(c, "a splash needs a positive base damage");
     i32 damage = 0, killed = 0;
     self.DamageEnemy(target, &damage, &killed, c.args[2] != 0, true, NULL, c.args[1]);
-    gpCombatManager->PowEffect(eSpellEffectNone, 1);
+    gpCombatManager->PowEffect(eSpellEffectNone, true);
     gpCombatManager->damage_message(self.GetName(), self.numTroops, damage, target, killed);
     return Done;
 }
@@ -1361,14 +1367,14 @@ int stackMove(army& self, Call& c)
 int stackDismiss(army& self, Call& c)
 {
     combatManager& battle = *gpCombatManager;
-    if (roundNow() >= 0) {
+    if (roundNow() >= FirstRound) {
         if (!standing(self))
             return refuse(c, "the stack has fallen");
         // PowEffect removes its spells and lets it vanish without a body.
         self.sMonInfo.attributes |= creatureSacrificed | creatureGreyColoring;
         self.bAllUnitsKilled = true;
         self.numTroops = self.origNumTroops = 0;
-        battle.PowEffect(eSpellEffectSacrifice_Slay, 1);
+        battle.PowEffect(eSpellEffectSacrifice_Slay, true);
         return Done;
     }
     self.remove_aura();

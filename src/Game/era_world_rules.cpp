@@ -1,6 +1,7 @@
 #include "era_hooks.h"
 #include "era_skills.h"
 #include "era_balance.h"
+#include "era_battle_hooks.h"
 #include "era_world_impl.h"
 #include "era_creatures.h"
 #include "resourcemanager.h"
@@ -65,7 +66,7 @@ void plainRules()
     plainSkillPower();
     clearAuras();
     for (int k = 0; k < Professions; ++k)
-        s_generals[k][0] = s_generals[k][1] = "";
+        s_generals[k][false] = s_generals[k][true] = "";
     for (unsigned j = 0; j < s_repainted.size(); ++j)
         ResourceManager::RedirectFrame(s_repainted[j].first.c_str(), s_repainted[j].second, NULL);
     s_repainted.clear();
@@ -132,7 +133,7 @@ int rulesBred(Call& c)
     if (unsigned(c.args[0]) >= kNumTownTypes || unsigned(c.args[1]) >= TOWN_DWELLING_SLOTS)
         return fault(c, "expected a faction and a dwelling 0 to 13");
     const int unit = gDwellingType[c.args[0]][c.args[1]];
-    return handle(c, findCreature(unit) ? unit : -1);
+    return handle(c, findCreature(unit) ? unit : eCreatureNone);
 }
 
 int rulesBreed(Call& c)
@@ -181,7 +182,7 @@ int rulesSpeed(Call& c)
 
 int rulesTrait(Call& c)
 {
-    if (!unitAvailable(c.args[0]) || unsigned(c.args[1]) >= 32 || (1U << c.args[1]) & creatureDoubleWide)
+    if (!unitAvailable(c.args[0]) || unsigned(c.args[1]) >= TraitFearless || (1U << c.args[1]) & creatureDoubleWide)
         return fault(c, "expected a creature of this game and a trait that can change");
     keepTables();
     if (c.args[2])
@@ -213,8 +214,8 @@ int rulesOpenSkills(Call& c)
         return fault(c, "expected two skills, each with a rank 1 to 3, or -1 and 0 for none");
     row->m_1stSkill = TSecondarySkill(first < 0 ? int(eSecSkillNone) : first);
     row->m_2ndSkill = TSecondarySkill(second < 0 ? int(eSecSkillNone) : second);
-    row->m_1stSkillLevel = TSkillMastery(max(0, c.args[2]));
-    row->m_2ndSkillLevel = TSkillMastery(max(0, c.args[4]));
+    row->m_1stSkillLevel = TSkillMastery(max(int(eMasteryNone), c.args[2]));
+    row->m_2ndSkillLevel = TSkillMastery(max(int(eMasteryNone), c.args[4]));
     return Done;
 }
 
@@ -224,13 +225,16 @@ int rulesOpenBook(Call& c)
     THeroTraits* row = openingOf(c, answer);
     if (!row)
         return answer;
-    if (c.args[2] < -1 || c.args[2] >= kNumSpells)
+    if (c.args[2] < eSpellNone || c.args[2] >= kNumSpells)
         return fault(c, "expected a spell, or -1");
     row->m_startsWithSpellbook = c.args[1] != 0;
     if (c.args[2] >= 0)
         row->m_startingSpell = SpellID(c.args[2]);
     return Done;
 }
+
+// The places of the army that a hero begins with.
+enum { SecondPlace = 1, OpeningPlaces = 3 };
 
 int rulesOpenTroops(Call& c)
 {
@@ -240,15 +244,15 @@ int rulesOpenTroops(Call& c)
         return answer;
     const int place = c.args[1] - 1, unit = c.args[2], low = c.args[3], high = c.args[4];
     // The second place can hold a war machine.
-    const bool machine = place == 1 && (unit == eCreatureBallista || unit == eCreatureFirstAidTent);
-    if (unsigned(place) >= 3 || !(unitAvailable(unit) || machine) || low < 0 || high < low || high > SHRT_MAX)
+    const bool machine = place == SecondPlace && (unit == eCreatureBallista || unit == eCreatureFirstAidTent);
+    if (unsigned(place) >= OpeningPlaces || !(unitAvailable(unit) || machine) || low < 0 || high < low || high > SHRT_MAX)
         return fault(c, "expected a place 1 to 3, a creature and its least and largest number");
     TCreatureType* const units[] = { &row->m_1stStack, &row->m_2ndStack, &row->m_3rdStack };
     *units[place] = TCreatureType(unit);
     if (!place) {
         row->m_1stStackLow = low;
         row->m_1stStackHigh = high;
-    } else if (place == 1) {
+    } else if (place == SecondPlace) {
         row->m_2ndStackLow = low;
         row->m_2ndStackHigh = high;
     } else {
@@ -326,11 +330,12 @@ int rulesSpecialtyPicture(Call& c)
 
 int rulesAura(Call& c)
 {
-    static const char* const kinds[] = { "morale", "enemyMorale", "luck", "enemyLuck" };
+    enum { AuraKinds = 4 };
+    static const char* const kinds[AuraKinds] = { "morale", "enemyMorale", "luck", "enemyLuck" };
     int kind = 0;
-    while (kind < 4 && strcmp(c.text, kinds[kind]))
+    while (kind < AuraKinds && strcmp(c.text, kinds[kind]))
         ++kind;
-    if (kind == 4 || c.args[2] < 0 || c.args[2] > 5)
+    if (kind == AuraKinds || c.args[2] < 0 || c.args[2] > 5)
         return fault(c, "an aura is morale, enemyMorale, luck or enemyLuck of 0 to 5");
     if (!unitAvailable(c.args[0]))
         return refuse(c, "this game lacks the creature");

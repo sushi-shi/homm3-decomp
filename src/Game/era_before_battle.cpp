@@ -2,6 +2,7 @@
 #include "terrain.h"
 #include "includes.h"
 #include "era.h"
+#include "era_none.h"
 #include "era_before_battle.h"
 #include "era_battle_keys.h"
 #include "era_hooks.h"
@@ -33,7 +34,7 @@
 
 namespace Era {
 
-static const BattleTurns s_beforePlacement = {-1, -1};
+static const BattleTurns s_beforePlacement = {BeforeFirstRound, BeforeFirstRound};
 static unsigned s_attemptId;
 BattleStorage* BattleStorage::s_active;
 
@@ -57,7 +58,7 @@ BattleTurns& BattleStorage::turns()
 
 unsigned BattleStorage::serial()
 {
-    return s_active ? s_active->m_id : 0;
+    return s_active ? s_active->m_id : NoAttempt;
 }
 
 BattleStorage::~BattleStorage()
@@ -127,7 +128,7 @@ boat s_boat;
 i32 s_history;
 
 const char SaveName[] = "BATTLE!";
-i32 s_savedHistory = -1;       // only while writing the battle slot
+i32 s_savedHistory = NotSet;       // only while writing the battle slot
 
 bool person(int player) { return unsigned(player) < kNumPlayers && gpGame->IsHuman(player); }
 
@@ -193,7 +194,7 @@ public:
 
     ~BattleSave()
     {
-        s_savedHistory = -1;
+        s_savedHistory = NotSet;
         if (!m_after)
             return;
         m_attacker.restore_cell();
@@ -326,8 +327,8 @@ void BattlePreparation::startAttempt()
     if (!m_map.sameMap())
         return;
     gbRetreatWin = gbSurrenderWin = false;
-    if (m_attempt == 1)
-        gbInCombat = 0;
+    if (m_attempt == FirstAttempt)
+        gbInCombat = false;
     if (m_board && m_board == gpCombatManager) {
         m_board->winner = COMBAT_WINNER_NONE;
         m_board->SkeletonsCreated = 0;
@@ -342,7 +343,7 @@ BattlePreparation::BattlePreparation(const hero* left, int defender)
       m_outer(s_current),
       m_quick(gConfig.QuickCombat), m_spells(gConfig.AutoSpells),
       m_attacker(left ? int(left->playerOwner) : NO_PLAYER), m_defender(defender),
-      m_chosen(false), m_full(false), m_shortcut(COMBAT_WINNER_NONE), m_attempt(1)
+      m_chosen(false), m_full(false), m_shortcut(COMBAT_WINNER_NONE), m_attempt(FirstAttempt)
 {
     memset(&m_return, 0, sizeof m_return);
     if (m_outer && m_outer->m_map.sameMap()) {
@@ -367,12 +368,12 @@ void BattlePreparation::engage(const hero* left, const hero* right, const armyGr
     const MemoryActor map = MemoryActor::forMap();
     const bool attacks = person(m_attacker), defends = person(m_defender);
     Engaging e = {0};
-    e.attacker = left ? int(left->id) : -1;
-    e.defender = right ? int(right->id) : -1;
-    e.attackingPlayer = unsigned(m_attacker) < kNumPlayers ? m_attacker : -1;
-    e.defendingPlayer = unsigned(m_defender) < kNumPlayers ? m_defender : -1;
-    e.army = Encounter::troops(0);
-    e.foe = Encounter::troops(1);
+    e.attacker = left ? int(left->id) : eHeroNone;
+    e.defender = right ? int(right->id) : eHeroNone;
+    e.attackingPlayer = unsigned(m_attacker) < kNumPlayers ? m_attacker : NO_PLAYER;
+    e.defendingPlayer = unsigned(m_defender) < kNumPlayers ? m_defender : NO_PLAYER;
+    e.army = Encounter::troops(COMBAT_ATTACKER);
+    e.foe = Encounter::troops(COMBAT_DEFENDER);
     e.people = attacks + defends;
     e.empty = a && b && (!a->HasCreatures() || !b->HasCreatures());
     e.tutorial = gpGame->is_tutorial;
@@ -430,7 +431,7 @@ void BattlePreparation::retry()
 
 void BattlePreparation::byHand()
 {
-    gConfig.QuickCombat = 0;
+    gConfig.QuickCombat = false;
     if (m_chosen)
         gConfig.AutoSpells = m_spells;
     m_chosen = false;

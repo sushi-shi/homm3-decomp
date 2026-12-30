@@ -63,11 +63,11 @@ static const BattleEquipment* s_equipment;
 BattleEquipment::BattleEquipment(const hero* left,const hero* right,const combatManager* battle)
     : m_previous(s_equipment), m_battle(battle)
 {
-    m_owners[0]=left;
-    m_owners[1]=right;
-    m_power[0]=battlePower(left);
-    m_power[1]=battlePower(right);
-    s_equipment=m_power[0] || m_power[1] ? this : NULL;
+    m_owners[COMBAT_ATTACKER]=left;
+    m_owners[COMBAT_DEFENDER]=right;
+    m_power[COMBAT_ATTACKER]=battlePower(left);
+    m_power[COMBAT_DEFENDER]=battlePower(right);
+    s_equipment=m_power[COMBAT_ATTACKER] || m_power[COMBAT_DEFENDER] ? this : NULL;
 }
 
 BattleEquipment::~BattleEquipment()
@@ -80,7 +80,7 @@ int combatPower(const hero* who,int base)
     const BattleEquipment* fight=s_equipment;
     if (!fight || (fight->m_battle && fight->m_battle->bBattleOver))
         return base;
-    for (int side=0; side<2; ++side)
+    for (int side=0; side<combatManager::NUM_SIDES; ++side)
         if (who==fight->m_owners[side])
             return min(primaryCap(),base+fight->m_power[side]);
     return base;

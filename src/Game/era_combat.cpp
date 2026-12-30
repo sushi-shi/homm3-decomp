@@ -64,7 +64,7 @@ int stackDamage(const army* attacker, const army* defender, int damage, bool ran
     // A rule can fix the damage of a shot before all that changes it.
     if (!simulated && World::fixedShot())
         damage = World::fixedShot();
-    return damaging(attacker, *defender, attacker->get_controller(), -1, damage, damage, ranged, simulated);
+    return damaging(attacker, *defender, attacker->get_controller(), eSpellNone, damage, damage, ranged, simulated);
 }
 
 // BM:C and BH:C ask about the live occupant. The cell names the same
@@ -94,7 +94,8 @@ void castAs(const army& who, int spell, int hex, int mastery, int power, bool lo
     const unsigned attempt = BattleStorage::serial();
     b.currArmyGroup = ECombatSide(who.group);
     b.currArmyIndex = who.index;
-    b.CastSpell(SpellID(spell), hex, combatManager::eCasterCreature, -1, TSkillMastery(mastery), power);
+    b.CastSpell(SpellID(spell), hex, combatManager::eCasterCreature, combatManager::INVALID_HEX_INDEX,
+                TSkillMastery(mastery), power);
     if (gpCombatManager == &b && BattleStorage::serial() == attempt) {
         b.currArmyGroup = group;
         b.currArmyIndex = index;
@@ -126,7 +127,7 @@ CasterSide::CasterSide(combatManager& battle, int kind)
     m_control = battle.currControl;
     m_group = battle.currArmyGroup;
     m_index = battle.currArmyIndex;
-    if (kind == combatManager::eCasterCreature && unsigned(m_group) < 2 &&
+    if (kind == combatManager::eCasterCreature && unsigned(m_group) < combatManager::NUM_SIDES &&
         unsigned(m_index) < combatManager::MAX_COMBAT_ARMIES)
         battle.currControl = battle.get_current_army()->get_controlling_side();
 }
@@ -155,7 +156,7 @@ Answer::Answer(const army& striker)
     turns.turnGroup = m_battle->currArmyGroup;
     turns.turnIndex = m_battle->currArmyIndex;
     const army* stack = turnStack();
-    turns.turnGeneration = stack ? stackGeneration(*stack) : 0;
+    turns.turnGeneration = stack ? stackGeneration(*stack) : NoStack;
     m_battle->currArmyGroup = striker.group;
     m_battle->currArmyIndex = striker.index;
     turns.answering = true;
@@ -185,7 +186,7 @@ const army* turnStack()
     const BattleTurns& turns = BattleStorage::turns();
     const int side = turns.answering ? turns.turnGroup : int(gpCombatManager->currArmyGroup);
     const int slot = turns.answering ? turns.turnIndex : gpCombatManager->currArmyIndex;
-    if (unsigned(side) >= 2 || unsigned(slot) > combatManager::MAX_COMBAT_ARMIES)
+    if (unsigned(side) >= combatManager::NUM_SIDES || unsigned(slot) > combatManager::MAX_COMBAT_ARMIES)
         return NULL;
     const army* actor = &gpCombatManager->Armies[side][slot];
     if (turns.answering && turns.turnGeneration && stackGeneration(*actor) != turns.turnGeneration)

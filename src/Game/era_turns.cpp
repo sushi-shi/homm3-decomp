@@ -77,6 +77,9 @@ static int speedIn(const army& stack, int round)
     return speed > 0 ? speed : 1;
 }
 
+// Two for each half of a round and the wait before it, one less with good morale.
+enum Phase { Selected = 1, Fresh, KeenWaiting, Waiting, KeenLate };
+
 // The original sorts a list of up to 84 entries by round, then by these fields. Insert
 // one round at a time. Ties enter in side and slot order.
 struct Move {
@@ -91,9 +94,9 @@ struct Move {
             return phase < other.phase;
         if (kind != other.kind)
             return kind < other.kind;
-        if (phase == 2 || phase == 5)
+        if (phase == Fresh || phase == KeenLate)
             return speed > other.speed;
-        if (phase == 3 || phase == 4)
+        if (phase == KeenWaiting || phase == Waiting)
             return speed < other.speed;
         // Phase 1 has one entry at most, the current selector.
         return false;
@@ -108,20 +111,20 @@ struct Move {
 // BattleQueue limits both the number of rounds (0x10002023) and the number
 // of turns before sorting (0x100021BA) to 84.
 // Sort only the filled portion of each round, including very short lists.
-enum { Slots = combatManager::MAX_COMBAT_ARMIES + 1, PerRound = 2 * Slots, QueueLimit = 2 * PerRound };
+enum { Slots = combatManager::MAX_COMBAT_ARMIES + 1, PerRound = combatManager::NUM_SIDES * Slots, QueueLimit = 2 * PerRound };
 }
 
 // 0x10001E90, 0x10001DA0, 0x10001870. First alternate sides at equal speeds and only
 // then leave out a tent with nobody to heal. Reversing those steps changes ties.
 int upcomingTurns(combatManager& battle, bool secondPhase, BattleTurn (&turns)[QueueSize])
 {
-    bool wounded[2] = { false, false };
+    bool wounded[combatManager::NUM_SIDES] = { false, false };
     int shown = 0, previous = -1, remaining = QueueLimit;
     for (int round = 0; round < QueueLimit && remaining && shown < QueueSize; ++round) {
         Move moves[PerRound];
         int count = 0;
         int awake = 0;
-        for (int side = 0; side < 2; ++side) {
+        for (int side = 0; side < combatManager::NUM_SIDES; ++side) {
             for (int index = 0; index < battle.numArmies[side] && index < Slots; ++index) {
                 army& stack = battle.Armies[side][index];
                 if (stack.armyType == eCreatureNone || stack.numTroops <= 0)
@@ -151,15 +154,15 @@ int upcomingTurns(combatManager& battle, bool secondPhase, BattleTurn (&turns)[Q
                     move.speed = move.kind == Creature ? stack.GetSpeed() : 0;
                 else
                     move.speed = speedIn(stack, round);
-                move.phase = 2;
+                move.phase = Fresh;
                 if (!round) {
                     if (&stack == battle.m_selectorArmy)
-                        move.phase = 1;
+                        move.phase = Selected;
                     else {
                         // Only the selector gets phase 1. Good morale can advance
                         // a waiting stack, but the clamp at 0x10002172 is 2.
                         int phase = 2 * (1 + int(secondPhase) + int(stack.Is(creatureWaiting)));
-                        move.phase = max(2, phase - int(stack.Is(creatureMorale)));
+                        move.phase = max(int(Fresh), phase - int(stack.Is(creatureMorale)));
                     }
                 }
                 int at = count++;

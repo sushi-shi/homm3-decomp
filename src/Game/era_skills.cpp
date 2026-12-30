@@ -19,6 +19,7 @@
 #include "era_skills.h"
 #include "era_machines.h"
 #include "era_career.h"
+#include "era_classes.h"
 #include "era_window.h"
 #include "sskilltraits.h"
 #include "army.h"
@@ -42,6 +43,7 @@ namespace Era {
 // the one that stands for them until a player picks another.
 static int s_joined[8];
 static int s_joinedCount, s_usualIcon;
+enum { NoPlace = 0 };       // of a skill in the hero window, see hero::SSOrder
 
 static void configureGroup()
 {
@@ -102,21 +104,21 @@ int joinedIcon(const hero* who)
     for (i = 0; i < s_joinedCount; ++i)
         if (who->SSLevel[s_joined[i]])
             return s_joined[i];
-    return 0;
+    return NoJoinedSkill;
 }
 
 static int preferredIcon(const hero* who, int current)
 {
     if (current)
         return current;
-    const int saved = ownsChoice(who) ? read(JoinedSkillShown, who->id) : 0;
+    const int saved = ownsChoice(who) ? read(JoinedSkillShown, who->id) : NoJoinedSkill;
     return joinedSkill(saved) ? saved : s_usualIcon;
 }
 
 // The best rank of the joined skills, for a hero who learned them apart.
 static int bestRank(const hero* who)
 {
-    int best = 0;
+    int best = eMasteryNone;
     for (int i = 0; i < s_joinedCount; ++i)
         best = max(best, int(who->SSLevel[s_joined[i]]));
     return best;
@@ -147,18 +149,18 @@ static void setJoined(hero* who, int level, int icon)
                 who->SSOrder[i] = ++count;
     }
     if (level && order > kNumSecSkills)
-        order = current ? 0 : ++count;
+        order = current ? NoPlace : ++count;
     for (i = 0; i < s_joinedCount; ++i) {
         const int skill = s_joined[i];
         changeSkillLevel(who, skill, level);
         who->SSLevel[skill] = (signed char)level;
-        who->SSOrder[skill] = level && skill == icon ? (signed char)order : 0;
+        who->SSOrder[skill] = level && skill == icon ? (signed char)order : NoPlace;
     }
     who->numSSs = count;
     // A gain also restores the recorded choice from older saves that
     // retained the icon only in the hero's visible skill order.
     if ((level || current) && ownsChoice(who))
-        store(JoinedSkillShown, who->id, level ? icon : 0);
+        store(JoinedSkillShown, who->id, level ? icon : NoJoinedSkill);
     if (pagedSkills())
         recountSkills(*who);
 }
@@ -169,11 +171,11 @@ void organizeSkills()
         return;
     for (int i = 0; i < kNumHeroes; ++i) {
         hero* who = gpGame->GetHero(THeroID(i));
-        store(JoinedSkillShown, i, 0);
+        store(JoinedSkillShown, i, NoJoinedSkill);
         // Fold map-granted skills into their earliest slot, at the best rank.
         // Also for a hero whose skill has no place in the hero window.
         if (who->id == i && joinedIcon(who))
-            setJoined(who, bestRank(who), 0);
+            setJoined(who, bestRank(who), NoJoinedSkill);
     }
 }
 
@@ -181,7 +183,7 @@ bool adjustJoined(hero* who, int skill, int level)
 {
     if (s_apart || !joinedSkill(skill))
         return false;
-    setJoined(who, level < 0 ? 0 : level > 3 ? 3 : level, 0);
+    setJoined(who, level < 0 ? eMasteryNone : level > eMasteryExpert ? eMasteryExpert : level, NoJoinedSkill);
     return true;
 }
 
@@ -192,7 +194,7 @@ void setSkill(hero* who, int skill, int level)
 {
     if (adjustJoined(who, skill, level))
         return;
-    const bool removing = !level && who->SSLevel[skill] != 0;
+    const bool removing = !level && who->SSLevel[skill] != eMasteryNone;
     changeSkillLevel(who, skill, level);
     who->SSLevel[skill] = (signed char)level;
     unsigned char& place = who->SSOrder[skill];
@@ -203,7 +205,7 @@ void setSkill(hero* who, int skill, int level)
         for (int i = 0; i < kNumSecSkills; ++i)
             if (i != skill && who->SSOrder[i] == who->numSSs)
                 who->SSOrder[i] = place;
-        place = 0;
+        place = NoPlace;
         --who->numSSs;
     }
     // A paged skill can have no slot at all, even when it counted at the
@@ -238,8 +240,9 @@ int protectedDuration(const army* target, int spell, int rounds)
 
 void pitchTents(combatManager& battle)
 {
-    static const int hexes[2] = {combatManager::LEFT_FIRSTAID_GRIDINDEX, combatManager::RIGHT_FIRSTAID_GRIDINDEX};
-    for (int side = 0; side < 2; ++side) {
+    static const int hexes[combatManager::NUM_SIDES] = {combatManager::LEFT_FIRSTAID_GRIDINDEX,
+                                                         combatManager::RIGHT_FIRSTAID_GRIDINDEX};
+    for (int side = 0; side < combatManager::NUM_SIDES; ++side) {
         const hero* who = battle.Heroes[side];
         if (!who || !machineEnabled(*who,eCreatureFirstAidTent))
             continue;
@@ -267,7 +270,7 @@ void pitchTents(combatManager& battle)
         int hex = hexes[side];
         if (battle.cell[hex].HasArmy() || (battle.cell[hex].attributes & hexcell::IS_OBSTACLIZED)) {
             int best = COMBAT_GRID_CELLS;
-            hex = -1;
+            hex = combatManager::INVALID_HEX_INDEX;
             for (int index = 0; index < COMBAT_GRID_CELLS; ++index) {
                 const int distance = combatManager::get_distance(hexes[side], index);
                 if (distance < best && openHex(battle, index)) {
@@ -277,7 +280,7 @@ void pitchTents(combatManager& battle)
             }
         }
         if (hex >= 0)
-            battle.AddArmy(ECombatSide(side), eCreatureFirstAidTent, count, hex, 0, 0);
+            battle.AddArmy(ECombatSide(side), eCreatureFirstAidTent, count, hex, 0, false);
     }
 }
 

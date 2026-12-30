@@ -27,17 +27,17 @@ namespace Era {
 // |              [OK]                |
 // +----------------------------------+
 class BattleLogWindow : public FrameWindow {
-    enum { Dark = 2, Light = 3 };
+    enum { Picture = 1, Dark = 2, Light = 3 };
     type_text_scroller* m_text;
     bool m_atEnd;
 
 public:
     explicit BattleLogWindow(const std::vector<std::string*>& lines)
-        : FrameWindow(-1, -1, 640, 464), m_text(NULL), m_atEnd(true)
+        : FrameWindow(DIALOG_CENTER, DIALOG_CENTER, 640, 464), m_text(NULL), m_atEnd(true)
     {
         frame(gpGame->GetLocalPlayerGamePos(), false);
         if (havePicture("of the battle log", "BattleLog.pcx", false))
-            append(new bitmapBorder(32, 32, 576, 355, 1, "BattleLog.pcx", widget::BITMAP_BORDER));
+            append(new bitmapBorder(32, 32, 576, 355, Picture, "BattleLog.pcx", widget::BITMAP_BORDER));
         outline(33, 33, 575, 353, Dark, dark());
         outline(32, 32, 575, 353, Light, dull());
         if (!lines.empty()) {
