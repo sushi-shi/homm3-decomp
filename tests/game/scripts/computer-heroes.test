@@ -1,0 +1,73 @@
+# With HD+ the hero of a computer player can be chosen on a new random map
+# (docs/hd-menus.md, "Computer players"), at 1024 x 768: the window's corner
+# is at 127,84, the seats are 50 pixels apart. The panel starts with two
+# seats: the player's and a computer's.
+wait window TMainMenu
+wait idle 500
+key n
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+key r
+wait idle 1000
+key a
+wait idle 1000
+# The computer's town: a picker with towns only. Castle closes it, and the
+# arrows for the hero appear.
+click 327 280
+wait idle 500
+dump frame computer-picker
+click 217 296
+wait idle 500
+dump frame computer-town
+# The right arrow, twice, then the left one: the first hero.
+click 433 279
+wait idle 500
+click 433 279
+wait idle 500
+click 372 279
+wait idle 500
+dump frame computer-hero
+press 403 280 right
+wait idle 500
+dump frame computer-hero-card
+release 403 280 right
+wait idle 500
+# The player takes Castle too. The right arrow passes over the computer's
+# hero.
+click 327 230
+wait idle 500
+click 217 246
+wait idle 500
+click 900 600
+wait idle 500
+click 433 229
+wait idle 500
+dump frame hero-passed-over
+# Another set-up, one more computer player: the computers' choices come
+# back, the player's do not.
+key r
+wait idle 1000
+click 244 319
+wait idle 500
+key a
+wait idle 1000
+dump frame after-new-set-up
+# Back to the menu and into the window again.
+key esc
+wait window TGameTypeWindow
+wait idle 500
+key s
+wait window TSingleSelectionWindow
+wait idle 1000
+key r
+wait idle 1000
+key a
+wait idle 1000
+dump frame next-window
+key esc
+wait window TGameTypeWindow
+wait idle 500
+quit

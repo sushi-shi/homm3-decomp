@@ -39,6 +39,7 @@ tests = [
   { name = "menus", maps = "all" },
   "text-box",
   { name = "hero-picker", variants = ["1024x768-16", "1024x768-32"] },
+  { name = "computer-heroes", variants = ["1024x768-16", "1024x768-32"] },
   "town-keys",
   { name = "adventure-screens", variants = ["800x600-16"] },
   "spellbook",
@@ -46,6 +47,7 @@ tests = [
   { name = "adventure-frame", variants = ["1024x768-32"] },
   { name = "smooth-movement", variants = ["800x600-16", "1024x768-32"] },
   { name = "save-load-hd", variants = ["800x600-16"] },
+  { name = "hot-seat-save", variants = ["800x600-16"] },
   { name = "town-art", variants = ["1024x768-16", "1024x768-32"] },
   { name = "screen-art", variants = ["1024x768-16", "1024x768-32"] },
   { name = "campaign-brief", variants = ["1024x768-16", "1024x768-32"] },
@@ -74,8 +76,9 @@ hero and trade windows, played with clicks at 800 x 600 in a 16-bit and a \
 hd = true
 maps = ["Arrogance.h3m"]
 tests = ["altar", "castle-gate", "dismiss-hero", "dismiss-overview",
-         "exchange-hd", "level-up", "market-sell", "scroll-pictures",
-         "town-army", "town-chat", "transformer", "university"]
+         "exchange-hd", "level-up", "market-sell", "overview-esc",
+         "scroll-pictures", "speculum", "town-army", "town-chat",
+         "transformer", "university"]
 variants = [
   { name = "800x600-16", display = "800x600", hd-reference = "800x600-mode0", settings = { "Graphics.v2.Mode" = 0, "Graphics.Resolution" = "800x600" } },
   { name = "800x600-32", display = "800x600", hd-reference = "800x600-mode5", settings = { "Graphics.v2.Mode" = 5, "Graphics.Resolution" = "800x600" } },

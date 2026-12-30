@@ -32,6 +32,7 @@
 #include "seerhut.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
+#include "singleselectionwindow.h"
 #include "systemoptionswindow.h"
 #include "text.h"
 #include "textntry.h"
@@ -291,6 +292,8 @@ TAdventureMapWindow::TAdventureMapWindow()
       m_immersion(NULL)
 {
     animate_in_background = false;
+    // Another game: its saves have no name yet.
+    g_saveNamed = false;
     // The HD edition's taller panel lists eight heroes and seven towns.
     const bool tallPanel = gScreen.panelExtraHeight != 0;
     m_heroSlots = tallPanel ? TALL_PANEL_HERO_SLOTS : NUM_HERO_BUTTONS;

@@ -56,6 +56,7 @@
 #include "netmsg.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
+#include "rmg_request.h"
 #include "savegame.h"
 #include "soundmgr.h"
 #include "spellbookwindow.h"
@@ -2379,6 +2380,11 @@ i32 t_save_game_header::load(TAbstractFile* infile)
     version = read_long(infile);
     if (version > game::SavedGameVersion)
         return -1;
+    // HD+ takes saves of this version only. The game also reads those of
+    // its earlier editions, back to Restoration of Erathia.
+    if (gHDOptions.active && gHDOptions.hdPlus
+        && version != game::SavedGameVersion)
+        return -1;
 
     if (version >= SAVE_FORMAT_PRODUCT_FIELD) {
         m_gameType = static_cast<type_game_type>(read_long(infile));
@@ -2514,11 +2520,14 @@ const i32 HD_PLUS_BLOCK_OLDEST = 3380000;
 const i32 HD_PLUS_BLOCK_CLOCK_START = 4000220;
 
 // Before that block the mod puts one of its tournament rules, which our
-// game has none of: the number of tables and then the tables, all zero but
-// for the number of rows of the two longest. The mod does not find its own
-// block without this one.
+// game has none of: the number of tables and then the tables. Without a
+// rule all are zero but the number of rows of the two longest tables and,
+// in the last, the seed of the last random map made: the map being played,
+// or one made earlier while the program ran. A loaded game brings its own
+// seed. The mod does not find its own block without this one.
 const i32 HD_RULE_TABLES = 11;
 const i32 HD_RULE_ROWS_TABLE = 7;
+const i32 HD_RULE_SEED_TABLE = 10;
 const u8 HD_RULE_ROWS = 48;
 static const u32 g_hdRuleTableSizes[HD_RULE_TABLES] = {
     8, 8, 32, 4, 4, 4, 4, 2, 48 * 4, 48 * 80, 4
@@ -2531,11 +2540,14 @@ static void SaveHDRulesBlock(TAbstractFile* outfile)
         std::vector<u8> rules(g_hdRuleTableSizes[i], 0);
         if (i == HD_RULE_ROWS_TABLE)
             rules[0] = HD_RULE_ROWS;
+        else if (i == HD_RULE_SEED_TABLE)
+            memcpy(&rules[0], &g_lastRandomMapSeed, sizeof(g_lastRandomMapSeed));
         outfile->write(&rules[0], rules.size());
     }
 }
 
-// Pass over the rules whose number of tables has been read.
+// Pass over the rules whose number of tables has been read, but for the
+// seed.
 static bool SkipHDRulesBlock(TAbstractFile* infile, i32 tables)
 {
     if (tables < 0 || tables > HD_RULE_TABLES)
@@ -2544,6 +2556,8 @@ static bool SkipHDRulesBlock(TAbstractFile* infile, i32 tables)
         std::vector<u8> rules(g_hdRuleTableSizes[i]);
         if (infile->read(&rules[0], rules.size()) != rules.size())
             return false;
+        if (i == HD_RULE_SEED_TABLE)
+            memcpy(&g_lastRandomMapSeed, &rules[0], sizeof(g_lastRandomMapSeed));
     }
     return true;
 }
@@ -2569,6 +2583,7 @@ static void LoadHDPlusBlock(TAbstractFile* infile)
 {
     if (!gHDOptions.hdPlus || !gpAdvManager)
         return;
+    g_lastRandomMapSeed = 0;
     char mark[sizeof(g_hdPlusBlockMark)];
     i32 edition;
     char clockOn;
@@ -4500,6 +4515,20 @@ void game::RandomizeEvents()
                     {
                         // Lighthouses share the mine pool.
                         worldMap.cell(x, y, z)->extraInfo = GetMineId(x, y, z);
+                    }
+                    break;
+
+                case LITH_ONEWAY_ENTRANCE:
+                    // HD+ lists the entrances among the exits of their
+                    // color. A hero never comes out at one, for its cell
+                    // is no exit; but an enemy hero who stands on an
+                    // entrance counts as one on an exit and is attacked
+                    // there, and the computer reckons with more exits.
+                    if (gHDOptions.active && gHDOptions.hdPlus
+                        && tempCell->objectIndex >= 0
+                        && tempCell->objectIndex < MONOLITH_POOL_COUNT) {
+                        tempCell->extraInfo = lith_exits[tempCell->objectIndex].size();
+                        lith_exits[tempCell->objectIndex].push_back(type_point(x, y, z));
                     }
                     break;
 

@@ -296,7 +296,8 @@ void advManager::SkuttleBoat(TSkillMastery level)
 }
 
 // The daily limit uses the hero's spell level. A valid selection
-// costs movement and mana even when the terrain blocks the jump.
+// costs movement and mana even when the terrain blocks the jump; with HD+
+// a blocked jump costs nothing and does not count for the day.
 void advManager::DimensionDoor(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellDimensionWalk];
@@ -340,6 +341,8 @@ void advManager::DimensionDoor(TSkillMastery level)
                              NORMAL_DIALOG_DEFAULT);
             }
             UpdateRadar(true, true, false, false, false);
+            if (gHDOptions.active && gHDOptions.hdPlus)
+                return;
         } else {
             TBattleSaver::DimensionDoorLands(destination);
             TeleportTo(who, destination, traits.m_sample, false, true, false);
@@ -357,6 +360,18 @@ void advManager::DimensionDoor(TSkillMastery level)
 
     UpdateRadar(true, true, false, false, false);
     NormalDialog((*GameText)[GENERAL_TEXT_SPELL_CANCELLED], NORMAL_DIALOG_DEFAULT);
+}
+
+// Of two towns about as near, HD+ takes the one on the hero's own level:
+// a town on the other level counts as 3 more in the squared distance. The
+// original looks at the map's plane alone and takes the first of the two.
+static i32 TownPortalDistanceSquared(const type_point& hero_loc,
+                                     const type_point& town_loc)
+{
+    i32 distance_2 = hero_loc.DistanceSquared(town_loc);
+    if (gHDOptions.active && gHDOptions.hdPlus && town_loc.z != hero_loc.z)
+        distance_2 += 3;
+    return distance_2;
 }
 
 // With advanced Town Portal the player chooses an unoccupied allied
@@ -424,10 +439,10 @@ void advManager::TownGate(TSkillMastery level)
             if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
                 i32 townId = i;
                 type_point town_loc = gpGame->GetTown(townId)->get_location();
-                if (hero_loc.DistanceSquared(town_loc)
+                if (TownPortalDistanceSquared(hero_loc, town_loc)
                     < closest_distance_2) {
                     closest_distance_2
-                        = hero_loc.DistanceSquared(town_loc);
+                        = TownPortalDistanceSquared(hero_loc, town_loc);
                     closest_town = townId;
                 }
             }

@@ -1820,9 +1820,13 @@ TOverviewWindow::TOverviewWindow()
     Widgets.push_back(new button(
         748, 528, 48, 32, OVERVIEW_SELECT_TOWNS_ID, "OvButn6.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_T));
-    Widgets.push_back(new button(
+    button* closeButton = new button(
         748, 563, 48, 32, DIALOG_RETURN_CLOSE, "OvButn1.def",
-        3, 4, true, KEYCODE_ENTER));
+        3, 4, true, KEYCODE_ENTER);
+    // HD+ closes the overview with Esc too.
+    if (gHDOptions.active && gHDOptions.hdPlus)
+        closeButton->set_hotkey(KEYCODE_ESCAPE);
+    Widgets.push_back(closeButton);
 
     for (std::vector<widget*>::iterator it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)

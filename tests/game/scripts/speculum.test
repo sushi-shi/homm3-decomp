@@ -1,0 +1,19 @@
+# With HD+ a hero who puts on a Speculum sees one square further at once
+# (docs/hd-adventure.md), not only after the next step.
+saved-game speculum
+dump frame before
+key enter
+wait window THeroScreenWindow
+wait idle 1000
+# From the first place of the backpack to the first of the miscellaneous
+# places on the doll.
+click 423 385
+wait idle 500
+click 404 164
+wait idle 500
+dump frame worn
+key esc
+wait window TAdventureMapWindow
+wait idle 1000
+dump frame after
+quit

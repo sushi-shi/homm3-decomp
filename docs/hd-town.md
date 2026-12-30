@@ -322,4 +322,4 @@ the seven colours as before, each colour for two 50 ms steps, and a key
 or a mouse click during the cycle ends it at once. In the kingdom
 overview the status line names nothing over the empty row below the
 list, and on a larger screen it keeps its text while the pointer is
-outside the overview.
+outside the overview. With `HD+` on, Esc closes the overview as Enter does.

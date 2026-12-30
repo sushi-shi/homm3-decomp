@@ -80,6 +80,7 @@ char lastSaveName[260] = "NEWGAME.gm1";
 
 char saved_game_filename[GAME_PATH_SIZE];
 char saved_game_folder[GAME_DIRECTORY_SIZE];
+bool g_saveNamed = false;
 
 // The HD edition remembers for the session the folder the scenario list
 // showed last, the folder the saved-game lists showed last (loading and
@@ -110,6 +111,18 @@ struct TRandomMapRestart {
     TRandomMapRestart() : armed(false), regenerate(false) {}
 };
 static TRandomMapRestart g_randomMapRestart;
+
+// What was chosen for the computer players of a new random map (HD+,
+// RememberComputerChoices). Kept while the program runs, for the next
+// window too, until another template is chosen or the template's sizes
+// change with the islands.
+struct TComputerChoice {
+    TTownType town;
+    i32 heroIndex;
+    i32 startBonusIndex;
+};
+static TComputerChoice g_computerChoices[kNumPlayers];
+static bool g_computerChoicesKnown = false;
 
 namespace {
 
@@ -324,6 +337,7 @@ bool SaveValid(const char* folder, const char* filename)
             strcpy(saved_game_folder, folder);
             strcpy(lastSaveName, tempText);
             strcat(lastSaveName, suffix);
+            g_saveNamed = true;
             exitFlag = true;
         }
     }
@@ -1113,7 +1127,7 @@ CNetPlayerHandler::CNetPlayerHandler()
     }
 }
 
-bool CNetPlayerHandler::SetNextPlayer(i32 pos)
+bool CNetPlayerHandler::SetNextPlayer(i32 pos, bool keepsChoices)
 {
     CNetPlayerHandlerPlayer* pPlayer = GetPlayerInPos(pos);
 
@@ -1151,8 +1165,10 @@ bool CNetPlayerHandler::SetNextPlayer(i32 pos)
         if (m_humanPlayers[i].IsHuman()) {
             m_assignedPos = m_humanPlayers[i].m_playerPos;
             m_humanPlayers[i].m_playerPos = pos;
-            m_humanPlayers[i].m_heroIndex = DEFAULT_HERO_INDEX;
-            m_humanPlayers[i].m_townType = eTownNeutral;
+            if (!keepsChoices) {
+                m_humanPlayers[i].m_heroIndex = DEFAULT_HERO_INDEX;
+                m_humanPlayers[i].m_townType = eTownNeutral;
+            }
             return true;
         }
     }
@@ -2824,8 +2840,11 @@ void TSingleSelectionWindow::UpdateTemplateText(bool draw)
     textWidget* text = static_cast<textWidget*>(GetWidget(RMG_TEMPLATE_TEXT_ID));
     if (!text)
         return;
-    text->SetText(RandomMapTemplateCaption(RandomMapChoices().templateIndex,
-                                           RandomMapIslands()).c_str());
+    const std::string caption = RandomMapTemplateCaption(
+        RandomMapChoices().templateIndex, RandomMapIslands());
+    if (text->GetText()[0] && caption != text->GetText())
+        g_computerChoicesKnown = false;
+    text->SetText(caption.c_str());
     if (draw && m_inRandomMapOptions) {
         DrawWindow(false, RMG_TEMPLATE_BOX_ID, RMG_TEMPLATE_TEXT_ID);
         gpWindowManager->UpdateScreen(x + 161, y + 56, 232, 20);
@@ -3627,6 +3646,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         ++nextColor;
     }
 
+    RestoreComputerChoices();
     MakeHeroFilter();
     CheckFaces();
 
@@ -3661,6 +3681,7 @@ void TSingleSelectionWindow::TurnOffAdvancedOptions()
 {
     if ((loadGameMode && !IsMultiPlayer()) || saveGameMode)
         return;
+    RememberComputerChoices();
     if (!IsMultiPlayer())
         SetFocus(NO_WIDGET_ID);
     GetWidget(ADVANCED_BACKGROUND_ID)->hide();
@@ -4227,6 +4248,8 @@ void TSingleSelectionWindow::MakeHeroFilter()
         if (loadGameMode && gpGame->playerDead[i])
             continue;
         pPlayer = netPlayerHandler.GetPlayerInPos(i);
+        if (!pPlayer && PicksComputerHeroes())
+            pPlayer = netPlayerHandler.GetCompPlayerInPos(i);
         if (!pPlayer)
             continue;
         town = GetDisplayTown(i);
@@ -4672,6 +4695,19 @@ void TSingleSelectionWindow::DoModal(bool fade)
         durationSlider->SetState(TURN_DURATION_COUNT); // Clamps to unlimited.
     gpWindowManager->DoDialogDraw(this,
         heroWindow::HeroWindowHandler, ::Update, 0);
+}
+
+// With HD+ the Save window of a hot-seat game proposes the date, "113 M"
+// for month 1, week 1, day 3, instead of the last save's name, until the
+// player has named a save of this game.
+void TSingleSelectionWindow::ProposeHotSeatSaveName()
+{
+    if (!gHDOptions.active || !gHDOptions.hdPlus || !saveGameMode || !saveGameEdit
+            || iMPNetProtocol != MP_HOTSEAT || g_saveNamed)
+        return;
+    char name[32];
+    sprintf(name, "%d%d%d M", gpGame->month, gpGame->week, gpGame->day);
+    saveGameEdit->SetText(name);
 }
 
 // Assign the joining player to the first free human seat.
@@ -5222,6 +5258,18 @@ static bool MakeMapGuarded(type_map_generator& request, const char* path,
     return true;
 }
 
+// What HD+ keeps off a random map of a size. Keymaster's tents given as
+// treasures never come. Small and medium maps, with an underground or not,
+// have no obelisks, cartographers, hill forts and trading posts either.
+static u32 HDPlusLeftOutObjects(i32 mapSize)
+{
+    if (mapSize > MAP_DIMENSION_MEDIUM)
+        return RMG_LEAVE_OUT_TREASURE_TENTS;
+    return RMG_LEAVE_OUT_OBELISKS | RMG_LEAVE_OUT_CARTOGRAPHERS
+        | RMG_LEAVE_OUT_HILL_FORTS | RMG_LEAVE_OUT_TREASURE_TENTS
+        | RMG_LEAVE_OUT_TRADING_POSTS;
+}
+
 bool TSingleSelectionWindow::make_random_map(const char* name,
                                              const std::string& mapName)
 {
@@ -5311,6 +5359,8 @@ bool TSingleSelectionWindow::make_random_map(const char* name,
             memcpy(request.m_teamOfColour, m_teamOfColour, sizeof(m_teamOfColour));
             request.m_mapName = mapName;
             request.m_hdPlusRules = gHDOptions.hdPlus;
+            if (gHDOptions.hdPlus)
+                request.m_leftOutObjects = HDPlusLeftOutObjects(m_mapSize);
         }
 
         for (i32 i = 0; i < kNumPlayers; ++i) {
@@ -5485,6 +5535,7 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
 
     switch (msg.codeY) {
     case BACK_ID:
+        RememberComputerChoices();
         // Leaving a network game's set-up ends the connection; HD+ asks
         // first.
         if (gbRemoteOn && !saveGameMode && !remoteClick && gHDOptions.active
@@ -5579,10 +5630,12 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             i32 clickPos = msg.codeY - HERO_LEFT1_ID;
             CNetPlayerHandlerPlayer* pThisPlayer =
                 netPlayerHandler.GetPlayerInPos(clickPos);
+            if (!pThisPlayer && PicksComputerHeroes())
+                pThisPlayer = netPlayerHandler.GetCompPlayerInPos(clickPos);
             if (pThisPlayer) {
                 GetHeroFace(-1, pThisPlayer);
                 CRequestHeroFaceReplyMsg netMsg(
-                    pThisPlayer->m_playerPos, pThisPlayer->m_heroIndex);
+                    clickPos, pThisPlayer->m_heroIndex);
                 TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
                 DrawHeroAdvancedOption(clickPos, true, -1);
             }
@@ -5604,10 +5657,12 @@ i32 TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             i32 clickPos = msg.codeY - HERO_RITE1_ID;
             CNetPlayerHandlerPlayer* pThisPlayer =
                 netPlayerHandler.GetPlayerInPos(clickPos);
+            if (!pThisPlayer && PicksComputerHeroes())
+                pThisPlayer = netPlayerHandler.GetCompPlayerInPos(clickPos);
             if (pThisPlayer) {
                 GetHeroFace(1, pThisPlayer);
                 CRequestHeroFaceReplyMsg netMsg(
-                    pThisPlayer->m_playerPos, pThisPlayer->m_heroIndex);
+                    clickPos, pThisPlayer->m_heroIndex);
                 TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
                 DrawHeroAdvancedOption(clickPos, true, -1);
             }
@@ -6993,6 +7048,77 @@ void TSingleSelectionWindow::DisplayChat()
     }
 }
 
+bool TSingleSelectionWindow::PicksComputerHeroes() const
+{
+    return gHDOptions.active && gHDOptions.hdPlus && !gbRemoteOn
+        && m_randomMapSelected && !loadGameMode && !saveGameMode;
+}
+
+// The game forgets the seats' choices whenever the set-up of a random map
+// changes. HD+ keeps those of the computer players: they are noted when
+// Advanced Options close, at Begin and at Back.
+void TSingleSelectionWindow::RememberComputerChoices()
+{
+    if (!PicksComputerHeroes() || m_regenerating)
+        return;
+    for (i32 i = 0; i < kNumPlayers; ++i) {
+        const CNetPlayerHandlerPlayer& player = netPlayerHandler.m_computerPlayers[i];
+        g_computerChoices[i].town = player.m_townType;
+        g_computerChoices[i].heroIndex = player.m_heroIndex;
+        g_computerChoices[i].startBonusIndex = player.m_startBonusIndex;
+    }
+    g_computerChoicesKnown = true;
+}
+
+void TSingleSelectionWindow::RestoreComputerChoices()
+{
+    if (!g_computerChoicesKnown || !PicksComputerHeroes())
+        return;
+    for (i32 i = 0; i < kNumPlayers; ++i) {
+        CNetPlayerHandlerPlayer& player = netPlayerHandler.m_computerPlayers[i];
+        player.m_townType = g_computerChoices[i].town;
+        player.m_heroIndex = g_computerChoices[i].heroIndex;
+        player.m_startBonusIndex = g_computerChoices[i].startBonusIndex;
+    }
+}
+
+bool TSingleSelectionWindow::HasOtherSeatHero(i32 pos, THeroID heroId)
+{
+    for (i32 seat = 0; seat < kNumPlayers; ++seat) {
+        if (seat == pos)
+            continue;
+        CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(seat);
+        if (!player)
+            player = netPlayerHandler.GetCompPlayerInPos(seat);
+        if (player->m_heroIndex != DEFAULT_HERO_INDEX
+                && player->m_availableHeroes[player->m_heroIndex] == heroId)
+            return true;
+    }
+    return false;
+}
+
+// The game passes over the heroes other human seats have. HD+ passes over
+// the place in the list that any other seat with the same town chosen has,
+// a computer's too. Two seats with a fixed town each count as having the
+// same one, "none chosen", so an arrow can pass over a free hero there.
+bool TSingleSelectionWindow::SkipsHero(CNetPlayerHandlerPlayer* player, i32 heroIndex)
+{
+    if (netPlayerHandler.IsFaceTaken(player->m_availableHeroes[heroIndex],
+                                     netPlayerHandler.GetGamePos(player->dpid)))
+        return true;
+    if (!gHDOptions.active || !gHDOptions.hdPlus)
+        return false;
+    for (i32 seat = 0; seat < kNumPlayers; ++seat) {
+        CNetPlayerHandlerPlayer* other = netPlayerHandler.GetPlayerInPos(seat);
+        if (!other)
+            other = netPlayerHandler.GetCompPlayerInPos(seat);
+        if (other != player && other->m_townType == player->m_townType
+                && other->m_heroIndex == heroIndex)
+            return true;
+    }
+    return false;
+}
+
 void TSingleSelectionWindow::GetHeroFace(i32 which, CNetPlayerHandlerPlayer* pPlayer)
 {
     i32 currFace = pPlayer->m_heroIndex;
@@ -7008,9 +7134,7 @@ void TSingleSelectionWindow::GetHeroFace(i32 which, CNetPlayerHandlerPlayer* pPl
                 currFace = DEFAULT_HERO_INDEX;
                 break;
             }
-            if (!netPlayerHandler.IsFaceTaken(
-                    pPlayer->m_availableHeroes[currFace],
-                    netPlayerHandler.GetGamePos(pPlayer->dpid)))
+            if (!SkipsHero(pPlayer, currFace))
                 break;
         }
     } else {
@@ -7023,9 +7147,7 @@ void TSingleSelectionWindow::GetHeroFace(i32 which, CNetPlayerHandlerPlayer* pPl
                 currFace = DEFAULT_HERO_INDEX;
                 break;
             }
-            if (!netPlayerHandler.IsFaceTaken(
-                    pPlayer->m_availableHeroes[currFace],
-                    netPlayerHandler.GetGamePos(pPlayer->dpid)))
+            if (!SkipsHero(pPlayer, currFace))
                 break;
         }
     }
@@ -7175,7 +7297,12 @@ void TSingleSelectionWindow::OnPlayerPosClick(i32 pos)
     NewSMapHeader* mp = &gpGame->sMapHeader;
     if (IsMultiPlayer()) {
         if (mp->PlayerSlotAttributes[pos].CanBeHuman) {
-            netPlayerHandler.SetNextPlayer(pos);
+            // With HD+ a hot-seat player who takes another seat of a new
+            // random map, where all seats have the same towns and heroes
+            // to choose from, takes the town and hero along.
+            netPlayerHandler.SetNextPlayer(pos,
+                gHDOptions.active && gHDOptions.hdPlus && !gbRemoteOn
+                    && m_randomMapSelected && !loadGameMode && !saveGameMode);
             MakeHeroFilter();
             if (gbRemoteOn) {
                 SendPlayerPositions(NET_BROADCAST_DPID);
@@ -7279,6 +7406,8 @@ void TSingleSelectionWindow::SendPlayerFaces()
 // the network session to new arrivals.
 bool TSingleSelectionWindow::OnBeginGame()
 {
+    RememberComputerChoices();
+
     // With folders only a file's row starts a game; the button says so.
     if (ShowsFolders() && !m_randomMapSelected
             && (currentMap < 0 || currentMap >= static_cast<i32>(SelectionHeaders.size())
@@ -7492,7 +7621,7 @@ void TSingleSelectionWindow::TakeHero(i32 pos, i32 heroIndex)
     if (!player || player->m_heroIndex == heroIndex)
         return;
     if (heroIndex != DEFAULT_HERO_INDEX
-            && netPlayerHandler.IsFaceTaken(player->m_availableHeroes[heroIndex], pos))
+            && HasOtherSeatHero(pos, player->m_availableHeroes[heroIndex]))
         heroIndex = DEFAULT_HERO_INDEX;
     player->m_heroIndex = heroIndex;
     CRequestHeroFaceReplyMsg netMsg(pos, player->m_heroIndex);
@@ -7955,8 +8084,11 @@ bool TSingleSelectionWindow::CanChooseHero(i32 gamePos)
         return false;
     if (GetDisplayTown(gamePos) == eTownNeutral)
         return false;
+    // The hero chosen for a computer player is shown and kept out of
+    // the map's prisons, but as in HD the player does not start with it:
+    // BeginNewGame hands on the choices of human players only.
     if (!player->IsHuman())
-        return false;
+        return PicksComputerHeroes();
     if (slotAtt->GenerateHero)
         return true;
     if (slotAtt->hasRandomHero)

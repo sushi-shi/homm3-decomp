@@ -721,6 +721,7 @@ void hero::PlaceInMap(i32 iPlayer, type_point point, bool reset_flags)
     }
 
     obscure_cell();
+    UncoverSurroundings();
 
     // Retail bug: this sends the player whose turn it is, not the hero's
     // owner. Move an ally's hero out of the garrison while you visit the
@@ -4401,6 +4402,8 @@ i32 hero::GiveSS(i32 iWhichSS, i32 iNumLevelsToGive)
     }
     if (SSLevel[iWhichSS] > eMasteryExpert)
         SSLevel[iWhichSS] = eMasteryExpert;
+    if (iWhichSS == eSecSkillScouting && SSLevel[iWhichSS] > oldLevel)
+        UncoverSurroundings();
     return SSLevel[iWhichSS] - oldLevel;
 }
 
@@ -4632,6 +4635,8 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)
         update_spell_list();
+    if (artifact.type == eArtifactSpeculum || artifact.type == eArtifactSpyglass)
+        UncoverSurroundings();
     return true;
 }
 
@@ -5292,6 +5297,7 @@ i32 hero::GetMysticismBonus() const
 // Retail bug: nothing applies this radius when it grows. A hero who is
 // hired, learns Scouting or puts on a Speculum uncovers nothing until the
 // next step, or until the next day if any town has a Cover of Darkness.
+// HD+ uncovers the map at once (UncoverSurroundings).
 i32 hero::GetVisibility() const
 {
     static const i32 SSScoutingRange[kNumMasteries + 1] = { 5, 6, 7, 8 };
@@ -5306,6 +5312,15 @@ i32 hero::GetVisibility() const
     if (IsWieldingArtifact(eArtifactSpyglass))
         visibility++;
     return visibility;
+}
+
+void hero::UncoverSurroundings() const
+{
+    if (!gHDOptions.active || !gHDOptions.hdPlus || playerOwner < 0
+        || playerOwner >= kNumPlayers || mapX < 0 || mapY < 0 || mapZ < 0
+        || mapZ >= gpGame->GetNumMapLevels())
+        return;
+    gpGame->SetVisibility(mapX, mapY, mapZ, playerOwner, GetVisibility(), false);
 }
 
 float hero::GetArcheryFactor() const

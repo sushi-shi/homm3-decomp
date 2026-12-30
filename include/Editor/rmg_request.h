@@ -53,6 +53,18 @@ enum type_release_version {
     RMG_MAP_SHADOW_OF_DEATH = 2
 };
 
+// Objects a request can keep off the map (m_leftOutObjects).
+enum ERmgLeftOutObjects {
+    RMG_LEAVE_OUT_OBELISKS = 1,
+    RMG_LEAVE_OUT_CARTOGRAPHERS = 2,
+    RMG_LEAVE_OUT_HILL_FORTS = 4,
+    // The keymaster's tents given as treasures, each with a border guard
+    // in front of another treasure. The guards of the template's own
+    // connections keep their tents.
+    RMG_LEAVE_OUT_TREASURE_TENTS = 8,
+    RMG_LEAVE_OUT_TRADING_POSTS = 16
+};
+
 // Random-map settings chosen in the lobby and passed to the generator.
 //
 // The lobby sets the number of human and computer positions separately.
@@ -106,6 +118,8 @@ public:
     // the time of generation, and the description shows another seed
     // with the real one hidden after its end.
     bool m_hdPlusRules;
+    // A sum of ERmgLeftOutObjects, for HD+'s generator.
+    u32 m_leftOutObjects;
 
     type_map_generator(i32 width, i32 height, i32 levels);
     // The requested numbers of computer and human players and of their

@@ -205,7 +205,9 @@ public:
     bool IsFaceTaken(i32 face, i32 exclude);
     bool AddNewPlayer(CNetPlayerInfo* pNetPlayer);
     bool PlayerExists(u32 dpid);
-    bool SetNextPlayer(i32 pos);
+    // The player who comes to the seat starts with a random town and hero,
+    // or keeps the ones already chosen.
+    bool SetNextPlayer(i32 pos, bool keepsChoices = false);
     bool SetComputer(i32 pos);
     i32 GetUnassignedPlayerPos();
     i32 GetPlayerCount(bool assignedOnly);
@@ -645,6 +647,8 @@ public:
     TSingleSelectionWindow(i32 gameMode);
     virtual ~TSingleSelectionWindow();
     virtual void DoModal(bool fade);
+    // Fill in the name HD+ proposes for a hot-seat game's first save.
+    void ProposeHotSeatSaveName();
     void UpdatePlayerPositions(bool updateCurPlayer);
     virtual i32 WindowHandler(message& msg);
     void OnChatWindowSlider(i32 newIndex);
@@ -822,6 +826,18 @@ private:
     // nothing to pick or is not the player's.
     bool PickTownOrHero(i32 pos, i32 mouseY);
     void SaveGameBegin();
+    // With HD+ the seats of the computer players of a new random map have
+    // the arrows for the hero too. (HD's host has them in a network game as
+    // well; not done.)
+    bool PicksComputerHeroes() const;
+    // The towns, heroes and bonuses chosen for the computer players of a
+    // new random map come back when Advanced Options open again.
+    void RememberComputerChoices();
+    void RestoreComputerChoices();
+    // Whether another seat has the hero, and whether the hero arrows pass
+    // over it for the seat's player.
+    bool HasOtherSeatHero(i32 pos, THeroID heroId);
+    bool SkipsHero(CNetPlayerHandlerPlayer* player, i32 heroIndex);
     // HD+'s new map from the last random map's set-up, made by a window
     // that is never shown.
     bool Regenerate();
@@ -874,6 +890,8 @@ extern char saved_game_filename[];
 // The folder of GAMES the save window showed, relative to GAMES; empty
 // for GAMES itself.
 extern char saved_game_folder[];
+// Whether the player has named a save since the adventure map opened.
+extern bool g_saveNamed;
 
 // HD+'s restart of a newly generated random map, in single player and hot
 // seat: System Options' Restart offers the same map again or a new map
