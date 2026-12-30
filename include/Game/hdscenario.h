@@ -16,6 +16,9 @@
 // random map's template, roads and teams, names on a right click.
 bool HDScenarioExtensions();
 
+// The places of the list below that are written as 0 and never read.
+const i32 SCENARIO_UNUSED_SETTINGS = 3;
+
 // The choices of the new game window kept in the settings file,
 // UI.Ext.ScenarioMgr.Settings, as a list of numbers in this order. The
 // difficulty is written whenever a game starts, the random map's
@@ -30,9 +33,8 @@ enum EScenarioSetting {
     SCENARIO_SETTING_WATER,
     SCENARIO_SETTING_MONSTERS,
     SCENARIO_SETTING_TEMPLATE,
-    // Three places written as 0 and never read.
     SCENARIO_SETTING_UNUSED,
-    SCENARIO_SETTING_DIRT_ROADS = SCENARIO_SETTING_UNUSED + 3,
+    SCENARIO_SETTING_DIRT_ROADS = SCENARIO_SETTING_UNUSED + SCENARIO_UNUSED_SETTINGS,
     SCENARIO_SETTING_GRAVEL_ROADS,
     SCENARIO_SETTING_COBBLESTONE_ROADS,
     SCENARIO_SETTING_COUNT
@@ -60,6 +62,8 @@ struct TRandomMapTemplate {
     std::string file;
 };
 const std::vector<TRandomMapTemplate>& RandomMapTemplates();
+// The place of the game's own rmg.txt in that list.
+const i32 GAME_TEMPLATE_INDEX = 0;
 
 // The size of a random map in units of a level as large as a small map: the
 // square of its side in small maps, times its levels. These are the maps the

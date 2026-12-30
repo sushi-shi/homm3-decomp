@@ -290,15 +290,20 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     VictoryConditionStruct* vc = &gpGame->sMapHeader.m_victoryCondition;
     LossConditionStruct* lc = &gpGame->sMapHeader.m_lossCondition;
 
+    const i32 nameX = TSingleSelectionWindow::INFO_TEXT_X - TSingleSelectionWindow::PICTURE_X;
     // The HD edition writes the name in the medium font, a little lower.
     if (gHDOptions.active && (kHDScenarioWindowExtensions & HD_SCENARIO_CHOICES))
         Widgets.push_back(new textWidget(
-            419, 46, 324, 30, mapHeader.Name.c_str(),
-            "medfont.fnt", font::HEADING_HIGHLIGHT, 100, font::LEFT_JUSTIFIED));
+            nameX, TSingleSelectionWindow::INFO_NAME_HD_Y - TSingleSelectionWindow::PICTURE_Y,
+            TSingleSelectionWindow::INFO_NAME_WIDTH, TSingleSelectionWindow::INFO_NAME_HEIGHT,
+            mapHeader.Name.c_str(), "medfont.fnt", font::HEADING_HIGHLIGHT,
+            TSingleSelectionWindow::BACKGROUND_ID, font::LEFT_JUSTIFIED));
     else
         Widgets.push_back(new textWidget(
-            419, 39, 324, 30, mapHeader.Name.c_str(),
-            "bigfont.fnt", font::HEADING_HIGHLIGHT, 100, font::LEFT_JUSTIFIED));
+            nameX, TSingleSelectionWindow::INFO_NAME_Y - TSingleSelectionWindow::PICTURE_Y,
+            TSingleSelectionWindow::INFO_NAME_WIDTH, TSingleSelectionWindow::INFO_NAME_HEIGHT,
+            mapHeader.Name.c_str(), "bigfont.fnt", font::HEADING_HIGHLIGHT,
+            TSingleSelectionWindow::BACKGROUND_ID, font::LEFT_JUSTIFIED));
     Widgets.push_back(new type_text_scroller(
         mapHeader.Description.c_str(), 419, 149, 319, 115,
         "smalfont.fnt", font::WHITE, slider::BLUE));

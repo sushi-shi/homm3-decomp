@@ -50,6 +50,7 @@ const i32 MAP_SIZE_FRAME_ALL = MAP_SIZE_COUNT;
 
 // New games use the default mode. Load and save use these two commands.
 enum ESingleSelectionGameMode {
+    SINGLE_SELECTION_NEW_GAME = 0,
     SINGLE_SELECTION_LOAD_GAME = 1,
     SINGLE_SELECTION_SAVE_GAME = 2
 };
@@ -118,6 +119,8 @@ public:
     bool write(TAbstractFile* outfile);
 };
 
+// No row of the list of maps or saves: none is selected, or none fits.
+#define NO_LIST_ROW (-1)
 #define NO_PLAYER_SEAT (-1)
 #define NO_NET_PLAYER (-1)
 
@@ -242,6 +245,33 @@ public:
         PICTURE_WIDTH = 763,
         PICTURE_HEIGHT = 585,
         INFO_PANEL_WIDTH = 370
+    };
+    // The panel at the right, which describes the map. The scenario info
+    // window shows the same, moved by the picture's corner.
+    enum EInfoPanelLayout {
+        INFO_TEXT_X = 422,
+        // The map's name; the HD edition's is a little lower.
+        INFO_NAME_Y = 45,
+        INFO_NAME_HD_Y = 52,
+        INFO_NAME_WIDTH = 324,
+        INFO_NAME_HEIGHT = 30,
+        // The victory and the loss condition, each an icon and a text.
+        CONDITION_ICON_X = 420,
+        VICTORY_ICON_Y = 308,
+        LOSS_ICON_Y = 365,
+        CONDITION_TEXT_X = 456,
+        VICTORY_TEXT_Y = 305,
+        LOSS_TEXT_Y = 364,
+        CONDITION_TEXT_WIDTH = 288,
+        CONDITION_TEXT_HEIGHT = 32,
+        // The flags of the allies and the enemies.
+        FLAGS_X = 456,
+        FLAGS_Y = 402,
+        FLAGS_WIDTH = 290,
+        FLAGS_HEIGHT = 25,
+        // The map's difficulty and the player's rating.
+        DIFFICULTY_TEXT_Y = 454,
+        DIFFICULTY_TEXT_HEIGHT = 48
     };
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 100,
@@ -606,6 +636,7 @@ private:
 public:
     // Zero admits all map sizes.
     i32 filterSize;
+    enum { ALL_MAP_SIZES = 0 };
 
 private:
     // A new host resets this before opening the scenario options.
@@ -722,6 +753,9 @@ private:
 public:
     bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
     void SetCurrentMap(i32 map, bool bUpdate);
+    // The position is the seat's row in the pane; the automatic one is
+    // found with CalcPosition.
+    enum { SEAT_POSITION_AUTOMATIC = -1 };
     void DrawHeroAdvancedOption(i32 playerPos, bool update,
                                 i32 position);
     void OnDeleteFile();
