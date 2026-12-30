@@ -2379,6 +2379,11 @@ i32 t_save_game_header::load(TAbstractFile* infile)
     version = read_long(infile);
     if (version > game::SavedGameVersion)
         return -1;
+    // HD+ takes saves of this version only. The game also reads those of
+    // its earlier editions, back to Restoration of Erathia.
+    if (gHDOptions.active && gHDOptions.hdPlus
+        && version != game::SavedGameVersion)
+        return -1;
 
     if (version >= SAVE_FORMAT_PRODUCT_FIELD) {
         m_gameType = static_cast<type_game_type>(read_long(infile));
