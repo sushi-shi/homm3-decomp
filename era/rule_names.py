@@ -23,6 +23,7 @@ import io
 import json
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import tarfile
@@ -251,6 +252,10 @@ def tables(rules):
             value = flow.shape(value)
             if not isinstance(value, flow.Table) or value.names is not None or value.module or not value.fields:
                 continue
+            # A local name for the table of another module is no table.
+            if any(one.site is not None and one.site.module != module for one in map(flow.shape, value.fields.values())
+                   if isinstance(one, flow.Number)):
+                continue
             members = {}
             for call, one in value.fields.items():
                 one = flow.shape(one)
@@ -358,6 +363,7 @@ def census(rules, options):
         if owner == "C":
             continue
         homes = {meant[owner][call] for call in members if meant[owner][call]}
+        homes = {home for home in homes if not domains.domains[home].open and not kind}
         for home in homes:
             repeats.append(("same domain", f"{owner}.{table}", f"C.{domains.domains[home].table}",
                             " ".join(f"{c}={v}" for c, v in members.items())))
@@ -378,7 +384,8 @@ def census(rules, options):
         if kind is not None and kind.cpp:
             continue
         for (scope, path), others in lists.items():
-            pairs = [(c, o) for c, v in members.items() for o, n in others.items() if n == v and plain(c) in plain(o)]
+            pairs = [(c, o) for c, v in members.items() for o, n in others.items()
+                     if n == v and len(c) > 2 and plain(o).endswith(plain(c))]
             if len({c for c, _ in pairs}) > max(1, len(members) * 0.6):
                 repeats.append(("in C++ too", f"{owner}.{table}", f"{scope} in {path}", " ".join(f"{c}/{o}" for c, o in pairs[:8])))
     renamed = (HERE / "renames.tsv").read_text(encoding="utf-8").splitlines()[1:]
@@ -652,6 +659,7 @@ def main():
     parser.add_argument("--cpp", action="store_true", help="show the C++ names of each value as well")
     parser.add_argument("--add", action="append", type=Path, default=[], metavar="DIRECTORY")
     options = parser.parse_args()
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL) if hasattr(signal, "SIGPIPE") else None
     additions = [path.resolve() for path in options.add]
     if options.command == "check":
         found = check(Path(options.what[0]))

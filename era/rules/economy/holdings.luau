@@ -4,7 +4,6 @@ local G = require("../api/game")
 local C = require("../api/catalog")
 local W = require("../api/world")
 local State = require("../api/state")
-local Abyss = require("../scenario/abyss")
 
 local function commonDivisor(a: number, b: number): number
     while b ~= 0 do
