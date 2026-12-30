@@ -4,6 +4,10 @@
 | --- | --- |
 | ![launcher](The home page of the launcher with the WoG preset, its background and 209 of 339 scripts enabled) | ![scripts](The script library filtered for commander, with the description of the rule Commanders) |
 
+| Folders, Wine and the size of the game | The start menu with ERA's art |
+| --- | --- |
+| ![installation](The installation page with the check of the files and Wide panels selected) | ![menu](The first menu of the game with the list of ERA's own entries) |
+
 The [Rust launcher](https://github.com/sushi-shi/homm3-decomp/tree/review/era-luau-rules/launcher) reads the pictures of ERA and WoG from the player's installed mods. Select any screenshot to view it at full resolution.
 
 ## In the game
