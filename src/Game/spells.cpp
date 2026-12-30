@@ -1277,7 +1277,8 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
         break;
     }
 
-    // Mass Cure skips hypnotized allies.
+    // Retail bug: Expert Cure skips the caster's hypnotized troops, and they
+    // stay under the enemy's control. Cure on one stack frees it.
     case eSpellCure:
         if (target) {
             target->Cure(mastery, power, castingHero);
@@ -1287,8 +1288,12 @@ void combatManager::CastSpell(SpellID spellId, i32 targetIndex,
             ClearEffects();
             for (i32 index = 0; index < numArmies[currControl]; ++index) {
                 army& this_army = Armies[currControl][index];
+#if HOMM3_FIX_BUGS
+                if (ValidSpellTargetArmy(eSpellCure, currControl,
+#else
                 if (!this_army.spellInfluence[eSpellHypnotize]
                     && ValidSpellTargetArmy(eSpellCure, currControl,
+#endif
                                              &this_army, true,
                                              bIsMonsterSpell)) {
                     this_army.Cure(mastery, power,

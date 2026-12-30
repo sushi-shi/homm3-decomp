@@ -134,6 +134,9 @@ branch can fix some of them with a build option. A second page lists
 - **Dispel can be cast on a stack that only has Poison or Disrupting Ray**,
   which it cannot remove. (`SpellCastWorkChance`,
   [spells.cpp](../src/Game/spells.cpp))
+- **Expert Cure leaves hypnotized troops with the enemy.** Cast on a single
+  stack, the spell frees it. (`CastSpell`,
+  [spells.cpp](../src/Game/spells.cpp))
 - **Enchanters only check the first stack** when they decide whether a
   spell has a useful target. (`enchanterSpellHasTarget`,
   [army.cpp](../src/Game/army.cpp))
