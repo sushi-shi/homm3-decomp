@@ -16,6 +16,8 @@ inline bool KeyHeld(i32 key)
 // into codeX. AsciiConvert replaces it with a character or an extended
 // code when the input manager switches to text entry.
 enum EKeyCodes {
+    // No key: a button without a hotkey.
+    KEYCODE_NONE = 0,
     // IgnoreKey filters Escape, Tab and Enter before text entry.
     KEYCODE_ESCAPE = 0x01,
     KEYCODE_BACKSPACE = 0x0e,

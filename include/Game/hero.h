@@ -493,6 +493,7 @@ public:
         return facing > MAP_DIRECTION_SOUTH;
     }
     hero_seqid GetStandSequence();
+    enum { FIRST_BACKPACK_PLACE = 0 };
     // Insert at the requested position, or use the first free slot for -1.
     bool add_to_backpack(const type_artifact& artifact, i32 slot = -1);
     void DestroySiegeWeaponArtifact(TCreatureType creature_type);
