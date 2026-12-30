@@ -130,7 +130,7 @@ metamorphs	battle	works	10 Metamorphs became 50 Dragon Flies, one alone became 6
 conflux_growth	battle	works	The table says growth 15 for Pixies and Sprites, 5 for Air, Water and Earth Elementals.	
 inferno_muster	battle	works	Growth 20 for Imps, 6 for Hell Hounds; Efreet Sultans 100 health, 15 Defense, 1,150 gold; Pit Lords 675, Arch Devils 3,900 gold.	
 lucky_troops	battle	works	Expert Luck, three stacks: War Zealots and Pikemen began round 1 with +2/+2 and Fortune, the Crusaders without.	
-field_repairs	battle	fixed	The offer ended in a script error. Now: "Christian can repair the Ammo Cart for 150 gold and 40 movement points", then the tent, 300 gold and 80 movement points gone, one of each back.	c3ef0513ea
+field_repairs	battle	fixed	The offer ended in a script error. Now: "Christian can repair the Ammo Cart for 150 gold and 40 movement points", then the tent, 300 gold and 80 movement points gone, one of each back.	e7d1b115e7
 buy_all	battle	works	A click on the fort: "Recruit defenders for 9200 gold?" with 5 Rocs, 8 Ogres, 10 Orcs, 15 Wolf Riders, 20 Goblins; all stood in the garrison, 20,000 gold became 10,800.	
 machine_upgrades	battle	works	The smithy raised the cart of a level 7 hero to levels 2, 3 and 4 for 375, 562 and 750 gold and then stopped; it had 130 health in battle. A Ballista left behind on the hero screen did not come to the fight.	
 field_artillery	battle	works	Three Catapults (Expert Ballistics) in the open: shots of 23 to 64 damage, each followed by a Fireball of 94; a tent brought 2 Orcs back.	
@@ -345,3 +345,28 @@ ban_armageddon	world	works	Armageddon counted as banned and were in none of 160 
 strategy	world	works	On a random map Inteus of Conflux gave way to Pasis and Elleshar of Rampart to Mephala before the first turn. Vidomina, a good Necromancer, stayed.	
 world_generation	world	works	A random map had 20 landmarks such as Junk Merchants, Sphinxes and Potion Fountains, six dwellings of new creatures and banks such as the Beholders' Sanctuary.	
 wandering_leaders	world	works	Inteus, who had no owner, led 51 Arch Magi against the person's hero.	
+machine_capture	battle	works	Beat a hero with 3 Ballistas, 2 tents and 2 carts whose machines survived: all shown among the spoils, 1 Ballista became 4. Machines that were destroyed did not come. Ctrl and a click asked "Discard First Aid Tent (quantity 3)?".	
+battle_training	battle	works	Marksmen went from 1,950 to 2,673 by their kills and "The troops have gained a rank!" stood in the log; the Griffins got 2,285, the Archangels 8,704, Pikemen who killed nobody nothing.	
+basic_ranks	battle	works	The window of Ace Pikemen lists Attack, Defense, damage, health and speed only; they fought with 8/9, 3-5 damage and 15 health, and 600 experience of a battle went to every stack.	
+elite_training	battle	works	From one battle Pikemen and Marksmen got 2,400 experience, a Supreme Archangel and the Archangels 1,200.	
+military_duty	economy	works	On day 7 the 2 Cavaliers of an owned Training Grounds and the Angel of a Portal of Glory stood in the Castle's own dwellings.	
+monster_weeks	economy	works	Week 2 was one of the Gnoll with seven bonuses and 9 Gnolls in five places, week 3 one of Sulfur with double sulfur and nine piles; both windows and the right click on End Turn told it.	
+wandering_weeks	economy	works	A week of the Halberdier set 15 bands of 11, and by the next day two of them had come a square nearer.	
+town_estates	economy	works	A hero of level 5 with Advanced Estates brought 50 gold a day beside the game's own 250.	
+estate_income	economy	works	A click on the skill opened the list; Estate gems gave a level 18 Expert a gem a day beside 60 gold for experience.	
+daily_learning	economy	works	Expert Learning brought 300 experience on day 2 and again on day 3.	
+project_credit	economy	works	4,000 gold borrowed became 5,000 owed, 500 paid each morning; the City Hall was built with 4,000 of credit; settling early gave 1 in 5; a computer with 900 gold bought a Citadel for 2,500 and owed 2,000. The debt was the same after loading.	
+market_loans	economy	works	3,000 gold borrowed, 3,900 owed and all of it taken the next morning; meanwhile the list had only "Settle current loan".	
+surplus_trade	economy	works	At the end of a turn 48 wood became 30 and 16 gems 10, and 2,250 gold came in.	
+artifact_market	economy	works	Two empty slots of a black market and two of the towns' merchants held treasures on day 8; the filled slots stayed as they were.	
+finite_mines	economy	works	The right button showed 96 ore left at today's double rate; a sawmill with two days left closed on the second, with a sign at its door.	
+harvest_sites	economy	works	Mills, wheels and gardens flew the red flag; on day 8 their stock came by itself, 4,000 gold of the four wheels and 16 Mithril among it.	
+treasury_spoils	economy	works	Walked into Blue's only town on normal difficulty: 800 of 1,000 gold and four fifths of everything else, with the window.	
+tyrant	economy	works	"The Pink Tyrant has united the neutral towns under one banner."; four towns, all free mines, 50,000 gold, a hero in three of the towns.	
+market_gifts	economy	works	The list with every resource and "Loans and credit"; 7 wood went to Blue, 20 became 13 and 10 became 17.	
+town_investment	economy	works	5,000 gold and 5 Mithril for 1,000 gold a day; 5 wood, 5 ore and 2,600 gold for 7 Halberdiers a week, 14 became 21 with a line in the growth window; a second one the same day was refused. Kept after loading.	
+custom_alliances	economy	works	Two teams chosen by check marks, "Team 1 Red (human), Purple   Team 2 Blue, Teal"; the players had these teams in the game.	
+pass_garrisons	economy	fixed	All passes closed: 18 garrisons on Arrogance. Ghosts and Mummies stood behind rocks and mines, Force Fields and Forgetfulness came in round 2. The spoils, 1,316 gold and 4 sulfur, now show at once below the map.	30ae03ba12
+mithril	economy	fixed	A Witch Hut never offered its change of skill. Seen now, with a mine, a mill, a university with its advanced lesson for 3,000 gold, Champions for Cavaliers, a monolith, Clover before a town and the price list. Not seen: the lighthouse and a shrine.	48a35053d3
+transfer_owner	economy	fixed	A sawmill went to Teal. The selected hero at the gate stayed behind when the town was given away; now the hero went along to Blue, and was dismissed when the town was released.	79395dc4c6
+workforce	economy	works	2 Stone Golems in town work for 13 gold a day and the income shows 2,013; 100 Peasants retired in the field for 500 a day, paid the next morning and kept after loading.	
