@@ -1426,11 +1426,8 @@ i32 combatManager::DrawObject(const Bitmap816* image, i32 x, i32 y)
 //   y + 42  +----------+  next row begins
 //           | overlap  |
 //   y + 52  +----------+
-// The high-resolution layout does not draw the moat's front edge.
 i32 combatManager::DrawMoatOverlay(i32 index)
 {
-    if (gScreen.highResolutionLayout)
-        return 0;
     TBattleView field;
     const hexcell& tcell = cell[index];
     const TWallTraits& traits =
