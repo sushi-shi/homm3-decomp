@@ -84,6 +84,8 @@ public:
     void set_hotkey(int code);
     void remove_hotkey(int index);
     void clear_hotkeys();
+    // Replace the picture (WIDGET_SET_ICON_NAME).
+    void SetSprite(const char* image);
     // Size the button to its picture.
     void FitToImage();
     // The frames shown up and pressed, for a face that follows the

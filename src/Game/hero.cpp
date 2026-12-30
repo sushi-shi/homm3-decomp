@@ -3019,7 +3019,10 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     DrawWindow(true);
                     break;
                 case QUEST_LOG_ID:
-                    DoQuestLog(g_currentHero->playerOwner);
+                    // The map shows the quest the HD edition's log was
+                    // asked to show.
+                    if (DoQuestLog(g_currentHero->playerOwner))
+                        return ExitDialog(msg);
                     break;
                 }
             }

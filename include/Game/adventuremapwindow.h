@@ -175,6 +175,9 @@ public:
     void UpdateSleepButton(const class hero* thisHero);
     void UpdateQuestLogButton(bool update);
     bool SetElevationToggleImage(int level);
+    // The same picture without drawing it, also while the screen sleeps
+    // under another window: its next draw shows the button for the level.
+    void PresetElevationToggleImage(int level);
     void SetSleepImage(int image);
     void animate_bottom_view(bool in_background);
     void ClearBottomView();
